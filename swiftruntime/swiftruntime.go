@@ -9,7 +9,8 @@ import (
 	"sync"
 	"unsafe"
 
-	"github.com/ebitengine/purego"
+	"github.com/tmc/swiftgo/internal/dl"
+	"github.com/tmc/swiftgo/swiftcall"
 )
 
 // A Runtime is a loaded libswiftCore. Its methods are safe for concurrent use.
@@ -41,13 +42,13 @@ type Protocol struct {
 var ErrNotFound = errors.New("not found in loaded images")
 
 func openLibrary(path string) (*Runtime, error) {
-	lib, err := purego.Dlopen(path, purego.RTLD_LAZY|purego.RTLD_LOCAL)
+	lib, err := dl.Dlopen(path, dl.RTLD_LAZY|dl.RTLD_LOCAL)
 	if err != nil {
 		return nil, fmt.Errorf("open libswiftCore %s: %w", path, err)
 	}
 	rt := &Runtime{api: library{lib: lib}}
 	if err := rt.api.bind(); err != nil {
-		purego.Dlclose(lib)
+		dl.Dlclose(lib)
 		return nil, err
 	}
 	return rt, nil
@@ -64,10 +65,10 @@ func (rt *Runtime) Close() {
 		rt.mu.Lock()
 		defer rt.mu.Unlock()
 		for _, lib := range rt.loaded {
-			purego.Dlclose(lib)
+			dl.Dlclose(lib)
 		}
 		rt.loaded = nil
-		purego.Dlclose(rt.api.lib)
+		dl.Dlclose(rt.api.lib)
 		rt.api = library{}
 	})
 }
@@ -84,7 +85,7 @@ func (rt *Runtime) Missing() []string {
 // permanent for the process: the image stays mapped, and its conformances stay
 // registered, even after [Runtime.Close].
 func (rt *Runtime) Load(path string) error {
-	lib, err := purego.Dlopen(path, purego.RTLD_LAZY|purego.RTLD_LOCAL)
+	lib, err := dl.Dlopen(path, dl.RTLD_LAZY|dl.RTLD_LOCAL)
 	if err != nil {
 		return fmt.Errorf("load %s: %w", path, err)
 	}
@@ -112,7 +113,13 @@ func (rt *Runtime) TypeByMangledName(mangled string) (Type, error) {
 	if rt.api.lib == 0 {
 		return Type{}, errors.New("runtime is closed")
 	}
-	ptr := rt.api.getTypeByMangledNameInContext(name, uint64(len(name)), nil, nil)
+	ptr := func() *byte {
+		b := []byte(name)
+		args := [7]uintptr{uintptr(unsafe.Pointer(unsafe.SliceData(b))), uintptr(len(name)), 0, 0}
+		r1, _, _, _, _ := swiftcall.Call(rt.api.getTypeByMangledNameInContext, 0, &args, 4)
+
+		return toBytePtr(r1)
+	}()
 	if ptr == nil {
 		return Type{}, fmt.Errorf("type %q: %w", mangled, ErrNotFound)
 	}
@@ -141,10 +148,15 @@ func (rt *Runtime) TypeForObjCClass(class uintptr) (Type, error) {
 	}
 	rt.mu.Lock()
 	defer rt.mu.Unlock()
-	if rt.api.getObjCClassMetadata == nil {
+	if rt.api.getObjCClassMetadata == 0 {
 		return Type{}, errors.New("libswiftCore does not export swift_getObjCClassMetadata")
 	}
-	ptr := rt.api.getObjCClassMetadata(class)
+	ptr := func() *byte {
+		args := [7]uintptr{class}
+		r1, _, _, _, _ := swiftcall.Call(rt.api.getObjCClassMetadata, 0, &args, 1)
+
+		return toBytePtr(r1)
+	}()
 	if ptr == nil {
 		return Type{}, fmt.Errorf("class %#x: %w", class, ErrNotFound)
 	}
@@ -175,10 +187,22 @@ func (rt *Runtime) lookupSymbol(symbol string) (*byte, error) {
 	if rt.api.lib == 0 {
 		return nil, errors.New("runtime is closed")
 	}
-	if ptr := rt.api.dlsym(rt.api.lib, symbol); ptr != nil {
+	if ptr := func() *byte {
+		b := append([]byte(symbol), 0)
+		args := [7]uintptr{rt.api.lib, uintptr(unsafe.Pointer(&b[0]))}
+		r1, _, _, _, _ := swiftcall.Call(rt.api.dlsym, 0, &args, 2)
+
+		return toBytePtr(r1)
+	}(); ptr != nil {
 		return ptr, nil
 	}
-	if ptr := rt.api.dlsym(purego.RTLD_DEFAULT, symbol); ptr != nil {
+	if ptr := func() *byte {
+		b := append([]byte(symbol), 0)
+		args := [7]uintptr{dl.RTLD_DEFAULT, uintptr(unsafe.Pointer(&b[0]))}
+		r1, _, _, _, _ := swiftcall.Call(rt.api.dlsym, 0, &args, 2)
+
+		return toBytePtr(r1)
+	}(); ptr != nil {
 		return ptr, nil
 	}
 	return nil, fmt.Errorf("symbol %q: %w", symbol, ErrNotFound)
@@ -243,10 +267,15 @@ func (t Type) name(qualified bool) string {
 	}
 	t.rt.mu.Lock()
 	defer t.rt.mu.Unlock()
-	if t.rt.api.getTypeName == nil {
+	if t.rt.api.getTypeName == 0 {
 		return ""
 	}
-	return goString(t.rt.api.getTypeName(t.ptr, flag))
+	return goString(func() typeNamePair {
+		args := [7]uintptr{uintptr(unsafe.Pointer(t.ptr)), uintptr(flag)}
+		r1, r2, _, _, _ := swiftcall.Call(t.rt.api.getTypeName, 0, &args, 2)
+
+		return typeNamePair{toBytePtr(r1), uint64(r2)}
+	}())
 }
 
 // MangledName returns the runtime's mangled spelling of the type, the form
@@ -258,10 +287,15 @@ func (t Type) MangledName() string {
 	}
 	t.rt.mu.Lock()
 	defer t.rt.mu.Unlock()
-	if t.rt.api.getMangledTypeName == nil {
+	if t.rt.api.getMangledTypeName == 0 {
 		return ""
 	}
-	return goString(t.rt.api.getMangledTypeName(t.ptr))
+	return goString(func() typeNamePair {
+		args := [7]uintptr{uintptr(unsafe.Pointer(t.ptr))}
+		r1, r2, _, _, _ := swiftcall.Call(t.rt.api.getMangledTypeName, 0, &args, 1)
+
+		return typeNamePair{toBytePtr(r1), uint64(r2)}
+	}())
 }
 
 // String returns the type's name and kind.
@@ -301,10 +335,15 @@ func (t Type) Conformance(p Protocol) (uintptr, bool) {
 	}
 	t.rt.mu.Lock()
 	defer t.rt.mu.Unlock()
-	if t.rt.api.conformsToProtocol == nil {
+	if t.rt.api.conformsToProtocol == 0 {
 		return 0, false
 	}
-	witness := t.rt.api.conformsToProtocol(t.ptr, p.ptr)
+	witness := func() *byte {
+		args := [7]uintptr{uintptr(unsafe.Pointer(t.ptr)), uintptr(unsafe.Pointer(p.ptr))}
+		r1, _, _, _, _ := swiftcall.Call(t.rt.api.conformsToProtocol, 0, &args, 2)
+
+		return toBytePtr(r1)
+	}()
 	return uintptr(unsafe.Pointer(witness)), witness != nil
 }
 
@@ -324,15 +363,24 @@ func (rt *Runtime) Demangle(mangled string) (string, error) {
 	}
 	rt.mu.Lock()
 	defer rt.mu.Unlock()
-	if rt.api.demangle == nil {
+	if rt.api.demangle == 0 {
 		return "", errors.New("libswiftCore does not export swift_demangle")
 	}
 	var size uint64
-	out := rt.api.demangle(mangled, uint64(len(mangled)), nil, &size, 0)
+	out := func() *byte {
+		b := []byte(mangled)
+		args := [7]uintptr{uintptr(unsafe.Pointer(unsafe.SliceData(b))), uintptr(len(mangled)), 0, uintptr(unsafe.Pointer(&size)), 0}
+		r1, _, _, _, _ := swiftcall.Call(rt.api.demangle, 0, &args, 5)
+
+		return toBytePtr(r1)
+	}()
 	if out == nil {
 		return mangled, nil
 	}
-	defer rt.api.free(out)
+	defer func() {
+		args := [7]uintptr{uintptr(unsafe.Pointer(out))}
+		swiftcall.Call(rt.api.free, 0, &args, 1)
+	}()
 	return cString(out), nil
 }
 
@@ -414,7 +462,8 @@ func (t Type) Copy(dst, src unsafe.Pointer) error {
 	if vwt.InitializeWithCopy == 0 {
 		return errors.New("no InitializeWithCopy")
 	}
-	purego.SyscallN(vwt.InitializeWithCopy, uintptr(dst), uintptr(src), uintptr(unsafe.Pointer(t.ptr)))
+	args := [7]uintptr{uintptr(dst), uintptr(src), uintptr(unsafe.Pointer(t.ptr))}
+	swiftcall.Call(vwt.InitializeWithCopy, 0, &args, 3)
 	return nil
 }
 
@@ -426,7 +475,8 @@ func (t Type) Destroy(p unsafe.Pointer) error {
 	if vwt.Destroy == 0 {
 		return errors.New("no Destroy")
 	}
-	purego.SyscallN(vwt.Destroy, uintptr(p), uintptr(unsafe.Pointer(t.ptr)))
+	args := [7]uintptr{uintptr(p), uintptr(unsafe.Pointer(t.ptr))}
+	swiftcall.Call(vwt.Destroy, 0, &args, 2)
 	return nil
 }
 
@@ -438,6 +488,14 @@ func (t Type) Take(dst, src unsafe.Pointer) error {
 	if vwt.InitializeWithTake == 0 {
 		return errors.New("no InitializeWithTake")
 	}
-	purego.SyscallN(vwt.InitializeWithTake, uintptr(dst), uintptr(src), uintptr(unsafe.Pointer(t.ptr)))
+	args := [7]uintptr{uintptr(dst), uintptr(src), uintptr(unsafe.Pointer(t.ptr))}
+	swiftcall.Call(vwt.InitializeWithTake, 0, &args, 3)
 	return nil
+}
+
+func toBytePtr(p uintptr) *byte {
+	if p == 0 {
+		return nil
+	}
+	return (*byte)(unsafe.Add(nil, p))
 }

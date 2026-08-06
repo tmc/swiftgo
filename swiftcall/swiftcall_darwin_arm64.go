@@ -24,8 +24,6 @@ func runtime_cgocall(fn uintptr, arg unsafe.Pointer) int32
 var swiftcallABI0 uintptr
 
 // Call invokes a Swift symbol with self placed in x20 and x21 zeroed.
-// arguments is the number of integer/pointer arguments in args (0..7).
-// Returns x0..x2 (r1, r2, r3) and Swift x21 error register.
 func Call(fn, self uintptr, args *[maxArguments]uintptr, arguments int) (r1, r2, r3, swiftErr uintptr, err error) {
 	if fn == 0 {
 		return 0, 0, 0, 0, errors.New("nil Swift target")
@@ -39,6 +37,9 @@ func Call(fn, self uintptr, args *[maxArguments]uintptr, arguments int) (r1, r2,
 	c := &callArgs{fn: fn, self: self}
 	if args != nil {
 		c.a = *args
+	}
+	if swiftcallABI0 == 0 {
+		println("swiftcallABI0 IS ZERO!")
 	}
 	var pinner runtime.Pinner
 	pinner.Pin(c)

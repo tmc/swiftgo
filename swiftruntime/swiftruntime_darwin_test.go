@@ -7,8 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ebitengine/purego"
+	"github.com/tmc/swiftgo/internal/dl"
 	"github.com/tmc/swiftgo/swiftruntime"
+	"github.com/tmc/swiftgo/swiftcall"
 	"unsafe"
 )
 
@@ -197,9 +198,10 @@ func TestTypeBySymbol(t *testing.T) {
 
 func TestTypeForObjCClass(t *testing.T) {
 	rt := open(t)
-	var getClass func(string) uintptr
-	purego.RegisterLibFunc(&getClass, purego.RTLD_DEFAULT, "objc_getClass")
-	class := getClass("NSObject")
+	getClass, _ := dl.Dlsym(dl.RTLD_DEFAULT, "objc_getClass")
+	name := append([]byte("NSObject"), 0)
+	args := [7]uintptr{uintptr(unsafe.Pointer(&name[0]))}
+	class, _, _, _, _ := swiftcall.Call(getClass, 0, &args, 1)
 	if class == 0 {
 		t.Skip("NSObject is not loaded")
 	}

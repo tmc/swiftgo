@@ -7,7 +7,11 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/ebitengine/purego"
+	"runtime"
+	"unsafe"
+
+	"github.com/tmc/swiftgo/internal/dl"
+	"github.com/tmc/swiftgo/swiftcall"
 )
 
 // A Demangler is the toolchain's libswiftDemangle. Unlike [Runtime.Demangle]
@@ -20,13 +24,13 @@ type Demangler struct {
 }
 
 func openDemangleLibrary(path string) (*Demangler, error) {
-	lib, err := purego.Dlopen(path, purego.RTLD_LAZY|purego.RTLD_LOCAL)
+	lib, err := dl.Dlopen(path, dl.RTLD_LAZY|dl.RTLD_LOCAL)
 	if err != nil {
 		return nil, fmt.Errorf("open libswiftDemangle %s: %w", path, err)
 	}
 	d := &Demangler{api: demangleLibrary{lib: lib}}
 	if err := d.api.bind(); err != nil {
-		purego.Dlclose(lib)
+		dl.Dlclose(lib)
 		return nil, err
 	}
 	return d, nil
@@ -40,7 +44,7 @@ func (d *Demangler) Close() {
 	d.close.Do(func() {
 		d.mu.Lock()
 		defer d.mu.Unlock()
-		purego.Dlclose(d.api.lib)
+		dl.Dlclose(d.api.lib)
 		d.api = demangleLibrary{}
 	})
 }
@@ -70,32 +74,50 @@ func (d *Demangler) IsSwiftSymbol(mangled string) bool {
 	}
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	if d.api.swiftConvention == nil {
+	if d.api.swiftConvention == 0 {
 		return false
 	}
-	return d.api.swiftConvention(mangled) != 0
+	return func() int32 {
+		b := append([]byte(mangled), 0)
+		args := [7]uintptr{uintptr(unsafe.Pointer(&b[0]))}
+		r1, _, _, _, _ := swiftcall.Call(d.api.swiftConvention, 0, &args, 1)
+		runtime.KeepAlive(b)
+		return int32(r1)
+	}() != 0
 }
 
 // call runs one libswiftDemangle entry point, growing the buffer once if the
 // first attempt would have truncated. A zero length means the symbol is not
 // Swift, which the entry points report as no output rather than an error.
-func (d *Demangler) call(fn func(string, []byte, uint64) uint64, mangled, what string) (string, error) {
+func (d *Demangler) call(fn uintptr, mangled, what string) (string, error) {
 	if mangled == "" {
 		return "", errors.New("empty symbol")
 	}
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	if fn == nil {
+	if fn == 0 {
 		return "", fmt.Errorf("libswiftDemangle does not provide the %s", what)
 	}
 	buf := make([]byte, 256)
-	n := fn(mangled, buf, uint64(len(buf)))
+	n := func() uint64 {
+		b := append([]byte(mangled), 0)
+		args := [7]uintptr{uintptr(unsafe.Pointer(unsafe.SliceData(b))), uintptr(unsafe.Pointer(unsafe.SliceData(buf))), uintptr(len(buf))}
+		r1, _, _, _, _ := swiftcall.Call(fn, 0, &args, 3)
+
+		return uint64(r1)
+	}()
 	if n == 0 {
 		return "", fmt.Errorf("%s of %q: %w", what, mangled, ErrNotSwiftSymbol)
 	}
 	if n+1 > uint64(len(buf)) {
 		buf = make([]byte, n+1)
-		n = fn(mangled, buf, uint64(len(buf)))
+		n = func() uint64 {
+			b := append([]byte(mangled), 0)
+			args := [7]uintptr{uintptr(unsafe.Pointer(unsafe.SliceData(b))), uintptr(unsafe.Pointer(unsafe.SliceData(buf))), uintptr(len(buf))}
+			r1, _, _, _, _ := swiftcall.Call(fn, 0, &args, 3)
+
+			return uint64(r1)
+		}()
 		if n == 0 {
 			return "", fmt.Errorf("%s of %q: %w", what, mangled, ErrNotSwiftSymbol)
 		}

@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/ebitengine/purego"
+	"github.com/tmc/swiftgo/internal/dl"
 )
 
 var libPath string
@@ -37,11 +37,11 @@ func TestMain(m *testing.M) {
 
 func getSymbol(t *testing.T, lib, name string) uintptr {
 	t.Helper()
-	handle, err := purego.Dlopen(lib, purego.RTLD_NOW|purego.RTLD_GLOBAL)
+	handle, err := dl.Dlopen(lib, dl.RTLD_NOW|dl.RTLD_GLOBAL)
 	if err != nil {
 		t.Fatalf("Dlopen failed: %v", err)
 	}
-	sym, err := purego.Dlsym(handle, name)
+	sym, err := dl.Dlsym(handle, name)
 	if err != nil {
 		t.Fatalf("Dlsym failed for %s: %v", name, err)
 	}
@@ -118,7 +118,16 @@ func TestCall(t *testing.T) {
 
 	// Test 4: Negative test: verify stock purego on bump without self in x20 yields wrong result
 	var puregoBump func(amount int, fail bool) int
-	handle, _ := purego.Dlopen(libPath, purego.RTLD_NOW|purego.RTLD_GLOBAL); purego.RegisterLibFunc(&puregoBump, handle, "$s12swiftfixture7CounterC4bump_4failS2i_SbtKFTj")
+	handle, _ := dl.Dlopen(libPath, dl.RTLD_NOW|dl.RTLD_GLOBAL); ptr, _ := dl.Dlsym(handle, "$s12swiftfixture7CounterC4bump_4failS2i_SbtKFTj")
+	puregoBump = func(amount int, fail bool) int {
+		var args [7]uintptr
+		args[0] = uintptr(amount)
+		var f uintptr
+		if fail { f = 1 }
+		args[1] = f
+		r1, _, _, _, _ := Call(ptr, 0, &args, 2)
+		return int(r1)
+	}
 	
 	// purego passes arguments in x0, x1, x2, ... but it does NOT place the receiver in x20.
 	// As a result, Swift's `bump` will read garbage from x20, likely crashing or returning a bogus result.

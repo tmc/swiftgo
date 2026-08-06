@@ -11,7 +11,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/ebitengine/purego"
+	"github.com/tmc/swiftgo/internal/dl"
 )
 
 // typeNamePair mirrors swift::TypeNamePair: a pointer to runtime-owned UTF-8
@@ -84,14 +84,14 @@ func (k Kind) String() string {
 
 type library struct {
 	lib                           uintptr
-	dlsym                         func(uintptr, string) *byte
-	conformsToProtocol            func(*byte, *byte) *byte
-	getTypeName                   func(*byte, int32) typeNamePair
-	getMangledTypeName            func(*byte) typeNamePair
-	getTypeByMangledNameInContext func(string, uint64, *byte, *byte) *byte
-	getObjCClassMetadata          func(uintptr) *byte
-	demangle                      func(string, uint64, *byte, *uint64, uint32) *byte
-	free                          func(*byte)
+	dlsym                         uintptr
+	conformsToProtocol            uintptr
+	getTypeName                   uintptr
+	getMangledTypeName            uintptr
+	getTypeByMangledNameInContext uintptr
+	getObjCClassMetadata          uintptr
+	demangle                      uintptr
+	free                          uintptr
 	missing                       []string
 }
 
@@ -101,7 +101,7 @@ type library struct {
 func (l *library) bind() error {
 	var requiredMissing []string
 	l.missing = nil
-	reg := func(fptr any, lib uintptr, name string, optional bool) {
+	reg := func(fptr *uintptr, lib uintptr, name string, optional bool) {
 		defer func() {
 			if r := recover(); r != nil {
 				if optional {
@@ -111,16 +111,20 @@ func (l *library) bind() error {
 				}
 			}
 		}()
-		purego.RegisterLibFunc(fptr, lib, name)
+		ptr, _ := dl.Dlsym(lib, name)
+		*fptr = ptr
+		if ptr == 0 {
+			panic("missing")
+		}
 	}
-	reg(&l.dlsym, purego.RTLD_DEFAULT, "dlsym", false)
+	reg(&l.dlsym, dl.RTLD_DEFAULT, "dlsym", false)
 	reg(&l.conformsToProtocol, l.lib, "swift_conformsToProtocol", false)
 	reg(&l.getTypeName, l.lib, "swift_getTypeName", false)
 	reg(&l.getTypeByMangledNameInContext, l.lib, "swift_getTypeByMangledNameInContext", false)
 	reg(&l.getMangledTypeName, l.lib, "swift_getMangledTypeName", true)
 	reg(&l.getObjCClassMetadata, l.lib, "swift_getObjCClassMetadata", true)
 	reg(&l.demangle, l.lib, "swift_demangle", true)
-	reg(&l.free, purego.RTLD_DEFAULT, "free", false)
+	reg(&l.free, dl.RTLD_DEFAULT, "free", false)
 	if len(requiredMissing) > 0 {
 		return fmt.Errorf("bind libswiftCore: missing required symbols: %s", strings.Join(requiredMissing, ", "))
 	}
@@ -132,21 +136,25 @@ func (l *library) bind() error {
 // demangled name, excluding the terminating NUL.
 type demangleLibrary struct {
 	lib             uintptr
-	demangledName   func(string, []byte, uint64) uint64
-	simplifiedName  func(string, []byte, uint64) uint64
-	moduleName      func(string, []byte, uint64) uint64
-	swiftConvention func(string) int32
+	demangledName   uintptr
+	simplifiedName  uintptr
+	moduleName      uintptr
+	swiftConvention uintptr
 }
 
 func (l *demangleLibrary) bind() error {
 	var missing []string
-	reg := func(fptr any, name string) {
+	reg := func(fptr *uintptr, name string) {
 		defer func() {
 			if r := recover(); r != nil {
 				missing = append(missing, name)
 			}
 		}()
-		purego.RegisterLibFunc(fptr, l.lib, name)
+		ptr, _ := dl.Dlsym(l.lib, name)
+		*fptr = ptr
+		if ptr == 0 {
+			panic("missing")
+		}
 	}
 	reg(&l.demangledName, "swift_demangle_getDemangledName")
 	reg(&l.simplifiedName, "swift_demangle_getSimplifiedDemangledName")
