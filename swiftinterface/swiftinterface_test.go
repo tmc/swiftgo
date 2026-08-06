@@ -88,3 +88,33 @@ func TestP4GateSDK(t *testing.T) {
 	
 	t.Logf("Found %d .swiftinterface files", count)
 }
+
+func TestClassifyRefusesFloatAndVector(t *testing.T) {
+	// swiftcall writes general-purpose registers only, so anything routed
+	// to v0-v7 must be refused rather than bound. A bound one would read a
+	// stale register and return a plausible wrong number.
+	tests := []struct {
+		name string
+		decl Decl
+		want Verdict
+	}{
+		{"doubleParam", Decl{Params: []Param{{Type: "Double"}}}, VerdictUnsupportedType},
+		{"floatParam", Decl{Params: []Param{{Type: "Float"}}}, VerdictUnsupportedType},
+		{"cgFloatParam", Decl{Params: []Param{{Type: "CoreGraphics.CGFloat"}}}, VerdictUnsupportedType},
+		{"optionalDouble", Decl{Params: []Param{{Type: "Double?"}}}, VerdictUnsupportedType},
+		{"simdParam", Decl{Params: []Param{{Type: "SIMD4<Float>"}}}, VerdictUnsupportedType},
+		{"mixedParams", Decl{Params: []Param{{Type: "Int"}, {Type: "Double"}}}, VerdictUnsupportedType},
+		{"doubleResult", Decl{Results: []string{"Double"}}, VerdictUnsupportedType},
+		{"intOnly", Decl{Params: []Param{{Type: "Int"}}, Results: []string{"Int"}}, VerdictDirect},
+		{"stringOnly", Decl{Params: []Param{{Type: "String"}}}, VerdictDirect},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			d := tt.decl
+			Classify(&d, 0)
+			if d.Verdict != tt.want {
+				t.Errorf("Verdict = %q (%s), want %q", d.Verdict, d.Reason, tt.want)
+			}
+		})
+	}
+}

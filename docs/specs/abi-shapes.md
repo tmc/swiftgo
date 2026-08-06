@@ -19,7 +19,7 @@ refused.
     shape                        convention                      status
     scalar args, seven or fewer  x0 through x6, after self       executed
                                  displacement
-    scalar args, more than seven stack; argument silently lost   refused, §6
+    scalar args, more than seven stack; argument silently lost   refused, §7
                                  in the one attempt
     tuple argument               flattened into scalar registers executed
     tuple result                 two registers                   executed
@@ -38,8 +38,8 @@ refused.
                                  indirect-result register
     non-trivial aggregate        requires witness copy and       direct transfer
                                  destroy                         unmeasured
-    float and vector arguments   v0 through v7, mask-driven      partially
-                                                                 exercised
+    float and vector arguments   v0 through v7                   not exercised;
+                                                                 refused, §8
 
 ## 3. Indirect results
 
@@ -114,7 +114,20 @@ argument silently reading garbage, which is the specification's central hazard
 in its purest form, so refusing is not conservatism but the only defensible
 position.
 
-## 8. Shape classification
+## 8. Float and vector arguments, refused
+
+A float, a double or a SIMD vector travels in v0 through v7. The trampoline
+writes general-purpose registers and nothing else, so a callee taking one would
+read whatever the register last held.
+
+This fails in the specification's central way. Reading a live register is not a
+fault, and a stale double is a number, so the call returns and the value looks
+like an answer. Until v-register lowering is measured, a declaration with a
+float or vector parameter or result is unsupported-type. Classify refuses on
+the type name, unwrapping Optional and module qualification, and treats any
+SIMD type as a vector.
+
+## 9. Shape classification
 
 Extending the specification's shape struct:
 
@@ -134,7 +147,7 @@ The tuple-result field is a count rather than a flag because a three-element
 tuple result is a different shape from a two-element one, and the generator
 must know how many registers to read.
 
-## 9. Gates
+## 10. Gates
 
 S1, scalar and tuple. Executed calls for scalar arguments, tuple arguments and
 a multi-register tuple result, each differentially verified.
@@ -154,7 +167,7 @@ supplied, verified against the same call from Swift.
 S6, negative stack-argument test. Assert the generator refuses an
 eight-argument declaration rather than emitting one.
 
-## 10. Open questions
+## 11. Open questions
 
 1. Does a tuple result ever exceed the available result registers, and where is
    the cutover to an indirect result?
@@ -172,7 +185,7 @@ eight-argument declaration rather than emitting one.
    eighth slot or the ninth — and does the answer differ when self is present?
    **Status**: *Implementation Gap*. `swiftcall` hard-caps at 7 GPR arguments (`R0`-`R6`). Passing 8 or 9+ parameters requiring stack spills is unbuilt and needs assembly stack frame handling.
 
-## 11. Provenance
+## 12. Provenance
 
 Executed rows derive from a fourteen-probe fixture suite built with library
 evolution enabled, run on macOS arm64 on 2026-08-05. The suite exercises both

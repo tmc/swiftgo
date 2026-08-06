@@ -218,6 +218,26 @@ func Classify(d *Decl, handle uintptr) {
 		return
 	}
 
+	// The trampoline populates general-purpose registers only. A float or
+	// vector argument travels in v0 through v7, which nothing writes, so
+	// the callee would read whatever the register last held. Refusing is
+	// the whole point: a binding that reads a stale register returns a
+	// plausible number rather than faulting.
+	for _, p := range d.Params {
+		if isFloatOrVector(p.Type) {
+			d.Verdict = VerdictUnsupportedType
+			d.Reason = "float or vector argument needs v0-v7 lowering"
+			return
+		}
+	}
+	for _, r := range d.Results {
+		if isFloatOrVector(r) {
+			d.Verdict = VerdictUnsupportedType
+			d.Reason = "float or vector result needs v0-v7 lowering"
+			return
+		}
+	}
+
 	if handle != 0 {
 		d.Verdict = VerdictStub
 		d.Reason = "needs stub"
@@ -226,4 +246,35 @@ func Classify(d *Decl, handle uintptr) {
 
 	d.Verdict = VerdictDirect
 	d.Reason = "direct call"
+}
+
+// floatTypes are the Swift types lowered to the floating-point and vector
+// register file rather than to general-purpose registers.
+var floatTypes = map[string]bool{
+	"Float":   true,
+	"Double":  true,
+	"Float16": true,
+	"Float32": true,
+	"Float64": true,
+	"Float80": true,
+	"CGFloat": true,
+	"CFloat":  true,
+	"CDouble": true,
+}
+
+// isFloatOrVector reports whether a parameter or result type travels in the
+// floating-point and vector registers. Optional and module-qualified spellings
+// are unwrapped; SIMD types are matched by name because they are generic over
+// their scalar.
+func isFloatOrVector(typ string) bool {
+	t := strings.TrimSpace(typ)
+	t = strings.TrimSuffix(t, "?")
+	t = strings.TrimSuffix(t, "!")
+	if i := strings.LastIndex(t, "."); i >= 0 {
+		t = t[i+1:]
+	}
+	if floatTypes[t] {
+		return true
+	}
+	return strings.HasPrefix(t, "SIMD") || strings.HasPrefix(t, "simd_")
 }
