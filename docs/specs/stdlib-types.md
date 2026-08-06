@@ -158,16 +158,44 @@ are not well-formed returns an error rather than a substituted value.
 
 1. Which stdlib symbols construct a String from a UTF-8 buffer, and are they
    exported or inlinable?
-   **Status**: *Verified Runtime Symbol*. `swift_stringFromUTF8` and `swift_stringFromUTF8Incomplete` are exported C-ABI symbols in `libswiftCore.dylib`.
+   **Status**: *Verified Exported Symbols, Swift Convention*. `libswiftCore.dylib`
+   exports no `swift_stringFromUTF8` C-ABI entry point; earlier revisions of this
+   document named one that does not exist. What it exports is the stdlib's own
+   static methods, under Swift's calling convention rather than C's:
+
+       $sSS18_uncheckedFromUTF8ySSSRys5UInt8VGFZ      String._uncheckedFromUTF8(_:)
+       $sSS18_fromUTF8RepairingySS6result_Sb11repairsMadetSRys5UInt8VGFZ
+                                                     String._fromUTF8Repairing(_:)
+       $sSS12_tryFromUTF8ySSSgSRys5UInt8VGFZ         String._tryFromUTF8(_:)
+
+   Each takes an `UnsafeBufferPointer<UInt8>` — a pointer and a length in two
+   registers — and returns the two-word String. The one C-ABI symbol in this
+   area, `swift_stdlib_NSStringFromUTF8`, allocates an `NSString` for bridging
+   and does not produce a native String.
 2. The same for Array: is there a callable entry point, or does construction
    require the runtime's object allocator plus array metadata?
    **Status**: *Measured & Proven in swiftarray*. Array construction uses `swift_allocObject` with Array metadata descriptors and element Value Witness Tables.
 3. Does the small-string representation differ across OS versions in a way that
    would break a binding generated on one and run on another?
-   **Status**: *Measured & Proven in swiftstring*. Small-string representation (16 bytes, discriminator byte 15 with `0xE0` set) is stable ABI since Swift 5.0.
+   **Status**: *Measured & Proven in swiftstring*. The small-string representation
+   — 16 bytes, count and discriminator in byte 15 — is stable ABI since Swift 5.0.
+   The discriminator is not one value: `_StringObject.Nibbles.small(isASCII:)`
+   returns `0xE0` for an all-ASCII payload and `0xA0` for one with any non-ASCII
+   byte, with the count in the low nibble. A reader that tests for `0xE0` alone
+   misses every non-ASCII small string; a writer that emits `0xE0` alone mislabels
+   one. The bit that means small is the one the two forms share: bit 5 of byte 15,
+   which is bit 61 of the object word. `_StringObject.isSmall` tests exactly that,
+   as `discriminatedObjectRawBits & 0x2000_0000_0000_0000`. Bit 6 is `isASCII`,
+   set in `0xE0` and clear in `0xA0`. Read the two bits separately rather than
+   comparing the byte to either constant.
 4. Is there a stable way to read a String's UTF-8 bytes back out, or does that
    also require stdlib entry points?
-   **Status**: *Implementation Gap / Measured for Small Strings*. `swiftstring` decodes small strings inline and direct ASCII/UTF-8 buffer pointers, but large heap string extraction needs `swift_stringFromUTF8` bridge integration.
+   **Status**: *Implementation Gap / Measured for Small Strings*. `swiftstring`
+   decodes small strings inline and direct ASCII/UTF-8 buffer pointers. Large
+   heap-backed strings are not decodable by reading memory: the object word is a
+   tagged pointer whose payload must be projected through the stdlib. Reaching
+   them means calling the stdlib's own accessors under the Swift convention, per
+   question 1, not a C-ABI entry point.
 5. For variadics, is the Array construction observable at the ABI, or does the
    compiler inline it into the caller?
    **Status**: *Swift ABI Spec / Implementation Gap*. Swift variadic parameters inline Array construction into the caller. `swiftgo` bindings must construct a `SwiftArray` and pass it directly.

@@ -108,7 +108,15 @@ unmeasured, naming this document.
 
 1. Which stdlib symbols construct a String from a UTF-8 buffer, and are they
    stable public ABI or implementation detail?
-   **Status**: *Verified Runtime Symbol*. `swift_stringFromUTF8` and `swift_stringFromUTF8Incomplete` are stable runtime/stdlib C-ABI export symbols in `libswiftCore.dylib`.
+   **Status**: *Verified Exported Symbols, Swift Convention*. They are exported,
+   but as stdlib static methods under Swift's calling convention, not as C-ABI
+   entry points: `String._uncheckedFromUTF8(_:)`, `String._fromUTF8Repairing(_:)`
+   and `String._tryFromUTF8(_:)`. See Stdlib types, question 1, for the mangled
+   names. The `swift_stringFromUTF8` symbol named by earlier revisions of this
+   document does not exist in `libswiftCore.dylib`. All three carry a leading
+   underscore in the source, and `_tryFromUTF8` is declared `public // SPI(Foundation)`
+   — exported for Foundation's use, not promised to callers outside the stdlib.
+   A binding that calls them takes on the risk that they move.
 2. Can a Swift Array be constructed through the runtime's object allocator plus
    array metadata, or does it require a stdlib entry point?
    **Status**: *Measured & Proven*. Swift Array buffer allocation is driven via `swift_allocObject` using standard `ArrayBuffer` type metadata descriptors and element value witness tables (proven in `swiftarray`).
