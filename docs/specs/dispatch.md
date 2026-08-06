@@ -1,0 +1,193 @@
+# swiftgo — dispatch and entry points
+
+Status: draft. Companion to the main specification.
+Target: macOS arm64 measured; amd64 unmeasured.
+
+## 1. Why a symbol is not a function
+
+Every other document assumes that once a symbol resolves, the remaining question
+is what to put in the registers. That assumption is wrong often enough to be
+dangerous.
+
+A Swift declaration may be reachable through several distinct entry points, each
+with a different calling convention, emitted under different names derived from
+the same declaration. Resolving one and calling it with another's convention is
+the specification's central hazard in a form the shape catalogue cannot see: the
+argument types are right, the register assignment is right for the function the
+generator thought it had, and the answer is wrong.
+
+The symbol probe reports that a name resolved. It does not report which kind of
+entry point resolved. Nothing in the pipeline currently asks.
+
+## 2. The kinds of entry point
+
+    kind                  extra convention burden              status
+    direct symbol         none beyond the declaration's own    executed
+                          shape
+    dispatch thunk        stable indirection for a resilient   unmeasured
+                          declaration; may take metadata
+    protocol witness      called through a witness table with  unmeasured
+    thunk                 the conforming type's metadata
+    class method entry    reached through the class metadata   unmeasured
+                          rather than by name
+    accessor              property get and set, subscripts,    unmeasured
+                          metatype and static accessors
+
+Only the first is established. Every executed measurement to date resolved a
+declaration that had a direct symbol and called it directly. The rest of this
+document is a design for a subsystem that has not been built, and its status
+column is not decoration.
+
+## 3. Direct symbols
+
+A non-resilient, non-overridable, non-protocol declaration has a direct symbol
+whose convention is exactly the shape catalogue's. This is the case the project
+already handles, and it is the only case a first release should emit.
+
+The set is smaller than it looks. A method on a resilient class, a protocol
+requirement, and a computed property are all outside it, and together those are
+most of a modern framework's surface.
+
+## 4. Dispatch thunks
+
+A resilient module exports a thunk so callers survive the callee's layout
+changing. Two consequences.
+
+The thunk's convention may differ from the underlying function's. A thunk may
+take arguments indirectly where the direct entry takes them in registers,
+because indirection is what makes it resilience-proof. A generator that reads
+the declaration's shape and calls the thunk with it is assuming the two agree.
+That assumption must be measured, not reasoned about.
+
+Both symbols may be present. When a library exports the direct entry and the
+thunk, a probe that takes the first match takes whichever the enumeration
+happens to yield. That is a coin flip between two conventions.
+
+Until measured, a declaration whose only resolving symbol is a thunk is
+dispatch-unmeasured and is not bound.
+
+## 5. Protocol witness thunks
+
+A protocol requirement is not called by name. The caller obtains the conforming
+type's witness table, indexes it, and calls the entry there, with the conforming
+type's metadata supplied alongside the receiver.
+
+This is why the shape catalogue's existential result does not generalize. The
+executed existential probe supplied a metadata pointer and a witness table for
+one known conformance. Doing that in general means locating a conformance
+record, which is a runtime-metadata problem of the same class as generic
+instantiation. See Generics.
+
+A protocol requirement is generic-runtime, not merely an unmeasured shape.
+
+## 6. Class methods and overriding
+
+An overridable method is dispatched through the class metadata, and its position
+in that table is not stable across library versions unless the class is
+non-resilient and final in the relevant sense. Reading a fixed offset out of a
+metadata record and calling it is a binding that works until an OS update.
+
+The safe subset is methods that are final or otherwise statically dispatched,
+which do have direct symbols. A generator should determine this from the
+declaration rather than from whether a symbol happened to resolve.
+
+## 7. Accessors
+
+A stored property in a resilient module is reached through a getter and setter,
+not through an offset. A field offset baked into generated code is exactly the
+kind of value that stays correct through testing and changes with the SDK.
+
+Accessors also carry conventions the shape catalogue has not catalogued: a
+setter's ownership of its argument, a modify accessor's coroutine shape, and the
+read accessor's yield. The coroutine-shaped accessors are a different calling
+convention entirely and should be refused by name, not approximated with a
+getter.
+
+A static or metatype accessor takes the type metadata in the self register,
+which is the same displacement the specification already describes; that part
+is likely the easy half.
+
+## 8. Telling them apart
+
+The declaration's mangled name encodes which entry point it is. The demangler
+already in the pipeline can report this, and the discovery phase must record it
+rather than discarding it.
+
+The specific suffix spellings are deliberately not written down here. They are
+recoverable by demangling a probe's undefined symbols, they vary with the
+toolchain, and a table of them copied into a specification is exactly the sort
+of thing that stays in a document after it stops being true. The requirement is
+that the classifier reads the demangler's output, not that it matches strings a
+specification asserted.
+
+What must be recorded per resolved symbol:
+
+    the entry kind, from demangling
+    whether a direct entry also exists for the same declaration
+    whether the declaration is overridable
+    whether the enclosing module is resilient
+
+A declaration with more than one resolving symbol is ambiguous-entry and is
+refused until the classifier can say which one it means. Picking the first is
+not acceptable.
+
+## 9. Verdicts
+
+    direct                 direct symbol; bind by the shape catalogue
+    dispatch-unmeasured    only a thunk resolves; convention unmeasured
+    witness-dispatch       protocol requirement; needs a conformance lookup
+    class-dispatch         overridable method; needs class metadata
+    accessor-coroutine     read or modify accessor; different convention
+    ambiguous-entry        several entry points resolve; classifier cannot
+                           choose
+
+These are separate verdicts because they have separate unblock paths, and a
+coverage report that folds them into one number hides which subsystem a given
+framework actually needs.
+
+## 10. Gates
+
+D1, classification. For a fixture library with a resilient class, a protocol
+conformance and a computed property, assert the classifier assigns the correct
+entry kind to every exported symbol, and that the counts match what demangling
+reports independently.
+
+D2, thunk convention. Call a declaration through its direct entry and through
+its dispatch thunk with the same inputs and compare. If the results differ, the
+conventions differ and the thunk shape must be catalogued before either is
+bound.
+
+D3, ambiguity. Assert the generator refuses a declaration exporting both a
+direct entry and a thunk, rather than binding one of them.
+
+D4, accessor. A stored property in a resilient module read through its getter,
+differentially verified, with a negative control asserting that a binding
+generated against one SDK and run against a changed layout fails loudly rather
+than reading the wrong field.
+
+D5, negative control for offsets. Assert no generated code contains a literal
+field offset for a resilient type.
+
+## 11. Open questions
+
+1. Does a dispatch thunk's convention ever differ from the direct entry's, and
+   if so in which shapes?
+2. When both entries are exported, is there a rule for which a Swift caller
+   uses, and does it depend on whether the caller is in the same module?
+3. Can a conformance record be located at run time without compiling Swift, or
+   is protocol dispatch needs-swift-shim by the same argument as generics?
+4. What is the calling convention of a read or modify accessor, and is a
+   coroutine-shaped call reachable from Go at all?
+5. Is a final method on a resilient class always directly callable, or does
+   resilience of the enclosing module change its entry point regardless?
+
+Question 3 decides how much of a protocol-heavy framework is reachable at all,
+and it should be answered before any effort is spent on witness dispatch.
+
+## 12. Provenance
+
+Every executed measurement referenced elsewhere in this specification set
+resolved a direct symbol on a fixture built with library evolution enabled, on
+macOS arm64, 2026-08-05. No thunk, witness, class-metadata or accessor entry has
+been called. This document records a gap that the measurements did not touch.
+See the main specification's provenance section.

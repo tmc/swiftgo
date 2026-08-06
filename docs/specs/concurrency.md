@@ -1,111 +1,133 @@
-# swiftgo: Concurrency — `async` and Actors
+# swiftgo — async and actors
 
-Status: Draft. Companion to [`spec.md`](spec.md); expands the `async` non-goal in §12.
-Target: macOS arm64 (primary), amd64 (unmeasured).
-
----
+Status: draft. Companion to the main specification.
+Target: macOS arm64 measured; amd64 unmeasured.
 
 ## 1. Position
 
-`async` and actor-isolated declarations are **out of scope for v1**. This document records what is actually known, so the boundary is a measured refusal rather than an omission, and so a later attempt starts from evidence.
+Async and actor-isolated declarations are out of scope for a first release.
+This document records what is actually known, so the boundary is a measured
+refusal rather than an omission, and so a later attempt starts from evidence.
 
-Two facts fix the shape of the problem:
+Two facts fix the shape of the problem.
 
-- **The Swift task context is passed in `x22`** on arm64. This is measured. It is a third dedicated register beyond the `x20`/`x21` pair in `spec.md` §2.
-- Local fixtures reached `async` and actor declarations **only** through
-  Swift-compiled blocking adapters (`@_cdecl` wrappers that `await`
-  internally). Under `spec.md` §1 those adapters are unavailable to swiftgo.
+The Swift task context is passed in a fourth dedicated register, x22 on arm64.
+This is measured. It is beyond the self and error registers the specification
+describes.
 
----
+A fixture suite reached async and actor declarations only through compiled
+blocking adapters that awaited internally. Under the project's premise those
+adapters are unavailable.
 
-## 2. Why `x22` is not enough
+## 2. Why the register is not enough
 
-Supplying `x22` would let a call be *made*. It would not make the call *correct*, because an `async` function does not run to completion on the caller's stack.
+Supplying the task register would let a call be made. It would not make the
+call correct, because an async function does not run to completion on the
+caller's stack.
 
-A Swift `async` function is a coroutine. Calling it requires:
+A Swift async function is a coroutine. Calling it requires a task with its own
+context and priority; an executor where suspended work resumes, either the
+global concurrent one or an actor's serial one; continuation state, since the
+callee may return before completing; and a caller that can suspend.
 
-| Requirement | What it means |
-|---|---|
-| A task | An allocated `Task` with its own context and priority |
-| An executor | Somewhere for suspended work to resume — a global concurrent executor, or an actor's serial one |
-| Continuation state | A resume function and an async frame; the callee may return before completing |
-| A caller that can suspend | Go has no equivalent; a goroutine cannot become a Swift continuation |
-
-The last row is the real obstacle. Even with the register correct, there is no meaningful Go caller for a function that suspends: the natural mapping is a blocking call that waits for completion, which requires driving an executor from a Go thread.
-
----
+The last is the real obstacle. Even with the register correct, there is no
+meaningful Go caller for a function that suspends. The natural mapping is a
+blocking call that waits for completion, which requires driving an executor
+from a Go thread.
 
 ## 3. Actors
 
-Actor-isolated methods add a second requirement: the call must occur **on the actor's serial executor**, not merely with a task context. Entering an actor from outside means hopping to its executor and waiting.
+Actor-isolated methods add a second requirement: the call must occur on the
+actor's serial executor, not merely with a task context. Entering an actor from
+outside means hopping to its executor and waiting.
 
-Beyond the mechanism, correctness questions that a binding must answer and currently cannot:
+Beyond the mechanism, correctness questions a binding must answer and currently
+cannot: main-actor isolation, where the executor is the main thread's run loop;
+global actors other than the main one; reentrancy, since an actor method may
+suspend and admit another call before returning; and concurrent calls from
+several goroutines into one actor.
 
-- `@MainActor` isolation, where the executor is the main thread's run loop.
-- Global actors other than `MainActor`.
-- Reentrancy — an actor method may suspend and admit another call before returning.
-- Concurrent calls from multiple Go goroutines into one actor.
+## 4. What a later attempt must prove
 
----
+In order. Each is a gate; none should be skipped because the previous one
+looked promising.
 
-## 4. What a v2 attempt would need to prove
+A1, task creation from a non-Swift thread. Allocate a Swift task from Go and
+observe that it exists. If no callable entry point supports this without
+compiled Swift, async is needs-swift-shim and the effort stops here with a
+recorded answer.
 
-In order. Each is a gate; none should be skipped because the previous one looked promising.
+A2, blocking completion. Drive an async function to completion from a Go thread
+and read its result, without an adapter. Differentially verify against the same
+call from Swift.
 
-**A1 — Task creation from a non-Swift thread.** Allocate a Swift `Task` from Go and observe it exists. If no callable entry point supports this without compiled Swift, `async` is `needs-swift-shim` ([`reachability.md`](reachability.md)) and the effort stops here with a recorded answer.
+A3, executor hop. Enter an actor's serial executor and invoke an isolated
+method. Assert mutual exclusion by calling concurrently from several goroutines
+and checking the actor's state stays consistent.
 
-**A2 — Blocking completion.** Drive an `async` function to completion from a Go thread and read its result, without a Swift adapter. Differentially verify against the same call from Swift.
+A4, main-actor isolation. As A3, where the executor is the main thread. This
+interacts with Go's own runtime and thread management and may be the hardest
+case.
 
-**A3 — Executor hop.** Enter an actor's serial executor and invoke an isolated method. Assert mutual exclusion by calling concurrently from several goroutines and checking the actor's state is consistent.
+A5, reentrancy. An actor method that suspends, with a second call admitted
+meanwhile, producing the ordering Swift produces.
 
-**A4 — `@MainActor`.** Same, where the executor is the main thread. This interacts with Go's own runtime and thread management and may be the hardest case.
+A6, cancellation. A cancelled task observed as cancelled on the Go side, with
+no leaked continuation.
 
-**A5 — Reentrancy.** An actor method that suspends, with a second call admitted meanwhile, producing the ordering Swift produces.
-
-**A6 — Cancellation.** A cancelled task observed as cancelled on the Go side, with no leaked continuation.
-
-Until A1 and A2 pass, every `async` or actor-isolated declaration gets the `async` verdict and is not bound.
-
----
+Until A1 and A2 pass, every async or actor-isolated declaration gets its
+verdict and is not bound.
 
 ## 5. Interaction with callbacks
 
-Completion-handler APIs look like an escape hatch — a non-`async` function taking a callback, which [`callbacks.md`](callbacks.md) may be able to bind. Two cautions:
+Completion-handler APIs look like an escape hatch: a non-async function taking
+a callback, which the callback work may be able to bind. Two cautions.
 
-1. Many completion handlers on modern Apple APIs are the **compiler-generated** counterpart of an `async` declaration. Whether a callable symbol exists for the completion-handler form is a `dlsym` question, and it must be probed rather than assumed.
-2. A completion handler is `@escaping` by nature. Everything in `callbacks.md` §5 applies — registry retention, pool bounds, and the requirement that generated callback bodies recover rather than panic across the boundary.
+Many completion handlers on modern Apple APIs are the compiler-generated
+counterpart of an async declaration. Whether a callable symbol exists for the
+completion-handler form is a symbol-probe question and must be probed rather
+than assumed.
 
-Where a completion-handler symbol does resolve, it is an ordinary callback binding and does **not** require anything in this document. That is the most likely near-term route to APIs that are otherwise `async`-only, and it is worth measuring during P4.
+A completion handler is escaping by nature, so everything in Callbacks about
+registry retention, pool bounds, and recovering rather than panicking across
+the boundary applies.
 
----
+Where a completion-handler symbol does resolve, it is an ordinary callback
+binding and needs nothing in this document. That is the most likely near-term
+route to APIs that are otherwise async-only, and it is worth measuring during
+the interface-parsing phase.
 
 ## 6. Verdicts
 
-| Verdict | Condition |
-|---|---|
-| `async` | `async` declaration; no task or executor support |
-| `actor-isolated` | Actor-isolated or global-actor-isolated method |
-| `async-completion` | A completion-handler counterpart resolves via `dlsym`; bind as a callback |
+    async              async declaration; no task or executor support
+    actor-isolated     actor or global-actor isolated method
+    async-completion   a completion-handler counterpart resolves; bind it as a
+                       callback
 
-Splitting `actor-isolated` from `async` matters for the P4 report: they have different unblock paths, and conflating them hides which one a framework actually needs.
-
----
+Separating the second from the first matters for the coverage report. They have
+different unblock paths, and conflating them hides which one a framework
+actually needs.
 
 ## 7. Open questions
 
-1. Is there an executor entry point callable from a non-Swift thread, or does driving one require compiled Swift?
-2. Does `x22` carry the task context for **all** `async` entry points, or only the direct form?
-3. For an `async` declaration, does the compiler also emit a completion-handler symbol in the dylib, or is that form synthesized only for Objective-C interop?
-4. Can a Go thread be made to look enough like a Swift executor thread to be safe, or does the runtime require thread-local state Go cannot supply?
-5. How does actor reentrancy interact with a Go caller blocked waiting for completion — is deadlock possible, and is it detectable?
+1. Is there an executor entry point callable from a non-Swift thread, or does
+   driving one require compiled Swift?
+2. Does the task register carry the context for all async entry points, or only
+   the direct form?
+3. For an async declaration, does the compiler also emit a completion-handler
+   symbol in the library, or is that form synthesized only for Objective-C
+   interoperation?
+4. Can a Go thread be made to look enough like a Swift executor thread to be
+   safe, or does the runtime require thread-local state Go cannot supply?
+5. How does actor reentrancy interact with a Go caller blocked waiting for
+   completion — is deadlock possible, and is it detectable?
 
-Question 3 is the highest-value one: an affirmative answer routes a large amount of modern Apple API through `callbacks.md` instead of this document.
-
----
+Question 3 is the highest-value one. An affirmative answer routes a large
+amount of modern Apple API through the callback work instead of this document.
 
 ## 8. Provenance
 
-`x22` as the task-context register and the blocking-adapter approach derive
-from local Darwin/arm64 fixtures built with `-enable-library-evolution` on
-2026-08-05. The fixtures call `await` only inside Swift-owned `@_cdecl`
-adapters; no direct async entry was called.
+The task register and the blocking-adapter approach derive from fixtures built
+with library evolution enabled on macOS arm64, 2026-08-05. Those fixtures await
+only inside compiled adapters; no direct async entry was ever called. See the
+main specification's provenance section.

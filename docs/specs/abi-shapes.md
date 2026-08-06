@@ -1,157 +1,175 @@
-# swiftgo: ABI Shape Catalogue
+# swiftgo — ABI shape catalogue
 
-Status: Draft. Companion to [`spec.md`](spec.md); extends §3.2 `Shape`.
-Target: macOS arm64 (primary), amd64 (unmeasured).
-
----
+Status: draft. Companion to the main specification.
+Target: macOS arm64 measured; amd64 unmeasured.
 
 ## 1. Scope
 
-`spec.md` §2 covers the three registers. This document catalogues the **declaration shapes** that decide how arguments and results are laid out across them, each with its measured convention and its verdict.
+The specification covers the four registers. This document catalogues the
+declaration shapes that decide how arguments and results are laid out across
+them, each with its measured convention and its verdict.
 
-Every row marked *executed* was run against a real `-enable-library-evolution` dylib on darwin/arm64 (§8).
-
-> [!CAUTION]
-> Per `spec.md` §2.2, a wrong shape decision returns a plausible value rather than faulting. No shape in this document is believed on reasoning alone; unmeasured rows are marked and refused.
-
----
+Every row marked executed was run against a resilient fixture library on macOS
+arm64. A wrong shape decision returns a plausible value rather than faulting, so
+no shape here is believed on reasoning alone; unmeasured rows are marked and
+refused.
 
 ## 2. Catalogue
 
-| Shape | Convention | Status |
-|---|---|---|
-| Scalar args ≤ 7 | `x0..x6` after self displacement | executed |
-| Scalar args > 7 | Stack; **argument silently lost** in the one attempt | **refused** (§6) |
-| Tuple argument | Flattened into scalar registers | executed (`tupleSum((19,23)) == 42`) |
-| Tuple result | **Two registers** | executed (`(17/5, 17%5) == (3,2)`) |
-| `inout` scalar | Address in an ordinary argument register | executed (`increment(&41)` → `42`) |
-| `@frozen` enum | Controlled one-byte representation | executed (`choose(.positive) == 10`) |
-| `Optional<Int64>` | Payload plus tag | executed (`.some(9) == 9`, `.none == -1`) |
-| Trivial aggregate result | Buffer address in `x8` | executed (`makeWide(10) == [10,11,12]`) |
-| Trivial aggregate argument | Pinned by-value pointer | executed (`wideSum == 33`) |
-| Protocol existential | One-word container + metadata + witness table | executed **for that fixture only** (§4.1) |
-| Opaque result (`some P`) | Written through `x8` | executed (`opaque(17)` writes `17`) |
-| Non-trivial aggregate | Requires VWT copy/destroy | Direct transfer **unmeasured**; Swift-owned adapter lifecycle exercised |
-| Float / SIMD arguments | `v0..v7`; mask-driven | partially exercised via `floatMask` |
+    shape                        convention                      status
+    scalar args, seven or fewer  x0 through x6, after self       executed
+                                 displacement
+    scalar args, more than seven stack; argument silently lost   refused, §6
+                                 in the one attempt
+    tuple argument               flattened into scalar registers executed
+    tuple result                 two registers                   executed
+    inout scalar                 address in an ordinary          executed
+                                 argument register
+    frozen enum                  controlled one-byte             executed
+                                 representation
+    Optional of a scalar         payload plus tag                executed
+    trivial aggregate result     buffer address in the           executed
+                                 indirect-result register
+    trivial aggregate argument   pinned by-value pointer         executed
+    protocol existential         one-word container, metadata,   executed for
+                                 witness table                   that fixture
+                                                                 only, §4
+    opaque result                written through the             executed
+                                 indirect-result register
+    non-trivial aggregate        requires witness copy and       direct transfer
+                                 destroy                         unmeasured
+    float and vector arguments   v0 through v7, mask-driven      partially
+                                                                 exercised
 
----
+## 3. Indirect results
 
-## 3. Indirect results (`x8`)
+The indirect-result register is the most reusable shape here: aggregates,
+opaque results and resilient values all route through it.
 
-The indirect-result register is the single most reusable shape here: aggregates, opaque results, and resilient values all route through it.
+An independent implementation validates an equivalent raw entry point taking
+the target, the self value, a result buffer address, an argument count, the
+argument array and a float mask. It is arm64 only and rejects other
+architectures rather than silently producing a C-shaped call. An indirect
+result on an unmeasured architecture is an error, not a fallback.
 
-A Darwin/arm64 fixture validates an equivalent raw entry point:
+The caller supplies the buffer. Its size comes from the value witness stride,
+never from size and never from the size of a mirrored Go struct.
 
-```go
-func CallSwiftIndirect(fn uintptr, self SwiftSelf, result uintptr,
-    n int, args *[MaxArgs]uintptr, floatMask uint32) (r1, r2, r3 uintptr)
-```
+## 4. Existentials do not generalize
 
-It is darwin/arm64 only and rejects other architectures rather than silently
-producing a C-shaped call. `IndirectRet` on an unmeasured architecture is an
-error, not a fallback.
+The executed existential probe used a known one-word container with a struct
+payload conforming to a single protocol. That result does not extend to
+existentials generally.
 
-The caller supplies the buffer. Its size comes from the VWT `stride`, never from `size` and never from a Go `unsafe.Sizeof` of a mirrored struct.
+Layout varies with the payload and with the protocol requirements — boxed
+payloads, class payloads, protocol compositions and associated-type
+requirements each differ. A generator that treats the measured one-word case as
+the existential convention will emit plausible, wrong calls for the rest.
 
----
+Bind an existential parameter only when the payload is a known trivial type
+conforming to a single protocol whose metadata and witness table the generator
+can produce. Everything else is unsupported-shape.
 
-## 3.1 Existentials do not generalize
+## 5. Frozen types and resilience
 
-The executed existential probe used a **known one-word container** with a struct payload conforming to a single protocol. That result does not extend to existentials generally.
+Frozen is the annotation that makes a layout stable enough to rely on. It is
+the counterpart to the resilience warning in the specification, and the
+interface parser must record it alongside inlinable and escaping.
 
-Layout varies with the payload and the protocol requirements — boxed payloads, class payloads, protocol compositions, and associated-type requirements each differ. A generator that treats the measured one-word case as the existential convention will emit plausible, wrong calls for the rest.
+A frozen layout is fixed across library versions, so it may be baked into
+generated code. A layout in a resilient module without that annotation may
+change across OS versions and must be read from the value witness table at run
+time, every time.
 
-v1 binds an existential parameter only when the payload is a known trivial type conforming to a single protocol whose metadata and witness table the generator can produce. Everything else is `unsupported-shape`.
+Do not infer direct passing from a small size. A resilient framework type may
+report an eight-byte size and stride and still be passed indirectly. Frozen is
+the signal; size is not.
 
----
+## 6. Optional and extra inhabitants
 
-## 4. `@frozen` and resilience
-
-`@frozen` is the annotation that makes a layout stable enough to rely on. It is the counterpart to the resilience warning in `spec.md` §3.1, and the `.swiftinterface` parser must record it alongside `@inlinable` and `@escaping`.
-
-| Annotation | Layout guarantee | Consequence |
-|---|---|---|
-| `@frozen` | Fixed across library versions | Layout may be baked into generated code |
-| absent, resilient module | May change across OS versions | Must be read from the VWT at run time, every time |
-
-> [!IMPORTANT]
-> Do not infer direct passing from a small size. `SymmetricKeySize` reports `size=8 stride=8` and is still passed **indirectly**, because CryptoKit is resilient. `@frozen` is the signal; size is not.
-
----
-
-## 5. `Optional` and extra inhabitants
-
-`spec.md` §3.1 lists `extraInhabitantCount` in the VWT without saying what it is for: it is how `Optional` encodes `.none` without extra storage. A type with spare bit patterns represents `.none` as one of them, so `Optional<T>` is often the same size as `T`.
+The specification lists an extra-inhabitant count in the value witness table
+without saying what it is for: it is how Optional encodes the absent case
+without extra storage. A type with spare bit patterns represents absence as one
+of them, so an Optional is often the same size as its payload.
 
 Consequences for generated code:
 
-- `Optional<T>` layout is **not** universally "payload plus a tag byte." That is what the measured `Optional<Int64>` fixture did; a pointer-like `T` will differ.
-- Never assume `MemoryLayout<Optional<T>>` from `T`. Read the VWT for the `Optional` type itself.
-- `getEnumTagSinglePayload` / `storeEnumTagSinglePayload` (VWT offsets 48 and 56) are the correct way to read and write the tag. Generated code must use them rather than reimplementing the encoding.
+Optional layout is not universally payload-plus-tag-byte. That is what the
+measured scalar fixture did; a pointer-like payload will differ.
 
----
+Never derive an Optional's layout from its payload's. Read the value witness
+table for the Optional type itself.
 
-## 6. Stack arguments — refused
+The single-payload enum tag accessors in the witness table are the correct way
+to read and write the tag. Generated code must use them rather than
+reimplementing the encoding.
 
-More than seven ordinary integer arguments must go on the stack. An attempt at stack-argument shifting **lost the ninth argument** and was not shipped.
+## 7. Stack arguments, refused
 
-Until measured correctly this is `unsupported-shape` (`spec.md` §4). The failure mode is an argument silently reading garbage, which is the §2.2 hazard in its purest form, so refusing is not conservatism — it is the only defensible position.
+More than seven ordinary integer arguments must go on the stack. An attempt at
+stack-argument shifting lost the ninth argument and was not shipped.
 
-`Shape.StackArgs` marks it.
+Until measured correctly this is unsupported-shape. The failure mode is an
+argument silently reading garbage, which is the specification's central hazard
+in its purest form, so refusing is not conservatism but the only defensible
+position.
 
----
+## 8. Shape classification
 
-## 7. Shape additions
+Extending the specification's shape struct:
 
-Extending `spec.md` §3.2:
+    type Shape struct {
+        Self        SelfKind // none, instance value, instance pointer, metatype
+        IndirectIn  []int    // parameter indices passed by address
+        IndirectRet bool     // result returned through the result register
+        Throws      bool
+        Context     bool     // closure context in the self register
+        StackArgs   bool     // more integer arguments than registers allow
+        InOut       []int    // indices passed as addresses and written back
+        TupleResult int      // result registers used; more than one for tuples
+        Existential []int    // indices needing metadata and a witness table
+    }
 
-```go
-type Shape struct {
-    Self        SelfKind // none, instance value, instance pointer, metatype
-    IndirectIn  []int    // parameter indices passed by address
-    IndirectRet bool     // result returned through the x8 buffer
-    Throws      bool
-    Context     bool     // closure context in x20 (callbacks.md §3)
-    StackArgs   bool     // more ordinary integer arguments than registers allow
-    InOut       []int    // parameter indices passed as addresses, written back
-    TupleResult int      // result registers used, >1 for tuple results
-    Existential []int    // parameter indices needing metadata + witness table
-}
-```
+The tuple-result field is a count rather than a flag because a three-element
+tuple result is a different shape from a two-element one, and the generator
+must know how many registers to read.
 
-`TupleResult` is a count rather than a bool because a three-element tuple result is a different shape from a two-element one, and the generator must know how many registers to read.
+## 9. Gates
 
----
+S1, scalar and tuple. Executed calls for scalar arguments, tuple arguments and
+a multi-register tuple result, each differentially verified.
 
-## 8. Gates
+S2, inout. Pinned Go storage observably mutated by the callee.
 
-**S1 — Scalar and tuple.** Executed calls for scalar args, tuple args, and a multi-register tuple result, each differentially verified (`spec.md` §10).
+S3, enums and Optional. A frozen enum round-trip, plus Optional for a scalar
+payload and for a pointer-like payload, the latter proving the extra-inhabitant
+path.
 
-**S2 — `inout`.** Pinned Go storage observably mutated by the callee.
+S4, indirect results. An aggregate result through the result register with the
+buffer sized by stride; assert the buffer is untouched past stride.
 
-**S3 — Enums and `Optional`.** `@frozen` enum round-trip, plus `Optional` for a scalar payload **and** a pointer-like payload, the latter proving the extra-inhabitant path (§5).
+S5, existentials. An existential argument with metadata and witness table
+supplied, verified against the same call from Swift.
 
-**S4 — Indirect results.** Aggregate result through `x8` with the buffer sized by VWT `stride`; assert the buffer is untouched past `stride`.
+S6, negative stack-argument test. Assert the generator refuses an
+eight-argument declaration rather than emitting one.
 
-**S5 — Existentials.** Existential argument with metadata and witness table supplied, verified against the same call from Swift.
+## 10. Open questions
 
-**S6 — Negative stack-args test.** Assert the generator **refuses** an eight-argument declaration rather than emitting one.
+1. Does a tuple result ever exceed the available result registers, and where is
+   the cutover to an indirect result?
+2. What is the existential container layout for a multi-word conformance, and
+   does it vary with the protocol's requirements?
+3. Are inout aggregates handled as plain addresses, or do they involve the
+   value witness table?
+4. What is the float and vector argument classification for mixed parameter
+   lists?
+5. Where does the stack-argument shifting attempt actually go wrong — the
+   eighth slot or the ninth — and does the answer differ when self is present?
 
----
+## 11. Provenance
 
-## 9. Open questions
-
-1. Does a tuple result ever exceed the available result registers, and where is the cutover to `x8`?
-2. What is the exact existential container layout for a multi-word conformance, and does it vary with the protocol's requirements?
-3. Are `inout` aggregates handled as plain addresses, or do they involve the VWT?
-4. What is the float/SIMD argument classification for mixed scalar and floating-point parameter lists?
-5. Where does the stack-argument shifting attempt actually go wrong — is it the eighth or the ninth slot, and does the answer differ with self present?
-
----
-
-## 10. Provenance
-
-Executed rows derive from a local Darwin/arm64 fixture suite built with
-`-enable-library-evolution` on 2026-08-05. The suite executes both direct
-`x8` calls for trivial storage and Swift-owned adapters for non-trivial value
-lifecycle. See `spec.md` §13.
+Executed rows derive from a fourteen-probe fixture suite built with library
+evolution enabled, run on macOS arm64 on 2026-08-05. The suite exercises both
+direct indirect-result calls for trivial storage and adapter-backed lifecycle
+for non-trivial values. See the main specification's provenance section.

@@ -1,122 +1,146 @@
-# swiftgo: Ownership and Lifetime
+# swiftgo — ownership and lifetime
 
-Status: Draft. Companion to [`spec.md`](spec.md); extends §5 and §6.
-Target: macOS arm64 (primary), amd64 (unmeasured).
-
----
+Status: draft. Companion to the main specification.
+Target: macOS arm64 measured; amd64 unmeasured.
 
 ## 1. Why this is separate
 
-Every other document asks "does the call return the right value." This one asks "does the process survive the call, and the one after it." The failure modes differ: an ABI mistake yields a plausible number, while an ownership mistake yields a use-after-free that reproduces intermittently, often far from its cause.
+Every other document asks whether the call returns the right value. This one
+asks whether the process survives the call, and the one after it.
 
-Both are silent. Neither is caught by a test that asserts no panic.
-
----
+The failure modes differ. An ABI mistake yields a plausible number. An
+ownership mistake yields a use-after-free that reproduces intermittently, often
+far from its cause. Both are silent, and neither is caught by a test that
+asserts no panic.
 
 ## 2. Four kinds of owned thing
 
-| Kind | Owner | Release |
-|---|---|---|
-| Swift class instance | Refcount, ARC | `swift_release` |
-| Non-trivial value (VWT non-POD) | The buffer holding it | VWT `destroy` |
-| Thrown error object | The caller who received it | `swift_errorRelease` |
-| Existential container | Depends on the witnessed type | VWT `destroy` on the payload |
+    kind                     owner                    release
+    class instance           reference count          runtime release
+    non-trivial value        the buffer holding it    witness destroy
+    thrown error object      the caller that got it   runtime error release
+    existential container    depends on the payload   witness destroy on the
+                                                      payload
 
-Generated code must know which of these it is holding. Guessing from a name is forbidden (`spec.md` §2.2 applies to ownership as much as to shape).
-
----
+Generated code must know which of these it holds. Guessing from a name is
+forbidden; the specification's central hazard applies to ownership as much as
+to shape.
 
 ## 3. Class instances
 
-A Swift class instance is refcounted. Two facts, both measured:
+A Swift class instance is reference counted. Two facts, both measured:
 
-- The allocating initializer is directly callable with metadata in `x20` — `tmc/apple` executed `$s…CACycfC` this way, with no `@_cdecl` shim ([`reachability.md`](reachability.md) §2).
-- A local fixture reached the same instance through a Swift-side create/release
-  shim and explicitly declined to attach a Go finalizer.
+The allocating initializer is directly callable with metadata in the self
+register, with no compiled Swift.
 
-The v1 contract:
+A separate fixture reached the same instance through a compiled create-and-
+release adapter, and explicitly declined to attach a Go finalizer.
 
-- Generated bindings return an opaque handle type, never a Go struct mirroring the instance.
-- `Close` or `Release` is **explicit**. Do not attach `runtime.AddCleanup` to a class handle in v1.
-- Calling any method on a released handle returns an error rather than reaching `swift_release`'d memory. This is cheap to implement and converts a use-after-free into an error return.
+The contract for a first release:
 
-> [!WARNING]
-> Do not attach a finalizer until the retain contract is measured. If the allocating initializer returns an already-retained instance and the generator also retains, the instance leaks; if neither does, a cleanup double-releases. **Both are silent.** See §7 question 1.
+Generated bindings return an opaque handle type, never a Go struct mirroring
+the instance.
 
----
+Release is explicit. Do not attach a collector cleanup to a class handle.
+
+Calling any method on a released handle returns an error rather than reaching
+released memory. This is cheap to implement and converts a use-after-free into
+an error return.
+
+Do not attach a finalizer until the retain contract is measured. If the
+allocating initializer returns an already-retained instance and the generator
+retains again, the instance leaks; if neither retains, a cleanup releases twice.
+Both are silent. See question 1.
 
 ## 4. Non-trivial values
 
-`spec.md` §5 covers the buffer and the witness functions. Three rules it does not state strongly enough:
+The specification covers the buffer and the witness functions. Three rules it
+does not state strongly enough:
 
-1. **`stride`, not `size`, sizes the buffer.** `size` is the payload; `stride` includes the tail padding a subsequent element would need. Allocating `size` bytes and letting Swift write a `stride`-sized value corrupts whatever follows.
-2. **Never copy with Go assignment.** `initializeWithCopy` exists because a copy may need to retain. A Go `=` of the backing array produces two owners of one refcount.
-3. **The flags word decides.** VWT flags bit `0x800000` marks non-POD. A type may be small, scalar-looking, and still non-trivial.
+Stride, not size, sizes the buffer. Size is the payload; stride includes the
+tail padding a following element would need. Allocating size bytes and letting
+Swift write a stride-sized value corrupts whatever follows.
 
-### 3.1 Cleanup versus in-flight calls
+Never copy with Go assignment. The copy witness exists because a copy may need
+to retain. A Go assignment of the backing array produces two owners of one
+reference count.
 
-`runtime.AddCleanup` running `destroy` while a Swift callee still holds the buffer is a use-after-free.
+The flags word decides. A type may be small, scalar-looking, and still
+non-trivial.
 
-- Pin with `runtime.Pinner` for the duration of any call the buffer participates in.
-- **Never `runtime.KeepAlive`** — it does not prevent an object from moving,
-  only from being collected. Use `runtime.Pinner` for the full native-use
-  interval.
-- A buffer that may be reached by a callback must stay pinned across the callback, not merely across the outbound call ([`callbacks.md`](callbacks.md) §6).
+### 4.1 Cleanup versus in-flight calls
 
----
+A cleanup that runs destroy while a Swift callee still holds the buffer is a
+use-after-free.
+
+Pin the buffer for the duration of any call it participates in. A keep-alive is
+not sufficient: it prevents collection without preventing movement.
+
+A buffer that may be reached by a callback must stay pinned across the
+callback, not merely across the outbound call. See Callbacks.
 
 ## 5. Thrown errors
 
-`spec.md` §6 establishes the register protocol: zero `x21` on entry, read it after, non-zero means a throw occurred.
+The specification establishes the register protocol: zero the error register on
+entry, read it after, non-zero means a throw occurred.
 
-Ownership of what comes back is a separate question, and the honest v1 position is to **not answer it**:
-
-- Return the raw pointer without interpreting or releasing it.
-- Document that the caller owns the reference and that this layer does not release it.
-- A wrong `swift_errorRelease` is a use-after-free; leaking is the safer error, and it must be **stated** rather than silent.
+Ownership of what comes back is a separate question, and the honest position
+for a first release is to not answer it. Return the raw pointer without
+interpreting or releasing it. Document that the caller owns the reference and
+that this layer does not release it. A wrong release is a use-after-free;
+leaking is the safer error, and it must be stated rather than silent.
 
 Independent direct-call and adapter-backed measurements reached this same
-position, which is corroboration rather than coincidence.
+position, which is corroboration rather than coincidence. A fixture that
+classified and released an error did so through a target-specific adapter,
+which proves the pointer needs an explicit contract rather than a general rule.
 
-Mapping to Go's `error` — extracting the message and releasing — is a P5 concern, gated on §7 question 2.
-
----
+Mapping to Go's error — extracting the message and releasing — waits on
+question 2.
 
 ## 6. Gates
 
-**O1 — Class lifecycle.**
-Gate: allocate directly with metadata in `x20`, invoke a method, release with `swift_release`. Then assert a second method call on the released handle returns an error rather than crashing.
+O1, class lifetime. Allocate directly with metadata in the self register,
+invoke a method, release. Then assert a second method call on the released
+handle returns an error rather than crashing.
 
-**O2 — Refcount balance.**
-Gate: allocate and release N instances in a loop; assert the process's retain count for the class, or its memory footprint, is flat. This is the test that catches a missing or doubled retain, which O1 cannot see.
+O2, reference-count balance. Allocate and release many instances in a loop;
+assert the footprint is flat. This catches a missing or doubled retain, which
+O1 cannot see.
 
-**O3 — Non-trivial value round-trip.**
-Gate: construct a non-trivial value into a `stride`-sized buffer, copy it with `initializeWithCopy`, destroy both, under `-race` with GC forced between steps. Assert no corruption of adjacent memory.
+O3, non-trivial value round-trip. Construct a non-trivial value into a
+stride-sized buffer, copy it with the copy witness, destroy both, with the race
+detector enabled and collection forced between steps. Assert no corruption of
+adjacent memory.
 
-**O4 — Pin across callback.**
-Gate: an outbound call that invokes a Go callback, with a pinned buffer live across the callback, GC forced inside the callback body.
+O4, pin across a callback. An outbound call that invokes a Go callback, with a
+pinned buffer live across the callback and collection forced inside the
+callback body.
 
-**O5 — Error slot ownership.**
-Gate: assert only that a thrown error yields a non-zero pointer and a subsequent non-throwing call yields zero. Do **not** assert anything about the object until §7 question 2 is answered.
-
----
+O5, error slot ownership. Assert only that a thrown error yields a non-zero
+pointer and that a subsequent non-throwing call yields zero. Assert nothing
+about the object until question 2 is answered.
 
 ## 7. Open questions
 
-Each of these must be answered by measurement before the feature that depends on it ships.
+Each must be answered by measurement before the feature depending on it ships.
 
-1. Does a Swift allocating initializer return an instance at +1 (already retained), and does the caller therefore own exactly one reference?
-2. What is the correct release for a thrown error — `swift_errorRelease` alone, or does extracting the message first require a retain?
-3. For an existential container, is `destroy` on the payload sufficient, or must the container itself be torn down separately?
-4. Does `swift_retain`/`swift_release` on an instance obtained from a resilient framework require the framework's own metadata, or is the object header sufficient?
-5. Are the VWT `destroy` semantics safe to call on a partially-initialized buffer, or must generated code track initialization state?
-
----
+1. Does a Swift allocating initializer return an instance already retained, and
+   does the caller therefore own exactly one reference?
+2. What is the correct release for a thrown error, and does extracting the
+   message first require a retain?
+3. For an existential container, is destroying the payload sufficient, or must
+   the container be torn down separately?
+4. Does retaining or releasing an instance from a resilient framework require
+   that framework's metadata, or is the object header sufficient?
+5. Are destroy semantics safe on a partially initialized buffer, or must
+   generated code track initialization state?
 
 ## 8. Provenance
 
-Class-lifecycle facts derive from direct allocating-initializer measurements
-(metadata in `x20`) and Swift-owned create/release adapter measurements (no Go
-finalizer). A fixture-specific error classifier/release adapter also proves
-that an error pointer needs an explicit target contract. All measurements were
-recorded on 2026-08-05; see `spec.md` §13.
+Class-lifetime facts derive from direct allocating-initializer measurements
+with metadata in the self register, and from adapter-backed create-and-release
+measurements that attached no Go finalizer. A fixture-specific error classifier
+and release adapter shows that an error pointer needs an explicit target
+contract. All recorded 2026-08-05 on macOS arm64; see the main specification's
+provenance section.
