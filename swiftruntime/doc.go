@@ -2,7 +2,7 @@
 // protocol conformances, and demangled names.
 //
 // It is a small, standalone experiment in the shape of [clanglayout]: a
-// purego binding to a vendor library, with the mirror layer kept apart from
+// zero-dependency binding to a vendor library, with the mirror layer kept apart from
 // the logic. A Runtime is a loaded libswiftCore. From one, callers resolve a
 // [Type] from a mangled name or an Objective-C class, resolve a [Protocol]
 // from its descriptor symbol, and ask whether the type conforms.

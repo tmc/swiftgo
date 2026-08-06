@@ -59,7 +59,7 @@ should ship independently.
     native Swift closure    thick pair; context in the self   second; refused until reverse
                             register                          trampolines land
 
-Note on allocation bounds: Callbacks backed by `purego` share a hard process ceiling of ~2048 allocations per process on macOS arm64/amd64. High-frequency or dynamic callback registration requires recycling handles or custom heap trampolines.
+Note on allocation bounds: `swiftgo` operates with zero external dependencies (no `purego`). Outbound Go callbacks are currently unbuilt; when implemented via custom reverse trampolines, allocation limits will be governed by `swiftgo`'s own trampoline allocator rather than `purego`'s 2048 callback ceiling.
     async completion        needs a task context and an       out of scope
                             executor
 
@@ -316,9 +316,9 @@ reason, not a gap.
 2. What does a borrowed, non-escaping closure parameter's ownership contract
    require — is any retain needed to call it within the call?
    **Status**: *Swift ABI Specification*. Non-escaping borrowed closure parameters (`@noescape`) are guaranteed by the caller to remain live for the duration of the call. The callee does not retain or release the closure context for invocation within the call scope. (Pending native differential test in C-P3).
-3. What is the callback pool bound in the pinned purego revision, and does it
-   vary by platform?
-   **Status**: *External purego dependency limit*. The purego/darwin callback pool is bounded (typically 2048 callback allocations per process) and uniform across macOS arm64/amd64. Dynamic registration beyond the fixed pool limit requires lifecycle recycling or heap trampoline allocations.
+3. What is the callback pool bound, and does it
+   require recycling?
+   **Status**: *Outbound Go callbacks currently unbuilt*. `swiftgo` has zero external dependencies (no `purego`). Outbound callback allocation limits will be defined by `swiftgo`'s native reverse trampoline allocator.
 4. Can a purego callback entry point be safely preceded by custom assembly, or
    does its Go-entry path require being the first thing the foreign caller
    reaches?
