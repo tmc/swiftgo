@@ -76,22 +76,19 @@ func (s String) GoString() (string, error) {
 		return string(buf[:count]), nil
 	}
 
-	// Large or heap-backed string representation
-	if s.Object == 0 {
-		return "", errors.New("nil string buffer pointer")
-	}
-
-	// If object points directly to ASCII/UTF-8 buffer
-	ptr := (*byte)(unsafe.Add(nil, s.Object))
-	count := int(s.CountAndFlags & 0x00FFFFFF_FFFFFFFF)
-	if count < 0 || count > 100_000_000 {
-		return "", errors.New("implausible string count")
-	}
-
-	bytes := unsafe.Slice(ptr, count)
-	if !utf8.Valid(bytes) {
-		return "", errors.New("extracted string is not valid UTF-8")
-	}
-
-	return string(bytes), nil
+	// Anything else is heap-backed or bridged, and is refused.
+	//
+	// The object word is not the address of the text. It is a tagged
+	// pointer to a __StringStorage instance or to a bridged NSString,
+	// carrying discriminator bits in its high byte, and the UTF-8 bytes
+	// live at an offset inside that object rather than at its start.
+	// Reading it as a byte pointer walks an object header as though it
+	// were text: the count comes out plausible, the bytes are sometimes
+	// valid UTF-8, and the result is wrong without being an error.
+	//
+	// Reaching these means calling the stdlib's own accessors under
+	// Swift's calling convention, and holding the storage alive across
+	// the call. Neither is measured, so refusing is the honest answer.
+	// See docs/specs/stdlib-types.md, question 4.
+	return "", errors.New("large or bridged string: heap extraction unmeasured")
 }

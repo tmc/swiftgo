@@ -191,11 +191,13 @@ are not well-formed returns an error rather than a substituted value.
 4. Is there a stable way to read a String's UTF-8 bytes back out, or does that
    also require stdlib entry points?
    **Status**: *Implementation Gap / Measured for Small Strings*. `swiftstring`
-   decodes small strings inline and direct ASCII/UTF-8 buffer pointers. Large
-   heap-backed strings are not decodable by reading memory: the object word is a
-   tagged pointer whose payload must be projected through the stdlib. Reaching
-   them means calling the stdlib's own accessors under the Swift convention, per
-   question 1, not a C-ABI entry point.
+   decodes the small form and refuses everything else. It previously read the
+   object word as the address of the text, which is wrong in a way that returns
+   an answer: the word is a tagged pointer to storage, the bytes sit at an
+   offset inside it, and walking the object header yields a plausible count and
+   sometimes valid UTF-8. Reaching the heap-backed and bridged forms means
+   calling the stdlib's own accessors under the Swift convention, per question
+   1, and holding the storage alive across the call. Neither is measured.
 5. For variadics, is the Array construction observable at the ABI, or does the
    compiler inline it into the caller?
    **Status**: *Swift ABI Spec / Implementation Gap*. Swift variadic parameters inline Array construction into the caller. `swiftgo` bindings must construct a `SwiftArray` and pass it directly.

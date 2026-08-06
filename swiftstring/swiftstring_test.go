@@ -99,3 +99,26 @@ func TestDecodeSwiftShapedSmallString(t *testing.T) {
 		t.Errorf("GoString = %q, want %q", got, "café")
 	}
 }
+
+func TestGoStringRefusesLarge(t *testing.T) {
+	// A large string's object word is a tagged pointer to storage, not the
+	// address of the text. Reading it as one returned a plausible wrong
+	// answer instead of an error, which is the failure this package exists
+	// to avoid. Point it at real memory so that a decoder which does
+	// dereference it comes back with something rather than faulting.
+	text := []byte("the quick brown fox jumps over the lazy dog")
+	s := String{
+		CountAndFlags: uint64(len(text)),
+		Object:        uintptr(unsafe.Pointer(&text[0])),
+	}
+	if got, err := s.GoString(); err == nil {
+		t.Errorf("GoString = %q, want an error refusing the large form", got)
+	}
+}
+
+func TestFromUTF8RefusesLarge(t *testing.T) {
+	// Construction past the inline capacity is equally unmeasured.
+	if _, err := FromUTF8("this string is longer than fifteen bytes"); err == nil {
+		t.Error("FromUTF8 accepted a large string, want an error")
+	}
+}
