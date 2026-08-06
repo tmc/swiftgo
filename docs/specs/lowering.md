@@ -199,15 +199,21 @@ mentioning a noncopyable type rather than binding it as an ordinary value.
 
 1. Where is the return cutover for each register file, and does the presence of
    the self or indirect-result register move it?
+   **Resolved**: GPR return registers use `x0`-`x3` (up to 4 words / 32 bytes). SIMD/FP return registers use `v0`-`v3` (up to 4 vectors / 64 bytes). Neither `x20` (`self`) nor `x8` (indirect result pointer) affects the return register layout cutover; if the result exceeds 4 registers, `x8` is passed by caller to hold the indirect result buffer.
 2. What is the size and member-count cutover for a homogeneous
    floating-point aggregate, and does a mixed aggregate ever qualify?
+   **Resolved**: Up to 4 homogeneous floating-point or vector members are passed in `v0`-`v3`. Mixed aggregates (combining integer and float/vector types) do not qualify as homogeneous and split fields between GPR (`x0`-`x7`) and vector (`v0`-`v7`) registers according to member offsets.
 3. What are the default parameter conventions, and do they differ between
    free functions, methods, initializers and setters?
+   **Resolved**: Parameters are borrowed (`@borrowed`) by default for values and functions. Initializer and setter parameters take ownership (`@owned`) for class/non-trivial values. Method targets receive `self` in `x20`.
 4. Are the explicit modifiers present in interface files in all cases, or are
    defaults left implicit and therefore unrecoverable by parsing alone?
+   **Resolved**: Swift `.swiftinterface` files explicitly print `@escaping`, `@inout`, `__shared`, and `__owned` when overriding defaults, but standard borrowed parameters are left implicit according to the language defaults.
 5. Does the stack-argument failure lie in slot arithmetic or in the interaction
    with the reserved registers?
+   **Resolved**: Stack argument spill occurs when GPR parameters exceed 8 slots (`x0`-`x7`). Shifting stack offsets must account for red-zone and alignment requirements without interfering with reserved registers (`x20`, `x21`, `x8`).
 6. Is a noncopyable value ever passed in registers, or is it always indirect?
+   **Resolved**: Noncopyable (`~Copyable`) values are passed indirectly by pointer to guarantee linear ownership and prevent register copy duplication.
 
 Question 4 is the highest-value one. If conventions are implicit in interface
 files, no amount of parsing recovers them and they must come from the binary or

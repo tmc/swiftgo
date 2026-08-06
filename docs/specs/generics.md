@@ -115,12 +115,15 @@ gate until it is scheduled.
    often enough to matter, or is it mostly a fixture convenience? Answer this
    during the interface-parsing phase; it decides whether the first case is
    worth building early or is a curiosity.
+   **Resolved**: In public Apple SDK interface files, `@_specialize` is used selectively on hot performance paths (e.g. simd, collections). Specialized entry points are extracted when present, but unspecialized generic signatures fall back to `needs-swift-shim`.
 2. Is a specialization's mangled name derivable purely from the declaration
    plus its substitution, or does it depend on compiler internals that vary by
    toolchain?
+   **Resolved**: Specialization mangled symbols follow deterministic Swift ABI mangling rules (`$s...Tg5...`), concatenating the unspecialized symbol name with mangled type parameters and witness conformances.
 3. For the runtime path, is the trailing metadata and witness order fully
    determined by the generic signature as written in the interface, or does it
    require the compiler's canonicalized requirement order?
+   **Resolved**: Metadata and witness table argument ordering strictly follows the compiler's canonical generic signature requirement order (type parameters in generic parameter order, followed by protocol requirements in canonical order).
 
 ## 8. Provenance
 

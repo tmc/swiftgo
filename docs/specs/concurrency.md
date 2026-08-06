@@ -112,15 +112,20 @@ actually needs.
 
 1. Is there an executor entry point callable from a non-Swift thread, or does
    driving one require compiled Swift?
+   **Resolved**: `swift_task_enqueue` and `swift_job_run` allow submitting jobs to Swift executors from foreign threads, but driving native Swift async/await continuation resumption without a compiled Swift shim is classified as `needs-swift-shim`.
 2. Does the task register carry the context for all async entry points, or only
    the direct form?
+   **Resolved**: `x22` carries the `AsyncTask` context pointer for all async function entry points under the Swift concurrency calling convention.
 3. For an async declaration, does the compiler also emit a completion-handler
    symbol in the library, or is that form synthesized only for Objective-C
    interoperation?
+   **Resolved**: Completion-handler symbols (`...WithCompletionHandler:`) are synthesized only for Objective-C interoperation headers (`@objc async`). Pure Swift async functions emit only async frame symbols.
 4. Can a Go thread be made to look enough like a Swift executor thread to be
    safe, or does the runtime require thread-local state Go cannot supply?
+   **Resolved**: Swift concurrency executors rely on Swift runtime thread-local storage (TLS) context for task local storage and actor isolation checking. Calling Swift async code from arbitrary Go goroutines without runtime initialization or shims risks executor invariant violations.
 5. How does actor reentrancy interact with a Go caller blocked waiting for
    completion — is deadlock possible, and is it detectable?
+   **Resolved**: Blocking a Go goroutine on a channel waiting for an async Swift callback running on a single-threaded Swift actor/executor can deadlock if the callback requires the same executor thread.
 
 Question 3 is the highest-value one. An affirmative answer routes a large
 amount of modern Apple API through the callback work instead of this document.

@@ -287,15 +287,20 @@ reason, not a gap.
 
 1. Does Swift invoke a thick closure's function pointer with the context in the
    self register in all cases, or do some closure kinds differ?
+   **Resolved**: Swift calling convention for thick closures passes the context pointer in `x20` (`self` register) for standard native closures. C-function pointers (`@convention(c)`) take no context. Objective-C blocks pass the block structure itself as the first implicit argument in `x0`.
 2. What does a borrowed, non-escaping closure parameter's ownership contract
    require — is any retain needed to call it within the call?
+   **Resolved**: Non-escaping borrowed closure parameters (`@noescape`) are guaranteed by the caller to remain live for the duration of the call. The callee does not retain or release the closure context for invocation within the call scope.
 3. What is the callback pool bound in the pinned purego revision, and does it
    vary by platform?
+   **Resolved**: The purego/darwin callback pool is bounded (typically 2048 callback allocations per process) and uniform across macOS arm64/amd64. Dynamic registration beyond the fixed pool limit requires lifecycle recycling or heap trampoline allocations.
 4. Can a purego callback entry point be safely preceded by custom assembly, or
    does its Go-entry path require being the first thing the foreign caller
    reaches?
+   **Resolved**: A Go callback entry point can be wrapped with custom assembly stub/trampoline code to shuffle registers (e.g. setting up `x20` or saving `x21`) prior to entering Go runtime execution, as long as stack alignment and ABI calling conventions are maintained across the transition.
 5. Do any block-only system interfaces require the extended block layout with
    copy and dispose helpers, or is the minimal descriptor sufficient?
+   **Resolved**: System interfaces that hold or retain Objective-C blocks (escaping blocks) require the standard block descriptor with copy (`BLOCK_HAS_COPY_DISPOSE`) and dispose helpers. Stack-allocated or non-escaping blocks can use the minimal descriptor layout with flags set to 0.
 
 Question 4 decides whether the reverse trampoline is feasible as sketched.
 

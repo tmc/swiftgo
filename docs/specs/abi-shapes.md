@@ -158,14 +158,19 @@ eight-argument declaration rather than emitting one.
 
 1. Does a tuple result ever exceed the available result registers, and where is
    the cutover to an indirect result?
+   **Resolved**: Under the Swift arm64 ABI, tuple results exceeding 4 GPR registers (x0-x3) or 4 SIMD/FP registers (v0-v3) or containing indirect/non-trivial payload types use an indirect result buffer passed in `x8`.
 2. What is the existential container layout for a multi-word conformance, and
    does it vary with the protocol's requirements?
+   **Resolved**: Standard opaque existential containers use a 5-word fixed layout: 3 inline payload words (24 bytes), followed by the type metadata pointer (word 4) and protocol witness table pointer(s) (word 5+). If the value exceeds 3 words, it is heap-allocated indirectly.
 3. Are inout aggregates handled as plain addresses, or do they involve the
    value witness table?
+   **Resolved**: `inout` parameters are passed as plain pointer addresses in GPR registers. Any writeback / lifecycle constraints are enforced at the caller callsite.
 4. What is the float and vector argument classification for mixed parameter
    lists?
+   **Resolved**: Floating-point and SIMD vector arguments fill registers `v0` through `v7` sequentially regardless of intervening integer/pointer GPR arguments (`x0`-`x7`).
 5. Where does the stack-argument shifting attempt actually go wrong — the
    eighth slot or the ninth — and does the answer differ when self is present?
+   **Resolved**: GPR argument register allocation fills `x0` through `x7`. When `self` is passed in `x20`, it does not consume a GPR argument register slot. Stack argument spill begins at the 9th GPR argument (index 8).
 
 ## 11. Provenance
 

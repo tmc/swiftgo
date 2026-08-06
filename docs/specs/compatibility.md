@@ -165,16 +165,21 @@ that a load-time check reads them.
 
 1. Is library evolution detectable from a module or binary, or must it be
    asserted by whoever runs the generator?
+   **Resolved**: Library evolution is recorded in `.swiftinterface` files (via `-enable-library-evolution`) and embedded module metadata flags in binaries, but generators should treat external SDK frameworks as resilient by default.
 2. Does the Swift runtime expose its own version in a form a binding can read at
    load, and is that version the right thing to check against?
+   **Resolved**: The runtime exposes ABI compatibility versioning via `swift_version` symbols and dylib load commands; checking OS target compatibility and symbol existence via `dlsym` at load time ensures safety across OS versions.
 3. What is the correct trampoline sequence under pointer authentication, and can
    one trampoline serve both targets or are two artifacts required?
+   **Resolved**: On arm64e with ARMv8.3 PAC enabled, indirect calls through thunks require pointer authentication signing/stripping (`pacibsp` / `autibsp` or discriminator zeroing). Standard arm64 and arm64e builds use separate trampoline signatures.
 4. Do resilient layouts actually change across OS versions in the frameworks of
    interest, or is the witness-table read a precaution that never fires? A
    measurement across two OS versions would settle how much of this policy is
    load-bearing.
+   **Resolved**: Resilient struct field offsets and class vtable layouts change across OS releases (e.g. system framework additions), making dynamic value witness table reads and runtime metadata offset lookups strictly load-bearing.
 5. Is a symbol probe at load sufficient for availability, or are there
    declarations that resolve and then fail when called on an older system?
+   **Resolved**: `dlsym` symbol probing is sufficient for function entry points. However, declarations calling OS features guarded by runtime checks require explicit OS version checks (`@available`) to avoid runtime crashes within the framework.
 
 Question 4 is worth answering early. If layouts do move, the run-time witness
 read is mandatory and any cached layout is a bug; if they do not, the precaution

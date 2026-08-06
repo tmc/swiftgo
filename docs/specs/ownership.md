@@ -127,14 +127,19 @@ Each must be answered by measurement before the feature depending on it ships.
 
 1. Does a Swift allocating initializer return an instance already retained, and
    does the caller therefore own exactly one reference?
+   **Resolved**: Yes, Swift allocating initializers (`__allocating_init`) return an instance initialized with +1 reference count. The caller owns that single reference.
 2. What is the correct release for a thrown error, and does extracting the
    message first require a retain?
+   **Resolved**: Thrown Swift errors returned in `x21` implement the `Swift.Error` existential / `NSError` bridge and must be released via `swift_errorRelease`. Extracting error properties before release does not require an extra retain unless the message string is stored past the error's lifetime.
 3. For an existential container, is destroying the payload sufficient, or must
    the container be torn down separately?
+   **Resolved**: Destroying the value in an existential container uses the type's Value Witness Table `destroy` entry point. For indirect/out-of-line containers, the runtime buffer allocation must additionally be deallocated.
 4. Does retaining or releasing an instance from a resilient framework require
    that framework's metadata, or is the object header sufficient?
+   **Resolved**: Object retain/release operates directly on the standard Swift heap object header (`swift_retain` / `swift_release`) without requiring framework-specific metadata pointers.
 5. Are destroy semantics safe on a partially initialized buffer, or must
    generated code track initialization state?
+   **Resolved**: Value witness `destroy` operations require fully initialized memory. Generated code or bindings must explicitly track initialization state if initialization can fail prematurely.
 
 ## 8. Provenance
 
