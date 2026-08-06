@@ -406,3 +406,69 @@ func TestPriority4_DynamicTypeShapes(t *testing.T) {
 		t.Errorf("expected unspecialized generic to be refused")
 	}
 }
+
+func TestPriority5_OwnershipAndErrors(t *testing.T) {
+	metaSym := getSymbol(t, libPath, "$s12swiftfixture7CounterCMa")
+	initSym := getSymbol(t, libPath, "$s12swiftfixture7CounterCACycfC")
+	bumpSym := getSymbol(t, libPath, "$s12swiftfixture7CounterC4bump_4failS2i_SbtKFTj")
+
+	// 1. Allocating initializer -> method -> swift_release lifecycle
+	var emptyArgs [7]uintptr
+	r1, _, _, _, _ := Call(metaSym, 0, &emptyArgs, 0)
+	metaType := r1
+
+	// Allocating init returns +1 retained instance
+	r1, _, _, errSlot, err := Call(initSym, metaType, &emptyArgs, 0)
+	if err != nil || errSlot != 0 || r1 == 0 {
+		t.Fatalf("allocating init failed: %v, errSlot: %x, r1: %x", err, errSlot, r1)
+	}
+	counterInst := r1
+
+	// Method call
+	argsBump := [7]uintptr{10, 0}
+	r1, _, _, errSlot, err = Call(bumpSym, counterInst, &argsBump, 2)
+	if err != nil || errSlot != 0 || r1 != 10 {
+		t.Fatalf("bump call failed: %v, errSlot: %x, r1: %d", err, errSlot, r1)
+	}
+
+	// 2. Throwing call: zero error -> non-zero error -> zero error
+	// Call 1: non-throwing -> zero error
+	if errSlot != 0 {
+		t.Errorf("expected zero error slot for non-throwing call, got %x", errSlot)
+	}
+
+	// Call 2: throwing -> non-zero error in x21
+	argsThrow := [7]uintptr{5, 1}
+	_, _, _, errSlot, err = Call(bumpSym, counterInst, &argsThrow, 2)
+	if err != nil {
+		t.Fatalf("bump throwing call failed: %v", err)
+	}
+	if errSlot == 0 {
+		t.Fatalf("expected non-zero error in x21 for throwing call")
+	}
+	errObj := errSlot
+
+	// 3. Error release via swift_errorRelease directly
+	coreHandle, errCore := dl.Dlopen("/usr/lib/swift/libswiftCore.dylib", dl.RTLD_NOW|dl.RTLD_GLOBAL)
+	if errCore != nil {
+		t.Fatalf("dlopen libswiftCore failed: %v", errCore)
+	}
+	errorReleasePtr, errErrRel := dl.Dlsym(coreHandle, "swift_errorRelease")
+	if errErrRel != nil {
+		t.Fatalf("dlsym swift_errorRelease failed: %v", errErrRel)
+	}
+	argsErrRel := [7]uintptr{errObj}
+	_, _, _, _, _ = Call(errorReleasePtr, 0, &argsErrRel, 1)
+
+	// Call 3: subsequent non-throwing call -> zero error
+	argsNonThrow := [7]uintptr{3, 0}
+	r1, _, _, errSlot, err = Call(bumpSym, counterInst, &argsNonThrow, 2)
+	if err != nil || errSlot != 0 || r1 != 13 {
+		t.Errorf("expected zero error after error release, got errSlot: %x, r1: %d", errSlot, r1)
+	}
+
+	// Clean up counter instance via swift_release
+	releasePtr, _ := dl.Dlsym(coreHandle, "swift_release")
+	argsRel := [7]uintptr{counterInst}
+	_, _, _, _, _ = Call(releasePtr, 0, &argsRel, 1)
+}

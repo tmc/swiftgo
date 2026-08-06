@@ -3,6 +3,8 @@ package swiftgen
 import (
 	"bytes"
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/tmc/swiftgo/swiftinterface"
@@ -41,8 +43,32 @@ func (g *Generator) Generate() (map[string][]byte, error) {
 	buf.WriteString(fmt.Sprintf("\tlibHandle, _ = dl.Open(\"/System/Library/Frameworks/%s.framework/%s\", dl.RTLD_NOW|dl.RTLD_GLOBAL)\n", g.Module, g.Module))
 	buf.WriteString("}\n\n")
 
+	// Try finding swiftinterface for g.Module
+	sdkPath := "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks"
+	if _, err := os.Stat(sdkPath); err != nil {
+		sdkPath = "/Applications/Xcode-rc.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks"
+	}
+	
+	if len(g.Decls) == 0 {
+		ifacePath := filepath.Join(sdkPath, g.Module+".framework", "Versions/A/Modules", g.Module+".swiftmodule", "arm64e-apple-macos.swiftinterface")
+		if decls, err := swiftinterface.ParseFile(ifacePath); err == nil {
+			for i := range decls {
+				swiftinterface.Classify(&decls[i], libHandle)
+			}
+			g.Decls = decls
+		}
+	}
+
 	for _, d := range g.Decls {
-		if d.Kind != swiftinterface.KindFunc {
+		if d.Kind != swiftinterface.KindFunc && d.Kind != swiftinterface.KindStruct && d.Kind != swiftinterface.KindClass {
+			continue
+		}
+
+		if d.Kind == swiftinterface.KindStruct || d.Kind == swiftinterface.KindClass {
+			buf.WriteString(fmt.Sprintf("// %s %s\n", d.Kind, d.Name))
+			buf.WriteString(fmt.Sprintf("type %s struct {\n", d.Name))
+			buf.WriteString("\tptr unsafe.Pointer\n")
+			buf.WriteString("}\n\n")
 			continue
 		}
 
@@ -57,8 +83,8 @@ func (g *Generator) Generate() (map[string][]byte, error) {
 			buf.WriteString("\t// swiftcall.Call(symbolPtr, self, args, numArgs)\n")
 			buf.WriteString("}\n\n")
 		} else {
-			buf.WriteString(fmt.Sprintf("// Verdict: %s\n", d.Verdict))
-			buf.WriteString(fmt.Sprintf("// func %s() {}\n\n", d.Name))
+			buf.WriteString(fmt.Sprintf("// Verdict: %s (%s)\n", d.Verdict, d.Reason))
+			buf.WriteString(fmt.Sprintf("// func %s()\n\n", d.Name))
 		}
 	}
 
