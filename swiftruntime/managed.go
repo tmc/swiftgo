@@ -19,6 +19,12 @@ type ManagedValue struct {
 	buf    []byte
 	ptr    unsafe.Pointer
 	pinner runtime.Pinner
+
+	// initialized records whether the buffer holds a live value. A fresh
+	// buffer holds zeroes, which are not a valid value of most types, so
+	// destroying one would hand the witness a null class reference to
+	// release. Callers say when Swift has written to it.
+	initialized bool
 }
 
 // NewManagedValue allocates a stride-sized buffer for a Swift value of type t,
@@ -55,13 +61,35 @@ func (mv *ManagedValue) Type() Type {
 	return mv.typ
 }
 
-// Destroy explicitly unpins the buffer and destroys non-trivial values ahead of garbage collection.
+// SetInitialized records that Swift has written a value into the buffer, so
+// that Destroy runs the destroy witness over it. Call it after the call that
+// initializes the buffer, and not before: a buffer of zeroes is not a value.
+func (mv *ManagedValue) SetInitialized() {
+	mv.initialized = true
+}
+
+// Initialized reports whether the buffer is known to hold a live value.
+func (mv *ManagedValue) Initialized() bool {
+	return mv.initialized
+}
+
+// Destroy runs the destroy witness over the value and releases the buffer. It
+// is safe to call more than once, and does nothing for a buffer that was never
+// initialized.
+//
+// The witness runs before the buffer is unpinned. Unpinning first lets the
+// collector move or reclaim the buffer while the witness is still reading the
+// value out of it, which releases whatever now occupies that address.
 func (mv *ManagedValue) Destroy() error {
 	if mv.ptr == nil {
 		return nil
 	}
+	var err error
+	if mv.initialized {
+		err = mv.typ.Destroy(mv.ptr)
+		mv.initialized = false
+	}
 	mv.pinner.Unpin()
-	err := mv.typ.Destroy(mv.ptr)
 	mv.ptr = nil
 	mv.buf = nil
 	return err

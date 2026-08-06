@@ -79,7 +79,21 @@ not sufficient: it prevents collection without preventing movement.
 A buffer that may be reached by a callback must stay pinned across the
 callback, not merely across the outbound call. See Callbacks.
 
-## 5. Thrown errors
+## 5. Destroying a managed buffer
+
+Two orderings matter, and both were wrong once.
+
+The destroy witness runs before the buffer is unpinned. Unpinning first lets
+the collector move or reclaim the buffer while the witness is still reading the
+value out of it, so the release lands on whatever now occupies the address.
+
+A buffer is destroyed only once it holds a value. A freshly allocated one holds
+zeroes, which are not a valid value of most types, and running the witness over
+it hands the runtime a null class reference to release. Allocation and
+initialization are separate events, so the caller says when Swift has written
+to the buffer; the allocator cannot know.
+
+## 6. Thrown errors
 
 The specification establishes the register protocol: zero the error register on
 entry, read it after, non-zero means a throw occurred.
@@ -98,7 +112,7 @@ which proves the pointer needs an explicit contract rather than a general rule.
 Mapping to Go's error — extracting the message and releasing — waits on
 question 2.
 
-## 6. Gates
+## 7. Gates
 
 O1, class lifetime. Allocate directly with metadata in the self register,
 invoke a method, release. Then assert a second method call on the released
@@ -121,7 +135,7 @@ O5, error slot ownership. Assert only that a thrown error yields a non-zero
 pointer and that a subsequent non-throwing call yields zero. Assert nothing
 about the object until question 2 is answered.
 
-## 7. Open questions
+## 8. Open questions
 
 Each must be answered by measurement before the feature depending on it ships.
 
@@ -139,9 +153,12 @@ Each must be answered by measurement before the feature depending on it ships.
    **Status**: *Measured & Proven*. Standard ARC operations (`swift_retain` / `swift_release`) operate on the object header without requiring class metadata pointers.
 5. Are destroy semantics safe on a partially initialized buffer, or must
    generated code track initialization state?
-   **Status**: *Swift VWT Spec*. Value witness `destroy` operations require fully initialized memory. Generated code must track initialization state if construction can fail.
+   **Status**: *Swift VWT Spec, now enforced*. Value witness `destroy` requires
+   fully initialized memory. `ManagedValue` tracks the state and destroys only
+   an initialized buffer; see §5. Until it did, every allocation was one
+   Destroy away from releasing a null reference.
 
-## 8. Provenance
+## 9. Provenance
 
 Class-lifetime facts derive from direct allocating-initializer measurements
 with metadata in the self register, and from adapter-backed create-and-release

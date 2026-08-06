@@ -80,3 +80,46 @@ func TestExtractError(t *testing.T) {
 		t.Error("empty error string")
 	}
 }
+
+func TestManagedValueDestroyIsGuarded(t *testing.T) {
+	rt := open(t)
+	typ, err := rt.TypeByMangledName("SS")
+	if err != nil {
+		t.Fatalf("TypeByMangledName(SS): %v", err)
+	}
+
+	t.Run("uninitialized", func(t *testing.T) {
+		// A fresh buffer holds zeroes, not a String. Running the
+		// destroy witness over it hands the runtime a null reference
+		// to release.
+		mv, err := swiftruntime.NewManagedValue(typ)
+		if err != nil {
+			t.Fatalf("NewManagedValue: %v", err)
+		}
+		if mv.Initialized() {
+			t.Error("a fresh buffer reports itself initialized")
+		}
+		if err := mv.Destroy(); err != nil {
+			t.Errorf("Destroy: %v", err)
+		}
+	})
+
+	t.Run("repeated", func(t *testing.T) {
+		mv, err := swiftruntime.NewManagedValue(typ)
+		if err != nil {
+			t.Fatalf("NewManagedValue: %v", err)
+		}
+		mv.SetInitialized()
+		if err := mv.Destroy(); err != nil {
+			t.Fatalf("Destroy: %v", err)
+		}
+		// The second call must not run the witness again over a
+		// buffer already destroyed and unpinned.
+		if err := mv.Destroy(); err != nil {
+			t.Errorf("second Destroy: %v", err)
+		}
+		if mv.Initialized() {
+			t.Error("still initialized after Destroy")
+		}
+	})
+}
