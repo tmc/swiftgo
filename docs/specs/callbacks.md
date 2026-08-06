@@ -52,12 +52,14 @@ refuse to store one.
 Tiered by convention. These are distinct verdicts, not one feature, and they
 should ship independently.
 
-    convention              representation                    tier
-    C convention            bare C function pointer,          first
-                            no context word
-    block                   Objective-C block object          first or second
-    native Swift closure    thick pair; context in the self   second
-                            register
+    convention              representation                    tier / status
+    C convention            bare C function pointer,          first; executed for
+                            no context word                   @convention(c) reentrancy
+    block                   Objective-C block object          first or second; refused
+    native Swift closure    thick pair; context in the self   second; refused until reverse
+                            register                          trampolines land
+
+Note on allocation bounds: Callbacks backed by `purego` share a hard process ceiling of ~2048 allocations per process on macOS arm64/amd64. High-frequency or dynamic callback registration requires recycling handles or custom heap trampolines.
     async completion        needs a task context and an       out of scope
                             executor
 

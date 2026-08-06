@@ -20,12 +20,12 @@ Two independent register files, allocated independently, each in declaration
 order.
 
     class            registers           exhaustion
-    integer-like     x0 through x7,      spill to stack; refused, §5
+    integer-like     x0 through x7,      spill to stack; refused (>7 params), §5
                      less those the
                      specification
                      reserves
-    float and        v0 through v7       spill to stack; refused
-    vector
+    float and        v0 through v7       lower via vector mask; refused until vector
+    vector                               assembly stub built
 
 Integer-like covers integers, booleans, pointers, class references and any value
 lowered to a pointer. Float and vector covers the floating-point types and the

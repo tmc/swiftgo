@@ -25,14 +25,14 @@ The same reasoning applies to Array, and variadics are a special case of Array.
 ## 2. The family
 
     type                    representation                       status
-    String                  two words, discriminated between     unmeasured
-                            small, buffered and bridged forms
+    String                  two words, discriminated between     small inline executed;
+                            small, buffered and bridged forms    large heap extraction gap
     Array                   one word to a reference-counted      unmeasured
                             buffer with a header
-    variadic parameter      Swift builds an Array at the call    unmeasured
-                            site
-    Optional                extra inhabitants where available;   executed for a
-                            see ABI shapes                       scalar payload
+    variadic parameter      Swift builds an Array at the call    inlined array construction
+                            site                                 gap; manual SwiftArray required
+    Optional                extra inhabitants where available;   executed for scalar &
+                            see ABI shapes                       class payload pointer
     integers and floats     trivial, direct                      executed
     Bool                    one byte                             executed
 
