@@ -351,17 +351,18 @@ func TestP1GateLayout(t *testing.T) {
 		wantName      string
 		wantSize      uintptr
 		wantAlignment uintptr
+		wantStride    uintptr
 		wantTrivial   bool
 	}{
-		{"Si", "Swift.Int", 8, 8, true},
-		{"Sb", "Swift.Bool", 1, 1, true},
-		{"Sd", "Swift.Double", 8, 8, true},
-		{"s5Int32V", "Swift.Int32", 4, 4, true},
-		{"SS", "Swift.String", 16, 8, false},
-		{"SaySiG", "Swift.Array<Swift.Int>", 8, 8, false},
-		{"SiSg", "Swift.Optional<Swift.Int>", 9, 8, true},
-		{"Si_Sdt", "(Swift.Int, Swift.Double)", 16, 8, true},
-		{"10Foundation4DataV", "Foundation.Data", 16, 8, false},
+		{"Si", "Swift.Int", 8, 8, 8, true},
+		{"Sb", "Swift.Bool", 1, 1, 1, true},
+		{"Sd", "Swift.Double", 8, 8, 8, true},
+		{"s5Int32V", "Swift.Int32", 4, 4, 4, true},
+		{"SS", "Swift.String", 16, 8, 16, false},
+		{"SaySiG", "Swift.Array<Swift.Int>", 8, 8, 8, false},
+		{"SiSg", "Swift.Optional<Swift.Int>", 9, 8, 16, true},
+		{"Si_Sdt", "(Swift.Int, Swift.Double)", 16, 8, 16, true},
+		{"10Foundation4DataV", "Foundation.Data", 16, 8, 16, false},
 	}
 
 	for _, tt := range tests {
@@ -382,6 +383,33 @@ func TestP1GateLayout(t *testing.T) {
 			}
 			if layout.Trivial != tt.wantTrivial {
 				t.Errorf("Trivial = %v, want %v", layout.Trivial, tt.wantTrivial)
+			}
+			// Swift stores alignment as a mask one less than the
+			// alignment, so a reader that shifts instead of adding
+			// reports 128 where it should report 8.
+			// Extra inhabitants land at offset 84, immediately
+			// after a four-byte flags word; see the offset
+			// arithmetic in lib/IRGen/GenOpaque.cpp, which
+			// computes this witness as Flags*pointerSize+4.
+			// Reading flags as a full word instead would put
+			// this field at 88 and report 0 for Bool's 254.
+			if tt.wantName == "Swift.Bool" && layout.ExtraInhabitants != 254 {
+				t.Errorf("Bool ExtraInhabitants = %v, want 254", layout.ExtraInhabitants)
+			}
+			// Stride sits between size and flags. Reading the
+			// witnesses in any other order yields a flags word
+			// here, which is not a plausible stride.
+			if layout.Stride != tt.wantStride {
+				t.Errorf("Stride = %v, want %v", layout.Stride, tt.wantStride)
+			}
+			if layout.Alignment != tt.wantAlignment {
+				t.Errorf("Alignment = %v, want %v", layout.Alignment, tt.wantAlignment)
+			}
+			// Every one of these is bitwise-takable. Reading the
+			// isNonInline bit instead would deny it for the ones
+			// too large for a fixed-size buffer.
+			if !layout.BitwiseTakable {
+				t.Errorf("BitwiseTakable = false, want true")
 			}
 		})
 	}

@@ -413,6 +413,17 @@ type Layout struct {
 	ExtraInhabitants uint32
 }
 
+// Value witness flags, from ValueWitnessFlags in
+// include/swift/ABI/MetadataValues.h. The polarity is negative throughout: a
+// set bit denies the property. Note that isNonInline sits between the two that
+// matter here and is easy to reach for by mistake — it says the value does not
+// fit a fixed-size buffer, which is not a statement about taking it bitwise.
+const (
+	alignmentMask       = 0x000000FF
+	isNonPOD            = 0x00010000
+	isNonBitwiseTakable = 0x00100000
+)
+
 type VWT struct {
 	InitializeBufferWithCopyOfBuffer uintptr
 	Destroy                          uintptr
@@ -447,9 +458,9 @@ func (t Type) Layout() Layout {
 	return Layout{
 		Size:             vwt.Size,
 		Stride:           vwt.Stride,
-		Alignment:        1 << (vwt.Flags & 0xFF),
-		Trivial:          (vwt.Flags & 0x10000) == 0,
-		BitwiseTakable:   (vwt.Flags & 0x20000) == 0,
+		Alignment:        uintptr(vwt.Flags&alignmentMask) + 1,
+		Trivial:          vwt.Flags&isNonPOD == 0,
+		BitwiseTakable:   vwt.Flags&isNonBitwiseTakable == 0,
 		ExtraInhabitants: vwt.ExtraInhabitantCount,
 	}
 }
