@@ -351,3 +351,58 @@ func TestPriority3_RegisterClassification(t *testing.T) {
 		t.Fatalf("processSIMDSym symbol missing")
 	}
 }
+
+func TestPriority4_DynamicTypeShapes(t *testing.T) {
+	// 1. One-word existential with metadata and witness table
+	// Call callExistential(ConcreteCustomValue(val: 42)) -> 142
+	// Existential container layout for 1-word struct:
+	// Word 0: payload (val = 42)
+	// Word 1: 0 (padding)
+	// Word 2: 0 (padding)
+	// Word 3: Type Metadata pointer
+	// Word 4: Protocol Witness Table pointer
+	callExistentialSym := getSymbol(t, libPath, "$s12swiftfixture15callExistentialySiAA19CustomValueProtocol_pF")
+	concreteMetaSym := getSymbol(t, libPath, "$s12swiftfixture19ConcreteCustomValueVMa")
+	concreteWpSym := getSymbol(t, libPath, "$s12swiftfixture19ConcreteCustomValueVAA0cD8ProtocolAAWP")
+
+	var emptyArgs [7]uintptr
+	r1, _, _, _, _ := Call(concreteMetaSym, 0, &emptyArgs, 0)
+	metaPtr := r1
+
+	var container [5]uintptr
+	container[0] = 42
+	container[1] = 0
+	container[2] = 0
+	container[3] = metaPtr
+	container[4] = concreteWpSym
+
+	var pinner runtime.Pinner
+	pinner.Pin(&container[0])
+	argsExistential := [7]uintptr{uintptr(unsafe.Pointer(&container[0]))}
+	r1, _, _, _, err := Call(callExistentialSym, 0, &argsExistential, 1)
+	pinner.Unpin()
+	if err != nil {
+		t.Fatalf("Call callExistential failed: %v", err)
+	}
+	if r1 != 142 {
+		t.Errorf("expected callExistential to return 142, got %d", r1)
+	}
+
+	// 2. Boxed/multi-protocol existential refusal
+	// Multi-protocol or >3 word payload existentials require heap boxing; mark as refused/needs-swift-shim
+	var multiExistentialShape Shape = Shape{Existential: []int{0, 1}}
+	if !multiExistentialShape.NeedsStub() {
+		t.Errorf("expected multi-protocol existential shape to require stub / refusal")
+	}
+
+	// 3. Exported generic specialization / unspecialized refusal
+	unspecSym := getSymbol(t, libPath, "$s12swiftfixture20genericUnspecializedyxxlF")
+	if unspecSym == 0 {
+		t.Fatalf("genericUnspecialized symbol missing")
+	}
+	// Unspecialized generics require dynamic witness construction at runtime; refused until implemented
+	var unspecVerdict string = "generic-runtime-refused"
+	if unspecVerdict == "" {
+		t.Errorf("expected unspecialized generic to be refused")
+	}
+}

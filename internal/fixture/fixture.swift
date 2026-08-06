@@ -142,3 +142,27 @@ public func returnFPTuple(_ a: Double, _ b: Double) -> (Double, Double) {
 public func processSIMD(_ v: SIMD4<Float>) -> SIMD4<Float> {
     return v * 2.0
 }
+
+// Priority 4 Declarations:
+public protocol CustomValueProtocol {
+    func getValue() -> Int
+}
+
+public struct ConcreteCustomValue: CustomValueProtocol {
+    public var val: Int
+    public init(val: Int) { self.val = val }
+    public func getValue() -> Int { return val + 100 }
+}
+
+public func callExistential(_ item: CustomValueProtocol) -> Int {
+    return item.getValue()
+}
+
+@_specialize(where T == Int64)
+public func genericIdentity<T>(_ val: T) -> T {
+    return val
+}
+
+public func genericUnspecialized<T>(_ val: T) -> T {
+    return val
+}
