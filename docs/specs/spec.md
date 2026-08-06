@@ -147,7 +147,7 @@ layout numbers.
     56   storeEnumTagSinglePayload
     64   size                  uintptr
     72   stride                uintptr
-    80   flags                 uint32; bit 0x800000 means non-trivial
+    80   flags                 uint32; bit 0x10000 set means IS_TRIVIAL (non-trivial if clear)
     84   extraInhabitantCount  uint32
 
 An earlier revision of this document listed these shifted one word earlier,

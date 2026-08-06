@@ -3,9 +3,7 @@
 package swiftruntime_test
 
 import (
-	"runtime"
 	"testing"
-	"time"
 
 	"github.com/tmc/swiftgo/swiftruntime"
 )
@@ -52,17 +50,18 @@ func TestManagedValue(t *testing.T) {
 		t.Error("managed string pointer is nil")
 	}
 
-	// Force GC to run finalizer cleanup test path without crashing
-	runtime.GC()
-	time.Sleep(10 * time.Millisecond)
+	// Explicit Destroy on managed string value
+	if err := mvStr.Destroy(); err != nil {
+		t.Errorf("mvStr.Destroy: %v", err)
+	}
 }
 
 func TestARCOperations(t *testing.T) {
 	rt := open(t)
 
 	// nil pointers should handle gracefully without panic
-	if got := rt.Retain(0); got != 0 {
-		t.Errorf("Retain(0) = %v, want 0", got)
+	if got, err := rt.Retain(0); got != 0 || err != nil {
+		t.Errorf("Retain(0) = (%v, %v), want (0, nil)", got, err)
 	}
 	rt.Release(0)
 	rt.ErrorRelease(0)

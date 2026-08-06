@@ -12,15 +12,17 @@ import (
 )
 
 // ManagedValue wraps a pointer to a Swift value on the heap or in an allocated buffer.
-// For non-trivial types (where VWT Trivial flag bit 0x10000 is NOT set), ManagedValue
-// attaches automatic cleanup via runtime.SetFinalizer to invoke VWT Destroy.
+// It uses runtime.Pinner to pin the memory buffer across foreign calls.
+// Callers MUST explicitly call Destroy to clean up non-trivial values.
 type ManagedValue struct {
-	typ Type
-	ptr unsafe.Pointer
+	typ    Type
+	buf    []byte
+	ptr    unsafe.Pointer
+	pinner runtime.Pinner
 }
 
-// NewManagedValue allocates a buffer for a Swift value of type t, initializes it if needed,
-// and returns a ManagedValue. If t is non-trivial, a cleanup is registered to invoke VWT Destroy.
+// NewManagedValue allocates a stride-sized buffer for a Swift value of type t,
+// pins it with runtime.Pinner, and returns a ManagedValue.
 func NewManagedValue(t Type) (*ManagedValue, error) {
 	if !t.Valid() {
 		return nil, errors.New("invalid type")
@@ -35,14 +37,10 @@ func NewManagedValue(t Type) (*ManagedValue, error) {
 
 	mv := &ManagedValue{
 		typ: t,
+		buf: buf,
 		ptr: ptr,
 	}
-
-	if !layout.Trivial {
-		runtime.SetFinalizer(mv, func(m *ManagedValue) {
-			m.typ.Destroy(m.ptr)
-		})
-	}
+	mv.pinner.Pin(ptr)
 
 	return mv, nil
 }
@@ -57,30 +55,32 @@ func (mv *ManagedValue) Type() Type {
 	return mv.typ
 }
 
-// Destroy explicitly destroys the value ahead of garbage collection.
+// Destroy explicitly unpins the buffer and destroys non-trivial values ahead of garbage collection.
 func (mv *ManagedValue) Destroy() error {
 	if mv.ptr == nil {
 		return nil
 	}
-	runtime.SetFinalizer(mv, nil)
+	mv.pinner.Unpin()
 	err := mv.typ.Destroy(mv.ptr)
 	mv.ptr = nil
+	mv.buf = nil
 	return err
 }
 
 // Retain increments the reference count of a Swift class instance or heap object using swift_retain.
-func (rt *Runtime) Retain(obj uintptr) uintptr {
+// It returns an error if the swift_retain symbol was not resolved.
+func (rt *Runtime) Retain(obj uintptr) (uintptr, error) {
 	if obj == 0 {
-		return 0
+		return 0, nil
 	}
 	rt.mu.Lock()
 	defer rt.mu.Unlock()
 	if rt.api.swiftRetain == 0 {
-		return obj
+		return 0, errors.New("swift_retain symbol not resolved")
 	}
 	args := [7]uintptr{obj}
 	swiftcall.Call(rt.api.swiftRetain, 0, &args, 1)
-	return obj
+	return obj, nil
 }
 
 // Release decrements the reference count of a Swift class instance or heap object using swift_release.

@@ -34,7 +34,7 @@ func FromUTF8(s string) (String, error) {
 		return *(*String)(unsafe.Pointer(&buf[0])), nil
 	}
 
-	return String{}, errors.New("large string construction requires swift_stringFromUTF8 stdlib binding")
+	return String{}, errors.New("large string construction: no known stdlib entry point; unmeasured")
 }
 
 // Valid UTF-8 check helper for Go string input.
