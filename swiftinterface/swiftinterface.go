@@ -21,14 +21,29 @@ const (
 type Verdict string
 
 const (
-	VerdictDirect           Verdict = "direct"
-	VerdictStub             Verdict = "stub"
-	VerdictNoSymbol         Verdict = "no-symbol"
-	VerdictInlinable        Verdict = "inlinable"
-	VerdictGeneric          Verdict = "generic"
-	VerdictAsync            Verdict = "async"
-	VerdictUnsupportedType  Verdict = "unsupported-type"
-	VerdictUnsupportedShape Verdict = "unsupported-shape"
+	VerdictDirect             Verdict = "direct"
+	VerdictStub               Verdict = "stub"
+	VerdictNoSymbol           Verdict = "no-symbol"
+	VerdictDispatchUnmeasured Verdict = "dispatch-unmeasured"
+	VerdictWitnessDispatch    Verdict = "witness-dispatch"
+	VerdictClassDispatch      Verdict = "class-dispatch"
+	VerdictAccessorCoroutine  Verdict = "accessor-coroutine"
+	VerdictAmbiguousEntry     Verdict = "ambiguous-entry"
+	VerdictInlinable          Verdict = "inlinable"
+	VerdictGeneric            Verdict = "generic"
+	VerdictGenericRuntime     Verdict = "generic-runtime"
+	VerdictAsync              Verdict = "async"
+	VerdictActorIsolated      Verdict = "actor-isolated"
+	VerdictAsyncCompletion    Verdict = "async-completion"
+	VerdictUnsupportedType    Verdict = "unsupported-type"
+	VerdictUnsupportedShape   Verdict = "unsupported-shape"
+	VerdictNeedsSwiftShim     Verdict = "needs-swift-shim"
+	VerdictUnmeasured         Verdict = "unmeasured"
+	VerdictCallbackC          Verdict = "callback-c"
+	VerdictCallbackBlock      Verdict = "callback-block"
+	VerdictCallbackSwift      Verdict = "callback-swift"
+	VerdictCallbackEscaping   Verdict = "callback-escaping"
+	VerdictClosureReturn      Verdict = "closure-return"
 )
 
 type Param struct {

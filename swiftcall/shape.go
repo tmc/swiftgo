@@ -36,19 +36,38 @@ type Shape struct {
 	// Self is the kind of value x20 must carry. SelfNone means no assignment.
 	Self SelfKind
 
+	// IndirectIn contains parameter indices passed by address.
+	IndirectIn []int
+
 	// IndirectReturn is true when the result is written through a buffer
 	// whose address the caller places in x8.
 	IndirectReturn bool
 
 	// Throws is true when x21 must be zeroed before the call and read after.
 	Throws bool
+
+	// Context is true when closure context is passed in x20.
+	Context bool
+
+	// StackArgs is true when integer arguments exceed register limits (> 7).
+	StackArgs bool
+
+	// InOut contains indices passed as addresses and written back.
+	InOut []int
+
+	// TupleResult is the count of result registers used (e.g. 2 for 2-element tuple).
+	TupleResult int
+
+	// Existential contains argument indices requiring metadata and a witness table.
+	Existential []int
 }
 
 // NeedsStub reports whether this shape requires a runtime stub. A shape
-// with no self, no indirect return, and no throws can be called directly
-// through purego without a stub.
+// with no self, no context, no indirect return, no indirect in, no throws,
+// no inout, no stack args, no existential, and standard result uses purego directly.
 func (s Shape) NeedsStub() bool {
-	return s.Self != SelfNone || s.IndirectReturn || s.Throws
+	return s.Self != SelfNone || s.Context || s.IndirectReturn || s.Throws ||
+		len(s.IndirectIn) > 0 || len(s.InOut) > 0 || s.StackArgs || len(s.Existential) > 0 || s.TupleResult > 1
 }
 
 // key returns a cache-suitable identifier for this shape.
@@ -65,6 +84,18 @@ func (s Shape) key() uint8 {
 	}
 	if s.Throws {
 		k |= 1 << 3
+	}
+	if s.Context {
+		k |= 1 << 4
+	}
+	if s.StackArgs {
+		k |= 1 << 5
+	}
+	if len(s.IndirectIn) > 0 || len(s.InOut) > 0 || len(s.Existential) > 0 {
+		k |= 1 << 6
+	}
+	if s.TupleResult > 1 {
+		k |= 1 << 7
 	}
 	return k
 }
