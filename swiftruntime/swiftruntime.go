@@ -1,0 +1,443 @@
+//go:build darwin || linux
+
+package swiftruntime
+
+import (
+	"errors"
+	"fmt"
+	"strings"
+	"sync"
+	"unsafe"
+
+	"github.com/ebitengine/purego"
+)
+
+// A Runtime is a loaded libswiftCore. Its methods are safe for concurrent use.
+type Runtime struct {
+	mu    sync.Mutex
+	api   library
+	close sync.Once
+
+	loaded []uintptr // dylibs opened by Load, closed with the Runtime
+}
+
+// A Type is Swift type metadata. The zero Type is invalid. Metadata is
+// process-global and permanent, so a Type stays valid for the life of the
+// process.
+type Type struct {
+	rt  *Runtime
+	ptr *byte
+}
+
+// A Protocol is a Swift protocol descriptor, found by its mangled symbol name.
+type Protocol struct {
+	ptr    *byte
+	symbol string
+}
+
+// ErrNotFound reports that a mangled name or symbol does not name anything the
+// loaded images define. It is not a malformed-input error: a name may be
+// well-formed yet belong to an image this process has not loaded.
+var ErrNotFound = errors.New("not found in loaded images")
+
+func openLibrary(path string) (*Runtime, error) {
+	lib, err := purego.Dlopen(path, purego.RTLD_LAZY|purego.RTLD_LOCAL)
+	if err != nil {
+		return nil, fmt.Errorf("open libswiftCore %s: %w", path, err)
+	}
+	rt := &Runtime{api: library{lib: lib}}
+	if err := rt.api.bind(); err != nil {
+		purego.Dlclose(lib)
+		return nil, err
+	}
+	return rt, nil
+}
+
+// Close releases the runtime's dylib along with every dylib opened by
+// [Runtime.Load]. Types and Protocols obtained from it must not be used
+// afterwards. It is safe to call more than once.
+func (rt *Runtime) Close() {
+	if rt == nil {
+		return
+	}
+	rt.close.Do(func() {
+		rt.mu.Lock()
+		defer rt.mu.Unlock()
+		for _, lib := range rt.loaded {
+			purego.Dlclose(lib)
+		}
+		rt.loaded = nil
+		purego.Dlclose(rt.api.lib)
+		rt.api = library{}
+	})
+}
+
+// Missing lists the optional libswiftCore symbols this runtime does not
+// export. Methods that need one report it in their error.
+func (rt *Runtime) Missing() []string {
+	return append([]string(nil), rt.api.missing...)
+}
+
+// Load opens a dylib so that the type metadata and conformance records it
+// carries become visible to lookups. Frameworks are named by their binary,
+// such as /System/Library/Frameworks/SwiftUI.framework/SwiftUI. Loading is
+// permanent for the process: the image stays mapped, and its conformances stay
+// registered, even after [Runtime.Close].
+func (rt *Runtime) Load(path string) error {
+	lib, err := purego.Dlopen(path, purego.RTLD_LAZY|purego.RTLD_LOCAL)
+	if err != nil {
+		return fmt.Errorf("load %s: %w", path, err)
+	}
+	rt.mu.Lock()
+	defer rt.mu.Unlock()
+	rt.loaded = append(rt.loaded, lib)
+	return nil
+}
+
+// TypeByMangledName returns the metadata for a mangled type name, such as "Si"
+// for Swift.Int or "SaySSG" for Swift.Array<Swift.String>. A leading "$s" or
+// "_$s" symbol prefix and a trailing "N" or "Ma" metadata suffix are accepted
+// and stripped.
+//
+// The name must not contain a symbolic reference, which encodes a relative
+// pointer only meaningful within the image that emitted it. Names holding one
+// are rejected rather than resolved against the wrong image.
+func (rt *Runtime) TypeByMangledName(mangled string) (Type, error) {
+	name, err := normalizeMangledName(mangled)
+	if err != nil {
+		return Type{}, err
+	}
+	rt.mu.Lock()
+	defer rt.mu.Unlock()
+	if rt.api.lib == 0 {
+		return Type{}, errors.New("runtime is closed")
+	}
+	ptr := rt.api.getTypeByMangledNameInContext(name, uint64(len(name)), nil, nil)
+	if ptr == nil {
+		return Type{}, fmt.Errorf("type %q: %w", mangled, ErrNotFound)
+	}
+	return Type{rt: rt, ptr: ptr}, nil
+}
+
+// TypeBySymbol returns the metadata a full-metadata symbol names directly,
+// such as "$sSiN". Unlike [Runtime.TypeByMangledName] it performs no
+// instantiation, so it resolves only types whose metadata some loaded image
+// already emitted.
+func (rt *Runtime) TypeBySymbol(symbol string) (Type, error) {
+	ptr, err := rt.lookupSymbol(symbol)
+	if err != nil {
+		return Type{}, err
+	}
+	return Type{rt: rt, ptr: ptr}, nil
+}
+
+// TypeForObjCClass returns the Swift metadata for an Objective-C class
+// pointer, as obtained from objc_getClass. A Swift class is its own metadata;
+// a pure Objective-C class is wrapped, giving a Type of kind
+// [KindObjCClassWrapper].
+func (rt *Runtime) TypeForObjCClass(class uintptr) (Type, error) {
+	if class == 0 {
+		return Type{}, errors.New("nil Objective-C class")
+	}
+	rt.mu.Lock()
+	defer rt.mu.Unlock()
+	if rt.api.getObjCClassMetadata == nil {
+		return Type{}, errors.New("libswiftCore does not export swift_getObjCClassMetadata")
+	}
+	ptr := rt.api.getObjCClassMetadata(class)
+	if ptr == nil {
+		return Type{}, fmt.Errorf("class %#x: %w", class, ErrNotFound)
+	}
+	return Type{rt: rt, ptr: ptr}, nil
+}
+
+// ProtocolBySymbol returns the protocol descriptor a mangled symbol names,
+// such as "$sSHMp" for Swift.Hashable. Descriptor symbols end in "Mp".
+//
+// Marker protocols such as Swift.Sendable emit no descriptor and are reported
+// as [ErrNotFound]; they carry no runtime conformance to query.
+func (rt *Runtime) ProtocolBySymbol(symbol string) (Protocol, error) {
+	ptr, err := rt.lookupSymbol(symbol)
+	if err != nil {
+		return Protocol{}, err
+	}
+	return Protocol{ptr: ptr, symbol: symbol}, nil
+}
+
+// lookupSymbol resolves symbol in libswiftCore first, then across every image
+// loaded into the process.
+func (rt *Runtime) lookupSymbol(symbol string) (*byte, error) {
+	if symbol == "" {
+		return nil, errors.New("empty symbol")
+	}
+	rt.mu.Lock()
+	defer rt.mu.Unlock()
+	if rt.api.lib == 0 {
+		return nil, errors.New("runtime is closed")
+	}
+	if ptr := rt.api.dlsym(rt.api.lib, symbol); ptr != nil {
+		return ptr, nil
+	}
+	if ptr := rt.api.dlsym(purego.RTLD_DEFAULT, symbol); ptr != nil {
+		return ptr, nil
+	}
+	return nil, fmt.Errorf("symbol %q: %w", symbol, ErrNotFound)
+}
+
+// normalizeMangledName strips the symbol prefix and metadata suffix that
+// surround a mangled type name in a symbol, and rejects names carrying a
+// symbolic reference.
+func normalizeMangledName(mangled string) (string, error) {
+	name := mangled
+	name = strings.TrimPrefix(name, "_")
+	name = strings.TrimPrefix(name, "$s")
+	switch {
+	case strings.HasSuffix(name, "Ma"):
+		name = strings.TrimSuffix(name, "Ma")
+	case strings.HasSuffix(name, "N"):
+		name = strings.TrimSuffix(name, "N")
+	}
+	if name == "" {
+		return "", errors.New("empty mangled name")
+	}
+	for i := 0; i < len(name); i++ {
+		if name[i] < 0x20 {
+			return "", fmt.Errorf("mangled name %q holds a symbolic reference at byte %d", mangled, i)
+		}
+	}
+	return name, nil
+}
+
+// Valid reports whether t refers to metadata.
+func (t Type) Valid() bool { return t.rt != nil && t.ptr != nil }
+
+// Pointer returns the address of the type metadata.
+func (t Type) Pointer() uintptr { return uintptr(unsafe.Pointer(t.ptr)) }
+
+// Kind returns the metadata kind. A class reports [KindClass] whether its
+// first word is the enumerated value or an Objective-C isa pointer.
+func (t Type) Kind() Kind {
+	if !t.Valid() {
+		return KindClass
+	}
+	word := *(*uintptr)(unsafe.Pointer(t.ptr))
+	if word > uintptr(KindLastEnumerated) {
+		return KindClass
+	}
+	return Kind(word)
+}
+
+// Name returns the module-qualified name, such as "Swift.Int".
+func (t Type) Name() string { return t.name(true) }
+
+// UnqualifiedName returns the name without its module, such as "Int".
+func (t Type) UnqualifiedName() string { return t.name(false) }
+
+func (t Type) name(qualified bool) string {
+	if !t.Valid() {
+		return ""
+	}
+	flag := int32(0)
+	if qualified {
+		flag = 1
+	}
+	t.rt.mu.Lock()
+	defer t.rt.mu.Unlock()
+	if t.rt.api.getTypeName == nil {
+		return ""
+	}
+	return goString(t.rt.api.getTypeName(t.ptr, flag))
+}
+
+// MangledName returns the runtime's mangled spelling of the type, the form
+// [Runtime.TypeByMangledName] accepts. It is empty when libswiftCore does not
+// export swift_getMangledTypeName.
+func (t Type) MangledName() string {
+	if !t.Valid() {
+		return ""
+	}
+	t.rt.mu.Lock()
+	defer t.rt.mu.Unlock()
+	if t.rt.api.getMangledTypeName == nil {
+		return ""
+	}
+	return goString(t.rt.api.getMangledTypeName(t.ptr))
+}
+
+// String returns the type's name and kind.
+func (t Type) String() string {
+	if !t.Valid() {
+		return "<invalid type>"
+	}
+	return fmt.Sprintf("%s (%s)", t.Name(), t.Kind())
+}
+
+// Valid reports whether p refers to a protocol descriptor.
+func (p Protocol) Valid() bool { return p.ptr != nil }
+
+// Pointer returns the address of the protocol descriptor.
+func (p Protocol) Pointer() uintptr { return uintptr(unsafe.Pointer(p.ptr)) }
+
+// Symbol returns the mangled symbol the descriptor was found under.
+func (p Protocol) Symbol() string { return p.symbol }
+
+// String returns the protocol's symbol.
+func (p Protocol) String() string {
+	if !p.Valid() {
+		return "<invalid protocol>"
+	}
+	return p.symbol
+}
+
+// Conformance returns the witness table proving t conforms to p, and whether
+// one exists. The address identifies the conformance; the table's contents are
+// ABI-private.
+//
+// The answer covers the images loaded right now. A conformance declared by an
+// unloaded framework is absent until [Runtime.Load] maps it.
+func (t Type) Conformance(p Protocol) (uintptr, bool) {
+	if !t.Valid() || !p.Valid() {
+		return 0, false
+	}
+	t.rt.mu.Lock()
+	defer t.rt.mu.Unlock()
+	if t.rt.api.conformsToProtocol == nil {
+		return 0, false
+	}
+	witness := t.rt.api.conformsToProtocol(t.ptr, p.ptr)
+	return uintptr(unsafe.Pointer(witness)), witness != nil
+}
+
+// Conforms reports whether t conforms to p.
+func (t Type) Conforms(p Protocol) bool {
+	_, ok := t.Conformance(p)
+	return ok
+}
+
+// Demangle returns the human-readable spelling of a mangled Swift symbol using
+// libswiftCore's own demangler, which needs no toolchain. Symbols that are not
+// Swift are returned unchanged, matching the runtime's behavior. For the
+// simplified name or the module name, use a [Demangler].
+func (rt *Runtime) Demangle(mangled string) (string, error) {
+	if mangled == "" {
+		return "", errors.New("empty symbol")
+	}
+	rt.mu.Lock()
+	defer rt.mu.Unlock()
+	if rt.api.demangle == nil {
+		return "", errors.New("libswiftCore does not export swift_demangle")
+	}
+	var size uint64
+	out := rt.api.demangle(mangled, uint64(len(mangled)), nil, &size, 0)
+	if out == nil {
+		return mangled, nil
+	}
+	defer rt.api.free(out)
+	return cString(out), nil
+}
+
+// goString copies a runtime-owned name into Go memory.
+func goString(pair typeNamePair) string {
+	if pair.data == nil || pair.length == 0 {
+		return ""
+	}
+	return string(unsafe.Slice(pair.data, pair.length))
+}
+
+// cString copies a NUL-terminated C string into Go memory.
+func cString(p *byte) string {
+	if p == nil {
+		return ""
+	}
+	var n int
+	for *(*byte)(unsafe.Add(unsafe.Pointer(p), n)) != 0 {
+		n++
+	}
+	return string(unsafe.Slice(p, n))
+}
+
+type Layout struct {
+	Size             uintptr
+	Stride           uintptr
+	Alignment        uintptr
+	Trivial          bool
+	BitwiseTakable   bool
+	ExtraInhabitants uint32
+}
+
+type VWT struct {
+	InitializeBufferWithCopyOfBuffer uintptr
+	Destroy                          uintptr
+	InitializeWithCopy               uintptr
+	AssignWithCopy                   uintptr
+	InitializeWithTake               uintptr
+	AssignWithTake                   uintptr
+	GetEnumTagSinglePayload          uintptr
+	StoreEnumTagSinglePayload        uintptr
+	Size                             uintptr
+	Stride                           uintptr
+	Flags                            uint32
+	ExtraInhabitantCount             uint32
+}
+
+func (t Type) VWT() (VWT, bool) {
+	if !t.Valid() {
+		return VWT{}, false
+	}
+	vwtPtrPtr := (*unsafe.Pointer)(unsafe.Add(unsafe.Pointer(t.ptr), -int(unsafe.Sizeof(uintptr(0)))))
+	if *vwtPtrPtr == nil {
+		return VWT{}, false
+	}
+	return *(*VWT)(*vwtPtrPtr), true
+}
+
+func (t Type) Layout() Layout {
+	vwt, ok := t.VWT()
+	if !ok {
+		return Layout{}
+	}
+	return Layout{
+		Size:             vwt.Size,
+		Stride:           vwt.Stride,
+		Alignment:        1 << (vwt.Flags & 0xFF),
+		Trivial:          (vwt.Flags & 0x10000) == 0,
+		BitwiseTakable:   (vwt.Flags & 0x20000) == 0,
+		ExtraInhabitants: vwt.ExtraInhabitantCount,
+	}
+}
+
+func (t Type) Copy(dst, src unsafe.Pointer) error {
+	vwt, ok := t.VWT()
+	if !ok {
+		return errors.New("no VWT")
+	}
+	if vwt.InitializeWithCopy == 0 {
+		return errors.New("no InitializeWithCopy")
+	}
+	purego.SyscallN(vwt.InitializeWithCopy, uintptr(dst), uintptr(src), uintptr(unsafe.Pointer(t.ptr)))
+	return nil
+}
+
+func (t Type) Destroy(p unsafe.Pointer) error {
+	vwt, ok := t.VWT()
+	if !ok {
+		return errors.New("no VWT")
+	}
+	if vwt.Destroy == 0 {
+		return errors.New("no Destroy")
+	}
+	purego.SyscallN(vwt.Destroy, uintptr(p), uintptr(unsafe.Pointer(t.ptr)))
+	return nil
+}
+
+func (t Type) Take(dst, src unsafe.Pointer) error {
+	vwt, ok := t.VWT()
+	if !ok {
+		return errors.New("no VWT")
+	}
+	if vwt.InitializeWithTake == 0 {
+		return errors.New("no InitializeWithTake")
+	}
+	purego.SyscallN(vwt.InitializeWithTake, uintptr(dst), uintptr(src), uintptr(unsafe.Pointer(t.ptr)))
+	return nil
+}
