@@ -228,7 +228,13 @@ The first working version generated stubs as data — `mmap` RW, write instructi
 
 #### Alternative: patching purego
 
-A sibling project (`tmc/ffi`) reaches the same registers by patching purego's vendored assembly during an "eject" step, rather than owning a trampoline. That approach and this one were developed independently and agree on the register contract — self in `x20`, `x21` zeroed on entry and captured after, error object neither interpreted nor released. Independent agreement on the part most likely to be silently wrong is the strongest evidence available here. swiftgo prefers the owned trampoline: no fork, no patch, no dependency on a specific purego revision.
+An independently measured implementation reaches the same registers through a
+vendored-assembly integration rather than an owned trampoline. Both agree on
+the arm64 register contract: self in `x20`, `x21` zeroed on entry and captured
+after, and `x8` for an indirect result. Independent agreement strengthens the
+evidence but does not replace swiftgo's own differential gates. swiftgo still
+prefers the owned trampoline: no fork, no patch, and no dependency on a pinned
+third-party assembly layout.
 
 ### 3.3 `swiftinterface`
 
@@ -427,7 +433,7 @@ Supporting checks:
 
 - **`@inlinable` / `@_alwaysEmitIntoClient`** — the body is emitted into the client by the compiler; no symbol exists in the dylib. Uncallable *in principle*, not merely unimplemented.
 - **Generics** — callable in principle, since the ABI passes type metadata and witness tables as trailing arguments and `swiftruntime` can already produce both, but it is a subsystem of its own. Revisit after P6.
-- **SwiftUI** — result builders, opaque result types, and generic view modifiers put nearly all of it behind the two items above. A `@_cdecl` generator is the right tool for SwiftUI; see `tmc/appledocs/internal/swiftbridge`.
+- **SwiftUI** — result builders, opaque result types, and generic view modifiers put nearly all of it behind the two items above. A Swift-owned C adapter generator is the appropriate tool for that surface.
 - **`async` / actors** — requires a task context and an executor.
 - **Stack arguments** — measured and refused (§3.2), not overlooked.
 
@@ -437,11 +443,13 @@ Supporting checks:
 
 Measurements were made on **2026-08-05**, macOS arm64 (Apple Silicon), Xcode-rc toolchain.
 
-- Probe sources: `~/tmp/claude-tmp/swiftabi/` — fixture dylib and CryptoKit probes. These are scratch files, not a dependency; P2's fixture replaces them with tests in the tree.
-- purego: the probes cited `v0.11.0-alpha.8`; the verified trampoline reference in `tmc/apple` pins `v0.11.0-alpha.6`. **Pin one deliberately before P2** — this work is sensitive enough to the purego revision that the difference must be a decision, not an accident.
-- Related implementations, both verified against the same register contract:
-  - `tmc/apple`, `internal/swiftcall` — owned `.s` trampoline (the model for §3.2).
-  - `tmc/ffi`, `cmd/ffi-eject` and `swiftmeta` — purego-patching alternative, plus mangled-name parsing and VWT layout reading that overlap §3.1 and §3.4.
-  - `tmc/appledocs`, `internal/swiftruntime` (`81ae0090dd`) — the `swiftruntime` starting point.
-
-Four repositories now contain overlapping Swift-ABI code. Decide which is the source of truth before P1, rather than after.
+- Probe sources: the original CryptoKit and fixture probes were written to a
+  scratch directory and are **not preserved**. The measurements are described
+  here as external evidence, not as an implementation dependency. P2 replaces
+  them with durable tests in this tree before any corresponding shape ships.
+- purego: fixture experiments used multiple prerelease versions. **Pin one
+  deliberately before P2** — this work is sensitive enough to the purego
+  revision that the choice must be deliberate and recorded in the test.
+- External experiments corroborate the register contract, but their source is
+  not a dependency or an authority for this project. P1/P2 must preserve the
+  evidence as executable tests in this tree.

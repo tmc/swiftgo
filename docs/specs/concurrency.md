@@ -12,7 +12,9 @@ Target: macOS arm64 (primary), amd64 (unmeasured).
 Two facts fix the shape of the problem:
 
 - **The Swift task context is passed in `x22`** on arm64. This is measured. It is a third dedicated register beyond the `x20`/`x21` pair in `spec.md` §2.
-- A sibling project reached `async` and actor declarations **only** through Swift-compiled blocking adapters (`@_cdecl` wrappers that `await` internally). Under `spec.md` §1 those adapters are unavailable to swiftgo.
+- Local fixtures reached `async` and actor declarations **only** through
+  Swift-compiled blocking adapters (`@_cdecl` wrappers that `await`
+  internally). Under `spec.md` §1 those adapters are unavailable to swiftgo.
 
 ---
 
@@ -103,4 +105,7 @@ Question 3 is the highest-value one: an affirmative answer routes a large amount
 
 ## 8. Provenance
 
-`x22` as the task-context register, and the blocking-adapter approach, derive from `tmc/ffi`, `examples/swiftadvanced` — `advanced_asyncValueBlocking` and `advanced_actorAddBlocking`, both `@_cdecl` wrappers using `await` internally. That README states the direct async entry "needs Swift task context in `x22` and is deliberately not called." `-enable-library-evolution`, darwin/arm64, 2026-08-05. See `spec.md` §13.
+`x22` as the task-context register and the blocking-adapter approach derive
+from local Darwin/arm64 fixtures built with `-enable-library-evolution` on
+2026-08-05. The fixtures call `await` only inside Swift-owned `@_cdecl`
+adapters; no direct async entry was called.

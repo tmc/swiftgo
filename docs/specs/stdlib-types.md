@@ -11,7 +11,12 @@ Target: macOS arm64 (primary), amd64 (unmeasured).
 
 A Swift `String` is a two-word value with a discriminated representation — small strings are stored inline, large ones point at a refcounted buffer, and some are bridged Objective-C objects. There is no address you can hand Swift that means "this UTF-8." Constructing one requires the standard library.
 
-The measured evidence: a sibling project's probe reached `String` only through a Swift-compiled shim that took a NUL-terminated C string and built the `String` on the Swift side. Under swiftgo's §1 constraint that shim is unavailable, so the question is whether the stdlib's own initializer symbols can be called directly. **Nobody has tried.** This is `unmeasured`, not `needs-swift-shim` ([`reachability.md`](reachability.md) §3).
+The measured evidence is adapter-backed only: a Swift-compiled C entry point
+accepted a NUL-terminated byte string and constructed `String` internally.
+That establishes a safe target-specific boundary, not direct stdlib
+construction. Under swiftgo's §1 constraint the question remains whether the
+stdlib's initializer symbols can be called directly. This is `unmeasured`, not
+`needs-swift-shim` ([`reachability.md`](reachability.md) §3).
 
 The same reasoning applies to `Array`, and variadics are a special case of `Array`.
 
@@ -105,4 +110,7 @@ Question 5 is the highest-value one: if variadic array construction is inlined i
 
 ## 8. Provenance
 
-The `String` and variadic shims are from `tmc/ffi`, `examples/swiftadvanced` — `advanced_characterCount` took `UnsafePointer<CChar>` and built the `String` in Swift; `advanced_variadicSum` was a fixed-arity C adapter that constructed the variadic array. `-enable-library-evolution`, darwin/arm64, 2026-08-05. See `spec.md` §13.
+A local Darwin/arm64 fixture built with `-enable-library-evolution` on
+2026-08-05 exercised a NUL-terminated C-string adapter and a fixed-arity C
+adapter that constructed a Swift variadic array. These prove adapter contracts
+only; they do not settle direct stdlib construction.

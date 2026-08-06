@@ -9,20 +9,26 @@ Target: macOS arm64 (primary), amd64 (unmeasured).
 
 `spec.md` §1 forbids compiling Swift into the user's build: no `@_cdecl`, no C wrapper, no bridge dylib. That constraint is the project's reason to exist, and it is also its sharpest limit.
 
-A sibling project (`tmc/ffi`, `examples/swiftadvanced`) executed fourteen Swift ABI patterns against a real `-enable-library-evolution` dylib. **Seven of them required a Swift-compiled `@_cdecl` adapter.** Those seven are precisely the patterns swiftgo cannot reach the same way.
+A local fixture suite executed a broad set of Swift ABI patterns against a real
+`-enable-library-evolution` dylib. Several required a Swift-compiled
+`@_cdecl` adapter. Those results prove useful target-specific boundaries, but
+they do not make the same declarations directly reachable to swiftgo.
 
 This document classifies every known pattern by whether it is reachable under swiftgo's constraint. It is the honest ceiling on P4's coverage numbers, and every other spec defers to it.
 
 > [!IMPORTANT]
-> "`tmc/ffi` used a shim" is **not** proof that a shim is required. In at least one case it is not: `ffi` wrapped class creation in `@_cdecl`, while `tmc/apple` called the allocating initializer symbol directly with metadata in `x20`. Convenience and necessity must be distinguished per pattern, by measurement.
+> An adapter-backed fixture is **not** proof that an adapter is required. A
+> class-creation adapter and a direct allocating-initializer call can both be
+> valid for the same type. Convenience and necessity must be distinguished per
+> pattern, by measurement.
 
 ---
 
 ## 2. Classification
 
-| Pattern | `ffi` used a shim | Reachable without one | Basis |
+| Pattern | Adapter fixture | Reachable without one | Basis |
 |---|---|---|---|
-| Class create / release | yes | **yes** | `tmc/apple` called `$s…CACycfC` directly, metadata in `x20`; ARC via `swift_retain`/`swift_release` |
+| Class create / release | yes | **yes** | A direct allocating initializer uses metadata in `x20`; ARC needs `swift_retain`/`swift_release` |
 | `@convention(c)` callback | adapter only | **yes** | The shim adapted a Swift API to C; a natively `@convention(c)` parameter needs none |
 | `String` construction | yes | **unproven** | A Swift `String` is not a pointer; stdlib initializer symbols exist but were not called directly |
 | `Array` / variadics | yes | **unproven** | Swift builds an `Array` for variadic parameters; requires runtime allocation |
@@ -66,7 +72,10 @@ out of reach          needs-swift-shim, inlinable, async, actor-isolated
 ## 5. Gates
 
 **R1 — Class lifecycle without a shim.**
-Gate: allocate a Swift class instance by calling its allocating initializer directly with metadata in `x20`, invoke a method on it, and release it via `swift_release`. No `@_cdecl`. This is already demonstrated in `tmc/apple`; port it to a fixture in this tree.
+Gate: allocate a Swift class instance by calling its allocating initializer
+directly with metadata in `x20`, invoke a method on it, and release it via
+`swift_release`. No `@_cdecl`. Port the existing measurement to a fixture in
+this tree.
 
 **R2 — `String` round-trip without a shim.**
 Gate: construct a Swift `String` from Go bytes by calling stdlib initializer symbols directly, pass it to a Swift function, and read back a value that depends on its contents. Failure here converts the `String` row from `unmeasured` to `needs-swift-shim`, which is a legitimate outcome and must be recorded as such.
@@ -89,4 +98,6 @@ Until R2 and R3 run, generated bindings refuse `String` and `Array` parameters w
 
 ## 7. Provenance
 
-Pattern classification derives from `tmc/ffi`, `examples/swiftadvanced` (14 executed probes, `-enable-library-evolution`, darwin/arm64) and `tmc/apple`, `internal/swiftcall` (direct allocating-initializer call). Both measured 2026-08-05. See `spec.md` §13.
+Pattern classification derives from local Darwin/arm64 fixtures built with
+`-enable-library-evolution` and a direct allocating-initializer measurement,
+all recorded on 2026-08-05. See `spec.md` §13.

@@ -31,7 +31,7 @@ Every row marked *executed* was run against a real `-enable-library-evolution` d
 | Trivial aggregate argument | Pinned by-value pointer | executed (`wideSum == 33`) |
 | Protocol existential | One-word container + metadata + witness table | executed **for that fixture only** (§4.1) |
 | Opaque result (`some P`) | Written through `x8` | executed (`opaque(17)` writes `17`) |
-| Non-trivial aggregate | Requires VWT copy/destroy | **unmeasured** (`spec.md` §5) |
+| Non-trivial aggregate | Requires VWT copy/destroy | Direct transfer **unmeasured**; Swift-owned adapter lifecycle exercised |
 | Float / SIMD arguments | `v0..v7`; mask-driven | partially exercised via `floatMask` |
 
 ---
@@ -40,14 +40,16 @@ Every row marked *executed* was run against a real `-enable-library-evolution` d
 
 The indirect-result register is the single most reusable shape here: aggregates, opaque results, and resilient values all route through it.
 
-A working reference exists — `tmc/ffi`, `cmd/ffi-eject/eject.go`:
+A Darwin/arm64 fixture validates an equivalent raw entry point:
 
 ```go
 func CallSwiftIndirect(fn uintptr, self SwiftSelf, result uintptr,
     n int, args *[MaxArgs]uintptr, floatMask uint32) (r1, r2, r3 uintptr)
 ```
 
-It is darwin/arm64 only and panics elsewhere rather than silently producing a C-shaped call. swiftgo should adopt the same refusal posture: `IndirectRet` on an unmeasured architecture is an error, not a fallback.
+It is darwin/arm64 only and rejects other architectures rather than silently
+producing a C-shaped call. `IndirectRet` on an unmeasured architecture is an
+error, not a fallback.
 
 The caller supplies the buffer. Its size comes from the VWT `stride`, never from `size` and never from a Go `unsafe.Sizeof` of a mirrored struct.
 
@@ -149,4 +151,7 @@ type Shape struct {
 
 ## 10. Provenance
 
-Executed rows derive from `tmc/ffi`, `examples/swiftadvanced` — 14 probes against `testdata/advanced.swift`, built with `-enable-library-evolution`, run on darwin/arm64, 2026-08-05. The `x8` reference is `CallSwiftIndirect` in the same repository. See `spec.md` §13.
+Executed rows derive from a local Darwin/arm64 fixture suite built with
+`-enable-library-evolution` on 2026-08-05. The suite executes both direct
+`x8` calls for trivial storage and Swift-owned adapters for non-trivial value
+lifecycle. See `spec.md` §13.

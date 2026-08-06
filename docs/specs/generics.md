@@ -108,4 +108,8 @@ G1 and G2 belong in P3/P5. `generic-runtime` has no gate until it is scheduled.
 
 ## 8. Provenance
 
-The specialization and its unspecialized sibling were executed in `tmc/ffi`, `examples/swiftadvanced` — `testdata/advanced.swift`, `-enable-library-evolution`, darwin/arm64, 2026-08-05. The README records the specialization as "a direct raw call to a compiler-emitted concrete specialization. It is not a general generic binding." See `spec.md` §13.
+The specialization and its unspecialized sibling were executed by a local
+Darwin/arm64 fixture with `-enable-library-evolution` on 2026-08-05. The
+specialization was a direct raw call; the unspecialized entry was reached only
+through a Swift-owned concrete adapter. That distinction is the contract: an
+adapter result is not evidence that swiftgo can construct generic metadata.

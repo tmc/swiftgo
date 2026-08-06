@@ -31,7 +31,8 @@ Generated code must know which of these it is holding. Guessing from a name is f
 A Swift class instance is refcounted. Two facts, both measured:
 
 - The allocating initializer is directly callable with metadata in `x20` — `tmc/apple` executed `$s…CACycfC` this way, with no `@_cdecl` shim ([`reachability.md`](reachability.md) §2).
-- A sibling project reached the same instance through a Swift-side create/release shim and explicitly declined to attach a Go finalizer.
+- A local fixture reached the same instance through a Swift-side create/release
+  shim and explicitly declined to attach a Go finalizer.
 
 The v1 contract:
 
@@ -57,7 +58,9 @@ The v1 contract:
 `runtime.AddCleanup` running `destroy` while a Swift callee still holds the buffer is a use-after-free.
 
 - Pin with `runtime.Pinner` for the duration of any call the buffer participates in.
-- **Never `runtime.KeepAlive`** — it has been proven unsound for this pattern in a sibling project, and the reasoning transfers: it does not prevent the object from moving, only from being collected.
+- **Never `runtime.KeepAlive`** — it does not prevent an object from moving,
+  only from being collected. Use `runtime.Pinner` for the full native-use
+  interval.
 - A buffer that may be reached by a callback must stay pinned across the callback, not merely across the outbound call ([`callbacks.md`](callbacks.md) §6).
 
 ---
@@ -72,7 +75,8 @@ Ownership of what comes back is a separate question, and the honest v1 position 
 - Document that the caller owns the reference and that this layer does not release it.
 - A wrong `swift_errorRelease` is a use-after-free; leaking is the safer error, and it must be **stated** rather than silent.
 
-Two independent implementations reached this same position (`tmc/ffi` and `tmc/apple`), which is corroboration rather than coincidence.
+Independent direct-call and adapter-backed measurements reached this same
+position, which is corroboration rather than coincidence.
 
 Mapping to Go's `error` — extracting the message and releasing — is a P5 concern, gated on §7 question 2.
 
@@ -111,4 +115,8 @@ Each of these must be answered by measurement before the feature that depends on
 
 ## 8. Provenance
 
-Class-lifecycle facts derive from `tmc/apple`, `internal/swiftcall` (direct allocating initializer, metadata in `x20`) and `tmc/ffi`, `examples/swiftadvanced` (Swift-owned create/release shims, no Go finalizer). Error-ownership posture is shared by both. `runtime.Pinner` over `runtime.KeepAlive` is a `tmc/ffi` finding. All measured 2026-08-05; see `spec.md` §13.
+Class-lifecycle facts derive from direct allocating-initializer measurements
+(metadata in `x20`) and Swift-owned create/release adapter measurements (no Go
+finalizer). A fixture-specific error classifier/release adapter also proves
+that an error pointer needs an explicit target contract. All measurements were
+recorded on 2026-08-05; see `spec.md` §13.

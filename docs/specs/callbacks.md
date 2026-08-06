@@ -82,7 +82,9 @@ A Go-side block is fabricated by allocating this structure, pointing `invoke` at
 
 `tmc/apple` already binds Objective-C surface and may have prior art; check before writing this from scratch.
 
-Blocks are also the reason this tier is not optional in practice: several Darwin SPIs are block-only. The `dyld_image_local_nlist_content_4Symbolication` symbol-enumeration SPI is one, and it is the specific thing currently blocking shared-cache symbol discovery in a sibling project.
+Blocks are also the reason this tier is not optional in practice: several
+Darwin SPIs are block-only. The
+`dyld_image_local_nlist_content_4Symbolication` symbol-enumeration SPI is one.
 
 ### 4.3 Native Swift closures — v2
 
