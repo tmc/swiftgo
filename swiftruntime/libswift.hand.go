@@ -92,6 +92,9 @@ type library struct {
 	getObjCClassMetadata          uintptr
 	demangle                      uintptr
 	free                          uintptr
+	swiftRetain                   uintptr
+	swiftRelease                  uintptr
+	swiftErrorRelease             uintptr
 	missing                       []string
 }
 
@@ -125,6 +128,9 @@ func (l *library) bind() error {
 	reg(&l.getObjCClassMetadata, l.lib, "swift_getObjCClassMetadata", true)
 	reg(&l.demangle, l.lib, "swift_demangle", true)
 	reg(&l.free, dl.RTLD_DEFAULT, "free", false)
+	reg(&l.swiftRetain, l.lib, "swift_retain", true)
+	reg(&l.swiftRelease, l.lib, "swift_release", true)
+	reg(&l.swiftErrorRelease, l.lib, "swift_errorRelease", true)
 	if len(requiredMissing) > 0 {
 		return fmt.Errorf("bind libswiftCore: missing required symbols: %s", strings.Join(requiredMissing, ", "))
 	}
