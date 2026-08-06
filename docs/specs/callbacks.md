@@ -173,6 +173,34 @@ generated callback body must recover at its own boundary and convert the panic
 into whatever the callback's contract allows — a zero return, an error slot, or
 a logged drop. This belongs in the generated code, not in the user's function.
 
+### 6.1 What may cross the boundary
+
+The pointer-passing rules that govern foreign calls generally apply in both
+directions here, and the outbound direction is the one generated code gets
+wrong.
+
+A Go pointer may be passed to Swift for the duration of a call, provided what it
+points at contains no Go pointers itself and provided it is pinned. Swift must
+not store it past the call. A callback argument that Go hands back out to Swift
+is subject to the same rule, on the callback's own duration rather than the
+installing call's.
+
+Swift must never be given a pointer into Go memory that it will retain. That
+covers a handle stored in a block's context, a user-data word held by a
+registry, and anything a completion handler is expected to keep. All of these
+must carry an integer handle that indexes a Go-side table, never an address.
+The registry exists for exactly this reason; using it is what makes the rule
+satisfiable rather than a restriction on what can be bound.
+
+A pointer received from Swift is not Go memory and is not managed by Go. It must
+not be stored in Go memory as a pointer type, and any bytes read through it must
+be copied before the value that owns it is released. See Standard library types
+for the same rule stated for returned values.
+
+The failure here is not a fault. A retained Go pointer stays valid until the
+collector moves or frees what it points at, which is a function of allocation
+pressure, so it survives every short test and fails under load.
+
 ## 7. Verdicts
 
 A declaration taking or returning a function type gets one of:
@@ -215,14 +243,19 @@ C5, reentrancy. A callback invoked concurrently from several threads, with the
 race detector enabled and collection forced between invocations. Assert no data
 race and no lost invocations.
 
-C6, pool bound. Assert that many calls to a generated binding consume a
+C6, pointer discipline. Assert that no generated binding stores a Go pointer
+where Swift can retain it, and that every context word Swift holds is an integer
+handle. Run the callback gates with the pointer-passing checks enabled; a suite
+that runs without them proves nothing about this rule.
+
+C7, pool bound. Assert that many calls to a generated binding consume a
 constant number of callback slots, not one per call.
 
 ## 9. Risks
 
     wrong convention            silent corruption,      gates C1 through C3
                                 displaced in time
-    pool exhaustion             hard failure after N    register once; gate C6
+    pool exhaustion             hard failure after N    register once; gate C7
                                 calls
     escaping callback collected use-after-free          registry retains;
                                                         gate C4
@@ -240,7 +273,7 @@ Callback work slots after the trampoline phase, since it depends on a proven
 trampoline, and before the end-to-end phase, since a framework generated
 without callbacks will misreport its own coverage.
 
-    C-P1   C-convention outbound; gates C1 and C6
+    C-P1   C-convention outbound; gates C1, C6 and C7
     C-P2   blocks outbound; gate C2; unblocks block-only system interfaces
     C-P3   inbound closure invocation, call-scoped only; gate C3
     C-P4   escaping registry and lifetime; gates C4 and C5

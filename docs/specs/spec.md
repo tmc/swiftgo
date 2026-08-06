@@ -30,13 +30,20 @@ own verification gates and open questions. Where a companion and this document
 disagree, the companion is closer to the measurements and wins.
 
     Reachability   which patterns are reachable without compiling Swift
+    Dispatch       direct symbols, thunks, witnesses, accessors
     ABI shapes     tuples, inout, enums, Optional, existentials, indirect
                    results, stack arguments
+    Lowering       register allocation, return cutovers, ownership conventions
     Generics       exported specializations versus runtime metadata
     Ownership      class lifetime, non-trivial values, thrown errors
     Stdlib types   String, Array, variadics
     Callbacks      inbound closures and outbound Go functions
     Concurrency    async and actors
+    Compatibility  version matrix, availability, regeneration
+
+Reachability, Dispatch and ABI shapes answer whether a declaration can be
+called at all. Lowering, Ownership and Stdlib types answer how. Compatibility
+answers for how long.
 
 ## 3. Why this is possible
 
@@ -280,6 +287,11 @@ generated source so a reader can see why something is missing.
     direct              shape needs no trampoline
     stub                needs x20, x8, or x21
     no-symbol           lookup fails; there is nothing to call
+    dispatch-unmeasured only a dispatch thunk resolves; see Dispatch
+    witness-dispatch    protocol requirement; needs a conformance lookup
+    class-dispatch      overridable method; needs class metadata
+    accessor-coroutine  read or modify accessor; a different convention
+    ambiguous-entry     several entry points resolve; see Dispatch
     inlinable           body lives in the client; no symbol exists, ever
     generic-runtime     needs metadata and witness tables; see Generics
     async               async declaration; see Concurrency
@@ -365,7 +377,9 @@ returns the right answer by coincidence. Include a negative test asserting the
 naive call returns something wrong, so the harness proves it can tell.
 
 P3, swiftmangle. Gate: round-trip through the demangler for every declaration
-in three frameworks, plus golden symbols from a probe corpus.
+in three frameworks, plus golden symbols from a probe corpus. This phase also
+classifies each resolved symbol by entry kind; a declaration whose entry kind is
+unknown is refused rather than assumed direct. See Dispatch.
 
 P4, swiftinterface. Gate: parse every SDK interface without error and produce
 verdict counts per framework. This number is the honest scope report for the
@@ -377,6 +391,12 @@ for every generated binding in CryptoKit.
 P6, breadth. Additional frameworks, chosen by their P4 verdict counts.
 
 Callback work slots between P2 and P5; its phases are in Callbacks.
+
+Two cross-cutting requirements do not get their own phase because they are
+preconditions on several. The lowering gates belong to P2, since a trampoline
+verified only for the widths already executed is a trampoline with an unmeasured
+boundary. The compatibility gates belong to P5, since a generated package that
+does not record its version matrix cannot be shipped to anyone.
 
 ## 10. Verification
 
