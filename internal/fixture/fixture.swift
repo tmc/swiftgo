@@ -166,3 +166,17 @@ public func genericIdentity<T>(_ val: T) -> T {
 public func genericUnspecialized<T>(_ val: T) -> T {
     return val
 }
+
+// MARK: - Array buffer layout
+//
+// makeIntArray returns an Array<Int> so that a caller can read the buffer
+// header Swift itself produced, rather than one laid out by hand in Go. The
+// two agreeing is the only evidence that the Go header matches the ABI.
+public func makeIntArray(_ count: Int) -> [Int] {
+    var out = [Int]()
+    out.reserveCapacity(count)
+    for i in 0..<count {
+        out.append(i * 10)
+    }
+    return out
+}
