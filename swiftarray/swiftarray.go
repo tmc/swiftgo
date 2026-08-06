@@ -6,11 +6,30 @@ import (
 	"unsafe"
 )
 
-// Header represents the standard 32-byte header of a Swift Array buffer.
+// Header is the 32-byte header at the start of a Swift Array buffer: a
+// two-word HeapObject followed by the array body.
+//
+// The heap object is a metadata pointer and a refcount word, per
+// include/swift/ABI/HeapObject.h. An earlier revision of this type carried one
+// word for the two, which read the refcount as the element count.
 type Header struct {
-	ObjectHeader uintptr // Refcount /isa
-	Count        int
-	Capacity     int
+	Metadata         uintptr
+	RefCounts        uintptr
+	Count            int
+	CapacityAndFlags uint
+}
+
+// Capacity returns the element capacity. Swift stores it shifted left one bit,
+// with the low bit recording whether the element type bridges to Objective-C
+// verbatim; see _SwiftArrayBodyStorage in stdlib/public/core/ArrayBody.swift.
+func (h Header) Capacity() int {
+	return int(h.CapacityAndFlags >> 1)
+}
+
+// BridgedVerbatim reports whether the element type is bridged verbatim, the low
+// bit of the capacity word.
+func (h Header) BridgedVerbatim() bool {
+	return h.CapacityAndFlags&1 != 0
 }
 
 // SliceHeader describes a slice pointing to an Array's contiguous elements.
