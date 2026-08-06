@@ -125,3 +125,20 @@ public func processEnum(_ e: SimpleEnum) -> SimpleEnum {
 public func sumEightArgs(_ a: Int, _ b: Int, _ c: Int, _ d: Int, _ e: Int, _ f: Int, _ g: Int, _ h: Int) -> Int {
     return a + b + c + d + e + f + g + h
 }
+
+// Priority 3 Declarations:
+public func mixIntDoubleFloat(_ a: Int, _ b: Double, _ c: Float) -> Double {
+    return Double(a) + b + Double(c)
+}
+
+public func returnDouble(_ a: Double, _ b: Double) -> Double {
+    return a * b
+}
+
+public func returnFPTuple(_ a: Double, _ b: Double) -> (Double, Double) {
+    return (a + 1.0, b + 2.0)
+}
+
+public func processSIMD(_ v: SIMD4<Float>) -> SIMD4<Float> {
+    return v * 2.0
+}

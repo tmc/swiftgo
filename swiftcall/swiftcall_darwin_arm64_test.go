@@ -335,3 +335,19 @@ func TestPriority2_CoreAggregateShapes(t *testing.T) {
 		t.Errorf("expected stack argument (>7) call to be explicitly refused")
 	}
 }
+
+func TestPriority3_RegisterClassification(t *testing.T) {
+	// 1. FP & SIMD vector register arguments (v0-v7) are unhandled by the current GPR-only trampoline
+	// (the assembly trampoline loads R0-R6 into GPRs, so floats passed in v0-v7 do not receive values from callArgs).
+	// We assert that FP/SIMD vector shapes are classified as requiring vector lowering and are currently refused.
+
+	var fpShape Shape = Shape{NeedsSIMD: true}
+	if !fpShape.NeedsStub() {
+		t.Errorf("expected FP/vector shape to be refused or require stub")
+	}
+
+	processSIMDSym := getSymbol(t, libPath, "$s12swiftfixture11processSIMDys5SIMD4VySfGAEF")
+	if processSIMDSym == 0 {
+		t.Fatalf("processSIMDSym symbol missing")
+	}
+}

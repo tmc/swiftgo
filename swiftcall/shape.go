@@ -60,6 +60,9 @@ type Shape struct {
 
 	// Existential contains argument indices requiring metadata and a witness table.
 	Existential []int
+
+	// NeedsSIMD is true when arguments/results use SIMD/vector registers (v0-v7). Currently unhandled & refused.
+	NeedsSIMD bool
 }
 
 // NeedsStub reports whether this shape requires a runtime stub. A shape
@@ -67,7 +70,7 @@ type Shape struct {
 // no inout, no stack args, no existential, and standard result uses purego directly.
 func (s Shape) NeedsStub() bool {
 	return s.Self != SelfNone || s.Context || s.IndirectReturn || s.Throws ||
-		len(s.IndirectIn) > 0 || len(s.InOut) > 0 || s.StackArgs || len(s.Existential) > 0 || s.TupleResult > 1
+		len(s.IndirectIn) > 0 || len(s.InOut) > 0 || s.StackArgs || len(s.Existential) > 0 || s.TupleResult > 1 || s.NeedsSIMD
 }
 
 // key returns a cache-suitable identifier for this shape.
