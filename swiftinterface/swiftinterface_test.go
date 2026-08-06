@@ -3,6 +3,7 @@ package swiftinterface
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -116,5 +117,121 @@ func TestClassifyRefusesFloatAndVector(t *testing.T) {
 				t.Errorf("Verdict = %q (%s), want %q", d.Verdict, d.Reason, tt.want)
 			}
 		})
+	}
+}
+
+func TestParseRecordsTypes(t *testing.T) {
+	// Real .swiftinterface spellings. Until these carried types, Classify
+	// saw empty strings and called every one of them directly bindable.
+	const src = `// swift-interface-format-version: 1.0
+public func add(_ a: Swift.Int, _ b: Swift.Int) -> Swift.Int
+public func returnDouble(_ a: Swift.Double, _ b: Swift.Double) -> Swift.Double
+public func processSIMD(_ v: Swift.SIMD4<Swift.Float>) -> Swift.SIMD4<Swift.Float>
+public func mixIntDoubleFloat(_ a: Swift.Int, _ b: Swift.Double, _ c: Swift.Float) -> Swift.Double
+public func pairs(_ m: Swift.Dictionary<Swift.String, Swift.Int>) -> Swift.Int
+public func makeTwoTuple(_ a: Swift.Int, _ b: Swift.Int) -> (Swift.Int, Swift.Int)
+public func withDefault(_ a: Swift.Int = 0) -> Swift.Int
+public func mutate(_ val: inout Swift.Int)
+public func optDouble(_ a: Swift.Optional<Swift.Double>) -> Swift.Int
+`
+	decls, err := Parse(strings.NewReader(src), "Fixture")
+	if err != nil {
+		t.Fatalf("Parse: %v", err)
+	}
+	byName := make(map[string]Decl)
+	for _, d := range decls {
+		byName[d.Name] = d
+	}
+
+	t.Run("types", func(t *testing.T) {
+		tests := []struct {
+			fn      string
+			params  []string
+			results []string
+		}{
+			{"add", []string{"Swift.Int", "Swift.Int"}, []string{"Swift.Int"}},
+			{"returnDouble", []string{"Swift.Double", "Swift.Double"}, []string{"Swift.Double"}},
+			{"processSIMD", []string{"Swift.SIMD4<Swift.Float>"}, []string{"Swift.SIMD4<Swift.Float>"}},
+			// One generic argument, not two: the comma is nested.
+			{"pairs", []string{"Swift.Dictionary<Swift.String, Swift.Int>"}, []string{"Swift.Int"}},
+			// A tuple result is one type per register-carried element.
+			{"makeTwoTuple", []string{"Swift.Int", "Swift.Int"}, []string{"Swift.Int", "Swift.Int"}},
+			{"withDefault", []string{"Swift.Int"}, []string{"Swift.Int"}},
+			{"mutate", []string{"Swift.Int"}, nil},
+		}
+		for _, tt := range tests {
+			d, ok := byName[tt.fn]
+			if !ok {
+				t.Errorf("%s: not parsed", tt.fn)
+				continue
+			}
+			var got []string
+			for _, p := range d.Params {
+				got = append(got, p.Type)
+			}
+			if !slices.Equal(got, tt.params) {
+				t.Errorf("%s params = %q, want %q", tt.fn, got, tt.params)
+			}
+			if !slices.Equal(d.Results, tt.results) {
+				t.Errorf("%s results = %q, want %q", tt.fn, d.Results, tt.results)
+			}
+		}
+	})
+
+	t.Run("classify", func(t *testing.T) {
+		want := map[string]Verdict{
+			"add":               VerdictDirect,
+			"makeTwoTuple":      VerdictDirect,
+			"pairs":             VerdictDirect,
+			"returnDouble":      VerdictUnsupportedType,
+			"processSIMD":       VerdictUnsupportedType,
+			"mixIntDoubleFloat": VerdictUnsupportedType,
+			"optDouble":         VerdictUnsupportedType,
+		}
+		for fn, verdict := range want {
+			d, ok := byName[fn]
+			if !ok {
+				t.Errorf("%s: not parsed", fn)
+				continue
+			}
+			Classify(&d, 0)
+			if d.Verdict != verdict {
+				t.Errorf("%s verdict = %q (%s), want %q", fn, d.Verdict, d.Reason, verdict)
+			}
+		}
+	})
+}
+
+func TestGenericSignatureVersusGenericType(t *testing.T) {
+	// A type parameter on the declaration makes it generic. A concrete
+	// generic type in a parameter does not, and reading it as one hid the
+	// real reason SIMD declarations are refused.
+	const src = `public func genericIdentity<T>(_ val: T) -> T
+public func processSIMD(_ v: Swift.SIMD4<Swift.Float>) -> Swift.SIMD4<Swift.Float>
+public func pairs(_ m: Swift.Dictionary<Swift.String, Swift.Int>) -> Swift.Int
+`
+	decls, err := Parse(strings.NewReader(src), "Fixture")
+	if err != nil {
+		t.Fatalf("Parse: %v", err)
+	}
+	want := map[string]Verdict{
+		"genericIdentity": VerdictGeneric,
+		"processSIMD":     VerdictUnsupportedType,
+		"pairs":           VerdictDirect,
+	}
+	for _, d := range decls {
+		w, ok := want[d.Name]
+		if !ok {
+			t.Errorf("unexpected decl %q", d.Name)
+			continue
+		}
+		Classify(&d, 0)
+		if d.Verdict != w {
+			t.Errorf("%s verdict = %q (%s), want %q", d.Name, d.Verdict, d.Reason, w)
+		}
+		delete(want, d.Name)
+	}
+	for name := range want {
+		t.Errorf("%s: not parsed", name)
 	}
 }
