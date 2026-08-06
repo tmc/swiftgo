@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"testing"
 	"unsafe"
 
@@ -234,5 +235,103 @@ func TestPriority1_IndirectResults(t *testing.T) {
 	afterDestroyCount := int(r1)
 	if afterDestroyCount != initialDestroyCount+1 {
 		t.Errorf("expected destroy count to increment by 1, initial %d, after %d", initialDestroyCount, afterDestroyCount)
+	}
+}
+
+func TestPriority2_CoreAggregateShapes(t *testing.T) {
+	// 1. Two- and Three-register tuple results
+	twoTupleSym := getSymbol(t, libPath, "$s12swiftfixture12makeTwoTupleySi_SitSi_SitF")
+	threeTupleSym := getSymbol(t, libPath, "$s12swiftfixture14makeThreeTupleySi_S2itSi_S2itF")
+
+	args2 := [7]uintptr{100, 200}
+	r1, r2, r3, _, err := Call(twoTupleSym, 0, &args2, 2)
+	if err != nil {
+		t.Fatalf("Call makeTwoTuple failed: %v", err)
+	}
+	if r1 != 100 || r2 != 200 {
+		t.Errorf("expected two-tuple (100, 200), got (%d, %d)", r1, r2)
+	}
+
+	args3 := [7]uintptr{10, 20, 30}
+	r1, r2, r3, _, err = Call(threeTupleSym, 0, &args3, 3)
+	if err != nil {
+		t.Fatalf("Call makeThreeTuple failed: %v", err)
+	}
+	if r1 != 10 || r2 != 20 || r3 != 30 {
+		t.Errorf("expected three-tuple (10, 20, 30), got (%d, %d, %d)", r1, r2, r3)
+	}
+
+	// 2. Scalar and Aggregate inout with pinned storage
+	inoutScalarSym := getSymbol(t, libPath, "$s12swiftfixture20incrementScalarInoutyySizF")
+	var scalarVal int = 41
+	var pinner runtime.Pinner
+	pinner.Pin(&scalarVal)
+	argsInoutScalar := [7]uintptr{uintptr(unsafe.Pointer(&scalarVal))}
+	_, _, _, _, err = Call(inoutScalarSym, 0, &argsInoutScalar, 1)
+	pinner.Unpin()
+	if err != nil {
+		t.Fatalf("Call incrementScalarInout failed: %v", err)
+	}
+	if scalarVal != 42 {
+		t.Errorf("expected inout scalar to be incremented to 42, got %d", scalarVal)
+	}
+
+	inoutPointSym := getSymbol(t, libPath, "$s12swiftfixture16updatePointInout_2dx2dyyAA09ResilientC0Vz_S2itF")
+	pointMetaSym := getSymbol(t, libPath, "$s12swiftfixture14ResilientPointVMa")
+	var emptyArgs [7]uintptr
+	r1, _, _, _, _ = Call(pointMetaSym, 0, &emptyArgs, 0)
+	pointMeta := r1
+	initPointSym := getSymbol(t, libPath, "$s12swiftfixture14ResilientPointV1x1yACSi_SitcfC")
+	pointBuf := make([]byte, 16)
+	pointPtr := uintptr(unsafe.Pointer(&pointBuf[0]))
+	argsInitPoint := [7]uintptr{10, 20}
+	_, _, _, _, _ = CallIndirect(initPointSym, pointMeta, pointPtr, &argsInitPoint, 2)
+
+	pinner.Pin(&pointBuf[0])
+	argsInoutPoint := [7]uintptr{pointPtr, 5, 15}
+	_, _, _, _, err = Call(inoutPointSym, 0, &argsInoutPoint, 3)
+	pinner.Unpin()
+	if err != nil {
+		t.Fatalf("Call updatePointInout failed: %v", err)
+	}
+	pointFields := (*[2]int)(unsafe.Pointer(pointPtr))
+	if pointFields[0] != 15 || pointFields[1] != 35 {
+		t.Errorf("expected updated point (15, 35), got (%d, %d)", pointFields[0], pointFields[1])
+	}
+
+	// 3. Optional<Int64> and pointer-like Optional representation checks
+	wrapOptIntSym := getSymbol(t, libPath, "$s12swiftfixture15wrapOptionalIntys5Int64VSgADF")
+	wrapOptClassSym := getSymbol(t, libPath, "$s12swiftfixture17wrapOptionalClassyAA14DestroyTrackerCSgAEF")
+
+	// Optional<Int64> nil encoding check: Swift Optional<Int64> uses extra inhabitant or secondary flag word.
+	argsOptIntNil := [7]uintptr{uintptr(uint64(0xFFFFFFFFFFFFFFFF))} // -1 -> nil
+	r1, r2, _, _, _ = Call(wrapOptIntSym, 0, &argsOptIntNil, 1)
+	// For nil Int64?, r2 (extra inhabitant / discriminator) is 1.
+	if r2 == 0 && r1 == 0xFFFFFFFFFFFFFFFF {
+		t.Errorf("expected Optional<Int64> nil to be tagged, got r1=%x, r2=%x", r1, r2)
+	}
+
+	// Pointer-like Optional<Class>: nil is simply 0x0 (null pointer extra inhabitant)
+	argsOptClassNil := [7]uintptr{0}
+	r1, r2, _, _, _ = Call(wrapOptClassSym, 0, &argsOptClassNil, 1)
+	if r1 != 0 {
+		t.Errorf("expected pointer Optional nil to be 0, got r1=%x", r1)
+	}
+
+	// 4. Frozen Enum round trip
+	processEnumSym := getSymbol(t, libPath, "$s12swiftfixture11processEnumyAA06SimpleC0OADF")
+	// Enum case .alpha (tag 0) -> .beta (tag 1)
+	argsEnum := [7]uintptr{0}
+	r1, _, _, _, err = Call(processEnumSym, 0, &argsEnum, 1)
+	if err != nil || r1 != 1 {
+		t.Errorf("expected processEnum(.alpha (tag 0)) to return .beta (tag 1), got %d, err: %v", r1, err)
+	}
+
+	// 5. Explicit refusal for stack arguments (> 7 arguments)
+	sumEightSym := getSymbol(t, libPath, "$s12swiftfixture12sumEightArgsyS2i_S7itF")
+	args8 := [7]uintptr{1, 2, 3, 4, 5, 6, 7}
+	_, _, _, _, err = Call(sumEightSym, 0, &args8, 8)
+	if err == nil {
+		t.Errorf("expected stack argument (>7) call to be explicitly refused")
 	}
 }

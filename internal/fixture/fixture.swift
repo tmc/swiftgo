@@ -80,3 +80,48 @@ public func makeNonTrivialValue(_ val: Int) -> NonTrivialValue {
 public func getDestroyCount() -> Int {
     return DestroyTracker.destroyCount
 }
+
+// Priority 2 Declarations:
+public func makeTwoTuple(_ a: Int, _ b: Int) -> (Int, Int) {
+    return (a, b)
+}
+
+public func makeThreeTuple(_ a: Int, _ b: Int, _ c: Int) -> (Int, Int, Int) {
+    return (a, b, c)
+}
+
+public func incrementScalarInout(_ val: inout Int) {
+    val += 1
+}
+
+public func updatePointInout(_ p: inout ResilientPoint, dx: Int, dy: Int) {
+    p.x += dx
+    p.y += dy
+}
+
+public func wrapOptionalInt(_ val: Int64) -> Int64? {
+    return val >= 0 ? val : nil
+}
+
+public func wrapOptionalClass(_ tracker: DestroyTracker?) -> DestroyTracker? {
+    return tracker
+}
+
+@frozen
+public enum SimpleEnum: Int {
+    case alpha = 10
+    case beta = 20
+    case gamma = 30
+}
+
+public func processEnum(_ e: SimpleEnum) -> SimpleEnum {
+    switch e {
+    case .alpha: return .beta
+    case .beta: return .gamma
+    case .gamma: return .alpha
+    }
+}
+
+public func sumEightArgs(_ a: Int, _ b: Int, _ c: Int, _ d: Int, _ e: Int, _ f: Int, _ g: Int, _ h: Int) -> Int {
+    return a + b + c + d + e + f + g + h
+}
