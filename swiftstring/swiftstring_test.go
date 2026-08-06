@@ -2,6 +2,7 @@ package swiftstring
 
 import (
 	"testing"
+	"unsafe"
 )
 
 func TestSmallString(t *testing.T) {
@@ -40,5 +41,61 @@ func TestLargeStringRejection(t *testing.T) {
 	_, err := FromUTF8(largeInput)
 	if err == nil {
 		t.Error("expected error for large string construction without stdlib binding, got nil")
+	}
+}
+
+func TestSmallStringDiscriminator(t *testing.T) {
+	// Swift tags an all-ASCII small string 0xE0 and any other 0xA0, both
+	// carrying the count in the low nibble. Tagging a non-ASCII payload
+	// ASCII misinforms Swift's fast paths; reading only the 0xE0 form sends
+	// a non-ASCII small string down the large path, where the inline text
+	// is dereferenced as a pointer.
+	tests := []struct {
+		name string
+		s    string
+		tag  byte
+	}{
+		{"ascii", "hello", 0xE5},
+		{"nonASCII", "café", 0xA5}, // five bytes, four runes
+		{"empty", "", 0xE0},
+		{"fullASCII", "123456789012345", 0xEF},
+		{"nonASCIIFull", "123456789012é", 0xAE},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			v, err := FromUTF8(tt.s)
+			if err != nil {
+				t.Fatalf("FromUTF8(%q): %v", tt.s, err)
+			}
+			buf := *(*[16]byte)(unsafe.Pointer(&v))
+			if buf[15] != tt.tag {
+				t.Errorf("discriminator = %#x, want %#x", buf[15], tt.tag)
+			}
+			got, err := v.GoString()
+			if err != nil {
+				t.Fatalf("GoString: %v", err)
+			}
+			if got != tt.s {
+				t.Errorf("GoString = %q, want %q", got, tt.s)
+			}
+		})
+	}
+}
+
+func TestDecodeSwiftShapedSmallString(t *testing.T) {
+	// A value laid out the way Swift lays one out, rather than one this
+	// package produced, so the decoder is tested against the ABI and not
+	// against its own encoder.
+	var buf [16]byte
+	copy(buf[:], "café")
+	buf[15] = 0xA0 | 5
+
+	s := *(*String)(unsafe.Pointer(&buf[0]))
+	got, err := s.GoString()
+	if err != nil {
+		t.Fatalf("GoString: %v", err)
+	}
+	if got != "café" {
+		t.Errorf("GoString = %q, want %q", got, "café")
 	}
 }

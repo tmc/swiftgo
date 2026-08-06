@@ -9,6 +9,25 @@ import (
 	"unsafe"
 )
 
+// Discriminator bits in byte 15, the high byte of the object word. Swift spells
+// the small tag as bit 61 of that word and the ASCII bit as the one above it,
+// making the two documented tags 0xE0 for ASCII and 0xA0 for everything else.
+const (
+	smallTag   = 0xA0 // set in both small forms; _StringObject.isSmall tests this
+	smallASCII = 0x40 // raises 0xA0 to 0xE0
+	smallCount = 0x0F // element count, at most 15
+)
+
+// isASCII reports whether s is entirely ASCII, which decides the discriminator.
+func isASCII(s string) bool {
+	for i := 0; i < len(s); i++ {
+		if s[i] >= utf8.RuneSelf {
+			return false
+		}
+	}
+	return true
+}
+
 // String mirrors the Swift 16-byte String layout.
 // On 64-bit systems, a Swift String consists of two 8-byte words.
 type String struct {
@@ -24,13 +43,15 @@ func FromUTF8(s string) (String, error) {
 	}
 
 	length := len(s)
-	// Small string representation optimization (up to 15 UTF-8 bytes stored inline):
-	// Byte 15 (highest byte of Object) contains count and small string flag bit (0xe0).
+	// Small strings hold up to 15 UTF-8 bytes inline, with the count and the
+	// discriminator in byte 15. See _StringObject.Nibbles.small(isASCII:).
 	if length <= 15 {
 		var buf [16]byte
 		copy(buf[:], s)
-		// Small string flag tag in byte 15: 0xE0 | length
-		buf[15] = 0xE0 | byte(length)
+		buf[15] = smallTag | byte(length)
+		if isASCII(s) {
+			buf[15] |= smallASCII
+		}
 		return *(*String)(unsafe.Pointer(&buf[0])), nil
 	}
 
@@ -46,12 +67,12 @@ func ValidateUTF8(b []byte) bool {
 func (s String) GoString() (string, error) {
 	buf := (*[16]byte)(unsafe.Pointer(&s))
 
-	// Check if this is a small string (discriminator byte at index 15 has 0xE0 set)
-	if (buf[15] & 0xE0) == 0xE0 {
-		count := int(buf[15] & 0x0F)
-		if count > 15 {
-			return "", errors.New("corrupt small string count")
-		}
+	// A small string is discriminated by one bit, the one both the ASCII and
+	// the non-ASCII tag share. Comparing the whole byte against 0xE0 would
+	// send every non-ASCII small string, tagged 0xA0, down the large path,
+	// where its inline text would be dereferenced as a pointer.
+	if buf[15]&smallTag == smallTag {
+		count := int(buf[15] & smallCount)
 		return string(buf[:count]), nil
 	}
 
