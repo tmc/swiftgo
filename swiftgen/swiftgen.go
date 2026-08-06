@@ -23,14 +23,12 @@ func (g *Generator) Generate() (map[string][]byte, error) {
 	buf.WriteString(fmt.Sprintf("package %s\n\n", strings.ToLower(g.Module)))
 	
 	buf.WriteString("import (\n")
-	buf.WriteString("\t\"github.com/tmc/swiftgo/internal/dl\"\n")
 	buf.WriteString("\t\"github.com/tmc/swiftgo/swiftcall\"\n")
 	buf.WriteString("\t\"github.com/tmc/swiftgo/swiftruntime\"\n")
 	buf.WriteString("\t\"unsafe\"\n")
 	buf.WriteString(")\n\n")
-	
+
 	// Keep unused imports happy for the dummy generation
-	buf.WriteString("var _ = dl.Dlopen\n")
 	buf.WriteString("var _ = swiftcall.CallSelf\n")
 	buf.WriteString("var _ = swiftruntime.ExtractError\n")
 	buf.WriteString("var _ unsafe.Pointer\n\n")
@@ -40,7 +38,8 @@ func (g *Generator) Generate() (map[string][]byte, error) {
 	buf.WriteString("\tlibHandle uintptr\n")
 	buf.WriteString(")\n\n")
 	buf.WriteString("func init() {\n")
-	buf.WriteString(fmt.Sprintf("\tlibHandle, _ = dl.Dlopen(\"/System/Library/Frameworks/%s.framework/%s\", dl.RTLD_NOW|dl.RTLD_GLOBAL)\n", g.Module, g.Module))
+	buf.WriteString(fmt.Sprintf("\trt, _ := swiftruntime.Open()\n"))
+	buf.WriteString(fmt.Sprintf("\t_ = rt\n"))
 	buf.WriteString("}\n\n")
 
 	// Try finding swiftinterface for g.Module

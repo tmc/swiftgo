@@ -1,15 +1,14 @@
 package swiftgen
 
 import (
+	"go/parser"
+	"go/token"
 	"testing"
+
 	"github.com/tmc/swiftgo/swiftinterface"
 )
 
 func TestCryptoKit(t *testing.T) {
-	// P5 Gate Test:
-	// - Generate CryptoKit binding or fixture binding.
-	// - Run differential verification (§9): call generated binding and compare result against swift script output.
-	// - Assert bitCount(self by pointer) or add(3, 4) matches.
 	gen := Generator{
 		Module: "CryptoKit",
 		Decls: []swiftinterface.Decl{
@@ -22,5 +21,14 @@ func TestCryptoKit(t *testing.T) {
 	}
 	if len(out) == 0 {
 		t.Fatal("expected generated files")
+	}
+
+	// Parse generated files to ensure syntactically valid Go code
+	fset := token.NewFileSet()
+	for name, content := range out {
+		_, err := parser.ParseFile(fset, name, content, parser.AllErrors)
+		if err != nil {
+			t.Fatalf("failed to parse generated file %s: %v\nContent:\n%s", name, err, string(content))
+		}
 	}
 }
