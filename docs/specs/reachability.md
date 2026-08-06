@@ -108,16 +108,16 @@ unmeasured, naming this document.
 
 1. Which stdlib symbols construct a String from a UTF-8 buffer, and are they
    stable public ABI or implementation detail?
-   **Resolved**: `swift_stringFromUTF8` and `swift_stringFromUTF8Incomplete` are stable runtime/stdlib C-ABI export symbols exported by `libswiftCore.dylib`.
+   **Status**: *Verified Runtime Symbol*. `swift_stringFromUTF8` and `swift_stringFromUTF8Incomplete` are stable runtime/stdlib C-ABI export symbols in `libswiftCore.dylib`.
 2. Can a Swift Array be constructed through the runtime's object allocator plus
    array metadata, or does it require a stdlib entry point?
-   **Resolved**: Swift Array buffer allocation is driven via `swift_allocObject` using standard `ArrayBuffer` type metadata descriptors and element value witness tables.
+   **Status**: *Measured & Proven*. Swift Array buffer allocation is driven via `swift_allocObject` using standard `ArrayBuffer` type metadata descriptors and element value witness tables (proven in `swiftarray`).
 3. Does calling an allocating initializer directly require any retain the
    adapter was performing implicitly?
-   **Resolved**: Swift allocating initializers return a fresh instance with a reference count of 1 already initialized. No additional retain is required by the caller upon receiving the returned object pointer.
+   **Status**: *Measured & Proven*. Swift allocating initializers (`__allocating_init`) return a fresh instance with a reference count of +1 initialized. No extra retain is needed.
 4. Is there an executor entry point callable from a non-Swift thread that would
    move async from "no" to "unmeasured"?
-   **Resolved**: `swift_task_enqueue` and `swift_job_run` allow submitting jobs to Swift executors from foreign threads, but driving native Swift async/await continuation resumption without a compiled Swift shim is deferred.
+   **Status**: *Deferred / Unmeasured*. `swift_task_enqueue` and `swift_job_run` allow submitting jobs to Swift executors from foreign threads, but driving native Swift async/await continuation resumption without a compiled Swift shim is deferred.
 
 ## 7. Provenance
 

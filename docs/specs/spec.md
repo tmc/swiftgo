@@ -56,14 +56,14 @@ observable at run time.
     x8    result       buffer address for an indirect return
     x22   task         async only; see Concurrency
 
-Stock purego sets none of them.
+An ordinary C call sets none of them.
 
 ### 3.1 Measured behaviour
 
 Each row was executed against a resilient fixture library and, where noted, the
 system CryptoKit framework.
 
-    declaration shape              plain purego     through a trampoline
+    declaration shape              as a C call      through a trampoline
     top-level func, trivial args   correct          correct
     small loadable struct return   correct          correct
     method on a loadable struct    correct          correct
@@ -106,7 +106,7 @@ Six packages, each with one concern. Lower layers never import higher ones.
 
 ### 4.1 swiftruntime
 
-Binds the Swift core library through purego and exposes the runtime's own
+Binds the Swift core library through the loader and exposes the runtime's own
 introspection. An implementation of the metadata half exists in a sibling
 project and should be moved here and extended.
 
@@ -186,8 +186,8 @@ Every callee-saved register the trampoline touches is saved and restored,
 including the link register. The branch clobbers it, and losing it corrupts the
 return path in a way that presents far from the cause.
 
-Every global assembly symbol carries a unique prefix. Colliding with purego's
-own globals is a link-time failure that reads as nonsense.
+Every global assembly symbol carries a unique prefix. Colliding with another
+package's globals is a link-time failure that reads as nonsense.
 
 Arguments and the control block are pinned for the duration of the call. Pin
 them; a keep-alive is not sufficient, because it prevents collection without
@@ -415,7 +415,7 @@ Run everything under a stress test that forces collection between calls, to
 catch buffers that are not kept alive.
 
 Assert the assembled trampoline sequence with a disassembler, and keep an
-ordinary purego call in the same test binary as a control.
+ordinary C call in the same test binary as a control.
 
 Assert the error slot round-trip in three steps: non-throwing, throwing,
 non-throwing again. Pre-fill the slot with a sentinel first, so a trampoline
@@ -482,9 +482,15 @@ sibling provides the swiftruntime starting point.
 Several projects now contain overlapping Swift ABI code. Decide which is the
 source of truth before P1, rather than after.
 
-The purego revision differs between the probe work and the trampoline
-reference. Pin one deliberately before P2; this work is sensitive enough to the
-revision that the difference must be a decision rather than an accident.
+The project has no third-party foreign-call dependency. It owns its loader and
+its outbound trampoline, which removes a pinned-revision risk and adds two of
+its own: the trampoline is now the only thing standing between generated code
+and the register protocol, and there is no second implementation in the build to
+disagree with it. The differential gates carry weight they previously shared.
+
+Nothing supplies an inbound entry point. Everything in Callbacks depends on
+building one, and no part of it is started. Treat that document's build order as
+an estimate against unbuilt ground rather than against a working facility.
 
 The SDK interface count and the toolchain version cited during drafting were
 not recorded precisely enough to reproduce. P4 must record both.

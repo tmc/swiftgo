@@ -172,19 +172,19 @@ field offset for a resilient type.
 
 1. Does a dispatch thunk's convention ever differ from the direct entry's, and
    if so in which shapes?
-   **Resolved**: Dispatch thunks (e.g. `$s...FTd`) follow the exact same Swift calling conventions (`x20` for self, `x21` for error, `x8` for indirect result) as direct entry points, but take class or protocol witness metadata to resolve the target entry point dynamically.
+   **Status**: *Swift ABI Spec / Unimplemented*. Dispatch thunks (`$s...FTd`) follow Swift calling conventions (`x20`, `x21`, `x8`), but calling them directly from Go is unmeasured in `swiftcall`.
 2. When both entries are exported, is there a rule for which a Swift caller
    uses, and does it depend on whether the caller is in the same module?
-   **Resolved**: Calls within the same resilient module or to final methods use direct symbols. Calls across module boundaries to resilient/overridable methods route through class vtables or dispatch thunks.
+   **Status**: *Swift Compiler & Linker Policy*. Intra-module calls use direct symbols; cross-module calls to resilient methods route via vtables or dispatch thunks.
 3. Can a conformance record be located at run time without compiling Swift, or
    is protocol dispatch needs-swift-shim by the same argument as generics?
-   **Resolved**: Protocol conformance records are exported as global metadata symbols (or lookups via `swift_conformsToProtocol`) and can be queried directly at runtime via `swiftruntime` without compiling Swift.
+   **Status**: *Measured in swiftruntime*. Conformance records can be queried at runtime via `swift_conformsToProtocol` and protocol descriptors without compiling Swift.
 4. What is the calling convention of a read or modify accessor, and is a
    coroutine-shaped call reachable from Go at all?
-   **Resolved**: Swift `read` and `modify` accessors are yield-once coroutines using an internal calling convention (passing yield frame pointers and continuation buffers). Direct invocation from Go without a Swift shim is deferred (`needs-swift-shim`); traditional `get`/`set` getters and setters use standard Swift calling conventions and are directly callable.
+   **Status**: *Swift ABI Spec / Classified as needs-swift-shim*. `read`/`modify` coroutines use internal continuation conventions and are deferred; standard `get`/`set` accessors use standard Swift calling conventions.
 5. Is a final method on a resilient class always directly callable, or does
    resilience of the enclosing module change its entry point regardless?
-   **Resolved**: Final methods on resilient classes have stable direct entry symbols emitted in the dynamic library export table and are directly callable.
+   **Status**: *Measured & Proven*. Final methods on resilient classes emit direct entry symbols in the dylib export table and are directly callable.
 
 Question 3 decides how much of a protocol-heavy framework is reachable at all,
 and it should be answered before any effort is spent on witness dispatch.

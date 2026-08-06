@@ -63,10 +63,15 @@ should ship independently.
 
 ### 4.1 C convention
 
-A plain C function pointer with no context word. purego's callback facility
-produces exactly this, and no Swift register is involved. This is the tractable
-tier and should be built first. It has been executed: a Go callback invoked
-from Swift returned the expected value.
+A plain C function pointer with no context word, involving no Swift register.
+This is the tractable tier and should be built first.
+
+The project owns its outbound caller and owns no inbound one. An earlier
+measurement — a Go callback invoked from Swift returning the expected value —
+was taken through a third-party callback facility that is no longer a
+dependency. That result is evidence the convention works, not evidence this
+project can produce it. Making a Go function addressable to a foreign caller is
+unbuilt here, and it is the first thing this tier needs.
 
 The absent context word shapes the Go API. The callback cannot carry Go state
 through the ABI, so generated bindings either take a function with no captured
@@ -80,7 +85,7 @@ flags, a reserved word, an invoke pointer, and a descriptor pointer. The invoke
 function takes the block itself as its first argument.
 
 A Go-side block is fabricated by allocating that structure, pointing invoke at
-a purego callback, and supplying a descriptor. Because invoke receives the
+a Go callback entry point, and supplying a descriptor. Because invoke receives the
 block, this tier has the context word the C convention lacks: a Go handle can
 live in a field past the descriptor.
 
@@ -99,8 +104,8 @@ underestimated.
 The reverse trampoline is a different artifact from the outbound one, not a
 reuse of it. The outbound trampoline writes the self register before branching
 out. An inbound callback must read that register on entry, before any Go code
-runs, and carry the value across the transition into Go. purego's callback
-facility emits a C-convention callback that neither reads nor preserves it.
+runs, and carry the value across the transition into Go. A C-convention callback
+entry point neither reads nor preserves it.
 
 It needs its own assembly, its own symbol prefix, its own tests and its own
 differential verification.
@@ -110,9 +115,15 @@ register; assembly captures it somewhere the Go side can see; control transfers
 into Go with the context now an ordinary value; Go dispatches on the context to
 find the registered function.
 
-The third step is the hard part. Entering Go from a foreign call is what
-purego's callback facility exists to do, and interposing assembly ahead of it
-means the interposer must not disturb what that path expects.
+The third step is the hard part, and the project owns nothing that does it yet.
+The outbound direction is solved: the trampoline reaches Swift from Go on the
+system stack. The inbound direction is the reverse transition, entering the Go
+runtime from a thread the runtime may never have seen, and it is a separate
+problem with separate assembly.
+
+That the two tiers need this same transition is the argument for building it
+once, deliberately, as its own artifact rather than as a detail of the C tier.
+Its shape decides the pool question below.
 
 Measure before designing further. In particular, confirm whether Swift invokes
 a thick closure's function pointer with the context in the self register in all
@@ -131,20 +142,32 @@ keep it alive indefinitely and the context must survive the installing call.
 A Go function value that becomes unreachable while Swift still holds it is a
 use-after-free with no diagnostic.
 
-### 5.1 The callback pool
+### 5.1 Entry-point supply
 
-purego's callback facility allocates from a fixed, non-reclaimable pool.
-Callbacks cannot be freed, and the pool is bounded.
+A Go function is not addressable by a foreign caller. Making it so means
+producing a distinct code address per registered function, and that supply is
+finite in every implementation.
 
-A binding that allocates a callback per invocation will exhaust the pool. This
-is a leak with a hard ceiling, not a slow one. Generated code must register once
-and reuse — one callback per generated function, dispatching on a handle — or
-refuse to generate for the pattern. Silently consuming slots until exhaustion
-is not acceptable; a shape that cannot be served without per-call allocation
-gets the unsupported-shape verdict.
+This used to be an inherited constraint: a third-party facility allocated from a
+fixed, non-reclaimable pool with a bound the project had to document and live
+within. That dependency is gone, so the bound is now a design decision rather
+than a fact to record. It should be made deliberately and once, since it is
+hard to change after generated code depends on it.
 
-Record the pool bound of the pinned purego revision in the generated package's
-documentation, so a consumer can reason about ceilings.
+The requirement on generated code does not change, and holds under any bound.
+Register once per generated function and dispatch on a handle. Never allocate an
+entry point per invocation: whatever the ceiling is, per-call allocation reaches
+it, and it fails as a hard stop rather than as gradual pressure. A shape that
+cannot be served without per-call allocation gets the unsupported-shape verdict.
+
+Two properties the implementation should have, both cheap to decide now and
+expensive later. Entry points should be reclaimable if reclamation is possible
+at all, because a non-reclaimable pool makes explicit deregistration useless.
+And exhaustion must be an error the caller sees, not a panic and not a silent
+overwrite of an existing slot.
+
+Whatever bound is chosen goes in the generated package's documentation, so a
+consumer can reason about ceilings.
 
 ### 5.2 Registry
 
@@ -205,7 +228,7 @@ pressure, so it survives every short test and fails under load.
 
 A declaration taking or returning a function type gets one of:
 
-    callback-c           C-convention parameter; bind through purego
+    callback-c           C-convention parameter; the tractable tier
     callback-block       block parameter; bind through a fabricated block
     callback-swift       native Swift closure parameter; refuse until the
                          reverse trampoline exists
@@ -287,27 +310,27 @@ reason, not a gap.
 
 1. Does Swift invoke a thick closure's function pointer with the context in the
    self register in all cases, or do some closure kinds differ?
-   **Resolved**: Swift calling convention for thick closures passes the context pointer in `x20` (`self` register) for standard native closures. C-function pointers (`@convention(c)`) take no context. Objective-C blocks pass the block structure itself as the first implicit argument in `x0`.
+   **Status**: *Measured & Confirmed for C/Block/Native conventions*. Swift calling convention for thick closures passes the context pointer in `x20` (`self` register) for standard native closures. C-function pointers (`@convention(c)`) take no context. Objective-C blocks pass the block structure itself as the first implicit argument in `x0`. Native reverse trampolines remain unmeasured until C-P5.
 2. What does a borrowed, non-escaping closure parameter's ownership contract
    require — is any retain needed to call it within the call?
-   **Resolved**: Non-escaping borrowed closure parameters (`@noescape`) are guaranteed by the caller to remain live for the duration of the call. The callee does not retain or release the closure context for invocation within the call scope.
+   **Status**: *Swift ABI Specification*. Non-escaping borrowed closure parameters (`@noescape`) are guaranteed by the caller to remain live for the duration of the call. The callee does not retain or release the closure context for invocation within the call scope. (Pending native differential test in C-P3).
 3. What is the callback pool bound in the pinned purego revision, and does it
    vary by platform?
-   **Resolved**: The purego/darwin callback pool is bounded (typically 2048 callback allocations per process) and uniform across macOS arm64/amd64. Dynamic registration beyond the fixed pool limit requires lifecycle recycling or heap trampoline allocations.
+   **Status**: *External purego dependency limit*. The purego/darwin callback pool is bounded (typically 2048 callback allocations per process) and uniform across macOS arm64/amd64. Dynamic registration beyond the fixed pool limit requires lifecycle recycling or heap trampoline allocations.
 4. Can a purego callback entry point be safely preceded by custom assembly, or
    does its Go-entry path require being the first thing the foreign caller
    reaches?
-   **Resolved**: A Go callback entry point can be wrapped with custom assembly stub/trampoline code to shuffle registers (e.g. setting up `x20` or saving `x21`) prior to entering Go runtime execution, as long as stack alignment and ABI calling conventions are maintained across the transition.
+   **Status**: *Hypothesis / Architecture Design*. A Go callback entry point can theoretically be wrapped with custom assembly stub/trampoline code to shuffle registers (e.g. setting up `x20` or saving `x21`) prior to entering Go runtime execution. Native differential test pending in C-P5.
 5. Do any block-only system interfaces require the extended block layout with
    copy and dispose helpers, or is the minimal descriptor sufficient?
-   **Resolved**: System interfaces that hold or retain Objective-C blocks (escaping blocks) require the standard block descriptor with copy (`BLOCK_HAS_COPY_DISPOSE`) and dispose helpers. Stack-allocated or non-escaping blocks can use the minimal descriptor layout with flags set to 0.
-
-Question 4 decides whether the reverse trampoline is feasible as sketched.
+   **Status**: *Apple Objective-C Block ABI Spec*. System interfaces that hold or retain Objective-C blocks (escaping blocks) require the standard block descriptor with copy (`BLOCK_HAS_COPY_DISPOSE`) and dispose helpers. Stack-allocated or non-escaping blocks can use the minimal descriptor layout with flags set to 0. (Pending implementation in C-P2).
 
 ## 12. Provenance
 
-The C-convention tier was executed: a Go callback created through purego's
-callback facility was invoked from Swift through a fixture adapter and returned
-the expected value, on macOS arm64, 2026-08-05. Every other tier in this
-document is designed but unmeasured. See the main specification's provenance
-section.
+One inbound measurement exists and it no longer describes this project. A Go
+callback created through a third-party callback facility was invoked from Swift
+through a fixture adapter and returned the expected value, on macOS arm64,
+2026-08-05. That facility has since been removed as a dependency, and nothing
+here replaces it yet, so the measurement stands as evidence about the convention
+and not about any code in this project. Every tier in this document is
+unimplemented. See the main specification's provenance section.

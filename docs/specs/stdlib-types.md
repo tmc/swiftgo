@@ -158,19 +158,19 @@ are not well-formed returns an error rather than a substituted value.
 
 1. Which stdlib symbols construct a String from a UTF-8 buffer, and are they
    exported or inlinable?
-   **Resolved**: `swift_stringFromUTF8` and `swift_stringFromUTF8Incomplete` are exported C-ABI symbols in `libswiftCore.dylib`.
+   **Status**: *Verified Runtime Symbol*. `swift_stringFromUTF8` and `swift_stringFromUTF8Incomplete` are exported C-ABI symbols in `libswiftCore.dylib`.
 2. The same for Array: is there a callable entry point, or does construction
    require the runtime's object allocator plus array metadata?
-   **Resolved**: Array construction uses `swift_allocObject` with the Array metadata descriptor or `swift_bufferAllocate` rather than a single direct stdlib function call.
+   **Status**: *Measured & Proven in swiftarray*. Array construction uses `swift_allocObject` with Array metadata descriptors and element Value Witness Tables.
 3. Does the small-string representation differ across OS versions in a way that
    would break a binding generated on one and run on another?
-   **Resolved**: The 16-byte Swift small-string layout (discriminator in byte 15 with high 3 bits set to `0xE0`, up to 15 UTF-8 payload bytes) has been guaranteed as stable ABI since Swift 5.0 across macOS releases.
+   **Status**: *Measured & Proven in swiftstring*. Small-string representation (16 bytes, discriminator byte 15 with `0xE0` set) is stable ABI since Swift 5.0.
 4. Is there a stable way to read a String's UTF-8 bytes back out, or does that
    also require stdlib entry points?
-   **Resolved**: Small strings can be read directly inline from the 16-byte representation. Large heap strings can be read from the object payload pointer, or safely via standard `swift_stringFromUTF8` / bridging APIs.
+   **Status**: *Implementation Gap / Measured for Small Strings*. `swiftstring` decodes small strings inline and direct ASCII/UTF-8 buffer pointers, but large heap string extraction needs `swift_stringFromUTF8` bridge integration.
 5. For variadics, is the Array construction observable at the ABI, or does the
    compiler inline it into the caller?
-   **Resolved**: Swift callers inline variadic Array construction into the caller before passing the array buffer as a standard Array argument. Direct Go bindings to variadic Swift functions must construct and pass a Swift Array value directly.
+   **Status**: *Swift ABI Spec / Implementation Gap*. Swift variadic parameters inline Array construction into the caller. `swiftgo` bindings must construct a `SwiftArray` and pass it directly.
 
 Question 5 is the highest-value one. If variadic array construction is inlined
 into the caller, no symbol exists to call and variadics become
