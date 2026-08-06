@@ -11,11 +11,12 @@ import (
 const maxArguments = 7
 
 type callArgs struct {
-	fn   uintptr
-	self uintptr
-	a    [maxArguments]uintptr
+	fn        uintptr
+	self      uintptr
+	resultPtr uintptr
+	a         [maxArguments]uintptr
 	r1, r2, r3 uintptr
-	err        uintptr
+	err       uintptr
 }
 
 //go:linkname runtime_cgocall runtime.cgocall
@@ -25,6 +26,11 @@ var swiftcallABI0 uintptr
 
 // Call invokes a Swift symbol with self placed in x20 and x21 zeroed.
 func Call(fn, self uintptr, args *[maxArguments]uintptr, arguments int) (r1, r2, r3, swiftErr uintptr, err error) {
+	return CallIndirect(fn, self, 0, args, arguments)
+}
+
+// CallIndirect invokes a Swift symbol with self in x20, resultPtr in x8, and x21 zeroed.
+func CallIndirect(fn, self, resultPtr uintptr, args *[maxArguments]uintptr, arguments int) (r1, r2, r3, swiftErr uintptr, err error) {
 	if fn == 0 {
 		return 0, 0, 0, 0, errors.New("nil Swift target")
 	}
@@ -34,12 +40,9 @@ func Call(fn, self uintptr, args *[maxArguments]uintptr, arguments int) (r1, r2,
 	if arguments != 0 && args == nil {
 		return 0, 0, 0, 0, errors.New("nil arguments pointer")
 	}
-	c := &callArgs{fn: fn, self: self}
+	c := &callArgs{fn: fn, self: self, resultPtr: resultPtr}
 	if args != nil {
 		c.a = *args
-	}
-	if swiftcallABI0 == 0 {
-		println("swiftcallABI0 IS ZERO!")
 	}
 	var pinner runtime.Pinner
 	pinner.Pin(c)

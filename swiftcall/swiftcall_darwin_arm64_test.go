@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"testing"
+	"unsafe"
 
 	"github.com/tmc/swiftgo/internal/dl"
 )
@@ -150,5 +151,88 @@ func TestCall(t *testing.T) {
 	_, _, _, _, err = Call(bumpSym, counterInst, nil, 8)
 	if err == nil || err.Error() != "swiftcall supports 0 to 7 arguments" {
 		t.Errorf("expected error for > 7 arguments, got: %v", err)
+	}
+}
+
+func TestPriority1_IndirectResults(t *testing.T) {
+	// 1. Resilient Trivial Aggregate via x8 Indirect Return
+	// Mangled symbol for makeResilientLargeStruct: $s12swiftfixture24makeResilientLargeStructyAA0cdE0VSi_S4itF
+	makeStructSym := getSymbol(t, libPath, "$s12swiftfixture24makeResilientLargeStructyAA0cdE0VSi_S4itF")
+
+	// Allocate buffer with guard bytes before and after
+	const stride = 40 // 5 * 8 bytes
+	const guardSize = 16
+	rawBuf := make([]byte, stride+2*guardSize)
+	for i := range rawBuf {
+		rawBuf[i] = 0xAA
+	}
+	outPtr := uintptr(unsafe.Pointer(&rawBuf[guardSize]))
+
+	args := [7]uintptr{10, 20, 30, 40, 50}
+	_, _, _, _, err := CallIndirect(makeStructSym, 0, outPtr, &args, 5)
+	if err != nil {
+		t.Fatalf("CallIndirect makeResilientLargeStruct failed: %v", err)
+	}
+
+	// Verify guard regions were untouched (no overrun)
+	for i := 0; i < guardSize; i++ {
+		if rawBuf[i] != 0xAA {
+			t.Errorf("front guard byte %d overwritten: got %x", i, rawBuf[i])
+		}
+		if rawBuf[guardSize+stride+i] != 0xAA {
+			t.Errorf("back guard byte %d overwritten: got %x", i, rawBuf[guardSize+stride+i])
+		}
+	}
+
+	// Read fields from outPtr
+	fields := (*[5]int)(unsafe.Pointer(outPtr))
+	if fields[0] != 10 || fields[1] != 20 || fields[2] != 30 || fields[3] != 40 || fields[4] != 50 {
+		t.Errorf("expected fields [10 20 30 40 50], got %v", fields)
+	}
+
+	// 2. Nontrivial Aggregate Lifecycle: initialize/copy/destroy through VWT
+	// Mangled symbol for makeNonTrivialValue: $s12swiftfixture19makeNonTrivialValueyAA0cdE0VSiF
+	// Mangled symbol for NonTrivialValue type metadata: $s12swiftfixture16NonTrivialValueVMn
+	makeNonTrivialSym := getSymbol(t, libPath, "$s12swiftfixture19makeNonTrivialValueyAA0cdE0VSiF")
+	getDestroyCountSym := getSymbol(t, libPath, "$s12swiftfixture15getDestroyCountSiyF")
+
+	// Call makeNonTrivialValue(42) via x8
+	const nonTrivialStride = 16 // 2 words: tracker object reference + Int val
+	rawBuf2 := make([]byte, nonTrivialStride)
+	outPtr2 := uintptr(unsafe.Pointer(&rawBuf2[0]))
+
+	args2 := [7]uintptr{42}
+	_, _, _, _, err = CallIndirect(makeNonTrivialSym, 0, outPtr2, &args2, 1)
+	if err != nil {
+		t.Fatalf("CallIndirect makeNonTrivialValue failed: %v", err)
+	}
+
+	// Read val
+	val := *(*int)(unsafe.Add(unsafe.Pointer(outPtr2), 8))
+	if val != 42 {
+		t.Errorf("expected non-trivial val 42, got %d", val)
+	}
+
+	// Query destroy count before cleanup
+	var emptyArgs [7]uintptr
+	r1, _, _, _, _ := Call(getDestroyCountSym, 0, &emptyArgs, 0)
+	initialDestroyCount := int(r1)
+
+	// Obtain VWT destroy for NonTrivialValue
+	metaSym := getSymbol(t, libPath, "$s12swiftfixture15NonTrivialValueVMa")
+	r1, _, _, _, _ = Call(metaSym, 0, &emptyArgs, 0)
+	typeMeta := r1
+	vwtPtr := *(*uintptr)(unsafe.Pointer(typeMeta - 8))
+	destroyFn := *(*uintptr)(unsafe.Pointer(vwtPtr + 8)) // destroy function pointer at offset 8
+
+	// Destroy the non-trivial value buffer
+	argsDestroy := [7]uintptr{outPtr2}
+	_, _, _, _, _ = Call(destroyFn, 0, &argsDestroy, 1)
+
+	// Assert native destroy counter incremented
+	r1, _, _, _, _ = Call(getDestroyCountSym, 0, &emptyArgs, 0)
+	afterDestroyCount := int(r1)
+	if afterDestroyCount != initialDestroyCount+1 {
+		t.Errorf("expected destroy count to increment by 1, initial %d, after %d", initialDestroyCount, afterDestroyCount)
 	}
 }

@@ -14,6 +14,7 @@ TEXT swiftcall_trampoline(SB), NOSPLIT|NOFRAME, $0
 	MOVD R30, 24(RSP)
 
 	MOVD R0, R19
+	MOVD callArgs_resultPtr+0(R19), R8
 	MOVD callArgs_a+0(R19), R0
 	MOVD callArgs_a+8(R19), R1
 	MOVD callArgs_a+16(R19), R2
