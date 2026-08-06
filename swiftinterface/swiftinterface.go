@@ -152,6 +152,22 @@ func Parse(r io.Reader, module string) ([]Decl, error) {
 					}
 				}
 			}
+		} else if kind == KindStruct || kind == KindClass {
+			kw := "struct "
+			if kind == KindClass {
+				kw = "class "
+			}
+			idx := strings.Index(line, kw)
+			if idx != -1 {
+				rest := line[idx+len(kw):]
+				fields := strings.Fields(rest)
+				if len(fields) > 0 {
+					d.Name = fields[0]
+					if colonIdx := strings.Index(d.Name, ":"); colonIdx != -1 {
+						d.Name = d.Name[:colonIdx]
+					}
+				}
+			}
 		}
 
 		if strings.Contains(line, "<") && strings.Contains(line, ">") {

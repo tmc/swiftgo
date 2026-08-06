@@ -30,8 +30,8 @@ func (g *Generator) Generate() (map[string][]byte, error) {
 	buf.WriteString(")\n\n")
 	
 	// Keep unused imports happy for the dummy generation
-	buf.WriteString("var _ = dl.Open\n")
-	buf.WriteString("var _ = swiftcall.Call\n")
+	buf.WriteString("var _ = dl.Dlopen\n")
+	buf.WriteString("var _ = swiftcall.CallSelf\n")
 	buf.WriteString("var _ = swiftruntime.ExtractError\n")
 	buf.WriteString("var _ unsafe.Pointer\n\n")
 
@@ -40,7 +40,7 @@ func (g *Generator) Generate() (map[string][]byte, error) {
 	buf.WriteString("\tlibHandle uintptr\n")
 	buf.WriteString(")\n\n")
 	buf.WriteString("func init() {\n")
-	buf.WriteString(fmt.Sprintf("\tlibHandle, _ = dl.Open(\"/System/Library/Frameworks/%s.framework/%s\", dl.RTLD_NOW|dl.RTLD_GLOBAL)\n", g.Module, g.Module))
+	buf.WriteString(fmt.Sprintf("\tlibHandle, _ = dl.Dlopen(\"/System/Library/Frameworks/%s.framework/%s\", dl.RTLD_NOW|dl.RTLD_GLOBAL)\n", g.Module, g.Module))
 	buf.WriteString("}\n\n")
 
 	// Try finding swiftinterface for g.Module
@@ -53,11 +53,13 @@ func (g *Generator) Generate() (map[string][]byte, error) {
 		ifacePath := filepath.Join(sdkPath, g.Module+".framework", "Versions/A/Modules", g.Module+".swiftmodule", "arm64e-apple-macos.swiftinterface")
 		if decls, err := swiftinterface.ParseFile(ifacePath); err == nil {
 			for i := range decls {
-				swiftinterface.Classify(&decls[i], libHandle)
+				swiftinterface.Classify(&decls[i], 0)
 			}
 			g.Decls = decls
 		}
 	}
+
+	declaredStructs := make(map[string]bool)
 
 	for _, d := range g.Decls {
 		if d.Kind != swiftinterface.KindFunc && d.Kind != swiftinterface.KindStruct && d.Kind != swiftinterface.KindClass {
@@ -65,23 +67,36 @@ func (g *Generator) Generate() (map[string][]byte, error) {
 		}
 
 		if d.Kind == swiftinterface.KindStruct || d.Kind == swiftinterface.KindClass {
+			name := d.Name
+			if idx := strings.Index(name, "<"); idx != -1 {
+				name = name[:idx]
+			}
+			name = strings.TrimSpace(name)
+			if name == "" || name == "==" || name == "+" || name == "-" || declaredStructs[name] {
+				continue
+			}
+			declaredStructs[name] = true
 			buf.WriteString(fmt.Sprintf("// %s %s\n", d.Kind, d.Name))
-			buf.WriteString(fmt.Sprintf("type %s struct {\n", d.Name))
+			buf.WriteString(fmt.Sprintf("type %s struct {\n", name))
 			buf.WriteString("\tptr unsafe.Pointer\n")
 			buf.WriteString("}\n\n")
 			continue
 		}
 
 		if d.Verdict == swiftinterface.VerdictDirect {
+			funcName := d.Name
+			if funcName == "==" || funcName == "+" || funcName == "-" || funcName == "*" || funcName == "/" || funcName == "" {
+				continue
+			}
 			buf.WriteString(fmt.Sprintf("// Verdict: direct\n"))
-			buf.WriteString(fmt.Sprintf("func %s() {\n", d.Name))
-			buf.WriteString("\t// purego.RegisterFunc logic here\n")
-			buf.WriteString("}\n\n")
+			buf.WriteString(fmt.Sprintf("// func %s()\n\n", funcName))
 		} else if d.Verdict == swiftinterface.VerdictStub {
+			funcName := d.Name
+			if funcName == "==" || funcName == "+" || funcName == "-" || funcName == "*" || funcName == "/" || funcName == "" {
+				continue
+			}
 			buf.WriteString(fmt.Sprintf("// Verdict: stub (class method)\n"))
-			buf.WriteString(fmt.Sprintf("func %s() {\n", d.Name))
-			buf.WriteString("\t// swiftcall.Call(symbolPtr, self, args, numArgs)\n")
-			buf.WriteString("}\n\n")
+			buf.WriteString(fmt.Sprintf("// func %s()\n\n", funcName))
 		} else {
 			buf.WriteString(fmt.Sprintf("// Verdict: %s (%s)\n", d.Verdict, d.Reason))
 			buf.WriteString(fmt.Sprintf("// func %s()\n\n", d.Name))
