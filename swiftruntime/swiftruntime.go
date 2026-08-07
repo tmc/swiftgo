@@ -482,6 +482,15 @@ func (t Type) Layout() Layout {
 	}
 }
 
+// Copy runs the type's InitializeWithCopy witness, initializing dst with a copy
+// of the value at src. It does not destroy the value at dst, which must be
+// uninitialized.
+//
+// The caller owns both buffers. Whichever of them is Go memory must be pinned
+// with a [runtime.Pinner] and kept alive across the call, as [swiftcall]
+// requires: the addresses reach Swift as uintptr, so the collector will neither
+// keep them alive nor hold them still. Buffers Swift owns need none of this.
+// [NewManagedValue] allocates and pins a buffer for you and is the safer path.
 func (t Type) Copy(dst, src unsafe.Pointer) error {
 	vwt, ok := t.VWT()
 	if !ok {
@@ -495,6 +504,16 @@ func (t Type) Copy(dst, src unsafe.Pointer) error {
 	return nil
 }
 
+// Destroy runs the type's destroy witness over the value at p, releasing
+// whatever it holds. The value must be initialized; a zeroed buffer is not one,
+// and destroying it hands the witness a null reference to release.
+//
+// The caller owns the buffer. If it is Go memory it must be pinned with a
+// [runtime.Pinner] and kept alive across the call, as [swiftcall] requires.
+// Unpin only after the witness returns, never before: the witness reads the
+// value out of the buffer, and a buffer unpinned first may be moved or
+// reclaimed under it, so the witness releases whatever now sits at that
+// address. [ManagedValue.Destroy] observes that order.
 func (t Type) Destroy(p unsafe.Pointer) error {
 	vwt, ok := t.VWT()
 	if !ok {
@@ -508,6 +527,13 @@ func (t Type) Destroy(p unsafe.Pointer) error {
 	return nil
 }
 
+// Take runs the type's InitializeWithTake witness, moving the value at src into
+// an uninitialized dst. The value at src is consumed: it must not be used or
+// destroyed afterwards.
+//
+// The caller owns both buffers, with the same pinning and lifetime obligation
+// as [Type.Copy]. [NewManagedValue] allocates and pins a buffer for you and is
+// the safer path.
 func (t Type) Take(dst, src unsafe.Pointer) error {
 	vwt, ok := t.VWT()
 	if !ok {

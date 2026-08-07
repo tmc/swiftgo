@@ -4,6 +4,7 @@ package swiftruntime_test
 
 import (
 	"errors"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -431,9 +432,19 @@ func TestVWTOperations(t *testing.T) {
 	layout := typ.Layout()
 	src := make([]byte, layout.Size)
 	dst := make([]byte, layout.Size)
-	
+
+	// Both buffers are Go memory whose addresses reach Swift as uintptr, so
+	// the witnesses require them pinned and alive for the whole sequence;
+	// see the contract on Type.Copy. runtime.KeepAlive below is not
+	// redundant with the pin: the pin holds the addresses still, the
+	// KeepAlive keeps the slices reachable.
+	var pinner runtime.Pinner
+	defer pinner.Unpin()
+	pinner.Pin(&src[0])
+	pinner.Pin(&dst[0])
+
 	*(*int)(unsafe.Pointer(&src[0])) = 42
-	
+
 	if err := typ.Copy(unsafe.Pointer(&dst[0]), unsafe.Pointer(&src[0])); err != nil {
 		t.Fatalf("Copy: %v", err)
 	}
@@ -441,14 +452,16 @@ func TestVWTOperations(t *testing.T) {
 	if got := *(*int)(unsafe.Pointer(&dst[0])); got != 42 {
 		t.Errorf("got %v, want 42", got)
 	}
-	
+
 	if err := typ.Take(unsafe.Pointer(&dst[0]), unsafe.Pointer(&src[0])); err != nil {
 		t.Fatalf("Take: %v", err)
 	}
-	
+
 	if err := typ.Destroy(unsafe.Pointer(&dst[0])); err != nil {
 		t.Fatalf("Destroy: %v", err)
 	}
+	runtime.KeepAlive(src)
+	runtime.KeepAlive(dst)
 }
 
 // TestStdlibStringSymbolsResolve pins the reachability claim in
