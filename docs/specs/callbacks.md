@@ -82,14 +82,49 @@ C-shaped callbacks carry a user-data pointer, which can hold a handle.
 
 ### 4.2 Blocks
 
-An Objective-C block is a heap object with a documented layout: an isa pointer,
-flags, a reserved word, an invoke pointer, and a descriptor pointer. The invoke
-function takes the block itself as its first argument.
+An Objective-C block is an object whose layout is not in any header this SDK
+ships. `Block.h` declares only `Block_copy` and `Block_release`;
+`Block_private.h`, which holds `struct Block_layout` and the flag values, is
+absent. So the layout below is measured from blocks clang emitted rather than
+read from a header, by `internal/objcblock`:
+
+    offset  field       captureless         heap, capturing
+    0       isa         _NSConcreteGlobalBlock  _NSConcreteMallocBlock
+    8       flags       0x50000000          0x43000000 | retain count
+    12      reserved    0
+    16      invoke      entry point, block as first argument
+    24      descriptor  reserved=0, size=32     size > 32
+
+    flags   1 << 24  BLOCK_NEEDS_FREE          set on heap blocks
+            1 << 25  BLOCK_HAS_COPY_DISPOSE    descriptor holds two helpers
+            1 << 28  BLOCK_IS_GLOBAL
+            1 << 30  BLOCK_HAS_SIGNATURE
+            1 << 29  BLOCK_HAS_STRET           recorded, not measured
+            0xffff   retain count
+
+The low half of flags is a retain count, and `BLOCK_NEEDS_FREE` sits directly
+below `BLOCK_HAS_COPY_DISPOSE` and is set on every heap block. A test that
+checks one bit at a time cannot separate them, so the measurement asserts the
+whole word.
 
 A Go-side block is fabricated by allocating that structure, pointing invoke at
-a Go callback entry point, and supplying a descriptor. Because invoke receives the
-block, this tier has the context word the C convention lacks: a Go handle can
-live in a field past the descriptor.
+a Go callback entry point, and supplying a descriptor. Because invoke receives
+the block, this tier has the context word the C convention lacks: a Go handle
+can live in a field past the descriptor.
+
+Which isa applies is settled by captures, not by copying. A Go callback always
+carries a handle, so it is never captureless, so `_NSConcreteGlobalBlock` is
+not reachable for this tier at all. The block must be a heap block: it needs
+`BLOCK_NEEDS_FREE`, `BLOCK_HAS_COPY_DISPOSE`, and a descriptor whose two helper
+slots are filled with functions that duplicate and release the handle, since
+the runtime will call them without consulting Go. That is what makes this tier
+expensive — not the header, which is five fields, but the lifetime contract
+underneath it.
+
+Nothing in that path needs a framework. `_NSConcreteMallocBlock`,
+`_NSConcreteStackBlock`, `_NSConcreteGlobalBlock`, `_Block_copy` and
+`_Block_release` all resolve through `dlsym` from a process that links nothing
+but libSystem, which is measured in the same package.
 
 Prior art may exist in a sibling project that already binds Objective-C
 surface; check before writing this from scratch.
