@@ -75,6 +75,12 @@ type Param struct {
 	Label string
 	Name  string
 	Type  string
+	// InOut records that the parameter was spelled inout. The modifier is
+	// trimmed from Type, and it changes the convention rather than the
+	// type: the callee receives the address of the caller's storage and
+	// writes through it. A binding that passed the value itself would hand
+	// the callee an integer to dereference.
+	InOut bool
 }
 
 type Decl struct {
@@ -748,6 +754,18 @@ func Classify(d *Decl, handle uintptr) {
 			d.Reason = "unreadable parameter type"
 			return
 		}
+		// An inout parameter is passed as the address of the caller's
+		// storage, which the callee writes through. Nothing here
+		// establishes where that storage lives or that it outlives the
+		// call, and the modifier is trimmed from the type, so a
+		// declaration reaching the direct verdict with one would be
+		// bound as though the value travelled in a register: the callee
+		// would dereference an integer.
+		if p.InOut {
+			d.Verdict = VerdictUnsupportedShape
+			d.Reason = "inout parameter; the caller's storage is unmeasured"
+			return
+		}
 	}
 
 	// A key path is not a pointer to a field. It is an instance of the
@@ -1090,11 +1108,43 @@ func parseParams(list string) []Param {
 			// parameter list.
 			p.Type = field
 		}
+		p.InOut = hasParamModifier(p.Type, "inout")
 		p.Type = trimParamModifiers(p.Type)
 		out = append(out, p)
 	}
 	return out
 }
+
+// hasParamModifier reports whether a parameter spelling begins with the given
+// modifier, before trimParamModifiers removes it.
+func hasParamModifier(typ, mod string) bool {
+	for {
+		typ = strings.TrimSpace(typ)
+		rest, ok := strings.CutPrefix(typ, mod)
+		if ok && (rest == "" || rest[0] == ' ') {
+			return true
+		}
+		trimmed := trimOneParamModifier(typ)
+		if trimmed == typ {
+			return false
+		}
+		typ = trimmed
+	}
+}
+
+// trimOneParamModifier removes at most one leading modifier.
+func trimOneParamModifier(typ string) string {
+	for _, mod := range paramModifiers {
+		if rest, ok := strings.CutPrefix(typ, mod); ok && (rest == "" || rest[0] == ' ') {
+			return strings.TrimSpace(rest)
+		}
+	}
+	return typ
+}
+
+// paramModifiers are the ownership and escaping spellings that precede a
+// parameter's type without being part of it.
+var paramModifiers = []string{"@escaping", "@autoclosure", "@Sendable", "inout", "__owned", "__shared", "borrowing", "consuming", "isolated"}
 
 // trimParamModifiers removes the ownership and escaping spellings that precede
 // a parameter's type without being part of it.
@@ -1102,7 +1152,7 @@ func trimParamModifiers(typ string) string {
 	typ = strings.TrimSpace(typ)
 	for {
 		trimmed := typ
-		for _, mod := range []string{"@escaping", "@autoclosure", "@Sendable", "inout", "__owned", "__shared", "borrowing", "consuming", "isolated"} {
+		for _, mod := range paramModifiers {
 			if rest, ok := strings.CutPrefix(trimmed, mod); ok && (rest == "" || rest[0] == ' ') {
 				trimmed = strings.TrimSpace(rest)
 			}

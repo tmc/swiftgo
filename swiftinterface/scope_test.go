@@ -448,3 +448,48 @@ func TestSkipString(t *testing.T) {
 		}
 	}
 }
+
+// TestInOutParameterRefused covers a hazard that is invisible in the recorded
+// type. Parse trims the inout spelling, so the parameter reads as Swift.Int and
+// passes every type check below it; without the modifier recorded, a
+// value-returning inout function reaches the direct verdict and a generator
+// binds it as though the value travelled in a register. The callee dereferences
+// whatever integer it is handed.
+func TestInOutParameterRefused(t *testing.T) {
+	tests := []struct {
+		name string
+		src  string
+		want Verdict
+	}{
+		{
+			name: "inout parameter, value result",
+			src:  "public func bump(_ v: inout Swift.Int) -> Swift.Int",
+			want: VerdictUnsupportedShape,
+		},
+		{
+			name: "inout parameter, void result",
+			src:  "public func bump(_ v: inout Swift.Int)",
+			want: VerdictUnsupportedShape,
+		},
+		{
+			name: "ordinary parameter stays direct",
+			src:  "public func bump(_ v: Swift.Int) -> Swift.Int",
+			want: VerdictDirect,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			decls, err := Parse(strings.NewReader(tt.src), "mp")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(decls) != 1 {
+				t.Fatalf("parsed %d declarations, want 1", len(decls))
+			}
+			Classify(&decls[0], 0)
+			if got := decls[0].Verdict; got != tt.want {
+				t.Errorf("verdict = %s (%s), want %s", got, decls[0].Reason, tt.want)
+			}
+		})
+	}
+}
