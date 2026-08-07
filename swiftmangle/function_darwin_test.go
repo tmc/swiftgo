@@ -1,0 +1,181 @@
+package swiftmangle
+
+import (
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// fixtureSource is compiled with library evolution so that the symbols below
+// are the ones a resilient framework would export. Every declaration here is a
+// shape swiftinterface classifies as direct; nothing else belongs in this file,
+// because a symbol MangleFunc is not meant to produce is not evidence about
+// MangleFunc.
+const fixtureSource = `
+public func noArgsNoResult() {}
+public func noArgsInt() -> Int { 7 }
+public func oneInt(_ a: Int) -> Int { a }
+public func twoInts(_ a: Int, _ b: Int) -> Int { a + b }
+public func threeInts(_ a: Int, _ b: Int, _ c: Int) -> Int { a + b + c }
+public func fourInts(_ a: Int, _ b: Int, _ c: Int, _ d: Int) -> Int { a + b + c + d }
+public func labelled(first a: Int, second b: Int) -> Int { a + b }
+public func mixed(_ a: Int, flag b: Bool) -> Int { b ? a : 0 }
+public func boolResult(_ a: Int) -> Bool { a > 0 }
+public func intVoid(_ a: Int) {}
+public func boolsAndInts(_ a: Bool, _ b: Int, _ c: Bool) -> Bool { a }
+public func oneLabelOnly(value a: Int) -> Int { a }
+`
+
+// TestMangleFuncAgainstCompiler is the gate the specification's section 4.8
+// requires and which no function mangler in this package has ever had. It
+// compiles a fixture, reads the symbols swiftc actually exported, and requires
+// MangleFunc to reproduce each one exactly.
+//
+// A round trip through the demangler is not sufficient on its own and is not
+// what this does. Two different strings can demangle to the same declaration
+// while only one of them resolves, and dlsym takes the string. So the assertion
+// is string equality against the export table.
+func TestMangleFuncAgainstCompiler(t *testing.T) {
+	swiftc, err := exec.LookPath("swiftc")
+	if err != nil {
+		t.Skip("swiftc not installed")
+	}
+
+	dir := t.TempDir()
+	src := filepath.Join(dir, "f.swift")
+	if err := os.WriteFile(src, []byte(fixtureSource), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	lib := filepath.Join(dir, "libmp.dylib")
+	cmd := exec.Command(swiftc, "-emit-library", "-enable-library-evolution",
+		"-module-name", "mp", "-o", lib, src)
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("swiftc: %v\n%s", err, out)
+	}
+
+	exported := exportedSymbols(t, lib)
+
+	// Each case names the declaration as the fixture spells it. The want
+	// field is deliberately absent: the compiler's own output is the
+	// expectation, which is the point of the gate.
+	tests := []struct {
+		name string
+		fn   Func
+	}{
+		{"noArgsNoResult", Func{Module: "mp", Name: "noArgsNoResult"}},
+		{"noArgsInt", Func{Module: "mp", Name: "noArgsInt", Result: "Swift.Int"}},
+		{"oneInt", Func{Module: "mp", Name: "oneInt",
+			Params: []string{"Swift.Int"}, Result: "Swift.Int"}},
+		{"twoInts", Func{Module: "mp", Name: "twoInts",
+			Params: []string{"Swift.Int", "Swift.Int"}, Result: "Swift.Int"}},
+		{"threeInts", Func{Module: "mp", Name: "threeInts",
+			Params: []string{"Swift.Int", "Swift.Int", "Swift.Int"}, Result: "Swift.Int"}},
+		{"fourInts", Func{Module: "mp", Name: "fourInts",
+			Params: []string{"Swift.Int", "Swift.Int", "Swift.Int", "Swift.Int"}, Result: "Swift.Int"}},
+		{"labelled", Func{Module: "mp", Name: "labelled",
+			Params: []string{"Swift.Int", "Swift.Int"},
+			Labels: []string{"first", "second"}, Result: "Swift.Int"}},
+		{"mixed", Func{Module: "mp", Name: "mixed",
+			Params: []string{"Swift.Int", "Swift.Bool"},
+			Labels: []string{"", "flag"}, Result: "Swift.Int"}},
+		{"boolResult", Func{Module: "mp", Name: "boolResult",
+			Params: []string{"Swift.Int"}, Result: "Swift.Bool"}},
+		{"intVoid", Func{Module: "mp", Name: "intVoid",
+			Params: []string{"Swift.Int"}}},
+		{"boolsAndInts", Func{Module: "mp", Name: "boolsAndInts",
+			Params: []string{"Swift.Bool", "Swift.Int", "Swift.Bool"}, Result: "Swift.Bool"}},
+		{"oneLabelOnly", Func{Module: "mp", Name: "oneLabelOnly",
+			Params: []string{"Swift.Int"},
+			Labels: []string{"value"}, Result: "Swift.Int"}},
+	}
+
+	if len(tests) != len(exported) {
+		t.Errorf("fixture exports %d function symbols but %d are asserted; "+
+			"an unasserted export is a shape this gate is not measuring",
+			len(exported), len(tests))
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := MangleFunc(tt.fn)
+			if err != nil {
+				t.Fatalf("MangleFunc: %v", err)
+			}
+			want, ok := exported[tt.name]
+			if !ok {
+				t.Fatalf("fixture exported no symbol for %s; the fixture and "+
+					"the table disagree about what was compiled", tt.name)
+			}
+			if got != want {
+				t.Errorf("MangleFunc = %q\n            want %q (from the export table)", got, want)
+			}
+		})
+	}
+}
+
+// exportedSymbols reads the fixture's exported Swift function symbols, keyed by
+// the declaration's base name. Only the F suffix is taken: a module also
+// exports metadata, descriptors and witnesses, and none of those is what
+// MangleFunc claims to produce.
+func exportedSymbols(t *testing.T, lib string) map[string]string {
+	t.Helper()
+	out, err := exec.Command("nm", "-gU", lib).Output()
+	if err != nil {
+		t.Fatalf("nm: %v", err)
+	}
+	syms := make(map[string]string)
+	for _, line := range strings.Split(string(out), "\n") {
+		fields := strings.Fields(line)
+		if len(fields) < 3 {
+			continue
+		}
+		s := strings.TrimPrefix(fields[2], "_")
+		if !strings.HasPrefix(s, "$s") || !strings.HasSuffix(s, "F") {
+			continue
+		}
+		name := declBaseName(s)
+		if name == "" {
+			continue
+		}
+		if prev, dup := syms[name]; dup {
+			t.Fatalf("two exported symbols share the base name %q: %q and %q; "+
+				"the fixture must not overload", name, prev, s)
+		}
+		syms[name] = s
+	}
+	if len(syms) == 0 {
+		t.Fatal("no Swift function symbols in the fixture; nm or the build is wrong")
+	}
+	return syms
+}
+
+// declBaseName reads the declaration's base name out of a mangled symbol by
+// taking the length-prefixed identifier that follows the module. It is a
+// test-only convenience for keying the table and is not a demangler.
+func declBaseName(sym string) string {
+	rest := strings.TrimPrefix(sym, "$s")
+	// Skip the module identifier, then read the declaration identifier.
+	for i := 0; i < 2; i++ {
+		j := 0
+		for j < len(rest) && rest[j] >= '0' && rest[j] <= '9' {
+			j++
+		}
+		if j == 0 {
+			return ""
+		}
+		n := 0
+		for _, c := range rest[:j] {
+			n = n*10 + int(c-'0')
+		}
+		if j+n > len(rest) {
+			return ""
+		}
+		if i == 1 {
+			return rest[j : j+n]
+		}
+		rest = rest[j+n:]
+	}
+	return ""
+}

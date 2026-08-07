@@ -1,0 +1,280 @@
+package swiftmangle
+
+import (
+	"fmt"
+	"strconv"
+	"strings"
+)
+
+// A Func is a function declaration to be mangled. It describes only the shapes
+// swiftinterface classifies as direct: no generics, no throws, no async, no
+// mutating or static receiver, no key paths, and no stdlib types beyond the
+// ones EncodeType accepts.
+//
+// The zero value mangles nothing. Module and Name are required.
+type Func struct {
+	// Module is the Swift module the declaration lives in.
+	Module string
+	// Name is the base name, without labels or parentheses.
+	Name string
+	// Nominal, when set, is the type whose body the declaration sits in,
+	// and NominalKind is that type's kind. A top-level function leaves
+	// both empty.
+	Nominal     string
+	NominalKind Nominal
+	// Params are the parameter types in declaration order, spelled as the
+	// interface spells them: "Swift.Int", "Foo.Bar", "Int".
+	Params []string
+	// Labels are the argument labels in declaration order, parallel to
+	// Params. An empty string is the "_" wildcard label. A nil Labels is
+	// the same as all-wildcard.
+	Labels []string
+	// Result is the result type, or empty for a function returning Void.
+	Result string
+}
+
+// MangleFunc returns the mangled symbol for a function declaration.
+//
+// The grammar implemented here is deliberately narrow, and the narrowness is
+// the safety argument rather than a limitation to be apologised for. An
+// earlier mangler in this package appended a fixed signature and a hardcoded
+// nominal kind, so it produced well-formed symbols naming other declarations
+// -- wrong without being an error, which is the hazard the specification's
+// section 3.2 describes. Every shape this function cannot express is an error
+// here, so a caller learns it rather than receiving a plausible symbol.
+//
+// A symbol returned by this function is a candidate, not a fact. It must be
+// resolved against the image before anything is generated for it; see the
+// specification's section 5, where the symbol probe is the gate of record.
+func MangleFunc(f Func) (string, error) {
+	if f.Module == "" {
+		return "", fmt.Errorf("mangle func: no module")
+	}
+	if f.Name == "" {
+		return "", fmt.Errorf("mangle func %s: no name", f.Module)
+	}
+	if f.Labels != nil && len(f.Labels) != len(f.Params) {
+		return "", fmt.Errorf("mangle func %s.%s: %d labels for %d parameters",
+			f.Module, f.Name, len(f.Labels), len(f.Params))
+	}
+
+	var b strings.Builder
+	b.WriteString("$s")
+
+	ctx, err := encodeFuncContext(f)
+	if err != nil {
+		return "", err
+	}
+	b.WriteString(ctx)
+
+	name, err := encodeIdentifier(f.Name)
+	if err != nil {
+		return "", fmt.Errorf("mangle func %s.%s: name: %w", f.Module, f.Name, err)
+	}
+	b.WriteString(name)
+
+	// Labels precede the signature, and the all-wildcard case is not the
+	// empty string. A function with parameters whose labels are all "_"
+	// writes a single y where the label list would go, while one with any
+	// named label writes every label including the wildcards. A function
+	// with no parameters writes no label section at all. Measured against
+	// a compiled fixture: oneInt(_:) is yS2i and mixed(_:flag:) is
+	// _4flagS2i_Sbt, with no y.
+	if len(f.Params) > 0 {
+		if labelsAllWildcard(f.Labels) {
+			b.WriteString("y")
+		} else {
+			for _, l := range f.Labels {
+				if l == "" {
+					b.WriteString("_")
+					continue
+				}
+				enc, err := encodeIdentifier(l)
+				if err != nil {
+					return "", fmt.Errorf("mangle func %s.%s: label %q: %w", f.Module, f.Name, l, err)
+				}
+				b.WriteString(enc)
+			}
+		}
+	}
+
+	sig, err := encodeFuncSignature(f)
+	if err != nil {
+		return "", err
+	}
+	b.WriteString(sig)
+	b.WriteString("F")
+	return b.String(), nil
+}
+
+// encodeFuncContext encodes the module, and the enclosing nominal type when
+// there is one. A method's symbol names the type it is declared in, so a
+// context read wrongly produces a symbol for a different declaration rather
+// than no symbol at all.
+func encodeFuncContext(f Func) (string, error) {
+	if f.Nominal == "" {
+		if f.NominalKind != "" {
+			return "", fmt.Errorf("mangle func %s.%s: nominal kind %q with no nominal type",
+				f.Module, f.Name, string(f.NominalKind))
+		}
+		if f.Module == "Swift" {
+			return "s", nil
+		}
+		return encodeIdentifier(f.Module)
+	}
+	if !f.NominalKind.valid() {
+		return "", fmt.Errorf("mangle func %s.%s: invalid nominal kind %q",
+			f.Module, f.Name, string(f.NominalKind))
+	}
+	return encodeNominal(f.Module, f.Nominal, f.NominalKind)
+}
+
+// encodeFuncSignature encodes the result and parameter list between the
+// declaration name and the trailing F.
+//
+// The order is result first, then parameters, which is the reverse of how a
+// declaration reads and is a common source of a symbol that looks right.
+func encodeFuncSignature(f Func) (string, error) {
+	var parts []string
+
+	res := f.Result
+	if res == "" {
+		// Void is the empty tuple, spelled y in result position.
+		parts = append(parts, "y")
+	} else {
+		enc, err := EncodeType(res)
+		if err != nil {
+			return "", fmt.Errorf("mangle func %s.%s: result: %w", f.Module, f.Name, err)
+		}
+		parts = append(parts, enc)
+	}
+
+	if len(f.Params) == 0 {
+		// No parameters is the empty tuple in argument position.
+		return strings.Join(parts, "") + "y", nil
+	}
+
+	// Encode the parameters. A tuple of two or more separates its first
+	// element from the rest with a single underscore and closes with t;
+	// the underscore does not repeat per element. threeInts measures as
+	// S2i_S2it, not S2i_Si_Sit.
+	for _, p := range f.Params {
+		enc, err := EncodeType(p)
+		if err != nil {
+			return "", fmt.Errorf("mangle func %s.%s: parameter %q: %w", f.Module, f.Name, p, err)
+		}
+		parts = append(parts, enc)
+	}
+	if len(f.Params) == 1 {
+		// A lone parameter is bare only when its label is the wildcard.
+		// Give it a name and it becomes a one-element tuple: oneInt(_:)
+		// measures as yS2i, while oneLabelOnly(value:) is 5valueS2i_t.
+		if labelsAllWildcard(f.Labels) {
+			return collapseSubstitutions(parts), nil
+		}
+		return collapseSubstitutions(parts) + "_t", nil
+	}
+	// parts is now result, p1, p2 ... pn. The separator falls between p1
+	// and p2, and it breaks a substitution run: the two halves collapse
+	// independently.
+	head := collapseSubstitutions(parts[:2])
+	tail := collapseSubstitutions(parts[2:])
+	return head + "_" + tail + "t", nil
+}
+
+// labelsAllWildcard reports whether every argument label is the wildcard. A
+// nil Labels means the caller supplied none, which is all-wildcard.
+func labelsAllWildcard(labels []string) bool {
+	for _, l := range labels {
+		if l != "" {
+			return false
+		}
+	}
+	return true
+}
+
+// collapseSubstitutions joins encoded types, folding a run of the same stdlib
+// abbreviation into the repeat form: Si followed by Si is S2i, not SiSi.
+//
+// This is not a general substitution implementation and must not be mistaken
+// for one. Swift's mangling substitutes any repeated entity, including
+// user-defined nominals, through a numbering scheme this does not model. What
+// is here covers consecutive runs of the two-character stdlib abbreviations,
+// which is what the direct shapes produce, and MangleFunc's callers are
+// required to resolve the result rather than trust it.
+func collapseSubstitutions(parts []string) string {
+	var b strings.Builder
+	for i := 0; i < len(parts); {
+		p := parts[i]
+		if len(p) != 2 || p[0] != 'S' {
+			b.WriteString(p)
+			i++
+			continue
+		}
+		n := 1
+		for i+n < len(parts) && parts[i+n] == p {
+			n++
+		}
+		if n == 1 {
+			b.WriteString(p)
+		} else {
+			b.WriteString("S")
+			b.WriteString(strconv.Itoa(n))
+			b.WriteString(p[1:])
+		}
+		i += n
+	}
+	return b.String()
+}
+
+// EncodeType encodes a type as it appears in a function signature.
+//
+// It accepts the spellings a .swiftinterface uses: a qualified "Swift.Int" or
+// "Module.Type", or a bare "Int". A bare name that is not a stdlib
+// abbreviation is an error rather than a guess, because a bare name gives no
+// module and a symbol assembled from a guessed module names a declaration in
+// the wrong place.
+//
+// Types this refuses are refused deliberately, and each is a shape
+// swiftinterface already declines to bind: String and Array need construction
+// nobody has wired to the generator, an existential needs a witness table, an
+// optional needs the extra-inhabitant work, and a function type needs the
+// callback tier.
+func EncodeType(spelling string) (string, error) {
+	s := strings.TrimSpace(spelling)
+	if s == "" {
+		return "", fmt.Errorf("empty type")
+	}
+	if strings.ContainsAny(s, "[](){}<>?!&") || strings.Contains(s, " -> ") {
+		return "", fmt.Errorf("unsupported type %q", spelling)
+	}
+	if strings.HasPrefix(s, "any ") || strings.HasPrefix(s, "some ") ||
+		strings.HasPrefix(s, "inout ") || strings.HasPrefix(s, "borrowing ") {
+		return "", fmt.Errorf("unsupported type %q", spelling)
+	}
+
+	module, name := "", s
+	if i := strings.LastIndex(s, "."); i != -1 {
+		module, name = s[:i], s[i+1:]
+	}
+	// A nested type such as Swift.String.Index names a type this cannot
+	// place: the context is the outer type, not the module, and encoding
+	// it as a module member would name a declaration that does not exist.
+	if strings.Contains(module, ".") {
+		return "", fmt.Errorf("nested type %q", spelling)
+	}
+
+	if module == "" || module == "Swift" {
+		if abbr, ok := abbreviation(name); ok {
+			return abbr, nil
+		}
+		if module == "" {
+			return "", fmt.Errorf("unqualified type %q", spelling)
+		}
+	}
+	// A type outside the stdlib needs its nominal kind to mangle, and a
+	// type spelling does not carry one. Refusing is the direction to err:
+	// guessing struct is what made the previous mangler emit symbols for
+	// classes that do not exist.
+	return "", fmt.Errorf("type %q needs a nominal kind", spelling)
+}
