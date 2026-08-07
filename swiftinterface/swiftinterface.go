@@ -16,6 +16,7 @@ const (
 	KindFunc   DeclKind = "func"
 	KindVar    DeclKind = "var"
 	KindInit   DeclKind = "init"
+	KindDeinit DeclKind = "deinit"
 )
 
 type Verdict string
@@ -47,6 +48,9 @@ const (
 	VerdictThrowsUnmeasured   Verdict = "throws-unmeasured"
 	VerdictMutatingSelf       Verdict = "mutating-self"
 	VerdictMetatypeSelf       Verdict = "metatype-self"
+	VerdictDeinitializer      Verdict = "deinitializer"
+	VerdictObjCEntry          Verdict = "objc-entry"
+	VerdictKeyPath            Verdict = "key-path"
 )
 
 // ScopeKind names the lexical scope enclosing a declaration. A declaration's
@@ -123,10 +127,14 @@ func Parse(r io.Reader, module string) ([]Decl, error) {
 		// declaration that follows. A line that also declares something
 		// falls through to the scan below, which collects the same
 		// attributes; collecting them here as well recorded each twice.
+		// "@objc deinit" declares something and must not be mistaken for
+		// an attribute-only line: a deinitializer names no keyword from
+		// the list below, so without it the whole declaration was
+		// swallowed and its @objc carried forward to the next one.
 		if strings.HasPrefix(line, "@") &&
 			!strings.Contains(line, "func ") && !strings.Contains(line, "struct ") &&
 			!strings.Contains(line, "class ") && !strings.Contains(line, "enum ") &&
-			!strings.Contains(line, "var ") {
+			!strings.Contains(line, "var ") && keywordIndex(line, "deinit") == -1 {
 			for _, w := range strings.Fields(line) {
 				if strings.HasPrefix(w, "@") {
 					currentAttributes = append(currentAttributes, w)
@@ -144,7 +152,14 @@ func Parse(r io.Reader, module string) ([]Decl, error) {
 
 		var kind DeclKind
 		declAt := -1
-		if declAt = strings.Index(line, "func "); declAt != -1 {
+		// deinit is read before func, and with keywordIndex rather than
+		// Index, so that "func deinitialize(count:)" — a real
+		// UnsafeMutablePointer method — stays a func. A deinitializer
+		// takes no parameter list, so there is nothing after the
+		// keyword to parse.
+		if declAt = keywordIndex(line, "deinit"); declAt != -1 {
+			kind = KindDeinit
+		} else if declAt = strings.Index(line, "func "); declAt != -1 {
 			kind = KindFunc
 		} else if declAt = strings.Index(line, "struct "); declAt != -1 {
 			kind = KindStruct
@@ -544,6 +559,32 @@ func Classify(d *Decl, handle uintptr) {
 		return
 	}
 
+	// A deinitializer is checked before the attributes, because no
+	// attribute makes one callable and "@objc deinit" is how every class
+	// in a framework interface spells it. Until Parse read the keyword it
+	// declared nothing at all; the risk now is the opposite one, so the
+	// refusal is what it must reach.
+	if d.Kind == KindDeinit {
+		// Two entry points, measured by demangling a compiled fixture:
+		// "fd" is the destroying deinit and "fD" the deallocating one,
+		// as in $s1F3BoxCfd and $s1F3BoxCfD. Both were global in the
+		// fixture, and a class that inherits from NSObject exported
+		// only the deallocating one, so a probe that resolves whichever
+		// name it finds first picks a convention rather than reading
+		// it: one destroys the stored properties and the other also
+		// frees the object.
+		//
+		// The deeper problem is ownership, not naming. A deinitializer
+		// is called by the runtime when the last reference goes away.
+		// Calling it from Go destroys an object that ARC still counts
+		// as live, and the release that follows runs it a second time.
+		// Nothing here tracks the refcount, so there is no call site
+		// for this that could be correct.
+		d.Verdict = VerdictDeinitializer
+		d.Reason = "deinitializer; the runtime calls it when the last reference drops"
+		return
+	}
+
 	for _, attr := range d.Attributes {
 		if strings.HasPrefix(attr, "@inlinable") || strings.HasPrefix(attr, "@_alwaysEmitIntoClient") {
 			d.Verdict = VerdictInlinable
@@ -567,6 +608,38 @@ func Classify(d *Decl, handle uintptr) {
 			d.Reason = "generic signature"
 			return
 		}
+	}
+
+	// @objc is checked in a second pass rather than inside the loop above,
+	// so that an @objc declaration that is also inlinable, async, generic
+	// or actor-isolated still reports the reason it shares with every
+	// other declaration of that shape. Attribute order on the line would
+	// otherwise decide the answer.
+	for _, attr := range d.Attributes {
+		if !isObjC(attr) {
+			continue
+		}
+		// Measured by demangling a compiled fixture. An @objc member
+		// gets a third entry point beside its native one and its
+		// dispatch thunk: $s1F3BoxC8objcPingyS2iFTo, demangling to
+		// "@objc F.Box.objcPing(Swift.Int) -> Swift.Int". Two things
+		// about it, both measured:
+		//
+		// The "To" thunk is emitted as a local symbol — lowercase t in
+		// nm — with and without library evolution. dlsym cannot find
+		// it, which is the same wall the @objc async completion-handler
+		// thunk hit. The ObjC entry is reachable only by selector
+		// through the runtime, which means objc_msgSend and a class
+		// object, and nothing measured does either.
+		//
+		// Its convention is the C one: self in x0 and the selector in
+		// x1, not Swift's self in x20. A binding that resolved some
+		// other entry for the same declaration and called it as if it
+		// were this one, or the reverse, would put the receiver in the
+		// wrong register and read the selector as an argument.
+		d.Verdict = VerdictObjCEntry
+		d.Reason = "@objc declaration; the ObjC entry is a local symbol reached by selector, with self in x0"
+		return
 	}
 
 	// The enclosing scope is checked after the attributes, so that an
@@ -677,6 +750,36 @@ func Classify(d *Decl, handle uintptr) {
 		}
 	}
 
+	// A key path is not a pointer to a field. It is an instance of the
+	// KeyPath class — Swift.KeyPath demangles from s7KeyPathC — built by
+	// the runtime from a pattern the compiler emitted, and the accessors
+	// it dispatches to are their own entry points: measured by demangling
+	// a compiled fixture, "TK" is the key path getter and "Tk" the key
+	// path setter, as in $s1F4OBoxC1vSivpACTK, spelled after the
+	// property descriptor rather than after the accessor. Both were local
+	// symbols in every fixture built, so dlsym cannot reach them, and
+	// their convention is not the getter's: they take the base and an
+	// arguments buffer and write the result through an out pointer.
+	//
+	// So neither half is available. Go cannot construct the value to pass
+	// one in, and cannot name the accessor to use one it was handed. A
+	// key path parameter bound as though it were a word reaches a callee
+	// that dereferences it as an object.
+	for _, p := range d.Params {
+		if isKeyPath(p.Type) {
+			d.Verdict = VerdictKeyPath
+			d.Reason = "key path parameter; its accessors are local symbols and the value is runtime-built"
+			return
+		}
+	}
+	for _, r := range d.Results {
+		if isKeyPath(r) {
+			d.Verdict = VerdictKeyPath
+			d.Reason = "key path result; its accessors are local symbols and the value is runtime-built"
+			return
+		}
+	}
+
 	for _, p := range d.Params {
 		if why := unmeasuredStdlibType(p.Type); why != "" {
 			d.Verdict = VerdictUnmeasured
@@ -764,6 +867,37 @@ func isFloatOrVector(typ string) bool {
 func isActorIsolated(attr string) bool {
 	ids := identifiers(attr)
 	return len(ids) > 0 && strings.HasSuffix(ids[len(ids)-1], "Actor")
+}
+
+// isObjC reports whether an attribute exposes a declaration to the Objective-C
+// runtime.
+//
+// The prefix rather than equality, so that @objc(namedSelector:) and
+// @objcMembers — which makes every member of a type @objc without spelling it
+// on any of them — are both caught. @nonobjc does not start with @objc and is
+// left alone, which is right: it says the opposite.
+//
+// Matching @objcMembers on a type declaration refuses the type itself as well
+// as its members. That over-refuses a declaration that names no entry point of
+// its own, which is the direction to err.
+func isObjC(attr string) bool {
+	return strings.HasPrefix(attr, "@objc")
+}
+
+// isKeyPath reports whether a type spelling reaches one of the key path
+// classes: KeyPath, WritableKeyPath, ReferenceWritableKeyPath, PartialKeyPath
+// and AnyKeyPath all end in the same word.
+//
+// Like isFloatOrVector it answers on any mention anywhere in the spelling, so
+// that [Swift.KeyPath<A, B>] and Optional<AnyKeyPath> are caught too: a
+// container of key paths is no more constructible than a key path.
+func isKeyPath(typ string) bool {
+	for _, w := range identifiers(typ) {
+		if strings.HasSuffix(w, "KeyPath") {
+			return true
+		}
+	}
+	return false
 }
 
 // unmeasuredStdlibType names the standard library type a spelling reaches whose

@@ -51,6 +51,117 @@ func TestCorpus(t *testing.T) {
 			wantDecl: true,
 			want:     VerdictDirect,
 		},
+		// Deinitializers. Every class in a framework interface has one,
+		// and until Parse read the keyword none of them parsed at all.
+		{
+			name:     "deinitObjC",
+			module:   "Swift",
+			input:    "@objc deinit",
+			wantDecl: true,
+			want:     VerdictDeinitializer,
+		},
+		{
+			name:     "deinitBare",
+			module:   "Swift",
+			input:    "deinit",
+			wantDecl: true,
+			want:     VerdictDeinitializer,
+		},
+		{
+			// The deinit reason comes before the attributes on
+			// purpose: no attribute makes a deinitializer callable,
+			// and inlinable is the shallower answer here.
+			name:     "deinitInlinable",
+			module:   "Swift",
+			input:    "@objc @inlinable deinit {}",
+			wantDecl: true,
+			want:     VerdictDeinitializer,
+		},
+		{
+			// "deinitialize" is not "deinit". Reading it as one
+			// would refuse a method for a reason that is not true
+			// of it, so the inlinable answer is the gate: a
+			// deinitializer verdict here is the over-refusal.
+			name:     "deinitializeIsNotADeinit",
+			module:   "Swift",
+			input:    "@inlinable @_preInverseGenerics public func deinitialize(count: Swift.Int) -> Swift.UnsafeMutableRawPointer {",
+			wantDecl: true,
+			want:     VerdictInlinable,
+		},
+		{
+			// A call inside an inlinable body, not a declaration.
+			// The identifier begins with an underscore, so the
+			// keyword's leading boundary is what rejects it.
+			name:     "deinitOnExecutorCallIsNotADecl",
+			module:   "Swift",
+			input:    "_deinitOnExecutor(object, work, executor, flags)",
+			wantDecl: false,
+		},
+
+		// @objc members. The ObjC entry point is a local symbol reached
+		// by selector, with self in x0 rather than x20.
+		{
+			name:     "objcFunc",
+			module:   "F",
+			input:    "@objc public func objcPing(_ x: Swift.Int) -> Swift.Int",
+			wantDecl: true,
+			want:     VerdictObjCEntry,
+		},
+		{
+			name:     "objcVar",
+			module:   "F",
+			input:    "@objc public var objcCount: Swift.Int {",
+			wantDecl: true,
+			want:     VerdictObjCEntry,
+		},
+		{
+			// The @objc check runs after the attribute loop, so a
+			// declaration that is also emitted into the client
+			// reports that instead: the shallower entry-point
+			// question does not arise for a body with no symbol.
+			name:     "objcAlwaysEmitIntoClient",
+			module:   "AppKit",
+			input:    "@objc @_alwaysEmitIntoClient dynamic public var isBlocked: Swift.Bool {",
+			wantDecl: true,
+			want:     VerdictInlinable,
+		},
+		{
+			// @nonobjc says the opposite of @objc and must not be
+			// swallowed by the prefix match. This declaration is
+			// refused for its Array parameter, as it was before.
+			name:     "nonobjcIsNotObjC",
+			module:   "NaturalLanguage",
+			input:    "@nonobjc public func predictedLabelHypotheses(forTokens tokens: [Swift.String], maximumCount maxCount: Swift.Int) -> [[Swift.String : Swift.Double]]",
+			wantDecl: true,
+			want:     VerdictUnmeasured,
+		},
+
+		// Key paths. The value is runtime-built and its accessors are
+		// local symbols, so neither direction of the boundary works.
+		{
+			name:     "keyPathParam",
+			module:   "F",
+			input:    "public func get(_ kp: Swift.KeyPath<F.Pt, Swift.Int>) -> Swift.Int",
+			wantDecl: true,
+			want:     VerdictKeyPath,
+		},
+		{
+			name:     "keyPathResult",
+			module:   "F",
+			input:    "public func path() -> Swift.KeyPath<F.Pt, Swift.Int>",
+			wantDecl: true,
+			want:     VerdictKeyPath,
+		},
+		{
+			// AnyKeyPath, PartialKeyPath, WritableKeyPath and
+			// ReferenceWritableKeyPath all end in the same word.
+			// This one is inlinable as well, which answers first.
+			name:     "anyKeyPathInlinable",
+			module:   "Swift",
+			input:    "@inlinable public func appending(path: Swift.AnyKeyPath) -> Swift.AnyKeyPath? {",
+			wantDecl: true,
+			want:     VerdictInlinable,
+		},
 		{
 			// String.Index is a trivial index struct, not a String.
 			// Refusing it would be over-refusal on a name.
@@ -313,13 +424,17 @@ public func completed() async {
 public func withPlatformString<Result>(_ body: (Swift.UnsafePointer<System.CInterop.PlatformChar>) throws -> Result) rethrows -> Result
 @inlinable public func reshape(shape: [Swift.Int], source: MLCompute.MLCTensor) -> MLCompute.MLCTensor? {
 public func log(_ q: simd.simd_quatd) -> simd.simd_quatd
+@objc deinit
+@objc public func objcPing(_ x: Swift.Int) -> Swift.Int
+public func get(_ kp: Swift.KeyPath<F.Pt, Swift.Int>) -> Swift.Int
+public func path() -> Swift.WritableKeyPath<F.Pt, Swift.Int>
 `
 	decls, err := Parse(strings.NewReader(src), "Corpus")
 	if err != nil {
 		t.Fatalf("Parse: %v", err)
 	}
-	if len(decls) != 11 {
-		t.Fatalf("Parse produced %d decls, want 11", len(decls))
+	if len(decls) != 15 {
+		t.Fatalf("Parse produced %d decls, want 15", len(decls))
 	}
 	for i := range decls {
 		d := &decls[i]

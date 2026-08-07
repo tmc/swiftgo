@@ -30,8 +30,12 @@ entry point resolved. Nothing in the pipeline currently asks.
     thunk                 the conforming type's metadata
     class method entry    reached through the class metadata   unmeasured
                           rather than by name
-    accessor              property get and set, subscripts,    unmeasured
-                          metatype and static accessors
+    get and set accessor  none beyond the declaration's own    executed
+                          shape; a direct symbol like any
+                          other
+    coroutine accessor    _read and _modify yield through a    unmeasured
+                          coroutine frame; a second entry
+                          point continues it
 
 Only the first is established. Every executed measurement to date resolved a
 declaration that had a direct symbol and called it directly. The rest of this
@@ -103,6 +107,24 @@ read accessor's yield. The coroutine-shaped accessors are a different calling
 convention entirely and should be refused by name, not approximated with a
 getter.
 
+The table in section 2 used to carry one `accessor` row covering get, set,
+subscripts and metatype accessors together, marked unmeasured, and section 9
+listed no verdict answering to it. The row was the error, not the omission. A
+fixture built with library evolution exports `$s1F2PtV1xSivg` and `...vs` as
+ordinary global symbols with the shape catalogue's own convention, while
+`...vM` is the modify accessor and drags a separate `...vM.resume.0` behind it:
+one row, one status and one verdict cannot describe both halves. The row is now
+split to match, and `accessor-coroutine` in section 9 answers to the second half
+only.
+
+The first half gets no verdict constant, because nothing could assign one. A
+`.swiftinterface` spells an accessor as a bare `get`, `set` or `_modify` line
+inside a property's braces, and the parser records no declaration for such a
+line at all — it declares no name the parser reads. A constant for a shape the
+parser cannot produce would be a refusal that never fires, which is worse than
+none: it reads as coverage. When the parser learns to read accessor lines, that
+is the change that earns the constant.
+
 A static or metatype accessor takes the type metadata in the self register,
 which is the same displacement the specification already describes; that part
 is likely the easy half.
@@ -128,6 +150,28 @@ the accessor character trails the `v` entity code, so the suffixes are `vr` and
 `vM`. A classifier filtering on `fr` would have matched nothing and reported an
 absence rather than an error. Neither wrong spelling reached the code, because
 no code matches suffix strings; both reached a specification.
+
+Three further entry kinds have since been demangled off a compiled fixture,
+recorded here under the same rule — as evidence for a refusal, not as a table
+for anything to match:
+
+    fd, fD    the destroying and deallocating deinitializers, as
+              $s1F3BoxCfd and $s1F3BoxCfD. Both were global. A class
+              inheriting from NSObject exported only fD, so a probe taking
+              whichever name it finds first picks between destroying the
+              stored properties and also freeing the object.
+    To        the Objective-C entry point of an @objc member, as
+              $s1F3BoxC8objcPingyS2iFTo. Emitted local — lowercase t in nm —
+              with and without library evolution, so dlsym cannot find it. Its
+              convention is C's, with self in x0 and the selector in x1, not
+              Swift's self in x20.
+    TK, Tk    the key path getter and setter, as $s1F4OBoxC1vSivpACTK. Spelled
+              after the property descriptor rather than after the accessor,
+              which is the same trap `vr` and `vM` set. Local in every fixture
+              built.
+
+All three are refused in `swiftinterface`, by reading the declaration rather
+than by matching any of these strings.
 
 What must be recorded per resolved symbol:
 

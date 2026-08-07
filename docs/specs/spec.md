@@ -310,20 +310,43 @@ generated source so a reader can see why something is missing.
                         unmeasured
     metatype-self       static method; self is type metadata, which nothing
                         obtains
+    deinitializer       the runtime calls it when the last reference drops;
+                        there is no correct call site for it here
+    objc-entry          @objc declaration; the Objective-C entry is a local
+                        symbol reached by selector, with self in x0
+    key-path            a key path parameter or result; the value is
+                        runtime-built and its accessors are local symbols
     unsupported-type    a parameter or result we cannot represent
     unsupported-shape   stack arguments or another unmeasured shape
     needs-swift-shim    reachable only by compiling Swift; see Reachability
     unmeasured          plausibly reachable; nobody has proven it
 
-The last three were added after the flags behind them were found parsed and
-never read, which left every throwing, mutating and static declaration
-classified direct. The stub line above claims x21, and that claim is narrower
+`throws-unmeasured`, `mutating-self` and `metatype-self` were added after the
+flags behind them were found parsed and never read, which left every throwing,
+mutating and static declaration classified direct. The stub line above claims x21, and that claim is narrower
 than it reads: `swiftcall.Call` returns the register, and a fixture confirms it
 is set on a throwing call and zero on the calls either side, but nothing turns
 the pointer into a Go error or releases it, and it arrives at +1. Reading a
 thrown error's message means reading an existential through its conformance,
 which is the witness-dispatch problem under another name. So a throwing
 declaration is refused ahead of the stub tier rather than by it.
+
+`deinitializer`, `objc-entry` and `key-path` were added after the same kind of
+search, this time for shapes the parser was silent about. Two of the three were
+reaching direct: an `@objc` member spells nothing else the classifier reads, and
+a key path is neither a String nor a float nor an Array, so a declaration taking
+one passed every check and came out bindable. A deinitializer was worse than
+wrong, it was absent — a `.swiftinterface` spells it `@objc deinit`, which names
+no keyword the parser had, so every class's deinitializer parsed into nothing at
+all.
+
+Their suffixes were demangled off a compiled fixture rather than taken from any
+description; Dispatch, section 8 records what was measured, and its standing
+rule applies here too — the classifier reads the declaration, not the suffix.
+The three are separate verdicts because the unblock paths are separate: a
+deinitializer needs a refcount story it may never have, an `@objc` member needs
+`objc_msgSend` and a class object, and a key path needs the runtime to build the
+value before anything can be passed one.
 
 The symbol probe is the gate of record, with an asymmetry that follows from
 §3.2: failure to resolve is conclusive evidence a declaration is unbindable,
