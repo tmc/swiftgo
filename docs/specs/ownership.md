@@ -87,6 +87,12 @@ The destroy witness runs before the buffer is unpinned. Unpinning first lets
 the collector move or reclaim the buffer while the witness is still reading the
 value out of it, so the release lands on whatever now occupies the address.
 
+That ordering is not covered by a test, and reverting it leaves the suite green.
+Go's collector does not move pinned-then-unpinned buffers promptly enough for
+the hazard to reproduce on demand, and nothing can force a collection between
+two statements inside Destroy. It is asserted by reading, not by running, and
+is recorded here so its lack of cover is visible rather than assumed.
+
 A buffer is destroyed only once it holds a value. A freshly allocated one holds
 zeroes, which are not a valid value of most types, and running the witness over
 it hands the runtime a null class reference to release. Allocation and
