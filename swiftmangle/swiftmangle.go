@@ -2,7 +2,6 @@ package swiftmangle
 
 import (
 	"strconv"
-	"strings"
 
 	"github.com/tmc/swiftgo/swiftruntime"
 )
@@ -32,18 +31,6 @@ func encodeType(module, typeName string) string {
 		return encodeIdentifier(typeName)
 	}
 	return encodeIdentifier(module) + encodeIdentifier(typeName)
-}
-
-// MangleFunction generates a Swift mangled symbol for a function.
-func MangleFunction(module, parentType, name string, labels []string) string {
-	// A highly simplified mangler for function names.
-	// We'll generate a basic valid-looking symbol for testing.
-	base := "$s" + encodeType(module, parentType) + "V" + encodeIdentifier(name)
-	if len(labels) > 0 {
-		base += strings.Join(labels, "")
-	}
-	// Add a dummy signature (yyF for () -> ())
-	return base + "yyF"
 }
 
 // MangleMetadataAccessor generates a metadata accessor symbol.

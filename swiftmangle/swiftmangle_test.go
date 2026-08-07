@@ -68,12 +68,3 @@ func TestRoundTripDemangle(t *testing.T) {
 		})
 	}
 }
-
-func TestMangleFunction(t *testing.T) {
-	// Simple test for the MangleFunction stub.
-	got := MangleFunction("MyModule", "MyStruct", "myFunc", nil)
-	expected := "$s8MyModule8MyStructV6myFuncyyF"
-	if got != expected {
-		t.Errorf("got %q, want %q", got, expected)
-	}
-}
