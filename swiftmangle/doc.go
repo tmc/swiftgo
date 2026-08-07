@@ -6,6 +6,8 @@
 // kind, so a mangle-demangle round trip cannot catch a wrong one; only
 // resolving the symbol against a real image can.
 //
-// Non-ASCII identifiers require punycode, which is not implemented. They are
-// refused with an error rather than mangled wrongly.
+// Identifiers holding characters that cannot appear in a symbol - non-ASCII
+// scalars, but also ASCII outside [$_A-Za-z0-9] - are punycoded. Swift's
+// punycode is a variant of RFC 3492; see punycode.go for the differences.
+// Invalid UTF-8 is refused.
 package swiftmangle

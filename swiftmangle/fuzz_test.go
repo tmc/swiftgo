@@ -18,6 +18,9 @@ func FuzzMangleMetadataAccessor(f *testing.F) {
 	f.Add("Ünicode", "T")
 	f.Add("M", "T\x00")
 	f.Add("12", "34")
+	f.Add("PunyMod", "Café")
+	f.Add("M", "has space.and-dots")
+	f.Add("M", "\xff\xfe")
 
 	f.Fuzz(func(t *testing.T, module, typeName string) {
 		for _, kind := range []Nominal{Struct, Class, Enum, Nominal("X")} {
@@ -34,14 +37,13 @@ func FuzzMangleMetadataAccessor(f *testing.F) {
 			if !strings.HasPrefix(s, "$s") {
 				t.Fatalf("MangleMetadataAccessor(%q, %q, %q) = %q, want a $s prefix", module, typeName, kind, s)
 			}
-			// encodeIdentifier documents that punycode is not
-			// implemented, so a non-ASCII name must have been
-			// refused above rather than mangled as bytes.
-			for _, name := range []string{module, typeName} {
-				for _, r := range name {
-					if r >= 0x80 {
-						t.Fatalf("non-ASCII %q mangled to %q instead of being refused", name, s)
-					}
+			// Names that cannot be spelled in a symbol are
+			// punycoded, so the result must be spellable: every
+			// byte a valid symbol character, and no raw input
+			// byte carried through.
+			for i := 0; i < len(s); i++ {
+				if !isSymbolChar(s[i]) {
+					t.Fatalf("MangleMetadataAccessor(%q, %q, %q) = %q, byte %d is %q, not a symbol character", module, typeName, kind, s, i, s[i])
 				}
 			}
 		}

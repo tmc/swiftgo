@@ -69,18 +69,30 @@ func TestInvalidKind(t *testing.T) {
 	}
 }
 
-func TestNonASCIIRefused(t *testing.T) {
-	cases := []struct{ module, name string }{
-		{"CoreML", "Modèle"},
-		{"Café", "Model"},
+// TestNonASCIIPunycoded checks that a non-ASCII name is punycoded, in either
+// position. The expected symbols were checked with swift-demangle.
+func TestNonASCIIPunycoded(t *testing.T) {
+	cases := []struct{ module, name, accessor, proto string }{
+		{"CoreML", "Modèle", "$s6CoreML009Modle_GraVMa", "$s6CoreML009Modle_GraMp"},
+		{"Café", "Model", "$s007Caf_dma5ModelVMa", "$s007Caf_dma5ModelMp"},
 	}
 	for _, c := range cases {
-		if s, err := MangleMetadataAccessor(c.module, c.name, Struct); err == nil {
-			t.Errorf("%s.%s: got %q, want error", c.module, c.name, s)
+		s, err := MangleMetadataAccessor(c.module, c.name, Struct)
+		if err != nil || s != c.accessor {
+			t.Errorf("MangleMetadataAccessor(%q, %q, Struct) = %q, %v; want %q", c.module, c.name, s, err, c.accessor)
 		}
-		if s, err := MangleProtocolDescriptor(c.module, c.name); err == nil {
-			t.Errorf("%s.%s: got %q, want error", c.module, c.name, s)
+		s, err = MangleProtocolDescriptor(c.module, c.name)
+		if err != nil || s != c.proto {
+			t.Errorf("MangleProtocolDescriptor(%q, %q) = %q, %v; want %q", c.module, c.name, s, err, c.proto)
 		}
+	}
+}
+
+// TestInvalidUTF8Refused checks that a name that is not valid UTF-8 is refused
+// rather than mangled byte for byte.
+func TestInvalidUTF8Refused(t *testing.T) {
+	if s, err := MangleMetadataAccessor("M", "T\xffX", Struct); err == nil {
+		t.Errorf("got %q, want error", s)
 	}
 }
 

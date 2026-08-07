@@ -22,8 +22,9 @@ func (n Nominal) valid() bool {
 	return n == Struct || n == Class || n == Enum
 }
 
-// encodeIdentifier encodes a name as a length-prefixed identifier or uses stdlib abbreviations.
-// Non-ASCII names require punycode and are refused.
+// encodeIdentifier encodes a name as a length-prefixed identifier or uses
+// stdlib abbreviations. A name holding characters that cannot appear in a
+// symbol is punycoded; see punycode.go.
 func encodeIdentifier(name string) (string, error) {
 	switch name {
 	case "String":
@@ -42,10 +43,8 @@ func encodeIdentifier(name string) (string, error) {
 	if name == "" {
 		return "", fmt.Errorf("empty identifier")
 	}
-	for _, r := range name {
-		if r >= 0x80 {
-			return "", fmt.Errorf("non-ASCII identifier %q: punycode mangling is not implemented", name)
-		}
+	if needsPunycode(name) {
+		return punycodeIdentifier(name)
 	}
 	return strconv.Itoa(len(name)) + name, nil
 }
