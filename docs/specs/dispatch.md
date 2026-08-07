@@ -120,6 +120,15 @@ of thing that stays in a document after it stops being true. The requirement is
 that the classifier reads the demangler's output, not that it matches strings a
 specification asserted.
 
+That rule has now paid for itself twice. Question 1 below asserted `Td` for a
+dispatch thunk; the measured suffix is `Tj`, with `Tq` for the method
+descriptor. An outside source asserted `fr` and `fM` for the read and modify
+accessors; the measured symbols are `$s3Acc1SV4compSivr` and `...SivM`, where
+the accessor character trails the `v` entity code, so the suffixes are `vr` and
+`vM`. A classifier filtering on `fr` would have matched nothing and reported an
+absence rather than an error. Neither wrong spelling reached the code, because
+no code matches suffix strings; both reached a specification.
+
 What must be recorded per resolved symbol:
 
     the entry kind, from demangling
@@ -172,16 +181,35 @@ field offset for a resilient type.
 
 1. Does a dispatch thunk's convention ever differ from the direct entry's, and
    if so in which shapes?
-   **Status**: *Swift ABI Spec / Unimplemented*. Dispatch thunks (`$s...FTd`) follow Swift calling conventions (`x20`, `x21`, `x8`), but calling them directly from Go is unmeasured in `swiftcall`.
+   **Status**: *Symbols measured, convention unmeasured*. A library-evolution
+   fixture emits `Tj` for the dispatch thunk and `Tq` for the method
+   descriptor, for both a class method and a protocol requirement, confirmed by
+   `swift-demangle`. That a thunk resolves says nothing about its convention,
+   which remains unmeasured in `swiftcall`; the suffix is a discovery hint, not
+   a licence to call.
 2. When both entries are exported, is there a rule for which a Swift caller
    uses, and does it depend on whether the caller is in the same module?
    **Status**: *Swift Compiler & Linker Policy*. Intra-module calls use direct symbols; cross-module calls to resilient methods route via vtables or dispatch thunks.
 3. Can a conformance record be located at run time without compiling Swift, or
    is protocol dispatch needs-swift-shim by the same argument as generics?
-   **Status**: *Measured in swiftruntime*. Conformance records can be queried at runtime via `swift_conformsToProtocol` and protocol descriptors without compiling Swift.
+   **Status**: *Reachable; one layout fact measured*. `swift_conformsToProtocol`,
+   `swift_conformsToProtocol2`, `swift_getWitnessTable` and
+   `swift_getWitnessTableRelative` all resolve. A witness table's word 0 was
+   read from a fixture and is exactly the conformance descriptor the `Mc`
+   symbol names, so a table can be identified once found. What is not measured
+   is any requirement's index within it, and that arithmetic must not be
+   reconstructed in generated code: it moves with the compiler, the
+   optimisation level and resilience. A requirement's slot is to be established
+   by measuring a compiled fixture for the types in question, not derived.
 4. What is the calling convention of a read or modify accessor, and is a
    coroutine-shaped call reachable from Go at all?
-   **Status**: *Swift ABI Spec / Classified as needs-swift-shim*. `read`/`modify` coroutines use internal continuation conventions and are deferred; standard `get`/`set` accessors use standard Swift calling conventions.
+   **Status**: *Refused; the frame API is not even whole*. The accessors are
+   discoverable by the `vr` and `vM` suffixes above and are refused on sight.
+   The convention stays unmeasured, and one reason not to measure it is
+   concrete: `swift_coroFrameAlloc` resolves but `swift_coroFrameDealloc` and
+   `__swift_coroFrameAllocStub` do not, so the frame lifecycle an outside
+   description ascribed to this path is not callable as described. Standard
+   `get` and `set` accessors are a separate shape and unaffected.
 5. Is a final method on a resilient class always directly callable, or does
    resilience of the enclosing module change its entry point regardless?
    **Status**: *Measured & Proven*. Final methods on resilient classes emit direct entry symbols in the dylib export table and are directly callable.

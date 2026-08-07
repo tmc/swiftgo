@@ -146,9 +146,16 @@ the constant disappearing with no reason attached.
 
 ## 7. Open questions
 
+Answers below distinguish what resolved through `dlsym` after `dlopen` of
+`libswiftCore.dylib` from what did not. A symbol that does not resolve is not a
+design choice to be made later; it is a route that is closed.
+
 1. Is there an executor entry point callable from a non-Swift thread, or does
    driving one require compiled Swift?
-   **Status**: *Deferred / Unimplemented*. `swift_task_enqueue` and `swift_job_run` exist in `libswiftCore`, but driving continuations directly without compiled Swift shims is unbuilt and deferred.
+   **Status**: *Reachable, unbuilt*. `swift_task_enqueue`, `swift_job_run`,
+   `swift_task_create`, `swift_continuation_init` and
+   `swift_continuation_resume` all resolve. Driving continuations from Go is
+   unbuilt, but it is unbuilt rather than unreachable.
 2. Does the task register carry the context for all async entry points, or only
    the direct form?
    **Status**: *Swift Concurrency ABI Spec / Unimplemented in swiftcall*. `x22` carries the `AsyncTask` context pointer for async function entry points under the Swift async ABI, but `swiftcall` assembly does not touch `x22`.
@@ -158,7 +165,21 @@ the constant disappearing with no reason attached.
    **Status**: *Swift Compiler Design*. Completion handlers are synthesized only for `@objc async` declarations. Pure Swift async declarations emit only async frame entry points.
 4. Can a Go thread be made to look enough like a Swift executor thread to be
    safe, or does the runtime require thread-local state Go cannot supply?
-   **Status**: *Architecture Hazard*. Swift executors require Swift runtime TLS context. Invoking Swift async functions directly on arbitrary Go goroutines risks executor invariant crashes.
+   **Status**: *Closed route, and this is the wall*. The current task is
+   thread-local: `swift_task_getCurrent` and `swift_task_switch` both resolve
+   and read it. Nothing writes it from outside. `swift_task_setCurrent`,
+   `_swift_task_setCurrent`, `swift_task_clearCurrent` and
+   `_swift_task_clearCurrent` do not resolve under any spelling tried, so the
+   thread-local task cannot be set, saved, or restored from Go.
+
+   This is the difference between a policy and a fact. A design may decline to
+   swap task state; this one cannot. The only remaining lever over thread
+   identity is `runtime.LockOSThread`, which keeps a goroutine on one thread
+   for the duration of a call and so keeps whatever task state that thread has.
+   It is necessary and it is not obviously sufficient: it says nothing about
+   what happens when the Swift side suspends and resumes on an executor thread
+   the runtime chose, which is the case async exists for. A2 should not be
+   attempted until that gap is measured rather than assumed away.
 5. How does actor reentrancy interact with a Go caller blocked waiting for
    completion — is deadlock possible, and is it detectable?
    **Status**: *Architecture Risk*. Blocking a Go goroutine on a channel waiting for an async Swift callback running on a single-threaded actor can deadlock.
