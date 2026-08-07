@@ -37,9 +37,23 @@ func NewManagedValue(t Type) (*ManagedValue, error) {
 	if layout.Stride == 0 {
 		return nil, errors.New("zero stride type")
 	}
-	// Allocate stride-sized buffer as required by Swift ABI memory layout.
-	buf := make([]byte, layout.Stride)
-	ptr := unsafe.Pointer(&buf[0])
+	// The buffer is stride-sized, not size-sized: stride includes the tail
+	// padding a following element would need, and Swift may write it.
+	//
+	// Alignment is the type's, not Go's. Go guarantees only enough
+	// alignment for the element type, which for a byte slice is one, and
+	// in practice gives eight; a type whose value witness table asks for
+	// sixteen -- SIMD16<UInt8>, for one -- would be written to a misaligned
+	// address. Over-allocate by align-1 and start at the first aligned
+	// offset inside the slice, keeping the whole slice referenced so the
+	// interior pointer stays alive.
+	align := layout.Alignment
+	if align == 0 {
+		align = 1
+	}
+	buf := make([]byte, layout.Stride+align-1)
+	off := (align - uintptr(unsafe.Pointer(&buf[0]))%align) % align
+	ptr := unsafe.Pointer(&buf[off])
 
 	mv := &ManagedValue{
 		typ: t,

@@ -110,3 +110,40 @@ func TestManagedValueDestroyIsGuarded(t *testing.T) {
 	// destroy the contract exists to prevent; a test may not perform it to
 	// reach the case it wants.
 }
+
+// TestManagedValueAlignment allocates over-aligned types and asserts the
+// buffer honours the value witness table's alignment rather than Go's.
+//
+// This test does not currently distinguish the aligned allocation from a
+// plain make([]byte, stride): reverting to the plain one leaves it passing.
+// Go guarantees only eight-byte alignment, but its size classes happen to
+// satisfy sixteen for every stride these types land in, and sixteen is the
+// largest alignment any measured Swift type asks for on arm64. The test is
+// here to catch the case where that stops being true -- a wider vector type,
+// a different allocator, another platform -- not because it proves the fix
+// today.
+func TestManagedValueAlignment(t *testing.T) {
+	rt := open(t)
+	for _, mangled := range []string{"s6SIMD16Vys5UInt8VG", "SS", "Si"} {
+		typ, err := rt.TypeByMangledName(mangled)
+		if err != nil {
+			t.Fatalf("TypeByMangledName(%q): %v", mangled, err)
+		}
+		align := typ.Layout().Alignment
+		// Many rounds: a single allocation can land on an aligned
+		// address by luck, so one round proves nothing.
+		for i := 0; i < 64; i++ {
+			mv, err := swiftruntime.NewManagedValue(typ)
+			if err != nil {
+				t.Fatalf("NewManagedValue(%q): %v", mangled, err)
+			}
+			if got := uintptr(mv.Pointer()) % align; got != 0 {
+				t.Fatalf("%s round %d: pointer %#x is %d past a %d-byte boundary",
+					mangled, i, uintptr(mv.Pointer()), got, align)
+			}
+			if err := mv.Destroy(); err != nil {
+				t.Fatalf("Destroy: %v", err)
+			}
+		}
+	}
+}
