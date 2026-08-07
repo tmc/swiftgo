@@ -363,6 +363,12 @@ func TestP1GateLayout(t *testing.T) {
 		{"SiSg", "Swift.Optional<Swift.Int>", 9, 8, 16, true},
 		{"Si_Sdt", "(Swift.Int, Swift.Double)", 16, 8, 16, true},
 		{"10Foundation4DataV", "Foundation.Data", 16, 8, 16, false},
+		// A 64-byte tuple exceeds the three-word inline buffer, so its
+		// flags word has IsNonInline set while IsNonBitwiseTakable is
+		// clear. Every smaller type above leaves both clear, which is
+		// why they cannot tell the two bits apart: reading the wrong
+		// one still reports bitwise-takable for all of them.
+		{"SS_SSSSSSt", "(Swift.String, Swift.String, Swift.String, Swift.String)", 64, 8, 64, false},
 	}
 
 	for _, tt := range tests {
