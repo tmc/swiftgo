@@ -360,3 +360,37 @@ public func swiftstringxMakeLong(_ repeats: Int) -> String {
 public func swiftstringxMakeBridged() -> String {
     return NSString(string: "bridged-café\u{1F600}-string-long-enough") as String
 }
+
+// swifterrorxNative throws a native Swift error value (a struct, not an
+// NSError) so that a caller can exercise the non-pure-NSError branch of
+// swift_getErrorValue. The value is a single Int at offset 0 of the box's
+// tail-allocated payload, which makes the returned value pointer checkable.
+public struct SwifterrorxNativeError: Error, CustomStringConvertible {
+    public let code: Int
+    public init(code: Int) { self.code = code }
+    public var description: String { "SwifterrorxNativeError(code: \(code))" }
+}
+
+public func swifterrorxNative(_ code: Int) throws -> Int {
+    if code != 0 {
+        throw SwifterrorxNativeError(code: code)
+    }
+    return code
+}
+
+// swifterrorxLocalized throws a native Swift error that also conforms to
+// LocalizedError, so that a caller can tell whether a description path it
+// found reaches the LocalizedError conformance or only the default
+// domain/code rendering.
+public struct SwifterrorxLocalizedError: Error, LocalizedError {
+    public let code: Int
+    public init(code: Int) { self.code = code }
+    public var errorDescription: String? { "swifterrorx failed with code \(code)" }
+}
+
+public func swifterrorxLocalized(_ code: Int) throws -> Int {
+    if code != 0 {
+        throw SwifterrorxLocalizedError(code: code)
+    }
+    return code
+}
