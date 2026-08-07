@@ -65,17 +65,22 @@ question A1 exists to settle is settled.
 
 That was proved in C, not in Go, and it is the beginning of the work rather
 than the end of it. Three things stand between it and a binding: delivering a
-result back to Go needs a completion mechanism, the task allocator's stack
-discipline was not right in the probe, and the Go scheduler migrates
-goroutines between threads while the current task is read from thread-local
-storage. The register story is smaller than this document assumed: there is
+result back to Go needs a completion mechanism, and the task allocator's stack
+discipline was not right in the probe. A third was listed here — that the Go
+scheduler migrates goroutines between threads while the current task lives in
+thread-local storage — and it has since been measured away; see section 7,
+question 4. The register story is smaller than this document assumed: there is
 exactly one extra register, x22, and no task or executor register. The current
-task comes from `swift_task_getCurrent`, which reads pthread TLS.
+task comes from `swift_task_getCurrent`, which reads pthread key 103.
 
 A2, blocking completion. Drive an async function to completion from a Go thread
 and read its result, without an adapter. Differentially verify against the same
-call from Swift. Still open: the C probe is not a Go caller, and the thread
-migration problem above lands squarely here.
+call from Swift. Still open, but not for the reason this document long
+assumed. Thread migration is not the obstacle — see section 7, question 4. The
+obstacle is that a suspending callee returns nothing to its caller and delivers
+its result on a thread Go did not create, so A2 needs a way to be signalled
+from such a thread. That is the callback tier's problem, which makes A2
+dependent on it rather than on anything in this document.
 
 A3, executor hop. Enter an actor's serial executor and invoke an isolated
 method. Assert mutual exclusion by calling concurrently from several goroutines
@@ -152,10 +157,18 @@ design choice to be made later; it is a route that is closed.
 
 1. Is there an executor entry point callable from a non-Swift thread, or does
    driving one require compiled Swift?
-   **Status**: *Reachable, unbuilt*. `swift_task_enqueue`, `swift_job_run`,
-   `swift_task_create`, `swift_continuation_init` and
-   `swift_continuation_resume` all resolve. Driving continuations from Go is
-   unbuilt, but it is unbuilt rather than unreachable.
+   **Status**: *Reachable, unbuilt, and there are more entry points than
+   expected*. `swift_task_enqueue`, `swift_task_enqueueGlobal`,
+   `swift_job_run`, `swift_task_create`, `swift_continuation_init`,
+   `swift_continuation_await` and `swift_continuation_resume` all resolve. So
+   do two that bear directly on question 4: `swift_task_immediate`, whose
+   implementation runs a job inline on the calling thread when it is already
+   on the right executor (`Actor.cpp:2635`), and
+   `swift_task_donateThreadToGlobalExecutorUntil`, which is the shape a
+   thread-locked Go caller would want — the waiting thread serves as the
+   executor, so the resumption lands on it rather than on a pool thread.
+   Neither is measured. They are the two routes A2 should try, in that order
+   of increasing ambition.
 2. Does the task register carry the context for all async entry points, or only
    the direct form?
    **Status**: *Swift Concurrency ABI Spec / Unimplemented in swiftcall*. `x22` carries the `AsyncTask` context pointer for async function entry points under the Swift async ABI, but `swiftcall` assembly does not touch `x22`.
@@ -165,21 +178,42 @@ design choice to be made later; it is a route that is closed.
    **Status**: *Swift Compiler Design*. Completion handlers are synthesized only for `@objc async` declarations. Pure Swift async declarations emit only async frame entry points.
 4. Can a Go thread be made to look enough like a Swift executor thread to be
    safe, or does the runtime require thread-local state Go cannot supply?
-   **Status**: *Closed route, and this is the wall*. The current task is
-   thread-local: `swift_task_getCurrent` and `swift_task_switch` both resolve
-   and read it. Nothing writes it from outside. `swift_task_setCurrent`,
-   `_swift_task_setCurrent`, `swift_task_clearCurrent` and
-   `_swift_task_clearCurrent` do not resolve under any spelling tried, so the
-   thread-local task cannot be set, saved, or restored from Go.
+   **Status**: *Answered, and the answer is that this was the wrong worry.*
 
-   This is the difference between a policy and a fact. A design may decline to
-   swap task state; this one cannot. The only remaining lever over thread
-   identity is `runtime.LockOSThread`, which keeps a goroutine on one thread
-   for the duration of a call and so keeps whatever task state that thread has.
-   It is necessary and it is not obviously sufficient: it says nothing about
-   what happens when the Swift side suspends and resumes on an executor thread
-   the runtime chose, which is the case async exists for. A2 should not be
-   attempted until that gap is measured rather than assumed away.
+   An earlier revision of this entry called the thread-local task a wall,
+   because `_swift_task_setCurrent` does not resolve. That was wrong twice.
+
+   The function exists — `stdlib/public/Concurrency/Actor.cpp:314`, declared
+   in the internal `TaskPrivate.h` — and is simply not exported. But it is one
+   line over `ActiveTask::swap`, and `ActiveTask` is a thread-local at
+   `tls_key::concurrency_task`, which `Threading/Impl/Darwin.h` maps to
+   `__PTK_FRAMEWORK_SWIFT_KEY3`, a statically reserved pthread key: 103.
+   Measured from Swift calling into C, inside a task and outside one,
+   `pthread_getspecific(103)` and `swift_task_getCurrent()` agree in both
+   cases. `pthread_setspecific` is public. So the current task is readable and
+   writable from Go without any Swift export.
+
+   The second error was assuming a resuming thread needs to carry state at
+   all. It does not. `swift_job_run` establishes the whole context itself:
+   `ExecutorTrackingInfo::enterAndShadow` writes a stack-local tracker into
+   the executor key and saves whatever was there, and
+   `taskInvokeWithExclusionValue` does `ActiveTask::swap(task)` on entry,
+   unconditionally replacing whatever the thread held. A pool thread that has
+   never seen Swift is established the same way as one that has.
+
+   What this leaves is a different problem, and a smaller one.
+   `runtime.LockOSThread` protects the outbound leg, which is all it needs to
+   protect. On suspension, `swift_task_switch` clears the current task and
+   enqueues to libdispatch (`Actor.cpp:2619`), so the calling thread returns
+   immediately with nothing and the result arrives later on a pool thread.
+   Blocking completion is therefore a completion-signalling problem, not a
+   thread-identity one: something must reach Go from a thread Go did not
+   create. That is the callback tier, not this document.
+
+   One invariant to carry forward if a task is ever driven from Go: after the
+   funclet returns, the runtime asserts `ActiveTask::get() == nullptr`, on the
+   grounds that a task clears itself before suspending. It is an assert, so a
+   release build is silent when it does not hold.
 5. How does actor reentrancy interact with a Go caller blocked waiting for
    completion — is deadlock possible, and is it detectable?
    **Status**: *Architecture Risk*. Blocking a Go goroutine on a channel waiting for an async Swift callback running on a single-threaded actor can deadlock.
