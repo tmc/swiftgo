@@ -57,9 +57,25 @@ observe that it exists. If no callable entry point supports this without
 compiled Swift, async is needs-swift-shim and the effort stops here with a
 recorded answer.
 
+The recorded answer is that it does not stop here. An async function was
+called and its result observed from hand-written C and arm64 assembly, with no
+Swift on the call path: only `dlsym`, the exported `Tu` async function pointer,
+and public runtime entry points. So async is not needs-swift-shim, and the
+question A1 exists to settle is settled.
+
+That was proved in C, not in Go, and it is the beginning of the work rather
+than the end of it. Three things stand between it and a binding: delivering a
+result back to Go needs a completion mechanism, the task allocator's stack
+discipline was not right in the probe, and the Go scheduler migrates
+goroutines between threads while the current task is read from thread-local
+storage. The register story is smaller than this document assumed: there is
+exactly one extra register, x22, and no task or executor register. The current
+task comes from `swift_task_getCurrent`, which reads pthread TLS.
+
 A2, blocking completion. Drive an async function to completion from a Go thread
 and read its result, without an adapter. Differentially verify against the same
-call from Swift.
+call from Swift. Still open: the C probe is not a Go caller, and the thread
+migration problem above lands squarely here.
 
 A3, executor hop. Enter an actor's serial executor and invoke an isolated
 method. Assert mutual exclusion by calling concurrently from several goroutines
@@ -80,33 +96,53 @@ verdict and is not bound.
 
 ## 5. Interaction with callbacks
 
-Completion-handler APIs look like an escape hatch: a non-async function taking
-a callback, which the callback work may be able to bind. Two cautions.
+Completion-handler APIs looked like an escape hatch: a non-async function
+taking a callback, which the callback work may be able to bind. They are not.
+This has now been probed rather than assumed, and the answer is no.
 
-Many completion handlers on modern Apple APIs are the compiler-generated
-counterpart of an async declaration. Whether a callable symbol exists for the
-completion-handler form is a symbol-probe question and must be probed rather
-than assumed.
+The compiler emits a completion-handler entry point only for a declaration
+marked `@objc` on an NSObject subclass, and the symbol it emits is local:
+
+    0000000000000de8 t _$s11probeverify4ObjCC5fetchyS2iYaFTo
+
+Lowercase `t`. `dlsym` cannot find it; it is reachable only through the
+Objective-C runtime by selector. For an ordinary async declaration no such
+thunk exists at all. The native async function, by contrast, is global, as is
+its `Tu` async function pointer.
+
+The printed interface does not mention the completion-handler form either, so
+`Classify` has nothing to key on: it is invisible at the level swiftgo parses.
+Across this SDK, 78 arm64e interfaces contain `async` and 17 mention
+`completionHandler` anywhere, so the shape is not broadly available even where
+it exists.
+
+Reaching one would require `objc_msgSend` with a block argument, which means
+synthesising an Objective-C block from Go — a capability swiftgo does not have
+and which section 6 refuses. The native path needs none of that. The
+completion-handler route is strictly harder and strictly narrower, and is not
+worth pursuing.
 
 A completion handler is escaping by nature, so everything in Callbacks about
 registry retention, pool bounds, and recovering rather than panicking across
-the boundary applies.
-
-Where a completion-handler symbol does resolve, it is an ordinary callback
-binding and needs nothing in this document. That is the most likely near-term
-route to APIs that are otherwise async-only, and it is worth measuring during
-the interface-parsing phase.
+the boundary would apply to any future attempt.
 
 ## 6. Verdicts
 
     async              async declaration; no task or executor support
     actor-isolated     actor or global-actor isolated method
-    async-completion   a completion-handler counterpart resolves; bind it as a
-                       callback
+    async-completion   declared, never assigned, and now known to be
+                       unreachable; see section 5
 
 Separating the second from the first matters for the coverage report. They have
 different unblock paths, and conflating them hides which one a framework
 actually needs.
+
+`async-completion` was declared for a path that does not exist. The thunk is
+local, the interface does not print it, and reaching it would need an
+Objective-C block synthesised from Go. Nothing will ever assign it, so it
+should be deleted rather than left standing as work that looks pending. It is
+kept for the moment only so that this record explains why it went, rather than
+the constant disappearing with no reason attached.
 
 ## 7. Open questions
 
