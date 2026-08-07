@@ -9,7 +9,7 @@ import (
 )
 
 var _ = dl.Dlopen
-var _ = swiftcall.CallSelf
+var _ = swiftcall.Call
 var _ = swiftruntime.ExtractError
 var _ unsafe.Pointer
 

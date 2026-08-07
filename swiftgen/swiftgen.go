@@ -29,7 +29,7 @@ func (g *Generator) Generate() (map[string][]byte, error) {
 	buf.WriteString(")\n\n")
 
 	// Keep unused imports happy for the dummy generation
-	buf.WriteString("var _ = swiftcall.CallSelf\n")
+	buf.WriteString("var _ = swiftcall.Call\n")
 	buf.WriteString("var _ = swiftruntime.ExtractError\n")
 	buf.WriteString("var _ unsafe.Pointer\n\n")
 
