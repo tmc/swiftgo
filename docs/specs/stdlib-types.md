@@ -27,10 +27,10 @@ The same reasoning applies to Array, and variadics are a special case of Array.
     type                    representation                       status
     String                  two words, discriminated between     small inline executed;
                             small, buffered and bridged forms    large heap extraction gap
-    Array                   one word to a reference-counted      unmeasured
-                            buffer with a header
-    variadic parameter      Swift builds an Array at the call    inlined array construction
-                            site                                 gap; manual SwiftArray required
+    Array                   one word to a reference-counted      construction unmeasured;
+                            buffer with a header                 header and elements read
+    variadic parameter      Swift builds an Array at the call    unmeasured; construction
+                            site                                 inlined into the caller
     Optional                extra inhabitants where available;   executed for scalar &
                             see ABI shapes                       class payload pointer
     integers and floats     trivial, direct                      executed
@@ -182,7 +182,21 @@ are not well-formed returns an error rather than a substituted value.
    fact about one OS build, not an ABI guarantee; see Reachability, question 1.
 2. The same for Array: is there a callable entry point, or does construction
    require the runtime's object allocator plus array metadata?
-   **Status**: *Measured & Proven in swiftarray*. Array construction uses `swift_allocObject` with Array metadata descriptors and element Value Witness Tables.
+   **Status**: *Unmeasured. Reading a Swift-created Array is measured.*
+   `swiftarray` reads the buffer of an `Array<Int>` that Swift built: the
+   32-byte header — metadata pointer, refcount word, count, capacity shifted
+   left one bit over the bridging flag — and the elements laid out after it,
+   checked against a native fixture on macOS arm64. It answers where the
+   elements are, not how to make a buffer.
+
+   No entry point has been called and no allocator has been invoked. Earlier
+   revisions of this document claimed construction went through
+   `swift_allocObject` with Array metadata descriptors and element value
+   witness tables. `swiftarray` contains no such call. The question stands as
+   asked: whether a callable entry point exists, or whether construction needs
+   the runtime's object allocator plus array metadata, is unknown.
+
+   T4 settles it.
 3. Does the small-string representation differ across OS versions in a way that
    would break a binding generated on one and run on another?
    **Status**: *Measured & Proven in swiftstring*. The small-string representation
@@ -208,7 +222,11 @@ are not well-formed returns an error rather than a substituted value.
    1, and holding the storage alive across the call. Neither is measured.
 5. For variadics, is the Array construction observable at the ABI, or does the
    compiler inline it into the caller?
-   **Status**: *Swift ABI Spec / Implementation Gap*. Swift variadic parameters inline Array construction into the caller. `swiftgo` bindings must construct a `SwiftArray` and pass it directly.
+   **Status**: *Swift ABI Spec / Unmeasured*. Swift variadic parameters inline
+   Array construction into the caller, so there is no call-site symbol to
+   reuse. A binding must therefore build the Array itself and pass the one
+   word. Nothing in the tree does that yet; see question 2. Until T4 runs,
+   variadics are refused as unmeasured.
 
 Question 5 is the highest-value one. If variadic array construction is inlined
 into the caller, no symbol exists to call and variadics become

@@ -39,8 +39,10 @@ pattern, by measurement.
                                                     stdlib initializers exist
                                                     but were never called
                                                     directly
-    Array and variadics       yes       unmeasured  Swift builds an Array;
-                                                    requires runtime allocation
+    Array and variadics       yes       unmeasured  the buffer header and
+                                                    elements of a Swift-built
+                                                    Array are read; building
+                                                    one was never attempted
     async                     yes       no, in v1   direct entry needs the task
                               blocking              context in x22 and an
                                                     executor
@@ -67,7 +69,8 @@ The unmeasured verdict means plausibly reachable, with nobody having proven it.
 It carries a pointer to the open question that would settle it.
 
 Never emit needs-swift-shim where unmeasured is honest. The String and Array
-rows above are unmeasured: the stdlib symbols exist, and no one has tried.
+rows above are unmeasured. For String the stdlib symbols are known to exist and
+nobody has called them. For Array no entry point has been looked for.
 
 ## 4. Why this changes the coverage report
 
@@ -132,7 +135,20 @@ unmeasured, naming this document.
    successful lookup as stability.
 2. Can a Swift Array be constructed through the runtime's object allocator plus
    array metadata, or does it require a stdlib entry point?
-   **Status**: *Measured & Proven*. Swift Array buffer allocation is driven via `swift_allocObject` using standard `ArrayBuffer` type metadata descriptors and element value witness tables (proven in `swiftarray`).
+   **Status**: *Unmeasured. Reading a Swift-created Array is measured.*
+   `swiftarray` reads an `Array<Int>` that Swift built: the 32-byte buffer
+   header — metadata pointer, refcount word, count, capacity shifted left one
+   bit over the bridging flag — and the elements that follow it, verified
+   against a native `makeIntArray` fixture on macOS arm64. That is the layout
+   half of the problem, and it is a read.
+
+   Construction is not measured. `swiftarray` calls no allocator; it names no
+   metadata descriptor and no value witness table. Earlier revisions of this
+   document claimed Array buffers were allocated through `swift_allocObject`
+   with `ArrayBuffer` metadata and element value witness tables. Nothing in the
+   tree does that, and no measurement supports it.
+
+   R3 settles it. Until it runs, Array construction is unmeasured.
 3. Does calling an allocating initializer directly require any retain the
    adapter was performing implicitly?
    **Status**: *Measured & Proven*. Swift allocating initializers (`__allocating_init`) return a fresh instance with a reference count of +1 initialized. No extra retain is needed.

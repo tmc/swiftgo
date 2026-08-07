@@ -1,4 +1,9 @@
-// Package swiftarray provides helpers for handling Swift Array<T> storage buffers and headers.
+// Package swiftarray reads the storage buffer of a Swift Array<T>: its header
+// and the elements laid out after it.
+//
+// It does not construct an Array. Nothing here allocates a buffer, and the
+// package calls no runtime allocator. Every function takes a buffer Swift
+// already built and whose lifetime the caller manages.
 package swiftarray
 
 import (
@@ -32,12 +37,14 @@ func (h Header) BridgedVerbatim() bool {
 	return h.CapacityAndFlags&1 != 0
 }
 
-// ElementPointer returns a pointer to the element at index i in buffer ptr.
+// ElementPointer returns a pointer to the element at index i, given a pointer
+// to the first element. Elements begin one Header past the buffer pointer.
 func ElementPointer(dataPtr unsafe.Pointer, index int, elementStride uintptr) unsafe.Pointer {
 	return unsafe.Add(dataPtr, uintptr(index)*elementStride)
 }
 
-// ReadHeader extracts count and capacity from a Swift Array buffer pointer.
+// ReadHeader reads the header of a Swift Array buffer. The buffer must be one
+// Swift allocated, kept alive by a reference the caller holds.
 func ReadHeader(arrayBufferPointer unsafe.Pointer) (Header, error) {
 	if arrayBufferPointer == nil {
 		return Header{}, errors.New("nil array buffer pointer")
