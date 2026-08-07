@@ -1,9 +1,12 @@
 //go:build darwin
 
 // Package objcblock holds the measurement behind the block tier of the
-// callbacks specification. It has no non-test code on purpose: swiftgo
-// refuses block-shaped callbacks, and this package exists to establish what
-// building one would require rather than to build one.
+// callbacks specification. swiftgo refuses block-shaped callbacks, and this
+// package exists to establish what building one would require rather than to
+// build one. Its non-test files hold only the scaffolding a measurement needs
+// and cannot have in a test file: cgo is not permitted in _test.go, and the
+// synthesised block in synth_darwin.go needs both a C literal and the
+// //export entry points in helper_darwin.go.
 //
 // The layout of an Objective-C block is not in any header this SDK ships.
 // Block.h declares only Block_copy and Block_release; Block_private.h, which
