@@ -394,3 +394,50 @@ public func swifterrorxLocalized(_ code: Int) throws -> Int {
     }
     return code
 }
+
+// MARK: - Witness table requirement indices (swiftwitnessx)
+//
+// The swiftwitnessx prefix marks declarations that exist so a caller can
+// compute a protocol requirement's index in a witness table at run time, by
+// subtracting the protocol's requirements base descriptor (`TL`) from a
+// requirement's method descriptor (`Tq`). Three requirements are needed
+// because an off-by-one or a wrong stride is invisible with only one, and each
+// returns a distinct constant so that reading the wrong slot is a wrong number
+// rather than a plausible one.
+
+public protocol SwiftwitnessxThree {
+    func first() -> Int
+    func second() -> Int
+    func third() -> Int
+}
+
+// SwiftwitnessxImpl carries a stored base so that a witness called with the
+// wrong self returns a wrong number rather than a correct constant. A witness
+// that ignored self entirely could not tell a right self from a wrong one.
+public struct SwiftwitnessxImpl: SwiftwitnessxThree {
+    public var base: Int
+    public init(base: Int) { self.base = base }
+    public func first() -> Int { return base + 111 }
+    public func second() -> Int { return base + 222 }
+    public func third() -> Int { return base + 333 }
+}
+
+// SwiftwitnessxTwo is a second protocol, conformed to by the same type, so
+// that a formula that happens to work for one protocol's layout is checked
+// against another. Its requirement order is deliberately not alphabetical.
+public protocol SwiftwitnessxTwo {
+    func zeta() -> Int
+    func alpha() -> Int
+}
+
+extension SwiftwitnessxImpl: SwiftwitnessxTwo {
+    public func zeta() -> Int { return base + 44 }
+    public func alpha() -> Int { return base + 55 }
+}
+
+// swiftwitnessxCallThree calls each requirement through the existential, so
+// Swift's own witness dispatch produces the numbers a Go-computed index must
+// reproduce.
+public func swiftwitnessxCallThree(_ v: SwiftwitnessxThree) -> (Int, Int, Int) {
+    return (v.first(), v.second(), v.third())
+}
