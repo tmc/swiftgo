@@ -44,6 +44,9 @@ const (
 	VerdictCallbackSwift      Verdict = "callback-swift"
 	VerdictCallbackEscaping   Verdict = "callback-escaping"
 	VerdictClosureReturn      Verdict = "closure-return"
+	VerdictThrowsUnmeasured   Verdict = "throws-unmeasured"
+	VerdictMutatingSelf       Verdict = "mutating-self"
+	VerdictMetatypeSelf       Verdict = "metatype-self"
 )
 
 // ScopeKind names the lexical scope enclosing a declaration. A declaration's
@@ -175,15 +178,20 @@ func Parse(r io.Reader, module string) ([]Decl, error) {
 			Attributes: currentAttributes,
 		}
 
-		if strings.Contains(line, "static ") {
-			d.IsStatic = true
-		}
-		if strings.Contains(line, "mutating ") {
-			d.IsMutating = true
-		}
-		if strings.Contains(line, "throws") {
-			d.IsThrows = true
-		}
+		// keywordIndex rather than Contains, so that "nonmutating set"
+		// does not read as mutating and a type named Statics does not
+		// read as static. These flags refuse declarations, so a false
+		// positive is a binding silently withheld.
+		//
+		// "throws" still over-matches in one direction that is left
+		// alone: a non-throwing function taking a throwing closure, as
+		// in "func map(_ t: (Int) throws -> Int)", reads as throwing.
+		// That refuses a declaration whose closure parameter the
+		// callback tier has not measured either, so the answer is the
+		// same one by a coarser route.
+		d.IsStatic = keywordIndex(line, "static ") != -1
+		d.IsMutating = keywordIndex(line, "mutating ") != -1
+		d.IsThrows = keywordIndex(line, "throws") != -1 || keywordIndex(line, "rethrows") != -1
 
 		if kind == KindFunc {
 			idx := strings.Index(line, "func ")
@@ -475,8 +483,11 @@ func headerFrame(line string) scopeFrame {
 	return frame
 }
 
-// keywordIndex finds word in line at an identifier boundary, so that "AnyClass"
-// does not contain the keyword "class".
+// keywordIndex finds word in line at identifier boundaries on both sides, so
+// that "AnyClass" does not contain the keyword "class " and "rethrowsCount"
+// does not contain "rethrows". The trailing check matters only for a word not
+// already ending in a separator; the scope keywords carry a trailing space and
+// are unaffected by it.
 func keywordIndex(line, word string) int {
 	for i := 0; ; {
 		j := strings.Index(line[i:], word)
@@ -484,7 +495,10 @@ func keywordIndex(line, word string) int {
 			return -1
 		}
 		j += i
-		if j == 0 || !isIdentByte(line[j-1]) {
+		end := j + len(word)
+		leadOK := j == 0 || !isIdentByte(line[j-1])
+		tailOK := !isIdentByte(word[len(word)-1]) || end == len(line) || !isIdentByte(line[end])
+		if leadOK && tailOK {
 			return j
 		}
 		i = j + 1
@@ -598,6 +612,46 @@ func Classify(d *Decl, handle uintptr) {
 	// the same fix will serve both; its parent is at least unambiguous, so
 	// it is left as it was rather than changed by a pass that did not
 	// measure it. It remains the largest known overclaim in this file.
+
+	// Three flags Parse has recorded since it was written and nothing has
+	// ever read. Each names a convention the direct path does not
+	// implement, so each was reaching VerdictDirect: not a missing binding
+	// but a wrong one, latent only because the generator still emits
+	// comments. They are separate verdicts because they have separate
+	// unblock paths.
+	if d.IsThrows {
+		// The error register itself is measured: swiftcall.Call returns
+		// x21, and a throwing fixture sets it while the call before and
+		// after leave it zero. What is not measured is anything a
+		// binding would do with the value. swiftruntime.SwiftError
+		// carries the pointer and prints its address; extracting a
+		// message means reading an existential through its error
+		// conformance, which is the witness-dispatch problem. The error
+		// also arrives at +1 and must be released on every path,
+		// including the one where Go's caller drops it.
+		d.Verdict = VerdictThrowsUnmeasured
+		d.Reason = "throwing declaration; x21 is read but no error is extracted or released"
+		return
+	}
+	if d.IsMutating {
+		// A mutating method takes self inout: the self register holds a
+		// pointer to the receiver's storage that the callee writes
+		// through, not a value. Nothing here establishes where that
+		// storage lives, that it outlives the call, or that Go's copy of
+		// the value is refreshed afterwards.
+		d.Verdict = VerdictMutatingSelf
+		d.Reason = "mutating method; self is inout and its storage is unmeasured"
+		return
+	}
+	if d.IsStatic {
+		// The self register carries type metadata rather than a
+		// receiver. Obtaining it means calling the type's metadata
+		// accessor, which swiftmangle can name but no measurement has
+		// called for this purpose.
+		d.Verdict = VerdictMetatypeSelf
+		d.Reason = "static method; self is type metadata, which is not obtained"
+		return
+	}
 
 	if len(d.Params) > 7 {
 		d.Verdict = VerdictUnsupportedShape

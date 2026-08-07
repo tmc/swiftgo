@@ -61,9 +61,49 @@ func TestCorpus(t *testing.T) {
 			want:     VerdictDirect,
 		},
 		{
-			name:     "throwsIsReachable",
+			// This case wanted VerdictDirect, on the reasoning that a
+			// throwing function is called the same way a non-throwing
+			// one is. It is, and the answer was still wrong: the call
+			// returns an error in x21 that no binding extracts and
+			// nothing releases, so "direct" claimed a binding that
+			// would drop and leak every thrown error.
+			name:     "throwsIsRefused",
 			module:   "System",
 			input:    "public func encode(to encoder: any Swift.Encoder) throws",
+			wantDecl: true,
+			want:     VerdictThrowsUnmeasured,
+		},
+		{
+			// rethrows is throwing for this purpose: it throws when
+			// its argument does, so the error register is live.
+			name:     "rethrowsIsRefused",
+			module:   "Swift",
+			input:    "public func withLock(_ body: () -> Swift.Int) rethrows -> Swift.Int",
+			wantDecl: true,
+			want:     VerdictThrowsUnmeasured,
+		},
+		{
+			name:     "mutatingIsRefused",
+			module:   "System",
+			input:    "public mutating func removeLast() -> Swift.Int",
+			wantDecl: true,
+			want:     VerdictMutatingSelf,
+		},
+		{
+			name:     "staticIsRefused",
+			module:   "System",
+			input:    "public static func makeDefault() -> Swift.Int",
+			wantDecl: true,
+			want:     VerdictMetatypeSelf,
+		},
+		{
+			// The flags refuse, so a false positive withholds a
+			// binding silently. A declaration named for one of the
+			// keywords must not trip it: Contains would have read
+			// "staticSize" as static.
+			name:     "keywordInsideNameIsNotAFlag",
+			module:   "System",
+			input:    "public func staticSize(rethrowsCount x: Swift.Int) -> Swift.Int",
 			wantDecl: true,
 			want:     VerdictDirect,
 		},

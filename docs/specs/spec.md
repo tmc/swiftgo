@@ -304,10 +304,26 @@ generated source so a reader can see why something is missing.
     actor-isolated      actor or global-actor isolated; see Concurrency
     async-completion    completion-handler counterpart resolves; bind it as a
                         callback
+    throws-unmeasured   throwing declaration; the error register is read but
+                        no error is extracted from it or released
+    mutating-self       mutating method; self is inout and its storage is
+                        unmeasured
+    metatype-self       static method; self is type metadata, which nothing
+                        obtains
     unsupported-type    a parameter or result we cannot represent
     unsupported-shape   stack arguments or another unmeasured shape
     needs-swift-shim    reachable only by compiling Swift; see Reachability
     unmeasured          plausibly reachable; nobody has proven it
+
+The last three were added after the flags behind them were found parsed and
+never read, which left every throwing, mutating and static declaration
+classified direct. The stub line above claims x21, and that claim is narrower
+than it reads: `swiftcall.Call` returns the register, and a fixture confirms it
+is set on a throwing call and zero on the calls either side, but nothing turns
+the pointer into a Go error or releases it, and it arrives at +1. Reading a
+thrown error's message means reading an existential through its conformance,
+which is the witness-dispatch problem under another name. So a throwing
+declaration is refused ahead of the stub tier rather than by it.
 
 The symbol probe is the gate of record, with an asymmetry that follows from
 §3.2: failure to resolve is conclusive evidence a declaration is unbindable,
