@@ -260,11 +260,17 @@ lifetime; specialize decides whether a generic has a symbol at all.
 
 Turns a declaration into the mangled symbol to look up, and back.
 
-The reverse direction comes free from the runtime's demangler, which gives a
-cheap and strong self-check: mangle, demangle the result, compare against the
-declaration. A mismatch is a mangler bug caught without running anything.
+The reverse direction comes free from the runtime's demangler: mangle,
+demangle the result, compare against the declaration. This is a syntax check,
+not a correctness check. The demangler discards the nominal kind, so
+$s6CoreML7MLModelVMa and $s6CoreML7MLModelCMa both demangle to "type metadata
+accessor for CoreML.MLModel". A symbol can round-trip and still fail dlsym.
 
-Mangling is the highest-risk mechanical component. Build it against a corpus:
+Nominal kind is a parameter, taken from the declaration: struct V, class C,
+enum O. Getting it wrong is invisible to the round trip and fatal at lookup.
+
+Mangling is the highest-risk mechanical component. The compiled probe corpus is
+the half with teeth. Build it against a corpus:
 compile probe sources that reference declarations, read the undefined symbols
 out of the resulting object, and use those as golden tests. This method also
 sidesteps the shared cache, because the caller is an ordinary local file even
@@ -376,8 +382,11 @@ structs are exploded into argument registers and a missing self register
 returns the right answer by coincidence. Include a negative test asserting the
 naive call returns something wrong, so the harness proves it can tell.
 
-P3, swiftmangle. Gate: round-trip through the demangler for every declaration
-in three frameworks, plus golden symbols from a probe corpus. This phase also
+P3, swiftmangle. Gate: golden symbols from a probe corpus, and every mangling
+resolved against a real image with dlsym. Round-tripping through the demangler
+is a syntax check only; it discards the nominal kind, so it passes on a symbol
+that does not exist. Run it for every declaration in three frameworks, but do
+not count it as the gate. This phase also
 classifies each resolved symbol by entry kind; a declaration whose entry kind is
 unknown is refused rather than assumed direct. See Dispatch.
 
