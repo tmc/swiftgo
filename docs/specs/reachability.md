@@ -39,10 +39,13 @@ pattern, by measurement.
                                                     stdlib initializers exist
                                                     but were never called
                                                     directly
-    Array and variadics       yes       unmeasured  the buffer header and
-                                                    elements of a Swift-built
-                                                    Array are read; building
-                                                    one was never attempted
+    Array                     yes       yes         header and elements read,
+                                                    and built through the
+                                                    stdlib's array-literal
+                                                    intrinsic; see question 2
+    variadics                 yes       unmeasured  an Array can be built, but
+                                                    no call has passed one to a
+                                                    variadic declaration
     async                     yes       no, in v1   direct entry needs the task
                               blocking              context in x22 and an
                                                     executor
@@ -102,10 +105,16 @@ the String row from unmeasured to needs-swift-shim, which is a legitimate
 outcome and must be recorded as such.
 
 R3, Array construction without an adapter. As R2, for a variadic or
-Array-taking declaration.
+Array-taking declaration. The Array-taking half has run and passed: see
+question 2 below. `swiftarray.Allocator` builds an Array from Go and Swift
+functions read their own count and elements out of it, so no shim is needed.
+The variadic half has not: nothing has yet passed such an Array to a variadic
+declaration.
 
-Until R2 and R3 run, generated bindings refuse String and Array parameters as
-unmeasured, naming this document.
+Until R2 and the variadic half of R3 run, generated bindings refuse String,
+Array and variadic parameters as unmeasured, naming this document. For Array
+that refusal is now a policy choice rather than a gap; see stdlib-types.md
+section 3.
 
 ## 6. Open questions
 
@@ -132,23 +141,67 @@ unmeasured, naming this document.
    All three resolve at run time, measured by `dlsym` against the live process
    on macOS arm64. That is the only sense in which they are "exported": the
    symbol is findable, not that anything guarantees it stays. Do not read the
-   successful lookup as stability.
+   successful lookup as stability. The `swift_stringFromUTF8` name resolves to
+   nothing, and the one C-ABI symbol nearby,
+   `swift_stdlib_NSStringFromUTF8`, allocates an NSString rather than a native
+   String.
+
+   `swiftstring` calls `_tryFromUTF8` and reads Strings back through the getter
+   for `String.utf8CString`. Both are measured by disassembling Swift callers
+   and then by calling them: see Stdlib types, questions 1 and 4, and gates T1,
+   T2, T3, T6, T7 and T8. Because the entry point is SPI rather than public
+   ABI, a future OS that drops the symbol turns the large-string path back into
+   a reported error at load time, not into a silent wrong answer.
 2. Can a Swift Array be constructed through the runtime's object allocator plus
    array metadata, or does it require a stdlib entry point?
-   **Status**: *Unmeasured. Reading a Swift-created Array is measured.*
-   `swiftarray` reads an `Array<Int>` that Swift built: the 32-byte buffer
-   header — metadata pointer, refcount word, count, capacity shifted left one
-   bit over the bridging flag — and the elements that follow it, verified
-   against a native `makeIntArray` fixture on macOS arm64. That is the layout
-   half of the problem, and it is a read.
+   **Status**: *Measured. Construction goes through a stdlib entry point, and
+   that entry point is reachable.*
 
-   Construction is not measured. `swiftarray` calls no allocator; it names no
-   metadata descriptor and no value witness table. Earlier revisions of this
-   document claimed Array buffers were allocated through `swift_allocObject`
-   with `ArrayBuffer` metadata and element value witness tables. Nothing in the
-   tree does that, and no measurement supports it.
+   Reading was measured first: `swiftarray` reads an `Array<Int>` that Swift
+   built — the 32-byte buffer header (metadata pointer, refcount word, count,
+   capacity shifted left one bit over the bridging flag) and the elements that
+   follow it — against a native `makeIntArray` fixture on macOS arm64.
 
-   R3 settles it. Until it runs, Array construction is unmeasured.
+   Construction is now measured too. `swiftarray.Allocator` calls
+
+       $ss27_allocateUninitializedArrayySayxG_BptBwlF
+
+   which is `_allocateUninitializedArray<Element>(_: Builtin.Word) ->
+   (Array<Element>, Builtin.RawPointer)` in
+   `stdlib/public/core/ArrayShared.swift`. The count goes in x0 and the
+   `Element` metadata in x1, and the two-word tuple comes back in x0 and x1:
+   the Array value at +1 and a pointer to uninitialized element storage, which
+   is the buffer pointer plus the 32-byte header.
+
+   The evidence that it is reachable, not merely declared:
+
+   - `dlsym` on `/usr/lib/swift/libswiftCore.dylib` resolves it. The
+     declaration is `@inlinable @inline(__always)`, so a Swift caller inlines
+     it and emits no call, but libswiftCore still exports the out-of-line body
+     for ABI stability. A `-Onone` Swift file containing an array literal
+     links against exactly this undefined symbol, confirmed with `nm -u`.
+   - Arrays built this way are handed back to Swift, which reads its own
+     `count` and elements from them: `swiftarrayxSumInts`,
+     `swiftarrayxCountAndFirst` and `swiftarrayxSumTrackerIDs` in the fixture.
+     A wrong header or a wrong element stride shows up as a wrong sum, not as
+     Go agreeing with itself.
+   - Ownership is measured, not assumed. Elements of an
+     `Array<SwiftarrayxTracker>` are stored at +1 and the Array is released
+     through `Array<Element>`'s own destroy witness; the class's live count
+     returns to its starting value, so the destroy releases each element and
+     not only the buffer.
+
+   The alternative the question asks about — `swift_allocObject` plus array
+   metadata by hand — was not taken and is not needed. It would require
+   deriving the `_ContiguousArrayStorage<Element>` metadata for the element
+   type, which is what `getContiguousArrayStorageType(for:)` does inside the
+   intrinsic and which is *not* separately exported: `dlsym` finds neither it
+   nor `Array._adoptStorage`, `_finalizeUninitializedArray`, or
+   `_deallocateUninitializedArray`. `swift_allocObject` itself does resolve,
+   but reaching it without the storage metadata buys nothing.
+
+   The reachability caveat of question 1 applies unchanged: a resolvable
+   symbol is a fact about one OS build, not a stability guarantee.
 3. Does calling an allocating initializer directly require any retain the
    adapter was performing implicitly?
    **Status**: *Measured & Proven*. Swift allocating initializers (`__allocating_init`) return a fresh instance with a reference count of +1 initialized. No extra retain is needed.

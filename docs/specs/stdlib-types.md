@@ -27,10 +27,11 @@ The same reasoning applies to Array, and variadics are a special case of Array.
     type                    representation                       status
     String                  two words, discriminated between     small inline executed;
                             small, buffered and bridged forms    large heap extraction gap
-    Array                   one word to a reference-counted      construction unmeasured;
-                            buffer with a header                 header and elements read
-    variadic parameter      Swift builds an Array at the call    unmeasured; construction
-                            site                                 inlined into the caller
+    Array                   one word to a reference-counted      header and elements read;
+                            buffer with a header                 construction executed
+    variadic parameter      Swift builds an Array at the call    unmeasured; the Array can
+                            site                                 be built, but no variadic
+                                                                 call has been made
     Optional                extra inhabitants where available;   executed for scalar &
                             see ABI shapes                       class payload pointer
     integers and floats     trivial, direct                      executed
@@ -47,6 +48,11 @@ Refuse, by name, with a pointer to this document:
     unmeasured: String parameter
     unmeasured: Array parameter
     unmeasured: variadic parameter
+
+An Array parameter now has a measured path — see question 2 in section 8 — so
+its refusal is a policy choice rather than a gap: nothing generates the
+allocate-fill-release sequence yet, and a binding that passed a half-built
+Array would be worse than one that refuses.
 
 A framework whose surface is mostly String-taking will report low coverage, and
 that number is correct. Do not inflate it by binding String as an opaque
@@ -121,38 +127,47 @@ representation choice.
 
 ## 7. Gates
 
-T1, String construction. Build a Swift String from a Go byte slice by calling
-stdlib symbols directly, pass it to a Swift function whose result depends on
-its contents, and differentially verify. Use a multi-byte UTF-8 fixture: a
-two-character, three-byte string distinguishes a correct String from a byte
-count.
+T1, String construction. **Passes**, `swiftstring.TestFromUTF8Native`. It
+builds Strings with `swiftstring.FromUTF8` and hands them to Swift's
+`swiftstringxUTF8Count` and `swiftstringxChecksum`. The checksum is what makes
+the gate worth passing: a count alone accepts a String whose bytes are wrong,
+and the multi-byte inputs catch a binding that truncates at a rune boundary.
 
-T2, small-string boundary. As T1, with a string short enough to be stored
-inline and one long enough to require a buffer. These are different
-representations, and a binding that works for one may corrupt the other.
+T2, small-string boundary. **Passes**, as part of T1: the input table runs the
+fifteen-byte inline maximum, the sixteen-byte first heap-backed size, and a
+hundred-thousand-byte string, so both representations are exercised.
 
-T3, String ownership. A large String constructed by Go and released in a loop,
-with a flat footprint. See Ownership.
+T3, String ownership. **Passes**, `swiftstring.TestLargeStringBalance`. It
+builds and releases half a million large Strings and asserts the resident set
+grows by at most four megabytes. Making `String.Release` a no-op grows it by
+about forty-seven, so the gate has teeth.
 
 T4, Array construction. As T1, for an Array parameter and for a variadic
 declaration.
 
 T5, negative control. Assert the generator refuses a String parameter until T1
 passes, naming it unmeasured. A generator that silently binds String as a
-pointer has failed.
+pointer has failed. T1 now passes, so the refusal is no longer forced by this
+gate; whether the generator should start binding String is a separate decision,
+and until it is taken the refusal stands and is not a lie.
 
-T6, String extraction. Read the UTF-8 bytes of a String returned from Swift into
-Go storage, for a small-form and for a buffered-form value, and compare against
-the same string produced by Swift. Assert the Go copy survives releasing the
-Swift value; a test that reads the bytes and never releases will pass while
-aliasing.
+T6, String extraction. **Passes**, `swiftstring.TestGoStringNative`. It reads a
+heap-backed String and an NSString-backed one that Swift returned, releasing
+each before comparing, so an extraction that aliased the storage rather than
+copying out of it fails. The bridged case is the one that separates asking the
+standard library from dereferencing the object word.
 
-T7, extraction balance. Return and release many Strings in a loop with a flat
-footprint. This is the only gate that sees a wrong ownership assumption on a
-returned value, since the extracted text is correct either way.
+T7, extraction balance. **Passes**, `swiftstring.TestExtractionBalance`. It
+returns and reads two hundred thousand Strings under the same footprint
+assertion as T3. Dropping the release of the intermediate `utf8CString` buffer
+grows the resident set by about thirty-nine megabytes.
 
-T8, invalid input policy. Assert that constructing a String from Go bytes that
-are not well-formed returns an error rather than a substituted value.
+T8, invalid input policy. **Passes**, `swiftstring.TestInvalidUTF8`.
+`FromUTF8` validates in Go before it allocates anything, so ill-formed input
+never reaches Swift. The standard library is asked through
+`String._tryFromUTF8`, which returns nil rather than repairing, so the second
+line of defence agrees with the first; `String._fromUTF8Repairing`, which does
+substitute replacement characters, is deliberately not used.
 
 ## 8. Open questions
 
@@ -182,21 +197,34 @@ are not well-formed returns an error rather than a substituted value.
    fact about one OS build, not an ABI guarantee; see Reachability, question 1.
 2. The same for Array: is there a callable entry point, or does construction
    require the runtime's object allocator plus array metadata?
-   **Status**: *Unmeasured. Reading a Swift-created Array is measured.*
-   `swiftarray` reads the buffer of an `Array<Int>` that Swift built: the
-   32-byte header — metadata pointer, refcount word, count, capacity shifted
-   left one bit over the bridging flag — and the elements laid out after it,
-   checked against a native fixture on macOS arm64. It answers where the
-   elements are, not how to make a buffer.
+   **Status**: *Measured. There is a callable entry point.*
 
-   No entry point has been called and no allocator has been invoked. Earlier
-   revisions of this document claimed construction went through
-   `swift_allocObject` with Array metadata descriptors and element value
-   witness tables. `swiftarray` contains no such call. The question stands as
-   asked: whether a callable entry point exists, or whether construction needs
-   the runtime's object allocator plus array metadata, is unknown.
+   Reading was measured first: `swiftarray` reads the buffer of an
+   `Array<Int>` that Swift built — the 32-byte header (metadata pointer,
+   refcount word, count, capacity shifted left one bit over the bridging flag)
+   and the elements laid out after it — against a native fixture on macOS
+   arm64.
 
-   T4 settles it.
+   Construction goes through the standard library's array-literal intrinsic,
+   `_allocateUninitializedArray<Element>` in `ArrayShared.swift`, mangled
+   `$ss27_allocateUninitializedArrayySayxG_BptBwlF`. It takes the count in x0
+   and the `Element` metadata in x1 and returns the Array at +1 in x0 with a
+   pointer to uninitialized element storage in x1. `swiftarray.Allocator`
+   calls it. Arrays it builds are handed back to Swift, which reads its own
+   count and elements from them, including an Array of class references whose
+   deinits are observed after the Array's destroy witness runs.
+
+   The allocator-plus-metadata route was not needed and is not available as
+   asked: the storage class metadata for an element type comes from
+   `getContiguousArrayStorageType(for:)`, which `dlsym` does not resolve, as
+   it does not resolve `Array._adoptStorage`, `_finalizeUninitializedArray`,
+   or `_deallocateUninitializedArray`. Only the intrinsic itself is exported.
+
+   Two things this does not settle. The element type must have metadata the
+   caller can name — measured for `Int` and for a class — and the intrinsic is
+   `@inlinable`, so its symbol exists for ABI stability rather than as a
+   promise; see Reachability, question 1. T4's remaining half is passing such
+   an Array to a variadic declaration.
 3. Does the small-string representation differ across OS versions in a way that
    would break a binding generated on one and run on another?
    **Status**: *Measured & Proven in swiftstring*. The small-string representation
@@ -212,14 +240,27 @@ are not well-formed returns an error rather than a substituted value.
    comparing the byte to either constant.
 4. Is there a stable way to read a String's UTF-8 bytes back out, or does that
    also require stdlib entry points?
-   **Status**: *Implementation Gap / Measured for Small Strings*. `swiftstring`
-   decodes the small form and refuses everything else. It previously read the
-   object word as the address of the text, which is wrong in a way that returns
-   an answer: the word is a tagged pointer to storage, the bytes sit at an
-   offset inside it, and walking the object header yields a plausible count and
-   sometimes valid UTF-8. Reaching the heap-backed and bridged forms means
-   calling the stdlib's own accessors under the Swift convention, per question
-   1, and holding the storage alive across the call. Neither is measured.
+   **Status**: *Measured. Extraction goes through String.utf8CString.*
+   `swiftstring` decodes the small form inline and asks the standard library
+   for everything else. It previously read the object word as the address of
+   the text, which is wrong in a way that returns an answer: the word is a
+   tagged pointer to storage, the bytes sit at an offset inside it, and walking
+   the object header yields a plausible count and sometimes valid UTF-8.
+
+   The accessor is the getter for `String.utf8CString`,
+   `$sSS11utf8CStrings15ContiguousArrayVys4Int8VGvg`. Disassembling a Swift
+   caller of it on macOS arm64 shows the String travelling in x0 and x1 -- self
+   is in the argument registers here, not in x20 -- and a
+   `ContiguousArray<Int8>` coming back in x0 at +1, released by the caller with
+   `swift_release`. The array holds the UTF-8 bytes followed by a NUL, and
+   `swiftarray.ReadHeader` reads it, which is the same buffer layout that
+   package already measured.
+
+   The stdlib produces that array for a bridged String as readily as for a
+   native one, so extraction is one path for both forms and no Objective-C
+   dependency is introduced; see section 6. T6 and T7 pass. Unlike question 1's
+   symbols, `utf8CString` is ordinary public API, though the symbol is still
+   only the one the stdlib happens to emit for the getter.
 5. For variadics, is the Array construction observable at the ABI, or does the
    compiler inline it into the caller?
    **Status**: *Swift ABI Spec / Unmeasured*. Swift variadic parameters inline
