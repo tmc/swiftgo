@@ -23,7 +23,7 @@ func main() {
 		}
 		fw := os.Args[2]
 		fmt.Printf("Inspecting %s...\n", fw)
-		
+
 	case "gen":
 		if len(os.Args) < 5 || os.Args[3] != "-o" {
 			fmt.Println("Usage: swiftgo gen <Framework> -o <outdir>")
@@ -50,7 +50,7 @@ func main() {
 		}
 		dir := os.Args[2]
 		fmt.Printf("Verifying %s...\n", dir)
-		
+
 	default:
 		fmt.Printf("Unknown command: %s\n", cmd)
 		os.Exit(1)

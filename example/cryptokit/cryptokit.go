@@ -624,4 +624,3 @@ type ECDSASignature struct {
 
 // Verdict: generic (generic signature)
 // func isValidSignature<D>()
-

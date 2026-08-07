@@ -55,17 +55,17 @@ func getSymbol(t *testing.T, lib, name string) uintptr {
 	return sym
 }
 
-
-
 func TestCall(t *testing.T) {
 	// swift demangle returns:
 	// _$s12swiftfixture7CounterCACycfC : swiftfixture.Counter.__allocating_init() -> swiftfixture.Counter
 	// _$s12swiftfixture7CounterC4bump_4failS2i_SbtKFTj : swiftfixture.Counter.bump(_: Swift.Int, fail: Swift.Bool) throws -> Swift.Int
-	
+
 	metaSym := getSymbol(t, libPath, "$s12swiftfixture7CounterCMa")
 	argsMeta := [7]uintptr{0, 0, 0, 0, 0, 0, 0}
 	r1, _, _, _, errMeta := Call(metaSym, 0, &argsMeta, 0)
-	if errMeta != nil { t.Fatalf("meta failed: %v", errMeta) }
+	if errMeta != nil {
+		t.Fatalf("meta failed: %v", errMeta)
+	}
 	metaType := r1
 
 	initSym := getSymbol(t, libPath, "$s12swiftfixture7CounterCACycfC")
@@ -127,17 +127,20 @@ func TestCall(t *testing.T) {
 
 	// Test 4: Negative test: verify stock purego on bump without self in x20 yields wrong result
 	var puregoBump func(amount int, fail bool) int
-	handle, _ := dl.Dlopen(libPath, dl.RTLD_NOW|dl.RTLD_GLOBAL); ptr, _ := dl.Dlsym(handle, "$s12swiftfixture7CounterC4bump_4failS2i_SbtKFTj")
+	handle, _ := dl.Dlopen(libPath, dl.RTLD_NOW|dl.RTLD_GLOBAL)
+	ptr, _ := dl.Dlsym(handle, "$s12swiftfixture7CounterC4bump_4failS2i_SbtKFTj")
 	puregoBump = func(amount int, fail bool) int {
 		var args [7]uintptr
 		args[0] = uintptr(amount)
 		var f uintptr
-		if fail { f = 1 }
+		if fail {
+			f = 1
+		}
 		args[1] = f
 		r1, _, _, _, _ := Call(ptr, 0, &args, 2)
 		return int(r1)
 	}
-	
+
 	// purego passes arguments in x0, x1, x2, ... but it does NOT place the receiver in x20.
 	// As a result, Swift's `bump` will read garbage from x20, likely crashing or returning a bogus result.
 	// We can try to catch the panic or just verify it does not return the correct value.

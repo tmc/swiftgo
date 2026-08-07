@@ -2,9 +2,9 @@
 package cryptokit
 
 import (
-	"testing"
 	"os/exec"
 	"strings"
+	"testing"
 )
 
 func TestDifferential(t *testing.T) {

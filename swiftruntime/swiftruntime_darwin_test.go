@@ -9,8 +9,8 @@ import (
 	"testing"
 
 	"github.com/tmc/swiftgo/internal/dl"
-	"github.com/tmc/swiftgo/swiftruntime"
 	"github.com/tmc/swiftgo/swiftcall"
+	"github.com/tmc/swiftgo/swiftruntime"
 	"unsafe"
 )
 
@@ -428,7 +428,7 @@ func TestVWTOperations(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	
+
 	layout := typ.Layout()
 	src := make([]byte, layout.Size)
 	dst := make([]byte, layout.Size)
@@ -448,7 +448,7 @@ func TestVWTOperations(t *testing.T) {
 	if err := typ.Copy(unsafe.Pointer(&dst[0]), unsafe.Pointer(&src[0])); err != nil {
 		t.Fatalf("Copy: %v", err)
 	}
-	
+
 	if got := *(*int)(unsafe.Pointer(&dst[0])); got != 42 {
 		t.Errorf("got %v, want 42", got)
 	}

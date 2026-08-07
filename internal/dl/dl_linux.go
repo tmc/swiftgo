@@ -7,10 +7,10 @@ import (
 )
 
 const (
-	RTLD_LAZY   = 0x1
-	RTLD_NOW    = 0x2
-	RTLD_LOCAL  = 0x4
-	RTLD_GLOBAL = 0x100
+	RTLD_LAZY    = 0x1
+	RTLD_NOW     = 0x2
+	RTLD_LOCAL   = 0x4
+	RTLD_GLOBAL  = 0x100
 	RTLD_DEFAULT = 0
 )
 

@@ -11,12 +11,12 @@ import (
 const maxArguments = 7
 
 type callArgs struct {
-	fn        uintptr
-	self      uintptr
-	resultPtr uintptr
-	a         [maxArguments]uintptr
+	fn         uintptr
+	self       uintptr
+	resultPtr  uintptr
+	a          [maxArguments]uintptr
 	r1, r2, r3 uintptr
-	err       uintptr
+	err        uintptr
 }
 
 //go:linkname runtime_cgocall runtime.cgocall

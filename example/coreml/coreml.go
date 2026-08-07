@@ -721,4 +721,3 @@ type MLTensor struct {
 
 // Verdict: generic (generic signature)
 // func withMultiArray<R>()
-
