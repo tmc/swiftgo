@@ -165,3 +165,58 @@ func TestManagedValueDestroyBalance(t *testing.T) {
 		t.Errorf("destroy count = %d, want %d after %d rounds", got, before+rounds, rounds)
 	}
 }
+
+// TestARCOperations proves Retain and Release move a Swift object's reference
+// count, rather than merely returning without panicking.
+//
+// makeTracker hands back a DestroyTracker at +1 whose deinit bumps a counter
+// the fixture exposes. Retaining once takes it to +2, so the first Release must
+// leave it alive and the second must run the deinit. A Retain that does nothing
+// kills the object at the first Release; a Release that does nothing never
+// kills it at all. Either shows up in the counter.
+func TestARCOperations(t *testing.T) {
+	rt := open(t)
+	if err := rt.Load(fixtureLib); err != nil {
+		t.Fatalf("Load fixture: %v", err)
+	}
+	makeTracker := fixtureSymbol(t, "$s12swiftfixture11makeTrackerAA07DestroyC0CyF")
+	getCount := fixtureSymbol(t, "$s12swiftfixture15getDestroyCountSiyF")
+
+	count := func() int {
+		var args [7]uintptr
+		r1, _, _, _, err := swiftcall.Call(getCount, 0, &args, 0)
+		if err != nil {
+			t.Fatalf("getDestroyCount: %v", err)
+		}
+		return int(r1)
+	}
+
+	before := count()
+
+	var args [7]uintptr
+	obj, _, _, _, err := swiftcall.Call(makeTracker, 0, &args, 0)
+	if err != nil {
+		t.Fatalf("makeTracker: %v", err)
+	}
+	if obj == 0 {
+		t.Fatal("makeTracker returned nil")
+	}
+
+	got, err := rt.Retain(obj)
+	if err != nil {
+		t.Fatalf("Retain: %v", err)
+	}
+	if got != obj {
+		t.Errorf("Retain(%#x) = %#x, want %#x", obj, got, obj)
+	}
+
+	rt.Release(obj)
+	if n := count(); n != before {
+		t.Fatalf("destroy count = %d after the first of two releases, want %d: the retain did not take", n, before)
+	}
+
+	rt.Release(obj)
+	if n := count(); n != before+1 {
+		t.Fatalf("destroy count = %d after the balancing release, want %d: the release did not take", n, before+1)
+	}
+}

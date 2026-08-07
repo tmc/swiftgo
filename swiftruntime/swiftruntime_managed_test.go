@@ -56,10 +56,13 @@ func TestManagedValue(t *testing.T) {
 	}
 }
 
-func TestARCOperations(t *testing.T) {
+// TestARCNilPointers asserts only that the null guards short-circuit. It says
+// nothing about whether retain and release reach the runtime; the reference
+// counting itself is asserted in TestARCOperations, over an object whose deinit
+// is observable.
+func TestARCNilPointers(t *testing.T) {
 	rt := open(t)
 
-	// nil pointers should handle gracefully without panic
 	if got, err := rt.Retain(0); got != 0 || err != nil {
 		t.Errorf("Retain(0) = (%v, %v), want (0, nil)", got, err)
 	}
@@ -114,14 +117,15 @@ func TestManagedValueDestroyIsGuarded(t *testing.T) {
 // TestManagedValueAlignment allocates over-aligned types and asserts the
 // buffer honours the value witness table's alignment rather than Go's.
 //
-// This test does not currently distinguish the aligned allocation from a
-// plain make([]byte, stride): reverting to the plain one leaves it passing.
-// Go guarantees only eight-byte alignment, but its size classes happen to
-// satisfy sixteen for every stride these types land in, and sixteen is the
-// largest alignment any measured Swift type asks for on arm64. The test is
-// here to catch the case where that stops being true -- a wider vector type,
-// a different allocator, another platform -- not because it proves the fix
-// today.
+// This test cannot distinguish the aligned allocation from a plain
+// make([]byte, stride): reverting to the plain one leaves it passing. Go hands
+// out objects at multiples of a size class from a page-aligned span, so every
+// alignment a Swift type asks for on arm64 is already satisfied by the raw
+// allocation. The test is here to catch the case where that stops being true
+// -- a wider vector type, a different allocator, another platform.
+//
+// The teeth are in TestNewManagedValueOverAllocates, which asserts the
+// over-allocation itself rather than its usually-invisible effect.
 func TestManagedValueAlignment(t *testing.T) {
 	rt := open(t)
 	for _, mangled := range []string{"s6SIMD16Vys5UInt8VG", "SS", "Si"} {
