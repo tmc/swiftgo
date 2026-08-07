@@ -1,9 +1,14 @@
-// Package swiftarray reads the storage buffer of a Swift Array<T>: its header
-// and the elements laid out after it.
+// Package swiftarray reads and builds the storage buffer of a Swift Array<T>:
+// its header and the elements laid out after it.
 //
-// It does not construct an Array. Nothing here allocates a buffer, and the
-// package calls no runtime allocator. Every function takes a buffer Swift
-// already built and whose lifetime the caller manages.
+// [ReadHeader] and [ElementPointer] read a buffer Swift already built and
+// whose lifetime the caller manages. They allocate nothing.
+//
+// [Allocator] builds one, on darwin/arm64 only. It calls the standard
+// library's array-literal intrinsic, not swift_allocObject: allocating the
+// storage object by hand would also mean deriving the storage class metadata
+// for the element type, which is what the intrinsic exists to do. See
+// [NewAllocator] for what is resolved and why it is reachable.
 package swiftarray
 
 import (
@@ -33,6 +38,10 @@ func (h Header) Capacity() int {
 
 // BridgedVerbatim reports whether the element type is bridged verbatim, the low
 // bit of the capacity word.
+//
+// It is true when an element can be handed to Objective-C as an id with no
+// conversion, which a class reference can and Int cannot. Measured on
+// darwin/arm64: false for Array<Int>, true for an Array of a Swift class.
 func (h Header) BridgedVerbatim() bool {
 	return h.CapacityAndFlags&1 != 0
 }
@@ -45,6 +54,11 @@ func ElementPointer(dataPtr unsafe.Pointer, index int, elementStride uintptr) un
 
 // ReadHeader reads the header of a Swift Array buffer. The buffer must be one
 // Swift allocated, kept alive by a reference the caller holds.
+//
+// The only thing ReadHeader can check is that the pointer is not nil. Whether
+// it addresses an Array buffer at all is the caller's contract: a wrong
+// pointer reads 32 bytes of whatever is there and reports them as a header,
+// or faults. Do not read this error as validation.
 func ReadHeader(arrayBufferPointer unsafe.Pointer) (Header, error) {
 	if arrayBufferPointer == nil {
 		return Header{}, errors.New("nil array buffer pointer")
