@@ -13,6 +13,7 @@ import (
 	"github.com/tmc/swiftgo/internal/dl"
 	"github.com/tmc/swiftgo/swiftarray"
 	"github.com/tmc/swiftgo/swiftcall"
+	"github.com/tmc/swiftgo/swiftruntime"
 )
 
 var libPath string
@@ -60,10 +61,32 @@ func TestReadHeaderNative(t *testing.T) {
 	}
 	t.Logf("array word = %#x", r1)
 
-	// Swift owns this buffer and keeps it alive, so converting the returned
-	// word to a pointer is safe here; unsafe.Add avoids the uintptr-to-
-	// pointer conversion that vet rightly flags elsewhere.
+	// makeIntArray returns the Array at +1 under the owned convention, so
+	// this test holds the only reference and must release it. That happens
+	// through Array<Int>'s own destroy witness below, once the header and
+	// elements have been read; until then the reference keeps the buffer
+	// alive and the word is safe to treat as a pointer. unsafe.Add avoids
+	// the uintptr-to-pointer conversion that vet rightly flags elsewhere.
 	buffer := unsafe.Add(nil, r1)
+
+	rt, err := swiftruntime.Open()
+	if err != nil {
+		t.Fatalf("swiftruntime.Open: %v", err)
+	}
+	defer rt.Close()
+	arrayType, err := rt.TypeByMangledName("SaySiG")
+	if err != nil {
+		t.Fatalf("TypeByMangledName(Array<Int>): %v", err)
+	}
+	defer func() {
+		// The Array value is one word: the buffer pointer. Destroying
+		// that word releases the buffer. Reading the header first is
+		// deliberate -- after this runs, buffer may be freed.
+		word := r1
+		if err := arrayType.Destroy(unsafe.Pointer(&word)); err != nil {
+			t.Errorf("Destroy array: %v", err)
+		}
+	}()
 
 	hdr, err := swiftarray.ReadHeader(buffer)
 	if err != nil {
