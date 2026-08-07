@@ -91,6 +91,12 @@ type Result struct {
 }
 
 // Call invokes a Swift symbol with self placed in x20 and x21 zeroed.
+//
+// The arguments count is a bound, not a selector. The trampoline loads x0
+// through x7 from the whole argument block on every call, so a count lower than
+// the number of words written into args does not withhold the extra ones; it
+// only says how many the caller believes it filled. Zero the words a callee
+// must not see rather than shortening the count.
 func Call(fn, self uintptr, args *[maxArguments]uintptr, arguments int) (r1, r2, r3, swiftErr uintptr, err error) {
 	return CallIndirect(fn, self, 0, args, arguments)
 }

@@ -1,0 +1,309 @@
+//go:build darwin
+
+package swiftgen
+
+import (
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"sort"
+	"strings"
+	"testing"
+
+	"github.com/tmc/swiftgo/swiftinterface"
+)
+
+// The fixture is compiled once for the whole package. Each test that needs a
+// generated package runs the generator again over the same declarations, which
+// is cheap; compiling the fixture is not, and loading two copies of it into one
+// process makes the Objective-C runtime warn about duplicate classes.
+var (
+	fixtureDir   string // holds the dylib, the swiftmodule and the interface
+	fixtureLib   string
+	fixtureDecls []swiftinterface.Decl
+	fixtureProbe func(string) error
+)
+
+func TestMain(m *testing.M) {
+	if _, err := exec.LookPath("swiftc"); err != nil {
+		// The generator's own tests do not need swiftc; only the
+		// end-to-end ones do, and they skip on the empty fixture.
+		os.Exit(m.Run())
+	}
+	dir, err := os.MkdirTemp("", "swiftgen-fixture")
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "temp dir: %v\n", err)
+		os.Exit(1)
+	}
+	code := func() int {
+		defer os.RemoveAll(dir)
+		if err := buildFixture(dir); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			return 1
+		}
+		return m.Run()
+	}()
+	os.Exit(code)
+}
+
+// buildFixture compiles internal/fixture/fixture.swift the way a resilient
+// framework is built, and parses and classifies the interface swiftc emitted
+// for it. Nothing about the declarations is written down here: the input is the
+// same file the rest of the test suite measures against, so a declaration that
+// changes shape changes this package's input too.
+func buildFixture(dir string) error {
+	lib := filepath.Join(dir, "libswiftfixture.dylib")
+	iface := filepath.Join(dir, "swiftfixture.swiftinterface")
+	src := filepath.Join("..", "internal", "fixture", "fixture.swift")
+	cmd := exec.Command("swiftc",
+		"-emit-library", "-enable-library-evolution",
+		"-module-name", "swiftfixture",
+		"-emit-module", "-emit-module-path", filepath.Join(dir, "swiftfixture.swiftmodule"),
+		"-emit-module-interface", "-emit-module-interface-path", iface,
+		"-o", lib, src)
+	if out, err := cmd.CombinedOutput(); err != nil {
+		return fmt.Errorf("swiftc: %w\n%s", err, out)
+	}
+
+	decls, err := swiftinterface.ParseFile(iface)
+	if err != nil {
+		return fmt.Errorf("parse interface: %w", err)
+	}
+	for i := range decls {
+		decls[i].Module = "swiftfixture"
+		swiftinterface.Classify(&decls[i], 0)
+	}
+	probe, err := ProbeImage(lib)
+	if err != nil {
+		return fmt.Errorf("probe image: %w", err)
+	}
+
+	fixtureDir, fixtureLib, fixtureDecls, fixtureProbe = dir, lib, decls, probe
+	return nil
+}
+
+// generate runs the generator over the fixture and writes the result to a
+// package directory under testdata, which go test ./... does not walk into and
+// which is nonetheless inside this module, as the generated import of swiftcall
+// requires.
+func generate(t *testing.T) (*Result, string) {
+	t.Helper()
+	if fixtureLib == "" {
+		t.Skip("swiftc not installed")
+	}
+	g := Generator{
+		Module:  "swiftfixture",
+		Library: fixtureLib,
+		Decls:   fixtureDecls,
+		Probe:   fixtureProbe,
+		SwiftFlags: []string{
+			"-I", fixtureDir, "-L", fixtureDir, "-lswiftfixture",
+			"-Xlinker", "-rpath", "-Xlinker", fixtureDir,
+		},
+		SwiftEnv: []string{"DYLD_LIBRARY_PATH=" + fixtureDir},
+	}
+	res, err := g.Generate()
+	if err != nil {
+		t.Fatalf("Generate: %v", err)
+	}
+
+	if err := os.MkdirAll("testdata", 0o755); err != nil {
+		t.Fatal(err)
+	}
+	outDir, err := os.MkdirTemp("testdata", "gen")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { os.RemoveAll(outDir) })
+	for name, content := range res.Files {
+		if err := os.WriteFile(filepath.Join(outDir, name), content, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return res, outDir
+}
+
+// runDifferential runs the generated package's own differential test and
+// reports whether it passed, along with its output.
+func runDifferential(t *testing.T, dir string) (bool, string) {
+	t.Helper()
+	cmd := exec.Command("go", "test", "-count=1", "-run", "TestDifferential", ".")
+	cmd.Dir = dir
+	out, err := cmd.CombinedOutput()
+	return err == nil, string(out)
+}
+
+// TestGenerateFixture is the vertical slice: an interface file becomes a Go
+// package whose every function agrees with the same declaration compiled by
+// Swift.
+func TestGenerateFixture(t *testing.T) {
+	res, outDir := generate(t)
+
+	// The bindings the fixture's direct top-level Int and Bool functions
+	// produce. Naming them rather than counting them makes a declaration
+	// that silently stops being bound a failure.
+	want := []string{
+		"Add",
+		"GetDestroyCount",
+		"SwiftarrayxLiveTrackers",
+		"SwiftgenxAdd",
+		"SwiftgenxBools",
+		"SwiftgenxIsPositive",
+		"SwiftgenxNegate",
+		"SwiftgenxNoArgs",
+		"SwiftgenxSelect",
+		"SwiftgenxSevenInts",
+	}
+	var got []string
+	for _, b := range res.Bound {
+		got = append(got, b.GoName)
+	}
+	sort.Strings(got)
+	if strings.Join(got, ",") != strings.Join(want, ",") {
+		t.Errorf("bound %v\n  want %v", got, want)
+	}
+	for _, b := range res.Bound {
+		if !strings.HasPrefix(b.Symbol, "$s12swiftfixture") {
+			t.Errorf("%s: symbol %q does not name the fixture module", b.GoName, b.Symbol)
+		}
+	}
+
+	if ok, out := runDifferential(t, outDir); !ok {
+		t.Fatalf("generated differential test failed:\n%s", out)
+	}
+}
+
+// TestGenerateFixtureRefusals pins the declarations the generator declines and
+// the reason each is declined for. The interesting direction is a name
+// appearing where it should not: a refusal that quietly becomes a binding is
+// the failure this project exists to prevent.
+func TestGenerateFixtureRefusals(t *testing.T) {
+	res, outDir := generate(t)
+
+	reasons := make(map[string]string)
+	for _, r := range res.Refused {
+		if _, ok := reasons[r.Name]; !ok {
+			reasons[r.Name] = r.Reason
+		}
+	}
+	tests := []struct{ name, want string }{
+		{"swiftgenxVoid", "returns Void"},
+		{"sumEightArgs", "stack arguments"},
+		{"abiNinthInt", "stack arguments"},
+		{"makeIntArray", "unmeasured"},
+		{"swiftarrayxSumInts", "unmeasured"},
+		{"swiftstringxUTF8Count", "unmeasured"},
+		{"swifterrorxNative", "throwing declaration"},
+		{"processEnum", "no measured Go lowering"},
+		{"returnDouble", "float or vector"},
+		{"makeTwoTuple", "tuple result"},
+		{"genericIdentity", "generic"},
+		{"genericUnspecialized", "generic"},
+		{"callExistential", "no measured Go lowering"},
+		{"incrementScalarInout", "inout parameter"},
+		{"updatePointInout", "inout parameter"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, ok := reasons[tt.name]
+			if !ok {
+				t.Fatalf("%s was not refused; the fixture and this test disagree "+
+					"about what the generator declines", tt.name)
+			}
+			if !strings.Contains(got, tt.want) {
+				t.Errorf("%s refused as %q, want a reason mentioning %q", tt.name, got, tt.want)
+			}
+		})
+	}
+
+	src, err := os.ReadFile(filepath.Join(outDir, "swiftfixture.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tt := range tests {
+		if strings.Contains(string(src), "func "+exportedName(tt.name)+"(") {
+			t.Errorf("generated a call for the refused declaration %s", tt.name)
+		}
+	}
+}
+
+// TestDifferentialCatchesAWrongBinding is the mutation check, kept as a test
+// rather than run by hand. It rewrites one generated lowering into a wrong one
+// and requires the differential harness to notice. A harness that passed here
+// would be one that cannot fail, which is what it replaced.
+//
+// Each mutation is anchored on the symbol variable of a specific binding.
+// Anchoring matters: an earlier revision mutated the first two-argument call in
+// the file, which was swiftfixture.add, and swapping the arguments of an
+// addition changes nothing. The mutation survived because the declaration it
+// landed on could not tell the difference, not because the harness was blind.
+func TestDifferentialCatchesAWrongBinding(t *testing.T) {
+	mutations := []struct {
+		name, old, new string
+	}{
+		{
+			// Swift returns a Bool in the low byte of x0. Reading
+			// the complement is the mistake this catches.
+			name: "inverted Bool result",
+			old:  "r1, _, _, _, err := swiftcall.Call(symSwiftgenxIsPositive, 0, &args, 1)",
+			new:  "r1, _, _, _, err := swiftcall.Call(symSwiftgenxIsPositive, 0, &args, 1)\n\tr1 = ^r1",
+		},
+		{
+			// Delivering an argument to the wrong register is the
+			// specification's section 3.2 hazard: it does not fault.
+			// swiftgenxAdd weights its arguments, so a swap is a
+			// wrong number rather than the same one.
+			name: "swapped Int arguments",
+			old:  "args[0] = uintptr(a)\n\targs[1] = uintptr(b)\n\tr1, _, _, _, err := swiftcall.Call(symSwiftgenxAdd",
+			new:  "args[0] = uintptr(b)\n\targs[1] = uintptr(a)\n\tr1, _, _, _, err := swiftcall.Call(symSwiftgenxAdd",
+		},
+		{
+			// A Bool argument that never reaches the callee leaves
+			// whatever the register held.
+			name: "dropped Bool argument",
+			old:  "if b {\n\t\targs[1] = 1\n\t}\n\tr1, _, _, _, err := swiftcall.Call(symSwiftgenxSelect",
+			new:  "if false {\n\t\targs[1] = 1\n\t}\n\tr1, _, _, _, err := swiftcall.Call(symSwiftgenxSelect",
+		},
+		// A mutation of the argument count was tried here and survived.
+		// It is not a hole in the harness: the trampoline loads x0
+		// through x7 from the argument block unconditionally, so
+		// swiftcall.Call's count is validated rather than used, and
+		// lowering it changes nothing the callee can observe. Left
+		// recorded so it is not tried again as though it were new.
+	}
+
+	for _, m := range mutations {
+		t.Run(m.name, func(t *testing.T) {
+			_, outDir := generate(t)
+			path := filepath.Join(outDir, "swiftfixture.go")
+			src, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(string(src), m.old) {
+				t.Fatalf("the generated package does not contain %q, so this "+
+					"mutation never applied and proves nothing", m.old)
+			}
+			mutated := strings.Replace(string(src), m.old, m.new, 1)
+			if err := os.WriteFile(path, []byte(mutated), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			// Read the file back before believing a survivor: a
+			// rewrite that never landed makes an untested binding
+			// look tested.
+			check, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(string(check), m.new) {
+				t.Fatalf("mutation %q is not in the file on disk", m.new)
+			}
+
+			if ok, out := runDifferential(t, outDir); ok {
+				t.Fatalf("the differential test passed against a mutated binding, "+
+					"so it has no teeth:\n%s", out)
+			}
+		})
+	}
+}

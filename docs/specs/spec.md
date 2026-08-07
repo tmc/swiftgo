@@ -281,9 +281,29 @@ when the framework it references has none.
 Generation is the last thing to build, not the first. It consumes the
 declaration IR plus a per-declaration verdict and emits Go.
 
-    swiftgo inspect CryptoKit        declarations and their verdicts
-    swiftgo gen CryptoKit -o ./ck    generate the binding package
-    swiftgo verify ./ck              differential run against Swift
+    swiftgo inspect <interface> <Module>       declarations and their verdicts
+    swiftgo gen <interface> <Module> <library> -o <dir>
+                                               generate the binding package
+    swiftgo verify <dir>                       differential run against Swift
+
+The interface file and the library are named rather than derived from the
+module. Gen resolves every candidate symbol against that library before
+emitting anything for it, so the command cannot be run without the image the
+bindings will call.
+
+What generation emits today is narrower than the verdict list below. A
+declaration is bound only when it is a top-level function returning a value,
+with at most seven parameters, whose parameters and result are all Swift.Int or
+Swift.Bool, and whose symbol resolves. Everything else, including every
+declaration whose verdict is direct but whose shape is outside that set, is
+refused and recorded as a comment in the generated source. Against the system
+CryptoKit and CoreML frameworks the current generator binds nothing at all: 479
+and 383 declarations respectively, all refused.
+
+A function returning Void is refused too, although it is callable. Nothing it
+returns can be compared against Swift, and the generator emits no binding it
+cannot verify: the evidence for a call that only has to not crash is the
+evidence section 3.2 says is worthless.
 
 ## 5. The bridgeability gate
 

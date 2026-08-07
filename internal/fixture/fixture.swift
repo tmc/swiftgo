@@ -441,3 +441,34 @@ extension SwiftwitnessxImpl: SwiftwitnessxTwo {
 public func swiftwitnessxCallThree(_ v: SwiftwitnessxThree) -> (Int, Int, Int) {
     return (v.first(), v.second(), v.third())
 }
+
+// MARK: - Direct top-level shapes (swiftgen)
+//
+// The swiftgenx prefix marks declarations swiftgen's tests own. Each is a
+// top-level function whose parameters and result are Int or Bool, which is the
+// only shape the generator emits a call for. They exist so the generated
+// binding can be run against the same declaration compiled by Swift: a Go
+// result that agrees with the Swift one is the evidence, and agreeing with a
+// Go-side expectation would not be. Each weights its arguments so that a
+// misplaced register is a wrong number rather than a plausible one.
+
+public func swiftgenxNoArgs() -> Int { 4242 }
+
+public func swiftgenxAdd(_ a: Int, _ b: Int) -> Int { a &* 1 &+ b &* 1000 }
+
+public func swiftgenxNegate(_ a: Int) -> Int { 0 &- a }
+
+public func swiftgenxIsPositive(_ a: Int) -> Bool { a > 0 }
+
+public func swiftgenxSelect(_ a: Int, flag: Bool) -> Int { flag ? a : 0 &- a }
+
+public func swiftgenxBools(_ a: Bool, _ b: Bool) -> Bool { a != b }
+
+// swiftgenxSevenInts fills x0 through x6, one short of the register file, and
+// is the boundary the generator refuses just past: an eighth argument spills to
+// the stack, which the direct path does not do.
+public func swiftgenxSevenInts(_ a: Int, _ b: Int, _ c: Int, _ d: Int, _ e: Int, _ f: Int, _ g: Int) -> Int {
+    a &* 1 &+ b &* 10 &+ c &* 100 &+ d &* 1000 &+ e &* 10000 &+ f &* 100000 &+ g &* 1000000
+}
+
+public func swiftgenxVoid(_ a: Int) {}

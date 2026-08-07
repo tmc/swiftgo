@@ -1,58 +1,165 @@
+// Swiftgo generates and verifies Go bindings for a Swift module.
+//
+// Usage:
+//
+//	swiftgo inspect <interface> <Module>
+//	swiftgo gen [-swiftflags list] [-swiftenv list] <interface> <Module> <library> -o <dir>
+//	swiftgo verify <dir>
+//
+// The interface is a .swiftinterface file, the library the dylib or framework
+// binary the generated package loads. Swiftflags and swiftenv are
+// comma-separated lists the generated differential test needs in order to
+// compile and run a Swift program importing the module; a module outside the
+// SDK needs at least -I, -L and -l. Gen resolves every candidate symbol
+// against that library and emits nothing for a declaration whose symbol is
+// absent. Verify runs the generated differential test, which compares each
+// binding against the same declaration compiled by Swift.
 package main
 
 import (
+	"flag"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"strings"
 
 	"github.com/tmc/swiftgo/swiftgen"
+	"github.com/tmc/swiftgo/swiftinterface"
 )
 
 func main() {
-	if len(os.Args) < 2 {
-		fmt.Println("Usage: swiftgo <command> [args]")
+	if err := run(os.Args[1:]); err != nil {
+		fmt.Fprintf(os.Stderr, "swiftgo: %v\n", err)
 		os.Exit(1)
 	}
+}
 
-	cmd := os.Args[1]
-	switch cmd {
+func run(args []string) error {
+	if len(args) == 0 {
+		return fmt.Errorf("usage: swiftgo <inspect|gen|verify> ...")
+	}
+	switch args[0] {
 	case "inspect":
-		if len(os.Args) < 3 {
-			fmt.Println("Usage: swiftgo inspect <Framework>")
-			os.Exit(1)
-		}
-		fw := os.Args[2]
-		fmt.Printf("Inspecting %s...\n", fw)
-
+		return inspect(args[1:])
 	case "gen":
-		if len(os.Args) < 5 || os.Args[3] != "-o" {
-			fmt.Println("Usage: swiftgo gen <Framework> -o <outdir>")
-			os.Exit(1)
-		}
-		fw := os.Args[2]
-		outdir := os.Args[4]
-		fmt.Printf("Generating %s to %s...\n", fw, outdir)
-		gen := swiftgen.Generator{Module: fw}
-		out, err := gen.Generate()
-		if err != nil {
-			fmt.Println(err)
-			os.Exit(1)
-		}
-		os.MkdirAll(outdir, 0755)
-		for k, v := range out {
-			os.WriteFile(filepath.Join(outdir, k), v, 0644)
-		}
-
+		return gen(args[1:])
 	case "verify":
-		if len(os.Args) < 3 {
-			fmt.Println("Usage: swiftgo verify <dir>")
-			os.Exit(1)
-		}
-		dir := os.Args[2]
-		fmt.Printf("Verifying %s...\n", dir)
-
+		return verify(args[1:])
 	default:
-		fmt.Printf("Unknown command: %s\n", cmd)
-		os.Exit(1)
+		return fmt.Errorf("unknown command %s", args[0])
 	}
+}
+
+// classify reads an interface file and assigns every declaration a verdict.
+func classify(path, module string) ([]swiftinterface.Decl, error) {
+	decls, err := swiftinterface.ParseFile(path)
+	if err != nil {
+		return nil, fmt.Errorf("parse %s: %w", path, err)
+	}
+	for i := range decls {
+		decls[i].Module = module
+		swiftinterface.Classify(&decls[i], 0)
+	}
+	return decls, nil
+}
+
+func inspect(args []string) error {
+	if len(args) != 2 {
+		return fmt.Errorf("usage: swiftgo inspect <interface> <Module>")
+	}
+	decls, err := classify(args[0], args[1])
+	if err != nil {
+		return err
+	}
+	for _, d := range decls {
+		name := d.Name
+		if name == "" {
+			name = "(unnamed)"
+		}
+		fmt.Printf("%-10s %-40s %-20s %s\n", d.Kind, name, d.Verdict, d.Reason)
+	}
+	return nil
+}
+
+func gen(args []string) error {
+	fs := flag.NewFlagSet("gen", flag.ContinueOnError)
+	swiftFlags := fs.String("swiftflags", "", "comma-separated swiftc flags for the differential test")
+	swiftEnv := fs.String("swiftenv", "", "comma-separated environment entries for the differential test")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	rest := fs.Args()
+	if len(rest) != 5 || rest[3] != "-o" {
+		return fmt.Errorf("usage: swiftgo gen [-swiftflags list] [-swiftenv list] <interface> <Module> <library> -o <dir>")
+	}
+	iface, module, library, outdir := rest[0], rest[1], rest[2], rest[4]
+
+	decls, err := classify(iface, module)
+	if err != nil {
+		return err
+	}
+	probe, err := swiftgen.ProbeImage(library)
+	if err != nil {
+		return err
+	}
+	g := swiftgen.Generator{
+		Module:     module,
+		Library:    library,
+		Decls:      decls,
+		Probe:      probe,
+		SwiftFlags: splitList(*swiftFlags),
+		SwiftEnv:   splitList(*swiftEnv),
+	}
+	res, err := g.Generate()
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(outdir, 0o755); err != nil {
+		return fmt.Errorf("create %s: %w", outdir, err)
+	}
+	for name, content := range res.Files {
+		if err := os.WriteFile(filepath.Join(outdir, name), content, 0o644); err != nil {
+			return fmt.Errorf("write %s: %w", name, err)
+		}
+	}
+	fmt.Printf("%d bound, %d refused\n", len(res.Bound), len(res.Refused))
+	return nil
+}
+
+// verify runs the generated differential test in dir. The comparison lives in
+// the generated test rather than here, so that a user running go test and a
+// user running swiftgo verify are running the same gate.
+func verify(args []string) error {
+	if len(args) != 1 {
+		return fmt.Errorf("usage: swiftgo verify <dir>")
+	}
+	dir := args[0]
+	if _, err := os.Stat(filepath.Join(dir, "go.mod")); err == nil {
+		// A generated package with its own module is tested from inside
+		// it; one inside a larger module is tested by path.
+		return goTest(dir, ".")
+	}
+	return goTest("", "./"+filepath.ToSlash(dir))
+}
+
+func goTest(dir, pattern string) error {
+	cmd := exec.Command("go", "test", "-run", "TestDifferential", "-v", pattern)
+	cmd.Dir = dir
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+	if err := cmd.Run(); err != nil {
+		return fmt.Errorf("differential test: %w", err)
+	}
+	return nil
+}
+
+// splitList splits a comma-separated flag value, and returns nil for an empty
+// one so that the generated source carries nil rather than a one-element slice
+// holding the empty string.
+func splitList(v string) []string {
+	if v == "" {
+		return nil
+	}
+	return strings.Split(v, ",")
 }
