@@ -39,11 +39,19 @@ func TestMain(m *testing.M) {
 
 func getSymbol(t *testing.T, lib, name string) uintptr {
 	t.Helper()
+	// The handle is deliberately not closed. RTLD_GLOBAL puts the library's
+	// symbols in the global namespace, and the resolved addresses stay live
+	// only while it is loaded; closing it after Dlsym would leave every
+	// returned symbol pointing into an unmapped image. The process exits at
+	// the end of the run, which unloads it.
 	handle, err := dl.Dlopen(lib, dl.RTLD_NOW|dl.RTLD_GLOBAL)
 	if err != nil {
 		t.Fatalf("Dlopen failed: %v", err)
 	}
 	sym, err := dl.Dlsym(handle, name)
+	if err != nil {
+		t.Fatalf("Dlsym(%s): %v", name, err)
+	}
 	return sym
 }
 

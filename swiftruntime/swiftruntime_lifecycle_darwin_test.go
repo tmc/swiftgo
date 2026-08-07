@@ -37,6 +37,8 @@ func TestMain(m *testing.M) {
 
 func fixtureSymbol(t *testing.T, name string) uintptr {
 	t.Helper()
+	// The handle is deliberately not closed: the resolved symbol stays valid
+	// only while the library is mapped. See swiftcall's getSymbol.
 	handle, err := dl.Dlopen(fixtureLib, dl.RTLD_NOW|dl.RTLD_GLOBAL)
 	if err != nil {
 		t.Fatalf("Dlopen: %v", err)

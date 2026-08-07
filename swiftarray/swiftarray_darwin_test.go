@@ -41,6 +41,8 @@ func TestMain(m *testing.M) {
 // The hand-laid test agrees with whatever layout the Go struct declares; only
 // a native array can say the layout is right.
 func TestReadHeaderNative(t *testing.T) {
+	// The handle is deliberately not closed: the resolved symbol stays valid
+	// only while the library is mapped. See swiftcall's getSymbol.
 	handle, err := dl.Dlopen(libPath, dl.RTLD_NOW|dl.RTLD_GLOBAL)
 	if err != nil {
 		t.Fatalf("Dlopen: %v", err)
