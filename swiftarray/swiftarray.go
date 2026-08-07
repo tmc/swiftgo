@@ -32,13 +32,6 @@ func (h Header) BridgedVerbatim() bool {
 	return h.CapacityAndFlags&1 != 0
 }
 
-// SliceHeader describes a slice pointing to an Array's contiguous elements.
-type SliceHeader struct {
-	Data unsafe.Pointer
-	Len  int
-	Cap  int
-}
-
 // ElementPointer returns a pointer to the element at index i in buffer ptr.
 func ElementPointer(dataPtr unsafe.Pointer, index int, elementStride uintptr) unsafe.Pointer {
 	return unsafe.Add(dataPtr, uintptr(index)*elementStride)
