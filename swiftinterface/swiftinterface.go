@@ -208,6 +208,21 @@ func ParseFile(path string) ([]Decl, error) {
 }
 
 func Classify(d *Decl, handle uintptr) {
+	// A function's symbol is mangled from its name, so a func Parse
+	// recorded without one names nothing to look up. Reporting it as a
+	// direct call claims a symbol exists for a name that was never read:
+	// "func f<T", wrapped before its parameter list, and the malformed
+	// "public func (x: Int)" both parse into a nameless func.
+	//
+	// Only a func is checked. Parse records no name for a var or an init
+	// at all, so refusing on an empty name there would refuse every one of
+	// them for a reason that is about the parser rather than the symbol.
+	if d.Kind == KindFunc && d.Name == "" {
+		d.Verdict = VerdictNoSymbol
+		d.Reason = "no declaration name"
+		return
+	}
+
 	for _, attr := range d.Attributes {
 		if strings.HasPrefix(attr, "@inlinable") || strings.HasPrefix(attr, "@_alwaysEmitIntoClient") {
 			d.Verdict = VerdictInlinable
@@ -244,6 +259,19 @@ func Classify(d *Decl, handle uintptr) {
 	// such a declaration as though its type were a pointer is the exact
 	// failure this project exists to avoid. Refuse by name until the R2, R3
 	// and T1 through T4 gates run. See Stdlib types, section 3.
+	// A parameter whose type Parse could not read, as in "func f(:)",
+	// reaches every check below as the empty spelling, which names no
+	// String, no Array and no float and so passes all of them. Refusing
+	// is the direction to err: the type is what decides bindability, so
+	// an unread one is an unanswered question, not an answer of no.
+	for _, p := range d.Params {
+		if strings.TrimSpace(p.Type) == "" {
+			d.Verdict = VerdictUnsupportedShape
+			d.Reason = "unreadable parameter type"
+			return
+		}
+	}
+
 	for _, p := range d.Params {
 		if why := unmeasuredStdlibType(p.Type); why != "" {
 			d.Verdict = VerdictUnmeasured
@@ -366,6 +394,11 @@ func unmeasuredStdlibType(typ string) string {
 // Array. A bracket pair holding a top-level colon spells a Dictionary instead,
 // which section 3 does not name; it is left to the identifier scan above, which
 // refuses it when its key or element type is one that is named.
+//
+// Top-level means at the bracket pair's own nesting depth. A colon nested
+// inside the pair labels a tuple element rather than separating a key from a
+// value, so [(a: Int, b: Int)] is an Array of tuples, not a Dictionary.
+// Reading that colon as a separator left an Array classified as a direct call.
 func hasArraySugar(typ string) bool {
 	for i := 0; i < len(typ); i++ {
 		if typ[i] != '[' {
@@ -383,10 +416,15 @@ func hasArraySugar(typ string) bool {
 				}
 				depth--
 				if depth == 0 {
-					if !strings.Contains(typ[i+1:j], ":") {
+					if len(splitTop(typ[i+1:j], ':')) == 1 {
 						return true
 					}
-					i = j
+					// A Dictionary. Its key and element
+					// are still scanned, by the next
+					// bracket the outer loop reaches:
+					// [Int : [Int]] is a Dictionary
+					// holding an Array. Resuming past
+					// the pair hid that Array entirely.
 				}
 			}
 			if depth == 0 {
