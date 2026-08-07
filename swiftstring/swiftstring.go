@@ -1,9 +1,20 @@
-// Package swiftstring provides bidirectional conversion helpers between Go string
-// and Swift 16-byte String memory layout.
+// Package swiftstring converts between a Go string and Swift's 16-byte String.
+//
+// A String of at most 15 UTF-8 bytes is stored inline in those 16 bytes, and
+// this package builds and reads that form itself. A longer one, and a String
+// bridged from an NSString, is storage this package does not own the layout
+// of, so it asks the Swift standard library instead: [FromUTF8] calls
+// String._tryFromUTF8 and [String.GoString] calls String.utf8CString. Both are
+// measured on macOS arm64; on any other platform the two forms are refused.
+//
+// The storage is reference counted, so ownership is explicit. A String from
+// [FromUTF8], or one Swift returned at +1, must be released exactly once with
+// [String.Release]. Release on the inline form does nothing, so a caller need
+// not know which form it holds. Text obtained from [String.GoString] is a copy
+// and outlives the release.
 package swiftstring
 
 import (
-	"errors"
 	"fmt"
 	"unicode/utf8"
 	"unsafe"
@@ -37,6 +48,12 @@ type String struct {
 
 // FromUTF8 creates a Swift String value from a Go UTF-8 string.
 // If the input is not valid UTF-8, it returns an error as required by the specification.
+//
+// A string of at most 15 bytes is stored inline and owns nothing. A longer one
+// is built by the Swift standard library and returned at +1: the caller holds
+// the only reference and must release it with [String.Release]. Calling
+// Release on an inline String is allowed and does nothing, so a caller need
+// not know which form it got.
 func FromUTF8(s string) (String, error) {
 	if !utf8.ValidString(s) {
 		return String{}, fmt.Errorf("invalid UTF-8 string")
@@ -55,7 +72,24 @@ func FromUTF8(s string) (String, error) {
 		return *(*String)(unsafe.Pointer(&buf[0])), nil
 	}
 
-	return String{}, errors.New("large string construction: no known stdlib entry point; unmeasured")
+	return largeFromUTF8(s)
+}
+
+// Release releases the storage a String holds. It does nothing for the inline
+// form, which holds none. A String obtained from [FromUTF8] or returned by
+// Swift at +1 must be released exactly once; using it afterwards is a
+// use-after-free.
+func (s String) Release() error {
+	// The zero String is not a value Swift produced and holds nothing.
+	// Handing it to the destroy witness would release a null reference.
+	if s.CountAndFlags == 0 && s.Object == 0 {
+		return nil
+	}
+	buf := (*[16]byte)(unsafe.Pointer(&s))
+	if buf[15]&smallTag == smallTag {
+		return nil
+	}
+	return largeRelease(s)
 }
 
 // Valid UTF-8 check helper for Go string input.
@@ -63,7 +97,13 @@ func ValidateUTF8(b []byte) bool {
 	return utf8.Valid(b)
 }
 
-// GoString extracts UTF-8 string content from a Swift 16-byte String layout.
+// GoString copies the UTF-8 text of a Swift String into Go memory. The copy
+// is independent of the Swift value, so it stays valid after [String.Release].
+//
+// s must be a String Swift produced or one [FromUTF8] returned. Any other
+// sixteen bytes are not a String: a value whose object word is a fabricated
+// pointer sends the standard library through it, which faults or worse.
+// GoString cannot check this, and does not pretend to.
 func (s String) GoString() (string, error) {
 	buf := (*[16]byte)(unsafe.Pointer(&s))
 
@@ -76,7 +116,7 @@ func (s String) GoString() (string, error) {
 		return string(buf[:count]), nil
 	}
 
-	// Anything else is heap-backed or bridged, and is refused.
+	// Anything else is heap-backed or bridged, and cannot be read here.
 	//
 	// The object word is not the address of the text. It is a tagged
 	// pointer to a __StringStorage instance or to a bridged NSString,
@@ -86,9 +126,8 @@ func (s String) GoString() (string, error) {
 	// were text: the count comes out plausible, the bytes are sometimes
 	// valid UTF-8, and the result is wrong without being an error.
 	//
-	// Reaching these means calling the stdlib's own accessors under
-	// Swift's calling convention, and holding the storage alive across
-	// the call. Neither is measured, so refusing is the honest answer.
-	// See docs/specs/stdlib-types.md, question 4.
-	return "", errors.New("large or bridged string: heap extraction unmeasured")
+	// So the bytes are asked of the standard library instead, through
+	// String.utf8CString, which handles the native and the bridged form
+	// alike. See docs/specs/stdlib-types.md, question 4.
+	return largeGoString(s)
 }
