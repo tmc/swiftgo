@@ -117,6 +117,28 @@ func (mv *ManagedValue) Destroy() error {
 		err = mv.typ.Destroy(mv.ptr)
 		mv.initialized = false
 	}
+	// No test asserts that the witness runs first, and none can. Pin state
+	// is not observable: runtime.Pinner exposes only Pin and Unpin, and
+	// runtime.isPinned is not linkname-pullable -- a //go:linkname to it
+	// fails at link time with "invalid reference to runtime.isPinned". So no
+	// test can ask whether the buffer is pinned at the moment the witness
+	// reads it, whatever it puts in the witness's place.
+	//
+	// Nor is the effect observable. Go's collector does not move heap
+	// objects, so today the pin cannot be the difference between a valid and
+	// a stale address; the rule is a contract against a collector that
+	// might. The other half, reclamation, cannot bite here either: mv.buf
+	// still holds the slice and mv is live to the end of the method, so the
+	// buffer is reachable whether or not it is pinned. Swapping these two
+	// statements and running the suite under -race, GOGC=1,
+	// GOEXPERIMENT=cgocheck2 and -d=checkptr=2 leaves everything green --
+	// that was measured, not assumed. cgocheck in particular can never see
+	// this: swiftcall.Call takes a uintptr and never crosses cgo, so the
+	// pointer-passing rules never engage.
+	//
+	// Keep the order anyway, and do not "clean it up" into a defer. The
+	// order is the contract; that it is currently unfalsifiable is a fact
+	// about Go's collector, not a licence to invert it.
 	mv.pinner.Unpin()
 	mv.ptr = nil
 	mv.buf = nil
