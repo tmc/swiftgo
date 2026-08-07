@@ -180,6 +180,15 @@ that a load-time check reads them.
 5. Is a symbol probe at load sufficient for availability, or are there
    declarations that resolve and then fail when called on an older system?
    **Status**: *OS Availability Policy*. `dlsym` probes detect symbol presence, but runtime features guarded by weak symbols require `@available` checks to prevent crashes.
+   Partly measured. `inlinable-linkage-2026-08-07.md` §5 diffed the
+   `libswiftCore` export table across the MacOSX15.2, 15.4 and 26.5 SDKs: two
+   symbols were withdrawn in total, and 716 of 716 probed `@inlinable public`
+   symbols were present in all three. Withdrawal is therefore rare for an
+   ABI-stable system library. The live hazard is the other direction —
+   29 `@inlinable public` declarations in `Swift.swiftinterface` carry an
+   `@available(macOS ≥ 13)` gate, so a symbol probed on the build machine can be
+   absent on an older deployment target. The probe must run against the
+   deployment runtime, not the build SDK.
 
 Question 4 is worth answering early. If layouts do move, the run-time witness
 read is mandatory and any cached layout is a bug; if they do not, the precaution

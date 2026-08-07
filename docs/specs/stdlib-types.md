@@ -72,9 +72,16 @@ absent from the library, String construction is unreachable without compiling
 Swift and the row becomes needs-swift-shim. That is a legitimate outcome, and
 recording it honestly is worth more than a partial hack.
 
-The second route has precedent. Inlinable bodies are emitted into the client
-and have no symbol ever. Much of the Swift standard library is inlinable for
-performance, so this is a real possibility rather than a hypothetical.
+The second route has precedent, but the premise it was written on is wrong and
+is corrected here. `@_alwaysEmitIntoClient` bodies are emitted into the client
+and have no symbol ever; `@inlinable` bodies do not behave that way. A public
+`@inlinable` declaration keeps its ordinary ABI entry point, and 720 of 951
+such declarations in `Swift.swiftinterface` have an exported symbol, 716 of
+which were confirmed to resolve by `dlsym` against the shipping
+`libswiftCore.dylib`. See `inlinable-linkage-2026-08-07.md`. So "inlinable" is
+not by itself a reason a stdlib initializer is unreachable — the reachable
+question is whether *this* declaration's symbol resolves, which is a different
+and smaller question.
 
 ## 5. Values coming back
 
@@ -223,8 +230,10 @@ substitute replacement characters, is deliberately not used.
    Two things this does not settle. The element type must have metadata the
    caller can name — measured for `Int` and for a class — and the intrinsic is
    `@inlinable`, so its symbol exists for ABI stability rather than as a
-   promise; see Reachability, question 1. T4's remaining half is passing such
-   an Array to a variadic declaration.
+   promise; see Reachability, question 1, and `inlinable-linkage-2026-08-07.md`,
+   which measures the symbol present and unchanged in the MacOSX15.2, 15.4 and
+   26.5 SDKs. T4's remaining half is passing such an Array to a variadic
+   declaration.
 3. Does the small-string representation differ across OS versions in a way that
    would break a binding generated on one and run on another?
    **Status**: *Measured & Proven in swiftstring*. The small-string representation
