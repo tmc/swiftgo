@@ -79,8 +79,24 @@ call from Swift. Still open, but not for the reason this document long
 assumed. Thread migration is not the obstacle — see section 7, question 4. The
 obstacle is that a suspending callee returns nothing to its caller and delivers
 its result on a thread Go did not create, so A2 needs a way to be signalled
-from such a thread. That is the callback tier's problem, which makes A2
-dependent on it rather than on anything in this document.
+from such a thread. Under the default executor that is the callback tier's
+problem, which makes A2 dependent on it.
+
+That qualification is load-bearing: it holds under the default executor, and
+the executor is replaceable. `swift_task_enqueueGlobal` is a hooked entry point
+whose hook variable is exported, and a process that installs the hook receives
+every globally enqueued job and may run each with `swift_job_run` on a thread of
+its choosing. Measured in C: a task parked on a continuation, resumed by an
+unrelated pthread, ran every line of its body — before and after the suspension
+— on the one pinned thread, with the resuming thread only enqueuing. The same
+held across `Task.sleep`. See `executor-donation-2026-08-07.md`.
+
+So A2 has two possible shapes, and they are not the same size. Under the
+default executor it needs the callback tier. Under a hook it needs no callback
+at all, and instead needs swiftgo to become the process's global executor —
+serializing every other Swift consumer in the process behind our drain loop,
+with no arbitration between two would-be owners. That is a scheduler-ownership
+decision, not a binding decision, and this document does not take it.
 
 A3, executor hop. Enter an actor's serial executor and invoke an isolated
 method. Assert mutual exclusion by calling concurrently from several goroutines
@@ -165,10 +181,16 @@ design choice to be made later; it is a route that is closed.
    implementation runs a job inline on the calling thread when it is already
    on the right executor (`Actor.cpp:2635`), and
    `swift_task_donateThreadToGlobalExecutorUntil`, which is the shape a
-   thread-locked Go caller would want — the waiting thread serves as the
-   executor, so the resumption lands on it rather than on a pool thread.
-   Neither is measured. They are the two routes A2 should try, in that order
-   of increasing ambition.
+   thread-locked Go caller would want.
+
+   Donation has since been measured and it does not work on Darwin. The symbol
+   resolves and is callable, but the shipping implementation traps at
+   `ExecutorImpl.swift:48` with "Global executor does not support thread
+   donation": the loop the doc comment describes is compiled only into the
+   cooperative executor, and Darwin's default executor is not a
+   `RunLoopExecutor`. The condition function is never polled once. What works
+   instead is hooking `swift_task_enqueueGlobal` and draining with
+   `swift_job_run`; see `executor-donation-2026-08-07.md` and question 4.
 2. Does the task register carry the context for all async entry points, or only
    the direct form?
    **Status**: *Swift Concurrency ABI Spec / Unimplemented in swiftcall*. `x22` carries the `AsyncTask` context pointer for async function entry points under the Swift async ABI, but `swiftcall` assembly does not touch `x22`.
