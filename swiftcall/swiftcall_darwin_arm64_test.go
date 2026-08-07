@@ -222,12 +222,10 @@ func TestPriority1_IndirectResults(t *testing.T) {
 	metaSym := getSymbol(t, libPath, "$s12swiftfixture15NonTrivialValueVMa")
 	r1, _, _, _, _ = Call(metaSym, 0, &emptyArgs, 0)
 	typeMeta := r1
-	var vwtPtr uintptr
-	typeMetaBytes := unsafe.Slice((*byte)(unsafe.Pointer(&typeMeta)), 8)
-	_ = typeMetaBytes
-	// Access VWT pointer 8 bytes prior to type metadata address
-	vwtPtr = *(*uintptr)(unsafe.Pointer(typeMeta - 8))
-	destroyFn := *(*uintptr)(unsafe.Pointer(vwtPtr + 8))
+	// The value witness table pointer sits one word before the type
+	// metadata address, and destroy is the second witness in it.
+	vwtPtr := *(*uintptr)(unsafe.Add(nil, typeMeta-8))
+	destroyFn := *(*uintptr)(unsafe.Add(nil, vwtPtr+8))
 
 	// Destroy the non-trivial value buffer
 	argsDestroy := [7]uintptr{outPtr2}
