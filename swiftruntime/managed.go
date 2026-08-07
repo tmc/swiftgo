@@ -11,9 +11,23 @@ import (
 	"github.com/tmc/swiftgo/swiftcall"
 )
 
-// ManagedValue wraps a pointer to a Swift value on the heap or in an allocated buffer.
-// It uses runtime.Pinner to pin the memory buffer across foreign calls.
-// Callers MUST explicitly call Destroy to clean up non-trivial values.
+// ManagedValue wraps a pointer to a Swift value on the heap or in an allocated
+// buffer. It pins the buffer with [runtime.Pinner] so Swift may hold the
+// address across a call.
+//
+// The caller owns the value and must call [ManagedValue.Destroy] exactly once,
+// on every path, ordinarily with defer. Dropping a ManagedValue without
+// destroying it is not a slow leak: the pinner still holds the buffer, so the
+// next garbage collection panics the process with
+//
+//	runtime.Pinner: found leaking pinned pointer; forgot to call Unpin()?
+//
+// There is deliberately no cleanup that unpins on the caller's behalf.
+// Unpinning is the lesser half of Destroy; the other half runs the type's
+// destroy witness, which releases whatever Swift references the value holds. A
+// cleanup could only do the first, so it would trade a loud, located crash for
+// a silent leak inside the Swift runtime, with no caller left to return the
+// witness's error to.
 type ManagedValue struct {
 	typ    Type
 	buf    []byte
