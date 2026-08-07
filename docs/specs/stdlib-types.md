@@ -172,6 +172,14 @@ are not well-formed returns an error rather than a substituted value.
    registers — and returns the two-word String. The one C-ABI symbol in this
    area, `swift_stdlib_NSStringFromUTF8`, allocates an `NSString` for bridging
    and does not produce a native String.
+
+   Their declared access differs, which decides how much weight a binding may
+   put on them. In `stdlib/public/core/StringCreate.swift`, `_tryFromUTF8` is
+   `public // SPI(Foundation)`; `_uncheckedFromUTF8` and `_fromUTF8Repairing`
+   are `@usableFromInline internal`, so their symbols exist to serve inlining
+   rather than to be called, and nothing promises they persist. All three
+   resolve through `dlsym` on macOS arm64 today. Reaching them is a measured
+   fact about one OS build, not an ABI guarantee; see Reachability, question 1.
 2. The same for Array: is there a callable entry point, or does construction
    require the runtime's object allocator plus array metadata?
    **Status**: *Measured & Proven in swiftarray*. Array construction uses `swift_allocObject` with Array metadata descriptors and element Value Witness Tables.

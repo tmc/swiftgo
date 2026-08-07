@@ -114,9 +114,22 @@ unmeasured, naming this document.
    and `String._tryFromUTF8(_:)`. See Stdlib types, question 1, for the mangled
    names. The `swift_stringFromUTF8` symbol named by earlier revisions of this
    document does not exist in `libswiftCore.dylib`. All three carry a leading
-   underscore in the source, and `_tryFromUTF8` is declared `public // SPI(Foundation)`
-   — exported for Foundation's use, not promised to callers outside the stdlib.
-   A binding that calls them takes on the risk that they move.
+   underscore in the source.
+
+   Implementation detail, and not equally so. In `stdlib/public/core/
+   StringCreate.swift`, `_tryFromUTF8` is declared `public // SPI(Foundation)`
+   — exported for Foundation's use, not promised to callers outside the
+   stdlib. The other two are weaker still: `_uncheckedFromUTF8` and
+   `_fromUTF8Repairing` are `@usableFromInline internal`. They are not public
+   at any level. A symbol exists only because `@usableFromInline` requires one
+   for inlining across module boundaries, and `internal` carries no ABI promise
+   at all — the declaration can be renamed or removed in any release without
+   it counting as a break.
+
+   All three resolve at run time, measured by `dlsym` against the live process
+   on macOS arm64. That is the only sense in which they are "exported": the
+   symbol is findable, not that anything guarantees it stays. Do not read the
+   successful lookup as stability.
 2. Can a Swift Array be constructed through the runtime's object allocator plus
    array metadata, or does it require a stdlib entry point?
    **Status**: *Measured & Proven*. Swift Array buffer allocation is driven via `swift_allocObject` using standard `ArrayBuffer` type metadata descriptors and element value witness tables (proven in `swiftarray`).

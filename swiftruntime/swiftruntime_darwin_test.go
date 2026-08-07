@@ -450,3 +450,38 @@ func TestVWTOperations(t *testing.T) {
 		t.Fatalf("Destroy: %v", err)
 	}
 }
+
+// TestStdlibStringSymbolsResolve pins the reachability claim in
+// docs/specs/reachability.md question 1: the stdlib's UTF-8 String
+// constructors are findable at run time, under Swift's calling convention,
+// with no C-ABI entry point in front of them.
+//
+// The names are load-bearing. An earlier revision of that spec named
+// swift_stringFromUTF8, which does not exist, and nothing contradicted it
+// because no test looked. A later audit claimed the SPI method is spelled
+// without its leading underscore; reverting any name here to that spelling
+// fails this test, which is the cheapest way to keep a plausible wrong name
+// from coming back.
+func TestStdlibStringSymbolsResolve(t *testing.T) {
+	for _, tt := range []struct{ name, mangled string }{
+		{"String._uncheckedFromUTF8", "$sSS18_uncheckedFromUTF8ySSSRys5UInt8VGFZ"},
+		{"String._tryFromUTF8", "$sSS12_tryFromUTF8ySSSgSRys5UInt8VGFZ"},
+		{"String._fromUTF8Repairing", "$sSS18_fromUTF8RepairingySS6result_Sb11repairsMadetSRys5UInt8VGFZ"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			sym, err := dl.Dlsym(dl.RTLD_DEFAULT, tt.mangled)
+			if err != nil {
+				t.Fatalf("Dlsym(%s): %v", tt.mangled, err)
+			}
+			if sym == 0 {
+				t.Fatalf("Dlsym(%s) returned a null address", tt.mangled)
+			}
+		})
+	}
+
+	// The C-ABI name earlier revisions claimed must stay absent, or the
+	// spec's correction is stale.
+	if sym, err := dl.Dlsym(dl.RTLD_DEFAULT, "swift_stringFromUTF8"); err == nil && sym != 0 {
+		t.Errorf("swift_stringFromUTF8 resolved to %#x; the spec says it does not exist", sym)
+	}
+}
