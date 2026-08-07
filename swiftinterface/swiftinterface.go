@@ -86,7 +86,8 @@ func Parse(r io.Reader, module string) ([]Decl, error) {
 		// attributes; collecting them here as well recorded each twice.
 		if strings.HasPrefix(line, "@") &&
 			!strings.Contains(line, "func ") && !strings.Contains(line, "struct ") &&
-			!strings.Contains(line, "class ") && !strings.Contains(line, "var ") {
+			!strings.Contains(line, "class ") && !strings.Contains(line, "enum ") &&
+			!strings.Contains(line, "var ") {
 			for _, w := range strings.Fields(line) {
 				if strings.HasPrefix(w, "@") {
 					currentAttributes = append(currentAttributes, w)
@@ -109,6 +110,8 @@ func Parse(r io.Reader, module string) ([]Decl, error) {
 			kind = KindStruct
 		} else if strings.Contains(line, "class ") {
 			kind = KindClass
+		} else if strings.Contains(line, "enum ") {
+			kind = KindEnum
 		} else if strings.Contains(line, "var ") {
 			kind = KindVar
 		} else if strings.Contains(line, "init(") {
@@ -150,10 +153,13 @@ func Parse(r io.Reader, module string) ([]Decl, error) {
 					d.Results = parseResult(line[end+1:])
 				}
 			}
-		} else if kind == KindStruct || kind == KindClass {
+		} else if kind == KindStruct || kind == KindClass || kind == KindEnum {
 			kw := "struct "
-			if kind == KindClass {
+			switch kind {
+			case KindClass:
 				kw = "class "
+			case KindEnum:
+				kw = "enum "
 			}
 			idx := strings.Index(line, kw)
 			if idx != -1 {
