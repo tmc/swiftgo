@@ -180,3 +180,11 @@ public func makeIntArray(_ count: Int) -> [Int] {
     }
     return out
 }
+
+// makeTracker returns a fresh DestroyTracker at +1, so a caller that stores it
+// into a value buffer and runs the type's destroy witness can observe the
+// deinit through getDestroyCount. Without an observable deinit, a destroy that
+// silently does nothing is indistinguishable from one that works.
+public func makeTracker() -> DestroyTracker {
+    return DestroyTracker()
+}

@@ -104,22 +104,9 @@ func TestManagedValueDestroyIsGuarded(t *testing.T) {
 		}
 	})
 
-	t.Run("repeated", func(t *testing.T) {
-		mv, err := swiftruntime.NewManagedValue(typ)
-		if err != nil {
-			t.Fatalf("NewManagedValue: %v", err)
-		}
-		mv.SetInitialized()
-		if err := mv.Destroy(); err != nil {
-			t.Fatalf("Destroy: %v", err)
-		}
-		// The second call must not run the witness again over a
-		// buffer already destroyed and unpinned.
-		if err := mv.Destroy(); err != nil {
-			t.Errorf("second Destroy: %v", err)
-		}
-		if mv.Initialized() {
-			t.Error("still initialized after Destroy")
-		}
-	})
+	// Repeated Destroy is asserted in the lifecycle test instead, over a
+	// buffer Swift actually wrote to. Calling SetInitialized here would
+	// claim a String that was never constructed, which is the invalid
+	// destroy the contract exists to prevent; a test may not perform it to
+	// reach the case it wants.
 }

@@ -1,0 +1,165 @@
+//go:build darwin && arm64
+
+package swiftruntime_test
+
+import (
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"testing"
+
+	"github.com/tmc/swiftgo/internal/dl"
+	"github.com/tmc/swiftgo/swiftcall"
+	"github.com/tmc/swiftgo/swiftruntime"
+)
+
+var fixtureLib string
+
+func TestMain(m *testing.M) {
+	tmpDir, err := os.MkdirTemp("", "swiftfixture")
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "temp dir: %v\n", err)
+		os.Exit(1)
+	}
+	defer os.RemoveAll(tmpDir)
+
+	fixtureLib = filepath.Join(tmpDir, "libswiftfixture.dylib")
+	src := filepath.Join("..", "internal", "fixture", "fixture.swift")
+	cmd := exec.Command("swiftc", "-emit-library", "-enable-library-evolution",
+		"-module-name", "swiftfixture", "-o", fixtureLib, src)
+	if out, err := cmd.CombinedOutput(); err != nil {
+		fmt.Fprintf(os.Stderr, "swiftc: %v\n%s\n", err, out)
+		os.Exit(1)
+	}
+	os.Exit(m.Run())
+}
+
+func fixtureSymbol(t *testing.T, name string) uintptr {
+	t.Helper()
+	handle, err := dl.Dlopen(fixtureLib, dl.RTLD_NOW|dl.RTLD_GLOBAL)
+	if err != nil {
+		t.Fatalf("Dlopen: %v", err)
+	}
+	sym, err := dl.Dlsym(handle, name)
+	if err != nil {
+		t.Fatalf("Dlsym(%s): %v", name, err)
+	}
+	return sym
+}
+
+// TestManagedValueDestroysSwiftInitializedValue proves the destroy witness runs
+// over a value Swift wrote, rather than over zeroes.
+//
+// The tracker's deinit increments a counter the fixture exposes, so a destroy
+// that quietly does nothing is distinguishable from one that works. Nothing
+// else in the suite can tell those apart.
+func TestManagedValueDestroysSwiftInitializedValue(t *testing.T) {
+	rt := open(t)
+	if err := rt.Load(fixtureLib); err != nil {
+		t.Fatalf("Load fixture: %v", err)
+	}
+
+	makeTracker := fixtureSymbol(t, "$s12swiftfixture11makeTrackerAA07DestroyC0CyF")
+	getCount := fixtureSymbol(t, "$s12swiftfixture15getDestroyCountSiyF")
+
+	typ, err := rt.TypeByMangledName("12swiftfixture14DestroyTrackerC")
+	if err != nil {
+		t.Fatalf("TypeByMangledName(DestroyTracker): %v", err)
+	}
+	if typ.Layout().Trivial {
+		t.Fatal("DestroyTracker reports itself trivial; the destroy would be a no-op")
+	}
+
+	count := func() int {
+		var args [7]uintptr
+		r1, _, _, _, err := swiftcall.Call(getCount, 0, &args, 0)
+		if err != nil {
+			t.Fatalf("getDestroyCount: %v", err)
+		}
+		return int(r1)
+	}
+
+	before := count()
+
+	mv, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		t.Fatalf("NewManagedValue: %v", err)
+	}
+
+	// makeTracker returns the instance at +1. Moving those bits into the
+	// buffer transfers that reference to the buffer, which the destroy
+	// witness then consumes. The value is bitwise takable, so relocating
+	// it is a move rather than a copy.
+	var args [7]uintptr
+	r1, _, _, _, err := swiftcall.Call(makeTracker, 0, &args, 0)
+	if err != nil {
+		t.Fatalf("makeTracker: %v", err)
+	}
+	if r1 == 0 {
+		t.Fatal("makeTracker returned nil")
+	}
+	*(*uintptr)(mv.Pointer()) = r1
+	mv.SetInitialized()
+
+	if got := count(); got != before {
+		t.Fatalf("destroy count moved to %d before Destroy; the instance died early", got)
+	}
+
+	if err := mv.Destroy(); err != nil {
+		t.Fatalf("Destroy: %v", err)
+	}
+	if got := count(); got != before+1 {
+		t.Errorf("destroy count = %d, want %d: the witness did not consume the reference", got, before+1)
+	}
+
+	// A second Destroy must not release again.
+	if err := mv.Destroy(); err != nil {
+		t.Fatalf("second Destroy: %v", err)
+	}
+	if got := count(); got != before+1 {
+		t.Errorf("destroy count = %d after a second Destroy, want %d", got, before+1)
+	}
+}
+
+// TestManagedValueDestroyBalance releases many Swift-initialized values and
+// asserts every one was destroyed exactly once. A missing or doubled release
+// is invisible in a single round trip.
+func TestManagedValueDestroyBalance(t *testing.T) {
+	rt := open(t)
+	if err := rt.Load(fixtureLib); err != nil {
+		t.Fatalf("Load fixture: %v", err)
+	}
+	makeTracker := fixtureSymbol(t, "$s12swiftfixture11makeTrackerAA07DestroyC0CyF")
+	getCount := fixtureSymbol(t, "$s12swiftfixture15getDestroyCountSiyF")
+
+	typ, err := rt.TypeByMangledName("12swiftfixture14DestroyTrackerC")
+	if err != nil {
+		t.Fatalf("TypeByMangledName: %v", err)
+	}
+
+	count := func() int {
+		var args [7]uintptr
+		r1, _, _, _, _ := swiftcall.Call(getCount, 0, &args, 0)
+		return int(r1)
+	}
+
+	const rounds = 200
+	before := count()
+	for i := 0; i < rounds; i++ {
+		mv, err := swiftruntime.NewManagedValue(typ)
+		if err != nil {
+			t.Fatalf("round %d: NewManagedValue: %v", i, err)
+		}
+		var args [7]uintptr
+		r1, _, _, _, _ := swiftcall.Call(makeTracker, 0, &args, 0)
+		*(*uintptr)(mv.Pointer()) = r1
+		mv.SetInitialized()
+		if err := mv.Destroy(); err != nil {
+			t.Fatalf("round %d: Destroy: %v", i, err)
+		}
+	}
+	if got := count(); got != before+rounds {
+		t.Errorf("destroy count = %d, want %d after %d rounds", got, before+rounds, rounds)
+	}
+}
