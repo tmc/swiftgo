@@ -42,6 +42,22 @@ var seeds = []string{
 	"public func f(_ v: [(a: Swift.Int, b: Swift.Int)]) -> Swift.Bool",
 	"public func f(_ v: [Swift.Int : [Swift.Int]]) -> Swift.Bool",
 	"public func f(:)",
+
+	// Scope shapes: the tracker must come out of each of these either
+	// right or unsure, never confidently wrong.
+	"public actor CLMonitor {\npublic func add() -> Swift.Int\n}\npublic func free() -> Swift.Int",
+	"extension System.FilePath {\npublic func length() -> Swift.Int\n}",
+	"extension A {\nextension B {\npublic func f() -> Swift.Int\n}\n}",
+	"public actor A {\n@available(*, message: \"} {\")\npublic func f() -> Swift.Int\n}",
+	"}\npublic func f() -> Swift.Int",
+	"public actor A {\npublic func f() -> Swift.Int",
+	"public func f(_ x: Swift.Int = \"oops) -> Swift.Int",
+	"public actor A {\n/* } */\npublic func f() -> Swift.Int\n}",
+	"extension A { public struct S {\npublic func f() -> Swift.Int\n}\n}",
+	"public actor A {\n@available(*, message: \"\"\"\n}\n\"\"\")\npublic func f() -> Swift.Int\n}",
+	"{{{{{{{{",
+	"}}}}}}}}",
+	"#\"} \"#",
 }
 
 // FuzzParse feeds arbitrary bytes to Parse and checks the invariants a Decl
@@ -76,6 +92,53 @@ func FuzzParse(f *testing.F) {
 			// is a parser gap rather than a classification error.
 			if d.Kind == KindFunc && d.Name == "" && isBindable(d.Verdict) {
 				t.Fatalf("unnamed %s classified %q (%s), from %q", d.Kind, d.Verdict, d.Reason, src)
+			}
+			switch d.Scope {
+			case ScopeTopLevel, ScopeType, ScopeActor, ScopeExtension, ScopeUnknown:
+			default:
+				t.Fatalf("Decl.Scope = %q, not one of the declared scopes", d.Scope)
+			}
+			// Input with none of the punctuation a scope is built
+			// out of opens no scope. A tracker that reported one
+			// anyway would refuse declarations for a reason that
+			// is not in the file.
+			if !strings.ContainsAny(src, "{}\"#/") && d.Scope != ScopeTopLevel {
+				t.Fatalf("%s %q got scope %q %q from input with no braces: %q",
+					d.Kind, d.Name, d.Scope, d.ScopeName, src)
+			}
+		}
+	})
+}
+
+// FuzzScope states the gate the scope tracking exists for, over arbitrary
+// input: whatever a .swiftinterface body contains, wrapping it in an actor or
+// an extension must not leave a declaration inside claiming to be callable.
+//
+// It is stated by construction rather than by inspecting Parse's own answer, so
+// agreeing with the tracker is evidence rather than a tautology. Input holding
+// a closing brace is skipped, because such a body may close the wrapper and put
+// what follows legitimately back at top level.
+func FuzzScope(f *testing.F) {
+	for _, s := range seeds {
+		f.Add(s)
+	}
+
+	f.Fuzz(func(t *testing.T, src string) {
+		if strings.Contains(src, "}") {
+			return
+		}
+		for _, wrapper := range []string{"public actor A {\n", "extension Swift.FilePath {\n"} {
+			decls, err := Parse(strings.NewReader(wrapper+src), "Fuzz")
+			if err != nil {
+				continue
+			}
+			for i := range decls {
+				d := &decls[i]
+				Classify(d, 0)
+				if isBindable(d.Verdict) {
+					t.Fatalf("%s %q inside %q classified %q (%s), from %q",
+						d.Kind, d.Name, strings.TrimSpace(wrapper), d.Verdict, d.Reason, src)
+				}
 			}
 		}
 	})

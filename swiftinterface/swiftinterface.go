@@ -46,6 +46,24 @@ const (
 	VerdictClosureReturn      Verdict = "closure-return"
 )
 
+// ScopeKind names the lexical scope enclosing a declaration. A declaration's
+// enclosing scope decides what symbol it has, so a scope read wrongly produces
+// a symbol that is wrong rather than missing.
+type ScopeKind string
+
+const (
+	// ScopeTopLevel is the zero value: the declaration stands at file
+	// scope, which is what a Decl built by hand rather than by Parse means.
+	ScopeTopLevel  ScopeKind = ""
+	ScopeType      ScopeKind = "type"
+	ScopeActor     ScopeKind = "actor"
+	ScopeExtension ScopeKind = "extension"
+	// ScopeUnknown means the tracker lost the file's brace nesting. It is
+	// not "no scope"; it is "the scope was not read", which Classify must
+	// treat as a refusal rather than as top level.
+	ScopeUnknown ScopeKind = "unknown"
+)
+
 type Param struct {
 	Label string
 	Name  string
@@ -63,6 +81,12 @@ type Decl struct {
 	IsStatic   bool
 	IsThrows   bool
 	IsMutating bool
+	// Scope is the lexical scope the declaration was read in.
+	Scope ScopeKind
+	// ScopeName names that scope: the extended type for an extension, the
+	// actor or type name otherwise. It is empty at top level and whenever
+	// the scope could not be read.
+	ScopeName  string
 	Attributes []string
 	Verdict    Verdict
 	Reason     string
@@ -73,10 +97,22 @@ func Parse(r io.Reader, module string) ([]Decl, error) {
 	scanner := bufio.NewScanner(r)
 	var decls []Decl
 	var currentAttributes []string
+	var tr scopeTracker
 
 	for scanner.Scan() {
 		line := strings.TrimSpace(scanner.Text())
-		if line == "" || strings.HasPrefix(line, "//") {
+		// The scope is read before the line is consumed, because a
+		// declaration belongs to the scope it opens inside of, not to the
+		// one its own trailing brace opens.
+		scope, scopeName := tr.scope()
+		skip := tr.comment > 0 || tr.strDelim != ""
+		firstBrace := tr.advance(line)
+		// A line that made the tracker give up is a line the tracker did
+		// not read, so what it declares is not knowably at any scope.
+		if tr.lost {
+			scope, scopeName = ScopeUnknown, ""
+		}
+		if skip || line == "" || strings.HasPrefix(line, "//") || strings.HasPrefix(line, "/*") {
 			continue
 		}
 
@@ -104,26 +140,38 @@ func Parse(r io.Reader, module string) ([]Decl, error) {
 		}
 
 		var kind DeclKind
-		if strings.Contains(line, "func ") {
+		declAt := -1
+		if declAt = strings.Index(line, "func "); declAt != -1 {
 			kind = KindFunc
-		} else if strings.Contains(line, "struct ") {
+		} else if declAt = strings.Index(line, "struct "); declAt != -1 {
 			kind = KindStruct
-		} else if strings.Contains(line, "class ") {
+		} else if declAt = strings.Index(line, "class "); declAt != -1 {
 			kind = KindClass
-		} else if strings.Contains(line, "enum ") {
+		} else if declAt = strings.Index(line, "enum "); declAt != -1 {
 			kind = KindEnum
-		} else if strings.Contains(line, "var ") {
+		} else if declAt = strings.Index(line, "var "); declAt != -1 {
 			kind = KindVar
-		} else if strings.Contains(line, "init(") {
+		} else if declAt = strings.Index(line, "init("); declAt != -1 {
 			kind = KindInit
 		} else {
 			currentAttributes = nil
 			continue
 		}
 
+		// A declaration standing after a brace this same line opened is
+		// inside that brace, not inside the scope the line began in:
+		// "extension A { public struct S {" declares S inside A. Reading
+		// the nesting through a line rather than between lines is the
+		// parser this tracker refuses to become, so the scope is unread.
+		if firstBrace != -1 && declAt > firstBrace {
+			scope, scopeName = ScopeUnknown, ""
+		}
+
 		d := Decl{
 			Module:     module,
 			Kind:       kind,
+			Scope:      scope,
+			ScopeName:  scopeName,
 			Attributes: currentAttributes,
 		}
 
@@ -207,6 +255,265 @@ func ParseFile(path string) ([]Decl, error) {
 	return Parse(f, "")
 }
 
+// scopeTracker follows the brace nesting of a .swiftinterface line by line.
+//
+// It is not a Swift parser and must not become one. It is a brace counter that
+// knows enough to not count a brace inside a comment or a string literal, and
+// that gives up loudly rather than quietly when the nesting stops making sense.
+// Giving up is the whole design: a member of an actor reported as top level is
+// a wrong answer, while a member reported as unknown is a refusal, and every
+// shape this counter cannot read must land on the second.
+type scopeTracker struct {
+	stack []scopeFrame
+	// comment is the depth of open /* */ comments. Swift nests them.
+	comment int
+	// strDelim closes a multi-line string literal left open, or is empty.
+	strDelim string
+	// lost records that the nesting was read wrong. There is no recovering
+	// from it: once the depth is off by one, every scope after it is a
+	// guess, so the tracker reports unknown for the rest of the file.
+	lost bool
+}
+
+type scopeFrame struct {
+	kind ScopeKind
+	name string
+}
+
+// scope reports the scope enclosing a declaration read at the current position.
+func (t *scopeTracker) scope() (ScopeKind, string) {
+	if t.lost {
+		return ScopeUnknown, ""
+	}
+	// The innermost frame does not decide this on its own. An enclosing
+	// frame still shapes the symbol, so the chain is ranked: an unread
+	// frame anywhere leaves everything inside it unread, then an actor
+	// anywhere, then an extension anywhere, and only then the innermost
+	// frame. Without the extension rank, "extension A { struct S { func f"
+	// reported f as an ordinary type member and Classify called it
+	// bindable; FuzzScope found exactly that.
+	//
+	// Ranking actor above the innermost frame over-refuses — a struct
+	// declared inside an actor is not itself actor-isolated — which is the
+	// direction to err.
+	var actor, ext *scopeFrame
+	for i := len(t.stack) - 1; i >= 0; i-- {
+		f := &t.stack[i]
+		switch f.kind {
+		case ScopeUnknown:
+			return ScopeUnknown, ""
+		case ScopeActor:
+			if actor == nil {
+				actor = f
+			}
+		case ScopeExtension:
+			if ext == nil {
+				ext = f
+			}
+		}
+	}
+	switch {
+	case actor != nil:
+		return ScopeActor, actor.name
+	case ext != nil:
+		return ScopeExtension, ext.name
+	}
+	if n := len(t.stack); n > 0 {
+		return t.stack[n-1].kind, t.stack[n-1].name
+	}
+	return ScopeTopLevel, ""
+}
+
+// advance consumes one line, updating the nesting. It returns the index of the
+// first opening brace it counted, or -1 if the line opened nothing: a
+// declaration standing after that brace is inside a scope this line opened, not
+// inside the one the line began in.
+func (t *scopeTracker) advance(line string) int {
+	if t.lost {
+		return -1
+	}
+	header := headerFrame(line)
+	pushed := false
+	first := -1
+	for i := 0; i < len(line); {
+		if t.strDelim != "" {
+			j := strings.Index(line[i:], t.strDelim)
+			if j == -1 {
+				return first
+			}
+			i += j + len(t.strDelim)
+			t.strDelim = ""
+			continue
+		}
+		if t.comment > 0 {
+			switch {
+			case strings.HasPrefix(line[i:], "*/"):
+				t.comment--
+				i += 2
+			case strings.HasPrefix(line[i:], "/*"):
+				t.comment++
+				i += 2
+			default:
+				i++
+			}
+			continue
+		}
+		switch {
+		case strings.HasPrefix(line[i:], "//"):
+			return first
+		case strings.HasPrefix(line[i:], "/*"):
+			t.comment++
+			i += 2
+		case line[i] == '"' || line[i] == '#':
+			if n := t.skipString(line, i); n != i {
+				i = n
+			} else {
+				i++
+			}
+		case line[i] == '{':
+			// Only the first brace on a line can be attributed to
+			// that line's declaration keyword. A second one opens
+			// something this counter did not read.
+			f := scopeFrame{kind: ScopeUnknown}
+			if !pushed {
+				f, pushed = header, true
+				first = i
+			}
+			t.stack = append(t.stack, f)
+			i++
+		case line[i] == '}':
+			if len(t.stack) == 0 {
+				t.lost = true
+				return first
+			}
+			t.stack = t.stack[:len(t.stack)-1]
+			i++
+		default:
+			i++
+		}
+	}
+	return first
+}
+
+// skipString skips the string literal beginning at i and returns the index just
+// past it, or i unchanged if no literal begins there. A multi-line literal left
+// open records its closing delimiter for the next line; a single-line one left
+// open cannot be anything this tracker read correctly, so it gives up.
+func (t *scopeTracker) skipString(line string, i int) int {
+	pounds := 0
+	for i+pounds < len(line) && line[i+pounds] == '#' {
+		pounds++
+	}
+	j := i + pounds
+	if j >= len(line) || line[j] != '"' {
+		return i
+	}
+	quotes := `"`
+	if strings.HasPrefix(line[j:], `"""`) {
+		quotes = `"""`
+	}
+	closing := quotes + line[i:i+pounds]
+	j += len(quotes)
+	// A backslash escapes only in a literal with no pound delimiters.
+	if pounds == 0 && quotes == `"` {
+		for ; j < len(line); j++ {
+			if line[j] == '\\' {
+				j++
+				continue
+			}
+			if line[j] == '"' {
+				return j + 1
+			}
+		}
+	} else if k := strings.Index(line[j:], closing); k != -1 {
+		return j + k + len(closing)
+	}
+	if quotes == `"""` {
+		t.strDelim = closing
+		return len(line)
+	}
+	t.lost = true
+	return len(line)
+}
+
+// scopeKeywords are the keywords that decide what a line's opening brace opens,
+// in no particular order: the one appearing first in the line wins, so that
+// "public func f(_ c: Swift.AnyClass)" opens a function body rather than a
+// class body. A keyword not listed here, and any body opened by a func or a
+// var, is ScopeUnknown: this counter does not read function bodies, and a
+// declaration found inside one has no business being bound.
+var scopeKeywords = []struct {
+	word string
+	kind ScopeKind
+}{
+	{"extension ", ScopeExtension},
+	{"actor ", ScopeActor},
+	{"struct ", ScopeType},
+	{"class ", ScopeType},
+	{"enum ", ScopeType},
+	{"protocol ", ScopeType},
+	{"func ", ScopeUnknown},
+	{"var ", ScopeUnknown},
+	{"subscript", ScopeUnknown},
+}
+
+// headerFrame reads what a line's first opening brace opens.
+func headerFrame(line string) scopeFrame {
+	best := -1
+	frame := scopeFrame{kind: ScopeUnknown}
+	for _, kw := range scopeKeywords {
+		i := keywordIndex(line, kw.word)
+		if i == -1 || best != -1 && i >= best {
+			continue
+		}
+		best = i
+		frame = scopeFrame{kind: kw.kind}
+		if kw.kind != ScopeUnknown {
+			frame.name = headerName(line[i+len(kw.word):])
+		}
+	}
+	return frame
+}
+
+// keywordIndex finds word in line at an identifier boundary, so that "AnyClass"
+// does not contain the keyword "class".
+func keywordIndex(line, word string) int {
+	for i := 0; ; {
+		j := strings.Index(line[i:], word)
+		if j == -1 {
+			return -1
+		}
+		j += i
+		if j == 0 || !isIdentByte(line[j-1]) {
+			return j
+		}
+		i = j + 1
+	}
+}
+
+func isIdentByte(c byte) bool {
+	return c == '_' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9'
+}
+
+// scopeLabel names a scope in a reason string. A scope whose name did not
+// parse is reported as unnamed rather than left as an empty quotation.
+func scopeLabel(name string) string {
+	if name == "" {
+		return "(unnamed)"
+	}
+	return name
+}
+
+// headerName reads the declared name out of what follows a scope keyword, so
+// that "System.FilePath {" and "Foo : Bar {" both yield their type.
+func headerName(rest string) string {
+	rest = strings.TrimSpace(rest)
+	if i := strings.IndexAny(rest, " \t:<{,("); i != -1 {
+		rest = rest[:i]
+	}
+	return rest
+}
+
 func Classify(d *Decl, handle uintptr) {
 	// A function's symbol is mangled from its name, so a func Parse
 	// recorded without one names nothing to look up. Reporting it as a
@@ -247,6 +554,50 @@ func Classify(d *Decl, handle uintptr) {
 			return
 		}
 	}
+
+	// The enclosing scope is checked after the attributes, so that an
+	// inlinable or generic member still reports the more fundamental reason,
+	// and before anything about types, which cannot make a member of an
+	// unreachable scope reachable.
+	switch d.Scope {
+	case ScopeActor:
+		// Reaching this needs a hop onto the actor's serial executor,
+		// which nothing measured does. The attribute check above catches
+		// only a declaration that spells its own isolation; a member of
+		// an actor body spells nothing, and until Parse tracked scopes it
+		// read as an ordinary top-level func. See Concurrency, § 3 and 6.
+		d.Verdict = VerdictActorIsolated
+		d.Reason = "member of actor " + scopeLabel(d.ScopeName)
+		return
+	case ScopeExtension:
+		// The extended type is knowable — the extension header names it —
+		// but knowing it is not enough to name a symbol. An extension may
+		// be retroactive, so the type's module is not the module Parse was
+		// given: RegexBuilder extends Swift.BidirectionalCollection, and a
+		// member's symbol records both the extended context and the
+		// extending module. It may also be constrained by a where clause,
+		// which specialises the member further. Nothing in swiftmangle
+		// expresses any of that; the package mangles nominal metadata and
+		// protocol descriptors only. Binding such a member would mean
+		// emitting a symbol assembled from a context that was guessed,
+		// which is worse than emitting none.
+		d.Verdict = VerdictUnsupportedShape
+		d.Reason = "member of extension " + scopeLabel(d.ScopeName)
+		return
+	case ScopeUnknown:
+		// Not "no scope": "the scope was not read". A declaration whose
+		// context is unread is an unanswered question, and answering it
+		// with the default — top level — is how a member of an actor came
+		// out bindable.
+		d.Verdict = VerdictUnsupportedShape
+		d.Reason = "enclosing scope unread"
+		return
+	}
+	// ScopeType is deliberately absent. A member of a struct, class or enum
+	// body has the same unbound-symbol problem as an extension member, and
+	// the same fix will serve both; its parent is at least unambiguous, so
+	// it is left as it was rather than changed by a pass that did not
+	// measure it. It remains the largest known overclaim in this file.
 
 	if len(d.Params) > 7 {
 		d.Verdict = VerdictUnsupportedShape
