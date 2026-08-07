@@ -49,7 +49,8 @@ type Shape struct {
 	// Context is true when closure context is passed in x20.
 	Context bool
 
-	// StackArgs is true when integer arguments exceed register limits (> 7).
+	// StackArgs is true when arguments exceed the register files and spill
+	// to the stack. Handled by [Invoke], not by [Call].
 	StackArgs bool
 
 	// InOut contains indices passed as addresses and written back.
@@ -61,7 +62,9 @@ type Shape struct {
 	// Existential contains argument indices requiring metadata and a witness table.
 	Existential []int
 
-	// NeedsSIMD is true when arguments/results use SIMD/vector registers (v0-v7). Currently unhandled & refused.
+	// NeedsSIMD is true when arguments or results use the vector registers
+	// (v0-v7). Handled by [Invoke], which is why such a shape still needs
+	// the stub rather than a direct purego call.
 	NeedsSIMD bool
 }
 

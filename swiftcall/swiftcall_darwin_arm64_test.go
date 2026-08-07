@@ -4,6 +4,7 @@ package swiftcall
 
 import (
 	"fmt"
+	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -339,28 +340,47 @@ func TestPriority2_CoreAggregateShapes(t *testing.T) {
 		t.Errorf("expected processEnum(.alpha (tag 0)) to return .beta (tag 1), got %d, err: %v", r1, err)
 	}
 
-	// 5. Explicit refusal for stack arguments (> 7 arguments)
+	// 5. Call's own seven-word limit. Call takes a fixed [7]uintptr, so it
+	// stops there by construction; Invoke is the entry point that reaches
+	// x7 and the stack, and TestIntegerStackSpill measures it.
 	sumEightSym := getSymbol(t, libPath, "$s12swiftfixture12sumEightArgsyS2i_S7itF")
 	args8 := [7]uintptr{1, 2, 3, 4, 5, 6, 7}
 	_, _, _, _, err = Call(sumEightSym, 0, &args8, 8)
 	if err == nil {
-		t.Errorf("expected stack argument (>7) call to be explicitly refused")
+		t.Errorf("expected Call to refuse more than seven arguments")
+	}
+	res, err := Invoke(sumEightSym, 0, 0, []Arg{Int(1), Int(2), Int(3), Int(4), Int(5), Int(6), Int(7), Int(8)})
+	if err != nil || res.R1 != 36 {
+		t.Errorf("Invoke sumEightArgs(1...8) = %d, err %v; want 36", res.R1, err)
 	}
 }
 
 func TestPriority3_RegisterClassification(t *testing.T) {
-	// 1. FP & SIMD vector register arguments (v0-v7) are unhandled by the current GPR-only trampoline
-	// (the assembly trampoline loads R0-R6 into GPRs, so floats passed in v0-v7 do not receive values from callArgs).
-	// We assert that FP/SIMD vector shapes are classified as requiring vector lowering and are currently refused.
-
+	// 1. The trampoline drives v0 through v7, so a floating-point or vector
+	// shape cannot go through purego and still needs the stub. The
+	// round-trips themselves are measured in registers_darwin_arm64_test.go.
 	var fpShape Shape = Shape{NeedsSIMD: true}
 	if !fpShape.NeedsStub() {
-		t.Errorf("expected FP/vector shape to be refused or require stub")
+		t.Errorf("expected an FP/vector shape to require the stub")
 	}
 
+	// processSIMD doubles its argument; scaling (1, 2, 3, 4) gives
+	// (2, 4, 6, 8), read back out of v0.
 	processSIMDSym := getSymbol(t, libPath, "$s12swiftfixture11processSIMDys5SIMD4VySfGAEF")
-	if processSIMDSym == 0 {
-		t.Fatalf("processSIMDSym symbol missing")
+	lo := uint64(math.Float32bits(1)) | uint64(math.Float32bits(2))<<32
+	hi := uint64(math.Float32bits(3)) | uint64(math.Float32bits(4))<<32
+	res, err := Invoke(processSIMDSym, 0, 0, []Arg{Vector(lo, hi)})
+	if err != nil {
+		t.Fatalf("Invoke processSIMD: %v", err)
+	}
+	got := [4]float32{
+		math.Float32frombits(uint32(res.F[0][0])),
+		math.Float32frombits(uint32(uint64(res.F[0][0]) >> 32)),
+		math.Float32frombits(uint32(res.F[0][1])),
+		math.Float32frombits(uint32(uint64(res.F[0][1]) >> 32)),
+	}
+	if want := [4]float32{2, 4, 6, 8}; got != want {
+		t.Errorf("processSIMD(1, 2, 3, 4) = %v, want %v", got, want)
 	}
 }
 

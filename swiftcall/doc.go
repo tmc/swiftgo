@@ -8,30 +8,43 @@
 // The assembly trampoline handles assigning the self pointer to the x20
 // register and zeroing the x21 register (used by Swift for error returns).
 //
-// # Only the general-purpose registers are handled
+// # What the trampoline drives
 //
-// The trampoline moves up to seven argument words into x0 through x6, self
-// into x20, the indirect result address into x8, and zeroes x21. On return it
-// reads x0, x1, x2 and x21. It touches nothing else. So the calling path
-// carries integers, pointers and other word-sized values, and nothing more.
+// The trampoline loads x0 through x7, v0 through v7 and up to eight stack
+// slots, puts self in x20, the indirect result address in x8, and zeroes x21.
+// On return it reads x0, x1, x2, v0 through v3, and x21.
 //
-// It does not touch v0 through v7. A Float, a Double, a CGFloat or a SIMD
-// vector travels in those registers, so such an argument would arrive as
-// whatever the register last held, and such a result would never be read.
-// The failure is silent: the call returns a plausible number rather than
-// faulting.
+// [Invoke] is the entry point that reaches all of it. Each argument carries a
+// [Kind] saying which register file it belongs to, because the two files are
+// consumed independently and each densely in argument order: the third
+// argument of a function is not in general in the third register of anything.
+// A [KindVector] argument is 128 bits wide and occupies a whole vector
+// register, which is why an argument is a pair of words rather than one.
+//
+// [Call] and [CallIndirect] remain the word-only entry points. They take a
+// fixed seven-word block and reach x0 through x6, which is all their callers
+// need.
+//
+// # What it does not do
+//
+// A stack slot is eight bytes. Darwin packs a stacked argument to its own
+// width rather than to a word, so a Float or an Int32 in a stack slot is
+// misplaced; only word-sized types may spill. Invoke cannot detect this and
+// does not try, so a caller stacking a narrower type gets a wrong answer.
+// A vector argument that would spill is refused outright, since a 16-byte
+// slot at 16-byte alignment is not something the word-oriented spill area can
+// express.
 //
 // It does not touch x22, the async task context. An async Swift function
 // called through this path runs with no task context and does not suspend
 // where the caller expects.
 //
-// These shapes are refused before they reach here.
-// [github.com/tmc/swiftgo/swiftinterface.Classify] gives a declaration naming
-// a float or vector type, in a parameter or a result, the verdict
-// VerdictUnsupportedType, and an async or actor-isolated declaration the
-// verdict VerdictAsync or VerdictActorIsolated. Only VerdictDirect and
-// VerdictStub are bound. A caller reaching Call directly, without that
-// classification, gets no such refusal.
+// That shape is refused before it reaches here:
+// [github.com/tmc/swiftgo/swiftinterface.Classify] gives an async or
+// actor-isolated declaration the verdict VerdictAsync or
+// VerdictActorIsolated. Only VerdictDirect and VerdictStub are bound. A
+// caller reaching Call or Invoke directly, without that classification, gets
+// no such refusal.
 //
 // # Argument lifetimes are the caller's responsibility
 //
