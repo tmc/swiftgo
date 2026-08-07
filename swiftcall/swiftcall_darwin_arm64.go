@@ -30,6 +30,9 @@ func Call(fn, self uintptr, args *[maxArguments]uintptr, arguments int) (r1, r2,
 }
 
 // CallIndirect invokes a Swift symbol with self in x20, resultPtr in x8, and x21 zeroed.
+//
+// Only the argument block is pinned. Any Go memory an argument or resultPtr
+// addresses must be pinned and kept alive by the caller; see the package doc.
 func CallIndirect(fn, self, resultPtr uintptr, args *[maxArguments]uintptr, arguments int) (r1, r2, r3, swiftErr uintptr, err error) {
 	if fn == 0 {
 		return 0, 0, 0, 0, errors.New("nil Swift target")

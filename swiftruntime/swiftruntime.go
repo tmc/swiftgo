@@ -5,6 +5,7 @@ package swiftruntime
 import (
 	"errors"
 	"fmt"
+	"runtime"
 	"strings"
 	"sync"
 	"unsafe"
@@ -115,9 +116,12 @@ func (rt *Runtime) TypeByMangledName(mangled string) (Type, error) {
 	}
 	ptr := func() *byte {
 		b := []byte(name)
+		var pinner runtime.Pinner
+		pinner.Pin(unsafe.SliceData(b))
+		defer pinner.Unpin()
 		args := [7]uintptr{uintptr(unsafe.Pointer(unsafe.SliceData(b))), uintptr(len(name)), 0, 0}
 		r1, _, _, _, _ := swiftcall.Call(rt.api.getTypeByMangledNameInContext, 0, &args, 4)
-
+		runtime.KeepAlive(b)
 		return toBytePtr(r1)
 	}()
 	if ptr == nil {
@@ -189,18 +193,24 @@ func (rt *Runtime) lookupSymbol(symbol string) (*byte, error) {
 	}
 	if ptr := func() *byte {
 		b := append([]byte(symbol), 0)
+		var pinner runtime.Pinner
+		pinner.Pin(&b[0])
+		defer pinner.Unpin()
 		args := [7]uintptr{rt.api.lib, uintptr(unsafe.Pointer(&b[0]))}
 		r1, _, _, _, _ := swiftcall.Call(rt.api.dlsym, 0, &args, 2)
-
+		runtime.KeepAlive(b)
 		return toBytePtr(r1)
 	}(); ptr != nil {
 		return ptr, nil
 	}
 	if ptr := func() *byte {
 		b := append([]byte(symbol), 0)
+		var pinner runtime.Pinner
+		pinner.Pin(&b[0])
+		defer pinner.Unpin()
 		args := [7]uintptr{dl.RTLD_DEFAULT, uintptr(unsafe.Pointer(&b[0]))}
 		r1, _, _, _, _ := swiftcall.Call(rt.api.dlsym, 0, &args, 2)
-
+		runtime.KeepAlive(b)
 		return toBytePtr(r1)
 	}(); ptr != nil {
 		return ptr, nil
@@ -366,12 +376,19 @@ func (rt *Runtime) Demangle(mangled string) (string, error) {
 	if rt.api.demangle == 0 {
 		return "", errors.New("libswiftCore does not export swift_demangle")
 	}
-	var size uint64
+	// size is heap-allocated and pinned, not a stack slot: libswiftCore writes
+	// into it, and a pinned heap object is the only Go memory whose address
+	// stays valid across the call. See the swiftcall package doc.
+	size := new(uint64)
 	out := func() *byte {
 		b := []byte(mangled)
-		args := [7]uintptr{uintptr(unsafe.Pointer(unsafe.SliceData(b))), uintptr(len(mangled)), 0, uintptr(unsafe.Pointer(&size)), 0}
+		var pinner runtime.Pinner
+		pinner.Pin(unsafe.SliceData(b))
+		pinner.Pin(size)
+		defer pinner.Unpin()
+		args := [7]uintptr{uintptr(unsafe.Pointer(unsafe.SliceData(b))), uintptr(len(mangled)), 0, uintptr(unsafe.Pointer(size)), 0}
 		r1, _, _, _, _ := swiftcall.Call(rt.api.demangle, 0, &args, 5)
-
+		runtime.KeepAlive(b)
 		return toBytePtr(r1)
 	}()
 	if out == nil {

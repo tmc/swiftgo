@@ -79,6 +79,9 @@ func (d *Demangler) IsSwiftSymbol(mangled string) bool {
 	}
 	return func() int32 {
 		b := append([]byte(mangled), 0)
+		var pinner runtime.Pinner
+		pinner.Pin(&b[0])
+		defer pinner.Unpin()
 		args := [7]uintptr{uintptr(unsafe.Pointer(&b[0]))}
 		r1, _, _, _, _ := swiftcall.Call(d.api.swiftConvention, 0, &args, 1)
 		runtime.KeepAlive(b)
@@ -98,26 +101,29 @@ func (d *Demangler) call(fn uintptr, mangled, what string) (string, error) {
 	if fn == 0 {
 		return "", fmt.Errorf("libswiftDemangle does not provide the %s", what)
 	}
-	buf := make([]byte, 256)
-	n := func() uint64 {
+	// into pins both the mangled name libswiftDemangle reads and the buffer it
+	// writes into: swiftcall pins only the argument block, not the memory the
+	// uintptr arguments point at.
+	into := func(buf []byte) uint64 {
 		b := append([]byte(mangled), 0)
+		var pinner runtime.Pinner
+		pinner.Pin(unsafe.SliceData(b))
+		pinner.Pin(unsafe.SliceData(buf))
+		defer pinner.Unpin()
 		args := [7]uintptr{uintptr(unsafe.Pointer(unsafe.SliceData(b))), uintptr(unsafe.Pointer(unsafe.SliceData(buf))), uintptr(len(buf))}
 		r1, _, _, _, _ := swiftcall.Call(fn, 0, &args, 3)
-
+		runtime.KeepAlive(b)
+		runtime.KeepAlive(buf)
 		return uint64(r1)
-	}()
+	}
+	buf := make([]byte, 256)
+	n := into(buf)
 	if n == 0 {
 		return "", fmt.Errorf("%s of %q: %w", what, mangled, ErrNotSwiftSymbol)
 	}
 	if n+1 > uint64(len(buf)) {
 		buf = make([]byte, n+1)
-		n = func() uint64 {
-			b := append([]byte(mangled), 0)
-			args := [7]uintptr{uintptr(unsafe.Pointer(unsafe.SliceData(b))), uintptr(unsafe.Pointer(unsafe.SliceData(buf))), uintptr(len(buf))}
-			r1, _, _, _, _ := swiftcall.Call(fn, 0, &args, 3)
-
-			return uint64(r1)
-		}()
+		n = into(buf)
 		if n == 0 {
 			return "", fmt.Errorf("%s of %q: %w", what, mangled, ErrNotSwiftSymbol)
 		}
