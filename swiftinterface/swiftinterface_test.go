@@ -86,7 +86,7 @@ func TestP4GateSDK(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	
+
 	t.Logf("Found %d .swiftinterface files", count)
 }
 
@@ -107,7 +107,9 @@ func TestClassifyRefusesFloatAndVector(t *testing.T) {
 		{"mixedParams", Decl{Params: []Param{{Type: "Int"}, {Type: "Double"}}}, VerdictUnsupportedType},
 		{"doubleResult", Decl{Results: []string{"Double"}}, VerdictUnsupportedType},
 		{"intOnly", Decl{Params: []Param{{Type: "Int"}}, Results: []string{"Int"}}, VerdictDirect},
-		{"stringOnly", Decl{Params: []Param{{Type: "String"}}}, VerdictDirect},
+		// Not a float, but not bindable either: a String cannot be
+		// constructed by anything measured. See Stdlib types, § 3.
+		{"stringOnly", Decl{Params: []Param{{Type: "String"}}}, VerdictUnmeasured},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -180,9 +182,11 @@ public func optDouble(_ a: Swift.Optional<Swift.Double>) -> Swift.Int
 
 	t.Run("classify", func(t *testing.T) {
 		want := map[string]Verdict{
-			"add":               VerdictDirect,
-			"makeTwoTuple":      VerdictDirect,
-			"pairs":             VerdictDirect,
+			"add":          VerdictDirect,
+			"makeTwoTuple": VerdictDirect,
+			// A Dictionary keyed by String is no more constructible
+			// than a String is.
+			"pairs":             VerdictUnmeasured,
 			"returnDouble":      VerdictUnsupportedType,
 			"processSIMD":       VerdictUnsupportedType,
 			"mixIntDoubleFloat": VerdictUnsupportedType,
@@ -217,7 +221,7 @@ public func pairs(_ m: Swift.Dictionary<Swift.String, Swift.Int>) -> Swift.Int
 	want := map[string]Verdict{
 		"genericIdentity": VerdictGeneric,
 		"processSIMD":     VerdictUnsupportedType,
-		"pairs":           VerdictDirect,
+		"pairs":           VerdictUnmeasured,
 	}
 	for _, d := range decls {
 		w, ok := want[d.Name]

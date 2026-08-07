@@ -80,16 +80,19 @@ func Parse(r io.Reader, module string) ([]Decl, error) {
 			continue
 		}
 
-		if strings.HasPrefix(line, "@") {
-			parts := strings.Split(line, " ")
-			for _, p := range parts {
-				if strings.HasPrefix(p, "@") {
-					currentAttributes = append(currentAttributes, p)
+		// An attribute-only line carries its attributes forward to the
+		// declaration that follows. A line that also declares something
+		// falls through to the scan below, which collects the same
+		// attributes; collecting them here as well recorded each twice.
+		if strings.HasPrefix(line, "@") &&
+			!strings.Contains(line, "func ") && !strings.Contains(line, "struct ") &&
+			!strings.Contains(line, "class ") && !strings.Contains(line, "var ") {
+			for _, w := range strings.Fields(line) {
+				if strings.HasPrefix(w, "@") {
+					currentAttributes = append(currentAttributes, w)
 				}
 			}
-			if !strings.Contains(line, "func ") && !strings.Contains(line, "struct ") && !strings.Contains(line, "class ") && !strings.Contains(line, "var ") {
-				continue
-			}
+			continue
 		}
 
 		words := strings.Fields(line)
@@ -140,7 +143,7 @@ func Parse(r io.Reader, module string) ([]Decl, error) {
 					d.Name = strings.TrimSpace(rest[:parenIdx])
 				}
 			}
-			
+
 			if start := strings.Index(line, "("); start != -1 {
 				if end := matchParen(line, start); end != -1 {
 					d.Params = parseParams(line[start+1 : end])
@@ -210,6 +213,13 @@ func Classify(d *Decl, handle uintptr) {
 			d.Reason = "async signature"
 			return
 		}
+		// Entering an actor's executor from a foreign thread is out of
+		// reach in v1. See Reachability, section 2.
+		if isActorIsolated(attr) {
+			d.Verdict = VerdictActorIsolated
+			d.Reason = "actor-isolated declaration"
+			return
+		}
 		if attr == "generic_sig" {
 			d.Verdict = VerdictGeneric
 			d.Reason = "generic signature"
@@ -221,6 +231,26 @@ func Classify(d *Decl, handle uintptr) {
 		d.Verdict = VerdictUnsupportedShape
 		d.Reason = "stack arguments"
 		return
+	}
+
+	// A String, an Array or a variadic parameter cannot be constructed from
+	// Go by anything measured, and one coming back cannot be read. Binding
+	// such a declaration as though its type were a pointer is the exact
+	// failure this project exists to avoid. Refuse by name until the R2, R3
+	// and T1 through T4 gates run. See Stdlib types, section 3.
+	for _, p := range d.Params {
+		if why := unmeasuredStdlibType(p.Type); why != "" {
+			d.Verdict = VerdictUnmeasured
+			d.Reason = "unmeasured: " + why
+			return
+		}
+	}
+	for _, r := range d.Results {
+		if why := unmeasuredStdlibType(r); why != "" {
+			d.Verdict = VerdictUnmeasured
+			d.Reason = "unmeasured: " + why + " result"
+			return
+		}
 	}
 
 	// The trampoline populates general-purpose registers only. A float or
@@ -280,6 +310,82 @@ func isFloatOrVector(typ string) bool {
 	for _, word := range identifiers(typ) {
 		if floatTypes[word] || strings.HasPrefix(word, "SIMD") || strings.HasPrefix(word, "simd_") {
 			return true
+		}
+	}
+	return false
+}
+
+// isActorIsolated reports whether an attribute spells actor isolation.
+//
+// The final identifier of @MainActor, of @_Concurrency.MainActor and of any
+// custom global actor ends in "Actor". Matching on that suffix also catches
+// @globalActor, which marks an actor type rather than isolating a declaration.
+// That over-refuses, which is the direction to err: the cost is a declaration
+// left unbound, against a call that enters an executor nothing ever entered.
+func isActorIsolated(attr string) bool {
+	ids := identifiers(attr)
+	return len(ids) > 0 && strings.HasSuffix(ids[len(ids)-1], "Actor")
+}
+
+// unmeasuredStdlibType names the standard library type a spelling reaches whose
+// construction across the boundary has never been measured, or "" if it reaches
+// none. See Stdlib types, section 3.
+//
+// Like isFloatOrVector it answers on any mention anywhere in the spelling, so
+// that Swift.Dictionary<Swift.String, Swift.Int> and [Swift.String] are both
+// caught: a container of Strings is no more constructible than a String.
+// Qualification is dropped identifier by identifier, so Swift.String.Index —
+// a trivial index struct, not a String — is left alone.
+func unmeasuredStdlibType(typ string) string {
+	// Swift builds an Array at a variadic call site. A C-style variadic
+	// call for it reads garbage while looking plausible.
+	if strings.Contains(typ, "...") {
+		return "variadic parameter"
+	}
+	for _, w := range identifiers(typ) {
+		switch w {
+		case "String", "StaticString", "Substring":
+			return "String parameter"
+		case "Array", "ContiguousArray", "ArraySlice":
+			return "Array parameter"
+		}
+	}
+	if hasArraySugar(typ) {
+		return "Array parameter"
+	}
+	return ""
+}
+
+// hasArraySugar reports whether a type spelling contains [T], the sugar for an
+// Array. A bracket pair holding a top-level colon spells a Dictionary instead,
+// which section 3 does not name; it is left to the identifier scan above, which
+// refuses it when its key or element type is one that is named.
+func hasArraySugar(typ string) bool {
+	for i := 0; i < len(typ); i++ {
+		if typ[i] != '[' {
+			continue
+		}
+		depth := 0
+		for j := i; j < len(typ); j++ {
+			switch typ[j] {
+			case '[', '<', '(':
+				depth++
+			case ']', '>', ')':
+				// The '>' of "->" closes nothing.
+				if typ[j] == '>' && j > 0 && typ[j-1] == '-' {
+					continue
+				}
+				depth--
+				if depth == 0 {
+					if !strings.Contains(typ[i+1:j], ":") {
+						return true
+					}
+					i = j
+				}
+			}
+			if depth == 0 {
+				break
+			}
 		}
 	}
 	return false
