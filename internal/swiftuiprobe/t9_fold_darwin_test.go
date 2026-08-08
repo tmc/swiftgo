@@ -184,9 +184,9 @@ func t9Pair(t *testing.T, rt *swiftruntime.Runtime, anyType, tupleType swiftrunt
 }
 
 func TestT9TupleFoldMutation(t *testing.T) {
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT9TupleFold$/n=5$", "-test.timeout=2s")
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT9TupleFold$/n=5$", "-test.timeout=30s")
 	cmd.Env = append(os.Environ(), "SWIFTUI_T9_DROP_LAST=1")
 	out, err := cmd.CombinedOutput()
 	if err == nil {

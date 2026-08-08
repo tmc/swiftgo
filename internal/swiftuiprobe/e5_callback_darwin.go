@@ -111,6 +111,12 @@ __attribute__((naked)) static void swiftgo_t7_conditional_callback(void) {
 static uintptr_t swiftgo_t7_conditional_callback_address(void) {
 	return (uintptr_t)swiftgo_t7_conditional_callback;
 }
+__attribute__((naked)) static void swiftgo_t10_button_callback(void) {
+	__asm__ volatile("ret\n");
+}
+static uintptr_t swiftgo_t10_button_callback_address(void) {
+	return (uintptr_t)swiftgo_t10_button_callback;
+}
 */
 import "C"
 
@@ -154,4 +160,8 @@ func t1TenTupleViewCallbackAddress() uintptr {
 
 func t7ConditionalCallbackAddress() uintptr {
 	return uintptr(C.swiftgo_t7_conditional_callback_address())
+}
+
+func t10ButtonCallbackAddress() uintptr {
+	return uintptr(C.swiftgo_t10_button_callback_address())
 }
