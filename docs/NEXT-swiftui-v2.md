@@ -152,9 +152,10 @@ correctly, and eventually deallocate.
 using only symbols Apple exports?**
 
 T10 now proves that a direct action closure with a borrowed stock-Swift
-context is viable. It does not yet establish per-callback identity or the
-reabstraction closure needed by `ForEach`; neither capability belongs in v2's
-public API until it has its own mutation-backed witness.
+context is viable. Per-callback identity, routing, and replacement-time
+lifetime are engineering work still to be designed and witnessed; the public
+API omits events until a two-action routing mutation proves them. `ForEach`'s
+reabstraction closure remains a separate boundary.
 
 ### Approaches, in order of preference
 

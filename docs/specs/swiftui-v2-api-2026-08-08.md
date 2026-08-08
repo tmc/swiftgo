@@ -40,12 +40,24 @@ input or scheduling inside the callback, then rebuilds and calls `Replace`.
 This is sufficient for the proved persistent-host update model and does not
 pretend that Go owns a SwiftUI state graph.
 
+`Host` is an **offscreen host** in the initial surface. Construction,
+replacement, PNG snapshotting, and accessibility-driven test presses are
+proved. Showing a visible window to a user, running `NSApplication.run`, and
+live event dispatch are not yet proved or promised. A future visible-host API
+must graduate independently; it must not change the meaning of `Host`.
+
 ## Ownership
 
 `View` is an opaque pointer type. A constructor returns one owned view.
 Container constructors consume their child views; `Host` and `Host.Replace`
 consume their root. A consumed view cannot be reused. `Close` deterministically
 destroys a still-owned view or host and is idempotent.
+
+`Run` owns every value it creates. At callback exit, it closes every still
+owned view and host in reverse construction order. `Close` is therefore for
+early release, not a trap waiting for an eventual Go GC. Views and hosts may
+not escape `Run`; using one after its callback returns is a programming error
+reported by the package before a Swift call.
 
 This pointer-and-consume form is intentional. A value-shaped `View` would be
 silently copyable in Go, contradicting the one Swift allocation / one owner
@@ -64,12 +76,25 @@ direct/bridge differential:
 | Go `if` | select an already-erased `View` in Go | T7 payload control; no `_ConditionalContent` construction |
 | Go slice to `VStack` | the same balanced fold | T9 odd and 11-child oracle |
 | `App.Host`, `Host.Replace` | persistent `NSHostingView<AnyView>` | state-host render oracle and same-root RED mutation |
+| `Host.Snapshot(io.Writer)` | `NSBitmapImageRep` and `cacheDisplayInRect:` | state-host PNG oracle |
 
 There is no `Button`, `OnAppear`, `ForEach`, `State`, `Binding`, or callback
-registration API in this initial surface. T10 proves one direct action closure
-and its ARC transfer, but it does not yet prove an API-level callback identity
-and routing mechanism. Adding events later must be additive: a callback token
-may be introduced without changing `App`, `View`, `Host`, or `Replace`.
+registration API in this initial surface. T10 proves direct action invocation
+and ARC transfer. The omitted work is API-level callback identity, routing,
+and root-replacement lifetime design, not an unknown SwiftUI capability.
+Adding events later must be additive: a callback token may be introduced
+without changing `App`, `View`, `Host`, or `Replace`.
+
+Before an event API can graduate, a two-Button test must invoke two distinct
+Go closures and a swapped-registration mutation must report its own wrong
+target. A second mutation must replace the root and prove that a retired
+registration cannot fire. These are routing and lifetime witnesses; T10's
+one-Button sentinel already settled construction, invocation, and ARC.
+
+`Host.Snapshot` is the supported consumer observation seam. It writes the
+host's offscreen PNG to its writer after a layout/display pass. Tests may
+compare snapshots from the same runtime and host setup; the API does not claim
+cross-SDK byte stability.
 
 ## Artifact boundary
 
