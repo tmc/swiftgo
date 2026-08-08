@@ -5,6 +5,7 @@ package swiftui
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"math"
 	"os"
@@ -44,7 +45,7 @@ func onMain(t *testing.T, f func()) {
 	<-done
 }
 
-type textOracle struct{ box, text, release, render uintptr }
+type textOracle struct{ box, text, vstack, release, render uintptr }
 
 func openTextOracle(t *testing.T) textOracle {
 	t.Helper()
@@ -60,7 +61,7 @@ func openTextOracle(t *testing.T) textOracle {
 		}
 		return p
 	}
-	return textOracle{lookup("SUIBoxAnyView"), lookup("SUIText"), lookup("SUIRelease"), lookup("SUIRenderPNG")}
+	return textOracle{lookup("SUIBoxAnyView"), lookup("SUIText"), lookup("SUIVStack"), lookup("SUIRelease"), lookup("SUIRenderPNG")}
 }
 
 func (o textOracle) call(t *testing.T, fn uintptr, args ...uintptr) uintptr {
@@ -84,13 +85,17 @@ func (o textOracle) releaseView(t *testing.T, view uintptr) {
 }
 
 func (o textOracle) png(t *testing.T, view uintptr, path string) []byte {
+	return o.pngSize(t, view, path, 32)
+}
+
+func (o textOracle) pngSize(t *testing.T, view uintptr, path string, size float64) []byte {
 	t.Helper()
 	input := append([]byte(path), 0)
 	var p runtime.Pinner
 	p.Pin(unsafe.SliceData(input))
 	if _, err := swiftcall.Invoke(o.render, 0, 0, []swiftcall.Arg{
 		swiftcall.Int(view), swiftcall.Int(uintptr(unsafe.Pointer(unsafe.SliceData(input)))),
-		swiftcall.Float(math.Float64bits(32)), swiftcall.Float(math.Float64bits(32)), swiftcall.Float(math.Float64bits(1)),
+		swiftcall.Float(math.Float64bits(size)), swiftcall.Float(math.Float64bits(size)), swiftcall.Float(math.Float64bits(1)),
 	}); err != nil {
 		t.Fatalf("SUIRenderPNG: %v", err)
 	}
@@ -199,5 +204,86 @@ func TestTextMutation(t *testing.T) {
 	out, err := cmd.CombinedOutput()
 	if err == nil || !bytes.Contains(out, []byte("swiftgo v2 Text wrong-string mutation active")) || ctx.Err() != nil {
 		t.Fatalf("Text mutation: %v: %s", err, out)
+	}
+}
+
+func TestVStack(t *testing.T) {
+	if os.Getenv("SWIFTUI_V2_VSTACK_CHILD") != "1" {
+		t.Skip("run by TestVStackOracle and TestVStackMutation")
+	}
+	onMain(t, func() {
+		o := openTextOracle(t)
+		dir := t.TempDir()
+		err := Run(func(a *App) error {
+			var children []*View
+			count := 4
+			if os.Getenv("SWIFTUI_V2_VSTACK_DROP") == "1" {
+				count--
+			}
+			for i := 0; i < count; i++ {
+				v, err := a.Text(fmt.Sprintf("V%02d", i))
+				if err != nil {
+					return err
+				}
+				children = append(children, v)
+			}
+			direct, err := a.VStack(children...)
+			if err != nil {
+				return err
+			}
+			directBox := o.call(t, o.box, uintptr(direct.pointer()))
+			defer o.releaseView(t, directBox)
+			bridgeChildren := make([]uintptr, 4)
+			for i := range bridgeChildren {
+				input := append([]byte(fmt.Sprintf("V%02d", i)), 0)
+				var p runtime.Pinner
+				p.Pin(unsafe.SliceData(input))
+				bridgeChildren[i] = o.call(t, o.text, uintptr(unsafe.Pointer(unsafe.SliceData(input))))
+				p.Unpin()
+				runtime.KeepAlive(input)
+				defer o.releaseView(t, bridgeChildren[i])
+			}
+			var p runtime.Pinner
+			p.Pin(&bridgeChildren[0])
+			bridge := o.call(t, o.vstack, uintptr(unsafe.Pointer(&bridgeChildren[0])), 4)
+			p.Unpin()
+			defer o.releaseView(t, bridge)
+			p.Pin(&bridgeChildren[0])
+			previous := o.call(t, o.vstack, uintptr(unsafe.Pointer(&bridgeChildren[0])), 3)
+			p.Unpin()
+			defer o.releaseView(t, previous)
+			if bytes.Equal(o.pngSize(t, bridge, filepath.Join(dir, "bridge.png"), 256), o.pngSize(t, previous, filepath.Join(dir, "previous.png"), 256)) {
+				return errors.New("bridge cannot distinguish 4 and 3 VStack children")
+			}
+			if !bytes.Equal(o.pngSize(t, directBox, filepath.Join(dir, "direct.png"), 256), o.pngSize(t, bridge, filepath.Join(dir, "bridge.png"), 256)) {
+				return errors.New("direct and bridge VStack differ")
+			}
+			return nil
+		})
+		if err != nil {
+			if os.Getenv("SWIFTUI_V2_VSTACK_DROP") == "1" {
+				fmt.Fprintln(os.Stderr, "swiftgo v2 VStack drop-child mutation active")
+				os.Exit(1)
+			}
+			t.Fatal(err)
+		}
+		fmt.Fprintln(os.Stderr, "swiftgo v2 VStack oracle active")
+		os.Exit(0)
+	})
+}
+
+func TestVStackOracle(t *testing.T) { vstackChild(t, nil, "swiftgo v2 VStack oracle active") }
+func TestVStackMutation(t *testing.T) {
+	vstackChild(t, []string{"SWIFTUI_V2_VSTACK_DROP=1"}, "swiftgo v2 VStack drop-child mutation active")
+}
+func vstackChild(t *testing.T, extra []string, marker string) {
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestVStack$", "-test.timeout=25s")
+	cmd.Env = append(os.Environ(), "SWIFTUI_V2_VSTACK_CHILD=1")
+	cmd.Env = append(cmd.Env, extra...)
+	out, err := cmd.CombinedOutput()
+	if (len(extra) == 0 && err != nil) || (len(extra) > 0 && err == nil) || !bytes.Contains(out, []byte(marker)) || ctx.Err() != nil {
+		t.Fatalf("VStack child: %v: %s", err, out)
 	}
 }
