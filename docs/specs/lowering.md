@@ -24,8 +24,8 @@ order.
                      less those the
                      specification
                      reserves
-    float and        v0 through v7       lower via vector mask; refused until vector
-    vector                               assembly stub built
+    float and        v0 through v7       spill to stack; lowered and measured, but
+    vector                               Classify still refuses on the type name
 
 Integer-like covers integers, booleans, pointers, class references and any value
 lowered to a pointer. Float and vector covers the floating-point types and the

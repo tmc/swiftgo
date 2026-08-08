@@ -1,6 +1,6 @@
 # swiftgo: next steps
 
-Handoff document. Written 2026-08-08 at `810452a`. If HEAD has moved a long way
+Handoff document. Written 2026-08-07 at `810452a`. If HEAD has moved a long way
 past that, treat the state section as a claim to re-verify rather than a fact.
 
 This is written for an agent picking the project up cold. Read
@@ -33,7 +33,8 @@ Working, measured, and gated by tests:
   accessor symbols (`accessor.go`), each gated on **string equality against the
   compiler's own `nm` output** — not a demangler round trip.
 - **`swiftcall`** makes the call: `self` in `x20`, `x21` zeroed and read back,
-  up to seven integer arguments.
+  integer arguments in `x0`–`x7`, floats and vectors in `v0`–`v7`, spilling to
+  the stack beyond either, with `v0`–`v3` read back as a result.
 - **`swiftruntime`** locates a conformance at run time and calls witnesses.
 - **`swiftgen`** generates real Go and verifies it differentially against
   Swift.
@@ -161,9 +162,14 @@ Highest value first. Each is a real gap, not a nicety.
    reason CryptoKit binds nothing — its API is full of them. `swiftstring` and
    `swiftarray` exist; `stdlib-types.md` has the measurements and the honest
    gaps. Task #25 (large and bridged strings) is still open.
-2. **Float and vector arguments.** `swiftcall` handles integer registers.
-   `v0`–`v7` and the float return path are recorded in `abi-shapes.md` as
-   partial. Any framework doing geometry or ML needs this.
+2. **Float and vector arguments — a classifier gap, not a lowering one.**
+   `swiftcall` already lowers `KindFloat` and `KindVector` through `v0`–`v7`
+   with stack spill and reads back `v0`–`v3`, differentially tested against a
+   compiled fixture. What is missing is the connection: `Classify` still
+   refuses a float parameter as `unsupported-type` on the type name. Wiring
+   those together is small and well defined. `abi-shapes.md` §8 asserted the
+   opposite until 2026-08-07 and was stale, which is worth remembering — check
+   the code before believing a spec that says something is unimplemented.
 3. **The direct-return limit for non-`Int` results.** Bisected at four words for
    all-`Int`. A mixed integer/floating-point aggregate follows different rules
    and was never asked about.

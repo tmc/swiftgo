@@ -263,15 +263,24 @@ field offset for a resilient type.
    **Status**: *Swift Compiler & Linker Policy*. Intra-module calls use direct symbols; cross-module calls to resilient methods route via vtables or dispatch thunks.
 3. Can a conformance record be located at run time without compiling Swift, or
    is protocol dispatch needs-swift-shim by the same argument as generics?
-   **Status**: *Reachable; one layout fact measured*. `swift_conformsToProtocol`,
-   `swift_conformsToProtocol2`, `swift_getWitnessTable` and
-   `swift_getWitnessTableRelative` all resolve. A witness table's word 0 was
-   read from a fixture and is exactly the conformance descriptor the `Mc`
-   symbol names, so a table can be identified once found. What is not measured
-   is any requirement's index within it, and that arithmetic must not be
-   reconstructed in generated code: it moves with the compiler, the
-   optimisation level and resilience. A requirement's slot is to be established
-   by measuring a compiled fixture for the types in question, not derived.
+   **Status**: *Answered by measurement, 2026-08-07.* A conformance is located
+   at run time with `swift_conformsToProtocol2` and its witnesses are called
+   from Go, with arguments, mutating and throwing; see
+   `conformance-lookup-2026-08-07.md`. The requirement index is computed from
+   two dlsym-able symbols — `(reqTq - protoTL) / 8`, with no
+   `WitnessTableFirstRequirementOffset` bias when working from `TL` — and
+   `witness-index-2026-08-07.md` carries the arithmetic and the trap.
+
+   The old text's instruction to establish a slot by measuring a compiled
+   fixture rather than deriving it is now **wrong in both directions**, and is
+   corrected here. The index must not be a literal in generated code, because
+   requirement order is a source-order property of the protocol that moves when
+   its owner edits it with no symbol change to notice — a measured constant is
+   as brittle as a derived one. It must be computed at run time, every time.
+
+   `swift_getWitnessTable` and `swift_getWitnessTableRelative` resolve but have
+   still never been called. Relative witness tables remain unmeasured against a
+   real conformance.
 4. What is the calling convention of a read or modify accessor, and is a
    coroutine-shaped call reachable from Go at all?
    **Status**: *Refused; the frame API is not even whole*. The accessors are

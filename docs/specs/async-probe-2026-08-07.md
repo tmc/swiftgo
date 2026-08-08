@@ -32,7 +32,10 @@ I recommend **lifting `VerdictAsync` is achievable, but it is a multi-week piece
 work and should be scheduled deliberately** — see "What it would take" and "What I did
 not prove".
 
-I also recommend **`VerdictAsyncCompletion` should NOT become live** — see §4. That
+I also recommend **`VerdictAsyncCompletion` should NOT become live** — see §4.
+(**Outcome, 2026-08-07:** the constant was deleted rather than left unassigned.
+Nothing could assign it, and a verdict that can never fire reads as coverage the
+classifier does not have.) That
 one really is a dead end for the reasons below.
 
 ---
