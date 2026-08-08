@@ -1,0 +1,268 @@
+# Can swiftgo replace the SwiftUI bridge? An experiment plan
+
+Written 2026-08-08 at `62aa96e`. This document is a **proof design**, not a
+proposal. It exists to answer one question as cheaply as possible, and to fail
+fast if the answer is no.
+
+**The claim under test:** Go can construct and compose SwiftUI views by calling
+`SwiftUICore`'s exported symbols directly, with no compiled Swift on the call
+path, replacing some or all of the 302 `@_cdecl` wrappers in
+`github.com/tmc/swiftui/internal/swift/Sources/*.gen.swift`.
+
+Read `docs/specs/spec.md` and `docs/NEXT.md` first. The measurement discipline
+there — `[PROVED]`/`[READ]`/`[INFERRED]` tagging, mutation-checking with a
+`grep` that confirms the mutation landed, refuse-rather-than-guess — applies to
+everything here without exception.
+
+---
+
+## 0. Why this is worth testing at all
+
+An earlier assessment in this project concluded the idea was structurally
+impossible, on the grounds that SwiftUI's API is generic and result-builder
+based so the needed entry points do not exist as symbols. **That assessment was
+wrong, and it was wrong because it reasoned instead of looking.** It also looked
+in the wrong image: `SwiftUI.framework` exports little of the core value types,
+while `SwiftUICore.framework` exports 46,453 symbols including 1,155 on `Text`
+alone.
+
+Measured in `SwiftUICore.tbd` (MacOSX26.sdk), demangled **[PROVED]**:
+
+```
+SwiftUI.AnyView.init<A where A: SwiftUI.View>(A) -> SwiftUI.AnyView
+SwiftUI.EmptyView.init() -> SwiftUI.EmptyView
+SwiftUI.Text.init(verbatim: Swift.String) -> SwiftUI.Text
+SwiftUI.VStack.init(alignment:spacing:content: () -> A) -> SwiftUI.VStack<A>
+(extension in SwiftUI):SwiftUI.View.padding(CoreGraphics.CGFloat) -> some
+type metadata accessor for SwiftUI.EmptyView      ($s7SwiftUI9EmptyViewVMa)
+type metadata accessor for SwiftUI.Text           ($s7SwiftUI4TextVMa)
+type metadata accessor for SwiftUI.AnyView        ($s7SwiftUI7AnyViewVMa)
+protocol descriptor for SwiftUI.View              ($s7SwiftUI4ViewMp)
+```
+
+`AnyView.init<A: View>` is an **unspecialized generic entry point**. That is the
+crux: it takes the value plus `A`'s metadata plus `A`'s `View` witness table,
+all supplied at run time. swiftgo measured exactly that convention on
+2026-08-07 (`docs/specs/conformance-lookup-2026-08-07.md`).
+
+Opaque return types are also reachable: `View.padding` exports an **opaque type
+descriptor** alongside the function, so the concrete `some View` type is
+resolvable at run time rather than being a compile-time secret.
+
+## 1. What the bridge actually asks of us
+
+Measured over the 302 wrappers **[PROVED]**:
+
+| | count |
+|---|---|
+| bodies with **no nested block** (one construct-and-box) | **184** |
+| bodies containing a closure or builder block | **118** |
+| signatures taking an opaque view handle | 122 |
+| signatures taking `Double` (i.e. `CGFloat`) | 54 |
+| signatures taking a C string | 44 |
+| signatures taking an array of handles | 13 |
+| signatures taking a `@convention(c)` callback | 11 |
+| lines mentioning `@State`/`@Binding`/`@Environment` | 14 |
+
+Median body length is 6 lines. The 184/118 split is the shape of the answer:
+a large majority of the boundary is one call, and a substantial minority needs
+Go to supply a Swift function value.
+
+**The 122 opaque handles are the easy case, not the hard one.** A view pointer
+is a boxed value Go passes back and never inspects; it needs retain/release
+discipline, which `swiftruntime`'s `ManagedValue` already provides, and no type
+knowledge at all.
+
+## 2. The oracle
+
+Do not invent a way to check the answer. **`github.com/tmc/swiftui`'s existing
+bridge is the differential oracle.** For any view Go builds directly, the bridge
+can build the same view through compiled Swift, and the two can be compared.
+This is the same discipline as `swiftgen`'s differential harness: compare
+against Swift, never against a Go-side expectation.
+
+Two comparison levels, in increasing strength:
+
+1. **Structural** — hand both pointers to the bridge's own render path
+   (`render.go`, `SUIRender*`) and compare output bytes.
+2. **Behavioural** — display both and compare a screenshot.
+
+Level 1 is enough for every experiment below. If a Go-built `AnyView` renders
+byte-identically to a bridge-built one, the value is indistinguishable to
+SwiftUI, which is the only definition of correct that matters.
+
+## 3. The experiments
+
+Ordered by **cheapest disproof first**, not by pipeline order. Each states a
+kill criterion. If an experiment fails on its own terms, stop and record it;
+do not route around it.
+
+Every experiment carries the standing rules: mutation-check each assertion,
+`grep` to confirm the mutation landed before believing a survivor, never
+`git checkout --` to revert, scratch in `~/tmp/claude-tmp/`.
+
+### E1 — Generic dispatch into SwiftUI, with nothing else in the way
+
+**The single most informative experiment, and the one that can kill the idea.**
+
+`EmptyView.init()` takes no arguments, so this tests generic dispatch and
+nothing else: no String, no floats, no closures, no collections.
+
+1. `dlopen` SwiftUICore.
+2. Call `$s7SwiftUI9EmptyViewVMa` to get `EmptyView` metadata.
+3. Resolve `$s7SwiftUI4ViewMp` for the `View` protocol descriptor.
+4. `swift_conformsToProtocol2(EmptyViewMetadata, ViewDescriptor)` → witness
+   table. **This is the step that decides everything.**
+5. Call `$s7SwiftUI9EmptyViewVACycfC` to construct the value.
+6. Call `AnyView.init<A: View>` with the value, the metadata and the witness
+   table in the trailing positions.
+7. Compare the resulting `AnyView` against one the bridge produced.
+
+**Passes if** the conformance lookup returns non-nil and the resulting `AnyView`
+is structurally identical to the bridge's.
+
+**Kill criterion:** if `swift_conformsToProtocol2` returns nil for
+`EmptyView: View`, stop. It would mean SwiftUI's conformances are not
+discoverable by the ordinary runtime path — perhaps registered lazily, perhaps
+in a form the lookup does not serve — and every downstream experiment depends on
+this working. Investigate *why* before continuing; do not work around it.
+
+**Mutation:** pass the metadata and witness table *first* rather than trailing.
+Must go RED. If it stays green, the test is not exercising what it claims —
+this is the exact failure mode that made three witness tests toothless on
+2026-08-07.
+
+**Unblocks:** everything.
+
+### E2 — A String crosses the boundary
+
+`Text.init(verbatim: Swift.String)`. Adds exactly one new variable to E1.
+
+Construct a Swift `String` from Go (`swiftstring`; see `stdlib-types.md` for
+what is measured and what is not), pass it, wrap the `Text` in `AnyView`,
+compare against the bridge's `SUIText` for the same input.
+
+**Passes if** the rendered output matches for ASCII, empty, multi-byte UTF-8,
+and a string long enough to be heap-allocated rather than small-form.
+
+**Kill criterion:** if only small-form strings work, record it as a gap — this
+does not kill the project, it bounds it. 44 of 302 wrappers take strings.
+
+**Mutation:** pass a string with the wrong length; must go RED.
+
+### E3 — A float reaches a register
+
+`View.padding(CoreGraphics.CGFloat)`. `swiftcall` has no float path today
+(`abi-shapes.md`), so this experiment is mostly work in `swiftcall`, not in
+SwiftUI.
+
+**Passes if** `padding(20)` on a Go-built view renders identically to the
+bridge's `SUIViewPadding(view, 20)`.
+
+**Kill criterion:** none — this is mechanical. If it fails, `swiftcall`'s float
+lowering is wrong and must be fixed regardless; 54 of 302 wrappers need it.
+
+**Note:** `padding` returns `some View`. Resolving the opaque type descriptor to
+get the concrete type is the new capability here, and it may prove unnecessary —
+if the result is immediately wrapped in `AnyView`, the concrete type may never
+need naming. **Determine which before building the general mechanism.** This is
+the most likely place to over-build.
+
+### E4 — The 184-wrapper claim, end to end
+
+Pick ten wrappers from the no-nested-block set spanning different shapes
+(handle-in/handle-out, string, scalar, enum) and bind all ten directly. Render
+each against its bridge equivalent.
+
+**Passes if** all ten match.
+
+**Kill criterion:** if fewer than seven match, the "184 are simple" tally is
+measuring syntax rather than semantics, and the estimate in §1 is wrong. Revise
+the number before proceeding.
+
+**Unblocks:** the go/no-go decision on ~61% of the boundary.
+
+### E5 — A Swift closure made in Go
+
+**The gate on the remaining 118 wrappers, and the only genuinely unproven
+capability in this plan.** Nothing in swiftgo has synthesized a Swift function
+value.
+
+`VStack.init(alignment:spacing:content: () -> A)` takes a closure. A Swift
+function value is a `{ function pointer, context }` pair under `swiftcc`, with
+reabstraction rules for generic returns. The nearest measured thing is the
+Objective-C block work (`block-lifetime-2026-08-07.md`), which is *related but
+not the same ABI*.
+
+Start smaller than SwiftUI: find a stdlib or fixture function taking a
+non-escaping `() -> Int` and call it with a Go-made closure. Only once that
+works should SwiftUI be attempted.
+
+**Passes if** `VStack` built with a Go-supplied content closure renders
+identically to `SUIVStack`.
+
+**Kill criterion:** if the reabstraction thunk cannot be constructed without
+compiled Swift, **record it and stop**. That is a real wall, and it caps the
+project at ~61% of the boundary — which is still a result worth having, not a
+failure.
+
+**Mutation:** return the wrong value from the closure; must go RED. A closure
+that is never invoked will otherwise look like success.
+
+### E6 — Lifetime under composition
+
+Not optional, and easy to defer wrongly. The bridge's modifier path calls
+`retainDerivedView(from:)`, implying parent/child ownership a direct binding
+must reproduce exactly. Getting this wrong is a use-after-free, not a compile
+error, and it will not show up in E1–E5, which build one view and drop it.
+
+Build a nested tree, release the intermediate handles, force a Go GC, and render.
+
+**Passes if** the tree renders correctly after the intermediates are dropped and
+a `runtime.GC()` has run.
+
+**Kill criterion:** none — this must be solved, not routed around. See
+`ownership.md` and the `ManagedValue` pin discipline.
+
+## 4. What would make us stop
+
+State these now, while it is cheap to be honest.
+
+- **E1's conformance lookup returns nil.** Fatal to the whole approach.
+- **E5 needs compiled Swift.** Not fatal; caps the result near 61% and means the
+  bridge shrinks rather than disappears.
+- **`@State` and property wrappers turn out to be load-bearing.** Only 14 lines
+  touch them today, which suggests they are not — but that count is of the
+  *bridge*, not of what a real app needs. If Go-side state cannot drive SwiftUI
+  invalidation, views will render once and never update, which is not a usable
+  binding no matter how many wrappers were replaced.
+- **The effort exceeds the benefit.** The bridge is generated and vendored as a
+  prebuilt dylib. If a no-shim binding is slower, more fragile, or merely
+  equal-but-different, the honest answer is to keep the bridge. This document
+  tests feasibility, which is not the same as desirability.
+
+## 5. What success would actually look like
+
+Not "SwiftUI works from Go with no Swift." Realistically:
+
+- **E1–E4 pass**: ~184 wrappers can go direct. The bridge shrinks to the
+  closure-taking core. `swift build` is still required, so the *dependency* does
+  not go away — only its size.
+- **E5 also passes**: the bridge can be deleted, and this becomes the strongest
+  possible demonstration of swiftgo's founding constraint.
+- **E1 fails**: the constraint does not reach SwiftUI, and `docs/NEXT.md`'s
+  advice to target frameworks with concrete, non-generic entry points stands
+  unchanged.
+
+Each outcome is worth knowing, and E1 is a day's work rather than a project's.
+That asymmetry is the entire argument for running it.
+
+## 6. Provenance
+
+Symbol measurements taken 2026-08-08 from
+`/Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk/System/Library/Frameworks/SwiftUICore.framework/SwiftUICore.tbd`,
+demangled with `swift demangle`. Wrapper tallies computed over
+`github.com/tmc/swiftui/internal/swift/Sources/*.gen.swift` at that date.
+Nothing in this document has been executed against a running SwiftUI process —
+**every claim here is about symbols and source text, not behaviour.** E1 is the
+first experiment that would change that.
