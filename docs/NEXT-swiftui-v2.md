@@ -202,6 +202,11 @@ Do not start before T9 and T10 report. Their answers change what is
 expressible, and an API designed around a capability we do not have is worse
 than no API.
 
+The current API contract is
+[`swiftui-v2-api-2026-08-08.md`](specs/swiftui-v2-api-2026-08-08.md). It
+fixes the ownership, main-thread, artifact, and callback-absence boundaries
+before generated constructors are introduced.
+
 ### Shape
 
 With `@State` graph attachment refused and persistent root replacement proved,
