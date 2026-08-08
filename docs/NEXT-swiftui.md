@@ -1,0 +1,360 @@
+# swiftgo × SwiftUI: the next deep work
+
+Work spec. Written 2026-08-07, after E0–E6. Read `docs/NEXT.md` first for
+project doctrine, `docs/swiftui-feasibility.md` for the experiment frame, and
+`docs/ffi-memory-debugging.md` before instrumenting anything.
+
+This document is ordered. T1 is worth more than T2–T6 combined; do not start
+T3 before T1 has an answer, because a negative T1 changes what T3 is for.
+
+---
+
+## 0. State, stated honestly
+
+**Established and re-verified independently:** metadata lookup, protocol
+conformances, generic dispatch, opaque `some View` returns, ten semantically
+discriminating modifiers, `Text` across four string shapes, escaping closures
+with captured context, indirect generic results through `x8`, single-child
+container init.
+
+**The number: 192 of 301 bridge wrappers (63.8%) are structurally reachable.**
+That is 96 flat wrappers whose symbols were verified against
+`SwiftUICore.tbd` with zero mismatches, plus 39 nested wrappers that are
+*static* multi-child composition and are unlocked by T1's `TupleView` result
+(arities 2, 3 and 10 proved), plus 57 conditional wrappers unlocked by T7.
+
+T7's payload control matters for how the 57 are generated. At the erased
+instantiation `_ConditionalContent<AnyView, AnyView>`, the discriminator byte
+is inert: the same payload renders identically at 562 bytes under tag 0 and
+tag 1. Both cases hold the same storage, so nothing observable distinguishes
+them. Generated code therefore does not need to build a `_ConditionalContent`
+at all — it evaluates the condition on the Go side and passes the selected
+`AnyView`. T7 proves erased payload selection, *not* general `buildEither`
+semantics, and the 57 are reachable for that weaker but simpler reason.
+
+A previous revision of this section claimed 214 (~71%) by counting every
+nested wrapper as unlocked by `TupleView`. That is wrong, and the error is
+worth understanding rather than just correcting: **`TupleView` is fixed-arity.**
+It cannot express a dynamic child list, and it is not a conditional. Measured
+over the live bridge, the nested wrappers divide three ways:
+
+| nested wrapper needs | count | mechanism | status |
+|---|---:|---|---|
+| static multi-child | 39 | `TupleView` | proved (T1) |
+| `if` / `else` / `switch` | 57 | erased `_ConditionalContent<AnyView,AnyView>` | proved; discriminator inert (T7) |
+| `ForEach` / `.map` / `for` | 23 | `ForEach` + collection conformances | refused (T8: generic reabstraction) |
+
+T1 and T7 move the reachable figure from 32% to 63.8%. The remaining 23
+dynamic wrappers require a compiler-generated generic reabstraction closure;
+T8 refuses that path under the no-shim rule.
+
+37 flat wrappers name APIs Apple does not export — permanent refusals. 50 are
+bridge plumbing with no SwiftUI call at all.
+
+Reproduce the bucketing:
+
+```
+python3 internal/swiftuiprobe/testdata/census/swiftui-nested-buckets.py \
+  /Volumes/tmc/go/src/github.com/tmc/swiftui/internal/swift/Sources
+```
+
+**Do not re-litigate.** These cost time and are settled:
+
+- `@_cdecl` is not an escape from the no-shim rule.
+- `clobberfree` cannot observe Swift objects (`runtime/mgcsweep.go:970`; Go
+  spans only). Use `MallocScribble` / Guard Malloc.
+- `GODEBUG=cgocheck=2` no longer exists; it is `GOEXPERIMENT=cgocheck2`.
+- `-asan`/`-msan` are Linux-only. On darwin/arm64 `-race` is the only sanitizer.
+- The four `ABISmoke` modifiers are correctly labelled. Do not promote them to
+  semantic results without a non-pixel oracle.
+- `WitnessTableFirstRequirementOffset` must NOT be added when working from `TL`.
+
+**Standing doctrine.** Every task below lands only with a mutation that goes
+RED. Verify the mutation is on disk before believing a survivor. Never
+`git checkout --` to revert — copy to `~/tmp/claude-tmp/` and restore. Scratch
+files go in `~/tmp/claude-tmp/`, never `/tmp`. Never `git add internal/nlmaudit`.
+
+---
+
+## T1 — Multi-child result builders (`TupleView`) — DONE
+
+**Landed 2026-08-07.** `TupleView<(AnyView, AnyView)>` resolves, builds and
+renders; arities 2, 3 and 10 pass; the swap-children mutation goes RED and
+verifies its own failure message. This is the strongest probe in the project.
+
+It unlocked **39** static multi-child wrappers, not every nested wrapper —
+see §0. T7 and T8 then determine the remaining conditional and dynamic cases.
+
+The original task text follows, kept because its method is the template for
+T7 and T8.
+
+E5 proved a single-child `VStack<AnyView>`. That did not exercise
+`@ViewBuilder` at all: with one child `buildBlock` is the identity function,
+and Go supplied its output. Multi-child is a different type problem.
+
+```
+1 child   → VStack<AnyView>                        proven
+2 children → VStack<TupleView<(AnyView, AnyView)>>  unproven
+```
+
+### The question, precisely
+
+Can Go construct `TupleView<(AnyView, AnyView)>` — obtain its metadata, build
+an instance, obtain its `View` witness — and pass it as the content of a
+`VStack`, matching the bridge's two-child render byte for byte?
+
+It is plausible because Go erases every child to `AnyView`, so the tuple is
+homogeneous and its mangled name should be expressible. Plausible is where E3
+sat before it took four rounds.
+
+### Steps
+
+1. **Name the type.** Resolve metadata for `TupleView<(AnyView, AnyView)>` via
+   `TypeByMangledName`. Getting the tuple mangling right is most of the work;
+   confirm the mangled string against `swiftc` output for a compiled
+   two-child `VStack`, not against a mangler's opinion.
+2. **Confirm the conformance.** `TupleView<(AnyView, AnyView)>: View`.
+3. **Build the value.** Find and call `TupleView.init(_ value: T)`, or
+   construct the tuple in a value buffer and initialise directly — measure
+   which, do not assume. Record the tuple's layout (size/stride/alignment)
+   from the metadata rather than computing it.
+4. **Pass it as content.** `VStack<TupleView<(AnyView,AnyView)>>.init` with a
+   Go closure returning the tuple view.
+5. **Oracle.** Byte-compare against `SUIVStack` with two children. Required
+   controls, all three: differs from a one-child `VStack`, differs from plain
+   `Text`, differs from the 178-byte blank canvas.
+6. **Mutation.** Swap the two children's order and require RED. This is the
+   discriminating mutation — a crash-based one (zero `AnyView`) proves only
+   that the pointer is dereferenced, not that composition is correct.
+
+### Kill criteria — state these before starting
+
+- If `TupleView<(AnyView, AnyView)>` metadata cannot be resolved by mangled
+  name **and** cannot be built via `swift_getGenericMetadata`, T1 fails.
+- If it resolves but no callable initializer exists and direct buffer
+  construction does not round-trip, T1 fails.
+
+A clean failure here is a **good outcome**. Report a negative with the same
+energy as a positive. Do not iterate past three genuine attempts without
+reporting.
+
+### Extension, only if the two-child case lands
+
+Arity 3 and 10. `@ViewBuilder` has distinct `buildBlock` overloads per arity
+and SwiftUI historically caps at 10. Find the cap by measurement and record
+it — it is a real constraint on any generator.
+
+---
+
+## T2 — Close the E6 ownership claim
+
+The completion summary claims E6 included "a failing no-retain negative
+control." **It does not exist.** `e6_lifetime_darwin_test.go` contains exactly
+two functions, no environment mutation, no subprocess RED. Both tests destroy
+the Go handle, render, and assert only that nothing crashed — which freed
+memory does correctly far too often to be evidence.
+
+This is the smallest task here and it closes a false claim. Do it first if T1
+stalls.
+
+1. Add an env-gated no-retain path to the bridge box helper, and a
+   `TestE6...Mutation` that re-execs and requires nonzero exit — the pattern
+   already used four times in `e5_closure_darwin_test.go`.
+2. Assert the child failed for the **right reason**, not merely nonzero exit.
+   Check its output for the expected message. A subprocess that dies from a
+   build error currently passes that harness.
+3. Re-run under the correct instrument per `docs/ffi-memory-debugging.md`:
+   `MallocScribble=1 MallocNanoZone=0`, then once under Guard Malloc
+   (`DYLD_INSERT_LIBRARIES=/usr/lib/libgmalloc.dylib`) for a single test.
+4. Correct the spec text that claims the control exists.
+
+---
+
+## T3 — Escaping event callbacks (`Button(action:)`)
+
+Only start after T1 reports. Governs interactivity and the 11
+`SUISet*Callback` wrappers.
+
+E5's escaping proof used a fixture that **owned the reabstraction**: Go passed
+a `@convention(c)` pointer and Swift built the thick closure. SwiftUI provides
+no such fixture. `Button(action:)` takes an already-formed
+`@escaping () -> Void`, so Go must construct the context object and the
+reabstraction thunk itself.
+
+1. Measure what a Swift thick closure value actually is: two words (function
+   pointer + context), the context being a heap box with a metadata header.
+   Read the layout from compiler output; do not infer it.
+2. Determine how the box is released — which entry point, and when.
+3. Build one from Go, hand it to `Button.init(action:label:)`, and invoke it
+   through a render/tap path.
+4. Mutation: wrong context pointer must produce a wrong observable effect, not
+   a crash.
+
+**Kill criterion:** if the reabstraction thunk cannot be synthesized without
+compiling Swift, T3 fails and the callback wrappers stay. Say so plainly —
+that is a legitimate boundary of the no-shim rule, not a defeat.
+
+---
+
+## T4 — `@State` and invalidation
+
+**Untouched by every probe to date, and the largest product risk.** Every
+experiment so far builds a view once and renders it once. A SwiftUI app that
+cannot invalidate is a static image.
+
+This is a research task, not a binding task. Before writing code, answer:
+
+- What does `@State` lower to in a resilient build, and is any of it exported?
+- Who owns the storage, and when is it allocated relative to `body`?
+- What does a Go-side mutation have to do to make SwiftUI re-render?
+
+Produce `docs/specs/state-invalidation-<date>.md` with a VERDICT and a "still
+unmeasured" section. **Do not write probe code until that document exists.**
+It is entirely possible the answer is that `@State` is not reachable without a
+shim; that would be the single most important finding in this project and must
+not be buried.
+
+---
+
+## T5 — Adopt foreign-heap instrumentation
+
+Mechanical, do alongside anything else. See `docs/ffi-memory-debugging.md`.
+
+- Default probe runs: `GOGC=1 GODEBUG=checkfinalizers=1,gccheckmark=1`
+  combined with `MallocScribble=1 MallocNanoZone=0`.
+- Add one `-race` run over the callback paths. **This is the highest-value
+  untried instrument in the project** — Go functions are invoked from Swift
+  and nothing has checked them for races.
+- Record in the specs which instrument was used for which claim. A lifetime
+  claim validated only under `clobberfree` is not validated.
+
+---
+
+## T6 — Turn the 96 into generated bindings
+
+Only after T1 reports, and only if T1 is positive. Until then this builds a
+generator for a moving target.
+
+The census CSV is the input the generator has been missing:
+`~/tmp/claude-tmp/swiftui-e4-census/swiftuicore-exports.csv`. Wire the 96
+exported rows into `swiftgen` as a real declaration source, keeping the
+existing rule that a mangled symbol is a candidate until it resolves against
+the image. Extend `TestDifferentialCatchesAWrongBinding` with a SwiftUI-shaped
+mutation; a tier whose harness cannot detect a wrong binding has not landed.
+
+---
+
+## T7 — Conditional content (`_ConditionalContent<A,B>`) — DONE
+
+**PASS for the erased payload form.** See
+`docs/specs/swiftui-t7-2026-08-07.md`. Its discriminator is inert when both
+generic arguments are `AnyView`; Go selects the erased payload. This unlocks
+57 nested wrappers and raises structural reachability to 192/301 (63.8%).
+
+Any wrapper containing `if`, `else` or `switch` inside a `@ViewBuilder` block
+lowers to `_ConditionalContent<TrueBody, FalseBody>` — `buildEither(first:)`
+and `buildEither(second:)`. It is a distinct generic type from `TupleView` and
+nothing about T1's result carries over except the method.
+
+### The question, precisely
+
+Can Go resolve `_ConditionalContent<AnyView, AnyView>` metadata, build an
+instance holding either branch, obtain its `View` witness, and render it as a
+`VStack` child matching the bridge byte for byte — for **both** branches?
+
+Because Go erases both branches to `AnyView`, the type should be
+`_ConditionalContent<AnyView, AnyView>` in every case, which is one metadata
+lookup rather than a family. That is the reason to expect this to work.
+
+### Steps
+
+1. Resolve `_ConditionalContent<AnyView, AnyView>` metadata. Confirm the
+   mangled string against `swiftc` output for a compiled `if/else` view, not
+   against a mangler's opinion. Note the leading underscore — check whether it
+   is `SwiftUI` or `SwiftUICore` and whether the symbol is exported at all.
+2. Confirm the `View` conformance.
+3. Find the constructor. `buildEither(first:)`/`buildEither(second:)` are
+   `@ViewBuilder` static methods and may be `@inlinable` with no exported
+   symbol — **check before assuming a call is available.** If they are not
+   exported, try constructing the value directly in a buffer: the type is
+   effectively a tagged union of two `AnyView`s, but **measure the layout from
+   the metadata, do not compute it.**
+4. Render both branches as a `VStack` child.
+5. **Oracle, and this is the part that must not be skimped.** The two branches
+   must render *differently* — use `Text("first")` and `Text("second")`, never
+   two views that look alike. Required assertions: true-branch matches the
+   bridge's true branch; false-branch matches the bridge's false branch;
+   **true-branch differs from false-branch**; neither is the 178-byte blank.
+6. **Mutation.** Select the wrong branch and require RED, with a failure-message
+   check like T1's. A crash-based mutation is not acceptable here — picking the
+   wrong branch of a union will usually not crash, which is precisely the
+   `spec.md` §3.2 hazard.
+
+### Kill criteria
+
+- If `_ConditionalContent` metadata cannot be resolved **and** cannot be built
+  via `swift_getGenericMetadata`, T7 fails.
+- If it resolves but no constructor is exported **and** direct buffer
+  construction does not round-trip both branches, T7 fails.
+
+A clean failure caps reachability at ~45% and is a good outcome. Report it.
+
+---
+
+## T8 — Dynamic children (`ForEach`) — REFUSED
+
+**REFUSED under the no-shim rule.** See
+`docs/specs/swiftui-t8-2026-08-07.md`. The representative initializer is not
+exported and requires a compiler-generated generic reabstraction closure, the
+same boundary T3 established. The 23 dynamic nested wrappers remain in the
+bridge.
+
+`ForEach` is where `TupleView` structurally cannot reach: the child count is
+not known at compile time, so there is no fixed-arity tuple to build.
+`ForEach<Data, ID, Content>` carries three generic parameters, and `Data` must
+satisfy `RandomAccessCollection` while `ID` requires `Hashable`.
+
+### The question
+
+Can Go supply a collection Swift will iterate — most plausibly
+`Array<AnyView>` or a range — together with the conformances `ForEach`
+requires, and produce a rendered list matching the bridge?
+
+`swiftarray` already builds Swift `Array`s that Swift itself validates, so the
+collection half has groundwork. The conformance half does not.
+
+### Steps
+
+1. Determine `ForEach`'s exported initializers and which ones avoid a
+   `@ViewBuilder` content closure over a generic element.
+2. Establish whether the required `RandomAccessCollection` and `Hashable`
+   conformances for the chosen `Data`/`ID` are retrievable via
+   `swift_conformsToProtocol2`, or whether they are conditional (and therefore
+   have no `WP` symbol — see `docs/NEXT.md` §5).
+3. Build a two-element and a five-element list; render; compare against the
+   bridge.
+4. **Oracle:** the two lengths must render differently, and each must match
+   its bridge counterpart. Element *order* must be checked — a reversed list is
+   the discriminating mutation.
+
+### Kill criterion
+
+If the content closure requires a generic reabstraction Go cannot synthesize —
+the same wall T3 hit — T8 fails for the same documented reason. Say so and
+stop; two tasks failing on one cause is a finding, not two failures.
+
+---
+
+## Reporting protocol
+
+Send a message when a task **reports**, not when it starts, and not to say it
+is still running. A status line is not worth an interruption; a measured
+number is.
+
+For each task report: the number or the verdict, the command that produces it,
+and the mutation that goes RED. If a claim is not backed by a committed
+mutation, say so in the same sentence — the E6 overstatement is what this
+clause exists to prevent.
+
+Negative results are first-class. "T1 fails, here is the evidence" ends more
+uncertainty than three more passing modifiers.

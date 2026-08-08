@@ -45,9 +45,27 @@ The bucketing pass reads the bridge sources directly:
 
 	python3 internal/swiftuiprobe/testdata/census/swiftui-nested-buckets.py "$SWIFTUI"
 
-## Known discrepancy
+## Census the committed bridge, not the working tree
 
-The bucketing script counts 119 nested / 182 flat where `census.csv` counts
-118 / 183 — one wrapper is classified differently by the two nested-block
-heuristics. It does not move the reachable total (135 of 301), but it is
-unreconciled and should not be quietly rounded away.
+The probes add their own `@_cdecl` wrappers to `tmc/swiftui` as test oracles
+(`SUIBoxAnyView`, `SUIConditionalVStack`, `SUIAccessibilityIdentifier`), and
+those wrappers land in generator-owned `.gen.swift` files. A census taken over
+a dirty working tree counts the oracles as bridge surface, inflating both the
+denominator and the conditional bucket with our own scaffolding.
+
+Census a pristine checkout:
+
+	S=/Volumes/tmc/go/src/github.com/tmc/swiftui
+	P=$(mktemp -d ~/tmp/claude-tmp/pristine-XXXX)
+	cd "$S" && for f in $(git ls-tree --name-only HEAD internal/swift/Sources/); do
+		git show "HEAD:$f" >"$P/$(basename $f)"
+	done
+	python3 internal/swiftuiprobe/testdata/census/swiftui-nested-buckets.py "$P"
+
+Against the committed bridge: 299 wrappers, 118 nested / 181 flat, bucketing
+39 static / 56 conditional / 23 dynamic.
+
+This also explains the discrepancy that was previously recorded here as
+unreconciled: `census.csv` counts 118 nested where an early bucketing run
+counted 119. The two heuristics agree. The run was taken over a tree that
+already carried probe-added wrappers.
