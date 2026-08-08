@@ -38,8 +38,7 @@ refused.
                                  indirect-result register
     non-trivial aggregate        requires witness copy and       direct transfer
                                  destroy                         unmeasured
-    float and vector arguments   v0 through v7                   not exercised;
-                                                                 refused, §8
+    float and vector arguments   v0 through v7                   measured, §8
 
 ## 3. Indirect results
 
@@ -114,18 +113,31 @@ argument silently reading garbage, which is the specification's central hazard
 in its purest form, so refusing is not conservatism but the only defensible
 position.
 
-## 8. Float and vector arguments, refused
+## 8. Float and vector arguments
 
-A float, a double or a SIMD vector travels in v0 through v7. The trampoline
-writes general-purpose registers and nothing else, so a callee taking one would
-read whatever the register last held.
+A float, a double or a SIMD vector travels in v0 through v7.
 
-This fails in the specification's central way. Reading a live register is not a
-fault, and a stale double is a number, so the call returns and the value looks
-like an answer. Until v-register lowering is measured, a declaration with a
-float or vector parameter or result is unsupported-type. Classify refuses on
-the type name, unwrapping Optional and module qualification, and treats any
-SIMD type as a vector.
+**This section previously said the trampoline wrote general-purpose registers
+and nothing else, so a float parameter was refused. That is no longer true, and
+the section was stale rather than the code.** `swiftcall` lowers `KindFloat`
+and `KindVector` through v0-v7 with stack spill beyond them
+(`swiftcall_darwin_arm64.go`), and reads back v0-v3 as a result. It is
+exercised by `registers_darwin_arm64_test.go` against a compiled Swift fixture:
+float registers, float stack spill, mixed integer and float register files,
+integer spill while floats stay in registers, and a float tuple result all pass
+**[PROVED]**.
+
+The hazard the old text described was real and is worth keeping in view,
+because it is why this needed measuring rather than reasoning: reading a live
+v-register is not a fault, and a stale double is a number, so a wrong lowering
+returns a plausible answer rather than crashing.
+
+What remains: `Classify` still refuses a float or vector parameter as
+unsupported-type, on the type name. That refusal is now a *classifier* gap
+rather than a `swiftcall` one, and the two should not be conflated -- the
+lowering exists and is tested, but nothing has connected it to the verdict that
+would let a declaration through. Reconciling them is a small, well-defined
+piece of work.
 
 ## 9. Shape classification
 

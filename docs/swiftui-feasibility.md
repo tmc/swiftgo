@@ -176,15 +176,31 @@ does not kill the project, it bounds it. 44 of 302 wrappers take strings.
 
 ### E3 — A float reaches a register
 
-`View.padding(CoreGraphics.CGFloat)`. `swiftcall` has no float path today
-(`abi-shapes.md`), so this experiment is mostly work in `swiftcall`, not in
-SwiftUI.
+`View.padding(CoreGraphics.CGFloat)`.
+
+**Correction, 2026-08-07.** This section originally said `swiftcall` has no
+float path and that E3 would therefore be mostly work in `swiftcall`. That was
+wrong, and it was wrong because it trusted `abi-shapes.md` §8 instead of reading
+the code. `swiftcall` lowers `KindFloat` and `KindVector` through v0–v7 with
+stack spill, reads back v0–v3, and is differentially tested against a compiled
+Swift fixture — seven passing tests including mixed register files and float
+stack spill **[PROVED]**. `abi-shapes.md` §8 was stale and has been corrected.
+
+So **E3's first step is reconciliation, not construction**: `Classify` still
+refuses a float parameter as `unsupported-type` on the type name, which is now
+a *classifier* gap rather than a lowering gap. Connect the existing lowering to
+the verdict; do not write new lowering. Check for an existing implementation
+before building anything this plan calls for — this was the second stale-spec
+surprise in one document.
 
 **Passes if** `padding(20)` on a Go-built view renders identically to the
 bridge's `SUIViewPadding(view, 20)`.
 
 **Kill criterion:** none — this is mechanical. If it fails, `swiftcall`'s float
-lowering is wrong and must be fixed regardless; 54 of 302 wrappers need it.
+lowering is wrong and must be fixed regardless; 54 of 302 wrappers need it. That
+lowering is already measured, so a failure here more likely means `CGFloat`
+reaches the callee differently than a bare `Double` does — check that before
+suspecting the register path.
 
 **Note:** `padding` returns `some View`. Resolving the opaque type descriptor to
 get the concrete type is the new capability here, and it may prove unnecessary —
