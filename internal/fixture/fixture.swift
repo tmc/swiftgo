@@ -472,3 +472,245 @@ public func swiftgenxSevenInts(_ a: Int, _ b: Int, _ c: Int, _ d: Int, _ e: Int,
 }
 
 public func swiftgenxVoid(_ a: Int) {}
+
+// MARK: - Property accessors (swiftcall)
+//
+// The swiftaccx prefix marks the declarations the accessor measurements own.
+// The struct family AccS1 through AccS5 is a bisection: it exists to find the
+// field count at which a resilient struct's `self` stops travelling in the self
+// register as a value and starts travelling as an address. AccF1 through AccF5 are
+// the @frozen counterparts of the two ends, so that resilience can be varied
+// independently of size.
+//
+// Each field is weighted by a distinct power of ten so that a getter reading
+// the wrong field, or a self pointer off by a word, is a wrong number rather
+// than a plausible one. The swiftaccxRead* functions are Swift's own answer
+// for the same field: the test compares the Go call against them, never
+// against a Go-side constant.
+
+public struct AccS1 {
+    public var a: Int
+    public init(a: Int) { self.a = a }
+}
+
+public struct AccS2 {
+    public var a: Int
+    public var b: Int
+    public init(a: Int, b: Int) { self.a = a; self.b = b }
+}
+
+public struct AccS3 {
+    public var a: Int
+    public var b: Int
+    public var c: Int
+    public init(a: Int, b: Int, c: Int) { self.a = a; self.b = b; self.c = c }
+}
+
+public struct AccS4 {
+    public var a: Int
+    public var b: Int
+    public var c: Int
+    public var d: Int
+    public init(a: Int, b: Int, c: Int, d: Int) { self.a = a; self.b = b; self.c = c; self.d = d }
+}
+
+public struct AccS5 {
+    public var a: Int
+    public var b: Int
+    public var c: Int
+    public var d: Int
+    public var e: Int
+    public init(a: Int, b: Int, c: Int, d: Int, e: Int) {
+        self.a = a; self.b = b; self.c = c; self.d = d; self.e = e
+    }
+}
+
+@frozen public struct AccF1 {
+    public var a: Int
+    public init(a: Int) { self.a = a }
+}
+
+@frozen public struct AccF2 {
+    public var a: Int
+    public var b: Int
+    public init(a: Int, b: Int) { self.a = a; self.b = b }
+}
+
+@frozen public struct AccF3 {
+    public var a: Int
+    public var b: Int
+    public var c: Int
+    public init(a: Int, b: Int, c: Int) { self.a = a; self.b = b; self.c = c }
+}
+
+@frozen public struct AccF4 {
+    public var a: Int
+    public var b: Int
+    public var c: Int
+    public var d: Int
+    public init(a: Int, b: Int, c: Int, d: Int) { self.a = a; self.b = b; self.c = c; self.d = d }
+}
+
+@frozen public struct AccF5 {
+    public var a: Int
+    public var b: Int
+    public var c: Int
+    public var d: Int
+    public var e: Int
+    public init(a: Int, b: Int, c: Int, d: Int, e: Int) {
+        self.a = a; self.b = b; self.c = c; self.d = d; self.e = e
+    }
+}
+
+public func swiftaccxReadS1a(_ s: AccS1) -> Int { s.a }
+public func swiftaccxReadS2b(_ s: AccS2) -> Int { s.b }
+public func swiftaccxReadS3c(_ s: AccS3) -> Int { s.c }
+public func swiftaccxReadS4d(_ s: AccS4) -> Int { s.d }
+public func swiftaccxReadS5e(_ s: AccS5) -> Int { s.e }
+public func swiftaccxReadF1a(_ s: AccF1) -> Int { s.a }
+public func swiftaccxReadF5e(_ s: AccF5) -> Int { s.e }
+
+// AccComputed's v is computed rather than stored, so that the getter reached
+// from Go is one with a body no field offset could stand in for.
+public struct AccComputed {
+    public var base: Int
+    public var v: Int {
+        get { base &* 3 }
+        set { base = newValue &* 5 }
+    }
+    public init(base: Int) { self.base = base }
+}
+
+public func swiftaccxReadComputedV(_ s: AccComputed) -> Int { s.v }
+public func swiftaccxReadComputedBase(_ s: AccComputed) -> Int { s.base }
+
+// AccClass.open is non-final, so its accessors are reached through a dispatch
+// thunk; sealed is final and has a direct accessor symbol. Both are on the
+// same class so that the two entry points differ in nothing else.
+public class AccClass {
+    public var open: Int
+    public final var sealed: Int
+    public init(open: Int, sealed: Int) { self.open = open; self.sealed = sealed }
+}
+
+public func swiftaccxReadClassOpen(_ c: AccClass) -> Int { c.open }
+public func swiftaccxReadClassSealed(_ c: AccClass) -> Int { c.sealed }
+
+// AccCoro.r has only coroutine accessors, which is the shape a .swiftinterface
+// prints as `{ _read _modify }`.
+public struct AccCoro {
+    public var storage: Int
+    public var r: Int {
+        _read { yield storage }
+        _modify { yield &storage }
+    }
+    public init(storage: Int) { self.storage = storage }
+}
+
+// MARK: - Witness convention shapes (swiftruntime)
+//
+// The swiftwitnessy prefix marks declarations that exist so a Go caller can
+// *call* a protocol witness, rather than only locate one. Every shape the
+// witness_method convention distinguishes gets one requirement: a requirement
+// with arguments (which is the only kind that can tell a trailing Self from a
+// leading one), a mutating requirement, a throwing requirement, returns of
+// increasing width so the direct-return limit can be bisected, and arities that
+// reach and then pass the end of the integer register file.
+//
+// Each argument is weighted by a distinct power of ten so a misplaced register
+// is a wrong number rather than a plausible one, and each result is offset by a
+// distinct constant so reading a neighbouring witness slot is visible.
+
+public enum SwiftwitnessyError: Error {
+    case refused(Int)
+}
+
+public protocol SwiftwitnessyShapes {
+    func nullary() -> Int
+    func twoArgs(_ a: Int, _ b: Int) -> Int
+    mutating func bump(_ a: Int)
+    func fallible(_ a: Int) throws -> Int
+    func ret1() -> Int
+    func ret2() -> (Int, Int)
+    func ret3() -> (Int, Int, Int)
+    func ret4() -> (Int, Int, Int, Int)
+    func ret5() -> (Int, Int, Int, Int, Int)
+    func sevenArgs(_ a: Int, _ b: Int, _ c: Int, _ d: Int, _ e: Int, _ f: Int, _ g: Int) -> Int
+    func eightArgs(_ a: Int, _ b: Int, _ c: Int, _ d: Int, _ e: Int, _ f: Int, _ g: Int, _ h: Int) -> Int
+    func chained(_ a: Int) -> Int
+}
+
+// chained is satisfied by this default implementation rather than by anything
+// SwiftwitnessyImpl declares, so its witness is the extension's generic body,
+// which re-dispatches nullary() through the Self witness table it was handed.
+// Every other requirement here is witnessed by a thunk that forwards straight
+// to a concrete method and never reads Self or the Self witness table, so
+// nothing else in this protocol can tell the two trailing words apart.
+extension SwiftwitnessyShapes {
+    public func chained(_ a: Int) -> Int { nullary() &+ a &* 100000 }
+}
+
+extension SwiftwitnessyImpl {
+    // chainedOnImpl is Swift computing the same answer for the same receiver,
+    // so the Go side compares against Swift rather than against itself. It is a
+    // static method rather than a top-level function so that swiftgen, which
+    // binds every top-level Int-shaped function it sees, does not pick it up.
+    public static func chainedOnImpl(_ base: Int, _ a: Int) -> Int {
+        SwiftwitnessyImpl(base: base).chained(a)
+    }
+}
+
+public struct SwiftwitnessyImpl: SwiftwitnessyShapes {
+    public var base: Int
+    public init(base: Int) { self.base = base }
+
+    public func nullary() -> Int { base &+ 1 }
+    public func twoArgs(_ a: Int, _ b: Int) -> Int { base &+ a &* 10 &+ b &* 1000 }
+    public mutating func bump(_ a: Int) { base = base &+ a &* 7 }
+    public func fallible(_ a: Int) throws -> Int {
+        if a < 0 { throw SwiftwitnessyError.refused(a) }
+        return base &+ a &* 3
+    }
+    public func ret1() -> Int { base &+ 10 }
+    public func ret2() -> (Int, Int) { (base &+ 20, base &+ 21) }
+    public func ret3() -> (Int, Int, Int) { (base &+ 30, base &+ 31, base &+ 32) }
+    public func ret4() -> (Int, Int, Int, Int) { (base &+ 40, base &+ 41, base &+ 42, base &+ 43) }
+    public func ret5() -> (Int, Int, Int, Int, Int) { (base &+ 50, base &+ 51, base &+ 52, base &+ 53, base &+ 54) }
+    public func sevenArgs(_ a: Int, _ b: Int, _ c: Int, _ d: Int, _ e: Int, _ f: Int, _ g: Int) -> Int {
+        base &+ a &+ b &* 10 &+ c &* 100 &+ d &* 1000 &+ e &* 10000 &+ f &* 100000 &+ g &* 1000000
+    }
+    public func eightArgs(_ a: Int, _ b: Int, _ c: Int, _ d: Int, _ e: Int, _ f: Int, _ g: Int, _ h: Int) -> Int {
+        base &+ a &+ b &* 10 &+ c &* 100 &+ d &* 1000 &+ e &* 10000 &+ f &* 100000 &+ g &* 1000000 &+ h &* 10000000
+    }
+}
+
+// SwiftwitnessyBox is generic, so its conformance emits a witness table
+// *pattern* rather than a table. A fully-instantiated SwiftwitnessyBox<Int> has
+// a table the runtime instantiates on demand; the pattern itself is not one.
+public struct SwiftwitnessyBox<T>: SwiftwitnessxTwo {
+    public var base: Int
+    public var value: T
+    public init(base: Int, value: T) { self.base = base; self.value = value }
+    public func zeta() -> Int { base &+ 44 }
+    public func alpha() -> Int { base &+ 55 }
+}
+
+// SwiftwitnessyNonConformer conforms to nothing, so a conformance query for it
+// has a genuinely absent answer rather than one that merely was not found.
+public struct SwiftwitnessyNonConformer {
+    public var base: Int
+    public init(base: Int) { self.base = base }
+}
+
+// SwiftwitnessyCarrier is conformed to by SwiftwitnessyBox only when its
+// element itself conforms, so SwiftwitnessyBox<SwiftwitnessxImpl> conforms and
+// SwiftwitnessyBox<Int> genuinely does not. A conditional conformance also
+// needs the element's witness table stored alongside its own, which is the case
+// where the runtime must instantiate a table rather than hand back the pattern.
+public protocol SwiftwitnessyCarrier {
+    func carried() -> Int
+}
+
+extension SwiftwitnessyBox: SwiftwitnessyCarrier where T: SwiftwitnessxTwo {
+    public func carried() -> Int { base &+ value.zeta() }
+}
