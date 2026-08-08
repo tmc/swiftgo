@@ -105,13 +105,23 @@ word 0 is skipped.
 
 ## 4. What remains unmeasured
 
-- **No witness was called through these conventions from Go.** This report reads
-  compiler output. `swiftcall` cannot currently express `swifterror` in `x21`
-  for the witness case, nor a `modify` coroutine.
-- **Arity beyond two**, and the point at which arguments spill to the stack and
-  push `Self`/`SelfWitnessTable` with them. §2 marks this inferred.
-- **The direct-return register limit** was not bisected; only the 48-byte case
-  was observed to go indirect.
+All four of the following were closed by `conformance-lookup-2026-08-07.md`,
+which calls witnesses rather than reading compiler output. Two of them were
+closed by being contradicted:
+
+- ~~**No witness was called through these conventions from Go.** This report
+  reads compiler output. `swiftcall` cannot currently express `swifterror` in
+  `x21` for the witness case, nor a `modify` coroutine.~~ **Witnesses are now
+  called, and the `swifterror` claim is false**: `swiftcall` zeroes `x21` before
+  a call and reads it back, which is all a `swifterror` parameter needs, and a
+  throwing witness was called on both paths. The `modify` coroutine remains
+  unattempted.
+- ~~**Arity beyond two**, and the point at which arguments spill to the stack and
+  push `Self`/`SelfWitnessTable` with them. §2 marks this inferred.~~ Measured
+  at seven and eight formal arguments.
+- ~~**The direct-return register limit** was not bisected; only the 48-byte case
+  was observed to go indirect.~~ Bisected: **four words (32 bytes)** for an
+  all-`Int` result.
 - **arm64e**, where the witness table pointer and the entries are signed.
 - **Associated-type and inherited-conformance requirements**, which occupy slots
   but are not functions.
