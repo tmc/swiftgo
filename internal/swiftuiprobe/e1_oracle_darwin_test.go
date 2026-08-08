@@ -19,7 +19,7 @@ import (
 )
 
 type bridge struct {
-	box, empty, text, padding, paddingEdge, opacity, offset, frame, aspect, shadow, foreground, disabled, bold, italic, blur, scale, rotation, monospacedDigit, vstack, conditionalVStack, release, render uintptr
+	box, empty, text, button, buttonCallback, oracleHostingView, padding, paddingEdge, opacity, offset, frame, aspect, shadow, foreground, disabled, bold, italic, blur, scale, rotation, monospacedDigit, vstack, conditionalVStack, release, render uintptr
 }
 
 func openBridge(t *testing.T) bridge {
@@ -41,6 +41,9 @@ func openBridge(t *testing.T) bridge {
 		box:               lookup("SUIBoxAnyView"),
 		empty:             lookup("SUIEmptyView"),
 		text:              lookup("SUIText"),
+		button:            lookup("SUIButton"),
+		buttonCallback:    lookup("SUISetButtonCallback"),
+		oracleHostingView: lookup("SUIOracleHostingView"),
 		padding:           lookup("SUIViewPadding"),
 		paddingEdge:       lookup("SUIViewPaddingEdge"),
 		opacity:           lookup("SUIViewOpacity"),
@@ -312,6 +315,45 @@ func (b bridge) textView(t *testing.T, text string) uintptr {
 	}
 	if result.R1 == 0 {
 		t.Fatal("SUIText returned nil")
+	}
+	return result.R1
+}
+
+func (b bridge) buttonView(t *testing.T, label string, callbackID uintptr) uintptr {
+	t.Helper()
+	input := append([]byte(label), 0)
+	var pinner runtime.Pinner
+	pinner.Pin(unsafe.SliceData(input))
+	result, err := swiftcall.Invoke(b.button, 0, 0, []swiftcall.Arg{
+		swiftcall.Int(uintptr(unsafe.Pointer(unsafe.SliceData(input)))),
+		swiftcall.Int(callbackID),
+	})
+	pinner.Unpin()
+	runtime.KeepAlive(input)
+	if err != nil {
+		t.Fatalf("SUIButton: %v", err)
+	}
+	if result.R1 == 0 {
+		t.Fatal("SUIButton returned nil")
+	}
+	return result.R1
+}
+
+func (b bridge) setButtonCallback(t *testing.T, callback uintptr) {
+	t.Helper()
+	if _, err := swiftcall.Invoke(b.buttonCallback, 0, 0, []swiftcall.Arg{swiftcall.Int(callback)}); err != nil {
+		t.Fatalf("SUISetButtonCallback: %v", err)
+	}
+}
+
+func (b bridge) hostingView(t *testing.T, view uintptr) uintptr {
+	t.Helper()
+	result, err := swiftcall.Invoke(b.oracleHostingView, 0, 0, []swiftcall.Arg{swiftcall.Int(view)})
+	if err != nil {
+		t.Fatalf("SUIOracleHostingView: %v", err)
+	}
+	if result.R1 == 0 {
+		t.Fatal("SUIOracleHostingView returned nil")
 	}
 	return result.R1
 }

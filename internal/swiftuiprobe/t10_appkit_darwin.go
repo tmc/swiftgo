@@ -35,8 +35,10 @@ static void *swiftgo_t10_window_for_host(void *rawHost) {
     [window setContentView:host];
     [host setFrame:[[window contentView] bounds]];
     [window makeKeyAndOrderFront:nil];
+    [app activateIgnoringOtherApps:YES];
     [host layoutSubtreeIfNeeded];
     [host displayIfNeeded];
+    [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.3]];
     return window;
 }
 
