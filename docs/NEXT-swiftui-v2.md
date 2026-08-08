@@ -59,13 +59,18 @@ From `docs/NEXT-swiftui.md` §0, all independently verified:
 | arbitrary child counts by arity-two TupleView folding | proved (T1, T9) |
 | conditionals | proved, and see below (T7) |
 | 96 flat wrappers with exported symbols | census-verified |
+| persistent `NSHostingView` root replacement | proved |
+| direct `Button` action invocation | proved (T10); routing API not yet designed |
 
 **T7 changed the shape of the API, not just the count.** At the erased
 instantiation the `_ConditionalContent` discriminator is inert. v2 therefore
 never constructs a conditional: it branches in Go and passes the selected
 `AnyView`. SwiftUI's `if`/`else` becomes Go's `if`/`else`, exactly.
 
-Two walls stand: escaping event callbacks, and `@State` invalidation.
+`@State` graph attachment remains refused. v2 instead has an immediate-mode
+application model: Go owns state, rebuilds the tree, and replaces the root of
+a persistent `NSHostingView`. T10 proves a direct action closure can be
+invoked, but no general callback-routing API is supported yet.
 
 ---
 
@@ -146,8 +151,10 @@ correctly, and eventually deallocate.
 **Can Go synthesize a heap object that Swift's runtime refcounts correctly,
 using only symbols Apple exports?**
 
-If yes, both walls fall. If no, v2 is permanently a static-view library — and
-knowing that *now* bounds the API design instead of invalidating it later.
+T10 now proves that a direct action closure with a borrowed stock-Swift
+context is viable. It does not yet establish per-callback identity or the
+reabstraction closure needed by `ForEach`; neither capability belongs in v2's
+public API until it has its own mutation-backed witness.
 
 ### Approaches, in order of preference
 
@@ -183,9 +190,9 @@ Two, and both are needed because they fail differently:
 
 ### Kill criteria
 
-Three genuine attempts across approaches 1–3, then report. A clean refusal
-here is a **major result** — it is the difference between "SwiftUI from Go" and
-"static SwiftUI rendering from Go," and both are publishable answers.
+Three genuine attempts across approaches 1–3, then report. The outcome must
+separate closure allocation, action invocation, callback routing, and
+reabstraction; they are related ABI questions, not interchangeable claims.
 
 ---
 
@@ -197,8 +204,9 @@ than no API.
 
 ### Shape
 
-If invalidation stays unresolved, design an honest **immediate-mode** tree
-rather than faking a `@State` analogue:
+With `@State` graph attachment refused and persistent root replacement proved,
+design an honest **immediate-mode** tree rather than faking a `@State`
+analogue:
 
 ```go
 v := swiftui.VStack(
@@ -219,6 +227,9 @@ problem Go does not have.
   deterministically. `ManagedValue` semantics, not finalizers.
 - Main-thread discipline is not optional and must be enforced by the API, not
   documented in a comment (E0).
+- Do not expose event registration until a callback identity/routing primitive
+  has a separate ownership and wrong-target mutation witness. The eventual
+  addition must be additive to this immediate-mode API.
 - The 37 non-exported APIs are permanent refusals. They should be absent from
   the API, not present and returning errors.
 - Nothing generated from a census taken over a dirty tree — see

@@ -49,6 +49,47 @@ static int swiftgo_t10_accessibility_press(void *rawWindow) {
     return [button accessibilityPerformPress] ? 1 : -1;
 }
 
+static AXUIElementRef swiftgo_t10_ax_button(AXUIElementRef element) {
+    CFTypeRef role = NULL;
+    if (AXUIElementCopyAttributeValue(element, kAXRoleAttribute, &role) == kAXErrorSuccess) {
+        if (CFEqual(role, kAXButtonRole)) {
+            CFRelease(role);
+            CFRetain(element);
+            return element;
+        }
+        CFRelease(role);
+    }
+    CFTypeRef children = NULL;
+    if (AXUIElementCopyAttributeValue(element, kAXChildrenAttribute, &children) != kAXErrorSuccess) return NULL;
+    if (CFGetTypeID(children) != CFArrayGetTypeID()) {
+        CFRelease(children);
+        return NULL;
+    }
+    CFArrayRef array = children;
+    CFIndex count = CFArrayGetCount(array);
+    for (CFIndex i = 0; i < count; i++) {
+        AXUIElementRef child = (AXUIElementRef)CFArrayGetValueAtIndex(array, i);
+        AXUIElementRef found = swiftgo_t10_ax_button(child);
+        if (found != NULL) {
+            CFRelease(children);
+            return found;
+        }
+    }
+    CFRelease(children);
+    return NULL;
+}
+
+static int swiftgo_t10_application_accessibility_press(void) {
+    AXUIElementRef app = AXUIElementCreateApplication(getpid());
+    if (app == NULL) return -1;
+    AXUIElementRef button = swiftgo_t10_ax_button(app);
+    CFRelease(app);
+    if (button == NULL) return 0;
+    AXError err = AXUIElementPerformAction(button, kAXPressAction);
+    CFRelease(button);
+    return err == kAXErrorSuccess ? 1 : -1;
+}
+
 static int swiftgo_t10_cgevent_press(void *rawWindow) {
     NSWindow *window = rawWindow;
     if (window == nil) return 0;
@@ -127,6 +168,10 @@ func t10WindowForHost(host uintptr) uintptr {
 
 func t10AccessibilityPress(window uintptr) int {
 	return int(C.swiftgo_t10_accessibility_press(unsafe.Pointer(window)))
+}
+
+func t10ApplicationAccessibilityPress() int {
+	return int(C.swiftgo_t10_application_accessibility_press())
 }
 
 func t10CGEventPress(window uintptr) int {

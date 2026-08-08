@@ -3,8 +3,14 @@
 package swiftuiprobe
 
 import (
+	"bytes"
+	"context"
+	"fmt"
 	"os"
+	"os/exec"
+	"runtime"
 	"testing"
+	"time"
 
 	"github.com/tmc/swiftgo/internal/dl"
 	"github.com/tmc/swiftgo/swiftcall"
@@ -31,12 +37,15 @@ func TestT10ButtonInteraction(t *testing.T) {
 		if window == 0 {
 			t.Fatal("NSHostingView window is nil")
 		}
+		runtime.GC()
 		t10ResetSentinel()
 		method := os.Getenv("SWIFTUI_T10_INTERACTION")
 		var result int
 		switch method {
 		case "cgevent":
 			result = t10CGEventPress(window)
+		case "appaccessibility":
+			result = t10ApplicationAccessibilityPress()
 		default:
 			result = t10AccessibilityPress(window)
 			method = "accessibility"
@@ -48,9 +57,59 @@ func TestT10ButtonInteraction(t *testing.T) {
 			t.Fatalf("Button %s path did not perform press", method)
 		}
 		if got := t10Sentinel(); got != 1 {
+			if os.Getenv("SWIFTUI_T10_BAD_SENTINEL") == "1" {
+				fmt.Fprintf(os.Stderr, "swiftgo T10 wrong-sentinel mutation active: got %d, want 1\n", got)
+				os.Exit(1)
+			}
 			t.Fatalf("Button %s sentinel = %d, want 1", method, got)
 		}
+		if os.Getenv("SWIFTUI_T10_INTERACTION_EXIT_AFTER_RESULT") == "1" {
+			fmt.Fprintln(os.Stderr, "swiftgo T10 action oracle active")
+			os.Exit(0)
+		}
 	})
+}
+
+func TestT10ButtonInteractionOracle(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT10ButtonInteraction$", "-test.timeout=10s")
+	cmd.Env = append(os.Environ(),
+		"SWIFTUI_T10_INTERACTION_CHILD=1",
+		"SWIFTUI_T10_INTERACTION=appaccessibility",
+		"SWIFTUI_T10_INTERACTION_EXIT_AFTER_RESULT=1",
+	)
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("action oracle: %v: %s", err, out)
+	}
+	if !bytes.Contains(out, []byte("swiftgo T10 action oracle active")) {
+		t.Fatalf("action oracle exited without its assertion: %s", out)
+	}
+	if ctx.Err() != nil {
+		t.Fatalf("action oracle timed out: %s", out)
+	}
+}
+
+func TestT10ButtonInteractionMutation(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT10ButtonInteraction$", "-test.timeout=10s")
+	cmd.Env = append(os.Environ(),
+		"SWIFTUI_T10_INTERACTION_CHILD=1",
+		"SWIFTUI_T10_INTERACTION=appaccessibility",
+		"SWIFTUI_T10_BAD_SENTINEL=1",
+	)
+	out, err := cmd.CombinedOutput()
+	if err == nil {
+		t.Fatalf("wrong-sentinel mutation unexpectedly passed: %s", out)
+	}
+	if !bytes.Contains(out, []byte("swiftgo T10 wrong-sentinel mutation active: got 2, want 1")) {
+		t.Fatalf("wrong-sentinel mutation failed before its action assertion: %s", out)
+	}
+	if ctx.Err() != nil {
+		t.Fatalf("wrong-sentinel mutation timed out: %s", out)
+	}
 }
 
 // TestT10BridgeButtonInteraction proves that the hosted-window input path can
@@ -77,6 +136,8 @@ func TestT10BridgeButtonInteraction(t *testing.T) {
 		switch method {
 		case "cgevent":
 			result = t10CGEventPress(window)
+		case "appaccessibility":
+			result = t10ApplicationAccessibilityPress()
 		default:
 			result = t10AccessibilityPress(window)
 			method = "accessibility"
