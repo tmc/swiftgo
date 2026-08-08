@@ -287,3 +287,68 @@ func vstackChild(t *testing.T, extra []string, marker string) {
 		t.Fatalf("VStack child: %v: %s", err, out)
 	}
 }
+
+func TestHost(t *testing.T) {
+	if os.Getenv("SWIFTUI_V2_HOST_CHILD") != "1" {
+		t.Skip("run by TestHostOracle and TestHostMutation")
+	}
+	onMain(t, func() {
+		err := Run(func(a *App) error {
+			before, err := a.Text("host-before")
+			if err != nil {
+				return err
+			}
+			h, err := a.Host(before)
+			if err != nil {
+				return err
+			}
+			var first bytes.Buffer
+			if err := h.Snapshot(&first); err != nil {
+				return err
+			}
+			afterText := "host-after"
+			if os.Getenv("SWIFTUI_V2_HOST_KEEP_ROOT") == "1" {
+				afterText = "host-before"
+			}
+			after, err := a.Text(afterText)
+			if err != nil {
+				return err
+			}
+			if err := h.Replace(after); err != nil {
+				return err
+			}
+			var second bytes.Buffer
+			if err := h.Snapshot(&second); err != nil {
+				return err
+			}
+			if bytes.Equal(first.Bytes(), second.Bytes()) {
+				return errors.New("persistent host snapshots did not change")
+			}
+			return nil
+		})
+		if err != nil {
+			if os.Getenv("SWIFTUI_V2_HOST_KEEP_ROOT") == "1" {
+				fmt.Fprintln(os.Stderr, "swiftgo v2 Host same-root mutation active")
+				os.Exit(1)
+			}
+			t.Fatal(err)
+		}
+		fmt.Fprintln(os.Stderr, "swiftgo v2 Host oracle active")
+		os.Exit(0)
+	})
+}
+func TestHostOracle(t *testing.T) { hostChild(t, nil, "swiftgo v2 Host oracle active") }
+func TestHostMutation(t *testing.T) {
+	hostChild(t, []string{"SWIFTUI_V2_HOST_KEEP_ROOT=1"}, "swiftgo v2 Host same-root mutation active")
+}
+func hostChild(t *testing.T, extra []string, marker string) {
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestHost$", "-test.timeout=25s")
+	cmd.Env = append(os.Environ(), "SWIFTUI_V2_HOST_CHILD=1")
+	cmd.Env = append(cmd.Env, extra...)
+	out, err := cmd.CombinedOutput()
+	if (len(extra) == 0 && err != nil) || (len(extra) > 0 && err == nil) || !bytes.Contains(out, []byte(marker)) || ctx.Err() != nil {
+		t.Fatalf("Host child: %v: %s", err, out)
+	}
+}

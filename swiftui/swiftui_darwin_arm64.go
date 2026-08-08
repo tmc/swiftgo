@@ -19,6 +19,7 @@ const swiftUIPath = "/System/Library/Frameworks/SwiftUI.framework/SwiftUI"
 type App struct {
 	rt    *swiftruntime.Runtime
 	views map[*View]bool
+	hosts map[*Host]bool
 }
 
 // A View is an owned, erased SwiftUI view.
@@ -43,8 +44,11 @@ func Run(f func(*App) error) error {
 	if err := rt.Load(swiftUIPath); err != nil {
 		return err
 	}
-	a := &App{rt: rt, views: make(map[*View]bool)}
+	a := &App{rt: rt, views: make(map[*View]bool), hosts: make(map[*Host]bool)}
 	err = f(a)
+	for h := range a.hosts {
+		_ = h.Close()
+	}
 	for v := range a.views {
 		_ = v.Close()
 	}
