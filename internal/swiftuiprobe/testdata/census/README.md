@@ -5,17 +5,18 @@ Vendored measurement data behind the reachability figures in
 are inputs to documented claims, so they live in the repo rather than in a
 scratch directory that a reboot or a `tmp_cleaner` sweep would erase.
 
-Everything here is derived from the `tmc/swiftui` bridge sources at
+Everything here is derived from the committed `tmc/swiftui` bridge sources at
 `internal/swift/Sources/bridge_*.swift` and from the macOS SDK. Regenerate
-rather than hand-edit.
+rather than hand-edit; a dirty sibling includes probe-oracle `@_cdecl`
+exports and is not the product denominator.
 
 ## Files
 
 | file | what it is |
 |---|---|
-| `census.csv` | `file,cdecl_name,has_nested_block` for all 301 `@_cdecl` wrappers |
+| `census.csv` | `file,cdecl_name,has_nested_block` for all 299 `@_cdecl` wrappers |
 | `swiftuicore-exports.csv` | per-wrapper Swift API, mangled symbol, and exact `SwiftUICore.tbd` membership |
-| `swiftui-nested-buckets.py` | buckets the 119 nested wrappers into static / conditional / dynamic |
+| `swiftui-nested-buckets.py` | buckets the 118 nested wrappers into static / conditional / dynamic |
 
 The export oracle in `swiftuicore-exports.csv` is exact membership in the
 SDK's `SwiftUICore.tbd`, not a mangled-name guess: a wrapper counts as

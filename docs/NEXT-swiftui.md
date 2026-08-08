@@ -17,20 +17,20 @@ discriminating modifiers, `Text` across four string shapes, escaping closures
 with captured context, indirect generic results through `x8`, single-child
 container init.
 
-**The number: 192 of 301 bridge wrappers (63.8%) are structurally reachable.**
+**The number: 191 of 299 bridge wrappers (63.9%) are structurally reachable.**
 That is 96 flat wrappers whose symbols were verified against
 `SwiftUICore.tbd` with zero mismatches, plus 39 nested wrappers that are
 *static* multi-child composition and are unlocked by T1's `TupleView` result
-(arities 2, 3 and 10 proved), plus 57 conditional wrappers unlocked by T7.
+(arities 2, 3 and 10 proved), plus 56 conditional wrappers unlocked by T7.
 
-T7's payload control matters for how the 57 are generated. At the erased
+T7's payload control matters for how the 56 are generated. At the erased
 instantiation `_ConditionalContent<AnyView, AnyView>`, the discriminator byte
 is inert: the same payload renders identically at 562 bytes under tag 0 and
 tag 1. Both cases hold the same storage, so nothing observable distinguishes
 them. Generated code therefore does not need to build a `_ConditionalContent`
 at all — it evaluates the condition on the Go side and passes the selected
 `AnyView`. T7 proves erased payload selection, *not* general `buildEither`
-semantics, and the 57 are reachable for that weaker but simpler reason.
+semantics, and the 56 are reachable for that weaker but simpler reason.
 
 A previous revision of this section claimed 214 (~71%) by counting every
 nested wrapper as unlocked by `TupleView`. That is wrong, and the error is
@@ -41,22 +41,21 @@ over the live bridge, the nested wrappers divide three ways:
 | nested wrapper needs | count | mechanism | status |
 |---|---:|---|---|
 | static multi-child | 39 | `TupleView` | proved (T1) |
-| `if` / `else` / `switch` | 57 | erased `_ConditionalContent<AnyView,AnyView>` | proved; discriminator inert (T7) |
+| `if` / `else` / `switch` | 56 | erased `_ConditionalContent<AnyView,AnyView>` | proved; discriminator inert (T7) |
 | `ForEach` / `.map` / `for` | 23 | `ForEach` + collection conformances | refused (T8: generic reabstraction) |
 
-T1 and T7 move the reachable figure from 32% to 63.8%. The remaining 23
+T1 and T7 move the reachable figure from 32% to 63.9%. The remaining 23
 dynamic wrappers require a compiler-generated generic reabstraction closure;
 T8 refuses that path under the no-shim rule.
 
 37 flat wrappers name APIs Apple does not export — permanent refusals. 50 are
 bridge plumbing with no SwiftUI call at all.
 
-Reproduce the bucketing:
-
-```
-python3 internal/swiftuiprobe/testdata/census/swiftui-nested-buckets.py \
-  /Volumes/tmc/go/src/github.com/tmc/swiftui/internal/swift/Sources
-```
+Reproduce the bucketing. Census the *committed* bridge — a dirty checkout
+carries the probes' own oracle `@_cdecl` wrappers and inflates both the
+denominator and the conditional bucket. The recipe is in
+`internal/swiftuiprobe/testdata/census/README.md`; pointing the script at the
+working tree directly is what produced the earlier 302/58 figures.
 
 **Do not re-litigate.** These cost time and are settled:
 
@@ -249,7 +248,7 @@ mutation; a tier whose harness cannot detect a wrong binding has not landed.
 **PASS for the erased payload form.** See
 `docs/specs/swiftui-t7-2026-08-07.md`. Its discriminator is inert when both
 generic arguments are `AnyView`; Go selects the erased payload. This unlocks
-57 nested wrappers and raises structural reachability to 192/301 (63.8%).
+56 nested wrappers and raises structural reachability to 191/299 (63.9%).
 
 Any wrapper containing `if`, `else` or `switch` inside a `@ViewBuilder` block
 lowers to `_ConditionalContent<TrueBody, FalseBody>` — `buildEither(first:)`

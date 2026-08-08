@@ -1,3 +1,4 @@
+file,cdecl_name,has_nested_block
 bridge_app.gen.swift,SUIRunApp,true
 bridge_app.gen.swift,SUIRun,false
 bridge_app.gen.swift,SUIRunMenuBar,false
@@ -18,7 +19,6 @@ bridge_glass.gen.swift,SUIViewGlassEffectUnion,false
 bridge_glass.gen.swift,SUIViewGlassEffectTransition,true
 bridge_glass.gen.swift,SUIViewGlassButtonStyle,false
 bridge_glass.gen.swift,SUIViewGlassProminentButtonStyle,false
-bridge_helpers.gen.swift,SUIBoxAnyView,false
 bridge_helpers.gen.swift,SUIRelease,true
 bridge_helpers.gen.swift,SUIFreeString,false
 bridge_helpers.gen.swift,SUISetButtonCallback,false
@@ -138,7 +138,6 @@ bridge_modifiers.gen.swift,SUIViewAccessibilityLabel,false
 bridge_modifiers.gen.swift,SUIViewAccessibilityHint,false
 bridge_modifiers.gen.swift,SUIViewAccessibilityValue,false
 bridge_modifiers.gen.swift,SUIViewAccessibilityHidden,false
-bridge_modifiers.gen.swift,SUIAccessibilityIdentifier,false
 bridge_modifiers.gen.swift,SUIViewAccessibilityRotor,true
 bridge_modifiers.gen.swift,SUIViewListStyle,true
 bridge_modifiers.gen.swift,SUIViewListRowBackground,false
