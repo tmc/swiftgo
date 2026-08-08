@@ -95,6 +95,7 @@ type library struct {
 	swiftRetain                   uintptr
 	swiftRelease                  uintptr
 	swiftErrorRelease             uintptr
+	getOpaqueTypeMetadata         uintptr
 	missing                       []string
 }
 
@@ -131,6 +132,7 @@ func (l *library) bind() error {
 	reg(&l.swiftRetain, l.lib, "swift_retain", true)
 	reg(&l.swiftRelease, l.lib, "swift_release", true)
 	reg(&l.swiftErrorRelease, l.lib, "swift_errorRelease", true)
+	reg(&l.getOpaqueTypeMetadata, l.lib, "swift_getOpaqueTypeMetadata", true)
 	if len(requiredMissing) > 0 {
 		return fmt.Errorf("bind libswiftCore: missing required symbols: %s", strings.Join(requiredMissing, ", "))
 	}

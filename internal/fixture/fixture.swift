@@ -714,3 +714,36 @@ public protocol SwiftwitnessyCarrier {
 extension SwiftwitnessyBox: SwiftwitnessyCarrier where T: SwiftwitnessxTwo {
     public func carried() -> Int { base &+ value.zeta() }
 }
+
+// swiftclosurexCall invokes a nonescaping thick Swift closure. It is the
+// smallest fixture for measuring a Go-provided Swift function value.
+public func swiftclosurexCall(_ f: () -> Int) -> Int {
+    f()
+}
+
+private final class SwiftClosureBox {
+    let f: () -> Int
+
+    init(_ f: @escaping () -> Int) {
+        self.f = f
+    }
+}
+
+// swiftclosurexEscapingContext captures a nonnil raw context in a thick Swift
+// closure, lets that closure escape into a heap box, and then invokes it.
+// The callback stays C-convention; the fixture owns the reabstraction.
+@inline(never)
+public func swiftclosurexEscapingContext(
+    _ context: UnsafeRawPointer,
+    _ callback: @escaping @convention(c) (UnsafeRawPointer) -> Int
+) -> Int {
+    let box = SwiftClosureBox { callback(context) }
+    return box.f()
+}
+
+// swiftclosurexGenericCall invokes a generic thick Swift closure. Its generic
+// return ABI is deliberately left unspecialized for the E5 probe.
+@inline(never)
+public func swiftclosurexGenericCall<A>(_ f: () -> A) -> A {
+    f()
+}

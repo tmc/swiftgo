@@ -142,6 +142,21 @@ func (rt *Runtime) TypeBySymbol(symbol string) (Type, error) {
 	return Type{rt: rt, ptr: ptr}, nil
 }
 
+// TypeFromPointer returns the type metadata at ptr.
+//
+// ptr must be a non-nil metadata pointer returned by the Swift runtime.
+func (rt *Runtime) TypeFromPointer(ptr uintptr) (Type, error) {
+	if ptr == 0 {
+		return Type{}, errors.New("nil type metadata")
+	}
+	rt.mu.Lock()
+	defer rt.mu.Unlock()
+	if rt.api.lib == 0 {
+		return Type{}, errors.New("runtime is closed")
+	}
+	return Type{rt: rt, ptr: toBytePtr(ptr)}, nil
+}
+
 // TypeForObjCClass returns the Swift metadata for an Objective-C class
 // pointer, as obtained from objc_getClass. A Swift class is its own metadata;
 // a pure Objective-C class is wrapped, giving a Type of kind
@@ -178,6 +193,68 @@ func (rt *Runtime) ProtocolBySymbol(symbol string) (Protocol, error) {
 		return Protocol{}, err
 	}
 	return Protocol{ptr: ptr, symbol: symbol}, nil
+}
+
+// Symbol returns the address of symbol in libswiftCore or an image previously
+// loaded with [Runtime.Load]. The returned address has no ownership and stays
+// valid until [Runtime.Close].
+//
+// Symbol is for callers that have independently measured a Swift entry point's
+// ABI and need to call it with [swiftcall.Invoke]. It does not infer an ABI
+// from the symbol name.
+func (rt *Runtime) Symbol(symbol string) (uintptr, error) {
+	ptr, err := rt.lookupSymbol(symbol)
+	if err != nil {
+		return 0, err
+	}
+	return uintptr(unsafe.Pointer(ptr)), nil
+}
+
+// OpaqueType returns the metadata of an opaque result type described by
+// descriptor. arguments holds the generic metadata and witness-table
+// arguments in the descriptor's measured ABI order. index selects the opaque
+// result in that descriptor.
+//
+// The descriptor and its argument order are ABI details of the Swift symbol
+// that emitted it. OpaqueType does not derive them from a mangled name.
+func (rt *Runtime) OpaqueType(descriptor uintptr, arguments []uintptr, index uintptr) (Type, error) {
+	if descriptor == 0 {
+		return Type{}, errors.New("nil opaque type descriptor")
+	}
+	rt.mu.Lock()
+	defer rt.mu.Unlock()
+	if rt.api.lib == 0 {
+		return Type{}, errors.New("runtime is closed")
+	}
+	if rt.api.getOpaqueTypeMetadata == 0 {
+		return Type{}, errors.New("libswiftCore does not export swift_getOpaqueTypeMetadata")
+	}
+
+	var argumentsPtr uintptr
+	var pinner runtime.Pinner
+	if len(arguments) != 0 {
+		pinner.Pin(&arguments[0])
+		defer pinner.Unpin()
+		argumentsPtr = uintptr(unsafe.Pointer(&arguments[0]))
+	}
+	args := []swiftcall.Arg{
+		swiftcall.Int(0), // MetadataRequest::Complete
+		swiftcall.Int(argumentsPtr),
+		swiftcall.Int(descriptor),
+		swiftcall.Int(index),
+	}
+	result, err := swiftcall.Invoke(rt.api.getOpaqueTypeMetadata, 0, 0, args)
+	runtime.KeepAlive(arguments)
+	if err != nil {
+		return Type{}, fmt.Errorf("get opaque type metadata: %w", err)
+	}
+	if result.R1 == 0 {
+		return Type{}, fmt.Errorf("opaque type descriptor %#x index %d: %w", descriptor, index, ErrNotFound)
+	}
+	if result.R2 != 0 {
+		return Type{}, fmt.Errorf("opaque type descriptor %#x index %d: incomplete metadata state %#x", descriptor, index, result.R2)
+	}
+	return Type{rt: rt, ptr: toBytePtr(result.R1)}, nil
 }
 
 // lookupSymbol resolves symbol in libswiftCore first, then across every image

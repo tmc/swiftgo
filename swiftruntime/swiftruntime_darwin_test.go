@@ -60,6 +60,21 @@ func TestTypeByMangledName(t *testing.T) {
 	}
 }
 
+func TestSymbol(t *testing.T) {
+	rt := open(t)
+	typ, err := rt.TypeBySymbol("$sSiN")
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := rt.Symbol("$sSiN")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got != typ.Pointer() {
+		t.Errorf("Symbol($sSiN) = %#x, want %#x", got, typ.Pointer())
+	}
+}
+
 func TestTypeByMangledNameErrors(t *testing.T) {
 	rt := open(t)
 	tests := []struct {

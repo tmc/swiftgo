@@ -28,6 +28,11 @@ meaningful. **Do not delete it.** It moves from *dependency* to *test
 fixture*: built under a build tag, used only to produce reference PNGs, never
 linked by anything a user runs.
 
+The fixture exports live only in the sibling bridge's hand-owned
+`bridge_oracle.swift`, behind Swift's `SWIFTUI_ORACLE` compilation condition.
+`swiftuioracle`-tagged Go tests build that fixture explicitly. Generated Swift
+sources and ordinary bridge builds neither define nor export them.
+
 A v2 that ships no dylib but is tested against no reference is worse than
 what we have. State in each task how it is oracled.
 
@@ -51,7 +56,7 @@ From `docs/NEXT-swiftui.md` §0, all independently verified:
 | `Text` across four string shapes | proved |
 | ~12 semantic modifiers | proved |
 | single-child container init | proved (E5) |
-| static multi-child, arity ≤10 | proved (T1) |
+| arbitrary child counts by arity-two TupleView folding | proved (T1, T9) |
 | conditionals | proved, and see below (T7) |
 | 96 flat wrappers with exported symbols | census-verified |
 
@@ -237,6 +242,10 @@ Unchanged from `docs/NEXT-swiftui.md`:
 
 - Every task lands only with a mutation that goes RED. Verify the mutation is
   on disk before believing a survivor.
+- Any test that treats a render as evidence that it distinguishes N instances
+  must first prove the bridge oracle distinguishes those N instances. Size the
+  canvas for that quantity; retain 32x32 for one-Text modifier probes, whose
+  recorded byte signatures depend on it.
 - Report negatives with the same energy as positives. T8's refusal is one of
   the more valuable results this project has produced.
 - Do not restate a percentage until the mechanism behind it is settled.

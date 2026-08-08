@@ -6,10 +6,10 @@ That document says *what* to test and *what would kill it*; this one says
 It changes nothing about the experiments' order, pass criteria, or kill
 criteria — if the two documents disagree, the feasibility document wins.
 
-Everything here was checked against the tree at `283514f`. Claims about
-package APIs are `[READ]` from source; nothing below has been executed.
-Open questions are marked **OPEN** with the command or probe that resolves
-them — resolve, don't guess.
+The original plan was checked against the tree at `283514f`; measured updates
+are marked **[PROVED]** and point to their dated specs. Remaining questions
+are marked **OPEN** with the command or probe that resolves them — resolve,
+don't guess.
 
 ---
 
@@ -72,41 +72,41 @@ rt, err := swiftruntime.Open()
 err = rt.Load("/System/Library/Frameworks/SwiftUI.framework/SwiftUI")
 ```
 
-**OPEN:** whether `Load` accepts a framework path as written or needs the
-dyld shared-cache spelling. Resolve by running it, before E1, as its own
-tiny test.
+`Runtime.Load` accepts the framework binary path as written. **[PROVED]** by
+`TestE0LoadSwiftUI`.
 
 ### 1.3 The oracle seam
 
-The bridge's render path is reachable from Go today without modification:
+The bridge's render path is reachable from Go for an existing bridge handle:
 
 - `swiftui.ViewFromPointer(ptr uintptr) View` (`view.go:455`) wraps a raw
   handle in the bridge's `View` type.
 - `swiftui.RenderPNG(path, root, w, h, scale)` (`render.go:8`) renders it
   through `_SUIRenderPNG`.
 
+That is not enough for a bare `AnyView` constructed through direct symbols:
+`ViewFromPointer` expects the bridge-private `Box<AnyView>` handle, not an
+`AnyView` value. `SUIBoxAnyView` was added to the sibling bridge as explicit
+test scaffolding to copy a borrowed direct value into that handle. The
+original claim of a clean pre-existing `ViewFromPointer` + `RenderPNG` seam
+was incorrect.
+
 So the level-1 structural comparison is: build the view twice — once via
-bridge calls, once via direct symbol calls — then `RenderPNG` both and
-compare bytes. A helper in `swiftuiprobe`:
+bridge calls, once via direct symbol calls plus the packaging adapter — then
+`RenderPNG` both and compare bytes. A helper in `swiftuiprobe`:
 
 ```go
 func renderEqual(t *testing.T, goBuilt uintptr, bridgeBuilt swiftui.View) bool
 ```
 
-**OPEN:** whether `RenderPNG` output is byte-deterministic across two calls
-in the same process for the *same* input. Establish this first — render the
-same bridge view twice and compare — because if identical inputs differ,
-byte comparison is the wrong oracle and the helper must decode and compare
-pixels instead. This is a five-minute pre-test that protects every
-experiment after it.
+`RenderPNG` is byte-deterministic for two same-process renders of a bridge
+`EmptyView`. **[PROVED]** by `docs/specs/swiftui-e0-2026-08-07.md`.
 
-**OPEN:** what the bridge's handle actually points to — an `AnyView` boxed
-how? Read `bridge_render.gen.swift` and `bridge_views.gen.swift` for the
-boxing convention (likely `Unmanaged.passRetained` of a class box or an
-`AnyView` in an allocated buffer). E1 step 7 needs the Go-built value in
-*the same* boxed form before handing it to `ViewFromPointer`; comparing a
-bare `AnyView` buffer against a bridge box would fail for packaging reasons,
-not dispatch reasons.
+The bridge handle is an `Unmanaged.passRetained(Box<AnyView>)` pointer.
+`SUIBoxAnyView` is the new explicit oracle adapter: it copies a borrowed bare
+`AnyView` into that retained box. It is used only at the render boundary, not
+on the direct SwiftUI construction path. It is scaffolding, not a proof of the
+old `ViewFromPointer` + `RenderPNG` seam.
 
 ## 2. E1 — generic dispatch (`EmptyView` → `AnyView`)
 
@@ -115,12 +115,12 @@ Each step of the feasibility doc's seven, mapped to an existing API:
 | E1 step | carried by |
 |---|---|
 | 1. dlopen | `swiftruntime.Open` + `Runtime.Load` (§1.2) |
-| 2. `EmptyView` metadata | `rt.TypeByMangledName("7SwiftUI9EmptyViewV")` — **OPEN:** confirm accepted spelling; `swiftmangle.MangleMetadataSymbol` produces the symbol if resolution-by-name fails |
+| 2. `EmptyView` metadata | `rt.TypeByMangledName("7SwiftUI9EmptyViewV")` — **[PROVED]** |
 | 3. `View` protocol descriptor | `rt.ProtocolBySymbol("$s7SwiftUI4ViewMp")` |
 | 4. conformance → witness table | `Type.Conformance(p) (uintptr, bool)` — already returns the table, not just a bool. **This is the kill-criterion call.** |
-| 5. construct `EmptyView` | `swiftcall.Invoke` on `$s7SwiftUI9EmptyViewVACycfC`. `EmptyView` is an empty struct; its init should return nothing meaningful. Confirm size via `Type.Layout()` before assuming — a 0-size value needs no result handling at all. |
-| 6. `AnyView.init<A: View>` | `swiftcall.Invoke` on `$s7SwiftUI7AnyViewVyACxcAA0D0RzlufC` with value (indirect or by-register per `A`'s layout — for `EmptyView`, nothing), then metadata, then witness table trailing. The generic-trailing convention is measured in `witness-convention-2026-08-07.md`; follow it, don't re-derive. |
-| 7. compare | §1.3 oracle seam |
+| 5. construct `EmptyView` | `swiftcall.Invoke` on `$s7SwiftUI9EmptyViewVACycfC`. `EmptyView` is an empty struct; its init returns nothing meaningful. Confirm size via `Type.Layout()` before assuming. |
+| 6. `AnyView.init<A: View>` | `swiftcall.Invoke` on `$s7SwiftUI7AnyViewVyACxcAA0D0RzlufC` with an addressable, pinned value buffer for `A`, then metadata, then witness table trailing. **[PROVED] for `EmptyView`:** even though its layout is zero-sized, the unspecialized generic entry point takes an indirect value slot; omitting that slot segfaults. The generic-trailing convention is measured in `witness-convention-2026-08-07.md`; follow it, don't re-derive. |
+| 7. compare | No E1 render claim: `EmptyView` renders the 178-byte blank canvas. E1 is proved by its conformance, generic-dispatch, and RED argument-order mutation tests. |
 
 **Result handling for step 6:** `AnyView` is a struct; whether it returns in
 registers or indirectly via x8 depends on its layout. Get it from
@@ -141,19 +141,15 @@ one.
 
 ## 3. E2 — String (`Text.init(verbatim:)`)
 
-- Build the `String` with `swiftstring.FromUTF8`; release with
-  `String.Release` per that package's ownership contract.
-- **OPEN — ownership at the call:** does `Text.init(verbatim:)` consume the
-  string at +1 (caller's release then double-frees) or borrow it (caller
-  must still release)? Swift's convention for `__owned` init parameters is
-  consume-at-+1, but *measure it*: construct, call, release per each
-  hypothesis, and let crashes/leaks under the E6-style GC hammer arbitrate.
-  Record the answer in the E2 spec; 44 wrappers will reuse it.
+- Build the `String` with `swiftstring.FromUTF8`. `Text.init(verbatim:)`
+  consumes the owned two-word String in x0/x1; do not release that copy after
+  the call. **[PROVED]** by the compiled caller and E2's four-case oracle.
 - A 16-byte `String` is two words in registers; `swiftcall.Invoke` with two
   `KindInt` args carries it. The four-case test matrix (ASCII, empty,
   multi-byte, heap-form) is exactly the feasibility doc's.
-- `Text` is not `EmptyView`-sized. Get its layout from metadata, construct
-  into a `ManagedValue`, wrap in `AnyView` via the E1 recipe, render.
+- `Text` is 32 bytes and returns directly in x0-x3 on this target. Place the
+  four words in an indirect buffer; `AnyView.init` consumes that buffer.
+  **[PROVED]** by E2's four-case oracle.
 
 **Mutation:** wrong length word; must go RED.
 
@@ -169,56 +165,61 @@ lowering:** exercise `KindFloat` against `internal/fixture/fixture.swift`
 (which already has float-shaped measurement functions), mutation-test it,
 and update `abi-shapes.md` §8 and its open question 4 to match reality.
 
-Then the SwiftUI half:
+Then the SwiftUI half passes by the erase-first route:
 
-- `padding` is a protocol-extension method, generic over `Self`. Its call
-  shape is: self (the view value, likely indirect), the `CGFloat` in v0,
-  then `Self` metadata and the `View` witness table trailing — the same
-  trailing convention E1 proved, plus one float. Nothing new beyond the
-  register file.
-- The `some View` return: per the feasibility note, **try the
-  wrap-in-`AnyView` route first.** The opaque type's metadata is reachable
-  via its descriptor if needed, but if `AnyView.init` only needs metadata +
-  witness table — both derivable from the opaque descriptor at run time —
-  the "resolve the concrete type" machinery may never be built. Decide from
-  the E3 measurement, and record which route was taken.
-- **OPEN:** where does the opaque return land — indirectly via x8 into a
-  caller buffer sized how? The opaque type descriptor names the underlying
-  type at run time; size the buffer from *that* metadata. If this proves
-  fiddly, that is E3's real finding.
+- `View.padding` receives its indirect `Self` value in x20, `CGFloat` in v0,
+  `Self` metadata in x0, and the `View` witness table in x1. Its opaque result
+  is written through x8. **[PROVED]** by a compiled Swift caller and
+  `TestE3PaddingEraseFirst`.
+- Resolve the exported opaque descriptor
+  `$s7SwiftUI4ViewPAAE7paddingyQr12CoreGraphics7CGFloatVFQOMQ`; call
+  `swift_getOpaqueTypeMetadata` with request `Complete`, the measured generic
+  argument vector `[Self metadata, Self: View witness]`, and index zero.
+  `Runtime.OpaqueType` carries this measured ABI. Ask the normal runtime for
+  the resulting type's `View` conformance, then pass the value, metadata, and
+  witness directly to `AnyView.init`. No nameable concrete type or general
+  resolver is needed. **[PROVED]** by a `Text("x")` direct/bridge render and
+  an unpadded negative control that differs.
 
 ## 5. E4 — ten wrappers, then the census
 
 Order of operations (the feasibility doc's pre-check, made mechanical):
 
-1. **Census first.** Script in `~/tmp/claude-tmp/`: for each of the 184
+1. **Census first.** The live source census found 301 C exports: 183 with no
+   nested lexical block and 118 with one or more. **[PROVED]** by
+   `docs/specs/swiftui-e4-2026-08-07.md`. For each of the 183
    no-nested-block wrappers, extract the SwiftUI API it calls (the one
    construct-and-box line), mangle or grep the corresponding symbol in
    `SwiftUICore.tbd` *and* `SwiftUI.tbd`, and emit a CSV:
    `wrapper, api, symbol, exports(bool)`. The Appendix A demangle loop in the
-   feasibility doc is the per-API tool; this just runs it 184 times.
+   feasibility doc is the per-API tool; this just runs it 183 times.
    `swiftmangle.MangleFunc` helps where the API is a plain init; grep +
    `swift demangle` covers the rest. **Report the surviving count in the E4
    spec** — that number revises §1 of the feasibility doc whether or not any
-   binding is ever written.
+   binding is ever written. The SwiftUICore-only exact census now exists:
+   **96 of 181** selected operation symbols are in the SDK TBD. Its rows are
+   generated from bridge SIL function references; auxiliary dependencies are
+   recorded but not yet a full callable-closure verdict.
 2. **Pick ten from the survivors**, spanning handle-in/handle-out, string,
-   scalar, enum. Enums are the one shape with no measured precedent —
-   **OPEN:** a frozen enum's case is passed as its raw tag; verify against
-   one fixture case before trusting it in a SwiftUI call.
+   scalar, enum. The frozen-enum case is now measured: the direct
+   `foregroundStyle(Color)` path initializes `Color.RGBColorSpace.sRGB` as
+   tag zero in its trivial buffer before calling `Color`'s exported
+   initializer. **[PROVED]** by `TestE4ForegroundStyleEraseFirst` and
+   `docs/specs/swiftui-e4-2026-08-07.md`.
 3. **Bind and render each against its bridge twin** using the E1–E3
    recipes. No new mechanism should be needed; if one is, that wrapper was
    mis-classified and that, too, goes in the spec.
 
 Kill criterion unchanged: fewer than seven of ten *among confirmed-exporting
-wrappers* means the 184 tally measured syntax, and §1 gets revised.
+wrappers* means the 183 tally measured syntax, and §1 gets revised.
 
 ## 6. E5 — a Swift function value from Go
 
 The staged path, smallest ABI surface first. Stages 1–3 never touch SwiftUI.
 
-1. **Fixture, non-escaping `() -> Int`.** Add to
+1. **Fixture, non-escaping `() -> Int`.** Added to
    `internal/fixture/fixture.swift` a function
-   `measureCallClosure(_ f: () -> Int) -> Int` that just invokes `f`.
+   `swiftclosurexCall(_ f: () -> Int) -> Int` that just invokes `f`.
    A thick function value is `{ function pointer, context pointer }` passed
    as two words. For a Go-made closure with no captures, context can be
    null. The callee invokes the function pointer under `swiftcc` with
@@ -227,26 +228,29 @@ The staged path, smallest ABI surface first. Stages 1–3 never touch SwiftUI.
    `cgo` export survives being called with x20 set (it should — arm64 C
    callees ignore x20 — but *the return-value reabstraction is the real
    question*: a non-generic `() -> Int` should be direct, unreabstracted.
-   Measure).
-2. **Fixture, escaping closure.** Escaping requires a real refcounted
-   context object so Swift can retain/release it. This is where
-   `swift_allocObject` enters, and where the ObjC block work
-   (`internal/objcblock`, `block-lifetime-2026-08-07.md`) is the precedent
-   for lifetime discipline but — as the feasibility doc insists — *not the
-   ABI*. The heap-object metadata for the context is the hard part;
-   `swiftarray`'s Allocator solved the analogous problem by borrowing a
-   stdlib intrinsic rather than hand-building metadata. Look for the same
-   move here (e.g. a stdlib entry point that boxes a value into a
-   refcounted object) before hand-rolling class metadata.
+   Measure). **[PROVED]** by `TestE5NonescapingClosure`: a C callback address
+   in x0 with nil x1/x20 context returns 4242.
+2. **Fixture, escaping closure.** `swiftclosurexEscapingContext` now captures
+   a nonnil raw context in a thick Swift closure, stores it in a heap box, and
+   invokes it. **[PROVED]** by `TestE5EscapingContextClosure` and its wrong-
+   context RED mutation. The fixture creates the thick closure; this does not
+   prove a Go-created generic closure or an `@escaping` SwiftUI callback.
+   Those still need a real refcounted Swift context object before Go can hand
+   one directly to Swift.
 3. **Fixture, generic `() -> A`.** This adds reabstraction: a generic return
-   is passed indirectly through a thunk. This stage decides the kill
-   criterion — if the reabstraction thunk cannot be expressed without
-   compiled Swift, stop here and write it up; the cap is ~61% and that is a
-   result.
-4. **SwiftUI: `VStack.init(alignment:spacing:content:)`.** Only after 1–3.
-   Alignment and spacing add an `HorizontalAlignment` (struct) and
-   `CGFloat?` (optional — **OPEN:** optional-of-float lowering, one more
-   fixture measurement) on top of the closure.
+   is passed indirectly through x8. **[PROVED]** for `A == Int` by
+   `TestE5GenericClosure`: Go passes a SwiftCC callback plus Int metadata;
+   the callback stores 4242 through x8 and the wrong callback mutation goes
+   RED. This is a no-capture closure, not an escaping SwiftUI builder.
+4. **SwiftUI: `VStack.init(alignment:spacing:content:)`.** **[PROVED]** by
+   `TestE5VStackBuilder`: `HorizontalAlignment.center` returns in x0; a none
+   `CGFloat?` is payload x1 zero and tag x2 one; the `() -> AnyView` callback
+   and context are x3/x4; `AnyView` metadata and `View` witness trail in x5/x6.
+   The callback writes its `AnyView` result through x8. Direct
+   `VStack<AnyView>` metadata and conformance then permit erasure to
+   `AnyView`, whose 745-byte render matches the bridge. A zero-result callback
+   mutation goes RED. This proves the nonescaping result-builder shape, not an
+   escaping event callback.
 
 **Mutation:** the closure returns the wrong view/value; must go RED at the
 oracle. A never-invoked closure otherwise looks like success (feasibility
@@ -262,7 +266,8 @@ E5).
   parent/child ownership and `swiftruntime.ManagedValue`'s pin/Destroy
   contract — note that dropping a `ManagedValue` without `Destroy` is a
   *process panic at next GC* by design, which makes E6's GC hammer double as
-  a leak detector for every experiment before it.
+  a leak detector for every experiment before it. E6 exposed and led to a fix
+  for an E3/E4 consumed-value pinner leak; focused probes alone had missed it.
 - Run the whole suite under `-count=10` and, once green, with
   `GODEBUG=clobberfree=1` if the use-after-free needs flushing out.
 
@@ -281,19 +286,7 @@ E5).
 
 ## 9. Open questions, collected
 
-The **OPEN** items above, in the order they block:
-
-1. `RenderPNG` byte-determinism (blocks the oracle, so everything). §1.3
-2. Bridge handle boxing convention (blocks E1 step 7). §1.3
-3. `Runtime.Load` framework-path spelling (blocks E1 step 1). §1.2
-4. `TypeByMangledName` spelling for SwiftUI types (blocks E1 step 2). §2
-5. `AnyView` layout / return convention (blocks E1 step 6). §2
-6. `Text.init(verbatim:)` string ownership (+1 vs borrow) (blocks E2). §3
-7. Opaque-return buffer sizing (blocks E3). §4
-8. Frozen-enum lowering (blocks one E4 shape). §5
-9. x20-tolerance and return reabstraction for a C-convention callback
-   (blocks E5 stage 1). §6
-10. Optional-of-`CGFloat` lowering (blocks E5 stage 4). §6
-
-None of these is answered in this document, and none should be answered
-anywhere except by a measurement with its command recorded.
+The remaining open item is escaping SwiftUI event-callback ownership, which
+blocks controls that retain a Go-provided action. The nonescaping result-builder
+case is proved; it must not be generalized to this distinct ownership shape.
+Resolve it only with a measurement and recorded command.

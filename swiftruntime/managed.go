@@ -145,6 +145,19 @@ func (mv *ManagedValue) Destroy() error {
 	return err
 }
 
+// Discard releases a buffer whose Swift value was consumed by another call.
+// The caller must use it only after a measured consuming parameter transfer;
+// unlike Destroy, it does not run the value witness.
+func (mv *ManagedValue) Discard() {
+	if mv.ptr == nil {
+		return
+	}
+	mv.initialized = false
+	mv.pinner.Unpin()
+	mv.ptr = nil
+	mv.buf = nil
+}
+
 // Retain increments the reference count of a Swift class instance or heap object using swift_retain.
 // It returns an error if the swift_retain symbol was not resolved.
 func (rt *Runtime) Retain(obj uintptr) (uintptr, error) {

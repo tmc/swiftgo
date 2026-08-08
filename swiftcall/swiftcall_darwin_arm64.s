@@ -60,6 +60,7 @@ TEXT swiftcall_trampoline(SB), NOSPLIT|NOFRAME, $0
 	MOVD R0, callArgs_r1+0(R19)
 	MOVD R1, callArgs_r2+0(R19)
 	MOVD R2, callArgs_r3+0(R19)
+	MOVD R3, callArgs_r4+0(R19)
 	MOVD R21, callArgs_err+0(R19)
 	ADD  $callArgs_fr, R19, R11
 	VST1 [V0.B16, V1.B16, V2.B16, V3.B16], (R11)

@@ -24,15 +24,15 @@ const (
 )
 
 type callArgs struct {
-	fn         uintptr
-	self       uintptr
-	resultPtr  uintptr
-	a          [numIntRegisters]uintptr
-	f          [numFloatRegisters][2]uintptr
-	stack      [numStackWords]uintptr
-	r1, r2, r3 uintptr
-	fr         [numResultVectors][2]uintptr
-	err        uintptr
+	fn             uintptr
+	self           uintptr
+	resultPtr      uintptr
+	a              [numIntRegisters]uintptr
+	f              [numFloatRegisters][2]uintptr
+	stack          [numStackWords]uintptr
+	r1, r2, r3, r4 uintptr
+	fr             [numResultVectors][2]uintptr
+	err            uintptr
 }
 
 //go:linkname runtime_cgocall runtime.cgocall
@@ -78,8 +78,8 @@ func Vector(lo, hi uint64) Arg { return Arg{Lo: uintptr(lo), Hi: uintptr(hi), Ki
 
 // Result holds the registers the trampoline reads after the call.
 type Result struct {
-	// R1, R2 and R3 are x0, x1 and x2.
-	R1, R2, R3 uintptr
+	// R1, R2, R3 and R4 are x0, x1, x2 and x3.
+	R1, R2, R3, R4 uintptr
 
 	// F holds v0 through v3, each as its low and high 64 bits. A Double
 	// result is F[0][0]; a Float result its low 32 bits; a SIMD4<Float>
@@ -177,7 +177,7 @@ func Invoke(fn, self, resultPtr uintptr, args []Arg) (Result, error) {
 		}
 	}
 	do(c)
-	return Result{R1: c.r1, R2: c.r2, R3: c.r3, F: c.fr, Err: c.err}, nil
+	return Result{R1: c.r1, R2: c.r2, R3: c.r3, R4: c.r4, F: c.fr, Err: c.err}, nil
 }
 
 func do(c *callArgs) {

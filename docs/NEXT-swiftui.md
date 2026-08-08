@@ -17,11 +17,18 @@ discriminating modifiers, `Text` across four string shapes, escaping closures
 with captured context, indirect generic results through `x8`, single-child
 container init.
 
-**The number: 191 of 299 bridge wrappers (63.9%) are structurally reachable.**
+**The number: 214 of 299 bridge wrappers (71.6%) are structurally reachable.**
 That is 96 flat wrappers whose symbols were verified against
 `SwiftUICore.tbd` with zero mismatches, plus 39 nested wrappers that are
 *static* multi-child composition and are unlocked by T1's `TupleView` result
-(arities 2, 3 and 10 proved), plus 56 conditional wrappers unlocked by T7.
+(the arity-two primitive plus folding), plus 56 conditional wrappers unlocked
+by T7, and 23 dynamic wrappers unlocked by T9.
+
+This is not an API promise. It is the reachability frontier, and every row
+still needs a measured operation-specific ABI and semantic oracle before it
+appears in a public package. Any count-sensitive render test must first prove
+that the bridge distinguishes each count on a canvas sized for that test;
+32x32 remains reserved for the existing one-Text modifier signatures.
 
 T7's payload control matters for how the 56 are generated. At the erased
 instantiation `_ConditionalContent<AnyView, AnyView>`, the discriminator byte
@@ -32,21 +39,22 @@ at all — it evaluates the condition on the Go side and passes the selected
 `AnyView`. T7 proves erased payload selection, *not* general `buildEither`
 semantics, and the 56 are reachable for that weaker but simpler reason.
 
-A previous revision of this section claimed 214 (~71%) by counting every
-nested wrapper as unlocked by `TupleView`. That is wrong, and the error is
-worth understanding rather than just correcting: **`TupleView` is fixed-arity.**
-It cannot express a dynamic child list, and it is not a conditional. Measured
-over the live bridge, the nested wrappers divide three ways:
+A previous revision also claimed 214 (~71%), but it got there incorrectly by
+crediting every nested wrapper to a wide `TupleView`. The present 214 has a
+different basis: a one-pair `TupleView<(AnyView, AnyView)>` plus T9 folding
+covers static and dynamic child counts, while T7 covers erased conditional
+selection. Measured over the live bridge, the nested wrappers divide three
+ways:
 
 | nested wrapper needs | count | mechanism | status |
 |---|---:|---|---|
-| static multi-child | 39 | `TupleView` | proved (T1) |
+| static multi-child | 39 | arity-two `TupleView` fold | proved (T1, T9) |
 | `if` / `else` / `switch` | 56 | erased `_ConditionalContent<AnyView,AnyView>` | proved; discriminator inert (T7) |
-| `ForEach` / `.map` / `for` | 23 | `ForEach` + collection conformances | refused (T8: generic reabstraction) |
+| `ForEach` / `.map` / `for` | 23 | arity-two `TupleView` fold | proved (T9; `ForEach` itself remains refused) |
 
-T1 and T7 move the reachable figure from 32% to 63.9%. The remaining 23
-dynamic wrappers require a compiler-generated generic reabstraction closure;
-T8 refuses that path under the no-shim rule.
+T1, T7, and T9 move the reachable figure from 32% to 71.6%. T8 still refuses
+`ForEach` itself and its compiler-generated reabstraction closure, but T9
+shows that producing a dynamic number of children does not require either.
 
 37 flat wrappers name APIs Apple does not export — permanent refusals. 50 are
 bridge plumbing with no SwiftUI call at all.
@@ -77,9 +85,11 @@ files go in `~/tmp/claude-tmp/`, never `/tmp`. Never `git add internal/nlmaudit`
 
 ## T1 — Multi-child result builders (`TupleView`) — DONE
 
-**Landed 2026-08-07.** `TupleView<(AnyView, AnyView)>` resolves, builds and
-renders; arities 2, 3 and 10 pass; the swap-children mutation goes RED and
-verifies its own failure message. This is the strongest probe in the project.
+**Landed 2026-08-07; arity oracle revalidated 2026-08-08.**
+`TupleView<(AnyView, AnyView)>` resolves, builds and renders; the
+swap-children mutation goes RED and verifies its own failure message. Wider
+arities 3 and 10 also pass under the 256x256 arity oracle, but T9 supersedes
+them for coverage: one arity-two primitive folds to arbitrary child counts.
 
 It unlocked **39** static multi-child wrappers, not every nested wrapper —
 see §0. T7 and T8 then determine the remaining conditional and dynamic cases.

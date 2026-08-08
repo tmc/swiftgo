@@ -6,7 +6,7 @@ fast if the answer is no.
 
 **The claim under test:** Go can construct and compose SwiftUI views by calling
 `SwiftUICore`'s exported symbols directly, with no compiled Swift on the call
-path, replacing some or all of the 302 `@_cdecl` wrappers in
+path, replacing some or all of the 299 `@_cdecl` wrappers in
 `github.com/tmc/swiftui/internal/swift/Sources/*.gen.swift`.
 
 Read `docs/specs/spec.md` and `docs/NEXT.md` first. The measurement discipline
@@ -51,24 +51,24 @@ resolvable at run time rather than being a compile-time secret.
 
 ## 1. What the bridge actually asks of us
 
-Measured over the 302 wrappers **[PROVED]**:
+Measured over the committed 299 wrappers **[PROVED]**:
 
 | | count |
 |---|---|
-| bodies with **no nested block** (one construct-and-box) | **184** |
+| bodies with **no nested block** (one construct-and-box) | **181** |
 | bodies containing a closure or builder block | **118** |
-| signatures taking an opaque view handle | 122 |
+| signatures taking an opaque view handle | 121 |
 | signatures taking `Double` (i.e. `CGFloat`) | 54 |
-| signatures taking a C string | 44 |
+| signatures taking a C string | 43 |
 | signatures taking an array of handles | 13 |
 | signatures taking a `@convention(c)` callback | 11 |
 | lines mentioning `@State`/`@Binding`/`@Environment` | 14 |
 
-Median body length is 6 lines. The 184/118 split is the shape of the answer:
+Median body length is 6 lines. The 181/118 split is the shape of the answer:
 a large majority of the boundary is one call, and a substantial minority needs
 Go to supply a Swift function value.
 
-**The 122 opaque handles are the easy case, not the hard one.** A view pointer
+**The 121 opaque handles are the easy case, not the hard one.** A view pointer
 is a boxed value Go passes back and never inspects; it needs retain/release
 discipline, which `swiftruntime`'s `ManagedValue` already provides, and no type
 knowledge at all.
@@ -170,7 +170,7 @@ compare against the bridge's `SUIText` for the same input.
 and a string long enough to be heap-allocated rather than small-form.
 
 **Kill criterion:** if only small-form strings work, record it as a gap — this
-does not kill the project, it bounds it. 44 of 302 wrappers take strings.
+does not kill the project, it bounds it. 43 of 299 wrappers take strings.
 
 **Mutation:** pass a string with the wrong length; must go RED.
 
@@ -197,7 +197,7 @@ surprise in one document.
 bridge's `SUIViewPadding(view, 20)`.
 
 **Kill criterion:** none — this is mechanical. If it fails, `swiftcall`'s float
-lowering is wrong and must be fixed regardless; 54 of 302 wrappers need it. That
+lowering is wrong and must be fixed regardless; 54 of 299 wrappers need it. That
 lowering is already measured, so a failure here more likely means `CGFloat`
 reaches the callee differently than a bare `Double` does — check that before
 suspecting the register path.
@@ -208,7 +208,7 @@ if the result is immediately wrapped in `AnyView`, the concrete type may never
 need naming. **Determine which before building the general mechanism.** This is
 the most likely place to over-build.
 
-### E4 — The 184-wrapper claim, end to end
+### E4 — The 181-wrapper claim, end to end
 
 Pick ten wrappers from the no-nested-block set spanning different shapes
 (handle-in/handle-out, string, scalar, enum) and bind all ten directly. Render
@@ -220,27 +220,33 @@ SwiftUI's public API is `@inlinable`, and `inlinable-linkage-2026-08-07.md`
 measured that roughly a quarter of `@inlinable public` declarations have no
 exported symbol at all — the body lives in the client binary. So for each of the
 ten, grep the `.tbd` for the underlying initializer or modifier and confirm it
-exports before writing any Go. Then extend the check to all 184 and **report the
+exports before writing any Go. Then extend the check to all 181 and **report the
 surviving count**.
 
 This is the most likely way the §1 estimate shrinks, and it would shrink for a
 reason that has nothing to do with dispatch working. Finding that only, say, 120
-of the 184 export is a *result*, not a setback — but discovering it one wrapper
+of the 181 export is a *result*, not a setback — but discovering it one wrapper
 at a time during implementation would be.
 
 **Passes if** all ten match.
 
 **Kill criterion:** if fewer than seven match *among wrappers whose symbols were
-confirmed to exist*, the "184 are simple" tally is measuring syntax rather than
+confirmed to exist*, the "181 are simple" tally is measuring syntax rather than
 semantics, and the estimate in §1 is wrong. Revise the number before proceeding.
 
 **Unblocks:** the go/no-go decision on ~61% of the boundary.
 
 ### E5 — A Swift closure made in Go
 
-**The gate on the remaining 118 wrappers, and the only genuinely unproven
-capability in this plan.** Nothing in swiftgo has synthesized a Swift function
-value.
+**The gate on the remaining nested wrappers.** T1 now proves a
+Go-constructed `TupleView<(AnyView, AnyView)>` and nested `VStack` at arities
+2, 3 and 10. T7 proves erased-`AnyView` payload selection for 56 conditional
+wrappers; its same-type `_ConditionalContent` discriminator is inert in the
+render path and general `buildEither` semantics remain unproved. The 23
+dynamic wrappers need `ForEach` plus a generic content closure; T8 refuses
+them under the no-shim rule because that closure needs compiler-generated
+reabstraction. Their individual APIs still need measured ABI lowerings.
+Escaping SwiftUI event callbacks remain a separate ownership boundary.
 
 `VStack.init(alignment:spacing:content: () -> A)` takes a closure. A Swift
 function value is a `{ function pointer, context }` pair under `swiftcc`, with
@@ -283,8 +289,9 @@ a `runtime.GC()` has run.
 State these now, while it is cheap to be honest.
 
 - **E1's conformance lookup returns nil.** Fatal to the whole approach.
-- **E5 needs compiled Swift.** Not fatal; caps the result near 61% and means the
-  bridge shrinks rather than disappears.
+- **An escaping SwiftUI event callback needs compiled Swift.** Not fatal; it
+  caps the result near the direct-wrapper subset and means the bridge shrinks
+  rather than disappears.
 - **`@State` and property wrappers turn out to be load-bearing.** Only 14 lines
   touch them today, which suggests they are not — but that count is of the
   *bridge*, not of what a real app needs. If Go-side state cannot drive SwiftUI
@@ -299,11 +306,18 @@ State these now, while it is cheap to be honest.
 
 Not "SwiftUI works from Go with no Swift." Realistically:
 
-- **E1–E4 pass**: ~184 wrappers can go direct. The bridge shrinks to the
-  closure-taking core. `swift build` is still required, so the *dependency* does
-  not go away — only its size.
-- **E5 also passes**: the bridge can be deleted, and this becomes the strongest
-  possible demonstration of swiftgo's founding constraint.
+- **E1–E4 pass**: the measured direct sample passes and the export census
+  identifies 96 selected operation symbols among 181 flat wrappers. That is
+  evidence for a direct subset, not a claim that all 181 have a measured ABI
+  and dependency closure. The bridge can shrink toward the closure-taking
+  core, but `swift build` remains required.
+- **E5/T1/T7 builder paths pass**: direct multi-child `VStack` construction
+  works for static and erased-payload conditional composition, lifting
+  structural reachability to 191/299 (63.9%). T7 does not establish general
+  conditional discriminator semantics. T8 refuses dynamic composition because
+  its `ForEach` content needs compiler-generated generic reabstraction.
+  The bridge cannot yet be deleted because escaping event callbacks remain
+  unmeasured.
 - **E1 fails**: the constraint does not reach SwiftUI, and `docs/NEXT.md`'s
   advice to target frameworks with concrete, non-generic entry points stands
   unchanged.
@@ -320,9 +334,10 @@ demangled with `swift demangle`. Wrapper tallies computed over
 Every count in this document is reproducible with the commands in
 Appendix A; a `[PROVED]` tally without its command is not reproducible and
 does not meet this project's own standard.
-Nothing in this document has been executed against a running SwiftUI process —
-**every claim here is about symbols and source text, not behaviour.** E1 is the
-first experiment that would change that.
+The original document was a symbol-and-source proof design. Runtime results
+live in the dated E0–E6 specs: E4's ten semantic samples and E5's nonescaping
+`VStack` builder pass by their recorded commands; the escaping event-callback
+boundary remains open.
 
 ## Appendix A — reproduction commands
 
@@ -357,30 +372,30 @@ answers to different questions, which is precisely why the command is recorded.
 
     cat $SRC/*.gen.swift > /tmp/bridge.swift    # use ~/tmp/claude-tmp in practice
 
-    # 302 -- total wrappers
-    grep -c '@_cdecl' bridge.swift
+    # 299 -- total wrappers (anchor the annotation; comments may mention @_cdecl)
+    rg -N '^\s*@_cdecl\("' $SRC/*.gen.swift | wc -l
 
-    # signature shapes: 44 strings, 54 Double, 122 handles, 11 callbacks, 13 arrays
-    grep -A1 '@_cdecl' bridge.swift | grep -c 'UnsafePointer<CChar>'
-    grep -A1 '@_cdecl' bridge.swift | grep -c 'Double'
-    grep -A1 '@_cdecl' bridge.swift | grep -c '_ [a-zA-Z]*: UnsafeMutableRawPointer'
-    grep -A1 '@_cdecl' bridge.swift | grep -c '@convention(c)'
-    grep -A1 '@_cdecl' bridge.swift | grep -c 'UnsafePointer<UnsafeMutableRawPointer>'
+    # signature shapes: 43 strings, 54 Double, 121 handles, 11 callbacks, 13 arrays
+    rg -N -A1 '^\s*@_cdecl\("' $SRC/*.gen.swift | rg -c 'UnsafePointer<CChar>'
+    rg -N -A1 '^\s*@_cdecl\("' $SRC/*.gen.swift | rg -c 'Double'
+    rg -N -A1 '^\s*@_cdecl\("' $SRC/*.gen.swift | rg -c '_ [a-zA-Z]*: UnsafeMutableRawPointer'
+    rg -N -A1 '^\s*@_cdecl\("' $SRC/*.gen.swift | rg -c '@convention\(c\)'
+    rg -N -A1 '^\s*@_cdecl\("' $SRC/*.gen.swift | rg -c 'UnsafePointer<UnsafeMutableRawPointer>'
 
 These signature counts are **not disjoint** — a wrapper taking a handle and a
-`Double` is counted in both rows. They do not sum to 302 and are not meant to.
+`Double` is counted in both rows. They do not sum to 299 and are not meant to.
 
-    # 184 simple / 118 with a closure or block
+    # 181 simple / 118 with a closure or block
     awk '/@_cdecl/{f=1;started=0;body="";next}
          f&&!started&&/\{[ ]*$/{started=1;next}
          f&&started&&/^}/{ if(index(body,"{")==0) s++; else c++; f=0; next }
          f&&started{body=body $0 "\n"}
          END{print "simple:",s; print "block:",c}' bridge.swift
 
-**The 184/118 split is a syntactic proxy**, and E4 exists partly to test it. It
+**The 181/118 split is a syntactic proxy**, and E4 exists partly to test it. It
 asks whether a wrapper body contains a nested `{`, which is a good signal for
 "one construct-and-box call" and a poor one for "Go could express this". Treat
-184 as an upper bound on the easy set, never as a count of wrappers already
+181 as an upper bound on the easy set, never as a count of wrappers already
 known to be bindable.
 
 **Symbol existence for a specific API** (the E4 pre-check):
