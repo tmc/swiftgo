@@ -108,3 +108,86 @@ func TestT10ButtonConstructionMutation(t *testing.T) {
 		t.Fatalf("release-early mutation timed out: %s", out)
 	}
 }
+
+func directT10ButtonAnyView(t *testing.T, rt *swiftruntime.Runtime, callback uintptr) (*swiftruntime.ManagedValue, uintptr) {
+	t.Helper()
+	if err := rt.Load(swiftFoundationPath); err != nil {
+		t.Fatal(err)
+	}
+	decoderInit, err := rt.Symbol("$s10Foundation11JSONDecoderCACycfC")
+	if err != nil {
+		t.Fatal(err)
+	}
+	decoderType, err := rt.TypeByMangledName("10Foundation11JSONDecoderC")
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := swiftcall.Invoke(decoderInit, decoderType.Pointer(), 0, nil)
+	if err != nil || context.R1 == 0 {
+		t.Fatalf("JSONDecoder.init: %#x, %v", context.R1, err)
+	}
+	if _, err := rt.Retain(context.R1); err != nil {
+		t.Fatal(err)
+	}
+	keyInit, err := rt.Symbol(localizedKeyInit)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, err := swiftstring.FromUTF8("callback")
+	if err != nil {
+		t.Fatal(err)
+	}
+	key, err := swiftcall.Invoke(keyInit, 0, 0, []swiftcall.Arg{swiftcall.Int(uintptr(s.CountAndFlags)), swiftcall.Int(s.Object)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	buttonType, err := rt.TypeByMangledName(buttonTextMangled)
+	if err != nil {
+		t.Fatal(err)
+	}
+	button, err := swiftruntime.NewManagedValue(buttonType)
+	if err != nil {
+		t.Fatal(err)
+	}
+	init, err := rt.Symbol(buttonTextInit)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := swiftcall.Invoke(init, 0, uintptr(button.Pointer()), []swiftcall.Arg{
+		swiftcall.Int(key.R1), swiftcall.Int(key.R2), swiftcall.Int(key.R3), swiftcall.Int(key.R4),
+		swiftcall.Int(callback), swiftcall.Int(context.R1),
+	}); err != nil {
+		t.Fatalf("Button.init(_:action:): %v", err)
+	}
+	button.SetInitialized()
+	view, err := rt.ProtocolBySymbol("$s7SwiftUI4ViewMp")
+	if err != nil {
+		t.Fatal(err)
+	}
+	witness, ok := buttonType.Conformance(view)
+	if !ok {
+		t.Fatal("Button<Text> does not conform to View")
+	}
+	anyType, err := rt.TypeByMangledName("7SwiftUI7AnyViewV")
+	if err != nil {
+		t.Fatal(err)
+	}
+	anyInit, err := rt.Symbol("$s7SwiftUI7AnyViewVyACxcAA0D0RzlufC")
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := swiftcall.Invoke(anyInit, 0, 0, []swiftcall.Arg{
+		swiftcall.Int(uintptr(button.Pointer())), swiftcall.Int(buttonType.Pointer()), swiftcall.Int(witness),
+	})
+	if err != nil || result.R1 == 0 {
+		t.Fatalf("AnyView.init(Button): %#x, %v", result.R1, err)
+	}
+	button.Discard()
+	any, err := swiftruntime.NewManagedValue(anyType)
+	if err != nil {
+		t.Fatal(err)
+	}
+	*(*uintptr)(any.Pointer()) = result.R1
+	any.SetInitialized()
+	return any, context.R1
+}

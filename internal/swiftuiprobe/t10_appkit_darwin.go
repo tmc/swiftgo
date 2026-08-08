@@ -1,0 +1,146 @@
+//go:build darwin && arm64 && cgo && swiftuioracle
+
+package swiftuiprobe
+
+/*
+#cgo CFLAGS: -x objective-c
+#cgo LDFLAGS: -framework AppKit -framework ApplicationServices
+#import <AppKit/AppKit.h>
+#import <ApplicationServices/ApplicationServices.h>
+
+static id swiftgo_t10_button_element(id element) {
+    if (element == nil) return nil;
+    if ([element respondsToSelector:@selector(accessibilityRole)] &&
+        [[element accessibilityRole] isEqual:NSAccessibilityButtonRole]) {
+        return element;
+    }
+    if (![element respondsToSelector:@selector(accessibilityChildren)]) return nil;
+    for (id child in [element accessibilityChildren]) {
+        id found = swiftgo_t10_button_element(child);
+        if (found != nil) return found;
+    }
+    return nil;
+}
+
+static void *swiftgo_t10_window_for_host(void *rawHost) {
+    NSView *host = rawHost;
+    NSApplication *app = [NSApplication sharedApplication];
+    [app setActivationPolicy:NSApplicationActivationPolicyRegular];
+    [app finishLaunching];
+    NSWindow *window = [[NSWindow alloc]
+        initWithContentRect:NSMakeRect(100, 100, 320, 160)
+                  styleMask:NSWindowStyleMaskTitled
+                    backing:NSBackingStoreBuffered
+                      defer:NO];
+    [window setContentView:host];
+    [host setFrame:[[window contentView] bounds]];
+    [window makeKeyAndOrderFront:nil];
+    [host layoutSubtreeIfNeeded];
+    [host displayIfNeeded];
+    return window;
+}
+
+static int swiftgo_t10_accessibility_press(void *rawWindow) {
+    NSWindow *window = rawWindow;
+    id button = swiftgo_t10_button_element([window contentView]);
+    if (button == nil || ![button respondsToSelector:@selector(accessibilityPerformPress)]) return 0;
+    return [button accessibilityPerformPress] ? 1 : -1;
+}
+
+static int swiftgo_t10_cgevent_press(void *rawWindow) {
+    NSWindow *window = rawWindow;
+    if (window == nil) return 0;
+    NSRect frame = [window frame];
+    CGPoint point = CGPointMake(NSMidX(frame), NSMidY(frame));
+    CGEventRef down = CGEventCreateMouseEvent(NULL, kCGEventLeftMouseDown, point, kCGMouseButtonLeft);
+    CGEventRef up = CGEventCreateMouseEvent(NULL, kCGEventLeftMouseUp, point, kCGMouseButtonLeft);
+    if (down == NULL || up == NULL) {
+        if (down) CFRelease(down);
+        if (up) CFRelease(up);
+        return -1;
+    }
+    CGEventPostToPid(getpid(), down);
+    CGEventPostToPid(getpid(), up);
+    CFRelease(down);
+    CFRelease(up);
+    [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.2]];
+    return 1;
+}
+
+static int swiftgo_t10_render_view(void *rawView, const char *path) {
+    NSView *view = rawView;
+    NSRect bounds = [view bounds];
+    NSInteger width = (NSInteger)ceil(bounds.size.width);
+    NSInteger height = (NSInteger)ceil(bounds.size.height);
+    if (width <= 0 || height <= 0) return 0;
+    NSBitmapImageRep *bitmap = [[NSBitmapImageRep alloc]
+        initWithBitmapDataPlanes:NULL pixelsWide:width pixelsHigh:height
+        bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO
+        colorSpaceName:NSDeviceRGBColorSpace bitmapFormat:0 bytesPerRow:0 bitsPerPixel:0];
+    if (bitmap == nil) return 0;
+    [view cacheDisplayInRect:bounds toBitmapImageRep:bitmap];
+    NSData *png = [bitmap representationUsingType:NSBitmapImageFileTypePNG properties:@{}];
+    return [png writeToFile:[NSString stringWithUTF8String:path] atomically:YES] ? 1 : -1;
+}
+
+static void *swiftgo_t10_window_content_view(void *rawWindow) {
+    NSWindow *window = rawWindow;
+    return [window contentView];
+}
+
+static int swiftgo_t10_render_layer(void *rawView, const char *path) {
+    NSView *view = rawView;
+    NSRect bounds = [view bounds];
+    size_t width = (size_t)ceil(bounds.size.width);
+    size_t height = (size_t)ceil(bounds.size.height);
+    if (width == 0 || height == 0) return 0;
+    [view setWantsLayer:YES];
+    [view setNeedsDisplay:YES];
+    [[view layer] displayIfNeeded];
+    [view displayIfNeeded];
+    [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.05]];
+    [[view layer] setNeedsDisplay];
+    [[view layer] displayIfNeeded];
+    CGColorSpaceRef space = CGColorSpaceCreateDeviceRGB();
+    CGContextRef context = CGBitmapContextCreate(NULL, width, height, 8, width * 4, space, (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
+    CGColorSpaceRelease(space);
+    if (context == NULL) return 0;
+    [[view layer] renderInContext:context];
+    CGImageRef image = CGBitmapContextCreateImage(context);
+    CGContextRelease(context);
+    if (image == NULL) return 0;
+    NSBitmapImageRep *bitmap = [[NSBitmapImageRep alloc] initWithCGImage:image];
+    CGImageRelease(image);
+    NSData *png = [bitmap representationUsingType:NSBitmapImageFileTypePNG properties:@{}];
+    return [png writeToFile:[NSString stringWithUTF8String:path] atomically:YES] ? 1 : -1;
+}
+*/
+import "C"
+
+import "unsafe"
+
+func t10WindowForHost(host uintptr) uintptr {
+	return uintptr(C.swiftgo_t10_window_for_host(unsafe.Pointer(host)))
+}
+
+func t10AccessibilityPress(window uintptr) int {
+	return int(C.swiftgo_t10_accessibility_press(unsafe.Pointer(window)))
+}
+
+func t10CGEventPress(window uintptr) int {
+	return int(C.swiftgo_t10_cgevent_press(unsafe.Pointer(window)))
+}
+
+func t10RenderView(view uintptr, path string) int {
+	path = path + "\x00"
+	return int(C.swiftgo_t10_render_view(unsafe.Pointer(view), (*C.char)(unsafe.Pointer(unsafe.StringData(path)))))
+}
+
+func t10WindowContentView(window uintptr) uintptr {
+	return uintptr(C.swiftgo_t10_window_content_view(unsafe.Pointer(window)))
+}
+
+func t10RenderLayer(view uintptr, path string) int {
+	path = path + "\x00"
+	return int(C.swiftgo_t10_render_layer(unsafe.Pointer(view), (*C.char)(unsafe.Pointer(unsafe.StringData(path)))))
+}

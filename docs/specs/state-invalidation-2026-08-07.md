@@ -5,9 +5,10 @@ direct host attempt.
 
 ## Verdict
 
-**REFUSED for v2.** State construction is reachable; SwiftUI invalidation is
-not reachable under the no-shim direct-call surface. A Go binding must ship
-static/immediate-mode views only.
+**`@State` remains refused; immediate-mode replacement is proved.** State
+construction is reachable but graph attachment is not. A Go binding must not
+claim Swift property-wrapper state. It may, however, retain one direct
+`NSHostingView<AnyView>` and replace its root from Go to render a new tree.
 
 `SwiftUICore.State<Value>` is `@frozen`, with the stored `_value: Value` and
 `_location: AnyLocation<Value>?` fields. Its public direct-call candidates are
@@ -34,30 +35,33 @@ the graph-managed storage. No measured direct call creates it.
 
 1. **Public host path.** A compiler fixture resolves the exported
    `NSHostingView<AnyView>.init(rootView:)` and `rootView` setter. A direct
-   Go call reached host construction, root replacement, and the public
-   underscore test hook `_renderForTest`. It failed on ownership teardown
-   before a persistent two-image comparison. Replacing `rootView` would in
-   any event be immediate-mode reconstruction, not a mutation of a value the
-   existing view reads.
-2. **Host render observation.** `_renderForTest(interval:)` has no image or
-   bytes result. The bridge's PNG function creates a fresh host, so it cannot
-   observe a persistent host after mutation. No stock public renderer supplied
-   the required before/after pixel oracle.
+   Go call reaches host construction and root replacement. Persistent host
+   ownership remains unmeasured, so the probe deliberately keeps its test
+   roots process-live.
+2. **Host render observation.** Public
+   `NSBitmapImageRep`/`cacheDisplayInRect:toBitmapImageRep:` produces
+   deterministic PNGs from that same host: `Text("state-before")` and a root
+   replacement with `Text("state-after")` render differently (2183/2100
+   bytes). The same-root mutation goes RED at its own marker. This is the
+   immediate-mode update oracle. `CALayer.render(in:)` also produces images,
+   but is not byte stable across unchanged roots and is not used as the
+   differential oracle.
 3. **Dynamic-property graph.** `State<Int>` has exported accessors, but
    `_makeProperty` requires `_DynamicPropertyBuffer`, `_GraphValue`, and
    `_GraphInputs`; no public construction, ownership, or host-attachment path
    exists for those graph values.
 
-All three fail the predeclared kill criterion: no public stock path both hosts
-a direct view and produces an observable second render after a Go-side state
-mutation without compiler-generated property-wrapper storage.
+The third approach still fails the property-wrapper half of the criterion:
+there is no public stock path from a Go-created `State` to graph-managed
+storage. The first two now prove the deliberately narrower immediate-mode
+alternative: mutate Go state, rebuild the root, and replace `rootView`.
 
 ## Consequence
 
 A direct setter can at most mutate an unattached `State` value. There is no
-measured way to request a render pass, preserve identity across passes, or
-attach the wrapper to a `GraphHost`. Rendering a newly built value once is not
-an invalidation test.
+measured way to preserve property-wrapper identity or attach it to a
+`GraphHost`. Root replacement does preserve the host while deliberately
+reconstructing the view tree; it is not an `@State` invalidation test.
 
 ## Still unmeasured
 
