@@ -316,14 +316,18 @@ generated source so a reader can see why something is missing.
     dispatch-unmeasured only a dispatch thunk resolves; see Dispatch
     witness-dispatch    protocol requirement; needs a conformance lookup
     class-dispatch      overridable method; needs class metadata
-    accessor-coroutine  read or modify accessor; a different convention
+    accessor-coroutine  a _read or _modify accessor; a yield-once
+                        convention over a runtime-allocated frame
+    accessor-addressor  an unsafeAddress or unsafeMutableAddress accessor;
+                        an ordinary symbol nothing mangles
     ambiguous-entry     several entry points resolve; see Dispatch
-    inlinable           body lives in the client; no symbol exists, ever
+    inlinable           @inlinable; the symbol usually exists and nothing
+                        here can name it to find out
+    emit-into-client    @_alwaysEmitIntoClient or @backDeployed; the body is
+                        emitted into the client and no ABI symbol exists
     generic-runtime     needs metadata and witness tables; see Generics
     async               async declaration; see Concurrency
     actor-isolated      actor or global-actor isolated; see Concurrency
-    async-completion    completion-handler counterpart resolves; bind it as a
-                        callback
     throws-unmeasured   throwing declaration; the error register is read but
                         no error is extracted from it or released
     mutating-self       mutating method; self is inout and its storage is
@@ -367,6 +371,66 @@ The three are separate verdicts because the unblock paths are separate: a
 deinitializer needs a refcount story it may never have, an `@objc` member needs
 `objc_msgSend` and a class object, and a key path needs the runtime to build the
 value before anything can be passed one.
+
+`accessor-coroutine`, `accessor-addressor` and `emit-into-client` were added
+after a third search, this time through the constants rather than through the
+parser: for each declared verdict, is it ever assigned, and is its reason still
+true. Three answers were wrong.
+
+`accessor-coroutine` was declared and assigned nowhere, on the belief that
+`_read` and `_modify` are never printed into a `.swiftinterface`. They are —
+one accessor per line inside the property's braces, measured by compiling a
+fixture with `-emit-module-interface -enable-library-evolution` — and so are
+`unsafeAddress` and `unsafeMutableAddress`, which had no verdict at all. The
+parser now reads those lines, and every property was reaching `direct` before
+it did: a `var` parses with no name, no parameters and no result, which passes
+every check the classifier makes.
+
+A property is refused, and the reason is not that the interface cannot tell a
+stored property from a computed one. It can. It also would not matter if it
+could not: under library evolution a stored property exports the same getter,
+setter and `modify` set as a computed one, so there is no offset a caller may
+use and both answers lead to the same code. The honest reason is about this
+tooling — nothing mangles an accessor symbol and nothing calls one — which is a
+statement with an expiry date rather than a property of the format.
+
+`inlinable` said "body lives in the client; no symbol exists, ever". That is
+true of `@_alwaysEmitIntoClient`, whose measured export rate in the shipping
+SDK is 0 of 700, and false of `@inlinable`, of which 720 of 951 have an
+exported symbol and 716 of 716 resolved through `dlsym` and returned the
+declared answer. The two attributes take different linkage limits and now take
+different verdicts. `@inlinable` stays refused for a reason that expires: no
+function-symbol mangler exists here, so the classifier cannot find out which
+quarter of them has no symbol, and refusing all of them to avoid accepting that
+quarter is right only while that is true.
+
+`async-completion` was deleted. It named a completion-handler entry point that
+the compiler does not emit for a Swift `async` declaration and that the printed
+interface does not mention either, so nothing could ever assign it. See
+Concurrency, section 5. A verdict that cannot fire is not a gap in coverage, it
+is a claim of coverage that does not exist.
+
+The same search found `callback-c`, `callback-block`, `callback-swift` and
+`closure-return` declared and assigned nowhere while a declaration taking a
+closure came out `direct`: a closure is neither a String nor an Array nor a
+float nor a key path, so it passed every check. Classify now reads a function
+type in a parameter or a result and answers with the tier Callbacks, section 7
+names. `callback-escaping` is still unassigned, and that is deliberate:
+escaping is orthogonal to the convention, and which of the two answers a
+declaration carrying both is a rule Callbacks does not state. Parse does not
+record the modifier either. Both are the work that earns it.
+
+Five verdicts remain declared and unassignable, all for the same reason —
+Classify never resolves a symbol. `dispatch-unmeasured`, `ambiguous-entry`,
+`class-dispatch` and `witness-dispatch` all ask which entry points exist for a
+declaration, and `no-symbol` is assigned today only for a declaration whose
+name Parse failed to read, not for one whose symbol failed to resolve.
+`generic-runtime` and `needs-swift-shim` are subsumed by `generic` until the
+classifier separates a signature it could specialise from one it could not.
+They are recorded here rather than deleted because the measurement that would
+assign them is named, which is what separates pending work from a claim of
+coverage; if the symbol probe of §5 is not built, they should go the way
+`async-completion` went.
 
 The symbol probe is the gate of record, with an asymmetry that follows from
 §3.2: failure to resolve is conclusive evidence a declaration is unbindable,

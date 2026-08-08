@@ -217,7 +217,7 @@ public func f() -> Swift.Int
 }`,
 			want: []want{
 				{"S", ScopeTopLevel, "", VerdictDirect},
-				{"", ScopeType, "S", VerdictDirect},
+				{"", ScopeType, "S", VerdictUnmeasured},
 				{"", ScopeUnknown, "", VerdictUnsupportedShape},
 				{"f", ScopeType, "S", VerdictDirect},
 			},

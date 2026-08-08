@@ -36,6 +36,9 @@ entry point resolved. Nothing in the pipeline currently asks.
     coroutine accessor    _read and _modify yield through a    unmeasured
                           coroutine frame; a second entry
                           point continues it
+    addressor             unsafeAddress and                    unmeasured
+                          unsafeMutableAddress return a
+                          pointer to the storage; lu and au
 
 Only the first is established. Every executed measurement to date resolved a
 declaration that had a direct symbol and called it directly. The rest of this
@@ -117,13 +120,34 @@ one row, one status and one verdict cannot describe both halves. The row is now
 split to match, and `accessor-coroutine` in section 9 answers to the second half
 only.
 
-The first half gets no verdict constant, because nothing could assign one. A
-`.swiftinterface` spells an accessor as a bare `get`, `set` or `_modify` line
-inside a property's braces, and the parser records no declaration for such a
-line at all — it declares no name the parser reads. A constant for a shape the
-parser cannot produce would be a refusal that never fires, which is worse than
-none: it reads as coverage. When the parser learns to read accessor lines, that
-is the change that earns the constant.
+The parser now reads accessor lines, and this is where the argument for leaving
+`accessor-coroutine` unassigned collapsed. It rested on a `.swiftinterface`
+never printing one: a `_read` or a `_modify`, on the belief behind it, was a
+shape the parser could not produce, so a constant for it would have been a
+refusal that never fires. That belief is false. Compiling a fixture with
+`-emit-module-interface -enable-library-evolution` prints the accessors one per
+line inside the property's braces, `_read` and `_modify` verbatim among them,
+and `unsafeAddress` and `unsafeMutableAddress` too. The parser reads those
+lines, and a property whose accessors are coroutines now receives the verdict
+that names them.
+
+An addressor gets its own verdict rather than joining the coroutine refusal,
+because the unblock paths differ, which is the rule section 9 already states.
+`unsafeAddress` and `unsafeMutableAddress` compile to ordinary exported globals
+— measured as `$s5AddrP1AV4addrSivlu` and `...vau`, demangling to
+`A.addr.unsafeAddressor` and `A.addr.unsafeMutableAddressor` — that return a
+pointer to the storage and are called like any other function. What they need is
+a mangler for the `lu` and `au` suffixes. A coroutine needs a frame lifecycle
+that open question 4 records as not even callable as described.
+
+A property with only `get` and `set` gets no verdict of its own. It is refused
+as `unmeasured`, and the reason is not that the interface hides whether it is
+stored: a bare `public var x: Swift.Int` is stored and `{ get }` is not, and
+under library evolution both export the same getter, setter and `modify` set
+anyway, so there is no offset a caller may use either way. The reason is that
+nothing here mangles an accessor symbol or calls one. When that changes, the
+fork to make is the one section 2 measures — `final`-or-struct against
+non-`final` class — not the stored-against-computed one.
 
 A static or metatype accessor takes the type metadata in the self register,
 which is the same displacement the specification already describes; that part
@@ -190,7 +214,10 @@ not acceptable.
     dispatch-unmeasured    only a thunk resolves; convention unmeasured
     witness-dispatch       protocol requirement; needs a conformance lookup
     class-dispatch         overridable method; needs class metadata
-    accessor-coroutine     read or modify accessor; different convention
+    accessor-coroutine     _read or _modify accessor; a yield-once
+                           convention over a runtime-allocated frame
+    accessor-addressor     unsafeAddress or unsafeMutableAddress accessor;
+                           an ordinary symbol nothing mangles
     ambiguous-entry        several entry points resolve; classifier cannot
                            choose
 

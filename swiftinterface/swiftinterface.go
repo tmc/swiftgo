@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"io"
 	"os"
+	"sort"
 	"strings"
 )
 
@@ -29,28 +30,42 @@ const (
 	VerdictWitnessDispatch    Verdict = "witness-dispatch"
 	VerdictClassDispatch      Verdict = "class-dispatch"
 	VerdictAccessorCoroutine  Verdict = "accessor-coroutine"
-	VerdictAmbiguousEntry     Verdict = "ambiguous-entry"
-	VerdictInlinable          Verdict = "inlinable"
-	VerdictGeneric            Verdict = "generic"
-	VerdictGenericRuntime     Verdict = "generic-runtime"
-	VerdictAsync              Verdict = "async"
-	VerdictActorIsolated      Verdict = "actor-isolated"
-	VerdictAsyncCompletion    Verdict = "async-completion"
-	VerdictUnsupportedType    Verdict = "unsupported-type"
-	VerdictUnsupportedShape   Verdict = "unsupported-shape"
-	VerdictNeedsSwiftShim     Verdict = "needs-swift-shim"
-	VerdictUnmeasured         Verdict = "unmeasured"
-	VerdictCallbackC          Verdict = "callback-c"
-	VerdictCallbackBlock      Verdict = "callback-block"
-	VerdictCallbackSwift      Verdict = "callback-swift"
-	VerdictCallbackEscaping   Verdict = "callback-escaping"
-	VerdictClosureReturn      Verdict = "closure-return"
-	VerdictThrowsUnmeasured   Verdict = "throws-unmeasured"
-	VerdictMutatingSelf       Verdict = "mutating-self"
-	VerdictMetatypeSelf       Verdict = "metatype-self"
-	VerdictDeinitializer      Verdict = "deinitializer"
-	VerdictObjCEntry          Verdict = "objc-entry"
-	VerdictKeyPath            Verdict = "key-path"
+	// VerdictAccessorAddressor is separate from the coroutine one because
+	// the two have separate unblock paths, which is the rule the rest of
+	// this list follows. An addressor is an ordinary function returning a
+	// pointer to the property's storage — measured as the exported globals
+	// $s5AddrP1AV4addrSivlu and ...vau, demangling to
+	// "A.addr.unsafeAddressor" and "A.addr.unsafeMutableAddressor" — so
+	// what it needs is a mangler for the lu and au suffixes and nothing
+	// else. A _read or _modify accessor needs a coroutine frame API that
+	// Dispatch, open question 4, records as not even whole.
+	VerdictAccessorAddressor Verdict = "accessor-addressor"
+	VerdictAmbiguousEntry    Verdict = "ambiguous-entry"
+	VerdictInlinable         Verdict = "inlinable"
+	// VerdictEmitIntoClient is not VerdictInlinable under another name.
+	// @inlinable keeps its ordinary ABI entry point and
+	// @_alwaysEmitIntoClient does not, so the one reason cannot cover
+	// both. See Inlinable linkage, sections 1 and 6.
+	VerdictEmitIntoClient   Verdict = "emit-into-client"
+	VerdictGeneric          Verdict = "generic"
+	VerdictGenericRuntime   Verdict = "generic-runtime"
+	VerdictAsync            Verdict = "async"
+	VerdictActorIsolated    Verdict = "actor-isolated"
+	VerdictUnsupportedType  Verdict = "unsupported-type"
+	VerdictUnsupportedShape Verdict = "unsupported-shape"
+	VerdictNeedsSwiftShim   Verdict = "needs-swift-shim"
+	VerdictUnmeasured       Verdict = "unmeasured"
+	VerdictCallbackC        Verdict = "callback-c"
+	VerdictCallbackBlock    Verdict = "callback-block"
+	VerdictCallbackSwift    Verdict = "callback-swift"
+	VerdictCallbackEscaping Verdict = "callback-escaping"
+	VerdictClosureReturn    Verdict = "closure-return"
+	VerdictThrowsUnmeasured Verdict = "throws-unmeasured"
+	VerdictMutatingSelf     Verdict = "mutating-self"
+	VerdictMetatypeSelf     Verdict = "metatype-self"
+	VerdictDeinitializer    Verdict = "deinitializer"
+	VerdictObjCEntry        Verdict = "objc-entry"
+	VerdictKeyPath          Verdict = "key-path"
 )
 
 // ScopeKind names the lexical scope enclosing a declaration. A declaration's
@@ -101,8 +116,60 @@ type Decl struct {
 	// the scope could not be read.
 	ScopeName  string
 	Attributes []string
-	Verdict    Verdict
-	Reason     string
+	// Accessors names the accessors a property declares, in the order the
+	// interface printed them: get, set, _read, _modify, unsafeAddress,
+	// unsafeMutableAddress. It is empty for a bare stored property and for
+	// every declaration that is not a property.
+	//
+	// A .swiftinterface prints these on their own lines inside the
+	// property's braces, one per line, and never on the property's own
+	// line — measured by compiling a fixture with
+	// -emit-module-interface -enable-library-evolution. Until Parse read
+	// those lines a property whose only accessors are coroutines was
+	// indistinguishable from a bare stored one.
+	Accessors []string
+	Verdict   Verdict
+	Reason    string
+}
+
+// accessorKeywords are the accessor spellings a .swiftinterface prints. A line
+// inside a property's braces may carry attributes and an ownership modifier
+// first, as in "@_transparent unsafeAddress {" and
+// "@_alwaysEmitIntoClient borrowing get {", so the whole line is scanned rather
+// than just its first word.
+var accessorKeywords = []string{
+	"get", "set", "_read", "_modify", "unsafeAddress", "unsafeMutableAddress",
+}
+
+// accessorNames reports the accessors a line declares, in the order they
+// appear, or nil if it declares none. A line inside a property's braces holds
+// one; a property whose whole block was printed on its own line holds several,
+// as in "{ get set }".
+func accessorNames(line string) []string {
+	type at struct {
+		i int
+		w string
+	}
+	var found []at
+	for _, w := range accessorKeywords {
+		for i := 0; ; {
+			j := keywordIndex(line[i:], w)
+			if j == -1 {
+				break
+			}
+			found = append(found, at{i + j, w})
+			i += j + len(w)
+		}
+	}
+	if len(found) == 0 {
+		return nil
+	}
+	sort.Slice(found, func(a, b int) bool { return found[a].i < found[b].i })
+	out := make([]string, len(found))
+	for i, f := range found {
+		out[i] = f.w
+	}
+	return out
 }
 
 // Parse reads from r and parses .swiftinterface contents.
@@ -111,9 +178,15 @@ func Parse(r io.Reader, module string) ([]Decl, error) {
 	var decls []Decl
 	var currentAttributes []string
 	var tr scopeTracker
+	// accessorOf is the index in decls of the property whose brace block is
+	// open, or -1. accessorDepth is the nesting depth inside that block: an
+	// accessor line stands at exactly that depth, while anything deeper is
+	// an accessor's body, which this parser does not read.
+	accessorOf, accessorDepth := -1, 0
 
 	for scanner.Scan() {
 		line := strings.TrimSpace(scanner.Text())
+		depth := len(tr.stack)
 		// The scope is read before the line is consumed, because a
 		// declaration belongs to the scope it opens inside of, not to the
 		// one its own trailing brace opens.
@@ -127,6 +200,20 @@ func Parse(r io.Reader, module string) ([]Decl, error) {
 		}
 		if skip || line == "" || strings.HasPrefix(line, "//") || strings.HasPrefix(line, "/*") {
 			continue
+		}
+
+		// A property's accessors are printed inside its braces, one per
+		// line, so they are read here rather than off the property's own
+		// line. Leaving the block — or losing the nesting — ends it.
+		if accessorOf != -1 && (tr.lost || depth < accessorDepth) {
+			accessorOf = -1
+		}
+		if accessorOf != -1 && depth == accessorDepth {
+			if a := accessorNames(line); a != nil {
+				decls[accessorOf].Accessors = append(decls[accessorOf].Accessors, a...)
+				currentAttributes = nil
+				continue
+			}
 		}
 
 		// An attribute-only line carries its attributes forward to the
@@ -271,6 +358,17 @@ func Parse(r io.Reader, module string) ([]Decl, error) {
 
 		decls = append(decls, d)
 		currentAttributes = nil
+		// A property that opened a brace on this line owns the accessor
+		// lines that follow, until the block closes. A block printed
+		// entirely on the property's own line — "{ get set }" — closes
+		// before any of them, so that form is read here instead. The
+		// measured format prints one accessor per line, but a hand-written
+		// interface may use either, and reading both only ever adds a
+		// refusal.
+		if kind == KindVar && firstBrace != -1 && !tr.lost {
+			decls[len(decls)-1].Accessors = accessorNames(line[firstBrace:])
+			accessorOf, accessorDepth = len(decls)-1, depth+1
+		}
 	}
 	return decls, scanner.Err()
 }
@@ -591,10 +689,62 @@ func Classify(d *Decl, handle uintptr) {
 		return
 	}
 
+	// The accessor shapes are checked before the attributes, for the same
+	// reason the deinitializer is: no attribute makes a coroutine or an
+	// addressor callable, and in the shipping stdlib these accessors
+	// almost always carry @inlinable or @_transparent, which would
+	// otherwise decide the answer and hide the convention. Attribute order
+	// on the line must not pick between two true refusals.
+	for _, a := range d.Accessors {
+		switch a {
+		case "_read", "_modify":
+			// A yield-once coroutine, not a function. It is entered,
+			// yields the storage, and is resumed through a separate
+			// entry — the measured $s3Acc1SV4compSivM drags a
+			// ...vM.resume.0 behind it — over a frame allocated by
+			// the runtime. swift_coroFrameDealloc does not even
+			// resolve, so the lifecycle is not callable as
+			// described. See Dispatch, open question 4.
+			d.Verdict = VerdictAccessorCoroutine
+			d.Reason = "coroutine accessor " + a + "; the yield-once convention is unmeasured"
+			return
+		case "unsafeAddress", "unsafeMutableAddress":
+			// An addressor returns a pointer into the property's
+			// storage and the caller loads or stores through it.
+			// The symbols are ordinary exported globals — measured
+			// as $s5AddrP1AV4addrSivlu and ...vau — so the blocker
+			// is naming them, not the convention. It is separate
+			// from the coroutine case because the unblock path is.
+			d.Verdict = VerdictAccessorAddressor
+			d.Reason = "addressor " + a + "; the lu and au symbols are not mangled"
+			return
+		}
+	}
+
 	for _, attr := range d.Attributes {
-		if strings.HasPrefix(attr, "@inlinable") || strings.HasPrefix(attr, "@_alwaysEmitIntoClient") {
+		// @inlinable and @_alwaysEmitIntoClient are not the same fact and
+		// do not get the same reason. A public @inlinable declaration
+		// keeps its ordinary ABI entry point: 720 of 951 in the shipping
+		// Swift.swiftinterface have an exported symbol and 716 of 716
+		// resolved through dlsym. @_alwaysEmitIntoClient reaches
+		// SILLinkage::PublicNonABI, which IRGen gives hidden visibility,
+		// and its measured export rate is 0 of 700. @backDeployed takes
+		// the same limit. See Inlinable linkage, sections 1 through 3.
+		if strings.HasPrefix(attr, "@_alwaysEmitIntoClient") || strings.HasPrefix(attr, "@backDeployed") {
+			d.Verdict = VerdictEmitIntoClient
+			d.Reason = "body is emitted into the client; no ABI symbol exists to call"
+			return
+		}
+		if strings.HasPrefix(attr, "@inlinable") {
+			// Not "no symbol exists". The symbol usually exists and
+			// calls correctly; what is missing is any way to find out
+			// which quarter of them does not, since swiftmangle
+			// cannot mangle a function symbol and Classify never
+			// calls dlsym. Refusing all of them to avoid accepting
+			// that quarter is right while that is true, and stops
+			// being right when it is not.
 			d.Verdict = VerdictInlinable
-			d.Reason = "inlinable attribute"
+			d.Reason = "inlinable declaration; no function mangler names its symbol to resolve"
 			return
 		}
 		if attr == "async_sig" {
@@ -691,6 +841,25 @@ func Classify(d *Decl, handle uintptr) {
 	// the same fix will serve both; its parent is at least unambiguous, so
 	// it is left as it was rather than changed by a pass that did not
 	// measure it. It remains the largest known overclaim in this file.
+
+	// A property, whatever its accessors. Until this branch existed every
+	// var parsed with no name, no parameters and no result, passed every
+	// check below and came out a direct call.
+	//
+	// The reason is not that the interface cannot tell a stored property
+	// from a computed one. It can — a bare "public var x: Swift.Int" is
+	// stored and "{ get }" is not — and it would not matter if it could
+	// not: under library evolution a stored property exports the same
+	// getter, setter and modify set as a computed one, so there is no
+	// offset a caller may use and both answers lead to the same code. The
+	// honest reason is about this tooling, not about the format: nothing
+	// mangles an accessor symbol and nothing calls one. See Property
+	// accessors, sections 1 and 2.
+	if d.Kind == KindVar {
+		d.Verdict = VerdictUnmeasured
+		d.Reason = "unmeasured: property; no accessor symbol is mangled or called"
+		return
+	}
 
 	// Three flags Parse has recorded since it was written and nothing has
 	// ever read. Each names a convention the direct path does not
@@ -798,6 +967,39 @@ func Classify(d *Decl, handle uintptr) {
 		}
 	}
 
+	// A function type. Nothing here can build one to pass in and nothing can
+	// invoke one that comes back: a native Swift closure is two words, a
+	// function pointer and a context that the callee owns, and there is no
+	// reverse trampoline for Go to be entered through. Such a declaration
+	// reached VerdictDirect, which would have bound the closure as though it
+	// were a single word.
+	//
+	// This is checked before the standard library types so that the closure
+	// answer wins over a String or an Array inside its signature. The
+	// closure is the more fundamental blocker: the argument cannot be
+	// constructed at all, whatever its element types.
+	//
+	// callback-escaping is deliberately not assigned here. Escaping is
+	// orthogonal to the convention — it says the registry must outlive the
+	// call, not how the value is passed — so which of the two answers a
+	// declaration carrying both is a rule Callbacks does not state and this
+	// pass did not measure. Parse does not record the modifier either;
+	// trimParamModifiers drops it.
+	for _, p := range d.Params {
+		if v := callbackVerdict(p.Type); v != "" {
+			d.Verdict = v
+			d.Reason = "function-type parameter; " + callbackReason(v)
+			return
+		}
+	}
+	for _, r := range d.Results {
+		if callbackVerdict(r) != "" {
+			d.Verdict = VerdictClosureReturn
+			d.Reason = "returns a function; Go cannot invoke it and its lifetime is unstated"
+			return
+		}
+	}
+
 	for _, p := range d.Params {
 		if why := unmeasuredStdlibType(p.Type); why != "" {
 			d.Verdict = VerdictUnmeasured
@@ -900,6 +1102,37 @@ func isActorIsolated(attr string) bool {
 // its own, which is the direction to err.
 func isObjC(attr string) bool {
 	return strings.HasPrefix(attr, "@objc")
+}
+
+// callbackVerdict names the callback tier a type spelling reaches, or "" if the
+// spelling holds no function type. The tiers are Callbacks, section 7.
+//
+// An arrow anywhere in the spelling counts, so a container of closures and a
+// closure nested in a tuple are caught as well as a bare one. That over-refuses
+// a type that merely names a function in a phantom position, which is the
+// direction to err.
+func callbackVerdict(typ string) Verdict {
+	if !strings.Contains(typ, "->") {
+		return ""
+	}
+	switch {
+	case strings.Contains(typ, "@convention(c)"):
+		return VerdictCallbackC
+	case strings.Contains(typ, "@convention(block)"):
+		return VerdictCallbackBlock
+	}
+	return VerdictCallbackSwift
+}
+
+// callbackReason states why a tier is refused.
+func callbackReason(v Verdict) string {
+	switch v {
+	case VerdictCallbackC:
+		return "the C convention is the tractable tier and is unmeasured"
+	case VerdictCallbackBlock:
+		return "a block must be fabricated with its descriptor"
+	}
+	return "a Swift closure is a function pointer and a context, and no reverse trampoline exists"
 }
 
 // isKeyPath reports whether a type spelling reaches one of the key path

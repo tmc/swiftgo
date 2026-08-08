@@ -151,8 +151,6 @@ the boundary would apply to any future attempt.
 
     async              async declaration; no task or executor support
     actor-isolated     actor or global-actor isolated method
-    async-completion   declared, never assigned, and now known to be
-                       unreachable; see section 5
 
 Separating the second from the first matters for the coverage report. They have
 different unblock paths, and conflating them hides which one a framework
@@ -160,10 +158,9 @@ actually needs.
 
 `async-completion` was declared for a path that does not exist. The thunk is
 local, the interface does not print it, and reaching it would need an
-Objective-C block synthesised from Go. Nothing will ever assign it, so it
-should be deleted rather than left standing as work that looks pending. It is
-kept for the moment only so that this record explains why it went, rather than
-the constant disappearing with no reason attached.
+Objective-C block synthesised from Go. Nothing could ever assign it, so it has
+been deleted; this record is what explains why it went, rather than the
+constant standing as work that looks pending.
 
 ## 7. Open questions
 

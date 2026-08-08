@@ -123,7 +123,7 @@ func TestCorpus(t *testing.T) {
 			module:   "AppKit",
 			input:    "@objc @_alwaysEmitIntoClient dynamic public var isBlocked: Swift.Bool {",
 			wantDecl: true,
-			want:     VerdictInlinable,
+			want:     VerdictEmitIntoClient,
 		},
 		{
 			// @nonobjc says the opposite of @objc and must not be
@@ -270,8 +270,9 @@ func TestCorpus(t *testing.T) {
 			want:     VerdictUnmeasured,
 		},
 
-		// Refused: inlinable. The body is emitted into the client, so
-		// no symbol exists to call, ever.
+		// Refused: inlinable, and refused for a reason that expires.
+		// The symbol usually exists; nothing here can name it. See
+		// TestInlinableLinkageIsNotEmitIntoClient below.
 		{
 			name:     "inlinable",
 			module:   "MLCompute",
@@ -284,7 +285,54 @@ func TestCorpus(t *testing.T) {
 			module:   "System",
 			input:    "@_alwaysEmitIntoClient public func dup() throws -> System.FileDescriptor {",
 			wantDecl: true,
-			want:     VerdictInlinable,
+			want:     VerdictEmitIntoClient,
+		},
+
+		// Accessors. Each of these lines is inside a property's braces
+		// in the file it came from, so the property carries it.
+		{
+			name:   "coroutineAccessors",
+			module: "Swift",
+			input: `public var startIndex: Swift.Int {
+    _read
+    _modify
+  }`,
+			wantDecl: true,
+			want:     VerdictAccessorCoroutine,
+		},
+		{
+			name:   "addressorAccessors",
+			module: "Swift",
+			input: `public var element: Swift.Int {
+    @_transparent unsafeAddress {
+      return _address
+    }
+    @_transparent unsafeMutableAddress {
+      return _mutableAddress
+    }
+  }`,
+			wantDecl: true,
+			want:     VerdictAccessorAddressor,
+		},
+		{
+			name:   "getSetAccessors",
+			module: "Swift",
+			input: `public var count: Swift.Int {
+    get
+    set
+  }`,
+			wantDecl: true,
+			want:     VerdictUnmeasured,
+		},
+		{
+			// A bare stored property. Under library evolution it
+			// exports the same getter, setter and modify set as a
+			// computed one, so it is refused for the same reason.
+			name:     "storedProperty",
+			module:   "Swift",
+			input:    "public var stored: Swift.Int",
+			wantDecl: true,
+			want:     VerdictUnmeasured,
 		},
 
 		// Refused: async. Direct entry needs the task context in x22
@@ -329,7 +377,7 @@ func TestCorpus(t *testing.T) {
 			module:   "System",
 			input:    "@_alwaysEmitIntoClient public func writeAll<S>(_ sequence: S) throws -> Swift.Int where S : Swift.Sequence, S.Element == Swift.UInt8 {",
 			wantDecl: true,
-			want:     VerdictInlinable,
+			want:     VerdictEmitIntoClient,
 		},
 
 		// Refused: float and vector arguments travel in v0-v7, which
@@ -386,6 +434,263 @@ func TestCorpus(t *testing.T) {
 					}
 				}
 				return
+			}
+			if len(decls) != 1 {
+				t.Fatalf("Parse produced %d decls, want 1", len(decls))
+			}
+			d := decls[0]
+			Classify(&d, 0)
+			if d.Verdict != tt.want {
+				t.Errorf("Verdict = %q (%s), want %q", d.Verdict, d.Reason, tt.want)
+			}
+		})
+	}
+}
+
+// TestInlinableLinkageIsNotEmitIntoClient states the one distinction the
+// inlinable branch exists to make. @inlinable and @_alwaysEmitIntoClient were
+// one verdict with one reason — "no ABI symbol is emitted" — which is true of
+// the second and false of the first: 720 of 951 @inlinable public declarations
+// in the shipping Swift.swiftinterface have an exported symbol and 716 of 716
+// resolved through dlsym, against 0 of 700 for @_alwaysEmitIntoClient. See
+// Inlinable linkage, sections 1 through 3.
+//
+// The gate is that the @_alwaysEmitIntoClient row's verdict differs from the
+// @inlinable row's. Collapsing the two attributes back onto one verdict must
+// turn this red.
+func TestInlinableLinkageIsNotEmitIntoClient(t *testing.T) {
+	tests := []struct {
+		name  string
+		input string
+		want  Verdict
+	}{
+		{
+			// The baseline. Neither attribute, so neither branch.
+			name:  "public",
+			input: "public func plainPublic(_ x: Swift.Int) -> Swift.Int",
+			want:  VerdictDirect,
+		},
+		{
+			// Exported and callable in three cases out of four. The
+			// refusal stands because nothing here can tell which.
+			name:  "inlinablePublic",
+			input: "@inlinable public func inlinableFn(_ x: Swift.Int) -> Swift.Int {",
+			want:  VerdictInlinable,
+		},
+		{
+			// SILLinkage::PublicNonABI, which IRGen gives hidden
+			// visibility. There is no symbol, by construction.
+			name:  "alwaysEmitIntoClientPublic",
+			input: "@_alwaysEmitIntoClient public func aeicFn(_ x: Swift.Int) -> Swift.Int {",
+			want:  VerdictEmitIntoClient,
+		},
+		{
+			// @backDeployed takes the same limit: the thunk and the
+			// fallback are both emitted into the client.
+			name:  "backDeployed",
+			input: "@backDeployed(before: macOS 13.0) public func bd(_ x: Swift.Int) -> Swift.Int {",
+			want:  VerdictEmitIntoClient,
+		},
+		{
+			// Effective access is raised to public and the limit
+			// stays None, so this one keeps an exported symbol too.
+			// It carries neither attribute, so neither branch reads
+			// it; recorded so that a future pass that starts
+			// reading @usableFromInline has to state what it means.
+			name:  "usableFromInlineInternal",
+			input: "@usableFromInline internal func ufiHelper(_ x: Swift.Int) -> Swift.Int",
+			want:  VerdictDirect,
+		},
+	}
+	got := make(map[string]Verdict, len(tests))
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			decls, err := Parse(strings.NewReader(tt.input+"\n"), "InlLib")
+			if err != nil {
+				t.Fatalf("Parse: %v", err)
+			}
+			if len(decls) != 1 {
+				t.Fatalf("Parse produced %d decls, want 1", len(decls))
+			}
+			d := decls[0]
+			Classify(&d, 0)
+			got[tt.name] = d.Verdict
+			if d.Verdict != tt.want {
+				t.Errorf("Verdict = %q (%s), want %q", d.Verdict, d.Reason, tt.want)
+			}
+		})
+	}
+	if got["inlinablePublic"] == got["alwaysEmitIntoClientPublic"] {
+		t.Errorf("@inlinable and @_alwaysEmitIntoClient both classified %q; "+
+			"they have different linkage and must not share a verdict",
+			got["inlinablePublic"])
+	}
+}
+
+// TestAccessorShapes states what a property's printed accessors decide.
+//
+// VerdictAccessorCoroutine was declared and assigned nowhere, on the standing
+// belief that _read and _modify are never printed into a .swiftinterface. They
+// are, one per line inside the property's braces, and so are unsafeAddress and
+// unsafeMutableAddress. A property whose accessors were unread classified as a
+// direct call.
+func TestAccessorShapes(t *testing.T) {
+	tests := []struct {
+		name          string
+		src           string
+		wantAccessors []string
+		want          Verdict
+	}{
+		{
+			name:          "bareStored",
+			src:           "public var stored: Swift.Int",
+			wantAccessors: nil,
+			want:          VerdictUnmeasured,
+		},
+		{
+			name: "getOnly",
+			src: `public var computed: Swift.Int {
+  get
+}`,
+			wantAccessors: []string{"get"},
+			want:          VerdictUnmeasured,
+		},
+		{
+			name: "coroutine",
+			src: `public var coro: Swift.Int {
+  _read
+  _modify
+}`,
+			wantAccessors: []string{"_read", "_modify"},
+			want:          VerdictAccessorCoroutine,
+		},
+		{
+			// A modify alongside a getter and setter is still a
+			// coroutine, and is what a resilient stored property
+			// prints when its accessors are printed at all.
+			name: "getSetModify",
+			src: `public var rw: Swift.Int {
+  get
+  set
+  _modify
+}`,
+			wantAccessors: []string{"get", "set", "_modify"},
+			want:          VerdictAccessorCoroutine,
+		},
+		{
+			name: "addressor",
+			src: `public var addr: Swift.Int {
+  @_transparent unsafeAddress {
+    return _address
+  }
+  @_transparent unsafeMutableAddress {
+    return _mutableAddress
+  }
+}`,
+			wantAccessors: []string{"unsafeAddress", "unsafeMutableAddress"},
+			want:          VerdictAccessorAddressor,
+		},
+		{
+			// The accessor check runs before the attributes, so an
+			// inlinable coroutine still reports the convention. In
+			// the shipping stdlib nearly every _modify carries an
+			// attribute, so without this the coroutine verdict
+			// would almost never be the one reported.
+			name: "inlinableCoroutine",
+			src: `@inlinable public var coro: Swift.Int {
+  _read
+  _modify
+}`,
+			wantAccessors: []string{"_read", "_modify"},
+			want:          VerdictAccessorCoroutine,
+		},
+		{
+			// The whole block on one line. Not the format measured
+			// from the compiler, which prints one accessor per
+			// line, but the parser reads both.
+			name:          "singleLineBlock",
+			src:           "public var inline: Swift.Int { get set }",
+			wantAccessors: []string{"get", "set"},
+			want:          VerdictUnmeasured,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			decls, err := Parse(strings.NewReader(tt.src+"\n"), "Acc")
+			if err != nil {
+				t.Fatalf("Parse: %v", err)
+			}
+			if len(decls) != 1 {
+				t.Fatalf("Parse produced %d decls, want 1", len(decls))
+			}
+			d := decls[0]
+			if strings.Join(d.Accessors, " ") != strings.Join(tt.wantAccessors, " ") {
+				t.Errorf("Accessors = %q, want %q", d.Accessors, tt.wantAccessors)
+			}
+			Classify(&d, 0)
+			if d.Verdict != tt.want {
+				t.Errorf("Verdict = %q (%s), want %q", d.Verdict, d.Reason, tt.want)
+			}
+			if isBindable(d.Verdict) {
+				t.Errorf("property classified %q, which claims it is callable", d.Verdict)
+			}
+		})
+	}
+}
+
+// TestCallbackTiers states what a function-typed parameter or result gets.
+//
+// The five callback verdicts were declared and assigned nowhere, while a
+// declaration taking a closure passed every check in Classify and came out
+// direct: a closure is neither a String nor an Array nor a float nor a key
+// path. That binding would have passed a single word where the callee expects
+// a function pointer and a context. See Callbacks, section 7.
+func TestCallbackTiers(t *testing.T) {
+	tests := []struct {
+		name  string
+		input string
+		want  Verdict
+	}{
+		{
+			name:  "swiftClosureParam",
+			input: "public func each(_ body: (Swift.Int) -> Swift.Int) -> Swift.Int",
+			want:  VerdictCallbackSwift,
+		},
+		{
+			name:  "cConventionParam",
+			input: "public func install(_ f: @convention(c) (Swift.Int) -> Swift.Void) -> Swift.Int",
+			want:  VerdictCallbackC,
+		},
+		{
+			name:  "blockConventionParam",
+			input: "public func install(_ f: @convention(block) (Swift.Int) -> Swift.Void) -> Swift.Int",
+			want:  VerdictCallbackBlock,
+		},
+		{
+			name:  "closureResult",
+			input: "public func adder(_ x: Swift.Int) -> (Swift.Int) -> Swift.Int",
+			want:  VerdictClosureReturn,
+		},
+		{
+			// A container of closures is no more constructible than
+			// one, and the Array answer must not hide the closure.
+			name:  "closureInsideArray",
+			input: "public func run(_ fs: [(Swift.Int) -> Swift.Int]) -> Swift.Int",
+			want:  VerdictCallbackSwift,
+		},
+		{
+			// The control. No arrow, so no tier fires and the
+			// declaration is bindable as it was.
+			name:  "noFunctionType",
+			input: "public func plain(_ x: Swift.Int) -> Swift.Int",
+			want:  VerdictDirect,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			decls, err := Parse(strings.NewReader(tt.input+"\n"), "Cb")
+			if err != nil {
+				t.Fatalf("Parse: %v", err)
 			}
 			if len(decls) != 1 {
 				t.Fatalf("Parse produced %d decls, want 1", len(decls))
