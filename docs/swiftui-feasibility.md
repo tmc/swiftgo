@@ -1,6 +1,6 @@
 # Can swiftgo replace the SwiftUI bridge? An experiment plan
 
-Written 2026-08-08 at `62aa96e`. This document is a **proof design**, not a
+Written 2026-08-07 at `283514f`. This document is a **proof design**, not a
 proposal. It exists to answer one question as cheaply as possible, and to fail
 fast if the answer is no.
 
@@ -101,6 +101,30 @@ Every experiment carries the standing rules: mutation-check each assertion,
 `grep` to confirm the mutation landed before believing a survivor, never
 `git checkout --` to revert, scratch in `~/tmp/claude-tmp/`.
 
+### E0 — Preconditions that must hold before any result is interpreted
+
+Not an experiment. Two ways to spend a day misreading a failure.
+
+**Run on the real main thread.** SwiftUI construction, and certainly the render
+path, are main-actor bound. A call from an arbitrary goroutine thread can crash
+or behave nondeterministically, and the symptom is indistinguishable from an ABI
+error — you will "discover" that the calling convention is wrong when it is not.
+`runtime.LockOSThread()` in `init()` is necessary but **not sufficient**: it
+pins the goroutine to *a* thread, not to *the* main thread. Go's main goroutine
+starts on the process main thread, so the experiments must run there directly —
+not in a `go func`, and not in a `testing` goroutine unless it has been
+established that the test binary's main thread is the one executing.
+`swiftui`'s own examples call `runtime.LockOSThread()` in `init()` for exactly
+this reason; follow that pattern. **Until this is settled, no failure below is
+attributable.**
+
+**`dlopen` SwiftUI, not SwiftUICore.** The construction symbols live in
+SwiftUICore, but `SwiftUI.tbd` lists SwiftUICore under `reexported-libraries`
+**[PROVED]**, so opening SwiftUI gets both. The oracle in §2 goes through the
+bridge's render path, which links SwiftUI proper and drags in the wider
+framework stack. Opening only SwiftUICore satisfies steps 2–6 of E1 and then
+strands step 7 on a missing image.
+
 ### E1 — Generic dispatch into SwiftUI, with nothing else in the way
 
 **The single most informative experiment, and the one that can kill the idea.**
@@ -108,7 +132,7 @@ Every experiment carries the standing rules: mutation-check each assertion,
 `EmptyView.init()` takes no arguments, so this tests generic dispatch and
 nothing else: no String, no floats, no closures, no collections.
 
-1. `dlopen` SwiftUICore.
+1. `dlopen` SwiftUI (which re-exports SwiftUICore; see E0), on the main thread.
 2. Call `$s7SwiftUI9EmptyViewVMa` to get `EmptyView` metadata.
 3. Resolve `$s7SwiftUI4ViewMp` for the `View` protocol descriptor.
 4. `swift_conformsToProtocol2(EmptyViewMetadata, ViewDescriptor)` → witness
@@ -174,11 +198,25 @@ Pick ten wrappers from the no-nested-block set spanning different shapes
 (handle-in/handle-out, string, scalar, enum) and bind all ten directly. Render
 each against its bridge equivalent.
 
+**Do the symbol pre-check first, before binding anything.** Symbol existence is
+a *per-API* question, not one settled by the four APIs sampled in §0. Much of
+SwiftUI's public API is `@inlinable`, and `inlinable-linkage-2026-08-07.md`
+measured that roughly a quarter of `@inlinable public` declarations have no
+exported symbol at all — the body lives in the client binary. So for each of the
+ten, grep the `.tbd` for the underlying initializer or modifier and confirm it
+exports before writing any Go. Then extend the check to all 184 and **report the
+surviving count**.
+
+This is the most likely way the §1 estimate shrinks, and it would shrink for a
+reason that has nothing to do with dispatch working. Finding that only, say, 120
+of the 184 export is a *result*, not a setback — but discovering it one wrapper
+at a time during implementation would be.
+
 **Passes if** all ten match.
 
-**Kill criterion:** if fewer than seven match, the "184 are simple" tally is
-measuring syntax rather than semantics, and the estimate in §1 is wrong. Revise
-the number before proceeding.
+**Kill criterion:** if fewer than seven match *among wrappers whose symbols were
+confirmed to exist*, the "184 are simple" tally is measuring syntax rather than
+semantics, and the estimate in §1 is wrong. Revise the number before proceeding.
 
 **Unblocks:** the go/no-go decision on ~61% of the boundary.
 
@@ -259,10 +297,78 @@ That asymmetry is the entire argument for running it.
 
 ## 6. Provenance
 
-Symbol measurements taken 2026-08-08 from
+Symbol measurements taken 2026-08-07 from
 `/Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk/System/Library/Frameworks/SwiftUICore.framework/SwiftUICore.tbd`,
 demangled with `swift demangle`. Wrapper tallies computed over
 `github.com/tmc/swiftui/internal/swift/Sources/*.gen.swift` at that date.
+Every count in this document is reproducible with the commands in
+Appendix A; a `[PROVED]` tally without its command is not reproducible and
+does not meet this project's own standard.
 Nothing in this document has been executed against a running SwiftUI process —
 **every claim here is about symbols and source text, not behaviour.** E1 is the
 first experiment that would change that.
+
+## Appendix A — reproduction commands
+
+Every `[PROVED]` count in this document, with the command that produced it. A
+tally without its command cannot be re-run and does not meet this project's own
+standard; two readers counting "symbols" different ways will disagree and both
+be right.
+
+    TBD=/Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk/System/Library/\
+    Frameworks/SwiftUICore.framework/SwiftUICore.tbd
+    SRC=$GOPATH/src/github.com/tmc/swiftui/internal/swift/Sources
+
+**Symbol counts.** Note what is being counted: unique *mangled symbols*, and
+for `Text`, symbols whose **context is** `SwiftUI.Text` — its members — not
+every symbol that mentions `Text` somewhere in a parameter type.
+
+    # 46453 -- all unique mangled symbols in the image
+    grep -o "_[$]s[0-9A-Za-z_]*" $TBD | sort -u | wc -l
+
+    # 1155 -- members OF SwiftUI.Text
+    grep -o "_[$]s7SwiftUI4TextV[0-9A-Za-z_]*" $TBD | sort -u | wc -l
+
+    # 1349 -- any symbol mentioning Text, incl. as a parameter type
+    grep -o "_[$]s[0-9A-Za-z_]*4TextV[0-9A-Za-z_]*" $TBD | sort -u | wc -l
+
+Counting every token that mentions `SwiftUI` anywhere gives the same 46453,
+because the module qualifies nearly every symbol in the image. A reader counting
+"symbols mentioning Text" will get 1349 rather than 1155; both are correct
+answers to different questions, which is precisely why the command is recorded.
+
+**Wrapper tallies.** All operate on the concatenated bridge sources:
+
+    cat $SRC/*.gen.swift > /tmp/bridge.swift    # use ~/tmp/claude-tmp in practice
+
+    # 302 -- total wrappers
+    grep -c '@_cdecl' bridge.swift
+
+    # signature shapes: 44 strings, 54 Double, 122 handles, 11 callbacks, 13 arrays
+    grep -A1 '@_cdecl' bridge.swift | grep -c 'UnsafePointer<CChar>'
+    grep -A1 '@_cdecl' bridge.swift | grep -c 'Double'
+    grep -A1 '@_cdecl' bridge.swift | grep -c '_ [a-zA-Z]*: UnsafeMutableRawPointer'
+    grep -A1 '@_cdecl' bridge.swift | grep -c '@convention(c)'
+    grep -A1 '@_cdecl' bridge.swift | grep -c 'UnsafePointer<UnsafeMutableRawPointer>'
+
+These signature counts are **not disjoint** — a wrapper taking a handle and a
+`Double` is counted in both rows. They do not sum to 302 and are not meant to.
+
+    # 184 simple / 118 with a closure or block
+    awk '/@_cdecl/{f=1;started=0;body="";next}
+         f&&!started&&/\{[ ]*$/{started=1;next}
+         f&&started&&/^}/{ if(index(body,"{")==0) s++; else c++; f=0; next }
+         f&&started{body=body $0 "\n"}
+         END{print "simple:",s; print "block:",c}' bridge.swift
+
+**The 184/118 split is a syntactic proxy**, and E4 exists partly to test it. It
+asks whether a wrapper body contains a nested `{`, which is a good signal for
+"one construct-and-box call" and a poor one for "Go could express this". Treat
+184 as an upper bound on the easy set, never as a count of wrappers already
+known to be bindable.
+
+**Symbol existence for a specific API** (the E4 pre-check):
+
+    grep -o "_[$]s7SwiftUI[0-9A-Za-z_]*" $TBD | sort -u \
+      | while read s; do echo "${s#_} => $(echo ${s#_} | swift demangle -compact)"; done \
+      | grep 'YourType.init'
