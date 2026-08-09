@@ -754,6 +754,117 @@ func vstackChild(t *testing.T, extra []string, marker string) {
 	}
 }
 
+func TestForEach(t *testing.T) {
+	if os.Getenv("SWIFTUI_V2_FOREACH_CHILD") != "1" {
+		t.Skip("run by TestForEachOracle and TestForEachMutation")
+	}
+	wrong := os.Getenv("SWIFTUI_V2_FOREACH_WRONG") == "1"
+	onMain(t, func(t testT) {
+		o := openTextOracle(t)
+		dir := t.TempDir()
+		err := Run(func(a *App) error {
+			forEach, err := a.ForEach(2, func(index int64) *View {
+				text := fmt.Sprintf("F%02d", index)
+				if wrong && index == 1 {
+					text = "wrong"
+				}
+				v, err := a.Text(text)
+				if err != nil {
+					return nil
+				}
+				return v
+			})
+			if err != nil {
+				return err
+			}
+			direct, err := a.VStack(forEach)
+			if err != nil {
+				return err
+			}
+			directBox := o.call(t, o.box, uintptr(direct.pointer()))
+			defer o.releaseView(t, directBox)
+
+			bridgeChildren := make([]uintptr, 2)
+			for i := range bridgeChildren {
+				input := append([]byte(fmt.Sprintf("F%02d", i)), 0)
+				var p runtime.Pinner
+				p.Pin(unsafe.SliceData(input))
+				bridgeChildren[i] = o.call(t, o.text, uintptr(unsafe.Pointer(unsafe.SliceData(input))))
+				p.Unpin()
+				runtime.KeepAlive(input)
+				defer o.releaseView(t, bridgeChildren[i])
+			}
+			var p runtime.Pinner
+			p.Pin(&bridgeChildren[0])
+			bridge := o.call(t, o.vstack, uintptr(unsafe.Pointer(&bridgeChildren[0])), 2)
+			p.Unpin()
+			defer o.releaseView(t, bridge)
+			p.Pin(&bridgeChildren[0])
+			previous := o.call(t, o.vstack, uintptr(unsafe.Pointer(&bridgeChildren[0])), 1)
+			p.Unpin()
+			defer o.releaseView(t, previous)
+
+			bridgePNG := o.pngSize(t, bridge, filepath.Join(dir, "bridge.png"), 256)
+			if bytes.Equal(bridgePNG, o.pngSize(t, previous, filepath.Join(dir, "previous.png"), 256)) {
+				return errors.New("bridge cannot distinguish two and one ForEach children")
+			}
+			if !bytes.Equal(o.pngSize(t, directBox, filepath.Join(dir, "direct.png"), 256), bridgePNG) {
+				return errors.New("direct and bridge ForEach differ")
+			}
+			return nil
+		})
+		if err != nil {
+			if wrong {
+				fmt.Fprintf(os.Stderr, "swiftgo v2 ForEach wrong-content mutation active: %v\n", err)
+				os.Exit(1)
+			}
+			t.Fatal(err)
+		}
+		fmt.Fprintln(os.Stderr, "swiftgo v2 ForEach oracle active")
+		os.Exit(0)
+	})
+}
+
+func TestForEachOracle(t *testing.T) {
+	forEachChild(t, nil, "swiftgo v2 ForEach oracle active", false)
+}
+
+func TestForEachMutation(t *testing.T) {
+	forEachChild(t, []string{"SWIFTUI_V2_FOREACH_WRONG=1"}, "swiftgo v2 ForEach wrong-content mutation active", true)
+}
+
+func TestForEachDuplicateChild(t *testing.T) {
+	onMain(t, func(t testT) {
+		err := Run(func(a *App) error {
+			v, err := a.Text("duplicate")
+			if err != nil {
+				return err
+			}
+			_, err = a.ForEach(2, func(int64) *View { return v })
+			if err == nil || !strings.Contains(err.Error(), "duplicate ForEach child") {
+				return fmt.Errorf("ForEach duplicate child: %v", err)
+			}
+			return nil
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+	})
+}
+
+func forEachChild(t *testing.T, extra []string, marker string, wantFailure bool) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestForEach$", "-test.timeout=25s")
+	cmd.Env = append(os.Environ(), "SWIFTUI_V2_FOREACH_CHILD=1")
+	cmd.Env = append(cmd.Env, extra...)
+	out, err := cmd.CombinedOutput()
+	if (wantFailure && (err == nil || !bytes.Contains(out, []byte("direct and bridge ForEach differ")))) || (!wantFailure && err != nil) || !bytes.Contains(out, []byte(marker)) || ctx.Err() != nil {
+		t.Fatalf("ForEach child: %v: %s", err, out)
+	}
+}
+
 func TestHost(t *testing.T) {
 	if os.Getenv("SWIFTUI_V2_HOST_CHILD") != "1" {
 		t.Skip("run by TestHostOracle and TestHostMutation")
@@ -832,6 +943,80 @@ func TestHostMutation(t *testing.T) {
 func TestHostPNGMutation(t *testing.T) {
 	hostChild(t, []string{"SWIFTUI_V2_HOST_TRUNCATE=1"}, "swiftgo v2 Host PNG mutation active")
 }
+
+// TestBinding drives an App.Binding both ways through the exported
+// wrappedValue accessors and checks that two bindings stay independent. The
+// convention-level witnesses (indirect get through x8, indirect set through
+// x0, @isolated(any) context layout) are T22's; this is the API-level round
+// trip.
+func TestBinding(t *testing.T) {
+	if os.Getenv("SWIFTUI_V2_BINDING_CHILD") != "1" {
+		t.Skip("run by TestBindingOracle and TestBindingMutation")
+	}
+	onMain(t, func(t testT) {
+		err := Run(func(a *App) error {
+			b, err := a.Binding(4242)
+			if err != nil {
+				return err
+			}
+			// Positive control: the initial value survives one trip
+			// through the Swift getter before any setter is trusted.
+			if got, err := b.Value(); err != nil || got != 4242 {
+				return fmt.Errorf("binding initial value = %d, %v, want 4242", got, err)
+			}
+			second, err := a.Binding(1000)
+			if err != nil {
+				return err
+			}
+			set := int64(777)
+			if os.Getenv("SWIFTUI_V2_BINDING_WRONG") == "1" {
+				set = 999
+			}
+			if err := b.Set(set); err != nil {
+				return err
+			}
+			if got, err := b.Value(); err != nil || got != 777 {
+				return fmt.Errorf("binding value after set = %d, %v, want 777", got, err)
+			}
+			if got, err := second.Value(); err != nil || got != 1000 {
+				return fmt.Errorf("second binding cross-talk: %d, %v, want 1000", got, err)
+			}
+			if err := b.Close(); err != nil {
+				return err
+			}
+			if _, err := b.Value(); err == nil {
+				return errors.New("closed binding still readable")
+			}
+			return second.Close()
+		})
+		if err != nil {
+			if os.Getenv("SWIFTUI_V2_BINDING_WRONG") == "1" {
+				fmt.Fprintln(os.Stderr, "swiftgo v2 Binding wrong-value mutation active")
+				os.Exit(1)
+			}
+			t.Fatal(err)
+		}
+		fmt.Fprintln(os.Stderr, "swiftgo v2 Binding oracle active")
+		os.Exit(0)
+	})
+}
+
+func TestBindingOracle(t *testing.T) { bindingChild(t, nil, "swiftgo v2 Binding oracle active") }
+func TestBindingMutation(t *testing.T) {
+	bindingChild(t, []string{"SWIFTUI_V2_BINDING_WRONG=1"}, "swiftgo v2 Binding wrong-value mutation active")
+}
+func bindingChild(t *testing.T, extra []string, marker string) {
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestBinding$", "-test.timeout=25s")
+	cmd.Env = append(os.Environ(), "SWIFTUI_V2_BINDING_CHILD=1")
+	cmd.Env = append(cmd.Env, extra...)
+	out, err := cmd.CombinedOutput()
+	if (len(extra) == 0 && err != nil) || (len(extra) > 0 && err == nil) || !bytes.Contains(out, []byte(marker)) || ctx.Err() != nil {
+		t.Fatalf("Binding child: %v: %s", err, out)
+	}
+}
+
 func hostChild(t *testing.T, extra []string, marker string) {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()

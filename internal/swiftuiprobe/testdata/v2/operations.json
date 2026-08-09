@@ -103,5 +103,19 @@
     "evidence": "E4 semantic differential; T19 macOS 12 source availability",
     "oracle": "TestForegroundOracle",
     "mutation": "TestForegroundMutation"
+  },
+  {
+    "name": "Binding",
+    "go": "App.Binding(int64)",
+    "evidence": "T22 @isolated(any) convention witnesses; wrappedValue round trip",
+    "oracle": "TestBindingOracle",
+    "mutation": "TestBindingMutation"
+  },
+  {
+    "name": "ForEach",
+    "go": "App.ForEach(int64, func(int64) *View)",
+    "evidence": "T23 Range<Int> construction, ordinary closure context, and dynamic identity",
+    "oracle": "TestForEachOracle",
+    "mutation": "TestForEachMutation"
   }
 ]
