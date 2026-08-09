@@ -19,7 +19,7 @@ import (
 )
 
 type bridge struct {
-	box, empty, text, button, buttonCallback, oracleHostingView, padding, paddingEdge, opacity, offset, frame, aspect, shadow, foreground, disabled, bold, italic, blur, scale, rotation, monospacedDigit, vstack, conditionalVStack, release, render uintptr
+	box, empty, text, button, buttonCallback, oracleHostingView, identityNew, identityBreakNew, padding, paddingEdge, opacity, offset, frame, aspect, shadow, foreground, disabled, bold, italic, blur, scale, rotation, monospacedDigit, vstack, conditionalVStack, release, render uintptr
 }
 
 func openBridge(t *testing.T) bridge {
@@ -44,6 +44,8 @@ func openBridge(t *testing.T) bridge {
 		button:            lookup("SUIButton"),
 		buttonCallback:    lookup("SUISetButtonCallback"),
 		oracleHostingView: lookup("SUIOracleHostingView"),
+		identityNew:       lookup("SUIIdentityNew"),
+		identityBreakNew:  lookup("SUIIdentityBreakNew"),
 		padding:           lookup("SUIViewPadding"),
 		paddingEdge:       lookup("SUIViewPaddingEdge"),
 		opacity:           lookup("SUIViewOpacity"),
