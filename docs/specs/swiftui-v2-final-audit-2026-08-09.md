@@ -19,7 +19,7 @@ an ABI roadmap only.
 
 `swiftui.Supported` contains `Text`, `VStack`, three Host operations, and ten
 semantic `View` transforms. Unsupported operations are absent rather than
-stubs. The untracked planning file's earlier five-operation count is not a
+stubs. The planning file's earlier five-operation count is historical, not a
 shipped API inventory.
 
 ## Instrument audit

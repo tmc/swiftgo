@@ -21,7 +21,8 @@ not a failure.
 
 **Do not credit structural reachability as public API coverage.** 214 of 299 is
 a bound on what the ABI permits. The supported set is what
-`swiftui.Supported` lists, and today that is five operations.
+`swiftui.Supported` lists; at the time this plan was written, that was five
+operations.
 
 ---
 
