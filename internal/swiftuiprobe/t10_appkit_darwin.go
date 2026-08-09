@@ -8,6 +8,7 @@ package swiftuiprobe
 #import <AppKit/AppKit.h>
 #import <ApplicationServices/ApplicationServices.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 @interface SwiftGoT16EventPoster : NSObject {
     NSWindow *_window;
@@ -90,7 +91,12 @@ static void *swiftgo_t10_window_for_host(void *rawHost) {
     [window setContentView:host];
     [host setFrame:[[window contentView] bounds]];
     [window makeKeyAndOrderFront:nil];
-    [app activateIgnoringOtherApps:YES];
+    // Test windows must not take foreground focus from the developer. Direct
+    // NSEvent delivery targets this NSWindow without application activation;
+    // the rare diagnostic that needs a foreground app opts in explicitly.
+    if (getenv("SWIFTUI_TEST_ACTIVATE") != NULL) {
+        [app activateIgnoringOtherApps:YES];
+    }
     [host layoutSubtreeIfNeeded];
     [host displayIfNeeded];
     [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.3]];

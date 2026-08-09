@@ -37,6 +37,7 @@ func directTextAnyView(t testT, rt *swiftruntime.Runtime, input string) *swiftru
 	text := unsafe.Pointer(&buf[off])
 	var textPinner runtime.Pinner
 	textPinner.Pin(text)
+	defer textPinner.Unpin()
 	result, err := swiftcall.Invoke(textInit, 0, 0, []swiftcall.Arg{
 		swiftcall.Int(uintptr(s.CountAndFlags)),
 		swiftcall.Int(s.Object),
@@ -76,7 +77,6 @@ func directTextAnyView(t testT, rt *swiftruntime.Runtime, input string) *swiftru
 		t.Fatal("AnyView.init(Text) returned nil")
 	}
 	// AnyView.init's @in parameter consumes Text; it is not destroyed here.
-	textPinner.Unpin()
 	runtime.KeepAlive(buf)
 	any, err := swiftruntime.NewManagedValue(anyType)
 	if err != nil {

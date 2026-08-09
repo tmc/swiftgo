@@ -18,7 +18,7 @@ import (
 )
 
 type bridge struct {
-	box, empty, text, button, buttonCallback, oracleHostingView, identityNew, identityBreakNew, padding, paddingEdge, opacity, offset, frame, aspect, shadow, foreground, disabled, bold, italic, blur, scale, rotation, monospacedDigit, vstack, conditionalVStack, release, render uintptr
+	box, empty, text, button, buttonCallback, oracleHostingView, identityNew, identityBreakNew, identityForEachNew, padding, paddingEdge, opacity, offset, frame, aspect, shadow, foreground, disabled, bold, italic, blur, scale, rotation, monospacedDigit, vstack, conditionalVStack, release, render uintptr
 }
 
 func openBridge(t testT) bridge {
@@ -37,33 +37,34 @@ func openBridge(t testT) bridge {
 		return p
 	}
 	return bridge{
-		box:               lookup("SUIBoxAnyView"),
-		empty:             lookup("SUIEmptyView"),
-		text:              lookup("SUIText"),
-		button:            lookup("SUIButton"),
-		buttonCallback:    lookup("SUISetButtonCallback"),
-		oracleHostingView: lookup("SUIOracleHostingView"),
-		identityNew:       lookup("SUIIdentityNew"),
-		identityBreakNew:  lookup("SUIIdentityBreakNew"),
-		padding:           lookup("SUIViewPadding"),
-		paddingEdge:       lookup("SUIViewPaddingEdge"),
-		opacity:           lookup("SUIViewOpacity"),
-		offset:            lookup("SUIViewOffset"),
-		frame:             lookup("SUIViewFrame"),
-		aspect:            lookup("SUIViewAspectRatio"),
-		shadow:            lookup("SUIViewShadow"),
-		foreground:        lookup("SUIViewForegroundStyle"),
-		disabled:          lookup("SUIViewDisabled"),
-		bold:              lookup("SUIViewBold"),
-		italic:            lookup("SUIViewItalic"),
-		blur:              lookup("SUIViewBlur"),
-		scale:             lookup("SUIViewScaleEffect"),
-		rotation:          lookup("SUIViewRotationEffect"),
-		monospacedDigit:   lookup("SUIViewMonospacedDigit"),
-		vstack:            lookup("SUIVStack"),
-		conditionalVStack: lookup("SUIConditionalVStack"),
-		release:           lookup("SUIRelease"),
-		render:            lookup("SUIRenderPNG"),
+		box:                lookup("SUIBoxAnyView"),
+		empty:              lookup("SUIEmptyView"),
+		text:               lookup("SUIText"),
+		button:             lookup("SUIButton"),
+		buttonCallback:     lookup("SUISetButtonCallback"),
+		oracleHostingView:  lookup("SUIOracleHostingView"),
+		identityNew:        lookup("SUIIdentityNew"),
+		identityBreakNew:   lookup("SUIIdentityBreakNew"),
+		identityForEachNew: lookup("SUIIdentityForEachNew"),
+		padding:            lookup("SUIViewPadding"),
+		paddingEdge:        lookup("SUIViewPaddingEdge"),
+		opacity:            lookup("SUIViewOpacity"),
+		offset:             lookup("SUIViewOffset"),
+		frame:              lookup("SUIViewFrame"),
+		aspect:             lookup("SUIViewAspectRatio"),
+		shadow:             lookup("SUIViewShadow"),
+		foreground:         lookup("SUIViewForegroundStyle"),
+		disabled:           lookup("SUIViewDisabled"),
+		bold:               lookup("SUIViewBold"),
+		italic:             lookup("SUIViewItalic"),
+		blur:               lookup("SUIViewBlur"),
+		scale:              lookup("SUIViewScaleEffect"),
+		rotation:           lookup("SUIViewRotationEffect"),
+		monospacedDigit:    lookup("SUIViewMonospacedDigit"),
+		vstack:             lookup("SUIVStack"),
+		conditionalVStack:  lookup("SUIConditionalVStack"),
+		release:            lookup("SUIRelease"),
+		render:             lookup("SUIRenderPNG"),
 	}
 }
 

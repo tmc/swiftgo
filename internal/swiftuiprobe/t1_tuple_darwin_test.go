@@ -156,12 +156,12 @@ func t1StackMetadata(t testT, rt *swiftruntime.Runtime, content swiftruntime.Typ
 	arguments := [2]uintptr{content.Pointer(), contentWitness}
 	var pinner runtime.Pinner
 	pinner.Pin(&arguments[0])
+	defer pinner.Unpin()
 	result, err := swiftcall.Invoke(fn, 0, 0, []swiftcall.Arg{
 		swiftcall.Int(0),
 		swiftcall.Int(uintptr(unsafe.Pointer(&arguments[0]))),
 		swiftcall.Int(descriptor),
 	})
-	pinner.Unpin()
 	runtime.KeepAlive(arguments)
 	if err != nil || result.R1 == 0 {
 		return swiftruntime.Type{}, fmt.Errorf("swift_getGenericMetadata = %#x, %w", result.R1, err)
