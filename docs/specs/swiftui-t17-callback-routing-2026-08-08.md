@@ -6,7 +6,9 @@
 constructed `Button<Text>` values can hold distinct action function/context
 pairs. A stock AppKit `NSEvent` press reaches each independently after forced
 GC. Swapping their registrations makes the first action arrive at the second
-destination and goes RED at the routing assertion.
+destination and goes RED at the routing assertion. A separate mutation makes
+the second action write both destinations; the second cross-route assertion
+goes RED at its own check.
 
 The destinations are C sentinels, not Go closures. That is intentional: this
 measures the Swift closure ABI, context association, and Button invocation
@@ -21,7 +23,8 @@ Replacing the host root with `Text("retired")` changes the rendered host.
 The old accessible element still accepts a synthetic `NSEvent`, but it no
 longer invokes its action: the sentinel remains zero. The no-replacement
 mutation preserves the old render and makes the old action write its sentinel,
-then goes RED with its own marker.
+then goes RED with its own marker. This proves action retirement, not that the
+closure context was individually freed.
 
 ## Input control
 
@@ -31,10 +34,11 @@ written. This is the positive control required for an input negative.
 
 ## Scope
 
-This does not design callback identity or Go-closure lifetime for the public
-API. A Go entry trampoline and an App-scoped registry remain separate work.
-The result only removes the Swift-side multiple-closure and replacement
-retirement questions as unknowns.
+This test uses two separate hosted windows. It proves independent hosts route
+to independent destinations; it does not prove multiple Buttons in one view
+tree. That is the dynamic-composition question. This also does not design
+callback identity or Go-closure lifetime for the public API. A Go entry
+trampoline and an App-scoped registry remain separate work.
 
 ## Reproduction
 

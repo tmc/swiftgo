@@ -32,6 +32,9 @@ func TestT17CallbackRouting(t *testing.T) {
 
 		rt := openSwiftUI(t)
 		firstCallback, secondCallback := t17FirstCallbackAddress(), t17SecondCallbackAddress()
+		if os.Getenv("SWIFTUI_T17_CROSS_WRITE") == "1" {
+			secondCallback = t17SecondCrossCallbackAddress()
+		}
 		if os.Getenv("SWIFTUI_T17_SWAP") == "1" {
 			firstCallback, secondCallback = secondCallback, firstCallback
 		}
@@ -61,6 +64,9 @@ func TestT17CallbackRouting(t *testing.T) {
 		if got := t17SecondSentinel(); got != 2 {
 			t17RoutingFailure(t, "second", got, 2)
 		}
+		if got := t17FirstSentinel(); got != 1 {
+			t17RoutingFailure(t, "second cross-route", got, 1)
+		}
 		fmt.Fprintln(os.Stderr, "swiftgo T17 callback routing oracle active")
 		os.Exit(0)
 	})
@@ -69,6 +75,10 @@ func TestT17CallbackRouting(t *testing.T) {
 func t17RoutingFailure(t testT, button string, got, want uintptr) {
 	if os.Getenv("SWIFTUI_T17_SWAP") == "1" {
 		fmt.Fprintf(os.Stderr, "swiftgo T17 swapped-routing mutation active: %s got %d, want %d\n", button, got, want)
+		os.Exit(1)
+	}
+	if os.Getenv("SWIFTUI_T17_CROSS_WRITE") == "1" {
+		fmt.Fprintf(os.Stderr, "swiftgo T17 cross-route mutation active: %s got %d, want %d\n", button, got, want)
 		os.Exit(1)
 	}
 	t.Fatalf("%s callback sentinel = %d, want %d", button, got, want)
@@ -80,6 +90,10 @@ func TestT17CallbackRoutingOracle(t *testing.T) {
 
 func TestT17CallbackRoutingMutation(t *testing.T) {
 	t17RoutingChild(t, []string{"SWIFTUI_T17_SWAP=1"}, "swiftgo T17 swapped-routing mutation active: first got 0, want 1", true)
+}
+
+func TestT17CallbackCrossRouteMutation(t *testing.T) {
+	t17RoutingChild(t, []string{"SWIFTUI_T17_CROSS_WRITE=1"}, "swiftgo T17 cross-route mutation active: second cross-route got 99, want 1", true)
 }
 
 func TestT17CallbackRetirement(t *testing.T) {
