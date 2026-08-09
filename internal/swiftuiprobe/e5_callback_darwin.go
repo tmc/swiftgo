@@ -126,6 +126,15 @@ static uintptr_t swiftgo_t10_bad_button_callback_address(void) {
 }
 static void swiftgo_t10_reset_sentinel(void) { swiftgo_t10_sentinel = 0; }
 static uintptr_t swiftgo_t10_sentinel_value(void) { return swiftgo_t10_sentinel; }
+static uintptr_t swiftgo_t17_first_sentinel;
+static uintptr_t swiftgo_t17_second_sentinel;
+static void swiftgo_t17_first_callback(void) { swiftgo_t17_first_sentinel = 1; }
+static void swiftgo_t17_second_callback(void) { swiftgo_t17_second_sentinel = 2; }
+static uintptr_t swiftgo_t17_first_callback_address(void) { return (uintptr_t)swiftgo_t17_first_callback; }
+static uintptr_t swiftgo_t17_second_callback_address(void) { return (uintptr_t)swiftgo_t17_second_callback; }
+static void swiftgo_t17_reset_sentinels(void) { swiftgo_t17_first_sentinel = 0; swiftgo_t17_second_sentinel = 0; }
+static uintptr_t swiftgo_t17_first_sentinel_value(void) { return swiftgo_t17_first_sentinel; }
+static uintptr_t swiftgo_t17_second_sentinel_value(void) { return swiftgo_t17_second_sentinel; }
 */
 import "C"
 
@@ -182,3 +191,13 @@ func t10BadButtonCallbackAddress() uintptr {
 func t10ResetSentinel() { C.swiftgo_t10_reset_sentinel() }
 
 func t10Sentinel() uintptr { return uintptr(C.swiftgo_t10_sentinel_value()) }
+
+func t17FirstCallbackAddress() uintptr { return uintptr(C.swiftgo_t17_first_callback_address()) }
+
+func t17SecondCallbackAddress() uintptr { return uintptr(C.swiftgo_t17_second_callback_address()) }
+
+func t17ResetSentinels() { C.swiftgo_t17_reset_sentinels() }
+
+func t17FirstSentinel() uintptr { return uintptr(C.swiftgo_t17_first_sentinel_value()) }
+
+func t17SecondSentinel() uintptr { return uintptr(C.swiftgo_t17_second_sentinel_value()) }
