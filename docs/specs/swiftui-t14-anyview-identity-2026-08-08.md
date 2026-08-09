@@ -2,9 +2,9 @@
 
 ## Verdict
 
-**PROVED.** A persistent `NSHostingView<AnyView>` preserves the state of a
-same-typed stateful leaf when Go replaces `rootView` with a newly constructed
-`AnyView` containing that leaf.
+**PROVED for the root.** A persistent `NSHostingView<AnyView>` preserves the
+state of a same-typed stateful root leaf when Go replaces `rootView` with a
+newly constructed `AnyView` containing that leaf.
 
 The test fixture initializes an `AnyView` storage slot with a SwiftUI view
 whose `@State` value is assigned from a monotonically increasing counter. Go
@@ -15,19 +15,22 @@ the host through the existing deterministic AppKit bitmap-cache renderer.
 | --- | --- |
 | persistent host, same erased leaf | first and second PNG both 932 bytes |
 | fresh host, same erased leaf | 1044-byte PNG, different from persistent |
-| persistent host, different concrete erased leaf | different PNG; mutation RED |
+| persistent host, different concrete erased root leaf | different PNG; mutation RED |
 
 The fresh-host row is the discriminator control: without it, matching PNGs
 would not establish state continuity. The break row changes only the concrete
-leaf inside `AnyView`; the mutation exits with
+leaf type inside `AnyView`; both leaves render the same `identity-<serial>`
+text format, so the different image is a state reset rather than a label
+change. The mutation exits with
 `swiftgo T14 identity-break mutation active` only after observing the reset.
 
 ## Scope
 
-This establishes structural identity for the erase-first immediate-mode model.
-It does not attach Go-created `@State`, preserve identity across reordered
-dynamic children, or establish `Binding`. Gates 2 and 5 remain necessary; Gate
-5 may now test only dynamic child identity rather than root identity itself.
+This establishes root-level identity for the erase-first immediate-mode model.
+It does not establish identity for a leaf nested inside the folded
+`TupleView<(AnyView, AnyView)>` tree, attach Go-created `@State`, preserve
+identity across reordered dynamic children, or establish `Binding`. Gate 5
+retains the nested dynamic-child identity question.
 
 The Swift fixture is test-only, hand-owned, and compiled only with
 `SWIFTUI_ORACLE`. It is not a consumer artifact or a supported operation.
