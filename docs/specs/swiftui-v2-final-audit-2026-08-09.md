@@ -1,0 +1,86 @@
+# SwiftUI v2 final audit
+
+Audited 2026-08-09 after T14 through T20. This is a bounded delivery audit,
+not a claim of general SwiftUI compatibility. The public surface is the
+15-entry `swiftui.Supported` inventory; the 214/299 reachability figure remains
+an ABI roadmap only.
+
+## Gate results
+
+| gate | result | checked-in evidence |
+|---|---|---|
+| 1: root identity | PROVED, root-only | T14 same-root/fresh-host/break mutation |
+| 2: Binding reconnaissance | PROVED exported and thunk-free | T15 export and SIL record; no Binding API | 
+| 3: visible hosting | PROVED for transient window and in-process `NSEvent`; genuine input UNVERIFIED | T13 compositor/event witnesses; T16 same-window positive control |
+| 4: callback routing | PROVED for two separate hosts with C sentinels | T17 bidirectional routing and retirement mutations; no public Go callback API |
+| 5: composition | PROVED for nested static identity | T18 two-arm static-fold witness; dynamic/keyed identity remains open |
+| 6: bounded modifiers | PROVED for ten semantic transforms | T19 inventory, semantic bridge controls, and per-row mutations |
+| 7: artifacts and portability | artifact closure PROVED on the executed runtime; range and cgo removal UNVERIFIED | T20 consumer, SDK, availability, and symbol witnesses |
+
+`swiftui.Supported` contains `Text`, `VStack`, three Host operations, and ten
+semantic `View` transforms. Unsupported operations are absent rather than
+stubs. The untracked planning file's earlier five-operation count is not a
+shipped API inventory.
+
+## Instrument audit
+
+The acceptance tests were audited for a failure path, not merely their green
+result.
+
+| former blind spot | checked-in correction | witness |
+|---|---|---|
+| main-thread `Fatal` killed the event pump and looked like a timeout | both test packages transport failures back to the test goroutine | `TestOnMainFailureReportingMutation` fails fast |
+| T16 could treat an inactive Button as a WindowServer delivery negative | the same child/window receives a working `NSEvent` control | T16 mutation reports its own sentinel mismatch |
+| T17 checked cross-talk in only one direction | second press also asserts the first destination is unchanged | cross-write mutation reports `second cross-route` |
+| availability checked `Text.bold()` instead of the shipped `View` extension | fixture uses `AnyView`, compiler mutation lowers the macOS 13 annotation | both bold and italic diagnostics are required |
+| source spelling did not prove defaulted scale/frame declarations | SIL witness lists every production modifier and `Color.init` symbol | removing scale emits the missing-`scaleEffect` witness |
+| consumer mutation could have passed at another audit stage | child requires both the selected stage and its own error text | four isolated consumer stage mutations |
+
+This audit does not treat the cgo-disabled guard as a portability result.
+`TestCgoRequiredRefusal` proves that the current guard fires; it does not prove
+that a cgo-free foreign-call design is impossible.
+
+## Required checks
+
+The final run used:
+
+```
+go generate ./swiftui
+go test -count=1 ./...
+go test -count=1 -tags=swiftuioracle ./swiftui ./internal/swiftuiprobe
+go vet ./swiftui
+```
+
+The consumer artifact suite covers source, build trace, links, and loader trace
+with a separate mutation for every stage. The availability fixture and SIL
+symbol checks run under `swiftuioracle`.
+
+## Open boundaries
+
+These are intentionally not credited as supported behavior.
+
+1. Dynamic and keyed child identity remains unmeasured. `ForEach` is refused
+   on export and reabstraction grounds; a folded tree can create children but
+   has not proved identity through count changes, reorder, or keys.
+2. Two Buttons in one folded view tree have not been pressed by a valid
+   positive-control input path. T17 proves two separate hosts, not this shape.
+3. WindowServer-routed synthetic delivery and genuine physical input remain
+   UNVERIFIED. T16 proves only that this injected route did not dispatch while
+   a same-window in-process `NSEvent` did.
+4. Lower macOS and Swift-runtime ABI compatibility remains UNVERIFIED. The
+   executed SDK matrix used one macOS 26.6.1 runtime; source availability is a
+   conservative upper bound, not a measured runtime minimum.
+5. A cgo-free call path is UNVERIFIED and was not attempted. The current path
+   requires cgo by construction, but that does not rule out a separately proved
+   replacement.
+6. `Binding`, `@State` graph attachment, `ForEach`, visible-host lifetime, and
+   public event registration are absent from the API. Their individual
+   mechanisms or reconnaissance results do not graduate an API without their
+   remaining routing, ownership, or semantic witnesses.
+
+## Conclusion
+
+The bounded v2 delivery is complete: every gate has a measured verdict, public
+operations have operation-specific evidence, and unproved behavior is named
+and absent. Future work begins from the open-boundary list rather than from the
+214/299 reachability estimate.
