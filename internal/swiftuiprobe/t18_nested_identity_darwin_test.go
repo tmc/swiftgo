@@ -14,8 +14,8 @@ import (
 	"github.com/tmc/swiftgo/swiftruntime"
 )
 
-// TestT18NestedIdentity asks Gate 1's question at the actual v2 topology:
-// stateful AnyView leaves below an erased TupleView/VStack fold.
+// TestT18NestedIdentity asks Gate 1's question at the actual static v2
+// topology: stateful AnyView leaves below an erased TupleView/VStack fold.
 func TestT18NestedIdentity(t *testing.T) {
 	if os.Getenv("SWIFTUI_T18_CHILD") != "1" {
 		t.Skip("run by TestT18NestedIdentityOracle and TestT18NestedIdentityMutation")
