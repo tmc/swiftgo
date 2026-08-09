@@ -5,7 +5,7 @@
 **Artifact closure is PROVED on the executed configuration.** An external Go
 consumer builds with `GOWORK=off`, contains no source artifact of this project,
 links no project dylib, and loads stock SwiftUI and Swift runtime images. The
-consumer audit runs on macOS 26.6.1 and was rebuilt with both installed SDKs:
+consumer audit runs on the macOS 26.6.1 runtime and was rebuilt with both installed SDKs:
 macOS 26.2 (Xcode 26.3) and macOS 26.5 (Xcode 26.5).
 
 **Runtime range is UNVERIFIED.** The two SDK builds run on the same macOS 26.6.1
@@ -14,12 +14,13 @@ on a lower OS. T19's availability table is source declaration evidence, not a
 runtime compatibility promise. No macOS version below the executed runtime is
 supported by this evidence.
 
-**Removing cgo is REFUSED for the current call path.** Every outbound Swift
-call enters `runtime.cgocall`; the Go runtime disables that path in a
-`CGO_ENABLED=0` binary. `TestCgoRequiredRefusal` executes a cgo-disabled
-`swiftcall` test binary and requires the actionable `runtime.cgocall` refusal.
-Replacing it would require a new foreign-call entry design and its own ABI and
-ownership evidence. No such replacement was attempted, and no dependency or
+**Removing cgo is UNVERIFIED and was not attempted.** The current call path
+requires cgo by construction: every outbound Swift call enters
+`runtime.cgocall`, which the Go runtime disables in a cgo-disabled binary.
+`TestCgoRequiredRefusal` witnesses this project's own cgo-disabled guard; it
+does not establish a toolchain limit or prove that a different call path cannot
+avoid cgo. Replacing the current path would require a new foreign-call entry
+design and its own ABI and ownership evidence. No replacement, dependency, or
 artifact was added. cgo remains a build requirement, not a shipped dylib.
 
 ## Artifact audit

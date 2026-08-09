@@ -39,6 +39,10 @@ availability only. It does **not** establish that these exact `SwiftUICore`
 symbol spellings, their layouts, or this Go ABI work on macOS 10.15 through 25.
 Gate 7 owns that runtime range audit.
 
+Each reported version is a conservative source-availability upper bound: the
+fixture is accepted at or below that annotation, not a measured minimum at
+which the preceding OS release was shown to fail.
+
 This is deliberately a batch of ten. `disabled`, `blur`, `monospacedDigit`,
 and `aspectRatio` remain absent: E4 proved their ABI calls, but its fixed
 renderer could not distinguish their semantics. They do not satisfy this

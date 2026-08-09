@@ -138,6 +138,8 @@ cgo is required by the present call path. Every Swift call enters
 `runtime.cgocall`, which the Go runtime disables in a cgo-disabled binary.
 This is a toolchain requirement only: consumers still ship no Swift source,
 bridge dylib, or other artifact owned by this project.
+A cgo-free call path has not been attempted; the current guard is not evidence
+that no such path can exist.
 
 ## Graduation rule
 
