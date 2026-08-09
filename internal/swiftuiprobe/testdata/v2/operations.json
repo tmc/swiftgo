@@ -33,5 +33,75 @@
     "evidence": "persistent host PNG oracle",
     "oracle": "TestHostOracle",
     "mutation": "TestHostPNGMutation"
+  },
+  {
+    "name": "View.Opacity",
+    "go": "View.Opacity(float64)",
+    "evidence": "E4 semantic differential; T19 macOS 10.15 source availability",
+    "oracle": "TestOpacityOracle",
+    "mutation": "TestOpacityMutation"
+  },
+  {
+    "name": "View.Offset",
+    "go": "View.Offset(x, y float64)",
+    "evidence": "E4 semantic differential; T19 macOS 10.15 source availability",
+    "oracle": "TestOffsetOracle",
+    "mutation": "TestOffsetMutation"
+  },
+  {
+    "name": "View.Bold",
+    "go": "View.Bold()",
+    "evidence": "E4 semantic differential; T19 macOS 10.15 source availability",
+    "oracle": "TestBoldOracle",
+    "mutation": "TestBoldMutation"
+  },
+  {
+    "name": "View.Italic",
+    "go": "View.Italic()",
+    "evidence": "E4 semantic differential; T19 macOS 10.15 source availability",
+    "oracle": "TestItalicOracle",
+    "mutation": "TestItalicMutation"
+  },
+  {
+    "name": "View.Scale",
+    "go": "View.Scale(float64)",
+    "evidence": "E4 semantic differential; T19 macOS 10.15 source availability",
+    "oracle": "TestScaleOracle",
+    "mutation": "TestScaleMutation"
+  },
+  {
+    "name": "View.Rotate",
+    "go": "View.Rotate(float64)",
+    "evidence": "E4 semantic differential; T19 macOS 10.15 source availability",
+    "oracle": "TestRotateOracle",
+    "mutation": "TestRotateMutation"
+  },
+  {
+    "name": "View.Frame",
+    "go": "View.Frame(width, height float64)",
+    "evidence": "E4 semantic differential; T19 macOS 10.15 source availability",
+    "oracle": "TestFrameOracle",
+    "mutation": "TestFrameMutation"
+  },
+  {
+    "name": "View.Padding",
+    "go": "View.Padding(float64)",
+    "evidence": "E4 semantic differential; T19 macOS 10.15 source availability",
+    "oracle": "TestPaddingOracle",
+    "mutation": "TestPaddingMutation"
+  },
+  {
+    "name": "View.Shadow",
+    "go": "View.Shadow(radius, x, y float64)",
+    "evidence": "E4 semantic differential; T19 macOS 10.15 source availability",
+    "oracle": "TestShadowOracle",
+    "mutation": "TestShadowMutation"
+  },
+  {
+    "name": "View.Foreground",
+    "go": "View.Foreground(red, green, blue, opacity float64)",
+    "evidence": "E4 semantic differential; T19 macOS 14 source availability",
+    "oracle": "TestForegroundOracle",
+    "mutation": "TestForegroundMutation"
   }
 ]

@@ -86,6 +86,13 @@ a direct/bridge differential:
 | Go slice to `VStack` | the same balanced fold | T9 odd and 11-child oracle |
 | `App.Host`, `Host.Replace` | persistent `NSHostingView<AnyView>` | state-host render oracle and same-root RED mutation |
 | `Host.Snapshot(io.Writer)` | `NSBitmapImageRep` and `cacheDisplayInRect:` | state-host PNG oracle |
+| `View.Opacity(float64)` | `View.opacity(_:)` | E4/T19 differential and mutation |
+| `View.Offset(x, y float64)` | `View.offset(x:y:)` | E4/T19 differential and mutation |
+| `View.Bold()`, `View.Italic()` | `View.bold()`, `View.italic()` | E4/T19 differential and mutation |
+| `View.Scale(float64)`, `View.Rotate(float64)` | center-anchored scale and rotation | E4/T19 differential and mutation |
+| `View.Frame(width, height float64)`, `View.Padding(float64)` | centered frame and all-edge padding | E4/T19 differential and mutation |
+| `View.Shadow(radius, x, y float64)` | red shadow | E4/T19 differential and mutation |
+| `View.Foreground(red, green, blue, opacity float64)` | sRGB foreground color | E4/T19 differential and mutation; macOS 14 source availability |
 
 There is no `Button`, `OnAppear`, `ForEach`, `State`, `Binding`, or callback
 registration API in this initial surface. T10 proves direct action invocation

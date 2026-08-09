@@ -139,7 +139,10 @@ func TestOnMainFailureReportingMutation(t *testing.T) {
 	}
 }
 
-type textOracle struct{ box, text, vstack, release, render uintptr }
+type textOracle struct {
+	box, text, vstack, release, render                                                 uintptr
+	opacity, offset, bold, italic, scale, rotation, frame, padding, shadow, foreground uintptr
+}
 
 func openTextOracle(t testT) textOracle {
 	t.Helper()
@@ -155,7 +158,12 @@ func openTextOracle(t testT) textOracle {
 		}
 		return p
 	}
-	return textOracle{lookup("SUIBoxAnyView"), lookup("SUIText"), lookup("SUIVStack"), lookup("SUIRelease"), lookup("SUIRenderPNG")}
+	return textOracle{
+		box: lookup("SUIBoxAnyView"), text: lookup("SUIText"), vstack: lookup("SUIVStack"), release: lookup("SUIRelease"), render: lookup("SUIRenderPNG"),
+		opacity: lookup("SUIViewOpacity"), offset: lookup("SUIViewOffset"), bold: lookup("SUIViewBold"), italic: lookup("SUIViewItalic"),
+		scale: lookup("SUIViewScaleEffect"), rotation: lookup("SUIViewRotationEffect"), frame: lookup("SUIViewFrame"), padding: lookup("SUIViewPaddingEdge"),
+		shadow: lookup("SUIViewShadow"), foreground: lookup("SUIViewForegroundStyle"),
+	}
 }
 
 func (o textOracle) call(t testT, fn uintptr, args ...uintptr) uintptr {
@@ -176,6 +184,55 @@ func (o textOracle) releaseView(t testT, view uintptr) {
 	if _, err := swiftcall.Invoke(o.release, 0, 0, []swiftcall.Arg{swiftcall.Int(view)}); err != nil {
 		t.Fatalf("SUIRelease: %v", err)
 	}
+}
+
+func (o textOracle) view(t testT, name string, fn uintptr, args ...swiftcall.Arg) uintptr {
+	t.Helper()
+	r, err := swiftcall.Invoke(fn, 0, 0, args)
+	if err != nil || r.R1 == 0 {
+		t.Fatalf("%s: %#x, %v", name, r.R1, err)
+	}
+	return r.R1
+}
+
+func (o textOracle) opacityView(t testT, view uintptr, opacity float64) uintptr {
+	return o.view(t, "SUIViewOpacity", o.opacity, swiftcall.Int(view), swiftcall.Float(math.Float64bits(opacity)))
+}
+
+func (o textOracle) offsetView(t testT, view uintptr, x, y float64) uintptr {
+	return o.view(t, "SUIViewOffset", o.offset, swiftcall.Int(view), swiftcall.Float(math.Float64bits(x)), swiftcall.Float(math.Float64bits(y)))
+}
+
+func (o textOracle) boldView(t testT, view uintptr) uintptr {
+	return o.view(t, "SUIViewBold", o.bold, swiftcall.Int(view))
+}
+
+func (o textOracle) italicView(t testT, view uintptr) uintptr {
+	return o.view(t, "SUIViewItalic", o.italic, swiftcall.Int(view))
+}
+
+func (o textOracle) scaledView(t testT, view uintptr, scale float64) uintptr {
+	return o.view(t, "SUIViewScaleEffect", o.scale, swiftcall.Int(view), swiftcall.Float(math.Float64bits(scale)))
+}
+
+func (o textOracle) rotatedView(t testT, view uintptr, degrees float64) uintptr {
+	return o.view(t, "SUIViewRotationEffect", o.rotation, swiftcall.Int(view), swiftcall.Float(math.Float64bits(degrees)))
+}
+
+func (o textOracle) framedView(t testT, view uintptr, width, height float64) uintptr {
+	return o.view(t, "SUIViewFrame", o.frame, swiftcall.Int(view), swiftcall.Float(math.Float64bits(width)), swiftcall.Float(math.Float64bits(height)))
+}
+
+func (o textOracle) paddedEdgeView(t testT, view uintptr, edges int, amount float64) uintptr {
+	return o.view(t, "SUIViewPaddingEdge", o.padding, swiftcall.Int(view), swiftcall.Int(uintptr(edges)), swiftcall.Float(math.Float64bits(amount)))
+}
+
+func (o textOracle) shadowView(t testT, view uintptr) uintptr {
+	return o.view(t, "SUIViewShadow", o.shadow, swiftcall.Int(view), swiftcall.Float(math.Float64bits(1)), swiftcall.Float(0), swiftcall.Float(0), swiftcall.Float(math.Float64bits(1)), swiftcall.Float(math.Float64bits(3)), swiftcall.Float(math.Float64bits(1)), swiftcall.Float(math.Float64bits(1)))
+}
+
+func (o textOracle) foregroundView(t testT, view uintptr) uintptr {
+	return o.view(t, "SUIViewForegroundStyle", o.foreground, swiftcall.Int(view), swiftcall.Float(math.Float64bits(1)), swiftcall.Float(0), swiftcall.Float(0), swiftcall.Float(math.Float64bits(1)))
 }
 
 func (o textOracle) png(t testT, view uintptr, path string) []byte {
@@ -299,6 +356,226 @@ func TestTextMutation(t *testing.T) {
 	if err == nil || !bytes.Contains(out, []byte("swiftgo v2 Text wrong-string mutation active")) || ctx.Err() != nil {
 		t.Fatalf("Text mutation: %v: %s", err, out)
 	}
+}
+
+type modifierCase struct {
+	name   string
+	direct func(*View, bool) (*View, error)
+	bridge func(testT, textOracle, uintptr) uintptr
+}
+
+var modifierCases = map[string]modifierCase{
+	"Opacity": {
+		name: "Opacity",
+		direct: func(v *View, wrong bool) (*View, error) {
+			if wrong {
+				return v.Opacity(0.1)
+			}
+			return v.Opacity(0.5)
+		},
+		bridge: func(t testT, o textOracle, v uintptr) uintptr { return o.opacityView(t, v, 0.5) },
+	},
+	"Offset": {
+		name: "Offset",
+		direct: func(v *View, wrong bool) (*View, error) {
+			if wrong {
+				return v.Offset(7, 0)
+			}
+			return v.Offset(2, 0)
+		},
+		bridge: func(t testT, o textOracle, v uintptr) uintptr { return o.offsetView(t, v, 2, 0) },
+	},
+	"Bold": {
+		name: "Bold",
+		direct: func(v *View, wrong bool) (*View, error) {
+			if wrong {
+				return v.Italic()
+			}
+			return v.Bold()
+		},
+		bridge: func(t testT, o textOracle, v uintptr) uintptr { return o.boldView(t, v) },
+	},
+	"Italic": {
+		name: "Italic",
+		direct: func(v *View, wrong bool) (*View, error) {
+			if wrong {
+				return v.Bold()
+			}
+			return v.Italic()
+		},
+		bridge: func(t testT, o textOracle, v uintptr) uintptr { return o.italicView(t, v) },
+	},
+	"Scale": {
+		name: "Scale",
+		direct: func(v *View, wrong bool) (*View, error) {
+			if wrong {
+				return v.Scale(2)
+			}
+			return v.Scale(1.5)
+		},
+		bridge: func(t testT, o textOracle, v uintptr) uintptr { return o.scaledView(t, v, 1.5) },
+	},
+	"Rotate": {
+		name: "Rotate",
+		direct: func(v *View, wrong bool) (*View, error) {
+			if wrong {
+				return v.Rotate(30)
+			}
+			return v.Rotate(45)
+		},
+		bridge: func(t testT, o textOracle, v uintptr) uintptr { return o.rotatedView(t, v, 45) },
+	},
+	"Frame": {
+		name: "Frame",
+		direct: func(v *View, wrong bool) (*View, error) {
+			if wrong {
+				return v.Frame(32, 32)
+			}
+			return v.Frame(24, 24)
+		},
+		bridge: func(t testT, o textOracle, v uintptr) uintptr { return o.framedView(t, v, 24, 24) },
+	},
+	"Padding": {
+		name: "Padding",
+		direct: func(v *View, wrong bool) (*View, error) {
+			if wrong {
+				return v.Padding(8)
+			}
+			return v.Padding(4)
+		},
+		bridge: func(t testT, o textOracle, v uintptr) uintptr { return o.paddedEdgeView(t, v, 15, 4) },
+	},
+	"Shadow": {
+		name: "Shadow",
+		direct: func(v *View, wrong bool) (*View, error) {
+			if wrong {
+				return v.Shadow(7, 1, 1)
+			}
+			return v.Shadow(3, 1, 1)
+		},
+		bridge: func(t testT, o textOracle, v uintptr) uintptr { return o.shadowView(t, v) },
+	},
+	"Foreground": {
+		name: "Foreground",
+		direct: func(v *View, wrong bool) (*View, error) {
+			if wrong {
+				return v.Foreground(0, 0, 1, 1)
+			}
+			return v.Foreground(1, 0, 0, 1)
+		},
+		bridge: func(t testT, o textOracle, v uintptr) uintptr { return o.foregroundView(t, v) },
+	},
+}
+
+func TestModifier(t *testing.T) {
+	if os.Getenv("SWIFTUI_V2_MODIFIER_CHILD") != "1" {
+		t.Skip("run by modifier oracles and mutations")
+	}
+	name := os.Getenv("SWIFTUI_V2_MODIFIER")
+	m, ok := modifierCases[name]
+	if !ok {
+		t.Fatalf("unknown modifier %q", name)
+	}
+	wrong := os.Getenv("SWIFTUI_V2_MODIFIER_WRONG") == "1"
+	onMain(t, func(t testT) {
+		o := openTextOracle(t)
+		dir := t.TempDir()
+		err := Run(func(a *App) error {
+			v, err := a.Text("x")
+			if err != nil {
+				return err
+			}
+			direct, err := m.direct(v, wrong)
+			if err != nil {
+				return err
+			}
+			directBox := o.call(t, o.box, uintptr(direct.pointer()))
+			defer o.releaseView(t, directBox)
+			input := []byte{'x', 0}
+			var p runtime.Pinner
+			p.Pin(unsafe.SliceData(input))
+			bridgeText := o.call(t, o.text, uintptr(unsafe.Pointer(unsafe.SliceData(input))))
+			plain := o.call(t, o.text, uintptr(unsafe.Pointer(unsafe.SliceData(input))))
+			p.Unpin()
+			runtime.KeepAlive(input)
+			defer o.releaseView(t, bridgeText)
+			bridge := m.bridge(t, o, bridgeText)
+			defer o.releaseView(t, bridge)
+			defer o.releaseView(t, plain)
+			blankInput := []byte{0}
+			p.Pin(unsafe.SliceData(blankInput))
+			blank := o.call(t, o.text, uintptr(unsafe.Pointer(unsafe.SliceData(blankInput))))
+			p.Unpin()
+			runtime.KeepAlive(blankInput)
+			defer o.releaseView(t, blank)
+			directPNG := o.png(t, directBox, filepath.Join(dir, "direct.png"))
+			bridgePNG := o.png(t, bridge, filepath.Join(dir, "bridge.png"))
+			plainPNG := o.png(t, plain, filepath.Join(dir, "plain.png"))
+			blankPNG := o.png(t, blank, filepath.Join(dir, "blank.png"))
+			if bytes.Equal(bridgePNG, plainPNG) {
+				return fmt.Errorf("%s bridge control did not change rendering", m.name)
+			}
+			if !bytes.Equal(directPNG, bridgePNG) {
+				return fmt.Errorf("direct and bridge %s differ", m.name)
+			}
+			if bytes.Equal(directPNG, blankPNG) {
+				return fmt.Errorf("%s rendered blank canvas", m.name)
+			}
+			return nil
+		})
+		marker := "swiftgo v2 " + m.name + " oracle active"
+		if wrong {
+			marker = "swiftgo v2 " + m.name + " wrong mutation active"
+		}
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "%s: %v\n", marker, err)
+			os.Exit(1)
+		}
+		fmt.Fprintln(os.Stderr, marker)
+		os.Exit(0)
+	})
+}
+
+func modifierChild(t *testing.T, name string, wrong bool) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestModifier$", "-test.timeout=15s")
+	cmd.Env = append(os.Environ(), "SWIFTUI_V2_MODIFIER_CHILD=1", "SWIFTUI_V2_MODIFIER="+name)
+	if wrong {
+		cmd.Env = append(cmd.Env, "SWIFTUI_V2_MODIFIER_WRONG=1")
+	}
+	out, err := cmd.CombinedOutput()
+	marker := "swiftgo v2 " + name + " oracle active"
+	if wrong {
+		marker = "swiftgo v2 " + name + " wrong mutation active"
+	}
+	if (wrong && !bytes.Contains(out, []byte("direct and bridge "+name+" differ"))) || (wrong && err == nil) || (!wrong && err != nil) || !bytes.Contains(out, []byte(marker)) || ctx.Err() != nil {
+		t.Fatalf("%s child: %v: %s", name, err, out)
+	}
+}
+
+func TestOpacityOracle(t *testing.T)    { modifierChild(t, "Opacity", false) }
+func TestOpacityMutation(t *testing.T)  { modifierChild(t, "Opacity", true) }
+func TestOffsetOracle(t *testing.T)     { modifierChild(t, "Offset", false) }
+func TestOffsetMutation(t *testing.T)   { modifierChild(t, "Offset", true) }
+func TestBoldOracle(t *testing.T)       { modifierChild(t, "Bold", false) }
+func TestBoldMutation(t *testing.T)     { modifierChild(t, "Bold", true) }
+func TestItalicOracle(t *testing.T)     { modifierChild(t, "Italic", false) }
+func TestItalicMutation(t *testing.T)   { modifierChild(t, "Italic", true) }
+func TestScaleOracle(t *testing.T)      { modifierChild(t, "Scale", false) }
+func TestScaleMutation(t *testing.T)    { modifierChild(t, "Scale", true) }
+func TestRotateOracle(t *testing.T)     { modifierChild(t, "Rotate", false) }
+func TestRotateMutation(t *testing.T)   { modifierChild(t, "Rotate", true) }
+func TestFrameOracle(t *testing.T)      { modifierChild(t, "Frame", false) }
+func TestFrameMutation(t *testing.T)    { modifierChild(t, "Frame", true) }
+func TestPaddingOracle(t *testing.T)    { modifierChild(t, "Padding", false) }
+func TestPaddingMutation(t *testing.T)  { modifierChild(t, "Padding", true) }
+func TestShadowOracle(t *testing.T)     { modifierChild(t, "Shadow", false) }
+func TestShadowMutation(t *testing.T)   { modifierChild(t, "Shadow", true) }
+func TestForegroundOracle(t *testing.T) { modifierChild(t, "Foreground", false) }
+func TestForegroundMutation(t *testing.T) {
+	modifierChild(t, "Foreground", true)
 }
 
 func TestVStack(t *testing.T) {

@@ -1,0 +1,51 @@
+# SwiftUI T19: bounded modifier graduation
+
+## Verdict
+
+**PROVED on macOS 26.6.1 with the macOS 26.5 SDK.** This gate graduates ten
+semantic `View` transforms: `Opacity`, `Offset`, `Bold`, `Italic`, `Scale`,
+`Rotate`, `Frame`, `Padding`, `Shadow`, and `Foreground`.
+
+Each operation is a consuming `*View` method. The direct path constructs the
+opaque result, erases it to `AnyView`, and byte-matches the bridge reference.
+Before that comparison, the bridge result is required to differ from plain
+`Text`; each checked-in wrong-argument mutation then fails at its own
+`direct and bridge <operation> differ` assertion.
+
+| operation | pristine census export | source availability | oracle | mutation |
+|---|---|---|---|---|
+| `Opacity` | `$s7SwiftUI4ViewPAAE7opacityyQrSdF` | SwiftUI public API, macOS 10.15 | `TestOpacityOracle` | `TestOpacityMutation` |
+| `Offset` | `$s7SwiftUI4ViewPAAE6offset1x1yQr12CoreGraphics7CGFloatV_AItF` | SwiftUI public API, macOS 10.15 | `TestOffsetOracle` | `TestOffsetMutation` |
+| `Bold` | `$s7SwiftUI4ViewPAAE4boldyQrSbF` | SwiftUI public API, macOS 10.15 | `TestBoldOracle` | `TestBoldMutation` |
+| `Italic` | `$s7SwiftUI4ViewPAAE6italicyQrSbF` | SwiftUI public API, macOS 10.15 | `TestItalicOracle` | `TestItalicMutation` |
+| `Scale` | `$s7SwiftUI4ViewPAAE11scaleEffect_6anchorQr12CoreGraphics7CGFloatV_AA9UnitPointVtF` | SwiftUI public API, macOS 10.15 | `TestScaleOracle` | `TestScaleMutation` |
+| `Rotate` | `$s7SwiftUI4ViewPAAE14rotationEffect_6anchorQrAA5AngleV_AA9UnitPointVtF` | SwiftUI public API, macOS 10.15 | `TestRotateOracle` | `TestRotateMutation` |
+| `Frame` | `$s7SwiftUI4ViewPAAE5frame5width6height9alignmentQr12CoreGraphics7CGFloatVSg_AkA9AlignmentVtF` | SwiftUI public API, macOS 10.15 | `TestFrameOracle` | `TestFrameMutation` |
+| `Padding` | `$s7SwiftUI4ViewPAAE7paddingyQrAA4EdgeO3SetV_12CoreGraphics7CGFloatVSgtF` | SwiftUI public API, macOS 10.15 | `TestPaddingOracle` | `TestPaddingMutation` |
+| `Shadow` | `$s7SwiftUI4ViewPAAE6shadow5color6radius1x1yQrAA5ColorV_12CoreGraphics7CGFloatVA2MtF` | SwiftUI public API, macOS 10.15 | `TestShadowOracle` | `TestShadowMutation` |
+| `Foreground` | `$s7SwiftUI4ViewPAAE15foregroundStyleyQrqd__AA05ShapeE0Rd__lF` | SwiftUI public API, macOS 14 | `TestForegroundOracle` | `TestForegroundMutation` |
+
+The export column is copied from the pristine 181-row census recorded in E4.
+The SDK interfaces annotate the first nine public `View` APIs for macOS 10.15;
+`foregroundStyle` is macOS 14. A Swift typecheck at
+`-target arm64-apple-macosx10.15` accepts the first nine source forms and
+accepts `foregroundStyle` when its enclosing declaration is macOS 14. That
+establishes source availability only. It does **not** establish that these
+exact `SwiftUICore` symbol spellings, their layouts, or this Go ABI work on
+macOS 10.15 through 25. Gate 7 owns that runtime range audit.
+
+This is deliberately a batch of ten. `disabled`, `blur`, `monospacedDigit`,
+and `aspectRatio` remain absent: E4 proved their ABI calls, but its fixed
+renderer could not distinguish their semantics. They do not satisfy this
+gate's semantic-control requirement.
+
+## Reproduction
+
+```
+go test -count=1 -tags=swiftuioracle \
+  -run '^(TestOpacity|TestOffset|TestBold|TestItalic|TestScale|TestRotate|TestFrame|TestPadding|TestShadow|TestForeground)' \
+  ./swiftui
+```
+
+For source availability, typecheck the same modifier forms against the macOS
+10.15 deployment target. Runtime compatibility remains unproved until Gate 7.

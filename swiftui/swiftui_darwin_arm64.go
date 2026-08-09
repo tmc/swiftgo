@@ -5,6 +5,7 @@ package swiftui
 import (
 	"errors"
 	"fmt"
+	"math"
 	"runtime"
 	"unsafe"
 
@@ -266,6 +267,234 @@ func (a *App) vstackType(content swiftruntime.Type, witness uintptr) (swiftrunti
 }
 
 func (a *App) consume(v *View) { delete(a.views, v); v.value.Discard(); v.value = nil }
+
+// Opacity consumes v and returns v with opacity applied.
+func (v *View) Opacity(opacity float64) (*View, error) {
+	return v.modify("opacity", "$s7SwiftUI4ViewPAAE7opacityyQrSdF", "$s7SwiftUI4ViewPAAE7opacityyQrSdFQOMQ", false, nil, swiftcall.Float(math.Float64bits(opacity)))
+}
+
+// Offset consumes v and returns v offset by x and y points.
+func (v *View) Offset(x, y float64) (*View, error) {
+	return v.modify("offset", "$s7SwiftUI4ViewPAAE6offset1x1yQr12CoreGraphics7CGFloatV_AItF", "$s7SwiftUI4ViewPAAE6offset1x1yQr12CoreGraphics7CGFloatV_AItFQOMQ", false, nil, swiftcall.Float(math.Float64bits(x)), swiftcall.Float(math.Float64bits(y)))
+}
+
+// Bold consumes v and returns v with a bold font weight.
+func (v *View) Bold() (*View, error) {
+	return v.modify("bold", "$s7SwiftUI4ViewPAAE4boldyQrSbF", "$s7SwiftUI4ViewPAAE4boldyQrSbFQOMQ", true, nil, swiftcall.Int(1))
+}
+
+// Italic consumes v and returns v with an italic font.
+func (v *View) Italic() (*View, error) {
+	return v.modify("italic", "$s7SwiftUI4ViewPAAE6italicyQrSbF", "$s7SwiftUI4ViewPAAE6italicyQrSbFQOMQ", true, nil, swiftcall.Int(1))
+}
+
+// Scale consumes v and returns v scaled about its center.
+func (v *View) Scale(scale float64) (*View, error) {
+	if v == nil || v.app == nil || v.value == nil {
+		return nil, errors.New("swiftui: invalid view")
+	}
+	center, err := v.app.rt.Symbol("$s7SwiftUI9UnitPointV6centerACvgZ")
+	if err != nil {
+		return nil, err
+	}
+	p, err := swiftcall.Invoke(center, 0, 0, nil)
+	if err != nil {
+		return nil, fmt.Errorf("UnitPoint.center: %w", err)
+	}
+	return v.modify("scaleEffect", "$s7SwiftUI4ViewPAAE11scaleEffect_6anchorQr12CoreGraphics7CGFloatV_AA9UnitPointVtF", "$s7SwiftUI4ViewPAAE11scaleEffect_6anchorQr12CoreGraphics7CGFloatV_AA9UnitPointVtFQOMQ", false, nil, swiftcall.Float(math.Float64bits(scale)), swiftcall.Float(uint64(p.F[0][0])), swiftcall.Float(uint64(p.F[1][0])))
+}
+
+// Rotate consumes v and returns v rotated by degrees about its center.
+func (v *View) Rotate(degrees float64) (*View, error) {
+	if v == nil || v.app == nil || v.value == nil {
+		return nil, errors.New("swiftui: invalid view")
+	}
+	angle, err := v.app.rt.Symbol("$s7SwiftUI5AngleV7degreesyACSdFZ")
+	if err != nil {
+		return nil, err
+	}
+	a, err := swiftcall.Invoke(angle, 0, 0, []swiftcall.Arg{swiftcall.Float(math.Float64bits(degrees))})
+	if err != nil {
+		return nil, fmt.Errorf("Angle.degrees: %w", err)
+	}
+	center, err := v.app.rt.Symbol("$s7SwiftUI9UnitPointV6centerACvgZ")
+	if err != nil {
+		return nil, err
+	}
+	p, err := swiftcall.Invoke(center, 0, 0, nil)
+	if err != nil {
+		return nil, fmt.Errorf("UnitPoint.center: %w", err)
+	}
+	return v.modify("rotationEffect", "$s7SwiftUI4ViewPAAE14rotationEffect_6anchorQrAA5AngleV_AA9UnitPointVtF", "$s7SwiftUI4ViewPAAE14rotationEffect_6anchorQrAA5AngleV_AA9UnitPointVtFQOMQ", false, nil, swiftcall.Float(uint64(a.F[0][0])), swiftcall.Float(uint64(p.F[0][0])), swiftcall.Float(uint64(p.F[1][0])))
+}
+
+// Frame consumes v and returns v in a centered frame of width and height.
+func (v *View) Frame(width, height float64) (*View, error) {
+	if v == nil || v.app == nil || v.value == nil {
+		return nil, errors.New("swiftui: invalid view")
+	}
+	center, err := v.app.rt.Symbol("$s7SwiftUI9AlignmentV6centerACvgZ")
+	if err != nil {
+		return nil, err
+	}
+	a, err := swiftcall.Invoke(center, 0, 0, nil)
+	if err != nil {
+		return nil, fmt.Errorf("Alignment.center: %w", err)
+	}
+	return v.modify("frame", "$s7SwiftUI4ViewPAAE5frame5width6height9alignmentQr12CoreGraphics7CGFloatVSg_AkA9AlignmentVtF", "$s7SwiftUI4ViewPAAE5frame5width6height9alignmentQr12CoreGraphics7CGFloatVSg_AkA9AlignmentVtFQOMQ", true, nil, swiftcall.Int(uintptr(math.Float64bits(width))), swiftcall.Int(0), swiftcall.Int(uintptr(math.Float64bits(height))), swiftcall.Int(0), swiftcall.Int(a.R1), swiftcall.Int(a.R2))
+}
+
+// Padding consumes v and returns v padded on all edges by length points.
+func (v *View) Padding(length float64) (*View, error) {
+	if v == nil || v.app == nil || v.value == nil {
+		return nil, errors.New("swiftui: invalid view")
+	}
+	init, err := v.app.rt.Symbol("$s7SwiftUI4EdgeO3SetV8rawValueAEs4Int8V_tcfC")
+	if err != nil {
+		return nil, err
+	}
+	edges, err := swiftcall.Invoke(init, 0, 0, []swiftcall.Arg{swiftcall.Int(15)})
+	if err != nil {
+		return nil, fmt.Errorf("Edge.Set.init(rawValue:): %w", err)
+	}
+	return v.modify("padding", "$s7SwiftUI4ViewPAAE7paddingyQrAA4EdgeO3SetV_12CoreGraphics7CGFloatVSgtF", "$s7SwiftUI4ViewPAAE7paddingyQrAA4EdgeO3SetV_12CoreGraphics7CGFloatVSgtFQOMQ", true, nil, swiftcall.Int(edges.R1), swiftcall.Int(uintptr(math.Float64bits(length))), swiftcall.Int(0))
+}
+
+// Shadow consumes v and returns v with a red shadow.
+func (v *View) Shadow(radius, x, y float64) (*View, error) {
+	color, err := v.color(1, 0, 0, 1)
+	if err != nil {
+		return nil, err
+	}
+	defer color.Destroy()
+	return v.modify("shadow", "$s7SwiftUI4ViewPAAE6shadow5color6radius1x1yQrAA5ColorV_12CoreGraphics7CGFloatVA2MtF", "$s7SwiftUI4ViewPAAE6shadow5color6radius1x1yQrAA5ColorV_12CoreGraphics7CGFloatVA2MtFQOMQ", true, nil, swiftcall.Int(*(*uintptr)(color.Pointer())), swiftcall.Float(math.Float64bits(radius)), swiftcall.Float(math.Float64bits(x)), swiftcall.Float(math.Float64bits(y)))
+}
+
+// Foreground consumes v and returns v with an sRGB foreground color.
+func (v *View) Foreground(red, green, blue, opacity float64) (*View, error) {
+	color, err := v.color(red, green, blue, opacity)
+	if err != nil {
+		return nil, err
+	}
+	defer color.Destroy()
+	shape, err := v.app.rt.ProtocolBySymbol("$s7SwiftUI10ShapeStyleMp")
+	if err != nil {
+		return nil, err
+	}
+	colorType, err := v.app.rt.TypeByMangledName("7SwiftUI5ColorV")
+	if err != nil {
+		return nil, err
+	}
+	colorWitness, ok := colorType.Conformance(shape)
+	if !ok {
+		return nil, errors.New("Color does not conform to ShapeStyle")
+	}
+	return v.modify("foregroundStyle", "$s7SwiftUI4ViewPAAE15foregroundStyleyQrqd__AA05ShapeE0Rd__lF", "$s7SwiftUI4ViewPAAE15foregroundStyleyQrqd__AA05ShapeE0Rd__lFQOMQ", true, []uintptr{colorType.Pointer(), colorWitness}, swiftcall.Int(uintptr(color.Pointer())))
+}
+
+func (v *View) color(red, green, blue, opacity float64) (*swiftruntime.ManagedValue, error) {
+	if v == nil || v.app == nil || v.value == nil {
+		return nil, errors.New("swiftui: invalid view")
+	}
+	colorType, err := v.app.rt.TypeByMangledName("7SwiftUI5ColorV")
+	if err != nil {
+		return nil, err
+	}
+	spaceType, err := v.app.rt.TypeByMangledName("7SwiftUI5ColorV13RGBColorSpaceO")
+	if err != nil {
+		return nil, err
+	}
+	space, err := swiftruntime.NewManagedValue(spaceType)
+	if err != nil {
+		return nil, err
+	}
+	space.SetInitialized() // Frozen sRGB enum, tag zero.
+	defer space.Destroy()
+	init, err := v.app.rt.Symbol("$s7SwiftUI5ColorV_3red5green4blue7opacityA2C13RGBColorSpaceO_S4dtcfC")
+	if err != nil {
+		return nil, err
+	}
+	r, err := swiftcall.Invoke(init, 0, 0, []swiftcall.Arg{swiftcall.Int(uintptr(space.Pointer())), swiftcall.Float(math.Float64bits(red)), swiftcall.Float(math.Float64bits(green)), swiftcall.Float(math.Float64bits(blue)), swiftcall.Float(math.Float64bits(opacity))})
+	if err != nil || r.R1 == 0 {
+		return nil, fmt.Errorf("Color.init: %#x, %w", r.R1, err)
+	}
+	color, err := swiftruntime.NewManagedValue(colorType)
+	if err != nil {
+		return nil, err
+	}
+	*(*uintptr)(color.Pointer()) = r.R1
+	color.SetInitialized()
+	return color, nil
+}
+
+func (v *View) modify(name, symbol, descriptor string, explicitFirst bool, extraGeneric []uintptr, args ...swiftcall.Arg) (*View, error) {
+	if v == nil || v.app == nil || v.value == nil {
+		return nil, errors.New("swiftui: invalid view")
+	}
+	a := v.app
+	view, err := a.rt.ProtocolBySymbol("$s7SwiftUI4ViewMp")
+	if err != nil {
+		return nil, err
+	}
+	any, err := a.rt.TypeByMangledName("7SwiftUI7AnyViewV")
+	if err != nil {
+		return nil, err
+	}
+	anyWitness, ok := any.Conformance(view)
+	if !ok {
+		return nil, errors.New("AnyView does not conform to View")
+	}
+	generic := []uintptr{any.Pointer(), anyWitness}
+	if len(extraGeneric) == 2 {
+		generic = []uintptr{any.Pointer(), extraGeneric[0], anyWitness, extraGeneric[1]}
+	}
+	desc, err := a.rt.Symbol(descriptor)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := a.rt.OpaqueType(desc, generic, 0)
+	if err != nil {
+		return nil, fmt.Errorf("%s opaque metadata: %w", name, err)
+	}
+	witness, ok := typ.Conformance(view)
+	if !ok {
+		return nil, fmt.Errorf("%s result does not conform to View", name)
+	}
+	result, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	initialized := false
+	defer func() {
+		if !initialized {
+			_ = result.Destroy()
+		}
+	}()
+	fn, err := a.rt.Symbol(symbol)
+	if err != nil {
+		return nil, err
+	}
+	trailing := make([]swiftcall.Arg, len(generic))
+	for i, arg := range generic {
+		trailing[i] = swiftcall.Int(arg)
+	}
+	if explicitFirst {
+		args = append(args, trailing...)
+	} else {
+		args = append(trailing, args...)
+	}
+	if _, err := swiftcall.Invoke(fn, uintptr(v.pointer()), uintptr(result.Pointer()), args); err != nil {
+		return nil, fmt.Errorf("View.%s: %w", name, err)
+	}
+	result.SetInitialized()
+	initialized = true
+	out, err := a.erase(result, typ, witness)
+	if err != nil {
+		return nil, err
+	}
+	a.consume(v)
+	return out, nil
+}
 
 // Close releases v. It is safe to call more than once.
 func (v *View) Close() error {
