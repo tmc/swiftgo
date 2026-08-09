@@ -66,8 +66,15 @@ is represented rather than deferred to finalization.
 
 ## Initial public subset
 
-The first generated package exposes only these shapes after each has passed a
-direct/bridge differential:
+The package is generated from
+[`operations.json`](../../internal/swiftuiprobe/testdata/v2/operations.json).
+The manifest records the direct/bridge oracle and RED mutation for every
+advertised operation. `go generate ./swiftui` regenerates its inventory, and
+`TestGeneratedSupported` rejects a stale inventory or a manifest that names a
+missing oracle or mutation test.
+
+The initial generated inventory exposes only these shapes after each has passed
+a direct/bridge differential:
 
 | Go operation | direct primitive | evidence required |
 |---|---|---|

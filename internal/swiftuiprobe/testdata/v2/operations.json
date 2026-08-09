@@ -1,0 +1,37 @@
+[
+  {
+    "name": "Text",
+    "go": "App.Text(string)",
+    "evidence": "E2 string matrix",
+    "oracle": "TestTextOracle",
+    "mutation": "TestTextMutation"
+  },
+  {
+    "name": "VStack",
+    "go": "App.VStack(...*View)",
+    "evidence": "T1/T9 arity-two fold",
+    "oracle": "TestVStackOracle",
+    "mutation": "TestVStackMutation"
+  },
+  {
+    "name": "Host",
+    "go": "App.Host(*View)",
+    "evidence": "persistent host render",
+    "oracle": "TestHostOracle",
+    "mutation": "TestHostMutation"
+  },
+  {
+    "name": "Host.Replace",
+    "go": "Host.Replace(*View)",
+    "evidence": "persistent host render",
+    "oracle": "TestHostOracle",
+    "mutation": "TestHostMutation"
+  },
+  {
+    "name": "Host.Snapshot",
+    "go": "Host.Snapshot(io.Writer)",
+    "evidence": "persistent host PNG oracle",
+    "oracle": "TestHostOracle",
+    "mutation": "TestHostMutation"
+  }
+]

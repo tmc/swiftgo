@@ -6,8 +6,11 @@ package swiftui
 #cgo CFLAGS: -x objective-c
 #cgo LDFLAGS: -framework AppKit
 #import <AppKit/AppKit.h>
+#include <stdlib.h>
+#include <string.h>
 static void *swiftgo_host_window(void *raw) { NSView *v=raw; NSWindow *w=[[NSWindow alloc] initWithContentRect:NSMakeRect(0,0,320,160) styleMask:NSWindowStyleMaskTitled backing:NSBackingStoreBuffered defer:NO]; [w setContentView:v]; [v setFrame:[[w contentView] bounds]]; [v layoutSubtreeIfNeeded]; [v displayIfNeeded]; return w; }
-static int swiftgo_host_png(void *raw, const char *p) { NSView *v=raw; NSRect b=[v bounds]; NSInteger w=ceil(b.size.width),h=ceil(b.size.height); if(w<=0||h<=0)return 0; NSBitmapImageRep *r=[[NSBitmapImageRep alloc]initWithBitmapDataPlanes:NULL pixelsWide:w pixelsHigh:h bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bitmapFormat:0 bytesPerRow:0 bitsPerPixel:0]; NSData *d=nil; [v cacheDisplayInRect:b toBitmapImageRep:r]; d=[r representationUsingType:NSBitmapImageFileTypePNG properties:@{}]; return [d writeToFile:[NSString stringWithUTF8String:p] atomically:YES]?1:-1; }
+static int swiftgo_host_png(void *raw, void **out, size_t *n) { NSView *v=raw; NSRect b=[v bounds]; NSInteger w=ceil(b.size.width),h=ceil(b.size.height); if(w<=0||h<=0)return 0; NSBitmapImageRep *r=[[NSBitmapImageRep alloc]initWithBitmapDataPlanes:NULL pixelsWide:w pixelsHigh:h bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bitmapFormat:0 bytesPerRow:0 bitsPerPixel:0]; [v cacheDisplayInRect:b toBitmapImageRep:r]; NSData *d=[r representationUsingType:NSBitmapImageFileTypePNG properties:@{}]; if(d==nil)return 0; void *p=malloc(d.length); if(p==NULL)return 0; memcpy(p,d.bytes,d.length); *out=p; *n=d.length; return 1; }
+static void swiftgo_host_png_free(void *p) { free(p); }
 static void swiftgo_host_close(void *raw) { NSWindow *w=raw; [w close]; [w release]; }
 */
 import "C"
@@ -16,8 +19,6 @@ import (
 	"github.com/tmc/swiftgo/internal/dl"
 	"github.com/tmc/swiftgo/swiftcall"
 	"io"
-	"os"
-	"runtime"
 	"unsafe"
 )
 
@@ -78,28 +79,20 @@ func (h *Host) Snapshot(w io.Writer) error {
 	if h == nil || h.closed {
 		return errors.New("swiftui: closed host")
 	}
-	f, err := os.CreateTemp("", "swiftui-*.png")
-	if err != nil {
-		return err
+	if w == nil {
+		return errors.New("swiftui: nil snapshot writer")
 	}
-	p := f.Name()
-	f.Close()
-	defer os.Remove(p)
-	s := append([]byte(p), 0)
-	var pin runtime.Pinner
-	pin.Pin(unsafe.SliceData(s))
-	ok := C.swiftgo_host_png(unsafe.Pointer(h.host), (*C.char)(unsafe.Pointer(unsafe.SliceData(s))))
-	pin.Unpin()
-	runtime.KeepAlive(s)
-	if ok != 1 {
+	var p unsafe.Pointer
+	var n C.size_t
+	if C.swiftgo_host_png(unsafe.Pointer(h.host), &p, &n) != 1 || p == nil {
 		return errors.New("swiftui: snapshot failed")
 	}
-	in, err := os.Open(p)
-	if err != nil {
-		return err
+	defer C.swiftgo_host_png_free(p)
+	b := unsafe.Slice((*byte)(p), int(n))
+	got, err := w.Write(b)
+	if err == nil && got != len(b) {
+		err = io.ErrShortWrite
 	}
-	defer in.Close()
-	_, err = io.Copy(w, in)
 	return err
 }
 func (h *Host) Close() error {
