@@ -82,6 +82,77 @@ func TestT17CallbackRoutingMutation(t *testing.T) {
 	t17RoutingChild(t, []string{"SWIFTUI_T17_SWAP=1"}, "swiftgo T17 swapped-routing mutation active: first got 0, want 1", true)
 }
 
+func TestT17CallbackRetirement(t *testing.T) {
+	if os.Getenv("SWIFTUI_T17_RETIRE_CHILD") != "1" {
+		t.Skip("run by TestT17CallbackRetirementOracle and TestT17CallbackRetirementMutation")
+	}
+	onMain(t, func(t testT) {
+		rt := openSwiftUI(t)
+		root, callbackContext := directT10ButtonAnyView(t, rt, t17FirstCallbackAddress())
+		defer rt.Release(callbackContext)
+		window := t10HostWindow(t, rt, root)
+		host := t10WindowContentView(window)
+		if host == 0 {
+			t.Fatal("Button host content view is nil")
+		}
+		before := t14Render(t, host, "live")
+		t17ResetSentinels()
+		if got := t10NSEventPress(window); got != 1 || t17FirstSentinel() != 1 {
+			t.Fatalf("live Button control = %d, sentinel = %d, want 1", got, t17FirstSentinel())
+		}
+		t17ResetSentinels()
+		keepRoot := os.Getenv("SWIFTUI_T17_KEEP_ROOT") == "1"
+		if keepRoot {
+			if after := t14Render(t, host, "unchanged"); !bytes.Equal(before, after) {
+				t.Fatal("root-replacement mutation unexpectedly changed the host")
+			}
+		} else {
+			t14SetRoot(t, rt, host, directTextAnyView(t, rt, "retired"))
+			if after := t14Render(t, host, "retired"); bytes.Equal(before, after) {
+				t.Fatal("root replacement discriminator is blind")
+			}
+		}
+		runtime.GC()
+		got := t10NSEventPress(window)
+		if got != 1 {
+			t.Fatalf("retirement NSEvent press = %d, want 1", got)
+		}
+		if keepRoot {
+			if t17FirstSentinel() != 1 {
+				t.Fatalf("retirement mutation callback sentinel = %d, want 1", t17FirstSentinel())
+			}
+			fmt.Fprintln(os.Stderr, "swiftgo T17 root-replacement retirement mutation active")
+			os.Exit(1)
+		}
+		if t17FirstSentinel() != 0 {
+			t.Fatalf("retired Button callback sentinel = %d, want 0", t17FirstSentinel())
+		}
+		fmt.Fprintln(os.Stderr, "swiftgo T17 callback retirement oracle active")
+		os.Exit(0)
+	})
+}
+
+func TestT17CallbackRetirementOracle(t *testing.T) {
+	t17RetirementChild(t, nil, "swiftgo T17 callback retirement oracle active", false)
+}
+
+func TestT17CallbackRetirementMutation(t *testing.T) {
+	t17RetirementChild(t, []string{"SWIFTUI_T17_KEEP_ROOT=1"}, "swiftgo T17 root-replacement retirement mutation active", true)
+}
+
+func t17RetirementChild(t testT, extra []string, marker string, wantFailure bool) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT17CallbackRetirement$", "-test.timeout=10s")
+	cmd.Env = append(os.Environ(), "SWIFTUI_T17_RETIRE_CHILD=1")
+	cmd.Env = append(cmd.Env, extra...)
+	out, err := cmd.CombinedOutput()
+	if (wantFailure && err == nil) || (!wantFailure && err != nil) || !bytes.Contains(out, []byte(marker)) || ctx.Err() != nil {
+		t.Fatalf("callback retirement child: %v: %s", err, out)
+	}
+}
+
 func t17RoutingChild(t testT, extra []string, marker string, wantFailure bool) {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
