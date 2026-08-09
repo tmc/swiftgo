@@ -36,28 +36,29 @@ type testT interface {
 }
 
 type mainAbort struct {
-	fatal bool
-	text  string
+	skip bool
+	text string
 }
 
 type mainT struct {
 	t      *testing.T
 	errors []string
+	skip   string
 }
 
 func (t *mainT) Cleanup(f func()) { t.t.Cleanup(f) }
 func (t *mainT) Errorf(format string, args ...any) {
 	t.errors = append(t.errors, fmt.Sprintf(format, args...))
 }
-func (t *mainT) Fatal(args ...any) { panic(mainAbort{fatal: true, text: fmt.Sprint(args...)}) }
+func (t *mainT) Fatal(args ...any) { panic(mainAbort{text: fmt.Sprint(args...)}) }
 func (t *mainT) Fatalf(format string, args ...any) {
-	panic(mainAbort{fatal: true, text: fmt.Sprintf(format, args...)})
+	panic(mainAbort{text: fmt.Sprintf(format, args...)})
 }
 func (t *mainT) Helper()                         {}
 func (t *mainT) Logf(format string, args ...any) { t.t.Logf(format, args...) }
-func (t *mainT) Skip(args ...any)                { panic(mainAbort{text: fmt.Sprint(args...)}) }
+func (t *mainT) Skip(args ...any)                { panic(mainAbort{skip: true, text: fmt.Sprint(args...)}) }
 func (t *mainT) Skipf(format string, args ...any) {
-	panic(mainAbort{text: fmt.Sprintf(format, args...)})
+	panic(mainAbort{skip: true, text: fmt.Sprintf(format, args...)})
 }
 func (t *mainT) TempDir() string { return t.t.TempDir() }
 
@@ -87,10 +88,10 @@ func onMain(t *testing.T, f func(t testT)) {
 				if !ok {
 					panic(r)
 				}
-				if abort.fatal {
-					main.errors = append(main.errors, abort.text)
+				if abort.skip {
+					main.skip = abort.text
 				} else {
-					main.errors = append(main.errors, "skip: "+abort.text)
+					main.errors = append(main.errors, abort.text)
 				}
 			}
 			done <- main
@@ -99,13 +100,13 @@ func onMain(t *testing.T, f func(t testT)) {
 	}
 	main := <-done
 	for _, err := range main.errors {
-		if len(err) >= 6 && err[:6] == "skip: " {
-			t.Skip(err[6:])
-		}
 		t.Error(err)
 	}
 	if len(main.errors) > 0 {
 		t.FailNow()
+	}
+	if main.skip != "" {
+		t.Skip(main.skip)
 	}
 }
 

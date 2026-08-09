@@ -25,6 +25,48 @@ func init() { runtime.LockOSThread() }
 
 var swiftuiMain = make(chan func())
 
+// testT is the subset of testing.T used by helpers that run on the main
+// thread. Fatal and Skip cannot run there: testing implements them with
+// Goexit, which would terminate TestMain's event pump.
+type testT interface {
+	Cleanup(func())
+	Errorf(string, ...any)
+	Fatal(...any)
+	Fatalf(string, ...any)
+	Helper()
+	Logf(string, ...any)
+	Skip(...any)
+	Skipf(string, ...any)
+	TempDir() string
+}
+
+type mainAbort struct {
+	skip bool
+	text string
+}
+
+type mainT struct {
+	t      *testing.T
+	errors []string
+	skip   string
+}
+
+func (t *mainT) Cleanup(f func()) { t.t.Cleanup(f) }
+func (t *mainT) Errorf(format string, args ...any) {
+	t.errors = append(t.errors, fmt.Sprintf(format, args...))
+}
+func (t *mainT) Fatal(args ...any) { panic(mainAbort{text: fmt.Sprint(args...)}) }
+func (t *mainT) Fatalf(format string, args ...any) {
+	panic(mainAbort{text: fmt.Sprintf(format, args...)})
+}
+func (t *mainT) Helper()                         {}
+func (t *mainT) Logf(format string, args ...any) { t.t.Logf(format, args...) }
+func (t *mainT) Skip(args ...any)                { panic(mainAbort{skip: true, text: fmt.Sprint(args...)}) }
+func (t *mainT) Skipf(format string, args ...any) {
+	panic(mainAbort{skip: true, text: fmt.Sprintf(format, args...)})
+}
+func (t *mainT) TempDir() string { return t.t.TempDir() }
+
 func TestMain(m *testing.M) {
 	result := make(chan int, 1)
 	go func() { result <- m.Run() }()
@@ -38,16 +80,68 @@ func TestMain(m *testing.M) {
 	}
 }
 
-func onMain(t *testing.T, f func()) {
+func onMain(t *testing.T, f func(t testT)) {
 	t.Helper()
-	done := make(chan struct{})
-	swiftuiMain <- func() { defer close(done); f() }
-	<-done
+	done := make(chan *mainT, 1)
+	swiftuiMain <- func() {
+		main := &mainT{t: t}
+		defer func() {
+			if r := recover(); r != nil {
+				abort, ok := r.(mainAbort)
+				if !ok {
+					panic(r)
+				}
+				if abort.skip {
+					main.skip = abort.text
+				} else {
+					main.errors = append(main.errors, abort.text)
+				}
+			}
+			done <- main
+		}()
+		f(main)
+	}
+	main := <-done
+	for _, err := range main.errors {
+		t.Error(err)
+	}
+	if len(main.errors) > 0 {
+		t.FailNow()
+	}
+	if main.skip != "" {
+		t.Skip(main.skip)
+	}
+}
+
+func TestOnMainFailureReporting(t *testing.T) {
+	if os.Getenv("SWIFTUI_ONMAIN_FAIL") != "1" {
+		t.Skip("run by TestOnMainFailureReportingMutation")
+	}
+	onMain(t, func(t testT) {
+		t.Fatalf("swiftui onMain failure mutation active")
+	})
+}
+
+func TestOnMainFailureReportingMutation(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestOnMainFailureReporting$", "-test.timeout=10s")
+	cmd.Env = append(os.Environ(), "SWIFTUI_ONMAIN_FAIL=1")
+	out, err := cmd.CombinedOutput()
+	if err == nil {
+		t.Fatalf("onMain failure mutation unexpectedly passed: %s", out)
+	}
+	if !bytes.Contains(out, []byte("swiftui onMain failure mutation active")) {
+		t.Fatalf("onMain failure mutation failed before its assertion: %s", out)
+	}
+	if ctx.Err() != nil {
+		t.Fatalf("onMain failure mutation timed out: %s", out)
+	}
 }
 
 type textOracle struct{ box, text, vstack, release, render uintptr }
 
-func openTextOracle(t *testing.T) textOracle {
+func openTextOracle(t testT) textOracle {
 	t.Helper()
 	path := oraclePath(t)
 	h, err := dl.Dlopen(path, dl.RTLD_NOW|dl.RTLD_GLOBAL)
@@ -64,7 +158,7 @@ func openTextOracle(t *testing.T) textOracle {
 	return textOracle{lookup("SUIBoxAnyView"), lookup("SUIText"), lookup("SUIVStack"), lookup("SUIRelease"), lookup("SUIRenderPNG")}
 }
 
-func (o textOracle) call(t *testing.T, fn uintptr, args ...uintptr) uintptr {
+func (o textOracle) call(t testT, fn uintptr, args ...uintptr) uintptr {
 	t.Helper()
 	a := make([]swiftcall.Arg, len(args))
 	for i := range args {
@@ -77,18 +171,18 @@ func (o textOracle) call(t *testing.T, fn uintptr, args ...uintptr) uintptr {
 	return r.R1
 }
 
-func (o textOracle) releaseView(t *testing.T, view uintptr) {
+func (o textOracle) releaseView(t testT, view uintptr) {
 	t.Helper()
 	if _, err := swiftcall.Invoke(o.release, 0, 0, []swiftcall.Arg{swiftcall.Int(view)}); err != nil {
 		t.Fatalf("SUIRelease: %v", err)
 	}
 }
 
-func (o textOracle) png(t *testing.T, view uintptr, path string) []byte {
+func (o textOracle) png(t testT, view uintptr, path string) []byte {
 	return o.pngSize(t, view, path, 32)
 }
 
-func (o textOracle) pngSize(t *testing.T, view uintptr, path string, size float64) []byte {
+func (o textOracle) pngSize(t testT, view uintptr, path string, size float64) []byte {
 	t.Helper()
 	input := append([]byte(path), 0)
 	var p runtime.Pinner
@@ -108,7 +202,7 @@ func (o textOracle) pngSize(t *testing.T, view uintptr, path string, size float6
 	return b
 }
 
-func oraclePath(t *testing.T) string {
+func oraclePath(t testT) string {
 	t.Helper()
 	oracleOnce.Do(func() {
 		_, file, _, _ := runtime.Caller(0)
@@ -162,7 +256,7 @@ func TestTextOracle(t *testing.T) {
 }
 
 func textOracleTest(t *testing.T, directText, bridgeText string) {
-	onMain(t, func() {
+	onMain(t, func(t testT) {
 		o := openTextOracle(t)
 		dir := t.TempDir()
 		err := Run(func(a *App) error {
@@ -211,7 +305,7 @@ func TestVStack(t *testing.T) {
 	if os.Getenv("SWIFTUI_V2_VSTACK_CHILD") != "1" {
 		t.Skip("run by TestVStackOracle and TestVStackMutation")
 	}
-	onMain(t, func() {
+	onMain(t, func(t testT) {
 		o := openTextOracle(t)
 		dir := t.TempDir()
 		err := Run(func(a *App) error {
@@ -292,7 +386,7 @@ func TestHost(t *testing.T) {
 	if os.Getenv("SWIFTUI_V2_HOST_CHILD") != "1" {
 		t.Skip("run by TestHostOracle and TestHostMutation")
 	}
-	onMain(t, func() {
+	onMain(t, func(t testT) {
 		err := Run(func(a *App) error {
 			before, err := a.Text("host-before")
 			if err != nil {
