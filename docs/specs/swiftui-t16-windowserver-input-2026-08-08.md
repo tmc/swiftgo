@@ -44,6 +44,11 @@ does not call `testing.T.Fatal` on the main-thread pump, because `Fatal` uses
 `Goexit` and would otherwise kill the pump instead of reporting RED. Its own
 failure mutation completes in under one second.
 
+This was an instrument correction, not evidence about AppKit: an earlier
+"CGEventPostToPid hangs" observation was the dead pump hiding an ordinary
+failure. The post calls return. Negative results require a control that proves
+the instrument can report its own failure.
+
 ## Consequence
 
 No visible-host API graduates from this gate. The existing manual `swiftprobe`
