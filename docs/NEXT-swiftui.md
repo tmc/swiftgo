@@ -1,8 +1,13 @@
 # swiftgo × SwiftUI: the next deep work
 
-Work spec. Written 2026-08-07, after E0–E6. Read `docs/NEXT.md` first for
-project doctrine, `docs/swiftui-feasibility.md` for the experiment frame, and
+Work spec. Written 2026-08-07 after E0–E6; §0 refreshed 2026-08-09 at `19441f6`
+after T13–T25. Read `docs/NEXT.md` first for project doctrine,
+`docs/swiftui-feasibility.md` for the experiment frame, and
 `docs/ffi-memory-debugging.md` before instrumenting anything.
+
+§0 is the current state. The T1–T9 task sections below are the original 08-07
+spec, annotated where later work superseded them; where the two disagree, §0
+wins.
 
 This document is ordered. T1 is worth more than T2–T6 combined; do not start
 T3 before T1 has an answer, because a negative T1 changes what T3 is for.
@@ -11,13 +16,80 @@ T3 before T1 has an answer, because a negative T1 changes what T3 is for.
 
 ## 0. State, stated honestly
 
-**Established and re-verified independently:** metadata lookup, protocol
-conformances, generic dispatch, opaque `some View` returns, ten semantically
-discriminating modifiers, `Text` across four string shapes, escaping closures
-with captured context, indirect generic results through `x8`, single-child
-container init.
+Updated 2026-08-09 at `19441f6`, after T13–T25 and the seven-gate v2 arc.
 
-**The number: 214 of 299 bridge wrappers (71.6%) are structurally reachable.**
+### What ships
+
+**17 operations in `swiftui.Supported`**, each with an operation-specific
+oracle and a mutation that goes RED at its own assertion: `Text`, `VStack`,
+three `Host` operations (host, replace, snapshot), ten semantic `View`
+transforms (`Opacity`, `Offset`, `Bold`, `Italic`, `Scale`, `Rotate`, `Frame`,
+`Padding`, `Shadow`, `Foreground`), `Binding`, and `ForEach`.
+
+Unsupported operations are **absent, not stubbed**. The inventory is generated
+from `internal/swiftuiprobe/testdata/v2/operations.json`; `go generate ./swiftui`
+must produce no diff.
+
+### What the gate arc settled
+
+| result | evidence |
+|---|---|
+| root and nested *static* identity across replacement | T14, T18 |
+| `Binding<Int>` through the exported `init(get:set:)` | T22 |
+| `ForEach<Range<Int>, Int, AnyView>`, growth and shrink identity | T23 |
+| two Buttons in one folded tree, routed independently | T21 |
+| callback routing and root-replacement retirement | T17 |
+| visible window, in-process `NSEvent` delivery | T13, T16 |
+| ten modifiers with semantic bridge controls | T19 |
+| consumer builds carry no artifact of ours | T20 |
+
+Only `Binding` and `ForEach` from this table reached the public API. The
+Button, hosting-window, and input results are **probe-level**: they remove ABI
+unknowns, and none of them graduates a Go event API or a visible-host lifetime.
+A mechanism proved at probe level is not a shipped operation.
+
+**T8's `ForEach` refusal was too broad and is now narrowed, not deleted.** The
+`Range<Int>` initializer is exported and its content closure takes an ordinary
+24-byte context — no compiler-generated reabstraction needed. The
+`[Int]`-with-`id` initializer is still absent, and T23 keeps a door-stays-shut
+symbol witness that goes RED if it ever appears. Do not restate T8 as a flat
+refusal; restate it as the shape it actually covers.
+
+### Refusals that still hold
+
+- **`@State` graph attachment** (T4). Leaf `@State` survives replacement;
+  attaching a Go-side property wrapper does not.
+- **WindowServer-routed input.** `CGEventPostToPid` returns without dispatch;
+  T16 names the process event-tap boundary. In-process `NSEvent` is not input.
+- **A cgo-free call path** (T25). The probe ran against a written-in-advance
+  kill criterion and died at runtime return-PC accounting during the Go
+  assembly trampoline. The loader control passed first, so this is a call-path
+  result, not a loader result. It does not prove every cgo-free design fails.
+- **Reordering and user-keyed identity.** Unmeasured. Growth and shrink is not
+  reorder.
+- **Lower macOS / Swift-runtime range** (T24). Two SDKs, one 26.6.1 runtime.
+  Source availability is a conservative upper bound, never a measured minimum.
+
+### The instrument lesson
+
+Across both arcs, seven instrument defects were found. **Exactly one presented
+as a failing test.** The rest were green suites that could not have gone red:
+main-thread `Fatal` killing the event pump and reading as a timeout; T16
+lacking a positive control; T17 checking cross-talk in one direction only; the
+availability typecheck measuring `Text.bold()` instead of the shipped `View`
+extension; the source fixture not proving that defaulted `scaleEffect` and
+`frame` arguments reach the recorded symbols; the consumer mutation asserting a
+stage label it had set itself; and a `Binding` round trip that stayed green
+with Swift removed from the path entirely.
+
+The consequence is a standing rule: for every checked-in mutation, the question
+is not whether it passes but **whether it can fail for the reason it names.**
+The instrument-audit table in
+`docs/specs/swiftui-v2-final-audit-2026-08-09.md` is the durable record.
+
+### Reachability is not API
+
+**214 of 299 bridge wrappers (71.6%) are structurally reachable.**
 That is 96 flat wrappers whose symbols were verified against
 `SwiftUICore.tbd` with zero mismatches, plus 39 nested wrappers that are
 *static* multi-child composition and are unlocked by T1's `TupleView` result
@@ -50,11 +122,12 @@ ways:
 |---|---:|---|---|
 | static multi-child | 39 | arity-two `TupleView` fold | proved (T1, T9) |
 | `if` / `else` / `switch` | 56 | erased `_ConditionalContent<AnyView,AnyView>` | proved; discriminator inert (T7) |
-| `ForEach` / `.map` / `for` | 23 | arity-two `TupleView` fold | proved (T9; `ForEach` itself remains refused) |
+| `ForEach` / `.map` / `for` | 23 | arity-two `TupleView` fold | proved (T9) |
 
-T1, T7, and T9 move the reachable figure from 32% to 71.6%. T8 still refuses
-`ForEach` itself and its compiler-generated reabstraction closure, but T9
-shows that producing a dynamic number of children does not require either.
+T1, T7, and T9 move the reachable figure from 32% to 71.6%. T9 shows that
+producing a dynamic number of children does not require `ForEach` at all;
+T23 later showed that the `Range<Int>` `ForEach` is directly constructible as
+well, so these 23 now have two independent mechanisms.
 
 37 flat wrappers name APIs Apple does not export — permanent refusals. 50 are
 bridge plumbing with no SwiftUI call at all.
@@ -179,7 +252,19 @@ stalls.
 
 ---
 
-## T3 — Escaping event callbacks (`Button(action:)`)
+## T3 — Escaping event callbacks (`Button(action:)`) — ANSWERED by T10/T17/T21
+
+**Answered, without synthesizing a reabstraction thunk.** Go builds the closure
+context and `Button.init(action:label:)` invokes it; T17 proves two actions
+route to distinct destinations and that a replaced root retires the old one,
+T21 proves it for two Buttons in one folded tree. The destinations are C
+thunks, which is why the kill criterion below was never reached: the thick
+closure did not have to be reabstracted, only correctly laid out. There is
+still **no public Go event API** — Go callback entry and an App-scoped registry
+are separate work. Read `docs/specs/swiftui-t17-callback-routing-2026-08-08.md`
+and `swiftui-t21-two-buttons-2026-08-09.md`.
+
+The original task, preserved for its measurement plan:
 
 Only start after T1 reports. Governs interactivity and the 11
 `SUISet*Callback` wrappers.
@@ -310,7 +395,18 @@ A clean failure caps reachability at ~45% and is a good outcome. Report it.
 
 ---
 
-## T8 — Dynamic children (`ForEach`) — REFUSED
+## T8 — Dynamic children (`ForEach`) — REFUSED, later NARROWED by T23
+
+**Superseded in part.** T8's refusal was correct about the initializer it
+examined and too broad about `ForEach` as a whole. T23 (2026-08-09) proved the
+`Range<Int>` initializer is exported and its content closure takes an ordinary
+24-byte context — no compiler-generated reabstraction — and graduated
+`swiftui.App.ForEach`. The `[Int]`-with-`id` initializer T8 examined is still
+absent; T23 keeps a door-stays-shut witness for it. Read
+`docs/specs/swiftui-t23-foreach-2026-08-09.md` before citing this section.
+
+The original refusal, preserved because its reasoning is still correct for the
+shape it covers:
 
 **REFUSED under the no-shim rule.** See
 `docs/specs/swiftui-t8-2026-08-07.md`. The representative initializer is not

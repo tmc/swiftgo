@@ -12,12 +12,12 @@ an ABI roadmap only.
 | 1: root identity | PROVED, root-only | T14 same-root/fresh-host/break mutation |
 | 2: Binding | PROVED and public for `Binding<Int>` | T22 indirect substituted closure witnesses and public oracle/mutations |
 | 3: visible hosting | PROVED for transient window and in-process `NSEvent`; genuine input UNVERIFIED | T13 compositor/event witnesses; T16 same-window positive control and event-tap boundary |
-| 4: callback routing | PROVED for two separate hosts with C sentinels | T17 bidirectional routing and retirement mutations; no public Go callback API |
+| 4: callback routing | PROVED and public for Button actions | T17/T21 routing, T26 public Go callback and swap mutation |
 | 5: composition | PROVED for nested static identity and `ForEach` count changes | T18 static-fold witness; T23 range `1 -> 2 -> 1` witness |
 | 6: bounded modifiers | PROVED for ten semantic transforms | T19 inventory, semantic bridge controls, and per-row mutations |
 | 7: artifacts and portability | artifact closure PROVED on the executed runtime; SDK surface sharpened; direct no-cgo trampoline REFUSED | T20 consumer witnesses; T24 SDK matrix; T25 return-PC refusal |
 
-`swiftui.Supported` contains `Text`, `VStack`, `ForEach`, `Binding`, three Host
+`swiftui.Supported` contains `Text`, `VStack`, `Button`, `ForEach`, `Binding`, three Host
 operations, and ten semantic `View` transforms. Unsupported operations are absent rather than
 stubs. The planning file's earlier five-operation count is historical, not a
 shipped API inventory.
@@ -62,10 +62,9 @@ These are intentionally not credited as supported behavior.
 1. `ForEach` range-count identity is proved and public; reordering and
    user-keyed identity remain unmeasured. The `[Int]`-id initializer remains
    unexported on the measured runtime. See [T23](swiftui-t23-foreach-2026-08-09.md).
-2. Two Buttons in one folded view tree have been pressed through a
-   positive-control `NSEvent` path. This remains probe-level because there is
-   no public Button, event-registration, or press API. See
-   [T21](swiftui-t21-two-buttons-2026-08-09.md).
+2. Public Buttons have direct Go callback routing, but the event route remains
+   test-only: the API does not promise synthetic or physical input delivery.
+   See [T26](swiftui-t26-button-api-2026-08-09.md).
 3. WindowServer-routed synthetic delivery and genuine physical input remain
    UNVERIFIED. T16 shows why `CGEventPostToPid` cannot settle this: it injects
    into a process event-tap stream and gives no AppKit delivery acknowledgement;
@@ -78,10 +77,13 @@ These are intentionally not credited as supported behavior.
    loader under `CGO_ENABLED=0`, then fails Go return-PC accounting before the
    Swift ABI. The current path requires cgo; a different runtime-transition
    design has not been ruled out.
-6. `Binding<Int>` and range `ForEach` are public. `@State` graph attachment,
-   arbitrary Binding element types, visible-host lifetime, and public event
-   registration remain absent. See [T22](swiftui-t22-binding-2026-08-09.md)
-   and [T23](swiftui-t23-foreach-2026-08-09.md).
+6. `Binding<Int>`, range `ForEach`, and `Button` are public. `@State` graph
+   attachment is refused for the current direct-view surface: exported State
+   storage does not supply the compiler-owned DynamicProperty graph attachment.
+   Arbitrary Binding element types and visible-host lifetime remain absent. See
+   [T22](swiftui-t22-binding-2026-08-09.md),
+   [T23](swiftui-t23-foreach-2026-08-09.md), and
+   [T27](swiftui-t27-state-graph-2026-08-09.md).
 
 ## Conclusion
 
