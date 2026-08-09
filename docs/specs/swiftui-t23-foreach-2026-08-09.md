@@ -9,9 +9,22 @@ result composes as a child of `App.VStack`.
 T8's export refusal was too broad. The Range initializer
 `$s7SwiftUI7ForEachVAASnySiGRszSiRs_AA4ViewR0_rlE_7contentACyADSiq0_GAD_q0_SictcfC`
 is exported. Its closure takes the index directly in `x0`, the context in
-`x20`, and writes an owned `AnyView` through `x8`. The older `[Int]`-with-id
-initializer remains absent; T23 keeps a door-stays-shut symbol witness for
-that distinct shape.
+`x20`, and writes an owned `AnyView` through `x8`.
+
+## Erratum: keyed initializer export
+
+The original T23 record incorrectly said that the generic
+`ForEach.init(_:id:content:)` initializer for `[Int]` was absent. Its
+door-stays-shut witness used a chimera mangled name for an unrelated
+`Button<Text>` initializer; resolving that non-existent name could only pass
+vacuously. The actual generic collection initializer
+`$s7SwiftUI7ForEachVA2A4ViewR0_rlE_2id7contentACyxq_q0_Gx_s7KeyPathCy7ElementQzq_Gq0_AKctcfC`
+is exported from the measured SwiftUICore image, and T23 now asserts that it
+resolves.
+
+This corrects the export claim only. Constructing `KeyPath<Int, Int>` for
+`\\.self` and supplying the initializer's indirect generic content closure are
+separate ABI questions; neither is credited by this range probe.
 
 ## Context and identity
 
@@ -37,8 +50,9 @@ ForEach differ`.
 ## Scope
 
 This establishes range-count growth and shrink identity. Reordering and
-user-keyed identity remain unmeasured, and the `[Int]`-id initializer remains
-unexported on the measured runtime.
+user-keyed identity remain unmeasured. The generic collection-with-id
+initializer is exported, but its key-path and indirect-content construction
+remain unmeasured.
 
 ## Reproduction
 

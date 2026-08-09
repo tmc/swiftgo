@@ -50,10 +50,13 @@ A mechanism proved at probe level is not a shipped operation.
 
 **T8's `ForEach` refusal was too broad and is now narrowed, not deleted.** The
 `Range<Int>` initializer is exported and its content closure takes an ordinary
-24-byte context — no compiler-generated reabstraction needed. The
-`[Int]`-with-`id` initializer is still absent, and T23 keeps a door-stays-shut
-symbol witness that goes RED if it ever appears. Do not restate T8 as a flat
-refusal; restate it as the shape it actually covers.
+24-byte context — no compiler-generated reabstraction needed. The generic
+collection-with-`id` initializer is exported too; its `KeyPath` construction
+and indirect generic content closure remain unmeasured. A former T23
+door-stays-shut check used a non-existent, unrelated `Button<Text>` mangled
+name and passed vacuously; the checked-in witness now asserts that the actual
+initializer resolves. Do not restate T8 as a flat refusal; restate it as the
+shape it actually covers.
 
 ### Refusals that still hold
 
@@ -401,8 +404,11 @@ A clean failure caps reachability at ~45% and is a good outcome. Report it.
 examined and too broad about `ForEach` as a whole. T23 (2026-08-09) proved the
 `Range<Int>` initializer is exported and its content closure takes an ordinary
 24-byte context — no compiler-generated reabstraction — and graduated
-`swiftui.App.ForEach`. The `[Int]`-with-`id` initializer T8 examined is still
-absent; T23 keeps a door-stays-shut witness for it. Read
+`swiftui.App.ForEach`. The generic collection-with-`id` initializer is also
+exported, but constructing its `KeyPath` and indirect content closure remains
+open. An earlier T23 negative witness was vacuous because it checked an
+unrelated, non-existent `Button<Text>` symbol; the corrected test asserts the
+actual initializer resolves. Read
 `docs/specs/swiftui-t23-foreach-2026-08-09.md` before citing this section.
 
 The original refusal, preserved because its reasoning is still correct for the

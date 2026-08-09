@@ -60,8 +60,12 @@ symbol checks run under `swiftuioracle`.
 These are intentionally not credited as supported behavior.
 
 1. `ForEach` range-count identity is proved and public; reordering and
-   user-keyed identity remain unmeasured. The `[Int]`-id initializer remains
-   unexported on the measured runtime. See [T23](swiftui-t23-foreach-2026-08-09.md).
+   user-keyed identity remain unmeasured. The generic collection-with-`id`
+   initializer is exported, but `KeyPath` construction and the indirect
+   generic content closure remain unmeasured. An earlier T23 absent-symbol
+   witness checked an unrelated, non-existent mangled name and passed
+   vacuously; T23 now asserts the actual initializer resolves. See
+   [T23](swiftui-t23-foreach-2026-08-09.md).
 2. Public Buttons have direct Go callback routing, but the event route remains
    test-only: the API does not promise synthetic or physical input delivery.
    See [T26](swiftui-t26-button-api-2026-08-09.md).

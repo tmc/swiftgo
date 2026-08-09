@@ -17,13 +17,12 @@ import (
 )
 
 const (
-	// The Range<Int> ForEach initializer is exported from SwiftUICore on
-	// this SDK; T8's unexported finding was measured against
-	// ForEach<[Int], Int, AnyView>.init(_:id:content:), which remains
-	// unexported.
+	// Both the Range<Int> and generic collection-with-id initializers are
+	// exported from SwiftUICore on this SDK. The latter still needs a measured
+	// KeyPath<Int, Int> construction path and indirect content closure.
 	t23ForEachInit    = "$s7SwiftUI7ForEachVAASnySiGRszSiRs_AA4ViewR0_rlE_7contentACyADSiq0_GAD_q0_SictcfC"
 	t23ForEachMangled = "7SwiftUI7ForEachVySnySiGSiAA7AnyViewVG"
-	t23T8Init         = "$s7SwiftUI7ForEachVA2A4TextVRszrlE_6actionACyAEGAA18LocalizedStringKeyV_yyctcfC"
+	t23KeyedInit      = "$s7SwiftUI7ForEachVA2A4ViewR0_rlE_2id7contentACyxq_q0_Gx_s7KeyPathCy7ElementQzq_Gq0_AKctcfC"
 )
 
 // TestT23ForEach constructs ForEach<Range<Int>, Int, AnyView> from a
@@ -145,10 +144,19 @@ func TestT23ForEach(t *testing.T) {
 			t.Fatalf("ForEach child state lost across 1->2->1 count change: %d and %d bytes", len(before), len(after))
 		}
 
-		// T8's original door stays shut: the [Int]-based id initializer
-		// is still not exported, and this witness fails if it appears.
-		if _, err := rt.Symbol(t23T8Init); err == nil {
-			t.Fatal("T8 Button-Text initializer unexpectedly exported; refusal record is stale")
+		// The generic collection-with-id initializer must remain reachable. An
+		// earlier version of this test checked a chimera mangled name and treated
+		// its absence as evidence that this initializer was unavailable.
+		keyedInit := t23KeyedInit
+		if os.Getenv("SWIFTUI_T23_KEYED_SYMBOL_MUTATION") == "1" {
+			keyedInit += "NOPE"
+		}
+		if _, err := rt.Symbol(keyedInit); err != nil {
+			if os.Getenv("SWIFTUI_T23_KEYED_SYMBOL_MUTATION") == "1" {
+				fmt.Fprintf(os.Stderr, "swiftgo T23 keyed-init symbol mutation active: %v\n", err)
+				os.Exit(1)
+			}
+			t.Fatalf("ForEach collection-id initializer: %v", err)
 		}
 		runtime.GC()
 		fmt.Fprintln(os.Stderr, "swiftgo T23 ForEach oracle active")
@@ -323,6 +331,13 @@ func TestT23SwappedContentMutation(t *testing.T) {
 // must then fail its own equality assertion.
 func TestT23IdentityBreakMutation(t *testing.T) {
 	t23Child(t, []string{"SWIFTUI_T23_BREAK=1"}, "swiftgo T23 identity-break mutation active", true)
+}
+
+// TestT23KeyedInitializerMutation corrupts the exported generic initializer
+// name. It must fail at the symbol assertion that replaced T23's vacuous
+// negative witness.
+func TestT23KeyedInitializerMutation(t *testing.T) {
+	t23Child(t, []string{"SWIFTUI_T23_KEYED_SYMBOL_MUTATION=1"}, "swiftgo T23 keyed-init symbol mutation active", true)
 }
 
 func t23Child(t *testing.T, extra []string, marker string, wantFailure bool) {
