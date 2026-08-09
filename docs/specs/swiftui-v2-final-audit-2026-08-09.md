@@ -10,7 +10,7 @@ an ABI roadmap only.
 | gate | result | checked-in evidence |
 |---|---|---|
 | 1: root identity | PROVED, root-only | T14 same-root/fresh-host/break mutation |
-| 2: Binding reconnaissance | PROVED exported and thunk-free | T15 export and SIL record; no Binding API | 
+| 2: Binding reconnaissance | PROVED exported with no reabstraction thunk | T15 export and SIL record; substituted generic indirection remains and no Binding API |
 | 3: visible hosting | PROVED for transient window and in-process `NSEvent`; genuine input UNVERIFIED | T13 compositor/event witnesses; T16 same-window positive control |
 | 4: callback routing | PROVED for two separate hosts with C sentinels | T17 bidirectional routing and retirement mutations; no public Go callback API |
 | 5: composition | PROVED for nested static identity | T18 two-arm static-fold witness; dynamic/keyed identity remains open |
