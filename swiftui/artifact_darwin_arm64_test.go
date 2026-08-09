@@ -34,7 +34,7 @@ func TestConsumerArtifactMutation(t *testing.T) {
 			cmd := exec.Command(os.Args[0], "-test.run=^TestConsumerArtifact$", "-test.timeout=30s")
 			cmd.Env = append(os.Environ(), "SWIFTUI_V2_ARTIFACT_MUTATION_STAGE="+stage)
 			out, err := cmd.CombinedOutput()
-			if err == nil || !bytes.Contains(out, []byte(artifactMutationMarker+": "+stage+":")) {
+			if err == nil || !bytes.Contains(out, []byte(artifactMutationMarker+": "+stage+":")) || !bytes.Contains(out, []byte(stage+" contains forbidden")) {
 				t.Fatalf("consumer artifact mutation: %v: %s", err, out)
 			}
 		})
