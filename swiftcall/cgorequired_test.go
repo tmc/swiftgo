@@ -1,7 +1,9 @@
 package swiftcall
 
 import (
+	"bytes"
 	"os"
+	"os/exec"
 	"strings"
 	"testing"
 )
@@ -9,14 +11,11 @@ import (
 // TestCgoRequiredGuard checks the source of cgorequired_darwin.go.
 //
 // It is a source check, not a behavior check: this test runs in a cgo build,
-// where the //go:build !cgo file is excluded, so its init never executes and
-// cannot be observed. Building the guard in a subprocess would not help either,
-// since the failure it guards happens at run time in a CGO_ENABLED=0 binary,
-// which the test binary is not.
+// where the //go:build !cgo file is excluded, so its init never executes.
 //
-// So this proves only that the guard file is present, links runtime.iscgo, and
-// panics with an actionable message. It does not prove the panic fires. What it
-// does buy is that deleting the file, dropping the linkname, or softening the
+// The subprocess test below executes a CGO_ENABLED=0 test binary and proves the
+// runtime refusal. This source check additionally makes the intended mechanism
+// easy to audit: deleting the guard, dropping the linkname, or softening the
 // panic to a silent no-op fails here.
 func TestCgoRequiredGuard(t *testing.T) {
 	data, err := os.ReadFile("cgorequired_darwin.go")
@@ -38,4 +37,24 @@ func TestCgoRequiredGuard(t *testing.T) {
 			t.Errorf("cgorequired_darwin.go does not contain %q", want)
 		}
 	}
+}
+
+func TestCgoRequiredRefusal(t *testing.T) {
+	cmd := exec.Command("go", "test", ".", "-run", "^$", "-count=1")
+	cmd.Env = append(withoutEnv(os.Environ(), "CGO_ENABLED"), "CGO_ENABLED=0")
+	out, err := cmd.CombinedOutput()
+	if err == nil || !bytes.Contains(out, []byte("built with CGO_ENABLED=0")) || !bytes.Contains(out, []byte("runtime.cgocall")) {
+		t.Fatalf("cgo-disabled refusal: %v: %s", err, out)
+	}
+}
+
+func withoutEnv(env []string, name string) []string {
+	prefix := name + "="
+	var out []string
+	for _, entry := range env {
+		if !strings.HasPrefix(entry, prefix) {
+			out = append(out, entry)
+		}
+	}
+	return out
 }

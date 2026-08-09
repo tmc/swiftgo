@@ -168,6 +168,72 @@ func TestModifierSourceAvailabilityMutation(t *testing.T) {
 	}
 }
 
+var modifierSymbols = []string{
+	"$s7SwiftUI4ViewPAAE7opacityyQrSdF",
+	"$s7SwiftUI4ViewPAAE6offset1x1yQr12CoreGraphics7CGFloatV_AItF",
+	"$s7SwiftUI4ViewPAAE4boldyQrSbF",
+	"$s7SwiftUI4ViewPAAE6italicyQrSbF",
+	"$s7SwiftUI4ViewPAAE11scaleEffect_6anchorQr12CoreGraphics7CGFloatV_AA9UnitPointVtF",
+	"$s7SwiftUI4ViewPAAE14rotationEffect_6anchorQrAA5AngleV_AA9UnitPointVtF",
+	"$s7SwiftUI4ViewPAAE5frame5width6height9alignmentQr12CoreGraphics7CGFloatVSg_AkA9AlignmentVtF",
+	"$s7SwiftUI4ViewPAAE7paddingyQrAA4EdgeO3SetV_12CoreGraphics7CGFloatVSgtF",
+	"$s7SwiftUI4ViewPAAE6shadow5color6radius1x1yQrAA5ColorV_12CoreGraphics7CGFloatVA2MtF",
+	"$s7SwiftUI5ColorV_3red5green4blue7opacityA2C13RGBColorSpaceO_S4dtcfC",
+	"$s7SwiftUI4ViewPAAE15foregroundStyleyQrqd__AA05ShapeE0Rd__lF",
+}
+
+func TestModifierSourceSymbols(t *testing.T) {
+	sil, err := modifierSIL("../internal/swiftuiprobe/testdata/v2/availability.swift", t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := checkModifierSymbols(sil); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestModifierSourceSymbolsMutation(t *testing.T) {
+	source, err := os.ReadFile("../internal/swiftuiprobe/testdata/v2/availability.swift")
+	if err != nil {
+		t.Fatal(err)
+	}
+	wrong := strings.Replace(string(source), "  _ = view.scaleEffect(1.5)\n", "", 1)
+	if wrong == string(source) {
+		t.Fatal("modifier symbol mutation did not change fixture")
+	}
+	dir := t.TempDir()
+	path := filepath.Join(dir, "availability.swift")
+	if err := os.WriteFile(path, []byte(wrong), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	sil, err := modifierSIL(path, dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = checkModifierSymbols(sil)
+	if err == nil || !strings.Contains(err.Error(), "scaleEffect") {
+		t.Fatalf("modifier symbol mutation: %v", err)
+	}
+}
+
+func modifierSIL(source, dir string) ([]byte, error) {
+	path := filepath.Join(dir, "availability.sil")
+	cmd := exec.Command("swiftc", "-target", "arm64-apple-macosx10.15", "-emit-silgen", source, "-o", path)
+	if out, err := cmd.CombinedOutput(); err != nil {
+		return nil, fmt.Errorf("emit modifier SIL: %w: %s", err, out)
+	}
+	return os.ReadFile(path)
+}
+
+func checkModifierSymbols(sil []byte) error {
+	for _, symbol := range modifierSymbols {
+		if !bytes.Contains(sil, []byte(symbol)) {
+			return fmt.Errorf("modifier source SIL does not reference %s", symbol)
+		}
+	}
+	return nil
+}
+
 type textOracle struct {
 	box, text, vstack, release, render                                                 uintptr
 	opacity, offset, bold, italic, scale, rotation, frame, padding, shadow, foreground uintptr

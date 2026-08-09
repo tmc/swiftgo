@@ -23,16 +23,18 @@ Before that comparison, the bridge result is required to differ from plain
 | `Frame` | `$s7SwiftUI4ViewPAAE5frame5width6height9alignmentQr12CoreGraphics7CGFloatVSg_AkA9AlignmentVtF` | SwiftUI public API, macOS 10.15 | `TestFrameOracle` | `TestFrameMutation` |
 | `Padding` | `$s7SwiftUI4ViewPAAE7paddingyQrAA4EdgeO3SetV_12CoreGraphics7CGFloatVSgtF` | SwiftUI public API, macOS 10.15 | `TestPaddingOracle` | `TestPaddingMutation` |
 | `Shadow` | `$s7SwiftUI4ViewPAAE6shadow5color6radius1x1yQrAA5ColorV_12CoreGraphics7CGFloatVA2MtF` | SwiftUI public API, macOS 10.15 | `TestShadowOracle` | `TestShadowMutation` |
-| `Foreground` | `$s7SwiftUI4ViewPAAE15foregroundStyleyQrqd__AA05ShapeE0Rd__lF` | SwiftUI public API, macOS 14 | `TestForegroundOracle` | `TestForegroundMutation` |
+| `Foreground` | `$s7SwiftUI4ViewPAAE15foregroundStyleyQrqd__AA05ShapeE0Rd__lF` | `View.foregroundStyle(Color)`, macOS 12 | `TestForegroundOracle` | `TestForegroundMutation` |
 
 The export column is copied from the pristine 181-row census recorded in E4.
 The SDK interfaces expose seven rows at macOS 10.15, the `View`-extension
-forms of `bold` and `italic` at macOS 13, and `foregroundStyle` at macOS 14.
+forms of `bold` and `italic` at macOS 13, and `foregroundStyle(Color)` at
+macOS 12.
 A Swift typecheck at `-target arm64-apple-macosx10.15` uses an `AnyView`
 receiver for every call, preventing `Text`-specific overloads from masking the
 `View` symbols this package invokes. It accepts the seven 10.15 forms, accepts
-bold and italic when their enclosing declaration is macOS 13, and accepts
-foreground when its enclosing declaration is macOS 14. That establishes source
+bold and italic when their enclosing declaration is macOS 13, and accepts the
+same sRGB `Color` construction used by Go's foreground call when its enclosing
+declaration is macOS 12. That establishes source
 availability only. It does **not** establish that these exact `SwiftUICore`
 symbol spellings, their layouts, or this Go ABI work on macOS 10.15 through 25.
 Gate 7 owns that runtime range audit.

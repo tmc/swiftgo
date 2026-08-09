@@ -18,7 +18,8 @@ func textStyle(_ text: Text) {
   _ = view.italic()
 }
 
-@available(macOS 14.0, *)
+@available(macOS 12.0, *)
 func foreground(_ text: Text) {
-  _ = AnyView(text).foregroundStyle(.red)
+  let color = Color(.sRGB, red: 1, green: 0, blue: 0, opacity: 1)
+  _ = AnyView(text).foregroundStyle(color)
 }

@@ -100,7 +100,7 @@
   {
     "name": "View.Foreground",
     "go": "View.Foreground(red, green, blue, opacity float64)",
-    "evidence": "E4 semantic differential; T19 macOS 14 source availability",
+    "evidence": "E4 semantic differential; T19 macOS 12 source availability",
     "oracle": "TestForegroundOracle",
     "mutation": "TestForegroundMutation"
   }

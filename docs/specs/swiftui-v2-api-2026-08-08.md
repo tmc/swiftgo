@@ -92,7 +92,7 @@ a direct/bridge differential:
 | `View.Scale(float64)`, `View.Rotate(float64)` | center-anchored scale and rotation | E4/T19 differential and mutation |
 | `View.Frame(width, height float64)`, `View.Padding(float64)` | centered frame and all-edge padding | E4/T19 differential and mutation |
 | `View.Shadow(radius, x, y float64)` | red shadow | E4/T19 differential and mutation |
-| `View.Foreground(red, green, blue, opacity float64)` | sRGB foreground color | E4/T19 differential and mutation; macOS 14 source availability |
+| `View.Foreground(red, green, blue, opacity float64)` | sRGB foreground color | E4/T19 differential and mutation; macOS 12 source availability |
 
 There is no `Button`, `OnAppear`, `ForEach`, `State`, `Binding`, or callback
 registration API in this initial surface. T10 proves direct action invocation
@@ -125,6 +125,19 @@ with `GOWORK=off`. It inspects the `go build -x` trace, the consumer's link
 graph, its runtime loader trace, and ordinary package sources. Its mutation
 suite makes each audit stage fail independently: consumer source, build trace,
 link graph, and loader trace.
+
+## Execution scope
+
+The executed configuration is Darwin arm64 with `CGO_ENABLED=1`, macOS 26.6.1,
+and the macOS 26.2 and 26.5 SDK toolchains. The two SDK builds exercise the
+same runtime; they do not promise a lower macOS runtime range. Source
+availability in the generated operation inventory is not an ABI compatibility
+claim.
+
+cgo is required by the present call path. Every Swift call enters
+`runtime.cgocall`, which the Go runtime disables in a cgo-disabled binary.
+This is a toolchain requirement only: consumers still ship no Swift source,
+bridge dylib, or other artifact owned by this project.
 
 ## Graduation rule
 
