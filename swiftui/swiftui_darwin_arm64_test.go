@@ -306,6 +306,13 @@ func TestHost(t *testing.T) {
 			if err := h.Snapshot(&first); err != nil {
 				return err
 			}
+			firstPNG := first.Bytes()
+			if os.Getenv("SWIFTUI_V2_HOST_TRUNCATE") == "1" {
+				firstPNG = firstPNG[:4]
+			}
+			if err := validPNG(firstPNG); err != nil {
+				return err
+			}
 			afterText := "host-after"
 			if os.Getenv("SWIFTUI_V2_HOST_KEEP_ROOT") == "1" {
 				afterText = "host-before"
@@ -321,6 +328,9 @@ func TestHost(t *testing.T) {
 			if err := h.Snapshot(&second); err != nil {
 				return err
 			}
+			if err := validPNG(second.Bytes()); err != nil {
+				return err
+			}
 			if bytes.Equal(first.Bytes(), second.Bytes()) {
 				return errors.New("persistent host snapshots did not change")
 			}
@@ -331,15 +341,30 @@ func TestHost(t *testing.T) {
 				fmt.Fprintln(os.Stderr, "swiftgo v2 Host same-root mutation active")
 				os.Exit(1)
 			}
+			if os.Getenv("SWIFTUI_V2_HOST_TRUNCATE") == "1" {
+				fmt.Fprintln(os.Stderr, "swiftgo v2 Host PNG mutation active")
+				os.Exit(1)
+			}
 			t.Fatal(err)
 		}
 		fmt.Fprintln(os.Stderr, "swiftgo v2 Host oracle active")
 		os.Exit(0)
 	})
 }
+
+func validPNG(b []byte) error {
+	const minPNG = 64
+	if len(b) < minPNG || !bytes.Equal(b[:8], []byte{'\x89', 'P', 'N', 'G', '\r', '\n', '\x1a', '\n'}) {
+		return errors.New("host snapshot is not a PNG")
+	}
+	return nil
+}
 func TestHostOracle(t *testing.T) { hostChild(t, nil, "swiftgo v2 Host oracle active") }
 func TestHostMutation(t *testing.T) {
 	hostChild(t, []string{"SWIFTUI_V2_HOST_KEEP_ROOT=1"}, "swiftgo v2 Host same-root mutation active")
+}
+func TestHostPNGMutation(t *testing.T) {
+	hostChild(t, []string{"SWIFTUI_V2_HOST_TRUNCATE=1"}, "swiftgo v2 Host PNG mutation active")
 }
 func hostChild(t *testing.T, extra []string, marker string) {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)

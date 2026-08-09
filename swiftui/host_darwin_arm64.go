@@ -6,12 +6,13 @@ package swiftui
 #cgo CFLAGS: -x objective-c
 #cgo LDFLAGS: -framework AppKit
 #import <AppKit/AppKit.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
-static void *swiftgo_host_window(void *raw) { NSView *v=raw; NSWindow *w=[[NSWindow alloc] initWithContentRect:NSMakeRect(0,0,320,160) styleMask:NSWindowStyleMaskTitled backing:NSBackingStoreBuffered defer:NO]; [w setContentView:v]; [v setFrame:[[w contentView] bounds]]; [v layoutSubtreeIfNeeded]; [v displayIfNeeded]; return w; }
-static int swiftgo_host_png(void *raw, void **out, size_t *n) { NSView *v=raw; NSRect b=[v bounds]; NSInteger w=ceil(b.size.width),h=ceil(b.size.height); if(w<=0||h<=0)return 0; NSBitmapImageRep *r=[[NSBitmapImageRep alloc]initWithBitmapDataPlanes:NULL pixelsWide:w pixelsHigh:h bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bitmapFormat:0 bytesPerRow:0 bitsPerPixel:0]; [v cacheDisplayInRect:b toBitmapImageRep:r]; NSData *d=[r representationUsingType:NSBitmapImageFileTypePNG properties:@{}]; if(d==nil)return 0; void *p=malloc(d.length); if(p==NULL)return 0; memcpy(p,d.bytes,d.length); *out=p; *n=d.length; return 1; }
+static void *swiftgo_host_window(uintptr_t raw) { NSView *v=(void *)raw; NSWindow *w=[[NSWindow alloc] initWithContentRect:NSMakeRect(0,0,320,160) styleMask:NSWindowStyleMaskTitled backing:NSBackingStoreBuffered defer:NO]; [w setContentView:v]; [v setFrame:[[w contentView] bounds]]; [v layoutSubtreeIfNeeded]; [v displayIfNeeded]; return w; }
+static int swiftgo_host_png(uintptr_t raw, void **out, size_t *n) { NSView *v=(void *)raw; NSRect b=[v bounds]; NSInteger w=ceil(b.size.width),h=ceil(b.size.height); if(w<=0||h<=0)return 0; NSBitmapImageRep *r=[[NSBitmapImageRep alloc]initWithBitmapDataPlanes:NULL pixelsWide:w pixelsHigh:h bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bitmapFormat:0 bytesPerRow:0 bitsPerPixel:0]; [v cacheDisplayInRect:b toBitmapImageRep:r]; NSData *d=[r representationUsingType:NSBitmapImageFileTypePNG properties:@{}]; if(d==nil)return 0; void *p=malloc(d.length); if(p==NULL)return 0; memcpy(p,d.bytes,d.length); *out=p; *n=d.length; return 1; }
 static void swiftgo_host_png_free(void *p) { free(p); }
-static void swiftgo_host_close(void *raw) { NSWindow *w=raw; [w close]; [w release]; }
+static void swiftgo_host_close(uintptr_t raw) { NSWindow *w=(void *)raw; [w close]; [w release]; }
 */
 import "C"
 import (
@@ -54,7 +55,7 @@ func (a *App) Host(v *View) (*Host, error) {
 	}
 	a.consume(v)
 	h := &Host{app: a, host: r.R1}
-	h.window = uintptr(C.swiftgo_host_window(unsafe.Pointer(h.host)))
+	h.window = uintptr(C.swiftgo_host_window(C.uintptr_t(h.host)))
 	if h.window == 0 {
 		return nil, errors.New("swiftui: host window is nil")
 	}
@@ -84,11 +85,14 @@ func (h *Host) Snapshot(w io.Writer) error {
 	}
 	var p unsafe.Pointer
 	var n C.size_t
-	if C.swiftgo_host_png(unsafe.Pointer(h.host), &p, &n) != 1 || p == nil {
+	if C.swiftgo_host_png(C.uintptr_t(h.host), &p, &n) != 1 || p == nil {
 		return errors.New("swiftui: snapshot failed")
 	}
 	defer C.swiftgo_host_png_free(p)
-	b := unsafe.Slice((*byte)(p), int(n))
+	if uint64(n) > 1<<31-1 {
+		return errors.New("swiftui: snapshot is too large")
+	}
+	b := C.GoBytes(p, C.int(n))
 	got, err := w.Write(b)
 	if err == nil && got != len(b) {
 		err = io.ErrShortWrite
@@ -99,7 +103,7 @@ func (h *Host) Close() error {
 	if h == nil || h.closed {
 		return nil
 	}
-	C.swiftgo_host_close(unsafe.Pointer(h.window))
+	C.swiftgo_host_close(C.uintptr_t(h.window))
 	h.closed = true
 	delete(h.app.hosts, h)
 	return nil

@@ -32,6 +32,6 @@
     "go": "Host.Snapshot(io.Writer)",
     "evidence": "persistent host PNG oracle",
     "oracle": "TestHostOracle",
-    "mutation": "TestHostMutation"
+    "mutation": "TestHostPNGMutation"
   }
 ]

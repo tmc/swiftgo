@@ -51,3 +51,7 @@ func TestGeneratedSupported(t *testing.T) {
 		}
 	}
 }
+
+// To verify the named-test check itself, replace an oracle name in the
+// manifest, run go generate ./swiftui, then run this test. The generation step
+// is required: without it, the stale-output assertion correctly fires first.

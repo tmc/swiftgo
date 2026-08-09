@@ -4,10 +4,10 @@ package swiftui
 
 // Operation is one supported SwiftUI v2 operation.
 type Operation struct {
-	Name string
-	Go string
+	Name     string
+	Go       string
 	Evidence string
-	Oracle string
+	Oracle   string
 	Mutation string
 }
 
@@ -15,7 +15,7 @@ type Operation struct {
 var Supported = []Operation{
 	{"Host", "App.Host(*View)", "persistent host render", "TestHostOracle", "TestHostMutation"},
 	{"Host.Replace", "Host.Replace(*View)", "persistent host render", "TestHostOracle", "TestHostMutation"},
-	{"Host.Snapshot", "Host.Snapshot(io.Writer)", "persistent host PNG oracle", "TestHostOracle", "TestHostMutation"},
+	{"Host.Snapshot", "Host.Snapshot(io.Writer)", "persistent host PNG oracle", "TestHostOracle", "TestHostPNGMutation"},
 	{"Text", "App.Text(string)", "E2 string matrix", "TestTextOracle", "TestTextMutation"},
 	{"VStack", "App.VStack(...*View)", "T1/T9 arity-two fold", "TestVStackOracle", "TestVStackMutation"},
 }
