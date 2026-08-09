@@ -11,11 +11,11 @@ an ABI roadmap only.
 |---|---|---|
 | 1: root identity | PROVED, root-only | T14 same-root/fresh-host/break mutation |
 | 2: Binding | PROVED and public for `Binding<Int>` | T22 indirect substituted closure witnesses and public oracle/mutations |
-| 3: visible hosting | PROVED for transient window and in-process `NSEvent`; genuine input UNVERIFIED | T13 compositor/event witnesses; T16 same-window positive control |
+| 3: visible hosting | PROVED for transient window and in-process `NSEvent`; genuine input UNVERIFIED | T13 compositor/event witnesses; T16 same-window positive control and event-tap boundary |
 | 4: callback routing | PROVED for two separate hosts with C sentinels | T17 bidirectional routing and retirement mutations; no public Go callback API |
 | 5: composition | PROVED for nested static identity and `ForEach` count changes | T18 static-fold witness; T23 range `1 -> 2 -> 1` witness |
 | 6: bounded modifiers | PROVED for ten semantic transforms | T19 inventory, semantic bridge controls, and per-row mutations |
-| 7: artifacts and portability | artifact closure PROVED on the executed runtime; range and cgo removal UNVERIFIED | T20 consumer, SDK, availability, and symbol witnesses |
+| 7: artifacts and portability | artifact closure PROVED on the executed runtime; SDK surface sharpened; direct no-cgo trampoline REFUSED | T20 consumer witnesses; T24 SDK matrix; T25 return-PC refusal |
 
 `swiftui.Supported` contains `Text`, `VStack`, `ForEach`, `Binding`, three Host
 operations, and ten semantic `View` transforms. Unsupported operations are absent rather than
@@ -67,14 +67,17 @@ These are intentionally not credited as supported behavior.
    no public Button, event-registration, or press API. See
    [T21](swiftui-t21-two-buttons-2026-08-09.md).
 3. WindowServer-routed synthetic delivery and genuine physical input remain
-   UNVERIFIED. T16 proves only that this injected route did not dispatch while
-   a same-window in-process `NSEvent` did.
-4. Lower macOS and Swift-runtime ABI compatibility remains UNVERIFIED. The
-   executed SDK matrix used one macOS 26.6.1 runtime; source availability is a
-   conservative upper bound, not a measured runtime minimum.
-5. A cgo-free call path is UNVERIFIED and was not attempted. The current path
-   requires cgo by construction, but that does not rule out a separately proved
-   replacement.
+   UNVERIFIED. T16 shows why `CGEventPostToPid` cannot settle this: it injects
+   into a process event-tap stream and gives no AppKit delivery acknowledgement;
+   its returned posts did not dispatch while a same-window `NSEvent` did.
+4. Lower macOS and Swift-runtime ABI compatibility remains UNVERIFIED. T24
+   finds the four direct symbols in installed macOS 26.2 and 26.5 SDKs, while
+   the ABI ran only on macOS 26.6.1. Source availability is not a measured
+   runtime minimum.
+5. The direct cgo-free Go-stack trampoline is REFUSED. T25 reaches the stock
+   loader under `CGO_ENABLED=0`, then fails Go return-PC accounting before the
+   Swift ABI. The current path requires cgo; a different runtime-transition
+   design has not been ruled out.
 6. `Binding<Int>` and range `ForEach` are public. `@State` graph attachment,
    arbitrary Binding element types, visible-host lifetime, and public event
    registration remain absent. See [T22](swiftui-t22-binding-2026-08-09.md)

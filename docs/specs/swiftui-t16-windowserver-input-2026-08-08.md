@@ -14,11 +14,21 @@ remains zero. An immediate `NSEvent` press on that same window then writes the
 sentinel, so the Button, callback, context, and hit target are all live; the
 negative is specific to the WindowServer route.
 
-That result describes the measured post-grant state: the post calls are not
-currently blocked in a permission decision. It does not establish why
-WindowServer-injected events do not become Button actions, whether a clean
-machine can first prompt or block in the call, or what an actual hardware click
-does.
+That result has a narrower, named mechanism. `CGEventPostToPid` is a `void`
+Core Graphics event-tap injection API, not an AppKit window-targeted send. The
+macOS SDK header says it posts immediately before event taps installed for the
+specified process; it supplies neither a target `NSWindow` nor a delivery
+acknowledgement. Returning from this call therefore proves only that the
+injection request was issued. On the measured runtime, that tap-stream request
+did not yield an AppKit Button action, while `NSWindow.sendEvent` did in the
+same child and window.
+
+This is not a claim about the unknown WindowServer policy behind the missing
+delivery. It does establish that `CGEventPostToPid` is the wrong observation
+mechanism for a portable hardware-click oracle: its documented boundary is the
+process event-tap stream, not successful AppKit hit testing or control action.
+Whether a clean machine can first prompt or block in the call, and what an
+actual hardware click does, remain unmeasured.
 
 ## Bounded attempts
 
