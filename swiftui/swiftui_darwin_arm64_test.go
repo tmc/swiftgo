@@ -12,6 +12,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -143,6 +144,27 @@ func TestModifierSourceAvailability(t *testing.T) {
 	cmd := exec.Command("swiftc", "-target", "arm64-apple-macosx10.15", "-typecheck", "../internal/swiftuiprobe/testdata/v2/availability.swift")
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("modifier source availability: %v: %s", err, out)
+	}
+}
+
+func TestModifierSourceAvailabilityMutation(t *testing.T) {
+	source, err := os.ReadFile("../internal/swiftuiprobe/testdata/v2/availability.swift")
+	if err != nil {
+		t.Fatal(err)
+	}
+	wrong := strings.Replace(string(source), "@available(macOS 13.0, *)", "@available(macOS 10.15, *)", 1)
+	if wrong == string(source) {
+		t.Fatal("modifier availability mutation did not change fixture")
+	}
+	path := filepath.Join(t.TempDir(), "availability.swift")
+	if err := os.WriteFile(path, []byte(wrong), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command("swiftc", "-target", "arm64-apple-macosx10.15", "-typecheck", path)
+	out, err := cmd.CombinedOutput()
+	want := []byte("only available in macOS 13.0 or newer")
+	if err == nil || bytes.Count(out, want) < 2 || !bytes.Contains(out, []byte("'bold'")) || !bytes.Contains(out, []byte("'italic'")) {
+		t.Fatalf("modifier availability mutation: %v: %s", err, out)
 	}
 }
 
