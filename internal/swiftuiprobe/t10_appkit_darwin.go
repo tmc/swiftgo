@@ -7,6 +7,46 @@ package swiftuiprobe
 #cgo LDFLAGS: -framework AppKit -framework ApplicationServices
 #import <AppKit/AppKit.h>
 #import <ApplicationServices/ApplicationServices.h>
+#include <stdio.h>
+
+@interface SwiftGoT16EventPoster : NSObject {
+    NSWindow *_window;
+}
+- (instancetype)initWithWindow:(NSWindow *)window;
+- (void)fire:(NSTimer *)timer;
+@end
+
+@implementation SwiftGoT16EventPoster
+- (instancetype)initWithWindow:(NSWindow *)window {
+    self = [super init];
+    if (self != nil) _window = [window retain];
+    return self;
+}
+- (void)dealloc {
+    [_window release];
+    [super dealloc];
+}
+- (void)fire:(NSTimer *)timer {
+    NSRect frame = [_window frame];
+    CGPoint point = CGPointMake(NSMidX(frame), NSMidY(frame));
+    CGEventRef down = CGEventCreateMouseEvent(NULL, kCGEventLeftMouseDown, point, kCGMouseButtonLeft);
+    CGEventRef up = CGEventCreateMouseEvent(NULL, kCGEventLeftMouseUp, point, kCGMouseButtonLeft);
+    if (down == NULL || up == NULL) {
+        if (down) CFRelease(down);
+        if (up) CFRelease(up);
+        [NSApp stop:nil];
+        return;
+    }
+    fprintf(stderr, "swiftgo T16 run-loop before down\n");
+    CGEventPostToPid(getpid(), down);
+    fprintf(stderr, "swiftgo T16 run-loop after down\n");
+    CGEventPostToPid(getpid(), up);
+    fprintf(stderr, "swiftgo T16 run-loop after up\n");
+    CFRelease(down);
+    CFRelease(up);
+    [NSApp performSelector:@selector(stop:) withObject:nil afterDelay:0.5];
+}
+@end
 
 static id swiftgo_t10_button_element(id element) {
     if (element == nil) return nil;
@@ -102,11 +142,31 @@ static int swiftgo_t10_cgevent_press(void *rawWindow) {
         if (up) CFRelease(up);
         return -1;
     }
+    fprintf(stderr, "swiftgo T16 cgevent before down\n");
     CGEventPostToPid(getpid(), down);
+    fprintf(stderr, "swiftgo T16 cgevent after down\n");
     CGEventPostToPid(getpid(), up);
+    fprintf(stderr, "swiftgo T16 cgevent after up\n");
     CFRelease(down);
     CFRelease(up);
     [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.2]];
+    return 1;
+}
+
+static int swiftgo_t16_cgevent_access(void) {
+    int access = 0;
+    if (CGPreflightPostEventAccess()) access |= 1;
+    if (CGPreflightListenEventAccess()) access |= 2;
+    return access;
+}
+
+static int swiftgo_t16_cgevent_run_loop(void *rawWindow) {
+    NSWindow *window = rawWindow;
+    if (window == nil) return 0;
+    SwiftGoT16EventPoster *poster = [[SwiftGoT16EventPoster alloc] initWithWindow:window];
+    [NSTimer scheduledTimerWithTimeInterval:0.1 target:poster selector:@selector(fire:) userInfo:nil repeats:NO];
+    [NSApp run];
+    [poster release];
     return 1;
 }
 
@@ -232,6 +292,14 @@ func t10ApplicationAccessibilityPress() int {
 
 func t10CGEventPress(window uintptr) int {
 	return int(C.swiftgo_t10_cgevent_press(unsafe.Pointer(window)))
+}
+
+func t16CGEventAccess() int {
+	return int(C.swiftgo_t16_cgevent_access())
+}
+
+func t16CGEventRunLoop(window uintptr) int {
+	return int(C.swiftgo_t16_cgevent_run_loop(unsafe.Pointer(window)))
 }
 
 func t10NSEventPress(window uintptr) int {
