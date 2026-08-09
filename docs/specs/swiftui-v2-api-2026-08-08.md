@@ -41,10 +41,12 @@ This is sufficient for the proved persistent-host update model and does not
 pretend that Go owns a SwiftUI state graph.
 
 `Host` is an **offscreen host** in the initial surface. Construction,
-replacement, PNG snapshotting, and accessibility-driven test presses are
-proved. Showing a visible window to a user, running `NSApplication.run`, and
-live event dispatch are not yet proved or promised. A future visible-host API
-must graduate independently; it must not change the meaning of `Host`.
+replacement, and PNG snapshotting are proved. T13 separately proves that a
+direct Button can be hosted in an on-screen `NSWindow` and activated through
+AppKit event delivery, but it does not prove a public application lifetime,
+`NSApplication.run`, focus policy, or callback-routing API. A future
+visible-host API must graduate independently; it must not change the meaning
+of `Host`.
 
 ## Ownership
 

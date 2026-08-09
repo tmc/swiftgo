@@ -44,6 +44,8 @@ func TestT10ButtonInteraction(t *testing.T) {
 		switch method {
 		case "cgevent":
 			result = t10CGEventPress(window)
+		case "nsevent":
+			result = t10NSEventPress(window)
 		case "appaccessibility":
 			result = t10ApplicationAccessibilityPress()
 		default:

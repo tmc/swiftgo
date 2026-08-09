@@ -110,6 +110,62 @@ static int swiftgo_t10_cgevent_press(void *rawWindow) {
     return 1;
 }
 
+static int swiftgo_t10_nsevent_press(void *rawWindow) {
+    NSWindow *window = rawWindow;
+    if (window == nil || ![window isVisible]) return 0;
+    NSView *content = [window contentView];
+    NSRect bounds = [content bounds];
+    NSPoint point = NSMakePoint(NSMidX(bounds), NSMidY(bounds));
+    NSTimeInterval now = [NSDate timeIntervalSinceReferenceDate];
+    NSEvent *down = [NSEvent mouseEventWithType:NSEventTypeLeftMouseDown
+                                       location:point
+                                  modifierFlags:0
+                                      timestamp:now
+                                   windowNumber:[window windowNumber]
+                                        context:nil
+                                    eventNumber:0
+                                     clickCount:1
+                                       pressure:1];
+    NSEvent *up = [NSEvent mouseEventWithType:NSEventTypeLeftMouseUp
+                                     location:point
+                                modifierFlags:0
+                                    timestamp:now + 0.01
+                                 windowNumber:[window windowNumber]
+                                      context:nil
+                                  eventNumber:0
+                                   clickCount:1
+                                     pressure:1];
+    if (down == nil || up == nil) return -1;
+    [window sendEvent:down];
+    [window sendEvent:up];
+    [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.2]];
+    return 1;
+}
+
+static int swiftgo_t10_window_onscreen(void *rawWindow) {
+    NSWindow *window = rawWindow;
+    if (window == nil) return -4;
+    if (![window isVisible]) return -1;
+    CFArrayRef windows = CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly, kCGNullWindowID);
+    if (windows == NULL) return -3;
+    BOOL found = NO;
+    for (NSDictionary *info in (__bridge NSArray *)windows) {
+        NSNumber *owner = info[(id)kCGWindowOwnerPID];
+        NSNumber *number = info[(id)kCGWindowNumber];
+        NSNumber *onscreen = info[(id)kCGWindowIsOnscreen];
+        if (owner.intValue == getpid() && number.integerValue == [window windowNumber] && onscreen.boolValue) {
+            found = YES;
+            break;
+        }
+    }
+    CFRelease(windows);
+    return found ? 1 : -5;
+}
+
+static void swiftgo_t10_window_order_out(void *rawWindow) {
+    [(NSWindow *)rawWindow orderOut:nil];
+}
+
 static int swiftgo_t10_render_view(void *rawView, const char *path) {
     NSView *view = rawView;
     NSRect bounds = [view bounds];
@@ -176,6 +232,18 @@ func t10ApplicationAccessibilityPress() int {
 
 func t10CGEventPress(window uintptr) int {
 	return int(C.swiftgo_t10_cgevent_press(unsafe.Pointer(window)))
+}
+
+func t10NSEventPress(window uintptr) int {
+	return int(C.swiftgo_t10_nsevent_press(unsafe.Pointer(window)))
+}
+
+func t10WindowOnScreen(window uintptr) int {
+	return int(C.swiftgo_t10_window_onscreen(unsafe.Pointer(window)))
+}
+
+func t10WindowOrderOut(window uintptr) {
+	C.swiftgo_t10_window_order_out(unsafe.Pointer(window))
 }
 
 func t10RenderView(view uintptr, path string) int {
