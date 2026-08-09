@@ -7,6 +7,16 @@
 closures. `Binding.Value` and `Binding.Set` cross Swift's exported
 `wrappedValue` accessors and observe the same C-managed integer cell.
 
+The public oracle also keeps a door-stays-open witness for both accessor
+symbols. This is deliberately symbol-level: because the C cell is the source
+of truth for the closure and the Go API, a value round trip alone cannot show
+that the runtime still exports the Swift getter and setter.
+
+That witness covers runtime drift, not an implementation that stops calling
+an accessor while its symbol remains exported. T22's direct-convention closure
+mutation covers that other direction: it goes RED only when Swift invokes the
+hand-built getter through the measured convention.
+
 ## Measured convention
 
 The closures are `@isolated(any)`, `@callee_guaranteed`, and substituted over

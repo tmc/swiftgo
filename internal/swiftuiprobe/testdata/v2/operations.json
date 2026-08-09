@@ -107,14 +107,14 @@
   {
     "name": "Binding",
     "go": "App.Binding(int64)",
-    "evidence": "T22 @isolated(any) convention witnesses; wrappedValue round trip",
+    "evidence": "T22 @isolated(any) convention witnesses; wrappedValue accessor door-stays-open and round trip",
     "oracle": "TestBindingOracle",
     "mutation": "TestBindingMutation"
   },
   {
     "name": "ForEach",
     "go": "App.ForEach(int64, func(int64) *View)",
-    "evidence": "T23 Range<Int> construction, ordinary closure context, and dynamic identity",
+    "evidence": "T23 Range<Int> construction, ordinary closure context, and range-count growth/shrink identity",
     "oracle": "TestForEachOracle",
     "mutation": "TestForEachMutation"
   }

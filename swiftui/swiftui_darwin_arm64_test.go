@@ -955,6 +955,17 @@ func TestBinding(t *testing.T) {
 	}
 	onMain(t, func(t testT) {
 		err := Run(func(a *App) error {
+			// This is a symbol-level door-stays-open witness. The C cell
+			// makes value round trips insufficient to show that the public
+			// Swift accessors remain available.
+			for _, symbol := range []string{
+				"$s7SwiftUI7BindingV12wrappedValuexvg",
+				"$s7SwiftUI7BindingV12wrappedValuexvs",
+			} {
+				if _, err := a.rt.Symbol(symbol); err != nil {
+					return fmt.Errorf("Binding wrappedValue accessor %s: %w", symbol, err)
+				}
+			}
 			b, err := a.Binding(4242)
 			if err != nil {
 				return err
