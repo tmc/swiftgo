@@ -114,8 +114,8 @@ only.
 `TestConsumerArtifact` verifies this boundary with a separate Go module built
 with `GOWORK=off`. It inspects the `go build -x` trace, the consumer's link
 graph, its runtime loader trace, and ordinary package sources. Its mutation
-places a forbidden bridge name in the consumer source and must fail at the
-artifact audit.
+suite makes each audit stage fail independently: consumer source, build trace,
+link graph, and loader trace.
 
 ## Graduation rule
 
