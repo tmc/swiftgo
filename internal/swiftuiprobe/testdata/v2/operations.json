@@ -51,14 +51,14 @@
   {
     "name": "View.Bold",
     "go": "View.Bold()",
-    "evidence": "E4 semantic differential; T19 macOS 10.15 source availability",
+    "evidence": "E4 semantic differential; T19 macOS 13 source availability",
     "oracle": "TestBoldOracle",
     "mutation": "TestBoldMutation"
   },
   {
     "name": "View.Italic",
     "go": "View.Italic()",
-    "evidence": "E4 semantic differential; T19 macOS 10.15 source availability",
+    "evidence": "E4 semantic differential; T19 macOS 13 source availability",
     "oracle": "TestItalicOracle",
     "mutation": "TestItalicMutation"
   },

@@ -16,8 +16,8 @@ Before that comparison, the bridge result is required to differ from plain
 |---|---|---|---|---|
 | `Opacity` | `$s7SwiftUI4ViewPAAE7opacityyQrSdF` | SwiftUI public API, macOS 10.15 | `TestOpacityOracle` | `TestOpacityMutation` |
 | `Offset` | `$s7SwiftUI4ViewPAAE6offset1x1yQr12CoreGraphics7CGFloatV_AItF` | SwiftUI public API, macOS 10.15 | `TestOffsetOracle` | `TestOffsetMutation` |
-| `Bold` | `$s7SwiftUI4ViewPAAE4boldyQrSbF` | SwiftUI public API, macOS 10.15 | `TestBoldOracle` | `TestBoldMutation` |
-| `Italic` | `$s7SwiftUI4ViewPAAE6italicyQrSbF` | SwiftUI public API, macOS 10.15 | `TestItalicOracle` | `TestItalicMutation` |
+| `Bold` | `$s7SwiftUI4ViewPAAE4boldyQrSbF` | `View.bold()`, macOS 13 | `TestBoldOracle` | `TestBoldMutation` |
+| `Italic` | `$s7SwiftUI4ViewPAAE6italicyQrSbF` | `View.italic()`, macOS 13 | `TestItalicOracle` | `TestItalicMutation` |
 | `Scale` | `$s7SwiftUI4ViewPAAE11scaleEffect_6anchorQr12CoreGraphics7CGFloatV_AA9UnitPointVtF` | SwiftUI public API, macOS 10.15 | `TestScaleOracle` | `TestScaleMutation` |
 | `Rotate` | `$s7SwiftUI4ViewPAAE14rotationEffect_6anchorQrAA5AngleV_AA9UnitPointVtF` | SwiftUI public API, macOS 10.15 | `TestRotateOracle` | `TestRotateMutation` |
 | `Frame` | `$s7SwiftUI4ViewPAAE5frame5width6height9alignmentQr12CoreGraphics7CGFloatVSg_AkA9AlignmentVtF` | SwiftUI public API, macOS 10.15 | `TestFrameOracle` | `TestFrameMutation` |
@@ -26,13 +26,16 @@ Before that comparison, the bridge result is required to differ from plain
 | `Foreground` | `$s7SwiftUI4ViewPAAE15foregroundStyleyQrqd__AA05ShapeE0Rd__lF` | SwiftUI public API, macOS 14 | `TestForegroundOracle` | `TestForegroundMutation` |
 
 The export column is copied from the pristine 181-row census recorded in E4.
-The SDK interfaces annotate the first nine public `View` APIs for macOS 10.15;
-`foregroundStyle` is macOS 14. A Swift typecheck at
-`-target arm64-apple-macosx10.15` accepts the first nine source forms and
-accepts `foregroundStyle` when its enclosing declaration is macOS 14. That
-establishes source availability only. It does **not** establish that these
-exact `SwiftUICore` symbol spellings, their layouts, or this Go ABI work on
-macOS 10.15 through 25. Gate 7 owns that runtime range audit.
+The SDK interfaces expose seven rows at macOS 10.15, the `View`-extension
+forms of `bold` and `italic` at macOS 13, and `foregroundStyle` at macOS 14.
+A Swift typecheck at `-target arm64-apple-macosx10.15` uses an `AnyView`
+receiver for every call, preventing `Text`-specific overloads from masking the
+`View` symbols this package invokes. It accepts the seven 10.15 forms, accepts
+bold and italic when their enclosing declaration is macOS 13, and accepts
+foreground when its enclosing declaration is macOS 14. That establishes source
+availability only. It does **not** establish that these exact `SwiftUICore`
+symbol spellings, their layouts, or this Go ABI work on macOS 10.15 through 25.
+Gate 7 owns that runtime range audit.
 
 This is deliberately a batch of ten. `disabled`, `blur`, `monospacedDigit`,
 and `aspectRatio` remain absent: E4 proved their ABI calls, but its fixed
@@ -45,7 +48,11 @@ gate's semantic-control requirement.
 go test -count=1 -tags=swiftuioracle \
   -run '^(TestOpacity|TestOffset|TestBold|TestItalic|TestScale|TestRotate|TestFrame|TestPadding|TestShadow|TestForeground)' \
   ./swiftui
+
+swiftc -target arm64-apple-macosx10.15 -typecheck \
+  internal/swiftuiprobe/testdata/v2/availability.swift
 ```
 
-For source availability, typecheck the same modifier forms against the macOS
-10.15 deployment target. Runtime compatibility remains unproved until Gate 7.
+For source availability, typecheck the same modifiers on an `AnyView` receiver
+against the macOS 10.15 deployment target. Runtime compatibility remains
+unproved until Gate 7.

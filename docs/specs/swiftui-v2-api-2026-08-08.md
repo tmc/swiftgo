@@ -88,7 +88,7 @@ a direct/bridge differential:
 | `Host.Snapshot(io.Writer)` | `NSBitmapImageRep` and `cacheDisplayInRect:` | state-host PNG oracle |
 | `View.Opacity(float64)` | `View.opacity(_:)` | E4/T19 differential and mutation |
 | `View.Offset(x, y float64)` | `View.offset(x:y:)` | E4/T19 differential and mutation |
-| `View.Bold()`, `View.Italic()` | `View.bold()`, `View.italic()` | E4/T19 differential and mutation |
+| `View.Bold()`, `View.Italic()` | `View.bold()`, `View.italic()` | E4/T19 differential and mutation; macOS 13 source availability |
 | `View.Scale(float64)`, `View.Rotate(float64)` | center-anchored scale and rotation | E4/T19 differential and mutation |
 | `View.Frame(width, height float64)`, `View.Padding(float64)` | centered frame and all-edge padding | E4/T19 differential and mutation |
 | `View.Shadow(radius, x, y float64)` | red shadow | E4/T19 differential and mutation |

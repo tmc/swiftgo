@@ -139,6 +139,13 @@ func TestOnMainFailureReportingMutation(t *testing.T) {
 	}
 }
 
+func TestModifierSourceAvailability(t *testing.T) {
+	cmd := exec.Command("swiftc", "-target", "arm64-apple-macosx10.15", "-typecheck", "../internal/swiftuiprobe/testdata/v2/availability.swift")
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("modifier source availability: %v: %s", err, out)
+	}
+}
+
 type textOracle struct {
 	box, text, vstack, release, render                                                 uintptr
 	opacity, offset, bold, italic, scale, rotation, frame, padding, shadow, foreground uintptr
