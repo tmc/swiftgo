@@ -10,7 +10,6 @@ import (
 	"path/filepath"
 	"runtime"
 	"sync"
-	"testing"
 	"unsafe"
 
 	"github.com/tmc/swiftgo/internal/dl"
@@ -22,7 +21,7 @@ type bridge struct {
 	box, empty, text, button, buttonCallback, oracleHostingView, identityNew, identityBreakNew, padding, paddingEdge, opacity, offset, frame, aspect, shadow, foreground, disabled, bold, italic, blur, scale, rotation, monospacedDigit, vstack, conditionalVStack, release, render uintptr
 }
 
-func openBridge(t *testing.T) bridge {
+func openBridge(t testT) bridge {
 	t.Helper()
 	path := bridgePath(t)
 	handle, err := dl.Dlopen(path, dl.RTLD_NOW|dl.RTLD_GLOBAL)
@@ -68,7 +67,7 @@ func openBridge(t *testing.T) bridge {
 	}
 }
 
-func (b bridge) conditionalVStackView(t *testing.T, first, second uintptr, branch bool) uintptr {
+func (b bridge) conditionalVStackView(t testT, first, second uintptr, branch bool) uintptr {
 	t.Helper()
 	which := uintptr(0)
 	if branch {
@@ -86,7 +85,7 @@ func (b bridge) conditionalVStackView(t *testing.T, first, second uintptr, branc
 	return result.R1
 }
 
-func (b bridge) vstackView(t *testing.T, children []uintptr) uintptr {
+func (b bridge) vstackView(t testT, children []uintptr) uintptr {
 	t.Helper()
 	if len(children) == 0 {
 		t.Fatal("SUIVStack needs at least one child")
@@ -108,19 +107,19 @@ func (b bridge) vstackView(t *testing.T, children []uintptr) uintptr {
 	return result.R1
 }
 
-func (b bridge) boldView(t *testing.T, view uintptr) uintptr {
+func (b bridge) boldView(t testT, view uintptr) uintptr {
 	return b.unaryView(t, "SUIViewBold", b.bold, view)
 }
 
-func (b bridge) italicView(t *testing.T, view uintptr) uintptr {
+func (b bridge) italicView(t testT, view uintptr) uintptr {
 	return b.unaryView(t, "SUIViewItalic", b.italic, view)
 }
 
-func (b bridge) monospacedDigitView(t *testing.T, view uintptr) uintptr {
+func (b bridge) monospacedDigitView(t testT, view uintptr) uintptr {
 	return b.unaryView(t, "SUIViewMonospacedDigit", b.monospacedDigit, view)
 }
 
-func (b bridge) unaryView(t *testing.T, name string, fn, view uintptr) uintptr {
+func (b bridge) unaryView(t testT, name string, fn, view uintptr) uintptr {
 	t.Helper()
 	result, err := swiftcall.Invoke(fn, 0, 0, []swiftcall.Arg{swiftcall.Int(view)})
 	if err != nil {
@@ -132,7 +131,7 @@ func (b bridge) unaryView(t *testing.T, name string, fn, view uintptr) uintptr {
 	return result.R1
 }
 
-func (b bridge) blurredView(t *testing.T, view uintptr, radius float64) uintptr {
+func (b bridge) blurredView(t testT, view uintptr, radius float64) uintptr {
 	t.Helper()
 	result, err := swiftcall.Invoke(b.blur, 0, 0, []swiftcall.Arg{swiftcall.Int(view), swiftcall.Float(math.Float64bits(radius))})
 	if err != nil {
@@ -144,7 +143,7 @@ func (b bridge) blurredView(t *testing.T, view uintptr, radius float64) uintptr 
 	return result.R1
 }
 
-func (b bridge) scaledView(t *testing.T, view uintptr, scale float64) uintptr {
+func (b bridge) scaledView(t testT, view uintptr, scale float64) uintptr {
 	t.Helper()
 	result, err := swiftcall.Invoke(b.scale, 0, 0, []swiftcall.Arg{
 		swiftcall.Int(view),
@@ -159,7 +158,7 @@ func (b bridge) scaledView(t *testing.T, view uintptr, scale float64) uintptr {
 	return result.R1
 }
 
-func (b bridge) rotatedView(t *testing.T, view uintptr, degrees float64) uintptr {
+func (b bridge) rotatedView(t testT, view uintptr, degrees float64) uintptr {
 	t.Helper()
 	result, err := swiftcall.Invoke(b.rotation, 0, 0, []swiftcall.Arg{
 		swiftcall.Int(view),
@@ -174,7 +173,7 @@ func (b bridge) rotatedView(t *testing.T, view uintptr, degrees float64) uintptr
 	return result.R1
 }
 
-func (b bridge) framedView(t *testing.T, view uintptr, width, height float64) uintptr {
+func (b bridge) framedView(t testT, view uintptr, width, height float64) uintptr {
 	t.Helper()
 	result, err := swiftcall.Invoke(b.frame, 0, 0, []swiftcall.Arg{
 		swiftcall.Int(view),
@@ -190,7 +189,7 @@ func (b bridge) framedView(t *testing.T, view uintptr, width, height float64) ui
 	return result.R1
 }
 
-func (b bridge) paddedEdgeView(t *testing.T, view uintptr, edges int, amount float64) uintptr {
+func (b bridge) paddedEdgeView(t testT, view uintptr, edges int, amount float64) uintptr {
 	t.Helper()
 	result, err := swiftcall.Invoke(b.paddingEdge, 0, 0, []swiftcall.Arg{
 		swiftcall.Int(view),
@@ -206,7 +205,7 @@ func (b bridge) paddedEdgeView(t *testing.T, view uintptr, edges int, amount flo
 	return result.R1
 }
 
-func (b bridge) aspectRatioView(t *testing.T, view uintptr, ratio float64, mode int) uintptr {
+func (b bridge) aspectRatioView(t testT, view uintptr, ratio float64, mode int) uintptr {
 	t.Helper()
 	result, err := swiftcall.Invoke(b.aspect, 0, 0, []swiftcall.Arg{
 		swiftcall.Int(view),
@@ -222,7 +221,7 @@ func (b bridge) aspectRatioView(t *testing.T, view uintptr, ratio float64, mode 
 	return result.R1
 }
 
-func (b bridge) shadowView(t *testing.T, view uintptr) uintptr {
+func (b bridge) shadowView(t testT, view uintptr) uintptr {
 	t.Helper()
 	result, err := swiftcall.Invoke(b.shadow, 0, 0, []swiftcall.Arg{
 		swiftcall.Int(view),
@@ -243,7 +242,7 @@ func (b bridge) shadowView(t *testing.T, view uintptr) uintptr {
 	return result.R1
 }
 
-func (b bridge) foregroundView(t *testing.T, view uintptr) uintptr {
+func (b bridge) foregroundView(t testT, view uintptr) uintptr {
 	t.Helper()
 	result, err := swiftcall.Invoke(b.foreground, 0, 0, []swiftcall.Arg{
 		swiftcall.Int(view),
@@ -261,7 +260,7 @@ func (b bridge) foregroundView(t *testing.T, view uintptr) uintptr {
 	return result.R1
 }
 
-func (b bridge) disabledView(t *testing.T, view uintptr) uintptr {
+func (b bridge) disabledView(t testT, view uintptr) uintptr {
 	t.Helper()
 	result, err := swiftcall.Invoke(b.disabled, 0, 0, []swiftcall.Arg{swiftcall.Int(view), swiftcall.Int(1)})
 	if err != nil {
@@ -273,7 +272,7 @@ func (b bridge) disabledView(t *testing.T, view uintptr) uintptr {
 	return result.R1
 }
 
-func (b bridge) offsetView(t *testing.T, view uintptr, x, y float64) uintptr {
+func (b bridge) offsetView(t testT, view uintptr, x, y float64) uintptr {
 	t.Helper()
 	result, err := swiftcall.Invoke(b.offset, 0, 0, []swiftcall.Arg{
 		swiftcall.Int(view), swiftcall.Float(math.Float64bits(x)), swiftcall.Float(math.Float64bits(y)),
@@ -287,7 +286,7 @@ func (b bridge) offsetView(t *testing.T, view uintptr, x, y float64) uintptr {
 	return result.R1
 }
 
-func (b bridge) opacityView(t *testing.T, view uintptr, opacity float64) uintptr {
+func (b bridge) opacityView(t testT, view uintptr, opacity float64) uintptr {
 	t.Helper()
 	result, err := swiftcall.Invoke(b.opacity, 0, 0, []swiftcall.Arg{
 		swiftcall.Int(view),
@@ -302,7 +301,7 @@ func (b bridge) opacityView(t *testing.T, view uintptr, opacity float64) uintptr
 	return result.R1
 }
 
-func (b bridge) textView(t *testing.T, text string) uintptr {
+func (b bridge) textView(t testT, text string) uintptr {
 	t.Helper()
 	input := append([]byte(text), 0)
 	var pinner runtime.Pinner
@@ -321,7 +320,7 @@ func (b bridge) textView(t *testing.T, text string) uintptr {
 	return result.R1
 }
 
-func (b bridge) buttonView(t *testing.T, label string, callbackID uintptr) uintptr {
+func (b bridge) buttonView(t testT, label string, callbackID uintptr) uintptr {
 	t.Helper()
 	input := append([]byte(label), 0)
 	var pinner runtime.Pinner
@@ -341,14 +340,14 @@ func (b bridge) buttonView(t *testing.T, label string, callbackID uintptr) uintp
 	return result.R1
 }
 
-func (b bridge) setButtonCallback(t *testing.T, callback uintptr) {
+func (b bridge) setButtonCallback(t testT, callback uintptr) {
 	t.Helper()
 	if _, err := swiftcall.Invoke(b.buttonCallback, 0, 0, []swiftcall.Arg{swiftcall.Int(callback)}); err != nil {
 		t.Fatalf("SUISetButtonCallback: %v", err)
 	}
 }
 
-func (b bridge) hostingView(t *testing.T, view uintptr) uintptr {
+func (b bridge) hostingView(t testT, view uintptr) uintptr {
 	t.Helper()
 	result, err := swiftcall.Invoke(b.oracleHostingView, 0, 0, []swiftcall.Arg{swiftcall.Int(view)})
 	if err != nil {
@@ -360,7 +359,7 @@ func (b bridge) hostingView(t *testing.T, view uintptr) uintptr {
 	return result.R1
 }
 
-func (b bridge) paddedView(t *testing.T, view uintptr, amount float64) uintptr {
+func (b bridge) paddedView(t testT, view uintptr, amount float64) uintptr {
 	t.Helper()
 	result, err := swiftcall.Invoke(b.padding, 0, 0, []swiftcall.Arg{
 		swiftcall.Int(view),
@@ -375,7 +374,7 @@ func (b bridge) paddedView(t *testing.T, view uintptr, amount float64) uintptr {
 	return result.R1
 }
 
-func bridgePath(t *testing.T) string {
+func bridgePath(t testT) string {
 	t.Helper()
 	if path := os.Getenv("SWIFTUI_ORACLE_BRIDGE_PATH"); path != "" {
 		if _, err := os.Stat(path); err != nil {
@@ -428,7 +427,7 @@ func buildOracleBridge() {
 	}
 }
 
-func directEmptyAnyView(t *testing.T, rt *swiftruntime.Runtime) *swiftruntime.ManagedValue {
+func directEmptyAnyView(t testT, rt *swiftruntime.Runtime) *swiftruntime.ManagedValue {
 	t.Helper()
 	empty, err := rt.TypeByMangledName("7SwiftUI9EmptyViewV")
 	if err != nil {
@@ -478,7 +477,7 @@ func directEmptyAnyView(t *testing.T, rt *swiftruntime.Runtime) *swiftruntime.Ma
 	return value
 }
 
-func (b bridge) boxAnyView(t *testing.T, value *swiftruntime.ManagedValue) uintptr {
+func (b bridge) boxAnyView(t testT, value *swiftruntime.ManagedValue) uintptr {
 	t.Helper()
 	result, err := swiftcall.Invoke(b.box, 0, 0, []swiftcall.Arg{swiftcall.Int(uintptr(value.Pointer()))})
 	if err != nil {
@@ -490,7 +489,7 @@ func (b bridge) boxAnyView(t *testing.T, value *swiftruntime.ManagedValue) uintp
 	return result.R1
 }
 
-func (b bridge) emptyView(t *testing.T) uintptr {
+func (b bridge) emptyView(t testT) uintptr {
 	t.Helper()
 	result, err := swiftcall.Invoke(b.empty, 0, 0, nil)
 	if err != nil {
@@ -502,18 +501,18 @@ func (b bridge) emptyView(t *testing.T) uintptr {
 	return result.R1
 }
 
-func (b bridge) releaseView(t *testing.T, view uintptr) {
+func (b bridge) releaseView(t testT, view uintptr) {
 	t.Helper()
 	if _, err := swiftcall.Invoke(b.release, 0, 0, []swiftcall.Arg{swiftcall.Int(view)}); err != nil {
 		t.Fatalf("SUIRelease: %v", err)
 	}
 }
 
-func (b bridge) renderPNG(t *testing.T, view uintptr, path string) {
+func (b bridge) renderPNG(t testT, view uintptr, path string) {
 	b.renderPNGSize(t, view, path, 32, 32)
 }
 
-func (b bridge) renderPNGSize(t *testing.T, view uintptr, path string, width, height float64) {
+func (b bridge) renderPNGSize(t testT, view uintptr, path string, width, height float64) {
 	t.Helper()
 	cpath := append([]byte(path), 0)
 	var pinner runtime.Pinner

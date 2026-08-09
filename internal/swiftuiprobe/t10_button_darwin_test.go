@@ -27,7 +27,7 @@ const (
 // be retained by Button's thick-closure storage. It is not an event-callback
 // proof: stock SwiftUI exposes no direct tap driver for this Button.
 func TestT10ButtonConstruction(t *testing.T) {
-	onMain(t, func(t *testing.T) {
+	onMain(t, func(t testT) {
 		rt := openSwiftUI(t)
 		if err := rt.Load(swiftFoundationPath); err != nil {
 			t.Fatal(err)
@@ -109,7 +109,7 @@ func TestT10ButtonConstructionMutation(t *testing.T) {
 	}
 }
 
-func directT10ButtonAnyView(t *testing.T, rt *swiftruntime.Runtime, callback uintptr) (*swiftruntime.ManagedValue, uintptr) {
+func directT10ButtonAnyView(t testT, rt *swiftruntime.Runtime, callback uintptr) (*swiftruntime.ManagedValue, uintptr) {
 	t.Helper()
 	if err := rt.Load(swiftFoundationPath); err != nil {
 		t.Fatal(err)

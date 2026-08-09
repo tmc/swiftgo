@@ -19,7 +19,7 @@ const (
 	viewPaddingOpaque = "$s7SwiftUI4ViewPAAE7paddingyQr12CoreGraphics7CGFloatVFQOMQ"
 )
 
-func directTextValue(t *testing.T, rt *swiftruntime.Runtime, input string) (*swiftruntime.ManagedValue, swiftruntime.Type) {
+func directTextValue(t testT, rt *swiftruntime.Runtime, input string) (*swiftruntime.ManagedValue, swiftruntime.Type) {
 	t.Helper()
 	textType, err := rt.TypeByMangledName("7SwiftUI4TextV")
 	if err != nil {
@@ -49,11 +49,11 @@ func directTextValue(t *testing.T, rt *swiftruntime.Runtime, input string) (*swi
 	return text, textType
 }
 
-func renderBytes(t *testing.T, b bridge, view uintptr, dir, name string) []byte {
+func renderBytes(t testT, b bridge, view uintptr, dir, name string) []byte {
 	return renderBytesSize(t, b, view, dir, name, 32, 32)
 }
 
-func renderBytesSize(t *testing.T, b bridge, view uintptr, dir, name string, width, height float64) []byte {
+func renderBytesSize(t testT, b bridge, view uintptr, dir, name string, width, height float64) []byte {
 	t.Helper()
 	path := filepath.Join(dir, name)
 	b.renderPNGSize(t, view, path, width, height)
@@ -68,7 +68,7 @@ func renderBytesSize(t *testing.T, b bridge, view uintptr, dir, name string, wid
 // without naming the opaque result. It compares with the bridge and also
 // proves padding changes the rendering, so a blank view cannot hide a no-op.
 func TestE3PaddingEraseFirst(t *testing.T) {
-	onMain(t, func(t *testing.T) {
+	onMain(t, func(t testT) {
 		b := openBridge(t)
 		rt := openSwiftUI(t)
 		const amount = 2.0

@@ -16,7 +16,7 @@ import (
 // TestE6RootLifetime proves the bridge box owns a copied AnyView after the Go
 // value is destroyed. It is the root ownership half of the composition test.
 func TestE6RootLifetime(t *testing.T) {
-	onMain(t, func(t *testing.T) {
+	onMain(t, func(t testT) {
 		b := openBridge(t)
 		rt := openSwiftUI(t)
 		value := directTextAnyView(t, rt, "lifetime")
@@ -65,7 +65,7 @@ func TestE6RootLifetimeMutation(t *testing.T) {
 }
 
 func TestE6DerivedChainLifetime(t *testing.T) {
-	onMain(t, func(t *testing.T) {
+	onMain(t, func(t testT) {
 		b := openBridge(t)
 		rt := openSwiftUI(t)
 		value := directTextAnyView(t, rt, "chain")

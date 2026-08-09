@@ -24,7 +24,7 @@ const t7ConditionalMangled = "7SwiftUI19_ConditionalContentVyAA7AnyViewVAGG"
 // mangled name and representation come from swiftc output in
 // ~/tmp/claude-tmp/swiftui-t7-conditional.swift.
 func TestT7ConditionalContent(t *testing.T) {
-	onMain(t, func(t *testing.T) {
+	onMain(t, func(t testT) {
 		b, rt := openBridge(t), openSwiftUI(t)
 		view, err := rt.ProtocolBySymbol("$s7SwiftUI4ViewMp")
 		if err != nil {
@@ -106,7 +106,7 @@ func TestT7ConditionalContent(t *testing.T) {
 	})
 }
 
-func t7ConditionalMetadata(t *testing.T, rt *swiftruntime.Runtime, view swiftruntime.Protocol) swiftruntime.Type {
+func t7ConditionalMetadata(t testT, rt *swiftruntime.Runtime, view swiftruntime.Protocol) swiftruntime.Type {
 	t.Helper()
 	if conditional, err := rt.TypeByMangledName(t7ConditionalMangled); err == nil {
 		return conditional
@@ -150,7 +150,7 @@ func t7ConditionalMetadata(t *testing.T, rt *swiftruntime.Runtime, view swiftrun
 	return conditional
 }
 
-func t7ConditionalAnyView(t *testing.T, rt *swiftruntime.Runtime, conditional swiftruntime.Type, conditionalWitness uintptr, stackType swiftruntime.Type, stackWitness uintptr, branch bool, text string) *swiftruntime.ManagedValue {
+func t7ConditionalAnyView(t testT, rt *swiftruntime.Runtime, conditional swiftruntime.Type, conditionalWitness uintptr, stackType swiftruntime.Type, stackWitness uintptr, branch bool, text string) *swiftruntime.ManagedValue {
 	t.Helper()
 	child := directTextAnyView(t, rt, text)
 	childMoved := false

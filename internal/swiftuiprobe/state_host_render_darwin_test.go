@@ -21,7 +21,7 @@ const t10HostingViewSetRoot = "$s7SwiftUI13NSHostingViewC04rootD0xvsTj"
 // renders from one persistent direct NSHostingView. It proves immediate-mode
 // root replacement only; it does not claim State invalidation.
 func TestStateHostRender(t *testing.T) {
-	onMain(t, func(t *testing.T) {
+	onMain(t, func(t testT) {
 		rt := openSwiftUI(t)
 		before := directTextAnyView(t, rt, "state-before")
 		after := directTextAnyView(t, rt, "state-after")
@@ -66,7 +66,7 @@ func TestStateHostRender(t *testing.T) {
 	})
 }
 
-func renderStateHost(t *testing.T, host uintptr, path string) {
+func renderStateHost(t testT, host uintptr, path string) {
 	t.Helper()
 	switch os.Getenv("SWIFTUI_STATE_RENDERER") {
 	case "layer":

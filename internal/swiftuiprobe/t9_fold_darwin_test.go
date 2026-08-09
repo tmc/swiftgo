@@ -24,7 +24,7 @@ func TestT9TupleFold(t *testing.T) {
 }
 
 func t9Fold(t *testing.T, n int) {
-	onMain(t, func(t *testing.T) {
+	onMain(t, func(t testT) {
 		b, rt := openBridge(t), openSwiftUI(t)
 		view, err := rt.ProtocolBySymbol("$s7SwiftUI4ViewMp")
 		if err != nil {
@@ -115,7 +115,7 @@ func t9Fold(t *testing.T, n int) {
 
 // checkVStackOracle establishes that the fixture render can distinguish
 // visible child counts before it is used to judge the direct fold.
-func checkVStackOracle(t *testing.T, b bridge, children []uintptr, dir string) {
+func checkVStackOracle(t testT, b bridge, children []uintptr, dir string) {
 	t.Helper()
 	max := len(children)
 	if max > 4 {
@@ -138,7 +138,7 @@ func checkVStackOracle(t *testing.T, b bridge, children []uintptr, dir string) {
 	}
 }
 
-func t9Balanced(t *testing.T, rt *swiftruntime.Runtime, anyType, tupleType swiftruntime.Type, tupleWitness uintptr, xs []*swiftruntime.ManagedValue) *swiftruntime.ManagedValue {
+func t9Balanced(t testT, rt *swiftruntime.Runtime, anyType, tupleType swiftruntime.Type, tupleWitness uintptr, xs []*swiftruntime.ManagedValue) *swiftruntime.ManagedValue {
 	t.Helper()
 	if len(xs) == 1 {
 		return xs[0]
@@ -147,7 +147,7 @@ func t9Balanced(t *testing.T, rt *swiftruntime.Runtime, anyType, tupleType swift
 	return t9Pair(t, rt, anyType, tupleType, tupleWitness, t9Balanced(t, rt, anyType, tupleType, tupleWitness, xs[:mid]), t9Balanced(t, rt, anyType, tupleType, tupleWitness, xs[mid:]))
 }
 
-func t9RightSpine(t *testing.T, rt *swiftruntime.Runtime, anyType, tupleType swiftruntime.Type, tupleWitness uintptr, xs []*swiftruntime.ManagedValue) *swiftruntime.ManagedValue {
+func t9RightSpine(t testT, rt *swiftruntime.Runtime, anyType, tupleType swiftruntime.Type, tupleWitness uintptr, xs []*swiftruntime.ManagedValue) *swiftruntime.ManagedValue {
 	t.Helper()
 	if len(xs) == 1 {
 		return xs[0]
@@ -155,7 +155,7 @@ func t9RightSpine(t *testing.T, rt *swiftruntime.Runtime, anyType, tupleType swi
 	return t9Pair(t, rt, anyType, tupleType, tupleWitness, xs[0], t9RightSpine(t, rt, anyType, tupleType, tupleWitness, xs[1:]))
 }
 
-func t9Pair(t *testing.T, rt *swiftruntime.Runtime, anyType, tupleType swiftruntime.Type, tupleWitness uintptr, left, right *swiftruntime.ManagedValue) *swiftruntime.ManagedValue {
+func t9Pair(t testT, rt *swiftruntime.Runtime, anyType, tupleType swiftruntime.Type, tupleWitness uintptr, left, right *swiftruntime.ManagedValue) *swiftruntime.ManagedValue {
 	t.Helper()
 	tuple, err := swiftruntime.NewManagedValue(tupleType)
 	if err != nil {

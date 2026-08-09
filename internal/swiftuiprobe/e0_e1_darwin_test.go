@@ -15,7 +15,7 @@ import (
 
 const swiftUIPath = "/System/Library/Frameworks/SwiftUI.framework/SwiftUI"
 
-func openSwiftUI(t *testing.T) *swiftruntime.Runtime {
+func openSwiftUI(t testT) *swiftruntime.Runtime {
 	t.Helper()
 	rt, err := swiftruntime.Open()
 	if err != nil {
@@ -30,7 +30,7 @@ func openSwiftUI(t *testing.T) *swiftruntime.Runtime {
 
 // TestE0LoadSwiftUI proves the framework spelling used by every later probe.
 func TestE0LoadSwiftUI(t *testing.T) {
-	onMain(t, func(t *testing.T) {
+	onMain(t, func(t testT) {
 		rt := openSwiftUI(t)
 		if _, err := rt.Symbol("$s7SwiftUI9EmptyViewVACycfC"); err != nil {
 			t.Fatalf("resolve EmptyView.init: %v", err)
@@ -42,7 +42,7 @@ func TestE0LoadSwiftUI(t *testing.T) {
 // witness-table symbol lookup: direct runtime discovery is the capability
 // every direct SwiftUI generic call needs.
 func TestE1Conformance(t *testing.T) {
-	onMain(t, func(t *testing.T) {
+	onMain(t, func(t testT) {
 		rt := openSwiftUI(t)
 		empty, err := rt.TypeByMangledName("7SwiftUI9EmptyViewV")
 		if err != nil {
@@ -70,7 +70,7 @@ func TestE1Conformance(t *testing.T) {
 }
 
 func TestE1SymbolsResolve(t *testing.T) {
-	onMain(t, func(t *testing.T) {
+	onMain(t, func(t testT) {
 		rt := openSwiftUI(t)
 		for _, symbol := range []string{
 			"$s7SwiftUI9EmptyViewVACycfC",
@@ -96,7 +96,7 @@ func TestE1SymbolsResolve(t *testing.T) {
 // oracle. SwiftUI's bridge expects an opaque Box<AnyView>, whose allocation
 // convention is bridge-private and must not be guessed from Go.
 func TestE1GenericDispatch(t *testing.T) {
-	onMain(t, func(t *testing.T) {
+	onMain(t, func(t testT) {
 		rt := openSwiftUI(t)
 		empty, err := rt.TypeByMangledName("7SwiftUI9EmptyViewV")
 		if err != nil {

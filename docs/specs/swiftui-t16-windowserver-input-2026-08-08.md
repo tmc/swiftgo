@@ -10,12 +10,15 @@ The only stock, WindowServer-routed test delivery path tried here is
 `CGEventPostToPid`. Its public non-prompting preflights report both event
 synthesizing (Accessibility) and event listening (Input Monitoring) access as
 granted. Both `CGEventPostToPid` calls return, but the direct Button sentinel
-remains zero.
+remains zero. An immediate `NSEvent` press on that same window then writes the
+sentinel, so the Button, callback, context, and hit target are all live; the
+negative is specific to the WindowServer route.
 
-That result rules out the earlier explanation that the process was blocked in
-the post call waiting for a permission decision. It does not establish why
-WindowServer-injected events do not become Button actions, and it says nothing
-about an actual hardware click.
+That result describes the measured post-grant state: the post calls are not
+currently blocked in a permission decision. It does not establish why
+WindowServer-injected events do not become Button actions, whether a clean
+machine can first prompt or block in the call, or what an actual hardware click
+does.
 
 ## Bounded attempts
 
@@ -28,12 +31,18 @@ about an actual hardware click.
    `CFBundlePackageType=APPL`, and `NSPrincipalClass=NSApplication`. It has the
    same no-dispatch result.
 3. **Real application run loop.** A timer posts the events after
-   `NSApplication.run` begins, then stops the app half a second later. The post
-   calls return and the sentinel remains zero.
+   `NSApplication.run` begins, then stops and wakes the app half a second
+   later. The post calls return and the sentinel remains zero.
 
 Each child is bounded by a six-second parent timeout. Its markers distinguish
 failure to enter the post call, failure to return from a post, and a returned
-post that did not invoke the action.
+post that did not invoke the action. The same child then uses `NSEvent` as a
+positive control; its wrong-sentinel mutation goes RED at `got 2, want 1`.
+
+The shared `onMain` harness reports failures back to the test goroutine. It
+does not call `testing.T.Fatal` on the main-thread pump, because `Fatal` uses
+`Goexit` and would otherwise kill the pump instead of reporting RED. Its own
+failure mutation completes in under one second.
 
 ## Consequence
 

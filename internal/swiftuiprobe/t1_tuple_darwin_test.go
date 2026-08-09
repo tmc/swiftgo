@@ -25,7 +25,7 @@ const (
 // Swift shim. The mangled names are from swiftc's emitted twoChildren
 // signature in ~/tmp/claude-tmp/swiftui-t1-type.swift.
 func TestT1TupleView(t *testing.T) {
-	onMain(t, func(t *testing.T) {
+	onMain(t, func(t testT) {
 		b, rt := openBridge(t), openSwiftUI(t)
 		view, err := rt.ProtocolBySymbol("$s7SwiftUI4ViewMp")
 		if err != nil {
@@ -117,7 +117,7 @@ func TestT1TupleView(t *testing.T) {
 	})
 }
 
-func t1StackMetadata(t *testing.T, rt *swiftruntime.Runtime, content swiftruntime.Type, contentWitness uintptr, checkTuple bool) (swiftruntime.Type, error) {
+func t1StackMetadata(t testT, rt *swiftruntime.Runtime, content swiftruntime.Type, contentWitness uintptr, checkTuple bool) (swiftruntime.Type, error) {
 	t.Helper()
 	if checkTuple {
 		tupleMetadata, err := rt.Symbol("swift_getTupleTypeMetadata2")
@@ -169,7 +169,7 @@ func t1StackMetadata(t *testing.T, rt *swiftruntime.Runtime, content swiftruntim
 	return rt.TypeFromPointer(result.R1)
 }
 
-func makeT1Stack(t *testing.T, rt *swiftruntime.Runtime, stackType, tupleView swiftruntime.Type, tupleViewWitness uintptr, content *swiftruntime.ManagedValue, callback uintptr) *swiftruntime.ManagedValue {
+func makeT1Stack(t testT, rt *swiftruntime.Runtime, stackType, tupleView swiftruntime.Type, tupleViewWitness uintptr, content *swiftruntime.ManagedValue, callback uintptr) *swiftruntime.ManagedValue {
 	t.Helper()
 	center, err := rt.Symbol("$s7SwiftUI19HorizontalAlignmentV6centerACvgZ")
 	if err != nil {
@@ -203,7 +203,7 @@ func makeT1Stack(t *testing.T, rt *swiftruntime.Runtime, stackType, tupleView sw
 	return stack
 }
 
-func eraseT1Stack(t *testing.T, rt *swiftruntime.Runtime, stack *swiftruntime.ManagedValue, stackType swiftruntime.Type, stackWitness uintptr) *swiftruntime.ManagedValue {
+func eraseT1Stack(t testT, rt *swiftruntime.Runtime, stack *swiftruntime.ManagedValue, stackType swiftruntime.Type, stackWitness uintptr) *swiftruntime.ManagedValue {
 	t.Helper()
 	anyType, err := rt.TypeByMangledName("7SwiftUI7AnyViewV")
 	if err != nil {
@@ -255,7 +255,7 @@ func TestT1TupleViewArity(t *testing.T) {
 		{"ten", "7SwiftUI9TupleViewVyAA03AnyD0V_A9EtG", 10, t1TenTupleViewCallbackAddress()},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			onMain(t, func(t *testing.T) {
+			onMain(t, func(t testT) {
 				b, rt := openBridge(t), openSwiftUI(t)
 				view, err := rt.ProtocolBySymbol("$s7SwiftUI4ViewMp")
 				if err != nil {

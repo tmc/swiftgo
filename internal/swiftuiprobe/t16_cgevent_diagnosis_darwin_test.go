@@ -15,7 +15,7 @@ import (
 // TestT16CGEventPreflight records the public, non-prompting accessibility and
 // input-monitoring state before attempting a WindowServer-delivered event.
 func TestT16CGEventPreflight(t *testing.T) {
-	onMain(t, func(t *testing.T) {
+	onMain(t, func(t testT) {
 		access := t16CGEventAccess()
 		fmt.Fprintf(os.Stderr, "swiftgo T16 cgevent preflight post=%t listen=%t\n", access&1 != 0, access&2 != 0)
 	})
@@ -28,7 +28,7 @@ func TestT16CGEventPostDiagnosis(t *testing.T) {
 	if os.Getenv("SWIFTUI_T16_CGEVENT_CHILD") != "1" {
 		t.Skip("run by TestT16CGEventPostDiagnosisOracle")
 	}
-	onMain(t, func(t *testing.T) {
+	onMain(t, func(t testT) {
 		rt := openSwiftUI(t)
 		callback := t10ButtonCallbackAddress()
 		if os.Getenv("SWIFTUI_T16_BAD_SENTINEL") == "1" {
@@ -41,20 +41,44 @@ func TestT16CGEventPostDiagnosis(t *testing.T) {
 			t.Fatal("CGEvent diagnostic window is nil")
 		}
 		fmt.Fprintln(os.Stderr, "swiftgo T16 cgevent child ready")
-		t10ResetSentinel()
-		result := t10CGEventPress(window)
-		if os.Getenv("SWIFTUI_T16_RUN_LOOP") == "1" {
-			result = t16CGEventRunLoop(window)
-		}
-		if result != 1 {
-			t.Fatalf("CGEvent press = %d, want 1", result)
+		runLoop := os.Getenv("SWIFTUI_T16_RUN_LOOP") == "1"
+		if runLoop {
+			t16NSEventControl(t, window)
+			t10ResetSentinel()
+			if result := t16CGEventRunLoop(window); result != 1 {
+				t.Fatalf("CGEvent run loop = %d, want 1", result)
+			}
+		} else {
+			t10ResetSentinel()
+			if result := t10CGEventPress(window); result != 1 {
+				t.Fatalf("CGEvent press = %d, want 1", result)
+			}
 		}
 		if got := t10Sentinel(); got != 0 {
 			t.Fatalf("CGEvent Button sentinel = %d, want no dispatched action", got)
 		}
+		if !runLoop {
+			t16NSEventControl(t, window)
+		}
+		fmt.Fprintln(os.Stderr, "swiftgo T16 cgevent positive control active")
 		fmt.Fprintln(os.Stderr, "swiftgo T16 cgevent no-dispatch oracle active")
 		os.Exit(0)
 	})
+}
+
+func t16NSEventControl(t testT, window uintptr) {
+	t.Helper()
+	t10ResetSentinel()
+	if result := t10NSEventPress(window); result != 1 {
+		t.Fatalf("NSEvent control press = %d, want 1", result)
+	}
+	if got := t10Sentinel(); got != 1 {
+		if os.Getenv("SWIFTUI_T16_BAD_SENTINEL") == "1" {
+			fmt.Fprintf(os.Stderr, "swiftgo T16 cgevent control mutation active: got %d, want 1\n", got)
+			os.Exit(1)
+		}
+		t.Fatalf("NSEvent control Button sentinel = %d, want 1", got)
+	}
 }
 
 func TestT16CGEventPostDiagnosisOracle(t *testing.T) {
@@ -65,7 +89,7 @@ func TestT16CGEventRunLoopOracle(t *testing.T) {
 	t16CGEventPostDiagnosisChild(t, true)
 }
 
-func t16CGEventPostDiagnosisChild(t *testing.T, runLoop bool) {
+func t16CGEventPostDiagnosisChild(t testT, runLoop bool) {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 6*time.Second)
 	defer cancel()
@@ -78,13 +102,41 @@ func t16CGEventPostDiagnosisChild(t *testing.T, runLoop bool) {
 	if err != nil || ctx.Err() != nil {
 		t.Fatalf("CGEvent post: %v: %s", err, out)
 	}
-	if !bytes.Contains(out, []byte("swiftgo T16 cgevent before down")) {
+	before := "swiftgo T16 cgevent before down"
+	if runLoop {
+		before = "swiftgo T16 run-loop before down"
+	}
+	if !bytes.Contains(out, []byte(before)) {
 		t.Fatalf("CGEvent diagnostic did not reach the post call: %s", out)
 	}
-	if !bytes.Contains(out, []byte("swiftgo T16 cgevent after down")) {
+	after := "swiftgo T16 cgevent after down"
+	if runLoop {
+		after = "swiftgo T16 run-loop after down"
+	}
+	if !bytes.Contains(out, []byte(after)) {
 		t.Fatalf("CGEvent diagnostic did not return from the down post: %s", out)
 	}
 	if !bytes.Contains(out, []byte("swiftgo T16 cgevent no-dispatch oracle active")) {
 		t.Fatalf("CGEvent diagnostic did not complete its no-dispatch assertion: %s", out)
+	}
+	if !bytes.Contains(out, []byte("swiftgo T16 cgevent positive control active")) {
+		t.Fatalf("CGEvent diagnostic did not complete its same-window positive control: %s", out)
+	}
+}
+
+func TestT16CGEventPostDiagnosisMutation(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 6*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT16CGEventPostDiagnosis$", "-test.timeout=30s")
+	cmd.Env = append(os.Environ(), "SWIFTUI_T16_CGEVENT_CHILD=1", "SWIFTUI_T16_BAD_SENTINEL=1")
+	out, err := cmd.CombinedOutput()
+	if err == nil {
+		t.Fatalf("CGEvent control mutation unexpectedly passed: %s", out)
+	}
+	if !bytes.Contains(out, []byte("swiftgo T16 cgevent control mutation active: got 2, want 1")) {
+		t.Fatalf("CGEvent control mutation failed before its sentinel assertion: %s", out)
+	}
+	if ctx.Err() != nil {
+		t.Fatalf("CGEvent control mutation timed out: %s", out)
 	}
 }

@@ -130,7 +130,7 @@ func TestE5GenericClosureMutation(t *testing.T) {
 }
 
 func TestE5VStackBuilder(t *testing.T) {
-	onMain(t, func(t *testing.T) {
+	onMain(t, func(t testT) {
 		b, rt := openBridge(t), openSwiftUI(t)
 		content := directTextAnyView(t, rt, "stack")
 		contentMoved := false
@@ -260,7 +260,7 @@ func TestE5VStackBuilderMutation(t *testing.T) {
 	}
 }
 
-func buildE5Fixture(t *testing.T) string {
+func buildE5Fixture(t testT) string {
 	t.Helper()
 	e5Fixture.Do(func() {
 		e5Fixture.lib, e5Fixture.err = buildE5FixtureOnce()

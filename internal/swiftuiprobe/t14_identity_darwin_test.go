@@ -26,7 +26,7 @@ const (
 // State. A fresh host and a different concrete leaf establish that the image
 // oracle can observe a reset before the continuity result is accepted.
 func TestT14AnyViewIdentity(t *testing.T) {
-	onMain(t, func(t *testing.T) {
+	onMain(t, func(t testT) {
 		b := openBridge(t)
 		rt := openSwiftUI(t)
 		first := t14IdentityView(t, rt, b.identityNew, t14IdentityNew)
@@ -65,7 +65,7 @@ func TestT14AnyViewIdentity(t *testing.T) {
 	})
 }
 
-func t14IdentityView(t *testing.T, rt *swiftruntime.Runtime, init uintptr, name string) *swiftruntime.ManagedValue {
+func t14IdentityView(t testT, rt *swiftruntime.Runtime, init uintptr, name string) *swiftruntime.ManagedValue {
 	t.Helper()
 	typ, err := rt.TypeByMangledName("7SwiftUI7AnyViewV")
 	if err != nil {
@@ -83,7 +83,7 @@ func t14IdentityView(t *testing.T, rt *swiftruntime.Runtime, init uintptr, name 
 	return value
 }
 
-func t14SetRoot(t *testing.T, rt *swiftruntime.Runtime, host uintptr, root *swiftruntime.ManagedValue) {
+func t14SetRoot(t testT, rt *swiftruntime.Runtime, host uintptr, root *swiftruntime.ManagedValue) {
 	t.Helper()
 	setRoot, err := rt.Symbol(t10HostingViewSetRoot)
 	if err != nil {
@@ -95,7 +95,7 @@ func t14SetRoot(t *testing.T, rt *swiftruntime.Runtime, host uintptr, root *swif
 	root.Discard()
 }
 
-func t14Render(t *testing.T, view uintptr, name string) []byte {
+func t14Render(t testT, view uintptr, name string) []byte {
 	t.Helper()
 	if view == 0 {
 		t.Fatal("identity render view is nil")

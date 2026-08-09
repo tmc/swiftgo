@@ -18,15 +18,15 @@ type e4Call struct {
 	cleanup func()
 }
 
-func e4Args(args ...swiftcall.Arg) func(t *testing.T, rt *swiftruntime.Runtime) e4Call {
-	return func(t *testing.T, rt *swiftruntime.Runtime) e4Call {
+func e4Args(args ...swiftcall.Arg) func(t testT, rt *swiftruntime.Runtime) e4Call {
+	return func(t testT, rt *swiftruntime.Runtime) e4Call {
 		return e4Call{args: append([]swiftcall.Arg(nil), args...)}
 	}
 }
 
-func testE4Modifier(t *testing.T, name, symbol, descriptor string, explicitFirst, mustChange bool, genericArgs func(t *testing.T, rt *swiftruntime.Runtime, textType swiftruntime.Type, textWitness uintptr) []uintptr, args func(t *testing.T, rt *swiftruntime.Runtime) e4Call, bridgeCall func(t *testing.T, b bridge, view uintptr) uintptr) {
+func testE4Modifier(t *testing.T, name, symbol, descriptor string, explicitFirst, mustChange bool, genericArgs func(t testT, rt *swiftruntime.Runtime, textType swiftruntime.Type, textWitness uintptr) []uintptr, args func(t testT, rt *swiftruntime.Runtime) e4Call, bridgeCall func(t testT, b bridge, view uintptr) uintptr) {
 	t.Helper()
-	onMain(t, func(t *testing.T) {
+	onMain(t, func(t testT) {
 		b, rt := openBridge(t), openSwiftUI(t)
 		text, textType := directTextValue(t, rt, "x")
 		defer text.Destroy()
@@ -145,40 +145,40 @@ func testE4Modifier(t *testing.T, name, symbol, descriptor string, explicitFirst
 }
 
 func TestE4OpacityEraseFirst(t *testing.T) {
-	testE4Modifier(t, "opacity", "$s7SwiftUI4ViewPAAE7opacityyQrSdF", "$s7SwiftUI4ViewPAAE7opacityyQrSdFQOMQ", false, true, nil, e4Args(swiftcall.Float(math.Float64bits(0.5))), func(t *testing.T, b bridge, view uintptr) uintptr { return b.opacityView(t, view, 0.5) })
+	testE4Modifier(t, "opacity", "$s7SwiftUI4ViewPAAE7opacityyQrSdF", "$s7SwiftUI4ViewPAAE7opacityyQrSdFQOMQ", false, true, nil, e4Args(swiftcall.Float(math.Float64bits(0.5))), func(t testT, b bridge, view uintptr) uintptr { return b.opacityView(t, view, 0.5) })
 }
 
 func TestE4OffsetEraseFirst(t *testing.T) {
-	testE4Modifier(t, "offset", "$s7SwiftUI4ViewPAAE6offset1x1yQr12CoreGraphics7CGFloatV_AItF", "$s7SwiftUI4ViewPAAE6offset1x1yQr12CoreGraphics7CGFloatV_AItFQOMQ", false, true, nil, e4Args(swiftcall.Float(math.Float64bits(2)), swiftcall.Float(0)), func(t *testing.T, b bridge, view uintptr) uintptr { return b.offsetView(t, view, 2, 0) })
+	testE4Modifier(t, "offset", "$s7SwiftUI4ViewPAAE6offset1x1yQr12CoreGraphics7CGFloatV_AItF", "$s7SwiftUI4ViewPAAE6offset1x1yQr12CoreGraphics7CGFloatV_AItFQOMQ", false, true, nil, e4Args(swiftcall.Float(math.Float64bits(2)), swiftcall.Float(0)), func(t testT, b bridge, view uintptr) uintptr { return b.offsetView(t, view, 2, 0) })
 }
 
 // TestE4DisabledABISmoke checks only the measured parameter order. Its image
 // is intentionally not a semantic oracle: disabled Text renders identically
 // to plain Text in this fixed renderer.
 func TestE4DisabledABISmoke(t *testing.T) {
-	testE4Modifier(t, "disabled", "$s7SwiftUI4ViewPAAE8disabledyQrSbF", "$s7SwiftUI4ViewPAAE8disabledyQrSbFQOMQ", true, false, nil, e4Args(swiftcall.Int(1)), func(t *testing.T, b bridge, view uintptr) uintptr { return b.disabledView(t, view) })
+	testE4Modifier(t, "disabled", "$s7SwiftUI4ViewPAAE8disabledyQrSbF", "$s7SwiftUI4ViewPAAE8disabledyQrSbFQOMQ", true, false, nil, e4Args(swiftcall.Int(1)), func(t testT, b bridge, view uintptr) uintptr { return b.disabledView(t, view) })
 }
 
 func TestE4BoldEraseFirst(t *testing.T) {
-	testE4Modifier(t, "bold", "$s7SwiftUI4ViewPAAE4boldyQrSbF", "$s7SwiftUI4ViewPAAE4boldyQrSbFQOMQ", true, true, nil, e4Args(swiftcall.Int(1)), func(t *testing.T, b bridge, view uintptr) uintptr { return b.boldView(t, view) })
+	testE4Modifier(t, "bold", "$s7SwiftUI4ViewPAAE4boldyQrSbF", "$s7SwiftUI4ViewPAAE4boldyQrSbFQOMQ", true, true, nil, e4Args(swiftcall.Int(1)), func(t testT, b bridge, view uintptr) uintptr { return b.boldView(t, view) })
 }
 
 func TestE4ItalicEraseFirst(t *testing.T) {
-	testE4Modifier(t, "italic", "$s7SwiftUI4ViewPAAE6italicyQrSbF", "$s7SwiftUI4ViewPAAE6italicyQrSbFQOMQ", true, true, nil, e4Args(swiftcall.Int(1)), func(t *testing.T, b bridge, view uintptr) uintptr { return b.italicView(t, view) })
+	testE4Modifier(t, "italic", "$s7SwiftUI4ViewPAAE6italicyQrSbF", "$s7SwiftUI4ViewPAAE6italicyQrSbFQOMQ", true, true, nil, e4Args(swiftcall.Int(1)), func(t testT, b bridge, view uintptr) uintptr { return b.italicView(t, view) })
 }
 
 func TestE4MonospacedDigitEraseFirst(t *testing.T) {
-	testE4Modifier(t, "monospacedDigit", "$s7SwiftUI4ViewPAAE15monospacedDigitQryF", "$s7SwiftUI4ViewPAAE15monospacedDigitQryFQOMQ", false, false, nil, e4Args(), func(t *testing.T, b bridge, view uintptr) uintptr { return b.monospacedDigitView(t, view) })
+	testE4Modifier(t, "monospacedDigit", "$s7SwiftUI4ViewPAAE15monospacedDigitQryF", "$s7SwiftUI4ViewPAAE15monospacedDigitQryFQOMQ", false, false, nil, e4Args(), func(t testT, b bridge, view uintptr) uintptr { return b.monospacedDigitView(t, view) })
 }
 
 // TestE4BlurABISmoke uses a renderer configuration in which this Text blur is
 // pixel-identical to plain Text. It proves the call shape, not blur semantics.
 func TestE4BlurABISmoke(t *testing.T) {
-	testE4Modifier(t, "blur", "$s7SwiftUI4ViewPAAE4blur6radius6opaqueQr12CoreGraphics7CGFloatV_SbtF", "$s7SwiftUI4ViewPAAE4blur6radius6opaqueQr12CoreGraphics7CGFloatV_SbtFQOMQ", true, false, nil, e4Args(swiftcall.Int(0), swiftcall.Float(math.Float64bits(4))), func(t *testing.T, b bridge, view uintptr) uintptr { return b.blurredView(t, view, 4) })
+	testE4Modifier(t, "blur", "$s7SwiftUI4ViewPAAE4blur6radius6opaqueQr12CoreGraphics7CGFloatV_SbtF", "$s7SwiftUI4ViewPAAE4blur6radius6opaqueQr12CoreGraphics7CGFloatV_SbtFQOMQ", true, false, nil, e4Args(swiftcall.Int(0), swiftcall.Float(math.Float64bits(4))), func(t testT, b bridge, view uintptr) uintptr { return b.blurredView(t, view, 4) })
 }
 
 func TestE4ScaleEraseFirst(t *testing.T) {
-	testE4Modifier(t, "scaleEffect", "$s7SwiftUI4ViewPAAE11scaleEffect_6anchorQr12CoreGraphics7CGFloatV_AA9UnitPointVtF", "$s7SwiftUI4ViewPAAE11scaleEffect_6anchorQr12CoreGraphics7CGFloatV_AA9UnitPointVtFQOMQ", false, true, nil, func(t *testing.T, rt *swiftruntime.Runtime) e4Call {
+	testE4Modifier(t, "scaleEffect", "$s7SwiftUI4ViewPAAE11scaleEffect_6anchorQr12CoreGraphics7CGFloatV_AA9UnitPointVtF", "$s7SwiftUI4ViewPAAE11scaleEffect_6anchorQr12CoreGraphics7CGFloatV_AA9UnitPointVtFQOMQ", false, true, nil, func(t testT, rt *swiftruntime.Runtime) e4Call {
 		center, err := rt.Symbol("$s7SwiftUI9UnitPointV6centerACvgZ")
 		if err != nil {
 			t.Fatal(err)
@@ -192,11 +192,11 @@ func TestE4ScaleEraseFirst(t *testing.T) {
 			swiftcall.Float(uint64(result.F[0][0])),
 			swiftcall.Float(uint64(result.F[1][0])),
 		}}
-	}, func(t *testing.T, b bridge, view uintptr) uintptr { return b.scaledView(t, view, 1.5) })
+	}, func(t testT, b bridge, view uintptr) uintptr { return b.scaledView(t, view, 1.5) })
 }
 
 func TestE4RotationEraseFirst(t *testing.T) {
-	testE4Modifier(t, "rotationEffect", "$s7SwiftUI4ViewPAAE14rotationEffect_6anchorQrAA5AngleV_AA9UnitPointVtF", "$s7SwiftUI4ViewPAAE14rotationEffect_6anchorQrAA5AngleV_AA9UnitPointVtFQOMQ", false, true, nil, func(t *testing.T, rt *swiftruntime.Runtime) e4Call {
+	testE4Modifier(t, "rotationEffect", "$s7SwiftUI4ViewPAAE14rotationEffect_6anchorQrAA5AngleV_AA9UnitPointVtF", "$s7SwiftUI4ViewPAAE14rotationEffect_6anchorQrAA5AngleV_AA9UnitPointVtFQOMQ", false, true, nil, func(t testT, rt *swiftruntime.Runtime) e4Call {
 		degrees, err := rt.Symbol("$s7SwiftUI5AngleV7degreesyACSdFZ")
 		if err != nil {
 			t.Fatal(err)
@@ -218,11 +218,11 @@ func TestE4RotationEraseFirst(t *testing.T) {
 			swiftcall.Float(uint64(point.F[0][0])),
 			swiftcall.Float(uint64(point.F[1][0])),
 		}}
-	}, func(t *testing.T, b bridge, view uintptr) uintptr { return b.rotatedView(t, view, 45) })
+	}, func(t testT, b bridge, view uintptr) uintptr { return b.rotatedView(t, view, 45) })
 }
 
 func TestE4FrameEraseFirst(t *testing.T) {
-	testE4Modifier(t, "frame", "$s7SwiftUI4ViewPAAE5frame5width6height9alignmentQr12CoreGraphics7CGFloatVSg_AkA9AlignmentVtF", "$s7SwiftUI4ViewPAAE5frame5width6height9alignmentQr12CoreGraphics7CGFloatVSg_AkA9AlignmentVtFQOMQ", true, true, nil, func(t *testing.T, rt *swiftruntime.Runtime) e4Call {
+	testE4Modifier(t, "frame", "$s7SwiftUI4ViewPAAE5frame5width6height9alignmentQr12CoreGraphics7CGFloatVSg_AkA9AlignmentVtF", "$s7SwiftUI4ViewPAAE5frame5width6height9alignmentQr12CoreGraphics7CGFloatVSg_AkA9AlignmentVtFQOMQ", true, true, nil, func(t testT, rt *swiftruntime.Runtime) e4Call {
 		center, err := rt.Symbol("$s7SwiftUI9AlignmentV6centerACvgZ")
 		if err != nil {
 			t.Fatal(err)
@@ -239,11 +239,11 @@ func TestE4FrameEraseFirst(t *testing.T) {
 			swiftcall.Int(alignment.R1),
 			swiftcall.Int(alignment.R2),
 		}}
-	}, func(t *testing.T, b bridge, view uintptr) uintptr { return b.framedView(t, view, 24, 24) })
+	}, func(t testT, b bridge, view uintptr) uintptr { return b.framedView(t, view, 24, 24) })
 }
 
 func TestE4PaddingEdgeEraseFirst(t *testing.T) {
-	testE4Modifier(t, "paddingEdge", "$s7SwiftUI4ViewPAAE7paddingyQrAA4EdgeO3SetV_12CoreGraphics7CGFloatVSgtF", "$s7SwiftUI4ViewPAAE7paddingyQrAA4EdgeO3SetV_12CoreGraphics7CGFloatVSgtFQOMQ", true, true, nil, func(t *testing.T, rt *swiftruntime.Runtime) e4Call {
+	testE4Modifier(t, "paddingEdge", "$s7SwiftUI4ViewPAAE7paddingyQrAA4EdgeO3SetV_12CoreGraphics7CGFloatVSgtF", "$s7SwiftUI4ViewPAAE7paddingyQrAA4EdgeO3SetV_12CoreGraphics7CGFloatVSgtFQOMQ", true, true, nil, func(t testT, rt *swiftruntime.Runtime) e4Call {
 		rawValue, err := rt.Symbol("$s7SwiftUI4EdgeO3SetV8rawValueAEs4Int8V_tcfC")
 		if err != nil {
 			t.Fatal(err)
@@ -257,7 +257,7 @@ func TestE4PaddingEdgeEraseFirst(t *testing.T) {
 			swiftcall.Int(uintptr(math.Float64bits(4))),
 			swiftcall.Int(0),
 		}}
-	}, func(t *testing.T, b bridge, view uintptr) uintptr { return b.paddedEdgeView(t, view, 15, 4) })
+	}, func(t testT, b bridge, view uintptr) uintptr { return b.paddedEdgeView(t, view, 15, 4) })
 }
 
 // TestE4AspectRatioABISmoke confirms optional CGFloat and ContentMode lowering.
@@ -267,11 +267,11 @@ func TestE4AspectRatioABISmoke(t *testing.T) {
 		swiftcall.Int(uintptr(math.Float64bits(2))),
 		swiftcall.Int(0),
 		swiftcall.Int(0),
-	), func(t *testing.T, b bridge, view uintptr) uintptr { return b.aspectRatioView(t, view, 2, 0) })
+	), func(t testT, b bridge, view uintptr) uintptr { return b.aspectRatioView(t, view, 2, 0) })
 }
 
 func TestE4ShadowEraseFirst(t *testing.T) {
-	testE4Modifier(t, "shadow", "$s7SwiftUI4ViewPAAE6shadow5color6radius1x1yQrAA5ColorV_12CoreGraphics7CGFloatVA2MtF", "$s7SwiftUI4ViewPAAE6shadow5color6radius1x1yQrAA5ColorV_12CoreGraphics7CGFloatVA2MtFQOMQ", true, true, nil, func(t *testing.T, rt *swiftruntime.Runtime) e4Call {
+	testE4Modifier(t, "shadow", "$s7SwiftUI4ViewPAAE6shadow5color6radius1x1yQrAA5ColorV_12CoreGraphics7CGFloatVA2MtF", "$s7SwiftUI4ViewPAAE6shadow5color6radius1x1yQrAA5ColorV_12CoreGraphics7CGFloatVA2MtFQOMQ", true, true, nil, func(t testT, rt *swiftruntime.Runtime) e4Call {
 		spaceType, err := rt.TypeByMangledName("7SwiftUI5ColorV13RGBColorSpaceO")
 		if err != nil {
 			t.Fatal(err)
@@ -305,11 +305,11 @@ func TestE4ShadowEraseFirst(t *testing.T) {
 			swiftcall.Float(math.Float64bits(1)),
 			swiftcall.Float(math.Float64bits(1)),
 		}}
-	}, func(t *testing.T, b bridge, view uintptr) uintptr { return b.shadowView(t, view) })
+	}, func(t testT, b bridge, view uintptr) uintptr { return b.shadowView(t, view) })
 }
 
 func TestE4ForegroundStyleEraseFirst(t *testing.T) {
-	colorArgs := func(t *testing.T, rt *swiftruntime.Runtime) (*swiftruntime.ManagedValue, uintptr) {
+	colorArgs := func(t testT, rt *swiftruntime.Runtime) (*swiftruntime.ManagedValue, uintptr) {
 		t.Helper()
 		spaceType, err := rt.TypeByMangledName("7SwiftUI5ColorV13RGBColorSpaceO")
 		if err != nil {
@@ -358,7 +358,7 @@ func TestE4ForegroundStyleEraseFirst(t *testing.T) {
 		return color, witness
 	}
 	testE4Modifier(t, "foregroundStyle", "$s7SwiftUI4ViewPAAE15foregroundStyleyQrqd__AA05ShapeE0Rd__lF", "$s7SwiftUI4ViewPAAE15foregroundStyleyQrqd__AA05ShapeE0Rd__lFQOMQ", true, true,
-		func(t *testing.T, rt *swiftruntime.Runtime, textType swiftruntime.Type, textWitness uintptr) []uintptr {
+		func(t testT, rt *swiftruntime.Runtime, textType swiftruntime.Type, textWitness uintptr) []uintptr {
 			colorType, err := rt.TypeByMangledName("7SwiftUI5ColorV")
 			if err != nil {
 				t.Fatal(err)
@@ -373,13 +373,13 @@ func TestE4ForegroundStyleEraseFirst(t *testing.T) {
 			}
 			return []uintptr{textType.Pointer(), colorType.Pointer(), textWitness, colorWitness}
 		},
-		func(t *testing.T, rt *swiftruntime.Runtime) e4Call {
+		func(t testT, rt *swiftruntime.Runtime) e4Call {
 			color, _ := colorArgs(t, rt)
 			return e4Call{
 				args:    []swiftcall.Arg{swiftcall.Int(uintptr(color.Pointer()))},
 				cleanup: func() { _ = color.Destroy() },
 			}
 		},
-		func(t *testing.T, b bridge, view uintptr) uintptr { return b.foregroundView(t, view) },
+		func(t testT, b bridge, view uintptr) uintptr { return b.foregroundView(t, view) },
 	)
 }

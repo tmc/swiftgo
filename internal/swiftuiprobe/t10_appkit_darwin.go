@@ -14,6 +14,7 @@ package swiftuiprobe
 }
 - (instancetype)initWithWindow:(NSWindow *)window;
 - (void)fire:(NSTimer *)timer;
+- (void)stop:(NSTimer *)timer;
 @end
 
 @implementation SwiftGoT16EventPoster
@@ -44,7 +45,21 @@ package swiftuiprobe
     fprintf(stderr, "swiftgo T16 run-loop after up\n");
     CFRelease(down);
     CFRelease(up);
-    [NSApp performSelector:@selector(stop:) withObject:nil afterDelay:0.5];
+    [NSTimer scheduledTimerWithTimeInterval:0.5 target:self selector:@selector(stop:) userInfo:nil repeats:NO];
+}
+
+- (void)stop:(NSTimer *)timer {
+    [NSApp stop:nil];
+    NSEvent *event = [NSEvent otherEventWithType:NSEventTypeApplicationDefined
+                                        location:NSZeroPoint
+                                   modifierFlags:0
+                                       timestamp:0
+                                    windowNumber:0
+                                         context:nil
+                                         subtype:0
+                                           data1:0
+                                           data2:0];
+    [NSApp postEvent:event atStart:NO];
 }
 @end
 

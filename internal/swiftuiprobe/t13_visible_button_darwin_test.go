@@ -17,7 +17,7 @@ func TestT13VisibleButton(t *testing.T) {
 	if os.Getenv("SWIFTUI_T13_VISIBLE_CHILD") != "1" {
 		t.Skip("run by TestT13VisibleButtonOracle and TestT13VisibleButtonMutation")
 	}
-	onMain(t, func(t *testing.T) {
+	onMain(t, func(t testT) {
 		rt := openSwiftUI(t)
 		callback := t10ButtonCallbackAddress()
 		if os.Getenv("SWIFTUI_T13_BAD_SENTINEL") == "1" {
@@ -68,7 +68,7 @@ func TestT13VisibleButtonActionMutation(t *testing.T) {
 	t13VisibleButtonChild(t, []string{"SWIFTUI_T13_BAD_SENTINEL=1"}, "swiftgo T13 wrong-sentinel mutation active: got 2, want 1", true)
 }
 
-func t13VisibleButtonChild(t *testing.T, extra []string, marker string, wantFailure bool) {
+func t13VisibleButtonChild(t testT, extra []string, marker string, wantFailure bool) {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()

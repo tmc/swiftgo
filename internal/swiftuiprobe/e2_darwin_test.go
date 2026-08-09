@@ -17,7 +17,7 @@ import (
 
 const textVerbatimSymbol = "$s7SwiftUI4TextV8verbatimACSS_tcfC"
 
-func directTextAnyView(t *testing.T, rt *swiftruntime.Runtime, input string) *swiftruntime.ManagedValue {
+func directTextAnyView(t testT, rt *swiftruntime.Runtime, input string) *swiftruntime.ManagedValue {
 	t.Helper()
 	textType, err := rt.TypeByMangledName("7SwiftUI4TextV")
 	if err != nil {
@@ -99,7 +99,7 @@ func TestE2TextVerbatim(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			onMain(t, func(t *testing.T) {
+			onMain(t, func(t testT) {
 				b := openBridge(t)
 				rt := openSwiftUI(t)
 				direct := directTextAnyView(t, rt, tt.input)

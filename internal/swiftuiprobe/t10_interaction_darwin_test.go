@@ -26,7 +26,7 @@ func TestT10ButtonInteraction(t *testing.T) {
 	if os.Getenv("SWIFTUI_T10_INTERACTION_CHILD") != "1" {
 		t.Skip("run by TestT10ButtonInteractionMutation")
 	}
-	onMain(t, func(t *testing.T) {
+	onMain(t, func(t testT) {
 		rt := openSwiftUI(t)
 		callback := t10ButtonCallbackAddress()
 		if os.Getenv("SWIFTUI_T10_BAD_SENTINEL") == "1" {
@@ -120,7 +120,7 @@ func TestT10BridgeButtonInteraction(t *testing.T) {
 	if os.Getenv("SWIFTUI_T10_BRIDGE_INTERACTION_CHILD") != "1" {
 		t.Skip("set SWIFTUI_T10_BRIDGE_INTERACTION_CHILD=1 to exercise the input control")
 	}
-	onMain(t, func(t *testing.T) {
+	onMain(t, func(t testT) {
 		b := openBridge(t)
 		callback := t10ButtonCallbackAddress()
 		if os.Getenv("SWIFTUI_T10_BAD_SENTINEL") == "1" {
@@ -156,7 +156,7 @@ func TestT10BridgeButtonInteraction(t *testing.T) {
 	})
 }
 
-func t10HostWindow(t *testing.T, rt *swiftruntime.Runtime, root *swiftruntime.ManagedValue) uintptr {
+func t10HostWindow(t testT, rt *swiftruntime.Runtime, root *swiftruntime.ManagedValue) uintptr {
 	t.Helper()
 	typeMetadata, err := rt.TypeByMangledName(t10HostingViewMangled)
 	if err != nil {
