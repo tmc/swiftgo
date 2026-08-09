@@ -865,6 +865,135 @@ func forEachChild(t *testing.T, extra []string, marker string, wantFailure bool)
 	}
 }
 
+// TestButton exercises two public Buttons in one folded VStack. A C callback
+// control first establishes that the exact host and press route are live; the
+// two Go closures must then receive their own presses without cross-talk.
+func TestButton(t *testing.T) {
+	if os.Getenv("SWIFTUI_V2_BUTTON_CHILD") != "1" {
+		t.Skip("run by TestButtonOracle and TestButtonMutation")
+	}
+	onMain(t, func(t testT) {
+		err := Run(func(a *App) error {
+			control, err := a.buttonControl("control")
+			if err != nil {
+				return err
+			}
+			controlHost, err := a.Host(control)
+			if err != nil {
+				return err
+			}
+			if !controlHost.showForTest() {
+				return errors.New("Button control host did not become visible")
+			}
+			cw, ch, _, ok := controlHost.contentSize()
+			if !ok || cw <= 0 || ch <= 0 {
+				return fmt.Errorf("Button control content size = %v %v %v", cw, ch, ok)
+			}
+			buttonControlReset()
+			if got := controlHost.pressAt(cw/2, ch/2); got != 1 || buttonControlValue() != 1 {
+				return fmt.Errorf("Button C callback control = %d, sentinel = %d, want 1", got, buttonControlValue())
+			}
+			if err := controlHost.Close(); err != nil {
+				return err
+			}
+
+			var first, second int
+			firstAction := func() { first++ }
+			secondAction := func() { second++ }
+			if os.Getenv("SWIFTUI_V2_BUTTON_SWAP") == "1" {
+				firstAction, secondAction = secondAction, firstAction
+			}
+			one, err := a.Button("first", firstAction)
+			if err != nil {
+				return err
+			}
+			two, err := a.Button("second", secondAction)
+			if err != nil {
+				return err
+			}
+			root, err := a.VStack(one, two)
+			if err != nil {
+				return err
+			}
+			h, err := a.Host(root)
+			if err != nil {
+				return err
+			}
+			if !h.showForTest() {
+				return errors.New("Button host did not become visible")
+			}
+			w, height, flipped, ok := h.contentSize()
+			if !ok || w <= 0 || height <= 0 {
+				return fmt.Errorf("Button content size = %v %v %v", w, height, ok)
+			}
+			if !buttonSweep(h, w, height, flipped, true, func() bool { return first != 0 || second != 0 }) {
+				return errors.New("Button top press fired no action")
+			}
+			if first != 1 || second != 0 {
+				return buttonFailure("top", first, second)
+			}
+			if !buttonSweep(h, w, height, flipped, false, func() bool { return second != 0 }) {
+				return errors.New("Button bottom press fired no action")
+			}
+			if first != 1 || second != 1 {
+				return buttonFailure("bottom", first, second)
+			}
+			return nil
+		})
+		if err != nil {
+			if os.Getenv("SWIFTUI_V2_BUTTON_SWAP") == "1" {
+				fmt.Fprintf(os.Stderr, "swiftgo v2 Button swapped-action mutation active: %v\n", err)
+				os.Exit(1)
+			}
+			t.Fatal(err)
+		}
+		fmt.Fprintln(os.Stderr, "swiftgo v2 Button oracle active")
+		os.Exit(0)
+	})
+}
+
+func buttonSweep(h *Host, w, height float64, flipped, top bool, fired func() bool) bool {
+	const step = 6.0
+	for off := 6.0; off < height/2; off += step {
+		y := off
+		if top != flipped {
+			y = height - off
+		}
+		if h.pressAt(w/2, y) != 1 {
+			return false
+		}
+		if fired() {
+			return true
+		}
+	}
+	return false
+}
+
+func buttonFailure(where string, first, second int) error {
+	return fmt.Errorf("Button %s action counts = %d, %d, want 1, 0 or 1, 1", where, first, second)
+}
+
+func TestButtonOracle(t *testing.T) {
+	buttonChild(t, nil, "swiftgo v2 Button oracle active", false)
+}
+
+func TestButtonMutation(t *testing.T) {
+	buttonChild(t, []string{"SWIFTUI_V2_BUTTON_SWAP=1"}, "swiftgo v2 Button swapped-action mutation active: Button top", true)
+}
+
+func buttonChild(t *testing.T, extra []string, marker string, wantFailure bool) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestButton$", "-test.timeout=25s")
+	cmd.Env = append(os.Environ(), "SWIFTUI_V2_BUTTON_CHILD=1")
+	cmd.Env = append(cmd.Env, extra...)
+	out, err := cmd.CombinedOutput()
+	if (wantFailure && err == nil) || (!wantFailure && err != nil) || !bytes.Contains(out, []byte(marker)) || ctx.Err() != nil {
+		t.Fatalf("Button child: %v: %s", err, out)
+	}
+}
+
 func TestHost(t *testing.T) {
 	if os.Getenv("SWIFTUI_V2_HOST_CHILD") != "1" {
 		t.Skip("run by TestHostOracle and TestHostMutation")

@@ -14,6 +14,7 @@ type Operation struct {
 // Supported is the generated inventory of operations with a checked-in differential and mutation.
 var Supported = []Operation{
 	{"Binding", "App.Binding(int64)", "T22 @isolated(any) convention witnesses; wrappedValue accessor door-stays-open and round trip", "TestBindingOracle", "TestBindingMutation"},
+	{"Button", "App.Button(string, func())", "T26 two public Buttons, direct Go callback routing, and in-process NSEvent control", "TestButtonOracle", "TestButtonMutation"},
 	{"ForEach", "App.ForEach(int64, func(int64) *View)", "T23 Range<Int> construction, ordinary closure context, and range-count growth/shrink identity", "TestForEachOracle", "TestForEachMutation"},
 	{"Host", "App.Host(*View)", "persistent host render", "TestHostOracle", "TestHostMutation"},
 	{"Host.Replace", "Host.Replace(*View)", "persistent host render", "TestHostOracle", "TestHostMutation"},

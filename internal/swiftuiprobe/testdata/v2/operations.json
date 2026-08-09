@@ -112,6 +112,13 @@
     "mutation": "TestBindingMutation"
   },
   {
+    "name": "Button",
+    "go": "App.Button(string, func())",
+    "evidence": "T26 two public Buttons, direct Go callback routing, and in-process NSEvent control",
+    "oracle": "TestButtonOracle",
+    "mutation": "TestButtonMutation"
+  },
+  {
     "name": "ForEach",
     "go": "App.ForEach(int64, func(int64) *View)",
     "evidence": "T23 Range<Int> construction, ordinary closure context, and range-count growth/shrink identity",

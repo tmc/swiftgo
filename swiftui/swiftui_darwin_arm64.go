@@ -18,11 +18,17 @@ const swiftUIPath = "/System/Library/Frameworks/SwiftUI.framework/SwiftUI"
 
 // An App owns views made during one Run callback.
 type App struct {
-	rt       *swiftruntime.Runtime
-	views    map[*View]bool
-	hosts    map[*Host]bool
-	bindings map[*Binding]bool
+	rt             *swiftruntime.Runtime
+	views          map[*View]bool
+	hosts          map[*Host]bool
+	bindings       map[*Binding]bool
+	actions        map[uintptr]func()
+	actionContexts map[uintptr]bool
 }
+
+// runningApp is non-nil only while Run owns the main-thread SwiftUI runtime.
+// Run is main-thread-only, so callbacks cannot race with another App.
+var runningApp *App
 
 // A View is an owned, erased SwiftUI view.
 type View struct {
@@ -46,7 +52,9 @@ func Run(f func(*App) error) error {
 	if err := rt.Load(swiftUIPath); err != nil {
 		return err
 	}
-	a := &App{rt: rt, views: make(map[*View]bool), hosts: make(map[*Host]bool), bindings: make(map[*Binding]bool)}
+	a := &App{rt: rt, views: make(map[*View]bool), hosts: make(map[*Host]bool), bindings: make(map[*Binding]bool), actions: make(map[uintptr]func()), actionContexts: make(map[uintptr]bool)}
+	runningApp = a
+	defer func() { runningApp = nil }()
 	err = f(a)
 	for h := range a.hosts {
 		_ = h.Close()
@@ -56,6 +64,9 @@ func Run(f func(*App) error) error {
 	}
 	for b := range a.bindings {
 		_ = b.Close()
+	}
+	for context := range a.actionContexts {
+		rt.Release(context)
 	}
 	return err
 }
