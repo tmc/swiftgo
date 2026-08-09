@@ -78,6 +78,9 @@ func buildConsumerArtifact() error {
 	if err != nil {
 		return fmt.Errorf("run consumer: %w: %s", err, out)
 	}
+	if !bytes.Contains(out, []byte("SwiftUI.framework/")) {
+		return fmt.Errorf("consumer loader trace did not observe stock SwiftUI: %s", out)
+	}
 	if err := forbid("consumer loader trace", out); err != nil {
 		return err
 	}
