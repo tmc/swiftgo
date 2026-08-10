@@ -1,6 +1,6 @@
 # SwiftUI v2 final audit
 
-Updated 2026-08-09 after T21 through T23. This is a bounded delivery audit,
+Updated 2026-08-09 after T21 through T29. This is a bounded delivery audit,
 not a claim of general SwiftUI compatibility. The public surface is the
 17-entry `swiftui.Supported` inventory; the 214/299 reachability figure remains
 an ABI roadmap only.
@@ -11,9 +11,9 @@ an ABI roadmap only.
 |---|---|---|
 | 1: root identity | PROVED, root-only | T14 same-root/fresh-host/break mutation |
 | 2: Binding | PROVED and public for `Binding<Int>` | T22 indirect substituted closure witnesses and public oracle/mutations |
-| 3: visible hosting | PROVED for transient window and in-process `NSEvent`; genuine input UNVERIFIED | T13 compositor/event witnesses; T16 same-window positive control and event-tap boundary |
+| 3: visible hosting | PROVED for a `Run`-scoped public visible host and in-process `NSEvent`; genuine input UNVERIFIED | T13 compositor/event witnesses; T16 same-window positive control; T34 public lifetime witness |
 | 4: callback routing | PROVED and public for Button actions | T17/T21 routing, T26 public Go callback and swap mutation |
-| 5: composition | PROVED for nested static identity and `ForEach` count changes | T18 static-fold witness; T23 range `1 -> 2 -> 1` witness |
+| 5: composition | PROVED for nested static identity, range count changes, and measured keyed reordering | T18 static-fold witness; T23 range `1 -> 2 -> 1`; T29 `[0,1] -> [1,0]` keyed-state witness |
 | 6: bounded modifiers | PROVED for ten semantic transforms | T19 inventory, semantic bridge controls, and per-row mutations |
 | 7: artifacts and portability | artifact closure PROVED on the executed runtime; SDK surface sharpened; direct no-cgo trampoline REFUSED | T20 consumer witnesses; T24 SDK matrix; T25 return-PC refusal |
 
@@ -59,13 +59,15 @@ symbol checks run under `swiftuioracle`.
 
 These are intentionally not credited as supported behavior.
 
-1. `ForEach` range-count identity is proved and public; reordering and
-   user-keyed identity remain unmeasured. The generic collection-with-`id`
-   initializer is exported, but `KeyPath` construction and the indirect
-   generic content closure remain unmeasured. An earlier T23 absent-symbol
-   witness checked an unrelated, non-existent mangled name and passed
-   vacuously; T23 now asserts the actual initializer resolves. See
-   [T23](swiftui-t23-foreach-2026-08-09.md).
+1. `ForEach` range-count identity is proved and public. T29 proves direct
+   `ForEach<[Int], Int, AnyView>` construction and state-preserving `[0,1] ->
+   [1,0]` reordering through `\.self` keys, but no public keyed API is
+   exposed yet. Arbitrary key types, insertions/removals, and duplicate-key
+   behavior remain unmeasured. An earlier T23 absent-symbol witness checked an
+   unrelated, non-existent mangled name and passed vacuously; T23 now asserts
+   the actual initializer resolves. See
+   [T23](swiftui-t23-foreach-2026-08-09.md) and
+   [T29](swiftui-t29-keyed-foreach-2026-08-09.md).
 2. Public Buttons have direct Go callback routing, but the event route remains
    test-only: the API does not promise synthetic or physical input delivery.
    See [T26](swiftui-t26-button-api-2026-08-09.md).
@@ -73,6 +75,8 @@ These are intentionally not credited as supported behavior.
    UNVERIFIED. T16 shows why `CGEventPostToPid` cannot settle this: it injects
    into a process event-tap stream and gives no AppKit delivery acknowledgement;
    its returned posts did not dispatch while a same-window `NSEvent` did.
+   `Host.Show` is proved only for the lifetime of its owning `Run` callback;
+   it does not imply `NSApplication.run` ownership.
 4. Lower macOS and Swift-runtime ABI compatibility remains UNVERIFIED. T24
    finds the four direct symbols in installed macOS 26.2 and 26.5 SDKs, while
    the ABI ran only on macOS 26.6.1. Source availability is not a measured
@@ -84,7 +88,7 @@ These are intentionally not credited as supported behavior.
 6. `Binding<Int>`, range `ForEach`, and `Button` are public. `@State` graph
    attachment is refused for the current direct-view surface: exported State
    storage does not supply the compiler-owned DynamicProperty graph attachment.
-   Arbitrary Binding element types and visible-host lifetime remain absent. See
+   Arbitrary heap-backed Binding element types remain absent. See
    [T22](swiftui-t22-binding-2026-08-09.md),
    [T23](swiftui-t23-foreach-2026-08-09.md), and
    [T27](swiftui-t27-state-graph-2026-08-09.md).

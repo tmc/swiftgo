@@ -40,13 +40,12 @@ input or scheduling inside the callback, then rebuilds and calls `Replace`.
 This is sufficient for the proved persistent-host update model and does not
 pretend that Go owns a SwiftUI state graph.
 
-`Host` is an **offscreen host** in the initial surface. Construction,
-replacement, and PNG snapshotting are proved. T13 separately proves that a
-direct Button can be hosted in an on-screen `NSWindow` and activated through
-AppKit event delivery, but it does not prove a public application lifetime,
-`NSApplication.run`, focus policy, or callback-routing API. A future
-visible-host API must graduate independently; it must not change the meaning
-of `Host`.
+`Host` owns an `NSHostingView` and its window. Construction, replacement, and
+PNG snapshotting are proved. `Host.Show` presents the window during the owning
+`Run` callback without making it key, so it does not take focus. The caller
+must call `Close` when it no longer needs the window; `Run` closes any remaining
+hosts when its callback returns. This is not an `NSApplication.run` ownership
+model and it does not promise hardware input delivery.
 
 ## Ownership
 
@@ -86,6 +85,7 @@ a direct/bridge differential:
 | Go slice to `VStack` | the same balanced fold | T9 odd and 11-child oracle |
 | `App.Host`, `Host.Replace` | persistent `NSHostingView<AnyView>` | state-host render oracle and same-root RED mutation |
 | `Host.Snapshot(io.Writer)` | `NSBitmapImageRep` and `cacheDisplayInRect:` | state-host PNG oracle |
+| `Host.Show()` | `NSWindow.orderFront:` without key-window activation | T34 visible-host lifetime oracle and close mutation |
 | `View.Opacity(float64)` | `View.opacity(_:)` | E4/T19 differential and mutation |
 | `View.Offset(x, y float64)` | `View.offset(x:y:)` | E4/T19 differential and mutation |
 | `View.Bold()`, `View.Italic()` | `View.bold()`, `View.italic()` | E4/T19 differential and mutation; macOS 13 source availability |
