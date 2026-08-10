@@ -16,15 +16,16 @@ T3 before T1 has an answer, because a negative T1 changes what T3 is for.
 
 ## 0. State, stated honestly
 
-Updated 2026-08-09 at `19441f6`, after T13–T25 and the seven-gate v2 arc.
+Updated 2026-08-09 at `a037382`, after T13–T33 and the graph-assault arc.
 
 ### What ships
 
-**17 operations in `swiftui.Supported`**, each with an operation-specific
+**20 operations in `swiftui.Supported`**, each with an operation-specific
 oracle and a mutation that goes RED at its own assertion: `Text`, `VStack`,
-three `Host` operations (host, replace, snapshot), ten semantic `View`
+`Button`, `ForEach`, `Binding`, `BoolBinding`, four `Host` operations (host,
+replace, snapshot, show), ten semantic `View`
 transforms (`Opacity`, `Offset`, `Bold`, `Italic`, `Scale`, `Rotate`, `Frame`,
-`Padding`, `Shadow`, `Foreground`), `Binding`, and `ForEach`.
+`Padding`, `Shadow`, `Foreground`).
 
 Unsupported operations are **absent, not stubbed**. The inventory is generated
 from `internal/swiftuiprobe/testdata/v2/operations.json`; `go generate ./swiftui`
@@ -36,17 +37,20 @@ must produce no diff.
 |---|---|
 | root and nested *static* identity across replacement | T14, T18 |
 | `Binding<Int>` through the exported `init(get:set:)` | T22 |
+| `Binding<Bool>` through the same indirect carrier | T30 |
 | `ForEach<Range<Int>, Int, AnyView>`, growth and shrink identity | T23 |
 | two Buttons in one folded tree, routed independently | T21 |
 | callback routing and root-replacement retirement | T17 |
 | visible window, in-process `NSEvent` delivery | T13, T16 |
 | ten modifiers with semantic bridge controls | T19 |
 | consumer builds carry no artifact of ours | T20 |
+| Go mutation rerenders a persistent host without replacement, with compiled observation artifacts | T31 |
 
-Only `Binding` and `ForEach` from this table reached the public API. The
-Button, hosting-window, and input results are **probe-level**: they remove ABI
-unknowns, and none of them graduates a Go event API or a visible-host lifetime.
-A mechanism proved at probe level is not a shipped operation.
+`Binding`, `BoolBinding`, `ForEach`, `Button`, and the four Host operations
+from this table reached the public API. T31 is **probe-level**: it removes the
+reactivity ABI unknown, but its model descriptor, `Observable` conformance,
+and key path are compiled fixture artifacts. A compiled observable box would
+be a v2-doctrine exception, not an ABI unknown.
 
 **T8's `ForEach` refusal was too broad and is now narrowed, not deleted.** The
 `Range<Int>` initializer is exported and its content closure takes an ordinary
@@ -60,8 +64,11 @@ shape it actually covers.
 
 ### Refusals that still hold
 
-- **`@State` graph attachment** (T4). Leaf `@State` survives replacement;
-  attaching a Go-side property wrapper does not.
+- **Go-defined type-level artifacts.** T31 proves direct registrar mutation
+  once a compiled observable model supplies metadata, conformance, and key
+  path. T32 refuses the AttributeGraph C route on arm64; T33 refuses the
+  tested heap-record registration route. A Go-defined `@State`/`View` type is
+  therefore a doctrine boundary, not an unmeasured graph ABI.
 - **WindowServer-routed input.** `CGEventPostToPid` returns without dispatch;
   T16 names the process event-tap boundary. In-process `NSEvent` is not input.
 - **A cgo-free call path** (T25). The probe ran against a written-in-advance
