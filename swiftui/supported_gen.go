@@ -14,10 +14,12 @@ type Operation struct {
 // Supported is the generated inventory of operations with a checked-in differential and mutation.
 var Supported = []Operation{
 	{"Binding", "App.Binding(int64)", "T22 @isolated(any) convention witnesses; wrappedValue accessor door-stays-open and round trip", "TestBindingOracle", "TestBindingMutation"},
+	{"BoolBinding", "App.BoolBinding(bool)", "T30 one-byte indirect Binding<Bool> accessor round trip", "TestBoolBindingOracle", "TestBoolBindingMutation"},
 	{"Button", "App.Button(string, func())", "T26 two public Buttons, direct Go callback routing, and in-process NSEvent control", "TestButtonOracle", "TestButtonMutation"},
 	{"ForEach", "App.ForEach(int64, func(int64) *View)", "T23 Range<Int> construction, ordinary closure context, and range-count growth/shrink identity", "TestForEachOracle", "TestForEachMutation"},
 	{"Host", "App.Host(*View)", "persistent host render", "TestHostOracle", "TestHostMutation"},
 	{"Host.Replace", "Host.Replace(*View)", "persistent host render", "TestHostOracle", "TestHostMutation"},
+	{"Host.Show", "Host.Show()", "T30 visible window lifecycle without key-window focus", "TestVisibleHostOracle", "TestVisibleHostMutation"},
 	{"Host.Snapshot", "Host.Snapshot(io.Writer)", "persistent host PNG oracle", "TestHostOracle", "TestHostPNGMutation"},
 	{"Text", "App.Text(string)", "E2 string matrix", "TestTextOracle", "TestTextMutation"},
 	{"VStack", "App.VStack(...*View)", "T1/T9 arity-two fold", "TestVStackOracle", "TestVStackMutation"},

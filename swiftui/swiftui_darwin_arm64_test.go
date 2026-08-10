@@ -1073,6 +1073,83 @@ func TestHostPNGMutation(t *testing.T) {
 	hostChild(t, []string{"SWIFTUI_V2_HOST_TRUNCATE=1"}, "swiftgo v2 Host PNG mutation active")
 }
 
+// TestVisibleHost keeps a public Host on screen through a run-loop turn,
+// verifies that Show does not make it key, and verifies that Close removes it
+// from the App ownership set. The test runs in a child so its window cannot
+// outlive the oracle process.
+func TestVisibleHost(t *testing.T) {
+	if os.Getenv("SWIFTUI_V2_VISIBLE_HOST_CHILD") != "1" {
+		t.Skip("run by TestVisibleHostOracle and TestVisibleHostMutation")
+	}
+	onMain(t, func(t testT) {
+		err := Run(func(a *App) error {
+			baseline := len(a.hosts)
+			root, err := a.Text("visible host")
+			if err != nil {
+				return err
+			}
+			h, err := a.Host(root)
+			if err != nil {
+				return err
+			}
+			if err := h.Show(); err != nil {
+				return err
+			}
+			if h.isKeyForTest() {
+				return errors.New("visible Host Show made its window key")
+			}
+			if len(a.hosts) != baseline+1 {
+				return fmt.Errorf("visible host registration = %d, want %d", len(a.hosts), baseline+1)
+			}
+			if os.Getenv("SWIFTUI_V2_VISIBLE_HOST_SKIP_CLOSE") != "1" {
+				if err := h.Close(); err != nil {
+					return err
+				}
+				if err := h.Close(); err != nil {
+					return err
+				}
+			}
+			if len(a.hosts) != baseline {
+				return fmt.Errorf("visible host remains registered after Close: got %d, want %d", len(a.hosts), baseline)
+			}
+			if err := h.Show(); err == nil {
+				return errors.New("closed visible host accepted Show")
+			}
+			return nil
+		})
+		if err != nil {
+			if os.Getenv("SWIFTUI_V2_VISIBLE_HOST_SKIP_CLOSE") == "1" {
+				fmt.Fprintln(os.Stderr, "swiftgo v2 visible Host close mutation active")
+				os.Exit(1)
+			}
+			t.Fatal(err)
+		}
+		fmt.Fprintln(os.Stderr, "swiftgo v2 visible Host oracle active")
+		os.Exit(0)
+	})
+}
+
+func TestVisibleHostOracle(t *testing.T) {
+	visibleHostChild(t, nil, "swiftgo v2 visible Host oracle active", false)
+}
+
+func TestVisibleHostMutation(t *testing.T) {
+	visibleHostChild(t, []string{"SWIFTUI_V2_VISIBLE_HOST_SKIP_CLOSE=1"}, "swiftgo v2 visible Host close mutation active", true)
+}
+
+func visibleHostChild(t *testing.T, extra []string, marker string, wantFailure bool) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestVisibleHost$", "-test.timeout=15s")
+	cmd.Env = append(os.Environ(), "SWIFTUI_V2_VISIBLE_HOST_CHILD=1")
+	cmd.Env = append(cmd.Env, extra...)
+	out, err := cmd.CombinedOutput()
+	if (wantFailure && err == nil) || (!wantFailure && err != nil) || !bytes.Contains(out, []byte(marker)) || ctx.Err() != nil {
+		t.Fatalf("visible Host child: %v: %s", err, out)
+	}
+}
+
 // TestBinding drives an App.Binding both ways through the exported
 // wrappedValue accessors and checks that two bindings stay independent. The
 // convention-level witnesses (indirect get through x8, indirect set through
@@ -1154,6 +1231,82 @@ func bindingChild(t *testing.T, extra []string, marker string) {
 	out, err := cmd.CombinedOutput()
 	if (len(extra) == 0 && err != nil) || (len(extra) > 0 && err == nil) || !bytes.Contains(out, []byte(marker)) || ctx.Err() != nil {
 		t.Fatalf("Binding child: %v: %s", err, out)
+	}
+}
+
+// TestBoolBinding verifies the one-byte indirect Binding<Bool> carrier through
+// both Swift wrappedValue accessors and checks two cells do not cross-talk.
+func TestBoolBinding(t *testing.T) {
+	if os.Getenv("SWIFTUI_V2_BOOL_BINDING_CHILD") != "1" {
+		t.Skip("run by TestBoolBindingOracle and TestBoolBindingMutation")
+	}
+	onMain(t, func(t testT) {
+		err := Run(func(a *App) error {
+			first, err := a.BoolBinding(false)
+			if err != nil {
+				return err
+			}
+			second, err := a.BoolBinding(true)
+			if err != nil {
+				return err
+			}
+			if got, err := first.Value(); err != nil || got {
+				return fmt.Errorf("bool binding initial first = %v, %v, want false", got, err)
+			}
+			if got, err := second.Value(); err != nil || !got {
+				return fmt.Errorf("bool binding initial second = %v, %v, want true", got, err)
+			}
+			target := first
+			if os.Getenv("SWIFTUI_V2_BOOL_BINDING_SWAP") == "1" {
+				target = second
+			}
+			if err := target.Set(true); err != nil {
+				return err
+			}
+			if got, err := first.Value(); err != nil || !got {
+				return fmt.Errorf("bool binding first after set = %v, %v, want true", got, err)
+			}
+			if got, err := second.Value(); err != nil || !got {
+				return fmt.Errorf("bool binding second cross-talk = %v, %v, want true", got, err)
+			}
+			if err := first.Close(); err != nil {
+				return err
+			}
+			if _, err := first.Value(); err == nil {
+				return errors.New("closed bool binding still readable")
+			}
+			return second.Close()
+		})
+		if err != nil {
+			if os.Getenv("SWIFTUI_V2_BOOL_BINDING_SWAP") == "1" {
+				fmt.Fprintln(os.Stderr, "swiftgo v2 BoolBinding swapped-cell mutation active")
+				os.Exit(1)
+			}
+			t.Fatal(err)
+		}
+		fmt.Fprintln(os.Stderr, "swiftgo v2 BoolBinding oracle active")
+		os.Exit(0)
+	})
+}
+
+func TestBoolBindingOracle(t *testing.T) {
+	boolBindingChild(t, nil, "swiftgo v2 BoolBinding oracle active", false)
+}
+
+func TestBoolBindingMutation(t *testing.T) {
+	boolBindingChild(t, []string{"SWIFTUI_V2_BOOL_BINDING_SWAP=1"}, "swiftgo v2 BoolBinding swapped-cell mutation active", true)
+}
+
+func boolBindingChild(t *testing.T, extra []string, marker string, wantFailure bool) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestBoolBinding$", "-test.timeout=15s")
+	cmd.Env = append(os.Environ(), "SWIFTUI_V2_BOOL_BINDING_CHILD=1")
+	cmd.Env = append(cmd.Env, extra...)
+	out, err := cmd.CombinedOutput()
+	if (wantFailure && err == nil) || (!wantFailure && err != nil) || !bytes.Contains(out, []byte(marker)) || ctx.Err() != nil {
+		t.Fatalf("BoolBinding child: %v: %s", err, out)
 	}
 }
 

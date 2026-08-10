@@ -82,8 +82,30 @@ __attribute__((naked)) static void swiftgo_binding_set(void) {
 	);
 }
 
+// Bool uses one byte in Swift. Its callback carrier is otherwise the same
+// measured indirect generic Binding convention as Int.
+__attribute__((naked)) static void swiftgo_bool_binding_get(void) {
+	__asm__ volatile(
+		"ldr x9, [x20, #32]\n"
+		"ldrb w9, [x9]\n"
+		"strb w9, [x8]\n"
+		"ret\n"
+	);
+}
+
+__attribute__((naked)) static void swiftgo_bool_binding_set(void) {
+	__asm__ volatile(
+		"ldrb w9, [x0]\n"
+		"ldr x10, [x20, #32]\n"
+		"strb w9, [x10]\n"
+		"ret\n"
+	);
+}
+
 static uintptr_t swiftgo_binding_get_address(void) { return (uintptr_t)swiftgo_binding_get; }
 static uintptr_t swiftgo_binding_set_address(void) { return (uintptr_t)swiftgo_binding_set; }
+static uintptr_t swiftgo_bool_binding_get_address(void) { return (uintptr_t)swiftgo_bool_binding_get; }
+static uintptr_t swiftgo_bool_binding_set_address(void) { return (uintptr_t)swiftgo_bool_binding_set; }
 */
 import "C"
 
@@ -101,6 +123,15 @@ import (
 // C-managed storage. Reads and writes both cross the exported wrappedValue
 // accessors, so Swift and Go observe the same state.
 type Binding struct {
+	app   *App
+	value *swiftruntime.ManagedValue
+	typ   swiftruntime.Type
+	cell  uintptr
+}
+
+// BoolBinding is an owned two-way Binding<Bool> whose current value lives in
+// C-managed storage.
+type BoolBinding struct {
 	app   *App
 	value *swiftruntime.ManagedValue
 	typ   swiftruntime.Type
@@ -164,6 +195,67 @@ func (a *App) Binding(initial int64) (*Binding, error) {
 	return b, nil
 }
 
+// BoolBinding returns an owned two-way binding holding initial. Its value type
+// is Swift Bool.
+func (a *App) BoolBinding(initial bool) (*BoolBinding, error) {
+	if a == nil || a.rt == nil {
+		return nil, errors.New("swiftui: nil app")
+	}
+	dealloc, err := a.rt.Symbol("swift_deallocObject")
+	if err != nil {
+		return nil, err
+	}
+	C.swiftgo_binding_set_dealloc(C.uintptr_t(dealloc))
+	boolMeta, err := a.rt.Symbol("$sSbN")
+	if err != nil {
+		return nil, err
+	}
+	typ, err := a.bindingType(boolMeta)
+	if err != nil {
+		return nil, err
+	}
+	var initialWord int64
+	if initial {
+		initialWord = 1
+	}
+	cell := uintptr(C.swiftgo_binding_cell_new(C.int64_t(initialWord)))
+	if cell == 0 {
+		return nil, errors.New("swiftui: binding cell allocation failed")
+	}
+	getCtx, err := a.bindingContext(cell)
+	if err != nil {
+		C.swiftgo_binding_cell_free(C.uintptr_t(cell))
+		return nil, err
+	}
+	setCtx, err := a.bindingContext(cell)
+	if err != nil {
+		a.rt.Release(getCtx)
+		C.swiftgo_binding_cell_free(C.uintptr_t(cell))
+		return nil, err
+	}
+	init, err := a.rt.Symbol("$s7SwiftUI7BindingV3get3setACyxGxyc_yxctcfC")
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := swiftcall.Invoke(init, 0, uintptr(value.Pointer()), []swiftcall.Arg{
+		swiftcall.Int(uintptr(C.swiftgo_bool_binding_get_address())), swiftcall.Int(getCtx),
+		swiftcall.Int(uintptr(C.swiftgo_bool_binding_set_address())), swiftcall.Int(setCtx),
+		swiftcall.Int(boolMeta),
+	}); err != nil {
+		_ = value.Destroy()
+		C.swiftgo_binding_cell_free(C.uintptr_t(cell))
+		return nil, fmt.Errorf("Binding<Bool>.init(get:set:): %w", err)
+	}
+	value.SetInitialized()
+	b := &BoolBinding{app: a, value: value, typ: typ, cell: cell}
+	a.boolBindings[b] = true
+	return b, nil
+}
+
 // Value reads the binding through Swift's wrappedValue getter.
 func (b *Binding) Value() (int64, error) {
 	if b == nil || b.value == nil {
@@ -207,6 +299,49 @@ func (b *Binding) Set(v int64) error {
 	return nil
 }
 
+// Value reads b through Swift's Binding<Bool>.wrappedValue getter.
+func (b *BoolBinding) Value() (bool, error) {
+	if b == nil || b.value == nil {
+		return false, errors.New("swiftui: closed bool binding")
+	}
+	getter, err := b.app.rt.Symbol("$s7SwiftUI7BindingV12wrappedValuexvg")
+	if err != nil {
+		return false, err
+	}
+	var out byte
+	var p runtime.Pinner
+	p.Pin(&out)
+	_, err = swiftcall.Invoke(getter, uintptr(b.value.Pointer()), uintptr(unsafe.Pointer(&out)), []swiftcall.Arg{swiftcall.Int(b.typ.Pointer())})
+	p.Unpin()
+	if err != nil {
+		return false, fmt.Errorf("Binding<Bool>.wrappedValue get: %w", err)
+	}
+	return out != 0, nil
+}
+
+// Set writes v through Swift's Binding<Bool>.wrappedValue setter.
+func (b *BoolBinding) Set(v bool) error {
+	if b == nil || b.value == nil {
+		return errors.New("swiftui: closed bool binding")
+	}
+	setter, err := b.app.rt.Symbol("$s7SwiftUI7BindingV12wrappedValuexvs")
+	if err != nil {
+		return err
+	}
+	var in byte
+	if v {
+		in = 1
+	}
+	var p runtime.Pinner
+	p.Pin(&in)
+	_, err = swiftcall.Invoke(setter, uintptr(b.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(uintptr(unsafe.Pointer(&in))), swiftcall.Int(b.typ.Pointer())})
+	p.Unpin()
+	if err != nil {
+		return fmt.Errorf("Binding<Bool>.wrappedValue set: %w", err)
+	}
+	return nil
+}
+
 // Close releases the binding and its storage. It is safe to call more than
 // once.
 func (b *Binding) Close() error {
@@ -215,6 +350,19 @@ func (b *Binding) Close() error {
 	}
 	err := b.value.Destroy()
 	delete(b.app.bindings, b)
+	b.value = nil
+	C.swiftgo_binding_cell_free(C.uintptr_t(b.cell))
+	b.cell = 0
+	return err
+}
+
+// Close releases b and its storage. It is safe to call more than once.
+func (b *BoolBinding) Close() error {
+	if b == nil || b.value == nil {
+		return nil
+	}
+	err := b.value.Destroy()
+	delete(b.app.boolBindings, b)
 	b.value = nil
 	C.swiftgo_binding_cell_free(C.uintptr_t(b.cell))
 	b.cell = 0

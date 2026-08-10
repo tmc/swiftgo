@@ -35,6 +35,13 @@
     "mutation": "TestHostPNGMutation"
   },
   {
+    "name": "Host.Show",
+    "go": "Host.Show()",
+    "evidence": "T30 visible window lifecycle without key-window focus",
+    "oracle": "TestVisibleHostOracle",
+    "mutation": "TestVisibleHostMutation"
+  },
+  {
     "name": "View.Opacity",
     "go": "View.Opacity(float64)",
     "evidence": "E4 semantic differential; T19 macOS 10.15 source availability",
@@ -110,6 +117,13 @@
     "evidence": "T22 @isolated(any) convention witnesses; wrappedValue accessor door-stays-open and round trip",
     "oracle": "TestBindingOracle",
     "mutation": "TestBindingMutation"
+  },
+  {
+    "name": "BoolBinding",
+    "go": "App.BoolBinding(bool)",
+    "evidence": "T30 one-byte indirect Binding<Bool> accessor round trip",
+    "oracle": "TestBoolBindingOracle",
+    "mutation": "TestBoolBindingMutation"
   },
   {
     "name": "Button",

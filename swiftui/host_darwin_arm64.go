@@ -13,6 +13,8 @@ static void *swiftgo_host_window(uintptr_t raw) { NSView *v=(void *)raw; NSWindo
 static int swiftgo_host_png(uintptr_t raw, void **out, size_t *n) { NSView *v=(void *)raw; NSRect b=[v bounds]; NSInteger w=ceil(b.size.width),h=ceil(b.size.height); if(w<=0||h<=0)return 0; NSBitmapImageRep *r=[[NSBitmapImageRep alloc]initWithBitmapDataPlanes:NULL pixelsWide:w pixelsHigh:h bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bitmapFormat:0 bytesPerRow:0 bitsPerPixel:0]; [v cacheDisplayInRect:b toBitmapImageRep:r]; NSData *d=[r representationUsingType:NSBitmapImageFileTypePNG properties:@{}]; if(d==nil)return 0; void *p=malloc(d.length); if(p==NULL)return 0; memcpy(p,d.bytes,d.length); *out=p; *n=d.length; return 1; }
 static void swiftgo_host_png_free(void *p) { free(p); }
 static void swiftgo_host_close(uintptr_t raw) { NSWindow *w=(void *)raw; [w close]; [w release]; }
+static int swiftgo_host_show(uintptr_t raw) { NSWindow *w=(void *)raw; if(w==nil)return 0; NSApplication *app=[NSApplication sharedApplication]; [app setActivationPolicy:NSApplicationActivationPolicyRegular]; [app finishLaunching]; [w orderFront:nil]; [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.1]]; return [w isVisible]?1:0; }
+static int swiftgo_host_is_key(uintptr_t raw) { NSWindow *w=(void *)raw; return w!=nil && [w isKeyWindow] ? 1 : 0; }
 static int swiftgo_host_show_for_test(uintptr_t raw) { NSWindow *w=(void *)raw; if(w==nil)return 0; NSApplication *app=[NSApplication sharedApplication]; [app setActivationPolicy:NSApplicationActivationPolicyRegular]; [app finishLaunching]; [w makeKeyAndOrderFront:nil]; [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.3]]; return [w isVisible]?1:0; }
 static int swiftgo_host_press_at(uintptr_t raw, double x, double y) { NSWindow *w=(void *)raw; if(w==nil || ![w isVisible])return 0; NSView *v=[w contentView]; NSPoint p=[v convertPoint:NSMakePoint(x,y) toView:nil]; NSTimeInterval now=[NSDate timeIntervalSinceReferenceDate]; NSEvent *down=[NSEvent mouseEventWithType:NSEventTypeLeftMouseDown location:p modifierFlags:0 timestamp:now windowNumber:[w windowNumber] context:nil eventNumber:0 clickCount:1 pressure:1]; NSEvent *up=[NSEvent mouseEventWithType:NSEventTypeLeftMouseUp location:p modifierFlags:0 timestamp:now+0.01 windowNumber:[w windowNumber] context:nil eventNumber:0 clickCount:1 pressure:1]; if(down==nil || up==nil)return -1; [w sendEvent:down]; [w sendEvent:up]; [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.08]]; return 1; }
 static int swiftgo_host_content_size(uintptr_t raw, double *w, double *h, int *flipped) { NSWindow *window=(void *)raw; if(window==nil)return 0; NSView *v=[window contentView]; NSRect b=[v bounds]; *w=b.size.width; *h=b.size.height; *flipped=[v isFlipped]?1:0; return 1; }
@@ -102,6 +104,23 @@ func (h *Host) Snapshot(w io.Writer) error {
 	}
 	return err
 }
+
+// Show orders h's window in front without making it key. It remains visible
+// until Close or until the Run callback that owns h returns.
+func (h *Host) Show() error {
+	if h == nil || h.closed {
+		return errors.New("swiftui: closed host")
+	}
+	if C.swiftgo_host_show(C.uintptr_t(h.window)) != 1 {
+		return errors.New("swiftui: show host")
+	}
+	return nil
+}
+
+func (h *Host) isKeyForTest() bool {
+	return h != nil && !h.closed && C.swiftgo_host_is_key(C.uintptr_t(h.window)) == 1
+}
+
 func (h *Host) Close() error {
 	if h == nil || h.closed {
 		return nil

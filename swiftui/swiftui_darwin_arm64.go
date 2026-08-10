@@ -22,6 +22,7 @@ type App struct {
 	views          map[*View]bool
 	hosts          map[*Host]bool
 	bindings       map[*Binding]bool
+	boolBindings   map[*BoolBinding]bool
 	actions        map[uintptr]func()
 	actionContexts map[uintptr]bool
 }
@@ -52,7 +53,7 @@ func Run(f func(*App) error) error {
 	if err := rt.Load(swiftUIPath); err != nil {
 		return err
 	}
-	a := &App{rt: rt, views: make(map[*View]bool), hosts: make(map[*Host]bool), bindings: make(map[*Binding]bool), actions: make(map[uintptr]func()), actionContexts: make(map[uintptr]bool)}
+	a := &App{rt: rt, views: make(map[*View]bool), hosts: make(map[*Host]bool), bindings: make(map[*Binding]bool), boolBindings: make(map[*BoolBinding]bool), actions: make(map[uintptr]func()), actionContexts: make(map[uintptr]bool)}
 	runningApp = a
 	defer func() { runningApp = nil }()
 	err = f(a)
@@ -63,6 +64,9 @@ func Run(f func(*App) error) error {
 		_ = v.Close()
 	}
 	for b := range a.bindings {
+		_ = b.Close()
+	}
+	for b := range a.boolBindings {
 		_ = b.Close()
 	}
 	for context := range a.actionContexts {
