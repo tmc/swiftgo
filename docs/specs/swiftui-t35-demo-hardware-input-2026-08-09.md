@@ -9,8 +9,8 @@ OBSERVATION PENDING.**
 23-operation `swiftui` surface. Go owns a counter and entry list. Its
 `VStack` contains a count `Text`, `Add entry`, `Reset`, and `Quit` Buttons,
 and a keyed `ForEach` over the entries. Each action rebuilds the tree and
-uses `Host.Replace`; the example's small AppKit event loop keeps the visible
-host alive until Quit, window close, or Ctrl-C.
+uses `Host.Replace`; the example runs the standard `[NSApplication run]`
+loop until Quit or Ctrl-C.
 
 The example contains no Swift source, bridge dylib, or project-owned Swift
 artifact. Its SwiftUI calls use the existing hand-measured direct ABI surface.
@@ -63,6 +63,21 @@ The checked-in T36 composition oracle observes both children after a `1 -> 2`
 continues to use ordinary public `App.ForEach` and `Host.Replace`, without a
 static-fold substitute. A final manual observation of multiple visible rows and
 Reset remains pending.
+
+## Run-loop repair for physical clicks
+
+After the keyed `ForEach` fix, the user reported that physical clicks did
+nothing while AX presses still worked. LLDB against the live process showed
+`NSApp` active, the window key, `ignoresMouseEvents` off — and `isRunning`
+false. The demo pumped events with a hand-rolled `nextEventMatchingMask`
+loop; AppKit does not route physical mouse events outside a real
+`[NSApplication run]` loop, while AX presses bypass event routing entirely.
+
+The example now calls `[NSApplication run]`, and stop dispatches
+`[NSApp stop:nil]` to the main queue when requested off-main. The smoke test
+additionally asserts its button action executes while the application
+reports `isRunning`. After the fix, LLDB confirmed `isRunning` true and the
+user physically confirmed clicks work on the rebuilt demo.
 
 ## Manual reproduction
 
