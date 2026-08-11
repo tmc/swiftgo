@@ -1,92 +1,99 @@
-//go:build darwin && arm64 && cgo && swiftuioracle
+//go:build darwin && arm64 && swiftuioracle
 
 package swiftuiprobe
 
-/*
-#cgo CFLAGS: -x objective-c
-#cgo LDFLAGS: -framework AppKit
-#import <AppKit/AppKit.h>
-#include <stdint.h>
+import (
+	"unsafe"
 
-// swiftgo_t23_pump runs the main run loop briefly so a deferred SwiftUI
-// structure update (a ForEach child-count change) lands before a render.
-static void swiftgo_t23_pump(double seconds) {
-	[[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:seconds]];
+	"github.com/ebitengine/purego"
+	"github.com/tmc/swiftgo/swiftcall"
+)
+
+var (
+	t23RetainFn  uintptr
+	t23DeallocFn uintptr
+
+	t23Table [4]uintptr
+
+	t23DestroyCb uintptr
+	t23Meta      swiftgoT23Metadata
+	t23ContentCb uintptr
+)
+
+type swiftgoT23Metadata struct {
+	destroy      uintptr
+	pad          uint64
+	kind         uint64
+	firstCapture uint32
+	pad2         uint32
+	reflection   uintptr
 }
 
-// The ForEach<Range<Int>, Int, AnyView> content closure lowers to
-// @callee_guaranteed (Int) -> @out AnyView: the index arrives directly in
-// x0, the context in x20, and the erased result is stored through x8 as an
-// owned value, so the callback retains what it returns. The compiled fixture
-// gives its ordinary (not @isolated(any)) closure one capture at offset 16.
-uintptr_t swiftgo_t23_retain_fn;
-uintptr_t swiftgo_t23_dealloc_fn;
+func initT23() {
+	if t23DestroyCb != 0 {
+		return
+	}
+	t23DestroyCb = purego.NewCallback(func(context uintptr) {
+		if t23DeallocFn != 0 {
+			_, _, _, _, _ = swiftcall.Call(t23DeallocFn, 0, &[7]uintptr{context, 24, 7}, 3)
+		}
+	})
+	t23Meta = swiftgoT23Metadata{
+		destroy:      t23DestroyCb,
+		pad:          0,
+		kind:         0x400,
+		firstCapture: 16,
+		pad2:         0,
+		reflection:   0,
+	}
 
-void swiftgo_t23_content_impl(int64_t index, void **out, void *context) {
-	void **table = (void **)((uintptr_t *)context)[2];
-	void *view = table[index];
-	*out = view;
-	((void (*)(void *))swiftgo_t23_retain_fn)(view);
+	t23ContentCb = purego.NewCallback(func(index int64, dst, context uintptr) {
+		tablePtr := *(*uintptr)(unsafe.Pointer(context + 16))
+		table := (*[4]uintptr)(unsafe.Pointer(tablePtr))
+		if index < 0 || index >= 4 {
+			panic("t23 index out of bounds")
+		}
+		view := table[index]
+		*(*uintptr)(unsafe.Pointer(dst)) = view
+		if t23RetainFn != 0 {
+			_, _, _, _, _ = swiftcall.Call(t23RetainFn, 0, &[7]uintptr{view}, 1)
+		}
+	})
 }
 
-__attribute__((naked)) void swiftgo_t23_content(void) {
-	__asm__ volatile(
-		"mov x1, x8\n"
-		"mov x2, x20\n"
-		"b _swiftgo_t23_content_impl\n"
-	);
+func t23Pump(seconds float64) {
+	mainRunLoop := probeMsgSend(probeGetClass("NSRunLoop"), probeSel("mainRunLoop"))
+	date := probeMsgSend(probeGetClass("NSDate"), probeSel("dateWithTimeIntervalSinceNow:"), seconds)
+	probeMsgSend(mainRunLoop, probeSel("runUntilDate:"), date)
 }
 
-static void *swiftgo_t23_table[4];
-
-void swiftgo_t23_context_destroy_impl(void *object) {
-	((void (*)(void *, uintptr_t, uintptr_t))swiftgo_t23_dealloc_fn)(object, 24, 7);
+func t23SetTable(i int64, view uintptr) {
+	t23Table[i] = view
 }
 
-__attribute__((naked)) void swiftgo_t23_context_destroy(void) {
-	__asm__ volatile(
-		"mov x0, x20\n"
-		"b _swiftgo_t23_context_destroy_impl\n"
-	);
+func t23TableAddress() uintptr {
+	return uintptr(unsafe.Pointer(&t23Table[0]))
 }
 
-struct swiftgo_t23_metadata {
-	void (*destroy)(void);
-	uint64_t pad;
-	uint64_t kind;
-	uint32_t firstCapture;
-	uint32_t pad2;
-	const void *reflection;
-};
-
-static struct swiftgo_t23_metadata swiftgo_t23_context_metadata = {
-	swiftgo_t23_context_destroy, 0, 0x400, 16, 0, 0,
-};
-
-static uintptr_t swiftgo_t23_context_isa(void) {
-	return (uintptr_t)&swiftgo_t23_context_metadata.kind;
+func t23SetRetain(fn uintptr) {
+	t23RetainFn = fn
 }
 
-static void swiftgo_t23_set_table(int64_t i, uintptr_t view) {
-	swiftgo_t23_table[i] = (void *)view;
+func t23SetDealloc(fn uintptr) {
+	t23DeallocFn = fn
 }
-static uintptr_t swiftgo_t23_table_address(void) { return (uintptr_t)swiftgo_t23_table; }
-static void swiftgo_t23_set_retain(uintptr_t fn) { swiftgo_t23_retain_fn = fn; }
-static void swiftgo_t23_set_dealloc(uintptr_t fn) { swiftgo_t23_dealloc_fn = fn; }
-static void swiftgo_t23_context_fill(uintptr_t object, uintptr_t table) {
-	((uintptr_t *)object)[2] = table;
-}
-static uintptr_t swiftgo_t23_content_address(void) { return (uintptr_t)swiftgo_t23_content; }
-*/
-import "C"
 
-func t23Pump(seconds float64)           { C.swiftgo_t23_pump(C.double(seconds)) }
-func t23SetTable(i int64, view uintptr) { C.swiftgo_t23_set_table(C.int64_t(i), C.uintptr_t(view)) }
-func t23TableAddress() uintptr          { return uintptr(C.swiftgo_t23_table_address()) }
-func t23SetRetain(fn uintptr)           { C.swiftgo_t23_set_retain(C.uintptr_t(fn)) }
-func t23SetDealloc(fn uintptr)          { C.swiftgo_t23_set_dealloc(C.uintptr_t(fn)) }
-func t23ContextIsa() uintptr            { return uintptr(C.swiftgo_t23_context_isa()) }
+func t23ContextIsa() uintptr {
+	initT23()
+	return uintptr(unsafe.Pointer(&t23Meta.kind))
+}
+
 func t23ContextFill(object, table uintptr) {
-	C.swiftgo_t23_context_fill(C.uintptr_t(object), C.uintptr_t(table))
+	words := (*[3]uintptr)(unsafe.Pointer(object))
+	words[2] = table
 }
-func t23ContentAddress() uintptr { return uintptr(C.swiftgo_t23_content_address()) }
+
+func t23ContentAddress() uintptr {
+	initT23()
+	return t23ContentCb
+}

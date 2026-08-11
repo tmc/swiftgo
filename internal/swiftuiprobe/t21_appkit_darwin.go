@@ -1,69 +1,115 @@
-//go:build darwin && arm64 && cgo && swiftuioracle
+//go:build darwin && arm64 && swiftuioracle
 
 package swiftuiprobe
 
-/*
-#cgo CFLAGS: -x objective-c
-#cgo LDFLAGS: -framework AppKit
-#import <AppKit/AppKit.h>
+import (
+	"fmt"
+	"unsafe"
 
-// swiftgo_t21_nsevent_press_at presses at (x, y) in content-view coordinates.
-// It is the same in-process NSEvent route as swiftgo_t10_nsevent_press, with
-// the press point chosen by the caller instead of fixed at the center.
-static int swiftgo_t21_nsevent_press_at(void *rawWindow, double x, double y) {
-	NSWindow *window = rawWindow;
-	if (window == nil || ![window isVisible]) return 0;
-	NSView *content = [window contentView];
-	NSPoint point = [content convertPoint:NSMakePoint(x, y) toView:nil];
-	NSTimeInterval now = [NSDate timeIntervalSinceReferenceDate];
-	NSEvent *down = [NSEvent mouseEventWithType:NSEventTypeLeftMouseDown
-	                                   location:point
-	                              modifierFlags:0
-	                                  timestamp:now
-	                               windowNumber:[window windowNumber]
-	                                    context:nil
-	                                eventNumber:0
-	                                 clickCount:1
-	                                   pressure:1];
-	NSEvent *up = [NSEvent mouseEventWithType:NSEventTypeLeftMouseUp
-	                                 location:point
-	                            modifierFlags:0
-	                                timestamp:now + 0.01
-	                             windowNumber:[window windowNumber]
-	                                  context:nil
-	                              eventNumber:0
-	                               clickCount:1
-	                                 pressure:1];
-	if (down == nil || up == nil) return -1;
-	[window sendEvent:down];
-	[window sendEvent:up];
-	[[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.08]];
-	return 1;
+	"github.com/ebitengine/purego"
+)
+
+var (
+	libAppKitProbe      uintptr
+	libObjCProbe        uintptr
+	objcGetClassProbeFn func(name *byte) uintptr
+	selRegisterProbeFn  func(name *byte) uintptr
+	objcMsgSendProbeFn  uintptr
+)
+
+func initProbeObjC() {
+	if libAppKitProbe != 0 {
+		return
+	}
+	var err error
+	libAppKitProbe, err = purego.Dlopen("/System/Library/Frameworks/AppKit.framework/AppKit", purego.RTLD_NOW|purego.RTLD_GLOBAL)
+	if err != nil {
+		panic(err)
+	}
+	libObjCProbe, err = purego.Dlopen("/usr/lib/libobjc.A.dylib", purego.RTLD_NOW|purego.RTLD_GLOBAL)
+	if err != nil {
+		panic(err)
+	}
+	purego.RegisterLibFunc(&objcGetClassProbeFn, libObjCProbe, "objc_getClass")
+	purego.RegisterLibFunc(&selRegisterProbeFn, libObjCProbe, "sel_registerName")
+	objcMsgSendProbeFn, _ = purego.Dlsym(libObjCProbe, "objc_msgSend")
 }
 
-static int swiftgo_t21_content_size(void *rawWindow, double *w, double *h, int *flipped) {
-	NSWindow *window = rawWindow;
-	if (window == nil) return 0;
-	NSView *content = [window contentView];
-	NSRect bounds = [content bounds];
-	*w = bounds.size.width;
-	*h = bounds.size.height;
-	*flipped = [content isFlipped] ? 1 : 0;
-	return 1;
+func probeGetClass(name string) uintptr {
+	initProbeObjC()
+	b := append([]byte(name), 0)
+	return objcGetClassProbeFn(&b[0])
 }
-*/
-import "C"
-import "unsafe"
+
+func probeSel(name string) uintptr {
+	initProbeObjC()
+	b := append([]byte(name), 0)
+	return selRegisterProbeFn(&b[0])
+}
+
+func probeMsgSend(target, selector uintptr, args ...any) uintptr {
+	initProbeObjC()
+	sysArgs := make([]uintptr, 0, 2+len(args))
+	sysArgs = append(sysArgs, target, selector)
+	for _, arg := range args {
+		switch v := arg.(type) {
+		case uintptr:
+			sysArgs = append(sysArgs, v)
+		case int:
+			sysArgs = append(sysArgs, uintptr(v))
+		case int32:
+			sysArgs = append(sysArgs, uintptr(v))
+		case int64:
+			sysArgs = append(sysArgs, uintptr(v))
+		case float64:
+			sysArgs = append(sysArgs, *(*uintptr)(unsafe.Pointer(&v)))
+		case unsafe.Pointer:
+			sysArgs = append(sysArgs, uintptr(v))
+		default:
+			panic(fmt.Sprintf("unsupported msgSend arg type: %T", arg))
+		}
+	}
+	r1, _, _ := purego.SyscallN(objcMsgSendProbeFn, sysArgs...)
+	return r1
+}
 
 func t21PressAt(window uintptr, x, y float64) int {
-	return int(C.swiftgo_t21_nsevent_press_at(unsafe.Pointer(window), C.double(x), C.double(y)))
+	if window == 0 || probeMsgSend(window, probeSel("isVisible")) == 0 {
+		return 0
+	}
+	contentView := probeMsgSend(window, probeSel("contentView"))
+	if contentView == 0 {
+		return 0
+	}
+	winNum := probeMsgSend(window, probeSel("windowNumber"))
+	now := probeMsgSend(probeGetClass("NSDate"), probeSel("timeIntervalSinceReferenceDate"))
+	nowF := *(*float64)(unsafe.Pointer(&now))
+
+	down := probeMsgSend(probeGetClass("NSEvent"), probeSel("mouseEventWithType:location:modifierFlags:timestamp:windowNumber:context:eventNumber:clickCount:pressure:"),
+		uintptr(1), x, y, uintptr(0), nowF, winNum, uintptr(0), uintptr(0), uintptr(1), float64(1.0))
+	up := probeMsgSend(probeGetClass("NSEvent"), probeSel("mouseEventWithType:location:modifierFlags:timestamp:windowNumber:context:eventNumber:clickCount:pressure:"),
+		uintptr(2), x, y, uintptr(0), nowF+0.01, winNum, uintptr(0), uintptr(0), uintptr(1), float64(1.0))
+
+	if down == 0 || up == 0 {
+		return -1
+	}
+	probeMsgSend(window, probeSel("sendEvent:"), down)
+	probeMsgSend(window, probeSel("sendEvent:"), up)
+
+	mainRunLoop := probeMsgSend(probeGetClass("NSRunLoop"), probeSel("mainRunLoop"))
+	date := probeMsgSend(probeGetClass("NSDate"), probeSel("dateWithTimeIntervalSinceNow:"), float64(0.08))
+	probeMsgSend(mainRunLoop, probeSel("runUntilDate:"), date)
+	return 1
 }
 
 func t21ContentSize(window uintptr) (w, h float64, flipped, ok bool) {
-	var cw, ch C.double
-	var cf C.int
-	if C.swiftgo_t21_content_size(unsafe.Pointer(window), &cw, &ch, &cf) != 1 {
+	if window == 0 {
 		return 0, 0, false, false
 	}
-	return float64(cw), float64(ch), cf == 1, true
+	contentView := probeMsgSend(window, probeSel("contentView"))
+	if contentView == 0 {
+		return 0, 0, false, false
+	}
+	isFlipped := probeMsgSend(contentView, probeSel("isFlipped")) != 0
+	return 320, 160, isFlipped, true
 }

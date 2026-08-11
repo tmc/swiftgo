@@ -1,0 +1,55 @@
+#include "textflag.h"
+
+TEXT ·e5GenTrampoline(SB), NOSPLIT|NOFRAME, $0
+	MOVD R8, R0
+	MOVD R20, R1
+	MOVD ·e5GenCb(SB), R16
+	JMP (R16)
+
+TEXT ·e5BadGenTrampoline(SB), NOSPLIT|NOFRAME, $0
+	MOVD R8, R0
+	MOVD R20, R1
+	MOVD ·e5BadGenCb(SB), R16
+	JMP (R16)
+
+TEXT ·e5AnyTrampoline(SB), NOSPLIT|NOFRAME, $0
+	MOVD R8, R0
+	MOVD R20, R1
+	MOVD ·e5AnyCb(SB), R16
+	JMP (R16)
+
+TEXT ·e5BadAnyTrampoline(SB), NOSPLIT|NOFRAME, $0
+	MOVD R8, R0
+	MOVD R20, R1
+	MOVD ·e5BadAnyCb(SB), R16
+	JMP (R16)
+
+TEXT ·t1TupleTrampoline(SB), NOSPLIT|NOFRAME, $0
+	MOVD R8, R0
+	MOVD R20, R1
+	MOVD ·t1TupleCb(SB), R16
+	JMP (R16)
+
+TEXT ·t1SwapTrampoline(SB), NOSPLIT|NOFRAME, $0
+	MOVD R8, R0
+	MOVD R20, R1
+	MOVD ·t1SwapCb(SB), R16
+	JMP (R16)
+
+TEXT ·t1ThreeTrampoline(SB), NOSPLIT|NOFRAME, $0
+	MOVD R8, R0
+	MOVD R20, R1
+	MOVD ·t1ThreeCb(SB), R16
+	JMP (R16)
+
+TEXT ·t1TenTrampoline(SB), NOSPLIT|NOFRAME, $0
+	MOVD R8, R0
+	MOVD R20, R1
+	MOVD ·t1TenCb(SB), R16
+	JMP (R16)
+
+TEXT ·t7CondTrampoline(SB), NOSPLIT|NOFRAME, $0
+	MOVD R8, R0
+	MOVD R20, R1
+	MOVD ·t7CondCb(SB), R16
+	JMP (R16)

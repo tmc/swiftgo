@@ -1,54 +1,59 @@
-//go:build darwin && arm64 && cgo && swiftuioracle
+//go:build darwin && arm64 && swiftuioracle
 
 package swiftuiprobe
 
-/*
-#include <stdint.h>
-#include <stdlib.h>
+import (
+	"unsafe"
 
-uintptr_t swiftgo_t29_retain_fn;
-int64_t swiftgo_t29_content_calls;
-static void *swiftgo_t29_tables[4][2];
+	"github.com/ebitengine/purego"
+	"github.com/tmc/swiftgo/swiftcall"
+)
 
-void swiftgo_t29_content_impl(const int64_t *element, void **out, void *context) {
-	swiftgo_t29_content_calls++;
-	void **table = (void **)((uintptr_t *)context)[2];
-	void *view = table[*element];
-	*out = view;
-	((void (*)(void *))swiftgo_t29_retain_fn)(view);
+var (
+	t29RetainFn        uintptr
+	t29ContentCallsVal int64
+	t29Tables          [4][2]uintptr
+
+	t29ContentCb uintptr
+)
+
+func initT29() {
+	if t29ContentCb != 0 {
+		return
+	}
+	t29ContentCb = purego.NewCallback(func(elemPtr, dst, context uintptr) {
+		t29ContentCallsVal++
+		elem := *(*int64)(unsafe.Pointer(elemPtr))
+		tablePtr := *(*uintptr)(unsafe.Pointer(context + 16))
+		table := (*[2]uintptr)(unsafe.Pointer(tablePtr))
+		view := table[elem]
+		*(*uintptr)(unsafe.Pointer(dst)) = view
+		if t29RetainFn != 0 {
+			_, _, _, _, _ = swiftcall.Call(t29RetainFn, 0, &[7]uintptr{view}, 1)
+		}
+	})
 }
 
-__attribute__((naked)) void swiftgo_t29_content(void) {
-	__asm__ volatile("mov x1, x8\nmov x2, x20\nb _swiftgo_t29_content_impl\n");
+func t29SetRetain(fn uintptr) { t29RetainFn = fn }
+func t29ContentAddress() uintptr { initT29(); return t29ContentCb }
+func t29ResetContentCalls() { t29ContentCallsVal = 0 }
+func t29ContentCalls() int64 { return t29ContentCallsVal }
+func t29TableAddress(which int) uintptr { return uintptr(unsafe.Pointer(&t29Tables[which][0])) }
+func t29SetTable(which, index int, view uintptr) { t29Tables[which][index] = view }
+func t29SelfKeyPathPattern() uintptr {
+	buf := make([]byte, 64)
+	b := unsafe.Add(unsafe.Pointer(&buf[0]), 32)
+	*(*int32)(unsafe.Pointer(uintptr(b) + 0)) = -32
+	*(*int32)(unsafe.Pointer(uintptr(b) + 8)) = -31
+	*(*int32)(unsafe.Pointer(uintptr(b) + 12)) = -35
+	*(*int32)(unsafe.Pointer(uintptr(b) + 16)) = -32
+	*(*uint32)(unsafe.Pointer(uintptr(b) + 20)) = 0x80000000
+	p := (*[64]byte)(unsafe.Pointer(&buf[0]))
+	p[8] = 'S'
+	p[9] = 'i'
+	p[16] = 's'
+	p[17] = 'e'
+	p[18] = 'l'
+	p[19] = 'f'
+	return uintptr(b)
 }
-
-static void t29_set_retain(uintptr_t fn) { swiftgo_t29_retain_fn = fn; }
-static uintptr_t t29_content_address(void) { return (uintptr_t)swiftgo_t29_content; }
-static void t29_reset_content_calls(void) { swiftgo_t29_content_calls = 0; }
-static int64_t t29_content_calls(void) { return swiftgo_t29_content_calls; }
-static uintptr_t t29_table_address(int which) { return (uintptr_t)swiftgo_t29_tables[which]; }
-static void t29_set_table(int which, int index, uintptr_t view) { swiftgo_t29_tables[which][index] = (void *)view; }
-static uintptr_t t29_self_keypath_pattern(void) {
-	char *base = calloc(1, 64);
-	if (base == 0) return 0;
-	*(int32_t *)(base + 32) = -32;
-	*(int32_t *)(base + 40) = -31;
-	*(int32_t *)(base + 44) = -35;
-	*(int32_t *)(base + 48) = -32;
-	*(uint32_t *)(base + 52) = 0x80000000;
-	base[8] = 'S'; base[9] = 'i';
-	base[16] = 's'; base[17] = 'e'; base[18] = 'l'; base[19] = 'f';
-	return (uintptr_t)(base + 32);
-}
-*/
-import "C"
-
-func t29SetRetain(fn uintptr)           { C.t29_set_retain(C.uintptr_t(fn)) }
-func t29ContentAddress() uintptr        { return uintptr(C.t29_content_address()) }
-func t29ResetContentCalls()             { C.t29_reset_content_calls() }
-func t29ContentCalls() int64            { return int64(C.t29_content_calls()) }
-func t29TableAddress(which int) uintptr { return uintptr(C.t29_table_address(C.int(which))) }
-func t29SetTable(which, index int, view uintptr) {
-	C.t29_set_table(C.int(which), C.int(index), C.uintptr_t(view))
-}
-func t29SelfKeyPathPattern() uintptr { return uintptr(C.t29_self_keypath_pattern()) }

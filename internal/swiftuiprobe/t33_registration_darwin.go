@@ -1,12 +1,22 @@
-//go:build darwin && arm64 && cgo
+//go:build darwin && arm64
 
 package swiftuiprobe
 
-/*
-#include <stdlib.h>
+import "github.com/ebitengine/purego"
 
-static void *swiftgo_t33_malloc(size_t n) { return malloc(n); }
-*/
-import "C"
+var (
+	t33LibSystem uintptr
+	t33CallocFn  func(count, size uintptr) uintptr
+)
 
-func t33Malloc(n uintptr) uintptr { return uintptr(C.swiftgo_t33_malloc(C.size_t(n))) }
+func t33Malloc(n uintptr) uintptr {
+	if t33LibSystem == 0 {
+		var err error
+		t33LibSystem, err = purego.Dlopen("/usr/lib/libSystem.B.dylib", purego.RTLD_NOW|purego.RTLD_GLOBAL)
+		if err != nil {
+			panic(err)
+		}
+		purego.RegisterLibFunc(&t33CallocFn, t33LibSystem, "calloc")
+	}
+	return t33CallocFn(1, n)
+}
