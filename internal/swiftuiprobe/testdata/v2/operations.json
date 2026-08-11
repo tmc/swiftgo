@@ -135,8 +135,29 @@
   {
     "name": "ForEach",
     "go": "App.ForEach(int64, func(int64) *View)",
-    "evidence": "T23 Range<Int> construction, ordinary closure context, and range-count growth/shrink identity",
-    "oracle": "TestForEachOracle",
-    "mutation": "TestForEachMutation"
+    "evidence": "T36 keyed [Int] construction and Host.Replace full-child growth",
+    "oracle": "TestForEachFullCompositionOracle",
+    "mutation": "TestForEachFullCompositionMutation"
+  },
+  {
+    "name": "Toggle",
+    "go": "App.Toggle(string, *BoolBinding)",
+    "evidence": "T30 public Toggle press updates BoolBinding and replacement render",
+    "oracle": "TestToggleOracle",
+    "mutation": "TestToggleMutation"
+  },
+  {
+    "name": "HStack",
+    "go": "App.HStack(...*View)",
+    "evidence": "T38 shared stack fold with measured HStack initializer; axis differential against VStack",
+    "oracle": "TestHStackOracle",
+    "mutation": "TestHStackMutation"
+  },
+  {
+    "name": "Spacer",
+    "go": "App.Spacer()",
+    "evidence": "T38 Spacer.init(minLength: nil) register result; sibling-separation render differential",
+    "oracle": "TestSpacerOracle",
+    "mutation": "TestSpacerMutation"
   }
 ]

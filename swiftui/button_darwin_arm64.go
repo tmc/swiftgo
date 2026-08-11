@@ -61,9 +61,12 @@ import (
 )
 
 const (
+	// SwiftUI.Button<SwiftUI.Text>
 	buttonTextMangled = "7SwiftUI6ButtonVyAA4TextVG"
-	buttonKeyInit     = "$s7SwiftUI18LocalizedStringKeyV13stringLiteralACSS_tcfC"
-	buttonTextInit    = "$s7SwiftUI6ButtonVA2A4TextVRszrlE_6actionACyAEGAA18LocalizedStringKeyV_yyctcfC"
+	// SwiftUI.LocalizedStringKey.init(stringLiteral: Swift.String) -> SwiftUI.LocalizedStringKey
+	buttonKeyInit = "$s7SwiftUI18LocalizedStringKeyV13stringLiteralACSS_tcfC"
+	// (extension in SwiftUI):SwiftUI.Button< where A == SwiftUI.Text>.init(_: SwiftUI.LocalizedStringKey, action: () -> ()) -> SwiftUI.Button<SwiftUI.Text>
+	buttonTextInit = "$s7SwiftUI6ButtonVA2A4TextVRszrlE_6actionACyAEGAA18LocalizedStringKeyV_yyctcfC"
 )
 
 // Button returns an owned Button with label and action. The action runs on
