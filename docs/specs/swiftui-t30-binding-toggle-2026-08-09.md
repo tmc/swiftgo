@@ -8,20 +8,23 @@ byte-width loads and stores. `TestBoolBindingOracle` crosses both exported
 `wrappedValue` accessors, checks two cells remain independent, and confirms a
 closed binding rejects reads.
 
-`Toggle` is **not public and does not close the reactive-render boundary**.
+`Toggle` is **PROVED and public as `App.Toggle(string, *BoolBinding)`**.
 The exported `Toggle<Text>.init(_:isOn:)` is constructible with the direct
 `Binding<Bool>` value. An in-process AppKit press calls the hand-built setter
 and flips the Go-owned cell. The host's before/after PNG remains identical
 without `Host.Replace`, so that state change did not invalidate this direct
-SwiftUI tree.
+SwiftUI tree. The public oracle performs the proved immediate-mode follow-up:
+it presses a direct Toggle through an in-process NSEvent, reads the changed
+Go-owned `BoolBinding`, rebuilds with `Host.Replace`, and requires a different
+render.
 
 ## Mutation
 
-`TestBoolBindingMutation` deliberately writes the second binding while the
-oracle expects the first to change. Its child process must print:
+`TestToggleMutation` deliberately supplies a second binding while the oracle
+expects the first to change. Its child process must print:
 
 ```
-swiftgo v2 BoolBinding swapped-cell mutation active
+swiftgo v2 Toggle swapped-binding mutation active
 ```
 
 ## Wall
