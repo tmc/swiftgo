@@ -23,7 +23,6 @@ const (
 //go:cgo_import_dynamic libc_dlsym dlsym "/usr/lib/libSystem.B.dylib"
 //go:cgo_import_dynamic libc_dlclose dlclose "/usr/lib/libSystem.B.dylib"
 //go:cgo_import_dynamic libc_dlerror dlerror "/usr/lib/libSystem.B.dylib"
-
 //go:linkname libc_dlopen libc_dlopen
 //go:linkname libc_dlsym libc_dlsym
 //go:linkname libc_dlclose libc_dlclose
