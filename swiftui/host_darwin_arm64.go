@@ -22,9 +22,12 @@ static int swiftgo_host_content_size(uintptr_t raw, double *w, double *h, int *f
 import "C"
 import (
 	"errors"
+	"fmt"
 	"github.com/tmc/swiftgo/internal/dl"
 	"github.com/tmc/swiftgo/swiftcall"
+	"github.com/tmc/swiftgo/swiftruntime"
 	"io"
+	"runtime"
 	"unsafe"
 )
 
@@ -66,6 +69,71 @@ func (a *App) Host(v *View) (*Host, error) {
 	}
 	a.hosts[h] = true
 	return h, nil
+}
+
+// hostConcreteForTest measures NSHostingView instantiated with an un-erased
+// root. It is intentionally probe-only until replacement semantics pass.
+func (a *App) hostConcreteForTest(root *forEachValue) (*Host, error) {
+	if root == nil || root.value == nil {
+		return nil, errors.New("swiftui: invalid concrete root")
+	}
+	typ, err := a.hostingType(root.typ, root.witness)
+	if err != nil {
+		return nil, err
+	}
+	init, err := a.rt.Symbol("$s7SwiftUI13NSHostingViewC04rootD0ACyxGx_tcfC")
+	if err != nil {
+		return nil, err
+	}
+	r, err := swiftcall.Invoke(init, typ.Pointer(), 0, []swiftcall.Arg{swiftcall.Int(uintptr(root.value.Pointer()))})
+	if err != nil || r.R1 == 0 {
+		return nil, fmt.Errorf("NSHostingView concrete init: %#x, %w", r.R1, err)
+	}
+	root.value.Discard()
+	h := &Host{app: a, host: r.R1}
+	h.window = uintptr(C.swiftgo_host_window(C.uintptr_t(h.host)))
+	if h.window == 0 {
+		a.rt.Release(h.host)
+		return nil, errors.New("swiftui: concrete host window is nil")
+	}
+	a.hosts[h] = true
+	return h, nil
+}
+
+func (h *Host) replaceConcreteForTest(root *forEachValue) error {
+	if h == nil || h.closed || root == nil || root.value == nil {
+		return errors.New("swiftui: invalid concrete replacement root")
+	}
+	set, err := h.app.rt.Symbol("$s7SwiftUI13NSHostingViewC04rootD0xvsTj")
+	if err != nil {
+		return err
+	}
+	_, err = swiftcall.Invoke(set, h.host, 0, []swiftcall.Arg{swiftcall.Int(uintptr(root.value.Pointer()))})
+	if err == nil {
+		root.value.Discard()
+	}
+	return err
+}
+
+func (a *App) hostingType(content swiftruntime.Type, witness uintptr) (swiftruntime.Type, error) {
+	fn, err := a.rt.Symbol("swift_getGenericMetadata")
+	if err != nil {
+		return swiftruntime.Type{}, err
+	}
+	desc, err := a.rt.Symbol("$s7SwiftUI13NSHostingViewCMn")
+	if err != nil {
+		return swiftruntime.Type{}, err
+	}
+	args := [2]uintptr{content.Pointer(), witness}
+	var p runtime.Pinner
+	p.Pin(&args[0])
+	r, err := swiftcall.Invoke(fn, 0, 0, []swiftcall.Arg{swiftcall.Int(0), swiftcall.Int(uintptr(unsafe.Pointer(&args[0]))), swiftcall.Int(desc)})
+	p.Unpin()
+	runtime.KeepAlive(args)
+	if err != nil || r.R1 == 0 {
+		return swiftruntime.Type{}, fmt.Errorf("NSHostingView metadata: %#x, %w", r.R1, err)
+	}
+	return a.rt.TypeFromPointer(r.R1)
 }
 func (h *Host) Replace(v *View) error {
 	if h == nil || h.closed || v == nil || v.app != h.app || v.value == nil {

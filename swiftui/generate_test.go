@@ -39,9 +39,17 @@ func TestGeneratedSupported(t *testing.T) {
 	if err := json.Unmarshal(manifest, &operations); err != nil {
 		t.Fatal(err)
 	}
-	testSource, err := os.ReadFile("swiftui_darwin_arm64_test.go")
+	testPaths, err := filepath.Glob("*_test.go")
 	if err != nil {
 		t.Fatal(err)
+	}
+	var testSource []byte
+	for _, path := range testPaths {
+		b, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		testSource = append(testSource, b...)
 	}
 	for _, op := range operations {
 		for _, name := range []string{op.Oracle, op.Mutation} {
