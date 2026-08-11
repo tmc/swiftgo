@@ -25,6 +25,8 @@ type App struct {
 	boolBindings   map[*BoolBinding]bool
 	actions        map[uintptr]func()
 	actionContexts map[uintptr]bool
+	forEachKeyPath uintptr
+	forEachPattern uintptr
 }
 
 // runningApp is non-nil only while Run owns the main-thread SwiftUI runtime.
@@ -71,6 +73,9 @@ func Run(f func(*App) error) error {
 	}
 	for context := range a.actionContexts {
 		rt.Release(context)
+	}
+	if a.forEachKeyPath != 0 {
+		rt.Release(a.forEachKeyPath)
 	}
 	return err
 }
@@ -140,14 +145,32 @@ func (a *App) Text(s string) (*View, error) {
 	return v, nil
 }
 
+// Mangled SwiftUI symbols used by VStack. The comment above each constant is
+// its `swift demangle` output.
+const (
+	// nominal type descriptor for SwiftUI.VStack
+	vstackDescriptor = "$s7SwiftUI6VStackVMn"
+	// SwiftUI.VStack.init(alignment: SwiftUI.HorizontalAlignment, spacing: CoreGraphics.CGFloat?, content: () -> A) -> SwiftUI.VStack<A>
+	vstackInit = "$s7SwiftUI6VStackV9alignment7spacing7contentACyxGAA19HorizontalAlignmentV_12CoreGraphics7CGFloatVSgxyXEtcfC"
+	// static SwiftUI.HorizontalAlignment.center.getter : SwiftUI.HorizontalAlignment
+	horizontalAlignmentCenter = "$s7SwiftUI19HorizontalAlignmentV6centerACvgZ"
+)
+
 // VStack consumes children and returns their balanced binary TupleView fold.
 func (a *App) VStack(children ...*View) (*View, error) {
+	return a.stack("VStack", vstackDescriptor, horizontalAlignmentCenter, vstackInit, children)
+}
+
+// stack folds children into a TupleView and wraps it in the stack whose
+// descriptor, center-alignment getter, and initializer symbols are given.
+// VStack and HStack share every step; only those three symbols differ.
+func (a *App) stack(name, descriptor, center, initializer string, children []*View) (*View, error) {
 	if len(children) == 0 {
-		return nil, errors.New("swiftui: VStack needs a child")
+		return nil, fmt.Errorf("swiftui: %s needs a child", name)
 	}
 	for _, child := range children {
 		if child == nil || child.app != a || child.value == nil {
-			return nil, errors.New("swiftui: invalid VStack child")
+			return nil, fmt.Errorf("swiftui: invalid %s child", name)
 		}
 	}
 	view, err := a.rt.ProtocolBySymbol("$s7SwiftUI4ViewMp")
@@ -174,7 +197,7 @@ func (a *App) VStack(children ...*View) (*View, error) {
 	if err != nil {
 		return nil, err
 	}
-	stackType, err := a.vstackType(any, anyWitness)
+	stackType, err := a.stackType(name, descriptor, any, anyWitness)
 	if err != nil {
 		_ = root.Close()
 		return nil, err
@@ -182,19 +205,19 @@ func (a *App) VStack(children ...*View) (*View, error) {
 	stackWitness, ok := stackType.Conformance(view)
 	if !ok {
 		_ = root.Close()
-		return nil, errors.New("VStack does not conform to View")
+		return nil, fmt.Errorf("%s does not conform to View", name)
 	}
-	center, err := a.rt.Symbol("$s7SwiftUI19HorizontalAlignmentV6centerACvgZ")
+	centerFn, err := a.rt.Symbol(center)
 	if err != nil {
 		_ = root.Close()
 		return nil, err
 	}
-	c, err := swiftcall.Invoke(center, 0, 0, nil)
+	c, err := swiftcall.Invoke(centerFn, 0, 0, nil)
 	if err != nil {
 		_ = root.Close()
 		return nil, err
 	}
-	init, err := a.rt.Symbol("$s7SwiftUI6VStackV9alignment7spacing7contentACyxGAA19HorizontalAlignmentV_12CoreGraphics7CGFloatVSgxyXEtcfC")
+	init, err := a.rt.Symbol(initializer)
 	if err != nil {
 		_ = root.Close()
 		return nil, err
@@ -265,11 +288,15 @@ func (a *App) erase(value *swiftruntime.ManagedValue, typ swiftruntime.Type, wit
 }
 
 func (a *App) vstackType(content swiftruntime.Type, witness uintptr) (swiftruntime.Type, error) {
+	return a.stackType("VStack", vstackDescriptor, content, witness)
+}
+
+func (a *App) stackType(name, descriptor string, content swiftruntime.Type, witness uintptr) (swiftruntime.Type, error) {
 	fn, err := a.rt.Symbol("swift_getGenericMetadata")
 	if err != nil {
 		return swiftruntime.Type{}, err
 	}
-	desc, err := a.rt.Symbol("$s7SwiftUI6VStackVMn")
+	desc, err := a.rt.Symbol(descriptor)
 	if err != nil {
 		return swiftruntime.Type{}, err
 	}
@@ -280,10 +307,11 @@ func (a *App) vstackType(content swiftruntime.Type, witness uintptr) (swiftrunti
 	p.Unpin()
 	runtime.KeepAlive(args)
 	if err != nil || r.R1 == 0 {
-		return swiftruntime.Type{}, fmt.Errorf("VStack metadata: %#x, %w", r.R1, err)
+		return swiftruntime.Type{}, fmt.Errorf("%s metadata: %#x, %w", name, r.R1, err)
 	}
 	return a.rt.TypeFromPointer(r.R1)
 }
+
 
 func (a *App) consume(v *View) { delete(a.views, v); v.value.Discard(); v.value = nil }
 
