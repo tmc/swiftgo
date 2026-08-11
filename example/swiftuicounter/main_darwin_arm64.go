@@ -12,29 +12,24 @@ package main
 #cgo CFLAGS: -x objective-c
 #cgo LDFLAGS: -framework AppKit
 #import <AppKit/AppKit.h>
+#include <dispatch/dispatch.h>
 #include <pthread.h>
 #include <stdint.h>
 
-static volatile int swiftuicounter_stop;
-
-static void swiftuicounter_reset_loop(void) { swiftuicounter_stop = 0; }
-static void swiftuicounter_stop_loop(void) { swiftuicounter_stop = 1; }
+static void swiftuicounter_stop_on_main(void) { [[NSApplication sharedApplication] stop:nil]; }
+static void swiftuicounter_stop_loop(void) {
+	if (pthread_main_np()) {
+		swiftuicounter_stop_on_main();
+	} else {
+		dispatch_async(dispatch_get_main_queue(), ^{ swiftuicounter_stop_on_main(); });
+	}
+}
 static NSWindow *swiftuicounter_window(void);
 static void swiftuicounter_size_window(void);
 
 static void swiftuicounter_run_loop(void) {
 	NSApplication *app = [NSApplication sharedApplication];
-	while (!swiftuicounter_stop) {
-		@autoreleasepool {
-			NSEvent *event = [app nextEventMatchingMask:NSEventMaskAny
-				untilDate:[NSDate dateWithTimeIntervalSinceNow:0.1]
-				inMode:NSDefaultRunLoopMode dequeue:YES];
-			if (event != nil) [app sendEvent:event];
-			[app updateWindows];
-			swiftuicounter_size_window();
-			if (swiftuicounter_window() == nil) swiftuicounter_stop = 1;
-		}
-	}
+	[app run];
 }
 
 static NSWindow *swiftuicounter_window(void) {
@@ -58,6 +53,8 @@ static void swiftuicounter_activate(void) {
 	[[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.2]];
 	if (window != nil) [window makeKeyAndOrderFront:nil];
 }
+
+static int swiftuicounter_is_running(void) { return [[NSApplication sharedApplication] isRunning] ? 1 : 0; }
 
 static void swiftuicounter_size_window(void) {
 	NSWindow *window = swiftuicounter_window();
@@ -135,12 +132,13 @@ import (
 )
 
 type model struct {
-	app      *swiftui.App
-	host     *swiftui.Host
-	count    int
-	addCalls int
-	entries  []string
-	err      error
+	app             *swiftui.App
+	host            *swiftui.Host
+	count           int
+	addCalls        int
+	runningAtAction bool
+	entries         []string
+	err             error
 }
 
 func main() {
@@ -163,7 +161,6 @@ func run() error {
 }
 
 func runVisible() error {
-	C.swiftuicounter_reset_loop()
 	return swiftui.Run(func(app *swiftui.App) error {
 		m, err := newModel(app)
 		if err != nil {
@@ -192,7 +189,6 @@ func runVisible() error {
 }
 
 func runSmoke() error {
-	C.swiftuicounter_reset_loop()
 	return swiftui.Run(func(app *swiftui.App) error {
 		m, err := newModel(app)
 		if err != nil {
@@ -313,6 +309,7 @@ func (m *model) root() (*swiftui.View, error) {
 
 func (m *model) add() {
 	m.addCalls++
+	m.runningAtAction = C.swiftuicounter_is_running() == 1
 	if os.Getenv("SWIFTUICOUNTER_BAD_ACTION") == "1" {
 		m.reset()
 	} else {
@@ -367,6 +364,9 @@ func (m *model) pressAdd() error {
 	}
 	C.swiftuicounter_run_loop()
 	if m.addCalls != 0 || m.err != nil {
+		if !m.runningAtAction {
+			return errors.New("smoke press ran outside the NSApplication loop")
+		}
 		return nil
 	}
 	return errors.New("smoke press did not reach Add entry")
