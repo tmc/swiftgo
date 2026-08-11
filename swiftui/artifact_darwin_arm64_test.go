@@ -1,4 +1,4 @@
-//go:build darwin && arm64 && cgo
+//go:build darwin && arm64
 
 package swiftui
 
@@ -55,8 +55,11 @@ func buildConsumerArtifact() error {
 	if err != nil {
 		return err
 	}
-	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte("module example.com/swiftui-consumer\n\ngo 1.25.0\n\nrequire github.com/tmc/swiftgo v0.0.0\n\nreplace github.com/tmc/swiftgo => "+root+"\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte("module example.com/swiftui-consumer\n\ngo 1.25.0\n\nrequire (\n\tgithub.com/ebitengine/purego v0.10.2\n\tgithub.com/tmc/swiftgo v0.0.0\n)\n\nreplace github.com/tmc/swiftgo => "+root+"\n"), 0o644); err != nil {
 		return err
+	}
+	if goSum, err := os.ReadFile(filepath.Join(root, "go.sum")); err == nil {
+		_ = os.WriteFile(filepath.Join(dir, "go.sum"), goSum, 0o644)
 	}
 	source := "package main\n\nimport (\n\t\"github.com/tmc/swiftgo/swiftui\"\n)\n\nvar artifactMutation string\n\nfunc main() {\n\tif err := swiftui.Run(func(app *swiftui.App) error {\n\t\tv, err := app.Text(\"consumer\")\n\t\tif err != nil { return err }\n\t\treturn v.Close()\n\t}); err != nil { panic(err) }\n}\n"
 	if os.Getenv("SWIFTUI_V2_ARTIFACT_MUTATION_STAGE") == "consumer source" {
@@ -105,7 +108,7 @@ func auditConsumer(dir, binary string, build []byte) error {
 		return err
 	}
 	for _, entry := range entries {
-		if entry.IsDir() || entry.Name() == "consumer" || entry.Name() == "go.mod" || entry.Name() == "main.go" {
+		if entry.IsDir() || entry.Name() == "consumer" || entry.Name() == "go.mod" || entry.Name() == "go.sum" || entry.Name() == "main.go" {
 			continue
 		}
 		return fmt.Errorf("consumer created unexpected artifact %q", entry.Name())
@@ -171,6 +174,9 @@ func artifactMutationWord(where string) string {
 	}
 	if where == "build trace" {
 		return ""
+	}
+	if where == "consumer links" {
+		return "/usr/lib/libSystem.B.dylib"
 	}
 	return "AppKit"
 }

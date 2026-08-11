@@ -1,17 +1,17 @@
-//go:build darwin && arm64 && cgo
+//go:build darwin && arm64
 
 package swiftui
 
-/*
-#include <stdint.h>
+import (
+	"unsafe"
 
-void *swiftgo_vstack_copy_pointer(uintptr_t p);
-*/
-import "C"
+	"github.com/ebitengine/purego"
+)
 
-import "unsafe"
+var vstackCopyCallback uintptr
 
-//export goSwiftUIVStackCopy
-func goSwiftUIVStackCopy(dst, context C.uintptr_t) {
-	vstackCopy(uintptr(context), unsafe.Pointer(C.swiftgo_vstack_copy_pointer(dst)))
+func init() {
+	vstackCopyCallback = purego.NewCallback(func(dst, context uintptr) {
+		vstackCopy(context, unsafe.Add(unsafe.Pointer(nil), dst))
+	})
 }

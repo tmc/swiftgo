@@ -1,16 +1,28 @@
-//go:build darwin && arm64 && cgo
+//go:build darwin && arm64
 
 package swiftui
 
-/*
-#include <stdint.h>
-__attribute__((naked)) static void swiftgo_swiftui_anyview_callback(void) {
-	__asm__ volatile("ldr x9, [x20]\nstr x9, [x8]\nret\n");
-}
-static uintptr_t swiftgo_swiftui_anyview_callback_address(void) {
-	return (uintptr_t)swiftgo_swiftui_anyview_callback;
-}
-*/
-import "C"
+import (
+	"unsafe"
 
-func anyViewCallback() uintptr { return uintptr(C.swiftgo_swiftui_anyview_callback_address()) }
+	"github.com/ebitengine/purego"
+)
+
+var (
+	anyViewCallbackFn             uintptr
+	anyViewCallbackTrampolineAddr uintptr
+)
+
+func anyViewCallbackTrampoline()
+
+func init() {
+	anyViewCallbackFn = purego.NewCallback(func(dst, context uintptr) {
+		*(*uintptr)(unsafe.Pointer(dst)) = *(*uintptr)(unsafe.Pointer(context))
+	})
+	fn := anyViewCallbackTrampoline
+	anyViewCallbackTrampolineAddr = **(**uintptr)(unsafe.Pointer(&fn))
+}
+
+func anyViewCallback() uintptr {
+	return anyViewCallbackTrampolineAddr
+}

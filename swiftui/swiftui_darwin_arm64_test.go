@@ -1,4 +1,4 @@
-//go:build darwin && arm64 && cgo && swiftuioracle
+//go:build darwin && arm64 && swiftuioracle
 
 package swiftui
 

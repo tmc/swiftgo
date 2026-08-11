@@ -1,26 +1,27 @@
-//go:build darwin && arm64 && cgo
+//go:build darwin && arm64
 
 package swiftui
 
-/*
-#include <stdint.h>
-*/
-import "C"
+import "github.com/ebitengine/purego"
 
-//export goSwiftUIButtonAction
-func goSwiftUIButtonAction(context C.uintptr_t) {
-	if runningApp == nil {
-		return
-	}
-	if action := runningApp.actions[uintptr(context)]; action != nil {
-		action()
-	}
-}
+var (
+	buttonActionCallback  uintptr
+	buttonReleaseCallback uintptr
+)
 
-//export goSwiftUIButtonRelease
-func goSwiftUIButtonRelease(context C.uintptr_t) {
-	if runningApp != nil {
-		delete(runningApp.actions, uintptr(context))
-		delete(runningApp.actionContexts, uintptr(context))
-	}
+func init() {
+	buttonActionCallback = purego.NewCallback(func(context uintptr) {
+		if runningApp == nil {
+			return
+		}
+		if action := runningApp.actions[context]; action != nil {
+			action()
+		}
+	})
+	buttonReleaseCallback = purego.NewCallback(func(context uintptr) {
+		if runningApp != nil {
+			delete(runningApp.actions, context)
+			delete(runningApp.actionContexts, context)
+		}
+	})
 }

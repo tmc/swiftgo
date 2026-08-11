@@ -1,11 +1,27 @@
-//go:build darwin && arm64 && cgo
+//go:build darwin && arm64
 
 package swiftui
 
-/*
-#include <pthread.h>
-static int swiftgo_swiftui_main_thread(void) { return pthread_main_np(); }
-*/
-import "C"
+import "github.com/ebitengine/purego"
 
-func mainThread() bool { return C.swiftgo_swiftui_main_thread() != 0 }
+var (
+	libSystem       uintptr
+	pthreadMainNpFn func() int32
+)
+
+func initMainThread() {
+	if libSystem != 0 {
+		return
+	}
+	var err error
+	libSystem, err = purego.Dlopen("/usr/lib/libSystem.B.dylib", purego.RTLD_NOW|purego.RTLD_GLOBAL)
+	if err != nil {
+		panic(err)
+	}
+	purego.RegisterLibFunc(&pthreadMainNpFn, libSystem, "pthread_main_np")
+}
+
+func mainThread() bool {
+	initMainThread()
+	return pthreadMainNpFn() != 0
+}
