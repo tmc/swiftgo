@@ -1,191 +1,143 @@
-//go:build darwin && cgo
+//go:build darwin
 
 package objcblock
 
-// synth_darwin.go synthesises the block the callbacks specification says a
-// Go-side callback would have to be, so that the runtime's behaviour on it can
-// be measured rather than reasoned about. Nothing here is compiled Swift: the
-// block is a malloc'd C structure whose isa, copy helper, dispose helper and
-// invoke pointer are all resolved or written by hand, and every helper leads
-// back into Go through cgo's //export in helper_darwin.go.
-//
-// This code is scaffolding for internal/objcblock's measurement, not a
-// callback implementation. swiftgo still refuses block-shaped callbacks; what
-// this establishes is the lifetime contract such an implementation would owe.
-// It lives outside _test.go only because cgo is not permitted in test files.
+import (
+	"fmt"
+	"unsafe"
 
-/*
-#include <stdint.h>
-#include <stdlib.h>
-#include <dlfcn.h>
-#include <pthread.h>
-
-extern void *_Block_copy(const void *);
-extern void _Block_release(const void *);
-
-// The three entry points helper_darwin.go exports through cgo. They are
-// declared by hand rather than by including _cgo_export.h, because that header
-// is generated from these same files and is not on the include path while
-// their preambles are being compiled. cgo emits unmangled C symbols for
-// //export, and GoInt64 is long long, so these declarations are what the
-// linker resolves against.
-extern void goBlockCopyHelper(void *dst, void *src);
-extern void goBlockDisposeHelper(void *blk);
-extern long long goBlockInvoke(void *blk, long long arg);
-
-// sgBlock is the literal under test: the five-field header the package's other
-// measurement pinned, plus one capture word at offset 32 standing in for a
-// cgo.Handle.
-struct sgBlock {
-	void     *isa;
-	uint32_t  flags;
-	uint32_t  reserved;
-	void     *invoke;
-	void     *descriptor;
-	uintptr_t capture;
-};
-
-// sgDescriptor is the BLOCK_HAS_COPY_DISPOSE|BLOCK_HAS_SIGNATURE shape: five
-// words, with the two helper slots between size and signature.
-struct sgDescriptor {
-	uintptr_t reserved;
-	uintptr_t size;
-	void (*copy)(void *dst, const void *src);
-	void (*dispose)(const void *blk);
-	const char *signature;
-};
-
-static void sgCopyHelper(void *dst, const void *src) {
-	goBlockCopyHelper(dst, (void *)src);
-}
-
-static void sgDisposeHelper(const void *blk) {
-	goBlockDisposeHelper((void *)blk);
-}
-
-static int64_t sgInvoke(void *blk, int64_t arg) {
-	return goBlockInvoke(blk, arg);
-}
-
-static struct sgDescriptor sgDesc = {
-	0,
-	sizeof(struct sgBlock),
-	sgCopyHelper,
-	sgDisposeHelper,
-	"q16@?0q8"
-};
-
-static uintptr_t sgMallocBlockISA(void) {
-	return (uintptr_t)dlsym(RTLD_DEFAULT, "_NSConcreteMallocBlock");
-}
-
-// sgNewBlock allocates a block literal with the given flags and capture word.
-static void *sgNewBlock(uint32_t flags, uintptr_t capture) {
-	void *isa = dlsym(RTLD_DEFAULT, "_NSConcreteMallocBlock");
-	if (isa == NULL) {
-		return NULL;
-	}
-	struct sgBlock *b = (struct sgBlock *)calloc(1, sizeof *b);
-	if (b == NULL) {
-		return NULL;
-	}
-	b->isa = isa;
-	b->flags = flags;
-	b->reserved = 0;
-	b->invoke = (void *)sgInvoke;
-	b->descriptor = &sgDesc;
-	b->capture = capture;
-	return b;
-}
-
-static void sgFreeBlock(void *b) { free(b); }
-
-static void *sgBlockCopy(void *b) { return _Block_copy(b); }
-static void sgBlockRelease(void *b) { _Block_release(b); }
-
-// sgCallInvoke enters the block through its own invoke slot, the way the
-// runtime would, so that argument zero is supplied by the call and not by Go.
-static int64_t sgCallInvoke(void *b, int64_t arg) {
-	int64_t (*fn)(void *, int64_t);
-	fn = (int64_t (*)(void *, int64_t))((struct sgBlock *)b)->invoke;
-	return fn(b, arg);
-}
-
-// sgThreadWork carries a block across a pthread boundary and reports which
-// thread the work ran on.
-struct sgThreadWork {
-	void *in;
-	void *out;
-	uintptr_t thread;
-};
-
-static void *sgThreadMain(void *p) {
-	struct sgThreadWork *w = (struct sgThreadWork *)p;
-	w->thread = (uintptr_t)pthread_self();
-	w->out = _Block_copy(w->in);
-	_Block_release(w->out);
-	return NULL;
-}
-
-// sgCopyReleaseOnForeignThread runs a copy/release pair on a thread created by
-// pthread_create, which the Go runtime has never seen, and returns that
-// thread's identity.
-static uintptr_t sgCopyReleaseOnForeignThread(void *b) {
-	struct sgThreadWork w;
-	pthread_t t;
-	w.in = b;
-	w.out = NULL;
-	w.thread = 0;
-	if (pthread_create(&t, NULL, sgThreadMain, &w) != 0) {
-		return 0;
-	}
-	pthread_join(t, NULL);
-	return w.thread;
-}
-
-static uintptr_t sgSelfThread(void) { return (uintptr_t)pthread_self(); }
-*/
-import "C"
-
-import "unsafe"
+	"github.com/ebitengine/purego"
+)
 
 // captureOffset is where a synthesised block's context word sits: immediately
 // past the five-field header.
 const captureOffset = 32
 
-// synthNew allocates a block literal with the given flags and capture word,
-// its isa resolved by dlsym and its descriptor holding the two helpers that
-// re-enter Go. It returns nil if _NSConcreteMallocBlock does not resolve.
-//
-// The result is C memory. It is freed with synthFree, except when the runtime
-// has taken ownership of a promoted copy, which synthRelease frees.
+type sgBlock struct {
+	isa        uintptr
+	flags      uint32
+	reserved   uint32
+	invoke     uintptr
+	descriptor uintptr
+	capture    uintptr
+}
+
+type sgDescriptor struct {
+	reserved  uintptr
+	size      uintptr
+	copy      uintptr
+	dispose   uintptr
+	signature uintptr
+}
+
+var (
+	libSystem uintptr
+
+	callocFn               func(count, size uintptr) uintptr
+	freeFn                 func(ptr uintptr)
+	blockCopyFn            func(ptr uintptr) uintptr
+	blockReleaseFn         func(ptr uintptr)
+	pthreadSelfFn          func() uintptr
+	pthreadCreateFn        func(thread *uintptr, attr uintptr, startRoutine uintptr, arg uintptr) int32
+	pthreadJoinFn          func(thread uintptr, retval *uintptr) int32
+	nsConcreteMallocBlock  uintptr
+	signatureCString       uintptr
+	globalDesc             sgDescriptor
+)
+
+func init() {
+	var err error
+	libSystem, err = purego.Dlopen("/usr/lib/libSystem.B.dylib", purego.RTLD_NOW|purego.RTLD_GLOBAL)
+	if err != nil {
+		panic(fmt.Sprintf("dlopen libSystem: %v", err))
+	}
+
+	purego.RegisterLibFunc(&callocFn, libSystem, "calloc")
+	purego.RegisterLibFunc(&freeFn, libSystem, "free")
+	purego.RegisterLibFunc(&blockCopyFn, libSystem, "_Block_copy")
+	purego.RegisterLibFunc(&blockReleaseFn, libSystem, "_Block_release")
+	purego.RegisterLibFunc(&pthreadSelfFn, libSystem, "pthread_self")
+	purego.RegisterLibFunc(&pthreadCreateFn, libSystem, "pthread_create")
+	purego.RegisterLibFunc(&pthreadJoinFn, libSystem, "pthread_join")
+
+	nsConcreteMallocBlock, _ = purego.Dlsym(libSystem, "_NSConcreteMallocBlock")
+
+	sigBytes := []byte("q16@?0q8\x00")
+	signatureCString = uintptr(unsafe.Pointer(&sigBytes[0]))
+
+	globalDesc = sgDescriptor{
+		reserved:  0,
+		size:      unsafe.Sizeof(sgBlock{}),
+		copy:      cbCopy,
+		dispose:   cbDispose,
+		signature: signatureCString,
+	}
+}
+
 func synthNew(flags uint32, capture uintptr) unsafe.Pointer {
-	return C.sgNewBlock(C.uint32_t(flags), C.uintptr_t(capture))
+	if nsConcreteMallocBlock == 0 {
+		return nil
+	}
+	mem := callocFn(1, unsafe.Sizeof(sgBlock{}))
+	if mem == 0 {
+		return nil
+	}
+	b := (*sgBlock)(unsafe.Pointer(mem))
+	b.isa = nsConcreteMallocBlock
+	b.flags = flags
+	b.reserved = 0
+	b.invoke = cbInvoke
+	b.descriptor = uintptr(unsafe.Pointer(&globalDesc))
+	b.capture = capture
+	return unsafe.Pointer(mem)
 }
 
-func synthFree(p unsafe.Pointer) { C.sgFreeBlock(p) }
+func synthFree(p unsafe.Pointer) {
+	freeFn(uintptr(p))
+}
 
-func synthCopy(p unsafe.Pointer) unsafe.Pointer { return C.sgBlockCopy(p) }
+func synthCopy(p unsafe.Pointer) unsafe.Pointer {
+	return unsafe.Pointer(blockCopyFn(uintptr(p)))
+}
 
-func synthRelease(p unsafe.Pointer) { C.sgBlockRelease(p) }
+func synthRelease(p unsafe.Pointer) {
+	blockReleaseFn(uintptr(p))
+}
 
-// synthInvoke enters the block through its invoke slot.
 func synthInvoke(p unsafe.Pointer, arg int64) int64 {
-	return int64(C.sgCallInvoke(p, C.int64_t(arg)))
+	b := (*sgBlock)(p)
+	res, _, _ := purego.SyscallN(b.invoke, uintptr(p), uintptr(arg))
+	return int64(res)
 }
 
-// synthMallocBlockISA is the address dlsym gives for _NSConcreteMallocBlock.
-func synthMallocBlockISA() uintptr { return uintptr(C.sgMallocBlockISA()) }
+func synthMallocBlockISA() uintptr {
+	return nsConcreteMallocBlock
+}
 
-// synthCopyReleaseOnForeignThread copies and releases the block on a fresh
-// pthread and returns that thread's identity, or 0 if the thread could not be
-// created.
+type sgThreadWork struct {
+	in     uintptr
+	out    uintptr
+	thread uintptr
+}
+
 func synthCopyReleaseOnForeignThread(p unsafe.Pointer) uintptr {
-	return uintptr(C.sgCopyReleaseOnForeignThread(p))
+	w := sgThreadWork{in: uintptr(p)}
+	cb := purego.NewCallback(func(arg uintptr) uintptr {
+		tw := (*sgThreadWork)(unsafe.Pointer(arg))
+		tw.thread = currentThread()
+		tw.out = uintptr(synthCopy(unsafe.Pointer(tw.in)))
+		synthRelease(unsafe.Pointer(tw.out))
+		return 0
+	})
+
+	var thread uintptr
+	if res := pthreadCreateFn(&thread, 0, cb, uintptr(unsafe.Pointer(&w))); res != 0 {
+		return 0
+	}
+	pthreadJoinFn(thread, nil)
+	return w.thread
 }
 
-// currentThread names the OS thread the caller is running on. Blocks are
-// copied and released by whoever holds them, so this is how a measurement
-// tells a helper that ran on the test's own thread from one that ran on a
-// thread created by C and never registered with the Go runtime.
-func currentThread() uintptr { return uintptr(C.sgSelfThread()) }
+func currentThread() uintptr {
+	return pthreadSelfFn()
+}
