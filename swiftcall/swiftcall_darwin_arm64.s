@@ -71,4 +71,5 @@ TEXT swiftcall_trampoline(SB), NOSPLIT|NOFRAME, $0
 	MOVD 16(RSP), R21
 	MOVD 24(RSP), R30
 	ADD  $32, RSP
+	MOVD ZR, R0
 	RET

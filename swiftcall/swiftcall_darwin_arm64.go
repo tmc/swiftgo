@@ -35,8 +35,14 @@ type callArgs struct {
 	err            uintptr
 }
 
+//go:linkname isCgo runtime.iscgo
+var isCgo bool
+
 //go:linkname runtime_cgocall runtime.cgocall
 func runtime_cgocall(fn uintptr, arg unsafe.Pointer) int32
+
+//go:linkname runtime_asmcgocall runtime.asmcgocall
+func runtime_asmcgocall(fn uintptr, arg unsafe.Pointer) int32
 
 var swiftcallABI0 uintptr
 
@@ -183,6 +189,10 @@ func Invoke(fn, self, resultPtr uintptr, args []Arg) (Result, error) {
 func do(c *callArgs) {
 	var pinner runtime.Pinner
 	pinner.Pin(c)
-	runtime_cgocall(swiftcallABI0, unsafe.Pointer(c))
+	if isCgo {
+		runtime_cgocall(swiftcallABI0, unsafe.Pointer(c))
+	} else {
+		runtime_asmcgocall(swiftcallABI0, unsafe.Pointer(c))
+	}
 	pinner.Unpin()
 }
