@@ -920,9 +920,6 @@ func TestButton(t *testing.T) {
 			if got := controlHost.pressAt(cw/2, ch/2); got != 1 || buttonControlValue() != 1 || buttonControlInvocationCount() != 1 {
 				return fmt.Errorf("Button callback control = %d, sentinel = %d, invocations = %d, want 1", got, buttonControlValue(), buttonControlInvocationCount())
 			}
-			if err := controlHost.Close(); err != nil {
-				return err
-			}
 
 			var first, second int
 			firstAction := func() { first++ }
