@@ -24,7 +24,7 @@ func init() {
 			delete(runningApp.actionContexts, context)
 		}
 		if buttonDeallocFn != 0 {
-			purego.SyscallN(buttonDeallocFn, context, 24, 7)
+			purego.SyscallN(buttonDeallocFn, context, 32, 7)
 		}
 	})
 }

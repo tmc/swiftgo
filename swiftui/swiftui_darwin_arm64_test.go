@@ -1283,6 +1283,9 @@ func TestBoolBinding(t *testing.T) {
 			if err := target.Set(true); err != nil {
 				return err
 			}
+			if got := target.setInvocationCount(); got != 1 {
+				return fmt.Errorf("bool binding setter invocations = %d, want 1", got)
+			}
 			if got, err := first.Value(); err != nil || !got {
 				return fmt.Errorf("bool binding first after set = %v, %v, want true", got, err)
 			}

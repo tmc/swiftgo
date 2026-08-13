@@ -100,7 +100,7 @@ func (a *App) Button(label string, action func()) (*View, error) {
 		return nil, err
 	}
 	buttonSetDealloc(dealloc)
-	context, err := a.buttonContext()
+	context, err := a.buttonContext(32)
 	if err != nil {
 		return nil, err
 	}
@@ -170,7 +170,7 @@ func (a *App) button(label string, callback, context uintptr) (*View, error) {
 }
 
 func (a *App) buttonControl(label string) (*View, error) {
-	context, err := a.buttonContext()
+	context, err := a.buttonContext(32)
 	if err != nil {
 		return nil, err
 	}
@@ -195,16 +195,17 @@ func buttonControlInvocationCount() uintptr {
 	return *(*uintptr)(foreignPointer(buttonControlContext + 24))
 }
 
-func (a *App) buttonContext() (uintptr, error) {
+func (a *App) buttonContext(size uintptr) (uintptr, error) {
 	alloc, err := a.rt.Symbol("swift_allocObject")
 	if err != nil {
 		return 0, err
 	}
 	r, err := swiftcall.Invoke(alloc, 0, 0, []swiftcall.Arg{
-		swiftcall.Int(buttonContextISA()), swiftcall.Int(24), swiftcall.Int(7),
+		swiftcall.Int(buttonContextISA()), swiftcall.Int(size), swiftcall.Int(7),
 	})
 	if err != nil || r.R1 == 0 {
 		return 0, fmt.Errorf("swift_allocObject(Button context): %#x, %w", r.R1, err)
 	}
+	*(*uintptr)(foreignPointer(r.R1 + 24)) = 0
 	return r.R1, nil
 }
