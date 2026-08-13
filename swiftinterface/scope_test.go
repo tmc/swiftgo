@@ -202,7 +202,7 @@ return clone
 public func g() -> Swift.Int`,
 			want: []want{
 				{"outer", ScopeTopLevel, "", VerdictInlinable},
-				{"", ScopeUnknown, "", VerdictUnsupportedShape},
+				{"clone", ScopeUnknown, "", VerdictUnsupportedShape},
 				{"g", ScopeTopLevel, "", VerdictDirect},
 			},
 		},
@@ -217,8 +217,8 @@ public func f() -> Swift.Int
 }`,
 			want: []want{
 				{"S", ScopeTopLevel, "", VerdictDirect},
-				{"", ScopeType, "S", VerdictUnmeasured},
-				{"", ScopeUnknown, "", VerdictUnsupportedShape},
+				{"x", ScopeType, "S", VerdictUnmeasured},
+				{"scratch", ScopeUnknown, "", VerdictUnsupportedShape},
 				{"f", ScopeType, "S", VerdictDirect},
 			},
 		},
@@ -232,7 +232,7 @@ public func f() -> Swift.Int
 }
 public func g() -> Swift.Int`,
 			want: []want{
-				{"", ScopeActor, "A", VerdictActorIsolated},
+				{"x", ScopeActor, "A", VerdictActorIsolated},
 				{"f", ScopeActor, "A", VerdictActorIsolated},
 				{"g", ScopeTopLevel, "", VerdictDirect},
 			},
@@ -330,7 +330,7 @@ var x = 0
 public func g() -> Swift.Int`,
 			want: []want{
 				{"f", ScopeTopLevel, "", VerdictDirect},
-				{"", ScopeUnknown, "", VerdictUnsupportedShape},
+				{"x", ScopeUnknown, "", VerdictUnsupportedShape},
 				{"g", ScopeTopLevel, "", VerdictDirect},
 			},
 		},
@@ -401,6 +401,29 @@ func TestHeaderFrame(t *testing.T) {
 		if f.kind != tt.kind || f.name != tt.name {
 			t.Errorf("headerFrame(%q) = %q %q, want %q %q", tt.line, f.kind, f.name, tt.kind, tt.name)
 		}
+	}
+}
+
+func TestParsePropertyMetadata(t *testing.T) {
+	decls, err := Parse(strings.NewReader(`public struct S {
+public final var value: Swift.Int { get set }
+}
+`), "Test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(decls) != 2 {
+		t.Fatalf("Parse returned %d declarations, want 2", len(decls))
+	}
+	d := decls[1]
+	if d.Kind != KindVar || d.Name != "value" || len(d.Results) != 1 || d.Results[0] != "Swift.Int" {
+		t.Fatalf("property = %+v", d)
+	}
+	if !d.IsFinal || d.ParentType != "S" || d.ParentKind != KindStruct {
+		t.Fatalf("property parent/finality = %+v", d)
+	}
+	if strings.Join(d.Accessors, ",") != "get,set" {
+		t.Fatalf("accessors = %v, want get,set", d.Accessors)
 	}
 }
 

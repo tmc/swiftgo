@@ -114,6 +114,7 @@ type Decl struct {
 	Params               []Param
 	Results              []string
 	IsStatic             bool
+	IsFinal              bool
 	IsThrows             bool
 	IsMutating           bool
 	// Scope is the lexical scope the declaration was read in.
@@ -310,6 +311,7 @@ func Parse(r io.Reader, module string) ([]Decl, error) {
 		// callback tier has not measured either, so the answer is the
 		// same one by a coarser route.
 		d.IsStatic = keywordIndex(line, "static ") != -1
+		d.IsFinal = keywordIndex(line, "final ") != -1
 		d.IsMutating = keywordIndex(line, "mutating ") != -1
 		d.IsThrows = keywordIndex(line, "throws") != -1 || keywordIndex(line, "rethrows") != -1
 
@@ -334,6 +336,21 @@ func Parse(r io.Reader, module string) ([]Decl, error) {
 				if end := matchParen(line, start); end != -1 {
 					d.Params = parseParams(line[start+1 : end])
 					d.Results = []string{}
+				}
+			}
+		} else if kind == KindVar {
+			idx := strings.Index(line, "var ")
+			rest := strings.TrimSpace(line[idx+4:])
+			if end := strings.IndexAny(rest, ":={"); end != -1 {
+				d.Name = strings.TrimSpace(rest[:end])
+				if rest[end] == ':' {
+					typ := strings.TrimSpace(rest[end+1:])
+					if stop := strings.IndexAny(typ, "={"); stop != -1 {
+						typ = strings.TrimSpace(typ[:stop])
+					}
+					if typ != "" {
+						d.Results = []string{typ}
+					}
 				}
 			}
 		} else if kind == KindStruct || kind == KindClass || kind == KindEnum {

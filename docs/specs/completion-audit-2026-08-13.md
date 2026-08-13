@@ -160,3 +160,10 @@ class, enum, extension, and ambiguous-initializer members receive stable named
 refusals rather than disappearing from the census. [READ:
 `swiftinterface/swiftinterface.go:103-125,410-475,610-635`; PROVED by fixture
 and `TestReceiverRefusesAmbiguousInitializers`]
+
+## G3 parser prerequisite
+
+The parser now retains property names, scalar property types, explicit
+accessor sets, and declaration-level `final`, alongside the enclosing nominal
+kind. This is prerequisite metadata only; no generated property getter/setter
+surface is claimed by this entry. [PROVED: `swiftinterface/scope_test.go`]
