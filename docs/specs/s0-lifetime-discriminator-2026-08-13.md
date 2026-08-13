@@ -56,3 +56,21 @@ registration assertion remained false. That variant was restored and was not
 committed. It is evidence that the tagged harness shutdown boundary needs a
 more precise AppKit experiment; it is not evidence for changing production
 `Close`.
+
+## Resolution
+
+The tagged harness was repaired without changing the production API: its main
+thread now services the test-function channel directly instead of wrapping
+nested `Run` calls in an outer `NSApplication.run`. The temporary
+oracle-only `deferHostClose` and `deferViewClose` policy was removed, so
+production and oracle builds now use the same eager close behavior.
+
+Focused lifecycle, host, and visible-host oracles passed, followed by the full
+tagged package gate:
+
+    go test -count=1 -tags swiftuioracle ./swiftui/
+
+Observed result: PASS, 151.438s. Restoring the outer AppKit pump reproduces the
+post-`PASS` crash; retaining the old deferred host policy reproduces the
+visible-host registration failure. Those mutations are the RED evidence for
+the harness and policy changes.

@@ -411,12 +411,7 @@ func (h *Host) Close() error {
 		return nil
 	}
 	h.closed = true
-	if !deferHostClose {
-		h.closeNative()
-	}
-	if !deferHostClose {
-		delete(h.app.hosts, h)
-	}
+	h.closeNative()
 	return nil
 }
 

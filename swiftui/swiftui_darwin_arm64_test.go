@@ -18,18 +18,13 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/ebitengine/purego"
 	"github.com/tmc/swiftgo/internal/dl"
 	"github.com/tmc/swiftgo/swiftcall"
 )
 
 func init() {
 	runtime.LockOSThread()
-	deferHostClose = true
-	deferViewClose = true
 }
-
-var swiftuiMain = make(chan func())
 
 // testT is the subset of testing.T used by helpers that run on the main
 // thread. Fatal and Skip cannot run there: testing implements them with
@@ -57,6 +52,8 @@ type mainT struct {
 	skip   string
 }
 
+var swiftuiMain = make(chan func())
+
 func (t *mainT) Cleanup(f func()) { t.t.Cleanup(f) }
 func (t *mainT) Errorf(format string, args ...any) {
 	t.errors = append(t.errors, fmt.Sprintf(format, args...))
@@ -74,46 +71,17 @@ func (t *mainT) Skipf(format string, args ...any) {
 func (t *mainT) TempDir() string { return t.t.TempDir() }
 
 func TestMain(m *testing.M) {
+	runtime.LockOSThread()
 	result := make(chan int, 1)
 	go func() { result <- m.Run() }()
-	libObjC, err := purego.Dlopen("/usr/lib/libobjc.A.dylib", purego.RTLD_NOW|purego.RTLD_GLOBAL)
-	if err != nil {
-		panic(err)
-	}
-	var allocateClassPair func(super, name uintptr, extra uintptr) uintptr
-	var addMethod func(cls, selector, imp uintptr, types *byte) bool
-	var registerClassPair func(cls uintptr)
-	purego.RegisterLibFunc(&allocateClassPair, libObjC, "objc_allocateClassPair")
-	purego.RegisterLibFunc(&addMethod, libObjC, "class_addMethod")
-	purego.RegisterLibFunc(&registerClassPair, libObjC, "objc_registerClassPair")
-	name := []byte("SwiftgoTestPump\x00")
-	cls := allocateClassPair(getClass("NSObject"), uintptr(unsafe.Pointer(&name[0])), 0)
-	pumpSelector := sel("swiftgoTestPump:")
-	types := []byte("v@:@\x00")
-	var pump uintptr
-	pumpCallback := purego.NewCallback(func(uintptr, uintptr, uintptr) {
+	for {
 		select {
 		case f := <-swiftuiMain:
 			f()
-		default:
-		}
-		select {
 		case code := <-result:
 			os.Exit(code)
-		default:
-			msgSend(pump, sel("performSelector:withObject:afterDelay:"), pumpSelector, uintptr(0), 0.001)
 		}
-	})
-	if !addMethod(cls, pumpSelector, pumpCallback, &types[0]) {
-		panic("class_addMethod")
 	}
-	registerClassPair(cls)
-	pump = msgSend(msgSend(cls, sel("alloc")), sel("init"))
-	msgSend(pump, sel("performSelector:withObject:afterDelay:"), pumpSelector, uintptr(0), 0)
-	app := msgSend(getClass("NSApplication"), sel("sharedApplication"))
-	msgSend(app, sel("setActivationPolicy:"), uintptr(0))
-	msgSend(app, sel("finishLaunching"))
-	msgSend(app, sel("run"))
 }
 
 func onMain(t *testing.T, f func(t testT)) {
