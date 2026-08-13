@@ -44,3 +44,13 @@ test, artifact, and SwiftUI gates pass.
 No production lifetime redesign was landed: S0 did not reproduce a
 close-during-pump hazard in the production topology, and the tagged failure
 was resolved at the test harness boundary.
+
+## G1 eligibility boundary
+
+A history and artifact search found no prior implementation or marker that
+selects the two new scalar-`Double` fixture declarations while retaining the
+existing scalar-`Double` refusals. The current classifier refuses every float
+shape, while making scalar `Double` globally direct would also bind existing
+fixture declarations such as `returnDouble` and `abiReturnDouble`, violating
+the frozen 12/225 G1 census. No code change was made from that ambiguity; the
+fixture eligibility rule remains an external contract input for G1.
