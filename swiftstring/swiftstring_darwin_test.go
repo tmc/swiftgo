@@ -13,10 +13,10 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
-	"strconv"
 	"strings"
 	"testing"
 
+	"github.com/ebitengine/purego"
 	"github.com/tmc/swiftgo/internal/dl"
 	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftstring"
@@ -242,33 +242,96 @@ func TestExtractionBalance(t *testing.T) {
 		}
 	}
 
-	read(20000)
-	runtime.GC()
-	before := rss(t)
-	read(200000)
-	runtime.GC()
-	growth := rss(t) - before
+	const n = 50000
+	read(20000) // warm the allocator so the baseline is a steady state
+	balanced := blockGrowth(t, func() { read(n) })
+	leaked := blockGrowth(t, func() { readLeaking(t, sym, n) })
 
-	const slackKB = 4096
-	if growth > slackKB {
-		t.Errorf("resident set grew %d KB over 200000 return-and-read cycles, want at most %d KB", growth, slackKB)
+	// An absolute threshold does not work here. The process allocates for
+	// its own reasons while the loop runs, and that ambient growth is
+	// large enough to swamp a small leak and to fail a clean run. What is
+	// stable is the comparison: leaking one String per cycle must cost
+	// about one block per cycle, and a balanced loop must cost far less.
+	if leaked-balanced < n/2 {
+		t.Fatalf("leaking %d Strings grew the heap by %d blocks against %d balanced; "+
+			"the measurement cannot see a leak it was handed, so it cannot see one it was not",
+			n, leaked, balanced)
+	}
+	if balanced > n/10 {
+		t.Errorf("balanced loop grew the heap by %d blocks over %d cycles, want under %d; "+
+			"deliberately leaking the same count grew it by %d", balanced, n, n/10, leaked)
 	}
 }
 
-// rss reports the process's resident set size in kilobytes. Swift's
-// allocations are outside the Go heap, so runtime.MemStats cannot see them and
-// the operating system's accounting is what is left.
-func rss(t *testing.T) int {
+// blockGrowth reports how many malloc blocks f leaves behind.
+func blockGrowth(t *testing.T, f func()) int {
 	t.Helper()
-	out, err := exec.Command("ps", "-o", "rss=", "-p", fmt.Sprint(os.Getpid())).Output()
-	if err != nil {
-		t.Fatalf("ps: %v", err)
+	runtime.GC()
+	before := liveBlocks(t)
+	f()
+	runtime.GC()
+	return liveBlocks(t) - before
+}
+
+// readLeaking returns n Strings from Swift and never releases them. It is the
+// control: a measurement that cannot see this leak cannot vouch for its
+// absence anywhere else.
+func readLeaking(t *testing.T, sym uintptr, n int) {
+	t.Helper()
+	for i := 0; i < n; i++ {
+		args := [7]uintptr{4}
+		r1, r2, _, _, err := swiftcall.Call(sym, 0, &args, 1)
+		if err != nil {
+			t.Fatalf("Call: %v", err)
+		}
+		s := swiftstring.String{CountAndFlags: uint64(r1), Object: r2}
+		if _, err := s.GoString(); err != nil {
+			t.Fatalf("GoString: %v", err)
+		}
 	}
-	kb, err := strconv.Atoi(strings.TrimSpace(string(out)))
-	if err != nil {
-		t.Fatalf("parse ps output %q: %v", out, err)
+}
+
+// mallocStatistics mirrors malloc_statistics_t from <malloc/malloc.h>. The
+// leading unsigned is followed by three size_t, so the compiler inserts four
+// bytes of padding to align them.
+type mallocStatistics struct {
+	BlocksInUse   uint32
+	_             uint32
+	SizeInUse     uint64
+	MaxSizeInUse  uint64
+	SizeAllocated uint64
+}
+
+var mallocDefaultZone func() uintptr
+var mallocZoneStatistics func(zone uintptr, stats *mallocStatistics)
+
+// liveBlocks reports the number of blocks currently allocated in the default
+// malloc zone.
+//
+// Swift allocates outside the Go heap, so runtime.MemStats cannot see a leaked
+// String. The obvious alternative, the process resident set, cannot either: it
+// moves with Go heap growth, malloc arena expansion and page-fault timing, and
+// runtime.GC does not return pages to the operating system promptly because
+// the scavenger decides that on its own schedule. Measuring it produced a test
+// that failed roughly one run in eight at a 4 MB threshold without any leak.
+//
+// A block count is what the leak actually is. Every String that is not
+// released leaves exactly one live block behind, so a leak of n Strings moves
+// this by n regardless of their size, and releasing them all moves it back to
+// where it started.
+func liveBlocks(t *testing.T) int {
+	t.Helper()
+	if mallocDefaultZone == nil {
+		lib, err := purego.Dlopen("/usr/lib/libSystem.B.dylib", purego.RTLD_NOW|purego.RTLD_GLOBAL)
+		if err != nil {
+			t.Fatalf("dlopen libSystem: %v", err)
+		}
+		purego.RegisterLibFunc(&mallocDefaultZone, lib, "malloc_default_zone")
+		purego.RegisterLibFunc(&mallocZoneStatistics, lib, "malloc_zone_statistics")
 	}
-	return kb
+	var stats mallocStatistics
+	mallocZoneStatistics(mallocDefaultZone(), &stats)
+	return int(stats.BlocksInUse)
 }
 
 // TestLargeStringBalance builds and releases many large Strings and watches
@@ -298,18 +361,34 @@ func TestLargeStringBalance(t *testing.T) {
 		}
 	}
 
+	buildLeaking := func(n int) {
+		for i := 0; i < n; i++ {
+			s, err := swiftstring.FromUTF8(text)
+			if err != nil {
+				t.Fatalf("FromUTF8: %v", err)
+			}
+			if got := callWithString(t, countSym, s); got != uintptr(len(text)) {
+				t.Fatalf("iteration %d: count = %d", i, got)
+			}
+		}
+	}
+
 	// The first pass warms whatever the allocator and the Go runtime grow
 	// on the way in, so the baseline measures a steady state rather than
-	// start-up.
+	// start-up. The comparison against a deliberately leaking loop is what
+	// makes the result meaningful; see TestExtractionBalance.
+	const n = 50000
 	build(50000)
-	runtime.GC()
-	before := rss(t)
-	build(500000)
-	runtime.GC()
-	growth := rss(t) - before
+	balanced := blockGrowth(t, func() { build(n) })
+	leaked := blockGrowth(t, func() { buildLeaking(n) })
 
-	const slackKB = 4096
-	if growth > slackKB {
-		t.Errorf("resident set grew %d KB over 500000 build-and-release cycles, want at most %d KB", growth, slackKB)
+	if leaked-balanced < n/2 {
+		t.Fatalf("leaking %d Strings grew the heap by %d blocks against %d balanced; "+
+			"the measurement cannot see a leak it was handed, so it cannot see one it was not",
+			n, leaked, balanced)
+	}
+	if balanced > n/10 {
+		t.Errorf("balanced loop grew the heap by %d blocks over %d cycles, want under %d; "+
+			"deliberately leaking the same count grew it by %d", balanced, n, n/10, leaked)
 	}
 }
