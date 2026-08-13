@@ -54,3 +54,18 @@ shape, while making scalar `Double` globally direct would also bind existing
 fixture declarations such as `returnDouble` and `abiReturnDouble`, violating
 the frozen 12/225 G1 census. No code change was made from that ambiguity; the
 fixture eligibility rule remains an external contract input for G1.
+
+The required independent review by iTerm session `56B8` reached the same
+verdict. Its full evidence is at
+`~/tmp/agent-collab/swiftgo/20260813-56B8ED50-g1-eligibility-verdict.md`.
+It confirmed that `returnDouble` and `abiReturnDouble` have the same plain
+`Double, Double -> Double` shape as the proposed additions, and found no
+selection rule in reachable or unreachable history, WIP patches, or blobs.
+
+The valid next decisions are: support every eligible scalar `Double` and
+accept a recomputed 14/225 census; add an explicit public selection
+include/manifest/annotation and refuse unselected declarations under that
+rule; or separate ABI probes into another emitted module and redefine the
+fixture provenance. A `swiftgenx` name-prefix exception is deliberately not a
+valid implementation because it encodes test ownership rather than generator
+eligibility.
