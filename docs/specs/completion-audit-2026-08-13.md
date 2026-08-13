@@ -167,3 +167,28 @@ The parser now retains property names, scalar property types, explicit
 accessor sets, and declaration-level `final`, alongside the enclosing nominal
 kind. This is prerequisite metadata only; no generated property getter/setter
 surface is claimed by this entry. [PROVED: `swiftinterface/scope_test.go`]
+
+## G3 property accessors
+
+The owning G2 nominal wrapper now also carries measured scalar `Int` property
+accessors. Resilient structs use the existing pinned `ManagedValue` storage;
+final accessors use the same receiver address for getter and setter. The
+generated surface includes stored `AccS1.a`, computed `AccComputed.v`, and
+getter-only properties without emitting a setter. A final/direct class property
+is represented by an owned object pointer, with metadata plus allocating
+initializer construction and `swift_release` on `Close`; non-final class
+dispatch remains a named refusal. [READ:
+`swiftgen/swiftgen.go:80-100,330-390,795-930`; PROVED by generated differential]
+
+The generated differential exercises property reads against Swift and a
+dedicated setter test checks both the computed body (`SetV(11)` followed by
+`V()==165`) and stored round-trip. Replacing the computed getter with the
+same-typed `base` getter makes the differential RED; swapping setter
+self/value makes the setter test RED. Both mutations assert and reread their
+generated source anchors. [PROVED: `swiftgen/swiftgen_darwin_test.go`]
+
+Parent finality is retained separately from property finality, so ordinary
+properties on a final class can be distinguished from non-final dispatch.
+Coroutine and addressor accessors, unsupported types, extension/static/unknown
+parents, and unresolved symbols remain named refusals. The class deinit-count
+release-lifetime tooth is still pending and is not claimed complete here.

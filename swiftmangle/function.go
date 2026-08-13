@@ -113,7 +113,7 @@ func MangleFunc(f Func) (string, error) {
 // This deliberately supports structs only: class allocation and enum payload
 // construction have different ownership and calling conventions.
 func MangleInitializer(module, nominal string, kind Nominal, labels, params []string) (string, error) {
-	if kind != Struct {
+	if kind != Struct && kind != Class {
 		return "", fmt.Errorf("mangle initializer %s.%s: unsupported nominal kind %q", module, nominal, string(kind))
 	}
 	if module == "" || nominal == "" {
