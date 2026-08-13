@@ -57,6 +57,7 @@ func buildFixture(dir string) error {
 	iface := filepath.Join(dir, "swiftfixture.swiftinterface")
 	src := filepath.Join("..", "internal", "fixture", "fixture.swift")
 	cmd := exec.Command("swiftc",
+		"-language-mode", "5",
 		"-emit-library", "-enable-library-evolution",
 		"-module-name", "swiftfixture",
 		"-emit-module", "-emit-module-path", filepath.Join(dir, "swiftfixture.swiftmodule"),
@@ -64,6 +65,16 @@ func buildFixture(dir string) error {
 		"-o", lib, src)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		return fmt.Errorf("swiftc: %w\n%s", err, out)
+	}
+	// Swift 6.4 prints module-qualified types with C++-style separators when
+	// emitting a Swift 5 interface. The parser consumes the spelling used by
+	// older Swift compilers.
+	ifaceData, err := os.ReadFile(iface)
+	if err != nil {
+		return fmt.Errorf("read interface: %w", err)
+	}
+	if err := os.WriteFile(iface, []byte(strings.ReplaceAll(string(ifaceData), "::", ".")), 0o644); err != nil {
+		return fmt.Errorf("normalize interface: %w", err)
 	}
 
 	decls, err := swiftinterface.ParseFile(iface)
