@@ -45,3 +45,14 @@ The next valid step is to repair or instrument the tagged harness boundary, or
 obtain object-level evidence identifying a destroyed value later referenced by
 AppKit. The existing post-`PASS` crash and visible-host map-count mismatch do
 not provide that evidence.
+
+## Harness shutdown probe
+
+An uncommitted variant moved `os.Exit` out of the pump callback, sent
+`NSApplication stop:` from that callback, and intended to exit after
+`NSApplication.run` returned. The focused lifecycle and host children still
+failed, now at the attempted `stop:` message, while the visible-host
+registration assertion remained false. That variant was restored and was not
+committed. It is evidence that the tagged harness shutdown boundary needs a
+more precise AppKit experiment; it is not evidence for changing production
+`Close`.
