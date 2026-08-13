@@ -23,13 +23,16 @@ import (
 )
 
 var (
-	libAppKit         uintptr
-	libObjC           uintptr
-	libSystem         uintptr
-	objcGetClassFn    func(name *byte) uintptr
-	selRegisterNameFn func(name *byte) uintptr
-	objcMsgSendFn     uintptr
-	pthreadMainNpFn   func() int32
+	libAppKit               uintptr
+	libObjC                 uintptr
+	libSystem               uintptr
+	libCoreGraphics         uintptr
+	objcGetClassFn          func(name *byte) uintptr
+	selRegisterNameFn       func(name *byte) uintptr
+	objcMsgSendFn           uintptr
+	pthreadMainNpFn         func() int32
+	cgEventCreateKeyboardFn func(source uintptr, keycode uint16, keydown bool) uintptr
+	cfReleaseFn             func(value uintptr)
 )
 
 func initCounterObjC() {
@@ -49,9 +52,15 @@ func initCounterObjC() {
 	if err != nil {
 		panic(err)
 	}
+	libCoreGraphics, err = purego.Dlopen("/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics", purego.RTLD_NOW|purego.RTLD_GLOBAL)
+	if err != nil {
+		panic(err)
+	}
 	purego.RegisterLibFunc(&objcGetClassFn, libObjC, "objc_getClass")
 	purego.RegisterLibFunc(&selRegisterNameFn, libObjC, "sel_registerName")
 	purego.RegisterLibFunc(&pthreadMainNpFn, libSystem, "pthread_main_np")
+	purego.RegisterLibFunc(&cgEventCreateKeyboardFn, libCoreGraphics, "CGEventCreateKeyboardEvent")
+	purego.RegisterLibFunc(&cfReleaseFn, libCoreGraphics, "CFRelease")
 	objcMsgSendFn, _ = purego.Dlsym(libObjC, "objc_msgSend")
 }
 
@@ -100,6 +109,21 @@ func msgSend(target, selector uintptr, args ...any) uintptr {
 func stopLoop() {
 	app := msgSend(getClass("NSApplication"), sel("sharedApplication"))
 	msgSend(app, sel("stop:"), uintptr(0))
+	postWakeEvent(app)
+}
+
+func postWakeEvent(app uintptr) {
+	cgEvent := cgEventCreateKeyboardFn(0, 0, false)
+	if cgEvent == 0 {
+		panic("CGEventCreateKeyboardEvent returned nil")
+	}
+	event := msgSend(getClass("NSEvent"), sel("eventWithCGEvent:"), cgEvent)
+	if event == 0 {
+		cfReleaseFn(cgEvent)
+		panic("NSEvent wake event was nil")
+	}
+	msgSend(app, sel("postEvent:atStart:"), event, uintptr(0))
+	cfReleaseFn(cgEvent)
 }
 
 func runLoop() {
