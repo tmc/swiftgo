@@ -58,6 +58,24 @@ func TestGeneratedSupported(t *testing.T) {
 			}
 		}
 	}
+
+	// Source presence is not enough: a build tag or malformed test can keep a
+	// named function out of the compiled test binary. Ask the tagged binary
+	// for its test list so the manifest names the tests the runner can actually
+	// select. Listing does not execute AppKit or any test body.
+	cmd = exec.Command("go", "test", "-tags", "swiftuioracle", "-list", "^Test", ".")
+	cmd.Dir = "."
+	listed, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("list tagged tests: %v: %s", err, listed)
+	}
+	for _, op := range operations {
+		for _, name := range []string{op.Oracle, op.Mutation} {
+			if !bytes.Contains(listed, []byte("\n"+name+"\n")) && !bytes.HasPrefix(listed, []byte(name+"\n")) {
+				t.Fatalf("%s names test %s absent from tagged test list", op.Name, name)
+			}
+		}
+	}
 }
 
 // To verify the named-test check itself, replace an oracle name in the
