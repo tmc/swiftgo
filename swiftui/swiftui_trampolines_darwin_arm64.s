@@ -17,11 +17,6 @@ TEXT ·anyViewCallbackTrampoline(SB), NOSPLIT|NOFRAME, $0
 // bindingGetTrampoline: x20 holds context, x8 holds out pointer
 TEXT ·bindingGetTrampoline(SB), NOSPLIT|NOFRAME, $0
 	MOVD 32(R20), R9
-	CMP $0, R9
-	BNE get_found
-	MOVD 24(R20), R10
-	MOVD 32(R10), R9
-get_found:
 	MOVD (R9), R9
 	MOVD R9, (R8)
 	RET
@@ -29,11 +24,6 @@ get_found:
 // bindingSetTrampoline: x0 holds new value pointer, x20 holds context
 TEXT ·bindingSetTrampoline(SB), NOSPLIT|NOFRAME, $0
 	MOVD 32(R20), R10
-	CMP $0, R10
-	BNE set_found
-	MOVD 24(R20), R9
-	MOVD 32(R9), R10
-set_found:
 	MOVD (R0), R9
 	MOVD R9, (R10)
 	MOVD $0, R0
@@ -42,23 +32,16 @@ set_found:
 // boolBindingGetTrampoline: x20 holds context, x8 holds out pointer
 TEXT ·boolBindingGetTrampoline(SB), NOSPLIT|NOFRAME, $0
 	MOVD 32(R20), R9
-	CMP $0, R9
-	BNE bool_get_found
-	MOVD 24(R20), R10
-	MOVD 32(R10), R9
-bool_get_found:
 	MOVBU 0(R9), R9
 	MOVB R9, 0(R8)
 	RET
 
 // boolBindingSetTrampoline: x0 holds pointer to bool value, x20 holds context
 TEXT ·boolBindingSetTrampoline(SB), NOSPLIT|NOFRAME, $0
-	MOVD 32(R20), R10
-	CMP $0, R10
-	BNE bool_set_found
 	MOVD 24(R20), R9
-	MOVD 32(R9), R10
-bool_set_found:
+	ADD $1, R9, R9
+	MOVD R9, 24(R20)
+	MOVD 32(R20), R10
 	MOVBU 0(R0), R9
 	MOVB R9, 0(R10)
 	MOVD $0, R0
@@ -104,6 +87,9 @@ TEXT ·getBindingContextDestroyAddr(SB), NOSPLIT|NOFRAME, $0
 
 // buttonActionTrampoline: x20 -> x0
 TEXT ·buttonActionTrampoline(SB), NOSPLIT|NOFRAME, $0
+	MOVD 24(R20), R9
+	ADD $1, R9, R9
+	MOVD R9, 24(R20)
 	MOVD R20, R0
 	MOVD ·buttonActionCallback(SB), R9
 	JMP (R9)

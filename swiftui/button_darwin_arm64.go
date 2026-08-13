@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"unsafe"
 
-	"github.com/ebitengine/purego"
 	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftruntime"
 	"github.com/tmc/swiftgo/swiftstring"
@@ -27,7 +26,7 @@ var (
 	buttonContextMetadata swiftgoButtonMetadata
 
 	buttonControlSentinel uintptr
-	buttonControlActionCb uintptr
+	buttonControlContext  uintptr
 )
 
 func initButton() {
@@ -68,16 +67,6 @@ func buttonActionAddress() uintptr {
 
 func buttonSetDealloc(fn uintptr) {
 	buttonDeallocFn = fn
-}
-
-func buttonControlActionAddress() uintptr {
-	if buttonControlActionCb == 0 {
-		buttonControlActionCb = purego.NewCallback(func(context uintptr) {
-			fmt.Printf("buttonControlActionCb invoked with context=%#x!\n", context)
-			buttonControlSentinel = 1
-		})
-	}
-	return buttonControlActionCb
 }
 
 func buttonControlReset() {
@@ -188,6 +177,7 @@ func (a *App) buttonControl(label string) (*View, error) {
 	a.actions[context] = func() {
 		buttonControlSentinel = 1
 	}
+	buttonControlContext = context
 	a.actionContexts[context] = true
 	v, err := a.button(label, buttonActionAddress(), context)
 	if err != nil {
@@ -196,6 +186,13 @@ func (a *App) buttonControl(label string) (*View, error) {
 		a.rt.Release(context)
 	}
 	return v, err
+}
+
+func buttonControlInvocationCount() uintptr {
+	if buttonControlContext == 0 {
+		return 0
+	}
+	return *(*uintptr)(foreignPointer(buttonControlContext + 24))
 }
 
 func (a *App) buttonContext() (uintptr, error) {

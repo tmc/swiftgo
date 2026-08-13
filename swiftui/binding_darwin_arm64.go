@@ -126,10 +126,11 @@ type Binding struct {
 // BoolBinding is an owned two-way Binding<Bool> whose current value lives in
 // C-managed storage.
 type BoolBinding struct {
-	app   *App
-	value *swiftruntime.ManagedValue
-	typ   swiftruntime.Type
-	cell  uintptr
+	app        *App
+	value      *swiftruntime.ManagedValue
+	typ        swiftruntime.Type
+	cell       uintptr
+	setContext uintptr
 }
 
 // Binding returns an owned two-way binding holding initial. The value type
@@ -255,7 +256,7 @@ func (a *App) BoolBinding(initial bool) (*BoolBinding, error) {
 		return nil, fmt.Errorf("Binding<Bool>.init(get:set:): %w", err)
 	}
 	value.SetInitialized()
-	b := &BoolBinding{app: a, value: value, typ: typ, cell: cell}
+	b := &BoolBinding{app: a, value: value, typ: typ, cell: cell, setContext: setCtx}
 	a.boolBindings[b] = true
 	return b, nil
 }
@@ -371,6 +372,13 @@ func (b *BoolBinding) Close() error {
 	bindingCellFree(b.cell)
 	b.cell = 0
 	return err
+}
+
+func (b *BoolBinding) setInvocationCount() uintptr {
+	if b == nil || b.setContext == 0 {
+		return 0
+	}
+	return *(*uintptr)(foreignPointer(b.setContext + 24))
 }
 
 func (a *App) bindingType(typeMeta uintptr) (swiftruntime.Type, error) {

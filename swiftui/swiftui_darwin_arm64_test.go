@@ -18,6 +18,7 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/ebitengine/purego"
 	"github.com/tmc/swiftgo/internal/dl"
 	"github.com/tmc/swiftgo/swiftcall"
 )
@@ -71,14 +72,44 @@ func (t *mainT) TempDir() string { return t.t.TempDir() }
 func TestMain(m *testing.M) {
 	result := make(chan int, 1)
 	go func() { result <- m.Run() }()
-	for {
+	libObjC, err := purego.Dlopen("/usr/lib/libobjc.A.dylib", purego.RTLD_NOW|purego.RTLD_GLOBAL)
+	if err != nil {
+		panic(err)
+	}
+	var allocateClassPair func(super, name uintptr, extra uintptr) uintptr
+	var addMethod func(cls, selector, imp uintptr, types *byte) bool
+	var registerClassPair func(cls uintptr)
+	purego.RegisterLibFunc(&allocateClassPair, libObjC, "objc_allocateClassPair")
+	purego.RegisterLibFunc(&addMethod, libObjC, "class_addMethod")
+	purego.RegisterLibFunc(&registerClassPair, libObjC, "objc_registerClassPair")
+	name := []byte("SwiftgoTestPump\x00")
+	cls := allocateClassPair(getClass("NSObject"), uintptr(unsafe.Pointer(&name[0])), 0)
+	pumpSelector := sel("swiftgoTestPump:")
+	types := []byte("v@:@\x00")
+	var pump uintptr
+	pumpCallback := purego.NewCallback(func(uintptr, uintptr, uintptr) {
 		select {
 		case f := <-swiftuiMain:
 			f()
+		default:
+		}
+		select {
 		case code := <-result:
 			os.Exit(code)
+		default:
+			msgSend(pump, sel("performSelector:withObject:afterDelay:"), pumpSelector, uintptr(0), 0.001)
 		}
+	})
+	if !addMethod(cls, pumpSelector, pumpCallback, &types[0]) {
+		panic("class_addMethod")
 	}
+	registerClassPair(cls)
+	pump = msgSend(msgSend(cls, sel("alloc")), sel("init"))
+	msgSend(pump, sel("performSelector:withObject:afterDelay:"), pumpSelector, uintptr(0), 0)
+	app := msgSend(getClass("NSApplication"), sel("sharedApplication"))
+	msgSend(app, sel("setActivationPolicy:"), uintptr(0))
+	msgSend(app, sel("finishLaunching"))
+	msgSend(app, sel("run"))
 }
 
 func onMain(t *testing.T, f func(t testT)) {
@@ -886,8 +917,8 @@ func TestButton(t *testing.T) {
 				return fmt.Errorf("Button control content size = %v %v %v", cw, ch, ok)
 			}
 			buttonControlReset()
-			if got := controlHost.pressAt(cw/2, ch/2); got != 1 || buttonControlValue() != 1 {
-				return fmt.Errorf("Button C callback control = %d, sentinel = %d, want 1", got, buttonControlValue())
+			if got := controlHost.pressAt(cw/2, ch/2); got != 1 || buttonControlValue() != 1 || buttonControlInvocationCount() != 1 {
+				return fmt.Errorf("Button callback control = %d, sentinel = %d, invocations = %d, want 1", got, buttonControlValue(), buttonControlInvocationCount())
 			}
 			if err := controlHost.Close(); err != nil {
 				return err

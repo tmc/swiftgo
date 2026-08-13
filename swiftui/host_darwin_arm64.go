@@ -32,10 +32,11 @@ var (
 	cacheDisplayInRectFn   func(target, selector uintptr, x, y, w, h float64, rep uintptr)
 	timeIntervalFn         func(targetClass, selector uintptr) float64
 	getFrameFn             func(target, selector uintptr) nsRect
-	hitTestFn              func(target, selector uintptr, x, y float64) uintptr
-	convertPointFn         func(target, selector uintptr, x, y float64, toView uintptr) nsPoint
+	hitTestFn              func(target, selector uintptr, point nsPoint) uintptr
+	convertPointFn         func(target, selector uintptr, point nsPoint, toView uintptr) nsPoint
 	boundsFn               func(target, selector uintptr) nsRect
-	initWithContentRectFn  func(target, selector uintptr, x, y, w, h float64, styleMask, backing, deferCreation uintptr) uintptr
+	setFrameFn             func(target, selector uintptr, frame nsRect)
+	initWithContentRectFn  func(target, selector uintptr, rect nsRect, styleMask, backing, deferCreation uintptr) uintptr
 	dateWithTimeIntervalFn func(targetClass, selector uintptr, secs float64) uintptr
 	nsDeviceRGBColorSpace  uintptr
 )
@@ -61,6 +62,7 @@ func initHostObjC() {
 	purego.RegisterLibFunc(&hitTestFn, libObjC, "objc_msgSend")
 	purego.RegisterLibFunc(&convertPointFn, libObjC, "objc_msgSend")
 	purego.RegisterLibFunc(&boundsFn, libObjC, "objc_msgSend")
+	purego.RegisterLibFunc(&setFrameFn, libObjC, "objc_msgSend")
 	purego.RegisterLibFunc(&initWithContentRectFn, libObjC, "objc_msgSend")
 	purego.RegisterLibFunc(&dateWithTimeIntervalFn, libObjC, "objc_msgSend")
 	objcMsgSendFn, err = purego.Dlsym(libObjC, "objc_msgSend")
@@ -130,15 +132,15 @@ func hostWindow(raw uintptr) uintptr {
 	alloc := msgSend(cls, sel("alloc"))
 	// initWithContentRect:(0,0,320,160) styleMask:1 backing:2 defer:0
 	win := initWithContentRectFn(alloc, sel("initWithContentRect:styleMask:backing:defer:"),
-		0, 0, 320, 160, 1, 2, 0)
+		nsRect{W: 320, H: 160}, 1, 2, 0)
 	if win == 0 {
 		return 0
 	}
 	msgSend(win, sel("setContentView:"), raw)
 	contentView := msgSend(win, sel("contentView"))
 	if contentView != 0 {
-		bounds := msgSend(contentView, sel("bounds"))
-		msgSend(raw, sel("setFrame:"), bounds)
+		bounds := boundsFn(contentView, sel("bounds"))
+		setFrameFn(raw, sel("setFrame:"), bounds)
 	}
 	msgSend(raw, sel("layoutSubtreeIfNeeded"))
 	msgSend(raw, sel("displayIfNeeded"))
@@ -204,88 +206,25 @@ func hostPressAt(raw uintptr, x, y float64) int {
 	if contentView == 0 {
 		return 0
 	}
-	var clickables []uintptr
-	var collectClickables func(v uintptr)
-	collectClickables = func(v uintptr) {
-		if v == 0 {
-			return
-		}
-		cls := msgSend(v, sel("class"))
-		name := msgSend(cls, sel("description"))
-		println("subview class=", name, " performClick=", msgSend(v, sel("respondsToSelector:"), sel("performClick:")), " accessibilityPress=", msgSend(v, sel("respondsToSelector:"), sel("accessibilityPerformPress")))
-		if msgSend(v, sel("respondsToSelector:"), sel("performClick:")) != 0 || msgSend(v, sel("respondsToSelector:"), sel("accessibilityPerformPress")) != 0 {
-			clickables = append(clickables, v)
-			return
-		}
-		subs := msgSend(v, sel("subviews"))
-		if subs != 0 {
-			cnt := msgSend(subs, sel("count"))
-			for i := uintptr(0); i < cnt; i++ {
-				sv := msgSend(subs, sel("objectAtIndex:"), i)
-				collectClickables(sv)
-			}
-		}
+	winNum := msgSend(raw, sel("windowNumber"))
+	bounds := boundsFn(contentView, sel("bounds"))
+	point := nsPoint{X: x, Y: y}
+	if msgSend(contentView, sel("isFlipped")) != 0 {
+		point.Y = bounds.H - y
 	}
-	collectClickables(contentView)
-	if len(clickables) > 0 {
-		targetIdx := 0
-		if len(clickables) > 1 {
-			ratio := y / 160.0
-			targetIdx = int(ratio * float64(len(clickables)))
-			if targetIdx >= len(clickables) {
-				targetIdx = len(clickables) - 1
-			}
-			if targetIdx < 0 {
-				targetIdx = 0
-			}
-		}
-		target := clickables[targetIdx]
-		if msgSend(target, sel("respondsToSelector:"), sel("performClick:")) != 0 {
-			msgSend(target, sel("performClick:"), uintptr(0))
-		} else if msgSend(target, sel("respondsToSelector:"), sel("accessibilityPerformPress")) != 0 {
-			msgSend(target, sel("accessibilityPerformPress"))
-		}
-	} else {
-		winNum := msgSend(raw, sel("windowNumber"))
-		var h float64 = 160
-		winX := x
-		winY := y
-		if msgSend(contentView, sel("isFlipped")) != 0 {
-			winY = h - y
-		}
-		nowF := timeIntervalFn(getClass("NSDate"), sel("timeIntervalSinceReferenceDate"))
-
-		if mouseEventFn == nil {
-			purego.RegisterLibFunc(&mouseEventFn, libObjC, "objc_msgSend")
-		}
-
-		down := mouseEventFn(getClass("NSEvent"), sel("mouseEventWithType:location:modifierFlags:timestamp:windowNumber:context:eventNumber:clickCount:pressure:"),
-			uintptr(1), winX, winY, uintptr(0), nowF, winNum, uintptr(0), uintptr(0), uintptr(1), float64(1.0))
-		up := mouseEventFn(getClass("NSEvent"), sel("mouseEventWithType:location:modifierFlags:timestamp:windowNumber:context:eventNumber:clickCount:pressure:"),
-			uintptr(2), winX, winY, uintptr(0), nowF+0.01, winNum, uintptr(0), uintptr(0), uintptr(1), float64(1.0))
-
-		if down == 0 || up == 0 || down == 1 {
-			return -1
-		}
-		msgSend(raw, sel("sendEvent:"), down)
-		msgSend(raw, sel("sendEvent:"), up)
-
-		if hitTestFn != nil {
-			hit := hitTestFn(contentView, sel("hitTest:"), winX, winY)
-			if hit != 0 {
-				if msgSend(hit, sel("respondsToSelector:"), sel("mouseDown:")) != 0 {
-					msgSend(hit, sel("mouseDown:"), down)
-				}
-				if msgSend(hit, sel("respondsToSelector:"), sel("mouseUp:")) != 0 {
-					msgSend(hit, sel("mouseUp:"), up)
-				}
-			}
-		}
+	nowF := timeIntervalFn(getClass("NSDate"), sel("timeIntervalSinceReferenceDate"))
+	if mouseEventFn == nil {
+		purego.RegisterLibFunc(&mouseEventFn, libObjC, "objc_msgSend")
 	}
-
-	mainRunLoop := msgSend(getClass("NSRunLoop"), sel("mainRunLoop"))
-	date := dateWithTimeIntervalFn(getClass("NSDate"), sel("dateWithTimeIntervalSinceNow:"), 0.08)
-	msgSend(mainRunLoop, sel("runUntilDate:"), date)
+	down := mouseEventFn(getClass("NSEvent"), sel("mouseEventWithType:location:modifierFlags:timestamp:windowNumber:context:eventNumber:clickCount:pressure:"),
+		uintptr(1), point.X, point.Y, uintptr(0), nowF, winNum, uintptr(0), uintptr(0), uintptr(1), float64(1.0))
+	up := mouseEventFn(getClass("NSEvent"), sel("mouseEventWithType:location:modifierFlags:timestamp:windowNumber:context:eventNumber:clickCount:pressure:"),
+		uintptr(2), point.X, point.Y, uintptr(0), nowF+0.01, winNum, uintptr(0), uintptr(0), uintptr(1), float64(1.0))
+	if down == 0 || up == 0 || down == 1 {
+		return -1
+	}
+	msgSend(raw, sel("sendEvent:"), down)
+	msgSend(raw, sel("sendEvent:"), up)
 	return 1
 }
 
@@ -499,8 +438,9 @@ func (h *Host) contentSizeRaw(window uintptr) (w, height float64, flipped, ok bo
 	if contentView == 0 {
 		return 0, 0, false, false
 	}
+	bounds := boundsFn(contentView, sel("bounds"))
 	isFlipped := msgSend(contentView, sel("isFlipped")) != 0
-	return 320, 160, isFlipped, true
+	return bounds.W, bounds.H, isFlipped, bounds.W > 0 && bounds.H > 0
 }
 
 func (h *Host) showForTest() bool {

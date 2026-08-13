@@ -57,7 +57,7 @@ func TestToggle(t *testing.T) {
 				return err
 			}
 			if !got {
-				return fmt.Errorf("Toggle binding = false, want true")
+				return fmt.Errorf("Toggle binding = false, want true; setter invocations = %d", binding.setInvocationCount())
 			}
 			next, err := a.Text(fmt.Sprintf("toggle state: %t", got))
 			if err != nil {
