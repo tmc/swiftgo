@@ -89,3 +89,14 @@ negative, signed-zero, infinity, and NaN rows.
 mutations: moving a `Double` argument to the integer register file and reading
 a `Double` result from `R1` instead of `F[0][0]`. Each mutation was read back
 from its generated file before the differential run and went RED.
+
+Post-G1 release run after `4b16bb2`:
+
+| Command | Result |
+| --- | --- |
+| `go build ./...` | PASS |
+| `CGO_ENABLED=0 go build ./...` | PASS |
+| `go test -count=1 ./...` | PASS |
+| `go vet ./swiftui/` | PASS |
+| `go test -count=1 -tags swiftuioracle ./swiftui/` | PASS, 68.671s |
+| `go test -count=1 -tags swiftuioracle ./example/swiftuicounter` | PASS, 35.876s |
