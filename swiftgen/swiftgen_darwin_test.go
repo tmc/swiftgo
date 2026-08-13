@@ -139,7 +139,7 @@ func generate(t *testing.T) (*Result, string) {
 // reports whether it passed, along with its output.
 func runDifferential(t *testing.T, dir string) (bool, string) {
 	t.Helper()
-	cmd := exec.Command("go", "test", "-count=1", "-run", "TestDifferential", ".")
+	cmd := exec.Command("go", "test", "-count=1", ".")
 	cmd.Dir = dir
 	out, err := cmd.CombinedOutput()
 	return err == nil, string(out)
@@ -176,6 +176,16 @@ func TestGenerateFixture(t *testing.T) {
 	sort.Strings(got)
 	if strings.Join(got, ",") != strings.Join(want, ",") {
 		t.Errorf("bound %v\n  want %v", got, want)
+	}
+	var receivers []string
+	for _, receiver := range res.Receivers {
+		receivers = append(receivers, receiver.GoName)
+	}
+	if strings.Join(receivers, ",") != "AccS1,AccS5" {
+		t.Errorf("receivers %v, want AccS1,AccS5", receivers)
+	}
+	if len(res.Bound)+2*len(res.Receivers) != 17 || len(res.Bound)+len(res.Refused)+2*len(res.Receivers) != len(fixtureDecls) {
+		t.Errorf("fixture census = %d top-level bound + %d receiver methods + %d refused, want 17/225", len(res.Bound), 2*len(res.Receivers), len(res.Refused))
 	}
 	for _, b := range res.Bound {
 		if !strings.HasPrefix(b.Symbol, "$s12swiftfixture") {
@@ -228,6 +238,22 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 				t.Errorf("%s refused as %q, want a reason mentioning %q", tt.name, got, tt.want)
 			}
 		})
+	}
+	for _, want := range []struct{ name, reason string }{
+		{"zeta", "generic receiver parent"},
+		{"alpha", "generic receiver parent"},
+		{"getValue", "receiver parent has inheritance or conformance"},
+	} {
+		found := false
+		for _, refusal := range res.Refused {
+			if refusal.Name == want.name && strings.Contains(refusal.Reason, want.reason) {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("no %s refusal mentioning %q", want.name, want.reason)
+		}
 	}
 
 	src, err := os.ReadFile(filepath.Join(outDir, "swiftfixture.go"))
@@ -297,6 +323,21 @@ func TestDifferentialCatchesAWrongBinding(t *testing.T) {
 			name: "tenth Double stack slot",
 			old:  "args = append(args, swiftcall.Float(math.Float64bits(i)))\n\targs = append(args, swiftcall.Float(math.Float64bits(j)))\n\tresult, err := swiftcall.Invoke(symAbiSumTenDoubles",
 			new:  "args = append(args, swiftcall.Float(math.Float64bits(i)))\n\targs = append(args, swiftcall.Float(math.Float64bits(a)))\n\tresult, err := swiftcall.Invoke(symAbiSumTenDoubles",
+		},
+		{
+			name: "receiver self address",
+			old:  "swiftcall.Invoke(symAccS1Weighted, uintptr(v.value.Pointer()), 0, args)",
+			new:  "swiftcall.Invoke(symAccS1Weighted, uintptr(v.value.Pointer())+8, 0, args)",
+		},
+		{
+			name: "receiver constructor result pointer",
+			old:  "swiftcall.Invoke(symAccS1Init, meta.R1, uintptr(value.Pointer()), args)",
+			new:  "swiftcall.Invoke(symAccS1Init, meta.R1, 0, args)",
+		},
+		{
+			name: "receiver close guard",
+			old:  "if v == nil || v.value == nil {\n\t\treturn 0, fmt.Errorf(\"AccS1: closed receiver\")\n\t}",
+			new:  "if false {\n\t\treturn 0, fmt.Errorf(\"AccS1: closed receiver\")\n\t}",
 		},
 		// A mutation of the argument count was tried here and survived.
 		// It is not a hole in the harness: the trampoline loads x0

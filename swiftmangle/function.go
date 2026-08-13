@@ -107,6 +107,78 @@ func MangleFunc(f Func) (string, error) {
 	return b.String(), nil
 }
 
+// MangleInitializer returns the allocating entry point for a resilient
+// struct initializer. The initializer's result is the nominal value in an
+// indirect result buffer, so its suffix is distinct from an ordinary method.
+// This deliberately supports structs only: class allocation and enum payload
+// construction have different ownership and calling conventions.
+func MangleInitializer(module, nominal string, kind Nominal, labels, params []string) (string, error) {
+	if kind != Struct {
+		return "", fmt.Errorf("mangle initializer %s.%s: unsupported nominal kind %q", module, nominal, string(kind))
+	}
+	if module == "" || nominal == "" {
+		return "", fmt.Errorf("mangle initializer: missing module or nominal type")
+	}
+	if len(labels) != len(params) {
+		return "", fmt.Errorf("mangle initializer %s.%s: %d labels for %d parameters", module, nominal, len(labels), len(params))
+	}
+	ctx, err := encodeNominal(module, nominal, kind)
+	if err != nil {
+		return "", err
+	}
+	var b strings.Builder
+	b.WriteString("$s")
+	b.WriteString(ctx)
+	if len(params) > 0 {
+		if labelsAllWildcard(labels) {
+			b.WriteString("y")
+		} else {
+			for _, label := range labels {
+				if label == "" {
+					b.WriteByte('_')
+					continue
+				}
+				name, err := encodeIdentifier(label)
+				if err != nil {
+					return "", err
+				}
+				b.WriteString(name)
+			}
+		}
+	}
+	b.WriteString("AC")
+	sig, err := encodeParameterTuple(params, labels)
+	if err != nil {
+		return "", err
+	}
+	b.WriteString(sig)
+	b.WriteString("cfC")
+	return b.String(), nil
+}
+
+func encodeParameterTuple(params, labels []string) (string, error) {
+	if len(params) == 0 {
+		return "y", nil
+	}
+	parts := make([]string, len(params))
+	for i, param := range params {
+		var err error
+		parts[i], err = EncodeType(param)
+		if err != nil {
+			return "", err
+		}
+	}
+	if len(params) == 1 {
+		if labelsAllWildcard(labels) {
+			return parts[0], nil
+		}
+		return parts[0] + "_t", nil
+	}
+	head := collapseSubstitutions(parts[:1])
+	tail := collapseSubstitutions(parts[1:])
+	return head + "_" + tail + "t", nil
+}
+
 // encodeFuncContext encodes the module, and the enclosing nominal type when
 // there is one. A method's symbol names the type it is declared in, so a
 // context read wrongly produces a symbol for a different declaration rather

@@ -60,6 +60,28 @@ func TestNominalKindChangesSymbol(t *testing.T) {
 	}
 }
 
+func TestMangleInitializer(t *testing.T) {
+	for _, tt := range []struct {
+		nominal string
+		labels  []string
+		params  []string
+		want    string
+	}{
+		{"AccS1", []string{"a"}, []string{"Swift.Int"}, "$s12swiftfixture5AccS1V1aACSi_tcfC"},
+		{"AccS5", []string{"a", "b", "c", "d", "e"},
+			[]string{"Swift.Int", "Swift.Int", "Swift.Int", "Swift.Int", "Swift.Int"},
+			"$s12swiftfixture5AccS5V1a1b1c1d1eACSi_S4itcfC"},
+	} {
+		got, err := MangleInitializer("swiftfixture", tt.nominal, Struct, tt.labels, tt.params)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got != tt.want {
+			t.Errorf("MangleInitializer(%s) = %q, want %q", tt.nominal, got, tt.want)
+		}
+	}
+}
+
 func TestInvalidKind(t *testing.T) {
 	if _, err := MangleMetadataAccessor("CoreML", "MLModel", Nominal("")); err == nil {
 		t.Error("empty kind: got nil error")

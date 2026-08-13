@@ -491,6 +491,7 @@ public func swiftgenxVoid(_ a: Int) {}
 public struct AccS1 {
     public var a: Int
     public init(a: Int) { self.a = a }
+    public func weighted(_ delta: Int) -> Int { return a * 10 + delta }
 }
 
 public struct AccS2 {
@@ -522,6 +523,9 @@ public struct AccS5 {
     public var e: Int
     public init(a: Int, b: Int, c: Int, d: Int, e: Int) {
         self.a = a; self.b = b; self.c = c; self.d = d; self.e = e
+    }
+    public func weighted(_ delta: Int) -> Int {
+        return a * 10 + b * 100 + c * 1000 + d * 10000 + e * 100000 + delta
     }
 }
 

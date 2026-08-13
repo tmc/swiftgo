@@ -101,14 +101,21 @@ type Param struct {
 type Decl struct {
 	Module     string
 	ParentType string
-	Name       string
-	Kind       DeclKind
-	Labels     []string
-	Params     []Param
-	Results    []string
-	IsStatic   bool
-	IsThrows   bool
-	IsMutating bool
+	// ParentKind and ParentFrozen describe the enclosing nominal declaration
+	// when Scope is ScopeType. A receiver's calling convention depends on the
+	// nominal shape, so this fact is retained by parsing.
+	ParentKind           DeclKind
+	ParentFrozen         bool
+	ParentGeneric        bool
+	ParentHasInheritance bool
+	Name                 string
+	Kind                 DeclKind
+	Labels               []string
+	Params               []Param
+	Results              []string
+	IsStatic             bool
+	IsThrows             bool
+	IsMutating           bool
 	// Scope is the lexical scope the declaration was read in.
 	Scope ScopeKind
 	// ScopeName names that scope: the extended type for an extension, the
@@ -190,13 +197,13 @@ func Parse(r io.Reader, module string) ([]Decl, error) {
 		// The scope is read before the line is consumed, because a
 		// declaration belongs to the scope it opens inside of, not to the
 		// one its own trailing brace opens.
-		scope, scopeName := tr.scope()
+		scope, scopeName, parentKind, parentFrozen, parentGeneric, parentHasInheritance := tr.scope()
 		skip := tr.comment > 0 || tr.strDelim != ""
 		firstBrace := tr.advance(line)
 		// A line that made the tracker give up is a line the tracker did
 		// not read, so what it declares is not knowably at any scope.
 		if tr.lost {
-			scope, scopeName = ScopeUnknown, ""
+			scope, scopeName, parentKind, parentFrozen, parentGeneric, parentHasInheritance = ScopeUnknown, "", "", false, false, false
 		}
 		if skip || line == "" || strings.HasPrefix(line, "//") || strings.HasPrefix(line, "/*") {
 			continue
@@ -279,11 +286,16 @@ func Parse(r io.Reader, module string) ([]Decl, error) {
 		}
 
 		d := Decl{
-			Module:     module,
-			Kind:       kind,
-			Scope:      scope,
-			ScopeName:  scopeName,
-			Attributes: currentAttributes,
+			Module:               module,
+			Kind:                 kind,
+			Scope:                scope,
+			ScopeName:            scopeName,
+			ParentType:           scopeName,
+			ParentKind:           parentKind,
+			ParentFrozen:         parentFrozen,
+			ParentGeneric:        parentGeneric,
+			ParentHasInheritance: parentHasInheritance,
+			Attributes:           currentAttributes,
 		}
 
 		// keywordIndex rather than Contains, so that "nonmutating set"
@@ -315,6 +327,13 @@ func Parse(r io.Reader, module string) ([]Decl, error) {
 				if end := matchParen(line, start); end != -1 {
 					d.Params = parseParams(line[start+1 : end])
 					d.Results = parseResult(line[end+1:])
+				}
+			}
+		} else if kind == KindInit {
+			if start := strings.Index(line, "("); start != -1 {
+				if end := matchParen(line, start); end != -1 {
+					d.Params = parseParams(line[start+1 : end])
+					d.Results = []string{}
 				}
 			}
 		} else if kind == KindStruct || kind == KindClass || kind == KindEnum {
@@ -403,14 +422,18 @@ type scopeTracker struct {
 }
 
 type scopeFrame struct {
-	kind ScopeKind
-	name string
+	kind        ScopeKind
+	name        string
+	declKind    DeclKind
+	frozen      bool
+	generic     bool
+	inheritance bool
 }
 
 // scope reports the scope enclosing a declaration read at the current position.
-func (t *scopeTracker) scope() (ScopeKind, string) {
+func (t *scopeTracker) scope() (ScopeKind, string, DeclKind, bool, bool, bool) {
 	if t.lost {
-		return ScopeUnknown, ""
+		return ScopeUnknown, "", "", false, false, false
 	}
 	// The innermost frame does not decide this on its own. An enclosing
 	// frame still shapes the symbol, so the chain is ranked: an unread
@@ -428,7 +451,7 @@ func (t *scopeTracker) scope() (ScopeKind, string) {
 		f := &t.stack[i]
 		switch f.kind {
 		case ScopeUnknown:
-			return ScopeUnknown, ""
+			return ScopeUnknown, "", "", false, false, false
 		case ScopeActor:
 			if actor == nil {
 				actor = f
@@ -441,15 +464,15 @@ func (t *scopeTracker) scope() (ScopeKind, string) {
 	}
 	switch {
 	case actor != nil:
-		return ScopeActor, actor.name
+		return ScopeActor, actor.name, "", false, false, false
 	case ext != nil:
-		return ScopeExtension, ext.name
+		return ScopeExtension, ext.name, "", false, false, false
 	}
 	if n := len(t.stack); n > 0 {
 		f := t.stack[n-1]
-		return f.kind, f.name
+		return f.kind, f.name, f.declKind, f.frozen, f.generic, f.inheritance
 	}
-	return ScopeTopLevel, ""
+	return ScopeTopLevel, "", "", false, false, false
 }
 
 // advance consumes one line, updating the nesting. It returns the index of the
@@ -598,6 +621,20 @@ func headerFrame(line string) scopeFrame {
 		frame = scopeFrame{kind: kw.kind}
 		if kw.kind != ScopeUnknown {
 			frame.name = headerName(line[i+len(kw.word):])
+			if kw.kind == ScopeType {
+				switch kw.word {
+				case "struct ":
+					frame.declKind = KindStruct
+				case "class ":
+					frame.declKind = KindClass
+				case "enum ":
+					frame.declKind = KindEnum
+				}
+				frame.frozen = keywordIndex(line, "@frozen") != -1
+				rest := strings.TrimSpace(line[i+len(kw.word):])
+				frame.generic = strings.Contains(rest, "<") && strings.Contains(rest, ">")
+				frame.inheritance = strings.Contains(rest, ":")
+			}
 		}
 	}
 	return frame

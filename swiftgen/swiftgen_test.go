@@ -313,3 +313,38 @@ func TestSampleArgumentsDiffer(t *testing.T) {
 		t.Error("both Bool rows use the same value")
 	}
 }
+
+func TestReceiverRefusesAmbiguousInitializers(t *testing.T) {
+	initDecl := func(label string) swiftinterface.Decl {
+		return swiftinterface.Decl{
+			Module: "mp", ParentType: "R", ScopeName: "R", Scope: swiftinterface.ScopeType,
+			ParentKind: swiftinterface.KindStruct, Kind: swiftinterface.KindInit,
+			Params:  []swiftinterface.Param{{Label: label, Type: "Swift.Int"}},
+			Verdict: swiftinterface.VerdictDirect,
+		}
+	}
+	method := swiftinterface.Decl{
+		Module: "mp", ParentType: "R", ScopeName: "R", Scope: swiftinterface.ScopeType,
+		ParentKind: swiftinterface.KindStruct, Kind: swiftinterface.KindFunc, Name: "weighted",
+		Params: []swiftinterface.Param{{Label: "", Type: "Swift.Int"}}, Results: []string{"Swift.Int"},
+		Verdict: swiftinterface.VerdictDirect,
+	}
+	g := Generator{Module: "mp", Library: "libmp.dylib", Probe: resolveAll,
+		Decls: []swiftinterface.Decl{initDecl("a"), initDecl("b"), method}}
+	res, err := g.Generate()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Receivers) != 0 {
+		t.Fatalf("generated %d receivers with ambiguous initializers", len(res.Receivers))
+	}
+	count := 0
+	for _, refusal := range res.Refused {
+		if refusal.Name == "(unnamed init)" && strings.Contains(refusal.Reason, "ambiguous") {
+			count++
+		}
+	}
+	if count != 2 {
+		t.Fatalf("ambiguous initializer refusals = %d, want 2: %+v", count, res.Refused)
+	}
+}

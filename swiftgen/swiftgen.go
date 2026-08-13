@@ -66,6 +66,24 @@ type Binding struct {
 	Result string
 }
 
+// ReceiverBinding describes one owning wrapper for a resilient struct. The
+// wrapper owns Swift-initialized storage; callers never receive a borrowed
+// pointer whose alignment or destruction they would have to guess.
+type ReceiverBinding struct {
+	TypeName        string
+	GoName          string
+	Metadata        string
+	Initializer     string
+	MethodName      string
+	SwiftMethodName string
+	MethodSymbol    string
+	InitParams      []string
+	InitLabels      []string
+	MethodParams    []string
+	MethodLabels    []string
+	Result          string
+}
+
 // A Refusal is one declaration the generator emitted nothing for.
 type Refusal struct {
 	// Name is the declaration's base name, or a placeholder when it has
@@ -81,6 +99,8 @@ type Result struct {
 	Files map[string][]byte
 	// Bound lists the emitted bindings, in emission order.
 	Bound []Binding
+	// Receivers lists generated owning resilient-struct wrappers.
+	Receivers []ReceiverBinding
 	// Refused lists every declaration that was considered and declined.
 	Refused []Refusal
 }
@@ -117,8 +137,31 @@ func (g *Generator) Generate() (*Result, error) {
 
 	res := &Result{Files: make(map[string][]byte)}
 	seen := make(map[string]bool)
+	receivers := g.receiverBindings()
 	for i := range g.Decls {
 		d := &g.Decls[i]
+		if d.Scope == swiftinterface.ScopeType {
+			// Members are collected as receiver wrappers below. Keeping
+			// them out of the top-level binding loop prevents a method from
+			// being emitted twice and lets the refusal name say which
+			// receiver shape was declined.
+			key := d.ParentType + "." + d.Name
+			if d.Kind == swiftinterface.KindInit {
+				key = d.ParentType + ".init"
+			}
+			accepted := false
+			for _, receiver := range receivers {
+				if receiver.TypeName == d.ParentType &&
+					(key == receiver.TypeName+".init" || key == receiver.TypeName+"."+receiver.SwiftMethodName) {
+					accepted = true
+					break
+				}
+			}
+			if !accepted {
+				res.Refused = append(res.Refused, Refusal{Name: declName(d), Reason: receiverRefusal(d)})
+			}
+			continue
+		}
 		b, why := g.bind(d)
 		if why != "" {
 			res.Refused = append(res.Refused, Refusal{Name: declName(d), Reason: why})
@@ -134,6 +177,9 @@ func (g *Generator) Generate() (*Result, error) {
 		seen[b.GoName] = true
 		res.Bound = append(res.Bound, b)
 	}
+	for _, receiver := range receivers {
+		res.Receivers = append(res.Receivers, receiver)
+	}
 
 	src, err := g.emitPackage(pkg, res)
 	if err != nil {
@@ -145,8 +191,8 @@ func (g *Generator) Generate() (*Result, error) {
 	// nothing to compare, and a test file that passes over an empty case
 	// list is exactly the thing this replaced: it would report success for
 	// a package that binds nothing at all.
-	if len(res.Bound) > 0 {
-		test, err := g.emitVerify(pkg, res.Bound)
+	if len(res.Bound) > 0 || len(res.Receivers) > 0 {
+		test, err := g.emitVerify(pkg, res.Bound, res.Receivers)
 		if err != nil {
 			return nil, err
 		}
@@ -154,6 +200,32 @@ func (g *Generator) Generate() (*Result, error) {
 	}
 
 	return res, nil
+}
+
+func receiverRefusal(d *swiftinterface.Decl) string {
+	if d.ParentKind != swiftinterface.KindStruct {
+		return "receiver parent is not a resilient struct"
+	}
+	if d.ParentFrozen {
+		return "frozen receiver"
+	}
+	if d.ParentGeneric {
+		return "generic receiver parent"
+	}
+	if d.ParentHasInheritance {
+		return "receiver parent has inheritance or conformance"
+	}
+	if d.Verdict != swiftinterface.VerdictDirect {
+		reason := string(d.Verdict)
+		if d.Reason != "" {
+			reason += ": " + d.Reason
+		}
+		return reason
+	}
+	if d.Kind == swiftinterface.KindInit {
+		return "initializer is ambiguous or unsupported"
+	}
+	return "receiver method is ambiguous or unsupported"
 }
 
 // bind decides whether a declaration can be called, and returns the reason it
@@ -239,6 +311,106 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 	}, ""
 }
 
+func (g *Generator) receiverBindings() []ReceiverBinding {
+	type group struct {
+		inits   []*swiftinterface.Decl
+		methods []*swiftinterface.Decl
+	}
+	groups := make(map[string]*group)
+	for i := range g.Decls {
+		d := &g.Decls[i]
+		if d.Scope != swiftinterface.ScopeType || d.ParentKind != swiftinterface.KindStruct ||
+			d.ParentFrozen || d.ParentGeneric || d.ParentHasInheritance || d.ParentType == "" || d.ScopeName == "" {
+			continue
+		}
+		gr := groups[d.ParentType]
+		if gr == nil {
+			gr = new(group)
+			groups[d.ParentType] = gr
+		}
+		switch d.Kind {
+		case swiftinterface.KindInit:
+			if d.Verdict == swiftinterface.VerdictDirect {
+				gr.inits = append(gr.inits, d)
+			}
+		case swiftinterface.KindFunc:
+			if d.Verdict == swiftinterface.VerdictDirect && !d.IsStatic && !d.IsMutating &&
+				!d.IsThrows && goIdentifier(d.Name) {
+				gr.methods = append(gr.methods, d)
+			}
+		}
+	}
+
+	var out []ReceiverBinding
+	for _, gr := range groups {
+		if len(gr.inits) != 1 || len(gr.methods) != 1 {
+			continue
+		}
+		method := gr.methods[0]
+		init := gr.inits[0]
+		initParams, initLabels, ok := receiverParams(init.Params)
+		if !ok {
+			continue
+		}
+		methodParams, methodLabels, ok := receiverParams(method.Params)
+		if !ok || len(method.Results) != 1 {
+			continue
+		}
+		methodResult, ok := goType(method.Results[0])
+		if !ok {
+			continue
+		}
+		kind := swiftmangle.Struct
+		metadata, err := swiftmangle.MangleMetadataAccessor(g.Module, init.ParentType, kind)
+		if err != nil || g.Probe(metadata) != nil {
+			continue
+		}
+		initializer, err := swiftmangle.MangleInitializer(g.Module, init.ParentType, kind, initLabels, swiftParamTypes(init.Params))
+		if err != nil || g.Probe(initializer) != nil {
+			continue
+		}
+		methodSymbol, err := swiftmangle.MangleFunc(swiftmangle.Func{
+			Module: g.Module, Name: method.Name, Nominal: method.ParentType,
+			NominalKind: kind, Params: swiftParamTypes(method.Params), Labels: methodLabels,
+			Result: method.Results[0],
+		})
+		if err != nil || g.Probe(methodSymbol) != nil {
+			continue
+		}
+		out = append(out, ReceiverBinding{
+			TypeName: init.ParentType, GoName: exportedName(init.ParentType),
+			Metadata: metadata, Initializer: initializer,
+			MethodName: exportedName(method.Name), SwiftMethodName: method.Name, MethodSymbol: methodSymbol,
+			InitParams: initParams, InitLabels: initLabels,
+			MethodParams: methodParams, MethodLabels: methodLabels,
+			Result: methodResult,
+		})
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].GoName < out[j].GoName })
+	return out
+}
+
+func receiverParams(params []swiftinterface.Param) ([]string, []string, bool) {
+	types := make([]string, len(params))
+	labels := make([]string, len(params))
+	for i, p := range params {
+		t, ok := goType(p.Type)
+		if !ok || p.InOut {
+			return nil, nil, false
+		}
+		types[i], labels[i] = t, p.Label
+	}
+	return types, labels, true
+}
+
+func swiftParamTypes(params []swiftinterface.Param) []string {
+	out := make([]string, len(params))
+	for i, p := range params {
+		out[i] = p.Type
+	}
+	return out
+}
+
 // goType maps a Swift type spelling to the Go type a binding uses for it.
 //
 // The map is short on purpose. Int and Bool are the two types that travel in a
@@ -293,18 +465,34 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	fmt.Fprintf(&b, "// panics there rather than at the call site.\n")
 	fmt.Fprintf(&b, "package %s\n\n", pkg)
 
-	b.WriteString("import (\n\t\"fmt\"\n\t\"math\"\n\n\t\"github.com/tmc/swiftgo/swiftcall\"\n)\n\n")
+	b.WriteString("import (\n\t\"fmt\"\n\t\"math\"\n")
+	if len(res.Receivers) > 0 {
+		b.WriteString("\t\"runtime\"\n")
+	}
+	b.WriteString("\n\t\"github.com/tmc/swiftgo/swiftcall\"\n")
+	if len(res.Receivers) > 0 {
+		b.WriteString("\t\"github.com/tmc/swiftgo/swiftruntime\"\n")
+	}
+	b.WriteString(")\n\n")
 
 	fmt.Fprintf(&b, "// libraryPath is the image every symbol below was resolved against at\n")
 	fmt.Fprintf(&b, "// generation time.\n")
 	fmt.Fprintf(&b, "const libraryPath = %q\n\n", g.Library)
 
-	if len(res.Bound) > 0 {
+	if len(res.Bound) > 0 || len(res.Receivers) > 0 {
 		b.WriteString("var (\n")
 		for _, bind := range res.Bound {
 			fmt.Fprintf(&b, "\t%s uintptr\n", symbolVar(bind.GoName))
 		}
+		for _, receiver := range res.Receivers {
+			fmt.Fprintf(&b, "\t%s uintptr\n", symbolVar(receiver.GoName+"Metadata"))
+			fmt.Fprintf(&b, "\t%s uintptr\n", symbolVar(receiver.GoName+"Init"))
+			fmt.Fprintf(&b, "\t%s uintptr\n", symbolVar(receiver.GoName+receiver.MethodName))
+		}
 		b.WriteString(")\n\n")
+	}
+	if len(res.Receivers) > 0 {
+		b.WriteString("var runtimeState *swiftruntime.Runtime\n\n")
 	}
 
 	b.WriteString("func init() {\n")
@@ -312,10 +500,21 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	b.WriteString("\tif err != nil {\n")
 	fmt.Fprintf(&b, "\t\tpanic(fmt.Sprintf(%q, err))\n", pkg+": "+"%v")
 	b.WriteString("\t}\n")
-	if len(res.Bound) > 0 {
+	if len(res.Receivers) > 0 {
+		b.WriteString("\truntimeState, err = swiftruntime.Open()\n")
+		b.WriteString("\tif err != nil {\n")
+		fmt.Fprintf(&b, "\t\tpanic(fmt.Sprintf(%q, err))\n", pkg+": "+"%v")
+		b.WriteString("\t}\n")
+	}
+	if len(res.Bound) > 0 || len(res.Receivers) > 0 {
 		b.WriteString("\tfor _, s := range []struct {\n\t\tname string\n\t\taddr *uintptr\n\t}{\n")
 		for _, bind := range res.Bound {
 			fmt.Fprintf(&b, "\t\t{%q, &%s},\n", bind.Symbol, symbolVar(bind.GoName))
+		}
+		for _, receiver := range res.Receivers {
+			fmt.Fprintf(&b, "\t\t{%q, &%s},\n", receiver.Metadata, symbolVar(receiver.GoName+"Metadata"))
+			fmt.Fprintf(&b, "\t\t{%q, &%s},\n", receiver.Initializer, symbolVar(receiver.GoName+"Init"))
+			fmt.Fprintf(&b, "\t\t{%q, &%s},\n", receiver.MethodSymbol, symbolVar(receiver.GoName+receiver.MethodName))
 		}
 		b.WriteString("\t} {\n")
 		b.WriteString("\t\taddr, err := image.Symbol(s.name)\n")
@@ -331,6 +530,9 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 
 	for _, bind := range res.Bound {
 		g.emitFunc(&b, pkg, bind)
+	}
+	for _, receiver := range res.Receivers {
+		g.emitReceiver(&b, pkg, receiver)
 	}
 
 	if len(res.Refused) > 0 {
@@ -413,6 +615,96 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 	b.WriteString("}\n\n")
 }
 
+func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverBinding) {
+	typeName := receiver.GoName
+	fmt.Fprintf(b, "// %s owns one initialized %s value. It is not safe for concurrent use.\n", typeName, receiver.TypeName)
+	fmt.Fprintf(b, "type %s struct {\n\tvalue *swiftruntime.ManagedValue\n}\n\n", typeName)
+
+	fmt.Fprintf(b, "// New%s constructs an owning %s value.\n", typeName, receiver.TypeName)
+	fmt.Fprintf(b, "func New%s(", typeName)
+	for i, typ := range receiver.InitParams {
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		fmt.Fprintf(b, "a%d %s", i, typ)
+	}
+	b.WriteString(") (*")
+	b.WriteString(typeName)
+	b.WriteString(", error) {\n")
+	fmt.Fprintf(b, "\tmeta, err := swiftcall.Invoke(%s, 0, 0, nil)\n", symbolVar(typeName+"Metadata"))
+	b.WriteString("\tif err != nil { return nil, err }\n")
+	b.WriteString("\ttyp, err := runtimeState.TypeFromPointer(meta.R1)\n")
+	b.WriteString("\tif err != nil { return nil, err }\n")
+	b.WriteString("\tvalue, err := swiftruntime.NewManagedValue(typ)\n")
+	b.WriteString("\tif err != nil { return nil, err }\n")
+	b.WriteString("\targs := make([]swiftcall.Arg, 0, ")
+	fmt.Fprintf(b, "%d", len(receiver.InitParams))
+	b.WriteString(")\n")
+	emitReceiverArgs(b, receiver.InitParams, "a")
+	fmt.Fprintf(b, "\t_, err = swiftcall.Invoke(%s, meta.R1, uintptr(value.Pointer()), args)\n", symbolVar(typeName+"Init"))
+	b.WriteString("\tif err != nil { value.Discard(); return nil, err }\n")
+	b.WriteString("\tvalue.SetInitialized()\n")
+	fmt.Fprintf(b, "\treturn &%s{value: value}, nil\n}\n\n", typeName)
+
+	fmt.Fprintf(b, "// %s calls %s.%s on the owned receiver.\n", receiver.MethodName, receiver.TypeName, receiver.MethodName)
+	fmt.Fprintf(b, "func (v *%s) %s(", typeName, receiver.MethodName)
+	for i, typ := range receiver.MethodParams {
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		fmt.Fprintf(b, "a%d %s", i, typ)
+	}
+	fmt.Fprintf(b, ") (%s, error) {\n", receiver.Result)
+	fmt.Fprintf(b, "\tif v == nil || v.value == nil { return %s, fmt.Errorf(%q) }\n", zeroValue(receiver.Result), typeName+": closed receiver")
+	b.WriteString("\targs := make([]swiftcall.Arg, 0, ")
+	fmt.Fprintf(b, "%d", len(receiver.MethodParams))
+	b.WriteString(")\n")
+	emitReceiverArgs(b, receiver.MethodParams, "a")
+	fmt.Fprintf(b, "\tresult, err := swiftcall.Invoke(%s, uintptr(v.value.Pointer()), 0, args)\n", symbolVar(typeName+receiver.MethodName))
+	b.WriteString("\truntime.KeepAlive(v)\n")
+	fmt.Fprintf(b, "\tif err != nil { return %s, err }\n", zeroValue(receiver.Result))
+	fmt.Fprintf(b, "\treturn %s, nil\n}\n\n", receiverResult("result", receiver.Result))
+
+	fmt.Fprintf(b, "// Close destroys the initialized %s value. It is idempotent.\n", receiver.TypeName)
+	fmt.Fprintf(b, "func (v *%s) Close() error {\n", typeName)
+	b.WriteString("\tif v == nil || v.value == nil { return nil }\n")
+	b.WriteString("\terr := v.value.Destroy()\n\tv.value = nil\n\treturn err\n}\n\n")
+}
+
+func emitReceiverArgs(b *bytes.Buffer, params []string, prefix string) {
+	for i, typ := range params {
+		name := fmt.Sprintf("%s%d", prefix, i)
+		switch typ {
+		case "int":
+			fmt.Fprintf(b, "\targs = append(args, swiftcall.Int(uintptr(%s)))\n", name)
+		case "bool":
+			fmt.Fprintf(b, "\tif %s { args = append(args, swiftcall.Int(1)) } else { args = append(args, swiftcall.Int(0)) }\n", name)
+		case "float64":
+			fmt.Fprintf(b, "\targs = append(args, swiftcall.Float(math.Float64bits(%s)))\n", name)
+		}
+	}
+}
+
+func zeroValue(typ string) string {
+	if typ == "float64" {
+		return "0"
+	}
+	return "0"
+}
+
+func receiverResult(name, typ string) string {
+	switch typ {
+	case "int":
+		return "int(" + name + ".R1)"
+	case "bool":
+		return name + ".R1&1 != 0"
+	case "float64":
+		return "math.Float64frombits(uint64(" + name + ".F[0][0]))"
+	default:
+		return "0"
+	}
+}
+
 // paramNames returns Go parameter names a, b, c ... for a parameter list.
 // Swift parameter names are not used: they are frequently Go keywords, and a
 // positional name cannot collide with anything the generator emits.
@@ -434,7 +726,7 @@ func paramNames(n int) []string {
 // The generated test holds no expected values of its own. The expectation is
 // what Swift prints, so a binding and its test cannot agree with each other
 // while both being wrong about the ABI.
-func (g *Generator) emitVerify(pkg string, bound []Binding) ([]byte, error) {
+func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []ReceiverBinding) ([]byte, error) {
 	var b bytes.Buffer
 	fmt.Fprintf(&b, "// Code generated by swiftgen. DO NOT EDIT.\n\n")
 	fmt.Fprintf(&b, "package %s\n\n", pkg)
@@ -464,13 +756,133 @@ func (g *Generator) emitVerify(pkg string, bound []Binding) ([]byte, error) {
 			fmt.Fprintf(&b, "\t\t},\n")
 		}
 	}
+	for _, receiver := range receivers {
+		for row := 0; row < sampleRows; row++ {
+			swiftArgs := receiverSwiftArgs(receiver, row)
+			fmt.Fprintf(&b, "\t\t{\n")
+			fmt.Fprintf(&b, "\t\t\tName: %q,\n", fmt.Sprintf("%s/%d", receiver.TypeName, row))
+			fmt.Fprintf(&b, "\t\t\tSwift: %q,\n", receiver.TypeName+"("+swiftArgs+")."+receiver.SwiftMethodName+"("+receiverMethodSwiftArgs(receiver, row)+")")
+			fmt.Fprintf(&b, "\t\t\tGo: func() string { return verify%s(%s) },\n", receiver.GoName, receiverGoArgs(receiver, row))
+			fmt.Fprintf(&b, "\t\t},\n")
+		}
+	}
 	b.WriteString("\t})\n}\n")
+	for _, receiver := range receivers {
+		fmt.Fprintf(&b, "\nfunc verify%s(", receiver.GoName)
+		first := true
+		for i, typ := range receiver.InitParams {
+			if !first {
+				b.WriteString(", ")
+			}
+			first = false
+			fmt.Fprintf(&b, "init%d %s", i, typ)
+		}
+		for i, typ := range receiver.MethodParams {
+			if !first {
+				b.WriteString(", ")
+			}
+			first = false
+			fmt.Fprintf(&b, "method%d %s", i, typ)
+		}
+		b.WriteString(") string {\n")
+		fmt.Fprintf(&b, "\tv, err := New%s(", receiver.GoName)
+		for i := range receiver.InitParams {
+			if i > 0 {
+				b.WriteString(", ")
+			}
+			fmt.Fprintf(&b, "init%d", i)
+		}
+		b.WriteString(")\n\tif err != nil { panic(err) }\n")
+		fmt.Fprintf(&b, "\tgot, err := v.%s(", receiver.MethodName)
+		for i := range receiver.MethodParams {
+			if i > 0 {
+				b.WriteString(", ")
+			}
+			fmt.Fprintf(&b, "method%d", i)
+		}
+		b.WriteString(")\n\tif err != nil { panic(err) }\n")
+		b.WriteString("\tif err := v.Close(); err != nil { panic(err) }\n")
+		b.WriteString("\treturn fmt.Sprint(got)\n}\n")
+	}
+	if len(receivers) > 0 {
+		b.WriteString(`
+func TestReceiverLifetime(t *testing.T) {
+	v, err := NewAccS1(7)
+	if err != nil { t.Fatal(err) }
+	if _, err := v.Weighted(3); err != nil { t.Fatal(err) }
+	if err := v.Close(); err != nil { t.Fatal(err) }
+	if _, err := v.Weighted(3); err == nil { t.Fatal("call after Close returned no error") }
+	if err := v.Close(); err != nil { t.Fatal(err) }
+}
+`)
+	}
 
 	src, err := format.Source(b.Bytes())
 	if err != nil {
 		return nil, fmt.Errorf("format generated test for %s: %w", pkg, err)
 	}
 	return src, nil
+}
+
+func receiverSwiftArgs(receiver ReceiverBinding, row int) string {
+	var out []string
+	for i, label := range receiver.InitLabels {
+		lit := receiverSampleSwift(receiver.InitParams[i], row, i)
+		if label != "" {
+			lit = label + ": " + lit
+		}
+		out = append(out, lit)
+	}
+	return strings.Join(out, ", ")
+}
+
+func receiverMethodSwiftArgs(receiver ReceiverBinding, row int) string {
+	var out []string
+	for i, label := range receiver.MethodLabels {
+		lit := receiverSampleSwift(receiver.MethodParams[i], row, i+len(receiver.InitParams))
+		if label != "" {
+			lit = label + ": " + lit
+		}
+		out = append(out, lit)
+	}
+	return strings.Join(out, ", ")
+}
+
+func receiverGoArgs(receiver ReceiverBinding, row int) string {
+	var out []string
+	for i, typ := range receiver.InitParams {
+		out = append(out, receiverSampleGo(typ, row, i))
+	}
+	for i, typ := range receiver.MethodParams {
+		out = append(out, receiverSampleGo(typ, row, i+len(receiver.InitParams)))
+	}
+	return strings.Join(out, ", ")
+}
+
+func receiverSampleSwift(typ string, row, i int) string {
+	switch typ {
+	case "int":
+		return strconv.Itoa(sampleInt(row, i))
+	case "bool":
+		return strconv.FormatBool(sampleBool(row, i))
+	case "float64":
+		return sampleFloat(row, i)
+	default:
+		return "0"
+	}
+}
+
+func receiverSampleGo(typ string, row, i int) string {
+	switch typ {
+	case "int":
+		return strconv.Itoa(sampleInt(row, i))
+	case "bool":
+		return strconv.FormatBool(sampleBool(row, i))
+	case "float64":
+		return sampleGoFloat(row, i)
+	default:
+		return "0"
+	}
 }
 
 // sampleArgs renders one argument row twice: as Swift spells the call, with

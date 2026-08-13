@@ -135,3 +135,28 @@ mutation test reads the generated file back from disk before running it. [PROVED
 The first G1 implementation was therefore incomplete against the approved
 spilled-`Double` clause; this entry records the implementation and its two
 stack-slot witnesses rather than relabeling the earlier 12/223 run.
+
+## G2 resilient receiver resolution
+
+G2 now has an owning generated surface for the two measured resilient receiver
+shapes: `NewAccS1`/`AccS1.Weighted` and `NewAccS5`/`AccS5.Weighted`, each with
+idempotent `Close`. The generated type owns `swiftruntime.ManagedValue`, is
+documented as not safe for concurrent use, resolves complete metadata, calls
+the indirect initializer with metadata in `x20` and storage in `x8`, marks the
+value initialized only after success, discards failed constructions, and calls
+the method with the storage address in `x20`. [READ:
+`swiftgen/swiftgen.go:58-87,560-650`; PROVED by generated differential]
+
+The fixture census is countable at 17/225: 13 top-level bindings, four
+receiver declarations (two initializers and two methods), and all remaining
+declarations represented by named refusals. The generated Swift differential
+exercises both one-word and five-word receivers. Mutations of the receiver
+address, initializer result pointer, and post-close guard each make the
+generated suite RED; each mutation asserts and rereads its on-disk anchor.
+[PROVED: `swiftgen/swiftgen_darwin_test.go:178-200,288-355`]
+
+Parent eligibility is fail-closed: frozen, generic, conforming/inheriting,
+class, enum, extension, and ambiguous-initializer members receive stable named
+refusals rather than disappearing from the census. [READ:
+`swiftinterface/swiftinterface.go:103-125,410-475,610-635`; PROVED by fixture
+and `TestReceiverRefusesAmbiguousInitializers`]
