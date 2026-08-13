@@ -160,9 +160,14 @@ func hostShow(raw uintptr) bool {
 		return false
 	}
 	app := msgSend(getClass("NSApplication"), sel("sharedApplication"))
-	msgSend(app, sel("setActivationPolicy:"), uintptr(0))
+	// Accessory rather than Regular. Show puts a window on screen; it does
+	// not entitle a library to take the caller's Dock icon or pull the
+	// foreground away from whatever the user is doing. Show is documented
+	// not to make its window key, and this keeps that true of the
+	// application as well.
+	msgSend(app, sel("setActivationPolicy:"), uintptr(1))
 	msgSend(app, sel("finishLaunching"))
-	msgSend(raw, sel("orderFront:"), uintptr(0))
+	msgSend(raw, sel("orderFrontRegardless"))
 
 	mainRunLoop := msgSend(getClass("NSRunLoop"), sel("mainRunLoop"))
 	date := dateWithTimeIntervalFn(getClass("NSDate"), sel("dateWithTimeIntervalSinceNow:"), 0.1)
@@ -183,11 +188,14 @@ func hostShowForTest(raw uintptr) bool {
 		return false
 	}
 	app := msgSend(getClass("NSApplication"), sel("sharedApplication"))
-	msgSend(app, sel("setActivationPolicy:"), uintptr(0))
+	// Accessory, not Regular: the window must be on screen with a valid
+	// window number for hit testing, but the process must not take the
+	// Dock icon or the foreground. Synthetic presses reach the view
+	// through sendEvent: below, which does not consult the key window or
+	// the active application, so nothing here needs focus.
+	msgSend(app, sel("setActivationPolicy:"), uintptr(1))
 	msgSend(app, sel("finishLaunching"))
-	msgSend(app, sel("activateIgnoringOtherApps:"), uintptr(1))
-	msgSend(raw, sel("makeKeyAndOrderFront:"), uintptr(0))
-	msgSend(raw, sel("makeKeyWindow"))
+	msgSend(raw, sel("orderFrontRegardless"))
 
 	mainRunLoop := msgSend(getClass("NSRunLoop"), sel("mainRunLoop"))
 	date := dateWithTimeIntervalFn(getClass("NSDate"), sel("dateWithTimeIntervalSinceNow:"), 0.3)
