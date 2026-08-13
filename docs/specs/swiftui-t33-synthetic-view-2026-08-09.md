@@ -24,14 +24,14 @@ On some address layouts, constructing that record stops earlier: the stable
 heap allocation lies outside the signed 32-bit range of a compiled descriptor
 or witness target. That failure is explicit:
 
-```
+```text
 swiftgo T33 heap-relative range wall
 ```
 
 When the relative layout fits and registration returns, the precise observed
 failure is instead:
 
-```
+```text
 swiftgo T33 heap record not discoverable
 ```
 

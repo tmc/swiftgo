@@ -1,4 +1,4 @@
-# T22 — Binding<Int> construction
+# T22 — `Binding<Int>` construction
 
 ## Verdict
 

@@ -1,13 +1,17 @@
 # swiftgo × SwiftUI: the next deep work
 
+> **Historical work spec.** This file records the SwiftUI experiment sequence.
+> Use [`docs/specs/completion.md`](specs/completion.md) for current product
+> status and remaining release gates.
+
 Work spec. Written 2026-08-07 after E0–E6; §0 refreshed 2026-08-09 at `19441f6`
 after T13–T25. Read `docs/NEXT.md` first for project doctrine,
 `docs/swiftui-feasibility.md` for the experiment frame, and
 `docs/ffi-memory-debugging.md` before instrumenting anything.
 
-§0 is the current state. The T1–T9 task sections below are the original 08-07
-spec, annotated where later work superseded them; where the two disagree, §0
-wins.
+§0 is the state recorded by the 2026-08-09 refresh. The T1–T9 task sections
+below are the original 08-07 spec, annotated where work at that time superseded
+them. Neither section overrides the current roadmap linked above.
 
 This document is ordered. T1 is worth more than T2–T6 combined; do not start
 T3 before T1 has an answer, because a negative T1 changes what T3 is for.
@@ -184,12 +188,12 @@ E5 proved a single-child `VStack<AnyView>`. That did not exercise
 `@ViewBuilder` at all: with one child `buildBlock` is the identity function,
 and Go supplied its output. Multi-child is a different type problem.
 
-```
+```text
 1 child   → VStack<AnyView>                        proven
 2 children → VStack<TupleView<(AnyView, AnyView)>>  unproven
 ```
 
-### The question, precisely
+### T1 question, precisely
 
 Can Go construct `TupleView<(AnyView, AnyView)>` — obtain its metadata, build
 an instance, obtain its `View` witness — and pass it as the content of a
@@ -199,7 +203,7 @@ It is plausible because Go erases every child to `AnyView`, so the tuple is
 homogeneous and its mangled name should be expressible. Plausible is where E3
 sat before it took four rounds.
 
-### Steps
+### T1 steps
 
 1. **Name the type.** Resolve metadata for `TupleView<(AnyView, AnyView)>` via
    `TypeByMangledName`. Getting the tuple mangling right is most of the work;
@@ -360,7 +364,7 @@ lowers to `_ConditionalContent<TrueBody, FalseBody>` — `buildEither(first:)`
 and `buildEither(second:)`. It is a distinct generic type from `TupleView` and
 nothing about T1's result carries over except the method.
 
-### The question, precisely
+### T7 question, precisely
 
 Can Go resolve `_ConditionalContent<AnyView, AnyView>` metadata, build an
 instance holding either branch, obtain its `View` witness, and render it as a
@@ -370,7 +374,7 @@ Because Go erases both branches to `AnyView`, the type should be
 `_ConditionalContent<AnyView, AnyView>` in every case, which is one metadata
 lookup rather than a family. That is the reason to expect this to work.
 
-### Steps
+### T7 steps
 
 1. Resolve `_ConditionalContent<AnyView, AnyView>` metadata. Confirm the
    mangled string against `swiftc` output for a compiled `if/else` view, not
@@ -441,7 +445,7 @@ requires, and produce a rendered list matching the bridge?
 `swiftarray` already builds Swift `Array`s that Swift itself validates, so the
 collection half has groundwork. The conformance half does not.
 
-### Steps
+### T8 steps
 
 1. Determine `ForEach`'s exported initializers and which ones avoid a
    `@ViewBuilder` content closure over a generic element.

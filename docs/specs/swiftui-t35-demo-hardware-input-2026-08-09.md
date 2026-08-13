@@ -27,7 +27,7 @@ to be one and the PNG snapshot to differ. It closes the host twice before
 The Add entry action is deliberately routed to reset after recording that the
 action was reached. The child must fail at its own count assertion with:
 
-```
+```text
 swiftuicounter wrong-button mutation active: count = 0, want 1
 ```
 

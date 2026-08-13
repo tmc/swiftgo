@@ -1,5 +1,11 @@
 # S0 lifetime discriminator
 
+> **Status correction.** The first experiment proved that the old tagged crash
+> came from the harness shutdown path and did not justify S1, but it left three
+> gaps. Commit `46fe7c7` closed them with ordered-marker validation, a true
+> unhosted target view, and a 200-turn visible-host arm. The current gate is
+> tracked in [`completion.md`](completion.md).
+
 This report records the S0 experiment from `completion-2026-08-13.md` at
 `8b3c2b5`. The existing tagged failures are not sufficient evidence for an S1
 production lifetime redesign: they run `NSApplication.run` around the test
@@ -70,7 +76,35 @@ tagged package gate:
 
     go test -count=1 -tags swiftuioracle ./swiftui/
 
-Observed result: PASS, 151.438s. Restoring the outer AppKit pump reproduces the
-post-`PASS` crash; retaining the old deferred host policy reproduces the
-visible-host registration failure. Those mutations are the RED evidence for
-the harness and policy changes.
+Observed result: PASS, 151.438s. Restoring the old `TestMain` outer-pump and
+exit-from-callback arrangement reproduces the post-`PASS` crash; retaining the
+old deferred host policy reproduces the visible-host registration failure.
+Those mutations are the RED evidence for the harness and policy changes.
+
+## S0 completion
+
+Commit `46fe7c7` replaces the four-arm discriminator with five isolated arms:
+control, unhosted-view close, visible-host close, visible-host close followed by
+200 run-loop turns, and `Run` cleanup. Each arm runs in 20 child processes. The
+parent accepts only the exact ordered marker sequence for that arm, with no
+missing, duplicate, or out-of-order known marker. [READ:
+`example/swiftuicounter/lifetime_darwin_arm64_test.go:29-92,101-184`]
+
+Dropping the second-turn marker makes the marker validator reject the child.
+Nesting production `Run` inside an outer AppKit pump now survives and returns
+the final marker; this separates the outer pump alone from the historical
+`TestMain` exit-from-callback shutdown failure. [READ:
+`example/swiftuicounter/lifetime_darwin_arm64_test.go:47-59,94-99,186-202`]
+
+```text
+$ go test -count=1 -tags swiftuioracle ./example/swiftuicounter
+ok  github.com/tmc/swiftgo/example/swiftuicounter  74.165s
+```
+
+[PROVED: command run on 2026-08-13 at `46fe7c7`]
+
+S0 is complete. Its result withdraws S1: no production close-during-pump
+failure was reproduced, including after 200 turns, and production and oracle
+builds use the same eager `Close` paths. [READ:
+`swiftui/host_darwin_arm64.go:409-433`;
+`swiftui/swiftui_darwin_arm64.go:545-554`; INFERRED: S1 verdict]

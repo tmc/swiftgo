@@ -1,5 +1,10 @@
 # swiftgo — direct Go bindings for Swift frameworks
 
+This document defines the enduring ABI and evidence rules. Sections that
+describe implementation status are snapshots, not the current roadmap. See
+[`completion.md`](completion.md) for landed milestones, current censuses, and
+ordered work.
+
 Status: draft.
 Target: macOS arm64 measured; amd64 unmeasured.
 
@@ -95,20 +100,22 @@ Swift.
 
 ## 4. Architecture
 
-Six packages, each with one concern. Lower layers never import higher ones.
+Each package has one concern. The current dependency direction is:
 
-    cmd/swiftgo            command: inspect, gen, verify
-      swiftgen             declarations to Go source
-        swiftinterface     interface files to declarations
-        swiftmangle        declarations to and from mangled symbols
-        swiftcall          call shapes and the ABI trampolines
-          swiftruntime     metadata, value witness tables, demangling
+    cmd/swiftgo -> swiftgen
+    swiftgen -> swiftinterface, swiftmangle, swiftcall
+    swiftmangle -> swiftruntime
+    swiftruntime -> swiftcall
+
+`swiftcall` is the ABI carrier. `swiftruntime` builds metadata and ownership on
+that carrier. `swiftinterface`, `swiftmangle`, and `swiftgen` remain in this
+repository because a generator eligibility change is not complete until its
+runtime convention and differential mutation land with it.
 
 ### 4.1 swiftruntime
 
 Binds the Swift core library through the loader and exposes the runtime's own
-introspection. An implementation of the metadata half exists in a sibling
-project and should be moved here and extended.
+introspection and value ownership. The implementation lives in this package.
 
 Existing surface: open the core library; look up type metadata by mangled name
 or by symbol; look up a protocol descriptor; test conformance; demangle a
@@ -291,14 +298,12 @@ module. Gen resolves every candidate symbol against that library before
 emitting anything for it, so the command cannot be run without the image the
 bindings will call.
 
-What generation emits today is narrower than the verdict list below. A
-declaration is bound only when it is a top-level function returning a value,
-with at most seven parameters, whose parameters and result are all Swift.Int or
-Swift.Bool, and whose symbol resolves. Everything else, including every
-declaration whose verdict is direct but whose shape is outside that set, is
-refused and recorded as a comment in the generated source. Against the system
-CryptoKit and CoreML frameworks the current generator binds nothing at all: 479
-and 383 declarations respectively, all refused.
+Generation remains narrower than the verdict list below, but it is no longer
+limited to top-level `Int` and `Bool` functions. Measured slices include scalar
+`Double`, word-exact spilled `Double`, owning resilient-struct methods, and
+selected property accessors. The exact current surface and census belong in
+[`completion.md`](completion.md), because they change when a milestone lands.
+Everything outside the measured slices is refused and recorded with a reason.
 
 A function returning Void is refused too, although it is callable. Nothing it
 returns can be compared against Swift, and the generator emits no binding it
@@ -589,13 +594,15 @@ metadata and witness tables as trailing arguments and swiftruntime can produce
 both, but a subsystem of its own. Exported specializations are a separate case
 and are in scope; see Generics.
 
-SwiftUI: result builders, opaque result types and generic view modifiers put
-nearly all of it behind the two items above. A shim generator is the right tool
-for SwiftUI, and it is a different project.
+General generated SwiftUI bindings remain out of scope: result builders, opaque
+result types, and generic view modifiers require mechanisms the generator does
+not claim. The hand-written `swiftui` package in this repository is a separately
+gated direct-call product and uses no compiled Swift shim on the call path.
 
 Concurrency: requires a task context and an executor. See Concurrency.
 
-Stack arguments: measured and refused, not overlooked. See ABI shapes.
+Stack arguments: the word-exact spilled `Double` slice is measured and bound.
+Other stack shapes remain refused. See ABI shapes and the current roadmap.
 
 ## 13. Provenance
 

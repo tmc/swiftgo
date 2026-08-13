@@ -27,7 +27,7 @@ the objects under test were on.
 
 ## 1. The model: two heaps, four hazards
 
-```
+```text
    Go heap                          system malloc heap
    ────────                         ──────────────────
    Go objects                       swift_allocObject / malloc / new
@@ -90,7 +90,7 @@ These are the ones with a bearing on FFI.
 **`GODEBUG=cgocheck=2` no longer exists.** Setting it aborts at startup
 **[READ: `runtime/runtime1.go:554-555`]**:
 
-```
+```text
 throw("cgocheck > 1 mode is no longer supported at runtime. Use GOEXPERIMENT=cgocheck2 at build time instead.")
 ```
 

@@ -52,7 +52,7 @@ both conformed to by `SwiftwitnessxImpl`, built with
 `nm -gm` reports both kinds of symbol as `external`, in
 `(__TEXT,__constg_swiftt)` **[PROVED]**:
 
-```
+```text
 0000000000007d74  external  protocol requirements base descriptor for swiftfixture.SwiftwitnessxThree
 0000000000007d7c  external  method descriptor for swiftfixture.SwiftwitnessxThree.first() -> Swift.Int
 0000000000007d84  external  method descriptor for swiftfixture.SwiftwitnessxThree.second() -> Swift.Int

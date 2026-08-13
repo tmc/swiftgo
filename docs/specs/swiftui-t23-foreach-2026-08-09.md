@@ -1,4 +1,4 @@
-# T23 — ForEach over Range<Int>
+# T23 — `ForEach` over `Range<Int>`
 
 ## Verdict
 

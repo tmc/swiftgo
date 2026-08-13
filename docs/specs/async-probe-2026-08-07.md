@@ -60,7 +60,7 @@ Swift 5.5 three-register arrangement; the checkout is a shallow graft.)
 
 **[PROVED]** Disassembly of my compiled `plainAsync`:
 
-```
+```text
 _$s8probelib10plainAsyncyS2iYaF:
   str x0, [x22, #0x20]     ; arg spilled into the context
   mov x8, x22
@@ -108,7 +108,7 @@ linkage inherited from the function at `Linking.cpp:998-1006`.
 
 **[PROVED]** I compiled a library-evolution dylib and read its symbol table:
 
-```
+```text
 0x2ae0 S _$s8probelib10plainAsyncyS2iYaFTu        (public async func)
 0x2ae8 S _$s8probelib13throwingAsyncyS2iYaKFTu    (throwing)
 0x2b70 S _$s8probelib3ObjC5fetchyS2iYaFTjTu       (class method: dispatch thunk + Tu)
@@ -117,7 +117,7 @@ linkage inherited from the function at `Linking.cpp:998-1006`.
 `S` = exported absolute/data symbol. **[PROVED]** at runtime the AFP's relative pointer
 resolves exactly to the plain function symbol, and `ExpectedContextSize == 48`:
 
-```
+```text
 AFP.Function=0x1001bce68 (direct=0x1001bce68 match=1)  ExpectedContextSize=48
 ```
 
@@ -161,7 +161,7 @@ I hand-built a 48-byte context (`Parent = NULL`, `ResumeParent = my funclet`), p
 argument in `x0` and the context in `x22`, and branched to `plainAsync`. It **crashes**,
 and the crash is diagnostic:
 
-```
+```text
 EXC_BAD_ACCESS (address=0x23)
 libswift_Concurrency.dylib`swift::AsyncTask::getPreferredTaskExecutor(bool)
 ->  ldrb w8, [x0, #0x23]
@@ -193,7 +193,7 @@ From a plain C program on a **`pthread_create`d thread**, with `flags = 1<<12`
 (`Task_EnqueueJob`, `include/swift/ABI/TaskOptions.h`) and
 `futureResultType = dlsym($sSiN)`:
 
-```
+```text
 [c] thread 0x16b98b000 creating task
 [c] task=0x104ca4b20 ctx=0x104ca4c10
   [swift] hello() ran, thread=<NSThread: 0x104ca6640>{number = 2}
@@ -225,7 +225,7 @@ it (where a current task now exists) allocate the callee context with
 `ResumeParent` = our own resume funclet, load the argument into `x0`, put the callee
 context in `x22`, and branch to `AFP.Function`.
 
-```
+```text
 callee=0x1046eceb8 size=48 arg=41
 task=0x104a4caa0
   [resume] callee returned 42 (want 42)
@@ -309,7 +309,7 @@ collide with Go's Darwin TLS usage.
 subclass, the compiler does emit an ObjC completion-handler entry point — the selector
 `fetch:completionHandler:` exists in the class's method list, backed by:
 
-```
+```text
 0x1364 t _$s8probelib3ObjC5fetchyS2iYaFTo
 ```
 
@@ -349,7 +349,7 @@ closures.
 
 The shape that works, from the proof:
 
-```
+```text
 Go                          swiftcall (asm)                 Swift runtime
 --                          ---------------                 -------------
 Call(afpSym, args, done) →  build closure struct

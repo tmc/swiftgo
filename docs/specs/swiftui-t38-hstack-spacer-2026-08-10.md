@@ -8,7 +8,7 @@
 `HStack` nominal type descriptor, the static `VerticalAlignment.center`
 getter, and
 
-```
+```text
 SwiftUI.HStack.init(alignment: SwiftUI.VerticalAlignment,
     spacing: CoreGraphics.CGFloat?, content: () -> A) -> SwiftUI.HStack<A>
 ```
@@ -18,7 +18,7 @@ All three are exported by `SwiftUICore.tbd`. The implementations now share one
 
 `Spacer` calls the exported
 
-```
+```text
 SwiftUI.Spacer.init(minLength: CoreGraphics.CGFloat?) -> SwiftUI.Spacer
 ```
 

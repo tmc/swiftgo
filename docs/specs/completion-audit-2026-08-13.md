@@ -1,8 +1,12 @@
 # Completion audit
 
-This audit follows `docs/specs/completion-2026-08-13.md` after commit
-`d4986cc`. The completion spec itself remains an untracked user-owned input
-and is not rewritten.
+> **Chronological evidence log.** Sections describe the state when each audit
+> was run and therefore contradict later sections after milestones landed.
+> Current status and ordering live in [`completion.md`](completion.md). Do not
+> read the first matching status statement here as the latest one.
+
+This audit began against `docs/specs/completion-2026-08-13.md` after commit
+`d4986cc`. That specification was later committed and marked historical.
 
 ## SwiftUI lifetime result
 
@@ -31,7 +35,7 @@ named oracle/mutation tests, and consumer artifact checks. Trampoline constant
 mutation results remain in the existing append-only reports; no survivor was
 reclassified here.
 
-## Remaining spec scope
+## Historical checkpoint before G1
 
 This is a release-gate audit, not a claim that every proposed completion
 milestone is implemented. The generator milestones G1 scalar `Double`, G2
@@ -206,3 +210,31 @@ Deleting the generated `runtimeState.Release(v.object)` call was applied to
 the generated file, reread from disk, and made the generated suite RED. The
 class release lifetime tooth is therefore PROVED. [PROVED:
 `swiftgen/swiftgen.go` and `swiftgen/swiftgen_darwin_test.go`]
+
+## G3 census correction
+
+A fresh one-off generator audit compiled `internal/fixture/fixture.swift` with
+the same library-evolution flags as `TestGenerateFixture`, parsed the emitted
+interface, ran `Generator.Generate`, and applied the receiver-declaration count
+used by the test. [READ: `swiftgen/swiftgen_darwin_test.go:50-95,188-198`]
+
+```text
+bound=14 receiver-decls=45 accepted=59 refused=168 total=227
+```
+
+[PROVED: live run on 2026-08-13 at `4cce929`]
+
+This is not yet a publishable 59/227 census. A receiver with no generated
+method has an empty `SwiftMethodName`. Both generation and the census test
+compare a declaration name with that empty string, so the nameless
+`AccClass.deinit` is credited as an accepted receiver declaration instead of
+appearing once as a named deinitializer refusal. [READ:
+`swiftgen/swiftgen.go:153-175`; `swiftgen/swiftgen_darwin_test.go:188-198`]
+The current refusal test also does not pin the G3 static, coroutine, addressor,
+non-final-class, extension, and unsupported-type boundaries named by the
+milestone. [READ: `swiftgen/swiftgen_darwin_test.go:215-278`]
+
+G3 therefore remains partial until empty method names cannot match members,
+the full accepted receiver/member set and every excluded-shape reason are
+pinned, and a corrected census accounts for every declaration exactly once.
+[INFERRED: completion gate]

@@ -50,7 +50,7 @@ gate's semantic-control requirement.
 
 ## Reproduction
 
-```
+```text
 go test -count=1 -tags=swiftuioracle \
   -run '^(TestOpacity|TestOffset|TestBold|TestItalic|TestScale|TestRotate|TestFrame|TestPadding|TestShadow|TestForeground)' \
   ./swiftui

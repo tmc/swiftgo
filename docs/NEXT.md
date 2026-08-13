@@ -1,5 +1,10 @@
 # swiftgo: next steps
 
+> **Historical handoff.** This file records the state at `810452a`; its “next”
+> sections are not the current roadmap. Use
+> [`docs/specs/completion.md`](specs/completion.md) for current status and
+> ordering. Retain this file for the measurements and reasoning it records.
+
 Handoff document. Written 2026-08-07 at `810452a`. If HEAD has moved a long way
 past that, treat the state section as a claim to re-verify rather than a fact.
 

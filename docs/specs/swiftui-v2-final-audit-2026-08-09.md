@@ -60,7 +60,7 @@ That does not supply foreign-to-Go reentry: the cgo-free link graph has no
 
 The final run used:
 
-```
+```text
 go generate ./swiftui
 go test -count=1 ./...
 go test -count=1 -tags=swiftuioracle ./swiftui ./internal/swiftuiprobe

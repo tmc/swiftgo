@@ -24,7 +24,7 @@ test ran. The original assembly and export file were copied before testing to
 restored with a source edit, never with `git checkout --`. Binding and Button
 deallocation mutations were run with:
 
-```
+```text
 MallocScribble=1 MallocPreScribble=1 MallocErrorAbort=1 go test -count=1 -tags swiftuioracle -run ... ./swiftui/
 ```
 

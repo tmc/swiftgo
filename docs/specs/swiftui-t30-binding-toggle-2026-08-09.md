@@ -1,4 +1,4 @@
-# T30 — Binding<Bool> and Toggle input
+# T30 — `Binding<Bool>` and Toggle input
 
 ## Verdict
 
@@ -23,7 +23,7 @@ render.
 `TestToggleMutation` deliberately supplies a second binding while the oracle
 expects the first to change. Its child process must print:
 
-```
+```text
 swiftgo v2 Toggle swapped-binding mutation active
 ```
 

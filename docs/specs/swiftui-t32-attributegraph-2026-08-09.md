@@ -11,7 +11,7 @@ slice. At runtime on arm64, `dlopen` succeeds and the exported Swift metadata
 accessor `$s14AttributeGraph0A0VMa` resolves, proving that this is not a bad
 framework path or an empty shared-cache image. These C symbols do not resolve:
 
-```
+```text
 _AGGraphGetCurrent
 _AGGraphGetContext
 _AGGraphInvalidateAllValues

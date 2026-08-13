@@ -21,7 +21,7 @@ symlinks to those base SDKs, so they do not add independent observations.
 Each `yes` is an exact string match in
 `System/Library/Frameworks/SwiftUICore.framework/SwiftUICore.tbd` for:
 
-```
+```text
 $s7SwiftUI7BindingV3get3setACyxGxyc_yxctcfC
 $s7SwiftUI7BindingV12wrappedValuexvg
 $s7SwiftUI7BindingV12wrappedValuexvs

@@ -28,7 +28,7 @@ alone.
 
 Measured in `SwiftUICore.tbd` (MacOSX26.sdk), demangled **[PROVED]**:
 
-```
+```text
 SwiftUI.AnyView.init<A where A: SwiftUI.View>(A) -> SwiftUI.AnyView
 SwiftUI.EmptyView.init() -> SwiftUI.EmptyView
 SwiftUI.Text.init(verbatim: Swift.String) -> SwiftUI.Text

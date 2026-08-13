@@ -74,7 +74,7 @@ stored" will over-refuse rather than mis-accept, which is the direction spec
 `nm -gU` on the same module built as a resilient dylib, demangled. `T.plain` is
 the bare stored property; `T.observed` is the one that printed as `{ get set }`:
 
-```
+```text
 T qq.T.plain.getter : Swift.Int          T qq.T.observed.getter : Swift.Int
 T qq.T.plain.setter : Swift.Int          T qq.T.observed.setter : Swift.Int
 T qq.T.plain.modify : Swift.Int          T qq.T.observed.modify : Swift.Int
@@ -90,7 +90,7 @@ resilient lowering.
 
 The real fork is class dispatch:
 
-```
+```text
 T qq.C.finalC.getter : Swift.Int                       <- final: direct symbol
 T dispatch thunk of qq.C.storedC.getter : Swift.Int    <- non-final: thunk
 S method descriptor for qq.C.storedC.getter

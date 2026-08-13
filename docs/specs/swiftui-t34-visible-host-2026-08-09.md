@@ -20,7 +20,7 @@ host count to return to its baseline. A closed host rejects `Show`.
 `TestVisibleHostMutation` skips the first `Close` in a child process. It must
 fail the ownership-count assertion and print:
 
-```
+```text
 swiftgo v2 visible Host close mutation active
 ```
 

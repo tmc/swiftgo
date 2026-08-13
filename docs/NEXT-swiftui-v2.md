@@ -1,5 +1,8 @@
 # swiftui/v2 — a Go SwiftUI API with no artifact of our own
 
+> **Historical work spec.** The implemented package and current remaining gates
+> are tracked in [`docs/specs/completion.md`](specs/completion.md).
+
 Work spec. Written 2026-08-07, after E0–E6, T1, T7, T8. Read
 `docs/NEXT-swiftui.md` §0 first for the measured state, and
 `docs/ffi-memory-debugging.md` before instrumenting anything.
@@ -88,7 +91,7 @@ children is a separate problem, and may not need it.
 Fold N children into a binary tree of `TupleView<(AnyView, AnyView)>` — the
 exact type T1 proved — erasing each interior node to `AnyView`:
 
-```
+```text
 [a b c d]  →  Tuple(AnyView(Tuple(a,b)), AnyView(Tuple(c,d)))
 ```
 
@@ -115,19 +118,19 @@ This is not a judgement call. It is a byte comparison.
    before concluding. The two shapes fail differently if the cause is
    flattening depth rather than flattening at all.
 
-### Oracle
+### T9 oracle
 
 Direct render equals bridge render for each N, **and** the N-child render
 differs from the (N−1)-child render, **and** it differs from the 178-byte
 blank. The middle control is the one that matters: without it, a fold that
 silently drops children passes.
 
-### Mutation
+### T9 mutation
 
 Drop the last child from the fold and require RED with an asserted message.
 Not a crash-based mutation — dropping a child renders happily.
 
-### Kill criteria
+### T9 kill criteria
 
 If neither fold shape byte-matches at N=4, T9 fails and the 23 dynamic
 wrappers stay refused. Report the negative with the same energy as a positive;
@@ -171,14 +174,14 @@ reabstraction closure remains a separate boundary.
    Highest risk; the layout is a runtime implementation detail. Only attempt
    after 1 and 2 fail, and record exactly which field defeated it.
 
-### Oracle
+### T10 oracle
 
 A `Button(action:)` whose action, when invoked, writes a sentinel Go-side.
 Required: the sentinel is written; the button's render byte-matches the
 bridge's; the closure survives at least one forced `runtime.GC()` **and** one
 render cycle before invocation.
 
-### Mutation
+### T10 mutation
 
 Two, and both are needed because they fail differently:
 
@@ -189,7 +192,7 @@ Two, and both are needed because they fail differently:
   of how clean the happy path looks. `clobberfree` cannot see this; it only
   fills Go spans (`runtime/mgcsweep.go:970`).
 
-### Kill criteria
+### T10 kill criteria
 
 Three genuine attempts across approaches 1–3, then report. The outcome must
 separate closure allocation, action invocation, callback routing, and

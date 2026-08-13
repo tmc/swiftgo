@@ -50,7 +50,7 @@ Its mutation removes the scale source call and requires the missing
 
 ## Reproduction
 
-```
+```text
 go test -count=1 ./swiftui -run '^(TestConsumerArtifact|TestConsumerArtifactMutation)$'
 go test -count=1 ./swiftcall -run '^TestCgoRequired'
 go test -count=1 -tags=swiftuioracle ./swiftui \

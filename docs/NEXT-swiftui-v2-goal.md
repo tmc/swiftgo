@@ -1,5 +1,9 @@
 # swiftui/v2 — the goal, in dependency order
 
+> **Historical sequencing document.** Use
+> [`docs/specs/completion.md`](specs/completion.md) for current status and
+> ordering.
+
 Written 2026-08-08, after Gates 1–4 of the API contract closed. Supersedes the
 gate list in `docs/specs/swiftui-v2-api-2026-08-08.md` for *sequencing only*;
 that document remains the API contract and its ownership, main-thread, and

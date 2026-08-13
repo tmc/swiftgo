@@ -141,7 +141,7 @@ public struct S { public var v: Int
 
 `nm -gU libInlLib.dylib`:
 
-```
+```text
 T _$s6InlLib11plainPublicyS2iF
 T _$s6InlLib11inlinableFnyS2iF          <- @inlinable: exported
 T _$s6InlLib17inlinableCallsUFIyS2iF
@@ -155,7 +155,7 @@ not as any other symbol type. This is the whole finding in one `nm`.
 Resolution is not the claim; the call is. `dlopen` + `dlsym` + a plain
 `long(*)(long)` call:
 
-```
+```text
 $s6InlLib11plainPublicyS2iF              f(10)=11
 $s6InlLib11inlinableFnyS2iF              f(10)=12
 $s6InlLib17inlinableCallsUFIyS2iF        f(10)=14
@@ -174,7 +174,7 @@ function **[PROVED]**. That is what the linkage table predicts, since
 Built as `L2` (with library evolution) and `L3` (without); every one of these is
 exported `T` in both:
 
-```
+```text
 @_transparent public func transparentFn
 @inlinable @_transparent public func inlTransparentFn
 @inlinable @inline(__always) public func inlAlwaysFn
@@ -229,7 +229,7 @@ The residual 39 AEIC "hits" are all one-module (Swift) and all base-name
 aliasing that survived the uniqueness filter because the colliding decl lives in
 a *different* extension block. Dumped, they are:
 
-```
+```text
 Swift.Array.withUnsafeBufferPointer      Swift.ArraySlice.withUnsafeBufferPointer
 Swift.Array.withUnsafeMutableBufferPointer   Swift.ContiguousArray.withUnsafeBufferPointer
 Swift.AnySequence.map  Swift.AnyCollection.map  Swift.withoutActuallyEscaping
@@ -255,7 +255,7 @@ The 716 `@inlinable public` Swift-module declarations that resolved to a *named
 mangled symbol* were fed to a C harness doing
 `dlopen("/usr/lib/swift/libswiftCore.dylib", RTLD_LAZY)` and `dlsym` on each:
 
-```
+```text
 dlsym: 716/716 resolved
 ```
 

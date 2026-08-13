@@ -9,7 +9,7 @@ content closure returning `AnyView`.
 
 The initializer is:
 
-```
+```text
 $s7SwiftUI7ForEachVA2A4ViewR0_rlE_2id7contentACyxq_q0_Gx_s7KeyPathCy7ElementQzq_Gq0_AKctcfC
 ```
 
@@ -41,7 +41,7 @@ accepting the constructor value.
 `TestT29ContentMutation` runs a child with an intentionally wrong expected
 count and requires its own failure marker:
 
-```
+```text
 swiftgo T29 content-count mutation active: got 14, want 15
 ```
 
@@ -49,7 +49,7 @@ swiftgo T29 content-count mutation active: got 14, want 15
 `SUIIdentityLeaf` to byte-identical-body `SUIIdentityBreakLeaf`. It requires
 the keyed-state comparison itself to fail with:
 
-```
+```text
 swiftgo T29 identity-break mutation active: keyed state did not follow its key
 ```
 

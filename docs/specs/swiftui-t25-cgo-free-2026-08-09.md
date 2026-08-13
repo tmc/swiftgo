@@ -25,7 +25,7 @@ initializes `x8`, `x20`, and `x21` before the call.
 The loader control passes under `CGO_ENABLED=0`: `dlopen` and `dlsym` find
 `getpid`. The call child then fails deterministically with:
 
-```
+```text
 runtime: unexpected return pc for runtime.sigpanic called from ...
 ```
 

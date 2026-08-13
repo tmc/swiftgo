@@ -40,7 +40,7 @@ takeover, which is a much larger and more invasive commitment than a callback �
 `swift_task_donateThreadToGlobalExecutorUntil` is declared at
 `include/swift/Runtime/Concurrency.h:1115-1119` **[READ]**:
 
-```
+```text
 /// Donate this thread to the global executor until either the
 /// given condition returns true or we've run out of cooperative
 /// tasks to run.
@@ -62,7 +62,7 @@ so the shipping behavior comes from `…UntilImpl`, and there are two of those. 
 C one, `stdlib/public/Concurrency/CooperativeGlobalExecutor.cpp:257-265`, is the
 loop the doc comment describes **[READ]**:
 
-```
+```text
 while (!condition(conditionContext)) {
   auto job = claimNextFromCooperativeGlobalQueue();
   if (!job) return;
@@ -77,7 +77,7 @@ executor, not the Dispatch one. `DispatchGlobalExecutor.cpp` names
 it **[READ]**; the definition that ships on Darwin is the Swift one at
 `stdlib/public/Concurrency/ExecutorImpl.swift:39-55` **[READ]**:
 
-```
+```text
 if let runnableExecutor = Task.defaultExecutor as? RunLoopExecutor {
   try! runnableExecutor.runUntil { unsafe Bool(condition(context)) }
 } else {
@@ -100,7 +100,7 @@ only `DispatchMainExecutor` (`DispatchExecutor.swift:28`) does, and that is the
 `Task` that sleeps and then sets a flag, and donates the calling thread with that flag
 as the condition:
 
-```
+```text
 [c] main tid=58815860
 [c] dlopen libswift_Concurrency = 0x36d815970
 [c] dlsym donate=0x28e4f1fec hook=0x2a0e9a7e8 immediate=0x28e4eeab4
@@ -148,7 +148,7 @@ was already established background for this task, and is the reason this works a
 `probe2.c` installs the hook, starts a `Task` that yields twice, and drains from
 `main`'s thread:
 
-```
+```text
 [c] main tid=58822014
 [c] enqueueGlobal_hook var=0x2a0e9a7a0  swift_job_run=0x28e4ed620
 [c] hook installed
@@ -174,7 +174,7 @@ enqueue site is not ours, but the run site is, and that is the part that matters
 `probe4.c` repeats it with `try? await Task.sleep(nanoseconds: 30_000_000)` in place
 of the yields, i.e. a real timer suspension:
 
-```
+```text
 [c] swift_job_run(job=0x104f91e10) on tid=58827582
 [swift] body begin        tid=58827582
 [c] enqueue hook: job=0x104f91e10 intercepted on tid=58827660
@@ -201,7 +201,7 @@ unproven in general.
 `withUnsafeContinuation`; a *separate, unrelated pthread* — standing in for an I/O
 completion — resumes that continuation; the pinned thread drains:
 
-```
+```text
 [c] main tid=58826132
 [c] run job=0x1050a5e10 on tid=58826132
 [swift] body begin        tid=58826132

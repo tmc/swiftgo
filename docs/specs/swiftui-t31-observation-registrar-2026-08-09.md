@@ -13,7 +13,7 @@ allocates the instance with `swift_allocObject`, initializes its in-place
 `ObservationRegistrar`, constructs the compiled leaf around that instance,
 and calls the exported registrar methods directly:
 
-```
+```text
 ObservationRegistrar.willSet<Model, Int>(_:keyPath:)
 ObservationRegistrar.didSet<Model, Int>(_:keyPath:)
 ```
@@ -39,7 +39,7 @@ property; the host image must then stay unchanged.
 registrar notifications while preserving the same raw field write. It fails
 at the direct notification assertion with:
 
-```
+```text
 swiftgo T31 direct notification mutation active
 ```
 

@@ -5,19 +5,19 @@
 **PROVED exported; no reabstraction wall observed.**
 `Binding.init(get:set:)` is present in the stock `SwiftUICore` export surface:
 
-```
+```text
 _$s7SwiftUI7BindingV3get3setACyxGxyc_yxctcfC
 ```
 
 It demangles to:
 
-```
+```text
 SwiftUI.Binding.init(get: () -> A, set: (A) -> ()) -> SwiftUI.Binding<A>
 ```
 
 The transaction-aware overload is exported as well:
 
-```
+```text
 _$s7SwiftUI7BindingV3get3setACyxGxyc_yx_AA11TransactionVtctcfC
 SwiftUI.Binding.init(get: () -> A, set: (A, SwiftUI.Transaction) -> ()) -> SwiftUI.Binding<A>
 ```
@@ -42,7 +42,7 @@ Its call site creates both closures with `partial_apply` and passes them
 directly to the initializer. There is no `reabstraction_thunk` between the
 closures and `Binding.init`:
 
-```
+```text
 %4 = partial_apply ... () -> @out String
 %7 = partial_apply ... (@in_guaranteed String, Optional<any Actor>) -> ()
 %8 = function_ref @$s7SwiftUI7BindingV3get3setACyxGxyc_yxctcfC
@@ -51,7 +51,7 @@ closures and `Binding.init`:
 
 The complete lowered initializer type is:
 
-```
+```text
 @convention(method) <T>
   (@owned @isolated(any) @Sendable @callee_guaranteed @substituted <T>
      () -> @out T for <T>,
