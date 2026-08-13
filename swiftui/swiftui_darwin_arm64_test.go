@@ -433,12 +433,11 @@ func textOracleTest(t *testing.T, directText, bridgeText string) {
 		if err != nil {
 			if os.Getenv("SWIFTUI_V2_TEXT_WRONG") == "1" {
 				fmt.Fprintln(os.Stderr, "swiftgo v2 Text wrong-string mutation active")
-				os.Exit(1)
+				t.Fatalf("Text child: %v", err)
 			}
 			t.Fatal(err)
 		}
 		fmt.Fprintln(os.Stderr, "swiftgo v2 Text oracle active")
-		os.Exit(0)
 	})
 }
 
@@ -624,10 +623,9 @@ func TestModifier(t *testing.T) {
 		}
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "%s: %v\n", marker, err)
-			os.Exit(1)
+			t.Fatalf("%s: %v", marker, err)
 		}
 		fmt.Fprintln(os.Stderr, marker)
-		os.Exit(0)
 	})
 }
 
@@ -729,12 +727,11 @@ func TestVStack(t *testing.T) {
 		if err != nil {
 			if os.Getenv("SWIFTUI_V2_VSTACK_DROP") == "1" {
 				fmt.Fprintln(os.Stderr, "swiftgo v2 VStack drop-child mutation active")
-				os.Exit(1)
+				t.Fatalf("VStack child: %v", err)
 			}
 			t.Fatal(err)
 		}
 		fmt.Fprintln(os.Stderr, "swiftgo v2 VStack oracle active")
-		os.Exit(0)
 	})
 }
 
@@ -816,12 +813,11 @@ func TestForEach(t *testing.T) {
 		if err != nil {
 			if wrong {
 				fmt.Fprintf(os.Stderr, "swiftgo v2 ForEach wrong-content mutation active: %v\n", err)
-				os.Exit(1)
+				t.Fatalf("ForEach child: %v", err)
 			}
 			t.Fatal(err)
 		}
 		fmt.Fprintln(os.Stderr, "swiftgo v2 ForEach oracle active")
-		os.Exit(0)
 	})
 }
 
@@ -943,12 +939,11 @@ func TestButton(t *testing.T) {
 		if err != nil {
 			if os.Getenv("SWIFTUI_V2_BUTTON_SWAP") == "1" {
 				fmt.Fprintf(os.Stderr, "swiftgo v2 Button swapped-action mutation active: %v\n", err)
-				os.Exit(1)
+				t.Fatalf("Button child: %v", err)
 			}
 			t.Fatal(err)
 		}
 		fmt.Fprintln(os.Stderr, "swiftgo v2 Button oracle active")
-		os.Exit(0)
 	})
 }
 
@@ -1045,16 +1040,15 @@ func TestHost(t *testing.T) {
 		if err != nil {
 			if os.Getenv("SWIFTUI_V2_HOST_KEEP_ROOT") == "1" {
 				fmt.Fprintln(os.Stderr, "swiftgo v2 Host same-root mutation active")
-				os.Exit(1)
+				t.Fatalf("Host child: %v", err)
 			}
 			if os.Getenv("SWIFTUI_V2_HOST_TRUNCATE") == "1" {
 				fmt.Fprintln(os.Stderr, "swiftgo v2 Host PNG mutation active")
-				os.Exit(1)
+				t.Fatalf("Host child: %v", err)
 			}
 			t.Fatal(err)
 		}
 		fmt.Fprintln(os.Stderr, "swiftgo v2 Host oracle active")
-		os.Exit(0)
 	})
 }
 
@@ -1120,12 +1114,11 @@ func TestVisibleHost(t *testing.T) {
 		if err != nil {
 			if os.Getenv("SWIFTUI_V2_VISIBLE_HOST_SKIP_CLOSE") == "1" {
 				fmt.Fprintln(os.Stderr, "swiftgo v2 visible Host close mutation active")
-				os.Exit(1)
+				t.Fatalf("visible Host child: %v", err)
 			}
 			t.Fatal(err)
 		}
 		fmt.Fprintln(os.Stderr, "swiftgo v2 visible Host oracle active")
-		os.Exit(0)
 	})
 }
 
@@ -1209,12 +1202,11 @@ func TestBinding(t *testing.T) {
 		if err != nil {
 			if os.Getenv("SWIFTUI_V2_BINDING_WRONG") == "1" {
 				fmt.Fprintln(os.Stderr, "swiftgo v2 Binding wrong-value mutation active")
-				os.Exit(1)
+				t.Fatalf("Binding child: %v", err)
 			}
 			t.Fatal(err)
 		}
 		fmt.Fprintln(os.Stderr, "swiftgo v2 Binding oracle active")
-		os.Exit(0)
 	})
 }
 
@@ -1280,12 +1272,11 @@ func TestBoolBinding(t *testing.T) {
 		if err != nil {
 			if os.Getenv("SWIFTUI_V2_BOOL_BINDING_SWAP") == "1" {
 				fmt.Fprintln(os.Stderr, "swiftgo v2 BoolBinding swapped-cell mutation active")
-				os.Exit(1)
+				t.Fatalf("BoolBinding child: %v", err)
 			}
 			t.Fatal(err)
 		}
 		fmt.Fprintln(os.Stderr, "swiftgo v2 BoolBinding oracle active")
-		os.Exit(0)
 	})
 }
 
