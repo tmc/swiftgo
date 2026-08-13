@@ -1,0 +1,46 @@
+# Completion audit
+
+This audit follows `docs/specs/completion-2026-08-13.md` after commit
+`d4986cc`. The completion spec itself remains an untracked user-owned input
+and is not rewritten.
+
+## SwiftUI lifetime result
+
+The S0 production-topology discriminator is recorded in
+`s0-lifetime-discriminator-2026-08-13.md`: control, unhosted-view close,
+visible-host close, and cleanup each passed 20/20 with a final `Run returned`
+marker. The tagged crash was caused by nesting `Run` inside the test harness's
+outer AppKit pump. The harness now dispatches test functions on the process
+main thread without that outer pump, and the oracle-only deferred-close flags
+were removed. Production and oracle builds therefore share eager `Close`.
+
+## Release gates
+
+| Command | Result |
+| --- | --- |
+| `go build ./...` | PASS |
+| `CGO_ENABLED=0 go build ./...` | PASS |
+| `go test -count=1 ./...` | PASS |
+| `go test -count=1 -tags swiftuioracle ./swiftui/` | PASS, 151.438s |
+| `go test -count=1 -tags swiftuioracle ./example/swiftuicounter` | PASS, 41.711s |
+| `go vet ./swiftui/` | PASS |
+| `go test -count=1 -run '^TestSwiftUICensusResolves$' -v ./swiftgen` | PASS |
+
+The tagged SwiftUI suite includes the generated 23-operation inventory,
+named oracle/mutation tests, and consumer artifact checks. Trampoline constant
+mutation results remain in the existing append-only reports; no survivor was
+reclassified here.
+
+## Remaining spec scope
+
+This is a release-gate audit, not a claim that every proposed completion
+milestone is implemented. The generator milestones G1 scalar `Double`, G2
+resilient receivers, G3 properties, G4 witness requirements, and G5 external
+user module are not present as completed slices. The exact compatibility set
+also remains `{26.6.1}`; no broader K-of-K matrix exists. The completion spec's
+generator verdict therefore remains incomplete even though the current build,
+test, artifact, and SwiftUI gates pass.
+
+No production lifetime redesign was landed: S0 did not reproduce a
+close-during-pump hazard in the production topology, and the tagged failure
+was resolved at the test harness boundary.
