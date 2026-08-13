@@ -8,9 +8,20 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"strings"
 	"testing"
 	"time"
 )
+
+func TestRunRejectsWrongThread(t *testing.T) {
+	errch := make(chan error, 1)
+	go func() {
+		errch <- Run(func(*App) error { return nil })
+	}()
+	if err := <-errch; err == nil || !strings.Contains(err.Error(), "must be called on the process main thread") {
+		t.Fatalf("Run from a worker goroutine returned %v, want the main-thread error", err)
+	}
+}
 
 // TestLifecycle runs the public misuse matrix in a child process. This keeps
 // an unexpected ownership abort from taking down the AppKit test pump.
