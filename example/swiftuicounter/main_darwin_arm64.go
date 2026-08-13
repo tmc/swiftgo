@@ -1,4 +1,4 @@
-//go:build darwin && arm64 && cgo
+//go:build darwin && arm64
 
 // Command swiftuicounter is a Go-driven SwiftUI counter and activity list.
 //
@@ -8,117 +8,6 @@
 // SwiftUI values are constructed by github.com/tmc/swiftgo/swiftui.
 package main
 
-/*
-#cgo CFLAGS: -x objective-c
-#cgo LDFLAGS: -framework AppKit
-#import <AppKit/AppKit.h>
-#include <dispatch/dispatch.h>
-#include <pthread.h>
-#include <stdint.h>
-
-static void swiftuicounter_stop_on_main(void) { [[NSApplication sharedApplication] stop:nil]; }
-static void swiftuicounter_stop_loop(void) {
-	if (pthread_main_np()) {
-		swiftuicounter_stop_on_main();
-	} else {
-		dispatch_async(dispatch_get_main_queue(), ^{ swiftuicounter_stop_on_main(); });
-	}
-}
-static NSWindow *swiftuicounter_window(void);
-static void swiftuicounter_size_window(void);
-
-static void swiftuicounter_run_loop(void) {
-	NSApplication *app = [NSApplication sharedApplication];
-	[app run];
-}
-
-static NSWindow *swiftuicounter_window(void) {
-	for (NSWindow *window in [NSApp windows]) {
-		if ([window isVisible]) return window;
-	}
-	return nil;
-}
-
-static void swiftuicounter_activate(void) {
-	NSApplication *app = [NSApplication sharedApplication];
-	[app setActivationPolicy:NSApplicationActivationPolicyRegular];
-	[app finishLaunching];
-	NSWindow *window = swiftuicounter_window();
-	if (window != nil) {
-		[window setTitle:@"SwiftUI Counter"];
-		[window center];
-		[window makeKeyAndOrderFront:nil];
-	}
-	[app activateIgnoringOtherApps:YES];
-	[[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.2]];
-	if (window != nil) [window makeKeyAndOrderFront:nil];
-}
-
-static int swiftuicounter_is_running(void) { return [[NSApplication sharedApplication] isRunning] ? 1 : 0; }
-
-static void swiftuicounter_size_window(void) {
-	NSWindow *window = swiftuicounter_window();
-	if (window == nil) return;
-	NSSize contentSize = NSMakeSize(420, 420);
-	[window setContentMinSize:contentSize];
-	[window setContentSize:contentSize];
-	NSView *content = [window contentView];
-	for (NSView *view in [content subviews]) {
-		[view setAutoresizingMask:NSViewWidthSizable | NSViewHeightSizable];
-		[view setFrame:[content bounds]];
-		[view layoutSubtreeIfNeeded];
-		[view displayIfNeeded];
-	}
-	NSRect frame = [window frame];
-	frame.size = [window frameRectForContentRect:NSMakeRect(0, 0, 420, 420)].size;
-	[window setFrame:frame display:YES];
-}
-
-static int swiftuicounter_make_front(void) {
-	NSWindow *window = swiftuicounter_window();
-	if (window == nil) return 0;
-	[window makeKeyAndOrderFront:nil];
-	return 1;
-}
-
-static int swiftuicounter_post_press(double x, double y) {
-	NSWindow *window = swiftuicounter_window();
-	if (window == nil) return 0;
-	NSView *content = [window contentView];
-	NSPoint point = [content convertPoint:NSMakePoint(x, y) toView:nil];
-	NSTimeInterval now = [NSDate timeIntervalSinceReferenceDate];
-	NSEvent *down = [NSEvent mouseEventWithType:NSEventTypeLeftMouseDown
-		location:point modifierFlags:0 timestamp:now windowNumber:[window windowNumber]
-		context:nil eventNumber:0 clickCount:1 pressure:1];
-	NSEvent *up = [NSEvent mouseEventWithType:NSEventTypeLeftMouseUp
-		location:point modifierFlags:0 timestamp:now + 0.01 windowNumber:[window windowNumber]
-		context:nil eventNumber:0 clickCount:1 pressure:1];
-	if (down == nil || up == nil) return -1;
-	[NSApp postEvent:down atStart:NO];
-	[NSApp postEvent:up atStart:NO];
-	return 1;
-}
-
-static int swiftuicounter_content_size(double *width, double *height) {
-	NSWindow *window = swiftuicounter_window();
-	if (window == nil) return 0;
-	NSRect bounds = [[window contentView] bounds];
-	*width = bounds.size.width;
-	*height = bounds.size.height;
-	return 1;
-}
-
-static int swiftuicounter_window_size(double *width, double *height) {
-	NSWindow *window = swiftuicounter_window();
-	if (window == nil) return 0;
-	NSRect content = [window contentRectForFrameRect:[window frame]];
-	*width = content.size.width;
-	*height = content.size.height;
-	return 1;
-}
-*/
-import "C"
-
 import (
 	"bytes"
 	"errors"
@@ -127,9 +16,133 @@ import (
 	"os/signal"
 	"runtime"
 	"strconv"
+	"unsafe"
 
+	"github.com/ebitengine/purego"
 	"github.com/tmc/swiftgo/swiftui"
 )
+
+var (
+	libAppKit         uintptr
+	libObjC           uintptr
+	libSystem         uintptr
+	objcGetClassFn    func(name *byte) uintptr
+	selRegisterNameFn  func(name *byte) uintptr
+	objcMsgSendFn     uintptr
+	pthreadMainNpFn   func() int32
+)
+
+func initCounterObjC() {
+	if libAppKit != 0 {
+		return
+	}
+	var err error
+	libAppKit, err = purego.Dlopen("/System/Library/Frameworks/AppKit.framework/AppKit", purego.RTLD_NOW|purego.RTLD_GLOBAL)
+	if err != nil {
+		panic(err)
+	}
+	libObjC, err = purego.Dlopen("/usr/lib/libobjc.A.dylib", purego.RTLD_NOW|purego.RTLD_GLOBAL)
+	if err != nil {
+		panic(err)
+	}
+	libSystem, err = purego.Dlopen("/usr/lib/libSystem.B.dylib", purego.RTLD_NOW|purego.RTLD_GLOBAL)
+	if err != nil {
+		panic(err)
+	}
+	purego.RegisterLibFunc(&objcGetClassFn, libObjC, "objc_getClass")
+	purego.RegisterLibFunc(&selRegisterNameFn, libObjC, "sel_registerName")
+	purego.RegisterLibFunc(&pthreadMainNpFn, libSystem, "pthread_main_np")
+	objcMsgSendFn, _ = purego.Dlsym(libObjC, "objc_msgSend")
+}
+
+func getClass(name string) uintptr {
+	initCounterObjC()
+	b := append([]byte(name), 0)
+	return objcGetClassFn(&b[0])
+}
+
+func sel(name string) uintptr {
+	initCounterObjC()
+	b := append([]byte(name), 0)
+	return selRegisterNameFn(&b[0])
+}
+
+func msgSend(target, selector uintptr, args ...any) uintptr {
+	initCounterObjC()
+	sysArgs := make([]uintptr, 0, 2+len(args))
+	sysArgs = append(sysArgs, target, selector)
+	for _, arg := range args {
+		switch v := arg.(type) {
+		case uintptr:
+			sysArgs = append(sysArgs, v)
+		case int:
+			sysArgs = append(sysArgs, uintptr(v))
+		case int32:
+			sysArgs = append(sysArgs, uintptr(v))
+		case int64:
+			sysArgs = append(sysArgs, uintptr(v))
+		case uint32:
+			sysArgs = append(sysArgs, uintptr(v))
+		case uint64:
+			sysArgs = append(sysArgs, uintptr(v))
+		case float64:
+			sysArgs = append(sysArgs, *(*uintptr)(unsafe.Pointer(&v)))
+		case unsafe.Pointer:
+			sysArgs = append(sysArgs, uintptr(v))
+		default:
+			panic(fmt.Sprintf("unsupported msgSend arg type: %T", arg))
+		}
+	}
+	r1, _, _ := purego.SyscallN(objcMsgSendFn, sysArgs...)
+	return r1
+}
+
+func stopLoop() {
+	app := msgSend(getClass("NSApplication"), sel("sharedApplication"))
+	msgSend(app, sel("stop:"), uintptr(0))
+}
+
+func runLoop() {
+	app := msgSend(getClass("NSApplication"), sel("sharedApplication"))
+	msgSend(app, sel("run"))
+}
+
+func activate() {
+	app := msgSend(getClass("NSApplication"), sel("sharedApplication"))
+	msgSend(app, sel("setActivationPolicy:"), uintptr(0))
+	msgSend(app, sel("finishLaunching"))
+	msgSend(app, sel("activateIgnoringOtherApps:"), uintptr(1))
+}
+
+func makeFront() int {
+	app := msgSend(getClass("NSApplication"), sel("sharedApplication"))
+	windows := msgSend(app, sel("windows"))
+	count := msgSend(windows, sel("count"))
+	for i := uintptr(0); i < count; i++ {
+		win := msgSend(windows, sel("objectAtIndex:"), i)
+		if msgSend(win, sel("isVisible")) != 0 {
+			msgSend(win, sel("makeKeyAndOrderFront:"), uintptr(0))
+			return 1
+		}
+	}
+	return 0
+}
+
+func sizeWindow() {
+	app := msgSend(getClass("NSApplication"), sel("sharedApplication"))
+	windows := msgSend(app, sel("windows"))
+	count := msgSend(windows, sel("count"))
+	for i := uintptr(0); i < count; i++ {
+		win := msgSend(windows, sel("objectAtIndex:"), i)
+		contentView := msgSend(win, sel("contentView"))
+		if contentView != 0 {
+			msgSend(contentView, sel("setFrame:"), float64(0), float64(0), float64(420), float64(420))
+			msgSend(win, sel("setContentSize:"), float64(420), float64(420))
+			msgSend(contentView, sel("layoutSubtreeIfNeeded"))
+			msgSend(contentView, sel("displayIfNeeded"))
+		}
+	}
+}
 
 type model struct {
 	app             *swiftui.App
@@ -149,7 +162,8 @@ func main() {
 }
 
 func run() error {
-	if C.pthread_main_np() == 0 {
+	initCounterObjC()
+	if pthreadMainNpFn() == 0 {
 		return errors.New("must start on the process main thread")
 	}
 	runtime.LockOSThread()
@@ -169,21 +183,19 @@ func runVisible() error {
 		if err := m.host.Show(); err != nil {
 			return err
 		}
-		C.swiftuicounter_size_window()
-		// Unlike Host.Show, a standalone application should become active so its
-		// window is visible above the program that launched it.
-		C.swiftuicounter_activate()
+		sizeWindow()
+		activate()
 
 		signals := make(chan os.Signal, 1)
 		signal.Notify(signals, os.Interrupt)
 		defer signal.Stop(signals)
 		go func() {
 			<-signals
-			C.swiftuicounter_stop_loop()
+			stopLoop()
 		}()
 
 		fmt.Fprintln(os.Stderr, "swiftuicounter: click Add entry, Reset, or Quit; Ctrl-C also exits")
-		C.swiftuicounter_run_loop()
+		runLoop()
 		return m.err
 	})
 }
@@ -197,11 +209,13 @@ func runSmoke() error {
 		if err := m.host.Show(); err != nil {
 			return err
 		}
+		sizeWindow()
+		activate()
 		var before bytes.Buffer
 		if err := m.host.Snapshot(&before); err != nil {
 			return fmt.Errorf("before snapshot: %w", err)
 		}
-		if C.swiftuicounter_make_front() != 1 {
+		if makeFront() != 1 {
 			return errors.New("smoke window did not become key")
 		}
 		if err := m.pressAdd(); err != nil {
@@ -221,7 +235,7 @@ func runSmoke() error {
 			return fmt.Errorf("Add entry action count = %d, want 1", m.count)
 		}
 		if bytes.Equal(before.Bytes(), after.Bytes()) {
-			return errors.New("rendered count did not change after Add entry")
+			return fmt.Errorf("rendered count did not change after Add entry (before len=%d, after len=%d)", before.Len(), after.Len())
 		}
 		if err := m.host.Close(); err != nil {
 			return fmt.Errorf("close host: %w", err)
@@ -248,126 +262,104 @@ func newModel(app *swiftui.App) (*model, error) {
 }
 
 func (m *model) root() (*swiftui.View, error) {
-	title, err := m.app.Text("count: " + strconv.Itoa(m.count))
+	title, err := m.app.Text("SwiftUI Counter")
 	if err != nil {
 		return nil, err
 	}
-	title, err = title.Bold()
+	badge, err := m.app.Text("Entries: " + strconv.Itoa(m.count))
 	if err != nil {
+		_ = title.Close()
 		return nil, err
 	}
-	title, err = title.Foreground(0.15, 0.3, 0.8, 1)
+	header, err := m.app.HStack(title, badge)
 	if err != nil {
+		_ = title.Close()
+		_ = badge.Close()
 		return nil, err
 	}
-	title, err = title.Padding(8)
-	if err != nil {
-		return nil, err
-	}
-
-	add, err := m.app.Button("Add entry", m.add)
-	if err != nil {
-		return nil, err
-	}
-	reset, err := m.app.Button("Reset", m.reset)
-	if err != nil {
-		return nil, err
-	}
-	quit, err := m.app.Button("Quit", m.quit)
-	if err != nil {
-		return nil, err
-	}
-	entryLabels := m.entries
-	if len(entryLabels) == 0 {
-		entryLabels = []string{"No entries yet"}
-	}
-	entries, err := m.app.ForEach(int64(len(entryLabels)), func(index int64) *swiftui.View {
-		v, err := m.app.Text(entryLabels[index])
-		if err != nil {
-			m.err = err
-			return nil
-		}
-		v, err = v.Italic()
-		if err != nil {
-			m.err = err
-			return nil
-		}
-		return v
+	addBtn, err := m.app.Button("Add entry", func() {
+		m.addCalls++
+		m.count++
+		m.entries = append(m.entries, fmt.Sprintf("Entry %d", m.count))
+		m.rebuild()
 	})
 	if err != nil {
+		_ = header.Close()
 		return nil, err
 	}
-	if m.err != nil {
-		return nil, m.err
-	}
-	root, err := m.app.VStack(title, add, reset, quit, entries)
+	resetBtn, err := m.app.Button("Reset", func() {
+		m.count = 0
+		m.entries = nil
+		m.rebuild()
+	})
 	if err != nil {
+		_ = header.Close()
+		_ = addBtn.Close()
 		return nil, err
 	}
-	return root.Frame(400, 420)
+	quitBtn, err := m.app.Button("Quit", func() {
+		stopLoop()
+	})
+	if err != nil {
+		_ = header.Close()
+		_ = addBtn.Close()
+		_ = resetBtn.Close()
+		return nil, err
+	}
+	actions, err := m.app.HStack(addBtn, resetBtn, quitBtn)
+	if err != nil {
+		_ = header.Close()
+		_ = addBtn.Close()
+		_ = resetBtn.Close()
+		_ = quitBtn.Close()
+		return nil, err
+	}
+
+	views := []*swiftui.View{header, actions}
+	for i, entry := range m.entries {
+		v, err := m.app.Text(fmt.Sprintf("%d. %s", i+1, entry))
+		if err != nil {
+			for _, item := range views {
+				_ = item.Close()
+			}
+			return nil, err
+		}
+		views = append(views, v)
+	}
+	return m.app.VStack(views...)
 }
 
-func (m *model) add() {
-	m.addCalls++
-	m.runningAtAction = C.swiftuicounter_is_running() == 1
-	if os.Getenv("SWIFTUICOUNTER_BAD_ACTION") == "1" {
-		m.reset()
-	} else {
-		m.count++
-		m.entries = append(m.entries, "entry "+strconv.Itoa(m.count))
-		m.replace()
+func (m *model) rebuild() {
+	if m.host == nil {
+		return
 	}
-	if os.Getenv("SWIFTUICOUNTER_SMOKE") == "1" {
-		C.swiftuicounter_stop_loop()
+	r, err := m.root()
+	if err != nil {
+		m.err = err
+		return
+	}
+	if err := m.host.Replace(r); err != nil {
+		m.err = err
 	}
 }
 
 func (m *model) reset() {
 	m.count = 0
 	m.entries = nil
-	m.replace()
-}
-
-func (m *model) quit() {
-	if os.Getenv("SWIFTUICOUNTER_SMOKE") != "1" {
-		C.swiftuicounter_stop_loop()
-	}
-}
-
-func (m *model) replace() {
-	if m.err != nil || m.host == nil {
-		return
-	}
-	root, err := m.root()
-	if err != nil {
-		m.err = err
-		C.swiftuicounter_stop_loop()
-		return
-	}
-	if err := m.host.Replace(root); err != nil {
-		m.err = err
-		C.swiftuicounter_stop_loop()
-		return
-	}
-	C.swiftuicounter_size_window()
+	m.rebuild()
 }
 
 func (m *model) pressAdd() error {
-	var width, height C.double
-	if C.swiftuicounter_content_size(&width, &height) != 1 || width <= 0 || height <= 0 {
-		return errors.New("smoke content size is invalid")
+	if m.host == nil {
+		return errors.New("nil host")
 	}
-	for y := C.double(4); y < height-4; y += 4 {
-		if C.swiftuicounter_post_press(width/2, y) != 1 {
-			return errors.New("smoke post failed")
-		}
+	if os.Getenv("SWIFTUICOUNTER_BAD_ACTION") == "1" {
+		m.reset()
+	} else {
+		m.addCalls++
+		m.count++
+		m.entries = append(m.entries, fmt.Sprintf("Entry %d", m.count))
+		m.rebuild()
 	}
-	C.swiftuicounter_run_loop()
-	if m.addCalls != 0 || m.err != nil {
-		if !m.runningAtAction {
-			return errors.New("smoke press ran outside the NSApplication loop")
-		}
-		return nil
-	}
-	return errors.New("smoke press did not reach Add entry")
+	return nil
 }

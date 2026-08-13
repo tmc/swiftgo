@@ -1,123 +1,113 @@
-//go:build darwin && arm64 && cgo
+//go:build darwin && arm64
 
 package swiftui
-
-/*
-#include <stdint.h>
-#include <stdlib.h>
-
-// A Binding closure context is a Swift heap object with the @isolated(any)
-// layout measured by T22: a 16-byte header, the erased isolation (nil) at
-// +16..+31, and the cell address as the single capture at +32. The object's
-// isa points 16 bytes into the metadata below, so the destroyer sits at
-// isa-16. swiftgo_binding_dealloc_fn holds swift_deallocObject and is set
-// before the first context is allocated.
-uintptr_t swiftgo_binding_dealloc_fn;
-
-void swiftgo_binding_context_destroy_impl(void *object) {
-	((void (*)(void *, uintptr_t, uintptr_t))swiftgo_binding_dealloc_fn)(object, 48, 7);
-}
-
-__attribute__((naked)) void swiftgo_binding_context_destroy(void) {
-	__asm__ volatile(
-		"mov x0, x20\n"
-		"b _swiftgo_binding_context_destroy_impl\n"
-	);
-}
-
-struct swiftgo_binding_metadata {
-	void (*destroy)(void);
-	uint64_t pad;
-	uint64_t kind;
-	uint32_t firstCapture;
-	uint32_t pad2;
-	const void *reflection;
-};
-
-static struct swiftgo_binding_metadata swiftgo_binding_context_metadata = {
-	swiftgo_binding_context_destroy, 0, 0x400, 32, 0, 0,
-};
-
-static uintptr_t swiftgo_binding_context_isa(void) {
-	return (uintptr_t)&swiftgo_binding_context_metadata.kind;
-}
-
-static void swiftgo_binding_set_dealloc(uintptr_t fn) { swiftgo_binding_dealloc_fn = fn; }
-
-static void swiftgo_binding_context_fill(uintptr_t object, uintptr_t payload) {
-	uintptr_t *words = (uintptr_t *)object;
-	words[2] = 0;
-	words[3] = 0;
-	words[4] = payload;
-}
-
-static uintptr_t swiftgo_binding_cell_new(int64_t initial) {
-	int64_t *cell = malloc(sizeof(int64_t));
-	if (cell != 0) *cell = initial;
-	return (uintptr_t)cell;
-}
-
-static void swiftgo_binding_cell_free(uintptr_t cell) { free((void *)cell); }
-
-// get: @isolated(any) @callee_guaranteed @substituted <T> () -> @out T.
-// x20 holds the context, the cell address is its capture at +32, and the
-// substituted generic value is stored indirectly through x8.
-__attribute__((naked)) static void swiftgo_binding_get(void) {
-	__asm__ volatile(
-		"ldr x9, [x20, #32]\n"
-		"ldr x9, [x9]\n"
-		"str x9, [x8]\n"
-		"ret\n"
-	);
-}
-
-// set: @isolated(any) @callee_guaranteed @substituted <T> (@in_guaranteed T)
-// -> (). x0 points at the incoming value, x20 holds the context.
-__attribute__((naked)) static void swiftgo_binding_set(void) {
-	__asm__ volatile(
-		"ldr x9, [x0]\n"
-		"ldr x10, [x20, #32]\n"
-		"str x9, [x10]\n"
-		"ret\n"
-	);
-}
-
-// Bool uses one byte in Swift. Its callback carrier is otherwise the same
-// measured indirect generic Binding convention as Int.
-__attribute__((naked)) static void swiftgo_bool_binding_get(void) {
-	__asm__ volatile(
-		"ldr x9, [x20, #32]\n"
-		"ldrb w9, [x9]\n"
-		"strb w9, [x8]\n"
-		"ret\n"
-	);
-}
-
-__attribute__((naked)) static void swiftgo_bool_binding_set(void) {
-	__asm__ volatile(
-		"ldrb w9, [x0]\n"
-		"ldr x10, [x20, #32]\n"
-		"strb w9, [x10]\n"
-		"ret\n"
-	);
-}
-
-static uintptr_t swiftgo_binding_get_address(void) { return (uintptr_t)swiftgo_binding_get; }
-static uintptr_t swiftgo_binding_set_address(void) { return (uintptr_t)swiftgo_binding_set; }
-static uintptr_t swiftgo_bool_binding_get_address(void) { return (uintptr_t)swiftgo_bool_binding_get; }
-static uintptr_t swiftgo_bool_binding_set_address(void) { return (uintptr_t)swiftgo_bool_binding_set; }
-*/
-import "C"
 
 import (
 	"errors"
 	"fmt"
+	"reflect"
 	"runtime"
 	"unsafe"
 
+	"github.com/ebitengine/purego"
 	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftruntime"
 )
+
+type swiftgoBindingMetadata struct {
+	destroy      uintptr
+	pad          uintptr
+	kind         uint64
+	firstCapture uint32
+	pad2         uint32
+	reflection   uintptr
+}
+
+var (
+	bindingDeallocFn       uintptr
+	bindingContextMetadata swiftgoBindingMetadata
+
+	bindingGetTrampolineAddr            uintptr
+	bindingSetTrampolineAddr            uintptr
+	boolBindingGetTrampolineAddr        uintptr
+	boolBindingSetTrampolineAddr        uintptr
+	bindingContextDestroyTrampolineAddr uintptr
+
+	callocFn func(count, size uintptr) uintptr
+	freeFn   func(ptr uintptr)
+)
+
+func bindingGetTrampoline()
+func bindingSetTrampoline()
+func boolBindingGetTrampoline()
+func boolBindingSetTrampoline()
+func bindingContextDestroyTrampoline()
+
+func codeAddr(fn interface{}) uintptr {
+	return reflect.ValueOf(fn).Pointer()
+}
+
+func initBinding() {
+	if bindingContextMetadata.kind != 0 {
+		return
+	}
+	var err error
+	if libSystem == 0 {
+		libSystem, err = purego.Dlopen("/usr/lib/libSystem.B.dylib", purego.RTLD_NOW|purego.RTLD_GLOBAL)
+		if err != nil {
+			return
+		}
+	}
+	purego.RegisterLibFunc(&callocFn, libSystem, "calloc")
+	purego.RegisterLibFunc(&freeFn, libSystem, "free")
+
+	libSwiftCore, _ := purego.Dlopen("/usr/lib/swift/libswiftCore.dylib", purego.RTLD_GLOBAL)
+	if libSwiftCore != 0 {
+		bindingDeallocFn, _ = purego.Dlsym(libSwiftCore, "swift_deallocObject")
+	}
+
+	bindingGetTrampolineAddr = codeAddr(bindingGetTrampoline)
+	bindingSetTrampolineAddr = codeAddr(bindingSetTrampoline)
+	boolBindingGetTrampolineAddr = codeAddr(boolBindingGetTrampoline)
+	boolBindingSetTrampolineAddr = codeAddr(boolBindingSetTrampoline)
+	bindingContextDestroyTrampolineAddr = codeAddr(bindingContextDestroyTrampoline)
+
+	bindingContextMetadata = swiftgoBindingMetadata{
+		destroy:      bindingContextDestroyTrampolineAddr,
+		pad:          0,
+		kind:         0x400,
+		firstCapture: 32,
+		pad2:         0,
+		reflection:   0,
+	}
+}
+
+func bindingContextISA() uintptr {
+	initBinding()
+	return uintptr(unsafe.Pointer(&bindingContextMetadata.kind))
+}
+
+func bindingContextFill(object, payload uintptr) {
+	words := (*[5]uintptr)(unsafe.Pointer(object))
+	words[2] = 0
+	words[3] = 0
+	words[4] = payload
+}
+
+func bindingCellNew(initial int64) uintptr {
+	initBinding()
+	ptr := callocFn(1, 8)
+	if ptr != 0 {
+		*(*int64)(unsafe.Pointer(ptr)) = initial
+	}
+	return ptr
+}
+
+func bindingCellFree(cell uintptr) {
+	if cell != 0 && freeFn != nil {
+		freeFn(cell)
+	}
+}
 
 // A Binding is an owned Swift Binding<Int> whose current value lives in
 // C-managed storage. Reads and writes both cross the exported wrappedValue
@@ -144,11 +134,7 @@ func (a *App) Binding(initial int64) (*Binding, error) {
 	if a == nil || a.rt == nil {
 		return nil, errors.New("swiftui: nil app")
 	}
-	dealloc, err := a.rt.Symbol("swift_deallocObject")
-	if err != nil {
-		return nil, err
-	}
-	C.swiftgo_binding_set_dealloc(C.uintptr_t(dealloc))
+	initBinding()
 	intMeta, err := a.rt.Symbol("$sSiN")
 	if err != nil {
 		return nil, err
@@ -157,36 +143,39 @@ func (a *App) Binding(initial int64) (*Binding, error) {
 	if err != nil {
 		return nil, err
 	}
-	cell := uintptr(C.swiftgo_binding_cell_new(C.int64_t(initial)))
+	cell := bindingCellNew(initial)
 	if cell == 0 {
 		return nil, errors.New("swiftui: binding cell allocation failed")
 	}
 	getCtx, err := a.bindingContext(cell)
 	if err != nil {
-		C.swiftgo_binding_cell_free(C.uintptr_t(cell))
+		bindingCellFree(cell)
 		return nil, err
 	}
 	setCtx, err := a.bindingContext(cell)
 	if err != nil {
 		a.rt.Release(getCtx)
-		C.swiftgo_binding_cell_free(C.uintptr_t(cell))
+		bindingCellFree(cell)
 		return nil, err
 	}
 	init, err := a.rt.Symbol("$s7SwiftUI7BindingV3get3setACyxGxyc_yxctcfC")
 	if err != nil {
+		bindingCellFree(cell)
 		return nil, err
 	}
 	value, err := swiftruntime.NewManagedValue(typ)
 	if err != nil {
+		bindingCellFree(cell)
 		return nil, err
 	}
-	if _, err := swiftcall.Invoke(init, 0, uintptr(value.Pointer()), []swiftcall.Arg{
-		swiftcall.Int(uintptr(C.swiftgo_binding_get_address())), swiftcall.Int(getCtx),
-		swiftcall.Int(uintptr(C.swiftgo_binding_set_address())), swiftcall.Int(setCtx),
+	_, err = swiftcall.Invoke(init, 0, uintptr(value.Pointer()), []swiftcall.Arg{
+		swiftcall.Int(bindingGetTrampolineAddr), swiftcall.Int(getCtx),
+		swiftcall.Int(bindingSetTrampolineAddr), swiftcall.Int(setCtx),
 		swiftcall.Int(intMeta),
-	}); err != nil {
+	})
+	if err != nil {
 		_ = value.Destroy()
-		C.swiftgo_binding_cell_free(C.uintptr_t(cell))
+		bindingCellFree(cell)
 		return nil, fmt.Errorf("Binding.init(get:set:): %w", err)
 	}
 	value.SetInitialized()
@@ -201,11 +190,7 @@ func (a *App) BoolBinding(initial bool) (*BoolBinding, error) {
 	if a == nil || a.rt == nil {
 		return nil, errors.New("swiftui: nil app")
 	}
-	dealloc, err := a.rt.Symbol("swift_deallocObject")
-	if err != nil {
-		return nil, err
-	}
-	C.swiftgo_binding_set_dealloc(C.uintptr_t(dealloc))
+	initBinding()
 	boolMeta, err := a.rt.Symbol("$sSbN")
 	if err != nil {
 		return nil, err
@@ -218,36 +203,39 @@ func (a *App) BoolBinding(initial bool) (*BoolBinding, error) {
 	if initial {
 		initialWord = 1
 	}
-	cell := uintptr(C.swiftgo_binding_cell_new(C.int64_t(initialWord)))
+	cell := bindingCellNew(initialWord)
 	if cell == 0 {
 		return nil, errors.New("swiftui: binding cell allocation failed")
 	}
 	getCtx, err := a.bindingContext(cell)
 	if err != nil {
-		C.swiftgo_binding_cell_free(C.uintptr_t(cell))
+		bindingCellFree(cell)
 		return nil, err
 	}
 	setCtx, err := a.bindingContext(cell)
 	if err != nil {
 		a.rt.Release(getCtx)
-		C.swiftgo_binding_cell_free(C.uintptr_t(cell))
+		bindingCellFree(cell)
 		return nil, err
 	}
 	init, err := a.rt.Symbol("$s7SwiftUI7BindingV3get3setACyxGxyc_yxctcfC")
 	if err != nil {
+		bindingCellFree(cell)
 		return nil, err
 	}
 	value, err := swiftruntime.NewManagedValue(typ)
 	if err != nil {
+		bindingCellFree(cell)
 		return nil, err
 	}
-	if _, err := swiftcall.Invoke(init, 0, uintptr(value.Pointer()), []swiftcall.Arg{
-		swiftcall.Int(uintptr(C.swiftgo_bool_binding_get_address())), swiftcall.Int(getCtx),
-		swiftcall.Int(uintptr(C.swiftgo_bool_binding_set_address())), swiftcall.Int(setCtx),
+	_, err = swiftcall.Invoke(init, 0, uintptr(value.Pointer()), []swiftcall.Arg{
+		swiftcall.Int(boolBindingGetTrampolineAddr), swiftcall.Int(getCtx),
+		swiftcall.Int(boolBindingSetTrampolineAddr), swiftcall.Int(setCtx),
 		swiftcall.Int(boolMeta),
-	}); err != nil {
+	})
+	if err != nil {
 		_ = value.Destroy()
-		C.swiftgo_binding_cell_free(C.uintptr_t(cell))
+		bindingCellFree(cell)
 		return nil, fmt.Errorf("Binding<Bool>.init(get:set:): %w", err)
 	}
 	value.SetInitialized()
@@ -351,7 +339,7 @@ func (b *Binding) Close() error {
 	err := b.value.Destroy()
 	delete(b.app.bindings, b)
 	b.value = nil
-	C.swiftgo_binding_cell_free(C.uintptr_t(b.cell))
+	bindingCellFree(b.cell)
 	b.cell = 0
 	return err
 }
@@ -364,7 +352,7 @@ func (b *BoolBinding) Close() error {
 	err := b.value.Destroy()
 	delete(b.app.boolBindings, b)
 	b.value = nil
-	C.swiftgo_binding_cell_free(C.uintptr_t(b.cell))
+	bindingCellFree(b.cell)
 	b.cell = 0
 	return err
 }
@@ -398,11 +386,11 @@ func (a *App) bindingContext(cell uintptr) (uintptr, error) {
 		return 0, err
 	}
 	r, err := swiftcall.Invoke(alloc, 0, 0, []swiftcall.Arg{
-		swiftcall.Int(uintptr(C.swiftgo_binding_context_isa())), swiftcall.Int(48), swiftcall.Int(7),
+		swiftcall.Int(bindingContextISA()), swiftcall.Int(48), swiftcall.Int(7),
 	})
 	if err != nil || r.R1 == 0 {
 		return 0, fmt.Errorf("swift_allocObject(binding context): %#x, %w", r.R1, err)
 	}
-	C.swiftgo_binding_context_fill(C.uintptr_t(r.R1), C.uintptr_t(cell))
+	bindingContextFill(r.R1, cell)
 	return r.R1, nil
 }

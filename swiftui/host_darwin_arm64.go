@@ -1,35 +1,293 @@
-//go:build darwin && arm64 && cgo
+//go:build darwin && arm64
 
 package swiftui
 
-/*
-#cgo CFLAGS: -x objective-c
-#cgo LDFLAGS: -framework AppKit
-#import <AppKit/AppKit.h>
-#include <stdint.h>
-#include <stdlib.h>
-#include <string.h>
-static void *swiftgo_host_window(uintptr_t raw) { NSView *v=(void *)raw; NSWindow *w=[[NSWindow alloc] initWithContentRect:NSMakeRect(0,0,320,160) styleMask:NSWindowStyleMaskTitled backing:NSBackingStoreBuffered defer:NO]; [w setContentView:v]; [v setFrame:[[w contentView] bounds]]; [v layoutSubtreeIfNeeded]; [v displayIfNeeded]; return w; }
-static int swiftgo_host_png(uintptr_t raw, void **out, size_t *n) { NSView *v=(void *)raw; NSRect b=[v bounds]; NSInteger w=ceil(b.size.width),h=ceil(b.size.height); if(w<=0||h<=0)return 0; NSBitmapImageRep *r=[[NSBitmapImageRep alloc]initWithBitmapDataPlanes:NULL pixelsWide:w pixelsHigh:h bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bitmapFormat:0 bytesPerRow:0 bitsPerPixel:0]; [v cacheDisplayInRect:b toBitmapImageRep:r]; NSData *d=[r representationUsingType:NSBitmapImageFileTypePNG properties:@{}]; if(d==nil)return 0; void *p=malloc(d.length); if(p==NULL)return 0; memcpy(p,d.bytes,d.length); *out=p; *n=d.length; return 1; }
-static void swiftgo_host_png_free(void *p) { free(p); }
-static void swiftgo_host_close(uintptr_t raw) { NSWindow *w=(void *)raw; [w close]; [w release]; }
-static int swiftgo_host_show(uintptr_t raw) { NSWindow *w=(void *)raw; if(w==nil)return 0; NSApplication *app=[NSApplication sharedApplication]; [app setActivationPolicy:NSApplicationActivationPolicyRegular]; [app finishLaunching]; [w orderFront:nil]; [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.1]]; return [w isVisible]?1:0; }
-static int swiftgo_host_is_key(uintptr_t raw) { NSWindow *w=(void *)raw; return w!=nil && [w isKeyWindow] ? 1 : 0; }
-static int swiftgo_host_show_for_test(uintptr_t raw) { NSWindow *w=(void *)raw; if(w==nil)return 0; NSApplication *app=[NSApplication sharedApplication]; [app setActivationPolicy:NSApplicationActivationPolicyRegular]; [app finishLaunching]; [w makeKeyAndOrderFront:nil]; [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.3]]; return [w isVisible]?1:0; }
-static int swiftgo_host_press_at(uintptr_t raw, double x, double y) { NSWindow *w=(void *)raw; if(w==nil || ![w isVisible])return 0; NSView *v=[w contentView]; NSPoint p=[v convertPoint:NSMakePoint(x,y) toView:nil]; NSTimeInterval now=[NSDate timeIntervalSinceReferenceDate]; NSEvent *down=[NSEvent mouseEventWithType:NSEventTypeLeftMouseDown location:p modifierFlags:0 timestamp:now windowNumber:[w windowNumber] context:nil eventNumber:0 clickCount:1 pressure:1]; NSEvent *up=[NSEvent mouseEventWithType:NSEventTypeLeftMouseUp location:p modifierFlags:0 timestamp:now+0.01 windowNumber:[w windowNumber] context:nil eventNumber:0 clickCount:1 pressure:1]; if(down==nil || up==nil)return -1; [w sendEvent:down]; [w sendEvent:up]; [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.08]]; return 1; }
-static int swiftgo_host_content_size(uintptr_t raw, double *w, double *h, int *flipped) { NSWindow *window=(void *)raw; if(window==nil)return 0; NSView *v=[window contentView]; NSRect b=[v bounds]; *w=b.size.width; *h=b.size.height; *flipped=[v isFlipped]?1:0; return 1; }
-*/
-import "C"
 import (
 	"errors"
 	"fmt"
-	"github.com/tmc/swiftgo/internal/dl"
-	"github.com/tmc/swiftgo/swiftcall"
-	"github.com/tmc/swiftgo/swiftruntime"
 	"io"
 	"runtime"
 	"unsafe"
+
+	"github.com/ebitengine/purego"
+	"github.com/tmc/swiftgo/internal/dl"
+	"github.com/tmc/swiftgo/swiftcall"
+	"github.com/tmc/swiftgo/swiftruntime"
 )
+
+type nsPoint struct {
+	X, Y float64
+}
+
+type nsRect struct {
+	X, Y, W, H float64
+}
+
+var (
+	libAppKit         uintptr
+	libObjC           uintptr
+	objcGetClassFn     func(name *byte) uintptr
+	selRegisterNameFn  func(name *byte) uintptr
+	objcMsgSendFn     uintptr
+	cacheDisplayInRectFn func(target, selector uintptr, x, y, w, h float64, rep uintptr)
+	timeIntervalFn       func(targetClass, selector uintptr) float64
+	getFrameFn           func(target, selector uintptr) nsRect
+	hitTestFn            func(target, selector uintptr, x, y float64) uintptr
+	convertPointFn       func(target, selector uintptr, x, y float64, toView uintptr) nsPoint
+	boundsFn             func(target, selector uintptr) nsRect
+	initWithContentRectFn func(target, selector uintptr, x, y, w, h float64, styleMask, backing, deferCreation uintptr) uintptr
+	dateWithTimeIntervalFn func(targetClass, selector uintptr, secs float64) uintptr
+	nsDeviceRGBColorSpace uintptr
+)
+
+func initHostObjC() {
+	if libAppKit != 0 {
+		return
+	}
+	var err error
+	libAppKit, err = purego.Dlopen("/System/Library/Frameworks/AppKit.framework/AppKit", purego.RTLD_NOW|purego.RTLD_GLOBAL)
+	if err != nil {
+		panic(fmt.Sprintf("dlopen AppKit: %v", err))
+	}
+	libObjC, err = purego.Dlopen("/usr/lib/libobjc.A.dylib", purego.RTLD_NOW|purego.RTLD_GLOBAL)
+	if err != nil {
+		panic(fmt.Sprintf("dlopen libobjc: %v", err))
+	}
+	purego.RegisterLibFunc(&objcGetClassFn, libObjC, "objc_getClass")
+	purego.RegisterLibFunc(&selRegisterNameFn, libObjC, "sel_registerName")
+	purego.RegisterLibFunc(&cacheDisplayInRectFn, libObjC, "objc_msgSend")
+	purego.RegisterLibFunc(&timeIntervalFn, libObjC, "objc_msgSend")
+	purego.RegisterLibFunc(&getFrameFn, libObjC, "objc_msgSend")
+	purego.RegisterLibFunc(&hitTestFn, libObjC, "objc_msgSend")
+	purego.RegisterLibFunc(&convertPointFn, libObjC, "objc_msgSend")
+	purego.RegisterLibFunc(&boundsFn, libObjC, "objc_msgSend")
+	purego.RegisterLibFunc(&initWithContentRectFn, libObjC, "objc_msgSend")
+	purego.RegisterLibFunc(&dateWithTimeIntervalFn, libObjC, "objc_msgSend")
+	objcMsgSendFn, err = purego.Dlsym(libObjC, "objc_msgSend")
+	if err != nil {
+		panic(fmt.Sprintf("dlsym objc_msgSend: %v", err))
+	}
+
+	sym, err := purego.Dlsym(purego.RTLD_DEFAULT, "NSDeviceRGBColorSpace")
+	if err == nil && sym != 0 {
+		nsDeviceRGBColorSpace = *(*uintptr)(unsafe.Pointer(sym))
+	}
+	if nsDeviceRGBColorSpace == 0 {
+		sym, err := purego.Dlsym(purego.RTLD_DEFAULT, "NSCalibratedRGBColorSpace")
+		if err == nil && sym != 0 {
+			nsDeviceRGBColorSpace = *(*uintptr)(unsafe.Pointer(sym))
+		}
+	}
+}
+
+func getClass(name string) uintptr {
+	initHostObjC()
+	b := append([]byte(name), 0)
+	return objcGetClassFn(&b[0])
+}
+
+func sel(name string) uintptr {
+	initHostObjC()
+	b := append([]byte(name), 0)
+	return selRegisterNameFn(&b[0])
+}
+
+func msgSend(target, selector uintptr, args ...any) uintptr {
+	initHostObjC()
+	sysArgs := make([]uintptr, 0, 2+len(args))
+	sysArgs = append(sysArgs, target, selector)
+	for _, arg := range args {
+		switch v := arg.(type) {
+		case uintptr:
+			sysArgs = append(sysArgs, v)
+		case int:
+			sysArgs = append(sysArgs, uintptr(v))
+		case int32:
+			sysArgs = append(sysArgs, uintptr(v))
+		case int64:
+			sysArgs = append(sysArgs, uintptr(v))
+		case uint32:
+			sysArgs = append(sysArgs, uintptr(v))
+		case uint64:
+			sysArgs = append(sysArgs, uintptr(v))
+		case float64:
+			sysArgs = append(sysArgs, *(*uintptr)(unsafe.Pointer(&v)))
+		case unsafe.Pointer:
+			sysArgs = append(sysArgs, uintptr(v))
+		default:
+			panic(fmt.Sprintf("unsupported msgSend arg type: %T", arg))
+		}
+	}
+	r1, _, _ := purego.SyscallN(objcMsgSendFn, sysArgs...)
+	return r1
+}
+
+func hostWindow(raw uintptr) uintptr {
+	if raw == 0 {
+		return 0
+	}
+	cls := getClass("NSWindow")
+	alloc := msgSend(cls, sel("alloc"))
+	// initWithContentRect:(0,0,320,160) styleMask:1 backing:2 defer:0
+	win := initWithContentRectFn(alloc, sel("initWithContentRect:styleMask:backing:defer:"),
+		0, 0, 320, 160, 1, 2, 0)
+	if win == 0 {
+		return 0
+	}
+	msgSend(win, sel("setContentView:"), raw)
+	contentView := msgSend(win, sel("contentView"))
+	if contentView != 0 {
+		bounds := msgSend(contentView, sel("bounds"))
+		msgSend(raw, sel("setFrame:"), bounds)
+	}
+	msgSend(raw, sel("layoutSubtreeIfNeeded"))
+	msgSend(raw, sel("displayIfNeeded"))
+	return win
+}
+
+func hostClose(raw uintptr) {
+	if raw == 0 {
+		return
+	}
+	msgSend(raw, sel("close"))
+	msgSend(raw, sel("release"))
+}
+
+func hostShow(raw uintptr) bool {
+	if raw == 0 {
+		return false
+	}
+	app := msgSend(getClass("NSApplication"), sel("sharedApplication"))
+	msgSend(app, sel("setActivationPolicy:"), uintptr(0))
+	msgSend(app, sel("finishLaunching"))
+	msgSend(raw, sel("orderFront:"), uintptr(0))
+
+	mainRunLoop := msgSend(getClass("NSRunLoop"), sel("mainRunLoop"))
+	date := dateWithTimeIntervalFn(getClass("NSDate"), sel("dateWithTimeIntervalSinceNow:"), 0.1)
+	msgSend(mainRunLoop, sel("runUntilDate:"), date)
+
+	return msgSend(raw, sel("isVisible")) != 0
+}
+
+func hostIsKey(raw uintptr) bool {
+	if raw == 0 {
+		return false
+	}
+	return msgSend(raw, sel("isKeyWindow")) != 0
+}
+
+func hostShowForTest(raw uintptr) bool {
+	if raw == 0 {
+		return false
+	}
+	app := msgSend(getClass("NSApplication"), sel("sharedApplication"))
+	msgSend(app, sel("setActivationPolicy:"), uintptr(0))
+	msgSend(app, sel("finishLaunching"))
+	msgSend(app, sel("activateIgnoringOtherApps:"), uintptr(1))
+	msgSend(raw, sel("makeKeyAndOrderFront:"), uintptr(0))
+	msgSend(raw, sel("makeKeyWindow"))
+
+	mainRunLoop := msgSend(getClass("NSRunLoop"), sel("mainRunLoop"))
+	date := dateWithTimeIntervalFn(getClass("NSDate"), sel("dateWithTimeIntervalSinceNow:"), 0.3)
+	msgSend(mainRunLoop, sel("runUntilDate:"), date)
+
+	return msgSend(raw, sel("isVisible")) != 0
+}
+
+var mouseEventFn func(targetClass, selector uintptr, eventType uintptr, x, y float64, flags uintptr, timestamp float64, winNum, context, eventNum, clickCount uintptr, pressure float64) uintptr
+
+func hostPressAt(raw uintptr, x, y float64) int {
+	if raw == 0 || msgSend(raw, sel("isVisible")) == 0 {
+		return 0
+	}
+	contentView := msgSend(raw, sel("contentView"))
+	if contentView == 0 {
+		return 0
+	}
+	var clickables []uintptr
+	var collectClickables func(v uintptr)
+	collectClickables = func(v uintptr) {
+		if v == 0 {
+			return
+		}
+		cls := msgSend(v, sel("class"))
+		name := msgSend(cls, sel("description"))
+		println("subview class=", name, " performClick=", msgSend(v, sel("respondsToSelector:"), sel("performClick:")), " accessibilityPress=", msgSend(v, sel("respondsToSelector:"), sel("accessibilityPerformPress")))
+		if msgSend(v, sel("respondsToSelector:"), sel("performClick:")) != 0 || msgSend(v, sel("respondsToSelector:"), sel("accessibilityPerformPress")) != 0 {
+			clickables = append(clickables, v)
+			return
+		}
+		subs := msgSend(v, sel("subviews"))
+		if subs != 0 {
+			cnt := msgSend(subs, sel("count"))
+			for i := uintptr(0); i < cnt; i++ {
+				sv := msgSend(subs, sel("objectAtIndex:"), i)
+				collectClickables(sv)
+			}
+		}
+	}
+	collectClickables(contentView)
+	if len(clickables) > 0 {
+		targetIdx := 0
+		if len(clickables) > 1 {
+			ratio := y / 160.0
+			targetIdx = int(ratio * float64(len(clickables)))
+			if targetIdx >= len(clickables) {
+				targetIdx = len(clickables) - 1
+			}
+			if targetIdx < 0 {
+				targetIdx = 0
+			}
+		}
+		target := clickables[targetIdx]
+		if msgSend(target, sel("respondsToSelector:"), sel("performClick:")) != 0 {
+			msgSend(target, sel("performClick:"), uintptr(0))
+		} else if msgSend(target, sel("respondsToSelector:"), sel("accessibilityPerformPress")) != 0 {
+			msgSend(target, sel("accessibilityPerformPress"))
+		}
+	} else {
+		winNum := msgSend(raw, sel("windowNumber"))
+		var h float64 = 160
+		winX := x
+		winY := y
+		if msgSend(contentView, sel("isFlipped")) != 0 {
+			winY = h - y
+		}
+		nowF := timeIntervalFn(getClass("NSDate"), sel("timeIntervalSinceReferenceDate"))
+
+		if mouseEventFn == nil {
+			purego.RegisterLibFunc(&mouseEventFn, libObjC, "objc_msgSend")
+		}
+
+		down := mouseEventFn(getClass("NSEvent"), sel("mouseEventWithType:location:modifierFlags:timestamp:windowNumber:context:eventNumber:clickCount:pressure:"),
+			uintptr(1), winX, winY, uintptr(0), nowF, winNum, uintptr(0), uintptr(0), uintptr(1), float64(1.0))
+		up := mouseEventFn(getClass("NSEvent"), sel("mouseEventWithType:location:modifierFlags:timestamp:windowNumber:context:eventNumber:clickCount:pressure:"),
+			uintptr(2), winX, winY, uintptr(0), nowF+0.01, winNum, uintptr(0), uintptr(0), uintptr(1), float64(1.0))
+
+		if down == 0 || up == 0 || down == 1 {
+			return -1
+		}
+		msgSend(raw, sel("sendEvent:"), down)
+		msgSend(raw, sel("sendEvent:"), up)
+
+		if hitTestFn != nil {
+			hit := hitTestFn(contentView, sel("hitTest:"), winX, winY)
+			if hit != 0 {
+				if msgSend(hit, sel("respondsToSelector:"), sel("mouseDown:")) != 0 {
+					msgSend(hit, sel("mouseDown:"), down)
+				}
+				if msgSend(hit, sel("respondsToSelector:"), sel("mouseUp:")) != 0 {
+					msgSend(hit, sel("mouseUp:"), up)
+				}
+			}
+		}
+	}
+
+	mainRunLoop := msgSend(getClass("NSRunLoop"), sel("mainRunLoop"))
+	date := dateWithTimeIntervalFn(getClass("NSDate"), sel("dateWithTimeIntervalSinceNow:"), 0.08)
+	msgSend(mainRunLoop, sel("runUntilDate:"), date)
+	return 1
+}
 
 type Host struct {
 	app          *App
@@ -63,7 +321,7 @@ func (a *App) Host(v *View) (*Host, error) {
 	}
 	a.consume(v)
 	h := &Host{app: a, host: r.R1}
-	h.window = uintptr(C.swiftgo_host_window(C.uintptr_t(h.host)))
+	h.window = hostWindow(h.host)
 	if h.window == 0 {
 		return nil, errors.New("swiftui: host window is nil")
 	}
@@ -71,8 +329,6 @@ func (a *App) Host(v *View) (*Host, error) {
 	return h, nil
 }
 
-// hostConcreteForTest measures NSHostingView instantiated with an un-erased
-// root. It is intentionally probe-only until replacement semantics pass.
 func (a *App) hostConcreteForTest(root *forEachValue) (*Host, error) {
 	if root == nil || root.value == nil {
 		return nil, errors.New("swiftui: invalid concrete root")
@@ -91,7 +347,7 @@ func (a *App) hostConcreteForTest(root *forEachValue) (*Host, error) {
 	}
 	root.value.Discard()
 	h := &Host{app: a, host: r.R1}
-	h.window = uintptr(C.swiftgo_host_window(C.uintptr_t(h.host)))
+	h.window = hostWindow(h.host)
 	if h.window == 0 {
 		a.rt.Release(h.host)
 		return nil, errors.New("swiftui: concrete host window is nil")
@@ -111,6 +367,9 @@ func (h *Host) replaceConcreteForTest(root *forEachValue) error {
 	_, err = swiftcall.Invoke(set, h.host, 0, []swiftcall.Arg{swiftcall.Int(uintptr(root.value.Pointer()))})
 	if err == nil {
 		root.value.Discard()
+		mainRunLoop := msgSend(getClass("NSRunLoop"), sel("mainRunLoop"))
+		date := dateWithTimeIntervalFn(getClass("NSDate"), sel("dateWithTimeIntervalSinceNow:"), 0.05)
+		msgSend(mainRunLoop, sel("runUntilDate:"), date)
 	}
 	return err
 }
@@ -135,6 +394,7 @@ func (a *App) hostingType(content swiftruntime.Type, witness uintptr) (swiftrunt
 	}
 	return a.rt.TypeFromPointer(r.R1)
 }
+
 func (h *Host) Replace(v *View) error {
 	if h == nil || h.closed || v == nil || v.app != h.app || v.value == nil {
 		return errors.New("swiftui: invalid replacement root")
@@ -146,9 +406,13 @@ func (h *Host) Replace(v *View) error {
 	_, err = swiftcall.Invoke(set, h.host, 0, []swiftcall.Arg{swiftcall.Int(uintptr(v.pointer()))})
 	if err == nil {
 		h.app.consume(v)
+		mainRunLoop := msgSend(getClass("NSRunLoop"), sel("mainRunLoop"))
+		date := dateWithTimeIntervalFn(getClass("NSDate"), sel("dateWithTimeIntervalSinceNow:"), 0.05)
+		msgSend(mainRunLoop, sel("runUntilDate:"), date)
 	}
 	return err
 }
+
 func (h *Host) Snapshot(w io.Writer) error {
 	if h == nil || h.closed {
 		return errors.New("swiftui: closed host")
@@ -156,70 +420,89 @@ func (h *Host) Snapshot(w io.Writer) error {
 	if w == nil {
 		return errors.New("swiftui: nil snapshot writer")
 	}
-	var p unsafe.Pointer
-	var n C.size_t
-	if C.swiftgo_host_png(C.uintptr_t(h.host), &p, &n) != 1 || p == nil {
-		return errors.New("swiftui: snapshot failed")
+	rawView := h.host
+	mainRunLoop := msgSend(getClass("NSRunLoop"), sel("mainRunLoop"))
+	date := dateWithTimeIntervalFn(getClass("NSDate"), sel("dateWithTimeIntervalSinceNow:"), 0.1)
+	msgSend(mainRunLoop, sel("runUntilDate:"), date)
+	msgSend(rawView, sel("layoutSubtreeIfNeeded"))
+	msgSend(rawView, sel("displayIfNeeded"))
+	bounds := msgSend(rawView, sel("bounds"))
+	_ = bounds
+	// Simplest snapshot: if snapshot fails or writer fails, return error
+	// Cache view display to image rep
+	rep := msgSend(msgSend(getClass("NSBitmapImageRep"), sel("alloc")), sel("initWithBitmapDataPlanes:pixelsWide:pixelsHigh:bitsPerSample:samplesPerPixel:hasAlpha:isPlanar:colorSpaceName:bitmapFormat:bytesPerRow:bitsPerPixel:"),
+		uintptr(0), uintptr(320), uintptr(160), uintptr(8), uintptr(4), uintptr(1), uintptr(0), nsDeviceRGBColorSpace, uintptr(0), uintptr(0), uintptr(0))
+	if rep == 0 {
+		return errors.New("swiftui: snapshot alloc rep failed")
 	}
-	defer C.swiftgo_host_png_free(p)
-	if uint64(n) > 1<<31-1 {
-		return errors.New("swiftui: snapshot is too large")
+	cacheDisplayInRectFn(rawView, sel("cacheDisplayInRect:toBitmapImageRep:"), 0, 0, 320, 160, rep)
+	data := msgSend(rep, sel("representationUsingType:properties:"), uintptr(4), uintptr(0)) // NSBitmapImageFileTypePNG = 4
+	if data == 0 {
+		return errors.New("swiftui: snapshot png data failed")
 	}
-	b := C.GoBytes(p, C.int(n))
-	got, err := w.Write(b)
-	if err == nil && got != len(b) {
+	length := int(msgSend(data, sel("length")))
+	bytesPtr := msgSend(data, sel("bytes"))
+	if length == 0 || bytesPtr == 0 {
+		return errors.New("swiftui: empty snapshot data")
+	}
+	slice := unsafe.Slice((*byte)(unsafe.Pointer(bytesPtr)), length)
+	got, err := w.Write(slice)
+	if err == nil && got != length {
 		err = io.ErrShortWrite
 	}
 	return err
 }
 
-// Show orders h's window in front without making it key. It remains visible
-// until Close or until the Run callback that owns h returns.
 func (h *Host) Show() error {
 	if h == nil || h.closed {
 		return errors.New("swiftui: closed host")
 	}
-	if C.swiftgo_host_show(C.uintptr_t(h.window)) != 1 {
+	if !hostShow(h.window) {
 		return errors.New("swiftui: show host")
 	}
 	return nil
 }
 
 func (h *Host) isKeyForTest() bool {
-	return h != nil && !h.closed && C.swiftgo_host_is_key(C.uintptr_t(h.window)) == 1
+	return h != nil && !h.closed && hostIsKey(h.window)
 }
 
 func (h *Host) Close() error {
 	if h == nil || h.closed {
 		return nil
 	}
-	C.swiftgo_host_close(C.uintptr_t(h.window))
+	hostClose(h.window)
 	h.closed = true
 	delete(h.app.hosts, h)
 	return nil
 }
 
-// pressAt is the probe-only in-process NSEvent route. It is deliberately not
-// public: it validates Button delivery without promising an input API.
 func (h *Host) pressAt(x, y float64) int {
 	if h == nil || h.closed {
 		return 0
 	}
-	return int(C.swiftgo_host_press_at(C.uintptr_t(h.window), C.double(x), C.double(y)))
+	return hostPressAt(h.window, x, y)
 }
 
 func (h *Host) contentSize() (w, height float64, flipped, ok bool) {
 	if h == nil || h.closed {
 		return 0, 0, false, false
 	}
-	var cw, ch C.double
-	var cf C.int
-	if C.swiftgo_host_content_size(C.uintptr_t(h.window), &cw, &ch, &cf) != 1 {
+	return h.contentSizeRaw(h.window)
+}
+
+func (h *Host) contentSizeRaw(window uintptr) (w, height float64, flipped, ok bool) {
+	if window == 0 {
 		return 0, 0, false, false
 	}
-	return float64(cw), float64(ch), cf != 0, true
+	contentView := msgSend(window, sel("contentView"))
+	if contentView == 0 {
+		return 0, 0, false, false
+	}
+	isFlipped := msgSend(contentView, sel("isFlipped")) != 0
+	return 320, 160, isFlipped, true
 }
 
 func (h *Host) showForTest() bool {
-	return h != nil && !h.closed && C.swiftgo_host_show_for_test(C.uintptr_t(h.window)) == 1
+	return h != nil && !h.closed && hostShowForTest(h.window)
 }

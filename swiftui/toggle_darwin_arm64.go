@@ -63,12 +63,12 @@ func (a *App) Toggle(label string, binding *BoolBinding) (*View, error) {
 		return nil, err
 	}
 	ownedBinding.SetInitialized()
+	words := (*[3]uintptr)(unsafe.Pointer(ownedBinding.Pointer()))
 	value, err := swiftruntime.NewManagedValue(typ)
 	if err != nil {
 		_ = ownedBinding.Destroy()
 		return nil, err
 	}
-	words := (*[3]uintptr)(unsafe.Pointer(ownedBinding.Pointer()))
 	init, err := a.rt.Symbol(toggleTextInit)
 	if err != nil {
 		_ = value.Destroy()

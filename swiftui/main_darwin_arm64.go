@@ -10,13 +10,15 @@ var (
 )
 
 func initMainThread() {
-	if libSystem != 0 {
+	if pthreadMainNpFn != nil {
 		return
 	}
-	var err error
-	libSystem, err = purego.Dlopen("/usr/lib/libSystem.B.dylib", purego.RTLD_NOW|purego.RTLD_GLOBAL)
-	if err != nil {
-		panic(err)
+	if libSystem == 0 {
+		var err error
+		libSystem, err = purego.Dlopen("/usr/lib/libSystem.B.dylib", purego.RTLD_NOW|purego.RTLD_GLOBAL)
+		if err != nil {
+			panic(err)
+		}
 	}
 	purego.RegisterLibFunc(&pthreadMainNpFn, libSystem, "pthread_main_np")
 }

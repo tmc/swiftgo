@@ -5,8 +5,8 @@ package swiftui
 import "github.com/ebitengine/purego"
 
 var (
-	buttonActionCallback  uintptr
-	buttonReleaseCallback uintptr
+	buttonActionCallback   uintptr
+	buttonContextDestroyCb uintptr
 )
 
 func init() {
@@ -18,10 +18,13 @@ func init() {
 			action()
 		}
 	})
-	buttonReleaseCallback = purego.NewCallback(func(context uintptr) {
+	buttonContextDestroyCb = purego.NewCallback(func(context uintptr) {
 		if runningApp != nil {
 			delete(runningApp.actions, context)
 			delete(runningApp.actionContexts, context)
+		}
+		if buttonDeallocFn != 0 {
+			purego.SyscallN(buttonDeallocFn, context, 24, 7)
 		}
 	})
 }

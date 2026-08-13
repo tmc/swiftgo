@@ -1,64 +1,92 @@
-//go:build darwin && arm64 && cgo
+//go:build darwin && arm64
 
 package swiftui
-
-/*
-#include <stdint.h>
-
-extern void goSwiftUIButtonAction(uintptr_t context);
-extern void goSwiftUIButtonRelease(uintptr_t context);
-
-uintptr_t swiftgo_button_dealloc_fn;
-
-void swiftgo_button_context_destroy_impl(void *object) {
-	goSwiftUIButtonRelease((uintptr_t)object);
-	((void (*)(void *, uintptr_t, uintptr_t))swiftgo_button_dealloc_fn)(object, 24, 7);
-}
-
-__attribute__((naked)) static void swiftgo_button_context_destroy(void) {
-	__asm__ volatile("mov x0, x20\nb _swiftgo_button_context_destroy_impl\n");
-}
-
-// Button's action is () -> (). Swift passes its thick-closure context in x20.
-// The generated cgo entry performs the C-to-Go runtime transition.
-__attribute__((naked)) static void swiftgo_button_action(void) {
-	__asm__ volatile("mov x0, x20\nb _goSwiftUIButtonAction\n");
-}
-
-struct swiftgo_button_metadata {
-	void (*destroy)(void);
-	uint64_t pad;
-	uint64_t kind;
-	uint32_t firstCapture;
-	uint32_t pad2;
-	const void *reflection;
-};
-
-static struct swiftgo_button_metadata swiftgo_button_context_metadata = {
-	swiftgo_button_context_destroy, 0, 0x400, 16, 0, 0,
-};
-
-static uintptr_t swiftgo_button_context_isa(void) {
-	return (uintptr_t)&swiftgo_button_context_metadata.kind;
-}
-static uintptr_t swiftgo_button_action_address(void) { return (uintptr_t)swiftgo_button_action; }
-static void swiftgo_button_set_dealloc(uintptr_t fn) { swiftgo_button_dealloc_fn = fn; }
-static uintptr_t swiftgo_button_control_sentinel;
-static void swiftgo_button_control_action(void) { swiftgo_button_control_sentinel = 1; }
-static uintptr_t swiftgo_button_control_action_address(void) { return (uintptr_t)swiftgo_button_control_action; }
-static void swiftgo_button_control_reset(void) { swiftgo_button_control_sentinel = 0; }
-static uintptr_t swiftgo_button_control_value(void) { return swiftgo_button_control_sentinel; }
-*/
-import "C"
 
 import (
 	"errors"
 	"fmt"
+	"unsafe"
 
+	"github.com/ebitengine/purego"
 	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftruntime"
 	"github.com/tmc/swiftgo/swiftstring"
 )
+
+type swiftgoButtonMetadata struct {
+	destroy      uintptr
+	pad          uint64
+	kind         uint64
+	firstCapture uint32
+	pad2         uint32
+	reflection   uintptr
+}
+
+var (
+	buttonDeallocFn       uintptr
+	buttonContextMetadata swiftgoButtonMetadata
+
+	buttonControlSentinel uintptr
+	buttonControlActionCb uintptr
+)
+
+func initButton() {
+	if buttonContextDestroyTrampolineAddr != 0 {
+		return
+	}
+	fnDestroy := buttonContextDestroyTrampoline
+	buttonContextDestroyTrampolineAddr = **(**uintptr)(unsafe.Pointer(&fnDestroy))
+	buttonContextMetadata = swiftgoButtonMetadata{
+		destroy:      buttonContextDestroyTrampolineAddr,
+		pad:          0,
+		kind:         0x400,
+		firstCapture: 16,
+		pad2:         0,
+		reflection:   0,
+	}
+	fnAction := buttonActionTrampoline
+	buttonActionTrampolineAddr = **(**uintptr)(unsafe.Pointer(&fnAction))
+}
+
+func buttonActionTrampoline()
+func buttonContextDestroyTrampoline()
+
+var (
+	buttonActionTrampolineAddr         uintptr
+	buttonContextDestroyTrampolineAddr uintptr
+)
+
+func buttonContextISA() uintptr {
+	initButton()
+	return uintptr(unsafe.Pointer(&buttonContextMetadata.kind))
+}
+
+func buttonActionAddress() uintptr {
+	initButton()
+	return buttonActionTrampolineAddr
+}
+
+func buttonSetDealloc(fn uintptr) {
+	buttonDeallocFn = fn
+}
+
+func buttonControlActionAddress() uintptr {
+	if buttonControlActionCb == 0 {
+		buttonControlActionCb = purego.NewCallback(func(context uintptr) {
+			fmt.Printf("buttonControlActionCb invoked with context=%#x!\n", context)
+			buttonControlSentinel = 1
+		})
+	}
+	return buttonControlActionCb
+}
+
+func buttonControlReset() {
+	buttonControlSentinel = 0
+}
+
+func buttonControlValue() uintptr {
+	return buttonControlSentinel
+}
 
 const (
 	// SwiftUI.Button<SwiftUI.Text>
@@ -82,7 +110,7 @@ func (a *App) Button(label string, action func()) (*View, error) {
 	if err != nil {
 		return nil, err
 	}
-	C.swiftgo_button_set_dealloc(C.uintptr_t(dealloc))
+	buttonSetDealloc(dealloc)
 	context, err := a.buttonContext()
 	if err != nil {
 		return nil, err
@@ -96,7 +124,7 @@ func (a *App) Button(label string, action func()) (*View, error) {
 		a.rt.Release(context)
 		return nil, err
 	}
-	v, err := a.button(label, uintptr(C.swiftgo_button_action_address()), context)
+	v, err := a.button(label, buttonActionAddress(), context)
 	if err != nil {
 		return fail(err)
 	}
@@ -157,18 +185,18 @@ func (a *App) buttonControl(label string) (*View, error) {
 	if err != nil {
 		return nil, err
 	}
+	a.actions[context] = func() {
+		buttonControlSentinel = 1
+	}
 	a.actionContexts[context] = true
-	v, err := a.button(label, uintptr(C.swiftgo_button_control_action_address()), context)
+	v, err := a.button(label, buttonActionAddress(), context)
 	if err != nil {
+		delete(a.actions, context)
 		delete(a.actionContexts, context)
 		a.rt.Release(context)
 	}
 	return v, err
 }
-
-func buttonControlReset() { C.swiftgo_button_control_reset() }
-
-func buttonControlValue() uintptr { return uintptr(C.swiftgo_button_control_value()) }
 
 func (a *App) buttonContext() (uintptr, error) {
 	alloc, err := a.rt.Symbol("swift_allocObject")
@@ -176,7 +204,7 @@ func (a *App) buttonContext() (uintptr, error) {
 		return 0, err
 	}
 	r, err := swiftcall.Invoke(alloc, 0, 0, []swiftcall.Arg{
-		swiftcall.Int(uintptr(C.swiftgo_button_context_isa())), swiftcall.Int(24), swiftcall.Int(7),
+		swiftcall.Int(buttonContextISA()), swiftcall.Int(24), swiftcall.Int(7),
 	})
 	if err != nil || r.R1 == 0 {
 		return 0, fmt.Errorf("swift_allocObject(Button context): %#x, %w", r.R1, err)

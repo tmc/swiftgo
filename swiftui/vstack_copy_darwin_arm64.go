@@ -1,25 +1,6 @@
-//go:build darwin && arm64 && cgo
+//go:build darwin && arm64
 
 package swiftui
-
-/*
-#include <stdint.h>
-
-extern void goSwiftUIVStackCopy(uintptr_t dst, uintptr_t context);
-
-__attribute__((naked)) static void swiftgo_vstack_copy_callback(void) {
-	__asm__ volatile("mov x0, x8\nmov x1, x20\nb _goSwiftUIVStackCopy\n");
-}
-
-static uintptr_t swiftgo_vstack_copy_callback_address(void) {
-	return (uintptr_t)swiftgo_vstack_copy_callback;
-}
-
-void *swiftgo_vstack_copy_pointer(uintptr_t p) {
-	return (void *)p;
-}
-*/
-import "C"
 
 import (
 	"errors"
@@ -29,6 +10,19 @@ import (
 	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftruntime"
 )
+
+func vstackCopyTrampoline()
+
+var vstackCopyTrampolineAddr uintptr
+
+func init() {
+	fn := vstackCopyTrampoline
+	vstackCopyTrampolineAddr = **(**uintptr)(unsafe.Pointer(&fn))
+}
+
+func vstackCopyCallbackAddress() uintptr {
+	return vstackCopyTrampolineAddr
+}
 
 type vstackCopyState struct {
 	source *swiftruntime.ManagedValue
@@ -124,10 +118,7 @@ func (a *App) vstackMixedForEachCopyRawForTest(static *View, value *forEachValue
 		_ = pair.Destroy()
 		return nil, err
 	}
-	if err := value.value.Destroy(); err != nil {
-		_ = pair.Destroy()
-		return nil, err
-	}
+	value.value.Discard()
 	return a.vstackValueCopyRawForTest(pair, tuple, tupleWitness, pair.Destroy)
 }
 
@@ -177,7 +168,7 @@ func (a *App) vstackValueCopyRawForTest(source *swiftruntime.ManagedValue, conte
 	defer delete(vstackCopies, context)
 	_, err = swiftcall.Invoke(init, 0, uintptr(stack.Pointer()), []swiftcall.Arg{
 		swiftcall.Int(c.R1), swiftcall.Int(0), swiftcall.Int(1),
-		swiftcall.Int(uintptr(C.swiftgo_vstack_copy_callback_address())), swiftcall.Int(context),
+		swiftcall.Int(vstackCopyCallbackAddress()), swiftcall.Int(context),
 		swiftcall.Int(content.Pointer()), swiftcall.Int(contentWitness),
 	})
 	if err != nil {
