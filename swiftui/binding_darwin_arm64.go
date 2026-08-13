@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"reflect"
 	"runtime"
+	"sync"
 	"unsafe"
 
 	"github.com/ebitengine/purego"
@@ -33,8 +34,9 @@ var (
 	boolBindingSetTrampolineAddr        uintptr
 	bindingContextDestroyTrampolineAddr uintptr
 
-	callocFn func(count, size uintptr) uintptr
-	freeFn   func(ptr uintptr)
+	callocFn  func(count, size uintptr) uintptr
+	freeFn    func(ptr uintptr)
+	bindingMu sync.Mutex
 )
 
 func bindingGetTrampoline()
@@ -48,6 +50,8 @@ func codeAddr(fn interface{}) uintptr {
 }
 
 func initBinding() {
+	bindingMu.Lock()
+	defer bindingMu.Unlock()
 	if bindingContextMetadata.kind != 0 {
 		return
 	}
@@ -160,11 +164,15 @@ func (a *App) Binding(initial int64) (*Binding, error) {
 	}
 	init, err := a.rt.Symbol("$s7SwiftUI7BindingV3get3setACyxGxyc_yxctcfC")
 	if err != nil {
+		a.rt.Release(getCtx)
+		a.rt.Release(setCtx)
 		bindingCellFree(cell)
 		return nil, err
 	}
 	value, err := swiftruntime.NewManagedValue(typ)
 	if err != nil {
+		a.rt.Release(getCtx)
+		a.rt.Release(setCtx)
 		bindingCellFree(cell)
 		return nil, err
 	}
@@ -175,6 +183,8 @@ func (a *App) Binding(initial int64) (*Binding, error) {
 	})
 	if err != nil {
 		_ = value.Destroy()
+		a.rt.Release(getCtx)
+		a.rt.Release(setCtx)
 		bindingCellFree(cell)
 		return nil, fmt.Errorf("Binding.init(get:set:): %w", err)
 	}
@@ -220,11 +230,15 @@ func (a *App) BoolBinding(initial bool) (*BoolBinding, error) {
 	}
 	init, err := a.rt.Symbol("$s7SwiftUI7BindingV3get3setACyxGxyc_yxctcfC")
 	if err != nil {
+		a.rt.Release(getCtx)
+		a.rt.Release(setCtx)
 		bindingCellFree(cell)
 		return nil, err
 	}
 	value, err := swiftruntime.NewManagedValue(typ)
 	if err != nil {
+		a.rt.Release(getCtx)
+		a.rt.Release(setCtx)
 		bindingCellFree(cell)
 		return nil, err
 	}
@@ -235,6 +249,8 @@ func (a *App) BoolBinding(initial bool) (*BoolBinding, error) {
 	})
 	if err != nil {
 		_ = value.Destroy()
+		a.rt.Release(getCtx)
+		a.rt.Release(setCtx)
 		bindingCellFree(cell)
 		return nil, fmt.Errorf("Binding<Bool>.init(get:set:): %w", err)
 	}
@@ -357,7 +373,7 @@ func (b *BoolBinding) Close() error {
 	return err
 }
 
-func (a *App) bindingType(intMeta uintptr) (swiftruntime.Type, error) {
+func (a *App) bindingType(typeMeta uintptr) (swiftruntime.Type, error) {
 	fn, err := a.rt.Symbol("swift_getGenericMetadata")
 	if err != nil {
 		return swiftruntime.Type{}, err
@@ -366,7 +382,7 @@ func (a *App) bindingType(intMeta uintptr) (swiftruntime.Type, error) {
 	if err != nil {
 		return swiftruntime.Type{}, err
 	}
-	args := [1]uintptr{intMeta}
+	args := [1]uintptr{typeMeta}
 	var p runtime.Pinner
 	p.Pin(&args[0])
 	r, err := swiftcall.Invoke(fn, 0, 0, []swiftcall.Arg{
