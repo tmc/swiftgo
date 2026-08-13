@@ -100,3 +100,18 @@ Post-G1 release run after `4b16bb2`:
 | `go vet ./swiftui/` | PASS |
 | `go test -count=1 -tags swiftuioracle ./swiftui/` | PASS, 68.671s |
 | `go test -count=1 -tags swiftuioracle ./example/swiftuicounter` | PASS, 35.876s |
+
+## G2 receiver contract
+
+The G2 ABI evidence is present: lower-level tests establish that a resilient
+struct instance method receives an addressable receiver through `x20`, and
+the mangler can encode a nominal struct context. The generator still has no
+receiver representation, constructor emission, or ownership/lifetime policy.
+
+The independent `56B8` review recommended the smallest slice as one owning,
+trivial resilient-struct wrapper backed by the existing pinned, aligned,
+destroyable runtime storage, with one-word and five-word receiver tests and a
+wrong-self/address mutation. A borrowed raw pointer is not acceptable because
+it would export the unmeasured lifetime gap. This requires an explicit public
+generator receiver API decision before G2 can be implemented; no G2 source
+change was made.
