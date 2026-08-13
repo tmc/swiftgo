@@ -52,13 +52,13 @@ func initForeach() {
 	purego.RegisterLibFunc(&freeFn, libSystem, "free")
 
 	foreachContextDestroyCb = purego.NewCallback(func(context uintptr) {
-		tablePtr := *(*uintptr)(unsafe.Add(unsafe.Pointer(context), 16))
+		tablePtr := *(*uintptr)(unsafe.Add(foreignPointer(context), 16))
 		if tablePtr != 0 {
-			viewsPtr := *(*uintptr)(unsafe.Pointer(tablePtr))
-			count := *(*uintptr)(unsafe.Add(unsafe.Pointer(tablePtr), 8))
+			viewsPtr := *(*uintptr)(foreignPointer(tablePtr))
+			count := *(*uintptr)(unsafe.Add(foreignPointer(tablePtr), 8))
 			if foreachReleaseFn != 0 && viewsPtr != 0 {
 				for i := uintptr(0); i < count; i++ {
-					view := *(*uintptr)(unsafe.Add(unsafe.Pointer(viewsPtr), i*8))
+					view := *(*uintptr)(unsafe.Add(foreignPointer(viewsPtr), i*8))
 					if view != 0 {
 						purego.SyscallN(foreachReleaseFn, view)
 					}
@@ -86,14 +86,14 @@ func initForeach() {
 	}
 
 	foreachContentCb = purego.NewCallback(func(index int64, dst, context uintptr) {
-		tablePtr := *(*uintptr)(unsafe.Add(unsafe.Pointer(context), 16))
-		viewsPtr := *(*uintptr)(unsafe.Pointer(tablePtr))
-		count := *(*uintptr)(unsafe.Add(unsafe.Pointer(tablePtr), 8))
+		tablePtr := *(*uintptr)(unsafe.Add(foreignPointer(context), 16))
+		viewsPtr := *(*uintptr)(foreignPointer(tablePtr))
+		count := *(*uintptr)(unsafe.Add(foreignPointer(tablePtr), 8))
 		if index < 0 || uintptr(index) >= count {
 			panic("foreach index out of bounds")
 		}
-		view := *(*uintptr)(unsafe.Add(unsafe.Pointer(viewsPtr), uintptr(index*8)))
-		*(*uintptr)(unsafe.Pointer(dst)) = view
+		view := *(*uintptr)(unsafe.Add(foreignPointer(viewsPtr), uintptr(index*8)))
+		*(*uintptr)(foreignPointer(dst)) = view
 		if foreachRetainFn != 0 {
 			purego.SyscallN(foreachRetainFn, view)
 		}
@@ -104,16 +104,16 @@ func initForeach() {
 		if elemPtr < 4096 {
 			index = int64(elemPtr)
 		} else {
-			index = *(*int64)(unsafe.Pointer(elemPtr))
+			index = *(*int64)(foreignPointer(elemPtr))
 		}
-		tablePtr := *(*uintptr)(unsafe.Add(unsafe.Pointer(context), 16))
-		viewsPtr := *(*uintptr)(unsafe.Pointer(tablePtr))
-		count := *(*uintptr)(unsafe.Add(unsafe.Pointer(tablePtr), 8))
+		tablePtr := *(*uintptr)(unsafe.Add(foreignPointer(context), 16))
+		viewsPtr := *(*uintptr)(foreignPointer(tablePtr))
+		count := *(*uintptr)(unsafe.Add(foreignPointer(tablePtr), 8))
 		if index < 0 || uintptr(index) >= count {
 			panic("foreach index out of bounds")
 		}
-		view := *(*uintptr)(unsafe.Add(unsafe.Pointer(viewsPtr), uintptr(index*8)))
-		*(*uintptr)(unsafe.Pointer(dst)) = view
+		view := *(*uintptr)(unsafe.Add(foreignPointer(viewsPtr), uintptr(index*8)))
+		*(*uintptr)(foreignPointer(dst)) = view
 		if foreachRetainFn != 0 {
 			purego.SyscallN(foreachRetainFn, view)
 		}
@@ -161,24 +161,24 @@ func foreachTableNew(count int) uintptr {
 		freeFn(tblPtr)
 		return 0
 	}
-	*(*uintptr)(unsafe.Pointer(tblPtr)) = viewsPtr
-	*(*uintptr)(unsafe.Pointer(tblPtr + 8)) = uintptr(count)
+	*(*uintptr)(foreignPointer(tblPtr)) = viewsPtr
+	*(*uintptr)(unsafe.Add(foreignPointer(tblPtr), 8)) = uintptr(count)
 	return tblPtr
 }
 
 func foreachTableSet(raw uintptr, index int, view uintptr) {
-	viewsPtr := *(*uintptr)(unsafe.Pointer(raw))
-	*(*uintptr)(unsafe.Pointer(viewsPtr + uintptr(index*8))) = view
+	viewsPtr := *(*uintptr)(foreignPointer(raw))
+	*(*uintptr)(unsafe.Add(foreignPointer(viewsPtr), uintptr(index*8))) = view
 }
 
 func foreachTableDisown(raw uintptr) {
 	if raw != 0 {
-		*(*uintptr)(unsafe.Pointer(raw + 8)) = 0
+		*(*uintptr)(unsafe.Add(foreignPointer(raw), 8)) = 0
 	}
 }
 
 func foreachContextFill(object, table uintptr) {
-	words := (*[3]uintptr)(unsafe.Pointer(object))
+	words := (*[3]uintptr)(foreignPointer(object))
 	words[2] = table
 }
 
@@ -198,13 +198,13 @@ func foreachSelfKeypathPattern() uintptr {
 	if buf == 0 {
 		return 0
 	}
-	b := unsafe.Add(unsafe.Pointer(buf), 32)
-	*(*int32)(unsafe.Pointer(uintptr(b) + 0)) = -32
-	*(*int32)(unsafe.Pointer(uintptr(b) + 8)) = -31
-	*(*int32)(unsafe.Pointer(uintptr(b) + 12)) = -35
-	*(*int32)(unsafe.Pointer(uintptr(b) + 16)) = -32
-	*(*uint32)(unsafe.Pointer(uintptr(b) + 20)) = 0x80000000
-	p := (*[64]byte)(unsafe.Pointer(buf))
+	b := unsafe.Add(foreignPointer(buf), 32)
+	*(*int32)(b) = -32
+	*(*int32)(unsafe.Add(b, 8)) = -31
+	*(*int32)(unsafe.Add(b, 12)) = -35
+	*(*int32)(unsafe.Add(b, 16)) = -32
+	*(*uint32)(unsafe.Add(b, 20)) = 0x80000000
+	p := (*[64]byte)(foreignPointer(buf))
 	p[8] = 'S'
 	p[9] = 'i'
 	p[16] = 's'

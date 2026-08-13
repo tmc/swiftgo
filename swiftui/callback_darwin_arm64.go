@@ -17,7 +17,7 @@ func anyViewCallbackTrampoline()
 
 func init() {
 	anyViewCallbackFn = purego.NewCallback(func(dst, context uintptr) {
-		*(*uintptr)(unsafe.Pointer(dst)) = *(*uintptr)(unsafe.Pointer(context))
+		*(*uintptr)(foreignPointer(dst)) = *(*uintptr)(foreignPointer(context))
 	})
 	fn := anyViewCallbackTrampoline
 	anyViewCallbackTrampolineAddr = **(**uintptr)(unsafe.Pointer(&fn))

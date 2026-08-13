@@ -24,20 +24,20 @@ type nsRect struct {
 }
 
 var (
-	libAppKit         uintptr
-	libObjC           uintptr
-	objcGetClassFn     func(name *byte) uintptr
-	selRegisterNameFn  func(name *byte) uintptr
-	objcMsgSendFn     uintptr
-	cacheDisplayInRectFn func(target, selector uintptr, x, y, w, h float64, rep uintptr)
-	timeIntervalFn       func(targetClass, selector uintptr) float64
-	getFrameFn           func(target, selector uintptr) nsRect
-	hitTestFn            func(target, selector uintptr, x, y float64) uintptr
-	convertPointFn       func(target, selector uintptr, x, y float64, toView uintptr) nsPoint
-	boundsFn             func(target, selector uintptr) nsRect
-	initWithContentRectFn func(target, selector uintptr, x, y, w, h float64, styleMask, backing, deferCreation uintptr) uintptr
+	libAppKit              uintptr
+	libObjC                uintptr
+	objcGetClassFn         func(name *byte) uintptr
+	selRegisterNameFn      func(name *byte) uintptr
+	objcMsgSendFn          uintptr
+	cacheDisplayInRectFn   func(target, selector uintptr, x, y, w, h float64, rep uintptr)
+	timeIntervalFn         func(targetClass, selector uintptr) float64
+	getFrameFn             func(target, selector uintptr) nsRect
+	hitTestFn              func(target, selector uintptr, x, y float64) uintptr
+	convertPointFn         func(target, selector uintptr, x, y float64, toView uintptr) nsPoint
+	boundsFn               func(target, selector uintptr) nsRect
+	initWithContentRectFn  func(target, selector uintptr, x, y, w, h float64, styleMask, backing, deferCreation uintptr) uintptr
 	dateWithTimeIntervalFn func(targetClass, selector uintptr, secs float64) uintptr
-	nsDeviceRGBColorSpace uintptr
+	nsDeviceRGBColorSpace  uintptr
 )
 
 func initHostObjC() {
@@ -70,12 +70,12 @@ func initHostObjC() {
 
 	sym, err := purego.Dlsym(purego.RTLD_DEFAULT, "NSDeviceRGBColorSpace")
 	if err == nil && sym != 0 {
-		nsDeviceRGBColorSpace = *(*uintptr)(unsafe.Pointer(sym))
+		nsDeviceRGBColorSpace = *(*uintptr)(foreignPointer(sym))
 	}
 	if nsDeviceRGBColorSpace == 0 {
 		sym, err := purego.Dlsym(purego.RTLD_DEFAULT, "NSCalibratedRGBColorSpace")
 		if err == nil && sym != 0 {
-			nsDeviceRGBColorSpace = *(*uintptr)(unsafe.Pointer(sym))
+			nsDeviceRGBColorSpace = *(*uintptr)(foreignPointer(sym))
 		}
 	}
 }
@@ -445,7 +445,7 @@ func (h *Host) Snapshot(w io.Writer) error {
 	if length == 0 || bytesPtr == 0 {
 		return errors.New("swiftui: empty snapshot data")
 	}
-	slice := unsafe.Slice((*byte)(unsafe.Pointer(bytesPtr)), length)
+	slice := unsafe.Slice((*byte)(foreignPointer(bytesPtr)), length)
 	got, err := w.Write(slice)
 	if err == nil && got != length {
 		err = io.ErrShortWrite

@@ -92,7 +92,7 @@ func bindingContextISA() uintptr {
 }
 
 func bindingContextFill(object, payload uintptr) {
-	words := (*[5]uintptr)(unsafe.Pointer(object))
+	words := (*[5]uintptr)(foreignPointer(object))
 	words[2] = 0
 	words[3] = 0
 	words[4] = payload
@@ -102,7 +102,7 @@ func bindingCellNew(initial int64) uintptr {
 	initBinding()
 	ptr := callocFn(1, 8)
 	if ptr != 0 {
-		*(*int64)(unsafe.Pointer(ptr)) = initial
+		*(*int64)(foreignPointer(ptr)) = initial
 	}
 	return ptr
 }
