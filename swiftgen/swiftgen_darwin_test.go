@@ -160,6 +160,7 @@ func TestGenerateFixture(t *testing.T) {
 		"Add",
 		"GetDestroyCount",
 		"ReturnDouble",
+		"SwiftaccxClassDeinitCount",
 		"SwiftarrayxLiveTrackers",
 		"SwiftgenxAdd",
 		"SwiftgenxBools",
@@ -357,6 +358,11 @@ func TestDifferentialCatchesAWrongBinding(t *testing.T) {
 			name: "property setter self value",
 			old:  "swiftcall.Invoke(symAccComputedVSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(uintptr(x))})",
 			new:  "swiftcall.Invoke(symAccComputedVSetter, uintptr(x), 0, []swiftcall.Arg{swiftcall.Int(uintptr(v.value.Pointer()))})",
+		},
+		{
+			name: "class release",
+			old:  "runtimeState.Release(v.object)",
+			new:  "_ = v.object",
 		},
 		// A mutation of the argument count was tried here and survived.
 		// It is not a hole in the harness: the trampoline loads x0

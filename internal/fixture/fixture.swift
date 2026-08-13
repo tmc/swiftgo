@@ -592,10 +592,14 @@ public func swiftaccxReadComputedBase(_ s: AccComputed) -> Int { s.base }
 // thunk; sealed is final and has a direct accessor symbol. Both are on the
 // same class so that the two entry points differ in nothing else.
 public class AccClass {
+    public static var deinitCount: Int = 0
     public var open: Int
     public final var sealed: Int
     public init(open: Int, sealed: Int) { self.open = open; self.sealed = sealed }
+    deinit { AccClass.deinitCount += 1 }
 }
+
+public func swiftaccxClassDeinitCount() -> Int { AccClass.deinitCount }
 
 public func swiftaccxReadClassOpen(_ c: AccClass) -> Int { c.open }
 public func swiftaccxReadClassSealed(_ c: AccClass) -> Int { c.sealed }

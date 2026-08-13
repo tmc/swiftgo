@@ -192,3 +192,17 @@ properties on a final class can be distinguished from non-final dispatch.
 Coroutine and addressor accessors, unsupported types, extension/static/unknown
 parents, and unresolved symbols remain named refusals. The class deinit-count
 release-lifetime tooth is still pending and is not claimed complete here.
+
+## G3 class lifetime resolution
+
+The class receiver fixture now exposes a deinit counter. The generated
+`TestClassReceiverLifetime` constructs `AccClass`, requires exactly one deinit
+after the first `Close`, and requires the count to remain unchanged after the
+second idempotent `Close`. The counter is read through the bound
+`swiftaccxClassDeinitCount` function, so this witnesses native object release
+rather than only Go-side state changes.
+
+Deleting the generated `runtimeState.Release(v.object)` call was applied to
+the generated file, reread from disk, and made the generated suite RED. The
+class release lifetime tooth is therefore PROVED. [PROVED:
+`swiftgen/swiftgen.go` and `swiftgen/swiftgen_darwin_test.go`]

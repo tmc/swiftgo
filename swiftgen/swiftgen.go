@@ -1066,6 +1066,24 @@ func TestReceiverPropertySetters(t *testing.T) {
 	if err := a.Close(); err != nil { t.Fatal(err) }
 }
 `)
+		for _, receiver := range receivers {
+			if receiver.TypeName != "AccClass" {
+				continue
+			}
+			b.WriteString(`
+func TestClassReceiverLifetime(t *testing.T) {
+	before := SwiftaccxClassDeinitCount()
+	v, err := NewAccClass(7, 11)
+	if err != nil { t.Fatal(err) }
+	if err := v.Close(); err != nil { t.Fatal(err) }
+	after := SwiftaccxClassDeinitCount()
+	if after != before+1 { t.Fatalf("AccClass deinit count = %d, want %d", after, before+1) }
+	if err := v.Close(); err != nil { t.Fatal(err) }
+	afterClose := SwiftaccxClassDeinitCount()
+	if afterClose != after { t.Fatalf("AccClass deinit count after second Close = %d, want %d", afterClose, after) }
+}
+`)
+		}
 	}
 
 	src, err := format.Source(b.Bytes())
