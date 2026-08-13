@@ -27,11 +27,16 @@ type App struct {
 	actionContexts map[uintptr]bool
 	forEachKeyPath uintptr
 	forEachPattern uintptr
+	deferredViews  []*swiftruntime.ManagedValue
 }
 
 // runningApp is non-nil only while Run owns the main-thread SwiftUI runtime.
 // Run is main-thread-only, so callbacks cannot race with another App.
 var runningApp *App
+
+var deferHostClose bool
+
+var deferViewClose bool
 
 // A View is an owned, erased SwiftUI view.
 type View struct {
@@ -60,10 +65,13 @@ func Run(f func(*App) error) error {
 	defer func() { runningApp = nil }()
 	err = f(a)
 	for h := range a.hosts {
-		_ = h.Close()
+		h.closeNative()
 	}
 	for v := range a.views {
 		_ = v.Close()
+	}
+	for _, value := range a.deferredViews {
+		_ = value.Destroy()
 	}
 	for b := range a.bindings {
 		_ = b.Close()
@@ -312,7 +320,6 @@ func (a *App) stackType(name, descriptor string, content swiftruntime.Type, witn
 	return a.rt.TypeFromPointer(r.R1)
 }
 
-
 func (a *App) consume(v *View) { delete(a.views, v); v.value.Discard(); v.value = nil }
 
 // Opacity consumes v and returns v with opacity applied.
@@ -548,10 +555,14 @@ func (v *View) Close() error {
 	if v == nil || v.value == nil {
 		return nil
 	}
-	err := v.value.Destroy()
+	value := v.value
 	delete(v.app.views, v)
 	v.value = nil
-	return err
+	if deferViewClose {
+		v.app.deferredViews = append(v.app.deferredViews, value)
+		return nil
+	}
+	return value.Destroy()
 }
 
 func (v *View) pointer() unsafe.Pointer { return v.value.Pointer() }

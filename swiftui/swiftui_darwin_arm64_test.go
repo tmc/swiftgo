@@ -23,7 +23,11 @@ import (
 	"github.com/tmc/swiftgo/swiftcall"
 )
 
-func init() { runtime.LockOSThread() }
+func init() {
+	runtime.LockOSThread()
+	deferHostClose = true
+	deferViewClose = true
+}
 
 var swiftuiMain = make(chan func())
 

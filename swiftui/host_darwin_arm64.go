@@ -410,10 +410,23 @@ func (h *Host) Close() error {
 	if h == nil || h.closed {
 		return nil
 	}
-	hostClose(h.window)
 	h.closed = true
-	delete(h.app.hosts, h)
+	if !deferHostClose {
+		h.closeNative()
+	}
+	if !deferHostClose {
+		delete(h.app.hosts, h)
+	}
 	return nil
+}
+
+func (h *Host) closeNative() {
+	if h == nil || h.window == 0 {
+		return
+	}
+	hostClose(h.window)
+	h.window = 0
+	delete(h.app.hosts, h)
 }
 
 func (h *Host) pressAt(x, y float64) int {
