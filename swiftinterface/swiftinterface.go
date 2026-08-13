@@ -446,7 +446,8 @@ func (t *scopeTracker) scope() (ScopeKind, string) {
 		return ScopeExtension, ext.name
 	}
 	if n := len(t.stack); n > 0 {
-		return t.stack[n-1].kind, t.stack[n-1].name
+		f := t.stack[n-1]
+		return f.kind, f.name
 	}
 	return ScopeTopLevel, ""
 }
@@ -902,9 +903,11 @@ func Classify(d *Decl, handle uintptr) {
 	}
 
 	if len(d.Params) > 7 {
-		d.Verdict = VerdictUnsupportedShape
-		d.Reason = "stack arguments"
-		return
+		if !doubleSpillSafe(d.Params) {
+			d.Verdict = VerdictUnsupportedShape
+			d.Reason = "stack arguments"
+			return
+		}
 	}
 
 	// A String, an Array or a variadic parameter cannot be constructed from
@@ -1044,6 +1047,33 @@ func Classify(d *Decl, handle uintptr) {
 
 	d.Verdict = VerdictDirect
 	d.Reason = "direct call"
+}
+
+// doubleSpillSafe reports whether a declaration with more than seven
+// parameters uses only word-sized Double values in the stack slots. The two
+// Swift register files are allocated independently: an Int can still be in
+// x0 while a ninth Double is already in the stack area, and vice versa.
+// Double is the only spilled shape the word-oriented swiftcall trampoline has
+// measured, so a declaration with any other spilled value remains refused.
+func doubleSpillSafe(params []Param) bool {
+	if len(params) <= 7 || len(params) > 16 {
+		return false
+	}
+	ints, floats, spilled := 0, 0, 0
+	for _, p := range params {
+		if isScalarDouble(p.Type) {
+			if floats >= 8 {
+				spilled++
+			}
+			floats++
+			continue
+		}
+		if ints >= 8 {
+			return false
+		}
+		ints++
+	}
+	return spilled > 0
 }
 
 // floatTypes are the Swift types lowered to the floating-point and vector

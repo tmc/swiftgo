@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 )
 
@@ -133,10 +134,36 @@ func sampleBool(r, i int) bool {
 // sampleRows is how many argument rows each binding is compared on.
 const sampleRows = 6
 
-func sampleFloat(row, _ int) string {
-	return []string{"1.25", "-2.5", "0.0", "-0.0", "Double.infinity", "Double.nan"}[row]
+func sampleFloat(row, i int) string {
+	switch row {
+	case 0:
+		return strconv.FormatFloat(1.25+float64(i)/2, 'f', -1, 64)
+	case 1:
+		return strconv.FormatFloat(-2.5-float64(i)/2, 'f', -1, 64)
+	case 2:
+		return "0.0"
+	case 3:
+		return "-0.0"
+	case 4:
+		return "Double.infinity"
+	default:
+		return "Double.nan"
+	}
 }
 
-func sampleGoFloat(row, _ int) string {
-	return []string{"1.25", "-2.5", "0.0", "math.Copysign(0, -1)", "math.Inf(1)", "math.NaN()"}[row]
+func sampleGoFloat(row, i int) string {
+	switch row {
+	case 0:
+		return strconv.FormatFloat(1.25+float64(i)/2, 'f', -1, 64)
+	case 1:
+		return strconv.FormatFloat(-2.5-float64(i)/2, 'f', -1, 64)
+	case 2:
+		return "0.0"
+	case 3:
+		return "math.Copysign(0, -1)"
+	case 4:
+		return "math.Inf(1)"
+	default:
+		return "math.NaN()"
+	}
 }

@@ -115,3 +115,23 @@ wrong-self/address mutation. A borrowed raw pointer is not acceptable because
 it would export the unmeasured lifetime gap. This requires an explicit public
 generator receiver API decision before G2 can be implemented; no G2 source
 change was made.
+
+## G1 spilled `Double` resolution
+
+The previously unresolved G1 contract is now implemented rather than narrowed.
+`swiftinterface.Classify` admits a declaration with stack arguments only when
+the independently allocated spill slots are all scalar `Double` values and the
+total fits the measured eight-word spill area. Integer spills, vector spills,
+and the eight-register no-spill boundary remain named refusals. [READ:
+`swiftinterface/swiftinterface.go:925-1087`; PROVED by the fixture census]
+
+The fixture's existing `abiSumTenDoubles` is now bound, making the census
+13/223. Its generated differential passes finite, negative, signed-zero,
+infinity, and NaN rows. Mutating the ninth and tenth generated `Double`
+arguments independently to a different value makes the differential RED; the
+mutation test reads the generated file back from disk before running it. [PROVED:
+`swiftgen/swiftgen_darwin_test.go:288-337`]
+
+The first G1 implementation was therefore incomplete against the approved
+spilled-`Double` clause; this entry records the implementation and its two
+stack-slot witnesses rather than relabeling the earlier 12/223 run.

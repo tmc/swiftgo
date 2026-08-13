@@ -156,6 +156,7 @@ func TestGenerateFixture(t *testing.T) {
 	// that silently stops being bound a failure.
 	want := []string{
 		"AbiReturnDouble",
+		"AbiSumTenDoubles",
 		"Add",
 		"GetDestroyCount",
 		"ReturnDouble",
@@ -287,6 +288,16 @@ func TestDifferentialCatchesAWrongBinding(t *testing.T) {
 			old:  "return math.Float64frombits(uint64(result.F[0][0]))",
 			new:  "return math.Float64frombits(uint64(result.R1))",
 		},
+		{
+			name: "ninth Double stack slot",
+			old:  "args = append(args, swiftcall.Float(math.Float64bits(i)))\n\targs = append(args, swiftcall.Float(math.Float64bits(j)))\n\tresult, err := swiftcall.Invoke(symAbiSumTenDoubles",
+			new:  "args = append(args, swiftcall.Float(math.Float64bits(a)))\n\targs = append(args, swiftcall.Float(math.Float64bits(j)))\n\tresult, err := swiftcall.Invoke(symAbiSumTenDoubles",
+		},
+		{
+			name: "tenth Double stack slot",
+			old:  "args = append(args, swiftcall.Float(math.Float64bits(i)))\n\targs = append(args, swiftcall.Float(math.Float64bits(j)))\n\tresult, err := swiftcall.Invoke(symAbiSumTenDoubles",
+			new:  "args = append(args, swiftcall.Float(math.Float64bits(i)))\n\targs = append(args, swiftcall.Float(math.Float64bits(a)))\n\tresult, err := swiftcall.Invoke(symAbiSumTenDoubles",
+		},
 		// A mutation of the argument count was tried here and survived.
 		// It is not a hole in the harness: the trampoline loads x0
 		// through x7 from the argument block unconditionally, so
@@ -321,7 +332,6 @@ func TestDifferentialCatchesAWrongBinding(t *testing.T) {
 			if !strings.Contains(string(check), m.new) {
 				t.Fatalf("mutation %q is not in the file on disk", m.new)
 			}
-
 			if ok, out := runDifferential(t, outDir); ok {
 				t.Fatalf("the differential test passed against a mutated binding, "+
 					"so it has no teeth:\n%s", out)
