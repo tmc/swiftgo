@@ -213,7 +213,6 @@ func prepareApplication() {
 	app := msgSend(getClass("NSApplication"), sel("sharedApplication"))
 	msgSend(app, sel("setActivationPolicy:"), uintptr(0))
 	msgSend(app, sel("finishLaunching"))
-	msgSend(app, sel("activateIgnoringOtherApps:"), uintptr(0))
 }
 
 func lifetimeMarker(marker string) {

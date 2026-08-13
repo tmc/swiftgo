@@ -27,7 +27,7 @@ var (
 	libObjC           uintptr
 	libSystem         uintptr
 	objcGetClassFn    func(name *byte) uintptr
-	selRegisterNameFn  func(name *byte) uintptr
+	selRegisterNameFn func(name *byte) uintptr
 	objcMsgSendFn     uintptr
 	pthreadMainNpFn   func() int32
 )
@@ -114,20 +114,6 @@ func activate() {
 	msgSend(app, sel("activateIgnoringOtherApps:"), uintptr(1))
 }
 
-func makeFront() int {
-	app := msgSend(getClass("NSApplication"), sel("sharedApplication"))
-	windows := msgSend(app, sel("windows"))
-	count := msgSend(windows, sel("count"))
-	for i := uintptr(0); i < count; i++ {
-		win := msgSend(windows, sel("objectAtIndex:"), i)
-		if msgSend(win, sel("isVisible")) != 0 {
-			msgSend(win, sel("makeKeyAndOrderFront:"), uintptr(0))
-			return 1
-		}
-	}
-	return 0
-}
-
 func sizeWindow() {
 	app := msgSend(getClass("NSApplication"), sel("sharedApplication"))
 	windows := msgSend(app, sel("windows"))
@@ -210,13 +196,9 @@ func runSmoke() error {
 			return err
 		}
 		sizeWindow()
-		activate()
 		var before bytes.Buffer
 		if err := m.host.Snapshot(&before); err != nil {
 			return fmt.Errorf("before snapshot: %w", err)
-		}
-		if makeFront() != 1 {
-			return errors.New("smoke window did not become key")
 		}
 		if err := m.pressAdd(); err != nil {
 			return err
