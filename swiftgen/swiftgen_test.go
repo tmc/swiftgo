@@ -31,6 +31,39 @@ func p(label, typ string) swiftinterface.Param {
 	return swiftinterface.Param{Label: label, Type: typ}
 }
 
+func TestReceiverDeclAcceptanceRequiresIdentity(t *testing.T) {
+	receiver := ReceiverBinding{
+		TypeName:        "Acc",
+		Initializer:     "init",
+		InitParams:      []string{"int"},
+		InitLabels:      []string{"value"},
+		SwiftMethodName: "weighted",
+		MethodParams:    []string{"int"},
+		MethodLabels:    []string{"by"},
+		Properties:      []PropertyBinding{{Name: "value"}},
+	}
+	tests := []struct {
+		name string
+		decl swiftinterface.Decl
+		want bool
+	}{
+		{"matching initializer", swiftinterface.Decl{Kind: swiftinterface.KindInit, ParentType: "Acc", Params: []swiftinterface.Param{p("value", "Swift.Int")}}, true},
+		{"other initializer", swiftinterface.Decl{Kind: swiftinterface.KindInit, ParentType: "Acc", Params: []swiftinterface.Param{p("other", "Swift.Int")}}, false},
+		{"matching method", swiftinterface.Decl{Kind: swiftinterface.KindFunc, Name: "weighted", ParentType: "Acc", Params: []swiftinterface.Param{p("by", "Swift.Int")}}, true},
+		{"nameless method", swiftinterface.Decl{Kind: swiftinterface.KindFunc, ParentType: "Acc", Params: []swiftinterface.Param{p("by", "Swift.Int")}}, false},
+		{"deinitializer", swiftinterface.Decl{Kind: swiftinterface.KindDeinit, ParentType: "Acc"}, false},
+		{"static property", swiftinterface.Decl{Kind: swiftinterface.KindVar, Name: "value", ParentType: "Acc", IsStatic: true}, false},
+		{"matching property", swiftinterface.Decl{Kind: swiftinterface.KindVar, Name: "value", ParentType: "Acc"}, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := receiverDeclAccepted(receiver, &tt.decl); got != tt.want {
+				t.Fatalf("receiverDeclAccepted = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
 // TestGenerateRequiresProbe is the specification's section 5 as a test. A
 // generator with no way to check a candidate symbol against the image must not
 // produce a package, because every call in it would rest on a mangling nobody

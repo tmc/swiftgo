@@ -157,14 +157,9 @@ func (g *Generator) Generate() (*Result, error) {
 			// them out of the top-level binding loop prevents a method from
 			// being emitted twice and lets the refusal name say which
 			// receiver shape was declined.
-			key := d.ParentType + "." + d.Name
-			if d.Kind == swiftinterface.KindInit {
-				key = d.ParentType + ".init"
-			}
 			accepted := false
 			for _, receiver := range receivers {
-				if receiver.TypeName == d.ParentType &&
-					(key == receiver.TypeName+".init" || key == receiver.TypeName+"."+receiver.SwiftMethodName || receiverHasProperty(receiver, d.Name)) {
+				if receiver.TypeName == d.ParentType && receiverDeclAccepted(receiver, d) {
 					accepted = true
 					break
 				}
@@ -215,7 +210,13 @@ func (g *Generator) Generate() (*Result, error) {
 }
 
 func receiverRefusal(d *swiftinterface.Decl) string {
+	if d.Kind == swiftinterface.KindDeinit {
+		return "deinitializer is not callable from Go"
+	}
 	if d.Kind == swiftinterface.KindVar {
+		if d.IsStatic {
+			return "static receiver property is unsupported"
+		}
 		if d.ParentKind == swiftinterface.KindClass && !d.IsFinal && !d.ParentFinal {
 			return "non-final class property dispatch is unmeasured"
 		}
@@ -261,6 +262,38 @@ func receiverHasProperty(receiver ReceiverBinding, name string) bool {
 		}
 	}
 	return false
+}
+
+func receiverDeclAccepted(receiver ReceiverBinding, d *swiftinterface.Decl) bool {
+	switch d.Kind {
+	case swiftinterface.KindInit:
+		if receiver.Initializer == "" || len(d.Params) != len(receiver.InitParams) {
+			return false
+		}
+		return receiverParamsMatch(d.Params, receiver.InitParams, receiver.InitLabels)
+	case swiftinterface.KindFunc:
+		if receiver.SwiftMethodName == "" || d.Name != receiver.SwiftMethodName || len(d.Params) != len(receiver.MethodParams) {
+			return false
+		}
+		return receiverParamsMatch(d.Params, receiver.MethodParams, receiver.MethodLabels)
+	case swiftinterface.KindVar:
+		return !d.IsStatic && receiverHasProperty(receiver, d.Name)
+	default:
+		return false
+	}
+}
+
+func receiverParamsMatch(params []swiftinterface.Param, types, labels []string) bool {
+	if len(params) != len(types) || len(params) != len(labels) {
+		return false
+	}
+	for i, p := range params {
+		t, ok := goType(p.Type)
+		if !ok || p.InOut || t != types[i] || p.Label != labels[i] {
+			return false
+		}
+	}
+	return true
 }
 
 // bind decides whether a declaration can be called, and returns the reason it
@@ -475,7 +508,7 @@ func receiverParams(params []swiftinterface.Param) ([]string, []string, bool) {
 }
 
 func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nominal, isClass bool) (PropertyBinding, bool) {
-	if d.Name == "" || len(d.Results) != 1 || strings.TrimSpace(d.Results[0]) != "Swift.Int" {
+	if d.Name == "" || d.IsStatic || len(d.Results) != 1 || strings.TrimSpace(d.Results[0]) != "Swift.Int" {
 		return PropertyBinding{}, false
 	}
 	if isClass && !d.IsFinal && !d.ParentFinal {

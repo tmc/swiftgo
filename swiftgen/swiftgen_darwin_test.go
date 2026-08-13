@@ -182,14 +182,28 @@ func TestGenerateFixture(t *testing.T) {
 	for _, receiver := range res.Receivers {
 		receivers = append(receivers, receiver.GoName)
 	}
+	var accepted []string
+	for _, receiver := range res.Receivers {
+		members := []string{}
+		if receiver.SwiftMethodName != "" {
+			members = append(members, "method="+receiver.SwiftMethodName)
+		}
+		for _, property := range receiver.Properties {
+			members = append(members, "property="+property.Name)
+		}
+		accepted = append(accepted, receiver.TypeName+":"+strings.Join(members, ","))
+	}
+	wantAccepted := "AccClass:property=sealed;AccComputed:property=base,property=v;AccCoro:property=storage;AccS1:method=weighted,property=a;AccS2:property=a,property=b;AccS3:property=a,property=b,property=c;AccS4:property=a,property=b,property=c,property=d;AccS5:method=weighted,property=a,property=b,property=c,property=d,property=e;NonTrivialValue:property=val;ResilientLargeStruct:property=a,property=b,property=c,property=d,property=e,property=total;ResilientPoint:property=x,property=y,property=sum;SwiftwitnessyNonConformer:property=base"
+	if got := strings.Join(accepted, ";"); got != wantAccepted {
+		t.Errorf("accepted receiver members = %q\nwant %q", got, wantAccepted)
+	}
 	if !strings.Contains(strings.Join(receivers, ","), "AccS1") || !strings.Contains(strings.Join(receivers, ","), "AccS5") {
 		t.Errorf("receivers %v, want AccS1 and AccS5", receivers)
 	}
 	receiverDecls := 0
 	for _, receiver := range res.Receivers {
 		for _, d := range fixtureDecls {
-			if d.ParentType == receiver.TypeName && d.Scope == swiftinterface.ScopeType &&
-				(d.Kind == swiftinterface.KindInit || d.Name == receiver.SwiftMethodName || receiverHasProperty(receiver, d.Name)) {
+			if d.ParentType == receiver.TypeName && d.Scope == swiftinterface.ScopeType && receiverDeclAccepted(receiver, &d) {
 				receiverDecls++
 			}
 		}
@@ -236,6 +250,8 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		{"callExistential", "no measured Go lowering"},
 		{"incrementScalarInout", "inout parameter"},
 		{"updatePointInout", "inout parameter"},
+		{"(unnamed deinit)", "deinitializer is not callable from Go"},
+		{"deinitCount", "static receiver property is unsupported"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
