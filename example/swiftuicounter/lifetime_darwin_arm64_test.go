@@ -182,7 +182,7 @@ func runProductionLifetimeArm(arm string) error {
 			stopLoop()
 		})
 		msgSend(pump, sel("performSelector:withObject:afterDelay:"), sel("swiftgoLifetimeProbe:"), uintptr(0), 0)
-		activate()
+		prepareApplication()
 		runLoop()
 		return nil
 	})
@@ -204,9 +204,16 @@ func runNestedProductionLifetimeArm(arm string) error {
 		stopLoop()
 	})
 	msgSend(pump, sel("performSelector:withObject:afterDelay:"), sel("swiftgoLifetimeProbe:"), uintptr(0), 0)
-	activate()
+	prepareApplication()
 	runLoop()
 	return innerErr
+}
+
+func prepareApplication() {
+	app := msgSend(getClass("NSApplication"), sel("sharedApplication"))
+	msgSend(app, sel("setActivationPolicy:"), uintptr(0))
+	msgSend(app, sel("finishLaunching"))
+	msgSend(app, sel("activateIgnoringOtherApps:"), uintptr(0))
 }
 
 func lifetimeMarker(marker string) {
