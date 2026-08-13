@@ -49,6 +49,31 @@ declarations, every one refused.
 That zero is the honest baseline. Do not let it drift out of the README or the
 spec: it is the number that says what is left to do.
 
+### SwiftUI direct-call probe verdict
+
+The dated E0–E6 reports in `docs/specs/swiftui-e*-2026-08-07.md` establish a
+real direct-call path through `SwiftUICore`: framework load, runtime
+conformance lookup, `AnyView.init`, `Text`, opaque-result metadata, and direct
+`padding`, `opacity`, and `offset` all have controlled probes. The E4 census
+finds 96 exact selected operation symbols in `SwiftUICore.tbd` among 181 flat
+bridge wrappers; that is an export denominator, not a claim that all 96 have
+their full ABI and dependency closure measured. `disabled` is ABI smoke only.
+
+E4 now has ten semantic direct-wrapper render controls. E5 proves a no-capture
+callback, a fixture-owned escaping closure with a nonnil captured context, a
+Go-supplied generic Int-result closure, and direct one-child `VStack`
+construction. T1 extends that to direct `TupleView` builder construction at
+arities 2, 3 and 10, and T7 adds 56 conditional nested wrappers by selecting
+an erased `AnyView` payload (the same-type conditional discriminator is inert
+in rendering), making 191/299 wrappers (63.9%) structurally reachable. T8
+refuses the remaining 23 dynamic wrappers because
+`ForEach` needs a compiler-generated generic reabstraction closure; the
+individual operation ABI lowerings are still incomplete. T3 refuses
+escaping SwiftUI event callbacks under the no-shim rule, and T4 refuses state
+invalidation pending a graph-host path. E6 proves the direct-root to
+bridge-retention handoff with a real no-retain mutation. The bridge is not
+replaceable yet.
+
 ## 2. How this project works, and why
 
 These are not style preferences. Each was bought with a failure.
