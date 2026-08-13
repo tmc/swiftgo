@@ -90,7 +90,7 @@ func TestP4GateSDK(t *testing.T) {
 	t.Logf("Found %d .swiftinterface files", count)
 }
 
-func TestClassifyRefusesFloatAndVector(t *testing.T) {
+func TestClassifyFloatShapes(t *testing.T) {
 	// swiftcall writes general-purpose registers only, so anything routed
 	// to v0-v7 must be refused rather than bound. A bound one would read a
 	// stale register and return a plausible wrong number.
@@ -99,13 +99,13 @@ func TestClassifyRefusesFloatAndVector(t *testing.T) {
 		decl Decl
 		want Verdict
 	}{
-		{"doubleParam", Decl{Params: []Param{{Type: "Double"}}}, VerdictUnsupportedType},
+		{"doubleParam", Decl{Params: []Param{{Type: "Double"}}}, VerdictDirect},
 		{"floatParam", Decl{Params: []Param{{Type: "Float"}}}, VerdictUnsupportedType},
 		{"cgFloatParam", Decl{Params: []Param{{Type: "CoreGraphics.CGFloat"}}}, VerdictUnsupportedType},
 		{"optionalDouble", Decl{Params: []Param{{Type: "Double?"}}}, VerdictUnsupportedType},
 		{"simdParam", Decl{Params: []Param{{Type: "SIMD4<Float>"}}}, VerdictUnsupportedType},
-		{"mixedParams", Decl{Params: []Param{{Type: "Int"}, {Type: "Double"}}}, VerdictUnsupportedType},
-		{"doubleResult", Decl{Results: []string{"Double"}}, VerdictUnsupportedType},
+		{"mixedParams", Decl{Params: []Param{{Type: "Int"}, {Type: "Double"}}}, VerdictDirect},
+		{"doubleResult", Decl{Results: []string{"Double"}}, VerdictDirect},
 		{"intOnly", Decl{Params: []Param{{Type: "Int"}}, Results: []string{"Int"}}, VerdictDirect},
 		// Not a float, but not bindable either: a String cannot be
 		// constructed by anything measured. See Stdlib types, § 3.
@@ -187,7 +187,7 @@ public func optDouble(_ a: Swift.Optional<Swift.Double>) -> Swift.Int
 			// A Dictionary keyed by String is no more constructible
 			// than a String is.
 			"pairs":             VerdictUnmeasured,
-			"returnDouble":      VerdictUnsupportedType,
+			"returnDouble":      VerdictDirect,
 			"processSIMD":       VerdictUnsupportedType,
 			"mixIntDoubleFloat": VerdictUnsupportedType,
 			"optDouble":         VerdictUnsupportedType,

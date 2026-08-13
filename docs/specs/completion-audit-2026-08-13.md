@@ -69,3 +69,23 @@ rule; or separate ABI probes into another emitted module and redefine the
 fixture provenance. A `swiftgenx` name-prefix exception is deliberately not a
 valid implementation because it encodes test ownership rather than generator
 eligibility.
+
+## G1 implementation
+
+The corrected shape-based contract was adopted after the `56B8` recommendation:
+a declaration is eligible for `Double` only when each floating-point
+occurrence is the scalar type `Double`; `Float`, vectors, tuples, and
+stack-spilled forms remain refused. No fixture declarations were added. The
+existing `returnDouble` and `abiReturnDouble` declarations are now the two new
+bound scalar-`Double` cases, giving a measured 12 bound declarations out of
+223.
+
+The generator uses `swiftcall.Invoke`, `swiftcall.Float(math.Float64bits(x))`
+for arguments, and `result.F[0][0]` for results. The generated differential
+normalizes Swift's `0.0`, `inf`, and `nan` spellings and passes finite,
+negative, signed-zero, infinity, and NaN rows.
+
+`TestDifferentialCatchesAWrongBinding` now includes and passes two additional
+mutations: moving a `Double` argument to the integer register file and reading
+a `Double` result from `R1` instead of `F[0][0]`. Each mutation was read back
+from its generated file before the differential run and went RED.

@@ -1015,20 +1015,21 @@ func Classify(d *Decl, handle uintptr) {
 		}
 	}
 
-	// The trampoline populates general-purpose registers only. A float or
-	// vector argument travels in v0 through v7, which nothing writes, so
-	// the callee would read whatever the register last held. Refusing is
-	// the whole point: a binding that reads a stale register returns a
-	// plausible number rather than faulting.
+	// Scalar Double is the first floating-point shape with a measured lowering;
+	// it travels in the floating-point register file and is handled by
+	// swiftcall.Invoke. Every other floating-point or vector shape still needs
+	// a distinct ABI and remains refused. In particular, mentioning Double
+	// inside an aggregate or alongside an unsupported float does not make that
+	// shape scalar.
 	for _, p := range d.Params {
-		if isFloatOrVector(p.Type) {
+		if isFloatOrVector(p.Type) && !isScalarDouble(p.Type) {
 			d.Verdict = VerdictUnsupportedType
 			d.Reason = "float or vector argument needs v0-v7 lowering"
 			return
 		}
 	}
 	for _, r := range d.Results {
-		if isFloatOrVector(r) {
+		if isFloatOrVector(r) && !isScalarDouble(r) {
 			d.Verdict = VerdictUnsupportedType
 			d.Reason = "float or vector result needs v0-v7 lowering"
 			return
@@ -1075,6 +1076,15 @@ func isFloatOrVector(typ string) bool {
 		}
 	}
 	return false
+}
+
+func isScalarDouble(typ string) bool {
+	switch strings.TrimSpace(typ) {
+	case "Double", "Swift.Double":
+		return true
+	default:
+		return false
+	}
 }
 
 // isActorIsolated reports whether an attribute spells actor isolation.

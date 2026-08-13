@@ -155,8 +155,10 @@ func TestGenerateFixture(t *testing.T) {
 	// produce. Naming them rather than counting them makes a declaration
 	// that silently stops being bound a failure.
 	want := []string{
+		"AbiReturnDouble",
 		"Add",
 		"GetDestroyCount",
+		"ReturnDouble",
 		"SwiftarrayxLiveTrackers",
 		"SwiftgenxAdd",
 		"SwiftgenxBools",
@@ -207,7 +209,6 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		{"swiftstringxUTF8Count", "unmeasured"},
 		{"swifterrorxNative", "throwing declaration"},
 		{"processEnum", "no measured Go lowering"},
-		{"returnDouble", "float or vector"},
 		{"makeTwoTuple", "tuple result"},
 		{"genericIdentity", "generic"},
 		{"genericUnspecialized", "generic"},
@@ -257,8 +258,8 @@ func TestDifferentialCatchesAWrongBinding(t *testing.T) {
 			// Swift returns a Bool in the low byte of x0. Reading
 			// the complement is the mistake this catches.
 			name: "inverted Bool result",
-			old:  "r1, _, _, _, err := swiftcall.Call(symSwiftgenxIsPositive, 0, &args, 1)",
-			new:  "r1, _, _, _, err := swiftcall.Call(symSwiftgenxIsPositive, 0, &args, 1)\n\tr1 = ^r1",
+			old:  "result, err := swiftcall.Invoke(symSwiftgenxIsPositive, 0, 0, args)",
+			new:  "result, err := swiftcall.Invoke(symSwiftgenxIsPositive, 0, 0, args)\n\tresult.R1 = ^result.R1",
 		},
 		{
 			// Delivering an argument to the wrong register is the
@@ -266,15 +267,25 @@ func TestDifferentialCatchesAWrongBinding(t *testing.T) {
 			// swiftgenxAdd weights its arguments, so a swap is a
 			// wrong number rather than the same one.
 			name: "swapped Int arguments",
-			old:  "args[0] = uintptr(a)\n\targs[1] = uintptr(b)\n\tr1, _, _, _, err := swiftcall.Call(symSwiftgenxAdd",
-			new:  "args[0] = uintptr(b)\n\targs[1] = uintptr(a)\n\tr1, _, _, _, err := swiftcall.Call(symSwiftgenxAdd",
+			old:  "args = append(args, swiftcall.Int(uintptr(a)))\n\targs = append(args, swiftcall.Int(uintptr(b)))\n\tresult, err := swiftcall.Invoke(symSwiftgenxAdd",
+			new:  "args = append(args, swiftcall.Int(uintptr(b)))\n\targs = append(args, swiftcall.Int(uintptr(a)))\n\tresult, err := swiftcall.Invoke(symSwiftgenxAdd",
 		},
 		{
 			// A Bool argument that never reaches the callee leaves
 			// whatever the register held.
 			name: "dropped Bool argument",
-			old:  "if b {\n\t\targs[1] = 1\n\t}\n\tr1, _, _, _, err := swiftcall.Call(symSwiftgenxSelect",
-			new:  "if false {\n\t\targs[1] = 1\n\t}\n\tr1, _, _, _, err := swiftcall.Call(symSwiftgenxSelect",
+			old:  "if b {\n\t\targs = append(args, swiftcall.Int(1))\n\t} else {\n\t\targs = append(args, swiftcall.Int(0))\n\t}\n\tresult, err := swiftcall.Invoke(symSwiftgenxSelect",
+			new:  "if false {\n\t\targs = append(args, swiftcall.Int(1))\n\t} else {\n\t\targs = append(args, swiftcall.Int(0))\n\t}\n\tresult, err := swiftcall.Invoke(symSwiftgenxSelect",
+		},
+		{
+			name: "Double argument in integer register",
+			old:  "args = append(args, swiftcall.Float(math.Float64bits(a)))\n\targs = append(args, swiftcall.Float(math.Float64bits(b)))\n\tresult, err := swiftcall.Invoke(symReturnDouble",
+			new:  "args = append(args, swiftcall.Int(uintptr(math.Float64bits(a))))\n\targs = append(args, swiftcall.Float(math.Float64bits(b)))\n\tresult, err := swiftcall.Invoke(symReturnDouble",
+		},
+		{
+			name: "Double result read from integer register",
+			old:  "return math.Float64frombits(uint64(result.F[0][0]))",
+			new:  "return math.Float64frombits(uint64(result.R1))",
 		},
 		// A mutation of the argument count was tried here and survived.
 		// It is not a hole in the harness: the trampoline loads x0

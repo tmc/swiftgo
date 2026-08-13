@@ -131,4 +131,12 @@ func sampleBool(r, i int) bool {
 }
 
 // sampleRows is how many argument rows each binding is compared on.
-const sampleRows = 2
+const sampleRows = 6
+
+func sampleFloat(row, _ int) string {
+	return []string{"1.25", "-2.5", "0.0", "-0.0", "Double.infinity", "Double.nan"}[row]
+}
+
+func sampleGoFloat(row, _ int) string {
+	return []string{"1.25", "-2.5", "0.0", "math.Copysign(0, -1)", "math.Inf(1)", "math.NaN()"}[row]
+}
