@@ -41,21 +41,17 @@ func TestToggle(t *testing.T) {
 				return err
 			}
 			defer h.Close()
-			fmt.Println("TestToggle step 1: Show")
 			if !h.showForTest() {
 				return fmt.Errorf("Toggle host did not become visible")
 			}
-			fmt.Println("TestToggle step 2: Snapshot before")
 			var before bytes.Buffer
 			if err := h.Snapshot(&before); err != nil {
 				return err
 			}
-			fmt.Println("TestToggle step 3: pressAt")
 			w, height, _, ok := h.contentSize()
 			if !ok || h.pressAt(w/2, height/2) != 1 {
 				return fmt.Errorf("Toggle press failed")
 			}
-			fmt.Println("TestToggle step 4: Value")
 			got, err := binding.Value()
 			if err != nil {
 				return err
@@ -63,7 +59,6 @@ func TestToggle(t *testing.T) {
 			if !got {
 				return fmt.Errorf("Toggle binding = false, want true")
 			}
-			fmt.Println("TestToggle step 5: Replace")
 			next, err := a.Text(fmt.Sprintf("toggle state: %t", got))
 			if err != nil {
 				return err
@@ -71,7 +66,6 @@ func TestToggle(t *testing.T) {
 			if err := h.Replace(next); err != nil {
 				return err
 			}
-			fmt.Println("TestToggle step 6: Snapshot after")
 			var after bytes.Buffer
 			if err := h.Snapshot(&after); err != nil {
 				return err
@@ -79,7 +73,6 @@ func TestToggle(t *testing.T) {
 			if bytes.Equal(before.Bytes(), after.Bytes()) {
 				return fmt.Errorf("Toggle replacement did not change rendering")
 			}
-			fmt.Println("TestToggle step 7: done")
 			return nil
 		})
 	})
