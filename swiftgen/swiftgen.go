@@ -687,12 +687,13 @@ func (g *Generator) selectedReceiverPlans() ([]receiverPlan, error) {
 			return nil, fmt.Errorf("receiver %s: initializer selection matched %d declarations", sel.Name, initMatches)
 		}
 		var props []declView
+		seenMembers := make(map[string]bool)
 		for _, m := range sel.Members {
-			for _, prior := range sel.Members {
-				if prior != m && prior.Kind == m.Kind && prior.Name == m.Name {
-					return nil, fmt.Errorf("receiver %s member %s: duplicate selection", sel.Name, m.Name)
-				}
+			memberKey := string(m.Kind) + ":" + m.Name
+			if seenMembers[memberKey] {
+				return nil, fmt.Errorf("receiver %s member %s: duplicate selection", sel.Name, m.Name)
 			}
+			seenMembers[memberKey] = true
 			matches := 0
 			var view declView
 			for i := range g.Decls {

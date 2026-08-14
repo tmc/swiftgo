@@ -434,3 +434,12 @@ func TestValidateAccountingRejectsDuplicateCredit(t *testing.T) {
 		t.Fatal("duplicate accepted index was accepted")
 	}
 }
+
+func TestSelectedReceiverRejectsDuplicateMember(t *testing.T) {
+	init := swiftinterface.Decl{Module: "Demo", ParentType: "Box", ScopeName: "Box", Scope: swiftinterface.ScopeExtension, Kind: swiftinterface.KindInit, Params: []swiftinterface.Param{{Type: "Swift.Int"}}, ExtensionResolved: true, ExtensionModule: "Demo", ExtensionNominal: "Box"}
+	size := swiftinterface.Decl{Module: "Demo", ParentType: "Box", ScopeName: "Box", Scope: swiftinterface.ScopeType, ParentKind: swiftinterface.KindClass, ParentFinal: true, Kind: swiftinterface.KindVar, Name: "size", Results: []string{"Swift.Int"}, Accessors: []string{"get"}}
+	g := Generator{Module: "Demo", Library: "libDemo.dylib", Probe: resolveAll, Decls: []swiftinterface.Decl{init, size}, Selection: &Selection{Module: "Demo", Receivers: []ReceiverSelection{{Kind: swiftinterface.KindClass, Name: "Box", Initializers: []Signature{{Labels: []string{""}, Params: []string{"Swift.Int"}}}, Members: []MemberSelection{{Kind: swiftinterface.KindVar, Name: "size"}, {Kind: swiftinterface.KindVar, Name: "size"}}}}}}
+	if _, err := g.Generate(); err == nil || !strings.Contains(err.Error(), "duplicate selection") {
+		t.Fatalf("duplicate member selection error = %v", err)
+	}
+}
