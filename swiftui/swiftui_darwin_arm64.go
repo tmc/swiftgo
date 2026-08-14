@@ -45,6 +45,9 @@ func Run(f func(*App) error) error {
 	if !mainThread() {
 		return errors.New("swiftui.Run must be called on the process main thread")
 	}
+	if runningApp != nil {
+		return errors.New("swiftui.Run cannot be called recursively")
+	}
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	rt, err := swiftruntime.Open()

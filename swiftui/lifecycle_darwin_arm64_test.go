@@ -37,6 +37,9 @@ func TestLifecycle(t *testing.T) {
 	onMain(t, func(t testT) {
 		childErr = Run(func(a *App) error {
 			app = a
+			if err := Run(func(*App) error { return nil }); err == nil {
+				return fmt.Errorf("recursive Run was accepted")
+			}
 
 			closed, err := a.Text("closed view")
 			if err != nil {
@@ -55,6 +58,14 @@ func TestLifecycle(t *testing.T) {
 			root, err = a.Text("host root")
 			if err != nil {
 				return err
+			}
+			other := &App{
+				rt: a.rt, views: make(map[*View]bool), hosts: make(map[*Host]bool),
+				bindings: make(map[*Binding]bool), boolBindings: make(map[*BoolBinding]bool),
+				actions: make(map[uintptr]func()), actionContexts: make(map[uintptr]bool),
+			}
+			if _, err := other.Host(root); err == nil {
+				return fmt.Errorf("Host accepted a View owned by another App")
 			}
 			h, err := a.Host(root)
 			if err != nil {
