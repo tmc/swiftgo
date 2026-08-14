@@ -5,6 +5,8 @@
 //	swiftgo inspect <interface> <Module>
 //	swiftgo gen -macos <version> [-select path] [-swiftflags list] [-swiftenv list] <interface> <Module> <library> -o <dir>
 //	swiftgo census -config path -o report.json
+//	swiftgo ledger write -conformance path -o ledger.json
+//	swiftgo ledger check -conformance path -ledger ledger.json
 //	swiftgo verify <dir>
 //
 // The interface is a .swiftinterface file, the library the dylib or framework
@@ -40,7 +42,7 @@ func main() {
 
 func run(args []string) error {
 	if len(args) == 0 {
-		return fmt.Errorf("usage: swiftgo <inspect|gen|census|verify> ...")
+		return fmt.Errorf("usage: swiftgo <inspect|gen|census|ledger|verify> ...")
 	}
 	switch args[0] {
 	case "inspect":
@@ -49,6 +51,8 @@ func run(args []string) error {
 		return gen(args[1:])
 	case "census":
 		return census(args[1:])
+	case "ledger":
+		return ledgerCmd(args[1:])
 	case "verify":
 		return verify(args[1:])
 	default:

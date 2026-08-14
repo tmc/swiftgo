@@ -1,0 +1,219 @@
+// Package swiftgen: frozen fixture-conformance ledger.
+//
+// The ledger is the checked-in expectation of the accounting a generated
+// conformance.json carries for the fixture module: the exact total, the
+// per-declaration verdict and identity in index order, and the refusal-reason
+// histogram. B0 freezes that expectation before eligibility widens, so that a
+// declaration change shows up as a ledger divergence rather than an adjusted
+// number.
+package swiftgen
+
+import (
+	"encoding/json"
+	"fmt"
+)
+
+// Verdict is the expected outcome for one declaration.
+type Verdict string
+
+const (
+	// VerdictAccepted is the verdict for a declaration the generator binds.
+	VerdictAccepted Verdict = "accepted"
+	// VerdictRefused is the verdict for a declaration the generator declines.
+	VerdictRefused Verdict = "refused"
+)
+
+// Conformance is the accounting a generated conformance.json carries.
+type Conformance struct {
+	Module   string                `json:"module"`
+	Total    int                   `json:"total"`
+	Accepted []AcceptedDeclaration `json:"accepted"`
+	Refused  []Refusal             `json:"refused"`
+}
+
+// LedgerEntry is one frozen declaration expectation.
+type LedgerEntry struct {
+	Index    int     `json:"index"`
+	Identity string  `json:"identity"`
+	Verdict  Verdict `json:"verdict"`
+	// Reason is the refusal reason, empty for an accepted declaration.
+	Reason string `json:"reason,omitempty"`
+}
+
+// Ledger is the frozen expectation of a [Conformance].
+type Ledger struct {
+	Module string `json:"module"`
+	Total  int    `json:"total"`
+	// Declarations holds one entry per declaration, in index order, with
+	// every index in [0, Total) appearing exactly once.
+	Declarations []LedgerEntry `json:"declarations"`
+	// ReasonHistogram maps each refusal reason to its expected count.
+	ReasonHistogram map[string]int `json:"reason_histogram"`
+}
+
+// Check verifies a conformance against the ledger and reports the first
+// divergence. The comparison is total: a missing index, a duplicate index, a
+// changed identity, a changed verdict, and a changed histogram bucket each
+// fail, on both the conformance and the ledger side.
+func (l *Ledger) Check(c Conformance) error {
+	if c.Total != l.Total {
+		return fmt.Errorf("total: conformance %d, ledger %d", c.Total, l.Total)
+	}
+	if err := checkEntries(l, c); err != nil {
+		return err
+	}
+	got := make(map[string]int)
+	for _, r := range c.Refused {
+		got[r.Reason]++
+	}
+	for reason, want := range l.ReasonHistogram {
+		if got[reason] != want {
+			return fmt.Errorf("histogram %q: conformance %d, ledger %d", reason, got[reason], want)
+		}
+	}
+	for reason, n := range got {
+		if l.ReasonHistogram[reason] != n {
+			return fmt.Errorf("histogram %q: conformance %d, ledger %d", reason, n, l.ReasonHistogram[reason])
+		}
+	}
+	return nil
+}
+
+func checkEntries(l *Ledger, c Conformance) error {
+	ledger, err := ledgerEntries(l.Declarations, l.Total)
+	if err != nil {
+		return err
+	}
+	conformance, err := conformanceEntries(c)
+	if err != nil {
+		return err
+	}
+	for i := 0; i < l.Total; i++ {
+		le, ok := ledger[i]
+		if !ok {
+			return fmt.Errorf("ledger index %d: missing", i)
+		}
+		ce, ok := conformance[i]
+		if !ok {
+			return fmt.Errorf("conformance index %d: missing", i)
+		}
+		if ce.identity != le.Identity {
+			return fmt.Errorf("index %d: identity %q != ledger %q", i, ce.identity, le.Identity)
+		}
+		if ce.verdict != le.Verdict {
+			return fmt.Errorf("index %d %q: verdict %q != ledger %q", i, ce.identity, ce.verdict, le.Verdict)
+		}
+		if ce.verdict == VerdictRefused && ce.reason != le.Reason {
+			return fmt.Errorf("index %d %q: reason %q != ledger %q", i, ce.identity, ce.reason, le.Reason)
+		}
+	}
+	return nil
+}
+
+type entry struct {
+	index    int
+	identity string
+	verdict  Verdict
+	reason   string
+}
+
+func ledgerEntries(decls []LedgerEntry, total int) (map[int]LedgerEntry, error) {
+	seen := make(map[int]bool, total)
+	for _, d := range decls {
+		if d.Index < 0 || d.Index >= total {
+			return nil, fmt.Errorf("ledger index %d: out of range [0, %d)", d.Index, total)
+		}
+		if seen[d.Index] {
+			return nil, fmt.Errorf("ledger index %d: duplicate", d.Index)
+		}
+		seen[d.Index] = true
+	}
+	if len(seen) != total {
+		return nil, fmt.Errorf("ledger: %d indexes, want %d", len(seen), total)
+	}
+	out := make(map[int]LedgerEntry, len(decls))
+	for _, d := range decls {
+		out[d.Index] = d
+	}
+	return out, nil
+}
+
+func conformanceEntries(c Conformance) (map[int]entry, error) {
+	if c.Accepted == nil {
+		c.Accepted = []AcceptedDeclaration{}
+	}
+	if c.Refused == nil {
+		c.Refused = []Refusal{}
+	}
+	if len(c.Accepted)+len(c.Refused) != c.Total {
+		return nil, fmt.Errorf("conformance: %d accepted + %d refused != %d total", len(c.Accepted), len(c.Refused), c.Total)
+	}
+	seen := make(map[int]bool, c.Total)
+	out := make(map[int]entry, c.Total)
+	for _, a := range c.Accepted {
+		if a.Index < 0 || a.Index >= c.Total {
+			return nil, fmt.Errorf("accepted index %d: out of range [0, %d)", a.Index, c.Total)
+		}
+		if seen[a.Index] {
+			return nil, fmt.Errorf("accepted index %d: duplicate", a.Index)
+		}
+		seen[a.Index] = true
+		out[a.Index] = entry{index: a.Index, identity: a.Identity, verdict: VerdictAccepted}
+	}
+	for _, r := range c.Refused {
+		if r.Index < 0 || r.Index >= c.Total {
+			return nil, fmt.Errorf("refused index %d: out of range [0, %d)", r.Index, c.Total)
+		}
+		if seen[r.Index] {
+			return nil, fmt.Errorf("refused index %d: duplicate", r.Index)
+		}
+		seen[r.Index] = true
+		out[r.Index] = entry{index: r.Index, identity: r.Identity, verdict: VerdictRefused, reason: r.Reason}
+	}
+	for i := 0; i < c.Total; i++ {
+		if !seen[i] {
+			return nil, fmt.Errorf("conformance index %d: missing", i)
+		}
+	}
+	return out, nil
+}
+
+// LedgerFromConformance freezes a conformance into a ledger.
+func LedgerFromConformance(c Conformance) (*Ledger, error) {
+	entries, err := conformanceEntries(c)
+	if err != nil {
+		return nil, err
+	}
+	l := &Ledger{
+		Module:          c.Module,
+		Total:           c.Total,
+		Declarations:    make([]LedgerEntry, 0, c.Total),
+		ReasonHistogram: make(map[string]int),
+	}
+	for i := 0; i < c.Total; i++ {
+		e := entries[i]
+		le := LedgerEntry{Index: i, Identity: e.identity, Verdict: e.verdict, Reason: e.reason}
+		l.Declarations = append(l.Declarations, le)
+		if e.verdict == VerdictRefused {
+			l.ReasonHistogram[e.reason]++
+		}
+	}
+	return l, nil
+}
+
+// LedgerJSON marshals a ledger with stable key order.
+func LedgerJSON(l *Ledger, indent string) ([]byte, error) {
+	if indent == "" {
+		indent = "  "
+	}
+	return json.MarshalIndent(l, "", indent)
+}
+
+// LedgerUnmarshal parses a ledger JSON document.
+func LedgerUnmarshal(data []byte) (*Ledger, error) {
+	var l Ledger
+	if err := json.Unmarshal(data, &l); err != nil {
+		return nil, fmt.Errorf("unmarshal ledger: %w", err)
+	}
+	return &l, nil
+}
