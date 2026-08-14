@@ -149,6 +149,7 @@ type declView struct {
 type receiverPlan struct {
 	binding  ReceiverBinding
 	accepted []int
+	failed   []int
 }
 
 // ProbeImage returns a probe that resolves candidate symbols against the
@@ -182,16 +183,26 @@ func (g *Generator) Generate() (*Result, error) {
 	}
 
 	res := &Result{Files: make(map[string][]byte)}
+	if g.Selection != nil && g.Selection.Module != g.Module {
+		return nil, fmt.Errorf("selection module %q does not match generator module %q", g.Selection.Module, g.Module)
+	}
 	seen := make(map[string]bool)
 	var receivers []ReceiverBinding
 	acceptedReceiver := map[int]bool{}
+	failedReceiver := map[int]bool{}
 	if g.Selection != nil {
 		plans, err := g.selectedReceiverPlans()
 		if err != nil {
 			return nil, err
 		}
 		for _, p := range plans {
-			receivers = append(receivers, p.binding)
+			if p.binding.TypeName != "" {
+				receivers = append(receivers, p.binding)
+			}
+			for _, i := range p.failed {
+				failedReceiver[i] = true
+				res.Refused = append(res.Refused, Refusal{Index: i, Identity: declIdentity(&g.Decls[i]), Name: declName(&g.Decls[i]), Reason: "selected receiver symbol unavailable"})
+			}
 			for _, i := range p.accepted {
 				if acceptedReceiver[i] {
 					return nil, fmt.Errorf("generate %s: declaration index %d credited twice", g.Module, i)
@@ -202,10 +213,31 @@ func (g *Generator) Generate() (*Result, error) {
 		}
 	} else {
 		receivers = g.receiverBindings()
+		for i := range g.Decls {
+			d := &g.Decls[i]
+			if d.Scope != swiftinterface.ScopeType {
+				continue
+			}
+			for _, receiver := range receivers {
+				if receiver.TypeName == d.ParentType && receiverDeclAccepted(receiver, d) {
+					acceptedReceiver[i] = true
+					res.Accepted = append(res.Accepted, AcceptedDeclaration{Index: i, Identity: declIdentity(d)})
+					break
+				}
+			}
+		}
 	}
 	for i := range g.Decls {
 		d := &g.Decls[i]
-		if acceptedReceiver[i] {
+		if acceptedReceiver[i] || failedReceiver[i] {
+			continue
+		}
+		if g.Selection != nil && d.Scope == swiftinterface.ScopeExtension && d.ExtensionResolved {
+			reason := "not selected by receiver selection"
+			if d.Verdict != swiftinterface.VerdictUnsupportedShape && d.Verdict != swiftinterface.VerdictUnmeasured && d.Verdict != swiftinterface.VerdictDirect {
+				reason = string(d.Verdict) + ": " + d.Reason
+			}
+			res.Refused = append(res.Refused, Refusal{Index: i, Identity: declIdentity(d), Name: declName(d), Reason: reason})
 			continue
 		}
 		if d.Scope == swiftinterface.ScopeType {
@@ -239,9 +271,13 @@ func (g *Generator) Generate() (*Result, error) {
 		}
 		seen[b.GoName] = true
 		res.Bound = append(res.Bound, b)
+		res.Accepted = append(res.Accepted, AcceptedDeclaration{Index: i, Identity: declIdentity(d)})
 	}
 	for _, receiver := range receivers {
 		res.Receivers = append(res.Receivers, receiver)
+	}
+	if err := validateAccounting(len(g.Decls), res); err != nil {
+		return nil, err
 	}
 
 	src, err := g.emitPackage(pkg, res)
@@ -263,6 +299,31 @@ func (g *Generator) Generate() (*Result, error) {
 	}
 
 	return res, nil
+}
+
+func validateAccounting(total int, res *Result) error {
+	if len(res.Accepted)+len(res.Refused) != total {
+		return fmt.Errorf("declaration accounting: %d accepted + %d refused != %d total", len(res.Accepted), len(res.Refused), total)
+	}
+	seen := make([]bool, total)
+	for _, a := range res.Accepted {
+		if a.Index < 0 || a.Index >= total || seen[a.Index] {
+			return fmt.Errorf("declaration accounting: invalid or duplicate accepted index %d", a.Index)
+		}
+		seen[a.Index] = true
+	}
+	for _, r := range res.Refused {
+		if r.Index < 0 || r.Index >= total || seen[r.Index] {
+			return fmt.Errorf("declaration accounting: invalid or duplicate refused index %d", r.Index)
+		}
+		seen[r.Index] = true
+	}
+	for i, ok := range seen {
+		if !ok {
+			return fmt.Errorf("declaration accounting: missing index %d", i)
+		}
+	}
+	return nil
 }
 
 func receiverRefusal(d *swiftinterface.Decl) string {
@@ -551,7 +612,18 @@ func (g *Generator) receiverBindings() []ReceiverBinding {
 }
 
 func declIdentity(d *swiftinterface.Decl) string {
-	return string(d.Kind) + ":" + d.ParentType + ":" + d.Name + ":" + strings.Join(d.Labels, ",")
+	var b strings.Builder
+	fmt.Fprintf(&b, "%s:%s:%s:%s:%s", d.Module, d.Scope, d.ParentType, d.Kind, d.Name)
+	for _, p := range d.Params {
+		fmt.Fprintf(&b, ":%s=%s#%t", p.Label, p.Type, p.InOut)
+	}
+	for _, r := range d.Results {
+		fmt.Fprintf(&b, "->%s", r)
+	}
+	b.WriteString("{")
+	b.WriteString(strings.Join(d.Accessors, ","))
+	b.WriteString("}")
+	return b.String()
 }
 
 func (g *Generator) selectedReceiverPlans() ([]receiverPlan, error) {
@@ -559,6 +631,14 @@ func (g *Generator) selectedReceiverPlans() ([]receiverPlan, error) {
 	for _, sel := range g.Selection.Receivers {
 		if sel.Kind != swiftinterface.KindClass {
 			return nil, fmt.Errorf("receiver %s: only final classes are supported", sel.Name)
+		}
+		if len(sel.Initializers) != 1 {
+			return nil, fmt.Errorf("receiver %s: want exactly one initializer signature", sel.Name)
+		}
+		for _, m := range sel.Members {
+			if m.Kind != swiftinterface.KindVar {
+				return nil, fmt.Errorf("receiver %s member %s: only properties are supported", sel.Name, m.Name)
+			}
 		}
 		var initView declView
 		initMatches := 0
@@ -611,14 +691,15 @@ func (g *Generator) selectedReceiverPlans() ([]receiverPlan, error) {
 			props = append(props, view)
 		}
 		binding, ok := g.buildReceiver(initView, props)
-		if !ok {
-			return nil, fmt.Errorf("receiver %s: selected symbols do not resolve", sel.Name)
-		}
 		indexes := []int{initView.index}
 		for _, p := range props {
 			indexes = append(indexes, p.index)
 		}
-		plans = append(plans, receiverPlan{binding, indexes})
+		if ok {
+			plans = append(plans, receiverPlan{binding: binding, accepted: indexes})
+		} else {
+			plans = append(plans, receiverPlan{failed: indexes})
+		}
 	}
 	return plans, nil
 }

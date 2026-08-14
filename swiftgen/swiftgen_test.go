@@ -420,4 +420,17 @@ func TestIndexedSelectedReceiverPlan(t *testing.T) {
 	if len(res.Refused) != 2 {
 		t.Fatalf("refused=%d, want 2", len(res.Refused))
 	}
+	if declIdentity(&init) == declIdentity(&other) {
+		t.Fatal("initializer identities collapsed distinct parameter types")
+	}
+	if err := validateAccounting(len(g.Decls), res); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestValidateAccountingRejectsDuplicateCredit(t *testing.T) {
+	res := &Result{Accepted: []AcceptedDeclaration{{Index: 0}, {Index: 0}}}
+	if err := validateAccounting(1, res); err == nil {
+		t.Fatal("duplicate accepted index was accepted")
+	}
 }
