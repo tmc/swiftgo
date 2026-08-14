@@ -1,6 +1,6 @@
 # swiftgo completion roadmap
 
-Status: living roadmap. Reviewed 2026-08-13 at `46fe7c7`. [PROVED: `git
+Status: living roadmap. Reviewed 2026-08-13 at `20e49eb`. [PROVED: `git
 rev-parse HEAD` and `git log -1 --oneline`]
 
 This document answers two questions: what “complete” means, and what work is
@@ -63,23 +63,20 @@ reproduced, mark it unspecified. [INFERRED: reporting rule]
 
 | ID | Status | Evidence and remaining gate |
 | --- | --- | --- |
-| G0 conformance report | TODO | No command currently regenerates the fixture, CryptoKit, and CoreML censuses with SDK identity, bound names, refusal counts, and `bound + refused = total`. [READ: `cmd/swiftgo/main.go:31-46,125-151`] |
+| G0 conformance report | COMPLETE | `20e49eb`; `cmd/swiftgo census` records toolchain identity, accepted names, refusal-reason counts, expected totals, and exact indexed accounting. The current run is fixture 58/227, CryptoKit 0/527, and CoreML 0/383; the SDK-27/host-26.6.1 mismatch is explicit. [READ: `docs/specs/g0-census-2026-08-13.md`] |
 | G1 scalar `Double` | COMPLETE | `4b16bb2`; fixture census became 12/223 and the integer-register/result-register mutations fail. [READ: `docs/specs/completion-audit-2026-08-13.md:77-103`] |
 | G1b spilled `Double` | COMPLETE | `6234240`; `AbiSumTenDoubles` makes the census 13/223 and ninth/tenth stack-slot mutations fail. [READ: `docs/specs/completion-audit-2026-08-13.md:123-141`] |
 | G2 resilient struct methods | COMPLETE | `24a91fb`; one- and five-word owned receivers make the census 17/225 and self/result-pointer/post-close mutations fail. [READ: `docs/specs/completion-audit-2026-08-13.md:143-166`] |
-| G3 properties | PARTIAL | Parser prerequisite `2618a66`, accessor slice `d0d1d27`, and class lifetime tooth `4cce929` landed. The live accounting reports 14 top-level bindings + 45 receiver declarations + 168 refusals = 227 declarations, but it incorrectly counts the nameless `AccClass.deinit` as an accepted member when a receiver has no method. Pin the complete accepted member set and every excluded property reason, fix the empty-method match, and rerun the census before calling G3 complete. [READ: `docs/specs/completion-audit-2026-08-13.md:214-240`] |
-| U1 select a real user | TODO, BLOCKS G4 | Name one external Swift module and freeze its required declaration closure and `N of M` denominator. No current document names that user. [READ: `docs/specs/completion-2026-08-13.md:385-388`; INFERRED: ordering gate] |
-| G4 witness requirements | CONDITIONAL | Implement only if U1 requires witness dispatch. The gate remains runtime-computed requirement indexes plus trailing `Self` metadata/witness arguments and their mutations. [READ: `docs/specs/completion-2026-08-13.md:222`; INFERRED: user-driven ordering] |
-| G5 external module | TODO | From a clean directory: build the user-owned dylib, generate, verify, build a `CGO_ENABLED=0` consumer, and run it with no compiled Swift shim on the call path. [INFERRED: release gate] |
+| G3 properties | COMPLETE | `b2e76bf` pins every accepted declaration identity from the indexed generator result and fixes the empty-method accounting hazard. The current census is 58/227 with 169 named refusals; the full refusal-reason map and mutation evidence are recorded in `docs/specs/g0-census-2026-08-13.md`. [READ: report and `swiftgen/swiftgen_darwin_test.go`] |
+| U1 select a real user | COMPLETE for U1a | The selected user is Apple MLX Swift, with U1a frozen to `MLXArray.init(_: Int)`, `size.getter`, and `ndim.getter`; the generated gate is 3/1083 and is recorded in `docs/specs/g5-mlx-u1a-2026-08-13.md`. [READ: report] |
+| G4 witness requirements | NOT REQUIRED for U1a | U1a uses direct final-class metadata, allocating initialization, and getter calls; no witness-table declaration is in its required closure. [READ: `docs/specs/g5-mlx-u1a-2026-08-13.md`; INFERRED: closure ABI] |
+| G5 external module | COMPLETE for U1a | The clean MLX build, export-preserving dylib link, generated differential, no-cgo consumer, linkage inspection, and symbol/mutation gates are recorded in `docs/specs/g5-mlx-u1a-2026-08-13.md`. [READ: report] |
 
-The last frozen census is 17/225 at G2. Do not publish a post-G3 percentage
-until G3 accounts for every receiver declaration exactly once and pins the
-accepted member set. The last recorded system-framework census was CryptoKit
-0/527 and CoreML 0/383 before G2/G3; it is historical, not a current result. G0
-must refresh it.
-[READ: G2 census in `docs/specs/completion-audit-2026-08-13.md:154-160`;
-historical framework census in `docs/specs/completion-2026-08-13.md:134-170`; INFERRED: publication
-rule]
+The current fixture census is 58/227 after G3 accounting, with every index
+accepted or refused exactly once. The current system-framework census is
+CryptoKit 0/527 and CoreML 0/383, explicitly labeled as SDK-27 declarations
+probed against host-26.6.1 runtime images. [READ:
+`docs/specs/g0-census-2026-08-13.md`; INFERRED: publication rule]
 
 ### SwiftUI
 
@@ -110,16 +107,11 @@ scoped vet gate before adding repository-wide vet to the command set.
 
 ## Ordered path
 
-1. Repair G3 receiver accounting, pin its complete accepted/refused sets, and
-   freeze the post-G3 census.
-2. Land G0 so conformance is visible from one command and stale census numbers
-   stop entering prose.
-3. Select U1 and freeze its declaration closure before widening the ABI again.
-4. Implement G4 only if U1 needs it; otherwise implement the smallest measured
-   shape that closes U1.
-5. Run G5 and the complete release command set.
-6. In parallel, close SwiftUI S2-S5 and replace the `swiftstring` RSS gate. S1
+1. G3 accounting, G0 census, U1a selection, and G5 are landed for the current
+   MLX slice. [READ: dated reports]
+2. Close SwiftUI S2-S4 and replace the `swiftstring` RSS gate. S1
    remains withdrawn unless a later experiment captures a production failure.
+3. Select and run the external macOS compatibility set for S5.
 
 [INFERRED: ordered path]
 
@@ -136,8 +128,8 @@ CGO_ENABLED=0 go build ./...
 go test -count=1 ./...
 go test -count=1 -tags swiftuioracle ./swiftui/
 go test -count=1 -tags swiftuioracle ./example/swiftuicounter
-# G0 current census command: not implemented
-# G5 external-module command: not specified until U1 is selected
+# G0 current census command: see docs/specs/g0-census-2026-08-13.md
+# G5 U1a external-module command: see docs/specs/g5-mlx-u1a-2026-08-13.md
 ```
 
 No release is claimed while either commented placeholder remains.
