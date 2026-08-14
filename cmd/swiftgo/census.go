@@ -110,7 +110,7 @@ func runCensus(input censusInput) (censusResult, error) {
 	}
 	result := censusResult{
 		Name: input.Name, Module: input.Module, Interface: input.Interface,
-		Library: input.Library, Total: len(decls), Refused: len(res.Refused),
+		Library: input.Library, Total: len(decls), Accepted: make([]string, 0), Refused: len(res.Refused),
 		RefusalReason: make(map[string]int),
 	}
 	for _, accepted := range res.Accepted {
