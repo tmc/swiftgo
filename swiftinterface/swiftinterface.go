@@ -141,6 +141,11 @@ type Decl struct {
 	ExtensionResolved      bool
 	ExtensionResolutionWhy string
 	Attributes             []string
+	// Availability is every @available clause on the declaration, parsed.
+	// Attributes holds the same clauses as whitespace-separated tokens,
+	// which is enough to notice an attribute and not enough to read one:
+	// "@available(macOS 26.0, *)" is three tokens there and one fact here.
+	Availability []Availability
 	// Accessors names the accessors a property declares, in the order the
 	// interface printed them: get, set, _read, _modify, unsafeAddress,
 	// unsafeMutableAddress. It is empty for a bare stored property and for
@@ -213,6 +218,7 @@ func Parse(r io.Reader, module string) (*File, error) {
 	var header Header
 	var decls []Decl
 	var currentAttributes []string
+	var currentAvailability []Availability
 	var tr scopeTracker
 	// accessorOf is the index in decls of the property whose brace block is
 	// open, or -1. accessorDepth is the nesting depth inside that block: an
@@ -251,7 +257,7 @@ func Parse(r io.Reader, module string) (*File, error) {
 		if accessorOf != -1 && depth == accessorDepth {
 			if a := accessorNames(line); a != nil {
 				decls[accessorOf].Accessors = append(decls[accessorOf].Accessors, a...)
-				currentAttributes = nil
+				currentAttributes, currentAvailability = nil, nil
 				continue
 			}
 		}
@@ -273,6 +279,7 @@ func Parse(r io.Reader, module string) (*File, error) {
 					currentAttributes = append(currentAttributes, w)
 				}
 			}
+			currentAvailability = append(currentAvailability, readAvailability(line)...)
 			continue
 		}
 
@@ -282,6 +289,7 @@ func Parse(r io.Reader, module string) (*File, error) {
 				currentAttributes = append(currentAttributes, w)
 			}
 		}
+		currentAvailability = append(currentAvailability, readAvailability(line)...)
 
 		var kind DeclKind
 		declAt := -1
@@ -305,7 +313,7 @@ func Parse(r io.Reader, module string) (*File, error) {
 		} else if declAt = strings.Index(line, "init("); declAt != -1 {
 			kind = KindInit
 		} else {
-			currentAttributes = nil
+			currentAttributes, currentAvailability = nil, nil
 			continue
 		}
 
@@ -330,6 +338,7 @@ func Parse(r io.Reader, module string) (*File, error) {
 			ParentGeneric:        parentGeneric,
 			ParentHasInheritance: parentHasInheritance,
 			Attributes:           currentAttributes,
+			Availability:         currentAvailability,
 			IsPublic:             keywordIndex(line, "public ") >= 0,
 		}
 		if scope == ScopeExtension {
@@ -443,7 +452,7 @@ func Parse(r io.Reader, module string) (*File, error) {
 		}
 
 		decls = append(decls, d)
-		currentAttributes = nil
+		currentAttributes, currentAvailability = nil, nil
 		// A property that opened a brace on this line owns the accessor
 		// lines that follow, until the block closes. A block printed
 		// entirely on the property's own line — "{ get set }" — closes

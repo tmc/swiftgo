@@ -97,11 +97,12 @@ func generate(t *testing.T) (*Result, string) {
 		t.Skip("swiftc not installed")
 	}
 	g := Generator{
-		Module:  "swiftfixture",
-		Library: fixtureLib,
-		Header:  fixtureHeader,
-		Decls:   fixtureDecls,
-		Probe:   fixtureProbe,
+		Module:       "swiftfixture",
+		Library:      fixtureLib,
+		Header:       fixtureHeader,
+		MinimumMacOS: "26.0",
+		Decls:        fixtureDecls,
+		Probe:        fixtureProbe,
 		SwiftFlags: []string{
 			"-I", fixtureDir, "-L", fixtureDir, "-lswiftfixture",
 			"-Xlinker", "-rpath", "-Xlinker", fixtureDir,

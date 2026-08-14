@@ -68,10 +68,11 @@ func TestGenerateRefusesTheHeaderOnDisk(t *testing.T) {
 				t.Fatalf("parse mutated interface: %v", err)
 			}
 			g := Generator{
-				Module:  "swiftfixture",
-				Library: fixtureLib,
-				Header:  parsed.Header,
-				Decls:   fixtureDecls,
+				Module:       "swiftfixture",
+				Library:      fixtureLib,
+				Header:       parsed.Header,
+				MinimumMacOS: "26.0",
+				Decls:        fixtureDecls,
 				Probe: func(symbol string) error {
 					t.Errorf("probed %s; the header should have been refused first", symbol)
 					return nil

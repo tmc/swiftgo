@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/tmc/swiftgo/swiftgen"
+	"github.com/tmc/swiftgo/swiftinterface"
 )
 
 type censusInput struct {
@@ -19,6 +20,11 @@ type censusInput struct {
 	Interface     string `json:"interface"`
 	Library       string `json:"library"`
 	ExpectedTotal int    `json:"expected_total,omitempty"`
+	// MinimumMacOS is the target the census counts against. Empty means
+	// the interface's own minimum, which is the only target every
+	// declaration in it is guaranteed to have been written for; the value
+	// used is published in the report either way.
+	MinimumMacOS string `json:"minimum_macos,omitempty"`
 }
 
 type censusConfig struct {
@@ -34,11 +40,25 @@ type censusToolchain struct {
 	SDKPath string `json:"sdk_path"`
 }
 
+// censusHeader is what the interface says about itself, published so that a
+// count is read against the file that produced it. Generation is the reason
+// the header would refuse generation, or empty when it would not: an interface
+// swiftgo cannot bind is still an interface swiftgo can count.
+type censusHeader struct {
+	Compiler         string `json:"compiler"`
+	Target           string `json:"target"`
+	Module           string `json:"module"`
+	LibraryEvolution bool   `json:"library_evolution"`
+	MinimumMacOS     string `json:"minimum_macos"`
+	Generation       string `json:"generation_refusal,omitempty"`
+}
+
 type censusResult struct {
 	Name          string         `json:"name"`
 	Module        string         `json:"module"`
 	Interface     string         `json:"interface"`
 	Library       string         `json:"library"`
+	Header        censusHeader   `json:"header"`
 	Total         int            `json:"total"`
 	Accepted      []string       `json:"accepted"`
 	Refused       int            `json:"refused"`
@@ -98,16 +118,34 @@ func runCensus(input censusInput) (censusResult, error) {
 	if err != nil {
 		return censusResult{}, err
 	}
-	if err := f.Header.Validate(swiftgen.Requirements(input.Module)); err != nil {
-		return censusResult{}, fmt.Errorf("%s: %w", input.Interface, err)
+	// A census counts what an interface declares. Whether swiftgo could
+	// generate against it is recorded rather than enforced, so that a
+	// framework built for a target swiftgo does not implement still
+	// publishes its denominator instead of a single error.
+	header := censusHeader{
+		Compiler: f.Header.CompilerVersion, Target: f.Header.Target,
+		Module: f.Header.Module, LibraryEvolution: f.Header.LibraryEvolution,
 	}
+	if err := f.Header.Validate(swiftgen.Requirements(input.Module)); err != nil {
+		header.Generation = err.Error()
+	}
+	target := input.MinimumMacOS
+	if target == "" {
+		target = f.Header.MinimumOS
+	}
+	if target == "" {
+		return censusResult{}, fmt.Errorf("%s: no minimum macOS target and the interface header names none", input.Name)
+	}
+	header.MinimumMacOS = target
+	counting := swiftinterface.Requirements{Module: input.Module}
 	probe, err := swiftgen.ProbeImage(input.Library)
 	if err != nil {
 		return censusResult{}, err
 	}
 	g := swiftgen.Generator{
 		Module: input.Module, Library: input.Library,
-		Header: f.Header, Decls: f.Decls, Probe: probe,
+		Header: f.Header, Require: &counting, MinimumMacOS: target,
+		Decls: f.Decls, Probe: probe,
 	}
 	res, err := g.Generate()
 	if err != nil {
@@ -115,7 +153,7 @@ func runCensus(input censusInput) (censusResult, error) {
 	}
 	result := censusResult{
 		Name: input.Name, Module: input.Module, Interface: input.Interface,
-		Library: input.Library, Total: len(f.Decls), Accepted: make([]string, 0), Refused: len(res.Refused),
+		Library: input.Library, Header: header, Total: len(f.Decls), Accepted: make([]string, 0), Refused: len(res.Refused),
 		RefusalReason: make(map[string]int),
 	}
 	for _, accepted := range res.Accepted {

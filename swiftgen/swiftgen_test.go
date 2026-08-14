@@ -85,7 +85,8 @@ func TestReceiverDeclAcceptanceRequiresIdentity(t *testing.T) {
 // produce a package, because every call in it would rest on a mangling nobody
 // checked.
 func TestGenerateRequiresProbe(t *testing.T) {
-	g := Generator{Module: "mp", Header: testHeader("mp"), Library: "libmp.dylib",
+	g := Generator{Module: "mp", Header: testHeader("mp"),
+		MinimumMacOS: "26.0", Library: "libmp.dylib",
 		Decls: []swiftinterface.Decl{directFunc("add", nil, "Swift.Int")}}
 	if _, err := g.Generate(); err == nil {
 		t.Fatal("Generate with no probe returned no error")
@@ -177,7 +178,8 @@ func TestBindRefuses(t *testing.T) {
 			continue
 		}
 		t.Run(tt.name, func(t *testing.T) {
-			g := Generator{Module: "mp", Header: testHeader("mp"), Library: "libmp.dylib",
+			g := Generator{Module: "mp", Header: testHeader("mp"),
+				MinimumMacOS: "26.0", Library: "libmp.dylib",
 				Decls: []swiftinterface.Decl{tt.decl}, Probe: resolveAll}
 			res, err := g.Generate()
 			if err != nil {
@@ -207,9 +209,10 @@ func TestBindRefuses(t *testing.T) {
 // the symbol looks.
 func TestUnresolvedSymbolIsRefused(t *testing.T) {
 	g := Generator{
-		Module:  "mp",
-		Header:  testHeader("mp"),
-		Library: "libmp.dylib",
+		Module:       "mp",
+		Header:       testHeader("mp"),
+		MinimumMacOS: "26.0",
+		Library:      "libmp.dylib",
 		Decls: []swiftinterface.Decl{
 			directFunc("present", []swiftinterface.Param{p("", "Swift.Int")}, "Swift.Int"),
 			directFunc("absent", []swiftinterface.Param{p("", "Swift.Int")}, "Swift.Int"),
@@ -250,9 +253,10 @@ var errNotFound = notFound{}
 // something rather than by a user's build.
 func TestGeneratedSourceParses(t *testing.T) {
 	g := Generator{
-		Module:  "mp",
-		Header:  testHeader("mp"),
-		Library: "libmp.dylib",
+		Module:       "mp",
+		Header:       testHeader("mp"),
+		MinimumMacOS: "26.0",
+		Library:      "libmp.dylib",
 		Decls: []swiftinterface.Decl{
 			directFunc("noArgs", nil, "Swift.Int"),
 			directFunc("add", []swiftinterface.Param{p("", "Swift.Int"), p("", "Swift.Int")}, "Swift.Int"),
@@ -301,9 +305,10 @@ func TestGeneratedSourceParses(t *testing.T) {
 // must be refused rather than redeclared.
 func TestDuplicateGoNameIsRefused(t *testing.T) {
 	g := Generator{
-		Module:  "mp",
-		Header:  testHeader("mp"),
-		Library: "libmp.dylib",
+		Module:       "mp",
+		Header:       testHeader("mp"),
+		MinimumMacOS: "26.0",
+		Library:      "libmp.dylib",
 		Decls: []swiftinterface.Decl{
 			directFunc("f", []swiftinterface.Param{p("", "Swift.Int")}, "Swift.Int"),
 			directFunc("f", []swiftinterface.Param{p("", "Swift.Bool")}, "Swift.Int"),
@@ -384,7 +389,8 @@ func TestReceiverRefusesAmbiguousInitializers(t *testing.T) {
 		Params: []swiftinterface.Param{{Label: "", Type: "Swift.Int"}}, Results: []string{"Swift.Int"},
 		Verdict: swiftinterface.VerdictDirect,
 	}
-	g := Generator{Module: "mp", Header: testHeader("mp"), Library: "libmp.dylib", Probe: resolveAll,
+	g := Generator{Module: "mp", Header: testHeader("mp"),
+		MinimumMacOS: "26.0", Library: "libmp.dylib", Probe: resolveAll,
 		Decls: []swiftinterface.Decl{initDecl("a"), initDecl("b"), method}}
 	res, err := g.Generate()
 	if err != nil {
@@ -417,7 +423,8 @@ func TestIndexedSelectedReceiverPlan(t *testing.T) {
 	method.ExtensionResolved, method.ExtensionModule, method.ExtensionNominal = true, "Demo", "Box"
 	size := decl(swiftinterface.KindVar, "size", swiftinterface.ScopeType)
 	ndim := decl(swiftinterface.KindVar, "ndim", swiftinterface.ScopeType)
-	g := Generator{Module: "Demo", Header: testHeader("Demo"), Library: "libDemo.dylib", Probe: resolveAll, Decls: []swiftinterface.Decl{init, other, method, size, ndim}, Selection: &Selection{Module: "Demo", Receivers: []ReceiverSelection{{Kind: swiftinterface.KindClass, Name: "Box", Initializers: []Signature{{Labels: []string{""}, Params: []string{"Swift.Int"}}}, Members: []MemberSelection{{Kind: swiftinterface.KindVar, Name: "size"}, {Kind: swiftinterface.KindVar, Name: "ndim"}}}}}}
+	g := Generator{Module: "Demo", Header: testHeader("Demo"),
+		MinimumMacOS: "26.0", Library: "libDemo.dylib", Probe: resolveAll, Decls: []swiftinterface.Decl{init, other, method, size, ndim}, Selection: &Selection{Module: "Demo", Receivers: []ReceiverSelection{{Kind: swiftinterface.KindClass, Name: "Box", Initializers: []Signature{{Labels: []string{""}, Params: []string{"Swift.Int"}}}, Members: []MemberSelection{{Kind: swiftinterface.KindVar, Name: "size"}, {Kind: swiftinterface.KindVar, Name: "ndim"}}}}}}
 	res, err := g.Generate()
 	if err != nil {
 		t.Fatal(err)
@@ -502,7 +509,8 @@ func TestValidateAccountingRejectsMissingDeclaration(t *testing.T) {
 func TestSelectedReceiverRejectsDuplicateMember(t *testing.T) {
 	init := swiftinterface.Decl{Module: "Demo", ParentType: "Box", ScopeName: "Box", Scope: swiftinterface.ScopeExtension, Kind: swiftinterface.KindInit, Params: []swiftinterface.Param{{Type: "Swift.Int"}}, ExtensionResolved: true, ExtensionModule: "Demo", ExtensionNominal: "Box"}
 	size := swiftinterface.Decl{Module: "Demo", ParentType: "Box", ScopeName: "Box", Scope: swiftinterface.ScopeType, ParentKind: swiftinterface.KindClass, ParentFinal: true, Kind: swiftinterface.KindVar, Name: "size", Results: []string{"Swift.Int"}, Accessors: []string{"get"}}
-	g := Generator{Module: "Demo", Header: testHeader("Demo"), Library: "libDemo.dylib", Probe: resolveAll, Decls: []swiftinterface.Decl{init, size}, Selection: &Selection{Module: "Demo", Receivers: []ReceiverSelection{{Kind: swiftinterface.KindClass, Name: "Box", Initializers: []Signature{{Labels: []string{""}, Params: []string{"Swift.Int"}}}, Members: []MemberSelection{{Kind: swiftinterface.KindVar, Name: "size"}, {Kind: swiftinterface.KindVar, Name: "size"}}}}}}
+	g := Generator{Module: "Demo", Header: testHeader("Demo"),
+		MinimumMacOS: "26.0", Library: "libDemo.dylib", Probe: resolveAll, Decls: []swiftinterface.Decl{init, size}, Selection: &Selection{Module: "Demo", Receivers: []ReceiverSelection{{Kind: swiftinterface.KindClass, Name: "Box", Initializers: []Signature{{Labels: []string{""}, Params: []string{"Swift.Int"}}}, Members: []MemberSelection{{Kind: swiftinterface.KindVar, Name: "size"}, {Kind: swiftinterface.KindVar, Name: "size"}}}}}}
 	if _, err := g.Generate(); err == nil || !strings.Contains(err.Error(), "duplicate selection") {
 		t.Fatalf("duplicate member selection error = %v", err)
 	}

@@ -107,6 +107,16 @@ func (h *Header) setTarget(target string) {
 	h.Platform, h.MinimumOS = os[:i], os[i:]
 }
 
+// samePlatform reports whether two spellings name the same platform. swiftc
+// writes macosx in an interface it emits and macos in the ones shipped in the
+// SDK, and both mean the same operating system.
+func samePlatform(a, b string) bool {
+	if a == b {
+		return true
+	}
+	return (a == "macos" || a == "macosx") && (b == "macos" || b == "macosx")
+}
+
 // Requirements are the facts an interface must state before swiftgo will
 // generate against it. An empty field is not checked.
 type Requirements struct {
@@ -137,7 +147,7 @@ func (h Header) Validate(req Requirements) error {
 	if req.Architecture != "" && h.Architecture != req.Architecture {
 		return fmt.Errorf("interface header: target %q is %s; swiftgo generates for %s only", h.Target, h.Architecture, req.Architecture)
 	}
-	if req.Platform != "" && h.Platform != req.Platform {
+	if req.Platform != "" && !samePlatform(h.Platform, req.Platform) {
 		return fmt.Errorf("interface header: target %q is %s; swiftgo generates for %s only", h.Target, h.Platform, req.Platform)
 	}
 	if req.Module != "" && h.Module != req.Module {

@@ -3,7 +3,7 @@
 // Usage:
 //
 //	swiftgo inspect <interface> <Module>
-//	swiftgo gen [-select path] [-swiftflags list] [-swiftenv list] <interface> <Module> <library> -o <dir>
+//	swiftgo gen -macos <version> [-select path] [-swiftflags list] [-swiftenv list] <interface> <Module> <library> -o <dir>
 //	swiftgo census -config path -o report.json
 //	swiftgo verify <dir>
 //
@@ -11,7 +11,9 @@
 // binary the generated package loads. Swiftflags and swiftenv are
 // comma-separated lists the generated differential test needs in order to
 // compile and run a Swift program importing the module; a module outside the
-// SDK needs at least -I, -L and -l. Gen resolves every candidate symbol
+// SDK needs at least -I, -L and -l. Macos is the oldest macOS the generated
+// package targets: a declaration introduced after it, or unavailable on it, is
+// refused rather than bound. Gen resolves every candidate symbol
 // against that library and emits nothing for a declaration whose symbol is
 // absent. Verify runs the generated differential test, which compares each
 // binding against the same declaration compiled by Swift.
@@ -92,14 +94,18 @@ func gen(args []string) error {
 	swiftFlags := fs.String("swiftflags", "", "comma-separated swiftc flags for the differential test")
 	swiftEnv := fs.String("swiftenv", "", "comma-separated environment entries for the differential test")
 	selectionPath := fs.String("select", "", "JSON receiver selection manifest")
+	minimumMacOS := fs.String("macos", "", "minimum macOS version the generated package targets, as in 26.0")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
 	rest := fs.Args()
 	if len(rest) != 5 || rest[3] != "-o" {
-		return fmt.Errorf("usage: swiftgo gen [-select path] [-swiftflags list] [-swiftenv list] <interface> <Module> <library> -o <dir>")
+		return fmt.Errorf("usage: swiftgo gen -macos <version> [-select path] [-swiftflags list] [-swiftenv list] <interface> <Module> <library> -o <dir>")
 	}
 	iface, module, library, outdir := rest[0], rest[1], rest[2], rest[4]
+	if *minimumMacOS == "" {
+		return fmt.Errorf("gen: -macos is required; a declaration's availability cannot be decided without a target")
+	}
 
 	f, err := classify(iface, module)
 	if err != nil {
@@ -116,13 +122,14 @@ func gen(args []string) error {
 		return err
 	}
 	g := swiftgen.Generator{
-		Module:     module,
-		Library:    library,
-		Header:     f.Header,
-		Decls:      f.Decls,
-		Probe:      probe,
-		SwiftFlags: splitList(*swiftFlags),
-		SwiftEnv:   splitList(*swiftEnv),
+		Module:       module,
+		Library:      library,
+		MinimumMacOS: *minimumMacOS,
+		Header:       f.Header,
+		Decls:        f.Decls,
+		Probe:        probe,
+		SwiftFlags:   splitList(*swiftFlags),
+		SwiftEnv:     splitList(*swiftEnv),
 	}
 	if *selectionPath != "" {
 		data, err := os.ReadFile(*selectionPath)

@@ -36,6 +36,18 @@ type Generator struct {
 	// package's calls are only valid for the target the interface describes.
 	Header swiftinterface.Header
 
+	// MinimumMacOS is the oldest macOS the generated package is for, as a
+	// dotted version. It is required: a declaration's eligibility depends
+	// on it, so generating without one would bind whatever the host
+	// happens to have and call it portable.
+	MinimumMacOS string
+
+	// Require states what Header must say. Nil means [Requirements] for
+	// Module, the target swiftgo generates for. A caller that is counting
+	// declarations rather than binding them relaxes the target fields:
+	// what an interface contains does not depend on being able to call it.
+	Require *swiftinterface.Requirements
+
 	// Decls are the declarations to consider, already classified by
 	// [swiftinterface.Classify].
 	Decls []swiftinterface.Decl
@@ -204,7 +216,14 @@ func (g *Generator) Generate() (*Result, error) {
 	// The header is checked before the probe, so an interface that describes
 	// the wrong target is refused for what it says rather than for which of
 	// its symbols happen to be present in some image.
-	if err := g.Header.Validate(Requirements(g.Module)); err != nil {
+	if g.MinimumMacOS == "" {
+		return nil, fmt.Errorf("generate %s: no minimum macOS target; availability cannot be decided without one", g.Module)
+	}
+	require := Requirements(g.Module)
+	if g.Require != nil {
+		require = *g.Require
+	}
+	if err := g.Header.Validate(require); err != nil {
 		return nil, fmt.Errorf("generate %s: %w", g.Module, err)
 	}
 	if g.Probe == nil {
@@ -571,6 +590,13 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 	if err != nil {
 		return Binding{}, "cannot be mangled: " + err.Error()
 	}
+	// Availability is checked last of the source facts, so a declaration
+	// refused here is one that is otherwise bindable and is out of reach
+	// only because of the target. A shape swiftgo cannot call keeps the
+	// reason that says so.
+	if ok, why := d.MacOSAvailability(g.MinimumMacOS); !ok {
+		return Binding{}, "unavailable: " + why
+	}
 	// The gate of record.
 	if err := g.Probe(sym); err != nil {
 		return Binding{}, "symbol " + sym + " does not resolve: " + err.Error()
@@ -604,6 +630,12 @@ func (g *Generator) receiverBindings() []ReceiverBinding {
 			continue
 		}
 		if d.ParentKind == swiftinterface.KindStruct && d.ParentFrozen {
+			continue
+		}
+		// A member out of reach at the target is not a member of a
+		// receiver this package may build, for the same reason a
+		// top-level function out of reach is not bound.
+		if ok, _ := d.MacOSAvailability(g.MinimumMacOS); !ok {
 			continue
 		}
 		gr := groups[d.ParentType]
