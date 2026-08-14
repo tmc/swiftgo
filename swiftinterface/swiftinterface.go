@@ -109,6 +109,7 @@ type Decl struct {
 	ParentFinal          bool
 	ParentGeneric        bool
 	ParentHasInheritance bool
+	IsPublic             bool
 	Name                 string
 	Kind                 DeclKind
 	Labels               []string
@@ -123,8 +124,19 @@ type Decl struct {
 	// ScopeName names that scope: the extended type for an extension, the
 	// actor or type name otherwise. It is empty at top level and whenever
 	// the scope could not be read.
-	ScopeName  string
-	Attributes []string
+	ScopeName string
+	// Extension provenance is retained without changing ScopeExtension.
+	ExtensionRawTarget     string
+	ExtensionModule        string
+	ExtensionNominal       string
+	ExtensionQualified     bool
+	ExtensionConformance   bool
+	ExtensionWhere         bool
+	ExtensionGeneric       bool
+	ExtensionNested        bool
+	ExtensionResolved      bool
+	ExtensionResolutionWhy string
+	Attributes             []string
 	// Accessors names the accessors a property declares, in the order the
 	// interface printed them: get, set, _read, _modify, unsafeAddress,
 	// unsafeMutableAddress. It is empty for a bare stored property and for
@@ -207,6 +219,7 @@ func Parse(r io.Reader, module string) ([]Decl, error) {
 		if tr.lost {
 			scope, scopeName, parentKind, parentFrozen, parentFinal, parentGeneric, parentHasInheritance = ScopeUnknown, "", "", false, false, false, false
 		}
+		ext := tr.extensionFacts()
 		if skip || line == "" || strings.HasPrefix(line, "//") || strings.HasPrefix(line, "/*") {
 			continue
 		}
@@ -299,6 +312,17 @@ func Parse(r io.Reader, module string) ([]Decl, error) {
 			ParentGeneric:        parentGeneric,
 			ParentHasInheritance: parentHasInheritance,
 			Attributes:           currentAttributes,
+			IsPublic:             keywordIndex(line, "public ") >= 0,
+		}
+		if scope == ScopeExtension {
+			d.ExtensionRawTarget = ext.extRaw
+			d.ExtensionModule = ext.extModule
+			d.ExtensionNominal = ext.extNominal
+			d.ExtensionQualified = ext.extQualified
+			d.ExtensionConformance = ext.extConformance
+			d.ExtensionWhere = ext.extWhere
+			d.ExtensionGeneric = ext.extGeneric
+			d.ExtensionNested = len(tr.stack) > 1
 		}
 
 		// keywordIndex rather than Contains, so that "nonmutating set"
@@ -408,7 +432,11 @@ func Parse(r io.Reader, module string) ([]Decl, error) {
 			accessorOf, accessorDepth = len(decls)-1, depth+1
 		}
 	}
-	return decls, scanner.Err()
+	if err := scanner.Err(); err != nil {
+		return nil, err
+	}
+	ResolveExtensionProvenance(decls, module)
+	return decls, nil
 }
 
 func ParseFile(path string) ([]Decl, error) {
@@ -418,6 +446,68 @@ func ParseFile(path string) ([]Decl, error) {
 	}
 	defer f.Close()
 	return Parse(f, "")
+}
+
+// ResolveExtensionProvenance records which extension members have a uniquely
+// resolved local public final nominal parent. It deliberately preserves the
+// extension scope; binding eligibility is a later generator decision.
+func ResolveExtensionProvenance(decls []Decl, module string) {
+	type nominal struct {
+		kind                               DeclKind
+		public, final, frozen, inheritance bool
+	}
+	n := make(map[string][]nominal)
+	for _, d := range decls {
+		if d.Scope == ScopeTopLevel && (d.Kind == KindClass || d.Kind == KindStruct) {
+			n[d.Name] = append(n[d.Name], nominal{d.Kind, d.IsPublic, d.IsFinal, d.ParentFrozen, d.ParentHasInheritance})
+		}
+	}
+	for i := range decls {
+		d := &decls[i]
+		if d.Scope != ScopeExtension {
+			continue
+		}
+		d.ExtensionResolutionWhy = "extension target unresolved"
+		if d.ExtensionNested {
+			d.ExtensionResolutionWhy = "nested extension"
+			continue
+		}
+		if !d.ExtensionQualified {
+			d.ExtensionResolutionWhy = "extension target is not module-qualified"
+			continue
+		}
+		if d.ExtensionModule != module {
+			d.ExtensionResolutionWhy = "extension target is foreign module"
+			continue
+		}
+		if d.ExtensionConformance {
+			d.ExtensionResolutionWhy = "extension has conformance"
+			continue
+		}
+		if d.ExtensionWhere {
+			d.ExtensionResolutionWhy = "extension has where clause"
+			continue
+		}
+		if d.ExtensionGeneric {
+			d.ExtensionResolutionWhy = "extension target is generic"
+			continue
+		}
+		matches := n[d.ExtensionNominal]
+		if len(matches) != 1 {
+			d.ExtensionResolutionWhy = "extension target is missing or ambiguous"
+			continue
+		}
+		if !matches[0].public {
+			d.ExtensionResolutionWhy = "extension target is not public"
+			continue
+		}
+		if matches[0].kind != KindClass || !matches[0].final {
+			d.ExtensionResolutionWhy = "extension target is not a final class"
+			continue
+		}
+		d.ExtensionResolved = true
+		d.ExtensionResolutionWhy = ""
+	}
 }
 
 // scopeTracker follows the brace nesting of a .swiftinterface line by line.
@@ -441,13 +531,30 @@ type scopeTracker struct {
 }
 
 type scopeFrame struct {
-	kind        ScopeKind
-	name        string
-	declKind    DeclKind
-	frozen      bool
-	final       bool
-	generic     bool
-	inheritance bool
+	kind           ScopeKind
+	name           string
+	declKind       DeclKind
+	frozen         bool
+	final          bool
+	generic        bool
+	inheritance    bool
+	public         bool
+	extRaw         string
+	extModule      string
+	extNominal     string
+	extQualified   bool
+	extConformance bool
+	extWhere       bool
+	extGeneric     bool
+}
+
+func (t *scopeTracker) extensionFacts() scopeFrame {
+	for i := len(t.stack) - 1; i >= 0; i-- {
+		if t.stack[i].kind == ScopeExtension {
+			return t.stack[i]
+		}
+	}
+	return scopeFrame{}
 }
 
 // scope reports the scope enclosing a declaration read at the current position.
@@ -641,6 +748,24 @@ func headerFrame(line string) scopeFrame {
 		frame = scopeFrame{kind: kw.kind}
 		if kw.kind != ScopeUnknown {
 			frame.name = headerName(line[i+len(kw.word):])
+			if kw.kind == ScopeExtension {
+				rest := strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(line[i+len(kw.word):]), "{"))
+				frame.extRaw = rest
+				frame.extWhere = strings.Contains(rest, " where ")
+				frame.extConformance = strings.Contains(rest, " : ")
+				frame.extGeneric = strings.Contains(rest, "<") || strings.Contains(rest, ">")
+				if j := strings.Index(rest, " where "); j >= 0 {
+					rest = strings.TrimSpace(rest[:j])
+				}
+				if j := strings.Index(rest, " : "); j >= 0 {
+					rest = strings.TrimSpace(rest[:j])
+				}
+				if j := strings.LastIndex(rest, "::"); j >= 0 {
+					frame.extQualified, frame.extModule, frame.extNominal = true, rest[:j], rest[j+2:]
+				} else {
+					frame.extNominal = rest
+				}
+			}
 			if kw.kind == ScopeType {
 				switch kw.word {
 				case "struct ":
@@ -655,6 +780,7 @@ func headerFrame(line string) scopeFrame {
 				rest := strings.TrimSpace(line[i+len(kw.word):])
 				frame.generic = strings.Contains(rest, "<") && strings.Contains(rest, ">")
 				frame.inheritance = strings.Contains(rest, ":")
+				frame.public = keywordIndex(line, "public ") >= 0
 			}
 		}
 	}

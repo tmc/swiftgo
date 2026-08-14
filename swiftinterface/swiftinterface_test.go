@@ -8,6 +8,54 @@ import (
 	"testing"
 )
 
+func TestExtensionProvenance(t *testing.T) {
+	const src = `
+public final class Box {}
+extension Demo::Box {
+  public init(_ value: Swift.Int)
+}
+extension Other::Box {
+  public init(_ value: Swift.Int)
+}
+extension Box {
+  public init(_ value: Swift.Int)
+}
+extension Demo::Box : Demo::Marker {
+  public init(_ value: Swift.Int)
+}
+extension Demo::Box where T == Swift.Int {
+  public init(_ value: Swift.Int)
+}
+`
+	decls, err := Parse(strings.NewReader(src), "Demo")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var found int
+	var unresolved = map[string]string{}
+	for _, d := range decls {
+		if d.Kind != KindInit {
+			continue
+		}
+		found++
+		if d.ExtensionResolved {
+			if d.ExtensionRawTarget != "Demo::Box" || d.ExtensionModule != "Demo" || d.ExtensionNominal != "Box" || !d.ExtensionQualified {
+				t.Fatalf("provenance = %+v", d)
+			}
+		} else {
+			unresolved[d.ExtensionRawTarget] = d.ExtensionResolutionWhy
+		}
+	}
+	if found != 5 {
+		t.Fatalf("initializer declarations = %d, want 5", found)
+	}
+	for _, target := range []string{"Other::Box", "Box", "Demo::Box : Demo::Marker", "Demo::Box where T == Swift.Int"} {
+		if unresolved[target] == "" {
+			t.Errorf("%q was not refused with a reason: %v", target, unresolved)
+		}
+	}
+}
+
 func TestParseSnippet(t *testing.T) {
 	snippet := `
 @inlinable public func inlineFunc()
