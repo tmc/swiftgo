@@ -441,6 +441,23 @@ func TestIndexedSelectedReceiverPlan(t *testing.T) {
 	if report.Total != len(report.Accepted)+len(report.Refused) || len(report.Accepted) != 3 {
 		t.Fatalf("report = total %d accepted %d refused %d", report.Total, len(report.Accepted), len(report.Refused))
 	}
+	wantIdentities := map[string]bool{
+		"Demo.Box.init(_: Swift.Int)": false,
+		"Demo.Box.size.getter":        false,
+		"Demo.Box.ndim.getter":        false,
+	}
+	for _, accepted := range report.Accepted {
+		if _, ok := wantIdentities[accepted.Identity]; !ok {
+			t.Errorf("unexpected accepted identity %q", accepted.Identity)
+			continue
+		}
+		wantIdentities[accepted.Identity] = true
+	}
+	for identity, found := range wantIdentities {
+		if !found {
+			t.Errorf("missing accepted identity %q", identity)
+		}
+	}
 }
 
 func TestValidateAccountingRejectsDuplicateCredit(t *testing.T) {
