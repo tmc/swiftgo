@@ -14,6 +14,16 @@ public final class Box {}
 extension Demo::Box {
   public init(_ value: Swift.Int)
 }
+
+func TestParseModuleFileResolvesExtension(t *testing.T) {
+	f, err := os.CreateTemp(t.TempDir(), "fixture-*.swiftinterface")
+	if err != nil { t.Fatal(err) }
+	if _, err := f.WriteString("public final class Box {}\nextension Demo::Box {\n public init(_ value: Swift.Int)\n}\n"); err != nil { t.Fatal(err) }
+	if err := f.Close(); err != nil { t.Fatal(err) }
+	decls, err := ParseModuleFile(f.Name(), "Demo")
+	if err != nil { t.Fatal(err) }
+	if len(decls) != 2 || !decls[1].ExtensionResolved { t.Fatalf("decls = %+v", decls) }
+}
 extension Other::Box {
   public init(_ value: Swift.Int)
 }

@@ -53,7 +53,7 @@ func run(args []string) error {
 
 // classify reads an interface file and assigns every declaration a verdict.
 func classify(path, module string) ([]swiftinterface.Decl, error) {
-	decls, err := swiftinterface.ParseFile(path)
+	decls, err := swiftinterface.ParseModuleFile(path, module)
 	if err != nil {
 		return nil, fmt.Errorf("parse %s: %w", path, err)
 	}

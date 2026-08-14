@@ -440,12 +440,17 @@ func Parse(r io.Reader, module string) ([]Decl, error) {
 }
 
 func ParseFile(path string) ([]Decl, error) {
+	return ParseModuleFile(path, "")
+}
+
+// ParseModuleFile parses path and resolves extension provenance against module.
+func ParseModuleFile(path, module string) ([]Decl, error) {
 	f, err := os.Open(path)
 	if err != nil {
 		return nil, err
 	}
 	defer f.Close()
-	return Parse(f, "")
+	return Parse(f, module)
 }
 
 // ResolveExtensionProvenance records which extension members have a uniquely
@@ -453,13 +458,13 @@ func ParseFile(path string) ([]Decl, error) {
 // extension scope; binding eligibility is a later generator decision.
 func ResolveExtensionProvenance(decls []Decl, module string) {
 	type nominal struct {
-		kind                               DeclKind
-		public, final, frozen, inheritance bool
+		kind          DeclKind
+		public, final bool
 	}
 	n := make(map[string][]nominal)
 	for _, d := range decls {
 		if d.Scope == ScopeTopLevel && (d.Kind == KindClass || d.Kind == KindStruct) {
-			n[d.Name] = append(n[d.Name], nominal{d.Kind, d.IsPublic, d.IsFinal, d.ParentFrozen, d.ParentHasInheritance})
+			n[d.Name] = append(n[d.Name], nominal{d.Kind, d.IsPublic, d.IsFinal})
 		}
 	}
 	for i := range decls {
@@ -538,7 +543,6 @@ type scopeFrame struct {
 	final          bool
 	generic        bool
 	inheritance    bool
-	public         bool
 	extRaw         string
 	extModule      string
 	extNominal     string
@@ -780,7 +784,6 @@ func headerFrame(line string) scopeFrame {
 				rest := strings.TrimSpace(line[i+len(kw.word):])
 				frame.generic = strings.Contains(rest, "<") && strings.Contains(rest, ">")
 				frame.inheritance = strings.Contains(rest, ":")
-				frame.public = keywordIndex(line, "public ") >= 0
 			}
 		}
 	}
