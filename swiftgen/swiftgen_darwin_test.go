@@ -410,8 +410,8 @@ func TestDifferentialCatchesAWrongBinding(t *testing.T) {
 			// Swift returns a Bool in the low byte of x0. Reading
 			// the complement is the mistake this catches.
 			name: "inverted Bool result",
-			old:  "result, err := swiftcall.Invoke(symSwiftgenxIsPositive, 0, 0, args)",
-			new:  "result, err := swiftcall.Invoke(symSwiftgenxIsPositive, 0, 0, args)\n\tresult.R1 = ^result.R1",
+			old:  "result, err := planSwiftgenxIsPositive.Execute(symSwiftgenxIsPositive, 0, 0, args)",
+			new:  "result, err := planSwiftgenxIsPositive.Execute(symSwiftgenxIsPositive, 0, 0, args)\n\tresult.R1 = ^result.R1",
 		},
 		{
 			// Delivering an argument to the wrong register is the
@@ -419,20 +419,20 @@ func TestDifferentialCatchesAWrongBinding(t *testing.T) {
 			// swiftgenxAdd weights its arguments, so a swap is a
 			// wrong number rather than the same one.
 			name: "swapped Int arguments",
-			old:  "args = append(args, swiftcall.Int(uintptr(a)))\n\targs = append(args, swiftcall.Int(uintptr(b)))\n\tresult, err := swiftcall.Invoke(symSwiftgenxAdd",
-			new:  "args = append(args, swiftcall.Int(uintptr(b)))\n\targs = append(args, swiftcall.Int(uintptr(a)))\n\tresult, err := swiftcall.Invoke(symSwiftgenxAdd",
+			old:  "args = append(args, swiftcall.Int(uintptr(a)))\n\targs = append(args, swiftcall.Int(uintptr(b)))\n\tresult, err := planSwiftgenxAdd.Execute(symSwiftgenxAdd",
+			new:  "args = append(args, swiftcall.Int(uintptr(b)))\n\targs = append(args, swiftcall.Int(uintptr(a)))\n\tresult, err := planSwiftgenxAdd.Execute(symSwiftgenxAdd",
 		},
 		{
 			// A Bool argument that never reaches the callee leaves
 			// whatever the register held.
 			name: "dropped Bool argument",
-			old:  "if b {\n\t\targs = append(args, swiftcall.Int(1))\n\t} else {\n\t\targs = append(args, swiftcall.Int(0))\n\t}\n\tresult, err := swiftcall.Invoke(symSwiftgenxSelect",
-			new:  "if false {\n\t\targs = append(args, swiftcall.Int(1))\n\t} else {\n\t\targs = append(args, swiftcall.Int(0))\n\t}\n\tresult, err := swiftcall.Invoke(symSwiftgenxSelect",
+			old:  "if b {\n\t\targs = append(args, swiftcall.Int(1))\n\t} else {\n\t\targs = append(args, swiftcall.Int(0))\n\t}\n\tresult, err := planSwiftgenxSelect.Execute(symSwiftgenxSelect",
+			new:  "if false {\n\t\targs = append(args, swiftcall.Int(1))\n\t} else {\n\t\targs = append(args, swiftcall.Int(0))\n\t}\n\tresult, err := planSwiftgenxSelect.Execute(symSwiftgenxSelect",
 		},
 		{
 			name: "Double argument in integer register",
-			old:  "args = append(args, swiftcall.Float(math.Float64bits(a)))\n\targs = append(args, swiftcall.Float(math.Float64bits(b)))\n\tresult, err := swiftcall.Invoke(symReturnDouble",
-			new:  "args = append(args, swiftcall.Int(uintptr(math.Float64bits(a))))\n\targs = append(args, swiftcall.Float(math.Float64bits(b)))\n\tresult, err := swiftcall.Invoke(symReturnDouble",
+			old:  "args = append(args, swiftcall.Float(math.Float64bits(a)))\n\targs = append(args, swiftcall.Float(math.Float64bits(b)))\n\tresult, err := planReturnDouble.Execute(symReturnDouble",
+			new:  "args = append(args, swiftcall.Int(uintptr(math.Float64bits(a))))\n\targs = append(args, swiftcall.Float(math.Float64bits(b)))\n\tresult, err := planReturnDouble.Execute(symReturnDouble",
 		},
 		{
 			name: "Double result read from integer register",
@@ -441,23 +441,23 @@ func TestDifferentialCatchesAWrongBinding(t *testing.T) {
 		},
 		{
 			name: "ninth Double stack slot",
-			old:  "args = append(args, swiftcall.Float(math.Float64bits(i)))\n\targs = append(args, swiftcall.Float(math.Float64bits(j)))\n\tresult, err := swiftcall.Invoke(symAbiSumTenDoubles",
-			new:  "args = append(args, swiftcall.Float(math.Float64bits(a)))\n\targs = append(args, swiftcall.Float(math.Float64bits(j)))\n\tresult, err := swiftcall.Invoke(symAbiSumTenDoubles",
+			old:  "args = append(args, swiftcall.Float(math.Float64bits(i)))\n\targs = append(args, swiftcall.Float(math.Float64bits(j)))\n\tresult, err := planAbiSumTenDoubles.Execute(symAbiSumTenDoubles",
+			new:  "args = append(args, swiftcall.Float(math.Float64bits(a)))\n\targs = append(args, swiftcall.Float(math.Float64bits(j)))\n\tresult, err := planAbiSumTenDoubles.Execute(symAbiSumTenDoubles",
 		},
 		{
 			name: "tenth Double stack slot",
-			old:  "args = append(args, swiftcall.Float(math.Float64bits(i)))\n\targs = append(args, swiftcall.Float(math.Float64bits(j)))\n\tresult, err := swiftcall.Invoke(symAbiSumTenDoubles",
-			new:  "args = append(args, swiftcall.Float(math.Float64bits(i)))\n\targs = append(args, swiftcall.Float(math.Float64bits(a)))\n\tresult, err := swiftcall.Invoke(symAbiSumTenDoubles",
+			old:  "args = append(args, swiftcall.Float(math.Float64bits(i)))\n\targs = append(args, swiftcall.Float(math.Float64bits(j)))\n\tresult, err := planAbiSumTenDoubles.Execute(symAbiSumTenDoubles",
+			new:  "args = append(args, swiftcall.Float(math.Float64bits(i)))\n\targs = append(args, swiftcall.Float(math.Float64bits(a)))\n\tresult, err := planAbiSumTenDoubles.Execute(symAbiSumTenDoubles",
 		},
 		{
 			name: "receiver self address",
-			old:  "swiftcall.Invoke(symAccS1Weighted, uintptr(v.value.Pointer()), 0, args)",
-			new:  "swiftcall.Invoke(symAccS1Weighted, uintptr(v.value.Pointer())+8, 0, args)",
+			old:  "planAccS1Weighted.Execute(symAccS1Weighted, uintptr(v.value.Pointer()), 0, args)",
+			new:  "planAccS1Weighted.Execute(symAccS1Weighted, uintptr(v.value.Pointer())+8, 0, args)",
 		},
 		{
 			name: "receiver constructor result pointer",
-			old:  "swiftcall.Invoke(symAccS1Init, meta.R1, uintptr(value.Pointer()), args)",
-			new:  "swiftcall.Invoke(symAccS1Init, meta.R1, 0, args)",
+			old:  "planAccS1Init.Execute(symAccS1Init, meta.R1, uintptr(value.Pointer()), args)",
+			new:  "planAccS1Init.Execute(symAccS1Init, meta.R1, 0, args)",
 		},
 		{
 			name: "receiver close guard",
@@ -466,13 +466,13 @@ func TestDifferentialCatchesAWrongBinding(t *testing.T) {
 		},
 		{
 			name: "property getter symbol",
-			old:  "swiftcall.Invoke(symAccComputedVGetter, uintptr(v.value.Pointer()), 0, nil)",
-			new:  "swiftcall.Invoke(symAccComputedBaseGetter, uintptr(v.value.Pointer()), 0, nil)",
+			old:  "planAccComputedVGetter.Execute(symAccComputedVGetter, uintptr(v.value.Pointer()), 0, nil)",
+			new:  "planAccComputedVGetter.Execute(symAccComputedBaseGetter, uintptr(v.value.Pointer()), 0, nil)",
 		},
 		{
 			name: "property setter self value",
-			old:  "swiftcall.Invoke(symAccComputedVSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(uintptr(x))})",
-			new:  "swiftcall.Invoke(symAccComputedVSetter, uintptr(x), 0, []swiftcall.Arg{swiftcall.Int(uintptr(v.value.Pointer()))})",
+			old:  "planAccComputedVSetter.Execute(symAccComputedVSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(uintptr(x))})",
+			new:  "planAccComputedVSetter.Execute(symAccComputedVSetter, uintptr(x), 0, []swiftcall.Arg{swiftcall.Int(uintptr(v.value.Pointer()))})",
 		},
 		{
 			name: "class release",

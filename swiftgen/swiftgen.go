@@ -103,6 +103,9 @@ type Binding struct {
 	// Result is the Go result type. It is never empty: a Void result is
 	// refused, because there would be nothing to compare against Swift.
 	Result string
+	// Plan is the call plan the generated function executes: where every
+	// argument goes, where the result comes back, and how self is assigned.
+	Plan swiftcall.Plan
 }
 
 // ReceiverBinding describes one owning wrapper for a resilient struct. The
@@ -124,6 +127,13 @@ type ReceiverBinding struct {
 	Kind            swiftmangle.Nominal
 	IsClass         bool
 	Properties      []PropertyBinding
+	// MetadataPlan is the plan for the metatype accessor call.
+	MetadataPlan swiftcall.Plan
+	// InitPlan is the plan for the initializer call.
+	InitPlan swiftcall.Plan
+	// MethodPlan is the plan for the method call; zero when there is no
+	// method.
+	MethodPlan swiftcall.Plan
 }
 
 type PropertyBinding struct {
@@ -133,6 +143,10 @@ type PropertyBinding struct {
 	Setter    string
 	Type      string
 	HasSetter bool
+	// GetterPlan is the plan for the getter call.
+	GetterPlan swiftcall.Plan
+	// SetterPlan is the plan for the setter call; zero when there is none.
+	SetterPlan swiftcall.Plan
 }
 
 // A Refusal is one declaration the generator emitted nothing for.
@@ -157,6 +171,11 @@ type Result struct {
 	// Refused lists every declaration that was considered and declined.
 	Refused  []Refusal
 	Accepted []AcceptedDeclaration
+	// Plans is one call plan per emitted call site, in the order the
+	// generated package declares them. Every call in the generated package
+	// routes through a plan, so the plans are the complete ABI description
+	// of the package; they serialize deterministically.
+	Plans []swiftcall.Plan
 }
 
 type AcceptedDeclaration struct {
@@ -328,6 +347,27 @@ func (g *Generator) Generate() (*Result, error) {
 	}
 	for _, receiver := range receivers {
 		res.Receivers = append(res.Receivers, receiver)
+	}
+	// Plans in emission order: top-level bindings first, then each receiver's
+	// metadata, init, method, and property calls. The generated package
+	// declares them in exactly this order, so res.Plans is the deterministic
+	// serialization of the package's call surface.
+	res.Plans = make([]swiftcall.Plan, 0, len(res.Bound)+len(res.Receivers)*4)
+	for _, bind := range res.Bound {
+		res.Plans = append(res.Plans, bind.Plan)
+	}
+	for _, receiver := range res.Receivers {
+		res.Plans = append(res.Plans, receiver.MetadataPlan)
+		res.Plans = append(res.Plans, receiver.InitPlan)
+		if receiver.MethodSymbol != "" {
+			res.Plans = append(res.Plans, receiver.MethodPlan)
+		}
+		for _, property := range receiver.Properties {
+			res.Plans = append(res.Plans, property.GetterPlan)
+			if property.HasSetter {
+				res.Plans = append(res.Plans, property.SetterPlan)
+			}
+		}
 	}
 	if err := validateAccounting(len(g.Decls), res); err != nil {
 		return nil, err
@@ -609,6 +649,11 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 		Params:    goParams,
 		Labels:    labels,
 		Result:    goResult,
+		Plan: swiftcall.Plan{
+			Symbol: sym,
+			Args:   planPlacements(goParams),
+			Result: planResult(goResult),
+		},
 	}, ""
 }
 
@@ -724,9 +769,33 @@ func (g *Generator) receiverBindings() []ReceiverBinding {
 			MethodParams: methodParams, MethodLabels: methodLabels,
 			Result: methodResult,
 		})
+		out[len(out)-1].MetadataPlan = swiftcall.Plan{
+			Symbol: metadata,
+			Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+		}
+		initPlan := swiftcall.Plan{
+			Symbol: initializer,
+			Self:   swiftcall.SelfMetatype,
+			Args:   planPlacements(initParams),
+		}
+		if gr.isClass {
+			// A class initializer returns the object in x0.
+			initPlan.Result = swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0}
+		} else {
+			// A struct initializer writes its result through x8 into the
+			// buffer the caller owns.
+			initPlan.IndirectResult = true
+		}
+		out[len(out)-1].InitPlan = initPlan
 		if method != nil {
 			out[len(out)-1].MethodName, out[len(out)-1].SwiftMethodName = exportedName(method.Name), method.Name
 			out[len(out)-1].MethodSymbol = methodSymbol
+			out[len(out)-1].MethodPlan = swiftcall.Plan{
+				Symbol: methodSymbol,
+				Self:   swiftcall.SelfPointer,
+				Args:   planPlacements(methodParams),
+				Result: planResult(methodResult),
+			}
 		}
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].GoName < out[j].GoName })
@@ -909,7 +978,18 @@ func (g *Generator) buildReceiver(init declView, props []declView) (ReceiverBind
 		}
 		pbs = append(pbs, pb)
 	}
-	return ReceiverBinding{TypeName: init.decl.ParentType, GoName: exportedName(init.decl.ParentType), Metadata: meta, Initializer: sym, Kind: kind, IsClass: true, Properties: pbs, InitParams: params, InitLabels: labels}, true
+	return ReceiverBinding{TypeName: init.decl.ParentType, GoName: exportedName(init.decl.ParentType), Metadata: meta, Initializer: sym, Kind: kind, IsClass: true, Properties: pbs, InitParams: params, InitLabels: labels,
+		MetadataPlan: swiftcall.Plan{
+			Symbol: meta,
+			Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+		},
+		InitPlan: swiftcall.Plan{
+			Symbol: sym,
+			Self:   swiftcall.SelfMetatype,
+			Args:   planPlacements(params),
+			Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+		},
+	}, true
 }
 
 func receiverParams(params []swiftinterface.Param) ([]string, []string, bool) {
@@ -960,7 +1040,21 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 			return PropertyBinding{}, false
 		}
 	}
-	return PropertyBinding{Name: d.Name, GoName: exportedName(d.Name), Getter: getter, Setter: setter, Type: "int", HasSetter: hasSetter}, true
+	pb := PropertyBinding{Name: d.Name, GoName: exportedName(d.Name), Getter: getter, Setter: setter, Type: "int", HasSetter: hasSetter,
+		GetterPlan: swiftcall.Plan{
+			Symbol: getter,
+			Self:   swiftcall.SelfPointer,
+			Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+		},
+	}
+	if hasSetter {
+		pb.SetterPlan = swiftcall.Plan{
+			Symbol: setter,
+			Self:   swiftcall.SelfPointer,
+			Args:   []swiftcall.ArgSpec{{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1}},
+		}
+	}
+	return pb, true
 }
 
 func swiftParamTypes(params []swiftinterface.Param) []string {
@@ -986,6 +1080,66 @@ func goType(spelling string) (string, bool) {
 		return "float64", true
 	}
 	return "", false
+}
+
+// planForBinding builds the call plan for one top-level binding. Arguments
+// are placed exactly as the carrier assigns them: integer words fill x0-x7
+// then the stack, floating-point words fill v0-v7 then the stack, each file
+// consumed independently in source order. The plan is framework-neutral: it
+// names the symbol and the ABI facts, never a module or a declaration.
+func planForBinding(bind Binding) swiftcall.Plan {
+	return swiftcall.Plan{
+		Symbol: bind.Symbol,
+		Args:   planPlacements(bind.Params),
+		Result: planResult(bind.Result),
+	}
+}
+
+// planResult is the result convention for a Go result type.
+func planResult(goResult string) swiftcall.ResultSpec {
+	switch goResult {
+	case "float64":
+		return swiftcall.ResultSpec{Kind: swiftcall.ResultFloat, Reg: 0}
+	default: // int, bool
+		return swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0}
+	}
+}
+
+// planPlacements assigns one ArgSpec per Go parameter type, in source order,
+// using the carrier's exact placement rule.
+func planPlacements(params []string) []swiftcall.ArgSpec {
+	var ints, floats, stack int
+	out := make([]swiftcall.ArgSpec, len(params))
+	for i, t := range params {
+		spec := swiftcall.ArgSpec{Width: 8, Align: 8, Reg: -1, Stack: -1}
+		switch t {
+		case "float64":
+			spec.Kind = swiftcall.KindFloat
+			if floats < 8 {
+				spec.Reg = floats
+				floats++
+			} else {
+				spec.Stack = stack
+				stack++
+			}
+		default: // int, bool
+			spec.Kind = swiftcall.KindInt
+			if ints < 8 {
+				spec.Reg = ints
+				ints++
+			} else {
+				spec.Stack = stack
+				stack++
+			}
+		}
+		out[i] = spec
+	}
+	return out
+}
+
+// planVar is the generated variable holding one call plan.
+func planVar(goName string) string {
+	return "plan" + goName
 }
 
 func declName(d *swiftinterface.Decl) string {
@@ -1108,6 +1262,23 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	b.WriteString("}\n\n")
 
 	for _, bind := range res.Bound {
+		emitPlan(&b, planVar(bind.GoName), bind.Plan)
+	}
+	for _, receiver := range res.Receivers {
+		emitPlan(&b, planVar(receiver.GoName+"Metadata"), receiver.MetadataPlan)
+		emitPlan(&b, planVar(receiver.GoName+"Init"), receiver.InitPlan)
+		if receiver.MethodSymbol != "" {
+			emitPlan(&b, planVar(receiver.GoName+receiver.MethodName), receiver.MethodPlan)
+		}
+		for _, property := range receiver.Properties {
+			emitPlan(&b, planVar(receiver.GoName+property.GoName+"Getter"), property.GetterPlan)
+			if property.HasSetter {
+				emitPlan(&b, planVar(receiver.GoName+property.GoName+"Setter"), property.SetterPlan)
+			}
+		}
+	}
+
+	for _, bind := range res.Bound {
 		g.emitFunc(&b, pkg, bind)
 	}
 	for _, receiver := range res.Receivers {
@@ -1147,6 +1318,69 @@ func symbolVar(goName string) string {
 	return "sym" + goName
 }
 
+// emitPlan writes one plan as a package-level variable, in a form gofmt
+// leaves alone. The plan is data, emitted once per call site; the function
+// bodies only reference the variable, so a mutation of the plan literal is a
+// mutation of every call it drives.
+func emitPlan(b *bytes.Buffer, name string, p swiftcall.Plan) {
+	fmt.Fprintf(b, "var %s = swiftcall.Plan{\n", name)
+	fmt.Fprintf(b, "\tSymbol: %q,\n", p.Symbol)
+	if p.Self != swiftcall.SelfNone {
+		fmt.Fprintf(b, "\tSelf:   swiftcall.%s,\n", selfKindName(p.Self))
+	}
+	if p.IndirectResult {
+		b.WriteString("\tIndirectResult: true,\n")
+	}
+	if len(p.Args) > 0 {
+		b.WriteString("\tArgs: []swiftcall.ArgSpec{\n")
+		for _, a := range p.Args {
+			fmt.Fprintf(b, "\t\t{Kind: swiftcall.%s, Width: %d, Align: %d, Reg: %d, Stack: %d},\n",
+				kindName(a.Kind), a.Width, a.Align, a.Reg, a.Stack)
+		}
+		b.WriteString("\t},\n")
+	}
+	if p.Result.Kind == swiftcall.ResultNone {
+		b.WriteString("\tResult: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},\n")
+	} else {
+		fmt.Fprintf(b, "\tResult: swiftcall.ResultSpec{Kind: swiftcall.%s, Reg: %d},\n",
+			resultKindName(p.Result.Kind), p.Result.Reg)
+	}
+	b.WriteString("}\n\n")
+}
+
+func selfKindName(k swiftcall.SelfKind) string {
+	switch k {
+	case swiftcall.SelfPointer:
+		return "SelfPointer"
+	case swiftcall.SelfMetatype:
+		return "SelfMetatype"
+	default:
+		return "SelfNone"
+	}
+}
+
+func kindName(k swiftcall.Kind) string {
+	switch k {
+	case swiftcall.KindFloat:
+		return "KindFloat"
+	case swiftcall.KindVector:
+		return "KindVector"
+	default:
+		return "KindInt"
+	}
+}
+
+func resultKindName(k swiftcall.ResultKind) string {
+	switch k {
+	case swiftcall.ResultFloat:
+		return "ResultFloat"
+	case swiftcall.ResultVector:
+		return "ResultVector"
+	default:
+		return "ResultInt"
+	}
+}
+
 func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 	names := paramNames(len(bind.Params))
 
@@ -1171,9 +1405,9 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 			fmt.Fprintf(b, "\targs = append(args, swiftcall.Float(math.Float64bits(%s)))\n", names[i])
 		}
 	}
-	fmt.Fprintf(b, "\tresult, err := swiftcall.Invoke(%s, 0, 0, args)\n", symbolVar(bind.GoName))
+	fmt.Fprintf(b, "\tresult, err := %s.Execute(%s, 0, 0, args)\n", planVar(bind.GoName), symbolVar(bind.GoName))
 	b.WriteString("\tif err != nil {\n")
-	// swiftcall.Call rejects a nil target and an out-of-range argument
+	// swiftcall.Execute rejects a nil target and an out-of-range argument
 	// count. init already refused a nil target, and the count is a constant
 	// the generator bounded, so reaching this is a bug in swiftgen rather
 	// than a condition the caller can handle.
@@ -1194,62 +1428,6 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 	b.WriteString("}\n\n")
 }
 
-func (g *Generator) emitReceiverLegacy(b *bytes.Buffer, pkg string, receiver ReceiverBinding) {
-	typeName := receiver.GoName
-	fmt.Fprintf(b, "// %s owns one initialized %s value. It is not safe for concurrent use.\n", typeName, receiver.TypeName)
-	fmt.Fprintf(b, "type %s struct {\n\tvalue *swiftruntime.ManagedValue\n}\n\n", typeName)
-
-	fmt.Fprintf(b, "// New%s constructs an owning %s value.\n", typeName, receiver.TypeName)
-	fmt.Fprintf(b, "func New%s(", typeName)
-	for i, typ := range receiver.InitParams {
-		if i > 0 {
-			b.WriteString(", ")
-		}
-		fmt.Fprintf(b, "a%d %s", i, typ)
-	}
-	b.WriteString(") (*")
-	b.WriteString(typeName)
-	b.WriteString(", error) {\n")
-	fmt.Fprintf(b, "\tmeta, err := swiftcall.Invoke(%s, 0, 0, nil)\n", symbolVar(typeName+"Metadata"))
-	b.WriteString("\tif err != nil { return nil, err }\n")
-	b.WriteString("\ttyp, err := runtimeState.TypeFromPointer(meta.R1)\n")
-	b.WriteString("\tif err != nil { return nil, err }\n")
-	b.WriteString("\tvalue, err := swiftruntime.NewManagedValue(typ)\n")
-	b.WriteString("\tif err != nil { return nil, err }\n")
-	b.WriteString("\targs := make([]swiftcall.Arg, 0, ")
-	fmt.Fprintf(b, "%d", len(receiver.InitParams))
-	b.WriteString(")\n")
-	emitReceiverArgs(b, receiver.InitParams, "a")
-	fmt.Fprintf(b, "\t_, err = swiftcall.Invoke(%s, meta.R1, uintptr(value.Pointer()), args)\n", symbolVar(typeName+"Init"))
-	b.WriteString("\tif err != nil { value.Discard(); return nil, err }\n")
-	b.WriteString("\tvalue.SetInitialized()\n")
-	fmt.Fprintf(b, "\treturn &%s{value: value}, nil\n}\n\n", typeName)
-
-	fmt.Fprintf(b, "// %s calls %s.%s on the owned receiver.\n", receiver.MethodName, receiver.TypeName, receiver.MethodName)
-	fmt.Fprintf(b, "func (v *%s) %s(", typeName, receiver.MethodName)
-	for i, typ := range receiver.MethodParams {
-		if i > 0 {
-			b.WriteString(", ")
-		}
-		fmt.Fprintf(b, "a%d %s", i, typ)
-	}
-	fmt.Fprintf(b, ") (%s, error) {\n", receiver.Result)
-	fmt.Fprintf(b, "\tif v == nil || v.value == nil { return %s, fmt.Errorf(%q) }\n", zeroValue(receiver.Result), typeName+": closed receiver")
-	b.WriteString("\targs := make([]swiftcall.Arg, 0, ")
-	fmt.Fprintf(b, "%d", len(receiver.MethodParams))
-	b.WriteString(")\n")
-	emitReceiverArgs(b, receiver.MethodParams, "a")
-	fmt.Fprintf(b, "\tresult, err := swiftcall.Invoke(%s, uintptr(v.value.Pointer()), 0, args)\n", symbolVar(typeName+receiver.MethodName))
-	b.WriteString("\truntime.KeepAlive(v)\n")
-	fmt.Fprintf(b, "\tif err != nil { return %s, err }\n", zeroValue(receiver.Result))
-	fmt.Fprintf(b, "\treturn %s, nil\n}\n\n", receiverResult("result", receiver.Result))
-
-	fmt.Fprintf(b, "// Close destroys the initialized %s value. It is idempotent.\n", receiver.TypeName)
-	fmt.Fprintf(b, "func (v *%s) Close() error {\n", typeName)
-	b.WriteString("\tif v == nil || v.value == nil { return nil }\n")
-	b.WriteString("\terr := v.value.Destroy()\n\tv.value = nil\n\treturn err\n}\n\n")
-}
-
 func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverBinding) {
 	typeName := receiver.GoName
 	fmt.Fprintf(b, "// %s owns one initialized %s value. It is not safe for concurrent use.\n", typeName, receiver.TypeName)
@@ -1266,16 +1444,16 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 		fmt.Fprintf(b, "a%d %s", i, typ)
 	}
 	fmt.Fprintf(b, ") (*%s, error) {\n", typeName)
-	b.WriteString("\tmeta, err := swiftcall.Invoke(" + symbolVar(typeName+"Metadata") + ", 0, 0, nil)\n\tif err != nil { return nil, err }\n")
+	b.WriteString("\tmeta, err := " + planVar(typeName+"Metadata") + ".Execute(" + symbolVar(typeName+"Metadata") + ", 0, 0, nil)\n\tif err != nil { return nil, err }\n")
 	b.WriteString("\targs := make([]swiftcall.Arg, 0, " + strconv.Itoa(len(receiver.InitParams)) + ")\n")
 	emitReceiverArgs(b, receiver.InitParams, "a")
 	if receiver.IsClass {
-		fmt.Fprintf(b, "\tobject, err := swiftcall.Invoke(%s, meta.R1, 0, args)\n", symbolVar(typeName+"Init"))
+		fmt.Fprintf(b, "\tobject, err := %s.Execute(%s, meta.R1, 0, args)\n", planVar(typeName+"Init"), symbolVar(typeName+"Init"))
 		b.WriteString("\tif err != nil { return nil, err }\n")
 		fmt.Fprintf(b, "\treturn &%s{object: object.R1}, nil\n}\n\n", typeName)
 	} else {
 		b.WriteString("\ttyp, err := runtimeState.TypeFromPointer(meta.R1)\n\tif err != nil { return nil, err }\n\tvalue, err := swiftruntime.NewManagedValue(typ)\n\tif err != nil { return nil, err }\n")
-		fmt.Fprintf(b, "\t_, err = swiftcall.Invoke(%s, meta.R1, uintptr(value.Pointer()), args)\n", symbolVar(typeName+"Init"))
+		fmt.Fprintf(b, "\t_, err = %s.Execute(%s, meta.R1, uintptr(value.Pointer()), args)\n", planVar(typeName+"Init"), symbolVar(typeName+"Init"))
 		b.WriteString("\tif err != nil { value.Discard(); return nil, err }\n\tvalue.SetInitialized()\n")
 		fmt.Fprintf(b, "\treturn &%s{value: value}, nil\n}\n\n", typeName)
 	}
@@ -1299,7 +1477,7 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 		}
 		b.WriteString("\targs := make([]swiftcall.Arg, 0, " + strconv.Itoa(len(receiver.MethodParams)) + ")\n")
 		emitReceiverArgs(b, receiver.MethodParams, "a")
-		fmt.Fprintf(b, "\tresult, err := swiftcall.Invoke(%s, %s, 0, args)\n\truntime.KeepAlive(v)\n\tif err != nil { return 0, err }\n\treturn int(result.R1), nil\n}\n\n", symbolVar(typeName+receiver.MethodName), self)
+		fmt.Fprintf(b, "\tresult, err := %s.Execute(%s, %s, 0, args)\n\truntime.KeepAlive(v)\n\tif err != nil { return 0, err }\n\treturn int(result.R1), nil\n}\n\n", planVar(typeName+receiver.MethodName), symbolVar(typeName+receiver.MethodName), self)
 	}
 	for _, property := range receiver.Properties {
 		if receiver.IsClass {
@@ -1307,14 +1485,14 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 		} else {
 			fmt.Fprintf(b, "func (v *%s) %s() (int, error) {\n\tif v == nil || v.value == nil { return 0, fmt.Errorf(%q) }\n", typeName, property.GoName, typeName+": closed receiver")
 		}
-		fmt.Fprintf(b, "\tresult, err := swiftcall.Invoke(%s, %s, 0, nil)\n\truntime.KeepAlive(v)\n\tif err != nil { return 0, err }\n\treturn int(result.R1), nil\n}\n\n", symbolVar(typeName+property.GoName+"Getter"), self)
+		fmt.Fprintf(b, "\tresult, err := %s.Execute(%s, %s, 0, nil)\n\truntime.KeepAlive(v)\n\tif err != nil { return 0, err }\n\treturn int(result.R1), nil\n}\n\n", planVar(typeName+property.GoName+"Getter"), symbolVar(typeName+property.GoName+"Getter"), self)
 		if property.HasSetter {
 			if receiver.IsClass {
 				fmt.Fprintf(b, "func (v *%s) Set%s(x int) error {\n\tif v == nil || v.object == 0 { return fmt.Errorf(%q) }\n", typeName, property.GoName, typeName+": closed receiver")
 			} else {
 				fmt.Fprintf(b, "func (v *%s) Set%s(x int) error {\n\tif v == nil || v.value == nil { return fmt.Errorf(%q) }\n", typeName, property.GoName, typeName+": closed receiver")
 			}
-			fmt.Fprintf(b, "\t_, err := swiftcall.Invoke(%s, %s, 0, []swiftcall.Arg{swiftcall.Int(uintptr(x))})\n\truntime.KeepAlive(v)\n\treturn err\n}\n\n", symbolVar(typeName+property.GoName+"Setter"), self)
+			fmt.Fprintf(b, "\t_, err := %s.Execute(%s, %s, 0, []swiftcall.Arg{swiftcall.Int(uintptr(x))})\n\truntime.KeepAlive(v)\n\treturn err\n}\n\n", planVar(typeName+property.GoName+"Setter"), symbolVar(typeName+property.GoName+"Setter"), self)
 		}
 	}
 	fmt.Fprintf(b, "func (v *%s) Close() error {\n", typeName)
@@ -1336,26 +1514,6 @@ func emitReceiverArgs(b *bytes.Buffer, params []string, prefix string) {
 		case "float64":
 			fmt.Fprintf(b, "\targs = append(args, swiftcall.Float(math.Float64bits(%s)))\n", name)
 		}
-	}
-}
-
-func zeroValue(typ string) string {
-	if typ == "float64" {
-		return "0"
-	}
-	return "0"
-}
-
-func receiverResult(name, typ string) string {
-	switch typ {
-	case "int":
-		return "int(" + name + ".R1)"
-	case "bool":
-		return name + ".R1&1 != 0"
-	case "float64":
-		return "math.Float64frombits(uint64(" + name + ".F[0][0]))"
-	default:
-		return "0"
 	}
 }
 

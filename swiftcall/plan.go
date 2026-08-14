@@ -1,0 +1,252 @@
+package swiftcall
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+)
+
+// Ownership is the ownership convention a call applies to one value. The
+// roadmap's ownership boundary names borrow, copy, take, destroy, retain,
+// and release; the empty value means the value is trivial (an Int, a Bool or
+// a Double) and no action applies. B1's accepted set is entirely trivial, so
+// every B1 plan carries the empty ownership; later milestones fill these in.
+type Ownership string
+
+const (
+	// OwnershipNone means no ownership action: the value is trivial.
+	OwnershipNone Ownership = ""
+	// OwnershipBorrow means the callee borrows the value for the call.
+	OwnershipBorrow Ownership = "borrow"
+	// OwnershipCopy means a copy is made for the call.
+	OwnershipCopy Ownership = "copy"
+	// OwnershipTake means ownership transfers to the callee.
+	OwnershipTake Ownership = "take"
+	// OwnershipDestroy means the value is destroyed after the call.
+	OwnershipDestroy Ownership = "destroy"
+	// OwnershipRetain means the value is retained before the call.
+	OwnershipRetain Ownership = "retain"
+	// OwnershipRelease means the value is released after the call.
+	OwnershipRelease Ownership = "release"
+)
+
+// Cleanup is the action a call takes after the result is read. The empty
+// value means no cleanup; B1's accepted set needs none.
+type Cleanup string
+
+const (
+	// CleanupNone means no cleanup action.
+	CleanupNone Cleanup = ""
+	// CleanupRelease means the result is released after being read.
+	CleanupRelease Cleanup = "release"
+	// CleanupDestroy means the result is destroyed after being read.
+	CleanupDestroy Cleanup = "destroy"
+)
+
+// ResultKind is the register file a call's result returns in.
+type ResultKind uint8
+
+const (
+	// ResultNone means the call returns nothing (a Void result or a setter).
+	ResultNone ResultKind = iota
+	// ResultInt means the result returns in a general-purpose register.
+	ResultInt
+	// ResultFloat means the result returns in a floating-point register.
+	ResultFloat
+	// ResultVector means the result returns in a vector register.
+	ResultVector
+)
+
+// ArgSpec is the ABI placement of one argument: its register class, its byte
+// width and alignment, and its register or stack location. Exactly one of
+// Reg and Stack is set; a placement that names neither is an incomplete plan.
+type ArgSpec struct {
+	// Kind is the register class: KindInt, KindFloat or KindVector.
+	Kind Kind
+	// Width is the byte width of the value.
+	Width int
+	// Align is the byte alignment of the value.
+	Align int
+	// Reg is the register index (0-7 in the argument register file), or -1
+	// when the value is on the stack.
+	Reg int
+	// Stack is the stack slot index (0-7), or -1 when the value is in a
+	// register.
+	Stack int
+	// Ownership is the ownership convention for this value.
+	Ownership Ownership
+	// Cleanup is the cleanup action for this value after the call.
+	Cleanup Cleanup
+}
+
+// ResultSpec is the result convention of a call.
+type ResultSpec struct {
+	// Kind is the register file the result returns in. ResultNone means the
+	// call returns nothing.
+	Kind ResultKind
+	// Reg is the result register index (0-3 in the result register file),
+	// used when Kind is not ResultNone.
+	Reg int
+	// Ownership is the ownership convention on the result.
+	Ownership Ownership
+	// Cleanup is the cleanup action on the result after it is read.
+	Cleanup Cleanup
+}
+
+// Plan is a framework-neutral description of one complete Swift call: the
+// target symbol, the x20 self assignment, the x8 indirect-result assignment,
+// every explicit and hidden argument with its byte width, alignment and
+// register or stack location, the result convention, and the ownership and
+// cleanup actions. It names no module and no declaration: it is pure ABI.
+//
+// A plan is complete or it is refused. Every field below has a defined
+// meaning; a field that is absent where the call needs it makes the plan
+// incomplete, and the executor rejects an incomplete plan before any call.
+type Plan struct {
+	// Symbol is the mangled symbol the plan calls. It identifies the
+	// target for serialization and provenance; the executor is given the
+	// resolved address separately.
+	Symbol string
+
+	// Self is the x20 assignment: SelfNone means x20 is not written,
+	// SelfPointer means x20 carries a receiver pointer, SelfMetatype means
+	// it carries type metadata.
+	Self SelfKind
+
+	// IndirectResult is true when the result is written through the address
+	// in x8 instead of returned in registers.
+	IndirectResult bool
+
+	// Args is one placement per explicit argument, in source order.
+	Args []ArgSpec
+
+	// Hidden is the metadata, witness and context arguments in ABI order.
+	// B1's accepted shapes have none, so it is empty for every B1 plan; the
+	// roadmap's generic milestones (T1, T2) fill it.
+	Hidden []ArgSpec
+
+	// Result is the result convention. ResultNone means the call returns
+	// nothing.
+	Result ResultSpec
+
+	// Throws is true when x21 must be zeroed before the call and read after
+	// it; a throwing call carries its error there. B1's accepted set has no
+	// throwing shape, so every B1 plan leaves it false; B4 fills it in.
+	Throws bool
+}
+
+// Validate rejects an incomplete or inconsistent plan. Every required field
+// must be present and every placement must name exactly one register or
+// stack slot within the carrier's capacity; a plan that fails here must not
+// be executed, because the missing fact would otherwise be guessed.
+func (p Plan) Validate() error {
+	if p.Symbol == "" {
+		return errors.New("plan: no symbol")
+	}
+	switch p.Self {
+	case SelfNone, SelfPointer, SelfMetatype:
+	default:
+		return fmt.Errorf("plan %s: invalid self kind %d", p.Symbol, p.Self)
+	}
+	if len(p.Args) > MaxArguments {
+		return fmt.Errorf("plan %s: %d arguments exceeds the carrier's %d",
+			p.Symbol, len(p.Args), MaxArguments)
+	}
+	for i, a := range p.Args {
+		if err := validateArg(p.Symbol, "argument", i, a); err != nil {
+			return err
+		}
+	}
+	for i, h := range p.Hidden {
+		if err := validateArg(p.Symbol, "hidden argument", i, h); err != nil {
+			return err
+		}
+	}
+	switch p.Result.Kind {
+	case ResultNone:
+	case ResultInt, ResultFloat, ResultVector:
+		if p.IndirectResult {
+			return fmt.Errorf("plan %s: indirect result with a register result", p.Symbol)
+		}
+		if p.Result.Reg < 0 || p.Result.Reg > 3 {
+			return fmt.Errorf("plan %s: result register %d out of range [0, 4)", p.Symbol, p.Result.Reg)
+		}
+	default:
+		return fmt.Errorf("plan %s: invalid result kind %d", p.Symbol, p.Result.Kind)
+	}
+	return nil
+}
+
+func validateArg(symbol, label string, i int, a ArgSpec) error {
+	switch a.Kind {
+	case KindInt, KindFloat, KindVector:
+	default:
+		return fmt.Errorf("plan %s %s %d: invalid kind %d", symbol, label, i, a.Kind)
+	}
+	if a.Width <= 0 {
+		return fmt.Errorf("plan %s %s %d: no byte width", symbol, label, i)
+	}
+	if a.Align <= 0 {
+		return fmt.Errorf("plan %s %s %d: no byte alignment", symbol, label, i)
+	}
+	if (a.Reg >= 0) == (a.Stack >= 0) {
+		return fmt.Errorf("plan %s %s %d: must name exactly one of a register or a stack slot", symbol, label, i)
+	}
+	if a.Reg >= 0 {
+		if a.Reg >= 8 {
+			return fmt.Errorf("plan %s %s %d: register %d out of range [0, 8)", symbol, label, i, a.Reg)
+		}
+		if a.Kind == KindVector && a.Reg >= numFloatRegisters {
+			return fmt.Errorf("plan %s %s %d: vector register %d out of range", symbol, label, i, a.Reg)
+		}
+	}
+	if a.Stack >= 0 {
+		if a.Stack >= numStackWords {
+			return fmt.Errorf("plan %s %s %d: stack slot %d out of range [0, %d)",
+				symbol, label, i, a.Stack, numStackWords)
+		}
+		// The trampoline moves whole words. A stacked value narrower than a
+		// word is packed to its own width on Darwin, which the word-oriented
+		// spill area does not reproduce.
+		if a.Width != 8 {
+			return fmt.Errorf("plan %s %s %d: stacked value must be a word, got %d bytes",
+				symbol, label, i, a.Width)
+		}
+	}
+	switch a.Ownership {
+	case OwnershipNone, OwnershipBorrow, OwnershipCopy, OwnershipTake,
+		OwnershipDestroy, OwnershipRetain, OwnershipRelease:
+	default:
+		return fmt.Errorf("plan %s %s %d: invalid ownership %q", symbol, label, i, a.Ownership)
+	}
+	switch a.Cleanup {
+	case CleanupNone, CleanupRelease, CleanupDestroy:
+	default:
+		return fmt.Errorf("plan %s %s %d: invalid cleanup %q", symbol, label, i, a.Cleanup)
+	}
+	return nil
+}
+
+// MarshalJSON renders the plan deterministically: struct fields in
+// declaration order, slices in order, no map iteration. Two plans built from
+// the same declaration serialize to identical bytes, which is the
+// regeneration-stability gate's plan half.
+func (p Plan) MarshalJSON() ([]byte, error) {
+	return json.Marshal(struct {
+		Symbol         string     `json:"symbol"`
+		Self           SelfKind   `json:"self"`
+		IndirectResult bool       `json:"indirectResult"`
+		Args           []ArgSpec  `json:"args"`
+		Hidden         []ArgSpec  `json:"hidden"`
+		Result         ResultSpec `json:"result"`
+		Throws         bool       `json:"throws"`
+	}{
+		Symbol:         p.Symbol,
+		Self:           p.Self,
+		IndirectResult: p.IndirectResult,
+		Args:           p.Args,
+		Hidden:         p.Hidden,
+		Result:         p.Result,
+		Throws:         p.Throws,
+	})
+}
