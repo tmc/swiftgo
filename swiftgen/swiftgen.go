@@ -315,6 +315,34 @@ func (g *Generator) Generate() (*Result, error) {
 	return res, nil
 }
 
+func packageUsesFloat(res *Result) bool {
+	for _, bind := range res.Bound {
+		if bind.Result == "float64" || containsFloat(bind.Params) {
+			return true
+		}
+	}
+	for _, receiver := range res.Receivers {
+		if receiver.Result == "float64" || containsFloat(receiver.InitParams) || containsFloat(receiver.MethodParams) {
+			return true
+		}
+		for _, property := range receiver.Properties {
+			if property.Type == "float64" {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func containsFloat(types []string) bool {
+	for _, typ := range types {
+		if typ == "float64" {
+			return true
+		}
+	}
+	return false
+}
+
 func sortedAccepted(in []AcceptedDeclaration) []AcceptedDeclaration {
 	out := append([]AcceptedDeclaration(nil), in...)
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Index < out[j].Index })
@@ -929,7 +957,10 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	fmt.Fprintf(&b, "// panics there rather than at the call site.\n")
 	fmt.Fprintf(&b, "package %s\n\n", pkg)
 
-	b.WriteString("import (\n\t\"fmt\"\n\t\"math\"\n")
+	b.WriteString("import (\n\t\"fmt\"\n")
+	if packageUsesFloat(res) {
+		b.WriteString("\t\"math\"\n")
+	}
 	if len(res.Receivers) > 0 {
 		b.WriteString("\t\"runtime\"\n")
 	}
@@ -1394,7 +1425,18 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 		b.WriteString("\tif err := v.Close(); err != nil { panic(err) }\n")
 		b.WriteString("\treturn fmt.Sprint(got)\n}\n")
 	}
-	if len(receivers) > 0 {
+	var hasAccS1, hasAccComputed, hasAccClass bool
+	for _, receiver := range receivers {
+		switch receiver.TypeName {
+		case "AccS1":
+			hasAccS1 = true
+		case "AccComputed":
+			hasAccComputed = true
+		case "AccClass":
+			hasAccClass = true
+		}
+	}
+	if hasAccS1 {
 		b.WriteString(`
 func TestReceiverLifetime(t *testing.T) {
 	v, err := NewAccS1(7)
@@ -1405,6 +1447,8 @@ func TestReceiverLifetime(t *testing.T) {
 	if err := v.Close(); err != nil { t.Fatal(err) }
 }
 `)
+	}
+	if hasAccComputed && hasAccS1 {
 		b.WriteString(`
 func TestReceiverPropertySetters(t *testing.T) {
 	v, err := NewAccComputed(7)
@@ -1421,11 +1465,9 @@ func TestReceiverPropertySetters(t *testing.T) {
 	if err := a.Close(); err != nil { t.Fatal(err) }
 }
 `)
-		for _, receiver := range receivers {
-			if receiver.TypeName != "AccClass" {
-				continue
-			}
-			b.WriteString(`
+	}
+	if hasAccClass {
+		b.WriteString(`
 func TestClassReceiverLifetime(t *testing.T) {
 	before := SwiftaccxClassDeinitCount()
 	v, err := NewAccClass(7, 11)
@@ -1438,7 +1480,6 @@ func TestClassReceiverLifetime(t *testing.T) {
 	if afterClose != after { t.Fatalf("AccClass deinit count after second Close = %d, want %d", afterClose, after) }
 }
 `)
-		}
 	}
 
 	src, err := format.Source(b.Bytes())
