@@ -19,10 +19,12 @@ import (
 // is cheap; compiling the fixture is not, and loading two copies of it into one
 // process makes the Objective-C runtime warn about duplicate classes.
 var (
-	fixtureDir   string // holds the dylib, the swiftmodule and the interface
-	fixtureLib   string
-	fixtureDecls []swiftinterface.Decl
-	fixtureProbe func(string) error
+	fixtureDir    string // holds the dylib, the swiftmodule and the interface
+	fixtureLib    string
+	fixtureIface  string
+	fixtureHeader swiftinterface.Header
+	fixtureDecls  []swiftinterface.Decl
+	fixtureProbe  func(string) error
 )
 
 func TestMain(m *testing.M) {
@@ -66,10 +68,11 @@ func buildFixture(dir string) error {
 	if out, err := cmd.CombinedOutput(); err != nil {
 		return fmt.Errorf("swiftc: %w\n%s", err, out)
 	}
-	decls, err := swiftinterface.ParseModuleFile(iface, "swiftfixture")
+	parsed, err := swiftinterface.ParseModuleFile(iface, "swiftfixture")
 	if err != nil {
 		return fmt.Errorf("parse interface: %w", err)
 	}
+	decls := parsed.Decls
 	for i := range decls {
 		decls[i].Module = "swiftfixture"
 		swiftinterface.Classify(&decls[i], 0)
@@ -79,7 +82,8 @@ func buildFixture(dir string) error {
 		return fmt.Errorf("probe image: %w", err)
 	}
 
-	fixtureDir, fixtureLib, fixtureDecls, fixtureProbe = dir, lib, decls, probe
+	fixtureDir, fixtureLib, fixtureIface = dir, lib, iface
+	fixtureHeader, fixtureDecls, fixtureProbe = parsed.Header, decls, probe
 	return nil
 }
 
@@ -95,6 +99,7 @@ func generate(t *testing.T) (*Result, string) {
 	g := Generator{
 		Module:  "swiftfixture",
 		Library: fixtureLib,
+		Header:  fixtureHeader,
 		Decls:   fixtureDecls,
 		Probe:   fixtureProbe,
 		SwiftFlags: []string{

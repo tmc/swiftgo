@@ -30,6 +30,12 @@ type Generator struct {
 	// the image [Generator.Probe] is expected to resolve against.
 	Library string
 
+	// Header is what the interface said about itself. Generation refuses a
+	// header that states no provenance, a target swiftgo does not implement,
+	// or a module built without library evolution, because the generated
+	// package's calls are only valid for the target the interface describes.
+	Header swiftinterface.Header
+
 	// Decls are the declarations to consider, already classified by
 	// [swiftinterface.Classify].
 	Decls []swiftinterface.Decl
@@ -169,6 +175,24 @@ func ProbeImage(path string) (func(string) error, error) {
 	}, nil
 }
 
+// The target swiftgo implements. The Swift calling convention is measured for
+// arm64 only, and the runtime images are looked up as Mach-O, so an interface
+// describing anything else is refused rather than bound with the wrong rules.
+const (
+	targetArchitecture = "arm64"
+	targetPlatform     = "macosx"
+)
+
+// Requirements are the header facts generation demands of an interface for
+// module.
+func Requirements(module string) swiftinterface.Requirements {
+	return swiftinterface.Requirements{
+		Architecture: targetArchitecture,
+		Platform:     targetPlatform,
+		Module:       module,
+	}
+}
+
 // Generate produces the binding package and its differential test.
 func (g *Generator) Generate() (*Result, error) {
 	if g.Module == "" {
@@ -176,6 +200,12 @@ func (g *Generator) Generate() (*Result, error) {
 	}
 	if g.Library == "" {
 		return nil, fmt.Errorf("generate %s: no library path", g.Module)
+	}
+	// The header is checked before the probe, so an interface that describes
+	// the wrong target is refused for what it says rather than for which of
+	// its symbols happen to be present in some image.
+	if err := g.Header.Validate(Requirements(g.Module)); err != nil {
+		return nil, fmt.Errorf("generate %s: %w", g.Module, err)
 	}
 	if g.Probe == nil {
 		return nil, fmt.Errorf("generate %s: no symbol probe; a mangled symbol is a candidate, not a fact", g.Module)

@@ -42,10 +42,11 @@ func TestDlsymResolvesParsedEnumKind(t *testing.T) {
 	const image = "/System/Library/Frameworks/CryptoKit.framework/CryptoKit"
 	iface := findInterface(t, "CryptoKit")
 
-	decls, err := swiftinterface.ParseFile(iface)
+	parsed, err := swiftinterface.ParseFile(iface)
 	if err != nil {
 		t.Fatal(err)
 	}
+	decls := parsed.Decls
 
 	// The image lives in the dyld shared cache and has no file on disk, so
 	// only dlopen can answer whether it is there.

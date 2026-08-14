@@ -421,10 +421,11 @@ func TestCorpus(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			decls, err := Parse(strings.NewReader(tt.input+"\n"), tt.module)
+			parsed, err := Parse(strings.NewReader(tt.input+"\n"), tt.module)
 			if err != nil {
 				t.Fatalf("Parse: %v", err)
 			}
+			decls := parsed.Decls
 			if !tt.wantDecl {
 				for _, d := range decls {
 					Classify(&d, 0)
@@ -505,10 +506,11 @@ func TestInlinableLinkageIsNotEmitIntoClient(t *testing.T) {
 	got := make(map[string]Verdict, len(tests))
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			decls, err := Parse(strings.NewReader(tt.input+"\n"), "InlLib")
+			parsed, err := Parse(strings.NewReader(tt.input+"\n"), "InlLib")
 			if err != nil {
 				t.Fatalf("Parse: %v", err)
 			}
+			decls := parsed.Decls
 			if len(decls) != 1 {
 				t.Fatalf("Parse produced %d decls, want 1", len(decls))
 			}
@@ -616,10 +618,11 @@ func TestAccessorShapes(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			decls, err := Parse(strings.NewReader(tt.src+"\n"), "Acc")
+			parsed, err := Parse(strings.NewReader(tt.src+"\n"), "Acc")
 			if err != nil {
 				t.Fatalf("Parse: %v", err)
 			}
+			decls := parsed.Decls
 			if len(decls) != 1 {
 				t.Fatalf("Parse produced %d decls, want 1", len(decls))
 			}
@@ -688,10 +691,11 @@ func TestCallbackTiers(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			decls, err := Parse(strings.NewReader(tt.input+"\n"), "Cb")
+			parsed, err := Parse(strings.NewReader(tt.input+"\n"), "Cb")
 			if err != nil {
 				t.Fatalf("Parse: %v", err)
 			}
+			decls := parsed.Decls
 			if len(decls) != 1 {
 				t.Fatalf("Parse produced %d decls, want 1", len(decls))
 			}
@@ -734,10 +738,11 @@ public func log(_ q: simd.simd_quatd) -> simd.simd_quatd
 public func get(_ kp: Swift.KeyPath<F.Pt, Swift.Int>) -> Swift.Int
 public func path() -> Swift.WritableKeyPath<F.Pt, Swift.Int>
 `
-	decls, err := Parse(strings.NewReader(src), "Corpus")
+	parsed, err := Parse(strings.NewReader(src), "Corpus")
 	if err != nil {
 		t.Fatalf("Parse: %v", err)
 	}
+	decls := parsed.Decls
 	if len(decls) != 15 {
 		t.Fatalf("Parse produced %d decls, want 15", len(decls))
 	}

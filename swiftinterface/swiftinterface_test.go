@@ -20,10 +20,11 @@ func TestParseModuleFileResolvesExtension(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	if _, err := f.WriteString("public final class Box {}\nextension Demo::Box {\n public init(_ value: Swift.Int)\n}\n"); err != nil { t.Fatal(err) }
 	if err := f.Close(); err != nil { t.Fatal(err) }
-	decls, err := ParseModuleFile(f.Name(), "Demo")
+	parsed, err := ParseModuleFile(f.Name(), "Demo")
 	if err != nil { t.Fatal(err) }
 	if len(decls) != 2 || !decls[1].ExtensionResolved { t.Fatalf("decls = %+v", decls) }
 }
+	decls := parsed.Decls
 
 func TestCanonicalTypeSpelling(t *testing.T) {
 	for _, tt := range []struct{ in, want string }{
@@ -47,10 +48,11 @@ extension Demo::Box where T == Swift.Int {
   public init(_ value: Swift.Int)
 }
 `
-	decls, err := Parse(strings.NewReader(src), "Demo")
+	parsed, err := Parse(strings.NewReader(src), "Demo")
 	if err != nil {
 		t.Fatal(err)
 	}
+	decls := parsed.Decls
 	var found int
 	var unresolved = map[string]string{}
 	for _, d := range decls {
@@ -84,10 +86,11 @@ public func genericFunc<T>(val: T)
 public func manyArgs(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int, g: Int, h: Int)
 public func normalFunc()
 `
-	decls, err := Parse(strings.NewReader(snippet), "Test")
+	parsed, err := Parse(strings.NewReader(snippet), "Test")
 	if err != nil {
 		t.Fatal(err)
 	}
+	decls := parsed.Decls
 
 	if len(decls) != 5 {
 		t.Fatalf("expected 5 decls, got %d", len(decls))
@@ -102,10 +105,11 @@ public func genericFunc<T>(val: T)
 public func manyArgs(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int, g: Int, h: Int)
 public func normalFunc()
 `
-	decls, err := Parse(strings.NewReader(snippet), "Test")
+	parsed, err := Parse(strings.NewReader(snippet), "Test")
 	if err != nil {
 		t.Fatal(err)
 	}
+	decls := parsed.Decls
 
 	for i := range decls {
 		Classify(&decls[i], 0)
@@ -142,9 +146,9 @@ func TestP4GateSDK(t *testing.T) {
 		if !info.IsDir() && strings.HasSuffix(path, ".swiftinterface") {
 			count++
 			if count == 1 {
-				decls, _ := ParseFile(path)
-				for i := range decls {
-					Classify(&decls[i], 0)
+				parsed, _ := ParseFile(path)
+				for i := range parsed.Decls {
+					Classify(&parsed.Decls[i], 0)
 				}
 			}
 		}
@@ -204,10 +208,11 @@ public func withDefault(_ a: Swift.Int = 0) -> Swift.Int
 public func mutate(_ val: inout Swift.Int)
 public func optDouble(_ a: Swift.Optional<Swift.Double>) -> Swift.Int
 `
-	decls, err := Parse(strings.NewReader(src), "Fixture")
+	parsed, err := Parse(strings.NewReader(src), "Fixture")
 	if err != nil {
 		t.Fatalf("Parse: %v", err)
 	}
+	decls := parsed.Decls
 	byName := make(map[string]Decl)
 	for _, d := range decls {
 		byName[d.Name] = d
@@ -282,10 +287,11 @@ func TestGenericSignatureVersusGenericType(t *testing.T) {
 public func processSIMD(_ v: Swift.SIMD4<Swift.Float>) -> Swift.SIMD4<Swift.Float>
 public func pairs(_ m: Swift.Dictionary<Swift.String, Swift.Int>) -> Swift.Int
 `
-	decls, err := Parse(strings.NewReader(src), "Fixture")
+	parsed, err := Parse(strings.NewReader(src), "Fixture")
 	if err != nil {
 		t.Fatalf("Parse: %v", err)
 	}
+	decls := parsed.Decls
 	want := map[string]Verdict{
 		"genericIdentity": VerdictGeneric,
 		"processSIMD":     VerdictUnsupportedType,

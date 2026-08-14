@@ -55,27 +55,29 @@ func run(args []string) error {
 }
 
 // classify reads an interface file and assigns every declaration a verdict.
-func classify(path, module string) ([]swiftinterface.Decl, error) {
-	decls, err := swiftinterface.ParseModuleFile(path, module)
+// It returns the file's own header alongside them, because what the file says
+// about itself decides whether any of those verdicts may be generated against.
+func classify(path, module string) (*swiftinterface.File, error) {
+	f, err := swiftinterface.ParseModuleFile(path, module)
 	if err != nil {
 		return nil, fmt.Errorf("parse %s: %w", path, err)
 	}
-	for i := range decls {
-		decls[i].Module = module
-		swiftinterface.Classify(&decls[i], 0)
+	for i := range f.Decls {
+		f.Decls[i].Module = module
+		swiftinterface.Classify(&f.Decls[i], 0)
 	}
-	return decls, nil
+	return f, nil
 }
 
 func inspect(args []string) error {
 	if len(args) != 2 {
 		return fmt.Errorf("usage: swiftgo inspect <interface> <Module>")
 	}
-	decls, err := classify(args[0], args[1])
+	f, err := classify(args[0], args[1])
 	if err != nil {
 		return err
 	}
-	for _, d := range decls {
+	for _, d := range f.Decls {
 		name := d.Name
 		if name == "" {
 			name = "(unnamed)"
@@ -99,9 +101,15 @@ func gen(args []string) error {
 	}
 	iface, module, library, outdir := rest[0], rest[1], rest[2], rest[4]
 
-	decls, err := classify(iface, module)
+	f, err := classify(iface, module)
 	if err != nil {
 		return err
+	}
+	// Refuse an interface swiftgo cannot generate against before opening the
+	// image: a header that names the wrong target says so on its own, and
+	// probing symbols first would report the second problem instead.
+	if err := f.Header.Validate(swiftgen.Requirements(module)); err != nil {
+		return fmt.Errorf("%s: %w", iface, err)
 	}
 	probe, err := swiftgen.ProbeImage(library)
 	if err != nil {
@@ -110,7 +118,8 @@ func gen(args []string) error {
 	g := swiftgen.Generator{
 		Module:     module,
 		Library:    library,
-		Decls:      decls,
+		Header:     f.Header,
+		Decls:      f.Decls,
 		Probe:      probe,
 		SwiftFlags: splitList(*swiftFlags),
 		SwiftEnv:   splitList(*swiftEnv),

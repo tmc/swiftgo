@@ -94,16 +94,20 @@ func census(args []string) error {
 }
 
 func runCensus(input censusInput) (censusResult, error) {
-	decls, err := classify(input.Interface, input.Module)
+	f, err := classify(input.Interface, input.Module)
 	if err != nil {
 		return censusResult{}, err
+	}
+	if err := f.Header.Validate(swiftgen.Requirements(input.Module)); err != nil {
+		return censusResult{}, fmt.Errorf("%s: %w", input.Interface, err)
 	}
 	probe, err := swiftgen.ProbeImage(input.Library)
 	if err != nil {
 		return censusResult{}, err
 	}
 	g := swiftgen.Generator{
-		Module: input.Module, Library: input.Library, Decls: decls, Probe: probe,
+		Module: input.Module, Library: input.Library,
+		Header: f.Header, Decls: f.Decls, Probe: probe,
 	}
 	res, err := g.Generate()
 	if err != nil {
@@ -111,7 +115,7 @@ func runCensus(input censusInput) (censusResult, error) {
 	}
 	result := censusResult{
 		Name: input.Name, Module: input.Module, Interface: input.Interface,
-		Library: input.Library, Total: len(decls), Accepted: make([]string, 0), Refused: len(res.Refused),
+		Library: input.Library, Total: len(f.Decls), Accepted: make([]string, 0), Refused: len(res.Refused),
 		RefusalReason: make(map[string]int),
 	}
 	for _, accepted := range res.Accepted {

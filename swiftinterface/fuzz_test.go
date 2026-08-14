@@ -69,12 +69,13 @@ func FuzzParse(f *testing.F) {
 	f.Add(strings.Join(seeds, "\n"))
 
 	f.Fuzz(func(t *testing.T, src string) {
-		decls, err := Parse(strings.NewReader(src), "Fuzz")
+		parsed, err := Parse(strings.NewReader(src), "Fuzz")
 		if err != nil {
 			// A line longer than bufio.Scanner's buffer is the only
 			// error Parse reports; it returns no decls to check.
 			return
 		}
+		decls := parsed.Decls
 		for i := range decls {
 			d := &decls[i]
 			if d.Module != "Fuzz" {
@@ -128,10 +129,11 @@ func FuzzScope(f *testing.F) {
 			return
 		}
 		for _, wrapper := range []string{"public actor A {\n", "extension Swift.FilePath {\n"} {
-			decls, err := Parse(strings.NewReader(wrapper+src), "Fuzz")
+			parsed, err := Parse(strings.NewReader(wrapper+src), "Fuzz")
 			if err != nil {
 				continue
 			}
+			decls := parsed.Decls
 			for i := range decls {
 				d := &decls[i]
 				Classify(d, 0)
@@ -154,10 +156,11 @@ func FuzzClassify(f *testing.F) {
 	}
 
 	f.Fuzz(func(t *testing.T, src string) {
-		decls, err := Parse(strings.NewReader(src), "Fuzz")
+		parsed, err := Parse(strings.NewReader(src), "Fuzz")
 		if err != nil {
 			return
 		}
+		decls := parsed.Decls
 		for i := range decls {
 			d := &decls[i]
 			Classify(d, 0)
@@ -250,10 +253,11 @@ public func g() -> [(x: Swift.Int, y: Swift.Int)]
 public func h(_ v: [Swift.Int : [Swift.Int]]) -> Swift.Bool
 public func i() -> [Swift.Int : [CoreMedia.CMTime]]
 `
-	decls, err := Parse(strings.NewReader(src), "Corpus")
+	parsed, err := Parse(strings.NewReader(src), "Corpus")
 	if err != nil {
 		t.Fatalf("Parse: %v", err)
 	}
+	decls := parsed.Decls
 	if len(decls) != 4 {
 		t.Fatalf("Parse produced %d decls, want 4", len(decls))
 	}

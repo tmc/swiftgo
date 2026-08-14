@@ -197,9 +197,20 @@ func accessorNames(line string) []string {
 	return out
 }
 
-// Parse reads from r and parses .swiftinterface contents.
-func Parse(r io.Reader, module string) ([]Decl, error) {
+// File is a parsed .swiftinterface: what the file says about itself, and what
+// it declares.
+type File struct {
+	Header Header
+	Decls  []Decl
+}
+
+// Parse reads from r and parses .swiftinterface contents. It does not judge
+// the header; a caller that intends to generate must call Header.Validate,
+// because a fragment with no header is a legitimate thing to parse and an
+// illegitimate thing to bind against.
+func Parse(r io.Reader, module string) (*File, error) {
 	scanner := bufio.NewScanner(r)
+	var header Header
 	var decls []Decl
 	var currentAttributes []string
 	var tr scopeTracker
@@ -224,6 +235,9 @@ func Parse(r io.Reader, module string) ([]Decl, error) {
 			scope, scopeName, parentKind, parentFrozen, parentFinal, parentGeneric, parentHasInheritance = ScopeUnknown, "", "", false, false, false, false
 		}
 		ext := tr.extensionFacts()
+		if !skip && header.readHeaderLine(line) {
+			continue
+		}
 		if skip || line == "" || strings.HasPrefix(line, "//") || strings.HasPrefix(line, "/*") {
 			continue
 		}
@@ -446,15 +460,15 @@ func Parse(r io.Reader, module string) ([]Decl, error) {
 		return nil, err
 	}
 	ResolveExtensionProvenance(decls, module)
-	return decls, nil
+	return &File{Header: header, Decls: decls}, nil
 }
 
-func ParseFile(path string) ([]Decl, error) {
+func ParseFile(path string) (*File, error) {
 	return ParseModuleFile(path, "")
 }
 
 // ParseModuleFile parses path and resolves extension provenance against module.
-func ParseModuleFile(path, module string) ([]Decl, error) {
+func ParseModuleFile(path, module string) (*File, error) {
 	f, err := os.Open(path)
 	if err != nil {
 		return nil, err

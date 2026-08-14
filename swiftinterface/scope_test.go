@@ -338,10 +338,11 @@ public func g() -> Swift.Int`,
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			decls, err := Parse(strings.NewReader(tt.src+"\n"), "Test")
+			parsed, err := Parse(strings.NewReader(tt.src+"\n"), "Test")
 			if err != nil {
 				t.Fatalf("Parse: %v", err)
 			}
+			decls := parsed.Decls
 			if len(decls) != len(tt.want) {
 				for _, d := range decls {
 					t.Logf("got %s %q scope %q %q", d.Kind, d.Name, d.Scope, d.ScopeName)
@@ -405,13 +406,14 @@ func TestHeaderFrame(t *testing.T) {
 }
 
 func TestParsePropertyMetadata(t *testing.T) {
-	decls, err := Parse(strings.NewReader(`public struct S {
+	parsed, err := Parse(strings.NewReader(`public struct S {
 public final var value: Swift.Int { get set }
 }
 `), "Test")
 	if err != nil {
 		t.Fatal(err)
 	}
+	decls := parsed.Decls
 	if len(decls) != 2 {
 		t.Fatalf("Parse returned %d declarations, want 2", len(decls))
 	}
@@ -502,10 +504,11 @@ func TestInOutParameterRefused(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			decls, err := Parse(strings.NewReader(tt.src), "mp")
+			parsed, err := Parse(strings.NewReader(tt.src), "mp")
 			if err != nil {
 				t.Fatal(err)
 			}
+			decls := parsed.Decls
 			if len(decls) != 1 {
 				t.Fatalf("parsed %d declarations, want 1", len(decls))
 			}
