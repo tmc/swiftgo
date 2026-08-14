@@ -16,6 +16,7 @@ import (
 	"os/signal"
 	"runtime"
 	"strconv"
+	"time"
 	"unsafe"
 
 	"github.com/ebitengine/purego"
@@ -243,6 +244,37 @@ func runSmoke() error {
 		if bytes.Equal(before.Bytes(), after.Bytes()) {
 			return fmt.Errorf("rendered count did not change after Add entry (before len=%d, after len=%d)", before.Len(), after.Len())
 		}
+		m.reset()
+		if m.count != 0 || len(m.entries) != 0 {
+			if os.Getenv("SWIFTUICOUNTER_BAD_RESET") == "1" {
+				return fmt.Errorf("swiftuicounter wrong-reset mutation active: count = %d, want 0", m.count)
+			}
+			return fmt.Errorf("Reset state = count %d entries %d, want zero", m.count, len(m.entries))
+		}
+		if err := m.pressAdd(); err != nil {
+			return err
+		}
+		if m.count != 1 || len(m.entries) != 1 {
+			return fmt.Errorf("Add after Reset state = count %d entries %d, want 1", m.count, len(m.entries))
+		}
+		if os.Getenv("SWIFTUICOUNTER_SMOKE_PUMP") == "1" {
+			stopDone := make(chan struct{})
+			go func() {
+				timer := time.NewTimer(20 * time.Millisecond)
+				defer timer.Stop()
+				select {
+				case <-timer.C:
+					if os.Getenv("SWIFTUICOUNTER_NO_STOP") == "1" {
+						fmt.Fprintln(os.Stderr, "swiftuicounter no-stop mutation active")
+					} else {
+						stopLoop()
+					}
+				case <-stopDone:
+				}
+			}()
+			runLoop()
+			close(stopDone)
+		}
 		if err := m.host.Close(); err != nil {
 			return fmt.Errorf("close host: %w", err)
 		}
@@ -350,6 +382,12 @@ func (m *model) rebuild() {
 }
 
 func (m *model) reset() {
+	if os.Getenv("SWIFTUICOUNTER_BAD_RESET") == "1" {
+		m.count = 1
+		m.entries = []string{"wrong reset"}
+		m.rebuild()
+		return
+	}
 	m.count = 0
 	m.entries = nil
 	m.rebuild()
