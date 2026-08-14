@@ -20,6 +20,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -93,7 +94,7 @@ func gen(args []string) error {
 	}
 	rest := fs.Args()
 	if len(rest) != 5 || rest[3] != "-o" {
-		return fmt.Errorf("usage: swiftgo gen [-swiftflags list] [-swiftenv list] <interface> <Module> <library> -o <dir>")
+		return fmt.Errorf("usage: swiftgo gen [-select path] [-swiftflags list] [-swiftenv list] <interface> <Module> <library> -o <dir>")
 	}
 	iface, module, library, outdir := rest[0], rest[1], rest[2], rest[4]
 
@@ -119,8 +120,17 @@ func gen(args []string) error {
 			return fmt.Errorf("read selection: %w", err)
 		}
 		var selection swiftgen.Selection
-		if err := json.Unmarshal(data, &selection); err != nil {
+		dec := json.NewDecoder(strings.NewReader(string(data)))
+		dec.DisallowUnknownFields()
+		if err := dec.Decode(&selection); err != nil {
 			return fmt.Errorf("decode selection: %w", err)
+		}
+		var extra any
+		if err := dec.Decode(&extra); err != io.EOF {
+			if err == nil {
+				return fmt.Errorf("decode selection: multiple JSON values")
+			}
+			return fmt.Errorf("decode selection: trailing data: %w", err)
 		}
 		g.Selection = &selection
 	}

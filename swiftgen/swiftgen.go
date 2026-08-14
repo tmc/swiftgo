@@ -288,7 +288,7 @@ func (g *Generator) Generate() (*Result, error) {
 		Total    int                   `json:"total"`
 		Accepted []AcceptedDeclaration `json:"accepted"`
 		Refused  []Refusal             `json:"refused"`
-	}{g.Module, len(g.Decls), res.Accepted, res.Refused}, "", "  ")
+	}{g.Module, len(g.Decls), sortedAccepted(res.Accepted), sortedRefusedByIndex(res.Refused)}, "", "  ")
 	if err != nil {
 		return nil, fmt.Errorf("marshal conformance report: %w", err)
 	}
@@ -313,6 +313,18 @@ func (g *Generator) Generate() (*Result, error) {
 	}
 
 	return res, nil
+}
+
+func sortedAccepted(in []AcceptedDeclaration) []AcceptedDeclaration {
+	out := append([]AcceptedDeclaration(nil), in...)
+	sort.SliceStable(out, func(i, j int) bool { return out[i].Index < out[j].Index })
+	return out
+}
+
+func sortedRefusedByIndex(in []Refusal) []Refusal {
+	out := append([]Refusal(nil), in...)
+	sort.SliceStable(out, func(i, j int) bool { return out[i].Index < out[j].Index })
+	return out
 }
 
 func validateAccounting(total int, res *Result) error {

@@ -1,6 +1,7 @@
 package swiftgen
 
 import (
+	"encoding/json"
 	"go/parser"
 	"go/token"
 	"strings"
@@ -428,6 +429,17 @@ func TestIndexedSelectedReceiverPlan(t *testing.T) {
 	}
 	if err := validateAccounting(len(g.Decls), res); err != nil {
 		t.Fatal(err)
+	}
+	var report struct {
+		Total    int                   `json:"total"`
+		Accepted []AcceptedDeclaration `json:"accepted"`
+		Refused  []Refusal             `json:"refused"`
+	}
+	if err := json.Unmarshal(res.Files["conformance.json"], &report); err != nil {
+		t.Fatal(err)
+	}
+	if report.Total != len(report.Accepted)+len(report.Refused) || len(report.Accepted) != 3 {
+		t.Fatalf("report = total %d accepted %d refused %d", report.Total, len(report.Accepted), len(report.Refused))
 	}
 }
 
