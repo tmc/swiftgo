@@ -306,6 +306,22 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		{"updatePointInout", "inout parameter"},
 		{"(unnamed deinit)", "deinitializer is not callable from Go"},
 		{"deinitCount", "static receiver property is unsupported"},
+		// B0 call-plan class coverage: one refused declaration per class the
+		// catalogue marked missing. The reason each carries is the stable one
+		// its class already used, not a new rule B0 added.
+		{"PackedSubword", "only functions are bound"},
+		{"packedSubwordSum", "no measured Go lowering"},
+		{"dictionaryLookup", "no measured Go lowering"},
+		{"setContains", "no measured Go lowering"},
+		{"variadicSum", "variadic parameter"},
+		{"ObjCBox", "only functions are bound"},
+		{"objcPing", "receiver parent is not a resilient struct"},
+		{"callObjCBlock", "a block must be fabricated"},
+		{"readKeyPath", "key path parameter"},
+		{"swiftclosurexEscapingNative", "function-type parameter"},
+		{"asyncDouble", "async signature"},
+		{"mainActorIdentity", "actor-isolated declaration"},
+		{"makeOpaqueValue", "no measured Go lowering"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -335,17 +351,22 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 			t.Errorf("no %s refusal mentioning %q", want.name, want.reason)
 		}
 	}
+	// Counts measured from the B0-expanded fixture: one declaration per
+	// call-plan class the catalogue marked missing, each refused by an
+	// existing stable reason. ObjCBox contributes its @objc deinit and its
+	// method; PackedSubword contributes three unsupported sub-word
+	// property types and one Int property.
 	wantReceiverReasons := map[string]int{
-		"deinitializer is not callable from Go":               4,
+		"deinitializer is not callable from Go":               5,
 		"frozen receiver":                                     5,
 		"generic receiver parent":                             3,
 		"non-final class property dispatch is unmeasured":     1,
-		"property accessor is unresolved or unsupported":      20,
+		"property accessor is unresolved or unsupported":      21,
 		"receiver parent has inheritance or conformance":      20,
-		"receiver parent is not a resilient struct":           23,
+		"receiver parent is not a resilient struct":           24,
 		"static receiver property is unsupported":             3,
 		"unsupported accessor _read":                          1,
-		"unsupported property type":                           4,
+		"unsupported property type":                           7,
 		"unsupported-shape: member of extension swiftfixture": 5,
 	}
 	gotReceiverReasons := make(map[string]int)

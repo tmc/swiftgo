@@ -755,3 +755,100 @@ public func swiftclosurexEscapingContext(
 public func swiftclosurexGenericCall<A>(_ f: () -> A) -> A {
     f()
 }
+
+// MARK: - B0 call-plan class coverage
+//
+// One declaration per call-plan class the B0 catalogue marks missing. B0 does
+// not widen eligibility: each declaration below flows through the existing
+// classifier and comes out refused, with the stable reason its class carries.
+
+// MARK: B2 — packed sub-word aggregate
+//
+// PackedSubword's fields are sub-word (Int8/Int16/Int32), so no measured
+// lowering can carry the value in a register. The init's parameter types also
+// stop a receiver from forming, so the struct is refused rather than bound.
+public struct PackedSubword {
+    public var a: Int8
+    public var b: Int16
+    public var c: Int32
+    public var d: Int
+    public init(a: Int8, b: Int16, c: Int32, d: Int) {
+        self.a = a; self.b = b; self.c = c; self.d = d
+    }
+}
+public func packedSubwordSum(_ p: PackedSubword) -> Int {
+    return Int(p.a) + Int(p.b) + Int(p.c) + p.d
+}
+
+// MARK: B3 — Dictionary, Set and variadic parameters
+//
+// Dictionary and Set are not stdlib types section 3 names, so neither is
+// refused in the classifier; each reaches bind and is refused there for the
+// missing lowering. A variadic parameter is refused by name in the classifier.
+public func dictionaryLookup(_ d: [Int: Int], _ key: Int) -> Int {
+    return d[key] ?? -1
+}
+public func setContains(_ s: Set<Int>, _ v: Int) -> Bool {
+    return s.contains(v)
+}
+public func variadicSum(_ values: Int...) -> Int {
+    var t = 0
+    for v in values { t += v }
+    return t
+}
+
+// MARK: D2 — @objc selector entry and ObjC block parameter
+//
+// ObjCBox is a class with a superclass, so no receiver forms around it; its
+// init and its @objc method are refused as members of a non-struct parent.
+// callObjCBlock takes an @convention(block) closure, which needs a fabricated
+// descriptor to cross the boundary.
+public class ObjCBox: NSObject {
+    @objc public func objcPing(_ x: Int) -> Int { return x &+ 1 }
+    override public init() { super.init() }
+}
+public func callObjCBlock(_ b: @escaping @convention(block) (Int) -> Int, _ x: Int) -> Int {
+    return b(x)
+}
+
+// MARK: T3 — key path parameter
+//
+// A KeyPath is built by the runtime from a compiler-emitted pattern, and its
+// accessors are local symbols. Neither half is reachable, so the parameter is
+// refused by name.
+public func readKeyPath(_ kp: KeyPath<AccS1, Int>, _ root: AccS1) -> Int {
+    return root[keyPath: kp]
+}
+
+// MARK: C2 — native escaping closure
+//
+// swiftclosurexEscapingNative is the native-trampoline counterpart of
+// swiftclosurexEscapingContext: an @escaping thick closure in a parameter and
+// a function type in the result. A Go caller can neither construct the former
+// nor invoke the latter.
+public func swiftclosurexEscapingNative(_ f: @escaping () -> Int) -> () -> Int {
+    return f
+}
+
+// MARK: A1 and A2 — async task and actor isolation
+//
+// asyncDouble crosses an executor boundary and carries the async ABI; it is
+// refused for the async signature. mainActorIdentity is @MainActor-isolated
+// and is refused as an actor-isolated declaration.
+public func asyncDouble(_ x: Int) async -> Int {
+    return x &* 2
+}
+
+@MainActor
+public func mainActorIdentity(_ x: Int) -> Int {
+    return x
+}
+
+// MARK: T2 — opaque result type
+//
+// makeOpaqueValue returns `some CustomValueProtocol`, an opaque result whose
+// concrete type the caller cannot name. Dropped if the interface spelling does
+// not parse as a refused declaration.
+public func makeOpaqueValue(_ base: Int) -> some CustomValueProtocol {
+    return ConcreteCustomValue(val: base)
+}
