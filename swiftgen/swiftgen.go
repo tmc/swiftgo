@@ -232,7 +232,7 @@ func (g *Generator) Generate() (*Result, error) {
 		if acceptedReceiver[i] || failedReceiver[i] {
 			continue
 		}
-		if g.Selection != nil && d.Scope == swiftinterface.ScopeExtension && d.ExtensionResolved {
+		if g.Selection != nil && d.Scope == swiftinterface.ScopeExtension && d.ExtensionResolved && g.selectedNominal(d.ExtensionNominal) {
 			reason := "not selected by receiver selection"
 			if d.Verdict != swiftinterface.VerdictUnsupportedShape && d.Verdict != swiftinterface.VerdictUnmeasured && d.Verdict != swiftinterface.VerdictDirect {
 				reason = string(d.Verdict) + ": " + d.Reason
@@ -613,7 +613,11 @@ func (g *Generator) receiverBindings() []ReceiverBinding {
 
 func declIdentity(d *swiftinterface.Decl) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "%s:%s:%s:%s:%s", d.Module, d.Scope, d.ParentType, d.Kind, d.Name)
+	parent := d.ParentType
+	if d.Scope == swiftinterface.ScopeExtension {
+		parent = d.ExtensionModule + "::" + d.ExtensionNominal
+	}
+	fmt.Fprintf(&b, "%s:%s:%s:%s:%s", d.Module, d.Scope, parent, d.Kind, d.Name)
 	for _, p := range d.Params {
 		fmt.Fprintf(&b, ":%s=%s#%t", p.Label, p.Type, p.InOut)
 	}
@@ -628,7 +632,12 @@ func declIdentity(d *swiftinterface.Decl) string {
 
 func (g *Generator) selectedReceiverPlans() ([]receiverPlan, error) {
 	var plans []receiverPlan
+	seenNames := map[string]bool{}
 	for _, sel := range g.Selection.Receivers {
+		if seenNames[sel.Name] {
+			return nil, fmt.Errorf("receiver %s: duplicate selection", sel.Name)
+		}
+		seenNames[sel.Name] = true
 		if sel.Kind != swiftinterface.KindClass {
 			return nil, fmt.Errorf("receiver %s: only final classes are supported", sel.Name)
 		}
@@ -641,10 +650,12 @@ func (g *Generator) selectedReceiverPlans() ([]receiverPlan, error) {
 			}
 		}
 		var initView declView
+		var matchedView declView
+		matchedDirect := false
 		initMatches := 0
 		for i := range g.Decls {
 			d := &g.Decls[i]
-			if d.Scope != swiftinterface.ScopeExtension || !d.ExtensionResolved || d.ExtensionModule != g.Module || d.ExtensionNominal != sel.Name {
+			if d.Kind != swiftinterface.KindInit || d.Scope != swiftinterface.ScopeExtension || !d.ExtensionResolved || d.ExtensionModule != g.Module || d.ExtensionNominal != sel.Name {
 				continue
 			}
 			for _, sig := range sel.Initializers {
@@ -664,18 +675,24 @@ func (g *Generator) selectedReceiverPlans() ([]receiverPlan, error) {
 						v.ParentKind = swiftinterface.KindClass
 						v.ParentFinal = true
 						swiftinterface.Classify(&v, 0)
+						matchedView = declView{i, v}
 						if v.Verdict == swiftinterface.VerdictDirect {
-							initView = declView{i, v}
+							initView, matchedDirect = declView{i, v}, true
 						}
 					}
 				}
 			}
 		}
-		if initMatches != 1 || initView.decl.Name != "" {
+		if initMatches != 1 {
 			return nil, fmt.Errorf("receiver %s: initializer selection matched %d declarations", sel.Name, initMatches)
 		}
 		var props []declView
 		for _, m := range sel.Members {
+			for _, prior := range sel.Members {
+				if prior != m && prior.Kind == m.Kind && prior.Name == m.Name {
+					return nil, fmt.Errorf("receiver %s member %s: duplicate selection", sel.Name, m.Name)
+				}
+			}
 			matches := 0
 			var view declView
 			for i := range g.Decls {
@@ -690,6 +707,14 @@ func (g *Generator) selectedReceiverPlans() ([]receiverPlan, error) {
 			}
 			props = append(props, view)
 		}
+		if !matchedDirect {
+			indexes := []int{matchedView.index}
+			for _, p := range props {
+				indexes = append(indexes, p.index)
+			}
+			plans = append(plans, receiverPlan{failed: indexes})
+			continue
+		}
 		binding, ok := g.buildReceiver(initView, props)
 		indexes := []int{initView.index}
 		for _, p := range props {
@@ -702,6 +727,15 @@ func (g *Generator) selectedReceiverPlans() ([]receiverPlan, error) {
 		}
 	}
 	return plans, nil
+}
+
+func (g *Generator) selectedNominal(name string) bool {
+	for _, r := range g.Selection.Receivers {
+		if r.Name == name {
+			return true
+		}
+	}
+	return false
 }
 
 func (g *Generator) buildReceiver(init declView, props []declView) (ReceiverBinding, bool) {
