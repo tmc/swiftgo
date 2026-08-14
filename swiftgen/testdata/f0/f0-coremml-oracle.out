@@ -1,0 +1,33 @@
+model.description=
+functionName: (null)
+inputs: (
+    "input : MultiArray (Float32, 3)"
+)
+outputs: (
+    "output : MultiArray (Float32, 1)"
+)
+states: (
+)
+predictedFeatureName: (null)
+predictedProbabilitiesName: (null)
+classLabels: (null)
+updatable: NO
+trainingInputs: (
+)
+parameters: (
+)
+metadata: {
+    MLModelAuthorKey = "";
+    MLModelCreatorDefinedKey =     {
+    };
+    MLModelDescriptionKey = "";
+    MLModelLicenseKey = "";
+    MLModelVersionStringKey = "";
+}
+input.shape=[3]
+input.scalars=1.500000 -2.250000 4.000000
+output.shape=[1]
+output.scalar=-2.750000
+output.zero=5.000000
+inputName=input
+outputName=output
