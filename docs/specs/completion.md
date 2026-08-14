@@ -1,6 +1,6 @@
 # swiftgo completion roadmap
 
-Status: living roadmap. Reviewed 2026-08-13 at `c82ed67`. [PROVED: `git
+Status: living roadmap. Reviewed 2026-08-13 at `d6496d9`. [PROVED: `git
 rev-parse HEAD` and `git log -1 --oneline`]
 
 This document answers two questions: what “complete” means, and what work is
@@ -86,17 +86,16 @@ probed against host-26.6.1 runtime images. [READ:
 | S1 deferred teardown redesign | WITHDRAWN | S0 did not establish the hazard that would justify this redesign. Production and oracle builds now share eager `Close`. [READ: `swiftui/host_darwin_arm64.go:409-433`; `swiftui/swiftui_darwin_arm64.go:545-554`; INFERRED: redesign verdict] |
 | S2 lifetime/thread contract | COMPLETE | `f8ba0ff` and `37a7948`; wrong-thread Run, non-recursive callback entry, cross-App ownership, double-close, closed-object, and post-Run misuse all have focused oracle coverage. Both new ownership guards went RED when mutated on disk. [READ: `docs/specs/s2-lifecycle-2026-08-13.md`] |
 | S3 23-operation gate | COMPLETE | `c82ed67`; the opt-in tagged execution gate read back 23/23 oracle and 23/23 mutation passes in a machine-readable report. [READ: `docs/specs/s3-execution-2026-08-13.md`] |
-| S4 example | PARTIAL | The last recorded tagged counter test passed. Wrong-reset/no-stop mutations and the selected-OS physical session remain. [READ: `docs/specs/completion-audit-2026-08-13.md:25`; `docs/specs/completion-2026-08-13.md:310`; INFERRED: remaining gate] |
-| S5 compatibility set | TODO | Evidence exists for macOS 26.6.1 only. Select `K` versions and pass the same 23-operation gate on all `K`. [READ: `docs/specs/completion-audit-2026-08-13.md:44`; INFERRED: compatibility gate] |
+| S4 example | COMPLETE locally | `d6496d9`; the tagged counter gate covers Add, Reset, Add-after-Reset, pump unwind, host close/idempotent close, wrong-action, wrong-reset, and marker-backed no-stop mutations. [READ: `docs/specs/s4-string-2026-08-13.md`] |
+| S5 compatibility set | BLOCKED externally | The v1 checkpoint explicitly limits support to macOS 26.6.1 arm64. Automated local gates pass, but a physical Add/Reset/Quit session and any additional macOS runner are unavailable. [READ: `docs/specs/s5-compatibility-handoff-2026-08-13.md`; INFERRED: external dependency] |
 
 ### Cross-cutting release issue
 
-`swiftstring` RSS balance tests have failed intermittently under the 4096 KB
-limit and then passed on immediate rerun. Do not raise the limit. Replace the
-RSS measurement with a deterministic ownership counter and a demonstrated leak
-mutation, or prove the existing measurement stable in the complete release
-sequence.
-[READ: `docs/specs/completion-2026-08-13.md:355-366`; INFERRED: replacement gate]
+`swiftstring` now has a deterministic malloc-zone live-block measurement with
+deliberate leaking controls in both balance tests. The repeated local gate and
+both leak-control mutations pass; no threshold was raised and no production
+swiftstring code change was required. [READ:
+`docs/specs/s4-string-2026-08-13.md`]
 
 The narrower recorded vet gate, `go vet ./swiftui/`, passes. `go vet ./...`
 is not a current release command and reports `unsafe.Pointer` diagnostics in
@@ -111,7 +110,8 @@ scoped vet gate before adding repository-wide vet to the command set.
    MLX slice. [READ: dated reports]
 2. Close SwiftUI S2-S4 and replace the `swiftstring` RSS gate. S1
    remains withdrawn unless a later experiment captures a production failure.
-3. Select and run the external macOS compatibility set for S5.
+3. Unblock S5 with the external runner/physical-session handoff in
+   `docs/specs/s5-compatibility-handoff-2026-08-13.md`.
 
 [INFERRED: ordered path]
 
@@ -133,5 +133,6 @@ go test -count=1 -tags swiftuioracle ./example/swiftuicounter
 # S3 execution readback: see docs/specs/s3-execution-2026-08-13.md
 ```
 
-No release is claimed while either commented placeholder remains.
+The commented lines are evidence references, not unimplemented command
+placeholders. No release is claimed while S5 remains externally blocked.
 [INFERRED: release rule]
