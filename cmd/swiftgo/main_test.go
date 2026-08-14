@@ -36,6 +36,13 @@ func TestCensusRejectsInvalidConfigBeforeProbing(t *testing.T) {
 	}
 }
 
+func TestCensusInputExpectedTotal(t *testing.T) {
+	input := censusInput{Name: "Demo", ExpectedTotal: 3}
+	if err := validateCensusTotal(input, 2); err == nil {
+		t.Fatal("census accepted a mutated declaration total")
+	}
+}
+
 func TestClassifyResolvesQualifiedExtension(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "Demo.swiftinterface")

@@ -14,10 +14,11 @@ import (
 )
 
 type censusInput struct {
-	Name      string `json:"name"`
-	Module    string `json:"module"`
-	Interface string `json:"interface"`
-	Library   string `json:"library"`
+	Name          string `json:"name"`
+	Module        string `json:"module"`
+	Interface     string `json:"interface"`
+	Library       string `json:"library"`
+	ExpectedTotal int    `json:"expected_total,omitempty"`
 }
 
 type censusConfig struct {
@@ -125,8 +126,18 @@ func runCensus(input censusInput) (censusResult, error) {
 	if len(result.Accepted)+result.Refused != result.Total {
 		return censusResult{}, fmt.Errorf("%s census accounting: %d accepted + %d refused != %d total", input.Name, len(result.Accepted), result.Refused, result.Total)
 	}
+	if err := validateCensusTotal(input, result.Total); err != nil {
+		return censusResult{}, err
+	}
 	sort.Strings(result.Accepted)
 	return result, nil
+}
+
+func validateCensusTotal(input censusInput, total int) error {
+	if input.ExpectedTotal > 0 && total != input.ExpectedTotal {
+		return fmt.Errorf("%s census total: got %d, want %d", input.Name, total, input.ExpectedTotal)
+	}
+	return nil
 }
 
 func currentToolchain() censusToolchain {
