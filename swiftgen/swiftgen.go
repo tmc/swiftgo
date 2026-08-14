@@ -45,7 +45,24 @@ type Generator struct {
 
 	// SwiftEnv are extra environment entries that program needs to run,
 	// such as DYLD_LIBRARY_PATH for a library outside the standard paths.
-	SwiftEnv []string
+	SwiftEnv  []string
+	Selection *Selection
+}
+
+type Selection struct {
+	Module    string
+	Receivers []ReceiverSelection
+}
+type ReceiverSelection struct {
+	Kind         swiftinterface.DeclKind
+	Name         string
+	Initializers []Signature
+	Members      []MemberSelection
+}
+type Signature struct{ Labels, Params []string }
+type MemberSelection struct {
+	Kind swiftinterface.DeclKind
+	Name string
 }
 
 // A Binding is one declaration the generator emitted a call for.
@@ -98,6 +115,8 @@ type PropertyBinding struct {
 
 // A Refusal is one declaration the generator emitted nothing for.
 type Refusal struct {
+	Index    int
+	Identity string
 	// Name is the declaration's base name, or a placeholder when it has
 	// none.
 	Name string
@@ -114,7 +133,22 @@ type Result struct {
 	// Receivers lists generated owning resilient-struct wrappers.
 	Receivers []ReceiverBinding
 	// Refused lists every declaration that was considered and declined.
-	Refused []Refusal
+	Refused  []Refusal
+	Accepted []AcceptedDeclaration
+}
+
+type AcceptedDeclaration struct {
+	Index    int
+	Identity string
+}
+
+type declView struct {
+	index int
+	decl  swiftinterface.Decl
+}
+type receiverPlan struct {
+	binding  ReceiverBinding
+	accepted []int
 }
 
 // ProbeImage returns a probe that resolves candidate symbols against the
@@ -149,9 +183,31 @@ func (g *Generator) Generate() (*Result, error) {
 
 	res := &Result{Files: make(map[string][]byte)}
 	seen := make(map[string]bool)
-	receivers := g.receiverBindings()
+	var receivers []ReceiverBinding
+	acceptedReceiver := map[int]bool{}
+	if g.Selection != nil {
+		plans, err := g.selectedReceiverPlans()
+		if err != nil {
+			return nil, err
+		}
+		for _, p := range plans {
+			receivers = append(receivers, p.binding)
+			for _, i := range p.accepted {
+				if acceptedReceiver[i] {
+					return nil, fmt.Errorf("generate %s: declaration index %d credited twice", g.Module, i)
+				}
+				acceptedReceiver[i] = true
+				res.Accepted = append(res.Accepted, AcceptedDeclaration{Index: i, Identity: declIdentity(&g.Decls[i])})
+			}
+		}
+	} else {
+		receivers = g.receiverBindings()
+	}
 	for i := range g.Decls {
 		d := &g.Decls[i]
+		if acceptedReceiver[i] {
+			continue
+		}
 		if d.Scope == swiftinterface.ScopeType {
 			// Members are collected as receiver wrappers below. Keeping
 			// them out of the top-level binding loop prevents a method from
@@ -165,17 +221,17 @@ func (g *Generator) Generate() (*Result, error) {
 				}
 			}
 			if !accepted {
-				res.Refused = append(res.Refused, Refusal{Name: declName(d), Reason: receiverRefusal(d)})
+				res.Refused = append(res.Refused, Refusal{Index: i, Identity: declIdentity(d), Name: declName(d), Reason: receiverRefusal(d)})
 			}
 			continue
 		}
 		b, why := g.bind(d)
 		if why != "" {
-			res.Refused = append(res.Refused, Refusal{Name: declName(d), Reason: why})
+			res.Refused = append(res.Refused, Refusal{Index: i, Identity: declIdentity(d), Name: declName(d), Reason: why})
 			continue
 		}
 		if seen[b.GoName] {
-			res.Refused = append(res.Refused, Refusal{
+			res.Refused = append(res.Refused, Refusal{Index: i, Identity: declIdentity(d),
 				Name:   declName(d),
 				Reason: "Go name " + b.GoName + " is already bound; an overload set needs a naming scheme this does not have",
 			})
@@ -492,6 +548,104 @@ func (g *Generator) receiverBindings() []ReceiverBinding {
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].GoName < out[j].GoName })
 	return out
+}
+
+func declIdentity(d *swiftinterface.Decl) string {
+	return string(d.Kind) + ":" + d.ParentType + ":" + d.Name + ":" + strings.Join(d.Labels, ",")
+}
+
+func (g *Generator) selectedReceiverPlans() ([]receiverPlan, error) {
+	var plans []receiverPlan
+	for _, sel := range g.Selection.Receivers {
+		if sel.Kind != swiftinterface.KindClass {
+			return nil, fmt.Errorf("receiver %s: only final classes are supported", sel.Name)
+		}
+		var initView declView
+		initMatches := 0
+		for i := range g.Decls {
+			d := &g.Decls[i]
+			if d.Scope != swiftinterface.ScopeExtension || !d.ExtensionResolved || d.ExtensionModule != g.Module || d.ExtensionNominal != sel.Name {
+				continue
+			}
+			for _, sig := range sel.Initializers {
+				if len(sig.Params) == len(d.Params) && len(sig.Labels) == len(d.Params) {
+					ok := true
+					for j, p := range d.Params {
+						if p.Label != sig.Labels[j] || p.Type != sig.Params[j] {
+							ok = false
+						}
+					}
+					if ok {
+						initMatches++
+						v := *d
+						v.Scope = swiftinterface.ScopeType
+						v.ScopeName = sel.Name
+						v.ParentType = sel.Name
+						v.ParentKind = swiftinterface.KindClass
+						v.ParentFinal = true
+						swiftinterface.Classify(&v, 0)
+						if v.Verdict == swiftinterface.VerdictDirect {
+							initView = declView{i, v}
+						}
+					}
+				}
+			}
+		}
+		if initMatches != 1 || initView.decl.Name != "" {
+			return nil, fmt.Errorf("receiver %s: initializer selection matched %d declarations", sel.Name, initMatches)
+		}
+		var props []declView
+		for _, m := range sel.Members {
+			matches := 0
+			var view declView
+			for i := range g.Decls {
+				d := &g.Decls[i]
+				if d.Scope == swiftinterface.ScopeType && d.ParentType == sel.Name && d.Kind == m.Kind && d.Name == m.Name {
+					matches++
+					view = declView{i, *d}
+				}
+			}
+			if matches != 1 {
+				return nil, fmt.Errorf("receiver %s member %s matched %d declarations", sel.Name, m.Name, matches)
+			}
+			props = append(props, view)
+		}
+		binding, ok := g.buildReceiver(initView, props)
+		if !ok {
+			return nil, fmt.Errorf("receiver %s: selected symbols do not resolve", sel.Name)
+		}
+		indexes := []int{initView.index}
+		for _, p := range props {
+			indexes = append(indexes, p.index)
+		}
+		plans = append(plans, receiverPlan{binding, indexes})
+	}
+	return plans, nil
+}
+
+func (g *Generator) buildReceiver(init declView, props []declView) (ReceiverBinding, bool) {
+	params, labels, ok := receiverParams(init.decl.Params)
+	if !ok {
+		return ReceiverBinding{}, false
+	}
+	kind := swiftmangle.Class
+	meta, e := swiftmangle.MangleMetadataAccessor(g.Module, init.decl.ParentType, kind)
+	if e != nil || g.Probe(meta) != nil {
+		return ReceiverBinding{}, false
+	}
+	sym, e := swiftmangle.MangleInitializer(g.Module, init.decl.ParentType, kind, labels, swiftParamTypes(init.decl.Params))
+	if e != nil || g.Probe(sym) != nil {
+		return ReceiverBinding{}, false
+	}
+	var pbs []PropertyBinding
+	for _, p := range props {
+		pb, ok := g.propertyBinding(&p.decl, kind, true)
+		if !ok {
+			return ReceiverBinding{}, false
+		}
+		pbs = append(pbs, pb)
+	}
+	return ReceiverBinding{TypeName: init.decl.ParentType, GoName: exportedName(init.decl.ParentType), Metadata: meta, Initializer: sym, Kind: kind, IsClass: true, Properties: pbs, InitParams: params, InitLabels: labels}, true
 }
 
 func receiverParams(params []swiftinterface.Param) ([]string, []string, bool) {

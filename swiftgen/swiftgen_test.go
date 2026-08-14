@@ -381,3 +381,43 @@ func TestReceiverRefusesAmbiguousInitializers(t *testing.T) {
 		t.Fatalf("ambiguous initializer refusals = %d, want 2: %+v", count, res.Refused)
 	}
 }
+
+func TestIndexedSelectedReceiverPlan(t *testing.T) {
+	decl := func(kind swiftinterface.DeclKind, name string, scope swiftinterface.ScopeKind) swiftinterface.Decl {
+		return swiftinterface.Decl{Module: "Demo", ParentType: "Box", ScopeName: "Box", Scope: scope, ParentKind: swiftinterface.KindClass, ParentFinal: true, Kind: kind, Name: name, Results: []string{"Swift.Int"}, Accessors: []string{"get"}, Verdict: swiftinterface.VerdictUnmeasured}
+	}
+	init := decl(swiftinterface.KindInit, "", swiftinterface.ScopeExtension)
+	init.ExtensionResolved, init.ExtensionModule, init.ExtensionNominal = true, "Demo", "Box"
+	init.Params = []swiftinterface.Param{{Label: "", Type: "Swift.Int"}}
+	other := init
+	other.Params = []swiftinterface.Param{{Label: "", Type: "Swift.Bool"}}
+	method := decl(swiftinterface.KindFunc, "extra", swiftinterface.ScopeExtension)
+	method.ExtensionResolved, method.ExtensionModule, method.ExtensionNominal = true, "Demo", "Box"
+	size := decl(swiftinterface.KindVar, "size", swiftinterface.ScopeType)
+	ndim := decl(swiftinterface.KindVar, "ndim", swiftinterface.ScopeType)
+	g := Generator{Module: "Demo", Library: "libDemo.dylib", Probe: resolveAll, Decls: []swiftinterface.Decl{init, other, method, size, ndim}, Selection: &Selection{Module: "Demo", Receivers: []ReceiverSelection{{Kind: swiftinterface.KindClass, Name: "Box", Initializers: []Signature{{Labels: []string{""}, Params: []string{"Swift.Int"}}}, Members: []MemberSelection{{Kind: swiftinterface.KindVar, Name: "size"}, {Kind: swiftinterface.KindVar, Name: "ndim"}}}}}}
+	res, err := g.Generate()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Receivers) != 1 || len(res.Accepted) != 3 {
+		t.Fatalf("receivers=%d accepted=%d", len(res.Receivers), len(res.Accepted))
+	}
+	for _, want := range []int{0, 3, 4} {
+		found := false
+		for _, a := range res.Accepted {
+			if a.Index == want {
+				found = true
+			}
+		}
+		if !found {
+			t.Errorf("accepted indexes missing %d: %+v", want, res.Accepted)
+		}
+	}
+	if init.Scope != swiftinterface.ScopeExtension || init.Verdict != swiftinterface.VerdictUnmeasured {
+		t.Fatalf("original initializer changed: %+v", init)
+	}
+	if len(res.Refused) != 2 {
+		t.Fatalf("refused=%d, want 2", len(res.Refused))
+	}
+}
