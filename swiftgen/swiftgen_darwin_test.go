@@ -329,6 +329,30 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 			t.Errorf("no %s refusal mentioning %q", want.name, want.reason)
 		}
 	}
+	wantReceiverReasons := map[string]int{
+		"deinitializer is not callable from Go":               4,
+		"frozen receiver":                                     5,
+		"generic receiver parent":                             3,
+		"non-final class property dispatch is unmeasured":     1,
+		"property accessor is unresolved or unsupported":      20,
+		"receiver parent has inheritance or conformance":      20,
+		"receiver parent is not a resilient struct":           23,
+		"static receiver property is unsupported":             3,
+		"unsupported accessor _read":                          1,
+		"unsupported property type":                           4,
+		"unsupported-shape: member of extension swiftfixture": 5,
+	}
+	gotReceiverReasons := make(map[string]int)
+	for _, refusal := range res.Refused {
+		if _, ok := wantReceiverReasons[refusal.Reason]; ok {
+			gotReceiverReasons[refusal.Reason]++
+		}
+	}
+	for reason, want := range wantReceiverReasons {
+		if got := gotReceiverReasons[reason]; got != want {
+			t.Errorf("receiver refusal %q count = %d, want %d", reason, got, want)
+		}
+	}
 
 	src, err := os.ReadFile(filepath.Join(outDir, "swiftfixture.go"))
 	if err != nil {
