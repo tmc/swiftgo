@@ -17,6 +17,7 @@
 package main
 
 import (
+	"encoding/json"
 	"flag"
 	"fmt"
 	"os"
@@ -86,6 +87,7 @@ func gen(args []string) error {
 	fs := flag.NewFlagSet("gen", flag.ContinueOnError)
 	swiftFlags := fs.String("swiftflags", "", "comma-separated swiftc flags for the differential test")
 	swiftEnv := fs.String("swiftenv", "", "comma-separated environment entries for the differential test")
+	selectionPath := fs.String("select", "", "JSON receiver selection manifest")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -111,6 +113,17 @@ func gen(args []string) error {
 		SwiftFlags: splitList(*swiftFlags),
 		SwiftEnv:   splitList(*swiftEnv),
 	}
+	if *selectionPath != "" {
+		data, err := os.ReadFile(*selectionPath)
+		if err != nil {
+			return fmt.Errorf("read selection: %w", err)
+		}
+		var selection swiftgen.Selection
+		if err := json.Unmarshal(data, &selection); err != nil {
+			return fmt.Errorf("decode selection: %w", err)
+		}
+		g.Selection = &selection
+	}
 	res, err := g.Generate()
 	if err != nil {
 		return err
@@ -123,7 +136,7 @@ func gen(args []string) error {
 			return fmt.Errorf("write %s: %w", name, err)
 		}
 	}
-	fmt.Printf("%d bound, %d refused\n", len(res.Bound), len(res.Refused))
+	fmt.Printf("%d accepted, %d refused\n", len(res.Accepted), len(res.Refused))
 	return nil
 }
 

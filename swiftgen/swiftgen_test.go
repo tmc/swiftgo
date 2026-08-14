@@ -252,6 +252,9 @@ func TestGeneratedSourceParses(t *testing.T) {
 	}
 	fset := token.NewFileSet()
 	for name, content := range res.Files {
+		if strings.HasSuffix(name, ".json") {
+			continue
+		}
 		if _, err := parser.ParseFile(fset, name, content, parser.AllErrors); err != nil {
 			t.Fatalf("parse %s: %v\n%s", name, err, content)
 		}

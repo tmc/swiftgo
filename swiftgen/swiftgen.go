@@ -2,6 +2,7 @@ package swiftgen
 
 import (
 	"bytes"
+	"encoding/json"
 	"fmt"
 	"go/format"
 	"sort"
@@ -50,19 +51,22 @@ type Generator struct {
 }
 
 type Selection struct {
-	Module    string
-	Receivers []ReceiverSelection
+	Module    string              `json:"module"`
+	Receivers []ReceiverSelection `json:"receivers"`
 }
 type ReceiverSelection struct {
-	Kind         swiftinterface.DeclKind
-	Name         string
-	Initializers []Signature
-	Members      []MemberSelection
+	Kind         swiftinterface.DeclKind `json:"kind"`
+	Name         string                  `json:"name"`
+	Initializers []Signature             `json:"initializers"`
+	Members      []MemberSelection       `json:"members"`
 }
-type Signature struct{ Labels, Params []string }
+type Signature struct {
+	Labels []string `json:"labels"`
+	Params []string `json:"params"`
+}
 type MemberSelection struct {
-	Kind swiftinterface.DeclKind
-	Name string
+	Kind swiftinterface.DeclKind `json:"kind"`
+	Name string                  `json:"name"`
 }
 
 // A Binding is one declaration the generator emitted a call for.
@@ -115,13 +119,13 @@ type PropertyBinding struct {
 
 // A Refusal is one declaration the generator emitted nothing for.
 type Refusal struct {
-	Index    int
-	Identity string
+	Index    int    `json:"index"`
+	Identity string `json:"identity"`
 	// Name is the declaration's base name, or a placeholder when it has
 	// none.
-	Name string
+	Name string `json:"name"`
 	// Reason says why nothing was emitted.
-	Reason string
+	Reason string `json:"reason"`
 }
 
 // A Result is what [Generator.Generate] produced.
@@ -138,8 +142,8 @@ type Result struct {
 }
 
 type AcceptedDeclaration struct {
-	Index    int
-	Identity string
+	Index    int    `json:"index"`
+	Identity string `json:"identity"`
 }
 
 type declView struct {
@@ -279,6 +283,16 @@ func (g *Generator) Generate() (*Result, error) {
 	if err := validateAccounting(len(g.Decls), res); err != nil {
 		return nil, err
 	}
+	report, err := json.MarshalIndent(struct {
+		Module   string                `json:"module"`
+		Total    int                   `json:"total"`
+		Accepted []AcceptedDeclaration `json:"accepted"`
+		Refused  []Refusal             `json:"refused"`
+	}{g.Module, len(g.Decls), res.Accepted, res.Refused}, "", "  ")
+	if err != nil {
+		return nil, fmt.Errorf("marshal conformance report: %w", err)
+	}
+	res.Files["conformance.json"] = append(report, '\n')
 
 	src, err := g.emitPackage(pkg, res)
 	if err != nil {
@@ -612,21 +626,47 @@ func (g *Generator) receiverBindings() []ReceiverBinding {
 }
 
 func declIdentity(d *swiftinterface.Decl) string {
-	var b strings.Builder
 	parent := d.ParentType
 	if d.Scope == swiftinterface.ScopeExtension {
-		parent = d.ExtensionModule + "::" + d.ExtensionNominal
+		parent = d.ExtensionNominal
 	}
-	fmt.Fprintf(&b, "%s:%s:%s:%s:%s", d.Module, d.Scope, parent, d.Kind, d.Name)
+	prefix := d.Module + "." + parent + "."
+	switch d.Kind {
+	case swiftinterface.KindInit:
+		parts := make([]string, len(d.Params))
+		for i, p := range d.Params {
+			label := p.Label
+			if label == "" {
+				label = "_"
+			}
+			parts[i] = label + ": " + p.Type
+		}
+		return prefix + "init(" + strings.Join(parts, ", ") + ")"
+	case swiftinterface.KindVar:
+		accessor := "getter"
+		if len(d.Accessors) > 0 {
+			parts := make([]string, len(d.Accessors))
+			for i, a := range d.Accessors {
+				if a == "get" {
+					parts[i] = "getter"
+				} else if a == "set" {
+					parts[i] = "setter"
+				} else {
+					parts[i] = a
+				}
+			}
+			accessor = strings.Join(parts, ",")
+		}
+		return prefix + d.Name + "." + accessor
+	}
+	var b strings.Builder
+	fmt.Fprintf(&b, "%s%s", prefix, d.Name)
 	for _, p := range d.Params {
 		fmt.Fprintf(&b, ":%s=%s#%t", p.Label, p.Type, p.InOut)
 	}
 	for _, r := range d.Results {
 		fmt.Fprintf(&b, "->%s", r)
 	}
-	b.WriteString("{")
-	b.WriteString(strings.Join(d.Accessors, ","))
-	b.WriteString("}")
 	return b.String()
 }
 
