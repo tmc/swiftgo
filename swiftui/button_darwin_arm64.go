@@ -12,12 +12,23 @@ import (
 	"github.com/tmc/swiftgo/swiftstring"
 )
 
+// swiftgoButtonMetadata is the heap metadata for a Button's closure context.
+// It matches swift.full_boxmetadata, the record swiftc emits ahead of every
+// closure context it allocates:
+//
+//	{ destroy, valueWitnesses, kind, offsetToFirstCapture, captureDescriptor }
+//
+// buttonContextISA points at kind, sixteen bytes in, which is the address
+// swift_allocObject takes; the two header words sit behind it. A compiled box
+// leaves valueWitnesses null too, and carries a capture descriptor naming the
+// types it captures. This context captures nothing Swift can name -- the Go
+// action is held in a Go map keyed by the context address -- so it has none.
 type swiftgoButtonMetadata struct {
 	destroy      uintptr
-	pad          uint64
+	valueWitness uintptr
 	kind         uint64
 	firstCapture uint32
-	pad2         uint32
+	pad          uint32
 	reflection   uintptr
 }
 
@@ -37,10 +48,9 @@ func initButton() {
 	buttonContextDestroyTrampolineAddr = **(**uintptr)(unsafe.Pointer(&fnDestroy))
 	buttonContextMetadata = swiftgoButtonMetadata{
 		destroy:      buttonContextDestroyTrampolineAddr,
-		pad:          0,
-		kind:         0x400,
+		valueWitness: 0,
+		kind:         0x400, // MetadataKind.heapLocalVariable
 		firstCapture: 16,
-		pad2:         0,
 		reflection:   0,
 	}
 	fnAction := buttonActionTrampoline
