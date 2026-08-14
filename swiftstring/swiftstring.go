@@ -92,11 +92,6 @@ func (s String) Release() error {
 	return largeRelease(s)
 }
 
-// Valid UTF-8 check helper for Go string input.
-func ValidateUTF8(b []byte) bool {
-	return utf8.Valid(b)
-}
-
 // GoString copies the UTF-8 text of a Swift String into Go memory. The copy
 // is independent of the Swift value, so it stays valid after [String.Release].
 //

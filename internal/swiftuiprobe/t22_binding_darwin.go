@@ -74,12 +74,12 @@ func t22ContextFill(object, payload uintptr) {
 	words[4] = payload
 }
 
-func t22SetDealloc(fn uintptr)      { t22DeallocFn = fn }
-func t22StoreCell(v int64)          { t22CellVal = v }
-func t22Cell() int64                { return t22CellVal }
-func t22WrongCell() int64           { return t22WrongCellVal }
-func t22CellAddress() uintptr       { return uintptr(unsafe.Pointer(&t22CellVal)) }
-func t22WrongCellAddress() uintptr  { return uintptr(unsafe.Pointer(&t22WrongCellVal)) }
-func t22GetAddress() uintptr        { initT22(); return t22GetCb }
-func t22DirectGetAddress() uintptr  { initT22(); return t22DirectGetCb }
-func t22SetAddress() uintptr        { initT22(); return t22SetCb }
+func t22SetDealloc(fn uintptr)     { t22DeallocFn = fn }
+func t22StoreCell(v int64)         { t22CellVal = v }
+func t22Cell() int64               { return t22CellVal }
+func t22WrongCell() int64          { return t22WrongCellVal }
+func t22CellAddress() uintptr      { return uintptr(unsafe.Pointer(&t22CellVal)) }
+func t22WrongCellAddress() uintptr { return uintptr(unsafe.Pointer(&t22WrongCellVal)) }
+func t22GetAddress() uintptr       { initT22(); return t22GetCb }
+func t22DirectGetAddress() uintptr { initT22(); return t22DirectGetCb }
+func t22SetAddress() uintptr       { initT22(); return t22SetCb }

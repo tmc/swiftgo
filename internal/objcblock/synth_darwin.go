@@ -33,16 +33,16 @@ type sgDescriptor struct {
 var (
 	libSystem uintptr
 
-	callocFn               func(count, size uintptr) uintptr
-	freeFn                 func(ptr uintptr)
-	blockCopyFn            func(ptr uintptr) uintptr
-	blockReleaseFn         func(ptr uintptr)
-	pthreadSelfFn          func() uintptr
-	pthreadCreateFn        func(thread *uintptr, attr uintptr, startRoutine uintptr, arg uintptr) int32
-	pthreadJoinFn          func(thread uintptr, retval *uintptr) int32
-	nsConcreteMallocBlock  uintptr
-	signatureCString       uintptr
-	globalDesc             sgDescriptor
+	callocFn              func(count, size uintptr) uintptr
+	freeFn                func(ptr uintptr)
+	blockCopyFn           func(ptr uintptr) uintptr
+	blockReleaseFn        func(ptr uintptr)
+	pthreadSelfFn         func() uintptr
+	pthreadCreateFn       func(thread *uintptr, attr uintptr, startRoutine uintptr, arg uintptr) int32
+	pthreadJoinFn         func(thread uintptr, retval *uintptr) int32
+	nsConcreteMallocBlock uintptr
+	signatureCString      uintptr
+	globalDesc            sgDescriptor
 )
 
 func init() {

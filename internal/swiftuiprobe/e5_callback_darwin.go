@@ -9,24 +9,24 @@ import (
 )
 
 var (
-	e5Cb          uintptr
-	e5CtxCb       uintptr
-	e5GenCb       uintptr
-	e5BadGenCb    uintptr
-	e5AnyCb       uintptr
-	e5BadAnyCb    uintptr
-	t1TupleCb     uintptr
-	t1SwapCb      uintptr
-	t1ThreeCb     uintptr
-	t1TenCb       uintptr
-	t7CondCb      uintptr
-	t10BtnCb      uintptr
-	t10BadBtnCb   uintptr
-	t17FirstCb    uintptr
-	t17SecondCb   uintptr
-	t17CrossCb    uintptr
+	e5Cb        uintptr
+	e5CtxCb     uintptr
+	e5GenCb     uintptr
+	e5BadGenCb  uintptr
+	e5AnyCb     uintptr
+	e5BadAnyCb  uintptr
+	t1TupleCb   uintptr
+	t1SwapCb    uintptr
+	t1ThreeCb   uintptr
+	t1TenCb     uintptr
+	t7CondCb    uintptr
+	t10BtnCb    uintptr
+	t10BadBtnCb uintptr
+	t17FirstCb  uintptr
+	t17SecondCb uintptr
+	t17CrossCb  uintptr
 
-	t10SentinelVal   uintptr
+	t10SentinelVal       uintptr
 	t17FirstSentinelVal  uintptr
 	t17SecondSentinelVal uintptr
 )
@@ -117,35 +117,35 @@ func t1TenTrampoline()
 func t7CondTrampoline()
 
 var (
-	e5GenTrampolineAddr     uintptr
-	e5BadGenTrampolineAddr  uintptr
-	e5AnyTrampolineAddr     uintptr
-	e5BadAnyTrampolineAddr  uintptr
-	t1TupleTrampolineAddr   uintptr
-	t1SwapTrampolineAddr    uintptr
-	t1ThreeTrampolineAddr   uintptr
-	t1TenTrampolineAddr     uintptr
-	t7CondTrampolineAddr    uintptr
+	e5GenTrampolineAddr    uintptr
+	e5BadGenTrampolineAddr uintptr
+	e5AnyTrampolineAddr    uintptr
+	e5BadAnyTrampolineAddr uintptr
+	t1TupleTrampolineAddr  uintptr
+	t1SwapTrampolineAddr   uintptr
+	t1ThreeTrampolineAddr  uintptr
+	t1TenTrampolineAddr    uintptr
+	t7CondTrampolineAddr   uintptr
 )
 
-func e5CallbackAddress() uintptr { initE5Callbacks(); return e5Cb }
-func e5ContextCallbackAddress() uintptr { initE5Callbacks(); return e5CtxCb }
-func e5GenericCallbackAddress() uintptr { initE5Callbacks(); return e5GenTrampolineAddr }
-func e5BadGenericCallbackAddress() uintptr { initE5Callbacks(); return e5BadGenTrampolineAddr }
-func e5AnyViewCallbackAddress() uintptr { initE5Callbacks(); return e5AnyTrampolineAddr }
-func e5BadAnyViewCallbackAddress() uintptr { initE5Callbacks(); return e5BadAnyTrampolineAddr }
-func t1TupleViewCallbackAddress() uintptr { initE5Callbacks(); return t1TupleTrampolineAddr }
+func e5CallbackAddress() uintptr                 { initE5Callbacks(); return e5Cb }
+func e5ContextCallbackAddress() uintptr          { initE5Callbacks(); return e5CtxCb }
+func e5GenericCallbackAddress() uintptr          { initE5Callbacks(); return e5GenTrampolineAddr }
+func e5BadGenericCallbackAddress() uintptr       { initE5Callbacks(); return e5BadGenTrampolineAddr }
+func e5AnyViewCallbackAddress() uintptr          { initE5Callbacks(); return e5AnyTrampolineAddr }
+func e5BadAnyViewCallbackAddress() uintptr       { initE5Callbacks(); return e5BadAnyTrampolineAddr }
+func t1TupleViewCallbackAddress() uintptr        { initE5Callbacks(); return t1TupleTrampolineAddr }
 func t1SwappedTupleViewCallbackAddress() uintptr { initE5Callbacks(); return t1SwapTrampolineAddr }
-func t1ThreeTupleViewCallbackAddress() uintptr { initE5Callbacks(); return t1ThreeTrampolineAddr }
-func t1TenTupleViewCallbackAddress() uintptr { initE5Callbacks(); return t1TenTrampolineAddr }
-func t7ConditionalCallbackAddress() uintptr { initE5Callbacks(); return t7CondTrampolineAddr }
-func t10ButtonCallbackAddress() uintptr { initE5Callbacks(); return t10BtnCb }
-func t10BadButtonCallbackAddress() uintptr { initE5Callbacks(); return t10BadBtnCb }
-func t10ResetSentinel() { t10SentinelVal = 0 }
-func t10Sentinel() uintptr { return t10SentinelVal }
-func t17FirstCallbackAddress() uintptr { initE5Callbacks(); return t17FirstCb }
-func t17SecondCallbackAddress() uintptr { initE5Callbacks(); return t17SecondCb }
-func t17SecondCrossCallbackAddress() uintptr { initE5Callbacks(); return t17CrossCb }
-func t17ResetSentinels() { t17FirstSentinelVal = 0; t17SecondSentinelVal = 0 }
-func t17FirstSentinel() uintptr { return t17FirstSentinelVal }
-func t17SecondSentinel() uintptr { return t17SecondSentinelVal }
+func t1ThreeTupleViewCallbackAddress() uintptr   { initE5Callbacks(); return t1ThreeTrampolineAddr }
+func t1TenTupleViewCallbackAddress() uintptr     { initE5Callbacks(); return t1TenTrampolineAddr }
+func t7ConditionalCallbackAddress() uintptr      { initE5Callbacks(); return t7CondTrampolineAddr }
+func t10ButtonCallbackAddress() uintptr          { initE5Callbacks(); return t10BtnCb }
+func t10BadButtonCallbackAddress() uintptr       { initE5Callbacks(); return t10BadBtnCb }
+func t10ResetSentinel()                          { t10SentinelVal = 0 }
+func t10Sentinel() uintptr                       { return t10SentinelVal }
+func t17FirstCallbackAddress() uintptr           { initE5Callbacks(); return t17FirstCb }
+func t17SecondCallbackAddress() uintptr          { initE5Callbacks(); return t17SecondCb }
+func t17SecondCrossCallbackAddress() uintptr     { initE5Callbacks(); return t17CrossCb }
+func t17ResetSentinels()                         { t17FirstSentinelVal = 0; t17SecondSentinelVal = 0 }
+func t17FirstSentinel() uintptr                  { return t17FirstSentinelVal }
+func t17SecondSentinel() uintptr                 { return t17SecondSentinelVal }

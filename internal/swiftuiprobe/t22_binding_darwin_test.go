@@ -18,9 +18,9 @@ import (
 )
 
 const (
-	t22BindingInit      = "$s7SwiftUI7BindingV3get3setACyxGxyc_yxctcfC"
-	t22WrappedValueGet  = "$s7SwiftUI7BindingV12wrappedValuexvg"
-	t22WrappedValueSet  = "$s7SwiftUI7BindingV12wrappedValuexvs"
+	t22BindingInit       = "$s7SwiftUI7BindingV3get3setACyxGxyc_yxctcfC"
+	t22WrappedValueGet   = "$s7SwiftUI7BindingV12wrappedValuexvg"
+	t22WrappedValueSet   = "$s7SwiftUI7BindingV12wrappedValuexvs"
 	t22BindingDescriptor = "$s7SwiftUI7BindingVMn"
 )
 

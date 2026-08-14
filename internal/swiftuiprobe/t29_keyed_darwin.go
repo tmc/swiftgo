@@ -34,11 +34,11 @@ func initT29() {
 	})
 }
 
-func t29SetRetain(fn uintptr) { t29RetainFn = fn }
-func t29ContentAddress() uintptr { initT29(); return t29ContentCb }
-func t29ResetContentCalls() { t29ContentCallsVal = 0 }
-func t29ContentCalls() int64 { return t29ContentCallsVal }
-func t29TableAddress(which int) uintptr { return uintptr(unsafe.Pointer(&t29Tables[which][0])) }
+func t29SetRetain(fn uintptr)                    { t29RetainFn = fn }
+func t29ContentAddress() uintptr                 { initT29(); return t29ContentCb }
+func t29ResetContentCalls()                      { t29ContentCallsVal = 0 }
+func t29ContentCalls() int64                     { return t29ContentCallsVal }
+func t29TableAddress(which int) uintptr          { return uintptr(unsafe.Pointer(&t29Tables[which][0])) }
 func t29SetTable(which, index int, view uintptr) { t29Tables[which][index] = view }
 func t29SelfKeyPathPattern() uintptr {
 	buf := make([]byte, 64)
