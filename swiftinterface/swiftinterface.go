@@ -98,6 +98,10 @@ type Param struct {
 	InOut bool
 }
 
+// CanonicalTypeSpelling normalizes Swift's module separator to the spelling
+// used by the generator. It preserves generic and tuple structure.
+func CanonicalTypeSpelling(typ string) string { return strings.ReplaceAll(typ, "::", ".") }
+
 type Decl struct {
 	Module     string
 	ParentType string
@@ -398,6 +402,12 @@ func Parse(r io.Reader, module string) ([]Decl, error) {
 					}
 				}
 			}
+		}
+		for i := range d.Params {
+			d.Params[i].Type = CanonicalTypeSpelling(d.Params[i].Type)
+		}
+		for i := range d.Results {
+			d.Results[i] = CanonicalTypeSpelling(d.Results[i])
 		}
 
 		// A generic signature means type parameters on the declaration

@@ -66,18 +66,7 @@ func buildFixture(dir string) error {
 	if out, err := cmd.CombinedOutput(); err != nil {
 		return fmt.Errorf("swiftc: %w\n%s", err, out)
 	}
-	// Swift 6.4 prints module-qualified types with C++-style separators when
-	// emitting a Swift 5 interface. The parser consumes the spelling used by
-	// older Swift compilers.
-	ifaceData, err := os.ReadFile(iface)
-	if err != nil {
-		return fmt.Errorf("read interface: %w", err)
-	}
-	if err := os.WriteFile(iface, []byte(strings.ReplaceAll(string(ifaceData), "::", ".")), 0o644); err != nil {
-		return fmt.Errorf("normalize interface: %w", err)
-	}
-
-	decls, err := swiftinterface.ParseFile(iface)
+	decls, err := swiftinterface.ParseModuleFile(iface, "swiftfixture")
 	if err != nil {
 		return fmt.Errorf("parse interface: %w", err)
 	}

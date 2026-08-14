@@ -24,6 +24,16 @@ func TestParseModuleFileResolvesExtension(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	if len(decls) != 2 || !decls[1].ExtensionResolved { t.Fatalf("decls = %+v", decls) }
 }
+
+func TestCanonicalTypeSpelling(t *testing.T) {
+	for _, tt := range []struct{ in, want string }{
+		{"Swift::Int", "Swift.Int"}, {"Swift::Bool", "Swift.Bool"},
+		{"Swift::Array<Swift::Int>", "Swift.Array<Swift.Int>"},
+		{"Swift.Int", "Swift.Int"}, {"Int", "Int"},
+	} {
+		if got := CanonicalTypeSpelling(tt.in); got != tt.want { t.Errorf("CanonicalTypeSpelling(%q) = %q, want %q", tt.in, got, tt.want) }
+	}
+}
 extension Other::Box {
   public init(_ value: Swift.Int)
 }
