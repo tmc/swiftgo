@@ -1,6 +1,6 @@
 # swiftgo completion roadmap
 
-Status: living roadmap. Reviewed 2026-08-13 at `20e49eb`. [PROVED: `git
+Status: living roadmap. Reviewed 2026-08-13 at `c82ed67`. [PROVED: `git
 rev-parse HEAD` and `git log -1 --oneline`]
 
 This document answers two questions: what “complete” means, and what work is
@@ -84,8 +84,8 @@ probed against host-26.6.1 runtime images. [READ:
 | --- | --- | --- |
 | S0 lifetime discriminator | COMPLETE | `46fe7c7`; five production-topology arms pass 20/20, including a true unhosted target view and 200 turns after visible-host close. Exact ordered markers and the missing-marker mutation pass. A nested outer pump survives, narrowing the historical crash to the old test-exit shutdown path. [READ: `docs/specs/s0-lifetime-discriminator-2026-08-13.md:84-110`] |
 | S1 deferred teardown redesign | WITHDRAWN | S0 did not establish the hazard that would justify this redesign. Production and oracle builds now share eager `Close`. [READ: `swiftui/host_darwin_arm64.go:409-433`; `swiftui/swiftui_darwin_arm64.go:545-554`; INFERRED: redesign verdict] |
-| S2 lifetime/thread contract | PARTIAL | Package documentation states the main-thread and non-escaping view boundary. Audit the full wrong-thread, cross-App, post-Run, callback-reentry, and double-close matrix before release. [READ: `swiftui/doc.go:1-6`; INFERRED: remaining gate] |
-| S3 23-operation gate | PARTIAL | The last recorded tagged suite passed and includes the generated inventory. A machine-readable execution manifest must still prove that every named oracle and mutation ran. [READ: `docs/specs/completion-audit-2026-08-13.md:21-36`; INFERRED: stronger gate] |
+| S2 lifetime/thread contract | COMPLETE | `f8ba0ff` and `37a7948`; wrong-thread Run, non-recursive callback entry, cross-App ownership, double-close, closed-object, and post-Run misuse all have focused oracle coverage. Both new ownership guards went RED when mutated on disk. [READ: `docs/specs/s2-lifecycle-2026-08-13.md`] |
+| S3 23-operation gate | COMPLETE | `c82ed67`; the opt-in tagged execution gate read back 23/23 oracle and 23/23 mutation passes in a machine-readable report. [READ: `docs/specs/s3-execution-2026-08-13.md`] |
 | S4 example | PARTIAL | The last recorded tagged counter test passed. Wrong-reset/no-stop mutations and the selected-OS physical session remain. [READ: `docs/specs/completion-audit-2026-08-13.md:25`; `docs/specs/completion-2026-08-13.md:310`; INFERRED: remaining gate] |
 | S5 compatibility set | TODO | Evidence exists for macOS 26.6.1 only. Select `K` versions and pass the same 23-operation gate on all `K`. [READ: `docs/specs/completion-audit-2026-08-13.md:44`; INFERRED: compatibility gate] |
 
@@ -130,6 +130,7 @@ go test -count=1 -tags swiftuioracle ./swiftui/
 go test -count=1 -tags swiftuioracle ./example/swiftuicounter
 # G0 current census command: see docs/specs/g0-census-2026-08-13.md
 # G5 U1a external-module command: see docs/specs/g5-mlx-u1a-2026-08-13.md
+# S3 execution readback: see docs/specs/s3-execution-2026-08-13.md
 ```
 
 No release is claimed while either commented placeholder remains.
