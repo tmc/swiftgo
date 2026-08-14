@@ -1,6 +1,6 @@
 # swiftgo completion roadmap
 
-Status: living roadmap. Reviewed 2026-08-13 at `d6496d9`. [PROVED: `git
+Status: living roadmap. Reviewed 2026-08-13 at `bb1119d`. [PROVED: `git
 rev-parse HEAD` and `git log -1 --oneline`]
 
 This document answers two questions: what “complete” means, and what work is
@@ -50,7 +50,7 @@ not move ABI policy out of `swiftgo`.
 | --- | --- |
 | Generator | G0, G3, the selected-user decision, every milestone required by that user, and G5 are green; every fixture declaration is either bound or refused with a non-empty stable reason; every binding has a Swift differential and a mutation that makes it fail; current CryptoKit and CoreML censuses are published even when the bound count is zero. [INFERRED: v1 acceptance contract] |
 | SwiftUI | The 23-operation inventory and its tagged oracles/mutations execute; the counter example passes; production and oracle builds share one lifetime policy; the documented threading/lifetime matrix is tested; the selected macOS compatibility set is green. [INFERRED: v1 acceptance contract] |
-| Repository | The release commands below pass in one recorded run, the `swiftstring` ownership measurement is deterministic, and the documentation points to this file as the only current roadmap. [INFERRED: release contract] |
+| Repository | All locally executable release commands pass in one recorded run and the `swiftstring` ownership measurement is deterministic; full release remains blocked by S5's external physical/version evidence. [READ: `docs/specs/final-audit-2026-08-13.md`; INFERRED: release contract] |
 
 Do not publish one combined “percent complete.” Generator declaration coverage,
 milestone gates, SwiftUI operations, and OS compatibility have different
