@@ -361,12 +361,18 @@ func validateAccounting(total int, res *Result) error {
 	}
 	seen := make([]bool, total)
 	for _, a := range res.Accepted {
+		if a.Identity == "" {
+			return fmt.Errorf("declaration accounting: accepted index %d has no identity", a.Index)
+		}
 		if a.Index < 0 || a.Index >= total || seen[a.Index] {
 			return fmt.Errorf("declaration accounting: invalid or duplicate accepted index %d", a.Index)
 		}
 		seen[a.Index] = true
 	}
 	for _, r := range res.Refused {
+		if r.Identity == "" || r.Name == "" || strings.TrimSpace(r.Reason) == "" {
+			return fmt.Errorf("declaration accounting: refused index %d has unnamed refusal", r.Index)
+		}
 		if r.Index < 0 || r.Index >= total || seen[r.Index] {
 			return fmt.Errorf("declaration accounting: invalid or duplicate refused index %d", r.Index)
 		}

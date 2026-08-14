@@ -467,6 +467,20 @@ func TestValidateAccountingRejectsDuplicateCredit(t *testing.T) {
 	}
 }
 
+func TestValidateAccountingRejectsUnnamedRefusal(t *testing.T) {
+	res := &Result{Refused: []Refusal{{Index: 0, Identity: "Demo.f", Name: "f"}}}
+	if err := validateAccounting(1, res); err == nil {
+		t.Fatal("refusal with an empty reason was accepted")
+	}
+}
+
+func TestValidateAccountingRejectsMissingDeclaration(t *testing.T) {
+	res := &Result{Accepted: []AcceptedDeclaration{{Index: 0, Identity: "Demo.f"}}}
+	if err := validateAccounting(2, res); err == nil {
+		t.Fatal("census with a missing declaration was accepted")
+	}
+}
+
 func TestSelectedReceiverRejectsDuplicateMember(t *testing.T) {
 	init := swiftinterface.Decl{Module: "Demo", ParentType: "Box", ScopeName: "Box", Scope: swiftinterface.ScopeExtension, Kind: swiftinterface.KindInit, Params: []swiftinterface.Param{{Type: "Swift.Int"}}, ExtensionResolved: true, ExtensionModule: "Demo", ExtensionNominal: "Box"}
 	size := swiftinterface.Decl{Module: "Demo", ParentType: "Box", ScopeName: "Box", Scope: swiftinterface.ScopeType, ParentKind: swiftinterface.KindClass, ParentFinal: true, Kind: swiftinterface.KindVar, Name: "size", Results: []string{"Swift.Int"}, Accessors: []string{"get"}}
