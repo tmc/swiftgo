@@ -139,21 +139,60 @@ func activate() {
 	msgSend(app, sel("activateIgnoringOtherApps:"), uintptr(1))
 }
 
+// NSSize/NSRect are structs, not scalars: objc_msgSend for a selector that
+// takes one of these (setContentSize:, setContentMinSize:) must be
+// registered with the matching Go struct type so purego marshals it through
+// the ABI's struct-passing convention. Calling such a selector through the
+// generic msgSend helper with separate float64 args does not do that; it
+// corrupts the argument and was observed shrinking the window to ~0 width
+// instead of growing it to 420x420.
+type nsSize struct{ W, H float64 }
+
+var (
+	setContentSizeFn    func(target, selector uintptr, size nsSize)
+	setContentMinSizeFn func(target, selector uintptr, size nsSize)
+)
+
+func registerSizeFuncs() {
+	if setContentSizeFn != nil {
+		return
+	}
+	purego.RegisterLibFunc(&setContentSizeFn, libObjC, "objc_msgSend")
+	purego.RegisterLibFunc(&setContentMinSizeFn, libObjC, "objc_msgSend")
+}
+
 func sizeWindow() {
+	registerSizeFuncs()
 	app := msgSend(getClass("NSApplication"), sel("sharedApplication"))
 	windows := msgSend(app, sel("windows"))
 	count := msgSend(windows, sel("count"))
-	for i := uintptr(0); i < count; i++ {
-		win := msgSend(windows, sel("objectAtIndex:"), i)
+	for i := range int(count) {
+		win := msgSend(windows, sel("objectAtIndex:"), uintptr(i))
 		contentView := msgSend(win, sel("contentView"))
-		if contentView != 0 {
-			msgSend(contentView, sel("setFrame:"), float64(0), float64(0), float64(420), float64(420))
-			msgSend(win, sel("setContentSize:"), float64(420), float64(420))
-			msgSend(contentView, sel("layoutSubtreeIfNeeded"))
-			msgSend(contentView, sel("displayIfNeeded"))
+		if contentView == 0 {
+			continue
+		}
+		// Set the minimum before the target size: NSHostingView reports its
+		// own intrinsic content size on layout and otherwise shrinks the
+		// window back down under it.
+		setContentMinSizeFn(win, sel("setContentMinSize:"), nsSize{W: 420, H: 420})
+		setContentSizeFn(win, sel("setContentSize:"), nsSize{W: 420, H: 420})
+		// setContentSize: grows the window downward from its current
+		// (small, auto-fit) top edge, which can push the bottom below the
+		// visible screen. Recenter now that the final size is set.
+		msgSend(win, sel("center"))
+		msgSend(contentView, sel("layoutSubtreeIfNeeded"))
+		msgSend(contentView, sel("displayIfNeeded"))
+		if os.Getenv("SWIFTUICOUNTER_DEBUG_FRAME") == "1" {
+			var frameFn func(target, selector uintptr) nsRect
+			purego.RegisterLibFunc(&frameFn, libObjC, "objc_msgSend")
+			r := frameFn(win, sel("frame"))
+			fmt.Fprintf(os.Stderr, "swiftuicounter: DEBUG post-resize frame=%+v\n", r)
 		}
 	}
 }
+
+type nsRect struct{ X, Y, W, H float64 }
 
 type model struct {
 	app             *swiftui.App
