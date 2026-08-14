@@ -3,7 +3,8 @@
 // Usage:
 //
 //	swiftgo inspect <interface> <Module>
-//	swiftgo gen [-swiftflags list] [-swiftenv list] <interface> <Module> <library> -o <dir>
+//	swiftgo gen [-select path] [-swiftflags list] [-swiftenv list] <interface> <Module> <library> -o <dir>
+//	swiftgo census -config path -o report.json
 //	swiftgo verify <dir>
 //
 // The interface is a .swiftinterface file, the library the dylib or framework
@@ -17,10 +18,8 @@
 package main
 
 import (
-	"encoding/json"
 	"flag"
 	"fmt"
-	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -39,13 +38,15 @@ func main() {
 
 func run(args []string) error {
 	if len(args) == 0 {
-		return fmt.Errorf("usage: swiftgo <inspect|gen|verify> ...")
+		return fmt.Errorf("usage: swiftgo <inspect|gen|census|verify> ...")
 	}
 	switch args[0] {
 	case "inspect":
 		return inspect(args[1:])
 	case "gen":
 		return gen(args[1:])
+	case "census":
+		return census(args[1:])
 	case "verify":
 		return verify(args[1:])
 	default:
@@ -120,17 +121,8 @@ func gen(args []string) error {
 			return fmt.Errorf("read selection: %w", err)
 		}
 		var selection swiftgen.Selection
-		dec := json.NewDecoder(strings.NewReader(string(data)))
-		dec.DisallowUnknownFields()
-		if err := dec.Decode(&selection); err != nil {
+		if err := decodeJSON(data, &selection); err != nil {
 			return fmt.Errorf("decode selection: %w", err)
-		}
-		var extra any
-		if err := dec.Decode(&extra); err != io.EOF {
-			if err == nil {
-				return fmt.Errorf("decode selection: multiple JSON values")
-			}
-			return fmt.Errorf("decode selection: trailing data: %w", err)
 		}
 		g.Selection = &selection
 	}
