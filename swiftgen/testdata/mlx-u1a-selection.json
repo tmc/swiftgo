@@ -1,0 +1,19 @@
+{
+  "module": "MLX",
+  "receivers": [
+    {
+      "kind": "class",
+      "name": "MLXArray",
+      "initializers": [
+        {
+          "labels": [""],
+          "params": ["Swift.Int"]
+        }
+      ],
+      "members": [
+        {"kind": "var", "name": "size"},
+        {"kind": "var", "name": "ndim"}
+      ]
+    }
+  ]
+}
