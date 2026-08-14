@@ -186,19 +186,78 @@ func TestGenerateFixture(t *testing.T) {
 	if got := strings.Join(accepted, ";"); got != wantAccepted {
 		t.Errorf("accepted receiver members = %q\nwant %q", got, wantAccepted)
 	}
+	wantIdentities := []string{
+		"swiftfixture.ResilientPoint.x.getter",
+		"swiftfixture.ResilientPoint.y.getter",
+		"swiftfixture.ResilientPoint.init(x: Swift.Int, y: Swift.Int)",
+		"swiftfixture.ResilientPoint.sum.getter",
+		"swiftfixture.ResilientLargeStruct.a.getter",
+		"swiftfixture.ResilientLargeStruct.b.getter",
+		"swiftfixture.ResilientLargeStruct.c.getter",
+		"swiftfixture.ResilientLargeStruct.d.getter",
+		"swiftfixture.ResilientLargeStruct.e.getter",
+		"swiftfixture.ResilientLargeStruct.init(a: Swift.Int, b: Swift.Int, c: Swift.Int, d: Swift.Int, e: Swift.Int)",
+		"swiftfixture.ResilientLargeStruct.total.getter",
+		"swiftfixture.NonTrivialValue.val.getter",
+		"swiftfixture.NonTrivialValue.init(val: Swift.Int)",
+		"swiftfixture.AccS1.a.getter",
+		"swiftfixture.AccS1.init(a: Swift.Int)",
+		"swiftfixture.AccS1.weighted:=Swift.Int#false->Swift.Int",
+		"swiftfixture.AccS2.a.getter",
+		"swiftfixture.AccS2.b.getter",
+		"swiftfixture.AccS2.init(a: Swift.Int, b: Swift.Int)",
+		"swiftfixture.AccS3.a.getter",
+		"swiftfixture.AccS3.b.getter",
+		"swiftfixture.AccS3.c.getter",
+		"swiftfixture.AccS3.init(a: Swift.Int, b: Swift.Int, c: Swift.Int)",
+		"swiftfixture.AccS4.a.getter",
+		"swiftfixture.AccS4.b.getter",
+		"swiftfixture.AccS4.c.getter",
+		"swiftfixture.AccS4.d.getter",
+		"swiftfixture.AccS4.init(a: Swift.Int, b: Swift.Int, c: Swift.Int, d: Swift.Int)",
+		"swiftfixture.AccS5.a.getter",
+		"swiftfixture.AccS5.b.getter",
+		"swiftfixture.AccS5.c.getter",
+		"swiftfixture.AccS5.d.getter",
+		"swiftfixture.AccS5.e.getter",
+		"swiftfixture.AccS5.init(a: Swift.Int, b: Swift.Int, c: Swift.Int, d: Swift.Int, e: Swift.Int)",
+		"swiftfixture.AccS5.weighted:=Swift.Int#false->Swift.Int",
+		"swiftfixture.AccComputed.base.getter",
+		"swiftfixture.AccComputed.v.getter,setter",
+		"swiftfixture.AccComputed.init(base: Swift.Int)",
+		"swiftfixture.AccClass.sealed.getter",
+		"swiftfixture.AccClass.init(open: Swift.Int, sealed: Swift.Int)",
+		"swiftfixture.AccCoro.storage.getter",
+		"swiftfixture.AccCoro.init(storage: Swift.Int)",
+		"swiftfixture.SwiftwitnessyNonConformer.base.getter",
+		"swiftfixture.SwiftwitnessyNonConformer.init(base: Swift.Int)",
+		"swiftfixture..add:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+		"swiftfixture..getDestroyCount->Swift.Int",
+		"swiftfixture..returnDouble:=Swift.Double#false:=Swift.Double#false->Swift.Double",
+		"swiftfixture..swiftarrayxLiveTrackers->Swift.Int",
+		"swiftfixture..abiReturnDouble:=Swift.Double#false:=Swift.Double#false->Swift.Double",
+		"swiftfixture..abiSumTenDoubles:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false->Swift.Double",
+		"swiftfixture..swiftgenxNoArgs->Swift.Int",
+		"swiftfixture..swiftgenxAdd:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+		"swiftfixture..swiftgenxNegate:=Swift.Int#false->Swift.Int",
+		"swiftfixture..swiftgenxIsPositive:=Swift.Int#false->Swift.Bool",
+		"swiftfixture..swiftgenxSelect:=Swift.Int#false:flag=Swift.Bool#false->Swift.Int",
+		"swiftfixture..swiftgenxBools:=Swift.Bool#false:=Swift.Bool#false->Swift.Bool",
+		"swiftfixture..swiftgenxSevenInts:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+		"swiftfixture..swiftaccxClassDeinitCount->Swift.Int",
+	}
+	var gotIdentities []string
+	for _, accepted := range res.Accepted {
+		gotIdentities = append(gotIdentities, accepted.Identity)
+	}
+	if strings.Join(gotIdentities, "\n") != strings.Join(wantIdentities, "\n") {
+		t.Errorf("accepted identities =\n%s\nwant =\n%s", strings.Join(gotIdentities, "\n"), strings.Join(wantIdentities, "\n"))
+	}
 	if !strings.Contains(strings.Join(receivers, ","), "AccS1") || !strings.Contains(strings.Join(receivers, ","), "AccS5") {
 		t.Errorf("receivers %v, want AccS1 and AccS5", receivers)
 	}
-	receiverDecls := 0
-	for _, receiver := range res.Receivers {
-		for _, d := range fixtureDecls {
-			if d.ParentType == receiver.TypeName && d.Scope == swiftinterface.ScopeType && receiverDeclAccepted(receiver, &d) {
-				receiverDecls++
-			}
-		}
-	}
-	if len(res.Bound)+len(res.Refused)+receiverDecls != len(fixtureDecls) {
-		t.Errorf("fixture census lost declarations: %d bound + %d refused + %d receiver declarations, want %d", len(res.Bound), len(res.Refused), receiverDecls, len(fixtureDecls))
+	if len(res.Accepted)+len(res.Refused) != len(fixtureDecls) {
+		t.Errorf("fixture census lost declarations: %d accepted + %d refused, want %d", len(res.Accepted), len(res.Refused), len(fixtureDecls))
 	}
 	for _, b := range res.Bound {
 		if !strings.HasPrefix(b.Symbol, "$s12swiftfixture") {
