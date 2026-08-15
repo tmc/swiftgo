@@ -1,6 +1,6 @@
 {
   "module": "swiftfixture",
-  "total": 276,
+  "total": 278,
   "declarations": [
     {
       "index": 0,
@@ -236,8 +236,7 @@
     {
       "index": 42,
       "identity": "swiftfixture..processSIMD:=Swift.SIMD4\u003cSwift.Float\u003e#false-\u003eSwift.SIMD4\u003cSwift.Float\u003e",
-      "verdict": "refused",
-      "reason": "unsupported-type: float or vector argument beyond scalar Double and Float is unmeasured"
+      "verdict": "accepted"
     },
     {
       "index": 43,
@@ -395,8 +394,7 @@
     {
       "index": 70,
       "identity": "swiftfixture..abiScaleSIMD4:=Swift.SIMD4\u003cSwift.Float\u003e#false-\u003eSwift.SIMD4\u003cSwift.Float\u003e",
-      "verdict": "refused",
-      "reason": "unsupported-type: float or vector argument beyond scalar Double and Float is unmeasured"
+      "verdict": "accepted"
     },
     {
       "index": 71,
@@ -1501,14 +1499,13 @@
     {
       "index": 264,
       "identity": "swiftfixture..g1mxScaleVector:=Swift.SIMD4\u003cSwift.Float\u003e#false-\u003eSwift.SIMD4\u003cSwift.Float\u003e",
-      "verdict": "refused",
-      "reason": "unsupported-type: float or vector argument beyond scalar Double and Float is unmeasured"
+      "verdict": "accepted"
     },
     {
       "index": 265,
       "identity": "swiftfixture..g1mxVectorWidths:=Swift.SIMD4\u003cSwift.Float\u003e#false:=Swift.SIMD4\u003cSwift.Double\u003e#false-\u003eSwift.Double",
       "verdict": "refused",
-      "reason": "unsupported-type: float or vector argument beyond scalar Double and Float is unmeasured"
+      "reason": "unsupported-type: vector argument Swift.SIMD4\u003cSwift.Double\u003e has no measured register lowering; only SIMD4\u003cFloat\u003e is measured"
     },
     {
       "index": 266,
@@ -1566,6 +1563,16 @@
       "identity": "swiftfixture.G1mHolder.scale:=swiftfixture.AccF2#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "receiver method is ambiguous or unsupported"
+    },
+    {
+      "index": 276,
+      "identity": "swiftfixture..b2vxMixVector:=Swift.Double#false:=Swift.SIMD4\u003cSwift.Float\u003e#false:=Swift.Double#false-\u003eSwift.Double",
+      "verdict": "accepted"
+    },
+    {
+      "index": 277,
+      "identity": "swiftfixture..b2vxScaleWithBias:=Swift.Double#false:=Swift.SIMD4\u003cSwift.Float\u003e#false-\u003eSwift.SIMD4\u003cSwift.Float\u003e",
+      "verdict": "accepted"
     }
   ],
   "reason_histogram": {
@@ -1617,6 +1624,6 @@
     "unsupported-shape: member of extension swiftfixture.SwiftwitnessyBox": 1,
     "unsupported-shape: member of extension swiftfixture.SwiftwitnessyImpl": 1,
     "unsupported-shape: member of extension swiftfixture.SwiftwitnessyShapes": 1,
-    "unsupported-type: float or vector argument beyond scalar Double and Float is unmeasured": 4
+    "unsupported-type: vector argument Swift.SIMD4\u003cSwift.Double\u003e has no measured register lowering; only SIMD4\u003cFloat\u003e is measured": 1
   }
 }

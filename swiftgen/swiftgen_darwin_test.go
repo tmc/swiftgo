@@ -155,11 +155,14 @@ func TestGenerateFixture(t *testing.T) {
 		"AbiNinthInt",
 		"AbiReturnDouble",
 		"AbiReturnFloat",
+		"AbiScaleSIMD4",
 		"AbiSpillIntsWithDoubles",
 		"AbiSumEightInts",
 		"AbiSumTenDoubles",
 		"AbiSumTwelveInts",
 		"Add",
+		"B2vxMixVector",
+		"B2vxScaleWithBias",
 		"B2xMakeQuad",
 		"B2xMakeQuint",
 		"B2xPairSum",
@@ -172,10 +175,12 @@ func TestGenerateFixture(t *testing.T) {
 		"G1mxEchoPair",
 		"G1mxMixedRun",
 		"G1mxPairSumPair",
+		"G1mxScaleVector",
 		"GetDestroyCount",
 		"MakeThreeTuple",
 		"MakeTwoTuple",
 		"MixIntDoubleFloat",
+		"ProcessSIMD",
 		"ReturnDouble",
 		"ReturnFPTuple",
 		"SumEightArgs",
@@ -278,6 +283,7 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture..mixIntDoubleFloat:=Swift.Int#false:=Swift.Double#false:=Swift.Float#false->Swift.Double",
 		"swiftfixture..returnDouble:=Swift.Double#false:=Swift.Double#false->Swift.Double",
 		"swiftfixture..returnFPTuple:=Swift.Double#false:=Swift.Double#false->Swift.Double->Swift.Double",
+		"swiftfixture..processSIMD:=Swift.SIMD4<Swift.Float>#false->Swift.SIMD4<Swift.Float>",
 		"swiftfixture..swiftarrayxLiveTrackers->Swift.Int",
 		"swiftfixture..abiSumEightInts:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int",
 		"swiftfixture..abiSumTwelveInts:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int",
@@ -287,6 +293,7 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture..abiSumTenDoubles:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false->Swift.Double",
 		"swiftfixture..abiMixIntsAndDoubles:=Swift.Int#false:=Swift.Double#false:=Swift.Int#false:=Swift.Float#false:=Swift.Int#false:=Swift.Double#false->Swift.Double",
 		"swiftfixture..abiSpillIntsWithDoubles:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Double#false:=Swift.Double#false->Swift.Double",
+		"swiftfixture..abiScaleSIMD4:=Swift.SIMD4<Swift.Float>#false->Swift.SIMD4<Swift.Float>",
 		"swiftfixture..abiMakeDoublePair:=Swift.Double#false:=Swift.Double#false->Swift.Double->Swift.Double",
 		"swiftfixture..swiftgenxNoArgs->Swift.Int",
 		"swiftfixture..swiftgenxAdd:=Swift.Int#false:=Swift.Int#false->Swift.Int",
@@ -314,9 +321,12 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture..b2xTakeF2:=swiftfixture.AccF2#false->Swift.Int",
 		"swiftfixture..b2xRetF4:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->swiftfixture.AccF4",
 		"swiftfixture..b2xRetF5:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->swiftfixture.AccF5",
+		"swiftfixture..g1mxScaleVector:=Swift.SIMD4<Swift.Float>#false->Swift.SIMD4<Swift.Float>",
 		"swiftfixture..g1mxPairSumPair:=swiftfixture.AccF2#false:=swiftfixture.AccF2#false->Swift.Int",
 		"swiftfixture..g1mxEchoPair:=swiftfixture.AccF2#false->swiftfixture.AccF2",
 		"swiftfixture..g1mxMixedRun:=swiftfixture.AccF2#false:=swiftfixture.AccF2#false:=swiftfixture.AccF4#false->Swift.Int",
+		"swiftfixture..b2vxMixVector:=Swift.Double#false:=Swift.SIMD4<Swift.Float>#false:=Swift.Double#false->Swift.Double",
+		"swiftfixture..b2vxScaleWithBias:=Swift.Double#false:=Swift.SIMD4<Swift.Float>#false->Swift.SIMD4<Swift.Float>",
 	}
 	var gotIdentities []string
 	for _, accepted := range res.Accepted {
@@ -389,8 +399,11 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// tuples and packed stack arguments. These are the aggregate
 		// shapes it leaves refused, each for a measured reason.
 		{"makeResilientLargeStruct", "size is not part of its ABI"},
-		{"processSIMD", "float or vector argument beyond scalar Double and Float"},
-		{"abiScaleSIMD4", "float or vector argument beyond scalar Double and Float"},
+		// B2v admits SIMD4<Float>, the one vector whose 16-byte register
+		// placement is measured. SIMD4<Double> is 32 bytes and needs two
+		// registers, which nothing here measures, so it keeps a refusal
+		// that names the vector rather than the float family.
+		{"g1mxVectorWidths", "has no measured register lowering; only SIMD4<Float> is measured"},
 		// swiftaccxReadComputedV and swiftaccxReadComputedBase were
 		// refused here until G1m: their parameter type shares a word
 		// with the declaration's own name, and the mangler could not
@@ -569,7 +582,15 @@ func TestDifferentialCatchesAWrongBinding(t *testing.T) {
 
 // A mutation rewrites one anchored span of the generated package into a wrong
 // one. The differential must fail for every one of them.
-type mutation struct{ name, old, new string }
+type mutation struct {
+	name, old, new string
+	// then is a second anchored rewrite applied after this one. A mistake
+	// that spans the plan and the code that fills it is not expressible by
+	// either half alone: rewriting one and leaving the other makes the
+	// executor refuse the call, which proves the validation rather than the
+	// lowering.
+	then *mutation
+}
 
 // runMutationTeeth regenerates the fixture package for each mutation, applies
 // it to the generated source, reads the file back from disk, and requires the
@@ -585,11 +606,14 @@ func runMutationTeeth(t *testing.T, mutations []mutation) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !strings.Contains(string(src), m.old) {
-				t.Fatalf("the generated package does not contain %q, so this "+
-					"mutation never applied and proves nothing", m.old)
+			mutated := string(src)
+			for step := &m; step != nil; step = step.then {
+				if !strings.Contains(mutated, step.old) {
+					t.Fatalf("the generated package does not contain %q, so this "+
+						"mutation never applied and proves nothing", step.old)
+				}
+				mutated = strings.Replace(mutated, step.old, step.new, 1)
 			}
-			mutated := strings.Replace(string(src), m.old, m.new, 1)
 			if err := os.WriteFile(path, []byte(mutated), 0o644); err != nil {
 				t.Fatal(err)
 			}
@@ -600,8 +624,10 @@ func runMutationTeeth(t *testing.T, mutations []mutation) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !strings.Contains(string(check), m.new) {
-				t.Fatalf("mutation %q is not in the file on disk", m.new)
+			for step := &m; step != nil; step = step.then {
+				if !strings.Contains(string(check), step.new) {
+					t.Fatalf("mutation %q is not in the file on disk", step.new)
+				}
 			}
 			if ok, out := runDifferential(t, outDir); ok {
 				t.Fatalf("the differential test passed against a mutated binding, "+
@@ -703,6 +729,84 @@ func TestB2AggregateMutationTeeth(t *testing.T) {
 			name: "resilient value classified by size",
 			old:  "\targs = append(args, swiftcall.Int(uintptr(a.value.Pointer())))\n\tresult, err := planSwiftaccxReadS1a.Execute(symSwiftaccxReadS1a",
 			new:  "\targs = append(args, swiftcall.Int(*(*uintptr)(a.value.Pointer())))\n\tresult, err := planSwiftaccxReadS1a.Execute(symSwiftaccxReadS1a",
+		},
+	})
+}
+
+// TestB2vVectorMutationTeeth is roadmap B2v's mutation gate. A vector is the
+// one value that occupies a whole register rather than a word of one, so the
+// mistakes worth catching are placing it in the wrong register of the shared
+// floating-point file, exchanging its halves, and treating it as two words of
+// its size instead of as one vector.
+func TestB2vVectorMutationTeeth(t *testing.T) {
+	runMutationTeeth(t, []mutation{
+		{
+			// b2vxMixVector was measured as d0, q1, d2: the vector
+			// takes one index of the file the scalars fill. Moving
+			// it to v3 leaves the callee reading a register the
+			// caller never wrote.
+			name: "vector argument in the wrong vector register",
+			old: `	Symbol: "$s12swiftfixture13b2vxMixVectoryS2d_s5SIMD4VySfGSdtF",
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindFloat, Width: 8, Align: 8, Reg: 0, Stack: -1},
+		{Kind: swiftcall.KindVector, Width: 16, Align: 16, Reg: 1, Stack: -1},`,
+			new: `	Symbol: "$s12swiftfixture13b2vxMixVectoryS2d_s5SIMD4VySfGSdtF",
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindFloat, Width: 8, Align: 8, Reg: 0, Stack: -1},
+		{Kind: swiftcall.KindVector, Width: 16, Align: 16, Reg: 3, Stack: -1},`,
+		},
+		{
+			// Lanes 0 and 1 live in the low half of the register and
+			// lanes 2 and 3 in the high half. Exchanging the halves
+			// delivers a permutation of the same four numbers, which
+			// is the mistake a sum would hide and a returned vector
+			// does not.
+			name: "vector halves exchanged",
+			old: "\targs = append(args, swiftcall.Vector(uint64(math.Float32bits(b[0]))|uint64(math.Float32bits(b[1]))<<32, uint64(math.Float32bits(b[2]))|uint64(math.Float32bits(b[3]))<<32))\n" +
+				"\tresult, err := planB2vxScaleWithBias.Execute(symB2vxScaleWithBias",
+			new: "\targs = append(args, swiftcall.Vector(uint64(math.Float32bits(b[2]))|uint64(math.Float32bits(b[3]))<<32, uint64(math.Float32bits(b[0]))|uint64(math.Float32bits(b[1]))<<32))\n" +
+				"\tresult, err := planB2vxScaleWithBias.Execute(symB2vxScaleWithBias",
+		},
+		{
+			// Classifying the value by its size makes it two 8-byte
+			// words of the floating-point file, so lanes 2 and 3
+			// arrive in v1 rather than in the high half of v0. The
+			// plan and the argument have to move together: changing
+			// one alone is refused by the executor before the call.
+			name: "vector classified by size as two float words",
+			old: `		{Kind: swiftcall.KindVector, Width: 16, Align: 16, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultVector, Reg: 0},
+}
+
+var planG1mxPairSumPair`,
+			new: `		{Kind: swiftcall.KindFloat, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultVector, Reg: 0},
+}
+
+var planG1mxPairSumPair`,
+			then: &mutation{
+				old: "\targs = append(args, swiftcall.Vector(uint64(math.Float32bits(a[0]))|uint64(math.Float32bits(a[1]))<<32, uint64(math.Float32bits(a[2]))|uint64(math.Float32bits(a[3]))<<32))\n" +
+					"\tresult, err := planG1mxScaleVector.Execute(symG1mxScaleVector",
+				new: "\targs = append(args, swiftcall.Arg{Lo: uintptr(uint64(math.Float32bits(a[0]))|uint64(math.Float32bits(a[1]))<<32), Hi: uintptr(uint64(math.Float32bits(a[2]))|uint64(math.Float32bits(a[3]))<<32), Kind: swiftcall.KindFloat})\n" +
+					"\tresult, err := planG1mxScaleVector.Execute(symG1mxScaleVector",
+			},
+		},
+		{
+			// The whole register is the result. Reading only its low
+			// half leaves lanes 2 and 3 as a copy of lanes 0 and 1.
+			name: "vector result read from the low half only",
+			old: "\tresult, err := planG1mxScaleVector.Execute(symG1mxScaleVector, 0, 0, args)\n" +
+				"\tif err != nil {\n" +
+				"\t\tpanic(fmt.Sprintf(\"swiftfixture: G1mxScaleVector: %v\", err))\n" +
+				"\t}\n" +
+				"\treturn [4]float32{math.Float32frombits(uint32(result.F[0][0])), math.Float32frombits(uint32(uint64(result.F[0][0]) >> 32)), math.Float32frombits(uint32(result.F[0][1])), math.Float32frombits(uint32(uint64(result.F[0][1]) >> 32))}",
+			new: "\tresult, err := planG1mxScaleVector.Execute(symG1mxScaleVector, 0, 0, args)\n" +
+				"\tif err != nil {\n" +
+				"\t\tpanic(fmt.Sprintf(\"swiftfixture: G1mxScaleVector: %v\", err))\n" +
+				"\t}\n" +
+				"\treturn [4]float32{math.Float32frombits(uint32(result.F[0][0])), math.Float32frombits(uint32(uint64(result.F[0][0]) >> 32)), math.Float32frombits(uint32(result.F[0][0])), math.Float32frombits(uint32(uint64(result.F[0][0]) >> 32))}",
 		},
 	})
 }

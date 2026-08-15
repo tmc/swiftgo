@@ -409,6 +409,11 @@ func (g *Generator) Generate() (*Result, error) {
 }
 
 func packageUsesFloat(res *Result) bool {
+	if packageUsesVector(res) {
+		// The vector renderer is written in terms of math, strconv and
+		// strings, the same three the scalar one needs.
+		return true
+	}
 	for _, bind := range res.Bound {
 		if bind.Result == "float64" || bind.Result == "float32" || containsFloat(bind.Params) || containsFloatShape(bind.ParamShapes) {
 			return true
@@ -420,6 +425,22 @@ func packageUsesFloat(res *Result) bool {
 		}
 		for _, property := range receiver.Properties {
 			if property.Type == "float64" {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// packageUsesVector reports whether any binding takes or returns a vector, and
+// so needs the generated vector renderer.
+func packageUsesVector(res *Result) bool {
+	for _, bind := range res.Bound {
+		if bind.ResultShape.kind == shapeVector {
+			return true
+		}
+		for _, s := range bind.ParamShapes {
+			if s.kind == shapeVector {
 				return true
 			}
 		}
@@ -1336,6 +1357,23 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 		b.WriteString("\treturn s\n}\n\n")
 	}
 
+	if packageUsesVector(res) {
+		b.WriteString("// swiftSIMD4Float renders a four-lane float vector the way Swift's print\n")
+		b.WriteString("// does, lane 0 first, so the differential compares the whole register.\n")
+		b.WriteString("func swiftSIMD4Float(v [4]float32) string {\n")
+		b.WriteString("\tparts := make([]string, len(v))\n")
+		b.WriteString("\tfor i, lane := range v {\n")
+		b.WriteString("\t\tswitch f := float64(lane); {\n")
+		b.WriteString("\t\tcase math.IsNaN(f):\n\t\t\tparts[i] = \"nan\"\n")
+		b.WriteString("\t\tcase math.IsInf(f, 1):\n\t\t\tparts[i] = \"inf\"\n")
+		b.WriteString("\t\tcase math.IsInf(f, -1):\n\t\t\tparts[i] = \"-inf\"\n")
+		b.WriteString("\t\tdefault:\n")
+		b.WriteString("\t\t\tparts[i] = strconv.FormatFloat(f, 'f', -1, 32)\n")
+		b.WriteString("\t\t\tif !strings.Contains(parts[i], \".\") { parts[i] += \".0\" }\n")
+		b.WriteString("\t\t}\n\t}\n")
+		b.WriteString("\treturn \"SIMD4<Float>(\" + strings.Join(parts, \", \") + \")\"\n}\n\n")
+	}
+
 	fmt.Fprintf(&b, "// libraryPath is the image every symbol below was resolved against at\n")
 	fmt.Fprintf(&b, "// generation time.\n")
 	fmt.Fprintf(&b, "const libraryPath = %q\n\n", g.Library)
@@ -1933,6 +1971,17 @@ func sampleShape(s shape, row, i int) (swift, goLit string) {
 	case shapeSubword:
 		v := sampleInt(row, i)
 		return s.swift + "(" + strconv.Itoa(v) + ")", s.goType + "(" + strconv.Itoa(v) + ")"
+	case shapeVector:
+		// Each lane gets its own sample so that a lane delivered to the
+		// wrong half of the register is a wrong number, not the same one.
+		var sw, gc []string
+		for lane := 0; lane < 4; lane++ {
+			s, g := sampleFloatLane(row, i*4+lane)
+			sw = append(sw, s)
+			gc = append(gc, g)
+		}
+		return "SIMD4<Float>(" + strings.Join(sw, ", ") + ")",
+			"[4]float32{" + strings.Join(gc, ", ") + "}"
 	case shapeStruct:
 		if !s.frozen {
 			// The Swift side constructs the value; the Go side routes the

@@ -1086,3 +1086,18 @@ public struct G1mHolder {
         return base &* v.a &+ v.b
     }
 }
+
+// b2vxMixVector interleaves a vector with scalars in the floating-point
+// register file. The measured lowering puts a in d0, v whole in q1 and b in
+// d2, so a vector consumes exactly one index of the shared file.
+@inline(never)
+public func b2vxMixVector(_ a: Double, _ v: SIMD4<Float>, _ b: Double) -> Double {
+    return a * 100 + Double(v.sum()) * 10 + b
+}
+
+// b2vxScaleWithBias returns a vector after a scalar argument, so the result
+// register is v0 while the vector argument sits in v1.
+@inline(never)
+public func b2vxScaleWithBias(_ bias: Double, _ v: SIMD4<Float>) -> SIMD4<Float> {
+    return v * Float(bias)
+}

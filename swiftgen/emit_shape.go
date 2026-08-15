@@ -129,6 +129,11 @@ func emitArg(b *bytes.Buffer, name string, pos int, s shape) {
 		// The value travels in the low Width bits of its register or its
 		// packed stack bytes; Swift sign-extends on read.
 		fmt.Fprintf(b, "\targs = append(args, swiftcall.Int(uintptr(%s)))\n", name)
+	case shapeVector:
+		// Lanes 0 and 1 in the low half, 2 and 3 in the high half, each
+		// lane in its own 32 bits.
+		fmt.Fprintf(b, "\targs = append(args, swiftcall.Vector(%s, %s))\n",
+			vectorHalf(name, 0), vectorHalf(name, 2))
 	case shapeStruct:
 		if !s.frozen {
 			fmt.Fprintf(b, "\targs = append(args, swiftcall.Int(uintptr(%s.value.Pointer())))\n", name)
@@ -159,6 +164,20 @@ func emitArg(b *bytes.Buffer, name string, pos int, s shape) {
 	}
 }
 
+// vectorHalf is the expression for one 64-bit half of a four-lane float
+// vector, holding lanes lane and lane+1.
+func vectorHalf(name string, lane int) string {
+	return fmt.Sprintf("uint64(math.Float32bits(%s[%d]))|uint64(math.Float32bits(%s[%d]))<<32", name, lane, name, lane+1)
+}
+
+// vectorLaneRead reads one lane of a vector result out of result register reg.
+func vectorLaneRead(reg, lane int) string {
+	if lane%2 == 0 {
+		return fmt.Sprintf("math.Float32frombits(uint32(result.F[%d][%d]))", reg, lane/2)
+	}
+	return fmt.Sprintf("math.Float32frombits(uint32(uint64(result.F[%d][%d]) >> 32))", reg, lane/2)
+}
+
 // emitReturn emits the return statement for a binding. A fallible binding
 // returns the value and a nil error.
 func emitReturn(b *bytes.Buffer, bind Binding) {
@@ -187,6 +206,12 @@ func resultExpr(bind Binding) string {
 		return "math.Float32frombits(uint32(result.F[0][0]))"
 	case shapeSubword:
 		return fmt.Sprintf("%s(result.R1)", s.goType)
+	case shapeVector:
+		var lanes []string
+		for lane := 0; lane < 4; lane++ {
+			lanes = append(lanes, vectorLaneRead(0, lane))
+		}
+		return s.goType + "{" + strings.Join(lanes, ", ") + "}"
 	case shapeTuple:
 		var fields []string
 		for i, e := range s.elems {
@@ -338,6 +363,8 @@ func goClosure(bind Binding, goArgs string) string {
 		return "swiftFloat(" + call + ")"
 	case bind.ResultShape.kind == shapeFloat:
 		return "swiftFloat(float64(" + call + "))"
+	case bind.ResultShape.kind == shapeVector:
+		return "swiftSIMD4Float(" + call + ")"
 	default:
 		return "fmt.Sprint(" + call + ")"
 	}

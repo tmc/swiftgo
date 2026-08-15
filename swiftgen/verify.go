@@ -151,6 +151,22 @@ func sampleFloat(row, i int) string {
 	}
 }
 
+// sampleFloatLane is the Float sample for one vector lane, spelled for Swift
+// and for Go. It follows sampleFloat's rows so the edge cases a scalar Float is
+// compared on reach a lane too, spelled at Float rather than Double width.
+func sampleFloatLane(row, i int) (swift, goLit string) {
+	switch row {
+	case 4:
+		return "Float.infinity", "float32(math.Inf(1))"
+	case 5:
+		return "Float.nan", "float32(math.NaN())"
+	case 3:
+		return "-0.0", "float32(math.Copysign(0, -1))"
+	default:
+		return sampleFloat(row, i), "float32(" + sampleGoFloat(row, i) + ")"
+	}
+}
+
 func sampleGoFloat(row, i int) string {
 	switch row {
 	case 0:

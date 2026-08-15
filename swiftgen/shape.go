@@ -20,6 +20,7 @@ const (
 	shapeSubword                  // Int8, Int16 or Int32: one word, value in the low bits
 	shapeTuple                    // (T, ...): consecutive words of one register file
 	shapeStruct                   // a struct value: frozen words, or a pointer to a buffer
+	shapeVector                   // SIMD4<Float>: one whole 128-bit vector register
 )
 
 // structField is one stored property of a struct value, with the byte layout
@@ -75,6 +76,11 @@ func scalarShape(typ string) (shape, bool) {
 		return shape{kind: shapeSubword, width: 4, align: 4, words: 1, file: swiftcall.KindInt, goType: "int32", swift: "Int32"}, true
 	case "Swift.Int64", "Int64":
 		return shape{kind: shapeScalar, width: 8, align: 8, words: 1, file: swiftcall.KindInt, goType: "int64", swift: "Int64"}, true
+	case "Swift.SIMD4<Swift.Float>", "SIMD4<Float>":
+		// Measured against the fixture: the value fills one v register,
+		// lane 0 in the low 32 bits of the low half and lane 3 in the high
+		// 32 bits of the high half.
+		return shape{kind: shapeVector, width: 16, align: 16, words: 1, file: swiftcall.KindVector, goType: "[4]float32", swift: "SIMD4<Float>"}, true
 	}
 	return shape{}, false
 }
@@ -291,6 +297,16 @@ func (a *alloc) place(s shape) swiftcall.ArgSpec {
 			a.floats += words
 			return spec
 		}
+	case swiftcall.KindVector:
+		// Measured: a vector consumes one index of the same file the
+		// scalars fill, so mixv(Double, SIMD4<Float>, Double) is d0, q1, d2.
+		// A vector has no stack placement, since the spill area moves words
+		// and a 16-byte value needs a slot it cannot express. An index past
+		// the file is out of range, which Plan.Validate refuses rather than
+		// spilling.
+		spec.Reg = a.floats
+		a.floats++
+		return spec
 	}
 	// Stack: packed at the natural alignment of the value.
 	offset := alignUp(a.stack, align)
@@ -309,6 +325,8 @@ func indirectStruct(s shape) bool {
 // planResult is the result convention for a shape.
 func planResultShape(s shape) swiftcall.ResultSpec {
 	switch {
+	case s.kind == shapeVector:
+		return swiftcall.ResultSpec{Kind: swiftcall.ResultVector, Reg: 0, Count: 1}
 	case s.kind == shapeDouble || s.kind == shapeFloat:
 		return swiftcall.ResultSpec{Kind: swiftcall.ResultFloat, Reg: 0, Count: s.words}
 	case s.kind == shapeTuple && s.file == swiftcall.KindFloat:

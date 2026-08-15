@@ -1243,23 +1243,23 @@ func Classify(d *Decl, handle uintptr) {
 		}
 	}
 
-	// Double and Float are the floating-point shapes with a measured
-	// lowering: each travels in the low bits of a v register, and each has a
-	// measured mangling. Every wider or aggregate floating-point shape, and
-	// every vector, still needs its own measurement. In particular,
-	// mentioning Double inside an aggregate or alongside an unsupported
-	// float does not make that shape scalar.
+	// Double, Float and SIMD4<Float> are the floating-point shapes with a
+	// measured lowering: the two scalars travel in the low bits of a v
+	// register, and SIMD4<Float> fills one whole v register. Every wider or
+	// aggregate floating-point shape still needs its own measurement. In
+	// particular, mentioning Double inside an aggregate or alongside an
+	// unsupported float does not make that shape scalar.
 	for _, p := range d.Params {
-		if isFloatOrVector(p.Type) && !isScalarFloatingPoint(p.Type) {
+		if isFloatOrVector(p.Type) && !isScalarFloatingPoint(p.Type) && !isMeasuredVector(p.Type) {
 			d.Verdict = VerdictUnsupportedType
-			d.Reason = "float or vector argument beyond scalar Double and Float is unmeasured"
+			d.Reason = vectorRefusal(p.Type, "argument")
 			return
 		}
 	}
 	for _, r := range d.Results {
-		if isFloatOrVector(r) && !isScalarFloatingPoint(r) {
+		if isFloatOrVector(r) && !isScalarFloatingPoint(r) && !isMeasuredVector(r) {
 			d.Verdict = VerdictUnsupportedType
-			d.Reason = "float or vector result beyond scalar Double and Float is unmeasured"
+			d.Reason = vectorRefusal(r, "result")
 			return
 		}
 	}
@@ -1304,6 +1304,31 @@ func isFloatOrVector(typ string) bool {
 		}
 	}
 	return false
+}
+
+// isMeasuredVector reports whether a type is a vector with a measured register
+// lowering. SIMD4<Float> is 16 bytes and travels whole in one v register, which
+// is the placement measured against the fixture; SIMD4<Double> is 32 bytes and
+// needs two, which nothing here measures.
+func isMeasuredVector(typ string) bool {
+	switch strings.TrimSpace(typ) {
+	case "Swift.SIMD4<Swift.Float>", "SIMD4<Float>":
+		return true
+	default:
+		return false
+	}
+}
+
+// vectorRefusal names the reason an unmeasured floating-point or vector shape
+// is refused, distinguishing a vector from a wide or aggregate scalar so the
+// ledger's buckets say which measurement is missing.
+func vectorRefusal(typ, position string) string {
+	for _, word := range identifiers(typ) {
+		if strings.HasPrefix(word, "SIMD") || strings.HasPrefix(word, "simd_") {
+			return "vector " + position + " " + strings.TrimSpace(typ) + " has no measured register lowering; only SIMD4<Float> is measured"
+		}
+	}
+	return "float or vector " + position + " beyond scalar Double and Float is unmeasured"
 }
 
 // isScalarFloatingPoint reports whether a type is a floating-point scalar

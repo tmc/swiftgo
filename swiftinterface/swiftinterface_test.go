@@ -233,9 +233,11 @@ func TestP4GateSDK(t *testing.T) {
 
 func TestClassifyFloatShapes(t *testing.T) {
 	// Double and Float are the measured floating-point scalars: each
-	// travels in the low bits of a v register. Every other floating-point
-	// or vector shape is refused rather than bound, because a bound one
-	// would read a stale register and return a plausible wrong number.
+	// travels in the low bits of a v register, and SIMD4<Float> is the
+	// measured vector, filling one whole v register. Every other
+	// floating-point or vector shape is refused rather than bound, because
+	// a bound one would read a stale register and return a plausible wrong
+	// number.
 	tests := []struct {
 		name string
 		decl Decl
@@ -246,7 +248,9 @@ func TestClassifyFloatShapes(t *testing.T) {
 		{"float16Param", Decl{Params: []Param{{Type: "Float16"}}}, VerdictUnsupportedType},
 		{"cgFloatParam", Decl{Params: []Param{{Type: "CoreGraphics.CGFloat"}}}, VerdictUnsupportedType},
 		{"optionalDouble", Decl{Params: []Param{{Type: "Double?"}}}, VerdictUnsupportedType},
-		{"simdParam", Decl{Params: []Param{{Type: "SIMD4<Float>"}}}, VerdictUnsupportedType},
+		{"simdParam", Decl{Params: []Param{{Type: "SIMD4<Float>"}}}, VerdictDirect},
+		{"simdDoubleParam", Decl{Params: []Param{{Type: "Swift.SIMD4<Swift.Double>"}}}, VerdictUnsupportedType},
+		{"simdNarrowParam", Decl{Params: []Param{{Type: "Swift.SIMD2<Swift.Float>"}}}, VerdictUnsupportedType},
 		{"mixedParams", Decl{Params: []Param{{Type: "Int"}, {Type: "Double"}}}, VerdictDirect},
 		{"doubleResult", Decl{Results: []string{"Double"}}, VerdictDirect},
 		{"intOnly", Decl{Params: []Param{{Type: "Int"}}, Results: []string{"Int"}}, VerdictDirect},
@@ -332,7 +336,7 @@ public func optDouble(_ a: Swift.Optional<Swift.Double>) -> Swift.Int
 			// than a String is.
 			"pairs":             VerdictUnmeasured,
 			"returnDouble":      VerdictDirect,
-			"processSIMD":       VerdictUnsupportedType,
+			"processSIMD":       VerdictDirect,
 			"mixIntDoubleFloat": VerdictDirect,
 			"optDouble":         VerdictUnsupportedType,
 		}
@@ -353,7 +357,8 @@ public func optDouble(_ a: Swift.Optional<Swift.Double>) -> Swift.Int
 func TestGenericSignatureVersusGenericType(t *testing.T) {
 	// A type parameter on the declaration makes it generic. A concrete
 	// generic type in a parameter does not, and reading it as one hid the
-	// real reason SIMD declarations are refused.
+	// real reason SIMD declarations were refused before their register
+	// placement was measured.
 	const src = `public func genericIdentity<T>(_ val: T) -> T
 public func processSIMD(_ v: Swift.SIMD4<Swift.Float>) -> Swift.SIMD4<Swift.Float>
 public func pairs(_ m: Swift.Dictionary<Swift.String, Swift.Int>) -> Swift.Int
@@ -365,7 +370,7 @@ public func pairs(_ m: Swift.Dictionary<Swift.String, Swift.Int>) -> Swift.Int
 	decls := parsed.Decls
 	want := map[string]Verdict{
 		"genericIdentity": VerdictGeneric,
-		"processSIMD":     VerdictUnsupportedType,
+		"processSIMD":     VerdictDirect,
 		"pairs":           VerdictUnmeasured,
 	}
 	for _, d := range decls {
