@@ -3,8 +3,12 @@
 package swiftgen
 
 // F0 selection gate: the frozen selection manifest (testdata/f0/f0-selection.json)
-// records one CryptoKit and one CoreML scenario selected from the live SDK.
-// The gate reads the manifest and the live SDK back from disk and requires the
+// records one CryptoKit and one CoreML scenario selected from one pinned SDK.
+// The manifest names that SDK by absolute path and version; the gate resolves
+// exactly it and never falls back to whatever xcrun selects, because the frozen
+// hashes belong to that SDK alone. A host without it is a named refusal (skip),
+// not a failure.
+// The gate reads the manifest and the pinned SDK back from disk and requires the
 // declaration closure, interface hash, ObjC header selectors, model asset,
 // oracle program/output, and expected identity to agree. The mutation teeth
 // then prove the readback bites: each tooth changes one input declaration, one
@@ -110,7 +114,15 @@ type f0CheckArgs struct {
 // readF0Manifest loads the frozen selection from disk.
 func readF0Manifest(t *testing.T) f0Manifest {
 	t.Helper()
-	data, err := os.ReadFile(f0ManifestPath)
+	return readF0ManifestFile(t, f0ManifestPath)
+}
+
+// readF0ManifestFile loads a selection manifest from path. The teeth point it
+// at a mutated scratch copy so the mutation is read back from disk rather than
+// applied to an in-memory value.
+func readF0ManifestFile(t *testing.T, path string) f0Manifest {
+	t.Helper()
+	data, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatalf("read F0 selection manifest: %v", err)
 	}
@@ -127,16 +139,65 @@ func readF0Manifest(t *testing.T) f0Manifest {
 	return man
 }
 
-// f0SDKRoot discovers the live macOS SDK path via xcrun. A missing SDK is a
-// hard failure: the selection is frozen against a specific SDK interface and
-// cannot be verified without it.
-func f0SDKRoot(t *testing.T) string {
-	t.Helper()
+// xcrunSDKRoot reports the SDK the ambient toolchain would select. It is used
+// only to name what the host has when the pinned SDK is absent; the gate never
+// verifies against it.
+func xcrunSDKRoot() string {
 	out, err := exec.Command("xcrun", "--sdk", "macosx", "--show-sdk-path").Output()
 	if err != nil {
-		t.Fatalf("xcrun --sdk macosx --show-sdk-path: %v", err)
+		return "none (" + err.Error() + ")"
 	}
 	return strings.TrimSpace(string(out))
+}
+
+// sdkSettingsVersion reads the Version field of an SDK's SDKSettings.json.
+func sdkSettingsVersion(root string) (string, error) {
+	data, err := os.ReadFile(filepath.Join(root, "SDKSettings.json"))
+	if err != nil {
+		return "", fmt.Errorf("read SDKSettings.json: %w", err)
+	}
+	var settings struct {
+		Version string `json:"Version"`
+	}
+	if err := json.Unmarshal(data, &settings); err != nil {
+		return "", fmt.Errorf("parse SDKSettings.json: %w", err)
+	}
+	return settings.Version, nil
+}
+
+// resolveF0SDK returns the SDK root the manifest was frozen against. The
+// manifest pins the SDK by absolute path and version; the resolver requires
+// both to hold on this host and never falls back to whatever xcrun selects,
+// because the frozen interface hashes belong to that one SDK. A resolution
+// failure is a named refusal, not a verification failure: the gate skips.
+func resolveF0SDK(man f0Manifest) (string, error) {
+	root := man.SDK.Path
+	if root == "" {
+		return "", fmt.Errorf("manifest pins no sdk.path")
+	}
+	if fi, err := os.Stat(root); err != nil || !fi.IsDir() {
+		return "", fmt.Errorf("pinned SDK %s (version %s) is not present; xcrun selects %s", root, man.SDK.Version, xcrunSDKRoot())
+	}
+	version, err := sdkSettingsVersion(root)
+	if err != nil {
+		return "", fmt.Errorf("pinned SDK %s: %w", root, err)
+	}
+	if version != man.SDK.Version {
+		return "", fmt.Errorf("pinned SDK %s reports version %s, manifest froze version %s", root, version, man.SDK.Version)
+	}
+	return root, nil
+}
+
+// f0SDKRoot resolves the pinned SDK or skips with a named refusal. A host
+// without the frozen SDK cannot verify the freeze; that is a missing
+// toolchain, not a regression, so it must neither pass silently nor fail.
+func f0SDKRoot(t *testing.T, man f0Manifest) string {
+	t.Helper()
+	root, err := resolveF0SDK(man)
+	if err != nil {
+		t.Skipf("F0 pinned SDK unavailable: %v", err)
+	}
+	return root
 }
 
 func f0ScenarioByID(t *testing.T, man f0Manifest, id string) *f0Scenario {
@@ -325,7 +386,7 @@ func writeScratch(t *testing.T, name, content string) string {
 // both read back from disk must agree on every frozen fact.
 func TestF0SelectionGate(t *testing.T) {
 	man := readF0Manifest(t)
-	args := f0CheckArgs{man: man, sdkRoot: f0SDKRoot(t)}
+	args := f0CheckArgs{man: man, sdkRoot: f0SDKRoot(t, man)}
 	if err := checkF0Selection(args); err != nil {
 		t.Fatalf("F0 selection readback RED: %v", err)
 	}
@@ -339,7 +400,7 @@ func TestF0SelectionGate(t *testing.T) {
 // fail the readback after mutation.
 func TestF0SelectionMutationTeeth(t *testing.T) {
 	man := readF0Manifest(t)
-	live := f0CheckArgs{man: man, sdkRoot: f0SDKRoot(t)}
+	live := f0CheckArgs{man: man, sdkRoot: f0SDKRoot(t, man)}
 	if err := checkF0Selection(live); err != nil {
 		t.Fatalf("live selection RED before teeth: %v", err)
 	}
@@ -479,6 +540,100 @@ func TestF0SelectionMutationTeeth(t *testing.T) {
 		ml.Oracle.ExpectedIdentity = "x"
 		if err := checkF0Selection(args); err == nil {
 			t.Fatal("changing the expected identity left the readback green")
+		}
+	})
+}
+
+// writeMutatedManifest writes man to a scratch file and returns the path, so
+// a tooth's mutation is read back from disk like any other frozen input.
+func writeMutatedManifest(t *testing.T, man f0Manifest) string {
+	t.Helper()
+	data, err := json.MarshalIndent(man, "", "  ")
+	if err != nil {
+		t.Fatalf("marshal mutated manifest: %v", err)
+	}
+	return writeScratch(t, "f0-selection-mutated.json", string(data))
+}
+
+// TestF0SDKPinMutationTeeth proves the SDK pin has force. Each tooth mutates
+// the pinned SDK identifier on a scratch copy of the manifest, reads that copy
+// back from disk, and requires the pin to refuse or the readback to go RED.
+// The failure this guards against is a gate that quietly resolves to whatever
+// xcrun returns; the first two teeth assert the resolver does not return the
+// xcrun root, and the third asserts a coherent but wrong pin fails loudly
+// instead of being tolerated.
+func TestF0SDKPinMutationTeeth(t *testing.T) {
+	man := readF0Manifest(t)
+	frozen := f0SDKRoot(t, man)
+	xcrunRoot := xcrunSDKRoot()
+
+	t.Run("unmutated pin resolves to the frozen SDK", func(t *testing.T) {
+		got := readF0ManifestFile(t, writeMutatedManifest(t, man))
+		root, err := resolveF0SDK(got)
+		if err != nil {
+			t.Fatalf("unmutated pin refused: %v; this tooth's control never applied", err)
+		}
+		if root != frozen {
+			t.Fatalf("unmutated pin resolved to %s, want %s", root, frozen)
+		}
+	})
+
+	t.Run("absent pinned SDK path", func(t *testing.T) {
+		mut := cloneManifest(t, man)
+		if mut.SDK.Path == "" {
+			t.Fatal("manifest pins no SDK path; this tooth never applied")
+		}
+		mut.SDK.Path = filepath.Join(t.TempDir(), "MacOSX-absent.sdk")
+		got := readF0ManifestFile(t, writeMutatedManifest(t, mut))
+		root, err := resolveF0SDK(got)
+		if err == nil {
+			t.Fatalf("pointing the pin at an absent SDK resolved to %s instead of refusing", root)
+		}
+		if root != "" {
+			t.Fatalf("refusal still returned an SDK root %q; the pin fell back instead of refusing", root)
+		}
+	})
+
+	t.Run("pinned path present but version disagrees", func(t *testing.T) {
+		if xcrunRoot == frozen {
+			t.Skipf("xcrun selects the frozen SDK %s; no second SDK on this host to point the pin at", frozen)
+		}
+		if fi, err := os.Stat(xcrunRoot); err != nil || !fi.IsDir() {
+			t.Skipf("second SDK %s is not present; this tooth needs two SDKs", xcrunRoot)
+		}
+		mut := cloneManifest(t, man)
+		mut.SDK.Path = xcrunRoot // version left at the frozen value
+		got := readF0ManifestFile(t, writeMutatedManifest(t, mut))
+		root, err := resolveF0SDK(got)
+		if err == nil {
+			t.Fatalf("pinning a different SDK under the frozen version resolved to %s instead of refusing", root)
+		}
+		if !strings.Contains(err.Error(), "version") {
+			t.Fatalf("refusal did not name the version disagreement: %v", err)
+		}
+	})
+
+	t.Run("coherent pin at the wrong SDK goes RED", func(t *testing.T) {
+		if xcrunRoot == frozen {
+			t.Skipf("xcrun selects the frozen SDK %s; no second SDK on this host to point the pin at", frozen)
+		}
+		version, err := sdkSettingsVersion(xcrunRoot)
+		if err != nil {
+			t.Skipf("second SDK %s has no readable SDKSettings.json: %v", xcrunRoot, err)
+		}
+		if version == man.SDK.Version {
+			t.Fatalf("second SDK %s reports the frozen version %s; this tooth never applied", xcrunRoot, version)
+		}
+		mut := cloneManifest(t, man)
+		mut.SDK.Path = xcrunRoot
+		mut.SDK.Version = version
+		got := readF0ManifestFile(t, writeMutatedManifest(t, mut))
+		root, err := resolveF0SDK(got)
+		if err != nil {
+			t.Fatalf("coherent pin at %s refused: %v; this tooth never reached the readback", xcrunRoot, err)
+		}
+		if err := checkF0Selection(f0CheckArgs{man: got, sdkRoot: root}); err == nil {
+			t.Fatalf("verifying against %s left the readback green; the frozen hashes belong to %s", xcrunRoot, frozen)
 		}
 	})
 }
