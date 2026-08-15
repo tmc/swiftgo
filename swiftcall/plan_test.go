@@ -67,9 +67,29 @@ func TestPlanValidateRejectsIncomplete(t *testing.T) {
 		}(), "out of range"},
 		{"stacked value narrower than a word", func() Plan {
 			p := base
-			p.Args = []ArgSpec{{Kind: KindFloat, Width: 4, Align: 4, Reg: -1, Stack: 0}}
+			p.Args = []ArgSpec{{Kind: KindFloat, Width: 4, Align: 4, Reg: -1, Stack: 0, StackByte: 1}}
 			return p
-		}(), "word"},
+		}(), "aligned"},
+		{"packed stack value outside the slot", func() Plan {
+			p := base
+			p.Args = []ArgSpec{{Kind: KindInt, Width: 2, Align: 2, Reg: -1, Stack: 7, StackByte: 7}}
+			return p
+		}(), "out of range"},
+		{"multi-word count out of range", func() Plan {
+			p := base
+			p.Args = []ArgSpec{{Kind: KindInt, Width: 8, Align: 8, Reg: 6, Stack: -1, Count: 3}}
+			return p
+		}(), "out of range"},
+		{"vector with a count", func() Plan {
+			p := base
+			p.Args = []ArgSpec{{Kind: KindVector, Width: 16, Align: 16, Reg: 0, Stack: -1, Count: 2}}
+			return p
+		}(), "one register"},
+		{"stack byte offset on a register placement", func() Plan {
+			p := base
+			p.Args = []ArgSpec{{Kind: KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, StackByte: 4}}
+			return p
+		}(), "stack byte offset"},
 		{"invalid result kind", func() Plan {
 			p := base
 			p.Result = ResultSpec{Kind: ResultKind(99), Reg: 0}

@@ -42,18 +42,39 @@ func (p Plan) Execute(fn, self, resultPtr uintptr, args []Arg) (Result, error) {
 			return Result{}, fmt.Errorf("plan %s argument %d: value kind %d, plan kind %d",
 				p.Symbol, i, a.Kind, spec.Kind)
 		}
+		words := argWords(a)
+		count := spec.Count
+		if count == 0 {
+			count = 1
+		}
+		if len(words) < count {
+			return Result{}, fmt.Errorf("plan %s argument %d: value has %d words, plan needs %d",
+				p.Symbol, i, len(words), count)
+		}
 		switch spec.Kind {
-		case KindInt:
+		case KindInt, KindFloat:
 			if spec.Reg >= 0 {
-				c.a[spec.Reg] = a.Lo
+				if spec.Kind == KindInt {
+					for w := 0; w < count; w++ {
+						c.a[spec.Reg+w] = words[w]
+					}
+				} else {
+					for w := 0; w < count; w++ {
+						c.f[spec.Reg+w][0] = words[w]
+					}
+				}
 			} else {
-				c.stack[spec.Stack] = a.Lo
-			}
-		case KindFloat:
-			if spec.Reg >= 0 {
-				c.f[spec.Reg][0] = a.Lo
-			} else {
-				c.stack[spec.Stack] = a.Lo
+				offset := spec.Stack*8 + spec.StackByte
+				if spec.Width == 8 {
+					for w := 0; w < count; w++ {
+						putUint64(c.stack[offset+w*8:], words[w])
+					}
+				} else {
+					// A packed sub-word value occupies only its Width
+					// bytes at the planned offset; a multi-word packed
+					// value is refused by Validate.
+					putValue(c.stack[offset:], words[0], spec.Width)
+				}
 			}
 		case KindVector:
 			if spec.Reg < 0 {
@@ -64,4 +85,10 @@ func (p Plan) Execute(fn, self, resultPtr uintptr, args []Arg) (Result, error) {
 	}
 	do(c)
 	return Result{R1: c.r1, R2: c.r2, R3: c.r3, R4: c.r4, F: c.fr, Err: c.err}, nil
+}
+
+// argWords returns the words of an aggregate argument in order. The first two
+// are Lo and Hi, the third and fourth W3 and W4.
+func argWords(a Arg) []uintptr {
+	return []uintptr{a.Lo, a.Hi, a.W3, a.W4}
 }

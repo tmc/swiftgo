@@ -103,6 +103,10 @@ type Binding struct {
 	// Result is the Go result type. It is never empty: a Void result is
 	// refused, because there would be nothing to compare against Swift.
 	Result string
+	// ParamShapes and ResultShape are the ABI shapes of the parameters and
+	// the result; they drive placement, packing and rendering.
+	ParamShapes []shape
+	ResultShape shape
 	// Plan is the call plan the generated function executes: where every
 	// argument goes, where the result comes back, and how self is assigned.
 	Plan swiftcall.Plan
@@ -406,7 +410,7 @@ func (g *Generator) Generate() (*Result, error) {
 
 func packageUsesFloat(res *Result) bool {
 	for _, bind := range res.Bound {
-		if bind.Result == "float64" || containsFloat(bind.Params) {
+		if bind.Result == "float64" || bind.Result == "float32" || containsFloat(bind.Params) || containsFloatShape(bind.ParamShapes) {
 			return true
 		}
 	}
@@ -418,6 +422,17 @@ func packageUsesFloat(res *Result) bool {
 			if property.Type == "float64" {
 				return true
 			}
+		}
+	}
+	return false
+}
+
+// containsFloatShape reports whether any parameter shape lowers to the
+// floating-point file or a float-returning tuple.
+func containsFloatShape(shapes []shape) bool {
+	for _, s := range shapes {
+		if s.file == swiftcall.KindFloat || s.file == swiftcall.KindVector {
+			return true
 		}
 	}
 	return false
@@ -591,17 +606,26 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 	labels := make([]string, len(d.Params))
 	params := make([]string, len(d.Params))
 	goParams := make([]string, len(d.Params))
+	paramShapes := make([]shape, len(d.Params))
 	for i, p := range d.Params {
 		labels[i] = p.Label
 		params[i] = p.Type
-		t, ok := goType(p.Type)
-		if !ok {
-			return Binding{}, fmt.Sprintf("parameter %d has type %q, which has no measured Go lowering", i, p.Type)
+		s, reason := g.shapeOf(p.Type)
+		if reason != "" {
+			return Binding{}, fmt.Sprintf("parameter %d has type %q: %s", i, p.Type, reason)
 		}
-		goParams[i] = t
+		if s.kind == shapeStruct && !s.frozen && !g.receiverBound(s.structName) {
+			// A resilient struct value exists only as storage Swift
+			// initialized, and the only way to produce one is the type's
+			// own initializer.
+			return Binding{}, fmt.Sprintf("parameter %d type %s cannot be constructed; its initializer is not bound", i, s.structName)
+		}
+		paramShapes[i] = s
+		goParams[i] = s.goType
 	}
 
 	var result, goResult string
+	var resultShape shape
 	switch len(d.Results) {
 	case 0:
 		// A function returning Void has no value to compare against
@@ -611,21 +635,39 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 		return Binding{}, "returns Void; there is no result to compare against Swift"
 	case 1:
 		result = d.Results[0]
-		t, ok := goType(result)
-		if !ok {
-			return Binding{}, fmt.Sprintf("result type %q has no measured Go lowering", result)
+		s, reason := g.shapeOf(result)
+		if reason != "" {
+			return Binding{}, fmt.Sprintf("result type %q: %s", result, reason)
 		}
-		goResult = t
+		if s.kind == shapeStruct && !s.frozen {
+			// A resilient struct result is written into a buffer the
+			// caller allocates, and the caller does not know how large
+			// that buffer must be: the size lives in the value witness
+			// table, which nothing here reads.
+			return Binding{}, fmt.Sprintf("result type %s is a resilient struct; its size is not part of its ABI", s.structName)
+		}
+		resultShape = s
+		goResult = s.goType
 	default:
-		return Binding{}, "tuple result; the register cutover is unmeasured here"
+		// A tuple result arrives from the parser as its elements. The
+		// mangler needs the tuple spelling back, and the shape is derived
+		// from the same elements.
+		result = "(" + strings.Join(d.Results, ", ") + ")"
+		s, reason := g.shapeOf(result)
+		if reason != "" {
+			return Binding{}, fmt.Sprintf("result type %q: %s", result, reason)
+		}
+		resultShape = s
+		goResult = s.goType
 	}
 
 	sym, err := swiftmangle.MangleFunc(swiftmangle.Func{
-		Module: g.Module,
-		Name:   d.Name,
-		Params: params,
-		Labels: labels,
-		Result: result,
+		Module:    g.Module,
+		Name:      d.Name,
+		Params:    params,
+		Labels:    labels,
+		Result:    result,
+		TypeKinds: g.typeKinds(append(append([]string{}, params...), d.Results...)),
 	})
 	if err != nil {
 		return Binding{}, "cannot be mangled: " + err.Error()
@@ -642,19 +684,102 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 		return Binding{}, "symbol " + sym + " does not resolve: " + err.Error()
 	}
 
+	plan := swiftcall.Plan{Symbol: sym}
+	alloc := &alloc{}
+	plan.Args = make([]swiftcall.ArgSpec, len(paramShapes))
+	for i, s := range paramShapes {
+		plan.Args[i] = alloc.place(s)
+	}
+	plan.Result = planResultShape(resultShape)
+	if plan.Result.Kind == swiftcall.ResultNone && resultShape.kind == shapeStruct {
+		// A struct value wider than four words: written through x8.
+		plan.IndirectResult = true
+	}
+	// Where each value travels is decided here rather than by an argument
+	// count, so a declaration whose values do not fit the register files
+	// and the packed stack area is refused by the plan that could not be
+	// built.
+	if err := plan.Validate(); err != nil {
+		return Binding{}, "no executable call plan: " + err.Error()
+	}
+
 	return Binding{
-		GoName:    exportedName(d.Name),
-		SwiftName: d.Name,
-		Symbol:    sym,
-		Params:    goParams,
-		Labels:    labels,
-		Result:    goResult,
-		Plan: swiftcall.Plan{
-			Symbol: sym,
-			Args:   planPlacements(goParams),
-			Result: planResult(goResult),
-		},
+		GoName:      exportedName(d.Name),
+		SwiftName:   d.Name,
+		Symbol:      sym,
+		Params:      goParams,
+		Labels:      labels,
+		Result:      goResult,
+		ParamShapes: paramShapes,
+		ResultShape: resultShape,
+		Plan:        plan,
 	}, ""
+}
+
+// typeKinds is the nominal kind of every type of this module named in the
+// given spellings. The mangler needs a kind to encode a module type, and a
+// spelling does not carry one; a type the module does not declare is left out
+// so that the mangler refuses it.
+func (g *Generator) typeKinds(spellings []string) map[string]swiftmangle.Nominal {
+	var kinds map[string]swiftmangle.Nominal
+	for _, spelling := range spellings {
+		for _, typ := range typeNames(spelling) {
+			if !strings.HasPrefix(typ, g.Module+".") {
+				continue
+			}
+			kind, ok := g.nominalKind(strings.TrimPrefix(typ, g.Module+"."))
+			if !ok {
+				continue
+			}
+			if kinds == nil {
+				kinds = make(map[string]swiftmangle.Nominal)
+			}
+			kinds[typ] = kind
+		}
+	}
+	return kinds
+}
+
+// typeNames splits a type spelling into the types it names: a tuple names its
+// elements, anything else names itself.
+func typeNames(spelling string) []string {
+	s := strings.TrimSpace(spelling)
+	if isTupleType(s) {
+		return splitTuple(s)
+	}
+	return []string{s}
+}
+
+// nominalKind reports the kind of a type this module declares at top level.
+func (g *Generator) nominalKind(name string) (swiftmangle.Nominal, bool) {
+	for i := range g.Decls {
+		d := &g.Decls[i]
+		if d.Name != name || d.Scope != swiftinterface.ScopeTopLevel {
+			continue
+		}
+		switch d.Kind {
+		case swiftinterface.KindStruct:
+			return swiftmangle.Struct, true
+		case swiftinterface.KindClass:
+			return swiftmangle.Class, true
+		case swiftinterface.KindEnum:
+			return swiftmangle.Enum, true
+		}
+	}
+	return "", false
+}
+
+// receiverBound reports whether the generator emits a receiver wrapper for
+// the named type. A resilient struct value can only be passed by pointer to
+// storage Swift initialized, so a caller can produce one only when the type's
+// initializer is bound.
+func (g *Generator) receiverBound(name string) bool {
+	for _, r := range g.receiverBindings() {
+		if r.TypeName == name && !r.IsClass {
+			return true
+		}
+	}
+	return false
 }
 
 func (g *Generator) receiverBindings() []ReceiverBinding {
@@ -803,11 +928,15 @@ func (g *Generator) receiverBindings() []ReceiverBinding {
 }
 
 func declIdentity(d *swiftinterface.Decl) string {
-	parent := d.ParentType
+	prefix := d.Module + "." + d.ParentType + "."
 	if d.Scope == swiftinterface.ScopeExtension {
-		parent = d.ExtensionNominal
+		// An extension's nominal is retained module-qualified, so the
+		// identity qualifies it once rather than twice. The scope is part
+		// of the identity: a protocol requirement and the extension that
+		// provides its default implementation are two declarations with
+		// one name, and the ledger must count them separately.
+		prefix = d.Module + ".ext:" + strings.TrimPrefix(d.ExtensionNominal, d.Module+".") + "."
 	}
-	prefix := d.Module + "." + parent + "."
 	switch d.Kind {
 	case swiftinterface.KindInit:
 		parts := make([]string, len(d.Params))
@@ -1181,16 +1310,31 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 
 	b.WriteString("import (\n\t\"fmt\"\n")
 	if packageUsesFloat(res) {
-		b.WriteString("\t\"math\"\n")
+		b.WriteString("\t\"math\"\n\t\"strconv\"\n\t\"strings\"\n")
 	}
-	if len(res.Receivers) > 0 {
+	if len(res.Receivers) > 0 || packageUsesKeepAlive(res) || packageUsesUnsafe(res) {
 		b.WriteString("\t\"runtime\"\n")
+	}
+	if packageUsesUnsafe(res) {
+		b.WriteString("\t\"unsafe\"\n")
 	}
 	b.WriteString("\n\t\"github.com/tmc/swiftgo/swiftcall\"\n")
 	if len(res.Receivers) > 0 {
 		b.WriteString("\t\"github.com/tmc/swiftgo/swiftruntime\"\n")
 	}
 	b.WriteString(")\n\n")
+
+	if packageUsesFloat(res) {
+		b.WriteString("// swiftFloat renders a Double the way Swift's print does, so the\n")
+		b.WriteString("// differential compares a Go value against a Swift one byte for byte.\n")
+		b.WriteString("func swiftFloat(v float64) string {\n")
+		b.WriteString("\tif math.IsNaN(v) { return \"nan\" }\n")
+		b.WriteString("\tif math.IsInf(v, 1) { return \"inf\" }\n")
+		b.WriteString("\tif math.IsInf(v, -1) { return \"-inf\" }\n")
+		b.WriteString("\ts := strconv.FormatFloat(v, 'f', -1, 64)\n")
+		b.WriteString("\tif !strings.Contains(s, \".\") { s += \".0\" }\n")
+		b.WriteString("\treturn s\n}\n\n")
+	}
 
 	fmt.Fprintf(&b, "// libraryPath is the image every symbol below was resolved against at\n")
 	fmt.Fprintf(&b, "// generation time.\n")
@@ -1278,6 +1422,8 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 		}
 	}
 
+	g.emitValueTypes(&b, res)
+
 	for _, bind := range res.Bound {
 		g.emitFunc(&b, pkg, bind)
 	}
@@ -1334,16 +1480,27 @@ func emitPlan(b *bytes.Buffer, name string, p swiftcall.Plan) {
 	if len(p.Args) > 0 {
 		b.WriteString("\tArgs: []swiftcall.ArgSpec{\n")
 		for _, a := range p.Args {
-			fmt.Fprintf(b, "\t\t{Kind: swiftcall.%s, Width: %d, Align: %d, Reg: %d, Stack: %d},\n",
+			fmt.Fprintf(b, "\t\t{Kind: swiftcall.%s, Width: %d, Align: %d, Reg: %d, Stack: %d",
 				kindName(a.Kind), a.Width, a.Align, a.Reg, a.Stack)
+			if a.StackByte != 0 {
+				fmt.Fprintf(b, ", StackByte: %d", a.StackByte)
+			}
+			if a.Count > 1 {
+				fmt.Fprintf(b, ", Count: %d", a.Count)
+			}
+			b.WriteString("},\n")
 		}
 		b.WriteString("\t},\n")
 	}
 	if p.Result.Kind == swiftcall.ResultNone {
 		b.WriteString("\tResult: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},\n")
 	} else {
-		fmt.Fprintf(b, "\tResult: swiftcall.ResultSpec{Kind: swiftcall.%s, Reg: %d},\n",
+		fmt.Fprintf(b, "\tResult: swiftcall.ResultSpec{Kind: swiftcall.%s, Reg: %d",
 			resultKindName(p.Result.Kind), p.Result.Reg)
+		if p.Result.Count > 1 {
+			fmt.Fprintf(b, ", Count: %d", p.Result.Count)
+		}
+		b.WriteString("},\n")
 	}
 	b.WriteString("}\n\n")
 }
@@ -1379,53 +1536,6 @@ func resultKindName(k swiftcall.ResultKind) string {
 	default:
 		return "ResultInt"
 	}
-}
-
-func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
-	names := paramNames(len(bind.Params))
-
-	fmt.Fprintf(b, "// %s calls %s.%s.\n//\n// Symbol: %s\n", bind.GoName, g.Module, bind.SwiftName, bind.Symbol)
-	fmt.Fprintf(b, "func %s(", bind.GoName)
-	for i, t := range bind.Params {
-		if i > 0 {
-			b.WriteString(", ")
-		}
-		fmt.Fprintf(b, "%s %s", names[i], t)
-	}
-	fmt.Fprintf(b, ") %s {\n", bind.Result)
-
-	b.WriteString("\targs := make([]swiftcall.Arg, 0, " + strconv.Itoa(len(bind.Params)) + ")\n")
-	for i, t := range bind.Params {
-		switch t {
-		case "int":
-			fmt.Fprintf(b, "\targs = append(args, swiftcall.Int(uintptr(%s)))\n", names[i])
-		case "bool":
-			fmt.Fprintf(b, "\tif %s {\n\t\targs = append(args, swiftcall.Int(1))\n\t\t} else {\n\t\targs = append(args, swiftcall.Int(0))\n\t\t}\n", names[i])
-		case "float64":
-			fmt.Fprintf(b, "\targs = append(args, swiftcall.Float(math.Float64bits(%s)))\n", names[i])
-		}
-	}
-	fmt.Fprintf(b, "\tresult, err := %s.Execute(%s, 0, 0, args)\n", planVar(bind.GoName), symbolVar(bind.GoName))
-	b.WriteString("\tif err != nil {\n")
-	// swiftcall.Execute rejects a nil target and an out-of-range argument
-	// count. init already refused a nil target, and the count is a constant
-	// the generator bounded, so reaching this is a bug in swiftgen rather
-	// than a condition the caller can handle.
-	fmt.Fprintf(b, "\t\tpanic(fmt.Sprintf(%q, err))\n", pkg+": "+bind.GoName+": %v")
-	b.WriteString("\t}\n")
-
-	switch bind.Result {
-	case "int":
-		b.WriteString("\treturn int(result.R1)\n")
-	case "bool":
-		// Swift returns a Bool in the low byte of x0. The upper bits are
-		// not specified, so comparing the whole word to 1 would be
-		// reading a register the callee did not write.
-		b.WriteString("\treturn result.R1&1 != 0\n")
-	case "float64":
-		b.WriteString("\treturn math.Float64frombits(uint64(result.F[0][0]))\n")
-	}
-	b.WriteString("}\n\n")
 }
 
 func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverBinding) {
@@ -1542,8 +1652,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 	var b bytes.Buffer
 	fmt.Fprintf(&b, "// Code generated by swiftgen. DO NOT EDIT.\n\n")
 	fmt.Fprintf(&b, "package %s\n\n", pkg)
-	b.WriteString("import (\n\t\"fmt\"\n\t\"math\"\n\t\"strconv\"\n\t\"strings\"\n\t\"testing\"\n\n\t\"github.com/tmc/swiftgo/swiftgen\"\n)\n\n")
-	b.WriteString("func swiftFloat(v float64) string {\n\tif math.IsNaN(v) { return \"nan\" }\n\tif math.IsInf(v, 1) { return \"inf\" }\n\tif math.IsInf(v, -1) { return \"-inf\" }\n\ts := strconv.FormatFloat(v, 'f', -1, 64)\n\tif !strings.Contains(s, \".\") { s += \".0\" }\n\treturn s\n}\n\n")
+	b.WriteString("import (\n\t\"fmt\"\n\t\"math\"\n\t\"testing\"\n\n\t\"github.com/tmc/swiftgo/swiftgen\"\n)\n\n")
 
 	for _, receiver := range receivers {
 		for _, property := range receiver.Properties {
@@ -1580,11 +1689,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			fmt.Fprintf(&b, "\t\t{\n")
 			fmt.Fprintf(&b, "\t\t\tName:  %q,\n", fmt.Sprintf("%s/%d", bind.SwiftName, row))
 			fmt.Fprintf(&b, "\t\t\tSwift: %q,\n", bind.SwiftName+"("+swiftArgs+")")
-			if bind.Result == "float64" {
-				fmt.Fprintf(&b, "\t\t\tGo:    func() string { return swiftFloat(%s(%s)) },\n", bind.GoName, goArgs)
-			} else {
-				fmt.Fprintf(&b, "\t\t\tGo:    func() string { return fmt.Sprint(%s(%s)) },\n", bind.GoName, goArgs)
-			}
+			fmt.Fprintf(&b, "\t\t\tGo:    func() string { return %s },\n", goClosure(bind, goArgs))
 			fmt.Fprintf(&b, "\t\t},\n")
 		}
 	}
@@ -1611,6 +1716,12 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 		}
 	}
 	b.WriteString("\t})\n}\n")
+	for _, bind := range bound {
+		if !bindingHasResilientParam(bind) {
+			continue
+		}
+		emitVerifyHelper(&b, bind)
+	}
 	for _, receiver := range receivers {
 		if receiver.MethodName == "" {
 			continue
@@ -1788,23 +1899,8 @@ func receiverSampleGo(typ string, row, i int) string {
 // argument labels, and as Go spells it, without them.
 func sampleArgs(bind Binding, row int) (swift, goCall string) {
 	var sw, gc []string
-	for i, t := range bind.Params {
-		var lit string
-		goLit := ""
-		switch t {
-		case "int":
-			lit = strconv.Itoa(sampleInt(row, i))
-		case "bool":
-			lit = strconv.FormatBool(sampleBool(row, i))
-		case "float64":
-			lit = sampleFloat(row, i)
-			goLit = sampleGoFloat(row, i)
-		default:
-			goLit = lit
-		}
-		if goLit == "" {
-			goLit = lit
-		}
+	for i, s := range bind.ParamShapes {
+		lit, goLit := sampleShape(s, row, i)
 		if label := bind.Labels[i]; label != "" {
 			sw = append(sw, label+": "+lit)
 		} else {
@@ -1813,6 +1909,78 @@ func sampleArgs(bind Binding, row int) (swift, goCall string) {
 		gc = append(gc, goLit)
 	}
 	return strings.Join(sw, ", "), strings.Join(gc, ", ")
+}
+
+// sampleShape renders one argument's sample value as a Swift literal and a
+// Go literal for the same row. A resilient struct parameter is rendered by
+// the binding's verify helper, whose arguments are the struct's field values;
+// sampleArgs returns the field values and the caller routes them through the
+// helper.
+func sampleShape(s shape, row, i int) (swift, goLit string) {
+	switch s.kind {
+	case shapeScalar:
+		if s.goType == "bool" {
+			b := sampleBool(row, i)
+			return strconv.FormatBool(b), strconv.FormatBool(b)
+		}
+		v := sampleInt(row, i)
+		return strconv.Itoa(v), strconv.Itoa(v)
+	case shapeDouble:
+		return sampleFloat(row, i), sampleGoFloat(row, i)
+	case shapeFloat:
+		v := sampleFloat(row, i)
+		return "Float(" + v + ")", "float32(" + sampleGoFloat(row, i) + ")"
+	case shapeSubword:
+		v := sampleInt(row, i)
+		return s.swift + "(" + strconv.Itoa(v) + ")", s.goType + "(" + strconv.Itoa(v) + ")"
+	case shapeStruct:
+		if !s.frozen {
+			// The Swift side constructs the value; the Go side routes the
+			// same field values through the verify helper.
+			return structSwiftLiteral(s, row), structGoFields(s, row, i)
+		}
+		return structSwiftLiteral(s, row), structGoLiteral(s, row, i)
+	}
+	return "0", "0"
+}
+
+// structSwiftLiteral renders a struct value as Swift constructs it:
+// TypeName(field: value, ...).
+func structSwiftLiteral(s shape, row int) string {
+	var parts []string
+	for _, f := range s.fields {
+		parts = append(parts, f.name+": "+structFieldSample(f, row))
+	}
+	return s.structName + "(" + strings.Join(parts, ", ") + ")"
+}
+
+// structGoLiteral renders a frozen struct value as a Go composite literal.
+func structGoLiteral(s shape, row, pos int) string {
+	var parts []string
+	for _, f := range s.fields {
+		parts = append(parts, exportName(f.name)+": "+structFieldSample(f, row))
+	}
+	return s.structName + "{" + strings.Join(parts, ", ") + "}"
+}
+
+// structGoFields renders the field values of a struct parameter, used as the
+// arguments of a verify helper that constructs the value through its
+// initializer.
+func structGoFields(s shape, row, pos int) string {
+	var parts []string
+	for _, f := range s.fields {
+		parts = append(parts, structFieldSample(f, row))
+	}
+	return strings.Join(parts, ", ")
+}
+
+// structFieldSample is the sample value for one stored field.
+func structFieldSample(f structField, row int) string {
+	v := sampleInt(row, f.offset/8)
+	if f.goType != "int" {
+		return f.goType + "(" + strconv.Itoa(v) + ")"
+	}
+	return strconv.Itoa(v)
 }
 
 // stringSlice renders a []string as a Go composite literal, using nil for an

@@ -369,26 +369,33 @@ func Parse(r io.Reader, module string) (*File, error) {
 		d.IsThrows = keywordIndex(line, "throws") != -1 || keywordIndex(line, "rethrows") != -1
 
 		if kind == KindFunc {
-			idx := strings.Index(line, "func ")
-			if idx != -1 {
-				rest := line[idx+5:]
-				parenIdx := strings.Index(rest, "(")
-				if parenIdx != -1 {
-					d.Name = strings.TrimSpace(rest[:parenIdx])
-				}
-			}
-
-			if start := strings.Index(line, "("); start != -1 {
-				if end := matchParen(line, start); end != -1 {
-					d.Params = parseParams(line[start+1 : end])
-					d.Results = parseResult(line[end+1:])
+			// The parameter list opens at the first parenthesis after the
+			// declaration's own name, not at the first one on the line: an
+			// attribute may carry parenthesized arguments of its own, as
+			// "@inline(never) public func f(_ v: Int)" does, and reading
+			// from the start of the line takes the attribute's argument for
+			// the whole signature.
+			if idx := strings.Index(line, "func "); idx != -1 {
+				after := idx + len("func ")
+				if parenIdx := strings.Index(line[after:], "("); parenIdx != -1 {
+					start := after + parenIdx
+					d.Name = strings.TrimSpace(line[after:start])
+					if end := matchParen(line, start); end != -1 {
+						d.Params = parseParams(line[start+1 : end])
+						d.Results = parseResult(line[end+1:])
+					}
 				}
 			}
 		} else if kind == KindInit {
-			if start := strings.Index(line, "("); start != -1 {
-				if end := matchParen(line, start); end != -1 {
-					d.Params = parseParams(line[start+1 : end])
-					d.Results = []string{}
+			// Anchored on the initializer keyword for the same reason.
+			if idx := keywordIndex(line, "init"); idx != -1 {
+				after := idx + len("init")
+				if parenIdx := strings.Index(line[after:], "("); parenIdx != -1 {
+					start := after + parenIdx
+					if end := matchParen(line, start); end != -1 {
+						d.Params = parseParams(line[start+1 : end])
+						d.Results = []string{}
+					}
 				}
 			}
 		} else if kind == KindVar {
@@ -1122,13 +1129,11 @@ func Classify(d *Decl, handle uintptr) {
 		return
 	}
 
-	if len(d.Params) > 7 {
-		if !doubleSpillSafe(d.Params) {
-			d.Verdict = VerdictUnsupportedShape
-			d.Reason = "stack arguments"
-			return
-		}
-	}
+	// Argument count is not a shape. Where each value travels is decided by
+	// the two register files and the packed stack area, which is a
+	// placement question the caller answers from the parameter types; a
+	// declaration whose values do not fit is refused there, by the plan
+	// that could not be built, rather than guessed at from an arity here.
 
 	// A String, an Array or a variadic parameter cannot be constructed from
 	// Go by anything measured, and one coming back cannot be read. Binding
@@ -1238,23 +1243,23 @@ func Classify(d *Decl, handle uintptr) {
 		}
 	}
 
-	// Scalar Double is the first floating-point shape with a measured lowering;
-	// it travels in the floating-point register file and is handled by
-	// swiftcall.Invoke. Every other floating-point or vector shape still needs
-	// a distinct ABI and remains refused. In particular, mentioning Double
-	// inside an aggregate or alongside an unsupported float does not make that
-	// shape scalar.
+	// Double and Float are the floating-point shapes with a measured
+	// lowering: each travels in the low bits of a v register, and each has a
+	// measured mangling. Every wider or aggregate floating-point shape, and
+	// every vector, still needs its own measurement. In particular,
+	// mentioning Double inside an aggregate or alongside an unsupported
+	// float does not make that shape scalar.
 	for _, p := range d.Params {
-		if isFloatOrVector(p.Type) && !isScalarDouble(p.Type) {
+		if isFloatOrVector(p.Type) && !isScalarFloatingPoint(p.Type) {
 			d.Verdict = VerdictUnsupportedType
-			d.Reason = "float or vector argument needs v0-v7 lowering"
+			d.Reason = "float or vector argument beyond scalar Double and Float is unmeasured"
 			return
 		}
 	}
 	for _, r := range d.Results {
-		if isFloatOrVector(r) && !isScalarDouble(r) {
+		if isFloatOrVector(r) && !isScalarFloatingPoint(r) {
 			d.Verdict = VerdictUnsupportedType
-			d.Reason = "float or vector result needs v0-v7 lowering"
+			d.Reason = "float or vector result beyond scalar Double and Float is unmeasured"
 			return
 		}
 	}
@@ -1267,33 +1272,6 @@ func Classify(d *Decl, handle uintptr) {
 
 	d.Verdict = VerdictDirect
 	d.Reason = "direct call"
-}
-
-// doubleSpillSafe reports whether a declaration with more than seven
-// parameters uses only word-sized Double values in the stack slots. The two
-// Swift register files are allocated independently: an Int can still be in
-// x0 while a ninth Double is already in the stack area, and vice versa.
-// Double is the only spilled shape the word-oriented swiftcall trampoline has
-// measured, so a declaration with any other spilled value remains refused.
-func doubleSpillSafe(params []Param) bool {
-	if len(params) <= 7 || len(params) > 16 {
-		return false
-	}
-	ints, floats, spilled := 0, 0, 0
-	for _, p := range params {
-		if isScalarDouble(p.Type) {
-			if floats >= 8 {
-				spilled++
-			}
-			floats++
-			continue
-		}
-		if ints >= 8 {
-			return false
-		}
-		ints++
-	}
-	return spilled > 0
 }
 
 // floatTypes are the Swift types lowered to the floating-point and vector
@@ -1328,9 +1306,13 @@ func isFloatOrVector(typ string) bool {
 	return false
 }
 
-func isScalarDouble(typ string) bool {
+// isScalarFloatingPoint reports whether a type is a floating-point scalar
+// with a measured register lowering. Double travels in the low 64 bits of a
+// v register and Float in the low 32; every wider or aggregate
+// floating-point shape needs its own measurement.
+func isScalarFloatingPoint(typ string) bool {
 	switch strings.TrimSpace(typ) {
-	case "Double", "Swift.Double":
+	case "Double", "Swift.Double", "Float", "Swift.Float":
 		return true
 	default:
 		return false

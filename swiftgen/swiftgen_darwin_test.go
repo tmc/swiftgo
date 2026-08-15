@@ -150,12 +150,37 @@ func TestGenerateFixture(t *testing.T) {
 	// produce. Naming them rather than counting them makes a declaration
 	// that silently stops being bound a failure.
 	want := []string{
+		"AbiMakeDoublePair",
+		"AbiMixIntsAndDoubles",
+		"AbiNinthInt",
 		"AbiReturnDouble",
+		"AbiReturnFloat",
+		"AbiSpillIntsWithDoubles",
+		"AbiSumEightInts",
 		"AbiSumTenDoubles",
+		"AbiSumTwelveInts",
 		"Add",
+		"B2xMakeQuad",
+		"B2xMakeQuint",
+		"B2xPairSum",
+		"B2xSpillNarrow",
+		"B2xSumMixedOverflow",
+		"B2xSumNineFloats",
 		"GetDestroyCount",
+		"MakeThreeTuple",
+		"MakeTwoTuple",
+		"MixIntDoubleFloat",
 		"ReturnDouble",
+		"ReturnFPTuple",
+		"SumEightArgs",
 		"SwiftaccxClassDeinitCount",
+		"SwiftaccxReadF1a",
+		"SwiftaccxReadF5e",
+		"SwiftaccxReadS1a",
+		"SwiftaccxReadS2b",
+		"SwiftaccxReadS3c",
+		"SwiftaccxReadS4d",
+		"SwiftaccxReadS5e",
 		"SwiftarrayxLiveTrackers",
 		"SwiftgenxAdd",
 		"SwiftgenxBools",
@@ -239,10 +264,22 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture.SwiftwitnessyNonConformer.init(base: Swift.Int)",
 		"swiftfixture..add:=Swift.Int#false:=Swift.Int#false->Swift.Int",
 		"swiftfixture..getDestroyCount->Swift.Int",
+		"swiftfixture..makeTwoTuple:=Swift.Int#false:=Swift.Int#false->Swift.Int->Swift.Int",
+		"swiftfixture..makeThreeTuple:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int->Swift.Int->Swift.Int",
+		"swiftfixture..sumEightArgs:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+		"swiftfixture..mixIntDoubleFloat:=Swift.Int#false:=Swift.Double#false:=Swift.Float#false->Swift.Double",
 		"swiftfixture..returnDouble:=Swift.Double#false:=Swift.Double#false->Swift.Double",
+		"swiftfixture..returnFPTuple:=Swift.Double#false:=Swift.Double#false->Swift.Double->Swift.Double",
 		"swiftfixture..swiftarrayxLiveTrackers->Swift.Int",
+		"swiftfixture..abiSumEightInts:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+		"swiftfixture..abiSumTwelveInts:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+		"swiftfixture..abiNinthInt:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+		"swiftfixture..abiReturnFloat:=Swift.Float#false:=Swift.Float#false->Swift.Float",
 		"swiftfixture..abiReturnDouble:=Swift.Double#false:=Swift.Double#false->Swift.Double",
 		"swiftfixture..abiSumTenDoubles:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false->Swift.Double",
+		"swiftfixture..abiMixIntsAndDoubles:=Swift.Int#false:=Swift.Double#false:=Swift.Int#false:=Swift.Float#false:=Swift.Int#false:=Swift.Double#false->Swift.Double",
+		"swiftfixture..abiSpillIntsWithDoubles:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Double#false:=Swift.Double#false->Swift.Double",
+		"swiftfixture..abiMakeDoublePair:=Swift.Double#false:=Swift.Double#false->Swift.Double->Swift.Double",
 		"swiftfixture..swiftgenxNoArgs->Swift.Int",
 		"swiftfixture..swiftgenxAdd:=Swift.Int#false:=Swift.Int#false->Swift.Int",
 		"swiftfixture..swiftgenxNegate:=Swift.Int#false->Swift.Int",
@@ -250,7 +287,20 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture..swiftgenxSelect:=Swift.Int#false:flag=Swift.Bool#false->Swift.Int",
 		"swiftfixture..swiftgenxBools:=Swift.Bool#false:=Swift.Bool#false->Swift.Bool",
 		"swiftfixture..swiftgenxSevenInts:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+		"swiftfixture..swiftaccxReadS1a:=swiftfixture.AccS1#false->Swift.Int",
+		"swiftfixture..swiftaccxReadS2b:=swiftfixture.AccS2#false->Swift.Int",
+		"swiftfixture..swiftaccxReadS3c:=swiftfixture.AccS3#false->Swift.Int",
+		"swiftfixture..swiftaccxReadS4d:=swiftfixture.AccS4#false->Swift.Int",
+		"swiftfixture..swiftaccxReadS5e:=swiftfixture.AccS5#false->Swift.Int",
+		"swiftfixture..swiftaccxReadF1a:=swiftfixture.AccF1#false->Swift.Int",
+		"swiftfixture..swiftaccxReadF5e:=swiftfixture.AccF5#false->Swift.Int",
 		"swiftfixture..swiftaccxClassDeinitCount->Swift.Int",
+		"swiftfixture..b2xPairSum:=swiftfixture.AccF2#false->Swift.Int",
+		"swiftfixture..b2xMakeQuad:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->swiftfixture.AccF4",
+		"swiftfixture..b2xMakeQuint:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->swiftfixture.AccF5",
+		"swiftfixture..b2xSpillNarrow:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int8#false:=Swift.Int16#false->Swift.Int",
+		"swiftfixture..b2xSumNineFloats:=Swift.Float#false:=Swift.Float#false:=Swift.Float#false:=Swift.Float#false:=Swift.Float#false:=Swift.Float#false:=Swift.Float#false:=Swift.Float#false:=Swift.Float#false->Swift.Float",
+		"swiftfixture..b2xSumMixedOverflow:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int8#false:=Swift.Int16#false->Swift.Int",
 	}
 	var gotIdentities []string
 	for _, accepted := range res.Accepted {
@@ -291,14 +341,11 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 	}
 	tests := []struct{ name, want string }{
 		{"swiftgenxVoid", "returns Void"},
-		{"sumEightArgs", "stack arguments"},
-		{"abiNinthInt", "stack arguments"},
 		{"makeIntArray", "unmeasured"},
 		{"swiftarrayxSumInts", "unmeasured"},
 		{"swiftstringxUTF8Count", "unmeasured"},
 		{"swifterrorxNative", "throwing declaration"},
 		{"processEnum", "no measured Go lowering"},
-		{"makeTwoTuple", "tuple result"},
 		{"genericIdentity", "generic"},
 		{"genericUnspecialized", "generic"},
 		{"callExistential", "no measured Go lowering"},
@@ -310,7 +357,7 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// catalogue marked missing. The reason each carries is the stable one
 		// its class already used, not a new rule B0 added.
 		{"PackedSubword", "only functions are bound"},
-		{"packedSubwordSum", "no measured Go lowering"},
+		{"packedSubwordSum", "cannot be constructed"},
 		{"dictionaryLookup", "no measured Go lowering"},
 		{"setContains", "no measured Go lowering"},
 		{"variadicSum", "variadic parameter"},
@@ -322,6 +369,13 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		{"asyncDouble", "async signature"},
 		{"mainActorIdentity", "actor-isolated declaration"},
 		{"makeOpaqueValue", "no measured Go lowering"},
+		// B2 admits frozen and resilient struct values, homogeneous
+		// tuples and packed stack arguments. These are the aggregate
+		// shapes it leaves refused, each for a measured reason.
+		{"makeResilientLargeStruct", "size is not part of its ABI"},
+		{"processSIMD", "float or vector argument beyond scalar Double and Float"},
+		{"abiScaleSIMD4", "float or vector argument beyond scalar Double and Float"},
+		{"swiftaccxReadComputedV", "compressed identifier form is unmeasured"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -357,17 +411,20 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 	// method; PackedSubword contributes three unsupported sub-word
 	// property types and one Int property.
 	wantReceiverReasons := map[string]int{
-		"deinitializer is not callable from Go":               5,
-		"frozen receiver":                                     5,
-		"generic receiver parent":                             3,
-		"non-final class property dispatch is unmeasured":     1,
-		"property accessor is unresolved or unsupported":      21,
-		"receiver parent has inheritance or conformance":      20,
-		"receiver parent is not a resilient struct":           24,
-		"static receiver property is unsupported":             3,
-		"unsupported accessor _read":                          1,
-		"unsupported property type":                           7,
-		"unsupported-shape: member of extension swiftfixture": 5,
+		"deinitializer is not callable from Go":                                   5,
+		"frozen receiver":                                                         5,
+		"generic receiver parent":                                                 3,
+		"non-final class property dispatch is unmeasured":                         1,
+		"property accessor is unresolved or unsupported":                          21,
+		"receiver parent has inheritance or conformance":                          20,
+		"receiver parent is not a resilient struct":                               24,
+		"static receiver property is unsupported":                                 3,
+		"unsupported accessor _read":                                              1,
+		"unsupported property type":                                               7,
+		"unsupported-shape: member of extension swiftfixture.SwiftwitnessxImpl":   2,
+		"unsupported-shape: member of extension swiftfixture.SwiftwitnessyBox":    1,
+		"unsupported-shape: member of extension swiftfixture.SwiftwitnessyImpl":   1,
+		"unsupported-shape: member of extension swiftfixture.SwiftwitnessyShapes": 1,
 	}
 	gotReceiverReasons := make(map[string]int)
 	for _, refusal := range res.Refused {
@@ -403,9 +460,7 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 // addition changes nothing. The mutation survived because the declaration it
 // landed on could not tell the difference, not because the harness was blind.
 func TestDifferentialCatchesAWrongBinding(t *testing.T) {
-	mutations := []struct {
-		name, old, new string
-	}{
+	mutations := []mutation{
 		{
 			// Swift returns a Bool in the low byte of x0. Reading
 			// the complement is the mistake this catches.
@@ -487,6 +542,19 @@ func TestDifferentialCatchesAWrongBinding(t *testing.T) {
 		// recorded so it is not tried again as though it were new.
 	}
 
+	runMutationTeeth(t, mutations)
+}
+
+// A mutation rewrites one anchored span of the generated package into a wrong
+// one. The differential must fail for every one of them.
+type mutation struct{ name, old, new string }
+
+// runMutationTeeth regenerates the fixture package for each mutation, applies
+// it to the generated source, reads the file back from disk, and requires the
+// generated differential to fail. A mutation whose anchor is absent is a
+// failure in itself: it proves nothing about a binding it never reached.
+func runMutationTeeth(t *testing.T, mutations []mutation) {
+	t.Helper()
 	for _, m := range mutations {
 		t.Run(m.name, func(t *testing.T) {
 			_, outDir := generate(t)
@@ -519,4 +587,100 @@ func TestDifferentialCatchesAWrongBinding(t *testing.T) {
 			}
 		})
 	}
+}
+
+// TestB2AggregateMutationTeeth is roadmap B2's mutation gate. Each mutation
+// moves one of the cutovers B2 measured, misplaces one packed stack value, or
+// classifies a resilient value by its size rather than by the fact that its
+// layout is not part of its ABI. Every one of them must make the differential
+// fail; a cutover that can be moved without being noticed was never measured.
+func TestB2AggregateMutationTeeth(t *testing.T) {
+	runMutationTeeth(t, []mutation{
+		{
+			// The argument cutover is eight integer registers, then
+			// the packed stack area. abiNinthInt returns its ninth
+			// argument, which is the first stacked one, so moving
+			// the cutover to seven registers returns the eighth.
+			name: "argument register/stack cutover moved one word",
+			old: `	Symbol: "$s12swiftfixture11abiNinthIntyS2i_S8itF",
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 2, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 3, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 4, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 5, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 6, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 7, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: -1, Stack: 0},
+	},`,
+			new: `	Symbol: "$s12swiftfixture11abiNinthIntyS2i_S8itF",
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 2, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 3, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 4, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 5, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 6, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: -1, Stack: 0},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: -1, Stack: 1},
+	},`,
+		},
+		{
+			// A frozen struct of four words or fewer travels in
+			// registers; a wider one travels as an address. Moving
+			// that cutover down by one word sends AccF2's address
+			// where the callee reads its two fields.
+			name: "frozen struct argument cutover moved one word",
+			old:  "\targs = append(args, swiftcall.Arg{Lo: uintptr(a.A), Hi: uintptr(a.B), Kind: swiftcall.KindInt})",
+			new: "\tvar mbuf [2]uintptr\n" +
+				"\tmbuf[0] = uintptr(a.A)\n" +
+				"\tmbuf[1] = uintptr(a.B)\n" +
+				"\targs = append(args, swiftcall.Int(uintptr(unsafe.Pointer(&mbuf))))",
+		},
+		{
+			// The result cutover is four words in x0 through x3,
+			// then an indirect buffer through x8. Moving it up by
+			// one word reads a five-word value out of the four
+			// result registers and loses the fifth.
+			name: "result register/indirect cutover moved one word",
+			old: "\t_, err := planB2xMakeQuint.Execute(symB2xMakeQuint, 0, uintptr(unsafe.Pointer(&buf)), args)\n" +
+				"\tif err != nil {\n" +
+				"\t\tpanic(fmt.Sprintf(\"swiftfixture: B2xMakeQuint: %v\", err))\n" +
+				"\t}\n" +
+				"\treturn AccF5{A: int(buf[0]), B: int(buf[1]), C: int(buf[2]), D: int(buf[3]), E: int(buf[4])}",
+			new: "\tresult, err := planB2xMakeQuint.Execute(symB2xMakeQuint, 0, uintptr(unsafe.Pointer(&buf)), args)\n" +
+				"\tif err != nil {\n" +
+				"\t\tpanic(fmt.Sprintf(\"swiftfixture: B2xMakeQuint: %v\", err))\n" +
+				"\t}\n" +
+				"\treturn AccF5{A: int(result.R1), B: int(result.R2), C: int(result.R3), D: int(result.R4), E: 0}",
+		},
+		{
+			// The Int16 is packed at byte 10 of the stack area, two
+			// bytes past the Int8 at byte 8, because two-byte
+			// alignment puts it there. Byte 11 is the same value at
+			// an odd offset, which the plan must refuse.
+			name: "misaligned packed stack value",
+			old:  "{Kind: swiftcall.KindInt, Width: 2, Align: 2, Reg: -1, Stack: 1, StackByte: 2},",
+			new:  "{Kind: swiftcall.KindInt, Width: 2, Align: 2, Reg: -1, Stack: 1, StackByte: 3},",
+		},
+		{
+			// Byte 12 is aligned and wrong: the callee still reads
+			// bytes 10 and 11, so the packed value it sees is
+			// whatever the area held.
+			name: "displaced packed stack value",
+			old:  "{Kind: swiftcall.KindInt, Width: 2, Align: 2, Reg: -1, Stack: 1, StackByte: 2},",
+			new:  "{Kind: swiftcall.KindInt, Width: 2, Align: 2, Reg: -1, Stack: 1, StackByte: 4},",
+		},
+		{
+			// AccS1 is one word wide and travels as an address
+			// anyway, because it is not @frozen: its layout is not
+			// part of its ABI. Classifying it by size instead sends
+			// the word the address points at.
+			name: "resilient value classified by size",
+			old:  "\targs = append(args, swiftcall.Int(uintptr(a.value.Pointer())))\n\tresult, err := planSwiftaccxReadS1a.Execute(symSwiftaccxReadS1a",
+			new:  "\targs = append(args, swiftcall.Int(*(*uintptr)(a.value.Pointer())))\n\tresult, err := planSwiftaccxReadS1a.Execute(symSwiftaccxReadS1a",
+		},
+	})
 }

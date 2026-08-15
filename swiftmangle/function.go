@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"unicode"
 )
 
 // A Func is a function declaration to be mangled. It describes only the shapes
@@ -30,7 +31,14 @@ type Func struct {
 	// the same as all-wildcard.
 	Labels []string
 	// Result is the result type, or empty for a function returning Void.
+	// A parenthesised spelling is a tuple result.
 	Result string
+	// TypeKinds gives the nominal kind of each type of Module's own that
+	// Params or Result names. A type spelling carries no kind, and a symbol
+	// assembled from a guessed one names a declaration that may not exist,
+	// so a signature naming a module type without an entry here is an
+	// error. The key is the type spelling as Params and Result spell it.
+	TypeKinds map[string]Nominal
 }
 
 // MangleFunc returns the mangled symbol for a function declaration.
@@ -208,17 +216,18 @@ func encodeFuncContext(f Func) (string, error) {
 // declaration reads and is a common source of a symbol that looks right.
 func encodeFuncSignature(f Func) (string, error) {
 	var parts []string
+	enc := newSignatureEncoder(f)
 
 	res := f.Result
 	if res == "" {
 		// Void is the empty tuple, spelled y in result position.
 		parts = append(parts, "y")
 	} else {
-		enc, err := EncodeType(res)
+		s, err := enc.encodeTuple(res)
 		if err != nil {
 			return "", fmt.Errorf("mangle func %s.%s: result: %w", f.Module, f.Name, err)
 		}
-		parts = append(parts, enc)
+		parts = append(parts, s)
 	}
 
 	if len(f.Params) == 0 {
@@ -231,11 +240,11 @@ func encodeFuncSignature(f Func) (string, error) {
 	// the underscore does not repeat per element. threeInts measures as
 	// S2i_S2it, not S2i_Si_Sit.
 	for _, p := range f.Params {
-		enc, err := EncodeType(p)
+		s, err := enc.encode(p)
 		if err != nil {
 			return "", fmt.Errorf("mangle func %s.%s: parameter %q: %w", f.Module, f.Name, p, err)
 		}
-		parts = append(parts, enc)
+		parts = append(parts, s)
 	}
 	if len(f.Params) == 1 {
 		// A lone parameter is bare only when its label is the wildcard.
@@ -299,6 +308,215 @@ func collapseSubstitutions(parts []string) string {
 	return b.String()
 }
 
+// stdlibNominals are the standard-library types with no single-letter
+// abbreviation whose mangling a compiled fixture pins: swiftfixture's own
+// symbols spell Int8, Int16, Int32 and Int64 as s4Int8V, s5Int16V, s5Int32V
+// and s5Int64V. A type not listed here has no measured form and is an error.
+var stdlibNominals = map[string]Nominal{
+	"Int8":  Struct,
+	"Int16": Struct,
+	"Int32": Struct,
+	"Int64": Struct,
+}
+
+// A signatureEncoder encodes the types of one function signature.
+//
+// It exists because a type's encoding depends on the symbol it sits in.
+// Swift's mangling numbers every entity it emits and refers back to a repeat
+// by index; the module context of a top-level function is entity 0, so a type
+// of that module reads as AA followed by the type's own name and kind. What
+// this does not model is a reference to any later entity, so a signature that
+// would need one is an error rather than a symbol that names something else.
+type signatureEncoder struct {
+	module   string
+	nested   bool // the function sits inside a nominal type
+	kinds    map[string]Nominal
+	nominals map[string]bool // module and stdlib nominals already emitted
+	seen     map[string]bool // words of the identifiers already in the symbol
+}
+
+func newSignatureEncoder(f Func) *signatureEncoder {
+	seen := make(map[string]bool)
+	for _, w := range identifierWords(f.Module) {
+		seen[w] = true
+	}
+	for _, w := range identifierWords(f.Nominal) {
+		seen[w] = true
+	}
+	for _, w := range identifierWords(f.Name) {
+		seen[w] = true
+	}
+	return &signatureEncoder{
+		module:   f.Module,
+		nested:   f.Nominal != "",
+		kinds:    f.TypeKinds,
+		nominals: make(map[string]bool),
+		seen:     seen,
+	}
+}
+
+// identifierWords splits an identifier the way Swift's mangler does when it
+// compresses one: at each lower-to-upper case transition. Measured against
+// swiftfixture's own symbols, where AccComputed inside
+// swiftaccxReadComputedV mangles as 03AccD0 because Computed is already a
+// word of the function name, while AccF1 inside swiftaccxReadF1a mangles in
+// full because F1a is not F1.
+func identifierWords(name string) []string {
+	var words []string
+	start := 0
+	r := []rune(name)
+	for i := 1; i < len(r); i++ {
+		if unicode.IsUpper(r[i]) && !unicode.IsUpper(r[i-1]) {
+			words = append(words, string(r[start:i]))
+			start = i
+		}
+	}
+	if start < len(r) {
+		words = append(words, string(r[start:]))
+	}
+	return words
+}
+
+// substitutesWords reports whether Swift would compress this identifier
+// against a word already in the symbol. A word of one character is not
+// eligible for substitution.
+func (e *signatureEncoder) substitutesWords(name string) bool {
+	for _, w := range identifierWords(name) {
+		if len(w) > 1 && e.seen[w] {
+			return true
+		}
+	}
+	return false
+}
+
+// encodeTuple encodes a type in result position, where a parenthesised
+// spelling is a tuple of two or more elements. A tuple separates its first
+// element from the rest with one underscore and closes with t, the same shape
+// a parameter list has: (Int, Int) measures as Si_Sit and (Int, Int, Int) as
+// Si_S2it.
+func (e *signatureEncoder) encodeTuple(spelling string) (string, error) {
+	elems, ok := tupleElements(spelling)
+	if !ok {
+		return e.encode(spelling)
+	}
+	parts := make([]string, len(elems))
+	for i, el := range elems {
+		s, err := e.encode(el)
+		if err != nil {
+			return "", err
+		}
+		parts[i] = s
+	}
+	return collapseSubstitutions(parts[:1]) + "_" + collapseSubstitutions(parts[1:]) + "t", nil
+}
+
+// encode encodes one type of the signature.
+func (e *signatureEncoder) encode(spelling string) (string, error) {
+	s, err := EncodeType(spelling)
+	if err == nil {
+		if len(s) == 2 && s[0] == 'S' {
+			// A stdlib abbreviation is not an entity: a repeat of it is
+			// written as the repeat form, which collapseSubstitutions
+			// already produces.
+			return s, nil
+		}
+		if err := e.checkWords(spelling); err != nil {
+			return "", err
+		}
+		return s, e.record(spelling, s)
+	}
+	name := strings.TrimSpace(spelling)
+	module := ""
+	if i := strings.LastIndex(name, "."); i != -1 {
+		module, name = name[:i], name[i+1:]
+	}
+	if module != e.module || e.module == "" || e.module == "Swift" {
+		return "", err
+	}
+	if e.nested {
+		return "", fmt.Errorf("type %q in a method signature: the module is not entity 0", spelling)
+	}
+	kind, ok := e.kinds[strings.TrimSpace(spelling)]
+	if !ok {
+		return "", err
+	}
+	if !kind.valid() {
+		return "", fmt.Errorf("type %q: invalid nominal kind %q", spelling, string(kind))
+	}
+	if err := e.checkWords(spelling); err != nil {
+		return "", err
+	}
+	id, err := encodeIdentifier(name)
+	if err != nil {
+		return "", fmt.Errorf("type %q: %w", spelling, err)
+	}
+	enc := "AA" + id + string(kind)
+	return enc, e.record(spelling, enc)
+}
+
+// checkWords refuses a type whose name Swift would write in compressed form.
+func (e *signatureEncoder) checkWords(spelling string) error {
+	name := strings.TrimSpace(spelling)
+	if i := strings.LastIndex(name, "."); i != -1 {
+		name = name[i+1:]
+	}
+	if e.substitutesWords(name) {
+		return fmt.Errorf("type %q shares a word with the declaration's own name; the compressed identifier form is unmeasured", spelling)
+	}
+	for _, w := range identifierWords(name) {
+		e.seen[w] = true
+	}
+	return nil
+}
+
+// record refuses a nominal type this signature already named. The second
+// occurrence is written as a reference to the entity the first one created,
+// and this does not number entities.
+func (e *signatureEncoder) record(spelling, enc string) error {
+	if e.nominals[enc] {
+		return fmt.Errorf("type %q appears twice; the substitution form is unmeasured", spelling)
+	}
+	e.nominals[enc] = true
+	return nil
+}
+
+// tupleElements splits a parenthesised tuple spelling into its elements. A
+// spelling that is not a tuple of two or more elements reports false.
+func tupleElements(spelling string) ([]string, bool) {
+	s := strings.TrimSpace(spelling)
+	if !strings.HasPrefix(s, "(") || !strings.HasSuffix(s, ")") {
+		return nil, false
+	}
+	inner := s[1 : len(s)-1]
+	var elems []string
+	depth, start := 0, 0
+	for i, r := range inner {
+		switch r {
+		case '(', '<', '[':
+			depth++
+		case ')', '>', ']':
+			depth--
+		case ',':
+			if depth == 0 {
+				elems = append(elems, strings.TrimSpace(inner[start:i]))
+				start = i + 1
+			}
+		}
+	}
+	if len(elems) == 0 {
+		return nil, false
+	}
+	elems = append(elems, strings.TrimSpace(inner[start:]))
+	for _, el := range elems {
+		// A labelled element carries its label in the mangling, which is
+		// not measured here.
+		if el == "" || strings.Contains(el, ":") {
+			return nil, false
+		}
+	}
+	return elems, true
+}
+
 // EncodeType encodes a type as it appears in a function signature.
 //
 // It accepts the spellings a .swiftinterface uses: a qualified "Swift.Int" or
@@ -342,6 +560,9 @@ func EncodeType(spelling string) (string, error) {
 		}
 		if module == "" {
 			return "", fmt.Errorf("unqualified type %q", spelling)
+		}
+		if kind, ok := stdlibNominals[name]; ok {
+			return encodeNominal("Swift", name, kind)
 		}
 	}
 	// A type outside the stdlib needs its nominal kind to mangle, and a

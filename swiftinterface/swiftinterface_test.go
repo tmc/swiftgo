@@ -97,12 +97,77 @@ public func normalFunc()
 	}
 }
 
+// TestParseAnchorsParametersAfterTheName reads the signature of a declaration
+// whose attribute carries parenthesized arguments of its own. Searching the
+// line for its first parenthesis takes the attribute's argument for the whole
+// parameter list, so "@inline(never) public func f(_ v: AccF2) -> Int" reports
+// one parameter of type "never" and a result of ") -> Int". Both are types no
+// Swift declaration has, and a declaration refused for having one is refused
+// for a fabricated reason.
+func TestParseAnchorsParametersAfterTheName(t *testing.T) {
+	tests := []struct {
+		name       string
+		line       string
+		wantName   string
+		wantParams []string
+		wantResult string
+	}{
+		{
+			name:       "attribute with an argument",
+			line:       "@inline(never) public func takeStruct(_ v: Test.AccF2) -> Swift.Int",
+			wantName:   "takeStruct",
+			wantParams: []string{"Test.AccF2"},
+			wantResult: "Swift.Int",
+		},
+		{
+			name:       "two attributes with arguments",
+			line:       "@inline(never) @_effects(readnone) public func pair(_ a: Swift.Int, _ b: Swift.Int) -> Swift.Int",
+			wantName:   "pair",
+			wantParams: []string{"Swift.Int", "Swift.Int"},
+			wantResult: "Swift.Int",
+		},
+		{
+			name:       "no attribute is unaffected",
+			line:       "public func plain(_ a: Swift.Int) -> Swift.Int",
+			wantName:   "plain",
+			wantParams: []string{"Swift.Int"},
+			wantResult: "Swift.Int",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			parsed, err := Parse(strings.NewReader(tt.line+"\n"), "Test")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(parsed.Decls) != 1 {
+				t.Fatalf("parsed %d declarations, want 1", len(parsed.Decls))
+			}
+			d := parsed.Decls[0]
+			if d.Name != tt.wantName {
+				t.Errorf("name = %q, want %q", d.Name, tt.wantName)
+			}
+			var got []string
+			for _, p := range d.Params {
+				got = append(got, p.Type)
+			}
+			if !slices.Equal(got, tt.wantParams) {
+				t.Errorf("parameter types = %q, want %q", got, tt.wantParams)
+			}
+			if len(d.Results) != 1 || d.Results[0] != tt.wantResult {
+				t.Errorf("results = %q, want [%q]", d.Results, tt.wantResult)
+			}
+		})
+	}
+}
+
 func TestClassify(t *testing.T) {
 	snippet := `
 @inlinable public func inlineFunc()
 public func asyncFunc() async
 public func genericFunc<T>(val: T)
-public func manyArgs(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int, g: Int, h: Int)
+public func inoutArg(a: inout Int)
+public func manyArgs(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int, g: Int, h: Int, i: Int)
 public func normalFunc()
 `
 	parsed, err := Parse(strings.NewReader(snippet), "Test")
@@ -110,25 +175,29 @@ public func normalFunc()
 		t.Fatal(err)
 	}
 	decls := parsed.Decls
-
 	for i := range decls {
 		Classify(&decls[i], 0)
 	}
 
-	if decls[0].Verdict != VerdictInlinable {
-		t.Errorf("expected %s, got %s", VerdictInlinable, decls[0].Verdict)
+	// manyArgs spills its ninth argument to the stack, which is a
+	// placement rather than a shape: where each value travels is decided
+	// from the parameter types by whoever builds the call plan, so the
+	// classifier has nothing to refuse.
+	want := []Verdict{
+		VerdictInlinable,
+		VerdictAsync,
+		VerdictGeneric,
+		VerdictUnsupportedShape,
+		VerdictDirect,
+		VerdictDirect,
 	}
-	if decls[1].Verdict != VerdictAsync {
-		t.Errorf("expected %s, got %s", VerdictAsync, decls[1].Verdict)
+	if len(decls) != len(want) {
+		t.Fatalf("parsed %d declarations, want %d", len(decls), len(want))
 	}
-	if decls[2].Verdict != VerdictGeneric {
-		t.Errorf("expected %s, got %s", VerdictGeneric, decls[2].Verdict)
-	}
-	if decls[3].Verdict != VerdictUnsupportedShape {
-		t.Errorf("expected %s, got %s", VerdictUnsupportedShape, decls[3].Verdict)
-	}
-	if decls[4].Verdict != VerdictDirect {
-		t.Errorf("expected %s, got %s", VerdictDirect, decls[4].Verdict)
+	for i, w := range want {
+		if decls[i].Verdict != w {
+			t.Errorf("%s: verdict = %q (%s), want %q", decls[i].Name, decls[i].Verdict, decls[i].Reason, w)
+		}
 	}
 }
 
@@ -163,16 +232,18 @@ func TestP4GateSDK(t *testing.T) {
 }
 
 func TestClassifyFloatShapes(t *testing.T) {
-	// swiftcall writes general-purpose registers only, so anything routed
-	// to v0-v7 must be refused rather than bound. A bound one would read a
-	// stale register and return a plausible wrong number.
+	// Double and Float are the measured floating-point scalars: each
+	// travels in the low bits of a v register. Every other floating-point
+	// or vector shape is refused rather than bound, because a bound one
+	// would read a stale register and return a plausible wrong number.
 	tests := []struct {
 		name string
 		decl Decl
 		want Verdict
 	}{
 		{"doubleParam", Decl{Params: []Param{{Type: "Double"}}}, VerdictDirect},
-		{"floatParam", Decl{Params: []Param{{Type: "Float"}}}, VerdictUnsupportedType},
+		{"floatParam", Decl{Params: []Param{{Type: "Float"}}}, VerdictDirect},
+		{"float16Param", Decl{Params: []Param{{Type: "Float16"}}}, VerdictUnsupportedType},
 		{"cgFloatParam", Decl{Params: []Param{{Type: "CoreGraphics.CGFloat"}}}, VerdictUnsupportedType},
 		{"optionalDouble", Decl{Params: []Param{{Type: "Double?"}}}, VerdictUnsupportedType},
 		{"simdParam", Decl{Params: []Param{{Type: "SIMD4<Float>"}}}, VerdictUnsupportedType},
@@ -262,7 +333,7 @@ public func optDouble(_ a: Swift.Optional<Swift.Double>) -> Swift.Int
 			"pairs":             VerdictUnmeasured,
 			"returnDouble":      VerdictDirect,
 			"processSIMD":       VerdictUnsupportedType,
-			"mixIntDoubleFloat": VerdictUnsupportedType,
+			"mixIntDoubleFloat": VerdictDirect,
 			"optDouble":         VerdictUnsupportedType,
 		}
 		for fn, verdict := range want {

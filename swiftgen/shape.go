@@ -1,0 +1,325 @@
+package swiftgen
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/tmc/swiftgo/swiftcall"
+	"github.com/tmc/swiftgo/swiftinterface"
+)
+
+// shapeKind is the ABI lowering class of one Swift parameter or result type.
+// Each class has one measured convention for where its bits travel; the plan
+// records the placement and the generated code packs and unpacks the value.
+type shapeKind int
+
+const (
+	shapeScalar  shapeKind = iota // Int or Bool: one general-purpose word
+	shapeDouble                   // Double: one 64-bit floating-point word
+	shapeFloat                    // Float: one 32-bit floating-point value
+	shapeSubword                  // Int8, Int16 or Int32: one word, value in the low bits
+	shapeTuple                    // (T, ...): consecutive words of one register file
+	shapeStruct                   // a struct value: frozen words, or a pointer to a buffer
+)
+
+// structField is one stored property of a struct value, with the byte layout
+// the interface implies. The layout is read from the .swiftinterface, which
+// is the ABI contract the generated package is built against; a struct whose
+// fields are not all scalars has no B2 layout and is refused.
+type structField struct {
+	name   string
+	width  int // 1, 2, 4 or 8
+	offset int
+	goType string // int, int8, int16, int32
+}
+
+// shape describes the ABI lowering of one type: the register class, the byte
+// width of the value or of each word, how many consecutive words it occupies,
+// the Go type that stands for it in generated signatures, and — for a tuple
+// or a struct — the element facts the generated code packs and unpacks.
+type shape struct {
+	kind   shapeKind
+	width  int // byte width of one word, or of the packed value (1/2/4/8/16)
+	align  int // byte alignment
+	words  int // consecutive register words occupied
+	file   swiftcall.Kind
+	goType string
+	// swift is the canonical Swift type spelling, used to render the Swift
+	// side of a differential case.
+	swift string
+	// tuple: element shapes in order.
+	elems []shape
+	// struct value: the Swift type name and its stored-field layout.
+	structName string
+	fields     []structField
+	frozen     bool
+}
+
+// scalarShape returns the shape of a scalar Swift type, or ok=false for a
+// type that has no measured lowering.
+func scalarShape(typ string) (shape, bool) {
+	switch typ {
+	case "Swift.Int", "Int":
+		return shape{kind: shapeScalar, width: 8, align: 8, words: 1, file: swiftcall.KindInt, goType: "int", swift: "Int"}, true
+	case "Swift.Bool", "Bool":
+		return shape{kind: shapeScalar, width: 8, align: 8, words: 1, file: swiftcall.KindInt, goType: "bool", swift: "Bool"}, true
+	case "Swift.Double", "Double":
+		return shape{kind: shapeDouble, width: 8, align: 8, words: 1, file: swiftcall.KindFloat, goType: "float64", swift: "Double"}, true
+	case "Swift.Float", "Float":
+		return shape{kind: shapeFloat, width: 4, align: 4, words: 1, file: swiftcall.KindFloat, goType: "float32", swift: "Float"}, true
+	case "Swift.Int8", "Int8":
+		return shape{kind: shapeSubword, width: 1, align: 1, words: 1, file: swiftcall.KindInt, goType: "int8", swift: "Int8"}, true
+	case "Swift.Int16", "Int16":
+		return shape{kind: shapeSubword, width: 2, align: 2, words: 1, file: swiftcall.KindInt, goType: "int16", swift: "Int16"}, true
+	case "Swift.Int32", "Int32":
+		return shape{kind: shapeSubword, width: 4, align: 4, words: 1, file: swiftcall.KindInt, goType: "int32", swift: "Int32"}, true
+	case "Swift.Int64", "Int64":
+		return shape{kind: shapeScalar, width: 8, align: 8, words: 1, file: swiftcall.KindInt, goType: "int64", swift: "Int64"}, true
+	}
+	return shape{}, false
+}
+
+// isTupleType reports whether a canonical spelling is a parenthesized tuple.
+func isTupleType(typ string) bool {
+	return strings.HasPrefix(typ, "(") && strings.HasSuffix(typ, ")")
+}
+
+// splitTuple splits "(A, B, C)" into its element spellings.
+func splitTuple(typ string) []string {
+	inner := strings.TrimSpace(typ[1 : len(typ)-1])
+	if inner == "" {
+		return nil
+	}
+	var out []string
+	depth := 0
+	start := 0
+	for i, r := range inner {
+		switch r {
+		case '(':
+			depth++
+		case ')':
+			depth--
+		case ',':
+			if depth == 0 {
+				out = append(out, strings.TrimSpace(inner[start:i]))
+				start = i + 1
+			}
+		}
+	}
+	out = append(out, strings.TrimSpace(inner[start:]))
+	return out
+}
+
+// shapeOf classifies a Swift type into its ABI shape. Struct types are looked
+// up in the generator's declarations for their stored-field layout; a struct
+// whose layout cannot be derived is refused, not guessed.
+func (g *Generator) shapeOf(typ string) (shape, string) {
+	typ = strings.TrimSpace(typ)
+	if s, ok := scalarShape(typ); ok {
+		return s, ""
+	}
+	if isTupleType(typ) {
+		parts := splitTuple(typ)
+		if len(parts) < 2 || len(parts) > 3 {
+			return shape{}, "tuple of " + fmt.Sprint(len(parts)) + " elements has no measured Go lowering"
+		}
+		var elems []shape
+		for _, p := range parts {
+			s, reason := g.shapeOf(p)
+			if reason != "" {
+				return shape{}, "tuple element " + p + ": " + reason
+			}
+			elems = append(elems, s)
+		}
+		// All elements must share one register file; a mixed tuple is
+		// passed by pointer in a way B2 has not measured for arguments.
+		file := elems[0].file
+		words := 0
+		for _, e := range elems {
+			if e.file != file {
+				return shape{}, "mixed tuple; B2 measures only homogeneous tuples"
+			}
+			words += e.words
+		}
+		return shape{kind: shapeTuple, width: 8, align: 8, words: words, file: file,
+			goType: tupleGoType(elems), swift: typ, elems: elems}, ""
+	}
+	// A struct value: the layout must come from the interface, so the
+	// generator's own declarations are the source of truth.
+	if fields, frozen, ok := g.structLayout(typ); ok {
+		if !frozen {
+			// A resilient struct has no ABI layout: the caller never sees
+			// its size or field offsets, and the value travels as a
+			// pointer to storage Swift itself initialized. The Go side can
+			// only produce that storage through the type's own
+			// initializer, which the receiver machinery binds.
+			return shape{kind: shapeStruct, width: 8, align: 8, words: 1,
+				file: swiftcall.KindInt, goType: "*" + typeBaseName(typ),
+				swift: typ, structName: typeBaseName(typ), fields: fields, frozen: false}, ""
+		}
+		for _, f := range fields {
+			if f.width != 8 {
+				// A frozen struct's fields are laid out at their own
+				// alignment, so a narrow field shares a word with its
+				// neighbour. Which half it occupies is a packing rule no
+				// fixture here measures, so the value is refused rather
+				// than assembled from a guess.
+				return shape{}, fmt.Sprintf("frozen struct %s packs field %s into part of a word, which is unmeasured", typeBaseName(typ), f.name)
+			}
+		}
+		last := fields[len(fields)-1]
+		words := (last.offset + last.width + 7) / 8
+		return shape{kind: shapeStruct, width: 8, align: 8, words: words,
+			file: swiftcall.KindInt, goType: typeBaseName(typ),
+			swift: typ, structName: typeBaseName(typ), fields: fields, frozen: true}, ""
+	}
+	return shape{}, fmt.Sprintf("type %q has no measured Go lowering", typ)
+}
+
+// tupleGoType names the generated Go struct for a homogeneous tuple after its
+// arity and element type, so two tuples of different shape never collide.
+func tupleGoType(elems []shape) string {
+	return [...]string{2: "Two", 3: "Three"}[len(elems)] + elems[0].swift + "Tuple"
+}
+
+// typeBaseName returns the final identifier of a canonical Swift type
+// spelling, the name the generated Go type uses.
+func typeBaseName(typ string) string {
+	t := typ
+	if i := strings.LastIndex(t, "."); i >= 0 {
+		t = t[i+1:]
+	}
+	if i := strings.Index(t, "<"); i >= 0 {
+		t = t[:i]
+	}
+	return t
+}
+
+// structLayout returns the stored-field layout of a struct type from the
+// generator's parsed declarations: the stored vars in order, each with its
+// width and the offset natural alignment gives it. A struct with a stored
+// property whose type is not scalar has no B2 layout.
+func (g *Generator) structLayout(typ string) ([]structField, bool, bool) {
+	name := typeBaseName(typ)
+	var typeDecl *swiftinterface.Decl
+	for i := range g.Decls {
+		d := &g.Decls[i]
+		if d.Kind == swiftinterface.KindStruct && d.Name == name && d.Scope == swiftinterface.ScopeTopLevel {
+			typeDecl = d
+			break
+		}
+	}
+	if typeDecl == nil {
+		return nil, false, false
+	}
+	frozen := false
+	for _, a := range typeDecl.Attributes {
+		if strings.Contains(a, "frozen") {
+			frozen = true
+		}
+	}
+	// A stored property is a var with no accessor block; the interface
+	// prints its type as the declaration's single result.
+	var vars []*swiftinterface.Decl
+	for i := range g.Decls {
+		d := &g.Decls[i]
+		if d.Kind == swiftinterface.KindVar && d.ParentType == name && !d.IsStatic && len(d.Accessors) == 0 {
+			vars = append(vars, &g.Decls[i])
+		}
+	}
+	var fields []structField
+	offset := 0
+	for _, v := range vars {
+		if len(v.Results) != 1 {
+			return nil, false, false
+		}
+		es, reason := g.shapeOf(v.Results[0])
+		if reason != "" || (es.kind != shapeScalar && es.kind != shapeSubword) {
+			return nil, false, false
+		}
+		offset = alignUp(offset, es.align)
+		fields = append(fields, structField{name: v.Name, width: es.width, offset: offset, goType: es.goType})
+		offset += es.width
+	}
+	if len(fields) == 0 {
+		return nil, false, false
+	}
+	return fields, frozen, true
+}
+
+func alignUp(v, align int) int {
+	return (v + align - 1) / align * align
+}
+
+// alloc tracks the two register files and the packed stack area as a plan
+// assigns placements in source order.
+type alloc struct {
+	ints   int
+	floats int
+	stack  int // bytes consumed in the stack area
+}
+
+// place assigns the next registers or stack bytes to a shape, using the
+// measured Swift convention: each register file fills independently, and
+// values overflow into a shared stack area packed to natural alignment.
+func (a *alloc) place(s shape) swiftcall.ArgSpec {
+	width, align, words := s.width, s.align, s.words
+	if indirectStruct(s) {
+		// A struct too wide for the four argument registers, and a
+		// resilient one of any width, travels as the address of storage
+		// the caller owns: one integer word.
+		width, align, words = 8, 8, 1
+	}
+	spec := swiftcall.ArgSpec{
+		Kind:  s.file,
+		Width: width,
+		Align: align,
+		Reg:   -1,
+		Stack: -1,
+		Count: words,
+	}
+	switch s.file {
+	case swiftcall.KindInt:
+		if a.ints+words <= 8 {
+			spec.Reg = a.ints
+			a.ints += words
+			return spec
+		}
+	case swiftcall.KindFloat:
+		if a.floats+words <= 8 {
+			spec.Reg = a.floats
+			a.floats += words
+			return spec
+		}
+	}
+	// Stack: packed at the natural alignment of the value.
+	offset := alignUp(a.stack, align)
+	spec.Stack = offset / 8
+	spec.StackByte = offset % 8
+	a.stack = offset + width*words
+	return spec
+}
+
+// indirectStruct reports whether a struct value travels as an address rather
+// than in registers.
+func indirectStruct(s shape) bool {
+	return s.kind == shapeStruct && (!s.frozen || s.words > 4)
+}
+
+// planResult is the result convention for a shape.
+func planResultShape(s shape) swiftcall.ResultSpec {
+	switch {
+	case s.kind == shapeDouble || s.kind == shapeFloat:
+		return swiftcall.ResultSpec{Kind: swiftcall.ResultFloat, Reg: 0, Count: s.words}
+	case s.kind == shapeTuple && s.file == swiftcall.KindFloat:
+		return swiftcall.ResultSpec{Kind: swiftcall.ResultFloat, Reg: 0, Count: s.words}
+	case s.kind == shapeTuple || s.kind == shapeScalar || s.kind == shapeSubword:
+		return swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: s.words}
+	case s.kind == shapeStruct && s.frozen && s.words <= 4:
+		return swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: s.words}
+	default:
+		// A struct value wider than four words, resilient or frozen, is
+		// returned through x8; the plan marks the result indirect.
+		return swiftcall.ResultSpec{Kind: swiftcall.ResultNone}
+	}
+}

@@ -3,6 +3,7 @@
 package swiftcall
 
 import (
+	"runtime"
 	"strings"
 	"testing"
 	"unsafe"
@@ -117,6 +118,13 @@ func TestExecuteRoutesPlanAgainstFixture(t *testing.T) {
 		Result:         ResultSpec{Kind: ResultNone},
 	}
 	var buf [16]byte
+	// The initializer writes through the address in x8, and the method reads
+	// the same buffer through x20. The buffer is pinned so the two calls
+	// address the same memory; a uintptr(unsafe.Pointer(&buf)) conversion
+	// alone does not keep it anchored after its statement.
+	var pinner runtime.Pinner
+	pinner.Pin(&buf)
+	defer pinner.Unpin()
 	_, err = initPlan.Execute(initSym, metatype, uintptr(unsafe.Pointer(&buf)), []Arg{Int(10)})
 	if err != nil {
 		t.Fatalf("init plan: %v", err)
@@ -137,6 +145,11 @@ func TestExecuteRoutesPlanAgainstFixture(t *testing.T) {
 	if got := int(res.R1); got != 105 {
 		t.Fatalf("weighted(5) through the plan = %d, want 105", got)
 	}
+	// The initializer wrote through an address a uintptr carried. A
+	// uintptr(unsafe.Pointer(&buf)) conversion does not keep buf alive
+	// after its statement, and the method call must read the same buffer
+	// the initializer wrote, so buf stays live to the end of the test.
+	runtime.KeepAlive(buf)
 
 	// Sanity: the same receiver constructed by the direct carrier call
 	// agrees, so the plan and the carrier are the same ABI.

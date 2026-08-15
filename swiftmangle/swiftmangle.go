@@ -33,6 +33,8 @@ func encodeIdentifier(name string) (string, error) {
 		return "Si", nil
 	case "Double":
 		return "Sd", nil
+	case "Float":
+		return "Sf", nil
 	case "Bool":
 		return "Sb", nil
 	case "Hashable":

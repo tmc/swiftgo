@@ -852,3 +852,76 @@ public func mainActorIdentity(_ x: Int) -> Int {
 public func makeOpaqueValue(_ base: Int) -> some CustomValueProtocol {
     return ConcreteCustomValue(val: base)
 }
+
+// MARK: B2 — aggregate and packed lowering
+//
+// The b2x prefix marks declarations roadmap B2's slice owns. Each exercises
+// one measured ABI shape: a tuple result, a homogeneous-float aggregate, a
+// frozen or resilient struct value, a packed sub-word stack value, or one
+// side of the register/indirect return cutover. Every declaration is a
+// top-level function the generator binds and the generated differential runs
+// against Swift.
+
+// b2xPairSum takes a @frozen two-word struct by value: the fields travel in
+// x0 and x1 as two consecutive integer words. The weight makes the field
+// order observable, so swapping the two words is a wrong number.
+//
+// The name shares no word with AccF2 on purpose. Swift's mangler compresses
+// an identifier by reusing words of identifiers already in the symbol, and
+// swiftmangle does not model that compression; a name overlapping the type's
+// spelling would need a symbol form no measurement here pins.
+@inline(never)
+public func b2xPairSum(_ v: AccF2) -> Int {
+    return v.a &+ v.b &* 10
+}
+
+// b2xMakeQuad returns a @frozen four-word struct in x0 through x3: four words
+// is the widest register return, so this is the direct side of the
+// register/indirect return cutover.
+@inline(never)
+public func b2xMakeQuad(_ a: Int, _ b: Int, _ c: Int, _ d: Int) -> AccF4 {
+    return AccF4(a: a, b: b, c: c, d: d)
+}
+
+// b2xMakeQuint returns a @frozen five-word struct through x8: five words is
+// past the register return cutoff, so this is the indirect side of the same
+// cutover.
+@inline(never)
+public func b2xMakeQuint(_ a: Int, _ b: Int, _ c: Int, _ d: Int, _ e: Int) -> AccF5 {
+    return AccF5(a: a, b: b, c: c, d: d, e: e)
+}
+
+// b2xSpillNarrow fills the eight integer registers with seven words and one
+// Int8, then spills an Int16 that is packed to two bytes at the start of the
+// stack area rather than to a whole word. The weights make each position
+// observable.
+@inline(never)
+public func b2xSpillNarrow(_ a: Int, _ b: Int, _ c: Int, _ d: Int, _ e: Int, _ f: Int, _ g: Int, _ h: Int8, _ i: Int16) -> Int {
+    return a &+ b &* 10 &+ c &* 100 &+ d &* 1000 &+ e &* 10000 &+ f &* 100000 &+ g &* 1000000 &+ Int(h) &* 10000000 &+ Int(i) &* 100000000
+}
+
+// b2xSumNineFloats passes nine Float values. The first eight fill v0 through
+// v7; the ninth is packed as four bytes at the start of the stack area.
+@inline(never)
+public func b2xSumNineFloats(_ a: Float, _ b: Float, _ c: Float, _ d: Float, _ e: Float, _ f: Float, _ g: Float, _ h: Float, _ i: Float) -> Float {
+    var t = a
+    t = t + b
+    t = t + c
+    t = t + d
+    t = t + e
+    t = t + f
+    t = t + g
+    t = t + h
+    t = t + i
+    return t
+}
+
+// b2xSumMixedOverflow stacks a word and two narrower values: the ninth Int
+// occupies the first eight bytes of the stack area, the Int8 is packed at
+// byte 8, and the Int16 at byte 10, where its own alignment puts it. The
+// weighted sum is sensitive to each value, so a packed value at the wrong
+// offset is a wrong number.
+@inline(never)
+public func b2xSumMixedOverflow(_ a: Int, _ b: Int, _ c: Int, _ d: Int, _ e: Int, _ f: Int, _ g: Int, _ h: Int, _ i: Int, _ j: Int8, _ k: Int16) -> Int {
+    return a &+ b &* 10 &+ c &* 100 &+ d &* 1000 &+ e &* 10000 &+ f &* 100000 &+ g &* 1000000 &+ h &* 10000000 &+ i &* 100000000 &+ Int(j) &* 1000000000 &+ Int(k) &* 10000000000
+}

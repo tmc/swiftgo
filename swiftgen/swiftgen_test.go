@@ -141,12 +141,12 @@ func TestBindRefuses(t *testing.T) {
 		},
 		{
 			name: "unlowered parameter type",
-			decl: directFunc("f", []swiftinterface.Param{p("", "Swift.Float")}, "Swift.Int"),
+			decl: directFunc("f", []swiftinterface.Param{p("", "Swift.String")}, "Swift.Int"),
 			want: "no measured Go lowering",
 		},
 		{
 			name: "unlowered result type",
-			decl: directFunc("f", nil, "Swift.Float"),
+			decl: directFunc("f", nil, "Swift.String"),
 			want: "no measured Go lowering",
 		},
 		{
@@ -155,13 +155,25 @@ func TestBindRefuses(t *testing.T) {
 			want: "returns Void",
 		},
 		{
-			name: "tuple result",
+			// A homogeneous tuple result is admitted; a mixed one
+			// would need the two register files at once, which is
+			// not measured.
+			name: "mixed tuple result",
 			decl: func() swiftinterface.Decl {
 				d := directFunc("f", nil, "Swift.Int")
-				d.Results = []string{"Swift.Int", "Swift.Int"}
+				d.Results = []string{"Swift.Int", "Swift.Double"}
 				return d
 			}(),
-			want: "tuple result",
+			want: "mixed tuple",
+		},
+		{
+			name: "four-element tuple result",
+			decl: func() swiftinterface.Decl {
+				d := directFunc("f", nil, "Swift.Int")
+				d.Results = []string{"Swift.Int", "Swift.Int", "Swift.Int", "Swift.Int"}
+				return d
+			}(),
+			want: "tuple of 4 elements",
 		},
 		{
 			name: "unmanglable module",
@@ -467,9 +479,11 @@ func TestIndexedSelectedReceiverPlan(t *testing.T) {
 		t.Fatalf("report = total %d accepted %d refused %d", report.Total, len(report.Accepted), len(report.Refused))
 	}
 	wantIdentities := map[string]bool{
-		"Demo.Box.init(_: Swift.Int)": false,
-		"Demo.Box.size.getter":        false,
-		"Demo.Box.ndim.getter":        false,
+		// The initializer is declared in an extension, and the identity
+		// records the scope it was read in.
+		"Demo.ext:Box.init(_: Swift.Int)": false,
+		"Demo.Box.size.getter":            false,
+		"Demo.Box.ndim.getter":            false,
 	}
 	for _, accepted := range report.Accepted {
 		if _, ok := wantIdentities[accepted.Identity]; !ok {

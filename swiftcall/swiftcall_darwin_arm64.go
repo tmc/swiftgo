@@ -29,7 +29,7 @@ type callArgs struct {
 	resultPtr      uintptr
 	a              [numIntRegisters]uintptr
 	f              [numFloatRegisters][2]uintptr
-	stack          [numStackWords]uintptr
+	stack          [numStackWords * 8]byte
 	r1, r2, r3, r4 uintptr
 	fr             [numResultVectors][2]uintptr
 	err            uintptr
@@ -70,6 +70,9 @@ const (
 // argument order, which is what AAPCS64 and the Swift convention prescribe.
 type Arg struct {
 	Lo, Hi uintptr
+	// W3 and W4 are the third and fourth words of a multi-word aggregate
+	// value; a scalar or two-word value leaves them zero.
+	W3, W4 uintptr
 	Kind   Kind
 }
 
@@ -158,15 +161,14 @@ func Invoke(fn, self, resultPtr uintptr, args []Arg) (Result, error) {
 				floats++
 				continue
 			}
-			// Stack slots are eight bytes wide. A Swift Int, a
-			// pointer and a Double each fill one. A narrower
-			// argument is packed to its own width on Darwin, which
-			// this word-oriented spill does not reproduce, so
-			// callers must not stack a type smaller than a word.
+			// Stack arguments are packed to their natural width on Darwin
+			// and land in the byte area at word-aligned offsets for words.
+			// The trampoline copies the whole area, so the value is placed
+			// as the 8 bytes of one slot for a word argument.
 			if stack == numStackWords {
 				return Result{}, errors.New("swiftcall supports at most 8 stack arguments")
 			}
-			c.stack[stack] = a.Lo
+			putUint64(c.stack[stack*8:], a.Lo)
 			stack++
 		case KindVector:
 			if floats == numFloatRegisters {
@@ -195,4 +197,24 @@ func do(c *callArgs) {
 		runtime_asmcgocall(swiftcallABI0, unsafe.Pointer(c))
 	}
 	pinner.Unpin()
+}
+
+// putUint64 stores v little-endian into b, which must have at least 8 bytes.
+func putUint64(b []byte, v uintptr) {
+	b[0] = byte(v)
+	b[1] = byte(v >> 8)
+	b[2] = byte(v >> 16)
+	b[3] = byte(v >> 24)
+	b[4] = byte(v >> 32)
+	b[5] = byte(v >> 40)
+	b[6] = byte(v >> 48)
+	b[7] = byte(v >> 56)
+}
+
+// putValue stores the low width bytes of v little-endian into b, for a
+// packed stack value narrower than a word.
+func putValue(b []byte, v uintptr, width int) {
+	for i := 0; i < width; i++ {
+		b[i] = byte(v >> (8 * i))
+	}
 }

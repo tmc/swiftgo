@@ -67,7 +67,7 @@
         },
         {
           "index": 64,
-          "identity": "CryptoKit.Digest.==:lhs=Self#false:rhs=Self#false-\u003eSwift.Bool"
+          "identity": "CryptoKit.ext:Digest.==:lhs=Self#false:rhs=Self#false-\u003eSwift.Bool"
         },
         {
           "index": 96,
@@ -91,19 +91,19 @@
         },
         {
           "index": 137,
-          "identity": "CryptoKit.SymmetricKey.==:lhs=CryptoKit.SymmetricKey#false:rhs=CryptoKit.SymmetricKey#false-\u003eSwift.Bool"
+          "identity": "CryptoKit.ext:SymmetricKey.==:lhs=CryptoKit.SymmetricKey#false:rhs=CryptoKit.SymmetricKey#false-\u003eSwift.Bool"
         },
         {
           "index": 147,
-          "identity": "CryptoKit.HashFunction.hash:data=D#false-\u003eSelf.Digest"
+          "identity": "CryptoKit.ext:HashFunction.hash:data=D#false-\u003eSelf.Digest"
         },
         {
           "index": 149,
-          "identity": "CryptoKit.HashFunction.update:data=D#false"
+          "identity": "CryptoKit.ext:HashFunction.update:data=D#false"
         },
         {
           "index": 185,
-          "identity": "CryptoKit.MessageAuthenticationCode.==:lhs=Self#false:rhs=Self#false-\u003eSwift.Bool"
+          "identity": "CryptoKit.ext:MessageAuthenticationCode.==:lhs=Self#false:rhs=Self#false-\u003eSwift.Bool"
         },
         {
           "index": 329,
@@ -145,11 +145,11 @@
       "closure": [
         {
           "index": 247,
-          "identity": "CoreML.MLMultiArray.init(shape: [Swift.Int], dataType: CoreML.MLMultiArrayDataType, strides: [Swift.Int])"
+          "identity": "CoreML.ext:MLMultiArray.init(shape: [Swift.Int], dataType: CoreML.MLMultiArrayDataType, strides: [Swift.Int])"
         },
         {
           "index": 378,
-          "identity": "CoreML.MLModel.prediction:fromFeatures=any CoreML.MLFeatureProvider#false:options=CoreML.MLPredictionOptions#false-\u003eany CoreML.MLFeatureProvider"
+          "identity": "CoreML.ext:MLModel.prediction:fromFeatures=any CoreML.MLFeatureProvider#false:options=CoreML.MLPredictionOptions#false-\u003eany CoreML.MLFeatureProvider"
         }
       ],
       "closure_denominator": 15,

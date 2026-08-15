@@ -63,16 +63,28 @@ const (
 type ArgSpec struct {
 	// Kind is the register class: KindInt, KindFloat or KindVector.
 	Kind Kind
-	// Width is the byte width of the value.
+	// Width is the byte width of the value: 8 for a word, 4 for a Float or
+	// Int32, 2 for an Int16, 1 for an Int8. A register placement carries
+	// the full register with the value in its low Width bits; a stack
+	// placement is packed to Width bytes.
 	Width int
 	// Align is the byte alignment of the value.
 	Align int
-	// Reg is the register index (0-7 in the argument register file), or -1
-	// when the value is on the stack.
+	// Reg is the first register index (0-7 in the argument register file),
+	// or -1 when the value is on the stack. Count consecutive registers of
+	// the same file hold a multi-word aggregate.
 	Reg int
 	// Stack is the stack slot index (0-7), or -1 when the value is in a
-	// register.
+	// register. Slot s begins at byte s*8 of the stack area.
 	Stack int
+	// StackByte is the packed byte offset within the Stack slot for a value
+	// narrower than a word. The value occupies the Width bytes beginning at
+	// Stack*8+StackByte. It is 0 for word values.
+	StackByte int
+	// Count is how many consecutive words of the register file or stack a
+	// multi-word value occupies: 2 for a (Int, Int) tuple, 3 for a
+	// (Int, Int, Int) tuple. 0 and 1 both mean one word.
+	Count int
 	// Ownership is the ownership convention for this value.
 	Ownership Ownership
 	// Cleanup is the cleanup action for this value after the call.
@@ -84,9 +96,13 @@ type ResultSpec struct {
 	// Kind is the register file the result returns in. ResultNone means the
 	// call returns nothing.
 	Kind ResultKind
-	// Reg is the result register index (0-3 in the result register file),
-	// used when Kind is not ResultNone.
+	// Reg is the first result register index (0-3 in the result register
+	// file), used when Kind is not ResultNone.
 	Reg int
+	// Count is how many consecutive result words a multi-word result
+	// occupies: 2 for a (Int, Int) tuple, 3 for a (Int, Int, Int) tuple.
+	// 0 and 1 both mean one word.
+	Count int
 	// Ownership is the ownership convention on the result.
 	Ownership Ownership
 	// Cleanup is the cleanup action on the result after it is read.
@@ -164,12 +180,29 @@ func (p Plan) Validate() error {
 	}
 	switch p.Result.Kind {
 	case ResultNone:
+		if p.Result.Reg != 0 || p.Result.Count > 1 {
+			return fmt.Errorf("plan %s: ResultNone with a register or multi-word result", p.Symbol)
+		}
 	case ResultInt, ResultFloat, ResultVector:
 		if p.IndirectResult {
 			return fmt.Errorf("plan %s: indirect result with a register result", p.Symbol)
 		}
 		if p.Result.Reg < 0 || p.Result.Reg > 3 {
 			return fmt.Errorf("plan %s: result register %d out of range [0, 4)", p.Symbol, p.Result.Reg)
+		}
+		count := p.Result.Count
+		if count == 0 {
+			count = 1
+		}
+		if count > 4 {
+			return fmt.Errorf("plan %s: result count %d out of range [1, 4]", p.Symbol, p.Result.Count)
+		}
+		if p.Result.Kind == ResultVector && count != 1 {
+			return fmt.Errorf("plan %s: a vector result occupies one register, not %d", p.Symbol, p.Result.Count)
+		}
+		if p.Result.Reg+count > 4 {
+			return fmt.Errorf("plan %s: result registers %d..%d out of range [0, 4)",
+				p.Symbol, p.Result.Reg, p.Result.Reg+count-1)
 		}
 	default:
 		return fmt.Errorf("plan %s: invalid result kind %d", p.Symbol, p.Result.Kind)
@@ -192,12 +225,27 @@ func validateArg(symbol, label string, i int, a ArgSpec) error {
 	if (a.Reg >= 0) == (a.Stack >= 0) {
 		return fmt.Errorf("plan %s %s %d: must name exactly one of a register or a stack slot", symbol, label, i)
 	}
+	count := a.Count
+	if count == 0 {
+		count = 1
+	}
+	if count < 1 || count > 4 {
+		return fmt.Errorf("plan %s %s %d: count %d out of range [1, 4]", symbol, label, i, a.Count)
+	}
+	if a.Kind == KindVector && count != 1 {
+		return fmt.Errorf("plan %s %s %d: a vector occupies one register, not %d", symbol, label, i, a.Count)
+	}
 	if a.Reg >= 0 {
-		if a.Reg >= 8 {
-			return fmt.Errorf("plan %s %s %d: register %d out of range [0, 8)", symbol, label, i, a.Reg)
+		if a.Reg+count > numIntRegisters {
+			return fmt.Errorf("plan %s %s %d: registers %d..%d out of range [0, 8)",
+				symbol, label, i, a.Reg, a.Reg+count-1)
 		}
-		if a.Kind == KindVector && a.Reg >= numFloatRegisters {
-			return fmt.Errorf("plan %s %s %d: vector register %d out of range", symbol, label, i, a.Reg)
+		if a.Kind == KindFloat && a.Reg+count > numFloatRegisters {
+			return fmt.Errorf("plan %s %s %d: float registers %d..%d out of range [0, 8)",
+				symbol, label, i, a.Reg, a.Reg+count-1)
+		}
+		if a.StackByte != 0 {
+			return fmt.Errorf("plan %s %s %d: a register placement carries no stack byte offset", symbol, label, i)
 		}
 	}
 	if a.Stack >= 0 {
@@ -205,12 +253,23 @@ func validateArg(symbol, label string, i int, a ArgSpec) error {
 			return fmt.Errorf("plan %s %s %d: stack slot %d out of range [0, %d)",
 				symbol, label, i, a.Stack, numStackWords)
 		}
-		// The trampoline moves whole words. A stacked value narrower than a
-		// word is packed to its own width on Darwin, which the word-oriented
-		// spill area does not reproduce.
-		if a.Width != 8 {
-			return fmt.Errorf("plan %s %s %d: stacked value must be a word, got %d bytes",
-				symbol, label, i, a.Width)
+		offset := a.Stack*8 + a.StackByte
+		// The stack area is 64 bytes and every value is packed at its
+		// natural alignment within it, which is how Darwin packs a value
+		// narrower than a word.
+		if offset < 0 || offset+a.Width > numStackWords*8 {
+			return fmt.Errorf("plan %s %s %d: stack bytes %d..%d out of range [0, %d)",
+				symbol, label, i, offset, offset+a.Width, numStackWords*8)
+		}
+		if offset%a.Align != 0 {
+			return fmt.Errorf("plan %s %s %d: stack byte offset %d is not %d-aligned",
+				symbol, label, i, offset, a.Align)
+		}
+		// The trampoline moves whole words. A value that is not word
+		// sized is packed to its own width on Darwin, which the byte area
+		// reproduces only when the value fits within the 64 bytes.
+		if count > 1 && a.Width != 8 {
+			return fmt.Errorf("plan %s %s %d: a stacked multi-word value must be word sized", symbol, label, i)
 		}
 	}
 	switch a.Ownership {
