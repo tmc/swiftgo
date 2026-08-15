@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 )
@@ -134,6 +135,52 @@ func sampleBool(r, i int) bool {
 // sampleRows is how many argument rows each binding is compared on.
 const sampleRows = 6
 
+// sampleString is the String argument used at parameter position i in row r.
+//
+// The rows are chosen for the two facts a String argument turns on. Storage:
+// a String of at most fifteen UTF-8 bytes lives inline in the sixteen-byte
+// value and owns nothing, and a longer one lives on the heap and is reference
+// counted, so rows 1 and 2 sit on either side of that boundary and row 5 is
+// far past it. Text: Go strings are UTF-8 bytes and Swift's String is not a
+// byte sequence, so rows 3 and 4 carry a combining mark and an astral-plane
+// scalar, which a round trip that truncates at a byte boundary cannot
+// reproduce.
+//
+// The position is spelled as a trailing digit so that two String arguments
+// delivered to the wrong registers are different text, and so that it does not
+// move a row off its byte-count boundary.
+func sampleString(r, i int) string {
+	d := strconv.Itoa(i)
+	switch r {
+	case 0:
+		// Empty at position 0: sixteen bytes with no text at all.
+		return strings.Repeat(d, i)
+	case 1:
+		return "small-" + d + "-inlines" // 15 bytes, the inline maximum
+	case 2:
+		return "large-" + d + "-heapishh" // 16 bytes, the first heap-backed size
+	case 3:
+		// A combining acute after e, twice, landing on 15 bytes: the
+		// inline form carrying scalars that are not one byte each.
+		return "e\u0301cole-cafe\u0301" + d
+	case 4:
+		// Two astral-plane scalars, four UTF-8 bytes each.
+		return "\U0001F600\U0001D11E" + d
+	default:
+		// Long, and multi-byte throughout, so a heap-backed String is
+		// read back scalar for scalar rather than prefix for prefix.
+		return strings.Repeat("héllo-\U0001F600-", 8) + d
+	}
+}
+
+// swiftStringLiteral renders a Go string as a Swift string literal. Swift
+// source is UTF-8, so every scalar is written out as itself; only the two
+// characters that would end the literal are escaped.
+func swiftStringLiteral(s string) string {
+	r := strings.NewReplacer(`\`, `\\`, `"`, `\"`)
+	return `"` + r.Replace(s) + `"`
+}
+
 func sampleFloat(row, i int) string {
 	switch row {
 	case 0:
@@ -182,4 +229,65 @@ func sampleGoFloat(row, i int) string {
 	default:
 		return "math.NaN()"
 	}
+}
+
+// Balance runs a loop that owns nothing when it finishes and a deliberately
+// leaking control of the same size, and requires the first to leave far fewer
+// malloc blocks behind than the second.
+//
+// The control is not decoration. A correct value comes back whether or not the
+// call released what it borrowed, so nothing a differential compares can see a
+// missing release; only the footprint can. And a footprint measurement that
+// cannot see a leak it was handed cannot vouch for the absence of one it was
+// not, so the leaking loop runs first as the calibration and the balanced loop
+// is judged against it.
+//
+// An absolute threshold does not work: the process allocates for its own
+// reasons while the loops run, and that ambient growth is large enough to
+// swamp a small leak. The comparison is what is stable.
+func Balance(r Reporter, n int, balanced, leaking func(n int)) {
+	r.Helper()
+	if n <= 0 {
+		r.Fatalf("balance loop of %d cycles measures nothing", n)
+		return
+	}
+	if _, err := LiveBlocks(); err != nil {
+		r.Skipf("live block count unavailable: %v", err)
+		return
+	}
+	// The first pass warms whatever the allocator and the runtime grow on
+	// the way in, so the baseline is a steady state rather than start-up.
+	balanced(n)
+	balancedGrowth := blockGrowth(r, func() { balanced(n) })
+	leakedGrowth := blockGrowth(r, func() { leaking(n) })
+
+	if leakedGrowth-balancedGrowth < n/2 {
+		r.Fatalf("leaking %d values grew the heap by %d blocks against %d balanced; "+
+			"the measurement cannot see a leak it was handed, so it cannot see one it was not",
+			n, leakedGrowth, balancedGrowth)
+		return
+	}
+	if balancedGrowth > n/10 {
+		r.Errorf("balanced loop grew the heap by %d blocks over %d cycles, want under %d; "+
+			"deliberately leaking grew it by %d", balancedGrowth, n, n/10, leakedGrowth)
+	}
+}
+
+// blockGrowth reports how many malloc blocks f leaves behind.
+func blockGrowth(r Reporter, f func()) int {
+	r.Helper()
+	runtime.GC()
+	before, err := LiveBlocks()
+	if err != nil {
+		r.Fatalf("live blocks: %v", err)
+		return 0
+	}
+	f()
+	runtime.GC()
+	after, err := LiveBlocks()
+	if err != nil {
+		r.Fatalf("live blocks: %v", err)
+		return 0
+	}
+	return after - before
 }

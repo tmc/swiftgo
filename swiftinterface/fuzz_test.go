@@ -213,6 +213,13 @@ func namesUnmeasured(typ string) string {
 	if strings.Contains(typ, "...") {
 		return "a variadic parameter"
 	}
+	// A String on its own is measured: two integer words, +0 in and +1
+	// out. Only the bare spelling; anything holding a String is still
+	// unmeasured, and is left to the scan below.
+	switch strings.TrimSpace(typ) {
+	case "String", "Swift.String":
+		return ""
+	}
 	for _, path := range strings.FieldsFunc(typ, func(r rune) bool {
 		return !(r == '_' || r == '.' || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9')
 	}) {
@@ -278,8 +285,6 @@ func TestNamesUnmeasured(t *testing.T) {
 		typ  string
 		want string
 	}{
-		{"Swift.String", "String"},
-		{"String", "String"},
 		{"Swift.String?", "String"},
 		{"Swift.Array<Swift.Int>", "Array"},
 		{"[Swift.Int]", "Array sugar"},
@@ -287,6 +292,9 @@ func TestNamesUnmeasured(t *testing.T) {
 		{"Swift.UInt8...", "a variadic parameter"},
 
 		{"Swift.Int", ""},
+		// A bare String is measured, so the oracle must not report it.
+		{"Swift.String", ""},
+		{"String", ""},
 		{"Swift.String.Index", ""},
 		{"MyStringThing", ""},
 		{"Arrayish", ""},

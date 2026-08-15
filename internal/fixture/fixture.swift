@@ -349,7 +349,10 @@ public func swiftstringxChecksum(_ s: String) -> Int {
 // byte-for-byte copy from a truncation at a rune boundary.
 public func swiftstringxMakeLong(_ repeats: Int) -> String {
     var out = ""
-    for i in 0..<repeats { out += "swiftgo-\(i)-café\u{1F600};" }
+    // The count is clamped because the declaration is bound and its
+    // differential rows include a negative Int; a range built from one would
+    // trap before the ABI under test was reached.
+    for i in 0..<max(0, repeats) { out += "swiftgo-\(i)-café\u{1F600};" }
     return out
 }
 
@@ -1213,4 +1216,76 @@ public enum B3aEmpty {
 public func b3axTakeEmpty(_ e: B3aEmpty) -> Int {
     switch e {
     }
+}
+
+// MARK: - B3b: String ownership and Unicode round trip
+//
+// The b3bx prefix marks the String declarations the generated bindings own.
+// swiftstring's own swiftstringx declarations stay as they are: they are
+// called through swiftcall by hand, and these are called through a plan.
+//
+// A String travels in two consecutive integer registers, the count-and-flags
+// word first and the object word second, and the two conventions differ by
+// direction. A parameter is +0 guaranteed — a Swift caller emits no
+// retain/release pair around the call and the callee releases nothing — so
+// the caller keeps the storage. A result is +1: the callee retains the object
+// word before returning it and the caller owes exactly one release.
+
+// b3bxScalarCount returns the number of Unicode scalars, which differs from
+// the UTF-8 byte count for every multi-byte scalar and differs again from the
+// character count where a combining mark joins a base. A binding that
+// truncated the text at a byte boundary would report a different number.
+@inline(never)
+public func b3bxScalarCount(_ s: String) -> Int {
+    return s.unicodeScalars.count
+}
+
+// b3bxEcho returns its argument, which is the round trip: a String built
+// outside Swift goes in at +0 and comes back out at +1 through a retain the
+// callee emits. Nothing about the text is recomputed, so a wrong byte on the
+// way in is a wrong byte on the way out.
+@inline(never)
+public func b3bxEcho(_ s: String) -> String {
+    return s
+}
+
+// b3bxWrap builds a new heap-backed String around its argument, so that the
+// value returned is storage Swift allocated during the call rather than the
+// caller's own. The marks are multi-byte on purpose.
+@inline(never)
+public func b3bxWrap(_ s: String) -> String {
+    return "«" + s + "»"
+}
+
+// b3bxMixString puts a String between two Ints. This is the declaration that
+// makes the two-word width visible: b travels in x3, and a binding that
+// counted the String as one register would deliver it to x2, on top of the
+// object word.
+@inline(never)
+public func b3bxMixString(_ a: Int, _ s: String, _ b: Int) -> Int {
+    return a &+ s.utf8.count &* 10 &+ b &* 1000
+}
+
+// b3bxTakeSubstring takes a Substring. A Substring is a String plus a range
+// into it, so it neither has String's layout nor owns its own storage, and
+// nothing here measures it. The parameter is refused by name.
+@inline(never)
+public func b3bxTakeSubstring(_ s: Substring) -> Int {
+    return s.utf8.count
+}
+
+// b3bxTakeStaticString takes a StaticString, which is a pointer and a length
+// into the binary's constant data rather than a String. Admitting it because
+// its name ends in String is the mistake the refusal prevents.
+@inline(never)
+public func b3bxTakeStaticString(_ s: StaticString) -> Int {
+    return s.utf8CodeUnitCount
+}
+
+// b3bxTakeOptionalString takes String?. The optional of a two-word type has a
+// tag placement of its own that nothing here measures, so admitting String
+// does not admit String?.
+@inline(never)
+public func b3bxTakeOptionalString(_ s: String?) -> Int {
+    return s?.utf8.count ?? -1
 }

@@ -41,7 +41,7 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 	// A binding that takes an owned value can be handed a closed one, which
 	// is a caller's mistake rather than the generator's, so it returns an
 	// error instead of dereferencing the wrapper.
-	if bindingHasResilientParam(bind) {
+	if bindingFallible(bind) {
 		fmt.Fprintf(b, ") (%s, error) {\n", bind.Result)
 		for i, s := range bind.ParamShapes {
 			if s.kind != shapeStruct || s.frozen {
@@ -61,6 +61,25 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 	// points at.
 	if bindingPins(bind) {
 		b.WriteString("\tvar pinner runtime.Pinner\n\tdefer pinner.Unpin()\n")
+	}
+	// A String argument is built before the argument list, because building
+	// it can fail — a Go string is bytes and need not be well-formed UTF-8
+	// — and because the release it owes is owed from here on whichever way
+	// the call goes.
+	for i, s := range bind.ParamShapes {
+		if s.kind != shapeString {
+			continue
+		}
+		fmt.Fprintf(b, "\t%s, err := swiftstring.FromUTF8(%s)\n", stringVar(i), names[i])
+		b.WriteString("\tif err != nil {\n")
+		fmt.Fprintf(b, "\t\tvar zero %s\n", bind.Result)
+		fmt.Fprintf(b, "\t\treturn zero, fmt.Errorf(%q, err)\n", pkg+": "+bind.GoName+": parameter "+strconv.Itoa(i)+": %w")
+		b.WriteString("\t}\n")
+		// Measured: the callee neither retains nor releases a String
+		// parameter, and a Swift caller emits no retain/release pair
+		// around the call either. The convention is +0 guaranteed, so
+		// the storage stays this frame's to release.
+		fmt.Fprintf(b, "\tdefer func() { _ = %s.Release() }()\n", stringVar(i))
 	}
 	b.WriteString("\targs := make([]swiftcall.Arg, 0, " + strconv.Itoa(len(bind.Params)) + ")\n")
 	for i, s := range bind.ParamShapes {
@@ -91,8 +110,13 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 			fmt.Fprintf(b, "\truntime.KeepAlive(%s)\n", names[i])
 		}
 	}
-	emitReturn(b, bind)
+	emitReturn(b, pkg, bind)
 	b.WriteString("}\n\n")
+}
+
+// stringVar names the swiftstring.String built for parameter i.
+func stringVar(i int) string {
+	return "s" + strconv.Itoa(i)
 }
 
 // bindingPins reports whether the binding hands Swift the address of Go
@@ -152,6 +176,10 @@ func emitArg(b *bytes.Buffer, name string, pos int, s shape) {
 		fmt.Fprintf(b, "\tpay%d, tag%d := uintptr(0), uintptr(%d)\n", pos, pos, s.noneTag)
 		fmt.Fprintf(b, "\tif %s.Some {\n\t\tpay%d, tag%d = %s, 0\n\t}\n", name, pos, pos, optionalPayloadWord(s.elems[0], name+".Value"))
 		fmt.Fprintf(b, "\targs = append(args, swiftcall.Arg{Lo: pay%d, Hi: tag%d, Kind: swiftcall.KindInt})\n", pos, pos)
+	case shapeString:
+		// Two consecutive integer words, the count-and-flags word first.
+		// The value was built above; here it only takes its registers.
+		fmt.Fprintf(b, "\targs = append(args, swiftcall.Arg{Lo: uintptr(%s.CountAndFlags), Hi: %s.Object, Kind: swiftcall.KindInt})\n", stringVar(pos), stringVar(pos))
 	case shapeStruct:
 		if !s.frozen {
 			fmt.Fprintf(b, "\targs = append(args, swiftcall.Int(uintptr(%s.value.Pointer())))\n", name)
@@ -211,12 +239,34 @@ func vectorLaneRead(reg, lane int) string {
 
 // emitReturn emits the return statement for a binding. A fallible binding
 // returns the value and a nil error.
-func emitReturn(b *bytes.Buffer, bind Binding) {
+func emitReturn(b *bytes.Buffer, pkg string, bind Binding) {
+	if bind.ResultShape.kind == shapeString {
+		emitStringReturn(b, pkg, bind)
+		return
+	}
 	tail := ""
-	if bindingHasResilientParam(bind) {
+	if bindingFallible(bind) {
 		tail = ", nil"
 	}
 	fmt.Fprintf(b, "\treturn %s%s\n", resultExpr(bind), tail)
+}
+
+// emitStringReturn reads a String result. Unlike every other shape this is
+// not one expression: the bytes have to be copied out of Swift's storage and
+// the storage then released, and both steps can report an error.
+func emitStringReturn(b *bytes.Buffer, pkg string, bind Binding) {
+	b.WriteString("\tret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}\n")
+	b.WriteString("\ttext, err := ret.GoString()\n")
+	b.WriteString("\tif err != nil {\n")
+	fmt.Fprintf(b, "\t\treturn \"\", fmt.Errorf(%q, err)\n", pkg+": "+bind.GoName+": result: %w")
+	b.WriteString("\t}\n")
+	// Measured: the callee retains the object word before returning, so the
+	// result arrives at +1 and this frame owes exactly one release. GoString
+	// copied the text into Go memory, so the copy outlives the release.
+	b.WriteString("\tif err := ret.Release(); err != nil {\n")
+	fmt.Fprintf(b, "\t\treturn \"\", fmt.Errorf(%q, err)\n", pkg+": "+bind.GoName+": release result: %w")
+	b.WriteString("\t}\n")
+	b.WriteString("\treturn text, nil\n")
 }
 
 // resultExpr is the expression that reads the call's result.
@@ -457,6 +507,17 @@ func emitStructValueType(b *bytes.Buffer, goName string, s shape) {
 	b.WriteString(")\n}\n\n")
 }
 
+// packageUsesString reports whether any binding moves a String, and so needs
+// the swiftstring import.
+func packageUsesString(res *Result) bool {
+	for _, bind := range res.Bound {
+		if bindingUsesString(bind) {
+			return true
+		}
+	}
+	return false
+}
+
 // packageUsesKeepAlive reports whether any generated function calls
 // runtime.KeepAlive on a receiver or buffer it passed by address.
 func packageUsesKeepAlive(res *Result) bool {
@@ -492,20 +553,31 @@ func packageUsesUnsafe(res *Result) bool {
 // goClosure renders the Go side of a differential case for one binding and
 // its argument literals.
 func goClosure(bind Binding, goArgs string) string {
-	if bindingHasResilientParam(bind) {
+	if bindingFallible(bind) {
 		return "swiftVerify" + bind.GoName + "(" + goArgs + ")"
 	}
-	call := bind.GoName + "(" + goArgs + ")"
-	switch {
-	case bind.ResultShape.kind == shapeDouble:
-		return "swiftFloat(" + call + ")"
-	case bind.ResultShape.kind == shapeFloat:
-		return "swiftFloat(float64(" + call + "))"
-	case bind.ResultShape.kind == shapeVector:
-		return "swiftSIMD4Float(" + call + ")"
-	default:
-		return "fmt.Sprint(" + call + ")"
+	return resultRender(bind.ResultShape, bind.GoName+"("+goArgs+")")
+}
+
+// bindingFallible reports whether a binding returns an error alongside its
+// value. Two shapes make it so: a resilient struct parameter, which the caller
+// can hand over closed, and a String on either side, whose construction and
+// extraction both go through the Swift standard library.
+func bindingFallible(bind Binding) bool {
+	return bindingHasResilientParam(bind) || bindingUsesString(bind)
+}
+
+// bindingUsesString reports whether a String travels in either direction.
+func bindingUsesString(bind Binding) bool {
+	if bind.ResultShape.kind == shapeString {
+		return true
 	}
+	for _, s := range bind.ParamShapes {
+		if s.kind == shapeString {
+			return true
+		}
+	}
+	return false
 }
 
 // bindingHasResilientParam reports whether a binding takes a resilient struct
@@ -548,4 +620,86 @@ func emitVerifyHelper(b *bytes.Buffer, bind Binding) {
 	fmt.Fprintf(b, "\tgot, err := %s(v)\n\tif err != nil { panic(err) }\n", bind.GoName)
 	b.WriteString("\tif err := v.Close(); err != nil { panic(err) }\n")
 	b.WriteString("\treturn fmt.Sprint(got)\n}\n\n")
+}
+
+// emitStringVerifyHelper writes the verify helper for a binding that moves a
+// String. The binding returns an error alongside its value, which a
+// differential case cannot express, so the helper turns one into a panic and
+// renders the value the way Swift prints it.
+func emitStringVerifyHelper(b *bytes.Buffer, bind Binding) {
+	fmt.Fprintf(b, "func swiftVerify%s(", bind.GoName)
+	for i, t := range bind.Params {
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		fmt.Fprintf(b, "a%d %s", i, t)
+	}
+	b.WriteString(") string {\n")
+	fmt.Fprintf(b, "\tgot, err := %s(", bind.GoName)
+	for i := range bind.Params {
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		fmt.Fprintf(b, "a%d", i)
+	}
+	b.WriteString(")\n\tif err != nil { panic(err) }\n")
+	fmt.Fprintf(b, "\treturn %s\n}\n\n", resultRender(bind.ResultShape, "got"))
+}
+
+// resultRender renders a binding's result the way Swift's print does.
+func resultRender(s shape, expr string) string {
+	switch s.kind {
+	case shapeDouble:
+		return "swiftFloat(" + expr + ")"
+	case shapeFloat:
+		return "swiftFloat(float64(" + expr + "))"
+	case shapeVector:
+		return "swiftSIMD4Float(" + expr + ")"
+	default:
+		return "fmt.Sprint(" + expr + ")"
+	}
+}
+
+// emitStringBalance writes the ownership gate for the String bindings: a loop
+// that calls each of them and must own nothing when it finishes, judged
+// against a loop that deliberately leaks one String per cycle.
+//
+// This is the only gate in the generated package that can see a release. Every
+// String binding returns the right text whether or not it releases what it
+// built and what Swift handed back, so the differential is blind to ownership;
+// the footprint is not.
+func emitStringBalance(b *bytes.Buffer, bound []Binding) {
+	var uses []Binding
+	for _, bind := range bound {
+		if bindingUsesString(bind) {
+			uses = append(uses, bind)
+		}
+	}
+	if len(uses) == 0 {
+		return
+	}
+	b.WriteString("\n// balanceText is past the fifteen-byte inline limit, so each cycle of\n")
+	b.WriteString("// the leaking loop below leaves one heap-backed String behind.\n")
+	fmt.Fprintf(b, "const balanceText = %q\n\n", "a string comfortably past the fifteen-byte inline limit")
+	b.WriteString("// TestStringOwnershipBalance calls every String binding in a loop and\n")
+	b.WriteString("// requires the loop to leave the heap where it found it. A parameter is\n")
+	b.WriteString("// +0 guaranteed, so the storage the binding built for it is the binding's\n")
+	b.WriteString("// to release; a result is +1, so the reference Swift handed over is too.\n")
+	b.WriteString("// Dropping either one is invisible in every other test here.\n")
+	b.WriteString("func TestStringOwnershipBalance(t *testing.T) {\n")
+	b.WriteString("\tif testing.Short() {\n\t\tt.Skip(\"allocation loop\")\n\t}\n")
+	b.WriteString("\tswiftgen.Balance(t, 20000, func(n int) {\n")
+	b.WriteString("\t\tfor i := 0; i < n; i++ {\n")
+	for _, bind := range uses {
+		// Row 5 is the long, multi-byte row, so every String this loop
+		// builds is heap-backed and every release it owes is one the
+		// block count can see.
+		_, goArgs := sampleArgs(bind, sampleRows-1)
+		fmt.Fprintf(b, "\t\t\t_ = %s\n", goClosure(bind, goArgs))
+	}
+	b.WriteString("\t\t}\n\t}, func(n int) {\n")
+	b.WriteString("\t\t// The control: build the same storage and never release it.\n")
+	b.WriteString("\t\tfor i := 0; i < n; i++ {\n")
+	b.WriteString("\t\t\tif _, err := swiftstring.FromUTF8(balanceText); err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n")
+	b.WriteString("\t\t}\n\t})\n}\n")
 }

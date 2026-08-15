@@ -254,9 +254,13 @@ func TestClassifyFloatShapes(t *testing.T) {
 		{"mixedParams", Decl{Params: []Param{{Type: "Int"}, {Type: "Double"}}}, VerdictDirect},
 		{"doubleResult", Decl{Results: []string{"Double"}}, VerdictDirect},
 		{"intOnly", Decl{Params: []Param{{Type: "Int"}}, Results: []string{"Int"}}, VerdictDirect},
-		// Not a float, but not bindable either: a String cannot be
-		// constructed by anything measured. See Stdlib types, § 3.
-		{"stringOnly", Decl{Params: []Param{{Type: "String"}}}, VerdictUnmeasured},
+		// Not a float, and bindable: a bare String is measured.
+		{"stringOnly", Decl{Params: []Param{{Type: "String"}}}, VerdictDirect},
+		// Still refused, because what is measured is the String and
+		// not the optional or the container holding one.
+		{"optionalString", Decl{Params: []Param{{Type: "Swift.String?"}}}, VerdictUnmeasured},
+		{"stringArray", Decl{Params: []Param{{Type: "[Swift.String]"}}}, VerdictUnmeasured},
+		{"substring", Decl{Params: []Param{{Type: "Swift.Substring"}}}, VerdictUnmeasured},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

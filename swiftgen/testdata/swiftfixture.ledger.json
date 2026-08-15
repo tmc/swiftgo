@@ -1,6 +1,6 @@
 {
   "module": "swiftfixture",
-  "total": 293,
+  "total": 300,
   "declarations": [
     {
       "index": 0,
@@ -402,26 +402,22 @@
     {
       "index": 72,
       "identity": "swiftfixture..swiftstringxUTF8Count:=Swift.String#false-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "unmeasured: unmeasured: String parameter"
+      "verdict": "accepted"
     },
     {
       "index": 73,
       "identity": "swiftfixture..swiftstringxChecksum:=Swift.String#false-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "unmeasured: unmeasured: String parameter"
+      "verdict": "accepted"
     },
     {
       "index": 74,
       "identity": "swiftfixture..swiftstringxMakeLong:=Swift.Int#false-\u003eSwift.String",
-      "verdict": "refused",
-      "reason": "unmeasured: unmeasured: String parameter result"
+      "verdict": "accepted"
     },
     {
       "index": 75,
       "identity": "swiftfixture..swiftstringxMakeBridged-\u003eSwift.String",
-      "verdict": "refused",
-      "reason": "unmeasured: unmeasured: String parameter result"
+      "verdict": "accepted"
     },
     {
       "index": 76,
@@ -1528,8 +1524,7 @@
     {
       "index": 270,
       "identity": "swiftfixture..g1mxThreeStrings:=Swift.String#false:=Swift.String#false:=Swift.String#false-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "unmeasured: unmeasured: String parameter"
+      "verdict": "accepted"
     },
     {
       "index": 271,
@@ -1654,6 +1649,44 @@
       "identity": "swiftfixture..b3axTakeEmpty:=swiftfixture.B3aEmpty#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "parameter 0 has type \"swiftfixture.B3aEmpty\": enum B3aEmpty declares no case the interface printed"
+    },
+    {
+      "index": 293,
+      "identity": "swiftfixture..b3bxScalarCount:=Swift.String#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 294,
+      "identity": "swiftfixture..b3bxEcho:=Swift.String#false-\u003eSwift.String",
+      "verdict": "accepted"
+    },
+    {
+      "index": 295,
+      "identity": "swiftfixture..b3bxWrap:=Swift.String#false-\u003eSwift.String",
+      "verdict": "accepted"
+    },
+    {
+      "index": 296,
+      "identity": "swiftfixture..b3bxMixString:=Swift.Int#false:=Swift.String#false:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 297,
+      "identity": "swiftfixture..b3bxTakeSubstring:=Swift.Substring#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "unmeasured: unmeasured: String parameter"
+    },
+    {
+      "index": 298,
+      "identity": "swiftfixture..b3bxTakeStaticString:=Swift.StaticString#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "unmeasured: unmeasured: String parameter"
+    },
+    {
+      "index": 299,
+      "identity": "swiftfixture..b3bxTakeOptionalString:=Swift.String?#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "unmeasured: unmeasured: String parameter"
     }
   ],
   "reason_histogram": {
@@ -1696,7 +1729,6 @@
     "unmeasured: unmeasured: Array parameter": 7,
     "unmeasured: unmeasured: Array parameter result": 1,
     "unmeasured: unmeasured: String parameter": 5,
-    "unmeasured: unmeasured: String parameter result": 2,
     "unmeasured: unmeasured: variadic parameter": 1,
     "unsupported accessor _read": 1,
     "unsupported property type": 7,

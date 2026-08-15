@@ -141,12 +141,12 @@ func TestBindRefuses(t *testing.T) {
 		},
 		{
 			name: "unlowered parameter type",
-			decl: directFunc("f", []swiftinterface.Param{p("", "Swift.String")}, "Swift.Int"),
+			decl: directFunc("f", []swiftinterface.Param{p("", "Swift.Substring")}, "Swift.Int"),
 			want: "no measured Go lowering",
 		},
 		{
 			name: "unlowered result type",
-			decl: directFunc("f", nil, "Swift.String"),
+			decl: directFunc("f", nil, "Swift.Substring"),
 			want: "no measured Go lowering",
 		},
 		{

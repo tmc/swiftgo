@@ -219,14 +219,15 @@ func TestCorpus(t *testing.T) {
 			want:     VerdictDirect,
 		},
 
-		// Refused: String. Constructing one requires the standard
-		// library and nothing measured does. Stdlib types, section 3.
+		// Admitted: a bare String. It travels in two integer words,
+		// at +0 as a parameter and +1 as a result, both measured.
+		// A String inside anything else is still refused below.
 		{
 			name:     "stringParam",
 			module:   "_StringProcessing",
 			input:    "public func contains(captureNamed name: Swift.String) -> Swift.Bool",
 			wantDecl: true,
-			want:     VerdictUnmeasured,
+			want:     VerdictDirect,
 		},
 		{
 			name:     "optionalStringParam",
@@ -383,11 +384,15 @@ func TestCorpus(t *testing.T) {
 		// Refused: float and vector arguments travel in v0-v7, which
 		// the trampoline does not write.
 		{
+			// A Float result and a String parameter are both
+			// measured, so nothing here refuses this line. It is
+			// kept because it was the case that used to rest on
+			// the String refusal.
 			name:     "floatResult",
 			module:   "Darwin",
 			input:    "@_transparent public func nan(_ tag: Swift.String) -> Swift.Float {",
 			wantDecl: true,
-			want:     VerdictUnmeasured, // String parameter is the first reason.
+			want:     VerdictDirect,
 		},
 		{
 			name:     "simdParam",
@@ -722,8 +727,7 @@ func isBindable(v Verdict) bool {
 // renaming a refusal into a bindable one.
 func TestCorpusNoUnreachableShapeIsBindable(t *testing.T) {
 	// Real lines, one per refused shape.
-	const src = `public func contains(captureNamed name: Swift.String) -> Swift.Bool
-public func argumentCount(forFunction function: Swift.String? = nil) -> Swift.Int
+	const src = `public func argumentCount(forFunction function: Swift.String? = nil) -> Swift.Int
 @nonobjc public func predictedLabelHypotheses(forTokens tokens: [Swift.String], maximumCount maxCount: Swift.Int) -> [[Swift.String : Swift.Double]]
 public func appendTaggedBuffers(_ taggedBuffers: [CoreMedia.CMTaggedBuffer], withPresentationTime: CoreMedia.CMTime) -> Swift.Bool
 public func append(_ midiBytes: Swift.UInt8...)
@@ -743,8 +747,8 @@ public func path() -> Swift.WritableKeyPath<F.Pt, Swift.Int>
 		t.Fatalf("Parse: %v", err)
 	}
 	decls := parsed.Decls
-	if len(decls) != 15 {
-		t.Fatalf("Parse produced %d decls, want 15", len(decls))
+	if len(decls) != 14 {
+		t.Fatalf("Parse produced %d decls, want 14", len(decls))
 	}
 	for i := range decls {
 		d := &decls[i]

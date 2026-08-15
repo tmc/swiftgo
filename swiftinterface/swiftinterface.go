@@ -1490,7 +1490,7 @@ func isKeyPath(typ string) bool {
 //
 // Like isFloatOrVector it answers on any mention anywhere in the spelling, so
 // that Swift.Dictionary<Swift.String, Swift.Int> and [Swift.String] are both
-// caught: a container of Strings is no more constructible than a String.
+// caught: a container of Strings is measured no better than its container is.
 // Qualification is dropped identifier by identifier, so Swift.String.Index —
 // a trivial index struct, not a String — is left alone.
 func unmeasuredStdlibType(typ string) string {
@@ -1498,6 +1498,14 @@ func unmeasuredStdlibType(typ string) string {
 	// call for it reads garbage while looking plausible.
 	if strings.Contains(typ, "...") {
 		return "variadic parameter"
+	}
+	// A String on its own is measured: two integer words, passed at +0
+	// guaranteed and returned at +1. Only the bare spelling is admitted.
+	// A String inside a container, an optional or a tuple falls through to
+	// the scan below, because what is measured is the String, not the
+	// thing holding it.
+	if isBareString(typ) {
+		return ""
 	}
 	for _, w := range identifiers(typ) {
 		switch w {
@@ -1511,6 +1519,18 @@ func unmeasuredStdlibType(typ string) string {
 		return "Array parameter"
 	}
 	return ""
+}
+
+// isBareString reports whether a spelling is Swift.String itself, rather than
+// a type that merely holds one. Sugar is not stripped here: "Swift.String?" is
+// a different type with a different lowering, and admitting it because it
+// mentions String is the mistake this exactness prevents.
+func isBareString(typ string) bool {
+	switch strings.TrimSpace(typ) {
+	case "String", "Swift.String":
+		return true
+	}
+	return false
 }
 
 // hasArraySugar reports whether a type spelling contains [T], the sugar for an

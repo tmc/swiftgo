@@ -23,6 +23,7 @@ const (
 	shapeVector                    // SIMD4<Float>: one whole 128-bit vector register
 	shapeEnum                      // a frozen no-payload enum: one word holding the case index
 	shapeOptional                  // T?: a single-payload enum, in spare bits or with a tag word
+	shapeString                    // String: two integer words, +0 in and +1 out
 )
 
 // structField is one stored property of a struct value, with the byte layout
@@ -88,6 +89,13 @@ func scalarShape(typ string) (shape, bool) {
 		return shape{kind: shapeSubword, width: 4, align: 4, words: 1, file: swiftcall.KindInt, goType: "int32", swift: "Int32"}, true
 	case "Swift.Int64", "Int64":
 		return shape{kind: shapeScalar, width: 8, align: 8, words: 1, file: swiftcall.KindInt, goType: "int64", swift: "Int64"}, true
+	case "Swift.String", "String":
+		// Measured against a probe compiled the way the fixture is: a
+		// String occupies two consecutive integer registers, the count
+		// and flags word first and the object word second, and the
+		// pair is one argument — mixString(Int, String, Int) is x0,
+		// x1+x2, x3.
+		return shape{kind: shapeString, width: 8, align: 8, words: 2, file: swiftcall.KindInt, goType: "string", swift: "String"}, true
 	case "Swift.SIMD4<Swift.Float>", "SIMD4<Float>":
 		// Measured against the fixture: the value fills one v register,
 		// lane 0 in the low 32 bits of the low half and lane 3 in the high
@@ -459,6 +467,10 @@ func planResultShape(s shape) swiftcall.ResultSpec {
 		return swiftcall.ResultSpec{Kind: swiftcall.ResultFloat, Reg: 0, Count: s.words}
 	case s.kind == shapeEnum || s.kind == shapeOptional:
 		return swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: s.words}
+	case s.kind == shapeString:
+		// x0 holds the count-and-flags word and x1 the object word,
+		// and the reference the object word names arrives at +1.
+		return swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2}
 	case s.kind == shapeTuple || s.kind == shapeScalar || s.kind == shapeSubword:
 		return swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: s.words}
 	case s.kind == shapeStruct && s.frozen && s.words <= 4:
