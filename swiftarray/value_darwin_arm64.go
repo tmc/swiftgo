@@ -1,0 +1,241 @@
+//go:build darwin && arm64
+
+package swiftarray
+
+import (
+	"errors"
+	"fmt"
+	"runtime"
+	"unsafe"
+
+	"github.com/tmc/swiftgo/swiftruntime"
+)
+
+// A Builder builds Swift Arrays of one element type and adopts ones Swift
+// returned. The zero value is not usable; call [NewBuilder].
+//
+// A Builder holds no state that changes, so it is safe for concurrent use.
+type Builder struct {
+	alloc  *Allocator
+	elem   swiftruntime.Type
+	array  swiftruntime.Type
+	stride uintptr
+}
+
+// NewBuilder resolves the element type and Array<Element> from the runtime and
+// returns a Builder for that element type. elementMangled is the runtime
+// mangled name of the element: "Si" for Swift.Int, "Sd" for Swift.Double, and
+// the length-prefixed module-and-name form for a module type.
+//
+// The Array's own mangled name is "Say" + element + "G", the bound generic form
+// of the standard library's Array. It is written here rather than taken from
+// the caller so that the two types cannot disagree: an Array metadata whose
+// argument is not the element type would release each element with the wrong
+// witness.
+//
+// The runtime is deliberately never closed: the metadata it hands back is valid
+// only while the image is mapped, and a Builder outlives this call.
+func NewBuilder(elementMangled string) (*Builder, error) {
+	if elementMangled == "" {
+		return nil, errors.New("swiftarray: empty element mangled name")
+	}
+	alloc, err := NewAllocator()
+	if err != nil {
+		return nil, err
+	}
+	rt, err := swiftruntime.Open()
+	if err != nil {
+		return nil, fmt.Errorf("swiftarray: open Swift runtime: %w", err)
+	}
+	elem, err := rt.TypeByMangledName(elementMangled)
+	if err != nil {
+		return nil, fmt.Errorf("swiftarray: element metadata %s: %w", elementMangled, err)
+	}
+	arrayMangled := "Say" + elementMangled + "G"
+	array, err := rt.TypeByMangledName(arrayMangled)
+	if err != nil {
+		return nil, fmt.Errorf("swiftarray: array metadata %s: %w", arrayMangled, err)
+	}
+	// The stride is read from the element's value witness table rather than
+	// assumed to be the width of the Go type that stands for it: Float is
+	// four bytes and Int is eight, and a buffer laid out at the wrong stride
+	// is read by Swift as different elements, not as an error.
+	stride := elem.Layout().Stride
+	if stride == 0 {
+		return nil, fmt.Errorf("swiftarray: element %s has a zero stride", elementMangled)
+	}
+	return &Builder{alloc: alloc, elem: elem, array: array, stride: stride}, nil
+}
+
+// Stride is the byte distance between consecutive elements, read from the
+// element type's value witness table.
+func (b *Builder) Stride() uintptr { return b.stride }
+
+// Build allocates an Array of count elements and calls fill with a pointer to
+// the first one, which fill must initialize all count of: the storage comes
+// back uninitialized, and the Array's destroy runs over every element.
+//
+// The Array is at +1 and the caller owns it; release it with [Value.Release].
+//
+// A count of zero returns the standard library's shared empty-array singleton.
+// fill is not called for it, because the pointer that comes back with the
+// singleton addresses storage with no element in it.
+func (b *Builder) Build(count int, fill func(elements unsafe.Pointer)) (Value, error) {
+	if b == nil {
+		return Value{}, errors.New("swiftarray: nil Builder")
+	}
+	if count < 0 {
+		return Value{}, errors.New("swiftarray: negative count")
+	}
+	word, elements, err := b.alloc.Allocate(b.elem, count)
+	if err != nil {
+		return Value{}, err
+	}
+	if count > 0 && fill != nil {
+		fill(elements)
+	}
+	return b.Wrap(word), nil
+}
+
+// Wrap adopts an Array word, taking over one reference: the word Swift returned
+// at +1, or one [Builder.Build] produced. It does not retain.
+//
+// The word must be an Array of this Builder's element type. Nothing here can
+// check that, and the release Wrap arranges runs the wrong witness over every
+// element if it is not.
+func (b *Builder) Wrap(word uintptr) Value {
+	return Value{word: word, typ: b.array, stride: b.stride}
+}
+
+// A Value is a Swift Array: the single word that travels in a register, with
+// the Array metadata that releases it and the element stride that walks it.
+//
+// The word is the only thing Swift passes. There is no separate count register:
+// the count lives in the buffer the word addresses, at the offset [Header]
+// records.
+type Value struct {
+	word   uintptr
+	typ    swiftruntime.Type
+	stride uintptr
+}
+
+// Word is the single word an Array occupies in a register.
+func (v Value) Word() uintptr { return v.word }
+
+// Header reads the buffer header. The Array must not have been released.
+func (v Value) Header() (Header, error) {
+	if v.word == 0 {
+		return Header{}, errors.New("swiftarray: released or zero Array")
+	}
+	return ReadHeader(unsafe.Add(nil, v.word))
+}
+
+// Count is the element count Swift itself would report, read out of the buffer
+// header rather than tracked alongside the word.
+func (v Value) Count() (int, error) {
+	h, err := v.Header()
+	if err != nil {
+		return 0, err
+	}
+	return h.Count, nil
+}
+
+// Element returns a pointer to element i. It is valid until the Array is
+// released.
+func (v Value) Element(i int) (unsafe.Pointer, error) {
+	h, err := v.Header()
+	if err != nil {
+		return nil, err
+	}
+	if i < 0 || i >= h.Count {
+		return nil, fmt.Errorf("swiftarray: element %d out of range [0, %d)", i, h.Count)
+	}
+	data := unsafe.Add(unsafe.Add(nil, v.word), unsafe.Sizeof(Header{}))
+	return ElementPointer(data, i, v.stride), nil
+}
+
+// Copy returns a second owned reference to the same Array, by running
+// Array<Element>'s copy witness over the word. Both Values must be released.
+//
+// The copy shares the buffer: the word is the same and no element is
+// duplicated. That is what copy-on-write means at this boundary — a copy is a
+// retain, and the buffer is only duplicated when something mutates it while
+// more than one reference is alive. Consequently the elements of a Value that
+// has been copied, or that Swift still holds, must not be written through
+// [Value.Element]: Swift's value semantics assume nothing writes a shared
+// buffer behind its back.
+func (v Value) Copy() (Value, error) {
+	if v.word == 0 {
+		return Value{}, errors.New("swiftarray: released or zero Array")
+	}
+	if !v.typ.Valid() {
+		return Value{}, errors.New("swiftarray: Array metadata is not resolved")
+	}
+	src := v.word
+	var dst uintptr
+	var pinner runtime.Pinner
+	pinner.Pin(&src)
+	pinner.Pin(&dst)
+	defer pinner.Unpin()
+	if err := v.typ.Copy(unsafe.Pointer(&dst), unsafe.Pointer(&src)); err != nil {
+		return Value{}, err
+	}
+	runtime.KeepAlive(src)
+	return Value{word: dst, typ: v.typ, stride: v.stride}, nil
+}
+
+// Take moves the reference out of v into the returned Value, leaving v
+// released: it runs the take witness, which copies the word without retaining.
+// The returned Value owes the one release v owed.
+//
+// It is the operation a binding performs when it hands an Array it owns to
+// something that will own it, and the reason it is not a plain assignment is
+// that v must stop naming the buffer: releasing both would be a double free.
+func (v *Value) Take() (Value, error) {
+	if v.word == 0 {
+		return Value{}, errors.New("swiftarray: released or zero Array")
+	}
+	if !v.typ.Valid() {
+		return Value{}, errors.New("swiftarray: Array metadata is not resolved")
+	}
+	src := v.word
+	var dst uintptr
+	var pinner runtime.Pinner
+	pinner.Pin(&src)
+	pinner.Pin(&dst)
+	defer pinner.Unpin()
+	if err := v.typ.Take(unsafe.Pointer(&dst), unsafe.Pointer(&src)); err != nil {
+		return Value{}, err
+	}
+	moved := Value{word: dst, typ: v.typ, stride: v.stride}
+	v.word = 0
+	return moved, nil
+}
+
+// Release gives up the one reference this Value holds. An Array obtained from
+// [Builder.Build], or one Swift returned at +1, must be released exactly once;
+// using it afterwards is a use-after-free.
+//
+// The release runs Array<Element>'s own destroy witness over the word rather
+// than releasing the word as an object reference. The word is a bridge object:
+// a Swift caller retains it with swift_bridgeObjectRetain, not swift_retain,
+// and the witness is what knows the difference. The witness also releases every
+// element, which a bare release of the buffer would not.
+//
+// Releasing the empty-array singleton is allowed and frees nothing: the
+// singleton is immortal, and its refcount does not move.
+func (v Value) Release() error {
+	if v.word == 0 {
+		return nil
+	}
+	if !v.typ.Valid() {
+		return errors.New("swiftarray: Array metadata is not resolved")
+	}
+	word := v.word
+	var pinner runtime.Pinner
+	pinner.Pin(&word)
+	defer pinner.Unpin()
+	err := v.typ.Destroy(unsafe.Pointer(&word))
+	runtime.KeepAlive(word)
+	return err
+}

@@ -134,10 +134,36 @@ func generate(t *testing.T) (*Result, string) {
 // reports whether it passed, along with its output.
 func runDifferential(t *testing.T, dir string) (bool, string) {
 	t.Helper()
-	cmd := exec.Command("go", "test", "-count=1", ".")
+	cmd := exec.Command("go", "test", "-count=1", "-v", ".")
 	cmd.Dir = dir
 	out, err := cmd.CombinedOutput()
 	return err == nil, string(out)
+}
+
+// differentialNeverRan reports whether a failing go test run never got as far
+// as executing the differential: a build error, a vet failure, or a package
+// that produced no test at all. `go test` exits non-zero for each of those, so
+// a mutation tooth that credits any non-zero exit credits them too, and a
+// mutation that merely stops the package compiling then looks caught.
+//
+// A mutation that corrupts the ABI often faults instead of returning a wrong
+// value, and a fault after the differential started is a caught mutation, not
+// a build error. [differentialDisagreed] separates the two outcomes.
+func differentialNeverRan(out string) bool {
+	for _, marker := range []string{"[build failed]", "[setup failed]", "build constraints exclude", "typecheck"} {
+		if strings.Contains(out, marker) {
+			return true
+		}
+	}
+	return !strings.Contains(out, "=== RUN   TestDifferential")
+}
+
+// differentialDisagreed reports whether the differential itself failed a
+// comparison, as opposed to the process dying part way through it. Both are
+// caught mutations; a disagreement is the stronger evidence, so the teeth log
+// which one happened.
+func differentialDisagreed(out string) bool {
+	return strings.Contains(out, "--- FAIL: TestDifferential")
 }
 
 // TestGenerateFixture is the vertical slice: an interface file becomes a Go
@@ -182,6 +208,11 @@ func TestGenerateFixture(t *testing.T) {
 		"B3bxMixString",
 		"B3bxScalarCount",
 		"B3bxWrap",
+		"B3cxAppendedCopy",
+		"B3cxScaleFloats",
+		"B3cxSharedAppendMovesBuffer",
+		"B3cxSumDoubles",
+		"B3cxUniqueAppendKeepsBuffer",
 		"B3dxCountIntPairs",
 		"B3dxCountPairs",
 		"B3dxCountSet",
@@ -197,13 +228,17 @@ func TestGenerateFixture(t *testing.T) {
 		"DictionaryLookup",
 		"G1mxCountPairs",
 		"G1mxCountSet",
+		"G1mxEchoInts",
 		"G1mxEchoPair",
 		"G1mxMixedRun",
 		"G1mxOptionalInt",
 		"G1mxPairSumPair",
 		"G1mxScaleVector",
+		"G1mxSumInts",
+		"G1mxThreeArrays",
 		"G1mxThreeStrings",
 		"GetDestroyCount",
+		"MakeIntArray",
 		"MakeThreeTuple",
 		"MakeTwoTuple",
 		"MixIntDoubleFloat",
@@ -223,7 +258,9 @@ func TestGenerateFixture(t *testing.T) {
 		"SwiftaccxReadS3c",
 		"SwiftaccxReadS4d",
 		"SwiftaccxReadS5e",
+		"SwiftarrayxCountAndFirst",
 		"SwiftarrayxLiveTrackers",
+		"SwiftarrayxSumInts",
 		"SwiftgenxAdd",
 		"SwiftgenxBools",
 		"SwiftgenxIsPositive",
@@ -320,7 +357,15 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture..returnDouble:=Swift.Double#false:=Swift.Double#false->Swift.Double",
 		"swiftfixture..returnFPTuple:=Swift.Double#false:=Swift.Double#false->Swift.Double->Swift.Double",
 		"swiftfixture..processSIMD:=Swift.SIMD4<Swift.Float>#false->Swift.SIMD4<Swift.Float>",
+		"swiftfixture..makeIntArray:=Swift.Int#false->[Swift.Int]",
+		"swiftfixture..swiftarrayxSumInts:=[Swift.Int]#false->Swift.Int",
+		"swiftfixture..swiftarrayxCountAndFirst:=[Swift.Int]#false->Swift.Int->Swift.Int",
 		"swiftfixture..swiftarrayxLiveTrackers->Swift.Int",
+		"swiftfixture..b3cxSumDoubles:=[Swift.Double]#false->Swift.Double",
+		"swiftfixture..b3cxScaleFloats:=[Swift.Float]#false->[Swift.Float]",
+		"swiftfixture..b3cxAppendedCopy:=[Swift.Int]#false:=Swift.Int#false->[Swift.Int]",
+		"swiftfixture..b3cxUniqueAppendKeepsBuffer:=Swift.Int#false->Swift.Bool",
+		"swiftfixture..b3cxSharedAppendMovesBuffer:=Swift.Int#false->Swift.Bool",
 		"swiftfixture..abiSumEightInts:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int",
 		"swiftfixture..abiSumTwelveInts:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int",
 		"swiftfixture..abiNinthInt:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int",
@@ -363,6 +408,9 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture..b2xTakeF2:=swiftfixture.AccF2#false->Swift.Int",
 		"swiftfixture..b2xRetF4:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->swiftfixture.AccF4",
 		"swiftfixture..b2xRetF5:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->swiftfixture.AccF5",
+		"swiftfixture..g1mxSumInts:=[Swift.Int]#false->Swift.Int",
+		"swiftfixture..g1mxEchoInts:=[Swift.Int]#false->[Swift.Int]",
+		"swiftfixture..g1mxThreeArrays:=[Swift.Int]#false:=[Swift.Int]#false:=[Swift.Int]#false->Swift.Int",
 		"swiftfixture..g1mxOptionalInt:=Swift.Int?#false->Swift.Int?",
 		"swiftfixture..g1mxCountPairs:=[Swift.String : Swift.Int]#false->Swift.Int",
 		"swiftfixture..g1mxCountSet:=Swift.Set<Swift.Int>#false->Swift.Int",
@@ -435,8 +483,16 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 	}
 	tests := []struct{ name, want string }{
 		{"swiftgenxVoid", "returns Void"},
-		{"makeIntArray", "unmeasured"},
-		{"swiftarrayxSumInts", "unmeasured"},
+		// makeIntArray and swiftarrayxSumInts were refused here until
+		// B3c measured the Array's one-word representation and its
+		// ownership. They are bound now, so those refusals are
+		// satisfied rather than dropped; the element types B3c still
+		// declines are pinned by name in TestB3cArrayRefusals.
+		{"b3cxJoinLengths", "Array of String parameter"},
+		{"b3cxSumNested", "Array of Array parameter"},
+		{"b3cxSumResilient", "array of the nominal swiftfixture.ResilientPoint: its element stride is not part of its ABI"},
+		{"swiftarrayxEchoTrackers", "array of the nominal swiftfixture.SwiftarrayxTracker: its element stride is not part of its ABI"},
+		{"g1mxArrayOfPairs", "array of the nominal swiftfixture.AccF2: its element stride is not part of its ABI"},
 		{"b3bxTakeSubstring", "unmeasured"},
 		{"b3bxTakeOptionalString", "unmeasured"},
 		{"swifterrorxNative", "throwing declaration"},
@@ -682,6 +738,15 @@ type mutation struct {
 // failure in itself: it proves nothing about a binding it never reached.
 func runMutationTeeth(t *testing.T, mutations []mutation) {
 	t.Helper()
+	// Null control. Every case below reads a failing differential as
+	// evidence, and that reading is valid only if a passing one was
+	// reachable from the same generated package.
+	if _, outDir := generate(t); true {
+		if ok, out := runDifferential(t, outDir); !ok {
+			t.Fatalf("null control RED: the unmutated generated package does not pass "+
+				"its differential, so no mutation below proves anything:\n%s", out)
+		}
+	}
 	for _, m := range mutations {
 		t.Run(m.name, func(t *testing.T) {
 			_, outDir := generate(t)
@@ -713,9 +778,23 @@ func runMutationTeeth(t *testing.T, mutations []mutation) {
 					t.Fatalf("mutation %q is not in the file on disk", step.new)
 				}
 			}
-			if ok, out := runDifferential(t, outDir); ok {
+			ok, out := runDifferential(t, outDir)
+			if ok {
 				t.Fatalf("the differential test passed against a mutated binding, "+
 					"so it has no teeth:\n%s", out)
+			}
+			// A non-zero exit is only evidence if it is a disagreement.
+			// A mutation that stops the generated package compiling
+			// scores exactly like a caught one otherwise, which is how
+			// a tooth comes to prove nothing.
+			if differentialNeverRan(out) {
+				t.Fatalf("the mutated package failed before the differential ran, "+
+					"so this is a build error rather than a caught mutation:\n%s", out)
+			}
+			if differentialDisagreed(out) {
+				t.Log("caught by disagreement")
+			} else {
+				t.Log("caught by a fault during the differential, not by a disagreement")
 			}
 		})
 	}

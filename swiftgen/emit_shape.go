@@ -90,6 +90,15 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 		}
 		emitHashedBuild(b, pkg, bind, names[i], i, s)
 	}
+	// An Array argument is built before the argument list for the same two
+	// reasons a String is: building it allocates and can fail, and the one
+	// release it owes is owed from here on whichever way the call goes.
+	for i, s := range bind.ParamShapes {
+		if s.kind != shapeArray {
+			continue
+		}
+		emitArrayBuild(b, pkg, bind, names[i], i, s)
+	}
 	b.WriteString("\targs := make([]swiftcall.Arg, 0, " + strconv.Itoa(len(bind.Params)) + ")\n")
 	for i, s := range bind.ParamShapes {
 		emitArg(b, names[i], i, s)
@@ -121,6 +130,62 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 	}
 	emitReturn(b, pkg, bind)
 	b.WriteString("}\n\n")
+}
+
+// arrayVar names the swiftarray.Value built for parameter i.
+func arrayVar(i int) string {
+	return "a" + strconv.Itoa(i) + "arr"
+}
+
+// arrayBuilderVar names the package-level swiftarray.Builder for an element
+// type. One Builder serves every binding that moves an Array of that element.
+func arrayBuilderVar(s shape) string {
+	return "arrayBuilder" + arrayElementName(s.elems[0])
+}
+
+// arrayElementName is the identifier fragment that distinguishes one Array
+// element type from another in a generated name.
+func arrayElementName(e shape) string {
+	if e.kind == shapeStruct {
+		return e.structName
+	}
+	return exportName(e.goType)
+}
+
+// emitArrayBuild writes the construction of an Array argument: the buffer is
+// allocated by the standard library's array-literal intrinsic, filled element
+// by element at the stride the element's value witness table reports, and
+// released when the binding returns.
+//
+// The release is unconditional. Measured: an Array parameter is +0 guaranteed,
+// so the callee neither retains nor releases it and the storage stays this
+// frame's to free.
+func emitArrayBuild(b *bytes.Buffer, pkg string, bind Binding, name string, i int, s shape) {
+	builder := arrayBuilderVar(s)
+	fmt.Fprintf(b, "\t%s, err := %s.Build(len(%s), func(p unsafe.Pointer) {\n", arrayVar(i), builder, name)
+	fmt.Fprintf(b, "\t\tfor i, e := range %s {\n", name)
+	fmt.Fprintf(b, "\t\t\tep := swiftarray.ElementPointer(p, i, %s.Stride())\n", builder)
+	emitArrayElementStore(b, s.elems[0])
+	b.WriteString("\t\t}\n\t})\n")
+	b.WriteString("\tif err != nil {\n")
+	fmt.Fprintf(b, "\t\tvar zero %s\n", bind.Result)
+	fmt.Fprintf(b, "\t\treturn zero, fmt.Errorf(%q, err)\n", pkg+": "+bind.GoName+": parameter "+strconv.Itoa(i)+": %w")
+	b.WriteString("\t}\n")
+	fmt.Fprintf(b, "\tdefer func() { _ = %s.Release() }()\n", arrayVar(i))
+}
+
+// emitArrayElementStore writes one element into the buffer at ep.
+func emitArrayElementStore(b *bytes.Buffer, e shape) {
+	if e.kind == shapeStruct {
+		// A frozen struct admitted here has word-sized fields only, so
+		// field w sits at word w, which is the layout the Go struct has
+		// as well.
+		for w, f := range e.fields {
+			fmt.Fprintf(b, "\t\t\t*(*int)(unsafe.Add(ep, %d)) = int(e.%s)\n", w*8, exportName(f.name))
+		}
+		return
+	}
+	fmt.Fprintf(b, "\t\t\t*(*%s)(ep) = e\n", e.goType)
 }
 
 // stringVar names the swiftstring.String built for parameter i.
@@ -236,6 +301,10 @@ func emitArg(b *bytes.Buffer, name string, pos int, s shape) {
 		fmt.Fprintf(b, "\tpay%d, tag%d := uintptr(0), uintptr(%d)\n", pos, pos, s.noneTag)
 		fmt.Fprintf(b, "\tif %s.Some {\n\t\tpay%d, tag%d = %s, 0\n\t}\n", name, pos, pos, optionalPayloadWord(s.elems[0], name+".Value"))
 		fmt.Fprintf(b, "\targs = append(args, swiftcall.Arg{Lo: pay%d, Hi: tag%d, Kind: swiftcall.KindInt})\n", pos, pos)
+	case shapeArray:
+		// One integer word: the buffer. It was built above; here it
+		// only takes its register.
+		fmt.Fprintf(b, "\targs = append(args, swiftcall.Int(%s.Word()))\n", arrayVar(pos))
 	case shapeString:
 		// Two consecutive integer words, the count-and-flags word first.
 		// The value was built above; here it only takes its registers.
@@ -308,6 +377,10 @@ func emitReturn(b *bytes.Buffer, pkg string, bind Binding) {
 		emitStringReturn(b, pkg, bind)
 		return
 	}
+	if bind.ResultShape.kind == shapeArray {
+		emitArrayReturn(b, pkg, bind)
+		return
+	}
 	tail := ""
 	if bindingFallible(bind) {
 		tail = ", nil"
@@ -331,6 +404,178 @@ func emitStringReturn(b *bytes.Buffer, pkg string, bind Binding) {
 	fmt.Fprintf(b, "\t\treturn \"\", fmt.Errorf(%q, err)\n", pkg+": "+bind.GoName+": release result: %w")
 	b.WriteString("\t}\n")
 	b.WriteString("\treturn text, nil\n")
+}
+
+// emitArrayReturn reads an Array result. Like a String it is not one
+// expression: the elements are copied out of Swift's buffer and the buffer is
+// then released, and both steps can report an error.
+func emitArrayReturn(b *bytes.Buffer, pkg string, bind Binding) {
+	s := bind.ResultShape
+	fmt.Fprintf(b, "\tret := %s.Wrap(result.R1)\n", arrayBuilderVar(s))
+	fmt.Fprintf(b, "\tout, err := %s(ret)\n", arrayReaderName(s))
+	b.WriteString("\tif err != nil {\n")
+	fmt.Fprintf(b, "\t\treturn nil, fmt.Errorf(%q, err)\n", pkg+": "+bind.GoName+": result: %w")
+	b.WriteString("\t}\n")
+	// Measured: the callee retains the buffer before returning, so the
+	// result arrives at +1 and this frame owes exactly one release. The
+	// elements were copied into Go memory above, so the copy outlives it.
+	b.WriteString("\tif err := ret.Release(); err != nil {\n")
+	fmt.Fprintf(b, "\t\treturn nil, fmt.Errorf(%q, err)\n", pkg+": "+bind.GoName+": release result: %w")
+	b.WriteString("\t}\n")
+	b.WriteString("\treturn out, nil\n")
+}
+
+// arrayReaderName names the generated function that copies an Array of one
+// element type into a Go slice.
+func arrayReaderName(s shape) string {
+	return "arrayRead" + arrayElementName(s.elems[0])
+}
+
+// emitArrayHelpers writes the package-level Builder for every Array element
+// type a binding moves, the reader for every one a binding returns, and the
+// renderer the differential compares a returned Array with.
+func (g *Generator) emitArrayHelpers(b *bytes.Buffer, res *Result) {
+	seen := make(map[string]bool)
+	for _, s := range arrayResultShapes(res) {
+		if seen[s.goType] {
+			continue
+		}
+		seen[s.goType] = true
+		emitArrayReader(b, s)
+		emitArrayRender(b, s)
+	}
+}
+
+// emitArrayReader writes the copy out of Swift's buffer into Go memory. The
+// count comes from the buffer header, which is where Swift keeps it; nothing
+// here tracks a length alongside the word.
+func emitArrayReader(b *bytes.Buffer, s shape) {
+	e := s.elems[0]
+	fmt.Fprintf(b, "// %s copies the elements of a Swift %s into Go memory. The\n", arrayReaderName(s), s.swift)
+	b.WriteString("// copy is independent of the Swift value and stays valid after its release.\n")
+	fmt.Fprintf(b, "func %s(v swiftarray.Value) (%s, error) {\n", arrayReaderName(s), s.goType)
+	b.WriteString("\tn, err := v.Count()\n\tif err != nil {\n\t\treturn nil, err\n\t}\n")
+	fmt.Fprintf(b, "\tout := make(%s, n)\n", s.goType)
+	b.WriteString("\tfor i := range out {\n")
+	b.WriteString("\t\tp, err := v.Element(i)\n\t\tif err != nil {\n\t\t\treturn nil, err\n\t\t}\n")
+	if e.kind == shapeStruct {
+		fmt.Fprintf(b, "\t\tout[i] = %s{", e.goType)
+		for w, f := range e.fields {
+			if w > 0 {
+				b.WriteString(", ")
+			}
+			fmt.Fprintf(b, "%s: *(*int)(unsafe.Add(p, %d))", exportName(f.name), w*8)
+		}
+		b.WriteString("}\n")
+	} else {
+		fmt.Fprintf(b, "\t\tout[i] = *(*%s)(p)\n", e.goType)
+	}
+	b.WriteString("\t}\n\treturn out, nil\n}\n\n")
+}
+
+// emitArrayRender writes the renderer that reproduces Swift's print of an
+// Array: the elements in order, comma-separated, in square brackets.
+func emitArrayRender(b *bytes.Buffer, s shape) {
+	fmt.Fprintf(b, "// %s renders a %s the way Swift's print does.\n", arrayRenderName(s), s.swift)
+	fmt.Fprintf(b, "func %s(v %s) string {\n", arrayRenderName(s), s.goType)
+	b.WriteString("\tout := \"[\"\n\tfor i, e := range v {\n")
+	b.WriteString("\t\tif i > 0 {\n\t\t\tout += \", \"\n\t\t}\n")
+	fmt.Fprintf(b, "\t\tout += %s\n", arrayElementRender(s.elems[0]))
+	b.WriteString("\t}\n\treturn out + \"]\"\n}\n\n")
+}
+
+// arrayRenderName names the generated renderer for an Array of one element
+// type.
+func arrayRenderName(s shape) string {
+	return "swiftArray" + arrayElementName(s.elems[0])
+}
+
+// arrayElementRender is the expression that renders one element the way Swift
+// prints it inside a collection. Swift qualifies a nominal with its module
+// there, where it prints the same value bare at the top level.
+func arrayElementRender(e shape) string {
+	switch e.kind {
+	case shapeDouble:
+		return "swiftFloat(e)"
+	case shapeFloat:
+		return "swiftFloat32(e)"
+	default:
+		return "fmt.Sprint(e)"
+	}
+}
+
+// arrayResultShapes lists the Array shapes bindings return.
+func arrayResultShapes(res *Result) []shape {
+	var out []shape
+	for _, bind := range res.Bound {
+		if bind.ResultShape.kind == shapeArray {
+			out = append(out, bind.ResultShape)
+		}
+	}
+	return out
+}
+
+// arrayBuilderShapes lists one Array shape per distinct element type the
+// package moves, in a stable order, so that each element type gets exactly one
+// Builder.
+func arrayBuilderShapes(res *Result) []shape {
+	seen := make(map[string]bool)
+	var out []shape
+	for _, s := range arrayShapes(res) {
+		name := arrayBuilderVar(s)
+		if seen[name] {
+			continue
+		}
+		seen[name] = true
+		out = append(out, s)
+	}
+	return out
+}
+
+// packageUsesFloat32Render reports whether the package renders a Float inside
+// an Array, which is formatted at Float's own precision rather than Double's.
+func packageUsesFloat32Render(res *Result) bool {
+	for _, s := range arrayResultShapes(res) {
+		if s.elems[0].kind == shapeFloat {
+			return true
+		}
+	}
+	return false
+}
+
+// arrayShapes lists every Array shape a binding moves, in either direction.
+func arrayShapes(res *Result) []shape {
+	var out []shape
+	for _, bind := range res.Bound {
+		for _, s := range bind.ParamShapes {
+			if s.kind == shapeArray {
+				out = append(out, s)
+			}
+		}
+		if bind.ResultShape.kind == shapeArray {
+			out = append(out, bind.ResultShape)
+		}
+	}
+	return out
+}
+
+// packageUsesArray reports whether any binding moves an Array, and so needs the
+// swiftarray import and its Builders.
+func packageUsesArray(res *Result) bool {
+	return len(arrayShapes(res)) > 0
+}
+
+// bindingUsesArray reports whether an Array travels in either direction.
+func bindingUsesArray(bind Binding) bool {
+	if bind.ResultShape.kind == shapeArray {
+		return true
+	}
+	for _, s := range bind.ParamShapes {
+		if s.kind == shapeArray {
+			return true
+		}
+	}
+	return false
 }
 
 // resultExpr is the expression that reads the call's result.
@@ -601,6 +846,9 @@ func packageUsesKeepAlive(res *Result) bool {
 // packageUsesUnsafe reports whether any generated function passes a buffer
 // address as an argument or result pointer.
 func packageUsesUnsafe(res *Result) bool {
+	if packageUsesArray(res) {
+		return true
+	}
 	for _, bind := range res.Bound {
 		if bind.Plan.IndirectResult {
 			return true
@@ -630,7 +878,7 @@ func goClosure(bind Binding, goArgs string) string {
 // Set parameter, which the generated code builds through the standard
 // library's literal initializer.
 func bindingFallible(bind Binding) bool {
-	return bindingHasResilientParam(bind) || bindingUsesString(bind) || bindingUsesHashed(bind)
+	return bindingHasResilientParam(bind) || bindingUsesString(bind) || bindingUsesHashed(bind) || bindingUsesArray(bind)
 }
 
 // bindingUsesHashed reports whether a binding takes a Dictionary or a Set,
@@ -742,9 +990,73 @@ func resultRender(s shape, expr string) string {
 		return "swiftFloat(float64(" + expr + "))"
 	case shapeVector:
 		return "swiftSIMD4Float(" + expr + ")"
+	case shapeArray:
+		return arrayRenderName(s) + "(" + expr + ")"
 	default:
 		return "fmt.Sprint(" + expr + ")"
 	}
+}
+
+// emitArrayBalance writes the ownership gate for the Array bindings: a loop
+// that calls each of them and must own nothing when it finishes, judged
+// against a loop that deliberately leaks one Array per cycle.
+//
+// Like the String gate, this is the only thing in the generated package that
+// can see a release. Every Array binding returns the right elements whether or
+// not it releases the buffer it built and the buffer Swift returned, so the
+// differential is blind to ownership; the block count is not.
+func emitArrayBalance(b *bytes.Buffer, bound []Binding) {
+	var uses []Binding
+	for _, bind := range bound {
+		if bindingUsesArray(bind) {
+			uses = append(uses, bind)
+		}
+	}
+	if len(uses) == 0 {
+		return
+	}
+	// The control needs a Builder, and the balanced loop needs one row
+	// whose Arrays are all non-empty: the empty Array is Swift's shared
+	// singleton and allocates nothing, so a cycle that only built empty
+	// ones would leak nothing to measure.
+	var builder shape
+	for _, bind := range uses {
+		for _, s := range bind.ParamShapes {
+			if s.kind == shapeArray {
+				builder = s
+			}
+		}
+		if builder.kind != shapeArray && bind.ResultShape.kind == shapeArray {
+			builder = bind.ResultShape
+		}
+	}
+	b.WriteString("\n// TestArrayOwnershipBalance calls every Array binding in a loop and\n")
+	b.WriteString("// requires the loop to leave the heap where it found it. A parameter is\n")
+	b.WriteString("// +0 guaranteed, so the buffer the binding built for it is the binding's\n")
+	b.WriteString("// to release; a result is +1, so the buffer Swift handed over is too.\n")
+	b.WriteString("// Dropping either one is invisible in every other test here.\n")
+	b.WriteString("//\n")
+	b.WriteString("// The loop is ten times the String gate's because an Array cycle allocates\n")
+	b.WriteString("// a buffer per binding: the default malloc zone grows by up to a few\n")
+	b.WriteString("// thousand blocks of its own under that churn, measured on this machine, and\n")
+	b.WriteString("// the count has to be large enough that the zone's own growth is well under\n")
+	b.WriteString("// the allowance while a real leak is a hundred times over it.\n")
+	b.WriteString("func TestArrayOwnershipBalance(t *testing.T) {\n")
+	b.WriteString("\tif testing.Short() {\n\t\tt.Skip(\"allocation loop\")\n\t}\n")
+	b.WriteString("\tswiftgen.Balance(t, 200000, func(n int) {\n")
+	b.WriteString("\t\tfor i := 0; i < n; i++ {\n")
+	for _, bind := range uses {
+		// Row 3 gives every Array argument three elements, so each
+		// cycle allocates a buffer per Array rather than reusing the
+		// empty singleton.
+		_, goArgs := sampleArgs(bind, 3)
+		fmt.Fprintf(b, "\t\t\t_ = %s\n", goClosure(bind, goArgs))
+	}
+	b.WriteString("\t\t}\n\t}, func(n int) {\n")
+	b.WriteString("\t\t// The control: build the same storage and never release it.\n")
+	b.WriteString("\t\tfor i := 0; i < n; i++ {\n")
+	fmt.Fprintf(b, "\t\t\tif _, err := %s.Build(4, func(p unsafe.Pointer) {}); err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n", arrayBuilderVar(builder))
+	b.WriteString("\t\t}\n\t})\n}\n")
 }
 
 // emitStringBalance writes the ownership gate for the String bindings: a loop

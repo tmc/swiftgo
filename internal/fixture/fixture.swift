@@ -173,9 +173,13 @@ public func genericUnspecialized<T>(_ val: T) -> T {
 // header Swift itself produced, rather than one laid out by hand in Go. The
 // two agreeing is the only evidence that the Go header matches the ABI.
 public func makeIntArray(_ count: Int) -> [Int] {
+    // A negative count is clamped rather than trapped: the differential calls
+    // every binding with a negative row, and a trap there would say nothing
+    // about the Array ABI.
+    let n = max(0, count)
     var out = [Int]()
-    out.reserveCapacity(count)
-    for i in 0..<count {
+    out.reserveCapacity(n)
+    for i in 0..<n {
         out.append(i * 10)
     }
     return out
@@ -245,6 +249,118 @@ public func swiftarrayxSumTrackerIDs(_ a: [SwiftarrayxTracker]) -> Int {
     var total = 0
     for t in a { total += t.id }
     return total
+}
+
+// swiftarrayxEchoTrackers returns the Array it was given. The parameter is
+// borrowed and the result is returned at +1, so a caller that keeps both words
+// holds two references to one buffer and owes two releases. The trackers make
+// the balance observable: dropping either release leaves them alive.
+public func swiftarrayxEchoTrackers(_ a: [SwiftarrayxTracker]) -> [SwiftarrayxTracker] {
+    return a
+}
+
+// MARK: - Array values (B3c)
+//
+// The b3cx prefix marks the Array declarations the generator binds. Element
+// types are the ones B2 and B3 measured; the three refusals below name the
+// element types this slice does not measure, so that each is refused for what
+// it is rather than for being an Array.
+
+// b3cxSumDoubles sums an Array<Double>: a word-strided element whose register
+// file is not the one the Array word travels in.
+@inline(never)
+public func b3cxSumDoubles(_ a: [Double]) -> Double {
+    var total = 0.0
+    for v in a { total += v }
+    return total
+}
+
+// b3cxScaleFloats doubles each element of an Array<Float>. Float is a
+// four-byte stride on the way in, and the result is an Array returned at +1.
+@inline(never)
+public func b3cxScaleFloats(_ a: [Float]) -> [Float] {
+    return a.map { $0 * 2 }
+}
+
+// b3cxJoinLengths takes an Array<String>. A String element is two words with
+// its own ownership, which this slice does not lower.
+@inline(never)
+public func b3cxJoinLengths(_ a: [String]) -> Int {
+    return a.reduce(0) { $0 &+ $1.count }
+}
+
+// b3cxSumNested takes an Array of Arrays, whose elements are themselves
+// reference-counted buffers.
+@inline(never)
+public func b3cxSumNested(_ a: [[Int]]) -> Int {
+    return a.reduce(0) { $0 &+ $1.count }
+}
+
+// b3cxSumResilient takes an Array of a resilient struct, whose stride is not
+// part of its ABI.
+@inline(never)
+public func b3cxSumResilient(_ a: [ResilientPoint]) -> Int {
+    return a.reduce(0) { $0 &+ $1.x }
+}
+
+// MARK: - Copy-on-write (B3c)
+//
+// An Array parameter arrives at +0, so a callee that copies the value shares
+// the caller's buffer. These three declarations expose both sides of the
+// unique-versus-shared fork that decides whether a mutation allocates.
+
+// b3cxAppendedCopy copies its borrowed argument, appends to the copy and
+// returns it. The copy shares the caller's buffer, so the append sees a buffer
+// that is not uniquely referenced. Whether the returned word differs from the
+// argument's is the measurement, and it is made in Go, where the caller's
+// reference is the second one.
+@inline(never)
+public func b3cxAppendedCopy(_ a: [Int], _ value: Int) -> [Int] {
+    var b = a
+    b.append(value)
+    return b
+}
+
+// b3cxUniqueAppendKeepsBuffer builds an Array nobody else holds, reserves
+// room for one more element and appends. It reports whether the buffer stayed
+// put. The comparison is made here rather than in Go because only Swift can
+// hold the sole reference to the buffer it is about to mutate.
+@inline(never)
+public func b3cxUniqueAppendKeepsBuffer(_ count: Int) -> Bool {
+    let n = max(1, count)
+    var a = [Int]()
+    a.reserveCapacity(n + 1)
+    for i in 0..<n {
+        a.append(i)
+    }
+    let before = a.withUnsafeBufferPointer { UInt(bitPattern: $0.baseAddress) }
+    a.append(99)
+    let after = a.withUnsafeBufferPointer { UInt(bitPattern: $0.baseAddress) }
+    return before == after
+}
+
+// b3cxHeldInts is the second reference b3cxSharedAppendMovesBuffer needs. A
+// local copy would be optimized away; a module-level variable is not.
+private var b3cxHeldInts: [Int] = []
+
+// b3cxSharedAppendMovesBuffer is the same measurement with one more reference
+// alive, and it is the control for b3cxUniqueAppendKeepsBuffer: reserved
+// capacity is the same, and only the sharing differs. It reports whether the
+// buffer moved.
+@inline(never)
+public func b3cxSharedAppendMovesBuffer(_ count: Int) -> Bool {
+    let n = max(1, count)
+    var a = [Int]()
+    a.reserveCapacity(n + 1)
+    for i in 0..<n {
+        a.append(i)
+    }
+    b3cxHeldInts = a
+    let before = a.withUnsafeBufferPointer { UInt(bitPattern: $0.baseAddress) }
+    a.append(99)
+    let after = a.withUnsafeBufferPointer { UInt(bitPattern: $0.baseAddress) }
+    b3cxHeldInts = []
+    return before != after
 }
 
 // MARK: - Register classification and stack spill

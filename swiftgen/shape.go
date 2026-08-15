@@ -6,6 +6,7 @@ import (
 
 	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftinterface"
+	"github.com/tmc/swiftgo/swiftmangle"
 )
 
 // shapeKind is the ABI lowering class of one Swift parameter or result type.
@@ -26,6 +27,7 @@ const (
 	shapeString                      // String: two integer words, +0 in and +1 out
 	shapeDictionary                  // [K : V]: one integer word holding a bridge object
 	shapeSet                         // Set<E>: one integer word holding a bridge object
+	shapeArray                       // [T]: one integer word addressing a heap buffer, +0 in and +1 out
 )
 
 // structField is one stored property of a struct value, with the byte layout
@@ -69,6 +71,10 @@ type shape struct {
 	// tag-word one is the payload word followed by a tag word.
 	noneTag int
 	spare   bool
+	// array: elems[0] is the element shape and elemMangled is the runtime
+	// mangled name of the element type, which the generated package hands
+	// to swiftarray to resolve the element and Array metadata.
+	elemMangled string
 }
 
 // scalarShape returns the shape of a scalar Swift type, or ok=false for a
@@ -151,6 +157,9 @@ func (g *Generator) shapeOf(typ string) (shape, string) {
 	}
 	if s, reason, ok := hashedShape(typ); ok {
 		return s, reason
+	}
+	if elem, ok := arrayElement(typ); ok {
+		return g.arrayShape(typ, elem)
 	}
 	if s, reason, ok := g.enumShape(typ); ok {
 		return s, reason
@@ -422,6 +431,71 @@ func (g *Generator) optionalShape(typ, inner string) (shape, string) {
 	return s, ""
 }
 
+// arrayElement returns the element spelling of [T] and whether the spelling is
+// one. Only the sugar is read, because the sugar is what a .swiftinterface
+// prints. A bracket pair holding a top-level colon spells a Dictionary, which
+// is not an Array and is left to the paths after it.
+func arrayElement(typ string) (string, bool) {
+	s := strings.TrimSpace(typ)
+	if len(s) < 3 || s[0] != '[' || s[len(s)-1] != ']' {
+		return "", false
+	}
+	inner := s[1 : len(s)-1]
+	depth := 0
+	for i := 0; i < len(inner); i++ {
+		switch inner[i] {
+		case '[', '<', '(':
+			depth++
+		case ']', '>', ')':
+			depth--
+		case ':':
+			if depth == 0 {
+				return "", false
+			}
+		}
+	}
+	return strings.TrimSpace(inner), true
+}
+
+// arrayShape classifies [T] — a single word addressing a reference-counted
+// heap buffer, which is the fact this slice turns on.
+//
+// Measured on darwin/arm64 by disassembling the fixture and by handing Swift
+// buffers built from Go: the value is one integer word and the element count
+// lives inside the buffer, not in a second register; a parameter is +0
+// guaranteed, so the callee neither retains nor releases it; and a result is
+// returned at +1, retained by the callee before it returns. See swiftarray,
+// where each of those is a named test.
+//
+// The element types admitted are the scalars whose in-memory layout is already
+// measured and whose stride the value witness table reports. Every other
+// element is refused by name: an element with its own ownership, or one whose
+// stride is not part of its ABI, is a different problem from the Array. A
+// nominal element never reaches here — swiftinterface refuses it, because the
+// interface line does not say whether its stride is part of its ABI.
+func (g *Generator) arrayShape(typ, elem string) (shape, string) {
+	e, reason := g.shapeOf(elem)
+	if reason != "" {
+		return shape{}, "array element " + elem + ": " + reason
+	}
+	switch {
+	case e.kind == shapeScalar && (e.goType == "int" || e.goType == "int64"):
+	case e.kind == shapeDouble || e.kind == shapeFloat:
+	case e.kind == shapeString:
+		return shape{}, "array of String: each element carries its own storage and ownership, which is unmeasured inside a buffer"
+	case e.kind == shapeArray:
+		return shape{}, "array of Array: each element is itself a reference-counted buffer, which is unmeasured inside a buffer"
+	default:
+		return shape{}, fmt.Sprintf("array of %s has no measured element layout; Int, Int64, Double and Float are what is measured", elem)
+	}
+	mangled, err := swiftmangle.EncodeType(elem)
+	if err != nil {
+		return shape{}, "array element " + elem + ": " + err.Error()
+	}
+	return shape{kind: shapeArray, width: 8, align: 8, words: 1, file: swiftcall.KindInt,
+		goType: "[]" + e.goType, swift: typ, elems: []shape{e}, elemMangled: mangled}, ""
+}
+
 // optionalPayloadName names the generated Go optional type after its payload,
 // so two optionals of different payloads never collide.
 func optionalPayloadName(p shape) string {
@@ -582,6 +656,9 @@ func planResultShape(s shape) swiftcall.ResultSpec {
 		return swiftcall.ResultSpec{Kind: swiftcall.ResultFloat, Reg: 0, Count: s.words}
 	case s.kind == shapeEnum || s.kind == shapeOptional:
 		return swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: s.words}
+	case s.kind == shapeArray:
+		// One word, the buffer the Array addresses, returned at +1.
+		return swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 1}
 	case s.kind == shapeString:
 		// x0 holds the count-and-flags word and x1 the object word,
 		// and the reference the object word names arrives at +1.

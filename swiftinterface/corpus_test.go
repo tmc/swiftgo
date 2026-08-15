@@ -247,9 +247,33 @@ func TestCorpus(t *testing.T) {
 			want:     VerdictUnmeasured,
 		},
 		{
+			// An Array of a nominal stays refused after B3c, and
+			// the reason changed: the Array itself is measured —
+			// one integer register, +0 in and +1 out — and the
+			// element is what is not. CMTaggedBuffer's stride is
+			// part of its ABI only if it is frozen, and this line
+			// does not say that it is, so laying a buffer out at a
+			// guessed stride is what admitting it would mean.
 			name:     "arrayResult",
 			module:   "CoreMedia",
 			input:    "public func appendTaggedBuffers(_ taggedBuffers: [CoreMedia.CMTaggedBuffer], withPresentationTime: CoreMedia.CMTime) -> Swift.Bool",
+			wantDecl: true,
+			want:     VerdictUnmeasured,
+		},
+		{
+			// An Array of a measured element is admitted, so each
+			// element type that is not measured must be refused for
+			// what the element is rather than for being an Array.
+			name:     "arrayOfStringParam",
+			module:   "NaturalLanguage",
+			input:    "public func tagHypotheses(_ tokens: [Swift.String]) -> Swift.Int",
+			wantDecl: true,
+			want:     VerdictUnmeasured,
+		},
+		{
+			name:     "arrayOfArrayParam",
+			module:   "Corpus",
+			input:    "public func flatten(_ rows: [[Swift.Int]]) -> Swift.Int",
 			wantDecl: true,
 			want:     VerdictUnmeasured,
 		},
@@ -730,6 +754,7 @@ func TestCorpusNoUnreachableShapeIsBindable(t *testing.T) {
 	const src = `public func argumentCount(forFunction function: Swift.String? = nil) -> Swift.Int
 @nonobjc public func predictedLabelHypotheses(forTokens tokens: [Swift.String], maximumCount maxCount: Swift.Int) -> [[Swift.String : Swift.Double]]
 public func appendTaggedBuffers(_ taggedBuffers: [CoreMedia.CMTaggedBuffer], withPresentationTime: CoreMedia.CMTime) -> Swift.Bool
+public func flatten(_ rows: [[Swift.Int]]) -> Swift.Int
 public func append(_ midiBytes: Swift.UInt8...)
 public func changePassword(from oldValue: Swift.String, to newValue: Swift.String) async throws
 public func completed() async {
@@ -747,8 +772,8 @@ public func path() -> Swift.WritableKeyPath<F.Pt, Swift.Int>
 		t.Fatalf("Parse: %v", err)
 	}
 	decls := parsed.Decls
-	if len(decls) != 14 {
-		t.Fatalf("Parse produced %d decls, want 14", len(decls))
+	if len(decls) != 15 {
+		t.Fatalf("Parse produced %d decls, want 15", len(decls))
 	}
 	for i := range decls {
 		d := &decls[i]

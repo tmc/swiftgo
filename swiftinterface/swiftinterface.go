@@ -1316,14 +1316,14 @@ func Classify(d *Decl, handle uintptr) {
 	// particular, mentioning Double inside an aggregate or alongside an
 	// unsupported float does not make that shape scalar.
 	for _, p := range d.Params {
-		if isFloatOrVector(p.Type) && !isScalarFloatingPoint(p.Type) && !isMeasuredVector(p.Type) && !isHashedSpelling(p.Type) {
+		if isFloatOrVector(p.Type) && !isScalarFloatingPoint(p.Type) && !isMeasuredVector(p.Type) && !isHashedSpelling(p.Type) && !isMeasuredFloatArray(p.Type) {
 			d.Verdict = VerdictUnsupportedType
 			d.Reason = vectorRefusal(p.Type, "argument")
 			return
 		}
 	}
 	for _, r := range d.Results {
-		if isFloatOrVector(r) && !isScalarFloatingPoint(r) && !isMeasuredVector(r) {
+		if isFloatOrVector(r) && !isScalarFloatingPoint(r) && !isMeasuredVector(r) && !isMeasuredFloatArray(r) {
 			d.Verdict = VerdictUnsupportedType
 			d.Reason = vectorRefusal(r, "result")
 			return
@@ -1408,6 +1408,16 @@ func isScalarFloatingPoint(typ string) bool {
 	default:
 		return false
 	}
+}
+
+// isMeasuredFloatArray reports whether a spelling is an Array of a
+// floating-point scalar. [Double] and [Float] are measured: the elements live
+// in the Array's buffer at the stride their value witness table reports, which
+// is a different question from where a float travels in a register, and the
+// Array itself travels in one integer register.
+func isMeasuredFloatArray(typ string) bool {
+	elem, ok := bareArrayElement(typ)
+	return ok && isScalarFloatingPoint(elem)
 }
 
 // isActorIsolated reports whether an attribute spells actor isolation.
@@ -1514,6 +1524,14 @@ func unmeasuredStdlibType(typ string) string {
 	// the scan below.
 	if isMeasuredHashed(typ) {
 		return ""
+	}
+	// An Array of a measured element is measured: one word addressing a
+	// heap buffer, passed at +0 guaranteed and returned at +1. What is
+	// measured is the Array of that element, so each element type this
+	// slice did not measure is refused for what it is rather than for
+	// being an Array.
+	if elem, ok := bareArrayElement(typ); ok {
+		return arrayElementReason(elem)
 	}
 	for _, w := range identifiers(typ) {
 		switch w {
@@ -1626,6 +1644,65 @@ func isBareString(typ string) bool {
 		return true
 	}
 	return false
+}
+
+// bareArrayElement returns the element spelling of a type that is itself
+// Array sugar, [T]. A spelling that merely holds an Array — an optional of
+// one, a tuple with one in it — is not one, and is left to the scan that
+// refuses it: what is measured is the Array, not the thing holding it.
+//
+// A bracket pair holding a top-level colon spells a Dictionary, which is not
+// an Array and is not returned here.
+func bareArrayElement(typ string) (string, bool) {
+	s := strings.TrimSpace(typ)
+	if len(s) < 3 || s[0] != '[' || s[len(s)-1] != ']' || strings.Contains(s, "->") {
+		return "", false
+	}
+	inner := s[1 : len(s)-1]
+	if len(splitTop(inner, ':')) != 1 {
+		return "", false
+	}
+	return strings.TrimSpace(inner), true
+}
+
+// arrayElementReason names why an Array of the given element is refused, or
+// "" for the element types measured in [T]: Int, Int64, Double and Float.
+//
+// A nominal element is refused, and the reason is worth stating because it is
+// not the reason a bare nominal parameter would be refused — a bare nominal
+// parameter is not refused at all. A struct travels by value at a size the
+// runtime reports, and the generator reads that size from metadata. An element
+// inside an Array buffer needs its stride to be part of its ABI, and for a
+// resilient type it is not: the interface line does not say which kind it has,
+// and guessing writes the elements at a spacing Swift does not read them at.
+// That is the failure this table exists to prevent, so the interface refuses
+// every nominal element and leaves the ones a generator can prove frozen to a
+// later slice that has the metadata in hand.
+func arrayElementReason(elem string) string {
+	switch elem {
+	case "Int", "Swift.Int", "Int64", "Swift.Int64", "Double", "Swift.Double", "Float", "Swift.Float":
+		return ""
+	case "String", "Swift.String", "Substring", "Swift.Substring", "StaticString", "Swift.StaticString":
+		return "Array of String parameter"
+	}
+	if _, ok := bareArrayElement(elem); ok {
+		return "Array of Array parameter"
+	}
+	for _, w := range identifiers(elem) {
+		switch w {
+		case "Array", "ContiguousArray", "ArraySlice":
+			return "Array of Array parameter"
+		case "String", "Substring", "StaticString":
+			return "Array of String parameter"
+		}
+	}
+	// A nominal element: one qualified name, no sugar and no arguments. Its
+	// stride is not part of its ABI unless it is frozen, and nothing in the
+	// interface line says whether it is.
+	if i := strings.Index(elem, "."); i > 0 && !strings.ContainsAny(elem, "[]<>()?!&:, ") && !strings.Contains(elem[i+1:], ".") {
+		return "array of the nominal " + elem + ": its element stride is not part of its ABI"
+	}
+	return "Array parameter"
 }
 
 // hasArraySugar reports whether a type spelling contains [T], the sugar for an
