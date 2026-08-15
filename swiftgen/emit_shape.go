@@ -146,9 +146,6 @@ func arrayBuilderVar(s shape) string {
 // arrayElementName is the identifier fragment that distinguishes one Array
 // element type from another in a generated name.
 func arrayElementName(e shape) string {
-	if e.kind == shapeStruct {
-		return e.structName
-	}
 	return exportName(e.goType)
 }
 
@@ -176,15 +173,6 @@ func emitArrayBuild(b *bytes.Buffer, pkg string, bind Binding, name string, i in
 
 // emitArrayElementStore writes one element into the buffer at ep.
 func emitArrayElementStore(b *bytes.Buffer, e shape) {
-	if e.kind == shapeStruct {
-		// A frozen struct admitted here has word-sized fields only, so
-		// field w sits at word w, which is the layout the Go struct has
-		// as well.
-		for w, f := range e.fields {
-			fmt.Fprintf(b, "\t\t\t*(*int)(unsafe.Add(ep, %d)) = int(e.%s)\n", w*8, exportName(f.name))
-		}
-		return
-	}
 	fmt.Fprintf(b, "\t\t\t*(*%s)(ep) = e\n", e.goType)
 }
 
@@ -458,18 +446,7 @@ func emitArrayReader(b *bytes.Buffer, s shape) {
 	fmt.Fprintf(b, "\tout := make(%s, n)\n", s.goType)
 	b.WriteString("\tfor i := range out {\n")
 	b.WriteString("\t\tp, err := v.Element(i)\n\t\tif err != nil {\n\t\t\treturn nil, err\n\t\t}\n")
-	if e.kind == shapeStruct {
-		fmt.Fprintf(b, "\t\tout[i] = %s{", e.goType)
-		for w, f := range e.fields {
-			if w > 0 {
-				b.WriteString(", ")
-			}
-			fmt.Fprintf(b, "%s: *(*int)(unsafe.Add(p, %d))", exportName(f.name), w*8)
-		}
-		b.WriteString("}\n")
-	} else {
-		fmt.Fprintf(b, "\t\tout[i] = *(*%s)(p)\n", e.goType)
-	}
+	fmt.Fprintf(b, "\t\tout[i] = *(*%s)(p)\n", e.goType)
 	b.WriteString("\t}\n\treturn out, nil\n}\n\n")
 }
 

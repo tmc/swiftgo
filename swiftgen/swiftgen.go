@@ -2222,15 +2222,6 @@ func sampleArrayElement(e shape, row, i, k int) (swift, goLit string) {
 		}
 		lit := strconv.FormatFloat(float64(v), 'f', -1, 32)
 		return "Float(" + lit + ")", "float32(" + lit + ")"
-	case shapeStruct:
-		var sw, gc []string
-		for w, f := range e.fields {
-			v := sampleInt(row, i) + 11*k + w
-			sw = append(sw, f.name+": "+strconv.Itoa(v))
-			gc = append(gc, exportName(f.name)+": "+strconv.Itoa(v))
-		}
-		return e.structName + "(" + strings.Join(sw, ", ") + ")",
-			e.goType + "{" + strings.Join(gc, ", ") + "}"
 	default:
 		v := sampleInt(row, i) + 11*k
 		return strconv.Itoa(v), strconv.Itoa(v)
