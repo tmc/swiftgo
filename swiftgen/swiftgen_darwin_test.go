@@ -172,14 +172,22 @@ func TestGenerateFixture(t *testing.T) {
 		"B2xSumMixedOverflow",
 		"B2xSumNineFloats",
 		"B2xTakeF2",
+		"B3axBoxOptional",
+		"B3axEnumRoundTrip",
+		"B3axMakeSpare",
+		"B3axMixOptional",
+		"B3axOptionalBool",
+		"B3axSpareTag",
 		"G1mxEchoPair",
 		"G1mxMixedRun",
+		"G1mxOptionalInt",
 		"G1mxPairSumPair",
 		"G1mxScaleVector",
 		"GetDestroyCount",
 		"MakeThreeTuple",
 		"MakeTwoTuple",
 		"MixIntDoubleFloat",
+		"ProcessEnum",
 		"ProcessSIMD",
 		"ReturnDouble",
 		"ReturnFPTuple",
@@ -202,6 +210,7 @@ func TestGenerateFixture(t *testing.T) {
 		"SwiftgenxNoArgs",
 		"SwiftgenxSelect",
 		"SwiftgenxSevenInts",
+		"WrapOptionalInt",
 	}
 	var got []string
 	for _, b := range res.Bound {
@@ -279,6 +288,8 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture..getDestroyCount->Swift.Int",
 		"swiftfixture..makeTwoTuple:=Swift.Int#false:=Swift.Int#false->Swift.Int->Swift.Int",
 		"swiftfixture..makeThreeTuple:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int->Swift.Int->Swift.Int",
+		"swiftfixture..wrapOptionalInt:=Swift.Int64#false->Swift.Int64?",
+		"swiftfixture..processEnum:=swiftfixture.SimpleEnum#false->swiftfixture.SimpleEnum",
 		"swiftfixture..sumEightArgs:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int",
 		"swiftfixture..mixIntDoubleFloat:=Swift.Int#false:=Swift.Double#false:=Swift.Float#false->Swift.Double",
 		"swiftfixture..returnDouble:=Swift.Double#false:=Swift.Double#false->Swift.Double",
@@ -321,12 +332,19 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture..b2xTakeF2:=swiftfixture.AccF2#false->Swift.Int",
 		"swiftfixture..b2xRetF4:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->swiftfixture.AccF4",
 		"swiftfixture..b2xRetF5:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->swiftfixture.AccF5",
+		"swiftfixture..g1mxOptionalInt:=Swift.Int?#false->Swift.Int?",
 		"swiftfixture..g1mxScaleVector:=Swift.SIMD4<Swift.Float>#false->Swift.SIMD4<Swift.Float>",
 		"swiftfixture..g1mxPairSumPair:=swiftfixture.AccF2#false:=swiftfixture.AccF2#false->Swift.Int",
 		"swiftfixture..g1mxEchoPair:=swiftfixture.AccF2#false->swiftfixture.AccF2",
 		"swiftfixture..g1mxMixedRun:=swiftfixture.AccF2#false:=swiftfixture.AccF2#false:=swiftfixture.AccF4#false->Swift.Int",
 		"swiftfixture..b2vxMixVector:=Swift.Double#false:=Swift.SIMD4<Swift.Float>#false:=Swift.Double#false->Swift.Double",
 		"swiftfixture..b2vxScaleWithBias:=Swift.Double#false:=Swift.SIMD4<Swift.Float>#false->Swift.SIMD4<Swift.Float>",
+		"swiftfixture..b3axSpareTag:=swiftfixture.SimpleEnum?#false->Swift.Int",
+		"swiftfixture..b3axMakeSpare:=Swift.Int#false->swiftfixture.SimpleEnum?",
+		"swiftfixture..b3axOptionalBool:=Swift.Bool?#false->Swift.Bool?",
+		"swiftfixture..b3axMixOptional:=Swift.Int#false:=Swift.Int64?#false:=Swift.Int#false->Swift.Int",
+		"swiftfixture..b3axBoxOptional:=swiftfixture.AccF1?#false->swiftfixture.AccF1?",
+		"swiftfixture..b3axEnumRoundTrip:=swiftfixture.SimpleEnum#false->swiftfixture.SimpleEnum",
 	}
 	var gotIdentities []string
 	for _, accepted := range res.Accepted {
@@ -371,7 +389,6 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		{"swiftarrayxSumInts", "unmeasured"},
 		{"swiftstringxUTF8Count", "unmeasured"},
 		{"swifterrorxNative", "throwing declaration"},
-		{"processEnum", "no measured Go lowering"},
 		{"genericIdentity", "generic"},
 		{"genericUnspecialized", "generic"},
 		{"callExistential", "no measured Go lowering"},
@@ -404,6 +421,14 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// registers, which nothing here measures, so it keeps a refusal
 		// that names the vector rather than the float family.
 		{"g1mxVectorWidths", "has no measured register lowering; only SIMD4<Float> is measured"},
+		// B3a admits no-payload enums and the two Optional layouts.
+		// processEnum was refused here until then; it is bound now, so
+		// the refusal is satisfied rather than dropped, and the enum
+		// shapes B3a still declines are pinned by name in
+		// TestB3aEnumRefusals.
+		{"b3axTakeResilient", "is not frozen; its cases are not part of its ABI"},
+		{"b3axTakePayload", "carries a payload, whose layout is unmeasured"},
+		{"b3axTakeEmpty", "declares no case the interface printed"},
 		// swiftaccxReadComputedV and swiftaccxReadComputedBase were
 		// refused here until G1m: their parameter type shares a word
 		// with the declaration's own name, and the mangler could not
@@ -445,14 +470,19 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 	// method; PackedSubword contributes three unsupported sub-word
 	// property types and one Int property. G1mHolder, added by G1m to carry
 	// the method shapes, contributes its own base property.
+	// B3aResilientChoice, added by B3a to reach the unfrozen-enum refusal,
+	// contributes the three members swiftc synthesizes for a Hashable enum
+	// and prints in the interface: == and hash(into:) under the
+	// not-a-resilient-struct reason, and hashValue under the unresolved
+	// accessor one.
 	wantReceiverReasons := map[string]int{
 		"deinitializer is not callable from Go":                                   5,
 		"frozen receiver":                                                         5,
 		"generic receiver parent":                                                 3,
 		"non-final class property dispatch is unmeasured":                         1,
-		"property accessor is unresolved or unsupported":                          22,
+		"property accessor is unresolved or unsupported":                          23,
 		"receiver parent has inheritance or conformance":                          20,
-		"receiver parent is not a resilient struct":                               24,
+		"receiver parent is not a resilient struct":                               26,
 		"static receiver property is unsupported":                                 3,
 		"unsupported accessor _read":                                              1,
 		"unsupported property type":                                               7,

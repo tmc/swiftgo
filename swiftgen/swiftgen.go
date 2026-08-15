@@ -762,11 +762,23 @@ func (g *Generator) typeKinds(spellings []string) map[string]swiftmangle.Nominal
 }
 
 // typeNames splits a type spelling into the types it names: a tuple names its
-// elements, anything else names itself.
+// elements, an optional names its payload, anything else names itself.
+//
+// The optional case is not cosmetic. The mangler asks for the nominal kind of
+// every module type a symbol mentions, and it reaches the payload of an
+// optional; without unwrapping here, "swiftfixture.SimpleEnum?" named no type
+// the map held and the whole declaration was refused as unmangleable.
 func typeNames(spelling string) []string {
 	s := strings.TrimSpace(spelling)
+	if inner, ok := optionalPayload(s); ok {
+		return append(typeNames(inner), s)
+	}
 	if isTupleType(s) {
-		return splitTuple(s)
+		var out []string
+		for _, e := range splitTuple(s) {
+			out = append(out, typeNames(e)...)
+		}
+		return out
 	}
 	return []string{s}
 }
@@ -1372,6 +1384,12 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 		b.WriteString("\t\t\tif !strings.Contains(parts[i], \".\") { parts[i] += \".0\" }\n")
 		b.WriteString("\t\t}\n\t}\n")
 		b.WriteString("\treturn \"SIMD4<Float>(\" + strings.Join(parts, \", \") + \")\"\n}\n\n")
+	}
+
+	if packageUsesBoolWord(res) {
+		b.WriteString("// boolWord is the word a Bool travels in: Swift reads the low bit and\n")
+		b.WriteString("// leaves the rest of the register alone.\n")
+		b.WriteString("func boolWord(v bool) uintptr {\n\tif v { return 1 }\n\treturn 0\n}\n\n")
 	}
 
 	fmt.Fprintf(&b, "// libraryPath is the image every symbol below was resolved against at\n")
@@ -1982,6 +2000,21 @@ func sampleShape(s shape, row, i int) (swift, goLit string) {
 		}
 		return "SIMD4<Float>(" + strings.Join(sw, ", ") + ")",
 			"[4]float32{" + strings.Join(gc, ", ") + "}"
+	case shapeEnum:
+		// Every case is reached across the rows, so a tag read from the
+		// wrong byte or offset by one is a different case.
+		c := s.enumCases[row%len(s.enumCases)]
+		return s.enumName + "." + c, s.goType + exportName(c)
+	case shapeOptional:
+		// Three of every four rows are .some and one is .none, so a
+		// binding that confuses the two is wrong on some row whichever
+		// way it confuses them, and the .some rows still reach every
+		// case of an enum payload.
+		if (row+i)%4 == 3 {
+			return "nil", s.goType + "{}"
+		}
+		sw, gc := sampleShape(s.elems[0], row, i)
+		return sw, s.goType + "{Value: " + gc + ", Some: true}"
 	case shapeStruct:
 		if !s.frozen {
 			// The Swift side constructs the value; the Go side routes the

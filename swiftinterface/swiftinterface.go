@@ -158,8 +158,18 @@ type Decl struct {
 	// those lines a property whose only accessors are coroutines was
 	// indistinguishable from a bare stored one.
 	Accessors []string
-	Verdict   Verdict
-	Reason    string
+	// Cases names an enum's cases in declaration order, each as the
+	// interface spelled it. A case with an associated value keeps its
+	// parenthesized payload — "refused(Swift.Int)" — because the payload is
+	// what decides whether the enum has a measured layout, and a case
+	// stripped of it would read as a bare tag.
+	//
+	// The order is the ABI order: measured by disassembling a fixture, a
+	// no-payload enum travels as its declaration index, not as its raw
+	// value, so a reordering here is a different ABI.
+	Cases   []string
+	Verdict Verdict
+	Reason  string
 }
 
 // accessorKeywords are the accessor spellings a .swiftinterface prints. A line
@@ -169,6 +179,48 @@ type Decl struct {
 // than just its first word.
 var accessorKeywords = []string{
 	"get", "set", "_read", "_modify", "unsafeAddress", "unsafeMutableAddress",
+}
+
+// enumCaseNames reports the cases an enum body line declares, in order, or nil
+// if the line declares none. A case with an associated value keeps its
+// parenthesized payload, so splitting on commas respects parenthesis nesting:
+// "case pair(Swift.Int, Swift.Int)" is one case, not two.
+func enumCaseNames(line string) []string {
+	if keywordIndex(line, "case") != 0 {
+		return nil
+	}
+	rest := strings.TrimSpace(line[len("case"):])
+	if rest == "" {
+		return nil
+	}
+	var out []string
+	depth, start := 0, 0
+	for i, r := range rest {
+		switch r {
+		case '(':
+			depth++
+		case ')':
+			depth--
+		case ',':
+			if depth == 0 {
+				out = append(out, strings.TrimSpace(rest[start:i]))
+				start = i + 1
+			}
+		}
+	}
+	return append(out, strings.TrimSpace(rest[start:]))
+}
+
+// lastDeclIndex is the index of the most recent declaration of a kind and
+// name, or -1. An enum's cases are read after the enum itself, so the case
+// line attaches to the declaration the scope tracker says it stands inside.
+func lastDeclIndex(decls []Decl, kind DeclKind, name string) int {
+	for i := len(decls) - 1; i >= 0; i-- {
+		if decls[i].Kind == kind && decls[i].Name == name {
+			return i
+		}
+	}
+	return -1
 }
 
 // accessorNames reports the accessors a line declares, in the order they
@@ -257,6 +309,20 @@ func Parse(r io.Reader, module string) (*File, error) {
 		if accessorOf != -1 && depth == accessorDepth {
 			if a := accessorNames(line); a != nil {
 				decls[accessorOf].Accessors = append(decls[accessorOf].Accessors, a...)
+				currentAttributes, currentAvailability = nil, nil
+				continue
+			}
+		}
+
+		// An enum's cases are printed inside its braces, one line
+		// holding one or several, as "case alpha, beta, gamma". The
+		// line declares no keyword the scan below reads, so without
+		// this the cases were dropped and every enum looked empty.
+		if scope == ScopeType && parentKind == KindEnum {
+			if names := enumCaseNames(line); names != nil {
+				if i := lastDeclIndex(decls, KindEnum, scopeName); i != -1 {
+					decls[i].Cases = append(decls[i].Cases, names...)
+				}
 				currentAttributes, currentAvailability = nil, nil
 				continue
 			}

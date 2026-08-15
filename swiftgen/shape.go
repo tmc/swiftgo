@@ -14,13 +14,15 @@ import (
 type shapeKind int
 
 const (
-	shapeScalar  shapeKind = iota // Int or Bool: one general-purpose word
-	shapeDouble                   // Double: one 64-bit floating-point word
-	shapeFloat                    // Float: one 32-bit floating-point value
-	shapeSubword                  // Int8, Int16 or Int32: one word, value in the low bits
-	shapeTuple                    // (T, ...): consecutive words of one register file
-	shapeStruct                   // a struct value: frozen words, or a pointer to a buffer
-	shapeVector                   // SIMD4<Float>: one whole 128-bit vector register
+	shapeScalar   shapeKind = iota // Int or Bool: one general-purpose word
+	shapeDouble                    // Double: one 64-bit floating-point word
+	shapeFloat                     // Float: one 32-bit floating-point value
+	shapeSubword                   // Int8, Int16 or Int32: one word, value in the low bits
+	shapeTuple                     // (T, ...): consecutive words of one register file
+	shapeStruct                    // a struct value: frozen words, or a pointer to a buffer
+	shapeVector                    // SIMD4<Float>: one whole 128-bit vector register
+	shapeEnum                      // a frozen no-payload enum: one word holding the case index
+	shapeOptional                  // T?: a single-payload enum, in spare bits or with a tag word
 )
 
 // structField is one stored property of a struct value, with the byte layout
@@ -54,6 +56,16 @@ type shape struct {
 	structName string
 	fields     []structField
 	frozen     bool
+	// enum: the Go type name and the case names in declaration order. The
+	// tag a case travels as is its index here, not its raw value.
+	enumName  string
+	enumCases []string
+	// optional: elems[0] is the payload shape. noneTag is the word value
+	// .none travels as, and spare says whether that value is an extra
+	// inhabitant of the payload — a spare-bit optional is one word, a
+	// tag-word one is the payload word followed by a tag word.
+	noneTag int
+	spare   bool
 }
 
 // scalarShape returns the shape of a scalar Swift type, or ok=false for a
@@ -124,6 +136,12 @@ func (g *Generator) shapeOf(typ string) (shape, string) {
 	if s, ok := scalarShape(typ); ok {
 		return s, ""
 	}
+	if inner, ok := optionalPayload(typ); ok {
+		return g.optionalShape(typ, inner)
+	}
+	if s, reason, ok := g.enumShape(typ); ok {
+		return s, reason
+	}
 	if isTupleType(typ) {
 		parts := splitTuple(typ)
 		if len(parts) < 2 || len(parts) > 3 {
@@ -180,6 +198,114 @@ func (g *Generator) shapeOf(typ string) (shape, string) {
 			swift: typ, structName: typeBaseName(typ), fields: fields, frozen: true}, ""
 	}
 	return shape{}, fmt.Sprintf("type %q has no measured Go lowering", typ)
+}
+
+// optionalPayload returns the wrapped type of an optional spelling and whether
+// the spelling is one.
+//
+// Only the sugar is read, because the sugar is what a .swiftinterface prints:
+// swiftc spells the type "Swift.Int64?" even where the source wrote
+// Optional<Int64>. A question mark inside a nested spelling —
+// "(Swift.Int?, Swift.Int)" — is not the outermost type and is left to the
+// tuple path.
+func optionalPayload(typ string) (string, bool) {
+	if strings.HasSuffix(typ, "?") && !isTupleType(typ) {
+		return strings.TrimSpace(typ[:len(typ)-1]), true
+	}
+	return "", false
+}
+
+// enumShape classifies an enum declared in the bound module. The third result
+// says whether the spelling names an enum at all; a spelling that does not is
+// left to the paths after it.
+//
+// Measured by disassembling a fixture built the way the module is: a
+// no-payload enum travels as one word whose low byte is the case's declaration
+// index — not its raw value — so Tri.alpha is 0 and Tri.gamma is 2 even where
+// the source writes 10 and 30.
+func (g *Generator) enumShape(typ string) (shape, string, bool) {
+	name := typeBaseName(typ)
+	var decl *swiftinterface.Decl
+	for i := range g.Decls {
+		d := &g.Decls[i]
+		if d.Kind == swiftinterface.KindEnum && d.Name == name && d.Scope == swiftinterface.ScopeTopLevel {
+			decl = d
+			break
+		}
+	}
+	if decl == nil {
+		return shape{}, "", false
+	}
+	frozen := false
+	for _, a := range decl.Attributes {
+		if strings.Contains(a, "frozen") {
+			frozen = true
+		}
+	}
+	if !frozen {
+		// A resilient enum may gain a case in a later version of the
+		// library, so neither the case count nor the tag width is part
+		// of its ABI, and the caller is required to route unknown tags
+		// through the runtime rather than name them.
+		return shape{}, fmt.Sprintf("enum %s is not frozen; its cases are not part of its ABI", name), true
+	}
+	if len(decl.Cases) == 0 {
+		return shape{}, fmt.Sprintf("enum %s declares no case the interface printed", name), true
+	}
+	for _, c := range decl.Cases {
+		if strings.Contains(c, "(") {
+			// A payload case makes this a single- or multi-payload
+			// enum, whose layout depends on the payload's spare
+			// bits. Only Optional is measured in that family.
+			return shape{}, fmt.Sprintf("enum %s case %s carries a payload, whose layout is unmeasured", name, c), true
+		}
+	}
+	return shape{kind: shapeEnum, width: 8, align: 8, words: 1, file: swiftcall.KindInt,
+		goType: name, swift: typ, enumName: name, enumCases: decl.Cases}, "", true
+}
+
+// optionalShape classifies T? — the single-payload enum the Swift ABI lays out
+// two different ways, which is the fact this slice turns on.
+//
+// Measured by disassembling a fixture: a payload with spare bits carries the
+// tag inside them, so the whole optional is one word whose low byte is the
+// case index and whose .none is the first value the payload cannot take. A
+// payload that fills its word has no spare bits, so .none needs a tag word of
+// its own: the value travels in one register and a tag — 0 for .some, 1 for
+// .none — in the next.
+func (g *Generator) optionalShape(typ, inner string) (shape, string) {
+	p, reason := g.shapeOf(inner)
+	if reason != "" {
+		return shape{}, "optional payload " + inner + ": " + reason
+	}
+	s := shape{kind: shapeOptional, width: 8, align: 8, file: swiftcall.KindInt,
+		swift: typ, elems: []shape{p}}
+	switch {
+	case p.kind == shapeEnum:
+		// The payload's own tags run 0..n-1, so n is the first value it
+		// cannot take and .none takes it.
+		s.spare, s.words, s.noneTag = true, 1, len(p.enumCases)
+	case p.kind == shapeScalar && p.goType == "bool":
+		// A Bool occupies a byte and takes only 0 and 1, so .none is 2.
+		s.spare, s.words, s.noneTag = true, 1, 2
+	case p.kind == shapeScalar && (p.goType == "int" || p.goType == "int64"):
+		s.spare, s.words, s.noneTag = false, 2, 1
+	case p.kind == shapeStruct && p.frozen && p.words == 1:
+		s.spare, s.words, s.noneTag = false, 2, 1
+	default:
+		return shape{}, fmt.Sprintf("optional of %s has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64 or a one-word frozen struct) are what is measured", inner)
+	}
+	s.goType = "Optional" + optionalPayloadName(p)
+	return s, ""
+}
+
+// optionalPayloadName names the generated Go optional type after its payload,
+// so two optionals of different payloads never collide.
+func optionalPayloadName(p shape) string {
+	if p.kind == shapeStruct || p.kind == shapeEnum {
+		return typeBaseName(p.swift)
+	}
+	return strings.ToUpper(p.goType[:1]) + p.goType[1:]
 }
 
 // tupleGoType names the generated Go struct for a homogeneous tuple after its
@@ -331,6 +457,8 @@ func planResultShape(s shape) swiftcall.ResultSpec {
 		return swiftcall.ResultSpec{Kind: swiftcall.ResultFloat, Reg: 0, Count: s.words}
 	case s.kind == shapeTuple && s.file == swiftcall.KindFloat:
 		return swiftcall.ResultSpec{Kind: swiftcall.ResultFloat, Reg: 0, Count: s.words}
+	case s.kind == shapeEnum || s.kind == shapeOptional:
+		return swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: s.words}
 	case s.kind == shapeTuple || s.kind == shapeScalar || s.kind == shapeSubword:
 		return swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: s.words}
 	case s.kind == shapeStruct && s.frozen && s.words <= 4:

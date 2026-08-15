@@ -1,6 +1,6 @@
 {
   "module": "swiftfixture",
-  "total": 278,
+  "total": 293,
   "declarations": [
     {
       "index": 0,
@@ -186,14 +186,13 @@
     {
       "index": 33,
       "identity": "swiftfixture..wrapOptionalInt:=Swift.Int64#false-\u003eSwift.Int64?",
-      "verdict": "refused",
-      "reason": "result type \"Swift.Int64?\": type \"Swift.Int64?\" has no measured Go lowering"
+      "verdict": "accepted"
     },
     {
       "index": 34,
       "identity": "swiftfixture..wrapOptionalClass:=swiftfixture.DestroyTracker?#false-\u003eswiftfixture.DestroyTracker?",
       "verdict": "refused",
-      "reason": "parameter 0 has type \"swiftfixture.DestroyTracker?\": type \"swiftfixture.DestroyTracker?\" has no measured Go lowering"
+      "reason": "parameter 0 has type \"swiftfixture.DestroyTracker?\": optional payload swiftfixture.DestroyTracker: type \"swiftfixture.DestroyTracker\" has no measured Go lowering"
     },
     {
       "index": 35,
@@ -210,8 +209,7 @@
     {
       "index": 37,
       "identity": "swiftfixture..processEnum:=swiftfixture.SimpleEnum#false-\u003eswiftfixture.SimpleEnum",
-      "verdict": "refused",
-      "reason": "parameter 0 has type \"swiftfixture.SimpleEnum\": type \"swiftfixture.SimpleEnum\" has no measured Go lowering"
+      "verdict": "accepted"
     },
     {
       "index": 38,
@@ -1463,14 +1461,13 @@
     {
       "index": 258,
       "identity": "swiftfixture..g1mxOptionalInt:=Swift.Int?#false-\u003eSwift.Int?",
-      "verdict": "refused",
-      "reason": "parameter 0 has type \"Swift.Int?\": type \"Swift.Int?\" has no measured Go lowering"
+      "verdict": "accepted"
     },
     {
       "index": 259,
       "identity": "swiftfixture..g1mxOptionalPair:=swiftfixture.AccF2?#false-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "parameter 0 has type \"swiftfixture.AccF2?\": type \"swiftfixture.AccF2?\" has no measured Go lowering"
+      "reason": "parameter 0 has type \"swiftfixture.AccF2?\": optional of swiftfixture.AccF2 has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64 or a one-word frozen struct) are what is measured"
     },
     {
       "index": 260,
@@ -1573,6 +1570,90 @@
       "index": 277,
       "identity": "swiftfixture..b2vxScaleWithBias:=Swift.Double#false:=Swift.SIMD4\u003cSwift.Float\u003e#false-\u003eSwift.SIMD4\u003cSwift.Float\u003e",
       "verdict": "accepted"
+    },
+    {
+      "index": 278,
+      "identity": "swiftfixture..b3axSpareTag:=swiftfixture.SimpleEnum?#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 279,
+      "identity": "swiftfixture..b3axMakeSpare:=Swift.Int#false-\u003eswiftfixture.SimpleEnum?",
+      "verdict": "accepted"
+    },
+    {
+      "index": 280,
+      "identity": "swiftfixture..b3axOptionalBool:=Swift.Bool?#false-\u003eSwift.Bool?",
+      "verdict": "accepted"
+    },
+    {
+      "index": 281,
+      "identity": "swiftfixture..b3axMixOptional:=Swift.Int#false:=Swift.Int64?#false:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 282,
+      "identity": "swiftfixture..b3axBoxOptional:=swiftfixture.AccF1?#false-\u003eswiftfixture.AccF1?",
+      "verdict": "accepted"
+    },
+    {
+      "index": 283,
+      "identity": "swiftfixture..b3axEnumRoundTrip:=swiftfixture.SimpleEnum#false-\u003eswiftfixture.SimpleEnum",
+      "verdict": "accepted"
+    },
+    {
+      "index": 284,
+      "identity": "swiftfixture..B3aResilientChoice",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 285,
+      "identity": "swiftfixture.B3aResilientChoice.==:a=swiftfixture.B3aResilientChoice#false:b=swiftfixture.B3aResilientChoice#false-\u003eSwift.Bool",
+      "verdict": "refused",
+      "reason": "receiver parent is not a resilient struct"
+    },
+    {
+      "index": 286,
+      "identity": "swiftfixture.B3aResilientChoice.hash:into=Swift.Hasher#true",
+      "verdict": "refused",
+      "reason": "receiver parent is not a resilient struct"
+    },
+    {
+      "index": 287,
+      "identity": "swiftfixture.B3aResilientChoice.hashValue.getter",
+      "verdict": "refused",
+      "reason": "property accessor is unresolved or unsupported"
+    },
+    {
+      "index": 288,
+      "identity": "swiftfixture..b3axTakeResilient:=swiftfixture.B3aResilientChoice#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "parameter 0 has type \"swiftfixture.B3aResilientChoice\": enum B3aResilientChoice is not frozen; its cases are not part of its ABI"
+    },
+    {
+      "index": 289,
+      "identity": "swiftfixture..B3aPayload",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 290,
+      "identity": "swiftfixture..b3axTakePayload:=swiftfixture.B3aPayload#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "parameter 0 has type \"swiftfixture.B3aPayload\": enum B3aPayload case value(Swift.Int) carries a payload, whose layout is unmeasured"
+    },
+    {
+      "index": 291,
+      "identity": "swiftfixture..B3aEmpty",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 292,
+      "identity": "swiftfixture..b3axTakeEmpty:=swiftfixture.B3aEmpty#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "parameter 0 has type \"swiftfixture.B3aEmpty\": enum B3aEmpty declares no case the interface printed"
     }
   ],
   "reason_histogram": {
@@ -1588,22 +1669,22 @@
     "initializer is ambiguous or unsupported": 2,
     "key-path: key path parameter; its accessors are local symbols and the value is runtime-built": 1,
     "non-final class property dispatch is unmeasured": 1,
-    "not a function; only functions are bound": 31,
-    "parameter 0 has type \"Swift.Int?\": type \"Swift.Int?\" has no measured Go lowering": 1,
+    "not a function; only functions are bound": 34,
     "parameter 0 has type \"Swift.Set\u003cSwift.Int\u003e\": type \"Swift.Set\u003cSwift.Int\u003e\" has no measured Go lowering": 3,
     "parameter 0 has type \"[Swift.Int : Swift.Int]\": type \"[Swift.Int : Swift.Int]\" has no measured Go lowering": 1,
     "parameter 0 has type \"any swiftfixture.CustomValueProtocol\": type \"any swiftfixture.CustomValueProtocol\" has no measured Go lowering": 1,
     "parameter 0 has type \"any swiftfixture.SwiftwitnessxThree\": type \"any swiftfixture.SwiftwitnessxThree\" has no measured Go lowering": 1,
     "parameter 0 has type \"swiftfixture.AccClass\": type \"swiftfixture.AccClass\" has no measured Go lowering": 2,
-    "parameter 0 has type \"swiftfixture.AccF2?\": type \"swiftfixture.AccF2?\" has no measured Go lowering": 1,
-    "parameter 0 has type \"swiftfixture.DestroyTracker?\": type \"swiftfixture.DestroyTracker?\" has no measured Go lowering": 1,
-    "parameter 0 has type \"swiftfixture.SimpleEnum\": type \"swiftfixture.SimpleEnum\" has no measured Go lowering": 1,
+    "parameter 0 has type \"swiftfixture.AccF2?\": optional of swiftfixture.AccF2 has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64 or a one-word frozen struct) are what is measured": 1,
+    "parameter 0 has type \"swiftfixture.B3aEmpty\": enum B3aEmpty declares no case the interface printed": 1,
+    "parameter 0 has type \"swiftfixture.B3aPayload\": enum B3aPayload case value(Swift.Int) carries a payload, whose layout is unmeasured": 1,
+    "parameter 0 has type \"swiftfixture.B3aResilientChoice\": enum B3aResilientChoice is not frozen; its cases are not part of its ABI": 1,
+    "parameter 0 has type \"swiftfixture.DestroyTracker?\": optional payload swiftfixture.DestroyTracker: type \"swiftfixture.DestroyTracker\" has no measured Go lowering": 1,
     "parameter 0 type PackedSubword cannot be constructed; its initializer is not bound": 1,
-    "property accessor is unresolved or unsupported": 22,
+    "property accessor is unresolved or unsupported": 23,
     "receiver method is ambiguous or unsupported": 2,
     "receiver parent has inheritance or conformance": 20,
-    "receiver parent is not a resilient struct": 24,
-    "result type \"Swift.Int64?\": type \"Swift.Int64?\" has no measured Go lowering": 1,
+    "receiver parent is not a resilient struct": 26,
     "result type \"some swiftfixture.CustomValueProtocol\": type \"some swiftfixture.CustomValueProtocol\" has no measured Go lowering": 1,
     "result type \"swiftfixture.DestroyTracker\": type \"swiftfixture.DestroyTracker\" has no measured Go lowering": 1,
     "result type \"swiftfixture.NonTrivialValue\": type \"swiftfixture.NonTrivialValue\" has no measured Go lowering": 1,

@@ -389,3 +389,53 @@ public func pairs(_ m: Swift.Dictionary<Swift.String, Swift.Int>) -> Swift.Int
 		t.Errorf("%s: not parsed", name)
 	}
 }
+
+// TestParseEnumCases checks that an enum's cases are read off the lines inside
+// its braces, in declaration order, and that a case with an associated value
+// keeps its payload. The order is the ABI order, so a reordering here would be
+// a different calling convention rather than a cosmetic change.
+func TestParseEnumCases(t *testing.T) {
+	const src = `// swift-interface-format-version: 1.0
+@frozen public enum Tri : Swift.Int {
+  case alpha, beta, gamma
+  public init?(rawValue: Swift.Int)
+}
+public enum Choice {
+  case one
+  case pair(Swift.Int, Swift.Int)
+}
+@frozen public enum Empty {
+}
+public struct NotAnEnum {
+  public var a: Swift.Int
+}
+`
+	parsed, err := Parse(strings.NewReader(src), "Fixture")
+	if err != nil {
+		t.Fatalf("Parse: %v", err)
+	}
+	cases := make(map[string][]string)
+	for _, d := range parsed.Decls {
+		if d.Kind == KindEnum {
+			cases[d.Name] = d.Cases
+		}
+	}
+	tests := []struct {
+		name string
+		want []string
+	}{
+		{"Tri", []string{"alpha", "beta", "gamma"}},
+		{"Choice", []string{"one", "pair(Swift.Int, Swift.Int)"}},
+		{"Empty", nil},
+	}
+	for _, tt := range tests {
+		got, ok := cases[tt.name]
+		if !ok {
+			t.Errorf("enum %s was not parsed", tt.name)
+			continue
+		}
+		if strings.Join(got, "|") != strings.Join(tt.want, "|") {
+			t.Errorf("enum %s cases = %v, want %v", tt.name, got, tt.want)
+		}
+	}
+}

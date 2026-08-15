@@ -1101,3 +1101,116 @@ public func b2vxMixVector(_ a: Double, _ v: SIMD4<Float>, _ b: Double) -> Double
 public func b2vxScaleWithBias(_ bias: Double, _ v: SIMD4<Float>) -> SIMD4<Float> {
     return v * Float(bias)
 }
+
+// The b3ax prefix marks declarations roadmap B3a's slice owns: the two enum
+// layouts the Swift ABI uses. A single-payload enum keeps its tag in the
+// payload's spare bits when the payload has them, and in a tag word of its own
+// when it does not, so an implementation that assumes one layout is silently
+// wrong on the other half of these.
+
+// b3axSpareTag takes an optional whose payload is a three-case no-payload
+// enum. The payload occupies one byte and takes only 0, 1 and 2, so .none is
+// the spare value 3 and the whole optional is one word.
+@inline(never)
+public func b3axSpareTag(_ e: SimpleEnum?) -> Int {
+    switch e {
+    case .none: return 100
+    case .some(let v): return v.rawValue
+    }
+}
+
+// b3axMakeSpare returns that same spare-bit optional, so the tag comes back in
+// the low byte of x0 with no second register written.
+@inline(never)
+public func b3axMakeSpare(_ i: Int) -> SimpleEnum? {
+    switch i {
+    case 0: return .alpha
+    case 1: return .beta
+    case 2: return .gamma
+    default: return nil
+    }
+}
+
+// b3axOptionalBool is the other spare-bit payload: a Bool takes 0 and 1 in its
+// byte, so .none is 2.
+@inline(never)
+public func b3axOptionalBool(_ v: Bool?) -> Bool? {
+    guard let v else { return nil }
+    return !v
+}
+
+// b3axMixOptional puts a tag-word optional between two Int arguments. Int64
+// fills its word and has no spare bits, so the value takes x1 and its tag x2,
+// and b lands in x3 rather than x2.
+@inline(never)
+public func b3axMixOptional(_ a: Int, _ v: Int64?, _ b: Int) -> Int {
+    return a * 100 + Int(v ?? 7) * 10 + b
+}
+
+// b3axBoxOptional is an optional wrapping a frozen one-word struct, which is
+// the tag-word layout again: the field in one register and the tag in the
+// next. Returning it makes both halves of the convention observable.
+@inline(never)
+public func b3axBoxOptional(_ v: AccF1?) -> AccF1? {
+    guard let v else { return nil }
+    return AccF1(a: v.a &* 3)
+}
+
+// b3axEnumRoundTrip takes and returns the bare no-payload enum, so the case
+// index travels both ways with no optional wrapping it.
+@inline(never)
+public func b3axEnumRoundTrip(_ e: SimpleEnum) -> SimpleEnum {
+    switch e {
+    case .alpha: return .gamma
+    case .beta: return .alpha
+    case .gamma: return .beta
+    }
+}
+
+// B3aResilientChoice is not frozen, so a later version of this module may add
+// a case and the caller is not entitled to name the tag width. Its parameter
+// is refused under a reason that says so.
+public enum B3aResilientChoice {
+    case one
+    case two
+}
+
+@inline(never)
+public func b3axTakeResilient(_ e: B3aResilientChoice) -> Int {
+    switch e {
+    case .one: return 1
+    case .two: return 2
+    }
+}
+
+// B3aPayload is frozen and carries an associated value, which makes it a
+// single-payload enum other than Optional. Where its tag lives depends on the
+// payload's spare bits, and nothing here measures that for a module enum, so
+// the parameter is refused under a reason that names the payload case.
+@frozen
+public enum B3aPayload {
+    case empty
+    case value(Int)
+}
+
+@inline(never)
+public func b3axTakePayload(_ e: B3aPayload) -> Int {
+    switch e {
+    case .empty: return 0
+    case .value(let v): return v
+    }
+}
+
+// B3aEmpty is frozen and uninhabited: it has no case, so it has no tag to
+// travel as. A parameter of an uninhabited type cannot be supplied, and the
+// generator refuses it by name rather than emitting a binding no caller can
+// use.
+@frozen
+public enum B3aEmpty {
+}
+
+@inline(never)
+public func b3axTakeEmpty(_ e: B3aEmpty) -> Int {
+    switch e {
+    }
+}

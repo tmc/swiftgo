@@ -134,6 +134,24 @@ func emitArg(b *bytes.Buffer, name string, pos int, s shape) {
 		// lane in its own 32 bits.
 		fmt.Fprintf(b, "\targs = append(args, swiftcall.Vector(%s, %s))\n",
 			vectorHalf(name, 0), vectorHalf(name, 2))
+	case shapeEnum:
+		// The tag is the case's declaration index, which is the Go
+		// constant's own value.
+		fmt.Fprintf(b, "\targs = append(args, swiftcall.Int(uintptr(%s)))\n", name)
+	case shapeOptional:
+		if s.spare {
+			// One word: .none is the spare value the payload cannot
+			// take, .some is the payload's own encoding.
+			fmt.Fprintf(b, "\tw%d := uintptr(%d)\n", pos, s.noneTag)
+			fmt.Fprintf(b, "\tif %s.Some {\n\t\tw%d = %s\n\t}\n", name, pos, optionalPayloadWord(s.elems[0], name+".Value"))
+			fmt.Fprintf(b, "\targs = append(args, swiftcall.Int(w%d))\n", pos)
+			return
+		}
+		// Two words: the payload, then a tag word that is 0 for .some
+		// and 1 for .none.
+		fmt.Fprintf(b, "\tpay%d, tag%d := uintptr(0), uintptr(%d)\n", pos, pos, s.noneTag)
+		fmt.Fprintf(b, "\tif %s.Some {\n\t\tpay%d, tag%d = %s, 0\n\t}\n", name, pos, pos, optionalPayloadWord(s.elems[0], name+".Value"))
+		fmt.Fprintf(b, "\targs = append(args, swiftcall.Arg{Lo: pay%d, Hi: tag%d, Kind: swiftcall.KindInt})\n", pos, pos)
 	case shapeStruct:
 		if !s.frozen {
 			fmt.Fprintf(b, "\targs = append(args, swiftcall.Int(uintptr(%s.value.Pointer())))\n", name)
@@ -161,6 +179,19 @@ func emitArg(b *bytes.Buffer, name string, pos int, s shape) {
 		case 4:
 			fmt.Fprintf(b, "\targs = append(args, swiftcall.Arg{Lo: %s, Hi: %s, W3: %s, W4: %s, Kind: swiftcall.KindInt})\n", structWord(s, name, 0), structWord(s, name, 1), structWord(s, name, 2), structWord(s, name, 3))
 		}
+	}
+}
+
+// optionalPayloadWord is the expression for the payload word of a .some,
+// given the Go expression that holds the payload value.
+func optionalPayloadWord(p shape, value string) string {
+	switch {
+	case p.kind == shapeScalar && p.goType == "bool":
+		return "boolWord(" + value + ")"
+	case p.kind == shapeStruct:
+		return fmt.Sprintf("uintptr(%s.%s)", value, exportName(p.fields[0].name))
+	default:
+		return "uintptr(" + value + ")"
 	}
 }
 
@@ -212,6 +243,17 @@ func resultExpr(bind Binding) string {
 			lanes = append(lanes, vectorLaneRead(0, lane))
 		}
 		return s.goType + "{" + strings.Join(lanes, ", ") + "}"
+	case shapeEnum:
+		// The tag is the case index in the low byte of x0. The generated
+		// Go type is a uint8, so the conversion keeps exactly the byte
+		// the callee wrote and a mask would be the same expression
+		// twice.
+		return fmt.Sprintf("%s(result.R1)", s.goType)
+	case shapeOptional:
+		if s.spare {
+			return fmt.Sprintf("%sFromSpare(result.R1)", s.goType)
+		}
+		return fmt.Sprintf("%sFromTag(result.R1, result.R2)", s.goType)
 	case shapeTuple:
 		var fields []string
 		for i, e := range s.elems {
@@ -288,6 +330,19 @@ func (g *Generator) emitValueType(b *bytes.Buffer, s shape, seen map[string]bool
 			}
 		}
 		fmt.Fprintf(b, "func (t %s) String() string { return \"(\" + %s + \")\" }\n\n", s.goType, strings.Join(parts, " + \", \" + "))
+	case s.kind == shapeEnum:
+		if seen[s.goType] {
+			return
+		}
+		seen[s.goType] = true
+		emitEnumValueType(b, s)
+	case s.kind == shapeOptional:
+		g.emitValueType(b, s.elems[0], seen)
+		if seen[s.goType] {
+			return
+		}
+		seen[s.goType] = true
+		g.emitOptionalValueType(b, s)
 	case s.kind == shapeStruct && s.frozen:
 		// A frozen struct's value is built by the caller, so it needs a Go
 		// type. A resilient one is only ever a receiver wrapper, which the
@@ -298,6 +353,89 @@ func (g *Generator) emitValueType(b *bytes.Buffer, s shape, seen map[string]bool
 		seen[s.structName] = true
 		emitStructValueType(b, s.structName, s)
 	}
+}
+
+// emitEnumValueType emits the Go type for a no-payload enum: a byte-wide tag
+// with one constant per case in declaration order, and a String method that
+// reproduces what Swift prints for the case.
+func emitEnumValueType(b *bytes.Buffer, s shape) {
+	fmt.Fprintf(b, "// %s is %s. The value is the case's declaration index, which is the\n", s.goType, s.swift)
+	b.WriteString("// tag Swift passes, not the case's raw value.\n")
+	fmt.Fprintf(b, "type %s uint8\n\nconst (\n", s.goType)
+	for i, c := range s.enumCases {
+		if i == 0 {
+			fmt.Fprintf(b, "\t%s%s %s = iota\n", s.goType, exportName(c), s.goType)
+			continue
+		}
+		fmt.Fprintf(b, "\t%s%s\n", s.goType, exportName(c))
+	}
+	b.WriteString(")\n\n")
+	fmt.Fprintf(b, "func (e %s) String() string {\n\tswitch e {\n", s.goType)
+	for i, c := range s.enumCases {
+		fmt.Fprintf(b, "\tcase %d:\n\t\treturn %q\n", i, c)
+	}
+	fmt.Fprintf(b, "\t}\n\treturn fmt.Sprintf(%q, uint8(e))\n}\n\n", s.goType+"(tag %d)")
+}
+
+// emitOptionalValueType emits the Go type for an optional, its decoder, and a
+// String method that reproduces what Swift prints for the value. Swift spells
+// a wrapped nominal with its module, so the rendering qualifies an enum or
+// struct payload and leaves a standard-library scalar bare.
+func (g *Generator) emitOptionalValueType(b *bytes.Buffer, s shape) {
+	p := s.elems[0]
+	fmt.Fprintf(b, "// %s is %s.\n", s.goType, s.swift)
+	fmt.Fprintf(b, "type %s struct {\n\tValue %s\n\tSome  bool\n}\n\n", s.goType, p.goType)
+
+	inner := "fmt.Sprint(v.Value)"
+	switch p.kind {
+	case shapeEnum:
+		inner = fmt.Sprintf("%q + fmt.Sprint(v.Value)", g.Module+"."+p.enumName+".")
+	case shapeStruct:
+		inner = fmt.Sprintf("%q + fmt.Sprint(v.Value)", g.Module+".")
+	}
+	fmt.Fprintf(b, "func (v %s) String() string {\n\tif !v.Some {\n\t\treturn \"nil\"\n\t}\n\treturn \"Optional(\" + %s + \")\"\n}\n\n", s.goType, inner)
+
+	if s.spare {
+		fmt.Fprintf(b, "// %sFromSpare reads a spare-bit optional: one word whose low byte is\n", s.goType)
+		fmt.Fprintf(b, "// the payload's own tag, with %d — the first value the payload cannot\n", s.noneTag)
+		b.WriteString("// take — standing for .none.\n")
+		fmt.Fprintf(b, "func %sFromSpare(w uintptr) %s {\n\tif w&0xff == %d {\n\t\treturn %s{}\n\t}\n\treturn %s{Value: %s, Some: true}\n}\n\n",
+			s.goType, s.goType, s.noneTag, s.goType, s.goType, spareValueExpr(p))
+		return
+	}
+	fmt.Fprintf(b, "// %sFromTag reads a tag-word optional: the payload fills its word, so\n", s.goType)
+	b.WriteString("// .none cannot be spelled inside it and travels as 1 in a tag word of\n// its own.\n")
+	fmt.Fprintf(b, "func %sFromTag(lo, tag uintptr) %s {\n\tif tag&0xff == %d {\n\t\treturn %s{}\n\t}\n\treturn %s{Value: %s, Some: true}\n}\n\n",
+		s.goType, s.goType, s.noneTag, s.goType, s.goType, tagValueExpr(p))
+}
+
+// spareValueExpr reads a spare-bit optional's payload out of its word.
+func spareValueExpr(p shape) string {
+	if p.kind == shapeScalar && p.goType == "bool" {
+		return "w&1 != 0"
+	}
+	return fmt.Sprintf("%s(w & 0xff)", p.goType)
+}
+
+// tagValueExpr reads a tag-word optional's payload out of its own word.
+func tagValueExpr(p shape) string {
+	if p.kind == shapeStruct {
+		return fmt.Sprintf("%s{%s: %s(lo)}", p.goType, exportName(p.fields[0].name), p.fields[0].goType)
+	}
+	return fmt.Sprintf("%s(lo)", p.goType)
+}
+
+// packageUsesBoolWord reports whether any binding passes an optional Bool,
+// whose payload word the generated code builds through the boolWord helper.
+func packageUsesBoolWord(res *Result) bool {
+	for _, bind := range res.Bound {
+		for _, s := range bind.ParamShapes {
+			if s.kind == shapeOptional && s.elems[0].kind == shapeScalar && s.elems[0].goType == "bool" {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func emitStructValueType(b *bytes.Buffer, goName string, s shape) {
