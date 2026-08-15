@@ -31,29 +31,27 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 	names := paramNames(len(bind.Params))
 
 	fmt.Fprintf(b, "// %s calls %s.%s.\n//\n// Symbol: %s\n", bind.GoName, g.Module, bind.SwiftName, bind.Symbol)
-	fmt.Fprintf(b, "func %s(", bind.GoName)
+	fmt.Fprintf(b, "func (lib *Handle) %s(", bind.GoName)
 	for i, t := range bind.Params {
 		if i > 0 {
 			b.WriteString(", ")
 		}
 		fmt.Fprintf(b, "%s %s", names[i], t)
 	}
-	// A binding that takes an owned value can be handed a closed one, which
-	// is a caller's mistake rather than the generator's, so it returns an
-	// error instead of dereferencing the wrapper.
-	if bindingFallible(bind) {
-		fmt.Fprintf(b, ") (%s, error) {\n", bind.Result)
-		for i, s := range bind.ParamShapes {
-			if s.kind != shapeStruct || s.frozen {
-				continue
-			}
-			fmt.Fprintf(b, "\tif %s == nil || %s.value == nil {\n", names[i], names[i])
-			fmt.Fprintf(b, "\t\tvar zero %s\n", bind.Result)
-			fmt.Fprintf(b, "\t\treturn zero, fmt.Errorf(%q)\n", pkg+": "+bind.GoName+": closed "+s.structName+" value")
-			b.WriteString("\t}\n")
+	// Every binding returns an error: the handle it is called on may be
+	// closed, and a binding that takes an owned value may be handed one
+	// another handle owns. Both are caller mistakes rather than the
+	// generator's, and both are the handle rule, not a wrong lowering.
+	fmt.Fprintf(b, ") (%s, error) {\n", bind.Result)
+	fmt.Fprintf(b, "\tif err := lib.check(); err != nil {\n\t\tvar zero %s\n\t\treturn zero, err\n\t}\n", bind.Result)
+	for i, s := range bind.ParamShapes {
+		if s.kind != shapeStruct || s.frozen {
+			continue
 		}
-	} else {
-		fmt.Fprintf(b, ") %s {\n", bind.Result)
+		fmt.Fprintf(b, "\tif err := %s.check(lib); err != nil {\n", names[i])
+		fmt.Fprintf(b, "\t\tvar zero %s\n", bind.Result)
+		fmt.Fprintf(b, "\t\treturn zero, err\n")
+		b.WriteString("\t}\n")
 	}
 
 	// Every address handed to Swift is pinned for the duration of the call:
@@ -109,13 +107,13 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 		// in registers, so the result registers hold nothing to read.
 		fmt.Fprintf(b, "\tvar buf [%d]uintptr\n", bind.ResultShape.words)
 		b.WriteString("\tpinner.Pin(&buf)\n")
-		fmt.Fprintf(b, "\t_, err := %s.Execute(%s, 0, uintptr(unsafe.Pointer(&buf)), args)\n", planVar(bind.GoName), symbolVar(bind.GoName))
+		fmt.Fprintf(b, "\t_, err := %s.Execute(lib.%s, 0, uintptr(unsafe.Pointer(&buf)), args)\n", planVar(bind.GoName), symbolVar(bind.GoName))
 	} else {
-		fmt.Fprintf(b, "\tresult, err := %s.Execute(%s, 0, 0, args)\n", planVar(bind.GoName), symbolVar(bind.GoName))
+		fmt.Fprintf(b, "\tresult, err := %s.Execute(lib.%s, 0, 0, args)\n", planVar(bind.GoName), symbolVar(bind.GoName))
 	}
 	b.WriteString("\tif err != nil {\n")
 	// swiftcall.Execute rejects a nil target and an out-of-range argument
-	// count. init already refused a nil target, and the count is a constant
+	// count. Open already refused a nil target, and the count is a constant
 	// the generator bounded, so reaching this is a bug in swiftgen rather
 	// than a condition the caller can handle.
 	fmt.Fprintf(b, "\t\tpanic(fmt.Sprintf(%q, err))\n", pkg+": "+bind.GoName+": %v")
@@ -158,7 +156,7 @@ func arrayElementName(e shape) string {
 // so the callee neither retains nor releases it and the storage stays this
 // frame's to free.
 func emitArrayBuild(b *bytes.Buffer, pkg string, bind Binding, name string, i int, s shape) {
-	builder := arrayBuilderVar(s)
+	builder := "lib." + arrayBuilderVar(s)
 	fmt.Fprintf(b, "\t%s, err := %s.Build(len(%s), func(p unsafe.Pointer) {\n", arrayVar(i), builder, name)
 	fmt.Fprintf(b, "\t\tfor i, e := range %s {\n", name)
 	fmt.Fprintf(b, "\t\t\tep := swiftarray.ElementPointer(p, i, %s.Stride())\n", builder)
@@ -369,11 +367,7 @@ func emitReturn(b *bytes.Buffer, pkg string, bind Binding) {
 		emitArrayReturn(b, pkg, bind)
 		return
 	}
-	tail := ""
-	if bindingFallible(bind) {
-		tail = ", nil"
-	}
-	fmt.Fprintf(b, "\treturn %s%s\n", resultExpr(bind), tail)
+	fmt.Fprintf(b, "\treturn %s, nil\n", resultExpr(bind))
 }
 
 // emitStringReturn reads a String result. Unlike every other shape this is
@@ -399,7 +393,7 @@ func emitStringReturn(b *bytes.Buffer, pkg string, bind Binding) {
 // then released, and both steps can report an error.
 func emitArrayReturn(b *bytes.Buffer, pkg string, bind Binding) {
 	s := bind.ResultShape
-	fmt.Fprintf(b, "\tret := %s.Wrap(result.R1)\n", arrayBuilderVar(s))
+	fmt.Fprintf(b, "\tret := lib.%s.Wrap(result.R1)\n", arrayBuilderVar(s))
 	fmt.Fprintf(b, "\tout, err := %s(ret)\n", arrayReaderName(s))
 	b.WriteString("\tif err != nil {\n")
 	fmt.Fprintf(b, "\t\treturn nil, fmt.Errorf(%q, err)\n", pkg+": "+bind.GoName+": result: %w")
@@ -840,22 +834,11 @@ func packageUsesUnsafe(res *Result) bool {
 }
 
 // goClosure renders the Go side of a differential case for one binding and
-// its argument literals.
+// its argument literals. Every binding returns an error under the handle
+// contract, which a differential case cannot express, so every case goes
+// through the binding's verify helper.
 func goClosure(bind Binding, goArgs string) string {
-	if bindingFallible(bind) {
-		return "swiftVerify" + bind.GoName + "(" + goArgs + ")"
-	}
-	return resultRender(bind.ResultShape, bind.GoName+"("+goArgs+")")
-}
-
-// bindingFallible reports whether a binding returns an error alongside its
-// value. Three shapes make it so: a resilient struct parameter, which the
-// caller can hand over closed; a String on either side, whose construction and
-// extraction both go through the Swift standard library; and a Dictionary or
-// Set parameter, which the generated code builds through the standard
-// library's literal initializer.
-func bindingFallible(bind Binding) bool {
-	return bindingHasResilientParam(bind) || bindingUsesString(bind) || bindingUsesHashed(bind) || bindingUsesArray(bind)
+	return "swiftVerify" + bind.GoName + "(" + goArgs + ")"
 }
 
 // bindingUsesHashed reports whether a binding takes a Dictionary or a Set,
@@ -922,7 +905,7 @@ func emitVerifyHelper(b *bytes.Buffer, bind Binding) {
 		fmt.Fprintf(b, "a%d %s", i, f.goType)
 	}
 	b.WriteString(") string {\n")
-	fmt.Fprintf(b, "\tv, err := New%s(", structShape.structName)
+	fmt.Fprintf(b, "\tv, err := lib.New%s(", structShape.structName)
 	for i := range structShape.fields {
 		if i > 0 {
 			b.WriteString(", ")
@@ -930,7 +913,7 @@ func emitVerifyHelper(b *bytes.Buffer, bind Binding) {
 		fmt.Fprintf(b, "a%d", i)
 	}
 	b.WriteString(")\n\tif err != nil { panic(err) }\n")
-	fmt.Fprintf(b, "\tgot, err := %s(v)\n\tif err != nil { panic(err) }\n", bind.GoName)
+	fmt.Fprintf(b, "\tgot, err := lib.%s(v)\n\tif err != nil { panic(err) }\n", bind.GoName)
 	b.WriteString("\tif err := v.Close(); err != nil { panic(err) }\n")
 	b.WriteString("\treturn fmt.Sprint(got)\n}\n\n")
 }
@@ -947,7 +930,7 @@ func emitFallibleVerifyHelper(b *bytes.Buffer, bind Binding) {
 		fmt.Fprintf(b, "a%d %s", i, t)
 	}
 	b.WriteString(") string {\n")
-	fmt.Fprintf(b, "\tgot, err := %s(", bind.GoName)
+	fmt.Fprintf(b, "\tgot, err := lib.%s(", bind.GoName)
 	for i := range bind.Params {
 		if i > 0 {
 			b.WriteString(", ")
@@ -1032,7 +1015,7 @@ func emitArrayBalance(b *bytes.Buffer, bound []Binding) {
 	b.WriteString("\t\t}\n\t}, func(n int) {\n")
 	b.WriteString("\t\t// The control: build the same storage and never release it.\n")
 	b.WriteString("\t\tfor i := 0; i < n; i++ {\n")
-	fmt.Fprintf(b, "\t\t\tif _, err := %s.Build(4, func(p unsafe.Pointer) {}); err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n", arrayBuilderVar(builder))
+	fmt.Fprintf(b, "\t\t\tif _, err := lib.%s.Build(4, func(p unsafe.Pointer) {}); err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n", arrayBuilderVar(builder))
 	b.WriteString("\t\t}\n\t})\n}\n")
 }
 

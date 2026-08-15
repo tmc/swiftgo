@@ -75,7 +75,7 @@ func TestB3cArrayMutationTeeth(t *testing.T) {
 			// Array of Int, whose stride is a word, would never
 			// notice.
 			name: "Float elements written at a word stride",
-			old: `			ep := swiftarray.ElementPointer(p, i, arrayBuilderFloat32.Stride())
+			old: `			ep := swiftarray.ElementPointer(p, i, lib.arrayBuilderFloat32.Stride())
 			*(*float32)(ep) = e`,
 			new: `			ep := swiftarray.ElementPointer(p, i, 8)
 			*(*float32)(ep) = e`,

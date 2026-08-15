@@ -640,8 +640,8 @@ func TestDifferentialCatchesAWrongBinding(t *testing.T) {
 			// Swift returns a Bool in the low byte of x0. Reading
 			// the complement is the mistake this catches.
 			name: "inverted Bool result",
-			old:  "result, err := planSwiftgenxIsPositive.Execute(symSwiftgenxIsPositive, 0, 0, args)",
-			new:  "result, err := planSwiftgenxIsPositive.Execute(symSwiftgenxIsPositive, 0, 0, args)\n\tresult.R1 = ^result.R1",
+			old:  "result, err := planSwiftgenxIsPositive.Execute(lib.symSwiftgenxIsPositive, 0, 0, args)",
+			new:  "result, err := planSwiftgenxIsPositive.Execute(lib.symSwiftgenxIsPositive, 0, 0, args)\n\tresult.R1 = ^result.R1",
 		},
 		{
 			// Delivering an argument to the wrong register is the
@@ -649,20 +649,20 @@ func TestDifferentialCatchesAWrongBinding(t *testing.T) {
 			// swiftgenxAdd weights its arguments, so a swap is a
 			// wrong number rather than the same one.
 			name: "swapped Int arguments",
-			old:  "args = append(args, swiftcall.Int(uintptr(a)))\n\targs = append(args, swiftcall.Int(uintptr(b)))\n\tresult, err := planSwiftgenxAdd.Execute(symSwiftgenxAdd",
-			new:  "args = append(args, swiftcall.Int(uintptr(b)))\n\targs = append(args, swiftcall.Int(uintptr(a)))\n\tresult, err := planSwiftgenxAdd.Execute(symSwiftgenxAdd",
+			old:  "args = append(args, swiftcall.Int(uintptr(a)))\n\targs = append(args, swiftcall.Int(uintptr(b)))\n\tresult, err := planSwiftgenxAdd.Execute(lib.symSwiftgenxAdd",
+			new:  "args = append(args, swiftcall.Int(uintptr(b)))\n\targs = append(args, swiftcall.Int(uintptr(a)))\n\tresult, err := planSwiftgenxAdd.Execute(lib.symSwiftgenxAdd",
 		},
 		{
 			// A Bool argument that never reaches the callee leaves
 			// whatever the register held.
 			name: "dropped Bool argument",
-			old:  "if b {\n\t\targs = append(args, swiftcall.Int(1))\n\t} else {\n\t\targs = append(args, swiftcall.Int(0))\n\t}\n\tresult, err := planSwiftgenxSelect.Execute(symSwiftgenxSelect",
-			new:  "if false {\n\t\targs = append(args, swiftcall.Int(1))\n\t} else {\n\t\targs = append(args, swiftcall.Int(0))\n\t}\n\tresult, err := planSwiftgenxSelect.Execute(symSwiftgenxSelect",
+			old:  "if b {\n\t\targs = append(args, swiftcall.Int(1))\n\t} else {\n\t\targs = append(args, swiftcall.Int(0))\n\t}\n\tresult, err := planSwiftgenxSelect.Execute(lib.symSwiftgenxSelect",
+			new:  "if false {\n\t\targs = append(args, swiftcall.Int(1))\n\t} else {\n\t\targs = append(args, swiftcall.Int(0))\n\t}\n\tresult, err := planSwiftgenxSelect.Execute(lib.symSwiftgenxSelect",
 		},
 		{
 			name: "Double argument in integer register",
-			old:  "args = append(args, swiftcall.Float(math.Float64bits(a)))\n\targs = append(args, swiftcall.Float(math.Float64bits(b)))\n\tresult, err := planReturnDouble.Execute(symReturnDouble",
-			new:  "args = append(args, swiftcall.Int(uintptr(math.Float64bits(a))))\n\targs = append(args, swiftcall.Float(math.Float64bits(b)))\n\tresult, err := planReturnDouble.Execute(symReturnDouble",
+			old:  "args = append(args, swiftcall.Float(math.Float64bits(a)))\n\targs = append(args, swiftcall.Float(math.Float64bits(b)))\n\tresult, err := planReturnDouble.Execute(lib.symReturnDouble",
+			new:  "args = append(args, swiftcall.Int(uintptr(math.Float64bits(a))))\n\targs = append(args, swiftcall.Float(math.Float64bits(b)))\n\tresult, err := planReturnDouble.Execute(lib.symReturnDouble",
 		},
 		{
 			name: "Double result read from integer register",
@@ -671,42 +671,45 @@ func TestDifferentialCatchesAWrongBinding(t *testing.T) {
 		},
 		{
 			name: "ninth Double stack slot",
-			old:  "args = append(args, swiftcall.Float(math.Float64bits(i)))\n\targs = append(args, swiftcall.Float(math.Float64bits(j)))\n\tresult, err := planAbiSumTenDoubles.Execute(symAbiSumTenDoubles",
-			new:  "args = append(args, swiftcall.Float(math.Float64bits(a)))\n\targs = append(args, swiftcall.Float(math.Float64bits(j)))\n\tresult, err := planAbiSumTenDoubles.Execute(symAbiSumTenDoubles",
+			old:  "args = append(args, swiftcall.Float(math.Float64bits(i)))\n\targs = append(args, swiftcall.Float(math.Float64bits(j)))\n\tresult, err := planAbiSumTenDoubles.Execute(lib.symAbiSumTenDoubles",
+			new:  "args = append(args, swiftcall.Float(math.Float64bits(a)))\n\targs = append(args, swiftcall.Float(math.Float64bits(j)))\n\tresult, err := planAbiSumTenDoubles.Execute(lib.symAbiSumTenDoubles",
 		},
 		{
 			name: "tenth Double stack slot",
-			old:  "args = append(args, swiftcall.Float(math.Float64bits(i)))\n\targs = append(args, swiftcall.Float(math.Float64bits(j)))\n\tresult, err := planAbiSumTenDoubles.Execute(symAbiSumTenDoubles",
-			new:  "args = append(args, swiftcall.Float(math.Float64bits(i)))\n\targs = append(args, swiftcall.Float(math.Float64bits(a)))\n\tresult, err := planAbiSumTenDoubles.Execute(symAbiSumTenDoubles",
+			old:  "args = append(args, swiftcall.Float(math.Float64bits(i)))\n\targs = append(args, swiftcall.Float(math.Float64bits(j)))\n\tresult, err := planAbiSumTenDoubles.Execute(lib.symAbiSumTenDoubles",
+			new:  "args = append(args, swiftcall.Float(math.Float64bits(i)))\n\targs = append(args, swiftcall.Float(math.Float64bits(a)))\n\tresult, err := planAbiSumTenDoubles.Execute(lib.symAbiSumTenDoubles",
 		},
 		{
 			name: "receiver self address",
-			old:  "planAccS1Weighted.Execute(symAccS1Weighted, uintptr(v.value.Pointer()), 0, args)",
-			new:  "planAccS1Weighted.Execute(symAccS1Weighted, uintptr(v.value.Pointer())+8, 0, args)",
+			old:  "planAccS1Weighted.Execute(v.lib.symAccS1Weighted, uintptr(v.value.Pointer()), 0, args)",
+			new:  "planAccS1Weighted.Execute(v.lib.symAccS1Weighted, uintptr(v.value.Pointer())+8, 0, args)",
 		},
 		{
 			name: "receiver constructor result pointer",
-			old:  "planAccS1Init.Execute(symAccS1Init, meta.R1, uintptr(value.Pointer()), args)",
-			new:  "planAccS1Init.Execute(symAccS1Init, meta.R1, 0, args)",
+			old:  "planAccS1Init.Execute(lib.symAccS1Init, meta.R1, uintptr(value.Pointer()), args)",
+			new:  "planAccS1Init.Execute(lib.symAccS1Init, meta.R1, 0, args)",
 		},
 		{
+			// The guard is now the handle rule — v.check — rather than a
+			// nil test written at each method, so the anchor is the check
+			// in AccS1.Weighted, held in place by the call that follows it.
 			name: "receiver close guard",
-			old:  "if v == nil || v.value == nil {\n\t\treturn 0, fmt.Errorf(\"AccS1: closed receiver\")\n\t}",
-			new:  "if false {\n\t\treturn 0, fmt.Errorf(\"AccS1: closed receiver\")\n\t}",
+			old:  "if err := v.check(nil); err != nil {\n\t\treturn 0, err\n\t}\n\targs := make([]swiftcall.Arg, 0, 1)\n\targs = append(args, swiftcall.Int(uintptr(a0)))\n\tresult, err := planAccS1Weighted.Execute(",
+			new:  "if err := v.check(nil); err != nil && false {\n\t\treturn 0, err\n\t}\n\targs := make([]swiftcall.Arg, 0, 1)\n\targs = append(args, swiftcall.Int(uintptr(a0)))\n\tresult, err := planAccS1Weighted.Execute(",
 		},
 		{
 			name: "property getter symbol",
-			old:  "planAccComputedVGetter.Execute(symAccComputedVGetter, uintptr(v.value.Pointer()), 0, nil)",
-			new:  "planAccComputedVGetter.Execute(symAccComputedBaseGetter, uintptr(v.value.Pointer()), 0, nil)",
+			old:  "planAccComputedVGetter.Execute(v.lib.symAccComputedVGetter, uintptr(v.value.Pointer()), 0, nil)",
+			new:  "planAccComputedVGetter.Execute(v.lib.symAccComputedBaseGetter, uintptr(v.value.Pointer()), 0, nil)",
 		},
 		{
 			name: "property setter self value",
-			old:  "planAccComputedVSetter.Execute(symAccComputedVSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(uintptr(x))})",
-			new:  "planAccComputedVSetter.Execute(symAccComputedVSetter, uintptr(x), 0, []swiftcall.Arg{swiftcall.Int(uintptr(v.value.Pointer()))})",
+			old:  "planAccComputedVSetter.Execute(v.lib.symAccComputedVSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(uintptr(x))})",
+			new:  "planAccComputedVSetter.Execute(v.lib.symAccComputedVSetter, uintptr(x), 0, []swiftcall.Arg{swiftcall.Int(uintptr(v.value.Pointer()))})",
 		},
 		{
 			name: "class release",
-			old:  "runtimeState.Release(v.object)",
+			old:  "v.lib.runtime.Release(v.object)",
 			new:  "_ = v.object",
 		},
 		// A mutation of the argument count was tried here and survived.
@@ -856,16 +859,16 @@ func TestB2AggregateMutationTeeth(t *testing.T) {
 			// one word reads a five-word value out of the four
 			// result registers and loses the fifth.
 			name: "result register/indirect cutover moved one word",
-			old: "\t_, err := planB2xMakeQuint.Execute(symB2xMakeQuint, 0, uintptr(unsafe.Pointer(&buf)), args)\n" +
+			old: "\t_, err := planB2xMakeQuint.Execute(lib.symB2xMakeQuint, 0, uintptr(unsafe.Pointer(&buf)), args)\n" +
 				"\tif err != nil {\n" +
 				"\t\tpanic(fmt.Sprintf(\"swiftfixture: B2xMakeQuint: %v\", err))\n" +
 				"\t}\n" +
-				"\treturn AccF5{A: int(buf[0]), B: int(buf[1]), C: int(buf[2]), D: int(buf[3]), E: int(buf[4])}",
-			new: "\tresult, err := planB2xMakeQuint.Execute(symB2xMakeQuint, 0, uintptr(unsafe.Pointer(&buf)), args)\n" +
+				"\treturn AccF5{A: int(buf[0]), B: int(buf[1]), C: int(buf[2]), D: int(buf[3]), E: int(buf[4])}, nil",
+			new: "\tresult, err := planB2xMakeQuint.Execute(lib.symB2xMakeQuint, 0, uintptr(unsafe.Pointer(&buf)), args)\n" +
 				"\tif err != nil {\n" +
 				"\t\tpanic(fmt.Sprintf(\"swiftfixture: B2xMakeQuint: %v\", err))\n" +
 				"\t}\n" +
-				"\treturn AccF5{A: int(result.R1), B: int(result.R2), C: int(result.R3), D: int(result.R4), E: 0}",
+				"\treturn AccF5{A: int(result.R1), B: int(result.R2), C: int(result.R3), D: int(result.R4), E: 0}, nil",
 		},
 		{
 			// The Int16 is packed at byte 10 of the stack area, two
@@ -890,8 +893,8 @@ func TestB2AggregateMutationTeeth(t *testing.T) {
 			// part of its ABI. Classifying it by size instead sends
 			// the word the address points at.
 			name: "resilient value classified by size",
-			old:  "\targs = append(args, swiftcall.Int(uintptr(a.value.Pointer())))\n\tresult, err := planSwiftaccxReadS1a.Execute(symSwiftaccxReadS1a",
-			new:  "\targs = append(args, swiftcall.Int(*(*uintptr)(a.value.Pointer())))\n\tresult, err := planSwiftaccxReadS1a.Execute(symSwiftaccxReadS1a",
+			old:  "\targs = append(args, swiftcall.Int(uintptr(a.value.Pointer())))\n\tresult, err := planSwiftaccxReadS1a.Execute(lib.symSwiftaccxReadS1a",
+			new:  "\targs = append(args, swiftcall.Int(*(*uintptr)(a.value.Pointer())))\n\tresult, err := planSwiftaccxReadS1a.Execute(lib.symSwiftaccxReadS1a",
 		},
 	})
 }
@@ -926,9 +929,9 @@ func TestB2vVectorMutationTeeth(t *testing.T) {
 			// does not.
 			name: "vector halves exchanged",
 			old: "\targs = append(args, swiftcall.Vector(uint64(math.Float32bits(b[0]))|uint64(math.Float32bits(b[1]))<<32, uint64(math.Float32bits(b[2]))|uint64(math.Float32bits(b[3]))<<32))\n" +
-				"\tresult, err := planB2vxScaleWithBias.Execute(symB2vxScaleWithBias",
+				"\tresult, err := planB2vxScaleWithBias.Execute(lib.symB2vxScaleWithBias",
 			new: "\targs = append(args, swiftcall.Vector(uint64(math.Float32bits(b[2]))|uint64(math.Float32bits(b[3]))<<32, uint64(math.Float32bits(b[0]))|uint64(math.Float32bits(b[1]))<<32))\n" +
-				"\tresult, err := planB2vxScaleWithBias.Execute(symB2vxScaleWithBias",
+				"\tresult, err := planB2vxScaleWithBias.Execute(lib.symB2vxScaleWithBias",
 		},
 		{
 			// Classifying the value by its size makes it two 8-byte
@@ -951,25 +954,25 @@ var planG1mxPairSumPair`,
 var planG1mxPairSumPair`,
 			then: &mutation{
 				old: "\targs = append(args, swiftcall.Vector(uint64(math.Float32bits(a[0]))|uint64(math.Float32bits(a[1]))<<32, uint64(math.Float32bits(a[2]))|uint64(math.Float32bits(a[3]))<<32))\n" +
-					"\tresult, err := planG1mxScaleVector.Execute(symG1mxScaleVector",
+					"\tresult, err := planG1mxScaleVector.Execute(lib.symG1mxScaleVector",
 				new: "\targs = append(args, swiftcall.Arg{Lo: uintptr(uint64(math.Float32bits(a[0]))|uint64(math.Float32bits(a[1]))<<32), Hi: uintptr(uint64(math.Float32bits(a[2]))|uint64(math.Float32bits(a[3]))<<32), Kind: swiftcall.KindFloat})\n" +
-					"\tresult, err := planG1mxScaleVector.Execute(symG1mxScaleVector",
+					"\tresult, err := planG1mxScaleVector.Execute(lib.symG1mxScaleVector",
 			},
 		},
 		{
 			// The whole register is the result. Reading only its low
 			// half leaves lanes 2 and 3 as a copy of lanes 0 and 1.
 			name: "vector result read from the low half only",
-			old: "\tresult, err := planG1mxScaleVector.Execute(symG1mxScaleVector, 0, 0, args)\n" +
+			old: "\tresult, err := planG1mxScaleVector.Execute(lib.symG1mxScaleVector, 0, 0, args)\n" +
 				"\tif err != nil {\n" +
 				"\t\tpanic(fmt.Sprintf(\"swiftfixture: G1mxScaleVector: %v\", err))\n" +
 				"\t}\n" +
-				"\treturn [4]float32{math.Float32frombits(uint32(result.F[0][0])), math.Float32frombits(uint32(uint64(result.F[0][0]) >> 32)), math.Float32frombits(uint32(result.F[0][1])), math.Float32frombits(uint32(uint64(result.F[0][1]) >> 32))}",
-			new: "\tresult, err := planG1mxScaleVector.Execute(symG1mxScaleVector, 0, 0, args)\n" +
+				"\treturn [4]float32{math.Float32frombits(uint32(result.F[0][0])), math.Float32frombits(uint32(uint64(result.F[0][0]) >> 32)), math.Float32frombits(uint32(result.F[0][1])), math.Float32frombits(uint32(uint64(result.F[0][1]) >> 32))}, nil",
+			new: "\tresult, err := planG1mxScaleVector.Execute(lib.symG1mxScaleVector, 0, 0, args)\n" +
 				"\tif err != nil {\n" +
 				"\t\tpanic(fmt.Sprintf(\"swiftfixture: G1mxScaleVector: %v\", err))\n" +
 				"\t}\n" +
-				"\treturn [4]float32{math.Float32frombits(uint32(result.F[0][0])), math.Float32frombits(uint32(uint64(result.F[0][0]) >> 32)), math.Float32frombits(uint32(result.F[0][0])), math.Float32frombits(uint32(uint64(result.F[0][0]) >> 32))}",
+				"\treturn [4]float32{math.Float32frombits(uint32(result.F[0][0])), math.Float32frombits(uint32(uint64(result.F[0][0]) >> 32)), math.Float32frombits(uint32(result.F[0][0])), math.Float32frombits(uint32(uint64(result.F[0][0]) >> 32))}, nil",
 		},
 	})
 }

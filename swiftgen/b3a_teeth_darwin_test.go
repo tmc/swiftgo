@@ -20,8 +20,8 @@ func TestB3aEnumMutationTeeth(t *testing.T) {
 			// x0. Reading x1 reads a register the callee never
 			// wrote.
 			name: "spare-bit tag read from the second result register",
-			old:  "\treturn OptionalSimpleEnumFromSpare(result.R1)\n",
-			new:  "\treturn OptionalSimpleEnumFromSpare(result.R2)\n",
+			old:  "\treturn OptionalSimpleEnumFromSpare(result.R1), nil\n",
+			new:  "\treturn OptionalSimpleEnumFromSpare(result.R2), nil\n",
 		},
 		{
 			// .none is the spare value 3, which is the first value
@@ -76,16 +76,16 @@ func TestB3aEnumMutationTeeth(t *testing.T) {
 			// x0 makes every .some look like whatever its own field
 			// value says.
 			name: "struct optional tag read from the payload register",
-			old:  "\treturn OptionalAccF1FromTag(result.R1, result.R2)\n",
-			new:  "\treturn OptionalAccF1FromTag(result.R1, result.R1)\n",
+			old:  "\treturn OptionalAccF1FromTag(result.R1, result.R2), nil\n",
+			new:  "\treturn OptionalAccF1FromTag(result.R1, result.R1), nil\n",
 		},
 		{
 			// The bare enum's tag is the case's declaration index.
 			// Offsetting it by one is the mistake an implementation
 			// that passed the raw value would make in miniature.
 			name: "bare enum tag offset by one",
-			old:  "\treturn SimpleEnum(result.R1)\n",
-			new:  "\treturn SimpleEnum(result.R1 + 1)\n",
+			old:  "\treturn SimpleEnum(result.R1), nil\n",
+			new:  "\treturn SimpleEnum(result.R1 + 1), nil\n",
 		},
 	})
 }

@@ -8,6 +8,7 @@ import (
 	"runtime"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"unsafe"
 
 	"github.com/tmc/swiftgo/internal/dl"
@@ -52,8 +53,17 @@ func openLibrary(path string) (*Runtime, error) {
 		dl.Dlclose(lib)
 		return nil, err
 	}
+	opens.Add(1)
 	return rt, nil
 }
+
+// opens counts the runtimes this process has opened.
+var opens atomic.Int64
+
+// OpenCount reports how many times the Swift runtime has been opened in this
+// process. It exists for the assertion a generated package makes about
+// itself: that importing it does no runtime work.
+func OpenCount() int64 { return opens.Load() }
 
 // Close releases the runtime's dylib along with every dylib opened by
 // [Runtime.Load]. Types and Protocols obtained from it must not be used

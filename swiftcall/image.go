@@ -1,10 +1,37 @@
 package swiftcall
 
 import (
+	"errors"
 	"fmt"
+	"sync/atomic"
 
 	"github.com/tmc/swiftgo/internal/dl"
 )
+
+// The errors a generated package's handle contract reports. They are named
+// here rather than in each generated package so that a caller can test for
+// them across packages, and so that a generated call site cannot invent a
+// spelling of its own.
+var (
+	// ErrClosed is reported by an operation whose handle has been closed,
+	// and by an operation on a value whose owning handle has been closed.
+	ErrClosed = errors.New("handle closed")
+
+	// ErrForeignHandle is reported when a value created by one handle is
+	// passed to another.
+	ErrForeignHandle = errors.New("value belongs to another handle")
+)
+
+// opens counts the images this process has opened.
+var opens atomic.Int64
+
+// OpenCount reports how many times [Open] has been called in this process.
+//
+// It exists for one assertion a generated package makes about itself: that
+// importing it opens nothing. A test reads the count before opening a handle,
+// and a non-zero reading is init-time loading, which the handle contract
+// forbids.
+func OpenCount() int64 { return opens.Load() }
 
 // An Image is a loaded dynamic library that symbols are resolved against.
 //
@@ -29,6 +56,7 @@ func Open(path string) (*Image, error) {
 	if err != nil {
 		return nil, fmt.Errorf("open image: %w", err)
 	}
+	opens.Add(1)
 	return &Image{handle: h}, nil
 }
 

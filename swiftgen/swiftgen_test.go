@@ -244,10 +244,10 @@ func TestUnresolvedSymbolIsRefused(t *testing.T) {
 		t.Fatalf("bound %+v; want only present", res.Bound)
 	}
 	src := string(res.Files["mp.go"])
-	if strings.Contains(src, "func Absent(") {
+	if strings.Contains(src, "func (lib *Handle) Absent(") {
 		t.Errorf("generated a call for an unresolvable symbol:\n%s", src)
 	}
-	if !strings.Contains(src, "func Present(") {
+	if !strings.Contains(src, "func (lib *Handle) Present(") {
 		t.Errorf("did not generate a call for a resolvable symbol:\n%s", src)
 	}
 }
