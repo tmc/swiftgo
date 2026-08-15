@@ -5,11 +5,41 @@ import (
 	"testing"
 )
 
-// TestCorpus classifies declarations copied verbatim out of the .swiftinterface
-// files shipped in the command line tools SDK, under
-// /Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk/usr/lib/swift, plus
-// the Testing framework's own module interface. Every input below is a real
-// line from one of those files with nothing but leading indentation removed.
+// TestCorpus classifies declarations against the .swiftinterface files shipped
+// in the command line tools SDK, under
+// /Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk.
+//
+// The table is mixed, and each entry says which kind it is. Most inputs are
+// copied verbatim out of a shipping interface, with nothing but leading
+// indentation removed; those carry a real module name and no mark. The
+// fourteen entries marked synthesized are written here rather than quoted,
+// each cut down to the one shape whose classification it states:
+//
+//	objcFunc, objcVar, keyPathParam, keyPathResult — module "F"
+//	rethrowsIsRefused, storedProperty, addressorAccessors,
+//	coroutineAccessors, getSetAccessors — module "Swift"
+//	mutatingIsRefused, staticIsRefused, keywordInsideNameIsNotAFlag —
+//	module "System"
+//	arrayOfStringParam — module "NaturalLanguage"
+//	arrayOfArrayParam — module "Corpus"
+//
+// A synthesized entry's module names the interface whose declarations it is
+// written to resemble, not a file the line was found in; "Corpus" names no
+// interface at all. Every one of them encodes a refusal or an over-refusal
+// nothing else in the table covers, so none may be dropped: deleting one
+// deletes the only statement of what Classify must do with that shape.
+// Whether the SDK prints a verbatim line of the same shape has not been
+// measured for these fourteen; a later pass may replace one with such a line,
+// but may not remove the case.
+//
+// The verbatim claim was measured over all 888 .swiftinterface files in the
+// SDK, matching each input as a fixed string with leading indentation stripped:
+//
+//	grep -rlF -- "<input>" $(find $SDK -name '*.swiftinterface')
+//
+// The three accessor entries are marked because their braces hold an assembled
+// accessor set. coroutineAccessors and getSetAccessors quote a real declaration
+// line, and no interface prints that line above those accessors.
 //
 // The gate is the refusals. A declaration this project cannot reach must not
 // parse into something Classify calls bindable: a String, an Array or a
@@ -19,9 +49,14 @@ import (
 func TestCorpus(t *testing.T) {
 	tests := []struct {
 		name string
-		// module names the .swiftinterface the line came from.
+		// module names the .swiftinterface the line came from,
+		// or, when synthesized is set, the one it imitates.
 		module string
 		input  string
+		// synthesized is true where input is not verbatim SDK
+		// text. The header names every such case and why it
+		// cannot be quoted.
+		synthesized bool
 		// wantDecl is false where the line declares nothing Parse
 		// records. It must never be a line Parse turns into a
 		// bindable declaration.
@@ -101,18 +136,20 @@ func TestCorpus(t *testing.T) {
 		// @objc members. The ObjC entry point is a local symbol reached
 		// by selector, with self in x0 rather than x20.
 		{
-			name:     "objcFunc",
-			module:   "F",
-			input:    "@objc public func objcPing(_ x: Swift.Int) -> Swift.Int",
-			wantDecl: true,
-			want:     VerdictObjCEntry,
+			name:        "objcFunc",
+			module:      "F",
+			input:       "@objc public func objcPing(_ x: Swift.Int) -> Swift.Int",
+			synthesized: true,
+			wantDecl:    true,
+			want:        VerdictObjCEntry,
 		},
 		{
-			name:     "objcVar",
-			module:   "F",
-			input:    "@objc public var objcCount: Swift.Int {",
-			wantDecl: true,
-			want:     VerdictObjCEntry,
+			name:        "objcVar",
+			module:      "F",
+			input:       "@objc public var objcCount: Swift.Int {",
+			synthesized: true,
+			wantDecl:    true,
+			want:        VerdictObjCEntry,
 		},
 		{
 			// The @objc check runs after the attribute loop, so a
@@ -139,18 +176,20 @@ func TestCorpus(t *testing.T) {
 		// Key paths. The value is runtime-built and its accessors are
 		// local symbols, so neither direction of the boundary works.
 		{
-			name:     "keyPathParam",
-			module:   "F",
-			input:    "public func get(_ kp: Swift.KeyPath<F.Pt, Swift.Int>) -> Swift.Int",
-			wantDecl: true,
-			want:     VerdictKeyPath,
+			name:        "keyPathParam",
+			module:      "F",
+			input:       "public func get(_ kp: Swift.KeyPath<F.Pt, Swift.Int>) -> Swift.Int",
+			synthesized: true,
+			wantDecl:    true,
+			want:        VerdictKeyPath,
 		},
 		{
-			name:     "keyPathResult",
-			module:   "F",
-			input:    "public func path() -> Swift.KeyPath<F.Pt, Swift.Int>",
-			wantDecl: true,
-			want:     VerdictKeyPath,
+			name:        "keyPathResult",
+			module:      "F",
+			input:       "public func path() -> Swift.KeyPath<F.Pt, Swift.Int>",
+			synthesized: true,
+			wantDecl:    true,
+			want:        VerdictKeyPath,
 		},
 		{
 			// AnyKeyPath, PartialKeyPath, WritableKeyPath and
@@ -187,36 +226,40 @@ func TestCorpus(t *testing.T) {
 		{
 			// rethrows is throwing for this purpose: it throws when
 			// its argument does, so the error register is live.
-			name:     "rethrowsIsRefused",
-			module:   "Swift",
-			input:    "public func withLock(_ body: () -> Swift.Int) rethrows -> Swift.Int",
-			wantDecl: true,
-			want:     VerdictThrowsUnmeasured,
+			name:        "rethrowsIsRefused",
+			module:      "Swift",
+			input:       "public func withLock(_ body: () -> Swift.Int) rethrows -> Swift.Int",
+			synthesized: true,
+			wantDecl:    true,
+			want:        VerdictThrowsUnmeasured,
 		},
 		{
-			name:     "mutatingIsRefused",
-			module:   "System",
-			input:    "public mutating func removeLast() -> Swift.Int",
-			wantDecl: true,
-			want:     VerdictMutatingSelf,
+			name:        "mutatingIsRefused",
+			module:      "System",
+			input:       "public mutating func removeLast() -> Swift.Int",
+			synthesized: true,
+			wantDecl:    true,
+			want:        VerdictMutatingSelf,
 		},
 		{
-			name:     "staticIsRefused",
-			module:   "System",
-			input:    "public static func makeDefault() -> Swift.Int",
-			wantDecl: true,
-			want:     VerdictMetatypeSelf,
+			name:        "staticIsRefused",
+			module:      "System",
+			input:       "public static func makeDefault() -> Swift.Int",
+			synthesized: true,
+			wantDecl:    true,
+			want:        VerdictMetatypeSelf,
 		},
 		{
 			// The flags refuse, so a false positive withholds a
 			// binding silently. A declaration named for one of the
 			// keywords must not trip it: Contains would have read
 			// "staticSize" as static.
-			name:     "keywordInsideNameIsNotAFlag",
-			module:   "System",
-			input:    "public func staticSize(rethrowsCount x: Swift.Int) -> Swift.Int",
-			wantDecl: true,
-			want:     VerdictDirect,
+			name:        "keywordInsideNameIsNotAFlag",
+			module:      "System",
+			input:       "public func staticSize(rethrowsCount x: Swift.Int) -> Swift.Int",
+			synthesized: true,
+			wantDecl:    true,
+			want:        VerdictDirect,
 		},
 
 		// Admitted: a bare String. It travels in two integer words,
@@ -264,18 +307,20 @@ func TestCorpus(t *testing.T) {
 			// An Array of a measured element is admitted, so each
 			// element type that is not measured must be refused for
 			// what the element is rather than for being an Array.
-			name:     "arrayOfStringParam",
-			module:   "NaturalLanguage",
-			input:    "public func tagHypotheses(_ tokens: [Swift.String]) -> Swift.Int",
-			wantDecl: true,
-			want:     VerdictUnmeasured,
+			name:        "arrayOfStringParam",
+			module:      "NaturalLanguage",
+			input:       "public func tagHypotheses(_ tokens: [Swift.String]) -> Swift.Int",
+			synthesized: true,
+			wantDecl:    true,
+			want:        VerdictUnmeasured,
 		},
 		{
-			name:     "arrayOfArrayParam",
-			module:   "Corpus",
-			input:    "public func flatten(_ rows: [[Swift.Int]]) -> Swift.Int",
-			wantDecl: true,
-			want:     VerdictUnmeasured,
+			name:        "arrayOfArrayParam",
+			module:      "Corpus",
+			input:       "public func flatten(_ rows: [[Swift.Int]]) -> Swift.Int",
+			synthesized: true,
+			wantDecl:    true,
+			want:        VerdictUnmeasured,
 		},
 
 		// Refused: variadic. Swift builds an Array at the call site;
@@ -322,8 +367,9 @@ func TestCorpus(t *testing.T) {
     _read
     _modify
   }`,
-			wantDecl: true,
-			want:     VerdictAccessorCoroutine,
+			synthesized: true,
+			wantDecl:    true,
+			want:        VerdictAccessorCoroutine,
 		},
 		{
 			name:   "addressorAccessors",
@@ -336,8 +382,9 @@ func TestCorpus(t *testing.T) {
       return _mutableAddress
     }
   }`,
-			wantDecl: true,
-			want:     VerdictAccessorAddressor,
+			synthesized: true,
+			wantDecl:    true,
+			want:        VerdictAccessorAddressor,
 		},
 		{
 			name:   "getSetAccessors",
@@ -346,18 +393,20 @@ func TestCorpus(t *testing.T) {
     get
     set
   }`,
-			wantDecl: true,
-			want:     VerdictUnmeasured,
+			synthesized: true,
+			wantDecl:    true,
+			want:        VerdictUnmeasured,
 		},
 		{
 			// A bare stored property. Under library evolution it
 			// exports the same getter, setter and modify set as a
 			// computed one, so it is refused for the same reason.
-			name:     "storedProperty",
-			module:   "Swift",
-			input:    "public var stored: Swift.Int",
-			wantDecl: true,
-			want:     VerdictUnmeasured,
+			name:        "storedProperty",
+			module:      "Swift",
+			input:       "public var stored: Swift.Int",
+			synthesized: true,
+			wantDecl:    true,
+			want:        VerdictUnmeasured,
 		},
 
 		// Refused: async. Direct entry needs the task context in x22
@@ -446,6 +495,20 @@ func TestCorpus(t *testing.T) {
 			input:    "// swift-interface-format-version: 1.0",
 			wantDecl: false,
 		},
+	}
+
+	// The header names every synthesized case. A new one added without
+	// naming it there turns this red.
+	const wantSynthesized = 14
+	got := 0
+	for _, tt := range tests {
+		if tt.synthesized {
+			got++
+		}
+	}
+	if got != wantSynthesized {
+		t.Errorf("%d synthesized cases, want %d; the header must name each one",
+			got, wantSynthesized)
 	}
 
 	for _, tt := range tests {
@@ -750,7 +813,9 @@ func isBindable(v Verdict) bool {
 // a future verdict added to Classify cannot quietly satisfy the table by
 // renaming a refusal into a bindable one.
 func TestCorpusNoUnreachableShapeIsBindable(t *testing.T) {
-	// Real lines, one per refused shape.
+	// One line per refused shape. Eleven are verbatim SDK lines; the
+	// last three and flatten are synthesized, for the reasons the
+	// TestCorpus header gives.
 	const src = `public func argumentCount(forFunction function: Swift.String? = nil) -> Swift.Int
 @nonobjc public func predictedLabelHypotheses(forTokens tokens: [Swift.String], maximumCount maxCount: Swift.Int) -> [[Swift.String : Swift.Double]]
 public func appendTaggedBuffers(_ taggedBuffers: [CoreMedia.CMTaggedBuffer], withPresentationTime: CoreMedia.CMTime) -> Swift.Bool
