@@ -124,6 +124,23 @@ func (s *symbol) appendLabels(params, labels []string) error {
 	return nil
 }
 
+// VariadicElement returns the element spelling of a variadic parameter, T...,
+// and whether the spelling is one. The ellipsis is a parameter's property
+// rather than a type's: there is no type "Int...", so a caller that holds a
+// parameter spelling asks here before treating it as a type.
+func VariadicElement(param string) (string, bool) {
+	s := strings.TrimSpace(param)
+	elem, ok := strings.CutSuffix(s, "...")
+	if !ok {
+		return "", false
+	}
+	elem = strings.TrimSpace(elem)
+	if elem == "" {
+		return "", false
+	}
+	return elem, true
+}
+
 // appendSignature writes the result and the parameter list.
 //
 // The order is result first, then parameters, which is the reverse of how a
@@ -143,9 +160,23 @@ func (s *symbol) appendSignature(result string, params, labels []string) error {
 		s.raw("y")
 		return nil
 	}
+	variadic := false
 	for i, p := range params {
+		elem, isVariadic := VariadicElement(p)
+		if isVariadic {
+			// A Swift variadic is not a C variadic. The callee takes
+			// one Array, and the mangling says so with the element
+			// type followed by d, the tuple element's variadic
+			// marker. Measured against the compiler: (_ xs: Int...)
+			// is S2id_t, where [Int] would be ySaySiG.
+			variadic = true
+			p = elem
+		}
 		if err := s.appendTypeSpelling(p); err != nil {
 			return fmt.Errorf("parameter %q: %w", p, err)
+		}
+		if isVariadic {
+			s.raw("d")
 		}
 		if i == 0 && len(params) > 1 {
 			s.raw("_")
@@ -155,7 +186,10 @@ func (s *symbol) appendSignature(result string, params, labels []string) error {
 		// A lone parameter is bare only when its label is the wildcard.
 		// Give it a name and it becomes a one-element tuple: oneInt(_:)
 		// measures as yS2i, while oneLabelOnly(value:) is 5valueS2i_t.
-		if !labelsAllWildcard(labels) {
+		// A variadic parameter is a one-element tuple whatever its label
+		// is, because the marker it carries is a tuple element's:
+		// variadicInts(_:) measures as yS2id_t.
+		if !labelsAllWildcard(labels) || variadic {
 			s.raw("_t")
 		}
 		return nil

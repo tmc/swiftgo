@@ -43,9 +43,10 @@ pattern, by measurement.
                                                     and built through the
                                                     stdlib's array-literal
                                                     intrinsic; see question 2
-    variadics                 yes       unmeasured  an Array can be built, but
-                                                    no call has passed one to a
-                                                    variadic declaration
+    variadics                 yes       yes         B3e: the callee takes the
+                                                    Array Swift builds at the
+                                                    call site, so the Array
+                                                    path calls it
     async                     yes       no, in v1   direct entry needs the task
                               blocking              context in x22 and an
                                                     executor
@@ -108,13 +109,14 @@ R3, Array construction without an adapter. As R2, for a variadic or
 Array-taking declaration. The Array-taking half has run and passed: see
 question 2 below. `swiftarray.Allocator` builds an Array from Go and Swift
 functions read their own count and elements out of it, so no shim is needed.
-The variadic half has not: nothing has yet passed such an Array to a variadic
-declaration.
+The variadic half has run and passed as well, in B3e: generated bindings hand
+the Array they build to `variadicSum`, `b3exFoldVariadic`, `b3exFoldLabelled`,
+`b3exMixVariadic` and `b3exEchoVariadic`, and the generated differential agrees
+with Swift calling the same declarations with loose elements.
 
-Until R2 and the variadic half of R3 run, generated bindings refuse String,
-Array and variadic parameters as unmeasured, naming this document. For Array
-that refusal is now a policy choice rather than a gap; see stdlib-types.md
-section 3.
+R3 is closed in both halves. A variadic of an element an Array buffer can hold
+is bound; every other variadic is refused by naming its element, which is the
+same refusal the Array of that element gets. See b3e-variadic-2026-08-15.md.
 
 ## 6. Open questions
 

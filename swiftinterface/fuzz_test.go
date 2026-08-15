@@ -210,6 +210,17 @@ func FuzzClassify(f *testing.F) {
 // element spelling. Anything carrying further punctuation, from [K : [V]] to
 // the unbalanced [(], is left to unmeasuredStdlibType, which reads nesting.
 func namesUnmeasured(typ string) string {
+	if elem, ok := strings.CutSuffix(strings.TrimSpace(typ), "..."); ok {
+		// Swift passes a variadic as an Array, so the question the
+		// oracle asks is the element's. Only the four element
+		// spellings measured inside a buffer are let through, spelled
+		// out here rather than derived, so that agreeing with
+		// unmeasuredStdlibType stays evidence.
+		if measuredArrayElement(elem) {
+			return ""
+		}
+		return "a variadic parameter"
+	}
 	if strings.Contains(typ, "...") {
 		return "a variadic parameter"
 	}
@@ -240,12 +251,24 @@ func namesUnmeasured(typ string) string {
 			break
 		}
 		inner := typ[i+1 : i+j]
-		if inner != "" && !strings.ContainsAny(inner, ":[]()<>,") {
+		if inner != "" && !strings.ContainsAny(inner, ":[]()<>,") && !measuredArrayElement(inner) {
 			return "Array sugar"
 		}
 		typ = typ[i+j+1:]
 	}
 	return ""
+}
+
+// measuredArrayElement reports whether a spelling is one of the four element
+// types measured inside an Array buffer. Written out rather than derived from
+// the classifier, for the reason namesUnmeasured is.
+func measuredArrayElement(elem string) bool {
+	switch strings.TrimSpace(elem) {
+	case "Int", "Swift.Int", "Int64", "Swift.Int64",
+		"Double", "Swift.Double", "Float", "Swift.Float":
+		return true
+	}
+	return false
 }
 
 // TestNestedArraySugarIsRefused pins two spellings FuzzClassify found, both
@@ -287,7 +310,14 @@ func TestNamesUnmeasured(t *testing.T) {
 	}{
 		{"Swift.String?", "String"},
 		{"Swift.Array<Swift.Int>", "Array"},
-		{"[Swift.Int]", "Array sugar"},
+		// An Array of a measured element is bindable since B3c and a
+		// variadic of one since B3e, so the oracle must not name
+		// either; an unmeasured element in the same position must
+		// still be named.
+		{"[Swift.Int]", ""},
+		{"[Swift.UInt8]", "Array sugar"},
+		{"Swift.Int...", ""},
+		{"Swift.Double...", ""},
 		{"[[Swift.String : Swift.Double]]", "String"},
 		{"Swift.UInt8...", "a variadic parameter"},
 

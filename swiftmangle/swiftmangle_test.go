@@ -1,6 +1,7 @@
 package swiftmangle
 
 import (
+	"strings"
 	"testing"
 )
 
@@ -160,4 +161,43 @@ func TestDemangleDropsNominalKind(t *testing.T) {
 		t.Fatalf("demangler now distinguishes nominal kind: %q vs %q", a, b)
 	}
 	t.Logf("both demangle to %q", a)
+}
+
+// TestMangleVariadicIsNotArray pins the difference the B3e slice turns on. A
+// Swift variadic parameter and an Array parameter of the same element have the
+// same calling convention — the callee takes one Array — and different symbols.
+// A binding that mangled one as the other would resolve to nothing, or, worse,
+// to another declaration.
+func TestMangleVariadicIsNotArray(t *testing.T) {
+	variadic, err := MangleFunc(Func{Module: "mp", Name: "f",
+		Params: []string{"Swift.Int..."}, Result: "Swift.Int"})
+	if err != nil {
+		t.Fatalf("variadic: %v", err)
+	}
+	array, err := MangleFunc(Func{Module: "mp", Name: "f",
+		Params: []string{"[Swift.Int]"}, Result: "Swift.Int"})
+	if err != nil {
+		t.Fatalf("array: %v", err)
+	}
+	if variadic == array {
+		t.Fatalf("Int... and [Int] mangle alike as %q", variadic)
+	}
+	if want := "$s2mp1fyS2id_tF"; variadic != want {
+		t.Errorf("variadic = %q, want %q", variadic, want)
+	}
+	if want := "$s2mp1fySiSaySiGF"; array != want {
+		t.Errorf("array = %q, want %q", array, want)
+	}
+}
+
+// TestMangleVariadicElementIsChecked requires an element the type encoder
+// cannot write to be an error rather than a symbol. UInt8 is such an element
+// today, which is why the CoreMIDI variadic stays refused; see the B3e brief.
+func TestMangleVariadicElementIsChecked(t *testing.T) {
+	if got, err := MangleFunc(Func{Module: "mp", Name: "f",
+		Params: []string{"Swift.UInt8..."}, Result: "Swift.Int"}); err == nil {
+		t.Fatalf("MangleFunc = %q, want an error naming the element", got)
+	} else if !strings.Contains(err.Error(), "Swift.UInt8") {
+		t.Errorf("error %q does not name the element", err)
+	}
 }

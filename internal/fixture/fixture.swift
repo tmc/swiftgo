@@ -1538,3 +1538,59 @@ public func b3dxEchoPairs(_ d: [String: Int]) -> [String: Int] {
 public func b3dxEchoSet(_ s: Set<Int>) -> Set<Int> {
     return s
 }
+
+// B3e. A Swift variadic is not a C variadic. Swift builds an Array at the call
+// site and the callee takes that one Array, so these declarations are lowered
+// through the Array path and differ from an Array parameter only in their
+// mangled name and in how a Swift call site spells the argument.
+//
+// The fold is order-sensitive on purpose: a sum would agree with itself when
+// the elements arrive reversed, and reversing them is one of the mutations the
+// teeth apply.
+@inline(never)
+public func b3exFoldVariadic(_ xs: Int...) -> Int {
+    var t = 17
+    for x in xs { t = t &* 1000003 &+ x }
+    return t
+}
+
+// b3exFoldLabelled is the same shape with a label, because a labelled variadic
+// mangles differently — the parameter becomes a named tuple element — and a
+// call site spells it f(values: 1, 2, 3).
+@inline(never)
+public func b3exFoldLabelled(values xs: Double...) -> Double {
+    var t = 1.5
+    for x in xs { t = t * 3.0 + x }
+    return t
+}
+
+// b3exMixVariadic puts a variadic between two scalars, so that a variadic
+// counted as anything other than one register moves the arguments after it.
+@inline(never)
+public func b3exMixVariadic(_ a: Int, _ xs: Int..., tail b: Int) -> Int {
+    var t = a &* 1000 &+ b
+    for x in xs { t = t &* 7 &+ x }
+    return t
+}
+
+// b3exEchoVariadic returns the Array Swift built, so the result path is
+// exercised for a variadic too: what comes back is an ordinary [Int] at +1.
+@inline(never)
+public func b3exEchoVariadic(_ xs: Int...) -> [Int] {
+    return xs
+}
+
+// b3exCountBytes is refused, and refused for its element: no buffer of UInt8
+// was built and compared, so UInt8 is not one of the measured element types.
+// This is the shape of CoreMIDI's append(_ midiBytes: UInt8...).
+@inline(never)
+public func b3exCountBytes(_ bs: UInt8...) -> Int {
+    return bs.count
+}
+
+// b3exJoinVariadic is refused for its element too: a String carries its own
+// storage, which is unmeasured inside a buffer.
+@inline(never)
+public func b3exJoinVariadic(_ parts: String...) -> Int {
+    return parts.count
+}

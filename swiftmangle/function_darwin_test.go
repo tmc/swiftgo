@@ -26,6 +26,9 @@ public func boolResult(_ a: Int) -> Bool { a > 0 }
 public func intVoid(_ a: Int) {}
 public func boolsAndInts(_ a: Bool, _ b: Int, _ c: Bool) -> Bool { a }
 public func oneLabelOnly(value a: Int) -> Int { a }
+public func variadicInts(_ xs: Int...) -> Int { xs.count }
+public func variadicLabelled(values xs: Int...) -> Int { xs.count }
+public func variadicMixed(_ a: Int, _ xs: Int..., tail b: Int) -> Int { a + xs.count + b }
 `
 
 // TestMangleFuncAgainstCompiler is the gate the specification's section 4.8
@@ -89,6 +92,17 @@ func TestMangleFuncAgainstCompiler(t *testing.T) {
 		{"oneLabelOnly", Func{Module: "mp", Name: "oneLabelOnly",
 			Params: []string{"Swift.Int"},
 			Labels: []string{"value"}, Result: "Swift.Int"}},
+		// A variadic parameter. The element type is written and then
+		// marked, so the symbol is not the one an Array of the same
+		// element produces; see TestMangleVariadicIsNotArray.
+		{"variadicInts", Func{Module: "mp", Name: "variadicInts",
+			Params: []string{"Swift.Int..."}, Result: "Swift.Int"}},
+		{"variadicLabelled", Func{Module: "mp", Name: "variadicLabelled",
+			Params: []string{"Swift.Int..."},
+			Labels: []string{"values"}, Result: "Swift.Int"}},
+		{"variadicMixed", Func{Module: "mp", Name: "variadicMixed",
+			Params: []string{"Swift.Int", "Swift.Int...", "Swift.Int"},
+			Labels: []string{"", "", "tail"}, Result: "Swift.Int"}},
 	}
 
 	if len(tests) != len(exported) {

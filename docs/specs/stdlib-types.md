@@ -29,9 +29,10 @@ The same reasoning applies to Array, and variadics are a special case of Array.
                             small, buffered and bridged forms    large heap extraction gap
     Array                   one word to a reference-counted      header and elements read;
                             buffer with a header                 construction executed
-    variadic parameter      Swift builds an Array at the call    unmeasured; the Array can
-                            site                                 be built, but no variadic
-                                                                 call has been made
+    variadic parameter      Swift builds an Array at the call    executed in B3e; the
+                            site and hands the callee that one   callee's ABI is the
+                            Array                                Array's, and the symbol
+                                                                 marks the element with d
     Optional                extra inhabitants where available;   executed for scalar &
                             see ABI shapes                       class payload pointer
     integers and floats     trivial, direct                      executed
@@ -41,13 +42,22 @@ A variadic Swift parameter is not a C variadic call. Swift constructs an Array
 and passes one word. Emitting a C-style variadic call for it produces a
 plausible-looking call that reads garbage.
 
+[PROVED, B3e] Because the callee takes that one Array, a variadic is called by
+building the Array and passing it. Compiled with -O, `f(_ xs: Int...)` and
+`f(_ xs: [Int])` share a single function body, each symbol branching to the
+other. What differs is the mangling: the element type carries the tuple
+element's variadic marker, so `Int...` is `Sid` where `[Int]` is `SaySiG`, and
+the two symbols name different declarations. A variadic is therefore admitted
+exactly when an Array of the same element is, and refused by naming the
+element. See b3e-variadic-2026-08-15.md.
+
 ## 3. What a first release does
 
 Refuse, by name, with a pointer to this document:
 
     unmeasured: String parameter
     unmeasured: Array parameter
-    unmeasured: variadic parameter
+    unmeasured: variadic of <element>, which Swift passes as an Array: <why>
 
 An Array parameter now has a measured path — see question 2 in section 8 — so
 its refusal is a policy choice rather than a gap: nothing generates the

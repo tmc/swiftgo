@@ -1,6 +1,6 @@
 {
   "module": "swiftfixture",
-  "total": 326,
+  "total": 332,
   "declarations": [
     {
       "index": 0,
@@ -1378,8 +1378,7 @@
     {
       "index": 245,
       "identity": "swiftfixture..variadicSum:=Swift.Int...#false-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "unmeasured: unmeasured: variadic parameter"
+      "verdict": "accepted"
     },
     {
       "index": 246,
@@ -1816,6 +1815,38 @@
       "identity": "swiftfixture..b3dxEchoSet:=Swift.Set\u003cSwift.Int\u003e#false-\u003eSwift.Set\u003cSwift.Int\u003e",
       "verdict": "refused",
       "reason": "result type Swift.Set\u003cSwift.Int\u003e is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed"
+    },
+    {
+      "index": 326,
+      "identity": "swiftfixture..b3exFoldVariadic:=Swift.Int...#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 327,
+      "identity": "swiftfixture..b3exFoldLabelled:values=Swift.Double...#false-\u003eSwift.Double",
+      "verdict": "accepted"
+    },
+    {
+      "index": 328,
+      "identity": "swiftfixture..b3exMixVariadic:=Swift.Int#false:=Swift.Int...#false:tail=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 329,
+      "identity": "swiftfixture..b3exEchoVariadic:=Swift.Int...#false-\u003e[Swift.Int]",
+      "verdict": "accepted"
+    },
+    {
+      "index": 330,
+      "identity": "swiftfixture..b3exCountBytes:=Swift.UInt8...#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "unmeasured: unmeasured: variadic of Swift.UInt8, which Swift passes as an Array: Array of Swift.UInt8 parameter; the measured elements are Int, Int64, Double and Float"
+    },
+    {
+      "index": 331,
+      "identity": "swiftfixture..b3exJoinVariadic:=Swift.String...#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "unmeasured: unmeasured: variadic of Swift.String, which Swift passes as an Array: Array of String parameter"
     }
   ],
   "reason_histogram": {
@@ -1862,7 +1893,8 @@
     "unmeasured: unmeasured: array of the nominal swiftfixture.AccF2: its element stride is not part of its ABI": 1,
     "unmeasured: unmeasured: array of the nominal swiftfixture.ResilientPoint: its element stride is not part of its ABI": 1,
     "unmeasured: unmeasured: array of the nominal swiftfixture.SwiftarrayxTracker: its element stride is not part of its ABI": 2,
-    "unmeasured: unmeasured: variadic parameter": 1,
+    "unmeasured: unmeasured: variadic of Swift.String, which Swift passes as an Array: Array of String parameter": 1,
+    "unmeasured: unmeasured: variadic of Swift.UInt8, which Swift passes as an Array: Array of Swift.UInt8 parameter; the measured elements are Int, Int64, Double and Float": 1,
     "unsupported accessor _read": 1,
     "unsupported property type": 7,
     "unsupported-shape: inout parameter; the caller's storage is unmeasured": 2,

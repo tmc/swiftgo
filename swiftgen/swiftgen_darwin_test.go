@@ -158,12 +158,17 @@ func differentialNeverRan(out string) bool {
 	return !strings.Contains(out, "=== RUN   TestDifferential")
 }
 
-// differentialDisagreed reports whether the differential itself failed a
-// comparison, as opposed to the process dying part way through it. Both are
+// differentialDisagreed reports whether a named gate in the generated package
+// failed, as opposed to the process dying part way through the run. Both are
 // caught mutations; a disagreement is the stronger evidence, so the teeth log
 // which one happened.
+//
+// Any of the generated tests counts, not only TestDifferential. The ownership
+// balances are the gates for the mutations the differential is blind to — a
+// dropped release returns every right answer — and reading their failure as a
+// fault understated four teeth that were in fact caught by an assertion.
 func differentialDisagreed(out string) bool {
-	return strings.Contains(out, "--- FAIL: TestDifferential")
+	return strings.Contains(out, "--- FAIL: Test")
 }
 
 // TestGenerateFixture is the vertical slice: an interface file becomes a Go
@@ -225,6 +230,12 @@ func TestGenerateFixture(t *testing.T) {
 		"B3dxUpsertCount",
 		"B3dxUpsertValue",
 		"B3dxValueForKey",
+		// B3e. A variadic is bound through the Array path; these four
+		// and VariadicSum below are the whole of what it added.
+		"B3exEchoVariadic",
+		"B3exFoldLabelled",
+		"B3exFoldVariadic",
+		"B3exMixVariadic",
 		"DictionaryLookup",
 		"G1mxCountPairs",
 		"G1mxCountSet",
@@ -272,6 +283,7 @@ func TestGenerateFixture(t *testing.T) {
 		"SwiftstringxMakeBridged",
 		"SwiftstringxMakeLong",
 		"SwiftstringxUTF8Count",
+		"VariadicSum",
 		"WrapOptionalInt",
 	}
 	var got []string
@@ -399,6 +411,7 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture..swiftaccxClassDeinitCount->Swift.Int",
 		"swiftfixture..dictionaryLookup:=[Swift.Int : Swift.Int]#false:=Swift.Int#false->Swift.Int",
 		"swiftfixture..setContains:=Swift.Set<Swift.Int>#false:=Swift.Int#false->Swift.Bool",
+		"swiftfixture..variadicSum:=Swift.Int...#false->Swift.Int",
 		"swiftfixture..b2xPairSum:=swiftfixture.AccF2#false->Swift.Int",
 		"swiftfixture..b2xMakeQuad:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->swiftfixture.AccF4",
 		"swiftfixture..b2xMakeQuint:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->swiftfixture.AccF5",
@@ -443,6 +456,10 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture..b3dxCountTexts:=Swift.Set<Swift.String>#false->Swift.Int",
 		"swiftfixture..b3dxInsertCount:=Swift.Set<Swift.Int>#false:=Swift.Int#false->Swift.Int",
 		"swiftfixture..b3dxMixSet:=Swift.Int#false:=Swift.Set<Swift.Int>#false:=Swift.Int#false->Swift.Int",
+		"swiftfixture..b3exFoldVariadic:=Swift.Int...#false->Swift.Int",
+		"swiftfixture..b3exFoldLabelled:values=Swift.Double...#false->Swift.Double",
+		"swiftfixture..b3exMixVariadic:=Swift.Int#false:=Swift.Int...#false:tail=Swift.Int#false->Swift.Int",
+		"swiftfixture..b3exEchoVariadic:=Swift.Int...#false->[Swift.Int]",
 	}
 	var gotIdentities []string
 	for _, accepted := range res.Accepted {
@@ -513,7 +530,15 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// leaves in their place are b3dxTakeDoubleKeys,
 		// b3dxTakeNestedPairs, b3dxTakeOptionalPairs, b3dxEchoPairs and
 		// b3dxEchoSet, each named in TestB3dHashedRefusals.
-		{"variadicSum", "variadic parameter"},
+		// variadicSum stood here as {"variadicSum", "variadic
+		// parameter"} until B3e measured that Swift passes a variadic
+		// as one Array and lowered it through the Array path. It is
+		// bound now, so the refusal is satisfied rather than dropped;
+		// it appears in the accepted-identity list above and in the
+		// ledger. The variadics B3e still declines are these two, each
+		// refused for its element rather than for the ellipsis.
+		{"b3exCountBytes", "variadic of Swift.UInt8"},
+		{"b3exJoinVariadic", "variadic of Swift.String"},
 		{"ObjCBox", "only functions are bound"},
 		{"objcPing", "receiver parent is not a resilient struct"},
 		{"callObjCBlock", "a block must be fabricated"},

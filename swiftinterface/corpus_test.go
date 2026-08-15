@@ -297,6 +297,14 @@ func TestCorpus(t *testing.T) {
 			// part of its ABI only if it is frozen, and this line
 			// does not say that it is, so laying a buffer out at a
 			// guessed stride is what admitting it would mean.
+			// B3e changed nothing here. A variadic is lowered
+			// through the Array path now, and this is not a
+			// variadic; the Array RESULT of this declaration is
+			// Swift.Bool, and what is refused is the Array
+			// PARAMETER's element. An Array result of a measured
+			// element is bound — swiftfixture..g1mxEchoInts
+			// returns [Swift.Int] — so the verdict below is about
+			// CMTaggedBuffer and nothing else.
 			name:     "arrayResult",
 			module:   "CoreMedia",
 			input:    "public func appendTaggedBuffers(_ taggedBuffers: [CoreMedia.CMTaggedBuffer], withPresentationTime: CoreMedia.CMTime) -> Swift.Bool",
@@ -323,9 +331,71 @@ func TestCorpus(t *testing.T) {
 			want:        VerdictUnmeasured,
 		},
 
-		// Refused: variadic. Swift builds an Array at the call site;
-		// a C-style variadic call reads garbage. Stdlib types, § 2.
+		// Variadic. Swift builds an Array at the call site and hands
+		// the callee that one Array — measured in B3e, where the
+		// optimizer merges f(_ xs: Int...) with f(_ xs: [Int]) into a
+		// single body — so a variadic is admitted exactly when an
+		// Array of the same element is. No C-style variadic call is
+		// emitted for one.
 		{
+			// Accelerate's Shape, a struct conforming to
+			// ExpressibleByArrayLiteral. Admitted since B3e, and a
+			// real line: the frozen SDK does hold variadics of a
+			// measured element.
+			//
+			//	grep -rhoE 'public [^)]*(Swift\.Int|Swift\.Float|Swift\.Double)\.\.\.' \
+			//	  /Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk \
+			//	  --include='*.swiftinterface' | sort -u
+			//
+			// returns 16 distinct forms. Over the whole variadic
+			// population of the frozen SDK — 164 distinct public
+			// or open declarations carrying an ellipsis — 14 flip
+			// from unmeasured to direct under B3e and 150 keep
+			// their verdict. See the B3e record, § SDK impact.
+			name:     "variadicIntArrayLiteral",
+			module:   "Accelerate",
+			input:    "public init(arrayLiteral elements: Swift.Int...)",
+			wantDecl: true,
+			want:     VerdictDirect,
+		},
+		{
+			// The one Swift.Float variadic in the frozen SDK.
+			// Float is measured inside an Array, so the variadic
+			// of it is admitted for the same reason Int is.
+			name:     "variadicFloatArrayLiteral",
+			module:   "RealityFoundation",
+			input:    "public init(arrayLiteral elements: Swift.Float...)",
+			wantDecl: true,
+			want:     VerdictDirect,
+		},
+		{
+			// A variadic followed by a defaulted trailing
+			// parameter, feeding a nominal result. The default
+			// belongs to the caller, so the ABI entry still takes
+			// both parameters, and MLTensor is an opaque nominal
+			// that travels indirectly like any other.
+			name:     "variadicIntThenDefaulted",
+			module:   "CoreML",
+			input:    "public func sum(alongAxes axes: Swift.Int..., keepRank: Swift.Bool = false) -> CoreML.MLTensor",
+			wantDecl: true,
+			want:     VerdictDirect,
+		},
+		{
+			// A CVarArg variadic is the one that really is a C
+			// variadic call, and it stays refused: the element is
+			// an existential, which is nothing an Array buffer
+			// here can hold.
+			name:     "variadicCVarArg",
+			module:   "_DarwinFoundation2",
+			input:    "public func dprintf(_ fd: Swift.Int, _ format: Swift.UnsafePointer<Swift.Int8>, _ args: any Swift.CVarArg...) -> Swift.Int32",
+			wantDecl: true,
+			want:     VerdictUnmeasured,
+		},
+		{
+			// Still refused after B3e, and for the element rather
+			// than for the ellipsis: no buffer of UInt8 was built
+			// and compared, so UInt8 is not one of the four
+			// element types measured inside an Array.
 			name:     "variadicUInt8",
 			module:   "CoreMIDI",
 			input:    "public func append(_ midiBytes: Swift.UInt8...)",

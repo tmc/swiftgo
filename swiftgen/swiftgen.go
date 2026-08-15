@@ -2273,12 +2273,21 @@ func sampleArgs(bind Binding, row int) (swift, goCall string) {
 	var sw, gc []string
 	for i, s := range bind.ParamShapes {
 		lit, goLit := sampleShape(s, row, i)
+		gc = append(gc, goLit)
+		if s.variadic && lit == "" {
+			// A variadic passed no elements is written by leaving
+			// the argument out altogether. Rendering it as an empty
+			// literal, or as a label with nothing after it, is not
+			// Swift; the Go side still passes an empty slice, and
+			// the Array Swift builds for the call is the empty
+			// singleton either way.
+			continue
+		}
 		if label := bind.Labels[i]; label != "" {
 			sw = append(sw, label+": "+lit)
 		} else {
 			sw = append(sw, lit)
 		}
-		gc = append(gc, goLit)
 	}
 	return strings.Join(sw, ", "), strings.Join(gc, ", ")
 }
@@ -2326,6 +2335,12 @@ func sampleShape(s shape, row, i int) (swift, goLit string) {
 			es, eg := sampleArrayElement(s.elems[0], row, i, k)
 			sw = append(sw, es)
 			gc = append(gc, eg)
+		}
+		if s.variadic {
+			// A variadic takes its elements loose: f(1, 2, 3),
+			// never f([1, 2, 3]), which does not compile.
+			return strings.Join(sw, ", "),
+				s.goType + "{" + strings.Join(gc, ", ") + "}"
 		}
 		return "[" + strings.Join(sw, ", ") + "]",
 			s.goType + "{" + strings.Join(gc, ", ") + "}"

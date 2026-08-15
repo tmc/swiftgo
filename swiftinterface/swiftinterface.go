@@ -1504,9 +1504,20 @@ func isKeyPath(typ string) bool {
 // Qualification is dropped identifier by identifier, so Swift.String.Index —
 // a trivial index struct, not a String — is left alone.
 func unmeasuredStdlibType(typ string) string {
-	// Swift builds an Array at a variadic call site. A C-style variadic
-	// call for it reads garbage while looking plausible.
+	// Swift builds an Array at a variadic call site and hands the callee
+	// that one Array: measured on darwin/arm64 by the optimizer merging the
+	// bodies of f(_ xs: Int...) and f(_ xs: [Int]) into one function, each
+	// symbol branching to the other. A C-style variadic call for it would
+	// read garbage while looking plausible, and none is emitted; what is
+	// emitted is the Array. So a variadic is measured exactly when an Array
+	// of the same element is, and an element that is not is refused by
+	// name. See the B3e brief.
+	if elem, ok := variadicElement(typ); ok {
+		return variadicElementReason(elem)
+	}
 	if strings.Contains(typ, "...") {
+		// An ellipsis anywhere else — inside a tuple, inside a closure
+		// type — is a shape nothing here measured.
 		return "variadic parameter"
 	}
 	// A String on its own is measured: two integer words, passed at +0
@@ -1684,6 +1695,15 @@ func arrayElementReason(elem string) string {
 		return ""
 	case "String", "Swift.String", "Substring", "Swift.Substring", "StaticString", "Swift.StaticString":
 		return "Array of String parameter"
+	case "UInt", "Swift.UInt", "Int8", "Swift.Int8", "UInt8", "Swift.UInt8",
+		"Int16", "Swift.Int16", "UInt16", "Swift.UInt16",
+		"Int32", "Swift.Int32", "UInt32", "Swift.UInt32",
+		"UInt64", "Swift.UInt64", "Bool", "Swift.Bool":
+		// A fixed-layout stdlib scalar, whose stride is not in doubt.
+		// It is refused because no buffer of it was built and compared,
+		// not because the layout is unknowable, and the reason says so
+		// rather than borrowing the resilient nominal's reason below.
+		return "Array of " + elem + " parameter; the measured elements are Int, Int64, Double and Float"
 	}
 	if _, ok := bareArrayElement(elem); ok {
 		return "Array of Array parameter"
@@ -1703,6 +1723,34 @@ func arrayElementReason(elem string) string {
 		return "array of the nominal " + elem + ": its element stride is not part of its ABI"
 	}
 	return "Array parameter"
+}
+
+// variadicElement returns the element spelling of a variadic parameter, T...,
+// and whether the spelling is one. The ellipsis must close the spelling: one
+// buried inside a tuple or a closure type marks a parameter of that inner
+// function, not of this one, and is left to the refusal that names it.
+func variadicElement(typ string) (string, bool) {
+	s := strings.TrimSpace(typ)
+	elem, ok := strings.CutSuffix(s, "...")
+	if !ok {
+		return "", false
+	}
+	elem = strings.TrimSpace(elem)
+	if elem == "" || strings.Contains(elem, "...") {
+		return "", false
+	}
+	return elem, true
+}
+
+// variadicElementReason names why a variadic of the given element is refused,
+// or "" for the elements measured in [T]. Swift builds the Array, so the
+// element is what decides, and the reason names it rather than the ellipsis.
+func variadicElementReason(elem string) string {
+	why := arrayElementReason(elem)
+	if why == "" {
+		return ""
+	}
+	return "variadic of " + elem + ", which Swift passes as an Array: " + why
 }
 
 // hasArraySugar reports whether a type spelling contains [T], the sugar for an

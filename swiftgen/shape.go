@@ -75,6 +75,11 @@ type shape struct {
 	// mangled name of the element type, which the generated package hands
 	// to swiftarray to resolve the element and Array metadata.
 	elemMangled string
+	// variadic marks an Array the declaration spells T... rather than [T].
+	// The value and its lowering are the Array's; what differs is the
+	// mangling, which swiftmangle writes from the parameter spelling, and
+	// the Swift call syntax, which takes the elements loose.
+	variadic bool
 }
 
 // scalarShape returns the shape of a scalar Swift type, or ok=false for a
@@ -160,6 +165,17 @@ func (g *Generator) shapeOf(typ string) (shape, string) {
 	}
 	if elem, ok := arrayElement(typ); ok {
 		return g.arrayShape(typ, elem)
+	}
+	// A variadic parameter. Swift builds an Array at the call site and
+	// hands the callee that one Array, so the lowering below is the
+	// Array's, unchanged. See the B3e brief.
+	if elem, ok := swiftmangle.VariadicElement(typ); ok {
+		s, reason := g.arrayShape("["+elem+"]", elem)
+		if reason != "" {
+			return shape{}, "variadic of " + elem + ": " + reason
+		}
+		s.variadic = true
+		return s, ""
 	}
 	if s, reason, ok := g.enumShape(typ); ok {
 		return s, reason
