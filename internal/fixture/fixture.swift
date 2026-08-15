@@ -1289,3 +1289,136 @@ public func b3bxTakeStaticString(_ s: StaticString) -> Int {
 public func b3bxTakeOptionalString(_ s: String?) -> Int {
     return s?.utf8.count ?? -1
 }
+
+// B3d: hashed collections, Dictionary and Set.
+//
+// Every declaration here returns a scalar or a String. A Dictionary and a Set
+// iterate in an order that comes from a per-process hash seed, so a fixture
+// that returned one, or that printed one, would compare differently on every
+// run. Counting, looking a key up and summing are order-free, and that is the
+// whole reason these are the shapes measured.
+
+// b3dxCountPairs takes a Dictionary with a String key and reports its count.
+@inline(never)
+public func b3dxCountPairs(_ d: [String: Int]) -> Int {
+    return d.count
+}
+
+// b3dxCountIntPairs takes a Dictionary with an Int key and a Double value.
+@inline(never)
+public func b3dxCountIntPairs(_ d: [Int: Double]) -> Int {
+    return d.count
+}
+
+// b3dxValueForKey looks one key up, which is order-free. An absent key reports
+// -1 rather than trapping, so a wrong build fails the comparison instead of
+// the process.
+@inline(never)
+public func b3dxValueForKey(_ d: [String: Int], _ k: String) -> Int {
+    return d[k] ?? -1
+}
+
+// b3dxTextForKey looks a String value up, so the differential moves a String
+// out of a Dictionary as well as into one.
+@inline(never)
+public func b3dxTextForKey(_ d: [String: String], _ k: String) -> String {
+    return d[k] ?? "absent"
+}
+
+// b3dxUpsertCount inserts a key that may already be present and reports the
+// count afterwards. This is the declaration duplicate semantics turns on: a
+// repeated key replaces the value, so the count does not grow.
+@inline(never)
+public func b3dxUpsertCount(_ d: [String: Int], _ k: String, _ v: Int) -> Int {
+    var m = d
+    m[k] = v
+    return m.count
+}
+
+// b3dxUpsertValue is b3dxUpsertCount's other half: the value the key holds
+// after the insert. Replacement is only observable through both.
+@inline(never)
+public func b3dxUpsertValue(_ d: [String: Int], _ k: String, _ v: Int) -> Int {
+    var m = d
+    m[k] = v
+    return m[k] ?? -1
+}
+
+// b3dxMixPairs puts a Dictionary between two Int arguments, so a lowering that
+// spent the wrong number of registers on it delivers the wrong b.
+@inline(never)
+public func b3dxMixPairs(_ a: Int, _ d: [String: Int], _ b: Int) -> Int {
+    return a &+ d.count &* 10 &+ b &* 1000
+}
+
+// b3dxCountSet reports a Set's count.
+@inline(never)
+public func b3dxCountSet(_ s: Set<Int>) -> Int {
+    return s.count
+}
+
+// b3dxSumSet sums a Set, which is order-free because addition is.
+@inline(never)
+public func b3dxSumSet(_ s: Set<Int>) -> Int {
+    return s.reduce(0, &+)
+}
+
+// b3dxCountTexts reports the count of a Set of String.
+@inline(never)
+public func b3dxCountTexts(_ s: Set<String>) -> Int {
+    return s.count
+}
+
+// b3dxInsertCount inserts an element that may already be present and reports
+// the count. Inserting an equal element is a no-op, so the count does not grow.
+@inline(never)
+public func b3dxInsertCount(_ s: Set<Int>, _ e: Int) -> Int {
+    var m = s
+    m.insert(e)
+    return m.count
+}
+
+// b3dxMixSet puts a Set between two Int arguments, for the same reason
+// b3dxMixPairs does.
+@inline(never)
+public func b3dxMixSet(_ a: Int, _ s: Set<Int>, _ b: Int) -> Int {
+    return a &+ s.count &* 10 &+ b &* 1000
+}
+
+// b3dxTakeDoubleKeys takes a Dictionary keyed by Double. Double is Hashable,
+// but it is not a key this engine measured, and admitting it because the
+// spelling parses would be admitting an unmeasured hash. Refused by name.
+@inline(never)
+public func b3dxTakeDoubleKeys(_ d: [Double: Int]) -> Int {
+    return d.count
+}
+
+// b3dxTakeNestedPairs takes a Dictionary whose value is itself a Dictionary.
+// The outer word is the same one word, but the inner collection is a value the
+// builder here cannot make. Refused by name.
+@inline(never)
+public func b3dxTakeNestedPairs(_ d: [String: [String: Int]]) -> Int {
+    return d.count
+}
+
+// b3dxTakeOptionalPairs takes [String: Int]?. The optional of a bridge-object
+// word has a tag placement of its own that nothing here measures, so admitting
+// a Dictionary does not admit an optional one.
+@inline(never)
+public func b3dxTakeOptionalPairs(_ d: [String: Int]?) -> Int {
+    return d?.count ?? -1
+}
+
+// b3dxEchoPairs returns a Dictionary. Reading one back would mean decoding
+// Swift's native hashed storage, whose bucket order comes from the per-process
+// seed, so the result is refused by name rather than guessed at.
+@inline(never)
+public func b3dxEchoPairs(_ d: [String: Int]) -> [String: Int] {
+    return d
+}
+
+// b3dxEchoSet returns a Set, refused for the same reason as b3dxEchoPairs.
+@inline(never)
+public func b3dxEchoSet(_ s: Set<Int>) -> Set<Int> {
+    return s
+}

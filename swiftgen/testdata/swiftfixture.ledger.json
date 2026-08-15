@@ -1,6 +1,6 @@
 {
   "module": "swiftfixture",
-  "total": 300,
+  "total": 317,
   "declarations": [
     {
       "index": 0,
@@ -1322,14 +1322,12 @@
     {
       "index": 234,
       "identity": "swiftfixture..dictionaryLookup:=[Swift.Int : Swift.Int]#false:=Swift.Int#false-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "parameter 0 has type \"[Swift.Int : Swift.Int]\": type \"[Swift.Int : Swift.Int]\" has no measured Go lowering"
+      "verdict": "accepted"
     },
     {
       "index": 235,
       "identity": "swiftfixture..setContains:=Swift.Set\u003cSwift.Int\u003e#false:=Swift.Int#false-\u003eSwift.Bool",
-      "verdict": "refused",
-      "reason": "parameter 0 has type \"Swift.Set\u003cSwift.Int\u003e\": type \"Swift.Set\u003cSwift.Int\u003e\" has no measured Go lowering"
+      "verdict": "accepted"
     },
     {
       "index": 236,
@@ -1468,26 +1466,24 @@
     {
       "index": 260,
       "identity": "swiftfixture..g1mxCountPairs:=[Swift.String : Swift.Int]#false-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "unmeasured: unmeasured: String parameter"
+      "verdict": "accepted"
     },
     {
       "index": 261,
       "identity": "swiftfixture..g1mxEchoPairs:=[Swift.String : Swift.Int]#false-\u003e[Swift.String : Swift.Int]",
       "verdict": "refused",
-      "reason": "unmeasured: unmeasured: String parameter"
+      "reason": "result type [Swift.String : Swift.Int] is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed"
     },
     {
       "index": 262,
       "identity": "swiftfixture..g1mxCountSet:=Swift.Set\u003cSwift.Int\u003e#false-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "parameter 0 has type \"Swift.Set\u003cSwift.Int\u003e\": type \"Swift.Set\u003cSwift.Int\u003e\" has no measured Go lowering"
+      "verdict": "accepted"
     },
     {
       "index": 263,
       "identity": "swiftfixture..g1mxEchoSet:=Swift.Set\u003cSwift.Int\u003e#false-\u003eSwift.Set\u003cSwift.Int\u003e",
       "verdict": "refused",
-      "reason": "parameter 0 has type \"Swift.Set\u003cSwift.Int\u003e\": type \"Swift.Set\u003cSwift.Int\u003e\" has no measured Go lowering"
+      "reason": "result type Swift.Set\u003cSwift.Int\u003e is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed"
     },
     {
       "index": 264,
@@ -1687,6 +1683,96 @@
       "identity": "swiftfixture..b3bxTakeOptionalString:=Swift.String?#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "unmeasured: unmeasured: String parameter"
+    },
+    {
+      "index": 300,
+      "identity": "swiftfixture..b3dxCountPairs:=[Swift.String : Swift.Int]#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 301,
+      "identity": "swiftfixture..b3dxCountIntPairs:=[Swift.Int : Swift.Double]#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 302,
+      "identity": "swiftfixture..b3dxValueForKey:=[Swift.String : Swift.Int]#false:=Swift.String#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 303,
+      "identity": "swiftfixture..b3dxTextForKey:=[Swift.String : Swift.String]#false:=Swift.String#false-\u003eSwift.String",
+      "verdict": "accepted"
+    },
+    {
+      "index": 304,
+      "identity": "swiftfixture..b3dxUpsertCount:=[Swift.String : Swift.Int]#false:=Swift.String#false:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 305,
+      "identity": "swiftfixture..b3dxUpsertValue:=[Swift.String : Swift.Int]#false:=Swift.String#false:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 306,
+      "identity": "swiftfixture..b3dxMixPairs:=Swift.Int#false:=[Swift.String : Swift.Int]#false:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 307,
+      "identity": "swiftfixture..b3dxCountSet:=Swift.Set\u003cSwift.Int\u003e#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 308,
+      "identity": "swiftfixture..b3dxSumSet:=Swift.Set\u003cSwift.Int\u003e#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 309,
+      "identity": "swiftfixture..b3dxCountTexts:=Swift.Set\u003cSwift.String\u003e#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 310,
+      "identity": "swiftfixture..b3dxInsertCount:=Swift.Set\u003cSwift.Int\u003e#false:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 311,
+      "identity": "swiftfixture..b3dxMixSet:=Swift.Int#false:=Swift.Set\u003cSwift.Int\u003e#false:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 312,
+      "identity": "swiftfixture..b3dxTakeDoubleKeys:=[Swift.Double : Swift.Int]#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "parameter 0 has type \"[Swift.Double : Swift.Int]\": dictionary key Swift.Double is not a measured key; Int and String are"
+    },
+    {
+      "index": 313,
+      "identity": "swiftfixture..b3dxTakeNestedPairs:=[Swift.String : [Swift.String : Swift.Int]]#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "unmeasured: unmeasured: String parameter"
+    },
+    {
+      "index": 314,
+      "identity": "swiftfixture..b3dxTakeOptionalPairs:=[Swift.String : Swift.Int]?#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "unmeasured: unmeasured: String parameter"
+    },
+    {
+      "index": 315,
+      "identity": "swiftfixture..b3dxEchoPairs:=[Swift.String : Swift.Int]#false-\u003e[Swift.String : Swift.Int]",
+      "verdict": "refused",
+      "reason": "result type [Swift.String : Swift.Int] is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed"
+    },
+    {
+      "index": 316,
+      "identity": "swiftfixture..b3dxEchoSet:=Swift.Set\u003cSwift.Int\u003e#false-\u003eSwift.Set\u003cSwift.Int\u003e",
+      "verdict": "refused",
+      "reason": "result type Swift.Set\u003cSwift.Int\u003e is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed"
     }
   ],
   "reason_histogram": {
@@ -1703,8 +1789,7 @@
     "key-path: key path parameter; its accessors are local symbols and the value is runtime-built": 1,
     "non-final class property dispatch is unmeasured": 1,
     "not a function; only functions are bound": 34,
-    "parameter 0 has type \"Swift.Set\u003cSwift.Int\u003e\": type \"Swift.Set\u003cSwift.Int\u003e\" has no measured Go lowering": 3,
-    "parameter 0 has type \"[Swift.Int : Swift.Int]\": type \"[Swift.Int : Swift.Int]\" has no measured Go lowering": 1,
+    "parameter 0 has type \"[Swift.Double : Swift.Int]\": dictionary key Swift.Double is not a measured key; Int and String are": 1,
     "parameter 0 has type \"any swiftfixture.CustomValueProtocol\": type \"any swiftfixture.CustomValueProtocol\" has no measured Go lowering": 1,
     "parameter 0 has type \"any swiftfixture.SwiftwitnessxThree\": type \"any swiftfixture.SwiftwitnessxThree\" has no measured Go lowering": 1,
     "parameter 0 has type \"swiftfixture.AccClass\": type \"swiftfixture.AccClass\" has no measured Go lowering": 2,
@@ -1723,6 +1808,8 @@
     "result type \"swiftfixture.NonTrivialValue\": type \"swiftfixture.NonTrivialValue\" has no measured Go lowering": 1,
     "result type \"swiftfixture.SwiftarrayxTracker\": type \"swiftfixture.SwiftarrayxTracker\" has no measured Go lowering": 1,
     "result type ResilientLargeStruct is a resilient struct; its size is not part of its ABI": 1,
+    "result type Swift.Set\u003cSwift.Int\u003e is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed": 2,
+    "result type [Swift.String : Swift.Int] is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed": 2,
     "returns Void; there is no result to compare against Swift": 1,
     "static receiver property is unsupported": 3,
     "throws-unmeasured: throwing declaration; x21 is read but no error is extracted or released": 2,

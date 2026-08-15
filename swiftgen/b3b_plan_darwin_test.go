@@ -116,10 +116,12 @@ func TestB3bStringRefusals(t *testing.T) {
 			"swiftfixture..b3bxTakeOptionalString:=Swift.String?#false->Swift.Int",
 			"unmeasured: unmeasured: String parameter",
 		},
-		{
-			"swiftfixture..g1mxCountPairs:=[Swift.String : Swift.Int]#false->Swift.Int",
-			"unmeasured: unmeasured: String parameter",
-		},
+		// g1mxCountPairs stood here as a Dictionary of Strings B3b did
+		// not admit. B3d measured that collection and admits it, so the
+		// refusal is gone by measurement rather than by weakening: what
+		// B3b pins is that a String inside a container it has not
+		// measured is refused, and the nested and optional cases below
+		// its own name still carry that.
 	}
 	for _, tt := range tests {
 		got, ok := reasons[tt.identity]

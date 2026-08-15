@@ -1316,7 +1316,7 @@ func Classify(d *Decl, handle uintptr) {
 	// particular, mentioning Double inside an aggregate or alongside an
 	// unsupported float does not make that shape scalar.
 	for _, p := range d.Params {
-		if isFloatOrVector(p.Type) && !isScalarFloatingPoint(p.Type) && !isMeasuredVector(p.Type) {
+		if isFloatOrVector(p.Type) && !isScalarFloatingPoint(p.Type) && !isMeasuredVector(p.Type) && !isHashedSpelling(p.Type) {
 			d.Verdict = VerdictUnsupportedType
 			d.Reason = vectorRefusal(p.Type, "argument")
 			return
@@ -1507,6 +1507,14 @@ func unmeasuredStdlibType(typ string) string {
 	if isBareString(typ) {
 		return ""
 	}
+	// A Dictionary and a Set whose key, element and value types are the
+	// measured ones are measured too: one integer word holding a bridge
+	// object, at +0 guaranteed, built through the standard library's own
+	// literal initializer. A collection of any other shape falls through to
+	// the scan below.
+	if isMeasuredHashed(typ) {
+		return ""
+	}
 	for _, w := range identifiers(typ) {
 		switch w {
 		case "String", "StaticString", "Substring":
@@ -1519,6 +1527,93 @@ func unmeasuredStdlibType(typ string) string {
 		return "Array parameter"
 	}
 	return ""
+}
+
+// isMeasuredHashed reports whether a spelling is a Dictionary or a Set whose
+// key or element type is Int or String and whose value type is Int, Double or
+// String — the shapes swifthashed can build.
+//
+// Like isBareString this is exact rather than a scan: "[Swift.String :
+// Swift.Int]?" and "[Swift.String : [Swift.String : Swift.Int]]" both mention a
+// measured collection and neither is one.
+func isMeasuredHashed(typ string) bool {
+	typ = strings.TrimSpace(typ)
+	if !isHashedSpelling(typ) {
+		return false
+	}
+	if key, value, ok := hashedPair(typ); ok {
+		return measuredHashedKey(key) && measuredHashedValue(value)
+	}
+	if elem, ok := hashedElement(typ); ok {
+		return measuredHashedKey(elem)
+	}
+	return false
+}
+
+// isHashedSpelling reports whether a spelling is a Dictionary or a Set at its
+// outermost level, whatever its key, element and value types are. A spelling
+// that is one is left for the shape classifier to admit or refuse by name,
+// which says which key or value is unmeasured rather than reporting it as a
+// floating-point argument.
+func isHashedSpelling(typ string) bool {
+	typ = strings.TrimSpace(typ)
+	if _, _, ok := hashedPair(typ); ok {
+		return true
+	}
+	_, ok := hashedElement(typ)
+	return ok
+}
+
+// hashedPair splits "[K : V]" into its key and value spellings. An Array
+// spelling has no top-level colon and is not one.
+func hashedPair(typ string) (key, value string, ok bool) {
+	if !strings.HasPrefix(typ, "[") || !strings.HasSuffix(typ, "]") {
+		return "", "", false
+	}
+	inner := typ[1 : len(typ)-1]
+	depth := 0
+	for i := 0; i < len(inner); i++ {
+		switch inner[i] {
+		case '[', '<', '(':
+			depth++
+		case ']', '>', ')':
+			depth--
+		case ':':
+			if depth == 0 {
+				return strings.TrimSpace(inner[:i]), strings.TrimSpace(inner[i+1:]), true
+			}
+		}
+	}
+	return "", "", false
+}
+
+// hashedElement returns the element spelling of "Swift.Set<E>".
+func hashedElement(typ string) (string, bool) {
+	for _, prefix := range []string{"Swift.Set<", "Set<"} {
+		if strings.HasPrefix(typ, prefix) && strings.HasSuffix(typ, ">") {
+			return strings.TrimSpace(typ[len(prefix) : len(typ)-1]), true
+		}
+	}
+	return "", false
+}
+
+func measuredHashedKey(typ string) bool {
+	switch strings.TrimSpace(typ) {
+	case "Int", "Swift.Int", "String", "Swift.String":
+		return true
+	}
+	return false
+}
+
+func measuredHashedValue(typ string) bool {
+	if measuredHashedKey(typ) {
+		return true
+	}
+	switch strings.TrimSpace(typ) {
+	case "Double", "Swift.Double":
+		return true
+	}
+	return false
 }
 
 // isBareString reports whether a spelling is Swift.String itself, rather than

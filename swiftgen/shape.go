@@ -14,16 +14,18 @@ import (
 type shapeKind int
 
 const (
-	shapeScalar   shapeKind = iota // Int or Bool: one general-purpose word
-	shapeDouble                    // Double: one 64-bit floating-point word
-	shapeFloat                     // Float: one 32-bit floating-point value
-	shapeSubword                   // Int8, Int16 or Int32: one word, value in the low bits
-	shapeTuple                     // (T, ...): consecutive words of one register file
-	shapeStruct                    // a struct value: frozen words, or a pointer to a buffer
-	shapeVector                    // SIMD4<Float>: one whole 128-bit vector register
-	shapeEnum                      // a frozen no-payload enum: one word holding the case index
-	shapeOptional                  // T?: a single-payload enum, in spare bits or with a tag word
-	shapeString                    // String: two integer words, +0 in and +1 out
+	shapeScalar     shapeKind = iota // Int or Bool: one general-purpose word
+	shapeDouble                      // Double: one 64-bit floating-point word
+	shapeFloat                       // Float: one 32-bit floating-point value
+	shapeSubword                     // Int8, Int16 or Int32: one word, value in the low bits
+	shapeTuple                       // (T, ...): consecutive words of one register file
+	shapeStruct                      // a struct value: frozen words, or a pointer to a buffer
+	shapeVector                      // SIMD4<Float>: one whole 128-bit vector register
+	shapeEnum                        // a frozen no-payload enum: one word holding the case index
+	shapeOptional                    // T?: a single-payload enum, in spare bits or with a tag word
+	shapeString                      // String: two integer words, +0 in and +1 out
+	shapeDictionary                  // [K : V]: one integer word holding a bridge object
+	shapeSet                         // Set<E>: one integer word holding a bridge object
 )
 
 // structField is one stored property of a struct value, with the byte layout
@@ -147,6 +149,9 @@ func (g *Generator) shapeOf(typ string) (shape, string) {
 	if inner, ok := optionalPayload(typ); ok {
 		return g.optionalShape(typ, inner)
 	}
+	if s, reason, ok := hashedShape(typ); ok {
+		return s, reason
+	}
 	if s, reason, ok := g.enumShape(typ); ok {
 		return s, reason
 	}
@@ -206,6 +211,116 @@ func (g *Generator) shapeOf(typ string) (shape, string) {
 			swift: typ, structName: typeBaseName(typ), fields: fields, frozen: true}, ""
 	}
 	return shape{}, fmt.Sprintf("type %q has no measured Go lowering", typ)
+}
+
+// hashedShape classifies Swift's two hashed collections, [K : V] and Set<E>.
+// The third result says whether the spelling names one at all.
+//
+// Measured by disassembling a fixture built the way the module is: each of
+// them travels as a single integer register holding a bridge object — a
+// function taking (Int, [String : Int], Int) reads x0, x1 and x2 — and the
+// callee neither retains nor releases the parameter, so the convention is +0
+// guaranteed and the storage stays the caller's to release. An owned reference
+// is not a plain heap object: a Swift caller retains one with
+// swift_bridgeObjectRetain, so the word is tagged and releasing it as an
+// object reference would be wrong.
+//
+// The key and element types admitted are Int and String, and the value types
+// Int, Double and String. Anything else is refused by name, because the value
+// swifthashed builds is only as good as the layout it wrote and the Hashable
+// conformance it looked up.
+func hashedShape(typ string) (shape, string, bool) {
+	if key, value, ok := splitDictionary(typ); ok {
+		k, reason := hashedElem(key)
+		if reason != "" {
+			return shape{}, "dictionary key " + key + ": " + reason, true
+		}
+		if !hashedKeyType(k) {
+			return shape{}, fmt.Sprintf("dictionary key %s is not a measured key; Int and String are", key), true
+		}
+		v, reason := hashedElem(value)
+		if reason != "" {
+			return shape{}, "dictionary value " + value + ": " + reason, true
+		}
+		return shape{kind: shapeDictionary, width: 8, align: 8, words: 1, file: swiftcall.KindInt,
+			goType: "map[" + k.goType + "]" + v.goType, swift: typ, elems: []shape{k, v}}, "", true
+	}
+	if elem, ok := splitSet(typ); ok {
+		e, reason := hashedElem(elem)
+		if reason != "" {
+			return shape{}, "set element " + elem + ": " + reason, true
+		}
+		if !hashedKeyType(e) {
+			return shape{}, fmt.Sprintf("set element %s is not a measured element; Int and String are", elem), true
+		}
+		// A Go slice, not a map: Swift's Set drops an element equal to one
+		// already present, and passing a slice is what lets a binding hand
+		// over repeated elements and see that happen.
+		return shape{kind: shapeSet, width: 8, align: 8, words: 1, file: swiftcall.KindInt,
+			goType: "[]" + e.goType, swift: typ, elems: []shape{e}}, "", true
+	}
+	return shape{}, "", false
+}
+
+// hashedElem classifies one key, element or value type of a hashed collection.
+// Only the standard-library scalars and String reach the builder, so a nested
+// collection or a module type is refused here rather than deeper.
+func hashedElem(typ string) (shape, string) {
+	s, ok := scalarShape(typ)
+	if !ok {
+		return shape{}, fmt.Sprintf("type %q is not one swifthashed can build", typ)
+	}
+	switch s.kind {
+	case shapeScalar:
+		if s.goType != "int" {
+			return shape{}, fmt.Sprintf("type %q is not one swifthashed can build", typ)
+		}
+	case shapeDouble, shapeString:
+	default:
+		return shape{}, fmt.Sprintf("type %q is not one swifthashed can build", typ)
+	}
+	return s, ""
+}
+
+// hashedKeyType reports whether a shape is a measured Dictionary key or Set
+// element. Double is Hashable in Swift, but its hash is not one this engine
+// measured, and a key admitted on the strength of the spelling parsing is a
+// key nothing checked.
+func hashedKeyType(s shape) bool {
+	return s.kind == shapeString || (s.kind == shapeScalar && s.goType == "int")
+}
+
+// splitDictionary splits "[K : V]" into its key and value spellings. An Array
+// spelling "[T]" has no top-level colon and is not one.
+func splitDictionary(typ string) (key, value string, ok bool) {
+	if !strings.HasPrefix(typ, "[") || !strings.HasSuffix(typ, "]") {
+		return "", "", false
+	}
+	inner := typ[1 : len(typ)-1]
+	depth := 0
+	for i, r := range inner {
+		switch r {
+		case '[', '<', '(':
+			depth++
+		case ']', '>', ')':
+			depth--
+		case ':':
+			if depth == 0 {
+				return strings.TrimSpace(inner[:i]), strings.TrimSpace(inner[i+1:]), true
+			}
+		}
+	}
+	return "", "", false
+}
+
+// splitSet returns the element spelling of "Swift.Set<E>".
+func splitSet(typ string) (string, bool) {
+	for _, prefix := range []string{"Swift.Set<", "Set<"} {
+		if strings.HasPrefix(typ, prefix) && strings.HasSuffix(typ, ">") {
+			return strings.TrimSpace(typ[len(prefix) : len(typ)-1]), true
+		}
+	}
+	return "", false
 }
 
 // optionalPayload returns the wrapped type of an optional spelling and whether

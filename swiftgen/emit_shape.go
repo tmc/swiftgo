@@ -81,6 +81,15 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 		// the storage stays this frame's to release.
 		fmt.Fprintf(b, "\tdefer func() { _ = %s.Release() }()\n", stringVar(i))
 	}
+	// A Dictionary or a Set argument is built before the argument list for
+	// the same two reasons a String is: building it can fail, and the
+	// release it owes is owed from here on whichever way the call goes.
+	for i, s := range bind.ParamShapes {
+		if s.kind != shapeDictionary && s.kind != shapeSet {
+			continue
+		}
+		emitHashedBuild(b, pkg, bind, names[i], i, s)
+	}
 	b.WriteString("\targs := make([]swiftcall.Arg, 0, " + strconv.Itoa(len(bind.Params)) + ")\n")
 	for i, s := range bind.ParamShapes {
 		emitArg(b, names[i], i, s)
@@ -117,6 +126,57 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 // stringVar names the swiftstring.String built for parameter i.
 func stringVar(i int) string {
 	return "s" + strconv.Itoa(i)
+}
+
+// hashedVar names the swifthashed.Value built for parameter i.
+func hashedVar(i int) string {
+	return "h" + strconv.Itoa(i)
+}
+
+// hashedElemConst is the swifthashed.ElemType constant for a key, element or
+// value shape.
+func hashedElemConst(s shape) string {
+	switch s.kind {
+	case shapeString:
+		return "swifthashed.String"
+	case shapeDouble:
+		return "swifthashed.Double"
+	default:
+		return "swifthashed.Int"
+	}
+}
+
+// emitHashedBuild writes the construction of a Dictionary or Set argument out
+// of the Go map or slice the binding was handed.
+//
+// Ownership: measured, the callee neither retains nor releases the parameter,
+// so the convention is +0 guaranteed and the value built here is this frame's
+// to close. The close is deferred rather than written after the call, because
+// the call can return early through the error path above it.
+func emitHashedBuild(b *bytes.Buffer, pkg string, bind Binding, name string, pos int, s shape) {
+	h := hashedVar(pos)
+	if s.kind == shapeDictionary {
+		fmt.Fprintf(b, "\tk%d := make([]any, 0, len(%s))\n", pos, name)
+		fmt.Fprintf(b, "\tv%d := make([]any, 0, len(%s))\n", pos, name)
+		// A Go map cannot hold a repeated key, so the trap
+		// Dictionary.init(dictionaryLiteral:) takes on one is unreachable
+		// from here: the map is the screen.
+		fmt.Fprintf(b, "\tfor mk, mv := range %s {\n\t\tk%d = append(k%d, mk)\n\t\tv%d = append(v%d, mv)\n\t}\n", name, pos, pos, pos, pos)
+		fmt.Fprintf(b, "\t%s, err := swifthashed.NewDictionary(%s, %s, k%d, v%d)\n",
+			h, hashedElemConst(s.elems[0]), hashedElemConst(s.elems[1]), pos, pos)
+	} else {
+		fmt.Fprintf(b, "\te%d := make([]any, 0, len(%s))\n", pos, name)
+		// Repeated elements are passed through: Swift drops one equal to
+		// an element already present, and that is the behaviour a caller
+		// handing over a slice is entitled to.
+		fmt.Fprintf(b, "\tfor _, se := range %s {\n\t\te%d = append(e%d, se)\n\t}\n", name, pos, pos)
+		fmt.Fprintf(b, "\t%s, err := swifthashed.NewSet(%s, e%d)\n", h, hashedElemConst(s.elems[0]), pos)
+	}
+	b.WriteString("\tif err != nil {\n")
+	fmt.Fprintf(b, "\t\tvar zero %s\n", bind.Result)
+	fmt.Fprintf(b, "\t\treturn zero, fmt.Errorf(%q, err)\n", pkg+": "+bind.GoName+": parameter "+strconv.Itoa(pos)+": %w")
+	b.WriteString("\t}\n")
+	fmt.Fprintf(b, "\tdefer func() { _ = %s.Close() }()\n", h)
 }
 
 // bindingPins reports whether the binding hands Swift the address of Go
@@ -180,6 +240,10 @@ func emitArg(b *bytes.Buffer, name string, pos int, s shape) {
 		// Two consecutive integer words, the count-and-flags word first.
 		// The value was built above; here it only takes its registers.
 		fmt.Fprintf(b, "\targs = append(args, swiftcall.Arg{Lo: uintptr(%s.CountAndFlags), Hi: %s.Object, Kind: swiftcall.KindInt})\n", stringVar(pos), stringVar(pos))
+	case shapeDictionary, shapeSet:
+		// One integer word. The value was built above; here it only takes
+		// its register.
+		fmt.Fprintf(b, "\targs = append(args, swiftcall.Int(%s.Word()))\n", hashedVar(pos))
 	case shapeStruct:
 		if !s.frozen {
 			fmt.Fprintf(b, "\targs = append(args, swiftcall.Int(uintptr(%s.value.Pointer())))\n", name)
@@ -560,11 +624,35 @@ func goClosure(bind Binding, goArgs string) string {
 }
 
 // bindingFallible reports whether a binding returns an error alongside its
-// value. Two shapes make it so: a resilient struct parameter, which the caller
-// can hand over closed, and a String on either side, whose construction and
-// extraction both go through the Swift standard library.
+// value. Three shapes make it so: a resilient struct parameter, which the
+// caller can hand over closed; a String on either side, whose construction and
+// extraction both go through the Swift standard library; and a Dictionary or
+// Set parameter, which the generated code builds through the standard
+// library's literal initializer.
 func bindingFallible(bind Binding) bool {
-	return bindingHasResilientParam(bind) || bindingUsesString(bind)
+	return bindingHasResilientParam(bind) || bindingUsesString(bind) || bindingUsesHashed(bind)
+}
+
+// bindingUsesHashed reports whether a binding takes a Dictionary or a Set,
+// which the generated code has to build before it can pass.
+func bindingUsesHashed(bind Binding) bool {
+	for _, s := range bind.ParamShapes {
+		if s.kind == shapeDictionary || s.kind == shapeSet {
+			return true
+		}
+	}
+	return false
+}
+
+// packageUsesHashed reports whether any binding moves a Dictionary or a Set,
+// and so needs the swifthashed import.
+func packageUsesHashed(res *Result) bool {
+	for _, bind := range res.Bound {
+		if bindingUsesHashed(bind) {
+			return true
+		}
+	}
+	return false
 }
 
 // bindingUsesString reports whether a String travels in either direction.
@@ -622,11 +710,10 @@ func emitVerifyHelper(b *bytes.Buffer, bind Binding) {
 	b.WriteString("\treturn fmt.Sprint(got)\n}\n\n")
 }
 
-// emitStringVerifyHelper writes the verify helper for a binding that moves a
-// String. The binding returns an error alongside its value, which a
-// differential case cannot express, so the helper turns one into a panic and
-// renders the value the way Swift prints it.
-func emitStringVerifyHelper(b *bytes.Buffer, bind Binding) {
+// emitFallibleVerifyHelper writes the verify helper for a binding that returns
+// an error alongside its value, which a differential case cannot express: the
+// helper turns one into a panic and renders the value the way Swift prints it.
+func emitFallibleVerifyHelper(b *bytes.Buffer, bind Binding) {
 	fmt.Fprintf(b, "func swiftVerify%s(", bind.GoName)
 	for i, t := range bind.Params {
 		if i > 0 {
@@ -701,5 +788,51 @@ func emitStringBalance(b *bytes.Buffer, bound []Binding) {
 	b.WriteString("\t\t// The control: build the same storage and never release it.\n")
 	b.WriteString("\t\tfor i := 0; i < n; i++ {\n")
 	b.WriteString("\t\t\tif _, err := swiftstring.FromUTF8(balanceText); err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n")
+	b.WriteString("\t\t}\n\t})\n}\n")
+}
+
+// emitHashedBalance writes the ownership gate for the Dictionary and Set
+// bindings: a loop that calls each of them and must own nothing when it
+// finishes, judged against a loop that deliberately leaks one Dictionary per
+// cycle.
+//
+// This is the only gate in the generated package that can see a release. Every
+// hashed binding returns the right count whether or not it closes the
+// collection it built, so the differential is blind to ownership; the
+// footprint is not.
+func emitHashedBalance(b *bytes.Buffer, bound []Binding) {
+	var uses []Binding
+	for _, bind := range bound {
+		if bindingUsesHashed(bind) {
+			uses = append(uses, bind)
+		}
+	}
+	if len(uses) == 0 {
+		return
+	}
+	b.WriteString("\n// The keys of the leaking loop's Dictionary are past the fifteen-byte\n")
+	b.WriteString("// inline limit, so each cycle leaves heap-backed storage behind as well as\n")
+	b.WriteString("// the collection itself.\n")
+	b.WriteString("var (\n")
+	b.WriteString("\tbalanceKeys   = []any{\"a key comfortably past the inline limit\", \"another key past the inline limit\"}\n")
+	b.WriteString("\tbalanceValues = []any{1, 2}\n")
+	b.WriteString(")\n\n")
+	b.WriteString("// TestHashedOwnershipBalance calls every Dictionary and Set binding in a\n")
+	b.WriteString("// loop and requires the loop to leave the heap where it found it. A hashed\n")
+	b.WriteString("// parameter is +0 guaranteed, so the collection the binding built for it is\n")
+	b.WriteString("// the binding's to close. Dropping that close is invisible in every other\n")
+	b.WriteString("// test here.\n")
+	b.WriteString("func TestHashedOwnershipBalance(t *testing.T) {\n")
+	b.WriteString("\tif testing.Short() {\n\t\tt.Skip(\"allocation loop\")\n\t}\n")
+	b.WriteString("\tswiftgen.Balance(t, 5000, func(n int) {\n")
+	b.WriteString("\t\tfor i := 0; i < n; i++ {\n")
+	for _, bind := range uses {
+		_, goArgs := sampleArgs(bind, sampleRows-1)
+		fmt.Fprintf(b, "\t\t\t_ = %s\n", goClosure(bind, goArgs))
+	}
+	b.WriteString("\t\t}\n\t}, func(n int) {\n")
+	b.WriteString("\t\t// The control: build the same storage and never close it.\n")
+	b.WriteString("\t\tfor i := 0; i < n; i++ {\n")
+	b.WriteString("\t\t\tif _, err := swifthashed.NewDictionary(swifthashed.String, swifthashed.Int, balanceKeys, balanceValues); err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n")
 	b.WriteString("\t\t}\n\t})\n}\n")
 }
