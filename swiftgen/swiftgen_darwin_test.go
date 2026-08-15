@@ -163,9 +163,15 @@ func TestGenerateFixture(t *testing.T) {
 		"B2xMakeQuad",
 		"B2xMakeQuint",
 		"B2xPairSum",
+		"B2xRetF4",
+		"B2xRetF5",
 		"B2xSpillNarrow",
 		"B2xSumMixedOverflow",
 		"B2xSumNineFloats",
+		"B2xTakeF2",
+		"G1mxEchoPair",
+		"G1mxMixedRun",
+		"G1mxPairSumPair",
 		"GetDestroyCount",
 		"MakeThreeTuple",
 		"MakeTwoTuple",
@@ -174,6 +180,8 @@ func TestGenerateFixture(t *testing.T) {
 		"ReturnFPTuple",
 		"SumEightArgs",
 		"SwiftaccxClassDeinitCount",
+		"SwiftaccxReadComputedBase",
+		"SwiftaccxReadComputedV",
 		"SwiftaccxReadF1a",
 		"SwiftaccxReadF5e",
 		"SwiftaccxReadS1a",
@@ -294,6 +302,8 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture..swiftaccxReadS5e:=swiftfixture.AccS5#false->Swift.Int",
 		"swiftfixture..swiftaccxReadF1a:=swiftfixture.AccF1#false->Swift.Int",
 		"swiftfixture..swiftaccxReadF5e:=swiftfixture.AccF5#false->Swift.Int",
+		"swiftfixture..swiftaccxReadComputedV:=swiftfixture.AccComputed#false->Swift.Int",
+		"swiftfixture..swiftaccxReadComputedBase:=swiftfixture.AccComputed#false->Swift.Int",
 		"swiftfixture..swiftaccxClassDeinitCount->Swift.Int",
 		"swiftfixture..b2xPairSum:=swiftfixture.AccF2#false->Swift.Int",
 		"swiftfixture..b2xMakeQuad:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->swiftfixture.AccF4",
@@ -301,6 +311,12 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture..b2xSpillNarrow:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int8#false:=Swift.Int16#false->Swift.Int",
 		"swiftfixture..b2xSumNineFloats:=Swift.Float#false:=Swift.Float#false:=Swift.Float#false:=Swift.Float#false:=Swift.Float#false:=Swift.Float#false:=Swift.Float#false:=Swift.Float#false:=Swift.Float#false->Swift.Float",
 		"swiftfixture..b2xSumMixedOverflow:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int8#false:=Swift.Int16#false->Swift.Int",
+		"swiftfixture..b2xTakeF2:=swiftfixture.AccF2#false->Swift.Int",
+		"swiftfixture..b2xRetF4:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->swiftfixture.AccF4",
+		"swiftfixture..b2xRetF5:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->swiftfixture.AccF5",
+		"swiftfixture..g1mxPairSumPair:=swiftfixture.AccF2#false:=swiftfixture.AccF2#false->Swift.Int",
+		"swiftfixture..g1mxEchoPair:=swiftfixture.AccF2#false->swiftfixture.AccF2",
+		"swiftfixture..g1mxMixedRun:=swiftfixture.AccF2#false:=swiftfixture.AccF2#false:=swiftfixture.AccF4#false->Swift.Int",
 	}
 	var gotIdentities []string
 	for _, accepted := range res.Accepted {
@@ -375,7 +391,12 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		{"makeResilientLargeStruct", "size is not part of its ABI"},
 		{"processSIMD", "float or vector argument beyond scalar Double and Float"},
 		{"abiScaleSIMD4", "float or vector argument beyond scalar Double and Float"},
-		{"swiftaccxReadComputedV", "compressed identifier form is unmeasured"},
+		// swiftaccxReadComputedV and swiftaccxReadComputedBase were
+		// refused here until G1m: their parameter type shares a word
+		// with the declaration's own name, and the mangler could not
+		// write the compressed identifier. They are bound now, so the
+		// refusal is satisfied rather than dropped; the ledger carries
+		// them among the accepted declarations.
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -409,13 +430,14 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 	// call-plan class the catalogue marked missing, each refused by an
 	// existing stable reason. ObjCBox contributes its @objc deinit and its
 	// method; PackedSubword contributes three unsupported sub-word
-	// property types and one Int property.
+	// property types and one Int property. G1mHolder, added by G1m to carry
+	// the method shapes, contributes its own base property.
 	wantReceiverReasons := map[string]int{
 		"deinitializer is not callable from Go":                                   5,
 		"frozen receiver":                                                         5,
 		"generic receiver parent":                                                 3,
 		"non-final class property dispatch is unmeasured":                         1,
-		"property accessor is unresolved or unsupported":                          21,
+		"property accessor is unresolved or unsupported":                          22,
 		"receiver parent has inheritance or conformance":                          20,
 		"receiver parent is not a resilient struct":                               24,
 		"static receiver property is unsupported":                                 3,

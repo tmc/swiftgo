@@ -1,6 +1,6 @@
 {
   "module": "swiftfixture",
-  "total": 252,
+  "total": 276,
   "declarations": [
     {
       "index": 0,
@@ -949,14 +949,12 @@
     {
       "index": 169,
       "identity": "swiftfixture..swiftaccxReadComputedV:=swiftfixture.AccComputed#false-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "cannot be mangled: mangle func swiftfixture.swiftaccxReadComputedV: parameter \"swiftfixture.AccComputed\": type \"swiftfixture.AccComputed\" shares a word with the declaration's own name; the compressed identifier form is unmeasured"
+      "verdict": "accepted"
     },
     {
       "index": 170,
       "identity": "swiftfixture..swiftaccxReadComputedBase:=swiftfixture.AccComputed#false-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "cannot be mangled: mangle func swiftfixture.swiftaccxReadComputedBase: parameter \"swiftfixture.AccComputed\": type \"swiftfixture.AccComputed\" shares a word with the declaration's own name; the compressed identifier form is unmeasured"
+      "verdict": "accepted"
     },
     {
       "index": 171,
@@ -1430,6 +1428,144 @@
       "index": 251,
       "identity": "swiftfixture..b2xSumMixedOverflow:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int8#false:=Swift.Int16#false-\u003eSwift.Int",
       "verdict": "accepted"
+    },
+    {
+      "index": 252,
+      "identity": "swiftfixture..b2xTakeF2:=swiftfixture.AccF2#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 253,
+      "identity": "swiftfixture..b2xRetF4:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false-\u003eswiftfixture.AccF4",
+      "verdict": "accepted"
+    },
+    {
+      "index": 254,
+      "identity": "swiftfixture..b2xRetF5:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false-\u003eswiftfixture.AccF5",
+      "verdict": "accepted"
+    },
+    {
+      "index": 255,
+      "identity": "swiftfixture..g1mxSumInts:=[Swift.Int]#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "unmeasured: unmeasured: Array parameter"
+    },
+    {
+      "index": 256,
+      "identity": "swiftfixture..g1mxEchoInts:=[Swift.Int]#false-\u003e[Swift.Int]",
+      "verdict": "refused",
+      "reason": "unmeasured: unmeasured: Array parameter"
+    },
+    {
+      "index": 257,
+      "identity": "swiftfixture..g1mxThreeArrays:=[Swift.Int]#false:=[Swift.Int]#false:=[Swift.Int]#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "unmeasured: unmeasured: Array parameter"
+    },
+    {
+      "index": 258,
+      "identity": "swiftfixture..g1mxOptionalInt:=Swift.Int?#false-\u003eSwift.Int?",
+      "verdict": "refused",
+      "reason": "parameter 0 has type \"Swift.Int?\": type \"Swift.Int?\" has no measured Go lowering"
+    },
+    {
+      "index": 259,
+      "identity": "swiftfixture..g1mxOptionalPair:=swiftfixture.AccF2?#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "parameter 0 has type \"swiftfixture.AccF2?\": type \"swiftfixture.AccF2?\" has no measured Go lowering"
+    },
+    {
+      "index": 260,
+      "identity": "swiftfixture..g1mxCountPairs:=[Swift.String : Swift.Int]#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "unmeasured: unmeasured: String parameter"
+    },
+    {
+      "index": 261,
+      "identity": "swiftfixture..g1mxEchoPairs:=[Swift.String : Swift.Int]#false-\u003e[Swift.String : Swift.Int]",
+      "verdict": "refused",
+      "reason": "unmeasured: unmeasured: String parameter"
+    },
+    {
+      "index": 262,
+      "identity": "swiftfixture..g1mxCountSet:=Swift.Set\u003cSwift.Int\u003e#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "parameter 0 has type \"Swift.Set\u003cSwift.Int\u003e\": type \"Swift.Set\u003cSwift.Int\u003e\" has no measured Go lowering"
+    },
+    {
+      "index": 263,
+      "identity": "swiftfixture..g1mxEchoSet:=Swift.Set\u003cSwift.Int\u003e#false-\u003eSwift.Set\u003cSwift.Int\u003e",
+      "verdict": "refused",
+      "reason": "parameter 0 has type \"Swift.Set\u003cSwift.Int\u003e\": type \"Swift.Set\u003cSwift.Int\u003e\" has no measured Go lowering"
+    },
+    {
+      "index": 264,
+      "identity": "swiftfixture..g1mxScaleVector:=Swift.SIMD4\u003cSwift.Float\u003e#false-\u003eSwift.SIMD4\u003cSwift.Float\u003e",
+      "verdict": "refused",
+      "reason": "unsupported-type: float or vector argument beyond scalar Double and Float is unmeasured"
+    },
+    {
+      "index": 265,
+      "identity": "swiftfixture..g1mxVectorWidths:=Swift.SIMD4\u003cSwift.Float\u003e#false:=Swift.SIMD4\u003cSwift.Double\u003e#false-\u003eSwift.Double",
+      "verdict": "refused",
+      "reason": "unsupported-type: float or vector argument beyond scalar Double and Float is unmeasured"
+    },
+    {
+      "index": 266,
+      "identity": "swiftfixture..g1mxPairSumPair:=swiftfixture.AccF2#false:=swiftfixture.AccF2#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 267,
+      "identity": "swiftfixture..g1mxEchoPair:=swiftfixture.AccF2#false-\u003eswiftfixture.AccF2",
+      "verdict": "accepted"
+    },
+    {
+      "index": 268,
+      "identity": "swiftfixture..g1mxMixedRun:=swiftfixture.AccF2#false:=swiftfixture.AccF2#false:=swiftfixture.AccF4#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 269,
+      "identity": "swiftfixture..g1mxArrayOfPairs:=[swiftfixture.AccF2]#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "unmeasured: unmeasured: Array parameter"
+    },
+    {
+      "index": 270,
+      "identity": "swiftfixture..g1mxThreeStrings:=Swift.String#false:=Swift.String#false:=Swift.String#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "unmeasured: unmeasured: String parameter"
+    },
+    {
+      "index": 271,
+      "identity": "swiftfixture..G1mHolder",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 272,
+      "identity": "swiftfixture.G1mHolder.base.getter",
+      "verdict": "refused",
+      "reason": "property accessor is unresolved or unsupported"
+    },
+    {
+      "index": 273,
+      "identity": "swiftfixture.G1mHolder.init(base: Swift.Int)",
+      "verdict": "refused",
+      "reason": "initializer is ambiguous or unsupported"
+    },
+    {
+      "index": 274,
+      "identity": "swiftfixture.G1mHolder.combine:=swiftfixture.G1mHolder#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "receiver method is ambiguous or unsupported"
+    },
+    {
+      "index": 275,
+      "identity": "swiftfixture.G1mHolder.scale:=swiftfixture.AccF2#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "receiver method is ambiguous or unsupported"
     }
   ],
   "reason_histogram": {
@@ -1438,25 +1574,26 @@
     "callback-block: function-type parameter; a block must be fabricated with its descriptor": 1,
     "callback-c: function-type parameter; the C convention is the tractable tier and is unmeasured": 1,
     "callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists": 2,
-    "cannot be mangled: mangle func swiftfixture.swiftaccxReadComputedBase: parameter \"swiftfixture.AccComputed\": type \"swiftfixture.AccComputed\" shares a word with the declaration's own name; the compressed identifier form is unmeasured": 1,
-    "cannot be mangled: mangle func swiftfixture.swiftaccxReadComputedV: parameter \"swiftfixture.AccComputed\": type \"swiftfixture.AccComputed\" shares a word with the declaration's own name; the compressed identifier form is unmeasured": 1,
     "deinitializer is not callable from Go": 5,
     "frozen receiver": 5,
     "generic receiver parent": 3,
     "generic: generic signature": 3,
-    "initializer is ambiguous or unsupported": 1,
+    "initializer is ambiguous or unsupported": 2,
     "key-path: key path parameter; its accessors are local symbols and the value is runtime-built": 1,
     "non-final class property dispatch is unmeasured": 1,
-    "not a function; only functions are bound": 30,
-    "parameter 0 has type \"Swift.Set\u003cSwift.Int\u003e\": type \"Swift.Set\u003cSwift.Int\u003e\" has no measured Go lowering": 1,
+    "not a function; only functions are bound": 31,
+    "parameter 0 has type \"Swift.Int?\": type \"Swift.Int?\" has no measured Go lowering": 1,
+    "parameter 0 has type \"Swift.Set\u003cSwift.Int\u003e\": type \"Swift.Set\u003cSwift.Int\u003e\" has no measured Go lowering": 3,
     "parameter 0 has type \"[Swift.Int : Swift.Int]\": type \"[Swift.Int : Swift.Int]\" has no measured Go lowering": 1,
     "parameter 0 has type \"any swiftfixture.CustomValueProtocol\": type \"any swiftfixture.CustomValueProtocol\" has no measured Go lowering": 1,
     "parameter 0 has type \"any swiftfixture.SwiftwitnessxThree\": type \"any swiftfixture.SwiftwitnessxThree\" has no measured Go lowering": 1,
     "parameter 0 has type \"swiftfixture.AccClass\": type \"swiftfixture.AccClass\" has no measured Go lowering": 2,
+    "parameter 0 has type \"swiftfixture.AccF2?\": type \"swiftfixture.AccF2?\" has no measured Go lowering": 1,
     "parameter 0 has type \"swiftfixture.DestroyTracker?\": type \"swiftfixture.DestroyTracker?\" has no measured Go lowering": 1,
     "parameter 0 has type \"swiftfixture.SimpleEnum\": type \"swiftfixture.SimpleEnum\" has no measured Go lowering": 1,
     "parameter 0 type PackedSubword cannot be constructed; its initializer is not bound": 1,
-    "property accessor is unresolved or unsupported": 21,
+    "property accessor is unresolved or unsupported": 22,
+    "receiver method is ambiguous or unsupported": 2,
     "receiver parent has inheritance or conformance": 20,
     "receiver parent is not a resilient struct": 24,
     "result type \"Swift.Int64?\": type \"Swift.Int64?\" has no measured Go lowering": 1,
@@ -1468,9 +1605,9 @@
     "returns Void; there is no result to compare against Swift": 1,
     "static receiver property is unsupported": 3,
     "throws-unmeasured: throwing declaration; x21 is read but no error is extracted or released": 2,
-    "unmeasured: unmeasured: Array parameter": 3,
+    "unmeasured: unmeasured: Array parameter": 7,
     "unmeasured: unmeasured: Array parameter result": 1,
-    "unmeasured: unmeasured: String parameter": 2,
+    "unmeasured: unmeasured: String parameter": 5,
     "unmeasured: unmeasured: String parameter result": 2,
     "unmeasured: unmeasured: variadic parameter": 1,
     "unsupported accessor _read": 1,
@@ -1480,6 +1617,6 @@
     "unsupported-shape: member of extension swiftfixture.SwiftwitnessyBox": 1,
     "unsupported-shape: member of extension swiftfixture.SwiftwitnessyImpl": 1,
     "unsupported-shape: member of extension swiftfixture.SwiftwitnessyShapes": 1,
-    "unsupported-type: float or vector argument beyond scalar Double and Float is unmeasured": 2
+    "unsupported-type: float or vector argument beyond scalar Double and Float is unmeasured": 4
   }
 }

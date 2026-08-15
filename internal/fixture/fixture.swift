@@ -866,10 +866,11 @@ public func makeOpaqueValue(_ base: Int) -> some CustomValueProtocol {
 // x0 and x1 as two consecutive integer words. The weight makes the field
 // order observable, so swapping the two words is a wrong number.
 //
-// The name shares no word with AccF2 on purpose. Swift's mangler compresses
-// an identifier by reusing words of identifiers already in the symbol, and
-// swiftmangle does not model that compression; a name overlapping the type's
-// spelling would need a symbol form no measurement here pins.
+// The name shares no word with AccF2. B2 chose it that way because the
+// mangler of the time could not compress an identifier against a word already
+// in the symbol. G1m models that compression, and b2xTakeF2 below is the same
+// shape under the name B2 had to avoid, so the grammar cannot be evaded by
+// renaming a declaration again.
 @inline(never)
 public func b2xPairSum(_ v: AccF2) -> Int {
     return v.a &+ v.b &* 10
@@ -924,4 +925,164 @@ public func b2xSumNineFloats(_ a: Float, _ b: Float, _ c: Float, _ d: Float, _ e
 @inline(never)
 public func b2xSumMixedOverflow(_ a: Int, _ b: Int, _ c: Int, _ d: Int, _ e: Int, _ f: Int, _ g: Int, _ h: Int, _ i: Int, _ j: Int8, _ k: Int16) -> Int {
     return a &+ b &* 10 &+ c &* 100 &+ d &* 1000 &+ e &* 10000 &+ f &* 100000 &+ g &* 1000000 &+ h &* 10000000 &+ i &* 100000000 &+ Int(j) &* 1000000000 &+ Int(k) &* 10000000000
+}
+
+// MARK: G1m — canonical symbol encoding
+//
+// The g1mx prefix marks declarations roadmap G1m's slice owns. None of them
+// is here for its calling convention: each one pins one production of Swift's
+// name mangling that swiftmangle previously refused, and the gate of record is
+// byte equality with nm's export table, not a demangler round trip.
+//
+// The three b2x names below are the ones roadmap B2 had to rename around --
+// b2xPairSum, b2xMakeQuad and b2xMakeQuint are the renamed spellings and stay
+// where they are. Both spellings must be nameable, so that a later slice
+// cannot evade the compression grammar by renaming a declaration.
+
+// b2xTakeF2 is b2xPairSum under the name B2 could not mangle: F2 is a word of
+// both the function's name and the parameter type's, so Swift writes AccF2 as
+// 03AccD0, a reference to the word F2 already in the symbol.
+@inline(never)
+public func b2xTakeF2(_ v: AccF2) -> Int {
+    return v.a &+ v.b &* 10
+}
+
+// b2xRetF4 is b2xMakeQuad under B2's original name: the shared word is F4.
+@inline(never)
+public func b2xRetF4(_ a: Int, _ b: Int, _ c: Int, _ d: Int) -> AccF4 {
+    return AccF4(a: a, b: b, c: c, d: d)
+}
+
+// b2xRetF5 is b2xMakeQuint under B2's original name: the shared word is F5.
+@inline(never)
+public func b2xRetF5(_ a: Int, _ b: Int, _ c: Int, _ d: Int, _ e: Int) -> AccF5 {
+    return AccF5(a: a, b: b, c: c, d: d, e: e)
+}
+
+// g1mxSumInts takes a bound generic nominal, Array<Int>, whose argument list
+// swiftmangle previously could not write at all.
+@inline(never)
+public func g1mxSumInts(_ a: [Int]) -> Int {
+    return a.reduce(0, &+)
+}
+
+// g1mxEchoInts names Array<Int> twice. The second mention is a back-reference
+// to the entity index the first one took, not the type written again.
+@inline(never)
+public func g1mxEchoInts(_ a: [Int]) -> [Int] {
+    return a
+}
+
+// g1mxThreeArrays names Array<Int> three times running, which is the
+// repeat-count form of a back-reference run rather than three separate ones.
+@inline(never)
+public func g1mxThreeArrays(_ a: [Int], _ b: [Int], _ c: [Int]) -> Int {
+    return a.count &+ b.count &* 10 &+ c.count &* 100
+}
+
+// g1mxOptionalInt is the sugared optional, which is the wrapped type followed
+// by Sg rather than the general bound generic form.
+@inline(never)
+public func g1mxOptionalInt(_ a: Int?) -> Int? {
+    return a
+}
+
+// g1mxOptionalPair wraps a module nominal in an optional, so the optional's
+// entity index follows the two the nominal takes.
+@inline(never)
+public func g1mxOptionalPair(_ a: AccF2?) -> Int {
+    return a?.a ?? -1
+}
+
+// g1mxCountPairs takes a Dictionary, whose two-argument list is the shape
+// swiftmangle refused outright for its brackets.
+@inline(never)
+public func g1mxCountPairs(_ d: [String: Int]) -> Int {
+    return d.count
+}
+
+// g1mxEchoPairs names the same Dictionary twice.
+@inline(never)
+public func g1mxEchoPairs(_ d: [String: Int]) -> [String: Int] {
+    return d
+}
+
+// g1mxCountSet takes a Set, the third bracketed spelling.
+@inline(never)
+public func g1mxCountSet(_ s: Set<Int>) -> Int {
+    return s.count
+}
+
+// g1mxEchoSet names the same Set twice.
+@inline(never)
+public func g1mxEchoSet(_ s: Set<Int>) -> Set<Int> {
+    return s
+}
+
+// g1mxScaleVector takes and returns SIMD4<Float>. The base nominal is written
+// in full once and the bound type is back-referenced, which is the pair of
+// productions B2 measured and could not write.
+@inline(never)
+public func g1mxScaleVector(_ v: SIMD4<Float>) -> SIMD4<Float> {
+    return v * 2.0
+}
+
+// g1mxVectorWidths names SIMD4<Float> and SIMD4<Double>. The second bound
+// type back-references the base nominal alone, not the bound type.
+@inline(never)
+public func g1mxVectorWidths(_ v: SIMD4<Float>, _ w: SIMD4<Double>) -> Double {
+    return Double(v.sum()) + w.sum()
+}
+
+// g1mxPairSumPair names AccF2 twice: the second is a back-reference.
+@inline(never)
+public func g1mxPairSumPair(_ a: AccF2, _ b: AccF2) -> Int {
+    return a.a &+ b.b &* 10
+}
+
+// g1mxEchoPair returns the nominal it takes, so the back-reference falls
+// between the result and the parameter rather than between two parameters.
+@inline(never)
+public func g1mxEchoPair(_ v: AccF2) -> AccF2 {
+    return v
+}
+
+// g1mxMixedRun puts a back-reference next to a module context reference: the
+// run is written with one A and one letter per entry.
+@inline(never)
+public func g1mxMixedRun(_ a: AccF2, _ b: AccF2, _ c: AccF4) -> Int {
+    return a.a &+ b.b &* 10 &+ c.d &* 100
+}
+
+// g1mxArrayOfPairs nests a module nominal inside a bound generic.
+@inline(never)
+public func g1mxArrayOfPairs(_ a: [AccF2]) -> Int {
+    return a.count
+}
+
+// g1mxThreeStrings repeats a standard substitution three times, which is the
+// S3S repeat form and not a back-reference run.
+@inline(never)
+public func g1mxThreeStrings(_ a: String, _ b: String, _ c: String) -> Int {
+    return a.count &+ b.count &* 10 &+ c.count &* 100
+}
+
+// G1mHolder carries the method shapes. A method's receiver takes entity
+// indices before the signature does, so a method naming its own type or
+// another module type is a different numbering from the top-level case.
+public struct G1mHolder {
+    public var base: Int
+    public init(base: Int) { self.base = base }
+
+    // combine names G1mHolder in a signature whose context is G1mHolder.
+    @inline(never)
+    public func combine(_ other: G1mHolder) -> Int {
+        return base &+ other.base &* 10
+    }
+
+    // scale names a different module type from inside a nominal context.
+    @inline(never)
+    public func scale(_ v: AccF2) -> Int {
+        return base &* v.a &+ v.b
+    }
 }

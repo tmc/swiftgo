@@ -1,0 +1,662 @@
+package swiftmangle
+
+import (
+	"fmt"
+	"strconv"
+	"strings"
+)
+
+// A symbol assembles one mangled symbol.
+//
+// Swift's mangling is not a concatenation of independently encoded pieces.
+// Two tables span the whole symbol and both are consulted by every component:
+//
+//   - The entity table. Every module, identifier, nominal declaration and
+//     bound generic type the mangler writes is given the next index, and a
+//     repeat is written as a back-reference to that index instead of being
+//     written again. An encoder that does not keep this table cannot know
+//     whether to write a type or a reference, which is why the earlier
+//     encoder had to refuse any signature naming one type twice.
+//
+//   - The word table. Every word of every identifier is given the next index,
+//     and an identifier that repeats a word already in the table writes a
+//     letter naming that word instead of the letters of the word. This is why
+//     AccF2 inside b2xTakeF2 is written 03AccD0 and not 5AccF2.
+//
+// Both tables are measured against the compiler, not derived from the
+// specification: see docs/specs/g1m-canonical-mangling-2026-08-15.md and
+// TestMangleSignaturesAgainstCompiler, which compares every shape here byte
+// for byte with nm's export table.
+type symbol struct {
+	atoms []atom
+	words []string
+	subst map[string]int
+	next  int
+	kinds map[string]Nominal
+}
+
+// maxIndex is the number of entries either table can name. A back-reference
+// and a word reference are both a single letter, so the twenty-seventh entry
+// has no measured spelling: Swift writes a natural number there and that form
+// is not measured here.
+const maxIndex = 26
+
+// An atom is one piece of the emitted symbol. The distinction matters because
+// two adjacent pieces of the same kind fuse: SiSi is written S2i and two
+// adjacent back-references share one A prefix.
+type atom struct {
+	kind  atomKind
+	text  string
+	index int
+}
+
+type atomKind int
+
+const (
+	// atomRaw is literal output that fuses with nothing.
+	atomRaw atomKind = iota
+	// atomStd is a two-character standard substitution such as Si.
+	atomStd
+	// atomRef is a back-reference to an entity table index.
+	atomRef
+)
+
+func newSymbol(kinds map[string]Nominal) *symbol {
+	s := &symbol{subst: make(map[string]int), kinds: make(map[string]Nominal, len(kinds))}
+	for spelling, kind := range kinds {
+		key := spelling
+		if t, err := parseType(spelling); err == nil {
+			key = t.String()
+		}
+		s.kinds[key] = kind
+	}
+	return s
+}
+
+func (s *symbol) raw(text string) { s.atoms = append(s.atoms, atom{kind: atomRaw, text: text}) }
+
+func (s *symbol) std(abbr string) { s.atoms = append(s.atoms, atom{kind: atomStd, text: abbr}) }
+
+// define gives key the next entity index.
+func (s *symbol) define(key string) int {
+	i := s.next
+	s.next++
+	s.subst[key] = i
+	return i
+}
+
+// appendRef writes a back-reference to an entity index.
+func (s *symbol) appendRef(i int) error {
+	if i >= maxIndex {
+		return fmt.Errorf("back-reference to entity %d: the letter form names at most %d entities and the natural-number form is unmeasured", i, maxIndex)
+	}
+	s.atoms = append(s.atoms, atom{kind: atomRef, index: i})
+	return nil
+}
+
+// build renders the atoms, fusing adjacent runs.
+func (s *symbol) build() string {
+	var b strings.Builder
+	b.WriteString("$s")
+	for i := 0; i < len(s.atoms); {
+		a := s.atoms[i]
+		switch a.kind {
+		case atomRaw:
+			b.WriteString(a.text)
+			i++
+		case atomStd:
+			n := 1
+			for i+n < len(s.atoms) && s.atoms[i+n].kind == atomStd && s.atoms[i+n].text == a.text {
+				n++
+			}
+			if n == 1 {
+				b.WriteString(a.text)
+			} else {
+				b.WriteString("S")
+				b.WriteString(strconv.Itoa(n))
+				b.WriteString(a.text[1:])
+			}
+			i += n
+		case atomRef:
+			j := i
+			for j < len(s.atoms) && s.atoms[j].kind == atomRef {
+				j++
+			}
+			b.WriteString(refRun(s.atoms[i:j]))
+			i = j
+		}
+	}
+	return b.String()
+}
+
+// refRun writes a run of adjacent back-references. The run opens with one A,
+// each entry that repeats carries its repeat count, and the last entry's
+// letter is upper case because that is what ends the run. Measured:
+// A2dA is entity 3 twice then entity 0.
+func refRun(refs []atom) string {
+	var b strings.Builder
+	b.WriteString("A")
+	for i := 0; i < len(refs); {
+		n := 1
+		for i+n < len(refs) && refs[i+n].index == refs[i].index {
+			n++
+		}
+		if n > 1 {
+			b.WriteString(strconv.Itoa(n))
+		}
+		if i+n == len(refs) {
+			b.WriteByte(byte('A' + refs[i].index))
+		} else {
+			b.WriteByte(byte('a' + refs[i].index))
+		}
+		i += n
+	}
+	return b.String()
+}
+
+// appendModule writes a module context. The Swift module is a standard
+// substitution and takes no entity index; any other module takes one, and a
+// second mention of it is a back-reference.
+func (s *symbol) appendModule(name string) error {
+	if name == "" {
+		return fmt.Errorf("empty module")
+	}
+	if name == "Swift" {
+		s.raw("s")
+		return nil
+	}
+	if i, ok := s.subst["mod:"+name]; ok {
+		return s.appendRef(i)
+	}
+	if err := s.appendIdentifier(name); err != nil {
+		return err
+	}
+	// The identifier just written is the module entity; naming it under
+	// both keys keeps a later module mention and a later identifier of the
+	// same spelling on the same index.
+	s.subst["mod:"+name] = s.subst["id:"+name]
+	return nil
+}
+
+// appendIdentifier writes an identifier, as a back-reference if the whole
+// spelling has been written before and in word-compressed form otherwise.
+func (s *symbol) appendIdentifier(name string) error {
+	if name == "" {
+		return fmt.Errorf("empty identifier")
+	}
+	if i, ok := s.subst["id:"+name]; ok {
+		return s.appendRef(i)
+	}
+	if needsPunycode(name) {
+		enc, err := punycodeIdentifier(name)
+		if err != nil {
+			return err
+		}
+		s.raw(enc)
+		s.define("id:" + name)
+		return nil
+	}
+	s.raw(s.compressIdentifier(name))
+	s.define("id:" + name)
+	return nil
+}
+
+// compressIdentifier writes an identifier, replacing each word already in the
+// word table with a letter naming it and recording the words that are new.
+//
+// The compressed form opens with 0, then alternates runs of word letters with
+// length-prefixed literal text. Every letter but the last is lower case; the
+// last is upper case, which is what tells the demangler the letters have run
+// out. A compressed form whose last element is a letter closes with a zero
+// length. Measured: fooBarFooBarFoo is 09fooBarFoocD0 and AccF2 inside
+// b2xTakeF2 is 03AccD0.
+func (s *symbol) compressIdentifier(name string) string {
+	type event struct {
+		word  int
+		lit   string
+		isSub bool
+	}
+	var events []event
+	last := 0
+	for _, span := range splitWords(name) {
+		text := name[span[0]:span[1]]
+		if i, ok := s.wordIndex(text); ok {
+			events = append(events, event{lit: name[last:span[0]]}, event{word: i, isSub: true})
+			last = span[1]
+			continue
+		}
+		s.recordWord(text)
+	}
+	if len(events) == 0 {
+		return strconv.Itoa(len(name)) + name
+	}
+	events = append(events, event{lit: name[last:]})
+
+	lastSub := 0
+	for i, e := range events {
+		if e.isSub {
+			lastSub = i
+		}
+	}
+	var b strings.Builder
+	b.WriteString("0")
+	for i, e := range events {
+		if e.isSub {
+			if i == lastSub {
+				b.WriteByte(byte('A' + e.word))
+			} else {
+				b.WriteByte(byte('a' + e.word))
+			}
+			continue
+		}
+		if e.lit != "" {
+			b.WriteString(strconv.Itoa(len(e.lit)))
+			b.WriteString(e.lit)
+		}
+	}
+	if events[len(events)-1].lit == "" {
+		b.WriteString("0")
+	}
+	return b.String()
+}
+
+func (s *symbol) wordIndex(word string) (int, bool) {
+	for i, w := range s.words {
+		if w == word {
+			return i, i < maxIndex
+		}
+	}
+	return 0, false
+}
+
+// recordWord adds a word to the word table. A word of one character is never
+// recorded -- measured: the x of xRedGreenRedGreenRed is written out while Red
+// and Green are compressed -- and the table stops at the last index a letter
+// can name.
+func (s *symbol) recordWord(word string) {
+	if len(word) < 2 || len(s.words) >= maxIndex {
+		return
+	}
+	if _, ok := s.wordIndex(word); ok {
+		return
+	}
+	s.words = append(s.words, word)
+}
+
+// splitWords returns the spans of the words of an identifier. A word starts at
+// a character that is neither a digit nor an underscore and ends at an
+// underscore or at an upper-case character following a lower-case one.
+// Measured: b2xTakeF2 is b2x, Take, F2, and ABCDef is one word.
+func splitWords(name string) [][2]int {
+	var spans [][2]int
+	start := -1
+	for i := 0; i <= len(name); i++ {
+		if start >= 0 && (i == len(name) || isWordEnd(name[i], name[i-1])) {
+			spans = append(spans, [2]int{start, i})
+			start = -1
+		}
+		if start < 0 && i < len(name) && isWordStart(name[i]) {
+			start = i
+		}
+	}
+	return spans
+}
+
+func isWordStart(c byte) bool { return !(c >= '0' && c <= '9') && c != '_' }
+
+func isWordEnd(c, prev byte) bool {
+	if c == '_' {
+		return true
+	}
+	return !isUpper(prev) && isUpper(c)
+}
+
+func isUpper(c byte) bool { return c >= 'A' && c <= 'Z' }
+
+// A stype is a parsed type spelling. A tuple has no name and holds its
+// elements; every other type has a module and a name and, when it is a bound
+// generic, its arguments.
+type stype struct {
+	module string
+	name   string
+	args   []stype
+	elems  []stype
+}
+
+func (t stype) String() string {
+	if t.name == "" {
+		parts := make([]string, len(t.elems))
+		for i, e := range t.elems {
+			parts[i] = e.String()
+		}
+		return "(" + strings.Join(parts, ",") + ")"
+	}
+	base := t.name
+	if t.module != "" {
+		base = t.module + "." + t.name
+	}
+	if len(t.args) == 0 {
+		return base
+	}
+	parts := make([]string, len(t.args))
+	for i, a := range t.args {
+		parts[i] = a.String()
+	}
+	return base + "<" + strings.Join(parts, ",") + ">"
+}
+
+// simdWidths are the SIMD vector types whose mangling a compiled fixture
+// pins. Each is a struct of the Swift module generic over its scalar, so
+// SIMD4<Float> is s5SIMD4V y Sf G.
+var simdWidths = map[string]bool{
+	"SIMD2": true, "SIMD3": true, "SIMD4": true,
+	"SIMD8": true, "SIMD16": true, "SIMD32": true, "SIMD64": true,
+}
+
+// stdlibGenerics are the standard-library generic types with an abbreviation
+// for the unbound type, and the number of arguments each takes.
+var stdlibGenerics = map[string]struct {
+	abbr  string
+	arity int
+}{
+	"Array":      {"Sa", 1},
+	"Dictionary": {"SD", 2},
+	"Set":        {"Sh", 1},
+}
+
+// bareStdlib reports whether an unqualified name is a Swift type this package
+// can place in the Swift module. A bare name that is not one of these gives no
+// module, and a symbol assembled from a guessed module names a declaration in
+// the wrong place.
+func bareStdlib(name string) bool {
+	if _, ok := abbreviation(name); ok {
+		return true
+	}
+	if _, ok := stdlibNominals[name]; ok {
+		return true
+	}
+	if _, ok := stdlibGenerics[name]; ok {
+		return true
+	}
+	return simdWidths[name] || name == "Optional"
+}
+
+// parseType parses a type spelling as a .swiftinterface writes it. Sugar is
+// desugared here so that the encoder sees one shape: T? is Swift.Optional<T>,
+// [T] is Swift.Array<T> and [K : V] is Swift.Dictionary<K, V>.
+func parseType(spelling string) (stype, error) {
+	s := strings.TrimSpace(spelling)
+	if s == "" {
+		return stype{}, fmt.Errorf("empty type")
+	}
+	if strings.Contains(s, "->") {
+		return stype{}, fmt.Errorf("function type %q", spelling)
+	}
+	for _, p := range []string{"any ", "some ", "inout ", "borrowing ", "consuming ", "__owned ", "__shared ", "@"} {
+		if strings.HasPrefix(s, p) {
+			return stype{}, fmt.Errorf("unsupported type %q", spelling)
+		}
+	}
+	if strings.ContainsAny(s, "!&{}") {
+		return stype{}, fmt.Errorf("unsupported type %q", spelling)
+	}
+	if strings.HasSuffix(s, "?") {
+		inner, err := parseType(s[:len(s)-1])
+		if err != nil {
+			return stype{}, err
+		}
+		return stype{module: "Swift", name: "Optional", args: []stype{inner}}, nil
+	}
+	if strings.HasPrefix(s, "(") && strings.HasSuffix(s, ")") {
+		parts, err := splitTop(s[1:len(s)-1], ',')
+		if err != nil {
+			return stype{}, err
+		}
+		if len(parts) < 2 {
+			return stype{}, fmt.Errorf("parenthesised type %q", spelling)
+		}
+		elems := make([]stype, len(parts))
+		for i, p := range parts {
+			if strings.Contains(p, ":") {
+				return stype{}, fmt.Errorf("labelled tuple element %q", p)
+			}
+			e, err := parseType(p)
+			if err != nil {
+				return stype{}, err
+			}
+			elems[i] = e
+		}
+		return stype{elems: elems}, nil
+	}
+	if strings.HasPrefix(s, "[") && strings.HasSuffix(s, "]") {
+		parts, err := splitTop(s[1:len(s)-1], ':')
+		if err != nil {
+			return stype{}, err
+		}
+		switch len(parts) {
+		case 1:
+			el, err := parseType(parts[0])
+			if err != nil {
+				return stype{}, err
+			}
+			return stype{module: "Swift", name: "Array", args: []stype{el}}, nil
+		case 2:
+			k, err := parseType(parts[0])
+			if err != nil {
+				return stype{}, err
+			}
+			v, err := parseType(parts[1])
+			if err != nil {
+				return stype{}, err
+			}
+			return stype{module: "Swift", name: "Dictionary", args: []stype{k, v}}, nil
+		}
+		return stype{}, fmt.Errorf("unsupported type %q", spelling)
+	}
+	if strings.HasSuffix(s, ">") {
+		i := strings.Index(s, "<")
+		if i <= 0 {
+			return stype{}, fmt.Errorf("unsupported type %q", spelling)
+		}
+		base, err := parseType(s[:i])
+		if err != nil {
+			return stype{}, err
+		}
+		parts, err := splitTop(s[i+1:len(s)-1], ',')
+		if err != nil {
+			return stype{}, err
+		}
+		args := make([]stype, len(parts))
+		for j, p := range parts {
+			a, err := parseType(p)
+			if err != nil {
+				return stype{}, err
+			}
+			args[j] = a
+		}
+		base.args = args
+		return base, nil
+	}
+
+	module, name := "", s
+	if i := strings.LastIndex(s, "."); i != -1 {
+		module, name = s[:i], s[i+1:]
+	}
+	if strings.Contains(module, ".") {
+		return stype{}, fmt.Errorf("nested type %q", spelling)
+	}
+	if module == "" {
+		if !bareStdlib(name) {
+			return stype{}, fmt.Errorf("unqualified type %q", spelling)
+		}
+		module = "Swift"
+	}
+	return stype{module: module, name: name}, nil
+}
+
+// splitTop splits at sep, ignoring separators inside brackets.
+func splitTop(s string, sep rune) ([]string, error) {
+	var parts []string
+	depth, start := 0, 0
+	for i, r := range s {
+		switch r {
+		case '(', '<', '[':
+			depth++
+		case ')', '>', ']':
+			depth--
+			if depth < 0 {
+				return nil, fmt.Errorf("unbalanced brackets in %q", s)
+			}
+		case sep:
+			if depth == 0 {
+				parts = append(parts, strings.TrimSpace(s[start:i]))
+				start = i + len(string(sep))
+			}
+		}
+	}
+	if depth != 0 {
+		return nil, fmt.Errorf("unbalanced brackets in %q", s)
+	}
+	parts = append(parts, strings.TrimSpace(s[start:]))
+	for _, p := range parts {
+		if p == "" {
+			return nil, fmt.Errorf("empty element in %q", s)
+		}
+	}
+	return parts, nil
+}
+
+// appendTypeSpelling writes one type of a signature.
+func (s *symbol) appendTypeSpelling(spelling string) error {
+	t, err := parseType(spelling)
+	if err != nil {
+		return err
+	}
+	return s.appendType(t)
+}
+
+// appendType writes a parsed type, as a back-reference if the whole type has
+// been written before.
+func (s *symbol) appendType(t stype) error {
+	key := "ty:" + t.String()
+	if i, ok := s.subst[key]; ok {
+		return s.appendRef(i)
+	}
+	switch {
+	case t.name == "":
+		return s.appendTupleElements(t.elems)
+	case len(t.args) > 0:
+		return s.appendBoundGeneric(t, key)
+	default:
+		return s.appendNominalType(t, key)
+	}
+}
+
+// appendTupleElements writes a tuple. A tuple takes no entity index of its
+// own; a repeated tuple is written out again, which is what the compiler does.
+func (s *symbol) appendTupleElements(elems []stype) error {
+	for i, e := range elems {
+		if err := s.appendType(e); err != nil {
+			return err
+		}
+		if i == 0 {
+			s.raw("_")
+		}
+	}
+	s.raw("t")
+	return nil
+}
+
+func (s *symbol) appendNominalType(t stype, key string) error {
+	if t.module == "Swift" {
+		if abbr, ok := abbreviation(t.name); ok {
+			// A standard substitution takes no entity index: a
+			// repeat of it is the S2i repeat form, not a
+			// back-reference.
+			s.std(abbr)
+			return nil
+		}
+		kind, ok := stdlibNominals[t.name]
+		if !ok {
+			return fmt.Errorf("unmeasured stdlib type %q", t.String())
+		}
+		return s.appendNominalDecl("Swift", t.name, kind, key)
+	}
+	kind, ok := s.kinds[t.String()]
+	if !ok {
+		return fmt.Errorf("type %q needs a nominal kind", t.String())
+	}
+	if !kind.valid() {
+		return fmt.Errorf("type %q: invalid nominal kind %q", t.String(), string(kind))
+	}
+	return s.appendNominalDecl(t.module, t.name, kind, key)
+}
+
+// appendNominalDecl writes a nominal declaration and gives it an entity index.
+// The module context is written first, so a module mentioned twice becomes a
+// back-reference on its second appearance.
+func (s *symbol) appendNominalDecl(module, name string, kind Nominal, key string) error {
+	if i, ok := s.subst[key]; ok {
+		return s.appendRef(i)
+	}
+	if err := s.appendModule(module); err != nil {
+		return err
+	}
+	if err := s.appendIdentifier(name); err != nil {
+		return err
+	}
+	s.raw(string(kind))
+	s.define(key)
+	return nil
+}
+
+func (s *symbol) appendBoundGeneric(t stype, key string) error {
+	if t.module != "Swift" {
+		return fmt.Errorf("unmeasured generic type %q", t.String())
+	}
+	switch {
+	case t.name == "Optional":
+		if len(t.args) != 1 {
+			return fmt.Errorf("unmeasured generic type %q", t.String())
+		}
+		// An optional is written as its wrapped type followed by Sg,
+		// not as the general bound-generic form.
+		if err := s.appendType(t.args[0]); err != nil {
+			return err
+		}
+		s.raw("Sg")
+		s.define(key)
+		return nil
+	case simdWidths[t.name]:
+		if len(t.args) != 1 {
+			return fmt.Errorf("unmeasured generic type %q", t.String())
+		}
+		if err := s.appendNominalDecl("Swift", t.name, Struct, "ty:Swift."+t.name); err != nil {
+			return err
+		}
+		return s.appendGenericArguments(t, key)
+	}
+	g, ok := stdlibGenerics[t.name]
+	if !ok {
+		return fmt.Errorf("unmeasured generic type %q", t.String())
+	}
+	if len(t.args) != g.arity {
+		return fmt.Errorf("generic type %q takes %d arguments", t.String(), g.arity)
+	}
+	s.std(g.abbr)
+	return s.appendGenericArguments(t, key)
+}
+
+// appendGenericArguments writes the y ... G argument list and gives the bound
+// type its entity index, which follows the indices its arguments took.
+func (s *symbol) appendGenericArguments(t stype, key string) error {
+	s.raw("y")
+	for _, a := range t.args {
+		if err := s.appendType(a); err != nil {
+			return err
+		}
+	}
+	s.raw("G")
+	s.define(key)
+	return nil
+}
