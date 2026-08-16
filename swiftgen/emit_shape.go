@@ -97,6 +97,16 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 		}
 		emitArrayBuild(b, pkg, bind, names[i], i, s)
 	}
+	// A closure argument is lent before the argument list and returned
+	// when the binding returns, on whichever path it returns by. The loan
+	// is what makes the two words valid, and nonescaping is what makes
+	// returning it at that moment correct.
+	for i, s := range bind.ParamShapes {
+		if s.kind != shapeClosure {
+			continue
+		}
+		emitClosureLend(b, pkg, bind, names[i], i)
+	}
 	b.WriteString("\targs := make([]swiftcall.Arg, 0, " + strconv.Itoa(len(bind.Params)) + ")\n")
 	for i, s := range bind.ParamShapes {
 		emitArg(b, names[i], i, s)
@@ -119,6 +129,19 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 	fmt.Fprintf(b, "\t\tpanic(fmt.Sprintf(%q, err))\n", pkg+": "+bind.GoName+": %v")
 	b.WriteString("\t}\n")
 
+	// A closure whose handle was closed while Swift held it did not run.
+	// The call still returned a value, and that value is not this
+	// binding's answer.
+	for i, s := range bind.ParamShapes {
+		if s.kind != shapeClosure {
+			continue
+		}
+		fmt.Fprintf(b, "\tif %s {\n", closureClosedVar(i))
+		fmt.Fprintf(b, "\t\tvar zero %s\n", bind.Result)
+		fmt.Fprintf(b, "\t\treturn zero, fmt.Errorf(%q, swiftcall.ErrClosed)\n",
+			pkg+": "+bind.GoName+": parameter "+strconv.Itoa(i)+": closure invoked after its handle was closed: %w")
+		b.WriteString("\t}\n")
+	}
 	for i, s := range bind.ParamShapes {
 		if s.kind == shapeStruct && !s.frozen {
 			// The wrapper owns the storage the callee read through; it
@@ -172,6 +195,49 @@ func emitArrayBuild(b *bytes.Buffer, pkg string, bind Binding, name string, i in
 // emitArrayElementStore writes one element into the buffer at ep.
 func emitArrayElementStore(b *bytes.Buffer, e shape) {
 	fmt.Fprintf(b, "\t\t\t*(*%s)(ep) = e\n", e.goType)
+}
+
+// closureVar names the loan lent for parameter i, closureGenVar the handle
+// generation it was lent in, and closureClosedVar the flag set when it was
+// invoked after that generation ended.
+func closureVar(i int) string       { return "c" + strconv.Itoa(i) + "fn" }
+func closureGenVar(i int) string    { return "c" + strconv.Itoa(i) + "gen" }
+func closureClosedVar(i int) string { return "c" + strconv.Itoa(i) + "closed" }
+
+// emitClosureLend writes the loan of a Go func to Swift for the duration of
+// one call.
+//
+// The generation check inside the loan is not the one at the top of the
+// binding. Swift calls back into Go, and Go may close the handle from inside
+// the closure; the next invocation is then a closure running on a handle that
+// no longer exists. It answers zero to Swift, which cannot be told about a Go
+// error, and the binding turns that into ErrClosed on the way out.
+func emitClosureLend(b *bytes.Buffer, pkg string, bind Binding, name string, i int) {
+	fmt.Fprintf(b, "\tif %s == nil {\n", name)
+	fmt.Fprintf(b, "\t\tvar zero %s\n", bind.Result)
+	fmt.Fprintf(b, "\t\treturn zero, fmt.Errorf(%q)\n",
+		pkg+": "+bind.GoName+": parameter "+strconv.Itoa(i)+": nil closure")
+	b.WriteString("\t}\n")
+	fmt.Fprintf(b, "\t%s := lib.gen\n", closureGenVar(i))
+	fmt.Fprintf(b, "\t%s := false\n", closureClosedVar(i))
+	fmt.Fprintf(b, "\t%s := swiftclosure.LendIntFunc(func(v int) int {\n", closureVar(i))
+	fmt.Fprintf(b, "\t\tif lib.gen == 0 || lib.gen != %s {\n", closureGenVar(i))
+	fmt.Fprintf(b, "\t\t\t%s = true\n\t\t\treturn 0\n\t\t}\n", closureClosedVar(i))
+	fmt.Fprintf(b, "\t\treturn %s(v)\n\t})\n", name)
+	fmt.Fprintf(b, "\tdefer %s.Return()\n", closureVar(i))
+}
+
+// packageUsesClosure reports whether any binding lends a closure, and so
+// needs the swiftclosure import.
+func packageUsesClosure(res *Result) bool {
+	for _, bind := range res.Bound {
+		for _, s := range bind.ParamShapes {
+			if s.kind == shapeClosure {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // stringVar names the swiftstring.String built for parameter i.
@@ -291,6 +357,12 @@ func emitArg(b *bytes.Buffer, name string, pos int, s shape) {
 		// One integer word: the buffer. It was built above; here it
 		// only takes its register.
 		fmt.Fprintf(b, "\targs = append(args, swiftcall.Int(%s.Word()))\n", arrayVar(pos))
+	case shapeClosure:
+		// Two consecutive integer words, the invocation function first
+		// and the context second. The loan was taken above; here it
+		// only takes its registers.
+		fmt.Fprintf(b, "\targs = append(args, swiftcall.Arg{Lo: %s.Function(), Hi: %s.Context(), Kind: swiftcall.KindInt})\n",
+			closureVar(pos), closureVar(pos))
 	case shapeString:
 		// Two consecutive integer words, the count-and-flags word first.
 		// The value was built above; here it only takes its registers.

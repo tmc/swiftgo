@@ -817,8 +817,26 @@ func TestCallbackTiers(t *testing.T) {
 		want  Verdict
 	}{
 		{
+			// Was callback-swift before C1a, which measured this one
+			// function type: a nonescaping (Int) -> Int, whose two
+			// words Go can build and whose invocation function Go
+			// can supply. Every other tier below is unchanged.
 			name:  "swiftClosureParam",
 			input: "public func each(_ body: (Swift.Int) -> Swift.Int) -> Swift.Int",
+			want:  VerdictDirect,
+		},
+		{
+			// Escaping is the line C1a did not cross: the callee
+			// retains the context, which must be a heap box.
+			name:  "escapingSwiftClosureParam",
+			input: "public func each(_ body: @escaping (Swift.Int) -> Swift.Int) -> Swift.Int",
+			want:  VerdictCallbackSwift,
+		},
+		{
+			// Two parameters is a second shape, not the measured
+			// one.
+			name:  "twoParameterSwiftClosureParam",
+			input: "public func each(_ body: (Swift.Int, Swift.Int) -> Swift.Int) -> Swift.Int",
 			want:  VerdictCallbackSwift,
 		},
 		{

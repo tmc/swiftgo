@@ -1594,3 +1594,49 @@ public func b3exCountBytes(_ bs: UInt8...) -> Int {
 public func b3exJoinVariadic(_ parts: String...) -> Int {
     return parts.count
 }
+
+// C1a. A native Swift thick closure passed out from Go: two integer words,
+// the invocation function pointer and the context, with the context reaching
+// the invocation function in x20. Nonescaping only — the callee below neither
+// retains the closure nor keeps it past return, which is what lets the
+// context word be an integer token rather than a Swift heap box.
+@inline(never)
+public func c1axApplyInt(_ f: (Int) -> Int, _ v: Int) -> Int {
+    return f(v) &+ 1
+}
+
+// c1axMixClosure puts the closure between two scalars, so a closure counted
+// as anything other than two integer words moves the arguments after it.
+@inline(never)
+public func c1axMixClosure(_ a: Int, _ f: (Int) -> Int, tail b: Int) -> Int {
+    return f(a) &* 1000 &+ b
+}
+
+// c1axApplyTwice calls the closure more than once, so a lend that is good for
+// only a single invocation, or that mixes up the two arguments, is caught.
+// It is NOT a callee-saved-register witness: this build spills and reloads
+// around each call, so nothing of the callee's lives in x19-x28 across the
+// callback. That witness is swiftclosure/testdata/pressure.swift, built -O.
+@inline(never)
+public func c1axApplyTwice(_ f: (Int) -> Int, _ v: Int) -> Int {
+    return f(v) &* 31 &+ f(v &+ 1)
+}
+
+// c1axStoreEscaping is refused: an escaping closure is retained by the callee,
+// so its context must be a Swift heap box with a real reference count. C1a
+// lends an integer token, which retaining would corrupt.
+@inline(never)
+public func c1axStoreEscaping(_ f: @escaping (Int) -> Int) -> Int {
+    c1axStored = f
+    return 0
+}
+
+var c1axStored: ((Int) -> Int)? = nil
+
+// c1axApplyString is refused for its closure's types: C1a measured scalar
+// captures and a scalar result only, and a String crossing the boundary
+// inside a closure is unmeasured ownership.
+@inline(never)
+public func c1axApplyString(_ f: (String) -> String) -> Int {
+    return f("x").count
+}

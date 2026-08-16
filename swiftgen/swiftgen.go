@@ -633,7 +633,7 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 	for i, p := range d.Params {
 		labels[i] = p.Label
 		params[i] = p.Type
-		s, reason := g.shapeOf(p.Type)
+		s, reason := g.paramShapeOf(p)
 		if reason != "" {
 			return Binding{}, fmt.Sprintf("parameter %d has type %q: %s", i, p.Type, reason)
 		}
@@ -1372,6 +1372,9 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 		b.WriteString("\t\"unsafe\"\n")
 	}
 	b.WriteString("\n\t\"github.com/tmc/swiftgo/swiftcall\"\n")
+	if packageUsesClosure(res) {
+		b.WriteString("\t\"github.com/tmc/swiftgo/swiftclosure\"\n")
+	}
 	if len(res.Receivers) > 0 {
 		b.WriteString("\t\"github.com/tmc/swiftgo/swiftruntime\"\n")
 	}
@@ -1961,6 +1964,44 @@ func (g *Generator) emitHandleGates(b *bytes.Buffer, bound []Binding, receivers 
 		}
 	}
 
+	if closures := closureBindings(bound); len(closures) > 0 {
+		b.WriteString("// TestClosureAfterHandleClosed requires a closure whose handle was\n")
+		b.WriteString("// closed while Swift held it not to run the caller's func again. The\n")
+		b.WriteString("// callee is nonescaping, so the only way to reach that state is from\n")
+		b.WriteString("// inside the closure: Swift calls Go, and Go closes the handle.\n")
+		b.WriteString("//\n")
+		b.WriteString("// A callee that invokes the closure once has nothing to suppress and\n")
+		b.WriteString("// answers normally; one that invokes it again must not reach the\n")
+		b.WriteString("// caller's func, and must say so with swiftcall.ErrClosed.\n")
+		b.WriteString("func TestClosureAfterHandleClosed(t *testing.T) {\n")
+		for _, c := range closures {
+			fmt.Fprintf(b, "\tt.Run(%q, func(t *testing.T) {\n", c.bind.GoName)
+			b.WriteString("\t\th, err := Open(libraryPath)\n\t\tif err != nil {\n\t\t\tt.Fatal(err)\n\t\t}\n")
+			b.WriteString("\t\tdefer h.Close()\n")
+			b.WriteString("\t\tcalls, after := 0, 0\n")
+			fmt.Fprintf(b, "\t\t_, err = h.%s(%s)\n", c.bind.GoName, closureCallArgs(c.bind, c.param,
+				"func(x int) int {\n\t\t\tif calls > 0 {\n\t\t\t\tafter++\n\t\t\t}\n\t\t\tcalls++\n\t\t\tif err := h.Close(); err != nil {\n\t\t\t\tt.Error(err)\n\t\t\t}\n\t\t\treturn x\n\t\t}"))
+			b.WriteString("\t\tif calls == 0 {\n\t\t\tt.Fatal(\"the closure never ran\")\n\t\t}\n")
+			b.WriteString("\t\tif after != 0 {\n\t\t\tt.Fatalf(\"the closure ran %d times after its handle was closed\", after)\n\t\t}\n")
+			b.WriteString("\t\tif err != nil && !errors.Is(err, swiftcall.ErrClosed) {\n\t\t\tt.Fatalf(\"call with a closed handle = %v, want nil or swiftcall.ErrClosed\", err)\n\t\t}\n")
+			b.WriteString("\t})\n")
+		}
+		b.WriteString("}\n\n")
+
+		b.WriteString("// TestClosureLoansAreReturned requires every closure a binding lends\n")
+		b.WriteString("// to be returned when that binding returns. A leaked loan keeps a Go\n")
+		b.WriteString("// func reachable from a token Swift no longer holds, which is the\n")
+		b.WriteString("// nonescaping contract read backwards.\n")
+		b.WriteString("func TestClosureLoansAreReturned(t *testing.T) {\n")
+		b.WriteString("\tbefore := swiftclosure.Loans()\n")
+		for _, c := range closures {
+			fmt.Fprintf(b, "\tif _, err := lib.%s(%s); err != nil {\n\t\tt.Fatal(err)\n\t}\n",
+				c.bind.GoName, closureCallArgs(c.bind, c.param, "func(x int) int { return x }"))
+		}
+		b.WriteString("\tif after := swiftclosure.Loans(); after != before {\n")
+		b.WriteString("\t\tt.Fatalf(\"live loans went from %d to %d\", before, after)\n\t}\n}\n\n")
+	}
+
 	if ob, typeName, ctorArgs, ok := ownedBinding(bound); ok {
 		b.WriteString("// TestCrossHandleValue requires a value created by one handle to be\n")
 		b.WriteString("// refused by another. Two handles over one image resolve the same\n")
@@ -1974,6 +2015,52 @@ func (g *Generator) emitHandleGates(b *bytes.Buffer, bound []Binding, receivers 
 		b.WriteString("\tif err := v.Close(); err != nil {\n\t\tt.Fatal(err)\n\t}\n")
 		b.WriteString("\tif err := other.Close(); err != nil {\n\t\tt.Fatal(err)\n\t}\n}\n\n")
 	}
+}
+
+// A closureBinding is a binding that lends one closure, and which parameter
+// that is.
+type closureBinding struct {
+	bind  Binding
+	param int
+}
+
+// closureBindings are the bindings whose lifetime gate can be written: one
+// closure parameter, and every other parameter one the sample rows can
+// spell.
+func closureBindings(bound []Binding) []closureBinding {
+	var out []closureBinding
+	for _, bind := range bound {
+		found := -1
+		ok := true
+		for i, s := range bind.ParamShapes {
+			switch {
+			case s.kind == shapeClosure && found < 0:
+				found = i
+			case s.kind == shapeScalar || s.kind == shapeSubword || s.kind == shapeDouble || s.kind == shapeFloat:
+			default:
+				ok = false
+			}
+		}
+		if ok && found >= 0 {
+			out = append(out, closureBinding{bind: bind, param: found})
+		}
+	}
+	return out
+}
+
+// closureCallArgs renders a call's Go arguments for sample row 0 with the
+// closure at index k replaced by the given expression.
+func closureCallArgs(bind Binding, k int, fn string) string {
+	var out []string
+	for i, s := range bind.ParamShapes {
+		if i == k {
+			out = append(out, fn)
+			continue
+		}
+		_, goLit := sampleShape(s, 0, i)
+		out = append(out, goLit)
+	}
+	return strings.Join(out, ", ")
 }
 
 // receiverMethodGoArgs renders the Go arguments of a receiver's method for one
@@ -2001,6 +2088,9 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 		b.WriteString("\t\"unsafe\"\n")
 	}
 	b.WriteString("\n\t\"github.com/tmc/swiftgo/swiftcall\"\n")
+	if packageUsesClosure(&Result{Bound: bound}) {
+		b.WriteString("\t\"github.com/tmc/swiftgo/swiftclosure\"\n")
+	}
 	b.WriteString("\t\"github.com/tmc/swiftgo/swiftgen\"\n")
 	if packageUsesHashed(&Result{Bound: bound}) {
 		b.WriteString("\t\"github.com/tmc/swiftgo/swifthashed\"\n")
@@ -2344,6 +2434,14 @@ func sampleShape(s shape, row, i int) (swift, goLit string) {
 		}
 		return "[" + strings.Join(sw, ", ") + "]",
 			s.goType + "{" + strings.Join(gc, ", ") + "}"
+	case shapeClosure:
+		// The body differs by row and by position, so a binding that
+		// lends the wrong loan, or the same loan twice, computes with
+		// the wrong one. Swift's &* and &+ wrap, which is what Go's
+		// arithmetic does, so the two sides agree on overflow too.
+		m, a := 3+row, 7+i
+		return fmt.Sprintf("{ x in x &* %d &+ %d }", m, a),
+			fmt.Sprintf("func(x int) int { return x*%d + %d }", m, a)
 	case shapeString:
 		v := sampleString(row, i)
 		// The same bytes on both sides: Swift source is UTF-8, so the

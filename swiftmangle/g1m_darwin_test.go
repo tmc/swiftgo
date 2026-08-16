@@ -233,29 +233,49 @@ func TestG1mRefusesUnmeasuredGrammar(t *testing.T) {
 		name string
 		fn   Func
 		want string
+		// mangles is set for a case whose verdict changed: the grammar
+		// it names is now encodable, and the symbol below is the one
+		// swiftc emits for it. C1a admitted the nonescaping thick
+		// function type; every other function type is still refused.
+		mangles string
 	}{
 		{"generic type", Func{Module: "m", Name: "f",
-			Params: []string{"Swift.Range<Swift.Int>"}}, "unmeasured generic type"},
+			Params: []string{"Swift.Range<Swift.Int>"}}, "unmeasured generic type", ""},
 		{"stdlib type", Func{Module: "m", Name: "f",
-			Params: []string{"Swift.UInt16"}}, "unmeasured stdlib type"},
+			Params: []string{"Swift.UInt16"}}, "unmeasured stdlib type", ""},
 		{"module type without a kind", Func{Module: "m", Name: "f",
-			Params: []string{"m.Thing"}}, "needs a nominal kind"},
+			Params: []string{"m.Thing"}}, "needs a nominal kind", ""},
 		{"unqualified type", Func{Module: "m", Name: "f",
-			Params: []string{"Thing"}}, "unqualified type"},
+			Params: []string{"Thing"}}, "unqualified type", ""},
 		{"nested type", Func{Module: "m", Name: "f",
-			Params: []string{"Swift.String.Index"}}, "nested type"},
+			Params: []string{"Swift.String.Index"}}, "nested type", ""},
+		// Was a refusal before C1a. Measured: swiftc emits
+		// $s1m1fyyS2iXEF for public func f(_ g: (Int) -> Int) {}.
 		{"function type", Func{Module: "m", Name: "f",
-			Params: []string{"(Swift.Int) -> Swift.Int"}}, "function type"},
+			Params: []string{"(Swift.Int) -> Swift.Int"}}, "", "$s1m1fyyS2iXEF"},
+		{"two-parameter function type", Func{Module: "m", Name: "f",
+			Params: []string{"(Swift.Int, Swift.Int) -> Swift.Int"}}, "only one is measured", ""},
+		{"function type returning a function", Func{Module: "m", Name: "f",
+			Params: []string{"(Swift.Int) -> (Swift.Int) -> Swift.Int"}}, "function type", ""},
 		{"existential", Func{Module: "m", Name: "f",
-			Params: []string{"any Swift.Error"}}, "unsupported type"},
+			Params: []string{"any Swift.Error"}}, "unsupported type", ""},
 		{"implicitly unwrapped optional", Func{Module: "m", Name: "f",
-			Params: []string{"Swift.Int!"}}, "unsupported type"},
+			Params: []string{"Swift.Int!"}}, "unsupported type", ""},
 		{"labelled tuple element", Func{Module: "m", Name: "f",
-			Params: []string{"(a: Swift.Int, b: Swift.Int)"}}, "labelled tuple element"},
+			Params: []string{"(a: Swift.Int, b: Swift.Int)"}}, "labelled tuple element", ""},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			got, err := MangleFunc(tt.fn)
+			if tt.mangles != "" {
+				if err != nil {
+					t.Fatalf("MangleFunc = %v, want %q", err, tt.mangles)
+				}
+				if got != tt.mangles {
+					t.Errorf("MangleFunc = %q, want %q", got, tt.mangles)
+				}
+				return
+			}
 			if err == nil {
 				t.Fatalf("MangleFunc = %q, want a refusal mentioning %q", got, tt.want)
 			}

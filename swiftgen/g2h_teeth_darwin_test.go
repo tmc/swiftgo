@@ -19,13 +19,25 @@ import (
 // A gateMutation rewrites the generated package and names the test that must
 // fail because of it.
 type gateMutation struct {
-	name  string
-	gate  string
+	name string
+	gate string
+	// fault says the mutation may be caught by the process dying rather
+	// than by an assertion: a call that branches to a value that is not
+	// code faults inside Swift, and no Go frame is left to report it. A
+	// fault counts only when the gate started and did not pass, which is
+	// still a caught mutation and not a build error.
+	fault bool
 	steps []rewrite
 }
 
-// A rewrite is one anchored substitution in the generated source.
-type rewrite struct{ old, new string }
+// A rewrite is one anchored substitution in the generated source. It applies
+// to the first occurrence unless all is set, which is what a rule emitted once
+// per binding needs: mutating one binding leaves the rest to keep the gate
+// green.
+type rewrite struct {
+	old, new string
+	all      bool
+}
 
 // TestG2hHandleMutationTeeth is the handle contract's mutation gate. It
 // restores the shape G2h removed — loading at import, state shared between
@@ -139,7 +151,11 @@ func runGateTeeth(t *testing.T, mutations []gateMutation) {
 					t.Fatalf("the generated package does not contain %q, so this "+
 						"mutation never applied and proves nothing", step.old)
 				}
-				mutated = strings.Replace(mutated, step.old, step.new, 1)
+				n := 1
+				if step.all {
+					n = -1
+				}
+				mutated = strings.Replace(mutated, step.old, step.new, n)
 			}
 			if err := os.WriteFile(path, []byte(mutated), 0o644); err != nil {
 				t.Fatal(err)
@@ -168,11 +184,27 @@ func runGateTeeth(t *testing.T, mutations []gateMutation) {
 					"error rather than a caught mutation:\n%s", m.gate, out)
 			}
 			if !strings.Contains(out, "--- FAIL: "+m.gate) {
+				if m.fault && faulted(out) && !strings.Contains(out, "--- PASS: "+m.gate) {
+					return
+				}
 				t.Fatalf("%s passed under this mutation; something else failed "+
 					"instead:\n%s", m.gate, out)
 			}
 		})
 	}
+}
+
+// faulted reports whether the run died rather than returning: a fault in
+// foreign code leaves no Go frame to fail a test from, so the process is what
+// reports it. It is only read for a mutation that declares itself capable of
+// faulting, and only after gateNeverRan has ruled out a build error.
+func faulted(out string) bool {
+	for _, marker := range []string{"SIGSEGV", "SIGBUS", "SIGILL", "fatal error:", "unexpected fault address"} {
+		if strings.Contains(out, marker) {
+			return true
+		}
+	}
+	return false
 }
 
 // gateNeverRan reports whether the named gate did not execute: a build error,

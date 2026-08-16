@@ -236,6 +236,9 @@ func TestGenerateFixture(t *testing.T) {
 		"B3exFoldLabelled",
 		"B3exFoldVariadic",
 		"B3exMixVariadic",
+		"C1axApplyInt",
+		"C1axApplyTwice",
+		"C1axMixClosure",
 		"DictionaryLookup",
 		"G1mxCountPairs",
 		"G1mxCountSet",
@@ -460,6 +463,9 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture..b3exFoldLabelled:values=Swift.Double...#false->Swift.Double",
 		"swiftfixture..b3exMixVariadic:=Swift.Int#false:=Swift.Int...#false:tail=Swift.Int#false->Swift.Int",
 		"swiftfixture..b3exEchoVariadic:=Swift.Int...#false->[Swift.Int]",
+		"swiftfixture..c1axApplyInt:=(Swift.Int) -> Swift.Int#false:=Swift.Int#false->Swift.Int",
+		"swiftfixture..c1axMixClosure:=Swift.Int#false:=(Swift.Int) -> Swift.Int#false:tail=Swift.Int#false->Swift.Int",
+		"swiftfixture..c1axApplyTwice:=(Swift.Int) -> Swift.Int#false:=Swift.Int#false->Swift.Int",
 	}
 	var gotIdentities []string
 	for _, accepted := range res.Accepted {

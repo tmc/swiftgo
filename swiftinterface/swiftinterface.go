@@ -96,6 +96,12 @@ type Param struct {
 	// writes through it. A binding that passed the value itself would hand
 	// the callee an integer to dereference.
 	InOut bool
+	// Escaping records that the parameter was spelled @escaping. The
+	// modifier is trimmed from Type, and for a function type it is the
+	// difference between a closure the callee may only borrow and one it
+	// retains: an escaping closure's context is a reference-counted heap
+	// box, a nonescaping one's is whatever the caller put there.
+	Escaping bool
 }
 
 // CanonicalTypeSpelling normalizes Swift's module separator to the spelling
@@ -1261,12 +1267,12 @@ func Classify(d *Decl, handle uintptr) {
 		}
 	}
 
-	// A function type. Nothing here can build one to pass in and nothing can
-	// invoke one that comes back: a native Swift closure is two words, a
-	// function pointer and a context that the callee owns, and there is no
-	// reverse trampoline for Go to be entered through. Such a declaration
-	// reached VerdictDirect, which would have bound the closure as though it
-	// were a single word.
+	// A function type. One shape is measured — see [measuredClosureParam] —
+	// and every other one is refused: a native Swift closure is two words,
+	// a function pointer and a context that the callee owns, and outside
+	// the measured shape there is no reverse trampoline for Go to be
+	// entered through. Such a declaration reached VerdictDirect, which
+	// would have bound the closure as though it were a single word.
 	//
 	// This is checked before the standard library types so that the closure
 	// answer wins over a String or an Array inside its signature. The
@@ -1280,9 +1286,19 @@ func Classify(d *Decl, handle uintptr) {
 	// pass did not measure. Parse does not record the modifier either;
 	// trimParamModifiers drops it.
 	for _, p := range d.Params {
+		if measuredClosureParam(p) {
+			continue
+		}
 		if v := callbackVerdict(p.Type); v != "" {
 			d.Verdict = v
 			d.Reason = "function-type parameter; " + callbackReason(v)
+			// A block and a C function pointer are refused for
+			// their convention, which is the more fundamental
+			// answer; escaping only distinguishes two native
+			// Swift closures from each other.
+			if p.Escaping && v == VerdictCallbackSwift {
+				d.Reason = "escaping function-type parameter; the callee retains the context, which must be a reference-counted heap box"
+			}
 			return
 		}
 	}
@@ -1445,6 +1461,25 @@ func isActorIsolated(attr string) bool {
 // its own, which is the direction to err.
 func isObjC(attr string) bool {
 	return strings.HasPrefix(attr, "@objc")
+}
+
+// measuredClosureParam reports whether a parameter is the one function type
+// C1a measured: a nonescaping (Int) -> Int, whose two words Go can build and
+// whose invocation function Go can supply.
+//
+// Escaping is the line. A nonescaping callee neither retains nor releases the
+// context, so the context word can be a token; an escaping one retains it,
+// which requires a Swift heap box. @autoclosure needs no exclusion here: an
+// autoclosure takes no parameters, so it is never spelled (Int) -> Int.
+func measuredClosureParam(p Param) bool {
+	if p.Escaping || p.InOut {
+		return false
+	}
+	switch CanonicalTypeSpelling(p.Type) {
+	case "(Swift.Int) -> Swift.Int", "(Int) -> Int":
+		return true
+	}
+	return false
 }
 
 // callbackVerdict names the callback tier a type spelling reaches, or "" if the
@@ -1915,6 +1950,7 @@ func parseParams(list string) []Param {
 			p.Type = field
 		}
 		p.InOut = hasParamModifier(p.Type, "inout")
+		p.Escaping = hasParamModifier(p.Type, "@escaping")
 		p.Type = trimParamModifiers(p.Type)
 		out = append(out, p)
 	}

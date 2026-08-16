@@ -28,6 +28,7 @@ const (
 	shapeDictionary                  // [K : V]: one integer word holding a bridge object
 	shapeSet                         // Set<E>: one integer word holding a bridge object
 	shapeArray                       // [T]: one integer word addressing a heap buffer, +0 in and +1 out
+	shapeClosure                     // a nonescaping (Int) -> Int: two integer words, function then context
 )
 
 // structField is one stored property of a struct value, with the byte layout
@@ -114,6 +115,40 @@ func scalarShape(typ string) (shape, bool) {
 		// lane 0 in the low 32 bits of the low half and lane 3 in the high
 		// 32 bits of the high half.
 		return shape{kind: shapeVector, width: 16, align: 16, words: 1, file: swiftcall.KindVector, goType: "[4]float32", swift: "SIMD4<Float>"}, true
+	}
+	return shape{}, false
+}
+
+// paramShapeOf classifies a parameter. It differs from [Generator.shapeOf] in
+// admitting the one function type C1a measured, which only a parameter may be:
+// a closure result would have to be invoked after the call returns, which is
+// escaping, and a closure inside a tuple or an Array travels in a buffer whose
+// ownership is unmeasured.
+func (g *Generator) paramShapeOf(p swiftinterface.Param) (shape, string) {
+	if s, ok := closureShape(p.Type); ok {
+		if p.Escaping {
+			return shape{}, "escaping closure; the callee retains the context, which must be a Swift heap box rather than the token C1a lends"
+		}
+		return s, ""
+	}
+	return g.shapeOf(p.Type)
+}
+
+// closureShape returns the shape of the one function type C1a measured: a
+// nonescaping (Int) -> Int.
+//
+// Measured on darwin/arm64 against a resilient build: the value is two
+// consecutive integer words, the invocation function pointer first and the
+// context second, and the invocation function reads the context from x20. See
+// the swiftclosure package doc for the disassembly.
+func closureShape(typ string) (shape, bool) {
+	switch strings.TrimSpace(swiftinterface.CanonicalTypeSpelling(typ)) {
+	case "(Swift.Int) -> Swift.Int", "(Int) -> Int":
+		return shape{
+			kind: shapeClosure, width: 8, align: 8, words: 2,
+			file: swiftcall.KindInt, goType: "func(int) int",
+			swift: "(Int) -> Int",
+		}, true
 	}
 	return shape{}, false
 }

@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "axmcp": {
+      "command": "/Users/tmc/go/bin/mcpspy",
+      "args": [
+        "-f", "/Users/tmc/tmp/axmcp-mcpspy.log",
+        "-pretty",
+        "-name", "axmcp",
+        "--",
+        "/Users/tmc/go/bin/axmcp"
+      ]
+    }
+  }
+}

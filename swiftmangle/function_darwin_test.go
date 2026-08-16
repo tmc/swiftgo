@@ -29,6 +29,8 @@ public func oneLabelOnly(value a: Int) -> Int { a }
 public func variadicInts(_ xs: Int...) -> Int { xs.count }
 public func variadicLabelled(values xs: Int...) -> Int { xs.count }
 public func variadicMixed(_ a: Int, _ xs: Int..., tail b: Int) -> Int { a + xs.count + b }
+public func closureInt(_ f: (Int) -> Int, _ v: Int) -> Int { f(v) }
+public func closureMixed(_ a: Int, _ f: (Int) -> Int, tail b: Int) -> Int { a + f(b) }
 `
 
 // TestMangleFuncAgainstCompiler is the gate the specification's section 4.8
@@ -102,6 +104,14 @@ func TestMangleFuncAgainstCompiler(t *testing.T) {
 			Labels: []string{"values"}, Result: "Swift.Int"}},
 		{"variadicMixed", Func{Module: "mp", Name: "variadicMixed",
 			Params: []string{"Swift.Int", "Swift.Int...", "Swift.Int"},
+			Labels: []string{"", "", "tail"}, Result: "Swift.Int"}},
+		// A nonescaping thick function parameter. XE is what makes it
+		// nonescaping; an escaping one is c, which this package does
+		// not write.
+		{"closureInt", Func{Module: "mp", Name: "closureInt",
+			Params: []string{"(Swift.Int) -> Swift.Int", "Swift.Int"}, Result: "Swift.Int"}},
+		{"closureMixed", Func{Module: "mp", Name: "closureMixed",
+			Params: []string{"Swift.Int", "(Swift.Int) -> Swift.Int", "Swift.Int"},
 			Labels: []string{"", "", "tail"}, Result: "Swift.Int"}},
 	}
 

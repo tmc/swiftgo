@@ -321,9 +321,20 @@ type stype struct {
 	name   string
 	args   []stype
 	elems  []stype
+	// fn holds a function type: fn[0] is the result and the rest are the
+	// parameters. Only the nonescaping thick form is encodable; see
+	// [symbol.appendFunctionType].
+	fn []stype
 }
 
 func (t stype) String() string {
+	if len(t.fn) > 0 {
+		parts := make([]string, 0, len(t.fn)-1)
+		for _, p := range t.fn[1:] {
+			parts = append(parts, p.String())
+		}
+		return "(" + strings.Join(parts, ",") + ")->" + t.fn[0].String()
+	}
 	if t.name == "" {
 		parts := make([]string, len(t.elems))
 		for i, e := range t.elems {
@@ -381,6 +392,40 @@ func bareStdlib(name string) bool {
 	return simdWidths[name] || name == "Optional"
 }
 
+// parseFunctionType parses "(A) -> B". Only a parenthesised parameter list at
+// the top level is accepted: a spelling with an arrow anywhere else is some
+// other shape, and guessing at it assembles a symbol for a declaration that
+// does not exist.
+func parseFunctionType(s string) (stype, error) {
+	if strings.Count(s, "->") != 1 {
+		// A function that takes or returns another function. The
+		// encoding nests, but which nesting swiftc writes is not
+		// measured, and a symbol assembled from a guess names nothing.
+		return stype{}, fmt.Errorf("function type %q", s)
+	}
+	i := strings.Index(s, "->")
+	params, result := strings.TrimSpace(s[:i]), strings.TrimSpace(s[i+2:])
+	if !strings.HasPrefix(params, "(") || !strings.HasSuffix(params, ")") {
+		return stype{}, fmt.Errorf("function type %q", s)
+	}
+	inner, err := splitTop(params[1:len(params)-1], ',')
+	if err != nil {
+		return stype{}, err
+	}
+	if len(inner) != 1 {
+		return stype{}, fmt.Errorf("function type %q takes %d parameters; only one is measured", s, len(inner))
+	}
+	res, err := parseType(result)
+	if err != nil {
+		return stype{}, err
+	}
+	arg, err := parseType(inner[0])
+	if err != nil {
+		return stype{}, err
+	}
+	return stype{fn: []stype{res, arg}}, nil
+}
+
 // parseType parses a type spelling as a .swiftinterface writes it. Sugar is
 // desugared here so that the encoder sees one shape: T? is Swift.Optional<T>,
 // [T] is Swift.Array<T> and [K : V] is Swift.Dictionary<K, V>.
@@ -390,7 +435,7 @@ func parseType(spelling string) (stype, error) {
 		return stype{}, fmt.Errorf("empty type")
 	}
 	if strings.Contains(s, "->") {
-		return stype{}, fmt.Errorf("function type %q", spelling)
+		return parseFunctionType(s)
 	}
 	for _, p := range []string{"any ", "some ", "inout ", "borrowing ", "consuming ", "__owned ", "__shared ", "@"} {
 		if strings.HasPrefix(s, p) {
@@ -543,6 +588,8 @@ func (s *symbol) appendType(t stype) error {
 		return s.appendRef(i)
 	}
 	switch {
+	case len(t.fn) > 0:
+		return s.appendFunctionType(t)
 	case t.name == "":
 		return s.appendTupleElements(t.elems)
 	case len(t.args) > 0:
@@ -564,6 +611,27 @@ func (s *symbol) appendTupleElements(elems []stype) error {
 		}
 	}
 	s.raw("t")
+	return nil
+}
+
+// appendFunctionType writes a nonescaping thick function type: the result,
+// then the parameter list, then XE.
+//
+// XE is the @noescape thick form. An escaping thick function is c and a
+// C-convention one is XC; neither is written here, because neither is
+// measured, and a symbol assembled with the wrong one names a declaration
+// that does not exist.
+func (s *symbol) appendFunctionType(t stype) error {
+	if len(t.fn) != 2 {
+		return fmt.Errorf("unmeasured function type %q; only a one-parameter nonescaping function is encodable", t.String())
+	}
+	if err := s.appendType(t.fn[0]); err != nil {
+		return err
+	}
+	if err := s.appendType(t.fn[1]); err != nil {
+		return err
+	}
+	s.raw("XE")
 	return nil
 }
 

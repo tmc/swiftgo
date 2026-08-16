@@ -1,6 +1,6 @@
 {
   "module": "swiftfixture",
-  "total": 332,
+  "total": 337,
   "declarations": [
     {
       "index": 0,
@@ -1414,7 +1414,7 @@
       "index": 251,
       "identity": "swiftfixture..swiftclosurexEscapingNative:=() -\u003e Swift.Int#false-\u003e() -\u003e Swift.Int",
       "verdict": "refused",
-      "reason": "callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists"
+      "reason": "callback-swift: escaping function-type parameter; the callee retains the context, which must be a reference-counted heap box"
     },
     {
       "index": 252,
@@ -1847,6 +1847,33 @@
       "identity": "swiftfixture..b3exJoinVariadic:=Swift.String...#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "unmeasured: unmeasured: variadic of Swift.String, which Swift passes as an Array: Array of String parameter"
+    },
+    {
+      "index": 332,
+      "identity": "swiftfixture..c1axApplyInt:=(Swift.Int) -\u003e Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 333,
+      "identity": "swiftfixture..c1axMixClosure:=Swift.Int#false:=(Swift.Int) -\u003e Swift.Int#false:tail=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 334,
+      "identity": "swiftfixture..c1axApplyTwice:=(Swift.Int) -\u003e Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 335,
+      "identity": "swiftfixture..c1axStoreEscaping:=(Swift.Int) -\u003e Swift.Int#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "callback-swift: escaping function-type parameter; the callee retains the context, which must be a reference-counted heap box"
+    },
+    {
+      "index": 336,
+      "identity": "swiftfixture..c1axApplyString:=(Swift.String) -\u003e Swift.String#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists"
     }
   ],
   "reason_histogram": {
@@ -1854,6 +1881,7 @@
     "async: async signature": 1,
     "callback-block: function-type parameter; a block must be fabricated with its descriptor": 1,
     "callback-c: function-type parameter; the C convention is the tractable tier and is unmeasured": 1,
+    "callback-swift: escaping function-type parameter; the callee retains the context, which must be a reference-counted heap box": 2,
     "callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists": 2,
     "deinitializer is not callable from Go": 5,
     "frozen receiver": 5,
