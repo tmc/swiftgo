@@ -1,0 +1,212 @@
+//go:build darwin
+
+package swiftgen
+
+// Teeth for the drift gate. Each case perturbs one thing in a scratch copy of a
+// committed generated package and requires the gate to name it. The null
+// control runs first: unmutated, the gate must pass over the same tree and must
+// have found a package to check, or nothing below is evidence.
+
+import (
+	"encoding/json"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// scratchGenerated writes a freshly generated fixture package into a scratch
+// tree shaped like the repository's example/ directory, with the manifest the
+// gate reads. It returns the tree root and the package directory.
+func scratchGenerated(t *testing.T) (root, pkgDir string) {
+	t.Helper()
+	if fixtureLib == "" {
+		t.Skip("swiftc not installed: the drift teeth need a package the generator can actually emit, and a skip is not evidence")
+	}
+	root = t.TempDir()
+	pkgDir = filepath.Join(root, "example", "swiftfixture")
+	if err := os.MkdirAll(pkgDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	man := genManifest{
+		Module:       "swiftfixture",
+		MinimumMacOS: "26.0",
+		Interface:    fixtureIface,
+		Library:      fixtureLib,
+		SwiftFlags: []string{
+			"-I", fixtureDir, "-L", fixtureDir, "-lswiftfixture",
+			"-Xlinker", "-rpath", "-Xlinker", fixtureDir,
+		},
+		SwiftEnv: []string{"DYLD_LIBRARY_PATH=" + fixtureDir},
+	}
+	tool := buildSwiftgo(t)
+	cmd := exec.Command(tool, genArgs(man, man.Interface, pkgDir)...)
+	cmd.Dir = ".."
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("generate scratch package: %v\n%s", err, out)
+	}
+	emitted, err := filepath.Glob(filepath.Join(pkgDir, "*"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range emitted {
+		man.Files = append(man.Files, filepath.Base(p))
+	}
+	if len(man.Files) == 0 {
+		t.Fatal("the generator emitted nothing, so this tree cannot exercise the gate")
+	}
+	writeGenManifest(t, filepath.Join(pkgDir, manifestName), man)
+	return root, pkgDir
+}
+
+func writeGenManifest(t *testing.T, path string, man genManifest) {
+	t.Helper()
+	data, err := json.MarshalIndent(man, "", "\t")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, append(data, '\n'), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// runDriftGate runs the gate over root and reports what it found.
+func runDriftGate(t *testing.T, root string) (packages map[string][]string, failures, skips []string) {
+	t.Helper()
+	packages = findGeneratedPackages(t, root)
+	failures, skips = generatedDriftFailures(t, root, packages)
+	return packages, failures, skips
+}
+
+// TestCommittedOutputDriftTeeth is the drift gate's mutation gate.
+func TestCommittedOutputDriftTeeth(t *testing.T) {
+	// Null control. Every case below reads a failure as evidence, and that
+	// reading is valid only if the gate passes over the same unmutated tree.
+	root, pkgDir := scratchGenerated(t)
+	packages, failures, skips := runDriftGate(t, root)
+	if len(packages) != 1 {
+		t.Fatalf("null control found %d generated packages, want 1: the gate is not looking at the scratch tree, so nothing below is evidence", len(packages))
+	}
+	if len(skips) != 0 {
+		t.Fatalf("null control skipped %v: an unchecked package is not a passing one", skips)
+	}
+	if len(failures) != 0 {
+		t.Fatalf("null control RED: the freshly generated package does not pass the gate, so no mutation below proves anything:\n%s", strings.Join(failures, "\n"))
+	}
+	_ = pkgDir
+
+	cases := []struct {
+		name string
+		// mutate perturbs the scratch tree and returns the substrings the
+		// resulting failure must contain.
+		mutate func(t *testing.T, pkgDir string) []string
+	}{
+		{
+			// The drift this gate exists for: a committed file that no
+			// longer matches what the generator emits.
+			name: "committed file differs from the generator's output",
+			mutate: func(t *testing.T, pkgDir string) []string {
+				path := filepath.Join(pkgDir, "swiftfixture.go")
+				src, err := os.ReadFile(path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				mutated := append(src, []byte("\n// drift\n")...)
+				if err := os.WriteFile(path, mutated, 0o644); err != nil {
+					t.Fatal(err)
+				}
+				readback, err := os.ReadFile(path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if !strings.HasSuffix(string(readback), "// drift\n") {
+					t.Fatal("the mutation is not in the file on disk, so it proves nothing")
+				}
+				return []string{"swiftfixture.go", "is stale", "go run ./cmd/swiftgo"}
+			},
+		},
+		{
+			// The state example/coreml and example/cryptokit were in:
+			// committed output with nothing recording how to make it again.
+			name: "manifest absent",
+			mutate: func(t *testing.T, pkgDir string) []string {
+				if err := os.Remove(filepath.Join(pkgDir, manifestName)); err != nil {
+					t.Fatal(err)
+				}
+				return []string{"swiftfixture.go", "has no swiftgen.json"}
+			},
+		},
+		{
+			// A file the manifest does not list is never compared, so an
+			// unlisted one is drift the gate would otherwise wave through.
+			name: "committed file not listed in the manifest",
+			mutate: func(t *testing.T, pkgDir string) []string {
+				path := filepath.Join(pkgDir, manifestName)
+				man, err := readGenManifest(path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				kept := man.Files[:0]
+				for _, name := range man.Files {
+					if name != "swiftfixture.go" {
+						kept = append(kept, name)
+					}
+				}
+				man.Files = kept
+				writeGenManifest(t, path, man)
+				return []string{"swiftfixture.go", "does not list"}
+			},
+		},
+		{
+			// A listed file that is simply gone.
+			name: "committed file deleted",
+			mutate: func(t *testing.T, pkgDir string) []string {
+				if err := os.Remove(filepath.Join(pkgDir, "swiftfixture.go")); err != nil {
+					t.Fatal(err)
+				}
+				return []string{"swiftfixture.go"}
+			},
+		},
+		{
+			// The manifest names an interface the generator refuses. This
+			// must be reported as a package that cannot be regenerated, not
+			// skipped as if the host were at fault.
+			name: "manifest names an interface the generator refuses",
+			mutate: func(t *testing.T, pkgDir string) []string {
+				path := filepath.Join(pkgDir, manifestName)
+				man, err := readGenManifest(path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				bad := filepath.Join(pkgDir, "refused.swiftinterface")
+				if err := os.WriteFile(bad, []byte("// nothing a header can be read from\n"), 0o644); err != nil {
+					t.Fatal(err)
+				}
+				man.Interface = bad
+				writeGenManifest(t, path, man)
+				return []string{"cannot be regenerated"}
+			},
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			root, pkgDir := scratchGenerated(t)
+			want := tc.mutate(t, pkgDir)
+			packages, failures, skips := runDriftGate(t, root)
+			if len(packages) == 0 {
+				t.Fatalf("the gate found no generated package after this mutation, so its silence is not a verdict (skips: %v)", skips)
+			}
+			if len(failures) == 0 {
+				t.Fatalf("the gate still passes with %s, so it has no teeth (skips: %v)", tc.name, skips)
+			}
+			joined := strings.Join(failures, "\n")
+			for _, w := range want {
+				if !strings.Contains(joined, w) {
+					t.Fatalf("the gate failed, but not for this mutation: %q is absent from\n%s", w, joined)
+				}
+			}
+		})
+	}
+}
