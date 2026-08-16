@@ -1785,11 +1785,15 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 			fmt.Fprintf(b, "\t_, err := %s.Execute(v.lib.%s, %s, 0, []swiftcall.Arg{swiftcall.Int(uintptr(x))})\n\truntime.KeepAlive(v)\n\treturn err\n}\n\n", planVar(typeName+property.GoName+"Setter"), symbolVar(typeName+property.GoName+"Setter"), self)
 		}
 	}
-	fmt.Fprintf(b, "// Close ends this value's life. A value the handle rule already refuses —\n")
-	fmt.Fprintf(b, "// closed once before, or owned by a closed handle — has nothing left to\n")
-	fmt.Fprintf(b, "// end, so Close reports nothing.\n")
+	fmt.Fprintf(b, "// Close ends this value's life, exactly once. Destruction is the one\n")
+	fmt.Fprintf(b, "// operation exempt from the generation check every other method makes:\n")
+	fmt.Fprintf(b, "// a value whose handle was closed first still owns a live Swift object,\n")
+	fmt.Fprintf(b, "// and the image stays mapped for the life of the process, so the entry\n")
+	fmt.Fprintf(b, "// point that ends it is still callable. Close in either order therefore\n")
+	fmt.Fprintf(b, "// ends the value; ordinary calls on it stay [swiftcall.ErrClosed].\n")
+	fmt.Fprintf(b, "// A value that holds nothing — closed once before — reports nothing.\n")
 	fmt.Fprintf(b, "func (v *%s) Close() error {\n", typeName)
-	b.WriteString("\tif err := v.check(nil); err != nil { return nil }\n")
+	fmt.Fprintf(b, "\tif v == nil || v.lib == nil || v.%s == %s { return nil }\n", storage, empty)
 	if receiver.IsClass {
 		b.WriteString("\tv.lib.runtime.Release(v.object)\n\tv.object = 0\n\treturn nil\n}\n\n")
 	} else {
