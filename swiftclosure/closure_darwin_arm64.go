@@ -37,12 +37,16 @@ var revoked atomic.Uint64
 // after it returns, so a non-zero count means a callee escaped one.
 func Revoked() uint64 { return revoked.Load() }
 
-// Loans is how many loans are live. A lender that returns what it lends
-// leaves this where it found it.
+// Loans is how many loans are live, of every shape. A lender that returns
+// what it lends leaves this where it found it.
 func Loans() int {
 	intFuncLoans.Lock()
-	defer intFuncLoans.Unlock()
-	return len(intFuncLoans.m)
+	n := len(intFuncLoans.m)
+	intFuncLoans.Unlock()
+	valueLoans.Lock()
+	n += len(valueLoans.m)
+	valueLoans.Unlock()
+	return n
 }
 
 // LendIntFunc lends fn to Swift as a nonescaping (Int) -> Int closure.
