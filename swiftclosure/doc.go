@@ -23,10 +23,25 @@
 // process ever makes, never reclaimed; see the C2a record in docs/specs.
 //
 // An escaping closure -- [Escaping] -- is the other case, and it is lent with
-// a reference-counted heap box, because the callee retains the context past
-// the call. The box holds the closure's token, which names a registry slot
-// and that slot's generation, so a revoked context is never confused with the
-// closure that reused its slot. See the C2a record in docs/specs.
+// a reference-counted heap object, because the callee retains the context
+// past the call. The object holds the closure's token, which names a registry
+// slot and that slot's generation, so a revoked context is never confused
+// with the closure that reused its slot. See the C2a record in docs/specs.
+//
+// The context object's metadata is this package's own: a copy of the metadata
+// libswiftCore gives a Box<Int>, with the destroy function in its header
+// replaced. Copying an escaping closure retains that object and dropping one
+// releases it, and when the last release frees it the Swift runtime calls
+// this package's destroy function -- so [Escaping.Destroyed] and
+// [EscapingContextsLive] report the context's lifetime rather than guess at
+// it. There is no copy hook to replace: a copy is a retain and nothing else.
+//
+// [Escaping.Close] revokes the closure and gives up this package's reference.
+// It succeeds with a context the callee still holds; it does not block and
+// does not fail, because nothing here can make a callee drop a closure it
+// stored. An invocation in that window is revoked, not a use after free, and
+// the context is not freed until the callee lets go. See the C2b record in
+// docs/specs.
 //
 // Generated bindings still refuse an escaping closure parameter: this package
 // is the runtime layer, and widening the generator is a later slice.

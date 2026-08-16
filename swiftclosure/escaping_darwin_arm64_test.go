@@ -138,7 +138,7 @@ func TestEscapingSymbolsAreTheMangledOnes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{installASym, installBSym, callASym, callBSym, clearASym, clearBSym, installAndCallSym, pairIntoSym} {
+	for _, want := range []string{installASym, installBSym, callASym, callBSym, clearASym, clearBSym, installAndCallSym, pairIntoSym, copyABSym} {
 		if !strings.Contains(string(out), "_"+want) {
 			t.Errorf("nm -gU does not report _%s:\n%s", want, out)
 		}

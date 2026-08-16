@@ -34,6 +34,16 @@ public func c2aCallB() -> Int {
     return slotB?() ?? -1
 }
 
+// c2bCopyAToB is the copy half of C2b. Assigning one closure variable to
+// another is what "Swift copies the closure" means at the source level, and
+// the only thing a copy can do to a thick closure's context is retain it:
+// there is no per-object copy hook to call. With both slots holding the same
+// closure the context is retained twice and released twice, once per clear.
+@inline(never)
+public func c2bCopyAToB() {
+    slotB = slotA
+}
+
 @inline(never)
 public func c2aClearA() {
     slotA = nil
