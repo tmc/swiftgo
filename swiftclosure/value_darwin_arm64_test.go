@@ -9,9 +9,11 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
+	"unsafe"
 
 	"github.com/tmc/swiftgo/internal/dl"
 	"github.com/tmc/swiftgo/swiftcall"
@@ -590,5 +592,166 @@ func TestOpaqueWrongSizeIsContained(t *testing.T) {
 	}
 	if err := l.Err(); err == nil || !strings.Contains(err.Error(), "answered 8 bytes, want 16") {
 		t.Fatalf("Err = %v, want the wrong-size failure", err)
+	}
+}
+
+// lendPairFunc lends a closure over a 16-byte address-only value that answers
+// b in every byte.
+func lendPairFunc(b byte) *Loan {
+	return LendOpaqueFunc(16, func(arg []byte) []byte {
+		out := make([]byte, 16)
+		for i := range out {
+			out[i] = b
+		}
+		return out
+	})
+}
+
+// applyPairInto invokes the loan through c2aApplyPairInto and answers the
+// result buffer, which the caller owns. The buffer arrives holding a sentinel,
+// so a callee that writes nothing is told apart from one that writes zeroes.
+func applyPairInto(t *testing.T, l *Loan) [2]uint64 {
+	t.Helper()
+	fn := escapingSym(t, pairIntoSym)
+	var in, out [2]uint64
+	in[0], in[1] = 5, 6
+	out[0], out[1] = 0x1111, 0x2222
+	var p runtime.Pinner
+	p.Pin(&in)
+	p.Pin(&out)
+	defer p.Unpin()
+	if _, err := swiftcall.Invoke(fn, 0, 0, []swiftcall.Arg{
+		swiftcall.Int(l.Function()), swiftcall.Int(l.Context()),
+		swiftcall.Int(uintptr(unsafe.Pointer(&in))),
+		swiftcall.Int(uintptr(unsafe.Pointer(&out))),
+	}); err != nil {
+		t.Fatal(err)
+	}
+	return out
+}
+
+// TestReturnedOpaqueLoanZeroesTheResultBuffer closes a path C1b disclosed and
+// did not gate: an invocation of a returned loan answered zero words but left
+// an indirect result buffer untouched, so the callee read whatever was on its
+// stack. The registry now keeps a returned loan's zero closure for the life of
+// the process, which is what makes the shape's zero value reachable after the
+// return.
+//
+// The buffer is observed through c2aApplyPairInto, whose result the caller
+// owns: nothing in a nonescaping probe lets the caller see the buffer the
+// closure writes, because there it is the callee's own temporary.
+func TestReturnedOpaqueLoanZeroesTheResultBuffer(t *testing.T) {
+	l := lendPairFunc(0xAB)
+	if got := applyPairInto(t, l); got[0] != 0xABABABABABABABAB || got[1] != 0xABABABABABABABAB {
+		t.Fatalf("the live call answered %#x, want the closure's bytes", got)
+	}
+
+	before := Revoked()
+	l.Return()
+	got := applyPairInto(t, l)
+	if n := Revoked() - before; n != 1 {
+		t.Fatalf("Revoked advanced by %d, want 1", n)
+	}
+	if got[0] != 0 || got[1] != 0 {
+		t.Fatalf("the call after Return answered %#x, want zeroes: the result buffer was not zeroed", got)
+	}
+}
+
+// TestReturnedLoanStillZeroesAfterALaterLend is the gate the test above cannot
+// be: it returns the loan and then lends another one before invoking. A
+// registry that recycled the returned loan's token would hand the successor
+// the predecessor's name, the lookup would miss, and the result buffer would
+// be left as the callee found it -- which is exactly the C1b hazard, only
+// displaced by one Lend. Tokens are not recycled, so the window is the whole
+// life of the process rather than the gap before the next Lend.
+func TestReturnedLoanStillZeroesAfterALaterLend(t *testing.T) {
+	l := lendPairFunc(0xAB)
+	l.Return()
+
+	next := lendPairFunc(0xCD)
+	defer next.Return()
+
+	before := Revoked()
+	got := applyPairInto(t, l)
+	if got[0] != 0 || got[1] != 0 {
+		t.Fatalf("the returned loan answered %#x after a later Lend, want zeroes", got)
+	}
+	if n := Revoked() - before; n != 1 {
+		t.Fatalf("Revoked advanced by %d, want 1", n)
+	}
+}
+
+// TestReturnedValueLoanIsNotConfusedWithALaterLoan is the value registry's
+// reuse witness, the counterpart of
+// TestRevokedContextIsNotConfusedWithItsSuccessor on the escaping side. A
+// returned loan's context word must never reach a later loan's Go func: the
+// successor answers 0xCD, so 0xCD in the predecessor's result buffer is the
+// confusion, and the predecessor's own Revoked report is what must happen
+// instead.
+func TestReturnedValueLoanIsNotConfusedWithALaterLoan(t *testing.T) {
+	l := lendPairFunc(0xAB)
+	l.Return()
+
+	next := lendPairFunc(0xCD)
+	defer next.Return()
+	if got := applyPairInto(t, next); got[0] != 0xCDCDCDCDCDCDCDCD || got[1] != 0xCDCDCDCDCDCDCDCD {
+		t.Fatalf("the successor answered %#x, want its own bytes: it is not the live loan", got)
+	}
+	before := Revoked()
+	got := applyPairInto(t, l)
+	if got[0] == 0xCDCDCDCDCDCDCDCD || got[1] == 0xCDCDCDCDCDCDCDCD {
+		t.Fatalf("the returned loan answered %#x: its context reached the successor's func", got)
+	}
+	if l.Context() == next.Context() {
+		t.Fatalf("the returned loan and its successor share context %#x", l.Context())
+	}
+	if got[0] != 0 || got[1] != 0 {
+		t.Fatalf("the returned loan answered %#x, want zeroes", got)
+	}
+	if n := Revoked() - before; n != 1 {
+		t.Fatalf("Revoked advanced by %d, want 1", n)
+	}
+}
+
+// TestLoansDoesNotCountReturnedLoans holds the accounting the registry's
+// tombstones could quietly break: a returned loan keeps its entry for the life
+// of the process, and [Loans] must still report only the live ones.
+func TestLoansDoesNotCountReturnedLoans(t *testing.T) {
+	base := Loans()
+	l := lendPairFunc(0xAB)
+	if n := Loans() - base; n != 1 {
+		t.Fatalf("%d loans live after Lend, want 1", n)
+	}
+	l.Return()
+	if n := Loans() - base; n != 0 {
+		t.Fatalf("%d loans live after Return, want 0: a returned loan is still counted", n)
+	}
+}
+
+// TestFailedIntArrayLoanAnswersTheEmptyArray closes the other path C1b
+// disclosed and did not gate: LendIntArrayFunc's zero value, the empty Array,
+// was built by no test. A contained failure is what asks for it, and the
+// callee then appends 99 to it, so an answer of exactly [99] is the empty
+// Array observed from Swift.
+func TestFailedIntArrayLoanAnswersTheEmptyArray(t *testing.T) {
+	fn := valueSym(t, applyArraySym)
+	l := LendIntArrayFunc(func(in []int) []int {
+		panic("the lent func panics")
+	})
+	defer l.Return()
+
+	arg := buildIntArray(t, []int{1, 2, 3})
+	r, err := swiftcall.Invoke(fn, 0, 0, []swiftcall.Arg{
+		swiftcall.Int(l.Function()), swiftcall.Int(l.Context()),
+		swiftcall.Int(arg.Word()),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := l.Err(); err == nil || !strings.Contains(err.Error(), "the lent func panics") {
+		t.Fatalf("Err = %v, want the contained panic", err)
+	}
+	if got := fmt.Sprint(readBackIntArray(t, r.R1)); got != "[99]" {
+		t.Fatalf("the failed loan answered %s, want [99]: the empty Array is not what reached Swift", got)
 	}
 }

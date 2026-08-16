@@ -13,9 +13,21 @@
 //	mov x0, x2    // the closure's own first argument
 //	blr x8
 //
-// Only nonescaping closures are lent. A nonescaping callee neither retains
-// nor releases the context, so the context word need not be a Swift heap box
-// and this package passes an integer token that is never a Go pointer. An
-// escaping closure is retained by the callee and is refused: see the C1a
-// record in docs/specs.
+// A nonescaping closure -- [IntFunc] and [Loan] -- is lent with an integer
+// token as its context: a nonescaping callee neither retains nor releases the
+// context, so the context word need not be a Swift heap box and a token is
+// never a Go pointer. A token is never reused: [Loan.Return] drops the lent
+// func and everything it captured, but keeps the shape's zero value, so an
+// invocation of a returned loan can still be answered with it however long
+// afterwards it arrives. The cost is a small registry entry per loan the
+// process ever makes, never reclaimed; see the C2a record in docs/specs.
+//
+// An escaping closure -- [Escaping] -- is the other case, and it is lent with
+// a reference-counted heap box, because the callee retains the context past
+// the call. The box holds the closure's token, which names a registry slot
+// and that slot's generation, so a revoked context is never confused with the
+// closure that reused its slot. See the C2a record in docs/specs.
+//
+// Generated bindings still refuse an escaping closure parameter: this package
+// is the runtime layer, and widening the generator is a later slice.
 package swiftclosure

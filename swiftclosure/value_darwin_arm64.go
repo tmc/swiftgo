@@ -56,29 +56,53 @@ type loanBody struct {
 	zero func(*frame)
 }
 
+// A loanEntry is one entry of the loan registry. Return drops body, so the
+// lent func and everything it captured become collectable, and keeps zero,
+// because an invocation of a returned loan still owes Swift the shape's zero
+// value -- including through an indirect result address, which the frame
+// alone does not describe.
+//
+// The entry itself outlives the loan. That is the price of always being able
+// to answer: an entry and its zero closure, tens of bytes, for every loan the
+// process ever makes. Nothing reclaims them, because reclaiming a token is
+// what would let a returned loan's context word reach a later loan's func.
+type loanEntry struct {
+	body *loanBody // nil once the loan is returned
+	zero func(*frame)
+}
+
 var valueLoans struct {
 	sync.Mutex
 	next uintptr
-	m    map[uintptr]*loanBody
+	m    map[uintptr]*loanEntry
 }
 
-// lend registers body and answers the loan that names it. The key is a
+// lend registers body and answers the loan that names it. The token is a
 // counter rather than an address, so the context word Swift receives is never
-// a Go pointer.
+// a Go pointer, and it is never reused: a token names one loan for the life
+// of the process.
 func lend(body *loanBody) *Loan {
 	initValueTrampoline()
 	valueLoans.Lock()
 	defer valueLoans.Unlock()
 	if valueLoans.m == nil {
-		valueLoans.m = make(map[uintptr]*loanBody)
+		valueLoans.m = make(map[uintptr]*loanEntry)
 	}
 	// Token 0 is never handed out: it is what an uninitialised context
 	// register would carry, and a lookup of it must find nothing.
 	valueLoans.next++
 	l := &Loan{token: valueLoans.next}
 	body.loan = l
-	valueLoans.m[l.token] = body
+	valueLoans.m[l.token] = &loanEntry{body: body, zero: body.zero}
 	return l
+}
+
+// valueEntry answers the entry a context word names, or nil for a token that
+// was never issued.
+func valueEntry(token uintptr) *loanEntry {
+	valueLoans.Lock()
+	defer valueLoans.Unlock()
+	return valueLoans.m[token]
 }
 
 // Function is the first word of the thick closure value: the invocation
@@ -94,7 +118,12 @@ func (l *Loan) Context() uintptr { return l.token }
 func (l *Loan) Return() {
 	valueLoans.Lock()
 	defer valueLoans.Unlock()
-	delete(valueLoans.m, l.token)
+	if e := valueLoans.m[l.token]; e != nil {
+		// The zero closure stays: an invocation of a returned loan
+		// still owes Swift the shape's zero value, and only it knows
+		// what that is and where it goes.
+		e.body = nil
+	}
 }
 
 // Err reports the first failure the loan contained, or nil. It is the only
@@ -148,19 +177,26 @@ func (b *loanBody) run(f *frame) {
 // which addresses Swift's stack and is never a Go pointer.
 func invokeValue(block uintptr) uintptr {
 	f := (*frame)(unsafe.Pointer(block))
-	valueLoans.Lock()
-	body := valueLoans.m[f.Ctx]
-	valueLoans.Unlock()
-	if body == nil {
-		// A returned or unknown loan. There is no shape to ask for a
-		// zero value, so answer zero words and, for an indirect
-		// result, nothing: the caller of a returned loan is already
-		// outside the contract and Revoked is the report.
+	e := valueEntry(f.Ctx)
+	if e == nil {
+		// A token that was never issued. There is no shape to ask for
+		// a zero value, so answer zero words and, for an indirect
+		// result, nothing: the caller is already outside the contract
+		// and Revoked is the report.
 		revoked.Add(1)
 		f.X = [8]uintptr{}
 		return 0
 	}
-	body.run(f)
+	if e.body == nil {
+		// A returned loan. The func does not run, but the shape's zero
+		// value is still owed -- an indirect result buffer left
+		// untouched is whatever the last call left on Swift's stack.
+		revoked.Add(1)
+		f.X = [8]uintptr{}
+		e.zero(f)
+		return 0
+	}
+	e.body.run(f)
 	return 0
 }
 

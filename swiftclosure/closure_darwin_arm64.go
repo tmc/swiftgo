@@ -44,7 +44,13 @@ func Loans() int {
 	n := len(intFuncLoans.m)
 	intFuncLoans.Unlock()
 	valueLoans.Lock()
-	n += len(valueLoans.m)
+	// A returned loan keeps its entry -- see loanEntry -- so the live ones
+	// are those that still have a body.
+	for _, e := range valueLoans.m {
+		if e.body != nil {
+			n++
+		}
+	}
 	valueLoans.Unlock()
 	return n
 }
