@@ -1,6 +1,6 @@
 {
   "module": "swiftfixture",
-  "total": 344,
+  "total": 350,
   "declarations": [
     {
       "index": 0,
@@ -1908,6 +1908,37 @@
       "index": 343,
       "identity": "swiftfixture..c2cxClearNullary-\u003eSwift.Int",
       "verdict": "accepted"
+    },
+    {
+      "index": 344,
+      "identity": "swiftfixture..T1bxWide",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 345,
+      "identity": "swiftfixture.T1bxWide.a.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 346,
+      "identity": "swiftfixture.T1bxWide.b.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 347,
+      "identity": "swiftfixture.T1bxWide.c.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 348,
+      "identity": "swiftfixture.T1bxWide.init(a: Swift.Int, b: Swift.Int, c: Swift.Int)",
+      "verdict": "accepted"
+    },
+    {
+      "index": 349,
+      "identity": "swiftfixture..t1bxLayoutCode:=A#false:=B#false-\u003eSwift.Int",
+      "verdict": "accepted"
     }
   ],
   "reason_histogram": {
@@ -1924,7 +1955,7 @@
     "initializer is ambiguous or unsupported": 2,
     "key-path: key path parameter; its accessors are local symbols and the value is runtime-built": 1,
     "non-final class property dispatch is unmeasured": 1,
-    "not a function; only functions are bound": 34,
+    "not a function; only functions are bound": 35,
     "parameter 0 has type \"[Swift.Double : Swift.Int]\": dictionary key Swift.Double is not a measured key; Int and String are": 1,
     "parameter 0 has type \"any swiftfixture.CustomValueProtocol\": type \"any swiftfixture.CustomValueProtocol\" has no measured Go lowering": 1,
     "parameter 0 has type \"any swiftfixture.SwiftwitnessxThree\": type \"any swiftfixture.SwiftwitnessxThree\" has no measured Go lowering": 1,

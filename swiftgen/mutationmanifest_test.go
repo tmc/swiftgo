@@ -269,6 +269,35 @@ var mutationManifest = []manifestEntry{
 		anchor: "if r.Kind == RequirementSuperclass && classes[r.Object] {"},
 	{name: "metatype spelling recorded as a dependent member", test: "TestT1aGenericMutationTeeth", gate: "TestT1aGenericSignatureParse", nullControl: "TestT1aGenericMutationTeeth",
 		anchor: "parts[n-1] == \"Metatype\""},
+
+	// TestT1bMetadataOrderSwapGate (t1b_teeth_darwin_test.go). T1b's gate of
+	// record: the two metadata words exchanged, once per substitution. The
+	// anchor is the exact disagreement each swap must produce, because the
+	// plan variable each rewrites is also named by a case of
+	// TestT1bGenerationMutationTeeth and an anchor two cases share
+	// identifies neither.
+	{name: "metadata order swapped for <Swift.Int, T1bxWide>", test: "TestT1bMetadataOrderSwapGate", gate: "TestDifferential", nullControl: "TestT1bMetadataOrderSwapGate",
+		anchor: "Go = 24008003024, Swift = 8024003024"},
+	{name: "metadata order swapped for <T1bxWide, Swift.Int>", test: "TestT1bMetadataOrderSwapGate", gate: "TestDifferential", nullControl: "TestT1bMetadataOrderSwapGate",
+		anchor: "Go = 8024003010, Swift = 24008003010"},
+
+	// TestT1bGenerationMutationTeeth (t1b_teeth_darwin_test.go).
+	{name: "hidden words placed before the formal arguments", test: "TestT1bGenerationMutationTeeth", gate: "TestDifferential", nullControl: "TestT1bGenerationMutationTeeth",
+		anchor: "Hidden: []swiftcall.ArgSpec{\n\t\t{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},"},
+	{name: "substituted Int passed by value", test: "TestT1bGenerationMutationTeeth", gate: "TestDifferential", nullControl: "TestT1bGenerationMutationTeeth",
+		anchor: "args = append(args, swiftcall.Int(g0box[0]))"},
+	{name: "one type's metadata passed twice", test: "TestT1bGenerationMutationTeeth", gate: "TestDifferential", nullControl: "TestT1bGenerationMutationTeeth",
+		anchor: "hidden := []uintptr{m0.R1, m0.R1}"},
+
+	// TestT1bHiddenValidationTeeth (t1b_teeth_darwin_test.go). These mutate
+	// a scratch copy of the swiftcall package, because the refusals they
+	// model live there rather than in generated output.
+	{name: "hidden and explicit arguments may claim one register", test: "TestT1bHiddenValidationTeeth", gate: "TestPlanValidateRejectsHiddenPlacements", nullControl: "TestT1bHiddenValidationTeeth",
+		anchor: "_ = validatePlacements"},
+	{name: "a hidden word may be placed anywhere an argument may", test: "TestT1bHiddenValidationTeeth", gate: "TestPlanValidateRejectsHiddenPlacements", nullControl: "TestT1bHiddenValidationTeeth",
+		anchor: "_ = validateHidden"},
+	{name: "Execute accepts a hidden value count the plan does not place", test: "TestT1bHiddenValidationTeeth", gate: "TestExecuteRefusesAMismatchedHiddenCount", nullControl: "TestT1bHiddenValidationTeeth",
+		anchor: "if len(hidden) > len(p.Hidden) {"},
 }
 
 // untaggedTeethAllowlist names the untagged tests that reach the child

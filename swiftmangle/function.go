@@ -37,6 +37,19 @@ type Func struct {
 	// so a signature naming a module type without an entry here is an
 	// error. The key is the type spelling as Params and Result spell it.
 	TypeKinds map[string]Nominal
+
+	// GenericParams are the declaration's own type parameters, in order, as
+	// the interface names them. A Params or Result entry spelled as one of
+	// these names is written as the type parameter it is, and the symbol
+	// carries the generic signature that follows the argument tuple.
+	//
+	// Two limits are refusals rather than guesses. The parameters are at
+	// depth zero, so a generic member of a generic type is not encodable
+	// here: its signature carries the enclosing parameters too. And the
+	// signature must be unconstrained, because a requirement writes its own
+	// text into the signature and a symbol assembled without it names a
+	// declaration that does not exist; this type has nowhere to spell one.
+	GenericParams []string
 }
 
 // MangleFunc returns the mangled symbol for a function declaration.
@@ -65,6 +78,15 @@ func MangleFunc(f Func) (string, error) {
 	}
 
 	s := newSymbol(f.TypeKinds)
+	if len(f.GenericParams) > 0 {
+		if f.Nominal != "" {
+			return "", fmt.Errorf("mangle func %s.%s: a generic member's signature also carries %s's type parameters, which are not encodable here",
+				f.Module, f.Name, f.Nominal)
+		}
+		if err := s.setGenericParams(f.GenericParams); err != nil {
+			return "", fmt.Errorf("mangle func %s.%s: %w", f.Module, f.Name, err)
+		}
+	}
 	if f.Nominal == "" {
 		if f.NominalKind != "" {
 			return "", fmt.Errorf("mangle func %s.%s: nominal kind %q with no nominal type",
@@ -92,6 +114,9 @@ func MangleFunc(f Func) (string, error) {
 	}
 	if err := s.appendSignature(f.Result, f.Params, f.Labels); err != nil {
 		return "", fmt.Errorf("mangle func %s.%s: %w", f.Module, f.Name, err)
+	}
+	if len(f.GenericParams) > 0 {
+		s.raw(genericSignature(len(f.GenericParams)))
 	}
 	s.raw("F")
 	return s.build(), nil

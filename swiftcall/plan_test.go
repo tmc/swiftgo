@@ -120,6 +120,93 @@ func TestPlanValidateRejectsIncomplete(t *testing.T) {
 	}
 }
 
+// TestPlanValidateRejectsHiddenPlacements pins the hidden-argument refusals.
+//
+// Each row is a plan that validated clean before T1b and then made its call
+// with a register holding the wrong value or nothing at all. That is the
+// specification's section 3.2 shape: no fault, a plausible integer. The first
+// row is the one the parent commit accepted — Hidden[0] and Args[0] both naming
+// x0 — and it is the mechanical form of the "getting the count wrong shifts
+// every argument" defect.
+func TestPlanValidateRejectsHiddenPlacements(t *testing.T) {
+	tests := []struct {
+		name string
+		plan Plan
+		want string
+	}{
+		{"hidden collides with an argument", Plan{Symbol: "$sX",
+			Args:   []ArgSpec{regArg(KindInt, 0)},
+			Hidden: []ArgSpec{regArg(KindInt, 0)},
+			Result: ResultSpec{Kind: ResultInt, Reg: 0}},
+			"register x0 is already argument 0's"},
+		{"hidden collides with a multi-word argument", Plan{Symbol: "$sX",
+			Args:   []ArgSpec{{Kind: KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 3}},
+			Hidden: []ArgSpec{regArg(KindInt, 2)},
+			Result: ResultSpec{Kind: ResultInt, Reg: 0}},
+			"register x2 is already argument 0's"},
+		{"two hidden arguments collide", Plan{Symbol: "$sX",
+			Args:   []ArgSpec{regArg(KindInt, 0)},
+			Hidden: []ArgSpec{regArg(KindInt, 1), regArg(KindInt, 1)},
+			Result: ResultSpec{Kind: ResultInt, Reg: 0}},
+			"register x1 is already hidden argument 0's"},
+		{"hidden on the stack", Plan{Symbol: "$sX",
+			Args:   []ArgSpec{regArg(KindInt, 0)},
+			Hidden: []ArgSpec{stackArg(KindInt, 0)},
+			Result: ResultSpec{Kind: ResultInt, Reg: 0}},
+			"spilled to the stack is unmeasured"},
+		{"hidden in a float register", Plan{Symbol: "$sX",
+			Args:   []ArgSpec{regArg(KindInt, 0)},
+			Hidden: []ArgSpec{regArg(KindFloat, 1)},
+			Result: ResultSpec{Kind: ResultInt, Reg: 0}},
+			"travels in an integer register"},
+		{"hidden spanning two words", Plan{Symbol: "$sX",
+			Args:   []ArgSpec{regArg(KindInt, 0)},
+			Hidden: []ArgSpec{{Kind: KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1, Count: 2}},
+			Result: ResultSpec{Kind: ResultInt, Reg: 0}},
+			"a metadata or witness word is one"},
+		{"hidden narrower than a register", Plan{Symbol: "$sX",
+			Args:   []ArgSpec{regArg(KindInt, 0)},
+			Hidden: []ArgSpec{{Kind: KindInt, Width: 4, Align: 4, Reg: 1, Stack: -1}},
+			Result: ResultSpec{Kind: ResultInt, Reg: 0}},
+			"a metadata or witness word is a whole register"},
+		{"arguments and hidden together exceed the carrier", func() Plan {
+			p := Plan{Symbol: "$sX", Result: ResultSpec{Kind: ResultInt, Reg: 0}}
+			for i := 0; i < 8; i++ {
+				p.Args = append(p.Args, regArg(KindInt, i))
+			}
+			for i := 0; i < 8; i++ {
+				p.Args = append(p.Args, stackArg(KindInt, i))
+			}
+			p.Hidden = []ArgSpec{regArg(KindInt, 0)}
+			return p
+		}(), "exceed the carrier's"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := tt.plan.Validate()
+			if err == nil {
+				t.Fatalf("Validate accepted a plan whose hidden arguments are unplaceable")
+			}
+			if !strings.Contains(err.Error(), tt.want) {
+				t.Errorf("refusal %q does not mention %q", err, tt.want)
+			}
+		})
+	}
+}
+
+// TestPlanValidateAcceptsTrailingHidden is the other direction: the shape T1b
+// builds — every explicit argument first, then one metadata word per type
+// parameter continuing the same register counter — must validate.
+func TestPlanValidateAcceptsTrailingHidden(t *testing.T) {
+	p := Plan{Symbol: "$s12swiftfixture14t1bxLayoutCodeySix_q_tr0_lF",
+		Args:   []ArgSpec{regArg(KindInt, 0), regArg(KindInt, 1)},
+		Hidden: []ArgSpec{regArg(KindInt, 2), regArg(KindInt, 3)},
+		Result: ResultSpec{Kind: ResultInt, Reg: 0}}
+	if err := p.Validate(); err != nil {
+		t.Fatalf("Validate: %v", err)
+	}
+}
+
 // TestPlanValidateAcceptsComplete pins the other direction: the plans the
 // generator builds for the accepted fixtures are all complete and must pass.
 func TestPlanValidateAcceptsComplete(t *testing.T) {

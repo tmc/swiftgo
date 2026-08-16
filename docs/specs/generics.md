@@ -106,8 +106,16 @@ has failed, even if some call appears to work.
 G3, mangling round-trip. Every specialization in the probe corpus round-trips
 through the demangler and matches its golden symbol.
 
-G1 and G2 belong in the mangling and end-to-end phases. The runtime path has no
-gate until it is scheduled.
+G1 and G2 belong in the mangling and end-to-end phases.
+
+G4, hidden-argument order. Added by T1b, and the gate of record for the runtime
+path: exchanging the two type-metadata words of a call with two type parameters
+must make the differential disagree by the exact wrong integer, for both
+substitutions. A wrong order does not fault — it returns the other
+substitution's plausible value — so the swap is the evidence and a successful
+call is not. Covers only the requirement-free case the runtime path now
+executes; a constrained signature is still refused and still has no gate. See
+docs/specs/t1b-generic-execution-2026-08-16.md.
 
 ## 7. Open questions
 
@@ -123,7 +131,15 @@ gate until it is scheduled.
 3. For the runtime path, is the trailing metadata and witness order fully
    determined by the generic signature as written in the interface, or does it
    require the compiler's canonicalized requirement order?
-   **Status**: *Swift ABI Spec / Unimplemented*. Order follows the canonical generic signature requirement order (types then witness tables). Direct dynamic runtime instantiation remains unbuilt.
+   **Status**: *Measured for the requirement-free case, T1b, 2026-08-16*. Order
+   follows the canonical generic signature requirement order: all type metadata
+   in generic-parameter order, then all witness tables. Measured here on
+   arm64 for a signature stating no requirement — `twoParams<A, B>(_:_:)` is
+   `x0 = &a, x1 = &b, x2 = metadata(A), x3 = metadata(B)` — and executed from Go
+   through `swiftcall.Plan.Hidden`. What a requirement contributes is still
+   unbuilt: no witness table is acquired, so a constrained signature keeps its
+   `generic-runtime` refusal. See
+   docs/specs/t1b-generic-execution-2026-08-16.md.
 
 ## 8. Provenance
 

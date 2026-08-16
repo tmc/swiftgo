@@ -3,7 +3,7 @@
 // Usage:
 //
 //	swiftgo inspect <interface> <Module>
-//	swiftgo gen -macos <version> [-select path] [-swiftflags list] [-swiftenv list] <interface> <Module> <library> -o <dir>
+//	swiftgo gen -macos <version> [-select path] [-substitutions path] [-swiftflags list] [-swiftenv list] <interface> <Module> <library> -o <dir>
 //	swiftgo census -config path -o report.json
 //	swiftgo ledger write -conformance path -o ledger.json
 //	swiftgo ledger check -conformance path -ledger ledger.json
@@ -13,7 +13,11 @@
 // binary the generated package loads. Swiftflags and swiftenv are
 // comma-separated lists the generated differential test needs in order to
 // compile and run a Swift program importing the module; a module outside the
-// SDK needs at least -I, -L and -l. Macos is the oldest macOS the generated
+// SDK needs at least -I, -L and -l. Substitutions is a JSON list of
+// {"name", "types"} objects naming the generic declarations to bind and the
+// concrete types to bind their type parameters to; without it no generic
+// declaration is bound, because an interface has no call site to read a
+// substitution from. Macos is the oldest macOS the generated
 // package targets: a declaration introduced after it, or unavailable on it, is
 // refused rather than bound. Gen resolves every candidate symbol
 // against that library and emits nothing for a declaration whose symbol is
@@ -98,13 +102,14 @@ func gen(args []string) error {
 	swiftFlags := fs.String("swiftflags", "", "comma-separated swiftc flags for the differential test")
 	swiftEnv := fs.String("swiftenv", "", "comma-separated environment entries for the differential test")
 	selectionPath := fs.String("select", "", "JSON receiver selection manifest")
+	substitutionPath := fs.String("substitutions", "", "JSON list of generic substitutions to bind")
 	minimumMacOS := fs.String("macos", "", "minimum macOS version the generated package targets, as in 26.0")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
 	rest := fs.Args()
 	if len(rest) != 5 || rest[3] != "-o" {
-		return fmt.Errorf("usage: swiftgo gen -macos <version> [-select path] [-swiftflags list] [-swiftenv list] <interface> <Module> <library> -o <dir>")
+		return fmt.Errorf("usage: swiftgo gen -macos <version> [-select path] [-substitutions path] [-swiftflags list] [-swiftenv list] <interface> <Module> <library> -o <dir>")
 	}
 	iface, module, library, outdir := rest[0], rest[1], rest[2], rest[4]
 	if *minimumMacOS == "" {
@@ -146,6 +151,15 @@ func gen(args []string) error {
 			return fmt.Errorf("decode selection: %w", err)
 		}
 		g.Selection = &selection
+	}
+	if *substitutionPath != "" {
+		data, err := os.ReadFile(*substitutionPath)
+		if err != nil {
+			return fmt.Errorf("read substitutions: %w", err)
+		}
+		if err := decodeJSON(data, &g.Substitutions); err != nil {
+			return fmt.Errorf("decode substitutions: %w", err)
+		}
 	}
 	res, err := g.Generate()
 	if err != nil {

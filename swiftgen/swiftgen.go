@@ -75,6 +75,17 @@ type Generator struct {
 	// such as DYLD_LIBRARY_PATH for a library outside the standard paths.
 	SwiftEnv  []string
 	Selection *Selection
+
+	// Substitutions are the generic declarations to bind and the concrete
+	// types to bind each one's type parameters to. It is empty by default,
+	// and an empty Substitutions admits no generic declaration at all: an
+	// interface has no call site, so nothing in it says which types a
+	// generic declaration should be instantiated at, and choosing on the
+	// caller's behalf would widen the admitted set to every generic
+	// function in every module this is ever pointed at. A name that matches
+	// no declaration is an error from [Generator.Generate] rather than a
+	// substitution silently dropped.
+	Substitutions []Substitution
 }
 
 type Selection struct {
@@ -119,6 +130,19 @@ type Binding struct {
 	// Plan is the call plan the generated function executes: where every
 	// argument goes, where the result comes back, and how self is assigned.
 	Plan swiftcall.Plan
+	// Substitution is the concrete type bound to each of the declaration's
+	// type parameters, in order. It is empty for a non-generic binding; a
+	// binding that has one passes every formal argument indirectly and one
+	// metadata word per entry, which is Plan.Hidden.
+	Substitution []string
+	// Metadata is how each substituted type's metadata is obtained, parallel
+	// to Substitution and to Plan.Hidden.
+	Metadata []MetadataBinding
+	// Constructors is how the differential builds each argument, parallel to
+	// ParamShapes. A zero entry is a value written as a literal; a populated
+	// one is a resilient struct, which exists only as storage its wrapper's
+	// constructor produces. It is empty for a non-generic binding.
+	Constructors []Constructor
 }
 
 // ReceiverBinding describes one owning wrapper for a resilient struct. The
@@ -181,6 +205,9 @@ type Result struct {
 	Bound []Binding
 	// Receivers lists generated owning resilient-struct wrappers.
 	Receivers []ReceiverBinding
+	// Metadata is every distinct type-metadata accessor the bindings call,
+	// in first-use order. Two substitutions naming the same type share one.
+	Metadata []MetadataBinding
 	// Refused lists every declaration that was considered and declined.
 	Refused  []Refusal
 	Accepted []AcceptedDeclaration
@@ -272,6 +299,10 @@ func (g *Generator) Generate() (*Result, error) {
 		return nil, fmt.Errorf("selection module %q does not match generator module %q", g.Selection.Module, g.Module)
 	}
 	seen := make(map[string]bool)
+	// matched records which substitution names were seen on a declaration.
+	// A name that matches none is an error below: a substitution that
+	// quietly binds nothing reads as an admission that was made.
+	matched := make(map[string]bool, len(g.Substitutions))
 	var receivers []ReceiverBinding
 	acceptedReceiver := map[int]bool{}
 	failedReceiver := map[int]bool{}
@@ -342,6 +373,36 @@ func (g *Generator) Generate() (*Result, error) {
 			}
 			continue
 		}
+		if subs := g.substitutionsFor(d); len(subs) > 0 {
+			matched[d.Name] = true
+			bound, why := g.bindSubstitutions(d, subs)
+			if why != "" {
+				res.Refused = append(res.Refused, Refusal{Index: i, Identity: declIdentity(d), Name: declName(d), Reason: why})
+				continue
+			}
+			clash := ""
+			for _, b := range bound {
+				if seen[b.GoName] {
+					clash = b.GoName
+				}
+			}
+			if clash != "" {
+				res.Refused = append(res.Refused, Refusal{Index: i, Identity: declIdentity(d),
+					Name:   declName(d),
+					Reason: "Go name " + clash + " is already bound; an overload set needs a naming scheme this does not have",
+				})
+				continue
+			}
+			for _, b := range bound {
+				seen[b.GoName] = true
+				res.Bound = append(res.Bound, b)
+			}
+			// One declaration, however many substitutions: the ledger
+			// counts declarations, and the substitutions are call
+			// sites of the one it counted.
+			res.Accepted = append(res.Accepted, AcceptedDeclaration{Index: i, Identity: declIdentity(d)})
+			continue
+		}
 		b, why := g.bind(d)
 		if why != "" {
 			res.Refused = append(res.Refused, Refusal{Index: i, Identity: declIdentity(d), Name: declName(d), Reason: why})
@@ -358,6 +419,13 @@ func (g *Generator) Generate() (*Result, error) {
 		res.Bound = append(res.Bound, b)
 		res.Accepted = append(res.Accepted, AcceptedDeclaration{Index: i, Identity: declIdentity(d)})
 	}
+	for _, s := range g.Substitutions {
+		if !matched[s.Name] {
+			return nil, fmt.Errorf("generate %s: substitution names %q, which is no top-level function of this interface",
+				g.Module, s.Name)
+		}
+	}
+	res.Metadata = metadataBindings(res.Bound)
 	for _, receiver := range receivers {
 		res.Receivers = append(res.Receivers, receiver)
 	}
@@ -365,7 +433,10 @@ func (g *Generator) Generate() (*Result, error) {
 	// metadata, init, method, and property calls. The generated package
 	// declares them in exactly this order, so res.Plans is the deterministic
 	// serialization of the package's call surface.
-	res.Plans = make([]swiftcall.Plan, 0, len(res.Bound)+len(res.Receivers)*4)
+	res.Plans = make([]swiftcall.Plan, 0, len(res.Bound)+len(res.Metadata)+len(res.Receivers)*4)
+	for _, m := range res.Metadata {
+		res.Plans = append(res.Plans, m.Plan)
+	}
 	for _, bind := range res.Bound {
 		res.Plans = append(res.Plans, bind.Plan)
 	}
@@ -1461,6 +1532,9 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	g.emitHandle(&b, pkg, res)
 	g.emitCallbackTypes(&b, pkg, res)
 
+	for _, m := range res.Metadata {
+		emitPlan(&b, planVar("Metadata"+m.GoName), m.Plan)
+	}
 	for _, bind := range res.Bound {
 		emitPlan(&b, planVar(bind.GoName), bind.Plan)
 	}
@@ -1526,6 +1600,9 @@ type handleSymbol struct{ name, field string }
 // apart.
 func handleSymbols(res *Result) []handleSymbol {
 	var out []handleSymbol
+	for _, m := range res.Metadata {
+		out = append(out, handleSymbol{m.Symbol, symbolVar("Metadata" + m.GoName)})
+	}
 	for _, bind := range res.Bound {
 		out = append(out, handleSymbol{bind.Symbol, symbolVar(bind.GoName)})
 	}
@@ -1689,6 +1766,17 @@ func emitPlan(b *bytes.Buffer, name string, p swiftcall.Plan) {
 				fmt.Fprintf(b, ", Count: %d", a.Count)
 			}
 			b.WriteString("},\n")
+		}
+		b.WriteString("\t},\n")
+	}
+	if len(p.Hidden) > 0 {
+		// The hidden placements are written after the explicit ones,
+		// which is the order they take their registers in. Swapping two
+		// of these lines is the order mistake the swap gate catches.
+		b.WriteString("\tHidden: []swiftcall.ArgSpec{\n")
+		for _, h := range p.Hidden {
+			fmt.Fprintf(b, "\t\t{Kind: swiftcall.%s, Width: %d, Align: %d, Reg: %d, Stack: %d},\n",
+				kindName(h.Kind), h.Width, h.Align, h.Reg, h.Stack)
 		}
 		b.WriteString("\t},\n")
 	}
@@ -2183,6 +2271,15 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 	b.WriteString("\t}, []swiftgen.Case{\n")
 	for _, bind := range bound {
 		for row := 0; row < sampleRows; row++ {
+			if len(bind.Substitution) > 0 {
+				swiftCall, goCall := substitutedCase(bind, row)
+				fmt.Fprintf(&b, "\t\t{\n")
+				fmt.Fprintf(&b, "\t\t\tName:  %q,\n", fmt.Sprintf("%s<%s>/%d", bind.SwiftName, strings.Join(bind.Substitution, ", "), row))
+				fmt.Fprintf(&b, "\t\t\tSwift: %q,\n", swiftCall)
+				fmt.Fprintf(&b, "\t\t\tGo:    func() string { return %s },\n", goCall)
+				fmt.Fprintf(&b, "\t\t},\n")
+				continue
+			}
 			swiftArgs, goArgs := sampleArgs(bind, row)
 			fmt.Fprintf(&b, "\t\t{\n")
 			fmt.Fprintf(&b, "\t\t\tName:  %q,\n", fmt.Sprintf("%s/%d", bind.SwiftName, row))
@@ -2215,11 +2312,14 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 	}
 	b.WriteString("\t})\n}\n")
 	for _, bind := range bound {
-		if bindingHasResilientParam(bind) {
+		switch {
+		case len(bind.Substitution) > 0:
+			emitSubstitutedVerifyHelper(&b, bind)
+		case bindingHasResilientParam(bind):
 			emitVerifyHelper(&b, bind)
-			continue
+		default:
+			emitFallibleVerifyHelper(&b, bind)
 		}
-		emitFallibleVerifyHelper(&b, bind)
 	}
 	emitStringBalance(&b, bound)
 	emitHashedBalance(&b, bound)

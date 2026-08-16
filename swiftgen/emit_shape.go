@@ -31,7 +31,17 @@ func structWord(s shape, name string, word int) string {
 func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 	names := paramNames(len(bind.Params))
 
-	fmt.Fprintf(b, "// %s calls %s.%s.\n//\n// Symbol: %s\n", bind.GoName, g.Module, bind.SwiftName, bind.Symbol)
+	if len(bind.Substitution) > 0 {
+		fmt.Fprintf(b, "// %s calls %s.%s<%s>.\n//\n", bind.GoName, g.Module, bind.SwiftName,
+			strings.Join(bind.Substitution, ", "))
+		b.WriteString("// Every argument is passed indirectly, which is how an unspecialized\n")
+		b.WriteString("// generic parameter travels whatever its size, and one type-metadata\n")
+		b.WriteString("// pointer per type parameter follows them in the hidden registers the\n")
+		b.WriteString("// plan names.\n//\n")
+		fmt.Fprintf(b, "// Symbol: %s\n", bind.Symbol)
+	} else {
+		fmt.Fprintf(b, "// %s calls %s.%s.\n//\n// Symbol: %s\n", bind.GoName, g.Module, bind.SwiftName, bind.Symbol)
+	}
 	fmt.Fprintf(b, "func (lib *Handle) %s(", bind.GoName)
 	for i, t := range bind.Params {
 		if i > 0 {
@@ -123,9 +133,37 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 		}
 		emitClosureLend(b, pkg, bind, names[i], i)
 	}
+	// The metadata is acquired before the arguments are laid out, because
+	// acquiring it is a call of its own and a failure there is not a
+	// failure of this one.
+	for i, m := range bind.Metadata {
+		fmt.Fprintf(b, "\tm%d, err := %s.Execute(lib.%s, 0, 0, nil)\n",
+			i, planVar("Metadata"+m.GoName), symbolVar("Metadata"+m.GoName))
+		b.WriteString("\tif err != nil {\n")
+		fmt.Fprintf(b, "\t\tpanic(fmt.Sprintf(%q, err))\n",
+			pkg+": "+bind.GoName+": metadata for "+m.Type+": %v")
+		b.WriteString("\t}\n")
+	}
+	if len(bind.Metadata) > 0 {
+		b.WriteString("\thidden := []uintptr{")
+		for i := range bind.Metadata {
+			if i > 0 {
+				b.WriteString(", ")
+			}
+			fmt.Fprintf(b, "m%d.R1", i)
+		}
+		b.WriteString("}\n")
+	}
+
 	b.WriteString("\targs := make([]swiftcall.Arg, 0, " + strconv.Itoa(len(bind.Params)) + ")\n")
+	arg := emitArg
+	if len(bind.Substitution) > 0 {
+		// Every parameter of a substituted call travels as an address,
+		// whatever the substituted type's own lowering would be.
+		arg = emitSubstitutedArg
+	}
 	for i, s := range bind.ParamShapes {
-		emitArg(b, names[i], i, s)
+		arg(b, names[i], i, s)
 	}
 
 	if bind.Plan.IndirectResult {
@@ -135,7 +173,11 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 		b.WriteString("\tpinner.Pin(&buf)\n")
 		fmt.Fprintf(b, "\t_, err := %s.Execute(lib.%s, 0, uintptr(unsafe.Pointer(&buf)), args)\n", planVar(bind.GoName), symbolVar(bind.GoName))
 	} else {
-		fmt.Fprintf(b, "\tresult, err := %s.Execute(lib.%s, 0, 0, args)\n", planVar(bind.GoName), symbolVar(bind.GoName))
+		hidden := ""
+		if len(bind.Metadata) > 0 {
+			hidden = ", hidden..."
+		}
+		fmt.Fprintf(b, "\tresult, err := %s.Execute(lib.%s, 0, 0, args%s)\n", planVar(bind.GoName), symbolVar(bind.GoName), hidden)
 	}
 	b.WriteString("\tif err != nil {\n")
 	// swiftcall.Execute rejects a nil target and an out-of-range argument
@@ -463,11 +505,47 @@ func emitHashedBuild(b *bytes.Buffer, pkg string, bind Binding, name string, pos
 // bindingPins reports whether the binding hands Swift the address of Go
 // memory, which must be pinned across the call.
 func bindingPins(bind Binding) bool {
-	if bind.Plan.IndirectResult {
+	if bind.Plan.IndirectResult || substitutedBoxes(bind) {
 		return true
 	}
 	for _, s := range bind.ParamShapes {
 		if s.kind == shapeStruct && s.frozen && s.words > 4 {
+			return true
+		}
+	}
+	return false
+}
+
+// emitSubstitutedArg appends one argument value for a parameter whose type is a
+// substituted type parameter. Such a value is passed indirectly whatever its
+// size, so the argument is an address rather than the value's words.
+//
+// A resilient struct is already storage Swift initialized and its wrapper holds
+// the address. Everything else this admits is one whole word, which is copied
+// into a buffer the caller pins for the duration of the call.
+func emitSubstitutedArg(b *bytes.Buffer, name string, pos int, s shape) {
+	if s.kind == shapeStruct && !s.frozen {
+		fmt.Fprintf(b, "\targs = append(args, swiftcall.Int(uintptr(%s.value.Pointer())))\n", name)
+		return
+	}
+	buf := substitutedVar(pos)
+	fmt.Fprintf(b, "\t%s := [1]uintptr{uintptr(%s)}\n", buf, name)
+	fmt.Fprintf(b, "\tpinner.Pin(&%s)\n", buf)
+	fmt.Fprintf(b, "\targs = append(args, swiftcall.Int(uintptr(unsafe.Pointer(&%s))))\n", buf)
+}
+
+// substitutedVar names the one-word buffer a substituted value at position pos
+// is copied into.
+func substitutedVar(pos int) string { return "g" + strconv.Itoa(pos) + "box" }
+
+// substitutedBoxes reports whether a binding copies any substituted value into
+// a buffer of its own, which is what makes it need a pinner and unsafe.
+func substitutedBoxes(bind Binding) bool {
+	if len(bind.Substitution) == 0 {
+		return false
+	}
+	for _, s := range bind.ParamShapes {
+		if s.kind != shapeStruct || s.frozen {
 			return true
 		}
 	}
@@ -1065,7 +1143,7 @@ func packageUsesUnsafe(res *Result) bool {
 		return true
 	}
 	for _, bind := range res.Bound {
-		if bind.Plan.IndirectResult {
+		if bind.Plan.IndirectResult || substitutedBoxes(bind) {
 			return true
 		}
 		for _, s := range bind.ParamShapes {

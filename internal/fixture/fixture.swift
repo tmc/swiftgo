@@ -1722,3 +1722,33 @@ public func c2cxClearNullary() -> Int {
     c2cxNullarySlot = nil
     return 0
 }
+
+// T1b: one generic function, executed at two substitutions of different
+// layout. The declaration is appended at the end of the file so that no
+// existing declaration's ledger index moves.
+//
+// T1bxWide is three words where Int is one, so MemoryLayout<A>.size differs by
+// three to one between the two substitutions. The size is read out of the value
+// witness table hanging off the metadata pointer, so exchanging the two
+// metadata words makes the callee read the other type's table and return the
+// other substitution's answer — a plausible integer, with no fault. That is the
+// specification's section 3.2 and the reason the order swap is T1b's gate.
+//
+// The body also reads the first byte of each value, so the answer depends on
+// the two indirect value pointers as well as on the two metadata words. A swap
+// of either pair changes the number.
+
+public struct T1bxWide {
+    public var a: Int
+    public var b: Int
+    public var c: Int
+    public init(a: Int, b: Int, c: Int) { self.a = a; self.b = b; self.c = c }
+}
+
+@inline(never)
+public func t1bxLayoutCode<A, B>(_ a: A, _ b: B) -> Int {
+    var code = MemoryLayout<A>.size * 1000 + MemoryLayout<B>.size
+    withUnsafeBytes(of: a) { code = code * 1000 + Int($0[0]) }
+    withUnsafeBytes(of: b) { code = code * 1000 + Int($0[0]) }
+    return code
+}

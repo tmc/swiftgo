@@ -33,6 +33,11 @@ type symbol struct {
 	subst map[string]int
 	next  int
 	kinds map[string]Nominal
+	// generics maps a type parameter's name to its index at depth zero. A
+	// type parameter is not an entity: the compiler writes x twice for
+	// identity<T>(_: T) -> T rather than writing a back-reference, so these
+	// take no entity index and are not in subst.
+	generics map[string]int
 }
 
 // maxIndex is the number of entries either table can name. A back-reference
@@ -71,6 +76,70 @@ func newSymbol(kinds map[string]Nominal) *symbol {
 		s.kinds[key] = kind
 	}
 	return s
+}
+
+// setGenericParams records the type parameters a generic signature declares at
+// depth zero, in order.
+func (s *symbol) setGenericParams(names []string) error {
+	s.generics = make(map[string]int, len(names))
+	for i, name := range names {
+		if !plainIdentifier(name) {
+			return fmt.Errorf("type parameter %q is not a plain identifier", name)
+		}
+		if _, dup := s.generics[name]; dup {
+			return fmt.Errorf("type parameter %q declared twice", name)
+		}
+		s.generics[name] = i
+	}
+	return nil
+}
+
+// plainIdentifier reports whether name is a bare Swift identifier, which is
+// what a type parameter is. A qualified name, a spelling with brackets and the
+// pack spelling "each T" are not.
+func plainIdentifier(name string) bool {
+	if name == "" {
+		return false
+	}
+	for i := 0; i < len(name); i++ {
+		c := name[i]
+		switch {
+		case c >= 'a' && c <= 'z', c >= 'A' && c <= 'Z', c == '_':
+		case c >= '0' && c <= '9' && i > 0:
+		default:
+			return false
+		}
+	}
+	return true
+}
+
+// genericParamRef is the mangling of a reference to the type parameter at
+// index i of depth zero. Measured against the compiler: <A, B> writes A as x
+// and B as q_, and <A, B, C> writes C as q0_.
+func genericParamRef(i int) string {
+	if i == 0 {
+		return "x"
+	}
+	return "q" + mangleIndex(i-1)
+}
+
+// genericSignature is the signature suffix a declaration with n type
+// parameters at depth zero carries, written after the argument tuple. One
+// parameter has its own short form; measured, <A> is l and <A, B> is r0_l.
+func genericSignature(n int) string {
+	if n == 1 {
+		return "l"
+	}
+	return "r" + mangleIndex(n-1) + "l"
+}
+
+// mangleIndex writes Swift's INDEX: zero is a bare underscore, and every other
+// value is the decimal of one less followed by an underscore.
+func mangleIndex(i int) string {
+	if i == 0 {
+		return "_"
+	}
+	return strconv.Itoa(i-1) + "_"
 }
 
 func (s *symbol) raw(text string) { s.atoms = append(s.atoms, atom{kind: atomRaw, text: text}) }
@@ -597,7 +666,16 @@ func splitTop(s string, sep rune) ([]string, error) {
 }
 
 // appendTypeSpelling writes one type of a signature.
+//
+// A spelling that names a type parameter in scope is written as that
+// parameter. Only the whole spelling is looked up: a type parameter inside a
+// bound generic, a tuple or a function type is a shape no golden pins, so it
+// falls through to parseType and is refused there as an unqualified type.
 func (s *symbol) appendTypeSpelling(spelling string) error {
+	if i, ok := s.generics[strings.TrimSpace(spelling)]; ok {
+		s.raw(genericParamRef(i))
+		return nil
+	}
 	t, err := parseType(spelling)
 	if err != nil {
 		return err

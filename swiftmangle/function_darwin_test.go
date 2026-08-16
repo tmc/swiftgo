@@ -31,6 +31,12 @@ public func variadicLabelled(values xs: Int...) -> Int { xs.count }
 public func variadicMixed(_ a: Int, _ xs: Int..., tail b: Int) -> Int { a + xs.count + b }
 public func closureInt(_ f: (Int) -> Int, _ v: Int) -> Int { f(v) }
 public func closureMixed(_ a: Int, _ f: (Int) -> Int, tail b: Int) -> Int { a + f(b) }
+public func oneParam<T>(_ a: T) -> Int { MemoryLayout<T>.size }
+public func twoParams<A, B>(_ a: A, _ b: B) -> Int { MemoryLayout<A>.size }
+public func threeParams<A, B, C>(_ a: A, _ b: B, _ c: C) -> Int { MemoryLayout<C>.size }
+public func genericResult<T>(_ a: T) -> T { a }
+public func genericMixedFormal<T>(_ a: Int, _ b: T) -> Int { a }
+public func genericLabelled<A, B>(first a: A, second b: B) -> Int { 0 }
 `
 
 // TestMangleFuncAgainstCompiler is the gate the specification's section 4.8
@@ -113,6 +119,25 @@ func TestMangleFuncAgainstCompiler(t *testing.T) {
 		{"closureMixed", Func{Module: "mp", Name: "closureMixed",
 			Params: []string{"Swift.Int", "(Swift.Int) -> Swift.Int", "Swift.Int"},
 			Labels: []string{"", "", "tail"}, Result: "Swift.Int"}},
+		// An unconstrained generic signature. One type parameter at
+		// depth zero writes l with no r; two write r0_l and three
+		// r1_l, which is Swift's INDEX of the count less one.
+		{"oneParam", Func{Module: "mp", Name: "oneParam",
+			Params: []string{"T"}, Result: "Swift.Int", GenericParams: []string{"T"}}},
+		{"twoParams", Func{Module: "mp", Name: "twoParams",
+			Params: []string{"A", "B"}, Result: "Swift.Int", GenericParams: []string{"A", "B"}}},
+		{"threeParams", Func{Module: "mp", Name: "threeParams",
+			Params: []string{"A", "B", "C"}, Result: "Swift.Int", GenericParams: []string{"A", "B", "C"}}},
+		// A type parameter in result position, and the same parameter
+		// twice: the compiler writes x both times rather than a
+		// back-reference, so a type parameter takes no entity index.
+		{"genericResult", Func{Module: "mp", Name: "genericResult",
+			Params: []string{"T"}, Result: "T", GenericParams: []string{"T"}}},
+		{"genericMixedFormal", Func{Module: "mp", Name: "genericMixedFormal",
+			Params: []string{"Swift.Int", "T"}, Result: "Swift.Int", GenericParams: []string{"T"}}},
+		{"genericLabelled", Func{Module: "mp", Name: "genericLabelled",
+			Params: []string{"A", "B"}, Labels: []string{"first", "second"},
+			Result: "Swift.Int", GenericParams: []string{"A", "B"}}},
 	}
 
 	if len(tests) != len(exported) {

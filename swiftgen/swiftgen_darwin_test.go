@@ -88,6 +88,15 @@ func buildFixture(dir string) error {
 	return nil
 }
 
+// fixtureSubstitutions is the fixture module's opt-in to T1b. The generator
+// admits no generic declaration without one, so this list — and not a rule in
+// the generator — is what decides that swiftfixture binds one generic function,
+// at two substitutions whose layouts differ three words to one.
+var fixtureSubstitutions = []Substitution{
+	{Name: "t1bxLayoutCode", Types: []string{"Swift.Int", "swiftfixture.T1bxWide"}},
+	{Name: "t1bxLayoutCode", Types: []string{"swiftfixture.T1bxWide", "Swift.Int"}},
+}
+
 // generate runs the generator over the fixture and writes the result to a
 // package directory under testdata, which go test ./... does not walk into and
 // which is nonetheless inside this module, as the generated import of swiftcall
@@ -108,7 +117,8 @@ func generate(t *testing.T) (*Result, string) {
 			"-I", fixtureDir, "-L", fixtureDir, "-lswiftfixture",
 			"-Xlinker", "-rpath", "-Xlinker", fixtureDir,
 		},
-		SwiftEnv: []string{"DYLD_LIBRARY_PATH=" + fixtureDir},
+		SwiftEnv:      []string{"DYLD_LIBRARY_PATH=" + fixtureDir},
+		Substitutions: fixtureSubstitutions,
 	}
 	res, err := g.Generate()
 	if err != nil {
@@ -333,6 +343,12 @@ func TestGenerateFixture(t *testing.T) {
 		"SwiftstringxMakeBridged",
 		"SwiftstringxMakeLong",
 		"SwiftstringxUTF8Count",
+		// T1b. One generic declaration, two substitutions, two methods.
+		// The types are in the name because they are what tells the two
+		// apart, and because nothing in the interface chose them: the
+		// generator was given them in fixtureSubstitutions.
+		"T1bxLayoutCodeOfIntT1bxWide",
+		"T1bxLayoutCodeOfT1bxWideInt",
 		"VariadicSum",
 		"WrapOptionalInt",
 	}
@@ -359,7 +375,7 @@ func TestGenerateFixture(t *testing.T) {
 		}
 		accepted = append(accepted, receiver.TypeName+":"+strings.Join(members, ","))
 	}
-	wantAccepted := "AccClass:property=sealed;AccComputed:property=base,property=v;AccCoro:property=storage;AccS1:method=weighted,property=a;AccS2:property=a,property=b;AccS3:property=a,property=b,property=c;AccS4:property=a,property=b,property=c,property=d;AccS5:method=weighted,property=a,property=b,property=c,property=d,property=e;NonTrivialValue:property=val;ResilientLargeStruct:property=a,property=b,property=c,property=d,property=e,property=total;ResilientPoint:property=x,property=y,property=sum;SwiftwitnessyNonConformer:property=base"
+	wantAccepted := "AccClass:property=sealed;AccComputed:property=base,property=v;AccCoro:property=storage;AccS1:method=weighted,property=a;AccS2:property=a,property=b;AccS3:property=a,property=b,property=c;AccS4:property=a,property=b,property=c,property=d;AccS5:method=weighted,property=a,property=b,property=c,property=d,property=e;NonTrivialValue:property=val;ResilientLargeStruct:property=a,property=b,property=c,property=d,property=e,property=total;ResilientPoint:property=x,property=y,property=sum;SwiftwitnessyNonConformer:property=base;T1bxWide:property=a,property=b,property=c"
 	if got := strings.Join(accepted, ";"); got != wantAccepted {
 		t.Errorf("accepted receiver members = %q\nwant %q", got, wantAccepted)
 	}
@@ -408,6 +424,13 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture.AccCoro.init(storage: Swift.Int)",
 		"swiftfixture.SwiftwitnessyNonConformer.base.getter",
 		"swiftfixture.SwiftwitnessyNonConformer.init(base: Swift.Int)",
+		// T1b appended T1bxWide at the end of the fixture, so its
+		// members are the last receiver members and no existing index
+		// moved.
+		"swiftfixture.T1bxWide.a.getter",
+		"swiftfixture.T1bxWide.b.getter",
+		"swiftfixture.T1bxWide.c.getter",
+		"swiftfixture.T1bxWide.init(a: Swift.Int, b: Swift.Int, c: Swift.Int)",
 		"swiftfixture..add:=Swift.Int#false:=Swift.Int#false->Swift.Int",
 		"swiftfixture..getDestroyCount->Swift.Int",
 		"swiftfixture..makeTwoTuple:=Swift.Int#false:=Swift.Int#false->Swift.Int->Swift.Int",
@@ -521,6 +544,10 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture..c2cxInstallNullary:=() -> Swift.Int#false->Swift.Int",
 		"swiftfixture..c2cxCallNullary->Swift.Int",
 		"swiftfixture..c2cxClearNullary->Swift.Int",
+		// One declaration, two substitutions, one accepted identity:
+		// the ledger counts declarations and the substitutions are call
+		// sites of the one it counted.
+		"swiftfixture..t1bxLayoutCode:=A#false:=B#false->Swift.Int",
 	}
 	var gotIdentities []string
 	for _, accepted := range res.Accepted {

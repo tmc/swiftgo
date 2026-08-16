@@ -13,12 +13,19 @@ import (
 // written through when the plan's result is indirect; args are the runtime
 // argument values, one per p.Args, in source order.
 //
+// hidden are the values of p.Hidden, in the same order: one type-metadata
+// pointer or protocol witness table per placement. They are resolved at run
+// time — a metadata pointer comes back from an accessor call — so the plan
+// carries their placements and the caller carries their values. Supplying a
+// different number of them than the plan places is refused, because the
+// alternative is a call made with those registers left at zero.
+//
 // The plan decides where every value goes: the executor reads the placement
 // out of the plan rather than deriving it, so a plan that names a different
 // register, a different stack slot, a dropped self or a changed indirect
 // result produces a different call. That is exactly what the differential
 // exists to catch.
-func (p Plan) Execute(fn, self, resultPtr uintptr, args []Arg) (Result, error) {
+func (p Plan) Execute(fn, self, resultPtr uintptr, args []Arg, hidden ...uintptr) (Result, error) {
 	if err := p.Validate(); err != nil {
 		return Result{}, err
 	}
@@ -28,6 +35,10 @@ func (p Plan) Execute(fn, self, resultPtr uintptr, args []Arg) (Result, error) {
 	if len(args) != len(p.Args) {
 		return Result{}, fmt.Errorf("plan %s: %d argument values for %d placements",
 			p.Symbol, len(args), len(p.Args))
+	}
+	if len(hidden) != len(p.Hidden) {
+		return Result{}, fmt.Errorf("plan %s: %d hidden values for %d hidden placements",
+			p.Symbol, len(hidden), len(p.Hidden))
 	}
 	c := &callArgs{fn: fn}
 	if p.Self == SelfPointer || p.Self == SelfMetatype {
@@ -82,6 +93,12 @@ func (p Plan) Execute(fn, self, resultPtr uintptr, args []Arg) (Result, error) {
 			}
 			c.f[spec.Reg][0], c.f[spec.Reg][1] = a.Lo, a.Hi
 		}
+	}
+	// The hidden words go in last. Validate has already refused any that
+	// would land on an explicit argument's register, so the order of these
+	// two loops does not decide the outcome.
+	for i, spec := range p.Hidden {
+		c.a[spec.Reg] = hidden[i]
 	}
 	do(c)
 	return Result{R1: c.r1, R2: c.r2, R3: c.r3, R4: c.r4, F: c.fr, Err: c.err}, nil

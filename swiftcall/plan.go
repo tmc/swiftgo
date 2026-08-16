@@ -137,8 +137,16 @@ type Plan struct {
 	Args []ArgSpec
 
 	// Hidden is the metadata, witness and context arguments in ABI order.
-	// B1's accepted shapes have none, so it is empty for every B1 plan; the
-	// roadmap's generic milestones (T1, T2) fill it.
+	// They follow every explicit argument and continue the same register
+	// counter, so their placements and Args' placements are drawn from one
+	// register file and must not collide. Each is one integer word; a
+	// hidden argument that would spill to the stack is refused rather than
+	// guessed at. B1's accepted shapes have none.
+	//
+	// [Plan.Execute] takes one value per entry. A plan with a populated
+	// Hidden and no values is refused: a metadata pointer is resolved at
+	// run time, not baked into the plan, so the values cannot come from
+	// here.
 	Hidden []ArgSpec
 
 	// Result is the result convention. ResultNone means the call returns
@@ -164,9 +172,11 @@ func (p Plan) Validate() error {
 	default:
 		return fmt.Errorf("plan %s: invalid self kind %d", p.Symbol, p.Self)
 	}
-	if len(p.Args) > MaxArguments {
-		return fmt.Errorf("plan %s: %d arguments exceeds the carrier's %d",
-			p.Symbol, len(p.Args), MaxArguments)
+	// The hidden arguments occupy the same registers and the same stack
+	// area the explicit ones do, so the bound is on the two together.
+	if len(p.Args)+len(p.Hidden) > MaxArguments {
+		return fmt.Errorf("plan %s: %d arguments and %d hidden arguments exceed the carrier's %d",
+			p.Symbol, len(p.Args), len(p.Hidden), MaxArguments)
 	}
 	for i, a := range p.Args {
 		if err := validateArg(p.Symbol, "argument", i, a); err != nil {
@@ -177,6 +187,12 @@ func (p Plan) Validate() error {
 		if err := validateArg(p.Symbol, "hidden argument", i, h); err != nil {
 			return err
 		}
+		if err := validateHidden(p.Symbol, i, h); err != nil {
+			return err
+		}
+	}
+	if err := validatePlacements(p); err != nil {
+		return err
 	}
 	switch p.Result.Kind {
 	case ResultNone:
@@ -206,6 +222,66 @@ func (p Plan) Validate() error {
 		}
 	default:
 		return fmt.Errorf("plan %s: invalid result kind %d", p.Symbol, p.Result.Kind)
+	}
+	return nil
+}
+
+// validateHidden rejects a hidden-argument shape the carrier cannot deliver. A
+// type-metadata pointer and a protocol witness table are each one whole
+// integer register: neither the float nor the vector file carries one, no
+// hidden argument spans two words, and a hidden word that spilled to the stack
+// is a placement nothing here has measured.
+func validateHidden(symbol string, i int, h ArgSpec) error {
+	if h.Kind != KindInt {
+		return fmt.Errorf("plan %s hidden argument %d: kind %d; a metadata or witness word travels in an integer register",
+			symbol, i, h.Kind)
+	}
+	if h.Reg < 0 {
+		return fmt.Errorf("plan %s hidden argument %d: stack slot %d; a hidden word spilled to the stack is unmeasured",
+			symbol, i, h.Stack)
+	}
+	if h.Count > 1 {
+		return fmt.Errorf("plan %s hidden argument %d: %d words; a metadata or witness word is one",
+			symbol, i, h.Count)
+	}
+	if h.Width != 8 {
+		return fmt.Errorf("plan %s hidden argument %d: %d-byte width; a metadata or witness word is a whole register",
+			symbol, i, h.Width)
+	}
+	return nil
+}
+
+// validatePlacements rejects a hidden argument that names an integer register
+// an explicit argument, or an earlier hidden argument, already names.
+//
+// The hidden words are not a second register file. They follow the explicit
+// arguments and continue the same counter, so two placements naming x2 means
+// one of the two values is never delivered and the callee reads the other's
+// bits where its own should be. That is the defect a wrong hidden-argument
+// count produces, and until this check existed such a plan validated clean.
+func validatePlacements(p Plan) error {
+	if len(p.Hidden) == 0 {
+		return nil
+	}
+	taken := make(map[int]string, len(p.Args)+len(p.Hidden))
+	for i, a := range p.Args {
+		if a.Kind != KindInt || a.Reg < 0 {
+			continue
+		}
+		count := a.Count
+		if count == 0 {
+			count = 1
+		}
+		for w := 0; w < count; w++ {
+			taken[a.Reg+w] = fmt.Sprintf("argument %d", i)
+		}
+	}
+	for i, h := range p.Hidden {
+		if who, ok := taken[h.Reg]; ok {
+			return fmt.Errorf("plan %s hidden argument %d: register x%d is already %s's",
+				p.Symbol, i, h.Reg, who)
+		}
+		taken[h.Reg] = fmt.Sprintf("hidden argument %d", i)
 	}
 	return nil
 }
