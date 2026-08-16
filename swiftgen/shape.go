@@ -29,6 +29,7 @@ const (
 	shapeSet                         // Set<E>: one integer word holding a bridge object
 	shapeArray                       // [T]: one integer word addressing a heap buffer, +0 in and +1 out
 	shapeClosure                     // a nonescaping (Int) -> Int: two integer words, function then context
+	shapeEscaping                    // an @escaping closure: the same two words, over a reference-counted context
 )
 
 // structField is one stored property of a struct value, with the byte layout
@@ -76,6 +77,9 @@ type shape struct {
 	// mangled name of the element type, which the generated package hands
 	// to swiftarray to resolve the element and Array metadata.
 	elemMangled string
+	// callbackFunc is the Go func type an escaping callback wraps, the
+	// argument the generated constructor takes.
+	callbackFunc string
 	// variadic marks an Array the declaration spells T... rather than [T].
 	// The value and its lowering are the Array's; what differs is the
 	// mangling, which swiftmangle writes from the parameter spelling, and
@@ -120,18 +124,37 @@ func scalarShape(typ string) (shape, bool) {
 }
 
 // paramShapeOf classifies a parameter. It differs from [Generator.shapeOf] in
-// admitting the one function type C1a measured, which only a parameter may be:
-// a closure result would have to be invoked after the call returns, which is
-// escaping, and a closure inside a tuple or an Array travels in a buffer whose
-// ownership is unmeasured.
+// admitting the function types C1a and C2c measured, which only a parameter
+// may be: a closure result would have to be invoked after the call returns,
+// which is escaping, and a closure inside a tuple or an Array travels in a
+// buffer whose ownership is unmeasured.
+//
+// An @escaping parameter is answered by the escaping rules alone. Every other
+// function type it may be spelled with is refused by name rather than by the
+// generic lowering message, so a caller passing a shape C2c did not measure is
+// told what the escaping path does measure.
 func (g *Generator) paramShapeOf(p swiftinterface.Param) (shape, string) {
-	if s, ok := closureShape(p.Type); ok {
-		if p.Escaping {
-			return shape{}, "escaping closure; the callee retains the context, which must be a Swift heap box rather than the token C1a lends"
+	if p.Escaping {
+		if s, ok := escapingClosureShape(p.Type); ok {
+			return s, ""
 		}
+		if isFunctionType(p.Type) {
+			return shape{}, "escaping closure of an unmeasured shape; C2c measures () -> Int and (Int) -> Int"
+		}
+	}
+	if s, ok := closureShape(p.Type); ok {
 		return s, ""
 	}
 	return g.shapeOf(p.Type)
+}
+
+// isFunctionType reports whether a spelling is a Swift function type. An
+// arrow anywhere in the canonical spelling counts, so a closure nested in a
+// tuple or a container is caught along with a bare one; @escaping can only be
+// written on a function type, so a parameter carrying it and an arrow is an
+// escaping closure of some shape.
+func isFunctionType(typ string) bool {
+	return strings.Contains(swiftinterface.CanonicalTypeSpelling(typ), "->")
 }
 
 // closureShape returns the shape of the one function type C1a measured: a
@@ -151,6 +174,34 @@ func closureShape(typ string) (shape, bool) {
 		}, true
 	}
 	return shape{}, false
+}
+
+// escapingClosureShape returns the shape of an @escaping function parameter,
+// for the two Swift types C2c measures.
+//
+// The two words are the closure's, unchanged: a Swift function value is the
+// invocation function pointer and a context whatever its escape kind. What
+// differs is the context. A nonescaping callee neither retains nor releases
+// it, so C1a lends an integer token; an escaping callee retains it past the
+// call, so the context is a reference-counted heap object swiftclosure
+// allocates and whose destruction it is told about. The generated Go type is
+// therefore not a func: it is a callback value the caller creates on a
+// handle, hands to the call, and closes.
+func escapingClosureShape(typ string) (shape, bool) {
+	var goType, swift, fn string
+	switch strings.TrimSpace(swiftinterface.CanonicalTypeSpelling(typ)) {
+	case "(Swift.Int) -> Swift.Int", "(Int) -> Int":
+		goType, swift, fn = "*CallbackIntInt", "(Int) -> Int", "func(int) int"
+	case "() -> Swift.Int", "() -> Int":
+		goType, swift, fn = "*CallbackInt", "() -> Int", "func() int"
+	default:
+		return shape{}, false
+	}
+	return shape{
+		kind: shapeEscaping, width: 8, align: 8, words: 2,
+		file: swiftcall.KindInt, goType: goType, swift: swift,
+		callbackFunc: fn,
+	}, true
 }
 
 // isTupleType reports whether a canonical spelling is a parenthesized tuple.

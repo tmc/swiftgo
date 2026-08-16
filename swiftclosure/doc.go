@@ -43,6 +43,17 @@
 // the context is not freed until the callee lets go. See the C2b record in
 // docs/specs.
 //
-// Generated bindings still refuse an escaping closure parameter: this package
-// is the runtime layer, and widening the generator is a later slice.
+// Generated bindings take an escaping closure parameter as a callback value
+// the caller creates on a handle: swiftgen emits a Callback type per Swift
+// function type, its constructor calls [LendEscapingIntFunc] or
+// [LendEscapingIntArgFunc], and closing the handle revokes every callback it
+// issued. See the C2c record in docs/specs.
+//
+// A callback is delivered on whatever thread Swift invokes it on, including
+// one this program did not create: measured, not assumed, by
+// TestEscapingDeliversOnAForeignThread, which compares the pthread identity
+// the installing frame read with the one the lent func read from inside its
+// own body. The destroy hook runs on a foreign thread too, when that is the
+// thread that drops the last reference. Nothing has to be registered with the
+// Go runtime for either.
 package swiftclosure

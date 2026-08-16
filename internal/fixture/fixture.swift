@@ -1622,9 +1622,12 @@ public func c1axApplyTwice(_ f: (Int) -> Int, _ v: Int) -> Int {
     return f(v) &* 31 &+ f(v &+ 1)
 }
 
-// c1axStoreEscaping is refused: an escaping closure is retained by the callee,
-// so its context must be a Swift heap box with a real reference count. C1a
-// lends an integer token, which retaining would corrupt.
+// c1axStoreEscaping was refused by C1a: an escaping closure is retained by the
+// callee, so its context must be a Swift heap box with a real reference count,
+// and C1a lends an integer token that retaining would corrupt. C2a built the
+// box, C2b measured its destruction and C2c put it behind a generated callback
+// value, so this is bound now. It stores and answers 0; what invokes the
+// stored closure afterwards is c2cxCall below.
 @inline(never)
 public func c1axStoreEscaping(_ f: @escaping (Int) -> Int) -> Int {
     c1axStored = f
@@ -1639,4 +1642,83 @@ var c1axStored: ((Int) -> Int)? = nil
 @inline(never)
 public func c1axApplyString(_ f: (String) -> String) -> Int {
     return f("x").count
+}
+
+// MARK: C2c — generated escaping callbacks
+//
+// The pair below is what makes an escaping callback observable from Go.
+// c2cxInstall stores the closure and returns; c2cxCall invokes whatever is
+// stored from a later call, when nothing of the installing call's frame is
+// live any more. A binding that lent the closure for the duration of the
+// installing call, as a nonescaping one is lent, answers c2cxCall's default
+// instead of the Go func's result.
+
+private var c2cxSlot: ((Int) -> Int)?
+
+@inline(never)
+public func c2cxInstall(_ f: @escaping (Int) -> Int) -> Int {
+    c2cxSlot = f
+    return 0
+}
+
+// c2cxCall invokes the stored closure and answers -1 when there is none, so
+// "no closure stored" and "the closure answered something" are different
+// answers rather than both zero.
+@inline(never)
+public func c2cxCall(_ v: Int) -> Int {
+    guard let f = c2cxSlot else { return -1 }
+    return f(v)
+}
+
+// c2cxClear drops the stored closure, which is the callee giving up its
+// reference to the context. It answers 0 rather than Void because a binding
+// with no result has nothing to compare against Swift.
+@inline(never)
+public func c2cxClear() -> Int {
+    c2cxSlot = nil
+    return 0
+}
+
+// c2cxCallOnForeignThread invokes the stored closure on a thread this module
+// spawns and joins -- a thread the Go runtime did not create and has never
+// seen. It is the generated counterpart of the swiftclosure foreign-thread
+// probe: the same delivery, reached through a binding rather than through a
+// hand-written lend.
+@inline(never)
+public func c2cxCallOnForeignThread(_ v: Int) -> Int {
+    var result = -1
+    let sem = DispatchSemaphore(value: 0)
+    let t = Thread {
+        result = c2cxSlot?(v) ?? -1
+        sem.signal()
+    }
+    t.stackSize = 512 * 1024
+    t.start()
+    sem.wait()
+    return result
+}
+
+// The nullary pair. An escaping () -> Int is the other shape C2c lends, and
+// it needs its own declarations: the generated callback type differs from the
+// value-taking one in the trampoline it names, and a type nothing calls is a
+// type nothing measured.
+
+private var c2cxNullarySlot: (() -> Int)?
+
+@inline(never)
+public func c2cxInstallNullary(_ f: @escaping () -> Int) -> Int {
+    c2cxNullarySlot = f
+    return 0
+}
+
+@inline(never)
+public func c2cxCallNullary() -> Int {
+    guard let f = c2cxNullarySlot else { return -1 }
+    return f()
+}
+
+@inline(never)
+public func c2cxClearNullary() -> Int {
+    c2cxNullarySlot = nil
+    return 0
 }

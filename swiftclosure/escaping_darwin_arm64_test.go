@@ -346,3 +346,68 @@ func containEscapingPanic(t *testing.T) {
 	}
 	call0(t, clearASym)
 }
+
+// TestReissuedSlotAfterAnInterveningLendIsNotConfused is the generation gate
+// written against the case the clean two-call sequence hides. Slots come off
+// a free list last-in-first-out, so a close immediately followed by a lend
+// exercises only the window it set up: the same slot, taken back the instant
+// it was released. Here another lend of the same class happens first and
+// stays live, so the closed slot is not the only one the registry has seen,
+// and the reissue reaches it through the free list rather than through the
+// pair of calls that made it.
+//
+// The reuse is required, not skipped: the intervening lend takes its slot
+// before the close, so the closed slot is the last one pushed and the next
+// lend must pop it.
+func TestReissuedSlotAfterAnInterveningLendIsNotConfused(t *testing.T) {
+	firstRuns, interveningRuns, secondRuns := 0, 0, 0
+
+	first := lendEscaping(t, func() int { firstRuns++; return 1 })
+	install(t, installASym, first)
+	if got := call0(t, callASym); got != 1 {
+		t.Fatalf("the first closure answered %d, want 1", got)
+	}
+
+	// The intervening operation of the same class. It stays live, so the
+	// registry holds a lend that is neither the revoked one nor the
+	// reissued one.
+	intervening := lendEscaping(t, func() int { interveningRuns++; return 9 })
+	defer intervening.Close()
+
+	first.Close()
+	second := lendEscaping(t, func() int { secondRuns++; return 2 })
+	defer second.Close()
+
+	if a, b := first.token>>32, second.token>>32; a != b {
+		t.Fatalf("the reissued lend took slot %d, not the closed slot %d: the free list is not what this gate is written against", b, a)
+	}
+	if first.token == second.token {
+		t.Fatalf("the reissued slot answered the same token %#x: the generation did not move", first.token)
+	}
+	install(t, installBSym, second)
+
+	before := EscapingRevoked()
+	if got := call0(t, callASym); got != 0 {
+		t.Fatalf("the stale context answered %d, want 0", got)
+	}
+	if secondRuns != 0 {
+		t.Fatalf("the stale context reached the reissued closure's func %d times, want 0", secondRuns)
+	}
+	if interveningRuns != 0 {
+		t.Fatalf("the stale context reached the intervening closure's func %d times, want 0", interveningRuns)
+	}
+	if firstRuns != 1 {
+		t.Fatalf("the revoked closure's func ran %d times, want 1", firstRuns)
+	}
+	if got := EscapingRevoked() - before; got != 1 {
+		t.Fatalf("EscapingRevoked advanced by %d, want 1", got)
+	}
+	if err := first.Err(); !errors.Is(err, ErrRevoked) {
+		t.Fatalf("the revoked closure's Err = %v, want ErrRevoked", err)
+	}
+	if got := call0(t, callBSym); got != 2 || secondRuns != 1 {
+		t.Fatalf("the live context answered %d after %d runs, want 2 after 1", got, secondRuns)
+	}
+	call0(t, clearASym)
+	call0(t, clearBSym)
+}

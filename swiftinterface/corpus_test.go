@@ -826,10 +826,28 @@ func TestCallbackTiers(t *testing.T) {
 			want:  VerdictDirect,
 		},
 		{
-			// Escaping is the line C1a did not cross: the callee
-			// retains the context, which must be a heap box.
+			// Escaping was the line C1a did not cross: the callee
+			// retains the context, which must be a heap box. C2c
+			// built that box, measured its destruction and put it
+			// behind a generated callback value, so the shape is
+			// admitted now. See "## Changed expectations" in the
+			// C2c record.
 			name:  "escapingSwiftClosureParam",
 			input: "public func each(_ body: @escaping (Swift.Int) -> Swift.Int) -> Swift.Int",
+			want:  VerdictDirect,
+		},
+		{
+			// The other shape C2c lends. A nonescaping () -> Int is
+			// still refused: only the escaping form of it was
+			// measured, because only the escaping form needs the
+			// reference-counted context that was the whole slice.
+			name:  "escapingNullaryClosureParam",
+			input: "public func each(_ body: @escaping () -> Swift.Int) -> Swift.Int",
+			want:  VerdictDirect,
+		},
+		{
+			name:  "nonescapingNullaryClosureParam",
+			input: "public func each(_ body: () -> Swift.Int) -> Swift.Int",
 			want:  VerdictCallbackSwift,
 		},
 		{

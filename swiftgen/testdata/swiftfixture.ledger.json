@@ -1,6 +1,6 @@
 {
   "module": "swiftfixture",
-  "total": 337,
+  "total": 344,
   "declarations": [
     {
       "index": 0,
@@ -1414,7 +1414,7 @@
       "index": 251,
       "identity": "swiftfixture..swiftclosurexEscapingNative:=() -\u003e Swift.Int#false-\u003e() -\u003e Swift.Int",
       "verdict": "refused",
-      "reason": "callback-swift: escaping function-type parameter; the callee retains the context, which must be a reference-counted heap box"
+      "reason": "closure-return: returns a function; Go cannot invoke it and its lifetime is unstated"
     },
     {
       "index": 252,
@@ -1866,14 +1866,48 @@
     {
       "index": 335,
       "identity": "swiftfixture..c1axStoreEscaping:=(Swift.Int) -\u003e Swift.Int#false-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "callback-swift: escaping function-type parameter; the callee retains the context, which must be a reference-counted heap box"
+      "verdict": "accepted"
     },
     {
       "index": 336,
       "identity": "swiftfixture..c1axApplyString:=(Swift.String) -\u003e Swift.String#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists"
+    },
+    {
+      "index": 337,
+      "identity": "swiftfixture..c2cxInstall:=(Swift.Int) -\u003e Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 338,
+      "identity": "swiftfixture..c2cxCall:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 339,
+      "identity": "swiftfixture..c2cxClear-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 340,
+      "identity": "swiftfixture..c2cxCallOnForeignThread:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 341,
+      "identity": "swiftfixture..c2cxInstallNullary:=() -\u003e Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 342,
+      "identity": "swiftfixture..c2cxCallNullary-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 343,
+      "identity": "swiftfixture..c2cxClearNullary-\u003eSwift.Int",
+      "verdict": "accepted"
     }
   ],
   "reason_histogram": {
@@ -1881,8 +1915,8 @@
     "async: async signature": 1,
     "callback-block: function-type parameter; a block must be fabricated with its descriptor": 1,
     "callback-c: function-type parameter; the C convention is the tractable tier and is unmeasured": 1,
-    "callback-swift: escaping function-type parameter; the callee retains the context, which must be a reference-counted heap box": 2,
     "callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists": 2,
+    "closure-return: returns a function; Go cannot invoke it and its lifetime is unstated": 1,
     "deinitializer is not callable from Go": 5,
     "frozen receiver": 5,
     "generic receiver parent": 3,

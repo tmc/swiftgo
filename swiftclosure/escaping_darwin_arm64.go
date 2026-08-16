@@ -45,6 +45,10 @@ var ErrRevoked = fmt.Errorf("escaping closure revoked: %w", swiftcall.ErrClosed)
 type Escaping struct {
 	token uintptr // slot index in the high word, generation in the low word
 	box   uintptr // the context object, retained by this Escaping until Close
+	// tramp is the invocation function for this closure's Swift type. The
+	// two shapes differ only in how the closure's own arguments arrive, so
+	// each has its own trampoline and they share everything else.
+	tramp uintptr
 
 	mu        sync.Mutex
 	err       error
@@ -57,8 +61,11 @@ type Escaping struct {
 // the same slot: an invocation whose token carries a generation other than
 // the slot's is revoked, however much of the token matches.
 type escSlot struct {
-	gen     uint32
-	fn      func() int
+	gen uint32
+	// fn is the lent func in the one shape the registry stores. A () -> Int
+	// closure is stored as a func(int) int that ignores its argument, so
+	// there is one slot kind and one revocation rule rather than two.
+	fn      func(int) int
 	current *Escaping
 	// retired is the Escaping of the generation immediately before the
 	// current one. It is kept so that a revoked invocation has somewhere
@@ -97,8 +104,27 @@ func EscapingRevoked() uint64 { return escapingRevoked.Load() }
 // Swift runtime may retain the closure and invoke it long after the call that
 // installed it has returned.
 func LendEscapingIntFunc(fn func() int) (*Escaping, error) {
+	return lendEscapingFunc(func(int) int { return fn() }, false)
+}
+
+// LendEscapingIntArgFunc lends fn to Swift as an escaping (Int) -> Int
+// closure. It is [LendEscapingIntFunc] for the shape that takes a value: the
+// context, the registry slot, the generation and the revocation rule are the
+// same, and what differs is the trampoline, because the closure's own
+// argument arrives in x0 and has to move out of the way of the context.
+func LendEscapingIntArgFunc(fn func(int) int) (*Escaping, error) {
+	return lendEscapingFunc(fn, true)
+}
+
+// lendEscapingFunc is the body both lends share. takesArg picks the
+// trampoline: the two Swift function types differ in nothing else.
+func lendEscapingFunc(fn func(int) int, takesArg bool) (*Escaping, error) {
 	if err := initEscaping(); err != nil {
 		return nil, err
+	}
+	tramp := escapingTrampolineAddr
+	if takesArg {
+		tramp = escapingArgTrampolineAddr
 	}
 	box, err := allocContext()
 	if err != nil {
@@ -116,7 +142,7 @@ func LendEscapingIntFunc(fn func() int) (*Escaping, error) {
 	}
 	s := escapings.slots[idx]
 	s.gen++
-	e := &Escaping{token: uintptr(idx)<<32 | uintptr(s.gen), box: box}
+	e := &Escaping{token: uintptr(idx)<<32 | uintptr(s.gen), box: box, tramp: tramp}
 	s.fn = fn
 	s.current = e
 	if escapings.ctx == nil {
@@ -131,7 +157,7 @@ func LendEscapingIntFunc(fn func() int) (*Escaping, error) {
 
 // Function is the first word of the thick closure value: the invocation
 // function pointer.
-func (e *Escaping) Function() uintptr { return escapingTrampolineAddr }
+func (e *Escaping) Function() uintptr { return e.tramp }
 
 // Context is the second word: the context object, which the callee may
 // retain. It is a Swift heap object whose metadata this package writes, so
@@ -258,9 +284,16 @@ func (e *Escaping) fail(err error) {
 	}
 }
 
-// invokeEscaping is the Go callback every escaping closure is invoked
+// invokeEscaping is the Go callback an escaping () -> Int closure is invoked
 // through. Its argument is the context box the trampoline moved out of x20.
-func invokeEscaping(box uintptr) int64 {
+func invokeEscaping(box uintptr) int64 { return dispatchEscaping(box, 0) }
+
+// invokeEscapingArg is the same for an escaping (Int) -> Int closure: the
+// trampoline moved the context out of x20 and the closure's own argument out
+// of x0.
+func invokeEscapingArg(box uintptr, arg int64) int64 { return dispatchEscaping(box, arg) }
+
+func dispatchEscaping(box uintptr, arg int64) int64 {
 	token := *(*uintptr)(unsafe.Pointer(box + boxPayload))
 	idx, gen := uint32(token>>32), uint32(token)
 
@@ -269,7 +302,7 @@ func invokeEscaping(box uintptr) int64 {
 	if int(idx) < len(escapings.slots) {
 		s = escapings.slots[idx]
 	}
-	var fn func() int
+	var fn func(int) int
 	var owner, retired *Escaping
 	if s != nil {
 		retired = s.retired
@@ -286,13 +319,13 @@ func invokeEscaping(box uintptr) int64 {
 		}
 		return 0
 	}
-	return int64(runEscaping(owner, fn))
+	return int64(runEscaping(owner, fn, int(arg)))
 }
 
 // runEscaping invokes the lent func, containing a panic for the reason
 // loanBody.run does: above this frame is a Swift frame, which carries no Go
 // unwind information.
-func runEscaping(e *Escaping, fn func() int) (result int) {
+func runEscaping(e *Escaping, fn func(int) int, arg int) (result int) {
 	if e.Err() != nil {
 		return 0
 	}
@@ -306,18 +339,24 @@ func runEscaping(e *Escaping, fn func() int) (result int) {
 			result = 0
 		}
 	}()
-	return fn()
+	return fn(arg)
 }
 
 // escapingTrampoline is the invocation function Swift calls for every
-// escaping closure. See the assembly.
+// escaping () -> Int closure. See the assembly.
 func escapingTrampoline()
 
+// escapingArgTrampoline is the invocation function Swift calls for every
+// escaping (Int) -> Int closure. See the assembly.
+func escapingArgTrampoline()
+
 var (
-	escapingOnce           sync.Once
-	escapingInitErr        error
-	escapingCallback       uintptr
-	escapingTrampolineAddr uintptr
+	escapingOnce              sync.Once
+	escapingInitErr           error
+	escapingCallback          uintptr
+	escapingTrampolineAddr    uintptr
+	escapingArgCallback       uintptr
+	escapingArgTrampolineAddr uintptr
 
 	swiftAllocBoxAddr      uintptr
 	swiftAllocObjectAddr   uintptr
@@ -378,6 +417,9 @@ func initEscaping() error {
 		escapingCallback = purego.NewCallback(invokeEscaping)
 		fn := escapingTrampoline
 		escapingTrampolineAddr = **(**uintptr)(unsafe.Pointer(&fn))
+		escapingArgCallback = purego.NewCallback(invokeEscapingArg)
+		argFn := escapingArgTrampoline
+		escapingArgTrampolineAddr = **(**uintptr)(unsafe.Pointer(&argFn))
 
 		// One real Box<Int>, allocated and released, is where both the
 		// payload offset and the metadata come from. Neither is assumed.

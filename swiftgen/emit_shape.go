@@ -3,6 +3,7 @@ package swiftgen
 import (
 	"bytes"
 	"fmt"
+	"sort"
 	"strconv"
 	"strings"
 )
@@ -51,6 +52,21 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 		fmt.Fprintf(b, "\tif err := %s.check(lib); err != nil {\n", names[i])
 		fmt.Fprintf(b, "\t\tvar zero %s\n", bind.Result)
 		fmt.Fprintf(b, "\t\treturn zero, err\n")
+		b.WriteString("\t}\n")
+	}
+
+	// An escaping callback is a value this handle owns, like a resilient
+	// struct: it must not be closed, and it must not belong to another
+	// handle. The check is before anything is built, because a refused
+	// call must build nothing.
+	for i, s := range bind.ParamShapes {
+		if s.kind != shapeEscaping {
+			continue
+		}
+		fmt.Fprintf(b, "\tif err := %s.use(lib); err != nil {\n", names[i])
+		fmt.Fprintf(b, "\t\tvar zero %s\n", bind.Result)
+		fmt.Fprintf(b, "\t\treturn zero, fmt.Errorf(%q, err)\n",
+			pkg+": "+bind.GoName+": parameter "+strconv.Itoa(i)+": %w")
 		b.WriteString("\t}\n")
 	}
 
@@ -240,6 +256,154 @@ func packageUsesClosure(res *Result) bool {
 	return false
 }
 
+// escapingShapes are the distinct escaping-callback shapes a package uses, in
+// a stable order: one generated Callback type per Swift function type.
+func escapingShapes(res *Result) []shape {
+	var out []shape
+	seen := make(map[string]bool)
+	for _, bind := range res.Bound {
+		for _, s := range bind.ParamShapes {
+			if s.kind == shapeEscaping && !seen[s.goType] {
+				seen[s.goType] = true
+				out = append(out, s)
+			}
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].goType < out[j].goType })
+	return out
+}
+
+// packageUsesEscaping reports whether any binding takes an escaping callback.
+func packageUsesEscaping(res *Result) bool { return len(escapingShapes(res)) > 0 }
+
+// callbackTypeName is the generated type's name without the pointer, which is
+// what a constructor and a doc comment spell.
+func callbackTypeName(s shape) string { return strings.TrimPrefix(s.goType, "*") }
+
+// emitCallbackTypes writes the generated escaping-callback types: one per
+// Swift function type the package's bindings take.
+//
+// The type is a value with a lifetime, not a func, and that is the whole of
+// the design. A nonescaping closure is lent for the duration of one call and
+// the binding can return the loan itself; an escaping one is retained by the
+// callee past that call, so somebody has to say when it ends. That somebody
+// is the caller, through Close, or the handle, which revokes every callback
+// it issued when it closes. Invoking a revoked callback runs no Go func: it
+// answers Swift the shape's zero value and is reported by Err as
+// [ErrCallbackRevoked].
+func (g *Generator) emitCallbackTypes(b *bytes.Buffer, pkg string, res *Result) {
+	shapes := escapingShapes(res)
+	if len(shapes) == 0 {
+		return
+	}
+	b.WriteString("// ErrCallbackRevoked is what an escaping callback reports after it was\n")
+	b.WriteString("// revoked: by its own Close, or by the Close of the handle that issued\n")
+	b.WriteString("// it. A revoked callback is refused, not undefined -- an invocation that\n")
+	b.WriteString("// arrives from Swift afterwards runs no Go func and answers zero.\n")
+	fmt.Fprintf(b, "var ErrCallbackRevoked = fmt.Errorf(%q, swiftclosure.ErrRevoked)\n\n",
+		pkg+": callback invoked after it was revoked: %w")
+
+	b.WriteString("// A callback is one issued escaping callback, whatever its Swift type.\n")
+	b.WriteString("// The handle keeps these so that Close revokes what it issued.\n")
+	b.WriteString("type callback interface{ Close() error }\n\n")
+
+	for _, s := range shapes {
+		name := callbackTypeName(s)
+		fmt.Fprintf(b, "// A %s is a Go %s lent to Swift as an escaping\n", name, s.callbackFunc)
+		fmt.Fprintf(b, "// %s closure. It outlives the call that installs it, which is what\n", s.swift)
+		b.WriteString("// escaping means, so it is a value with a lifetime rather than a func\n")
+		b.WriteString("// argument: it belongs to the handle that created it, no other handle\n")
+		b.WriteString("// may pass it, and it ends at Close.\n")
+		b.WriteString("//\n")
+		b.WriteString("// The zero value is not usable; call [Handle.New" + name + "].\n")
+		fmt.Fprintf(b, "type %s struct {\n", name)
+		b.WriteString("\tesc    *swiftclosure.Escaping\n\tlib    *Handle\n\tgen    uint64\n\tclosed bool\n}\n\n")
+
+		fmt.Fprintf(b, "// New%s lends fn to Swift as an escaping %s closure. The\n", name, s.swift)
+		b.WriteString("// caller owns the result and owes it a Close; until then Swift may hold\n")
+		b.WriteString("// the closure and invoke it long after the call that installed it\n")
+		b.WriteString("// returned, including from a thread this program did not create.\n")
+		fmt.Fprintf(b, "func (lib *Handle) New%s(fn %s) (*%s, error) {\n", name, s.callbackFunc, name)
+		b.WriteString("\tif err := lib.check(); err != nil {\n\t\treturn nil, err\n\t}\n")
+		b.WriteString("\tif fn == nil {\n")
+		fmt.Fprintf(b, "\t\treturn nil, fmt.Errorf(%q)\n", pkg+": New"+name+": nil func")
+		b.WriteString("\t}\n")
+		b.WriteString("\tgen := lib.gen\n")
+		// The lent func checks the generation itself: Swift may invoke the
+		// closure at any time, including after the handle closed.
+		fmt.Fprintf(b, "\tesc, err := swiftclosure.%s(%s {\n", s.callbackLender(), s.callbackLiteral())
+		b.WriteString("\t\tif lib.gen == 0 || lib.gen != gen {\n\t\t\treturn 0\n\t\t}\n")
+		fmt.Fprintf(b, "\t\treturn fn(%s)\n\t})\n", s.callbackForward())
+		b.WriteString("\tif err != nil {\n")
+		fmt.Fprintf(b, "\t\treturn nil, fmt.Errorf(%q, err)\n", pkg+": New"+name+": %w")
+		b.WriteString("\t}\n")
+		fmt.Fprintf(b, "\tc := &%s{esc: esc, lib: lib, gen: gen}\n", name)
+		b.WriteString("\tlib.callbacks = append(lib.callbacks, c)\n\treturn c, nil\n}\n\n")
+
+		b.WriteString("// Close revokes the callback and gives up this package's reference to\n")
+		b.WriteString("// its context. Swift may still hold one, in which case the context\n")
+		b.WriteString("// outlives Close; an invocation in that window is revoked, not a use\n")
+		b.WriteString("// after free. Close is idempotent.\n")
+		fmt.Fprintf(b, "func (c *%s) Close() error {\n", name)
+		b.WriteString("\tif c == nil || c.closed {\n\t\treturn nil\n\t}\n")
+		b.WriteString("\tc.closed = true\n\tc.esc.Close()\n\treturn nil\n}\n\n")
+
+		b.WriteString("// Err reports the first failure this callback contained: a panic in the\n")
+		b.WriteString("// lent func, or [ErrCallbackRevoked] from an invocation that arrived\n")
+		b.WriteString("// after it was revoked. Swift is told nothing of either -- an\n")
+		b.WriteString("// invocation answers zero -- so this is where the caller finds out.\n")
+		b.WriteString("//\n")
+		b.WriteString("// The revoked report is one generation deep. A registry slot remembers\n")
+		b.WriteString("// the callback most recently revoked on it, so a later revocation on\n")
+		b.WriteString("// the same slot displaces this one: a late invocation through a\n")
+		b.WriteString("// displaced callback is still refused and still answers zero, and\n")
+		b.WriteString("// swiftclosure.EscapingRevoked still counts it, but there is no owner\n")
+		b.WriteString("// left to tell and Err stays nil. The refusal is unconditional; only\n")
+		b.WriteString("// the report is not.\n")
+		fmt.Fprintf(b, "func (c *%s) Err() error {\n", name)
+		b.WriteString("\tif c == nil {\n\t\treturn nil\n\t}\n")
+		b.WriteString("\terr := c.esc.Err()\n\tif err == nil {\n\t\treturn nil\n\t}\n")
+		b.WriteString("\tif errors.Is(err, swiftclosure.ErrRevoked) {\n\t\treturn ErrCallbackRevoked\n\t}\n")
+		fmt.Fprintf(b, "\treturn fmt.Errorf(%q, err)\n}\n\n", pkg+": callback: %w")
+
+		b.WriteString("// use is the one rule, applied to a callback about to be passed to a\n")
+		b.WriteString("// call: it must be this handle's, of this generation, and not closed.\n")
+		fmt.Fprintf(b, "func (c *%s) use(lib *Handle) error {\n", name)
+		b.WriteString("\tif c == nil || c.esc == nil {\n")
+		fmt.Fprintf(b, "\t\treturn fmt.Errorf(%q, swiftcall.ErrClosed)\n", "nil callback: %w")
+		b.WriteString("\t}\n")
+		b.WriteString("\tif c.lib != lib {\n\t\treturn swiftcall.ErrForeignHandle\n\t}\n")
+		b.WriteString("\tif c.closed || lib.gen == 0 || lib.gen != c.gen {\n\t\treturn ErrCallbackRevoked\n\t}\n")
+		b.WriteString("\treturn nil\n}\n\n")
+	}
+}
+
+// callbackLender is the swiftclosure constructor for this callback's Swift
+// function type.
+func (s shape) callbackLender() string {
+	if s.callbackFunc == "func(int) int" {
+		return "LendEscapingIntArgFunc"
+	}
+	return "LendEscapingIntFunc"
+}
+
+// callbackLiteral is the func literal header the lent wrapper is written
+// with, which unlike the type needs its parameter named.
+func (s shape) callbackLiteral() string {
+	if s.callbackFunc == "func(int) int" {
+		return "func(v int) int"
+	}
+	return "func() int"
+}
+
+// callbackForward is the argument list the lent wrapper forwards.
+func (s shape) callbackForward() string {
+	if s.callbackFunc == "func(int) int" {
+		return "v"
+	}
+	return ""
+}
+
 // stringVar names the swiftstring.String built for parameter i.
 func stringVar(i int) string {
 	return "s" + strconv.Itoa(i)
@@ -363,6 +527,14 @@ func emitArg(b *bytes.Buffer, name string, pos int, s shape) {
 		// only takes its registers.
 		fmt.Fprintf(b, "\targs = append(args, swiftcall.Arg{Lo: %s.Function(), Hi: %s.Context(), Kind: swiftcall.KindInt})\n",
 			closureVar(pos), closureVar(pos))
+	case shapeEscaping:
+		// The same two words a nonescaping closure travels in, the
+		// invocation function first and the context second. What
+		// differs is what the context is: a reference-counted object
+		// the callee may retain past this call, which is why it comes
+		// from a value with a lifetime rather than from a loan.
+		fmt.Fprintf(b, "\targs = append(args, swiftcall.Arg{Lo: %s.esc.Function(), Hi: %s.esc.Context(), Kind: swiftcall.KindInt})\n",
+			name, name)
 	case shapeString:
 		// Two consecutive integer words, the count-and-flags word first.
 		// The value was built above; here it only takes its registers.

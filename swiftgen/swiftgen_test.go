@@ -529,3 +529,66 @@ func TestSelectedReceiverRejectsDuplicateMember(t *testing.T) {
 		t.Fatalf("duplicate member selection error = %v", err)
 	}
 }
+
+// TestEscapingClosureRefusalNamesItself asserts the exact sentence an
+// @escaping parameter of an unmeasured function type is refused with. The
+// string is quoted in the C2c record, and a substring check would not have
+// caught the earlier version of this rule, which was unreachable: every input
+// fell through to the generic lowering message instead.
+func TestEscapingClosureRefusalNamesItself(t *testing.T) {
+	const reason = "escaping closure of an unmeasured shape; C2c measures () -> Int and (Int) -> Int"
+	tests := []struct {
+		typ  string
+		want string
+	}{
+		{"(Swift.Double) -> Swift.Double", `parameter 0 has type "(Swift.Double) -> Swift.Double": ` + reason},
+		{"(Swift.String) -> Swift.Int", `parameter 0 has type "(Swift.String) -> Swift.Int": ` + reason},
+		{"() -> Swift.Double", `parameter 0 has type "() -> Swift.Double": ` + reason},
+		{"(Swift.Int, Swift.Int) -> Swift.Int", `parameter 0 has type "(Swift.Int, Swift.Int) -> Swift.Int": ` + reason},
+		{"() -> ()", `parameter 0 has type "() -> ()": ` + reason},
+	}
+	for _, tt := range tests {
+		t.Run(tt.typ, func(t *testing.T) {
+			param := swiftinterface.Param{Type: tt.typ, Escaping: true}
+			d := directFunc("take", []swiftinterface.Param{param}, "Swift.Int")
+			g := Generator{Module: "mp", Header: testHeader("mp"),
+				MinimumMacOS: "26.0", Library: "libmp.dylib",
+				Decls: []swiftinterface.Decl{d}, Probe: resolveAll}
+			res, err := g.Generate()
+			if err != nil {
+				t.Fatalf("Generate: %v", err)
+			}
+			if len(res.Refused) != 1 {
+				t.Fatalf("refused %d declarations, want 1", len(res.Refused))
+			}
+			if got := res.Refused[0].Reason; got != tt.want {
+				t.Errorf("reason = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
+// TestMeasuredEscapingClosureIsNotRefused is the control for the test above:
+// the two shapes C2c measures must reach a binding, so the refusal is proved
+// to discriminate rather than to reject every escaping parameter.
+func TestMeasuredEscapingClosureIsNotRefused(t *testing.T) {
+	for _, typ := range []string{"(Swift.Int) -> Swift.Int", "() -> Swift.Int"} {
+		t.Run(typ, func(t *testing.T) {
+			param := swiftinterface.Param{Type: typ, Escaping: true}
+			d := directFunc("take", []swiftinterface.Param{param}, "Swift.Int")
+			g := Generator{Module: "mp", Header: testHeader("mp"),
+				MinimumMacOS: "26.0", Library: "libmp.dylib",
+				Decls: []swiftinterface.Decl{d}, Probe: resolveAll}
+			res, err := g.Generate()
+			if err != nil {
+				t.Fatalf("Generate: %v", err)
+			}
+			if len(res.Refused) != 0 {
+				t.Fatalf("refused %+v, want it bound", res.Refused)
+			}
+			if len(res.Bound) != 1 {
+				t.Fatalf("bound %d declarations, want 1", len(res.Bound))
+			}
+		})
+	}
+}

@@ -1463,21 +1463,31 @@ func isObjC(attr string) bool {
 	return strings.HasPrefix(attr, "@objc")
 }
 
-// measuredClosureParam reports whether a parameter is the one function type
-// C1a measured: a nonescaping (Int) -> Int, whose two words Go can build and
-// whose invocation function Go can supply.
+// measuredClosureParam reports whether a parameter is a function type that
+// has been measured, and whose two words Go can therefore build and whose
+// invocation function Go can supply.
 //
-// Escaping is the line. A nonescaping callee neither retains nor releases the
-// context, so the context word can be a token; an escaping one retains it,
-// which requires a Swift heap box. @autoclosure needs no exclusion here: an
-// autoclosure takes no parameters, so it is never spelled (Int) -> Int.
+// Escaping is no longer the line, but it is still a line: a nonescaping
+// callee neither retains nor releases the context, so the context word can be
+// an integer token, while an escaping one retains it past the call and needs
+// a reference-counted heap object with a destroy hook. C1a measured the
+// first, for (Int) -> Int; C2c measured the second, for (Int) -> Int and
+// () -> Int. A nonescaping () -> Int is still refused: nothing measured the
+// token form of it.
+//
+// @autoclosure needs no exclusion here: an autoclosure takes no parameters,
+// so it is never spelled (Int) -> Int, and an autoclosured () -> Int is
+// spelled at the call site rather than passed, which the parser records as
+// an attribute this does not admit.
 func measuredClosureParam(p Param) bool {
-	if p.Escaping || p.InOut {
+	if p.InOut {
 		return false
 	}
 	switch CanonicalTypeSpelling(p.Type) {
 	case "(Swift.Int) -> Swift.Int", "(Int) -> Int":
 		return true
+	case "() -> Swift.Int", "() -> Int":
+		return p.Escaping
 	}
 	return false
 }

@@ -130,8 +130,11 @@ var mutationManifest = []manifestEntry{
 		anchor: "args = append(args, swiftcall.Arg{Lo: c0fn.Context(), Hi: c0fn.Function(), Kind: swiftcall.KindInt})"},
 	{name: "context dropped", test: "TestC1aClosureMutationTeeth", gate: "TestDifferential", nullControl: "runGateTeeth",
 		anchor: "args = append(args, swiftcall.Arg{Lo: c0fn.Function(), Hi: 0, Kind: swiftcall.KindInt})"},
+	// The anchor was "\t\t\treturn 0\n\t\t}\n" until C2c added a case whose
+	// rewrite contains those bytes too; it names the same case, more
+	// narrowly. See "## Changed expectations" in the C2c record.
 	{name: "closure runs after its owning handle is closed", test: "TestC1aClosureMutationTeeth", gate: "TestClosureAfterHandleClosed", nullControl: "runGateTeeth",
-		anchor: "\t\t\treturn 0\n\t\t}\n"},
+		anchor: "\t\t\tc0closed = true\n\t\t\treturn 0\n\t\t}\n"},
 	{name: "loan never returned", test: "TestC1aClosureMutationTeeth", gate: "TestClosureLoansAreReturned", nullControl: "runGateTeeth",
 		anchor: "defer c0fn.Return()"},
 
@@ -146,6 +149,30 @@ var mutationManifest = []manifestEntry{
 		anchor: "committed file deletedswiftfixture.goswiftfixture.go"},
 	{name: "manifest names an interface the generator refuses", test: "TestCommittedOutputDriftTeeth", gate: "runDriftGate", nullControl: "TestCommittedOutputDriftTeeth",
 		anchor: "cannot be regenerated"},
+
+	// TestC2cCallbackMutationTeeth (c2c_teeth_darwin_test.go)
+	{name: "escaping callback revoked when the installing call returns", test: "TestC2cCallbackMutationTeeth", gate: "TestC2cCallbackSurvivesTheInstallingCall", nullControl: "runGateTeeth",
+		anchor: "\tdefer a.Close()\n\tif err := lib.check(); err != nil {"},
+	{name: "closed callback admitted by a binding", test: "TestC2cCallbackMutationTeeth", gate: "TestC2cCallbackAfterCloseIsANamedError", nullControl: "runGateTeeth",
+		anchor: "if c.closed || lib.gen == 0 || lib.gen != c.gen {"},
+	{name: "Close marks the callback without revoking it", test: "TestC2cCallbackMutationTeeth", gate: "TestC2cReissuedSlotDoesNotDispatchToTheRevoked", nullControl: "runGateTeeth",
+		anchor: "\tc.closed = true\n\t_ = c.esc\n\treturn nil\n}"},
+	{name: "handle does not record the callbacks it issued", test: "TestC2cCallbackMutationTeeth", gate: "TestC2cHandleCloseRevokesItsCallbacks", nullControl: "runGateTeeth",
+		anchor: "lib.callbacks = append(lib.callbacks, c)"},
+	{name: "Close does not release the context reference", test: "TestC2cCallbackMutationTeeth", gate: "TestC2cCallbackContextBalance", nullControl: "runGateTeeth",
+		anchor: "\tif c.gen == 0 {\n\t\tc.esc.Close()\n\t}"},
+	{name: "callback handle identity not checked", test: "TestC2cCallbackMutationTeeth", gate: "TestC2cCrossHandleCallbackRefused", nullControl: "runGateTeeth",
+		anchor: "\tif c.lib != lib {\n\t\treturn swiftcall.ErrForeignHandle\n\t}"},
+	{name: "lent func does not check the handle generation", test: "TestC2cCallbackMutationTeeth", gate: "TestC2cForeignThreadAfterCloseIsRevoked", nullControl: "runGateTeeth",
+		anchor: "\t\tif lib.gen == 0 || lib.gen != gen {\n\t\t\treturn 0\n\t\t}\n\t\treturn fn(v)"},
+
+	// TestC2cGenerationMutationTeeth (c2c_teeth_darwin_test.go). One case,
+	// written inline rather than as a gateMutation: it mutates a scratch
+	// copy of the swiftclosure package, not the generated one, because the
+	// generation that tells a live registration from the revoked
+	// predecessor of the same slot lives there.
+	{name: "registry generation not checked", test: "TestC2cGenerationMutationTeeth", gate: "TestReissuedSlotAfterAnInterveningLendIsNotConfused", nullControl: "TestC2cGenerationMutationTeeth",
+		anchor: "\t\tif s.gen == gen {\n\t\t\tfn, owner = s.fn, s.current\n\t\t}"},
 
 	// TestG2hHandleMutationTeeth (g2h_teeth_darwin_test.go)
 	{name: "init-time image loading restored", test: "TestG2hHandleMutationTeeth", gate: "TestImportOpensNothing", nullControl: "runGateTeeth",

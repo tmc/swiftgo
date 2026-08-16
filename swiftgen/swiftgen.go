@@ -633,6 +633,15 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 	for i, p := range d.Params {
 		labels[i] = p.Label
 		params[i] = p.Type
+		if p.Escaping {
+			// The escape kind is part of the mangled type: swiftc
+			// writes an escaping thick function c and a nonescaping
+			// one XE, so a symbol assembled without it names a
+			// declaration that does not exist. The spelling carries
+			// it to the mangler; the shape and the identity keep the
+			// interface's own spelling.
+			params[i] = "@escaping " + p.Type
+		}
 		s, reason := g.paramShapeOf(p)
 		if reason != "" {
 			return Binding{}, fmt.Sprintf("parameter %d has type %q: %s", i, p.Type, reason)
@@ -1360,7 +1369,11 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	fmt.Fprintf(&b, "// missing version is an error from Open, never a panic at import.\n")
 	fmt.Fprintf(&b, "package %s\n\n", pkg)
 
-	b.WriteString("import (\n\t\"fmt\"\n")
+	b.WriteString("import (\n")
+	if packageUsesEscaping(res) {
+		b.WriteString("\t\"errors\"\n")
+	}
+	b.WriteString("\t\"fmt\"\n")
 	if packageUsesFloat(res) || packageUsesFloat32Render(res) {
 		b.WriteString("\t\"math\"\n\t\"strconv\"\n\t\"strings\"\n")
 	}
@@ -1372,7 +1385,7 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 		b.WriteString("\t\"unsafe\"\n")
 	}
 	b.WriteString("\n\t\"github.com/tmc/swiftgo/swiftcall\"\n")
-	if packageUsesClosure(res) {
+	if packageUsesClosure(res) || packageUsesEscaping(res) {
 		b.WriteString("\t\"github.com/tmc/swiftgo/swiftclosure\"\n")
 	}
 	if len(res.Receivers) > 0 {
@@ -1439,6 +1452,7 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	}
 
 	g.emitHandle(&b, pkg, res)
+	g.emitCallbackTypes(&b, pkg, res)
 
 	for _, bind := range res.Bound {
 		emitPlan(&b, planVar(bind.GoName), bind.Plan)
@@ -1560,6 +1574,12 @@ func (g *Generator) emitHandle(b *bytes.Buffer, pkg string, res *Result) {
 		b.WriteString("\truntime *swiftruntime.Runtime\n")
 	}
 	b.WriteString("\tgen uint64\n")
+	if packageUsesEscaping(res) {
+		b.WriteString("\t// callbacks are the escaping callbacks this handle issued. An\n")
+		b.WriteString("\t// escaping callback outlives the call it was passed to, so Close\n")
+		b.WriteString("\t// has to revoke it: nothing else will.\n")
+		b.WriteString("\tcallbacks []callback\n")
+	}
 	for _, s := range symbols {
 		fmt.Fprintf(b, "\t%s uintptr\n", s.field)
 	}
@@ -1622,6 +1642,14 @@ func (g *Generator) emitHandle(b *bytes.Buffer, pkg string, res *Result) {
 	b.WriteString("// resolved out of it may still be held.\n")
 	b.WriteString("func (lib *Handle) Close() error {\n")
 	b.WriteString("\tif lib == nil || lib.gen == 0 {\n\t\treturn nil\n\t}\n")
+	if packageUsesEscaping(res) {
+		b.WriteString("\t// Revoke before the generation drops. Each callback gives up\n")
+		b.WriteString("\t// this package's reference to its context; a callee that still\n")
+		b.WriteString("\t// holds one keeps the context alive, and an invocation through\n")
+		b.WriteString("\t// it is revoked rather than a use after free.\n")
+		b.WriteString("\tfor _, c := range lib.callbacks {\n\t\t_ = c.Close()\n\t}\n")
+		b.WriteString("\tlib.callbacks = nil\n")
+	}
 	b.WriteString("\tlib.gen = 0\n\treturn nil\n}\n\n")
 }
 
@@ -2107,6 +2135,16 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 	}
 	b.WriteString(")\n\n")
 
+	for _, s := range escapingShapes(&Result{Bound: bound}) {
+		name := callbackTypeName(s)
+		fmt.Fprintf(&b, "// sample%s issues a callback on the package handle for one\n", name)
+		b.WriteString("// differential row. It is not closed here: the handle revokes every\n")
+		b.WriteString("// callback it issued when TestMain closes it, which is the contract\n")
+		b.WriteString("// under test rather than a shortcut around it.\n")
+		fmt.Fprintf(&b, "func sample%s(fn %s) *%s {\n", name, s.callbackFunc, name)
+		fmt.Fprintf(&b, "\tc, err := lib.New%s(fn)\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\treturn c\n}\n\n", name)
+	}
+
 	for _, receiver := range receivers {
 		for _, property := range receiver.Properties {
 			fmt.Fprintf(&b, "func swiftVerify%s%s(", receiver.GoName, property.GoName)
@@ -2446,6 +2484,19 @@ func sampleShape(s shape, row, i int) (swift, goLit string) {
 		m, a := 3+row, 7+i
 		return fmt.Sprintf("{ x in x &* %d &+ %d }", m, a),
 			fmt.Sprintf("func(x int) int { return x*%d + %d }", m, a)
+	case shapeEscaping:
+		// The Swift side is a closure literal, as it is for a
+		// nonescaping one; the Go side is a callback value, because
+		// that is what the generated signature takes. The helper is
+		// emitted into the generated test file and registers the
+		// callback with the handle, which revokes it at Close.
+		m, a := 3+row, 7+i
+		if s.callbackFunc == "func() int" {
+			return fmt.Sprintf("{ %d }", m*1000+a),
+				fmt.Sprintf("sample%s(func() int { return %d })", callbackTypeName(s), m*1000+a)
+		}
+		return fmt.Sprintf("{ x in x &* %d &+ %d }", m, a),
+			fmt.Sprintf("sample%s(func(x int) int { return x*%d + %d })", callbackTypeName(s), m, a)
 	case shapeString:
 		v := sampleString(row, i)
 		// The same bytes on both sides: Swift source is UTF-8, so the

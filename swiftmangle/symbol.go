@@ -322,9 +322,12 @@ type stype struct {
 	args   []stype
 	elems  []stype
 	// fn holds a function type: fn[0] is the result and the rest are the
-	// parameters. Only the nonescaping thick form is encodable; see
-	// [symbol.appendFunctionType].
+	// parameters. Two thick forms are encodable, the nonescaping one and
+	// the escaping one; see [symbol.appendFunctionType].
 	fn []stype
+	// escaping marks the escaping thick form, which the spelling writes
+	// "@escaping (A) -> B" and the encoding writes c rather than XE.
+	escaping bool
 }
 
 func (t stype) String() string {
@@ -397,6 +400,10 @@ func bareStdlib(name string) bool {
 // other shape, and guessing at it assembles a symbol for a declaration that
 // does not exist.
 func parseFunctionType(s string) (stype, error) {
+	escaping := false
+	if rest, ok := strings.CutPrefix(s, "@escaping "); ok {
+		escaping, s = true, strings.TrimSpace(rest)
+	}
 	if strings.Count(s, "->") != 1 {
 		// A function that takes or returns another function. The
 		// encoding nests, but which nesting swiftc writes is not
@@ -408,22 +415,36 @@ func parseFunctionType(s string) (stype, error) {
 	if !strings.HasPrefix(params, "(") || !strings.HasSuffix(params, ")") {
 		return stype{}, fmt.Errorf("function type %q", s)
 	}
-	inner, err := splitTop(params[1:len(params)-1], ',')
-	if err != nil {
-		return stype{}, err
+	var inner []string
+	if body := strings.TrimSpace(params[1 : len(params)-1]); body != "" {
+		var err error
+		inner, err = splitTop(body, ',')
+		if err != nil {
+			return stype{}, err
+		}
 	}
-	if len(inner) != 1 {
+	// One parameter is what C1a measured for the nonescaping form and C2c
+	// for the escaping one; the escaping form also admits none, which is
+	// the () -> Int shape C2c lends. Anything else is unmeasured.
+	if len(inner) > 1 {
 		return stype{}, fmt.Errorf("function type %q takes %d parameters; only one is measured", s, len(inner))
 	}
 	res, err := parseType(result)
 	if err != nil {
 		return stype{}, err
 	}
-	arg, err := parseType(inner[0])
-	if err != nil {
-		return stype{}, err
+	fn := []stype{res}
+	if len(inner) == 1 {
+		arg, err := parseType(inner[0])
+		if err != nil {
+			return stype{}, err
+		}
+		fn = append(fn, arg)
 	}
-	return stype{fn: []stype{res, arg}}, nil
+	if len(fn) == 1 && !escaping {
+		return stype{}, fmt.Errorf("function type %q takes no parameter; only the escaping form of that is measured", s)
+	}
+	return stype{fn: fn, escaping: escaping}, nil
 }
 
 // parseType parses a type spelling as a .swiftinterface writes it. Sugar is
@@ -436,6 +457,10 @@ func parseType(spelling string) (stype, error) {
 	}
 	if strings.Contains(s, "->") {
 		return parseFunctionType(s)
+	}
+	if strings.HasPrefix(s, "@escaping ") {
+		// @escaping without an arrow is not a function type at all.
+		return stype{}, fmt.Errorf("unsupported type %q", spelling)
 	}
 	for _, p := range []string{"any ", "some ", "inout ", "borrowing ", "consuming ", "__owned ", "__shared ", "@"} {
 		if strings.HasPrefix(s, p) {
@@ -614,22 +639,33 @@ func (s *symbol) appendTupleElements(elems []stype) error {
 	return nil
 }
 
-// appendFunctionType writes a nonescaping thick function type: the result,
-// then the parameter list, then XE.
+// appendFunctionType writes a thick function type: the result, then the
+// parameter list, then the form.
 //
-// XE is the @noescape thick form. An escaping thick function is c and a
-// C-convention one is XC; neither is written here, because neither is
-// measured, and a symbol assembled with the wrong one names a declaration
-// that does not exist.
+// XE is the @noescape thick form and c is the escaping one; a C-convention
+// function is XC and is not written here, because it is not measured, and a
+// symbol assembled with the wrong one names a declaration that does not
+// exist. An empty parameter list is y, which only the escaping form reaches:
+// $s12swiftfixture27swiftclosurexEscapingNativeySiycSiycF spells its
+// @escaping () -> Int parameter Siyc.
 func (s *symbol) appendFunctionType(t stype) error {
-	if len(t.fn) != 2 {
-		return fmt.Errorf("unmeasured function type %q; only a one-parameter nonescaping function is encodable", t.String())
+	switch {
+	case len(t.fn) == 2:
+	case len(t.fn) == 1 && t.escaping:
+	default:
+		return fmt.Errorf("unmeasured function type %q", t.String())
 	}
 	if err := s.appendType(t.fn[0]); err != nil {
 		return err
 	}
-	if err := s.appendType(t.fn[1]); err != nil {
+	if len(t.fn) == 1 {
+		s.raw("y")
+	} else if err := s.appendType(t.fn[1]); err != nil {
 		return err
+	}
+	if t.escaping {
+		s.raw("c")
+		return nil
 	}
 	s.raw("XE")
 	return nil

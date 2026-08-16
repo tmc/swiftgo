@@ -129,6 +129,7 @@ func generate(t *testing.T) (*Result, string) {
 		}
 	}
 	writeCloseOrderGate(t, outDir)
+	writeCallbackGate(t, outDir)
 	return res, outDir
 }
 
@@ -141,6 +142,21 @@ func generate(t *testing.T) (*Result, string) {
 //
 //go:embed testdata/g2hcloseorder/zz_closeorder_test.go
 var closeOrderGate []byte
+
+// c2cCallbackGate is the fixture's own gate over the generated
+// escaping-callback API, carried beside the generated files for the reason
+// the close-order gate is: it drives the fixture's install-and-call-later
+// pair, which swiftgen cannot know about for an arbitrary module.
+//
+//go:embed testdata/c2ccallback/zz_c2ccallback_test.go
+var c2cCallbackGate []byte
+
+func writeCallbackGate(t *testing.T, dir string) {
+	t.Helper()
+	if err := os.WriteFile(filepath.Join(dir, "zz_c2ccallback_test.go"), c2cCallbackGate, 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
 
 func writeCloseOrderGate(t *testing.T, dir string) {
 	t.Helper()
@@ -258,6 +274,18 @@ func TestGenerateFixture(t *testing.T) {
 		"C1axApplyInt",
 		"C1axApplyTwice",
 		"C1axMixClosure",
+		// C2c admits an @escaping closure parameter, so
+		// C1axStoreEscaping is bound and the C2c pair that makes an
+		// escaping callback observable is bound with it. See "##
+		// Changed expectations" in the C2c record.
+		"C1axStoreEscaping",
+		"C2cxCall",
+		"C2cxCallNullary",
+		"C2cxCallOnForeignThread",
+		"C2cxClear",
+		"C2cxClearNullary",
+		"C2cxInstall",
+		"C2cxInstallNullary",
 		"DictionaryLookup",
 		"G1mxCountPairs",
 		"G1mxCountSet",
@@ -485,6 +513,14 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture..c1axApplyInt:=(Swift.Int) -> Swift.Int#false:=Swift.Int#false->Swift.Int",
 		"swiftfixture..c1axMixClosure:=Swift.Int#false:=(Swift.Int) -> Swift.Int#false:tail=Swift.Int#false->Swift.Int",
 		"swiftfixture..c1axApplyTwice:=(Swift.Int) -> Swift.Int#false:=Swift.Int#false->Swift.Int",
+		"swiftfixture..c1axStoreEscaping:=(Swift.Int) -> Swift.Int#false->Swift.Int",
+		"swiftfixture..c2cxInstall:=(Swift.Int) -> Swift.Int#false->Swift.Int",
+		"swiftfixture..c2cxCall:=Swift.Int#false->Swift.Int",
+		"swiftfixture..c2cxClear->Swift.Int",
+		"swiftfixture..c2cxCallOnForeignThread:=Swift.Int#false->Swift.Int",
+		"swiftfixture..c2cxInstallNullary:=() -> Swift.Int#false->Swift.Int",
+		"swiftfixture..c2cxCallNullary->Swift.Int",
+		"swiftfixture..c2cxClearNullary->Swift.Int",
 	}
 	var gotIdentities []string
 	for _, accepted := range res.Accepted {
@@ -568,7 +604,14 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		{"objcPing", "receiver parent is not a resilient struct"},
 		{"callObjCBlock", "a block must be fabricated"},
 		{"readKeyPath", "key path parameter"},
-		{"swiftclosurexEscapingNative", "function-type parameter"},
+		// swiftclosurexEscapingNative stood here as
+		// {"swiftclosurexEscapingNative", "function-type parameter"}
+		// until C2c measured the escaping thick closure and admitted
+		// it as a parameter. Its parameter is no longer what refuses
+		// it; its result is, because it returns a function. The
+		// refusal is narrowed rather than dropped. See "## Changed
+		// expectations" in the C2c record.
+		{"swiftclosurexEscapingNative", "returns a function"},
 		{"asyncDouble", "async signature"},
 		{"mainActorIdentity", "actor-isolated declaration"},
 		{"makeOpaqueValue", "no measured Go lowering"},
