@@ -1,0 +1,621 @@
+package swiftgen
+
+import (
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"os"
+	"path/filepath"
+	"sort"
+	"strconv"
+	"strings"
+	"testing"
+)
+
+// The mutation teeth are slow: each case regenerates the fixture package and
+// runs a child go test over it, and run serially they outgrew the ten-minute
+// default of an untagged package. They are therefore built only under the
+// swiftgenmutation tag and run by their own command with an explicit timeout,
+// the way the swiftuioracle tests already are:
+//
+//	go test -count=1 ./...
+//	go test -count=1 -tags swiftgenmutation -timeout 60m ./swiftgen/
+//
+// A tagged suite that the ordinary command does not build can rot without
+// anyone noticing: a case can be deleted, renamed, or added and no untagged
+// run changes. This file is the untagged gate against that. It parses the
+// tagged sources — parsing ignores build tags, so it reads them whether or not
+// they are built — and requires the set of mutation cases on disk to be
+// exactly the set recorded in mutationManifest below, each with its target
+// gate, the function that provides its null control, and an anchor found in
+// the case itself. Adding a tagged case without recording it here, or deleting
+// a recorded one, is a failure.
+
+// A manifestEntry records one mutation case of the tagged suite.
+type manifestEntry struct {
+	// name is the case's name field, unique across the whole suite.
+	name string
+	// test is the tagged Test function the case belongs to.
+	test string
+	// gate is what must go red for the case: a named test in the
+	// generated package, or the runner that reads the failure.
+	gate string
+	// nullControl is the function that proves a passing run was
+	// reachable before any mutation is read as evidence.
+	nullControl string
+	// anchor is a substring of the case that says what on disk it
+	// rewrites. It must appear in exactly one case in the suite.
+	anchor string
+}
+
+// mutationManifest is the recorded topology of the tagged mutation suite.
+var mutationManifest = []manifestEntry{
+
+	// TestB1PlanMutationTeeth (b1_teeth_darwin_test.go)
+	{name: "drop x20", test: "TestB1PlanMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "Self:   swiftcall.SelfNone,"},
+	{name: "change x8", test: "TestB1PlanMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "IndirectResult: true,"},
+	{name: "shift one stack slot", test: "TestB1PlanMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "{Kind: swiftcall.KindFloat, Width: 8, Align: 8, Reg: -1, Stack: 1},"},
+
+	// TestB3aEnumMutationTeeth (b3a_teeth_darwin_test.go)
+	{name: "spare-bit tag read from the second result register", test: "TestB3aEnumMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "return OptionalSimpleEnumFromSpare(result.R1), nil"},
+	{name: "spare-bit none encoded as a zero payload", test: "TestB3aEnumMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "w0 := uintptr(0)"},
+	{name: "spare-bit optional passed as a payload word and a tag word", test: "TestB3aEnumMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "args = append(args, swiftcall.Int(w0))"},
+	{name: "tag-word none decoded as a zero payload", test: "TestB3aEnumMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "if tag&0xff == 1 {"},
+	{name: "tag word not counted against the register file", test: "TestB3aEnumMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "tag word not counted against the register file\t\t{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1, Count: 2},\n\t\t{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 3, Stack: -1},\t\t{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1, Count: 2},\n\t\t{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 2, Stack: -1},"},
+	{name: "struct optional tag read from the payload register", test: "TestB3aEnumMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "return OptionalAccF1FromTag(result.R1, result.R2), nil"},
+	{name: "bare enum tag offset by one", test: "TestB3aEnumMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "return SimpleEnum(result.R1), nil"},
+
+	// TestB3bStringMutationTeeth (b3b_teeth_darwin_test.go)
+	{name: "release of the parameter's storage dropped", test: "TestB3bStringMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "defer func() { _ = s0.Release() }()"},
+	{name: "release of the +1 result dropped", test: "TestB3bStringMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "return \"\", fmt.Errorf(\"swiftfixture: B3bxWrap: release result: %w\", err)"},
+	{name: "small-form String read as a heap-buffer String", test: "TestB3bStringMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "text, err := ret.GoString()"},
+	{name: "round trip truncated inside a multi-byte scalar", test: "TestB3bStringMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "return text, nil"},
+	{name: "the String's second word not counted against the register file", test: "TestB3bStringMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "Symbol: \"$s12swiftfixture13b3bxMixStringyS2i_SSSitF\","},
+	{name: "the two String words swapped on the way in", test: "TestB3bStringMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "result, err := planB3bxScalarCount.Execute"},
+
+	// TestB3cArrayMutationTeeth (b3c_teeth_darwin_test.go)
+	{name: "release of the Array parameter's buffer dropped", test: "TestB3cArrayMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "result, err := planG1mxSumInts.Execute"},
+	{name: "release of the +1 Array result dropped", test: "TestB3cArrayMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "return nil, fmt.Errorf(\"swiftfixture: G1mxEchoInts: release result: %w\", err)"},
+	{name: "element count of a returned Array off by one", test: "TestB3cArrayMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "n, err := v.Count()"},
+	{name: "the Array counted as two registers", test: "TestB3cArrayMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "Symbol: \"$s12swiftfixture15g1mxThreeArraysySiSaySiG_A2CtF\","},
+	{name: "Float elements written at a word stride", test: "TestB3cArrayMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "*(*float32)(ep) = e"},
+	{name: "the elements passed instead of the buffer", test: "TestB3cArrayMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "result, err := planB3cxSumDoubles.Execute"},
+
+	// TestB3dHashedMutationTeeth (b3d_teeth_darwin_test.go)
+	{name: "Dictionary takes two words like a String", test: "TestB3dHashedMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "args = append(args, swiftcall.Int(h1.Word()))"},
+	{name: "Set argument reads the wrong register", test: "TestB3dHashedMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "Symbol: \"$s12swiftfixture10b3dxMixSetyS2i_ShySiGSitF\","},
+	{name: "Set builder drops elements before Swift sees them", test: "TestB3dHashedMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "e0 = append(e0, se)"},
+	{name: "owned Dictionary parameter is never closed", test: "TestB3dHashedMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "result, err := planB3dxCountPairs.Execute"},
+	{name: "owned Set parameter is never closed", test: "TestB3dHashedMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "result, err := planB3dxCountSet.Execute"},
+
+	// TestB3eVariadicMutationTeeth (b3e_teeth_darwin_test.go)
+	{name: "the variadic's elements built in reverse order", test: "TestB3eVariadicMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "\t})\n\tif err != nil {"},
+	{name: "the variadic's elements passed instead of its buffer", test: "TestB3eVariadicMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "\targs = append(args, swiftcall.Int(a0arr.Word()+32))\n\tresult, err := planB3exFoldVariadic.Execute"},
+	{name: "the variadic counted as two registers", test: "TestB3eVariadicMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "Symbol: \"$s12swiftfixture15b3exMixVariadic__4tailS2i_SidSitF\","},
+	{name: "release of the variadic's buffer dropped", test: "TestB3eVariadicMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "\targs := make([]swiftcall.Arg, 0, 1)\n\targs = append(args, swiftcall.Int(a0arr.Word()))\n\tresult, err := planB3exFoldVariadic.Execute"},
+
+	// TestC1aClosureMutationTeeth (c1a_teeth_darwin_test.go)
+	{name: "function and context words swapped", test: "TestC1aClosureMutationTeeth", gate: "TestDifferential", nullControl: "runGateTeeth",
+		anchor: "args = append(args, swiftcall.Arg{Lo: c0fn.Context(), Hi: c0fn.Function(), Kind: swiftcall.KindInt})"},
+	{name: "context dropped", test: "TestC1aClosureMutationTeeth", gate: "TestDifferential", nullControl: "runGateTeeth",
+		anchor: "args = append(args, swiftcall.Arg{Lo: c0fn.Function(), Hi: 0, Kind: swiftcall.KindInt})"},
+	{name: "closure runs after its owning handle is closed", test: "TestC1aClosureMutationTeeth", gate: "TestClosureAfterHandleClosed", nullControl: "runGateTeeth",
+		anchor: "\t\t\treturn 0\n\t\t}\n"},
+	{name: "loan never returned", test: "TestC1aClosureMutationTeeth", gate: "TestClosureLoansAreReturned", nullControl: "runGateTeeth",
+		anchor: "defer c0fn.Return()"},
+
+	// TestCommittedOutputDriftTeeth (drift_teeth_darwin_test.go)
+	{name: "committed file differs from the generator's output", test: "TestCommittedOutputDriftTeeth", gate: "runDriftGate", nullControl: "TestCommittedOutputDriftTeeth",
+		anchor: "go run ./cmd/swiftgo"},
+	{name: "manifest absent", test: "TestCommittedOutputDriftTeeth", gate: "runDriftGate", nullControl: "TestCommittedOutputDriftTeeth",
+		anchor: "has no swiftgen.json"},
+	{name: "committed file not listed in the manifest", test: "TestCommittedOutputDriftTeeth", gate: "runDriftGate", nullControl: "TestCommittedOutputDriftTeeth",
+		anchor: "committed file not listed in the manifestswiftfixture.goswiftfixture.godoes not list"},
+	{name: "committed file deleted", test: "TestCommittedOutputDriftTeeth", gate: "runDriftGate", nullControl: "TestCommittedOutputDriftTeeth",
+		anchor: "committed file deletedswiftfixture.goswiftfixture.go"},
+	{name: "manifest names an interface the generator refuses", test: "TestCommittedOutputDriftTeeth", gate: "runDriftGate", nullControl: "TestCommittedOutputDriftTeeth",
+		anchor: "cannot be regenerated"},
+
+	// TestG2hHandleMutationTeeth (g2h_teeth_darwin_test.go)
+	{name: "init-time image loading restored", test: "TestG2hHandleMutationTeeth", gate: "TestImportOpensNothing", nullControl: "runGateTeeth",
+		anchor: "func init() { _, _ = swiftcall.Open(libraryPath) }"},
+	{name: "handle state shared between opens", test: "TestG2hHandleMutationTeeth", gate: "TestHandlesAreIndependent", nullControl: "runGateTeeth",
+		anchor: "lib := &Handle{image: image, gen: handleGen.Add(1)}"},
+	{name: "Close does not drop the handle generation", test: "TestG2hHandleMutationTeeth", gate: "TestCallAfterClose", nullControl: "runGateTeeth",
+		anchor: "\tlib.gen = 0\n\treturn nil"},
+	{name: "handle generation not checked", test: "TestG2hHandleMutationTeeth", gate: "TestCallAfterClose", nullControl: "runGateTeeth",
+		anchor: "if lib == nil || lib.gen == 0 {"},
+	{name: "value generation not checked", test: "TestG2hHandleMutationTeeth", gate: "TestValueOutlivesItsHandle", nullControl: "runGateTeeth",
+		anchor: "if v.lib.gen == 0 || v.gen != v.lib.gen {"},
+	{name: "value handle identity not checked", test: "TestG2hHandleMutationTeeth", gate: "TestCrossHandleValue", nullControl: "runGateTeeth",
+		anchor: "func (v *AccS1) check(lib *Handle) error {"},
+	{name: "class Close refused after its handle closed", test: "TestG2hHandleMutationTeeth", gate: "TestG2hCloseOrderHandleThenValue", nullControl: "runGateTeeth",
+		anchor: "func (v *AccClass) Close() error {"},
+	{name: "resilient value Close refused after its handle closed", test: "TestG2hHandleMutationTeeth", gate: "TestG2hCloseOrderHandleThenValue", nullControl: "runGateTeeth",
+		anchor: "func (v *NonTrivialValue) Close() error {"},
+
+	// TestDifferentialCatchesAWrongBinding (mutationteeth_darwin_test.go)
+	{name: "inverted Bool result", test: "TestDifferentialCatchesAWrongBinding", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "result, err := planSwiftgenxIsPositive.Execute(lib.symSwiftgenxIsPositive, 0, 0, args)"},
+	{name: "swapped Int arguments", test: "TestDifferentialCatchesAWrongBinding", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "args = append(args, swiftcall.Int(uintptr(a)))"},
+	{name: "dropped Bool argument", test: "TestDifferentialCatchesAWrongBinding", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "args = append(args, swiftcall.Int(1))"},
+	{name: "Double argument in integer register", test: "TestDifferentialCatchesAWrongBinding", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "args = append(args, swiftcall.Float(math.Float64bits(b)))"},
+	{name: "Double result read from integer register", test: "TestDifferentialCatchesAWrongBinding", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "return math.Float64frombits(uint64(result.F[0][0]))"},
+	{name: "ninth Double stack slot", test: "TestDifferentialCatchesAWrongBinding", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "args = append(args, swiftcall.Float(math.Float64bits(a)))\n\targs = append(args, swiftcall.Float(math.Float64bits(j)))"},
+	{name: "tenth Double stack slot", test: "TestDifferentialCatchesAWrongBinding", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "args = append(args, swiftcall.Float(math.Float64bits(i)))\n\targs = append(args, swiftcall.Float(math.Float64bits(a)))"},
+	{name: "receiver self address", test: "TestDifferentialCatchesAWrongBinding", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "planAccS1Weighted.Execute(v.lib.symAccS1Weighted, uintptr(v.value.Pointer()), 0, args)"},
+	{name: "receiver constructor result pointer", test: "TestDifferentialCatchesAWrongBinding", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "planAccS1Init.Execute(lib.symAccS1Init, meta.R1, uintptr(value.Pointer()), args)"},
+	{name: "receiver close guard", test: "TestDifferentialCatchesAWrongBinding", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "\t\treturn 0, err\n\t}"},
+	{name: "property getter symbol", test: "TestDifferentialCatchesAWrongBinding", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "planAccComputedVGetter.Execute(v.lib.symAccComputedVGetter, uintptr(v.value.Pointer()), 0, nil)"},
+	{name: "property setter self value", test: "TestDifferentialCatchesAWrongBinding", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "planAccComputedVSetter.Execute(v.lib.symAccComputedVSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(uintptr(x))})"},
+	{name: "class release", test: "TestDifferentialCatchesAWrongBinding", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "v.lib.runtime.Release(v.object)"},
+
+	// TestB2AggregateMutationTeeth (mutationteeth_darwin_test.go)
+	{name: "argument register/stack cutover moved one word", test: "TestB2AggregateMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "Symbol: \"$s12swiftfixture11abiNinthIntyS2i_S8itF\","},
+	{name: "frozen struct argument cutover moved one word", test: "TestB2AggregateMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "args = append(args, swiftcall.Arg{Lo: uintptr(a.A), Hi: uintptr(a.B), Kind: swiftcall.KindInt})"},
+	{name: "result register/indirect cutover moved one word", test: "TestB2AggregateMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "panic(fmt.Sprintf(\"swiftfixture: B2xMakeQuint: %v\", err))"},
+	{name: "misaligned packed stack value", test: "TestB2AggregateMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "{Kind: swiftcall.KindInt, Width: 2, Align: 2, Reg: -1, Stack: 1, StackByte: 3},"},
+	{name: "displaced packed stack value", test: "TestB2AggregateMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "{Kind: swiftcall.KindInt, Width: 2, Align: 2, Reg: -1, Stack: 1, StackByte: 4},"},
+	{name: "resilient value classified by size", test: "TestB2AggregateMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "args = append(args, swiftcall.Int(uintptr(a.value.Pointer())))"},
+
+	// TestB2vVectorMutationTeeth (mutationteeth_darwin_test.go)
+	{name: "vector argument in the wrong vector register", test: "TestB2vVectorMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "Symbol: \"$s12swiftfixture13b2vxMixVectoryS2d_s5SIMD4VySfGSdtF\","},
+	{name: "vector halves exchanged", test: "TestB2vVectorMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "result, err := planB2vxScaleWithBias.Execute(lib.symB2vxScaleWithBias"},
+	{name: "vector classified by size as two float words", test: "TestB2vVectorMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "var planG1mxPairSumPair"},
+	{name: "vector result read from the low half only", test: "TestB2vVectorMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "panic(fmt.Sprintf(\"swiftfixture: G1mxScaleVector: %v\", err))"},
+}
+
+// untaggedTeethAllowlist names the untagged tests that reach the child
+// `go test` runner deliberately, with the reason each is allowed to. Anything
+// else that reaches it must be built under the swiftgenmutation tag: the
+// ordinary command's budget is the ten-minute default, and a regenerate-and-
+// child-test case costs seconds to tens of seconds each.
+var untaggedTeethAllowlist = map[string]string{
+	"TestGenerateFixture": "runs the unmutated differential exactly once, as the green path the mutation teeth are read against; it applies no mutation and iterates no case table",
+}
+
+// teethShapedTests returns every Test function in dir that reaches the child
+// `go test` runner, whether or not it is tagged, mapped to the file it is in.
+// Reachability is computed over the whole package's test sources, so a test
+// that only calls a runner such as runMutationTeeth is still found.
+func teethShapedTests(t *testing.T, dir string) map[string]string {
+	t.Helper()
+	names, err := filepath.Glob(filepath.Join(dir, "*_test.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	sort.Strings(names)
+	type fnInfo struct {
+		file        string
+		calls       []string
+		execsGoTest bool
+	}
+	fns := map[string]fnInfo{}
+	fset := token.NewFileSet()
+	for _, path := range names {
+		src, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		file, err := parser.ParseFile(fset, path, src, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, decl := range file.Decls {
+			fn, ok := decl.(*ast.FuncDecl)
+			if !ok || fn.Body == nil {
+				continue
+			}
+			var calls []string
+			execs := false
+			ast.Inspect(fn.Body, func(n ast.Node) bool {
+				call, ok := n.(*ast.CallExpr)
+				if !ok {
+					return true
+				}
+				if id, ok := call.Fun.(*ast.Ident); ok {
+					calls = append(calls, id.Name)
+				}
+				// A child `go test`: exec.Command("go", "test", ...).
+				// Matched on the call itself, not on the file text, so
+				// this gate's own description of the shape is not the
+				// shape.
+				sel, ok := call.Fun.(*ast.SelectorExpr)
+				if !ok || sel.Sel.Name != "Command" || len(call.Args) < 2 {
+					return true
+				}
+				pkg, ok := sel.X.(*ast.Ident)
+				if !ok || pkg.Name != "exec" {
+					return true
+				}
+				if stringLiterals(call.Args[0]) == "go" && stringLiterals(call.Args[1]) == "test" {
+					execs = true
+				}
+				return true
+			})
+			fns[fn.Name.Name] = fnInfo{file: filepath.Base(path), calls: calls, execsGoTest: execs}
+		}
+	}
+	// A function is a child-test runner if it execs `go test`, and
+	// anything that calls one is teeth-shaped in turn.
+	runner := map[string]bool{}
+	for name, info := range fns {
+		if info.execsGoTest {
+			runner[name] = true
+		}
+	}
+	for changed := true; changed; {
+		changed = false
+		for name, info := range fns {
+			if runner[name] {
+				continue
+			}
+			for _, c := range info.calls {
+				if runner[c] {
+					runner[name] = true
+					changed = true
+					break
+				}
+			}
+		}
+	}
+	out := map[string]string{}
+	for name, info := range fns {
+		if runner[name] && strings.HasPrefix(name, "Test") {
+			out[name] = info.file
+		}
+	}
+	return out
+}
+
+// TestChildTestingTeethAreTagged is the gate against the failure the manifest
+// gate above could not see: a mutation-teeth test left in the untagged build.
+// The manifest gate reads only tagged files, so a teeth test that never got
+// the tag is invisible to it. This one scans every test file in the package,
+// finds the tests that reach the child `go test` runner, and requires each to
+// be built under the swiftgenmutation tag or to be named, with a reason, in
+// untaggedTeethAllowlist.
+func TestChildTestingTeethAreTagged(t *testing.T) {
+	tagged := map[string]bool{}
+	for _, path := range taggedMutationFiles(t, ".") {
+		tagged[filepath.Base(path)] = true
+	}
+	found := teethShapedTests(t, ".")
+	if len(found) == 0 {
+		t.Fatal("no test in this package reaches the child go test runner, so this gate is asserting nothing")
+	}
+	taggedSeen := 0
+	for name, file := range found {
+		if tagged[file] {
+			taggedSeen++
+			continue
+		}
+		if reason, ok := untaggedTeethAllowlist[name]; ok {
+			if reason == "" {
+				t.Errorf("%s is allowlisted as untagged with no reason", name)
+			}
+			continue
+		}
+		t.Errorf("%s (%s) regenerates the package and runs a child go test but is in the untagged build: give its file the swiftgenmutation tag, or record it in untaggedTeethAllowlist with the reason and its measured cost", name, file)
+	}
+	if taggedSeen == 0 {
+		t.Fatal("every child-testing test is either allowlisted or untagged, so this gate would pass with the tagged suite deleted")
+	}
+	for name := range untaggedTeethAllowlist {
+		if _, ok := found[name]; !ok {
+			t.Errorf("untaggedTeethAllowlist names %q, which is not a child-testing test: the exception outlived what it excused", name)
+		}
+	}
+}
+
+// discoveredCase is one mutation case read out of the tagged sources.
+type discoveredCase struct {
+	name        string
+	test        string
+	gate        string
+	nullControl string
+	literals    string // every string literal in the case, concatenated
+	file        string
+}
+
+// taggedMutationFiles returns the package's test files built only under the
+// swiftgenmutation tag.
+func taggedMutationFiles(t *testing.T, dir string) []string {
+	t.Helper()
+	names, err := filepath.Glob(filepath.Join(dir, "*_test.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var tagged []string
+	for _, name := range names {
+		src, err := os.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, line := range strings.Split(string(src), "\n") {
+			if !strings.HasPrefix(line, "//") {
+				break
+			}
+			if strings.HasPrefix(line, "//go:build") && strings.Contains(line, "swiftgenmutation") {
+				tagged = append(tagged, name)
+			}
+		}
+	}
+	sort.Strings(tagged)
+	return tagged
+}
+
+// discoverMutationCases parses the tagged sources and returns every case: a
+// composite literal with a name field, written inside a Test function.
+func discoverMutationCases(t *testing.T, dir string) []discoveredCase {
+	t.Helper()
+	fset := token.NewFileSet()
+	var found []discoveredCase
+	for _, path := range taggedMutationFiles(t, dir) {
+		src, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		file, err := parser.ParseFile(fset, path, src, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		bodies := map[string]string{}
+		for _, decl := range file.Decls {
+			fn, ok := decl.(*ast.FuncDecl)
+			if !ok || fn.Body == nil {
+				continue
+			}
+			bodies[fn.Name.Name] = string(src[fset.Position(fn.Pos()).Offset:fset.Position(fn.End()).Offset])
+		}
+		for _, decl := range file.Decls {
+			fn, ok := decl.(*ast.FuncDecl)
+			if !ok || fn.Body == nil || !strings.HasPrefix(fn.Name.Name, "Test") {
+				continue
+			}
+			body := bodies[fn.Name.Name]
+			runner := runnerCalled(fn)
+			nullControl := fn.Name.Name
+			if !strings.Contains(body, "null control") {
+				nullControl = runner
+			}
+			ast.Inspect(fn.Body, func(n ast.Node) bool {
+				lit, ok := n.(*ast.CompositeLit)
+				if !ok {
+					return true
+				}
+				name, ok := fieldString(lit, "name")
+				if !ok {
+					return true
+				}
+				gate, ok := fieldString(lit, "gate")
+				if !ok {
+					gate = runner
+				}
+				found = append(found, discoveredCase{
+					name:        name,
+					test:        fn.Name.Name,
+					gate:        gate,
+					nullControl: nullControl,
+					literals:    stringLiterals(lit),
+					file:        filepath.Base(path),
+				})
+				return false // a nested literal belongs to this case
+			})
+		}
+	}
+	return found
+}
+
+// runnerCalled names the run* function a test hands its cases to.
+func runnerCalled(fn *ast.FuncDecl) string {
+	name := ""
+	ast.Inspect(fn.Body, func(n ast.Node) bool {
+		call, ok := n.(*ast.CallExpr)
+		if !ok {
+			return true
+		}
+		id, ok := call.Fun.(*ast.Ident)
+		if !ok || !strings.HasPrefix(id.Name, "run") || name != "" {
+			return true
+		}
+		name = id.Name
+		return true
+	})
+	return name
+}
+
+// fieldString reports the value of a string-valued field of a composite
+// literal, following string concatenation.
+func fieldString(lit *ast.CompositeLit, field string) (string, bool) {
+	for _, elt := range lit.Elts {
+		kv, ok := elt.(*ast.KeyValueExpr)
+		if !ok {
+			continue
+		}
+		key, ok := kv.Key.(*ast.Ident)
+		if !ok || key.Name != field {
+			continue
+		}
+		s := stringLiterals(kv.Value)
+		if s == "" {
+			return "", false
+		}
+		return s, true
+	}
+	return "", false
+}
+
+// stringLiterals concatenates every string literal in a node, in order.
+func stringLiterals(n ast.Node) string {
+	var b strings.Builder
+	ast.Inspect(n, func(n ast.Node) bool {
+		if bl, ok := n.(*ast.BasicLit); ok && bl.Kind == token.STRING {
+			s, err := strconv.Unquote(bl.Value)
+			if err != nil {
+				return false
+			}
+			b.WriteString(s)
+		}
+		return true
+	})
+	return b.String()
+}
+
+// TestMutationManifestIsTheTaggedSuite is the untagged topology gate. The
+// tagged mutation suite is not built by the ordinary command, so this is the
+// only thing that notices when a case is added, removed, or renamed there.
+func TestMutationManifestIsTheTaggedSuite(t *testing.T) {
+	found := discoverMutationCases(t, ".")
+	if len(found) == 0 {
+		t.Fatal("no tagged mutation cases were found, so this gate is asserting nothing: the tagged files are missing or no longer carry the swiftgenmutation tag")
+	}
+
+	byName := map[string][]discoveredCase{}
+	for _, c := range found {
+		byName[c.name] = append(byName[c.name], c)
+	}
+	recorded := map[string]manifestEntry{}
+	for _, e := range mutationManifest {
+		if _, dup := recorded[e.name]; dup {
+			t.Errorf("the manifest records %q twice, so one of the two records nothing", e.name)
+		}
+		recorded[e.name] = e
+	}
+
+	for _, e := range mutationManifest {
+		cases := byName[e.name]
+		if len(cases) == 0 {
+			t.Errorf("the manifest records mutation %q in %s, but no such case is in the tagged source: it was deleted or renamed", e.name, e.test)
+			continue
+		}
+		if len(cases) > 1 {
+			t.Errorf("mutation %q appears %d times in the tagged source, want exactly once: a name that is not unique cannot be gated", e.name, len(cases))
+			continue
+		}
+		c := cases[0]
+		if c.test != e.test {
+			t.Errorf("mutation %q is in %s, manifest says %s", e.name, c.test, e.test)
+		}
+		if c.gate != e.gate {
+			t.Errorf("mutation %q names gate %q, manifest says %q", e.name, c.gate, e.gate)
+		}
+		if c.nullControl != e.nullControl {
+			t.Errorf("mutation %q takes its null control from %q, manifest says %q", e.name, c.nullControl, e.nullControl)
+		}
+		if !strings.Contains(c.literals, e.anchor) {
+			t.Errorf("mutation %q does not contain its recorded anchor %q, so the manifest is describing something the case no longer rewrites", e.name, e.anchor)
+		}
+		n := 0
+		for _, other := range found {
+			if strings.Contains(other.literals, e.anchor) {
+				n++
+			}
+		}
+		if n != 1 {
+			t.Errorf("the anchor recorded for %q appears in %d cases, want exactly 1: an anchor shared by two cases identifies neither", e.name, n)
+		}
+	}
+
+	for _, c := range found {
+		if _, ok := recorded[c.name]; !ok {
+			t.Errorf("mutation %q in %s (%s) is not in the manifest: a tagged case the untagged suite does not know about is a case that can rot unnoticed", c.name, c.test, c.file)
+		}
+	}
+}
+
+// TestMutationNullControlsExist requires every function the manifest names as
+// a null control to actually contain one. A manifest that pointed at a runner
+// with no null control would record a check nobody performs.
+func TestMutationNullControlsExist(t *testing.T) {
+	sources := map[string]string{}
+	for _, path := range taggedMutationFiles(t, ".") {
+		src, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		fset := token.NewFileSet()
+		file, err := parser.ParseFile(fset, path, src, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, decl := range file.Decls {
+			fn, ok := decl.(*ast.FuncDecl)
+			if !ok || fn.Body == nil {
+				continue
+			}
+			sources[fn.Name.Name] = string(src[fset.Position(fn.Pos()).Offset:fset.Position(fn.End()).Offset])
+		}
+	}
+	seen := map[string]bool{}
+	for _, e := range mutationManifest {
+		if seen[e.nullControl] {
+			continue
+		}
+		seen[e.nullControl] = true
+		body, ok := sources[e.nullControl]
+		if !ok {
+			t.Errorf("the manifest names %q as a null control, but no such function is in the tagged source", e.nullControl)
+			continue
+		}
+		if !strings.Contains(body, "null control") {
+			t.Errorf("%q is recorded as a null control but does not perform one", e.nullControl)
+		}
+	}
+	if len(seen) == 0 {
+		t.Fatal("the manifest names no null control at all")
+	}
+}

@@ -1,4 +1,4 @@
-//go:build darwin
+//go:build darwin && swiftgenmutation
 
 package swiftgen
 
@@ -107,6 +107,30 @@ func TestG2hHandleMutationTeeth(t *testing.T) {
 			steps: []rewrite{{
 				old: "func (v *AccS1) check(lib *Handle) error {\n\tif v == nil || v.lib == nil || v.value == nil {\n\t\treturn fmt.Errorf(\"swiftfixture: AccS1: %w\", swiftcall.ErrClosed)\n\t}\n\tif lib != nil && v.lib != lib {",
 				new: "func (v *AccS1) check(lib *Handle) error {\n\tif v == nil || v.lib == nil || v.value == nil {\n\t\treturn fmt.Errorf(\"swiftfixture: AccS1: %w\", swiftcall.ErrClosed)\n\t}\n\tif false {",
+			}},
+		},
+		{
+			// The shape G2h shipped with: a value whose handle was
+			// closed first fails the call-generation check, Close
+			// returns nil, and the Swift object it still owns is
+			// never released. Restoring it must move a named
+			// tracker, not merely crash.
+			name: "class Close refused after its handle closed",
+			gate: "TestG2hCloseOrderHandleThenValue",
+			steps: []rewrite{{
+				old: "func (v *AccClass) Close() error {\n\tif v == nil || v.lib == nil || v.object == 0 {\n\t\treturn nil\n\t}\n",
+				new: "func (v *AccClass) Close() error {\n\tif err := v.check(nil); err != nil {\n\t\treturn nil\n\t}\n",
+			}},
+		},
+		{
+			// The same defect on the resilient side: the value's
+			// destroy witness is never run, so the DestroyTracker
+			// it holds never deinits.
+			name: "resilient value Close refused after its handle closed",
+			gate: "TestG2hCloseOrderHandleThenValue",
+			steps: []rewrite{{
+				old: "func (v *NonTrivialValue) Close() error {\n\tif v == nil || v.lib == nil || v.value == nil {\n\t\treturn nil\n\t}\n",
+				new: "func (v *NonTrivialValue) Close() error {\n\tif err := v.check(nil); err != nil {\n\t\treturn nil\n\t}\n",
 			}},
 		},
 	}

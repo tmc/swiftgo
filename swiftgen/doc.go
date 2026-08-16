@@ -14,4 +14,26 @@
 // the specification's section 3.2 is the reason: a wrong ABI decision returns a
 // plausible integer rather than faulting, so "it looked like a symbol" is not
 // evidence. Generate refuses to run without a [Generator.Probe].
+//
+// # Tests
+//
+// The package's mutation teeth regenerate the fixture package and run a child
+// go test over it once per case. Run serially they measure around 550 to 600
+// seconds across the hosts on record — the same order as go test's ten-minute
+// whole-binary default, near enough that which side they land on depends on the
+// machine. They are built only under the swiftgenmutation tag and run by their
+// own command with an explicit timeout so that neither they nor the ordinary
+// suite depends on host speed.
+// The release workflow requires both:
+//
+//	go test -count=1 ./...
+//	go test -count=1 -tags swiftgenmutation -timeout 60m ./swiftgen/
+//
+// The ordinary command still checks the tagged suite's topology.
+// TestMutationManifestIsTheTaggedSuite parses the tagged sources and requires
+// every mutation case on disk to be recorded, exactly once, with its target
+// gate, its null control, and its anchor. TestChildTestingTeethAreTagged scans
+// every test file in the package, tagged or not, and requires every test that
+// reaches a child go test to be tagged or to be named, with a reason, in
+// untaggedTeethAllowlist.
 package swiftgen
