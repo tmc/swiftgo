@@ -16,9 +16,11 @@ import (
 	"testing"
 )
 
-// scratchGenerated writes a freshly generated fixture package into a scratch
-// tree shaped like the repository's example/ directory, with the manifest the
-// gate reads. It returns the tree root and the package directory.
+// scratchGenerated generates a fixture package into a scratch tree shaped
+// like the repository's example/ directory. The manifest beside it is the one
+// the generator wrote, not one this test composed: that is the wiring G2m
+// added, and a hand-written manifest here would let the two shapes drift while
+// the teeth stayed green.
 func scratchGenerated(t *testing.T) (root, pkgDir string) {
 	t.Helper()
 	if fixtureLib == "" {
@@ -26,10 +28,7 @@ func scratchGenerated(t *testing.T) (root, pkgDir string) {
 	}
 	root = t.TempDir()
 	pkgDir = filepath.Join(root, "example", "swiftfixture")
-	if err := os.MkdirAll(pkgDir, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	man := genManifest{
+	args := Manifest{
 		Module:       "swiftfixture",
 		MinimumMacOS: "26.0",
 		Interface:    fixtureIface,
@@ -41,26 +40,22 @@ func scratchGenerated(t *testing.T) (root, pkgDir string) {
 		SwiftEnv: []string{"DYLD_LIBRARY_PATH=" + fixtureDir},
 	}
 	tool := buildSwiftgo(t)
-	cmd := exec.Command(tool, genArgs(man, man.Interface, pkgDir)...)
+	cmd := exec.Command(tool, genArgs(args, args.Interface, pkgDir)...)
 	cmd.Dir = ".."
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("generate scratch package: %v\n%s", err, out)
 	}
-	emitted, err := filepath.Glob(filepath.Join(pkgDir, "*"))
+	man, err := ReadManifest(pkgDir)
 	if err != nil {
-		t.Fatal(err)
-	}
-	for _, p := range emitted {
-		man.Files = append(man.Files, filepath.Base(p))
+		t.Fatalf("the generator did not leave a readable %s beside its output: %v", ManifestName, err)
 	}
 	if len(man.Files) == 0 {
 		t.Fatal("the generator emitted nothing, so this tree cannot exercise the gate")
 	}
-	writeGenManifest(t, filepath.Join(pkgDir, manifestName), man)
 	return root, pkgDir
 }
 
-func writeGenManifest(t *testing.T, path string, man genManifest) {
+func writeGenManifest(t *testing.T, path string, man Manifest) {
 	t.Helper()
 	data, err := json.MarshalIndent(man, "", "\t")
 	if err != nil {
@@ -143,14 +138,14 @@ func TestCommittedOutputDriftTeeth(t *testing.T) {
 			name: "committed file not listed in the manifest",
 			mutate: func(t *testing.T, pkgDir string) []string {
 				path := filepath.Join(pkgDir, manifestName)
-				man, err := readGenManifest(path)
+				man, err := ReadManifest(pkgDir)
 				if err != nil {
 					t.Fatal(err)
 				}
 				kept := man.Files[:0]
-				for _, name := range man.Files {
-					if name != "swiftfixture.go" {
-						kept = append(kept, name)
+				for _, f := range man.Files {
+					if f.Name != "swiftfixture.go" {
+						kept = append(kept, f)
 					}
 				}
 				man.Files = kept
@@ -175,7 +170,7 @@ func TestCommittedOutputDriftTeeth(t *testing.T) {
 			name: "manifest names an interface the generator refuses",
 			mutate: func(t *testing.T, pkgDir string) []string {
 				path := filepath.Join(pkgDir, manifestName)
-				man, err := readGenManifest(path)
+				man, err := ReadManifest(pkgDir)
 				if err != nil {
 					t.Fatal(err)
 				}

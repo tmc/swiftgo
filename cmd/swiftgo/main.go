@@ -128,6 +128,7 @@ func gen(args []string) error {
 	g := swiftgen.Generator{
 		Module:       module,
 		Library:      library,
+		Interface:    iface,
 		MinimumMacOS: *minimumMacOS,
 		Header:       f.Header,
 		Decls:        f.Decls,
@@ -150,13 +151,11 @@ func gen(args []string) error {
 	if err != nil {
 		return err
 	}
-	if err := os.MkdirAll(outdir, 0o755); err != nil {
-		return fmt.Errorf("create %s: %w", outdir, err)
-	}
-	for name, content := range res.Files {
-		if err := os.WriteFile(filepath.Join(outdir, name), content, 0o644); err != nil {
-			return fmt.Errorf("write %s: %w", name, err)
-		}
+	// One transaction: every file and the manifest describing them land
+	// together or not at all, and files a previous generation owned and
+	// this one does not are removed.
+	if err := g.Write(outdir, res); err != nil {
+		return err
 	}
 	fmt.Printf("%d accepted, %d refused\n", len(res.Accepted), len(res.Refused))
 	return nil

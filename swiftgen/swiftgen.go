@@ -44,6 +44,13 @@ type Generator struct {
 	// happens to have and call it portable.
 	MinimumMacOS string
 
+	// Interface is the path Decls were read from. Generation does not read
+	// it: it is recorded in the [Manifest], with the hash of its bytes, so
+	// that generated output says what it was produced against. [Write]
+	// requires it: output nobody can say what it came from is output nobody
+	// can regenerate or check.
+	Interface string
+
 	// Require states what Header must say. Nil means [Requirements] for
 	// Module, the target swiftgo generates for. A caller that is counting
 	// declarations rather than binding them relaxes the target fields:

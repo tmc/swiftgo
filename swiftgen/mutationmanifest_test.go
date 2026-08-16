@@ -150,6 +150,18 @@ var mutationManifest = []manifestEntry{
 	{name: "manifest names an interface the generator refuses", test: "TestCommittedOutputDriftTeeth", gate: "runDriftGate", nullControl: "TestCommittedOutputDriftTeeth",
 		anchor: "cannot be regenerated"},
 
+	// TestG2mManifestMutationTeeth (g2m_teeth_darwin_test.go). The
+	// properties are properties of writing a directory, so these mutate a
+	// scratch copy of this package rather than generated output.
+	{name: "the commit journal is never written", test: "TestG2mManifestMutationTeeth", gate: "TestG2mCommitInterruptionIsRefusedNotInherited", nullControl: "TestG2mManifestMutationTeeth",
+		anchor: "_, _ = journalPath, journal"},
+	{name: "owned file names are not checked", test: "TestG2mManifestMutationTeeth", gate: "TestG2mOwnedNamesCannotLeaveTheOutputDirectory", nullControl: "TestG2mManifestMutationTeeth",
+		anchor: "if err := checkOwnedName(f.Name); err != nil {"},
+	{name: "the manifest is written without being validated", test: "TestG2mManifestMutationTeeth", gate: "TestG2mWriteNeverEmitsADocumentItsReaderRefuses", nullControl: "TestG2mManifestMutationTeeth",
+		anchor: "refusing to write a %s that cannot be read back: %w"},
+	{name: "an unreadable previous manifest is fatal", test: "TestG2mManifestMutationTeeth", gate: "TestG2mWriteNeverEmitsADocumentItsReaderRefuses", nullControl: "TestG2mManifestMutationTeeth",
+		anchor: "fmt.Fprintf(warn, \"swiftgen: ignoring unreadable %s: %v"},
+
 	// TestC2cCallbackMutationTeeth (c2c_teeth_darwin_test.go)
 	{name: "escaping callback revoked when the installing call returns", test: "TestC2cCallbackMutationTeeth", gate: "TestC2cCallbackSurvivesTheInstallingCall", nullControl: "runGateTeeth",
 		anchor: "\tdefer a.Close()\n\tif err := lib.check(); err != nil {"},
