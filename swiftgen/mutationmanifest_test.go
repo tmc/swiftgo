@@ -255,6 +255,20 @@ var mutationManifest = []manifestEntry{
 		anchor: "var planG1mxPairSumPair"},
 	{name: "vector result read from the low half only", test: "TestB2vVectorMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
 		anchor: "panic(fmt.Sprintf(\"swiftfixture: G1mxScaleVector: %v\", err))"},
+
+	// TestT1aGenericMutationTeeth (t1a_teeth_darwin_test.go). T1a is a parse
+	// and a classification, so these mutate a scratch copy of the
+	// swiftinterface package rather than generated output.
+	{name: "requirement refusal falls back to the generic message", test: "TestT1aGenericMutationTeeth", gate: "TestT1aEveryRequirementKindHasItsOwnRefusal", nullControl: "TestT1aGenericMutationTeeth",
+		anchor: "_ = unhonouredRequirement"},
+	{name: "two requirement kinds share one message", test: "TestT1aGenericMutationTeeth", gate: "TestT1aEveryRequirementKindHasItsOwnRefusal", nullControl: "TestT1aGenericMutationTeeth",
+		anchor: "; no substitution map is formed"},
+	{name: "where clause read out of an attribute", test: "TestT1aGenericMutationTeeth", gate: "TestT1aAttributeWhereIsNotARequirement", nullControl: "TestT1aGenericMutationTeeth",
+		anchor: "i := strings.Index(line, \" where \")"},
+	{name: "superclass constraint left read as a conformance", test: "TestT1aGenericMutationTeeth", gate: "TestT1aEveryRequirementKindHasItsOwnRefusal", nullControl: "TestT1aGenericMutationTeeth",
+		anchor: "if r.Kind == RequirementSuperclass && classes[r.Object] {"},
+	{name: "metatype spelling recorded as a dependent member", test: "TestT1aGenericMutationTeeth", gate: "TestT1aGenericSignatureParse", nullControl: "TestT1aGenericMutationTeeth",
+		anchor: "parts[n-1] == \"Metatype\""},
 }
 
 // untaggedTeethAllowlist names the untagged tests that reach the child

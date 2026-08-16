@@ -46,8 +46,17 @@ const (
 	// @inlinable keeps its ordinary ABI entry point and
 	// @_alwaysEmitIntoClient does not, so the one reason cannot cover
 	// both. See Inlinable linkage, sections 1 and 6.
-	VerdictEmitIntoClient   Verdict = "emit-into-client"
-	VerdictGeneric          Verdict = "generic"
+	VerdictEmitIntoClient Verdict = "emit-into-client"
+	// VerdictGeneric is an unconstrained generic signature: the declaration
+	// abstracts over a type and states no requirement about it, so what is
+	// missing is the metadata for the parameter.
+	VerdictGeneric Verdict = "generic"
+	// VerdictGenericRuntime is a generic signature that states a
+	// requirement. It is separate from VerdictGeneric because the unblock
+	// path is: satisfying a requirement means building the substitution the
+	// caller stands for and handing the callee what the requirement
+	// promises — a witness table, a layout, a class — none of which is
+	// acquired. [Decl.Reason] names which kind stopped the caller.
 	VerdictGenericRuntime   Verdict = "generic-runtime"
 	VerdictAsync            Verdict = "async"
 	VerdictActorIsolated    Verdict = "actor-isolated"
@@ -173,9 +182,43 @@ type Decl struct {
 	// The order is the ABI order: measured by disassembling a fixture, a
 	// no-payload enum travels as its declaration index, not as its raw
 	// value, so a reordering here is a different ABI.
-	Cases   []string
-	Verdict Verdict
-	Reason  string
+	Cases []string
+	// GenericParams are the type parameters in scope for the declaration:
+	// the ones enclosing declarations declare, outermost first, then the
+	// ones the declaration itself declares. Each carries the depth and index
+	// its list gives it. See generic.go.
+	GenericParams []GenericParam
+	// GenericParamsUnread records that the declaration carries a generic
+	// parameter list this parser did not enumerate. It is the difference
+	// between "declares no type parameters" and "its type parameters were
+	// not read", which an empty GenericParams cannot say. A parameter pack,
+	// "<each T>", leaves it set, and so does a name that is itself an angle
+	// bracket, as the operator "<" is.
+	GenericParamsUnread bool
+	// GenericContextUnread records that an enclosing declaration contributes
+	// type parameters this parser cannot see, so the depths in GenericParams
+	// are the readable ones rather than Swift's. An extension of a generic
+	// type does not spell its parameters: "extension A.Box : A.P where T :
+	// A.Q" names T without saying which parameter of Box it is.
+	GenericContextUnread bool
+	// GenericRequirements are the requirements the declaration's own generic
+	// signature states, in the order the interface spells them: the
+	// constraints inside its parameter list first, then its where clause.
+	GenericRequirements []Requirement
+	// ExtensionRequirements are the requirements the enclosing extension's
+	// header states. They constrain the member without being part of its own
+	// signature, and are retained rather than classified: a member of an
+	// extension is already refused for its scope.
+	ExtensionRequirements []Requirement
+	// Substitutions are the generic arguments applied at each use site in the
+	// declaration's parameters and results, in that order.
+	Substitutions []Substitution
+	// DependentMembers are the types written as members of a type parameter
+	// anywhere in the declaration — its requirements, its parameters and its
+	// results — each recorded once, in that order.
+	DependentMembers []DependentMember
+	Verdict          Verdict
+	Reason           string
 }
 
 // accessorKeywords are the accessor spellings a .swiftinterface prints. A line
@@ -291,12 +334,18 @@ func Parse(r io.Reader, module string) (*File, error) {
 		// declaration belongs to the scope it opens inside of, not to the
 		// one its own trailing brace opens.
 		scope, scopeName, parentKind, parentFrozen, parentFinal, parentGeneric, parentHasInheritance := tr.scope()
+		// The type parameters an enclosing declaration contributes are
+		// read at the same point and for the same reason: a declaration
+		// inherits the context it stands inside, not the one its own
+		// trailing brace opens.
+		inherited, ownDepth, contextUnread := tr.genericContext()
 		skip := tr.comment > 0 || tr.strDelim != ""
 		firstBrace := tr.advance(line)
 		// A line that made the tracker give up is a line the tracker did
 		// not read, so what it declares is not knowably at any scope.
 		if tr.lost {
 			scope, scopeName, parentKind, parentFrozen, parentFinal, parentGeneric, parentHasInheritance = ScopeUnknown, "", "", false, false, false, false
+			inherited, ownDepth, contextUnread = nil, 0, true
 		}
 		ext := tr.extensionFacts()
 		if !skip && header.readHeaderLine(line) {
@@ -396,6 +445,7 @@ func Parse(r io.Reader, module string) (*File, error) {
 		// parser this tracker refuses to become, so the scope is unread.
 		if firstBrace != -1 && declAt > firstBrace {
 			scope, scopeName = ScopeUnknown, ""
+			inherited, ownDepth, contextUnread = nil, 0, true
 		}
 
 		d := Decl{
@@ -422,6 +472,7 @@ func Parse(r io.Reader, module string) (*File, error) {
 			d.ExtensionWhere = ext.extWhere
 			d.ExtensionGeneric = ext.extGeneric
 			d.ExtensionNested = len(tr.stack) > 1
+			d.ExtensionRequirements = ext.extRequirements
 		}
 
 		// keywordIndex rather than Contains, so that "nonmutating set"
@@ -440,6 +491,11 @@ func Parse(r io.Reader, module string) (*File, error) {
 		d.IsMutating = keywordIndex(line, "mutating ") != -1
 		d.IsThrows = keywordIndex(line, "throws") != -1 || keywordIndex(line, "rethrows") != -1
 
+		// declSpelling is the text a declaration's own generic parameter
+		// list stands in: after the name for a func or a nominal, and
+		// between the keyword and the parameter list for an initializer,
+		// which spells the list with no name in front of it.
+		declSpelling := ""
 		if kind == KindFunc {
 			// The parameter list opens at the first parenthesis after the
 			// declaration's own name, not at the first one on the line: an
@@ -452,6 +508,7 @@ func Parse(r io.Reader, module string) (*File, error) {
 				if parenIdx := strings.Index(line[after:], "("); parenIdx != -1 {
 					start := after + parenIdx
 					d.Name = strings.TrimSpace(line[after:start])
+					declSpelling = d.Name
 					if end := matchParen(line, start); end != -1 {
 						d.Params = parseParams(line[start+1 : end])
 						d.Results = parseResult(line[end+1:])
@@ -464,6 +521,7 @@ func Parse(r io.Reader, module string) (*File, error) {
 				after := idx + len("init")
 				if parenIdx := strings.Index(line[after:], "("); parenIdx != -1 {
 					start := after + parenIdx
+					declSpelling = strings.TrimSpace(line[after:start])
 					if end := matchParen(line, start); end != -1 {
 						d.Params = parseParams(line[start+1 : end])
 						d.Results = []string{}
@@ -503,6 +561,7 @@ func Parse(r io.Reader, module string) (*File, error) {
 						d.Name = d.Name[:colonIdx]
 					}
 				}
+				declSpelling = nominalHead(rest)
 			}
 		}
 		for i := range d.Params {
@@ -517,6 +576,14 @@ func Parse(r io.Reader, module string) (*File, error) {
 		// Angle brackets anywhere on the line would also match a
 		// concrete generic type in a parameter, such as SIMD4<Float>,
 		// and hide the real reason such a declaration is refused.
+		//
+		// What marks a declaration generic is unchanged by reading its
+		// signature. A name carrying an angle bracket names no symbol
+		// swiftmangle produces, whether the brackets hold a parameter
+		// list or an operator, so it is still truncated here and still
+		// marked: which declarations are refused is a separate question
+		// from which facts are read about them, and moving both at once
+		// would reclassify declarations no measurement covers.
 		if kind == KindFunc {
 			if i := strings.Index(d.Name, "<"); i != -1 {
 				d.Attributes = append(d.Attributes, "generic_sig")
@@ -528,6 +595,48 @@ func Parse(r io.Reader, module string) (*File, error) {
 
 		if strings.Contains(line, "async") {
 			d.Attributes = append(d.Attributes, "async_sig")
+		}
+
+		// The declaration's own generic signature: the type parameters it
+		// declares, the constraints inside that list, and the where clause
+		// at the end of the line. A var declares no type parameters, so it
+		// states no signature: "public var xs: Swift.Array<Swift.Int>"
+		// applies generic arguments and declares nothing.
+		list := parseGenericList(declSpelling)
+		d.GenericParamsUnread = list.has && !list.read
+		d.GenericContextUnread = contextUnread
+		d.GenericParams = inherited
+		for i, name := range list.params {
+			d.GenericParams = append(d.GenericParams, GenericParam{Name: name, Depth: ownDepth, Index: i})
+		}
+		d.GenericRequirements = list.reqs
+		if clause := whereClause(line); clause != "" {
+			d.GenericRequirements = append(d.GenericRequirements, parseRequirements(clause)...)
+		}
+
+		// The use sites: what the signature abstracts over, applied. A
+		// dependent member is one only when its root is a parameter in
+		// scope, so the requirements and the types are read against the
+		// parameters read above.
+		inScope := make(map[string]bool, len(d.GenericParams))
+		for _, g := range d.GenericParams {
+			inScope[g.Name] = true
+		}
+		for i, p := range d.Params {
+			d.Substitutions = append(d.Substitutions, substitutionsOf(SubstitutionParam, i, p.Type)...)
+		}
+		for i, r := range d.Results {
+			d.Substitutions = append(d.Substitutions, substitutionsOf(SubstitutionResult, i, r)...)
+		}
+		for _, r := range d.GenericRequirements {
+			d.DependentMembers = appendDependentMembers(d.DependentMembers, r.Subject, inScope)
+			d.DependentMembers = appendDependentMembers(d.DependentMembers, r.Object, inScope)
+		}
+		for _, p := range d.Params {
+			d.DependentMembers = appendDependentMembers(d.DependentMembers, p.Type, inScope)
+		}
+		for _, r := range d.Results {
+			d.DependentMembers = appendDependentMembers(d.DependentMembers, r, inScope)
 		}
 
 		decls = append(decls, d)
@@ -548,6 +657,7 @@ func Parse(r io.Reader, module string) (*File, error) {
 		return nil, err
 	}
 	ResolveExtensionProvenance(decls, module)
+	resolveSuperclassRequirements(decls, module)
 	return &File{Header: header, Decls: decls}, nil
 }
 
@@ -662,6 +772,12 @@ type scopeFrame struct {
 	extConformance bool
 	extWhere       bool
 	extGeneric     bool
+	// genericParams are the type parameters the frame's own declaration
+	// spells, in order. An extension spells none even when its target is
+	// generic: it names them only in extRequirements below.
+	genericParams []string
+	// extRequirements are the requirements an extension header states.
+	extRequirements []Requirement
 }
 
 func (t *scopeTracker) extensionFacts() scopeFrame {
@@ -716,6 +832,37 @@ func (t *scopeTracker) scope() (ScopeKind, string, DeclKind, bool, bool, bool, b
 		return f.kind, f.name, f.declKind, f.frozen, f.final, f.generic, f.inheritance
 	}
 	return ScopeTopLevel, "", "", false, false, false, false
+}
+
+// genericContext reports the type parameters the enclosing declarations
+// declare, outermost first, the depth a declaration's own parameters take, and
+// whether an enclosing declaration contributes parameters that were not read.
+//
+// An extension of a generic type does not spell its parameters: it constrains
+// them by name in a where clause, or applies arguments to its target, and
+// either way the arity is not on the header line. Such a frame therefore
+// contributes no parameters and leaves the context unread, which makes the
+// depth reported here a lower bound rather than Swift's depth.
+func (t *scopeTracker) genericContext() ([]GenericParam, int, bool) {
+	if t.lost {
+		return nil, 0, true
+	}
+	var out []GenericParam
+	depth, unread := 0, false
+	for _, f := range t.stack {
+		if f.kind == ScopeExtension && (f.extWhere || f.extGeneric) {
+			unread = true
+			continue
+		}
+		if len(f.genericParams) == 0 {
+			continue
+		}
+		for i, name := range f.genericParams {
+			out = append(out, GenericParam{Name: name, Depth: depth, Index: i, Inherited: true})
+		}
+		depth++
+	}
+	return out, depth, unread
 }
 
 // advance consumes one line, updating the nesting. It returns the index of the
@@ -870,6 +1017,9 @@ func headerFrame(line string) scopeFrame {
 				frame.extWhere = strings.Contains(rest, " where ")
 				frame.extConformance = strings.Contains(rest, " : ")
 				frame.extGeneric = strings.Contains(rest, "<") || strings.Contains(rest, ">")
+				if clause := whereClause(rest); clause != "" {
+					frame.extRequirements = parseRequirements(clause)
+				}
 				if j := strings.Index(rest, " where "); j >= 0 {
 					rest = strings.TrimSpace(rest[:j])
 				}
@@ -896,6 +1046,10 @@ func headerFrame(line string) scopeFrame {
 				rest := strings.TrimSpace(line[i+len(kw.word):])
 				frame.generic = strings.Contains(rest, "<") && strings.Contains(rest, ">")
 				frame.inheritance = strings.Contains(rest, ":")
+				// The nominal's own type parameters, which its members
+				// inherit. headerName has already cut the name at the
+				// first '<', so the list is read off the head of rest.
+				frame.genericParams = parseGenericList(nominalHead(rest)).params
 			}
 		}
 	}
@@ -1060,6 +1214,23 @@ func Classify(d *Decl, handle uintptr) {
 			return
 		}
 		if attr == "generic_sig" {
+			// A requirement is refused by its kind, because the kinds
+			// have separate unblock paths and a caller told only
+			// "generic signature" cannot tell which one stopped it.
+			// The check sits exactly where the unconstrained answer
+			// sits: a refusal placed above @inlinable or
+			// @_alwaysEmitIntoClient would be reached first by a
+			// declaration that carries both, and those two decide the
+			// answer for a reason that is about linkage rather than
+			// about the signature.
+			if r, ok := unhonouredRequirement(d); ok {
+				d.Verdict = VerdictGenericRuntime
+				d.Reason = requirementReason(r)
+				return
+			}
+			// An unconstrained signature states no requirement, so
+			// there is no kind to name: what is missing is the
+			// metadata for the parameter itself.
 			d.Verdict = VerdictGeneric
 			d.Reason = "generic signature"
 			return
