@@ -163,6 +163,86 @@ mangling module is taken from the parsed file — is widened: it must go red for
 a **non-extension subject as well as an extension one**. Left as written, the
 gate passes while 44% of the SDK's instances stay unhandled.
 
+### The override belongs to the block, and it removes rather than retargets
+
+`[PROVED]` This is the sharpest constraint in E1 and it invalidates the obvious
+implementation. `CoreAIDelegates.swiftinterface` has **four** blocks extending
+the same type, and only one carries the attribute:
+
+    grep -n 'extension CoreAIRuntime::AIModel\|@_originallyDefinedIn' \
+      CoreAIDelegates.swiftinterface
+    # 15:extension CoreAIRuntime::AIModel {
+    # 22:extension CoreAIRuntime::AIModel {
+    # 108:extension CoreAIRuntime::AIModel {
+    # 114-118:@_originallyDefinedIn(module: "CoreAIRuntime", <5 platforms>)
+    # 119:extension CoreAIRuntime::AIModel {
+
+`[PROVED]` Both manglings ship side by side in the same tbd document
+(`CoreAIDelegates.tbd`, own-document install-name, 341 symbols):
+
+    non-ODI  _$s13CoreAIRuntime7AIModelV0A11AIDelegatesE10contentsOf7options...
+    ODI      _$s13CoreAIRuntime7AIModelV12loadFunction5namedAA09InferenceE0VSgSS_tKF
+
+Read those two against each other. The non-ODI form carries an
+extension-context component `0A11AIDelegatesE` — a substitution for `CoreAI`,
+then `11AIDelegates`, then the `E` marker — after the extended type. The ODI
+form has **no extension marker at all**: it mangles exactly as though the member
+were declared inline in CoreAIRuntime.
+
+`[INFERRED]` So `@_originallyDefinedIn` does not swap a module string, it
+*removes the extension-context component*. The natural implementation —
+substitute the original module into the extension marker — emits
+
+    _$s13CoreAIRuntime7AIModelV0A13CoreAIRuntimeE12loadFunction...
+
+which does not exist and resolves to `0x0`. The override is a property of **the
+block**, not of the (file, extended type) pair; resolving it by either gets one
+half of `AIModel` wrong in one direction and the other half wrong in the other.
+
+`[PROVED]` A consequence for gate design, raised by `8737DC77`: an assertion of
+the form "the mangling module is not taken from the parsed file" **passes on the
+non-ODI symbols too**, because those also name CoreAIRuntime as the extended
+type. That assertion alone is therefore not a gate for this defect. The
+falsifiable form is: two declarations on the same extended type in the same file
+must emit *different mangling shapes*. E1 carries this as its own tooth, plus a
+second for the retarget-instead-of-remove mutant.
+
+### The shipped symbol set is a third axis, and the interface cannot see it
+
+`[PROVED]` `CoreAICache` ships 44 symbols and **every one of them mangles as
+`CoreAI`**, not `CoreAICache`. Its interface is the 9-line umbrella, so there is
+no `@_originallyDefinedIn` line anywhere in the interface closure to warn a
+parser. An interface-driven pipeline is simply silent about all 44:
+
+    # own-document symbols only, split on '--- !tapi-tbd', install-name matched
+    CoreAICache  44 symbols   module prefixes: {'CoreAI': 44}
+    CoreAI        0 symbols   (pure re-export)
+
+`[PROVED]` `CoreAI.framework`'s own tbd document exports zero symbols. A cold
+`dlopen` of `CoreAI.framework` followed by `dlsym` of an `AIModel` symbol will
+fail. The §2 result that `loadFunction` resolves to `0x2c3c27c54` was measured
+in a process with the closure already loaded and did **not** exercise this.
+
+`[INFERRED]` Declaring module, mangling module and **shipping library** are
+three independent axes, none derivable from the other two: `loadFunction` is
+declared in CoreAIDelegates, mangles as CoreAIRuntime, and ships in
+CoreAIDelegates. A binder must carry all three.
+
+`[READ]` Per `8737DC77`, the union across the seven own-documents is **2,918**
+shipped symbols against the ~300 interface declarations, roughly 10:1 —
+CoreAIRuntime 1659, CoreAICompiler 353, CoreAIDelegates 341, CoreAIAsset 285,
+CoreAICommon 236, CoreAICache 44, CoreAI 0. `[PROVED]` The CoreAIDelegates 341
+and CoreAICache 44 figures reproduce here. F0 must carry two named rows and
+never blend them: interface-closure ~300 is what swiftgo must model,
+shipped-symbol-set 2,918 is what it can be silently wrong about.
+
+`[READ]` A counting trap, disclosed by `8737DC77` against their own first pass:
+these tbds are multi-document YAML with the re-export closure inlined, so a
+whole-file regex sums the closure and inflates umbrellas roughly tenfold —
+CoreAI then reads as the largest module in the stack while exporting nothing.
+Split on `--- !tapi-tbd` and keep only the document whose install-name matches.
+`[PROVED]` The measurements in this section apply that split.
+
 ## 3. The compiler is not closed
 
 `[READ]` From `8737DC77`, who retired this risk from the design document after
@@ -188,6 +268,12 @@ No CoreAI function has been called. Resolving `loadFunction` to `0x2c3c27c54`
 is symbol resolution, not a call: it proves the address exists, not that the
 engine can build the frame, pass the hidden arguments, or unwind the `KF`
 throw. The gate remains one real `InferenceFunction` returned on H27.
+
+That resolution is also weaker than it looked. It ran in a process with the
+re-export closure already loaded, so it did not exercise the shipping-library
+axis at all — see §2. A cold `dlopen` of `CoreAI.framework` alone would have
+failed, because that document exports nothing. The first-call gate must
+therefore name the library it opens.
 
 `[PROVED]` Swift 6.4 classifies at least one fixture differently from 6.3.3
 (`swiftfixture.T1cxBox`, `count = 0, want 3`). This is a lead, not a diagnosis.
