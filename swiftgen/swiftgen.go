@@ -129,8 +129,22 @@ type Binding struct {
 	// Labels are the Swift argument labels, parallel to Params. An empty
 	// string is the wildcard label.
 	Labels []string
-	// Result is the Go result type. It is never empty: a Void result is
-	// refused, because there would be nothing to compare against Swift.
+	// InOut marks the parameters the callee writes through, parallel to
+	// Params. An inout parameter's Go type is a pointer to the pointee's Go
+	// type, and the generated binding copies the value into pinned storage,
+	// hands the callee that storage's address, and copies it back once
+	// after the call.
+	InOut []bool
+	// Throws is the declaration's own untyped throws effect. A throwing
+	// binding's plan zeroes and reads x21, and the generated function turns
+	// a non-zero one into its error return after releasing the box exactly
+	// once.
+	Throws bool
+	// Result is the Go result type. It is empty only when the declaration
+	// returns Void AND the call has something else to compare against
+	// Swift: whether a throwing call threw, or what an inout call wrote
+	// back. A Void non-throwing call with no inout parameter is refused,
+	// because its only evidence would be that it did not crash.
 	Result string
 	// ParamShapes and ResultShape are the ABI shapes of the parameters and
 	// the result; they drive placement, packing and rendering.
@@ -581,8 +595,20 @@ func (g *Generator) Generate() (*Result, error) {
 // runtime handle: a receiver wrapper needs one to copy and destroy a value, and
 // a conformance query needs one to ask for a witness table.
 func packageUsesRuntime(res *Result) bool {
-	return len(res.Receivers) > 0 || len(res.Witnesses) > 0 || packageUsesExistential(res) ||
+	// A throwing binding needs one too: the error box arrives at +1 and
+	// swift_errorRelease is the runtime's, not the module's.
+	return packageUsesThrows(res) || len(res.Receivers) > 0 || len(res.Witnesses) > 0 || packageUsesExistential(res) ||
 		packageUsesOpaque(res)
+}
+
+// packageUsesThrows reports whether any binding reads the error register.
+func packageUsesThrows(res *Result) bool {
+	for _, bind := range res.Bound {
+		if bind.Throws {
+			return true
+		}
+	}
+	return false
 }
 
 func packageUsesFloat(res *Result) bool {
@@ -815,6 +841,22 @@ func receiverRefusal(d *swiftinterface.Decl) string {
 	if d.Kind == swiftinterface.KindInit {
 		return "initializer is ambiguous or unsupported"
 	}
+	if d.Kind == swiftinterface.KindFunc && d.IsThrows {
+		// B4 lifted the classifier's blanket throws refusal, so a
+		// throwing method now reaches VerdictDirect and lands on
+		// addReceiverMember's filter, which appends nothing and says
+		// nothing. Without this line the reason composed here would be
+		// "ambiguous or unsupported", which names neither the fact nor
+		// the missing measurement.
+		return "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second"
+	}
+	if d.Kind == swiftinterface.KindFunc {
+		for _, p := range d.Params {
+			if p.InOut {
+				return "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage"
+			}
+		}
+	}
 	return "receiver method is ambiguous or unsupported"
 }
 
@@ -899,9 +941,20 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 	params := make([]string, len(d.Params))
 	goParams := make([]string, len(d.Params))
 	paramShapes := make([]shape, len(d.Params))
+	inOut := make([]bool, len(d.Params))
+	anyInOut := false
 	for i, p := range d.Params {
 		labels[i] = p.Label
 		params[i] = p.Type
+		if p.InOut {
+			// The modifier is a parameter convention and belongs on
+			// the spelling the mangler reads, the way @escaping
+			// does: the symbol carries z after the parameter's own
+			// type, and a symbol assembled without it names a
+			// declaration that does not exist.
+			inOut[i], anyInOut = true, true
+			params[i] = "inout " + p.Type
+		}
 		if p.Escaping {
 			// The escape kind is part of the mangled type: swiftc
 			// writes an escaping thick function c and a nonescaping
@@ -923,6 +976,17 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 		}
 		paramShapes[i] = s
 		goParams[i] = s.goType
+		if p.InOut {
+			// swiftinterface admits only a whole-word integer
+			// pointee, so this is the second guard rather than the
+			// first; it stands because the two packages answer
+			// separately and a shape that reached here unadmitted
+			// would be bound as a pointer to the wrong thing.
+			if s.kind != shapeScalar || s.words != 1 || s.file != swiftcall.KindInt || s.width != 8 {
+				return Binding{}, fmt.Sprintf("parameter %d is inout of %s, whose storage is not one whole integer word", i, p.Type)
+			}
+			goParams[i] = "*" + s.goType
+		}
 	}
 	// A value of protocol type has to come from somewhere. The container
 	// carries the payload's metadata and its witness table, and nothing on
@@ -952,7 +1016,19 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 		// Swift, and this package binds nothing it cannot verify: an
 		// emitted call whose only evidence is that it did not crash is
 		// the specification's section 3.2 hazard with extra steps.
-		return Binding{}, "returns Void; there is no result to compare against Swift"
+		//
+		// Two Void shapes do have something to compare. A throwing call
+		// answers threw or did not throw, and that answer lives in x21
+		// and nowhere else — measured, the success path of a
+		// Void-returning throwing function never writes x0 at all, so
+		// x0 is the incoming argument and reading it would look right
+		// by accident. An inout call answers with what the callee wrote
+		// through the address. Either one is a value Swift can be asked
+		// for and Go can be checked against; neither is "it did not
+		// crash".
+		if !d.IsThrows && !anyInOut {
+			return Binding{}, "returns Void; there is no result to compare against Swift"
+		}
 	case 1:
 		result = d.Results[0]
 		shapeFn := g.shapeOf
@@ -1022,11 +1098,16 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 		return Binding{}, "@_originallyDefinedIn names more than one module; which one the symbol uses was not read"
 	}
 	sym, err := swiftmangle.MangleFunc(swiftmangle.Func{
-		Module:    module,
-		Name:      d.Name,
-		Params:    params,
-		Labels:    labels,
-		Result:    result,
+		Module: module,
+		Name:   d.Name,
+		Params: params,
+		Labels: labels,
+		Result: result,
+		// K closes the function signature. Measured on the fixture:
+		// swifterrorxVoid(_ code: Int) throws is
+		// $s12swiftfixture15swifterrorxVoidyySiKF, and the same symbol
+		// without the K resolves to nothing.
+		Throws:    d.IsThrows,
 		TypeKinds: g.typeKinds(append(append([]string{}, params...), d.Results...)),
 	})
 	if err != nil {
@@ -1048,9 +1129,30 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 	alloc := &alloc{}
 	plan.Args = make([]swiftcall.ArgSpec, len(paramShapes))
 	for i, s := range paramShapes {
+		if inOut[i] {
+			// Measured under controlled variation: an inout
+			// parameter occupies one integer register whatever the
+			// pointee's own lowering would be, in the slot an
+			// ordinary word-sized scalar would take. mixed(Int,
+			// inout S2, Int, inout Int) is x0=a, x1=&b, x2=c,
+			// x3=&d, where S2 by value would have taken two.
+			plan.Args[i] = alloc.placeInOut()
+			continue
+		}
 		plan.Args[i] = alloc.place(s)
 	}
+	// x21 is read only where the callee's convention puts an error there.
+	plan.Throws = d.IsThrows
 	plan.Result = planResultShape(resultShape)
+	if len(d.Results) == 0 {
+		// Void. The shape of a declaration with no result is the zero
+		// shape, which planResultShape reads as one integer register,
+		// and a plan that named x0 as a result would say the callee
+		// returns something. Measured, the success path of a
+		// Void-returning throwing function never writes x0 at all: what
+		// is in it is the incoming argument.
+		plan.Result = swiftcall.ResultSpec{Kind: swiftcall.ResultNone}
+	}
 	if plan.Result.Kind == swiftcall.ResultNone &&
 		(resultShape.kind == shapeStruct || resultShape.kind == shapeExistential ||
 			resultShape.kind == shapeOpaque) {
@@ -1073,6 +1175,8 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 		Symbol:      sym,
 		Params:      goParams,
 		Labels:      labels,
+		InOut:       inOut,
+		Throws:      d.IsThrows,
 		Result:      goResult,
 		ParamShapes: paramShapes,
 		ResultShape: resultShape,
@@ -2326,6 +2430,21 @@ func (g *Generator) emitHandle(b *bytes.Buffer, pkg string, res *Result) {
 		fmt.Fprintf(b, "\t\treturn nil, fmt.Errorf(%q, err)\n", pkg+": open Swift runtime: %w")
 		b.WriteString("\t}\n")
 	}
+	if packageUsesThrows(res) {
+		// swift_errorRelease is an optional symbol of the runtime
+		// binding, and swiftruntime.ErrorRelease returns silently when
+		// it is absent. For a package with a throwing binding that
+		// silence would be a leaked error box on every thrown call,
+		// with nothing to read: the release this package's contract
+		// rests on would simply not happen. It is required here, at
+		// open, where a missing symbol is still an error a caller can
+		// see.
+		b.WriteString("\tfor _, sym := range lib.runtime.Missing() {\n")
+		b.WriteString("\t\tif sym == \"swift_errorRelease\" {\n")
+		fmt.Fprintf(b, "\t\t\treturn nil, fmt.Errorf(%q)\n",
+			pkg+": open Swift runtime: swift_errorRelease is not exported, so a thrown error's box could not be released")
+		b.WriteString("\t\t}\n\t}\n")
+	}
 	// A protocol descriptor is a symbol and resolves here. The witness
 	// table is not: a conditional conformance emits no table, so the
 	// descriptor is as far as generation time reaches and the table is
@@ -2452,6 +2571,13 @@ func emitPlan(b *bytes.Buffer, name string, p swiftcall.Plan) {
 			if a.Count > 1 {
 				fmt.Fprintf(b, ", Count: %d", a.Count)
 			}
+			if a.InOut {
+				// The word in this register is an address the
+				// callee writes through, not a value. Dropping
+				// it here would leave a plan that validates and
+				// executes and is a different call.
+				b.WriteString(", InOut: true")
+			}
 			b.WriteString("},\n")
 		}
 		b.WriteString("\t},\n")
@@ -2476,6 +2602,11 @@ func emitPlan(b *bytes.Buffer, name string, p swiftcall.Plan) {
 			fmt.Fprintf(b, ", Count: %d", p.Result.Count)
 		}
 		b.WriteString("},\n")
+	}
+	if p.Throws {
+		// x21 is read only where the plan says the callee's convention
+		// puts an error there.
+		b.WriteString("\tThrows: true,\n")
 	}
 	b.WriteString("}\n\n")
 }
@@ -2936,7 +3067,9 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 	if packageUsesHashed(&Result{Bound: bound}) {
 		b.WriteString("\t\"github.com/tmc/swiftgo/swifthashed\"\n")
 	}
-	if len(receivers) > 0 {
+	if len(receivers) > 0 || packageUsesThrows(&Result{Bound: bound}) {
+		// A throwing row tells a Swift throw from a handle failure by
+		// the concrete error type, which is the runtime's.
 		b.WriteString("\t\"github.com/tmc/swiftgo/swiftruntime\"\n")
 	}
 	if packageUsesString(&Result{Bound: bound}) {
@@ -3002,6 +3135,9 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			}
 			swiftArgs, goArgs := sampleArgs(bind, row)
 			swiftExpr := bind.SwiftName + "(" + swiftArgs + ")"
+			if bindingIsEffect(bind) {
+				swiftExpr = effectSwiftExpr(bind, row)
+			}
 			if bind.ResultShape.kind == shapeOpaque {
 				// An opaque value has no printed form either,
 				// and its identity is the whole question: Go
@@ -3056,6 +3192,8 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			emitOpaqueVerifyHelper(&b, bind)
 		case bindingUsesExistential(bind):
 			emitExistentialVerifyHelper(&b, bind)
+		case bindingIsEffect(bind):
+			emitEffectVerifyHelper(&b, bind)
 		case bindingHasResilientParam(bind):
 			emitVerifyHelper(&b, bind)
 		default:
@@ -3265,6 +3403,19 @@ func sampleArgs(bind Binding, row int) (swift, goCall string) {
 			continue
 		}
 		lit, goLit := sampleShape(s, row, i)
+		if bind.Throws && s.kind == shapeScalar && s.goType != "bool" {
+			// sampleInt is negative in row 1 and the same positive
+			// value in every other row, which for a throwing
+			// declaration means whichever branch its predicate takes
+			// on a positive argument is the only branch five of the
+			// six rows exercise, and a zero — the argument
+			// swifterrorxNative succeeds on — is never tried at all.
+			// A differential that only ever saw the thrown path
+			// would agree with Swift about the error and never once
+			// compare a returned value.
+			v := strconv.Itoa(throwSampleInt(row, i))
+			lit, goLit = v, v
+		}
 		gc = append(gc, goLit)
 		if s.variadic && lit == "" {
 			// A variadic passed no elements is written by leaving
@@ -3282,6 +3433,102 @@ func sampleArgs(bind Binding, row int) (swift, goCall string) {
 		}
 	}
 	return strings.Join(sw, ", "), strings.Join(gc, ", ")
+}
+
+// throwSampleInt is the integer argument a throwing declaration is compared on
+// at parameter position i in row r.
+//
+// The schedule is chosen so that both branches of every throwing predicate in
+// the fixture are taken. Zero is included because swifterrorxNative throws on
+// any non-zero code and succeeds only there; the negatives are included
+// because swifterrorxVoid and swifterrorxBoxed throw on a negative code and
+// succeed on zero and above. Which branch a given declaration takes is not
+// this function's business — Swift's own answer is the expectation — but a
+// schedule that never crossed a predicate would compare one branch six times.
+func throwSampleInt(r, i int) int {
+	schedule := [...]int{0, -1, 3, -7, 11, -13}
+	v := schedule[r%len(schedule)]
+	if v == 0 {
+		return 0
+	}
+	// The position shifts the magnitude so that two arguments delivered to
+	// the wrong registers are different numbers, without crossing zero.
+	if v < 0 {
+		return v - i
+	}
+	return v + i
+}
+
+// effectSwiftExpr renders the Swift side of a differential row for a binding
+// whose answer is an effect: whether it threw, and what it wrote back through
+// an inout address.
+//
+// It is a closure expression rather than a call because both facts need
+// statements. An inout argument needs a var to take the address of, and a
+// throw needs a do/catch — and the rendered string is the whole point of the
+// comparison: Swift decides what "ok:42" and "threw" mean for this
+// declaration, and Go has to arrive at the same string by its own route.
+func effectSwiftExpr(bind Binding, row int) string {
+	var pre, args, tail strings.Builder
+	pre.WriteString("{ () -> String in ")
+	tail.WriteString("\"ok")
+	for i, s := range bind.ParamShapes {
+		if i > 0 {
+			args.WriteString(", ")
+		}
+		lit, _ := sampleShape(s, row, i)
+		if bind.Throws && s.kind == shapeScalar && s.goType != "bool" {
+			lit = strconv.Itoa(throwSampleInt(row, i))
+		}
+		spelling := lit
+		if bindingInOut(bind, i) {
+			fmt.Fprintf(&pre, "var a%d = %s; ", i, lit)
+			spelling = fmt.Sprintf("&a%d", i)
+			fmt.Fprintf(&tail, ":\\(a%d)", i)
+		}
+		if label := bind.Labels[i]; label != "" {
+			args.WriteString(label + ": " + spelling)
+		} else {
+			args.WriteString(spelling)
+		}
+	}
+	call := bind.SwiftName + "(" + args.String() + ")"
+	var body strings.Builder
+	if bind.Throws {
+		body.WriteString("do { ")
+		if bind.Result != "" {
+			fmt.Fprintf(&body, "let r = try %s; ", call)
+		} else {
+			fmt.Fprintf(&body, "try %s; ", call)
+		}
+	} else if bind.Result != "" {
+		fmt.Fprintf(&body, "let r = %s; ", call)
+	} else {
+		fmt.Fprintf(&body, "%s; ", call)
+	}
+	if bind.Result != "" {
+		tail.WriteString(":\\(r)")
+	}
+	tail.WriteString("\"")
+	fmt.Fprintf(&body, "return %s", tail.String())
+	if bind.Throws {
+		body.WriteString(" } catch { return \"threw\" }")
+	}
+	return pre.String() + body.String() + " }()"
+}
+
+// bindingIsEffect reports whether a binding's differential answer is an effect
+// rather than a plain value.
+func bindingIsEffect(bind Binding) bool {
+	if bind.Throws || bind.Result == "" {
+		return true
+	}
+	for _, io := range bind.InOut {
+		if io {
+			return true
+		}
+	}
+	return false
 }
 
 // sampleShape renders one argument's sample value as a Swift literal and a

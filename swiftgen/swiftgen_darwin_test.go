@@ -177,6 +177,7 @@ func generate(t *testing.T) (*Result, string) {
 	writeCallbackGate(t, outDir)
 	writeT1cConformanceGate(t, outDir)
 	writeT2aExistentialGate(t, outDir)
+	writeB4Gate(t, outDir)
 	return res, outDir
 }
 
@@ -215,6 +216,22 @@ var t1cConformanceGate []byte
 //
 //go:embed testdata/t2aexistential/zz_t2aexistential_test.go
 var t2aExistentialGate []byte
+
+// b4Gate is the fixture's own gate over the generated inout and throwing
+// bindings, carried beside the generated files for the reason the close-order
+// gate is: it reads the fixture's SwifterrorxBoxed deinit counter, which is
+// the only thing that can tell a leaked error box from a released one, and
+// swiftgen cannot know about it for an arbitrary module.
+//
+//go:embed testdata/b4inoutthrows/zz_b4_test.go
+var b4Gate []byte
+
+func writeB4Gate(t *testing.T, dir string) {
+	t.Helper()
+	if err := os.WriteFile(filepath.Join(dir, "zz_b4_test.go"), b4Gate, 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
 
 func writeT2aExistentialGate(t *testing.T, dir string) {
 	t.Helper()
@@ -384,6 +401,10 @@ func TestGenerateFixture(t *testing.T) {
 		"G1mxThreeArrays",
 		"G1mxThreeStrings",
 		"GetDestroyCount",
+		// B4: the trivial inout. Its Go signature takes *int, and it is
+		// the first accepted binding whose Swift declaration returns
+		// Void: what it answers with is the writeback.
+		"IncrementScalarInout",
 		"MakeIntArray",
 		"MakeOpaqueValue",
 		"MakeThreeTuple",
@@ -408,6 +429,15 @@ func TestGenerateFixture(t *testing.T) {
 		"SwiftarrayxCountAndFirst",
 		"SwiftarrayxLiveTrackers",
 		"SwiftarrayxSumInts",
+		// B4: the four throwing top-level functions. SwifterrorxVoid and
+		// SwifterrorxVoidCounted return Void, so their whole answer is
+		// threw or did not throw, which lives in x21 alone.
+		"SwifterrorxBoxed",
+		"SwifterrorxBoxedDeinits",
+		"SwifterrorxLocalized",
+		"SwifterrorxNative",
+		"SwifterrorxVoid",
+		"SwifterrorxVoidCounted",
 		"SwiftgenxAdd",
 		"SwiftgenxBools",
 		"SwiftgenxIsPositive",
@@ -415,6 +445,9 @@ func TestGenerateFixture(t *testing.T) {
 		"SwiftgenxNoArgs",
 		"SwiftgenxSelect",
 		"SwiftgenxSevenInts",
+		// B4: an inout beside an ordinary parameter, so the plan places
+		// an address in x0 and a value in x1.
+		"SwiftinoutxAddTo",
 		"SwiftstringxChecksum",
 		"SwiftstringxMakeBridged",
 		"SwiftstringxMakeLong",
@@ -604,6 +637,10 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture..getDestroyCount->Swift.Int",
 		"swiftfixture..makeTwoTuple:=Swift.Int#false:=Swift.Int#false->Swift.Int->Swift.Int",
 		"swiftfixture..makeThreeTuple:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int->Swift.Int->Swift.Int",
+		// B4. The identity spelling is unchanged by admission: the
+		// #true suffix has always recorded the inout flag, so this line
+		// moved from the refused list to this one with the same text.
+		"swiftfixture..incrementScalarInout:=Swift.Int#true",
 		"swiftfixture..wrapOptionalInt:=Swift.Int64#false->Swift.Int64?",
 		"swiftfixture..processEnum:=swiftfixture.SimpleEnum#false->swiftfixture.SimpleEnum",
 		"swiftfixture..sumEightArgs:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int",
@@ -640,6 +677,10 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture..swiftstringxChecksum:=Swift.String#false->Swift.Int",
 		"swiftfixture..swiftstringxMakeLong:=Swift.Int#false->Swift.String",
 		"swiftfixture..swiftstringxMakeBridged->Swift.String",
+		// B4. Both were refused as throws-unmeasured; both keep their
+		// spelling.
+		"swiftfixture..swifterrorxNative:=Swift.Int#false->Swift.Int",
+		"swiftfixture..swifterrorxLocalized:=Swift.Int#false->Swift.Int",
 		"swiftfixture..swiftwitnessxCallThree:=any swiftfixture.SwiftwitnessxThree#false->Swift.Int->Swift.Int->Swift.Int",
 		"swiftfixture..swiftgenxNoArgs->Swift.Int",
 		"swiftfixture..swiftgenxAdd:=Swift.Int#false:=Swift.Int#false->Swift.Int",
@@ -768,6 +809,14 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture..t3xReadOnlyGet:=Swift.Int#false:=Swift.Int#false->Swift.Int",
 		// The simplest non-extension override subject: a top-level
 		// function whose symbol names E1xMoved.
+		// B4 fixture additions. swifterrorxVoid and
+		// swifterrorxVoidCounted have no result at all in their
+		// identity, which is what a Void declaration looks like here.
+		"swiftfixture..swiftinoutxAddTo:=Swift.Int#true:amount=Swift.Int#false",
+		"swiftfixture..swifterrorxVoid:=Swift.Int#false",
+		"swiftfixture..swifterrorxVoidCounted:=Swift.Int#false",
+		"swiftfixture..swifterrorxBoxed:=Swift.Int#false->Swift.Int",
+		"swiftfixture..swifterrorxBoxedDeinits->Swift.Int",
 		"swiftfixture..e1xMovedFree:=Swift.Int#false->Swift.Int",
 	}
 	var gotIdentities []string
@@ -850,7 +899,25 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		{"g1mxArrayOfPairs", "array of the nominal swiftfixture.AccF2: its element stride is not part of its ABI"},
 		{"b3bxTakeSubstring", "unmeasured"},
 		{"b3bxTakeOptionalString", "unmeasured"},
-		{"swifterrorxNative", "throwing declaration"},
+		// swifterrorxNative stood here as {"swifterrorxNative",
+		// "throwing declaration"} until B4 measured the untyped
+		// throw's x21 protocol and its exactly-once release. It is
+		// bound now, so that refusal is satisfied rather than dropped;
+		// it appears in the accepted-identity list above and in the
+		// ledger. The throwing shapes B4 still declines are the
+		// entities that are not functions — a throwing initializer's
+		// self register carries metadata, and a throwing accessor
+		// carries no K in its symbol at all — and typed throws, which
+		// is a different ABI. Counter.bump is the throwing method,
+		// refused for its receiver. See "## Changed expectations" in
+		// the B4 record.
+		// Counter.bump is the fixture's throwing method. It is refused
+		// for its receiver, which is a class, before the throws rule is
+		// reached: the two facts are separate and the parent's shape is
+		// the one that answers first. The throws rule for a receiver
+		// method is exercised on its own in
+		// TestB4ThrowingReceiverMethodIsRefusedByName.
+		{"bump", "receiver parent is not a resilient struct"},
 		{"genericIdentity", "generic"},
 		{"genericUnspecialized", "generic"},
 		// callExistential and swiftwitnessxCallThree stood here as
@@ -868,8 +935,16 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		{"t2axCallMarker", "emits no descriptor $s12swiftfixture10T2axMarkerMp"},
 		{"t2axCallObjC", "is @objc; its existential is an Objective-C object reference"},
 		{"t2axCallForeign", "is declared in module Swift, whose protocol declarations this interface does not print"},
-		{"incrementScalarInout", "inout parameter"},
-		{"updatePointInout", "inout parameter"},
+		// incrementScalarInout stood here as {"incrementScalarInout",
+		// "inout parameter"} until B4 measured the caller's storage.
+		// It is bound now. updatePointInout keeps a refusal, but a
+		// narrower one: its pointee is a resilient struct, and
+		// assigning through the address destroys the old value, which
+		// B4 measured at the swiftcall level and did not express in a
+		// generated binding. See "## Changed expectations" in the B4
+		// record.
+		{"updatePointInout", "inout parameter of type swiftfixture.ResilientPoint; only a whole-word integer pointee's storage is measured"},
+		{"swiftinoutxReplaceTracker", "inout parameter of type swiftfixture.NonTrivialValue; only a whole-word integer pointee's storage is measured"},
 		{"(unnamed deinit)", "deinitializer is not callable from Go"},
 		{"deinitCount", "static receiver property is unsupported"},
 		// B0 call-plan class coverage: one refused declaration per class the
@@ -1003,17 +1078,23 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 	// already answered; it is now the classifier's own reason and it covers
 	// both AccCoro.r and T3xCoroSub's coroutine subscript. See "## Changed
 	// expectations" in the T3 record.
+	//
+	// Four of these counts moved by one when B4 added SwifterrorxBoxed to
+	// the fixture: it is a class, so its deinit, its static deinitCount,
+	// its code property and the class itself each add one refusal of the
+	// kind its shape already produced. No rule changed. See "## Changed
+	// expectations" in the B4 record.
 	wantReceiverReasons := map[string]int{
-		"deinitializer is not callable from Go":                                                 12,
+		"deinitializer is not callable from Go":                                                 13,
 		"frozen receiver":                                                                       5,
 		"generic receiver parent":                                                               6,
 		"non-final class property dispatch is unmeasured":                                       2,
 		"property accessor is unresolved or unsupported":                                        40,
 		"receiver parent has inheritance or conformance":                                        37,
-		"receiver parent is not a resilient struct":                                             43,
-		"static receiver property is unsupported":                                               7,
+		"receiver parent is not a resilient struct":                                             44,
+		"static receiver property is unsupported":                                               8,
 		"accessor-coroutine: coroutine accessor _read; the yield-once convention is unmeasured": 2,
-		"unsupported property type":                                                             18,
+		"unsupported property type":                                                             19,
 		// The subscript refusals, one per shape. Each is produced by a
 		// declaration of the fixture and each names a different blocker.
 		"subscript: subscript; its accessors are mangled and called, but no receiver is obtained":                  5,

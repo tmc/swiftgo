@@ -27,6 +27,105 @@ func structWord(s shape, name string, word int) string {
 	return fmt.Sprintf("uintptr(%s.%s)", name, exportName(s.fields[word].name))
 }
 
+// bindingSignatureTail is the result list of a generated binding.
+//
+// Every binding returns an error, because the handle it is called on may be
+// closed. A binding whose Swift declaration returns Void returns that error
+// alone: there is no value, and a "(struct{}, error)" would be a value-shaped
+// hole where the caller has nothing to read.
+func bindingSignatureTail(bind Binding) string {
+	if bind.Result == "" {
+		return "error"
+	}
+	return "(" + bind.Result + ", error)"
+}
+
+// emitBindingFail writes one binding's early return: the zero value of its
+// result, if it has one, and the return of errExpr.
+//
+// It exists because a Void binding and a value binding differ in every failure
+// path, and spelling the difference at each of the nine sites is nine chances
+// for one of them to keep returning a value the signature no longer declares.
+func emitBindingFail(b *bytes.Buffer, indent string, bind Binding, errExpr string) {
+	if bind.Result == "" {
+		fmt.Fprintf(b, "%sreturn %s\n", indent, errExpr)
+		return
+	}
+	fmt.Fprintf(b, "%svar zero %s\n", indent, bind.Result)
+	fmt.Fprintf(b, "%sreturn zero, %s\n", indent, errExpr)
+}
+
+// inOutVar names the pinned one-word buffer an inout parameter's value is
+// copied into, whose address the callee is handed.
+func inOutVar(pos int) string { return "p" + strconv.Itoa(pos) + "io" }
+
+// emitInOutCopyIn writes the copy-in half of an inout parameter: the caller's
+// value into a word this frame owns and pins.
+//
+// The buffer is this frame's rather than the caller's variable because the
+// caller's variable is a *int of unknown provenance — it may address a field
+// of a larger object, a slice element, or Go memory the collector may move —
+// and the pin has to cover exactly the word Swift writes. Measured: pinning is
+// required and runtime.KeepAlive alone is unsound for this exact call.
+func emitInOutCopyIn(b *bytes.Buffer, name string, pos int) {
+	buf := inOutVar(pos)
+	fmt.Fprintf(b, "\t%s := [1]uintptr{uintptr(*%s)}\n", buf, name)
+	fmt.Fprintf(b, "\tpinner.Pin(&%s)\n", buf)
+}
+
+// emitInOutWriteback writes the copy-out half: the word the callee wrote, back
+// into the caller's storage, once.
+//
+// Once, and after the call has been established to have happened. The callee
+// writes through the address while it runs, so the buffer already holds the
+// new value here; this copy is what makes it the caller's. A binding that
+// omitted it would return a caller's variable the callee had already been told
+// to change, which is the failure the differential against Swift catches.
+func emitInOutWriteback(b *bytes.Buffer, name string, pos int, s shape) {
+	fmt.Fprintf(b, "\t*%s = %s(%s[0])\n", name, s.goType, inOutVar(pos))
+}
+
+// bindingInOut reports whether parameter i is one the callee writes through.
+func bindingInOut(bind Binding, i int) bool {
+	return i < len(bind.InOut) && bind.InOut[i]
+}
+
+// emitThrowCheck writes the untyped-throw protocol on the Go side of a
+// throwing binding: read x21, and on a non-zero value release the box exactly
+// once and report it as this binding's error.
+//
+// Four measured facts fix the shape of these six lines.
+//
+// The discriminator is x21 and only x21. On the thrown path the result
+// registers are undefined — an -Onone throwing function loads x0 from an
+// uninitialised stack slot, and the run prints x0 = 0xfffffffffffffff0 with a
+// live error box in x21 — so nothing may be read out of them. That is why the
+// check precedes every read of result.R1.
+//
+// The box arrives at +1 and is the caller's. Exactly one swift_errorRelease
+// destroys it: with an instrumented error class, one release runs the deinit,
+// zero releases leaks it with the deinit never running, and two releases
+// segfault. So the release is here, on the one path that has a box, and the
+// error value handed to the Go caller carries the address rather than the
+// ownership.
+//
+// The release is before the return rather than deferred, because the caller
+// may drop the error and nothing else would then run.
+//
+// Nothing is released on the success path: x21 is zero there, and
+// swift_errorRelease of zero is not the contract being followed, it is a
+// second contract that happens to be harmless.
+func emitThrowCheck(b *bytes.Buffer, pkg string, bind Binding) {
+	if !bind.Throws {
+		return
+	}
+	b.WriteString("\tif result.Err != 0 {\n")
+	b.WriteString("\t\tthrown := swiftruntime.ExtractError(result.Err)\n")
+	b.WriteString("\t\tlib.runtime.ErrorRelease(result.Err)\n")
+	emitBindingFail(b, "\t\t", bind, fmt.Sprintf("fmt.Errorf(%q, thrown)", pkg+": "+bind.GoName+": %w"))
+	b.WriteString("\t}\n")
+}
+
 // emitFunc is the plan-driven binding for one top-level declaration.
 func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 	names := paramNames(len(bind.Params))
@@ -60,15 +159,16 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 	// closed, and a binding that takes an owned value may be handed one
 	// another handle owns. Both are caller mistakes rather than the
 	// generator's, and both are the handle rule, not a wrong lowering.
-	fmt.Fprintf(b, ") (%s, error) {\n", bind.Result)
-	fmt.Fprintf(b, "\tif err := lib.check(); err != nil {\n\t\tvar zero %s\n\t\treturn zero, err\n\t}\n", bind.Result)
+	b.WriteString(") " + bindingSignatureTail(bind) + " {\n")
+	b.WriteString("\tif err := lib.check(); err != nil {\n")
+	emitBindingFail(b, "\t\t", bind, "err")
+	b.WriteString("\t}\n")
 	for i, s := range bind.ParamShapes {
 		if (s.kind != shapeStruct || s.frozen) && s.kind != shapeExistential {
 			continue
 		}
 		fmt.Fprintf(b, "\tif err := %s.check(lib); err != nil {\n", names[i])
-		fmt.Fprintf(b, "\t\tvar zero %s\n", bind.Result)
-		fmt.Fprintf(b, "\t\treturn zero, err\n")
+		emitBindingFail(b, "\t\t", bind, "err")
 		b.WriteString("\t}\n")
 	}
 
@@ -81,9 +181,8 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 			continue
 		}
 		fmt.Fprintf(b, "\tif err := %s.use(lib); err != nil {\n", names[i])
-		fmt.Fprintf(b, "\t\tvar zero %s\n", bind.Result)
-		fmt.Fprintf(b, "\t\treturn zero, fmt.Errorf(%q, err)\n",
-			pkg+": "+bind.GoName+": parameter "+strconv.Itoa(i)+": %w")
+		emitBindingFail(b, "\t\t", bind, fmt.Sprintf("fmt.Errorf(%q, err)",
+			pkg+": "+bind.GoName+": parameter "+strconv.Itoa(i)+": %w"))
 		b.WriteString("\t}\n")
 	}
 
@@ -92,6 +191,20 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 	// points at.
 	if bindingPins(bind) {
 		b.WriteString("\tvar pinner runtime.Pinner\n\tdefer pinner.Unpin()\n")
+	}
+	// An inout parameter's storage is laid out and pinned before the
+	// argument list, because the address is what goes in the register and
+	// the pin has to be in force before the call, not merely before the
+	// return.
+	for i := range bind.ParamShapes {
+		if !bindingInOut(bind, i) {
+			continue
+		}
+		fmt.Fprintf(b, "\tif %s == nil {\n", names[i])
+		emitBindingFail(b, "\t\t", bind, fmt.Sprintf("fmt.Errorf(%q)",
+			pkg+": "+bind.GoName+": parameter "+strconv.Itoa(i)+": nil inout storage"))
+		b.WriteString("\t}\n")
+		emitInOutCopyIn(b, names[i], i)
 	}
 	// A String argument is built before the argument list, because building
 	// it can fail — a Go string is bytes and need not be well-formed UTF-8
@@ -103,8 +216,8 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 		}
 		fmt.Fprintf(b, "\t%s, err := swiftstring.FromUTF8(%s)\n", stringVar(i), names[i])
 		b.WriteString("\tif err != nil {\n")
-		fmt.Fprintf(b, "\t\tvar zero %s\n", bind.Result)
-		fmt.Fprintf(b, "\t\treturn zero, fmt.Errorf(%q, err)\n", pkg+": "+bind.GoName+": parameter "+strconv.Itoa(i)+": %w")
+		emitBindingFail(b, "\t\t", bind, fmt.Sprintf("fmt.Errorf(%q, err)",
+			pkg+": "+bind.GoName+": parameter "+strconv.Itoa(i)+": %w"))
 		b.WriteString("\t}\n")
 		// Measured: the callee neither retains nor releases a String
 		// parameter, and a Swift caller emits no retain/release pair
@@ -164,8 +277,7 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 		fmt.Fprintf(b, "\tw%d, err := lib.witness(m%d.R1, lib.%s, %q, %q)\n",
 			i, w.Metadata, protocolVar(w.GoName), w.Type, w.Protocol)
 		b.WriteString("\tif err != nil {\n")
-		fmt.Fprintf(b, "\t\tvar zero %s\n", bind.Result)
-		fmt.Fprintf(b, "\t\treturn zero, fmt.Errorf(%q, err)\n", pkg+": "+bind.GoName+": %w")
+		emitBindingFail(b, "\t\t", bind, fmt.Sprintf("fmt.Errorf(%q, err)", pkg+": "+bind.GoName+": %w"))
 		b.WriteString("\t}\n")
 	}
 	if len(bind.Hidden) > 0 {
@@ -191,6 +303,15 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 		arg = emitSubstitutedArg
 	}
 	for i, s := range bind.ParamShapes {
+		if bindingInOut(bind, i) {
+			// The word is the address of the storage laid out
+			// above, not the value. Measured under controlled
+			// variation: inoutInt(inout Int) dereferences x0 while
+			// byValInt(Int) reads it, so a value here is a wild
+			// pointer the callee writes through.
+			fmt.Fprintf(b, "\targs = append(args, swiftcall.Int(uintptr(unsafe.Pointer(&%s))))\n", inOutVar(i))
+			continue
+		}
 		arg(b, names[i], i, s)
 	}
 
@@ -220,7 +341,13 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 		if len(bind.Hidden) > 0 {
 			hidden = ", hidden..."
 		}
-		fmt.Fprintf(b, "\tresult, err := %s.Execute(lib.%s, 0, 0, args%s)\n", planVar(bind.GoName), symbolVar(bind.GoName), hidden)
+		// A Void non-throwing binding reads no result register and no
+		// error register, so naming the value would not compile.
+		lhs := "result"
+		if bind.Result == "" && !bind.Throws {
+			lhs = "_"
+		}
+		fmt.Fprintf(b, "\t%s, err := %s.Execute(lib.%s, 0, 0, args%s)\n", lhs, planVar(bind.GoName), symbolVar(bind.GoName), hidden)
 	}
 	b.WriteString("\tif err != nil {\n")
 	// swiftcall.Execute rejects a nil target and an out-of-range argument
@@ -230,6 +357,10 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 	fmt.Fprintf(b, "\t\tpanic(fmt.Sprintf(%q, err))\n", pkg+": "+bind.GoName+": %v")
 	b.WriteString("\t}\n")
 
+	// The error box is read and released before anything else can return.
+	// It arrives at +1 and this frame owns it, so an earlier return that
+	// left it unread would leak it on exactly the path that has one.
+	emitThrowCheck(b, pkg, bind)
 	// A closure whose handle was closed while Swift held it did not run.
 	// The call still returned a value, and that value is not this
 	// binding's answer.
@@ -238,10 +369,21 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 			continue
 		}
 		fmt.Fprintf(b, "\tif %s {\n", closureClosedVar(i))
-		fmt.Fprintf(b, "\t\tvar zero %s\n", bind.Result)
-		fmt.Fprintf(b, "\t\treturn zero, fmt.Errorf(%q, swiftcall.ErrClosed)\n",
-			pkg+": "+bind.GoName+": parameter "+strconv.Itoa(i)+": closure invoked after its handle was closed: %w")
+		emitBindingFail(b, "\t\t", bind, fmt.Sprintf("fmt.Errorf(%q, swiftcall.ErrClosed)",
+			pkg+": "+bind.GoName+": parameter "+strconv.Itoa(i)+": closure invoked after its handle was closed: %w"))
 		b.WriteString("\t}\n")
+	}
+	// The writeback is after the throw check on purpose. Measured: on the
+	// thrown path the callee leaves the caller's indirect result buffer
+	// untouched, and the same reasoning applies to the storage an inout
+	// argument addresses — there is no promise that a callee which threw
+	// finished writing. A binding that copied back regardless would hand
+	// the caller a value it has no evidence for, alongside an error.
+	for i, s := range bind.ParamShapes {
+		if !bindingInOut(bind, i) {
+			continue
+		}
+		emitInOutWriteback(b, names[i], i, s)
 	}
 	for i, s := range bind.ParamShapes {
 		if s.kind == shapeStruct && !s.frozen || s.kind == shapeExistential {
@@ -287,8 +429,8 @@ func emitArrayBuild(b *bytes.Buffer, pkg string, bind Binding, name string, i in
 	emitArrayElementStore(b, s.elems[0])
 	b.WriteString("\t\t}\n\t})\n")
 	b.WriteString("\tif err != nil {\n")
-	fmt.Fprintf(b, "\t\tvar zero %s\n", bind.Result)
-	fmt.Fprintf(b, "\t\treturn zero, fmt.Errorf(%q, err)\n", pkg+": "+bind.GoName+": parameter "+strconv.Itoa(i)+": %w")
+	emitBindingFail(b, "\t\t", bind, fmt.Sprintf("fmt.Errorf(%q, err)",
+		pkg+": "+bind.GoName+": parameter "+strconv.Itoa(i)+": %w"))
 	b.WriteString("\t}\n")
 	fmt.Fprintf(b, "\tdefer func() { _ = %s.Release() }()\n", arrayVar(i))
 }
@@ -315,9 +457,8 @@ func closureClosedVar(i int) string { return "c" + strconv.Itoa(i) + "closed" }
 // error, and the binding turns that into ErrClosed on the way out.
 func emitClosureLend(b *bytes.Buffer, pkg string, bind Binding, name string, i int) {
 	fmt.Fprintf(b, "\tif %s == nil {\n", name)
-	fmt.Fprintf(b, "\t\tvar zero %s\n", bind.Result)
-	fmt.Fprintf(b, "\t\treturn zero, fmt.Errorf(%q)\n",
-		pkg+": "+bind.GoName+": parameter "+strconv.Itoa(i)+": nil closure")
+	emitBindingFail(b, "\t\t", bind, fmt.Sprintf("fmt.Errorf(%q)",
+		pkg+": "+bind.GoName+": parameter "+strconv.Itoa(i)+": nil closure"))
 	b.WriteString("\t}\n")
 	fmt.Fprintf(b, "\t%s := lib.gen\n", closureGenVar(i))
 	fmt.Fprintf(b, "\t%s := false\n", closureClosedVar(i))
@@ -539,8 +680,8 @@ func emitHashedBuild(b *bytes.Buffer, pkg string, bind Binding, name string, pos
 		fmt.Fprintf(b, "\t%s, err := swifthashed.NewSet(%s, e%d)\n", h, hashedElemConst(s.elems[0]), pos)
 	}
 	b.WriteString("\tif err != nil {\n")
-	fmt.Fprintf(b, "\t\tvar zero %s\n", bind.Result)
-	fmt.Fprintf(b, "\t\treturn zero, fmt.Errorf(%q, err)\n", pkg+": "+bind.GoName+": parameter "+strconv.Itoa(pos)+": %w")
+	emitBindingFail(b, "\t\t", bind, fmt.Sprintf("fmt.Errorf(%q, err)",
+		pkg+": "+bind.GoName+": parameter "+strconv.Itoa(pos)+": %w"))
 	b.WriteString("\t}\n")
 	fmt.Fprintf(b, "\tdefer func() { _ = %s.Close() }()\n", h)
 }
@@ -548,6 +689,15 @@ func emitHashedBuild(b *bytes.Buffer, pkg string, bind Binding, name string, pos
 // bindingPins reports whether the binding hands Swift the address of Go
 // memory, which must be pinned across the call.
 func bindingPins(bind Binding) bool {
+	for _, io := range bind.InOut {
+		if io {
+			// The word Swift writes through must not move under it.
+			// Measured on this exact call: with runtime.Pinner the
+			// writeback lands in the caller's storage, and with
+			// runtime.KeepAlive alone it is unsound.
+			return true
+		}
+	}
 	if bind.Plan.IndirectResult && bind.ResultShape.kind != shapeExistential &&
 		bind.ResultShape.kind != shapeOpaque {
 		return true
@@ -732,6 +882,13 @@ func vectorLaneRead(reg, lane int) string {
 // emitReturn emits the return statement for a binding. A fallible binding
 // returns the value and a nil error.
 func emitReturn(b *bytes.Buffer, pkg string, bind Binding) {
+	if bind.Result == "" {
+		// Void. What this binding answers is the error: whether the
+		// call threw, and what the callee wrote back through an inout
+		// address. Both have already been written above.
+		b.WriteString("\treturn nil\n")
+		return
+	}
 	if bind.ResultShape.kind == shapeString {
 		emitStringReturn(b, pkg, bind)
 		return
@@ -1199,6 +1356,12 @@ func packageUsesUnsafe(res *Result) bool {
 		return true
 	}
 	for _, bind := range res.Bound {
+		for _, io := range bind.InOut {
+			if io {
+				// The address of the pinned inout word.
+				return true
+			}
+		}
 		if bind.Plan.IndirectResult && bind.ResultShape.kind != shapeExistential &&
 			bind.ResultShape.kind != shapeOpaque {
 			return true
@@ -1321,6 +1484,64 @@ func emitFallibleVerifyHelper(b *bytes.Buffer, bind Binding) {
 	}
 	b.WriteString(")\n\tif err != nil { panic(err) }\n")
 	fmt.Fprintf(b, "\treturn %s\n}\n\n", resultRender(bind.ResultShape, "got"))
+}
+
+// emitEffectVerifyHelper writes the differential helper for a binding whose
+// answer is an effect: whether it threw, and what it wrote back through an
+// inout address.
+//
+// The helper takes the inout parameter by value and makes its own storage, so
+// that the Go side of a row is spelled exactly the way the Swift side is — a
+// fresh var, the call, the value read back — and so that a caller cannot
+// accidentally compare two rows against one variable.
+//
+// A Swift throw becomes the string "threw" and nothing else does. Any other
+// error is a handle or plan failure, which is a bug in the generator rather
+// than an answer this row is entitled to render, and it panics: turning it
+// into "threw" would let a binding that never runs agree with a Swift
+// expression that threw.
+func emitEffectVerifyHelper(b *bytes.Buffer, bind Binding) {
+	fmt.Fprintf(b, "func swiftVerify%s(", bind.GoName)
+	for i, t := range bind.Params {
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		fmt.Fprintf(b, "a%d %s", i, strings.TrimPrefix(t, "*"))
+	}
+	b.WriteString(") string {\n")
+	var args []string
+	for i := range bind.Params {
+		if bindingInOut(bind, i) {
+			args = append(args, fmt.Sprintf("&a%d", i))
+			continue
+		}
+		args = append(args, fmt.Sprintf("a%d", i))
+	}
+	call := fmt.Sprintf("lib.%s(%s)", bind.GoName, strings.Join(args, ", "))
+	if bind.Result != "" {
+		fmt.Fprintf(b, "\tgot, err := %s\n", call)
+	} else {
+		fmt.Fprintf(b, "\terr := %s\n", call)
+	}
+	b.WriteString("\tif err != nil {\n")
+	if bind.Throws {
+		b.WriteString("\t\tvar thrown *swiftruntime.SwiftError\n")
+		b.WriteString("\t\tif !errors.As(err, &thrown) { panic(err) }\n")
+		b.WriteString("\t\treturn \"threw\"\n")
+	} else {
+		b.WriteString("\t\tpanic(err)\n")
+	}
+	b.WriteString("\t}\n")
+	out := []string{"\"ok\""}
+	for i := range bind.Params {
+		if bindingInOut(bind, i) {
+			out = append(out, fmt.Sprintf("fmt.Sprint(a%d)", i))
+		}
+	}
+	if bind.Result != "" {
+		out = append(out, resultRender(bind.ResultShape, "got"))
+	}
+	fmt.Fprintf(b, "\treturn %s\n}\n\n", strings.Join(out, "+\":\"+"))
 }
 
 // resultRender renders a binding's result the way Swift's print does.

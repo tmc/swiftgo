@@ -975,6 +975,23 @@ func (a *alloc) place(s shape) swiftcall.ArgSpec {
 	return spec
 }
 
+// placeInOut assigns the next integer register to an inout parameter: one
+// whole word holding the address of the caller's storage, whatever the
+// pointee's own lowering would be.
+//
+// It shares the counter [alloc.place] uses, because measured that is one
+// counter: mixed(Int, inout S2, Int, inout Int) fills x0 through x3 in
+// declaration order, with the two-word S2 taking one register as an inout
+// where it would take two by value. An address that does not fit the file
+// falls through to a stack placement, which [swiftcall.Plan.Validate] refuses
+// by name rather than executing, because whether an inout address past x7
+// spills as a pointer was not measured.
+func (a *alloc) placeInOut() swiftcall.ArgSpec {
+	spec := a.place(shape{file: swiftcall.KindInt, width: 8, align: 8, words: 1})
+	spec.InOut = true
+	return spec
+}
+
 // indirectStruct reports whether a struct value travels as an address rather
 // than in registers.
 func indirectStruct(s shape) bool {

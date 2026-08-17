@@ -407,6 +407,19 @@ var mutationManifest = []manifestEntry{
 		anchor: "subscriptNeverPrinted"},
 	{name: "the three key path refusals collapsed into one", test: "TestT3InterfaceMutationTeeth", gate: "TestT3KeyPathReasonsAreSeparate", nullControl: "runTreeMutationTeeth",
 		anchor: "AnyKeyPathNeverSpelled"},
+
+	// TestB4InOutAndThrowsMutationTeeth (b4_teeth_darwin_test.go). The four
+	// ways B4 could be wrong while every symbol resolves and every plan
+	// validates: the address, the discriminator, the writeback, and the
+	// release count.
+	{name: "the inout argument passed as the value instead of its address", test: "TestB4InOutAndThrowsMutationTeeth", gate: "TestDifferential", nullControl: "runB4MutationTeeth",
+		anchor: "args = append(args, swiftcall.Int(p0io[0]))"},
+	{name: "the throwing plan's error register suppressed", test: "TestB4InOutAndThrowsMutationTeeth", gate: "TestB4VoidThrowDiscriminator", nullControl: "runB4MutationTeeth",
+		anchor: "$s12swiftfixture15swifterrorxVoidyySiKF"},
+	{name: "the inout writeback skipped", test: "TestB4InOutAndThrowsMutationTeeth", gate: "TestB4InOutWritebackHappensOncePerCall", nullControl: "runB4MutationTeeth",
+		anchor: "\t_ = p0io"},
+	{name: "the thrown error released twice", test: "TestB4InOutAndThrowsMutationTeeth", gate: "TestDifferential", nullControl: "runB4MutationTeeth",
+		anchor: "lib.runtime.ErrorRelease(result.Err)\n\t\tlib.runtime.ErrorRelease(result.Err)"},
 }
 
 // untaggedTeethAllowlist names the untagged tests that reach the child
