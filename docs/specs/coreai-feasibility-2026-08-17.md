@@ -28,22 +28,53 @@ usual two directories found nothing:
     # re-export  /System/Library/SubFrameworks/CoreAIDelegates.framework/...
 
 `[PROVED]` Seven modules exist. Four carry declarations and three are empty
-stubs, measured on the MacOSX27.0.sdk `arm64e-apple-macos` interfaces:
+stubs, measured on the MacOSX27.0.sdk `arm64e-apple-macos` interfaces. The md5
+column is not decoration: a denominator keyed by module name is not a
+well-formed claim, because the same module name denotes different bytes across
+SDK seeds. Freeze on the hash.
 
-| module | lines | extension blocks | public decls |
-|---|---|---|---|
-| CoreAI | 9 | 0 | 0 (re-export only) |
-| CoreAIDelegates | 122 | 8 | 33 |
-| CoreAIRuntime | 1430 | 54 | 191 |
-| CoreAIAsset | 247 | 15 | 76 |
-| CoreAICommon | 9 | 0 | 0 |
-| CoreAICache | 9 | 0 | 0 |
-| CoreAICompiler | 10 | 0 | 0 |
+| module | lines | extension blocks | public decls | md5 |
+|---|---|---|---|---|
+| CoreAI | 9 | 0 | 0 (re-export only) | `abc04d3f1d9ad37b3aaf1b8ee19aff4b` |
+| CoreAIDelegates | 122 | 8 | 33 | `911449a0b3aa9bf88d2513284897a207` |
+| CoreAIRuntime | 1428 | 54 | 191 | `7cd2b1199aeab8b7cd869861bdefe49c` |
+| CoreAIAsset | 247 | 15 | 76 | `f9839abc0a35120b0c8fc4b979a48934` |
+| CoreAICommon | 9 | 0 | 0 | `46319eab5972bb848b152cf460bf3ffb` |
+| CoreAICache | 9 | 0 | 0 | `e63a9efe363a64fa27a6a65edb0dcf95` |
+| CoreAICompiler | 10 | 0 | 0 | `c9d3ec207bbbd9f1b3ed59ac32f146d2` |
+
+`[PROVED]` An earlier revision of this table said CoreAIRuntime was 1430 lines.
+It is 1428. `8737DC77` measured 1428 independently and we briefly took the
+two-line gap for the first SDK skew between the DEV and H27 arms. It was not:
+every md5 above reproduces theirs exactly, and H27's own copy is byte-identical
+to the local Xcode-beta SDK —
+
+    ssh tmc2@10.0.76.103 'md5 -q "$(xcrun --sdk macosx --show-sdk-path)/System/\
+      Library/SubFrameworks/CoreAIRuntime.framework/Versions/A/Modules/\
+      CoreAIRuntime.swiftmodule/arm64e-apple-macos.swiftinterface"'
+    # 7cd2b1199aeab8b7cd869861bdefe49c   (macOS 27.0, 1428 lines)
+
+so the 1430 was this document's own miscount and nothing else. The consequence
+runs the other way from the one we feared: `8737DC77` had narrowed their
+retraction of the beta-churn warning to "accurate against my SDK copy" out of
+caution. That caution is unnecessary. Both arms read the same bytes, so the
+withdrawal in §Withdrawn claims stands at full strength.
 
 `[INFERRED]` The denominator for a CoreAI frozen scenario is this union, ~300
 public declarations, not the 254 of one file. The count is a grep over `public
 <keyword>` and is a bound, not the attributer's verdict; E1 must re-run the
 real instrument over the union.
+
+`[READ]` `8737DC77` measures the same union at 391 with a line-anchored
+`^\s*(@attr )*(public|open)` grep, and recommends the ~300 figure over theirs as
+the *mangling* denominator. The two must not be blended: F0 should state one
+definition and derive every number from that one instrument.
+
+`[PROVED]` A frozen CoreAI scenario must also say **which** denominator it
+freezes, because the interface closure and the shipped symbol set are different
+sets. CoreAICompiler is the extreme case — 3 public declarations in a 10-line
+interface, against ~353 symbols in `CoreAICompiler.tbd`. An interface-only
+census is complete for the public API and silent about the rest.
 
 `[PROVED]` The earlier "two methods named in the design document do not exist
 in this build" warning was wrong, and the cause was the scope. `loadFunction`
@@ -89,6 +120,49 @@ a complete symbol inventory.
 `[PROVED]` A third, smaller E1 requirement: extension subjects appear in the
 qualified form `extension CoreAIRuntime::AIModel`, which the parser must accept.
 
+### `@_originallyDefinedIn` is a first-class field, not a CoreAI special case
+
+`[READ]` `8737DC77` inventoried the attribute across all 261 public
+`arm64e-apple-macos` interfaces in MacOSX27.0.sdk — Frameworks 189,
+SubFrameworks 12, `usr/lib/swift` 60; PrivateFrameworks ships none. Ten files
+carry it, 2,160 blocks, 8,110 attribute lines. Every file targets exactly one
+module. CoreAIDelegates, at one block, is the *smallest* instance in the SDK.
+SwiftUICore is 1,673 blocks retargeting SwiftUI; RealityFoundation 454 →
+RealityKit; CoreFoundation 23 → CoreGraphics.
+
+Three structural facts change E1's shape, and the first two would each have let
+a green gate ship a silent null:
+
+`[PROVED]` **The subject is not always an extension**, so ODI cannot be handled
+inside an extension-member path. Of the 2,160 blocks `8737DC77` counted, 1,216
+are extensions and ~944 are not. Reproduced here against the largest instance:
+
+    awk '/@_originallyDefinedIn/{r=1;next} r&&NF{print $1" "$2; r=0}' \
+      SwiftUICore.swiftinterface | sort | uniq -c | sort -rn
+    # 159 @frozen nonisolated / 151 public struct / 122 extension SwiftUICore::View
+    # 116 @frozen public / 34 public protocol / 23 public enum ...
+
+E1 must resolve the mangling module as a general attribute on whatever
+declaration is being mangled, with extension membership orthogonal to it.
+
+`[READ]` **The platform-attribute run is variable; do not consume a fixed five.**
+Blocks by attribute count: 1→39, 2→12, 3→493, 4→**1,512**, 5→104. This
+document's own "one block × five platforms" observation is correct for CoreAI
+but describes the *rarest* shape, 104 of 2,160. Consume until the first
+non-attribute line.
+
+`[READ]` **Qualified extension subjects are universal**, not a CoreAI quirk:
+1,216 of 1,216 are written `Module::Type`, zero unqualified. `[INFERRED]` This
+sharpens the open Swift 6.3.3-vs-6.4 question in §4 into a testable
+hypothesis: if 6.3.3 prints these subjects unqualified, the parser must accept
+both spellings for the same declaration. That is a better thing to test than
+the extension-refusal count.
+
+**Revised E1 gate.** The requirement stated above — a gate that goes red if the
+mangling module is taken from the parsed file — is widened: it must go red for
+a **non-extension subject as well as an extension one**. Left as written, the
+gate passes while 44% of the SDK's instances stay unhandled.
+
 ## 3. The compiler is not closed
 
 `[READ]` From `8737DC77`, who retired this risk from the design document after
@@ -122,7 +196,12 @@ the other.
 
 ## Changed expectations
 
-None. This document adds a record; it changes no checked-in expectation.
+1. `CoreAIRuntime.swiftinterface` line count, in the §1 table: **1430 → 1428**.
+   The earlier value was this document's own miscount, not SDK skew; see §1 for
+   the two independent instruments that agree on 1428.
+
+No checked-in test expectation changes. Both release commands are unaffected —
+this document is a record and touches no code.
 
 ## Withdrawn claims
 
