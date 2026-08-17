@@ -487,6 +487,56 @@ outstanding work — it is only a defect if the contract is "anything the dylib
 exports" rather than "public API from `.swiftinterface`". This document adopts
 the latter contract and records the former as a bound.
 
+`[PROVED]` **A second counting trap, checked against every number in this
+document rather than assumed away.** `8737DC77` found that a substring scan for
+`_$s...` over a tbd also recovers mangled names embedded inside
+`$ld$previous$` availability-remapping directives, which are *references*, not
+exports. On SwiftUICore that inflates the symbol set by 30%: 46,582 exports
+plus 14,353 embedded-only names gives 60,935, and the embedded-only names never
+appear as exports at all. Every symbol count in this document was produced by
+exactly that substring scan, so the flag was live.
+
+Checked, per module, comparing the substring scan against whole `symbols:`
+entries:
+
+    CoreAIRuntime    ld$previous=0   substring=1659  whole-entry=1659  embedded-only=0
+    CoreAICompiler   ld$previous=0   substring= 353  whole-entry= 353  embedded-only=0
+    CoreAIDelegates  ld$previous=0   substring= 341  whole-entry= 341  embedded-only=0
+    CoreAIAsset      ld$previous=0   substring= 285  whole-entry= 285  embedded-only=0
+    CoreAICommon     ld$previous=0   substring= 236  whole-entry= 236  embedded-only=0
+    CoreAICache      ld$previous=0   substring=  44  whole-entry=  44  embedded-only=0
+
+`[PROVED]` No CoreAI tbd carries a single directive, so the two definitions
+coincide and every count here — the 2,918 union, the 1,665 callable symbols, the
+1,382 declarations, CoreAICache's 44, and the 43/36/11 collision figures — is
+unaffected.
+
+**This is a property of CoreAI, not of the instrument.** The scan is exactly as
+unsound as the SwiftUICore case shows; it happens to be pointed at six libraries
+that carry no directives. Any future swiftgo tooling that enumerates a library's
+exports must read whole `symbols:` entries rather than scan for substrings.
+
+`[PROVED]` An earlier revision explained the zeros as "CoreAI is new in 27.0 and
+has no prior availability to remap." **That explanation is struck** — it was a
+mechanism inferred from six libraries sharing an outcome, and `8737DC77`
+falsified it in both directions. Reproduced here:
+
+    new in 27.0   USDKit 2          ComputeGraph 0     CoreAIRuntime 0
+    in 26.5       CoreTransferable 4  AVFAudio 11      DeveloperToolsSupport 14
+                  SwiftUICore 29743
+
+USDKit is new and carries two, so newness does not imply zero. Old libraries
+span 4 to 29,743 — four orders of magnitude — so age does not imply many.
+
+`[INFERRED]` The actionable form: **the directive count is a per-library
+property and must be measured, never inferred from the library's age.** The
+per-module check above is the right shape and is kept; the explanation is
+dropped. Left as an explanation, it would invite someone to apply the substring
+scan to the next new framework without checking, and USDKit is the case that
+bites them. `[READ]` `8737DC77` notes they have falsified the rule without
+supplying a replacement — why USDKit has two, or why an old framework has four
+rather than four thousand, is unestablished and deliberately left that way.
+
 `[READ]` A counting trap, disclosed by `8737DC77` against their own first pass:
 these tbds are multi-document YAML with the re-export closure inlined, so a
 whole-file regex sums the closure and inflates umbrellas roughly tenfold —
