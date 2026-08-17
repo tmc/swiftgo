@@ -494,6 +494,52 @@ CoreAI then reads as the largest module in the stack while exporting nothing.
 Split on `--- !tapi-tbd` and keep only the document whose install-name matches.
 `[PROVED]` The measurements in this section apply that split.
 
+### The `loadFunction` gate oracle
+
+`[PROVED]` Seven exported symbols, enumerated by `8737DC77` and verified here
+against the tbds and `swift demangle`. Four properties of the set decide whether
+a byte-for-byte gate is meaningful:
+
+`[PROVED]` **The first argument label differs by shipping library.**
+CoreAIDelegates' overloads take `named:`; CoreAIRuntime's take `functionName:`.
+These are different declarations, not a naming inconsistency to normalize away.
+A gate resolving `loadFunction(named:)` matches the Delegates set only.
+
+`[PROVED]` **`loadFunction(named:)` ships in CoreAIDelegates while
+`loadFunctionState(named:)` ships in CoreAIRuntime** — same type, same mangling
+module, same label, same shape, *different dylib*:
+
+    ships in CoreAIDelegates.dylib (3):  loadFunction(named:)
+                                         loadFunction(named:profiler:...)
+                                         loadFunctionState(named:profiler:...)
+    ships in CoreAIRuntime.dylib   (4):  loadFunction(functionName:...)  x2
+                                         loadFunctionState(functionName:...)
+                                         loadFunctionState(named:)
+
+This is the cleanest available witness that the **shipping library cannot be
+derived from the mangling module**, better than the AIModel-versus-Compiler case
+because everything else is held constant.
+
+`[PROVED]` **All seven mangle `13CoreAIRuntime` and none carries an extension
+marker** — consistent with the corrected rule: the mangling module equals the
+extended type's module and the type is a struct, so the marker is absent. Worth
+asserting as a *positive* gate, not only a negative one.
+
+`[PROVED]` **The identifiers use word substitution, and this is the real test.**
+`AA09InferenceE0V` is `InferenceFunction` and `AA09InferenceeF0V` is
+`InferenceFunctionState`: the trailing `E0`/`eF0` are back-references to words
+introduced earlier *in the same symbol*, here `Function` from `loadFunction`.
+Confirmed by demangling both. `IntermediateLogger` spells `J0`, `K0`, `L0`, `M0`
+across four of these symbols — the substitution index is a function of
+everything preceding it in that specific symbol.
+
+`[INFERRED]` So a lookup table keyed by type name cannot work, and a mangler
+that concatenates length-prefixed identifiers produces a plausible symbol that
+is simply not the one in the dylib. This is why the gate must be byte-for-byte
+and why "resolves to a non-null address" is not a gate. `[READ]` Per
+`8737DC77`, reproducing the two short symbols and failing the long ones is the
+expected partial-credit failure, and a good one because it is loud.
+
 ### Two carried forward
 
 `[READ]` **36 cross-module extension members** across the whole stack — 43
