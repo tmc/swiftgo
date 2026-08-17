@@ -87,6 +87,9 @@ func inspect(args []string) error {
 	if err != nil {
 		return err
 	}
+	// Which printer wrote the file decides how every line below was read,
+	// so it is stated alongside them rather than left implicit.
+	fmt.Printf("// %s\n", f.Grammar)
 	for _, d := range f.Decls {
 		name := d.Name
 		if name == "" {

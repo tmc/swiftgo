@@ -61,7 +61,11 @@ extension Demo::Box where T == Swift.Int {
 		}
 		found++
 		if d.ExtensionResolved {
-			if d.ExtensionRawTarget != "Demo::Box" || d.ExtensionModule != "Demo" || d.ExtensionNominal != "Box" || !d.ExtensionQualified {
+			// The raw target is raw after the grammar has been
+			// applied: Parse canonicalizes the module separator on
+			// the way in, so one declaration has one spelling
+			// whichever compiler printed the interface.
+			if d.ExtensionRawTarget != "Demo.Box" || d.ExtensionModule != "Demo" || d.ExtensionNominal != "Box" || !d.ExtensionQualified {
 				t.Fatalf("provenance = %+v", d)
 			}
 		} else {
@@ -71,7 +75,7 @@ extension Demo::Box where T == Swift.Int {
 	if found != 5 {
 		t.Fatalf("initializer declarations = %d, want 5", found)
 	}
-	for _, target := range []string{"Other::Box", "Box", "Demo::Box : Demo::Marker", "Demo::Box where T == Swift.Int"} {
+	for _, target := range []string{"Other.Box", "Box", "Demo.Box : Demo.Marker", "Demo.Box where T == Swift.Int"} {
 		if unresolved[target] == "" {
 			t.Errorf("%q was not refused with a reason: %v", target, unresolved)
 		}

@@ -2,6 +2,7 @@ package swiftinterface
 
 import (
 	"bufio"
+	"fmt"
 	"io"
 	"os"
 	"sort"
@@ -408,7 +409,13 @@ func (p Protocol) HasAttribute(name string) bool {
 // File is a parsed .swiftinterface: what the file says about itself, and what
 // it declares.
 type File struct {
-	Header    Header
+	Header Header
+	// Grammar is the printing grammar Parse selected from Header's
+	// swift-compiler-version line, before it read a single declaration. A
+	// non-empty Grammar.Fallback says the file stated no language version
+	// and both module separators were accepted, which Header.Validate
+	// refuses to generate against.
+	Grammar   Grammar
 	Decls     []Decl
 	Protocols []Protocol
 }
@@ -437,9 +444,23 @@ func Parse(r io.Reader, module string) (*File, error) {
 	// accessor line stands at exactly that depth, while anything deeper is
 	// an accessor's body, which this parser does not read.
 	accessorOf, accessorDepth := -1, 0
+	// The printing grammar is selected from the header and then applied to
+	// every declaration line, once, before anything reads it. It is frozen
+	// at the first line that is neither blank nor a comment, because the
+	// header lines swiftc prints are comments and all of them precede the
+	// first declaration; nothing after that point can change which compiler
+	// wrote the file.
+	var gram Grammar
+	grammarSet := false
 
 	for scanner.Scan() {
 		line := strings.TrimSpace(scanner.Text())
+		if !grammarSet && line != "" && !strings.HasPrefix(line, "//") && !strings.HasPrefix(line, "/*") {
+			gram, grammarSet = SelectGrammar(header.CompilerVersion), true
+		}
+		if grammarSet {
+			line = gram.canonical(line)
+		}
 		depth := len(tr.stack)
 		// The scope is read before the line is consumed, because a
 		// declaration belongs to the scope it opens inside of, not to the
@@ -860,9 +881,14 @@ func Parse(r io.Reader, module string) (*File, error) {
 	if err := scanner.Err(); err != nil {
 		return nil, err
 	}
+	if !grammarSet {
+		// A file with no declarations still states which compiler wrote
+		// it, and a caller reads the grammar off the result either way.
+		gram = SelectGrammar(header.CompilerVersion)
+	}
 	ResolveExtensionProvenance(decls, module)
 	resolveSuperclassRequirements(decls, module)
-	return &File{Header: header, Decls: decls, Protocols: protocols}, nil
+	return &File{Header: header, Grammar: gram, Decls: decls, Protocols: protocols}, nil
 }
 
 // protocolHeader reads a protocol declaration's header off one line.
@@ -919,13 +945,27 @@ func ParseFile(path string) (*File, error) {
 }
 
 // ParseModuleFile parses path and resolves extension provenance against module.
+//
+// A file on disk that states no language version is reported to
+// GrammarWarnings, naming the path. Parse itself is silent: a fragment handed
+// to it in memory has no path to add a version line to, and a warning nobody
+// can act on is noise that hides the one that matters.
 func ParseModuleFile(path, module string) (*File, error) {
 	f, err := os.Open(path)
 	if err != nil {
 		return nil, err
 	}
 	defer f.Close()
-	return Parse(f, module)
+	parsed, err := Parse(f, module)
+	if err != nil {
+		return nil, err
+	}
+	if parsed.Grammar.Fallback != "" {
+		fmt.Fprintf(GrammarWarnings, "swiftinterface: %s: %s; both module separators were accepted, "+
+			"which cannot fail on a printer change — add a swift-compiler-version line to whatever wrote it\n",
+			path, parsed.Grammar.Fallback)
+	}
+	return parsed, nil
 }
 
 // ResolveExtensionProvenance records which extension members have a uniquely

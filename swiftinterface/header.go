@@ -156,5 +156,19 @@ func (h Header) Validate(req Requirements) error {
 	if !h.LibraryEvolution {
 		return fmt.Errorf("interface header: module %s was built without -enable-library-evolution", h.Module)
 	}
+	// A file printed by a compiler newer than any whose printing grammar
+	// swiftgo has measured was parsed with the newest grammar it knows.
+	// That is a guess, and it is the guess that fails silently: the
+	// declarations parse, the verdicts look ordinary, and a production that
+	// changed shows up as a wrong binding rather than as an error. Refusing
+	// here is what makes the version gate loud on 6.5.
+	if g := h.Grammar(); g.Unmeasured() {
+		return fmt.Errorf("interface header: %s was printed by Swift %d.%d; swiftgo has measured the printing grammar through %d.%d only",
+			h.CompilerVersion, g.Major, g.Minor, newestMeasured.Major, newestMeasured.Minor)
+	}
 	return nil
 }
+
+// Grammar is the printing grammar this header states, and the one Parse used
+// to read the declarations under it.
+func (h Header) Grammar() Grammar { return SelectGrammar(h.CompilerVersion) }
