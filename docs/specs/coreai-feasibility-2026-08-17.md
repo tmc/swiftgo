@@ -319,26 +319,52 @@ one of the two, that is itself a finding. And the densest single case is
 which stacks async, protocol-witness dispatch and extension context on one
 declaration.
 
-`[PROVED]` **Async symbols are paired, but not uniformly** — and the exceptions
-are what make this dangerous. Measured over the union of all seven own-documents
-(2,918 symbols, reproducing `8737DC77`'s total exactly):
+`[PROVED]` **Every async declaration is paired. There are no exceptions.**
+Measured over the union of all seven own-documents (2,918 symbols, reproducing
+`8737DC77`'s total exactly): 28 `async function pointer to ...` symbols, and for
+every one of them the direct entry is present in the same document.
 
-    async function pointers: 28    direct async entries: 28
-    paired: 24    pointer-only: 4    direct-only: 4
+An earlier revision of this section claimed 4 pointer-only and 4 direct-only
+declarations, and drew an A1 requirement from the asymmetry. **That asymmetry
+was an artifact on both sides and is withdrawn.** Audited:
 
-`[INFERRED]` So resolving an async entry point by demangled name returns two
-symbols, or one, or one of the wrong kind. The wrong-kind case is the silent
-one, because a lone symbol looks like an unambiguous hit. A resolver that takes
-"pointer if present, else direct entry" is wrong for the direct-only set; one
-that requires the pair fails on all eight exceptions. `[READ]` `8737DC77`'s
-rule is the right one and this document adopts it: **look up by kind and assert
-the kind you got.** This belongs to A1, not E1.
+    my "direct-only" 4, inspected — all four are metadata, never callable:
+      method descriptor for CoreAICommon.BufferManager.awaitAllBuffers() async -> ()
+      method descriptor for CoreAICommon.BufferManager.buffer(for:) async throws -> ...
+      opaque type descriptor for <<opaque return type of ...logEvents(...)>>
+      opaque type descriptor for <<opaque return type of ...logEvents(applying:)>>
 
-`[PROVED]` One disagreement between instruments, unresolved: `8737DC77` measures
-2 direct-only, this document measures 4. The pointer-only count agrees at 4.
-The discrepancy is most likely in how each side recognizes a direct async entry
-from its demangling; it does not affect the conclusion, which needs only that
-both exception sets are non-empty. Recorded rather than reconciled.
+    my "pointer-only" 4 — the direct entry is present for every one:
+      InferenceFunction.AsyncValue.ndArray.getter        present=True
+      InferenceFunction.AsyncValue.pixelBuffer.getter    present=True
+      InferenceFunction.AsyncMutableValue.ndArray.getter present=True
+      InferenceFunction.AsyncMutableValue.pixelBuffer.getter present=True
+
+`8737DC77` predicted the opaque-descriptor omission; the method-descriptor
+omission was a second, independent hole in the same hand-written filter. Both
+sides had built the kind list by enumeration and both had missed kinds.
+
+**The rule survives; its justification does not.** "Look up by kind and assert
+the kind you got" still holds, on its own merits. It must **not** be justified
+by "the pair may be missing," because the pair is never missing.
+
+`[PROVED]` **The real hazard is worse than the one withdrawn.** Those four
+pointer-only cases are *async property accessors*, and an async getter's
+demangling contains no async marker anywhere:
+
+    CoreAIRuntime.InferenceFunction.AsyncValue.ndArray.getter : CoreAIRuntime.NDArray?
+
+That is textually indistinguishable from an ordinary synchronous getter. The
+only evidence of its async-ness is the existence of the paired pointer symbol.
+
+`[INFERRED]` So any detector that decides async-ness by inspecting the signature
+classifies these four as synchronous — and calling an async getter through a
+synchronous ABI is not a null and not a wrong address, but a crash or a garbage
+return from a coroutine frame that was never resumed. **A1 requirement:
+async-ness is a property of the symbol set, not of the signature text. A
+declaration is async iff an `async function pointer to` symbol exists for it.
+There is no textual test.** Both instruments in this exchange failed this way,
+which makes them the worked example.
 
 ## 3. The compiler is not closed
 
@@ -389,6 +415,15 @@ the other.
 1. `CoreAIRuntime.swiftinterface` line count, in the §1 table: **1430 → 1428**.
    The earlier value was this document's own miscount, not SDK skew; see §1 for
    the two independent instruments that agree on 1428.
+
+2. Async pairing, in §2: **"4 pointer-only, 4 direct-only" → "no exceptions;
+   every async declaration is paired"**. The asymmetry was a filter artifact on
+   both instruments — two opaque type descriptors and two method descriptors
+   counted as callable entries, and four direct entries missed because the
+   detector required a literal `async` token. Committed in `4844860` and struck
+   here. The A1 rule it was used to justify survives on other grounds, restated
+   in §2; the replacement hazard, async accessors carrying no textual marker, is
+   strictly worse than the one withdrawn.
 
 No checked-in test expectation changes. Both release commands are unaffected —
 this document is a record and touches no code.
