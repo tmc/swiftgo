@@ -420,6 +420,21 @@ var mutationManifest = []manifestEntry{
 		anchor: "\t_ = p0io"},
 	{name: "the thrown error released twice", test: "TestB4InOutAndThrowsMutationTeeth", gate: "TestDifferential", nullControl: "runB4MutationTeeth",
 		anchor: "lib.runtime.ErrorRelease(result.Err)\n\t\tlib.runtime.ErrorRelease(result.Err)"},
+
+	// TestD1DispatchMutationTeeth (d1_teeth_darwin_test.go). The four ways a
+	// dispatch can be wrong while every symbol resolves and every call
+	// returns: the slot, the two trailing witness_method words, and the self
+	// register of a static call. Only the first is caught by an assertion on
+	// a number; the other three are caught by a fault during the gate,
+	// because a wrong word in any of those three places is dereferenced.
+	{name: "the adjacent witness word selected", test: "TestD1DispatchMutationTeeth", gate: "TestD1NullaryWitnessAgreesWithSwift", nullControl: "runTreeMutationTeeth",
+		anchor: "the adjacent slot"},
+	{name: "the Self witness table omitted from the witness call", test: "TestD1DispatchMutationTeeth", gate: "TestD1WitnessCallsAgreeWithSwift", nullControl: "runTreeMutationTeeth",
+		anchor: "the Self witness table is never appended"},
+	{name: "the Self metadata and the Self witness table exchanged", test: "TestD1DispatchMutationTeeth", gate: "TestD1WitnessCallsAgreeWithSwift", nullControl: "runTreeMutationTeeth",
+		anchor: "swiftcall.Int(c.table), swiftcall.Int(c.metadata)) // exchanged"},
+	{name: "a static member called with a zero self register", test: "TestD1DispatchMutationTeeth", gate: "TestD1StaticMetatypeCallSelectsTheOverride", nullControl: "runTreeMutationTeeth",
+		anchor: "if false { // the zero self register refusal is removed"},
 }
 
 // untaggedTeethAllowlist names the untagged tests that reach the child
