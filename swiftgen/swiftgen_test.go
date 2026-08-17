@@ -49,14 +49,15 @@ func p(label, typ string) swiftinterface.Param {
 
 func TestReceiverDeclAcceptanceRequiresIdentity(t *testing.T) {
 	receiver := ReceiverBinding{
-		TypeName:        "Acc",
-		Initializer:     "init",
-		InitParams:      []string{"int"},
-		InitLabels:      []string{"value"},
-		SwiftMethodName: "weighted",
-		MethodParams:    []string{"int"},
-		MethodLabels:    []string{"by"},
-		Properties:      []PropertyBinding{{Name: "value"}},
+		TypeName:    "Acc",
+		Initializer: "init",
+		InitParams:  []string{"int"},
+		InitLabels:  []string{"value"},
+		Methods: []MethodBinding{{
+			GoName: "Weighted", SwiftName: "weighted",
+			Params: []string{"int"}, Labels: []string{"by"},
+		}},
+		Properties: []PropertyBinding{{Name: "value"}},
 	}
 	tests := []struct {
 		name string

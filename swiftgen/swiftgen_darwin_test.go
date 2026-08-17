@@ -9,6 +9,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -366,6 +367,11 @@ func TestGenerateFixture(t *testing.T) {
 		"C2cxInstallNullary",
 		"CallExistential",
 		"DictionaryLookup",
+		// e1xMovedFree is a top-level function @_originallyDefinedIn
+		// moves to E1xMoved. It is bound from the module the parser
+		// read off the attribute, not from the module this interface
+		// was parsed as; the symbol it names is asserted below.
+		"E1xMovedFree",
 		"G1mxCountPairs",
 		"G1mxCountSet",
 		"G1mxEchoInts",
@@ -470,15 +476,25 @@ func TestGenerateFixture(t *testing.T) {
 	var accepted []string
 	for _, receiver := range res.Receivers {
 		members := []string{}
-		if receiver.SwiftMethodName != "" {
-			members = append(members, "method="+receiver.SwiftMethodName)
+		for _, method := range receiver.Methods {
+			// An overload set is several methods of one Swift name,
+			// so the selector is what names the member here: two
+			// entries reading "method=e1xOverloaded" would be one
+			// binding reported twice.
+			members = append(members, "method="+method.SwiftName+"("+swiftSelector(method.Labels)+")")
 		}
 		for _, property := range receiver.Properties {
 			members = append(members, "property="+property.Name)
 		}
 		accepted = append(accepted, receiver.TypeName+":"+strings.Join(members, ","))
 	}
-	wantAccepted := "AccClass:property=sealed;AccComputed:property=base,property=v;AccCoro:property=storage;AccS1:method=weighted,property=a;AccS2:property=a,property=b;AccS3:property=a,property=b,property=c;AccS4:property=a,property=b,property=c,property=d;AccS5:method=weighted,property=a,property=b,property=c,property=d,property=e;NonTrivialValue:property=val;ResilientLargeStruct:property=a,property=b,property=c,property=d,property=e,property=total;ResilientPoint:property=x,property=y,property=sum;SwiftwitnessyNonConformer:property=base;T1bxWide:property=a,property=b,property=c;T1cxElem:property=base,property=extra,property=more;T1cxPlain:property=base;T3xBox:property=v;T3xCoroSub:property=storage;T3xIndexed:property=base;T3xPacked:property=n;T3xReadOnlySub:property=base;T3xStringSub:property=base;T3xVariadicSub:property=base"
+	// E1xHost carries five members written in five separate extension
+	// blocks, two of which are one overload set; the selector after each
+	// name is what tells those two apart. G1mHolder's property stood
+	// refused while the wrapper carried at most one method, because its two
+	// methods take struct parameters and the second one disqualified the
+	// whole type rather than itself.
+	wantAccepted := "AccClass:property=sealed;AccComputed:property=base,property=v;AccCoro:property=storage;AccS1:method=weighted(_:),property=a;AccS2:property=a,property=b;AccS3:property=a,property=b,property=c;AccS4:property=a,property=b,property=c,property=d;AccS5:method=weighted(_:),property=a,property=b,property=c,property=d,property=e;E1xHost:method=e1xMovedMember(),method=e1xOverloaded(a:),method=e1xOverloaded(a:b:),method=e1xQualifiedSubject(),method=e1xSameModule(),property=n;E1xMovedStruct:method=e1xMovedTwice(),property=v;G1mHolder:property=base;NonTrivialValue:property=val;ResilientLargeStruct:property=a,property=b,property=c,property=d,property=e,property=total;ResilientPoint:property=x,property=y,property=sum;SwiftwitnessyNonConformer:property=base;T1bxWide:property=a,property=b,property=c;T1cxElem:property=base,property=extra,property=more;T1cxPlain:property=base;T3xBox:property=v;T3xCoroSub:property=storage;T3xIndexed:property=base;T3xPacked:property=n;T3xReadOnlySub:property=base;T3xStringSub:property=base;T3xVariadicSub:property=base"
 	if got := strings.Join(accepted, ";"); got != wantAccepted {
 		t.Errorf("accepted receiver members = %q\nwant %q", got, wantAccepted)
 	}
@@ -527,6 +543,11 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture.AccCoro.init(storage: Swift.Int)",
 		"swiftfixture.SwiftwitnessyNonConformer.base.getter",
 		"swiftfixture.SwiftwitnessyNonConformer.init(base: Swift.Int)",
+		// G1mHolder stood refused while a wrapper carried at most one
+		// method: its two methods take struct parameters neither of
+		// which is bound, and the second one disqualified the type.
+		"swiftfixture.G1mHolder.base.getter",
+		"swiftfixture.G1mHolder.init(base: Swift.Int)",
 		// T1b appended T1bxWide at the end of the fixture, so its
 		// members are the last receiver members and no existing index
 		// moved.
@@ -558,6 +579,27 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture.T3xBox.init(v: Swift.Int)",
 		"swiftfixture.T3xPacked.n.getter",
 		"swiftfixture.T3xPacked.init(lo: Swift.Int, hi: Swift.Int, n: Swift.Int)",
+		// E1. E1xHost is the extension-member host: its body declares
+		// the property and the initializer, and five separate extension
+		// blocks declare the methods below, one of which
+		// @_originallyDefinedIn moves to E1xMoved.
+		"swiftfixture.E1xHost.n.getter",
+		"swiftfixture.E1xHost.init(n: Swift.Int)",
+		// The five extension members of E1xHost. e1xOverloaded is one
+		// Swift name and two signatures, and both are bound: an overload
+		// set resolved by base name alone would pick one arbitrarily.
+		"swiftfixture.ext:E1xHost.e1xSameModule->Swift.Int",
+		"swiftfixture.ext:E1xHost.e1xQualifiedSubject->Swift.Int",
+		"swiftfixture.ext:E1xHost.e1xOverloaded:a=Swift.Int#false->Swift.Int",
+		"swiftfixture.ext:E1xHost.e1xOverloaded:a=Swift.Int#false:b=Swift.Int#false->Swift.Int",
+		"swiftfixture.ext:E1xHost.e1xMovedMember->Swift.Int",
+		// E1xMovedStruct is the non-extension override subject, which is
+		// the modal shape in the 27.0 SDK: the whole struct is moved, so
+		// its metadata, its initializer and both its members mangle in
+		// E1xMoved.
+		"swiftfixture.E1xMovedStruct.v.getter",
+		"swiftfixture.E1xMovedStruct.init(v: Swift.Int)",
+		"swiftfixture.E1xMovedStruct.e1xMovedTwice->Swift.Int",
 		"swiftfixture..add:=Swift.Int#false:=Swift.Int#false->Swift.Int",
 		"swiftfixture..getDestroyCount->Swift.Int",
 		"swiftfixture..makeTwoTuple:=Swift.Int#false:=Swift.Int#false->Swift.Int->Swift.Int",
@@ -724,6 +766,9 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture..t3xPairSet:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int",
 		"swiftfixture..t3xCoroGet:=Swift.Int#false:=Swift.Int#false->Swift.Int",
 		"swiftfixture..t3xReadOnlyGet:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+		// The simplest non-extension override subject: a top-level
+		// function whose symbol names E1xMoved.
+		"swiftfixture..e1xMovedFree:=Swift.Int#false->Swift.Int",
 	}
 	var gotIdentities []string
 	for _, accepted := range res.Accepted {
@@ -738,10 +783,39 @@ func TestGenerateFixture(t *testing.T) {
 	if len(res.Accepted)+len(res.Refused) != len(fixtureDecls) {
 		t.Errorf("fixture census lost declarations: %d accepted + %d refused, want %d", len(res.Accepted), len(res.Refused), len(fixtureDecls))
 	}
+	// Every bound symbol names the module the parser read for that
+	// declaration, which is the fixture's own unless @_originallyDefinedIn
+	// moved it. The earlier form of this check required "$s12swiftfixture"
+	// on every symbol, which is the rule the CoreAI census names as the one
+	// that emits a well-formed symbol resolving to nothing; e1xMovedFree is
+	// the fixture's witness that it is wrong. The check still has teeth in
+	// both directions: it refuses a symbol naming a module no declaration
+	// claimed, and it requires at least one that is not the fixture's, so
+	// deleting the override handling reddens it rather than satisfying it.
+	moved := 0
 	for _, b := range res.Bound {
-		if !strings.HasPrefix(b.Symbol, "$s12swiftfixture") {
-			t.Errorf("%s: symbol %q does not name the fixture module", b.GoName, b.Symbol)
+		want := ""
+		for i := range fixtureDecls {
+			d := &fixtureDecls[i]
+			if d.Kind == swiftinterface.KindFunc && d.Name == b.SwiftName && d.Scope == swiftinterface.ScopeTopLevel {
+				want = d.ManglingModule
+				break
+			}
 		}
+		if want == "" {
+			t.Errorf("%s: no declaration named %q", b.GoName, b.SwiftName)
+			continue
+		}
+		prefix := "$s" + strconv.Itoa(len(want)) + want
+		if !strings.HasPrefix(b.Symbol, prefix) {
+			t.Errorf("%s: symbol %q does not name module %s", b.GoName, b.Symbol, want)
+		}
+		if want != "swiftfixture" {
+			moved++
+		}
+	}
+	if moved == 0 {
+		t.Error("no bound symbol names a module other than swiftfixture; the @_originallyDefinedIn case is not covered")
 	}
 
 	if ok, out := runDifferential(t, outDir); !ok {
@@ -934,7 +1008,7 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		"frozen receiver":                                                                       5,
 		"generic receiver parent":                                                               6,
 		"non-final class property dispatch is unmeasured":                                       2,
-		"property accessor is unresolved or unsupported":                                        41,
+		"property accessor is unresolved or unsupported":                                        40,
 		"receiver parent has inheritance or conformance":                                        37,
 		"receiver parent is not a resilient struct":                                             43,
 		"static receiver property is unsupported":                                               7,
@@ -946,12 +1020,25 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		"subscript: non-final class subscript; only the dispatch thunk is exported":                                1,
 		"subscript: subscript of a generic type; the nominal's metadata is a hidden argument that is not supplied": 1,
 		"subscript: variadic subscript index; the callee takes one Array, not a word per index":                    1,
-		"unsupported-shape: member of extension swiftfixture.SwiftwitnessxImpl":                                    2,
-		"unsupported-shape: member of extension swiftfixture.SwiftwitnessyBox":                                     1,
-		"unsupported-shape: member of extension swiftfixture.SwiftwitnessyImpl":                                    1,
-		"unsupported-shape: member of extension swiftfixture.SwiftwitnessyShapes":                                  1,
-		"unsupported-shape: member of extension swiftfixture.T1cxBox":                                              3,
-		"unsupported-shape: member of extension swiftfixture.T1cxElem":                                             1,
+		// A member of an extension now says which part of the
+		// extension's provenance was not read, rather than only that it
+		// is one. chainedOnImpl reaches a different reason entirely:
+		// its extension resolves, so the classifier gets as far as the
+		// static receiver it actually has.
+		"unsupported-shape: member of extension swiftfixture.SwiftwitnessxImpl; extension has conformance":                  2,
+		"unsupported-shape: member of extension swiftfixture.SwiftwitnessyBox; extension has conformance":                   1,
+		"metatype-self: static method; self is type metadata, which is not obtained":                                        1,
+		"unsupported-shape: member of extension swiftfixture.SwiftwitnessyShapes; extension target is missing or ambiguous": 1,
+		"unsupported-shape: member of extension swiftfixture.T1cxBox; extension has conformance":                            3,
+		"unsupported-shape: member of extension swiftfixture.T1cxElem; extension has conformance":                           1,
+		// The two Foundation.UUID extension members. Their provenance is
+		// read and refused for the module it names, not for a spelling
+		// the parser could not split.
+		"unsupported-shape: member of extension Foundation.UUID; extension target is foreign module": 2,
+		// The third e1xOverloaded signature, whose Swift.String argument
+		// has no measured lowering in receiver position. Its two
+		// siblings bind; this one is refused by name.
+		"method of extension E1xHost is ambiguous or unsupported": 1,
 	}
 	gotReceiverReasons := make(map[string]int)
 	for _, refusal := range res.Refused {

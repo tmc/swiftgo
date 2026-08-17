@@ -2486,3 +2486,104 @@ public func t3xKeyPathPackedHi() -> WritableKeyPath<T3xPacked, Bool> { \T3xPacke
 public func t3xApplyPacked(_ kp: KeyPath<T3xPacked, Swift.Bool>, _ root: T3xPacked) -> Bool {
     return root[keyPath: kp]
 }
+
+// MARK: - E1x — extension members, qualified subjects and @_originallyDefinedIn
+//
+// @_originallyDefinedIn does not swap a module string into the extension
+// context. It changes the module the extension is mangled in, and the
+// extension-context component exists only when that module differs from the
+// extended type's own module. Both directions are here, because an
+// implementation that always removes the component and one that always
+// substitutes it are each right about half of these and silently wrong about
+// the other half. Measured symbols are in the comment above each block.
+
+public struct E1xHost {
+    public var n: Swift.Int
+    public init(n: Swift.Int) { self.n = n }
+}
+
+// Same-module extension member, no override:
+//   $s12swiftfixture7E1xHostV13e1xSameModuleSiyF
+// The member of a same-module extension carries no extension context at all,
+// so a binding that emitted one for every extension member would be wrong here
+// before any override is involved.
+extension E1xHost {
+    public func e1xSameModule() -> Swift.Int { return n &* 2 }
+}
+
+// The subject written module-qualified, which is how a 27.0 SDK interface
+// prints every extension subject. Swift 6.3.3 prints it back as
+// "extension swiftfixture.E1xHost" with a dot, not "swiftfixture::E1xHost".
+extension swiftfixture.E1xHost {
+    public func e1xQualifiedSubject() -> Swift.Int { return n &* 3 }
+}
+
+// Two overloads of one base name differing only in a later parameter:
+//   $s12swiftfixture7E1xHostV13e1xOverloaded1aS2i_tF
+//   $s12swiftfixture7E1xHostV13e1xOverloaded1a1bS2i_SitF
+// Resolution by base name alone picks an arbitrary one.
+// A third overload takes a parameter with no measured Go lowering as a
+// receiver argument, so it is refused while its two siblings bind. It is the
+// accounting witness for the set: a member credited to a receiver by base name
+// rather than by signature reports this one accepted and emits nothing for it,
+// and every overload set in the SDK is a place that can happen.
+//   $s12swiftfixture7E1xHostV13e1xOverloaded1a1sS2i_SStF
+extension E1xHost {
+    public func e1xOverloaded(a: Swift.Int) -> Swift.Int { return n &+ a }
+    public func e1xOverloaded(a: Swift.Int, b: Swift.Int) -> Swift.Int { return n &+ a &+ b }
+    public func e1xOverloaded(a: Swift.Int, s: Swift.String) -> Swift.Int { return n &+ a &+ s.count }
+}
+
+// Override on an extension of a LOCAL type. The extended type stays in
+// swiftfixture and the extension moves to E1xMoved, so the two differ and the
+// extension context is present, holding the override's module:
+//   $s12swiftfixture7E1xHostV0B5MovedE03e1xD6MemberSiyF   -> resolves
+//   $s12swiftfixture7E1xHostV14e1xMovedMemberSiyF         -> 0x0
+// Attribute run is two lines, not five.
+@available(macOS 15.0, *)
+@_originallyDefinedIn(module: "E1xMoved", macOS 15.0)
+extension E1xHost {
+    public func e1xMovedMember() -> Swift.Int { return n &+ 1 }
+}
+
+// Override on an extension of a FOREIGN type, retargeted to that type's own
+// module. This is the CoreAI shape: the extension's module becomes the
+// extended type's module, so the extension context disappears entirely and the
+// member mangles as if it were declared inline in Foundation.
+//   $s10Foundation4UUIDV12swiftfixtureE15e1xForeignPlainSiyF -> resolves
+//   $s10Foundation4UUIDV15e1xForeignMovedSiyF                -> resolves
+//   $s10Foundation4UUIDV10FoundationE15e1xForeignMovedSiyF   -> 0x0
+extension Foundation.UUID {
+    public func e1xForeignPlain() -> Swift.Int { return 1 }
+}
+
+@available(macOS 15.0, *)
+@_originallyDefinedIn(module: "Foundation", macOS 15.0)
+extension Foundation.UUID {
+    public func e1xForeignMoved() -> Swift.Int { return 2 }
+}
+
+// Override on a NON-extension subject. A public struct is the modal case in
+// the 27.0 SDK: of 2160 override blocks, ~944 are not extensions. The struct's
+// metadata, initializer and every member move to E1xMoved:
+//   $s8E1xMoved0aB6StructVN
+//   $s8E1xMoved0aB6StructV1vACSi_tcfC
+//   $s8E1xMoved0aB6StructV03e1xB5TwiceSiyF
+//   $s12swiftfixture14E1xMovedStructV13e1xMovedTwiceSiyF -> 0x0
+// Attribute run is four lines, not five.
+@available(macOS 15.0, iOS 18.0, tvOS 18.0, *)
+@_originallyDefinedIn(module: "E1xMoved", macOS 15.0)
+@_originallyDefinedIn(module: "E1xMoved", iOS 18.0)
+@_originallyDefinedIn(module: "E1xMoved", tvOS 18.0)
+public struct E1xMovedStruct {
+    public var v: Swift.Int
+    public init(v: Swift.Int) { self.v = v }
+    public func e1xMovedTwice() -> Swift.Int { return v &* 2 }
+}
+
+// Override on a top-level function, the simplest non-extension subject:
+//   $s8E1xMoved03e1xB4FreeyS2iF                -> resolves
+//   $s12swiftfixture12e1xMovedFreeyS2iF        -> 0x0
+@available(macOS 15.0, *)
+@_originallyDefinedIn(module: "E1xMoved", macOS 15.0)
+public func e1xMovedFree(_ x: Swift.Int) -> Swift.Int { return x &+ 3 }

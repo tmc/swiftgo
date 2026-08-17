@@ -193,8 +193,8 @@ func resultRoutes(res *Result) []Route {
 	}
 	for _, r := range res.Receivers {
 		receivers = append(receivers, r.Metadata, r.Initializer)
-		if r.MethodSymbol != "" {
-			receivers = append(receivers, r.MethodSymbol)
+		for _, m := range r.Methods {
+			receivers = append(receivers, m.Symbol)
 		}
 		for _, p := range r.Properties {
 			receivers = append(receivers, p.Getter)

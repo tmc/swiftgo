@@ -1,6 +1,6 @@
 {
   "module": "swiftfixture",
-  "total": 542,
+  "total": 558,
   "declarations": [
     {
       "index": 0,
@@ -582,13 +582,13 @@
       "index": 104,
       "identity": "swiftfixture.ext:SwiftwitnessxImpl.zeta-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "unsupported-shape: member of extension swiftfixture.SwiftwitnessxImpl"
+      "reason": "unsupported-shape: member of extension swiftfixture.SwiftwitnessxImpl; extension has conformance"
     },
     {
       "index": 105,
       "identity": "swiftfixture.ext:SwiftwitnessxImpl.alpha-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "unsupported-shape: member of extension swiftfixture.SwiftwitnessxImpl"
+      "reason": "unsupported-shape: member of extension swiftfixture.SwiftwitnessxImpl; extension has conformance"
     },
     {
       "index": 106,
@@ -1147,13 +1147,13 @@
       "index": 206,
       "identity": "swiftfixture.ext:SwiftwitnessyShapes.chained:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "unsupported-shape: member of extension swiftfixture.SwiftwitnessyShapes"
+      "reason": "unsupported-shape: member of extension swiftfixture.SwiftwitnessyShapes; extension target is missing or ambiguous"
     },
     {
       "index": 207,
       "identity": "swiftfixture.ext:SwiftwitnessyImpl.chainedOnImpl:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "unsupported-shape: member of extension swiftfixture.SwiftwitnessyImpl"
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained"
     },
     {
       "index": 208,
@@ -1301,7 +1301,7 @@
       "index": 232,
       "identity": "swiftfixture.ext:SwiftwitnessyBox.carried-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "unsupported-shape: member of extension swiftfixture.SwiftwitnessyBox"
+      "reason": "unsupported-shape: member of extension swiftfixture.SwiftwitnessyBox; extension has conformance"
     },
     {
       "index": 233,
@@ -1570,14 +1570,12 @@
     {
       "index": 281,
       "identity": "swiftfixture.G1mHolder.base.getter",
-      "verdict": "refused",
-      "reason": "property accessor is unresolved or unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 282,
       "identity": "swiftfixture.G1mHolder.init(base: Swift.Int)",
-      "verdict": "refused",
-      "reason": "initializer is ambiguous or unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 283,
@@ -1985,7 +1983,7 @@
       "index": 358,
       "identity": "swiftfixture.ext:T1cxElem.unit-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "unsupported-shape: member of extension swiftfixture.T1cxElem"
+      "reason": "unsupported-shape: member of extension swiftfixture.T1cxElem; extension has conformance"
     },
     {
       "index": 359,
@@ -2031,19 +2029,19 @@
       "index": 366,
       "identity": "swiftfixture.ext:T1cxBox.tag-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "unsupported-shape: member of extension swiftfixture.T1cxBox"
+      "reason": "unsupported-shape: member of extension swiftfixture.T1cxBox; extension has conformance"
     },
     {
       "index": 367,
       "identity": "swiftfixture.ext:T1cxBox.unit-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "unsupported-shape: member of extension swiftfixture.T1cxBox"
+      "reason": "unsupported-shape: member of extension swiftfixture.T1cxBox; extension has conformance"
     },
     {
       "index": 368,
       "identity": "swiftfixture.ext:T1cxBox.seed-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "unsupported-shape: member of extension swiftfixture.T1cxBox"
+      "reason": "unsupported-shape: member of extension swiftfixture.T1cxBox; extension has conformance"
     },
     {
       "index": 369,
@@ -3046,6 +3044,91 @@
       "identity": "swiftfixture..t3xApplyPacked:=Swift.KeyPath\u003cswiftfixture.T3xPacked, Swift.Bool\u003e#false:=swiftfixture.T3xPacked#false-\u003eSwift.Bool",
       "verdict": "refused",
       "reason": "key-path: key path parameter; the value is a runtime-built class instance no binding constructs"
+    },
+    {
+      "index": 542,
+      "identity": "swiftfixture..E1xHost",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 543,
+      "identity": "swiftfixture.E1xHost.n.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 544,
+      "identity": "swiftfixture.E1xHost.init(n: Swift.Int)",
+      "verdict": "accepted"
+    },
+    {
+      "index": 545,
+      "identity": "swiftfixture.ext:E1xHost.e1xSameModule-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 546,
+      "identity": "swiftfixture.ext:E1xHost.e1xQualifiedSubject-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 547,
+      "identity": "swiftfixture.ext:E1xHost.e1xOverloaded:a=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 548,
+      "identity": "swiftfixture.ext:E1xHost.e1xOverloaded:a=Swift.Int#false:b=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 549,
+      "identity": "swiftfixture.ext:E1xHost.e1xOverloaded:a=Swift.Int#false:s=Swift.String#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "method of extension E1xHost is ambiguous or unsupported"
+    },
+    {
+      "index": 550,
+      "identity": "swiftfixture.ext:E1xHost.e1xMovedMember-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 551,
+      "identity": "swiftfixture.ext:UUID.e1xForeignPlain-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "unsupported-shape: member of extension Foundation.UUID; extension target is foreign module"
+    },
+    {
+      "index": 552,
+      "identity": "swiftfixture.ext:UUID.e1xForeignMoved-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "unsupported-shape: member of extension Foundation.UUID; extension target is foreign module"
+    },
+    {
+      "index": 553,
+      "identity": "swiftfixture..E1xMovedStruct",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 554,
+      "identity": "swiftfixture.E1xMovedStruct.v.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 555,
+      "identity": "swiftfixture.E1xMovedStruct.init(v: Swift.Int)",
+      "verdict": "accepted"
+    },
+    {
+      "index": 556,
+      "identity": "swiftfixture.E1xMovedStruct.e1xMovedTwice-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 557,
+      "identity": "swiftfixture..e1xMovedFree:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
     }
   ],
   "reason_histogram": {
@@ -3064,13 +3147,15 @@
     "generic-runtime: conformance requirement H : swiftfixture.T3xRooted; no witness table is acquired": 1,
     "generic-runtime: conformance requirement T : swiftfixture.CustomValueProtocol; no witness table is acquired": 1,
     "generic: generic signature": 3,
-    "initializer is ambiguous or unsupported": 2,
+    "initializer is ambiguous or unsupported": 1,
     "key-path: erased key path parameter; the root and value types are not in the type": 2,
     "key-path: key path parameter; the value is a runtime-built class instance no binding constructs": 5,
     "key-path: key path result; the value is a runtime-built class instance no binding constructs": 5,
     "key-path: reference-writable key path parameter; the class-root setter is unmeasured": 1,
+    "metatype-self: static method; self is type metadata, which is not obtained": 1,
+    "method of extension E1xHost is ambiguous or unsupported": 1,
     "non-final class property dispatch is unmeasured": 2,
-    "not a function; only functions are bound": 63,
+    "not a function; only functions are bound": 65,
     "parameter 0 has type \"[Swift.Double : Swift.Int]\": dictionary key Swift.Double is not a measured key; Int and String are": 1,
     "parameter 0 has type \"any Swift.Error\": protocol Swift.Error is declared in module Swift, whose protocol declarations this interface does not print": 1,
     "parameter 0 has type \"any swiftfixture.T2axAssoc\": protocol swiftfixture.T2axAssoc has associated type Element; the container is the same size and nothing here derives the associated type, which needs the associated-type walk": 1,
@@ -3087,7 +3172,7 @@
     "parameter 0 has type \"swiftfixture.DestroyTracker?\": optional payload swiftfixture.DestroyTracker: type \"swiftfixture.DestroyTracker\" has no measured Go lowering": 1,
     "parameter 0 has type \"swiftfixture.T2bxAnyValue\": T2bxAnyValue is an erasing box: a frozen struct whose one stored property is the class reference swiftfixture.T2bxAnyValueStorage, so the value is returned directly in one register at +1 and nothing here runs the release it owes": 1,
     "parameter 0 type PackedSubword cannot be constructed; its initializer is not bound": 1,
-    "property accessor is unresolved or unsupported": 41,
+    "property accessor is unresolved or unsupported": 40,
     "receiver method is ambiguous or unsupported": 2,
     "receiver parent has inheritance or conformance": 37,
     "receiver parent is not a resilient struct": 43,
@@ -3120,12 +3205,12 @@
     "unmeasured: unmeasured: variadic of Swift.UInt8, which Swift passes as an Array: Array of Swift.UInt8 parameter; the measured elements are Int, Int64, Double and Float": 1,
     "unsupported property type": 18,
     "unsupported-shape: inout parameter; the caller's storage is unmeasured": 2,
-    "unsupported-shape: member of extension swiftfixture.SwiftwitnessxImpl": 2,
-    "unsupported-shape: member of extension swiftfixture.SwiftwitnessyBox": 1,
-    "unsupported-shape: member of extension swiftfixture.SwiftwitnessyImpl": 1,
-    "unsupported-shape: member of extension swiftfixture.SwiftwitnessyShapes": 1,
-    "unsupported-shape: member of extension swiftfixture.T1cxBox": 3,
-    "unsupported-shape: member of extension swiftfixture.T1cxElem": 1,
+    "unsupported-shape: member of extension Foundation.UUID; extension target is foreign module": 2,
+    "unsupported-shape: member of extension swiftfixture.SwiftwitnessxImpl; extension has conformance": 2,
+    "unsupported-shape: member of extension swiftfixture.SwiftwitnessyBox; extension has conformance": 1,
+    "unsupported-shape: member of extension swiftfixture.SwiftwitnessyShapes; extension target is missing or ambiguous": 1,
+    "unsupported-shape: member of extension swiftfixture.T1cxBox; extension has conformance": 3,
+    "unsupported-shape: member of extension swiftfixture.T1cxElem; extension has conformance": 1,
     "unsupported-type: vector argument Swift.SIMD4\u003cSwift.Double\u003e has no measured register lowering; only SIMD4\u003cFloat\u003e is measured": 1
   }
 }

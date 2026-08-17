@@ -397,8 +397,14 @@ func (g *Generator) bindSubstitution(d *swiftinterface.Decl, sig genericShape, s
 	for i, r := range sig.reqs {
 		reqs[i] = swiftmangle.Requirement{Subject: r.subject, Protocol: r.proto}
 	}
+	// The mangling module, which is the declaring one unless
+	// @_originallyDefinedIn moved this declaration.
+	module := g.manglingModuleOf(d)
+	if module == "" {
+		return Binding{}, "@_originallyDefinedIn names more than one module; which one the symbol uses was not read"
+	}
 	sym, err := swiftmangle.MangleFunc(swiftmangle.Func{
-		Module:        g.Module,
+		Module:        module,
 		Name:          d.Name,
 		Params:        params,
 		Labels:        labels,
@@ -493,7 +499,8 @@ type Constructor struct {
 // Swift initialized, so a type with no bound initializer cannot be produced at
 // all and is not a substitution this can honour.
 func (g *Generator) constructorFor(name string) (Constructor, bool) {
-	for _, r := range g.receiverBindings() {
+	receivers, _ := g.receiverBindings()
+	for _, r := range receivers {
 		if r.TypeName == name && !r.IsClass {
 			return Constructor{GoName: r.GoName, Labels: r.InitLabels, Params: r.InitParams}, true
 		}

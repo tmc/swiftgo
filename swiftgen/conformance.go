@@ -263,14 +263,23 @@ func (g *Generator) conformanceFacts() []conformanceFact {
 		if d.Scope != swiftinterface.ScopeExtension || !d.ExtensionConformance || d.ExtensionNominal == "" {
 			continue
 		}
+		// The fact is keyed by the qualified spelling, which is what the
+		// types being checked against it are written in. ExtensionNominal
+		// is the type within its module: it held the qualified spelling
+		// only while the parser failed to recognize a dotted subject as
+		// qualified and left the module glued onto the front of it.
+		nominal := d.ExtensionNominal
+		if d.ExtensionQualified {
+			nominal = d.ExtensionModule + "." + d.ExtensionNominal
+		}
 		for _, proto := range extensionProtocols(d.ExtensionRawTarget) {
-			key := d.ExtensionNominal + " : " + proto + " | " + d.ExtensionRawTarget
+			key := nominal + " : " + proto + " | " + d.ExtensionRawTarget
 			if seen[key] {
 				continue
 			}
 			seen[key] = true
 			out = append(out, conformanceFact{
-				nominal:  d.ExtensionNominal,
+				nominal:  nominal,
 				protocol: proto,
 				where:    d.ExtensionRequirements,
 			})
