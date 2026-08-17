@@ -24,6 +24,18 @@ const (
 	// index and value types, and its accessors mangle as ci and the
 	// accessor letter where a property's mangle as v and the letter.
 	KindSubscript DeclKind = "subscript"
+	// KindProtocol is a protocol declaration. It produces no Decl of its
+	// own — a protocol declares no entry point to call — and appears only
+	// as the ParentKind of the members printed inside its braces. Without
+	// it the only test for "this declaration is a protocol requirement" is
+	// the negative Scope == ScopeType && ParentKind == "", which is also
+	// what an unread enclosing scope looks like.
+	KindProtocol DeclKind = "protocol"
+	// KindAssociatedType is an associatedtype line. It declares nothing to
+	// call and produces no Decl, and exists so that a protocol's printed
+	// requirement order can be recorded complete rather than with its
+	// associated types silently missing from it.
+	KindAssociatedType DeclKind = "associatedtype"
 )
 
 type Verdict string
@@ -395,6 +407,46 @@ type Protocol struct {
 	// Attributes are the attributes printed on the declaration's own line,
 	// such as @objc and @_marker.
 	Attributes []string
+
+	// Requirements are the members printed inside this protocol's braces,
+	// in printed order, including the associated types.
+	//
+	// The order is retained because it is a source fact worth keeping, and
+	// not because it is a witness table index. A witness table is
+	// positional, but the position is decided by the protocol's owner and
+	// is grouped — inherited conformances, then associated conformances,
+	// then associated types, then the value requirements — so a printed
+	// position is not a slot number. The index is read from the symbols,
+	// as (requirement Tq - protocol TL) / 8. See RequirementOrderWhy for
+	// the shapes whose printed order is known to be incomplete.
+	Requirements []ProtocolRequirement
+
+	// RequirementOrderWhy names the shape whose requirement order this
+	// parser did not recover, and is empty when Requirements is the whole
+	// printed body in printed order. A caller that dispatches a
+	// requirement must refuse a protocol that sets it rather than guess
+	// the missing entries: a wrong slot is a plausible number, not a
+	// fault.
+	RequirementOrderWhy string
+}
+
+// A ProtocolRequirement is one member printed inside a protocol's braces.
+//
+// A requirement that declares something callable also appears in File.Decls,
+// and Decl is its index there; a requirement that declares nothing callable —
+// an associatedtype — has Decl of -1. The two views are kept in step by
+// construction rather than by matching names, because a protocol may print two
+// members with the same base name and different signatures.
+type ProtocolRequirement struct {
+	// Name is the member's base name, and is empty for a subscript, whose
+	// identity is its signature rather than a name.
+	Name string
+	// Kind is the member's kind: KindFunc, KindVar, KindSubscript,
+	// KindInit or KindAssociatedType.
+	Kind DeclKind
+	// Decl is the index in File.Decls of the Decl this requirement
+	// produced, or -1 when it produced none.
+	Decl int
 }
 
 // ClassConstrained reports whether the protocol is restricted to class types,
@@ -525,6 +577,8 @@ func Parse(r io.Reader, module string) (*File, error) {
 			if name := associatedTypeName(line); name != "" {
 				if i, ok := protoIndex[scopeName]; ok {
 					protocols[i].AssociatedTypes = append(protocols[i].AssociatedTypes, name)
+					protocols[i].Requirements = append(protocols[i].Requirements,
+						ProtocolRequirement{Name: name, Kind: KindAssociatedType, Decl: -1})
 				}
 			}
 		}
@@ -887,6 +941,16 @@ func Parse(r io.Reader, module string) (*File, error) {
 		}
 
 		decls = append(decls, d)
+		// A member printed inside a protocol's braces is a requirement,
+		// and its position among its siblings is recorded here because
+		// nothing downstream can reconstruct it: File.Decls is one flat
+		// slice interleaving every declaration in the file.
+		if d.ParentKind == KindProtocol && !tr.lost && scope == ScopeType {
+			if i, ok := protoIndex[scopeName]; ok {
+				protocols[i].Requirements = append(protocols[i].Requirements,
+					ProtocolRequirement{Name: d.Name, Kind: d.Kind, Decl: len(decls) - 1})
+			}
+		}
 		currentAttributes, currentAvailability, currentODI = nil, nil, nil
 		// A property or a subscript that opened a brace on this line owns
 		// the accessor lines that follow, until the block closes. A block
@@ -917,7 +981,38 @@ func Parse(r io.Reader, module string) (*File, error) {
 	}
 	ResolveExtensionProvenance(decls, module)
 	resolveSuperclassRequirements(decls, module)
+	for i := range protocols {
+		protocols[i].RequirementOrderWhy = requirementOrderWhy(&protocols[i])
+	}
 	return &File{Header: header, Grammar: gram, Decls: decls, Protocols: protocols}, nil
+}
+
+// requirementOrderWhy names the shape whose printed body is not the protocol's
+// requirement list, and returns "" when it is.
+//
+// Each of these was measured rather than assumed. A refining protocol's table
+// leads with one slot per inherited protocol, holding that protocol's witness
+// table rather than a function, and the inherited requirements are reached
+// through it and are printed in the other protocol's body, not in this one. A
+// marker protocol emits no descriptor and no table at all. An @objc protocol's
+// requirements are reached by selector, so there is no slot to number.
+func requirementOrderWhy(p *Protocol) string {
+	for _, a := range p.Attributes {
+		switch a {
+		case "@_marker":
+			return "marker protocol; the compiler checks it and emits no protocol descriptor and no witness table, so it has no requirement slots"
+		case "@objc":
+			return "@objc protocol; its requirements are reached by selector rather than by a witness table slot"
+		}
+	}
+	for _, in := range p.Inherited {
+		if in == "AnyObject" || in == "Swift.AnyObject" {
+			// A class constraint adds no requirement and no slot.
+			continue
+		}
+		return "protocol refines " + in + "; the inherited requirements are printed in that protocol's body and reached through a leading slot of this one, so the printed order here is not the whole requirement order"
+	}
+	return ""
 }
 
 // protocolHeader reads a protocol declaration's header off one line.
@@ -1417,6 +1512,13 @@ func headerFrame(line string) scopeFrame {
 					frame.declKind = KindClass
 				case "enum ":
 					frame.declKind = KindEnum
+				case "protocol ":
+					// A protocol is not a nominal a member can
+					// be bound against, and before D1 this
+					// frame left declKind empty, which made a
+					// requirement indistinguishable from a
+					// member whose enclosing scope was unread.
+					frame.declKind = KindProtocol
 				}
 				frame.frozen = keywordIndex(line, "@frozen") != -1
 				frame.final = keywordIndex(line, "final ") != -1
