@@ -62,6 +62,14 @@ func (p Plan) Execute(fn, self, resultPtr uintptr, args []Arg, hidden ...uintptr
 			return Result{}, fmt.Errorf("plan %s argument %d: value has %d words, plan needs %d",
 				p.Symbol, i, len(words), count)
 		}
+		if spec.InOut && a.Lo == 0 {
+			// The word is the address of the caller's storage and
+			// the callee dereferences it. A zero there is not a
+			// value the callee can interpret; it is a caller that
+			// did not supply storage, and refusing is the difference
+			// between an error and a fault inside Swift.
+			return Result{}, fmt.Errorf("plan %s argument %d: inout address is nil", p.Symbol, i)
+		}
 		switch spec.Kind {
 		case KindInt, KindFloat:
 			if spec.Reg >= 0 {
@@ -101,7 +109,21 @@ func (p Plan) Execute(fn, self, resultPtr uintptr, args []Arg, hidden ...uintptr
 		c.a[spec.Reg] = hidden[i]
 	}
 	do(c)
-	return Result{R1: c.r1, R2: c.r2, R3: c.r3, R4: c.r4, F: c.fr, Err: c.err}, nil
+	res := Result{R1: c.r1, R2: c.r2, R3: c.r3, R4: c.r4, F: c.fr}
+	if p.Throws {
+		// The trampoline zeroes x21 before every call and reads it back
+		// after every call, so the register is carried whatever the
+		// plan says. What the plan decides is whether the value means
+		// anything. A non-throwing callee is under no measured
+		// obligation to leave x21 alone — preservation was observed for
+		// the two callees probed and the general guarantee is
+		// unresolved — so reporting the register for a plan that did
+		// not declare a throw would hand the caller a number whose
+		// provenance is unknown. It is reported only where the callee's
+		// own convention says it is an error box.
+		res.Err = c.err
+	}
+	return res, nil
 }
 
 // argWords returns the words of an aggregate argument in order. The first two

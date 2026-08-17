@@ -89,6 +89,19 @@ type ArgSpec struct {
 	Ownership Ownership
 	// Cleanup is the cleanup action for this value after the call.
 	Cleanup Cleanup
+	// InOut marks an argument whose word is the address of the caller's
+	// storage rather than the value. The callee reads and writes through
+	// it, so the storage must be pinned for the call and read back after
+	// it.
+	//
+	// It is a placement fact, not a decoration: without it a by-value plan
+	// and an inout plan of the same pointee serialize identically, and the
+	// difference between them is whether the callee dereferences the word.
+	// [validateArg] holds it to the measured shape — one whole integer
+	// word in an argument register — so a plan that would spill the address
+	// to the stack, split it across registers, or put it in the float file
+	// is refused rather than executed.
+	InOut bool
 }
 
 // ResultSpec is the result convention of a call.
@@ -153,9 +166,24 @@ type Plan struct {
 	// nothing.
 	Result ResultSpec
 
-	// Throws is true when x21 must be zeroed before the call and read after
-	// it; a throwing call carries its error there. B1's accepted set has no
-	// throwing shape, so every B1 plan leaves it false; B4 fills it in.
+	// Throws is true when the callee's convention carries an error in x21.
+	//
+	// The trampoline zeroes x21 before every call and reads it back after
+	// every call, so this does not switch the carrier on. It decides
+	// whether [Plan.Execute] reports the register in [Result.Err]: for a
+	// plan that did not declare a throw the value is not an error box and
+	// is not reported.
+	//
+	// The zeroing is the caller's job and is unconditional for that reason.
+	// Measured: a throwing callee's success path does not write x21 at all
+	// at -O and merely restores what it was handed at -Onone, so a caller
+	// that skipped the zeroing and left 0xDEADBEEF there reads back
+	// 0xDEADBEEF on a successful call and decides the callee threw.
+	//
+	// This covers the untyped throw only. A throws(E) declaration uses x21
+	// as a 0/1 flag and returns the thrown value in the ordinary result
+	// registers; swiftinterface refuses one by name rather than planning it
+	// here.
 	Throws bool
 }
 
@@ -358,6 +386,30 @@ func validateArg(symbol, label string, i int, a ArgSpec) error {
 	case CleanupNone, CleanupRelease, CleanupDestroy:
 	default:
 		return fmt.Errorf("plan %s %s %d: invalid cleanup %q", symbol, label, i, a.Cleanup)
+	}
+	if a.InOut {
+		// The measured shape is one whole pointer in one argument
+		// register. Everything outside it is a question no fixture has
+		// answered: whether an inout address past x7 spills to the
+		// stack as a pointer was not established, an address is not a
+		// float, and no inout takes two registers however wide the
+		// pointee is.
+		if a.Kind != KindInt {
+			return fmt.Errorf("plan %s %s %d: inout kind %d; the caller's address travels in an integer register",
+				symbol, label, i, a.Kind)
+		}
+		if a.Width != 8 || a.Align != 8 {
+			return fmt.Errorf("plan %s %s %d: inout width %d align %d; the address is a whole word",
+				symbol, label, i, a.Width, a.Align)
+		}
+		if count != 1 {
+			return fmt.Errorf("plan %s %s %d: inout count %d; the address is one word",
+				symbol, label, i, a.Count)
+		}
+		if a.Reg < 0 {
+			return fmt.Errorf("plan %s %s %d: inout in stack slot %d; an inout address spilled to the stack is unmeasured",
+				symbol, label, i, a.Stack)
+		}
 	}
 	return nil
 }
