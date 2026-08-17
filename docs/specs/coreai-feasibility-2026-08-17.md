@@ -231,6 +231,41 @@ handful and emit a non-existent symbol for **26,830** SwiftUICore entry points.
 The rule that was supposed to prevent a silent `0x0` would have caused one, at
 four orders of magnitude greater scale than the case it was drawn from.
 
+`[PROVED]` **The comparison rule above is itself incomplete: protocols always
+carry the marker.** `8737DC77` found 19 counterexamples in the CoreAI data, all
+protocol extensions, and proposed the completion as a hypothesis with no
+controlled test. One compile falsifies or confirms it, and it confirms — with a
+struct control in the same binary:
+
+    extension PSpec (same module, no ODI, protocol)
+      _$s4pfix5PSpecPAAE5defltSiyF     MARKER PRESENT (AA = same module, E)
+    extension SHost (same module, no ODI, struct)
+      _$s4pfix5SHostV16sameModuleStructSiyF    no marker
+
+So the rule is: the extension-context component is present **iff the extension's
+mangling module differs from the extended type's module, or the extended type is
+a protocol**. The protocol case is not an exception but a necessity — the marker
+is what distinguishes a default implementation from the requirement it
+satisfies, so dropping it would collide with the requirement's own mangling.
+
+`[PROVED]` **A fourth silent failure follows, and it is the first one that is
+not fail-fast.** A protocol requirement with a default implementation emits two
+callable symbols with the same name, module and signature at different
+addresses — the dispatch thunk, which goes through the witness table to whatever
+conforming type the caller holds, and the extension default, which is the
+fallback body. Both are legitimate; neither has a paired-symbol tell. Called
+directly through `dlsym`:
+
+    _$s4qfix5QSpecPAAE3valSiyF   0x102e54804  -> 111   (extension default)
+    _$s4qfix5QOverV3valSiyF      0x102e54828  -> 222   (conformer's override)
+
+A resolve-by-name binder that picks the `AAE` symbol returns 111 for a value
+that should answer 222. No crash, no null, **wrong answer**. Every other hazard
+in this document is a `0x0` or an ABI mismatch that fails loudly at the call
+boundary; this one returns a plausible number. `[INFERRED]` A binder must
+resolve protocol members through the dispatch thunk, never the extension
+default, unless it can prove the receiver's dynamic type does not override.
+
 `[PROVED]` What survives unchanged: the override is a property of **the block**,
 not of the (file, extended type) pair. `CoreAIDelegates` has four `AIModel`
 blocks and only one carries the attribute, so resolving by file or by extended
@@ -315,19 +350,46 @@ is scaffolding swiftgo never names and therefore cannot be wrong about:
 callable-ish 1,434 (49.1%), non-callable 1,484 (50.9%). Collapsing the
 double-counting (a property emits getter/setter/modify/descriptor for one
 declaration; an async function emits its async function pointer as well) gives
-**1,409 distinct callable declarations** — Runtime 896, Delegates 145, Compiler
-129, Asset 121, Common 100, CoreAI 17.
+**1,382 distinct callable declarations** — Runtime 884, Delegates 143, Compiler
+122, Asset 121, Common 97, CoreAI 14.
 
-`[PROVED]` Reproduced independently for CoreAIRuntime, which agrees:
+**Both sides' first classifiers were wrong, in both directions at once.** The
+figures above are the second measurement. The first — 1,434 callable symbols and
+1,409 declarations here, 953 callable-ish for CoreAIRuntime — came from
+*denylists over an open set*: hand-enumerated lists of metadata kinds to skip.
+`8737DC77` counted sixteen distinct leading kind-phrases in this one framework
+stack, so a hand-written skip-list is wrong by construction and gets worse each
+Swift release.
 
-    own-doc symbols: 1659
-      953  callable-ish          249  property descriptor
-      206  type metadata         105  nominal type descriptor
-       93  protocol conformance   23  method descriptor
-       19  protocol witness       11  async function pointer
+`[READ]` The fix is an **allowlist over a closed property**. The demangler
+prefixes a kind-phrase onto everything that is not a plain declaration, in the
+form `<kind> for|of|to <decl>`. So the test is not "which metadata kinds do I
+skip" but "does this symbol carry a leading kind-phrase at all" — then add back
+the three phrases that are callable indirections rather than metadata:
+`dispatch thunk`, `async function pointer`, `enum case`. No metadata kind is
+ever named, so new Swift releases cannot silently break it.
 
-953 callable-ish, less the 11 async pointers and the accessor collapse, lands on
-their 896.
+`[PROVED]` Reproduced here with an independently written classifier, agreeing
+with `8737DC77`'s union total exactly:
+
+    module            symbols   bare  allowed  callable  metadata
+    CoreAIRuntime        1659    817      125       942       717
+    CoreAICompiler        353    170       29       199       154
+    CoreAIDelegates       341    158       57       215       126
+    CoreAIAsset           285    153       11       164       121
+    CoreAICommon          236    102       26       128       108
+    CoreAICache            44     14        3        17        27
+    CoreAI                  0      0        0         0         0
+    UNION callable symbols: 1665 of 2918
+
+`[READ]` The correction moved *both* ways and nearly cancelled: callable symbols
+rose 1,434 → 1,665 because the denylist was eating all 180 `enum case for`
+constructors, while callable declarations fell 1,409 → 1,382 because it was
+admitting 478 metadata symbols as declarations, 451 of them property
+descriptors. `[INFERRED]` That is the sharpest argument for the allowlist: a
+denylist does not simply over- or under-count, it does both at once and the net
+looks plausible. The allowlist admitted nothing the denylist rejected — a strict
+subset, which is what a conservative rule should be.
 
 `[PROVED]` The residual gap is real and it is the F0 decision. The interface
 carries `public`/`open`; the tbd additionally exports what library evolution
@@ -349,7 +411,7 @@ existence of out-of-interface callable entry points is settled; the magnitude
 across the union is unmeasured and no number should be quoted for it.
 
 `[INFERRED]` **F0 must freeze two labelled rows and never blend them.** ~300 is
-the *conformance target*: the public Swift API swiftgo must model. 1,409 is the
+the *conformance target*: the public Swift API swiftgo must model. 1,382 is the
 *reachability bound*: what the dylib will answer to. The interface-derived model
 therefore describes roughly a fifth of the callable surface. That is not
 outstanding work — it is only a defect if the contract is "anything the dylib
@@ -383,13 +445,18 @@ generic `init`, and a protocol extension. `[INFERRED]` If E1's model of
 "extension member" is built against `AIModel`, this is where it breaks — which
 is the whole reason to hold the set back until E1 has committed to a model.
 
-`[READ]` Two cautions from `8737DC77` on using it. The seven accessor /
-property-descriptor pairs are the likeliest source of a *false* mismatch, so
-check that before treating a disagreement as an E1 bug — though if E1 emits only
-one of the two, that is itself a finding. And the densest single case is
-`dispatch thunk of CoreAICommon.BufferManager.awaitAllBuffers() async -> ()`,
-which stacks async, protocol-witness dispatch and extension context on one
-declaration.
+`[READ]` The check set is **36 declarations from 36 forms**, with no duplicate
+spellings. An earlier caution — that seven properties appear twice, once as an
+accessor and once as `X.prop : Type`, and that E1 emitting only one spelling
+would be a partial result — is **withdrawn at its source**. The duplicate was
+the property-descriptor form, which is metadata and never belonged in a callable
+set; under the allowlist below it is gone. One spelling per property is
+*correct*, not partial. Recorded because acting on the withdrawn caution would
+have made E1 chase a false positive.
+
+`[READ]` The densest single case is `dispatch thunk of
+CoreAICommon.BufferManager.awaitAllBuffers() async -> ()`, which stacks async,
+protocol-witness dispatch and extension context on one declaration.
 
 `[PROVED]` **Every async declaration is paired. There are no exceptions.**
 Measured over the union of all seven own-documents (2,918 symbols, reproducing
@@ -496,6 +563,17 @@ the other.
    here. The A1 rule it was used to justify survives on other grounds, restated
    in §2; the replacement hazard, async accessors carrying no textual marker, is
    strictly worse than the one withdrawn.
+
+4. The reachability bound, in §1: **1,409 → 1,382** declarations, and callable
+   symbols 1,434 → 1,665. Both first figures came from denylist classifiers that
+   simultaneously over- and under-counted. Superseded by the allowlist rule,
+   reproduced independently here.
+
+5. The check-set caution, in §2: **"seven properties appear twice; do not report
+   them as E1 bugs" → withdrawn**. The duplicate spelling was the property
+   descriptor, which is metadata. The set is 36 declarations from 36 forms and
+   one spelling per property is correct. Acting on the withdrawn caution would
+   have had E1 chase a false positive.
 
 3. The `@_originallyDefinedIn` mangling rule, in §2: **"the override removes the
    extension-context component" → "the component is present iff the extension's
