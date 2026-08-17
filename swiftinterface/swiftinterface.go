@@ -1401,12 +1401,33 @@ func scopeLabel(name string) string {
 
 // headerName reads the declared name out of what follows a scope keyword, so
 // that "System.FilePath {" and "Foo : Bar {" both yield their type.
+//
+// A single ':' ends the name and opens an inheritance clause; a doubled one is
+// part of it. Swift 6.4 prints a qualified name as "Module::Type" where 6.3.3
+// prints "Module.Type", so "extension swiftfixture::T1cxBox : ..." cut at the
+// first ':' yields the module and loses the type — which is what named every
+// extension member of a 6.4 interface after "swiftfixture" rather than after
+// the type it extends. The separator is then reported as ".", so that one
+// declaration has one scope name whichever compiler printed the interface —
+// the same both-spellings-one-answer rule splitExtensionSubject holds.
 func headerName(rest string) string {
 	rest = strings.TrimSpace(rest)
-	if i := strings.IndexAny(rest, " \t:<{,("); i != -1 {
-		rest = rest[:i]
+	for i := 0; i < len(rest); i++ {
+		switch rest[i] {
+		case ' ', '\t', '<', '{', ',', '(':
+			rest = rest[:i]
+		case ':':
+			if i+1 < len(rest) && rest[i+1] == ':' {
+				i++
+				continue
+			}
+			rest = rest[:i]
+		default:
+			continue
+		}
+		break
 	}
-	return rest
+	return strings.ReplaceAll(rest, "::", ".")
 }
 
 func Classify(d *Decl, handle uintptr) {

@@ -47,6 +47,35 @@ func TestE1ExtensionSubjectAcceptsBothQualifiedSpellings(t *testing.T) {
 	}
 }
 
+// TestE1ExtensionScopeNameAcceptsBothQualifiedSpellings holds the half of the
+// same rule that splitExtensionSubject does not reach. ScopeName is read by
+// headerName, straight off the header line, and it is what names the extension
+// in a refusal reason. Reading only to the first ':' cut "Module::Type" down to
+// "Module", so on an interface printed by Swift 6.4 every extension member of
+// swiftfixture was refused as a "member of extension swiftfixture" — one label
+// for six different extended types, and none of them the type extended.
+//
+// The conformance clause is varied because it is a second ':' on the same line:
+// the subject must end at the clause's colon and run through the separator's.
+func TestE1ExtensionScopeNameAcceptsBothQualifiedSpellings(t *testing.T) {
+	for _, subject := range []string{
+		"CoreAIRuntime::AIModel",
+		"CoreAIRuntime.AIModel",
+		"CoreAIRuntime::AIModel : CoreAIRuntime::Loadable",
+		"CoreAIRuntime.AIModel : CoreAIRuntime.Loadable",
+	} {
+		src := "extension " + subject + " {\n  public func loadFunction(named: Swift.String) -> Swift.Int\n}\n"
+		parsed, err := Parse(strings.NewReader(src), "CoreAIDelegates")
+		if err != nil {
+			t.Fatal(err)
+		}
+		d := find(t, parsed.Decls, "loadFunction")
+		if d.ScopeName != "CoreAIRuntime.AIModel" {
+			t.Errorf("extension %s: ScopeName = %q, want %q", subject, d.ScopeName, "CoreAIRuntime.AIModel")
+		}
+	}
+}
+
 // TestE1ExtensionSubjectSplitsAtTheFirstSeparator holds the rule that decides
 // what a dotted subject means. A nested type is printed with its module first
 // and its enclosing type after — "swiftfixture.Outer.Inner" — so the module is
