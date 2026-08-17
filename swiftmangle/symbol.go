@@ -25,8 +25,8 @@ import (
 //
 // Both tables are measured against the compiler, not derived from the
 // specification: see docs/specs/g1m-canonical-mangling-2026-08-15.md and
-// TestMangleSignaturesAgainstCompiler, which compares every shape here byte
-// for byte with nm's export table.
+// TestG1mSignaturesAgainstCompiler, which compares every shape here byte for
+// byte with nm's export table.
 type symbol struct {
 	atoms []atom
 	words []string
