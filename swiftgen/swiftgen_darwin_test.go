@@ -527,7 +527,7 @@ func TestGenerateFixture(t *testing.T) {
 	// refused while the wrapper carried at most one method, because its two
 	// methods take struct parameters and the second one disqualified the
 	// whole type rather than itself.
-	wantAccepted := "AccClass:property=sealed;AccComputed:property=base,property=v;AccCoro:property=storage;AccS1:method=weighted(_:),property=a;AccS2:property=a,property=b;AccS3:property=a,property=b,property=c;AccS4:property=a,property=b,property=c,property=d;AccS5:method=weighted(_:),property=a,property=b,property=c,property=d,property=e;E1xHost:method=e1xMovedMember(),method=e1xOverloaded(a:),method=e1xOverloaded(a:b:),method=e1xQualifiedSubject(),method=e1xSameModule(),property=n;E1xMovedStruct:method=e1xMovedTwice(),property=v;G1mHolder:property=base;NonTrivialValue:property=val;ResilientLargeStruct:property=a,property=b,property=c,property=d,property=e,property=total;ResilientPoint:property=x,property=y,property=sum;SwiftwitnessyNonConformer:property=base;T1bxWide:property=a,property=b,property=c;T1cxElem:property=base,property=extra,property=more;T1cxPlain:property=base;T3xBox:property=v;T3xCoroSub:property=storage;T3xIndexed:property=base;T3xPacked:property=n;T3xReadOnlySub:property=base;T3xStringSub:property=base;T3xVariadicSub:property=base"
+	wantAccepted := "AccClass:property=sealed;AccComputed:property=base,property=v;AccCoro:property=storage;AccS1:method=weighted(_:),property=a;AccS2:property=a,property=b;AccS3:property=a,property=b,property=c;AccS4:property=a,property=b,property=c,property=d;AccS5:method=weighted(_:),property=a,property=b,property=c,property=d,property=e;D1xFinalBox:method=code(_:),property=seed;E1xHost:method=e1xMovedMember(),method=e1xOverloaded(a:),method=e1xOverloaded(a:b:),method=e1xQualifiedSubject(),method=e1xSameModule(),property=n;E1xMovedStruct:method=e1xMovedTwice(),property=v;G1mHolder:property=base;NonTrivialValue:property=val;ResilientLargeStruct:property=a,property=b,property=c,property=d,property=e,property=total;ResilientPoint:property=x,property=y,property=sum;SwiftwitnessyNonConformer:property=base;T1bxWide:property=a,property=b,property=c;T1cxElem:property=base,property=extra,property=more;T1cxPlain:property=base;T3xBox:property=v;T3xCoroSub:property=storage;T3xIndexed:property=base;T3xPacked:property=n;T3xReadOnlySub:property=base;T3xStringSub:property=base;T3xVariadicSub:property=base"
 	if got := strings.Join(accepted, ";"); got != wantAccepted {
 		t.Errorf("accepted receiver members = %q\nwant %q", got, wantAccepted)
 	}
@@ -633,6 +633,16 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture.E1xMovedStruct.v.getter",
 		"swiftfixture.E1xMovedStruct.init(v: Swift.Int)",
 		"swiftfixture.E1xMovedStruct.e1xMovedTwice->Swift.Int",
+
+		// D1. D1xFinalBox is a final class, so its method exports its
+		// own direct symbol and no dispatch thunk; the receiver rule
+		// already admitted a final class and the fixture had no
+		// unencumbered one until now. This is the direct/final-class
+		// route, and it is the only one of D1's four that a generated
+		// binding takes.
+		"swiftfixture.D1xFinalBox.seed.getter",
+		"swiftfixture.D1xFinalBox.init(seed: Swift.Int)",
+		"swiftfixture.D1xFinalBox.code:=Swift.Int#false->Swift.Int",
 		"swiftfixture..add:=Swift.Int#false:=Swift.Int#false->Swift.Int",
 		"swiftfixture..getDestroyCount->Swift.Int",
 		"swiftfixture..makeTwoTuple:=Swift.Int#false:=Swift.Int#false->Swift.Int->Swift.Int",
@@ -917,7 +927,14 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// the one that answers first. The throws rule for a receiver
 		// method is exercised on its own in
 		// TestB4ThrowingReceiverMethodIsRefusedByName.
-		{"bump", "receiver parent is not a resilient struct"},
+		// D1 split the string this pinned. Counter.bump is a non-final
+		// class method and now says so. Note also that this pin is
+		// ambiguous by construction: two declarations of the fixture are
+		// named "bump", and the map above keeps the first, which is
+		// Counter's. The protocol requirement of the same name is
+		// pinned by identity in identityRefusals below, because a name
+		// that two declarations share cannot witness either.
+		{"bump", "non-final class method"},
 		{"genericIdentity", "generic"},
 		{"genericUnspecialized", "generic"},
 		// callExistential and swiftwitnessxCallThree stood here as
@@ -967,7 +984,13 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		{"b3exCountBytes", "variadic of Swift.UInt8"},
 		{"b3exJoinVariadic", "variadic of Swift.String"},
 		{"ObjCBox", "only functions are bound"},
-		{"objcPing", "receiver parent is not a resilient struct"},
+		// D1 split the string this pinned too. ObjCBox.objcPing is a
+		// non-final class method, and that is what now answers for it —
+		// the @objc reason at swiftinterface.go:1775 still never reaches
+		// it. Measured: objcPing exports three symbols, and the only
+		// global one is the Swift dispatch thunk, so "only the thunk is
+		// exported" is true of it.
+		{"objcPing", "non-final class method"},
 		{"callObjCBlock", "a block must be fabricated"},
 		{"readKeyPath", "key path parameter"},
 		// swiftclosurexEscapingNative stood here as
@@ -1032,6 +1055,42 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 			}
 		})
 	}
+
+	// The identity-keyed pins. The table above is keyed on the base name and
+	// keeps whichever declaration of that name came first, so it silently
+	// tracks one member of every overload set and cannot witness a change to
+	// any other. These two are the set the fixture actually has: "bump" is
+	// both Counter's non-final class method and SwiftwitnessyShapes'
+	// mutating requirement, and the two are refused for different
+	// mechanisms.
+	byIdentity := make(map[string]string, len(res.Refused))
+	for _, r := range res.Refused {
+		byIdentity[r.Identity] = r.Reason
+	}
+	identityRefusals := []struct{ identity, want string }{
+		{"swiftfixture.Counter.bump:=Swift.Int#false:fail=Swift.Bool#false->Swift.Int",
+			"non-final class method; dispatch thunk dispatch is unmeasured"},
+		// The mutating requirement. Before D1 this said "receiver parent
+		// is not a resilient struct"; the classifier's own mutating-self
+		// verdict, which the blanket string used to overwrite, is what
+		// answers now. It is a different mechanism from Counter.bump's
+		// and the two are no longer spelled the same.
+		{"swiftfixture.SwiftwitnessyShapes.bump:=Swift.Int#false",
+			"mutating-self: mutating method; self is inout and its storage is unmeasured"},
+	}
+	for _, tt := range identityRefusals {
+		t.Run(tt.identity, func(t *testing.T) {
+			got, ok := byIdentity[tt.identity]
+			if !ok {
+				t.Fatalf("%s was not refused; the fixture and this test disagree "+
+					"about what the generator declines", tt.identity)
+			}
+			if !strings.Contains(got, tt.want) {
+				t.Errorf("%s refused as %q, want a reason mentioning %q", tt.identity, got, tt.want)
+			}
+		})
+	}
+
 	for _, want := range []struct{ name, reason string }{
 		{"zeta", "generic receiver parent"},
 		{"alpha", "generic receiver parent"},
@@ -1085,13 +1144,20 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 	// kind its shape already produced. No rule changed. See "## Changed
 	// expectations" in the B4 record.
 	wantReceiverReasons := map[string]int{
-		"deinitializer is not callable from Go":                                                 13,
-		"frozen receiver":                                                                       5,
-		"generic receiver parent":                                                               6,
-		"non-final class property dispatch is unmeasured":                                       2,
-		"property accessor is unresolved or unsupported":                                        40,
-		"receiver parent has inheritance or conformance":                                        37,
-		"receiver parent is not a resilient struct":                                             44,
+		"deinitializer is not callable from Go":           17,
+		"frozen receiver":                                 5,
+		"generic receiver parent":                         6,
+		"non-final class property dispatch is unmeasured": 3,
+		"property accessor is unresolved or unsupported":  42,
+		"receiver parent has inheritance or conformance":  42,
+		"receiver parent is not a resilient struct":       21,
+		// D1 split the string above. It covered four unrelated
+		// mechanisms; these two name two of them, and the classifier's
+		// own metatype-self verdict — which the string used to
+		// overwrite for a protocol requirement — now reaches the
+		// ledger. See "## Changed expectations" in the D1 record.
+		"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol":              27,
+		"non-final class method; dispatch thunk dispatch is unmeasured — the direct symbol is local and only the thunk is exported": 6,
 		"static receiver property is unsupported":                                               8,
 		"accessor-coroutine: coroutine accessor _read; the yield-once convention is unmeasured": 2,
 		"unsupported property type":                                                             19,
@@ -1108,7 +1174,7 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// static receiver it actually has.
 		"unsupported-shape: member of extension swiftfixture.SwiftwitnessxImpl; extension has conformance":                  2,
 		"unsupported-shape: member of extension swiftfixture.SwiftwitnessyBox; extension has conformance":                   1,
-		"metatype-self: static method; self is type metadata, which is not obtained":                                        1,
+		"metatype-self: static method; self is type metadata, which is not obtained":                                        12,
 		"unsupported-shape: member of extension swiftfixture.SwiftwitnessyShapes; extension target is missing or ambiguous": 1,
 		"unsupported-shape: member of extension swiftfixture.T1cxBox; extension has conformance":                            3,
 		"unsupported-shape: member of extension swiftfixture.T1cxElem; extension has conformance":                           1,

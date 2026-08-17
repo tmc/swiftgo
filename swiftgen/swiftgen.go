@@ -820,6 +820,35 @@ func receiverRefusal(d *swiftinterface.Decl) string {
 		}
 		return "property accessor is unresolved or unsupported"
 	}
+	// Before D1 every one of these landed on one string, "receiver parent is
+	// not a resilient struct", which covered four unrelated mechanisms and
+	// discarded the name the classifier had already given two of them. The
+	// two cases below name a mechanism, and the passthrough inside the first
+	// restores the name the classifier gave; everything else still falls
+	// through to the blanket string, which is now only about the parent.
+	if d.ParentKind == swiftinterface.KindProtocol {
+		// The classifier answers first for a requirement whose own shape
+		// decides it: a static requirement is metatype-self whatever
+		// encloses it, and re-spelling that here threw the name away.
+		if d.Verdict != swiftinterface.VerdictDirect {
+			return verdictReason(d)
+		}
+		// Measured: a protocol requirement exports a dispatch thunk (Tj)
+		// and a method descriptor (Tq) and no direct entry at all; every
+		// conformance's witness (TW) is a local symbol. So there is no
+		// symbol for a receiver wrapper to call, and the entry point is a
+		// word read out of a witness table at an index the symbols give.
+		return "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
+	}
+	if d.ParentKind == swiftinterface.KindClass && d.Kind == swiftinterface.KindFunc && !d.IsFinal && !d.ParentFinal {
+		// Measured on the fixture's own D1xThunkBase: the direct body is
+		// "non-external (was a private external)" and the only exported
+		// entry is <mangled>Tj. Calling the local direct symbol on a
+		// D1xThunkSub returns D1xThunkBase's answer with no fault, so
+		// this refusal is what stands between a caller and a wrong
+		// number.
+		return "non-final class method; dispatch thunk dispatch is unmeasured — the direct symbol is local and only the thunk is exported"
+	}
 	if d.ParentKind != swiftinterface.KindStruct {
 		return "receiver parent is not a resilient struct"
 	}

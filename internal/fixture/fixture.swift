@@ -2664,3 +2664,184 @@ public struct E1xMovedStruct {
 @available(macOS 15.0, *)
 @_originallyDefinedIn(module: "E1xMoved", macOS 15.0)
 public func e1xMovedFree(_ x: Swift.Int) -> Swift.Int { return x &+ 3 }
+
+// MARK: - D1 dispatch closure (swiftdispatch)
+//
+// The Swiftwitnessy family already measures a witness call's nullary, argument,
+// mutating, throwing and stack-spill shapes against a struct conformer. What it
+// does not contain is: an inout parameter in a requirement, a parameter whose
+// type is the protocol's own associated type, a static requirement whose self
+// is type metadata, a requirement whose witness reads the Self metadata and the
+// Self witness table it was handed, and a class conformer — whose self on the
+// witness path is the address of the reference rather than the reference. Nor
+// does it contain a matched pair of a final-class method, whose direct symbol
+// is exported, and a non-final one, whose direct symbol is local and whose only
+// exported entry is the dispatch thunk.
+//
+// Every argument is weighted by a distinct power of ten and every result offset
+// by a distinct constant, so a misplaced register or a neighbouring witness
+// slot is a wrong number rather than a plausible one.
+
+public enum D1xError: Error {
+    case refused(Int)
+}
+
+public protocol D1xInputs {
+    associatedtype Element
+
+    // The inout requirement. B4 measured inout on a direct call; nothing
+    // measured it through a witness, where the address travels in an ordinary
+    // argument register that the trailing metadata and witness table follow.
+    mutating func exchange(_ a: inout Int) -> Int
+
+    // The associated-type input. No requirement anywhere else in this file
+    // mentions its protocol's associated type in a parameter or a result, so
+    // nothing else forces the callee to reach for the associated type's layout.
+    func fromElement(_ e: Element) -> Int
+
+    // The static requirement: self is type metadata, not a value.
+    static func origin() -> Int
+
+    // Throwing, so the error register is measured on the witness path for this
+    // protocol too rather than borrowed from Swiftwitnessy's.
+    func fallible(_ a: Int) throws -> Int
+
+    // chained has no witness of its own in either conformer; it is satisfied by
+    // the default implementation below, whose body reads the Self metadata and
+    // the Self witness table it was handed. It is the one requirement here that
+    // can tell those two trailing words apart.
+    func chained(_ a: Int) -> Int
+}
+
+extension D1xInputs {
+    public func chained(_ a: Int) -> Int { Self.origin() &+ a &* 100000 }
+}
+
+// D1xStructImpl is the resilient-struct conformer: self on the witness path is
+// the address of the struct.
+public struct D1xStructImpl: D1xInputs {
+    public typealias Element = Int
+    public var base: Int
+    public init(base: Int) { self.base = base }
+
+    public mutating func exchange(_ a: inout Int) -> Int {
+        let old = a
+        a = a &+ base &* 10
+        return old &* 3 &+ base
+    }
+    public func fromElement(_ e: Int) -> Int { base &+ e &* 9 }
+    public static func origin() -> Int { 7770 }
+    public func fallible(_ a: Int) throws -> Int {
+        if a < 0 { throw D1xError.refused(a) }
+        return base &+ a &* 5
+    }
+}
+
+extension D1xStructImpl {
+    // The Swift oracles. They are static methods rather than top-level
+    // functions so that swiftgen, which binds every top-level Int-shaped
+    // function it sees, does not pick them up and so that the numbers a Go
+    // dispatch produces are compared against Swift's own dispatch rather than
+    // against a Go-side constant.
+    public static func oracleExchange(_ base: Int, _ a: Int) -> (Int, Int) {
+        var v = D1xStructImpl(base: base)
+        var arg = a
+        let r = v.exchange(&arg)
+        return (r, arg)
+    }
+    public static func oracleFromElement(_ base: Int, _ e: Int) -> Int {
+        D1xStructImpl(base: base).fromElement(e)
+    }
+    public static func oracleChained(_ base: Int, _ a: Int) -> Int {
+        D1xStructImpl(base: base).chained(a)
+    }
+    public static func oracleFallible(_ base: Int, _ a: Int) -> Int {
+        (try? D1xStructImpl(base: base).fallible(a)) ?? -1
+    }
+}
+
+// D1xClassImpl is the class conformer of the same, unconstrained protocol.
+// Measured: the witness thunk for a class conformer of a protocol that is not
+// AnyObject-constrained begins with an extra load, because self arrives as the
+// address of the class reference rather than as the reference. A generator
+// tested only against D1xStructImpl cannot see that indirection.
+public final class D1xClassImpl: D1xInputs {
+    public typealias Element = Int
+    public var base: Int
+    public init(base: Int) { self.base = base }
+
+    public func exchange(_ a: inout Int) -> Int {
+        let old = a
+        a = a &+ base &* 10
+        return old &* 3 &+ base &+ 1
+    }
+    public func fromElement(_ e: Int) -> Int { base &+ e &* 9 &+ 1 }
+    public static func origin() -> Int { 8880 }
+    public func fallible(_ a: Int) throws -> Int {
+        if a < 0 { throw D1xError.refused(a) }
+        return base &+ a &* 5 &+ 1
+    }
+}
+
+extension D1xClassImpl {
+    public static func oracleFromElement(_ base: Int, _ e: Int) -> Int {
+        D1xClassImpl(base: base).fromElement(e)
+    }
+    public static func oracleChained(_ base: Int, _ a: Int) -> Int {
+        D1xClassImpl(base: base).chained(a)
+    }
+}
+
+// D1xFinalBox is the direct route: a final class, so its method exports its own
+// direct symbol globally and no dispatch thunk exists for it.
+public final class D1xFinalBox {
+    public var seed: Int
+    public init(seed: Int) { self.seed = seed }
+    public func code(_ a: Int) -> Int { seed &+ a &* 100 }
+    // A static method of a final class: the direct symbol exists and self is
+    // not read at all, which is what distinguishes it from an overridable
+    // class func.
+    public static func stamp(_ a: Int) -> Int { a &* 11 &+ 4 }
+}
+
+// D1xThunkBase and D1xThunkSub are the pair the direct route answers wrongly
+// for. Under library evolution the compiler emits a dispatch thunk for every
+// non-final class method whether or not the class is declared open and whether
+// or not an override exists, and the direct body is a local symbol. Calling
+// that local symbol on a D1xThunkSub returns D1xThunkBase's answer, with no
+// fault and no diagnostic.
+public class D1xThunkBase {
+    public var seed: Int
+    public init(seed: Int) { self.seed = seed }
+    public func code(_ a: Int) -> Int { seed &+ a &* 100 }
+    // An overridable class func: self is type metadata in the same register an
+    // instance method takes the receiver in, and the metatype selects the
+    // override.
+    public class func make(_ a: Int) -> Int { a &+ 2000 }
+}
+
+public class D1xThunkSub: D1xThunkBase {
+    public override func code(_ a: Int) -> Int { seed &+ a &* 100 &+ 100000 }
+    public override class func make(_ a: Int) -> Int { a &+ 8000 }
+}
+
+extension D1xThunkBase {
+    public static func oracleCode(_ seed: Int, _ a: Int) -> Int {
+        D1xThunkBase(seed: seed).code(a)
+    }
+    public static func oracleSubCode(_ seed: Int, _ a: Int) -> Int {
+        D1xThunkSub(seed: seed).code(a)
+    }
+    public static func oracleMake(_ a: Int) -> Int {
+        D1xThunkBase.make(a)
+    }
+    public static func oracleSubMake(_ a: Int) -> Int {
+        D1xThunkSub.make(a)
+    }
+}
+
+extension D1xFinalBox {
+    public static func oracleCode(_ seed: Int, _ a: Int) -> Int {
+        D1xFinalBox(seed: seed).code(a)
+    }
+}

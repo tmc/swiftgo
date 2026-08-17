@@ -55,8 +55,8 @@ roadmap section 5.1 and milestone table]
 | variadic | B3 | variadicSum | refused: variadic parameter |
 | self pointer | D1 | AccS1.weighted | accepted (receiver) |
 | self metatype | D1 | chainedOnImpl | refused: static method |
-| witness | D1 | SwiftwitnessxThree | refused: generic receiver parent |
-| @objc selector | D2 | ObjCBox.objcPing | refused: receiver parent is not a resilient struct |
+| witness | D1 | SwiftwitnessxThree | refused: protocol requirement; witness dispatch is unmeasured (was "refused: generic receiver parent", which the ledger never said; see the D1 record) |
+| @objc selector | D2 | ObjCBox.objcPing | refused: non-final class method; dispatch thunk dispatch is unmeasured (was "refused: receiver parent is not a resilient struct"; see the D1 record) |
 | ObjC block | D2 | callObjCBlock | refused: a block must be fabricated |
 | throwing | B4 | swifterrorxNative | accepted (B4; was "refused: throwing declaration") |
 | inout | B4 | incrementScalarInout | accepted (B4; was "refused: inout parameter") |

@@ -1,6 +1,6 @@
 {
   "module": "swiftfixture",
-  "total": 570,
+  "total": 620,
   "declarations": [
     {
       "index": 0,
@@ -18,7 +18,7 @@
       "index": 2,
       "identity": "swiftfixture.Counter.bump:=Swift.Int#false:fail=Swift.Bool#false-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent is not a resilient struct"
+      "reason": "non-final class method; dispatch thunk dispatch is unmeasured — the direct symbol is local and only the thunk is exported"
     },
     {
       "index": 3,
@@ -239,7 +239,7 @@
       "index": 43,
       "identity": "swiftfixture.CustomValueProtocol.getValue-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent is not a resilient struct"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 44,
@@ -513,19 +513,19 @@
       "index": 93,
       "identity": "swiftfixture.SwiftwitnessxThree.first-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent is not a resilient struct"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 94,
       "identity": "swiftfixture.SwiftwitnessxThree.second-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent is not a resilient struct"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 95,
       "identity": "swiftfixture.SwiftwitnessxThree.third-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent is not a resilient struct"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 96,
@@ -567,13 +567,13 @@
       "index": 102,
       "identity": "swiftfixture.SwiftwitnessxTwo.zeta-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent is not a resilient struct"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 103,
       "identity": "swiftfixture.SwiftwitnessxTwo.alpha-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent is not a resilient struct"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 104,
@@ -1072,73 +1072,73 @@
       "index": 194,
       "identity": "swiftfixture.SwiftwitnessyShapes.nullary-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent is not a resilient struct"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 195,
       "identity": "swiftfixture.SwiftwitnessyShapes.twoArgs:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent is not a resilient struct"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 196,
       "identity": "swiftfixture.SwiftwitnessyShapes.bump:=Swift.Int#false",
       "verdict": "refused",
-      "reason": "receiver parent is not a resilient struct"
+      "reason": "mutating-self: mutating method; self is inout and its storage is unmeasured"
     },
     {
       "index": 197,
       "identity": "swiftfixture.SwiftwitnessyShapes.fallible:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent is not a resilient struct"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 198,
       "identity": "swiftfixture.SwiftwitnessyShapes.ret1-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent is not a resilient struct"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 199,
       "identity": "swiftfixture.SwiftwitnessyShapes.ret2-\u003eSwift.Int-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent is not a resilient struct"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 200,
       "identity": "swiftfixture.SwiftwitnessyShapes.ret3-\u003eSwift.Int-\u003eSwift.Int-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent is not a resilient struct"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 201,
       "identity": "swiftfixture.SwiftwitnessyShapes.ret4-\u003eSwift.Int-\u003eSwift.Int-\u003eSwift.Int-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent is not a resilient struct"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 202,
       "identity": "swiftfixture.SwiftwitnessyShapes.ret5-\u003eSwift.Int-\u003eSwift.Int-\u003eSwift.Int-\u003eSwift.Int-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent is not a resilient struct"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 203,
       "identity": "swiftfixture.SwiftwitnessyShapes.sevenArgs:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent is not a resilient struct"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 204,
       "identity": "swiftfixture.SwiftwitnessyShapes.eightArgs:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent is not a resilient struct"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 205,
       "identity": "swiftfixture.SwiftwitnessyShapes.chained:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent is not a resilient struct"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 206,
@@ -1292,7 +1292,7 @@
       "index": 231,
       "identity": "swiftfixture.SwiftwitnessyCarrier.carried-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent is not a resilient struct"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 232,
@@ -1385,7 +1385,7 @@
       "index": 247,
       "identity": "swiftfixture.ObjCBox.objcPing:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent is not a resilient struct"
+      "reason": "non-final class method; dispatch thunk dispatch is unmeasured — the direct symbol is local and only the thunk is exported"
     },
     {
       "index": 248,
@@ -1936,19 +1936,19 @@
       "index": 350,
       "identity": "swiftfixture.T1cxUnit.unit-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent is not a resilient struct"
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained"
     },
     {
       "index": 351,
       "identity": "swiftfixture.T1cxTag.tag-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent is not a resilient struct"
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained"
     },
     {
       "index": 352,
       "identity": "swiftfixture.T1cxHolder.seed-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent is not a resilient struct"
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained"
     },
     {
       "index": 353,
@@ -2089,7 +2089,7 @@
       "index": 377,
       "identity": "swiftfixture.T2axValue.t2axCode-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent is not a resilient struct"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 378,
@@ -2285,31 +2285,31 @@
       "index": 411,
       "identity": "swiftfixture.T2axClassOnly.t2axClassCode-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent is not a resilient struct"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 412,
       "identity": "swiftfixture.T2axOther.t2axOtherCode-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent is not a resilient struct"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 413,
       "identity": "swiftfixture.T2axAssoc.t2axAssocCode-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent is not a resilient struct"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 414,
       "identity": "swiftfixture.T2axRefined.t2axRefinedCode-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent is not a resilient struct"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 415,
       "identity": "swiftfixture.T2axObjC.t2axObjCCode-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent is not a resilient struct"
+      "reason": "objc-entry: @objc declaration; the ObjC entry is a local symbol reached by selector, with self in x0"
     },
     {
       "index": 416,
@@ -2582,7 +2582,7 @@
       "index": 461,
       "identity": "swiftfixture.T2bxAssoc.t2bxAssocCode-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent is not a resilient struct"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 462,
@@ -3193,6 +3193,303 @@
       "index": 569,
       "identity": "swiftfixture..e1xMovedFree:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
+    },
+    {
+      "index": 570,
+      "identity": "swiftfixture..D1xError",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 571,
+      "identity": "swiftfixture.D1xInputs.exchange:=Swift.Int#true-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "mutating-self: mutating method; self is inout and its storage is unmeasured"
+    },
+    {
+      "index": 572,
+      "identity": "swiftfixture.D1xInputs.fromElement:=Self.Element#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
+    },
+    {
+      "index": 573,
+      "identity": "swiftfixture.D1xInputs.origin-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained"
+    },
+    {
+      "index": 574,
+      "identity": "swiftfixture.D1xInputs.fallible:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
+    },
+    {
+      "index": 575,
+      "identity": "swiftfixture.D1xInputs.chained:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
+    },
+    {
+      "index": 576,
+      "identity": "swiftfixture.ext:D1xInputs.chained:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "unsupported-shape: member of extension swiftfixture.D1xInputs; extension target is missing or ambiguous"
+    },
+    {
+      "index": 577,
+      "identity": "swiftfixture..D1xStructImpl",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 578,
+      "identity": "swiftfixture.D1xStructImpl.base.getter",
+      "verdict": "refused",
+      "reason": "property accessor is unresolved or unsupported"
+    },
+    {
+      "index": 579,
+      "identity": "swiftfixture.D1xStructImpl.init(base: Swift.Int)",
+      "verdict": "refused",
+      "reason": "receiver parent has inheritance or conformance"
+    },
+    {
+      "index": 580,
+      "identity": "swiftfixture.D1xStructImpl.exchange:=Swift.Int#true-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "receiver parent has inheritance or conformance"
+    },
+    {
+      "index": 581,
+      "identity": "swiftfixture.D1xStructImpl.fromElement:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "receiver parent has inheritance or conformance"
+    },
+    {
+      "index": 582,
+      "identity": "swiftfixture.D1xStructImpl.origin-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "receiver parent has inheritance or conformance"
+    },
+    {
+      "index": 583,
+      "identity": "swiftfixture.D1xStructImpl.fallible:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "receiver parent has inheritance or conformance"
+    },
+    {
+      "index": 584,
+      "identity": "swiftfixture.ext:D1xStructImpl.oracleExchange:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained"
+    },
+    {
+      "index": 585,
+      "identity": "swiftfixture.ext:D1xStructImpl.oracleFromElement:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained"
+    },
+    {
+      "index": 586,
+      "identity": "swiftfixture.ext:D1xStructImpl.oracleChained:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained"
+    },
+    {
+      "index": 587,
+      "identity": "swiftfixture.ext:D1xStructImpl.oracleFallible:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained"
+    },
+    {
+      "index": 588,
+      "identity": "swiftfixture..D1xClassImpl",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 589,
+      "identity": "swiftfixture.D1xClassImpl.base.getter",
+      "verdict": "refused",
+      "reason": "property accessor is unresolved or unsupported"
+    },
+    {
+      "index": 590,
+      "identity": "swiftfixture.D1xClassImpl.init(base: Swift.Int)",
+      "verdict": "refused",
+      "reason": "receiver parent is not a resilient struct"
+    },
+    {
+      "index": 591,
+      "identity": "swiftfixture.D1xClassImpl.exchange:=Swift.Int#true-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "receiver parent is not a resilient struct"
+    },
+    {
+      "index": 592,
+      "identity": "swiftfixture.D1xClassImpl.fromElement:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "receiver parent is not a resilient struct"
+    },
+    {
+      "index": 593,
+      "identity": "swiftfixture.D1xClassImpl.origin-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "receiver parent is not a resilient struct"
+    },
+    {
+      "index": 594,
+      "identity": "swiftfixture.D1xClassImpl.fallible:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "receiver parent is not a resilient struct"
+    },
+    {
+      "index": 595,
+      "identity": "swiftfixture.D1xClassImpl.",
+      "verdict": "refused",
+      "reason": "deinitializer is not callable from Go"
+    },
+    {
+      "index": 596,
+      "identity": "swiftfixture.ext:D1xClassImpl.oracleFromElement:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained"
+    },
+    {
+      "index": 597,
+      "identity": "swiftfixture.ext:D1xClassImpl.oracleChained:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained"
+    },
+    {
+      "index": 598,
+      "identity": "swiftfixture..D1xFinalBox",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 599,
+      "identity": "swiftfixture.D1xFinalBox.seed.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 600,
+      "identity": "swiftfixture.D1xFinalBox.init(seed: Swift.Int)",
+      "verdict": "accepted"
+    },
+    {
+      "index": 601,
+      "identity": "swiftfixture.D1xFinalBox.code:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 602,
+      "identity": "swiftfixture.D1xFinalBox.stamp:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "receiver parent is not a resilient struct"
+    },
+    {
+      "index": 603,
+      "identity": "swiftfixture.D1xFinalBox.",
+      "verdict": "refused",
+      "reason": "deinitializer is not callable from Go"
+    },
+    {
+      "index": 604,
+      "identity": "swiftfixture..D1xThunkBase",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 605,
+      "identity": "swiftfixture.D1xThunkBase.seed.getter",
+      "verdict": "refused",
+      "reason": "non-final class property dispatch is unmeasured"
+    },
+    {
+      "index": 606,
+      "identity": "swiftfixture.D1xThunkBase.init(seed: Swift.Int)",
+      "verdict": "refused",
+      "reason": "receiver parent is not a resilient struct"
+    },
+    {
+      "index": 607,
+      "identity": "swiftfixture.D1xThunkBase.code:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "non-final class method; dispatch thunk dispatch is unmeasured — the direct symbol is local and only the thunk is exported"
+    },
+    {
+      "index": 608,
+      "identity": "swiftfixture.D1xThunkBase.make:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "non-final class method; dispatch thunk dispatch is unmeasured — the direct symbol is local and only the thunk is exported"
+    },
+    {
+      "index": 609,
+      "identity": "swiftfixture.D1xThunkBase.",
+      "verdict": "refused",
+      "reason": "deinitializer is not callable from Go"
+    },
+    {
+      "index": 610,
+      "identity": "swiftfixture..D1xThunkSub",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 611,
+      "identity": "swiftfixture.D1xThunkSub.code:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "non-final class method; dispatch thunk dispatch is unmeasured — the direct symbol is local and only the thunk is exported"
+    },
+    {
+      "index": 612,
+      "identity": "swiftfixture.D1xThunkSub.make:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "non-final class method; dispatch thunk dispatch is unmeasured — the direct symbol is local and only the thunk is exported"
+    },
+    {
+      "index": 613,
+      "identity": "swiftfixture.D1xThunkSub.init(seed: Swift.Int)",
+      "verdict": "refused",
+      "reason": "receiver parent is not a resilient struct"
+    },
+    {
+      "index": 614,
+      "identity": "swiftfixture.D1xThunkSub.",
+      "verdict": "refused",
+      "reason": "deinitializer is not callable from Go"
+    },
+    {
+      "index": 615,
+      "identity": "swiftfixture.ext:D1xThunkBase.oracleCode:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "unsupported-shape: member of extension swiftfixture.D1xThunkBase; extension target is not a final class"
+    },
+    {
+      "index": 616,
+      "identity": "swiftfixture.ext:D1xThunkBase.oracleSubCode:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "unsupported-shape: member of extension swiftfixture.D1xThunkBase; extension target is not a final class"
+    },
+    {
+      "index": 617,
+      "identity": "swiftfixture.ext:D1xThunkBase.oracleMake:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "unsupported-shape: member of extension swiftfixture.D1xThunkBase; extension target is not a final class"
+    },
+    {
+      "index": 618,
+      "identity": "swiftfixture.ext:D1xThunkBase.oracleSubMake:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "unsupported-shape: member of extension swiftfixture.D1xThunkBase; extension target is not a final class"
+    },
+    {
+      "index": 619,
+      "identity": "swiftfixture.ext:D1xFinalBox.oracleCode:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained"
     }
   ],
   "reason_histogram": {
@@ -3203,7 +3500,7 @@
     "callback-c: function-type parameter; the C convention is the tractable tier and is unmeasured": 1,
     "callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists": 2,
     "closure-return: returns a function; Go cannot invoke it and its lifetime is unstated": 1,
-    "deinitializer is not callable from Go": 13,
+    "deinitializer is not callable from Go": 17,
     "emit-into-client: body is emitted into the client; no ABI symbol exists to call": 1,
     "frozen receiver": 5,
     "generic receiver parent": 6,
@@ -3216,10 +3513,13 @@
     "key-path: key path parameter; the value is a runtime-built class instance no binding constructs": 5,
     "key-path: key path result; the value is a runtime-built class instance no binding constructs": 5,
     "key-path: reference-writable key path parameter; the class-root setter is unmeasured": 1,
-    "metatype-self: static method; self is type metadata, which is not obtained": 1,
+    "metatype-self: static method; self is type metadata, which is not obtained": 12,
     "method of extension E1xHost is ambiguous or unsupported": 1,
-    "non-final class property dispatch is unmeasured": 2,
-    "not a function; only functions are bound": 67,
+    "mutating-self: mutating method; self is inout and its storage is unmeasured": 2,
+    "non-final class method; dispatch thunk dispatch is unmeasured — the direct symbol is local and only the thunk is exported": 6,
+    "non-final class property dispatch is unmeasured": 3,
+    "not a function; only functions are bound": 73,
+    "objc-entry: @objc declaration; the ObjC entry is a local symbol reached by selector, with self in x0": 1,
     "parameter 0 has type \"[Swift.Double : Swift.Int]\": dictionary key Swift.Double is not a measured key; Int and String are": 1,
     "parameter 0 has type \"any Swift.Error\": protocol Swift.Error is declared in module Swift, whose protocol declarations this interface does not print": 1,
     "parameter 0 has type \"any swiftfixture.T2axAssoc\": protocol swiftfixture.T2axAssoc has associated type Element; the container is the same size and nothing here derives the associated type, which needs the associated-type walk": 1,
@@ -3236,10 +3536,11 @@
     "parameter 0 has type \"swiftfixture.DestroyTracker?\": optional payload swiftfixture.DestroyTracker: type \"swiftfixture.DestroyTracker\" has no measured Go lowering": 1,
     "parameter 0 has type \"swiftfixture.T2bxAnyValue\": T2bxAnyValue is an erasing box: a frozen struct whose one stored property is the class reference swiftfixture.T2bxAnyValueStorage, so the value is returned directly in one register at +1 and nothing here runs the release it owes": 1,
     "parameter 0 type PackedSubword cannot be constructed; its initializer is not bound": 1,
-    "property accessor is unresolved or unsupported": 40,
+    "property accessor is unresolved or unsupported": 42,
+    "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 27,
     "receiver method is ambiguous or unsupported": 2,
-    "receiver parent has inheritance or conformance": 37,
-    "receiver parent is not a resilient struct": 44,
+    "receiver parent has inheritance or conformance": 42,
+    "receiver parent is not a resilient struct": 21,
     "result element 0 is the opaque type \"some swiftfixture.CustomValueProtocol\"; a tuple of opaque results shares one descriptor and its element placement is unmeasured": 1,
     "result type \"some Swift.Hashable\": opaque result some Swift.Hashable names protocol Swift.Hashable, which this module does not declare": 1,
     "result type \"some swiftfixture.T2axClassOnly\": opaque result some swiftfixture.T2axClassOnly is constrained to a class; its underlying type is a reference and the return convention for one is unmeasured": 1,
@@ -3270,6 +3571,8 @@
     "unsupported-shape: inout parameter of type swiftfixture.NonTrivialValue; only a whole-word integer pointee's storage is measured": 1,
     "unsupported-shape: inout parameter of type swiftfixture.ResilientPoint; only a whole-word integer pointee's storage is measured": 1,
     "unsupported-shape: member of extension Foundation.UUID; extension target is foreign module": 2,
+    "unsupported-shape: member of extension swiftfixture.D1xInputs; extension target is missing or ambiguous": 1,
+    "unsupported-shape: member of extension swiftfixture.D1xThunkBase; extension target is not a final class": 4,
     "unsupported-shape: member of extension swiftfixture.SwiftwitnessxImpl; extension has conformance": 2,
     "unsupported-shape: member of extension swiftfixture.SwiftwitnessyBox; extension has conformance": 1,
     "unsupported-shape: member of extension swiftfixture.SwiftwitnessyShapes; extension target is missing or ambiguous": 1,
