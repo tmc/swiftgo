@@ -229,12 +229,56 @@ declared in CoreAIDelegates, mangles as CoreAIRuntime, and ships in
 CoreAIDelegates. A binder must carry all three.
 
 `[READ]` Per `8737DC77`, the union across the seven own-documents is **2,918**
-shipped symbols against the ~300 interface declarations, roughly 10:1 —
+shipped symbols against the ~300 interface declarations — a raw 10:1 that is
+corrected to 4.7:1 below, and should not be quoted from this paragraph alone —
 CoreAIRuntime 1659, CoreAICompiler 353, CoreAIDelegates 341, CoreAIAsset 285,
 CoreAICommon 236, CoreAICache 44, CoreAI 0. `[PROVED]` The CoreAIDelegates 341
 and CoreAICache 44 figures reproduce here. F0 must carry two named rows and
 never blend them: interface-closure ~300 is what swiftgo must model,
 shipped-symbol-set 2,918 is what it can be silently wrong about.
+
+`[READ]` **The 10:1 is retired; the real ratio is 4.7:1.** `8737DC77` demangled
+all 2,918 with zero failures — the whole set, not a sample — and just over half
+is scaffolding swiftgo never names and therefore cannot be wrong about:
+callable-ish 1,434 (49.1%), non-callable 1,484 (50.9%). Collapsing the
+double-counting (a property emits getter/setter/modify/descriptor for one
+declaration; an async function emits its async function pointer as well) gives
+**1,409 distinct callable declarations** — Runtime 896, Delegates 145, Compiler
+129, Asset 121, Common 100, CoreAI 17.
+
+`[PROVED]` Reproduced independently for CoreAIRuntime, which agrees:
+
+    own-doc symbols: 1659
+      953  callable-ish          249  property descriptor
+      206  type metadata         105  nominal type descriptor
+       93  protocol conformance   23  method descriptor
+       19  protocol witness       11  async function pointer
+
+953 callable-ish, less the 11 async pointers and the accessor collapse, lands on
+their 896.
+
+`[PROVED]` The residual gap is real and it is the F0 decision. The interface
+carries `public`/`open`; the tbd additionally exports what library evolution
+requires to be linkable — `@usableFromInline` internal and inlinable-body
+support. CoreAIRuntime's interface has 37 `@usableFromInline` lines and zero
+`package` declarations, and a name-match of its callable symbols against the
+interface leaves **154 callable names with no interface mention at all**, among
+them ordinary free functions:
+
+    CoreAIRuntime.wrapCoreAIResolver((KernelResolutionContext) throws -> KernelBinding
+    CoreAIRuntime.wrapCoreAIOwnedResolver((OwnedKernelResolutionContext) throws -> ...
+
+That 154 is an upper bound from a crude matcher — enum-case constructors inflate
+it — so it corroborates the direction of `8737DC77`'s ~1,100 union estimate
+without confirming its magnitude.
+
+`[INFERRED]` **F0 must freeze two labelled rows and never blend them.** ~300 is
+the *conformance target*: the public Swift API swiftgo must model. 1,409 is the
+*reachability bound*: what the dylib will answer to. The interface-derived model
+therefore describes roughly a fifth of the callable surface. That is not
+outstanding work — it is only a defect if the contract is "anything the dylib
+exports" rather than "public API from `.swiftinterface`". This document adopts
+the latter contract and records the former as a bound.
 
 `[READ]` A counting trap, disclosed by `8737DC77` against their own first pass:
 these tbds are multi-document YAML with the re-export closure inlined, so a
@@ -242,6 +286,23 @@ whole-file regex sums the closure and inflates umbrellas roughly tenfold —
 CoreAI then reads as the largest module in the stack while exporting nothing.
 Split on `--- !tapi-tbd` and keep only the document whose install-name matches.
 `[PROVED]` The measurements in this section apply that split.
+
+### Two carried forward
+
+`[READ]` **36 cross-module extension members** exist across the whole stack,
+spanning more than one module pair — not just `AIModel`. That is a better E1
+fixture set than CoreAIDelegates alone, and `8737DC77` has offered to enumerate
+them. Taken as an *independent check set against E1's output* rather than as E1
+input, so the instrument that verifies E1 is not the one that shaped it.
+
+`[READ]` **24 async declarations**, each emitting a paired `async function
+pointer to ...` symbol alongside the direct entry. `[PROVED]` CoreAIRuntime's
+own document carries 11 of these pointers. `[INFERRED]` Resolving an async entry
+point by demangled name therefore yields **two symbols with the same prefix and
+different addresses**; the async ABI caller needs the function pointer, and
+choosing arbitrarily is a silent wrong address in the same family as the two E1
+now has teeth for. This belongs to A1, not E1, and A1 must not resolve async
+symbols by name alone.
 
 ## 3. The compiler is not closed
 
