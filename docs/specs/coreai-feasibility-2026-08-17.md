@@ -611,14 +611,50 @@ demangling contains no async marker anywhere:
 That is textually indistinguishable from an ordinary synchronous getter. The
 only evidence of its async-ness is the existence of the paired pointer symbol.
 
-`[INFERRED]` So any detector that decides async-ness by inspecting the signature
-classifies these four as synchronous — and calling an async getter through a
-synchronous ABI is not a null and not a wrong address, but a crash or a garbage
-return from a coroutine frame that was never resumed. **A1 requirement:
-async-ness is a property of the symbol set, not of the signature text. A
-declaration is async iff an `async function pointer to` symbol exists for it.
-There is no textual test.** Both instruments in this exchange failed this way,
-which makes them the worked example.
+**A1 requirement: async-ness is a property of the symbol set, not of the
+signature text. A declaration is async iff an `async function pointer to` symbol
+exists for it. There is no textual test.** Both instruments in this exchange
+failed this way, which makes them the worked example.
+
+#### Validated, in two halves, after being carried unvalidated
+
+`8737DC77` observed that this hazard was the one item in the standing set that
+asserted a *mechanism* — a coroutine-ABI fault — from *classification* alone,
+the same shape as the six claims withdrawn today, and asked for it to be marked
+`UNVALIDATED-MECHANISM` rather than withdrawn. It is now validated instead.
+
+`[PROVED]` **Detection half.** A compiled fixture reproduces the CoreAI shape:
+an async computed property's getter carries no async token, and is textually
+indistinguishable in form from a synchronous one in the same binary.
+
+    _$s4afix5AHostV7syncValSivg     afix.AHost.syncVal.getter : Swift.Int
+    _$s4afix5AHostV8asyncValSivg    afix.AHost.asyncVal.getter : Swift.Int
+    _$s4afix5AHostV8asyncValSivgTu  async function pointer to ...asyncVal.getter
+
+`[PROVED]` **Mechanism half**, with a valid control. A free async function and a
+free sync function of identical signature, each called through the *same*
+synchronous `@_silgen_name` declaration:
+
+    control  bfix.bSync(Swift.Int) -> Swift.Int          -> 21        exit 0
+    subject  bfix.bAsync(Swift.Int) async -> Swift.Int   -> SIGSEGV   exit 139
+
+So the fault is real, and it is a fault rather than a silent garbage return —
+in this fixture. Nothing here shows a garbage return is impossible, only that it
+was not what happened.
+
+`[INFERRED]` The two halves are separate fixtures by necessity: a free async
+*function* does carry `Ya` in its demangling, so it cannot exhibit the detection
+gap; only accessors do. The hazard is the conjunction — accessors hide async-ness
+from the text, and calling one through the sync ABI faults.
+
+`[PROVED]` **A false start worth recording**, because it nearly became a seventh
+withdrawal. The first harness called the getter from C and the async symbol did
+segfault — but the *control* returned `25201459776` instead of `21`, because C
+cannot express Swift's dedicated `self` register. The crash was the harness, not
+the hazard. A second attempt via `@_silgen_name` on a free function failed the
+same control for the same reason. Only removing `self` from the experiment made
+the control valid. **A crash with an invalid control is not evidence**, and the
+control is what distinguishes this result from the six withdrawn claims.
 
 ## 3. The compiler is not closed
 
