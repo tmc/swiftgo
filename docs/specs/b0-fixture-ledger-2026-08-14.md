@@ -58,8 +58,8 @@ roadmap section 5.1 and milestone table]
 | witness | D1 | SwiftwitnessxThree | refused: generic receiver parent |
 | @objc selector | D2 | ObjCBox.objcPing | refused: receiver parent is not a resilient struct |
 | ObjC block | D2 | callObjCBlock | refused: a block must be fabricated |
-| throwing | B4 | swifterrorxNative | refused: throwing declaration |
-| inout | B4 | incrementScalarInout | refused: inout parameter |
+| throwing | B4 | swifterrorxNative | accepted (B4; was "refused: throwing declaration") |
+| inout | B4 | incrementScalarInout | accepted (B4; was "refused: inout parameter") |
 | generic | T1 | genericIdentity | refused: generic signature |
 | existential | T2 | callExistential | refused: no measured Go lowering |
 | opaque | T2 | makeOpaqueValue | refused: no measured Go lowering |
@@ -109,11 +109,11 @@ which is now a `callback-c` refusal.
 | 3 | unmeasured: unmeasured: Array parameter |
 | 3 | generic receiver parent |
 | 2 | tuple result; the register cutover is unmeasured here |
-| 2 | unsupported-shape: inout parameter; the caller's storage is unmeasured |
+| 0 | unsupported-shape: inout parameter; the caller's storage is unmeasured (B4: the reason no longer exists; the two rows it covered are now one acceptance and one narrower refusal naming the pointee) |
 | 2 | unsupported-type: float or vector result needs v0-v7 lowering |
 | 2 | unmeasured: unmeasured: String parameter |
 | 2 | unmeasured: unmeasured: String parameter result |
-| 2 | throws-unmeasured: throwing declaration; x21 is read but no error is extracted or released |
+| 0 | throws-unmeasured: throwing declaration; x21 is read but no error is extracted or released (B4: the reason no longer exists; the untyped throw is measured and the refusal that replaced it names the entity kind) |
 | 2 | parameter 0 has type "swiftfixture.AccComputed", which has no measured Go lowering |
 | 2 | parameter 0 has type "swiftfixture.AccClass", which has no measured Go lowering |
 | 2 | callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists |
