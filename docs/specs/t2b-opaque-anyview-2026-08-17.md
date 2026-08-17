@@ -154,8 +154,10 @@ measurement per row:
 | ownership | underlying type's destroy witness | the box type's destroy witness over one word |
 
 [PROVED] `swiftfixture.T2bxAnyValue` measures size 8, stride 8, align 8,
-non-trivial, inline, value witness flags `0x00010007` — the same flags the
-survey measured on `SwiftUI.AnyView`. It is a `@frozen` one-word wrapper around
+non-trivial, inline, value witness flags `0x00010007`. [READ] The survey
+measured the same flags on `SwiftUI.AnyView`; no gate here asserts that, and
+real `AnyView` is unbound, so the comparison is not a property of this commit.
+`T2bxAnyValue` is a `@frozen` one-word wrapper around
 a retained class reference, which is why it comes back directly in a register
 even out of a resilient module.
 
