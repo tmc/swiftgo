@@ -131,13 +131,28 @@ type Binding struct {
 	// argument goes, where the result comes back, and how self is assigned.
 	Plan swiftcall.Plan
 	// Substitution is the concrete type bound to each of the declaration's
-	// type parameters, in order. It is empty for a non-generic binding; a
-	// binding that has one passes every formal argument indirectly and one
-	// metadata word per entry, which is Plan.Hidden.
+	// type parameters, in order. It is empty for a non-generic binding. A
+	// binding that has one carries trailing words, described by Hidden: one
+	// metadata pointer per entry here, and one witness table per conformance
+	// requirement after them.
 	Substitution []string
-	// Metadata is how each substituted type's metadata is obtained, parallel
-	// to Substitution and to Plan.Hidden.
+	// Metatypes are the substituted type spellings of the formal parameters,
+	// in declaration order, when every parameter is spelled P.Type. A
+	// metatype argument carries no Go value: its runtime value is the type's
+	// metadata pointer, so Params and ParamShapes are empty and the
+	// argument words are described by Hidden.
+	Metatypes []string
+	// Metadata is every type-metadata acquisition this binding needs, in
+	// dependency order: md(T1cxBox<Swift.Int>) is the answer T1cxBox's
+	// accessor gives when handed md(Swift.Int), so md(Swift.Int) comes
+	// first.
 	Metadata []MetadataBinding
+	// Witnesses is every conformance the call carries a witness table for,
+	// in the canonical requirement order the interface prints.
+	Witnesses []WitnessBinding
+	// Hidden says what each word of Plan.Hidden carries and where its value
+	// comes from. Its length is Plan.Hidden's.
+	Hidden []HiddenWord
 	// Constructors is how the differential builds each argument, parallel to
 	// ParamShapes. A zero entry is a value written as a literal; a populated
 	// one is a resilient struct, which exists only as storage its wrapper's
@@ -208,6 +223,9 @@ type Result struct {
 	// Metadata is every distinct type-metadata accessor the bindings call,
 	// in first-use order. Two substitutions naming the same type share one.
 	Metadata []MetadataBinding
+	// Witnesses is every distinct protocol whose descriptor the bindings
+	// resolve, in first-use order.
+	Witnesses []WitnessBinding
 	// Refused lists every declaration that was considered and declined.
 	Refused  []Refusal
 	Accepted []AcceptedDeclaration
@@ -426,6 +444,7 @@ func (g *Generator) Generate() (*Result, error) {
 		}
 	}
 	res.Metadata = metadataBindings(res.Bound)
+	res.Witnesses = witnessBindings(res.Bound)
 	for _, receiver := range receivers {
 		res.Receivers = append(res.Receivers, receiver)
 	}
@@ -486,6 +505,13 @@ func (g *Generator) Generate() (*Result, error) {
 	}
 
 	return res, nil
+}
+
+// packageUsesRuntime reports whether the generated package opens a Swift
+// runtime handle: a receiver wrapper needs one to copy and destroy a value, and
+// a conformance query needs one to ask for a witness table.
+func packageUsesRuntime(res *Result) bool {
+	return len(res.Receivers) > 0 || len(res.Witnesses) > 0
 }
 
 func packageUsesFloat(res *Result) bool {
@@ -625,11 +651,10 @@ func receiverRefusal(d *swiftinterface.Decl) string {
 		return "receiver parent has inheritance or conformance"
 	}
 	if d.Verdict != swiftinterface.VerdictDirect {
-		reason := string(d.Verdict)
-		if d.Reason != "" {
-			reason += ": " + d.Reason
-		}
-		return reason
+		// The same composition genericSignature uses, and the same
+		// function: a fourth site that spelled "verdict: reason" itself
+		// is a fourth place for the two to drift apart.
+		return verdictReason(d)
 	}
 	if d.Kind == swiftinterface.KindInit {
 		return "initializer is ambiguous or unsupported"
@@ -888,10 +913,13 @@ func typeNames(spelling string) []string {
 }
 
 // nominalKind reports the kind of a type this module declares at top level.
+// A generic type is printed with its parameter list, "T1cxBox<T>", and is named
+// by the part before it: the kind belongs to the nominal, not to a binding of
+// it, and it is the unbound nominal whose metadata accessor is mangled.
 func (g *Generator) nominalKind(name string) (swiftmangle.Nominal, bool) {
 	for i := range g.Decls {
 		d := &g.Decls[i]
-		if d.Name != name || d.Scope != swiftinterface.ScopeTopLevel {
+		if nominalBaseName(d.Name) != name || d.Scope != swiftinterface.ScopeTopLevel {
 			continue
 		}
 		switch d.Kind {
@@ -1408,6 +1436,11 @@ func planVar(goName string) string {
 	return "plan" + goName
 }
 
+// protocolVar is the generated handle field holding one protocol descriptor.
+func protocolVar(goName string) string {
+	return "proto" + goName
+}
+
 func declName(d *swiftinterface.Decl) string {
 	if d.Name != "" {
 		return d.Name
@@ -1466,7 +1499,7 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	if packageUsesClosure(res) || packageUsesEscaping(res) {
 		b.WriteString("\t\"github.com/tmc/swiftgo/swiftclosure\"\n")
 	}
-	if len(res.Receivers) > 0 {
+	if packageUsesRuntime(res) {
 		b.WriteString("\t\"github.com/tmc/swiftgo/swiftruntime\"\n")
 	}
 	if packageUsesArray(res) {
@@ -1654,8 +1687,11 @@ func (g *Generator) emitHandle(b *bytes.Buffer, pkg string, res *Result) {
 	b.WriteString("// A Handle is not safe for concurrent use.\n")
 	b.WriteString("type Handle struct {\n")
 	b.WriteString("\timage *swiftcall.Image\n")
-	if len(res.Receivers) > 0 {
+	if packageUsesRuntime(res) {
 		b.WriteString("\truntime *swiftruntime.Runtime\n")
+	}
+	for _, w := range res.Witnesses {
+		fmt.Fprintf(b, "\t%s swiftruntime.Protocol\n", protocolVar(w.GoName))
 	}
 	b.WriteString("\tgen uint64\n")
 	if packageUsesEscaping(res) {
@@ -1689,9 +1725,19 @@ func (g *Generator) emitHandle(b *bytes.Buffer, pkg string, res *Result) {
 	fmt.Fprintf(b, "\t\treturn nil, fmt.Errorf(%q, err)\n", pkg+": open: %w")
 	b.WriteString("\t}\n")
 	b.WriteString("\tlib := &Handle{image: image, gen: handleGen.Add(1)}\n")
-	if len(res.Receivers) > 0 {
+	if packageUsesRuntime(res) {
 		b.WriteString("\tlib.runtime, err = swiftruntime.Open()\n\tif err != nil {\n")
 		fmt.Fprintf(b, "\t\treturn nil, fmt.Errorf(%q, err)\n", pkg+": open Swift runtime: %w")
+		b.WriteString("\t}\n")
+	}
+	// A protocol descriptor is a symbol and resolves here. The witness
+	// table is not: a conditional conformance emits no table, so the
+	// descriptor is as far as generation time reaches and the table is
+	// asked for per call.
+	for _, w := range res.Witnesses {
+		fmt.Fprintf(b, "\tlib.%s, err = lib.runtime.ProtocolBySymbol(%q)\n", protocolVar(w.GoName), w.Descriptor)
+		b.WriteString("\tif err != nil {\n")
+		fmt.Fprintf(b, "\t\treturn nil, fmt.Errorf(%q, err)\n", pkg+": protocol "+w.Protocol+": %w")
 		b.WriteString("\t}\n")
 	}
 	for _, s := range builders {
@@ -1717,6 +1763,29 @@ func (g *Generator) emitHandle(b *bytes.Buffer, pkg string, res *Result) {
 	b.WriteString("\tif lib == nil || lib.gen == 0 {\n")
 	fmt.Fprintf(b, "\t\treturn fmt.Errorf(%q, swiftcall.ErrClosed)\n", pkg+": %w")
 	b.WriteString("\t}\n\treturn nil\n}\n\n")
+
+	if len(res.Witnesses) > 0 {
+		b.WriteString("// witness is the protocol witness table for the type md describes,\n")
+		b.WriteString("// asked of the Swift runtime rather than resolved as a symbol.\n")
+		b.WriteString("//\n")
+		b.WriteString("// A conditional conformance emits a conformance descriptor and no\n")
+		b.WriteString("// table: the table exists only for the substitutions whose condition\n")
+		b.WriteString("// holds, and the runtime instantiates and caches it on demand. So\n")
+		b.WriteString("// there is nothing to dlsym, and an absent conformance is a nil\n")
+		b.WriteString("// answer here rather than a wrong table handed to the callee.\n")
+		b.WriteString("//\n")
+		b.WriteString("// The table is runtime-owned and process-lifetime: it is neither\n")
+		b.WriteString("// released nor cached here, because a second cache can go stale\n")
+		b.WriteString("// against the runtime's and would outlive this handle's Close.\n")
+		b.WriteString("func (lib *Handle) witness(md uintptr, p swiftruntime.Protocol, typ, proto string) (uintptr, error) {\n")
+		b.WriteString("\tty, err := lib.runtime.TypeFromPointer(md)\n\tif err != nil {\n")
+		fmt.Fprintf(b, "\t\treturn 0, fmt.Errorf(%q, typ, err)\n", "metadata for %s: %w")
+		b.WriteString("\t}\n")
+		b.WriteString("\twt, ok := ty.Conformance(p)\n\tif !ok {\n")
+		fmt.Fprintf(b, "\t\treturn 0, fmt.Errorf(%q, typ, proto)\n",
+			"%s does not conform to %s; the runtime has no witness table for this substitution, and a call that passed a nil one would read whatever the callee found there")
+		b.WriteString("\t}\n\treturn wt, nil\n}\n\n")
+	}
 
 	b.WriteString("// Close drops the handle's generation, which is what every operation is\n")
 	b.WriteString("// checked against: the handle and the values it owns are refused from\n")
@@ -2270,7 +2339,13 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 	fmt.Fprintf(&b, "\t\tEnv:    %s,\n", stringSlice(g.SwiftEnv))
 	b.WriteString("\t}, []swiftgen.Case{\n")
 	for _, bind := range bound {
-		for row := 0; row < sampleRows; row++ {
+		rows := sampleRows
+		if len(bind.Metatypes) > 0 {
+			// A metatype call takes no value, so every row would be
+			// the same comparison. One row is the whole binding.
+			rows = 1
+		}
+		for row := 0; row < rows; row++ {
 			if len(bind.Substitution) > 0 {
 				swiftCall, goCall := substitutedCase(bind, row)
 				fmt.Fprintf(&b, "\t\t{\n")

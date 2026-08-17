@@ -20,17 +20,22 @@ import (
 // admitted set is then auditable from the generated package and the ledger
 // instead of from the generator's code.
 //
-// What a generic call adds over an ordinary one is the hidden arguments. A
-// generic function takes one type-metadata pointer per type parameter, after
-// every explicit argument, continuing the same integer-register counter:
-// measured on this host, twoParams<A, B> is x0 = &a, x1 = &b, x2 = metadata(A),
-// x3 = metadata(B). All metadata comes before any witness table, and an
-// unspecialized generic parameter is passed indirectly whatever its size, Int
-// included. See docs/specs/t1b-generic-execution-2026-08-16.md.
+// What a generic call adds over an ordinary one is the trailing words. A
+// generic function takes one type-metadata pointer per type parameter and then
+// one witness table per conformance requirement, after every explicit
+// argument, continuing the same integer-register counter: measured on this
+// host, twoParams<A, B> is x0 = &a, x1 = &b, x2 = metadata(A), x3 =
+// metadata(B), and t1cxHeldUnit<H> is x0 = the metatype, x1 = metadata(H), x2 =
+// the witness for H : T1cxHolder, x3 = the witness for H.Element : T1cxUnit.
+// All metadata comes before any witness table, the witnesses follow the
+// canonical requirement order the interface prints, and an unspecialized
+// generic parameter is passed indirectly whatever its size, Int included. See
+// docs/specs/t1b-generic-execution-2026-08-16.md and
+// docs/specs/t1c-generic-metadata-2026-08-16.md.
 //
 // Getting that order wrong does not fault. It returns the other substitution's
 // plausible integer, which is the specification's section 3.2 and the reason
-// the order swap is this slice's gate of record.
+// the order swap is this family's gate of record.
 
 // A Substitution binds one generic declaration's type parameters to concrete
 // types. It is one Go method: a declaration listed twice is bound twice, and is
@@ -41,24 +46,18 @@ type Substitution struct {
 	// Types are the concrete type spellings, module-qualified, one per type
 	// parameter in declaration order.
 	Types []string `json:"types"`
-}
-
-// A MetadataBinding is one type-metadata acquisition. A resilient type's
-// metadata pointer is not a link-time constant, so it is obtained by calling
-// the type's accessor and reading the first result register. That is correct
-// for a non-resilient type too, and measured here — $sSiMa returns exactly the
-// address the data symbol $sSiN has — so there is one path rather than two.
-type MetadataBinding struct {
-	// Type is the concrete Swift type spelling.
-	Type string
-	// GoName is the fragment the generated plan and symbol variables are
-	// named for: the spelling's components, exported and concatenated.
-	GoName string
-	// Symbol is the metadata accessor, which resolved at generation time.
-	Symbol string
-	// Plan calls Symbol and reads the metadata out of the first result
-	// register.
-	Plan swiftcall.Plan
+	// Members binds a dependent member of one of those type parameters to a
+	// concrete type, keyed by the path as the interface spells it:
+	// "H.Element". A requirement written on a dependent member needs a
+	// witness table for the member's own conformance, and the only place
+	// the interface says which type H.Element is, is the typealias inside
+	// the conformance that declares it, which this parser does not read.
+	//
+	// So the caller names it and Swift checks the answer. The differential
+	// compares against a Swift call that resolves H.Element itself, so an
+	// entry naming the wrong type is a witness table for the wrong type and
+	// a wrong integer, not a silently accepted claim.
+	Members map[string]string `json:"members,omitempty"`
 }
 
 // substitutionsFor returns the substitutions requested for d, in the order they
@@ -82,14 +81,14 @@ func (g *Generator) substitutionsFor(d *swiftinterface.Decl) []Substitution {
 // under a name saying which types it took, while a sibling name saying the
 // same thing did not exist.
 func (g *Generator) bindSubstitutions(d *swiftinterface.Decl, subs []Substitution) ([]Binding, string) {
-	paramIndex, result, why := g.genericSignature(d)
+	sig, why := g.genericSignature(d)
 	if why != "" {
 		return nil, why
 	}
 	var out []Binding
 	names := make(map[string]bool, len(subs))
 	for _, sub := range subs {
-		bind, why := g.bindSubstitution(d, paramIndex, result, sub)
+		bind, why := g.bindSubstitution(d, sig, sub)
 		if why != "" {
 			return nil, why
 		}
@@ -103,33 +102,95 @@ func (g *Generator) bindSubstitutions(d *swiftinterface.Decl, subs []Substitutio
 	return out, ""
 }
 
-// genericSignature checks that d has the one generic shape this admits. It
-// returns, for each formal parameter, the index of the type parameter it is
-// spelled with, and the shape of the concrete result.
+// A genericShape is the part of a generic declaration's signature that does not
+// depend on the substitution.
+type genericShape struct {
+	// paramIndex gives, for each formal parameter, the index of the type
+	// parameter it is spelled with.
+	paramIndex []int
+	// metatypes records that every formal parameter is spelled P.Type
+	// rather than P. The two forms are not mixed: a declaration taking one
+	// of each is refused, because nothing here has measured a call that
+	// carries both a value and a metatype.
+	metatypes bool
+	// result is the shape of the concrete result.
+	result shape
+	// reqs are the conformance requirements, in the order the interface
+	// prints them, which is the order their witness tables travel in.
+	reqs []conformanceRequirement
+}
+
+// A conformanceRequirement is one requirement a substitution must satisfy and
+// one witness table the call carries.
+type conformanceRequirement struct {
+	// subject is the constrained type as the interface spells it: a type
+	// parameter of the declaration.
+	subject string
+	// index is that type parameter's index.
+	index int
+	// proto is the protocol, module-qualified.
+	proto string
+	// member records that subject is a dependent member of the type
+	// parameter at index rather than the parameter itself, so the
+	// conforming type comes from the substitution's Members rather than
+	// from its Types.
+	member bool
+}
+
+// dependentMemberInSignature reports whether m is written in a parameter's type
+// or in the result, as opposed to appearing only in a requirement.
+func dependentMemberInSignature(d *swiftinterface.Decl, m swiftinterface.DependentMember) bool {
+	text := m.String()
+	for _, p := range d.Params {
+		if strings.Contains(p.Type, text) {
+			return true
+		}
+	}
+	for _, r := range d.Results {
+		if strings.Contains(r, text) {
+			return true
+		}
+	}
+	return false
+}
+
+// genericSignature checks that d has the one generic shape this admits.
 //
 // The shape is narrow on purpose, and every widening needs its own
 // measurement. Each is refused by name so a caller learns which limit it hit
 // rather than being told the declaration is generic.
-func (g *Generator) genericSignature(d *swiftinterface.Decl) (paramIndex []int, result shape, why string) {
-	if d.Verdict != swiftinterface.VerdictGeneric {
-		// A requirement of any kind, and every other verdict, keeps the
-		// answer it already had. T1a named those four; a substitution
-		// says nothing about the witness table a requirement needs, so
-		// naming one here widens nothing.
-		reason := string(d.Verdict)
-		if d.Reason != "" {
-			reason += ": " + d.Reason
+func (g *Generator) genericSignature(d *swiftinterface.Decl) (genericShape, string) {
+	switch d.Verdict {
+	case swiftinterface.VerdictGeneric:
+	case swiftinterface.VerdictGenericRuntime:
+		// T1c acquires a witness table for a conformance requirement.
+		// Every other requirement kind keeps the answer T1a gave it: a
+		// substitution says nothing about a same-type, layout or
+		// superclass requirement, so naming one here widens nothing.
+		for _, r := range d.GenericRequirements {
+			if r.Kind != swiftinterface.RequirementConformance {
+				return genericShape{}, verdictReason(d)
+			}
 		}
-		return nil, shape{}, reason
+	default:
+		return genericShape{}, verdictReason(d)
 	}
 	if !goIdentifier(d.Name) {
-		return nil, shape{}, "name is not spellable as a Go identifier"
+		return genericShape{}, "name is not spellable as a Go identifier"
 	}
 	if d.GenericParamsUnread {
-		return nil, shape{}, "generic parameter list was not read; a substitution cannot be matched to parameters that were not enumerated"
+		return genericShape{}, "generic parameter list was not read; a substitution cannot be matched to parameters that were not enumerated"
 	}
-	if len(d.DependentMembers) != 0 {
-		return nil, shape{}, "dependent member " + d.DependentMembers[0].String() +
+	// A dependent member in a parameter or the result is unresolvable: the
+	// call would have to produce or receive a value whose type nothing
+	// names. One in a requirement is a different thing — it names a witness
+	// table, and the substitution can bind it — so it falls through to the
+	// requirement loop below.
+	for _, m := range d.DependentMembers {
+		if !dependentMemberInSignature(d, m) {
+			continue
+		}
+		return genericShape{}, "dependent member " + m.String() +
 			"; no associated type is resolved, so no metadata for it can be passed"
 	}
 	declared := make(map[string]int, len(d.GenericParams))
@@ -137,79 +198,204 @@ func (g *Generator) genericSignature(d *swiftinterface.Decl) (paramIndex []int, 
 		declared[p.Name] = p.Index
 	}
 	used := make([]bool, len(d.GenericParams))
-	paramIndex = make([]int, len(d.Params))
+	sig := genericShape{paramIndex: make([]int, len(d.Params))}
+	values, metatypes := 0, 0
 	for i, p := range d.Params {
-		index, ok := declared[strings.TrimSpace(p.Type)]
+		spelling := strings.TrimSpace(p.Type)
+		instance, isMetatype := strings.CutSuffix(spelling, ".Type")
+		index, ok := declared[strings.TrimSpace(instance)]
 		if !ok {
-			return nil, shape{}, fmt.Sprintf("parameter %d has type %q, which is not one of the declaration's type parameters; a call mixing concrete and substituted parameters is unmeasured", i, p.Type)
+			return genericShape{}, fmt.Sprintf("parameter %d has type %q, which is not one of the declaration's type parameters; a call mixing concrete and substituted parameters is unmeasured", i, p.Type)
+		}
+		if isMetatype {
+			metatypes++
+		} else {
+			values++
 		}
 		used[index] = true
-		paramIndex[i] = index
+		sig.paramIndex[i] = index
 	}
+	if values > 0 && metatypes > 0 {
+		return genericShape{}, "some parameters carry a value and some carry a metatype; a call carrying both is unmeasured"
+	}
+	sig.metatypes = metatypes > 0
 	for i, u := range used {
 		if !u {
-			return nil, shape{}, "type parameter " + d.GenericParams[i].Name +
+			return genericShape{}, "type parameter " + d.GenericParams[i].Name +
 				" is no parameter's type; its metadata would describe a value the call never receives"
 		}
 	}
 	if len(d.Results) != 1 {
-		return nil, shape{}, "returns Void or a tuple; a substituted call is compared against Swift by its single result"
+		return genericShape{}, "returns Void or a tuple; a substituted call is compared against Swift by its single result"
 	}
 	for _, p := range d.GenericParams {
 		if strings.Contains(d.Results[0], p.Name) {
-			return nil, shape{}, "result type " + d.Results[0] +
+			return genericShape{}, "result type " + d.Results[0] +
 				" names a type parameter; a generic result is written into a buffer whose size comes from the value witness table, which nothing here reads"
 		}
 	}
 	s, reason := g.shapeOf(d.Results[0])
 	if reason != "" {
-		return nil, shape{}, fmt.Sprintf("result type %q: %s", d.Results[0], reason)
+		return genericShape{}, fmt.Sprintf("result type %q: %s", d.Results[0], reason)
 	}
 	if planResultShape(s).Kind == swiftcall.ResultNone {
-		return nil, shape{}, "result type " + d.Results[0] +
+		return genericShape{}, "result type " + d.Results[0] +
 			" is returned indirectly; an indirect result beside hidden arguments is unmeasured"
 	}
-	if ok, whyNot := d.MacOSAvailability(g.MinimumMacOS); !ok {
-		return nil, shape{}, "unavailable: " + whyNot
+	sig.result = s
+	for _, r := range d.GenericRequirements {
+		subject := strings.TrimSpace(r.Subject)
+		base, member, isMember := strings.Cut(subject, ".")
+		index, ok := declared[base]
+		if !ok {
+			return genericShape{}, "requirement " + r.Subject + " : " + r.Object +
+				" constrains a type that is not one of the declaration's type parameters; only a requirement on a type parameter, or on one associated type of one, is honoured here"
+		}
+		if isMember && strings.Contains(member, ".") {
+			return genericShape{}, "requirement " + r.Subject + " : " + r.Object +
+				" constrains a member of a member; a path of more than one component is unmeasured"
+		}
+		sig.reqs = append(sig.reqs, conformanceRequirement{subject: subject, index: index, proto: r.Object, member: isMember})
 	}
-	return paramIndex, s, ""
+	if ok, whyNot := d.MacOSAvailability(g.MinimumMacOS); !ok {
+		return genericShape{}, "unavailable: " + whyNot
+	}
+	return sig, ""
+}
+
+// verdictReason is the answer a declaration already had, which every shape this
+// file does not widen keeps.
+func verdictReason(d *swiftinterface.Decl) string {
+	reason := string(d.Verdict)
+	if d.Reason != "" {
+		reason += ": " + d.Reason
+	}
+	return reason
+}
+
+// A HiddenKind says what one trailing word of a substituted call carries.
+type HiddenKind int
+
+const (
+	// HiddenMetatype is a formal parameter spelled P.Type. Its runtime
+	// value is the type's metadata pointer, so it is acquired with the
+	// metadata even though it is an argument and not a hidden word.
+	HiddenMetatype HiddenKind = iota
+	// HiddenMetadata is one type parameter's metadata.
+	HiddenMetadata
+	// HiddenWitness is one conformance requirement's witness table.
+	HiddenWitness
+)
+
+// A HiddenWord is one word of [swiftcall.Plan.Hidden] and where its value comes
+// from: an index into [Binding.Metadata] for a metatype or a metadata word, and
+// into [Binding.Witnesses] for a witness word.
+type HiddenWord struct {
+	Kind  HiddenKind
+	Index int
 }
 
 // bindSubstitution binds one substitution of d.
-func (g *Generator) bindSubstitution(d *swiftinterface.Decl, paramIndex []int, result shape, sub Substitution) (Binding, string) {
+func (g *Generator) bindSubstitution(d *swiftinterface.Decl, sig genericShape, sub Substitution) (Binding, string) {
 	if len(sub.Types) != len(d.GenericParams) {
 		return Binding{}, fmt.Sprintf("substitution names %d types for %d type parameters",
 			len(sub.Types), len(d.GenericParams))
 	}
 	// Every value travels in an integer register: the formal arguments as
-	// addresses and the metadata as words. A hidden word that spilled to
-	// the stack is unmeasured, so the two together are bounded here rather
-	// than placed and then found to be unplaceable.
-	if len(d.Params)+len(sub.Types) > numArgumentRegisters {
-		return Binding{}, fmt.Sprintf("%d arguments and %d metadata words need more than the %d integer argument registers; spilling a hidden word is unmeasured",
-			len(d.Params), len(sub.Types), numArgumentRegisters)
+	// addresses or metatypes, the metadata as words and each witness table
+	// as a word. A hidden word that spilled to the stack is unmeasured, so
+	// the three together are bounded here rather than placed and then found
+	// to be unplaceable.
+	if len(d.Params)+len(sub.Types)+len(sig.reqs) > numArgumentRegisters {
+		return Binding{}, fmt.Sprintf("%d arguments, %d metadata words and %d witness tables need more than the %d integer argument registers; spilling a hidden word is unmeasured",
+			len(d.Params), len(sub.Types), len(sig.reqs), numArgumentRegisters)
 	}
 
-	shapes := make([]shape, len(sub.Types))
-	metadata := make([]MetadataBinding, len(sub.Types))
-	ctors := make([]Constructor, len(sub.Types))
+	// The metadata comes first and in dependency order: md(Box<Int>) is the
+	// answer Box's accessor gives when handed md(Int), so md(Int) has to
+	// exist before it is asked for.
+	ms := &metaSet{}
+	mdIndex := make([]int, len(sub.Types))
 	for i, typ := range sub.Types {
-		s, m, c, why := g.substitutedType(typ)
+		j, why := g.resolveMetadata(ms, typ)
 		if why != "" {
 			return Binding{}, fmt.Sprintf("substituted type %q: %s", typ, why)
 		}
-		shapes[i], metadata[i], ctors[i] = s, m, c
+		mdIndex[i] = j
+	}
+
+	// A metatype argument carries no value, so only a call that passes
+	// values needs a lowering for what it passes.
+	var shapes []shape
+	var ctors []Constructor
+	if !sig.metatypes {
+		shapes = make([]shape, len(sub.Types))
+		ctors = make([]Constructor, len(sub.Types))
+		for i, typ := range sub.Types {
+			s, c, why := g.substitutedValue(typ)
+			if why != "" {
+				return Binding{}, fmt.Sprintf("substituted type %q: %s", typ, why)
+			}
+			shapes[i], ctors[i] = s, c
+		}
+	}
+
+	// The witness tables. A conditional conformance has no symbol, so this
+	// decides from the interface that the runtime query will have an answer
+	// and refuses the substitution by name when it will not.
+	witnesses := make([]WitnessBinding, len(sig.reqs))
+	for i, r := range sig.reqs {
+		typ, md := sub.Types[r.index], mdIndex[r.index]
+		if r.member {
+			bound, ok := sub.Members[r.subject]
+			if !ok {
+				return Binding{}, "requirement " + r.subject + " : " + r.proto +
+					" constrains a dependent member the substitution does not bind; the interface does not say which type " + r.subject + " is, so the caller names it"
+			}
+			j, why := g.resolveMetadata(ms, bound)
+			if why != "" {
+				return Binding{}, fmt.Sprintf("dependent member %s bound to %q: %s", r.subject, bound, why)
+			}
+			typ, md = bound, j
+		}
+		descriptor, why := g.protocolDescriptor(r.proto)
+		if why != "" {
+			return Binding{}, "requirement " + r.subject + " : " + r.proto + ": " + why
+		}
+		ok, conditional, why := g.conforms(typ, r.proto)
+		if why != "" {
+			return Binding{}, "requirement " + r.subject + " : " + r.proto + ": " + why
+		}
+		if !ok {
+			return Binding{}, fmt.Sprintf("substituted type %q does not conform to %s, which the declaration requires of %s; no witness table exists for this substitution",
+				typ, r.proto, r.subject)
+		}
+		witnesses[i] = WitnessBinding{
+			Type:        typ,
+			Protocol:    r.proto,
+			GoName:      protocolGoName(r.proto),
+			Descriptor:  descriptor,
+			Metadata:    md,
+			Conditional: conditional,
+		}
 	}
 
 	// The mangled signature spells each parameter as the type parameter it
 	// is, not as the type it is substituted with: the symbol names the one
 	// unspecialized entry point both substitutions call.
 	typeParams := genericParamNames(d)
-	params := make([]string, len(paramIndex))
-	labels := make([]string, len(paramIndex))
-	for i, index := range paramIndex {
+	params := make([]string, len(sig.paramIndex))
+	labels := make([]string, len(sig.paramIndex))
+	for i, index := range sig.paramIndex {
 		params[i] = typeParams[index]
+		if sig.metatypes {
+			params[i] += ".Type"
+		}
 		labels[i] = d.Params[i].Label
+	}
+	reqs := make([]swiftmangle.Requirement, len(sig.reqs))
+	for i, r := range sig.reqs {
+		reqs[i] = swiftmangle.Requirement{Subject: r.subject, Protocol: r.proto}
 	}
 	sym, err := swiftmangle.MangleFunc(swiftmangle.Func{
 		Module:        g.Module,
@@ -218,6 +404,7 @@ func (g *Generator) bindSubstitution(d *swiftinterface.Decl, paramIndex []int, r
 		Labels:        labels,
 		Result:        d.Results[0],
 		GenericParams: typeParams,
+		Requirements:  reqs,
 		TypeKinds:     g.typeKinds(d.Results),
 	})
 	if err != nil {
@@ -230,48 +417,66 @@ func (g *Generator) bindSubstitution(d *swiftinterface.Decl, paramIndex []int, r
 		return Binding{}, "symbol " + sym + " does not resolve: " + err.Error()
 	}
 
-	// One placement per formal argument, then one per metadata word,
-	// continuing the same counter. That the hidden words trail is the ABI
-	// fact this slice carries, and it is expressed here as the single
-	// allocator that is not restarted.
+	// One placement per formal argument, then one per metadata word, then
+	// one per witness table, continuing the same counter. That the trailing
+	// words trail in that order is the ABI fact this family carries, and it
+	// is expressed here as the single allocator that is not restarted.
 	alloc := &alloc{}
 	plan := swiftcall.Plan{Symbol: sym}
-	plan.Args = make([]swiftcall.ArgSpec, len(d.Params))
-	for i := range d.Params {
-		plan.Args[i] = alloc.place(indirectWord())
+	var hidden []HiddenWord
+	if sig.metatypes {
+		for _, index := range sig.paramIndex {
+			plan.Hidden = append(plan.Hidden, alloc.place(indirectWord()))
+			hidden = append(hidden, HiddenWord{Kind: HiddenMetatype, Index: mdIndex[index]})
+		}
+	} else {
+		plan.Args = make([]swiftcall.ArgSpec, len(d.Params))
+		for i := range d.Params {
+			plan.Args[i] = alloc.place(indirectWord())
+		}
 	}
-	plan.Hidden = make([]swiftcall.ArgSpec, len(sub.Types))
 	for i := range sub.Types {
-		plan.Hidden[i] = alloc.place(indirectWord())
+		plan.Hidden = append(plan.Hidden, alloc.place(indirectWord()))
+		hidden = append(hidden, HiddenWord{Kind: HiddenMetadata, Index: mdIndex[i]})
 	}
-	plan.Result = planResultShape(result)
+	for i := range witnesses {
+		plan.Hidden = append(plan.Hidden, alloc.place(indirectWord()))
+		hidden = append(hidden, HiddenWord{Kind: HiddenWitness, Index: i})
+	}
+	plan.Result = planResultShape(sig.result)
 	if err := plan.Validate(); err != nil {
 		return Binding{}, "no executable call plan: " + err.Error()
 	}
 
-	goParams := make([]string, len(paramIndex))
-	paramShapes := make([]shape, len(paramIndex))
-	constructors := make([]Constructor, len(paramIndex))
-	for i, index := range paramIndex {
-		paramShapes[i] = shapes[index]
-		goParams[i] = paramShapes[i].goType
-		constructors[i] = ctors[index]
-	}
-
-	return Binding{
+	bind := Binding{
 		GoName:       substitutedGoName(d.Name, sub.Types),
 		SwiftName:    d.Name,
 		Symbol:       sym,
-		Params:       goParams,
 		Labels:       labels,
-		Result:       result.goType,
-		ParamShapes:  paramShapes,
-		ResultShape:  result,
+		Result:       sig.result.goType,
+		ResultShape:  sig.result,
 		Plan:         plan,
 		Substitution: sub.Types,
-		Metadata:     metadata,
-		Constructors: constructors,
-	}, ""
+		Metadata:     ms.list,
+		Witnesses:    witnesses,
+		Hidden:       hidden,
+	}
+	if sig.metatypes {
+		bind.Metatypes = make([]string, len(sig.paramIndex))
+		for i, index := range sig.paramIndex {
+			bind.Metatypes[i] = sub.Types[index]
+		}
+		return bind, ""
+	}
+	bind.Params = make([]string, len(sig.paramIndex))
+	bind.ParamShapes = make([]shape, len(sig.paramIndex))
+	bind.Constructors = make([]Constructor, len(sig.paramIndex))
+	for i, index := range sig.paramIndex {
+		bind.ParamShapes[i] = shapes[index]
+		bind.Params[i] = shapes[index].goType
+		bind.Constructors[i] = ctors[index]
+	}
+	return bind, ""
 }
 
 // A Constructor is how the differential builds one substituted argument that is
@@ -298,7 +503,8 @@ func (g *Generator) constructorFor(name string) (Constructor, bool) {
 
 // numArgumentRegisters is how many integer argument registers the carrier
 // fills, which is the whole budget a substituted call has: every formal
-// argument is an address and every metadata word is a word.
+// argument is one word, whether it is the address of a value or a metatype,
+// and so is every metadata pointer and every witness table.
 const numArgumentRegisters = 8
 
 // indirectWord is the placement shape of one integer register: what an
@@ -316,9 +522,9 @@ func genericParamNames(d *swiftinterface.Decl) []string {
 	return out
 }
 
-// substitutedType is the lowering of one concrete type standing in for a type
-// parameter, together with the accessor its metadata comes from and, when the
-// type is a resilient struct, the constructor that produces its storage.
+// substitutedValue is the lowering of one concrete type standing in for a type
+// parameter that carries a value, together with, when the type is a resilient
+// struct, the constructor that produces its storage.
 //
 // The lowering is not the one that type has as an ordinary parameter: a
 // substituted value is passed indirectly whatever its size, so what matters is
@@ -329,73 +535,69 @@ func genericParamNames(d *swiftinterface.Decl) []string {
 // occupies one byte of its storage rather than a word, a Double and a Float
 // have no measured indirect form here, and a String, an Array or a hashed
 // collection would hand the callee a borrowed reference whose ownership across
-// an indirect parameter nothing here has measured.
-func (g *Generator) substitutedType(typ string) (shape, MetadataBinding, Constructor, string) {
-	module, name, qualified := strings.Cut(typ, ".")
-	if !qualified {
-		return shape{}, MetadataBinding{}, Constructor{}, "a substituted type is written module-qualified, so that the metadata accessor names the type the caller meant"
-	}
-	if strings.Contains(name, ".") {
-		return shape{}, MetadataBinding{}, Constructor{}, "a nested type's metadata accessor is not mangled here"
-	}
-	kind := swiftmangle.Struct
-	switch module {
-	case "Swift":
-	case g.Module:
-		k, ok := g.nominalKind(name)
-		if !ok {
-			return shape{}, MetadataBinding{}, Constructor{}, "no top-level declaration of this module names it, so it has no nominal kind and no metadata accessor can be mangled"
-		}
-		kind = k
-	default:
-		return shape{}, MetadataBinding{}, Constructor{}, "a type of another module has no nominal kind on any line of this interface"
-	}
-
+// an indirect parameter nothing here has measured. A bound generic nominal is
+// refused here too: its metadata instantiates, but a value of it can only come
+// from its own initializer, which no generic nominal has bound.
+func (g *Generator) substitutedValue(typ string) (shape, Constructor, string) {
 	s, reason := g.shapeOf(typ)
 	if reason != "" {
-		return shape{}, MetadataBinding{}, Constructor{}, reason
+		return shape{}, Constructor{}, reason
 	}
-	var ctor Constructor
 	switch {
 	case s.kind == shapeScalar && s.width == 8 && s.words == 1 && s.goType != "bool":
+		return s, Constructor{}, ""
 	case s.kind == shapeStruct && !s.frozen:
 		c, ok := g.constructorFor(s.structName)
 		if !ok {
-			return shape{}, MetadataBinding{}, Constructor{}, "the storage a substituted value needs can only come from the type's own initializer, which is not bound"
+			return shape{}, Constructor{}, "the storage a substituted value needs can only come from the type's own initializer, which is not bound"
 		}
-		ctor = c
-	default:
-		return shape{}, MetadataBinding{}, Constructor{}, "no measured indirect form; a substituted value is passed as the address of storage holding it, and only a whole-word integer and a resilient struct have one"
+		return s, c, ""
 	}
-
-	sym, err := swiftmangle.MangleMetadataAccessor(module, name, kind)
-	if err != nil {
-		return shape{}, MetadataBinding{}, Constructor{}, "metadata accessor cannot be mangled: " + err.Error()
-	}
-	if err := g.Probe(sym); err != nil {
-		return shape{}, MetadataBinding{}, Constructor{}, "metadata accessor " + sym + " does not resolve: " + err.Error()
-	}
-	// The request travels in x0, which the carrier zeroes, and zero is the
-	// complete-metadata request. The response is the metadata in x0 and the
-	// state in x1; only the metadata is read.
-	return s, MetadataBinding{
-		Type:   typ,
-		GoName: metadataGoName(typ),
-		Symbol: sym,
-		Plan: swiftcall.Plan{
-			Symbol: sym,
-			Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
-		},
-	}, ctor, ""
+	return shape{}, Constructor{}, "no measured indirect form; a substituted value is passed as the address of storage holding it, and only a whole-word integer and a resilient struct have one"
 }
 
 // metadataGoName is the name fragment for one substituted type: every
 // component of the spelling, exported and concatenated, so that two types with
-// the same base name in different modules do not share a variable.
+// the same base name in different modules do not share a variable. A bound
+// generic writes Of and then its arguments, because T1cxBox<Swift.Int> and
+// T1cxBox<swiftfixture.T1cxElem> are two acquisitions of one accessor.
 func metadataGoName(typ string) string {
+	base, args, err := splitBoundGeneric(typ)
+	if err != nil {
+		base, args = typ, nil
+	}
 	var b strings.Builder
-	for _, part := range strings.Split(typ, ".") {
+	for _, part := range strings.Split(base, ".") {
 		b.WriteString(exportedName(part))
+	}
+	for i, a := range args {
+		if i == 0 {
+			b.WriteString("Of")
+		}
+		b.WriteString(metadataGoName(a))
+	}
+	return b.String()
+}
+
+// protocolGoName is the name fragment for one protocol: the same shape a
+// metadata variable's name has, so a protocol and a type of the same base name
+// in different modules do not collide.
+func protocolGoName(proto string) string { return metadataGoName(proto) }
+
+// typeNameFragment is the Go method-name fragment for one substituted type: the
+// nominal's base name, and for a bound generic Of and each argument's fragment.
+func typeNameFragment(typ string) string {
+	base, args, err := splitBoundGeneric(typ)
+	if err != nil {
+		return exportedName(typeBaseName(typ))
+	}
+	var b strings.Builder
+	b.WriteString(exportedName(typeBaseName(base)))
+	for i, a := range args {
+		if i == 0 {
+			b.WriteString("Of")
+		}
+		b.WriteString(typeNameFragment(a))
 	}
 	return b.String()
 }
@@ -410,7 +612,7 @@ func substitutedGoName(name string, types []string) string {
 	b.WriteString(exportedName(name))
 	b.WriteString("Of")
 	for _, t := range types {
-		b.WriteString(exportedName(typeBaseName(t)))
+		b.WriteString(typeNameFragment(t))
 	}
 	return b.String()
 }
@@ -424,6 +626,16 @@ func substitutedGoName(name string, types []string) string {
 // claims rather than at whatever Swift would infer.
 func substitutedCase(bind Binding, row int) (swift, goCall string) {
 	var swiftArgs, goArgs []string
+	if len(bind.Metatypes) > 0 {
+		// A metatype argument carries no value of its own: it is the
+		// substituted type's metadata, so the Swift side spells the type
+		// and the Go side passes nothing.
+		for i, t := range bind.Metatypes {
+			swiftArgs = append(swiftArgs, swiftLabel(bind, i)+t+".self")
+		}
+		return bind.SwiftName + "(" + strings.Join(swiftArgs, ", ") + ")",
+			"swiftVerify" + bind.GoName + "()"
+	}
 	for i, s := range bind.ParamShapes {
 		if c := bind.Constructors[i]; c.GoName != "" {
 			var inner []string
@@ -469,6 +681,14 @@ func substitutedSample(goType string, row, pos int) (swift, goLit string) {
 // arguments and closed afterwards, so the helper's parameters are the values a
 // differential row can spell rather than a wrapper it cannot.
 func emitSubstitutedVerifyHelper(b *bytes.Buffer, bind Binding) {
+	if len(bind.Metatypes) > 0 {
+		// A metatype argument is the substituted type's metadata, which
+		// the binding acquires itself, so the helper takes nothing.
+		fmt.Fprintf(b, "func swiftVerify%s() string {\n", bind.GoName)
+		fmt.Fprintf(b, "\tgot, err := lib.%s()\n\tif err != nil { panic(err) }\n", bind.GoName)
+		fmt.Fprintf(b, "\treturn %s\n}\n\n", resultRender(bind.ResultShape, "got"))
+		return
+	}
 	fmt.Fprintf(b, "func swiftVerify%s(", bind.GoName)
 	first := true
 	comma := func() {
@@ -537,6 +757,24 @@ func metadataBindings(bound []Binding) []MetadataBinding {
 			}
 			seen[m.GoName] = true
 			out = append(out, m)
+		}
+	}
+	return out
+}
+
+// witnessBindings is every distinct protocol the bindings query a conformance
+// to, in first-use order. Two bindings naming the same protocol share one
+// descriptor.
+func witnessBindings(bound []Binding) []WitnessBinding {
+	var out []WitnessBinding
+	seen := make(map[string]bool)
+	for _, bind := range bound {
+		for _, w := range bind.Witnesses {
+			if seen[w.GoName] {
+				continue
+			}
+			seen[w.GoName] = true
+			out = append(out, w)
 		}
 	}
 	return out

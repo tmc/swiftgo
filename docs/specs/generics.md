@@ -131,15 +131,21 @@ docs/specs/t1b-generic-execution-2026-08-16.md.
 3. For the runtime path, is the trailing metadata and witness order fully
    determined by the generic signature as written in the interface, or does it
    require the compiler's canonicalized requirement order?
-   **Status**: *Measured for the requirement-free case, T1b, 2026-08-16*. Order
+   **Status**: *Measured with two witness tables, T1c, 2026-08-16*. Order
    follows the canonical generic signature requirement order: all type metadata
-   in generic-parameter order, then all witness tables. Measured here on
-   arm64 for a signature stating no requirement — `twoParams<A, B>(_:_:)` is
-   `x0 = &a, x1 = &b, x2 = metadata(A), x3 = metadata(B)` — and executed from Go
-   through `swiftcall.Plan.Hidden`. What a requirement contributes is still
-   unbuilt: no witness table is acquired, so a constrained signature keeps its
-   `generic-runtime` refusal. See
-   docs/specs/t1b-generic-execution-2026-08-16.md.
+   in generic-parameter order, then all witness tables in the order the
+   interface prints the requirements. Measured on arm64 for a signature stating
+   no requirement — `twoParams<A, B>(_:_:)` is
+   `x0 = &a, x1 = &b, x2 = metadata(A), x3 = metadata(B)` — and for one stating
+   two: `t1cxHeldUnit<H>(_ h: H.Type) where H : T1cxHolder, H.Element : T1cxUnit`
+   is `x0 = the metatype, x1 = metadata(H), x2 = witness(H : T1cxHolder),
+   x3 = witness(H.Element : T1cxUnit)`, read off the compiled callee's
+   disassembly and then executed from Go through `swiftcall.Plan.Hidden`.
+   Exchanging the two witness tables does not return a wrong number on this
+   host; it dies inside the call, because the callee loads a function pointer
+   out of a table of the wrong shape. See
+   docs/specs/t1b-generic-execution-2026-08-16.md and
+   docs/specs/t1c-generic-metadata-2026-08-16.md.
 
 ## 8. Provenance
 

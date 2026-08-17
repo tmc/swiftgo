@@ -199,10 +199,16 @@ func TestT1bRefusals(t *testing.T) {
 		want  string
 	}{
 		{
+			// Changed by T1c, which acquires witness tables: a
+			// conformance requirement is no longer refused with the
+			// verdict's own words, it is refused by the conformance
+			// machinery. The property this row used to carry — a
+			// requirement keeps T1a's answer — is still gated, by
+			// TestT1cRefusals/a_same-type_requirement_keeps_T1a's_answer.
 			name: "a requirement keeps T1a's answer",
 			src:  "public func layout<A, B>(_ a: A, _ b: B) -> Swift.Int where A : Swift.Equatable",
 			decl: "layout", types: []string{"Swift.Int", "Swift.Int"},
-			want: "generic-runtime: conformance requirement A : Swift.Equatable; no witness table is acquired",
+			want: "requirement A : Swift.Equatable: protocol Swift.Equatable is declared by another module",
 		},
 		{
 			name: "a parameter pack is not an enumerated list",
@@ -250,7 +256,10 @@ func TestT1bRefusals(t *testing.T) {
 			name: "more values than the argument registers hold",
 			src:  "public func layout<A, B, C, D, E>(_ a: A, _ b: B, _ c: C, _ d: D, _ e: E) -> Swift.Int",
 			decl: "layout", types: []string{"Swift.Int", "Swift.Int", "Swift.Int", "Swift.Int", "Swift.Int"},
-			want: "5 arguments and 5 metadata words need more than the 8 integer argument registers",
+			// Changed by T1c: the budget is arguments, metadata and
+			// witness tables together, so the sentence counts three
+			// things rather than two.
+			want: "5 arguments, 5 metadata words and 0 witness tables need more than the 8 integer argument registers",
 		},
 		{
 			name: "a substitution of the wrong arity",

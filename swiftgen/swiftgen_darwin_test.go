@@ -95,6 +95,36 @@ func buildFixture(dir string) error {
 var fixtureSubstitutions = []Substitution{
 	{Name: "t1bxLayoutCode", Types: []string{"Swift.Int", "swiftfixture.T1bxWide"}},
 	{Name: "t1bxLayoutCode", Types: []string{"swiftfixture.T1bxWide", "Swift.Int"}},
+
+	// T1c. The five t1cxLayoutSize substitutions are the metadata
+	// instantiations: a non-generic type, a bound generic, a bound generic
+	// whose argument is itself bound — which is what makes the acquisition
+	// order a dependency order — and the two orderings of a two-parameter
+	// nominal, whose sizes differ because it stores its first parameter
+	// twice.
+	{Name: "t1cxLayoutSize", Types: []string{"Swift.Int"}},
+	{Name: "t1cxLayoutSize", Types: []string{"swiftfixture.T1cxElem"}},
+	{Name: "t1cxLayoutSize", Types: []string{"swiftfixture.T1cxBox<Swift.Int>"}},
+	{Name: "t1cxLayoutSize", Types: []string{"swiftfixture.T1cxBox<swiftfixture.T1cxElem>"}},
+	{Name: "t1cxLayoutSize", Types: []string{"swiftfixture.T1cxBox<swiftfixture.T1cxBox<Swift.Int>>"}},
+	{Name: "t1cxLayoutSize", Types: []string{"swiftfixture.T1cxPair<Swift.Int, swiftfixture.T1cxElem>"}},
+	{Name: "t1cxLayoutSize", Types: []string{"swiftfixture.T1cxPair<swiftfixture.T1cxElem, Swift.Int>"}},
+
+	// The conformance acquisitions. T1cxElem conforms unconditionally and
+	// T1cxBox<T1cxElem> conditionally, so the second table has no symbol at
+	// all. The absence side, T1cxBox<Swift.Int>, is not listed: it is
+	// refused by name, and TestT1cConditionalConformance runs the same
+	// runtime query for it inside the generated package.
+	{Name: "t1cxUnit", Types: []string{"swiftfixture.T1cxElem"}},
+	{Name: "t1cxUnit", Types: []string{"swiftfixture.T1cxBox<swiftfixture.T1cxElem>"}},
+
+	// Two witness tables, the second for a type the substitution's Types
+	// never spells: H.Element is T1cxBox's own type parameter, and the
+	// interface says so only in a typealias this parser does not read, so
+	// the caller binds it and the Swift side of the differential — which
+	// resolves H.Element itself — is what checks the binding.
+	{Name: "t1cxHeldUnit", Types: []string{"swiftfixture.T1cxBox<swiftfixture.T1cxElem>"},
+		Members: map[string]string{"H.Element": "swiftfixture.T1cxElem"}},
 }
 
 // generate runs the generator over the fixture and writes the result to a
@@ -140,6 +170,7 @@ func generate(t *testing.T) (*Result, string) {
 	}
 	writeCloseOrderGate(t, outDir)
 	writeCallbackGate(t, outDir)
+	writeT1cConformanceGate(t, outDir)
 	return res, outDir
 }
 
@@ -160,6 +191,22 @@ var closeOrderGate []byte
 //
 //go:embed testdata/c2ccallback/zz_c2ccallback_test.go
 var c2cCallbackGate []byte
+
+// t1cConformanceGate is the fixture's own gate over the generated conformance
+// machinery, carried beside the generated files for the reason the close-order
+// gate is: the integers it tells apart are the fixture's, and the absence side
+// it runs cannot be a differential row because the Swift call it would compare
+// against does not compile.
+//
+//go:embed testdata/t1cconformance/zz_t1cconformance_test.go
+var t1cConformanceGate []byte
+
+func writeT1cConformanceGate(t *testing.T, dir string) {
+	t.Helper()
+	if err := os.WriteFile(filepath.Join(dir, "zz_t1cconformance_test.go"), t1cConformanceGate, 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
 
 func writeCallbackGate(t *testing.T, dir string) {
 	t.Helper()
@@ -349,6 +396,16 @@ func TestGenerateFixture(t *testing.T) {
 		// generator was given them in fixtureSubstitutions.
 		"T1bxLayoutCodeOfIntT1bxWide",
 		"T1bxLayoutCodeOfT1bxWideInt",
+		"T1cxHeldUnitOfT1cxBoxOfT1cxElem",
+		"T1cxLayoutSizeOfInt",
+		"T1cxLayoutSizeOfT1cxBoxOfInt",
+		"T1cxLayoutSizeOfT1cxBoxOfT1cxBoxOfInt",
+		"T1cxLayoutSizeOfT1cxBoxOfT1cxElem",
+		"T1cxLayoutSizeOfT1cxElem",
+		"T1cxLayoutSizeOfT1cxPairOfIntT1cxElem",
+		"T1cxLayoutSizeOfT1cxPairOfT1cxElemInt",
+		"T1cxUnitOfT1cxBoxOfT1cxElem",
+		"T1cxUnitOfT1cxElem",
 		"VariadicSum",
 		"WrapOptionalInt",
 	}
@@ -375,7 +432,7 @@ func TestGenerateFixture(t *testing.T) {
 		}
 		accepted = append(accepted, receiver.TypeName+":"+strings.Join(members, ","))
 	}
-	wantAccepted := "AccClass:property=sealed;AccComputed:property=base,property=v;AccCoro:property=storage;AccS1:method=weighted,property=a;AccS2:property=a,property=b;AccS3:property=a,property=b,property=c;AccS4:property=a,property=b,property=c,property=d;AccS5:method=weighted,property=a,property=b,property=c,property=d,property=e;NonTrivialValue:property=val;ResilientLargeStruct:property=a,property=b,property=c,property=d,property=e,property=total;ResilientPoint:property=x,property=y,property=sum;SwiftwitnessyNonConformer:property=base;T1bxWide:property=a,property=b,property=c"
+	wantAccepted := "AccClass:property=sealed;AccComputed:property=base,property=v;AccCoro:property=storage;AccS1:method=weighted,property=a;AccS2:property=a,property=b;AccS3:property=a,property=b,property=c;AccS4:property=a,property=b,property=c,property=d;AccS5:method=weighted,property=a,property=b,property=c,property=d,property=e;NonTrivialValue:property=val;ResilientLargeStruct:property=a,property=b,property=c,property=d,property=e,property=total;ResilientPoint:property=x,property=y,property=sum;SwiftwitnessyNonConformer:property=base;T1bxWide:property=a,property=b,property=c;T1cxElem:property=base,property=extra,property=more;T1cxPlain:property=base"
 	if got := strings.Join(accepted, ";"); got != wantAccepted {
 		t.Errorf("accepted receiver members = %q\nwant %q", got, wantAccepted)
 	}
@@ -431,6 +488,12 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture.T1bxWide.b.getter",
 		"swiftfixture.T1bxWide.c.getter",
 		"swiftfixture.T1bxWide.init(a: Swift.Int, b: Swift.Int, c: Swift.Int)",
+		"swiftfixture.T1cxElem.base.getter",
+		"swiftfixture.T1cxElem.extra.getter",
+		"swiftfixture.T1cxElem.more.getter",
+		"swiftfixture.T1cxElem.init(base: Swift.Int, extra: Swift.Int, more: Swift.Int)",
+		"swiftfixture.T1cxPlain.base.getter",
+		"swiftfixture.T1cxPlain.init(base: Swift.Int)",
 		"swiftfixture..add:=Swift.Int#false:=Swift.Int#false->Swift.Int",
 		"swiftfixture..getDestroyCount->Swift.Int",
 		"swiftfixture..makeTwoTuple:=Swift.Int#false:=Swift.Int#false->Swift.Int->Swift.Int",
@@ -548,6 +611,14 @@ func TestGenerateFixture(t *testing.T) {
 		// the ledger counts declarations and the substitutions are call
 		// sites of the one it counted.
 		"swiftfixture..t1bxLayoutCode:=A#false:=B#false->Swift.Int",
+		// T1c. Seven substitutions of t1cxLayoutSize, two of
+		// t1cxUnit and one of t1cxHeldUnit, and three accepted
+		// identities: the ledger counts declarations, and the metadata
+		// instantiations and the conformance acquisitions are call
+		// sites of the three it counted.
+		"swiftfixture..t1cxLayoutSize:=T.Type#false->Swift.Int",
+		"swiftfixture..t1cxUnit:=T.Type#false->Swift.Int",
+		"swiftfixture..t1cxHeldUnit:=H.Type#false->Swift.Int",
 	}
 	var gotIdentities []string
 	for _, accepted := range res.Accepted {
@@ -705,21 +776,31 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 	// and prints in the interface: == and hash(into:) under the
 	// not-a-resilient-struct reason, and hashValue under the unresolved
 	// accessor one.
+	// T1c's own contribution, added at the end of the fixture: the three
+	// protocols' static requirements are members of a parent that is not a
+	// resilient struct; T1cxBox and T1cxPair are generic, so their
+	// initializers are generic receiver parents, T1cxBox.value and
+	// T1cxPair's three properties have a type parameter's type, and
+	// T1cxBox.slot is a property of a generic parent whose accessor is not
+	// resolved; and the four conformances are written as extensions, whose
+	// members are refused as members of an extension.
 	wantReceiverReasons := map[string]int{
 		"deinitializer is not callable from Go":                                   5,
 		"frozen receiver":                                                         5,
-		"generic receiver parent":                                                 3,
+		"generic receiver parent":                                                 5,
 		"non-final class property dispatch is unmeasured":                         1,
-		"property accessor is unresolved or unsupported":                          23,
+		"property accessor is unresolved or unsupported":                          24,
 		"receiver parent has inheritance or conformance":                          20,
-		"receiver parent is not a resilient struct":                               26,
+		"receiver parent is not a resilient struct":                               29,
 		"static receiver property is unsupported":                                 3,
 		"unsupported accessor _read":                                              1,
-		"unsupported property type":                                               7,
+		"unsupported property type":                                               11,
 		"unsupported-shape: member of extension swiftfixture.SwiftwitnessxImpl":   2,
 		"unsupported-shape: member of extension swiftfixture.SwiftwitnessyBox":    1,
 		"unsupported-shape: member of extension swiftfixture.SwiftwitnessyImpl":   1,
 		"unsupported-shape: member of extension swiftfixture.SwiftwitnessyShapes": 1,
+		"unsupported-shape: member of extension swiftfixture.T1cxBox":             3,
+		"unsupported-shape: member of extension swiftfixture.T1cxElem":            1,
 	}
 	gotReceiverReasons := make(map[string]int)
 	for _, refusal := range res.Refused {

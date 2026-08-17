@@ -34,10 +34,17 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 	if len(bind.Substitution) > 0 {
 		fmt.Fprintf(b, "// %s calls %s.%s<%s>.\n//\n", bind.GoName, g.Module, bind.SwiftName,
 			strings.Join(bind.Substitution, ", "))
-		b.WriteString("// Every argument is passed indirectly, which is how an unspecialized\n")
-		b.WriteString("// generic parameter travels whatever its size, and one type-metadata\n")
-		b.WriteString("// pointer per type parameter follows them in the hidden registers the\n")
-		b.WriteString("// plan names.\n//\n")
+		if len(bind.Metatypes) > 0 {
+			b.WriteString("// Every argument is a metatype, whose runtime value is the\n")
+			b.WriteString("// substituted type's metadata, so the call takes no Go value at\n")
+			b.WriteString("// all. The metadata follows in the registers the plan names, and\n")
+			b.WriteString("// one witness table per conformance requirement follows that.\n//\n")
+		} else {
+			b.WriteString("// Every argument is passed indirectly, which is how an unspecialized\n")
+			b.WriteString("// generic parameter travels whatever its size, and one type-metadata\n")
+			b.WriteString("// pointer per type parameter follows them in the hidden registers the\n")
+			b.WriteString("// plan names.\n//\n")
+		}
 		fmt.Fprintf(b, "// Symbol: %s\n", bind.Symbol)
 	} else {
 		fmt.Fprintf(b, "// %s calls %s.%s.\n//\n// Symbol: %s\n", bind.GoName, g.Module, bind.SwiftName, bind.Symbol)
@@ -135,22 +142,43 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 	}
 	// The metadata is acquired before the arguments are laid out, because
 	// acquiring it is a call of its own and a failure there is not a
-	// failure of this one.
+	// failure of this one. The acquisitions are in dependency order: a
+	// bound generic's accessor is handed the metadata of its arguments,
+	// which the lines above it produced.
 	for i, m := range bind.Metadata {
-		fmt.Fprintf(b, "\tm%d, err := %s.Execute(lib.%s, 0, 0, nil)\n",
-			i, planVar("Metadata"+m.GoName), symbolVar("Metadata"+m.GoName))
+		var args strings.Builder
+		for _, a := range m.Args {
+			fmt.Fprintf(&args, ", m%d.R1", a)
+		}
+		fmt.Fprintf(b, "\tm%d, err := %s.Execute(lib.%s, 0, 0, nil%s)\n",
+			i, planVar("Metadata"+m.GoName), symbolVar("Metadata"+m.GoName), args.String())
 		b.WriteString("\tif err != nil {\n")
 		fmt.Fprintf(b, "\t\tpanic(fmt.Sprintf(%q, err))\n",
 			pkg+": "+bind.GoName+": metadata for "+m.Type+": %v")
 		b.WriteString("\t}\n")
 	}
-	if len(bind.Metadata) > 0 {
+	// A witness table is a query, not a symbol: a conditional conformance
+	// emits no table, so the runtime is asked for one and an absent answer
+	// is this call's error rather than a nil word handed to Swift.
+	for i, w := range bind.Witnesses {
+		fmt.Fprintf(b, "\tw%d, err := lib.witness(m%d.R1, lib.%s, %q, %q)\n",
+			i, w.Metadata, protocolVar(w.GoName), w.Type, w.Protocol)
+		b.WriteString("\tif err != nil {\n")
+		fmt.Fprintf(b, "\t\tvar zero %s\n", bind.Result)
+		fmt.Fprintf(b, "\t\treturn zero, fmt.Errorf(%q, err)\n", pkg+": "+bind.GoName+": %w")
+		b.WriteString("\t}\n")
+	}
+	if len(bind.Hidden) > 0 {
 		b.WriteString("\thidden := []uintptr{")
-		for i := range bind.Metadata {
+		for i, h := range bind.Hidden {
 			if i > 0 {
 				b.WriteString(", ")
 			}
-			fmt.Fprintf(b, "m%d.R1", i)
+			if h.Kind == HiddenWitness {
+				fmt.Fprintf(b, "w%d", h.Index)
+				continue
+			}
+			fmt.Fprintf(b, "m%d.R1", h.Index)
 		}
 		b.WriteString("}\n")
 	}
@@ -174,7 +202,7 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 		fmt.Fprintf(b, "\t_, err := %s.Execute(lib.%s, 0, uintptr(unsafe.Pointer(&buf)), args)\n", planVar(bind.GoName), symbolVar(bind.GoName))
 	} else {
 		hidden := ""
-		if len(bind.Metadata) > 0 {
+		if len(bind.Hidden) > 0 {
 			hidden = ", hidden..."
 		}
 		fmt.Fprintf(b, "\tresult, err := %s.Execute(lib.%s, 0, 0, args%s)\n", planVar(bind.GoName), symbolVar(bind.GoName), hidden)

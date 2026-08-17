@@ -676,6 +676,19 @@ func (s *symbol) appendTypeSpelling(spelling string) error {
 		s.raw(genericParamRef(i))
 		return nil
 	}
+	if inner, ok := strings.CutSuffix(strings.TrimSpace(spelling), ".Type"); ok {
+		// A thick metatype is its instance type followed by m.
+		// Measured: (_ t: T.Type) is xm. Only a type parameter's
+		// metatype is written here; a concrete type's metatype is a
+		// different runtime value and is unmeasured.
+		i, ok := s.generics[strings.TrimSpace(inner)]
+		if !ok {
+			return fmt.Errorf("metatype %q: only a type parameter's metatype is measured", spelling)
+		}
+		s.raw(genericParamRef(i))
+		s.raw("m")
+		return nil
+	}
 	t, err := parseType(spelling)
 	if err != nil {
 		return err

@@ -5,10 +5,12 @@ import (
 	"strings"
 )
 
-// A Func is a function declaration to be mangled. It describes only the shapes
-// swiftinterface classifies as direct: no generics, no throws, no async, no
-// mutating or static receiver, no key paths, and no stdlib types beyond the
-// ones EncodeType accepts.
+// A Func is a function declaration to be mangled. It describes a direct call
+// and a generic one at depth zero: no throws, no async, no mutating or static
+// receiver, no key paths, and no stdlib types beyond the ones EncodeType
+// accepts. A generic signature may state conformance requirements, and a
+// parameter may be a type parameter's metatype; every other generic shape is
+// an error rather than a plausible symbol.
 //
 // The zero value mangles nothing. Module and Name are required.
 type Func struct {
@@ -43,13 +45,29 @@ type Func struct {
 	// these names is written as the type parameter it is, and the symbol
 	// carries the generic signature that follows the argument tuple.
 	//
-	// Two limits are refusals rather than guesses. The parameters are at
-	// depth zero, so a generic member of a generic type is not encodable
-	// here: its signature carries the enclosing parameters too. And the
-	// signature must be unconstrained, because a requirement writes its own
-	// text into the signature and a symbol assembled without it names a
-	// declaration that does not exist; this type has nowhere to spell one.
+	// The parameters are at depth zero, so a generic member of a generic
+	// type is not encodable here: its signature carries the enclosing
+	// parameters too, and that is a refusal rather than a guess.
 	GenericParams []string
+
+	// Requirements are the generic signature's requirements, in the order
+	// the interface prints them, which is the canonical order the compiler
+	// mangles. A requirement writes its own text into the signature, so a
+	// symbol assembled without one names a declaration that does not
+	// exist; a signature with requirements this cannot spell is an error.
+	Requirements []Requirement
+}
+
+// A Requirement is one conformance requirement of a generic signature. Only
+// conformance is encodable here: a same-type, layout or superclass requirement
+// writes different text, and none of them has been measured.
+type Requirement struct {
+	// Subject is the constrained type: a type parameter of the signature,
+	// or one associated type of one, written "T.Element".
+	Subject string
+	// Protocol is the protocol the subject must conform to,
+	// module-qualified.
+	Protocol string
 }
 
 // MangleFunc returns the mangled symbol for a function declaration.
@@ -116,10 +134,85 @@ func MangleFunc(f Func) (string, error) {
 		return "", fmt.Errorf("mangle func %s.%s: %w", f.Module, f.Name, err)
 	}
 	if len(f.GenericParams) > 0 {
+		for i, r := range f.Requirements {
+			if err := s.appendRequirement(r); err != nil {
+				return "", fmt.Errorf("mangle func %s.%s: requirement %d: %w", f.Module, f.Name, i, err)
+			}
+		}
 		s.raw(genericSignature(len(f.GenericParams)))
+	} else if len(f.Requirements) > 0 {
+		return "", fmt.Errorf("mangle func %s.%s: %d requirements with no type parameters",
+			f.Module, f.Name, len(f.Requirements))
 	}
 	s.raw("F")
 	return s.build(), nil
+}
+
+// appendRequirement writes one conformance requirement of a generic signature.
+//
+// The text is the protocol, then R for a requirement on a type parameter or
+// the associated type's name and Rp for one on an associated type, then the
+// parameter's index. Measured against the compiler, with the requirements in
+// the order the signature declares them: <A: Pa, B: Pb> is AA2PaRzAA2PbR_,
+// <A, B, C where C: Pa> is AA2PaR0_, and <H: T1cxHolder where H.Element:
+// T1cxUnit> is AA10T1cxHolderRzAA0eD07ElementRpz.
+func (s *symbol) appendRequirement(r Requirement) error {
+	base, assoc, hasAssoc := strings.Cut(strings.TrimSpace(r.Subject), ".")
+	index, ok := s.generics[base]
+	if !ok {
+		return fmt.Errorf("subject %q is not one of the signature's type parameters", r.Subject)
+	}
+	if hasAssoc && strings.Contains(assoc, ".") {
+		return fmt.Errorf("subject %q is a member of a member; a path of more than one component is unmeasured", r.Subject)
+	}
+	if err := s.appendProtocol(r.Protocol); err != nil {
+		return err
+	}
+	if hasAssoc {
+		if err := s.appendIdentifier(assoc); err != nil {
+			return fmt.Errorf("associated type %q: %w", assoc, err)
+		}
+		s.raw("Rp" + genericParamIndex(index))
+		return nil
+	}
+	s.raw("R" + genericParamIndex(index))
+	return nil
+}
+
+// appendProtocol writes a reference to a protocol in requirement position: the
+// module context and the name, with no nominal-kind letter, because the R that
+// follows is what says it is a protocol.
+func (s *symbol) appendProtocol(spelling string) error {
+	i := strings.LastIndex(spelling, ".")
+	if i <= 0 || i == len(spelling)-1 {
+		return fmt.Errorf("protocol %q is not module-qualified", spelling)
+	}
+	module, name := spelling[:i], spelling[i+1:]
+	if strings.Contains(module, ".") {
+		return fmt.Errorf("protocol %q is nested", spelling)
+	}
+	if module == "Swift" {
+		abbr, ok := abbreviation(name)
+		if !ok {
+			return fmt.Errorf("standard protocol %q has no measured abbreviation", spelling)
+		}
+		s.std(abbr)
+		return nil
+	}
+	if err := s.appendModule(module); err != nil {
+		return err
+	}
+	return s.appendIdentifier(name)
+}
+
+// genericParamIndex writes a reference to the type parameter at index i of
+// depth zero, in the form a requirement uses. Measured: index 0 is z, index 1
+// is _, index 2 is 0_.
+func genericParamIndex(i int) string {
+	if i == 0 {
+		return "z"
+	}
+	return mangleIndex(i - 1)
 }
 
 // appendLabels writes the argument labels, which precede the signature.

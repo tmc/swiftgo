@@ -1752,3 +1752,127 @@ public func t1bxLayoutCode<A, B>(_ a: A, _ b: B) -> Int {
     withUnsafeBytes(of: b) { code = code * 1000 + Int($0[0]) }
     return code
 }
+
+// T1c: runtime metadata instantiation and conformance acquisition. These
+// declarations are appended at the end of the file so that no existing
+// declaration's ledger index moves.
+//
+// T1b passed metadata the caller already had. Here the metadata does not exist
+// until it is asked for: a bound generic nominal has no static metadata symbol,
+// so T1cxBox<Swift.Int> can only come from T1cxBox's accessor called with
+// Swift.Int's metadata. And a conditional conformance's witness table has no
+// symbol either, so it can only come from a runtime conformance query.
+//
+// Every conformance below is written as an extension rather than in an
+// inheritance clause. An interface prints an extension's protocol and its where
+// clause; an inheritance clause is printed where nothing reads it. Deciding
+// whether T1cxBox<Swift.Int> conforms is what separates the presence side from
+// the absence side, so the interface has to say it.
+//
+// The constants are chosen so that the right witness table, the wrong
+// protocol's table and the element's own table each compute a DIFFERENT
+// integer. SwiftwitnessyBox above cannot do that: its zeta and
+// SwiftwitnessxImpl's both compute base + 44, so passing the wrong one of the
+// two returns the right answer and a gate built on it would be green for the
+// wrong reason.
+
+public protocol T1cxUnit {
+    static func unit() -> Int
+}
+
+// T1cxTag is a second single-requirement protocol conformed to by the same
+// generic type, so a witness table for the wrong protocol is a table of the
+// right shape holding the wrong function.
+public protocol T1cxTag {
+    static func tag() -> Int
+}
+
+// T1cxHolder has an associated type, so a requirement written on H.Element
+// constrains a type no substitution spells.
+public protocol T1cxHolder {
+    associatedtype Element
+    static func seed() -> Int
+}
+
+// T1cxElem is three words, so a box holding one has a size no other
+// instantiation in this file shares.
+public struct T1cxElem {
+    public var base: Int
+    public var extra: Int
+    public var more: Int
+    public init(base: Int, extra: Int, more: Int) {
+        self.base = base
+        self.extra = extra
+        self.more = more
+    }
+}
+
+extension T1cxElem: T1cxUnit {
+    public static func unit() -> Int { 41 }
+}
+
+// T1cxPlain conforms to nothing, so a conformance query for it has a genuinely
+// absent answer rather than one that merely was not found.
+public struct T1cxPlain {
+    public var base: Int
+    public init(base: Int) { self.base = base }
+}
+
+public struct T1cxBox<T> {
+    public var slot: Int
+    public var value: T
+    public init(slot: Int, value: T) {
+        self.slot = slot
+        self.value = value
+    }
+}
+
+extension T1cxBox: T1cxTag {
+    public static func tag() -> Int { 555 }
+}
+
+extension T1cxBox: T1cxUnit where T: T1cxUnit {
+    public static func unit() -> Int { T.unit() &* 1000 &+ 7 }
+}
+
+extension T1cxBox: T1cxHolder {
+    public typealias Element = T
+    public static func seed() -> Int { 9 }
+}
+
+// T1cxPair takes two type parameters and stores the first twice, so its size
+// differs between <A, B> and <B, A>. Exchanging the two generic arguments of a
+// metadata accessor call is therefore an exact wrong integer rather than a
+// plausible one.
+public struct T1cxPair<A, B> {
+    public var a: A
+    public var b: B
+    public var c: A
+    public init(a: A, b: B, c: A) {
+        self.a = a
+        self.b = b
+        self.c = c
+    }
+}
+
+// t1cxLayoutSize reads the size out of the value witness table hanging off the
+// metadata it is handed, so its answer is a property of the instantiation and
+// not of the symbol called.
+@inline(never)
+public func t1cxLayoutSize<T>(_ t: T.Type) -> Int {
+    MemoryLayout<T>.size
+}
+
+// t1cxUnit dispatches through the witness table for T : T1cxUnit, which for a
+// conditional conformance the runtime instantiates and never emits.
+@inline(never)
+public func t1cxUnit<T>(_ t: T.Type) -> Int where T: T1cxUnit {
+    T.unit()
+}
+
+// t1cxHeldUnit carries two witness tables: H's own, and one for H.Element,
+// which is a type the caller never spells.
+@inline(never)
+public func t1cxHeldUnit<H>(_ h: H.Type) -> Int where H: T1cxHolder, H.Element: T1cxUnit {
+    H.seed() &* 100000 &+ H.Element.unit()
+}

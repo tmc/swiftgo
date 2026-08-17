@@ -298,6 +298,30 @@ var mutationManifest = []manifestEntry{
 		anchor: "_ = validateHidden"},
 	{name: "Execute accepts a hidden value count the plan does not place", test: "TestT1bHiddenValidationTeeth", gate: "TestExecuteRefusesAMismatchedHiddenCount", nullControl: "TestT1bHiddenValidationTeeth",
 		anchor: "if len(hidden) > len(p.Hidden) {"},
+
+	// TestT1cMetadataAndWitnessTeeth (t1c_teeth_darwin_test.go). T1c's gate
+	// of record: the metadata a bound generic's accessor is handed, the
+	// order it is handed two of them in, and which type's conformance is
+	// queried. Each anchor is the exact disagreement the mutation produces,
+	// because the plan and helper names are shared with other cases and an
+	// anchor two cases share identifies neither.
+	{name: "the conformance queried for the element rather than for the box", test: "TestT1cMetadataAndWitnessTeeth", gate: "TestDifferential", nullControl: "TestT1cMetadataAndWitnessTeeth",
+		anchor: "Go = 41, Swift = 41007"},
+	{name: "the two generic arguments of a metadata accessor exchanged", test: "TestT1cMetadataAndWitnessTeeth", gate: "TestDifferential", nullControl: "TestT1cMetadataAndWitnessTeeth",
+		anchor: "Go = 56, Swift = 40"},
+	{name: "a nested instantiation handed its grandchild's metadata", test: "TestT1cMetadataAndWitnessTeeth", gate: "TestDifferential", nullControl: "TestT1cMetadataAndWitnessTeeth",
+		anchor: "Go = 16, Swift = 24"},
+	{name: "the dependent member's witness taken from the box rather than the element", test: "TestT1cMetadataAndWitnessTeeth", gate: "TestDifferential", nullControl: "TestT1cMetadataAndWitnessTeeth",
+		anchor: "Go = 941007, Swift = 900041"},
+	{name: "the two witness tables exchanged", test: "TestT1cMetadataAndWitnessTeeth", gate: "TestDifferential", nullControl: "TestT1cMetadataAndWitnessTeeth",
+		anchor: "hidden := []uintptr{m1.R1, m1.R1, w1, w0}"},
+
+	// TestT1cAbsenceGateTeeth (t1c_teeth_darwin_test.go). The absence half
+	// of the presence-and-absence pair, gated by deleting the refusal it
+	// asserts and requiring the absence subtest to go red while the
+	// presence subtest stays green.
+	{name: "an absent conformance answered with a nil table", test: "TestT1cAbsenceGateTeeth", gate: "TestT1cConditionalConformanceBothSides/the_condition_does_not_hold", nullControl: "TestT1cAbsenceGateTeeth",
+		anchor: "\twt, ok := ty.Conformance(p)\n\t_ = ok\n\tif false {\n"},
 }
 
 // untaggedTeethAllowlist names the untagged tests that reach the child

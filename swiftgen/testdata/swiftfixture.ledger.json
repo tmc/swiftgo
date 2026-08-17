@@ -1,6 +1,6 @@
 {
   "module": "swiftfixture",
-  "total": 350,
+  "total": 377,
   "declarations": [
     {
       "index": 0,
@@ -1939,6 +1939,159 @@
       "index": 349,
       "identity": "swiftfixture..t1bxLayoutCode:=A#false:=B#false-\u003eSwift.Int",
       "verdict": "accepted"
+    },
+    {
+      "index": 350,
+      "identity": "swiftfixture.T1cxUnit.unit-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "receiver parent is not a resilient struct"
+    },
+    {
+      "index": 351,
+      "identity": "swiftfixture.T1cxTag.tag-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "receiver parent is not a resilient struct"
+    },
+    {
+      "index": 352,
+      "identity": "swiftfixture.T1cxHolder.seed-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "receiver parent is not a resilient struct"
+    },
+    {
+      "index": 353,
+      "identity": "swiftfixture..T1cxElem",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 354,
+      "identity": "swiftfixture.T1cxElem.base.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 355,
+      "identity": "swiftfixture.T1cxElem.extra.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 356,
+      "identity": "swiftfixture.T1cxElem.more.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 357,
+      "identity": "swiftfixture.T1cxElem.init(base: Swift.Int, extra: Swift.Int, more: Swift.Int)",
+      "verdict": "accepted"
+    },
+    {
+      "index": 358,
+      "identity": "swiftfixture.ext:T1cxElem.unit-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "unsupported-shape: member of extension swiftfixture.T1cxElem"
+    },
+    {
+      "index": 359,
+      "identity": "swiftfixture..T1cxPlain",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 360,
+      "identity": "swiftfixture.T1cxPlain.base.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 361,
+      "identity": "swiftfixture.T1cxPlain.init(base: Swift.Int)",
+      "verdict": "accepted"
+    },
+    {
+      "index": 362,
+      "identity": "swiftfixture..T1cxBox\u003cT\u003e",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 363,
+      "identity": "swiftfixture.T1cxBox.slot.getter",
+      "verdict": "refused",
+      "reason": "property accessor is unresolved or unsupported"
+    },
+    {
+      "index": 364,
+      "identity": "swiftfixture.T1cxBox.value.getter",
+      "verdict": "refused",
+      "reason": "unsupported property type"
+    },
+    {
+      "index": 365,
+      "identity": "swiftfixture.T1cxBox.init(slot: Swift.Int, value: T)",
+      "verdict": "refused",
+      "reason": "generic receiver parent"
+    },
+    {
+      "index": 366,
+      "identity": "swiftfixture.ext:T1cxBox.tag-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "unsupported-shape: member of extension swiftfixture.T1cxBox"
+    },
+    {
+      "index": 367,
+      "identity": "swiftfixture.ext:T1cxBox.unit-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "unsupported-shape: member of extension swiftfixture.T1cxBox"
+    },
+    {
+      "index": 368,
+      "identity": "swiftfixture.ext:T1cxBox.seed-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "unsupported-shape: member of extension swiftfixture.T1cxBox"
+    },
+    {
+      "index": 369,
+      "identity": "swiftfixture..T1cxPair\u003cA,",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 370,
+      "identity": "swiftfixture.T1cxPair.a.getter",
+      "verdict": "refused",
+      "reason": "unsupported property type"
+    },
+    {
+      "index": 371,
+      "identity": "swiftfixture.T1cxPair.b.getter",
+      "verdict": "refused",
+      "reason": "unsupported property type"
+    },
+    {
+      "index": 372,
+      "identity": "swiftfixture.T1cxPair.c.getter",
+      "verdict": "refused",
+      "reason": "unsupported property type"
+    },
+    {
+      "index": 373,
+      "identity": "swiftfixture.T1cxPair.init(a: A, b: B, c: A)",
+      "verdict": "refused",
+      "reason": "generic receiver parent"
+    },
+    {
+      "index": 374,
+      "identity": "swiftfixture..t1cxLayoutSize:=T.Type#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 375,
+      "identity": "swiftfixture..t1cxUnit:=T.Type#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 376,
+      "identity": "swiftfixture..t1cxHeldUnit:=H.Type#false-\u003eSwift.Int",
+      "verdict": "accepted"
     }
   ],
   "reason_histogram": {
@@ -1950,12 +2103,12 @@
     "closure-return: returns a function; Go cannot invoke it and its lifetime is unstated": 1,
     "deinitializer is not callable from Go": 5,
     "frozen receiver": 5,
-    "generic receiver parent": 3,
+    "generic receiver parent": 5,
     "generic: generic signature": 3,
     "initializer is ambiguous or unsupported": 2,
     "key-path: key path parameter; its accessors are local symbols and the value is runtime-built": 1,
     "non-final class property dispatch is unmeasured": 1,
-    "not a function; only functions are bound": 35,
+    "not a function; only functions are bound": 39,
     "parameter 0 has type \"[Swift.Double : Swift.Int]\": dictionary key Swift.Double is not a measured key; Int and String are": 1,
     "parameter 0 has type \"any swiftfixture.CustomValueProtocol\": type \"any swiftfixture.CustomValueProtocol\" has no measured Go lowering": 1,
     "parameter 0 has type \"any swiftfixture.SwiftwitnessxThree\": type \"any swiftfixture.SwiftwitnessxThree\" has no measured Go lowering": 1,
@@ -1966,10 +2119,10 @@
     "parameter 0 has type \"swiftfixture.B3aResilientChoice\": enum B3aResilientChoice is not frozen; its cases are not part of its ABI": 1,
     "parameter 0 has type \"swiftfixture.DestroyTracker?\": optional payload swiftfixture.DestroyTracker: type \"swiftfixture.DestroyTracker\" has no measured Go lowering": 1,
     "parameter 0 type PackedSubword cannot be constructed; its initializer is not bound": 1,
-    "property accessor is unresolved or unsupported": 23,
+    "property accessor is unresolved or unsupported": 24,
     "receiver method is ambiguous or unsupported": 2,
     "receiver parent has inheritance or conformance": 20,
-    "receiver parent is not a resilient struct": 26,
+    "receiver parent is not a resilient struct": 29,
     "result type \"some swiftfixture.CustomValueProtocol\": type \"some swiftfixture.CustomValueProtocol\" has no measured Go lowering": 1,
     "result type \"swiftfixture.DestroyTracker\": type \"swiftfixture.DestroyTracker\" has no measured Go lowering": 1,
     "result type \"swiftfixture.NonTrivialValue\": type \"swiftfixture.NonTrivialValue\" has no measured Go lowering": 1,
@@ -1989,12 +2142,14 @@
     "unmeasured: unmeasured: variadic of Swift.String, which Swift passes as an Array: Array of String parameter": 1,
     "unmeasured: unmeasured: variadic of Swift.UInt8, which Swift passes as an Array: Array of Swift.UInt8 parameter; the measured elements are Int, Int64, Double and Float": 1,
     "unsupported accessor _read": 1,
-    "unsupported property type": 7,
+    "unsupported property type": 11,
     "unsupported-shape: inout parameter; the caller's storage is unmeasured": 2,
     "unsupported-shape: member of extension swiftfixture.SwiftwitnessxImpl": 2,
     "unsupported-shape: member of extension swiftfixture.SwiftwitnessyBox": 1,
     "unsupported-shape: member of extension swiftfixture.SwiftwitnessyImpl": 1,
     "unsupported-shape: member of extension swiftfixture.SwiftwitnessyShapes": 1,
+    "unsupported-shape: member of extension swiftfixture.T1cxBox": 3,
+    "unsupported-shape: member of extension swiftfixture.T1cxElem": 1,
     "unsupported-type: vector argument Swift.SIMD4\u003cSwift.Double\u003e has no measured register lowering; only SIMD4\u003cFloat\u003e is measured": 1
   }
 }
