@@ -476,10 +476,21 @@ func TestSkipString(t *testing.T) {
 
 // TestInOutParameterRefused covers a hazard that is invisible in the recorded
 // type. Parse trims the inout spelling, so the parameter reads as Swift.Int and
-// passes every type check below it; without the modifier recorded, a
-// value-returning inout function reaches the direct verdict and a generator
-// binds it as though the value travelled in a register. The callee dereferences
-// whatever integer it is handed.
+// passes every type check below it; without the modifier recorded, an inout
+// function reaches the direct verdict and a generator binds it as though the
+// value travelled in a register. The callee dereferences whatever integer it is
+// handed.
+//
+// B4 changed what the answer to that hazard is, not whether there is one. The
+// first two rows wanted VerdictUnsupportedShape until B4 measured the caller's
+// storage; they want VerdictDirect now, and what keeps the hazard closed is
+// that Param.InOut is still recorded and the generated binding still passes an
+// address — gated by the "inout argument passed as the value instead of its
+// address" mutation, which faults. The rows are kept rather than replaced
+// because the parse fact they rest on is the same one: if Parse stopped
+// recording the modifier, the last two rows below would go green while naming
+// pointees whose storage nothing measured. See "## Changed expectations" in the
+// B4 record.
 func TestInOutParameterRefused(t *testing.T) {
 	tests := []struct {
 		name string
@@ -489,11 +500,28 @@ func TestInOutParameterRefused(t *testing.T) {
 		{
 			name: "inout parameter, value result",
 			src:  "public func bump(_ v: inout Swift.Int) -> Swift.Int",
-			want: VerdictUnsupportedShape,
+			want: VerdictDirect,
 		},
 		{
 			name: "inout parameter, void result",
 			src:  "public func bump(_ v: inout Swift.Int)",
+			want: VerdictDirect,
+		},
+		{
+			// A narrower integer is refused by name. The callee
+			// writes only its own bytes, so what the rest of the
+			// word holds after the call is whatever the caller left
+			// there, and no fixture answered that.
+			name: "inout parameter of a sub-word integer",
+			src:  "public func bump(_ v: inout Swift.Int32)",
+			want: VerdictUnsupportedShape,
+		},
+		{
+			// A non-trivial pointee is refused by name. Assigning
+			// through the address destroys the old value, and that
+			// destroy has to happen exactly once.
+			name: "inout parameter of a nominal type",
+			src:  "public func bump(_ v: inout mp.Holder)",
 			want: VerdictUnsupportedShape,
 		},
 		{

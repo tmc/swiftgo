@@ -76,12 +76,16 @@ const (
 	VerdictCallbackEscaping Verdict = "callback-escaping"
 	VerdictClosureReturn    Verdict = "closure-return"
 	VerdictThrowsUnmeasured Verdict = "throws-unmeasured"
-	VerdictMutatingSelf     Verdict = "mutating-self"
-	VerdictMetatypeSelf     Verdict = "metatype-self"
-	VerdictDeinitializer    Verdict = "deinitializer"
-	VerdictObjCEntry        Verdict = "objc-entry"
-	VerdictKeyPath          Verdict = "key-path"
-	VerdictSubscript        Verdict = "subscript"
+	// VerdictTypedThrows is a throws(E) declaration. It is separate from
+	// VerdictThrowsUnmeasured because it is a separate ABI, not a stricter
+	// spelling of the same one: see [Decl.ThrowsType].
+	VerdictTypedThrows   Verdict = "typed-throws"
+	VerdictMutatingSelf  Verdict = "mutating-self"
+	VerdictMetatypeSelf  Verdict = "metatype-self"
+	VerdictDeinitializer Verdict = "deinitializer"
+	VerdictObjCEntry     Verdict = "objc-entry"
+	VerdictKeyPath       Verdict = "key-path"
+	VerdictSubscript     Verdict = "subscript"
 )
 
 // ScopeKind names the lexical scope enclosing a declaration. A declaration's
@@ -176,8 +180,21 @@ type Decl struct {
 	Results              []string
 	IsStatic             bool
 	IsFinal              bool
-	IsThrows             bool
-	IsMutating           bool
+	// IsThrows is the declaration's own throws effect, not the effect of a
+	// type it mentions. See [declThrows]: a non-throwing function taking a
+	// throwing closure is not throwing, and throws(Never) is not throwing.
+	IsThrows bool
+	// ThrowsType is the error type of a typed throw, empty for an untyped
+	// one. It is a separate fact because it is a separate ABI: an untyped
+	// throw returns a +1 error box in x21 that the caller releases with
+	// swift_errorRelease, while a typed throw uses x21 as a 0/1 flag and
+	// returns the thrown value in the ordinary result registers under
+	// ordinary ownership. Measured, tt.tClass(Int) throws(CE) -> Int leaves
+	// x21 == 1 and the CE instance in x0, and applying the untyped
+	// contract — swift_errorRelease(x21) — dereferences the literal 1 and
+	// crashes.
+	ThrowsType string
+	IsMutating bool
 	// Scope is the lexical scope the declaration was read in.
 	Scope ScopeKind
 	// ScopeName names that scope: the extended type for an extension, the
@@ -520,6 +537,18 @@ func Parse(r io.Reader, module string) (*File, error) {
 		}
 		if accessorOf != -1 && depth == accessorDepth {
 			if a := accessorNames(line); a != nil {
+				// A throwing accessor puts the keyword on its own
+				// line — "get throws" — not on the var line, so a
+				// property whose getter throws reads as
+				// non-throwing off its own line. Measured, that
+				// getter carries NO K in its symbol
+				// ($s2m21GV1pSivg, the same shape as a
+				// non-throwing one) and yet uses the x21
+				// convention: the mangling cannot classify it, so
+				// the accessor line is where the fact is.
+				if t, _ := declThrows(line); t {
+					decls[accessorOf].IsThrows = true
+				}
 				decls[accessorOf].Accessors = append(decls[accessorOf].Accessors, a...)
 				currentAttributes, currentAvailability, currentODI = nil, nil, nil
 				continue
@@ -684,16 +713,16 @@ func Parse(r io.Reader, module string) (*File, error) {
 		// read as static. These flags refuse declarations, so a false
 		// positive is a binding silently withheld.
 		//
-		// "throws" still over-matches in one direction that is left
-		// alone: a non-throwing function taking a throwing closure, as
-		// in "func map(_ t: (Int) throws -> Int)", reads as throwing.
-		// That refuses a declaration whose closure parameter the
-		// callback tier has not measured either, so the answer is the
-		// same one by a coarser route.
+		// The throws effect is not read with keywordIndex, because a
+		// keyword scan cannot tell the declaration's own effect from
+		// the effect of a function type it mentions. See [declThrows]
+		// for the three over-matches that scan had — a throwing closure
+		// parameter, an inout-of-throwing-function parameter, and
+		// throws(Never) — each of which withheld a binding silently.
 		d.IsStatic = keywordIndex(line, "static ") != -1
 		d.IsFinal = keywordIndex(line, "final ") != -1
 		d.IsMutating = keywordIndex(line, "mutating ") != -1
-		d.IsThrows = keywordIndex(line, "throws") != -1 || keywordIndex(line, "rethrows") != -1
+		d.IsThrows, d.ThrowsType = declThrows(line)
 
 		// declSpelling is the text a declaration's own generic parameter
 		// list stands in: after the name for a func or a nominal, and
@@ -1404,6 +1433,116 @@ func headerFrame(line string) scopeFrame {
 	return frame
 }
 
+// measuredInOutPointee are the inout pointee types whose caller-side storage
+// B4 measured end to end: exactly one machine word, integer, written whole by
+// the callee. Int and Int64 are the same 64-bit layout on this target and both
+// spellings appear in interfaces; the unsigned pair is the same word read with
+// a different sign.
+//
+// Everything absent from this map is refused by name rather than by silence.
+// A narrower integer is absent because the callee writes only its own bytes; a
+// Double is absent because no fixture has been run through the float path; a
+// struct is absent because assigning through the address destroys the old
+// value.
+var measuredInOutPointee = map[string]bool{
+	"Swift.Int":    true,
+	"Swift.Int64":  true,
+	"Swift.UInt":   true,
+	"Swift.UInt64": true,
+}
+
+// declThrows reads the throws effect of the declaration line itself, as
+// distinct from the throws effect of a type the line mentions.
+//
+// The two are different facts and a keyword scan cannot separate them. Both of
+//
+//	public func f_paramThrows(_ g: (Swift.Int) throws -> Swift.Int)
+//	public func f_selfThrows(_ g: (Swift.Int) -> Swift.Int) throws
+//
+// contain the token "throws"; only the second one throws. Measured, the two
+// mangle as yyS2iKXEF and yyS2iXEKF: the declaration's own K is the one in
+// terminal position, and a K followed by the function-type sigil XE or c
+// belongs to an operand. In the interface text the same distinction is
+// bracket depth — the declaration's own effect stands at depth zero — and
+// position relative to the top-level arrow, since
+//
+//	public func f() -> (Swift.Int) throws -> Swift.Int
+//
+// has a depth-zero throws that belongs to the result type.
+//
+// The returned error type is the typed-throws spelling, empty for an untyped
+// throw. throws(Swift.Never) is not a throw at all: measured, nv.n1(Int)
+// throws(Never) -> Int mangles $s2nv2n1yS2iF, byte-identical in shape to the
+// non-throwing nv.n3, with no K.
+func declThrows(line string) (throws bool, errorType string) {
+	depth := 0
+	for i := 0; i < len(line); i++ {
+		// The arrow is read before the bracket depth, because its
+		// second byte is a closing angle bracket and counting it would
+		// take the depth negative.
+		if line[i] == '-' && i+1 < len(line) && line[i+1] == '>' {
+			if depth == 0 {
+				// Past the top-level arrow the text is the
+				// result type, whose own effects are not this
+				// declaration's.
+				return false, ""
+			}
+			i++
+			continue
+		}
+		switch line[i] {
+		case '(', '[', '<', '{':
+			depth++
+			continue
+		case ')', ']', '>', '}':
+			depth--
+			continue
+		}
+		if depth != 0 {
+			continue
+		}
+		for _, w := range [...]string{"throws", "rethrows"} {
+			if !strings.HasPrefix(line[i:], w) {
+				continue
+			}
+			if keywordIndex(line[i:], w) != 0 {
+				continue
+			}
+			// rethrows and throws are byte-identical in the mangled
+			// name — measured, two modules differing only in the
+			// keyword produce the same symbol set — so they are one
+			// effect here. What separates them is the closure
+			// parameter rethrows requires, which the callback tier
+			// classifies on its own.
+			rest := strings.TrimSpace(line[i+len(w):])
+			if !strings.HasPrefix(rest, "(") {
+				return true, ""
+			}
+			j := strings.Index(rest, ")")
+			if j == -1 {
+				return true, "(unread)"
+			}
+			t := strings.TrimSpace(rest[1:j])
+			switch t {
+			case "Swift.Never", "Never":
+				// Measured: nv.n1(Int) throws(Never) -> Int
+				// mangles $s2nv2n1yS2iF, no K, the same shape as
+				// a function that cannot throw at all.
+				return false, ""
+			case "any Swift.Error", "any Error", "Swift.Error", "Error":
+				// Measured: nv.n2(Int) throws(any Error) -> Int
+				// mangles $s2nv2n2yS2iKF, a bare K. The spelling
+				// is the explicit form of the untyped throw and
+				// canonicalises to it, so it is the untyped ABI
+				// and not a typed one with Error as the type.
+				return true, ""
+			}
+			return true, t
+		}
+	}
+	return false, ""
+}
+
 // keywordIndex finds word in line at identifier boundaries on both sides, so
 // that "AnyClass" does not contain the keyword "class " and "rethrowsCount"
 // does not contain "rethrows". The trailing check matters only for a word not
@@ -1755,18 +1894,33 @@ func Classify(d *Decl, handle uintptr) {
 	// but a wrong one, latent only because the generator still emits
 	// comments. They are separate verdicts because they have separate
 	// unblock paths.
-	if d.IsThrows {
-		// The error register itself is measured: swiftcall.Call returns
-		// x21, and a throwing fixture sets it while the call before and
-		// after leave it zero. What is not measured is anything a
-		// binding would do with the value. swiftruntime.SwiftError
-		// carries the pointer and prints its address; extracting a
-		// message means reading an existential through its error
-		// conformance, which is the witness-dispatch problem. The error
-		// also arrives at +1 and must be released on every path,
-		// including the one where Go's caller drops it.
+	if d.ThrowsType != "" {
+		// A typed throw is not a narrower untyped throw; it is a
+		// different convention. Measured on tt.tClass(Int) throws(CE):
+		// the callee sets w21 to the literal 1 and returns the CE
+		// instance in x0, and a cross-module Swift caller reads x0 and
+		// calls swift_release on it — not swift_errorRelease(x21).
+		// Applying the untyped contract to it dereferences the flag and
+		// segfaults. The two are distinguishable only in the mangled
+		// name, YK with a preceding error type against a bare K, so
+		// they must not share a verdict.
+		d.Verdict = VerdictTypedThrows
+		d.Reason = "typed throws(" + d.ThrowsType + "); x21 is a flag and the thrown value travels in the result registers, which is not the untyped convention"
+		return
+	}
+	if d.IsThrows && d.Kind != KindFunc {
+		// The untyped throw is measured for a function: x21 is zeroed
+		// before the call and read after it, the box arrives at +1, and
+		// exactly one swift_errorRelease destroys it. What that
+		// measurement does not cover is the other entities that can
+		// throw. A throwing initializer mangles KcfC and its self
+		// register carries metadata; a throwing accessor carries no K
+		// at all — measured, $s2m21GV1pSivg is shaped like a
+		// non-throwing getter and still uses x21 — so nothing in the
+		// symbol says the caller must check, and nothing here has
+		// called one.
 		d.Verdict = VerdictThrowsUnmeasured
-		d.Reason = "throwing declaration; x21 is read but no error is extracted or released"
+		d.Reason = "throwing " + string(d.Kind) + "; only a throwing function's error register is measured"
 		return
 	}
 	if d.IsMutating {
@@ -1812,15 +1966,25 @@ func Classify(d *Decl, handle uintptr) {
 			return
 		}
 		// An inout parameter is passed as the address of the caller's
-		// storage, which the callee writes through. Nothing here
-		// establishes where that storage lives or that it outlives the
-		// call, and the modifier is trimmed from the type, so a
-		// declaration reaching the direct verdict with one would be
-		// bound as though the value travelled in a register: the callee
-		// would dereference an integer.
-		if p.InOut {
+		// storage, which the callee writes through. Measured under
+		// controlled variation — the same body with and without the
+		// modifier — inoutInt(inout Int) receives one pointer in x0 and
+		// does ldr/add/str through it where byValInt(Int) receives the
+		// value; each inout consumes exactly one integer register in
+		// declaration order, whatever the pointee's size.
+		//
+		// What is admitted here is the pointee whose storage Go can lay
+		// out and read back without a second measurement: one whole
+		// machine word of integer. A narrower scalar raises a question
+		// this has not answered — the callee writes only its own bytes,
+		// so the rest of the word is whatever the caller left there —
+		// and a non-trivial pointee raises the copy-in/copy-out
+		// question, since assigning through the address destroys the
+		// old value and that destroy has to happen exactly once.
+		if p.InOut && !measuredInOutPointee[strings.TrimSpace(p.Type)] {
 			d.Verdict = VerdictUnsupportedShape
-			d.Reason = "inout parameter; the caller's storage is unmeasured"
+			d.Reason = "inout parameter of type " + strings.TrimSpace(p.Type) +
+				"; only a whole-word integer pointee's storage is measured"
 			return
 		}
 	}

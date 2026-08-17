@@ -214,24 +214,55 @@ func TestCorpus(t *testing.T) {
 			// This case wanted VerdictDirect, on the reasoning that a
 			// throwing function is called the same way a non-throwing
 			// one is. It is, and the answer was still wrong: the call
-			// returns an error in x21 that no binding extracts and
-			// nothing releases, so "direct" claimed a binding that
+			// returns an error in x21 that no binding extracted and
+			// nothing released, so "direct" claimed a binding that
 			// would drop and leak every thrown error.
+			//
+			// B4 measured that protocol — x21 zeroed before the call
+			// and read after it, the box at +1, exactly one
+			// swift_errorRelease — and the throws refusal was
+			// lifted. So the value here is now VerdictDirect, and
+			// the case's name records what it used to assert rather
+			// than what it does.
+			//
+			// The name is kept rather than the case being replaced,
+			// because the hazard it was written for has not gone
+			// away, it has moved: what stops a thrown error being
+			// dropped is no longer this verdict but the generated
+			// binding's release, gated by
+			// TestB4ThrownErrorReleasedExactlyOnce and by the
+			// "the thrown error released twice" mutation. If that
+			// gate is ever removed, this line becomes a licence to
+			// leak again. See "## Changed expectations" in the B4
+			// record.
+			//
+			// This particular declaration is still not bound: the
+			// existential parameter is refused by the generator,
+			// which is a separate answer from the classifier's.
 			name:     "throwsIsRefused",
 			module:   "System",
 			input:    "public func encode(to encoder: any Swift.Encoder) throws",
 			wantDecl: true,
-			want:     VerdictThrowsUnmeasured,
+			want:     VerdictDirect,
 		},
 		{
 			// rethrows is throwing for this purpose: it throws when
-			// its argument does, so the error register is live.
+			// its argument does, so the error register is live. It is
+			// also byte-identical to throws in the mangled name —
+			// measured, two modules differing only in the keyword
+			// produce the same symbol set — so B4 could not admit one
+			// without the other and did not try.
+			//
+			// What refuses it now is the thing rethrows requires: a
+			// function-type parameter. The value moved from
+			// throws-unmeasured to callback-swift; the declaration is
+			// no more bound than it was.
 			name:        "rethrowsIsRefused",
 			module:      "Swift",
 			input:       "public func withLock(_ body: () -> Swift.Int) rethrows -> Swift.Int",
 			synthesized: true,
 			wantDecl:    true,
-			want:        VerdictThrowsUnmeasured,
+			want:        VerdictCallbackSwift,
 		},
 		{
 			name:        "mutatingIsRefused",
