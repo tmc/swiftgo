@@ -262,9 +262,48 @@ directly through `dlsym`:
 A resolve-by-name binder that picks the `AAE` symbol returns 111 for a value
 that should answer 222. No crash, no null, **wrong answer**. Every other hazard
 in this document is a `0x0` or an ABI mismatch that fails loudly at the call
-boundary; this one returns a plausible number. `[INFERRED]` A binder must
-resolve protocol members through the dispatch thunk, never the extension
-default, unless it can prove the receiver's dynamic type does not override.
+boundary; this one returns a plausible number.
+
+`[PROVED]` **Detection rule, same shape as the other two:** a protocol member is
+collision-prone iff *both* a `Tj` dispatch thunk and an extension default exist
+for it. A symbol-set property again, computable before any call, with no text
+analysis. Measured over the CoreAI union — 43 requirement thunks, 36 extension
+defaults, **11 collisions**:
+
+    5  CoreAICompiler.Compiler.Delegates.BinaryGenerator
+    3  CoreAICommon.BufferManager
+    3  CoreAIRuntime.Float8Spec
+
+`[READ]` `8737DC77` names the same three protocols and counts 9; this document
+counts 11 because `BinaryGenerator.compile` has three overloaded signatures
+counted separately here and as one member there. The protocol identification is
+identical and is the load-bearing part.
+
+`[INFERRED]` **The distribution is the finding.** `BufferManager`, `Float8Spec`
+and `BinaryGenerator` are the *extension points* — `BinaryGenerator` is the
+delegate-plugin protocol a third party implements to add a compiler backend.
+The collisions are not scattered across the API; they sit precisely on the
+surface conformers are expected to override, which is exactly the population
+where the wrong-body call fires. `[READ]` The concrete path, per `8737DC77`: a
+backend overriding `supportsPartialCompilation` to false is reported as true
+through a name-resolved binder, and the compiler then attempts partial
+compilation against a backend that cannot do it — a wrong answer into codegen,
+not a crash.
+
+`[INFERRED]` **Binder rule:** for a call on a value of protocol type, resolve
+the `Tj` thunk, never the extension default. The default is correct only when
+the conformer is statically known not to override, which a name-based binder
+never knows. Prefer-thunk is safe in both cases; prefer-default is wrong in
+exactly the interesting one.
+
+`[PROVED]` A methodological note against this document's own instrument: the
+first run of the collision query returned 8 and missed `Float8Spec` entirely,
+because the normalizer stripped `(extension in ...)` from the head of the string
+and `static` sits *before* it in the default form but *after* `dispatch thunk
+of` in the thunk form. Same failure class as the denylist and the async
+detector — an ad-hoc text normalizer meeting a shape it did not anticipate.
+Three such errors in one day argues the rule rather than the instance:
+**decide by symbol-set membership, not by string surgery on demanglings.**
 
 `[PROVED]` What survives unchanged: the override is a property of **the block**,
 not of the (file, extended type) pair. `CoreAIDelegates` has four `AIModel`
