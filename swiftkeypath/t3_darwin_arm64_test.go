@@ -966,3 +966,56 @@ func TestT3WriteThroughAReadOnlyPathIsPrevented(t *testing.T) {
 		t.Errorf("the read-only component %#x has the mutable flag set", ro[wordComponent])
 	}
 }
+
+// TestT3PatternCacheSeparatesTheValueType holds the Root fixed and varies the
+// Value, which is the axis the three calibration pairs do not cover.
+//
+// Those pairs run along a diagonal: AccS1/Int, AccS5/Int, T3xPacked/Bool. Two
+// share a Value and none share a Root, so a pattern cache keyed on the Root
+// alone answers every one of them correctly. It is wrong all the same — the
+// Root and Value mangled names are both written into the pattern, and a cache
+// that forgets the Value hands back a pattern whose Value is somebody else's.
+// The two paths here differ in nothing but the Value, so a key that drops it
+// collapses them into one object.
+//
+// The second path is a transposition: AccS1's field 0 is an Int, not a Bool.
+// Building it is allowed — TestT3TranspositionIsSilent records that the runtime
+// does not check — and it is never applied here. What it is for is to be the
+// same request with one name changed.
+func TestT3PatternCacheSeparatesTheValueType(t *testing.T) {
+	r := newRig(t)
+	accS1 := r.typeNamed(nameAccS1)
+
+	asInt, err := r.b.Field(accS1, 0, r.typeNamed(nameInt), swiftkeypath.Writable)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer asInt.Close()
+	asBool, err := r.b.Field(accS1, 0, r.typeNamed(nameBool), swiftkeypath.Writable)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer asBool.Close()
+
+	if asInt.Object() == asBool.Object() {
+		t.Fatalf("AccS1/Int and AccS1/Bool instantiate one object %#x, so the pattern cache is blind to the value type", asInt.Object())
+	}
+	i, err := asInt.Words(wordComponent + 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := asBool.Words(wordComponent + 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// The component is byte-identical — same offset, same flags — so the
+	// component is not what tells the two apart, and a cache keyed on the
+	// component would be just as blind as one keyed on the Root.
+	if i[wordComponent] != b[wordComponent] {
+		t.Errorf("components differ (%#x, %#x); the two paths were meant to differ only in the value type", i[wordComponent], b[wordComponent])
+	}
+	if i[wordClass] == b[wordClass] {
+		t.Errorf("both paths instantiate class %#x", i[wordClass])
+	}
+}

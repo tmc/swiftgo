@@ -57,9 +57,10 @@ const (
 	// struct, in the top byte.
 	componentStructTag = 1 << 24
 
-	// componentMutable says the property is a var. It is the var/let axis
-	// and not the key path class: a read-only key path spelled over a var
-	// instantiates to the same object as the writable one.
+	// componentMutable says the component is settable. It is what the
+	// runtime reads to choose the key path class, so clearing it over a var
+	// yields a different class and a different component word, not the same
+	// object; TestT3WriteThroughAReadOnlyPathIsPrevented asserts both.
 	componentMutable = 0x00800000
 
 	// componentOffsetMax is the largest byte offset the payload holds once
@@ -494,11 +495,18 @@ func (p *Path) Set(root unsafe.Pointer, value *swiftruntime.ManagedValue) error 
 
 // RetainCount is the key path object's strong reference count.
 //
-// It has a floor of one that is not a leak: swift_getKeyPath instantiates the
-// object into the pattern's cache word and keeps a reference there for as long
-// as the pattern is mapped, and patternCache holds every pattern for the life of
-// the process. So a fresh Path reads two, and Close takes it back to one. Assert
-// deltas around a scope, not absolute counts.
+// It has a floor of one that is not a leak: for a pattern with no captured
+// arguments — every pattern this package builds — swift_getKeyPath instantiates
+// the object into the pattern's cache word and keeps a reference there for as
+// long as the pattern is mapped, and patternCache holds every pattern for the
+// life of the process. So a fresh Path reads two, and Close takes it back to
+// one. Assert deltas around a scope, not absolute counts.
+//
+// The floor is a property of the patterns built here and not of
+// swift_getKeyPath: a pattern that captures arguments, such as a subscript
+// index, is instantiated fresh on every call and is not cached, so its caller
+// holds the only reference and the floor is zero. This package builds no such
+// pattern.
 func (p *Path) RetainCount() (int, error) {
 	if err := p.check(); err != nil {
 		return 0, err

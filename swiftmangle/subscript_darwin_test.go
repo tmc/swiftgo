@@ -145,10 +145,11 @@ func TestMangleSubscriptAgainstCompiler(t *testing.T) {
 		})
 	}
 
-	// The direct symbol of a non-final class subscript is not merely
-	// unresolvable, it is absent: the class exports the thunk and nothing
-	// else. Calling MangleSubscript for one produces a string dlsym cannot
-	// find, which is why the caller must know which of the two to ask for.
+	// The direct symbol of a non-final class subscript exists — nm -a finds
+	// it as a local `t` symbol — but it is not exported, so it is not
+	// reachable: the export table carries the thunk and nothing else.
+	// Calling MangleSubscript for one produces a string dlsym cannot find,
+	// which is why the caller must know which of the two to ask for.
 	direct, err := MangleSubscript(class, Get)
 	if err != nil {
 		t.Fatal(err)
