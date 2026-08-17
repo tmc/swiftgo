@@ -2050,3 +2050,224 @@ public func t2axCallObjC(_ v: any T2axObjC) -> Int {
 public func t2axCallForeign(_ v: any Swift.Error) -> Int {
     return 1
 }
+
+// MARK: T2b -- opaque result types and erasure
+//
+// An opaque result type and an erasing box are the two ways an API declines to
+// name its result. They are different mechanisms and the declarations below
+// exist to keep them apart by measurement rather than by assertion.
+//
+// t2bxOpaqueDirect, t2bxOpaqueIndirect and t2bxOpaqueOwned have signatures that
+// are identical apart from their names. Nothing in a signature says which
+// concrete type each returns; only the opaque type descriptor does. Their
+// underlying types differ in size, in residency and in triviality, so a reader
+// that guessed "the module's conformer of the protocol" gets two of the three
+// wrong and a reader that guessed a size gets two of the three wrong.
+
+// T2bxWideValue is the wide side of the pair: forty bytes, so the buffer the
+// caller allocates from the value witness table is not the eight bytes the
+// direct side needs.
+public struct T2bxWideValue: CustomValueProtocol {
+    public var a: Int
+    public var b: Int
+    public var c: Int
+    public var d: Int
+    public var e: Int
+    public init(base: Int) {
+        self.a = base
+        self.b = base &+ 1
+        self.c = base &+ 2
+        self.d = base &+ 3
+        self.e = base &+ 4
+    }
+    public func getValue() -> Int { return a &+ b &+ c &+ d &+ e &+ 200 }
+}
+
+// T2bxOwnedStorage bumps T2axTracker's counter when it dies, so an opaque
+// value that is dropped without running its destroy witness is a missing
+// deinit rather than a wrong number.
+public final class T2bxOwnedStorage {
+    public let code: Int
+    public init(code: Int) { self.code = code }
+    deinit { T2axTracker.gone += 1 }
+}
+
+// T2bxOwnedValue is the non-trivial side: eight bytes like the direct side, so
+// size does not separate them, and a destroy witness that must actually run.
+public struct T2bxOwnedValue: CustomValueProtocol {
+    public let storage: T2bxOwnedStorage
+    public init(code: Int) { self.storage = T2bxOwnedStorage(code: code) }
+    public func getValue() -> Int { return storage.code &+ 300 }
+}
+
+@inline(never)
+public func t2bxOpaqueDirect(_ n: Int) -> some CustomValueProtocol {
+    return ConcreteCustomValue(val: n)
+}
+
+@inline(never)
+public func t2bxOpaqueIndirect(_ n: Int) -> some CustomValueProtocol {
+    return T2bxWideValue(base: n)
+}
+
+@inline(never)
+public func t2bxOpaqueOwned(_ n: Int) -> some CustomValueProtocol {
+    return T2bxOwnedValue(code: n)
+}
+
+// t2bxOpaqueCode reads an opaque value back through the protocol, using the
+// underlying type's metadata and its witness table -- the two things the
+// descriptor and a conformance query supply. It is how the value's behaviour
+// is observed without naming its type.
+@inline(never)
+public func t2bxOpaqueCode<T: CustomValueProtocol>(_ v: T) -> Int {
+    return v.getValue()
+}
+
+// T2bxOrder carries a static requirement, so a witness table transposition is
+// answered from the wrong type with no instance involved and no fault.
+public protocol T2bxOrder {
+    static var t2bxTag: Int { get }
+}
+
+public struct T2bxOrderA: T2bxOrder {
+    public var a: Int
+    public init(a: Int) { self.a = a }
+    public static var t2bxTag: Int { return 3 }
+}
+
+public struct T2bxOrderB: T2bxOrder {
+    public var a: Int
+    public var b: Int
+    public var c: Int
+    public init(a: Int, b: Int, c: Int) {
+        self.a = a
+        self.b = b
+        self.c = c
+    }
+    public static var t2bxTag: Int { return 7 }
+}
+
+// t2bxOrderCode is the argument-order operand. Its call carries every hidden
+// word an opaque call can carry: three formal arguments, two type metadata
+// words, two witness tables and an indirect result register. Each operand
+// contributes its own decimal field, so no transposition can coincidentally
+// agree with the right answer.
+//
+// With p0=1, p1=2, p2=3, A=T2bxOrderA (eight bytes, tag 3) and B=T2bxOrderB
+// (twenty-four bytes, tag 7) the fields are
+//
+//	  1              p0
+//	 20              p1
+//	300              p2
+//	  8_000          MemoryLayout<A>.size
+//	  2_400_000      MemoryLayout<B>.size
+//	 30_000_000      A.t2bxTag
+//	700_000_000      B.t2bxTag
+@inline(never)
+public func t2bxOrderCode<A: T2bxOrder, B: T2bxOrder>(_ p0: Int, _ p1: Int, _ p2: Int) -> some CustomValueProtocol {
+    let code = p0
+        &+ p1 &* 10
+        &+ p2 &* 100
+        &+ MemoryLayout<A>.size &* 1_000
+        &+ MemoryLayout<B>.size &* 100_000
+        &+ A.t2bxTag &* 10_000_000
+        &+ B.t2bxTag &* 100_000_000
+    return ConcreteCustomValue(val: code)
+}
+
+// The erasing box. T2bxAnyValue is the shape SwiftUI.AnyView is: a @frozen
+// one-word wrapper around a retained class reference, which is why it travels
+// directly in a register even out of a resilient module. It is not an opaque
+// result and not an existential container, and the erased child's type is
+// genuinely gone -- no declaration here returns it and the box carries no
+// metadata word to read it out of.
+public final class T2bxAnyValueStorage {
+    public let code: Int
+    public init(code: Int) { self.code = code }
+    deinit { T2axTracker.gone += 1 }
+}
+
+@frozen public struct T2bxAnyValue {
+    public var storage: T2bxAnyValueStorage
+    public init<T: CustomValueProtocol>(_ v: T) {
+        self.storage = T2bxAnyValueStorage(code: v.getValue())
+    }
+}
+
+@inline(never)
+public func t2bxEraseDirect(_ n: Int) -> T2bxAnyValue {
+    return T2bxAnyValue(ConcreteCustomValue(val: n))
+}
+
+@inline(never)
+public func t2bxEraseWide(_ n: Int) -> T2bxAnyValue {
+    return T2bxAnyValue(T2bxWideValue(base: n))
+}
+
+// t2bxAnyValueCode observes the erased child's behaviour: the code it left in
+// the box. The child's type is not observable, which is the point.
+@inline(never)
+public func t2bxAnyValueCode(_ b: T2bxAnyValue) -> Int {
+    return b.storage.code
+}
+
+// The shapes T2b refuses. Each exists so that its refusal is produced by a
+// real declaration rather than written for a case no input reaches.
+
+public protocol T2bxAssoc {
+    associatedtype Element
+    func t2bxAssocCode() -> Int
+}
+
+public struct T2bxAssocImpl: T2bxAssoc {
+    public typealias Element = Int
+    public var code: Int
+    public init(code: Int) { self.code = code }
+    public func t2bxAssocCode() -> Int { return code }
+}
+
+@inline(never)
+public func t2bxOpaqueAssoc(_ n: Int) -> some T2bxAssoc {
+    return T2bxAssocImpl(code: n)
+}
+
+public struct T2bxRefinedImpl: T2axRefined {
+    public var code: Int
+    public init(code: Int) { self.code = code }
+    public func t2axCode() -> Int { return code }
+    public func t2axRefinedCode() -> Int { return code &+ 1 }
+}
+
+@inline(never)
+public func t2bxOpaqueRefined(_ n: Int) -> some T2axRefined {
+    return T2bxRefinedImpl(code: n)
+}
+
+public final class T2bxClassOnlyImpl: T2axClassOnly {
+    public let code: Int
+    public init(code: Int) { self.code = code }
+    public func t2axClassCode() -> Int { return code }
+}
+
+@inline(never)
+public func t2bxOpaqueClassOnly(_ n: Int) -> some T2axClassOnly {
+    return T2bxClassOnlyImpl(code: n)
+}
+
+@inline(never)
+public func t2bxOpaquePair(_ n: Int) -> (some CustomValueProtocol, some CustomValueProtocol) {
+    return (ConcreteCustomValue(val: n), T2bxWideValue(base: n))
+}
+
+// A protocol of another module. The interface prints no declaration for it, so
+// nothing here knows what its underlying type would have to satisfy.
+@inline(never)
+public func t2bxOpaqueForeign(_ n: Int) -> some Swift.Hashable {
+    return n
+}
+
+@_alwaysEmitIntoClient
+public func t2bxOpaqueInlined(_ n: Int) -> some CustomValueProtocol {
+    return ConcreteCustomValue(val: n &+ 1)
+}

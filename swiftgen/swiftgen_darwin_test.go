@@ -379,6 +379,7 @@ func TestGenerateFixture(t *testing.T) {
 		"G1mxThreeStrings",
 		"GetDestroyCount",
 		"MakeIntArray",
+		"MakeOpaqueValue",
 		"MakeThreeTuple",
 		"MakeTwoTuple",
 		"MixIntDoubleFloat",
@@ -437,6 +438,9 @@ func TestGenerateFixture(t *testing.T) {
 		"T2axMakeWeak",
 		"T2axMakeWitnessThree",
 		"T2axResetCount",
+		"T2bxOpaqueDirect",
+		"T2bxOpaqueIndirect",
+		"T2bxOpaqueOwned",
 		"VariadicSum",
 		"WrapOptionalInt",
 	}
@@ -586,6 +590,10 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture..dictionaryLookup:=[Swift.Int : Swift.Int]#false:=Swift.Int#false->Swift.Int",
 		"swiftfixture..setContains:=Swift.Set<Swift.Int>#false:=Swift.Int#false->Swift.Bool",
 		"swiftfixture..variadicSum:=Swift.Int...#false->Swift.Int",
+		// T2b. makeOpaqueValue has stood refused since the fixture was
+		// written; the opaque type descriptor is what admits it, and
+		// its underlying type is not in its signature.
+		"swiftfixture..makeOpaqueValue:=Swift.Int#false->some swiftfixture.CustomValueProtocol",
 		"swiftfixture..b2xPairSum:=swiftfixture.AccF2#false->Swift.Int",
 		"swiftfixture..b2xMakeQuad:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->swiftfixture.AccF4",
 		"swiftfixture..b2xMakeQuint:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->swiftfixture.AccF5",
@@ -670,6 +678,13 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture..t2axCall:=any swiftfixture.T2axValue#false->Swift.Int",
 		"swiftfixture..t2axMakeCustom:=Swift.Int#false->any swiftfixture.CustomValueProtocol",
 		"swiftfixture..t2axMakeWitnessThree:=Swift.Int#false->any swiftfixture.SwiftwitnessxThree",
+		// T2b's provenance trio: three signatures identical apart from
+		// their names, whose underlying types differ in name, size,
+		// residency and triviality. Nothing but the descriptor tells
+		// them apart.
+		"swiftfixture..t2bxOpaqueDirect:=Swift.Int#false->some swiftfixture.CustomValueProtocol",
+		"swiftfixture..t2bxOpaqueIndirect:=Swift.Int#false->some swiftfixture.CustomValueProtocol",
+		"swiftfixture..t2bxOpaqueOwned:=Swift.Int#false->some swiftfixture.CustomValueProtocol",
 	}
 	var gotIdentities []string
 	for _, accepted := range res.Accepted {
@@ -777,7 +792,22 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		{"swiftclosurexEscapingNative", "returns a function"},
 		{"asyncDouble", "async signature"},
 		{"mainActorIdentity", "actor-isolated declaration"},
-		{"makeOpaqueValue", "no measured Go lowering"},
+		// makeOpaqueValue stood here as {"makeOpaqueValue", "no measured
+		// Go lowering"} until T2b read the opaque type descriptor. It is
+		// bound now, so the refusal is satisfied rather than dropped; it
+		// appears in the accepted-identity list above and in the ledger.
+		// The opaque shapes T2b still declines are the five below, each
+		// produced by a declaration of the fixture. See "## Changed
+		// expectations" in the T2b record.
+		{"t2bxOpaqueAssoc", "has associated type Element; the underlying type is in the descriptor and its associated type is not"},
+		{"t2bxOpaqueRefined", "refines swiftfixture.T2axValue; nothing here reads a refined protocol's own requirements"},
+		{"t2bxOpaqueClassOnly", "is constrained to a class; its underlying type is a reference"},
+		{"t2bxOpaquePair", "a tuple of opaque results shares one descriptor and its element placement is unmeasured"},
+		{"t2bxOpaqueInlined", "body is emitted into the client; no ABI symbol exists to call"},
+		// The erasing box, which is the other way a Swift API declines
+		// to name a result and is not the opaque one.
+		{"t2bxEraseDirect", "is an erasing box: a frozen struct whose one stored property is the class reference"},
+		{"t2bxAnyValueCode", "is an erasing box: a frozen struct whose one stored property is the class reference"},
 		// B2 admits frozen and resilient struct values, homogeneous
 		// tuples and packed stack arguments. These are the aggregate
 		// shapes it leaves refused, each for a measured reason.
@@ -850,16 +880,16 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 	// resolved; and the four conformances are written as extensions, whose
 	// members are refused as members of an extension.
 	wantReceiverReasons := map[string]int{
-		"deinitializer is not callable from Go":                                   7,
+		"deinitializer is not callable from Go":                                   10,
 		"frozen receiver":                                                         5,
 		"generic receiver parent":                                                 5,
 		"non-final class property dispatch is unmeasured":                         1,
-		"property accessor is unresolved or unsupported":                          30,
-		"receiver parent has inheritance or conformance":                          26,
-		"receiver parent is not a resilient struct":                               37,
-		"static receiver property is unsupported":                                 4,
+		"property accessor is unresolved or unsupported":                          41,
+		"receiver parent has inheritance or conformance":                          37,
+		"receiver parent is not a resilient struct":                               42,
+		"static receiver property is unsupported":                                 7,
 		"unsupported accessor _read":                                              1,
-		"unsupported property type":                                               14,
+		"unsupported property type":                                               15,
 		"unsupported-shape: member of extension swiftfixture.SwiftwitnessxImpl":   2,
 		"unsupported-shape: member of extension swiftfixture.SwiftwitnessyBox":    1,
 		"unsupported-shape: member of extension swiftfixture.SwiftwitnessyImpl":   1,
@@ -888,4 +918,39 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 			t.Errorf("generated a call for the refused declaration %s", tt.name)
 		}
 	}
+}
+
+// TestT2aProducersAreBound holds together the two halves of the rule that
+// admits a parameter of protocol type.
+//
+// A container is a value only Swift can build, so the generator admits such a
+// parameter only when this module also declares something that returns one,
+// and the generated differential calls that producer by name. The predicate
+// [Generator.existentialProducers] applies is meant to be the one bind applies
+// to the producer itself; if the two drifted apart, the differential would
+// name a Go method the package does not have and would fail to compile rather
+// than fail a comparison. This test is what swiftgen.go's comment on
+// existentialProducers cites.
+func TestT2aProducersAreBound(t *testing.T) {
+	res, _ := generate(t)
+	bound := make(map[string]bool)
+	for _, b := range res.Bound {
+		bound[b.GoName] = true
+	}
+	named := 0
+	for _, b := range res.Bound {
+		for i, producers := range b.Producers {
+			for _, p := range producers {
+				named++
+				if !bound[p.GoName] {
+					t.Errorf("%s parameter %d names producer %s, which the generator does not bind",
+						b.GoName, i, p.GoName)
+				}
+			}
+		}
+	}
+	if named == 0 {
+		t.Fatal("no binding names an existential producer, so this test proves nothing")
+	}
+	t.Logf("%d producer references, all bound", named)
 }

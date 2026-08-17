@@ -344,6 +344,36 @@ var mutationManifest = []manifestEntry{
 		anchor: "\tv.mv.Discard()\n\tvar err error\n\tv.mv = nil"},
 	{name: "a take that leaves the source owning the value", test: "TestT2aResidencyMutationTeeth", gate: "TestT2aOwnershipLedger", nullControl: "runTreeMutationTeeth",
 		anchor: "\tv.mv.Discard()\n\tv.mv = nil\n\treturn dst, nil"},
+
+	// TestT2bOpaqueMutationTeeth (t2b_teeth_darwin_test.go). Nine tree
+	// mutations of swiftopaque, each run against a tar copy of the whole
+	// repository: the descriptor read, the descriptor index and its bound,
+	// the QOMQ suffix, four transpositions of the call's argument order,
+	// and the destroy.
+	{name: "the underlying type answered from the protocol instead of the descriptor", test: "TestT2bOpaqueMutationTeeth", gate: "TestT2bUnderlyingComesFromTheDescriptor", nullControl: "runTreeMutationTeeth",
+		anchor: "f.rt.TypeByMangledName(\"12swiftfixture19ConcreteCustomValueV\")"},
+	{name: "the descriptor index moved past the underlying types", test: "TestT2bOpaqueMutationTeeth", gate: "TestT2bUnderlyingComesFromTheDescriptor", nullControl: "runTreeMutationTeeth",
+		anchor: "uintptr(index+1))"},
+	{name: "the opaque result count off by one", test: "TestT2bOpaqueMutationTeeth", gate: "TestT2bDescriptorIndexIsBounded", nullControl: "runTreeMutationTeeth",
+		anchor: "index < 0 || index > f.results"},
+	{name: "the descriptor suffix dropped from the symbol", test: "TestT2bOpaqueMutationTeeth", gate: "TestT2bOpaqueAndErasureTakeDifferentPaths", nullControl: "runTreeMutationTeeth",
+		anchor: "func DescriptorSymbol(symbol string) string { return symbol }"},
+	{name: "the type metadata arguments in reverse order", test: "TestT2bOpaqueMutationTeeth", gate: "TestT2bArgumentOrder", nullControl: "runTreeMutationTeeth",
+		anchor: "words = append(words, a.metadata[i])"},
+	{name: "the witness table arguments in reverse order", test: "TestT2bOpaqueMutationTeeth", gate: "TestT2bArgumentOrder", nullControl: "runTreeMutationTeeth",
+		anchor: "words = append(words, a.witnesses[i])"},
+	{name: "the witness tables placed before the type metadata", test: "TestT2bOpaqueMutationTeeth", gate: "TestT2bArgumentOrder", nullControl: "runTreeMutationTeeth",
+		anchor: "append(words, a.witnesses...)\n\twords = append(words, a.metadata...)"},
+	{name: "the hidden words placed before the formal arguments", test: "TestT2bOpaqueMutationTeeth", gate: "TestT2bArgumentOrder", nullControl: "runTreeMutationTeeth",
+		anchor: "swiftcall.Int(w))\n\t}\n\targs = append(args, formals...)"},
+	{name: "the opaque value's destroy skipped", test: "TestT2bOpaqueMutationTeeth", gate: "TestT2bOwnershipLedger", nullControl: "runTreeMutationTeeth",
+		anchor: "the opaque destroy witness never runs"},
+
+	// TestT2bGeneratedOpaqueMutationTeeth (t2b_teeth_darwin_test.go).
+	{name: "the underlying type answered by a constant", test: "TestT2bGeneratedOpaqueMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "return \"swiftfixture.ConcreteCustomValue\", nil"},
+	{name: "the opaque result's indirect-result register dropped", test: "TestT2bGeneratedOpaqueMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "planT2bxOpaqueIndirect.Execute(lib.symT2bxOpaqueIndirect, 0, 0, args)"},
 }
 
 // untaggedTeethAllowlist names the untagged tests that reach the child

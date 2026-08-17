@@ -543,7 +543,8 @@ func (g *Generator) Generate() (*Result, error) {
 // runtime handle: a receiver wrapper needs one to copy and destroy a value, and
 // a conformance query needs one to ask for a witness table.
 func packageUsesRuntime(res *Result) bool {
-	return len(res.Receivers) > 0 || len(res.Witnesses) > 0 || packageUsesExistential(res)
+	return len(res.Receivers) > 0 || len(res.Witnesses) > 0 || packageUsesExistential(res) ||
+		packageUsesOpaque(res)
 }
 
 func packageUsesFloat(res *Result) bool {
@@ -821,7 +822,15 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 		return Binding{}, "returns Void; there is no result to compare against Swift"
 	case 1:
 		result = d.Results[0]
-		s, reason := g.shapeOf(result)
+		shapeFn := g.shapeOf
+		if swiftmangle.OpaqueResult(result) {
+			// An opaque result is classified on its own path. It is
+			// not a type reference, so shapeOf has nothing to look
+			// up, and the same spelling in argument position is a
+			// generic parameter rather than this.
+			shapeFn = g.opaqueResultShape
+		}
+		s, reason := shapeFn(result)
 		if reason != "" {
 			return Binding{}, fmt.Sprintf("result type %q: %s", result, reason)
 		}
@@ -849,6 +858,16 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 		// mangler needs the tuple spelling back, and the shape is derived
 		// from the same elements.
 		result = "(" + strings.Join(d.Results, ", ") + ")"
+		for i, r := range d.Results {
+			if swiftmangle.OpaqueResult(r) {
+				// One descriptor describes both results, at
+				// index 0 and index 1, and the tuple's own
+				// lowering — where each opaque element sits in
+				// the buffer the indirect result addresses — is
+				// a separate measurement.
+				return Binding{}, fmt.Sprintf("result element %d is the opaque type %q; a tuple of opaque results shares one descriptor and its element placement is unmeasured", i, r)
+			}
+		}
 		s, reason := g.shapeOf(result)
 		if reason != "" {
 			return Binding{}, fmt.Sprintf("result type %q: %s", result, reason)
@@ -888,9 +907,11 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 	}
 	plan.Result = planResultShape(resultShape)
 	if plan.Result.Kind == swiftcall.ResultNone &&
-		(resultShape.kind == shapeStruct || resultShape.kind == shapeExistential) {
-		// A struct value wider than four words, and an existential
-		// container of any protocol: written through x8.
+		(resultShape.kind == shapeStruct || resultShape.kind == shapeExistential ||
+			resultShape.kind == shapeOpaque) {
+		// A struct value wider than four words, an existential
+		// container of any protocol, and an opaque result of any
+		// underlying size: written through x8.
 		plan.IndirectResult = true
 	}
 	// Where each value travels is decided here rather than by an argument
@@ -1601,6 +1622,9 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	if packageUsesExistential(res) {
 		b.WriteString("\t\"github.com/tmc/swiftgo/swiftexistential\"\n")
 	}
+	if packageUsesOpaque(res) {
+		b.WriteString("\t\"github.com/tmc/swiftgo/swiftopaque\"\n")
+	}
 	if packageUsesHashed(res) {
 		b.WriteString("\t\"github.com/tmc/swiftgo/swifthashed\"\n")
 	}
@@ -1684,6 +1708,7 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	g.emitValueTypes(&b, res)
 	g.emitArrayHelpers(&b, res)
 	g.emitExistentialTypes(&b, pkg, res)
+	g.emitOpaqueTypes(&b, pkg, res)
 
 	for _, bind := range res.Bound {
 		g.emitFunc(&b, pkg, bind)
@@ -1806,6 +1831,9 @@ func (g *Generator) emitHandle(b *bytes.Buffer, pkg string, res *Result) {
 	for _, s := range existentialShapes(res) {
 		fmt.Fprintf(b, "\t%s *swiftexistential.Builder\n", existentialBuilderVar(s))
 	}
+	for _, bind := range opaqueBindings(res) {
+		fmt.Fprintf(b, "\t%s *swiftopaque.Function\n", opaqueFunctionVar(bind))
+	}
 	b.WriteString("}\n\n")
 
 	b.WriteString("// handleGen hands out one generation per open. A generation is never\n")
@@ -1855,6 +1883,17 @@ func (g *Generator) emitHandle(b *bytes.Buffer, pkg string, res *Result) {
 			existentialBuilderVar(s), s.existMangled)
 		b.WriteString("\tif err != nil {\n")
 		fmt.Fprintf(b, "\t\treturn nil, fmt.Errorf(%q, err)\n", pkg+": existential "+s.swift+": %w")
+		b.WriteString("\t}\n")
+	}
+	// One opaque type descriptor per binding, resolved as a symbol beside
+	// the function's own. The count of opaque results is stated from the
+	// signature, which is what makes the conformance entry that follows the
+	// underlying types unreachable as an index.
+	for _, bind := range opaqueBindings(res) {
+		fmt.Fprintf(b, "\tlib.%s, err = swiftopaque.Open(lib.runtime, image, %q, 1)\n",
+			opaqueFunctionVar(bind), bind.Symbol)
+		b.WriteString("\tif err != nil {\n")
+		fmt.Fprintf(b, "\t\treturn nil, fmt.Errorf(%q, err)\n", pkg+": opaque result of "+bind.SwiftName+": %w")
 		b.WriteString("\t}\n")
 	}
 	if len(symbols) > 0 {
@@ -2468,6 +2507,14 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			}
 			swiftArgs, goArgs := sampleArgs(bind, row)
 			swiftExpr := bind.SwiftName + "(" + swiftArgs + ")"
+			if bind.ResultShape.kind == shapeOpaque {
+				// An opaque value has no printed form either,
+				// and its identity is the whole question: Go
+				// reads the underlying type out of the
+				// descriptor and Swift reports the same type
+				// through its own reflection.
+				swiftExpr = "String(reflecting: type(of: " + swiftExpr + "))"
+			}
 			if bind.ResultShape.kind == shapeExistential {
 				// A container has no printed form to compare, and
 				// its payload is opaque. What the two sides can
@@ -2510,6 +2557,8 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 		switch {
 		case len(bind.Substitution) > 0:
 			emitSubstitutedVerifyHelper(&b, bind)
+		case bind.ResultShape.kind == shapeOpaque:
+			emitOpaqueVerifyHelper(&b, bind)
 		case bindingUsesExistential(bind):
 			emitExistentialVerifyHelper(&b, bind)
 		case bindingHasResilientParam(bind):

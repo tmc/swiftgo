@@ -1,6 +1,6 @@
 {
   "module": "swiftfixture",
-  "total": 423,
+  "total": 481,
   "declarations": [
     {
       "index": 0,
@@ -1429,8 +1429,7 @@
     {
       "index": 254,
       "identity": "swiftfixture..makeOpaqueValue:=Swift.Int#false-\u003esome swiftfixture.CustomValueProtocol",
-      "verdict": "refused",
-      "reason": "result type \"some swiftfixture.CustomValueProtocol\": type \"some swiftfixture.CustomValueProtocol\" has no measured Go lowering"
+      "verdict": "accepted"
     },
     {
       "index": 255,
@@ -2358,6 +2357,351 @@
       "identity": "swiftfixture..t2axCallForeign:=any Swift.Error#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "parameter 0 has type \"any Swift.Error\": protocol Swift.Error is declared in module Swift, whose protocol declarations this interface does not print"
+    },
+    {
+      "index": 423,
+      "identity": "swiftfixture..T2bxWideValue",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 424,
+      "identity": "swiftfixture.T2bxWideValue.a.getter",
+      "verdict": "refused",
+      "reason": "property accessor is unresolved or unsupported"
+    },
+    {
+      "index": 425,
+      "identity": "swiftfixture.T2bxWideValue.b.getter",
+      "verdict": "refused",
+      "reason": "property accessor is unresolved or unsupported"
+    },
+    {
+      "index": 426,
+      "identity": "swiftfixture.T2bxWideValue.c.getter",
+      "verdict": "refused",
+      "reason": "property accessor is unresolved or unsupported"
+    },
+    {
+      "index": 427,
+      "identity": "swiftfixture.T2bxWideValue.d.getter",
+      "verdict": "refused",
+      "reason": "property accessor is unresolved or unsupported"
+    },
+    {
+      "index": 428,
+      "identity": "swiftfixture.T2bxWideValue.e.getter",
+      "verdict": "refused",
+      "reason": "property accessor is unresolved or unsupported"
+    },
+    {
+      "index": 429,
+      "identity": "swiftfixture.T2bxWideValue.init(base: Swift.Int)",
+      "verdict": "refused",
+      "reason": "receiver parent has inheritance or conformance"
+    },
+    {
+      "index": 430,
+      "identity": "swiftfixture.T2bxWideValue.getValue-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "receiver parent has inheritance or conformance"
+    },
+    {
+      "index": 431,
+      "identity": "swiftfixture..T2bxOwnedStorage",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 432,
+      "identity": "swiftfixture.T2bxOwnedStorage.init(code: Swift.Int)",
+      "verdict": "refused",
+      "reason": "receiver parent is not a resilient struct"
+    },
+    {
+      "index": 433,
+      "identity": "swiftfixture.T2bxOwnedStorage.",
+      "verdict": "refused",
+      "reason": "deinitializer is not callable from Go"
+    },
+    {
+      "index": 434,
+      "identity": "swiftfixture..T2bxOwnedValue",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 435,
+      "identity": "swiftfixture.T2bxOwnedValue.init(code: Swift.Int)",
+      "verdict": "refused",
+      "reason": "receiver parent has inheritance or conformance"
+    },
+    {
+      "index": 436,
+      "identity": "swiftfixture.T2bxOwnedValue.getValue-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "receiver parent has inheritance or conformance"
+    },
+    {
+      "index": 437,
+      "identity": "swiftfixture..t2bxOpaqueDirect:=Swift.Int#false-\u003esome swiftfixture.CustomValueProtocol",
+      "verdict": "accepted"
+    },
+    {
+      "index": 438,
+      "identity": "swiftfixture..t2bxOpaqueIndirect:=Swift.Int#false-\u003esome swiftfixture.CustomValueProtocol",
+      "verdict": "accepted"
+    },
+    {
+      "index": 439,
+      "identity": "swiftfixture..t2bxOpaqueOwned:=Swift.Int#false-\u003esome swiftfixture.CustomValueProtocol",
+      "verdict": "accepted"
+    },
+    {
+      "index": 440,
+      "identity": "swiftfixture..t2bxOpaqueCode:=T#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "generic-runtime: conformance requirement T : swiftfixture.CustomValueProtocol; no witness table is acquired"
+    },
+    {
+      "index": 441,
+      "identity": "swiftfixture.T2bxOrder.t2bxTag.getter",
+      "verdict": "refused",
+      "reason": "static receiver property is unsupported"
+    },
+    {
+      "index": 442,
+      "identity": "swiftfixture..T2bxOrderA",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 443,
+      "identity": "swiftfixture.T2bxOrderA.a.getter",
+      "verdict": "refused",
+      "reason": "property accessor is unresolved or unsupported"
+    },
+    {
+      "index": 444,
+      "identity": "swiftfixture.T2bxOrderA.init(a: Swift.Int)",
+      "verdict": "refused",
+      "reason": "receiver parent has inheritance or conformance"
+    },
+    {
+      "index": 445,
+      "identity": "swiftfixture.T2bxOrderA.t2bxTag.getter",
+      "verdict": "refused",
+      "reason": "static receiver property is unsupported"
+    },
+    {
+      "index": 446,
+      "identity": "swiftfixture..T2bxOrderB",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 447,
+      "identity": "swiftfixture.T2bxOrderB.a.getter",
+      "verdict": "refused",
+      "reason": "property accessor is unresolved or unsupported"
+    },
+    {
+      "index": 448,
+      "identity": "swiftfixture.T2bxOrderB.b.getter",
+      "verdict": "refused",
+      "reason": "property accessor is unresolved or unsupported"
+    },
+    {
+      "index": 449,
+      "identity": "swiftfixture.T2bxOrderB.c.getter",
+      "verdict": "refused",
+      "reason": "property accessor is unresolved or unsupported"
+    },
+    {
+      "index": 450,
+      "identity": "swiftfixture.T2bxOrderB.init(a: Swift.Int, b: Swift.Int, c: Swift.Int)",
+      "verdict": "refused",
+      "reason": "receiver parent has inheritance or conformance"
+    },
+    {
+      "index": 451,
+      "identity": "swiftfixture.T2bxOrderB.t2bxTag.getter",
+      "verdict": "refused",
+      "reason": "static receiver property is unsupported"
+    },
+    {
+      "index": 452,
+      "identity": "swiftfixture..t2bxOrderCode:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false-\u003esome swiftfixture.CustomValueProtocol",
+      "verdict": "refused",
+      "reason": "generic-runtime: conformance requirement A : swiftfixture.T2bxOrder; no witness table is acquired"
+    },
+    {
+      "index": 453,
+      "identity": "swiftfixture..T2bxAnyValueStorage",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 454,
+      "identity": "swiftfixture.T2bxAnyValueStorage.init(code: Swift.Int)",
+      "verdict": "refused",
+      "reason": "receiver parent is not a resilient struct"
+    },
+    {
+      "index": 455,
+      "identity": "swiftfixture.T2bxAnyValueStorage.",
+      "verdict": "refused",
+      "reason": "deinitializer is not callable from Go"
+    },
+    {
+      "index": 456,
+      "identity": "swiftfixture..T2bxAnyValue",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 457,
+      "identity": "swiftfixture.T2bxAnyValue.storage.getter",
+      "verdict": "refused",
+      "reason": "unsupported property type"
+    },
+    {
+      "index": 458,
+      "identity": "swiftfixture..t2bxEraseDirect:=Swift.Int#false-\u003eswiftfixture.T2bxAnyValue",
+      "verdict": "refused",
+      "reason": "result type \"swiftfixture.T2bxAnyValue\": T2bxAnyValue is an erasing box: a frozen struct whose one stored property is the class reference swiftfixture.T2bxAnyValueStorage, so the value is returned directly in one register at +1 and nothing here runs the release it owes"
+    },
+    {
+      "index": 459,
+      "identity": "swiftfixture..t2bxEraseWide:=Swift.Int#false-\u003eswiftfixture.T2bxAnyValue",
+      "verdict": "refused",
+      "reason": "result type \"swiftfixture.T2bxAnyValue\": T2bxAnyValue is an erasing box: a frozen struct whose one stored property is the class reference swiftfixture.T2bxAnyValueStorage, so the value is returned directly in one register at +1 and nothing here runs the release it owes"
+    },
+    {
+      "index": 460,
+      "identity": "swiftfixture..t2bxAnyValueCode:=swiftfixture.T2bxAnyValue#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "parameter 0 has type \"swiftfixture.T2bxAnyValue\": T2bxAnyValue is an erasing box: a frozen struct whose one stored property is the class reference swiftfixture.T2bxAnyValueStorage, so the value is returned directly in one register at +1 and nothing here runs the release it owes"
+    },
+    {
+      "index": 461,
+      "identity": "swiftfixture.T2bxAssoc.t2bxAssocCode-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "receiver parent is not a resilient struct"
+    },
+    {
+      "index": 462,
+      "identity": "swiftfixture..T2bxAssocImpl",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 463,
+      "identity": "swiftfixture.T2bxAssocImpl.code.getter",
+      "verdict": "refused",
+      "reason": "property accessor is unresolved or unsupported"
+    },
+    {
+      "index": 464,
+      "identity": "swiftfixture.T2bxAssocImpl.init(code: Swift.Int)",
+      "verdict": "refused",
+      "reason": "receiver parent has inheritance or conformance"
+    },
+    {
+      "index": 465,
+      "identity": "swiftfixture.T2bxAssocImpl.t2bxAssocCode-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "receiver parent has inheritance or conformance"
+    },
+    {
+      "index": 466,
+      "identity": "swiftfixture..t2bxOpaqueAssoc:=Swift.Int#false-\u003esome swiftfixture.T2bxAssoc",
+      "verdict": "refused",
+      "reason": "result type \"some swiftfixture.T2bxAssoc\": protocol swiftfixture.T2bxAssoc has associated type Element; the underlying type is in the descriptor and its associated type is not, which needs the associated-type walk"
+    },
+    {
+      "index": 467,
+      "identity": "swiftfixture..T2bxRefinedImpl",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 468,
+      "identity": "swiftfixture.T2bxRefinedImpl.code.getter",
+      "verdict": "refused",
+      "reason": "property accessor is unresolved or unsupported"
+    },
+    {
+      "index": 469,
+      "identity": "swiftfixture.T2bxRefinedImpl.init(code: Swift.Int)",
+      "verdict": "refused",
+      "reason": "receiver parent has inheritance or conformance"
+    },
+    {
+      "index": 470,
+      "identity": "swiftfixture.T2bxRefinedImpl.t2axCode-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "receiver parent has inheritance or conformance"
+    },
+    {
+      "index": 471,
+      "identity": "swiftfixture.T2bxRefinedImpl.t2axRefinedCode-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "receiver parent has inheritance or conformance"
+    },
+    {
+      "index": 472,
+      "identity": "swiftfixture..t2bxOpaqueRefined:=Swift.Int#false-\u003esome swiftfixture.T2axRefined",
+      "verdict": "refused",
+      "reason": "result type \"some swiftfixture.T2axRefined\": protocol swiftfixture.T2axRefined refines swiftfixture.T2axValue; nothing here reads a refined protocol's own requirements, so the conformance the underlying type carries is not known"
+    },
+    {
+      "index": 473,
+      "identity": "swiftfixture..T2bxClassOnlyImpl",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 474,
+      "identity": "swiftfixture.T2bxClassOnlyImpl.init(code: Swift.Int)",
+      "verdict": "refused",
+      "reason": "receiver parent is not a resilient struct"
+    },
+    {
+      "index": 475,
+      "identity": "swiftfixture.T2bxClassOnlyImpl.t2axClassCode-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "receiver parent is not a resilient struct"
+    },
+    {
+      "index": 476,
+      "identity": "swiftfixture.T2bxClassOnlyImpl.",
+      "verdict": "refused",
+      "reason": "deinitializer is not callable from Go"
+    },
+    {
+      "index": 477,
+      "identity": "swiftfixture..t2bxOpaqueClassOnly:=Swift.Int#false-\u003esome swiftfixture.T2axClassOnly",
+      "verdict": "refused",
+      "reason": "result type \"some swiftfixture.T2axClassOnly\": opaque result some swiftfixture.T2axClassOnly is constrained to a class; its underlying type is a reference and the return convention for one is unmeasured"
+    },
+    {
+      "index": 478,
+      "identity": "swiftfixture..t2bxOpaquePair:=Swift.Int#false-\u003esome swiftfixture.CustomValueProtocol-\u003esome swiftfixture.CustomValueProtocol",
+      "verdict": "refused",
+      "reason": "result element 0 is the opaque type \"some swiftfixture.CustomValueProtocol\"; a tuple of opaque results shares one descriptor and its element placement is unmeasured"
+    },
+    {
+      "index": 479,
+      "identity": "swiftfixture..t2bxOpaqueForeign:=Swift.Int#false-\u003esome Swift.Hashable",
+      "verdict": "refused",
+      "reason": "result type \"some Swift.Hashable\": opaque result some Swift.Hashable names protocol Swift.Hashable, which this module does not declare"
+    },
+    {
+      "index": 480,
+      "identity": "swiftfixture..t2bxOpaqueInlined:=Swift.Int#false-\u003esome swiftfixture.CustomValueProtocol",
+      "verdict": "refused",
+      "reason": "emit-into-client: body is emitted into the client; no ABI symbol exists to call"
     }
   ],
   "reason_histogram": {
@@ -2367,14 +2711,17 @@
     "callback-c: function-type parameter; the C convention is the tractable tier and is unmeasured": 1,
     "callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists": 2,
     "closure-return: returns a function; Go cannot invoke it and its lifetime is unstated": 1,
-    "deinitializer is not callable from Go": 7,
+    "deinitializer is not callable from Go": 10,
+    "emit-into-client: body is emitted into the client; no ABI symbol exists to call": 1,
     "frozen receiver": 5,
     "generic receiver parent": 5,
+    "generic-runtime: conformance requirement A : swiftfixture.T2bxOrder; no witness table is acquired": 1,
+    "generic-runtime: conformance requirement T : swiftfixture.CustomValueProtocol; no witness table is acquired": 1,
     "generic: generic signature": 3,
     "initializer is ambiguous or unsupported": 2,
     "key-path: key path parameter; its accessors are local symbols and the value is runtime-built": 1,
     "non-final class property dispatch is unmeasured": 1,
-    "not a function; only functions are bound": 44,
+    "not a function; only functions are bound": 54,
     "parameter 0 has type \"[Swift.Double : Swift.Int]\": dictionary key Swift.Double is not a measured key; Int and String are": 1,
     "parameter 0 has type \"any Swift.Error\": protocol Swift.Error is declared in module Swift, whose protocol declarations this interface does not print": 1,
     "parameter 0 has type \"any swiftfixture.T2axAssoc\": protocol swiftfixture.T2axAssoc has associated type Element; the container is the same size and nothing here derives the associated type, which needs the associated-type walk": 1,
@@ -2389,20 +2736,26 @@
     "parameter 0 has type \"swiftfixture.B3aPayload\": enum B3aPayload case value(Swift.Int) carries a payload, whose layout is unmeasured": 1,
     "parameter 0 has type \"swiftfixture.B3aResilientChoice\": enum B3aResilientChoice is not frozen; its cases are not part of its ABI": 1,
     "parameter 0 has type \"swiftfixture.DestroyTracker?\": optional payload swiftfixture.DestroyTracker: type \"swiftfixture.DestroyTracker\" has no measured Go lowering": 1,
+    "parameter 0 has type \"swiftfixture.T2bxAnyValue\": T2bxAnyValue is an erasing box: a frozen struct whose one stored property is the class reference swiftfixture.T2bxAnyValueStorage, so the value is returned directly in one register at +1 and nothing here runs the release it owes": 1,
     "parameter 0 type PackedSubword cannot be constructed; its initializer is not bound": 1,
-    "property accessor is unresolved or unsupported": 30,
+    "property accessor is unresolved or unsupported": 41,
     "receiver method is ambiguous or unsupported": 2,
-    "receiver parent has inheritance or conformance": 26,
-    "receiver parent is not a resilient struct": 37,
-    "result type \"some swiftfixture.CustomValueProtocol\": type \"some swiftfixture.CustomValueProtocol\" has no measured Go lowering": 1,
+    "receiver parent has inheritance or conformance": 37,
+    "receiver parent is not a resilient struct": 42,
+    "result element 0 is the opaque type \"some swiftfixture.CustomValueProtocol\"; a tuple of opaque results shares one descriptor and its element placement is unmeasured": 1,
+    "result type \"some Swift.Hashable\": opaque result some Swift.Hashable names protocol Swift.Hashable, which this module does not declare": 1,
+    "result type \"some swiftfixture.T2axClassOnly\": opaque result some swiftfixture.T2axClassOnly is constrained to a class; its underlying type is a reference and the return convention for one is unmeasured": 1,
+    "result type \"some swiftfixture.T2axRefined\": protocol swiftfixture.T2axRefined refines swiftfixture.T2axValue; nothing here reads a refined protocol's own requirements, so the conformance the underlying type carries is not known": 1,
+    "result type \"some swiftfixture.T2bxAssoc\": protocol swiftfixture.T2bxAssoc has associated type Element; the underlying type is in the descriptor and its associated type is not, which needs the associated-type walk": 1,
     "result type \"swiftfixture.DestroyTracker\": type \"swiftfixture.DestroyTracker\" has no measured Go lowering": 1,
     "result type \"swiftfixture.NonTrivialValue\": type \"swiftfixture.NonTrivialValue\" has no measured Go lowering": 1,
     "result type \"swiftfixture.SwiftarrayxTracker\": type \"swiftfixture.SwiftarrayxTracker\" has no measured Go lowering": 1,
+    "result type \"swiftfixture.T2bxAnyValue\": T2bxAnyValue is an erasing box: a frozen struct whose one stored property is the class reference swiftfixture.T2bxAnyValueStorage, so the value is returned directly in one register at +1 and nothing here runs the release it owes": 2,
     "result type ResilientLargeStruct is a resilient struct; its size is not part of its ABI": 1,
     "result type Swift.Set\u003cSwift.Int\u003e is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed": 2,
     "result type [Swift.String : Swift.Int] is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed": 2,
     "returns Void; there is no result to compare against Swift": 1,
-    "static receiver property is unsupported": 4,
+    "static receiver property is unsupported": 7,
     "throws-unmeasured: throwing declaration; x21 is read but no error is extracted or released": 2,
     "unmeasured: unmeasured: Array of Array parameter": 1,
     "unmeasured: unmeasured: Array of String parameter": 1,
@@ -2413,7 +2766,7 @@
     "unmeasured: unmeasured: variadic of Swift.String, which Swift passes as an Array: Array of String parameter": 1,
     "unmeasured: unmeasured: variadic of Swift.UInt8, which Swift passes as an Array: Array of Swift.UInt8 parameter; the measured elements are Int, Int64, Double and Float": 1,
     "unsupported accessor _read": 1,
-    "unsupported property type": 14,
+    "unsupported property type": 15,
     "unsupported-shape: inout parameter; the caller's storage is unmeasured": 2,
     "unsupported-shape: member of extension swiftfixture.SwiftwitnessxImpl": 2,
     "unsupported-shape: member of extension swiftfixture.SwiftwitnessyBox": 1,

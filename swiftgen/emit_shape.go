@@ -194,6 +194,13 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 		arg(b, names[i], i, s)
 	}
 
+	if bind.ResultShape.kind == shapeOpaque {
+		// The value comes back through x8 into a buffer this frame
+		// allocates from the underlying type's value witness table.
+		emitOpaqueResult(b, pkg, bind, names)
+		b.WriteString("}\n\n")
+		return
+	}
 	if bind.ResultShape.kind == shapeExistential {
 		// The container comes back through x8 into storage this frame
 		// allocates and the caller owns. Nothing after this reads a
@@ -541,7 +548,8 @@ func emitHashedBuild(b *bytes.Buffer, pkg string, bind Binding, name string, pos
 // bindingPins reports whether the binding hands Swift the address of Go
 // memory, which must be pinned across the call.
 func bindingPins(bind Binding) bool {
-	if bind.Plan.IndirectResult && bind.ResultShape.kind != shapeExistential {
+	if bind.Plan.IndirectResult && bind.ResultShape.kind != shapeExistential &&
+		bind.ResultShape.kind != shapeOpaque {
 		return true
 	}
 	if substitutedBoxes(bind) {
@@ -1191,7 +1199,8 @@ func packageUsesUnsafe(res *Result) bool {
 		return true
 	}
 	for _, bind := range res.Bound {
-		if bind.Plan.IndirectResult && bind.ResultShape.kind != shapeExistential {
+		if bind.Plan.IndirectResult && bind.ResultShape.kind != shapeExistential &&
+			bind.ResultShape.kind != shapeOpaque {
 			return true
 		}
 		if substitutedBoxes(bind) {

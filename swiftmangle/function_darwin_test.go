@@ -21,6 +21,9 @@ public func twoInts(_ a: Int, _ b: Int) -> Int { a + b }
 public func threeInts(_ a: Int, _ b: Int, _ c: Int) -> Int { a + b + c }
 public func fourInts(_ a: Int, _ b: Int, _ c: Int, _ d: Int) -> Int { a + b + c + d }
 public func labelled(first a: Int, second b: Int) -> Int { a + b }
+public protocol Marked {}
+public struct Marker: Marked { public var n: Int }
+public func opaqueResult(_ a: Int) -> some Marked { Marker(n: a) }
 public func mixed(_ a: Int, flag b: Bool) -> Int { b ? a : 0 }
 public func boolResult(_ a: Int) -> Bool { a > 0 }
 public func intVoid(_ a: Int) {}
@@ -91,6 +94,11 @@ func TestMangleFuncAgainstCompiler(t *testing.T) {
 		{"mixed", Func{Module: "mp", Name: "mixed",
 			Params: []string{"Swift.Int", "Swift.Bool"},
 			Labels: []string{"", "flag"}, Result: "Swift.Int"}},
+		// An opaque result. The signature carries Qr and names no type
+		// at all; the underlying type lives in the descriptor beside
+		// this symbol. The compiler's own export is the expectation.
+		{"opaqueResult", Func{Module: "mp", Name: "opaqueResult",
+			Params: []string{"Swift.Int"}, Result: "some mp.Marked"}},
 		{"boolResult", Func{Module: "mp", Name: "boolResult",
 			Params: []string{"Swift.Int"}, Result: "Swift.Bool"}},
 		{"intVoid", Func{Module: "mp", Name: "intVoid",

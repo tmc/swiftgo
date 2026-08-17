@@ -270,6 +270,20 @@ func (s *symbol) appendSignature(result string, params, labels []string) error {
 	if result == "" {
 		// Void is the empty tuple, spelled y in result position.
 		s.raw("y")
+	} else if OpaqueResult(result) {
+		// An opaque result names no type. The signature says only that
+		// there is one; the underlying type lives in the opaque type
+		// descriptor emitted beside the symbol, which is this symbol
+		// with QOMQ appended. Measured on swiftfixture's
+		// t2bxOpaqueDirect, t2bxOpaqueIndirect, t2bxOpaqueOwned and
+		// makeOpaqueValue, all of which mangle as yQrSiF.
+		//
+		// Qr is written raw rather than through the type encoder,
+		// which refuses the spelling: "some P" is not a reference to a
+		// type and has no place in argument position, where the same
+		// spelling is a generic parameter with a requirement and
+		// mangles as a generic signature instead.
+		s.raw("Qr")
 	} else if err := s.appendTypeSpelling(result); err != nil {
 		return fmt.Errorf("result: %w", err)
 	}
@@ -442,4 +456,12 @@ func labelsAllWildcard(labels []string) bool {
 		}
 	}
 	return true
+}
+
+// OpaqueResult reports whether a result spelling is an opaque result type,
+// "some P". Such a result mangles as Qr and its underlying type is recovered
+// at run time from the opaque type descriptor beside the symbol, never from
+// the spelling.
+func OpaqueResult(result string) bool {
+	return strings.HasPrefix(strings.TrimSpace(result), "some ")
 }

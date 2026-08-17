@@ -31,6 +31,7 @@ const (
 	shapeClosure                      // a nonescaping (Int) -> Int: two integer words, function then context
 	shapeEscaping                     // an @escaping closure: the same two words, over a reference-counted context
 	shapeExistential                  // any P: one integer word addressing a 40-byte container, +0 in and +1 out
+	shapeOpaque                       // some P: an indirect result written into a buffer the underlying type's VWT sizes
 )
 
 // structField is one stored property of a struct value, with the byte layout
@@ -306,6 +307,12 @@ func (g *Generator) shapeOf(typ string) (shape, string) {
 		return shape{kind: shapeTuple, width: 8, align: 8, words: words, file: file,
 			goType: tupleGoType(elems), swift: typ, elems: elems}, ""
 	}
+	// An erasing box. It is refused before the struct path because that
+	// path would decline it for having a field it cannot lay out, which is
+	// true and is not the reason: the layout is one word and is known.
+	if class, ok := g.erasingBox(typ); ok {
+		return shape{}, fmt.Sprintf("%s is an erasing box: a frozen struct whose one stored property is the class reference %s, so the value is returned directly in one register at +1 and nothing here runs the release it owes", typeBaseName(typ), class)
+	}
 	// A struct value: the layout must come from the interface, so the
 	// generator's own declarations are the source of truth.
 	if fields, frozen, ok := g.structLayout(typ); ok {
@@ -428,6 +435,68 @@ func (g *Generator) protocolNamed(name string) (swiftinterface.Protocol, bool) {
 		}
 	}
 	return swiftinterface.Protocol{}, false
+}
+
+// opaqueResultShape classifies a result declared "some P".
+//
+// An opaque result is resolved statically by the compiler and recovered
+// dynamically from the opaque type descriptor emitted beside the symbol. The
+// protocol in the spelling is neither the answer nor part of the lowering, and
+// is not consulted for one: swiftfixture declares three functions spelled
+// "(Swift.Int) -> some swiftfixture.CustomValueProtocol" whose underlying types
+// are eight bytes and trivial, forty bytes and non-inline, and eight bytes and
+// non-trivial. What the protocol decides is only whether the shape
+// is one this slice measured, which is what the refusals below are about.
+//
+// The lowering is one word in the plan's terms — the indirect-result register —
+// and the buffer behind it is sized and aligned by the underlying type's value
+// witness table at run time. That is the convention whatever the underlying
+// type's size, measured on an eight-byte underlying struct and a forty-byte
+// one, in a resilient module and a fragile one alike.
+func (g *Generator) opaqueResultShape(typ string) (shape, string) {
+	proto := strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(typ), "some "))
+	i := strings.LastIndex(proto, ".")
+	name := proto
+	module := ""
+	if i > 0 && i < len(proto)-1 {
+		module, name = proto[:i], proto[i+1:]
+	}
+	p, ok := g.protocolNamed(name)
+	if module != g.Module || !ok {
+		// The refusals below are read off this module's own protocol
+		// declaration: whether it is class-constrained, refines
+		// another, or declares an associated type. The interface prints
+		// no declaration for a protocol of another module, so admitting
+		// one would be a guess about a header this generator never saw.
+		return shape{}, fmt.Sprintf("opaque result %s names protocol %s, which this module does not declare", typ, proto)
+	}
+	if p.ClassConstrained() {
+		// The underlying type of some T2axClassOnly is a class, so the
+		// value is a reference rather than a buffer. Whether the result
+		// is still returned indirectly is a separate measurement.
+		return shape{}, fmt.Sprintf("opaque result %s is constrained to a class; its underlying type is a reference and the return convention for one is unmeasured", typ)
+	}
+	if len(p.Inherited) > 0 {
+		return shape{}, fmt.Sprintf("protocol %s refines %s; nothing here reads a refined protocol's own requirements, so the conformance the underlying type carries is not known", proto, strings.Join(p.Inherited, ", "))
+	}
+	if len(p.AssociatedTypes) > 0 {
+		// The descriptor still names the underlying type. What is
+		// missing is the associated-type walk, which is not built, so
+		// saying the value is unreadable would be false and saying it
+		// is readable would be a guess.
+		return shape{}, fmt.Sprintf("protocol %s has associated type %s; the underlying type is in the descriptor and its associated type is not, which needs the associated-type walk", proto, strings.Join(p.AssociatedTypes, ", "))
+	}
+	return shape{kind: shapeOpaque, width: 8, align: 8, words: 1,
+		file: swiftcall.KindInt, goType: "*" + opaqueTypeName(name),
+		swift: typ, protoName: proto}, ""
+}
+
+// opaqueTypeName is the generated Go type standing for a value of one opaque
+// result type. There is one per protocol: the Go type says which requirements
+// the value satisfies, and the value itself carries the underlying type the
+// descriptor named.
+func opaqueTypeName(protoName string) string {
+	return exportedName(protoName) + "Opaque"
 }
 
 // existentialTypeName is the generated Go type standing for a value of one
@@ -789,6 +858,58 @@ func (g *Generator) structLayout(typ string) ([]structField, bool, bool) {
 		return nil, false, false
 	}
 	return fields, frozen, true
+}
+
+// erasingBox reports whether a type is the shape SwiftUI.AnyView is: a frozen
+// struct of this module whose only stored property is a reference to a class of
+// this module. It returns that class's name.
+//
+// The shape is worth naming because it is the other way a Swift API declines to
+// name a result, and it is not the opaque one. An opaque result is resolved
+// statically through a descriptor and returned indirectly; an erasing box is a
+// nominal type with no descriptor at all, returned directly in one register
+// because @frozen makes its layout public, and its child's type is gone.
+// Measured on swiftfixture.T2bxAnyValue and on SwiftUI.AnyView, which agree:
+// eight bytes, non-trivial, inline, value witness flags 0x00010007.
+func (g *Generator) erasingBox(typ string) (string, bool) {
+	name := typeBaseName(typ)
+	if !g.frozenStruct(name) {
+		return "", false
+	}
+	var stored []*swiftinterface.Decl
+	for i := range g.Decls {
+		d := &g.Decls[i]
+		if d.Kind == swiftinterface.KindVar && d.ParentType == name && !d.IsStatic && len(d.Accessors) == 0 {
+			stored = append(stored, d)
+		}
+	}
+	if len(stored) != 1 || len(stored[0].Results) != 1 {
+		return "", false
+	}
+	field := strings.TrimSpace(stored[0].Results[0])
+	for i := range g.Decls {
+		d := &g.Decls[i]
+		if d.Kind == swiftinterface.KindClass && d.Name == typeBaseName(field) && d.Scope == swiftinterface.ScopeTopLevel {
+			return field, true
+		}
+	}
+	return "", false
+}
+
+// frozenStruct reports whether this module declares name as a frozen struct.
+func (g *Generator) frozenStruct(name string) bool {
+	for i := range g.Decls {
+		d := &g.Decls[i]
+		if d.Kind != swiftinterface.KindStruct || d.Name != name || d.Scope != swiftinterface.ScopeTopLevel {
+			continue
+		}
+		for _, a := range d.Attributes {
+			if strings.Contains(a, "frozen") {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func alignUp(v, align int) int {
