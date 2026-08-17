@@ -18,6 +18,11 @@ const (
 	KindVar    DeclKind = "var"
 	KindInit   DeclKind = "init"
 	KindDeinit DeclKind = "deinit"
+	// KindSubscript is a subscript declaration. It is a member with no
+	// name: its identity is its enclosing type, its argument labels and its
+	// index and value types, and its accessors mangle as ci and the
+	// accessor letter where a property's mangle as v and the letter.
+	KindSubscript DeclKind = "subscript"
 )
 
 type Verdict string
@@ -75,6 +80,7 @@ const (
 	VerdictDeinitializer    Verdict = "deinitializer"
 	VerdictObjCEntry        Verdict = "objc-entry"
 	VerdictKeyPath          Verdict = "key-path"
+	VerdictSubscript        Verdict = "subscript"
 )
 
 // ScopeKind names the lexical scope enclosing a declaration. A declaration's
@@ -503,6 +509,14 @@ func Parse(r io.Reader, module string) (*File, error) {
 			kind = KindVar
 		} else if declAt = strings.Index(line, "init("); declAt != -1 {
 			kind = KindInit
+		} else if declAt = keywordIndex(line, "subscript"); declAt != -1 {
+			// Before this, "subscript" named no keyword the scan read,
+			// so a subscript and every accessor line inside its braces
+			// were swallowed whole. A swallowed declaration is neither
+			// accepted nor refused but invisible, and an invisible
+			// declaration cannot be counted, refused by name or
+			// disclosed. See TestT3SubscriptsAreParsed.
+			kind = KindSubscript
 		} else {
 			currentAttributes, currentAvailability = nil, nil
 			continue
@@ -595,6 +609,20 @@ func Parse(r io.Reader, module string) (*File, error) {
 					if end := matchParen(line, start); end != -1 {
 						d.Params = parseParams(line[start+1 : end])
 						d.Results = []string{}
+					}
+				}
+			}
+		} else if kind == KindSubscript {
+			// A subscript has no name. Its parameter list opens at the
+			// first parenthesis after the keyword and its value type
+			// follows the arrow, exactly as a function's result does.
+			if idx := keywordIndex(line, "subscript"); idx != -1 {
+				after := idx + len("subscript")
+				if parenIdx := strings.Index(line[after:], "("); parenIdx != -1 {
+					start := after + parenIdx
+					if end := matchParen(line, start); end != -1 {
+						d.Params = parseIndices(line[start+1 : end])
+						d.Results = parseResult(line[end+1:])
 					}
 				}
 			}
@@ -711,14 +739,21 @@ func Parse(r io.Reader, module string) (*File, error) {
 
 		decls = append(decls, d)
 		currentAttributes, currentAvailability = nil, nil
-		// A property that opened a brace on this line owns the accessor
-		// lines that follow, until the block closes. A block printed
-		// entirely on the property's own line — "{ get set }" — closes
-		// before any of them, so that form is read here instead. The
-		// measured format prints one accessor per line, but a hand-written
-		// interface may use either, and reading both only ever adds a
-		// refusal.
-		if kind == KindVar && firstBrace != -1 && !tr.lost {
+		// A property or a subscript that opened a brace on this line owns
+		// the accessor lines that follow, until the block closes. A block
+		// printed entirely on the declaration's own line — "{ get set }" —
+		// closes before any of them, so that form is read here instead.
+		// The measured format prints one accessor per line, but a
+		// hand-written interface may use either, and reading both only
+		// ever adds a refusal.
+		//
+		// A subscript's block is read for the same reason a property's is,
+		// and it is the fact the coroutine refusal rests on: the interface
+		// prints _read and _modify inside a coroutine subscript's braces
+		// and get and set inside an ordinary one's. The symbol table does
+		// not say it — swiftc exports working cig and cis thunks around
+		// the coroutine — so the interface is the measurement.
+		if (kind == KindVar || kind == KindSubscript) && firstBrace != -1 && !tr.lost {
 			decls[len(decls)-1].Accessors = accessorNames(line[firstBrace:])
 			accessorOf, accessorDepth = len(decls)-1, depth+1
 		}
@@ -1451,6 +1486,35 @@ func Classify(d *Decl, handle uintptr) {
 		return
 	}
 
+	// A subscript. Its coroutine form has already been answered above, by
+	// the accessor loop and from the interface's own _read and _modify
+	// lines: the export table cannot answer it, because swiftc emits
+	// working cig and cis thunks around a coroutine-only subscript.
+	//
+	// The remaining answers are separated because the blockers are
+	// separate. The last of them is the one that is not about subscripts at
+	// all: swiftmangle names the accessor symbols and swiftcall calls them,
+	// against Swift's own oracles for the same operands, but a subscript is
+	// a member and nothing here obtains a receiver for one.
+	if d.Kind == KindSubscript {
+		d.Verdict = VerdictSubscript
+		switch {
+		case d.ParentGeneric:
+			d.Reason = "subscript of a generic type; the nominal's metadata is a hidden argument that is not supplied"
+		case d.ParentKind == KindClass && !d.IsFinal && !d.ParentFinal:
+			d.Reason = "non-final class subscript; only the dispatch thunk is exported"
+		default:
+			for _, p := range d.Params {
+				if _, ok := variadicElement(p.Type); ok {
+					d.Reason = "variadic subscript index; the callee takes one Array, not a word per index"
+					return
+				}
+			}
+			d.Reason = "subscript; its accessors are mangled and called, but no receiver is obtained"
+		}
+		return
+	}
+
 	// Three flags Parse has recorded since it was written and nothing has
 	// ever read. Each names a convention the direct path does not
 	// implement, so each was reaching VerdictDirect: not a missing binding
@@ -1528,31 +1592,33 @@ func Classify(d *Decl, handle uintptr) {
 	}
 
 	// A key path is not a pointer to a field. It is an instance of the
-	// KeyPath class — Swift.KeyPath demangles from s7KeyPathC — built by
-	// the runtime from a pattern the compiler emitted, and the accessors
-	// it dispatches to are their own entry points: measured by demangling
-	// a compiled fixture, "TK" is the key path getter and "Tk" the key
-	// path setter, as in $s1F4OBoxC1vSivpACTK, spelled after the
-	// property descriptor rather than after the accessor. Both were local
-	// symbols in every fixture built, so dlsym cannot reach them, and
-	// their convention is not the getter's: they take the base and an
-	// arguments buffer and write the result through an out pointer.
+	// KeyPath class — Swift.KeyPath demangles from s7KeyPathC — that the
+	// runtime instantiates from a pattern, and it is owned by retain and
+	// release rather than by a value witness destroy.
 	//
-	// So neither half is available. Go cannot construct the value to pass
-	// one in, and cannot name the accessor to use one it was handed. A
-	// key path parameter bound as though it were a word reaches a callee
-	// that dereferences it as an object.
+	// The reason is narrower than it was, because the shape is now measured:
+	// swiftkeypath builds the pattern for an identity path and for one
+	// stored property of a struct root, calls swift_getKeyPath, and reads
+	// and writes through swift_getAtKeyPath and swift_setAtWritableKeyPath.
+	// The previous reason said the accessors are local symbols, which is
+	// true of the TK and Tk thunks a computed component dispatches to and
+	// says nothing about a stored one: a stored-property component is a byte
+	// offset in the pattern and needs no accessor symbol at all.
+	//
+	// What remains is that the generator does not construct one. A key path
+	// argument is a class reference the caller must own, and no binding here
+	// produces or takes one. See the reasons keyPathReason writes.
 	for _, p := range d.Params {
 		if isKeyPath(p.Type) {
 			d.Verdict = VerdictKeyPath
-			d.Reason = "key path parameter; its accessors are local symbols and the value is runtime-built"
+			d.Reason = keyPathReason(p.Type, "parameter")
 			return
 		}
 	}
 	for _, r := range d.Results {
 		if isKeyPath(r) {
 			d.Verdict = VerdictKeyPath
-			d.Reason = "key path result; its accessors are local symbols and the value is runtime-built"
+			d.Reason = keyPathReason(r, "result")
 			return
 		}
 	}
@@ -1827,6 +1893,39 @@ func isKeyPath(typ string) bool {
 		}
 	}
 	return false
+}
+
+// keyPathReason names why a key path in the given position is refused, for a
+// spelling isKeyPath already answered yes to. role is "parameter" or "result".
+//
+// The three answers are three different blockers, and separating them is what
+// keeps the ledger from saying the same thing about shapes that are not the
+// same. Each is produced by a declaration in the fixture.
+func keyPathReason(typ, role string) string {
+	for _, w := range identifiers(typ) {
+		switch w {
+		case "AnyKeyPath", "PartialKeyPath":
+			// An erased key path carries neither its root nor its
+			// value in its own type. Nothing in the signature says
+			// what a caller would have to build, and applying one
+			// yields Any, whose downcast is not measured here.
+			return "erased key path " + role + "; the root and value types are not in the type"
+		case "ReferenceWritableKeyPath":
+			// A class root's setter is swift_setAtReferenceWritable
+			// KeyPath, whose root operand is a reference rather than
+			// the storage the writable setter takes. The two have the
+			// same register shape and differ only in indirection
+			// level, so choosing wrongly writes through the wrong
+			// one with no diagnostic. swiftkeypath refuses a class
+			// root for the same reason.
+			return "reference-writable key path " + role + "; the class-root setter is unmeasured"
+		}
+	}
+	// KeyPath and WritableKeyPath over concrete types. The value is
+	// constructible — swiftkeypath builds the pattern and instantiates one —
+	// but it is a class reference the caller must own, and no binding here
+	// produces or accepts one.
+	return "key path " + role + "; the value is a runtime-built class instance no binding constructs"
 }
 
 // unmeasuredStdlibType names the standard library type a spelling reaches whose
@@ -2213,7 +2312,20 @@ func splitTop(s string, sep byte) []string {
 // parseParams splits a parameter list into its parameters, recording the type
 // of each. The type is what decides whether a declaration is bindable, so a
 // parameter whose type is left empty silently defeats classification.
-func parseParams(list string) []Param {
+func parseParams(list string) []Param { return parseParamList(list, false) }
+
+// parseIndices reads a subscript's index list.
+//
+// A subscript index carries no argument label unless one is written, which is
+// the opposite of a function parameter: "subscript(i: Swift.Int)" declares one
+// unlabelled index named i, where "func f(i: Swift.Int)" declares a parameter
+// labelled i. The distinction is not cosmetic — it moves the symbol from
+// yS2icig to 1iS2i_tcig, and only one of the two exists — so reading a
+// subscript's list with the function rule names an entry point that is not
+// there. Measured against the compiler in TestMangleSubscriptAgainstCompiler.
+func parseIndices(list string) []Param { return parseParamList(list, true) }
+
+func parseParamList(list string, subscript bool) []Param {
 	if strings.TrimSpace(list) == "" {
 		return nil
 	}
@@ -2233,7 +2345,9 @@ func parseParams(list string) []Param {
 			switch len(names) {
 			case 1:
 				p.Name = names[0]
-				p.Label = names[0]
+				if !subscript {
+					p.Label = names[0]
+				}
 			default:
 				if len(names) >= 2 {
 					p.Label = names[0]
