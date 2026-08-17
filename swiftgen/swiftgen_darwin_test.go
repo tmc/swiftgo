@@ -441,6 +441,17 @@ func TestGenerateFixture(t *testing.T) {
 		"T2bxOpaqueDirect",
 		"T2bxOpaqueIndirect",
 		"T2bxOpaqueOwned",
+		// T3 added eight top-level oracles beside the subscripts and key
+		// paths: Swift's own answer for each subscript get and set, which
+		// the Go-driven calls are compared against.
+		"T3xCoroGet",
+		"T3xIndexedGet",
+		"T3xIndexedSet",
+		"T3xKeyedGet",
+		"T3xKeyedSet",
+		"T3xPairGet",
+		"T3xPairSet",
+		"T3xReadOnlyGet",
 		"VariadicSum",
 		"WrapOptionalInt",
 	}
@@ -467,7 +478,7 @@ func TestGenerateFixture(t *testing.T) {
 		}
 		accepted = append(accepted, receiver.TypeName+":"+strings.Join(members, ","))
 	}
-	wantAccepted := "AccClass:property=sealed;AccComputed:property=base,property=v;AccCoro:property=storage;AccS1:method=weighted,property=a;AccS2:property=a,property=b;AccS3:property=a,property=b,property=c;AccS4:property=a,property=b,property=c,property=d;AccS5:method=weighted,property=a,property=b,property=c,property=d,property=e;NonTrivialValue:property=val;ResilientLargeStruct:property=a,property=b,property=c,property=d,property=e,property=total;ResilientPoint:property=x,property=y,property=sum;SwiftwitnessyNonConformer:property=base;T1bxWide:property=a,property=b,property=c;T1cxElem:property=base,property=extra,property=more;T1cxPlain:property=base"
+	wantAccepted := "AccClass:property=sealed;AccComputed:property=base,property=v;AccCoro:property=storage;AccS1:method=weighted,property=a;AccS2:property=a,property=b;AccS3:property=a,property=b,property=c;AccS4:property=a,property=b,property=c,property=d;AccS5:method=weighted,property=a,property=b,property=c,property=d,property=e;NonTrivialValue:property=val;ResilientLargeStruct:property=a,property=b,property=c,property=d,property=e,property=total;ResilientPoint:property=x,property=y,property=sum;SwiftwitnessyNonConformer:property=base;T1bxWide:property=a,property=b,property=c;T1cxElem:property=base,property=extra,property=more;T1cxPlain:property=base;T3xBox:property=v;T3xCoroSub:property=storage;T3xIndexed:property=base;T3xPacked:property=n;T3xReadOnlySub:property=base;T3xStringSub:property=base;T3xVariadicSub:property=base"
 	if got := strings.Join(accepted, ";"); got != wantAccepted {
 		t.Errorf("accepted receiver members = %q\nwant %q", got, wantAccepted)
 	}
@@ -529,6 +540,24 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture.T1cxElem.init(base: Swift.Int, extra: Swift.Int, more: Swift.Int)",
 		"swiftfixture.T1cxPlain.base.getter",
 		"swiftfixture.T1cxPlain.init(base: Swift.Int)",
+		// The seven T3 nominals whose initializer binds. Each contributes
+		// the stored property whose getter resolves and the initializer
+		// that builds one; their subscripts are refused and appear in the
+		// ledger, not here.
+		"swiftfixture.T3xIndexed.base.getter",
+		"swiftfixture.T3xIndexed.init(base: Swift.Int)",
+		"swiftfixture.T3xCoroSub.storage.getter",
+		"swiftfixture.T3xCoroSub.init(storage: Swift.Int)",
+		"swiftfixture.T3xReadOnlySub.base.getter",
+		"swiftfixture.T3xReadOnlySub.init(base: Swift.Int)",
+		"swiftfixture.T3xVariadicSub.base.getter",
+		"swiftfixture.T3xVariadicSub.init(base: Swift.Int)",
+		"swiftfixture.T3xStringSub.base.getter",
+		"swiftfixture.T3xStringSub.init(base: Swift.Int)",
+		"swiftfixture.T3xBox.v.getter",
+		"swiftfixture.T3xBox.init(v: Swift.Int)",
+		"swiftfixture.T3xPacked.n.getter",
+		"swiftfixture.T3xPacked.init(lo: Swift.Int, hi: Swift.Int, n: Swift.Int)",
 		"swiftfixture..add:=Swift.Int#false:=Swift.Int#false->Swift.Int",
 		"swiftfixture..getDestroyCount->Swift.Int",
 		"swiftfixture..makeTwoTuple:=Swift.Int#false:=Swift.Int#false->Swift.Int->Swift.Int",
@@ -685,6 +714,16 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture..t2bxOpaqueDirect:=Swift.Int#false->some swiftfixture.CustomValueProtocol",
 		"swiftfixture..t2bxOpaqueIndirect:=Swift.Int#false->some swiftfixture.CustomValueProtocol",
 		"swiftfixture..t2bxOpaqueOwned:=Swift.Int#false->some swiftfixture.CustomValueProtocol",
+		// The T3 oracles: Swift's own answer for each subscript get and
+		// set, which every Go-driven subscript answer is compared against.
+		"swiftfixture..t3xIndexedGet:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+		"swiftfixture..t3xIndexedSet:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+		"swiftfixture..t3xKeyedGet:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+		"swiftfixture..t3xKeyedSet:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+		"swiftfixture..t3xPairGet:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+		"swiftfixture..t3xPairSet:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+		"swiftfixture..t3xCoroGet:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+		"swiftfixture..t3xReadOnlyGet:=Swift.Int#false:=Swift.Int#false->Swift.Int",
 	}
 	var gotIdentities []string
 	for _, accepted := range res.Accepted {
@@ -879,23 +918,40 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 	// T1cxBox.slot is a property of a generic parent whose accessor is not
 	// resolved; and the four conformances are written as extensions, whose
 	// members are refused as members of an extension.
+	//
+	// T3 raised six of these counts and replaced one string. The six come
+	// from the members of the nine nominals T3 added: two more
+	// deinitializers, one more non-final class property, one more generic
+	// receiver parent, three more unsupported property types — T3xPacked's
+	// two Bools and T3xGenSub's type parameter — and one more member of a
+	// parent that is not a resilient struct. The replaced string is "unsupported accessor
+	// _read", which was a second spelling of a fact swiftinterface had
+	// already answered; it is now the classifier's own reason and it covers
+	// both AccCoro.r and T3xCoroSub's coroutine subscript. See "## Changed
+	// expectations" in the T3 record.
 	wantReceiverReasons := map[string]int{
-		"deinitializer is not callable from Go":                                   10,
-		"frozen receiver":                                                         5,
-		"generic receiver parent":                                                 5,
-		"non-final class property dispatch is unmeasured":                         1,
-		"property accessor is unresolved or unsupported":                          41,
-		"receiver parent has inheritance or conformance":                          37,
-		"receiver parent is not a resilient struct":                               42,
-		"static receiver property is unsupported":                                 7,
-		"unsupported accessor _read":                                              1,
-		"unsupported property type":                                               15,
-		"unsupported-shape: member of extension swiftfixture.SwiftwitnessxImpl":   2,
-		"unsupported-shape: member of extension swiftfixture.SwiftwitnessyBox":    1,
-		"unsupported-shape: member of extension swiftfixture.SwiftwitnessyImpl":   1,
-		"unsupported-shape: member of extension swiftfixture.SwiftwitnessyShapes": 1,
-		"unsupported-shape: member of extension swiftfixture.T1cxBox":             3,
-		"unsupported-shape: member of extension swiftfixture.T1cxElem":            1,
+		"deinitializer is not callable from Go":                                                 12,
+		"frozen receiver":                                                                       5,
+		"generic receiver parent":                                                               6,
+		"non-final class property dispatch is unmeasured":                                       2,
+		"property accessor is unresolved or unsupported":                                        41,
+		"receiver parent has inheritance or conformance":                                        37,
+		"receiver parent is not a resilient struct":                                             43,
+		"static receiver property is unsupported":                                               7,
+		"accessor-coroutine: coroutine accessor _read; the yield-once convention is unmeasured": 2,
+		"unsupported property type":                                                             18,
+		// The subscript refusals, one per shape. Each is produced by a
+		// declaration of the fixture and each names a different blocker.
+		"subscript: subscript; its accessors are mangled and called, but no receiver is obtained":                  5,
+		"subscript: non-final class subscript; only the dispatch thunk is exported":                                1,
+		"subscript: subscript of a generic type; the nominal's metadata is a hidden argument that is not supplied": 1,
+		"subscript: variadic subscript index; the callee takes one Array, not a word per index":                    1,
+		"unsupported-shape: member of extension swiftfixture.SwiftwitnessxImpl":                                    2,
+		"unsupported-shape: member of extension swiftfixture.SwiftwitnessyBox":                                     1,
+		"unsupported-shape: member of extension swiftfixture.SwiftwitnessyImpl":                                    1,
+		"unsupported-shape: member of extension swiftfixture.SwiftwitnessyShapes":                                  1,
+		"unsupported-shape: member of extension swiftfixture.T1cxBox":                                              3,
+		"unsupported-shape: member of extension swiftfixture.T1cxElem":                                             1,
 	}
 	gotReceiverReasons := make(map[string]int)
 	for _, refusal := range res.Refused {

@@ -144,11 +144,11 @@
       ],
       "closure": [
         {
-          "index": 247,
+          "index": 266,
           "identity": "CoreML.ext:MLMultiArray.init(shape: [Swift.Int], dataType: CoreML.MLMultiArrayDataType, strides: [Swift.Int])"
         },
         {
-          "index": 378,
+          "index": 401,
           "identity": "CoreML.ext:MLModel.prediction:fromFeatures=any CoreML.MLFeatureProvider#false:options=CoreML.MLPredictionOptions#false-\u003eany CoreML.MLFeatureProvider"
         }
       ],
@@ -191,7 +191,7 @@
         "sha256": "1eac08b03c7127b680291020572680db45794b4b621ddfeae47919cf2e363a6d"
       },
       "module": "CoreML",
-      "module_total": 383,
+      "module_total": 406,
       "name": "linear-predict",
       "objc_selectors": [
         {

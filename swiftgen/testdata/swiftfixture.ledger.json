@@ -1,6 +1,6 @@
 {
   "module": "swiftfixture",
-  "total": 481,
+  "total": 542,
   "declarations": [
     {
       "index": 0,
@@ -1058,7 +1058,7 @@
       "index": 191,
       "identity": "swiftfixture.AccCoro.r._read,_modify",
       "verdict": "refused",
-      "reason": "unsupported accessor _read"
+      "reason": "accessor-coroutine: coroutine accessor _read; the yield-once convention is unmeasured"
     },
     {
       "index": 192,
@@ -1406,7 +1406,7 @@
       "index": 250,
       "identity": "swiftfixture..readKeyPath:=Swift.KeyPath\u003cswiftfixture.AccS1, Swift.Int\u003e#false:=swiftfixture.AccS1#false-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "key-path: key path parameter; its accessors are local symbols and the value is runtime-built"
+      "reason": "key-path: key path parameter; the value is a runtime-built class instance no binding constructs"
     },
     {
       "index": 251,
@@ -2702,26 +2702,375 @@
       "identity": "swiftfixture..t2bxOpaqueInlined:=Swift.Int#false-\u003esome swiftfixture.CustomValueProtocol",
       "verdict": "refused",
       "reason": "emit-into-client: body is emitted into the client; no ABI symbol exists to call"
+    },
+    {
+      "index": 481,
+      "identity": "swiftfixture..T3xIndexed",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 482,
+      "identity": "swiftfixture.T3xIndexed.base.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 483,
+      "identity": "swiftfixture.T3xIndexed.init(base: Swift.Int)",
+      "verdict": "accepted"
+    },
+    {
+      "index": 484,
+      "identity": "swiftfixture.T3xIndexed.subscript(_: Swift.Int)-\u003eSwift.Int.getter,setter",
+      "verdict": "refused",
+      "reason": "subscript: subscript; its accessors are mangled and called, but no receiver is obtained"
+    },
+    {
+      "index": 485,
+      "identity": "swiftfixture.T3xIndexed.subscript(at: Swift.Int)-\u003eSwift.Int.getter,setter",
+      "verdict": "refused",
+      "reason": "subscript: subscript; its accessors are mangled and called, but no receiver is obtained"
+    },
+    {
+      "index": 486,
+      "identity": "swiftfixture.T3xIndexed.subscript(_: Swift.Int, _: Swift.Int)-\u003eSwift.Int.getter,setter",
+      "verdict": "refused",
+      "reason": "subscript: subscript; its accessors are mangled and called, but no receiver is obtained"
+    },
+    {
+      "index": 487,
+      "identity": "swiftfixture..t3xIndexedGet:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 488,
+      "identity": "swiftfixture..t3xIndexedSet:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 489,
+      "identity": "swiftfixture..t3xKeyedGet:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 490,
+      "identity": "swiftfixture..t3xKeyedSet:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 491,
+      "identity": "swiftfixture..t3xPairGet:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 492,
+      "identity": "swiftfixture..t3xPairSet:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 493,
+      "identity": "swiftfixture..T3xCoroSub",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 494,
+      "identity": "swiftfixture.T3xCoroSub.storage.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 495,
+      "identity": "swiftfixture.T3xCoroSub.init(storage: Swift.Int)",
+      "verdict": "accepted"
+    },
+    {
+      "index": 496,
+      "identity": "swiftfixture.T3xCoroSub.subscript(_: Swift.Int)-\u003eSwift.Int._read,_modify",
+      "verdict": "refused",
+      "reason": "accessor-coroutine: coroutine accessor _read; the yield-once convention is unmeasured"
+    },
+    {
+      "index": 497,
+      "identity": "swiftfixture..t3xCoroGet:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 498,
+      "identity": "swiftfixture..T3xReadOnlySub",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 499,
+      "identity": "swiftfixture.T3xReadOnlySub.base.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 500,
+      "identity": "swiftfixture.T3xReadOnlySub.init(base: Swift.Int)",
+      "verdict": "accepted"
+    },
+    {
+      "index": 501,
+      "identity": "swiftfixture.T3xReadOnlySub.subscript(_: Swift.Int)-\u003eSwift.Int.getter",
+      "verdict": "refused",
+      "reason": "subscript: subscript; its accessors are mangled and called, but no receiver is obtained"
+    },
+    {
+      "index": 502,
+      "identity": "swiftfixture..t3xReadOnlyGet:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 503,
+      "identity": "swiftfixture..T3xOpenSub",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 504,
+      "identity": "swiftfixture.T3xOpenSub.base.getter",
+      "verdict": "refused",
+      "reason": "non-final class property dispatch is unmeasured"
+    },
+    {
+      "index": 505,
+      "identity": "swiftfixture.T3xOpenSub.init(base: Swift.Int)",
+      "verdict": "refused",
+      "reason": "receiver parent is not a resilient struct"
+    },
+    {
+      "index": 506,
+      "identity": "swiftfixture.T3xOpenSub.subscript(_: Swift.Int)-\u003eSwift.Int.getter,setter",
+      "verdict": "refused",
+      "reason": "subscript: non-final class subscript; only the dispatch thunk is exported"
+    },
+    {
+      "index": 507,
+      "identity": "swiftfixture.T3xOpenSub.",
+      "verdict": "refused",
+      "reason": "deinitializer is not callable from Go"
+    },
+    {
+      "index": 508,
+      "identity": "swiftfixture..T3xGenSub\u003cT\u003e",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 509,
+      "identity": "swiftfixture.T3xGenSub.v.getter",
+      "verdict": "refused",
+      "reason": "unsupported property type"
+    },
+    {
+      "index": 510,
+      "identity": "swiftfixture.T3xGenSub.init(v: T)",
+      "verdict": "refused",
+      "reason": "generic receiver parent"
+    },
+    {
+      "index": 511,
+      "identity": "swiftfixture.T3xGenSub.subscript(_: Swift.Int)-\u003eT.getter",
+      "verdict": "refused",
+      "reason": "subscript: subscript of a generic type; the nominal's metadata is a hidden argument that is not supplied"
+    },
+    {
+      "index": 512,
+      "identity": "swiftfixture..T3xVariadicSub",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 513,
+      "identity": "swiftfixture.T3xVariadicSub.base.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 514,
+      "identity": "swiftfixture.T3xVariadicSub.init(base: Swift.Int)",
+      "verdict": "accepted"
+    },
+    {
+      "index": 515,
+      "identity": "swiftfixture.T3xVariadicSub.subscript(_: Swift.Int...)-\u003eSwift.Int.getter",
+      "verdict": "refused",
+      "reason": "subscript: variadic subscript index; the callee takes one Array, not a word per index"
+    },
+    {
+      "index": 516,
+      "identity": "swiftfixture..T3xStringSub",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 517,
+      "identity": "swiftfixture.T3xStringSub.base.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 518,
+      "identity": "swiftfixture.T3xStringSub.init(base: Swift.Int)",
+      "verdict": "accepted"
+    },
+    {
+      "index": 519,
+      "identity": "swiftfixture.T3xStringSub.subscript(_: Swift.String)-\u003eSwift.Int.getter",
+      "verdict": "refused",
+      "reason": "subscript: subscript; its accessors are mangled and called, but no receiver is obtained"
+    },
+    {
+      "index": 520,
+      "identity": "swiftfixture..t3xKeyPathS1a-\u003eSwift.WritableKeyPath\u003cswiftfixture.AccS1, Swift.Int\u003e",
+      "verdict": "refused",
+      "reason": "key-path: key path result; the value is a runtime-built class instance no binding constructs"
+    },
+    {
+      "index": 521,
+      "identity": "swiftfixture..t3xKeyPathS5e-\u003eSwift.WritableKeyPath\u003cswiftfixture.AccS5, Swift.Int\u003e",
+      "verdict": "refused",
+      "reason": "key-path: key path result; the value is a runtime-built class instance no binding constructs"
+    },
+    {
+      "index": 522,
+      "identity": "swiftfixture..t3xKeyPathS1Identity-\u003eSwift.WritableKeyPath\u003cswiftfixture.AccS1, swiftfixture.AccS1\u003e",
+      "verdict": "refused",
+      "reason": "key-path: key path result; the value is a runtime-built class instance no binding constructs"
+    },
+    {
+      "index": 523,
+      "identity": "swiftfixture..t3xKeyPathTracker-\u003eSwift.WritableKeyPath\u003cswiftfixture.NonTrivialValue, swiftfixture.DestroyTracker\u003e",
+      "verdict": "refused",
+      "reason": "key-path: key path result; the value is a runtime-built class instance no binding constructs"
+    },
+    {
+      "index": 524,
+      "identity": "swiftfixture..t3xApplyS1:=Swift.KeyPath\u003cswiftfixture.AccS1, Swift.Int\u003e#false:=swiftfixture.AccS1#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "key-path: key path parameter; the value is a runtime-built class instance no binding constructs"
+    },
+    {
+      "index": 525,
+      "identity": "swiftfixture..t3xApplyS5:=Swift.KeyPath\u003cswiftfixture.AccS5, Swift.Int\u003e#false:=swiftfixture.AccS5#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "key-path: key path parameter; the value is a runtime-built class instance no binding constructs"
+    },
+    {
+      "index": 526,
+      "identity": "swiftfixture..t3xWriteS5:=Swift.WritableKeyPath\u003cswiftfixture.AccS5, Swift.Int\u003e#false:=swiftfixture.AccS5#false:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "key-path: key path parameter; the value is a runtime-built class instance no binding constructs"
+    },
+    {
+      "index": 527,
+      "identity": "swiftfixture..T3xBox",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 528,
+      "identity": "swiftfixture.T3xBox.v.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 529,
+      "identity": "swiftfixture.T3xBox.init(v: Swift.Int)",
+      "verdict": "accepted"
+    },
+    {
+      "index": 530,
+      "identity": "swiftfixture.T3xBox.",
+      "verdict": "refused",
+      "reason": "deinitializer is not callable from Go"
+    },
+    {
+      "index": 531,
+      "identity": "swiftfixture..t3xRefWritableKeyPath:=Swift.ReferenceWritableKeyPath\u003cswiftfixture.T3xBox, Swift.Int\u003e#false:=swiftfixture.T3xBox#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "key-path: reference-writable key path parameter; the class-root setter is unmeasured"
+    },
+    {
+      "index": 532,
+      "identity": "swiftfixture..t3xPartialKeyPath:=Swift.PartialKeyPath\u003cswiftfixture.AccS1\u003e#false:=swiftfixture.AccS1#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "key-path: erased key path parameter; the root and value types are not in the type"
+    },
+    {
+      "index": 533,
+      "identity": "swiftfixture..t3xAnyKeyPath:=Swift.AnyKeyPath#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "key-path: erased key path parameter; the root and value types are not in the type"
+    },
+    {
+      "index": 534,
+      "identity": "swiftfixture..t3xDependentKeyPath:=Swift.KeyPath\u003cH, H.Element\u003e#false:=H#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "generic-runtime: conformance requirement H : swiftfixture.T3xRooted; no witness table is acquired"
+    },
+    {
+      "index": 535,
+      "identity": "swiftfixture..T3xPacked",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 536,
+      "identity": "swiftfixture.T3xPacked.lo.getter",
+      "verdict": "refused",
+      "reason": "unsupported property type"
+    },
+    {
+      "index": 537,
+      "identity": "swiftfixture.T3xPacked.hi.getter",
+      "verdict": "refused",
+      "reason": "unsupported property type"
+    },
+    {
+      "index": 538,
+      "identity": "swiftfixture.T3xPacked.n.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 539,
+      "identity": "swiftfixture.T3xPacked.init(lo: Swift.Int, hi: Swift.Int, n: Swift.Int)",
+      "verdict": "accepted"
+    },
+    {
+      "index": 540,
+      "identity": "swiftfixture..t3xKeyPathPackedHi-\u003eSwift.WritableKeyPath\u003cswiftfixture.T3xPacked, Swift.Bool\u003e",
+      "verdict": "refused",
+      "reason": "key-path: key path result; the value is a runtime-built class instance no binding constructs"
+    },
+    {
+      "index": 541,
+      "identity": "swiftfixture..t3xApplyPacked:=Swift.KeyPath\u003cswiftfixture.T3xPacked, Swift.Bool\u003e#false:=swiftfixture.T3xPacked#false-\u003eSwift.Bool",
+      "verdict": "refused",
+      "reason": "key-path: key path parameter; the value is a runtime-built class instance no binding constructs"
     }
   ],
   "reason_histogram": {
+    "accessor-coroutine: coroutine accessor _read; the yield-once convention is unmeasured": 2,
     "actor-isolated: actor-isolated declaration": 1,
     "async: async signature": 1,
     "callback-block: function-type parameter; a block must be fabricated with its descriptor": 1,
     "callback-c: function-type parameter; the C convention is the tractable tier and is unmeasured": 1,
     "callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists": 2,
     "closure-return: returns a function; Go cannot invoke it and its lifetime is unstated": 1,
-    "deinitializer is not callable from Go": 10,
+    "deinitializer is not callable from Go": 12,
     "emit-into-client: body is emitted into the client; no ABI symbol exists to call": 1,
     "frozen receiver": 5,
-    "generic receiver parent": 5,
+    "generic receiver parent": 6,
     "generic-runtime: conformance requirement A : swiftfixture.T2bxOrder; no witness table is acquired": 1,
+    "generic-runtime: conformance requirement H : swiftfixture.T3xRooted; no witness table is acquired": 1,
     "generic-runtime: conformance requirement T : swiftfixture.CustomValueProtocol; no witness table is acquired": 1,
     "generic: generic signature": 3,
     "initializer is ambiguous or unsupported": 2,
-    "key-path: key path parameter; its accessors are local symbols and the value is runtime-built": 1,
-    "non-final class property dispatch is unmeasured": 1,
-    "not a function; only functions are bound": 54,
+    "key-path: erased key path parameter; the root and value types are not in the type": 2,
+    "key-path: key path parameter; the value is a runtime-built class instance no binding constructs": 5,
+    "key-path: key path result; the value is a runtime-built class instance no binding constructs": 5,
+    "key-path: reference-writable key path parameter; the class-root setter is unmeasured": 1,
+    "non-final class property dispatch is unmeasured": 2,
+    "not a function; only functions are bound": 63,
     "parameter 0 has type \"[Swift.Double : Swift.Int]\": dictionary key Swift.Double is not a measured key; Int and String are": 1,
     "parameter 0 has type \"any Swift.Error\": protocol Swift.Error is declared in module Swift, whose protocol declarations this interface does not print": 1,
     "parameter 0 has type \"any swiftfixture.T2axAssoc\": protocol swiftfixture.T2axAssoc has associated type Element; the container is the same size and nothing here derives the associated type, which needs the associated-type walk": 1,
@@ -2741,7 +3090,7 @@
     "property accessor is unresolved or unsupported": 41,
     "receiver method is ambiguous or unsupported": 2,
     "receiver parent has inheritance or conformance": 37,
-    "receiver parent is not a resilient struct": 42,
+    "receiver parent is not a resilient struct": 43,
     "result element 0 is the opaque type \"some swiftfixture.CustomValueProtocol\"; a tuple of opaque results shares one descriptor and its element placement is unmeasured": 1,
     "result type \"some Swift.Hashable\": opaque result some Swift.Hashable names protocol Swift.Hashable, which this module does not declare": 1,
     "result type \"some swiftfixture.T2axClassOnly\": opaque result some swiftfixture.T2axClassOnly is constrained to a class; its underlying type is a reference and the return convention for one is unmeasured": 1,
@@ -2756,6 +3105,10 @@
     "result type [Swift.String : Swift.Int] is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed": 2,
     "returns Void; there is no result to compare against Swift": 1,
     "static receiver property is unsupported": 7,
+    "subscript: non-final class subscript; only the dispatch thunk is exported": 1,
+    "subscript: subscript of a generic type; the nominal's metadata is a hidden argument that is not supplied": 1,
+    "subscript: subscript; its accessors are mangled and called, but no receiver is obtained": 5,
+    "subscript: variadic subscript index; the callee takes one Array, not a word per index": 1,
     "throws-unmeasured: throwing declaration; x21 is read but no error is extracted or released": 2,
     "unmeasured: unmeasured: Array of Array parameter": 1,
     "unmeasured: unmeasured: Array of String parameter": 1,
@@ -2765,8 +3118,7 @@
     "unmeasured: unmeasured: array of the nominal swiftfixture.SwiftarrayxTracker: its element stride is not part of its ABI": 2,
     "unmeasured: unmeasured: variadic of Swift.String, which Swift passes as an Array: Array of String parameter": 1,
     "unmeasured: unmeasured: variadic of Swift.UInt8, which Swift passes as an Array: Array of Swift.UInt8 parameter; the measured elements are Int, Int64, Double and Float": 1,
-    "unsupported accessor _read": 1,
-    "unsupported property type": 15,
+    "unsupported property type": 18,
     "unsupported-shape: inout parameter; the caller's storage is unmeasured": 2,
     "unsupported-shape: member of extension swiftfixture.SwiftwitnessxImpl": 2,
     "unsupported-shape: member of extension swiftfixture.SwiftwitnessyBox": 1,

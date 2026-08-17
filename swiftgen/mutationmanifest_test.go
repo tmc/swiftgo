@@ -374,6 +374,39 @@ var mutationManifest = []manifestEntry{
 		anchor: "return \"swiftfixture.ConcreteCustomValue\", nil"},
 	{name: "the opaque result's indirect-result register dropped", test: "TestT2bGeneratedOpaqueMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
 		anchor: "planT2bxOpaqueIndirect.Execute(lib.symT2bxOpaqueIndirect, 0, 0, args)"},
+	// TestT3KeyPathMutationTeeth (t3_teeth_darwin_test.go). Seven tree
+	// mutations, each planting in swiftkeypath the exact defect one T3 gate
+	// claims to catch, with runTreeMutationTeeth's own null control first.
+	{name: "the root and value mangled names transposed in the pattern", test: "TestT3KeyPathMutationTeeth", gate: "TestT3PairsExecuteAgainstTheCompiler", nullControl: "runTreeMutationTeeth",
+		anchor: "b.instantiate(valueName, rootName, root, value"},
+	{name: "the component's mutable flag dropped", test: "TestT3KeyPathMutationTeeth", gate: "TestT3PairsExecuteAgainstTheCompiler", nullControl: "runTreeMutationTeeth",
+		anchor: "component |= componentMutable"},
+	{name: "the component's byte offset halved", test: "TestT3KeyPathMutationTeeth", gate: "TestT3PairsExecuteAgainstTheCompiler", nullControl: "runTreeMutationTeeth",
+		anchor: "uint32(componentStructTag) | uint32(offset/2)"},
+	{name: "the field offset computed from the index instead of read from the metadata", test: "TestT3KeyPathMutationTeeth", gate: "TestT3PairsExecuteAgainstTheCompiler", nullControl: "runTreeMutationTeeth",
+		anchor: "offset := uintptr(index) * 8"},
+	{name: "the key path's release dropped from Close", test: "TestT3KeyPathMutationTeeth", gate: "TestT3OwnershipIsRetainRelease", nullControl: "runTreeMutationTeeth",
+		anchor: "the reference this Path owns is never given back"},
+	{name: "the value a read produced never marked initialized", test: "TestT3KeyPathMutationTeeth", gate: "TestT3OwnershipIsRetainRelease", nullControl: "runTreeMutationTeeth",
+		anchor: "mv.SetInitialized()"},
+	{name: "the struct-root check dropped, admitting a class root", test: "TestT3KeyPathMutationTeeth", gate: "TestT3Refusals", nullControl: "runTreeMutationTeeth",
+		anchor: "false && kind != swiftruntime.KindStruct"},
+
+	// TestT3SubscriptMutationTeeth (t3_teeth_darwin_test.go). The two ways
+	// a subscript call is reached through the wrong entry point.
+	{name: "the getter and setter accessor letters exchanged", test: "TestT3SubscriptMutationTeeth", gate: "TestT3SubscriptGetAndSetMatchSwift", nullControl: "runTreeMutationTeeth",
+		anchor: "Get Accessor = \"s\""},
+	{name: "the subscript's index labels read with the function rule", test: "TestT3SubscriptMutationTeeth", gate: "TestT3SubscriptSymbolsComeFromTheInterface", nullControl: "runTreeMutationTeeth",
+		anchor: "d.Params = parseParams(line[start+1 : end])"},
+
+	// TestT3InterfaceMutationTeeth (t3_teeth_darwin_test.go). The coroutine
+	// refusal, the subscript parse and the three separate key path reasons.
+	{name: "the coroutine accessors no longer refused", test: "TestT3InterfaceMutationTeeth", gate: "TestT3SubscriptsAreClassified", nullControl: "runTreeMutationTeeth",
+		anchor: "_readNeverPrinted"},
+	{name: "the subscript declaration no longer parsed", test: "TestT3InterfaceMutationTeeth", gate: "TestT3SubscriptsAreParsed", nullControl: "runTreeMutationTeeth",
+		anchor: "subscriptNeverPrinted"},
+	{name: "the three key path refusals collapsed into one", test: "TestT3InterfaceMutationTeeth", gate: "TestT3KeyPathReasonsAreSeparate", nullControl: "runTreeMutationTeeth",
+		anchor: "AnyKeyPathNeverSpelled"},
 }
 
 // untaggedTeethAllowlist names the untagged tests that reach the child

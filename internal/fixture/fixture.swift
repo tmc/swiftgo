@@ -2271,3 +2271,218 @@ public func t2bxOpaqueForeign(_ n: Int) -> some Swift.Hashable {
 public func t2bxOpaqueInlined(_ n: Int) -> some CustomValueProtocol {
     return ConcreteCustomValue(val: n &+ 1)
 }
+
+// MARK: - T3 subscripts and key paths
+//
+// The t3x prefix marks the declarations the key-path and subscript
+// measurements own.
+//
+// A subscript's accessors are not a property's. Where a property's getter ends
+// in vg and its setter in vs, a subscript's end in cig and cis, and the two
+// argument lists are not a prefix of one another: the getter takes the indices,
+// the setter takes the new value FIRST and then the indices. Calling one entry
+// as the other therefore returns a plausible integer and, in the setter's case,
+// writes one too. Every index below is weighted by a distinct power of ten so
+// that a shifted or transposed argument is a recognisable decimal.
+
+public struct T3xIndexed {
+    public var base: Int
+    public init(base: Int) { self.base = base }
+
+    // Unlabelled, one index.
+    public subscript(i: Int) -> Int {
+        get { base &+ i &* 10 }
+        set { base = newValue &- i &* 10 }
+    }
+
+    // Labelled, one index. The label is the only ABI-visible keyed axis: it
+    // moves the symbol from yS2icig to 2atS2i_tcig. Array-backed versus
+    // dictionary-backed storage is not an ABI distinction and is not one here.
+    public subscript(at i: Int) -> Int {
+        get { base &+ i &* 1000 }
+        set { base = newValue &- i &* 1000 }
+    }
+
+    // Two indices, so a transposition between them is observable.
+    public subscript(i: Int, j: Int) -> Int {
+        get { base &+ i &* 10 &+ j &* 100 }
+        set { base = newValue &- i &* 10 &- j &* 100 }
+    }
+}
+
+// The oracles. Every Go-driven subscript answer is compared against Swift's
+// own answer for the same operands, never against a Go-side constant.
+public func t3xIndexedGet(_ base: Int, _ i: Int) -> Int {
+    return T3xIndexed(base: base)[i]
+}
+
+public func t3xIndexedSet(_ base: Int, _ i: Int, _ newValue: Int) -> Int {
+    var s = T3xIndexed(base: base)
+    s[i] = newValue
+    return s.base
+}
+
+public func t3xKeyedGet(_ base: Int, _ i: Int) -> Int {
+    return T3xIndexed(base: base)[at: i]
+}
+
+public func t3xKeyedSet(_ base: Int, _ i: Int, _ newValue: Int) -> Int {
+    var s = T3xIndexed(base: base)
+    s[at: i] = newValue
+    return s.base
+}
+
+public func t3xPairGet(_ base: Int, _ i: Int, _ j: Int) -> Int {
+    return T3xIndexed(base: base)[i, j]
+}
+
+public func t3xPairSet(_ base: Int, _ i: Int, _ j: Int, _ newValue: Int) -> Int {
+    var s = T3xIndexed(base: base)
+    s[i, j] = newValue
+    return s.base
+}
+
+// T3xCoroSub's subscript has only coroutine accessors, which is the shape a
+// .swiftinterface prints as `{ _read _modify }`. swiftc still exports ordinary
+// cig and cis thunks around them, so the symbol table alone does not refuse it;
+// the interface is what declares no ordinary accessor to bind.
+public struct T3xCoroSub {
+    public var storage: Int
+    public init(storage: Int) { self.storage = storage }
+    public subscript(i: Int) -> Int {
+        _read {
+            let v = storage &+ i
+            yield v
+        }
+        _modify { yield &storage }
+    }
+}
+
+public func t3xCoroGet(_ storage: Int, _ i: Int) -> Int {
+    return T3xCoroSub(storage: storage)[i]
+}
+
+// A read-only subscript exports cig and no cis at all.
+public struct T3xReadOnlySub {
+    public var base: Int
+    public init(base: Int) { self.base = base }
+    public subscript(i: Int) -> Int { base &+ i &* 7 }
+}
+
+public func t3xReadOnlyGet(_ base: Int, _ i: Int) -> Int {
+    return T3xReadOnlySub(base: base)[i]
+}
+
+// A non-final class subscript exports only a dispatch thunk, so the direct
+// symbol a caller would mangle does not exist.
+public class T3xOpenSub {
+    public var base: Int
+    public init(base: Int) { self.base = base }
+    public subscript(i: Int) -> Int {
+        get { base &+ i &* 5 }
+        set { base = newValue &- i &* 5 }
+    }
+}
+
+// A generic nominal's subscript mangles its result as a type parameter and
+// needs the nominal's metadata to be called at all.
+public struct T3xGenSub<T> {
+    public var v: T
+    public init(v: T) { self.v = v }
+    public subscript(i: Int) -> T { v }
+}
+
+// A variadic index is one Array parameter, not N words.
+public struct T3xVariadicSub {
+    public var base: Int
+    public init(base: Int) { self.base = base }
+    public subscript(xs: Int...) -> Int { base &+ xs.count }
+}
+
+// A String index reaches a standard library type whose construction across the
+// boundary is unmeasured.
+public struct T3xStringSub {
+    public var base: Int
+    public init(base: Int) { self.base = base }
+    public subscript(k: String) -> Int { base &+ k.count }
+}
+
+// The key-path calibration oracles. Each is the compiler's own key path for a
+// property a Go-built pattern also names, so a Go-built object can be compared
+// against the compiler's word for word rather than trusted.
+public func t3xKeyPathS1a() -> WritableKeyPath<AccS1, Int> { \AccS1.a }
+
+public func t3xKeyPathS5e() -> WritableKeyPath<AccS5, Int> { \AccS5.e }
+
+public func t3xKeyPathS1Identity() -> WritableKeyPath<AccS1, AccS1> { \AccS1.self }
+
+public func t3xKeyPathTracker() -> WritableKeyPath<NonTrivialValue, DestroyTracker> {
+    \NonTrivialValue.tracker
+}
+
+// Swift's own answers for a key path applied to each root.
+public func t3xApplyS1(_ kp: KeyPath<AccS1, Int>, _ root: AccS1) -> Int { root[keyPath: kp] }
+
+public func t3xApplyS5(_ kp: KeyPath<AccS5, Int>, _ root: AccS5) -> Int { root[keyPath: kp] }
+
+public func t3xWriteS5(_ kp: WritableKeyPath<AccS5, Int>, _ root: AccS5, _ v: Int) -> Int {
+    var r = root
+    r[keyPath: kp] = v
+    return r.e
+}
+
+// T3xBox is a class root, so its key path is a ReferenceWritableKeyPath and its
+// component is a class-offset one rather than a struct-offset one.
+public final class T3xBox {
+    public var v: Int
+    public init(v: Int) { self.v = v }
+}
+
+public func t3xRefWritableKeyPath(_ kp: ReferenceWritableKeyPath<T3xBox, Int>, _ b: T3xBox) -> Int {
+    return b[keyPath: kp]
+}
+
+// The erased key paths. Neither carries its root or value type in its own type,
+// so nothing in the signature says what a caller would have to build.
+public func t3xPartialKeyPath(_ kp: PartialKeyPath<AccS1>, _ root: AccS1) -> Int {
+    return root[keyPath: kp] as? Int ?? 0
+}
+
+public func t3xAnyKeyPath(_ kp: AnyKeyPath) -> Int { return kp.hashValue }
+
+// A key path whose Value is a dependent member. Deriving it needs the
+// associated-type walk, which is not built.
+public protocol T3xRooted {
+    associatedtype Element
+}
+
+public func t3xDependentKeyPath<H: T3xRooted>(_ kp: KeyPath<H, H.Element>, _ h: H) -> Int {
+    _ = h[keyPath: kp]
+    return 0
+}
+
+// T3xPacked is the third key-path root, and the one whose stored properties are
+// not at the field index times eight: two Bools and an Int lay out at 0, 1 and
+// 8. A key path builder that computed the offset from the index instead of
+// reading the root's field-offset vector is right about every root whose fields
+// are all words and wrong here, silently.
+public struct T3xPacked {
+    public var lo: Bool
+    public var hi: Bool
+    public var n: Int
+    // The initializer takes Ints rather than Bools so that the generated
+    // differential, which samples every receiver initializer with integer
+    // literals, can build one. The properties stay Bool: what this type is
+    // here for is the byte offset, not the initializer's spelling.
+    public init(lo: Int, hi: Int, n: Int) {
+        self.lo = lo != 0
+        self.hi = hi != 0
+        self.n = n
+    }
+}
+
+public func t3xKeyPathPackedHi() -> WritableKeyPath<T3xPacked, Bool> { \T3xPacked.hi }
+
+public func t3xApplyPacked(_ kp: KeyPath<T3xPacked, Swift.Bool>, _ root: T3xPacked) -> Bool {
+    return root[keyPath: kp]
+}

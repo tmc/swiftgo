@@ -654,6 +654,12 @@ func receiverRefusal(d *swiftinterface.Decl) string {
 	if d.Kind == swiftinterface.KindDeinit {
 		return "deinitializer is not callable from Go"
 	}
+	if d.Kind == swiftinterface.KindSubscript {
+		// The classifier has already answered, from the interface's own
+		// accessor lines and from the enclosing type's shape. Composing a
+		// second spelling here is the #62 shape.
+		return verdictReason(d)
+	}
 	if d.Kind == swiftinterface.KindVar {
 		if d.IsStatic {
 			return "static receiver property is unsupported"
@@ -666,7 +672,12 @@ func receiverRefusal(d *swiftinterface.Decl) string {
 		}
 		for _, a := range d.Accessors {
 			if a == "_read" || a == "_modify" || a == "unsafeAddress" || a == "unsafeMutableAddress" {
-				return "unsupported accessor " + a
+				// One fact, one string. swiftinterface has already
+				// answered this from the interface's own accessor
+				// lines, and composing a second spelling here was
+				// a fourth site for the two to drift apart. See
+				// the #62 note in the T3 record.
+				return verdictReason(d)
 			}
 		}
 		return "property accessor is unresolved or unsupported"
@@ -1206,6 +1217,27 @@ func (g *Generator) receiverBindings() []ReceiverBinding {
 	return out
 }
 
+// accessorIdentity renders the accessors a property or subscript declares, in
+// the order the interface printed them. A declaration with no accessor block is
+// a stored one, which exports a getter.
+func accessorIdentity(d *swiftinterface.Decl) string {
+	if len(d.Accessors) == 0 {
+		return "getter"
+	}
+	parts := make([]string, len(d.Accessors))
+	for i, a := range d.Accessors {
+		switch a {
+		case "get":
+			parts[i] = "getter"
+		case "set":
+			parts[i] = "setter"
+		default:
+			parts[i] = a
+		}
+	}
+	return strings.Join(parts, ",")
+}
+
 func declIdentity(d *swiftinterface.Decl) string {
 	prefix := d.Module + "." + d.ParentType + "."
 	if d.Scope == swiftinterface.ScopeExtension {
@@ -1228,21 +1260,26 @@ func declIdentity(d *swiftinterface.Decl) string {
 		}
 		return prefix + "init(" + strings.Join(parts, ", ") + ")"
 	case swiftinterface.KindVar:
-		accessor := "getter"
-		if len(d.Accessors) > 0 {
-			parts := make([]string, len(d.Accessors))
-			for i, a := range d.Accessors {
-				if a == "get" {
-					parts[i] = "getter"
-				} else if a == "set" {
-					parts[i] = "setter"
-				} else {
-					parts[i] = a
-				}
+		return prefix + d.Name + "." + accessorIdentity(d)
+	case swiftinterface.KindSubscript:
+		// A subscript has no name, so its identity is everything that
+		// distinguishes one from another in the same type: the argument
+		// labels, the index types and the value type. Two subscripts of
+		// one type differing only in a label are two declarations and
+		// two symbols, and the ledger must count them separately.
+		parts := make([]string, len(d.Params))
+		for i, p := range d.Params {
+			label := p.Label
+			if label == "" {
+				label = "_"
 			}
-			accessor = strings.Join(parts, ",")
+			parts[i] = label + ": " + p.Type
 		}
-		return prefix + d.Name + "." + accessor
+		value := ""
+		if len(d.Results) > 0 {
+			value = d.Results[0]
+		}
+		return prefix + "subscript(" + strings.Join(parts, ", ") + ")->" + value + "." + accessorIdentity(d)
 	}
 	var b strings.Builder
 	fmt.Fprintf(&b, "%s%s", prefix, d.Name)
