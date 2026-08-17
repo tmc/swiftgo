@@ -189,15 +189,52 @@ then `11AIDelegates`, then the `E` marker — after the extended type. The ODI
 form has **no extension marker at all**: it mangles exactly as though the member
 were declared inline in CoreAIRuntime.
 
-`[INFERRED]` So `@_originallyDefinedIn` does not swap a module string, it
-*removes the extension-context component*. The natural implementation —
-substitute the original module into the extension marker — emits
+**This next paragraph was wrong and is corrected below. It is left standing
+because it was published to `8737DC77` and adopted there.** An earlier revision
+concluded: "`@_originallyDefinedIn` does not swap a module string, it *removes*
+the extension-context component," and that an implementation substituting the
+original module into the marker emits a form that does not exist.
 
-    _$s13CoreAIRuntime7AIModelV0A13CoreAIRuntimeE12loadFunction...
+`[PROVED]` That is true of CoreAI and **false as a general rule** — it describes
+one of two cases. Reproduced locally on DEV (Swift 6.3.3), all four shapes from
+one compiled fixture, read with `nm -gU`:
 
-which does not exist and resolves to `0x0`. The override is a property of **the
-block**, not of the (file, extended type) pair; resolving it by either gets one
-half of `AIModel` wrong in one direction and the other half wrong in the other.
+    ext of local type, no ODI      _$s4vfix5VHostV5vSameSiyF
+                                     -> no marker
+    ext of local type, ODI VMoved  _$s4vfix5VHostV6VMovedE11vMovedLocalSiyF
+                                     -> MARKER KEPT, holding the ODI module
+    ext of Foundation.UUID, no ODI _$s10Foundation4UUIDV4vfixE13vForeignPlainSiyF
+                                     -> marker holds the extending module
+    ext of Foundation.UUID,        _$s10Foundation4UUIDV13vForeignMovedSiyF
+        ODI Foundation               -> MARKER REMOVED
+
+`[INFERRED]` **The actual rule:** an extension member carries an
+extension-context component *iff the extension's mangling module differs from
+the extended type's module*. `@_originallyDefinedIn` changes the extension's
+mangling module; the component's presence follows from the comparison. It
+neither always removes nor always substitutes.
+
+CoreAI vanishes the component only because CoreAIDelegates extends
+`CoreAIRuntime::AIModel` and retargets to CoreAIRuntime — *the extended type's
+own module* — so the two coincide. Generalizing from that single instance was
+the error.
+
+`[PROVED]` The cost of the error, measured against the SDK's largest instance.
+SwiftUICore extends its own types and retargets to SwiftUI, so the modules
+differ and the marker is kept:
+
+    SwiftUICore.tbd own document: 67,592 symbols
+    extension-context markers by module: {'SwiftUI': 26830}
+
+A binder implementing "ODI removes the marker" would be correct for CoreAI's
+handful and emit a non-existent symbol for **26,830** SwiftUICore entry points.
+The rule that was supposed to prevent a silent `0x0` would have caused one, at
+four orders of magnitude greater scale than the case it was drawn from.
+
+`[PROVED]` What survives unchanged: the override is a property of **the block**,
+not of the (file, extended type) pair. `CoreAIDelegates` has four `AIModel`
+blocks and only one carries the attribute, so resolving by file or by extended
+type gets one half wrong in each direction.
 
 `[PROVED]` A consequence for gate design, raised by `8737DC77`: an assertion of
 the form "the mangling module is not taken from the parsed file" **passes on the
@@ -206,6 +243,41 @@ type. That assertion alone is therefore not a gate for this defect. The
 falsifiable form is: two declarations on the same extended type in the same file
 must emit *different mangling shapes*. E1 carries this as its own tooth, plus a
 second for the retarget-instead-of-remove mutant.
+
+### Three corrections from the E1 survey
+
+`[PROVED]` **The 6.3.3 spelling hypothesis was confirmed, and it is the reverse
+of the one recorded.** §2 above guessed "if 6.3.3 prints these subjects
+unqualified." It does not — it prints them qualified **with a dot**:
+`extension swiftfixture.E1xHost`, `extension Foundation.UUID`. The 27.0 SDK
+ships `Module::Type`. `swiftinterface/swiftinterface.go:1183` tests for `::`
+only, so on 6.3.3 every extension is misread as unqualified with the module
+glued onto the nominal. The parser must accept **both** spellings for one
+declaration.
+
+`[INFERRED]` This is the leading candidate for the open `T1cxBox` difference in
+§4: `fixture.swift:1830` declares `extension T1cxBox: T1cxTag`, which 6.3.3
+prints dotted, and provenance then dies at `swiftinterface.go:856`. Not yet run
+to red/green — one command, and E1 should do it first.
+
+`[PROVED]` A compiled fixture **cannot** produce the `::` spelling: both
+`extension E1xHost` and `extension swiftfixture.E1xHost` print back dotted, so
+the source spelling is not preserved. Covering `::` needs a hand-written
+interface fixture in the style of `swiftinterface/t3_subscript_test.go:20`.
+Both spellings must be tested; only one is reachable through `fixture.swift`.
+
+`[PROVED]` **`@_originallyDefinedIn` requires an explicit `@available` for the
+same platform** — `swiftc` refuses otherwise. So the minimum written attribute
+run is **two** lines, never one. The "1 → 39 blocks" bucket recorded above
+therefore counts ODI lines only; a parser's run is ODI-count plus one. This
+strengthens the existing requirement rather than changing it: consume until the
+first non-attribute line.
+
+`[PROVED]` A second, independent reason every CoreAI extension would stay
+refused: `ResolveExtensionProvenance` requires the target be a public **final
+class** (`swiftinterface.go:885`). `AIModel` is a struct (`7AIModelV`), as are
+the fixture's `E1xHost` and `Foundation.UUID`. Fixing qualification alone
+changes nothing until this widens.
 
 ### The shipped symbol set is a third axis, and the interface cannot see it
 
@@ -424,6 +496,13 @@ the other.
    here. The A1 rule it was used to justify survives on other grounds, restated
    in §2; the replacement hazard, async accessors carrying no textual marker, is
    strictly worse than the one withdrawn.
+
+3. The `@_originallyDefinedIn` mangling rule, in §2: **"the override removes the
+   extension-context component" → "the component is present iff the extension's
+   mangling module differs from the extended type's module"**. Committed in
+   `971f57f` and published to `8737DC77`, who adopted it. The old rule described
+   one of two cases; it is correct for CoreAI and wrong for SwiftUICore's 26,830
+   retargeted symbols. Both cases now have dlsym/nm witnesses.
 
 No checked-in test expectation changes. Both release commands are unaffected —
 this document is a record and touches no code.
