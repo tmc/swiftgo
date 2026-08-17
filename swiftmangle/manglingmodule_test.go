@@ -256,7 +256,7 @@ func TestRetargetedNominalWordSubstitution(t *testing.T) {
 		{"type metadata", func() (string, error) { return MangleMetadataSymbol("MMoved", "MMovedStruct", Struct) }, "$s6MMoved0A6StructVN"},
 		{"metadata accessor", func() (string, error) { return MangleMetadataAccessor("MMoved", "MMovedStruct", Struct) }, "$s6MMoved0A6StructVMa"},
 		{"initializer", func() (string, error) {
-			return MangleInitializer("MMoved", "MMovedStruct", Struct, []string{"v"}, []string{"Swift.Int"})
+			return MangleInitializer(Init{Module: "MMoved", Nominal: "MMovedStruct", NominalKind: Struct, Labels: []string{"v"}, Params: []string{"Swift.Int"}})
 		}, "$s6MMoved0A6StructV1vACSi_tcfC"},
 		{"property getter", func() (string, error) {
 			return MangleAccessor(Property{Module: "MMoved", Nominal: "MMovedStruct", NominalKind: Struct, Name: "v", Type: "Swift.Int"}, Get)

@@ -103,7 +103,7 @@ func encodeNominal(module, typeName string, kind Nominal) (string, error) {
 		}
 	}
 	s := newSymbol(nil)
-	if err := s.appendNominalDecl(module, typeName, kind, "ty:"+module+"."+typeName); err != nil {
+	if err := s.appendNominalDecl(stype{module: module, name: typeName}, kind, "ty:"+module+"."+typeName); err != nil {
 		return "", err
 	}
 	return s.body(), nil

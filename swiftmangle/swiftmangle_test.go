@@ -73,7 +73,7 @@ func TestMangleInitializer(t *testing.T) {
 			[]string{"Swift.Int", "Swift.Int", "Swift.Int", "Swift.Int", "Swift.Int"},
 			"$s12swiftfixture5AccS5V1a1b1c1d1eACSi_S4itcfC"},
 	} {
-		got, err := MangleInitializer("swiftfixture", tt.nominal, Struct, tt.labels, tt.params)
+		got, err := MangleInitializer(Init{Module: "swiftfixture", Nominal: tt.nominal, NominalKind: Struct, Labels: tt.labels, Params: tt.params})
 		if err != nil {
 			t.Fatal(err)
 		}

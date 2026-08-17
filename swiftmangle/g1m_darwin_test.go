@@ -193,8 +193,8 @@ func TestG1mInitializerAgainstCompiler(t *testing.T) {
 	lib := buildG1mFixture(t)
 	exported := exportedSymbolSet(t, lib)
 	const want = "$s12swiftfixture9G1mHolderV4baseACSi_tcfC"
-	got, err := MangleInitializer("swiftfixture", "G1mHolder", Struct,
-		[]string{"base"}, []string{"Swift.Int"})
+	got, err := MangleInitializer(Init{Module: "swiftfixture", Nominal: "G1mHolder", NominalKind: Struct,
+		Labels: []string{"base"}, Params: []string{"Swift.Int"}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -261,8 +261,15 @@ func TestG1mRefusesUnmeasuredGrammar(t *testing.T) {
 			Params: []string{"any Swift.Error"}}, "unsupported type", ""},
 		{"implicitly unwrapped optional", Func{Module: "m", Name: "f",
 			Params: []string{"Swift.Int!"}}, "unsupported type", ""},
+		// Was a refusal before the word-substitution slice, which needed
+		// the labelled tuple for CoreAIRuntime's
+		// tensorShapeAndType(atInout:) result. Measured: swiftc emits
+		// $s1m1fyySi1a_Si1bt_tF for
+		// public func f(_ g: (a: Swift.Int, b: Swift.Int)) {}. The
+		// trailing _t is the lone tuple parameter's own wrapping, which
+		// the same measurement pinned.
 		{"labelled tuple element", Func{Module: "m", Name: "f",
-			Params: []string{"(a: Swift.Int, b: Swift.Int)"}}, "labelled tuple element", ""},
+			Params: []string{"(a: Swift.Int, b: Swift.Int)"}}, "", "$s1m1fyySi1a_Si1bt_tF"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

@@ -342,6 +342,15 @@ func (s *symbol) appendSignature(result string, params, labels []string) error {
 	} else if err := s.appendTypeSpelling(result); err != nil {
 		return fmt.Errorf("result: %w", err)
 	}
+	return s.appendParams(params, labels)
+}
+
+// appendParams writes the argument list of a function or an initializer.
+//
+// A parameter list of two or more separates its first element from the rest
+// with a single underscore and closes with t; the underscore does not repeat
+// per element. threeInts measures as S2i_S2it, not S2i_Si_Sit.
+func (s *symbol) appendParams(params, labels []string) error {
 	if len(params) == 0 {
 		// No parameters is the empty tuple in argument position.
 		s.raw("y")
@@ -375,8 +384,14 @@ func (s *symbol) appendSignature(result string, params, labels []string) error {
 		// measures as yS2i, while oneLabelOnly(value:) is 5valueS2i_t.
 		// A variadic parameter is a one-element tuple whatever its label
 		// is, because the marker it carries is a tuple element's:
-		// variadicInts(_:) measures as yS2id_t.
-		if !labelsAllWildcard(labels) || variadic {
+		// variadicInts(_:) measures as yS2id_t. So is a parameter that is
+		// itself a tuple, whatever its label: measured, one declaration
+		// per row,
+		//
+		//	m2.g(_ x: Int)             $s2m21gyySiF
+		//	m2.h(_ t: (Int, Int))      $s2m21hyySi_Sit_tF
+		//	m2.k(_ t: (a: Int, b: Int) $s2m21kyySi1a_Si1bt_tF
+		if !labelsAllWildcard(labels) || variadic || tupleSpelling(params[0]) {
 			s.raw("_t")
 		}
 		return nil
@@ -385,54 +400,104 @@ func (s *symbol) appendSignature(result string, params, labels []string) error {
 	return nil
 }
 
+// An Init is an initializer declaration to be mangled. Structs and classes
+// only: enum payload construction has a different ownership and calling
+// convention and is not mangled here.
+type Init struct {
+	// Module is the module the declaration mangles in; see [Func.Module].
+	Module string
+	// Nominal is the type being initialized, written "Outer.Inner" when it
+	// is nested. TypeKinds must give the kind of each enclosing type.
+	Nominal     string
+	NominalKind Nominal
+	// Labels are the argument labels, parallel to Params. An empty string
+	// is the "_" wildcard label.
+	Labels []string
+	// Params are the parameter types, spelled as the interface spells them.
+	Params []string
+	// TypeKinds gives the nominal kind of every type of Module's own that
+	// Nominal's enclosing context or Params names; see [Func.TypeKinds].
+	TypeKinds map[string]Nominal
+}
+
 // MangleInitializer returns the allocating entry point for a resilient
 // struct initializer. The initializer's result is the nominal value in an
 // indirect result buffer, so its suffix is distinct from an ordinary method.
-// This deliberately supports structs only: class allocation and enum payload
-// construction have different ownership and calling conventions.
-func MangleInitializer(module, nominal string, kind Nominal, labels, params []string) (string, error) {
-	if kind != Struct && kind != Class {
-		return "", fmt.Errorf("mangle initializer %s.%s: unsupported nominal kind %q", module, nominal, string(kind))
+func MangleInitializer(in Init) (string, error) {
+	if in.NominalKind != Struct && in.NominalKind != Class {
+		return "", fmt.Errorf("mangle initializer %s.%s: unsupported nominal kind %q", in.Module, in.Nominal, string(in.NominalKind))
 	}
-	if module == "" || nominal == "" {
+	if in.Module == "" || in.Nominal == "" {
 		return "", fmt.Errorf("mangle initializer: missing module or nominal type")
 	}
-	if len(labels) != len(params) {
-		return "", fmt.Errorf("mangle initializer %s.%s: %d labels for %d parameters", module, nominal, len(labels), len(params))
+	if len(in.Labels) != len(in.Params) {
+		return "", fmt.Errorf("mangle initializer %s.%s: %d labels for %d parameters", in.Module, in.Nominal, len(in.Labels), len(in.Params))
 	}
-	s := newSymbol(nil)
-	key := "ty:" + module + "." + nominal
-	if err := s.appendNominalDecl(module, nominal, kind, key); err != nil {
-		return "", fmt.Errorf("mangle initializer %s.%s: %w", module, nominal, err)
+	s := newSymbol(in.TypeKinds)
+	t, err := nominalType(in.Module, in.Nominal)
+	if err != nil {
+		return "", fmt.Errorf("mangle initializer %s.%s: %w", in.Module, in.Nominal, err)
 	}
-	if err := s.appendLabels(params, labels); err != nil {
-		return "", fmt.Errorf("mangle initializer %s.%s: %w", module, nominal, err)
+	key := "ty:" + t.String()
+	if err := s.appendNominalDecl(t, in.NominalKind, key); err != nil {
+		return "", fmt.Errorf("mangle initializer %s.%s: %w", in.Module, in.Nominal, err)
+	}
+	if err := s.appendLabels(in.Params, in.Labels); err != nil {
+		return "", fmt.Errorf("mangle initializer %s.%s: %w", in.Module, in.Nominal, err)
 	}
 	// The initializer's result is the nominal itself, which the receiver
 	// context already gave an entity index, so it is a back-reference.
-	if err := s.appendType(stype{module: module, name: nominal}); err != nil {
-		return "", fmt.Errorf("mangle initializer %s.%s: result: %w", module, nominal, err)
+	if err := s.appendType(t); err != nil {
+		return "", fmt.Errorf("mangle initializer %s.%s: result: %w", in.Module, in.Nominal, err)
 	}
-	if len(params) == 0 {
-		s.raw("y")
-	} else {
-		for i, p := range params {
-			if err := s.appendTypeSpelling(p); err != nil {
-				return "", fmt.Errorf("mangle initializer %s.%s: parameter %q: %w", module, nominal, p, err)
-			}
-			if i == 0 && len(params) > 1 {
-				s.raw("_")
-			}
-		}
-		if len(params) == 1 {
-			if !labelsAllWildcard(labels) {
-				s.raw("_t")
-			}
-		} else {
-			s.raw("t")
-		}
+	if err := s.appendParams(in.Params, in.Labels); err != nil {
+		return "", fmt.Errorf("mangle initializer %s.%s: %w", in.Module, in.Nominal, err)
 	}
 	s.raw("cfC")
+	return s.build(), nil
+}
+
+// MangleEnumCase returns the enum case descriptor symbol for a case that
+// carries no payload. The descriptor is what a resilient enum exports for the
+// case; a fragile build emits none, so the fixture behind the measurement is
+// built with -enable-library-evolution.
+//
+// The case's entity is its constructor, the function (Enum.Type) -> Enum, so
+// the symbol carries a whole function signature in which both types are
+// back-references to the enum declaration written a moment earlier. Measured,
+// one declaration per row:
+//
+//	nfx.OS.iOS                     $s3nfx2OSO01iB0yA2CmFWC
+//	nfx.NDArray.ScalarType.f32     $s3nfx7NDArrayV10ScalarTypeO3f32yA2EmFWC
+//
+// Only a top-level enum is mangled here: a nested one needs its enclosing
+// declarations and their kinds, which this signature does not carry.
+func MangleEnumCase(module, enumName, caseName string) (string, error) {
+	if module == "" || enumName == "" || caseName == "" {
+		return "", fmt.Errorf("mangle enum case: missing module, enum or case name")
+	}
+	if strings.Contains(enumName, ".") {
+		return "", fmt.Errorf("mangle enum case %s.%s.%s: a nested enum is not mangled here", module, enumName, caseName)
+	}
+	s := newSymbol(nil)
+	t := stype{module: module, name: enumName}
+	key := "ty:" + t.String()
+	if err := s.appendNominalDecl(t, Enum, key); err != nil {
+		return "", fmt.Errorf("mangle enum case %s.%s.%s: %w", module, enumName, caseName, err)
+	}
+	if err := s.appendIdentifier(caseName); err != nil {
+		return "", fmt.Errorf("mangle enum case %s.%s.%s: %w", module, enumName, caseName, err)
+	}
+	// The constructor's one parameter is unlabelled, its result is the
+	// enum, and its parameter is the enum's metatype.
+	s.raw("y")
+	if err := s.appendType(t); err != nil {
+		return "", fmt.Errorf("mangle enum case %s.%s.%s: result: %w", module, enumName, caseName, err)
+	}
+	if err := s.appendType(t); err != nil {
+		return "", fmt.Errorf("mangle enum case %s.%s.%s: metatype: %w", module, enumName, caseName, err)
+	}
+	s.raw("mFWC")
 	return s.build(), nil
 }
 
@@ -500,6 +565,14 @@ func EncodeType(spelling string) (string, error) {
 	// guessing struct is what made the previous mangler emit symbols for
 	// classes that do not exist.
 	return "", fmt.Errorf("type %q needs a nominal kind", spelling)
+}
+
+// tupleSpelling reports whether a parameter spelling names a tuple. An
+// unparseable spelling is not one: the type encoder refuses it with its own
+// message, which is more use than this function's boolean.
+func tupleSpelling(param string) bool {
+	t, err := parseType(param)
+	return err == nil && t.name == "" && len(t.fn) == 0 && len(t.elems) > 0
 }
 
 // labelsAllWildcard reports whether every argument label is the wildcard. A

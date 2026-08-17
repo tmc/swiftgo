@@ -119,7 +119,7 @@ func mangleSubscriptBase(s Subscript) (string, error) {
 
 	sym := newSymbol(nil)
 	key := "ty:" + s.Module + "." + s.Nominal
-	if err := sym.appendNominalDecl(s.Module, s.Nominal, s.NominalKind, key); err != nil {
+	if err := sym.appendNominalDecl(stype{module: s.Module, name: s.Nominal}, s.NominalKind, key); err != nil {
 		return "", fmt.Errorf("mangle subscript %s.%s: %w", s.Module, s.Nominal, err)
 	}
 	labels := s.Labels

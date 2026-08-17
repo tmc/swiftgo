@@ -1507,7 +1507,10 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 	if initModule == "" {
 		return ReceiverBinding{}, nil, false
 	}
-	initializer, err := swiftmangle.MangleInitializer(initModule, typeName, gr.kind, initLabels, swiftParamTypes(init.Params))
+	initializer, err := swiftmangle.MangleInitializer(swiftmangle.Init{
+		Module: initModule, Nominal: typeName, NominalKind: gr.kind,
+		Labels: initLabels, Params: swiftParamTypes(init.Params),
+	})
 	if err != nil || g.Probe(initializer) != nil {
 		return ReceiverBinding{}, nil, false
 	}
@@ -1822,7 +1825,10 @@ func (g *Generator) buildReceiver(init declView, props []declView) (ReceiverBind
 	if e != nil || g.Probe(meta) != nil {
 		return ReceiverBinding{}, false
 	}
-	sym, e := swiftmangle.MangleInitializer(initModule, init.decl.ParentType, kind, labels, swiftParamTypes(init.decl.Params))
+	sym, e := swiftmangle.MangleInitializer(swiftmangle.Init{
+		Module: initModule, Nominal: init.decl.ParentType, NominalKind: kind,
+		Labels: labels, Params: swiftParamTypes(init.decl.Params),
+	})
 	if e != nil || g.Probe(sym) != nil {
 		return ReceiverBinding{}, false
 	}

@@ -392,9 +392,22 @@ func isUpper(c byte) bool { return c >= 'A' && c <= 'Z' }
 // generic, its arguments.
 type stype struct {
 	module string
-	name   string
-	args   []stype
-	elems  []stype
+	// nest holds the names of the types this one is nested in, outermost
+	// first. CoreAIRuntime.NDArray.RawView has module CoreAIRuntime, nest
+	// ["NDArray"] and name RawView. A nested type's mangled context is the
+	// enclosing declaration, not the module, so the enclosing type takes an
+	// entity index of its own and a second mention of it is a
+	// back-reference: measured, NDArray.RawView.init(unownedView:) writes
+	// AeC07UnownedE0V, where e names the RawView entity and C the NDArray
+	// one.
+	nest  []string
+	name  string
+	args  []stype
+	elems []stype
+	// elemLabels are the tuple element labels, parallel to elems, or nil
+	// when no element is labelled. A label is written after its element's
+	// type, not before it: measured, () -> (a: Int, b: Int) is Si1a_Si1bt.
+	elemLabels []string
 	// fn holds a function type: fn[0] is the result and the rest are the
 	// parameters. Two thick forms are encodable, the nonescaping one and
 	// the escaping one; see [symbol.appendFunctionType].
@@ -402,6 +415,14 @@ type stype struct {
 	// escaping marks the escaping thick form, which the spelling writes
 	// "@escaping (A) -> B" and the encoding writes c rather than XE.
 	escaping bool
+	// throws marks a throwing function type. The marker precedes the form
+	// letter. Measured on cfx.Model, one declaration per row:
+	//
+	//	(Ctx) throws -> KB?              ...VKXE
+	//	@escaping (Ctx) throws -> KB?    ...VKc
+	//	((Ctx) throws -> KB?)?           ...VKcSg
+	//	@escaping (Ctx) -> KB?           ...Vc
+	throws bool
 	// existential marks a value of protocol type, which the spelling
 	// writes "any Module.P". module and name are the protocol's; the
 	// encoding is the protocol declaration followed by _p.
@@ -417,18 +438,28 @@ func (t stype) String() string {
 		for _, p := range t.fn[1:] {
 			parts = append(parts, p.String())
 		}
-		return "(" + strings.Join(parts, ",") + ")->" + t.fn[0].String()
+		s := "(" + strings.Join(parts, ",") + ")"
+		if t.throws {
+			s += " throws"
+		}
+		return s + "->" + t.fn[0].String()
 	}
 	if t.name == "" {
 		parts := make([]string, len(t.elems))
 		for i, e := range t.elems {
 			parts[i] = e.String()
+			if i < len(t.elemLabels) && t.elemLabels[i] != "" {
+				parts[i] = t.elemLabels[i] + ":" + parts[i]
+			}
 		}
 		return "(" + strings.Join(parts, ",") + ")"
 	}
 	base := t.name
+	if len(t.nest) > 0 {
+		base = strings.Join(t.nest, ".") + "." + base
+	}
 	if t.module != "" {
-		base = t.module + "." + t.name
+		base = t.module + "." + base
 	}
 	if len(t.args) == 0 {
 		return base
@@ -438,6 +469,26 @@ func (t stype) String() string {
 		parts[i] = a.String()
 	}
 	return base + "<" + strings.Join(parts, ",") + ">"
+}
+
+// parent returns the type this one is nested in, and whether there is one.
+func (t stype) parent() (stype, bool) {
+	if len(t.nest) == 0 {
+		return stype{}, false
+	}
+	return stype{module: t.module, nest: t.nest[:len(t.nest)-1], name: t.nest[len(t.nest)-1]}, true
+}
+
+// nominalType parses a receiver spelling, which may name a nested type as
+// "Outer.Inner", into the type it denotes in module.
+func nominalType(module, nominal string) (stype, error) {
+	parts := strings.Split(nominal, ".")
+	for _, p := range parts {
+		if !plainIdentifier(p) {
+			return stype{}, fmt.Errorf("nominal type %q", nominal)
+		}
+	}
+	return stype{module: module, nest: parts[:len(parts)-1], name: parts[len(parts)-1]}, nil
 }
 
 // simdWidths are the SIMD vector types whose mangling a compiled fixture
@@ -493,6 +544,10 @@ func parseFunctionType(s string) (stype, error) {
 	}
 	i := strings.Index(s, "->")
 	params, result := strings.TrimSpace(s[:i]), strings.TrimSpace(s[i+2:])
+	throws := false
+	if rest, ok := strings.CutSuffix(params, "throws"); ok {
+		throws, params = true, strings.TrimSpace(rest)
+	}
 	if !strings.HasPrefix(params, "(") || !strings.HasSuffix(params, ")") {
 		return stype{}, fmt.Errorf("function type %q", s)
 	}
@@ -525,7 +580,57 @@ func parseFunctionType(s string) (stype, error) {
 	if len(fn) == 1 && !escaping {
 		return stype{}, fmt.Errorf("function type %q takes no parameter; only the escaping form of that is measured", s)
 	}
-	return stype{fn: fn, escaping: escaping}, nil
+	return stype{fn: fn, escaping: escaping, throws: throws}, nil
+}
+
+// topLevelArrow returns the index of the function arrow at bracket depth zero,
+// or -1. An arrow inside brackets belongs to a nested spelling: the arrow of
+// "((A) throws -> B)?" is the optional's wrapped type, not this type's own.
+func topLevelArrow(s string) int {
+	depth := 0
+	for i := 0; i < len(s); i++ {
+		switch s[i] {
+		case '(', '<', '[':
+			depth++
+		case ')', '>', ']':
+			depth--
+		case '-':
+			if depth == 0 && i+1 < len(s) && s[i+1] == '>' {
+				return i
+			}
+		}
+	}
+	return -1
+}
+
+// cutLabel splits a tuple element spelling "label: Type" at a colon that is at
+// bracket depth zero and preceded by a plain identifier. A dictionary's colon
+// is inside brackets and a qualified name has none, so neither is cut here.
+func cutLabel(s string) (label, rest string, ok bool) {
+	depth := 0
+	for i := 0; i < len(s); i++ {
+		switch s[i] {
+		case '-':
+			if i+1 < len(s) && s[i+1] == '>' {
+				i++
+			}
+		case '(', '<', '[':
+			depth++
+		case ')', '>', ']':
+			depth--
+		case ':':
+			if depth != 0 {
+				continue
+			}
+			label = strings.TrimSpace(s[:i])
+			rest = strings.TrimSpace(s[i+1:])
+			if !plainIdentifier(label) || rest == "" {
+				return "", "", false
+			}
+			return label, rest, true
+		}
+	}
+	return "", "", false
 }
 
 // parseType parses a type spelling as a .swiftinterface writes it. Sugar is
@@ -536,7 +641,7 @@ func parseType(spelling string) (stype, error) {
 	if s == "" {
 		return stype{}, fmt.Errorf("empty type")
 	}
-	if strings.Contains(s, "->") {
+	if topLevelArrow(s) >= 0 {
 		return parseFunctionType(s)
 	}
 	if strings.HasPrefix(s, "@escaping ") {
@@ -559,6 +664,14 @@ func parseType(spelling string) (stype, error) {
 		if err != nil {
 			return stype{}, err
 		}
+		if len(inner.fn) > 0 {
+			// An optional function type is escaping whether or not
+			// the spelling says so: a value of it outlives the
+			// call. Measured, c(f: ((Ctx) throws -> KB?)?) is
+			// $s3cfx5ModelV1c1fSiAA13KernelBindingVSgAA0C17ResolutionContextVKcSg_tKF,
+			// KcSg and not KXESg.
+			inner.escaping = true
+		}
 		return stype{module: "Swift", name: "Optional", args: []stype{inner}}, nil
 	}
 	if strings.HasPrefix(s, "(") && strings.HasSuffix(s, ")") {
@@ -566,13 +679,22 @@ func parseType(spelling string) (stype, error) {
 		if err != nil {
 			return stype{}, err
 		}
-		if len(parts) < 2 {
+		if len(parts) == 1 {
+			// A parenthesised function type, which is how an
+			// optional one is spelled. A single parenthesised
+			// element of any other shape is not a tuple in Swift
+			// and has no measured encoding.
+			if topLevelArrow(parts[0]) >= 0 {
+				return parseType(parts[0])
+			}
 			return stype{}, fmt.Errorf("parenthesised type %q", spelling)
 		}
 		elems := make([]stype, len(parts))
+		labels := make([]string, len(parts))
+		labelled := false
 		for i, p := range parts {
-			if strings.Contains(p, ":") {
-				return stype{}, fmt.Errorf("labelled tuple element %q", p)
+			if label, rest, ok := cutLabel(p); ok {
+				labels[i], p, labelled = label, rest, true
 			}
 			e, err := parseType(p)
 			if err != nil {
@@ -580,7 +702,10 @@ func parseType(spelling string) (stype, error) {
 			}
 			elems[i] = e
 		}
-		return stype{elems: elems}, nil
+		if !labelled {
+			labels = nil
+		}
+		return stype{elems: elems, elemLabels: labels}, nil
 	}
 	if strings.HasPrefix(s, "[") && strings.HasSuffix(s, "]") {
 		parts, err := splitTop(s[1:len(s)-1], ':')
@@ -632,11 +757,15 @@ func parseType(spelling string) (stype, error) {
 		return base, nil
 	}
 
-	module, name := "", s
-	if i := strings.LastIndex(s, "."); i != -1 {
-		module, name = s[:i], s[i+1:]
+	parts := strings.Split(s, ".")
+	module, nest, name := "", parts[:len(parts)-1], parts[len(parts)-1]
+	if len(nest) > 0 {
+		module, nest = nest[0], nest[1:]
 	}
-	if strings.Contains(module, ".") {
+	if module == "Swift" && len(nest) > 0 {
+		// Swift.String.Index and its kin are nested in a type written
+		// with a standard substitution, a context nothing here has
+		// measured.
 		return stype{}, fmt.Errorf("nested type %q", spelling)
 	}
 	if module == "" {
@@ -645,7 +774,7 @@ func parseType(spelling string) (stype, error) {
 		}
 		module = "Swift"
 	}
-	return stype{module: module, name: name}, nil
+	return stype{module: module, nest: nest, name: name}, nil
 }
 
 // parseExistential parses "any Module.P". Only the single-protocol form of a
@@ -672,20 +801,24 @@ func parseExistential(spelling, proto string) (stype, error) {
 	return stype{module: module, name: name, existential: true}, nil
 }
 
-// splitTop splits at sep, ignoring separators inside brackets.
+// splitTop splits at sep, ignoring separators inside brackets. The function
+// arrow's > is not a bracket: without that exception "(A) throws -> B" counts
+// as unbalanced and every spelling holding a function type is refused.
 func splitTop(s string, sep rune) ([]string, error) {
 	var parts []string
 	depth, start := 0, 0
-	for i, r := range s {
-		switch r {
-		case '(', '<', '[':
+	for i := 0; i < len(s); i++ {
+		switch c := rune(s[i]); {
+		case c == '-' && i+1 < len(s) && s[i+1] == '>':
+			i++
+		case c == '(' || c == '<' || c == '[':
 			depth++
-		case ')', '>', ']':
+		case c == ')' || c == '>' || c == ']':
 			depth--
 			if depth < 0 {
 				return nil, fmt.Errorf("unbalanced brackets in %q", s)
 			}
-		case sep:
+		case c == sep:
 			if depth == 0 {
 				parts = append(parts, strings.TrimSpace(s[start:i]))
 				start = i + len(string(sep))
@@ -748,7 +881,7 @@ func (s *symbol) appendType(t stype) error {
 	case len(t.fn) > 0:
 		return s.appendFunctionType(t)
 	case t.name == "":
-		return s.appendTupleElements(t.elems)
+		return s.appendTupleElements(t.elems, t.elemLabels)
 	case len(t.args) > 0:
 		return s.appendBoundGeneric(t, key)
 	default:
@@ -758,10 +891,25 @@ func (s *symbol) appendType(t stype) error {
 
 // appendTupleElements writes a tuple. A tuple takes no entity index of its
 // own; a repeated tuple is written out again, which is what the compiler does.
-func (s *symbol) appendTupleElements(elems []stype) error {
+//
+// An element's label follows its type rather than preceding it, and the
+// separator that follows the first element follows the label too. Measured, one
+// declaration per row:
+//
+//	m2.r() -> (a: Int, b: Int)          $s2m21rSi1a_Si1btyF
+//	m2.r3() -> (a: Int, Int, c: Int)    $s2m22r3Si1a_S2i1ctyF
+//
+// The second row also shows that an unlabelled element writes no placeholder,
+// and that two adjacent standard substitutions still fuse across the boundary.
+func (s *symbol) appendTupleElements(elems []stype, labels []string) error {
 	for i, e := range elems {
 		if err := s.appendType(e); err != nil {
 			return err
+		}
+		if i < len(labels) && labels[i] != "" {
+			if err := s.appendIdentifier(labels[i]); err != nil {
+				return fmt.Errorf("tuple element label %q: %w", labels[i], err)
+			}
 		}
 		if i == 0 {
 			s.raw("_")
@@ -795,6 +943,10 @@ func (s *symbol) appendFunctionType(t stype) error {
 	} else if err := s.appendType(t.fn[1]); err != nil {
 		return err
 	}
+	if t.throws {
+		// The throws marker precedes the form letter; see [stype.throws].
+		s.raw("K")
+	}
 	if t.escaping {
 		s.raw("c")
 		return nil
@@ -804,7 +956,16 @@ func (s *symbol) appendFunctionType(t stype) error {
 }
 
 func (s *symbol) appendNominalType(t stype, key string) error {
-	if t.module == "Swift" {
+	if t.module == "Swift" && len(t.nest) == 0 {
+		if t.name == "AnyObject" {
+			// AnyObject is a layout constraint, not a nominal
+			// declaration: it takes no entity index and a second
+			// mention writes it again. Measured,
+			// anyObj(_ x: AnyObject?) -> AnyObject is
+			// $s3nfx19TypeInferenceResultV6anyObjyyXlyXlSgF.
+			s.raw("yXl")
+			return nil
+		}
 		if abbr, ok := abbreviation(t.name); ok {
 			// A standard substitution takes no entity index: a
 			// repeat of it is the S2i repeat form, not a
@@ -816,7 +977,7 @@ func (s *symbol) appendNominalType(t stype, key string) error {
 		if !ok {
 			return fmt.Errorf("unmeasured stdlib type %q", t.String())
 		}
-		return s.appendNominalDecl("Swift", t.name, kind, key)
+		return s.appendNominalDecl(stype{module: "Swift", name: t.name}, kind, key)
 	}
 	kind, ok := s.kinds[t.String()]
 	if !ok {
@@ -825,20 +986,45 @@ func (s *symbol) appendNominalType(t stype, key string) error {
 	if !kind.valid() {
 		return fmt.Errorf("type %q: invalid nominal kind %q", t.String(), string(kind))
 	}
-	return s.appendNominalDecl(t.module, t.name, kind, key)
+	return s.appendNominalDecl(t, kind, key)
 }
 
 // appendNominalDecl writes a nominal declaration and gives it an entity index.
-// The module context is written first, so a module mentioned twice becomes a
-// back-reference on its second appearance.
-func (s *symbol) appendNominalDecl(module, name string, kind Nominal, key string) error {
+// Its context is written first -- the module, or, for a nested type, the
+// declaration of the type it is nested in -- so a context mentioned twice
+// becomes a back-reference on its second appearance.
+//
+// A nested type's enclosing declaration is an entity of its own, which is why
+// the enclosing type needs a nominal kind too and why the second mention of it
+// is one letter. Measured, one declaration per row:
+//
+//	nfx.RawView2.init(unownedView: NDArray.UnownedView)
+//	  $s3nfx8RawView2V11unownedViewAcA7NDArrayV07UnownedE0V_tcfC
+//	nfx.TypeInferenceResult.nested(_: NDArray.RawView, w: Outer.Mid.Inner) -> NDArray.UnownedView
+//	  $s3nfx19TypeInferenceResultV6nested_1wAA7NDArrayV11UnownedViewVAG03RawH0V_AA5OuterV3MidV5InnerVtF
+//
+// The second row shows both halves: three levels write three declarations in
+// order, and the second mention of NDArray is AG, the entity index the first
+// mention took.
+func (s *symbol) appendNominalDecl(t stype, kind Nominal, key string) error {
 	if i, ok := s.subst[key]; ok {
 		return s.appendRef(i)
 	}
-	if err := s.appendModule(module); err != nil {
+	if parent, ok := t.parent(); ok {
+		pkind, ok := s.kinds[parent.String()]
+		if !ok {
+			return fmt.Errorf("enclosing type %q needs a nominal kind", parent.String())
+		}
+		if !pkind.valid() {
+			return fmt.Errorf("enclosing type %q: invalid nominal kind %q", parent.String(), string(pkind))
+		}
+		if err := s.appendNominalDecl(parent, pkind, "ty:"+parent.String()); err != nil {
+			return err
+		}
+	} else if err := s.appendModule(t.module); err != nil {
 		return err
 	}
-	if err := s.appendIdentifier(name); err != nil {
+	if err := s.appendIdentifier(t.name); err != nil {
 		return err
 	}
 	s.raw(string(kind))
@@ -905,11 +1091,15 @@ func (s *symbol) appendExistential(t stype) error {
 // mangling. Measured: $s4mfix5PSpecPAAE5defltSiyF carries AAE, a reference to
 // the protocol's own module, where the same-module struct carries nothing.
 func (s *symbol) appendReceiver(nominalModule, nominal string, kind Nominal, declModule string) error {
-	key := "ty:" + nominalModule + "." + nominal
-	if kind == Protocol {
-		key = "proto:" + nominalModule + "." + nominal
+	t, err := nominalType(nominalModule, nominal)
+	if err != nil {
+		return err
 	}
-	if err := s.appendNominalDecl(nominalModule, nominal, kind, key); err != nil {
+	key := "ty:" + t.String()
+	if kind == Protocol {
+		key = "proto:" + t.String()
+	}
+	if err := s.appendNominalDecl(t, kind, key); err != nil {
 		return err
 	}
 	if nominalModule == declModule && kind != Protocol {
@@ -943,7 +1133,7 @@ func (s *symbol) appendBoundGeneric(t stype, key string) error {
 		if len(t.args) != 1 {
 			return fmt.Errorf("unmeasured generic type %q", t.String())
 		}
-		if err := s.appendNominalDecl("Swift", t.name, Struct, "ty:Swift."+t.name); err != nil {
+		if err := s.appendNominalDecl(stype{module: "Swift", name: t.name}, Struct, "ty:Swift."+t.name); err != nil {
 			return err
 		}
 		return s.appendGenericArguments(t, key)
