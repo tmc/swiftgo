@@ -274,10 +274,25 @@ defaults, **11 collisions**:
     3  CoreAICommon.BufferManager
     3  CoreAIRuntime.Float8Spec
 
-`[READ]` `8737DC77` names the same three protocols and counts 9; this document
-counts 11 because `BinaryGenerator.compile` has three overloaded signatures
-counted separately here and as one member there. The protocol identification is
-identical and is the load-bearing part.
+`[PROVED]` **11 is correct and the competing count of 9 is a defect, not a
+second valid definition.** This document first recorded the difference as two
+defensible units — named members versus signatures — and `8737DC77` refused that
+symmetry and audited their own instrument instead. `BinaryGenerator.compile` has
+three requirement thunks and three extension defaults:
+
+    moduleBytecode:intermediateResult:to:with:
+    moduleBytecode:to:with:   (CompilationContext)
+    moduleBytecode:to:with:   (BinaryGeneratorContext)
+
+Their script keyed collisions on `(protocol, member-name)` with a greedy capture
+for the name, collapsing all three overloads into one key. 9 − 1 + 3 = 11.
+
+`[INFERRED]` The unit matters beyond the count: **a binder resolves a signature,
+not a name.** Three overloads of `compile` are three separate sites where a
+binder can pick the default over the thunk. So the undercount scaled with
+overloading — and overloading is heaviest on `BinaryGenerator`, the
+delegate-plugin protocol, which is the most dangerous protocol in the set. The
+error was concentrated where it cost most.
 
 `[INFERRED]` **The distribution is the finding.** `BufferManager`, `Float8Spec`
 and `BinaryGenerator` are the *extension points* — `BinaryGenerator` is the
@@ -302,8 +317,23 @@ because the normalizer stripped `(extension in ...)` from the head of the string
 and `static` sits *before* it in the default form but *after* `dispatch thunk
 of` in the thunk form. Same failure class as the denylist and the async
 detector — an ad-hoc text normalizer meeting a shape it did not anticipate.
-Three such errors in one day argues the rule rather than the instance:
-**decide by symbol-set membership, not by string surgery on demanglings.**
+
+`[PROVED]` **Four instances in one day, on two independent instruments**, which
+argues the rule rather than any instance:
+
+| instrument | failure | dropped |
+|---|---|---|
+| denylist over metadata kinds | hand-enumerated an open set | 180 enum cases, 478 metadata |
+| async detector (both sides) | required a literal `async` token | 4 async accessors |
+| collision normalizer (here) | word order of `static` in prose | 3 Float8Spec collisions |
+| collision keyer (`8737DC77`) | greedy capture over a mangled name | 2 `compile` overloads |
+
+`[INFERRED]` The standing constraint: **decide by symbol-set membership, never by
+string surgery on demangled or mangled text.** The last row was committed by the
+author of the constraint, an hour after proposing it, which is the strongest
+evidence available that it is not obvious in the moment. The two normalizer
+failures came from opposite directions — prose word-order versus mangled-name
+greed — on the same query.
 
 `[PROVED]` What survives unchanged: the override is a property of **the block**,
 not of the (file, extended type) pair. `CoreAIDelegates` has four `AIModel`
