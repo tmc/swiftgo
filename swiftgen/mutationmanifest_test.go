@@ -322,6 +322,28 @@ var mutationManifest = []manifestEntry{
 	// presence subtest stays green.
 	{name: "an absent conformance answered with a nil table", test: "TestT1cAbsenceGateTeeth", gate: "TestT1cConditionalConformanceBothSides/the_condition_does_not_hold", nullControl: "TestT1cAbsenceGateTeeth",
 		anchor: "\twt, ok := ty.Conformance(p)\n\t_ = ok\n\tif false {\n"},
+
+	// TestT2aExistentialMutationTeeth (t2a_teeth_darwin_test.go). Two
+	// ownership mistakes the generated package's count gate is the only
+	// witness to, and one wrong container address.
+	{name: "the container's destroy dropped", test: "TestT2aExistentialMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "func (v *T2axValueExistential) Close() error {"},
+	{name: "a copy that is a take", test: "TestT2aExistentialMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "dup, err := v.value.Take()"},
+	{name: "the container's argument address displaced by one word", test: "TestT2aExistentialMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "swiftcall.Int(a.pointer()+8)"},
+
+	// TestT2aResidencyMutationTeeth (t2a_teeth_darwin_test.go). The
+	// residency decision and the two ownership operations live in
+	// swiftexistential and swiftruntime rather than in generated output, so
+	// these mutate a tar copy of the whole tree and run that copy's own
+	// gates.
+	{name: "residency decided by size instead of the value witness flag", test: "TestT2aResidencyMutationTeeth", gate: "TestT2aBothResidencies", nullControl: "runTreeMutationTeeth",
+		anchor: "Inline:           vwt.Size <= 24,"},
+	{name: "the existential destroy skipped", test: "TestT2aResidencyMutationTeeth", gate: "TestT2aOwnershipLedger", nullControl: "runTreeMutationTeeth",
+		anchor: "\tv.mv.Discard()\n\tvar err error\n\tv.mv = nil"},
+	{name: "a take that leaves the source owning the value", test: "TestT2aResidencyMutationTeeth", gate: "TestT2aOwnershipLedger", nullControl: "runTreeMutationTeeth",
+		anchor: "\tv.mv.Discard()\n\tv.mv = nil\n\treturn dst, nil"},
 }
 
 // untaggedTeethAllowlist names the untagged tests that reach the child

@@ -1,6 +1,6 @@
 {
   "module": "swiftfixture",
-  "total": 377,
+  "total": 423,
   "declarations": [
     {
       "index": 0,
@@ -269,8 +269,7 @@
     {
       "index": 48,
       "identity": "swiftfixture..callExistential:=any swiftfixture.CustomValueProtocol#false-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "parameter 0 has type \"any swiftfixture.CustomValueProtocol\": type \"any swiftfixture.CustomValueProtocol\" has no measured Go lowering"
+      "verdict": "accepted"
     },
     {
       "index": 49,
@@ -594,8 +593,7 @@
     {
       "index": 106,
       "identity": "swiftfixture..swiftwitnessxCallThree:=any swiftfixture.SwiftwitnessxThree#false-\u003eSwift.Int-\u003eSwift.Int-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "parameter 0 has type \"any swiftfixture.SwiftwitnessxThree\": type \"any swiftfixture.SwiftwitnessxThree\" has no measured Go lowering"
+      "verdict": "accepted"
     },
     {
       "index": 107,
@@ -2092,6 +2090,274 @@
       "index": 376,
       "identity": "swiftfixture..t1cxHeldUnit:=H.Type#false-\u003eSwift.Int",
       "verdict": "accepted"
+    },
+    {
+      "index": 377,
+      "identity": "swiftfixture.T2axValue.t2axCode-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "receiver parent is not a resilient struct"
+    },
+    {
+      "index": 378,
+      "identity": "swiftfixture..T2axTracker",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 379,
+      "identity": "swiftfixture.T2axTracker.gone.getter",
+      "verdict": "refused",
+      "reason": "static receiver property is unsupported"
+    },
+    {
+      "index": 380,
+      "identity": "swiftfixture.T2axTracker.init(id: Swift.Int)",
+      "verdict": "refused",
+      "reason": "receiver parent is not a resilient struct"
+    },
+    {
+      "index": 381,
+      "identity": "swiftfixture.T2axTracker.",
+      "verdict": "refused",
+      "reason": "deinitializer is not callable from Go"
+    },
+    {
+      "index": 382,
+      "identity": "swiftfixture..t2axGoneCount-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 383,
+      "identity": "swiftfixture..t2axResetCount-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 384,
+      "identity": "swiftfixture..T2axInline",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 385,
+      "identity": "swiftfixture.T2axInline.code.getter",
+      "verdict": "refused",
+      "reason": "property accessor is unresolved or unsupported"
+    },
+    {
+      "index": 386,
+      "identity": "swiftfixture.T2axInline.t.getter",
+      "verdict": "refused",
+      "reason": "unsupported property type"
+    },
+    {
+      "index": 387,
+      "identity": "swiftfixture.T2axInline.init(code: Swift.Int)",
+      "verdict": "refused",
+      "reason": "receiver parent has inheritance or conformance"
+    },
+    {
+      "index": 388,
+      "identity": "swiftfixture.T2axInline.t2axCode-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "receiver parent has inheritance or conformance"
+    },
+    {
+      "index": 389,
+      "identity": "swiftfixture..T2axBoxed",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 390,
+      "identity": "swiftfixture.T2axBoxed.code.getter",
+      "verdict": "refused",
+      "reason": "property accessor is unresolved or unsupported"
+    },
+    {
+      "index": 391,
+      "identity": "swiftfixture.T2axBoxed.t.getter",
+      "verdict": "refused",
+      "reason": "unsupported property type"
+    },
+    {
+      "index": 392,
+      "identity": "swiftfixture.T2axBoxed.p0.getter",
+      "verdict": "refused",
+      "reason": "property accessor is unresolved or unsupported"
+    },
+    {
+      "index": 393,
+      "identity": "swiftfixture.T2axBoxed.p1.getter",
+      "verdict": "refused",
+      "reason": "property accessor is unresolved or unsupported"
+    },
+    {
+      "index": 394,
+      "identity": "swiftfixture.T2axBoxed.p2.getter",
+      "verdict": "refused",
+      "reason": "property accessor is unresolved or unsupported"
+    },
+    {
+      "index": 395,
+      "identity": "swiftfixture.T2axBoxed.init(code: Swift.Int)",
+      "verdict": "refused",
+      "reason": "receiver parent has inheritance or conformance"
+    },
+    {
+      "index": 396,
+      "identity": "swiftfixture.T2axBoxed.t2axCode-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "receiver parent has inheritance or conformance"
+    },
+    {
+      "index": 397,
+      "identity": "swiftfixture..T2axAnchor",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 398,
+      "identity": "swiftfixture.T2axAnchor.init()",
+      "verdict": "refused",
+      "reason": "receiver parent is not a resilient struct"
+    },
+    {
+      "index": 399,
+      "identity": "swiftfixture.T2axAnchor.",
+      "verdict": "refused",
+      "reason": "deinitializer is not callable from Go"
+    },
+    {
+      "index": 400,
+      "identity": "swiftfixture..T2axWeak",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 401,
+      "identity": "swiftfixture.T2axWeak.code.getter",
+      "verdict": "refused",
+      "reason": "property accessor is unresolved or unsupported"
+    },
+    {
+      "index": 402,
+      "identity": "swiftfixture.T2axWeak.r.getter",
+      "verdict": "refused",
+      "reason": "unsupported property type"
+    },
+    {
+      "index": 403,
+      "identity": "swiftfixture.T2axWeak.init(code: Swift.Int)",
+      "verdict": "refused",
+      "reason": "receiver parent has inheritance or conformance"
+    },
+    {
+      "index": 404,
+      "identity": "swiftfixture.T2axWeak.t2axCode-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "receiver parent has inheritance or conformance"
+    },
+    {
+      "index": 405,
+      "identity": "swiftfixture..t2axMakeInline:=Swift.Int#false-\u003eany swiftfixture.T2axValue",
+      "verdict": "accepted"
+    },
+    {
+      "index": 406,
+      "identity": "swiftfixture..t2axMakeBoxed:=Swift.Int#false-\u003eany swiftfixture.T2axValue",
+      "verdict": "accepted"
+    },
+    {
+      "index": 407,
+      "identity": "swiftfixture..t2axMakeWeak:=Swift.Int#false-\u003eany swiftfixture.T2axValue",
+      "verdict": "accepted"
+    },
+    {
+      "index": 408,
+      "identity": "swiftfixture..t2axCall:=any swiftfixture.T2axValue#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 409,
+      "identity": "swiftfixture..t2axMakeCustom:=Swift.Int#false-\u003eany swiftfixture.CustomValueProtocol",
+      "verdict": "accepted"
+    },
+    {
+      "index": 410,
+      "identity": "swiftfixture..t2axMakeWitnessThree:=Swift.Int#false-\u003eany swiftfixture.SwiftwitnessxThree",
+      "verdict": "accepted"
+    },
+    {
+      "index": 411,
+      "identity": "swiftfixture.T2axClassOnly.t2axClassCode-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "receiver parent is not a resilient struct"
+    },
+    {
+      "index": 412,
+      "identity": "swiftfixture.T2axOther.t2axOtherCode-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "receiver parent is not a resilient struct"
+    },
+    {
+      "index": 413,
+      "identity": "swiftfixture.T2axAssoc.t2axAssocCode-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "receiver parent is not a resilient struct"
+    },
+    {
+      "index": 414,
+      "identity": "swiftfixture.T2axRefined.t2axRefinedCode-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "receiver parent is not a resilient struct"
+    },
+    {
+      "index": 415,
+      "identity": "swiftfixture.T2axObjC.t2axObjCCode-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "receiver parent is not a resilient struct"
+    },
+    {
+      "index": 416,
+      "identity": "swiftfixture..t2axCallClassOnly:=any swiftfixture.T2axClassOnly#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "parameter 0 has type \"any swiftfixture.T2axClassOnly\": protocol swiftfixture.T2axClassOnly is class-constrained; its existential is a sixteen-byte class container rather than the forty-byte opaque one"
+    },
+    {
+      "index": 417,
+      "identity": "swiftfixture..t2axCallComposition:=any swiftfixture.T2axOther \u0026 swiftfixture.T2axValue#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "parameter 0 has type \"any swiftfixture.T2axOther \u0026 swiftfixture.T2axValue\": existential any swiftfixture.T2axOther \u0026 swiftfixture.T2axValue is a composition; it carries one witness table per protocol and the order they take in the container is unmeasured"
+    },
+    {
+      "index": 418,
+      "identity": "swiftfixture..t2axCallAssoc:=any swiftfixture.T2axAssoc#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "parameter 0 has type \"any swiftfixture.T2axAssoc\": protocol swiftfixture.T2axAssoc has associated type Element; the container is the same size and nothing here derives the associated type, which needs the associated-type walk"
+    },
+    {
+      "index": 419,
+      "identity": "swiftfixture..t2axCallRefined:=any swiftfixture.T2axRefined#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "parameter 0 has type \"any swiftfixture.T2axRefined\": protocol swiftfixture.T2axRefined refines swiftfixture.T2axValue; a refined protocol's own constraints are not read here, so neither the container's shape nor how many witness tables it carries is known"
+    },
+    {
+      "index": 420,
+      "identity": "swiftfixture..t2axCallMarker:=any swiftfixture.T2axMarker#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "parameter 0 has type \"any swiftfixture.T2axMarker\": protocol swiftfixture.T2axMarker emits no descriptor $s12swiftfixture10T2axMarkerMp, so it names no witness table its existential could carry"
+    },
+    {
+      "index": 421,
+      "identity": "swiftfixture..t2axCallObjC:=any swiftfixture.T2axObjC#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "parameter 0 has type \"any swiftfixture.T2axObjC\": protocol swiftfixture.T2axObjC is @objc; its existential is an Objective-C object reference rather than an opaque container"
+    },
+    {
+      "index": 422,
+      "identity": "swiftfixture..t2axCallForeign:=any Swift.Error#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "parameter 0 has type \"any Swift.Error\": protocol Swift.Error is declared in module Swift, whose protocol declarations this interface does not print"
     }
   ],
   "reason_histogram": {
@@ -2101,17 +2367,22 @@
     "callback-c: function-type parameter; the C convention is the tractable tier and is unmeasured": 1,
     "callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists": 2,
     "closure-return: returns a function; Go cannot invoke it and its lifetime is unstated": 1,
-    "deinitializer is not callable from Go": 5,
+    "deinitializer is not callable from Go": 7,
     "frozen receiver": 5,
     "generic receiver parent": 5,
     "generic: generic signature": 3,
     "initializer is ambiguous or unsupported": 2,
     "key-path: key path parameter; its accessors are local symbols and the value is runtime-built": 1,
     "non-final class property dispatch is unmeasured": 1,
-    "not a function; only functions are bound": 39,
+    "not a function; only functions are bound": 44,
     "parameter 0 has type \"[Swift.Double : Swift.Int]\": dictionary key Swift.Double is not a measured key; Int and String are": 1,
-    "parameter 0 has type \"any swiftfixture.CustomValueProtocol\": type \"any swiftfixture.CustomValueProtocol\" has no measured Go lowering": 1,
-    "parameter 0 has type \"any swiftfixture.SwiftwitnessxThree\": type \"any swiftfixture.SwiftwitnessxThree\" has no measured Go lowering": 1,
+    "parameter 0 has type \"any Swift.Error\": protocol Swift.Error is declared in module Swift, whose protocol declarations this interface does not print": 1,
+    "parameter 0 has type \"any swiftfixture.T2axAssoc\": protocol swiftfixture.T2axAssoc has associated type Element; the container is the same size and nothing here derives the associated type, which needs the associated-type walk": 1,
+    "parameter 0 has type \"any swiftfixture.T2axClassOnly\": protocol swiftfixture.T2axClassOnly is class-constrained; its existential is a sixteen-byte class container rather than the forty-byte opaque one": 1,
+    "parameter 0 has type \"any swiftfixture.T2axMarker\": protocol swiftfixture.T2axMarker emits no descriptor $s12swiftfixture10T2axMarkerMp, so it names no witness table its existential could carry": 1,
+    "parameter 0 has type \"any swiftfixture.T2axObjC\": protocol swiftfixture.T2axObjC is @objc; its existential is an Objective-C object reference rather than an opaque container": 1,
+    "parameter 0 has type \"any swiftfixture.T2axOther \u0026 swiftfixture.T2axValue\": existential any swiftfixture.T2axOther \u0026 swiftfixture.T2axValue is a composition; it carries one witness table per protocol and the order they take in the container is unmeasured": 1,
+    "parameter 0 has type \"any swiftfixture.T2axRefined\": protocol swiftfixture.T2axRefined refines swiftfixture.T2axValue; a refined protocol's own constraints are not read here, so neither the container's shape nor how many witness tables it carries is known": 1,
     "parameter 0 has type \"swiftfixture.AccClass\": type \"swiftfixture.AccClass\" has no measured Go lowering": 2,
     "parameter 0 has type \"swiftfixture.AccF2?\": optional of swiftfixture.AccF2 has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64 or a one-word frozen struct) are what is measured": 1,
     "parameter 0 has type \"swiftfixture.B3aEmpty\": enum B3aEmpty declares no case the interface printed": 1,
@@ -2119,10 +2390,10 @@
     "parameter 0 has type \"swiftfixture.B3aResilientChoice\": enum B3aResilientChoice is not frozen; its cases are not part of its ABI": 1,
     "parameter 0 has type \"swiftfixture.DestroyTracker?\": optional payload swiftfixture.DestroyTracker: type \"swiftfixture.DestroyTracker\" has no measured Go lowering": 1,
     "parameter 0 type PackedSubword cannot be constructed; its initializer is not bound": 1,
-    "property accessor is unresolved or unsupported": 24,
+    "property accessor is unresolved or unsupported": 30,
     "receiver method is ambiguous or unsupported": 2,
-    "receiver parent has inheritance or conformance": 20,
-    "receiver parent is not a resilient struct": 29,
+    "receiver parent has inheritance or conformance": 26,
+    "receiver parent is not a resilient struct": 37,
     "result type \"some swiftfixture.CustomValueProtocol\": type \"some swiftfixture.CustomValueProtocol\" has no measured Go lowering": 1,
     "result type \"swiftfixture.DestroyTracker\": type \"swiftfixture.DestroyTracker\" has no measured Go lowering": 1,
     "result type \"swiftfixture.NonTrivialValue\": type \"swiftfixture.NonTrivialValue\" has no measured Go lowering": 1,
@@ -2131,7 +2402,7 @@
     "result type Swift.Set\u003cSwift.Int\u003e is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed": 2,
     "result type [Swift.String : Swift.Int] is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed": 2,
     "returns Void; there is no result to compare against Swift": 1,
-    "static receiver property is unsupported": 3,
+    "static receiver property is unsupported": 4,
     "throws-unmeasured: throwing declaration; x21 is read but no error is extracted or released": 2,
     "unmeasured: unmeasured: Array of Array parameter": 1,
     "unmeasured: unmeasured: Array of String parameter": 1,
@@ -2142,7 +2413,7 @@
     "unmeasured: unmeasured: variadic of Swift.String, which Swift passes as an Array: Array of String parameter": 1,
     "unmeasured: unmeasured: variadic of Swift.UInt8, which Swift passes as an Array: Array of Swift.UInt8 parameter; the measured elements are Int, Int64, Double and Float": 1,
     "unsupported accessor _read": 1,
-    "unsupported property type": 11,
+    "unsupported property type": 14,
     "unsupported-shape: inout parameter; the caller's storage is unmeasured": 2,
     "unsupported-shape: member of extension swiftfixture.SwiftwitnessxImpl": 2,
     "unsupported-shape: member of extension swiftfixture.SwiftwitnessyBox": 1,

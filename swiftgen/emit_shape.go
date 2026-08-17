@@ -63,7 +63,7 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 	fmt.Fprintf(b, ") (%s, error) {\n", bind.Result)
 	fmt.Fprintf(b, "\tif err := lib.check(); err != nil {\n\t\tvar zero %s\n\t\treturn zero, err\n\t}\n", bind.Result)
 	for i, s := range bind.ParamShapes {
-		if s.kind != shapeStruct || s.frozen {
+		if (s.kind != shapeStruct || s.frozen) && s.kind != shapeExistential {
 			continue
 		}
 		fmt.Fprintf(b, "\tif err := %s.check(lib); err != nil {\n", names[i])
@@ -194,6 +194,14 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 		arg(b, names[i], i, s)
 	}
 
+	if bind.ResultShape.kind == shapeExistential {
+		// The container comes back through x8 into storage this frame
+		// allocates and the caller owns. Nothing after this reads a
+		// result register, and the wrapper carries the destroy.
+		emitExistentialResult(b, pkg, bind, names)
+		b.WriteString("}\n\n")
+		return
+	}
 	if bind.Plan.IndirectResult {
 		// The callee writes the value through x8 rather than returning it
 		// in registers, so the result registers hold nothing to read.
@@ -229,7 +237,7 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 		b.WriteString("\t}\n")
 	}
 	for i, s := range bind.ParamShapes {
-		if s.kind == shapeStruct && !s.frozen {
+		if s.kind == shapeStruct && !s.frozen || s.kind == shapeExistential {
 			// The wrapper owns the storage the callee read through; it
 			// must outlive the call even if the caller drops it.
 			fmt.Fprintf(b, "\truntime.KeepAlive(%s)\n", names[i])
@@ -533,7 +541,10 @@ func emitHashedBuild(b *bytes.Buffer, pkg string, bind Binding, name string, pos
 // bindingPins reports whether the binding hands Swift the address of Go
 // memory, which must be pinned across the call.
 func bindingPins(bind Binding) bool {
-	if bind.Plan.IndirectResult || substitutedBoxes(bind) {
+	if bind.Plan.IndirectResult && bind.ResultShape.kind != shapeExistential {
+		return true
+	}
+	if substitutedBoxes(bind) {
 		return true
 	}
 	for _, s := range bind.ParamShapes {
@@ -583,6 +594,10 @@ func substitutedBoxes(bind Binding) bool {
 // emitArg appends one argument value for a parameter of the given shape. The
 // position distinguishes the buffers of two wide struct arguments.
 func emitArg(b *bytes.Buffer, name string, pos int, s shape) {
+	if s.kind == shapeExistential {
+		emitExistentialArg(b, name)
+		return
+	}
 	switch s.kind {
 	case shapeScalar:
 		if s.goType == "bool" {
@@ -1159,6 +1174,11 @@ func packageUsesKeepAlive(res *Result) bool {
 			if s.kind == shapeStruct && s.frozen && s.words > 4 {
 				return true
 			}
+			// A container's storage is Go memory the callee reads
+			// through for the whole call.
+			if s.kind == shapeExistential {
+				return true
+			}
 		}
 	}
 	return false
@@ -1171,7 +1191,10 @@ func packageUsesUnsafe(res *Result) bool {
 		return true
 	}
 	for _, bind := range res.Bound {
-		if bind.Plan.IndirectResult || substitutedBoxes(bind) {
+		if bind.Plan.IndirectResult && bind.ResultShape.kind != shapeExistential {
+			return true
+		}
+		if substitutedBoxes(bind) {
 			return true
 		}
 		for _, s := range bind.ParamShapes {

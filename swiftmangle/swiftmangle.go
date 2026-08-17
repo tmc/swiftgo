@@ -131,6 +131,30 @@ func MangleProtocolDescriptor(module, protoName string) (string, error) {
 	return "$s" + m + name + "Mp", nil
 }
 
+// MangleExistentialType returns the runtime mangled name of the existential
+// type "any Module.Proto" -- the name [swiftruntime.Runtime.TypeByMangledName]
+// takes, with no "$s" prefix, because it is a type name rather than a symbol.
+//
+// The form is the protocol declaration followed by _p, which is the same
+// encoding a protocol-typed parameter has inside a function symbol. Only a
+// protocol of a named module is encodable: a standard-library protocol is
+// written with its abbreviation and nothing here has measured the existential
+// form of one.
+func MangleExistentialType(module, protoName string) (string, error) {
+	if module == "" || module == "Swift" {
+		return "", fmt.Errorf("existential of %s.%s: only a protocol of a named module is encodable", module, protoName)
+	}
+	m, err := encodeIdentifier(module)
+	if err != nil {
+		return "", fmt.Errorf("existential of %s.%s: %w", module, protoName, err)
+	}
+	name, err := encodeIdentifier(protoName)
+	if err != nil {
+		return "", fmt.Errorf("existential of %s.%s: %w", module, protoName, err)
+	}
+	return m + name + "_p", nil
+}
+
 // Demangle demangles a Swift symbol.
 //
 // The demangler drops the nominal kind: the struct, class and enum manglings of

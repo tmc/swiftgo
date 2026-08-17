@@ -515,6 +515,18 @@ type Layout struct {
 	Trivial          bool
 	BitwiseTakable   bool
 	ExtraInhabitants uint32
+	// Inline reports that a value of this type fits the fixed-size buffer
+	// an existential container and a few other runtime structures carry, so
+	// the value lives there rather than in a box the container points at.
+	//
+	// It is the runtime's own answer and it is the only authority. It is not
+	// a size comparison and must not be replaced by one: swiftfixture's
+	// T2axInline and T2axWeak are both sixteen bytes and only the first is
+	// inline, because a weak reference cannot be taken bitwise and a value
+	// that cannot be taken bitwise cannot live in the buffer. Sorting by
+	// size gets that pair wrong and the mistake returns the box address as
+	// though it were the value.
+	Inline bool
 }
 
 // Value witness flags, from ValueWitnessFlags in
@@ -525,6 +537,7 @@ type Layout struct {
 const (
 	alignmentMask       = 0x000000FF
 	isNonPOD            = 0x00010000
+	isNonInline         = 0x00020000
 	isNonBitwiseTakable = 0x00100000
 )
 
@@ -566,6 +579,7 @@ func (t Type) Layout() Layout {
 		Trivial:          vwt.Flags&isNonPOD == 0,
 		BitwiseTakable:   vwt.Flags&isNonBitwiseTakable == 0,
 		ExtraInhabitants: vwt.ExtraInhabitantCount,
+		Inline:           vwt.Flags&isNonInline == 0,
 	}
 }
 

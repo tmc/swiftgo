@@ -15,21 +15,22 @@ import (
 type shapeKind int
 
 const (
-	shapeScalar     shapeKind = iota // Int or Bool: one general-purpose word
-	shapeDouble                      // Double: one 64-bit floating-point word
-	shapeFloat                       // Float: one 32-bit floating-point value
-	shapeSubword                     // Int8, Int16 or Int32: one word, value in the low bits
-	shapeTuple                       // (T, ...): consecutive words of one register file
-	shapeStruct                      // a struct value: frozen words, or a pointer to a buffer
-	shapeVector                      // SIMD4<Float>: one whole 128-bit vector register
-	shapeEnum                        // a frozen no-payload enum: one word holding the case index
-	shapeOptional                    // T?: a single-payload enum, in spare bits or with a tag word
-	shapeString                      // String: two integer words, +0 in and +1 out
-	shapeDictionary                  // [K : V]: one integer word holding a bridge object
-	shapeSet                         // Set<E>: one integer word holding a bridge object
-	shapeArray                       // [T]: one integer word addressing a heap buffer, +0 in and +1 out
-	shapeClosure                     // a nonescaping (Int) -> Int: two integer words, function then context
-	shapeEscaping                    // an @escaping closure: the same two words, over a reference-counted context
+	shapeScalar      shapeKind = iota // Int or Bool: one general-purpose word
+	shapeDouble                       // Double: one 64-bit floating-point word
+	shapeFloat                        // Float: one 32-bit floating-point value
+	shapeSubword                      // Int8, Int16 or Int32: one word, value in the low bits
+	shapeTuple                        // (T, ...): consecutive words of one register file
+	shapeStruct                       // a struct value: frozen words, or a pointer to a buffer
+	shapeVector                       // SIMD4<Float>: one whole 128-bit vector register
+	shapeEnum                         // a frozen no-payload enum: one word holding the case index
+	shapeOptional                     // T?: a single-payload enum, in spare bits or with a tag word
+	shapeString                       // String: two integer words, +0 in and +1 out
+	shapeDictionary                   // [K : V]: one integer word holding a bridge object
+	shapeSet                          // Set<E>: one integer word holding a bridge object
+	shapeArray                        // [T]: one integer word addressing a heap buffer, +0 in and +1 out
+	shapeClosure                      // a nonescaping (Int) -> Int: two integer words, function then context
+	shapeEscaping                     // an @escaping closure: the same two words, over a reference-counted context
+	shapeExistential                  // any P: one integer word addressing a 40-byte container, +0 in and +1 out
 )
 
 // structField is one stored property of a struct value, with the byte layout
@@ -80,6 +81,12 @@ type shape struct {
 	// callbackFunc is the Go func type an escaping callback wraps, the
 	// argument the generated constructor takes.
 	callbackFunc string
+	// existential: the protocol's module-qualified spelling, and the
+	// runtime mangled name of the existential type, which the generated
+	// package hands to swiftexistential to resolve the container's own
+	// metadata and value witnesses.
+	protoName    string
+	existMangled string
 	// variadic marks an Array the declaration spells T... rather than [T].
 	// The value and its lowering are the Array's; what differs is the
 	// mangling, which swiftmangle writes from the parameter spelling, and
@@ -243,6 +250,13 @@ func (g *Generator) shapeOf(typ string) (shape, string) {
 	if s, ok := scalarShape(typ); ok {
 		return s, ""
 	}
+	// A value of protocol type. The spelling is unambiguous, so it is read
+	// before anything else: nothing else in this function can produce a
+	// shape for it, and falling through would refuse it for the wrong
+	// reason.
+	if proto, ok := strings.CutPrefix(typ, "any "); ok {
+		return g.existentialShape(typ, strings.TrimSpace(proto))
+	}
 	if inner, ok := optionalPayload(typ); ok {
 		return g.optionalShape(typ, inner)
 	}
@@ -322,6 +336,105 @@ func (g *Generator) shapeOf(typ string) (shape, string) {
 			swift: typ, structName: typeBaseName(typ), fields: fields, frozen: true}, ""
 	}
 	return shape{}, fmt.Sprintf("type %q has no measured Go lowering", typ)
+}
+
+// existentialShape classifies a value of protocol type, "any Module.P".
+//
+// The one shape admitted is the opaque container: a single protocol of this
+// module that is not class-constrained, refines nothing, declares no associated
+// type, is not @objc, and has a protocol descriptor in the image. Everything
+// else is refused by name, because every one of them is a different container
+// and writing the opaque layout into one of the others scribbles past the
+// value rather than failing.
+//
+// The container itself is not described here. Its size and its value witnesses
+// come from the existential type's own metadata, which the generated package
+// resolves through swiftexistential and which refuses anything that is not the
+// forty-byte form. What this function decides is which spellings are allowed
+// to get that far.
+func (g *Generator) existentialShape(typ, proto string) (shape, string) {
+	if strings.Contains(proto, "&") {
+		return shape{}, fmt.Sprintf("existential %s is a composition; it carries one witness table per protocol and the order they take in the container is unmeasured", typ)
+	}
+	i := strings.LastIndex(proto, ".")
+	if i <= 0 || i == len(proto)-1 {
+		return shape{}, fmt.Sprintf("existential %s does not name a module-qualified protocol", typ)
+	}
+	module, name := proto[:i], proto[i+1:]
+	if module != g.Module {
+		return shape{}, fmt.Sprintf("protocol %s is declared in module %s, whose protocol declarations this interface does not print", proto, module)
+	}
+	p, ok := g.protocolNamed(name)
+	if !ok {
+		return shape{}, fmt.Sprintf("no protocol declaration of this module names %s", proto)
+	}
+	if p.ClassConstrained() {
+		// Measured, not feared: any swiftfixture.T2axClassOnly is
+		// sixteen bytes and any swiftfixture.T2axValue is forty. The
+		// class container holds a reference and its witness tables and
+		// has no value buffer at all.
+		return shape{}, fmt.Sprintf("protocol %s is class-constrained; its existential is a sixteen-byte class container rather than the forty-byte opaque one", proto)
+	}
+	if len(p.Inherited) > 0 {
+		return shape{}, fmt.Sprintf("protocol %s refines %s; a refined protocol's own constraints are not read here, so neither the container's shape nor how many witness tables it carries is known", proto, strings.Join(p.Inherited, ", "))
+	}
+	if len(p.AssociatedTypes) > 0 {
+		// The container is the same forty bytes; what is missing is the
+		// associated-type walk, which is not built. Saying the layout is
+		// unmeasured would be false.
+		return shape{}, fmt.Sprintf("protocol %s has associated type %s; the container is the same size and nothing here derives the associated type, which needs the associated-type walk", proto, strings.Join(p.AssociatedTypes, ", "))
+	}
+	if p.HasAttribute("@objc") {
+		return shape{}, fmt.Sprintf("protocol %s is @objc; its existential is an Objective-C object reference rather than an opaque container", proto)
+	}
+	// The existential's runtime name and the protocol's descriptor symbol are
+	// written from the same two identifiers, so they succeed and fail
+	// together and share one refusal. The existential's is written first
+	// because it is the stricter of the two: it also turns away the standard
+	// library, whose protocols are spelled with abbreviations and whose
+	// existential form nothing here has measured.
+	mangled, err := swiftmangle.MangleExistentialType(module, name)
+	if err != nil {
+		return shape{}, fmt.Sprintf("existential %s cannot be mangled: %v", typ, err)
+	}
+	descriptor, err := swiftmangle.MangleProtocolDescriptor(module, name)
+	if err != nil {
+		return shape{}, fmt.Sprintf("existential %s cannot be mangled: %v", typ, err)
+	}
+	if err := g.Probe(descriptor); err != nil {
+		// A marker protocol emits no descriptor at all, so there is no
+		// conformance to find and no witness table to carry. This is the
+		// measurement, not a reading of the source: @_marker is an
+		// attribute the interface happens to print, and the image is
+		// what settles it.
+		// The probe's error is deliberately not quoted: it names the
+		// image handle, whose address differs from run to run, and this
+		// string is a checked-in ledger entry.
+		return shape{}, fmt.Sprintf("protocol %s emits no descriptor %s, so it names no witness table its existential could carry", proto, descriptor)
+	}
+	// One integer word: the parameter travels as the address of the
+	// container, and the result is written through the indirect-result
+	// register into a container the caller owns.
+	return shape{kind: shapeExistential, width: 8, align: 8, words: 1,
+		file: swiftcall.KindInt, goType: "*" + existentialTypeName(name),
+		swift: typ, protoName: proto, existMangled: mangled}, ""
+}
+
+// protocolNamed finds a protocol this module's interface declares.
+func (g *Generator) protocolNamed(name string) (swiftinterface.Protocol, bool) {
+	for _, p := range g.Protocols {
+		if p.Name == name {
+			return p, true
+		}
+	}
+	return swiftinterface.Protocol{}, false
+}
+
+// existentialTypeName is the generated Go type standing for a value of one
+// protocol type. There is one per protocol, so a container built for one
+// protocol cannot be handed to a call expecting another.
+func existentialTypeName(protoName string) string {
+	return exportedName(protoName) + "Existential"
 }
 
 // hashedShape classifies Swift's two hashed collections, [K : V] and Set<E>.

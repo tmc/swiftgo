@@ -137,6 +137,7 @@ func gen(args []string) error {
 		MinimumMacOS: *minimumMacOS,
 		Header:       f.Header,
 		Decls:        f.Decls,
+		Protocols:    f.Protocols,
 		Probe:        probe,
 		SwiftFlags:   splitList(*swiftFlags),
 		SwiftEnv:     splitList(*swiftEnv),

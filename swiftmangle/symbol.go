@@ -397,9 +397,16 @@ type stype struct {
 	// escaping marks the escaping thick form, which the spelling writes
 	// "@escaping (A) -> B" and the encoding writes c rather than XE.
 	escaping bool
+	// existential marks a value of protocol type, which the spelling
+	// writes "any Module.P". module and name are the protocol's; the
+	// encoding is the protocol declaration followed by _p.
+	existential bool
 }
 
 func (t stype) String() string {
+	if t.existential {
+		return "any " + t.module + "." + t.name
+	}
 	if len(t.fn) > 0 {
 		parts := make([]string, 0, len(t.fn)-1)
 		for _, p := range t.fn[1:] {
@@ -531,7 +538,10 @@ func parseType(spelling string) (stype, error) {
 		// @escaping without an arrow is not a function type at all.
 		return stype{}, fmt.Errorf("unsupported type %q", spelling)
 	}
-	for _, p := range []string{"any ", "some ", "inout ", "borrowing ", "consuming ", "__owned ", "__shared ", "@"} {
+	if proto, ok := strings.CutPrefix(s, "any "); ok {
+		return parseExistential(spelling, proto)
+	}
+	for _, p := range []string{"some ", "inout ", "borrowing ", "consuming ", "__owned ", "__shared ", "@"} {
 		if strings.HasPrefix(s, p) {
 			return stype{}, fmt.Errorf("unsupported type %q", spelling)
 		}
@@ -633,6 +643,30 @@ func parseType(spelling string) (stype, error) {
 	return stype{module: module, name: name}, nil
 }
 
+// parseExistential parses "any Module.P". Only the single-protocol form of a
+// module's own protocol is encodable here.
+//
+// A composition carries one protocol declaration per member and the order they
+// are written in the symbol is unmeasured, so "any A & B" is refused rather
+// than assembled. A protocol of the standard library is refused too: Error and
+// the other abbreviated protocols have standard substitutions whose existential
+// form nothing here has measured against the compiler.
+func parseExistential(spelling, proto string) (stype, error) {
+	p := strings.TrimSpace(proto)
+	if strings.Contains(p, "&") {
+		return stype{}, fmt.Errorf("unsupported type %q", spelling)
+	}
+	i := strings.LastIndex(p, ".")
+	if i <= 0 || i == len(p)-1 {
+		return stype{}, fmt.Errorf("unsupported type %q", spelling)
+	}
+	module, name := p[:i], p[i+1:]
+	if module == "Swift" || strings.Contains(module, ".") || strings.ContainsAny(p, "<>[]()?!") {
+		return stype{}, fmt.Errorf("unsupported type %q", spelling)
+	}
+	return stype{module: module, name: name, existential: true}, nil
+}
+
 // splitTop splits at sep, ignoring separators inside brackets.
 func splitTop(s string, sep rune) ([]string, error) {
 	var parts []string
@@ -704,6 +738,8 @@ func (s *symbol) appendType(t stype) error {
 		return s.appendRef(i)
 	}
 	switch {
+	case t.existential:
+		return s.appendExistential(t)
 	case len(t.fn) > 0:
 		return s.appendFunctionType(t)
 	case t.name == "":
@@ -802,6 +838,30 @@ func (s *symbol) appendNominalDecl(module, name string, kind Nominal, key string
 	}
 	s.raw(string(kind))
 	s.define(key)
+	return nil
+}
+
+// appendExistential writes a value of protocol type: the protocol declaration,
+// then _p. A protocol declaration carries no nominal-kind letter -- the _p is
+// what says what it is -- and it takes an entity index of its own, so a symbol
+// naming the same protocol twice back-references the first mention.
+func (s *symbol) appendExistential(t stype) error {
+	key := "proto:" + t.module + "." + t.name
+	if i, ok := s.subst[key]; ok {
+		if err := s.appendRef(i); err != nil {
+			return err
+		}
+		s.raw("_p")
+		return nil
+	}
+	if err := s.appendModule(t.module); err != nil {
+		return err
+	}
+	if err := s.appendIdentifier(t.name); err != nil {
+		return err
+	}
+	s.define(key)
+	s.raw("_p")
 	return nil
 }
 

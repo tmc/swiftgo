@@ -1876,3 +1876,177 @@ public func t1cxUnit<T>(_ t: T.Type) -> Int where T: T1cxUnit {
 public func t1cxHeldUnit<H>(_ h: H.Type) -> Int where H: T1cxHolder, H.Element: T1cxUnit {
     H.seed() &* 100000 &+ H.Element.unit()
 }
+
+// MARK: - T2ax: existential containers, inline and boxed residency (swiftgen T2a)
+//
+// A value of protocol type travels in an opaque existential container: three
+// words of inline buffer, the payload's type metadata, and one witness table.
+// Whether the payload lives in those three words or in a separately allocated
+// box is decided by the payload's value witness table at run time, and the two
+// residencies have different ownership. A generator that guesses wrong returns
+// the box address as though it were the value, which is a plausible integer.
+//
+// These declarations are the pair that makes the two residencies observable
+// from Go, and the counter that makes a leak and a double free observable at
+// all: both return plausible answers and neither faults on the happy path.
+
+public protocol T2axValue {
+    func t2axCode() -> Int
+}
+
+// T2axTracker has its own counter rather than sharing DestroyTracker's.
+// DestroyTracker's static is read by the B3a and B3c gates, and a shared
+// global makes this gate's arithmetic depend on test order.
+// SwiftarrayxTracker exists for the same reason.
+public final class T2axTracker {
+    public static var gone: Int = 0
+    public let id: Int
+    public init(id: Int) { self.id = id }
+    deinit { T2axTracker.gone += 1 }
+}
+
+public func t2axGoneCount() -> Int {
+    return T2axTracker.gone
+}
+
+// t2axResetCount returns the count it cleared, so it has a result to compare
+// against Swift rather than a Void the generator would refuse.
+public func t2axResetCount() -> Int {
+    let n = T2axTracker.gone
+    T2axTracker.gone = 0
+    return n
+}
+
+// T2axInline and T2axBoxed are the controlled residency pair. Each holds
+// exactly one tracker, so one destroyed value is exactly one deinit, and they
+// differ only in three padding words -- therefore only in residency.
+public struct T2axInline: T2axValue {
+    public var code: Int
+    public var t: T2axTracker
+    public init(code: Int) {
+        self.code = code
+        self.t = T2axTracker(id: code)
+    }
+    public func t2axCode() -> Int { return code }
+}
+
+public struct T2axBoxed: T2axValue {
+    public var code: Int
+    public var t: T2axTracker
+    public var p0: Int
+    public var p1: Int
+    public var p2: Int
+    public init(code: Int) {
+        self.code = code
+        self.t = T2axTracker(id: code)
+        self.p0 = 0
+        self.p1 = 0
+        self.p2 = 0
+    }
+    public func t2axCode() -> Int { return code }
+}
+
+// T2axAnchor exists only to give T2axWeak a class to hold weakly. It has no
+// deinit, so it never moves T2axTracker.gone.
+public final class T2axAnchor {
+    public init() {}
+}
+
+// T2axWeak is the standing refutation of the size threshold: sixteen bytes,
+// the same as T2axInline, and boxed anyway, because a weak reference is not
+// bitwise takable and a value that cannot be taken bitwise cannot live in the
+// container's inline buffer. A generator that sorts by size gets this one
+// wrong, silently, and returns the box address as the code.
+public struct T2axWeak: T2axValue {
+    public var code: Int
+    public weak var r: T2axAnchor?
+    public init(code: Int) {
+        self.code = code
+        self.r = nil
+    }
+    public func t2axCode() -> Int { return code }
+}
+
+public func t2axMakeInline(_ code: Int) -> any T2axValue {
+    return T2axInline(code: code)
+}
+
+public func t2axMakeBoxed(_ code: Int) -> any T2axValue {
+    return T2axBoxed(code: code)
+}
+
+public func t2axMakeWeak(_ code: Int) -> any T2axValue {
+    return T2axWeak(code: code)
+}
+
+// t2axCall weights the payload's answer so that a container holding the wrong
+// payload is a wrong number rather than the same one.
+public func t2axCall(_ v: any T2axValue) -> Int {
+    return v.t2axCode() &* 7 &+ 3
+}
+
+// t2axMakeCustom and t2axMakeWitnessThree produce the two existentials the
+// fixture already refuses at their call sites, so that Go can obtain one and
+// hand it back.
+public func t2axMakeCustom(_ val: Int) -> any CustomValueProtocol {
+    return ConcreteCustomValue(val: val)
+}
+
+public func t2axMakeWitnessThree(_ base: Int) -> any SwiftwitnessxThree {
+    return SwiftwitnessxImpl(base: base)
+}
+
+// The shapes T2a refuses. Each one exists so that its refusal string is
+// produced by a real declaration rather than written for a case no input
+// reaches.
+
+public protocol T2axClassOnly: AnyObject {
+    func t2axClassCode() -> Int
+}
+
+public protocol T2axOther {
+    func t2axOtherCode() -> Int
+}
+
+public protocol T2axAssoc {
+    associatedtype Element
+    func t2axAssocCode() -> Int
+}
+
+public protocol T2axRefined: T2axValue {
+    func t2axRefinedCode() -> Int
+}
+
+@_marker public protocol T2axMarker {}
+
+@objc public protocol T2axObjC {
+    func t2axObjCCode() -> Int
+}
+
+public func t2axCallClassOnly(_ v: any T2axClassOnly) -> Int {
+    return v.t2axClassCode()
+}
+
+public func t2axCallComposition(_ v: any T2axValue & T2axOther) -> Int {
+    return v.t2axCode() &+ v.t2axOtherCode()
+}
+
+public func t2axCallAssoc(_ v: any T2axAssoc) -> Int {
+    return v.t2axAssocCode()
+}
+
+public func t2axCallRefined(_ v: any T2axRefined) -> Int {
+    return v.t2axRefinedCode()
+}
+
+public func t2axCallMarker(_ v: any T2axMarker) -> Int {
+    return 1
+}
+
+public func t2axCallObjC(_ v: any T2axObjC) -> Int {
+    return v.t2axObjCCode()
+}
+
+public func t2axCallForeign(_ v: any Swift.Error) -> Int {
+    return 1
+}

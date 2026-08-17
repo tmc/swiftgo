@@ -303,11 +303,60 @@ func accessorNames(line string) []string {
 	return out
 }
 
+// A Protocol is one protocol declaration's header, and the associated types
+// printed inside it.
+//
+// Protocols are collected beside Decls rather than as one of them. A protocol
+// declares no entry point to call, so it is not a candidate for binding and
+// does not belong in the declaration census; what a caller needs from one is
+// what its existential looks like, and that is decided by the header. A
+// protocol whose header the tracker could not read is not recorded at all,
+// which reads as "no such protocol" rather than as an unconstrained one.
+type Protocol struct {
+	// Name is the protocol's own name, unqualified.
+	Name string
+	// Inherited is the inheritance clause, entry by entry and verbatim:
+	// the protocols this one refines, and AnyObject when it is written.
+	Inherited []string
+	// AssociatedTypes are the associated type names, in printed order.
+	AssociatedTypes []string
+	// Attributes are the attributes printed on the declaration's own line,
+	// such as @objc and @_marker.
+	Attributes []string
+}
+
+// ClassConstrained reports whether the protocol is restricted to class types,
+// which an interface prints as AnyObject in the inheritance clause.
+//
+// It is a property of the protocol's own clause only. A protocol that refines
+// another one which is class-constrained is not reported here, which is why
+// Inherited is exported: a caller that must be sure asks for an empty clause.
+func (p Protocol) ClassConstrained() bool {
+	for _, in := range p.Inherited {
+		if in == "AnyObject" {
+			return true
+		}
+	}
+	return false
+}
+
+// HasAttribute reports whether the protocol's own line carried the attribute,
+// which is written with its leading at sign: "@objc".
+func (p Protocol) HasAttribute(name string) bool {
+	for _, a := range p.Attributes {
+		if a == name || strings.HasPrefix(a, name+"(") {
+			return true
+		}
+	}
+	return false
+}
+
 // File is a parsed .swiftinterface: what the file says about itself, and what
 // it declares.
 type File struct {
-	Header Header
-	Decls  []Decl
+	Header    Header
+	Decls     []Decl
+	Protocols []Protocol
 }
 
 // Parse reads from r and parses .swiftinterface contents. It does not judge
@@ -318,6 +367,8 @@ func Parse(r io.Reader, module string) (*File, error) {
 	scanner := bufio.NewScanner(r)
 	var header Header
 	var decls []Decl
+	var protocols []Protocol
+	protoIndex := make(map[string]int)
 	var currentAttributes []string
 	var currentAvailability []Availability
 	var tr scopeTracker
@@ -353,6 +404,25 @@ func Parse(r io.Reader, module string) (*File, error) {
 		}
 		if skip || line == "" || strings.HasPrefix(line, "//") || strings.HasPrefix(line, "/*") {
 			continue
+		}
+
+		// A protocol declares nothing to call, so it produces no Decl and
+		// nothing below reads it. Its header is recorded separately: a
+		// caller lowering a value of protocol type needs to know whether
+		// the protocol is class-constrained, refines another, or has an
+		// associated type, and no member line says any of that.
+		if !tr.lost && scope == ScopeTopLevel {
+			if p, ok := protocolHeader(line); ok {
+				protoIndex[p.Name] = len(protocols)
+				protocols = append(protocols, p)
+			}
+		}
+		if scope == ScopeType && scopeName != "" {
+			if name := associatedTypeName(line); name != "" {
+				if i, ok := protoIndex[scopeName]; ok {
+					protocols[i].AssociatedTypes = append(protocols[i].AssociatedTypes, name)
+				}
+			}
 		}
 
 		// A property's accessors are printed inside its braces, one per
@@ -658,7 +728,56 @@ func Parse(r io.Reader, module string) (*File, error) {
 	}
 	ResolveExtensionProvenance(decls, module)
 	resolveSuperclassRequirements(decls, module)
-	return &File{Header: header, Decls: decls}, nil
+	return &File{Header: header, Decls: decls, Protocols: protocols}, nil
+}
+
+// protocolHeader reads a protocol declaration's header off one line.
+//
+// The second result is false for a line that does not declare a protocol, and
+// for one that declares it after another scope keyword: the brace tracker reads
+// the first keyword as the one whose body the line opens, so a protocol behind
+// another keyword stands in a scope this parser did not follow.
+func protocolHeader(line string) (Protocol, bool) {
+	at := keywordIndex(line, "protocol ")
+	if at == -1 {
+		return Protocol{}, false
+	}
+	for _, kw := range scopeKeywords {
+		if kw.word == "protocol " {
+			continue
+		}
+		if i := keywordIndex(line, kw.word); i != -1 && i < at {
+			return Protocol{}, false
+		}
+	}
+	rest := strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(line[at+len("protocol "):]), "{"))
+	p := Protocol{Name: headerName(rest)}
+	if p.Name == "" {
+		return Protocol{}, false
+	}
+	if i := strings.Index(rest, ":"); i != -1 {
+		for _, in := range strings.Split(rest[i+1:], ",") {
+			if in = strings.TrimSpace(in); in != "" {
+				p.Inherited = append(p.Inherited, in)
+			}
+		}
+	}
+	for _, w := range strings.Fields(line[:at]) {
+		if strings.HasPrefix(w, "@") {
+			p.Attributes = append(p.Attributes, w)
+		}
+	}
+	return p, true
+}
+
+// associatedTypeName reads the name out of an "associatedtype E" line, which
+// an interface prints inside the protocol's braces and which declares no
+// callable entity. It is empty for every other line.
+func associatedTypeName(line string) string {
+	if keywordIndex(line, "associatedtype ") != 0 {
+		return ""
+	}
+	return headerName(line[len("associatedtype "):])
 }
 
 func ParseFile(path string) (*File, error) {

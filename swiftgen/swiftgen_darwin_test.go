@@ -25,7 +25,9 @@ var (
 	fixtureIface  string
 	fixtureHeader swiftinterface.Header
 	fixtureDecls  []swiftinterface.Decl
-	fixtureProbe  func(string) error
+
+	fixtureProtocols []swiftinterface.Protocol
+	fixtureProbe     func(string) error
 )
 
 func TestMain(m *testing.M) {
@@ -85,6 +87,7 @@ func buildFixture(dir string) error {
 
 	fixtureDir, fixtureLib, fixtureIface = dir, lib, iface
 	fixtureHeader, fixtureDecls, fixtureProbe = parsed.Header, decls, probe
+	fixtureProtocols = parsed.Protocols
 	return nil
 }
 
@@ -142,6 +145,7 @@ func generate(t *testing.T) (*Result, string) {
 		Header:       fixtureHeader,
 		MinimumMacOS: "26.0",
 		Decls:        fixtureDecls,
+		Protocols:    fixtureProtocols,
 		Probe:        fixtureProbe,
 		SwiftFlags: []string{
 			"-I", fixtureDir, "-L", fixtureDir, "-lswiftfixture",
@@ -171,6 +175,7 @@ func generate(t *testing.T) (*Result, string) {
 	writeCloseOrderGate(t, outDir)
 	writeCallbackGate(t, outDir)
 	writeT1cConformanceGate(t, outDir)
+	writeT2aExistentialGate(t, outDir)
 	return res, outDir
 }
 
@@ -200,6 +205,22 @@ var c2cCallbackGate []byte
 //
 //go:embed testdata/t1cconformance/zz_t1cconformance_test.go
 var t1cConformanceGate []byte
+
+// t2aExistentialGate is the fixture's own gate over the generated existential
+// API, carried beside the generated files for the reason the close-order gate
+// is: it reads the fixture's T2axTracker deinit counter, which is the only
+// thing that can tell a leaked container from a released one, and swiftgen
+// cannot know about it for an arbitrary module.
+//
+//go:embed testdata/t2aexistential/zz_t2aexistential_test.go
+var t2aExistentialGate []byte
+
+func writeT2aExistentialGate(t *testing.T, dir string) {
+	t.Helper()
+	if err := os.WriteFile(filepath.Join(dir, "zz_t2aexistential_test.go"), t2aExistentialGate, 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
 
 func writeT1cConformanceGate(t *testing.T, dir string) {
 	t.Helper()
@@ -343,6 +364,7 @@ func TestGenerateFixture(t *testing.T) {
 		"C2cxClearNullary",
 		"C2cxInstall",
 		"C2cxInstallNullary",
+		"CallExistential",
 		"DictionaryLookup",
 		"G1mxCountPairs",
 		"G1mxCountSet",
@@ -390,6 +412,7 @@ func TestGenerateFixture(t *testing.T) {
 		"SwiftstringxMakeBridged",
 		"SwiftstringxMakeLong",
 		"SwiftstringxUTF8Count",
+		"SwiftwitnessxCallThree",
 		// T1b. One generic declaration, two substitutions, two methods.
 		// The types are in the name because they are what tells the two
 		// apart, and because nothing in the interface chose them: the
@@ -406,6 +429,14 @@ func TestGenerateFixture(t *testing.T) {
 		"T1cxLayoutSizeOfT1cxPairOfT1cxElemInt",
 		"T1cxUnitOfT1cxBoxOfT1cxElem",
 		"T1cxUnitOfT1cxElem",
+		"T2axCall",
+		"T2axGoneCount",
+		"T2axMakeBoxed",
+		"T2axMakeCustom",
+		"T2axMakeInline",
+		"T2axMakeWeak",
+		"T2axMakeWitnessThree",
+		"T2axResetCount",
 		"VariadicSum",
 		"WrapOptionalInt",
 	}
@@ -505,6 +536,12 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture..returnDouble:=Swift.Double#false:=Swift.Double#false->Swift.Double",
 		"swiftfixture..returnFPTuple:=Swift.Double#false:=Swift.Double#false->Swift.Double->Swift.Double",
 		"swiftfixture..processSIMD:=Swift.SIMD4<Swift.Float>#false->Swift.SIMD4<Swift.Float>",
+		// T2a. callExistential stood among the refusals until the
+		// existential container was measured; it is bound now, and its
+		// payload is a trivial inline one, so it is the ledger movement
+		// and the differential evidence rather than the ownership
+		// evidence. See "## Changed expectations" in the T2a record.
+		"swiftfixture..callExistential:=any swiftfixture.CustomValueProtocol#false->Swift.Int",
 		"swiftfixture..makeIntArray:=Swift.Int#false->[Swift.Int]",
 		"swiftfixture..swiftarrayxSumInts:=[Swift.Int]#false->Swift.Int",
 		"swiftfixture..swiftarrayxCountAndFirst:=[Swift.Int]#false->Swift.Int->Swift.Int",
@@ -528,6 +565,7 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture..swiftstringxChecksum:=Swift.String#false->Swift.Int",
 		"swiftfixture..swiftstringxMakeLong:=Swift.Int#false->Swift.String",
 		"swiftfixture..swiftstringxMakeBridged->Swift.String",
+		"swiftfixture..swiftwitnessxCallThree:=any swiftfixture.SwiftwitnessxThree#false->Swift.Int->Swift.Int->Swift.Int",
 		"swiftfixture..swiftgenxNoArgs->Swift.Int",
 		"swiftfixture..swiftgenxAdd:=Swift.Int#false:=Swift.Int#false->Swift.Int",
 		"swiftfixture..swiftgenxNegate:=Swift.Int#false->Swift.Int",
@@ -619,6 +657,19 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture..t1cxLayoutSize:=T.Type#false->Swift.Int",
 		"swiftfixture..t1cxUnit:=T.Type#false->Swift.Int",
 		"swiftfixture..t1cxHeldUnit:=H.Type#false->Swift.Int",
+		// T2a. The counter the ownership gate reads, the three factories
+		// that produce a container of T2axValue -- one inline payload, one
+		// boxed by width and one boxed at the inline candidate's own size
+		// -- the call that takes one, and the two factories that let the
+		// pre-existing existential parameters be called at all.
+		"swiftfixture..t2axGoneCount->Swift.Int",
+		"swiftfixture..t2axResetCount->Swift.Int",
+		"swiftfixture..t2axMakeInline:=Swift.Int#false->any swiftfixture.T2axValue",
+		"swiftfixture..t2axMakeBoxed:=Swift.Int#false->any swiftfixture.T2axValue",
+		"swiftfixture..t2axMakeWeak:=Swift.Int#false->any swiftfixture.T2axValue",
+		"swiftfixture..t2axCall:=any swiftfixture.T2axValue#false->Swift.Int",
+		"swiftfixture..t2axMakeCustom:=Swift.Int#false->any swiftfixture.CustomValueProtocol",
+		"swiftfixture..t2axMakeWitnessThree:=Swift.Int#false->any swiftfixture.SwiftwitnessxThree",
 	}
 	var gotIdentities []string
 	for _, accepted := range res.Accepted {
@@ -674,7 +725,21 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		{"swifterrorxNative", "throwing declaration"},
 		{"genericIdentity", "generic"},
 		{"genericUnspecialized", "generic"},
-		{"callExistential", "no measured Go lowering"},
+		// callExistential and swiftwitnessxCallThree stood here as
+		// {"callExistential", "no measured Go lowering"} until T2a
+		// measured the opaque existential container. They are bound
+		// now, so those refusals are satisfied rather than dropped;
+		// both appear in the accepted-identity list above and in the
+		// ledger, and the existential shapes T2a still declines are the
+		// six named below. See "## Changed expectations" in the T2a
+		// record.
+		{"t2axCallClassOnly", "is class-constrained; its existential is a sixteen-byte class container"},
+		{"t2axCallComposition", "is a composition; it carries one witness table per protocol"},
+		{"t2axCallAssoc", "has associated type Element"},
+		{"t2axCallRefined", "refines swiftfixture.T2axValue"},
+		{"t2axCallMarker", "emits no descriptor $s12swiftfixture10T2axMarkerMp"},
+		{"t2axCallObjC", "is @objc; its existential is an Objective-C object reference"},
+		{"t2axCallForeign", "is declared in module Swift, whose protocol declarations this interface does not print"},
 		{"incrementScalarInout", "inout parameter"},
 		{"updatePointInout", "inout parameter"},
 		{"(unnamed deinit)", "deinitializer is not callable from Go"},
@@ -785,16 +850,16 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 	// resolved; and the four conformances are written as extensions, whose
 	// members are refused as members of an extension.
 	wantReceiverReasons := map[string]int{
-		"deinitializer is not callable from Go":                                   5,
+		"deinitializer is not callable from Go":                                   7,
 		"frozen receiver":                                                         5,
 		"generic receiver parent":                                                 5,
 		"non-final class property dispatch is unmeasured":                         1,
-		"property accessor is unresolved or unsupported":                          24,
-		"receiver parent has inheritance or conformance":                          20,
-		"receiver parent is not a resilient struct":                               29,
-		"static receiver property is unsupported":                                 3,
+		"property accessor is unresolved or unsupported":                          30,
+		"receiver parent has inheritance or conformance":                          26,
+		"receiver parent is not a resilient struct":                               37,
+		"static receiver property is unsupported":                                 4,
 		"unsupported accessor _read":                                              1,
-		"unsupported property type":                                               11,
+		"unsupported property type":                                               14,
 		"unsupported-shape: member of extension swiftfixture.SwiftwitnessxImpl":   2,
 		"unsupported-shape: member of extension swiftfixture.SwiftwitnessyBox":    1,
 		"unsupported-shape: member of extension swiftfixture.SwiftwitnessyImpl":   1,

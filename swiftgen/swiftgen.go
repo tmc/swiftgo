@@ -61,6 +61,15 @@ type Generator struct {
 	// [swiftinterface.Classify].
 	Decls []swiftinterface.Decl
 
+	// Protocols are the protocol declarations the same interface printed.
+	// They are not candidates for binding -- a protocol declares no entry
+	// point -- but a value of protocol type is lowered from them: whether
+	// the protocol is class-constrained, refines another, or has an
+	// associated type each decides a different container. An empty
+	// Protocols admits no existential at all, which is the safe reading of
+	// "the protocols were not read".
+	Protocols []swiftinterface.Protocol
+
 	// Probe resolves a candidate symbol. A nil error means the symbol is
 	// present in the image; any error refuses the declaration. Use
 	// [ProbeImage] for the ordinary case.
@@ -158,6 +167,29 @@ type Binding struct {
 	// one is a resilient struct, which exists only as storage its wrapper's
 	// constructor produces. It is empty for a non-generic binding.
 	Constructors []Constructor
+	// Producers is how a value of protocol type is obtained, parallel to
+	// ParamShapes: for an existential parameter, every declaration of this
+	// module that returns a container of that protocol. It is nil for every
+	// other parameter.
+	Producers [][]ExistentialProducer
+}
+
+// An ExistentialProducer is a declaration that returns a value of one protocol
+// type.
+//
+// A container is a value only Swift can build: it holds the payload's metadata
+// and its witness table, and nothing on the Go side has a payload to put in it.
+// So a binding that takes one is admitted only when this module also declares
+// something that returns one. Without that there is no way to obtain the
+// argument, and no way to compare the call against Swift either.
+type ExistentialProducer struct {
+	// Protocol is the module-qualified protocol whose container it returns.
+	Protocol string
+	// SwiftName is the declaration's base name, which the differential's
+	// Swift side calls.
+	SwiftName string
+	// GoName is the generated binding's name, which its Go side calls.
+	GoName string
 }
 
 // ReceiverBinding describes one owning wrapper for a resilient struct. The
@@ -511,7 +543,7 @@ func (g *Generator) Generate() (*Result, error) {
 // runtime handle: a receiver wrapper needs one to copy and destroy a value, and
 // a conformance query needs one to ask for a witness table.
 func packageUsesRuntime(res *Result) bool {
-	return len(res.Receivers) > 0 || len(res.Witnesses) > 0
+	return len(res.Receivers) > 0 || len(res.Witnesses) > 0 || packageUsesExistential(res)
 }
 
 func packageUsesFloat(res *Result) bool {
@@ -758,6 +790,25 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 		paramShapes[i] = s
 		goParams[i] = s.goType
 	}
+	// A value of protocol type has to come from somewhere. The container
+	// carries the payload's metadata and its witness table, and nothing on
+	// the Go side has a payload to put in one, so the argument is obtained
+	// by calling something in this module that returns one.
+	var producers [][]ExistentialProducer
+	for i, s := range paramShapes {
+		if s.kind != shapeExistential {
+			continue
+		}
+		made := g.existentialProducers(s.protoName)
+		if len(made) == 0 {
+			return Binding{}, fmt.Sprintf("parameter %d has type %q and this module declares nothing that returns one; a container is a value only Swift can build",
+				i, d.Params[i].Type)
+		}
+		if producers == nil {
+			producers = make([][]ExistentialProducer, len(paramShapes))
+		}
+		producers[i] = made
+	}
 
 	var result, goResult string
 	var resultShape shape
@@ -836,8 +887,10 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 		plan.Args[i] = alloc.place(s)
 	}
 	plan.Result = planResultShape(resultShape)
-	if plan.Result.Kind == swiftcall.ResultNone && resultShape.kind == shapeStruct {
-		// A struct value wider than four words: written through x8.
+	if plan.Result.Kind == swiftcall.ResultNone &&
+		(resultShape.kind == shapeStruct || resultShape.kind == shapeExistential) {
+		// A struct value wider than four words, and an existential
+		// container of any protocol: written through x8.
 		plan.IndirectResult = true
 	}
 	// Where each value travels is decided here rather than by an argument
@@ -858,7 +911,47 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 		ParamShapes: paramShapes,
 		ResultShape: resultShape,
 		Plan:        plan,
+		Producers:   producers,
 	}, ""
+}
+
+// existentialProducers lists the declarations of this module that return a
+// container of the named protocol, in the order the interface prints them.
+//
+// The predicate is the one bind applies to the producer itself: a top-level
+// function, direct, spellable, available at the target, taking one Swift.Int
+// and returning that protocol's existential, whose symbol resolves. So a
+// producer named here is a producer this generator binds, and the generated
+// differential can call it by name. TestT2aProducersAreBound holds the two
+// halves together.
+func (g *Generator) existentialProducers(proto string) []ExistentialProducer {
+	var out []ExistentialProducer
+	for i := range g.Decls {
+		d := &g.Decls[i]
+		if d.Kind != swiftinterface.KindFunc || d.Scope != swiftinterface.ScopeTopLevel ||
+			d.Verdict != swiftinterface.VerdictDirect || !goIdentifier(d.Name) {
+			continue
+		}
+		if len(d.Params) != 1 || d.Params[0].Type != "Swift.Int" || d.Params[0].InOut {
+			continue
+		}
+		if len(d.Results) != 1 || strings.TrimSpace(d.Results[0]) != "any "+proto {
+			continue
+		}
+		if ok, _ := d.MacOSAvailability(g.MinimumMacOS); !ok {
+			continue
+		}
+		sym, err := swiftmangle.MangleFunc(swiftmangle.Func{
+			Module: g.Module, Name: d.Name,
+			Params: []string{d.Params[0].Type}, Labels: []string{d.Params[0].Label},
+			Result: d.Results[0],
+		})
+		if err != nil || g.Probe(sym) != nil {
+			continue
+		}
+		out = append(out, ExistentialProducer{Protocol: proto, SwiftName: d.Name, GoName: exportedName(d.Name)})
+	}
+	return out
 }
 
 // typeKinds is the nominal kind of every type of this module named in the
@@ -1505,6 +1598,9 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	if packageUsesArray(res) {
 		b.WriteString("\t\"github.com/tmc/swiftgo/swiftarray\"\n")
 	}
+	if packageUsesExistential(res) {
+		b.WriteString("\t\"github.com/tmc/swiftgo/swiftexistential\"\n")
+	}
 	if packageUsesHashed(res) {
 		b.WriteString("\t\"github.com/tmc/swiftgo/swifthashed\"\n")
 	}
@@ -1587,6 +1683,7 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 
 	g.emitValueTypes(&b, res)
 	g.emitArrayHelpers(&b, res)
+	g.emitExistentialTypes(&b, pkg, res)
 
 	for _, bind := range res.Bound {
 		g.emitFunc(&b, pkg, bind)
@@ -1706,6 +1803,9 @@ func (g *Generator) emitHandle(b *bytes.Buffer, pkg string, res *Result) {
 	for _, s := range builders {
 		fmt.Fprintf(b, "\t%s *swiftarray.Builder\n", arrayBuilderVar(s))
 	}
+	for _, s := range existentialShapes(res) {
+		fmt.Fprintf(b, "\t%s *swiftexistential.Builder\n", existentialBuilderVar(s))
+	}
 	b.WriteString("}\n\n")
 
 	b.WriteString("// handleGen hands out one generation per open. A generation is never\n")
@@ -1744,6 +1844,17 @@ func (g *Generator) emitHandle(b *bytes.Buffer, pkg string, res *Result) {
 		fmt.Fprintf(b, "\tlib.%s, err = swiftarray.NewBuilder(%q)\n", arrayBuilderVar(s), s.elemMangled)
 		b.WriteString("\tif err != nil {\n")
 		fmt.Fprintf(b, "\t\treturn nil, fmt.Errorf(%q, err)\n", pkg+": Array element metadata: %w")
+		b.WriteString("\t}\n")
+	}
+	// The existential type's own metadata, resolved once per protocol. The
+	// builder checks the container's shape against the forty-byte opaque
+	// form, so a protocol whose container is a different shape is an error
+	// from Open rather than a wrong forty bytes written at call time.
+	for _, s := range existentialShapes(res) {
+		fmt.Fprintf(b, "\tlib.%s, err = swiftexistential.NewBuilder(lib.runtime, %q)\n",
+			existentialBuilderVar(s), s.existMangled)
+		b.WriteString("\tif err != nil {\n")
+		fmt.Fprintf(b, "\t\treturn nil, fmt.Errorf(%q, err)\n", pkg+": existential "+s.swift+": %w")
 		b.WriteString("\t}\n")
 	}
 	if len(symbols) > 0 {
@@ -2356,9 +2467,18 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				continue
 			}
 			swiftArgs, goArgs := sampleArgs(bind, row)
+			swiftExpr := bind.SwiftName + "(" + swiftArgs + ")"
+			if bind.ResultShape.kind == shapeExistential {
+				// A container has no printed form to compare, and
+				// its payload is opaque. What the two sides can
+				// both name is the dynamic type the container
+				// carries, which is the metadata word Go reads out
+				// of it and the type Swift's own reflection reports.
+				swiftExpr = "String(reflecting: type(of: " + swiftExpr + "))"
+			}
 			fmt.Fprintf(&b, "\t\t{\n")
 			fmt.Fprintf(&b, "\t\t\tName:  %q,\n", fmt.Sprintf("%s/%d", bind.SwiftName, row))
-			fmt.Fprintf(&b, "\t\t\tSwift: %q,\n", bind.SwiftName+"("+swiftArgs+")")
+			fmt.Fprintf(&b, "\t\t\tSwift: %q,\n", swiftExpr)
 			fmt.Fprintf(&b, "\t\t\tGo:    func() string { return %s },\n", goClosure(bind, goArgs))
 			fmt.Fprintf(&b, "\t\t},\n")
 		}
@@ -2390,6 +2510,8 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 		switch {
 		case len(bind.Substitution) > 0:
 			emitSubstitutedVerifyHelper(&b, bind)
+		case bindingUsesExistential(bind):
+			emitExistentialVerifyHelper(&b, bind)
 		case bindingHasResilientParam(bind):
 			emitVerifyHelper(&b, bind)
 		default:
@@ -2586,6 +2708,19 @@ func receiverSampleGo(typ string, row, i int) string {
 func sampleArgs(bind Binding, row int) (swift, goCall string) {
 	var sw, gc []string
 	for i, s := range bind.ParamShapes {
+		if s.kind == shapeExistential {
+			// A container is not a literal: it is obtained by calling
+			// something that returns one. Rotating through the
+			// producers by row is what puts both residencies through
+			// the same generated binding, since which one a payload
+			// lands in is the payload's property and not the call's.
+			made := bind.Producers[i]
+			p := made[row%len(made)]
+			n := sampleInt(row, i)
+			sw = append(sw, p.SwiftName+"("+strconv.Itoa(n)+")")
+			gc = append(gc, existentialProducerCall(s, p, n))
+			continue
+		}
 		lit, goLit := sampleShape(s, row, i)
 		gc = append(gc, goLit)
 		if s.variadic && lit == "" {
