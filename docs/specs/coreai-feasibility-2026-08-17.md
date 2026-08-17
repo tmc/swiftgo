@@ -269,8 +269,12 @@ them ordinary free functions:
     CoreAIRuntime.wrapCoreAIOwnedResolver((OwnedKernelResolutionContext) throws -> ...
 
 That 154 is an upper bound from a crude matcher — enum-case constructors inflate
-it — so it corroborates the direction of `8737DC77`'s ~1,100 union estimate
-without confirming its magnitude.
+it. `8737DC77` initially put the union figure at ~1,100 and has since **withdrawn
+it entirely** as an extrapolation from a ratio rather than a measurement. What
+stands is the 154 bound for one module, on this document's instrument, with its
+caveat. The two free functions above survive that caveat on their own, so the
+existence of out-of-interface callable entry points is settled; the magnitude
+across the union is unmeasured and no number should be quoted for it.
 
 `[INFERRED]` **F0 must freeze two labelled rows and never blend them.** ~300 is
 the *conformance target*: the public Swift API swiftgo must model. 1,409 is the
@@ -289,20 +293,52 @@ Split on `--- !tapi-tbd` and keep only the document whose install-name matches.
 
 ### Two carried forward
 
-`[READ]` **36 cross-module extension members** exist across the whole stack,
-spanning more than one module pair — not just `AIModel`. That is a better E1
-fixture set than CoreAIDelegates alone, and `8737DC77` has offered to enumerate
-them. Taken as an *independent check set against E1's output* rather than as E1
-input, so the instrument that verifies E1 is not the one that shaped it.
+`[READ]` **36 cross-module extension members** across the whole stack — 43
+symbol forms, since seven properties appear both as an accessor and as a
+property descriptor. Held as an *independent check set against E1's output*
+rather than as E1 input, so the instrument that verifies E1 is not the one that
+shaped it. Enumerated by `8737DC77` at
+`~/tmp/agent-collab/apple/20260817-8737DC77-checkset-and-retraction.md`.
 
-`[READ]` **24 async declarations**, each emitting a paired `async function
-pointer to ...` symbol alongside the direct entry. `[PROVED]` CoreAIRuntime's
-own document carries 11 of these pointers. `[INFERRED]` Resolving an async entry
-point by demangled name therefore yields **two symbols with the same prefix and
-different addresses**; the async ABI caller needs the function pointer, and
-choosing arbitrarily is a silent wrong address in the same family as the two E1
-now has teeth for. This belongs to A1, not E1, and A1 must not resolve async
-symbols by name alone.
+`[READ]` It is a better set than `AIModel` because most of it is not on CoreAI
+types at all: `Swift.Float.init(BFloat16)`, `Swift.Float.init<A: Float8Spec>`,
+`Swift.AdditiveArithmetic.isApproximatelyEqual<A: FloatingPoint>`,
+`CoreVideo.CVReadOnlyPixelBuffer.view()`. These are extensions on **stdlib and
+other-framework types**, mangled with CoreAI as the extension context, over six
+module pairs rather than one. They carry three shapes `AIModel` does not: a
+generic extension with a where-clause on the extended type, a constrained
+generic `init`, and a protocol extension. `[INFERRED]` If E1's model of
+"extension member" is built against `AIModel`, this is where it breaks — which
+is the whole reason to hold the set back until E1 has committed to a model.
+
+`[READ]` Two cautions from `8737DC77` on using it. The seven accessor /
+property-descriptor pairs are the likeliest source of a *false* mismatch, so
+check that before treating a disagreement as an E1 bug — though if E1 emits only
+one of the two, that is itself a finding. And the densest single case is
+`dispatch thunk of CoreAICommon.BufferManager.awaitAllBuffers() async -> ()`,
+which stacks async, protocol-witness dispatch and extension context on one
+declaration.
+
+`[PROVED]` **Async symbols are paired, but not uniformly** — and the exceptions
+are what make this dangerous. Measured over the union of all seven own-documents
+(2,918 symbols, reproducing `8737DC77`'s total exactly):
+
+    async function pointers: 28    direct async entries: 28
+    paired: 24    pointer-only: 4    direct-only: 4
+
+`[INFERRED]` So resolving an async entry point by demangled name returns two
+symbols, or one, or one of the wrong kind. The wrong-kind case is the silent
+one, because a lone symbol looks like an unambiguous hit. A resolver that takes
+"pointer if present, else direct entry" is wrong for the direct-only set; one
+that requires the pair fails on all eight exceptions. `[READ]` `8737DC77`'s
+rule is the right one and this document adopts it: **look up by kind and assert
+the kind you got.** This belongs to A1, not E1.
+
+`[PROVED]` One disagreement between instruments, unresolved: `8737DC77` measures
+2 direct-only, this document measures 4. The pointer-only count agrees at 4.
+The discrepancy is most likely in how each side recognizes a direct async entry
+from its demangling; it does not affect the conclusion, which needs only that
+both exception sets are non-empty. Recorded rather than reconciled.
 
 ## 3. The compiler is not closed
 
@@ -335,6 +371,13 @@ re-export closure already loaded, so it did not exercise the shipping-library
 axis at all — see §2. A cold `dlopen` of `CoreAI.framework` alone would have
 failed, because that document exports nothing. The first-call gate must
 therefore name the library it opens.
+
+`[READ]` Cleanest first-call candidates, per `8737DC77`, all with intact
+symbol pairs: `InferenceFunction.run(inputs:states:outputViews:)`,
+`ComputeStream.currentWorkCompleted()`, `AIModel.init(contentsOf:options:)`,
+`Compiler.compile(module:to:using:)`. `[INFERRED]` `loadFunction` remains the
+better first target than any of these — it is synchronous and `KF`, so it
+exercises the throw path without also requiring A1.
 
 `[PROVED]` Swift 6.4 classifies at least one fixture differently from 6.3.3
 (`swiftfixture.T1cxBox`, `count = 0, want 3`). This is a lead, not a diagnosis.
