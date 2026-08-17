@@ -358,6 +358,27 @@ func (s *symbol) appendParams(params, labels []string) error {
 	}
 	variadic := false
 	for i, p := range params {
+		isInOut := false
+		if rest, ok := strings.CutPrefix(p, "inout "); ok {
+			// inout is a parameter convention, not a type, so the
+			// spelling carries it the way @escaping does and the
+			// type encoder never sees it. Measured against the
+			// compiler on internal/fixture/fixture.swift:
+			//
+			//	incrementScalarInout(_ val: inout Int)
+			//	  $s12swiftfixture20incrementScalarInoutyySizF
+			//	swiftinoutxAddTo(_ val: inout Int, amount: Int)
+			//	  $s12swiftfixture16swiftinoutxAddTo_6amountySiz_SitF
+			//	updatePointInout(_ p: inout ResilientPoint, ...)
+			//	  $s12swiftfixture16updatePointInout_2dx2dyyAA09ResilientC0Vz_S2itF
+			//
+			// z follows the parameter's own type and precedes the
+			// tuple separator, so it sits inside the parameter list
+			// where K sits outside it. A lone inout parameter with a
+			// wildcard label stays bare — SizF, not Siz_tF — so the
+			// marker does not force the one-element tuple form.
+			isInOut, p = true, strings.TrimSpace(rest)
+		}
 		elem, isVariadic := VariadicElement(p)
 		if isVariadic {
 			// A Swift variadic is not a C variadic. The callee takes
@@ -368,11 +389,17 @@ func (s *symbol) appendParams(params, labels []string) error {
 			variadic = true
 			p = elem
 		}
+		if isInOut && isVariadic {
+			return fmt.Errorf("parameter %q: a variadic cannot be inout", params[i])
+		}
 		if err := s.appendTypeSpelling(p); err != nil {
 			return fmt.Errorf("parameter %q: %w", p, err)
 		}
 		if isVariadic {
 			s.raw("d")
+		}
+		if isInOut {
+			s.raw("z")
 		}
 		if i == 0 && len(params) > 1 {
 			s.raw("_")

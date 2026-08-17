@@ -2487,6 +2487,83 @@ public func t3xApplyPacked(_ kp: KeyPath<T3xPacked, Swift.Bool>, _ root: T3xPack
     return root[keyPath: kp]
 }
 
+// MARK: - B4: inout and throws (swiftinoutx, swifterrorx)
+//
+// B4 needs four cells and the fixture already had two of them: the trivial
+// inout is incrementScalarInout above, and the value-returning throw is
+// swifterrorxNative above. The two added here are the ones that were missing.
+//
+// swiftinoutxReplaceTracker is the NON-TRIVIAL inout. NonTrivialValue holds a
+// DestroyTracker class reference, so it carries the IsNonPOD value-witness
+// flag and an assignment through the inout address must destroy the old
+// tracker. Assigning a whole new value rather than mutating .val is what makes
+// the destroy happen: the caller can read DestroyTracker.destroyCount before
+// and after and see exactly one. The trivial inout above has nothing to
+// destroy, so it cannot witness that at all.
+public func swiftinoutxReplaceTracker(_ v: inout NonTrivialValue, val: Int) {
+    v = NonTrivialValue(val: val)
+}
+
+// swiftinoutxAddTo is a second trivial inout: unlike incrementScalarInout it
+// takes a second, ordinary parameter, so the plan has to place an address in
+// x0 and a value in x1 rather than one word. A binding that passed the value
+// where the address goes still produces a plausible number with one argument.
+public func swiftinoutxAddTo(_ val: inout Int, amount: Int) {
+    val &+= amount
+}
+
+// swifterrorxVoid is the VOID throw. Every other throwing declaration in this
+// fixture returns -> Int, so on the success path x0 carries a result and a
+// caller that read x0 instead of x21 would still look right. Here there is no
+// result at all: threw versus did-not-throw is the entire observable, and it
+// lives only in x21.
+public func swifterrorxVoid(_ code: Int) throws {
+    if code < 0 {
+        throw SwifterrorxNativeError(code: code)
+    }
+}
+
+// swifterrorxVoidCount records how many times swifterrorxVoidCounted ran to
+// completion, so a caller can tell "the call did not throw" from "the call did
+// not happen".
+public private(set) var swifterrorxVoidCount: Int = 0
+
+public func swifterrorxVoidCounted(_ code: Int) throws {
+    if code < 0 {
+        throw SwifterrorxNativeError(code: code)
+    }
+    swifterrorxVoidCount &+= 1
+}
+
+// swifterrorxBoxed throws a CLASS conforming to Error, so that the error box's
+// payload has a deinit and a caller can count destructions. The struct errors
+// above have no deinit at all: with them a binding that never released the box
+// and a binding that released it once are indistinguishable, and a binding that
+// released it twice is indistinguishable from either until the process dies.
+//
+// Measured contract for an untyped throw: the box arrives at +1 owned by the
+// caller and exactly one swift_errorRelease destroys it. Both neighbours are
+// observably wrong — zero releases leaves deinitCount at 0 and leaks the
+// payload, two releases segfault.
+public final class SwifterrorxBoxed: Error, CustomStringConvertible {
+    public static var deinitCount: Int = 0
+    public let code: Int
+    public init(code: Int) { self.code = code }
+    deinit { SwifterrorxBoxed.deinitCount &+= 1 }
+    public var description: String { "SwifterrorxBoxed(code: \(code))" }
+}
+
+public func swifterrorxBoxed(_ code: Int) throws -> Int {
+    if code < 0 {
+        throw SwifterrorxBoxed(code: code)
+    }
+    return code &* 2
+}
+
+public func swifterrorxBoxedDeinits() -> Int {
+    return SwifterrorxBoxed.deinitCount
+}
+
 // MARK: - E1x — extension members, qualified subjects and @_originallyDefinedIn
 //
 // @_originallyDefinedIn does not swap a module string into the extension
