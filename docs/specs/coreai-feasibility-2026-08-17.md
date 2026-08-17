@@ -647,6 +647,42 @@ was not what happened.
 gap; only accessors do. The hazard is the conjunction — accessors hide async-ness
 from the text, and calling one through the sync ABI faults.
 
+#### Narrowed: this bites a symbol-driven resolver, not an interface-driven one
+
+`[PROVED]` The hazard is materially smaller under this document's chosen
+contract, and `8737DC77` raised the narrowing against their own finding. The
+four CoreAI async accessors are public, but the interface **declares their
+async-ness explicitly** — all four say so in source-level text:
+
+    final public var ndArray: CoreAIRuntime::NDArray? {
+      get async throws
+    }
+
+Four `get async` accessors in `CoreAIRuntime.swiftinterface`, all annotated.
+
+`[INFERRED]` So what hides async-ness is the **demangled symbol**, not the
+interface. A pipeline driven by `.swiftinterface` — the contract settled in §1 —
+sees `get async throws` and never has the problem. The exposure belongs to a
+*symbol-driven* resolver: a `dlsym`-first binder, or `8737DC77`'s own shim
+design. Restated:
+
+> Async accessors are invisible in the symbol set's demangled text, so any
+> resolver that determines async-ness from symbols rather than from the
+> interface will fault. The paired-pointer test is what such a resolver needs;
+> an interface-driven one does not need it.
+
+For swiftgo this downgrades the finding from a blocker to a constraint on any
+future `dlsym`-first path. It does not change the A1 requirement, because these
+accessors are also `throws`, which B4 must handle first regardless.
+
+`[READ]` Checked and explicitly **not** a finding, recorded so it does not
+resurface: `InferenceValue` has a synchronous `public var ndArray { consuming
+get }` with the same name and type as the async ones. That looked like a
+sync/async overload pair on one type, which would be a genuine hazard. It is
+not — the async accessors are on `InferenceFunction.AsyncValue` and
+`AsyncMutableValue`, the synchronous one on `InferenceValue`. Different
+enclosing types, no collision.
+
 `[PROVED]` **A false start worth recording**, because it nearly became a seventh
 withdrawal. The first harness called the getter from C and the async symbol did
 segfault — but the *control* returned `25201459776` instead of `21`, because C
