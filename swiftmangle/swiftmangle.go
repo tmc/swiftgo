@@ -16,10 +16,25 @@ const (
 	Struct Nominal = "V"
 	Class  Nominal = "C"
 	Enum   Nominal = "O"
+	// Protocol is a protocol, mangled P. A protocol is not a type: it has
+	// no metadata symbol and no value representation, so it is valid only
+	// where a declaration's enclosing context is named, never in a
+	// signature. [Nominal.valid] excludes it for that reason and
+	// [Nominal.validReceiver] admits it.
+	Protocol Nominal = "P"
 )
 
+// valid reports whether n is a kind a type can have -- the kinds a metadata
+// symbol and a signature position accept.
 func (n Nominal) valid() bool {
 	return n == Struct || n == Class || n == Enum
+}
+
+// validReceiver reports whether n is a kind a declaration's enclosing context
+// can have. A protocol can be one and cannot be a type, which is the whole
+// difference from [Nominal.valid].
+func (n Nominal) validReceiver() bool {
+	return n.valid() || n == Protocol
 }
 
 // encodeIdentifier encodes a name as a length-prefixed identifier or uses
@@ -61,8 +76,23 @@ func abbreviation(name string) (string, bool) {
 	return s, true
 }
 
-// encodeNominal encodes module, type name and nominal kind for a metadata symbol,
-// without the "$s" prefix or the symbol suffix.
+// encodeNominal encodes module, type name and nominal kind for a metadata
+// symbol, without the "$s" prefix or the symbol suffix.
+//
+// module is the module the type mangles in, which @_originallyDefinedIn moves
+// away from the module whose interface declares it; see [Func.Module]. That is
+// what makes the word table below load-bearing rather than a nicety. A
+// retargeted type usually shares a word with the module it is retargeted to --
+// SwiftUICore's types retarget to SwiftUI, CoreAIDelegates' to CoreAIRuntime --
+// and the shared word is written as a letter naming the earlier one. Measured
+// against the compiler on a struct MMovedStruct moved to module MMoved:
+//
+//	$s6MMoved0A6StructVN     type metadata
+//	$s6MMoved0A6StructVMa    metadata accessor
+//
+// where 0A6Struct is the word MMoved, already in the table from the module,
+// then the literal "Struct". Concatenating length-prefixed identifiers gives
+// $s6MMoved12MMovedStructVN, which is a well-formed symbol naming nothing.
 func encodeNominal(module, typeName string, kind Nominal) (string, error) {
 	if !kind.valid() {
 		return "", fmt.Errorf("invalid nominal kind %q", string(kind))
@@ -71,21 +101,12 @@ func encodeNominal(module, typeName string, kind Nominal) (string, error) {
 		if s, ok := abbreviation(typeName); ok {
 			return s, nil
 		}
-		name, err := encodeIdentifier(typeName)
-		if err != nil {
-			return "", err
-		}
-		return "s" + name + string(kind), nil
 	}
-	m, err := encodeIdentifier(module)
-	if err != nil {
+	s := newSymbol(nil)
+	if err := s.appendNominalDecl(module, typeName, kind, "ty:"+module+"."+typeName); err != nil {
 		return "", err
 	}
-	name, err := encodeIdentifier(typeName)
-	if err != nil {
-		return "", err
-	}
-	return m + name + string(kind), nil
+	return s.body(), nil
 }
 
 // MangleMetadataAccessor returns the type metadata accessor symbol for the
@@ -108,27 +129,35 @@ func MangleMetadataSymbol(module, typeName string, kind Nominal) (string, error)
 }
 
 // MangleProtocolDescriptor returns the protocol descriptor symbol for the named
-// protocol. Protocols have no nominal kind.
+// protocol. Protocols have no nominal kind. module is the module the protocol
+// mangles in; see [Func.Module].
 func MangleProtocolDescriptor(module, protoName string) (string, error) {
 	if module == "Swift" {
 		if s, ok := abbreviation(protoName); ok {
 			return "$s" + s + "Mp", nil
 		}
-		name, err := encodeIdentifier(protoName)
-		if err != nil {
-			return "", fmt.Errorf("protocol descriptor for %s.%s: %w", module, protoName, err)
-		}
-		return "$ss" + name + "Mp", nil
 	}
-	m, err := encodeIdentifier(module)
+	body, err := encodeProtocol(module, protoName)
 	if err != nil {
 		return "", fmt.Errorf("protocol descriptor for %s.%s: %w", module, protoName, err)
 	}
-	name, err := encodeIdentifier(protoName)
-	if err != nil {
-		return "", fmt.Errorf("protocol descriptor for %s.%s: %w", module, protoName, err)
+	return "$s" + body + "Mp", nil
+}
+
+// encodeProtocol encodes a reference to a protocol declaration -- the module
+// and the name, with no kind letter -- without the "$s" prefix. As with
+// [encodeNominal] the word table is what makes a module and a name sharing a
+// word come out right: measured, wfx.wfxSpec's descriptor is $s3wfx0A4SpecMp,
+// not $s3wfx7wfxSpecMp.
+func encodeProtocol(module, protoName string) (string, error) {
+	s := newSymbol(nil)
+	if err := s.appendModule(module); err != nil {
+		return "", err
 	}
-	return "$s" + m + name + "Mp", nil
+	if err := s.appendIdentifier(protoName); err != nil {
+		return "", err
+	}
+	return s.body(), nil
 }
 
 // MangleExistentialType returns the runtime mangled name of the existential
@@ -144,15 +173,11 @@ func MangleExistentialType(module, protoName string) (string, error) {
 	if module == "" || module == "Swift" {
 		return "", fmt.Errorf("existential of %s.%s: only a protocol of a named module is encodable", module, protoName)
 	}
-	m, err := encodeIdentifier(module)
+	body, err := encodeProtocol(module, protoName)
 	if err != nil {
 		return "", fmt.Errorf("existential of %s.%s: %w", module, protoName, err)
 	}
-	name, err := encodeIdentifier(protoName)
-	if err != nil {
-		return "", fmt.Errorf("existential of %s.%s: %w", module, protoName, err)
-	}
-	return m + name + "_p", nil
+	return body + "_p", nil
 }
 
 // Demangle demangles a Swift symbol.

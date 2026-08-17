@@ -163,10 +163,15 @@ func (s *symbol) appendRef(i int) error {
 	return nil
 }
 
-// build renders the atoms, fusing adjacent runs.
-func (s *symbol) build() string {
+// build renders the whole symbol, prefix and all.
+func (s *symbol) build() string { return "$s" + s.body() }
+
+// body renders the atoms, fusing adjacent runs, with no symbol prefix. A
+// mangled type name -- what the runtime's metadata lookup takes -- is a body
+// without a prefix, and so is the nominal part a metadata symbol puts its own
+// suffix on.
+func (s *symbol) body() string {
 	var b strings.Builder
-	b.WriteString("$s")
 	for i := 0; i < len(s.atoms); {
 		a := s.atoms[i]
 		switch a.kind {
@@ -841,27 +846,79 @@ func (s *symbol) appendNominalDecl(module, name string, kind Nominal, key string
 	return nil
 }
 
-// appendExistential writes a value of protocol type: the protocol declaration,
-// then _p. A protocol declaration carries no nominal-kind letter -- the _p is
-// what says what it is -- and it takes an entity index of its own, so a symbol
-// naming the same protocol twice back-references the first mention.
+// appendExistential writes a value of protocol type: the module, the protocol's
+// name, then _p. A protocol reference carries no nominal-kind letter -- the _p
+// is what says what it is.
+//
+// The composite takes no entity index. Its two halves are substituted
+// separately, so a symbol naming the same protocol twice writes the module and
+// the name as two back-references rather than one. Measured against the
+// compiler: two(p: any ZSpec, q: any ZSpec) of zfx.ZHost is
+//
+//	$s3zfx5ZHostV3two1p1qSiAA5ZSpec_p_AaG_ptF
+//
+// where the second existential is AaG_p -- entity 0, the module, then entity 6,
+// the name -- and not a single reference to a protocol entity. Giving the
+// composite an index would both write the wrong text here and shift every entity
+// defined after it.
 func (s *symbol) appendExistential(t stype) error {
-	key := "proto:" + t.module + "." + t.name
-	if i, ok := s.subst[key]; ok {
-		if err := s.appendRef(i); err != nil {
-			return err
-		}
-		s.raw("_p")
-		return nil
-	}
 	if err := s.appendModule(t.module); err != nil {
 		return err
 	}
 	if err := s.appendIdentifier(t.name); err != nil {
 		return err
 	}
-	s.define(key)
 	s.raw("_p")
+	return nil
+}
+
+// appendReceiver writes the context of a member declaration: the type the
+// member belongs to, followed by an extension-context component when the
+// declaration mangles in a different module from the type.
+//
+// nominalModule is the module the type is declared in and declModule is the
+// module the declaration itself mangles in. The two are usually the same. They
+// come apart when a member is written in an extension declared elsewhere, and
+// -- independently -- when @_originallyDefinedIn(module:) moves the
+// declaration's mangling module; see [Func.Module].
+//
+// The component is not a property of being written in an extension, and an
+// implementation that keys it on extension membership is wrong in both
+// directions. An extension of a type in the same module mangles exactly as the
+// type's own body does, and a retargeted extension of a type in the module it
+// is retargeted to loses the component it would otherwise carry. Measured
+// against the compiler, four shapes from one build (~/tmp/e1mangle/mfix.swift):
+//
+//	extension MHost, same module        $s4mfix5MHostV10sameModuleSiyF
+//	extension MHost, moved to MMoved    $s4mfix5MHostV6MMovedE10movedLocalSiyF
+//	extension UUID, from mfix           $s10Foundation4UUIDV4mfixE12foreignPlainSiyF
+//	extension UUID, moved to Foundation $s10Foundation4UUIDV12foreignMovedSiyF
+//
+// The rule is a comparison of two modules, so the second and fourth rows --
+// one keeping the component and the other dropping it, both under the same
+// attribute -- fall out of the comparison rather than out of a special case
+// for the attribute.
+//
+// A protocol is the one exception and it is not a special case either: the
+// component is what tells a default implementation apart from the requirement
+// it satisfies, so dropping it would collide with the requirement's own
+// mangling. Measured: $s4mfix5PSpecPAAE5defltSiyF carries AAE, a reference to
+// the protocol's own module, where the same-module struct carries nothing.
+func (s *symbol) appendReceiver(nominalModule, nominal string, kind Nominal, declModule string) error {
+	key := "ty:" + nominalModule + "." + nominal
+	if kind == Protocol {
+		key = "proto:" + nominalModule + "." + nominal
+	}
+	if err := s.appendNominalDecl(nominalModule, nominal, kind, key); err != nil {
+		return err
+	}
+	if nominalModule == declModule && kind != Protocol {
+		return nil
+	}
+	if err := s.appendModule(declModule); err != nil {
+		return err
+	}
+	s.raw("E")
 	return nil
 }
 

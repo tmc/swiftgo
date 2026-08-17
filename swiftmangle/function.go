@@ -6,23 +6,65 @@ import (
 )
 
 // A Func is a function declaration to be mangled. It describes a direct call
-// and a generic one at depth zero: no throws, no async, no mutating or static
-// receiver, no key paths, and no stdlib types beyond the ones EncodeType
-// accepts. A generic signature may state conformance requirements, and a
-// parameter may be a type parameter's metatype; every other generic shape is
-// an error rather than a plausible symbol.
+// and a generic one at depth zero: no async, no mutating or static receiver,
+// no key paths, and no stdlib types beyond the ones EncodeType accepts. A
+// generic signature may state conformance requirements, and a parameter may be
+// a type parameter's metatype; every other generic shape is an error rather
+// than a plausible symbol.
 //
 // The zero value mangles nothing. Module and Name are required.
 type Func struct {
-	// Module is the Swift module the declaration lives in.
+	// Module is the module the declaration mangles in.
+	//
+	// It is not necessarily the module whose .swiftinterface declares it.
+	// @_originallyDefinedIn(module:) moves a declaration's mangling module
+	// without moving where it is declared or which library ships it, and
+	// the symbol then names the module the attribute gives. The three are
+	// independent facts and this package is told the mangling one; nothing
+	// here infers it from a file, because inferring it emits a well-formed
+	// symbol that resolves to nothing. Measured: AIModel.loadFunction is
+	// declared in CoreAIDelegates and mangles 13CoreAIRuntime, and the
+	// 19CoreAIDelegates spelling of it exists in no library.
+	//
+	// The attribute is not an extension feature. It sits on structs,
+	// classes, enums, protocols, individual members and top-level
+	// functions as readily as on extension blocks -- of the 2,160 blocks
+	// carrying it in MacOSX27.0.sdk, only 1,216 are extensions -- so it is
+	// honored here as the module of whatever declaration is being mangled,
+	// with extension membership orthogonal to it. See
+	// docs/specs/coreai-feasibility-2026-08-17.md.
 	Module string
 	// Name is the base name, without labels or parentheses.
 	Name string
-	// Nominal, when set, is the type whose body the declaration sits in,
-	// and NominalKind is that type's kind. A top-level function leaves
-	// both empty.
+	// Nominal, when set, is the type the declaration is a member of, and
+	// NominalKind is that type's kind. A top-level function leaves both
+	// empty. Whether the member is written in the type's own body or in an
+	// extension is not recorded, because for a type of the same module the
+	// two mangle alike; NominalModule is what decides the difference.
 	Nominal     string
 	NominalKind Nominal
+	// NominalModule is the module Nominal is declared in. The zero value
+	// means Module, which is the ordinary case: a member of a type of the
+	// module the declaration mangles in.
+	//
+	// It differs from Module when a member is reached through an extension
+	// whose mangling module is not the extended type's -- an extension of
+	// another module's type, or one @_originallyDefinedIn moves elsewhere.
+	// The symbol then carries an extension-context component naming
+	// Module, after the type, which is exactly what the difference between
+	// the two is for. See [symbol.appendReceiver] for the four measured
+	// shapes.
+	NominalModule string
+	// Throws marks a throwing function. The marker is part of the function
+	// signature, so it precedes the generic signature and its
+	// requirements: measured, genThrow<A>(A) throws -> Int is
+	// $s3qfx8genThrowySixKlF and genThrowReq<A: Hashable> is
+	// $s3zfx11genThrowReqySixKSHRzlF, K before l and before SHRz.
+	//
+	// The Swift error is returned out of band, in a register the direct
+	// call does not model, so a symbol mangled here is callable only by
+	// something that knows to check it.
+	Throws bool
 	// Params are the parameter types in declaration order, spelled as the
 	// interface spells them: "Swift.Int", "Foo.Bar", "Int".
 	Params []string
@@ -110,16 +152,23 @@ func MangleFunc(f Func) (string, error) {
 			return "", fmt.Errorf("mangle func %s.%s: nominal kind %q with no nominal type",
 				f.Module, f.Name, string(f.NominalKind))
 		}
+		if f.NominalModule != "" {
+			return "", fmt.Errorf("mangle func %s.%s: nominal module %q with no nominal type",
+				f.Module, f.Name, f.NominalModule)
+		}
 		if err := s.appendModule(f.Module); err != nil {
 			return "", fmt.Errorf("mangle func %s.%s: %w", f.Module, f.Name, err)
 		}
 	} else {
-		if !f.NominalKind.valid() {
+		if !f.NominalKind.validReceiver() {
 			return "", fmt.Errorf("mangle func %s.%s: invalid nominal kind %q",
 				f.Module, f.Name, string(f.NominalKind))
 		}
-		key := "ty:" + f.Module + "." + f.Nominal
-		if err := s.appendNominalDecl(f.Module, f.Nominal, f.NominalKind, key); err != nil {
+		nominalModule := f.NominalModule
+		if nominalModule == "" {
+			nominalModule = f.Module
+		}
+		if err := s.appendReceiver(nominalModule, f.Nominal, f.NominalKind, f.Module); err != nil {
 			return "", fmt.Errorf("mangle func %s.%s: receiver: %w", f.Module, f.Name, err)
 		}
 	}
@@ -132,6 +181,12 @@ func MangleFunc(f Func) (string, error) {
 	}
 	if err := s.appendSignature(f.Result, f.Params, f.Labels); err != nil {
 		return "", fmt.Errorf("mangle func %s.%s: %w", f.Module, f.Name, err)
+	}
+	if f.Throws {
+		// K closes the function signature, so it goes before the generic
+		// signature and before the requirements that lead it -- not at
+		// the end beside F. See [Func.Throws].
+		s.raw("K")
 	}
 	if len(f.GenericParams) > 0 {
 		for i, r := range f.Requirements {
