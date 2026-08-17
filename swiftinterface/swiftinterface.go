@@ -124,8 +124,41 @@ type Param struct {
 func CanonicalTypeSpelling(typ string) string { return strings.ReplaceAll(typ, "::", ".") }
 
 type Decl struct {
-	Module     string
-	ParentType string
+	// Module is the declaring module: the module the interface holding this
+	// declaration was parsed as. It is not necessarily the module the
+	// declaration's symbol names — see ManglingModule.
+	Module string
+	// ManglingModule is the module the declaration's symbol is mangled in.
+	// It is Module unless an @_originallyDefinedIn(module:) on the
+	// declaration, or on the extension block or nominal enclosing it, names
+	// another; the two are then separate facts and neither derives the
+	// other. AIModel.loadFunction(named:) is declared in CoreAIDelegates and
+	// mangles 13CoreAIRuntime, and the symbol assembled from the declaring
+	// module resolves to a null address with no error.
+	//
+	// For a member of an extension this is the extension's mangling module,
+	// which is what the member's extension-context component holds. Whether
+	// that component is emitted at all is decided by comparing it with the
+	// extended type's own module, ExtensionModule: measured against a
+	// fixture, an extension member carries the component exactly when the
+	// two differ. Neither "always emit it" nor "never emit it" is right —
+	// swiftfixture.E1xHost moved to E1xMoved keeps it and Foundation.UUID
+	// moved to Foundation loses it, and each rule emits a symbol that does
+	// not exist for the other case.
+	ManglingModule string
+	// OriginallyDefinedIn is every @_originallyDefinedIn clause that applies
+	// to the declaration: the ones written on it, or, for a declaration that
+	// writes none, the ones written on the extension block or nominal that
+	// encloses it. Attributes holds the same clauses as whitespace-separated
+	// tokens, which cannot say what they name: the module is a separate
+	// field there, so a run of them collapses to one repeated token.
+	OriginallyDefinedIn []OriginallyDefinedIn
+	// ManglingModuleUnread records that clauses applying to the declaration
+	// name more than one module, so which one its symbol uses was not read.
+	// It is the difference between "no override" and "the override was not
+	// read", which ManglingModule alone cannot say.
+	ManglingModuleUnread bool
+	ParentType           string
 	// ParentKind and ParentFrozen describe the enclosing nominal declaration
 	// when Scope is ScopeType. A receiver's calling convention depends on the
 	// nominal shape, so this fact is retained by parsing.
@@ -151,17 +184,32 @@ type Decl struct {
 	// the scope could not be read.
 	ScopeName string
 	// Extension provenance is retained without changing ScopeExtension.
-	ExtensionRawTarget     string
-	ExtensionModule        string
-	ExtensionNominal       string
-	ExtensionQualified     bool
-	ExtensionConformance   bool
-	ExtensionWhere         bool
-	ExtensionGeneric       bool
-	ExtensionNested        bool
-	ExtensionResolved      bool
-	ExtensionResolutionWhy string
-	Attributes             []string
+	ExtensionRawTarget string
+	// ExtensionModule is the module qualifying the extended type, read off
+	// the header: the module the type is declared in, not the module the
+	// extension is mangled in. ExtensionManglingModule is the second.
+	ExtensionModule    string
+	ExtensionNominal   string
+	ExtensionQualified bool
+	// ExtensionManglingModule is the module the enclosing extension block is
+	// mangled in: ExtensionOriginallyDefinedIn's module when the block
+	// carries the attribute, and the declaring module otherwise.
+	//
+	// The override belongs to the block and to nothing coarser.
+	// CoreAIDelegates.swiftinterface holds four blocks extending
+	// CoreAIRuntime::AIModel and only the fourth carries the attribute, so
+	// both manglings ship side by side; resolving the override by extended
+	// type, or by file, gets one half of AIModel wrong in one direction and
+	// the other half wrong in the other.
+	ExtensionManglingModule      string
+	ExtensionOriginallyDefinedIn []OriginallyDefinedIn
+	ExtensionConformance         bool
+	ExtensionWhere               bool
+	ExtensionGeneric             bool
+	ExtensionNested              bool
+	ExtensionResolved            bool
+	ExtensionResolutionWhy       string
+	Attributes                   []string
 	// Availability is every @available clause on the declaration, parsed.
 	// Attributes holds the same clauses as whitespace-separated tokens,
 	// which is enough to notice an attribute and not enough to read one:
@@ -377,6 +425,12 @@ func Parse(r io.Reader, module string) (*File, error) {
 	protoIndex := make(map[string]int)
 	var currentAttributes []string
 	var currentAvailability []Availability
+	// currentODI is the @_originallyDefinedIn run carried forward to the
+	// declaration below it, read alongside currentAvailability and for the
+	// same reason: the attribute is spelled once per platform and its module
+	// is a field of the clause, which the whitespace tokens in
+	// currentAttributes cannot hold.
+	var currentODI []OriginallyDefinedIn
 	var tr scopeTracker
 	// accessorOf is the index in decls of the property whose brace block is
 	// open, or -1. accessorDepth is the nesting depth inside that block: an
@@ -397,6 +451,12 @@ func Parse(r io.Reader, module string) (*File, error) {
 		// trailing brace opens.
 		inherited, ownDepth, contextUnread := tr.genericContext()
 		skip := tr.comment > 0 || tr.strDelim != ""
+		// The run read above this line belongs to whatever this line
+		// declares, including a scope this line opens. An extension header
+		// declares no keyword the scan below reads, so before the tracker
+		// carried the run the pending attributes were cleared at the header
+		// and never reached the block's members.
+		tr.pendingODI = currentODI
 		firstBrace := tr.advance(line)
 		// A line that made the tracker give up is a line the tracker did
 		// not read, so what it declares is not knowably at any scope.
@@ -440,7 +500,7 @@ func Parse(r io.Reader, module string) (*File, error) {
 		if accessorOf != -1 && depth == accessorDepth {
 			if a := accessorNames(line); a != nil {
 				decls[accessorOf].Accessors = append(decls[accessorOf].Accessors, a...)
-				currentAttributes, currentAvailability = nil, nil
+				currentAttributes, currentAvailability, currentODI = nil, nil, nil
 				continue
 			}
 		}
@@ -454,7 +514,7 @@ func Parse(r io.Reader, module string) (*File, error) {
 				if i := lastDeclIndex(decls, KindEnum, scopeName); i != -1 {
 					decls[i].Cases = append(decls[i].Cases, names...)
 				}
-				currentAttributes, currentAvailability = nil, nil
+				currentAttributes, currentAvailability, currentODI = nil, nil, nil
 				continue
 			}
 		}
@@ -477,6 +537,7 @@ func Parse(r io.Reader, module string) (*File, error) {
 				}
 			}
 			currentAvailability = append(currentAvailability, readAvailability(line)...)
+			currentODI = append(currentODI, readOriginallyDefinedIn(line)...)
 			continue
 		}
 
@@ -487,6 +548,7 @@ func Parse(r io.Reader, module string) (*File, error) {
 			}
 		}
 		currentAvailability = append(currentAvailability, readAvailability(line)...)
+		currentODI = append(currentODI, readOriginallyDefinedIn(line)...)
 
 		var kind DeclKind
 		declAt := -1
@@ -518,7 +580,7 @@ func Parse(r io.Reader, module string) (*File, error) {
 			// disclosed. See TestT3SubscriptsAreParsed.
 			kind = KindSubscript
 		} else {
-			currentAttributes, currentAvailability = nil, nil
+			currentAttributes, currentAvailability, currentODI = nil, nil, nil
 			continue
 		}
 
@@ -547,6 +609,35 @@ func Parse(r io.Reader, module string) (*File, error) {
 			Availability:         currentAvailability,
 			IsPublic:             keywordIndex(line, "public ") >= 0,
 		}
+
+		// The mangling module. A declaration's own clauses answer it; a
+		// declaration that writes none inherits the answer from the frame
+		// enclosing it, because a moved nominal takes its members with it
+		// and a moved extension block moves every member it holds. With
+		// neither, the mangling module is the declaring module — which is
+		// the assumption that must not be made silently, since it is what
+		// emits _$s19CoreAIDelegates... for a declaration whose symbol
+		// names 13CoreAIRuntime.
+		d.ManglingModule = module
+		d.OriginallyDefinedIn = currentODI
+		own, unread := manglingOverride(currentODI)
+		switch {
+		case unread:
+			d.ManglingModuleUnread = true
+		case own != "":
+			d.ManglingModule = own
+		default:
+			outer, outerClauses, outerUnread := tr.manglingContext()
+			switch {
+			case outerUnread:
+				d.ManglingModuleUnread = true
+				d.OriginallyDefinedIn = outerClauses
+			case outer != "":
+				d.ManglingModule = outer
+				d.OriginallyDefinedIn = outerClauses
+			}
+		}
+
 		if scope == ScopeExtension {
 			d.ExtensionRawTarget = ext.extRaw
 			d.ExtensionModule = ext.extModule
@@ -557,6 +648,14 @@ func Parse(r io.Reader, module string) (*File, error) {
 			d.ExtensionGeneric = ext.extGeneric
 			d.ExtensionNested = len(tr.stack) > 1
 			d.ExtensionRequirements = ext.extRequirements
+			d.ExtensionOriginallyDefinedIn = ext.originallyDefinedIn
+			d.ExtensionManglingModule = module
+			if ext.manglingModule != "" {
+				d.ExtensionManglingModule = ext.manglingModule
+			}
+			if ext.manglingModuleUnread {
+				d.ManglingModuleUnread = true
+			}
 		}
 
 		// keywordIndex rather than Contains, so that "nonmutating set"
@@ -738,7 +837,7 @@ func Parse(r io.Reader, module string) (*File, error) {
 		}
 
 		decls = append(decls, d)
-		currentAttributes, currentAvailability = nil, nil
+		currentAttributes, currentAvailability, currentODI = nil, nil, nil
 		// A property or a subscript that opened a brace on this line owns
 		// the accessor lines that follow, until the block closes. A block
 		// printed entirely on the declaration's own line — "{ get set }" —
@@ -830,8 +929,19 @@ func ParseModuleFile(path, module string) (*File, error) {
 }
 
 // ResolveExtensionProvenance records which extension members have a uniquely
-// resolved local public final nominal parent. It deliberately preserves the
-// extension scope; binding eligibility is a later generator decision.
+// resolved local public nominal parent: a struct, or a class that is final.
+// It deliberately preserves the extension scope; binding eligibility is a
+// later generator decision.
+//
+// A struct is admitted for the same reason a final class is, and the earlier
+// final-class-only rule was narrower than the fact it stood on. What the rule
+// is about is dispatch: a member of a non-final class may be overridden, so
+// the direct symbol is not what a caller holding a subclass must reach. A
+// struct cannot be subclassed, so a member of one has no dispatch thunk and
+// the direct symbol is the only entry point there is. Restricting to final
+// classes refused every struct extension in the SDK — AIModel is a struct
+// (7AIModelV), as are swiftfixture.E1xHost and Foundation.UUID — for a hazard
+// none of them has.
 func ResolveExtensionProvenance(decls []Decl, module string) {
 	type nominal struct {
 		kind          DeclKind
@@ -882,7 +992,7 @@ func ResolveExtensionProvenance(decls []Decl, module string) {
 			d.ExtensionResolutionWhy = "extension target is not public"
 			continue
 		}
-		if matches[0].kind != KindClass || !matches[0].final {
+		if matches[0].kind == KindClass && !matches[0].final {
 			d.ExtensionResolutionWhy = "extension target is not a final class"
 			continue
 		}
@@ -909,6 +1019,11 @@ type scopeTracker struct {
 	// from it: once the depth is off by one, every scope after it is a
 	// guess, so the tracker reports unknown for the rest of the file.
 	lost bool
+	// pendingODI is the @_originallyDefinedIn run read from the attribute
+	// lines above the line being consumed. An attribute run stands on its
+	// own lines, so a frame pushed by the header below it cannot see the run
+	// on the header line alone.
+	pendingODI []OriginallyDefinedIn
 }
 
 type scopeFrame struct {
@@ -926,12 +1041,46 @@ type scopeFrame struct {
 	extConformance bool
 	extWhere       bool
 	extGeneric     bool
+	// originallyDefinedIn is every @_originallyDefinedIn clause on the
+	// declaration that opened the frame — those written on the header line
+	// and those on the attribute lines immediately above it. manglingModule
+	// is the one module they name, or empty, and manglingModuleUnread
+	// records a run that names more than one.
+	//
+	// This is a frame field rather than a Decl field alone because the
+	// declarations inside the frame inherit it: a struct moved to another
+	// module takes its members with it, and every member of a moved
+	// extension block is moved. Before it existed, an attribute run above an
+	// extension header was cleared at the header and reached nothing.
+	originallyDefinedIn  []OriginallyDefinedIn
+	manglingModule       string
+	manglingModuleUnread bool
 	// genericParams are the type parameters the frame's own declaration
 	// spells, in order. An extension spells none even when its target is
 	// generic: it names them only in extRequirements below.
 	genericParams []string
 	// extRequirements are the requirements an extension header states.
 	extRequirements []Requirement
+}
+
+// manglingContext reports the module an enclosing declaration moves everything
+// inside it to, innermost first, or empty when none does. unread reports that
+// an enclosing declaration states an override this package did not read, which
+// is not the same answer as no override.
+func (t *scopeTracker) manglingContext() (module string, clauses []OriginallyDefinedIn, unread bool) {
+	if t.lost {
+		return "", nil, false
+	}
+	for i := len(t.stack) - 1; i >= 0; i-- {
+		f := &t.stack[i]
+		if f.manglingModuleUnread {
+			return "", f.originallyDefinedIn, true
+		}
+		if f.manglingModule != "" {
+			return f.manglingModule, f.originallyDefinedIn, false
+		}
+	}
+	return "", nil, false
 }
 
 func (t *scopeTracker) extensionFacts() scopeFrame {
@@ -1028,6 +1177,15 @@ func (t *scopeTracker) advance(line string) int {
 		return -1
 	}
 	header := headerFrame(line)
+	// The attribute run above the header and any clause on the header line
+	// itself state one fact together, so they are joined before the frame is
+	// pushed. A frame whose kind was not read is left alone: nothing inside
+	// it is bindable, so a module recorded for it would be a fact about a
+	// declaration this counter cannot see.
+	if header.kind != ScopeUnknown {
+		header.originallyDefinedIn = append(append([]OriginallyDefinedIn(nil), t.pendingODI...), readOriginallyDefinedIn(line)...)
+		header.manglingModule, header.manglingModuleUnread = manglingOverride(header.originallyDefinedIn)
+	}
 	pushed := false
 	first := -1
 	for i := 0; i < len(line); {
@@ -1180,11 +1338,7 @@ func headerFrame(line string) scopeFrame {
 				if j := strings.Index(rest, " : "); j >= 0 {
 					rest = strings.TrimSpace(rest[:j])
 				}
-				if j := strings.LastIndex(rest, "::"); j >= 0 {
-					frame.extQualified, frame.extModule, frame.extNominal = true, rest[:j], rest[j+2:]
-				} else {
-					frame.extNominal = rest
-				}
+				frame.extQualified, frame.extModule, frame.extNominal = splitExtensionSubject(rest)
 			}
 			if kw.kind == ScopeType {
 				switch kw.word {
@@ -1444,14 +1598,33 @@ func Classify(d *Decl, handle uintptr) {
 		// given: RegexBuilder extends Swift.BidirectionalCollection, and a
 		// member's symbol records both the extended context and the
 		// extending module. It may also be constrained by a where clause,
-		// which specialises the member further. Nothing in swiftmangle
-		// expresses any of that; the package mangles nominal metadata and
-		// protocol descriptors only. Binding such a member would mean
-		// emitting a symbol assembled from a context that was guessed,
-		// which is worse than emitting none.
-		d.Verdict = VerdictUnsupportedShape
-		d.Reason = "member of extension " + scopeLabel(d.ScopeName)
-		return
+		// which specialises the member further. Binding such a member
+		// would mean emitting a symbol assembled from a context that was
+		// guessed, which is worse than emitting none.
+		//
+		// ResolveExtensionProvenance is what turns a guess into a read.
+		// It runs before this and sets ExtensionResolved only when the
+		// extension names a unique local public struct or final class with
+		// no conformance, no where clause and no generic parameters — that
+		// is, when every part of the context the symbol records was read
+		// off the header rather than assumed. The two module facts the
+		// symbol needs are then both in hand: ExtensionManglingModule,
+		// which the extension-context component holds, and ExtensionModule,
+		// whose difference from it decides whether the component is
+		// emitted at all. A member that got that far is left to the
+		// ordinary shape checks below, the same ones a member written in
+		// the type's own body takes; it is refused here only when the
+		// provenance did not resolve, and then the reason says which part
+		// was not read.
+		if !d.ExtensionResolved {
+			d.Verdict = VerdictUnsupportedShape
+			why := d.ExtensionResolutionWhy
+			if why == "" {
+				why = "extension provenance unresolved"
+			}
+			d.Reason = "member of extension " + scopeLabel(d.ScopeName) + "; " + why
+			return
+		}
 	case ScopeUnknown:
 		// Not "no scope": "the scope was not read". A declaration whose
 		// context is unread is an unanswered question, and answering it

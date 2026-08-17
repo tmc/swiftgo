@@ -272,7 +272,7 @@ var genericCases = []genericCase{
 		wantContextUnread: true,
 		wantExtReqs:       []Requirement{{Kind: RequirementConformance, Subject: "T", Object: "F.Q"}},
 		wantVerdict:       VerdictUnsupportedShape,
-		wantReason:        "member of extension F.Box",
+		wantReason:        "member of extension F.Box; extension has conformance",
 	},
 
 	// A constraint spelled inside the parameter list is the same constraint
