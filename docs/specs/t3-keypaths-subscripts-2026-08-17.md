@@ -116,6 +116,40 @@ an offset computed from the index. `T3xPacked` is two Bools and an Int, laid out
 at 0, 1 and 8, and `hi` is at 1 where index times eight is 8. The mutation that
 computes the offset is a RED only because of pair C — see the gates table.
 
+### The fourth pair, and the hole three pairs left
+
+[PROVED] Found by the blind re-derivation control, not by this slice. The three
+pairs above run along a **diagonal**: two share a Value, none share a Root. A
+pattern cache keyed on the Root alone therefore answers all three correctly, and
+is wrong — the Root *and* the Value mangled names are both written into the
+pattern, so a cache that forgets the Value hands back a pattern carrying
+somebody else's Value.
+
+Measured, in a `git archive HEAD` copy, never in the repo:
+
+    null control                                 ok  5.971s
+    swiftkeypath.go:244  key := rootName+"\x00"+valueName -> key := rootName
+      go test ./swiftkeypath/                    ok  5.857s   GREEN
+      go test ./...                              exit 0       GREEN
+
+The shipped code was correct and no gate discriminated it. Three pairs on a
+diagonal exercise nothing along the Value axis; separating it needs an **L** —
+two entries sharing a Root.
+
+| pair | root | property | offset | component | value |
+|---|---|---|---|---|---|
+| D | `swiftfixture.AccS1` | field 0 | 0 | `0x01800000` | `Swift.Bool` |
+
+[PROVED] Pair D is pair A with one name changed, so the component word is
+byte-identical and only the Value differs — which is what makes it the gate for
+that axis and not for the component. It is a transposition (`AccS1.a` is an
+`Int`), built and never applied; the runtime does not check, as
+`TestT3TranspositionIsSilent` records. `TestT3PatternCacheSeparatesTheValueType`
+asserts the two objects are distinct, their classes distinct, and their
+components equal. Teeth: the mutation above, re-run with the gate present, is
+RED — `=== RUN TestT3PatternCacheSeparatesTheValueType` /
+`--- FAIL … (0.29s)`, built, not a `[build failed]`.
+
 [PROVED] Each pair executes three ways: the object is calibrated against the
 compiler's, the read is compared against Swift's own reader for the same
 property *and* against Swift applying the same key path, and the write is
@@ -128,8 +162,9 @@ stdlib-owned, so nothing in a fixture can attach a `deinit` to one and there is
 no deinit witness to count. The instrument is `swift_retainCount`, and the
 ledger is a delta.
 
-[PROVED] `swift_getKeyPath` instantiates **in place**: it writes the object into
-the pattern's cache word and keeps a reference there. A fresh `Path` therefore
+[PROVED] For a pattern with **no captured arguments** — every pattern this
+package builds — `swift_getKeyPath` instantiates **in place**: it writes the
+object into the pattern's cache word and keeps a reference there. A fresh `Path` therefore
 reads two, not one, and `Close` takes it back to two-minus-one. The floor is a
 named, deterministic condition — how many times the pattern has been used, not
 anything about the host — so RULE 4 does not apply, and the assertions are exact
@@ -137,6 +172,16 @@ deltas around a scope rather than absolute counts. The pattern cache is
 package-level and permanent for exactly this reason: a per-Builder cache would
 let the collector reach the `runtime.Pinner` while the Swift runtime still held
 a reference into the pinned record.
+
+[PROVED] The scope limit, which the first version of this document did not
+state: the floor of two is a property of the patterns built here, not of
+`swift_getKeyPath`. A pattern that captures arguments — a subscript index — is
+**not** cached and is allocated fresh per call, so the caller holds the only
+reference and the floor is zero. Two calls to `\Box[i]` with the same index
+return distinct objects at count one, while `\Box.items` returns one cached
+object; `AnyKeyPath.==` is the identity, never the pointer. This package builds
+no argument-carrying pattern, so the ledger stands — but it stands on that
+condition and not on a general property of the runtime.
 
 [PROVED] The second half of the ledger is the value a read produced.
 `swift_getAtKeyPath` returns it at +1, so a class-valued key path read that is
@@ -313,11 +358,16 @@ set, each with its gate, its null control and an anchor found in the case.
   `TestT3WriteThroughAReadOnlyPathIsPrevented` asserts the refusal, the read
   that still works, and that the two classes and the two component words differ.
   That is prevention, and it is not banked as a RED.
-* **Double-releasing a key path cannot be constructed.** The pattern's in-place
-  cache holds a permanent reference, so the object cannot be released to zero
-  through this package, and `Close` nils its handle so a second call is a no-op.
-  `TestT3OwnershipIsRetainRelease` asserts the no-op; it does not claim to have
-  observed a deallocation.
+* **`Close` is idempotent; over-release is not prevented.** `Close` nils its
+  handle, so a second call is a no-op, and `TestT3OwnershipIsRetainRelease`
+  asserts that. The stronger claim this document made first — that the cache
+  reference is a floor, so the object *cannot* be released to zero — is
+  **false**. The cache reference is one more count, not a floor: driving the
+  count 2 → 1 → 0 deallocates the object while the pattern's cache word still
+  points at it, and the word is never cleared, so the next use of that literal
+  faults. An off-by-one is a process-wide use-after-free, not a lost refcount.
+  `Path.Object`, `Path.Retain` and `swiftruntime.Release` are all exported, so
+  an external caller can construct it in one line. Prevention is not claimed.
 * **A key path whose Value is a dependent member cannot be expressed here.**
   `Builder.Field` takes `swiftruntime.Type` metadata for the value, which is
   always concrete, so `KeyPath<H, H.Element>` has no representation to refuse.
@@ -337,6 +387,37 @@ set, each with its gate, its null control and an anchor found in the case.
 
 Nothing was deleted. Every item below is a checked-in expectation whose VALUE
 changed, named here.
+
+**Four statements of this document changed value after a blind re-derivation
+control.** Named rather than silently rewritten:
+
+1. *"the direct symbol does not exist"* for a non-final class subscript → the
+   symbol exists as a local `t` symbol and is unexported. Witness:
+   `nm -a libsp.dylib` on an `open class` with a subscript gives
+   `t _$s2sp2ClCyS2icig` / `cis` / `ciM`, while `nm -gU` gives only `…Tj`. The
+   tests were already right — they use `dlsym` and `nm -gU` — and are unchanged;
+   the prose and one test comment overclaimed.
+2. *"`swift_getKeyPath` instantiates in place"*, stated unconditionally → true
+   only for patterns with no captured arguments.
+3. *"double-releasing cannot be constructed"* → false in its reason and its
+   scope; the cache reference is not a floor, and `Object`/`Retain`/`Release`
+   are exported.
+4. `swiftkeypath.go`'s `componentMutable` comment claimed a read-only path over
+   a `var` instantiates to the same object as the writable one. This
+   document's own `TestT3WriteThroughAReadOnlyPathIsPrevented` refutes it and
+   passes; the shipped comment was stale.
+
+The control itself: three agents re-derived key paths, subscripts and layout
+from the compiler with this document, the `t3_*` tests, and the T3 git range
+withheld; a fourth scored. All three self-reported uncontaminated and their
+workspaces were checked. **Its limitation, which weakens it:** the agreed
+control was the *other* arm re-deriving. This is a same-arm control — the agents
+share this repo and its priors — so it is structurally poor at catching an
+assumption held consistently across the arm, which is the correlated-error case
+two arms exist to catch. The long list of agreements is therefore **not**
+vindication; the subscript setter's shifted argument list, the most consequential
+subscript claim here, was not independently derived and remains resting on this
+document's own tests.
 
 **`swiftgen/testdata/swiftfixture.ledger.json`.** Read from the file, with the
 command the B0 record uses:
@@ -490,9 +571,10 @@ Swift shape — three encoding invariants with no reachable input — says so.
   receiver is obtained`, produced by five fixture subscripts.
 * *Coroutine-only subscripts.* `coroutine accessor _read; the yield-once
   convention is unmeasured`, produced by `T3xCoroSub`'s subscript.
-* *Non-final class subscripts.* Only the dispatch thunk is exported; the direct
-  symbol does not exist, which `TestT3NonFinalClassSubscriptHasOnlyAThunk`
-  asserts by resolving both. Refusal: `non-final class subscript; only the
+* *Non-final class subscripts.* Only the dispatch thunk is exported. The direct
+  symbol is **not absent** — `nm -a` finds it as a local `t` symbol — it is
+  unexported, so it is unreachable, which is what
+  `TestT3NonFinalClassSubscriptHasOnlyAThunk` asserts by resolving both. Refusal: `non-final class subscript; only the
   dispatch thunk is exported`, produced by `T3xOpenSub`.
 * *Subscripts of a generic nominal.* Refusal: `subscript of a generic type; the
   nominal's metadata is a hidden argument that is not supplied`, produced by
