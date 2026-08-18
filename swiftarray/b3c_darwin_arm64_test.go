@@ -260,8 +260,16 @@ func TestB3cFloatStride(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewBuilder(Sf): %v", err)
 	}
+	// Fatal rather than an error. Everything below writes elements at this
+	// stride and hands the buffer to Swift, so a wrong stride here is a
+	// corrupt Array, and whether the corruption produces a wrong number or
+	// a segmentation fault is a property of the process's memory layout
+	// rather than of the mistake. Stopping here makes the mutation tooth
+	// that changes the stride report an assertion with a number in it,
+	// which is stronger evidence than a fault; see the A1 record's
+	// "## Changed expectations".
 	if got, want := b.Stride(), uintptr(4); got != want {
-		t.Errorf("Float stride = %d, want %d", got, want)
+		t.Fatalf("Float stride = %d, want %d", got, want)
 	}
 
 	in := []float32{1, 2.5, 3, 4.25}
