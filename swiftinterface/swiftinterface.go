@@ -134,11 +134,92 @@ type Param struct {
 	// retains: an escaping closure's context is a reference-counted heap
 	// box, a nonescaping one's is whatever the caller put there.
 	Escaping bool
+	// Ownership records the ownership modifier the parameter was spelled
+	// with: "__shared", "__owned", "borrowing", "consuming", or "" for
+	// none. The modifier is trimmed from Type.
+	//
+	// It carries two separate facts and neither derives the other. It moves
+	// the SYMBOL — measured against the compiler, __shared carries h and
+	// __owned and consuming carry n, where plain and borrowing carry
+	// nothing — so a declaration parsed without it mangles to a name the
+	// compiler did not emit. And it moves the OWNERSHIP: a plain, __shared
+	// or borrowing parameter is @in_guaranteed and the CALLER destroys it,
+	// while __owned and consuming are @in and the CALLEE does, so a binding
+	// that discarded the modifier would destroy a value it no longer owns.
+	//
+	// Before V1 the modifier was trimmed and thrown away, which is why
+	// Foundation.URL.init(fileURLWithPath:) — whose String is __shared —
+	// could not be named at all.
+	Ownership string
+	// Default records the default-argument expression verbatim, as the
+	// interface prints it after the "=", or "" when the parameter has none.
+	//
+	// The expression is recorded rather than evaluated. Its
+	// default-argument GENERATOR is a local symbol of the declaring
+	// library that dlsym does not resolve, for every expression kind
+	// measured, so there is nothing in a shipped framework to call; what
+	// swiftc does in a calling image is re-emit a generator whose body
+	// forwards to an exported symbol the expression names. Recording the
+	// text is what lets a binding do the same, or refuse by naming the
+	// symbol it could not reach.
+	Default string
 }
 
 // CanonicalTypeSpelling normalizes Swift's module separator to the spelling
 // used by the generator. It preserves generic and tuple structure.
-func CanonicalTypeSpelling(typ string) string { return strings.ReplaceAll(typ, "::", ".") }
+// It also collapses the module qualifier a NESTED type repeats. Some SDK
+// interfaces qualify every component of a nested type separately, so
+// AIModelCache.Policy of CoreAIDelegates prints as
+//
+//	CoreAIDelegates::AIModelCache.CoreAIDelegates::Policy
+//
+// and replacing "::" alone gives
+// "CoreAIDelegates.AIModelCache.CoreAIDelegates.Policy", which names nothing:
+// it reads as a type Policy nested in a type CoreAIDelegates nested in
+// AIModelCache. The canonical spelling is CoreAIDelegates.AIModelCache.Policy.
+//
+// A nested type's enclosing type is in the same module by construction, so a
+// repeated qualifier is always the same module and dropping it loses nothing.
+// The leading one is kept, because that one is the module.
+//
+// This rule is READ off the interface files that use the form — the two
+// CoreAI ones — and not produced under controlled variation: swiftc's
+// -emit-module-interface on this host prints "NLib.NOuter.Policy" with no
+// "::" at all, so the printing mode that produces the doubled form could not
+// be reproduced here. What IS gated against the compiler is the other half:
+// that a nested type spelled the canonical way mangles to the symbol swiftc
+// emits. See TestV1NestedTypeSpelling.
+func CanonicalTypeSpelling(typ string) string {
+	typ = collapseRepeatedModule(typ)
+	return strings.ReplaceAll(typ, "::", ".")
+}
+
+// collapseRepeatedModule removes a module qualifier that follows a dot, which
+// is how a nested type's enclosing module is repeated.
+func collapseRepeatedModule(typ string) string {
+	for {
+		i := strings.Index(typ, "::")
+		if i < 0 {
+			return typ
+		}
+		// Find the start of the qualifier and whether a dot precedes it.
+		j := i
+		for j > 0 && (isTypeNameByte(typ[j-1])) {
+			j--
+		}
+		if j > 0 && typ[j-1] == '.' {
+			typ = typ[:j] + typ[i+2:]
+			continue
+		}
+		// Leading qualifier: keep it, and look past it.
+		rest := collapseRepeatedModule(typ[i+2:])
+		return typ[:i+2] + rest
+	}
+}
+
+func isTypeNameByte(b byte) bool {
+	return b == '_' || (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || (b >= '0' && b <= '9')
+}
 
 type Decl struct {
 	// Module is the declaring module: the module the interface holding this
@@ -3291,11 +3372,14 @@ func parseParamList(list string, subscript bool) []Param {
 		if field == "" {
 			continue
 		}
-		// Drop a default value, which may itself contain a colon.
+		// Split off a default value, which may itself contain a colon.
+		var deflt string
 		if eq := splitTop(field, '='); len(eq) > 1 {
 			field = strings.TrimSpace(eq[0])
+			deflt = strings.TrimSpace(strings.Join(eq[1:], "="))
 		}
 		var p Param
+		p.Default = deflt
 		if colon := splitTop(field, ':'); len(colon) > 1 {
 			names := strings.Fields(colon[0])
 			switch len(names) {
@@ -3321,10 +3405,27 @@ func parseParamList(list string, subscript bool) []Param {
 		}
 		p.InOut = hasParamModifier(p.Type, "inout")
 		p.Escaping = hasParamModifier(p.Type, "@escaping")
+		p.Ownership = paramOwnership(p.Type)
 		p.Type = trimParamModifiers(p.Type)
 		out = append(out, p)
 	}
 	return out
+}
+
+// ownershipModifiers are the four ownership spellings, in the order a
+// parameter may carry them. inout is not among them: it is a separate
+// convention with its own marker, and the two never appear together.
+var ownershipModifiers = []string{"__shared", "__owned", "borrowing", "consuming"}
+
+// paramOwnership reports which ownership modifier a parameter spelling
+// carries, or "" for none.
+func paramOwnership(typ string) string {
+	for _, mod := range ownershipModifiers {
+		if hasParamModifier(typ, mod) {
+			return mod
+		}
+	}
+	return ""
 }
 
 // hasParamModifier reports whether a parameter spelling begins with the given

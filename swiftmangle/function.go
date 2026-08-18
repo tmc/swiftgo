@@ -409,6 +409,50 @@ func (s *symbol) appendSignature(result string, params, labels []string) error {
 // A parameter list of two or more separates its first element from the rest
 // with a single underscore and closes with t; the underscore does not repeat
 // per element. threeInts measures as S2i_S2it, not S2i_Si_Sit.
+// ownershipMarker splits an ownership modifier off a parameter spelling and
+// returns the marker the symbol carries for it, together with the spelling the
+// type encoder sees.
+//
+// The four spellings do not fall into two groups the way the calling
+// convention does. Measured against the compiler on a resilient two-module
+// fixture, one declaration per row, read with nm -gU:
+//
+//	ownPlain(_ v: OwnRes)                 $s6OwnLib8ownPlainySiAA0A3ResVF
+//	ownBorrowing(_ v: borrowing OwnRes)   $s6OwnLib12ownBorrowingySiAA0A3ResVF
+//	ownShared(_ v: __shared OwnRes)       $s6OwnLib9ownSharedySiAA0A3ResVhF
+//	ownOwned(_ v: __owned OwnRes)         $s6OwnLib8ownOwnedySiAA0A3ResVnF
+//	ownConsuming(_ v: consuming OwnRes)   $s6OwnLib12ownConsumingySiAA0A3ResVnF
+//
+// So borrowing carries NO marker and mangles exactly as a plain parameter
+// does, while __shared carries h; __owned and consuming both carry n. The two
+// pairs a reader expects — (plain, borrowing) against (__shared) and (__owned,
+// consuming) — are not the pairs the mangling makes, and swift-demangle prints
+// ownBorrowing and ownPlain identically, so the demangled form cannot be used
+// to check this.
+//
+// The marker sits exactly where inout's z sits: after the parameter's own type
+// and before the tuple separator. Measured, ownTwo(_ a: __shared OwnRes, _ b:
+// __owned OwnRes) is $s6OwnLib6ownTwoySiAA0A3ResVh_ADntF.
+//
+// This is not a corner. Foundation.URL.init(fileURLWithPath:) takes a
+// __shared String, so its symbol is
+// $s10Foundation3URLV15fileURLWithPathACSSh_tcfC; the same symbol without the
+// h is well formed, demangles to a plausible declaration, and dlsym resolves
+// it to nothing.
+func ownershipMarker(p string) (marker, rest string) {
+	for _, m := range []struct{ spelling, marker string }{
+		{"__shared ", "h"},
+		{"__owned ", "n"},
+		{"consuming ", "n"},
+		{"borrowing ", ""},
+	} {
+		if r, ok := strings.CutPrefix(p, m.spelling); ok {
+			return m.marker, strings.TrimSpace(r)
+		}
+	}
+	return "", p
+}
+
 func (s *symbol) appendParams(params, labels []string) error {
 	if len(params) == 0 {
 		// No parameters is the empty tuple in argument position.
@@ -438,6 +482,11 @@ func (s *symbol) appendParams(params, labels []string) error {
 			// marker does not force the one-element tuple form.
 			isInOut, p = true, strings.TrimSpace(rest)
 		}
+		ownership, rest := ownershipMarker(p)
+		p = rest
+		if isInOut && ownership != "" {
+			return fmt.Errorf("parameter %q: inout carries its own convention and cannot also be spelled shared or owned", params[i])
+		}
 		elem, isVariadic := VariadicElement(p)
 		if isVariadic {
 			// A Swift variadic is not a C variadic. The callee takes
@@ -459,6 +508,9 @@ func (s *symbol) appendParams(params, labels []string) error {
 		}
 		if isInOut {
 			s.raw("z")
+		}
+		if ownership != "" {
+			s.raw(ownership)
 		}
 		if i == 0 && len(params) > 1 {
 			s.raw("_")

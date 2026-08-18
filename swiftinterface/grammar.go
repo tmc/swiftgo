@@ -115,7 +115,13 @@ func (g Grammar) String() string {
 // silently repaired.
 func (g Grammar) canonical(line string) string {
 	if g.Separator == "::" || g.Fallback != "" {
-		return strings.ReplaceAll(line, "::", ".")
+		// CanonicalTypeSpelling rather than a bare ReplaceAll: a
+		// printer that qualifies with "::" qualifies every component of
+		// a NESTED type separately, and replacing the separator alone
+		// turns AIModelCache.Policy into a three-level name that
+		// resolves to nothing. This is the one place the separator is
+		// handled, so it is the one place the repetition can be, too.
+		return CanonicalTypeSpelling(line)
 	}
 	return line
 }
