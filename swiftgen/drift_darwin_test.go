@@ -67,6 +67,15 @@ func findGeneratedPackages(t *testing.T, root string) map[string][]string {
 			switch d.Name() {
 			case ".git", "testdata", "node_modules":
 				return fs.SkipDir
+			case ".claude", "scratch":
+				// Both are in .git/info/exclude, so nothing under
+				// them can be committed output and this gate is
+				// about committed output. .claude/worktrees holds a
+				// worktree per concurrent workflow, each with its
+				// own half-finished copy of every generated package;
+				// walking into them made the gate report another
+				// agent's work in progress as this tree's drift.
+				return fs.SkipDir
 			}
 			return nil
 		}

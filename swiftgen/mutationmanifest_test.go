@@ -83,10 +83,18 @@ var mutationManifest = []manifestEntry{
 		anchor: "defer func() { _ = s0.Release() }()"},
 	{name: "release of the +1 result dropped", test: "TestB3bStringMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
 		anchor: "return \"\", fmt.Errorf(\"swiftfixture: B3bxWrap: release result: %w\", err)"},
+	// The two anchors below were TIGHTENED in V1. They were
+	// "text, err := ret.GoString()" and "return text, nil", which are two
+	// lines every String reader in every generated package contains; they
+	// identified exactly one case only for as long as this suite had one
+	// family of String cases. V1 added a String read on a RECEIVER property
+	// and both anchors matched it too. The cases are unchanged; what
+	// changed is the substring recorded here, to text that occurs in one
+	// case only.
 	{name: "small-form String read as a heap-buffer String", test: "TestB3bStringMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
-		anchor: "text, err := ret.GoString()"},
+		anchor: "Object: result.R2 &^ (0xa0 << 56)}"},
 	{name: "round trip truncated inside a multi-byte scalar", test: "TestB3bStringMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
-		anchor: "return text, nil"},
+		anchor: "text = text[:len(text)-2] + text[len(text)-1:]"},
 	{name: "the String's second word not counted against the register file", test: "TestB3bStringMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
 		anchor: "Symbol: \"$s12swiftfixture13b3bxMixStringyS2i_SSSitF\","},
 	{name: "the two String words swapped on the way in", test: "TestB3bStringMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
@@ -463,6 +471,30 @@ var mutationManifest = []manifestEntry{
 	{name: "the defaulted argument omitted from the outgoing arguments", test: "TestF2AsyncMutationTeeth", gate: "TestDifferential", nullControl: "runB4MutationTeeth",
 		anchor: "\targs = append(args, uintptr(a))\n\tcall, err := planF2xDefaults.StartWith(lib.async, fn, 0, 0, args)"},
 
+	// TestV1URLMutationTeeth (v1_teeth_darwin_test.go). The four ways V1's
+	// Foundation.URL binding can be wrong while every symbol still resolves
+	// and the package still compiles: the aggregate destroyed twice, its
+	// metadata taken from the wrong module, the destroy skipped entirely,
+	// and the String argument's two words exchanged.
+	//
+	// These mutate the URL package rather than the fixture package, so
+	// their runner and their null control are their own: the receiver they
+	// are about is Foundation's, not swiftfixture's.
+	//
+	// Exactly ONE is caught by an assertion — the leak, which moves a live
+	// block count by a number — and three by faults. That split is the
+	// measurement rather than a shortcoming: an over-release cannot be seen
+	// as a count, because the object is already gone before any counter
+	// could be read.
+	{name: "the aggregate argument destroyed twice", test: "TestV1URLMutationTeeth", gate: "TestDifferential", nullControl: "runV1URLMutationTeeth",
+		anchor: "\t_ = v.value.Type().Destroy(v.value.Pointer())"},
+	{name: "a foreign type's metadata taken from the wrong module", test: "TestV1URLMutationTeeth", gate: "TestDifferential", nullControl: "runV1URLMutationTeeth",
+		anchor: "{\"$sSSMa\", &lib.symURLMetadata},"},
+	{name: "the resilient aggregate never destroyed", test: "TestV1URLMutationTeeth", gate: "TestV1URLOwnershipBalances", nullControl: "runV1URLMutationTeeth",
+		anchor: "\tv.value = nil\n\treturn nil"},
+	{name: "the String result's one release skipped in a receiver getter", test: "TestV1URLMutationTeeth", gate: "TestV1URLOwnershipBalances", nullControl: "runV1URLMutationTeeth",
+		anchor: "\ttext, err := ret.GoString()\n\tif err != nil {\n\t\treturn \"\", err\n\t}\n\treturn text, nil"},
+
 	// TestD1DispatchMutationTeeth (d1_teeth_darwin_test.go). The four ways a
 	// dispatch can be wrong while every symbol resolves and every call
 	// returns: the slot, the two trailing witness_method words, and the self
@@ -589,7 +621,8 @@ var mutationManifest = []manifestEntry{
 // ordinary command's budget is the ten-minute default, and a regenerate-and-
 // child-test case costs seconds to tens of seconds each.
 var untaggedTeethAllowlist = map[string]string{
-	"TestGenerateFixture": "runs the unmutated differential exactly once, as the green path the mutation teeth are read against; it applies no mutation and iterates no case table",
+	"TestGenerateFixture":       "runs the unmutated differential exactly once, as the green path the mutation teeth are read against; it applies no mutation and iterates no case table",
+	"TestV1FoundationURLFromGo": "generates one receiver over Foundation.URL and runs its child go test exactly once, as the green path; it applies no mutation and iterates no case table. Measured cost on DEV: 0.9s, of which the child run is 0.4s — the package it generates has one receiver and six properties, not the whole fixture",
 }
 
 // teethShapedTests returns every Test function in dir that reaches the child
