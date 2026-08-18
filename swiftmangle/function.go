@@ -65,6 +65,21 @@ type Func struct {
 	// call does not model, so a symbol mangled here is callable only by
 	// something that knows to check it.
 	Throws bool
+	// Async marks an async function. The marker is Ya and it closes the
+	// function signature ahead of the throws marker: measured against the
+	// compiler on this project's own fixture, a1xWrap(_: Int) async -> Int
+	// is $s12swiftfixture7a1xWrapyS2iYaF and a1xThrows(_: Int) async
+	// throws -> Int is $s12swiftfixture9a1xThrowsyS2iYaKF, Ya before K.
+	//
+	// Without this field an async declaration mangled here produced a
+	// well-formed symbol naming a SYNCHRONOUS declaration that does not
+	// exist, and returned no error while doing it -- exactly the hazard
+	// this package's doc comment describes. The symbol the compiler
+	// exports for an async declaration also has a second form: the async
+	// function pointer, which is this symbol with Tu appended and which
+	// carries the frame size the caller must allocate. See
+	// [AsyncFunctionPointer].
+	Async bool
 	// Params are the parameter types in declaration order, spelled as the
 	// interface spells them: "Swift.Int", "Foo.Bar", "Int".
 	Params []string
@@ -181,6 +196,13 @@ func MangleFunc(f Func) (string, error) {
 	}
 	if err := s.appendSignature(f.Result, f.Params, f.Labels); err != nil {
 		return "", fmt.Errorf("mangle func %s.%s: %w", f.Module, f.Name, err)
+	}
+	if f.Async {
+		// Ya closes the function signature ahead of K. Measured:
+		// a1xThrows(_: Int) async throws -> Int is
+		// $s12swiftfixture9a1xThrowsyS2iYaKF, and the same symbol with
+		// the two markers swapped resolves to nothing.
+		s.raw("Ya")
 	}
 	if f.Throws {
 		// K closes the function signature, so it goes before the generic
@@ -620,3 +642,17 @@ func labelsAllWildcard(labels []string) bool {
 func OpaqueResult(result string) bool {
 	return strings.HasPrefix(strings.TrimSpace(result), "some ")
 }
+
+// AsyncFunctionPointer is the symbol of the async function pointer the
+// compiler exports beside an async declaration: the declaration's own symbol
+// with Tu appended.
+//
+// The two are used for different things and both are needed. The caller
+// branches to the direct entry; the async function pointer is where the frame
+// size comes from, and that size is per-callee and not derivable from the
+// signature. For a non-final class method, an actor method or a protocol
+// requirement the direct pair is not exported at all and the callable pair is
+// Tj plus TjTu, whose declared sizes differ from the direct pair's -- which is
+// why this function is not the whole answer for those shapes and they are
+// refused rather than mangled through it.
+func AsyncFunctionPointer(symbol string) string { return symbol + "Tu" }
