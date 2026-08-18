@@ -55,6 +55,18 @@ public class C {
   public static var onAClass: Swift.Int {
     get
   }
+  public class var overridableOnAnOpenClass: Swift.Int {
+    get
+  }
+}
+final public class F {
+  public static var onAFinalClass: Swift.Int {
+    get
+  }
+  public static let storedOnAFinalClass: Swift.Int
+  public class var overridableOnAFinalClass: Swift.Int {
+    get
+  }
 }
 public enum E {
   public static var onAnEnum: Swift.Int {
@@ -77,8 +89,16 @@ public struct G<T> {
 		{"settable", VerdictUnmeasured, "only the getter of a get-only static property is called"},
 		{"method", VerdictMetatypeSelf, "static method; self is type metadata"},
 		{"instance", VerdictUnmeasured, "no accessor symbol is mangled or called"},
-		{"onAClass", VerdictMetatypeSelf, "a class var selects its override out of that register"},
-		{"onAnEnum", VerdictMetatypeSelf, "a class var selects its override out of that register"},
+		// Changed by F1, which measured the class case rather than
+		// assuming it. The refusal for a non-final class stays, and its
+		// reason is now the one the measurement supports: the boundary
+		// is static against overridable, not struct against class.
+		{"onAClass", VerdictMetatypeSelf, "static property of non-final class"},
+		{"onAFinalClass", VerdictDirect, ""},
+		{"storedOnAFinalClass", VerdictDirect, ""},
+		{"overridableOnAFinalClass", VerdictMetatypeSelf, "it cannot be overridden, so it exports a concrete getter and no thunk"},
+		{"overridableOnAnOpenClass", VerdictClassDispatch, "an overridable type member exports a dispatch thunk"},
+		{"onAnEnum", VerdictMetatypeSelf, "static property of enum"},
 		{"onAGeneric", VerdictMetatypeSelf, "a generic type's metadata is a hidden argument"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
@@ -239,12 +259,16 @@ extension Absent::Nothing {
 	}
 
 	// A final class resolves as an extension target and its static property
-	// is still refused, by the kind rather than by the provenance. The two
-	// answers are separate on purpose: the symbol can be named for a class,
-	// and the call cannot be made for one.
+	// is admitted. Changed by F1: F0 refused it here and recorded that the
+	// refusal was about the kind rather than the provenance, which was the
+	// honest answer while the class case was unmeasured. It has since been
+	// measured, on H27 against AIModelCache.default and under controlled
+	// variation on a two-class probe, and the boundary it found is static
+	// against overridable. The open class above is the control that keeps
+	// this from being a widening: it is still refused, by the provenance.
 	d := findDecl(t, f.Decls, "onASealedClass")
-	if d.Verdict != VerdictMetatypeSelf {
-		t.Fatalf("a static property of a final class has verdict %q (%s), want %q", d.Verdict, d.Reason, VerdictMetatypeSelf)
+	if d.Verdict != VerdictDirect {
+		t.Fatalf("a static property of a final class has verdict %q (%s), want %q", d.Verdict, d.Reason, VerdictDirect)
 	}
 
 	// Without the imported facts nothing resolves, which is the property
@@ -260,5 +284,60 @@ extension Absent::Nothing {
 		if g.Decls[i].ExtensionResolutionWhy != "extension target is foreign module" {
 			t.Fatalf("%s: why = %q, want the foreign-module reason", g.Decls[i].Name, g.Decls[i].ExtensionResolutionWhy)
 		}
+	}
+}
+
+// TestF1LetDeclarationsAreVisible is the parser defect F1 had to lose. Before
+// it, "let" named no keyword the declaration scan read, so a stored constant
+// was swallowed whole: not accepted, not refused, invisible, and therefore
+// uncountable and undisclosable. The declaration this slice calls in CoreAI is
+// one of these.
+//
+// The backquote case is the second half. swiftc prints `default` because
+// default is a Swift keyword; the quoting is source syntax and the identifier
+// is seven characters, so a name kept with its quotes mangles a nine-character
+// one that no image exports.
+func TestF1LetDeclarationsAreVisible(t *testing.T) {
+	const src = `final public class Cache {
+  public static let ` + "`default`" + `: Swift.Int
+  public let instanceConstant: Swift.Int
+}
+public struct Plain {
+  public static var computed: Swift.Int {
+    get
+  }
+}
+`
+	decls := parseOne(t, "M", src)
+	// Five: the two nominals and the three properties. The count is
+	// asserted because the failure this test exists for is a declaration
+	// that is not there at all.
+	if len(decls) != 5 {
+		var names []string
+		for i := range decls {
+			names = append(names, string(decls[i].Kind)+" "+decls[i].Name)
+		}
+		t.Fatalf("parsed %d declarations %v, want 5: a let that is not parsed is invisible rather than refused", len(decls), names)
+	}
+
+	d := findDecl(t, decls, "default")
+	if !d.IsLet || !d.IsStatic || d.Kind != KindVar {
+		t.Fatalf("`default` parsed as kind %q, static %v, let %v", d.Kind, d.IsStatic, d.IsLet)
+	}
+	if len(d.Results) != 1 || d.Results[0] != "Swift.Int" {
+		t.Fatalf("`default` result %v, want [Swift.Int]", d.Results)
+	}
+	if d.Verdict != VerdictDirect {
+		t.Fatalf("`default` verdict %q (%s), want direct: a let is get-only by construction", d.Verdict, d.Reason)
+	}
+
+	// The instance let is visible and refused, which is the other half of
+	// "invisible is not refused".
+	i := findDecl(t, decls, "instanceConstant")
+	if i.Verdict != VerdictUnmeasured {
+		t.Fatalf("the instance let has verdict %q (%s), want unmeasured", i.Verdict, i.Reason)
+	}
+	if !i.IsLet || i.IsStatic {
+		t.Fatalf("the instance let parsed as static %v, let %v", i.IsStatic, i.IsLet)
 	}
 }

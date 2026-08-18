@@ -167,3 +167,73 @@ func TestCompareVersions(t *testing.T) {
 		}
 	}
 }
+
+// TestF1EnclosingAvailabilityIsInherited is the parser half of F0's first
+// recorded defect: an extension header's @available clause governs every member
+// of the block, and a member that writes none of its own used to read as
+// available everywhere.
+//
+// The two controls are what keep the fix from being "refuse everything in an
+// extension": the member of the unclaused extension must stay available at
+// every target, and a member with its own stricter clause must be governed by
+// both — the block's and its own — because neither is derivable from the other.
+func TestF1EnclosingAvailabilityIsInherited(t *testing.T) {
+	const src = `public struct Host {}
+@available(macOS 26.0, *)
+extension M::Host {
+  public static var fromTheHeader: Swift.Int {
+    get
+  }
+  @available(macOS 27.0, *)
+  public static var stricterOfItsOwn: Swift.Int {
+    get
+  }
+}
+extension M::Host {
+  public static var unclaused: Swift.Int {
+    get
+  }
+}
+@available(macOS 26.0, *)
+public struct Gated {
+  public static var fromTheNominal: Swift.Int {
+    get
+  }
+}
+`
+	f, err := Parse(strings.NewReader(src), "M")
+	if err != nil {
+		t.Fatal(err)
+	}
+	byName := map[string]*Decl{}
+	for i := range f.Decls {
+		byName[f.Decls[i].Name] = &f.Decls[i]
+	}
+	for _, tt := range []struct {
+		name   string
+		target string
+		ok     bool
+		why    string
+	}{
+		{"fromTheHeader", "15.0", false, "introduced in macOS 26.0; the target is macOS 15.0"},
+		{"fromTheHeader", "26.0", true, ""},
+		{"stricterOfItsOwn", "26.0", false, "introduced in macOS 27.0; the target is macOS 26.0"},
+		{"stricterOfItsOwn", "27.0", true, ""},
+		{"unclaused", "15.0", true, ""},
+		{"fromTheNominal", "15.0", false, "introduced in macOS 26.0; the target is macOS 15.0"},
+		{"fromTheNominal", "26.0", true, ""},
+	} {
+		d, found := byName[tt.name]
+		if !found {
+			t.Fatalf("no declaration named %q in %d parsed", tt.name, len(f.Decls))
+		}
+		ok, why := d.MacOSAvailability(tt.target)
+		if ok != tt.ok {
+			t.Errorf("%s at macOS %s: available = %v (%q), want %v", tt.name, tt.target, ok, why, tt.ok)
+			continue
+		}
+		if !ok && why != tt.why {
+			t.Errorf("%s at macOS %s: reason %q, want %q", tt.name, tt.target, why, tt.why)
+		}
+	}
+}

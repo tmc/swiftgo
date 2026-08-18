@@ -192,6 +192,22 @@ type Decl struct {
 	Results              []string
 	IsStatic             bool
 	IsFinal              bool
+	// IsLet records that the property was declared with "let" rather than
+	// "var". A let is get-only by construction: it prints no accessor block
+	// at all, because there is no setter and no modify coroutine to print,
+	// where a stored var prints "{ get set }". Reading the absence of a
+	// block as "no accessors were declared" and the presence of "{ get }"
+	// as "get-only" would put the two get-only shapes on opposite sides of
+	// every accessor test, so the flag says which absence this is.
+	IsLet bool
+	// IsOverridableTypeMember records that the property was declared
+	// "class var" rather than "static var" or "static let". Both are type
+	// members and both take the metatype in the self register. The name is
+	// the keyword's intent rather than a guarantee: in a final class the
+	// declaration cannot in fact be overridden and the compiler exports a
+	// concrete getter for it, which is measured in swiftmangle's
+	// TestF1ClassStaticAgainstCompiler.
+	IsOverridableTypeMember bool
 	// IsThrows is the declaration's own throws effect, not the effect of a
 	// type it mentions. See [declThrows]: a non-throwing function taking a
 	// throwing closure is not throwing, and throws(Never) is not throwing.
@@ -249,10 +265,18 @@ type Decl struct {
 	// type of another.
 	ExtensionNominalKind DeclKind
 	Attributes           []string
-	// Availability is every @available clause on the declaration, parsed.
-	// Attributes holds the same clauses as whitespace-separated tokens,
-	// which is enough to notice an attribute and not enough to read one:
-	// "@available(macOS 26.0, *)" is three tokens there and one fact here.
+	// Availability is every @available clause that governs the declaration:
+	// the clauses on the declaration itself and the clauses on every scope
+	// enclosing it, outermost first. Attributes holds the declaration's own
+	// clauses as whitespace-separated tokens, which is enough to notice an
+	// attribute and not enough to read one: "@available(macOS 26.0, *)" is
+	// three tokens there and one fact here.
+	//
+	// The enclosing clauses are included because a framework states a whole
+	// block's availability once, on the header. Every member of
+	// CoreAIDelegates is inside an "@available(macOS 27.0, ...)" extension
+	// and only one of them repeats the clause; reading the members' own
+	// lines alone reports every one of them as available everywhere.
 	Availability []Availability
 	// Accessors names the accessors a property declares, in the order the
 	// interface printed them: get, set, _read, _modify, unsafeAddress,
@@ -549,6 +573,13 @@ func Parse(r io.Reader, module string) (*File, error) {
 		// inherits the context it stands inside, not the one its own
 		// trailing brace opens.
 		inherited, ownDepth, contextUnread := tr.genericContext()
+		// The availability the enclosing frames state, read at the same
+		// point and for the same reason: a declaration inherits the
+		// context it stands inside. It is read before the line is
+		// consumed so that a line which both declares something and
+		// opens a frame — "public struct Policy : Sendable {" — does
+		// not count its own clause twice.
+		enclosingAvailability := tr.availabilityContext()
 		skip := tr.comment > 0 || tr.strDelim != ""
 		// The run read above this line belongs to whatever this line
 		// declares, including a scope this line opens. An extension header
@@ -556,6 +587,7 @@ func Parse(r io.Reader, module string) (*File, error) {
 		// carried the run the pending attributes were cleared at the header
 		// and never reached the block's members.
 		tr.pendingODI = currentODI
+		tr.pendingAvailability = currentAvailability
 		firstBrace := tr.advance(line)
 		// A line that made the tracker give up is a line the tracker did
 		// not read, so what it declares is not knowably at any scope.
@@ -643,7 +675,8 @@ func Parse(r io.Reader, module string) (*File, error) {
 		if strings.HasPrefix(line, "@") &&
 			!strings.Contains(line, "func ") && !strings.Contains(line, "struct ") &&
 			!strings.Contains(line, "class ") && !strings.Contains(line, "enum ") &&
-			!strings.Contains(line, "var ") && keywordIndex(line, "deinit") == -1 {
+			!strings.Contains(line, "var ") && keywordIndex(line, "let") == -1 &&
+			keywordIndex(line, "deinit") == -1 {
 			for _, w := range strings.Fields(line) {
 				if strings.HasPrefix(w, "@") {
 					currentAttributes = append(currentAttributes, w)
@@ -664,6 +697,7 @@ func Parse(r io.Reader, module string) (*File, error) {
 		currentODI = append(currentODI, readOriginallyDefinedIn(line)...)
 
 		var kind DeclKind
+		isLet, isClassMember := false, false
 		declAt := -1
 		// deinit is read before func, and with keywordIndex rather than
 		// Index, so that "func deinitialize(count:)" — a real
@@ -676,12 +710,37 @@ func Parse(r io.Reader, module string) (*File, error) {
 			kind = KindFunc
 		} else if declAt = strings.Index(line, "struct "); declAt != -1 {
 			kind = KindStruct
+		} else if declAt = strings.Index(line, "class var "); declAt != -1 {
+			// A type member declared "class" rather than "static".
+			// It is read before "class " because the nominal scan
+			// would otherwise take it for a class declaration named
+			// "var" -- a phantom declaration that is neither the
+			// property nor a refusal of it.
+			//
+			// What it exports depends on the enclosing class and not
+			// on the keyword, measured on a two-class probe: in a
+			// non-final class it exports a dispatch thunk (...vgZTj)
+			// and no concrete getter, and the thunk selects the
+			// override out of the self register; in a final class
+			// there is nothing to override, so it exports a concrete
+			// getter and no thunk. staticGetterRefusal splits the
+			// two and refuses each for its own reason.
+			kind, isClassMember = KindVar, true
 		} else if declAt = strings.Index(line, "class "); declAt != -1 {
 			kind = KindClass
 		} else if declAt = strings.Index(line, "enum "); declAt != -1 {
 			kind = KindEnum
 		} else if declAt = strings.Index(line, "var "); declAt != -1 {
 			kind = KindVar
+		} else if declAt = keywordIndex(line, "let "); declAt != -1 {
+			// A stored constant. Before this it named no keyword the
+			// scan read, so "public static let `default`" — the
+			// declaration this slice calls in CoreAIDelegates — was
+			// swallowed whole: not accepted, not refused, invisible,
+			// and therefore uncountable and undisclosable. It is read
+			// with keywordIndex rather than Index because "Outlet "
+			// contains "let ".
+			kind, isLet = KindVar, true
 		} else if declAt = strings.Index(line, "init("); declAt != -1 {
 			kind = KindInit
 		} else if declAt = keywordIndex(line, "subscript"); declAt != -1 {
@@ -719,7 +778,7 @@ func Parse(r io.Reader, module string) (*File, error) {
 			ParentGeneric:        parentGeneric,
 			ParentHasInheritance: parentHasInheritance,
 			Attributes:           currentAttributes,
-			Availability:         currentAvailability,
+			Availability:         append(append([]Availability(nil), enclosingAvailability...), currentAvailability...),
 			IsPublic:             keywordIndex(line, "public ") >= 0,
 		}
 
@@ -796,6 +855,14 @@ func Parse(r io.Reader, module string) (*File, error) {
 		// throws(Never) — each of which withheld a binding silently.
 		d.IsStatic = keywordIndex(line, "static ") != -1
 		d.IsFinal = keywordIndex(line, "final ") != -1
+		d.IsLet = isLet
+		d.IsOverridableTypeMember = isClassMember
+		if isClassMember {
+			// "class var" is a type member: it takes the same self
+			// register a static does, and IsStatic is what every
+			// reader of that fact tests.
+			d.IsStatic = true
+		}
 		d.IsMutating = keywordIndex(line, "mutating ") != -1
 		d.IsThrows, d.ThrowsType = declThrows(line)
 
@@ -852,9 +919,12 @@ func Parse(r io.Reader, module string) (*File, error) {
 			}
 		} else if kind == KindVar {
 			idx := strings.Index(line, "var ")
+			if isLet {
+				idx = keywordIndex(line, "let ")
+			}
 			rest := strings.TrimSpace(line[idx+4:])
 			if end := strings.IndexAny(rest, ":={"); end != -1 {
-				d.Name = strings.TrimSpace(rest[:end])
+				d.Name = unquoteIdentifier(strings.TrimSpace(rest[:end]))
 				if rest[end] == ':' {
 					typ := strings.TrimSpace(rest[end+1:])
 					if stop := strings.IndexAny(typ, "={"); stop != -1 {
@@ -1334,6 +1404,9 @@ type scopeTracker struct {
 	// own lines, so a frame pushed by the header below it cannot see the run
 	// on the header line alone.
 	pendingODI []OriginallyDefinedIn
+	// pendingAvailability is the @available run read from those same lines,
+	// carried for the same reason and consumed at the same point.
+	pendingAvailability []Availability
 }
 
 type scopeFrame struct {
@@ -1365,6 +1438,15 @@ type scopeFrame struct {
 	originallyDefinedIn  []OriginallyDefinedIn
 	manglingModule       string
 	manglingModuleUnread bool
+	// availability is every @available clause on the declaration that
+	// opened the frame. It is a frame field for the same reason
+	// originallyDefinedIn is: the members inherit it. A framework states a
+	// whole block's availability once, on the extension header — CoreAI's
+	// deviceArchitectureName is inside "@available(macOS 27.0, ...)
+	// extension CoreAIRuntime::AIModel" and writes no clause of its own —
+	// so a member read without the header's clause is a member whose
+	// availability was not read, and it is bound with no gate at all.
+	availability []Availability
 	// genericParams are the type parameters the frame's own declaration
 	// spells, in order. An extension spells none even when its target is
 	// generic: it names them only in extRequirements below.
@@ -1391,6 +1473,22 @@ func (t *scopeTracker) manglingContext() (module string, clauses []OriginallyDef
 		}
 	}
 	return "", nil, false
+}
+
+// availabilityContext is every @available clause the frames enclosing a
+// declaration state, outermost first. A declaration writing its own clause
+// adds to this rather than replacing it: an extension available from macOS
+// 27.0 whose member is available from macOS 28.0 is reachable on neither 26 nor
+// 27, and the stricter of the two is not knowable without holding both.
+func (t *scopeTracker) availabilityContext() []Availability {
+	if t.lost {
+		return nil
+	}
+	var out []Availability
+	for i := range t.stack {
+		out = append(out, t.stack[i].availability...)
+	}
+	return out
 }
 
 func (t *scopeTracker) extensionFacts() scopeFrame {
@@ -1495,6 +1593,7 @@ func (t *scopeTracker) advance(line string) int {
 	if header.kind != ScopeUnknown {
 		header.originallyDefinedIn = append(append([]OriginallyDefinedIn(nil), t.pendingODI...), readOriginallyDefinedIn(line)...)
 		header.manglingModule, header.manglingModuleUnread = manglingOverride(header.originallyDefinedIn)
+		header.availability = append(append([]Availability(nil), t.pendingAvailability...), readAvailability(line)...)
 	}
 	pushed := false
 	first := -1
@@ -1813,6 +1912,18 @@ func keywordIndex(line, word string) int {
 	}
 }
 
+// unquoteIdentifier strips the backquotes swiftc prints around a declaration
+// name that is also a Swift keyword. The quoting is source syntax and is not
+// part of the identifier: AIModelCache's static property prints as `default`
+// and its symbol carries 7default, so a name kept with its quotes mangles a
+// nine-character identifier that no image exports.
+func unquoteIdentifier(name string) string {
+	if len(name) >= 2 && name[0] == '`' && name[len(name)-1] == '`' {
+		return name[1 : len(name)-1]
+	}
+	return name
+}
+
 func isIdentByte(c byte) bool {
 	return c == '_' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9'
 }
@@ -1857,54 +1968,119 @@ func headerName(rest string) string {
 	return strings.ReplaceAll(rest, "::", ".")
 }
 
-// staticGetterRefusal says why a static property is not the one static shape
-// that is measured, or returns an empty reason when it is.
+// staticGetterRefusal says why a static property is not one of the static
+// shapes that are measured, or returns an empty reason when it is.
 //
-// The measured shape is the getter of a get-only static property of a
-// non-generic struct. What makes it callable is not that "static works": it is
-// that for this shape the self register is dead, established by controlled
-// variation rather than read off a disassembly. The fixture's struct static
-// members were called from Go with self in {the correct metatype, 0, another
-// type's metatype, 0xdeadbeef} and every one of them returned the same answer
-// in all four runs, while the same experiment on a class var selected the
-// override from x20 alone (52 against 53) and handing that thunk a struct's
-// metatype faulted at PC=0x8. So the register is a class mechanism, and the
-// three neighbours of this shape each keep their refusal for a reason of their
+// The measured shapes are the getter of a get-only static property of a
+// non-generic struct and the getter of a get-only static property of a
+// non-generic final class. What makes each callable is not that "static
+// works": it is that for both the self register is dead, established by
+// controlled variation rather than read off a disassembly.
+//
+// The struct case: the fixture's struct static members were called from Go
+// with self in {the correct metatype, 0, another type's metatype, 0xdeadbeef}
+// and every one of them returned the same answer in all four runs.
+//
+// The class case, measured on H27 against the shipped CoreAIDelegates and
+// reproduced under controlled variation on a two-class probe: the getter of
+// AIModelCache.default returned the same singleton with self in {the class's
+// own metatype, 0, another type's metatype, the instance itself}, and its
+// disassembly never reads x20 at all. The same probe shows why this is a
+// property of "static" and not of "class": a class `static let` and a class
+// `static var` each export a concrete getter and no thunk, while a `class var`
+// of a NON-FINAL class exports only a dispatch thunk and a method descriptor,
+// and that thunk selects its override out of the register — 53 for the base
+// metatype, 63 for the subclass's, and a fault at 0x50 for zero. The same
+// `class var` in a FINAL class cannot be overridden and exports a concrete
+// getter and no thunk, which swiftmangle's TestF1ClassStaticAgainstCompiler
+// asserts both halves of.
+//
+// So the boundary is static against overridable, not struct against class and
+// not the keyword, and the neighbours each keep a refusal for a reason of their
 // own:
 //
-//   - A class or an enum is not a struct. A class var dispatches through a
-//     thunk that loads a vtable word out of the register.
+//   - A `class var` of a non-final class dispatches through a thunk that loads
+//     a vtable word out of the register, and no concrete getter is exported to
+//     call instead.
+//   - A `class var` of a final class does export a concrete getter, so the
+//     mechanical reason is gone and the honest one remains: whether that
+//     getter reads the self register was not measured, and nothing generated
+//     calls one.
+//   - A non-final class is refused earlier, by the extension resolver for an
+//     extension member and here for a body member: an overridable type's
+//     static member was not measured.
+//   - An enum is neither, and no enum static was measured.
 //   - A generic type's metadata is not in the self register at all; measured,
 //     it arrives in x0 as an ordinary hidden argument.
-//   - A settable or stored property exports a setter and a modify coroutine
-//     beside the getter, and nothing here calls either.
+//   - A settable stored property exports a setter and a modify coroutine
+//     beside the getter, and nothing here calls either. A `let` exports
+//     neither, which is why it is admitted with no accessor block at all.
 func staticGetterRefusal(d *Decl) (Verdict, string) {
-	kind, label := DeclKind(""), ""
+	if d.IsOverridableTypeMember {
+		// Measured under controlled variation on DEV, in
+		// swiftmangle's TestF1ClassStaticAgainstCompiler, and it is
+		// not what the keyword suggests: what decides the export is
+		// overridability and not the word "class". In a non-final
+		// class a class var exports a dispatch thunk (...vgZTj) and no
+		// concrete getter, and the thunk selects the override out of
+		// the self register. In a FINAL class the same declaration
+		// cannot be overridden, so it exports a concrete getter and no
+		// thunk -- the same export a static var has.
+		//
+		// The final case is therefore refused for a different reason
+		// from the non-final one, and the reason is honest: the symbol
+		// exists and is nameable, and what has not been measured is
+		// whether its self register is read. Nothing generated calls
+		// one, so nothing here has looked.
+		if d.Scope == ScopeType && d.ParentFinal {
+			return VerdictMetatypeSelf, "class var of final class " + scopeLabel(d.ScopeName) +
+				"; it cannot be overridden, so it exports a concrete getter and no thunk, but whether its self register is read was not measured and only static is"
+		}
+		return VerdictClassDispatch, "class var " + scopeLabel(d.ScopeName) +
+			"; an overridable type member exports a dispatch thunk that selects its override out of the self register, and no concrete getter"
+	}
+	kind, label, final := DeclKind(""), "", false
 	switch d.Scope {
 	case ScopeType:
-		kind, label = d.ParentKind, scopeLabel(d.ScopeName)
+		kind, label, final = d.ParentKind, scopeLabel(d.ScopeName), d.ParentFinal
 		if d.ParentGeneric {
 			return VerdictMetatypeSelf, "static property of generic type " + label +
 				"; a generic type's metadata is a hidden argument rather than the self register, and it is not supplied"
 		}
 	case ScopeExtension:
 		// Reaching here means the provenance resolved, which is what
-		// read the kind off the extended type's own declaration.
-		kind, label = d.ExtensionNominalKind, scopeLabel(d.ScopeName)
+		// read the kind off the extended type's own declaration. Both
+		// resolvers refuse a non-final class before recording a kind,
+		// so a class that reached here is final.
+		kind, label, final = d.ExtensionNominalKind, scopeLabel(d.ScopeName), true
 	default:
 		return VerdictUnmeasured, "unmeasured: static property at " + string(d.Scope) +
-			" scope; only a member of a struct is measured"
+			" scope; only a member of a struct or of a final class is measured"
 	}
-	if kind != KindStruct {
+	switch {
+	case kind == KindStruct:
+	case kind == KindClass && final:
+	case kind == KindClass:
+		return VerdictMetatypeSelf, "static property of non-final class " + label +
+			"; the self register is measured for a non-generic struct and for a non-generic final class, and an overridable type's static member is not measured"
+	default:
 		which := string(kind)
 		if which == "" {
 			which = "type of unread kind"
 		}
 		return VerdictMetatypeSelf, "static property of " + which + " " + label +
-			"; the self register is measured for a non-generic struct, where it is dead, and a class var selects its override out of that register"
+			"; the self register is measured for a non-generic struct and for a non-generic final class, and a " + which + " is neither"
 	}
 	if len(d.Results) != 1 {
 		return VerdictUnmeasured, "unmeasured: static property with no readable type"
+	}
+	// A let has no accessor block to print, because it has no setter and no
+	// modify coroutine; a computed get-only property prints "{ get }". Both
+	// are get-only and each proves it a different way, so the absence is
+	// read through IsLet rather than through the empty slice, which a
+	// stored var also produces.
+	if d.IsLet {
+		return "", ""
 	}
 	if len(d.Accessors) != 1 || d.Accessors[0] != "get" {
 		got := "no accessor block"
