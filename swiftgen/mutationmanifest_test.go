@@ -613,6 +613,30 @@ var mutationManifest = []manifestEntry{
 		anchor: "Open(libraryPath + \".absent\")"},
 	{name: "the oracle's toolchain reported absent", test: "TestK1AntiSkipMutationTeeth", gate: "TestK1NothingMaySkipOnAHostThatHasCryptoKit", nullControl: "runTreeMutationTeeth",
 		anchor: "swiftc-that-is-not-installed"},
+
+	// TestK2CryptoKitChainMutationTeeth (k2_teeth_darwin_test.go). K1's
+	// cases are about resolving the right symbol; these are about the
+	// answer being wrong while every symbol resolves and the digest that
+	// comes back is still thirty-two well-formed bytes.
+	//
+	// Three of the four are caught by an assertion carrying a published
+	// NIST vector, which is the strongest form of evidence in this
+	// repository: the expectation was not written by anything that also
+	// wrote the binding. The third is expected to be caught by a fault,
+	// because passing a length where an end pointer belongs makes the
+	// callee read a length of end-minus-start off the end of the mapping;
+	// that is disclosed rather than dressed up, and the runner logs which
+	// of the two caught each case.
+	{name: "the receiver copied by value between calls, so the second update is lost", test: "TestK2CryptoKitChainMutationTeeth", gate: "TestK2SHA256FromGoAgreesWithNISTAndWithSwift", nullControl: "runTreeMutationTeeth",
+		anchor: "the receiver copied by value: a retain, which is what a COW copy is"},
+	{name: "the digest read one byte short of the value's own size", test: "TestK2CryptoKitChainMutationTeeth", gate: "TestK2SHA256FromGoAgreesWithNISTAndWithSwift", nullControl: "runTreeMutationTeeth",
+		anchor: "out := make([]byte, layout.Size-1)"},
+	{name: "the buffer's second word passed as the length rather than the end pointer", test: "TestK2CryptoKitChainMutationTeeth", gate: "TestK2SHA256FromGoAgreesWithNISTAndWithSwift", nullControl: "runTreeMutationTeeth",
+		anchor: "swiftcall.Int(uintptr(len(a0)))"},
+	{name: "the buffer's end pointer one byte short of the slice", test: "TestK2CryptoKitChainMutationTeeth", gate: "TestK2SHA256FromGoAgreesWithNISTAndWithSwift", nullControl: "runTreeMutationTeeth",
+		anchor: "swiftcall.Int(start+uintptr(len(a0))-1)"},
+	{name: "the update never made, so finalize answers the state before any update", test: "TestK2CryptoKitChainMutationTeeth", gate: "TestK2SHA256FromGoAgreesWithNISTAndWithSwift", nullControl: "runTreeMutationTeeth",
+		anchor: "the update dropped, and success reported anyway"},
 }
 
 // untaggedTeethAllowlist names the untagged tests that reach the child

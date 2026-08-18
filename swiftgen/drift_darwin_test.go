@@ -237,6 +237,13 @@ func genArgs(man Manifest, iface, out string) []string {
 	if len(man.SwiftEnv) > 0 {
 		args = append(args, "-swiftenv", strings.Join(man.SwiftEnv, ","))
 	}
+	// The value-chain admission is an argument to the generation, so a
+	// regeneration that dropped it would emit a smaller package and report
+	// the committed one as stale — which reads as drift in the interface
+	// rather than as a flag this gate forgot to pass.
+	if len(man.ValueChains) > 0 {
+		args = append(args, "-valuechains", strings.Join(man.ValueChains, ","))
+	}
 	return append(args, iface, man.Module, man.Library, "-o", out)
 }
 
