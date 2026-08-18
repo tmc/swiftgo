@@ -1197,9 +1197,9 @@ func ParseModuleFile(path, module string) (*File, error) {
 }
 
 // ResolveExtensionProvenance records which extension members have a uniquely
-// resolved local public nominal parent: a struct, or a class that is final.
-// It deliberately preserves the extension scope; binding eligibility is a
-// later generator decision.
+// resolved local public nominal parent: a struct, an enum, or a class that is
+// final. It deliberately preserves the extension scope; binding eligibility is
+// a later generator decision.
 //
 // A struct is admitted for the same reason a final class is, and the earlier
 // final-class-only rule was narrower than the fact it stood on. What the rule
@@ -1210,6 +1210,15 @@ func ParseModuleFile(path, module string) (*File, error) {
 // classes refused every struct extension in the SDK — AIModel is a struct
 // (7AIModelV), as are swiftfixture.E1xHost and Foundation.UUID — for a hazard
 // none of them has.
+//
+// An enum is admitted by K1 for the same dispatch reason: an enum cannot be
+// subclassed either. Only the LOCAL resolver admits one. A same-module
+// extension carries no extension-context component in the mangling, so the
+// enum's letter appears in exactly one place — the nominal itself, O — and
+// swiftmangle's TestK1EnumStaticAgainstCompiler holds that against the
+// compiler. [ResolveImportedExtensions] still refuses an enum, because a
+// FOREIGN extension does write an extension-context component and the letter
+// inside that component was not measured.
 func ResolveExtensionProvenance(decls []Decl, module string) {
 	type nominal struct {
 		kind          DeclKind
@@ -1217,7 +1226,7 @@ func ResolveExtensionProvenance(decls []Decl, module string) {
 	}
 	n := make(map[string][]nominal)
 	for _, d := range decls {
-		if d.Scope == ScopeTopLevel && (d.Kind == KindClass || d.Kind == KindStruct) {
+		if d.Scope == ScopeTopLevel && (d.Kind == KindClass || d.Kind == KindStruct || d.Kind == KindEnum) {
 			n[d.Name] = append(n[d.Name], nominal{d.Kind, d.IsPublic, d.IsFinal})
 		}
 	}
@@ -2022,7 +2031,13 @@ func headerName(rest string) string {
 //   - A non-final class is refused earlier, by the extension resolver for an
 //     extension member and here for a body member: an overridable type's
 //     static member was not measured.
-//   - An enum is neither, and no enum static was measured.
+//   - An enum is admitted by K1. It is not a third case but the same one: an
+//     enum cannot be subclassed, so a static member of one exports a concrete
+//     getter and no thunk, exactly as a struct's does. Measured on DEV against
+//     the shipped CryptoKit — SecureEnclave.isAvailable, whose symbol differs
+//     from SHA256Digest.byteCount's in the nominal letter (O against V) and
+//     the result letter (Sb against Si) and in nothing else — and gated
+//     against the compiler in swiftmangle's TestK1EnumStaticAgainstCompiler.
 //   - A generic type's metadata is not in the self register at all; measured,
 //     it arrives in x0 as an ordinary hidden argument.
 //   - A settable stored property exports a setter and a modify coroutine
@@ -2072,6 +2087,7 @@ func staticGetterRefusal(d *Decl) (Verdict, string) {
 	}
 	switch {
 	case kind == KindStruct:
+	case kind == KindEnum:
 	case kind == KindClass && final:
 	case kind == KindClass:
 		return VerdictMetatypeSelf, "static property of non-final class " + label +
@@ -2082,7 +2098,7 @@ func staticGetterRefusal(d *Decl) (Verdict, string) {
 			which = "type of unread kind"
 		}
 		return VerdictMetatypeSelf, "static property of " + which + " " + label +
-			"; the self register is measured for a non-generic struct and for a non-generic final class, and a " + which + " is neither"
+			"; the self register is measured for a non-generic struct, a non-generic enum and a non-generic final class, and a " + which + " is none of them"
 	}
 	if len(d.Results) != 1 {
 		return VerdictUnmeasured, "unmeasured: static property with no readable type"

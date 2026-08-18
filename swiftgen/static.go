@@ -161,8 +161,8 @@ func (g *Generator) staticGetterReceiver(d *swiftinterface.Decl) (nominal, modul
 		if !ok {
 			return "", "", "", "no top-level declaration of this module names " + d.ParentType + ", so its nominal kind was not read"
 		}
-		if k != swiftmangle.Struct && k != swiftmangle.Class {
-			return "", "", "", "static property of " + string(k) + " " + d.ParentType + "; only a struct's and a final class's are measured"
+		if k != swiftmangle.Struct && k != swiftmangle.Class && k != swiftmangle.Enum {
+			return "", "", "", "static property of " + string(k) + " " + d.ParentType + "; only a struct's, an enum's and a final class's are measured"
 		}
 		if k == swiftmangle.Class && !d.ParentFinal {
 			return "", "", "", "static property of non-final class " + d.ParentType + "; only a final class's is measured"
@@ -179,9 +179,15 @@ func (g *Generator) staticGetterReceiver(d *swiftinterface.Decl) (nominal, modul
 		case swiftinterface.KindStruct:
 		case swiftinterface.KindClass:
 			kind = swiftmangle.Class
+		case swiftinterface.KindEnum:
+			// K1. Only the local resolver ever records an enum, so
+			// reaching here means a same-module extension, which
+			// writes no extension-context component: the enum's
+			// letter appears once, as the nominal's own O.
+			kind = swiftmangle.Enum
 		default:
 			return "", "", "", "static property of extension of " + string(d.ExtensionNominalKind) + " " +
-				d.ExtensionNominal + "; only a struct's and a final class's are measured"
+				d.ExtensionNominal + "; only a struct's, an enum's and a final class's are measured"
 		}
 		module := d.ExtensionModule
 		if module == "" {

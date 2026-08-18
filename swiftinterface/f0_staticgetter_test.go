@@ -73,6 +73,18 @@ public enum E {
     get
   }
 }
+extension M::E {
+  public static var onAnEnumExtension: Swift.Int {
+    get
+  }
+}
+public protocol P {
+}
+extension M::P {
+  public static var onAProtocolExtension: Swift.Int {
+    get
+  }
+}
 public struct G<T> {
   public static var onAGeneric: Swift.Int {
     get
@@ -98,7 +110,24 @@ public struct G<T> {
 		{"storedOnAFinalClass", VerdictDirect, ""},
 		{"overridableOnAFinalClass", VerdictMetatypeSelf, "it cannot be overridden, so it exports a concrete getter and no thunk"},
 		{"overridableOnAnOpenClass", VerdictClassDispatch, "an overridable type member exports a dispatch thunk"},
-		{"onAnEnum", VerdictMetatypeSelf, "static property of enum"},
+		// Changed by K1, which measured the enum case rather than
+		// leaving it refused for want of a measurement. The old value
+		// was {VerdictMetatypeSelf, "static property of enum"}. An
+		// enum cannot be subclassed, so a static member of one exports
+		// a concrete getter and no thunk, which swiftmangle's
+		// TestK1EnumStaticAgainstCompiler holds against the compiler,
+		// and internal/cryptokit calls the shipped one.
+		{"onAnEnum", VerdictDirect, ""},
+		// The extension form of the same declaration, which is how
+		// CryptoKit writes SecureEnclave.isAvailable. It reaches the
+		// admission by a different route -- the extension resolver
+		// records the kind, rather than the parent's own declaration --
+		// so a fix that only taught the body case would leave this red.
+		{"onAnEnumExtension", VerdictDirect, ""},
+		// The control that keeps the enum admission from reading as
+		// "any nominal now". A protocol extension's static is still
+		// refused, and for its own reason.
+		{"onAProtocolExtension", VerdictUnsupportedShape, "extension target is missing or ambiguous"},
 		{"onAGeneric", VerdictMetatypeSelf, "a generic type's metadata is a hidden argument"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
