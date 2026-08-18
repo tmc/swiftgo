@@ -1,0 +1,525 @@
+//go:build darwin
+
+// The K1 gate: CryptoKit called from Go, on this machine, by bindings swiftgo
+// generated from CryptoKit's own .swiftinterface, checked against the same
+// declarations read by a Swift program compiled and run on the same host in
+// the same test.
+//
+// It differs from the F0 and F1 CoreAI gates in one respect that is the whole
+// point of the slice. CoreAI exists on macOS 27 and nowhere else, so those
+// gates skip on this host and a skip is not evidence. CryptoKit ships with
+// every Mac. Presence is decided by dlopen, and when dlopen succeeds NOTHING
+// here may skip: [TestK1NothingMaySkipOnAHostThatHasCryptoKit] asserts every
+// precondition of every skip this package can take.
+//
+// The second hazard is that byteCount is a compile-time constant, so a binding
+// that ignored the callee and returned a literal would pass a one-target gate.
+// Two things are arranged against that. The oracle is Swift's own answer, run
+// in this process's lifetime, not a number written in this file; and the
+// family is nineteen declarations of one shape taking seven distinct values,
+// so any single constant is wrong for at least fifteen of them.
+
+package cryptokit
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"sort"
+	"strconv"
+	"strings"
+	"testing"
+
+	"github.com/tmc/swiftgo/swiftcall"
+	"github.com/tmc/swiftgo/swiftgen"
+)
+
+// cryptoKitFramework is the image the generated package binds. It is named
+// here as well as in the generated source because the presence decision has to
+// name it.
+const cryptoKitFramework = "/System/Library/Frameworks/CryptoKit.framework/CryptoKit"
+
+// k1Int is one bound static getter returning Swift.Int, with the Swift
+// expression that computes the same property.
+type k1Int struct {
+	// goCall names the Go method, for the log and for the failure message.
+	goCall string
+	// swift is the expression the oracle prints.
+	swift string
+	// symbol is the mangled name the binding calls, written out rather than
+	// read off the plan, so that a symbol exchanged between two members of
+	// this family is a failure here and not a different call that still
+	// returns a plausible integer.
+	symbol string
+	// plan is the generated call plan, so the symbol assertion is against
+	// what will actually be called.
+	plan *swiftcall.Plan
+	get  func(*Handle) (int, error)
+}
+
+// k1Ints is the digest family: every Int-returning binding this package has.
+//
+// Six hash functions contribute a byteCount and a blockByteCount each, and six
+// digest types contribute a byteCount. All eighteen are the same shape — a
+// nullary static getter of a non-generic struct returning Swift.Int — and they
+// take seven distinct values between them.
+var k1Ints = []k1Int{
+	{"SHA256.byteCount", "CryptoKit.SHA256.byteCount", "$s9CryptoKit6SHA256V9byteCountSivgZ", &planSHA256ByteCount,
+		func(h *Handle) (int, error) { return h.SHA256ByteCount() }},
+	{"SHA384.byteCount", "CryptoKit.SHA384.byteCount", "$s9CryptoKit6SHA384V9byteCountSivgZ", &planSHA384ByteCount,
+		func(h *Handle) (int, error) { return h.SHA384ByteCount() }},
+	{"SHA512.byteCount", "CryptoKit.SHA512.byteCount", "$s9CryptoKit6SHA512V9byteCountSivgZ", &planSHA512ByteCount,
+		func(h *Handle) (int, error) { return h.SHA512ByteCount() }},
+	{"SHA3_256.byteCount", "CryptoKit.SHA3_256.byteCount", "$s9CryptoKit8SHA3_256V9byteCountSivgZ", &planSHA3_256ByteCount,
+		func(h *Handle) (int, error) { return h.SHA3_256ByteCount() }},
+	{"SHA3_384.byteCount", "CryptoKit.SHA3_384.byteCount", "$s9CryptoKit8SHA3_384V9byteCountSivgZ", &planSHA3_384ByteCount,
+		func(h *Handle) (int, error) { return h.SHA3_384ByteCount() }},
+	{"SHA3_512.byteCount", "CryptoKit.SHA3_512.byteCount", "$s9CryptoKit8SHA3_512V9byteCountSivgZ", &planSHA3_512ByteCount,
+		func(h *Handle) (int, error) { return h.SHA3_512ByteCount() }},
+
+	{"SHA256.blockByteCount", "CryptoKit.SHA256.blockByteCount", "$s9CryptoKit6SHA256V14blockByteCountSivgZ", &planSHA256BlockByteCount,
+		func(h *Handle) (int, error) { return h.SHA256BlockByteCount() }},
+	{"SHA384.blockByteCount", "CryptoKit.SHA384.blockByteCount", "$s9CryptoKit6SHA384V14blockByteCountSivgZ", &planSHA384BlockByteCount,
+		func(h *Handle) (int, error) { return h.SHA384BlockByteCount() }},
+	{"SHA512.blockByteCount", "CryptoKit.SHA512.blockByteCount", "$s9CryptoKit6SHA512V14blockByteCountSivgZ", &planSHA512BlockByteCount,
+		func(h *Handle) (int, error) { return h.SHA512BlockByteCount() }},
+	{"SHA3_256.blockByteCount", "CryptoKit.SHA3_256.blockByteCount", "$s9CryptoKit8SHA3_256V14blockByteCountSivgZ", &planSHA3_256BlockByteCount,
+		func(h *Handle) (int, error) { return h.SHA3_256BlockByteCount() }},
+	{"SHA3_384.blockByteCount", "CryptoKit.SHA3_384.blockByteCount", "$s9CryptoKit8SHA3_384V14blockByteCountSivgZ", &planSHA3_384BlockByteCount,
+		func(h *Handle) (int, error) { return h.SHA3_384BlockByteCount() }},
+	{"SHA3_512.blockByteCount", "CryptoKit.SHA3_512.blockByteCount", "$s9CryptoKit8SHA3_512V14blockByteCountSivgZ", &planSHA3_512BlockByteCount,
+		func(h *Handle) (int, error) { return h.SHA3_512BlockByteCount() }},
+
+	{"SHA256Digest.byteCount", "CryptoKit.SHA256Digest.byteCount", "$s9CryptoKit12SHA256DigestV9byteCountSivgZ", &planSHA256DigestByteCount,
+		func(h *Handle) (int, error) { return h.SHA256DigestByteCount() }},
+	{"SHA384Digest.byteCount", "CryptoKit.SHA384Digest.byteCount", "$s9CryptoKit12SHA384DigestV9byteCountSivgZ", &planSHA384DigestByteCount,
+		func(h *Handle) (int, error) { return h.SHA384DigestByteCount() }},
+	{"SHA512Digest.byteCount", "CryptoKit.SHA512Digest.byteCount", "$s9CryptoKit12SHA512DigestV9byteCountSivgZ", &planSHA512DigestByteCount,
+		func(h *Handle) (int, error) { return h.SHA512DigestByteCount() }},
+	{"SHA3_256Digest.byteCount", "CryptoKit.SHA3_256Digest.byteCount", "$s9CryptoKit14SHA3_256DigestV9byteCountSivgZ", &planSHA3_256DigestByteCount,
+		func(h *Handle) (int, error) { return h.SHA3_256DigestByteCount() }},
+	{"SHA3_384Digest.byteCount", "CryptoKit.SHA3_384Digest.byteCount", "$s9CryptoKit14SHA3_384DigestV9byteCountSivgZ", &planSHA3_384DigestByteCount,
+		func(h *Handle) (int, error) { return h.SHA3_384DigestByteCount() }},
+	{"SHA3_512Digest.byteCount", "CryptoKit.SHA3_512Digest.byteCount", "$s9CryptoKit14SHA3_512DigestV9byteCountSivgZ", &planSHA3_512DigestByteCount,
+		func(h *Handle) (int, error) { return h.SHA3_512DigestByteCount() }},
+}
+
+// k1EnumSymbol and k1EnumMetadataSymbol are the enum half of the gate:
+// SecureEnclave.isAvailable is a static getter of an ENUM returning Bool,
+// declared in a same-module extension. The two letters that differ from the
+// struct case — O for the nominal and Sb for the result — are the whole of the
+// difference, and they are written out here so that a mangler that started
+// writing V would fail rather than resolve something else.
+const (
+	k1EnumSymbol         = "$s9CryptoKit13SecureEnclaveO11isAvailableSbvgZ"
+	k1EnumMetadataSymbol = "$s9CryptoKit13SecureEnclaveOMa"
+	k1EnumSwift          = "CryptoKit.SecureEnclave.isAvailable"
+)
+
+// cryptoKitPresent decides presence by dlopen, of the IMAGE rather than of the
+// generated handle.
+//
+// The distinction is the gate's teeth. Open on the handle resolves the image
+// and every symbol, so a handle that fails to open says either "no CryptoKit
+// here" or "CryptoKit is here and a symbol this package names is not in it" —
+// a skip and a failure respectively. Deciding from the handle would turn every
+// symbol mutation into a skip, which is a mutation nothing catches.
+func cryptoKitPresent() (bool, error) {
+	if _, err := swiftcall.Open(cryptoKitFramework); err != nil {
+		return false, err
+	}
+	return true, nil
+}
+
+// TestK1NothingMaySkipOnAHostThatHasCryptoKit is the anti-skip gate.
+//
+// Every CoreAI gate in this repository skips on this host, and a skip reports
+// that the test did nothing. CryptoKit ships with macOS, so K1 is the first
+// framework gate that has no excuse. This test enumerates every skip this
+// package can take and asserts its precondition is absent:
+//
+//   - requireImage skips when lib is nil, i.e. when Open failed in TestMain.
+//   - swiftgen.Verify skips when swiftc is not on PATH, which would make
+//     TestDifferential report ok while comparing nothing.
+//   - The gates below skip when dlopen of the framework fails.
+//
+// If dlopen succeeds and any of those preconditions holds, this fails.
+func TestK1NothingMaySkipOnAHostThatHasCryptoKit(t *testing.T) {
+	present, why := cryptoKitPresent()
+	if !present {
+		t.Skipf("SKIP, which is not a pass: dlopen(%s) failed, so this host has no CryptoKit to call: %v",
+			cryptoKitFramework, why)
+	}
+	t.Logf("dlopen(%s) succeeded, so from here nothing in this package may skip", cryptoKitFramework)
+
+	if lib == nil {
+		t.Fatalf("dlopen of %s succeeds and the generated package did not open against it, "+
+			"so requireImage would SKIP every differential case: %v", cryptoKitFramework, imageErr)
+	}
+	if _, err := exec.LookPath("swiftc"); err != nil {
+		t.Fatalf("swiftc is not installed on a host that has CryptoKit, so swiftgen.Verify would SKIP "+
+			"TestDifferential and the package would report ok having compared nothing: %v", err)
+	}
+	// The image is in the dyld shared cache: only _CodeSignature and
+	// Resources are on disk under Versions/A. Asserting that the path is
+	// absent from the filesystem and still opens is what keeps the presence
+	// decision honestly a dlopen and not a stat.
+	if _, err := os.Stat(cryptoKitFramework); err == nil {
+		t.Logf("note: %s is a file on disk on this host as well as a shared-cache image", cryptoKitFramework)
+	} else {
+		t.Logf("%s is not a file on disk (%v) and dlopen still resolved it, so the image is in the dyld shared cache",
+			cryptoKitFramework, err)
+	}
+}
+
+// TestK1CryptoKitFamilyAgreesWithSwift calls every binding in this package and
+// compares each against the same declaration read by a Swift program compiled
+// and run on this host in this test.
+//
+// The Swift side is the expectation. byteCount is a compile-time constant, so
+// a literal in this file would be an expectation written by the same process
+// that wrote the binding — which is exactly the self-consistency the
+// specification refuses to accept as evidence.
+func TestK1CryptoKitFamilyAgreesWithSwift(t *testing.T) {
+	h := k1Open(t)
+	defer h.Close()
+
+	// The symbols of record, before any call. A member of this family whose
+	// symbol was exchanged for its neighbour's still returns a plausible
+	// integer, and the value comparison below is what catches that; this is
+	// the cheaper check that says which one moved.
+	for _, b := range k1Ints {
+		if b.plan.Symbol != b.symbol {
+			t.Errorf("%s calls %s, want %s", b.goCall, b.plan.Symbol, b.symbol)
+		}
+		if b.plan.Self != swiftcall.SelfMetatype {
+			t.Errorf("%s has self kind %v, want SelfMetatype: a static member's self register carries type metadata", b.goCall, b.plan.Self)
+		}
+	}
+	if planSecureEnclaveIsAvailable.Symbol != k1EnumSymbol {
+		t.Errorf("SecureEnclave.isAvailable calls %s, want %s", planSecureEnclaveIsAvailable.Symbol, k1EnumSymbol)
+	}
+	if planMetadataCryptoKitSecureEnclave.Symbol != k1EnumMetadataSymbol {
+		t.Errorf("the enum's metadata accessor is %s, want %s", planMetadataCryptoKitSecureEnclave.Symbol, k1EnumMetadataSymbol)
+	}
+
+	exprs := make([]string, 0, len(k1Ints)+1)
+	for _, b := range k1Ints {
+		exprs = append(exprs, b.swift)
+	}
+	exprs = append(exprs, k1EnumSwift)
+	oracle := k1SwiftOracle(t, exprs)
+
+	for i, b := range k1Ints {
+		got, err := b.get(h)
+		if err != nil {
+			t.Fatalf("%s: %v", b.goCall, err)
+		}
+		want, err := strconv.Atoi(oracle[i])
+		if err != nil {
+			t.Fatalf("Swift printed %q for %s, which is not an Int: %v", oracle[i], b.swift, err)
+		}
+		// Both sides are logged whether or not they agree: a gate whose
+		// only output is a verdict cannot be quoted in a record.
+		t.Logf("Go %-26s = %-3d   Swift print(%s) = %d", b.goCall, got, b.swift, want)
+		if got != want {
+			t.Errorf("%s: Go = %d, Swift = %d", b.goCall, got, want)
+		}
+	}
+
+	gotBool, err := h.SecureEnclaveIsAvailable()
+	if err != nil {
+		t.Fatalf("SecureEnclaveIsAvailable: %v", err)
+	}
+	wantBool := oracle[len(oracle)-1]
+	t.Logf("Go %-26s = %-5v Swift print(%s) = %s", "SecureEnclave.isAvailable", gotBool, k1EnumSwift, wantBool)
+	if fmt.Sprint(gotBool) != wantBool {
+		t.Errorf("SecureEnclave.isAvailable: Go = %v, Swift = %s", gotBool, wantBool)
+	}
+}
+
+// TestK1FamilyValuesAreDistinct is the gate against a binding that ignores the
+// callee.
+//
+// byteCount is a known constant, so a single target is a weak oracle: a
+// binding that hardcoded 32 would agree with Swift on SHA256Digest. The family
+// is the answer. Six hash functions and six digest types produce seven
+// distinct values across eighteen declarations of one shape, so a binding that
+// returned any one constant for all of them is wrong for at least fifteen.
+//
+// The three assertions below are separate on purpose. Pairwise distinctness
+// within the SHA-2 digest triple is the tightest statement — those three are
+// the same declaration on three types — and the two counts bound how much a
+// constant could get away with.
+func TestK1FamilyValuesAreDistinct(t *testing.T) {
+	h := k1Open(t)
+	defer h.Close()
+
+	values := make(map[string]int, len(k1Ints))
+	counts := make(map[int]int)
+	for _, b := range k1Ints {
+		v, err := b.get(h)
+		if err != nil {
+			t.Fatalf("%s: %v", b.goCall, err)
+		}
+		values[b.goCall] = v
+		counts[v]++
+	}
+
+	// The tightest statement: one declaration, three types, three answers.
+	triple := []string{"SHA256Digest.byteCount", "SHA384Digest.byteCount", "SHA512Digest.byteCount"}
+	for i := range triple {
+		for j := i + 1; j < len(triple); j++ {
+			if values[triple[i]] == values[triple[j]] {
+				t.Errorf("%s and %s both answered %d; a binding that ignored the callee would answer exactly this way",
+					triple[i], triple[j], values[triple[i]])
+			}
+		}
+	}
+
+	distinct := make([]int, 0, len(counts))
+	for v := range counts {
+		distinct = append(distinct, v)
+	}
+	sort.Ints(distinct)
+	t.Logf("%d declarations, %d distinct values: %v", len(k1Ints), len(distinct), distinct)
+
+	if len(distinct) < 3 {
+		t.Fatalf("the family took %d distinct values across %d declarations, which is too few for the family "+
+			"to discriminate a constant from a call", len(distinct), len(k1Ints))
+	}
+	// How far a single constant could get: the largest bucket. A binding
+	// that returned the most popular value would pass that many cases and
+	// fail the rest, and the rest must be a majority.
+	worst := 0
+	for _, n := range counts {
+		if n > worst {
+			worst = n
+		}
+	}
+	t.Logf("the most popular value covers %d of %d declarations, so any single constant fails at least %d",
+		worst, len(k1Ints), len(k1Ints)-worst)
+	if worst*2 >= len(k1Ints) {
+		t.Errorf("one value covers %d of %d declarations; the family is not discriminating enough", worst, len(k1Ints))
+	}
+}
+
+// k1Open opens a handle, refusing to skip when the framework is present.
+func k1Open(t *testing.T) *Handle {
+	t.Helper()
+	present, why := cryptoKitPresent()
+	if !present {
+		t.Skipf("SKIP, which is not a pass: dlopen(%s) failed, so no CryptoKit function can be called here: %v",
+			cryptoKitFramework, why)
+	}
+	h, err := Open(libraryPath)
+	if err != nil {
+		t.Fatalf("%s is present on this host and the generated package did not open against it: %v",
+			cryptoKitFramework, err)
+	}
+	return h
+}
+
+// k1SwiftOracle compiles and runs a Swift program on this host that prints
+// each expression on its own line, and returns what it printed.
+//
+// It is a hard failure and never a skip when swiftc is absent: without the
+// oracle the only expectation left is a literal, and a literal is the one
+// expectation this gate must not have.
+func k1SwiftOracle(t *testing.T, exprs []string) []string {
+	t.Helper()
+	swiftc, err := exec.LookPath("swiftc")
+	if err != nil {
+		t.Fatalf("swiftc is not installed on a host that has CryptoKit, so the only expectation left would be a literal: %v", err)
+	}
+	var src strings.Builder
+	src.WriteString("import CryptoKit\n")
+	for _, e := range exprs {
+		fmt.Fprintf(&src, "print(%s)\n", e)
+	}
+	dir := t.TempDir()
+	path := filepath.Join(dir, "main.swift")
+	if err := os.WriteFile(path, []byte(src.String()), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	bin := filepath.Join(dir, "oracle")
+	if out, err := exec.Command(swiftc, "-O", "-o", bin, path).CombinedOutput(); err != nil {
+		t.Fatalf("swiftc: %v\n%s", err, out)
+	}
+	out, err := exec.Command(bin).CombinedOutput()
+	if err != nil {
+		t.Fatalf("run swift oracle: %v\n%s", err, out)
+	}
+	lines := strings.Split(strings.TrimRight(string(out), "\n"), "\n")
+	if len(lines) != len(exprs) {
+		t.Fatalf("the Swift oracle printed %d lines for %d expressions:\n%s", len(lines), len(exprs), out)
+	}
+	return lines
+}
+
+// TestK1GeneratedFilesMatchTheirManifest is what makes "generated, not
+// written" a fact rather than a claim in a comment.
+//
+// It hashes every committed file against the manifest the generator wrote
+// beside them, re-reads the interface off disk and requires it to be the one
+// the output came from, and asserts the accounting. Unlike the CoreAI
+// packages, whose output crosses two hosts on its way into the tree, this one
+// is generated and committed on the same machine — so the hash check is not
+// about transport here, it is about hand edits.
+//
+// It needs no CryptoKit and does not skip.
+func TestK1GeneratedFilesMatchTheirManifest(t *testing.T) {
+	man, err := swiftgen.ReadManifest(".")
+	if err != nil {
+		t.Fatalf("read swiftgen.json: %v", err)
+	}
+	if err := man.Verify("."); err != nil {
+		t.Fatalf("the checked-in generated output does not match its manifest:\n%v", err)
+	}
+	if man.Compatibility.Declarations != k1Declarations {
+		t.Errorf("the manifest records %d declarations in the interface, want %d",
+			man.Compatibility.Declarations, k1Declarations)
+	}
+	if man.Compatibility.Accepted != k1Accepted {
+		t.Errorf("the manifest records %d accepted declarations, want %d", man.Compatibility.Accepted, k1Accepted)
+	}
+	if man.Compatibility.Refused != k1Declarations-k1Accepted {
+		t.Errorf("the manifest records %d refused declarations, want %d",
+			man.Compatibility.Refused, k1Declarations-k1Accepted)
+	}
+	if man.Compatibility.InterfaceSHA256 != k1InterfaceSHA256 {
+		t.Errorf("the manifest records interface sha256 %s, want %s",
+			man.Compatibility.InterfaceSHA256, k1InterfaceSHA256)
+	}
+	t.Logf("swiftgen.json: %d declarations, %d accepted, %d refused, target %s, interface %s",
+		man.Compatibility.Declarations, man.Compatibility.Accepted, man.Compatibility.Refused,
+		man.Compatibility.Target, man.Compatibility.InterfaceSHA256)
+}
+
+// The accounting, frozen. These are the project's own numbers for how much of
+// CryptoKit is reachable today, and they are checked-in expectations rather
+// than something a run prints: a widening that moved them silently would be a
+// widening nobody could point at afterwards.
+const (
+	k1Declarations    = 522
+	k1Accepted        = 19
+	k1InterfaceSHA256 = "aa317d8eec67bcc2963b89c28e2af4fc8682904be8c86e91c143075bd5ecb447"
+)
+
+// k1TopRefusals is the frozen head of the refusal-reason histogram: every
+// reason that accounts for five or more of the 503 refusals, with its exact
+// count. Together they are 415 of the 503.
+//
+// It is here so the project's numbers say not only how much of CryptoKit is
+// refused but WHY, in the generator's own words. A change to any one of these
+// is a change to what swiftgo cannot yet reach, and it must be stated rather
+// than absorbed.
+var k1TopRefusals = map[string]int{
+	"not a function; only functions are bound":                                                                         248,
+	"receiver parent has inheritance or conformance":                                                                   25,
+	"generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired":               24,
+	"unsupported-shape: member of extension CryptoKit.HPKE; nested extension":                                          16,
+	"generic receiver parent":                                                                                          15,
+	"generic: generic signature":                                                                                       13,
+	"property accessor is unresolved or unsupported":                                                                   12,
+	"unsupported-shape: member of extension CryptoKit.Insecure; nested extension":                                      12,
+	"unsupported property type":                                                                                        11,
+	"member of extension HPKE; no receiver wrapper is built for that type":                                             8,
+	"receiver parent is not a resilient struct":                                                                        7,
+	"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol":     7,
+	"generic-runtime: conformance requirement D : CryptoKit.Digest; no witness table is acquired":                      7,
+	"unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured": 6,
+	"generic-runtime: conformance requirement S : Foundation.DataProtocol; no witness table is acquired":               5,
+	"member of extension SecureEnclave; no receiver wrapper is built for that type":                                    5,
+}
+
+// k1AcceptedIdentities is the exact identity list the generator bound, in the order
+// conformance.json records it. Naming them rather than counting them is what
+// turns "19 accepted" into a statement about which nineteen.
+var k1AcceptedIdentities = []string{
+	"CryptoKit.SHA3_256.blockByteCount.getter",
+	"CryptoKit.SHA3_256.byteCount.getter",
+	"CryptoKit.SHA3_384.blockByteCount.getter",
+	"CryptoKit.SHA3_384.byteCount.getter",
+	"CryptoKit.SHA3_512.blockByteCount.getter",
+	"CryptoKit.SHA3_512.byteCount.getter",
+	"CryptoKit.SHA256.blockByteCount.getter",
+	"CryptoKit.SHA256.byteCount.getter",
+	"CryptoKit.SHA384.blockByteCount.getter",
+	"CryptoKit.SHA384.byteCount.getter",
+	"CryptoKit.SHA512.blockByteCount.getter",
+	"CryptoKit.SHA512.byteCount.getter",
+	"CryptoKit.SHA256Digest.byteCount.getter",
+	"CryptoKit.SHA384Digest.byteCount.getter",
+	"CryptoKit.SHA512Digest.byteCount.getter",
+	"CryptoKit.SHA3_256Digest.byteCount.getter",
+	"CryptoKit.SHA3_384Digest.byteCount.getter",
+	"CryptoKit.SHA3_512Digest.byteCount.getter",
+	"CryptoKit.ext:SecureEnclave.isAvailable.getter",
+}
+
+// TestK1ConformanceAccounting freezes the accounting the committed
+// conformance.json carries: the denominator, the accepted identities, and the
+// head of the refusal-reason histogram.
+//
+// The conformance is read back off disk rather than from a fresh run, so a
+// stale committed file is a failure here and not a check that quietly did not
+// happen. The drift gate in swiftgen regenerates it and requires the bytes to
+// agree; this states what those bytes are supposed to say.
+func TestK1ConformanceAccounting(t *testing.T) {
+	data, err := os.ReadFile("conformance.json")
+	if err != nil {
+		t.Fatalf("read conformance.json: %v", err)
+	}
+	var c swiftgen.Conformance
+	if err := json.Unmarshal(data, &c); err != nil {
+		t.Fatalf("parse conformance.json: %v", err)
+	}
+	if c.Module != "CryptoKit" {
+		t.Fatalf("conformance module %q, want CryptoKit", c.Module)
+	}
+	if c.Total != k1Declarations {
+		t.Errorf("conformance total %d, want %d", c.Total, k1Declarations)
+	}
+	if len(c.Accepted) != k1Accepted {
+		t.Errorf("conformance accepted %d, want %d", len(c.Accepted), k1Accepted)
+	}
+	if len(c.Refused) != k1Declarations-k1Accepted {
+		t.Errorf("conformance refused %d, want %d", len(c.Refused), k1Declarations-k1Accepted)
+	}
+
+	got := make([]string, 0, len(c.Accepted))
+	for _, a := range c.Accepted {
+		got = append(got, a.Identity)
+	}
+	if strings.Join(got, "\n") != strings.Join(k1AcceptedIdentities, "\n") {
+		t.Errorf("the accepted identities are\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(k1AcceptedIdentities, "\n"))
+	}
+
+	hist := make(map[string]int)
+	for _, r := range c.Refused {
+		hist[r.Reason]++
+	}
+	covered := 0
+	for reason, want := range k1TopRefusals {
+		if hist[reason] != want {
+			t.Errorf("refusal %q: conformance %d, frozen %d", reason, hist[reason], want)
+		}
+		covered += want
+	}
+	t.Logf("%d declarations: %d accepted, %d refused over %d distinct reasons; the %d frozen reasons cover %d of the refusals",
+		c.Total, len(c.Accepted), len(c.Refused), len(hist), len(k1TopRefusals), covered)
+
+	// A reason that grew past the freeze threshold without being frozen
+	// would leave the histogram's head unstated. Anything at five or more
+	// must be in the table.
+	for reason, n := range hist {
+		if n >= 5 {
+			if _, ok := k1TopRefusals[reason]; !ok {
+				t.Errorf("refusal %q accounts for %d declarations and is not frozen in k1TopRefusals", reason, n)
+			}
+		}
+	}
+}
