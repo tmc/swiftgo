@@ -240,6 +240,21 @@ chain by controlled variation:
 | blocker 3 | — | with CoreAIRuntime's declarations in hand as well: *"async result type \"CoreAIRuntime.AIModel\" is not a type of this module; its metadata accessor was not read and its buffer cannot be sized"* |
 | blocker 4 | **two** resilient aggregate arguments (`Foundation.URL`, `SpecializationOptions`) — the caller allocates each from the task allocator and frees it in a resume funclet, which is read from the compiler's own caller and never run | **four** (`Foundation.URL`, `SpecializationOptions`, `AIModelCache`, `AIModelCache.Policy`), same reason |
 | blocker 5 | **one** default, `options: … = .default`. It **is** a static property with its own exported getter, so the value is reachable — but nothing in swiftgo parses a default expression out of an interface, and the generator symbol itself is local and unresolvable | **three** defaults, `options`, `cache`, `cachePolicy`, same reason |
+
+**Updated 2026-08-18 by V1, to what is true now, for blockers 1, 4 and 5 only.**
+Blocker 1: swiftgo can now SPELL `specialize`'s symbol, extension context and
+all — `$s13CoreAIRuntime7AIModelV0A11AIDelegatesE10specialize…YaKFZ` — so the
+foreign-module blocker is a classifier limitation and not a mangler one for the
+static method; for the INITIALIZER it is still a mangler one, and a narrower one
+than F2 knew, because `swiftmangle.Init` has no `NominalModule`.
+Blocker 4: the aggregates are all read as `@in_guaranteed` — V1 records the
+ownership modifier the parser used to discard — and the SYNCHRONOUS
+caller-allocate / borrow / destroy is now run end to end on `Foundation.URL`.
+The ASYNC task-allocator variant is still read and never run.
+Blocker 5: swiftgo now parses the default expression and names the
+default-argument generator that does not resolve. What is left is that
+`.default` does not say WHICH exported symbol to call. See
+`docs/specs/v1-values-across-modules-2026-08-18.md`.
 | blocker 6 | arm64e | the same |
 | blocker 7 | a host with CoreAI | the same |
 
@@ -388,11 +403,16 @@ Nothing was deleted. Every value below was changed and is disclosed here.
   aggregate argument from the task allocator before the callee's frame and frees
   it after, in a resume funclet, after running the destroy witness; that is read
   and never run, and it is the next thing both CoreAI routes need.
+  *(Updated 2026-08-18: V1 runs the SYNCHRONOUS half end to end on
+  `Foundation.URL` — caller allocates, callee borrows, caller destroys, balanced
+  in both directions as a block count. The ASYNC task-allocator variant is still
+  read and never run, and it is still the next thing both routes need.)*
 * **It does not synthesise a default argument.** A defaulted parameter is
   required explicitly. For `specialize` the three defaults are static properties
   with exported getters, so a later slice can materialise them by calling — but
   it would first have to parse the default expression out of the interface,
-  which nothing here does.
+  which nothing here does. *(Updated 2026-08-18: V1 does parse it, and names the
+  unresolvable generator symbol in a refusal. Nothing yet materialises a value.)*
 * **It does not bind an async initializer**, an async member of a struct, an
   async member of a non-final class, a protocol requirement, an actor member, a
   typed throw, an Optional buffer result, a generic async declaration, or a
