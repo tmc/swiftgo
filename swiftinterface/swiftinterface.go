@@ -212,6 +212,18 @@ type Decl struct {
 	// type it mentions. See [declThrows]: a non-throwing function taking a
 	// throwing closure is not throwing, and throws(Never) is not throwing.
 	IsThrows bool
+	// IsAsync is the declaration's own async effect. It is a separate fact
+	// from the verdict, which refuses async by default: a reader that
+	// needed to know whether a declaration is async had only the verdict
+	// string, and a verdict is a decision rather than a fact.
+	//
+	// The ABI it names is not the synchronous one with a suspension added.
+	// The task context travels in x22, the error of a throwing async callee
+	// travels in x20 rather than the x21 a synchronous throw uses, and the
+	// caller must allocate the callee's frame at a size read from the
+	// callee's own async function pointer. See
+	// docs/specs/a1-async-completion-2026-08-17.md.
+	IsAsync bool
 	// ThrowsType is the error type of a typed throw, empty for an untyped
 	// one. It is a separate fact because it is a separate ABI: an untyped
 	// throw returns a +1 error box in x21 that the caller releases with
@@ -987,6 +999,7 @@ func Parse(r io.Reader, module string) (*File, error) {
 
 		if strings.Contains(line, "async") {
 			d.Attributes = append(d.Attributes, "async_sig")
+			d.IsAsync = true
 		}
 
 		// The declaration's own generic signature: the type parameters it
@@ -2694,6 +2707,29 @@ func isScalarFloatingPoint(typ string) bool {
 func isMeasuredFloatArray(typ string) bool {
 	elem, ok := bareArrayElement(typ)
 	return ok && isScalarFloatingPoint(elem)
+}
+
+// ActorIsolated reports whether the declaration spells actor isolation or is
+// written in an actor's body.
+//
+// It exists because the verdict cannot answer this. [Classify] checks the
+// async effect before isolation, so an actor-isolated async declaration is
+// reported as [VerdictAsync] and a reader told only the verdict cannot tell it
+// from a non-isolated one. A binding that admits async and must still refuse
+// isolation needs the fact rather than the decision.
+func ActorIsolated(d *Decl) bool {
+	if d == nil {
+		return false
+	}
+	if d.Scope == ScopeActor {
+		return true
+	}
+	for _, attr := range d.Attributes {
+		if isActorIsolated(attr) {
+			return true
+		}
+	}
+	return false
 }
 
 // isActorIsolated reports whether an attribute spells actor isolation.
