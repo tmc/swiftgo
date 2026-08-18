@@ -1,0 +1,524 @@
+package swiftgen
+
+// A VALUE CHAIN is the shape K2 measured on CryptoKit's incremental SHA-256:
+// a resilient struct constructed into storage this package owns, mutated in
+// place by a call that answers nothing, and finally answering a second
+// resilient struct by value. Three facts make it a shape rather than three
+// unrelated widenings, and each was read out of a disassembly or a run before
+// anything here was written.
+//
+// The receiver's storage is the CALLER's. A mutating method's self register
+// holds the ADDRESS of it — measured caller-side against the shipped
+// framework, `mov x20, x0 ; ... ; bl ...update...` — and the callee stores
+// through that address. A wrapper that owns a value witness sized buffer and
+// hands over its address is therefore already the right caller; there is
+// nothing to copy back, and a binding that copied the receiver out and in
+// would lose every update but the last.
+//
+// The buffer argument is (start, END), not (base, count). Nothing in the
+// declaration, the demangled name or the mangled `SW` says so. Measured two
+// ways: the compiler lowers UnsafeRawBufferPointer(start:count:) to
+// `add x1, x1, x2`, and holding the base fixed while varying the second word
+// by one byte yields exactly SHA256("a"), SHA256("ab"), SHA256("abc"). Passing
+// a count faults inside CryptoKit.
+//
+// The result comes back through the indirect-result register whatever its
+// size. SHA256 is one word at run time and its initializer still writes it
+// through x8, because a caller across a resilience boundary cannot know the
+// size at compile time. So both the receiver and the answer are storage sized
+// from the value witness table at run time and never from a constant.
+//
+// What this file does NOT claim is what the bytes of such a value MEAN. See
+// [OwnedValue] and the generated StorageBytes doc comment.
+
+import (
+	"bytes"
+	"fmt"
+	"sort"
+	"strconv"
+	"strings"
+
+	"github.com/tmc/swiftgo/swiftcall"
+	"github.com/tmc/swiftgo/swiftinterface"
+	"github.com/tmc/swiftgo/swiftmangle"
+)
+
+// swiftRawBufferPointer is the one pointer-shaped parameter type the value
+// chain admits.
+const swiftRawBufferPointer = "Swift.UnsafeRawBufferPointer"
+
+// An OwnedValue is a resilient struct this package hands back by value: the
+// answer of a value chain's last call.
+//
+// It is not a [ReceiverBinding]. A receiver is a type this package can
+// CONSTRUCT, which needs an initializer; CryptoKit.SHA256Digest declares none
+// and is only ever produced by a call. So an owned value has a metadata
+// accessor, storage and a destructor, and no constructor at all.
+type OwnedValue struct {
+	// TypeName is the bare Swift nominal, as a member's signature spells
+	// it after typealiases are resolved.
+	TypeName string
+	// GoName is the generated Go type.
+	GoName string
+	// Metadata is the type's metadata accessor, which resolved at
+	// generation time.
+	Metadata string
+	// MetadataPlan calls Metadata and reads the metadata pointer out of
+	// the first result register.
+	MetadataPlan swiftcall.Plan
+}
+
+// valueChainParamType maps a Swift parameter spelling to the Go type a value
+// chain binding uses for it.
+//
+// It is goType plus exactly one entry. UnsafeRawBufferPointer is NOT added to
+// goType, because goType answers for every binding in the generator and this
+// parameter has been measured in one place: the second argument register of a
+// mutating method of an opted-in type.
+func valueChainParamType(spelling string) (string, bool) {
+	if strings.TrimSpace(spelling) == swiftRawBufferPointer {
+		return "[]byte", true
+	}
+	return goType(spelling)
+}
+
+// valueChainParams renders a member's parameter list as Go types and labels.
+func valueChainParams(params []swiftinterface.Param) ([]string, []string, bool) {
+	types := make([]string, len(params))
+	labels := make([]string, len(params))
+	for i, p := range params {
+		t, ok := valueChainParamType(p.Type)
+		if !ok || p.InOut {
+			return nil, nil, false
+		}
+		types[i], labels[i] = t, p.Label
+	}
+	return types, labels, true
+}
+
+// valueChainPlacements assigns argument registers for a value chain call.
+//
+// It differs from [planPlacements] in one way, and the difference is the whole
+// of the buffer measurement: a []byte occupies TWO integer words, the start
+// pointer and the end pointer, and it consumes two registers.
+func valueChainPlacements(params []string) []swiftcall.ArgSpec {
+	var ints, stack int
+	var out []swiftcall.ArgSpec
+	word := func() swiftcall.ArgSpec {
+		spec := swiftcall.ArgSpec{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: -1, Stack: -1}
+		if ints < 8 {
+			spec.Reg = ints
+			ints++
+		} else {
+			spec.Stack = stack
+			stack++
+		}
+		return spec
+	}
+	for _, t := range params {
+		switch t {
+		case "[]byte":
+			out = append(out, word(), word())
+		default:
+			out = append(out, word())
+		}
+	}
+	return out
+}
+
+// valueChainMethodBinding builds one method of an opted-in value chain, or
+// reports that it could not.
+//
+// It is reached only for a type named in [Generator.ValueChains], and it
+// refuses every shape K2 did not measure: a parameter that is neither a whole
+// integer word nor an UnsafeRawBufferPointer, a result that is neither Void
+// nor a resilient struct of this module, and any declaration whose symbol does
+// not resolve.
+func (g *Generator) valueChainMethodBinding(d *swiftinterface.Decl, gr *receiverGroup, typeName, goName string) (MethodBinding, bool) {
+	params, labels, ok := valueChainParams(d.Params)
+	if !ok {
+		return MethodBinding{}, false
+	}
+	if d.IsAsync || d.IsThrows || d.IsStatic || d.Scope != swiftinterface.ScopeType {
+		return MethodBinding{}, false
+	}
+	var goResult, swiftResult string
+	var owned *OwnedValue
+	kinds := make(map[string]swiftmangle.Nominal)
+	switch len(d.Results) {
+	case 0:
+		// Void. Admitted only for a mutating method, where what the
+		// call did is what it wrote through the self register. A
+		// non-mutating Void call's only evidence would be that it did
+		// not crash, which is the same rule [Generator.bind] applies to
+		// a top-level one.
+		if !d.IsMutating {
+			return MethodBinding{}, false
+		}
+		// A Void result is the empty spelling, which the mangler
+		// writes as the bare y before the argument tuple. Measured on
+		// the target symbol: ...update13bufferPointerySW_tF.
+	case 1:
+		if d.IsMutating {
+			// A mutating method that also answers a value was not
+			// measured: the write through x20 and the answer in
+			// the result register are two effects and only the
+			// first was gated.
+			return MethodBinding{}, false
+		}
+		swiftResult = g.resolveAlias(d.Results[0])
+		v, ok := g.ownedValueFor(swiftResult)
+		if !ok {
+			return MethodBinding{}, false
+		}
+		owned = &v
+		goResult = "*" + v.GoName
+		// The result is a nominal of this module, and a type spelling
+		// carries no nominal kind. ownedValueFor already established
+		// that it is a struct, from a member written in its body.
+		kinds[swiftResult] = swiftmangle.Struct
+	default:
+		return MethodBinding{}, false
+	}
+
+	module := g.manglingModuleOf(d)
+	if module == "" {
+		return MethodBinding{}, false
+	}
+	symbol, err := swiftmangle.MangleFunc(swiftmangle.Func{
+		Module:        module,
+		NominalModule: gr.manglingModule,
+		Name:          d.Name,
+		Nominal:       typeName,
+		NominalKind:   gr.kind,
+		Params:        swiftParamTypes(d.Params),
+		Labels:        labels,
+		Result:        swiftResult,
+		TypeKinds:     kinds,
+	})
+	if err != nil || g.Probe(symbol) != nil {
+		return MethodBinding{}, false
+	}
+	mb := MethodBinding{
+		GoName: goName, SwiftName: d.Name, Symbol: symbol,
+		Params: params, Labels: labels, Result: goResult,
+		ManglingModule: module,
+		Mutating:       d.IsMutating,
+		Plan: swiftcall.Plan{
+			Symbol: symbol,
+			Self:   swiftcall.SelfPointer,
+			Args:   valueChainPlacements(params),
+		},
+	}
+	if owned != nil {
+		mb.ValueResult = owned.TypeName
+		mb.ValueResultGo = owned.GoName
+		mb.OwnedValue = *owned
+		mb.Plan.IndirectResult = true
+	}
+	return mb, true
+}
+
+// ownedValueFor answers the owned-value description for a Swift type
+// spelling, or reports that this generator will not hand that type back.
+//
+// The type must be a non-frozen, non-generic STRUCT declared at the top level
+// of this module, and its metadata accessor must resolve. Frozen is refused
+// because a frozen type's layout is exported and its value travels in
+// registers rather than through the indirect-result register — a different
+// convention, not a smaller one.
+func (g *Generator) ownedValueFor(spelling string) (OwnedValue, bool) {
+	name := strings.TrimPrefix(strings.TrimSpace(spelling), g.Module+".")
+	if name == "" || strings.ContainsAny(name, ".<>()[]?") {
+		return OwnedValue{}, false
+	}
+	// The type's own facts are read off a member written in its body,
+	// which is where the parser records them and where the receiver
+	// grouping reads the same three. A type with no member in its body is
+	// refused rather than assumed resilient: nothing in the file would
+	// then have said it is a non-frozen, non-generic struct.
+	var member *swiftinterface.Decl
+	for i := range g.Decls {
+		d := &g.Decls[i]
+		if d.Scope == swiftinterface.ScopeType && d.ParentType == name && d.ScopeName == name {
+			member = d
+			break
+		}
+	}
+	if member == nil || member.ParentKind != swiftinterface.KindStruct ||
+		member.ParentFrozen || member.ParentGeneric {
+		return OwnedValue{}, false
+	}
+	module := g.nominalManglingModules()[name]
+	if module == "" {
+		return OwnedValue{}, false
+	}
+	metadata, err := swiftmangle.MangleMetadataAccessor(module, name, swiftmangle.Struct)
+	if err != nil || g.Probe(metadata) != nil {
+		return OwnedValue{}, false
+	}
+	return OwnedValue{
+		TypeName: name,
+		GoName:   exportedName(name),
+		Metadata: metadata,
+		MetadataPlan: swiftcall.Plan{
+			Symbol: metadata,
+			Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+		},
+	}, true
+}
+
+// resolveAlias follows the interface's typealiases. CryptoKit prints
+// "finalize() -> CryptoKit.SHA256.Digest", and no image exports a symbol
+// mangled from that spelling.
+//
+// It is [swiftinterface.File.ResolveAlias] over the map alone: a Generator is
+// given the table rather than the File, so that a caller assembling one by
+// hand -- which every test in this package does -- states the aliases it means
+// and never inherits a file's.
+func (g *Generator) resolveAlias(spelling string) string {
+	name := strings.TrimSpace(spelling)
+	for i := 0; i < 8; i++ {
+		next, ok := g.Typealiases[name]
+		if !ok {
+			return name
+		}
+		name = next
+	}
+	return name
+}
+
+// ownedValues collects the owned value types a result set needs, ordered by Go
+// name so that regenerating an unchanged module produces an unchanged file.
+func ownedValues(receivers []ReceiverBinding) []OwnedValue {
+	seen := make(map[string]bool)
+	var out []OwnedValue
+	for _, r := range receivers {
+		for _, m := range r.Methods {
+			if m.ValueResult == "" || seen[m.ValueResultGo] {
+				continue
+			}
+			seen[m.ValueResultGo] = true
+			out = append(out, m.OwnedValue)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].GoName < out[j].GoName })
+	return out
+}
+
+// emitOwnedValues writes the Go type for each value a chain hands back.
+func (g *Generator) emitOwnedValues(b *bytes.Buffer, pkg string, res *Result) {
+	for _, v := range res.OwnedValues {
+		g.emitOwnedValue(b, pkg, v)
+	}
+}
+
+func (g *Generator) emitOwnedValue(b *bytes.Buffer, pkg string, v OwnedValue) {
+	name := v.GoName
+	closed := pkg + ": " + name + ": %w"
+
+	fmt.Fprintf(b, "// %s owns one %s.%s a call answered. Its storage is sized and\n", name, g.Module, v.TypeName)
+	fmt.Fprintf(b, "// aligned from the type's own value witness table at run time, and\n")
+	fmt.Fprintf(b, "// [%s.Close] destroys it through the same table.\n//\n", name)
+	fmt.Fprintf(b, "// The type declares no initializer this package can call, so there is no\n")
+	fmt.Fprintf(b, "// constructor for it: a value of this type exists only because a call\n")
+	fmt.Fprintf(b, "// produced one.\n")
+	fmt.Fprintf(b, "type %s struct {\n\tlib *Handle\n\tgen uint64\n\tvalue *swiftruntime.ManagedValue\n}\n\n", name)
+
+	fmt.Fprintf(b, "func (v *%s) check(lib *Handle) error {\n", name)
+	b.WriteString("\tif v == nil || v.lib == nil || v.value == nil {\n")
+	fmt.Fprintf(b, "\t\treturn fmt.Errorf(%q, swiftcall.ErrClosed)\n\t}\n", closed)
+	b.WriteString("\tif lib != nil && v.lib != lib {\n")
+	fmt.Fprintf(b, "\t\treturn fmt.Errorf(%q, swiftcall.ErrForeignHandle)\n\t}\n", closed)
+	b.WriteString("\tif v.lib.gen == 0 || v.gen != v.lib.gen {\n")
+	fmt.Fprintf(b, "\t\treturn fmt.Errorf(%q, swiftcall.ErrClosed)\n\t}\n", closed)
+	b.WriteString("\treturn nil\n}\n\n")
+
+	// The doc comment is the disclosure. It says what the bytes ARE — the
+	// value's own storage — and refuses to say what they MEAN, because the
+	// interface does not say and this generator did not measure it.
+	fmt.Fprintf(b, "// Size reports the byte count the type's value witness table declares for\n")
+	fmt.Fprintf(b, "// this value on this host, read at run time and never a constant.\n")
+	fmt.Fprintf(b, "func (v *%s) Size() (int, error) {\n", name)
+	b.WriteString("\tif err := v.check(nil); err != nil { return 0, err }\n")
+	b.WriteString("\treturn int(v.value.Type().Layout().Size), nil\n}\n\n")
+
+	fmt.Fprintf(b, "// StorageBytes copies this value's own storage — the Size bytes at its\n")
+	fmt.Fprintf(b, "// address — and returns the copy.\n//\n")
+	fmt.Fprintf(b, "// IT IS NOT A LAYOUT GUARANTEE. %s is a resilient type in a module built\n", v.TypeName)
+	fmt.Fprintf(b, "// with library evolution, so the interface promises nothing about what is\n")
+	fmt.Fprintf(b, "// at which offset inside those bytes, and a later build of the framework\n")
+	fmt.Fprintf(b, "// may put something else there. What this method promises is exactly two\n")
+	fmt.Fprintf(b, "// things: the byte count is the one the value witness table reports on\n")
+	fmt.Fprintf(b, "// this host at this moment, and copying the storage is sound, which is\n")
+	fmt.Fprintf(b, "// why it is refused for a non-trivial type — a value holding a reference\n")
+	fmt.Fprintf(b, "// cannot be copied by reading its bytes.\n//\n")
+	fmt.Fprintf(b, "// A caller that needs the value's MEANING must check these bytes against\n")
+	fmt.Fprintf(b, "// something outside this package. The K2 gate does: it checks them\n")
+	fmt.Fprintf(b, "// against a published NIST vector and against a Swift program run on the\n")
+	fmt.Fprintf(b, "// same host.\n")
+	fmt.Fprintf(b, "func (v *%s) StorageBytes() ([]byte, error) {\n", name)
+	b.WriteString("\tif err := v.check(nil); err != nil { return nil, err }\n")
+	b.WriteString("\tlayout := v.value.Type().Layout()\n")
+	b.WriteString("\tif !layout.Trivial {\n")
+	fmt.Fprintf(b, "\t\treturn nil, fmt.Errorf(%q)\n\t}\n",
+		pkg+": "+name+": StorageBytes is refused for a non-trivial type: its storage holds a reference, not bytes")
+	b.WriteString("\tif layout.Size == 0 {\n")
+	fmt.Fprintf(b, "\t\treturn nil, fmt.Errorf(%q)\n\t}\n", pkg+": "+name+": the value witness table reports size 0")
+	b.WriteString("\tout := make([]byte, layout.Size)\n")
+	b.WriteString("\tcopy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))\n")
+	b.WriteString("\truntime.KeepAlive(v)\n\treturn out, nil\n}\n\n")
+
+	fmt.Fprintf(b, "// Close ends this value's life, exactly once, through the type's own\n")
+	fmt.Fprintf(b, "// destroy witness. A value that holds nothing reports nothing.\n")
+	fmt.Fprintf(b, "func (v *%s) Close() error {\n", name)
+	b.WriteString("\tif v == nil || v.lib == nil || v.value == nil { return nil }\n")
+	b.WriteString("\terr := v.value.Destroy()\n\tv.value = nil\n\treturn err\n}\n\n")
+}
+
+// emitValueChainMethod writes one method of an opted-in chain: a mutating
+// call that answers nothing, or a call that answers another resilient struct.
+//
+// Three things in here are decisions rather than mechanics.
+//
+// The receiver is passed as the ADDRESS OF THE WRAPPER'S OWN BUFFER and never
+// as a copy of it. That is what makes the mutation land where the next call
+// will read it; a binding that copied the receiver's words into a local, or
+// that re-created the buffer per call, would lose every update but the last
+// and would still return a well-formed digest of the last chunk alone.
+//
+// The buffer's second word is the END POINTER.
+//
+// The answer's storage is sized from the ANSWER's value witness table, not the
+// receiver's, and is marked initialized only after the call returned without
+// error. A buffer of zeroes is not a value, and destroying one hands the
+// witness a null reference.
+func (g *Generator) emitValueChainMethod(b *bytes.Buffer, pkg string, receiver ReceiverBinding, method MethodBinding, self string) {
+	typeName := receiver.GoName
+	fmt.Fprintf(b, "// %s calls %s.%s(%s).\n", method.GoName, receiver.TypeName, method.SwiftName, swiftSelector(method.Labels))
+	if method.Mutating {
+		fmt.Fprintf(b, "// It is a MUTATING method: the self register carries the address of\n")
+		fmt.Fprintf(b, "// this value's own storage and the callee writes through it, so the\n")
+		fmt.Fprintf(b, "// effect of the call is on this value and there is nothing to read\n")
+		fmt.Fprintf(b, "// back. Two calls accumulate; the second sees the first.\n")
+	}
+	if method.ValueResult != "" {
+		fmt.Fprintf(b, "// It answers a %s.%s by value, through the indirect-result register,\n", g.Module, method.ValueResult)
+		fmt.Fprintf(b, "// into storage sized from that type's own value witness table. The\n")
+		fmt.Fprintf(b, "// caller owns the answer and must Close it.\n")
+	}
+	fmt.Fprintf(b, "// Its symbol is mangled in module %s.\n", method.ManglingModule)
+
+	fmt.Fprintf(b, "func (v *%s) %s(", typeName, method.GoName)
+	for i, typ := range method.Params {
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		fmt.Fprintf(b, "a%d %s", i, typ)
+	}
+	fail := "return "
+	if method.Result != "" {
+		fmt.Fprintf(b, ") (%s, error) {\n", method.Result)
+		fail = "return nil, "
+	} else {
+		b.WriteString(") error {\n")
+	}
+	fmt.Fprintf(b, "\tif err := v.check(nil); err != nil { %serr }\n", fail)
+	if valueChainPins(method.Params) {
+		b.WriteString("\tvar pinner runtime.Pinner\n\tdefer pinner.Unpin()\n")
+	}
+	fmt.Fprintf(b, "\targs := make([]swiftcall.Arg, 0, %s)\n", valueChainMethodArgCount(method.Params))
+	for i, typ := range method.Params {
+		name := fmt.Sprintf("a%d", i)
+		switch typ {
+		case "[]byte":
+			emitRawBufferArg(b, name)
+		case "int":
+			fmt.Fprintf(b, "\targs = append(args, swiftcall.Int(uintptr(%s)))\n", name)
+		case "bool":
+			fmt.Fprintf(b, "\tif %s { args = append(args, swiftcall.Int(1)) } else { args = append(args, swiftcall.Int(0)) }\n", name)
+		}
+	}
+	plan := planVar(typeName + method.GoName)
+	sym := symbolVar(typeName + method.GoName)
+	if method.ValueResult == "" {
+		fmt.Fprintf(b, "\t_, err := %s.Execute(v.lib.%s, %s, 0, args)\n", plan, sym, self)
+		b.WriteString("\truntime.KeepAlive(v)\n\treturn err\n}\n\n")
+		return
+	}
+	out := method.ValueResultGo
+	fmt.Fprintf(b, "\tmeta, err := %s.Execute(v.lib.%s, 0, 0, nil)\n", planVar("OwnedMetadata"+out), symbolVar("OwnedMetadata"+out))
+	b.WriteString("\tif err != nil { return nil, err }\n")
+	b.WriteString("\ttyp, err := v.lib.runtime.TypeFromPointer(meta.R1)\n\tif err != nil { return nil, err }\n")
+	b.WriteString("\tresult, err := swiftruntime.NewManagedValue(typ)\n\tif err != nil { return nil, err }\n")
+	fmt.Fprintf(b, "\t_, err = %s.Execute(v.lib.%s, %s, uintptr(result.Pointer()), args)\n", plan, sym, self)
+	b.WriteString("\truntime.KeepAlive(v)\n")
+	b.WriteString("\tif err != nil { result.Discard(); return nil, err }\n")
+	b.WriteString("\tresult.SetInitialized()\n")
+	fmt.Fprintf(b, "\treturn &%s{lib: v.lib, gen: v.lib.gen, value: result}, nil\n}\n\n", out)
+}
+
+// valueChainUndifferentiated reports that the generated differential emits no
+// case for a method, and it is a disclosure rather than a convenience.
+//
+// The differential compares one Go string against one Swift string, and a
+// value chain has neither at its call sites. A mutating call answers Void, so
+// Swift's own expression for it is `v.update(bufferPointer: …)` with nothing
+// to print; and the answer of the last call is a resilient struct whose
+// rendering would be exactly the layout claim this generator refuses to make.
+// Emitting a row that compared "ok" against "ok" would be a case that passes
+// whatever the binding does, which is the failure the differential exists
+// against.
+//
+// So these two shapes are gated OUTSIDE the generated test, by a gate that
+// names a published constant: see the K2 gate in internal/cryptokit. This
+// function exists so that "the differential does not cover it" is a fact in
+// the generator's source rather than something a reader has to notice.
+func valueChainUndifferentiated(method MethodBinding) bool {
+	return method.Mutating || method.ValueResult != ""
+}
+
+// valueChainPins reports whether a method's arguments need a pinner: a Go
+// slice handed to Swift must not move while the callee reads it.
+func valueChainPins(params []string) bool {
+	for _, t := range params {
+		if t == "[]byte" {
+			return true
+		}
+	}
+	return false
+}
+
+// emitRawBufferArg writes the two words an UnsafeRawBufferPointer travels in.
+//
+// The second word is the END POINTER. This is the single fact in K2 that a
+// plausible-looking binding gets wrong in silence: passing the count instead
+// makes CryptoKit read from the buffer's address to that address as an offset,
+// which faulted two megabytes past a three-byte message when it was measured.
+//
+// An empty slice is (0, 0), which is what the compiler emits for
+// UnsafeRawBufferPointer(start: nil, count: 0) and what SHA256 of the empty
+// message was produced with.
+func emitRawBufferArg(b *bytes.Buffer, name string) {
+	fmt.Fprintf(b, "\tif len(%s) == 0 {\n", name)
+	b.WriteString("\t\targs = append(args, swiftcall.Int(0), swiftcall.Int(0))\n")
+	b.WriteString("\t} else {\n")
+	fmt.Fprintf(b, "\t\tpinner.Pin(&%s[0])\n", name)
+	fmt.Fprintf(b, "\t\tstart := uintptr(unsafe.Pointer(&%s[0]))\n", name)
+	fmt.Fprintf(b, "\t\targs = append(args, swiftcall.Int(start), swiftcall.Int(start+uintptr(len(%s))))\n", name)
+	b.WriteString("\t}\n")
+}
+
+// valueChainMethodArgCount is the capacity the generated args slice is made
+// with: one word per parameter, two for a buffer.
+func valueChainMethodArgCount(params []string) string {
+	n := 0
+	for _, t := range params {
+		if t == "[]byte" {
+			n += 2
+			continue
+		}
+		n++
+	}
+	return strconv.Itoa(n)
+}

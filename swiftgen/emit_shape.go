@@ -1404,6 +1404,18 @@ func packageUsesUnsafe(res *Result) bool {
 	if packageUsesArray(res) {
 		return true
 	}
+	// An owned value's StorageBytes reads its buffer, and a raw buffer
+	// argument is the address of a Go slice.
+	if len(res.OwnedValues) > 0 {
+		return true
+	}
+	for _, receiver := range res.Receivers {
+		for _, method := range receiver.Methods {
+			if valueChainPins(method.Params) {
+				return true
+			}
+		}
+	}
 	for _, bind := range res.Bound {
 		for _, io := range bind.InOut {
 			if io {

@@ -131,12 +131,13 @@ func gen(args []string) error {
 	arch := fs.String("arch", "arm64", "architecture the interface must name: arm64, or arm64e for a module that ships no arm64 slice")
 	importList := fs.String("imports", "", "comma-separated Module=path interfaces read for their public nominal kinds, for extensions of foreign types")
 	swiftImports := fs.String("swiftimports", "", "comma-separated modules the differential test imports, when the module name is not importable")
+	valueChains := fs.String("valuechains", "", "comma-separated resilient struct types whose value chain may be bound: a value owned as VWT-sized storage, mutated in place through the self register, answering another such value")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
 	rest := fs.Args()
 	if len(rest) != 5 || rest[3] != "-o" {
-		return fmt.Errorf("usage: swiftgo gen -macos <version> [-arch arm64|arm64e] [-imports list] [-select path] [-substitutions path] [-swiftflags list] [-swiftenv list] [-swiftimports list] <interface> <Module> <library> -o <dir>")
+		return fmt.Errorf("usage: swiftgo gen -macos <version> [-arch arm64|arm64e] [-imports list] [-select path] [-substitutions path] [-swiftflags list] [-swiftenv list] [-swiftimports list] [-valuechains list] <interface> <Module> <library> -o <dir>")
 	}
 	iface, module, library, outdir := rest[0], rest[1], rest[2], rest[4]
 	if *minimumMacOS == "" {
@@ -180,6 +181,8 @@ func gen(args []string) error {
 		SwiftFlags:   splitList(*swiftFlags),
 		SwiftEnv:     splitList(*swiftEnv),
 		SwiftImports: splitList(*swiftImports),
+		ValueChains:  splitList(*valueChains),
+		Typealiases:  f.Typealiases,
 		Require:      &require,
 	}
 	if *selectionPath != "" {

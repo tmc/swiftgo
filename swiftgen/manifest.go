@@ -79,6 +79,12 @@ type Manifest struct {
 	Library      string   `json:"library"`
 	SwiftFlags   []string `json:"swiftflags,omitempty"`
 	SwiftEnv     []string `json:"swiftenv,omitempty"`
+	// ValueChains is [Generator.ValueChains], recorded because it is an
+	// argument to the generation and a regeneration without it emits a
+	// different package. An admission that a package was built with and
+	// that its manifest does not name is an admission nobody can point at
+	// afterwards.
+	ValueChains []string `json:"valuechains,omitempty"`
 
 	Compatibility Compatibility `json:"compatibility"`
 	Files         []OwnedFile   `json:"files"`
@@ -203,8 +209,17 @@ func resultRoutes(res *Result) []Route {
 			}
 		}
 	}
+	// An owned value's metadata accessor is a symbol the package resolves
+	// and calls at run time, so it belongs in the route record beside the
+	// receivers'. It is filed under the receiver capability because it goes
+	// through the same runtime: the accessor answers metadata, the metadata
+	// answers a value witness table, and the table sizes and destroys the
+	// storage.
+	for _, v := range res.OwnedValues {
+		receivers = append(receivers, v.Metadata)
+	}
 	routes := []Route{{Capability: "call", Runtime: runtimeCall, Symbols: sortedUnique(calls)}}
-	if len(res.Receivers) > 0 {
+	if len(res.Receivers) > 0 || len(res.OwnedValues) > 0 {
 		routes = append(routes, Route{Capability: "receiver", Runtime: runtimeRuntime, Symbols: sortedUnique(receivers)})
 	}
 	if packageUsesClosure(res) {
@@ -262,6 +277,7 @@ func (g *Generator) Manifest(res *Result) (Manifest, error) {
 		Library:      g.Library,
 		SwiftFlags:   g.SwiftFlags,
 		SwiftEnv:     g.SwiftEnv,
+		ValueChains:  g.ValueChains,
 		Compatibility: Compatibility{
 			Generator:        "swiftgen",
 			Target:           g.Header.Target,

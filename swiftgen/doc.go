@@ -27,6 +27,27 @@
 // docs/specs/a1-async-completion-2026-08-17.md and
 // docs/specs/f2-coreai-async-route-2026-08-17.md.
 //
+// A VALUE CHAIN is bound only for a type named in [Generator.ValueChains],
+// and it is the shape K2 measured on CryptoKit's incremental SHA-256: a
+// resilient struct constructed into storage this package sizes from the type's
+// own value witness table, mutated IN PLACE by a call whose self register
+// carries the address of that storage, and answering a second resilient struct
+// through the indirect-result register. Naming a type lifts exactly one
+// generator policy — that a conforming parent is refused — and admits exactly
+// three shapes: a mutating method returning Void, an UnsafeRawBufferPointer
+// parameter, and a struct-valued result. Everything else inside a named type
+// keeps its refusal, and the classifier's verdict does not move, so nothing in
+// the SDK-wide accounting changes.
+//
+// Two facts about that route are not in any declaration and are the whole
+// reason it is an opt-in. An UnsafeRawBufferPointer travels as (start, END
+// POINTER) and not as (base, count) — passing a count faults inside the callee.
+// And the answer's bytes are the value's own storage: the generated accessor
+// reports the size the value witness table gives at run time and states that
+// it is not a layout guarantee, because a resilient type in a
+// library-evolution module promises nothing about what sits at which offset.
+// See docs/specs/k2-cryptokit-incremental-2026-08-18.md.
+//
 // The symbol probe is the gate of record. A mangled symbol is a candidate, and
 // the specification's section 3.2 is the reason: a wrong ABI decision returns a
 // plausible integer rather than faulting, so "it looked like a symbol" is not

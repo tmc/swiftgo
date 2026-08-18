@@ -70,6 +70,13 @@ type Generator struct {
 	// "the protocols were not read".
 	Protocols []swiftinterface.Protocol
 
+	// Typealiases is the interface's alias table, as
+	// [swiftinterface.File.Typealiases] records it. A member's signature
+	// may be printed in either spelling and only one of them mangles: an
+	// empty table resolves nothing, which refuses such a member rather
+	// than naming a symbol that does not exist.
+	Typealiases map[string]string
+
 	// Probe resolves a candidate symbol. A nil error means the symbol is
 	// present in the image; any error refuses the declaration. Use
 	// [ProbeImage] for the ordinary case.
@@ -152,6 +159,37 @@ type Generator struct {
 	// Foundation.URL declares seven, of which init(fileURLWithPath:) is the
 	// one that builds a URL from a path.
 	ReceiverInitializers map[string][]string
+
+	// ValueChains names the resilient struct types whose VALUE CHAIN this
+	// generator may bind: storage this package allocates from the type's
+	// own value witness table, mutated in place through the self register,
+	// and answering another such value.
+	//
+	// It is empty by default and an empty ValueChains admits no chain at
+	// all, for the reason [Generator.AsyncFuncs] is empty by default: the
+	// classifier still gives a mutating method
+	// [swiftinterface.VerdictMutatingSelf], so nothing in any SDK-wide
+	// accounting moves and no framework starts binding one because a slice
+	// landed. A name listed here is still refused, by name, unless its
+	// shape is one K2 measured — see [Generator.valueChain].
+	//
+	// What the opt-in admits, and nothing else:
+	//
+	//   - the receiver's own conformance stops being a refusal, for a
+	//     non-frozen, non-generic STRUCT only. Measured: the direct symbol
+	//     of a member written in such a type's body exists and is what a
+	//     direct call reaches; a member with no direct symbol is still
+	//     refused by the probe.
+	//   - a MUTATING method whose result is Void. Its self register holds
+	//     the ADDRESS of the caller's storage, which for a wrapper is the
+	//     buffer the wrapper owns, so the callee mutates that buffer in
+	//     place and there is nothing to copy back.
+	//   - an UnsafeRawBufferPointer parameter, emitted as (start, END) and
+	//     never as (base, count).
+	//   - a result naming a non-frozen, non-generic struct of the same
+	//     module, answered through the indirect-result register into
+	//     storage sized from that type's value witness table.
+	ValueChains []string
 }
 
 // conformingReceiverAdmitted reports whether name is one of the types whose
@@ -159,6 +197,18 @@ type Generator struct {
 func (g *Generator) conformingReceiverAdmitted(name string) bool {
 	for _, n := range g.ConformingReceivers {
 		if n == name {
+			return true
+		}
+	}
+	return false
+}
+
+// valueChain reports whether typeName is a type whose value chain the caller
+// admitted. The comparison is on the bare nominal name, which is what the
+// interface prints on a member's parent.
+func (g *Generator) valueChain(typeName string) bool {
+	for _, name := range g.ValueChains {
+		if name == typeName {
 			return true
 		}
 	}
@@ -364,8 +414,24 @@ type MethodBinding struct {
 	// write.
 	Params []string
 	Labels []string
-	// Result is the Go result type.
+	// Result is the Go result type. It is empty for a mutating method,
+	// whose declaration answers Void and whose whole effect is what it
+	// wrote through the self register.
 	Result string
+	// Mutating records that the callee STORES through the self register.
+	// The wrapper's own buffer is the storage it stores into, so nothing
+	// is copied back; the field is here because a reader of a plan cannot
+	// tell the two apart — a resilient struct's non-mutating method is
+	// called with the same address in the same register.
+	Mutating bool
+	// ValueResult and ValueResultGo name the resilient struct this method
+	// answers by value, empty when it answers Void or a scalar. The call
+	// writes it through the indirect-result register into storage the
+	// generated method allocates, and OwnedValue is how that storage is
+	// sized.
+	ValueResult   string
+	ValueResultGo string
+	OwnedValue    OwnedValue
 	// FromExtension records that the declaration was written in an
 	// extension of the receiver's type rather than in its body. It changes
 	// nothing about the call; it is retained because the ledger and the
@@ -423,6 +489,9 @@ type Result struct {
 	Bound []Binding
 	// Receivers lists generated owning resilient-struct wrappers.
 	Receivers []ReceiverBinding
+	// OwnedValues lists the resilient struct types a call hands back by
+	// value, ordered by Go name.
+	OwnedValues []OwnedValue
 	// Metadata is every distinct type-metadata accessor the bindings call,
 	// in first-use order. Two substitutions naming the same type share one.
 	Metadata []MetadataBinding
@@ -736,6 +805,7 @@ func (g *Generator) Generate() (*Result, error) {
 	for _, receiver := range receivers {
 		res.Receivers = append(res.Receivers, receiver)
 	}
+	res.OwnedValues = ownedValues(res.Receivers)
 	// Plans in emission order: top-level bindings first, then each receiver's
 	// metadata, init, method, and property calls. The generated package
 	// declares them in exactly this order, so res.Plans is the deterministic
@@ -743,6 +813,9 @@ func (g *Generator) Generate() (*Result, error) {
 	res.Plans = make([]swiftcall.Plan, 0, len(res.Bound)+len(res.Metadata)+len(res.Receivers)*4)
 	for _, m := range res.Metadata {
 		res.Plans = append(res.Plans, m.Plan)
+	}
+	for _, v := range res.OwnedValues {
+		res.Plans = append(res.Plans, v.MetadataPlan)
 	}
 	for _, bind := range res.Bound {
 		if bind.Async {
@@ -1158,15 +1231,19 @@ func receiverParamsMatch(params []swiftinterface.Param, types, labels []string) 
 		return false
 	}
 	for i, p := range params {
-		// receiverGoType, not goType: this decides whether a declaration
-		// is the one a bound member came from, so it has to admit
-		// exactly what [receiverParams] admits. The two drifting apart
-		// is how a declaration gets emitted into the package and
-		// reported refused at the same time, which is the accounting
-		// defect TestE1RefusedOverloadIsNotCreditedToItsSiblings exists
-		// for — and is what it caught when V1 widened one and not the
-		// other.
-		t, ok := receiverGoType(p.Type)
+		// The union of what both bound paths admit, deliberately.
+		// This decides whether a declaration is the one a bound member
+		// came from, so it has to admit exactly what the emitters
+		// admit — receiverGoType for the receiver path (which reaches
+		// Swift.String), and the raw-buffer spelling for the value
+		// chain. The two drifting apart is how a declaration gets
+		// emitted into the package and reported refused at the same
+		// time, the accounting defect
+		// TestE1RefusedOverloadIsNotCreditedToItsSiblings exists for.
+		t, ok := valueChainParamType(p.Type)
+		if !ok {
+			t, ok = receiverGoType(p.Type)
+		}
 		if !ok || p.InOut || t != types[i] || p.Label != labels[i] {
 			return false
 		}
@@ -1612,6 +1689,10 @@ type receiverGroup struct {
 	// — and its metadata accessor, its initializer and its accessors then
 	// all name the module the attribute gives.
 	manglingModule string
+	// name is the nominal's own name, which decides whether the caller
+	// admitted this type's value chain. Before K2 the group had no need to
+	// know what it was called.
+	name string
 }
 
 // nominalManglingModules maps each top-level nominal of this module to the
@@ -1685,10 +1766,21 @@ func (g *Generator) receiverBindings() ([]ReceiverBinding, map[*swiftinterface.D
 		if d.Scope != swiftinterface.ScopeType || d.ParentGeneric || d.ParentType == "" || d.ScopeName == "" {
 			continue
 		}
-		if d.ParentHasInheritance && !g.conformingReceiverAdmitted(d.ParentType) {
+		if d.ParentKind != swiftinterface.KindStruct && d.ParentKind != swiftinterface.KindClass {
 			continue
 		}
-		if d.ParentKind != swiftinterface.KindStruct && d.ParentKind != swiftinterface.KindClass {
+		// A conforming parent is a group only when the caller admitted
+		// this type's value chain, and then only for a struct. What the
+		// refusal was protecting against is that a conforming type's
+		// member may be reached through a witness table rather than a
+		// symbol; the probe below still decides that, because a member
+		// with no direct entry point does not resolve and is refused.
+		// Either opt-in admits a conforming parent: V1's receiver
+		// wrapper, or K2's value chain (struct only). Both are
+		// admissions by name and neither widens the other.
+		if d.ParentHasInheritance &&
+			!g.conformingReceiverAdmitted(d.ParentType) &&
+			!(d.ParentKind == swiftinterface.KindStruct && g.valueChain(d.ParentType)) {
 			continue
 		}
 		if d.ParentKind == swiftinterface.KindStruct && d.ParentFrozen {
@@ -1707,6 +1799,7 @@ func (g *Generator) receiverBindings() ([]ReceiverBinding, map[*swiftinterface.D
 				gr.kind = swiftmangle.Class
 			}
 			gr.manglingModule = nominalModules[d.ParentType]
+			gr.name = d.ParentType
 			groups[d.ParentType] = gr
 		}
 		g.addReceiverMember(gr, d)
@@ -1770,6 +1863,23 @@ func (g *Generator) addReceiverMember(gr *receiverGroup, d *swiftinterface.Decl)
 		// frame is the thunk's own and not the callee's.
 		if d.Verdict == swiftinterface.VerdictAsync && d.IsAsync && !d.IsStatic && !d.IsMutating &&
 			goIdentifier(d.Name) && g.asyncAdmitted(d) {
+			gr.methods = append(gr.methods, d)
+		}
+		// A mutating method reaches VerdictMutatingSelf, never
+		// VerdictDirect, and is admitted only by name and only in the
+		// shape K2 measured: a Void result, so the whole answer of the
+		// call is what it wrote through the self register.
+		//
+		// Measured on the shipped framework: the caller of
+		// CryptoKit.SHA256.update(bufferPointer:) is `mov x20, x0` with
+		// the inout address in x0, which is the same placement a
+		// non-mutating method of a resilient struct uses. What differs
+		// is that the callee STORES through it, so the wrapper's own
+		// buffer must be the storage — which it is, because the wrapper
+		// passes the address of the value it owns and never a copy.
+		if d.Verdict == swiftinterface.VerdictMutatingSelf && d.IsMutating && !d.IsStatic &&
+			!d.IsThrows && !d.IsAsync && len(d.Results) == 0 &&
+			goIdentifier(d.Name) && g.valueChain(gr.name) {
 			gr.methods = append(gr.methods, d)
 		}
 	case swiftinterface.KindVar:
@@ -2007,6 +2117,16 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 // loses it, so neither "always emit it" nor "never emit it" names a symbol
 // that exists.
 func (g *Generator) methodBinding(d *swiftinterface.Decl, gr *receiverGroup, typeName, goName string) (MethodBinding, bool) {
+	// A type the caller admitted takes the value-chain path, which is the
+	// only path that admits a Void result, an UnsafeRawBufferPointer
+	// parameter or a resilient struct answer. It is tried first and falls
+	// through: a member of an admitted type that is none of those three is
+	// still an ordinary method and must be bound as one.
+	if g.valueChain(gr.name) {
+		if mb, ok := g.valueChainMethodBinding(d, gr, typeName, goName); ok {
+			return mb, true
+		}
+	}
 	params, labels, ok := receiverParams(d.Params)
 	if !ok || len(d.Results) != 1 {
 		return MethodBinding{}, false
@@ -2666,6 +2786,9 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	for _, m := range res.Metadata {
 		emitPlan(&b, planVar("Metadata"+m.GoName), m.Plan)
 	}
+	for _, v := range res.OwnedValues {
+		emitPlan(&b, planVar("OwnedMetadata"+v.GoName), v.MetadataPlan)
+	}
 	for _, bind := range res.Bound {
 		if bind.Async {
 			emitAsyncPlan(&b, planVar(bind.GoName), bind.AsyncPlan)
@@ -2692,6 +2815,7 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	}
 
 	g.emitValueTypes(&b, res)
+	g.emitOwnedValues(&b, pkg, res)
 	g.emitOwnedClasses(&b, pkg, res)
 	g.emitArrayHelpers(&b, res)
 	g.emitExistentialTypes(&b, pkg, res)
@@ -2748,6 +2872,9 @@ func handleSymbols(res *Result) []handleSymbol {
 	var out []handleSymbol
 	for _, m := range res.Metadata {
 		out = append(out, handleSymbol{m.Symbol, symbolVar("Metadata" + m.GoName)})
+	}
+	for _, v := range res.OwnedValues {
+		out = append(out, handleSymbol{v.Metadata, symbolVar("OwnedMetadata" + v.GoName)})
 	}
 	for _, bind := range res.Bound {
 		out = append(out, handleSymbol{bind.Symbol, symbolVar(bind.GoName)})
@@ -3157,6 +3284,10 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 			g.emitAsyncMethod(b, pkg, typeName, method)
 			continue
 		}
+		if method.Mutating || method.ValueResult != "" {
+			g.emitValueChainMethod(b, pkg, receiver, method, self)
+			continue
+		}
 		// The doc comment names the Swift declaration this method calls
 		// and the module its symbol is mangled in. An overload set is
 		// several methods of one Swift name, so the Go name alone does
@@ -3449,6 +3580,21 @@ func (g *Generator) emitHandleGates(b *bytes.Buffer, bound []Binding, receivers 
 			b.WriteString("func TestValueOutlivesItsHandle(t *testing.T) {\n\trequireImage(t)\n")
 			b.WriteString("\th, err := Open(libraryPath)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n")
 			fmt.Fprintf(b, "\tv, err := h.New%s(%s)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n", r.GoName, receiverPropertyGoArgs(r, 0))
+			// The value deliberately outlives its handle, and it
+			// still owns Swift storage. Dropping it leaks, and for
+			// a resilient struct the leak is loud: the buffer is
+			// pinned, so the next collection panics the process
+			// with "runtime.Pinner: found leaking pinned pointer".
+			// Close is exempt from the generation check for
+			// exactly this case, which is what makes closing it
+			// after the handle legal.
+			//
+			// This was invisible until K2. The only receivers this
+			// gate had ever been emitted for were classes, whose
+			// value holds a reference and no pinner; the first
+			// resilient-struct receiver turned the same omission
+			// into a panic.
+			b.WriteString("\tdefer func() {\n\t\tif err := v.Close(); err != nil {\n\t\t\tt.Error(err)\n\t\t}\n\t}()\n")
 			b.WriteString("\tif err := h.Close(); err != nil {\n\t\tt.Fatal(err)\n\t}\n")
 			fmt.Fprintf(b, "\tif _, err := v.%s; !errors.Is(err, swiftcall.ErrClosed) {\n\t\tt.Fatalf(\"value read after its handle closed = %%v, want swiftcall.ErrClosed\", err)\n\t}\n}\n\n", read)
 		}
@@ -3748,6 +3894,9 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 		// symbol and a separate comparison: a differential that ran only
 		// the first would pass while the rest named nothing.
 		for _, method := range receiver.Methods {
+			if valueChainUndifferentiated(method) {
+				continue
+			}
 			for row := 0; row < sampleRows; row++ {
 				swiftArgs := receiverSwiftArgs(receiver, row)
 				swiftExpr := receiver.TypeName + "(" + swiftArgs + ")." + method.SwiftName + "(" + receiverMethodSwiftArgs(receiver, method, row) + ")"
@@ -3801,6 +3950,9 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 	emitArrayBalance(&b, bound)
 	for _, receiver := range receivers {
 		for _, method := range receiver.Methods {
+			if valueChainUndifferentiated(method) {
+				continue
+			}
 			fmt.Fprintf(&b, "\nfunc verify%s%s(", receiver.GoName, method.GoName)
 			first := true
 			for i, typ := range receiver.InitParams {
