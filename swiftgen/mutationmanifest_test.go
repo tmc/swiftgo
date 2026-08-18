@@ -52,8 +52,11 @@ type manifestEntry struct {
 var mutationManifest = []manifestEntry{
 
 	// TestB1PlanMutationTeeth (b1_teeth_darwin_test.go)
+	// The anchor names the plan as well as the field. F1 added two more
+	// cases that write "Self:   swiftcall.SelfNone," into a plan, and an
+	// anchor shared by three cases identifies none of them.
 	{name: "drop x20", test: "TestB1PlanMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
-		anchor: "Self:   swiftcall.SelfNone,"},
+		anchor: "AccS1V8weightedyS2iF\",\n\tSelf:   swiftcall.SelfNone,"},
 	{name: "change x8", test: "TestB1PlanMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
 		anchor: "IndirectResult: true,"},
 	{name: "shift one stack slot", test: "TestB1PlanMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
@@ -229,8 +232,10 @@ var mutationManifest = []manifestEntry{
 		anchor: "planAccComputedVGetter.Execute(v.lib.symAccComputedVGetter, uintptr(v.value.Pointer()), 0, nil)"},
 	{name: "property setter self value", test: "TestDifferentialCatchesAWrongBinding", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
 		anchor: "planAccComputedVSetter.Execute(v.lib.symAccComputedVSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(uintptr(x))})"},
+	// The anchor is the replacement rather than the release line, which F1's
+	// two ownership cases also rewrite.
 	{name: "class release", test: "TestDifferentialCatchesAWrongBinding", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
-		anchor: "v.lib.runtime.Release(v.object)"},
+		anchor: "_ = v.object"},
 
 	// TestB2AggregateMutationTeeth (mutationteeth_darwin_test.go)
 	{name: "argument register/stack cutover moved one word", test: "TestB2AggregateMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
@@ -454,14 +459,55 @@ var mutationManifest = []manifestEntry{
 		anchor: `{"$s13CoreAIRuntime7AIModelV0A11AIDelegatesE22deviceArchitectureNameSSvg", &lib.symAIModelDeviceArchitectureName},`},
 	{name: "the module written whole instead of word-substituted", test: "TestF0CoreAIMutationTeeth", gate: "runRemoteTreeMutationTeeth", nullControl: "runRemoteTreeMutationTeeth",
 		anchor: `{"$s13CoreAIRuntime7AIModelV15CoreAIDelegatesE22deviceArchitectureNameSSvgZ", &lib.symAIModelDeviceArchitectureName},`},
+	// These three anchors name their target plan or field as well as the
+	// value. F1 added a second static call to the same package, so every
+	// one of them would otherwise match two cases.
 	{name: "the call declared to write no self register", test: "TestF0CoreAIMutationTeeth", gate: "runRemoteTreeMutationTeeth", nullControl: "runRemoteTreeMutationTeeth",
-		anchor: "Self: swiftcall.SelfNone, // a static call that writes no self register"},
+		anchor: "deviceArchitectureNameSSvgZ\",\n\tSelf:   swiftcall.SelfNone,"},
 	{name: "a zero metatype in the self register", test: "TestF0CoreAIMutationTeeth", gate: "runRemoteTreeMutationTeeth", nullControl: "runRemoteTreeMutationTeeth",
-		anchor: "m0.R1*0"},
+		anchor: "lib.symAIModelDeviceArchitectureName, m0.R1*0"},
 	{name: "another type's metatype in the self register", test: "TestF0CoreAIMutationTeeth", gate: "runRemoteTreeMutationTeeth", nullControl: "runRemoteTreeMutationTeeth",
-		anchor: "$s15CoreAIDelegates21SpecializationOptionsVMa"},
+		anchor: "SpecializationOptionsVMa\", &lib.symMetadataCoreAIRuntimeAIModel"},
 	{name: "the String release dropped", test: "TestF0CoreAIMutationTeeth", gate: "runRemoteTreeMutationTeeth", nullControl: "runRemoteTreeMutationTeeth",
 		anchor: "coreaidelegates: AIModelDeviceArchitectureName: release result: %w"},
+
+	// TestF1CoreAIMutationTeeth (f1_teeth_darwin_test.go). The same
+	// arrangement as F0's and against the same host, over the second CoreAI
+	// call: the getter of a static let of a final class.
+	//
+	// The last two are measurements rather than teeth, on the same footing
+	// as F0's: the self register of this getter is measured dead -- the
+	// call answered identically with the class's own metatype, with zero,
+	// with another type's metatype and with the instance itself -- so each
+	// must still PASS, and the runner requires it.
+	{name: "the class nominal letter written as a struct's", test: "TestF1CoreAIMutationTeeth", gate: "runRemoteTreeMutationTeeth", nullControl: "runRemoteTreeMutationTeeth",
+		anchor: "AIModelCacheV7defaultACvgZ"},
+	{name: "the static Z dropped from the class-static name", test: "TestF1CoreAIMutationTeeth", gate: "runRemoteTreeMutationTeeth", nullControl: "runRemoteTreeMutationTeeth",
+		anchor: "AIModelCacheC7defaultACvg\", &lib.symAIModelCacheDefault},"},
+	{name: "the keyword name mangled with its backquotes", test: "TestF1CoreAIMutationTeeth", gate: "runRemoteTreeMutationTeeth", nullControl: "runRemoteTreeMutationTeeth",
+		anchor: "AIModelCacheC9`default`ACvgZ"},
+	{name: "the metadata accessor's nominal letter written as a struct's", test: "TestF1CoreAIMutationTeeth", gate: "runRemoteTreeMutationTeeth", nullControl: "runRemoteTreeMutationTeeth",
+		anchor: "AIModelCacheVMa"},
+	{name: "the class-static call declared to write no self register", test: "TestF1CoreAIMutationTeeth", gate: "runRemoteTreeMutationTeeth", nullControl: "runRemoteTreeMutationTeeth",
+		anchor: "AIModelCacheC7defaultACvgZ\",\n\tSelf:   swiftcall.SelfNone,"},
+	{name: "the instance's type named from the wrong metadata", test: "TestF1CoreAIMutationTeeth", gate: "runRemoteTreeMutationTeeth", nullControl: "runRemoteTreeMutationTeeth",
+		anchor: "TypeFromPointer(v.lib.symMetadataCoreAIRuntimeAIModel)"},
+	{name: "a zero metatype in the class's self register", test: "TestF1CoreAIMutationTeeth", gate: "runRemoteTreeMutationTeeth", nullControl: "runRemoteTreeMutationTeeth",
+		anchor: "lib.symAIModelCacheDefault, m0.R1*0"},
+	{name: "another type's metatype in the class's self register", test: "TestF1CoreAIMutationTeeth", gate: "runRemoteTreeMutationTeeth", nullControl: "runRemoteTreeMutationTeeth",
+		anchor: "SpecializationOptionsVMa\", &lib.symMetadataCoreAIDelegatesAIModelCache"},
+
+	// TestF1CoreAIOwnershipMutationTeeth (f1_teeth_darwin_test.go). Three
+	// teeth over one gate, and the first ownership teeth in this suite that
+	// bite on a real CoreAI call: the result is a class reference at +1 and
+	// swift_retainCount reports it, where F0's was a small-form String
+	// whose release was a no-op.
+	{name: "the release of the +1 class reference dropped", test: "TestF1CoreAIOwnershipMutationTeeth", gate: "runRemoteTreeMutationTeeth", nullControl: "runRemoteTreeMutationTeeth",
+		anchor: "// the release the wrapper owes, dropped"},
+	{name: "the +1 result retained again as though it were +0", test: "TestF1CoreAIOwnershipMutationTeeth", gate: "runRemoteTreeMutationTeeth", nullControl: "runRemoteTreeMutationTeeth",
+		anchor: "_, _ = lib.runtime.Retain(result.R1)"},
+	{name: "Close left repeatable, so a second one releases again", test: "TestF1CoreAIOwnershipMutationTeeth", gate: "runRemoteTreeMutationTeeth", nullControl: "runRemoteTreeMutationTeeth",
+		anchor: "// and no zeroing, so Close is repeatable"},
 }
 
 // untaggedTeethAllowlist names the untagged tests that reach the child

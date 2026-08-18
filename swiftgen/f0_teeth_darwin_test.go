@@ -92,8 +92,20 @@ func TestF0CoreAIMutationTeeth(t *testing.T) {
 				// cannot quietly stop describing a static call.
 				name: "the call declared to write no self register",
 				file: "internal/coreaidelegates/coreaidelegates.go",
-				old:  "\tSelf:   swiftcall.SelfMetatype,",
-				new:  "\tSelf: swiftcall.SelfNone, // a static call that writes no self register",
+				// Anchored on the plan's own Symbol line rather
+				// than on the Self line alone: F1 added a second
+				// static call to this package, so "Self:
+				// swiftcall.SelfMetatype," now occurs twice and
+				// the first occurrence is the other plan's. A
+				// mutation that landed on the wrong plan would
+				// leave this gate green and be credited as a
+				// tooth with no teeth.
+				old: `var planAIModelDeviceArchitectureName = swiftcall.Plan{
+	Symbol: "$s13CoreAIRuntime7AIModelV0A11AIDelegatesE22deviceArchitectureNameSSvgZ",
+	Self:   swiftcall.SelfMetatype,`,
+				new: `var planAIModelDeviceArchitectureName = swiftcall.Plan{
+	Symbol: "$s13CoreAIRuntime7AIModelV0A11AIDelegatesE22deviceArchitectureNameSSvgZ",
+	Self:   swiftcall.SelfNone,`,
 			},
 		},
 		[]treeMutation{
