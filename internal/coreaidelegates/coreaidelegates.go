@@ -13,6 +13,7 @@ import (
 	"sync/atomic"
 
 	"github.com/tmc/swiftgo/swiftcall"
+	"github.com/tmc/swiftgo/swiftruntime"
 	"github.com/tmc/swiftgo/swiftstring"
 )
 
@@ -36,10 +37,13 @@ import (
 //
 // A Handle is not safe for concurrent use.
 type Handle struct {
-	image                            *swiftcall.Image
-	gen                              uint64
-	symMetadataCoreAIRuntimeAIModel  uintptr
-	symAIModelDeviceArchitectureName uintptr
+	image                                  *swiftcall.Image
+	runtime                                *swiftruntime.Runtime
+	gen                                    uint64
+	symMetadataCoreAIDelegatesAIModelCache uintptr
+	symMetadataCoreAIRuntimeAIModel        uintptr
+	symAIModelCacheDefault                 uintptr
+	symAIModelDeviceArchitectureName       uintptr
 }
 
 // handleGen hands out one generation per open. A generation is never
@@ -60,11 +64,17 @@ func Open(path string) (*Handle, error) {
 		return nil, fmt.Errorf("coreaidelegates: open: %w", err)
 	}
 	lib := &Handle{image: image, gen: handleGen.Add(1)}
+	lib.runtime, err = swiftruntime.Open()
+	if err != nil {
+		return nil, fmt.Errorf("coreaidelegates: open Swift runtime: %w", err)
+	}
 	for _, s := range []struct {
 		name string
 		addr *uintptr
 	}{
+		{"$s15CoreAIDelegates12AIModelCacheCMa", &lib.symMetadataCoreAIDelegatesAIModelCache},
 		{"$s13CoreAIRuntime7AIModelVMa", &lib.symMetadataCoreAIRuntimeAIModel},
+		{"$s15CoreAIDelegates12AIModelCacheC7defaultACvgZ", &lib.symAIModelCacheDefault},
 		{"$s13CoreAIRuntime7AIModelV0A11AIDelegatesE22deviceArchitectureNameSSvgZ", &lib.symAIModelDeviceArchitectureName},
 	} {
 		addr, err := image.Symbol(s.name)
@@ -98,8 +108,19 @@ func (lib *Handle) Close() error {
 	return nil
 }
 
+var planMetadataCoreAIDelegatesAIModelCache = swiftcall.Plan{
+	Symbol: "$s15CoreAIDelegates12AIModelCacheCMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
 var planMetadataCoreAIRuntimeAIModel = swiftcall.Plan{
 	Symbol: "$s13CoreAIRuntime7AIModelVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planAIModelCacheDefault = swiftcall.Plan{
+	Symbol: "$s15CoreAIDelegates12AIModelCacheC7defaultACvgZ",
+	Self:   swiftcall.SelfMetatype,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
@@ -107,6 +128,114 @@ var planAIModelDeviceArchitectureName = swiftcall.Plan{
 	Symbol: "$s13CoreAIRuntime7AIModelV0A11AIDelegatesE22deviceArchitectureNameSSvgZ",
 	Self:   swiftcall.SelfMetatype,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+// AIModelCache owns one strong reference to a CoreAIDelegates.AIModelCache instance.
+//
+// The reference arrived at +1 and this value owns it: [AIModelCache.Close]
+// releases it exactly once and every other method refuses afterwards.
+// Dropping the value without closing it leaks one reference, which is
+// silent — a class instance is not pinned Go memory, so nothing panics —
+// and observable, because swift_retainCount reports it.
+//
+// It belongs to the handle that created it and is not safe for
+// concurrent use.
+type AIModelCache struct {
+	lib    *Handle
+	gen    uint64
+	object uintptr
+}
+
+// check is the handle rule applied to this value.
+func (v *AIModelCache) check(lib *Handle) error {
+	if v == nil || v.lib == nil || v.object == 0 {
+		return fmt.Errorf("coreaidelegates: AIModelCache: %w", swiftcall.ErrClosed)
+	}
+	if lib != nil && v.lib != lib {
+		return fmt.Errorf("coreaidelegates: AIModelCache: %w", swiftcall.ErrForeignHandle)
+	}
+	if v.lib.gen == 0 || v.gen != v.lib.gen {
+		return fmt.Errorf("coreaidelegates: AIModelCache: %w", swiftcall.ErrClosed)
+	}
+	return nil
+}
+
+// Pointer is the instance address. It is the identity of the object and
+// nothing else: the storage behind it is the runtime's, and this package
+// lays out no field of it.
+func (v *AIModelCache) Pointer() (uintptr, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	return v.object, nil
+}
+
+// TypeName is the dynamic type of the instance, read through
+// swift_getObjectType. It is what the differential compares against
+// Swift's own reflection: a reference has no printed value the two sides
+// could compare, and its type is a fact both can name.
+func (v *AIModelCache) TypeName() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	ty, err := v.lib.runtime.ObjectType(v.object)
+	if err != nil {
+		return "", fmt.Errorf("coreaidelegates: AIModelCache: type of instance: %w", err)
+	}
+	return ty.Name(), nil
+}
+
+// RetainCount is the instance's strong reference count. It is here
+// because the ownership contract above is otherwise unobservable: a
+// dropped Close leaks a reference and nothing else reports it.
+func (v *AIModelCache) RetainCount() (uint64, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	n, err := v.lib.runtime.RetainCount(v.object)
+	if err != nil {
+		return 0, fmt.Errorf("coreaidelegates: AIModelCache: retain count: %w", err)
+	}
+	return n, nil
+}
+
+// Close releases the one reference this value owns, exactly once.
+// Destruction is exempt from the generation check every other method
+// makes: a value whose handle was closed first still owns a live Swift
+// object, and the image stays mapped for the life of the process, so
+// swift_release is still callable. A value that holds nothing reports
+// nothing.
+func (v *AIModelCache) Close() error {
+	if v == nil || v.lib == nil || v.object == 0 {
+		return nil
+	}
+	v.lib.runtime.Release(v.object)
+	v.object = 0
+	return nil
+}
+
+// AIModelCacheDefault reads the static property CoreAIDelegates.AIModelCache.default.
+//
+// A static member takes no receiver value. Its self register carries
+// the type's metadata, which the accessor called just above produces,
+// and the metadata is placed whether or not the callee reads it.
+//
+// Symbol: $s15CoreAIDelegates12AIModelCacheC7defaultACvgZ
+func (lib *Handle) AIModelCacheDefault() (*AIModelCache, error) {
+	if err := lib.check(); err != nil {
+		var zero *AIModelCache
+		return zero, err
+	}
+	m0, err := planMetadataCoreAIDelegatesAIModelCache.Execute(lib.symMetadataCoreAIDelegatesAIModelCache, 0, 0, nil)
+	if err != nil {
+		panic(fmt.Sprintf("coreaidelegates: AIModelCacheDefault: metadata for CoreAIDelegates.AIModelCache: %v", err))
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	result, err := planAIModelCacheDefault.Execute(lib.symAIModelCacheDefault, m0.R1, 0, args)
+	if err != nil {
+		panic(fmt.Sprintf("coreaidelegates: AIModelCacheDefault: %v", err))
+	}
+	return &AIModelCache{lib: lib, gen: lib.gen, object: result.R1}, nil
 }
 
 // AIModelDeviceArchitectureName reads the static property CoreAIRuntime.AIModel.deviceArchitectureName.
@@ -160,8 +289,11 @@ func (lib *Handle) AIModelDeviceArchitectureName() (string, error) {
 //	PurgeConditions: not a function; only functions are bound
 //	SpecializationOptions: not a function; only functions are bound
 //	allowedComputeUnitKinds: unsupported property type
-//	availableKinds: not a function; only functions are bound
-//	bookmarkData: unmeasured: unmeasured: property; no accessor symbol is mangled or called
+//	availableKinds: generic: generic signature
+//	bookmarkData: unmeasured: property; no accessor symbol is mangled or called
+//	cpuOnly: result type SpecializationOptions is a resilient struct; its size is not part of its ABI
+//	default: result type SpecializationOptions is a resilient struct; its size is not part of its ABI
+//	default: unsupported-shape: member of extension CoreAIDelegates.AIModelCache; nested extension
 //	deleteAll: member of extension AIModelCache; no receiver wrapper is built for that type
 //	deleteEntries: member of extension AIModelCache; no receiver wrapper is built for that type
 //	deleteEntry: member of extension AIModelCache; no receiver wrapper is built for that type
@@ -176,6 +308,10 @@ func (lib *Handle) AIModelDeviceArchitectureName() (string, error) {
 //	hashValue: property accessor is unresolved or unsupported
 //	loadFunction: member of extension AIModel; no receiver wrapper is built for that type
 //	model: member of extension AIModelCache; no receiver wrapper is built for that type
+//	persistent: unsupported-shape: member of extension CoreAIDelegates.AIModelCache; nested extension
 //	preferredComputeUnitKind: unsupported property type
 //	purgeConditions: not a function; only functions are bound
+//	rawValue: not a function; only functions are bound
+//	sourceAssetChangedOrDeleted: unsupported-shape: member of extension CoreAIDelegates.AIModelCache; nested extension
 //	specialize: async: async signature
+//	storagePressure: unsupported-shape: member of extension CoreAIDelegates.AIModelCache; nested extension

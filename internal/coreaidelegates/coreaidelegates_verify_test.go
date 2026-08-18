@@ -27,12 +27,34 @@ func TestDifferential(t *testing.T) {
 		Env:     nil,
 	}, []swiftgen.Case{
 		{
+			Name:  "default/0",
+			Swift: "String(reflecting: type(of: CoreAIDelegates.AIModelCache.default))",
+			Go:    func() string { return swiftVerifyAIModelCacheDefault() },
+		},
+		{
 			Name:  "deviceArchitectureName/0",
 			Swift: "CoreAIRuntime.AIModel.deviceArchitectureName",
 			Go:    func() string { return swiftVerifyAIModelDeviceArchitectureName() },
 		},
 	})
 }
+func swiftVerifyAIModelCacheDefault() string {
+	got, err := lib.AIModelCacheDefault()
+	if err != nil {
+		panic(err)
+	}
+	defer func() {
+		if err := got.Close(); err != nil {
+			panic(err)
+		}
+	}()
+	name, err := got.TypeName()
+	if err != nil {
+		panic(err)
+	}
+	return name
+}
+
 func swiftVerifyAIModelDeviceArchitectureName() string {
 	got, err := lib.AIModelDeviceArchitectureName()
 	if err != nil {
@@ -162,10 +184,10 @@ func TestHandlesAreIndependent(t *testing.T) {
 	if err := first.Close(); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := second.AIModelDeviceArchitectureName(); err != nil {
+	if _, err := second.AIModelCacheDefault(); err != nil {
 		t.Fatalf("closing one handle broke another: %v", err)
 	}
-	if _, err := first.AIModelDeviceArchitectureName(); !errors.Is(err, swiftcall.ErrClosed) {
+	if _, err := first.AIModelCacheDefault(); !errors.Is(err, swiftcall.ErrClosed) {
 		t.Fatalf("call on the closed handle = %v, want swiftcall.ErrClosed", err)
 	}
 	if err := second.Close(); err != nil {
@@ -185,7 +207,7 @@ func TestCallAfterClose(t *testing.T) {
 	if err := h.Close(); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := h.AIModelDeviceArchitectureName(); !errors.Is(err, swiftcall.ErrClosed) {
+	if _, err := h.AIModelCacheDefault(); !errors.Is(err, swiftcall.ErrClosed) {
 		t.Fatalf("call after Close = %v, want swiftcall.ErrClosed", err)
 	}
 }

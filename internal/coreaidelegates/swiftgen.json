@@ -12,22 +12,22 @@
 		"compiler_version": "Apple Swift version 6.4 (swiftlang-6.4.0.31.4 clang-2100.3.31.1)",
 		"library_evolution": true,
 		"interface_sha256": "431ecb7736a25fecd87f7083bad60bae52e9ddfd39573ea0b2324b1c31df823a",
-		"declarations": 35,
-		"accepted": 1,
-		"refused": 34
+		"declarations": 43,
+		"accepted": 2,
+		"refused": 41
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "08be1193a3c3013c93aca41c6ac7e4fdda3c3642033e5021f7ed6d93be0cede6"
+			"sha256": "3b79c2098d8dd1ded7ba2630a34e415e360783b6e2da0543776cf41535eff53d"
 		},
 		{
 			"name": "coreaidelegates.go",
-			"sha256": "8e0296ab709656604e168a0f2d73b751944dd25485e2dba9cfedd93912ff0204"
+			"sha256": "2088c35dc915cba1f30c78c9b7c8cdd12efb761ddb0d320583abee0cffd8d6a9"
 		},
 		{
 			"name": "coreaidelegates_verify_test.go",
-			"sha256": "6c2c831f1a07f670d7d5c1a95915035ad3c6331e0a11de18db4ed83fe083a2c2"
+			"sha256": "f60acd0be36ee0bd325fe74774ec89f2aa3894bb0c0c1c7fc9843cd4ede68939"
 		}
 	],
 	"routes": [
@@ -35,7 +35,8 @@
 			"capability": "call",
 			"runtime": "github.com/tmc/swiftgo/swiftcall",
 			"symbols": [
-				"$s13CoreAIRuntime7AIModelV0A11AIDelegatesE22deviceArchitectureNameSSvgZ"
+				"$s13CoreAIRuntime7AIModelV0A11AIDelegatesE22deviceArchitectureNameSSvgZ",
+				"$s15CoreAIDelegates12AIModelCacheC7defaultACvgZ"
 			]
 		},
 		{

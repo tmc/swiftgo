@@ -1,9 +1,13 @@
 {
   "module": "CoreAIDelegates",
-  "total": 35,
+  "total": 43,
   "accepted": [
     {
-      "index": 33,
+      "index": 4,
+      "identity": "CoreAIDelegates.AIModelCache.default.getter"
+    },
+    {
+      "index": 41,
       "identity": "CoreAIDelegates.ext:AIModel.deviceArchitectureName.getter"
     }
   ],
@@ -12,7 +16,7 @@
       "index": 0,
       "identity": "CoreAIDelegates.ext:AIModel.bookmarkData.getter",
       "name": "bookmarkData",
-      "reason": "unmeasured: unmeasured: property; no accessor symbol is mangled or called"
+      "reason": "unmeasured: property; no accessor symbol is mangled or called"
     },
     {
       "index": 1,
@@ -33,181 +37,223 @@
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 4,
+      "index": 5,
       "identity": "CoreAIDelegates.AIModelCache.",
       "name": "(unnamed deinit)",
       "reason": "deinitializer is not callable from Go"
     },
     {
-      "index": 5,
+      "index": 6,
       "identity": "CoreAIDelegates.ext:AIModelCache.model:for=Foundation.URL#false:options=CoreAIDelegates.SpecializationOptions#false-\u003eCoreAIRuntime.AIModel?",
       "name": "model",
       "reason": "member of extension AIModelCache; no receiver wrapper is built for that type"
     },
     {
-      "index": 6,
+      "index": 7,
       "identity": "CoreAIDelegates.ext:AIModelCache.deleteEntry:referencedBy=Foundation.Data#false",
       "name": "deleteEntry",
       "reason": "metatype-self: static method; self is type metadata, which is not obtained"
     },
     {
-      "index": 7,
+      "index": 8,
       "identity": "CoreAIDelegates.ext:AIModelCache.deleteEntry:for=Foundation.URL#false:options=CoreAIDelegates.SpecializationOptions#false",
       "name": "deleteEntry",
       "reason": "member of extension AIModelCache; no receiver wrapper is built for that type"
     },
     {
-      "index": 8,
+      "index": 9,
       "identity": "CoreAIDelegates.ext:AIModelCache.deleteEntries:for=Foundation.URL#false",
       "name": "deleteEntries",
       "reason": "member of extension AIModelCache; no receiver wrapper is built for that type"
     },
     {
-      "index": 9,
+      "index": 10,
       "identity": "CoreAIDelegates.ext:AIModelCache.deleteAll",
       "name": "deleteAll",
       "reason": "member of extension AIModelCache; no receiver wrapper is built for that type"
     },
     {
-      "index": 10,
+      "index": 11,
       "identity": "CoreAIDelegates.ext:AIModelCache.Policy",
       "name": "Policy",
       "reason": "member of extension AIModelCache; no receiver wrapper is built for that type"
     },
     {
-      "index": 11,
+      "index": 12,
+      "identity": "CoreAIDelegates.ext:AIModelCache.default.getter",
+      "name": "default",
+      "reason": "unsupported-shape: member of extension CoreAIDelegates.AIModelCache; nested extension"
+    },
+    {
+      "index": 13,
+      "identity": "CoreAIDelegates.ext:AIModelCache.persistent.getter",
+      "name": "persistent",
+      "reason": "unsupported-shape: member of extension CoreAIDelegates.AIModelCache; nested extension"
+    },
+    {
+      "index": 14,
       "identity": "CoreAIDelegates.ext:AIModelCache.purgeConditions.getter",
       "name": "purgeConditions",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 12,
+      "index": 15,
       "identity": "CoreAIDelegates.ext:AIModelCache.init(purgeConditions: CoreAIDelegates.AIModelCache.CoreAIDelegates.Policy.CoreAIDelegates.PurgeConditions)",
       "name": "(unnamed init)",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 13,
+      "index": 16,
       "identity": "CoreAIDelegates.ext:AIModelCache.PurgeConditions",
       "name": "PurgeConditions",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 14,
+      "index": 17,
+      "identity": "CoreAIDelegates.ext:AIModelCache.rawValue.getter",
+      "name": "rawValue",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 18,
       "identity": "CoreAIDelegates.ext:AIModelCache.init(rawValue: Swift.UInt)",
       "name": "(unnamed init)",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 15,
+      "index": 19,
+      "identity": "CoreAIDelegates.ext:AIModelCache.storagePressure.getter",
+      "name": "storagePressure",
+      "reason": "unsupported-shape: member of extension CoreAIDelegates.AIModelCache; nested extension"
+    },
+    {
+      "index": 20,
+      "identity": "CoreAIDelegates.ext:AIModelCache.sourceAssetChangedOrDeleted.getter",
+      "name": "sourceAssetChangedOrDeleted",
+      "reason": "unsupported-shape: member of extension CoreAIDelegates.AIModelCache; nested extension"
+    },
+    {
+      "index": 21,
       "identity": "CoreAIDelegates.ext:AIModelCache.==:a=CoreAIDelegates.AIModelCache.CoreAIDelegates.Policy#false:b=CoreAIDelegates.AIModelCache.CoreAIDelegates.Policy#false-\u003eSwift.Bool",
       "name": "==",
       "reason": "unsupported-shape: member of extension CoreAIDelegates.AIModelCache; nested extension"
     },
     {
-      "index": 16,
+      "index": 22,
       "identity": "CoreAIDelegates.ext:AIModelCache.encode:to=any Swift.Encoder#false",
       "name": "encode",
       "reason": "unsupported-shape: member of extension CoreAIDelegates.AIModelCache; nested extension"
     },
     {
-      "index": 17,
+      "index": 23,
       "identity": "CoreAIDelegates.ext:AIModelCache.hash:into=Swift.Hasher#true",
       "name": "hash",
       "reason": "unsupported-shape: member of extension CoreAIDelegates.AIModelCache; nested extension"
     },
     {
-      "index": 18,
+      "index": 24,
       "identity": "CoreAIDelegates.ext:AIModelCache.hashValue.getter",
       "name": "hashValue",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 19,
+      "index": 25,
       "identity": "CoreAIDelegates.ext:AIModelCache.init(from: any Swift.Decoder)",
       "name": "(unnamed init)",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 20,
+      "index": 26,
       "identity": "CoreAIDelegates..ComputeUnitKind",
       "name": "ComputeUnitKind",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 21,
+      "index": 27,
       "identity": "CoreAIDelegates.ComputeUnitKind.==:a=CoreAIDelegates.ComputeUnitKind#false:b=CoreAIDelegates.ComputeUnitKind#false-\u003eSwift.Bool",
       "name": "==",
       "reason": "receiver parent is not a resilient struct"
     },
     {
-      "index": 22,
+      "index": 28,
       "identity": "CoreAIDelegates.ComputeUnitKind.hash:into=Swift.Hasher#true",
       "name": "hash",
       "reason": "receiver parent is not a resilient struct"
     },
     {
-      "index": 23,
+      "index": 29,
       "identity": "CoreAIDelegates.ComputeUnitKind.hashValue.getter",
       "name": "hashValue",
       "reason": "property accessor is unresolved or unsupported"
     },
     {
-      "index": 24,
+      "index": 30,
       "identity": "CoreAIDelegates.ext:ComputeUnitKind.availableKinds.getter",
       "name": "availableKinds",
-      "reason": "not a function; only functions are bound"
+      "reason": "generic: generic signature"
     },
     {
-      "index": 25,
+      "index": 31,
       "identity": "CoreAIDelegates..SpecializationOptions",
       "name": "SpecializationOptions",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 26,
+      "index": 32,
+      "identity": "CoreAIDelegates.SpecializationOptions.default.getter",
+      "name": "default",
+      "reason": "result type SpecializationOptions is a resilient struct; its size is not part of its ABI"
+    },
+    {
+      "index": 33,
+      "identity": "CoreAIDelegates.SpecializationOptions.cpuOnly.getter",
+      "name": "cpuOnly",
+      "reason": "result type SpecializationOptions is a resilient struct; its size is not part of its ABI"
+    },
+    {
+      "index": 34,
       "identity": "CoreAIDelegates.SpecializationOptions.init(preferredComputeUnitKind: CoreAIDelegates.ComputeUnitKind)",
       "name": "(unnamed init)",
       "reason": "receiver parent has inheritance or conformance"
     },
     {
-      "index": 27,
+      "index": 35,
       "identity": "CoreAIDelegates.SpecializationOptions.allowedComputeUnitKinds.getter",
       "name": "allowedComputeUnitKinds",
       "reason": "unsupported property type"
     },
     {
-      "index": 28,
+      "index": 36,
       "identity": "CoreAIDelegates.SpecializationOptions.preferredComputeUnitKind.getter",
       "name": "preferredComputeUnitKind",
       "reason": "unsupported property type"
     },
     {
-      "index": 29,
+      "index": 37,
       "identity": "CoreAIDelegates.SpecializationOptions.expectFrequentReshapes.getter",
       "name": "expectFrequentReshapes",
       "reason": "unsupported property type"
     },
     {
-      "index": 30,
+      "index": 38,
       "identity": "CoreAIDelegates.SpecializationOptions.==:a=CoreAIDelegates.SpecializationOptions#false:b=CoreAIDelegates.SpecializationOptions#false-\u003eSwift.Bool",
       "name": "==",
       "reason": "receiver parent has inheritance or conformance"
     },
     {
-      "index": 31,
+      "index": 39,
       "identity": "CoreAIDelegates.SpecializationOptions.hash:into=Swift.Hasher#true",
       "name": "hash",
       "reason": "receiver parent has inheritance or conformance"
     },
     {
-      "index": 32,
+      "index": 40,
       "identity": "CoreAIDelegates.SpecializationOptions.hashValue.getter",
       "name": "hashValue",
       "reason": "property accessor is unresolved or unsupported"
     },
     {
-      "index": 34,
+      "index": 42,
       "identity": "CoreAIDelegates.ext:AIModel.loadFunction:named=Swift.String#false-\u003eCoreAIRuntime.InferenceFunction?",
       "name": "loadFunction",
       "reason": "member of extension AIModel; no receiver wrapper is built for that type"
