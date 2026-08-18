@@ -46,11 +46,11 @@
           "index": 53
         },
         {
-          "identity": "CryptoKit.HMAC.authenticationCode:for=D#false:using=CryptoKit.SymmetricKey#false-\u003eCryptoKit.HMAC\u003cH\u003e.CryptoKit.MAC",
+          "identity": "CryptoKit.HMAC.authenticationCode:for=D#false:using=CryptoKit.SymmetricKey#false-\u003eCryptoKit.HMAC\u003cH\u003e.MAC",
           "index": 56
         },
         {
-          "identity": "CryptoKit.HMAC.isValidAuthenticationCode:=CryptoKit.HMAC\u003cH\u003e.CryptoKit.MAC#false:authenticating=D#false:using=CryptoKit.SymmetricKey#false-\u003eSwift.Bool",
+          "identity": "CryptoKit.HMAC.isValidAuthenticationCode:=CryptoKit.HMAC\u003cH\u003e.MAC#false:authenticating=D#false:using=CryptoKit.SymmetricKey#false-\u003eSwift.Bool",
           "index": 58
         },
         {
@@ -82,7 +82,7 @@
           "index": 116
         },
         {
-          "identity": "CryptoKit.SHA256.finalize-\u003eCryptoKit.SHA256.CryptoKit.Digest",
+          "identity": "CryptoKit.SHA256.finalize-\u003eCryptoKit.SHA256.Digest",
           "index": 117
         },
         {

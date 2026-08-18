@@ -3200,8 +3200,7 @@
     {
       "index": 570,
       "identity": "swiftfixture.ext:E1xHost.e1xOverloaded:a=Swift.Int#false:s=Swift.String#false-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "method of extension E1xHost is ambiguous or unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 571,
@@ -3842,7 +3841,6 @@
     "key-path: key path result; the value is a runtime-built class instance no binding constructs": 5,
     "key-path: reference-writable key path parameter; the class-root setter is unmeasured": 1,
     "metatype-self: static method; self is type metadata, which is not obtained": 12,
-    "method of extension E1xHost is ambiguous or unsupported": 1,
     "mutating-self: mutating method; self is inout and its storage is unmeasured": 2,
     "non-final class method; dispatch thunk dispatch is unmeasured — the direct symbol is local and only the thunk is exported": 6,
     "non-final class property dispatch is unmeasured": 3,

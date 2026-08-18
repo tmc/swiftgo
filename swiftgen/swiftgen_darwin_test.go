@@ -632,7 +632,7 @@ func TestGenerateFixture(t *testing.T) {
 	// refused while the wrapper carried at most one method, because its two
 	// methods take struct parameters and the second one disqualified the
 	// whole type rather than itself.
-	wantAccepted := "AccClass:property=sealed;AccComputed:property=base,property=v;AccCoro:property=storage;AccS1:method=weighted(_:),property=a;AccS2:property=a,property=b;AccS3:property=a,property=b,property=c;AccS4:property=a,property=b,property=c,property=d;AccS5:method=weighted(_:),property=a,property=b,property=c,property=d,property=e;D1xFinalBox:method=code(_:),property=seed;E1xHost:method=e1xMovedMember(),method=e1xOverloaded(a:),method=e1xOverloaded(a:b:),method=e1xQualifiedSubject(),method=e1xSameModule(),property=n;E1xMovedStruct:method=e1xMovedTwice(),property=v;F2xBox:method=step(_:),method=stepGated(_:),property=value;F2xModel:property=code,property=value;F2xPoint:property=x,property=y,property=code;G1mHolder:property=base;NonTrivialValue:property=val;ResilientLargeStruct:property=a,property=b,property=c,property=d,property=e,property=total;ResilientPoint:property=x,property=y,property=sum;SwiftwitnessyNonConformer:property=base;T1bxWide:property=a,property=b,property=c;T1cxElem:property=base,property=extra,property=more;T1cxPlain:property=base;T3xBox:property=v;T3xCoroSub:property=storage;T3xIndexed:property=base;T3xPacked:property=n;T3xReadOnlySub:property=base;T3xStringSub:property=base;T3xVariadicSub:property=base"
+	wantAccepted := "AccClass:property=sealed;AccComputed:property=base,property=v;AccCoro:property=storage;AccS1:method=weighted(_:),property=a;AccS2:property=a,property=b;AccS3:property=a,property=b,property=c;AccS4:property=a,property=b,property=c,property=d;AccS5:method=weighted(_:),property=a,property=b,property=c,property=d,property=e;D1xFinalBox:method=code(_:),property=seed;E1xHost:method=e1xMovedMember(),method=e1xOverloaded(a:),method=e1xOverloaded(a:b:),method=e1xOverloaded(a:s:),method=e1xQualifiedSubject(),method=e1xSameModule(),property=n;E1xMovedStruct:method=e1xMovedTwice(),property=v;F2xBox:method=step(_:),method=stepGated(_:),property=value;F2xModel:property=code,property=value;F2xPoint:property=x,property=y,property=code;G1mHolder:property=base;NonTrivialValue:property=val;ResilientLargeStruct:property=a,property=b,property=c,property=d,property=e,property=total;ResilientPoint:property=x,property=y,property=sum;SwiftwitnessyNonConformer:property=base;T1bxWide:property=a,property=b,property=c;T1cxElem:property=base,property=extra,property=more;T1cxPlain:property=base;T3xBox:property=v;T3xCoroSub:property=storage;T3xIndexed:property=base;T3xPacked:property=n;T3xReadOnlySub:property=base;T3xStringSub:property=base;T3xVariadicSub:property=base"
 	if got := strings.Join(accepted, ";"); got != wantAccepted {
 		t.Errorf("accepted receiver members = %q\nwant %q", got, wantAccepted)
 	}
@@ -730,6 +730,7 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture.ext:E1xHost.e1xQualifiedSubject->Swift.Int",
 		"swiftfixture.ext:E1xHost.e1xOverloaded:a=Swift.Int#false->Swift.Int",
 		"swiftfixture.ext:E1xHost.e1xOverloaded:a=Swift.Int#false:b=Swift.Int#false->Swift.Int",
+		"swiftfixture.ext:E1xHost.e1xOverloaded:a=Swift.Int#false:s=Swift.String#false->Swift.Int",
 		"swiftfixture.ext:E1xHost.e1xMovedMember->Swift.Int",
 		// E1xMovedStruct is the non-extension override subject, which is
 		// the modal shape in the 27.0 SDK: the whole struct is moved, so
@@ -1364,10 +1365,14 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// read and refused for the module it names, not for a spelling
 		// the parser could not split.
 		"unsupported-shape: member of extension Foundation.UUID; extension target is foreign module": 2,
-		// The third e1xOverloaded signature, whose Swift.String argument
-		// has no measured lowering in receiver position. Its two
-		// siblings bind; this one is refused by name.
-		"method of extension E1xHost is ambiguous or unsupported": 1,
+		// CHANGED IN V1, 1 -> 0, and kept rather than deleted. The one
+		// declaration that carried this reason was the third
+		// e1xOverloaded signature, whose Swift.String receiver argument
+		// had no measured lowering; V1 measured it and it now binds.
+		// The entry stays, at zero, so that a later change which
+		// reintroduces the refusal is a diff here rather than a silent
+		// reappearance.
+		"method of extension E1xHost is ambiguous or unsupported": 0,
 	}
 	gotReceiverReasons := make(map[string]int)
 	for _, refusal := range res.Refused {

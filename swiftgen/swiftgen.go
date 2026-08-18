@@ -115,6 +115,54 @@ type Generator struct {
 	// simply binds nothing, the same way a receiver selection that matches
 	// nothing does.
 	AsyncFuncs []string
+
+	// ConformingReceivers names the resilient structs whose conformance
+	// list this generator may look past when building a receiver wrapper.
+	// It is empty by default, and an empty ConformingReceivers admits none,
+	// so a struct that conforms to anything keeps the "receiver parent has
+	// inheritance or conformance" refusal it has always had.
+	//
+	// The blanket refusal was conservative rather than measured, and it is
+	// what stood between this package and every interesting Foundation
+	// type: Foundation.URL conforms to Equatable, Sendable and Hashable and
+	// is otherwise an ordinary resilient struct. What a conformance changes
+	// is measured in TestV1ConformanceDoesNotMoveTheSymbols — it changes
+	// neither the metadata accessor, nor the value witness Size, Stride and
+	// alignment, nor the initializer and getter symbols, all of which is
+	// what a receiver wrapper depends on — and this field is the admission
+	// of that measurement, by name and no wider.
+	//
+	// It is an admission and not a filter: a name listed here is still
+	// refused for every other reason, and a name that matches nothing binds
+	// nothing. Nothing in the SDK-wide accounting moves on account of it.
+	ConformingReceivers []string
+
+	// ReceiverInitializers picks, per receiver type name, the argument
+	// labels of the one initializer a wrapper is built from, for a type
+	// that declares more than one.
+	//
+	// A receiver wrapper owns Swift-initialized storage, so it needs an
+	// initializer; a type declaring several offers no basis for choosing,
+	// and choosing arbitrarily is the wrong-answer failure rather than the
+	// loud one, so a type with several has always been refused as
+	// "initializer is ambiguous or unsupported". This names one instead.
+	// It selects among the initializers the classifier already admits; it
+	// admits nothing the classifier refused.
+	//
+	// Foundation.URL declares seven, of which init(fileURLWithPath:) is the
+	// one that builds a URL from a path.
+	ReceiverInitializers map[string][]string
+}
+
+// conformingReceiverAdmitted reports whether name is one of the types whose
+// conformance list this generator may look past.
+func (g *Generator) conformingReceiverAdmitted(name string) bool {
+	for _, n := range g.ConformingReceivers {
+		if n == name {
+			return true
+		}
+	}
+	return false
 }
 
 type Selection struct {
@@ -926,7 +974,7 @@ func (g *Generator) receiverRefusal(d *swiftinterface.Decl, naming map[*swiftint
 	if d.Scope == swiftinterface.ScopeExtension {
 		return g.extensionMemberRefusal(d)
 	}
-	return receiverRefusal(d)
+	return receiverRefusal(d, g.conformingReceiverAdmitted(d.ParentType))
 }
 
 // extensionMemberRefusal says why a member of a resolved extension was not
@@ -966,7 +1014,7 @@ func (g *Generator) extensionMemberRefusal(d *swiftinterface.Decl) string {
 	return "method of extension " + nominal + " is ambiguous or unsupported"
 }
 
-func receiverRefusal(d *swiftinterface.Decl) string {
+func receiverRefusal(d *swiftinterface.Decl, conformanceAdmitted bool) string {
 	if d.Kind == swiftinterface.KindDeinit {
 		return "deinitializer is not callable from Go"
 	}
@@ -1036,7 +1084,7 @@ func receiverRefusal(d *swiftinterface.Decl) string {
 	if d.ParentGeneric {
 		return "generic receiver parent"
 	}
-	if d.ParentHasInheritance {
+	if d.ParentHasInheritance && !conformanceAdmitted {
 		return "receiver parent has inheritance or conformance"
 	}
 	if d.Verdict != swiftinterface.VerdictDirect {
@@ -1110,7 +1158,15 @@ func receiverParamsMatch(params []swiftinterface.Param, types, labels []string) 
 		return false
 	}
 	for i, p := range params {
-		t, ok := goType(p.Type)
+		// receiverGoType, not goType: this decides whether a declaration
+		// is the one a bound member came from, so it has to admit
+		// exactly what [receiverParams] admits. The two drifting apart
+		// is how a declaration gets emitted into the package and
+		// reported refused at the same time, which is the accounting
+		// defect TestE1RefusedOverloadIsNotCreditedToItsSiblings exists
+		// for — and is what it caught when V1 widened one and not the
+		// other.
+		t, ok := receiverGoType(p.Type)
 		if !ok || p.InOut || t != types[i] || p.Label != labels[i] {
 			return false
 		}
@@ -1175,6 +1231,20 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 			// it to the mangler; the shape and the identity keep the
 			// interface's own spelling.
 			params[i] = "@escaping " + p.Type
+		}
+		if why := paramOwnershipReason(i, p); why != "" {
+			return Binding{}, why
+		}
+		if p.Ownership == "__shared" {
+			// __shared carries h after the parameter's own type,
+			// where inout carries z. Measured against the compiler:
+			// ownShared(_ v: __shared OwnRes) is
+			// $s5v1own9ownSharedySiAA6OwnResVhF and the h-less
+			// spelling is exported by nothing. borrowing is the same
+			// CONVENTION and carries NO marker, so it is deliberately
+			// not passed on here: emitting h for it would name
+			// nothing.
+			params[i] = "__shared " + p.Type
 		}
 		s, reason := g.paramShapeOf(p)
 		if reason != "" {
@@ -1612,7 +1682,10 @@ func (g *Generator) receiverBindings() ([]ReceiverBinding, map[*swiftinterface.D
 	// the type is one this package may wrap.
 	for i := range g.Decls {
 		d := &g.Decls[i]
-		if d.Scope != swiftinterface.ScopeType || d.ParentGeneric || d.ParentHasInheritance || d.ParentType == "" || d.ScopeName == "" {
+		if d.Scope != swiftinterface.ScopeType || d.ParentGeneric || d.ParentType == "" || d.ScopeName == "" {
+			continue
+		}
+		if d.ParentHasInheritance && !g.conformingReceiverAdmitted(d.ParentType) {
 			continue
 		}
 		if d.ParentKind != swiftinterface.KindStruct && d.ParentKind != swiftinterface.KindClass {
@@ -1811,11 +1884,40 @@ func overloadSuffix(params []swiftinterface.Param) string {
 
 // buildReceiverBinding turns one group into a wrapper, or reports that no
 // wrapper could be built from it.
+// selectInitializer keeps the initializers whose argument labels are exactly
+// labels. A nil labels selects nothing, so a type not named in
+// [Generator.ReceiverInitializers] keeps the ambiguity it had.
+func selectInitializer(inits []*swiftinterface.Decl, labels []string) []*swiftinterface.Decl {
+	if labels == nil {
+		return inits
+	}
+	var out []*swiftinterface.Decl
+	for _, d := range inits {
+		if len(d.Params) != len(labels) {
+			continue
+		}
+		match := true
+		for i, p := range d.Params {
+			if p.Label != labels[i] {
+				match = false
+			}
+		}
+		if match {
+			out = append(out, d)
+		}
+	}
+	return out
+}
+
 func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, map[*swiftinterface.Decl]string, bool) {
-	if len(gr.inits) != 1 {
+	inits := gr.inits
+	if len(inits) > 1 && len(g.ReceiverInitializers) > 0 {
+		inits = selectInitializer(inits, g.ReceiverInitializers[receiverNominalName(inits[0])])
+	}
+	if len(inits) != 1 {
 		return ReceiverBinding{}, nil, false
 	}
-	init := gr.inits[0]
+	init := inits[0]
 	typeName := receiverNominalName(init)
 	initParams, initLabels, ok := receiverParams(init.Params)
 	if !ok {
@@ -2189,8 +2291,15 @@ func receiverParams(params []swiftinterface.Param) ([]string, []string, bool) {
 	types := make([]string, len(params))
 	labels := make([]string, len(params))
 	for i, p := range params {
-		t, ok := goType(p.Type)
+		t, ok := receiverGoType(p.Type)
 		if !ok || p.InOut {
+			return nil, nil, false
+		}
+		if paramOwnershipReason(i, p) != "" {
+			// An @in parameter is destroyed by the callee. The
+			// receiver path has no way to say so, so the whole
+			// wrapper is declined rather than one member bound with
+			// the wrong ownership; see ownership.go.
 			return nil, nil, false
 		}
 		types[i], labels[i] = t, p.Label
@@ -2198,8 +2307,32 @@ func receiverParams(params []swiftinterface.Param) ([]string, []string, bool) {
 	return types, labels, true
 }
 
+// receiverGoType is [goType] plus String, which a wrapper's initializer,
+// method or property may carry where a top-level binding always could.
+//
+// The wider set is the receiver path's alone. String is two consecutive
+// integer words at +0 guaranteed — the caller builds the value, the callee
+// neither retains nor releases it, and the caller releases after the call —
+// and a String RESULT arrives at +1, so the reader copies the bytes out and
+// then releases exactly once. Both conventions are the shape-driven path's,
+// measured in B3b; what V1 adds is expressing them on a receiver, which is
+// what a Foundation.URL built from a path and read back through .path needs.
+func receiverGoType(spelling string) (string, bool) {
+	if t, ok := goType(spelling); ok {
+		return t, true
+	}
+	if strings.TrimSpace(spelling) == "Swift.String" || strings.TrimSpace(spelling) == "String" {
+		return "string", true
+	}
+	return "", false
+}
+
 func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nominal, isClass bool) (PropertyBinding, bool) {
-	if d.Name == "" || d.IsStatic || len(d.Results) != 1 || strings.TrimSpace(d.Results[0]) != "Swift.Int" {
+	if d.Name == "" || d.IsStatic || len(d.Results) != 1 {
+		return PropertyBinding{}, false
+	}
+	goResult, ok := receiverGoType(d.Results[0])
+	if !ok || (goResult != "int" && goResult != "string") {
 		return PropertyBinding{}, false
 	}
 	if d.Scope == swiftinterface.ScopeExtension {
@@ -2247,12 +2380,24 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 			return PropertyBinding{}, false
 		}
 	}
-	pb := PropertyBinding{Name: d.Name, GoName: exportedName(d.Name), Getter: getter, Setter: setter, Type: "int", HasSetter: hasSetter,
+	// A String getter answers in TWO registers: the count-and-flags word in
+	// x0 and the object word in x1. A plan that declared one would read
+	// x0 alone and hand the reader a nil object.
+	resultWords := 1
+	if goResult == "string" {
+		resultWords = 2
+	}
+	pb := PropertyBinding{Name: d.Name, GoName: exportedName(d.Name), Getter: getter, Setter: setter, Type: goResult, HasSetter: hasSetter,
 		GetterPlan: swiftcall.Plan{
 			Symbol: getter,
 			Self:   swiftcall.SelfPointer,
-			Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+			Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: resultWords},
 		},
+	}
+	if goResult == "string" {
+		// A String setter would take the two words at +1 and owe the
+		// old value a release, which is a separate measurement.
+		pb.HasSetter, pb.Setter, hasSetter = false, "", false
 	}
 	if hasSetter {
 		pb.SetterPlan = swiftcall.Plan{
@@ -2264,10 +2409,27 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 	return pb, true
 }
 
+// swiftParamTypes is the spelling the mangler reads for each parameter: the
+// interface's type with the ownership modifier put back in front of it.
+//
+// The modifier is trimmed from Param.Type at parse time and recorded in
+// Param.Ownership, and the mangler needs it: __shared carries h and __owned
+// and consuming carry n, after the parameter's own type and before the tuple
+// separator, where inout carries z. borrowing carries nothing and is
+// deliberately not passed on. Measured against the compiler in
+// TestV1OwnershipMarkerAgainstTheCompiler.
+//
+// This is the difference between naming Foundation.URL's file-path
+// initializer and naming nothing: the h-carrying spelling resolves in
+// Foundation and the h-less one resolves to nothing.
 func swiftParamTypes(params []swiftinterface.Param) []string {
 	out := make([]string, len(params))
 	for i, p := range params {
 		out[i] = p.Type
+		switch p.Ownership {
+		case "__shared", "__owned", "consuming":
+			out[i] = p.Ownership + " " + p.Type
+		}
 	}
 	return out
 }
@@ -2328,6 +2490,20 @@ func planPlacements(params []string) []swiftcall.ArgSpec {
 			} else {
 				spec.Stack = stack
 				stack++
+			}
+		case "string":
+			// A String is two consecutive integer words, the
+			// count-and-flags word first and the object word
+			// second. It is the same placement the shape-driven
+			// path gives it; this path expresses it with Count.
+			spec.Kind = swiftcall.KindInt
+			spec.Count = 2
+			if ints+2 <= 8 {
+				spec.Reg = ints
+				ints += 2
+			} else {
+				spec.Stack = stack
+				stack += 2
 			}
 		default: // int, bool
 			spec.Kind = swiftcall.KindInt
@@ -2961,7 +3137,7 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 	b.WriteString("\tif err := lib.check(); err != nil { return nil, err }\n")
 	b.WriteString("\tmeta, err := " + planVar(typeName+"Metadata") + ".Execute(lib." + symbolVar(typeName+"Metadata") + ", 0, 0, nil)\n\tif err != nil { return nil, err }\n")
 	b.WriteString("\targs := make([]swiftcall.Arg, 0, " + strconv.Itoa(len(receiver.InitParams)) + ")\n")
-	emitReceiverArgs(b, receiver.InitParams, "a")
+	emitReceiverArgs(b, receiver.InitParams, "a", "nil")
 	if receiver.IsClass {
 		fmt.Fprintf(b, "\tobject, err := %s.Execute(lib.%s, meta.R1, 0, args)\n", planVar(typeName+"Init"), symbolVar(typeName+"Init"))
 		b.WriteString("\tif err != nil { return nil, err }\n")
@@ -2998,16 +3174,26 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 			}
 			fmt.Fprintf(b, "a%d %s", i, typ)
 		}
+		zero := zeroValue(method.Result)
 		fmt.Fprintf(b, ") (%s, error) {\n", method.Result)
-		b.WriteString("\tif err := v.check(nil); err != nil { return 0, err }\n")
+		fmt.Fprintf(b, "\tif err := v.check(nil); err != nil { return %s, err }\n", zero)
 		b.WriteString("\targs := make([]swiftcall.Arg, 0, " + strconv.Itoa(len(method.Params)) + ")\n")
-		emitReceiverArgs(b, method.Params, "a")
-		fmt.Fprintf(b, "\tresult, err := %s.Execute(v.lib.%s, %s, 0, args)\n\truntime.KeepAlive(v)\n\tif err != nil { return 0, err }\n\treturn int(result.R1), nil\n}\n\n", planVar(typeName+method.GoName), symbolVar(typeName+method.GoName), self)
+		emitReceiverArgs(b, method.Params, "a", zero)
+		fmt.Fprintf(b, "\tresult, err := %s.Execute(v.lib.%s, %s, 0, args)\n\truntime.KeepAlive(v)\n", planVar(typeName+method.GoName), symbolVar(typeName+method.GoName), self)
+		fmt.Fprintf(b, "\tif err != nil { return %s, err }\n", zero)
+		b.WriteString(receiverResultExpr(method.Result))
 	}
 	for _, property := range receiver.Properties {
-		fmt.Fprintf(b, "func (v *%s) %s() (int, error) {\n", typeName, property.GoName)
-		b.WriteString("\tif err := v.check(nil); err != nil { return 0, err }\n")
-		fmt.Fprintf(b, "\tresult, err := %s.Execute(v.lib.%s, %s, 0, nil)\n\truntime.KeepAlive(v)\n\tif err != nil { return 0, err }\n\treturn int(result.R1), nil\n}\n\n", planVar(typeName+property.GoName+"Getter"), symbolVar(typeName+property.GoName+"Getter"), self)
+		typ := property.Type
+		if typ == "" {
+			typ = "int"
+		}
+		zero := zeroValue(typ)
+		fmt.Fprintf(b, "func (v *%s) %s() (%s, error) {\n", typeName, property.GoName, typ)
+		fmt.Fprintf(b, "\tif err := v.check(nil); err != nil { return %s, err }\n", zero)
+		fmt.Fprintf(b, "\tresult, err := %s.Execute(v.lib.%s, %s, 0, nil)\n\truntime.KeepAlive(v)\n", planVar(typeName+property.GoName+"Getter"), symbolVar(typeName+property.GoName+"Getter"), self)
+		fmt.Fprintf(b, "\tif err != nil { return %s, err }\n", zero)
+		b.WriteString(receiverResultExpr(typ))
 		if property.HasSetter {
 			fmt.Fprintf(b, "func (v *%s) Set%s(x int) error {\n", typeName, property.GoName)
 			b.WriteString("\tif err := v.check(nil); err != nil { return err }\n")
@@ -3030,10 +3216,21 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 	}
 }
 
-func emitReceiverArgs(b *bytes.Buffer, params []string, prefix string) {
+func emitReceiverArgs(b *bytes.Buffer, params []string, prefix, fail string) {
 	for i, typ := range params {
 		name := fmt.Sprintf("%s%d", prefix, i)
 		switch typ {
+		case "string":
+			// Measured on the shape-driven path and unchanged here:
+			// a String parameter is +0 guaranteed, so the callee
+			// neither retains nor releases it and the storage built
+			// here stays this frame's to release. The two words go
+			// in one Arg, count-and-flags first.
+			fmt.Fprintf(b, "\t%s, err := swiftstring.FromUTF8(%s)\n", stringVar(i), name)
+			fmt.Fprintf(b, "\tif err != nil { return %s, err }\n", fail)
+			fmt.Fprintf(b, "\tdefer func() { _ = %s.Release() }()\n", stringVar(i))
+			fmt.Fprintf(b, "\targs = append(args, swiftcall.Arg{Lo: uintptr(%s.CountAndFlags), Hi: %s.Object, Kind: swiftcall.KindInt})\n",
+				stringVar(i), stringVar(i))
 		case "int":
 			fmt.Fprintf(b, "\targs = append(args, swiftcall.Int(uintptr(%s)))\n", name)
 		case "bool":
@@ -3041,6 +3238,50 @@ func emitReceiverArgs(b *bytes.Buffer, params []string, prefix string) {
 		case "float64":
 			fmt.Fprintf(b, "\targs = append(args, swiftcall.Float(math.Float64bits(%s)))\n", name)
 		}
+	}
+}
+
+// receiverResultExpr renders the tail of a receiver member: how the words the
+// call answered in become the member's Go result, and the closing brace.
+//
+// Every case reads the SAME `result`, so the register the value comes back in
+// is the plan's business and not this function's. What differs is the decode
+// and, for a String, the release: a String result arrives at +1, so its bytes
+// are copied into Go memory first and the one reference is released after,
+// which is the order the shape-driven path measured.
+func receiverResultExpr(goType string) string {
+	switch goType {
+	case "string":
+		return "\tret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}\n" +
+			"\ttext, err := ret.GoString()\n\tif err != nil { return \"\", err }\n" +
+			"\tif err := ret.Release(); err != nil { return \"\", err }\n" +
+			"\treturn text, nil\n}\n\n"
+	case "bool":
+		// Swift answers a Bool in the low byte of the word.
+		return "\treturn result.R1&1 != 0, nil\n}\n\n"
+	case "float64":
+		// A Double comes back in v0, which the trampoline reads into
+		// F[0][0]. Before V1 this path rendered int(result.R1) for
+		// every result type, which for a Double read the wrong register
+		// file and answered a number that was never computed.
+		return "\treturn math.Float64frombits(uint64(result.F[0][0])), nil\n}\n\n"
+	default:
+		return "\treturn int(result.R1), nil\n}\n\n"
+	}
+}
+
+// zeroValue is the Go zero literal for a receiver member's result type, which
+// an early error return in a generated method has to name.
+func zeroValue(goType string) string {
+	switch goType {
+	case "string":
+		return `""`
+	case "bool":
+		return "false"
+	case "float64":
+		return "0"
+	default:
+		return "0"
 	}
 }
 
@@ -3722,6 +3963,11 @@ func receiverPropertyGoArgs(receiver ReceiverBinding, row int) string {
 	return strings.Join(out, ", ")
 }
 
+// receiverSampleSwift and receiverSampleGo render one sample value twice, as
+// Swift spells it and as Go spells it. Every type [receiverGoType] admits has a
+// case here; the default is unreachable, and it is "0" rather than a panic
+// because a generator that crashed on an unexpected type would be worse than
+// one whose differential disagrees.
 func receiverSampleSwift(typ string, row, i int) string {
 	switch typ {
 	case "int":
@@ -3730,8 +3976,33 @@ func receiverSampleSwift(typ string, row, i int) string {
 		return strconv.FormatBool(sampleBool(row, i))
 	case "float64":
 		return sampleFloat(row, i)
+	case "string":
+		// Swift source is UTF-8, so the same bytes appear on both
+		// sides: this writes the sample out as a Swift literal and
+		// receiverSampleGo writes the identical bytes as a Go one.
+		return swiftStringLiteral(receiverSampleText(row, i))
 	default:
 		return "0"
+	}
+}
+
+// receiverSampleText is the sample String at position i of row row.
+//
+// It is a PATH rather than an arbitrary word, because the receiver this was
+// added for is Foundation.URL and a URL built from a path is what the
+// comparison is about. The rows differ in depth, in extension and in whether
+// the last component is empty, so a binding that dropped a component, kept the
+// trailing slash or lost the extension is a different string on some row.
+func receiverSampleText(row, i int) string {
+	switch row % 4 {
+	case 0:
+		return "/tmp/swiftgo-v1"
+	case 1:
+		return "/usr/local/share/a comfortably long component name/file.txt"
+	case 2:
+		return "/private/var/tmp"
+	default:
+		return "/tmp/" + strconv.Itoa(1000*i+row) + "/leaf.dat"
 	}
 }
 
@@ -3743,6 +4014,8 @@ func receiverSampleGo(typ string, row, i int) string {
 		return strconv.FormatBool(sampleBool(row, i))
 	case "float64":
 		return sampleGoFloat(row, i)
+	case "string":
+		return strconv.Quote(receiverSampleText(row, i))
 	default:
 		return "0"
 	}

@@ -32,20 +32,20 @@ func TestB4ThrowingReceiverMethodIsRefusedByName(t *testing.T) {
 
 	throwing := base
 	throwing.IsThrows = true
-	if got := receiverRefusal(&throwing); !strings.Contains(got, "throwing receiver method") {
+	if got := receiverRefusal(&throwing, false); !strings.Contains(got, "throwing receiver method") {
 		t.Errorf("a throwing receiver method is refused as %q, want a reason naming the throw", got)
 	}
 
 	inout := base
 	inout.Params = []swiftinterface.Param{{Type: "Swift.Int", InOut: true}}
-	if got := receiverRefusal(&inout); !strings.Contains(got, "inout parameter") {
+	if got := receiverRefusal(&inout, false); !strings.Contains(got, "inout parameter") {
 		t.Errorf("a receiver method with an inout parameter is refused as %q, want a reason naming the parameter", got)
 	}
 
 	// The control: without either fact the same declaration falls through
 	// to the generic reason, so the two above are the added rules speaking
 	// and not the fallback.
-	if got := receiverRefusal(&base); strings.Contains(got, "throwing") || strings.Contains(got, "inout") {
+	if got := receiverRefusal(&base, false); strings.Contains(got, "throwing") || strings.Contains(got, "inout") {
 		t.Errorf("an ordinary receiver method is refused as %q, which names a fact it does not have", got)
 	}
 }

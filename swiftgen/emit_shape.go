@@ -1350,6 +1350,30 @@ func packageUsesString(res *Result) bool {
 			return true
 		}
 	}
+	// A receiver wrapper moves a String too: an initializer parameter
+	// spelled Swift.String, and a property whose getter answers one.
+	for _, r := range res.Receivers {
+		for _, t := range r.InitParams {
+			if t == "string" {
+				return true
+			}
+		}
+		for _, m := range r.Methods {
+			if m.Result == "string" {
+				return true
+			}
+			for _, t := range m.Params {
+				if t == "string" {
+					return true
+				}
+			}
+		}
+		for _, p := range r.Properties {
+			if p.Type == "string" {
+				return true
+			}
+		}
+	}
 	return false
 }
 

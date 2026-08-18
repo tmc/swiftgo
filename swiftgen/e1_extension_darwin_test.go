@@ -150,8 +150,29 @@ func TestE1OverloadSetBindsBothSignatures(t *testing.T) {
 	if one.GoName != "E1xOverloadedA" || two.GoName != "E1xOverloadedAB" {
 		t.Errorf("Go names = %q and %q, want E1xOverloadedA and E1xOverloadedAB", one.GoName, two.GoName)
 	}
-	if _, ok := sym.methods["E1xHost.e1xOverloaded(a:s:)"]; ok {
-		t.Error("the String overload is bound; no Go lowering for a Swift.String receiver argument is measured")
+	// CHANGED IN V1, and disclosed rather than deleted. This assertion used
+	// to require the THIRD overload — the one whose second argument is a
+	// Swift.String — to be absent, because no Go lowering for a String in
+	// receiver-argument position was measured. V1 measures it: a String
+	// parameter is two consecutive integer words at +0 guaranteed, and the
+	// generated package's own differential compares this very declaration
+	// against Swift on six rows. So the value flips from "must be absent"
+	// to "must be present, with its own name and its own symbol", and the
+	// property the test is about — an overload set reaches the package as
+	// several methods rather than one arbitrary winner — is unchanged and
+	// now covers all three.
+	three, okThree := sym.methods["E1xHost.e1xOverloaded(a:s:)"]
+	if !okThree {
+		t.Fatal("the String overload is not bound; V1 measured a Swift.String receiver argument and the differential compares this declaration against Swift")
+	}
+	if three.GoName == one.GoName || three.GoName == two.GoName {
+		t.Fatalf("the String overload is named %s, which another overload already holds", three.GoName)
+	}
+	if three.Symbol == one.Symbol || three.Symbol == two.Symbol {
+		t.Fatalf("the String overload resolves to %s, which another overload already holds", three.Symbol)
+	}
+	if three.GoName != "E1xOverloadedAS" {
+		t.Errorf("the String overload is named %q, want E1xOverloadedAS", three.GoName)
 	}
 }
 
@@ -168,34 +189,40 @@ func TestE1OverloadSetBindsBothSignatures(t *testing.T) {
 // accounting does.
 func TestE1RefusedOverloadIsNotCreditedToItsSiblings(t *testing.T) {
 	res, _ := generate(t)
-	const refusedIdentity = "swiftfixture.ext:E1xHost.e1xOverloaded:a=Swift.Int#false:s=Swift.String#false->Swift.Int"
-	for _, a := range res.Accepted {
-		if a.Identity == refusedIdentity {
-			t.Fatalf("%s is credited as accepted; it is refused and nothing is emitted for it", refusedIdentity)
-		}
-	}
-	found := ""
+	// CHANGED IN V1, and disclosed rather than deleted. This identity used
+	// to be the REFUSED member of the set, and the test required that it be
+	// refused and that its siblings survive the refusal. V1 measured a
+	// Swift.String in receiver-argument position, so it is now bound — and
+	// the property the test exists for is the same one either way: a
+	// signature is credited as accepted if and only if the package contains
+	// something for it. The direction flips, the invariant does not, and
+	// the count below moves from 2 to 3.
+	const stringIdentity = "swiftfixture.ext:E1xHost.e1xOverloaded:a=Swift.Int#false:s=Swift.String#false->Swift.Int"
 	for _, r := range res.Refused {
-		if r.Identity == refusedIdentity {
-			found = r.Reason
+		if r.Identity == stringIdentity {
+			t.Fatalf("%s is refused (%s); V1 binds a Swift.String receiver argument and the differential compares it against Swift", stringIdentity, r.Reason)
 		}
 	}
-	if found == "" {
-		t.Fatalf("%s appears in neither the accepted nor the refused list", refusedIdentity)
+	found := false
+	for _, a := range res.Accepted {
+		if a.Identity == stringIdentity {
+			found = true
+		}
 	}
-	if !strings.Contains(found, "extension E1xHost") {
-		t.Errorf("refusal reason %q does not name the extension it is a member of", found)
+	if !found {
+		t.Fatalf("%s appears in neither the accepted nor the refused list", stringIdentity)
 	}
-	// The two that do bind are still there: the refusal must not take its
-	// siblings with it.
+	// All three of the set are there: binding one must not take its
+	// siblings with it, which was the property when one of them was
+	// refused and is the property now that none is.
 	accepted := 0
 	for _, a := range res.Accepted {
 		if strings.HasPrefix(a.Identity, "swiftfixture.ext:E1xHost.e1xOverloaded:") {
 			accepted++
 		}
 	}
-	if accepted != 2 {
-		t.Errorf("accepted %d of the e1xOverloaded signatures, want 2", accepted)
+	if accepted != 3 {
+		t.Errorf("accepted %d of the e1xOverloaded signatures, want 3", accepted)
 	}
 }
 
