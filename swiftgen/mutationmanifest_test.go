@@ -435,6 +435,33 @@ var mutationManifest = []manifestEntry{
 		anchor: "swiftcall.Int(c.table), swiftcall.Int(c.metadata)) // exchanged"},
 	{name: "a static member called with a zero self register", test: "TestD1DispatchMutationTeeth", gate: "TestD1StaticMetatypeCallSelectsTheOverride", nullControl: "runTreeMutationTeeth",
 		anchor: "if false { // the zero self register refusal is removed"},
+
+	// TestF0CoreAIMutationTeeth (f0_teeth_darwin_test.go). The only cases
+	// in this suite whose gate does not run on this host: they build a
+	// mutated copy into a test binary here and run it on a macOS 27 host
+	// over ssh, because CoreAI exists nowhere else.
+	//
+	// The last three are measurements rather than teeth. Each rewrites a
+	// word the callee provably does not read on this shape -- the self
+	// register of a static member of a non-generic struct -- or a release
+	// that is a no-op because the value came back as a small-form String,
+	// and each must therefore still PASS. The runner requires that, so a
+	// measurement that started failing would be as loud as a tooth that
+	// stopped catching.
+	{name: "the extension-context component dropped from the mangled name", test: "TestF0CoreAIMutationTeeth", gate: "runRemoteTreeMutationTeeth", nullControl: "runRemoteTreeMutationTeeth",
+		anchor: `{"$s13CoreAIRuntime7AIModelV22deviceArchitectureNameSSvgZ", &lib.symAIModelDeviceArchitectureName},`},
+	{name: "the static Z dropped from the mangled name", test: "TestF0CoreAIMutationTeeth", gate: "runRemoteTreeMutationTeeth", nullControl: "runRemoteTreeMutationTeeth",
+		anchor: `{"$s13CoreAIRuntime7AIModelV0A11AIDelegatesE22deviceArchitectureNameSSvg", &lib.symAIModelDeviceArchitectureName},`},
+	{name: "the module written whole instead of word-substituted", test: "TestF0CoreAIMutationTeeth", gate: "runRemoteTreeMutationTeeth", nullControl: "runRemoteTreeMutationTeeth",
+		anchor: `{"$s13CoreAIRuntime7AIModelV15CoreAIDelegatesE22deviceArchitectureNameSSvgZ", &lib.symAIModelDeviceArchitectureName},`},
+	{name: "the call declared to write no self register", test: "TestF0CoreAIMutationTeeth", gate: "runRemoteTreeMutationTeeth", nullControl: "runRemoteTreeMutationTeeth",
+		anchor: "Self: swiftcall.SelfNone, // a static call that writes no self register"},
+	{name: "a zero metatype in the self register", test: "TestF0CoreAIMutationTeeth", gate: "runRemoteTreeMutationTeeth", nullControl: "runRemoteTreeMutationTeeth",
+		anchor: "m0.R1*0"},
+	{name: "another type's metatype in the self register", test: "TestF0CoreAIMutationTeeth", gate: "runRemoteTreeMutationTeeth", nullControl: "runRemoteTreeMutationTeeth",
+		anchor: "$s15CoreAIDelegates21SpecializationOptionsVMa"},
+	{name: "the String release dropped", test: "TestF0CoreAIMutationTeeth", gate: "runRemoteTreeMutationTeeth", nullControl: "runRemoteTreeMutationTeeth",
+		anchor: "coreaidelegates: AIModelDeviceArchitectureName: release result: %w"},
 }
 
 // untaggedTeethAllowlist names the untagged tests that reach the child
