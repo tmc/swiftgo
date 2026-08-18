@@ -423,3 +423,133 @@ func exportedByDecl(t *testing.T, lib string) map[string]string {
 	}
 	return byDecl
 }
+
+// f1ClassStaticSource is a reproduction of the CoreAIDelegates declaration F1
+// binds: a static stored constant of a final class, declared in the class's own
+// body rather than in an extension.
+//
+// The module and the type are named as the shipped ones are, because the symbol
+// is built from those names and the point of the reproduction is that the
+// string it produces is the shipped string. The neighbours are the controls
+// that keep the assertion from being about one lucky spelling: a static var of
+// the same class, which exports the same vgZ shape, and a class var, which
+// exports no concrete getter at all.
+const f1ClassStaticSource = `
+final public class AIModelCache {
+	public static let ` + "`default`" + `: AIModelCache = AIModelCache()
+	public static var alternate: AIModelCache { AIModelCache() }
+	public class var overridable: Int { 7 }
+}
+public class OpenCache {
+	public class var overridable: Int { 7 }
+}
+`
+
+// TestF1ClassStaticAgainstCompiler holds the class-static mangling to the
+// compiler's own answer, on a host with no CoreAI on it.
+//
+// The first want below is, byte for byte, the symbol that resolves in the
+// shipped CoreAIDelegates on macOS 27 and that the F1 gate calls. The third
+// case is the one that is not about spelling: a class var exports a dispatch
+// thunk and a method descriptor and no concrete getter, which is the mechanism
+// behind the refusal swiftinterface keeps for that shape.
+func TestF1ClassStaticAgainstCompiler(t *testing.T) {
+	swiftc, err := exec.LookPath("swiftc")
+	if err != nil {
+		t.Skip("swiftc not installed")
+	}
+	dir := t.TempDir()
+	src := filepath.Join(dir, "cache.swift")
+	if err := os.WriteFile(src, []byte(f1ClassStaticSource), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command(swiftc, "-language-mode", "5", "-emit-library", "-enable-library-evolution",
+		"-module-name", "CoreAIDelegates", "-o", "libCoreAIDelegates.dylib", "cache.swift")
+	cmd.Dir = dir
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("swiftc: %v\n%s", err, out)
+	}
+	lib := filepath.Join(dir, "libCoreAIDelegates.dylib")
+	byDecl := exportedByDecl(t, lib)
+
+	for _, tt := range []struct {
+		decl string
+		p    Property
+		want string
+	}{
+		{
+			decl: "static CoreAIDelegates.AIModelCache.default.getter : CoreAIDelegates.AIModelCache",
+			p: Property{Module: "CoreAIDelegates", Nominal: "AIModelCache", NominalKind: Class,
+				NominalModule: "CoreAIDelegates", Name: "default", Type: "CoreAIDelegates.AIModelCache", Static: true},
+			want: "$s15CoreAIDelegates12AIModelCacheC7defaultACvgZ",
+		},
+		{
+			decl: "static CoreAIDelegates.AIModelCache.alternate.getter : CoreAIDelegates.AIModelCache",
+			p: Property{Module: "CoreAIDelegates", Nominal: "AIModelCache", NominalKind: Class,
+				NominalModule: "CoreAIDelegates", Name: "alternate", Type: "CoreAIDelegates.AIModelCache", Static: true},
+			want: "$s15CoreAIDelegates12AIModelCacheC9alternateACvgZ",
+		},
+	} {
+		t.Run(tt.decl, func(t *testing.T) {
+			want, ok := byDecl[tt.decl]
+			if !ok {
+				t.Fatalf("the reproduction exported no symbol for %s", tt.decl)
+			}
+			if want != tt.want {
+				t.Errorf("the compiler writes %q where the constant says %q", want, tt.want)
+			}
+			got, err := MangleAccessor(tt.p, Get)
+			if err != nil {
+				t.Fatalf("MangleAccessor: %v", err)
+			}
+			if got != want {
+				t.Errorf("MangleAccessor = %q\n              want %q (from the export table)", got, want)
+			}
+		})
+	}
+
+	// The class var, under the controlled variation that decides what the
+	// refusal for it may say. F1 set out to assert that a class var exports
+	// only a dispatch thunk, which is what D1 measured, and found that the
+	// statement is about overridability and not about the keyword: in a
+	// FINAL class a class var cannot be overridden, so the compiler exports
+	// a concrete getter for it and no thunk at all, exactly as it does for a
+	// static var. In a non-final class it exports the thunk and no concrete
+	// getter. Both halves are asserted here so that neither can be quoted
+	// without the other.
+	if _, ok := byDecl["static CoreAIDelegates.AIModelCache.overridable.getter : Swift.Int"]; !ok {
+		var decls []string
+		for decl := range byDecl {
+			if strings.Contains(decl, "AIModelCache.overridable") {
+				decls = append(decls, decl)
+			}
+		}
+		t.Errorf("a class var of a FINAL class exported no concrete getter; what it exported is %q", decls)
+	}
+	for decl := range byDecl {
+		if strings.Contains(decl, "AIModelCache.overridable") && strings.Contains(decl, "dispatch thunk") {
+			t.Errorf("a class var of a FINAL class exported a dispatch thunk %q; there is nothing to dispatch", decl)
+		}
+	}
+	if sym, ok := byDecl["static CoreAIDelegates.OpenCache.overridable.getter : Swift.Int"]; ok {
+		t.Errorf("a class var of a NON-FINAL class exported a concrete getter %q; the refusal for that shape "+
+			"rests on there being none", sym)
+	}
+	var openThunk string
+	var openDecls []string
+	for decl, sym := range byDecl {
+		if strings.Contains(decl, "OpenCache.overridable") {
+			openDecls = append(openDecls, decl)
+			if strings.Contains(decl, "dispatch thunk") {
+				openThunk = sym
+			}
+		}
+	}
+	if openThunk == "" {
+		t.Errorf("a class var of a NON-FINAL class exported no dispatch thunk, so the mechanism D1 measured was not "+
+			"reproduced; what it exported is %q", openDecls)
+	} else {
+		t.Logf("a class var of a non-final class exports %s, a dispatch thunk, and no concrete getter; "+
+			"the same declaration in a final class exports a concrete getter and no thunk", openThunk)
+	}
+}
