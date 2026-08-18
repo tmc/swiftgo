@@ -66,15 +66,24 @@ func TestA1AsyncMutationTeeth(t *testing.T) {
 			// context register.
 			name: "the async entry called through the synchronous convention",
 			gate: "TestDifferential",
+			// The span names StartWith rather than Start because
+			// F2 gave the generated call the two placements that
+			// are not ordinary arguments -- a receiver in x20 and
+			// an indirect result buffer in x0 -- and every emitted
+			// async call now passes them explicitly, zero here.
+			// This is the tooth's value changed, not its case:
+			// what it mutates is still the whole call, and what it
+			// asserts is still that the async entry reached
+			// through the synchronous convention does not work.
 			old: `	args := make([]uintptr, 0, 1)
 	args = append(args, uintptr(a))
-	call, err := planA1xWrap.Start(lib.async, fn, args)`,
+	call, err := planA1xWrap.StartWith(lib.async, fn, 0, 0, args)`,
 			new: `	if r1, _, _, _, callErr := swiftcall.Call(lib.symA1xWrap, 0, &[7]uintptr{uintptr(a)}, 1); callErr == nil {
 		return int(r1), nil
 	}
 	args := make([]uintptr, 0, 1)
 	args = append(args, uintptr(a))
-	call, err := planA1xWrap.Start(lib.async, fn, args)`,
+	call, err := planA1xWrap.StartWith(lib.async, fn, 0, 0, args)`,
 		},
 		{
 			// M3, the roadmap's "drop the completion wake". The

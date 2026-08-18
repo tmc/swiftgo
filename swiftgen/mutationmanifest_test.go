@@ -444,6 +444,25 @@ var mutationManifest = []manifestEntry{
 	{name: "the cancelled call's registry entry never released", test: "TestA1AsyncMutationTeeth", gate: "TestA1AsyncShutdownLeavesNoEntry", nullControl: "runB4MutationTeeth",
 		anchor: "\t\treturn 0, fmt.Errorf(\"swiftfixture: A1xCancelPoll: %w\", err)\n\t}\n\tdefer call.Release()"},
 
+	// TestF2AsyncMutationTeeth (f2_teeth_darwin_test.go). The four ways the
+	// shapes F2 lifted can be wrong while every symbol still resolves and
+	// the package still compiles: the ordering of the indirect result
+	// against the error register, the source of the callee's frame size,
+	// the receiver's keepalive across a suspension, and a defaulted
+	// argument left out of the outgoing list.
+	//
+	// Three are caught by an assertion and one -- the under-allocated frame
+	// -- by the Swift task allocator's own "freed pointer was not the last
+	// allocation". Which is which is logged per case by the runner.
+	{name: "the async indirect result read before the error register", test: "TestF2AsyncMutationTeeth", gate: "TestF2AsyncThrownPathDeliversNoValue", nullControl: "runB4MutationTeeth",
+		anchor: "\tgot := &F2xPoint{lib: lib, gen: lib.gen, value: value}"},
+	{name: "the async frame sized from another declaration's async function pointer", test: "TestF2AsyncMutationTeeth", gate: "TestDifferential", nullControl: "runB4MutationTeeth",
+		anchor: "\t\tfn.ContextSize = other.ContextSize"},
+	{name: "the receiver's keepalive dropped across the suspension", test: "TestF2AsyncMutationTeeth", gate: "TestF2AsyncReceiverSurvivesCloseDuringCall", nullControl: "runB4MutationTeeth",
+		anchor: "\tself := v.object"},
+	{name: "the defaulted argument omitted from the outgoing arguments", test: "TestF2AsyncMutationTeeth", gate: "TestDifferential", nullControl: "runB4MutationTeeth",
+		anchor: "\targs = append(args, uintptr(a))\n\tcall, err := planF2xDefaults.StartWith(lib.async, fn, 0, 0, args)"},
+
 	// TestD1DispatchMutationTeeth (d1_teeth_darwin_test.go). The four ways a
 	// dispatch can be wrong while every symbol resolves and every call
 	// returns: the slot, the two trailing witness_method words, and the self
