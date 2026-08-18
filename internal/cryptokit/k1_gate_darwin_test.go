@@ -404,27 +404,34 @@ func TestK1GeneratedFilesMatchTheirManifest(t *testing.T) {
 // widening nobody could point at afterwards.
 const (
 	k1Declarations    = 522
-	k1Accepted        = 22
+	k1Accepted        = 28
 	k1InterfaceSHA256 = "aa317d8eec67bcc2963b89c28e2af4fc8682904be8c86e91c143075bd5ecb447"
 )
 
 // k1TopRefusals is the frozen head of the refusal-reason histogram: every
-// reason that accounts for five or more of the 503 refusals, with its exact
-// count. Together they are 415 of the 503.
+// reason that accounts for five or more of the 494 refusals, with its exact
+// count. Together they are 412 of the 494.
 //
 // It is here so the project's numbers say not only how much of CryptoKit is
 // refused but WHY, in the generator's own words. A change to any one of these
 // is a change to what swiftgo cannot yet reach, and it must be stated rather
 // than absorbed.
 //
-// "receiver parent has inheritance or conformance" was 25 before K2. The three
-// SHA256 members the value-chain admission binds came out of that bucket and
-// nothing else moved: SHA384, SHA512 and the three SHA3 hash functions declare
-// the same shape and are still refused here, because the admission is by name
-// and the list has one entry.
+// ## Changed expectations
+//
+// "receiver parent has inheritance or conformance" was 25 before K2 and 22
+// after it. K3 moves it to 16. The six members are SHA384's and SHA512's init,
+// update and finalize, which came out of this bucket and out of no other: the
+// histogram is otherwise byte-for-byte what K2 left, and the denominator is
+// unchanged at 522.
+//
+// The reason the bucket is not empty is unchanged in kind. The admission is BY
+// NAME, and the list now has three entries; the three SHA3 hash functions
+// declare the same shape and are still refused here, because nothing has
+// measured them.
 var k1TopRefusals = map[string]int{
 	"not a function; only functions are bound":                                                                         248,
-	"receiver parent has inheritance or conformance":                                                                   22,
+	"receiver parent has inheritance or conformance":                                                                   16,
 	"generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired":               24,
 	"unsupported-shape: member of extension CryptoKit.HPKE; nested extension":                                          16,
 	"generic receiver parent":                                                                                          15,
@@ -443,7 +450,7 @@ var k1TopRefusals = map[string]int{
 
 // k1AcceptedIdentities is the exact identity list the generator bound, in the order
 // conformance.json records it. Naming them rather than counting them is what
-// turns "19 accepted" into a statement about which nineteen.
+// turns "28 accepted" into a statement about which twenty-eight.
 var k1AcceptedIdentities = []string{
 	"CryptoKit.SHA3_256.blockByteCount.getter",
 	"CryptoKit.SHA3_256.byteCount.getter",
@@ -461,8 +468,18 @@ var k1AcceptedIdentities = []string{
 	"CryptoKit.SHA256.finalize->CryptoKit.SHA256.Digest",
 	"CryptoKit.SHA384.blockByteCount.getter",
 	"CryptoKit.SHA384.byteCount.getter",
+	// K3, the same three members for two more types. They are the whole
+	// of what K3 adds, and they are here in the interface's own order —
+	// interleaved with the static getters rather than appended — which is
+	// what says the generator walked one interface and not a special case.
+	"CryptoKit.SHA384.init()",
+	"CryptoKit.SHA384.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
+	"CryptoKit.SHA384.finalize->CryptoKit.SHA384.Digest",
 	"CryptoKit.SHA512.blockByteCount.getter",
 	"CryptoKit.SHA512.byteCount.getter",
+	"CryptoKit.SHA512.init()",
+	"CryptoKit.SHA512.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
+	"CryptoKit.SHA512.finalize->CryptoKit.SHA512.Digest",
 	"CryptoKit.SHA256Digest.byteCount.getter",
 	"CryptoKit.SHA384Digest.byteCount.getter",
 	"CryptoKit.SHA512Digest.byteCount.getter",

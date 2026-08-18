@@ -55,12 +55,36 @@
       "identity": "CryptoKit.SHA384.byteCount.getter"
     },
     {
+      "index": 106,
+      "identity": "CryptoKit.SHA384.init()"
+    },
+    {
+      "index": 107,
+      "identity": "CryptoKit.SHA384.update:bufferPointer=Swift.UnsafeRawBufferPointer#false"
+    },
+    {
+      "index": 108,
+      "identity": "CryptoKit.SHA384.finalize-\u003eCryptoKit.SHA384.Digest"
+    },
+    {
       "index": 110,
       "identity": "CryptoKit.SHA512.blockByteCount.getter"
     },
     {
       "index": 111,
       "identity": "CryptoKit.SHA512.byteCount.getter"
+    },
+    {
+      "index": 112,
+      "identity": "CryptoKit.SHA512.init()"
+    },
+    {
+      "index": 113,
+      "identity": "CryptoKit.SHA512.update:bufferPointer=Swift.UnsafeRawBufferPointer#false"
+    },
+    {
+      "index": 114,
+      "identity": "CryptoKit.SHA512.finalize-\u003eCryptoKit.SHA512.Digest"
     },
     {
       "index": 317,
@@ -651,46 +675,10 @@
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 106,
-      "identity": "CryptoKit.SHA384.init()",
-      "name": "(unnamed init)",
-      "reason": "receiver parent has inheritance or conformance"
-    },
-    {
-      "index": 107,
-      "identity": "CryptoKit.SHA384.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
-      "name": "update",
-      "reason": "receiver parent has inheritance or conformance"
-    },
-    {
-      "index": 108,
-      "identity": "CryptoKit.SHA384.finalize-\u003eCryptoKit.SHA384.Digest",
-      "name": "finalize",
-      "reason": "receiver parent has inheritance or conformance"
-    },
-    {
       "index": 109,
       "identity": "CryptoKit..SHA512",
       "name": "SHA512",
       "reason": "not a function; only functions are bound"
-    },
-    {
-      "index": 112,
-      "identity": "CryptoKit.SHA512.init()",
-      "name": "(unnamed init)",
-      "reason": "receiver parent has inheritance or conformance"
-    },
-    {
-      "index": 113,
-      "identity": "CryptoKit.SHA512.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
-      "name": "update",
-      "reason": "receiver parent has inheritance or conformance"
-    },
-    {
-      "index": 114,
-      "identity": "CryptoKit.SHA512.finalize-\u003eCryptoKit.SHA512.Digest",
-      "name": "finalize",
-      "reason": "receiver parent has inheritance or conformance"
     },
     {
       "index": 115,

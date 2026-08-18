@@ -637,6 +637,21 @@ var mutationManifest = []manifestEntry{
 		anchor: "swiftcall.Int(start+uintptr(len(a0))-1)"},
 	{name: "the update never made, so finalize answers the state before any update", test: "TestK2CryptoKitChainMutationTeeth", gate: "TestK2SHA256FromGoAgreesWithNISTAndWithSwift", nullControl: "runTreeMutationTeeth",
 		anchor: "the update dropped, and success reported anyway"},
+
+	// K3's four. They are the defects a FAMILY of value chains has and a
+	// single chain does not: a size taken from the first type bound rather
+	// than the type in hand, a chain driven by a sibling's symbols, and a
+	// sibling's symbol name. The fourth is K2's simplest defect on SHA512,
+	// so that the family gate is proved to discriminate for the type K2
+	// never bound and not only for the one it did.
+	{name: "SHA384's answer sized from SHA256Digest's metadata rather than its own", test: "TestK3CryptoKitFamilyMutationTeeth", gate: "TestK3EachDigestStorageIsTheSizeItsOwnFrameworkTypeReports", nullControl: "runTreeMutationTeeth",
+		anchor: "planOwnedMetadataSHA256Digest.Execute(v.lib.symOwnedMetadataSHA256Digest"},
+	{name: "SHA384's whole chain driven by SHA512's symbols, so the answer is a truncated SHA-512", test: "TestK3CryptoKitFamilyMutationTeeth", gate: "TestK3SHA384IsNotATruncatedSHA512", nullControl: "runTreeMutationTeeth",
+		anchor: "{\"$s9CryptoKit6SHA512VACycfC\", &lib.symSHA384Init}"},
+	{name: "SHA512's metadata symbol is SHA384's", test: "TestK3CryptoKitFamilyMutationTeeth", gate: "TestK3EachChainCallsItsOwnSymbols", nullControl: "runTreeMutationTeeth",
+		anchor: "var planSHA512Metadata = swiftcall.Plan{\n\tSymbol: \"$s9CryptoKit6SHA384VMa\","},
+	{name: "SHA512's update never makes its call, so every digest is the empty message's", test: "TestK3CryptoKitFamilyMutationTeeth", gate: "TestK3TheFamilyAgreesWithNISTAndWithSwift", nullControl: "runTreeMutationTeeth",
+		anchor: "\t_ = args\n\tvar err error"},
 }
 
 // untaggedTeethAllowlist names the untagged tests that reach the child

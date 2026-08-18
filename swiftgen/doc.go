@@ -48,6 +48,14 @@
 // library-evolution module promises nothing about what sits at which offset.
 // See docs/specs/k2-cryptokit-incremental-2026-08-18.md.
 //
+// K3 says the admission is over the SHAPE and not over SHA256: naming SHA384
+// and SHA512 binds the same three members for two more types, whose digests
+// are 48 and 64 bytes where SHA256's is 32 and whose compression block is 128
+// where SHA256's is 64. No generator code changed for it — the whole slice is
+// two more names in the manifest and the gates that check them, which is the
+// evidence that the chain is a measured shape rather than one type's luck. See
+// docs/specs/k3-cryptokit-family-2026-08-18.md.
+//
 // The symbol probe is the gate of record. A mangled symbol is a candidate, and
 // the specification's section 3.2 is the reason: a wrong ABI decision returns a
 // plausible integer rather than faulting, so "it looked like a symbol" is not

@@ -347,10 +347,11 @@ func TestK2FinalizeDoesNotConsumeTheReceiver(t *testing.T) {
 // TestK2TheChainCallsTheMeasuredSymbols asserts the three symbols and the
 // three placements, before any digest is compared.
 //
-// A member of this chain whose symbol was exchanged for a sibling's — SHA384's
-// update for SHA256's — still returns a plausible digest of the right length,
-// and the value comparison catches that. This is the cheaper check that says
-// which one moved, and it also states the placements: the receiver's ADDRESS
+// It reads the plans and not the resolution table, which means it is a check
+// on what this package SAYS it calls and not on what it calls: K3 measured
+// that exchanging a plan's Symbol for a sibling's leaves the answer unchanged,
+// because every call passes an address the table resolved. So this states the
+// package's own account of itself, and it also states the placements: the receiver's ADDRESS
 // in the self register for both calls, and an indirect result for finalize
 // only.
 func TestK2TheChainCallsTheMeasuredSymbols(t *testing.T) {
