@@ -98,6 +98,15 @@ serializing every other Swift consumer in the process behind our drain loop,
 with no arbitration between two would-be owners. That is a scheduler-ownership
 decision, not a binding decision, and this document does not take it.
 
+A2 has since passed, and by a third shape neither of those. It needs no
+callback tier and no hook: the caller writes its own resume funclet, and that
+funclet delivers into Go from the Dispatch pool thread the runtime chose, with
+nothing registered with the Go runtime — the same way swiftclosure's escaping
+callbacks already arrive on foreign threads. The two paragraphs above are left
+as they were written; the sentence that reads as "A2 is blocked on the callback
+tier" is the one this correction replaces. See
+`a1-async-completion-2026-08-17.md`.
+
 A3, executor hop. Enter an actor's serial executor and invoke an isolated
 method. Assert mutual exclusion by calling concurrently from several goroutines
 and checking the actor's state stays consistent.
