@@ -628,6 +628,63 @@ func (t Type) Destroy(p unsafe.Pointer) error {
 	return nil
 }
 
+// SinglePayloadTag runs the type's getEnumTagSinglePayload witness over the
+// storage at p, which holds a single-payload enum whose payload is this type
+// and which has emptyCases cases carrying no payload. It answers 0 when the
+// storage holds the payload case and index+1 for the index'th empty case, so
+// for an Optional — one empty case — 0 is .some and 1 is .none.
+//
+// This is the only correct way to ask. Measured under controlled variation on
+// DEV and on H27: the encoding is decided by the payload's extra inhabitants
+// and cannot be predicted from its size or its resilience. A resilient struct
+// with one Int field is nine bytes with a separate tag byte at offset eight,
+// while a resilient struct with one class reference is eight bytes with no tag
+// byte at all, whose .none is the null pointer. A caller that hard-coded "the
+// tag byte lives at offset size" reads poison for the second, and one that
+// hard-coded "nil is the all-zero payload" reports .some(0) as nil for the
+// first.
+//
+// The value must be initialized storage the callee wrote. On the thrown path
+// of a throwing call the callee writes nothing at all, and this witness read
+// over an untouched buffer answers confidently and wrongly in whichever
+// direction the poison happens to fall.
+//
+// The caller owns the buffer and must pin it as [Type.Copy] requires.
+func (t Type) SinglePayloadTag(p unsafe.Pointer, emptyCases uint32) (uint32, error) {
+	vwt, ok := t.VWT()
+	if !ok {
+		return 0, errors.New("no VWT")
+	}
+	if vwt.GetEnumTagSinglePayload == 0 {
+		return 0, errors.New("no GetEnumTagSinglePayload")
+	}
+	args := [7]uintptr{uintptr(p), uintptr(emptyCases), uintptr(unsafe.Pointer(t.ptr))}
+	r1, _, _, _, err := swiftcall.Call(vwt.GetEnumTagSinglePayload, 0, &args, 3)
+	if err != nil {
+		return 0, err
+	}
+	return uint32(r1), nil
+}
+
+// StoreSinglePayloadTag runs the type's storeEnumTagSinglePayload witness,
+// writing whichCase into the storage at p under the same numbering
+// [Type.SinglePayloadTag] reads: 0 is the payload case and index+1 is the
+// index'th empty case.
+//
+// The caller owns the buffer and must pin it as [Type.Copy] requires.
+func (t Type) StoreSinglePayloadTag(p unsafe.Pointer, whichCase, emptyCases uint32) error {
+	vwt, ok := t.VWT()
+	if !ok {
+		return errors.New("no VWT")
+	}
+	if vwt.StoreEnumTagSinglePayload == 0 {
+		return errors.New("no StoreEnumTagSinglePayload")
+	}
+	args := [7]uintptr{uintptr(p), uintptr(whichCase), uintptr(emptyCases), uintptr(unsafe.Pointer(t.ptr))}
+	_, _, _, _, err := swiftcall.Call(vwt.StoreEnumTagSinglePayload, 0, &args, 4)
+	return err
+}
+
 // Take runs the type's InitializeWithTake witness, moving the value at src into
 // an uninitialized dst. The value at src is consumed: it must not be used or
 // destroyed afterwards.

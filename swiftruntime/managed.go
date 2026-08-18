@@ -188,6 +188,59 @@ func (rt *Runtime) Release(obj uintptr) {
 	swiftcall.Call(rt.api.swiftRelease, 0, &args, 1)
 }
 
+// RetainCount reports the strong reference count of a Swift class instance,
+// through swift_retainCount. It is an instrument, not a contract: the count is
+// a number that moves in both directions, so a test can show a dropped release
+// as well as a doubled one, which is what an ownership claim needs to be
+// gateable at all.
+//
+// It reports an error when the runtime does not export the symbol rather than
+// answering zero, because a silent zero reads exactly like a released object.
+func (rt *Runtime) RetainCount(obj uintptr) (uint64, error) {
+	if obj == 0 {
+		return 0, errors.New("retain count of a null reference")
+	}
+	rt.mu.Lock()
+	defer rt.mu.Unlock()
+	if rt.api.swiftRetainCount == 0 {
+		return 0, errors.New("swift_retainCount symbol not resolved")
+	}
+	args := [7]uintptr{obj}
+	r1, _, _, _, err := swiftcall.Call(rt.api.swiftRetainCount, 0, &args, 1)
+	if err != nil {
+		return 0, err
+	}
+	return uint64(r1), nil
+}
+
+// ObjectType names the dynamic type of a Swift class instance, through
+// swift_getObjectType.
+//
+// The runtime entry point is used rather than a load of the object's first
+// word: the first word of an instance is its isa, which for a Swift class
+// backed by Objective-C interop is an Objective-C class pointer and not
+// metadata, and swift_getObjectType is the function that knows which it is.
+func (rt *Runtime) ObjectType(obj uintptr) (Type, error) {
+	if obj == 0 {
+		return Type{}, errors.New("type of a null reference")
+	}
+	rt.mu.Lock()
+	if rt.api.getObjectType == 0 {
+		rt.mu.Unlock()
+		return Type{}, errors.New("swift_getObjectType symbol not resolved")
+	}
+	args := [7]uintptr{obj}
+	md, _, _, _, err := swiftcall.Call(rt.api.getObjectType, 0, &args, 1)
+	rt.mu.Unlock()
+	if err != nil {
+		return Type{}, err
+	}
+	if md == 0 {
+		return Type{}, errors.New("swift_getObjectType returned no metadata")
+	}
+	return rt.TypeFromPointer(md)
+}
+
 // ErrorRelease decrements the reference count of a Swift error object (returned in x21) using swift_errorRelease.
 func (rt *Runtime) ErrorRelease(errObj uintptr) {
 	if errObj == 0 {
