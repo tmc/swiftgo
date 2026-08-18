@@ -114,7 +114,7 @@ func census(args []string) error {
 }
 
 func runCensus(input censusInput) (censusResult, error) {
-	f, err := classify(input.Interface, input.Module)
+	f, err := classify(input.Interface, input.Module, nil)
 	if err != nil {
 		return censusResult{}, err
 	}

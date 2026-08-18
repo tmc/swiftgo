@@ -480,6 +480,11 @@ func TestGenerateFixture(t *testing.T) {
 		"T2bxOpaqueDirect",
 		"T2bxOpaqueIndirect",
 		"T2bxOpaqueOwned",
+		// The static-getter path: a get-only static property of a
+		// non-generic struct is bound at top level, named for its type and
+		// then its own name.
+		"T2bxOrderAT2bxTag",
+		"T2bxOrderBT2bxTag",
 		// T3 added eight top-level oracles beside the subscripts and key
 		// paths: Swift's own answer for each subscript get and set, which
 		// the Go-driven calls are compared against.
@@ -807,6 +812,11 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture..t2bxOpaqueDirect:=Swift.Int#false->some swiftfixture.CustomValueProtocol",
 		"swiftfixture..t2bxOpaqueIndirect:=Swift.Int#false->some swiftfixture.CustomValueProtocol",
 		"swiftfixture..t2bxOpaqueOwned:=Swift.Int#false->some swiftfixture.CustomValueProtocol",
+		// Two static property getters, which the static-getter path binds
+		// at top level: a static member has no receiver value, so it is not
+		// a member of a receiver wrapper.
+		"swiftfixture.T2bxOrderA.t2bxTag.getter",
+		"swiftfixture.T2bxOrderB.t2bxTag.getter",
 		// The T3 oracles: Swift's own answer for each subscript get and
 		// set, which every Go-driven subscript answer is compared against.
 		"swiftfixture..t3xIndexedGet:=Swift.Int#false:=Swift.Int#false->Swift.Int",
@@ -857,6 +867,14 @@ func TestGenerateFixture(t *testing.T) {
 		for i := range fixtureDecls {
 			d := &fixtureDecls[i]
 			if d.Kind == swiftinterface.KindFunc && d.Name == b.SwiftName && d.Scope == swiftinterface.ScopeTopLevel {
+				want = d.ManglingModule
+				break
+			}
+			// A static property is bound at top level too, and its
+			// symbol names the module the same way. It is matched
+			// separately because it is a member: the declaration is
+			// not at top level even though the binding is.
+			if b.SelfMetatype && d.Kind == swiftinterface.KindVar && d.IsStatic && d.Name == b.SwiftName {
 				want = d.ManglingModule
 				break
 			}
@@ -1158,7 +1176,13 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// ledger. See "## Changed expectations" in the D1 record.
 		"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol":              27,
 		"non-final class method; dispatch thunk dispatch is unmeasured — the direct symbol is local and only the thunk is exported": 6,
-		"static receiver property is unsupported":                                               8,
+		// Two of the ten static properties are now bound rather than
+		// refused: T2bxOrderA.t2bxTag and T2bxOrderB.t2bxTag are get-only
+		// static properties of non-generic structs, which is the one static
+		// shape the generator emits a call for. The remaining eight are
+		// stored, so they print "{ get set }" and export a setter and a
+		// modify coroutine this does not call.
+		"static receiver property is unsupported":                                               6,
 		"accessor-coroutine: coroutine accessor _read; the yield-once convention is unmeasured": 2,
 		"unsupported property type":                                                             19,
 		// The subscript refusals, one per shape. Each is produced by a

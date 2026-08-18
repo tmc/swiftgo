@@ -25,6 +25,13 @@ type Reporter interface {
 type Config struct {
 	// Module is the Swift module to import.
 	Module string
+	// Imports replaces Module as what the Swift program imports, when the
+	// module the interface describes is not the module a client may import.
+	// CoreAIDelegates is such a module: swiftc refuses "import
+	// CoreAIDelegates" with "module 'CoreAIDelegates' is an implementation
+	// detail of 'CoreAI'; import 'CoreAI' instead", and the declaration is
+	// reached through the umbrella that re-exports it. Empty means Module.
+	Imports []string
 	// Flags are extra swiftc flags, such as -I, -L and -l for a library
 	// outside the SDK.
 	Flags []string
@@ -71,7 +78,13 @@ func Verify(r Reporter, cfg Config, cases []Case) {
 	defer os.RemoveAll(dir)
 
 	var src strings.Builder
-	fmt.Fprintf(&src, "import %s\n", cfg.Module)
+	imports := cfg.Imports
+	if len(imports) == 0 {
+		imports = []string{cfg.Module}
+	}
+	for _, m := range imports {
+		fmt.Fprintf(&src, "import %s\n", m)
+	}
 	for _, c := range cases {
 		fmt.Fprintf(&src, "print(%s)\n", c.Swift)
 	}

@@ -2485,8 +2485,7 @@
     {
       "index": 445,
       "identity": "swiftfixture.T2bxOrderA.t2bxTag.getter",
-      "verdict": "refused",
-      "reason": "static receiver property is unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 446,
@@ -2521,8 +2520,7 @@
     {
       "index": 451,
       "identity": "swiftfixture.T2bxOrderB.t2bxTag.getter",
-      "verdict": "refused",
-      "reason": "static receiver property is unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 452,
@@ -3554,7 +3552,7 @@
     "result type Swift.Set\u003cSwift.Int\u003e is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed": 2,
     "result type [Swift.String : Swift.Int] is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed": 2,
     "returns Void; there is no result to compare against Swift": 1,
-    "static receiver property is unsupported": 8,
+    "static receiver property is unsupported": 6,
     "subscript: non-final class subscript; only the dispatch thunk is exported": 1,
     "subscript: subscript of a generic type; the nominal's metadata is a hidden argument that is not supplied": 1,
     "subscript: subscript; its accessors are mangled and called, but no receiver is obtained": 5,

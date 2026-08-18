@@ -49,7 +49,7 @@ func TestClassifyResolvesQualifiedExtension(t *testing.T) {
 	if err := os.WriteFile(path, []byte("public final class Box {}\nextension Demo::Box {\n public init(_ value: Swift.Int)\n}\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	parsed, err := classify(path, "Demo")
+	parsed, err := classify(path, "Demo", nil)
 	if err != nil {
 		t.Fatal(err)
 	}

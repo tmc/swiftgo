@@ -1,0 +1,194 @@
+package swiftgen
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/tmc/swiftgo/swiftcall"
+	"github.com/tmc/swiftgo/swiftinterface"
+	"github.com/tmc/swiftgo/swiftmangle"
+)
+
+// staticGetterOwned reports whether the static-getter path owns d.
+//
+// It owns every static property the classifier admitted, which is the shape
+// this path exists for. It also owns one it did not admit: a static property no
+// receiver wrapper can claim, because the alternative for those is the
+// top-level binding path, whose first answer for anything that is not a
+// function is "not a function; only functions are bound" -- a true sentence
+// that names the wrong thing. A static property of an extension whose target
+// module was never read should say that, and here it does.
+//
+// A static property of a type this module declares stays with the receiver
+// path when the classifier refused it, so its refusal reads as it did before.
+func staticGetterOwned(d *swiftinterface.Decl) bool {
+	if d.Kind != swiftinterface.KindVar || !d.IsStatic {
+		return false
+	}
+	return d.Verdict == swiftinterface.VerdictDirect || receiverMemberOf(d) == ""
+}
+
+// bindStaticGetter binds the getter of a static property.
+//
+// It is the one member shape this generator emits a call for without a
+// receiver wrapper, and the reason is that it needs no receiver value. A
+// static member's self register carries type metadata rather than an instance,
+// and for a non-generic struct that metadata is provably dead: the fixture's
+// struct static members returned the same answer with self in {the correct
+// metatype, 0, another type's metatype, 0xdeadbeef}, while the same experiment
+// on a class var selected the override out of the register alone.
+//
+// The metadata is acquired and placed anyway. Nothing here rests on the
+// register being dead — that measurement bounds the risk, it is not the
+// contract — so the call is made the way the Swift compiler's own caller makes
+// a call that does read it: the type's metadata accessor is resolved beside the
+// getter, called first, and its answer goes in the self register. A host on
+// which the accessor does not resolve is a refusal here rather than a zero word
+// handed to Swift.
+func (g *Generator) bindStaticGetter(d *swiftinterface.Decl) (Binding, string) {
+	if d.Verdict != swiftinterface.VerdictDirect {
+		return Binding{}, verdictReason(d)
+	}
+	if !goIdentifier(d.Name) {
+		return Binding{}, "name is not spellable as a Go identifier"
+	}
+	nominal, nominalModule, kind, why := g.staticGetterReceiver(d)
+	if why != "" {
+		return Binding{}, why
+	}
+	// The module the symbol names. For a member written in an extension it
+	// is the extension block's, which is what the extension-context
+	// component of the symbol holds; for one written in the type's own body
+	// it is the declaration's.
+	module := g.manglingModuleOf(d)
+	if d.Scope == swiftinterface.ScopeExtension {
+		module = g.extensionManglingModuleOf(d)
+	}
+	if module == "" {
+		return Binding{}, "@_originallyDefinedIn names more than one module; which one the symbol uses was not read"
+	}
+
+	result := strings.TrimSpace(d.Results[0])
+	s, reason := g.shapeOf(result)
+	if reason != "" {
+		return Binding{}, fmt.Sprintf("result type %q: %s", result, reason)
+	}
+	switch s.kind {
+	case shapeDictionary, shapeSet:
+		return Binding{}, fmt.Sprintf("result type %s is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed", result)
+	case shapeStruct:
+		if !s.frozen {
+			return Binding{}, fmt.Sprintf("result type %s is a resilient struct; its size is not part of its ABI", s.structName)
+		}
+	case shapeExistential, shapeOpaque:
+		// Both come back through x8 into storage whose size this call
+		// site does not lay out, and the static path has no wrapper to
+		// own it. Refused by name rather than planned.
+		return Binding{}, fmt.Sprintf("result type %s of a static property is returned indirectly; the static path allocates no result buffer", result)
+	}
+
+	sym, err := swiftmangle.MangleAccessor(swiftmangle.Property{
+		Module:        module,
+		Nominal:       nominal,
+		NominalKind:   kind,
+		NominalModule: nominalModule,
+		Name:          d.Name,
+		Type:          result,
+		Static:        true,
+	}, swiftmangle.Get)
+	if err != nil {
+		return Binding{}, "cannot be mangled: " + err.Error()
+	}
+	if ok, why := d.MacOSAvailability(g.MinimumMacOS); !ok {
+		return Binding{}, "unavailable: " + why
+	}
+	// The gate of record, for both symbols. The metadata accessor is a
+	// second symbol this call needs and it is resolved here, so that a host
+	// exporting the getter and not the accessor is a refusal rather than a
+	// call made with a zero self register.
+	if err := g.Probe(sym); err != nil {
+		return Binding{}, "symbol " + sym + " does not resolve: " + err.Error()
+	}
+	meta, why := g.staticGetterMetadata(nominalModule, nominal, kind)
+	if why != "" {
+		return Binding{}, why
+	}
+
+	plan := swiftcall.Plan{
+		Symbol: sym,
+		Self:   swiftcall.SelfMetatype,
+		Result: planResultShape(s),
+	}
+	if err := plan.Validate(); err != nil {
+		return Binding{}, "no executable call plan: " + err.Error()
+	}
+	return Binding{
+		GoName:        exportedName(nominal) + exportedName(d.Name),
+		SwiftName:     d.Name,
+		SwiftReceiver: nominalModule + "." + nominal,
+		Symbol:        sym,
+		Result:        s.goType,
+		ResultShape:   s,
+		Metadata:      []MetadataBinding{meta},
+		SelfMetatype:  true,
+		Plan:          plan,
+	}, ""
+}
+
+// staticGetterReceiver names the type the property is a static member of: its
+// name, the module declaring it, and its nominal kind, which is the letter the
+// symbol carries after the name.
+//
+// The kind is read, never inferred. For a member of a type's own body it comes
+// from that type's declaration in this interface; for a member of an extension
+// it is what resolved the extension's provenance, which for a foreign type is
+// the declaring module's own interface.
+func (g *Generator) staticGetterReceiver(d *swiftinterface.Decl) (nominal, module string, kind swiftmangle.Nominal, why string) {
+	switch d.Scope {
+	case swiftinterface.ScopeType:
+		k, ok := g.nominalKind(d.ParentType)
+		if !ok {
+			return "", "", "", "no top-level declaration of this module names " + d.ParentType + ", so its nominal kind was not read"
+		}
+		if k != swiftmangle.Struct {
+			return "", "", "", "static property of " + string(k) + " " + d.ParentType + "; only a struct's is measured"
+		}
+		return d.ParentType, g.manglingModuleOf(d), k, ""
+	case swiftinterface.ScopeExtension:
+		if !d.ExtensionResolved {
+			return "", "", "", "member of extension " + d.ScopeName + "; " + d.ExtensionResolutionWhy
+		}
+		if d.ExtensionNominalKind != swiftinterface.KindStruct {
+			return "", "", "", "static property of extension of " + string(d.ExtensionNominalKind) + " " +
+				d.ExtensionNominal + "; only a struct's is measured"
+		}
+		module := d.ExtensionModule
+		if module == "" {
+			module = g.Module
+		}
+		return d.ExtensionNominal, module, swiftmangle.Struct, ""
+	}
+	return "", "", "", "static property at " + string(d.Scope) + " scope has no enclosing type"
+}
+
+// staticGetterMetadata is the metadata acquisition whose answer goes in the
+// self register. It is one call with no generic arguments: the request travels
+// in x0, which the carrier zeroes, and zero is the complete-metadata request.
+func (g *Generator) staticGetterMetadata(module, nominal string, kind swiftmangle.Nominal) (MetadataBinding, string) {
+	sym, err := swiftmangle.MangleMetadataAccessor(module, nominal, kind)
+	if err != nil {
+		return MetadataBinding{}, "metadata accessor cannot be mangled: " + err.Error()
+	}
+	if err := g.Probe(sym); err != nil {
+		return MetadataBinding{}, "metadata accessor " + sym + " does not resolve: " + err.Error()
+	}
+	plan := swiftcall.Plan{
+		Symbol: sym,
+		Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+	}
+	if err := plan.Validate(); err != nil {
+		return MetadataBinding{}, "no executable metadata plan: " + err.Error()
+	}
+	typ := module + "." + nominal
+	return MetadataBinding{Type: typ, GoName: metadataGoName(typ), Symbol: sym, Plan: plan}, ""
+}

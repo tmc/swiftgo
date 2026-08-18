@@ -82,7 +82,13 @@ type Generator struct {
 
 	// SwiftEnv are extra environment entries that program needs to run,
 	// such as DYLD_LIBRARY_PATH for a library outside the standard paths.
-	SwiftEnv  []string
+	SwiftEnv []string
+
+	// SwiftImports are the modules that program imports, when they are not
+	// Module. A module marked as an implementation detail of another cannot
+	// be imported by name; see [Config.Imports].
+	SwiftImports []string
+
 	Selection *Selection
 
 	// Substitutions are the generic declarations to bind and the concrete
@@ -122,6 +128,16 @@ type Binding struct {
 	GoName string
 	// SwiftName is the declaration's base name.
 	SwiftName string
+	// SwiftReceiver is the module-qualified type a member is a static
+	// member of, empty for a top-level function. It is what the
+	// differential's Swift side writes before the name: a static property
+	// is spelled CoreAIRuntime.AIModel.deviceArchitectureName and not as a
+	// call.
+	SwiftReceiver string
+	// SelfMetatype records that the call places type metadata in the self
+	// register, and that Metadata[0] is the acquisition producing it. Only
+	// a static member sets it.
+	SelfMetatype bool
 	// Symbol is the mangled symbol, which resolved at generation time.
 	Symbol string
 	// Params are the Go parameter types in order.
@@ -359,6 +375,31 @@ func Requirements(module string) swiftinterface.Requirements {
 	}
 }
 
+// RequirementsFor is [Requirements] for an interface whose header names arch.
+//
+// Only two architectures are spellable and they do not mean the same thing.
+// arm64 is what swiftgo generates and what its calling convention was measured
+// on. arm64e is admitted because some system modules ship no other slice --
+// every CoreAI interface is arm64e-only -- and admitting it is a statement
+// about the interface, which describes the same declarations either way, and
+// not about the call. What arm64e adds at the call is pointer authentication,
+// which nothing in this project signs or authenticates; a generated package
+// built from an arm64e interface is an arm64 caller reaching arm64e code, and
+// whether that holds is a measurement its gate must make rather than something
+// this function certifies.
+func RequirementsFor(module, arch string) (swiftinterface.Requirements, error) {
+	switch arch {
+	case targetArchitecture, "arm64e":
+	default:
+		return swiftinterface.Requirements{}, fmt.Errorf("architecture %q: swiftgo reads arm64 and arm64e interfaces only", arch)
+	}
+	return swiftinterface.Requirements{
+		Architecture: arch,
+		Platform:     targetPlatform,
+		Module:       module,
+	}, nil
+}
+
 // Generate produces the binding package and its differential test.
 func (g *Generator) Generate() (*Result, error) {
 	if g.Module == "" {
@@ -453,6 +494,28 @@ func (g *Generator) Generate() (*Result, error) {
 				reason = string(d.Verdict) + ": " + d.Reason
 			}
 			res.Refused = append(res.Refused, Refusal{Index: i, Identity: declIdentity(d), Name: declName(d), Reason: reason})
+			continue
+		}
+		// A static property the classifier admitted is bound here rather
+		// than as a member of a receiver wrapper, because it has no
+		// receiver: what its self register carries is the type's
+		// metadata. One that the classifier refused is left to the
+		// receiver path below, so its refusal reads as it did before.
+		if staticGetterOwned(d) {
+			b, why := g.bindStaticGetter(d)
+			switch {
+			case why != "":
+				res.Refused = append(res.Refused, Refusal{Index: i, Identity: declIdentity(d), Name: declName(d), Reason: why})
+			case seen[b.GoName]:
+				res.Refused = append(res.Refused, Refusal{Index: i, Identity: declIdentity(d),
+					Name:   declName(d),
+					Reason: "Go name " + b.GoName + " is already bound; an overload set needs a naming scheme this does not have",
+				})
+			default:
+				seen[b.GoName] = true
+				res.Bound = append(res.Bound, b)
+				res.Accepted = append(res.Accepted, AcceptedDeclaration{Index: i, Identity: declIdentity(d)})
+			}
 			continue
 		}
 		if name := receiverMemberOf(d); name != "" {
@@ -2847,7 +2910,7 @@ func (g *Generator) emitHandleGates(b *bytes.Buffer, bound []Binding, receivers 
 	b.WriteString("// lib is the handle every case in this file runs on. It is opened in\n")
 	b.WriteString("// TestMain rather than at import, which is the whole of the contract\n")
 	b.WriteString("// TestImportOpensNothing measures.\n")
-	b.WriteString("var (\n\tlib *Handle\n\timportImageOpens int64\n")
+	b.WriteString("var (\n\tlib *Handle\n\timageErr error\n\timportImageOpens int64\n")
 	if len(receivers) > 0 {
 		b.WriteString("\timportRuntimeOpens int64\n")
 	}
@@ -2861,16 +2924,32 @@ func (g *Generator) emitHandleGates(b *bytes.Buffer, bound []Binding, receivers 
 		b.WriteString("\timportRuntimeOpens = swiftruntime.OpenCount()\n")
 	}
 	b.WriteString("\tvar err error\n\tlib, err = Open(libraryPath)\n")
-	b.WriteString("\tif err != nil {\n\t\tfmt.Fprintln(os.Stderr, err)\n\t\tos.Exit(1)\n\t}\n")
+	// A host without the image is not a failure of this package and it is
+	// not a pass either. Exiting non-zero would report a broken package on
+	// every host that does not ship the library; exiting zero in silence
+	// would report success for a package that called nothing. So the
+	// failure is recorded, printed once, and turned into a skip in every
+	// test that needs the image -- a skip go test counts and prints.
+	b.WriteString("\tif err != nil {\n\t\timageErr = err\n")
+	fmt.Fprintf(b, "\t\tfmt.Fprintf(os.Stderr, %q, libraryPath, err)\n",
+		"swiftgen: the image this package binds is not on this host, so every test that calls it is skipped: %s: %v\n")
+	b.WriteString("\t}\n")
 	b.WriteString("\tcode := m.Run()\n")
-	b.WriteString("\tif err := lib.Close(); err != nil {\n\t\tfmt.Fprintln(os.Stderr, err)\n\t\tos.Exit(1)\n\t}\n")
+	b.WriteString("\tif lib != nil {\n\t\tif err := lib.Close(); err != nil {\n\t\t\tfmt.Fprintln(os.Stderr, err)\n\t\t\tos.Exit(1)\n\t\t}\n\t}\n")
 	b.WriteString("\tos.Exit(code)\n}\n\n")
+
+	b.WriteString("// requireImage skips a test that cannot run without the image this\n")
+	b.WriteString("// package was generated against. The skip names the image and the error\n")
+	b.WriteString("// Open gave, so a run on a host that does not have it is loud: a test\n")
+	b.WriteString("// that reported success there would be reporting that it did nothing.\n")
+	b.WriteString("func requireImage(t *testing.T) {\n\tt.Helper()\n")
+	b.WriteString("\tif lib == nil {\n\t\tt.Skipf(\"%s did not open on this host, so no call in this package can be made: %v\", libraryPath, imageErr)\n\t}\n}\n\n")
 
 	b.WriteString("// TestImportOpensNothing requires that importing this package opened no\n")
 	b.WriteString("// image and did no runtime work. A generated package that resolved its\n")
 	b.WriteString("// symbols in an init would report a missing image by panicking inside a\n")
 	b.WriteString("// package the caller only imported.\n")
-	b.WriteString("func TestImportOpensNothing(t *testing.T) {\n")
+	b.WriteString("func TestImportOpensNothing(t *testing.T) {\n\trequireImage(t)\n")
 	b.WriteString("\tif importImageOpens != 0 {\n\t\tt.Errorf(\"importing this package opened %d images, want 0\", importImageOpens)\n\t}\n")
 	if len(receivers) > 0 {
 		b.WriteString("\tif importRuntimeOpens != 0 {\n\t\tt.Errorf(\"importing this package opened the Swift runtime %d times, want 0\", importRuntimeOpens)\n\t}\n")
@@ -2896,7 +2975,7 @@ func (g *Generator) emitHandleGates(b *bytes.Buffer, bound []Binding, receivers 
 		b.WriteString("// TestHandlesAreIndependent requires two handles over the same image to\n")
 		b.WriteString("// share no state: distinct generations, and closing one leaves the other\n")
 		b.WriteString("// calling.\n")
-		b.WriteString("func TestHandlesAreIndependent(t *testing.T) {\n")
+		b.WriteString("func TestHandlesAreIndependent(t *testing.T) {\n\trequireImage(t)\n")
 		b.WriteString("\tfirst, err := Open(libraryPath)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n")
 		b.WriteString("\tsecond, err := Open(libraryPath)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n")
 		b.WriteString("\tif first.gen == second.gen {\n\t\tt.Fatalf(\"two handles share generation %d\", first.gen)\n\t}\n")
@@ -2908,7 +2987,7 @@ func (g *Generator) emitHandleGates(b *bytes.Buffer, bound []Binding, receivers 
 		b.WriteString("// TestCallAfterClose requires a call on a closed handle to report\n")
 		b.WriteString("// swiftcall.ErrClosed, and a new value from one to be refused by the\n")
 		b.WriteString("// same rule.\n")
-		b.WriteString("func TestCallAfterClose(t *testing.T) {\n")
+		b.WriteString("func TestCallAfterClose(t *testing.T) {\n\trequireImage(t)\n")
 		b.WriteString("\th, err := Open(libraryPath)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n")
 		b.WriteString("\tif err := h.Close(); err != nil {\n\t\tt.Fatal(err)\n\t}\n")
 		fmt.Fprintf(b, "\tif _, err := h.%s; !errors.Is(err, swiftcall.ErrClosed) {\n\t\tt.Fatalf(\"call after Close = %%v, want swiftcall.ErrClosed\", err)\n\t}\n", call)
@@ -2922,7 +3001,7 @@ func (g *Generator) emitHandleGates(b *bytes.Buffer, bound []Binding, receivers 
 
 	b.WriteString("// TestDoubleClose requires the second Close to report nothing: the rule\n")
 	b.WriteString("// finds the generation already dropped.\n")
-	b.WriteString("func TestDoubleClose(t *testing.T) {\n")
+	b.WriteString("func TestDoubleClose(t *testing.T) {\n\trequireImage(t)\n")
 	b.WriteString("\th, err := Open(libraryPath)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n")
 	b.WriteString("\tif err := h.Close(); err != nil {\n\t\tt.Fatal(err)\n\t}\n")
 	b.WriteString("\tif err := h.Close(); err != nil {\n\t\tt.Fatalf(\"second Close = %v, want nil\", err)\n\t}\n}\n\n")
@@ -2940,7 +3019,7 @@ func (g *Generator) emitHandleGates(b *bytes.Buffer, bound []Binding, receivers 
 			b.WriteString("// TestValueOutlivesItsHandle requires a borrowed value to stop working\n")
 			b.WriteString("// when the handle that owns it is closed: the value's generation no\n")
 			b.WriteString("// longer matches its handle's.\n")
-			b.WriteString("func TestValueOutlivesItsHandle(t *testing.T) {\n")
+			b.WriteString("func TestValueOutlivesItsHandle(t *testing.T) {\n\trequireImage(t)\n")
 			b.WriteString("\th, err := Open(libraryPath)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n")
 			fmt.Fprintf(b, "\tv, err := h.New%s(%s)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n", r.GoName, receiverPropertyGoArgs(r, 0))
 			b.WriteString("\tif err := h.Close(); err != nil {\n\t\tt.Fatal(err)\n\t}\n")
@@ -2957,7 +3036,7 @@ func (g *Generator) emitHandleGates(b *bytes.Buffer, bound []Binding, receivers 
 		b.WriteString("// A callee that invokes the closure once has nothing to suppress and\n")
 		b.WriteString("// answers normally; one that invokes it again must not reach the\n")
 		b.WriteString("// caller's func, and must say so with swiftcall.ErrClosed.\n")
-		b.WriteString("func TestClosureAfterHandleClosed(t *testing.T) {\n")
+		b.WriteString("func TestClosureAfterHandleClosed(t *testing.T) {\n\trequireImage(t)\n")
 		for _, c := range closures {
 			fmt.Fprintf(b, "\tt.Run(%q, func(t *testing.T) {\n", c.bind.GoName)
 			b.WriteString("\t\th, err := Open(libraryPath)\n\t\tif err != nil {\n\t\t\tt.Fatal(err)\n\t\t}\n")
@@ -2976,7 +3055,7 @@ func (g *Generator) emitHandleGates(b *bytes.Buffer, bound []Binding, receivers 
 		b.WriteString("// to be returned when that binding returns. A leaked loan keeps a Go\n")
 		b.WriteString("// func reachable from a token Swift no longer holds, which is the\n")
 		b.WriteString("// nonescaping contract read backwards.\n")
-		b.WriteString("func TestClosureLoansAreReturned(t *testing.T) {\n")
+		b.WriteString("func TestClosureLoansAreReturned(t *testing.T) {\n\trequireImage(t)\n")
 		b.WriteString("\tbefore := swiftclosure.Loans()\n")
 		for _, c := range closures {
 			fmt.Fprintf(b, "\tif _, err := lib.%s(%s); err != nil {\n\t\tt.Fatal(err)\n\t}\n",
@@ -2991,7 +3070,7 @@ func (g *Generator) emitHandleGates(b *bytes.Buffer, bound []Binding, receivers 
 		b.WriteString("// refused by another. Two handles over one image resolve the same\n")
 		b.WriteString("// symbols, so nothing about the call would fault; only the rule\n")
 		b.WriteString("// separates them.\n")
-		b.WriteString("func TestCrossHandleValue(t *testing.T) {\n")
+		b.WriteString("func TestCrossHandleValue(t *testing.T) {\n\trequireImage(t)\n")
 		b.WriteString("\tother, err := Open(libraryPath)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n")
 		fmt.Fprintf(b, "\tv, err := other.New%s(%s)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n", typeName, ctorArgs)
 		fmt.Fprintf(b, "\tif _, err := lib.%s(v); !errors.Is(err, swiftcall.ErrForeignHandle) {\n\t\tt.Fatalf(\"another handle's value = %%v, want swiftcall.ErrForeignHandle\", err)\n\t}\n", ob.GoName)
@@ -3084,7 +3163,16 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 	var b bytes.Buffer
 	fmt.Fprintf(&b, "// Code generated by swiftgen. DO NOT EDIT.\n\n")
 	fmt.Fprintf(&b, "package %s\n\n", pkg)
-	b.WriteString("import (\n\t\"errors\"\n\t\"fmt\"\n\t\"math\"\n\t\"os\"\n\t\"path/filepath\"\n\t\"strings\"\n\t\"testing\"\n")
+	// math is written only when a sample argument needs it. Every other
+	// import here is used by the handle gates, which every generated test
+	// file carries; math is used only by the float rows, and a package with
+	// no float binding would not compile with it. Measured on
+	// CoreAIDelegates, whose one binding takes no arguments at all.
+	b.WriteString("import (\n\t\"errors\"\n\t\"fmt\"\n")
+	if packageUsesFloat(&Result{Bound: bound}) {
+		b.WriteString("\t\"math\"\n")
+	}
+	b.WriteString("\t\"os\"\n\t\"path/filepath\"\n\t\"strings\"\n\t\"testing\"\n")
 	if packageUsesArray(&Result{Bound: bound}) {
 		b.WriteString("\t\"unsafe\"\n")
 	}
@@ -3139,9 +3227,12 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 	fmt.Fprintf(&b, "// TestDifferential runs every binding in this package and the same\n")
 	fmt.Fprintf(&b, "// declaration compiled by Swift on identical arguments, and requires the\n")
 	fmt.Fprintf(&b, "// two to produce the same value.\n")
-	b.WriteString("func TestDifferential(t *testing.T) {\n")
+	b.WriteString("func TestDifferential(t *testing.T) {\n\trequireImage(t)\n")
 	b.WriteString("\tswiftgen.Verify(t, swiftgen.Config{\n")
 	fmt.Fprintf(&b, "\t\tModule: %q,\n", g.Module)
+	if len(g.SwiftImports) > 0 {
+		fmt.Fprintf(&b, "\t\tImports: %s,\n", stringSlice(g.SwiftImports))
+	}
 	fmt.Fprintf(&b, "\t\tFlags:  %s,\n", stringSlice(g.SwiftFlags))
 	fmt.Fprintf(&b, "\t\tEnv:    %s,\n", stringSlice(g.SwiftEnv))
 	b.WriteString("\t}, []swiftgen.Case{\n")
@@ -3150,6 +3241,11 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 		if len(bind.Metatypes) > 0 {
 			// A metatype call takes no value, so every row would be
 			// the same comparison. One row is the whole binding.
+			rows = 1
+		}
+		if bind.SelfMetatype {
+			// A static property takes no argument either, so the
+			// rows would be six copies of one comparison.
 			rows = 1
 		}
 		for row := 0; row < rows; row++ {
@@ -3164,6 +3260,13 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			}
 			swiftArgs, goArgs := sampleArgs(bind, row)
 			swiftExpr := bind.SwiftName + "(" + swiftArgs + ")"
+			if bind.SelfMetatype {
+				// A property is read, not called, and a static
+				// one is written on its type. The type is spelled
+				// module-qualified so that the expectation names
+				// the same declaration the symbol does.
+				swiftExpr = bind.SwiftReceiver + "." + bind.SwiftName
+			}
 			if bindingIsEffect(bind) {
 				swiftExpr = effectSwiftExpr(bind, row)
 			}
@@ -3285,6 +3388,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 	if hasAccS1 {
 		b.WriteString(`
 func TestReceiverLifetime(t *testing.T) {
+	requireImage(t)
 	v, err := lib.NewAccS1(7)
 	if err != nil { t.Fatal(err) }
 	if _, err := v.Weighted(3); err != nil { t.Fatal(err) }
@@ -3297,6 +3401,7 @@ func TestReceiverLifetime(t *testing.T) {
 	if hasAccComputed && hasAccS1 {
 		b.WriteString(`
 func TestReceiverPropertySetters(t *testing.T) {
+	requireImage(t)
 	v, err := lib.NewAccComputed(7)
 	if err != nil { t.Fatal(err) }
 	if err := v.SetV(11); err != nil { t.Fatal(err) }
@@ -3315,6 +3420,7 @@ func TestReceiverPropertySetters(t *testing.T) {
 	if hasAccClass {
 		b.WriteString(`
 func TestClassReceiverLifetime(t *testing.T) {
+	requireImage(t)
 	before, err := lib.SwiftaccxClassDeinitCount()
 	if err != nil { t.Fatal(err) }
 	v, err := lib.NewAccClass(7, 11)

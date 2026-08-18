@@ -126,6 +126,17 @@ func emitThrowCheck(b *bytes.Buffer, pkg string, bind Binding) {
 	b.WriteString("\t}\n")
 }
 
+// selfExpr is the word the call puts in the self register. It is the literal
+// zero for a top-level function, whose plan does not write the register at all,
+// and the metadata a static member's own accessor returned for one that does.
+// The plan decides whether the word is used; this decides what it is.
+func selfExpr(bind Binding) string {
+	if bind.SelfMetatype {
+		return "m0.R1"
+	}
+	return "0"
+}
+
 // emitFunc is the plan-driven binding for one top-level declaration.
 func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 	names := paramNames(len(bind.Params))
@@ -144,6 +155,12 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 			b.WriteString("// pointer per type parameter follows them in the hidden registers the\n")
 			b.WriteString("// plan names.\n//\n")
 		}
+		fmt.Fprintf(b, "// Symbol: %s\n", bind.Symbol)
+	} else if bind.SelfMetatype {
+		fmt.Fprintf(b, "// %s reads the static property %s.%s.\n//\n", bind.GoName, bind.SwiftReceiver, bind.SwiftName)
+		b.WriteString("// A static member takes no receiver value. Its self register carries\n")
+		b.WriteString("// the type's metadata, which the accessor called just above produces,\n")
+		b.WriteString("// and the metadata is placed whether or not the callee reads it.\n//\n")
 		fmt.Fprintf(b, "// Symbol: %s\n", bind.Symbol)
 	} else {
 		fmt.Fprintf(b, "// %s calls %s.%s.\n//\n// Symbol: %s\n", bind.GoName, g.Module, bind.SwiftName, bind.Symbol)
@@ -335,7 +352,7 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 		// in registers, so the result registers hold nothing to read.
 		fmt.Fprintf(b, "\tvar buf [%d]uintptr\n", bind.ResultShape.words)
 		b.WriteString("\tpinner.Pin(&buf)\n")
-		fmt.Fprintf(b, "\t_, err := %s.Execute(lib.%s, 0, uintptr(unsafe.Pointer(&buf)), args)\n", planVar(bind.GoName), symbolVar(bind.GoName))
+		fmt.Fprintf(b, "\t_, err := %s.Execute(lib.%s, %s, uintptr(unsafe.Pointer(&buf)), args)\n", planVar(bind.GoName), symbolVar(bind.GoName), selfExpr(bind))
 	} else {
 		hidden := ""
 		if len(bind.Hidden) > 0 {
@@ -347,7 +364,7 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 		if bind.Result == "" && !bind.Throws {
 			lhs = "_"
 		}
-		fmt.Fprintf(b, "\t%s, err := %s.Execute(lib.%s, 0, 0, args%s)\n", lhs, planVar(bind.GoName), symbolVar(bind.GoName), hidden)
+		fmt.Fprintf(b, "\t%s, err := %s.Execute(lib.%s, %s, 0, args%s)\n", lhs, planVar(bind.GoName), symbolVar(bind.GoName), selfExpr(bind), hidden)
 	}
 	b.WriteString("\tif err != nil {\n")
 	// swiftcall.Execute rejects a nil target and an out-of-range argument
@@ -1604,7 +1621,7 @@ func emitArrayBalance(b *bytes.Buffer, bound []Binding) {
 	b.WriteString("// thousand blocks of its own under that churn, measured on this machine, and\n")
 	b.WriteString("// the count has to be large enough that the zone's own growth is well under\n")
 	b.WriteString("// the allowance while a real leak is a hundred times over it.\n")
-	b.WriteString("func TestArrayOwnershipBalance(t *testing.T) {\n")
+	b.WriteString("func TestArrayOwnershipBalance(t *testing.T) {\n\trequireImage(t)\n")
 	b.WriteString("\tif testing.Short() {\n\t\tt.Skip(\"allocation loop\")\n\t}\n")
 	b.WriteString("\tswiftgen.Balance(t, 200000, func(n int) {\n")
 	b.WriteString("\t\tfor i := 0; i < n; i++ {\n")
@@ -1648,7 +1665,7 @@ func emitStringBalance(b *bytes.Buffer, bound []Binding) {
 	b.WriteString("// +0 guaranteed, so the storage the binding built for it is the binding's\n")
 	b.WriteString("// to release; a result is +1, so the reference Swift handed over is too.\n")
 	b.WriteString("// Dropping either one is invisible in every other test here.\n")
-	b.WriteString("func TestStringOwnershipBalance(t *testing.T) {\n")
+	b.WriteString("func TestStringOwnershipBalance(t *testing.T) {\n\trequireImage(t)\n")
 	b.WriteString("\tif testing.Short() {\n\t\tt.Skip(\"allocation loop\")\n\t}\n")
 	b.WriteString("\tswiftgen.Balance(t, 20000, func(n int) {\n")
 	b.WriteString("\t\tfor i := 0; i < n; i++ {\n")
@@ -1697,7 +1714,7 @@ func emitHashedBalance(b *bytes.Buffer, bound []Binding) {
 	b.WriteString("// parameter is +0 guaranteed, so the collection the binding built for it is\n")
 	b.WriteString("// the binding's to close. Dropping that close is invisible in every other\n")
 	b.WriteString("// test here.\n")
-	b.WriteString("func TestHashedOwnershipBalance(t *testing.T) {\n")
+	b.WriteString("func TestHashedOwnershipBalance(t *testing.T) {\n\trequireImage(t)\n")
 	b.WriteString("\tif testing.Short() {\n\t\tt.Skip(\"allocation loop\")\n\t}\n")
 	b.WriteString("\tswiftgen.Balance(t, 5000, func(n int) {\n")
 	b.WriteString("\t\tfor i := 0; i < n; i++ {\n")

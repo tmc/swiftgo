@@ -3,7 +3,7 @@
 // Usage:
 //
 //	swiftgo inspect <interface> <Module>
-//	swiftgo gen -macos <version> [-select path] [-substitutions path] [-swiftflags list] [-swiftenv list] <interface> <Module> <library> -o <dir>
+//	swiftgo gen -macos <version> [-arch arm64|arm64e] [-imports list] [-select path] [-substitutions path] [-swiftflags list] [-swiftenv list] [-swiftimports list] <interface> <Module> <library> -o <dir>
 //	swiftgo census -config path -o report.json
 //	swiftgo ledger write -conformance path -o ledger.json
 //	swiftgo ledger check -conformance path -ledger ledger.json
@@ -67,10 +67,31 @@ func run(args []string) error {
 // classify reads an interface file and assigns every declaration a verdict.
 // It returns the file's own header alongside them, because what the file says
 // about itself decides whether any of those verdicts may be generated against.
-func classify(path, module string) (*swiftinterface.File, error) {
+// imported names the interfaces of the modules this one extends but does not
+// declare, as "Module=path". A member of an extension of a foreign type is
+// refused without them: the symbol carries the extended type's nominal kind,
+// and only that type's own module states it.
+func classify(path, module string, imported []string) (*swiftinterface.File, error) {
 	f, err := swiftinterface.ParseModuleFile(path, module)
 	if err != nil {
 		return nil, fmt.Errorf("parse %s: %w", path, err)
+	}
+	if len(imported) > 0 {
+		nominals := make(map[string]swiftinterface.ImportedNominal)
+		for _, entry := range imported {
+			name, ifacePath, ok := strings.Cut(entry, "=")
+			if !ok {
+				return nil, fmt.Errorf("imports: %q is not Module=path", entry)
+			}
+			other, err := swiftinterface.ParseModuleFile(ifacePath, name)
+			if err != nil {
+				return nil, fmt.Errorf("parse %s: %w", ifacePath, err)
+			}
+			for k, v := range swiftinterface.Nominals(other.Decls, name) {
+				nominals[k] = v
+			}
+		}
+		swiftinterface.ResolveImportedExtensions(f.Decls, module, nominals)
 	}
 	for i := range f.Decls {
 		f.Decls[i].Module = module
@@ -83,7 +104,7 @@ func inspect(args []string) error {
 	if len(args) != 2 {
 		return fmt.Errorf("usage: swiftgo inspect <interface> <Module>")
 	}
-	f, err := classify(args[0], args[1])
+	f, err := classify(args[0], args[1], nil)
 	if err != nil {
 		return err
 	}
@@ -107,26 +128,40 @@ func gen(args []string) error {
 	selectionPath := fs.String("select", "", "JSON receiver selection manifest")
 	substitutionPath := fs.String("substitutions", "", "JSON list of generic substitutions to bind")
 	minimumMacOS := fs.String("macos", "", "minimum macOS version the generated package targets, as in 26.0")
+	arch := fs.String("arch", "arm64", "architecture the interface must name: arm64, or arm64e for a module that ships no arm64 slice")
+	importList := fs.String("imports", "", "comma-separated Module=path interfaces read for their public nominal kinds, for extensions of foreign types")
+	swiftImports := fs.String("swiftimports", "", "comma-separated modules the differential test imports, when the module name is not importable")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
 	rest := fs.Args()
 	if len(rest) != 5 || rest[3] != "-o" {
-		return fmt.Errorf("usage: swiftgo gen -macos <version> [-select path] [-substitutions path] [-swiftflags list] [-swiftenv list] <interface> <Module> <library> -o <dir>")
+		return fmt.Errorf("usage: swiftgo gen -macos <version> [-arch arm64|arm64e] [-imports list] [-select path] [-substitutions path] [-swiftflags list] [-swiftenv list] [-swiftimports list] <interface> <Module> <library> -o <dir>")
 	}
 	iface, module, library, outdir := rest[0], rest[1], rest[2], rest[4]
 	if *minimumMacOS == "" {
 		return fmt.Errorf("gen: -macos is required; a declaration's availability cannot be decided without a target")
 	}
 
-	f, err := classify(iface, module)
+	// arm64e is admitted only when it is asked for. swiftgo generates arm64
+	// code, and the Swift calling convention it implements is measured on
+	// arm64; what an arm64e interface adds is pointer authentication, which
+	// this project has not measured and cannot claim. A module shipping no
+	// arm64 slice at all -- CoreAI is one -- is unreachable without this
+	// flag, and giving it is the caller stating the call has been measured
+	// on that path rather than the generator assuming it.
+	require, err := swiftgen.RequirementsFor(module, *arch)
+	if err != nil {
+		return err
+	}
+	f, err := classify(iface, module, splitList(*importList))
 	if err != nil {
 		return err
 	}
 	// Refuse an interface swiftgo cannot generate against before opening the
 	// image: a header that names the wrong target says so on its own, and
 	// probing symbols first would report the second problem instead.
-	if err := f.Header.Validate(swiftgen.Requirements(module)); err != nil {
+	if err := f.Header.Validate(require); err != nil {
 		return fmt.Errorf("%s: %w", iface, err)
 	}
 	probe, err := swiftgen.ProbeImage(library)
@@ -144,6 +179,8 @@ func gen(args []string) error {
 		Probe:        probe,
 		SwiftFlags:   splitList(*swiftFlags),
 		SwiftEnv:     splitList(*swiftEnv),
+		SwiftImports: splitList(*swiftImports),
+		Require:      &require,
 	}
 	if *selectionPath != "" {
 		data, err := os.ReadFile(*selectionPath)
