@@ -56,6 +56,20 @@ func encodeIdentifier(name string) (string, error) {
 		return "SH", nil
 	case "Equatable":
 		return "SQ", nil
+	case "UnsafeRawBufferPointer":
+		// Measured against the compiler on the shipped framework:
+		// `swift demangle $s9CryptoKit6SHA256V6update13bufferPointerySW_tF`
+		// prints
+		// CryptoKit.SHA256.update(bufferPointer: Swift.UnsafeRawBufferPointer) -> (),
+		// and `swift demangle $sSW` prints Swift.UnsafeRawBufferPointer
+		// on its own. The abbreviation encodes the nominal kind, which
+		// is why this belongs here and not in stdlibNominals.
+		//
+		// The abbreviation says nothing about the CALL. The type is two
+		// words and the second is an END POINTER, not a count; see the
+		// K2 record. A caller that mangles this correctly and passes a
+		// count still faults.
+		return "SW", nil
 	}
 	if name == "" {
 		return "", fmt.Errorf("empty identifier")

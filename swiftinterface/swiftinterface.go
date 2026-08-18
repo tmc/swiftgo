@@ -613,6 +613,60 @@ type File struct {
 	Grammar   Grammar
 	Decls     []Decl
 	Protocols []Protocol
+	// Typealiases maps a fully qualified alias to the spelling it stands
+	// for: "CryptoKit.SHA256.Digest" to "CryptoKit.SHA256Digest". A
+	// typealias exports no entry point, so it is not a [Decl] and it does
+	// not enter any accounting; it is here because a member's signature may
+	// be printed in either spelling and only one of them mangles.
+	//
+	// The map holds one hop. [File.ResolveAlias] follows a chain.
+	Typealiases map[string]string
+}
+
+// ResolveAlias returns the spelling a type name stands for, following a chain
+// of typealiases, or the name unchanged when it names no alias.
+//
+// The walk is bounded: an interface cannot express a cycle, but this reads a
+// file rather than a compiler's answer, and a bound is cheaper than trusting
+// that.
+func (f *File) ResolveAlias(name string) string {
+	name = strings.TrimSpace(name)
+	for i := 0; i < 8; i++ {
+		next, ok := f.Typealiases[name]
+		if !ok {
+			return name
+		}
+		name = next
+	}
+	return name
+}
+
+// readTypealias reads the name and right-hand side of a typealias line, with
+// the "typealias " keyword already consumed.
+//
+// A generic alias is refused: "typealias Iterator = Array<UInt8>.Iterator" is
+// a spelling no mangler in this repository names, and an alias whose left side
+// takes parameters stands for a different type per substitution. Refusing both
+// leaves the alias unrecorded, which is what the parser did with every alias
+// before this and is the outcome that resolves nothing rather than the one
+// that resolves wrongly.
+func readTypealias(rest string) (name, rhs string, ok bool) {
+	eq := strings.Index(rest, "=")
+	if eq == -1 {
+		return "", "", false
+	}
+	name = strings.TrimSpace(rest[:eq])
+	rhs = strings.TrimSpace(rest[eq+1:])
+	if name == "" || rhs == "" {
+		return "", "", false
+	}
+	if strings.ContainsAny(name, "<>") || strings.ContainsAny(rhs, "<>()[]?&,") {
+		return "", "", false
+	}
+	if strings.Contains(rhs, " ") {
+		return "", "", false
+	}
+	return unquoteIdentifier(name), rhs, true
 }
 
 // Parse reads from r and parses .swiftinterface contents. It does not judge
@@ -633,6 +687,7 @@ func Parse(r io.Reader, module string) (*File, error) {
 	// is a field of the clause, which the whitespace tokens in
 	// currentAttributes cannot hold.
 	var currentODI []OriginallyDefinedIn
+	aliases := make(map[string]string)
 	var tr scopeTracker
 	// accessorOf is the index in decls of the property whose brace block is
 	// open, or -1. accessorDepth is the nesting depth inside that block: an
@@ -777,6 +832,36 @@ func Parse(r io.Reader, module string) (*File, error) {
 			}
 			currentAvailability = append(currentAvailability, readAvailability(line)...)
 			currentODI = append(currentODI, readOriginallyDefinedIn(line)...)
+			continue
+		}
+
+		// A typealias declares no entry point, so it is not a
+		// declaration and is not counted as one. What it does is give a
+		// type a second spelling, and a member's signature may be
+		// written in either. CryptoKit prints
+		// "func finalize() -> CryptoKit.SHA256.Digest" beside
+		// "typealias Digest = CryptoKit.SHA256Digest", and a mangler
+		// handed the first spelling names a symbol no image exports.
+		// The alias is recorded in a side table for exactly that
+		// resolution; nothing in the accounting moves, because before
+		// this the line named no keyword the scan reads and was
+		// dropped.
+		if at := keywordIndex(line, "typealias "); at != -1 && (firstBrace == -1 || at < firstBrace) {
+			if name, rhs, ok := readTypealias(line[at+len("typealias "):]); ok {
+				qualified := module + "." + name
+				if scope == ScopeType && scopeName != "" {
+					qualified = module + "." + scopeName + "." + name
+				}
+				// First spelling wins. An interface that prints
+				// one name twice under different availability
+				// prints the same right-hand side both times;
+				// overwriting would make the answer depend on
+				// scan order.
+				if _, seen := aliases[qualified]; !seen {
+					aliases[qualified] = rhs
+				}
+			}
+			currentAttributes, currentAvailability, currentODI = nil, nil, nil
 			continue
 		}
 
@@ -1169,7 +1254,7 @@ func Parse(r io.Reader, module string) (*File, error) {
 	for i := range protocols {
 		protocols[i].RequirementOrderWhy = requirementOrderWhy(&protocols[i])
 	}
-	return &File{Header: header, Grammar: gram, Decls: decls, Protocols: protocols}, nil
+	return &File{Header: header, Grammar: gram, Decls: decls, Protocols: protocols, Typealiases: aliases}, nil
 }
 
 // requirementOrderWhy names the shape whose printed body is not the protocol's
