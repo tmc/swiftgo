@@ -208,6 +208,8 @@ extension AIModel {
 
 extension AIModel {
 	public func contentsOf(url: String, options: Int) -> Int { options }
+	public static var deviceArchitectureName: String { "reproduction" }
+	public static var deviceLaneCount: Int { 7 }
 }
 `
 
@@ -299,6 +301,62 @@ func TestCoreAILoadFunctionAgainstCompiler(t *testing.T) {
 			}
 			if got != want {
 				t.Errorf("MangleFunc = %q\n           want %q (from the export table)", got, want)
+			}
+		})
+	}
+
+	// The static property getters, which are the F0 target's own shape and
+	// are the reason this reproduction is worth more than a fixture with an
+	// invented name: the first want below is, byte for byte, the symbol
+	// that resolves in the shipped CoreAIDelegates on macOS 27. A DEV host
+	// with no CoreAI on it can therefore hold the mangling to the
+	// compiler's own answer for the exact declaration the gate calls.
+	//
+	// Two of them, because a Swift.String and a Swift.Int must not share a
+	// suffix: SSvgZ and SivgZ differ in the type and agree in the vgZ, and
+	// asserting only one would let a type-shaped mistake pass.
+	byDecl := exportedByDecl(t, lib)
+	for _, tt := range []struct {
+		decl string
+		p    Property
+		want string
+	}{
+		{
+			decl: "static (extension in CoreAIDelegates):CoreAIRuntime.AIModel.deviceArchitectureName.getter : Swift.String",
+			p: Property{Module: "CoreAIDelegates", Nominal: "AIModel", NominalKind: Struct,
+				NominalModule: "CoreAIRuntime", Name: "deviceArchitectureName", Type: "Swift.String", Static: true},
+			want: "$s13CoreAIRuntime7AIModelV0A11AIDelegatesE22deviceArchitectureNameSSvgZ",
+		},
+		{
+			decl: "static (extension in CoreAIDelegates):CoreAIRuntime.AIModel.deviceLaneCount.getter : Swift.Int",
+			p: Property{Module: "CoreAIDelegates", Nominal: "AIModel", NominalKind: Struct,
+				NominalModule: "CoreAIRuntime", Name: "deviceLaneCount", Type: "Swift.Int", Static: true},
+			want: "$s13CoreAIRuntime7AIModelV0A11AIDelegatesE15deviceLaneCountSivgZ",
+		},
+	} {
+		t.Run(tt.decl, func(t *testing.T) {
+			want, ok := byDecl[tt.decl]
+			if !ok {
+				t.Fatalf("the reproduction exported no symbol for %s", tt.decl)
+			}
+			if want != tt.want {
+				t.Errorf("the compiler writes %q where the table says %q", want, tt.want)
+			}
+			got, err := MangleAccessor(tt.p, Get)
+			if err != nil {
+				t.Fatalf("MangleAccessor: %v", err)
+			}
+			if got != want {
+				t.Errorf("MangleAccessor = %q\n              want %q (from the export table)", got, want)
+			}
+			// The two components the extension-context rule and the
+			// static rule each contribute, named so that dropping
+			// either is a failure that says which one went.
+			if !strings.Contains(got, "0A11AIDelegatesE") {
+				t.Errorf("%q carries no extension-context component; the extension's module differs from the type's", got)
+			}
+			if !strings.HasSuffix(got, "Z") {
+				t.Errorf("%q does not end in Z; the declaration is static", got)
 			}
 		})
 	}

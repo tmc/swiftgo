@@ -1,9 +1,6 @@
 package swiftmangle
 
-import (
-	"fmt"
-	"strings"
-)
+import "fmt"
 
 // An Accessor is the kind of accessor a property symbol names. The letter is
 // the mangling's own, taken from the compiler's export table rather than from
@@ -34,21 +31,50 @@ func (a Accessor) valid() bool {
 // A Property is a property declaration whose accessor symbols are to be
 // mangled. It describes only the shapes swiftinterface classifies as direct:
 // the property's type must be one EncodeType accepts, and the property must not
-// be static, generic or subscripted.
+// be generic or subscripted.
 //
 // The zero value mangles nothing. Module, Name and Type are required.
 type Property struct {
-	// Module is the Swift module the declaration lives in.
+	// Module is the Swift module the declaration mangles in.
 	Module string
-	// Nominal, when set, is the type whose body the property sits in, and
+	// Nominal, when set, is the type the property is a member of, and
 	// NominalKind is that type's kind. A module-level variable leaves both
-	// empty.
+	// empty. Whether the member is written in the type's own body or in an
+	// extension is not recorded, because for a type of the same module the
+	// two mangle alike; NominalModule is what decides the difference.
 	Nominal     string
 	NominalKind Nominal
+	// NominalModule is the module Nominal is declared in. The zero value
+	// means Module, which is the ordinary case: a property of a type of
+	// the module the declaration mangles in.
+	//
+	// It differs from Module when the property is written in an extension
+	// whose mangling module is not the extended type's -- an extension of
+	// another module's type, or one @_originallyDefinedIn moves elsewhere.
+	// The symbol then carries an extension-context component naming
+	// Module, after the type. It is the same rule and the same field
+	// [Func.NominalModule] is; see [symbol.appendReceiver] for the four
+	// measured shapes.
+	NominalModule string
 	// Name is the property's name.
 	Name string
 	// Type is the property's type, spelled as the interface spells it.
 	Type string
+	// Static marks a static or class property, whose accessor symbol ends
+	// in Z. The letter is the compiler's, read off an export table rather
+	// than off a demangler: TestCoreAILoadFunctionAgainstCompiler builds a
+	// two-module fixture and reads
+	// $s13CoreAIRuntime7AIModelV0A11AIDelegatesE22deviceArchitectureNameSSvgZ
+	// out of nm -gU, where the same declaration written as an instance
+	// property ends in vg. That symbol is also, byte for byte, the one in
+	// the shipped CoreAIDelegates on macOS 27; the same symbol without the
+	// Z resolves to nothing there.
+	//
+	// It says nothing about how the call is made. A static member's self
+	// register carries type metadata rather than a receiver, and which of
+	// the two a caller must supply is a property of the declaration that
+	// this package does not decide.
+	Static bool
 }
 
 // MangleAccessor returns the mangled symbol for one of a property's accessors.
@@ -70,7 +96,11 @@ func MangleAccessor(p Property, a Accessor) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return base + "v" + string(a), nil
+	sym := base + "v" + string(a)
+	if p.Static {
+		sym += "Z"
+	}
+	return sym, nil
 }
 
 // MangleAccessorThunk returns the mangled dispatch thunk for one of a
@@ -98,47 +128,54 @@ func manglePropertyBase(p Property) (string, error) {
 	if p.Name == "" {
 		return "", fmt.Errorf("mangle accessor %s: no name", p.Module)
 	}
-	var b strings.Builder
-	b.WriteString("$s")
-
-	ctx, err := encodePropertyContext(p)
-	if err != nil {
+	// One symbol builder for the whole name, rather than three independently
+	// encoded pieces concatenated. The word and substitution tables are
+	// position-dependent, so a context and a type encoded apart from each
+	// other cannot back-reference across the boundary between them; the
+	// extension-context component the cross-module case needs is written by
+	// the same appendReceiver a function's is.
+	s := newSymbol(nil)
+	if err := appendPropertyContext(s, p); err != nil {
 		return "", err
 	}
-	b.WriteString(ctx)
-
-	name, err := encodeIdentifier(p.Name)
-	if err != nil {
+	if err := s.appendIdentifier(p.Name); err != nil {
 		return "", fmt.Errorf("mangle accessor %s.%s: name: %w", p.Module, p.Name, err)
 	}
-	b.WriteString(name)
-
 	// A property's symbol carries its type where a function's carries a
 	// signature: there are no labels, no argument tuple and no trailing F.
-	typ, err := EncodeType(p.Type)
-	if err != nil {
+	if err := s.appendTypeSpelling(p.Type); err != nil {
 		return "", fmt.Errorf("mangle accessor %s.%s: type: %w", p.Module, p.Name, err)
 	}
-	b.WriteString(typ)
-	return b.String(), nil
+	return s.build(), nil
 }
 
-// encodePropertyContext encodes the module, and the enclosing nominal type when
+// appendPropertyContext writes the module, and the enclosing nominal type when
 // there is one.
-func encodePropertyContext(p Property) (string, error) {
+func appendPropertyContext(s *symbol, p Property) error {
 	if p.Nominal == "" {
 		if p.NominalKind != "" {
-			return "", fmt.Errorf("mangle accessor %s.%s: nominal kind %q with no nominal type",
+			return fmt.Errorf("mangle accessor %s.%s: nominal kind %q with no nominal type",
 				p.Module, p.Name, string(p.NominalKind))
 		}
-		if p.Module == "Swift" {
-			return "s", nil
+		if p.NominalModule != "" {
+			return fmt.Errorf("mangle accessor %s.%s: nominal module %q with no nominal type",
+				p.Module, p.Name, p.NominalModule)
 		}
-		return encodeIdentifier(p.Module)
+		if err := s.appendModule(p.Module); err != nil {
+			return fmt.Errorf("mangle accessor %s.%s: %w", p.Module, p.Name, err)
+		}
+		return nil
 	}
 	if !p.NominalKind.valid() {
-		return "", fmt.Errorf("mangle accessor %s.%s: invalid nominal kind %q",
+		return fmt.Errorf("mangle accessor %s.%s: invalid nominal kind %q",
 			p.Module, p.Name, string(p.NominalKind))
 	}
-	return encodeNominal(p.Module, p.Nominal, p.NominalKind)
+	nominalModule := p.NominalModule
+	if nominalModule == "" {
+		nominalModule = p.Module
+	}
+	if err := s.appendReceiver(nominalModule, p.Nominal, p.NominalKind, p.Module); err != nil {
+		return fmt.Errorf("mangle accessor %s.%s: receiver: %w", p.Module, p.Name, err)
+	}
+	return nil
 }
