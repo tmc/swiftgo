@@ -5,6 +5,9 @@
 	"minimum_macos": "26.0",
 	"interface": "/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/CryptoKit.framework/Versions/A/Modules/CryptoKit.swiftmodule/arm64e-apple-macos.swiftinterface",
 	"library": "/System/Library/Frameworks/CryptoKit.framework/CryptoKit",
+	"valuechains": [
+		"SHA256"
+	],
 	"compatibility": {
 		"generator": "swiftgen",
 		"target": "arm64e-apple-macos26.5",
@@ -13,21 +16,21 @@
 		"library_evolution": true,
 		"interface_sha256": "aa317d8eec67bcc2963b89c28e2af4fc8682904be8c86e91c143075bd5ecb447",
 		"declarations": 522,
-		"accepted": 19,
-		"refused": 503
+		"accepted": 22,
+		"refused": 500
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "093cd83c0193473f310ce3700f0f4e0405170b7e343a189af266b6506f739620"
+			"sha256": "e9b01399fb0a4c724ef3630674050a53be51917ef009a4936a146199e8d756f1"
 		},
 		{
 			"name": "cryptokit.go",
-			"sha256": "12039db44082e589d0cabe0e95d1900fbe950e4d5f4dbb72952ccd3feb4dc16a"
+			"sha256": "72f12b254e5b61a4b7f6de403782581c4d6c22f230cbfc2cbe0cbffa8146aebc"
 		},
 		{
 			"name": "cryptokit_verify_test.go",
-			"sha256": "f42c27cc1f41a37045a70c52008b3e36e3b99e3c2f40c93f333933cb46c6d38f"
+			"sha256": "29dc0dc7e5d14c3e78c4b2f504317f632dd8257b0daa0da90dfe63f0fe6c8045"
 		}
 	],
 	"routes": [
@@ -54,6 +57,17 @@
 				"$s9CryptoKit8SHA3_384V9byteCountSivgZ",
 				"$s9CryptoKit8SHA3_512V14blockByteCountSivgZ",
 				"$s9CryptoKit8SHA3_512V9byteCountSivgZ"
+			]
+		},
+		{
+			"capability": "receiver",
+			"runtime": "github.com/tmc/swiftgo/swiftruntime",
+			"symbols": [
+				"$s9CryptoKit12SHA256DigestVMa",
+				"$s9CryptoKit6SHA256V6update13bufferPointerySW_tF",
+				"$s9CryptoKit6SHA256V8finalizeAA0C6DigestVyF",
+				"$s9CryptoKit6SHA256VACycfC",
+				"$s9CryptoKit6SHA256VMa"
 			]
 		}
 	]

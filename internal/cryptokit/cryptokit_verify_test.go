@@ -12,6 +12,7 @@ import (
 
 	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftgen"
+	"github.com/tmc/swiftgo/swiftruntime"
 )
 
 // TestDifferential runs every binding in this package and the same
@@ -277,15 +278,17 @@ func swiftVerifySecureEnclaveIsAvailable() string {
 // TestMain rather than at import, which is the whole of the contract
 // TestImportOpensNothing measures.
 var (
-	lib              *Handle
-	imageErr         error
-	importImageOpens int64
+	lib                *Handle
+	imageErr           error
+	importImageOpens   int64
+	importRuntimeOpens int64
 )
 
 func TestMain(m *testing.M) {
 	// Read before opening anything: TestMain runs after every package
 	// init, so a non-zero count here is init-time loading.
 	importImageOpens = swiftcall.OpenCount()
+	importRuntimeOpens = swiftruntime.OpenCount()
 	var err error
 	lib, err = Open(libraryPath)
 	if err != nil {
@@ -321,6 +324,9 @@ func TestImportOpensNothing(t *testing.T) {
 	requireImage(t)
 	if importImageOpens != 0 {
 		t.Errorf("importing this package opened %d images, want 0", importImageOpens)
+	}
+	if importRuntimeOpens != 0 {
+		t.Errorf("importing this package opened the Swift runtime %d times, want 0", importRuntimeOpens)
 	}
 }
 
@@ -392,6 +398,9 @@ func TestCallAfterClose(t *testing.T) {
 	if _, err := h.SHA3_256BlockByteCount(); !errors.Is(err, swiftcall.ErrClosed) {
 		t.Fatalf("call after Close = %v, want swiftcall.ErrClosed", err)
 	}
+	if _, err := h.NewSHA256(); !errors.Is(err, swiftcall.ErrClosed) {
+		t.Fatalf("new value after Close = %v, want swiftcall.ErrClosed", err)
+	}
 }
 
 // TestDoubleClose requires the second Close to report nothing: the rule
@@ -407,5 +416,31 @@ func TestDoubleClose(t *testing.T) {
 	}
 	if err := h.Close(); err != nil {
 		t.Fatalf("second Close = %v, want nil", err)
+	}
+}
+
+// TestValueOutlivesItsHandle requires a borrowed value to stop working
+// when the handle that owns it is closed: the value's generation no
+// longer matches its handle's.
+func TestValueOutlivesItsHandle(t *testing.T) {
+	requireImage(t)
+	h, err := Open(libraryPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	v, err := h.NewSHA256()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		if err := v.Close(); err != nil {
+			t.Error(err)
+		}
+	}()
+	if err := h.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := v.Finalize(); !errors.Is(err, swiftcall.ErrClosed) {
+		t.Fatalf("value read after its handle closed = %v, want swiftcall.ErrClosed", err)
 	}
 }

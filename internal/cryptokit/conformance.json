@@ -35,6 +35,18 @@
       "identity": "CryptoKit.SHA256.byteCount.getter"
     },
     {
+      "index": 100,
+      "identity": "CryptoKit.SHA256.init()"
+    },
+    {
+      "index": 101,
+      "identity": "CryptoKit.SHA256.update:bufferPointer=Swift.UnsafeRawBufferPointer#false"
+    },
+    {
+      "index": 102,
+      "identity": "CryptoKit.SHA256.finalize-\u003eCryptoKit.SHA256.Digest"
+    },
+    {
       "index": 104,
       "identity": "CryptoKit.SHA384.blockByteCount.getter"
     },
@@ -631,24 +643,6 @@
       "identity": "CryptoKit..SHA256",
       "name": "SHA256",
       "reason": "not a function; only functions are bound"
-    },
-    {
-      "index": 100,
-      "identity": "CryptoKit.SHA256.init()",
-      "name": "(unnamed init)",
-      "reason": "receiver parent has inheritance or conformance"
-    },
-    {
-      "index": 101,
-      "identity": "CryptoKit.SHA256.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
-      "name": "update",
-      "reason": "receiver parent has inheritance or conformance"
-    },
-    {
-      "index": 102,
-      "identity": "CryptoKit.SHA256.finalize-\u003eCryptoKit.SHA256.Digest",
-      "name": "finalize",
-      "reason": "receiver parent has inheritance or conformance"
     },
     {
       "index": 103,

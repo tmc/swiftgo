@@ -404,7 +404,7 @@ func TestK1GeneratedFilesMatchTheirManifest(t *testing.T) {
 // widening nobody could point at afterwards.
 const (
 	k1Declarations    = 522
-	k1Accepted        = 19
+	k1Accepted        = 22
 	k1InterfaceSHA256 = "aa317d8eec67bcc2963b89c28e2af4fc8682904be8c86e91c143075bd5ecb447"
 )
 
@@ -416,9 +416,15 @@ const (
 // refused but WHY, in the generator's own words. A change to any one of these
 // is a change to what swiftgo cannot yet reach, and it must be stated rather
 // than absorbed.
+//
+// "receiver parent has inheritance or conformance" was 25 before K2. The three
+// SHA256 members the value-chain admission binds came out of that bucket and
+// nothing else moved: SHA384, SHA512 and the three SHA3 hash functions declare
+// the same shape and are still refused here, because the admission is by name
+// and the list has one entry.
 var k1TopRefusals = map[string]int{
 	"not a function; only functions are bound":                                                                         248,
-	"receiver parent has inheritance or conformance":                                                                   25,
+	"receiver parent has inheritance or conformance":                                                                   22,
 	"generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired":               24,
 	"unsupported-shape: member of extension CryptoKit.HPKE; nested extension":                                          16,
 	"generic receiver parent":                                                                                          15,
@@ -447,6 +453,12 @@ var k1AcceptedIdentities = []string{
 	"CryptoKit.SHA3_512.byteCount.getter",
 	"CryptoKit.SHA256.blockByteCount.getter",
 	"CryptoKit.SHA256.byteCount.getter",
+	// K2, the value chain: constructed, mutated in place, answering a
+	// value. The order is the interface's own, which is why these three
+	// sit between SHA256's static getters and SHA384's.
+	"CryptoKit.SHA256.init()",
+	"CryptoKit.SHA256.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
+	"CryptoKit.SHA256.finalize->CryptoKit.SHA256.Digest",
 	"CryptoKit.SHA384.blockByteCount.getter",
 	"CryptoKit.SHA384.byteCount.getter",
 	"CryptoKit.SHA512.blockByteCount.getter",
