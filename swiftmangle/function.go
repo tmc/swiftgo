@@ -80,6 +80,33 @@ type Func struct {
 	// carries the frame size the caller must allocate. See
 	// [AsyncFunctionPointer].
 	Async bool
+	// Static marks a static or class method, whose symbol ends in Z after
+	// the F.
+	//
+	// It is a different insertion from [Property.Static], which closes an
+	// accessor: the getter of a static property ends vgZ, where the method
+	// ends FZ. The two cannot share a code path and neither position is
+	// derivable from the other.
+	//
+	// Measured against the compiler on a two-module fixture built for this
+	// slice, in specialize's exact shape -- a static async throws method
+	// declared in an extension of another module's struct:
+	// nm -gU gives
+	// $s3pia8PiaModelV3pibE4spec10contentsOf7options5cache0I6PolicyACSi_SiAA0B5CacheCSitYaKFZ,
+	// with the Z after the F and before the Tu of the async function
+	// pointer. Without this field the same declaration mangled here
+	// produced the Z-less symbol WITH A NIL ERROR, and swift-demangle
+	// reads that as a well-formed INSTANCE method that does not exist,
+	// while dlsym of it returns nothing. That is the same silent-wrong-
+	// symbol hazard [Func.Async] records for the missing Ya.
+	//
+	// It says nothing about how the call is made. Measured separately:
+	// a static member of a struct or enum is called with NO metatype and no
+	// self register at all, one of a class takes its metatype in x20, and
+	// one of a generic type takes it in a trailing ordinary argument
+	// register. Which of those a caller must supply is a property of the
+	// declaration that this package does not decide.
+	Static bool
 	// Params are the parameter types in declaration order, spelled as the
 	// interface spells them: "Swift.Int", "Foo.Bar", "Int".
 	Params []string
@@ -222,6 +249,16 @@ func MangleFunc(f Func) (string, error) {
 			f.Module, f.Name, len(f.Requirements))
 	}
 	s.raw("F")
+	if f.Static {
+		if f.Nominal == "" {
+			return "", fmt.Errorf("mangle func %s.%s: static with no nominal type; a top-level function has no static form",
+				f.Module, f.Name)
+		}
+		// Z closes the declaration, after the F. See [Func.Static] for
+		// the compiler symbol this is read off and for why the
+		// accessor's Z is a different insertion.
+		s.raw("Z")
+	}
 	return s.build(), nil
 }
 
