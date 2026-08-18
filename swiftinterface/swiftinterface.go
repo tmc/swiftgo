@@ -239,7 +239,16 @@ type Decl struct {
 	ExtensionNested              bool
 	ExtensionResolved            bool
 	ExtensionResolutionWhy       string
-	Attributes                   []string
+	// ExtensionNominalKind is the kind of the extended type, written by
+	// whichever resolver resolved the provenance. It is empty until one
+	// does, and it is empty for an unresolved extension: the kind is the
+	// letter the symbol carries after the type name, so a guessed one names
+	// a declaration that does not exist. The resolver reads it from the
+	// declaration of the type -- in these decls for a type of this module,
+	// and from [Nominals] of the declaring module's own interface for a
+	// type of another.
+	ExtensionNominalKind DeclKind
+	Attributes           []string
 	// Availability is every @available clause on the declaration, parsed.
 	// Attributes holds the same clauses as whitespace-separated tokens,
 	// which is enough to notice an attribute and not enough to read one:
@@ -750,7 +759,19 @@ func Parse(r io.Reader, module string) (*File, error) {
 			d.ExtensionConformance = ext.extConformance
 			d.ExtensionWhere = ext.extWhere
 			d.ExtensionGeneric = ext.extGeneric
-			d.ExtensionNested = len(tr.stack) > 1
+			// The nesting is the one the declaration stands in, read
+			// before this line was consumed -- the same point and the
+			// same reason the scope above it is read at. Measuring it
+			// from the stack as it is now counts a brace this very
+			// line opened, and a property is the shape that opens one:
+			// "public var v: Int {" pushed its own accessor block, so
+			// every property of every extension read as nested and was
+			// refused for a property of the parser rather than one of
+			// the declaration. Measured under controlled variation --
+			// one same-module extension holding a "{ get }" property
+			// and a block-free func -- the property reported nested and
+			// the func did not.
+			d.ExtensionNested = depth > 1
 			d.ExtensionRequirements = ext.extRequirements
 			d.ExtensionOriginallyDefinedIn = ext.originallyDefinedIn
 			d.ExtensionManglingModule = module
@@ -1162,6 +1183,131 @@ func ResolveExtensionProvenance(decls []Decl, module string) {
 		}
 		d.ExtensionResolved = true
 		d.ExtensionResolutionWhy = ""
+		d.ExtensionNominalKind = matches[0].kind
+	}
+}
+
+// An ImportedNominal is what one module's interface says about one of its own
+// top-level types, for the benefit of another module that extends it.
+//
+// It exists so that a fact about a foreign type is read rather than assumed.
+// The extension-context mangling needs the extended type's kind -- the letter
+// after its name, V for a struct and C for a class -- and the extending
+// module's interface never states it. Guessing it produces a well-formed
+// symbol naming a declaration that does not exist.
+type ImportedNominal struct {
+	Kind    DeclKind
+	Public  bool
+	Final   bool
+	Generic bool
+}
+
+// Nominals is what decls say about module's own public top-level types, keyed
+// by the qualified spelling an extension header writes: "CoreAIRuntime.AIModel".
+//
+// It is the input [ResolveImportedExtensions] takes for the modules an
+// interface extends but does not declare.
+func Nominals(decls []Decl, module string) map[string]ImportedNominal {
+	out := make(map[string]ImportedNominal)
+	for i := range decls {
+		d := &decls[i]
+		if d.Scope != ScopeTopLevel {
+			continue
+		}
+		switch d.Kind {
+		case KindStruct, KindClass, KindEnum:
+		default:
+			continue
+		}
+		// The key is the base name. An extension header writes the type
+		// without its parameter list -- "extension Other::Generic" --
+		// while the declaration writes "Generic<T>", so keying on the
+		// declaration's spelling would report every generic type as
+		// absent rather than as generic, which is the wrong refusal.
+		name := d.Name
+		if i := strings.Index(name, "<"); i >= 0 {
+			name = name[:i]
+		}
+		key := module + "." + name
+		if _, dup := out[key]; dup {
+			// Two top-level declarations of one name: which one an
+			// extension names is not decidable from here, so the
+			// answer is withheld rather than picked. A key present
+			// with a zero kind resolves nothing below.
+			out[key] = ImportedNominal{}
+			continue
+		}
+		out[key] = ImportedNominal{
+			Kind:    d.Kind,
+			Public:  d.IsPublic,
+			Final:   d.IsFinal,
+			Generic: len(d.GenericParams) > 0,
+		}
+	}
+	return out
+}
+
+// ResolveImportedExtensions resolves the extension members
+// [ResolveExtensionProvenance] declined because the extended type belongs to
+// another module, using what that module's own interface says about the type.
+//
+// It is a separate pass, and separate on purpose: with no imported facts a
+// caller gets exactly the answers it got before, and every member it does
+// resolve rests on a type declaration that was read out of a file rather than
+// inferred from the extension header. imported is keyed as [Nominals] keys it.
+//
+// The member is left refused, with the reason ResolveExtensionProvenance
+// already wrote, whenever the extended type is absent from imported, is not
+// public, is a non-final class, is generic, or is a kind whose members'
+// mangling this has not measured.
+func ResolveImportedExtensions(decls []Decl, module string, imported map[string]ImportedNominal) {
+	for i := range decls {
+		d := &decls[i]
+		if d.Scope != ScopeExtension || d.ExtensionResolved {
+			continue
+		}
+		if d.ExtensionModule == "" || d.ExtensionModule == module || !d.ExtensionQualified || d.ExtensionNested {
+			continue
+		}
+		// The three header facts ResolveExtensionProvenance checks after
+		// the module comparison are checked again here rather than
+		// assumed away: a foreign extension reports the module first, so
+		// reaching this says nothing about the other three.
+		switch {
+		case d.ExtensionConformance:
+			d.ExtensionResolutionWhy = "extension has conformance"
+			continue
+		case d.ExtensionWhere:
+			d.ExtensionResolutionWhy = "extension has where clause"
+			continue
+		case d.ExtensionGeneric:
+			d.ExtensionResolutionWhy = "extension target is generic"
+			continue
+		}
+		n, ok := imported[d.ExtensionModule+"."+d.ExtensionNominal]
+		if !ok {
+			d.ExtensionResolutionWhy = "extension target " + d.ExtensionModule + "." + d.ExtensionNominal +
+				" is a foreign type whose own module's interface was not read"
+			continue
+		}
+		switch {
+		case !n.Public:
+			d.ExtensionResolutionWhy = "extension target is not public"
+			continue
+		case n.Generic:
+			d.ExtensionResolutionWhy = "extension target is generic"
+			continue
+		case n.Kind == KindClass && !n.Final:
+			d.ExtensionResolutionWhy = "extension target is not a final class"
+			continue
+		case n.Kind != KindStruct && n.Kind != KindClass:
+			d.ExtensionResolutionWhy = "extension target is a " + string(n.Kind) +
+				"; only a struct's and a final class's extension context is measured"
+			continue
+		}
+		d.ExtensionResolved = true
+		d.ExtensionResolutionWhy = ""
+		d.ExtensionNominalKind = n.Kind
 	}
 }
 
@@ -1711,6 +1857,66 @@ func headerName(rest string) string {
 	return strings.ReplaceAll(rest, "::", ".")
 }
 
+// staticGetterRefusal says why a static property is not the one static shape
+// that is measured, or returns an empty reason when it is.
+//
+// The measured shape is the getter of a get-only static property of a
+// non-generic struct. What makes it callable is not that "static works": it is
+// that for this shape the self register is dead, established by controlled
+// variation rather than read off a disassembly. The fixture's struct static
+// members were called from Go with self in {the correct metatype, 0, another
+// type's metatype, 0xdeadbeef} and every one of them returned the same answer
+// in all four runs, while the same experiment on a class var selected the
+// override from x20 alone (52 against 53) and handing that thunk a struct's
+// metatype faulted at PC=0x8. So the register is a class mechanism, and the
+// three neighbours of this shape each keep their refusal for a reason of their
+// own:
+//
+//   - A class or an enum is not a struct. A class var dispatches through a
+//     thunk that loads a vtable word out of the register.
+//   - A generic type's metadata is not in the self register at all; measured,
+//     it arrives in x0 as an ordinary hidden argument.
+//   - A settable or stored property exports a setter and a modify coroutine
+//     beside the getter, and nothing here calls either.
+func staticGetterRefusal(d *Decl) (Verdict, string) {
+	kind, label := DeclKind(""), ""
+	switch d.Scope {
+	case ScopeType:
+		kind, label = d.ParentKind, scopeLabel(d.ScopeName)
+		if d.ParentGeneric {
+			return VerdictMetatypeSelf, "static property of generic type " + label +
+				"; a generic type's metadata is a hidden argument rather than the self register, and it is not supplied"
+		}
+	case ScopeExtension:
+		// Reaching here means the provenance resolved, which is what
+		// read the kind off the extended type's own declaration.
+		kind, label = d.ExtensionNominalKind, scopeLabel(d.ScopeName)
+	default:
+		return VerdictUnmeasured, "unmeasured: static property at " + string(d.Scope) +
+			" scope; only a member of a struct is measured"
+	}
+	if kind != KindStruct {
+		which := string(kind)
+		if which == "" {
+			which = "type of unread kind"
+		}
+		return VerdictMetatypeSelf, "static property of " + which + " " + label +
+			"; the self register is measured for a non-generic struct, where it is dead, and a class var selects its override out of that register"
+	}
+	if len(d.Results) != 1 {
+		return VerdictUnmeasured, "unmeasured: static property with no readable type"
+	}
+	if len(d.Accessors) != 1 || d.Accessors[0] != "get" {
+		got := "no accessor block"
+		if len(d.Accessors) > 0 {
+			got = strings.Join(d.Accessors, " ")
+		}
+		return VerdictUnmeasured, "unmeasured: static property with accessors " + got +
+			"; only the getter of a get-only static property is called"
+	}
+	return "", ""
+}
+
 func Classify(d *Decl, handle uintptr) {
 	// A function's symbol is mangled from its name, so a func Parse
 	// recorded without one names nothing to look up. Reporting it as a
@@ -1955,10 +2161,22 @@ func Classify(d *Decl, handle uintptr) {
 	// honest reason is about this tooling, not about the format: nothing
 	// mangles an accessor symbol and nothing calls one. See Property
 	// accessors, sections 1 and 2.
+	// staticGetter records that the declaration is the one property shape
+	// that is measured end to end, so that the blanket property refusal
+	// above and the blanket static refusal below both step aside for it and
+	// for nothing else.
+	staticGetter := false
 	if d.Kind == KindVar {
-		d.Verdict = VerdictUnmeasured
-		d.Reason = "unmeasured: property; no accessor symbol is mangled or called"
-		return
+		if !d.IsStatic {
+			d.Verdict = VerdictUnmeasured
+			d.Reason = "unmeasured: property; no accessor symbol is mangled or called"
+			return
+		}
+		if v, why := staticGetterRefusal(d); why != "" {
+			d.Verdict, d.Reason = v, why
+			return
+		}
+		staticGetter = true
 	}
 
 	// A subscript. Its coroutine form has already been answered above, by
@@ -2035,11 +2253,21 @@ func Classify(d *Decl, handle uintptr) {
 		d.Reason = "mutating method; self is inout and its storage is unmeasured"
 		return
 	}
-	if d.IsStatic {
+	if d.IsStatic && !staticGetter {
 		// The self register carries type metadata rather than a
 		// receiver. Obtaining it means calling the type's metadata
 		// accessor, which swiftmangle can name but no measurement has
 		// called for this purpose.
+		//
+		// The exception this does not cover is the getter of a static
+		// property of a non-generic struct, which staticGetterRefusal
+		// admits above and which is measured: there the self register
+		// is provably dead. A static METHOD keeps this refusal, because
+		// what was measured is one shape and not a category -- the
+		// fixture's static methods were called with four different self
+		// words and returned the same answer, but a method's own
+		// arguments and its call site are not the getter's and nothing
+		// generated calls one.
 		d.Verdict = VerdictMetatypeSelf
 		d.Reason = "static method; self is type metadata, which is not obtained"
 		return
