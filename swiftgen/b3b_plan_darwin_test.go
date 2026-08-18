@@ -106,15 +106,15 @@ func TestB3bStringRefusals(t *testing.T) {
 	tests := []struct{ identity, want string }{
 		{
 			"swiftfixture..b3bxTakeSubstring:=Swift.Substring#false->Swift.Int",
-			"unmeasured: unmeasured: String parameter",
+			"unmeasured: String parameter",
 		},
 		{
 			"swiftfixture..b3bxTakeStaticString:=Swift.StaticString#false->Swift.Int",
-			"unmeasured: unmeasured: String parameter",
+			"unmeasured: String parameter",
 		},
 		{
 			"swiftfixture..b3bxTakeOptionalString:=Swift.String?#false->Swift.Int",
-			"unmeasured: unmeasured: String parameter",
+			"unmeasured: String parameter",
 		},
 		// g1mxCountPairs stood here as a Dictionary of Strings B3b did
 		// not admit. B3d measured that collection and admits it, so the

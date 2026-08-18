@@ -132,11 +132,11 @@ func TestB3dHashedRefusals(t *testing.T) {
 		},
 		{
 			"swiftfixture..b3dxTakeNestedPairs:=[Swift.String : [Swift.String : Swift.Int]]#false->Swift.Int",
-			"unmeasured: unmeasured: String parameter",
+			"unmeasured: String parameter",
 		},
 		{
 			"swiftfixture..b3dxTakeOptionalPairs:=[Swift.String : Swift.Int]?#false->Swift.Int",
-			"unmeasured: unmeasured: String parameter",
+			"unmeasured: String parameter",
 		},
 		{
 			"swiftfixture..b3dxEchoPairs:=[Swift.String : Swift.Int]#false->[Swift.String : Swift.Int]",

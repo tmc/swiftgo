@@ -32,6 +32,7 @@ const (
 	shapeEscaping                     // an @escaping closure: the same two words, over a reference-counted context
 	shapeExistential                  // any P: one integer word addressing a 40-byte container, +0 in and +1 out
 	shapeOpaque                       // some P: an indirect result written into a buffer the underlying type's VWT sizes
+	shapeClassRef                     // a reference to a class instance: one integer word, +1 out
 )
 
 // structField is one stored property of a struct value, with the byte layout
@@ -1011,6 +1012,9 @@ func planResultShape(s shape) swiftcall.ResultSpec {
 		return swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: s.words}
 	case s.kind == shapeArray:
 		// One word, the buffer the Array addresses, returned at +1.
+		return swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 1}
+	case s.kind == shapeClassRef:
+		// One word, the instance address, returned at +1.
 		return swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 1}
 	case s.kind == shapeString:
 		// x0 holds the count-and-flags word and x1 the object word,

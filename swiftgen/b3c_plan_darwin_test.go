@@ -149,19 +149,19 @@ func TestB3cArrayRefusals(t *testing.T) {
 	tests := []struct{ identity, want string }{
 		{
 			"swiftfixture..b3cxJoinLengths:=[Swift.String]#false->Swift.Int",
-			"unmeasured: unmeasured: Array of String parameter",
+			"unmeasured: Array of String parameter",
 		},
 		{
 			"swiftfixture..b3cxSumNested:=[[Swift.Int]]#false->Swift.Int",
-			"unmeasured: unmeasured: Array of Array parameter",
+			"unmeasured: Array of Array parameter",
 		},
 		{
 			"swiftfixture..b3cxSumResilient:=[swiftfixture.ResilientPoint]#false->Swift.Int",
-			"unmeasured: unmeasured: array of the nominal swiftfixture.ResilientPoint: its element stride is not part of its ABI",
+			"unmeasured: array of the nominal swiftfixture.ResilientPoint: its element stride is not part of its ABI",
 		},
 		{
 			"swiftfixture..swiftarrayxEchoTrackers:=[swiftfixture.SwiftarrayxTracker]#false->[swiftfixture.SwiftarrayxTracker]",
-			"unmeasured: unmeasured: array of the nominal swiftfixture.SwiftarrayxTracker: its element stride is not part of its ABI",
+			"unmeasured: array of the nominal swiftfixture.SwiftarrayxTracker: its element stride is not part of its ABI",
 		},
 		{
 			// A frozen struct element is refused for the same
@@ -172,7 +172,7 @@ func TestB3cArrayRefusals(t *testing.T) {
 			// generator's metadata to reach the classifier, which
 			// is a later slice.
 			"swiftfixture..g1mxArrayOfPairs:=[swiftfixture.AccF2]#false->Swift.Int",
-			"unmeasured: unmeasured: array of the nominal swiftfixture.AccF2: its element stride is not part of its ABI",
+			"unmeasured: array of the nominal swiftfixture.AccF2: its element stride is not part of its ABI",
 		},
 	}
 	// A Dictionary shares the bracket sugar and is not an Array. B3d

@@ -5,113 +5,113 @@
       "anchors": [
         {
           "interface_line": 445,
-          "needle": "public init\u003cD\u003e(data: D) where D : Foundation::ContiguousBytes",
           "kind": "gap-parser",
+          "needle": "public init\u003cD\u003e(data: D) where D : Foundation::ContiguousBytes",
           "note": "SymmetricKey.init\u003cD\u003e(data:) is printed as a generic initializer; the parser matches init( and does not retain init\u003c. This is the oracle's deterministic key constructor and a named F1 blocker for this exact declaration."
         },
         {
           "interface_line": 133,
-          "needle": "public struct HMAC\u003cH\u003e : Swift::Sendable where H : CryptoKit::HashFunction {",
           "kind": "conformance",
+          "needle": "public struct HMAC\u003cH\u003e : Swift::Sendable where H : CryptoKit::HashFunction {",
           "note": "HMAC generic constraint H: HashFunction"
         },
         {
           "interface_line": 150,
-          "needle": "public struct HashedAuthenticationCode\u003cH\u003e : CryptoKit::MessageAuthenticationCode, Swift::Sendable where H : CryptoKit::HashFunction {",
           "kind": "conformance",
+          "needle": "public struct HashedAuthenticationCode\u003cH\u003e : CryptoKit::MessageAuthenticationCode, Swift::Sendable where H : CryptoKit::HashFunction {",
           "note": "MAC value conforms to MessageAuthenticationCode"
         },
         {
           "interface_line": 464,
-          "needle": "extension CryptoKit::SymmetricKey : Swift::Equatable {",
           "kind": "conformance",
+          "needle": "extension CryptoKit::SymmetricKey : Swift::Equatable {",
           "note": "SymmetricKey Equatable conformance for key round trip"
         },
         {
           "interface_line": 1775,
-          "needle": "extension CryptoKit::SHA256 : CryptoKit::HashFunction {}",
           "kind": "conformance",
+          "needle": "extension CryptoKit::SHA256 : CryptoKit::HashFunction {}",
           "note": "SHA256 HashFunction conformance required by HMAC\u003cSHA256\u003e substitution"
         },
         {
           "interface_line": 1789,
-          "needle": "extension CryptoKit::SHA256Digest : CryptoKit::Digest {}",
           "kind": "conformance",
+          "needle": "extension CryptoKit::SHA256Digest : CryptoKit::Digest {}",
           "note": "SHA256Digest Digest conformance for digest equality"
         }
       ],
       "closure": [
         {
-          "index": 37,
-          "identity": "CryptoKit..HMAC\u003cH\u003e"
+          "identity": "CryptoKit..HMAC\u003cH\u003e",
+          "index": 53
         },
         {
-          "index": 40,
-          "identity": "CryptoKit.HMAC.authenticationCode:for=D#false:using=CryptoKit.SymmetricKey#false-\u003eCryptoKit.HMAC\u003cH\u003e.CryptoKit.MAC"
+          "identity": "CryptoKit.HMAC.authenticationCode:for=D#false:using=CryptoKit.SymmetricKey#false-\u003eCryptoKit.HMAC\u003cH\u003e.CryptoKit.MAC",
+          "index": 56
         },
         {
-          "index": 42,
-          "identity": "CryptoKit.HMAC.isValidAuthenticationCode:=CryptoKit.HMAC\u003cH\u003e.CryptoKit.MAC#false:authenticating=D#false:using=CryptoKit.SymmetricKey#false-\u003eSwift.Bool"
+          "identity": "CryptoKit.HMAC.isValidAuthenticationCode:=CryptoKit.HMAC\u003cH\u003e.CryptoKit.MAC#false:authenticating=D#false:using=CryptoKit.SymmetricKey#false-\u003eSwift.Bool",
+          "index": 58
         },
         {
-          "index": 47,
-          "identity": "CryptoKit..HashedAuthenticationCode\u003cH\u003e"
+          "identity": "CryptoKit..HashedAuthenticationCode\u003cH\u003e",
+          "index": 63
         },
         {
-          "index": 48,
-          "identity": "CryptoKit.HashedAuthenticationCode.byteCount.getter"
+          "identity": "CryptoKit.HashedAuthenticationCode.byteCount.getter",
+          "index": 64
         },
         {
-          "index": 50,
-          "identity": "CryptoKit.HashedAuthenticationCode.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR"
+          "identity": "CryptoKit.HashedAuthenticationCode.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
+          "index": 66
         },
         {
-          "index": 64,
-          "identity": "CryptoKit.ext:Digest.==:lhs=Self#false:rhs=Self#false-\u003eSwift.Bool"
+          "identity": "CryptoKit.ext:Digest.==:lhs=Self#false:rhs=Self#false-\u003eSwift.Bool",
+          "index": 80
         },
         {
-          "index": 96,
-          "identity": "CryptoKit..SHA256"
+          "identity": "CryptoKit..SHA256",
+          "index": 112
         },
         {
-          "index": 97,
-          "identity": "CryptoKit.SHA256.init()"
+          "identity": "CryptoKit.SHA256.init()",
+          "index": 115
         },
         {
-          "index": 98,
-          "identity": "CryptoKit.SHA256.update:bufferPointer=Swift.UnsafeRawBufferPointer#false"
+          "identity": "CryptoKit.SHA256.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
+          "index": 116
         },
         {
-          "index": 99,
-          "identity": "CryptoKit.SHA256.finalize-\u003eCryptoKit.SHA256.CryptoKit.Digest"
+          "identity": "CryptoKit.SHA256.finalize-\u003eCryptoKit.SHA256.CryptoKit.Digest",
+          "index": 117
         },
         {
-          "index": 129,
-          "identity": "CryptoKit..SymmetricKey"
+          "identity": "CryptoKit..SymmetricKey",
+          "index": 154
         },
         {
-          "index": 137,
-          "identity": "CryptoKit.ext:SymmetricKey.==:lhs=CryptoKit.SymmetricKey#false:rhs=CryptoKit.SymmetricKey#false-\u003eSwift.Bool"
+          "identity": "CryptoKit.ext:SymmetricKey.==:lhs=CryptoKit.SymmetricKey#false:rhs=CryptoKit.SymmetricKey#false-\u003eSwift.Bool",
+          "index": 162
         },
         {
-          "index": 147,
-          "identity": "CryptoKit.ext:HashFunction.hash:data=D#false-\u003eSelf.Digest"
+          "identity": "CryptoKit.ext:HashFunction.hash:data=D#false-\u003eSelf.Digest",
+          "index": 172
         },
         {
-          "index": 149,
-          "identity": "CryptoKit.ext:HashFunction.update:data=D#false"
+          "identity": "CryptoKit.ext:HashFunction.update:data=D#false",
+          "index": 174
         },
         {
-          "index": 185,
-          "identity": "CryptoKit.ext:MessageAuthenticationCode.==:lhs=Self#false:rhs=Self#false-\u003eSwift.Bool"
+          "identity": "CryptoKit.ext:MessageAuthenticationCode.==:lhs=Self#false:rhs=Self#false-\u003eSwift.Bool",
+          "index": 215
         },
         {
-          "index": 329,
-          "identity": "CryptoKit..SHA256Digest"
+          "identity": "CryptoKit..SHA256Digest",
+          "index": 364
         },
         {
-          "index": 331,
-          "identity": "CryptoKit.SHA256Digest.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR"
+          "identity": "CryptoKit.SHA256Digest.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
+          "index": 366
         }
       ],
       "closure_denominator": 18,
@@ -119,7 +119,7 @@
       "interface_relative": "System/Library/Frameworks/CryptoKit.framework/Versions/A/Modules/CryptoKit.swiftmodule/arm64e-apple-macos.swiftinterface",
       "interface_sha256": "438e51dae27430fc2d243c9bf644f4106007e99a7958965c828af23926e82c90",
       "module": "CryptoKit",
-      "module_total": 527,
+      "module_total": 570,
       "name": "hmac-sha256",
       "oracle": {
         "expected_identity": "8cff724878cd9d023165dfd7add7dbe73e79572c3a8af6683a506c92c6a75eed",
@@ -132,24 +132,24 @@
     {
       "anchors": [
         {
-          "needle": "",
           "kind": "not-in-interface",
+          "needle": "",
           "note": "MLModel is an Objective-C class imported from CoreML's ObjC headers; its initializer and sync prediction are not printed in the swiftinterface. The closure binds their ObjC selectors."
         },
         {
-          "needle": "",
           "kind": "not-in-interface",
+          "needle": "",
           "note": "the interface prints only async prediction(from:) and the unavailable prediction(fromFeatures:options:); the sync entry the oracle binds is the ObjC selector predictionFromFeatures:error:."
         }
       ],
       "closure": [
         {
-          "index": 266,
-          "identity": "CoreML.ext:MLMultiArray.init(shape: [Swift.Int], dataType: CoreML.MLMultiArrayDataType, strides: [Swift.Int])"
+          "identity": "CoreML.ext:MLMultiArray.init(shape: [Swift.Int], dataType: CoreML.MLMultiArrayDataType, strides: [Swift.Int])",
+          "index": 269
         },
         {
-          "index": 401,
-          "identity": "CoreML.ext:MLModel.prediction:fromFeatures=any CoreML.MLFeatureProvider#false:options=CoreML.MLPredictionOptions#false-\u003eany CoreML.MLFeatureProvider"
+          "identity": "CoreML.ext:MLModel.prediction:fromFeatures=any CoreML.MLFeatureProvider#false:options=CoreML.MLPredictionOptions#false-\u003eany CoreML.MLFeatureProvider",
+          "index": 428
         }
       ],
       "closure_denominator": 15,
@@ -191,99 +191,99 @@
         "sha256": "1eac08b03c7127b680291020572680db45794b4b621ddfeae47919cf2e363a6d"
       },
       "module": "CoreML",
-      "module_total": 406,
+      "module_total": 433,
       "name": "linear-predict",
       "objc_selectors": [
         {
           "class": "MLModel",
-          "selector": "modelWithContentsOfURL:configuration:error:",
           "header": "Headers/MLModel.h",
           "line": 41,
-          "needle": "modelWithContentsOfURL:(NSURL *)url configuration:(MLModelConfiguration *)configuration"
+          "needle": "modelWithContentsOfURL:(NSURL *)url configuration:(MLModelConfiguration *)configuration",
+          "selector": "modelWithContentsOfURL:configuration:error:"
         },
         {
           "class": "MLModel",
-          "selector": "predictionFromFeatures:error:",
           "header": "Headers/MLModel.h",
           "line": 66,
-          "needle": "predictionFromFeatures:(id\u003cMLFeatureProvider\u003e)input"
+          "needle": "predictionFromFeatures:(id\u003cMLFeatureProvider\u003e)input",
+          "selector": "predictionFromFeatures:error:"
         },
         {
           "class": "MLMultiArray",
-          "selector": "initWithShape:dataType:error:",
           "header": "Headers/MLMultiArray.h",
           "line": 91,
-          "needle": "initWithShape:(NSArray\u003cNSNumber *\u003e *)shape dataType:(MLMultiArrayDataType)dataType"
+          "needle": "initWithShape:(NSArray\u003cNSNumber *\u003e *)shape dataType:(MLMultiArrayDataType)dataType",
+          "selector": "initWithShape:dataType:error:"
         },
         {
           "class": "MLMultiArray",
-          "selector": "objectAtIndexedSubscript:",
           "header": "Headers/MLMultiArray.h",
           "line": 267,
-          "needle": "objectAtIndexedSubscript:(NSInteger)idx"
+          "needle": "objectAtIndexedSubscript:(NSInteger)idx",
+          "selector": "objectAtIndexedSubscript:"
         },
         {
           "class": "MLMultiArray",
-          "selector": "setObject:atIndexedSubscript:",
           "header": "Headers/MLMultiArray.h",
           "line": 271,
-          "needle": "setObject:(NSNumber *)obj atIndexedSubscript:(NSInteger)idx"
+          "needle": "setObject:(NSNumber *)obj atIndexedSubscript:(NSInteger)idx",
+          "selector": "setObject:atIndexedSubscript:"
         },
         {
           "class": "MLMultiArray",
-          "selector": "shape",
           "header": "Headers/MLMultiArray.h",
           "line": 59,
-          "needle": "@property (readonly, nonatomic) NSArray\u003cNSNumber *\u003e *shape"
+          "needle": "@property (readonly, nonatomic) NSArray\u003cNSNumber *\u003e *shape",
+          "selector": "shape"
         },
         {
           "class": "MLDictionaryFeatureProvider",
-          "selector": "initWithDictionary:error:",
           "header": "Headers/MLDictionaryFeatureProvider.h",
           "line": 31,
-          "needle": "initWithDictionary:(NSDictionary\u003cNSString *, id\u003e *)dictionary"
+          "needle": "initWithDictionary:(NSDictionary\u003cNSString *, id\u003e *)dictionary",
+          "selector": "initWithDictionary:error:"
         },
         {
           "class": "MLFeatureValue",
-          "selector": "multiArrayValue",
           "header": "Headers/MLFeatureValue.h",
           "line": 44,
-          "needle": "@property (readonly, nullable, nonatomic) MLMultiArray *multiArrayValue"
+          "needle": "@property (readonly, nullable, nonatomic) MLMultiArray *multiArrayValue",
+          "selector": "multiArrayValue"
         },
         {
           "class": "MLFeatureProvider",
-          "selector": "featureValueForName:",
           "header": "Headers/MLFeatureProvider.h",
           "line": 22,
-          "needle": "featureValueForName:(NSString *)featureName"
+          "needle": "featureValueForName:(NSString *)featureName",
+          "selector": "featureValueForName:"
         },
         {
           "class": "MLModelConfiguration",
-          "selector": "computeUnits",
           "header": "Headers/MLModelConfiguration.h",
           "line": 42,
-          "needle": "@property (readwrite) MLComputeUnits computeUnits"
+          "needle": "@property (readwrite) MLComputeUnits computeUnits",
+          "selector": "computeUnits"
         },
         {
           "class": "MLModel",
-          "selector": "modelDescription",
           "header": "Headers/MLModel.h",
           "line": 31,
-          "needle": "@property (readonly, nonatomic) MLModelDescription *modelDescription"
+          "needle": "@property (readonly, nonatomic) MLModelDescription *modelDescription",
+          "selector": "modelDescription"
         },
         {
           "class": "MLModelDescription",
-          "selector": "inputDescriptionsByName",
           "header": "Headers/MLModelDescription.h",
           "line": 25,
-          "needle": "inputDescriptionsByName"
+          "needle": "inputDescriptionsByName",
+          "selector": "inputDescriptionsByName"
         },
         {
           "class": "MLModelDescription",
-          "selector": "outputDescriptionsByName",
           "header": "Headers/MLModelDescription.h",
           "line": 28,
-          "needle": "outputDescriptionsByName"
+          "needle": "outputDescriptionsByName",
+          "selector": "outputDescriptionsByName"
         }
       ],
       "oracle": {

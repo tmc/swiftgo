@@ -914,6 +914,14 @@ func emitReturn(b *bytes.Buffer, pkg string, bind Binding) {
 		emitArrayReturn(b, pkg, bind)
 		return
 	}
+	if bind.ResultShape.kind == shapeClassRef {
+		// The reference arrived at +1 and the wrapper takes it. There
+		// is nothing to copy out and nothing to release here: this
+		// frame hands the one reference it was given to a value whose
+		// Close releases it.
+		fmt.Fprintf(b, "\treturn &%s{lib: lib, gen: lib.gen, object: result.R1}, nil\n", ownedClassName(bind.ResultShape))
+		return
+	}
 	fmt.Fprintf(b, "\treturn %s, nil\n", resultExpr(bind))
 }
 

@@ -232,3 +232,107 @@ func equalStrings(a, b []string) bool {
 	}
 	return true
 }
+
+// extensionAvailabilitySource is the defect F0 recorded and F1 fixed: a
+// framework states a whole block's availability once, on the extension header,
+// and the members inside it write no clause of their own. CoreAI's
+// deviceArchitectureName is exactly this shape.
+//
+// The second extension is the control. It carries no clause, so its member is
+// available at every target — which is what the buggy parser reported for both,
+// and what a "fix" that simply refused every extension member would break.
+const extensionAvailabilitySource = `
+public struct Host { public init() {} }
+
+@available(macOS 26.0, *)
+extension Host {
+  public static var gatedByTheHeader: Swift.Int { return 7 }
+}
+
+extension Host {
+  public static var ungated: Swift.Int { return 9 }
+}
+`
+
+func buildExtensionAvailabilityFixture(t *testing.T) (iface, lib string) {
+	t.Helper()
+	if _, err := exec.LookPath("swiftc"); err != nil {
+		t.Skip("swiftc not installed")
+	}
+	dir := t.TempDir()
+	src := filepath.Join(dir, "availfixture.swift")
+	if err := os.WriteFile(src, []byte(extensionAvailabilitySource), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	iface = filepath.Join(dir, "availfixture.swiftinterface")
+	lib = filepath.Join(dir, "libavailfixture.dylib")
+	cmd := exec.Command("swiftc",
+		"-language-mode", "5",
+		"-emit-library", "-enable-library-evolution",
+		"-module-name", "availfixture",
+		"-emit-module", "-emit-module-path", filepath.Join(dir, "availfixture.swiftmodule"),
+		"-emit-module-interface", "-emit-module-interface-path", iface,
+		"-o", lib, src)
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("swiftc: %v\n%s", err, out)
+	}
+	return iface, lib
+}
+
+// TestF1ExtensionHeaderAvailabilityGatesItsMembers is the gate over F0's first
+// recorded defect.
+//
+// Before F1 the header's clause reached nothing: both members below were bound
+// at every target, so a generated binding could carry no version gate its own
+// declaration states. The control in the same block is what keeps the fix from
+// being a blanket refusal — the ungated member must stay bound at the low
+// target, and only the one under the header may move.
+func TestF1ExtensionHeaderAvailabilityGatesItsMembers(t *testing.T) {
+	iface, lib := buildExtensionAvailabilityFixture(t)
+
+	// The header's clause is written on the extension and nowhere else, so
+	// a member read without it looks unrestricted. Read the file to be sure
+	// the shape under test is the shape swiftc printed.
+	raw, err := os.ReadFile(iface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(raw)
+	if !strings.Contains(text, "@available(macOS 26.0, *)") {
+		t.Fatalf("swiftc did not print the header clause, so this test measures nothing:\n%s", text)
+	}
+	for _, line := range strings.Split(text, "\n") {
+		if strings.Contains(line, "gatedByTheHeader") && strings.Contains(line, "@available") {
+			t.Fatalf("swiftc repeated the clause on the member line %q, so the header is no longer the only place it is stated", line)
+		}
+	}
+
+	low := generateAt(t, iface, lib, "15.0")
+	if got, want := acceptedIdentities(low), []string{"availfixture.ext:Host.ungated.getter"}; !equalStrings(got, want) {
+		t.Errorf("at macOS 15.0 accepted %v, want %v", got, want)
+	}
+	if got, want := refusalFor(low, "gatedByTheHeader"),
+		"unavailable: introduced in macOS 26.0; the target is macOS 15.0"; got != want {
+		t.Errorf("gatedByTheHeader refused with %q, want %q", got, want)
+	}
+
+	high := generateAt(t, iface, lib, "26.0")
+	if got, want := acceptedIdentities(high), []string{
+		"availfixture.ext:Host.gatedByTheHeader.getter",
+		"availfixture.ext:Host.ungated.getter",
+	}; !equalStrings(got, want) {
+		t.Errorf("at macOS 26.0 accepted %v, want %v", got, want)
+	}
+}
+
+// acceptedIdentities is acceptedNames without the truncation at the first
+// colon: an extension member's identity carries one, and truncating it leaves
+// every member of every extension spelled "availfixture.ext".
+func acceptedIdentities(c conformance) []string {
+	var out []string
+	for _, a := range c.Accepted {
+		out = append(out, a.Identity)
+	}
+	sort.Strings(out)
+	return out
+}

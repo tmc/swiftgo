@@ -265,12 +265,23 @@ func (g *Generator) genericSignature(d *swiftinterface.Decl) (genericShape, stri
 
 // verdictReason is the answer a declaration already had, which every shape this
 // file does not widen keeps.
+//
+// The verdict is not prepended twice. Some reasons are written with the verdict
+// already spelled at their front -- "unmeasured: property; no accessor symbol
+// is mangled or called" -- and joining them produced "unmeasured: unmeasured:
+// property; ...", which is what the shipped ledger and several checked-in
+// expectations recorded. The duplicate is stripped here rather than at the six
+// sites that write the prefix, because a reason is also read on its own, where
+// the prefix is the only thing naming the verdict.
 func verdictReason(d *swiftinterface.Decl) string {
-	reason := string(d.Verdict)
-	if d.Reason != "" {
-		reason += ": " + d.Reason
+	verdict := string(d.Verdict)
+	if d.Reason == "" {
+		return verdict
 	}
-	return reason
+	if strings.HasPrefix(d.Reason, verdict+": ") {
+		return d.Reason
+	}
+	return verdict + ": " + d.Reason
 }
 
 // A HiddenKind says what one trailing word of a substituted call carries.

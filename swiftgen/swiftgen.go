@@ -491,7 +491,7 @@ func (g *Generator) Generate() (*Result, error) {
 		if g.Selection != nil && d.Scope == swiftinterface.ScopeExtension && d.ExtensionResolved && g.selectedNominal(d.ExtensionNominal) {
 			reason := "not selected by receiver selection"
 			if d.Verdict != swiftinterface.VerdictUnsupportedShape && d.Verdict != swiftinterface.VerdictUnmeasured && d.Verdict != swiftinterface.VerdictDirect {
-				reason = string(d.Verdict) + ": " + d.Reason
+				reason = verdictReason(d)
 			}
 			res.Refused = append(res.Refused, Refusal{Index: i, Identity: declIdentity(d), Name: declName(d), Reason: reason})
 			continue
@@ -661,7 +661,7 @@ func packageUsesRuntime(res *Result) bool {
 	// A throwing binding needs one too: the error box arrives at +1 and
 	// swift_errorRelease is the runtime's, not the module's.
 	return packageUsesThrows(res) || len(res.Receivers) > 0 || len(res.Witnesses) > 0 || packageUsesExistential(res) ||
-		packageUsesOpaque(res)
+		packageUsesOpaque(res) || packageUsesOwnedClass(res)
 }
 
 // packageUsesThrows reports whether any binding reads the error register.
@@ -1012,11 +1012,7 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 		return Binding{}, "not a function; only functions are bound"
 	}
 	if d.Verdict != swiftinterface.VerdictDirect {
-		reason := string(d.Verdict)
-		if d.Reason != "" {
-			reason += ": " + d.Reason
-		}
-		return Binding{}, reason
+		return Binding{}, verdictReason(d)
 	}
 	// A verdict of direct is about the declaration's shape, not about where
 	// it lives. A method still needs its receiver in x20, and nothing here
@@ -2370,6 +2366,7 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	}
 
 	g.emitValueTypes(&b, res)
+	g.emitOwnedClasses(&b, pkg, res)
 	g.emitArrayHelpers(&b, res)
 	g.emitExistentialTypes(&b, pkg, res)
 	g.emitOpaqueTypes(&b, pkg, res)
@@ -3278,6 +3275,15 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				// through its own reflection.
 				swiftExpr = "String(reflecting: type(of: " + swiftExpr + "))"
 			}
+			if bind.ResultShape.kind == shapeClassRef {
+				// A reference has no printed form to compare
+				// and its address is a property of one
+				// process. What both sides can name is the
+				// instance's dynamic type: Go reads it through
+				// swift_getObjectType and Swift through its
+				// own reflection.
+				swiftExpr = "String(reflecting: type(of: " + swiftExpr + "))"
+			}
 			if bind.ResultShape.kind == shapeExistential {
 				// A container has no printed form to compare, and
 				// its payload is opaque. What the two sides can
@@ -3322,6 +3328,8 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			emitSubstitutedVerifyHelper(&b, bind)
 		case bind.ResultShape.kind == shapeOpaque:
 			emitOpaqueVerifyHelper(&b, bind)
+		case bind.ResultShape.kind == shapeClassRef:
+			emitClassRefVerifyHelper(&b, bind)
 		case bindingUsesExistential(bind):
 			emitExistentialVerifyHelper(&b, bind)
 		case bindingIsEffect(bind):

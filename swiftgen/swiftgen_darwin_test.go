@@ -1166,9 +1166,18 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		"frozen receiver":                                 5,
 		"generic receiver parent":                         6,
 		"non-final class property dispatch is unmeasured": 3,
-		"property accessor is unresolved or unsupported":  42,
-		"receiver parent has inheritance or conformance":  42,
-		"receiver parent is not a resilient struct":       21,
+		// F1 made nine "let" declarations of the fixture visible. Before
+		// it, "let" named no keyword the parser's declaration scan read,
+		// so a stored constant was swallowed whole -- neither accepted
+		// nor refused but invisible, and therefore uncountable. Eight of
+		// the nine are stored properties of a wrapped receiver and land
+		// here; the ninth is T2bxOwnedValue's, whose type is a class and
+		// lands on "unsupported property type". No rule changed and no
+		// declaration changed verdict. See "## Changed expectations" in
+		// the F1 record.
+		"property accessor is unresolved or unsupported": 50,
+		"receiver parent has inheritance or conformance": 42,
+		"receiver parent is not a resilient struct":      21,
 		// D1 split the string above. It covered four unrelated
 		// mechanisms; these two name two of them, and the classifier's
 		// own metatype-self verdict — which the string used to
@@ -1184,7 +1193,7 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// modify coroutine this does not call.
 		"static receiver property is unsupported":                                               6,
 		"accessor-coroutine: coroutine accessor _read; the yield-once convention is unmeasured": 2,
-		"unsupported property type":                                                             19,
+		"unsupported property type":                                                             20,
 		// The subscript refusals, one per shape. Each is produced by a
 		// declaration of the fixture and each names a different blocker.
 		"subscript: subscript; its accessors are mangled and called, but no receiver is obtained":                  5,

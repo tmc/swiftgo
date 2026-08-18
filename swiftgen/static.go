@@ -33,10 +33,14 @@ func staticGetterOwned(d *swiftinterface.Decl) bool {
 // It is the one member shape this generator emits a call for without a
 // receiver wrapper, and the reason is that it needs no receiver value. A
 // static member's self register carries type metadata rather than an instance,
-// and for a non-generic struct that metadata is provably dead: the fixture's
+// and on both admitted shapes that metadata is measured dead: the fixture's
 // struct static members returned the same answer with self in {the correct
-// metatype, 0, another type's metatype, 0xdeadbeef}, while the same experiment
-// on a class var selected the override out of the register alone.
+// metatype, 0, another type's metatype, 0xdeadbeef}, and on H27
+// AIModelCache.default — a static let of a final class — returned the same
+// singleton with self in {its own metatype, 0, another type's metatype, the
+// instance}. The neighbouring shape that does read the register is a class var
+// of a non-final class, which selects its override out of it alone and is
+// refused by name.
 //
 // The metadata is acquired and placed anyway. Nothing here rests on the
 // register being dead — that measurement bounds the risk, it is not the
@@ -69,7 +73,14 @@ func (g *Generator) bindStaticGetter(d *swiftinterface.Decl) (Binding, string) {
 	}
 
 	result := strings.TrimSpace(d.Results[0])
-	s, reason := g.shapeOf(result)
+	// A class-typed result is classified before the general path, which
+	// would decline it for having no measured Go lowering -- true of the
+	// class's storage and beside the point, because what crosses the
+	// boundary is a reference and nothing else.
+	s, reason, isClass := g.classRefShape(result)
+	if !isClass {
+		s, reason = g.shapeOf(result)
+	}
 	if reason != "" {
 		return Binding{}, fmt.Sprintf("result type %q: %s", result, reason)
 	}
@@ -150,23 +161,33 @@ func (g *Generator) staticGetterReceiver(d *swiftinterface.Decl) (nominal, modul
 		if !ok {
 			return "", "", "", "no top-level declaration of this module names " + d.ParentType + ", so its nominal kind was not read"
 		}
-		if k != swiftmangle.Struct {
-			return "", "", "", "static property of " + string(k) + " " + d.ParentType + "; only a struct's is measured"
+		if k != swiftmangle.Struct && k != swiftmangle.Class {
+			return "", "", "", "static property of " + string(k) + " " + d.ParentType + "; only a struct's and a final class's are measured"
+		}
+		if k == swiftmangle.Class && !d.ParentFinal {
+			return "", "", "", "static property of non-final class " + d.ParentType + "; only a final class's is measured"
 		}
 		return d.ParentType, g.manglingModuleOf(d), k, ""
 	case swiftinterface.ScopeExtension:
 		if !d.ExtensionResolved {
 			return "", "", "", "member of extension " + d.ScopeName + "; " + d.ExtensionResolutionWhy
 		}
-		if d.ExtensionNominalKind != swiftinterface.KindStruct {
+		// Both extension resolvers refuse a non-final class before they
+		// record a kind, so a class that reached here is final.
+		kind := swiftmangle.Struct
+		switch d.ExtensionNominalKind {
+		case swiftinterface.KindStruct:
+		case swiftinterface.KindClass:
+			kind = swiftmangle.Class
+		default:
 			return "", "", "", "static property of extension of " + string(d.ExtensionNominalKind) + " " +
-				d.ExtensionNominal + "; only a struct's is measured"
+				d.ExtensionNominal + "; only a struct's and a final class's are measured"
 		}
 		module := d.ExtensionModule
 		if module == "" {
 			module = g.Module
 		}
-		return d.ExtensionNominal, module, swiftmangle.Struct, ""
+		return d.ExtensionNominal, module, kind, ""
 	}
 	return "", "", "", "static property at " + string(d.Scope) + " scope has no enclosing type"
 }
