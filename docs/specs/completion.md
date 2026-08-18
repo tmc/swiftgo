@@ -1,11 +1,11 @@
 # swiftgo completion roadmap
 
-Status: living roadmap. Reviewed 2026-08-13 at `bb1119d`. [PROVED: `git
-rev-parse HEAD` and `git log -1 --oneline`]
-
-This document answers two questions: what “complete” means, and what work is
-next. Dated completion reports remain evidence but do not override this file.
-[INFERRED: documentation ownership rule]
+Status: SUPERSEDED 2026-08-18 by `generic-interop-roadmap-2026-08-14.md`, which
+redefines completion. This file is a snapshot taken 2026-08-13 at `bb1119d`;
+every count, milestone ID and definition of done below is that day's state and
+is NOT current. It is kept, not deleted, because the roadmap cites it by line
+and because its narrow definition of completion — a small generator plus 23
+SwiftUI operations — is the premise the roadmap argues against. [READ: roadmap]
 
 Evidence tags are **[PROVED]**, **[READ]**, and **[INFERRED]**. An untagged
 technical or state claim is unsupported. [INFERRED: project evidence rule]

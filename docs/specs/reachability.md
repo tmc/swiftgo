@@ -9,14 +9,14 @@ The specification forbids compiling Swift into the user's build: no shim, no C
 wrapper, no bridge library. That constraint is the project's reason to exist,
 and it is also its sharpest limit.
 
-A fixture suite executed fourteen Swift ABI patterns against a resilient
-library. Several of them ran only through a Swift-compiled adapter. Those
-results prove useful target-specific boundaries, but they do not make the same
-declarations directly reachable to swiftgo.
+DATED 2026-08-13. The suite this describes executed fourteen ABI patterns, some
+only through a Swift-compiled adapter. The standing fixture is now 680
+declarations with 265 accepted, so the counts below are a snapshot; the
+classification rule they illustrate is what remains in force.
 
 This document classifies every known pattern by whether it is reachable under
-that constraint. It is the honest ceiling on the coverage numbers P4 produces,
-and every other companion defers to it.
+that constraint. It is the honest ceiling on the generator's coverage numbers,
+and every other companion defers to it. (P4 is a retired milestone ID.)
 
 An adapter-backed fixture is not proof that an adapter is required. A
 class-creation adapter and a direct allocating-initializer call can both be

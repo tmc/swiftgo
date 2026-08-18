@@ -183,19 +183,19 @@ eight-argument declaration rather than emitting one.
 
 1. Does a tuple result ever exceed the available result registers, and where is
    the cutover to an indirect result?
-   **Status**: *Swift arm64 ABI Rule / Unimplemented in swiftcall*. Exceeding 4 GPR registers (x0-x3) or 4 SIMD/FP registers (v0-v3) forces indirect return via `x8`. `swiftcall` assembly currently captures `x0`-`x2` and lacks `x8` indirect return passing.
+   **Status**: ANSWERED by B2 (2026-08-15). Exceeding 4 GPR or 4 SIMD/FP result registers forces an indirect return through `x8`, which `swiftcall` now passes (`CallIndirect`, `Plan.IndirectResult`). Measured refinement: indirection follows RESILIENCE, not size — a frozen struct and its resilient twin, both 17 bytes, go in three registers and behind one pointer respectively.
 2. What is the existential container layout for a multi-word conformance, and
    does it vary with the protocol's requirements?
-   **Status**: *Swift ABI Spec / Unimplemented*. Opaque existential containers use 5 words (3 inline payload words + metadata pointer + witness table pointer). Multi-protocol and boxed existentials lack native Go lowering tests.
+   **Status**: ANSWERED by T2a (2026-08-16). The 5-word opaque container (3 inline payload words, metadata, witness table) is lowered and its ownership ledger is gated; `@objc` protocols are refused by name because their existential is an object reference, not a container.
 3. Are inout aggregates handled as plain addresses, or do they involve the
    value witness table?
-   **Status**: *Swift ABI Spec / Unimplemented*. `inout` parameters pass pointer addresses in GPRs, but complex aggregate `inout` lifecycle is unmeasured in `swiftcall`.
+   **Status**: ANSWERED by B4 (2026-08-15). `inout` passes an address in a GPR and is written back; `Shape.InOut` and `Plan` carry it, and it is gated together with throws.
 4. What is the float and vector argument classification for mixed parameter
    lists?
-   **Status**: *Swift arm64 ABI Spec / Unimplemented in swiftcall*. Floats/vectors use `v0`-`v7`. Currently `swiftcall` assembly only populates `R0`-`R6` and omits `v` register lowering entirely.
+   **Status**: ANSWERED by B3b/B3c (2026-08-15). `v0`-`v7` are populated and `v0`-`v3` are read back. The integer and vector files are consumed INDEPENDENTLY and each densely in argument order, so the third argument is not in general in the third register of anything.
 5. Where does the stack-argument shifting attempt actually go wrong — the
    eighth slot or the ninth — and does the answer differ when self is present?
-   **Status**: *Implementation Gap*. `swiftcall` hard-caps at 7 GPR arguments (`R0`-`R6`). Passing 8 or 9+ parameters requiring stack spills is unbuilt and needs assembly stack frame handling.
+   **Status**: ANSWERED by B3d/B3e (2026-08-15). `Invoke` provides eight integer registers, eight vector registers and eight word stack slots. A stacked argument is packed to its OWN width, not to a word, so a Float or an Int32 in a stack slot is 4 bytes. The 7-word cap survives only in the low-level `Call`/`CallIndirect` entry points.
 
 ## 12. Provenance
 

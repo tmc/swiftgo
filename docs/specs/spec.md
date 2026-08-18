@@ -2,8 +2,8 @@
 
 This document defines the enduring ABI and evidence rules. Sections that
 describe implementation status are snapshots, not the current roadmap. See
-[`completion.md`](completion.md) for landed milestones, current censuses, and
-ordered work.
+[`generic-interop-roadmap-2026-08-14.md`](generic-interop-roadmap-2026-08-14.md)
+for milestones and ordered work; `completion.md` is the superseded predecessor.
 
 Status: draft.
 Target: macOS arm64 measured; amd64 unmeasured.
@@ -21,10 +21,10 @@ Compiling Swift. A declaration that needs a Swift compiler to be callable is
 out of scope by construction. Which declarations those are is the subject of
 Reachability.
 
-SwiftUI and other result-builder APIs, which sit almost entirely behind
-generics and opaque result types (§12).
+WITHDRAWN 2026-08-18. SwiftUI and other result-builder APIs were a non-goal
+here; the generic-interop roadmap removed it. See S1-S6 and M0.
 
-Swift concurrency: async, actors, main-actor isolation. See Concurrency.
+WITHDRAWN 2026-08-18. Swift concurrency was a non-goal; A1 landed. See A1, A2.
 
 Linux Swift. Nothing here precludes it; nothing here targets it.
 

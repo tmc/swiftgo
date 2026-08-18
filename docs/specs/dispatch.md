@@ -41,15 +41,15 @@ entry point resolved. Nothing in the pipeline currently asks.
                           pointer to the storage; lu and au
 
 Only the first is established. Every executed measurement to date resolved a
-declaration that had a direct symbol and called it directly. The rest of this
-document is a design for a subsystem that has not been built, and its status
-column is not decoration.
+declaration that had a direct symbol and called it directly. SUPERSEDED
+2026-08-18: the subsystem below WAS built. D1 landed witness, thunk and
+static-metatype dispatch; D2a landed the Objective-C selector route.
 
 ## 3. Direct symbols
 
 A non-resilient, non-overridable, non-protocol declaration has a direct symbol
 whose convention is exactly the shape catalogue's. This is the case the project
-already handles, and it is the only case a first release should emit.
+already handles; it was once the only case emitted, until D1 and D2a widened it.
 
 The set is smaller than it looks. A method on a resilient class, a protocol
 requirement, and a computed property are all outside it, and together those are

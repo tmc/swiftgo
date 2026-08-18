@@ -56,12 +56,12 @@ should ship independently.
     C convention            bare C function pointer,          first; executed for
                             no context word                   @convention(c) reentrancy
     block                   Objective-C block object          first or second; refused
-    native Swift closure    thick pair; context in the self   second; refused until reverse
-                            register                          trampolines land
+    native Swift closure    thick pair; context in the self   LANDED C1a-C2c; the reverse
+                            register                          trampolines exist
 
-Note on allocation bounds: `swiftgo` operates with zero external dependencies (no `purego`). Outbound Go callbacks are currently unbuilt; when implemented via custom reverse trampolines, allocation limits will be governed by `swiftgo`'s own trampoline allocator rather than `purego`'s 2048 callback ceiling.
-    async completion        needs a task context and an       out of scope
-                            executor
+CORRECTED 2026-08-18: the sentence that stood here said outbound Go callbacks were unbuilt. C1a built them, and C2c generated them; allocation is bounded by swiftgo's own trampoline catalogue, not by any purego ceiling. The note is kept as one line so the rows below keep their numbers.
+    async completion        needs a task context and an       LANDED A1; context is x22
+                            executor                          and the error register is x20
 
 ### 4.1 C convention
 

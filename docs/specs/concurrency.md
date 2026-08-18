@@ -5,9 +5,9 @@ Target: macOS arm64 measured; amd64 unmeasured.
 
 ## 1. Position
 
-Async and actor-isolated declarations are out of scope for a first release.
-This document records what is actually known, so the boundary is a measured
-refusal rather than an omission, and so a later attempt starts from evidence.
+SUPERSEDED 2026-08-18: async was out of scope for a first release and is not
+any more. A1 landed a generated async call with completion delivered to Go.
+Below is the evidence that attempt started from; actors (A2) remain open.
 
 Two facts fix the shape of the problem.
 

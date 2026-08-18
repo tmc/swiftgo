@@ -5,9 +5,9 @@ Target: macOS arm64 measured; amd64 unmeasured.
 
 ## 1. The verdict is too coarse
 
-The bridgeability gate skips every generic declaration. That is wrong in one
-measurable case: an exported specialization has a real symbol and is directly
-callable.
+SUPERSEDED 2026-08-18 by T1a/T1b/T1c, T2a/T2b and T3: the gate no longer skips
+every generic declaration. What follows is the first measurement that showed
+the blanket skip was wrong — an exported specialization is directly callable.
 
 Measured, without any adapter:
 
