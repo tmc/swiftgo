@@ -545,6 +545,42 @@ var mutationManifest = []manifestEntry{
 		anchor: "_, _ = lib.runtime.Retain(result.R1)"},
 	{name: "Close left repeatable, so a second one releases again", test: "TestF1CoreAIOwnershipMutationTeeth", gate: "runRemoteTreeMutationTeeth", nullControl: "runRemoteTreeMutationTeeth",
 		anchor: "// and no zeroing, so Close is repeatable"},
+
+	// TestK1CryptoKitMutationTeeth (k1_teeth_darwin_test.go). The first
+	// framework teeth in this suite that run on THIS host: CryptoKit ships
+	// with macOS, so unlike F0's and F1's these need no second machine and
+	// no ssh. Five ways the answer could be wrong while the package still
+	// compiles -- a constant instead of a call, the neighbouring
+	// declaration's symbol, a null address called anyway, and the enum's
+	// nominal letter written as a struct's in each of the two places it is
+	// written.
+	//
+	// The first two are caught by an assertion with a number, because both
+	// still produce a plausible integer. The last three cannot be: a call
+	// that never resolves has no number to disagree about, and each is
+	// caught by the handle refusing to open or by the plan refusing a null
+	// target. Which is which is logged per case by the runner.
+	{name: "a hardcoded byteCount that ignores the callee", test: "TestK1CryptoKitMutationTeeth", gate: "TestK1CryptoKitFamilyAgreesWithSwift", nullControl: "runTreeMutationTeeth",
+		anchor: "the callee's answer discarded for a constant"},
+	{name: "the wrong digest's symbol resolved under the right name", test: "TestK1CryptoKitMutationTeeth", gate: "TestK1CryptoKitFamilyAgreesWithSwift", nullControl: "runTreeMutationTeeth",
+		anchor: "{\"$s9CryptoKit12SHA384DigestV9byteCountSivgZ\", &lib.symSHA256DigestByteCount},"},
+	{name: "the resolution failure dropped, so a null symbol is called anyway", test: "TestK1CryptoKitMutationTeeth", gate: "TestK1CryptoKitFamilyAgreesWithSwift", nullControl: "runTreeMutationTeeth",
+		anchor: "the resolution failure dropped, and the null left in place"},
+	{name: "the enum nominal letter written as a struct's", test: "TestK1CryptoKitMutationTeeth", gate: "TestK1CryptoKitFamilyAgreesWithSwift", nullControl: "runTreeMutationTeeth",
+		anchor: "$s9CryptoKit13SecureEnclaveV11isAvailableSbvgZ"},
+	{name: "the enum metadata accessor's nominal letter written as a struct's", test: "TestK1CryptoKitMutationTeeth", gate: "TestK1CryptoKitFamilyAgreesWithSwift", nullControl: "runTreeMutationTeeth",
+		anchor: "$s9CryptoKit13SecureEnclaveVMa"},
+
+	// TestK1AntiSkipMutationTeeth (k1_teeth_darwin_test.go). K1's anti-skip
+	// assertion is itself load-bearing -- it is what makes this the one
+	// framework gate that may not report success for having done nothing --
+	// so it gets teeth of its own. The first plants the defect; the second
+	// plants the precondition of the other skip, which cannot be reached on
+	// a host that has a Swift compiler any other way.
+	{name: "the handle left unopened on a host whose image opens", test: "TestK1AntiSkipMutationTeeth", gate: "TestK1NothingMaySkipOnAHostThatHasCryptoKit", nullControl: "runTreeMutationTeeth",
+		anchor: "Open(libraryPath + \".absent\")"},
+	{name: "the oracle's toolchain reported absent", test: "TestK1AntiSkipMutationTeeth", gate: "TestK1NothingMaySkipOnAHostThatHasCryptoKit", nullControl: "runTreeMutationTeeth",
+		anchor: "swiftc-that-is-not-installed"},
 }
 
 // untaggedTeethAllowlist names the untagged tests that reach the child

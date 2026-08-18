@@ -24,6 +24,8 @@ import (
 	"sort"
 	"strings"
 	"testing"
+
+	"github.com/tmc/swiftgo/swiftcall"
 )
 
 // generatedBanner is the first line of every file the generator emits.
@@ -129,7 +131,11 @@ func generatedDriftFailures(t *testing.T, root string, packages map[string][]str
 		if err := man.Verify(dir); err != nil {
 			failures = append(failures, fmt.Sprintf("%s does not read back against its %s:\n%v", dir, manifestName, err))
 		}
-		if missing := firstMissing(iface, man.Library); missing != "" {
+		missing := firstMissing(iface)
+		if missing == "" {
+			missing = libraryMissing(man.Library)
+		}
+		if missing != "" {
 			skips = append(skips, fmt.Sprintf(
 				"%s not regenerated: %s is absent on this host, so this package was not checked for drift",
 				dir, missing))
@@ -202,8 +208,20 @@ func generatedDriftFailures(t *testing.T, root string, packages map[string][]str
 }
 
 // genArgs is the argument list for one regeneration.
+//
+// The architecture comes out of the target the manifest recorded, which is the
+// generator's own answer for the interface it read. It was omitted until K1,
+// and the omission was invisible because the only committed arm64e package
+// before then — internal/coreaidelegates — names an SDK this host does not
+// have, so the gate skipped it before ever regenerating. internal/cryptokit is
+// arm64e and present, and without this the regeneration fails at the header
+// gate with `target "arm64e-apple-macos26.5" is arm64e; swiftgo generates for
+// arm64 only`.
 func genArgs(man Manifest, iface, out string) []string {
 	args := []string{"gen", "-macos", man.MinimumMacOS}
+	if arch, _, ok := strings.Cut(man.Compatibility.Target, "-"); ok && arch != "" && arch != "arm64" {
+		args = append(args, "-arch", arch)
+	}
 	if len(man.SwiftFlags) > 0 {
 		args = append(args, "-swiftflags", strings.Join(man.SwiftFlags, ","))
 	}
@@ -228,6 +246,31 @@ func firstMissing(paths ...string) string {
 		}
 	}
 	return ""
+}
+
+// libraryMissing returns path when this host cannot LOAD it, and "" when it
+// can.
+//
+// It is a dlopen and not a stat, and K1 is why. A system framework's binary
+// need not be a file at all: CryptoKit's lives in the dyld shared cache, so
+// only _CodeSignature and Resources exist under Versions/A and a stat reports
+// the image absent on the very host that has it. Deciding by stat made this
+// gate skip internal/cryptokit on the machine the package was generated on,
+// which is a drift gate reporting that it checked nothing. The generator
+// itself resolves every symbol through dlopen, so this asks the question the
+// generator asks.
+//
+// The stat fallback stays for the case dlopen cannot answer: a path that is a
+// file and is not loadable is present and broken, which is a failure to
+// regenerate and not an absence to skip.
+func libraryMissing(path string) string {
+	if _, err := swiftcall.Open(path); err == nil {
+		return ""
+	}
+	if _, err := os.Stat(path); err == nil {
+		return ""
+	}
+	return path
 }
 
 // buildSwiftgo compiles the generator command once per gate run.
