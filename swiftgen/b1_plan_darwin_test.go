@@ -23,6 +23,17 @@ func TestB1PlansValidate(t *testing.T) {
 			t.Errorf("plan %s is incomplete: %v", p.Symbol, err)
 		}
 	}
+	// The async call sites are a second list, for the same reason and with
+	// the same rule: an async binding has no synchronous plan, and a gate
+	// that walked only Plans would leave its call surface unvalidated.
+	if len(res.AsyncPlans) == 0 {
+		t.Fatal("generated package has no async plans; A1's call surface is not covered here")
+	}
+	for _, p := range res.AsyncPlans {
+		if err := p.Validate(); err != nil {
+			t.Errorf("async plan %s is incomplete: %v", p.Symbol, err)
+		}
+	}
 }
 
 // TestB1PlanSerializationDeterministic is the serialization gate: two fresh

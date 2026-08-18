@@ -1,6 +1,6 @@
 {
   "module": "swiftfixture",
-  "total": 629,
+  "total": 647,
   "declarations": [
     {
       "index": 0,
@@ -3542,17 +3542,117 @@
       "identity": "swiftfixture.ext:D1xFinalBox.oracleCode:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "metatype-self: static method; self is type metadata, which is not obtained"
+    },
+    {
+      "index": 629,
+      "identity": "swiftfixture..a1xWrap:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 630,
+      "identity": "swiftfixture..a1xYield:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 631,
+      "identity": "swiftfixture..a1xVoidCount.getter",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 632,
+      "identity": "swiftfixture..a1xVoid:=Swift.Int#false",
+      "verdict": "refused",
+      "reason": "async: async signature"
+    },
+    {
+      "index": 633,
+      "identity": "swiftfixture..a1xReadVoidCount-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 634,
+      "identity": "swiftfixture..A1xBoxed",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 635,
+      "identity": "swiftfixture.A1xBoxed.deinitCount.getter",
+      "verdict": "refused",
+      "reason": "static receiver property is unsupported"
+    },
+    {
+      "index": 636,
+      "identity": "swiftfixture.A1xBoxed.code.getter",
+      "verdict": "refused",
+      "reason": "property accessor is unresolved or unsupported"
+    },
+    {
+      "index": 637,
+      "identity": "swiftfixture.A1xBoxed.init(code: Swift.Int)",
+      "verdict": "refused",
+      "reason": "receiver parent is not a resilient struct"
+    },
+    {
+      "index": 638,
+      "identity": "swiftfixture.A1xBoxed.",
+      "verdict": "refused",
+      "reason": "deinitializer is not callable from Go"
+    },
+    {
+      "index": 639,
+      "identity": "swiftfixture.A1xBoxed.description.getter",
+      "verdict": "refused",
+      "reason": "unsupported property type"
+    },
+    {
+      "index": 640,
+      "identity": "swiftfixture..a1xThrows:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 641,
+      "identity": "swiftfixture..a1xBoxedDeinits-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 642,
+      "identity": "swiftfixture..a1xCancelPoll:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 643,
+      "identity": "swiftfixture..a1xLastBodyThread.getter",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 644,
+      "identity": "swiftfixture..a1xYieldThread:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "async: async signature"
+    },
+    {
+      "index": 645,
+      "identity": "swiftfixture..a1xReadLastBodyThread-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 646,
+      "identity": "swiftfixture..a1xBodyRanOnThisThread-\u003eSwift.Bool",
+      "verdict": "accepted"
     }
   ],
   "reason_histogram": {
     "accessor-coroutine: coroutine accessor _read; the yield-once convention is unmeasured": 2,
     "actor-isolated: actor-isolated declaration": 1,
-    "async: async signature": 1,
+    "async: async signature": 3,
     "callback-block: function-type parameter; a block must be fabricated with its descriptor": 1,
     "callback-c: function-type parameter; the C convention is the tractable tier and is unmeasured": 1,
     "callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists": 2,
     "closure-return: returns a function; Go cannot invoke it and its lifetime is unstated": 1,
-    "deinitializer is not callable from Go": 17,
+    "deinitializer is not callable from Go": 18,
     "emit-into-client: body is emitted into the client; no ABI symbol exists to call": 1,
     "frozen receiver": 5,
     "generic receiver parent": 6,
@@ -3570,7 +3670,7 @@
     "mutating-self: mutating method; self is inout and its storage is unmeasured": 2,
     "non-final class method; dispatch thunk dispatch is unmeasured — the direct symbol is local and only the thunk is exported": 6,
     "non-final class property dispatch is unmeasured": 3,
-    "not a function; only functions are bound": 73,
+    "not a function; only functions are bound": 76,
     "objc-entry: @objc declaration; the ObjC entry is a local symbol reached by selector, with self in x0": 1,
     "parameter 0 has type \"[Swift.Double : Swift.Int]\": dictionary key Swift.Double is not a measured key; Int and String are": 1,
     "parameter 0 has type \"any Swift.Error\": protocol Swift.Error is declared in module Swift, whose protocol declarations this interface does not print": 1,
@@ -3588,11 +3688,11 @@
     "parameter 0 has type \"swiftfixture.DestroyTracker?\": optional payload swiftfixture.DestroyTracker: type \"swiftfixture.DestroyTracker\" has no measured Go lowering": 1,
     "parameter 0 has type \"swiftfixture.T2bxAnyValue\": T2bxAnyValue is an erasing box: a frozen struct whose one stored property is the class reference swiftfixture.T2bxAnyValueStorage, so the value is returned directly in one register at +1 and nothing here runs the release it owes": 1,
     "parameter 0 type PackedSubword cannot be constructed; its initializer is not bound": 1,
-    "property accessor is unresolved or unsupported": 50,
+    "property accessor is unresolved or unsupported": 51,
     "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 27,
     "receiver method is ambiguous or unsupported": 2,
     "receiver parent has inheritance or conformance": 42,
-    "receiver parent is not a resilient struct": 21,
+    "receiver parent is not a resilient struct": 22,
     "result element 0 is the opaque type \"some swiftfixture.CustomValueProtocol\"; a tuple of opaque results shares one descriptor and its element placement is unmeasured": 1,
     "result type \"some Swift.Hashable\": opaque result some Swift.Hashable names protocol Swift.Hashable, which this module does not declare": 1,
     "result type \"some swiftfixture.T2axClassOnly\": opaque result some swiftfixture.T2axClassOnly is constrained to a class; its underlying type is a reference and the return convention for one is unmeasured": 1,
@@ -3606,7 +3706,7 @@
     "result type Swift.Set\u003cSwift.Int\u003e is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed": 2,
     "result type [Swift.String : Swift.Int] is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed": 2,
     "returns Void; there is no result to compare against Swift": 1,
-    "static receiver property is unsupported": 6,
+    "static receiver property is unsupported": 7,
     "subscript: non-final class subscript; only the dispatch thunk is exported": 1,
     "subscript: subscript of a generic type; the nominal's metadata is a hidden argument that is not supplied": 1,
     "subscript: subscript; its accessors are mangled and called, but no receiver is obtained": 5,
@@ -3619,7 +3719,7 @@
     "unmeasured: array of the nominal swiftfixture.SwiftarrayxTracker: its element stride is not part of its ABI": 2,
     "unmeasured: variadic of Swift.String, which Swift passes as an Array: Array of String parameter": 1,
     "unmeasured: variadic of Swift.UInt8, which Swift passes as an Array: Array of Swift.UInt8 parameter; the measured elements are Int, Int64, Double and Float": 1,
-    "unsupported property type": 20,
+    "unsupported property type": 21,
     "unsupported-shape: inout parameter of type swiftfixture.NonTrivialValue; only a whole-word integer pointee's storage is measured": 1,
     "unsupported-shape: inout parameter of type swiftfixture.ResilientPoint; only a whole-word integer pointee's storage is measured": 1,
     "unsupported-shape: member of extension Foundation.UUID; extension target is foreign module": 2,

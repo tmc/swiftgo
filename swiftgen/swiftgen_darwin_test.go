@@ -131,6 +131,21 @@ var fixtureSubstitutions = []Substitution{
 		Members: map[string]string{"H.Element": "swiftfixture.T1cxElem"}},
 }
 
+// fixtureAsyncFuncs are the async declarations A1 admits.
+//
+// The list is the admission. Every other async declaration of the fixture --
+// a1xVoid, a1xYieldThread and the older asyncDouble -- keeps the classifier's
+// refusal, and a1xVoid is listed nowhere on purpose: an async call returning
+// Void has nothing to compare against Swift, which is the same reason a
+// synchronous Void call is refused.
+//
+// The four here are the four shapes the slice claims. a1xWrap cannot suspend
+// and a1xYield must, which are the two halves of the suspension question and
+// are invisible in the declaration; a1xThrows carries the error in x20 rather
+// than the x21 a synchronous throw uses; a1xCancelPoll is the cancellation
+// case.
+var fixtureAsyncFuncs = []string{"a1xWrap", "a1xYield", "a1xThrows", "a1xCancelPoll"}
+
 // generate runs the generator over the fixture and writes the result to a
 // package directory under testdata, which go test ./... does not walk into and
 // which is nonetheless inside this module, as the generated import of swiftcall
@@ -154,6 +169,7 @@ func generate(t *testing.T) (*Result, string) {
 		},
 		SwiftEnv:      []string{"DYLD_LIBRARY_PATH=" + fixtureDir},
 		Substitutions: fixtureSubstitutions,
+		AsyncFuncs:    fixtureAsyncFuncs,
 	}
 	res, err := g.Generate()
 	if err != nil {
@@ -178,6 +194,7 @@ func generate(t *testing.T) (*Result, string) {
 	writeT1cConformanceGate(t, outDir)
 	writeT2aExistentialGate(t, outDir)
 	writeB4Gate(t, outDir)
+	writeA1AsyncGate(t, outDir)
 	return res, outDir
 }
 
@@ -225,6 +242,23 @@ var t2aExistentialGate []byte
 //
 //go:embed testdata/b4inoutthrows/zz_b4_test.go
 var b4Gate []byte
+
+// a1AsyncGate is the fixture's own gate over the generated async bindings,
+// carried beside the generated files for the reason the close-order gate is:
+// it reads the fixture's A1xBoxed deinit counter and swiftcall's own
+// completion counters, and the differential is blind to both -- a leaked error
+// box and a released one print the same string, and a task completed twice
+// prints what the first completion carried.
+//
+//go:embed testdata/a1async/zz_a1async_test.go
+var a1AsyncGate []byte
+
+func writeA1AsyncGate(t *testing.T, dir string) {
+	t.Helper()
+	if err := os.WriteFile(filepath.Join(dir, "zz_a1async_test.go"), a1AsyncGate, 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
 
 func writeB4Gate(t *testing.T, dir string) {
 	t.Helper()
@@ -312,6 +346,19 @@ func TestGenerateFixture(t *testing.T) {
 	// produce. Naming them rather than counting them makes a declaration
 	// that silently stops being bound a failure.
 	want := []string{
+		// A1. Four async bindings and the four synchronous readers the
+		// async gates compare against. Each async name is a call that
+		// creates a Swift task, allocates the callee's frame at a size
+		// read from the callee's own async function pointer, and blocks
+		// the calling goroutine until a resume funclet delivers.
+		"A1xBodyRanOnThisThread",
+		"A1xBoxedDeinits",
+		"A1xCancelPoll",
+		"A1xReadLastBodyThread",
+		"A1xReadVoidCount",
+		"A1xThrows",
+		"A1xWrap",
+		"A1xYield",
 		"AbiMakeDoublePair",
 		"AbiMixIntsAndDoubles",
 		"AbiNinthInt",
@@ -838,6 +885,17 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture..swifterrorxBoxed:=Swift.Int#false->Swift.Int",
 		"swiftfixture..swifterrorxBoxedDeinits->Swift.Int",
 		"swiftfixture..e1xMovedFree:=Swift.Int#false->Swift.Int",
+		// A1. The four async bindings and the four synchronous readers
+		// beside them. a1xVoid, a1xYieldThread and asyncDouble are not
+		// here: each is refused, by name, in the refusal census below.
+		"swiftfixture..a1xWrap:=Swift.Int#false->Swift.Int",
+		"swiftfixture..a1xYield:=Swift.Int#false->Swift.Int",
+		"swiftfixture..a1xReadVoidCount->Swift.Int",
+		"swiftfixture..a1xThrows:=Swift.Int#false->Swift.Int",
+		"swiftfixture..a1xBoxedDeinits->Swift.Int",
+		"swiftfixture..a1xCancelPoll:=Swift.Int#false->Swift.Int",
+		"swiftfixture..a1xReadLastBodyThread->Swift.Int",
+		"swiftfixture..a1xBodyRanOnThisThread->Swift.Bool",
 	}
 	var gotIdentities []string
 	for _, accepted := range res.Accepted {
@@ -1161,8 +1219,14 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 	// its code property and the class itself each add one refusal of the
 	// kind its shape already produced. No rule changed. See "## Changed
 	// expectations" in the B4 record.
+	// Five more moved by one when A1 added A1xBoxed, for exactly the reason
+	// B4's SwifterrorxBoxed moved four: it is a class with a deinit, a
+	// static deinitCount, a stored code property and a description
+	// property, and each adds one refusal of the kind its shape already
+	// produced. No rule changed. See "## Changed expectations" in the A1
+	// record.
 	wantReceiverReasons := map[string]int{
-		"deinitializer is not callable from Go":           17,
+		"deinitializer is not callable from Go":           18,
 		"frozen receiver":                                 5,
 		"generic receiver parent":                         6,
 		"non-final class property dispatch is unmeasured": 3,
@@ -1175,9 +1239,9 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// lands on "unsupported property type". No rule changed and no
 		// declaration changed verdict. See "## Changed expectations" in
 		// the F1 record.
-		"property accessor is unresolved or unsupported": 50,
+		"property accessor is unresolved or unsupported": 51,
 		"receiver parent has inheritance or conformance": 42,
-		"receiver parent is not a resilient struct":      21,
+		"receiver parent is not a resilient struct":      22,
 		// D1 split the string above. It covered four unrelated
 		// mechanisms; these two name two of them, and the classifier's
 		// own metatype-self verdict — which the string used to
@@ -1191,9 +1255,9 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// shape the generator emits a call for. The remaining eight are
 		// stored, so they print "{ get set }" and export a setter and a
 		// modify coroutine this does not call.
-		"static receiver property is unsupported":                                               6,
+		"static receiver property is unsupported":                                               7,
 		"accessor-coroutine: coroutine accessor _read; the yield-once convention is unmeasured": 2,
-		"unsupported property type":                                                             20,
+		"unsupported property type":                                                             21,
 		// The subscript refusals, one per shape. Each is produced by a
 		// declaration of the fixture and each names a different blocker.
 		"subscript: subscript; its accessors are mangled and called, but no receiver is obtained":                  5,

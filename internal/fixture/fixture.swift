@@ -2845,3 +2845,129 @@ extension D1xFinalBox {
         D1xFinalBox(seed: seed).code(a)
     }
 }
+
+// MARK: - A1x — async completion
+//
+// The a1x prefix marks roadmap A1's slice. Every declaration is a top-level,
+// non-isolated async function: nothing here is an actor member, nothing is
+// @MainActor, and nothing is a class or protocol requirement, because the
+// dispatch-thunk async function pointer (TjTu) carries a different frame size
+// from the direct one and no measurement in this slice covers it.
+//
+// The set is chosen so that each of the five shapes the slice claims has one
+// declaration that can show the mistake, and so that the two halves of the
+// suspension question are both present. Measured on DEV, arm64, Swift 6.3.3:
+// whether an async callee tail-calls swift_task_switch at entry, and so needs
+// a live AsyncTask, is a property of its BODY and is invisible in its
+// declaration. a1xWrap is written with the wrapping operator and takes the
+// no-task path; a1xYield genuinely suspends. A binding correct for one and
+// not the other would pass a suite containing only the other.
+
+// a1xWrap is the async callee that CANNOT suspend: a call-free body written
+// with &+, which the compiler lowers to a single funclet with a two-word
+// frame and no runtime call at all. It is the async ABI with nothing else in
+// the way, so a wrong context register faults here and nowhere earlier.
+public func a1xWrap(_ x: Int) async -> Int {
+    return x &+ 1
+}
+
+// a1xYield genuinely suspends: Task.yield enqueues the continuation on the
+// global executor and returns, so the completion arrives on a thread the
+// caller did not create. The weight makes a dropped or duplicated resume a
+// wrong number rather than the same one.
+public func a1xYield(_ x: Int) async -> Int {
+    await Task.yield()
+    return x &* 3 &+ 1
+}
+
+// a1xVoidCount records how many times a1xVoid ran to completion. With no
+// result register to read, ran-or-did-not-run is a1xVoid's entire observable,
+// exactly as swifterrorxVoidCount is for B4's void throw.
+public private(set) var a1xVoidCount: Int = 0
+
+public func a1xVoid(_ x: Int) async {
+    await Task.yield()
+    a1xVoidCount &+= x
+}
+
+public func a1xReadVoidCount() -> Int {
+    return a1xVoidCount
+}
+
+// A1xBoxed is the thrown error with a deinit, for the reason SwifterrorxBoxed
+// is: a leaked error box and a released one print the same string, and only a
+// counter tells them apart. The async throw is a separate register from the
+// synchronous one — x20, not x21 — so B4's counter cannot stand in for this.
+public final class A1xBoxed: Error, CustomStringConvertible {
+    public static var deinitCount: Int = 0
+    public let code: Int
+    public init(code: Int) { self.code = code }
+    deinit { A1xBoxed.deinitCount &+= 1 }
+    public var description: String { "A1xBoxed(code: \(code))" }
+}
+
+// a1xThrows suspends and then throws, so the error travels out of a resume
+// funclet rather than out of the entry. On the thrown path x0 is meaningless:
+// measured, it held a text-segment address at -O and 1 at -Onone for the same
+// declaration, so a binding that reported x0 as the answer would print a
+// plausible integer.
+public func a1xThrows(_ x: Int) async throws -> Int {
+    await Task.yield()
+    if x < 0 {
+        throw A1xBoxed(code: x)
+    }
+    return x &* 5 &+ 1
+}
+
+public func a1xBoxedDeinits() -> Int {
+    return A1xBoxed.deinitCount
+}
+
+// a1xCancelPoll is the cooperative-cancellation case. It suspends once and
+// then asks, so a cancellation delivered before the task is enqueued is
+// observed after the resume and answered with a value the caller can check.
+// Cancellation never severs the completion: the call still completes, with a
+// different answer.
+public func a1xCancelPoll(_ x: Int) async -> Int {
+    await Task.yield()
+    if Task.isCancelled {
+        return -1
+    }
+    return x &+ 2
+}
+
+// a1xCurrentThread is INTERNAL, not public. A public declaration returning a
+// raw thread identity would be bound and then compared against Swift's own
+// answer in a different process, where the number is necessarily different;
+// the two questions below are asked instead, and both answer the same in any
+// fresh process, so the differential compares them without a special case.
+func a1xCurrentThread() -> Int {
+    var tid: UInt64 = 0
+    pthread_threadid_np(nil, &tid)
+    return Int(tid)
+}
+
+// a1xLastBodyThread is the thread a1xYieldThread's body ran on AFTER its
+// suspension. The resume funclet is tail-branched to by the body on the body's
+// own thread, so this is also the thread the completion is delivered on. It is
+// zero until a1xYieldThread has run, which is what tells "the body ran
+// somewhere else" from "the body did not run".
+public private(set) var a1xLastBodyThread: Int = 0
+
+public func a1xYieldThread(_ x: Int) async -> Int {
+    await Task.yield()
+    a1xLastBodyThread = a1xCurrentThread()
+    return x &+ 1
+}
+
+public func a1xReadLastBodyThread() -> Int {
+    return a1xLastBodyThread
+}
+
+// a1xBodyRanOnThisThread answers, from Swift, whether the thread the caller is
+// on right now is the thread a1xYieldThread's resumed body ran on. Asking
+// Swift is what makes it a measurement rather than a comparison of two numbers
+// Go produced.
+public func a1xBodyRanOnThisThread() -> Bool {
+    return a1xLastBodyThread != 0 && a1xLastBodyThread == a1xCurrentThread()
+}

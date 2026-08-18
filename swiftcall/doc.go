@@ -36,8 +36,13 @@
 // express.
 //
 // It does not touch x22, the async task context. An async Swift function
-// called through this path runs with no task context and does not suspend
-// where the caller expects.
+// called through this path runs with no task context: measured, the callee
+// reads its continuation out of x22 and branches through whatever the register
+// held, and the process dies with EXC_BAD_ACCESS. Not every async callee
+// faults there -- a call-free body compiled with wrapping arithmetic is
+// lowered to a funclet that touches no runtime at all -- so "calling an async
+// entry through this path always crashes" is not a rule to write a test
+// against; what is a rule is that the call is wrong.
 //
 // That shape is refused before it reaches here:
 // [github.com/tmc/swiftgo/swiftinterface.Classify] gives an async or
@@ -45,6 +50,22 @@
 // VerdictActorIsolated. Only VerdictDirect and VerdictStub are bound. A
 // caller reaching Call or Invoke directly, without that classification, gets
 // no such refusal.
+//
+// # Async calls
+//
+// [AsyncPlan] is the async convention, which is not this one with a suspension
+// added. The caller creates a task, allocates the callee's frame from the task
+// allocator at a size read from the callee's own async function pointer --
+// [ReadAsyncFunction] -- writes a two-word {Parent, ResumeParent} header,
+// passes the arguments in x0 through x7 and the context in x22, and supplies
+// its own continuation, because every resume funclet the compiler emits is a
+// local symbol that dlsym cannot find. A throwing async callee returns its
+// error in x20, not the x21 a synchronous throwing callee uses, and the result
+// of a suspending call arrives on a thread the caller did not create.
+//
+// [AsyncPlan.Start], [AsyncCall.Enqueue] and [AsyncCall.Wait] are those three
+// steps. The global executor is not hooked and no thread is donated to it. See
+// docs/specs/a1-async-completion-2026-08-17.md.
 //
 // # Argument lifetimes are the caller's responsibility
 //

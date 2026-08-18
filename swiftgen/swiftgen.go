@@ -101,6 +101,20 @@ type Generator struct {
 	// no declaration is an error from [Generator.Generate] rather than a
 	// substitution silently dropped.
 	Substitutions []Substitution
+
+	// AsyncFuncs names the async declarations this generator may bind. It
+	// is empty by default, and an empty AsyncFuncs admits no async
+	// declaration at all.
+	//
+	// The opt-in is the admission, not a filter over one. The classifier
+	// still gives every async declaration [swiftinterface.VerdictAsync], so
+	// nothing in the SDK-wide accounting moves and no framework starts
+	// emitting async bindings because a slice landed. A name listed here
+	// is still refused, by name, unless its shape is one A1 measured; see
+	// [Generator.bindAsync]. A name that matches no async declaration
+	// simply binds nothing, the same way a receiver selection that matches
+	// nothing does.
+	AsyncFuncs []string
 }
 
 type Selection struct {
@@ -202,6 +216,23 @@ type Binding struct {
 	// module that returns a container of that protocol. It is nil for every
 	// other parameter.
 	Producers [][]ExistentialProducer
+	// Async marks a binding of an async declaration. Its call is not the
+	// synchronous one with a suspension added: the task context travels in
+	// x22, the caller allocates the callee's frame at a size read from the
+	// callee's own async function pointer, and a throwing async callee
+	// returns its error in x20 rather than x21. Plan is unused for such a
+	// binding and AsyncPlan describes the call instead.
+	Async bool
+	// AsyncPlan is the async call shape. It is the zero value for a
+	// synchronous binding.
+	AsyncPlan swiftcall.AsyncPlan
+	// AsyncPointer is the symbol of the callee's async function pointer:
+	// the declaration's own symbol with Tu appended. Both symbols are
+	// resolved, because they are used for different things -- the call
+	// branches to the direct entry and the frame size is read from this
+	// one -- and a binding that resolved only the first would have to
+	// hardcode the second.
+	AsyncPointer string
 }
 
 // An ExistentialProducer is a declaration that returns a value of one protocol
@@ -327,6 +358,13 @@ type Result struct {
 	// routes through a plan, so the plans are the complete ABI description
 	// of the package; they serialize deterministically.
 	Plans []swiftcall.Plan
+	// AsyncPlans is one async call plan per emitted async call site, in the
+	// same order. An async binding has no [swiftcall.Plan] -- its call is a
+	// different ABI, not the synchronous one with a suspension added -- so
+	// it is not in Plans, and a reader that walked Plans looking for every
+	// call site would miss it. Both lists together are the package's call
+	// surface.
+	AsyncPlans []swiftcall.AsyncPlan
 }
 
 type AcceptedDeclaration struct {
@@ -604,6 +642,10 @@ func (g *Generator) Generate() (*Result, error) {
 		res.Plans = append(res.Plans, m.Plan)
 	}
 	for _, bind := range res.Bound {
+		if bind.Async {
+			res.AsyncPlans = append(res.AsyncPlans, bind.AsyncPlan)
+			continue
+		}
 		res.Plans = append(res.Plans, bind.Plan)
 	}
 	for _, receiver := range res.Receivers {
@@ -1010,6 +1052,15 @@ func receiverParamsMatch(params []swiftinterface.Param, types, labels []string) 
 func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 	if d.Kind != swiftinterface.KindFunc {
 		return Binding{}, "not a function; only functions are bound"
+	}
+	// An async declaration reaches a binding only by being named in
+	// AsyncFuncs, and even then only if its shape is one A1 measured.
+	// Every other async declaration keeps the classifier's refusal.
+	if d.IsAsync {
+		if !g.asyncAdmitted(d) {
+			return Binding{}, verdictReason(d)
+		}
+		return g.bindAsync(d)
 	}
 	if d.Verdict != swiftinterface.VerdictDirect {
 		return Binding{}, verdictReason(d)
@@ -2255,6 +2306,9 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	fmt.Fprintf(&b, "package %s\n\n", pkg)
 
 	b.WriteString("import (\n")
+	if packageUsesAsync(res) {
+		b.WriteString("\t\"context\"\n")
+	}
 	if packageUsesEscaping(res) {
 		b.WriteString("\t\"errors\"\n")
 	}
@@ -2349,6 +2403,10 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 		emitPlan(&b, planVar("Metadata"+m.GoName), m.Plan)
 	}
 	for _, bind := range res.Bound {
+		if bind.Async {
+			emitAsyncPlan(&b, planVar(bind.GoName), bind.AsyncPlan)
+			continue
+		}
 		emitPlan(&b, planVar(bind.GoName), bind.Plan)
 	}
 	for _, receiver := range res.Receivers {
@@ -2372,6 +2430,10 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	g.emitOpaqueTypes(&b, pkg, res)
 
 	for _, bind := range res.Bound {
+		if bind.Async {
+			g.emitAsyncFunc(&b, pkg, bind)
+			continue
+		}
 		g.emitFunc(&b, pkg, bind)
 	}
 	for _, receiver := range res.Receivers {
@@ -2421,6 +2483,11 @@ func handleSymbols(res *Result) []handleSymbol {
 	}
 	for _, bind := range res.Bound {
 		out = append(out, handleSymbol{bind.Symbol, symbolVar(bind.GoName)})
+		if bind.Async {
+			// Both symbols, resolved in one table. The frame size
+			// lives only in the second one.
+			out = append(out, handleSymbol{bind.AsyncPointer, asyncPointerVar(bind.GoName)})
+		}
 	}
 	for _, receiver := range res.Receivers {
 		out = append(out, handleSymbol{receiver.Metadata, symbolVar(receiver.GoName + "Metadata")})
@@ -2473,6 +2540,12 @@ func (g *Generator) emitHandle(b *bytes.Buffer, pkg string, res *Result) {
 	if packageUsesRuntime(res) {
 		b.WriteString("\truntime *swiftruntime.Runtime\n")
 	}
+	if packageUsesAsync(res) {
+		b.WriteString("\t// async holds the Swift concurrency entry points every async\n")
+		b.WriteString("\t// call needs. They are resolved at Open, where a missing one is\n")
+		b.WriteString("\t// an error a caller can see, rather than at the first call.\n")
+		b.WriteString("\tasync *swiftcall.AsyncRuntime\n")
+	}
 	for _, w := range res.Witnesses {
 		fmt.Fprintf(b, "\t%s swiftruntime.Protocol\n", protocolVar(w.GoName))
 	}
@@ -2517,6 +2590,21 @@ func (g *Generator) emitHandle(b *bytes.Buffer, pkg string, res *Result) {
 	if packageUsesRuntime(res) {
 		b.WriteString("\tlib.runtime, err = swiftruntime.Open()\n\tif err != nil {\n")
 		fmt.Fprintf(b, "\t\treturn nil, fmt.Errorf(%q, err)\n", pkg+": open Swift runtime: %w")
+		b.WriteString("\t}\n")
+	}
+	if packageUsesAsync(res) {
+		b.WriteString("\tconcurrency, err := swiftruntime.OpenConcurrency()\n\tif err != nil {\n")
+		fmt.Fprintf(b, "\t\treturn nil, fmt.Errorf(%q, err)\n", pkg+": open Swift concurrency runtime: %w")
+		b.WriteString("\t}\n")
+		b.WriteString("\tlib.async = &swiftcall.AsyncRuntime{\n")
+		b.WriteString("\t\tTaskCreate:        concurrency.TaskCreate(),\n")
+		b.WriteString("\t\tTaskEnqueueGlobal: concurrency.TaskEnqueueGlobal(),\n")
+		b.WriteString("\t\tTaskAlloc:         concurrency.TaskAlloc(),\n")
+		b.WriteString("\t\tTaskDealloc:       concurrency.TaskDealloc(),\n")
+		b.WriteString("\t\tTaskCancel:        concurrency.TaskCancel(),\n")
+		b.WriteString("\t}\n")
+		b.WriteString("\tif err := lib.async.Validate(); err != nil {\n")
+		fmt.Fprintf(b, "\t\treturn nil, fmt.Errorf(%q, err)\n", pkg+": open Swift concurrency runtime: %w")
 		b.WriteString("\t}\n")
 	}
 	if packageUsesThrows(res) {
@@ -3165,7 +3253,11 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 	// file carries; math is used only by the float rows, and a package with
 	// no float binding would not compile with it. Measured on
 	// CoreAIDelegates, whose one binding takes no arguments at all.
-	b.WriteString("import (\n\t\"errors\"\n\t\"fmt\"\n")
+	b.WriteString("import (\n")
+	if packageUsesAsync(&Result{Bound: bound}) {
+		b.WriteString("\t\"context\"\n")
+	}
+	b.WriteString("\t\"errors\"\n\t\"fmt\"\n")
 	if packageUsesFloat(&Result{Bound: bound}) {
 		b.WriteString("\t\"math\"\n")
 	}
@@ -3267,6 +3359,15 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			if bindingIsEffect(bind) {
 				swiftExpr = effectSwiftExpr(bind, row)
 			}
+			if bind.Async {
+				// An async row is awaited. Swift's own answer is
+				// still the expectation, and it is produced by
+				// suspending the same way the Go binding does,
+				// which is what makes the comparison a
+				// comparison rather than two spellings of one
+				// arithmetic expression.
+				swiftExpr = asyncSwiftExpr(bind, row)
+			}
 			if bind.ResultShape.kind == shapeOpaque {
 				// An opaque value has no printed form either,
 				// and its identity is the whole question: Go
@@ -3324,6 +3425,8 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 	b.WriteString("\t})\n}\n")
 	for _, bind := range bound {
 		switch {
+		case bind.Async:
+			emitAsyncVerifyHelper(&b, bind)
 		case len(bind.Substitution) > 0:
 			emitSubstitutedVerifyHelper(&b, bind)
 		case bind.ResultShape.kind == shapeOpaque:
@@ -3945,4 +4048,73 @@ func stringSlice(in []string) string {
 	}
 	b.WriteString("}")
 	return b.String()
+}
+
+// asyncSwiftExpr renders the Swift side of a differential row for an async
+// binding.
+//
+// It is a closure expression for the reason effectSwiftExpr is: a throwing
+// async call needs a do/catch, and the rendered string is the comparison.
+// Swift decides what "ok:22" and "threw" mean for this declaration, and Go has
+// to arrive at the same string by its own route -- through a task it created,
+// a frame it allocated, and a resume funclet it wrote.
+func asyncSwiftExpr(bind Binding, row int) string {
+	var args strings.Builder
+	for i, s := range bind.ParamShapes {
+		if i > 0 {
+			args.WriteString(", ")
+		}
+		lit, _ := sampleShape(s, row, i)
+		if bind.Throws {
+			lit = strconv.Itoa(throwSampleInt(row, i))
+		}
+		if label := bind.Labels[i]; label != "" {
+			args.WriteString(label + ": " + lit)
+		} else {
+			args.WriteString(lit)
+		}
+	}
+	call := bind.SwiftName + "(" + args.String() + ")"
+	if bind.Throws {
+		return "await { () async -> String in do { let r = try await " + call +
+			"; return \"ok:\\(r)\" } catch { return \"threw\" } }()"
+	}
+	return "await { () async -> String in let r = await " + call + "; return \"ok:\\(r)\" }()"
+}
+
+// emitAsyncVerifyHelper writes the Go side of an async differential row.
+//
+// A Swift throw becomes the string "threw" and nothing else does, for the
+// reason emitEffectVerifyHelper gives: any other error is a handle, plan or
+// task failure, which is a bug in the generator rather than an answer this row
+// is entitled to render, and turning it into "threw" would let a binding that
+// never ran agree with a Swift expression that threw.
+func emitAsyncVerifyHelper(b *bytes.Buffer, bind Binding) {
+	fmt.Fprintf(b, "func swiftVerify%s(", bind.GoName)
+	for i, t := range bind.Params {
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		fmt.Fprintf(b, "a%d %s", i, t)
+	}
+	b.WriteString(") string {\n")
+	var args []string
+	for i := range bind.Params {
+		args = append(args, fmt.Sprintf("a%d", i))
+	}
+	call := "context.Background()"
+	if len(args) > 0 {
+		call += ", " + strings.Join(args, ", ")
+	}
+	fmt.Fprintf(b, "\tgot, err := lib.%s(%s)\n", bind.GoName, call)
+	b.WriteString("\tif err != nil {\n")
+	if bind.Throws {
+		b.WriteString("\t\tvar thrown *swiftruntime.SwiftError\n")
+		b.WriteString("\t\tif !errors.As(err, &thrown) { panic(err) }\n")
+		b.WriteString("\t\treturn \"threw\"\n")
+	} else {
+		b.WriteString("\t\tpanic(err)\n")
+	}
+	b.WriteString("\t}\n")
+	b.WriteString("\treturn \"ok:\" + fmt.Sprint(got)\n}\n\n")
 }
