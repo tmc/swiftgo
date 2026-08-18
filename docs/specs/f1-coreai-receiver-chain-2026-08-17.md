@@ -579,6 +579,16 @@ probe above says the blocker is the asset and not the ABI. Every route to an
 model that already exists, and the fourth is `model(for:options:)`, which needs
 a model file this host does not have.
 
+`[READ, added after F2]` The count is unchanged by F2 — still 2 accepted against
+41 refused over 43, because F2 neither regenerated this package nor reached a
+host with CoreAI. The two `async` routes named above are still refused, but no
+longer for being `async`: F2 landed the async indirect result, the static async
+member of a struct and the async member of a final class, and classified both
+routes on DEV against the interface file. Their remaining blockers are the
+foreign extension target, the foreign resilient result, four resilient aggregate
+arguments, three defaults with no fetchable generator, arm64e, and a machine.
+See `f2-coreai-async-route-2026-08-17.md` §7.
+
 `[READ]` **It does not land Optional-of-resilient returns as a binding.** The
 ABI is measured — this document's own runtime test proves both discriminator
 polarities on DEV — and the generator still refuses the shape by name. The

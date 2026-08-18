@@ -394,6 +394,15 @@ Nothing was deleted. Each entry is a value that changed and why.
   size were read in the prior art and never run here.
 * **No async indirect result, no ninth argument, no float or vector argument,
   no `self`, no generics, no `String` or aggregate across a suspension.**
+
+  **Corrected by F2, on the same tree, and left as written above rather than
+  edited.** Three of those refusals are lifted for the shapes F2 measured and
+  ran: an async **indirect result** (in x0 as a leading argument, with the
+  thrown path leaving the buffer untouched), a **static** async member of a
+  struct, and an **instance** async member of a **final** class with `self` in
+  x20 held at +1 across the completion. The `Tj`/`TjTu` refusal itself stands,
+  and so do the ninth argument, floats and vectors, generics, and any aggregate
+  across a suspension. See `f2-coreai-async-route-2026-08-17.md`.
 * **arm64e is untouched.** Everything here is plain arm64 where ptrauth signing
   is a no-op. The `AsyncContextParent` (0xbda2) and `AsyncContextResume`
   (0xd707) discriminators and the async function pointer's own signing are

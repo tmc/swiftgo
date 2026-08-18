@@ -223,3 +223,15 @@ parser reads `let` declarations that were previously invisible. Nothing past
 were driven through `model(for:options:)` in Swift and none loaded, so
 `loadFunction(named:)` has still not been reached by any route. See
 `f1-coreai-receiver-chain-2026-08-17.md`.
+
+**Unchanged by F2, and the reason is worth stating.** F2 landed the async
+indirect result, the async member of a final class and the static async member
+of a struct, and lifted `swiftmangle`'s missing static `Z`; it did **not**
+regenerate this package and did not run on a host with CoreAI, so the count is
+still **two accepted against forty-one refused over forty-three**. What F2
+changed is *why* the two async routes are refused. Classified on DEV against the
+interface file, `AIModel.init(contentsOf:options:)` and `AIModel.specialize(...)`
+are no longer refused for the async ABI: the blockers are now that the extension
+extends another module's type, that the result and four arguments are foreign or
+resilient aggregates, that three arguments are defaulted with no fetchable
+generator, arm64e, and a machine. See `f2-coreai-async-route-2026-08-17.md` §7.
