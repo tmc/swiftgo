@@ -214,8 +214,12 @@ $ ./swiftgo.bin gen -macos 27.0 -arch arm64e \
 1 accepted, 34 refused
 ```
 
-The four files it wrote are checked in unmodified under
-`internal/coreaidelegates/`, beside one hand-written file: the gate. The binding:
+**Superseded by F1**, which regenerated this package on the same host from the
+same interface and printed `2 accepted, 41 refused` over 43 declarations: it
+binds `AIModelCache.default` as well, and its parser reads the eight `let`
+declarations this one could not see. The four files it wrote were checked in
+unmodified under `internal/coreaidelegates/`, beside one hand-written file: the
+gate. F1 checked in the regenerated four beside two. The binding:
 
 ```go
 func (lib *Handle) AIModelDeviceArchitectureName() (string, error) {
@@ -391,8 +395,10 @@ path has a witness that does not depend on having CoreAI.
 ## What this does not do
 
 `[INFERRED]` A first call does not make CoreAI usable, and the numerator says
-so: **1 accepted, 34 refused** in CoreAIDelegates. It does not load a model, run
-inference, or reach `loadFunction`. Every route to an `AIModel` receiver is
+so: **1 accepted, 34 refused** in CoreAIDelegates — **2 accepted, 41 refused**
+over 43 declarations after F1. It does not load a model, run inference, or reach
+`loadFunction`, and neither does F1: 301 compiled-model directories on H27 were
+driven through `model(for:options:)` in Swift itself and none loaded. Every route to an `AIModel` receiver is
 still refused — two are `async`, one needs a bookmark of a real model, one needs
 a model file — and reaching them needs an async slice or a model asset.
 

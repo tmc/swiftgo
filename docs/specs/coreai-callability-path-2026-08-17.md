@@ -210,5 +210,16 @@ against a mutated copy of the tree. Step 5's zero-metatype and dropped-release
 cases turned out to be measurements rather than teeth, for reasons this
 document did not anticipate. See `f0-coreai-first-call-2026-08-17.md`.
 
-No other CoreAI function has been called: the count is one accepted
-declaration against thirty-four refused.
+At the time this was written no other CoreAI function had been called: the
+count was one accepted declaration against thirty-four refused. **Superseded
+again on the same day.** `CoreAIDelegates.AIModelCache.default` — the getter of
+a `static let` of a final class — has since been called from Go by a generated
+binding on the same host, its result's dynamic type agreed with Swift's
+reflection, and its +1 class reference is gated by a retain-count balance that
+moves in both directions. The count is now **two accepted declarations against
+forty-one refused**, over forty-three rather than thirty-five, because F1's
+parser reads `let` declarations that were previously invisible. Nothing past
+`AIModelCache.default` is reachable: 301 compiled-model directories on that host
+were driven through `model(for:options:)` in Swift and none loaded, so
+`loadFunction(named:)` has still not been reached by any route. See
+`f1-coreai-receiver-chain-2026-08-17.md`.
