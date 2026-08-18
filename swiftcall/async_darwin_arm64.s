@@ -7,8 +7,12 @@
 // swiftfixture.a1xWrap and swiftfixture.a1xYield on darwin/arm64:
 //
 //	x22 carries the async context, into and out of every funclet.
-//	x0 through x7 carry the ordinary arguments.
-//	x20 carries the error of a throwing callee, on resume only.
+//	x0 through x7 carry the ordinary arguments. An indirect result's
+//	buffer is x0 and LEADS them, so every declared argument shifts up one
+//	register; the shift is done where the register vector is composed, in
+//	AsyncPlan.StartWith, not here.
+//	x20 carries the receiver of an async member on entry, and the error of
+//	a throwing callee on resume. One register, two phases.
 //	A funclet never returns. It restores the stack pointer, the frame
 //	pointer and the link register to what it was entered with and tail
 //	branches to the next funclet, so the whole chain runs at one stack
@@ -77,6 +81,16 @@ TEXT ·asyncEntryTrampoline(SB), NOSPLIT|NOFRAME, $0
 	MOVD 88(R22), R5
 	MOVD 96(R22), R6
 	MOVD 104(R22), R7
+
+	// x20 is the receiver of an async member at ENTRY, and the error of a
+	// throwing callee on RESUME. They are different phases of one call, so
+	// it is written here, after the last BL, and read in the resume
+	// funclet below; neither is ever taken for the other.
+	//
+	// It is written unconditionally, and zero where the plan declares no
+	// receiver. x20 is callee-saved, so leaving it alone would hand the
+	// callee whatever the previous call left there.
+	MOVD 112(R22), R20
 
 	MOVD 8(RSP), R27
 	MOVD 0(RSP), R30

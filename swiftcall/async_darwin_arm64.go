@@ -105,6 +105,23 @@ const (
 	// AsyncResultInt is a single integer or pointer word, delivered in x0
 	// to the resume funclet.
 	AsyncResultInt
+	// AsyncResultIndirect is a value the callee writes into a buffer the
+	// CALLER owns, whose address it receives in x0 as a LEADING argument.
+	//
+	// It is x0 and not the x8 of the synchronous path, so every formal
+	// parameter shifts up one register. Measured under controlled
+	// variation and run: a poisoned buffer passed as the leading argument
+	// comes back holding exactly the value the callee computed, at three
+	// different addresses, while a decoy buffer passed in a register the
+	// callee does not declare is untouched every time; and swiftcall's own
+	// entry trampoline never writes x8, so a callee that returned through
+	// x8 would have left the poison intact.
+	//
+	// Nothing about the result arrives in the resume funclet. x0 there is
+	// not the value — on the thrown path it held a text-segment address at
+	// -O and 1 at -Onone — so a plan with this result kind reports no
+	// [AsyncOutcome.Value] at all and the buffer is the only answer.
+	AsyncResultIndirect
 )
 
 // AsyncMaxArgs is the number of arguments an async call accepts.
@@ -133,6 +150,25 @@ type AsyncPlan struct {
 	// unconditionally would report a fabricated error out of whatever the
 	// register happened to hold.
 	Throws bool
+	// Self is whether the callee takes a receiver in x20 at ENTRY.
+	//
+	// x20 is the same register the error comes back in, and the two are
+	// not a conflict: they are different phases of one call. Measured on
+	// this project's fixture, a final class's async method begins
+	// "mov x8, x20; str x8, [x22, #0x48]" — the receiver arrives in x20
+	// and is spilled into the callee's own async context before the first
+	// suspension, and the resume funclet reloads it from there. So a
+	// binding writes x20 before the branch and reads x20 after the resume,
+	// and must never treat one as the other.
+	//
+	// The receiver is BORROWED for the whole call and nobody on the path
+	// retains it: measured, a module that defines and calls an async
+	// instance method imports no swift_retain at all. The caller's own
+	// reference is the entire lifetime guarantee and it must span the
+	// completion, not the enqueue. [AsyncPlan.StartWith] does not take
+	// that reference — it cannot, having no runtime of its own — so the
+	// caller owes it.
+	Self bool
 }
 
 // Validate reports whether the plan is a shape this package measured.
@@ -142,6 +178,13 @@ func (p AsyncPlan) Validate() error {
 	}
 	switch p.Result {
 	case AsyncResultNone, AsyncResultInt:
+	case AsyncResultIndirect:
+		// The buffer consumes x0, so a declaration with eight ordinary
+		// arguments and an indirect result already needs the outgoing
+		// stack slot this package refuses.
+		if p.Args+1 > AsyncMaxArgs {
+			return fmt.Errorf("swiftcall: async call %s takes %d arguments and an indirect result, which needs %d registers; the indirect result consumes x0 and only %d are measured", p.Symbol, p.Args, p.Args+1, AsyncMaxArgs)
+		}
 	default:
 		return fmt.Errorf("swiftcall: async call %s has an unmeasured result kind %d", p.Symbol, p.Result)
 	}
@@ -197,7 +240,14 @@ const (
 	asyncCtxCalleeCtx   = 32
 	asyncCtxToken       = 40
 	asyncCtxArgs        = 48
-	asyncCtxTotal       = 128
+	// asyncCtxSelf holds the receiver the entry funclet puts in x20. It is
+	// written for every call, zero where the callee declares no receiver:
+	// x20 is callee-saved, so a funclet that left the previous call's
+	// value there would hand the next callee a stale receiver, and a
+	// register this package writes on every path is one it can reason
+	// about.
+	asyncCtxSelf  = 112
+	asyncCtxTotal = 128
 )
 
 var asyncCalls struct {
@@ -295,9 +345,47 @@ func asyncInit(rt *AsyncRuntime) error {
 //
 // args are the callee's integer or pointer arguments, in declaration order.
 // The caller owes [AsyncCall.Release] on every path out.
+//
+// It is [AsyncPlan.StartWith] with no receiver and no result buffer, which is
+// the whole of A1's shape.
 func (p AsyncPlan) Start(rt *AsyncRuntime, fn AsyncFunction, args []uintptr) (*AsyncCall, error) {
+	return p.StartWith(rt, fn, 0, 0, args)
+}
+
+// StartWith creates the task for one call of fn with the two placements that
+// are not ordinary arguments: self, which travels in x20 at entry, and result,
+// the buffer an indirect result is written through, which travels in x0 ahead
+// of every declared argument.
+//
+// Each is required exactly when the plan says the callee takes it, and refused
+// otherwise. A zero self for a callee that reads one is a null receiver
+// dereferenced after the suspension; a buffer passed to a callee that returns
+// in registers is a value silently ignored.
+//
+// The buffer must be at least the result type's value witness Size, and must
+// stay alive and unmoved until the completion arrives — it is written by the
+// callee, on a thread the runtime chose, after this function has returned.
+// Measured: the compiler's own caller takes it from swift_task_alloc at
+// roundUp(Size, 16), and the ABI contract at the callee is only "a pointer to
+// writable memory of at least Size bytes, suitably aligned" — a malloc'd
+// buffer is written correctly and is never freed by the callee. This package
+// does not allocate it, because a Go binding cannot call swift_task_alloc from
+// outside the task.
+func (p AsyncPlan) StartWith(rt *AsyncRuntime, fn AsyncFunction, self, result uintptr, args []uintptr) (*AsyncCall, error) {
 	if err := p.Validate(); err != nil {
 		return nil, err
+	}
+	if p.Self && self == 0 {
+		return nil, fmt.Errorf("swiftcall: async call %s declares a receiver in x20 and was given none", p.Symbol)
+	}
+	if !p.Self && self != 0 {
+		return nil, fmt.Errorf("swiftcall: async call %s was given a receiver and declares none; x20 is the error register on resume and this package will not write it speculatively", p.Symbol)
+	}
+	if p.Result == AsyncResultIndirect && result == 0 {
+		return nil, fmt.Errorf("swiftcall: async call %s returns indirectly and was given no result buffer", p.Symbol)
+	}
+	if p.Result != AsyncResultIndirect && result != 0 {
+		return nil, fmt.Errorf("swiftcall: async call %s was given a result buffer and does not return indirectly", p.Symbol)
 	}
 	if err := rt.Validate(); err != nil {
 		return nil, err
@@ -352,10 +440,19 @@ func (p AsyncPlan) Start(rt *AsyncRuntime, fn AsyncFunction, args []uintptr) (*A
 	put(asyncCtxCalleeSize, uintptr(fn.ContextSize))
 	put(asyncCtxCalleeCtx, 0)
 	put(asyncCtxToken, c.token)
+	put(asyncCtxSelf, self)
+	// The register vector, composed here rather than in the funclet: for
+	// an indirect result the buffer is x0 and every declared argument
+	// shifts up one, which is a property of the plan and not of the
+	// trampoline.
+	regs := args
+	if p.Result == AsyncResultIndirect {
+		regs = append([]uintptr{result}, args...)
+	}
 	for i := 0; i < AsyncMaxArgs; i++ {
 		var v uintptr
-		if i < len(args) {
-			v = args[i]
+		if i < len(regs) {
+			v = regs[i]
 		}
 		put(asyncCtxArgs+uintptr(i)*8, v)
 	}

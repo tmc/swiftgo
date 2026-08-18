@@ -67,6 +67,16 @@
 // steps. The global executor is not hooked and no thread is donated to it. See
 // docs/specs/a1-async-completion-2026-08-17.md.
 //
+// Two placements are not ordinary arguments and [AsyncPlan.StartWith] takes
+// them separately. An INDIRECT RESULT travels in x0 as a LEADING argument, so
+// every declared argument shifts up one register -- not the x8 of the
+// synchronous path -- and the buffer is the caller's, of at least the result
+// type's value witness Size, alive until the completion arrives. A RECEIVER
+// travels in x20 at ENTRY, which is the same register the error comes back in
+// on RESUME; they are different phases of one call. Nobody on the async path
+// retains the receiver, so the caller's own reference must span the completion
+// rather than the enqueue. See docs/specs/f2-coreai-async-route-2026-08-17.md.
+//
 // # Argument lifetimes are the caller's responsibility
 //
 // Arguments arrive as uintptr, which the garbage collector does not treat as
