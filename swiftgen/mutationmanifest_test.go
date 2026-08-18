@@ -426,6 +426,24 @@ var mutationManifest = []manifestEntry{
 	{name: "the thrown error released twice", test: "TestB4InOutAndThrowsMutationTeeth", gate: "TestDifferential", nullControl: "runB4MutationTeeth",
 		anchor: "lib.runtime.ErrorRelease(result.Err)\n\t\tlib.runtime.ErrorRelease(result.Err)"},
 
+	// TestA1AsyncMutationTeeth (a1_teeth_darwin_test.go). The roadmap's four
+	// plus one the measurements added. Three are caught by a fault -- two by
+	// a segmentation fault in the callee and one by the Swift task
+	// allocator's own "freed pointer was not the last allocation" -- and two
+	// by an assertion with a number. Which is which is logged per case by
+	// the runner rather than asserted here, because it is a property of the
+	// runtime rather than of the mutation.
+	{name: "the async context size hardcoded instead of read from the callee's async function pointer", test: "TestA1AsyncMutationTeeth", gate: "TestDifferential", nullControl: "runB4MutationTeeth",
+		anchor: "\tfn.ContextSize = 16"},
+	{name: "the async entry called through the synchronous convention", test: "TestA1AsyncMutationTeeth", gate: "TestDifferential", nullControl: "runB4MutationTeeth",
+		anchor: "swiftcall.Call(lib.symA1xWrap, 0, &[7]uintptr{uintptr(a)}, 1)"},
+	{name: "the completion wake dropped", test: "TestA1AsyncMutationTeeth", gate: "TestDifferential", nullControl: "runB4MutationTeeth",
+		anchor: "\tif err := call.Enqueue(); err != nil {\n\t\treturn 0, fmt.Errorf(\"swiftfixture: A1xYield: %w\", err)\n\t}\n\t<-call.Done()"},
+	{name: "the task enqueued twice, so the completion is delivered twice", test: "TestA1AsyncMutationTeeth", gate: "TestDifferential", nullControl: "runB4MutationTeeth",
+		anchor: "\t_ = call.Enqueue()"},
+	{name: "the cancelled call's registry entry never released", test: "TestA1AsyncMutationTeeth", gate: "TestA1AsyncShutdownLeavesNoEntry", nullControl: "runB4MutationTeeth",
+		anchor: "\t\treturn 0, fmt.Errorf(\"swiftfixture: A1xCancelPoll: %w\", err)\n\t}\n\tdefer call.Release()"},
+
 	// TestD1DispatchMutationTeeth (d1_teeth_darwin_test.go). The four ways a
 	// dispatch can be wrong while every symbol resolves and every call
 	// returns: the slot, the two trailing witness_method words, and the self
