@@ -286,7 +286,13 @@ func TestF2CoreAIRoutesNeed(t *testing.T) {
 			// list. The value is what is missing, and it is not
 			// fetchable -- the default-argument generator is a
 			// local symbol of the shipped framework.
-			need = append(need, "the default values .default (SpecializationOptions), .default (AIModelCache) and .default (Policy): each is a static property of another module with its own exported getter, so the value is REACHABLE, but nothing in swiftgo parses a default expression out of an interface and the generator symbol itself is local and unresolvable")
+			// UPDATED IN V1 to what is true now. F2 wrote "nothing
+			// in swiftgo parses a default expression out of an
+			// interface"; V1's parser records the expression
+			// verbatim in Param.Default, and swiftgen names the
+			// generator symbol in a refusal. What is still missing
+			// is smaller and is what this line now says.
+			need = append(need, "the default values .default (SpecializationOptions), .default (AIModelCache) and .default (Policy): the parser now records each expression verbatim and the refusal names the default-argument generator that does not resolve, so what is left is materializing the value — and \".default\" does not say WHICH exported symbol to call, because the leading dot elides the type and a static property's getter and an enum case's descriptor are different symbols")
 			if len(d.Results) == 1 && strings.HasPrefix(d.Results[0], "CoreAIRuntime.") {
 				need = append(need, "the result type CoreAIRuntime.AIModel is another module's resilient struct: F2 sizes an indirect result from a receiver wrapper of the module being generated, and no wrapper is built for a foreign type")
 			}
