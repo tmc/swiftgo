@@ -233,6 +233,26 @@ type Binding struct {
 	// one -- and a binding that resolved only the first would have to
 	// hardcode the second.
 	AsyncPointer string
+	// AsyncSelf records that the callee takes a receiver in x20 at entry.
+	// It is set only for an async member of a final class; a static member
+	// of a struct takes no self register at all.
+	AsyncSelf bool
+	// AsyncStatic records that the binding is a static member called
+	// without a receiver value. It is what makes the differential's Swift
+	// side write the type before the name.
+	AsyncStatic bool
+	// AsyncReceiver is the Go type name of the wrapper an indirect async
+	// result is delivered as, empty for a result that comes back in a
+	// register. The wrapper owns the buffer the callee wrote, which this
+	// package allocated from the result type's own value witness Size.
+	AsyncReceiver string
+	// AsyncWitnessGo and AsyncWitnessSwift are the properties a
+	// differential row compares for an indirect result: a resilient struct
+	// has no printed form the two sides could compare and no layout Go is
+	// entitled to decode, so both sides read every property this package
+	// bound on it.
+	AsyncWitnessGo    []string
+	AsyncWitnessSwift []string
 }
 
 // An ExistentialProducer is a declaration that returns a value of one protocol
@@ -310,6 +330,17 @@ type MethodBinding struct {
 	ManglingModule string
 	// Plan is the call plan the generated method executes.
 	Plan swiftcall.Plan
+	// Async marks a method of an async declaration. Its receiver travels
+	// in x20 at ENTRY, which is the register a throwing async callee's
+	// error comes back in on RESUME; they are different phases of one
+	// call. Plan is unused for such a method and AsyncPlan describes the
+	// call instead.
+	Async bool
+	// AsyncPlan is the async call shape, and AsyncPointer the symbol of
+	// the callee's async function pointer: the method's own symbol with Tu
+	// appended, which is where the frame size comes from.
+	AsyncPlan    swiftcall.AsyncPlan
+	AsyncPointer string
 }
 
 type PropertyBinding struct {
@@ -534,6 +565,30 @@ func (g *Generator) Generate() (*Result, error) {
 			res.Refused = append(res.Refused, Refusal{Index: i, Identity: declIdentity(d), Name: declName(d), Reason: reason})
 			continue
 		}
+		// A static async member admitted by the caller is bound here for
+		// the reason a static property is: it has no receiver value.
+		// Measured against the compiler's own caller, a static member of
+		// a struct or an enum is called with no metatype and no self
+		// register at all, so there is nothing for a receiver wrapper to
+		// own. One the caller did not admit stays with the receiver
+		// path, where its refusal reads as it did before.
+		if g.staticAsyncOwned(d) {
+			b, why := g.bindStaticAsync(d)
+			switch {
+			case why != "":
+				res.Refused = append(res.Refused, Refusal{Index: i, Identity: declIdentity(d), Name: declName(d), Reason: why})
+			case seen[b.GoName]:
+				res.Refused = append(res.Refused, Refusal{Index: i, Identity: declIdentity(d),
+					Name:   declName(d),
+					Reason: "Go name " + b.GoName + " is already bound; an overload set needs a naming scheme this does not have",
+				})
+			default:
+				seen[b.GoName] = true
+				res.Bound = append(res.Bound, b)
+				res.Accepted = append(res.Accepted, AcceptedDeclaration{Index: i, Identity: declIdentity(d)})
+			}
+			continue
+		}
 		// A static property the classifier admitted is bound here rather
 		// than as a member of a receiver wrapper, because it has no
 		// receiver: what its self register carries is the type's
@@ -652,6 +707,10 @@ func (g *Generator) Generate() (*Result, error) {
 		res.Plans = append(res.Plans, receiver.MetadataPlan)
 		res.Plans = append(res.Plans, receiver.InitPlan)
 		for _, method := range receiver.Methods {
+			if method.Async {
+				res.AsyncPlans = append(res.AsyncPlans, method.AsyncPlan)
+				continue
+			}
 			res.Plans = append(res.Plans, method.Plan)
 		}
 		for _, property := range receiver.Properties {
@@ -703,7 +762,21 @@ func packageUsesRuntime(res *Result) bool {
 	// A throwing binding needs one too: the error box arrives at +1 and
 	// swift_errorRelease is the runtime's, not the module's.
 	return packageUsesThrows(res) || len(res.Receivers) > 0 || len(res.Witnesses) > 0 || packageUsesExistential(res) ||
-		packageUsesOpaque(res) || packageUsesOwnedClass(res)
+		packageUsesOpaque(res) || packageUsesOwnedClass(res) || packageUsesAsyncIndirect(res)
+}
+
+// packageUsesAsyncIndirect reports whether any async binding returns a value
+// through a buffer this package allocates. It needs the runtime for the same
+// two reasons a receiver wrapper does: the buffer is sized from the type's own
+// value witness table, reached through its metadata, and destroyed through the
+// same table.
+func packageUsesAsyncIndirect(res *Result) bool {
+	for _, bind := range res.Bound {
+		if bind.Async && bind.AsyncReceiver != "" {
+			return true
+		}
+	}
+	return false
 }
 
 // packageUsesThrows reports whether any binding reads the error register.
@@ -1614,6 +1687,18 @@ func (g *Generator) addReceiverMember(gr *receiverGroup, d *swiftinterface.Decl)
 			!d.IsThrows && goIdentifier(d.Name) {
 			gr.methods = append(gr.methods, d)
 		}
+		// An async method reaches VerdictAsync, never VerdictDirect, and
+		// is admitted only by name. Its receiver travels in x20 at
+		// entry, which the synchronous path also uses — but the async
+		// call is not the synchronous one with a suspension added, and
+		// a method admitted here is refused below unless its enclosing
+		// class is final: a non-final class's async member is reached
+		// through the dispatch thunk pair Tj and TjTu, whose declared
+		// frame is the thunk's own and not the callee's.
+		if d.Verdict == swiftinterface.VerdictAsync && d.IsAsync && !d.IsStatic && !d.IsMutating &&
+			goIdentifier(d.Name) && g.asyncAdmitted(d) {
+			gr.methods = append(gr.methods, d)
+		}
 	case swiftinterface.KindVar:
 		gr.properties = append(gr.properties, d)
 	}
@@ -1827,6 +1912,9 @@ func (g *Generator) methodBinding(d *swiftinterface.Decl, gr *receiverGroup, typ
 	result, ok := goType(d.Results[0])
 	if !ok {
 		return MethodBinding{}, false
+	}
+	if d.IsAsync {
+		return g.asyncMethodBinding(d, gr, typeName, goName, params, labels, result)
 	}
 	fromExtension := d.Scope == swiftinterface.ScopeExtension
 	module := g.manglingModuleOf(d)
@@ -2413,6 +2501,10 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 		emitPlan(&b, planVar(receiver.GoName+"Metadata"), receiver.MetadataPlan)
 		emitPlan(&b, planVar(receiver.GoName+"Init"), receiver.InitPlan)
 		for _, method := range receiver.Methods {
+			if method.Async {
+				emitAsyncPlan(&b, planVar(receiver.GoName+method.GoName), method.AsyncPlan)
+				continue
+			}
 			emitPlan(&b, planVar(receiver.GoName+method.GoName), method.Plan)
 		}
 		for _, property := range receiver.Properties {
@@ -2494,6 +2586,11 @@ func handleSymbols(res *Result) []handleSymbol {
 		out = append(out, handleSymbol{receiver.Initializer, symbolVar(receiver.GoName + "Init")})
 		for _, method := range receiver.Methods {
 			out = append(out, handleSymbol{method.Symbol, symbolVar(receiver.GoName + method.GoName)})
+			if method.Async {
+				// Both symbols, resolved in one table. The frame
+				// size lives only in the second one.
+				out = append(out, handleSymbol{method.AsyncPointer, asyncPointerVar(receiver.GoName + method.GoName)})
+			}
 		}
 		for _, property := range receiver.Properties {
 			out = append(out, handleSymbol{property.Getter, symbolVar(receiver.GoName + property.GoName + "Getter")})
@@ -2880,6 +2977,10 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 		self = "uintptr(v.value.Pointer())"
 	}
 	for _, method := range receiver.Methods {
+		if method.Async {
+			g.emitAsyncMethod(b, pkg, typeName, method)
+			continue
+		}
 		// The doc comment names the Swift declaration this method calls
 		// and the module its symbol is mangled in. An overload set is
 		// several methods of one Swift name, so the Go name alone does
@@ -3254,7 +3355,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 	// no float binding would not compile with it. Measured on
 	// CoreAIDelegates, whose one binding takes no arguments at all.
 	b.WriteString("import (\n")
-	if packageUsesAsync(&Result{Bound: bound}) {
+	if packageUsesAsync(&Result{Bound: bound, Receivers: receivers}) {
 		b.WriteString("\t\"context\"\n")
 	}
 	b.WriteString("\t\"errors\"\n\t\"fmt\"\n")
@@ -3408,9 +3509,20 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 		for _, method := range receiver.Methods {
 			for row := 0; row < sampleRows; row++ {
 				swiftArgs := receiverSwiftArgs(receiver, row)
+				swiftExpr := receiver.TypeName + "(" + swiftArgs + ")." + method.SwiftName + "(" + receiverMethodSwiftArgs(receiver, method, row) + ")"
+				if method.Async {
+					// An async member is awaited, and Swift's
+					// own awaited answer is still the
+					// expectation: the receiver goes in x20
+					// on both sides, and the comparison is
+					// against a value Swift produced by
+					// suspending the same way the binding
+					// does.
+					swiftExpr = "await { () async -> Int in return await " + swiftExpr + " }()"
+				}
 				fmt.Fprintf(&b, "\t\t{\n")
 				fmt.Fprintf(&b, "\t\t\tName: %q,\n", fmt.Sprintf("%s.%s(%s)/%d", receiver.TypeName, method.SwiftName, swiftSelector(method.Labels), row))
-				fmt.Fprintf(&b, "\t\t\tSwift: %q,\n", receiver.TypeName+"("+swiftArgs+")."+method.SwiftName+"("+receiverMethodSwiftArgs(receiver, method, row)+")")
+				fmt.Fprintf(&b, "\t\t\tSwift: %q,\n", swiftExpr)
 				fmt.Fprintf(&b, "\t\t\tGo: func() string { return verify%s%s(%s) },\n", receiver.GoName, method.GoName, receiverGoArgs(receiver, method, row))
 				fmt.Fprintf(&b, "\t\t},\n")
 			}
@@ -3474,10 +3586,16 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			}
 			b.WriteString(")\n\tif err != nil { panic(err) }\n")
 			fmt.Fprintf(&b, "\tgot, err := v.%s(", method.GoName)
+			first = true
+			if method.Async {
+				b.WriteString("context.Background()")
+				first = false
+			}
 			for i := range method.Params {
-				if i > 0 {
+				if !first {
 					b.WriteString(", ")
 				}
+				first = false
 				fmt.Fprintf(&b, "method%d", i)
 			}
 			b.WriteString(")\n\tif err != nil { panic(err) }\n")
@@ -4075,11 +4193,29 @@ func asyncSwiftExpr(bind Binding, row int) string {
 		}
 	}
 	call := bind.SwiftName + "(" + args.String() + ")"
+	if bind.AsyncStatic {
+		// A static member is written on its type, module-qualified, so
+		// the expectation names the same declaration the symbol does.
+		call = bind.SwiftReceiver + "." + call
+	}
+	// What the two sides compare for an indirect result is one of the
+	// value's own properties. A resilient struct has no printed form Go
+	// could reproduce and no layout Go is entitled to decode, so Swift
+	// reads the property on both sides: here directly, and on the Go side
+	// through the same getter on the buffer this package owns.
+	read := "\\(r)"
+	if len(bind.AsyncWitnessSwift) > 0 {
+		var parts []string
+		for _, p := range bind.AsyncWitnessSwift {
+			parts = append(parts, "\\(r."+p+")")
+		}
+		read = strings.Join(parts, "|")
+	}
 	if bind.Throws {
 		return "await { () async -> String in do { let r = try await " + call +
-			"; return \"ok:\\(r)\" } catch { return \"threw\" } }()"
+			"; return \"ok:" + read + "\" } catch { return \"threw\" } }()"
 	}
-	return "await { () async -> String in let r = await " + call + "; return \"ok:\\(r)\" }()"
+	return "await { () async -> String in let r = await " + call + "; return \"ok:" + read + "\" }()"
 }
 
 // emitAsyncVerifyHelper writes the Go side of an async differential row.
@@ -4116,5 +4252,19 @@ func emitAsyncVerifyHelper(b *bytes.Buffer, bind Binding) {
 		b.WriteString("\t\tpanic(err)\n")
 	}
 	b.WriteString("\t}\n")
+	if len(bind.AsyncWitnessGo) > 0 {
+		// The value the buffer holds, read back by Swift through the
+		// type's own property, and then destroyed through the type's
+		// own witness. Dropping it instead would leak the buffer, and
+		// a differential row is run six times.
+		var parts []string
+		for i, name := range bind.AsyncWitnessGo {
+			fmt.Fprintf(b, "\tv%d, err := got.%s()\n\tif err != nil { panic(err) }\n", i, name)
+			parts = append(parts, fmt.Sprintf("fmt.Sprint(v%d)", i))
+		}
+		b.WriteString("\tif err := got.Close(); err != nil { panic(err) }\n")
+		fmt.Fprintf(b, "\treturn \"ok:\" + %s\n}\n\n", strings.Join(parts, ` + "|" + `))
+		return
+	}
 	b.WriteString("\treturn \"ok:\" + fmt.Sprint(got)\n}\n\n")
 }

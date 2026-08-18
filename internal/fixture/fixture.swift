@@ -2971,3 +2971,225 @@ public func a1xReadLastBodyThread() -> Int {
 public func a1xBodyRanOnThisThread() -> Bool {
     return a1xLastBodyThread != 0 && a1xLastBodyThread == a1xCurrentThread()
 }
+
+// MARK: - F2x — the async indirect result, the specialize shape, and a
+// receiver held across a suspension
+//
+// The f2x prefix marks roadmap F2's slice. A1 landed an async call whose
+// every value is one integer word. F2 is the shapes A1 refused BY NAME and
+// which the two CoreAI routes need:
+//
+//     AIModel.init(contentsOf:options:) async throws
+//     AIModel.specialize(contentsOf:options:cache:cachePolicy:) async throws
+//         -> AIModel
+//
+// Both are `async throws` returning a RESILIENT STRUCT, and specialize is a
+// STATIC member of an extension. Measured on DEV, arm64, Swift 6.3.3: the
+// async indirect result arrives in x0 as a LEADING argument, so every formal
+// parameter shifts up one register, and on the thrown path the callee writes
+// nothing at all into the result area — a binding that reads it before
+// checking x20 reports a plausible value with no diagnostic.
+//
+// The fixture is built with -enable-library-evolution, so every struct below
+// is resilient: its size is not part of its ABI and a caller that does not
+// read the value witness table cannot allocate the buffer the callee writes
+// through. That is what makes these declarations measure the mechanism rather
+// than a constant the compiler folded.
+
+// F2xPoint is the resilient struct an async callee returns indirectly. It has
+// an initializer and one computed property, so a binding can construct one and
+// read it back; the property is what a differential row compares, because a
+// resilient struct has no layout Go is entitled to decode.
+public struct F2xPoint {
+    public var x: Int
+    public var y: Int
+    public init(x: Int, y: Int) {
+        self.x = x
+        self.y = y
+    }
+    public var code: Int { x &* 1000 &+ y }
+}
+
+// f2xPoint returns indirectly and cannot suspend, so it is the async indirect
+// result with nothing else in the way: a caller that put the buffer in x8, the
+// way the synchronous path does, hands the callee its first Int argument as
+// the result address.
+public func f2xPoint(_ x: Int, _ y: Int) async -> F2xPoint {
+    return F2xPoint(x: x, y: y)
+}
+
+// f2xPointYield writes the same buffer across a real suspension. The buffer is
+// the CALLER's, allocated before the task ran and written after it resumed on
+// another thread, so this is the declaration that says whether it survives.
+public func f2xPointYield(_ x: Int, _ y: Int) async -> F2xPoint {
+    await Task.yield()
+    return F2xPoint(x: x &+ 1, y: y &+ 1)
+}
+
+// f2xPointThrows composes the two shapes the CoreAI routes compose. On the
+// thrown path the callee writes NOTHING into the result area: measured over
+// 0xAA poison, all sixteen bytes come back unchanged, and over a plausible
+// pre-filled value a binding that reads the buffer before x20 reports that
+// value confidently. It suspends first, so the error travels out of a resume
+// funclet rather than out of the entry.
+public func f2xPointThrows(_ x: Int, _ y: Int) async throws -> F2xPoint {
+    await Task.yield()
+    if x < 0 {
+        throw A1xBoxed(code: x)
+    }
+    return F2xPoint(x: x &* 2, y: y &* 2)
+}
+
+// f2xPointOpt is the Optional of a resilient struct. It is declared here and
+// bound by nothing: the tag byte of Optional<F2xPoint> lives PAST the payload
+// because the payload has no extra inhabitants, while Optional of a class
+// reference spends the null pointer, so the same all-zero bytes read .some for
+// one and .none for the other. That opposite-polarity trap is measured and the
+// decode is not landed, so the generator refuses this by name rather than
+// guessing a rule that serves one shape and fabricates a value for the other.
+public func f2xPointOpt(_ x: Int, _ nilIt: Int) async -> F2xPoint? {
+    await Task.yield()
+    if nilIt != 0 {
+        return nil
+    }
+    return F2xPoint(x: x, y: x &+ 1)
+}
+
+// F2xModel and its extension are specialize's shape: a static async throws
+// member of an extension of a resilient struct, returning that struct. The
+// mangling adds one character over the instance form — a trailing Z after the
+// F — and swiftmangle produced the Z-less symbol with a nil error until this
+// slice, which demangles as a well-formed INSTANCE method that does not exist.
+public struct F2xModel {
+    public var code: Int
+    public init(code: Int) {
+        self.code = code
+    }
+    public var value: Int { code }
+}
+
+extension F2xModel {
+    public static func specialize(seed: Int, scale: Int) async throws -> F2xModel {
+        await Task.yield()
+        if seed < 0 {
+            throw A1xBoxed(code: seed)
+        }
+        return F2xModel(code: seed &* scale)
+    }
+}
+
+// f2xDefaults has a defaulted argument. Measured: the default-argument
+// generator "...fA0_" is a LOCAL symbol of the declaring library and dlsym
+// does not resolve it, at -O and at -Onone and under library evolution, so
+// there is nothing in a shipped framework for a binding to call. The value
+// crosses the module boundary as a literal printed in the .swiftinterface and
+// swiftc re-emits a generator into every calling image. swiftgo does neither:
+// it requires every argument explicitly, and the number below is distinctive
+// so that a binding which omitted it answers something no correct call can.
+public func f2xDefaults(_ a: Int, b: Int = 424242) async -> Int {
+    await Task.yield()
+    return a &* 1000000 &+ b
+}
+
+// F2xBox is the receiver held across a suspension: a final class with a deinit
+// that counts. Measured: NOBODY on the async call path retains the receiver —
+// the defining module imports no swift_retain at all — so the caller's single
+// reference is the entire lifetime guarantee, and it must span the whole call
+// and not merely the enqueue. A binding that released at the suspension is a
+// use-after-free, and it presents as a segfault in some runs and as a wrong
+// answer read out of reused memory in others, which is why the gate keys on
+// the deinit count and not on the crash.
+public final class F2xBox {
+    public static var deinitCount: Int = 0
+    public static var entered: Int = 0
+    // gate is OPEN by default, so a call that asks to be held but arrives
+    // without anyone having closed it proceeds rather than waiting out the
+    // spin below. A test suite whose runtime depends on a handshake nobody
+    // performed is a suite that hangs rather than fails.
+    private static var gate: Int = 1
+    private let v: Int
+    public init(v: Int) { self.v = v }
+    deinit { F2xBox.deinitCount &+= 1 }
+    public var value: Int { v }
+
+    // step suspends once and reads self afterwards. The read is what a dead
+    // receiver corrupts.
+    public func step(_ x: Int) async -> Int {
+        F2xBox.entered &+= 1
+        await Task.yield()
+        return v &* 10 &+ x
+    }
+
+    // hold is the argument that asks to be held. Only a call that
+    // passes it waits on the handshake, and that is not decoration: this
+    // member is bound like any other, so the generated differential calls it
+    // six times before the ownership gate ever runs. A member whose every
+    // call waited on a shared flag would make those six rows wait too --
+    // measured, four minutes of one test run -- and a suite that slow is a
+    // suite nobody runs.
+    public static let hold = -999
+
+    // stepGated is step with a handshake instead of a duration. A caller that
+    // wants to hold the call open closes the gate and passes F2xBox.hold; every
+    // other caller proceeds at once. The waiting is bounded, and the timeout
+    // path returns WITHOUT touching self: a probe that faulted on its way out
+    // would replace the assertion this exists to make.
+    public func stepGated(_ x: Int) async -> Int {
+        if x != F2xBox.hold {
+            await Task.yield()
+            return v &* 100 &+ x
+        }
+        F2xBox.entered &+= 1
+        var spins = 0
+        while F2xBox.gate == 0 && spins < 20000 {
+            spins &+= 1
+            try? await Task.sleep(nanoseconds: 1_000_000)
+        }
+        if F2xBox.gate == 0 {
+            return -1
+        }
+        return v &* 100 &+ x
+    }
+}
+
+// f2xBoxOpenGate lets a held call proceed; f2xBoxCloseGate is what holds the
+// next one. Neither is a timer: the caller decides the order.
+//
+// Each returns the value it set rather than Void, because a Void call is
+// refused by this generator — its only evidence would be that it did not
+// crash — and a gate that cannot be operated from Go could not drive the
+// ownership case at all.
+public func f2xBoxOpenGate() -> Int { F2xBoxGate.open(); return 1 }
+public func f2xBoxCloseGate() -> Int { F2xBoxGate.close(); return 0 }
+public func f2xBoxEntered() -> Int { return F2xBox.entered }
+public func f2xBoxResetEntered() -> Int { F2xBox.entered = 0; return 0 }
+public func f2xBoxDeinits() -> Int { return F2xBox.deinitCount }
+
+// F2xBoxGate reaches F2xBox's private gate. It is a separate enum only so the
+// gate itself stays private to the class that waits on it.
+public enum F2xBoxGate {
+    public static func open() { F2xBox.setGate(1) }
+    public static func close() { F2xBox.setGate(0) }
+}
+
+extension F2xBox {
+    fileprivate static func setGate(_ v: Int) { F2xBox.gate = v }
+}
+
+// f2xBoxStepBySwift is Swift's own awaited answer for F2xBox.step, delivered
+// synchronously so that a Go gate can compare against it. Swift creates the
+// receiver, awaits the member itself, and returns what it got; the Go side
+// arrives at the same number through a task it created, a frame it allocated
+// from the callee's own async function pointer, a receiver it put in x20 and a
+// resume funclet it wrote.
+public func f2xBoxStepBySwift(_ v: Int, _ x: Int) -> Int {
+    let sem = DispatchSemaphore(value: 0)
+    var out = 0
+    Task {
+        let box = F2xBox(v: v)
+        out = await box.step(x)
+        sem.signal()
+    }
+    sem.wait()
+    return out
+}

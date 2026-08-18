@@ -144,7 +144,23 @@ var fixtureSubstitutions = []Substitution{
 // are invisible in the declaration; a1xThrows carries the error in x20 rather
 // than the x21 a synchronous throw uses; a1xCancelPoll is the cancellation
 // case.
-var fixtureAsyncFuncs = []string{"a1xWrap", "a1xYield", "a1xThrows", "a1xCancelPoll"}
+// F2 adds five more, and each is one of the shapes that slice lifted:
+// f2xPoint returns a resilient struct indirectly without suspending,
+// f2xPointYield does it across a suspension, f2xPointThrows composes the
+// indirect result with a throw, specialize is the static member of an
+// extension — the shape of AIModel.specialize — and step is an instance member
+// of a final class, whose receiver travels in x20.
+//
+// f2xPointOpt and stepGated are listed too, and what they measure is not the
+// same thing: f2xPointOpt must be REFUSED, by name, for the Optional buffer it
+// returns, and stepGated is the ownership case the gate drives. Listing
+// f2xPointOpt is deliberate — the admission list is the caller asking, and the
+// generator's answer to a shape it did not measure is a refusal that says so.
+var fixtureAsyncFuncs = []string{
+	"a1xWrap", "a1xYield", "a1xThrows", "a1xCancelPoll",
+	"f2xPoint", "f2xPointYield", "f2xPointThrows", "f2xPointOpt", "f2xDefaults",
+	"specialize", "step", "stepGated",
+}
 
 // generate runs the generator over the fixture and writes the result to a
 // package directory under testdata, which go test ./... does not walk into and
@@ -195,6 +211,7 @@ func generate(t *testing.T) (*Result, string) {
 	writeT2aExistentialGate(t, outDir)
 	writeB4Gate(t, outDir)
 	writeA1AsyncGate(t, outDir)
+	writeF2AsyncGate(t, outDir)
 	return res, outDir
 }
 
@@ -256,6 +273,22 @@ var a1AsyncGate []byte
 func writeA1AsyncGate(t *testing.T, dir string) {
 	t.Helper()
 	if err := os.WriteFile(filepath.Join(dir, "zz_a1async_test.go"), a1AsyncGate, 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// f2AsyncGate is the fixture's own gate over the generated async bindings of
+// the shapes F2 lifted, carried beside the generated files for the reason the
+// close-order gate is: it reads the fixture's F2xBox deinit counter and drives
+// its handshake, and the differential is blind to both -- a call that read a
+// freed receiver answers a number too, and a leaked +1 answers correctly.
+//
+//go:embed testdata/f2async/zz_f2async_test.go
+var f2AsyncGate []byte
+
+func writeF2AsyncGate(t *testing.T, dir string) {
+	t.Helper()
+	if err := os.WriteFile(filepath.Join(dir, "zz_f2async_test.go"), f2AsyncGate, 0o644); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -436,6 +469,26 @@ func TestGenerateFixture(t *testing.T) {
 		// read off the attribute, not from the module this interface
 		// was parsed as; the symbol it names is asserted below.
 		"E1xMovedFree",
+		// F2. Three async declarations returning a resilient struct
+		// indirectly, the static member of an extension that is
+		// specialize's shape, and the defaulted-argument case whose
+		// every argument the binding requires explicitly. F2xPointOpt is
+		// deliberately absent: it is admitted by name and refused by
+		// shape, for the Optional buffer it returns. The three
+		// F2xBox... entries are ordinary synchronous oracles the
+		// ownership gate reads.
+		"F2xBoxCloseGate",
+		"F2xBoxDeinits",
+		"F2xBoxEntered",
+		"F2xBoxHold",
+		"F2xBoxOpenGate",
+		"F2xBoxResetEntered",
+		"F2xBoxStepBySwift",
+		"F2xDefaults",
+		"F2xModelSpecialize",
+		"F2xPoint",
+		"F2xPointThrows",
+		"F2xPointYield",
 		"G1mxCountPairs",
 		"G1mxCountSet",
 		"G1mxEchoInts",
@@ -579,7 +632,7 @@ func TestGenerateFixture(t *testing.T) {
 	// refused while the wrapper carried at most one method, because its two
 	// methods take struct parameters and the second one disqualified the
 	// whole type rather than itself.
-	wantAccepted := "AccClass:property=sealed;AccComputed:property=base,property=v;AccCoro:property=storage;AccS1:method=weighted(_:),property=a;AccS2:property=a,property=b;AccS3:property=a,property=b,property=c;AccS4:property=a,property=b,property=c,property=d;AccS5:method=weighted(_:),property=a,property=b,property=c,property=d,property=e;D1xFinalBox:method=code(_:),property=seed;E1xHost:method=e1xMovedMember(),method=e1xOverloaded(a:),method=e1xOverloaded(a:b:),method=e1xQualifiedSubject(),method=e1xSameModule(),property=n;E1xMovedStruct:method=e1xMovedTwice(),property=v;G1mHolder:property=base;NonTrivialValue:property=val;ResilientLargeStruct:property=a,property=b,property=c,property=d,property=e,property=total;ResilientPoint:property=x,property=y,property=sum;SwiftwitnessyNonConformer:property=base;T1bxWide:property=a,property=b,property=c;T1cxElem:property=base,property=extra,property=more;T1cxPlain:property=base;T3xBox:property=v;T3xCoroSub:property=storage;T3xIndexed:property=base;T3xPacked:property=n;T3xReadOnlySub:property=base;T3xStringSub:property=base;T3xVariadicSub:property=base"
+	wantAccepted := "AccClass:property=sealed;AccComputed:property=base,property=v;AccCoro:property=storage;AccS1:method=weighted(_:),property=a;AccS2:property=a,property=b;AccS3:property=a,property=b,property=c;AccS4:property=a,property=b,property=c,property=d;AccS5:method=weighted(_:),property=a,property=b,property=c,property=d,property=e;D1xFinalBox:method=code(_:),property=seed;E1xHost:method=e1xMovedMember(),method=e1xOverloaded(a:),method=e1xOverloaded(a:b:),method=e1xQualifiedSubject(),method=e1xSameModule(),property=n;E1xMovedStruct:method=e1xMovedTwice(),property=v;F2xBox:method=step(_:),method=stepGated(_:),property=value;F2xModel:property=code,property=value;F2xPoint:property=x,property=y,property=code;G1mHolder:property=base;NonTrivialValue:property=val;ResilientLargeStruct:property=a,property=b,property=c,property=d,property=e,property=total;ResilientPoint:property=x,property=y,property=sum;SwiftwitnessyNonConformer:property=base;T1bxWide:property=a,property=b,property=c;T1cxElem:property=base,property=extra,property=more;T1cxPlain:property=base;T3xBox:property=v;T3xCoroSub:property=storage;T3xIndexed:property=base;T3xPacked:property=n;T3xReadOnlySub:property=base;T3xStringSub:property=base;T3xVariadicSub:property=base"
 	if got := strings.Join(accepted, ";"); got != wantAccepted {
 		t.Errorf("accepted receiver members = %q\nwant %q", got, wantAccepted)
 	}
@@ -695,6 +748,17 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture.D1xFinalBox.seed.getter",
 		"swiftfixture.D1xFinalBox.init(seed: Swift.Int)",
 		"swiftfixture.D1xFinalBox.code:=Swift.Int#false->Swift.Int",
+		"swiftfixture.F2xPoint.x.getter",
+		"swiftfixture.F2xPoint.y.getter",
+		"swiftfixture.F2xPoint.init(x: Swift.Int, y: Swift.Int)",
+		"swiftfixture.F2xPoint.code.getter",
+		"swiftfixture.F2xModel.code.getter",
+		"swiftfixture.F2xModel.init(code: Swift.Int)",
+		"swiftfixture.F2xModel.value.getter",
+		"swiftfixture.F2xBox.init(v: Swift.Int)",
+		"swiftfixture.F2xBox.value.getter",
+		"swiftfixture.F2xBox.step:=Swift.Int#false->Swift.Int",
+		"swiftfixture.F2xBox.stepGated:=Swift.Int#false->Swift.Int",
 		"swiftfixture..add:=Swift.Int#false:=Swift.Int#false->Swift.Int",
 		"swiftfixture..getDestroyCount->Swift.Int",
 		"swiftfixture..makeTwoTuple:=Swift.Int#false:=Swift.Int#false->Swift.Int->Swift.Int",
@@ -896,6 +960,18 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture..a1xCancelPoll:=Swift.Int#false->Swift.Int",
 		"swiftfixture..a1xReadLastBodyThread->Swift.Int",
 		"swiftfixture..a1xBodyRanOnThisThread->Swift.Bool",
+		"swiftfixture..f2xPoint:=Swift.Int#false:=Swift.Int#false->swiftfixture.F2xPoint",
+		"swiftfixture..f2xPointYield:=Swift.Int#false:=Swift.Int#false->swiftfixture.F2xPoint",
+		"swiftfixture..f2xPointThrows:=Swift.Int#false:=Swift.Int#false->swiftfixture.F2xPoint",
+		"swiftfixture.ext:F2xModel.specialize:seed=Swift.Int#false:scale=Swift.Int#false->swiftfixture.F2xModel",
+		"swiftfixture..f2xDefaults:=Swift.Int#false:b=Swift.Int#false->Swift.Int",
+		"swiftfixture.F2xBox.hold.getter",
+		"swiftfixture..f2xBoxOpenGate->Swift.Int",
+		"swiftfixture..f2xBoxCloseGate->Swift.Int",
+		"swiftfixture..f2xBoxEntered->Swift.Int",
+		"swiftfixture..f2xBoxResetEntered->Swift.Int",
+		"swiftfixture..f2xBoxDeinits->Swift.Int",
+		"swiftfixture..f2xBoxStepBySwift:=Swift.Int#false:=Swift.Int#false->Swift.Int",
 	}
 	var gotIdentities []string
 	for _, accepted := range res.Accepted {
@@ -933,6 +1009,15 @@ func TestGenerateFixture(t *testing.T) {
 			// separately because it is a member: the declaration is
 			// not at top level even though the binding is.
 			if b.SelfMetatype && d.Kind == swiftinterface.KindVar && d.IsStatic && d.Name == b.SwiftName {
+				want = d.ManglingModule
+				break
+			}
+			// A static async method is bound at top level for the
+			// same reason: it has no receiver value. Its
+			// declaration is a member, and for one written in an
+			// extension ManglingModule is the extension block's,
+			// which is the module the symbol names.
+			if b.AsyncStatic && d.Kind == swiftinterface.KindFunc && d.IsStatic && d.Name == b.SwiftName {
 				want = d.ManglingModule
 				break
 			}
@@ -1226,7 +1311,7 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 	// produced. No rule changed. See "## Changed expectations" in the A1
 	// record.
 	wantReceiverReasons := map[string]int{
-		"deinitializer is not callable from Go":           18,
+		"deinitializer is not callable from Go":           19,
 		"frozen receiver":                                 5,
 		"generic receiver parent":                         6,
 		"non-final class property dispatch is unmeasured": 3,
@@ -1241,7 +1326,7 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// the F1 record.
 		"property accessor is unresolved or unsupported": 51,
 		"receiver parent has inheritance or conformance": 42,
-		"receiver parent is not a resilient struct":      22,
+		"receiver parent is not a resilient struct":      24,
 		// D1 split the string above. It covered four unrelated
 		// mechanisms; these two name two of them, and the classifier's
 		// own metatype-self verdict — which the string used to
@@ -1255,7 +1340,7 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// shape the generator emits a call for. The remaining eight are
 		// stored, so they print "{ get set }" and export a setter and a
 		// modify coroutine this does not call.
-		"static receiver property is unsupported":                                               7,
+		"static receiver property is unsupported":                                               9,
 		"accessor-coroutine: coroutine accessor _read; the yield-once convention is unmeasured": 2,
 		"unsupported property type":                                                             21,
 		// The subscript refusals, one per shape. Each is produced by a

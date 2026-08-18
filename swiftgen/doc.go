@@ -11,14 +11,21 @@
 // declaration exactly once.
 //
 // An async declaration is bound only by being named in
-// [Generator.AsyncFuncs], and even then only if its shape is one A1 measured:
-// a non-isolated top-level function of integer arguments and an integer
-// result, throwing or not. The classifier's verdict does not move, so nothing
-// in the SDK-wide accounting changes and no framework starts emitting async
-// bindings; every other async declaration keeps its refusal. The generated
-// call takes a context.Context, blocks the calling goroutine, and returns the
-// completion the Swift runtime delivered on a thread the caller did not
-// create. See docs/specs/a1-async-completion-2026-08-17.md.
+// [Generator.AsyncFuncs], and even then only if its shape is one that was
+// measured: a non-isolated top-level function of integer arguments returning
+// an integer, throwing or not (A1); the same returning a resilient struct of
+// this module that has a receiver wrapper, delivered through a buffer this
+// package allocates and passes in x0 ahead of every declared argument (F2); a
+// static member of a struct or an enum, which takes no self register at all
+// (F2); and an instance member of a final class, whose receiver travels in x20
+// and is held at +1 across the completion (F2). The classifier's verdict does
+// not move, so nothing in the SDK-wide accounting changes and no framework
+// starts emitting async bindings; every other async declaration keeps its
+// refusal. The generated call takes a context.Context, blocks the calling
+// goroutine, and returns the completion the Swift runtime delivered on a
+// thread the caller did not create. See
+// docs/specs/a1-async-completion-2026-08-17.md and
+// docs/specs/f2-coreai-async-route-2026-08-17.md.
 //
 // The symbol probe is the gate of record. A mangled symbol is a candidate, and
 // the specification's section 3.2 is the reason: a wrong ABI decision returns a
