@@ -652,6 +652,20 @@ var mutationManifest = []manifestEntry{
 		anchor: "var planSHA512Metadata = swiftcall.Plan{\n\tSymbol: \"$s9CryptoKit6SHA384VMa\","},
 	{name: "SHA512's update never makes its call, so every digest is the empty message's", test: "TestK3CryptoKitFamilyMutationTeeth", gate: "TestK3TheFamilyAgreesWithNISTAndWithSwift", nullControl: "runTreeMutationTeeth",
 		anchor: "\t_ = args\n\tvar err error"},
+
+	// D2a's four are all placement, and none of them is visible in a
+	// returned value alone: the Swift dispatch thunk and the Objective-C
+	// method of the same declaration are two addresses that answer 42 for
+	// the same receiver. Three move a register and the fourth moves the
+	// name that finds the class.
+	{name: "the receiver sent in x20 as if the message were a Swift call", test: "TestD2aObjCSelectorMutationTeeth", gate: "TestD2aSelectorCallAgreesWithSwift", nullControl: "runTreeMutationTeeth",
+		anchor: "swiftcall.Call(msgSendFn, recv, &regs, 0)"},
+	{name: "the receiver and the selector exchanged", test: "TestD2aObjCSelectorMutationTeeth", gate: "TestD2aSelectorCallAgreesWithSwift", nullControl: "runTreeMutationTeeth",
+		anchor: "\tregs[0] = sel\n\tregs[1] = recv\n"},
+	{name: "the explicit arguments placed from x1, over the selector", test: "TestD2aObjCSelectorMutationTeeth", gate: "TestD2aSelectorCallAgreesWithSwift", nullControl: "runTreeMutationTeeth",
+		anchor: "copy(regs[1:], args)"},
+	{name: "the Swift class's Objective-C name given the wrong prefix", test: "TestD2aObjCSelectorMutationTeeth", gate: "TestD2aTheObjCClassIsTheSwiftMetadata", nullControl: "runTreeMutationTeeth",
+		anchor: "b.WriteString(\"_TtCC\")"},
 }
 
 // untaggedTeethAllowlist names the untagged tests that reach the child
