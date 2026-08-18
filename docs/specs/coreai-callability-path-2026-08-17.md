@@ -198,4 +198,17 @@ The standing rule holds — **a notebook suggests, it does not find; a finding
 needs an independent local witness.** Every `[PROVED]` in this document is a
 command run on DEV or H27, not a notebook answer.
 
-**No CoreAI function has been called from Go.**
+**Superseded on the same day.** `CoreAIRuntime.AIModel.deviceArchitectureName`
+has since been called from Go, by a binding swiftgo generated from the shipped
+`CoreAIDelegates.swiftinterface`, on H27 (macOS 27.0 build `26A5406e`,
+`CoreAIDelegates` UUID `A682309A-CA7D-35C4-9EE1-6F29306B633D`), and it agreed
+with a Swift program run on the same host in the same test. It is gated by
+`TestF0CoreAIFirstCall` in `internal/coreaidelegates`, which skips loudly by
+name on a host without the framework, and by
+`TestF0CoreAIMutationTeeth` in `swiftgen`, which runs the gate on that host
+against a mutated copy of the tree. Step 5's zero-metatype and dropped-release
+cases turned out to be measurements rather than teeth, for reasons this
+document did not anticipate. See `f0-coreai-first-call-2026-08-17.md`.
+
+No other CoreAI function has been called: the count is one accepted
+declaration against thirty-four refused.

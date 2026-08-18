@@ -200,4 +200,12 @@ mangled form is strictly more informative.
 index, because the preceding word table differs — position dependence, in a
 symbol this document produced rather than one it read.
 
-No CoreAI function has been called from Go.
+One CoreAI function has since been called from Go, and this document's
+grammar gate is on its path: `CoreAIRuntime.AIModel.deviceArchitectureName`,
+read by a swiftgo-generated binding on H27 (macOS 27.0 build `26A5406e`,
+`CoreAIDelegates` UUID `A682309A-CA7D-35C4-9EE1-6F29306B633D`), gated by
+`TestF0CoreAIFirstCall` in `internal/coreaidelegates`, which skips loudly on
+any host without the framework. It is one static property getter and nothing
+else: see `f0-coreai-first-call-2026-08-17.md`. Nothing in this document was
+re-measured for it; the `::` separator gate is simply what let the interface
+parse at all.

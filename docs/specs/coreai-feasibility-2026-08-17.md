@@ -763,10 +763,22 @@ rather than a borrowed file, so a failure is unambiguously the engine's.
 
 ## 4. What is still not proved
 
-No CoreAI function has been called. Resolving `loadFunction` to `0x2c3c27c54`
-is symbol resolution, not a call: it proves the address exists, not that the
-engine can build the frame, pass the hidden arguments, or unwind the `KF`
-throw. The gate remains one real `InferenceFunction` returned on H27.
+`loadFunction` has not been called. Resolving it to `0x2c3c27c54` is symbol
+resolution, not a call: it proves the address exists, not that the engine can
+build the frame, pass the hidden arguments, or unwind the `KF` throw. The gate
+remains one real `InferenceFunction` returned on H27.
+
+A different CoreAI function has since been called, and it is deliberately the
+easiest one rather than this one:
+`CoreAIRuntime.AIModel.deviceArchitectureName`, a static property getter with
+no receiver, no arguments, no `async` and no `throws`, read by a
+swiftgo-generated binding on H27 (macOS 27.0 build `26A5406e`,
+`CoreAIDelegates` UUID `A682309A-CA7D-35C4-9EE1-6F29306B633D`) and gated by
+`TestF0CoreAIFirstCall` in `internal/coreaidelegates`, which skips loudly by
+name on a host without the framework. It settles the arm64e question for a
+direct call through a `dlsym` address and settles nothing about a signed
+pointer, which is what a class or witness dispatch would need. See
+`f0-coreai-first-call-2026-08-17.md`.
 
 That resolution is also weaker than it looked. It ran in a process with the
 re-export closure already loaded, so it did not exercise the shipping-library
