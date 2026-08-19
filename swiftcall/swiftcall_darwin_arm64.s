@@ -4,7 +4,7 @@
 #include "go_asm.h"
 
 GLOBL ·swiftcallABI0(SB), NOPTR|RODATA, $8
-DATA ·swiftcallABI0(SB)/8, $swiftcall_trampoline(SB)
+DATA ·swiftcallABI0(SB)/8, $·swiftcall_trampoline(SB)
 
 // swiftcall_trampoline runs on the g0 stack, entered through runtime.cgocall
 // with a *callArgs in R0.
@@ -15,7 +15,7 @@ DATA ·swiftcallABI0(SB)/8, $swiftcall_trampoline(SB)
 // constant, keeping the 16-byte alignment AAPCS64 requires at the call
 // without any arithmetic. Slots the callee does not declare are never read,
 // so writing all eight unconditionally is harmless.
-TEXT swiftcall_trampoline(SB), NOSPLIT|NOFRAME, $0
+TEXT ·swiftcall_trampoline(SB), NOSPLIT|NOFRAME, $0
 	SUB $32, RSP
 	MOVD R19, 0(RSP)
 	MOVD R20, 8(RSP)
