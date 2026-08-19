@@ -3,17 +3,9 @@
 package swiftuiprobe
 
 import (
-	"bytes"
 	"debug/macho"
-	"fmt"
 	"os"
-	"os/exec"
-	"path/filepath"
 	"testing"
-	"unsafe"
-
-	"github.com/tmc/swiftgo/internal/dl"
-	"github.com/tmc/swiftgo/swiftcall"
 )
 
 // TestT33SwiftRegistrationSections establishes the first Route A boundary.
@@ -33,103 +25,59 @@ func TestT33SwiftRegistrationSections(t *testing.T) {
 	}
 }
 
-// TestT33DynamicConformanceRegistration tries the exported registration path
-// with a heap-resident record. The fixture's existing conformance supplies a
-// known-good descriptor shape; the cloned record changes only its type from
-// the conforming struct to an otherwise nonconforming struct of the same
-// layout.
-func TestT33DynamicConformanceRegistration(t *testing.T) {
-	if os.Getenv("SWIFTUI_T33_CHILD") != "1" {
-		t.Skip("run manually while establishing Route A's registration ABI")
-	}
-	dir := t.TempDir()
-	lib := filepath.Join(dir, "libswiftfixture.dylib")
-	src := filepath.Join("..", "fixture", "fixture.swift")
-	if out, err := exec.Command("swiftc", "-emit-library", "-enable-library-evolution", "-module-name", "swiftfixture", "-o", lib, src).CombinedOutput(); err != nil {
-		t.Fatalf("build T33 fixture: %v: %s", err, out)
-	}
-	h, err := dl.Dlopen(lib, dl.RTLD_NOW|dl.RTLD_GLOBAL)
-	if err != nil {
-		t.Fatal(err)
-	}
-	sym := func(name string) uintptr {
-		p, err := dl.Dlsym(h, name)
-		if err != nil {
-			t.Fatal(err)
+// TestT33DynamicConformanceRegistration and
+// TestT33DynamicConformanceRegistrationRefusal lived here. They were deleted
+// because the claim they asserted is false, and the claim is written out here
+// in the words it was believed in so that it cannot be re-derived from a gap:
+//
+//	the Swift runtime refuses a protocol conformance record that lives
+//	outside a Mach-O image, so a Go-built record is neither reliably
+//	representable with its required relative pointers nor discoverable
+//	after registration.
+//
+// It is discoverable. TestT33ControlWellFormedHeapRecord registers a record on
+// non-image memory and the runtime finds it.
+//
+// The deleted test built its record by cloning a compiler-produced descriptor
+// and re-relativizing offsets 4, 8 and 12, then read a nil conformance answer
+// as a refusal. Two of those fixups were wrong: offset 0 (Protocol) was never
+// re-relativized, and offset 12 is ConformanceFlags rather than a relative
+// pointer. Its refusal gate then accepted either of two stderr markers, one of
+// which is printed before registration is attempted at all, so a green run did
+// not say which had happened. Those two mistakes are reproduced field by field,
+// without registering anything, by TestT33DiagnoseClonedRecord and by the
+// stale-protocol-offset and relativized-flags rows of TestT33RecordMutations;
+// the range wall the second marker named is measured on its own by
+// TestT33GoHeapRelativeRange.
+
+// TestT33GoHeapRelativeRange names the first of the two causes the original
+// refusal test conflated. A Swift relative pointer stores an int32, so a record
+// built on Go-heap memory can only reference a dlopened image when the two land
+// within 2GiB of each other. Whether calloc satisfies that is a property of the
+// host's address-space layout on the day, not of the Swift runtime, so this
+// test asserts the mechanism that removes the hazard rather than the outcome
+// that happens to hold: an mmap placed near the image is always in range, and
+// the unhinted allocation is only reported.
+func TestT33GoHeapRelativeRange(t *testing.T) {
+	f := t33Load(t)
+	inRange, out := 0, 0
+	for i := 0; i < 16; i++ {
+		mem := t33Malloc(32)
+		if mem == 0 {
+			t.Fatal("T33 calloc")
 		}
-		return p
-	}
-	rt := openSwiftUI(t)
-	metaAccessor := sym("$s12swiftfixture25SwiftwitnessyNonConformerVMa")
-	meta, err := swiftcall.Invoke(metaAccessor, 0, 0, nil)
-	if err != nil || meta.R1 == 0 {
-		t.Fatalf("T33 nonconformer metadata: %#x, %v", meta.R1, err)
-	}
-	proto := sym("$s12swiftfixture19SwiftwitnessyShapesMp")
-	conforms, err := rt.Symbol("swift_conformsToProtocol")
-	if err != nil {
-		t.Fatal(err)
-	}
-	before, err := swiftcall.Invoke(conforms, 0, 0, []swiftcall.Arg{swiftcall.Int(meta.R1), swiftcall.Int(proto)})
-	if err != nil || before.R1 != 0 {
-		t.Fatalf("T33 pre-registration conformance = %#x, %v; want nil", before.R1, err)
-	}
-
-	mem := t33Malloc(32)
-	if mem == 0 {
-		t.Fatal("T33 malloc")
-	}
-	// The runtime retains this record range after registration. It deliberately
-	// outlives the test's call and is reclaimed when the child exits.
-	buf := unsafe.Slice((*byte)(unsafe.Pointer(mem)), 32)
-	desc := mem + 8
-	original := sym("$s12swiftfixture17SwiftwitnessyImplVAA0B6ShapesAAMc")
-	copy(buf[8:24], unsafe.Slice((*byte)(unsafe.Pointer(original)), 16))
-	nonconformerDescriptor := *(*uintptr)(unsafe.Pointer(meta.R1 + 8))
-	t33Relative(t, desc+4, nonconformerDescriptor)
-	for _, off := range []uintptr{8, 12} {
-		old := int64(int32(*(*uint32)(unsafe.Pointer(original + off))))
-		t33Relative(t, desc+off, uintptr(int64(original+off)+old))
-	}
-	t33Relative(t, mem, desc)
-
-	register, err := rt.Symbol("swift_registerProtocolConformances")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := swiftcall.Invoke(register, 0, 0, []swiftcall.Arg{swiftcall.Int(mem), swiftcall.Int(mem + 4)}); err != nil {
-		t.Fatalf("swift_registerProtocolConformances: %v", err)
-	}
-	after, err := swiftcall.Invoke(conforms, 0, 0, []swiftcall.Arg{swiftcall.Int(meta.R1), swiftcall.Int(proto)})
-	if err != nil || after.R1 == 0 {
-		if os.Getenv("SWIFTUI_T33_CHILD") == "1" {
-			fmt.Fprintln(os.Stderr, "swiftgo T33 heap record not discoverable")
-			os.Exit(1)
+		if t33Fits(int64(f.conformance) - int64(mem)) {
+			inRange++
+		} else {
+			out++
 		}
-		t.Fatalf("T33 heap record was not discoverable: %#x, %v", after.R1, err)
 	}
-}
+	t.Logf("unhinted calloc within int32 of the image: %d in range, %d out of range", inRange, out)
 
-func TestT33DynamicConformanceRegistrationRefusal(t *testing.T) {
-	cmd := exec.Command(os.Args[0], "-test.run=^TestT33DynamicConformanceRegistration$", "-test.timeout=20s")
-	cmd.Env = append(os.Environ(), "SWIFTUI_T33_CHILD=1")
-	out, err := cmd.CombinedOutput()
-	if err == nil || (!bytes.Contains(out, []byte("swiftgo T33 heap-relative range wall")) && !bytes.Contains(out, []byte("swiftgo T33 heap record not discoverable"))) {
-		t.Fatalf("T33 registration child: %v: %s", err, out)
+	near := t33NearAlloc(t, f.conformance, 0x1000)
+	if d := int64(f.conformance) - int64(near); !t33Fits(d) {
+		t.Fatalf("hinted mapping %#x is %d bytes from the image, outside int32 range", near, d)
 	}
-}
-
-func t33Relative(t *testing.T, field, target uintptr) {
-	t.Helper()
-	delta := int64(target) - int64(field)
-	if int64(int32(delta)) != delta {
-		if os.Getenv("SWIFTUI_T33_CHILD") == "1" {
-			fmt.Fprintln(os.Stderr, "swiftgo T33 heap-relative range wall")
-			os.Exit(1)
-		}
-		t.Fatalf("T33 relative pointer %#x -> %#x is outside Int32 range", field, target)
-	}
-	*(*int32)(unsafe.Pointer(field)) = int32(delta)
 }
 
 func hasSwiftRegistrationSections(t *testing.T, path string) bool {
