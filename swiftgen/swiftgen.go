@@ -96,6 +96,23 @@ type Generator struct {
 	// be imported by name; see [Config.Imports].
 	SwiftImports []string
 
+	// Imports are the interfaces read for their public nominal kinds, so
+	// that an extension of a type another module owns can bind. They are
+	// consumed before a Generator exists -- classify reads them to build
+	// Decls -- so they are carried here only to be recorded, and the
+	// manifest is the reason this field exists. A generation that used them
+	// and does not name them is a generation nobody can reproduce.
+	//
+	// Digests are not set by the caller; [Generator.Write] reads each file.
+	Imports []Import
+
+	// SelectionFile and SubstitutionsFile are where Selection and
+	// Substitutions were read from. The parsed values above are what the
+	// generation used; these are what a regeneration passes on the command
+	// line, and recording them by content is what makes the replay honest.
+	SelectionFile     string
+	SubstitutionsFile string
+
 	Selection *Selection
 
 	// Substitutions are the generic declarations to bind and the concrete

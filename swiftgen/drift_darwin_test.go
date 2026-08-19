@@ -140,6 +140,14 @@ func generatedDriftFailures(t *testing.T, root string, packages map[string][]str
 		if err := man.Verify(dir); err != nil {
 			failures = append(failures, fmt.Sprintf("%s does not read back against its %s:\n%v", dir, manifestName, err))
 		}
+		// Before regenerating: can this manifest be replayed at all? A
+		// manifest that cannot is not evidence about the output, and
+		// running the comparison anyway would attribute the difference
+		// to the wrong thing.
+		if rt := roundTripFailures(man, dir); len(rt) > 0 {
+			failures = append(failures, rt...)
+			continue
+		}
 		missing := firstMissing(iface)
 		if missing == "" {
 			missing = libraryMissing(man.Library)
@@ -216,6 +224,120 @@ func generatedDriftFailures(t *testing.T, root string, packages map[string][]str
 	return failures, skips
 }
 
+// TestRoundTripRefusalIsNotDrift is the tooth for the split.
+//
+// The whole point of the new refusal is that it does not say "drift", so the
+// cases below assert on the words as well as on the count: a reader who follows
+// a drift message regenerates, and regenerating is exactly wrong when the
+// manifest could not be replayed in the first place.
+//
+// This tooth exists because the path it covers is otherwise unreachable today.
+// Every committed manifest is schema 1, so ReadManifest refuses all of them
+// before the gate gets far enough to call roundTripFailures. A refusal nothing
+// exercises is indistinguishable from one that does not work.
+func TestRoundTripRefusalIsNotDrift(t *testing.T) {
+	dir := t.TempDir()
+	present := filepath.Join(dir, "select.json")
+	if err := os.WriteFile(present, []byte(`{"receivers":[]}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	good := sumOf([]byte(`{"receivers":[]}`))
+
+	tests := []struct {
+		name string
+		man  Manifest
+		want []string
+	}{
+		{
+			name: "an input this host does not have",
+			man:  Manifest{Selection: &FileRef{Path: filepath.Join(dir, "gone.json"), SHA256: good}},
+			want: []string{"cannot be replayed", "does not have", "not drift"},
+		},
+		{
+			name: "an input whose bytes changed under the freeze",
+			man:  Manifest{Selection: &FileRef{Path: present, SHA256: strings.Repeat("0", 64)}},
+			want: []string{"cannot be replayed", "changed under the freeze", "deliberately"},
+		},
+		{
+			name: "an input recorded by location alone",
+			man:  Manifest{Selection: &FileRef{Path: present}},
+			want: []string{"no sha256", "whether it read the same bytes"},
+		},
+		{
+			name: "an import recorded by location alone",
+			man:  Manifest{Imports: []Import{{Module: "Other", Path: present}}},
+			want: []string{"-imports Other", "no sha256"},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := roundTripFailures(tt.man, dir)
+			if len(got) != 1 {
+				t.Fatalf("roundTripFailures = %v, want exactly one refusal", got)
+			}
+			for _, want := range tt.want {
+				if !strings.Contains(got[0], want) {
+					t.Errorf("refusal: %s\nwant it to mention %q", got[0], want)
+				}
+			}
+			// The word this refusal must never use, because it names
+			// the wrong repair.
+			if strings.Contains(got[0], "is stale") {
+				t.Errorf("refusal calls an unreplayable manifest stale, which tells the reader to regenerate: %s", got[0])
+			}
+		})
+	}
+
+	// Null control: a manifest whose recorded inputs are all present with
+	// the digests they were recorded with is replayable, so the cases above
+	// failed on what they recorded rather than on roundTripFailures
+	// refusing everything.
+	ok := Manifest{
+		Selection:     &FileRef{Path: present, SHA256: good},
+		Substitutions: &FileRef{Path: present, SHA256: good},
+		Imports:       []Import{{Module: "Other", Path: present, SHA256: good}},
+	}
+	if got := roundTripFailures(ok, dir); len(got) != 0 {
+		t.Errorf("roundTripFailures on a replayable manifest = %v, want none", got)
+	}
+	// And a manifest that records no file inputs at all has nothing to
+	// check, which is the ordinary case for a package generated without
+	// -select, -substitutions or -imports.
+	if got := roundTripFailures(Manifest{}, dir); len(got) != 0 {
+		t.Errorf("roundTripFailures on a manifest with no file inputs = %v, want none", got)
+	}
+}
+
+// TestGenArgsReplaysEveryRecordedInput pins the other half. genArgs having a
+// field the manifest records but the command line omits is the original defect:
+// the regeneration ran a different generation and the gate called the
+// difference drift.
+func TestGenArgsReplaysEveryRecordedInput(t *testing.T) {
+	man := Manifest{
+		Module:       "CoreAIDelegates",
+		Library:      "libx.dylib",
+		MinimumMacOS: "27.0",
+		SwiftImports: []string{"CoreAI"},
+		Imports:      []Import{{Module: "CoreAIRuntime", Path: "/tmp/CoreAIRuntime.swiftinterface", SHA256: "aa"}},
+		Selection:    &FileRef{Path: "/tmp/select.json", SHA256: "bb"},
+		Substitutions: &FileRef{
+			Path:   "/tmp/subs.json",
+			SHA256: "cc",
+		},
+	}
+	got := strings.Join(genArgs(man, "/tmp/iface.swiftinterface", "/tmp/out"), " ")
+	for _, want := range []string{
+		"-imports CoreAIRuntime=/tmp/CoreAIRuntime.swiftinterface",
+		"-swiftimports CoreAI",
+		"-select /tmp/select.json",
+		"-substitutions /tmp/subs.json",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("genArgs = %s\nwant it to pass %q; an input the manifest records and the replay omits is what made a missing flag look like drift", got, want)
+		}
+	}
+}
+
 // genArgs is the argument list for one regeneration.
 //
 // The architecture comes out of the target the manifest recorded, which is the
@@ -244,7 +366,84 @@ func genArgs(man Manifest, iface, out string) []string {
 	if len(man.ValueChains) > 0 {
 		args = append(args, "-valuechains", strings.Join(man.ValueChains, ","))
 	}
+	// The remaining four are the inputs schema 2 added. Before it, a
+	// regeneration ran without them and the byte comparison failed, which
+	// this gate reported as the committed output being stale -- so its own
+	// refresh line printed a command that could not reproduce the bytes it
+	// was demanding. internal/coreaidelegates is the case: without -imports
+	// and -swiftimports it emits 11563 bytes where 13575 are committed, and
+	// the difference is one member of an extension of a foreign type.
+	if len(man.Imports) > 0 {
+		entries := make([]string, 0, len(man.Imports))
+		for _, imp := range man.Imports {
+			entries = append(entries, imp.Module+"="+imp.Path)
+		}
+		args = append(args, "-imports", strings.Join(entries, ","))
+	}
+	if len(man.SwiftImports) > 0 {
+		args = append(args, "-swiftimports", strings.Join(man.SwiftImports, ","))
+	}
+	if man.Selection != nil {
+		args = append(args, "-select", man.Selection.Path)
+	}
+	if man.Substitutions != nil {
+		args = append(args, "-substitutions", man.Substitutions.Path)
+	}
 	return append(args, iface, man.Module, man.Library, "-o", out)
+}
+
+// roundTripFailures reports why man cannot be replayed, or nothing.
+//
+// This is the distinction the gate did not draw. A byte difference has two
+// causes that share nothing but their symptom: the input really changed, or the
+// gate replayed the wrong command. Reporting the second as the first is not a
+// cosmetic mistake -- it names the committed output as stale and prints a
+// refresh command, so following the message destroys the evidence that the
+// manifest was incomplete. These checks run BEFORE any regeneration, so a
+// manifest that cannot be replayed never reaches the comparison and never gets
+// the chance to be called drift.
+func roundTripFailures(man Manifest, dir string) []string {
+	var out []string
+	for _, imp := range man.Imports {
+		out = append(out, fileRefFailures(FileRef{Path: imp.Path, SHA256: imp.SHA256},
+			fmt.Sprintf("-imports %s", imp.Module), dir)...)
+	}
+	if man.Selection != nil {
+		out = append(out, fileRefFailures(*man.Selection, "-select", dir)...)
+	}
+	if man.Substitutions != nil {
+		out = append(out, fileRefFailures(*man.Substitutions, "-substitutions", dir)...)
+	}
+	return out
+}
+
+// fileRefFailures checks one recorded input file. The two failures are kept
+// apart in the words as well as in the code: absent means this is not the tree
+// the manifest describes, and present-but-different means the file moved under
+// the freeze. F0's selection gate proves the shape works and collapses these
+// two into one message; this does not.
+func fileRefFailures(ref FileRef, what, dir string) []string {
+	if ref.Path == "" {
+		return []string{fmt.Sprintf("%s: %s records %s with no path, so the generation "+
+			"cannot be replayed", filepath.Join(dir, manifestName), manifestName, what)}
+	}
+	data, err := os.ReadFile(ref.Path)
+	if err != nil {
+		return []string{fmt.Sprintf("%s cannot be replayed: %s names %s, which this host "+
+			"does not have. This is not drift in %s -- the input is absent, so nothing was compared",
+			filepath.Join(dir, manifestName), what, ref.Path, dir)}
+	}
+	if ref.SHA256 == "" {
+		return []string{fmt.Sprintf("%s: %s names %s with no sha256, so a replay cannot tell "+
+			"whether it read the same bytes", filepath.Join(dir, manifestName), what, ref.Path)}
+	}
+	if got := sumOf(data); got != ref.SHA256 {
+		return []string{fmt.Sprintf("%s cannot be replayed: %s is %s, whose bytes are not the ones "+
+			"recorded (%s recorded, %s on disk). The input changed under the freeze; regenerating "+
+			"would silently adopt it, so decide that deliberately",
+			filepath.Join(dir, manifestName), what, ref.Path, short(ref.SHA256), short(got))}
+	}
+	return nil
 }
 
 // refreshCommand is the command a reader runs to bring dir back up to date. It

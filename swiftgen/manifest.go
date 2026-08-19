@@ -47,7 +47,31 @@ const (
 	// manifestSchema is the manifest format version. A reader that does
 	// not know a version refuses the document rather than reading the
 	// fields it recognizes and ignoring the ones it does not.
-	manifestSchema = 1
+	//
+	// Schema 2 means every generator input that changes the output is
+	// recorded. That is the whole content of the version: at schema 2 a
+	// field that is absent is absent because there was nothing to record,
+	// so "imports": [] and no "imports" key say the same thing and both
+	// are answers. At schema 1 they are not, because schema 1 grew fields
+	// after it was published -- valuechains arrived in ed0c03e with no
+	// bump, so cryptokit's schema 1 has the key and coreaidelegates's
+	// schema 1 does not, and nothing in either document says which of
+	// those is a value and which is a gap. That ambiguity is what let a
+	// missing -imports be read as an SDK capability difference.
+	//
+	// This bit belongs to the version rather than to each field. The
+	// alternative is a pointer per list, which would put "was this
+	// recorded" on every field this format ever gains and rely on each one
+	// remembering. Stating it once means a reader that accepts schema 2
+	// has already established it.
+	//
+	// The guarantee is a claim about the WRITER, and no reader can check
+	// it: a schema 2 manifest that should have recorded an import and did
+	// not is indistinguishable from one that had none. It holds only
+	// because [Generator.Write] is the sole producer of schema 2 and
+	// populates every input from the generation it describes. The tooth
+	// for that is on the writer; a reader tooth cannot reach it.
+	manifestSchema = 2
 
 	// stagingDir holds a generation's files until every one of them is
 	// written. It lives inside the output directory so that the moves that
@@ -86,6 +110,30 @@ type Manifest struct {
 	// afterwards.
 	ValueChains []string `json:"valuechains,omitempty"`
 
+	// Imports is the -imports list: the interfaces read for their public
+	// nominal kinds, so that an extension of a type from another module
+	// binds. Recorded because a regeneration without them refuses those
+	// members and emits a smaller package, which reads as the interface
+	// having changed.
+	//
+	// Each entry carries a digest and not just a path. A -imports value is
+	// spelled Module=path, so recording the list "verbatim" would record a
+	// location, and a location is not an identity: the same path can name
+	// different bytes on two hosts, which is exactly how this package's
+	// 2012-byte difference was first misread as an SDK difference.
+	Imports []Import `json:"imports,omitempty"`
+
+	// SwiftImports is [Generator.SwiftImports], the -swiftimports list.
+	// These are module names rather than paths, so the values are the
+	// input and there is nothing further to digest.
+	SwiftImports []string `json:"swiftimports,omitempty"`
+
+	// Selection and Substitutions are the -select and -substitutions
+	// files. Both are paths on the command line and both change the
+	// output, so both are recorded by content as well as by location.
+	Selection     *FileRef `json:"select,omitempty"`
+	Substitutions *FileRef `json:"substitutions,omitempty"`
+
 	Compatibility Compatibility `json:"compatibility"`
 	Files         []OwnedFile   `json:"files"`
 	Routes        []Route       `json:"routes"`
@@ -98,6 +146,26 @@ type Manifest struct {
 type SDK struct {
 	Path    string `json:"path"`
 	Version string `json:"version"`
+}
+
+// A FileRef names an input file by location and by content.
+//
+// Path is where the generation read it; SHA256 is what it read. Both are
+// needed and for different failures: a missing Path means this tree is not the
+// tree the manifest describes, and a Path that is present with a different
+// digest means the file changed under the freeze. Recording only the path
+// makes those two the same report.
+type FileRef struct {
+	Path   string `json:"path"`
+	SHA256 string `json:"sha256"`
+}
+
+// An Import is one -imports entry: the module the interface belongs to, and
+// the interface file itself named by location and content.
+type Import struct {
+	Module string `json:"module"`
+	Path   string `json:"path"`
+	SHA256 string `json:"sha256"`
 }
 
 // A Compatibility is what one generation was produced against. Every field is
@@ -287,6 +355,7 @@ func (g *Generator) Manifest(res *Result) (Manifest, error) {
 		SwiftFlags:   g.SwiftFlags,
 		SwiftEnv:     g.SwiftEnv,
 		ValueChains:  g.ValueChains,
+		SwiftImports: g.SwiftImports,
 		Compatibility: Compatibility{
 			Generator:        "swiftgen",
 			Target:           g.Header.Target,
@@ -305,6 +374,32 @@ func (g *Generator) Manifest(res *Result) (Manifest, error) {
 			return Manifest{}, fmt.Errorf("manifest: hash interface: %w", err)
 		}
 		man.Compatibility.InterfaceSHA256 = sum
+	}
+	// Every input that is a file is hashed here rather than by the caller,
+	// so that there is one place where "recorded" means "read".
+	for _, imp := range g.Imports {
+		sum, err := fileSHA256(imp.Path)
+		if err != nil {
+			return Manifest{}, fmt.Errorf("manifest: hash import %s: %w", imp.Module, err)
+		}
+		man.Imports = append(man.Imports, Import{Module: imp.Module, Path: imp.Path, SHA256: sum})
+	}
+	for _, in := range []struct {
+		path string
+		what string
+		dst  **FileRef
+	}{
+		{g.SelectionFile, "selection", &man.Selection},
+		{g.SubstitutionsFile, "substitutions", &man.Substitutions},
+	} {
+		if in.path == "" {
+			continue
+		}
+		sum, err := fileSHA256(in.path)
+		if err != nil {
+			return Manifest{}, fmt.Errorf("manifest: hash %s: %w", in.what, err)
+		}
+		*in.dst = &FileRef{Path: in.path, SHA256: sum}
 	}
 	names := make([]string, 0, len(res.Files))
 	for name := range res.Files {
@@ -525,7 +620,18 @@ func ReadManifest(dir string) (Manifest, error) {
 func (m Manifest) validate() error {
 	switch {
 	case m.Schema != manifestSchema:
-		return fmt.Errorf("%s: schema %d, want %d", ManifestName, m.Schema, manifestSchema)
+		// The instruction is to regenerate, and it is spelled out
+		// because the cheap repair is the harmful one. Editing the
+		// number by hand promotes a document to a version whose whole
+		// meaning is "every input is recorded" without recording any,
+		// and for a package generated with -imports that asserts an
+		// empty list where the real list is what reproduces the
+		// committed bytes. A wrong answer under a version that claims
+		// to be trustworthy is worse than the refusal it replaced.
+		return fmt.Errorf("%s: schema %d, want %d. schema %d records every generator input "+
+			"(imports, swiftimports, select, substitutions); regenerate this package to "+
+			"write one -- do not edit the schema number, which would assert those inputs are empty",
+			ManifestName, m.Schema, manifestSchema, manifestSchema)
 	case m.Module == "":
 		return fmt.Errorf("%s: no module", ManifestName)
 	case m.Interface == "":

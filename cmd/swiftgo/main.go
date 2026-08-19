@@ -71,6 +71,21 @@ func run(args []string) error {
 // declare, as "Module=path". A member of an extension of a foreign type is
 // refused without them: the symbol carries the extended type's nominal kind,
 // and only that type's own module states it.
+// parseImports splits the -imports entries into the form the manifest records.
+// It parses the same spelling classify does and refuses the same way, so a
+// generation cannot record an import list that differs from the one it read.
+func parseImports(imported []string) ([]swiftgen.Import, error) {
+	var out []swiftgen.Import
+	for _, entry := range imported {
+		name, ifacePath, ok := strings.Cut(entry, "=")
+		if !ok {
+			return nil, fmt.Errorf("imports: %q is not Module=path", entry)
+		}
+		out = append(out, swiftgen.Import{Module: name, Path: ifacePath})
+	}
+	return out, nil
+}
+
 func classify(path, module string, imported []string) (*swiftinterface.File, error) {
 	f, err := swiftinterface.ParseModuleFile(path, module)
 	if err != nil {
@@ -155,6 +170,10 @@ func gen(args []string) error {
 	if err != nil {
 		return err
 	}
+	imports, err := parseImports(splitList(*importList))
+	if err != nil {
+		return err
+	}
 	f, err := classify(iface, module, splitList(*importList))
 	if err != nil {
 		return err
@@ -182,6 +201,10 @@ func gen(args []string) error {
 		SwiftEnv:     splitList(*swiftEnv),
 		SwiftImports: splitList(*swiftImports),
 		ValueChains:  splitList(*valueChains),
+		// Recorded, not used: classify above has already consumed these.
+		Imports:           imports,
+		SelectionFile:     *selectionPath,
+		SubstitutionsFile: *substitutionPath,
 		Typealiases:  f.Typealiases,
 		Require:      &require,
 	}
