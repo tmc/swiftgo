@@ -117,19 +117,6 @@ func TestT2aResidencyMutationTeeth(t *testing.T) {
 	})
 }
 
-// A treeMutation rewrites one span of one file of a copy of this repository.
-type treeMutation struct {
-	// name is the case's name in the mutation manifest.
-	name string
-	// file is the path, relative to the repository root, that is rewritten.
-	file string
-	// gate is the test that must go red. It must have run: a copy that
-	// failed to build is a build error, not a caught mutation.
-	gate string
-	// old and new are the exact text rewritten on disk.
-	old, new string
-}
-
 // runTreeMutationTeeth copies the repository, applies each mutation to the
 // copy, and requires the named gate to fail there.
 //
@@ -147,10 +134,8 @@ func runTreeMutationTeeth(t *testing.T, pkg string, mutations []treeMutation) {
 	}
 
 	control := copyRepoTree(t, root)
-	out, ok := runTreeGate(t, control, pkg, "")
-	if !ok {
-		t.Fatalf("null control RED: an unmutated copy of the tree does not pass %s, "+
-			"so no mutation below proves anything:\n%s", pkg, out)
+	if err := controlGatesAreGreen(t, control, pkg, mutations); err != nil {
+		t.Fatalf("null control RED: %v", err)
 	}
 	for _, m := range mutations {
 		t.Run(m.name, func(t *testing.T) {
@@ -192,50 +177,4 @@ func runTreeMutationTeeth(t *testing.T, pkg string, mutations []treeMutation) {
 			}
 		})
 	}
-}
-
-// copyRepoTree tar-copies the working tree, without .git, into a temporary
-// directory and returns it.
-func copyRepoTree(t *testing.T, root string) string {
-	t.Helper()
-	dir := t.TempDir()
-	cmd := exec.Command("sh", "-c", "tar -cf - --exclude ./.git . | (cd "+shellQuote(dir)+" && tar -xf -)")
-	cmd.Dir = root
-	if out, err := cmd.CombinedOutput(); err != nil {
-		t.Fatalf("copy tree: %v\n%s", err, out)
-	}
-	return dir
-}
-
-func shellQuote(s string) string { return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'" }
-
-// runTreeGate runs one package's tests in a copy of the tree. An empty gate
-// runs the whole package, which is what the null control needs.
-func runTreeGate(t *testing.T, dir, pkg, gate string) (string, bool) {
-	t.Helper()
-	args := []string{"test", "-count=1", "-v"}
-	if gate != "" {
-		args = append(args, "-run", gate)
-	}
-	args = append(args, pkg)
-	cmd := exec.Command("go", args...)
-	cmd.Dir = dir
-	out, err := cmd.CombinedOutput()
-	return string(out), err == nil
-}
-
-// treeGateNeverRan reports whether the run never reached the gate: a build
-// failure, a vet failure, or a package whose constraints excluded it. Each of
-// those exits non-zero, so a tooth that credited any non-zero exit would credit
-// them too.
-func treeGateNeverRan(out, gate string) bool {
-	for _, marker := range []string{"[build failed]", "[setup failed]", "build constraints exclude", "typecheck"} {
-		if strings.Contains(out, marker) {
-			return true
-		}
-	}
-	if strings.Contains(out, "--- SKIP: "+gate) {
-		return true
-	}
-	return !strings.Contains(out, "=== RUN   "+gate)
 }
