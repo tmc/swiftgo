@@ -26,6 +26,22 @@ func TestGenerateRefusesTheHeaderOnDisk(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// The triple is read from the interface rather than written down here.
+	// swiftc derives it from the SDK it selects, so a host whose xcrun points
+	// at a newer SDK emits macosx27.0 where this file used to say macosx26.0,
+	// and a mutation naming the literal finds nothing to replace. That is not
+	// a pass: the case below refuses a mutation that never applied, so the
+	// tooth went red on the second row for want of a string rather than for
+	// anything about the generator. The mutation is "corrupt the triple", and
+	// the header already says which triple it has.
+	fixture, err := swiftinterface.ParseModuleFile(fixtureIface, "swiftfixture")
+	if err != nil {
+		t.Fatal(err)
+	}
+	triple := fixture.Header.Target
+	if triple == "" {
+		t.Fatal("the fixture interface names no -target, so the triple mutation has nothing to corrupt")
+	}
 	tests := []struct {
 		name, old, new, want string
 	}{
@@ -42,7 +58,7 @@ func TestGenerateRefusesTheHeaderOnDisk(t *testing.T) {
 		},
 		{
 			name: "target triple corrupted",
-			old:  "-target arm64-apple-macosx26.0",
+			old:  "-target " + triple,
 			new:  "-target arm64",
 			want: "is not an architecture-vendor-os triple",
 		},
@@ -90,11 +106,7 @@ func TestGenerateRefusesTheHeaderOnDisk(t *testing.T) {
 
 	// The unedited interface still generates, so the cases above failed on
 	// their edit rather than on something the fixture always had wrong.
-	parsed, err := swiftinterface.ParseModuleFile(fixtureIface, "swiftfixture")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := parsed.Header.Validate(Requirements("swiftfixture")); err != nil {
+	if err := fixture.Header.Validate(Requirements("swiftfixture")); err != nil {
 		t.Fatalf("the fixture's own header: %v", err)
 	}
 }
