@@ -204,6 +204,14 @@ var mutationManifest = []manifestEntry{
 	{name: "a refusal records the declaration's name where the acceptance records its identity", test: "TestAvailabilityIdentityMutationTeeth", gate: "TestDeletingAnAvailabilityClauseGoesRed", nullControl: "runTreeMutationTeeth",
 		anchor: "Identity: declName(d), Name: declName(d), Reason: why})"},
 
+	// TestC1PanicEscapeMutationTeeth (c1_panic_teeth_darwin_test.go). C1's
+	// named mutation, which had no instance until the Cut A audit found the
+	// row closed on a count.
+	{name: "a panic escapes a lent value closure", test: "TestC1PanicEscapeMutationTeeth", gate: "TestPanicIsContained", nullControl: "runTreeMutationTeeth",
+		anchor: "\t\tif v := interface{}(nil); v != nil {\n\t\t\t// A panic whose value is an error keeps that error"},
+	{name: "a panic escapes an escaping closure", test: "TestC1PanicEscapeMutationTeeth", gate: "TestEscapingPanicIsContained", nullControl: "runTreeMutationTeeth",
+		anchor: "\t\tif v := interface{}(nil); v != nil {\n\t\t\tif err, ok := v.(error); ok {"},
+
 	// TestG1SDKDeterminismMutationTeeth (g1_sdk_teeth_darwin_test.go). The
 	// SDK half of :193, which replaced a gate that parsed one file once.
 	{name: "the parser returns its declarations in map iteration order", test: "TestG1SDKDeterminismMutationTeeth", gate: "TestG1SelectedSDKInputsParseDeterministically", nullControl: "runTreeMutationTeeth",

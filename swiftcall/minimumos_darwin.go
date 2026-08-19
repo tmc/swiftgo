@@ -17,6 +17,14 @@ import (
 // PATH. The value is the running system's, not the SDK's and not the
 // deployment target's: three numbers that are routinely different and are
 // routinely confused for each other.
+//
+// [LIMIT] kern.osproductversion is not an unconditional oracle. Under
+// SYSTEM_VERSION_COMPAT the value a process reads is shimmed according to the
+// SDK its binary was linked against, so a program built against an old enough
+// SDK can be told a different version than the one it is running on. That does
+// not fire for a modern Go toolchain, which is exactly why it is written down
+// here rather than discovered later: an oracle that lies only under conditions
+// no test in this repository creates.
 func HostMacOS() (string, error) {
 	v, err := syscall.Sysctl("kern.osproductversion")
 	if err != nil {

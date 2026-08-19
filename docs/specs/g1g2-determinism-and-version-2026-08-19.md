@@ -166,11 +166,39 @@ reads and what a caller compiles. The emitter is tied to it from the other
 side: `TestCommittedOutputIsCurrent` requires the committed bytes to be exactly
 what the generator emits now.
 
+`[LIMIT]` `kern.osproductversion` is not an unconditional oracle. Under
+`SYSTEM_VERSION_COMPAT` the value a process reads is shimmed according to the
+SDK its binary was linked against. It does not fire for a modern Go toolchain,
+and that is the reason to write it down rather than discover it: an oracle that
+lies only under conditions no test here creates.
+
 `[LIMIT]` The refusing direction is measured against a fabricated target
 ("99.0"), never against a genuinely older host. No macOS 15 machine took part.
 What is proved is that the comparison distinguishes a target above the host
 from one below it. What is NOT proved is that a real older host fails in this
 way rather than earlier, in dyld.
+
+## C1's panic-escape mutations
+
+`[FOUND, and now closed]` C1's named mutation "allow a panic to escape" had no
+instance anywhere. The containment gates existed and the two recovers they rest
+on were one deletion away from being untested, so a row read closed by counting
+mutations would have counted these.
+
+`swiftgen/c1_panic_teeth_darwin_test.go`, two cases, both in the manifest and
+both `[PROVED]` caught with a green null control: a panic escapes a lent value
+closure (`swiftclosure/value_darwin_arm64.go`, gate `TestPanicIsContained`) and
+a panic escapes an escaping closure (`swiftclosure/escaping_darwin_arm64.go`,
+gate `TestEscapingPanicIsContained`).
+
+Two and not one because there are two recovers: containment at the value shape
+and at the escaping shape are separate code with separate gates, and a tooth on
+one says nothing about the other. Each mutation removes only the recover and
+leaves the deferred function, the error wrapping and the zeroing in place, so
+the file still builds and the only thing that changes is whether the panic is
+caught. Both gates run their panicking case in a subprocess, for C1's own
+reason: above the callback is a Swift frame with no Go unwind information, so
+an escaping panic is a dead process rather than a failed test.
 
 ## Changed expectations
 
