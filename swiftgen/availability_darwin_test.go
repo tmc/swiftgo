@@ -216,9 +216,67 @@ func TestDeletingAnAvailabilityClauseGoesRed(t *testing.T) {
 	if got := refusalFor(after, "recent"); got != "" {
 		t.Errorf("recent is still refused with %q after its clause was deleted", got)
 	}
-	if len(after.Accepted) != len(before.Accepted)+1 {
-		t.Errorf("accepted %d before and %d after deleting the clause", len(before.Accepted), len(after.Accepted))
+
+	// The accounting is compared element-wise, and the identity expected to
+	// arrive is the one the refusal named rather than one spelled here: what
+	// the clause was holding out is exactly what deleting it must let in.
+	//
+	// A count would not carry that. len(after) == len(before)+1 is satisfied
+	// by any change that gains one identity and loses another, and identities
+	// are derived (declIdentity at swiftgen.go:2241), so a change in how one
+	// is spelled moves every one of them at once while the total is preserved.
+	// That is the shape this comparison exists to see.
+	want := identityOf(before.Refused, "recent")
+	if want == "" {
+		t.Fatal("recent's refusal carries no identity, so there is nothing to require the deletion to gain")
 	}
+	gained, lost := identityDiff(acceptedIdentities(before), acceptedIdentities(after))
+	if len(lost) != 0 {
+		t.Errorf("deleting recent's clause LOST %v; only recent may move", lost)
+	}
+	if !equalStrings(gained, []string{want}) {
+		t.Errorf("deleting recent's clause gained %v, want exactly [%s]", gained, want)
+	}
+}
+
+// identityOf returns the identity the accounting recorded for the refused
+// declaration named name, or "" when it is not refused.
+func identityOf(refused []struct {
+	Index    int    `json:"index"`
+	Identity string `json:"identity"`
+	Name     string `json:"name"`
+	Reason   string `json:"reason"`
+}, name string) string {
+	for _, r := range refused {
+		if r.Name == name {
+			return r.Identity
+		}
+	}
+	return ""
+}
+
+// identityDiff reports the identities in after and not before, and in before
+// and not after. Both inputs are sorted; both outputs are.
+func identityDiff(before, after []string) (gained, lost []string) {
+	in := func(set []string, s string) bool {
+		for _, x := range set {
+			if x == s {
+				return true
+			}
+		}
+		return false
+	}
+	for _, a := range after {
+		if !in(before, a) {
+			gained = append(gained, a)
+		}
+	}
+	for _, b := range before {
+		if !in(after, b) {
+			lost = append(lost, b)
+		}
+	}
+	return gained, lost
 }
 
 func equalStrings(a, b []string) bool {

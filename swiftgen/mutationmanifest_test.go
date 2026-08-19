@@ -199,6 +199,11 @@ var mutationManifest = []manifestEntry{
 	{name: "registry generation not checked", test: "TestC2cGenerationMutationTeeth", gate: "TestReissuedSlotAfterAnInterveningLendIsNotConfused", nullControl: "TestC2cGenerationMutationTeeth",
 		anchor: "\t\tif s.gen == gen {\n\t\t\tfn, owner = s.fn, s.current\n\t\t}"},
 
+	// TestAvailabilityIdentityMutationTeeth (avail_teeth_darwin_test.go). The
+	// tooth over the element-wise comparison that replaced a count.
+	{name: "a refusal records the declaration's name where the acceptance records its identity", test: "TestAvailabilityIdentityMutationTeeth", gate: "TestDeletingAnAvailabilityClauseGoesRed", nullControl: "runTreeMutationTeeth",
+		anchor: "Identity: declName(d), Name: declName(d), Reason: why})"},
+
 	// TestG2SymbolScopeMutationTeeth (g2s_teeth_darwin_test.go). The symbols
 	// half of :194, which needed two images exporting one name before it
 	// could have teeth at all.
