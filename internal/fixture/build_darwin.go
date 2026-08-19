@@ -1,0 +1,150 @@
+//go:build darwin
+
+// Package fixture builds the Swift fixture library the differential tests call
+// into, and caches the result by content.
+//
+// The cache is the point. Twenty-nine test files compile fixture.swift, and
+// every mutation tooth runs a child `go test` in a fresh copy of the tree,
+// which runs that package's TestMain again. Measured on DEV: swiftc takes
+// about 6 seconds on the 3195-line fixture, and the tagged mutation suite has
+// 190 cases, so the uncached arrangement spends roughly twenty minutes
+// rebuilding a file that did not change.
+//
+// The key is the fixture's own bytes plus the compiler's version, so a
+// mutation that rewrites fixture.swift gets its own entry and a toolchain
+// upgrade invalidates every entry. Nothing about the cache can make a mutated
+// fixture reuse an unmutated build: that would turn a tooth green by
+// construction.
+package fixture
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"sync"
+)
+
+// Module is the Swift module name the fixture is compiled under. Every mangled
+// symbol in the differential tests embeds it.
+const Module = "swiftfixture"
+
+// Build compiles the fixture library, or reuses a cached build of the same
+// source and compiler, and returns the directory holding libswiftfixture.dylib
+// and swiftfixture.swiftmodule.
+//
+// It returns an error if swiftc is not installed, so a caller can skip rather
+// than fail: a host without a Swift toolchain cannot produce the oracle these
+// tests compare against. A skip is not evidence, so a caller that has already
+// decided the toolchain must be present should treat the error as fatal.
+func Build(extra ...string) (dir string, err error) {
+	key := strings.Join(extra, " ")
+	cacheMu.Lock()
+	e, ok := cache[key]
+	if !ok {
+		e = &entry{}
+		cache[key] = e
+	}
+	cacheMu.Unlock()
+	e.once.Do(func() { e.dir, e.err = build(extra) })
+	return e.dir, e.err
+}
+
+type entry struct {
+	once sync.Once
+	dir  string
+	err  error
+}
+
+var (
+	cacheMu sync.Mutex
+	cache   = map[string]*entry{}
+)
+
+// Source returns the path to fixture.swift, resolved from this file's own
+// location so that a caller in any package finds it without counting "..".
+func Source() (string, error) {
+	_, self, _, ok := runtime.Caller(0)
+	if !ok {
+		return "", fmt.Errorf("fixture: cannot locate package source")
+	}
+	return filepath.Join(filepath.Dir(self), "fixture.swift"), nil
+}
+
+func build(extra []string) (string, error) {
+	if _, err := exec.LookPath("swiftc"); err != nil {
+		return "", fmt.Errorf("fixture: swiftc not installed: %w", err)
+	}
+	src, err := Source()
+	if err != nil {
+		return "", err
+	}
+	data, err := os.ReadFile(src)
+	if err != nil {
+		return "", fmt.Errorf("fixture: read source: %w", err)
+	}
+	version, err := exec.Command("swiftc", "--version").Output()
+	if err != nil {
+		return "", fmt.Errorf("fixture: swiftc --version: %w", err)
+	}
+
+	sum := sha256.New()
+	sum.Write(data)
+	sum.Write(version)
+	for _, f := range extra {
+		sum.Write([]byte(f))
+		sum.Write([]byte{0})
+	}
+	key := hex.EncodeToString(sum.Sum(nil))[:24]
+
+	final := filepath.Join(os.TempDir(), "swiftgo-fixture-"+key)
+	lib := filepath.Join(final, "lib"+Module+".dylib")
+	if _, err := os.Stat(lib); err == nil {
+		return final, nil
+	}
+
+	// Build into a private directory and move it into place whole. Two test
+	// binaries racing here is the normal case, not the exceptional one:
+	// `go test ./...` runs packages concurrently and the mutation runner
+	// starts children. A half-written dylib that another process began
+	// linking against would be a failure with no relation to the test that
+	// hit it.
+	tmp, err := os.MkdirTemp(os.TempDir(), "swiftgo-fixture-building-")
+	if err != nil {
+		return "", err
+	}
+	defer os.RemoveAll(tmp)
+
+	// The outputs are a superset of what any one caller needs: the library,
+	// the binary module, and the textual interface. Emitting all three once
+	// is what lets eleven packages share a build; emitting only what the
+	// first caller asked for would give the second a cache hit missing the
+	// file it came for.
+	args := []string{
+		"-emit-library", "-emit-module", "-enable-library-evolution",
+		"-module-name", Module,
+		"-emit-module-path", filepath.Join(tmp, Module+".swiftmodule"),
+		"-emit-module-interface",
+		"-emit-module-interface-path", filepath.Join(tmp, Module+".swiftinterface"),
+		"-o", filepath.Join(tmp, "lib"+Module+".dylib"),
+	}
+	args = append(args, extra...)
+	cmd := exec.Command("swiftc", append(args, src)...)
+	if out, err := cmd.CombinedOutput(); err != nil {
+		return "", fmt.Errorf("fixture: swiftc: %w\n%s", err, out)
+	}
+
+	if err := os.Rename(tmp, final); err != nil {
+		// Another process won the race and published the same key.
+		// Its bytes are ours: the key is the source and the compiler.
+		if _, statErr := os.Stat(lib); statErr == nil {
+			return final, nil
+		}
+		return "", fmt.Errorf("fixture: publish build: %w", err)
+	}
+	return final, nil
+}

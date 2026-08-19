@@ -17,11 +17,11 @@ package swifthashed_test
 import (
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"testing"
 
 	"github.com/tmc/swiftgo/internal/dl"
+	fixturebuild "github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftgen"
 	"github.com/tmc/swiftgo/swifthashed"
@@ -31,25 +31,15 @@ import (
 var libPath string
 
 func TestMain(m *testing.M) {
-	tmpDir, err := os.MkdirTemp("", "swiftfixture")
+	// Cached by the fixture's content and the compiler's version.
+	// See internal/fixture: the mutation runner's children would
+	// otherwise each rebuild an unchanged 3195-line file.
+	dir, err := fixturebuild.Build()
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "temp dir: %v\n", err)
+		fmt.Fprintf(os.Stderr, "fixture: %v\n", err)
 		os.Exit(1)
 	}
-	defer os.RemoveAll(tmpDir)
-
-	if _, err := exec.LookPath("swiftc"); err != nil {
-		fmt.Fprintln(os.Stderr, "swiftc not installed")
-		os.Exit(0)
-	}
-	libPath = filepath.Join(tmpDir, "libswiftfixture.dylib")
-	src := filepath.Join("..", "internal", "fixture", "fixture.swift")
-	cmd := exec.Command("swiftc", "-emit-library", "-enable-library-evolution",
-		"-module-name", "swiftfixture", "-o", libPath, src)
-	if out, err := cmd.CombinedOutput(); err != nil {
-		fmt.Fprintf(os.Stderr, "swiftc: %v\n%s\n", err, out)
-		os.Exit(1)
-	}
+	libPath = filepath.Join(dir, "libswiftfixture.dylib")
 	os.Exit(m.Run())
 }
 

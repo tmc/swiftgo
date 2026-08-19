@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/tmc/swiftgo/internal/dl"
+	"github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftcall"
 )
 
@@ -38,32 +39,21 @@ var (
 )
 
 func TestMain(m *testing.M) {
-	dir, err := os.MkdirTemp("", "swiftobjc-fixture")
+	// The build is cached by the fixture's content and the compiler's
+	// version, so the mutation runner's children reuse it rather than
+	// spending six seconds each rebuilding an unchanged file. A tooth that
+	// rewrote fixture.swift would key differently and get its own build.
+	dir, err := fixture.Build()
 	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
-	}
-	fixtureDir = dir
-	libPath = filepath.Join(dir, "libswiftfixture.dylib")
-
-	if _, err := exec.LookPath("swiftc"); err == nil {
-		cmd := exec.Command("swiftc",
-			"-emit-library", "-emit-module", "-enable-library-evolution",
-			"-module-name", "swiftfixture",
-			"-emit-module-path", filepath.Join(dir, "swiftfixture.swiftmodule"),
-			"-o", libPath,
-			filepath.Join("..", "internal", "fixture", "fixture.swift"))
-		if out, err := cmd.CombinedOutput(); err != nil {
-			fmt.Fprintf(os.Stderr, "swiftc failed: %v\n%s\n", err, out)
-			os.Exit(1)
-		}
+		// No toolchain: leave libPath empty and let each gate skip and
+		// say so. The teeth runner refuses to credit a skip.
+		fmt.Fprintf(os.Stderr, "fixture unavailable: %v\n", err)
 	} else {
-		libPath = ""
+		fixtureDir = dir
+		libPath = filepath.Join(dir, "libswiftfixture.dylib")
 	}
 
-	code := m.Run()
-	os.RemoveAll(dir)
-	os.Exit(code)
+	os.Exit(m.Run())
 }
 
 // pingPlan is the plan under test. Its class name is not the mangled Swift
