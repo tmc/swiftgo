@@ -144,8 +144,9 @@ func generatedDriftFailures(t *testing.T, root string, packages map[string][]str
 		// manifest that cannot is not evidence about the output, and
 		// running the comparison anyway would attribute the difference
 		// to the wrong thing.
-		if rt := roundTripFailures(man, dir); len(rt) > 0 {
+		if rt, rtSkips := roundTripFailures(man, dir); len(rt) > 0 || len(rtSkips) > 0 {
 			failures = append(failures, rt...)
+			skips = append(skips, rtSkips...)
 			continue
 		}
 		missing := firstMissing(iface)
@@ -246,12 +247,19 @@ func TestRoundTripRefusalIsNotDrift(t *testing.T) {
 	tests := []struct {
 		name string
 		man  Manifest
+		// skip is whether this belongs in the skip channel rather than
+		// the failure channel. Asserting the channel is the point: an
+		// absent input reported as a failure reddens the package on
+		// every host without the SDK, and a changed input reported as a
+		// skip is a freeze nobody is holding.
+		skip bool
 		want []string
 	}{
 		{
 			name: "an input this host does not have",
 			man:  Manifest{Selection: &FileRef{Path: filepath.Join(dir, "gone.json"), SHA256: good}},
-			want: []string{"cannot be replayed", "does not have", "not drift"},
+			skip: true,
+			want: []string{"not regenerated", "does not have", "not checked for drift"},
 		},
 		{
 			name: "an input whose bytes changed under the freeze",
@@ -271,9 +279,18 @@ func TestRoundTripRefusalIsNotDrift(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := roundTripFailures(tt.man, dir)
+			failures, skips := roundTripFailures(tt.man, dir)
+			got, other := failures, skips
+			channel, otherName := "failure", "skip"
+			if tt.skip {
+				got, other = skips, failures
+				channel, otherName = "skip", "failure"
+			}
+			if len(other) != 0 {
+				t.Errorf("roundTripFailures put this in the %s channel: %v", otherName, other)
+			}
 			if len(got) != 1 {
-				t.Fatalf("roundTripFailures = %v, want exactly one refusal", got)
+				t.Fatalf("roundTripFailures %s channel = %v, want exactly one message", channel, got)
 			}
 			for _, want := range tt.want {
 				if !strings.Contains(got[0], want) {
@@ -297,14 +314,14 @@ func TestRoundTripRefusalIsNotDrift(t *testing.T) {
 		Substitutions: &FileRef{Path: present, SHA256: good},
 		Imports:       []Import{{Module: "Other", Path: present, SHA256: good}},
 	}
-	if got := roundTripFailures(ok, dir); len(got) != 0 {
-		t.Errorf("roundTripFailures on a replayable manifest = %v, want none", got)
+	if f, s := roundTripFailures(ok, dir); len(f) != 0 || len(s) != 0 {
+		t.Errorf("roundTripFailures on a replayable manifest = %v %v, want none", f, s)
 	}
 	// And a manifest that records no file inputs at all has nothing to
 	// check, which is the ordinary case for a package generated without
 	// -select, -substitutions or -imports.
-	if got := roundTripFailures(Manifest{}, dir); len(got) != 0 {
-		t.Errorf("roundTripFailures on a manifest with no file inputs = %v, want none", got)
+	if f, s := roundTripFailures(Manifest{}, dir); len(f) != 0 || len(s) != 0 {
+		t.Errorf("roundTripFailures on a manifest with no file inputs = %v %v, want none", f, s)
 	}
 }
 
@@ -402,19 +419,28 @@ func genArgs(man Manifest, iface, out string) []string {
 // manifest was incomplete. These checks run BEFORE any regeneration, so a
 // manifest that cannot be replayed never reaches the comparison and never gets
 // the chance to be called drift.
-func roundTripFailures(man Manifest, dir string) []string {
-	var out []string
+// The two channels are not a formatting choice. A recorded input that is ABSENT
+// is a statement about this host, and the gate already answers that with a skip
+// for the interface and the library; reporting it as a failure would make a
+// package red on every host without the SDK, which is the state that made the
+// interface skip exist. A recorded input that is PRESENT and disagrees with what
+// was recorded is host-independent, and that is a failure anywhere.
+func roundTripFailures(man Manifest, dir string) (failures, skips []string) {
+	add := func(f, s []string) {
+		failures = append(failures, f...)
+		skips = append(skips, s...)
+	}
 	for _, imp := range man.Imports {
-		out = append(out, fileRefFailures(FileRef{Path: imp.Path, SHA256: imp.SHA256},
-			fmt.Sprintf("-imports %s", imp.Module), dir)...)
+		add(fileRefFailures(FileRef{Path: imp.Path, SHA256: imp.SHA256},
+			fmt.Sprintf("-imports %s", imp.Module), dir))
 	}
 	if man.Selection != nil {
-		out = append(out, fileRefFailures(*man.Selection, "-select", dir)...)
+		add(fileRefFailures(*man.Selection, "-select", dir))
 	}
 	if man.Substitutions != nil {
-		out = append(out, fileRefFailures(*man.Substitutions, "-substitutions", dir)...)
+		add(fileRefFailures(*man.Substitutions, "-substitutions", dir))
 	}
-	return out
+	return failures, skips
 }
 
 // fileRefFailures checks one recorded input file. The two failures are kept
@@ -422,28 +448,28 @@ func roundTripFailures(man Manifest, dir string) []string {
 // the manifest describes, and present-but-different means the file moved under
 // the freeze. F0's selection gate proves the shape works and collapses these
 // two into one message; this does not.
-func fileRefFailures(ref FileRef, what, dir string) []string {
+func fileRefFailures(ref FileRef, what, dir string) (failures, skips []string) {
 	if ref.Path == "" {
 		return []string{fmt.Sprintf("%s: %s records %s with no path, so the generation "+
-			"cannot be replayed", filepath.Join(dir, manifestName), manifestName, what)}
+			"cannot be replayed", filepath.Join(dir, manifestName), manifestName, what)}, nil
 	}
 	data, err := os.ReadFile(ref.Path)
 	if err != nil {
-		return []string{fmt.Sprintf("%s cannot be replayed: %s names %s, which this host "+
-			"does not have. This is not drift in %s -- the input is absent, so nothing was compared",
-			filepath.Join(dir, manifestName), what, ref.Path, dir)}
+		return nil, []string{fmt.Sprintf("%s not regenerated: %s names %s, which this host "+
+			"does not have, so this package was not checked for drift",
+			dir, what, ref.Path)}
 	}
 	if ref.SHA256 == "" {
 		return []string{fmt.Sprintf("%s: %s names %s with no sha256, so a replay cannot tell "+
-			"whether it read the same bytes", filepath.Join(dir, manifestName), what, ref.Path)}
+			"whether it read the same bytes", filepath.Join(dir, manifestName), what, ref.Path)}, nil
 	}
 	if got := sumOf(data); got != ref.SHA256 {
 		return []string{fmt.Sprintf("%s cannot be replayed: %s is %s, whose bytes are not the ones "+
 			"recorded (%s recorded, %s on disk). The input changed under the freeze; regenerating "+
 			"would silently adopt it, so decide that deliberately",
-			filepath.Join(dir, manifestName), what, ref.Path, short(ref.SHA256), short(got))}
+			filepath.Join(dir, manifestName), what, ref.Path, short(ref.SHA256), short(got))}, nil
 	}
-	return nil
+	return nil, nil
 }
 
 // refreshCommand is the command a reader runs to bring dir back up to date. It
