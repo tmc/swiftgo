@@ -124,8 +124,16 @@ func build(extra []string) (string, error) {
 	// is what lets eleven packages share a build; emitting only what the
 	// first caller asked for would give the second a cache hit missing the
 	// file it came for.
+	// The language mode is stated rather than left to the default. Swift 6.3
+	// warns that emitting a module interface requires -language-mode; Swift
+	// 6.4 makes it an error, so a host with the newer compiler cannot build
+	// this fixture at all without it. Five is what the twenty-three other
+	// call sites in this repository ask for, and it is the mode the default
+	// already resolved to: the emitted interface says effective-5.10 with the
+	// flag and without it. The flag records the mode, it does not change it.
 	args := []string{
 		"-emit-library", "-emit-module", "-enable-library-evolution",
+		"-language-mode", "5",
 		"-module-name", Module,
 		"-emit-module-path", filepath.Join(tmp, Module+".swiftmodule"),
 		"-emit-module-interface",
