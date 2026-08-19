@@ -298,6 +298,7 @@
   "schema_version": 1,
   "sdk": {
     "path": "/Applications/Xcode-beta.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
-    "version": "27.0"
+    "version": "27.0",
+    "build": "26A5406c"
   }
 }

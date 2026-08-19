@@ -4,10 +4,12 @@ package swiftgen
 
 // F0 selection gate: the frozen selection manifest (testdata/f0/f0-selection.json)
 // records one CryptoKit and one CoreML scenario selected from one pinned SDK.
-// The manifest names that SDK by absolute path and version; the gate resolves
-// exactly it and never falls back to whatever xcrun selects, because the frozen
-// hashes belong to that SDK alone. A host without it is a named refusal (skip),
-// not a failure.
+// The manifest names that SDK by the build it stamps itself with, and the gate
+// SEARCHES this host for the SDK carrying that build rather than trusting an
+// absolute path, because the path and the version both resolved on two hosts
+// holding two different SDKs. A host carrying some other build is a named
+// refusal (skip) that names both builds, and it happens before any interface is
+// read. A host without the SDK is not a failure.
 // The gate reads the manifest and the pinned SDK back from disk and requires the
 // declaration closure, interface hash, ObjC header selectors, model asset,
 // oracle program/output, and expected identity to agree. The mutation teeth
@@ -16,10 +18,13 @@ package swiftgen
 // scratch copy and requires the readback to go RED before any generation.
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"encoding/xml"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -41,9 +46,25 @@ type f0Manifest struct {
 	Scenarios     []f0Scenario `json:"scenarios"`
 }
 
+// f0SDK names the SDK the manifest was frozen against.
+//
+// Build is the identity. Version is a release train and Path is a location:
+// two SDKs on two hosts both reported version 27.0 at this same path while
+// their CryptoKit interfaces hashed differently, so the pin resolved on both
+// and the disagreement surfaced only as a hex digest downstream. Build is the
+// ProductBuildVersion the SDK carries inside itself, and it separates them:
+// 26A5406c against 26A5368f.
+//
+// Build is strictly finer than Version. It is NOT a digest of the SDK's
+// content -- it names the OS release the SDK ships for, and two SDKs stamped
+// with one build and different interface bytes would refute it. So it narrows
+// the candidate set and nothing more: the frozen content hashes still decide.
+// Path is a hint used only to break ties among SDKs that already answered to
+// Build; it selects nothing on its own.
 type f0SDK struct {
 	Path    string `json:"path"`
 	Version string `json:"version"`
+	Build   string `json:"build"`
 }
 
 type f0Scenario struct {
@@ -110,6 +131,20 @@ type f0CheckArgs struct {
 	ifacePaths  map[string]string // module -> interface file
 	headerPaths map[string]string // header relative path -> file
 	modelPath   string
+
+	// reads counts the files the content half opened. It exists so the
+	// order tooth can assert that a refused pin read NOTHING, rather than
+	// assert that it returned an error -- both orders return an error, and
+	// an order that is only assumed drifts.
+	reads *int
+}
+
+// readFile is the only way the content half reads a file.
+func (args f0CheckArgs) readFile(path string) ([]byte, error) {
+	if args.reads != nil {
+		*args.reads++
+	}
+	return os.ReadFile(path)
 }
 
 // readF0Manifest loads the frozen selection from disk.
@@ -166,27 +201,175 @@ func sdkSettingsVersion(root string) (string, error) {
 	return settings.Version, nil
 }
 
-// resolveF0SDK returns the SDK root the manifest was frozen against. The
-// manifest pins the SDK by absolute path and version; the resolver requires
-// both to hold on this host and never falls back to whatever xcrun selects,
-// because the frozen interface hashes belong to that one SDK. A resolution
-// failure is a named refusal, not a verification failure: the gate skips.
-func resolveF0SDK(man f0Manifest) (string, error) {
-	root := man.SDK.Path
-	if root == "" {
-		return "", fmt.Errorf("manifest pins no sdk.path")
+// sdkSystemVersionRelative is where an SDK carries the OS build it ships for.
+// The file is a regular file inside the SDK directory, not a symlink into the
+// host's /System, so what it reports is a property of the SDK and not of the
+// machine reading it. That is the whole reason it can name an SDK when
+// SDKSettings.json cannot: ProductBuildVersion appears nowhere in
+// SDKSettings.plist, so this is not another key in the file the pin used to
+// read -- it is a file the pin never opened.
+const sdkSystemVersionRelative = "System/Library/CoreServices/SystemVersion.plist"
+
+// plistStringValue returns the <string> that follows the named <key> in a
+// flat XML property list. It is the smallest thing that reads one field out of
+// SystemVersion.plist; nothing here needs a plist library.
+func plistStringValue(data []byte, want string) (string, error) {
+	dec := xml.NewDecoder(bytes.NewReader(data))
+	var lastKey string
+	for {
+		tok, err := dec.Token()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			return "", err
+		}
+		start, ok := tok.(xml.StartElement)
+		if !ok {
+			continue
+		}
+		switch start.Name.Local {
+		case "key":
+			if err := dec.DecodeElement(&lastKey, &start); err != nil {
+				return "", err
+			}
+		case "string":
+			var value string
+			if err := dec.DecodeElement(&value, &start); err != nil {
+				return "", err
+			}
+			if lastKey == want {
+				return value, nil
+			}
+			lastKey = ""
+		}
 	}
-	if fi, err := os.Stat(root); err != nil || !fi.IsDir() {
-		return "", fmt.Errorf("pinned SDK %s (version %s) is not present; xcrun selects %s", root, man.SDK.Version, xcrunSDKRoot())
-	}
-	version, err := sdkSettingsVersion(root)
+	return "", fmt.Errorf("no %s key", want)
+}
+
+// sdkProductBuildVersion reads the build an SDK stamps itself with.
+func sdkProductBuildVersion(root string) (string, error) {
+	data, err := os.ReadFile(filepath.Join(root, sdkSystemVersionRelative))
 	if err != nil {
-		return "", fmt.Errorf("pinned SDK %s: %w", root, err)
+		return "", fmt.Errorf("read SystemVersion.plist: %w", err)
 	}
-	if version != man.SDK.Version {
-		return "", fmt.Errorf("pinned SDK %s reports version %s, manifest froze version %s", root, version, man.SDK.Version)
+	build, err := plistStringValue(data, "ProductBuildVersion")
+	if err != nil {
+		return "", fmt.Errorf("parse SystemVersion.plist: %w", err)
 	}
-	return root, nil
+	return build, nil
+}
+
+// f0Candidate is one SDK the host carries, named by everything the SDK says
+// about itself.
+type f0Candidate struct {
+	root    string
+	version string
+	build   string
+}
+
+func (c f0Candidate) String() string {
+	return fmt.Sprintf("%s (version %s, build %s)", c.root, c.version, c.build)
+}
+
+// f0SearchSDKs enumerates the SDKs installed on this host. Symlinked
+// duplicates collapse to one entry, because MacOSX.sdk is usually
+// MacOSX27.0.sdk under another name and counting it twice would make a search
+// look wider than it is. An SDK that cannot name itself is skipped: it can
+// never match a pin, and a parse failure on some unrelated SDK must not stop
+// the search from reaching the right one.
+//
+// hint is searched first so that when several names denote one SDK, the
+// surviving entry is the name the manifest uses. Ordering only: an SDK reached
+// by the hint is admitted on the same terms as any other and matches on its
+// build like the rest. Without this the pinned name loses the dedupe to
+// whichever alias sorts first, and the pin's own path never appears among the
+// candidates it is compared against.
+func f0SearchSDKs(hint string) []f0Candidate {
+	var found []f0Candidate
+	seen := make(map[string]bool)
+	globbed := [][]string{{hint}}
+	for _, glob := range f0SDKSearchGlobs {
+		matches, _ := filepath.Glob(glob)
+		sort.Strings(matches)
+		globbed = append(globbed, matches)
+	}
+	for _, matches := range globbed {
+		for _, cand := range matches {
+			if cand == "" {
+				continue
+			}
+			real, err := filepath.EvalSymlinks(cand)
+			if err != nil || seen[real] {
+				continue
+			}
+			seen[real] = true
+			version, err := sdkSettingsVersion(cand)
+			if err != nil {
+				continue
+			}
+			build, err := sdkProductBuildVersion(cand)
+			if err != nil {
+				continue
+			}
+			found = append(found, f0Candidate{root: cand, version: version, build: build})
+		}
+	}
+	return found
+}
+
+// resolveF0SDK returns the SDK root the manifest was frozen against, found by
+// searching this host for the SDK carrying the frozen build.
+//
+// It searches rather than trusting man.SDK.Path, and that is the difference
+// between a pin and an identity. The path resolved on two hosts holding two
+// different SDKs; the build does not. A host whose SDKs all carry some other
+// build is REFUSED HERE, by name, naming both builds -- before a single byte
+// of any interface is read, so that such a host learns which SDK it has rather
+// than learning that a hex digest disagreed.
+//
+// What this does not claim: the build is the OS release the SDK ships for, not
+// a summary of its bytes. Matching it means only that the right SDK is the one
+// being read. checkF0Selection still compares every frozen hash, and a build
+// match with a disagreeing digest is a failure and not a pass.
+func resolveF0SDK(man f0Manifest) (string, error) {
+	if man.SDK.Build == "" {
+		return "", fmt.Errorf("manifest pins no sdk.build; the frozen SDK has no identity to search for")
+	}
+	found := f0SearchSDKs(man.SDK.Path)
+	var matches []f0Candidate
+	for _, c := range found {
+		if c.build != man.SDK.Build {
+			continue
+		}
+		if c.version != man.SDK.Version {
+			return "", fmt.Errorf("SDK %s carries the pinned build %s but reports version %s, manifest froze version %s",
+				c.root, c.build, c.version, man.SDK.Version)
+		}
+		matches = append(matches, c)
+	}
+	if len(matches) == 0 {
+		var names []string
+		for _, c := range found {
+			names = append(names, c.String())
+		}
+		if len(names) == 0 {
+			return "", fmt.Errorf("pinned build %s not found: this host carries no readable macOS SDK; xcrun selects %s",
+				man.SDK.Build, xcrunSDKRoot())
+		}
+		return "", fmt.Errorf("pinned build %s is on no SDK this host carries; host has %s",
+			man.SDK.Build, strings.Join(names, ", "))
+	}
+	// Among SDKs that already answered to the build, prefer the pinned path.
+	// It decides nothing -- every candidate here is the right SDK -- but it
+	// keeps the root stable across runs and across the several names one SDK
+	// is installed under.
+	for _, c := range matches {
+		if c.root == man.SDK.Path {
+			return c.root, nil
+		}
+	}
+	return matches[0].root, nil
 }
 
 // f0SDKRoot resolves the pinned SDK or skips with a named refusal. A host
@@ -208,8 +391,13 @@ var f0SDKSearchGlobs = []string{
 	"/Library/Developer/CommandLineTools/SDKs/*.sdk",
 }
 
-// f0SecondSDK finds an SDK on this host whose version differs from the one the
-// manifest froze, for the teeth that need somewhere else to point the pin.
+// f0SecondSDK finds an SDK on this host whose BUILD differs from the one the
+// manifest froze, for the teeth that need a different SDK to point at.
+//
+// It keys on build rather than version because build is what the pin now
+// resolves by, and because the SDK this gate must refuse is precisely one that
+// agrees on version and disagrees on build -- that pair exists across the two
+// rows and a version-keyed search would call such an SDK the same SDK.
 //
 // It is chosen by difference from the pin rather than by asking xcrun, because
 // xcrun's answer is a property of the host and not of the freeze. On the H27
@@ -221,43 +409,43 @@ var f0SDKSearchGlobs = []string{
 // A candidate carrying the scenario interfaces is preferred, so the readback
 // tooth fails on hashes that disagree rather than on a file that is absent.
 // Both are RED, but only the first is the failure that tooth is about.
-// Symlinked duplicates resolve to one entry: MacOSX.sdk is usually
-// MacOSX27.0.sdk under another name, and pointing the pin at the SDK it
-// already names would prove nothing.
-func f0SecondSDK(man f0Manifest) (root, version string, err error) {
+func f0SecondSDK(man f0Manifest) (f0Candidate, error) {
 	var searched []string
-	seen := make(map[string]bool)
-	var best, bestVersion string
-	for _, glob := range f0SDKSearchGlobs {
-		matches, _ := filepath.Glob(glob)
-		sort.Strings(matches)
-		for _, cand := range matches {
-			real, err := filepath.EvalSymlinks(cand)
-			if err != nil || seen[real] {
-				continue
-			}
-			seen[real] = true
-			v, err := sdkSettingsVersion(cand)
-			if err != nil {
-				continue
-			}
-			searched = append(searched, fmt.Sprintf("%s (%s)", cand, v))
-			if v == man.SDK.Version {
-				continue
-			}
-			if best == "" {
-				best, bestVersion = cand, v
-			}
-			if _, err := os.Stat(filepath.Join(cand, man.Scenarios[0].InterfaceRelative)); err == nil {
-				return cand, v, nil
-			}
+	var best f0Candidate
+	for _, c := range f0SearchSDKs(man.SDK.Path) {
+		searched = append(searched, c.String())
+		if c.build == man.SDK.Build {
+			continue
+		}
+		if best.root == "" {
+			best = c
+		}
+		if _, err := os.Stat(filepath.Join(c.root, man.Scenarios[0].InterfaceRelative)); err == nil {
+			return c, nil
 		}
 	}
-	if best != "" {
-		return best, bestVersion, nil
+	if best.root != "" {
+		return best, nil
 	}
-	return "", "", fmt.Errorf("no SDK on this host reports a version other than the frozen %s; searched %s",
-		man.SDK.Version, strings.Join(searched, ", "))
+	return f0Candidate{}, fmt.Errorf("no SDK on this host carries a build other than the frozen %s; searched %s",
+		man.SDK.Build, strings.Join(searched, ", "))
+}
+
+// sameSDK reports whether two roots name one SDK directory. One SDK is
+// installed under several names -- MacOSX.sdk, MacOSX27.sdk, MacOSX27.0.sdk --
+// and a test that compared the strings would be asserting which name the
+// search happened to reach first.
+func sameSDK(t *testing.T, a, b string) bool {
+	t.Helper()
+	ra, err := filepath.EvalSymlinks(a)
+	if err != nil {
+		t.Fatalf("resolve %s: %v", a, err)
+	}
+	rb, err := filepath.EvalSymlinks(b)
+	if err != nil {
+		t.Fatalf("resolve %s: %v", b, err)
+	}
+	return ra == rb
 }
 
 func f0ScenarioByID(t *testing.T, man f0Manifest, id string) *f0Scenario {
@@ -299,8 +487,8 @@ func sha256Hex(data []byte) string {
 	return hex.EncodeToString(sum[:])
 }
 
-func checkFileSHA256(path, want, label string) error {
-	data, err := os.ReadFile(path)
+func (args f0CheckArgs) checkFileSHA256(path, want, label string) error {
+	data, err := args.readFile(path)
 	if err != nil {
 		return fmt.Errorf("%s: read: %w", label, err)
 	}
@@ -344,7 +532,7 @@ func checkF0Selection(args f0CheckArgs) error {
 		if iface == "" {
 			iface = filepath.Join(args.sdkRoot, s.InterfaceRelative)
 		}
-		if err := checkFileSHA256(iface, s.InterfaceSHA256, s.ID+" interface"); err != nil {
+		if err := args.checkFileSHA256(iface, s.InterfaceSHA256, s.ID+" interface"); err != nil {
 			return err
 		}
 		decls, err := parseInterface(iface, s.Module)
@@ -362,7 +550,7 @@ func checkF0Selection(args f0CheckArgs) error {
 				return fmt.Errorf("%s: closure declaration at index %d: got identity %q, want %q", s.ID, d.Index, got, d.Identity)
 			}
 		}
-		raw, err := os.ReadFile(iface)
+		raw, err := args.readFile(iface)
 		if err != nil {
 			return fmt.Errorf("%s: read interface: %w", s.ID, err)
 		}
@@ -381,10 +569,10 @@ func checkF0Selection(args f0CheckArgs) error {
 			if p == "" {
 				p = filepath.Join(args.sdkRoot, "System/Library/Frameworks/CoreML.framework/Versions/A/", h.RelativePath)
 			}
-			if err := checkFileSHA256(p, h.SHA256, s.ID+" header "+h.RelativePath); err != nil {
+			if err := args.checkFileSHA256(p, h.SHA256, s.ID+" header "+h.RelativePath); err != nil {
 				return err
 			}
-			data, err := os.ReadFile(p)
+			data, err := args.readFile(p)
 			if err != nil {
 				return fmt.Errorf("%s: read header %s: %w", s.ID, h.RelativePath, err)
 			}
@@ -404,7 +592,7 @@ func checkF0Selection(args f0CheckArgs) error {
 			if mp == "" {
 				mp = repoPath(s.Model.Relative)
 			}
-			if err := checkFileSHA256(mp, s.Model.SHA256, s.ID+" model"); err != nil {
+			if err := args.checkFileSHA256(mp, s.Model.SHA256, s.ID+" model"); err != nil {
 				return err
 			}
 		}
@@ -412,17 +600,17 @@ func checkF0Selection(args f0CheckArgs) error {
 		if !filepath.IsAbs(program) {
 			program = repoPath(program)
 		}
-		if err := checkFileSHA256(program, s.Oracle.ProgramSHA256, s.ID+" oracle program"); err != nil {
+		if err := args.checkFileSHA256(program, s.Oracle.ProgramSHA256, s.ID+" oracle program"); err != nil {
 			return err
 		}
 		output := s.Oracle.Output
 		if !filepath.IsAbs(output) {
 			output = repoPath(output)
 		}
-		if err := checkFileSHA256(output, s.Oracle.OutputSHA256, s.ID+" oracle output"); err != nil {
+		if err := args.checkFileSHA256(output, s.Oracle.OutputSHA256, s.ID+" oracle output"); err != nil {
 			return err
 		}
-		out, err := os.ReadFile(output)
+		out, err := args.readFile(output)
 		if err != nil {
 			return fmt.Errorf("%s: read oracle output: %w", s.ID, err)
 		}
@@ -440,6 +628,26 @@ func writeScratch(t *testing.T, name, content string) string {
 		t.Fatalf("write scratch %s: %v", name, err)
 	}
 	return path
+}
+
+// f0Verify runs the gate's two halves in the one order they may run in, and
+// reports how many files the second half opened.
+//
+// Identity first: the host is searched for the SDK carrying the frozen build,
+// and a host carrying a different one is refused by name here. Content second:
+// the frozen hashes are compared, against that SDK and no other. The division
+// is the point. Metadata narrows the candidate set and the digest decides, so
+// a build match is never on its own a pass -- reading a matching build as
+// proof and dropping the hash is the failure this shape guards against.
+//
+// It exists as one function so the order can be asserted. reads is 0 for a
+// refusal exactly when the refusal came first.
+func f0Verify(man f0Manifest) (root string, reads int, err error) {
+	root, err = resolveF0SDK(man)
+	if err != nil {
+		return "", reads, err
+	}
+	return root, reads, checkF0Selection(f0CheckArgs{man: man, sdkRoot: root, reads: &reads})
 }
 
 // TestF0SelectionGate is the F0 gate: the frozen manifest and the live SDK
@@ -624,7 +832,25 @@ func writeMutatedManifest(t *testing.T, man f0Manifest) string {
 // instead of being tolerated.
 func TestF0SDKPinMutationTeeth(t *testing.T) {
 	man := readF0Manifest(t)
-	frozen := f0SDKRoot(t, man)
+
+	// Whether this host can run these teeth is decided by scanning for the
+	// frozen build directly, NOT by asking resolveF0SDK. The teeth mutate the
+	// resolver, and a resolver that refuses everything would otherwise make
+	// the whole test SKIP -- which is a mutation surviving by making its own
+	// gate disappear. That is not hypothetical: it is how the search tooth
+	// first came back green.
+	var frozen string
+	var host []string
+	for _, c := range f0SearchSDKs(man.SDK.Path) {
+		host = append(host, c.String())
+		if c.build == man.SDK.Build && frozen == "" {
+			frozen = c.root
+		}
+	}
+	if frozen == "" {
+		t.Skipf("F0 pinned build %s is on no SDK this host carries; host has %s",
+			man.SDK.Build, strings.Join(host, ", "))
+	}
 
 	t.Run("unmutated pin resolves to the frozen SDK", func(t *testing.T) {
 		got := readF0ManifestFile(t, writeMutatedManifest(t, man))
@@ -637,7 +863,14 @@ func TestF0SDKPinMutationTeeth(t *testing.T) {
 		}
 	})
 
-	t.Run("absent pinned SDK path", func(t *testing.T) {
+	// absent pinned SDK path: this case previously required a refusal, and it
+	// now requires the opposite. The mutation is unchanged -- the pinned path
+	// is made absent -- but the path no longer decides anything, so refusing
+	// on it would be the old defect preserved as a test. What the same
+	// mutation now proves is stronger and is the case the fix rests on: the
+	// resolver SEARCHES. Without it the search is untested and the code is a
+	// path pin wearing a search.
+	t.Run("absent pinned SDK path, matching build found by search", func(t *testing.T) {
 		mut := cloneManifest(t, man)
 		if mut.SDK.Path == "" {
 			t.Fatal("manifest pins no SDK path; this tooth never applied")
@@ -645,47 +878,109 @@ func TestF0SDKPinMutationTeeth(t *testing.T) {
 		mut.SDK.Path = filepath.Join(t.TempDir(), "MacOSX-absent.sdk")
 		got := readF0ManifestFile(t, writeMutatedManifest(t, mut))
 		root, err := resolveF0SDK(got)
-		if err == nil {
-			t.Fatalf("pointing the pin at an absent SDK resolved to %s instead of refusing", root)
-		}
-		if root != "" {
-			t.Fatalf("refusal still returned an SDK root %q; the pin fell back instead of refusing", root)
-		}
-	})
-
-	second, secondVersion, secondErr := f0SecondSDK(man)
-
-	t.Run("pinned path present but version disagrees", func(t *testing.T) {
-		if secondErr != nil {
-			t.Skipf("this tooth needs a second SDK: %v", secondErr)
-		}
-		mut := cloneManifest(t, man)
-		mut.SDK.Path = second // version left at the frozen value
-		got := readF0ManifestFile(t, writeMutatedManifest(t, mut))
-		root, err := resolveF0SDK(got)
-		if err == nil {
-			t.Fatalf("pinning %s (version %s) under the frozen version %s resolved to %s instead of refusing",
-				second, secondVersion, man.SDK.Version, root)
-		}
-		if !strings.Contains(err.Error(), "version") {
-			t.Fatalf("refusal did not name the version disagreement: %v", err)
-		}
-	})
-
-	t.Run("coherent pin at the wrong SDK goes RED", func(t *testing.T) {
-		if secondErr != nil {
-			t.Skipf("this tooth needs a second SDK: %v", secondErr)
-		}
-		mut := cloneManifest(t, man)
-		mut.SDK.Path = second
-		mut.SDK.Version = secondVersion
-		got := readF0ManifestFile(t, writeMutatedManifest(t, mut))
-		root, err := resolveF0SDK(got)
 		if err != nil {
-			t.Fatalf("coherent pin at %s refused: %v; this tooth never reached the readback", second, err)
+			t.Fatalf("the search refused when only the path hint was wrong: %v", err)
 		}
-		if err := checkF0Selection(f0CheckArgs{man: got, sdkRoot: root}); err == nil {
-			t.Fatalf("verifying against %s left the readback green; the frozen hashes belong to %s", second, frozen)
+		if root == mut.SDK.Path {
+			t.Fatalf("resolved to the pinned path %s, which does not exist", root)
+		}
+		// Compared as SDKs, not as strings. With the hint unusable the search
+		// reaches the same SDK under whichever of its names it finds first,
+		// and requiring the frozen spelling would be requiring the path to
+		// decide again.
+		if !sameSDK(t, root, frozen) {
+			t.Fatalf("searched to %s, want the SDK carrying build %s (%s)", root, man.SDK.Build, frozen)
+		}
+	})
+
+	// A build no SDK carries. The frozen build with one character changed is
+	// the shape of the failure this gate exists for -- a plausible sibling of
+	// the real one -- and it is checked against the host so the tooth cannot
+	// silently name an SDK that is actually installed.
+	absentBuild := man.SDK.Build + "-absent"
+
+	t.Run("a host carrying a different build is refused BY NAME", func(t *testing.T) {
+		mut := cloneManifest(t, man)
+		mut.SDK.Build = absentBuild
+		got := readF0ManifestFile(t, writeMutatedManifest(t, mut))
+		root, err := resolveF0SDK(got)
+		if err == nil {
+			t.Fatalf("pinning the absent build %s resolved to %s instead of refusing", absentBuild, root)
+		}
+		// The refusal must name BOTH builds. Naming only the pinned one
+		// leaves the host reading a hex digest to find out which SDK it
+		// has, which is the defect this replaced.
+		if !strings.Contains(err.Error(), absentBuild) {
+			t.Fatalf("refusal did not name the pinned build %s: %v", absentBuild, err)
+		}
+		if !strings.Contains(err.Error(), man.SDK.Build) {
+			t.Fatalf("refusal did not name the build this host actually has (%s): %v", man.SDK.Build, err)
+		}
+	})
+
+	t.Run("the refusal happens BEFORE any content is read", func(t *testing.T) {
+		mut := cloneManifest(t, man)
+		mut.SDK.Build = absentBuild
+		got := readF0ManifestFile(t, writeMutatedManifest(t, mut))
+		_, reads, err := f0Verify(got)
+		if err == nil {
+			t.Fatal("the absent build did not refuse; this tooth never applied")
+		}
+		// An error alone is the outcome of BOTH orders. Only the read count
+		// separates refusing first from hashing first and refusing after.
+		if reads != 0 {
+			t.Fatalf("the refusal opened %d files; identity must be settled before any byte of content is read", reads)
+		}
+		// And the control: the same call on the unmutated manifest must read
+		// something, or a count of zero above would mean nothing.
+		if _, reads, err := f0Verify(man); err != nil || reads == 0 {
+			t.Fatalf("unmutated verify read %d files (err=%v); the read counter is not wired to the content half", reads, err)
+		}
+	})
+
+	t.Run("a build match still compares the content digest", func(t *testing.T) {
+		// The build matches and the frozen hash does not. If this passes,
+		// the gate has been reduced to trusting metadata, which is exactly
+		// the reading this shape must not permit.
+		mut := cloneManifest(t, man)
+		ck := f0ScenarioByID(t, mut, "CK-F0-1")
+		ck.InterfaceSHA256 = strings.Repeat("0", 64)
+		got := readF0ManifestFile(t, writeMutatedManifest(t, mut))
+		root, reads, err := f0Verify(got)
+		if root != frozen {
+			t.Fatalf("resolved to %s, want %s; this tooth needs the build to MATCH", root, frozen)
+		}
+		if err == nil {
+			t.Fatal("a matching build with a disagreeing interface hash left the gate green")
+		}
+		if reads == 0 {
+			t.Fatal("the gate failed without reading anything; that is a refusal, not a digest comparison")
+		}
+	})
+
+	second, secondErr := f0SecondSDK(man)
+
+	t.Run("an SDK with a different build is refused, whatever it is pinned at", func(t *testing.T) {
+		if secondErr != nil {
+			t.Skipf("this tooth needs a second SDK: %v", secondErr)
+		}
+		mut := cloneManifest(t, man)
+		mut.SDK.Path = second.root
+		mut.SDK.Version = second.version
+		mut.SDK.Build = second.build
+		got := readF0ManifestFile(t, writeMutatedManifest(t, mut))
+		root, reads, err := f0Verify(got)
+		if err == nil {
+			t.Fatalf("verifying against %s left the gate green; the frozen hashes belong to %s", second, frozen)
+		}
+		if root != second.root {
+			t.Fatalf("a coherent pin at %s resolved to %s instead", second, root)
+		}
+		// Present and disagreeing: the SDK resolved, so this stays in the
+		// failure channel. A skip here would be the gate going quiet on the
+		// one case it exists to catch.
+		if reads == 0 {
+			t.Fatalf("verifying %s refused before reading; a resolvable wrong SDK must FAIL, not skip", second)
 		}
 	})
 }
