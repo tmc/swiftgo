@@ -64,10 +64,13 @@
 // # Tests
 //
 // The package's mutation teeth regenerate the fixture package and run a child
-// go test over it once per case. Run serially they measure around 550 to 600
-// seconds across the hosts on record — the same order as go test's ten-minute
-// whole-binary default, near enough that which side they land on depends on the
-// machine. They are built only under the swiftgenmutation tag and run by their
+// go test over it once per case. Run serially they measure around 1300 to 1900
+// seconds across the hosts on record, far past go test's ten-minute whole-binary
+// default, so the timeout below is not optional. Most of that is the child
+// builds: the fixture library and the Swift oracle program are cached by
+// content, but the mutated package must be compiled every time, because the
+// mutation is the change.
+// They are built only under the swiftgenmutation tag and run by their
 // own command with an explicit timeout so that neither they nor the ordinary
 // suite depends on host speed.
 // The release workflow requires both:
