@@ -223,6 +223,15 @@ var mutationManifest = []manifestEntry{
 	{name: "a hashed collection's destroy witness runs twice", test: "TestB3OverReleaseMutationTeeth", gate: "TestB3OverReleaseFaults", nullControl: "runTreeMutationTeeth",
 		anchor: "\tt.typ.Destroy(unsafe.Pointer(word))\n\treturn t.typ.Destroy(unsafe.Pointer(word))\n}"},
 
+	// TestD2ForeignThreadMutationTeeth (d2_foreignthread_teeth_darwin_test.go).
+	// D2's foreign-thread half. Both are ROUTING teeth and both redden the
+	// gate's same-thread control: no mutation isolates the thread axis,
+	// because no line of swiftgo implements foreign-thread entry.
+	{name: "the delegate callback drops its receiver", test: "TestD2ForeignThreadMutationTeeth", gate: "TestDelegateOnAForeignThread", nullControl: "runTreeMutationTeeth",
+		anchor: "\t\t\treturn dispatch(0, nil)"},
+	{name: "delegate calls are serialized onto a pinned worker", test: "TestD2ForeignThreadMutationTeeth", gate: "TestDelegateOnAForeignThread", nullControl: "runTreeMutationTeeth",
+		anchor: "\t\tgo func() { runtime.LockOSThread(); done <- impls[idx](args) }()"},
+
 	// TestG1SDKDeterminismMutationTeeth (g1_sdk_teeth_darwin_test.go). The
 	// SDK half of :193, which replaced a gate that parsed one file once.
 	{name: "the parser returns its declarations in map iteration order", test: "TestG1SDKDeterminismMutationTeeth", gate: "TestG1SelectedSDKInputsParseDeterministically", nullControl: "runTreeMutationTeeth",

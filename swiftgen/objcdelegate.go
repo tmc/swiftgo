@@ -71,7 +71,17 @@ func (g *Generator) objcDelegateShape(typ, proto, module, name string, p swiftin
 		if len(d.Results) != 1 || !isSwiftInt(d.Results[0]) {
 			return shape{}, fmt.Sprintf("protocol %s is @objc and its requirement %s returns %s; only a single Int is generated here", proto, d.Name, strings.Join(d.Results, ", "))
 		}
-		sel, err := swiftobjc.SelectorName(d.Name, nil)
+		// d.Labels, not nil. The refusal above admits only a nullary
+		// requirement, so the labels are empty today and this changes no
+		// output -- it is not claimed as a fix and it carries no tooth,
+		// because no mutation of a provably empty slice can redden
+		// anything. What it removes is the trap: an unconditional nil
+		// derives the BASE NAME as the selector, and when the arity
+		// refusal is widened a labeled requirement would get a selector
+		// with no colons in it. The runtime sends any selector to any
+		// object, so that lands as a forwarding trampoline's plausible
+		// answer rather than as an error.
+		sel, err := swiftobjc.SelectorName(d.Name, d.Labels)
 		if err != nil {
 			return shape{}, fmt.Sprintf("protocol %s is @objc and no selector is derived for %s: %v", proto, d.Name, err)
 		}
