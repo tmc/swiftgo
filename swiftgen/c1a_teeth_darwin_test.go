@@ -46,6 +46,30 @@ func TestC1aClosureMutationTeeth(t *testing.T) {
 			}},
 		},
 		{
+			// The roadmap's "return through the wrong trampoline".
+			// The two lends differ in nothing but the trampoline, so
+			// the mutation has to keep the Go types intact and change
+			// only which one the closure is installed behind: the
+			// (Int) -> Int closure is lent through the nullary
+			// trampoline, which reads the context out of x0 -- where
+			// the closure's own argument now is.
+			//
+			// The argument is named in the mutated literal so the
+			// body that follows still compiles; a mutation that only
+			// stopped the package building would prove nothing here,
+			// and runGateTeeth refuses it.
+			//
+			// It does not fault: the gate reads a wrong value back
+			// rather than dying, so this case claims no fault credit.
+			name:  "the arg closure lent through the nullary trampoline",
+			gate:  "TestC2cCallbackSurvivesTheInstallingCall",
+			steps: []rewrite{{
+				old: "swiftclosure.LendEscapingIntArgFunc(func(v int) int {",
+				new: "swiftclosure.LendEscapingIntFunc(func() int {\n\t\tvar v int\n\t\t_ = v",
+				all: true,
+			}},
+		},
+		{
 			// The loan is returned when the binding returns. Without
 			// that, a token stays live after its call, and the
 			// generated package's ownership balance is wrong.

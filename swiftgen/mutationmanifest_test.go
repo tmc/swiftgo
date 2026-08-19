@@ -146,6 +146,8 @@ var mutationManifest = []manifestEntry{
 	// narrowly. See "## Changed expectations" in the C2c record.
 	{name: "closure runs after its owning handle is closed", test: "TestC1aClosureMutationTeeth", gate: "TestClosureAfterHandleClosed", nullControl: "runGateTeeth",
 		anchor: "\t\t\tc0closed = true\n\t\t\treturn 0\n\t\t}\n"},
+	{name: "the arg closure lent through the nullary trampoline", test: "TestC1aClosureMutationTeeth", gate: "TestC2cCallbackSurvivesTheInstallingCall", nullControl: "runGateTeeth",
+		anchor: "swiftclosure.LendEscapingIntArgFunc(func(v int) int {"},
 	{name: "loan never returned", test: "TestC1aClosureMutationTeeth", gate: "TestClosureLoansAreReturned", nullControl: "runGateTeeth",
 		anchor: "defer c0fn.Return()"},
 
