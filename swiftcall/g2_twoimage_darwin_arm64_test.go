@@ -1,6 +1,6 @@
 //go:build darwin && arm64
 
-package swiftcall
+package swiftcall_test
 
 import (
 	"os"
@@ -9,6 +9,8 @@ import (
 
 	"github.com/tmc/swiftgo/internal/dl"
 	fixturebuild "github.com/tmc/swiftgo/internal/fixture"
+	"github.com/tmc/swiftgo/swiftcall"
+	"github.com/tmc/swiftgo/swiftmangle"
 )
 
 // G2's contract at generic-interop-roadmap-2026-08-14.md:194 requires that two
@@ -32,21 +34,34 @@ import (
 // them cannot be satisfied by any address coincidence.
 const (
 	twoImageModule = "g2two"
+	twoImageFunc   = "g2twoProbe"
 
-	// $s + len + module + len + name + SiyF: a module-level nullary
-	// function returning Int. Stated rather than scanned, so a mangling
-	// change fails this file loudly instead of quietly resolving something
-	// else.
-	//
-	// The function is NOT named after the module. Swift substitutes a
-	// repeated module prefix, so g2twoProbe mangles as 0A5Probe rather than
-	// 10g2twoProbe -- verified with nm, after writing the obvious name here
-	// and watching dlsym fail to find it.
-	twoImageSymbol = "$s5g2two10probeValueSiyF"
-
-	twoImageSourceA = "public func probeValue() -> Int { return 111 }\n"
-	twoImageSourceB = "public func probeValue() -> Int { return 222 }\n"
+	twoImageSourceA = "public func g2twoProbe() -> Int { return 111 }\n"
+	twoImageSourceB = "public func g2twoProbe() -> Int { return 222 }\n"
 )
+
+// twoImageSymbol asks the mangler for the symbol rather than spelling it.
+//
+// The function deliberately repeats the module's name. Swift substitutes a
+// word already in the table, so g2twoProbe mangles as $s5g2two0A5ProbeSiyF and
+// not $s5g2two10g2twoProbeSiyF -- the rule swiftmangle.go:107 states and
+// swiftmangle.go:164 records measured against the compiler. Naming the function
+// to avoid the substitution would make this file pass while testing the easy
+// case; deriving the symbol makes the hard case the one under test, and ties
+// the gate to the mangler so a regression in either is one failure rather than
+// two files quietly disagreeing.
+func twoImageSymbol(t *testing.T) string {
+	t.Helper()
+	s, err := swiftmangle.MangleFunc(swiftmangle.Func{
+		Module: twoImageModule,
+		Name:   twoImageFunc,
+		Result: "Swift.Int",
+	})
+	if err != nil {
+		t.Fatalf("mangle %s.%s: %v", twoImageModule, twoImageFunc, err)
+	}
+	return s
+}
 
 // buildTwoImages compiles the two one-line modules and returns their dylib
 // paths in the order (111, 222).
@@ -71,7 +86,7 @@ func buildTwoImages(t *testing.T) (libA, libB string) {
 func callProbe(t *testing.T, addr uintptr) int {
 	t.Helper()
 	var regs [7]uintptr
-	r, _, _, _, err := Call(addr, 0, &regs, 0)
+	r, _, _, _, err := swiftcall.Call(addr, 0, &regs, 0)
 	if err != nil {
 		t.Fatalf("call %#x: %v", addr, err)
 	}
@@ -87,33 +102,34 @@ func callProbe(t *testing.T, addr uintptr) int {
 // distinction this gate exists to hold in place.
 func TestG2TwoImagesResolveIndependently(t *testing.T) {
 	libA, libB := buildTwoImages(t)
+	sym := twoImageSymbol(t)
 
-	imA, err := Open(libA)
+	imA, err := swiftcall.Open(libA)
 	if err != nil {
 		t.Fatal(err)
 	}
-	imB, err := Open(libB)
+	imB, err := swiftcall.Open(libB)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	addrA, err := imA.Symbol(twoImageSymbol)
+	addrA, err := imA.Symbol(sym)
 	if err != nil {
 		t.Fatal(err)
 	}
-	addrB, err := imB.Symbol(twoImageSymbol)
+	addrB, err := imB.Symbol(sym)
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	if addrA == addrB {
-		t.Fatalf("both handles resolved %s to %#x, so the two handles share symbols", twoImageSymbol, addrA)
+		t.Fatalf("both handles resolved %s to %#x, so the two handles share symbols", sym, addrA)
 	}
 	if got := callProbe(t, addrA); got != 111 {
-		t.Errorf("the first handle's %s answered %d, want 111 from its own image", twoImageSymbol, got)
+		t.Errorf("the first handle's %s answered %d, want 111 from its own image", sym, got)
 	}
 	if got := callProbe(t, addrB); got != 222 {
-		t.Errorf("the second handle's %s answered %d, want 222 from its own image", twoImageSymbol, got)
+		t.Errorf("the second handle's %s answered %d, want 222 from its own image", sym, got)
 	}
 }
 
@@ -131,24 +147,25 @@ func TestG2TwoImagesResolveIndependently(t *testing.T) {
 // that was already loaded when it was asked.
 func TestG2GlobalResolutionIsFirstLoaded(t *testing.T) {
 	libA, libB := buildTwoImages(t)
+	sym := twoImageSymbol(t)
 
 	// A previous test in this binary may already have loaded both images;
 	// dlopen is idempotent per path, so first-loaded is a property of the
 	// process, not of this function. Ask the global namespace BEFORE either
 	// Open here and use that as the baseline when it already answers.
-	before, beforeErr := dl.Dlsym(dl.RTLD_DEFAULT, twoImageSymbol)
+	before, beforeErr := dl.Dlsym(dl.RTLD_DEFAULT, sym)
 
-	imA, err := Open(libA)
+	imA, err := swiftcall.Open(libA)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Open(libB); err != nil {
+	if _, err := swiftcall.Open(libB); err != nil {
 		t.Fatal(err)
 	}
 
-	global, err := dl.Dlsym(dl.RTLD_DEFAULT, twoImageSymbol)
+	global, err := dl.Dlsym(dl.RTLD_DEFAULT, sym)
 	if err != nil {
-		t.Fatalf("the global namespace does not answer %s, so RTLD_GLOBAL did not publish it: %v", twoImageSymbol, err)
+		t.Fatalf("the global namespace does not answer %s, so RTLD_GLOBAL did not publish it: %v", sym, err)
 	}
 
 	want := uintptr(0)
@@ -157,14 +174,14 @@ func TestG2GlobalResolutionIsFirstLoaded(t *testing.T) {
 	} else {
 		// Nothing was loaded before this test, so the image opened
 		// first here is the first-loaded one.
-		want, err = imA.Symbol(twoImageSymbol)
+		want, err = imA.Symbol(sym)
 		if err != nil {
 			t.Fatal(err)
 		}
 	}
 	if global != want {
 		t.Fatalf("the global namespace resolved %s to %#x, want the first-loaded definition at %#x",
-			twoImageSymbol, global, want)
+			sym, global, want)
 	}
 	if got, first := callProbe(t, global), callProbe(t, want); got != first {
 		t.Fatalf("the global resolution answered %d and the first-loaded definition answered %d", got, first)
