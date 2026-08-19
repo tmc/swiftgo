@@ -28,11 +28,11 @@
 		},
 		{
 			"name": "cryptokit.go",
-			"sha256": "0c2f788917cd8889ae20d282f5502fad8aadf627f6a7f97e4230b217cb46e47c"
+			"sha256": "c17b98972af072480e0fc2b0f696a7f00635cae8e20e6067eae61d890a2b1a69"
 		},
 		{
 			"name": "cryptokit_verify_test.go",
-			"sha256": "29dc0dc7e5d14c3e78c4b2f504317f632dd8257b0daa0da90dfe63f0fe6c8045"
+			"sha256": "01f87cb807b51fc92ec4158737f013751b744af1de645b89a7b9b4fe6f9698fb"
 		}
 	],
 	"routes": [

@@ -204,6 +204,20 @@ var mutationManifest = []manifestEntry{
 	{name: "a refusal records the declaration's name where the acceptance records its identity", test: "TestAvailabilityIdentityMutationTeeth", gate: "TestDeletingAnAvailabilityClauseGoesRed", nullControl: "runTreeMutationTeeth",
 		anchor: "Identity: declName(d), Name: declName(d), Reason: why})"},
 
+	// TestG1SDKDeterminismMutationTeeth (g1_sdk_teeth_darwin_test.go). The
+	// SDK half of :193, which replaced a gate that parsed one file once.
+	{name: "the parser returns its declarations in map iteration order", test: "TestG1SDKDeterminismMutationTeeth", gate: "TestG1SelectedSDKInputsParseDeterministically", nullControl: "runTreeMutationTeeth",
+		anchor: "\treordered := make([]Decl, 0, len(byIndex))"},
+
+	// TestG2VersionMutationTeeth (g2v_teeth_darwin_test.go). The version half
+	// of :135, which had no mechanism at all before this slice.
+	{name: "the host is read and never compared with the recorded target", test: "TestG2VersionMutationTeeth", gate: "TestRequireMacOSComparesBothDirections", nullControl: "runTreeMutationTeeth",
+		anchor: "\tif false && compareMacOSVersion(got, want) < 0 {"},
+	{name: "every host is refused, whatever the recorded target", test: "TestG2VersionMutationTeeth", gate: "TestRequireMacOSComparesBothDirections", nullControl: "runTreeMutationTeeth",
+		anchor: "\tif compareMacOSVersion(got, want) <= 0 || true {"},
+	{name: "the generated Open checks the host after it has loaded the image", test: "TestG2VersionMutationTeeth", gate: "TestGeneratedOpenChecksTheHostBeforeLoading", nullControl: "runTreeMutationTeeth",
+		anchor: "\timage, err := swiftcall.Open(path)\n\tif err := swiftcall.RequireMacOS(minimumMacOS); err != nil {\n"},
+
 	// TestG2SymbolScopeMutationTeeth (g2s_teeth_darwin_test.go). The symbols
 	// half of :194, which needed two images exporting one name before it
 	// could have teeth at all.

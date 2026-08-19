@@ -99,10 +99,20 @@ var handleGen atomic.Uint64
 // on its own account.
 const libraryPath = "/System/Library/Frameworks/CryptoKit.framework/CryptoKit"
 
+// minimumMacOS is the deployment target this package was generated for.
+// Availability was decided against it at generation time, which decides
+// what is bound and nothing about the host that runs it; Open compares it
+// with the running system before it loads anything.
+const minimumMacOS = "26.0"
+
 // Open loads the image at path and resolves every symbol this package
-// calls in it. A missing image and a missing symbol are errors here; this
-// package does no image or runtime work anywhere else.
+// calls in it. A host older than the deployment target, a missing image,
+// and a missing symbol are errors here; this package does no image or
+// runtime work anywhere else.
 func Open(path string) (*Handle, error) {
+	if err := swiftcall.RequireMacOS(minimumMacOS); err != nil {
+		return nil, fmt.Errorf("cryptokit: open: %w", err)
+	}
 	image, err := swiftcall.Open(path)
 	if err != nil {
 		return nil, fmt.Errorf("cryptokit: open: %w", err)

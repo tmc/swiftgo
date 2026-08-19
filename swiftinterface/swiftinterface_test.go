@@ -2,7 +2,6 @@ package swiftinterface
 
 import (
 	"os"
-	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -13,27 +12,6 @@ func TestExtensionProvenance(t *testing.T) {
 public final class Box {}
 extension Demo::Box {
   public init(_ value: Swift.Int)
-}
-
-func TestParseModuleFileResolvesExtension(t *testing.T) {
-	f, err := os.CreateTemp(t.TempDir(), "fixture-*.swiftinterface")
-	if err != nil { t.Fatal(err) }
-	if _, err := f.WriteString("public final class Box {}\nextension Demo::Box {\n public init(_ value: Swift.Int)\n}\n"); err != nil { t.Fatal(err) }
-	if err := f.Close(); err != nil { t.Fatal(err) }
-	parsed, err := ParseModuleFile(f.Name(), "Demo")
-	if err != nil { t.Fatal(err) }
-	if len(decls) != 2 || !decls[1].ExtensionResolved { t.Fatalf("decls = %+v", decls) }
-}
-	decls := parsed.Decls
-
-func TestCanonicalTypeSpelling(t *testing.T) {
-	for _, tt := range []struct{ in, want string }{
-		{"Swift::Int", "Swift.Int"}, {"Swift::Bool", "Swift.Bool"},
-		{"Swift::Array<Swift::Int>", "Swift.Array<Swift.Int>"},
-		{"Swift.Int", "Swift.Int"}, {"Int", "Int"},
-	} {
-		if got := CanonicalTypeSpelling(tt.in); got != tt.want { t.Errorf("CanonicalTypeSpelling(%q) = %q, want %q", tt.in, got, tt.want) }
-	}
 }
 extension Other::Box {
   public init(_ value: Swift.Int)
@@ -78,6 +56,51 @@ extension Demo::Box where T == Swift.Int {
 	for _, target := range []string{"Other.Box", "Box", "Demo.Box : Demo.Marker", "Demo.Box where T == Swift.Int"} {
 		if unresolved[target] == "" {
 			t.Errorf("%q was not refused with a reason: %v", target, unresolved)
+		}
+	}
+}
+
+// TestParseModuleFileResolvesExtension and TestCanonicalTypeSpelling were
+// checked in on 2026-08-13 (aaad2fa, 77a52ac) INSIDE the raw string literal
+// above, appended after the fixture's first closing brace rather than after the
+// function. They compiled -- as string content -- and never ran: `go test -run`
+// reported "no tests to run" for both names. A later mechanical rename swept
+// ParseModuleFile's result through them and left `decls := parsed.Decls` below
+// the closing brace of the function it belonged to, which no compiler would
+// have accepted. That is the proof nobody had run them.
+//
+// They are restored here rather than deleted, and both pass unchanged.
+func TestParseModuleFileResolvesExtension(t *testing.T) {
+	f, err := os.CreateTemp(t.TempDir(), "fixture-*.swiftinterface")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.WriteString("public final class Box {}\nextension Demo::Box {\n public init(_ value: Swift.Int)\n}\n"); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.Close(); err != nil {
+		t.Fatal(err)
+	}
+	parsed, err := ParseModuleFile(f.Name(), "Demo")
+	if err != nil {
+		t.Fatal(err)
+	}
+	decls := parsed.Decls
+	if len(decls) != 2 || !decls[1].ExtensionResolved {
+		t.Fatalf("decls = %+v", decls)
+	}
+}
+
+func TestCanonicalTypeSpelling(t *testing.T) {
+	for _, tt := range []struct{ in, want string }{
+		{"Swift::Int", "Swift.Int"},
+		{"Swift::Bool", "Swift.Bool"},
+		{"Swift::Array<Swift::Int>", "Swift.Array<Swift.Int>"},
+		{"Swift.Int", "Swift.Int"},
+		{"Int", "Int"},
+	} {
+		if got := CanonicalTypeSpelling(tt.in); got != tt.want {
+			t.Errorf("CanonicalTypeSpelling(%q) = %q, want %q", tt.in, got, tt.want)
 		}
 	}
 }
@@ -205,35 +228,19 @@ public func normalFunc()
 	}
 }
 
-func TestP4GateSDK(t *testing.T) {
-	sdkPath := "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks"
-	if _, err := os.Stat(sdkPath); os.IsNotExist(err) {
-		t.Skip("macOS SDK not found, skipping P4 gate test")
-	}
-
-	count := 0
-	err := filepath.Walk(sdkPath, func(path string, info os.FileInfo, err error) error {
-		if err != nil {
-			return nil
-		}
-		if !info.IsDir() && strings.HasSuffix(path, ".swiftinterface") {
-			count++
-			if count == 1 {
-				parsed, _ := ParseFile(path)
-				for i := range parsed.Decls {
-					Classify(&parsed.Decls[i], 0)
-				}
-			}
-		}
-		return nil
-	})
-
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	t.Logf("Found %d .swiftinterface files", count)
-}
+// TestP4GateSDK was here. It walked the SDK, counted .swiftinterface files,
+// parsed exactly ONE of them exactly ONCE, discarded that parse's error
+// (`parsed, _ := ParseFile(path)`), classified its declarations, asserted
+// nothing, and ended with t.Logf. It could not fail except by the walk
+// erroring, and it never parsed anything twice, so it stood in for G1's
+// "selected SDK inputs parse deterministically" while measuring neither
+// selection nor determinism.
+//
+// It is replaced, not deleted: swiftgen/g1_sdk_determinism_darwin_test.go
+// parses each interface the checked-in selection manifest names, twice, and
+// compares the two runs fact by fact with the parse error as a verdict. It
+// lives in swiftgen because that is where the selection manifest and the
+// build-pinned SDK search already are.
 
 func TestClassifyFloatShapes(t *testing.T) {
 	// Double and Float are the measured floating-point scalars: each
