@@ -23,6 +23,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sort"
 	"strings"
 	"testing"
 
@@ -198,6 +199,65 @@ func f0SDKRoot(t *testing.T, man f0Manifest) string {
 		t.Skipf("F0 pinned SDK unavailable: %v", err)
 	}
 	return root
+}
+
+// f0SDKSearchGlobs are the places a macOS SDK is installed. They are globs
+// rather than one path because a host carries as many as it has Xcodes.
+var f0SDKSearchGlobs = []string{
+	"/Applications/Xcode*.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/*.sdk",
+	"/Library/Developer/CommandLineTools/SDKs/*.sdk",
+}
+
+// f0SecondSDK finds an SDK on this host whose version differs from the one the
+// manifest froze, for the teeth that need somewhere else to point the pin.
+//
+// It is chosen by difference from the pin rather than by asking xcrun, because
+// xcrun's answer is a property of the host and not of the freeze. On the H27
+// row xcrun selects an SDK reporting the frozen version 27.0, and both teeth
+// below then tested nothing: one resolved where it expected a refusal, and the
+// other correctly refused to credit a mutation whose premise had evaporated.
+// Neither was a regression and neither was evidence.
+//
+// A candidate carrying the scenario interfaces is preferred, so the readback
+// tooth fails on hashes that disagree rather than on a file that is absent.
+// Both are RED, but only the first is the failure that tooth is about.
+// Symlinked duplicates resolve to one entry: MacOSX.sdk is usually
+// MacOSX27.0.sdk under another name, and pointing the pin at the SDK it
+// already names would prove nothing.
+func f0SecondSDK(man f0Manifest) (root, version string, err error) {
+	var searched []string
+	seen := make(map[string]bool)
+	var best, bestVersion string
+	for _, glob := range f0SDKSearchGlobs {
+		matches, _ := filepath.Glob(glob)
+		sort.Strings(matches)
+		for _, cand := range matches {
+			real, err := filepath.EvalSymlinks(cand)
+			if err != nil || seen[real] {
+				continue
+			}
+			seen[real] = true
+			v, err := sdkSettingsVersion(cand)
+			if err != nil {
+				continue
+			}
+			searched = append(searched, fmt.Sprintf("%s (%s)", cand, v))
+			if v == man.SDK.Version {
+				continue
+			}
+			if best == "" {
+				best, bestVersion = cand, v
+			}
+			if _, err := os.Stat(filepath.Join(cand, man.Scenarios[0].InterfaceRelative)); err == nil {
+				return cand, v, nil
+			}
+		}
+	}
+	if best != "" {
+		return best, bestVersion, nil
+	}
+	return "", "", fmt.Errorf("no SDK on this host reports a version other than the frozen %s; searched %s",
+		man.SDK.Version, strings.Join(searched, ", "))
 }
 
 func f0ScenarioByID(t *testing.T, man f0Manifest, id string) *f0Scenario {
@@ -565,7 +625,6 @@ func writeMutatedManifest(t *testing.T, man f0Manifest) string {
 func TestF0SDKPinMutationTeeth(t *testing.T) {
 	man := readF0Manifest(t)
 	frozen := f0SDKRoot(t, man)
-	xcrunRoot := xcrunSDKRoot()
 
 	t.Run("unmutated pin resolves to the frozen SDK", func(t *testing.T) {
 		got := readF0ManifestFile(t, writeMutatedManifest(t, man))
@@ -594,19 +653,19 @@ func TestF0SDKPinMutationTeeth(t *testing.T) {
 		}
 	})
 
+	second, secondVersion, secondErr := f0SecondSDK(man)
+
 	t.Run("pinned path present but version disagrees", func(t *testing.T) {
-		if xcrunRoot == frozen {
-			t.Skipf("xcrun selects the frozen SDK %s; no second SDK on this host to point the pin at", frozen)
-		}
-		if fi, err := os.Stat(xcrunRoot); err != nil || !fi.IsDir() {
-			t.Skipf("second SDK %s is not present; this tooth needs two SDKs", xcrunRoot)
+		if secondErr != nil {
+			t.Skipf("this tooth needs a second SDK: %v", secondErr)
 		}
 		mut := cloneManifest(t, man)
-		mut.SDK.Path = xcrunRoot // version left at the frozen value
+		mut.SDK.Path = second // version left at the frozen value
 		got := readF0ManifestFile(t, writeMutatedManifest(t, mut))
 		root, err := resolveF0SDK(got)
 		if err == nil {
-			t.Fatalf("pinning a different SDK under the frozen version resolved to %s instead of refusing", root)
+			t.Fatalf("pinning %s (version %s) under the frozen version %s resolved to %s instead of refusing",
+				second, secondVersion, man.SDK.Version, root)
 		}
 		if !strings.Contains(err.Error(), "version") {
 			t.Fatalf("refusal did not name the version disagreement: %v", err)
@@ -614,26 +673,19 @@ func TestF0SDKPinMutationTeeth(t *testing.T) {
 	})
 
 	t.Run("coherent pin at the wrong SDK goes RED", func(t *testing.T) {
-		if xcrunRoot == frozen {
-			t.Skipf("xcrun selects the frozen SDK %s; no second SDK on this host to point the pin at", frozen)
-		}
-		version, err := sdkSettingsVersion(xcrunRoot)
-		if err != nil {
-			t.Skipf("second SDK %s has no readable SDKSettings.json: %v", xcrunRoot, err)
-		}
-		if version == man.SDK.Version {
-			t.Fatalf("second SDK %s reports the frozen version %s; this tooth never applied", xcrunRoot, version)
+		if secondErr != nil {
+			t.Skipf("this tooth needs a second SDK: %v", secondErr)
 		}
 		mut := cloneManifest(t, man)
-		mut.SDK.Path = xcrunRoot
-		mut.SDK.Version = version
+		mut.SDK.Path = second
+		mut.SDK.Version = secondVersion
 		got := readF0ManifestFile(t, writeMutatedManifest(t, mut))
 		root, err := resolveF0SDK(got)
 		if err != nil {
-			t.Fatalf("coherent pin at %s refused: %v; this tooth never reached the readback", xcrunRoot, err)
+			t.Fatalf("coherent pin at %s refused: %v; this tooth never reached the readback", second, err)
 		}
 		if err := checkF0Selection(f0CheckArgs{man: got, sdkRoot: root}); err == nil {
-			t.Fatalf("verifying against %s left the readback green; the frozen hashes belong to %s", xcrunRoot, frozen)
+			t.Fatalf("verifying against %s left the readback green; the frozen hashes belong to %s", second, frozen)
 		}
 	})
 }
