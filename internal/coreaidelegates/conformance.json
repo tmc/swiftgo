@@ -26,7 +26,7 @@
     },
     {
       "index": 2,
-      "identity": "CoreAIDelegates.ext:AIModel.specialize:contentsOf=Foundation.URL#false:options=CoreAIDelegates.SpecializationOptions#false:cache=CoreAIDelegates.AIModelCache#false:cachePolicy=CoreAIDelegates.AIModelCache.CoreAIDelegates.Policy#false-\u003eCoreAIRuntime.AIModel",
+      "identity": "CoreAIDelegates.ext:AIModel.specialize:contentsOf=Foundation.URL#false:options=CoreAIDelegates.SpecializationOptions#false:cache=CoreAIDelegates.AIModelCache#false:cachePolicy=CoreAIDelegates.AIModelCache.Policy#false-\u003eCoreAIRuntime.AIModel",
       "name": "specialize",
       "reason": "async: async signature"
     },
@@ -98,7 +98,7 @@
     },
     {
       "index": 15,
-      "identity": "CoreAIDelegates.ext:AIModelCache.init(purgeConditions: CoreAIDelegates.AIModelCache.CoreAIDelegates.Policy.CoreAIDelegates.PurgeConditions)",
+      "identity": "CoreAIDelegates.ext:AIModelCache.init(purgeConditions: CoreAIDelegates.AIModelCache.Policy.PurgeConditions)",
       "name": "(unnamed init)",
       "reason": "not a function; only functions are bound"
     },
@@ -134,7 +134,7 @@
     },
     {
       "index": 21,
-      "identity": "CoreAIDelegates.ext:AIModelCache.==:a=CoreAIDelegates.AIModelCache.CoreAIDelegates.Policy#false:b=CoreAIDelegates.AIModelCache.CoreAIDelegates.Policy#false-\u003eSwift.Bool",
+      "identity": "CoreAIDelegates.ext:AIModelCache.==:a=CoreAIDelegates.AIModelCache.Policy#false:b=CoreAIDelegates.AIModelCache.Policy#false-\u003eSwift.Bool",
       "name": "==",
       "reason": "unsupported-shape: member of extension CoreAIDelegates.AIModelCache; nested extension"
     },

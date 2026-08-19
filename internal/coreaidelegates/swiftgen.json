@@ -1,10 +1,20 @@
 {
-	"schema": 1,
+	"schema": 2,
 	"module": "CoreAIDelegates",
 	"package": "coreaidelegates",
 	"minimum_macos": "27.0",
 	"interface": "/Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk/System/Library/SubFrameworks/CoreAIDelegates.framework/Versions/A/Modules/CoreAIDelegates.swiftmodule/arm64e-apple-macos.swiftinterface",
 	"library": "/System/Library/SubFrameworks/CoreAIDelegates.framework/CoreAIDelegates",
+	"imports": [
+		{
+			"module": "CoreAIRuntime",
+			"path": "/Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk/System/Library/SubFrameworks/CoreAIRuntime.framework/Versions/A/Modules/CoreAIRuntime.swiftmodule/arm64e-apple-macos.swiftinterface",
+			"sha256": "3faecadaacf4205a06d918a4ef23ab8d1cb60557014b0629e31318829db9d634"
+		}
+	],
+	"swiftimports": [
+		"CoreAI"
+	],
 	"compatibility": {
 		"generator": "swiftgen",
 		"target": "arm64e-apple-macos27.0",
@@ -19,7 +29,7 @@
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "3b79c2098d8dd1ded7ba2630a34e415e360783b6e2da0543776cf41535eff53d"
+			"sha256": "dbff3133ce804bd866bfd3b566f78492a856431f297ca155c838a39eacb43a8b"
 		},
 		{
 			"name": "coreaidelegates.go",
