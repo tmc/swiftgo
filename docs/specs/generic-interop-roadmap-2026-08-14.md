@@ -207,7 +207,7 @@ completed milestone. [INFERRED: delivery rule]
 ## 7. Dependency order and cut lines
 
 The dependency graph is: B0 → B1 → {B2, B3} → B4; B1 → {D1, D2}; B3 and
-D1 → T1 → T2 → T3; B1 and D2 → C1 → C2 → A1 → A2; all capability slices feed G1 and G2;
+D1 → T1 → T2 → T3; B1 → C1 → C2 → A1 → A2 ("and D2" WITHDRAWN 2026-08-18: C1, C2 and A1 landed while D2 was still evidence work, and D2's own gate text at :185 demands the capture routing and foreign-thread callback C2 builds, so the edge pointed backwards; whether C2's closure-context lifetime registry generalizes to _Block_copy/_Block_release on a fabricated _NSConcreteMallocBlock is unmeasured, and that is what D2's block half must settle); all capability slices feed G1 and G2;
 M0 may land after B0 and drives S1 → S2 → S3 → S4 → S5 → S6; F0 may land
 after B0 and drives F1; G1 drives F2; G2, S6, F1, and F2 drive R1.
 [INFERRED: dependency graph]

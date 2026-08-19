@@ -1,6 +1,6 @@
 {
   "module": "swiftfixture",
-  "total": 680,
+  "total": 683,
   "declarations": [
     {
       "index": 0,
@@ -1402,8 +1402,7 @@
     {
       "index": 250,
       "identity": "swiftfixture.ObjCBox.objcPing:=Swift.Int#false-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "non-final class method; dispatch thunk dispatch is unmeasured — the direct symbol is local and only the thunk is exported"
+      "verdict": "accepted"
     },
     {
       "index": 251,
@@ -3816,6 +3815,23 @@
       "index": 679,
       "identity": "swiftfixture..f2xBoxStepBySwift:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
+    },
+    {
+      "index": 680,
+      "identity": "swiftfixture..D2bxObjCBox",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 681,
+      "identity": "swiftfixture.D2bxObjCBox.d2bxAdd:to=Swift.Int#false:by=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 682,
+      "identity": "swiftfixture.D2bxObjCBox.",
+      "verdict": "refused",
+      "reason": "deinitializer is not callable from Go"
     }
   ],
   "reason_histogram": {
@@ -3827,7 +3843,7 @@
     "callback-c: function-type parameter; the C convention is the tractable tier and is unmeasured": 1,
     "callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists": 2,
     "closure-return: returns a function; Go cannot invoke it and its lifetime is unstated": 1,
-    "deinitializer is not callable from Go": 19,
+    "deinitializer is not callable from Go": 20,
     "emit-into-client: body is emitted into the client; no ABI symbol exists to call": 1,
     "frozen receiver": 5,
     "generic receiver parent": 6,
@@ -3842,9 +3858,9 @@
     "key-path: reference-writable key path parameter; the class-root setter is unmeasured": 1,
     "metatype-self: static method; self is type metadata, which is not obtained": 12,
     "mutating-self: mutating method; self is inout and its storage is unmeasured": 2,
-    "non-final class method; dispatch thunk dispatch is unmeasured — the direct symbol is local and only the thunk is exported": 6,
+    "non-final class method; dispatch thunk dispatch is unmeasured — the direct symbol is local and only the thunk is exported": 5,
     "non-final class property dispatch is unmeasured": 3,
-    "not a function; only functions are bound": 80,
+    "not a function; only functions are bound": 81,
     "objc-entry: @objc declaration; the ObjC entry is a local symbol reached by selector, with self in x0": 1,
     "parameter 0 has type \"[Swift.Double : Swift.Int]\": dictionary key Swift.Double is not a measured key; Int and String are": 1,
     "parameter 0 has type \"any Swift.Error\": protocol Swift.Error is declared in module Swift, whose protocol declarations this interface does not print": 1,

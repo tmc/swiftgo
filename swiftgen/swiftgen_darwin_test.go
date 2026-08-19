@@ -820,6 +820,7 @@ func TestGenerateFixture(t *testing.T) {
 		// T2b. makeOpaqueValue has stood refused since the fixture was
 		// written; the opaque type descriptor is what admits it, and
 		// its underlying type is not in its signature.
+		"swiftfixture.ObjCBox.objcPing:=Swift.Int#false->Swift.Int",
 		"swiftfixture..makeOpaqueValue:=Swift.Int#false->some swiftfixture.CustomValueProtocol",
 		"swiftfixture..b2xPairSum:=swiftfixture.AccF2#false->Swift.Int",
 		"swiftfixture..b2xMakeQuad:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->swiftfixture.AccF4",
@@ -961,6 +962,14 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture..f2xBoxResetEntered->Swift.Int",
 		"swiftfixture..f2xBoxDeinits->Swift.Int",
 		"swiftfixture..f2xBoxStepBySwift:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+		// D2b-1. The second of the two @objc class methods bound
+		// through a derived Objective-C selector plan; the first,
+		// ObjCBox.objcPing, sits at its own declaration index above.
+		// There are two rather than one because the route is a shape
+		// rule: objcPing's selector needs no label fold and d2bxAdd's
+		// does, and refusing the first to keep the count at one would
+		// be a name exception.
+		"swiftfixture.D2bxObjCBox.d2bxAdd:to=Swift.Int#false:by=Swift.Int#false->Swift.Int",
 	}
 	var gotIdentities []string
 	for _, accepted := range res.Accepted {
@@ -1134,13 +1143,18 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		{"b3exCountBytes", "variadic of Swift.UInt8"},
 		{"b3exJoinVariadic", "variadic of Swift.String"},
 		{"ObjCBox", "only functions are bound"},
-		// D1 split the string this pinned too. ObjCBox.objcPing is a
-		// non-final class method, and that is what now answers for it —
-		// the @objc reason at swiftinterface.go:1775 still never reaches
-		// it. Measured: objcPing exports three symbols, and the only
-		// global one is the Swift dispatch thunk, so "only the thunk is
-		// exported" is true of it.
-		{"objcPing", "non-final class method"},
+		// objcPing stood here as {"objcPing", "non-final class method"}
+		// until D2b-1 gave the generator the Objective-C selector route.
+		// D1 had put it on that string, and the string is still true of
+		// the SWIFT entry point: objcPing exports three symbols and the
+		// only global one is the dispatch thunk. It was never true of a
+		// message send, which reaches the method through the class's
+		// method list and does not consult final-ness. The @objc reason
+		// at swiftinterface.go:2455 was reached by the classifier all
+		// along and overridden here; D2b-1 reversed that precedence, so
+		// the refusal is satisfied rather than dropped and objcPing
+		// appears in the accepted-identity list above. See "## Changed
+		// expectations" in the D2b-1 record.
 		{"callObjCBlock", "a block must be fabricated"},
 		{"readKeyPath", "key path parameter"},
 		// swiftclosurexEscapingNative stood here as
@@ -1300,7 +1314,9 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 	// produced. No rule changed. See "## Changed expectations" in the A1
 	// record.
 	wantReceiverReasons := map[string]int{
-		"deinitializer is not callable from Go":           19,
+		// 19 until D2b-1 appended D2bxObjCBox to the fixture; a class
+		// contributes a deinit whether or not one is written.
+		"deinitializer is not callable from Go": 20,
 		"frozen receiver":                                 5,
 		"generic receiver parent":                         6,
 		"non-final class property dispatch is unmeasured": 3,
@@ -1322,7 +1338,12 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// overwrite for a protocol requirement — now reaches the
 		// ledger. See "## Changed expectations" in the D1 record.
 		"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol":              27,
-		"non-final class method; dispatch thunk dispatch is unmeasured — the direct symbol is local and only the thunk is exported": 6,
+		// 6 until D2b-1. D2bxObjCBox.d2bxAdd would have been a seventh,
+		// and ObjCBox.objcPing was one of the six; both take the
+		// Objective-C selector route now, so the count falls by one
+		// rather than rising by one. The string is unchanged and still
+		// answers for the five methods that have no @objc entry.
+		"non-final class method; dispatch thunk dispatch is unmeasured — the direct symbol is local and only the thunk is exported": 5,
 		// Two of the ten static properties are now bound rather than
 		// refused: T2bxOrderA.t2bxTag and T2bxOrderB.t2bxTag are get-only
 		// static properties of non-generic structs, which is the one static

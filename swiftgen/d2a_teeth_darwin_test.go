@@ -62,8 +62,12 @@ func TestD2aObjCSelectorMutationTeeth(t *testing.T) {
 			// fails by an assertion and no message is ever sent —
 			// which is the case that proves the name is measured
 			// and not decorative.
+			// D2b-1 moved SwiftClassName to swiftobjc/plan.go, which
+			// is the derivation half of a plan and carries no build
+			// tag, so a generator can spell a class name on any host.
+			// The mutation is unchanged; only its file moved.
 			name: "the Swift class's Objective-C name given the wrong prefix",
-			file: "swiftobjc/swiftobjc_darwin.go",
+			file: "swiftobjc/plan.go",
 			gate: "TestD2aTheObjCClassIsTheSwiftMetadata",
 			old:  "\tb.WriteString(\"_TtC\")",
 			new:  "\tb.WriteString(\"_TtCC\")",

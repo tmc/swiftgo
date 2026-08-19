@@ -34,7 +34,7 @@ and every count in it is a 2026-08-13 snapshot.
 | `stdlib-types.md` | Current. |
 | `compatibility.md` | Current. Its one implementation gap — an automated runtime compatibility matrix — is still real and is R1's, which is externally blocked. |
 | `reachability.md` | The rule is current; its fourteen-pattern count is a 2026-08-13 snapshot against a fixture that is now 680 declarations. |
-| `dispatch.md` | SUPERSEDED as a plan, current as a reference. It said the dispatch subsystem "has not been built". D1 built witness, thunk and static-metatype dispatch; D2a built the Objective-C selector route. |
+| `dispatch.md` | SUPERSEDED as a plan, current as a reference. It said the dispatch subsystem "has not been built". D1 built witness/thunk/static-metatype dispatch; D2a built the Objective-C selector route and D2b-1 generated one. |
 | `generics.md` | SUPERSEDED. It said the gate "skips every generic declaration". T1a/T1b/T1c, T2a/T2b and T3 landed. |
 | `callbacks.md` | Two rows corrected. Native Swift closures were "refused until reverse trampolines land" — C1a through C2c landed them. Async completion was "out of scope" — A1 landed it. |
 | `concurrency.md` | SUPERSEDED as a position. Async was "out of scope for a first release"; A1 landed. The measurements below its banner are what that attempt started from. Actors (A2) are still open. |
@@ -42,7 +42,7 @@ and every count in it is a 2026-08-13 snapshot.
 
 ## The dated records
 
-121 files, one per slice, immutable. A record states what was measured, on
+122 files, one per slice, immutable. A record states what was measured, on
 which host, with the commands that produce it, and what it does NOT claim.
 
 Two groups deserve a note:

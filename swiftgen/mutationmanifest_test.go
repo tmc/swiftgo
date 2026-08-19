@@ -666,6 +666,17 @@ var mutationManifest = []manifestEntry{
 		anchor: "copy(regs[1:], args)"},
 	{name: "the Swift class's Objective-C name given the wrong prefix", test: "TestD2aObjCSelectorMutationTeeth", gate: "TestD2aTheObjCClassIsTheSwiftMetadata", nullControl: "runTreeMutationTeeth",
 		anchor: "b.WriteString(\"_TtCC\")"},
+
+	// D2b-1. D2a's teeth are about placement; these are about the names a
+	// message send is made of, which a result comparison cannot see.
+	{name: "the first argument label not folded into the selector", test: "TestD2bObjCSelectorDerivationTeeth", gate: "TestD2bDerivedSelectorSelectsTheCompilerThunk", nullControl: "runTreeMutationTeeth",
+		anchor: "\tif false {\n\t\tb.WriteString(upperFirst(labels[0]))\n\t}"},
+	{name: "the folded argument label not capitalized", test: "TestD2bObjCSelectorDerivationTeeth", gate: "TestD2bDerivedPlanAgreesWithSwift", nullControl: "runTreeMutationTeeth",
+		anchor: "b.WriteString(labels[0])"},
+	{name: "the generated plan given the source class name", test: "TestD2bObjCSelectorDerivationTeeth", gate: "TestD2bSelectorIsDerivedNotEchoed", nullControl: "runTreeMutationTeeth",
+		anchor: "Class:    class,"},
+	{name: "the objc selector route not taken before the receiver route", test: "TestD2bObjCSelectorDerivationTeeth", gate: "TestGenerateFixture", nullControl: "runTreeMutationTeeth",
+		anchor: "\t\tif false && objcSelectorOwned(d) {"},
 }
 
 // untaggedTeethAllowlist names the untagged tests that reach the child

@@ -498,6 +498,12 @@ type Result struct {
 	// Witnesses is every distinct protocol whose descriptor the bindings
 	// resolve, in first-use order.
 	Witnesses []WitnessBinding
+	// ObjC lists the @objc methods bound through a typed Objective-C
+	// selector plan, in emission order. They are kept apart from Bound
+	// because their call is not SwiftCC: the receiver goes in x0 and the
+	// selector in x1, so they have no [swiftcall.Plan] and appear in
+	// neither Plans nor AsyncPlans.
+	ObjC []ObjCBinding
 	// Refused lists every declaration that was considered and declined.
 	Refused  []Refusal
 	Accepted []AcceptedDeclaration
@@ -724,6 +730,28 @@ func (g *Generator) Generate() (*Result, error) {
 			default:
 				seen[b.GoName] = true
 				res.Bound = append(res.Bound, b)
+				res.Accepted = append(res.Accepted, AcceptedDeclaration{Index: i, Identity: declIdentity(d)})
+			}
+			continue
+		}
+		// The Objective-C selector route is taken before the receiver
+		// route, which is the precedence D2b-1 decides. See
+		// objcSelectorOwned: the non-final class refusal that used to
+		// answer for these is about the Swift entry point and is still
+		// true of it; it is not about a message send.
+		if objcSelectorOwned(d) {
+			ob, why := g.bindObjCSelector(d)
+			switch {
+			case why != "":
+				res.Refused = append(res.Refused, Refusal{Index: i, Identity: declIdentity(d), Name: declName(d), Reason: why})
+			case seen[ob.GoName]:
+				res.Refused = append(res.Refused, Refusal{Index: i, Identity: declIdentity(d),
+					Name:   declName(d),
+					Reason: "Go name " + ob.GoName + " is already bound; an overload set needs a naming scheme this does not have",
+				})
+			default:
+				seen[ob.GoName] = true
+				res.ObjC = append(res.ObjC, ob)
 				res.Accepted = append(res.Accepted, AcceptedDeclaration{Index: i, Identity: declIdentity(d)})
 			}
 			continue
@@ -2711,6 +2739,9 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	if packageUsesClosure(res) || packageUsesEscaping(res) {
 		b.WriteString("\t\"github.com/tmc/swiftgo/swiftclosure\"\n")
 	}
+	if packageUsesObjC(res) {
+		b.WriteString("\t\"github.com/tmc/swiftgo/swiftobjc\"\n")
+	}
 	if packageUsesRuntime(res) {
 		b.WriteString("\t\"github.com/tmc/swiftgo/swiftruntime\"\n")
 	}
@@ -2830,6 +2861,9 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	}
 	for _, receiver := range res.Receivers {
 		g.emitReceiver(&b, pkg, receiver)
+	}
+	for _, ob := range res.ObjC {
+		g.emitObjCFunc(&b, pkg, ob)
 	}
 
 	if len(res.Refused) > 0 {

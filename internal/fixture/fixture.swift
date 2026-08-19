@@ -3193,3 +3193,26 @@ public func f2xBoxStepBySwift(_ v: Int, _ x: Int) -> Int {
     sem.wait()
     return out
 }
+
+// MARK: D2b — a labeled @objc method
+//
+// D2bxObjCBox carries the declaration D2b-1 selects. It is appended at the end
+// of this file on purpose: the ledger's index order follows the file, so an
+// append adds entries without moving any that exist.
+//
+// The argument label is what makes the measurement possible. Swift folds the
+// first argument label into the base name of the inferred selector, so this
+// method's selector is d2bxAddTo:by: and not d2bxAdd:by:. ObjCBox.objcPing
+// cannot serve here: its first parameter is unlabeled, so the fold is the
+// identity and a selector a generator derived is indistinguishable from one it
+// echoed out of the source name.
+//
+// The class is deliberately NOT final, matching ObjCBox. A final class would
+// side-step the non-final class method refusal rather than arbitrate it, and
+// arbitrating it is the point: the Objective-C entry is reached by selector
+// through the class's method list, which does not care whether the Swift
+// dispatch thunk is the only exported entry.
+public class D2bxObjCBox: NSObject {
+    @objc public func d2bxAdd(to x: Int, by y: Int) -> Int { return x &+ y }
+    override public init() { super.init() }
+}

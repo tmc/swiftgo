@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"runtime"
-	"strconv"
 	"strings"
 	"sync"
 	"unsafe"
@@ -27,6 +26,7 @@ var (
 	getClassFn  uintptr
 	selRegFn    uintptr
 	msgSendFn   uintptr
+	methodImpFn uintptr
 )
 
 func loadRuntime() error {
@@ -43,6 +43,7 @@ func loadRuntime() error {
 			{"objc_getClass", &getClassFn},
 			{"sel_registerName", &selRegFn},
 			{"objc_msgSend", &msgSendFn},
+			{"class_getMethodImplementation", &methodImpFn},
 		} {
 			sym, err := dl.Dlsym(h, e.name)
 			if err != nil {
@@ -86,17 +87,36 @@ func Class(name string) (uintptr, error) {
 	return cls, nil
 }
 
-// SwiftClassName returns the Objective-C name of a Swift class declared in
-// module with the given name and no explicit @objc name. It is the spelling
-// objc_getClass answers to, and it is not the mangled Swift symbol.
-func SwiftClassName(module, class string) string {
-	var b strings.Builder
-	b.WriteString("_TtC")
-	b.WriteString(strconv.Itoa(len(module)))
-	b.WriteString(module)
-	b.WriteString(strconv.Itoa(len(class)))
-	b.WriteString(class)
-	return b.String()
+// MethodIMP returns the implementation the runtime dispatches to for sel on
+// class.
+//
+// It is the address a message send WOULD reach, obtained without sending one.
+// That is what makes it a control rather than a second observation of the same
+// thing: the value a message returns cannot say which entry point produced it,
+// and this can be compared against the address the linker recorded for the
+// compiler-emitted Objective-C entry thunk.
+//
+// A class that does not respond does NOT answer nil: the runtime hands back
+// its message-forwarding trampoline, which is a real address. So a non-zero
+// answer here is not evidence that the method exists, and a caller that wants
+// that must compare the address against something the runtime did not produce.
+// The nil check below is only for a nil class or selector reaching the call.
+func MethodIMP(class, sel uintptr) (uintptr, error) {
+	if err := loadRuntime(); err != nil {
+		return 0, err
+	}
+	if class == 0 || sel == 0 {
+		return 0, errors.New("method implementation: nil class or selector")
+	}
+	args := [7]uintptr{class, sel}
+	imp, _, _, _, err := swiftcall.Call(methodImpFn, 0, &args, 0)
+	if err != nil {
+		return 0, err
+	}
+	if imp == 0 {
+		return 0, errors.New("class_getMethodImplementation returned nil")
+	}
+	return imp, nil
 }
 
 // Selector returns the selector named name, registering it if the runtime has
@@ -119,29 +139,6 @@ func Selector(name string) (uintptr, error) {
 		return 0, fmt.Errorf("sel_registerName(%s) returned nil", name)
 	}
 	return sel, nil
-}
-
-// A Plan describes one Objective-C message send.
-//
-// Class and Selector are names, not addresses. They are what the plan is,
-// and resolving them is [Plan.Resolve]'s job; a plan is therefore inert data
-// that can be written down, compared, and serialized without a loaded image.
-//
-// Args is the number of explicit integer-class arguments. It is checked
-// against the selector's colon count on resolve, because a selector whose
-// arity disagrees with the plan is the defect this type exists to catch: the
-// runtime will happily send any selector to any object and read whatever the
-// argument registers hold.
-type Plan struct {
-	Class    string
-	Selector string
-	Args     int
-
-	// Result is true when the message returns an integer-class value.
-	// A false Result makes [Plan.Send] discard x0, which is what says the
-	// plan knows the difference rather than returning a register that
-	// happens to be there.
-	Result bool
 }
 
 // Resolve looks up the plan's class and selector and reports the class, so a
