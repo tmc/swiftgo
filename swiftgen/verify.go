@@ -266,32 +266,76 @@ func sampleGoFloat(row, i int) string {
 // An absolute threshold does not work: the process allocates for its own
 // reasons while the loops run, and that ambient growth is large enough to
 // swamp a small leak. The comparison is what is stable.
+//
+// Neither does a single window, and that is what [balanceWindows] is for. The
+// ambient growth does not arrive smoothly. On a host whose allocator carves in
+// chunks it arrives as one to five steps of 512 or 1536 blocks, flat on both
+// sides, at offsets that move from run to run — measured, and larger than a
+// tenth of the cycle count it was being compared against. What separates it
+// from a leak is not its size but its shape: a leak is paid for by the cycles,
+// so it is present in every window, while a chunk is present in a few. So each
+// loop is measured in several consecutive windows and judged on the smallest,
+// which is the growth the cycles actually cost.
 func Balance(r Reporter, n int, balanced, leaking func(n int)) {
 	r.Helper()
-	if n <= 0 {
-		r.Fatalf("balance loop of %d cycles measures nothing", n)
+	if n < balanceWindows {
+		r.Fatalf("balance loop of %d cycles measures nothing in %d windows", n, balanceWindows)
 		return
 	}
 	if _, err := LiveBlocks(); err != nil {
 		r.Skipf("live block count unavailable: %v", err)
 		return
 	}
+	window := n / balanceWindows
 	// The first pass warms whatever the allocator and the runtime grow on
 	// the way in, so the baseline is a steady state rather than start-up.
-	balanced(n)
-	balancedGrowth := blockGrowth(r, func() { balanced(n) })
-	leakedGrowth := blockGrowth(r, func() { leaking(n) })
+	balanced(window)
+	balancedGrowth, balancedPer := floorGrowth(r, window, balanced)
+	leakedGrowth, leakedPer := floorGrowth(r, window, leaking)
 
-	if leakedGrowth-balancedGrowth < n/2 {
-		r.Fatalf("leaking %d values grew the heap by %d blocks against %d balanced; "+
+	if leakedGrowth-balancedGrowth < window/2 {
+		r.Fatalf("leaking %d values grew the heap by %d blocks against %d balanced, "+
+			"over %d windows: leaking=%v balanced=%v; "+
 			"the measurement cannot see a leak it was handed, so it cannot see one it was not",
-			n, leakedGrowth, balancedGrowth)
+			window, leakedGrowth, balancedGrowth, balanceWindows, leakedPer, balancedPer)
 		return
 	}
-	if balancedGrowth > n/10 {
-		r.Errorf("balanced loop grew the heap by %d blocks over %d cycles, want under %d; "+
-			"deliberately leaking grew it by %d", balancedGrowth, n, n/10, leakedGrowth)
+	if balancedGrowth > window/20 {
+		r.Errorf("balanced loop grew the heap by %d blocks in every one of %d windows of %d cycles, "+
+			"want under %d; per-window growth was %v, and deliberately leaking grew it by %d",
+			balancedGrowth, balanceWindows, window, window/20, balancedPer, leakedGrowth)
 	}
+}
+
+// balanceWindows is how many consecutive windows each loop is measured in.
+//
+// It is a floor over windows, so one clean window is enough to establish that
+// the cycles cost nothing, and the number only has to be large enough that a
+// clean window occurs. Eight is what the measured chunk behaviour asks for:
+// twelve consecutive windows on the host that grows chunks at all held six
+// zeros, and windows a twentieth of that size held twelve.
+const balanceWindows = 8
+
+// floorGrowth measures loop in [balanceWindows] consecutive windows of the
+// given size and reports the smallest growth and every growth it saw.
+//
+// The smallest is the answer because growth the cycles pay for cannot be
+// absent from a window; anything a window escapes was not bought by its
+// cycles. Returning the whole list too is not decoration: a floor alone cannot
+// be told from a run where nothing happened, and the failure messages are read
+// on hosts nobody can attach to.
+func floorGrowth(r Reporter, window int, loop func(n int)) (int, []int) {
+	r.Helper()
+	per := make([]int, 0, balanceWindows)
+	floor := 0
+	for w := 0; w < balanceWindows; w++ {
+		g := blockGrowth(r, func() { loop(window) })
+		per = append(per, g)
+		if w == 0 || g < floor {
+			floor = g
+		}
+	}
+	return floor, per
 }
 
 // blockGrowth reports how many malloc blocks f leaves behind.
