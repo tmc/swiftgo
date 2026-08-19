@@ -212,6 +212,17 @@ var mutationManifest = []manifestEntry{
 	{name: "a panic escapes an escaping closure", test: "TestC1PanicEscapeMutationTeeth", gate: "TestEscapingPanicIsContained", nullControl: "runTreeMutationTeeth",
 		anchor: "\t\tif v := interface{}(nil); v != nil {\n\t\t\tif err, ok := v.(error); ok {"},
 
+	// TestB3OverReleaseMutationTeeth (b3_overrelease_teeth_darwin_test.go).
+	// B3's "double-destroy a copy", landed on the lowering rather than on
+	// the gate's own child. Three cases for four shapes: Dictionary and Set
+	// share swifthashed's destroy site.
+	{name: "a heap String is released twice", test: "TestB3OverReleaseMutationTeeth", gate: "TestB3OverReleaseFaults", nullControl: "runTreeMutationTeeth",
+		anchor: "\tlargeRelease(s)\n\treturn largeRelease(s)"},
+	{name: "an Array's destroy witness runs twice", test: "TestB3OverReleaseMutationTeeth", gate: "TestB3OverReleaseFaults", nullControl: "runTreeMutationTeeth",
+		anchor: "\tv.typ.Destroy(unsafe.Pointer(&word))\n\terr := v.typ.Destroy(unsafe.Pointer(&word))"},
+	{name: "a hashed collection's destroy witness runs twice", test: "TestB3OverReleaseMutationTeeth", gate: "TestB3OverReleaseFaults", nullControl: "runTreeMutationTeeth",
+		anchor: "\tt.typ.Destroy(unsafe.Pointer(word))\n\treturn t.typ.Destroy(unsafe.Pointer(word))\n}"},
+
 	// TestG1SDKDeterminismMutationTeeth (g1_sdk_teeth_darwin_test.go). The
 	// SDK half of :193, which replaced a gate that parsed one file once.
 	{name: "the parser returns its declarations in map iteration order", test: "TestG1SDKDeterminismMutationTeeth", gate: "TestG1SelectedSDKInputsParseDeterministically", nullControl: "runTreeMutationTeeth",
