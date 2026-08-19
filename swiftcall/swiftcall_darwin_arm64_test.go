@@ -13,28 +13,19 @@ import (
 	"unsafe"
 
 	"github.com/tmc/swiftgo/internal/dl"
+	fixturebuild "github.com/tmc/swiftgo/internal/fixture"
 )
 
 var libPath string
 
 func TestMain(m *testing.M) {
-	// Build the fixture library
-	tmpDir, err := os.MkdirTemp("", "swiftfixture")
+	// Cached by content; see internal/fixture.
+	dir, err := fixturebuild.Build()
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "failed to create temp dir: %v\n", err)
+		fmt.Fprintf(os.Stderr, "fixture: %v\n", err)
 		os.Exit(1)
 	}
-	defer os.RemoveAll(tmpDir)
-
-	libPath = filepath.Join(tmpDir, "libswiftfixture.dylib")
-	fixtureSrc := filepath.Join("..", "internal", "fixture", "fixture.swift")
-
-	cmd := exec.Command("swiftc", "-emit-library", "-enable-library-evolution", "-module-name", "swiftfixture", "-o", libPath, fixtureSrc)
-	if out, err := cmd.CombinedOutput(); err != nil {
-		fmt.Fprintf(os.Stderr, "swiftc failed: %v\n%s\n", err, out)
-		os.Exit(1)
-	}
-
+	libPath = filepath.Join(dir, "libswiftfixture.dylib")
 	os.Exit(m.Run())
 }
 

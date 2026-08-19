@@ -13,6 +13,7 @@ import (
 	"strings"
 	"testing"
 
+	fixturebuild "github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftinterface"
 )
 
@@ -37,20 +38,11 @@ func TestMain(m *testing.M) {
 		// end-to-end ones do, and they skip on the empty fixture.
 		os.Exit(m.Run())
 	}
-	dir, err := os.MkdirTemp("", "swiftgen-fixture")
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "temp dir: %v\n", err)
+	if err := buildFixture(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	code := func() int {
-		defer os.RemoveAll(dir)
-		if err := buildFixture(dir); err != nil {
-			fmt.Fprintln(os.Stderr, err)
-			return 1
-		}
-		return m.Run()
-	}()
-	os.Exit(code)
+	os.Exit(m.Run())
 }
 
 // buildFixture compiles internal/fixture/fixture.swift the way a resilient
@@ -58,20 +50,16 @@ func TestMain(m *testing.M) {
 // for it. Nothing about the declarations is written down here: the input is the
 // same file the rest of the test suite measures against, so a declaration that
 // changes shape changes this package's input too.
-func buildFixture(dir string) error {
+func buildFixture() error {
+	// Cached by the fixture's content, the compiler's version and the
+	// language mode. Every mutation case in the tagged suite runs a child
+	// go test in a copy of the tree, and each child runs this again.
+	dir, err := fixturebuild.Build("-language-mode", "5")
+	if err != nil {
+		return err
+	}
 	lib := filepath.Join(dir, "libswiftfixture.dylib")
 	iface := filepath.Join(dir, "swiftfixture.swiftinterface")
-	src := filepath.Join("..", "internal", "fixture", "fixture.swift")
-	cmd := exec.Command("swiftc",
-		"-language-mode", "5",
-		"-emit-library", "-enable-library-evolution",
-		"-module-name", "swiftfixture",
-		"-emit-module", "-emit-module-path", filepath.Join(dir, "swiftfixture.swiftmodule"),
-		"-emit-module-interface", "-emit-module-interface-path", iface,
-		"-o", lib, src)
-	if out, err := cmd.CombinedOutput(); err != nil {
-		return fmt.Errorf("swiftc: %w\n%s", err, out)
-	}
 	parsed, err := swiftinterface.ParseModuleFile(iface, "swiftfixture")
 	if err != nil {
 		return fmt.Errorf("parse interface: %w", err)

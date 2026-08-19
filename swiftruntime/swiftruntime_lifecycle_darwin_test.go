@@ -5,11 +5,11 @@ package swiftruntime_test
 import (
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"testing"
 
 	"github.com/tmc/swiftgo/internal/dl"
+	fixturebuild "github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftruntime"
 )
@@ -17,21 +17,13 @@ import (
 var fixtureLib string
 
 func TestMain(m *testing.M) {
-	tmpDir, err := os.MkdirTemp("", "swiftfixture")
+	// Cached by content; see internal/fixture.
+	dir, err := fixturebuild.Build()
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "temp dir: %v\n", err)
+		fmt.Fprintf(os.Stderr, "fixture: %v\n", err)
 		os.Exit(1)
 	}
-	defer os.RemoveAll(tmpDir)
-
-	fixtureLib = filepath.Join(tmpDir, "libswiftfixture.dylib")
-	src := filepath.Join("..", "internal", "fixture", "fixture.swift")
-	cmd := exec.Command("swiftc", "-emit-library", "-enable-library-evolution",
-		"-module-name", "swiftfixture", "-o", fixtureLib, src)
-	if out, err := cmd.CombinedOutput(); err != nil {
-		fmt.Fprintf(os.Stderr, "swiftc: %v\n%s\n", err, out)
-		os.Exit(1)
-	}
+	fixtureLib = filepath.Join(dir, "libswiftfixture.dylib")
 	os.Exit(m.Run())
 }
 
