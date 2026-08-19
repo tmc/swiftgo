@@ -1,6 +1,8 @@
 package swiftgen
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"os"
 	"os/exec"
@@ -95,11 +97,17 @@ func Verify(r Reporter, cfg Config, cases []Case) {
 		return
 	}
 
-	bin := filepath.Join(dir, "expect")
-	args := append(append([]string{}, cfg.Flags...), "-o", bin, prog)
-	if out, err := exec.Command(swiftc, args...).CombinedOutput(); err != nil {
-		r.Fatalf("swiftc %s: %v\n%s\n--- program ---\n%s",
-			strings.Join(args, " "), err, out, src.String())
+	// The oracle is compiled once per (program, flags, compiler) and kept.
+	// A mutation tooth rewrites the GO binding and leaves this program
+	// untouched, so the tagged suite otherwise recompiles an identical
+	// Swift file for every case. The binary is cached; it is still RUN
+	// every time, so the oracle executes against the live library rather
+	// than against a remembered answer. Caching the OUTPUT would be
+	// faster and would be wrong: it would let a stale expectation pass
+	// for a measurement.
+	bin, err := oracleBinary(swiftc, src.String(), cfg.Flags, prog, dir)
+	if err != nil {
+		r.Fatalf("%v\n--- program ---\n%s", err, src.String())
 		return
 	}
 
@@ -303,4 +311,54 @@ func blockGrowth(r Reporter, f func()) int {
 		return 0
 	}
 	return after - before
+}
+
+// oracleBinary compiles prog and returns the executable, reusing a cached
+// build of the same program, flags and compiler.
+//
+// The key includes the flags verbatim, which is what makes this sound for the
+// fixture: internal/fixture publishes its build into a directory named for the
+// hash of fixture.swift, so a changed fixture changes the -I/-L paths and
+// therefore the key. For a caller pointing at a system framework the key does
+// not track the library, only the compiler; that is the same exposure the
+// uncached code had, since a framework that changed under a running suite
+// would have been picked up mid-run either way.
+func oracleBinary(swiftc, program string, flags []string, prog, dir string) (string, error) {
+	version, err := exec.Command(swiftc, "--version").Output()
+	if err != nil {
+		return "", fmt.Errorf("swiftc --version: %w", err)
+	}
+	sum := sha256.New()
+	sum.Write([]byte(program))
+	for _, f := range flags {
+		sum.Write([]byte(f))
+		sum.Write([]byte{0})
+	}
+	sum.Write(version)
+	key := hex.EncodeToString(sum.Sum(nil))[:24]
+
+	cached := filepath.Join(os.TempDir(), "swiftgo-oracle-"+key)
+	bin := filepath.Join(cached, "expect")
+	if _, err := os.Stat(bin); err == nil {
+		return bin, nil
+	}
+
+	tmp, err := os.MkdirTemp(os.TempDir(), "swiftgo-oracle-building-")
+	if err != nil {
+		return "", err
+	}
+	defer os.RemoveAll(tmp)
+
+	built := filepath.Join(tmp, "expect")
+	args := append(append([]string{}, flags...), "-o", built, prog)
+	if out, err := exec.Command(swiftc, args...).CombinedOutput(); err != nil {
+		return "", fmt.Errorf("swiftc %s: %w\n%s", strings.Join(args, " "), err, out)
+	}
+	if err := os.Rename(tmp, cached); err != nil {
+		if _, statErr := os.Stat(bin); statErr == nil {
+			return bin, nil
+		}
+		return "", fmt.Errorf("publish oracle: %w", err)
+	}
+	return bin, nil
 }
