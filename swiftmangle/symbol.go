@@ -415,6 +415,18 @@ type stype struct {
 	// escaping marks the escaping thick form, which the spelling writes
 	// "@escaping (A) -> B" and the encoding writes c rather than XE.
 	escaping bool
+	// block marks an Objective-C block, which the spelling writes
+	// "@convention(block) (A) -> B" and the encoding writes XB. It wins
+	// over escaping: a block is one pointer whether or not the callee may
+	// store it, and the two spellings mangle alike. Measured, one
+	// declaration per row:
+	//
+	//	@escaping @convention(block) (Int) -> Int   S3iXB_SitF
+	//	@convention(block) (Int) -> Int             S3iXB_SitF
+	//	@escaping @convention(block) () -> Int      S2iyXBF
+	//	@convention(block) () -> Int                S2iyXBF
+	//	@escaping (Int) -> Int                      S3ic_SitF
+	block bool
 	// throws marks a throwing function type. The marker precedes the form
 	// letter. Measured on cfx.Model, one declaration per row:
 	//
@@ -442,7 +454,14 @@ func (t stype) String() string {
 		if t.throws {
 			s += " throws"
 		}
-		return s + "->" + t.fn[0].String()
+		s += "->" + t.fn[0].String()
+		if t.block {
+			// The convention is part of the type's identity, so a block
+			// and a thick closure of the same shape take separate
+			// entity indices rather than one back-referencing the other.
+			s = "@convention(block) " + s
+		}
+		return s
 	}
 	if t.name == "" {
 		parts := make([]string, len(t.elems))
@@ -532,9 +551,21 @@ func bareStdlib(name string) bool {
 // other shape, and guessing at it assembles a symbol for a declaration that
 // does not exist.
 func parseFunctionType(s string) (stype, error) {
-	escaping := false
-	if rest, ok := strings.CutPrefix(s, "@escaping "); ok {
-		escaping, s = true, strings.TrimSpace(rest)
+	escaping, block := false, false
+	// The two attributes are independent and the interface prints them in
+	// this order, but neither is required and a loop reads them in either.
+	for {
+		trimmed := s
+		if rest, ok := strings.CutPrefix(trimmed, "@escaping "); ok {
+			escaping, trimmed = true, strings.TrimSpace(rest)
+		}
+		if rest, ok := strings.CutPrefix(trimmed, "@convention(block) "); ok {
+			block, trimmed = true, strings.TrimSpace(rest)
+		}
+		if trimmed == s {
+			break
+		}
+		s = trimmed
 	}
 	if strings.Count(s, "->") != 1 {
 		// A function that takes or returns another function. The
@@ -577,10 +608,10 @@ func parseFunctionType(s string) (stype, error) {
 		}
 		fn = append(fn, arg)
 	}
-	if len(fn) == 1 && !escaping {
+	if len(fn) == 1 && !escaping && !block {
 		return stype{}, fmt.Errorf("function type %q takes no parameter; only the escaping form of that is measured", s)
 	}
-	return stype{fn: fn, escaping: escaping, throws: throws}, nil
+	return stype{fn: fn, escaping: escaping, block: block, throws: throws}, nil
 }
 
 // topLevelArrow returns the index of the function arrow at bracket depth zero,
@@ -922,18 +953,30 @@ func (s *symbol) appendTupleElements(elems []stype, labels []string) error {
 // appendFunctionType writes a thick function type: the result, then the
 // parameter list, then the form.
 //
-// XE is the @noescape thick form and c is the escaping one; a C-convention
-// function is XC and is not written here, because it is not measured, and a
-// symbol assembled with the wrong one names a declaration that does not
-// exist. An empty parameter list is y, which only the escaping form reaches:
+// XE is the @noescape thick form and c is the escaping one; XB is an
+// Objective-C block. A C-convention function is XC and is not written here,
+// because it is not measured, and a symbol assembled with the wrong one names a
+// declaration that does not exist. An empty parameter list is y, which the
+// escaping thick form and the block form both reach:
 // $s12swiftfixture27swiftclosurexEscapingNativeySiycSiycF spells its
-// @escaping () -> Int parameter Siyc.
+// @escaping () -> Int parameter Siyc, and a @convention(block) () -> Int
+// parameter is SiyXB.
+//
+// A block's form does not depend on escaping. Measured, one declaration per
+// row: @escaping @convention(block) (Int) -> Int and the same spelling without
+// @escaping both mangle S3iXB_SitF, and the two no-argument spellings both
+// mangle S2iyXBF. A throwing block is refused rather than assembled: the
+// marker's placement relative to XB is not measured, and a block cannot be
+// spelled throws in Swift at all.
 func (s *symbol) appendFunctionType(t stype) error {
 	switch {
 	case len(t.fn) == 2:
-	case len(t.fn) == 1 && t.escaping:
+	case len(t.fn) == 1 && (t.escaping || t.block):
 	default:
 		return fmt.Errorf("unmeasured function type %q", t.String())
+	}
+	if t.block && t.throws {
+		return fmt.Errorf("unmeasured function type %q: a throwing block's marker placement is not measured", t.String())
 	}
 	if err := s.appendType(t.fn[0]); err != nil {
 		return err
@@ -942,6 +985,10 @@ func (s *symbol) appendFunctionType(t stype) error {
 		s.raw("y")
 	} else if err := s.appendType(t.fn[1]); err != nil {
 		return err
+	}
+	if t.block {
+		s.raw("XB")
+		return nil
 	}
 	if t.throws {
 		// The throws marker precedes the form letter; see [stype.throws].

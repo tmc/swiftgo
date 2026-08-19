@@ -148,6 +148,16 @@ func g1mCases() map[string]g1mCase {
 			Name: "scale", Params: []string{"swiftfixture.AccF2"}, Result: "Swift.Int",
 			TypeKinds: accKinds()},
 			"$s12swiftfixture9G1mHolderV5scaleySiAA5AccF2VF"},
+
+		// An Objective-C block parameter. The convention is part of the
+		// type and decides the form letter: XB where a thick escaping
+		// closure writes c. The three Swift.Int atoms that fuse into
+		// S3i are the function's result, the block's result and the
+		// block's parameter, in that order.
+		"callObjCBlock": {Func{Module: m, Name: "callObjCBlock",
+			Params: []string{"@escaping @convention(block) (Swift.Int) -> Swift.Int", "Swift.Int"},
+			Result: "Swift.Int"},
+			"$s12swiftfixture13callObjCBlockyS3iXB_SitF"},
 	}
 }
 
