@@ -114,12 +114,19 @@ type Delegate struct {
 	impls []Impl
 }
 
-// realized caches the class registered for one plan. A class name may be
-// registered once per process, so realizing the same plan twice reuses the
-// class and allocates a second instance rather than failing.
+// realized caches the class registered for one plan, and instances holds the
+// implementations of every live instance of one.
+//
+// A class name may be registered once per process, so realizing the same plan
+// twice reuses the class. That is why the implementations cannot live in the
+// callback: the callback is installed once, with the FIRST realization's
+// functions, and a second delegate of the same protocol would silently answer
+// with the first one's. The callback therefore looks its instance up by the
+// receiver it was handed, which is the one thing that differs between them.
 var (
 	realizedMu sync.Mutex
 	realized   = map[string]uintptr{}
+	instances  = map[uintptr][]Impl{}
 )
 
 // Realize registers the plan's class if it is not registered yet and returns a
@@ -151,7 +158,7 @@ func (p DelegatePlan) Realize(impls map[string]Impl) (*Delegate, error) {
 		held = append(held, impl)
 	}
 
-	cls, err := p.class(held)
+	cls, err := p.class()
 	if err != nil {
 		return nil, err
 	}
@@ -159,12 +166,15 @@ func (p DelegatePlan) Realize(impls map[string]Impl) (*Delegate, error) {
 	if err != nil {
 		return nil, err
 	}
+	realizedMu.Lock()
+	instances[obj] = held
+	realizedMu.Unlock()
 	return &Delegate{class: cls, object: obj, impls: held}, nil
 }
 
 // class returns the registered class for the plan, registering it on the first
 // call.
-func (p DelegatePlan) class(held []Impl) (uintptr, error) {
+func (p DelegatePlan) class() (uintptr, error) {
 	realizedMu.Lock()
 	defer realizedMu.Unlock()
 	if cls, ok := realized[p.Class]; ok {
@@ -187,7 +197,7 @@ func (p DelegatePlan) class(held []Impl) (uintptr, error) {
 		if err != nil {
 			return 0, err
 		}
-		imp, err := callbackFor(m, held[i])
+		imp, err := callbackFor(m, i)
 		if err != nil {
 			return 0, err
 		}
@@ -209,26 +219,40 @@ func (p DelegatePlan) class(held []Impl) (uintptr, error) {
 	return cls, nil
 }
 
-// callbackFor wraps one Go implementation in a callback of the arity the
-// runtime will call it with. The receiver and selector words are dropped here
-// rather than passed on.
-func callbackFor(m Method, impl Impl) (uintptr, error) {
+// callbackFor wraps requirement number idx in a callback of the arity the
+// runtime will call it with. The selector word is dropped; the RECEIVER is not,
+// because it is what selects the instance's implementation out of a class the
+// next delegate of the same plan will share.
+//
+// An unknown receiver answers zero rather than calling nothing: a closed
+// delegate whose object a callee still holds is reachable, and the alternative
+// is dereferencing a nil func.
+func callbackFor(m Method, idx int) (uintptr, error) {
+	dispatch := func(self uintptr, args []uintptr) uintptr {
+		realizedMu.Lock()
+		impls := instances[self]
+		realizedMu.Unlock()
+		if idx >= len(impls) || impls[idx] == nil {
+			return 0
+		}
+		return impls[idx](args)
+	}
 	switch m.Args {
 	case 0:
 		return purego.NewCallback(func(self, cmd uintptr) uintptr {
-			return impl(nil)
+			return dispatch(self, nil)
 		}), nil
 	case 1:
 		return purego.NewCallback(func(self, cmd, a0 uintptr) uintptr {
-			return impl([]uintptr{a0})
+			return dispatch(self, []uintptr{a0})
 		}), nil
 	case 2:
 		return purego.NewCallback(func(self, cmd, a0, a1 uintptr) uintptr {
-			return impl([]uintptr{a0, a1})
+			return dispatch(self, []uintptr{a0, a1})
 		}), nil
 	case 3:
 		return purego.NewCallback(func(self, cmd, a0, a1, a2 uintptr) uintptr {
-			return impl([]uintptr{a0, a1, a2})
+			return dispatch(self, []uintptr{a0, a1, a2})
 		}), nil
 	}
 	return 0, fmt.Errorf("objc delegate %s: %d arguments; only zero to three are wrapped, and a wider one is refused rather than called with registers nothing here placed", m.Selector, m.Args)
@@ -289,6 +313,9 @@ func (d *Delegate) Close() error {
 	if _, _, _, _, err := swiftcall.Call(msgSendFn, 0, &regs, 0); err != nil {
 		return err
 	}
+	realizedMu.Lock()
+	delete(instances, d.object)
+	realizedMu.Unlock()
 	d.object = 0
 	runtime.KeepAlive(d.impls)
 	return nil

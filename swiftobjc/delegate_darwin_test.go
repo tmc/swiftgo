@@ -234,3 +234,128 @@ func TestEncodingRefusesAnArityDisagreement(t *testing.T) {
 		t.Fatalf("Encoding refused a well-formed nullary method: %v", err)
 	}
 }
+
+// TestTwoDelegatesOfOnePlanAnswerSeparately is the tooth for the instance
+// table.
+//
+// A class name may be registered once per process, so the second Realize of a
+// plan reuses the class the first one built -- and with it the callbacks
+// installed then. An implementation captured in the callback would make the
+// second delegate answer with the FIRST one's function, silently and with a
+// plausible number. Two delegates of one plan returning different values is
+// what tells them apart; one delegate cannot.
+func TestTwoDelegatesOfOnePlanAnswerSeparately(t *testing.T) {
+	h := openFixture(t)
+
+	m := Method{Selector: "t2axObjCCode", Args: 0, Result: true}
+	plan := DelegatePlan{
+		Class:    "GoDelegate_two",
+		Protocol: ObjCProtocolName("swiftfixture", "T2axObjC"),
+		Methods:  []Method{m},
+	}
+	sym, err := dl.Dlsym(h, t2axCallObjCSymbol)
+	if err != nil {
+		t.Fatalf("dlsym %s: %v", t2axCallObjCSymbol, err)
+	}
+
+	call := func(d *Delegate) int {
+		t.Helper()
+		obj, err := d.Pointer()
+		if err != nil {
+			t.Fatal(err)
+		}
+		args := [7]uintptr{obj}
+		got, _, _, _, err := swiftcall.Call(sym, 0, &args, 0)
+		if err != nil {
+			t.Fatalf("t2axCallObjC: %v", err)
+		}
+		return int(got)
+	}
+
+	want := []int{delegateCode, delegateCode + 1}
+	var ds []*Delegate
+	for _, v := range want {
+		v := v
+		d, err := plan.Realize(map[string]Impl{
+			m.Selector: func([]uintptr) uintptr { return uintptr(v) },
+		})
+		if err != nil {
+			t.Fatalf("Realize: %v", err)
+		}
+		defer d.Close()
+		ds = append(ds, d)
+	}
+	// Control: two delegates of one plan must be two objects. If they
+	// were the same object the answers below would agree for a reason
+	// that has nothing to do with the dispatch under test.
+	p0, _ := ds[0].Pointer()
+	p1, _ := ds[1].Pointer()
+	if p0 == p1 {
+		t.Fatalf("both delegates are object %#x; this test has nothing to compare", p0)
+	}
+	for i, d := range ds {
+		if got := call(d); got != want[i] {
+			t.Errorf("delegate %d answered %d, want %d; the class is shared and the "+
+				"implementation was not selected by receiver", i, got, want[i])
+		}
+	}
+}
+
+// TestClosedDelegateAnswersZero pins what happens when a callee holds the
+// object past Close. The instance is gone from the table, and an invocation
+// that arrives afterwards runs no Go func rather than dereferencing one.
+//
+// The callee is modelled by an explicit retain, which is not decoration: Close
+// gives up this package's one reference, and without another the object is
+// deallocated and the message below is a use after free rather than a
+// revocation. That was measured -- the first version of this test, without the
+// retain, faulted.
+func TestClosedDelegateAnswersZero(t *testing.T) {
+	h := openFixture(t)
+
+	m := Method{Selector: "t2axObjCCode", Args: 0, Result: true}
+	plan := DelegatePlan{Class: "GoDelegate_closed", Methods: []Method{m}}
+	d, err := plan.Realize(map[string]Impl{
+		m.Selector: func([]uintptr) uintptr { return delegateCode },
+	})
+	if err != nil {
+		t.Fatalf("Realize: %v", err)
+	}
+	obj, err := d.Pointer()
+	if err != nil {
+		t.Fatal(err)
+	}
+	sym, err := dl.Dlsym(h, t2axCallObjCSymbol)
+	if err != nil {
+		t.Fatal(err)
+	}
+	args := [7]uintptr{obj}
+	got, _, _, _, err := swiftcall.Call(sym, 0, &args, 0)
+	if err != nil {
+		t.Fatalf("t2axCallObjC before Close: %v", err)
+	}
+	// Control: the live call must answer, or the post-Close zero below
+	// proves nothing about Close.
+	if int(got) != delegateCode {
+		t.Fatalf("before Close the delegate answered %d, want %d", int(got), delegateCode)
+	}
+	retain, err := Selector("retain")
+	if err != nil {
+		t.Fatal(err)
+	}
+	regs := [7]uintptr{obj, retain}
+	if _, _, _, _, err := swiftcall.Call(msgSendFn, 0, &regs, 0); err != nil {
+		t.Fatalf("retain: %v", err)
+	}
+	if err := d.Close(); err != nil {
+		t.Fatal(err)
+	}
+	args = [7]uintptr{obj}
+	got, _, _, _, err = swiftcall.Call(sym, 0, &args, 0)
+	if err != nil {
+		t.Fatalf("t2axCallObjC after Close: %v", err)
+	}
+	if int(got) != 0 {
+		t.Errorf("after Close the delegate answered %d, want 0", int(got))
+	}
+}
