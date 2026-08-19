@@ -87,7 +87,7 @@ func packageUsesBlock(res *Result) bool { return len(blockShapes(res)) > 0 }
 // same for either -- a value the callee may hold past the call it was given in
 // ends when the handle that issued it ends.
 func packageUsesCallbackValue(res *Result) bool {
-	return packageUsesEscaping(res) || packageUsesBlock(res)
+	return packageUsesEscaping(res) || packageUsesBlock(res) || packageUsesDelegate(res)
 }
 
 // blockTypeName is the generated type's name without the pointer.

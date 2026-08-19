@@ -15,25 +15,26 @@ import (
 type shapeKind int
 
 const (
-	shapeScalar      shapeKind = iota // Int or Bool: one general-purpose word
-	shapeDouble                       // Double: one 64-bit floating-point word
-	shapeFloat                        // Float: one 32-bit floating-point value
-	shapeSubword                      // Int8, Int16 or Int32: one word, value in the low bits
-	shapeTuple                        // (T, ...): consecutive words of one register file
-	shapeStruct                       // a struct value: frozen words, or a pointer to a buffer
-	shapeVector                       // SIMD4<Float>: one whole 128-bit vector register
-	shapeEnum                         // a frozen no-payload enum: one word holding the case index
-	shapeOptional                     // T?: a single-payload enum, in spare bits or with a tag word
-	shapeString                       // String: two integer words, +0 in and +1 out
-	shapeDictionary                   // [K : V]: one integer word holding a bridge object
-	shapeSet                          // Set<E>: one integer word holding a bridge object
-	shapeArray                        // [T]: one integer word addressing a heap buffer, +0 in and +1 out
-	shapeClosure                      // a nonescaping (Int) -> Int: two integer words, function then context
-	shapeEscaping                     // an @escaping closure: the same two words, over a reference-counted context
-	shapeBlock                        // a @convention(block) closure: one word, a fabricated Objective-C block
-	shapeExistential                  // any P: one integer word addressing a 40-byte container, +0 in and +1 out
-	shapeOpaque                       // some P: an indirect result written into a buffer the underlying type's VWT sizes
-	shapeClassRef                     // a reference to a class instance: one integer word, +1 out
+	shapeScalar       shapeKind = iota // Int or Bool: one general-purpose word
+	shapeDouble                        // Double: one 64-bit floating-point word
+	shapeFloat                         // Float: one 32-bit floating-point value
+	shapeSubword                       // Int8, Int16 or Int32: one word, value in the low bits
+	shapeTuple                         // (T, ...): consecutive words of one register file
+	shapeStruct                        // a struct value: frozen words, or a pointer to a buffer
+	shapeVector                        // SIMD4<Float>: one whole 128-bit vector register
+	shapeEnum                          // a frozen no-payload enum: one word holding the case index
+	shapeOptional                      // T?: a single-payload enum, in spare bits or with a tag word
+	shapeString                        // String: two integer words, +0 in and +1 out
+	shapeDictionary                    // [K : V]: one integer word holding a bridge object
+	shapeSet                           // Set<E>: one integer word holding a bridge object
+	shapeArray                         // [T]: one integer word addressing a heap buffer, +0 in and +1 out
+	shapeClosure                       // a nonescaping (Int) -> Int: two integer words, function then context
+	shapeEscaping                      // an @escaping closure: the same two words, over a reference-counted context
+	shapeBlock                         // a @convention(block) closure: one word, a fabricated Objective-C block
+	shapeExistential                   // any P: one integer word addressing a 40-byte container, +0 in and +1 out
+	shapeOpaque                        // some P: an indirect result written into a buffer the underlying type's VWT sizes
+	shapeClassRef                      // a reference to a class instance: one integer word, +1 out
+	shapeObjCDelegate                  // any P for an @objc protocol: one integer word, a Go-realized Objective-C object
 )
 
 // structField is one stored property of a struct value, with the byte layout
@@ -90,6 +91,9 @@ type shape struct {
 	// metadata and value witnesses.
 	protoName    string
 	existMangled string
+	// delegate: the requirements a Go-realized Objective-C class must
+	// answer, in the protocol's printed order.
+	delegate []delegateMethod
 	// variadic marks an Array the declaration spells T... rather than [T].
 	// The value and its lowering are the Array's; what differs is the
 	// mangling, which swiftmangle writes from the parameter spelling, and
@@ -452,7 +456,12 @@ func (g *Generator) existentialShape(typ, proto string) (shape, string) {
 		return shape{}, fmt.Sprintf("protocol %s has associated type %s; the container is the same size and nothing here derives the associated type, which needs the associated-type walk", proto, strings.Join(p.AssociatedTypes, ", "))
 	}
 	if p.HasAttribute("@objc") {
-		return shape{}, fmt.Sprintf("protocol %s is @objc; its existential is an Objective-C object reference rather than an opaque container", proto)
+		// An @objc protocol's existential is not a container and never
+		// reaches the descriptor probe below: it is a bare object
+		// reference, which the delegate route answers by realizing the
+		// object from Go. A protocol whose requirements that route has
+		// not measured keeps a refusal, narrowed to say which.
+		return g.objcDelegateShape(typ, proto, module, name, p)
 	}
 	// The existential's runtime name and the protocol's descriptor symbol are
 	// written from the same two identifiers, so they succeed and fail

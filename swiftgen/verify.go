@@ -40,6 +40,15 @@ type Config struct {
 	// Env are extra environment entries for the compiled program, such as
 	// DYLD_LIBRARY_PATH.
 	Env []string
+	// Preamble is Swift source placed after the imports and before the
+	// expectations. It exists for one shape: a value of @objc protocol
+	// type has no literal, and the Swift side of such a row needs a TYPE
+	// that conforms, which no expression can declare. Every other shape
+	// spells its value inline and leaves this empty.
+	//
+	// It is part of the oracle program and so part of what the oracle
+	// binary is cached under.
+	Preamble string
 }
 
 // A Case is one differential comparison: a Swift expression and the Go binding
@@ -86,6 +95,12 @@ func Verify(r Reporter, cfg Config, cases []Case) {
 	}
 	for _, m := range imports {
 		fmt.Fprintf(&src, "import %s\n", m)
+	}
+	if cfg.Preamble != "" {
+		src.WriteString(cfg.Preamble)
+		if !strings.HasSuffix(cfg.Preamble, "\n") {
+			src.WriteString("\n")
+		}
 	}
 	for _, c := range cases {
 		fmt.Fprintf(&src, "print(%s)\n", c.Swift)

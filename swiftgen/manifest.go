@@ -308,7 +308,7 @@ func resultRoutes(res *Result) []Route {
 	// records what a regeneration needs has to say so. D2b-1 added the
 	// selector route without adding this; D2b-2 records both, because the
 	// import is the same one and splitting it would suggest two runtimes.
-	if packageUsesObjC(res) || packageUsesBlock(res) {
+	if packageUsesObjC(res) || packageUsesBlock(res) || packageUsesDelegate(res) {
 		routes = append(routes, Route{Capability: "objc", Runtime: runtimeObjC})
 	}
 	sort.Slice(routes, func(i, j int) bool { return routes[i].Capability < routes[j].Capability })

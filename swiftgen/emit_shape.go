@@ -194,7 +194,7 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 	// must belong to another handle. The check is before anything is built,
 	// because a refused call must build nothing.
 	for i, s := range bind.ParamShapes {
-		if s.kind != shapeEscaping && s.kind != shapeBlock {
+		if s.kind != shapeEscaping && s.kind != shapeBlock && s.kind != shapeObjCDelegate {
 			continue
 		}
 		fmt.Fprintf(b, "\tif err := %s.use(lib); err != nil {\n", names[i])
@@ -846,6 +846,15 @@ func emitArg(b *bytes.Buffer, name string, pos int, s shape) {
 		// second word, and passing one would displace the next
 		// argument.
 		fmt.Fprintf(b, "\targs = append(args, swiftcall.Int(%s.blk.Pointer()))\n", name)
+	case shapeObjCDelegate:
+		// ONE integer word, the object reference. An @objc protocol
+		// existential carries no witness table -- the protocol emits no
+		// descriptor -- so there is no second word and nothing to
+		// resolve; what Swift receives is the object and nothing else.
+		// The address was taken when the delegate was realized and is
+		// zeroed by Close, and use(lib) above has already refused a
+		// closed one, so there is nothing left here that can fail.
+		fmt.Fprintf(b, "\targs = append(args, swiftcall.Int(%s.obj))\n", name)
 	case shapeString:
 		// Two consecutive integer words, the count-and-flags word first.
 		// The value was built above; here it only takes its registers.

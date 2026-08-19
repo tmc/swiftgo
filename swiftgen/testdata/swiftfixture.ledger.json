@@ -2366,8 +2366,7 @@
     {
       "index": 425,
       "identity": "swiftfixture..t2axCallObjC:=any swiftfixture.T2axObjC#false-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "parameter 0 has type \"any swiftfixture.T2axObjC\": protocol swiftfixture.T2axObjC is @objc; its existential is an Objective-C object reference rather than an opaque container"
+      "verdict": "accepted"
     },
     {
       "index": 426,
@@ -3865,7 +3864,6 @@
     "parameter 0 has type \"any swiftfixture.T2axAssoc\": protocol swiftfixture.T2axAssoc has associated type Element; the container is the same size and nothing here derives the associated type, which needs the associated-type walk": 1,
     "parameter 0 has type \"any swiftfixture.T2axClassOnly\": protocol swiftfixture.T2axClassOnly is class-constrained; its existential is a sixteen-byte class container rather than the forty-byte opaque one": 1,
     "parameter 0 has type \"any swiftfixture.T2axMarker\": protocol swiftfixture.T2axMarker emits no descriptor $s12swiftfixture10T2axMarkerMp, so it names no witness table its existential could carry": 1,
-    "parameter 0 has type \"any swiftfixture.T2axObjC\": protocol swiftfixture.T2axObjC is @objc; its existential is an Objective-C object reference rather than an opaque container": 1,
     "parameter 0 has type \"any swiftfixture.T2axOther \u0026 swiftfixture.T2axValue\": existential any swiftfixture.T2axOther \u0026 swiftfixture.T2axValue is a composition; it carries one witness table per protocol and the order they take in the container is unmeasured": 1,
     "parameter 0 has type \"any swiftfixture.T2axRefined\": protocol swiftfixture.T2axRefined refines swiftfixture.T2axValue; a refined protocol's own constraints are not read here, so neither the container's shape nor how many witness tables it carries is known": 1,
     "parameter 0 has type \"swiftfixture.AccClass\": type \"swiftfixture.AccClass\" has no measured Go lowering": 2,

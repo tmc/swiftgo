@@ -196,6 +196,7 @@ func generate(t *testing.T) (*Result, string) {
 	writeCloseOrderGate(t, outDir)
 	writeCallbackGate(t, outDir)
 	writeD2b2BlockGate(t, outDir, res)
+	writeD2b3DelegateGate(t, outDir, res)
 	writeT1cConformanceGate(t, outDir)
 	writeT2aExistentialGate(t, outDir)
 	writeB4Gate(t, outDir)
@@ -231,6 +232,32 @@ var c2cCallbackGate []byte
 //
 //go:embed testdata/d2b2block/zz_d2b2block_test.go
 var d2b2BlockGate []byte
+
+// d2b3DelegateGate is the fixture's gate over the generated Objective-C
+// delegate API, carried beside the generated files for the reason the block
+// gate is: the differential is blind to ownership. t2axCallObjC returns
+// v.t2axObjCCode() whatever handle the delegate belongs to and whether it was
+// closed, so what separates the arrangements is which calls are REFUSED.
+//
+//go:embed testdata/d2b3delegate/zz_d2b3delegate_test.go
+var d2b3DelegateGate []byte
+
+// writeD2b3DelegateGate copies the gate into a generated package that has the
+// delegate API, and into no other. The gate names NewT2axObjCDelegate and
+// T2axCallObjC, so copying it into a package whose delegate route produced
+// nothing would turn "the route was not taken" into a build error -- which the
+// mutation harness refuses to credit as a caught mutation, correctly. The
+// element-wise accepted-identity comparison is what must catch that, and it
+// only gets the chance if the package still compiles.
+func writeD2b3DelegateGate(t *testing.T, dir string, res *Result) {
+	t.Helper()
+	if !packageUsesDelegate(res) {
+		return
+	}
+	if err := os.WriteFile(filepath.Join(dir, "zz_d2b3delegate_test.go"), d2b3DelegateGate, 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
 
 // writeD2b2BlockGate copies the gate into a generated package that has the
 // block API, and into no other. The gate names BlockIntInt and CallObjCBlock,
@@ -591,6 +618,7 @@ func TestGenerateFixture(t *testing.T) {
 		"T1cxUnitOfT1cxBoxOfT1cxElem",
 		"T1cxUnitOfT1cxElem",
 		"T2axCall",
+		"T2axCallObjC",
 		"T2axGoneCount",
 		"T2axMakeBoxed",
 		"T2axMakeCustom",
@@ -947,6 +975,17 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture..t2axCall:=any swiftfixture.T2axValue#false->Swift.Int",
 		"swiftfixture..t2axMakeCustom:=Swift.Int#false->any swiftfixture.CustomValueProtocol",
 		"swiftfixture..t2axMakeWitnessThree:=Swift.Int#false->any swiftfixture.SwiftwitnessxThree",
+		// D2b-3. `any T2axObjC` is not the forty-byte opaque container
+		// the other existentials travel as the address of: an @objc
+		// protocol emits no descriptor and carries no witness table, so
+		// the value is ONE word holding an object reference. It stood
+		// among the refusals until the delegate route realized that
+		// object from Go -- objc_allocateClassPair, class_addMethod, one
+		// purego callback per requirement -- so the refusal is satisfied
+		// rather than dropped. It is the only identity this slice gains,
+		// and the @objc shapes the route still declines are pinned in
+		// TestT2aRefusals.
+		"swiftfixture..t2axCallObjC:=any swiftfixture.T2axObjC#false->Swift.Int",
 		// T2b's provenance trio: three signatures identical apart from
 		// their names, whose underlying types differ in name, size,
 		// residency and triviality. Nothing but the descriptor tells
@@ -1150,7 +1189,15 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		{"t2axCallAssoc", "has associated type Element"},
 		{"t2axCallRefined", "refines swiftfixture.T2axValue"},
 		{"t2axCallMarker", "emits no descriptor $s12swiftfixture10T2axMarkerMp"},
-		{"t2axCallObjC", "is @objc; its existential is an Objective-C object reference"},
+		// t2axCallObjC stood here as {"t2axCallObjC", "is @objc; its
+		// existential is an Objective-C object reference"} until D2b-3
+		// realized the object from Go. It is bound now, so that
+		// refusal is satisfied rather than dropped; it appears in the
+		// accepted-identity list above and in the ledger, and the
+		// @objc shapes the delegate route still declines -- a
+		// requirement that takes arguments, and one that is not a
+		// method -- are pinned in TestT2aRefusals. See "## Changed
+		// expectations" in the D2b-3 record.
 		{"t2axCallForeign", "is declared in module Swift, whose protocol declarations this interface does not print"},
 		// incrementScalarInout stood here as {"incrementScalarInout",
 		// "inout parameter"} until B4 measured the caller's storage.

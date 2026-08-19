@@ -279,6 +279,19 @@ func instantiate(cls uintptr, name string) (uintptr, error) {
 	return cls, nil
 }
 
+// DelegatesLive is the number of realized instances that still hold their one
+// reference: the delegates Realize returned and Close has not been called on.
+//
+// It exists because the ownership contract is otherwise unobservable. A Close
+// that never releases returns every correct answer, and the object it leaked is
+// not pinned Go memory, so nothing panics and nothing else reports it. This is a
+// number that moves.
+func DelegatesLive() int {
+	realizedMu.Lock()
+	defer realizedMu.Unlock()
+	return len(instances)
+}
+
 // Pointer is the instance address, which is what an argument of @objc protocol
 // type travels as.
 func (d *Delegate) Pointer() (uintptr, error) {

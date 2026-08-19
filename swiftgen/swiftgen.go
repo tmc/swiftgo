@@ -2756,7 +2756,7 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	if packageUsesClosure(res) || packageUsesEscaping(res) {
 		b.WriteString("\t\"github.com/tmc/swiftgo/swiftclosure\"\n")
 	}
-	if packageUsesObjC(res) || packageUsesBlock(res) {
+	if packageUsesObjC(res) || packageUsesBlock(res) || packageUsesDelegate(res) {
 		b.WriteString("\t\"github.com/tmc/swiftgo/swiftobjc\"\n")
 	}
 	if packageUsesRuntime(res) {
@@ -2831,6 +2831,7 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	g.emitHandle(&b, pkg, res)
 	g.emitCallbackTypes(&b, pkg, res)
 	g.emitBlockTypes(&b, pkg, res)
+	g.emitDelegateTypes(&b, pkg, res)
 
 	for _, m := range res.Metadata {
 		emitPlan(&b, planVar("Metadata"+m.GoName), m.Plan)
@@ -3843,6 +3844,29 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 		fmt.Fprintf(&b, "\tc, err := lib.New%s(fn)\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\treturn c\n}\n\n", name)
 	}
 
+	for _, s := range delegateShapes(&Result{Bound: bound}) {
+		name := delegateTypeName(s.structName)
+		fmt.Fprintf(&b, "// sample%s realizes an Objective-C delegate on the package\n", name)
+		b.WriteString("// handle for one differential row, whose requirements answer from the\n")
+		b.WriteString("// row's value. Each requirement adds its own printed position, so a\n")
+		b.WriteString("// binding that wired two requirements to one func computes with the\n")
+		b.WriteString("// wrong one. It matches the Swift conformer the differential program\n")
+		b.WriteString("// declares, which adds the same offsets.\n")
+		b.WriteString("//\n")
+		b.WriteString("// It is not closed here: the handle revokes every callback value it\n")
+		b.WriteString("// issued when TestMain closes it, which is the contract under test\n")
+		b.WriteString("// rather than a shortcut around it.\n")
+		fmt.Fprintf(&b, "func sample%s(v int) *%s {\n", name, name)
+		fmt.Fprintf(&b, "\tc, err := lib.New%s(", name)
+		for i := range s.delegate {
+			if i > 0 {
+				b.WriteString(", ")
+			}
+			fmt.Fprintf(&b, "func() int { return v + %d }", i)
+		}
+		b.WriteString(")\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\treturn c\n}\n\n")
+	}
+
 	for _, receiver := range receivers {
 		for _, property := range receiver.Properties {
 			fmt.Fprintf(&b, "func swiftVerify%s%s(", receiver.GoName, property.GoName)
@@ -3874,6 +3898,12 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 	}
 	fmt.Fprintf(&b, "\t\tFlags:  %s,\n", stringSlice(g.SwiftFlags))
 	fmt.Fprintf(&b, "\t\tEnv:    %s,\n", stringSlice(g.SwiftEnv))
+	// A value of @objc protocol type has no Swift literal: the row's Swift
+	// side needs a conforming TYPE, and no expression declares one. The
+	// program declares it ahead of the expectations.
+	if pre := delegateConformers(&Result{Bound: bound}); pre != "" {
+		fmt.Fprintf(&b, "\t\tPreamble: %q,\n", pre)
+	}
 	b.WriteString("\t}, []swiftgen.Case{\n")
 	for _, bind := range bound {
 		rows := sampleRows
@@ -4240,6 +4270,19 @@ func receiverSampleGo(typ string, row, i int) string {
 func sampleArgs(bind Binding, row int) (swift, goCall string) {
 	var sw, gc []string
 	for i, s := range bind.ParamShapes {
+		if s.kind == shapeObjCDelegate {
+			// The Swift side builds the conformer the preamble
+			// declared; the Go side realizes a class whose method
+			// answers the same number. The two conformers are
+			// DIFFERENT implementations of one protocol -- Swift's
+			// compiled class and Go's runtime-realized one -- so
+			// the row compares the boundary's treatment of them
+			// rather than two spellings of a literal.
+			n := sampleInt(row, i)
+			sw = append(sw, delegateConformerName(s)+"("+strconv.Itoa(n)+")")
+			gc = append(gc, "sample"+delegateTypeName(s.structName)+"("+strconv.Itoa(n)+")")
+			continue
+		}
 		if s.kind == shapeExistential {
 			// A container is not a literal: it is obtained by calling
 			// something that returns one. Rotating through the

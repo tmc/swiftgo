@@ -159,14 +159,30 @@ public func call(_ v: any mp.R) -> Swift.Int`,
 			decl: "call",
 			want: "protocol mp.R refines mp.P; a refined protocol's own constraints are not read here",
 		},
+		// "an @objc protocol" stood here as a flat refusal until D2b-3
+		// realized an Objective-C class from Go and measured that Swift
+		// accepts one as `any P`. It is bound now, so that refusal is
+		// satisfied rather than dropped; the admission is asserted in
+		// TestD2b3ObjCProtocolIsADelegate below, and the @objc shapes
+		// the delegate route still declines are the two cases here,
+		// which replace it one for one rather than removing a case.
 		{
-			name: "an @objc protocol",
+			name: "an @objc requirement that takes arguments",
 			src: `@objc public protocol O {
-  func code() -> Swift.Int
+  func code(with x: Swift.Int) -> Swift.Int
 }
 public func call(_ v: any mp.O) -> Swift.Int`,
 			decl: "call",
-			want: "protocol mp.O is @objc; its existential is an Objective-C object reference rather than an opaque container",
+			want: "protocol mp.O is @objc and its requirement code takes arguments; only a nullary requirement's constructor is generated here",
+		},
+		{
+			name: "an @objc requirement that is not a method",
+			src: `@objc public protocol O {
+  var code: Swift.Int { get }
+}
+public func call(_ v: any mp.O) -> Swift.Int`,
+			decl: "call",
+			want: "protocol mp.O is @objc and its requirement code is not a method",
 		},
 		{
 			name: "a protocol of another module",
@@ -253,5 +269,65 @@ public func call(_ v: any Swift.P) -> Swift.Int
 	const want = "only a protocol of a named module is encodable"
 	if !strings.Contains(why, want) {
 		t.Errorf("refusal %q does not contain %q", why, want)
+	}
+}
+
+// TestD2b3ObjCProtocolIsADelegate is the admission D2b-3 adds, and the
+// positive control the two @objc refusals above need: an @objc protocol whose
+// requirements the delegate route measured is bound, so a row refused beside it
+// is refused for its own reason rather than because the route declines every
+// @objc protocol.
+//
+// What it pins is the LOWERING, not the fact of admission. An @objc protocol
+// emits no descriptor and its existential carries no witness table, so the
+// value is one word holding an object reference -- not the forty-byte container
+// every other existential travels as the address of. Binding it through the
+// container path would resolve metadata that does not exist.
+func TestD2b3ObjCProtocolIsADelegate(t *testing.T) {
+	src := mpExistential + `@objc public protocol O {
+  func code() -> Swift.Int
+}
+public func call(_ v: any mp.O) -> Swift.Int
+`
+	res, why := generateT2a(t, "mp", src, "call", true)
+	if why != "" {
+		t.Fatalf("call is refused %q", why)
+	}
+	var bound *Binding
+	for i := range res.Bound {
+		if res.Bound[i].SwiftName == "call" {
+			bound = &res.Bound[i]
+		}
+	}
+	if bound == nil {
+		t.Fatal("call is neither bound nor refused")
+	}
+	s := bound.ParamShapes[0]
+	if s.kind != shapeObjCDelegate {
+		t.Fatalf("parameter 0 has shape kind %v, want shapeObjCDelegate", s.kind)
+	}
+	// One word, the object. Two would displace the next argument, and the
+	// address of a container would be an address of nothing.
+	if s.words != 1 || s.width != 8 {
+		t.Errorf("the parameter is %d words of %d bytes, want 1 of 8", s.words, s.width)
+	}
+	// The Objective-C protocol name is what objc_getProtocol answers to. A
+	// protocol's name carries a trailing underscore a class's does not, so
+	// the class spelling is one character away and resolves to nothing.
+	if got, want := s.existMangled, "_TtP2mp1O_"; got != want {
+		t.Errorf("objc protocol name = %q, want %q", got, want)
+	}
+	if len(s.delegate) != 1 {
+		t.Fatalf("delegate requirements = %v, want one", s.delegate)
+	}
+	if got, want := s.delegate[0].selector, "code"; got != want {
+		t.Errorf("selector = %q, want %q", got, want)
+	}
+	// A delegate is realized by Go, so unlike a container it needs no
+	// producer in the module. That is the whole difference the route makes:
+	// "any P" was refused for having nowhere to come from, and now it has
+	// somewhere.
+	if bound.Producers != nil {
+		t.Errorf("producers = %v, want none; a delegate is built by Go", bound.Producers)
 	}
 }
