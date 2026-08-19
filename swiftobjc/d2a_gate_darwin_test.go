@@ -36,6 +36,7 @@ import (
 var (
 	fixtureDir string
 	libPath    string
+	fixtureErr error
 )
 
 func TestMain(m *testing.M) {
@@ -45,8 +46,15 @@ func TestMain(m *testing.M) {
 	// rewrote fixture.swift would key differently and get its own build.
 	dir, err := fixture.Build()
 	if err != nil {
-		// No toolchain: leave libPath empty and let each gate skip and
-		// say so. The teeth runner refuses to credit a skip.
+		// Leave libPath empty and let each gate skip and say so. The
+		// teeth runner refuses to credit a skip.
+		//
+		// Keep the error: a missing toolchain is only one of the ways
+		// this fails, and it is not the interesting one. On a host whose
+		// compiler rejects a flag this build passes, swiftc is installed
+		// and the build still fails, and a skip that blamed the toolchain
+		// sent a reader looking for the wrong thing.
+		fixtureErr = err
 		fmt.Fprintf(os.Stderr, "fixture unavailable: %v\n", err)
 	} else {
 		fixtureDir = dir
@@ -73,7 +81,7 @@ var pingPlan = Plan{
 func loadFixture(t *testing.T) uintptr {
 	t.Helper()
 	if libPath == "" {
-		t.Skip("swiftc not installed")
+		t.Skipf("fixture unavailable: %v", fixtureErr)
 	}
 	h, err := dl.Dlopen(libPath, dl.RTLD_NOW|dl.RTLD_GLOBAL)
 	if err != nil {
@@ -284,7 +292,7 @@ func TestD2aSwiftEntryUnderMessagePlacementFaults(t *testing.T) {
 		return
 	}
 	if libPath == "" {
-		t.Skip("swiftc not installed")
+		t.Skipf("fixture unavailable: %v", fixtureErr)
 	}
 
 	cmd := exec.Command(os.Args[0], "-test.run", "^"+t.Name()+"$", "-test.v")
