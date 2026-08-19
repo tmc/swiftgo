@@ -14,12 +14,6 @@ import (
 	"github.com/tmc/swiftgo/swiftcall"
 )
 
-// maxArgs is the number of explicit arguments a plan may carry. The receiver
-// takes x0 and the selector takes x1, so six integer registers are left. An
-// argument past them belongs on the stack, and a stack placement this package
-// has not measured is refused rather than guessed at.
-const maxArgs = 6
-
 var (
 	runtimeOnce sync.Once
 	runtimeErr  error
