@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/tmc/swiftgo/internal/treecopy"
 )
 
 // TestG1mMutationTeeth breaks one production of the encoder at a time and
@@ -105,12 +107,10 @@ func TestG1mMutationTeeth(t *testing.T) {
 func copyTree(t *testing.T, root string) string {
 	t.Helper()
 	dir := t.TempDir()
-	cmd := exec.Command("cp", "-R", root+"/.", dir)
-	if out, err := cmd.CombinedOutput(); err != nil {
-		t.Fatalf("cp: %v\n%s", err, out)
+	res, err := treecopy.Copy(root, dir)
+	if err != nil {
+		t.Fatalf("copy tree: %v", err)
 	}
-	if err := os.RemoveAll(filepath.Join(dir, ".git")); err != nil {
-		t.Fatal(err)
-	}
+	t.Logf("copied %s: pruned %v, vanished %v", root, res.Pruned, res.Vanished)
 	return dir
 }

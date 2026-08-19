@@ -9,7 +9,52 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+
+	"github.com/tmc/swiftgo/internal/treecopy"
 )
+
+// TestCopyWorkTreePrunesVolatileDirs is the tooth for what copyWorkTree copies,
+// and it is deliberately a top-level test rather than a case inside
+// TestB3cMutationTeeth: that test skips without swiftc and under -short, and
+// neither has anything to do with whether a directory copier walks into a
+// region that live writers churn.
+//
+// The mutation it exists for is reverting copyWorkTree to
+// exec.Command("cp", "-R", root+"/.", dir). cp has no exclusion vocabulary, so
+// under that revert swiftgen/testdata survives the copy and this reddens.
+func TestCopyWorkTreePrunesVolatileDirs(t *testing.T) {
+	root := t.TempDir()
+	for _, f := range []string{
+		"go.mod",
+		"swiftarray/swiftarray.go",
+		"swiftgen/testdata/gen1/f.go",
+		".git/HEAD",
+		"scratch/x",
+	} {
+		p := filepath.Join(root, filepath.FromSlash(f))
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte("x\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	dir := copyWorkTree(t, root)
+
+	// Control first, so a copier that copies nothing at all fails here
+	// naming a broken copy rather than passing the prune assertions below.
+	if _, err := os.Stat(filepath.Join(dir, "swiftarray", "swiftarray.go")); err != nil {
+		t.Fatalf("control: the copy is missing the source under test, so it "+
+			"cannot say anything about pruning: %v", err)
+	}
+	for _, gone := range []string{"swiftgen/testdata", ".git", "scratch"} {
+		if _, err := os.Stat(filepath.Join(dir, filepath.FromSlash(gone))); err == nil {
+			t.Errorf("%s survived copyWorkTree; the mutation teeth are again a "+
+				"reader inside a region concurrent writers churn", gone)
+		}
+	}
+}
 
 // TestB3cMutationTeeth breaks one measured Array fact at a time and requires a
 // named gate to go red by disagreeing, not by failing to build.
@@ -219,11 +264,13 @@ func namesFailingGate(out string, gates []string) bool {
 func copyWorkTree(t *testing.T, root string) string {
 	t.Helper()
 	dir := t.TempDir()
-	if out, err := exec.Command("cp", "-R", root+"/.", dir).CombinedOutput(); err != nil {
-		t.Fatalf("cp: %v\n%s", err, out)
+	res, err := treecopy.Copy(root, dir)
+	if err != nil {
+		t.Fatalf("copy work tree: %v", err)
 	}
-	if err := os.RemoveAll(filepath.Join(dir, ".git")); err != nil {
-		t.Fatal(err)
-	}
+	// Logged rather than dropped: a prune list that quietly grew is how a
+	// copy stops containing the thing under test while its gate stays
+	// green.
+	t.Logf("copied %s: pruned %v, vanished %v", root, res.Pruned, res.Vanished)
 	return dir
 }
