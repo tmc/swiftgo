@@ -42,7 +42,31 @@ const Module = "swiftfixture"
 // tests compare against. A skip is not evidence, so a caller that has already
 // decided the toolchain must be present should treat the error as fatal.
 func Build(extra ...string) (dir string, err error) {
-	key := strings.Join(extra, " ")
+	src, err := Source()
+	if err != nil {
+		return "", err
+	}
+	return BuildAs(Module, src, extra...)
+}
+
+// BuildAs compiles src under the given module name, or reuses a cached build of
+// the same source, module and compiler, and returns the directory holding
+// lib<module>.dylib, <module>.swiftmodule and <module>.swiftinterface.
+//
+// Two callers need to vary what Build fixes, and they vary opposite parameters,
+// which is why this takes both rather than either:
+//
+//   - A module rename requires the SAME source under a DIFFERENT name. Every
+//     mangled symbol embeds the module, so a rename changes every symbol while
+//     changing no declaration; eligibility and lowering must not move.
+//   - Two images exporting one symbol name require the SAME module name and
+//     DIFFERENT sources. Only a differing body can say which of the two a
+//     resolution reached: two builds of one source agree on every value, so
+//     they can show that addresses differ and nothing more.
+//
+// Neither caller's artifact serves the other. What they share is this function.
+func BuildAs(module, src string, extra ...string) (dir string, err error) {
+	key := module + "\x00" + src + "\x00" + strings.Join(extra, " ")
 	cacheMu.Lock()
 	e, ok := cache[key]
 	if !ok {
@@ -50,7 +74,7 @@ func Build(extra ...string) (dir string, err error) {
 		cache[key] = e
 	}
 	cacheMu.Unlock()
-	e.once.Do(func() { e.dir, e.err = build(extra) })
+	e.once.Do(func() { e.dir, e.err = build(module, src, extra) })
 	return e.dir, e.err
 }
 
@@ -75,13 +99,9 @@ func Source() (string, error) {
 	return filepath.Join(filepath.Dir(self), "fixture.swift"), nil
 }
 
-func build(extra []string) (string, error) {
+func build(module, src string, extra []string) (string, error) {
 	if _, err := exec.LookPath("swiftc"); err != nil {
 		return "", fmt.Errorf("fixture: swiftc not installed: %w", err)
-	}
-	src, err := Source()
-	if err != nil {
-		return "", err
 	}
 	data, err := os.ReadFile(src)
 	if err != nil {
@@ -92,9 +112,15 @@ func build(extra []string) (string, error) {
 		return "", fmt.Errorf("fixture: swiftc --version: %w", err)
 	}
 
+	// The module name is keyed, not just the bytes. One source under two
+	// module names produces two different sets of mangled symbols, so a key
+	// that read only the content would hand the second caller the first
+	// caller's dylib and every symbol in it would be spelled wrong.
 	sum := sha256.New()
 	sum.Write(data)
 	sum.Write(version)
+	sum.Write([]byte(module))
+	sum.Write([]byte{0})
 	for _, f := range extra {
 		sum.Write([]byte(f))
 		sum.Write([]byte{0})
@@ -102,7 +128,7 @@ func build(extra []string) (string, error) {
 	key := hex.EncodeToString(sum.Sum(nil))[:24]
 
 	final := filepath.Join(os.TempDir(), "swiftgo-fixture-"+key)
-	lib := filepath.Join(final, "lib"+Module+".dylib")
+	lib := filepath.Join(final, "lib"+module+".dylib")
 	if _, err := os.Stat(lib); err == nil {
 		return final, nil
 	}
@@ -134,11 +160,11 @@ func build(extra []string) (string, error) {
 	args := []string{
 		"-emit-library", "-emit-module", "-enable-library-evolution",
 		"-language-mode", "5",
-		"-module-name", Module,
-		"-emit-module-path", filepath.Join(tmp, Module+".swiftmodule"),
+		"-module-name", module,
+		"-emit-module-path", filepath.Join(tmp, module+".swiftmodule"),
 		"-emit-module-interface",
-		"-emit-module-interface-path", filepath.Join(tmp, Module+".swiftinterface"),
-		"-o", filepath.Join(tmp, "lib"+Module+".dylib"),
+		"-emit-module-interface-path", filepath.Join(tmp, module+".swiftinterface"),
+		"-o", filepath.Join(tmp, "lib"+module+".dylib"),
 	}
 	args = append(args, extra...)
 	cmd := exec.Command("swiftc", append(args, src)...)

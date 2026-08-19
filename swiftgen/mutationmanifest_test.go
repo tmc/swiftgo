@@ -199,6 +199,14 @@ var mutationManifest = []manifestEntry{
 	{name: "registry generation not checked", test: "TestC2cGenerationMutationTeeth", gate: "TestReissuedSlotAfterAnInterveningLendIsNotConfused", nullControl: "TestC2cGenerationMutationTeeth",
 		anchor: "\t\tif s.gen == gen {\n\t\t\tfn, owner = s.fn, s.current\n\t\t}"},
 
+	// TestG2SymbolScopeMutationTeeth (g2s_teeth_darwin_test.go). The symbols
+	// half of :194, which needed two images exporting one name before it
+	// could have teeth at all.
+	{name: "a handle's symbol resolved through the global namespace", test: "TestG2SymbolScopeMutationTeeth", gate: "TestG2TwoImagesResolveIndependently", nullControl: "runTreeMutationTeeth",
+		anchor: "\taddr, err := dl.Dlsym(im.handle, name)"},
+	{name: "the image opened without publishing its symbols globally", test: "TestG2SymbolScopeMutationTeeth", gate: "TestG2GlobalResolutionIsFirstLoaded", nullControl: "runTreeMutationTeeth",
+		anchor: "\th, err := dl.Dlopen(path, dl.RTLD_NOW|dl.RTLD_GLOBAL)"},
+
 	// TestG2hHandleMutationTeeth (g2h_teeth_darwin_test.go)
 	{name: "init-time image loading restored", test: "TestG2hHandleMutationTeeth", gate: "TestImportOpensNothing", nullControl: "runGateTeeth",
 		anchor: "func init() { _, _ = swiftcall.Open(libraryPath) }"},
