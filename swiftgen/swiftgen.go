@@ -1296,7 +1296,7 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 		}
 		return g.bindAsync(d)
 	}
-	if d.Verdict != swiftinterface.VerdictDirect {
+	if d.Verdict != swiftinterface.VerdictDirect && !objcBlockOwned(d) {
 		return Binding{}, verdictReason(d)
 	}
 	// A verdict of direct is about the declaration's shape, not about where
@@ -2721,7 +2721,7 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	if packageUsesAsync(res) {
 		b.WriteString("\t\"context\"\n")
 	}
-	if packageUsesEscaping(res) {
+	if packageUsesCallbackValue(res) {
 		b.WriteString("\t\"errors\"\n")
 	}
 	b.WriteString("\t\"fmt\"\n")
@@ -2739,7 +2739,7 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	if packageUsesClosure(res) || packageUsesEscaping(res) {
 		b.WriteString("\t\"github.com/tmc/swiftgo/swiftclosure\"\n")
 	}
-	if packageUsesObjC(res) {
+	if packageUsesObjC(res) || packageUsesBlock(res) {
 		b.WriteString("\t\"github.com/tmc/swiftgo/swiftobjc\"\n")
 	}
 	if packageUsesRuntime(res) {
@@ -2813,6 +2813,7 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 
 	g.emitHandle(&b, pkg, res)
 	g.emitCallbackTypes(&b, pkg, res)
+	g.emitBlockTypes(&b, pkg, res)
 
 	for _, m := range res.Metadata {
 		emitPlan(&b, planVar("Metadata"+m.GoName), m.Plan)
@@ -2984,10 +2985,10 @@ func (g *Generator) emitHandle(b *bytes.Buffer, pkg string, res *Result) {
 		fmt.Fprintf(b, "\t%s swiftruntime.Protocol\n", protocolVar(w.GoName))
 	}
 	b.WriteString("\tgen uint64\n")
-	if packageUsesEscaping(res) {
-		b.WriteString("\t// callbacks are the escaping callbacks this handle issued. An\n")
-		b.WriteString("\t// escaping callback outlives the call it was passed to, so Close\n")
-		b.WriteString("\t// has to revoke it: nothing else will.\n")
+	if packageUsesCallbackValue(res) {
+		b.WriteString("\t// callbacks are the callback values this handle issued: escaping\n")
+		b.WriteString("\t// Swift closures and Objective-C blocks. Each outlives the call it\n")
+		b.WriteString("\t// was passed to, so Close has to revoke it: nothing else will.\n")
 		b.WriteString("\tcallbacks []callback\n")
 	}
 	for _, s := range symbols {
@@ -3143,7 +3144,7 @@ func (g *Generator) emitHandle(b *bytes.Buffer, pkg string, res *Result) {
 	b.WriteString("// resolved out of it may still be held.\n")
 	b.WriteString("func (lib *Handle) Close() error {\n")
 	b.WriteString("\tif lib == nil || lib.gen == 0 {\n\t\treturn nil\n\t}\n")
-	if packageUsesEscaping(res) {
+	if packageUsesCallbackValue(res) {
 		b.WriteString("\t// Revoke before the generation drops. Each callback gives up\n")
 		b.WriteString("\t// this package's reference to its context; a callee that still\n")
 		b.WriteString("\t// holds one keeps the context alive, and an invocation through\n")
@@ -3815,6 +3816,16 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 		fmt.Fprintf(&b, "\tc, err := lib.New%s(fn)\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\treturn c\n}\n\n", name)
 	}
 
+	for _, s := range blockShapes(&Result{Bound: bound}) {
+		name := blockTypeName(s)
+		fmt.Fprintf(&b, "// sample%s issues an Objective-C block on the package handle for\n", name)
+		b.WriteString("// one differential row. It is not closed here: the handle revokes every\n")
+		b.WriteString("// callback value it issued when TestMain closes it, which is the\n")
+		b.WriteString("// contract under test rather than a shortcut around it.\n")
+		fmt.Fprintf(&b, "func sample%s(fn %s) *%s {\n", name, s.callbackFunc, name)
+		fmt.Fprintf(&b, "\tc, err := lib.New%s(fn)\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\treturn c\n}\n\n", name)
+	}
+
 	for _, receiver := range receivers {
 		for _, property := range receiver.Properties {
 			fmt.Fprintf(&b, "func swiftVerify%s%s(", receiver.GoName, property.GoName)
@@ -4427,6 +4438,16 @@ func sampleShape(s shape, row, i int) (swift, goLit string) {
 		}
 		return fmt.Sprintf("{ x in x &* %d &+ %d }", m, a),
 			fmt.Sprintf("sample%s(func(x int) int { return x*%d + %d })", callbackTypeName(s), m, a)
+	case shapeBlock:
+		// Swift writes a block argument as an ordinary closure literal
+		// and converts it at the call site, so the Swift side of the
+		// row is spelled exactly as the closure tiers are; what differs
+		// is the object the Go side builds. The body varies by row and
+		// by position, so a binding that passed the wrong block, or the
+		// same block twice, computes with the wrong one.
+		m, a := 3+row, 7+i
+		return fmt.Sprintf("{ x in x &* %d &+ %d }", m, a),
+			fmt.Sprintf("sample%s(func(x int) int { return x*%d + %d })", blockTypeName(s), m, a)
 	case shapeString:
 		v := sampleString(row, i)
 		// The same bytes on both sides: Swift source is UTF-8, so the

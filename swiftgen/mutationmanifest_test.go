@@ -677,6 +677,31 @@ var mutationManifest = []manifestEntry{
 		anchor: "Class:    class,"},
 	{name: "the objc selector route not taken before the receiver route", test: "TestD2bObjCSelectorDerivationTeeth", gate: "TestGenerateFixture", nullControl: "runTreeMutationTeeth",
 		anchor: "\t\tif false && objcSelectorOwned(d) {"},
+
+	// TestD2b2BlockLifetimeTeeth (objcblock_teeth_darwin_test.go)
+	// Each of these leaves callObjCBlock returning the right number: the
+	// invoke slot is entered directly, so the isa, the flags, the
+	// descriptor and the ownership are invisible to the value. What
+	// catches them is the runtime's own reference count and helper call
+	// counts, read by swiftobjc's gates.
+	{name: "the global block class used as the isa", test: "TestD2b2BlockLifetimeTeeth", gate: "TestLentBlockIsTheHeapShape", nullControl: "runTreeMutationTeeth",
+		anchor: "{\"_NSConcreteGlobalBlock\", &nsConcreteMallocBlock},"},
+	{name: "the literal declared global instead of heap-resident", test: "TestD2b2BlockLifetimeTeeth", gate: "TestBlockCopyIsARetainInPlace", nullControl: "runTreeMutationTeeth",
+		anchor: "l.flags = blockIsGlobal | blockHasCopyDispose | blockHasSignature"},
+	{name: "BLOCK_NEEDS_FREE omitted from the literal", test: "TestD2b2BlockLifetimeTeeth", gate: "TestBlockCopyIsARetainInPlace", nullControl: "runTreeMutationTeeth",
+		anchor: "l.flags = blockHasCopyDispose | blockHasSignature | blockRefCountStep"},
+	{name: "the copy and dispose helpers not declared", test: "TestD2b2BlockLifetimeTeeth", gate: "TestLendAndCloseBalance", nullControl: "runTreeMutationTeeth",
+		anchor: "l.flags = blockNeedsFree | blockHasSignature | blockRefCountStep"},
+	{name: "the block's own release omitted from Close", test: "TestD2b2BlockLifetimeTeeth", gate: "TestLendAndCloseBalance", nullControl: "runTreeMutationTeeth",
+		anchor: "_ = ptr"},
+	{name: "the capture word not written into the literal", test: "TestD2b2BlockLifetimeTeeth", gate: "TestLentBlockInvokeCarriesItsCapture", nullControl: "runTreeMutationTeeth",
+		anchor: "l.capture = 0"},
+
+	// TestD2b2BlockLoweringTeeth (objcblock_teeth_darwin_test.go)
+	{name: "the block planned as a two-word closure value", test: "TestD2b2BlockLoweringTeeth", gate: "TestGenerateFixture", nullControl: "runTreeMutationTeeth",
+		anchor: "kind: shapeBlock, width: 8, align: 8, words: 2,"},
+	{name: "the objc block route not taken for a callback-block declaration", test: "TestD2b2BlockLoweringTeeth", gate: "TestGenerateFixture", nullControl: "runTreeMutationTeeth",
+		anchor: "if _, ok := blockShape(p.Type); ok && false {"},
 }
 
 // untaggedTeethAllowlist names the untagged tests that reach the child

@@ -189,12 +189,12 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 		b.WriteString("\t}\n")
 	}
 
-	// An escaping callback is a value this handle owns, like a resilient
-	// struct: it must not be closed, and it must not belong to another
-	// handle. The check is before anything is built, because a refused
-	// call must build nothing.
+	// An escaping callback and an Objective-C block are values this handle
+	// owns, like a resilient struct: neither must be closed, and neither
+	// must belong to another handle. The check is before anything is built,
+	// because a refused call must build nothing.
 	for i, s := range bind.ParamShapes {
-		if s.kind != shapeEscaping {
+		if s.kind != shapeEscaping && s.kind != shapeBlock {
 			continue
 		}
 		fmt.Fprintf(b, "\tif err := %s.use(lib); err != nil {\n", names[i])
@@ -536,18 +536,26 @@ func callbackTypeName(s shape) string { return strings.TrimPrefix(s.goType, "*")
 // [ErrCallbackRevoked].
 func (g *Generator) emitCallbackTypes(b *bytes.Buffer, pkg string, res *Result) {
 	shapes := escapingShapes(res)
-	if len(shapes) == 0 {
+	if len(shapes) == 0 && !packageUsesBlock(res) {
 		return
 	}
-	b.WriteString("// ErrCallbackRevoked is what an escaping callback reports after it was\n")
-	b.WriteString("// revoked: by its own Close, or by the Close of the handle that issued\n")
-	b.WriteString("// it. A revoked callback is refused, not undefined -- an invocation that\n")
-	b.WriteString("// arrives from Swift afterwards runs no Go func and answers zero.\n")
-	fmt.Fprintf(b, "var ErrCallbackRevoked = fmt.Errorf(%q, swiftclosure.ErrRevoked)\n\n",
-		pkg+": callback invoked after it was revoked: %w")
+	if len(shapes) > 0 {
+		b.WriteString("// ErrCallbackRevoked is what an escaping callback reports after it was\n")
+		b.WriteString("// revoked: by its own Close, or by the Close of the handle that issued\n")
+		b.WriteString("// it. A revoked callback is refused, not undefined -- an invocation that\n")
+		b.WriteString("// arrives from Swift afterwards runs no Go func and answers zero.\n")
+		fmt.Fprintf(b, "var ErrCallbackRevoked = fmt.Errorf(%q, swiftclosure.ErrRevoked)\n\n",
+			pkg+": callback invoked after it was revoked: %w")
+	}
 
-	b.WriteString("// A callback is one issued escaping callback, whatever its Swift type.\n")
-	b.WriteString("// The handle keeps these so that Close revokes what it issued.\n")
+	// One interface for both tiers. An escaping Swift closure and an
+	// Objective-C block are different objects with different runtimes
+	// counting them, and the handle's rule is the same for either: a value
+	// a callee may hold past the call it was given in ends when the handle
+	// that issued it ends.
+	b.WriteString("// A callback is one issued callback value, whatever its Swift type and\n")
+	b.WriteString("// whichever runtime counts it. The handle keeps these so that Close\n")
+	b.WriteString("// revokes what it issued.\n")
 	b.WriteString("type callback interface{ Close() error }\n\n")
 
 	for _, s := range shapes {
@@ -831,6 +839,13 @@ func emitArg(b *bytes.Buffer, name string, pos int, s shape) {
 		// from a value with a lifetime rather than from a loan.
 		fmt.Fprintf(b, "\targs = append(args, swiftcall.Arg{Lo: %s.esc.Function(), Hi: %s.esc.Context(), Kind: swiftcall.KindInt})\n",
 			name, name)
+	case shapeBlock:
+		// ONE integer word, the block object. A block carries its
+		// context inside itself, at offset 32, where its own invoke
+		// slot reads it -- so unlike a thick Swift closure there is no
+		// second word, and passing one would displace the next
+		// argument.
+		fmt.Fprintf(b, "\targs = append(args, swiftcall.Int(%s.blk.Pointer()))\n", name)
 	case shapeString:
 		// Two consecutive integer words, the count-and-flags word first.
 		// The value was built above; here it only takes its registers.

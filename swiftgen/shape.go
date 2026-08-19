@@ -30,6 +30,7 @@ const (
 	shapeArray                        // [T]: one integer word addressing a heap buffer, +0 in and +1 out
 	shapeClosure                      // a nonescaping (Int) -> Int: two integer words, function then context
 	shapeEscaping                     // an @escaping closure: the same two words, over a reference-counted context
+	shapeBlock                        // a @convention(block) closure: one word, a fabricated Objective-C block
 	shapeExistential                  // any P: one integer word addressing a 40-byte container, +0 in and +1 out
 	shapeOpaque                       // some P: an indirect result written into a buffer the underlying type's VWT sizes
 	shapeClassRef                     // a reference to a class instance: one integer word, +1 out
@@ -143,6 +144,18 @@ func scalarShape(typ string) (shape, bool) {
 // generic lowering message, so a caller passing a shape C2c did not measure is
 // told what the escaping path does measure.
 func (g *Generator) paramShapeOf(p swiftinterface.Param) (shape, string) {
+	// The convention is answered before the escape kind, because it is the
+	// more fundamental fact: a block is one pointer to an object whose
+	// lifetime the Objective-C runtime owns, whether or not the callee may
+	// store it, and describing it with the two words a thick Swift closure
+	// travels in would put a context word in a register the callee reads
+	// as the next argument.
+	if s, ok := blockShape(p.Type); ok {
+		return s, ""
+	}
+	if isBlockType(p.Type) {
+		return shape{}, "objc block of an unmeasured shape; D2b-2 measures @convention(block) (Int) -> Int"
+	}
 	if p.Escaping {
 		if s, ok := escapingClosureShape(p.Type); ok {
 			return s, ""
@@ -210,6 +223,52 @@ func escapingClosureShape(typ string) (shape, bool) {
 		kind: shapeEscaping, width: 8, align: 8, words: 2,
 		file: swiftcall.KindInt, goType: goType, swift: swift,
 		callbackFunc: fn,
+	}, true
+}
+
+// isBlockType reports whether a spelling names an Objective-C block. The
+// attribute can only be written on a function type, and it is what the
+// classifier reads to give the declaration its callback-block verdict, so a
+// spelling carrying it is a block whatever else it says.
+func isBlockType(typ string) bool {
+	return strings.Contains(swiftinterface.CanonicalTypeSpelling(typ), "@convention(block)")
+}
+
+// blockShape returns the shape of the one Objective-C block type D2b-2
+// measured: (Int) -> Int, escaping or not.
+//
+// A block is ONE integer word -- the block object -- where a thick Swift
+// closure is two. That is the whole difference at the call boundary, and it is
+// why the convention has to be read before the escape kind: an @escaping block
+// and an @escaping thick closure are spelled almost alike and lower
+// differently.
+//
+// The escape kind does not change the shape and does not change the mangling
+// either; measured, @escaping @convention(block) (Int) -> Int and the same
+// spelling without @escaping both mangle S3iXB_SitF. What escaping would
+// change is the ownership, and the block tier answers that the same way in
+// both cases: the object is reference-counted by the Objective-C runtime, the
+// caller owns one reference and gives it up at Close, and a callee that
+// retained it keeps the object alive past that.
+//
+// The generated Go type is therefore not a func: it is a value the caller
+// creates on a handle, hands to the call, and closes.
+func blockShape(typ string) (shape, bool) {
+	spelling := strings.TrimSpace(swiftinterface.CanonicalTypeSpelling(typ))
+	spelling = strings.TrimSpace(strings.TrimPrefix(spelling, "@escaping "))
+	rest, ok := strings.CutPrefix(spelling, "@convention(block) ")
+	if !ok {
+		return shape{}, false
+	}
+	switch strings.TrimSpace(rest) {
+	case "(Swift.Int) -> Swift.Int", "(Int) -> Int":
+	default:
+		return shape{}, false
+	}
+	return shape{
+		kind: shapeBlock, width: 8, align: 8, words: 1,
+		file: swiftcall.KindInt, goType: "*BlockIntInt",
+		swift: "(Int) -> Int", callbackFunc: "func(int) int",
 	}, true
 }
 

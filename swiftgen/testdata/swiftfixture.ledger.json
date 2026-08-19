@@ -1413,8 +1413,7 @@
     {
       "index": 252,
       "identity": "swiftfixture..callObjCBlock:=@convention(block) (Swift.Int) -\u003e Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "callback-block: function-type parameter; a block must be fabricated with its descriptor"
+      "verdict": "accepted"
     },
     {
       "index": 253,
@@ -3839,7 +3838,6 @@
     "actor-isolated: actor-isolated declaration": 1,
     "async result type \"swiftfixture.F2xPoint?\" is an Optional written into the result buffer; the tag of Optional\u003cT\u003e lives past the payload when the payload has no extra inhabitants and inside it when it does, so the same all-zero bytes read .some for a struct payload and .none for a class one, and neither decode is landed here": 1,
     "async: async signature": 3,
-    "callback-block: function-type parameter; a block must be fabricated with its descriptor": 1,
     "callback-c: function-type parameter; the C convention is the tractable tier and is unmeasured": 1,
     "callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists": 2,
     "closure-return: returns a function; Go cannot invoke it and its lifetime is unstated": 1,

@@ -195,6 +195,7 @@ func generate(t *testing.T) (*Result, string) {
 	}
 	writeCloseOrderGate(t, outDir)
 	writeCallbackGate(t, outDir)
+	writeD2b2BlockGate(t, outDir, res)
 	writeT1cConformanceGate(t, outDir)
 	writeT2aExistentialGate(t, outDir)
 	writeB4Gate(t, outDir)
@@ -220,6 +221,33 @@ var closeOrderGate []byte
 //
 //go:embed testdata/c2ccallback/zz_c2ccallback_test.go
 var c2cCallbackGate []byte
+
+// d2b2BlockGate is the fixture's own gate over the generated Objective-C block
+// API, carried beside the generated files for the reason the close-order gate
+// is: it reads the Objective-C runtime's own reference count on a fabricated
+// block, and the differential is blind to it -- callObjCBlock returns b(x)
+// whatever the block's isa, flags or ownership are, because the invoke slot is
+// entered directly.
+//
+//go:embed testdata/d2b2block/zz_d2b2block_test.go
+var d2b2BlockGate []byte
+
+// writeD2b2BlockGate copies the gate into a generated package that has the
+// block API, and into no other. The gate names BlockIntInt and CallObjCBlock,
+// so copying it into a package whose block route produced nothing would turn
+// "the route was not taken" into a build error -- and the mutation harness
+// refuses to credit a build error as a caught mutation, correctly. The
+// element-wise accepted-identity comparison is what must catch that, and it
+// only gets the chance if the package still compiles.
+func writeD2b2BlockGate(t *testing.T, dir string, res *Result) {
+	t.Helper()
+	if !packageUsesBlock(res) {
+		return
+	}
+	if err := os.WriteFile(filepath.Join(dir, "zz_d2b2block_test.go"), d2b2BlockGate, 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
 
 // t1cConformanceGate is the fixture's own gate over the generated conformance
 // machinery, carried beside the generated files for the reason the close-order
@@ -451,6 +479,11 @@ func TestGenerateFixture(t *testing.T) {
 		"C2cxInstall",
 		"C2cxInstallNullary",
 		"CallExistential",
+		// D2b-2 fabricates the Objective-C block callObjCBlock takes, so
+		// the declaration the classifier refused with "a block must be
+		// fabricated with its descriptor" is bound. See "## Changed
+		// expectations" in the D2b-2 record.
+		"CallObjCBlock",
 		"DictionaryLookup",
 		// e1xMovedFree is a top-level function @_originallyDefinedIn
 		// moves to E1xMoved. It is bound from the module the parser
@@ -821,6 +854,14 @@ func TestGenerateFixture(t *testing.T) {
 		// written; the opaque type descriptor is what admits it, and
 		// its underlying type is not in its signature.
 		"swiftfixture.ObjCBox.objcPing:=Swift.Int#false->Swift.Int",
+		// D2b-2. The identity keeps the interface's own spelling of the
+		// parameter, which is where @convention(block) lives: the
+		// attribute is not a parameter modifier the parser strips, it
+		// is part of the type, and it is what makes this one word
+		// rather than the two a thick Swift closure travels in.
+		// @escaping is absent because it IS a modifier and is stripped,
+		// the same way it is for the C2c escaping-closure identities.
+		"swiftfixture..callObjCBlock:=@convention(block) (Swift.Int) -> Swift.Int#false:=Swift.Int#false->Swift.Int",
 		"swiftfixture..makeOpaqueValue:=Swift.Int#false->some swiftfixture.CustomValueProtocol",
 		"swiftfixture..b2xPairSum:=swiftfixture.AccF2#false->Swift.Int",
 		"swiftfixture..b2xMakeQuad:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->swiftfixture.AccF4",
@@ -1155,7 +1196,15 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// the refusal is satisfied rather than dropped and objcPing
 		// appears in the accepted-identity list above. See "## Changed
 		// expectations" in the D2b-1 record.
-		{"callObjCBlock", "a block must be fabricated"},
+		// callObjCBlock stood here as {"callObjCBlock", "a block must be
+		// fabricated"} until D2b-2 fabricated one. The classifier's
+		// reason -- "a block must be fabricated with its descriptor" --
+		// was a statement about what this generator could not do, and
+		// it now describes what it does: swiftobjc writes the literal,
+		// the descriptor and both helpers, and the block travels as one
+		// word. The refusal is satisfied rather than dropped, and
+		// callObjCBlock appears in the accepted-identity list above.
+		// See "## Changed expectations" in the D2b-2 record.
 		{"readKeyPath", "key path parameter"},
 		// swiftclosurexEscapingNative stood here as
 		// {"swiftclosurexEscapingNative", "function-type parameter"}
@@ -1316,7 +1365,7 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 	wantReceiverReasons := map[string]int{
 		// 19 until D2b-1 appended D2bxObjCBox to the fixture; a class
 		// contributes a deinit whether or not one is written.
-		"deinitializer is not callable from Go": 20,
+		"deinitializer is not callable from Go":           20,
 		"frozen receiver":                                 5,
 		"generic receiver parent":                         6,
 		"non-final class property dispatch is unmeasured": 3,
@@ -1337,7 +1386,7 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// own metatype-self verdict — which the string used to
 		// overwrite for a protocol requirement — now reaches the
 		// ledger. See "## Changed expectations" in the D1 record.
-		"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol":              27,
+		"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 27,
 		// 6 until D2b-1. D2bxObjCBox.d2bxAdd would have been a seventh,
 		// and ObjCBox.objcPing was one of the six; both take the
 		// Objective-C selector route now, so the count falls by one

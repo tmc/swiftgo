@@ -188,6 +188,7 @@ const (
 	runtimeArray   = "github.com/tmc/swiftgo/swiftarray"
 	runtimeHashed  = "github.com/tmc/swiftgo/swifthashed"
 	runtimeString  = "github.com/tmc/swiftgo/swiftstring"
+	runtimeObjC    = "github.com/tmc/swiftgo/swiftobjc"
 )
 
 // resultRoutes is the route manifest for one generation, sorted by capability
@@ -233,6 +234,14 @@ func resultRoutes(res *Result) []Route {
 	}
 	if packageUsesString(res) {
 		routes = append(routes, Route{Capability: "string", Runtime: runtimeString})
+	}
+	// The Objective-C adjunct, both halves. A generated package that sends a
+	// message or fabricates a block links swiftobjc, and a manifest that
+	// records what a regeneration needs has to say so. D2b-1 added the
+	// selector route without adding this; D2b-2 records both, because the
+	// import is the same one and splitting it would suggest two runtimes.
+	if packageUsesObjC(res) || packageUsesBlock(res) {
+		routes = append(routes, Route{Capability: "objc", Runtime: runtimeObjC})
 	}
 	sort.Slice(routes, func(i, j int) bool { return routes[i].Capability < routes[j].Capability })
 	return routes
