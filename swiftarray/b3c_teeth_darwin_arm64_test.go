@@ -185,9 +185,27 @@ func TestB3cMutationTeeth(t *testing.T) {
 			// Null control: the gate must already pass in this copy.
 			// Everything below reads a non-zero exit as evidence, and
 			// that reading is only valid if zero was reachable.
-			if ok, out := runGate(t, dir, filter); !ok {
+			//
+			// Exit zero is not enough. A child in which every selected
+			// test SKIPS also exits zero, so a control that only reads
+			// the exit code is satisfied by a run that measured
+			// nothing -- and then the mutated run's non-zero exit gets
+			// credited as a caught mutation. The control therefore
+			// requires a "--- PASS" line for a named gate.
+			ok, out := runGate(t, dir, filter)
+			if !ok {
 				t.Fatalf("null control RED: %s does not pass in an unmutated copy, "+
 					"so a failure after mutation proves nothing:\n%s", filter, out)
+			}
+			if skipped := namesSkippedGate(out, m.gates); skipped != "" {
+				t.Skipf("null control: %s SKIPPED in the unmutated copy, so this "+
+					"host cannot measure this mutation. Reported as a skip, not "+
+					"a pass:\n%s", skipped, out)
+			}
+			if !namesPassingGate(out, m.gates) {
+				t.Fatalf("null control: the unmutated copy exited zero but no gate in "+
+					"%v reported \"--- PASS\", so nothing was measured and a "+
+					"failure after mutation would prove nothing:\n%s", m.gates, out)
 			}
 
 			path := filepath.Join(dir, m.file)
@@ -209,7 +227,7 @@ func TestB3cMutationTeeth(t *testing.T) {
 				t.Fatalf("mutation %q is not in the file on disk", m.new)
 			}
 
-			ok, out := runGate(t, dir, filter)
+			ok, out = runGate(t, dir, filter)
 			if ok {
 				t.Fatalf("%s passed against a mutated tree, so it has no teeth:\n%s", filter, out)
 			}
@@ -259,8 +277,33 @@ func namesFailingGate(out string, gates []string) bool {
 	return false
 }
 
-// copyWorkTree copies the working tree, less its git directory, to a scratch
-// directory, so that a mutation never touches the checkout under test.
+// namesPassingGate reports whether the output contains a "--- PASS" line for
+// one of the named gates. It is what the null control reads instead of the exit
+// code, because a child whose every test skipped also exits zero.
+func namesPassingGate(out string, gates []string) bool {
+	for _, g := range gates {
+		if regexp.MustCompile(`(?m)^\s*--- PASS: ` + regexp.QuoteMeta(g)).MatchString(out) {
+			return true
+		}
+	}
+	return false
+}
+
+// namesSkippedGate returns the first named gate the output reports as skipped,
+// or "". A skipped gate is not a failure of this tooth and is not a pass
+// either: the case is reported as a skip so the number stays visible.
+func namesSkippedGate(out string, gates []string) string {
+	for _, g := range gates {
+		if regexp.MustCompile(`(?m)^\s*--- SKIP: ` + regexp.QuoteMeta(g)).MatchString(out) {
+			return g
+		}
+	}
+	return ""
+}
+
+// copyWorkTree copies the working tree to a scratch directory, so that a
+// mutation never touches the checkout under test. treecopy prunes the regions
+// a live checkout writes to underneath a reader -- see internal/treecopy.
 func copyWorkTree(t *testing.T, root string) string {
 	t.Helper()
 	dir := t.TempDir()

@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -67,6 +68,29 @@ func TestG1mMutationTeeth(t *testing.T) {
 	for _, m := range mutations {
 		t.Run(m.name, func(t *testing.T) {
 			dir := copyTree(t, root)
+
+			// Null control. Without it every reading below is
+			// unfounded: the verdict is a non-zero child exit, and a
+			// copy that cannot build, a missing fixture dylib, or an
+			// unrelated panic all produce one. Exit zero alone is not
+			// enough either, because a child whose every test skipped
+			// also exits zero, so the control requires a "--- PASS"
+			// line from a named gate.
+			ok, out := runG1mGate(t, dir, lib)
+			if !ok {
+				t.Fatalf("null control RED: the gates do not pass in an unmutated "+
+					"copy, so a failure after mutation proves nothing:\n%s", out)
+			}
+			if g := namesG1mGate(out, "SKIP"); g != "" {
+				t.Skipf("null control: %s SKIPPED in the unmutated copy, so this "+
+					"host cannot measure this mutation. Reported as a skip, not "+
+					"a pass:\n%s", g, out)
+			}
+			if namesG1mGate(out, "PASS") == "" {
+				t.Fatalf("null control: the unmutated copy exited zero but no gate "+
+					"reported \"--- PASS\", so nothing was measured:\n%s", out)
+			}
+
 			path := filepath.Join(dir, "swiftmangle", "symbol.go")
 			src, err := os.ReadFile(path)
 			if err != nil {
@@ -87,23 +111,74 @@ func TestG1mMutationTeeth(t *testing.T) {
 			if !strings.Contains(string(check), m.new) {
 				t.Fatalf("mutation %q is not in the file on disk", m.new)
 			}
-			cmd := exec.Command("go", "test", "-count=1",
-				"-run", "TestG1mSignaturesAgainstCompiler|TestG1mInitializerAgainstCompiler",
-				"./swiftmangle/")
-			cmd.Dir = dir
-			cmd.Env = append(os.Environ(), fixtureDylibEnv+"="+lib)
-			out, err := cmd.CombinedOutput()
-			if err == nil {
+			ok, out = runG1mGate(t, dir, lib)
+			if ok {
 				t.Fatalf("the gate passed against a mutated encoder, so it has "+
 					"no teeth:\n%s", out)
+			}
+			// A non-zero exit is not yet a caught mutation. go test
+			// exits non-zero for a build error, and this file's
+			// verdict used to be exit-code alone, so any unrelated
+			// breakage in the copy read as a pass.
+			if g1mBuildFailed(out) {
+				t.Fatalf("the mutated copy did not build, which is a compile error "+
+					"and not a caught mutation:\n%s", out)
+			}
+			if namesG1mGate(out, "FAIL") == "" {
+				t.Fatalf("the mutated run failed without either gate reporting "+
+					"\"--- FAIL\", so the failure is not the gate disagreeing "+
+					"with the mutated encoder:\n%s", out)
 			}
 		})
 	}
 }
 
-// copyTree copies the working tree, less its git directory, to a scratch
-// directory. The mutation is applied there so that the checkout under test is
-// never modified.
+// g1mGates are the gates a mutation of the encoder must make disagree.
+var g1mGates = []string{
+	"TestG1mSignaturesAgainstCompiler",
+	"TestG1mInitializerAgainstCompiler",
+}
+
+// runG1mGate runs the gates in the copied tree and reports whether they passed,
+// along with the combined output. It runs verbosely because the callers read
+// per-test result lines rather than the exit code alone.
+func runG1mGate(t *testing.T, dir, lib string) (bool, string) {
+	t.Helper()
+	cmd := exec.Command("go", "test", "-count=1", "-v",
+		"-run", "^("+strings.Join(g1mGates, "|")+")$", "./swiftmangle/")
+	cmd.Dir = dir
+	cmd.Env = append(os.Environ(), fixtureDylibEnv+"="+lib)
+	out, err := cmd.CombinedOutput()
+	return err == nil, string(out)
+}
+
+// namesG1mGate returns the first gate the output reports with the given result
+// ("PASS", "FAIL" or "SKIP"), or "".
+func namesG1mGate(out, result string) string {
+	for _, g := range g1mGates {
+		if regexp.MustCompile(`(?m)^\s*--- ` + result + `: ` + regexp.QuoteMeta(g)).MatchString(out) {
+			return g
+		}
+	}
+	return ""
+}
+
+// g1mBuildFailed reports whether the output is a build or vet failure rather
+// than a test result. Such a run exits non-zero without anything having
+// disagreed.
+func g1mBuildFailed(out string) bool {
+	for _, marker := range []string{"[build failed]", "build constraints exclude", "[setup failed]", "typecheck"} {
+		if strings.Contains(out, marker) {
+			return true
+		}
+	}
+	return false
+}
+
+// copyTree copies the working tree to a scratch directory. The mutation is
+// applied there so that the checkout under test is never modified. treecopy
+// prunes the regions a live checkout writes to underneath a reader -- see
+// internal/treecopy.
 func copyTree(t *testing.T, root string) string {
 	t.Helper()
 	dir := t.TempDir()
