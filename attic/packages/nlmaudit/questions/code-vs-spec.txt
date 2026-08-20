@@ -1,0 +1,26 @@
+You are suggesting leads for a human to check locally. You are not deciding
+anything. Every answer is a lead, never a verdict.
+
+Rules: do not recommend any code change. Do not offer to write, build
+or draft anything at the end -- no scripts, no tools, no test scaffolding. The
+reply ends with the answer to the last numbered question. Do not claim that any line exists in
+swiftgo unless you are reading that line from a source in this notebook. If you
+cannot answer a question from the sources, answer it with exactly "I don't know"
+-- that is a complete and welcome answer, and it is much better than a
+constructed one.
+
+1. Which external ABI constants -- value witness flag bits, string
+   discriminator bytes, field offsets, register numbers, metadata kinds -- would
+   be worth verifying against a live Swift runtime? For each, quote its
+   definition from the Swift sources and name the swiftgo spec or file that
+   should agree with it. Do not assert what swiftgo currently uses.
+2. Which runtime entry points named in the specs could be resolved by dlsym
+   against libswiftCore to confirm they exist under the names given?
+3. Which questions about the constants or entry points would be worth asking
+   someone with the checkout and a Swift toolchain in front of them? List them;
+   do not answer them.
+
+Answer each numbered question, in order, with its number. If a question gets
+"I don't know", say so under its number rather than skipping it.
+
+Answer in this reply as plain text. Do not create a note or Studio artifact.
