@@ -3216,3 +3216,74 @@ public class D2bxObjCBox: NSObject {
     @objc public func d2bxAdd(to x: Int, by y: Int) -> Int { return x &+ y }
     override public init() { super.init() }
 }
+
+// MARK: B3f — the indirect enum
+//
+// The b3fx prefix marks the fifth over-release shape B3's row names. It is
+// appended for the reason D2b is: the ledger's index order follows the file,
+// so an append adds entries without moving any that exist.
+//
+// B3's four measured shapes -- String, Array, Dictionary and Set -- all box
+// through the standard library's own storage, and the box is a detail of a
+// type this repository binds by hand. B3fList is the first whose box the enum
+// layout itself owns: `indirect` means the payload does not live inline in the
+// value, it lives in a heap box the value holds one refcounted pointer to. So
+// a B3fList is one word, destroying it releases that box, and destroying it
+// twice releases the box twice. Until this declaration existed the shape had
+// no referent in the fixture and the row recorded a fixture gap.
+//
+// The recursion is not decoration. `indirect` exists because a case cannot
+// contain its own type inline, so a recursive payload is the shape that forces
+// the box rather than merely permitting it: a compiler free to flatten this
+// would have to give the type infinite size.
+//
+// @frozen so the layout is the caller's to name. It does not make the payload
+// inline -- nothing can -- it only fixes the case list, which is what lets a
+// gate say one word and mean it.
+@frozen
+public indirect enum B3fList {
+    case end
+    case node(Int, B3fList)
+}
+
+// b3fxMakeList builds a chain of n nodes, so the value returned owns a box
+// that owns a box, n deep. One node would prove the box exists; a chain proves
+// the release is recursive, which is what makes a second release fault rather
+// than merely leak.
+@inline(never)
+public func b3fxMakeList(_ n: Int) -> B3fList {
+    var out = B3fList.end
+    var i = 0
+    while i < n {
+        out = .node(i, out)
+        i &+= 1
+    }
+    return out
+}
+
+// b3fxSum walks the chain. It is the reader that proves a value handed back
+// across the binding still holds its payload, as distinct from being a
+// well-formed word that points at nothing.
+@inline(never)
+public func b3fxSum(_ l: B3fList) -> Int {
+    var total = 0
+    var cur = l
+    while case .node(let v, let next) = cur {
+        total &+= v
+        cur = next
+    }
+    return total
+}
+
+// b3fxDepth is the same walk counting nodes rather than summing them, so a
+// gate can state the chain's length without depending on the values in it.
+@inline(never)
+public func b3fxDepth(_ l: B3fList) -> Int {
+    var n = 0
+    var cur = l
+    while case .node(_, let next) = cur {
+        n &+= 1
+        cur = next
+    }
+    return n
+}

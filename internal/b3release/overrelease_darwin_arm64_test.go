@@ -84,38 +84,45 @@ func TestB3OverReleaseFaults(t *testing.T) {
 			}
 
 			stdout, stderr, code = runCase(t, shape+"-over")
-
-			// All four, as a conjunction. Never any two, never "or": a gate
-			// that accepts a disjunction is a gate that can pass on a path
-			// nobody meant, and it can fire a different member each run
-			// while looking stable.
-			if !strings.Contains(stdout, reached) {
-				t.Fatalf("the over case never printed %q, so it died before the second release and this "+
-					"is not a measurement of an over-release\nstdout:\n%s\nstderr:\n%s", reached, stdout, stderr)
-			}
-			// Exit 2 alone would be no gate at all. Go exits 2 for an
-			// unrecovered panic too, so on its own the exit code cannot
-			// tell a fault from a panic in setup. Do not simplify these
-			// four assertions down to this one.
-			if code != 2 {
-				t.Fatalf("the over case exited %d, want 2\nstdout:\n%s\nstderr:\n%s", code, stdout, stderr)
-			}
-			// The child is NOT signalled, which is why this reads the
-			// traceback rather than the wait status. Go's runtime installs
-			// its own SIGSEGV handler, prints the traceback and calls
-			// exit(2), so WaitStatus.Signaled() is false and Signal() is
-			// not SIGSEGV. An assertion on the wait status could never
-			// pass here, on any of the four shapes.
-			first, _, _ := strings.Cut(stderr, "\n")
-			if strings.TrimSpace(first) != "SIGSEGV: segmentation violation" {
-				t.Fatalf("the over case's first stderr line is %q, want exactly "+
-					"\"SIGSEGV: segmentation violation\"\nstderr:\n%s", first, stderr)
-			}
-			if !strings.Contains(stderr, "sigcode=2") {
-				t.Fatalf("the over case did not report sigcode=2, so this is not an address-not-mapped "+
-					"fault\nstderr:\n%s", stderr)
-			}
+			assertOverReleaseFault(t, stdout, stderr, code)
 		})
+	}
+}
+
+// assertOverReleaseFault is what an over-release must look like.
+//
+// All four assertions, as a conjunction. Never any two, never "or": a gate
+// that accepts a disjunction is a gate that can pass on a path nobody meant,
+// and it can fire a different member each run while looking stable.
+//
+// It is a function rather than four copies because the fifth shape asserts the
+// same thing. Two copies of a load-bearing conjunction drift, and the drift is
+// invisible: each copy goes on passing.
+func assertOverReleaseFault(t *testing.T, stdout, stderr string, code int) {
+	t.Helper()
+	if !strings.Contains(stdout, reached) {
+		t.Fatalf("the over case never printed %q, so it died before the second release and this "+
+			"is not a measurement of an over-release\nstdout:\n%s\nstderr:\n%s", reached, stdout, stderr)
+	}
+	// Exit 2 alone would be no gate at all. Go exits 2 for an unrecovered
+	// panic too, so on its own the exit code cannot tell a fault from a
+	// panic in setup. Do not simplify these four assertions down to this one.
+	if code != 2 {
+		t.Fatalf("the over case exited %d, want 2\nstdout:\n%s\nstderr:\n%s", code, stdout, stderr)
+	}
+	// The child is NOT signalled, which is why this reads the traceback
+	// rather than the wait status. Go's runtime installs its own SIGSEGV
+	// handler, prints the traceback and calls exit(2), so
+	// WaitStatus.Signaled() is false and Signal() is not SIGSEGV. An
+	// assertion on the wait status could never pass here, on any shape.
+	first, _, _ := strings.Cut(stderr, "\n")
+	if strings.TrimSpace(first) != "SIGSEGV: segmentation violation" {
+		t.Fatalf("the over case's first stderr line is %q, want exactly "+
+			"\"SIGSEGV: segmentation violation\"\nstderr:\n%s", first, stderr)
+	}
+	if !strings.Contains(stderr, "sigcode=2") {
+		t.Fatalf("the over case did not report sigcode=2, so this is not an address-not-mapped "+
+			"fault\nstderr:\n%s", stderr)
 	}
 }
 
@@ -199,7 +206,14 @@ func runChild(t *testing.T, which string) {
 		fmt.Println("second close returned", dup.Close(), "-- survived")
 
 	default:
-		t.Fatalf("unknown child case %q", which)
+		// The fifth shape's cases live beside the shape, because it is
+		// the only one that needs the fixture built. It reports whether
+		// it recognised the name, so an unknown case is still fatal
+		// rather than a child that silently does nothing and exits 0 --
+		// which the parent would read as a balanced control surviving.
+		if !b3fRunChild(t, which) {
+			t.Fatalf("unknown child case %q", which)
+		}
 	}
 }
 

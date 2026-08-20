@@ -1,6 +1,6 @@
 {
   "module": "swiftfixture",
-  "total": 683,
+  "total": 687,
   "declarations": [
     {
       "index": 0,
@@ -3828,6 +3828,30 @@
       "identity": "swiftfixture.D2bxObjCBox.",
       "verdict": "refused",
       "reason": "deinitializer is not callable from Go"
+    },
+    {
+      "index": 683,
+      "identity": "swiftfixture..B3fList",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 684,
+      "identity": "swiftfixture..b3fxMakeList:=Swift.Int#false-\u003eswiftfixture.B3fList",
+      "verdict": "refused",
+      "reason": "result type \"swiftfixture.B3fList\": enum B3fList case node(Swift.Int, swiftfixture.B3fList) carries a payload, whose layout is unmeasured"
+    },
+    {
+      "index": 685,
+      "identity": "swiftfixture..b3fxSum:=swiftfixture.B3fList#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "parameter 0 has type \"swiftfixture.B3fList\": enum B3fList case node(Swift.Int, swiftfixture.B3fList) carries a payload, whose layout is unmeasured"
+    },
+    {
+      "index": 686,
+      "identity": "swiftfixture..b3fxDepth:=swiftfixture.B3fList#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "parameter 0 has type \"swiftfixture.B3fList\": enum B3fList case node(Swift.Int, swiftfixture.B3fList) carries a payload, whose layout is unmeasured"
     }
   ],
   "reason_histogram": {
@@ -3855,7 +3879,7 @@
     "mutating-self: mutating method; self is inout and its storage is unmeasured": 2,
     "non-final class method; dispatch thunk dispatch is unmeasured — the direct symbol is local and only the thunk is exported": 5,
     "non-final class property dispatch is unmeasured": 3,
-    "not a function; only functions are bound": 81,
+    "not a function; only functions are bound": 82,
     "objc-entry: @objc declaration; the ObjC entry is a local symbol reached by selector, with self in x0": 1,
     "parameter 0 has type \"[Swift.Double : Swift.Int]\": dictionary key Swift.Double is not a measured key; Int and String are": 1,
     "parameter 0 has type \"any Swift.Error\": protocol Swift.Error is declared in module Swift, whose protocol declarations this interface does not print": 1,
@@ -3869,6 +3893,7 @@
     "parameter 0 has type \"swiftfixture.B3aEmpty\": enum B3aEmpty declares no case the interface printed": 1,
     "parameter 0 has type \"swiftfixture.B3aPayload\": enum B3aPayload case value(Swift.Int) carries a payload, whose layout is unmeasured": 1,
     "parameter 0 has type \"swiftfixture.B3aResilientChoice\": enum B3aResilientChoice is not frozen; its cases are not part of its ABI": 1,
+    "parameter 0 has type \"swiftfixture.B3fList\": enum B3fList case node(Swift.Int, swiftfixture.B3fList) carries a payload, whose layout is unmeasured": 2,
     "parameter 0 has type \"swiftfixture.DestroyTracker?\": optional payload swiftfixture.DestroyTracker: type \"swiftfixture.DestroyTracker\" has no measured Go lowering": 1,
     "parameter 0 has type \"swiftfixture.T2bxAnyValue\": T2bxAnyValue is an erasing box: a frozen struct whose one stored property is the class reference swiftfixture.T2bxAnyValueStorage, so the value is returned directly in one register at +1 and nothing here runs the release it owes": 1,
     "parameter 0 type PackedSubword cannot be constructed; its initializer is not bound": 1,
@@ -3882,6 +3907,7 @@
     "result type \"some swiftfixture.T2axClassOnly\": opaque result some swiftfixture.T2axClassOnly is constrained to a class; its underlying type is a reference and the return convention for one is unmeasured": 1,
     "result type \"some swiftfixture.T2axRefined\": protocol swiftfixture.T2axRefined refines swiftfixture.T2axValue; nothing here reads a refined protocol's own requirements, so the conformance the underlying type carries is not known": 1,
     "result type \"some swiftfixture.T2bxAssoc\": protocol swiftfixture.T2bxAssoc has associated type Element; the underlying type is in the descriptor and its associated type is not, which needs the associated-type walk": 1,
+    "result type \"swiftfixture.B3fList\": enum B3fList case node(Swift.Int, swiftfixture.B3fList) carries a payload, whose layout is unmeasured": 1,
     "result type \"swiftfixture.DestroyTracker\": type \"swiftfixture.DestroyTracker\" has no measured Go lowering": 1,
     "result type \"swiftfixture.SwiftarrayxTracker\": type \"swiftfixture.SwiftarrayxTracker\" has no measured Go lowering": 1,
     "result type \"swiftfixture.T2bxAnyValue\": T2bxAnyValue is an erasing box: a frozen struct whose one stored property is the class reference swiftfixture.T2bxAnyValueStorage, so the value is returned directly in one register at +1 and nothing here runs the release it owes": 2,
