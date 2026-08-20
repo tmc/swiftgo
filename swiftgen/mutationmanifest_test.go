@@ -770,6 +770,16 @@ var mutationManifest = []manifestEntry{
 		anchor: "kind: shapeBlock, width: 8, align: 8, words: 2,"},
 	{name: "the objc block route not taken for a callback-block declaration", test: "TestD2b2BlockLoweringTeeth", gate: "TestGenerateFixture", nullControl: "runTreeMutationTeeth",
 		anchor: "if _, ok := blockShape(p.Type); ok && false {"},
+
+	// TestT36StaticEmissionTeeth (t36_static_teeth_darwin_test.go)
+	{name: "the static record emitted into writable data", test: "TestT36StaticEmissionTeeth", gate: "TestT36StaticRelocations", nullControl: "runTreeMutationTeeth",
+		anchor: "GLOBL T36_STATIC_IMAGE(SB), NOPTR, $280"},
+	{name: "the conformance record points four bytes past its descriptor", test: "TestT36StaticEmissionTeeth", gate: "TestT36StaticRelocations", nullControl: "runTreeMutationTeeth",
+		anchor: "DATA T36_STATIC_IMAGE+0(SB)/4, $12"},
+	{name: "the static image symbol given process-wide scope", test: "TestT36StaticEmissionTeeth", gate: "TestT36StaticSymbolsAreObjectLocal", nullControl: "runTreeMutationTeeth",
+		anchor: "#define T36_STATIC_IMAGE t36StaticImage"},
+	{name: "the static witness computes the adjacent answer", test: "TestT36StaticEmissionTeeth", gate: "TestT36StaticConformanceDispatch", nullControl: "runTreeMutationTeeth",
+		anchor: "ADD $37, R0"},
 }
 
 // untaggedTeethAllowlist names the untagged tests that reach the child
