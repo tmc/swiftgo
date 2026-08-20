@@ -393,6 +393,20 @@ type Decl struct {
 	// no-payload enum travels as its declaration index, not as its raw
 	// value, so a reordering here is a different ABI.
 	Cases []string
+	// Indirect reports that an enum was declared with the indirect
+	// modifier, so every payload case is boxed.
+	//
+	// It is retained because it is the difference between two enums that
+	// are otherwise identical in this model. swiftc prints
+	// "@frozen indirect public enum B3fList" and "@frozen public enum
+	// B3aPayload", and indirect is a modifier rather than an attribute, so
+	// without this field both parse to the same thing: kind enum, one
+	// payload case, attributes [@frozen]. A reader then cannot tell a
+	// payload whose layout depends on the payload's spare bits from one
+	// that is behind a box and is therefore always a single refcounted
+	// word -- measured on swiftfixture.B3fList as size 8, stride 8, align
+	// 8, non-trivial, bitwise-takable.
+	Indirect bool
 	// GenericParams are the type parameters in scope for the declaration:
 	// the ones enclosing declarations declare, outermost first, then the
 	// ones the declaration itself declares. Each carries the depth and index
@@ -958,6 +972,7 @@ func Parse(r io.Reader, module string) (*File, error) {
 			Attributes:           currentAttributes,
 			Availability:         append(append([]Availability(nil), enclosingAvailability...), currentAvailability...),
 			IsPublic:             keywordIndex(line, "public ") >= 0,
+			Indirect:             kind == KindEnum && keywordIndex(line, "indirect ") >= 0,
 		}
 
 		// The mangling module. A declaration's own clauses answer it; a

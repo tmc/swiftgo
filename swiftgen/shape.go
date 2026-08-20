@@ -740,6 +740,26 @@ func (g *Generator) enumShape(typ string) (shape, string, bool) {
 	}
 	for _, c := range decl.Cases {
 		if strings.Contains(c, "(") {
+			if decl.Indirect {
+				// An indirect enum's payload is behind a box, so
+				// the value is one refcounted word whatever the
+				// payload contains, and the layout is NOT the
+				// open question: swiftfixture.B3fList measures
+				// size 8, stride 8, align 8, non-trivial and
+				// bitwise-takable, its result comes back +1 and
+				// its parameter is borrowed.
+				//
+				// What is missing is a lowering. This shape has
+				// no Go representation that owns a release, and
+				// an accepted binding that returned the word
+				// without one would leak the chain on every call.
+				// So it is refused for the reason that is true
+				// rather than for the reason its direct sibling
+				// is refused for.
+				return shape{}, fmt.Sprintf("enum %s is indirect, so case %s is boxed and the value is one "+
+					"refcounted word; the layout is measured but no owning representation is generated for it",
+					name, c), true
+			}
 			// A payload case makes this a single- or multi-payload
 			// enum, whose layout depends on the payload's spare
 			// bits. Only Optional is measured in that family.

@@ -454,3 +454,75 @@ public struct NotAnEnum {
 		}
 	}
 }
+
+// TestParseEnumIndirect is the tooth for Decl.Indirect.
+//
+// The two enums here are what the fixture's B3fList and B3aPayload are, and
+// before this field existed they parsed to the SAME thing: kind enum, one
+// payload case, attributes [@frozen]. A reader could not tell a payload whose
+// layout depends on spare bits from one that is behind a box, so swiftgen gave
+// both the same refusal -- correctly, on a model that had thrown the
+// difference away.
+//
+// Both directions are asserted. A field hardcoded to true would satisfy the
+// first case alone, and that mutation is the one worth catching: it would make
+// every payload enum look boxed.
+func TestParseEnumIndirect(t *testing.T) {
+	const src = `// swift-interface-format-version: 1.0
+@frozen indirect public enum Boxed {
+  case end
+  case node(Swift.Int, Fixture.Boxed)
+}
+@frozen public enum Direct {
+  case empty
+  case value(Swift.Int)
+}
+public enum NoPayload {
+  case one
+  case two
+}
+public struct Indirection {
+  public var a: Swift.Int
+}
+`
+	parsed, err := Parse(strings.NewReader(src), "Fixture")
+	if err != nil {
+		t.Fatalf("Parse: %v", err)
+	}
+	got := make(map[string]bool)
+	kinds := make(map[string]DeclKind)
+	for _, d := range parsed.Decls {
+		if d.Scope == ScopeTopLevel {
+			got[d.Name] = d.Indirect
+			kinds[d.Name] = d.Kind
+		}
+	}
+
+	// The control, asserted first: a parser that read none of these
+	// declarations would satisfy every "want false" below by never
+	// recording them at all.
+	for _, name := range []string{"Boxed", "Direct", "NoPayload", "Indirection"} {
+		if _, ok := kinds[name]; !ok {
+			t.Fatalf("control: %s was not parsed at all, so this test cannot say anything "+
+				"about the indirect modifier: %v", name, kinds)
+		}
+	}
+
+	for _, tt := range []struct {
+		name string
+		want bool
+		why  string
+	}{
+		{"Boxed", true, "declared indirect, so its payload is boxed"},
+		{"Direct", false, "a payload case, but not indirect: its layout depends on spare bits"},
+		{"NoPayload", false, "no payload at all"},
+		// A struct whose NAME contains the word. Indirect is read as a
+		// keyword rather than as a substring, and this is the case that
+		// separates the two.
+		{"Indirection", false, "a struct whose name merely begins with the word"},
+	} {
+		if got[tt.name] != tt.want {
+			t.Errorf("%s.Indirect = %v, want %v: %s", tt.name, got[tt.name], tt.want, tt.why)
+		}
+	}
+}
