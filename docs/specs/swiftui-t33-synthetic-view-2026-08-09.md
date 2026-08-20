@@ -2,58 +2,58 @@
 
 ## Verdict
 
-**REFUSED at the heap-record registration layer for this probe.** A compiled
-Swift image carries type and conformance records in Mach-O sections, but
-libswiftCore also exports `swift_registerProtocolConformances`. T33 calls that
-dynamic registration entry point; section absence alone is therefore not the
-wall.
+**WITHDRAWN 2026-08-19.** The former REFUSED verdict was false. It said:
 
-The registration API takes a begin/end range of four-byte
-`ProtocolConformanceRecord` values. Each record is a 32-bit relative pointer
-to a `ProtocolConformanceDescriptor`; that descriptor in turn has 32-bit
-relative references to its type, protocol, and witness-table pattern.
+> the Swift runtime refuses a protocol conformance record that lives outside a
+> Mach-O image, so a Go-built record is neither reliably representable with its
+> required relative pointers nor discoverable after registration.
 
-T33 compiles a fixture with an existing `SwiftwitnessyImpl: SwiftwitnessyShapes`
-conformance and a same-layout `SwiftwitnessyNonConformer`. It clones the
-first 16-byte descriptor shape into stable C memory, changes only the type
-reference to the nonconforming type, registers the heap range, then asks
-`swift_conformsToProtocol` for the new pair. The pre-registration lookup is
-nil and the post-registration lookup remains nil.
+A well-formed record in anonymous memory is representable, Swift discovers it,
+returns its witness table, and dispatches from Swift through that table into Go.
+[PROVED: `TestT33ControlWellFormedHeapRecord`, `TestT33ScratchWitnessTable`]
 
-On some address layouts, constructing that record stops earlier: the stable
-heap allocation lies outside the signed 32-bit range of a compiled descriptor
-or witness target. That failure is explicit:
+The failed probe did not observe rejection. It cloned a compiler descriptor,
+left the Protocol field relative to the old address, and treated the Flags word
+as a relative pointer. The malformed Flags value traps in the runtime. There is
+no rejection branch in that measured path. [PROVED: `TestT33DiagnoseClonedRecord`; `TestT33RecordMutations/relativized-flags`]
 
-```text
-swiftgo T33 heap-relative range wall
-```
+## What was refuted
 
-When the relative layout fits and registration returns, the precise observed
-failure is instead:
+`TestT33DynamicConformanceRegistration` and
+`TestT33DynamicConformanceRegistrationRefusal` were deleted. They encoded the
+withdrawn claim rather than a stable mechanism. [READ: `internal/swiftuiprobe/t33_synthetic_view_darwin_test.go`]
 
-```text
-swiftgo T33 heap record not discoverable
-```
+Their verdict accepted either `swiftgo T33 heap-relative range wall` or
+`swiftgo T33 heap record not discoverable`. The first marker was printed before
+registration was attempted; the second could follow the malformed descriptor.
+An either/or result therefore proved no conjunction: different runs could take
+different paths and still pass. [PROVED: deleted-test history; replacement
+mutation controls]
 
-The test accepts only one of those two named refusal paths. The compiled
-bridge's `__swift5_types` and `__swift5_proto` sections remain a positive
-control for the scanner; their absence in the Go executable is recorded, but
-is no longer treated as sufficient evidence by itself.
+The range condition is real but separate: a Swift relative pointer stores an
+`int32`, so anonymous memory must be placed within that range of its targets.
+`TestT33GoHeapRelativeRange` measures that placement and uses a nearby mapping.
+[PROVED: named test]
 
-## Scope
+## Current boundary
 
-This names the first wall in Route A. The dynamic API admits a range, but this
-minimal heap clone is neither reliably representable with its required
-relative pointers nor discoverable after registration. The remaining missing
-piece is a complete, accepted descriptor/record representation; T33 does not
-claim that a custom linker or a purpose-built Mach-O image could never emit
-one. Such an image would be an artifact of this project and violates the v2
-zero-own-artifact constraint. The later layers remain unentered: a View
-witness table, `_makeView` thunk, and DynamicProperty attachment have not been
-synthesized.
+Runtime construction is proved only at probe scope. T33 constructs a conformance
+record and witness table in anonymous memory. T34 constructs type metadata, and
+T35 constructs a protocol descriptor. Swift discovers the conformance and calls
+Go through it. [PROVED: `cb9dc9c`, `b7915ee`, `77377d1`; LIMIT: DEV host]
+
+Static emission into a Mach-O Swift registration section is not proved here.
+Placement, relative-pointer relocation, image-local symbol scope, and discovery
+from a statically emitted record remain separate requirements. [LIMIT]
+
+This result does not yet provide a generated `View`, `_makeView` implementation,
+DynamicProperty attachment, or a production binding path. [LIMIT]
 
 ## Reproduction
 
 ```sh
-go test -count=1 -tags=swiftuioracle -run '^TestT33(SwiftRegistrationSections|DynamicConformanceRegistrationRefusal)$' ./internal/swiftuiprobe
+go test -count=1 -tags=swiftuioracle -run '^TestT33(ControlWellFormedHeapRecord|ScratchWitnessTable|WitnessDispatch|RecordMutations|GoHeapRelativeRange)$' ./internal/swiftuiprobe
 ```
+
+The dispatch gate includes an adjacent-slot positive control and a nil-witness
+negative twin; discovery alone is not credited as usable dispatch. [PROVED: `TestT33WitnessDispatch`, `TestT33NilWitnessEntry`]
