@@ -21,9 +21,11 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"slices"
 	"sort"
+	"strings"
 )
 
 // PruneDirs are the directory base names Copy does not descend into.
@@ -34,6 +36,64 @@ import (
 // .claude/worktrees holds a half-finished copy of every generated package per
 // concurrent workflow.
 var PruneDirs = []string{".git", ".claude", "scratch", "testdata", "node_modules"}
+
+// TestdataScratchPrefixes are the os.MkdirTemp patterns this repository's tests
+// pass to create a throwaway package inside a testdata directory.
+//
+// TestScratchCoversEveryInTreeTempPattern reads the module's test sources and
+// requires this list to cover every one of them.
+var TestdataScratchPrefixes = []string{
+	"gen",
+	"swiftcallcopy",
+	"swiftclosurecopy",
+	"swiftinterfacecopy",
+	"v1urlgen",
+}
+
+// RootScratchPrefixes are the same, for the directories created at the module
+// root rather than inside a testdata directory.
+var RootScratchPrefixes = []string{"swiftgencopy"}
+
+// Scratch reports whether the directory at the slash-separated source-relative
+// path rel is one a live test run creates and deletes inside the checkout.
+//
+// It is separate from PruneDirs because a copy that must build swiftgen cannot
+// prune testdata wholesale -- that package's //go:embed directives name files
+// under it -- and yet must still skip the throwaway packages its own tests
+// write there. Scratch is that narrower rule, and it matches by parent so that
+// it means the same thing whether the copy starts at the module root or inside
+// a single package.
+func Scratch(rel string) bool {
+	rel = path.Clean(rel)
+	dir, name := path.Split(rel)
+	if path.Base(path.Clean(dir)) == "testdata" {
+		return hasAnyPrefix(name, TestdataScratchPrefixes)
+	}
+	if dir == "" {
+		return hasAnyPrefix(name, RootScratchPrefixes)
+	}
+	return false
+}
+
+// KeepTestdata is a Copier.Prune rule for a copy of the module that must keep
+// testdata: it prunes the repository-metadata and excluded regions and the
+// scratch directories, and nothing else.
+func KeepTestdata(rel string) bool {
+	switch path.Base(rel) {
+	case ".git", ".claude", "scratch", "node_modules":
+		return true
+	}
+	return Scratch(rel)
+}
+
+func hasAnyPrefix(s string, prefixes []string) bool {
+	for _, p := range prefixes {
+		if strings.HasPrefix(s, p) {
+			return true
+		}
+	}
+	return false
+}
 
 // Result reports what a copy did not carry across. Callers log it: a prune list
 // that silently grew is how a copy becomes vacuous and its gate becomes green
@@ -47,24 +107,45 @@ type Result struct {
 	Vanished []string
 }
 
+// A Copier copies a tree with a caller-chosen prune rule.
+//
+// The zero Copier is the module-root rule and is what Copy uses. A copier that
+// must keep part of a pruned region sets Prune: swiftgen copies its own package
+// directory, whose //go:embed directives name files under testdata, so it
+// cannot prune testdata wholesale the way a module-root copy does. It prunes
+// only the scratch packages its tests create underneath it.
+type Copier struct {
+	// Prune reports whether to skip the directory at the source-relative
+	// slash-separated path rel. A nil Prune skips the base names in
+	// PruneDirs.
+	Prune func(rel string) bool
+}
+
 // Copy copies the tree rooted at src into dst, which must already exist.
 //
-// Directories named in PruneDirs are not descended into. An entry that no
-// longer exists when Copy reaches it is recorded in Result.Vanished and
-// skipped; every other error is returned. Symlinks and other irregular files
-// are not copied.
+// Directories the Copier prunes are not descended into. An entry that no longer
+// exists when Copy reaches it is recorded in Result.Vanished and skipped; every
+// other error is returned. Symlinks and other irregular files are not copied.
+func (c Copier) Copy(src, dst string) (Result, error) {
+	cp := &copier{src: src, dst: dst, prune: c.Prune, readDir: os.ReadDir}
+	err := cp.dir(".")
+	sort.Strings(cp.res.Pruned)
+	sort.Strings(cp.res.Vanished)
+	return cp.res, err
+}
+
+// Copy copies the tree rooted at src into dst, pruning the base names in
+// PruneDirs and the directories Scratch reports. It is the module-root copy,
+// equivalent to Copier{}.Copy.
 func Copy(src, dst string) (Result, error) {
-	c := &copier{src: src, dst: dst, readDir: os.ReadDir}
-	err := c.dir(".")
-	sort.Strings(c.res.Pruned)
-	sort.Strings(c.res.Vanished)
-	return c.res, err
+	return Copier{}.Copy(src, dst)
 }
 
 type copier struct {
-	src string
-	dst string
-	res Result
+	src   string
+	dst   string
+	prune func(rel string) bool
+	res   Result
 
 	// readDir is a seam so that a test can inject an entry that does not
 	// exist on disk. A vanished entry is otherwise reachable only by
@@ -88,7 +169,7 @@ func (c *copier) dir(rel string) error {
 			childRel = e.Name()
 		}
 		if e.IsDir() {
-			if pruned(e.Name()) {
+			if c.pruned(childRel) {
 				c.res.Pruned = append(c.res.Pruned, childRel)
 				continue
 			}
@@ -136,6 +217,13 @@ func (c *copier) file(rel string) error {
 	return out.Close()
 }
 
-func pruned(name string) bool {
-	return slices.Contains(PruneDirs, name)
+// pruned reports whether the directory at source-relative path rel is skipped.
+// A copier built without a prune rule uses the module-root one, so an internal
+// test that constructs a copier directly gets Copy's behaviour.
+func (c *copier) pruned(rel string) bool {
+	rel = filepath.ToSlash(rel)
+	if c.prune == nil {
+		return slices.Contains(PruneDirs, path.Base(rel)) || Scratch(rel)
+	}
+	return c.prune(rel)
 }

@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/tmc/swiftgo/internal/treecopy"
 )
 
 // G2m's teeth. The properties this slice added are properties of writing a
@@ -157,32 +159,18 @@ func copySwiftgen(t *testing.T) string {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { os.RemoveAll(dir) })
-	err = filepath.Walk(".", func(path string, info os.FileInfo, err error) error {
-		if err != nil {
-			return err
-		}
-		// Skip this copy and any other scratch copy a sibling case
-		// left in testdata, so a copy never contains a copy.
-		if info.IsDir() && strings.Contains(filepath.Base(path), "copy") {
-			return filepath.SkipDir
-		}
-		if path == "." {
-			return nil
-		}
-		if info.IsDir() {
-			return os.MkdirAll(filepath.Join(dir, path), 0o755)
-		}
-		if !info.Mode().IsRegular() {
-			return nil
-		}
-		data, err := os.ReadFile(path)
-		if err != nil {
-			return err
-		}
-		return os.WriteFile(filepath.Join(dir, path), data, 0o644)
-	})
+	// Not treecopy.Copy: that prunes testdata wholesale, and this package's
+	// //go:embed directives name files under it, so the copy would not
+	// build. treecopy.Scratch prunes only the throwaway packages this
+	// package's own tests create there, which a concurrent `go test ./...`
+	// is deleting underneath this walk.
+	res, err := treecopy.Copier{Prune: treecopy.Scratch}.Copy(".", dir)
 	if err != nil {
 		t.Fatal(err)
+	}
+	if len(res.Vanished) > 0 {
+		t.Logf("copySwiftgen skipped %d entry(s) that disappeared mid-copy: %v",
+			len(res.Vanished), res.Vanished)
 	}
 	return dir
 }

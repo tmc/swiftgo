@@ -16,6 +16,8 @@ import (
 	"os/exec"
 	"strings"
 	"testing"
+
+	"github.com/tmc/swiftgo/internal/treecopy"
 )
 
 // controlGatesAreGreen is the null control: every gate a mutation below will
@@ -105,15 +107,32 @@ func treeGateNeverRan(out, gate string) bool {
 	return !strings.Contains(out, "=== RUN   "+gate)
 }
 
-// copyRepoTree tar-copies the working tree, without .git, into a temporary
-// directory and returns it.
+// copyRepoTree copies the working tree into a temporary directory and returns
+// it.
+//
+// It used to shell out to tar with --exclude ./.git, which is the shape
+// internal/treecopy exists to replace: tar has no vocabulary for the other
+// volatile regions and no tolerance for an entry that disappears between
+// readdir and open. It exits non-zero and every tooth resting on this copier
+// fails for a reason that has nothing to do with the mutation it was
+// measuring. The regions are real -- a concurrent `go test ./...` creates and
+// deletes throwaway packages under swiftgen/testdata, and .claude/worktrees
+// holds a half-finished copy of every generated package per concurrent agent.
+//
+// treecopy.KeepTestdata rather than the module-root rule: six of the teeth
+// below run `go test ./swiftgen/` in the copy, and that package's //go:embed
+// directives name files under its testdata, so a copy that pruned testdata
+// wholesale would not build.
 func copyRepoTree(t *testing.T, root string) string {
 	t.Helper()
 	dir := t.TempDir()
-	cmd := exec.Command("sh", "-c", "tar -cf - --exclude ./.git . | (cd "+shellQuote(dir)+" && tar -xf -)")
-	cmd.Dir = root
-	if out, err := cmd.CombinedOutput(); err != nil {
-		t.Fatalf("copy tree: %v\n%s", err, out)
+	res, err := treecopy.Copier{Prune: treecopy.KeepTestdata}.Copy(root, dir)
+	if err != nil {
+		t.Fatalf("copy tree: %v", err)
+	}
+	if len(res.Vanished) > 0 {
+		t.Logf("copyRepoTree skipped %d entry(s) that disappeared mid-copy: %v",
+			len(res.Vanished), res.Vanished)
 	}
 	return dir
 }
@@ -130,5 +149,3 @@ type treeMutation struct {
 	// old and new are the exact text rewritten on disk.
 	old, new string
 }
-
-func shellQuote(s string) string { return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'" }
