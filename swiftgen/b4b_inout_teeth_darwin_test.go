@@ -49,3 +49,19 @@ func TestB4bResilientInOutTeeth(t *testing.T) {
 		},
 	})
 }
+
+// TestB4cNonTrivialInOutTeeth restores the old rule that a resilient
+// parameter is eligible only when every stored field has a public scalar
+// layout. NonTrivialValue then loses its generated binding, and the exact
+// accepted-identity gate must catch that loss after generation runs.
+func TestB4cNonTrivialInOutTeeth(t *testing.T) {
+	runTreeMutationTeeth(t, "./swiftgen/", []treeMutation{
+		{
+			name: "the resilient parameter classified from its private stored fields",
+			file: "swiftgen/shape.go",
+			gate: "TestB4cNonTrivialInOutAdmission",
+			old:  "\tif !frozen {\n\t\treturn nil, false, true\n\t}",
+			new:  "\tif !frozen && false {\n\t\treturn nil, false, true\n\t}",
+		},
+	})
+}

@@ -164,7 +164,7 @@ func TestF0StaticGetterResultTypesAreTheOrdinaryOnes(t *testing.T) {
 }
 `
 	_, why = generateStatic(t, "mf", resilient, "big", nil)
-	if !strings.Contains(why, `result type "mf.Host"`) {
+	if !strings.Contains(why, `result type Host`) {
 		t.Errorf("a static getter returning an unlowered struct is refused %q, want a reason naming the result type", why)
 	}
 }

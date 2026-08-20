@@ -37,10 +37,10 @@ const (
 	shapeObjCDelegate                  // any P for an @objc protocol: one integer word, a Go-realized Objective-C object
 )
 
-// structField is one stored property of a struct value, with the byte layout
-// the interface implies. The layout is read from the .swiftinterface, which
-// is the ABI contract the generated package is built against; a struct whose
-// fields are not all scalars has no B2 layout and is refused.
+// structField is one scalar used to construct and observe a struct value. For
+// a frozen struct, offset is also its byte offset in the public layout. A
+// resilient struct has no public field layout; its fields are replaced during
+// parameter admission by the matching initializer and accessor surface.
 type structField struct {
 	name   string
 	width  int // 1, 2, 4 or 8
@@ -307,9 +307,10 @@ func splitTuple(typ string) []string {
 	return out
 }
 
-// shapeOf classifies a Swift type into its ABI shape. Struct types are looked
-// up in the generator's declarations for their stored-field layout; a struct
-// whose layout cannot be derived is refused, not guessed.
+// shapeOf classifies a Swift type into its ABI shape. Frozen struct types are
+// looked up in the generator's declarations for their stored-field layout; a
+// resilient struct is identified without inspecting that private layout and
+// travels as an address to Swift-owned storage.
 func (g *Generator) shapeOf(typ string) (shape, string) {
 	typ = strings.TrimSpace(typ)
 	if s, ok := scalarShape(typ); ok {
@@ -877,10 +878,11 @@ func typeBaseName(typ string) string {
 	return t
 }
 
-// structLayout returns the stored-field layout of a struct type from the
-// generator's parsed declarations: the stored vars in order, each with its
-// width and the offset natural alignment gives it. A struct with a stored
-// property whose type is not scalar has no B2 layout.
+// structLayout returns the stored-field layout of a frozen struct type from
+// the generator's parsed declarations. For a resilient struct it reports the
+// nominal but no fields: those fields are private ABI state, and parameter
+// construction and observation are derived separately from the receiver's
+// bound initializer and accessors.
 func (g *Generator) structLayout(typ string) ([]structField, bool, bool) {
 	name := typeBaseName(typ)
 	var typeDecl *swiftinterface.Decl
@@ -899,6 +901,9 @@ func (g *Generator) structLayout(typ string) ([]structField, bool, bool) {
 		if strings.Contains(a, "frozen") {
 			frozen = true
 		}
+	}
+	if !frozen {
+		return nil, false, true
 	}
 	// A stored property is a var with no accessor block; the interface
 	// prints its type as the declaration's single result.

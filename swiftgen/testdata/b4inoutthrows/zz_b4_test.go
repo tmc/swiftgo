@@ -141,6 +141,44 @@ func TestB4InOutBesideAnOrdinaryArgument(t *testing.T) {
 	}
 }
 
+// TestB4NonTrivialInOutDestroysOnce constructs a value through the generated
+// initializer, replaces it through the generated inout binding, and observes
+// both its accessor value and the fixture's destroy counter. Calling the
+// binding twice with the same replacement leaves Val unchanged but destroys
+// two old trackers, so the counter is the ownership oracle rather than a proxy
+// for the call's visible value.
+func TestB4NonTrivialInOutDestroysOnce(t *testing.T) {
+	before, err := lib.GetDestroyCount()
+	if err != nil {
+		t.Fatal(err)
+	}
+	v, err := lib.NewNonTrivialValue(7)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		if err := v.Close(); err != nil {
+			t.Error(err)
+		}
+	}()
+	if got, err := v.Val(); err != nil || got != 7 {
+		t.Fatalf("initial Val() = %d, %v, want 7, nil", got, err)
+	}
+	if err := lib.SwiftinoutxReplaceTracker(v, 41); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := v.Val(); err != nil || got != 41 {
+		t.Fatalf("replaced Val() = %d, %v, want 41, nil", got, err)
+	}
+	after, err := lib.GetDestroyCount()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := after - before; got != 1 {
+		t.Fatalf("one non-trivial inout replacement destroyed %d trackers, want 1", got)
+	}
+}
+
 // TestB4InOutRejectsNilStorage requires a nil pointer to be an error rather
 // than an address the callee dereferences.
 func TestB4InOutRejectsNilStorage(t *testing.T) {

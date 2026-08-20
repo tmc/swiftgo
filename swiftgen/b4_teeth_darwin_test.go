@@ -16,13 +16,10 @@ import (
 // TestB4InOutAndThrowsMutationTeeth is B4's gate over the generated inout and
 // throwing bindings.
 //
-// Each case is one of the four ways the slice could be wrong while every
-// symbol still resolves and every plan still validates. Two are caught by an
-// assertion — a value where an address goes is answered by a fault, a
-// suppressed error register by a disagreement with Swift — and two are caught
-// by the fixture's own counters, which the differential cannot see: it
-// compares strings, and a leaked error box and a released one print the same
-// string.
+// Each case is one of the five ways the slice could be wrong while every
+// symbol still resolves and every plan still validates. Value comparisons
+// catch the placement decisions; fixture counters catch ownership decisions
+// that leave the same visible value.
 //
 // The runner names the generated test each case must redden, rather than
 // crediting any non-zero exit. A mutation that stops the package compiling is
@@ -83,6 +80,21 @@ func TestB4InOutAndThrowsMutationTeeth(t *testing.T) {
 	_ = p0io`,
 		},
 		{
+			// M5. Repeat the non-trivial inout with the same replacement.
+			// The final Val is still right, so the ordinary differential
+			// agrees with Swift; the destroy counter moves twice and is the
+			// only observable that distinguishes the duplicate call.
+			name: "the non-trivial inout binding called twice",
+			gate: "TestB4NonTrivialInOutDestroysOnce",
+			old: `	_, err := planSwiftinoutxReplaceTracker.Execute(lib.symSwiftinoutxReplaceTracker, 0, 0, args)
+	if err != nil {`,
+			new: `	_, err := planSwiftinoutxReplaceTracker.Execute(lib.symSwiftinoutxReplaceTracker, 0, 0, args)
+	if err == nil {
+		_, err = planSwiftinoutxReplaceTracker.Execute(lib.symSwiftinoutxReplaceTracker, 0, 0, args)
+	}
+	if err != nil {`,
+		},
+		{
 			// M4. The error box released twice. Measured directly:
 			// with an instrumented error class, one release runs the
 			// deinit and a second segfaults. Every value the package
@@ -120,10 +132,9 @@ type b4Mutation struct {
 // failed.
 //
 // It differs from [runMutationTeeth] in requiring a named gate rather than the
-// differential. Two of B4's four mutations are invisible to the differential —
-// a leaked error box and a doubled release both produce the same printed
-// strings — so crediting "the package failed somewhere" would credit a build
-// error and would not say which gate has the teeth.
+// differential. Ownership mutations can leave the printed result unchanged,
+// so crediting "the package failed somewhere" would credit a build error and
+// would not say which gate has the teeth.
 func runB4MutationTeeth(t *testing.T, mutations []b4Mutation) {
 	t.Helper()
 	// Null control. Every case below reads a red gate as evidence, and that

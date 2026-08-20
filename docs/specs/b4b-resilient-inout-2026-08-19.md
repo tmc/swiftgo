@@ -229,7 +229,12 @@ one silently lost.
 
 Gained: `swiftfixture..updatePointInout:=swiftfixture.ResilientPoint#true:dx=Swift.Int#false:dy=Swift.Int#false`
 
-## What is not landed
+## What B4b left
+
+`[READ]` This section records the boundary at B4b's commit. B4c later closes it
+in [b4c-nontrivial-inout-2026-08-19.md](b4c-nontrivial-inout-2026-08-19.md);
+the failed prediction is retained here rather than rewritten as if B4b had
+proved the later result.
 
 `[LIMIT]` The non-trivial pointee. `swiftinoutxReplaceTracker` keeps a refusal
 and **its reason changed**: it is no longer refused for being an inout, it is

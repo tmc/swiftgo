@@ -596,6 +596,7 @@ func TestGenerateFixture(t *testing.T) {
 		// B4: an inout beside an ordinary parameter, so the plan places
 		// an address in x0 and a value in x1.
 		"SwiftinoutxAddTo",
+		"SwiftinoutxReplaceTracker",
 		"SwiftstringxChecksum",
 		"SwiftstringxMakeBridged",
 		"SwiftstringxMakeLong",
@@ -824,10 +825,7 @@ func TestGenerateFixture(t *testing.T) {
 		// B4, the second pointee. ResilientPoint is a resilient struct,
 		// so the value is not copied into a buffer this frame owns: the
 		// handle already holds storage Swift initialized, and that
-		// address is what the callee writes through. Its sibling
-		// swiftinoutxReplaceTracker is still refused -- a pointee whose
-		// stored property is a class reference has no shape here, and
-		// the differential cannot spell one. See the B4 record.
+		// address is what the callee writes through.
 		"swiftfixture..updatePointInout:=swiftfixture.ResilientPoint#true:dx=Swift.Int#false:dy=Swift.Int#false",
 		"swiftfixture..wrapOptionalInt:=Swift.Int64#false->Swift.Int64?",
 		"swiftfixture..processEnum:=swiftfixture.SimpleEnum#false->swiftfixture.SimpleEnum",
@@ -1022,7 +1020,11 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture..t3xReadOnlyGet:=Swift.Int#false:=Swift.Int#false->Swift.Int",
 		// The simplest non-extension override subject: a top-level
 		// function whose symbol names E1xMoved.
-		// B4 fixture additions. swifterrorxVoid and
+		// B4's non-trivial pointee. The differential constructs the value
+		// through NewNonTrivialValue and observes it through Val; the
+		// fixture-owned B4 gate reads the destroy counter.
+		"swiftfixture..swiftinoutxReplaceTracker:=swiftfixture.NonTrivialValue#true:val=Swift.Int#false",
+		// Other B4 fixture additions. swifterrorxVoid and
 		// swifterrorxVoidCounted have no result at all in their
 		// identity, which is what a Void declaration looks like here.
 		"swiftfixture..swiftinoutxAddTo:=Swift.Int#true:amount=Swift.Int#false",
@@ -1133,6 +1135,29 @@ func TestGenerateFixture(t *testing.T) {
 	}
 }
 
+// TestB4cNonTrivialInOutAdmission pins the generated admission before a
+// fixture-owned test imports the generated API. Keeping this separate makes
+// an admission mutation an assertion failure; a missing method that merely
+// stops the fixture gate compiling is not a caught mutation.
+func TestB4cNonTrivialInOutAdmission(t *testing.T) {
+	res, _ := generate(t)
+	const identity = "swiftfixture..swiftinoutxReplaceTracker:=swiftfixture.NonTrivialValue#true:val=Swift.Int#false"
+	var bound, accepted bool
+	for _, bind := range res.Bound {
+		if bind.GoName == "SwiftinoutxReplaceTracker" {
+			bound = true
+		}
+	}
+	for _, declaration := range res.Accepted {
+		if declaration.Identity == identity {
+			accepted = true
+		}
+	}
+	if !bound || !accepted {
+		t.Errorf("non-trivial inout: bound = %t, accepted identity = %t, want both true", bound, accepted)
+	}
+}
+
 // TestGenerateFixtureRefusals pins the declarations the generator declines and
 // the reason each is declined for. The interesting direction is a name
 // appearing where it should not: a refusal that quietly becomes a binding is
@@ -1225,14 +1250,11 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// nothing is written back. It is in the accepted-identity list
 		// above and in the ledger.
 		//
-		// swiftinoutxReplaceTracker keeps a refusal and its reason
-		// CHANGED, which is the part to read: it is no longer refused
-		// for being an inout at all. It is refused for the pointee
-		// having no shape -- NonTrivialValue stores a class reference,
-		// so the generator cannot lay it out and the differential
-		// cannot spell a literal for it. That is the fifth piece B4
-		// did not land. See "## Changed expectations" in the B4 record.
-		{"swiftinoutxReplaceTracker", `parameter 0 has type "swiftfixture.NonTrivialValue": type "swiftfixture.NonTrivialValue" has no measured Go lowering`},
+		// swiftinoutxReplaceTracker stood here until B4's fifth piece.
+		// Its private stored class reference is not laid out. The binding
+		// instead constructs through the already-bound initializer and
+		// observes through the matching Val accessor; the accepted list
+		// above pins the same identity this refusal used to carry.
 		{"(unnamed deinit)", "deinitializer is not callable from Go"},
 		{"deinitCount", "static receiver property is unsupported"},
 		// B0 call-plan class coverage: one refused declaration per class the

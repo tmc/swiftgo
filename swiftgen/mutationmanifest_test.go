@@ -243,6 +243,10 @@ var mutationManifest = []manifestEntry{
 	{name: "the resilient struct's address is offset by one word", test: "TestB4bResilientInOutTeeth", gate: "TestGenerateFixture", nullControl: "runTreeMutationTeeth",
 		anchor: "value.Pointer())+8))"},
 
+	// TestB4cNonTrivialInOutTeeth (b4b_inout_teeth_darwin_test.go).
+	{name: "the resilient parameter classified from its private stored fields", test: "TestB4cNonTrivialInOutTeeth", gate: "TestB4cNonTrivialInOutAdmission", nullControl: "runTreeMutationTeeth",
+		anchor: "if !frozen && false {"},
+
 	// TestG1SDKDeterminismMutationTeeth (g1_sdk_teeth_darwin_test.go). The
 	// SDK half of :193, which replaced a gate that parsed one file once.
 	{name: "the parser returns its declarations in map iteration order", test: "TestG1SDKDeterminismMutationTeeth", gate: "TestG1SelectedSDKInputsParseDeterministically", nullControl: "runTreeMutationTeeth",
@@ -499,6 +503,8 @@ var mutationManifest = []manifestEntry{
 		anchor: "$s12swiftfixture15swifterrorxVoidyySiKF"},
 	{name: "the inout writeback skipped", test: "TestB4InOutAndThrowsMutationTeeth", gate: "TestB4InOutWritebackHappensOncePerCall", nullControl: "runB4MutationTeeth",
 		anchor: "\t_ = p0io"},
+	{name: "the non-trivial inout binding called twice", test: "TestB4InOutAndThrowsMutationTeeth", gate: "TestB4NonTrivialInOutDestroysOnce", nullControl: "runB4MutationTeeth",
+		anchor: "\tif err == nil {\n\t\t_, err = planSwiftinoutxReplaceTracker.Execute"},
 	{name: "the thrown error released twice", test: "TestB4InOutAndThrowsMutationTeeth", gate: "TestDifferential", nullControl: "runB4MutationTeeth",
 		anchor: "lib.runtime.ErrorRelease(result.Err)\n\t\tlib.runtime.ErrorRelease(result.Err)"},
 

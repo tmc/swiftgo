@@ -1372,11 +1372,20 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 		if reason != "" {
 			return Binding{}, fmt.Sprintf("parameter %d has type %q: %s", i, p.Type, reason)
 		}
-		if s.kind == shapeStruct && !s.frozen && !g.receiverBound(s.structName) {
+		if s.kind == shapeStruct && !s.frozen {
 			// A resilient struct value exists only as storage Swift
-			// initialized, and the only way to produce one is the type's
-			// own initializer.
-			return Binding{}, fmt.Sprintf("parameter %d type %s cannot be constructed; its initializer is not bound", i, s.structName)
+			// initialized. The differential constructs it through the
+			// receiver's bound initializer and observes an inout through
+			// matching accessors; its stored fields are private layout and
+			// are not an input to either operation.
+			profile, reason := g.resilientParamShape(s)
+			if reason != "" {
+				if reason == unboundInitializerReason {
+					return Binding{}, fmt.Sprintf("parameter %d type %s %s", i, s.structName, reason)
+				}
+				return Binding{}, fmt.Sprintf("parameter %d type %s: %s", i, s.structName, reason)
+			}
+			s = profile
 		}
 		paramShapes[i] = s
 		goParams[i] = s.goType
@@ -1609,6 +1618,45 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 		Plan:        plan,
 		Producers:   producers,
 	}, ""
+}
+
+const unboundInitializerReason = "cannot be constructed; its initializer is not bound"
+
+// resilientParamShape derives the values a differential may name for a
+// resilient struct parameter. Every initializer argument must have a readable
+// integer property of the same name and type. That conjunction gives both
+// sides an independent construction and observation path without treating a
+// stored-property list as public layout.
+func (g *Generator) resilientParamShape(s shape) (shape, string) {
+	receivers, _ := g.receiverBindings()
+	var receiver *ReceiverBinding
+	for i := range receivers {
+		if receivers[i].TypeName == s.structName && !receivers[i].IsClass {
+			receiver = &receivers[i]
+			break
+		}
+	}
+	if receiver == nil {
+		return shape{}, unboundInitializerReason
+	}
+	properties := make(map[string]PropertyBinding, len(receiver.Properties))
+	for _, property := range receiver.Properties {
+		properties[property.Name] = property
+	}
+	fields := make([]structField, len(receiver.InitParams))
+	for i, goType := range receiver.InitParams {
+		label := receiver.InitLabels[i]
+		property, ok := properties[label]
+		if label == "" || !ok || property.Type != goType || goType != "int" {
+			return shape{}, fmt.Sprintf("initializer parameter %q has no matching readable integer property", label)
+		}
+		fields[i] = structField{name: label, width: 8, offset: 8 * i, goType: goType}
+	}
+	if len(fields) == 0 {
+		return shape{}, "bound initializer has no values for a differential"
+	}
+	s.fields = fields
+	return s, ""
 }
 
 // existentialProducers lists the declarations of this module that return a
