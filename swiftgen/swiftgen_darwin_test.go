@@ -645,6 +645,10 @@ func TestGenerateFixture(t *testing.T) {
 		"T3xPairGet",
 		"T3xPairSet",
 		"T3xReadOnlyGet",
+		// B4's resilient-struct inout. The binding takes the handle
+		// itself rather than a pointer to a Go word, because the value
+		// it addresses is Swift's.
+		"UpdatePointInout",
 		"VariadicSum",
 		"WrapOptionalInt",
 	}
@@ -817,6 +821,14 @@ func TestGenerateFixture(t *testing.T) {
 		// #true suffix has always recorded the inout flag, so this line
 		// moved from the refused list to this one with the same text.
 		"swiftfixture..incrementScalarInout:=Swift.Int#true",
+		// B4, the second pointee. ResilientPoint is a resilient struct,
+		// so the value is not copied into a buffer this frame owns: the
+		// handle already holds storage Swift initialized, and that
+		// address is what the callee writes through. Its sibling
+		// swiftinoutxReplaceTracker is still refused -- a pointee whose
+		// stored property is a class reference has no shape here, and
+		// the differential cannot spell one. See the B4 record.
+		"swiftfixture..updatePointInout:=swiftfixture.ResilientPoint#true:dx=Swift.Int#false:dy=Swift.Int#false",
 		"swiftfixture..wrapOptionalInt:=Swift.Int64#false->Swift.Int64?",
 		"swiftfixture..processEnum:=swiftfixture.SimpleEnum#false->swiftfixture.SimpleEnum",
 		"swiftfixture..sumEightArgs:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int",
@@ -1201,14 +1213,26 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		{"t2axCallForeign", "is declared in module Swift, whose protocol declarations this interface does not print"},
 		// incrementScalarInout stood here as {"incrementScalarInout",
 		// "inout parameter"} until B4 measured the caller's storage.
-		// It is bound now. updatePointInout keeps a refusal, but a
-		// narrower one: its pointee is a resilient struct, and
-		// assigning through the address destroys the old value, which
-		// B4 measured at the swiftcall level and did not express in a
-		// generated binding. See "## Changed expectations" in the B4
-		// record.
-		{"updatePointInout", "inout parameter of type swiftfixture.ResilientPoint; only a whole-word integer pointee's storage is measured"},
-		{"swiftinoutxReplaceTracker", "inout parameter of type swiftfixture.NonTrivialValue; only a whole-word integer pointee's storage is measured"},
+		//
+		// updatePointInout stood here too, as {"updatePointInout",
+		// "inout parameter of type swiftfixture.ResilientPoint; only a
+		// whole-word integer pointee's storage is measured"}, until
+		// B4's second half bound it. That refusal is satisfied rather
+		// than dropped: the pointee is a resilient struct, and the
+		// answer to the destroy-on-assign question turned out not to
+		// be a wider buffer but no buffer at all -- the handle's own
+		// storage is handed over in place, so nothing is copied and
+		// nothing is written back. It is in the accepted-identity list
+		// above and in the ledger.
+		//
+		// swiftinoutxReplaceTracker keeps a refusal and its reason
+		// CHANGED, which is the part to read: it is no longer refused
+		// for being an inout at all. It is refused for the pointee
+		// having no shape -- NonTrivialValue stores a class reference,
+		// so the generator cannot lay it out and the differential
+		// cannot spell a literal for it. That is the fifth piece B4
+		// did not land. See "## Changed expectations" in the B4 record.
+		{"swiftinoutxReplaceTracker", `parameter 0 has type "swiftfixture.NonTrivialValue": type "swiftfixture.NonTrivialValue" has no measured Go lowering`},
 		{"(unnamed deinit)", "deinitializer is not callable from Go"},
 		{"deinitCount", "static receiver property is unsupported"},
 		// B0 call-plan class coverage: one refused declaration per class the

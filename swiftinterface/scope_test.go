@@ -517,12 +517,24 @@ func TestInOutParameterRefused(t *testing.T) {
 			want: VerdictUnsupportedShape,
 		},
 		{
-			// A non-trivial pointee is refused by name. Assigning
-			// through the address destroys the old value, and that
-			// destroy has to happen exactly once.
+			// This wanted VerdictUnsupportedShape until B4, on the
+			// reasoning that assigning through the address destroys
+			// the old value and that destroy has to happen exactly
+			// once. The reasoning held; the conclusion did not. The
+			// destroy happens exactly once precisely BECAUSE this
+			// layer stops refusing: a nominal type of the module is
+			// passed to the generator, which hands the callee the
+			// handle's own storage rather than a copy, so there is
+			// one value at one address with one owner.
+			//
+			// This layer cannot answer the question anyway. Whether
+			// the type is resilient, and whether its initializer is
+			// bound, are facts about the built image that a printed
+			// interface line does not carry. Refusing here was
+			// answering a question this package cannot see.
 			name: "inout parameter of a nominal type",
 			src:  "public func bump(_ v: inout mp.Holder)",
-			want: VerdictUnsupportedShape,
+			want: VerdictDirect,
 		},
 		{
 			name: "ordinary parameter stays direct",

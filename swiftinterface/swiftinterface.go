@@ -2682,9 +2682,20 @@ func Classify(d *Decl, handle uintptr) {
 		// and a non-trivial pointee raises the copy-in/copy-out
 		// question, since assigning through the address destroys the
 		// old value and that destroy has to happen exactly once.
-		if p.InOut && !measuredInOutPointee[strings.TrimSpace(p.Type)] {
+		// B4 answers the second of those. A nominal type of this
+		// module is admitted here and answered properly by the
+		// generator, which is the package that knows whether the type
+		// is resilient and whether its initializer is bound. The
+		// copy-in/copy-out question is not settled by widening the
+		// buffer, it is settled by not copying: the generated handle
+		// already owns storage Swift initialized, so the callee is
+		// handed THAT address, destroys the old value in place, and
+		// leaves one initialized value the handle's Close destroys
+		// exactly once.
+		pointee := strings.TrimSpace(p.Type)
+		if p.InOut && !measuredInOutPointee[pointee] && !strings.HasPrefix(pointee, d.Module+".") {
 			d.Verdict = VerdictUnsupportedShape
-			d.Reason = "inout parameter of type " + strings.TrimSpace(p.Type) +
+			d.Reason = "inout parameter of type " + pointee +
 				"; only a whole-word integer pointee's storage is measured"
 			return
 		}

@@ -179,8 +179,7 @@
     {
       "index": 32,
       "identity": "swiftfixture..updatePointInout:=swiftfixture.ResilientPoint#true:dx=Swift.Int#false:dy=Swift.Int#false",
-      "verdict": "refused",
-      "reason": "unsupported-shape: inout parameter of type swiftfixture.ResilientPoint; only a whole-word integer pointee's storage is measured"
+      "verdict": "accepted"
     },
     {
       "index": 33,
@@ -3089,7 +3088,7 @@
       "index": 550,
       "identity": "swiftfixture..swiftinoutxReplaceTracker:=swiftfixture.NonTrivialValue#true:val=Swift.Int#false",
       "verdict": "refused",
-      "reason": "unsupported-shape: inout parameter of type swiftfixture.NonTrivialValue; only a whole-word integer pointee's storage is measured"
+      "reason": "parameter 0 has type \"swiftfixture.NonTrivialValue\": type \"swiftfixture.NonTrivialValue\" has no measured Go lowering"
     },
     {
       "index": 551,
@@ -3872,6 +3871,7 @@
     "parameter 0 has type \"swiftfixture.B3aPayload\": enum B3aPayload case value(Swift.Int) carries a payload, whose layout is unmeasured": 1,
     "parameter 0 has type \"swiftfixture.B3aResilientChoice\": enum B3aResilientChoice is not frozen; its cases are not part of its ABI": 1,
     "parameter 0 has type \"swiftfixture.DestroyTracker?\": optional payload swiftfixture.DestroyTracker: type \"swiftfixture.DestroyTracker\" has no measured Go lowering": 1,
+    "parameter 0 has type \"swiftfixture.NonTrivialValue\": type \"swiftfixture.NonTrivialValue\" has no measured Go lowering": 1,
     "parameter 0 has type \"swiftfixture.T2bxAnyValue\": T2bxAnyValue is an erasing box: a frozen struct whose one stored property is the class reference swiftfixture.T2bxAnyValueStorage, so the value is returned directly in one register at +1 and nothing here runs the release it owes": 1,
     "parameter 0 type PackedSubword cannot be constructed; its initializer is not bound": 1,
     "property accessor is unresolved or unsupported": 51,
@@ -3906,8 +3906,6 @@
     "unmeasured: variadic of Swift.String, which Swift passes as an Array: Array of String parameter": 1,
     "unmeasured: variadic of Swift.UInt8, which Swift passes as an Array: Array of Swift.UInt8 parameter; the measured elements are Int, Int64, Double and Float": 1,
     "unsupported property type": 21,
-    "unsupported-shape: inout parameter of type swiftfixture.NonTrivialValue; only a whole-word integer pointee's storage is measured": 1,
-    "unsupported-shape: inout parameter of type swiftfixture.ResilientPoint; only a whole-word integer pointee's storage is measured": 1,
     "unsupported-shape: member of extension Foundation.UUID; extension target is foreign module": 2,
     "unsupported-shape: member of extension swiftfixture.D1xInputs; extension target is missing or ambiguous": 1,
     "unsupported-shape: member of extension swiftfixture.D1xThunkBase; extension target is not a final class": 4,

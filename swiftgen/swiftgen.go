@@ -1381,15 +1381,37 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 		paramShapes[i] = s
 		goParams[i] = s.goType
 		if p.InOut {
-			// swiftinterface admits only a whole-word integer
-			// pointee, so this is the second guard rather than the
-			// first; it stands because the two packages answer
-			// separately and a shape that reached here unadmitted
-			// would be bound as a pointer to the wrong thing.
-			if s.kind != shapeScalar || s.words != 1 || s.file != swiftcall.KindInt || s.width != 8 {
-				return Binding{}, fmt.Sprintf("parameter %d is inout of %s, whose storage is not one whole integer word", i, p.Type)
+			// swiftinterface admits a whole-word integer pointee and
+			// any nominal type of this module, so this is the second
+			// guard rather than the first; it stands because the two
+			// packages answer separately and a shape that reached
+			// here unadmitted would be bound as a pointer to the
+			// wrong thing.
+			//
+			// Two pointees are lowered, differently, because they are
+			// owned differently.
+			switch {
+			case s.kind == shapeScalar && s.words == 1 && s.file == swiftcall.KindInt && s.width == 8:
+				// A word this frame copies in and back out. The
+				// value owns nothing, so duplicating its bits
+				// owes no destroy.
+				goParams[i] = "*" + s.goType
+			case s.kind == shapeStruct && !s.frozen:
+				// A resilient struct is handed over IN PLACE, and
+				// its Go type is already the handle, so goParams
+				// stands as the shape left it. The handle owns
+				// storage Swift initialized; there is no copy in
+				// and no writeback. Copying in would duplicate a
+				// value that owns a reference -- two owners, one
+				// destroy -- and copying out would overwrite the
+				// old value without destroying it, a dropped
+				// destroy that is invisible for a word. The callee
+				// destroys the old value and leaves a new
+				// initialized one at the same address, which the
+				// handle's Close destroys exactly once.
+			default:
+				return Binding{}, fmt.Sprintf("parameter %d is inout of %s, whose storage is neither one whole integer word nor a resilient struct this handle owns", i, p.Type)
 			}
-			goParams[i] = "*" + s.goType
 		}
 	}
 	// A value of protocol type has to come from somewhere. The container
@@ -1665,6 +1687,15 @@ func (g *Generator) typeKinds(spellings []string) map[string]swiftmangle.Nominal
 // the map held and the whole declaration was refused as unmangleable.
 func typeNames(spelling string) []string {
 	s := strings.TrimSpace(spelling)
+	// An inout parameter's spelling carries the modifier, and the kind
+	// belongs to the pointee. The mangler strips it on its side and asks
+	// for the bare type's kind, so a spelling left unstripped here builds
+	// a map the mangler cannot find its type in, and the declaration is
+	// refused for needing a kind the module does declare. Unreachable
+	// until B4, because no inout of a module type was admitted before it.
+	if rest, ok := strings.CutPrefix(s, "inout "); ok {
+		return typeNames(rest)
+	}
 	if inner, ok := optionalPayload(s); ok {
 		return append(typeNames(inner), s)
 	}
@@ -3513,6 +3544,15 @@ func plainBinding(bound []Binding) (Binding, string, bool) {
 // arguments its constructor takes for sample row 0.
 func ownedBinding(bound []Binding) (bind Binding, typeName, ctorArgs string, ok bool) {
 	for _, b := range bound {
+		// The gate's template spells one argument and one result, so
+		// the binding it picks has to have exactly that. The constraint
+		// used to be incidental -- every binding with a resilient
+		// struct parameter took only that parameter and returned a
+		// value -- and B4's inout is the first that does not: it takes
+		// the value plus two scalars and answers with an effect.
+		if len(b.ParamShapes) != 1 || b.Result == "" {
+			continue
+		}
 		for i, s := range b.ParamShapes {
 			if s.kind == shapeStruct && !s.frozen {
 				return b, s.structName, structGoFields(s, 0, i), true
@@ -4398,7 +4438,18 @@ func effectSwiftExpr(bind Binding, row int) string {
 		if bindingInOut(bind, i) {
 			fmt.Fprintf(&pre, "var a%d = %s; ", i, lit)
 			spelling = fmt.Sprintf("&a%d", i)
-			fmt.Fprintf(&tail, ":\\(a%d)", i)
+			if s.kind == shapeStruct && !s.frozen {
+				// Field by field, because the Go side reads the
+				// value back through the type's accessors and
+				// cannot render a resilient struct whole. The
+				// alternative is comparing against Swift's
+				// description, which is not part of the ABI.
+				for _, f := range s.fields {
+					fmt.Fprintf(&tail, ":\\(a%d.%s)", i, f.name)
+				}
+			} else {
+				fmt.Fprintf(&tail, ":\\(a%d)", i)
+			}
 		}
 		if label := bind.Labels[i]; label != "" {
 			args.WriteString(label + ": " + spelling)

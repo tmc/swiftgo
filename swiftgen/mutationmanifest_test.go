@@ -232,6 +232,17 @@ var mutationManifest = []manifestEntry{
 	{name: "delegate calls are serialized onto a pinned worker", test: "TestD2ForeignThreadMutationTeeth", gate: "TestDelegateOnAForeignThread", nullControl: "runTreeMutationTeeth",
 		anchor: "\t\tgo func() { runtime.LockOSThread(); done <- impls[idx](args) }()"},
 
+	// TestB4bResilientInOutTeeth (b4b_inout_teeth_darwin_test.go). B4's
+	// second pointee, and ONE tooth on purpose. The mutation specific to
+	// the lowering -- copy-in/copy-out restored for the new shape -- was
+	// run and refused by the runner as a build error rather than a caught
+	// mutation, because the wrong lowering cannot compile at all. The tooth
+	// carried here is behavioural and SHARED with every by-value resilient
+	// struct: the two emit the identical argument word, so no mutation of
+	// this tree fires on the inout alone.
+	{name: "the resilient struct's address is offset by one word", test: "TestB4bResilientInOutTeeth", gate: "TestGenerateFixture", nullControl: "runTreeMutationTeeth",
+		anchor: "value.Pointer())+8))"},
+
 	// TestG1SDKDeterminismMutationTeeth (g1_sdk_teeth_darwin_test.go). The
 	// SDK half of :193, which replaced a gate that parsed one file once.
 	{name: "the parser returns its declarations in map iteration order", test: "TestG1SDKDeterminismMutationTeeth", gate: "TestG1SelectedSDKInputsParseDeterministically", nullControl: "runTreeMutationTeeth",

@@ -90,6 +90,25 @@ func bindingInOut(bind Binding, i int) bool {
 	return i < len(bind.InOut) && bind.InOut[i]
 }
 
+// bindingInOutCopied reports whether parameter i is an inout the caller copies
+// into a buffer of its own and copies back out.
+//
+// Only the whole-word integer pointee is copied. A resilient struct is handed
+// over in place: the Go value is already a handle over storage Swift
+// initialized, so there is nothing to copy in, nothing to write back, and no
+// pin to take here -- the handle pinned its own buffer when it allocated it,
+// and holds it for as long as the handle lives, which is longer than the call.
+//
+// Copying such a value would be wrong twice over rather than merely wasteful.
+// Copy-in duplicates the bits of a value that owns a reference, leaving two
+// owners and one destroy; copy-out writes the new value over the old without
+// destroying the old, which is a dropped destroy. Neither is visible for a
+// word, which owns nothing, and both are visible for a value whose value
+// witness table sets IsNonPOD.
+func bindingInOutCopied(bind Binding, i int) bool {
+	return bindingInOut(bind, i) && i < len(bind.ParamShapes) && bind.ParamShapes[i].kind == shapeScalar
+}
+
 // emitThrowCheck writes the untyped-throw protocol on the Go side of a
 // throwing binding: read x21, and on a non-zero value release the box exactly
 // once and report it as this binding's error.
@@ -214,7 +233,7 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 	// the pin has to be in force before the call, not merely before the
 	// return.
 	for i := range bind.ParamShapes {
-		if !bindingInOut(bind, i) {
+		if !bindingInOutCopied(bind, i) {
 			continue
 		}
 		fmt.Fprintf(b, "\tif %s == nil {\n", names[i])
@@ -320,12 +339,18 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 		arg = emitSubstitutedArg
 	}
 	for i, s := range bind.ParamShapes {
-		if bindingInOut(bind, i) {
+		if bindingInOutCopied(bind, i) {
 			// The word is the address of the storage laid out
 			// above, not the value. Measured under controlled
 			// variation: inoutInt(inout Int) dereferences x0 while
 			// byValInt(Int) reads it, so a value here is a wild
 			// pointer the callee writes through.
+			//
+			// A resilient struct inout does not come through here.
+			// Its argument is the handle's own storage address,
+			// which is what emitArg already emits for the value
+			// case -- the same word, differing only in what the
+			// callee is permitted to do to what it addresses.
 			fmt.Fprintf(b, "\targs = append(args, swiftcall.Int(uintptr(unsafe.Pointer(&%s))))\n", inOutVar(i))
 			continue
 		}
@@ -397,7 +422,7 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 	// finished writing. A binding that copied back regardless would hand
 	// the caller a value it has no evidence for, alongside an error.
 	for i, s := range bind.ParamShapes {
-		if !bindingInOut(bind, i) {
+		if !bindingInOutCopied(bind, i) {
 			continue
 		}
 		emitInOutWriteback(b, names[i], i, s)
@@ -1586,27 +1611,57 @@ func emitFallibleVerifyHelper(b *bytes.Buffer, bind Binding) {
 // into "threw" would let a binding that never runs agree with a Swift
 // expression that threw.
 func emitEffectVerifyHelper(b *bytes.Buffer, bind Binding) {
-	fmt.Fprintf(b, "func swiftVerify%s(", bind.GoName)
-	for i, t := range bind.Params {
-		if i > 0 {
-			b.WriteString(", ")
+	// A resilient struct parameter is spelled as its stored fields here,
+	// exactly as it is for a by-value one: the Go side cannot write a
+	// literal for a value whose layout is not public, so the row's
+	// arguments are the field values and the helper builds the value
+	// through the type's own initializer. That is also why the parameter
+	// list is flattened -- one Go parameter per field, in declaration
+	// order -- and the row's call site already passes it that way.
+	var params, body strings.Builder
+	var args, out, closers []string
+	slot := 0
+	param := func(goType string) string {
+		if slot > 0 {
+			params.WriteString(", ")
 		}
-		fmt.Fprintf(b, "a%d %s", i, strings.TrimPrefix(t, "*"))
+		name := fmt.Sprintf("a%d", slot)
+		slot++
+		fmt.Fprintf(&params, "%s %s", name, goType)
+		return name
 	}
-	b.WriteString(") string {\n")
-	var args []string
-	for i := range bind.Params {
-		if bindingInOut(bind, i) {
-			args = append(args, fmt.Sprintf("&a%d", i))
+	for i, s := range bind.ParamShapes {
+		if s.kind == shapeStruct && !s.frozen {
+			var fields []string
+			for _, f := range s.fields {
+				fields = append(fields, param(f.goType))
+			}
+			v := fmt.Sprintf("v%d", i)
+			fmt.Fprintf(&body, "\t%s, err := lib.New%s(%s)\n\tif err != nil { panic(err) }\n",
+				v, s.structName, strings.Join(fields, ", "))
+			args = append(args, v)
+			closers = append(closers, v)
 			continue
 		}
-		args = append(args, fmt.Sprintf("a%d", i))
+		name := param(strings.TrimPrefix(bind.Params[i], "*"))
+		if bindingInOut(bind, i) {
+			args = append(args, "&"+name)
+			continue
+		}
+		args = append(args, name)
 	}
+	fmt.Fprintf(b, "func swiftVerify%s(%s) string {\n", bind.GoName, params.String())
+	b.WriteString(body.String())
 	call := fmt.Sprintf("lib.%s(%s)", bind.GoName, strings.Join(args, ", "))
+	// err is already declared when a resilient struct was constructed above.
+	assign := ":="
+	if len(closers) > 0 {
+		assign = "="
+	}
 	if bind.Result != "" {
-		fmt.Fprintf(b, "\tgot, err := %s\n", call)
+		fmt.Fprintf(b, "\tgot, err %s %s\n", assign, call)
 	} else {
-		fmt.Fprintf(b, "\terr := %s\n", call)
+		fmt.Fprintf(b, "\terr %s %s\n", assign, call)
 	}
 	b.WriteString("\tif err != nil {\n")
 	if bind.Throws {
@@ -1617,11 +1672,36 @@ func emitEffectVerifyHelper(b *bytes.Buffer, bind Binding) {
 		b.WriteString("\t\tpanic(err)\n")
 	}
 	b.WriteString("\t}\n")
-	out := []string{"\"ok\""}
-	for i := range bind.Params {
-		if bindingInOut(bind, i) {
-			out = append(out, fmt.Sprintf("fmt.Sprint(a%d)", i))
+	out = []string{"\"ok\""}
+	slot = 0
+	for i, s := range bind.ParamShapes {
+		if s.kind == shapeStruct && !s.frozen {
+			if bindingInOut(bind, i) {
+				// The value the callee left behind is read back
+				// through the type's own accessors, field by
+				// field, and the Swift side of the row
+				// interpolates the same fields. Rendering the
+				// whole value instead would compare against
+				// Swift's description for a resilient struct,
+				// which is not part of its ABI and is not what
+				// this row is measuring.
+				for _, f := range s.fields {
+					got := fmt.Sprintf("f%d%s", i, exportName(f.name))
+					fmt.Fprintf(b, "\t%s, err := v%d.%s()\n\tif err != nil { panic(err) }\n",
+						got, i, exportName(f.name))
+					out = append(out, "fmt.Sprint("+got+")")
+				}
+			}
+			slot += len(s.fields)
+			continue
 		}
+		if bindingInOut(bind, i) {
+			out = append(out, fmt.Sprintf("fmt.Sprint(a%d)", slot))
+		}
+		slot++
+	}
+	for _, v := range closers {
+		fmt.Fprintf(b, "\tif err := %s.Close(); err != nil { panic(err) }\n", v)
 	}
 	if bind.Result != "" {
 		out = append(out, resultRender(bind.ResultShape, "got"))
