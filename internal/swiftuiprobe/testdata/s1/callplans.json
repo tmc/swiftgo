@@ -1,0 +1,254 @@
+{
+  "lookups": [
+    {"name": "TypeText", "identity": "SwiftUI.Text", "kind": "type", "value": "7SwiftUI4TextV"},
+    {"name": "TypeAnyView", "identity": "SwiftUI.AnyView", "kind": "type", "value": "7SwiftUI7AnyViewV"},
+    {"name": "TypeImage", "identity": "SwiftUI.Image", "kind": "type", "value": "7SwiftUI5ImageV"},
+    {"name": "TypeRectangle", "identity": "SwiftUI.Rectangle", "kind": "type", "value": "7SwiftUI9RectangleV"},
+    {"name": "TypeSpacer", "identity": "SwiftUI.Spacer", "kind": "type", "value": "7SwiftUI6SpacerV"},
+    {"name": "TypeButtonText", "identity": "SwiftUI.Button<SwiftUI.Text>", "kind": "type", "value": "7SwiftUI6ButtonVyAA4TextVG"},
+    {"name": "TypeToggleText", "identity": "SwiftUI.Toggle<SwiftUI.Text>", "kind": "type", "value": "7SwiftUI6ToggleVyAA4TextVG"},
+    {"name": "TypeColor", "identity": "SwiftUI.Color", "kind": "type", "value": "7SwiftUI5ColorV"},
+    {"name": "TypeRGBColorSpace", "identity": "SwiftUI.Color.RGBColorSpace", "kind": "type", "value": "7SwiftUI5ColorV13RGBColorSpaceO"},
+    {"name": "ProtocolView", "identity": "SwiftUI.View", "kind": "protocol", "value": "$s7SwiftUI4ViewMp"},
+    {"name": "ProtocolShapeStyle", "identity": "SwiftUI.ShapeStyle", "kind": "protocol", "value": "$s7SwiftUI10ShapeStyleMp"}
+  ],
+  "calls": [
+    {
+      "name": "TextInit",
+      "identity": "SwiftUI.Text.init(verbatim: Swift.String)",
+      "minimum_macos": "10.15",
+      "symbol": "$s7SwiftUI4TextV8verbatimACSS_tcfC",
+      "self": "none",
+      "args": [{"kind": "int", "reg": 0}, {"kind": "int", "reg": 1}],
+      "result": {"kind": "int", "reg": 0, "count": 4}
+    },
+    {
+      "name": "AnyViewInit",
+      "identity": "SwiftUI.AnyView.init<A where A: SwiftUI.View>(A)",
+      "minimum_macos": "10.15",
+      "symbol": "$s7SwiftUI7AnyViewVyACxcAA0D0RzlufC",
+      "self": "none",
+      "args": [{"kind": "int", "reg": 0, "ownership": "take"}],
+      "hidden": [{"name": "value-metadata", "reg": 1}, {"name": "value-witness", "reg": 2}],
+      "result": {"kind": "int", "reg": 0, "ownership": "take"}
+    },
+    {
+      "name": "ImageSystemNameInit",
+      "identity": "SwiftUI.Image.init(systemName: Swift.String)",
+      "minimum_macos": "11.0",
+      "symbol": "$s7SwiftUI5ImageV10systemNameACSS_tcfC",
+      "self": "none",
+      "args": [{"kind": "int", "reg": 0}, {"kind": "int", "reg": 1}],
+      "result": {"kind": "int", "reg": 0, "ownership": "take"}
+    },
+    {
+      "name": "RectangleInit",
+      "identity": "SwiftUI.Rectangle.init()",
+      "minimum_macos": "10.15",
+      "symbol": "$s7SwiftUI9RectangleVACycfC",
+      "self": "none",
+      "result": {"kind": "none"}
+    },
+    {
+      "name": "SpacerInit",
+      "identity": "SwiftUI.Spacer.init(minLength: CoreGraphics.CGFloat?)",
+      "minimum_macos": "10.15",
+      "symbol": "$s7SwiftUI6SpacerV9minLengthAC12CoreGraphics7CGFloatVSg_tcfC",
+      "self": "none",
+      "args": [{"kind": "int", "reg": 0}, {"kind": "int", "width": 1, "align": 1, "reg": 1}],
+      "result": {"kind": "int", "reg": 0, "count": 2}
+    },
+    {
+      "name": "LocalizedStringKeyInit",
+      "identity": "SwiftUI.LocalizedStringKey.init(stringLiteral: Swift.String)",
+      "minimum_macos": "10.15",
+      "symbol": "$s7SwiftUI18LocalizedStringKeyV13stringLiteralACSS_tcfC",
+      "self": "none",
+      "args": [{"kind": "int", "reg": 0}, {"kind": "int", "reg": 1}],
+      "result": {"kind": "int", "reg": 0, "count": 4}
+    },
+    {
+      "name": "ButtonTextInit",
+      "identity": "SwiftUI.Button<SwiftUI.Text>.init(_: SwiftUI.LocalizedStringKey, action: () -> Swift.Void)",
+      "minimum_macos": "10.15",
+      "symbol": "$s7SwiftUI6ButtonVA2A4TextVRszrlE_6actionACyAEGAA18LocalizedStringKeyV_yyctcfC",
+      "self": "none",
+      "indirect_result": true,
+      "args": [{"kind": "int", "reg": 0}, {"kind": "int", "reg": 1}, {"kind": "int", "reg": 2}, {"kind": "int", "reg": 3}, {"kind": "int", "reg": 4}, {"kind": "int", "reg": 5}],
+      "result": {"kind": "none"}
+    },
+    {
+      "name": "ToggleTextInit",
+      "identity": "SwiftUI.Toggle<SwiftUI.Text>.init(_: SwiftUI.LocalizedStringKey, isOn: SwiftUI.Binding<Swift.Bool>)",
+      "minimum_macos": "10.15",
+      "symbol": "$s7SwiftUI6ToggleVA2A4TextVRszrlE_4isOnACyAEGAA18LocalizedStringKeyV_AA7BindingVySbGtcfC",
+      "self": "none",
+      "indirect_result": true,
+      "args": [{"kind": "int", "reg": 0}, {"kind": "int", "reg": 1}, {"kind": "int", "reg": 2}, {"kind": "int", "reg": 3}, {"kind": "int", "reg": 4}, {"kind": "int", "reg": 5}, {"kind": "int", "reg": 6}],
+      "result": {"kind": "none"}
+    },
+    {
+      "name": "UnitPointCenter",
+      "identity": "static SwiftUI.UnitPoint.center.getter",
+      "minimum_macos": "10.15",
+      "symbol": "$s7SwiftUI9UnitPointV6centerACvgZ",
+      "self": "none",
+      "result": {"kind": "float", "reg": 0, "count": 2}
+    },
+    {
+      "name": "AngleDegrees",
+      "identity": "static SwiftUI.Angle.degrees(Swift.Double)",
+      "minimum_macos": "10.15",
+      "symbol": "$s7SwiftUI5AngleV7degreesyACSdFZ",
+      "self": "none",
+      "args": [{"kind": "float", "reg": 0}],
+      "result": {"kind": "float", "reg": 0}
+    },
+    {
+      "name": "AlignmentCenter",
+      "identity": "static SwiftUI.Alignment.center.getter",
+      "minimum_macos": "10.15",
+      "symbol": "$s7SwiftUI9AlignmentV6centerACvgZ",
+      "self": "none",
+      "result": {"kind": "int", "reg": 0, "count": 2}
+    },
+    {
+      "name": "EdgeSetInit",
+      "identity": "SwiftUI.Edge.Set.init(rawValue: Swift.Int8)",
+      "minimum_macos": "10.15",
+      "symbol": "$s7SwiftUI4EdgeO3SetV8rawValueAEs4Int8V_tcfC",
+      "self": "none",
+      "args": [{"kind": "int", "width": 1, "align": 1, "reg": 0}],
+      "result": {"kind": "int", "reg": 0}
+    },
+    {
+      "name": "ColorInit",
+      "identity": "SwiftUI.Color.init(_: SwiftUI.Color.RGBColorSpace, red: Swift.Double, green: Swift.Double, blue: Swift.Double, opacity: Swift.Double)",
+      "minimum_macos": "10.15",
+      "symbol": "$s7SwiftUI5ColorV_3red5green4blue7opacityA2C13RGBColorSpaceO_S4dtcfC",
+      "self": "none",
+      "args": [{"kind": "int", "reg": 0}, {"kind": "float", "reg": 0}, {"kind": "float", "reg": 1}, {"kind": "float", "reg": 2}, {"kind": "float", "reg": 3}],
+      "result": {"kind": "int", "reg": 0, "ownership": "take"}
+    },
+    {
+      "name": "ModifierOpacity",
+      "identity": "SwiftUI.View.opacity(Swift.Double)",
+      "minimum_macos": "10.15",
+      "symbol": "$s7SwiftUI4ViewPAAE7opacityyQrSdF",
+      "descriptor": "$s7SwiftUI4ViewPAAE7opacityyQrSdFQOMQ",
+      "self": "pointer",
+      "indirect_result": true,
+      "args": [{"kind": "float", "reg": 0}],
+      "hidden": [{"name": "receiver-metadata", "reg": 0}, {"name": "receiver-witness", "reg": 1}],
+      "result": {"kind": "none"}
+    },
+    {
+      "name": "ModifierOffset",
+      "identity": "SwiftUI.View.offset(x: CoreGraphics.CGFloat, y: CoreGraphics.CGFloat)",
+      "minimum_macos": "10.15",
+      "symbol": "$s7SwiftUI4ViewPAAE6offset1x1yQr12CoreGraphics7CGFloatV_AItF",
+      "descriptor": "$s7SwiftUI4ViewPAAE6offset1x1yQr12CoreGraphics7CGFloatV_AItFQOMQ",
+      "self": "pointer",
+      "indirect_result": true,
+      "args": [{"kind": "float", "reg": 0}, {"kind": "float", "reg": 1}],
+      "hidden": [{"name": "receiver-metadata", "reg": 0}, {"name": "receiver-witness", "reg": 1}],
+      "result": {"kind": "none"}
+    },
+    {
+      "name": "ModifierBold",
+      "identity": "SwiftUI.View.bold(Swift.Bool)",
+      "minimum_macos": "13.0",
+      "symbol": "$s7SwiftUI4ViewPAAE4boldyQrSbF",
+      "descriptor": "$s7SwiftUI4ViewPAAE4boldyQrSbFQOMQ",
+      "self": "pointer",
+      "indirect_result": true,
+      "args": [{"kind": "int", "width": 1, "align": 1, "reg": 0}],
+      "hidden": [{"name": "receiver-metadata", "reg": 1}, {"name": "receiver-witness", "reg": 2}],
+      "result": {"kind": "none"}
+    },
+    {
+      "name": "ModifierItalic",
+      "identity": "SwiftUI.View.italic(Swift.Bool)",
+      "minimum_macos": "13.0",
+      "symbol": "$s7SwiftUI4ViewPAAE6italicyQrSbF",
+      "descriptor": "$s7SwiftUI4ViewPAAE6italicyQrSbFQOMQ",
+      "self": "pointer",
+      "indirect_result": true,
+      "args": [{"kind": "int", "width": 1, "align": 1, "reg": 0}],
+      "hidden": [{"name": "receiver-metadata", "reg": 1}, {"name": "receiver-witness", "reg": 2}],
+      "result": {"kind": "none"}
+    },
+    {
+      "name": "ModifierScale",
+      "identity": "SwiftUI.View.scaleEffect(_: CoreGraphics.CGFloat, anchor: SwiftUI.UnitPoint)",
+      "minimum_macos": "10.15",
+      "symbol": "$s7SwiftUI4ViewPAAE11scaleEffect_6anchorQr12CoreGraphics7CGFloatV_AA9UnitPointVtF",
+      "descriptor": "$s7SwiftUI4ViewPAAE11scaleEffect_6anchorQr12CoreGraphics7CGFloatV_AA9UnitPointVtFQOMQ",
+      "self": "pointer",
+      "indirect_result": true,
+      "args": [{"kind": "float", "reg": 0}, {"kind": "float", "reg": 1}, {"kind": "float", "reg": 2}],
+      "hidden": [{"name": "receiver-metadata", "reg": 0}, {"name": "receiver-witness", "reg": 1}],
+      "result": {"kind": "none"}
+    },
+    {
+      "name": "ModifierRotation",
+      "identity": "SwiftUI.View.rotationEffect(_: SwiftUI.Angle, anchor: SwiftUI.UnitPoint)",
+      "minimum_macos": "10.15",
+      "symbol": "$s7SwiftUI4ViewPAAE14rotationEffect_6anchorQrAA5AngleV_AA9UnitPointVtF",
+      "descriptor": "$s7SwiftUI4ViewPAAE14rotationEffect_6anchorQrAA5AngleV_AA9UnitPointVtFQOMQ",
+      "self": "pointer",
+      "indirect_result": true,
+      "args": [{"kind": "float", "reg": 0}, {"kind": "float", "reg": 1}, {"kind": "float", "reg": 2}],
+      "hidden": [{"name": "receiver-metadata", "reg": 0}, {"name": "receiver-witness", "reg": 1}],
+      "result": {"kind": "none"}
+    },
+    {
+      "name": "ModifierFrame",
+      "identity": "SwiftUI.View.frame(width: CoreGraphics.CGFloat?, height: CoreGraphics.CGFloat?, alignment: SwiftUI.Alignment)",
+      "minimum_macos": "10.15",
+      "symbol": "$s7SwiftUI4ViewPAAE5frame5width6height9alignmentQr12CoreGraphics7CGFloatVSg_AkA9AlignmentVtF",
+      "descriptor": "$s7SwiftUI4ViewPAAE5frame5width6height9alignmentQr12CoreGraphics7CGFloatVSg_AkA9AlignmentVtFQOMQ",
+      "self": "pointer",
+      "indirect_result": true,
+      "args": [{"kind": "int", "reg": 0}, {"kind": "int", "width": 1, "align": 1, "reg": 1}, {"kind": "int", "reg": 2}, {"kind": "int", "width": 1, "align": 1, "reg": 3}, {"kind": "int", "reg": 4}, {"kind": "int", "reg": 5}],
+      "hidden": [{"name": "receiver-metadata", "reg": 6}, {"name": "receiver-witness", "reg": 7}],
+      "result": {"kind": "none"}
+    },
+    {
+      "name": "ModifierPadding",
+      "identity": "SwiftUI.View.padding(_: SwiftUI.Edge.Set, _: CoreGraphics.CGFloat?)",
+      "minimum_macos": "10.15",
+      "symbol": "$s7SwiftUI4ViewPAAE7paddingyQrAA4EdgeO3SetV_12CoreGraphics7CGFloatVSgtF",
+      "descriptor": "$s7SwiftUI4ViewPAAE7paddingyQrAA4EdgeO3SetV_12CoreGraphics7CGFloatVSgtFQOMQ",
+      "self": "pointer",
+      "indirect_result": true,
+      "args": [{"kind": "int", "width": 1, "align": 1, "reg": 0}, {"kind": "int", "reg": 1}, {"kind": "int", "width": 1, "align": 1, "reg": 2}],
+      "hidden": [{"name": "receiver-metadata", "reg": 3}, {"name": "receiver-witness", "reg": 4}],
+      "result": {"kind": "none"}
+    },
+    {
+      "name": "ModifierShadow",
+      "identity": "SwiftUI.View.shadow(color: SwiftUI.Color, radius: CoreGraphics.CGFloat, x: CoreGraphics.CGFloat, y: CoreGraphics.CGFloat)",
+      "minimum_macos": "10.15",
+      "symbol": "$s7SwiftUI4ViewPAAE6shadow5color6radius1x1yQrAA5ColorV_12CoreGraphics7CGFloatVA2MtF",
+      "descriptor": "$s7SwiftUI4ViewPAAE6shadow5color6radius1x1yQrAA5ColorV_12CoreGraphics7CGFloatVA2MtFQOMQ",
+      "self": "pointer",
+      "indirect_result": true,
+      "args": [{"kind": "int", "reg": 0}, {"kind": "float", "reg": 0}, {"kind": "float", "reg": 1}, {"kind": "float", "reg": 2}],
+      "hidden": [{"name": "receiver-metadata", "reg": 1}, {"name": "receiver-witness", "reg": 2}],
+      "result": {"kind": "none"}
+    },
+    {
+      "name": "ModifierForeground",
+      "identity": "SwiftUI.View.foregroundStyle<S where S: SwiftUI.ShapeStyle>(S)",
+      "minimum_macos": "12.0",
+      "symbol": "$s7SwiftUI4ViewPAAE15foregroundStyleyQrqd__AA05ShapeE0Rd__lF",
+      "descriptor": "$s7SwiftUI4ViewPAAE15foregroundStyleyQrqd__AA05ShapeE0Rd__lFQOMQ",
+      "self": "pointer",
+      "indirect_result": true,
+      "args": [{"kind": "int", "reg": 0, "ownership": "borrow"}],
+      "hidden": [{"name": "receiver-metadata", "reg": 1}, {"name": "style-metadata", "reg": 2}, {"name": "receiver-witness", "reg": 3}, {"name": "style-witness", "reg": 4}],
+      "result": {"kind": "none"}
+    }
+  ]
+}

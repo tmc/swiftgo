@@ -159,5 +159,19 @@
     "evidence": "T38 Spacer.init(minLength: nil) register result; sibling-separation render differential",
     "oracle": "TestSpacerOracle",
     "mutation": "TestSpacerMutation"
+  },
+  {
+    "name": "Image",
+    "go": "App.Image(string)",
+    "evidence": "S1 generated Image.init(systemName:) plan and bridge-identical SF Symbol snapshot",
+    "oracle": "TestImageOracle",
+    "mutation": "TestImageMutation"
+  },
+  {
+    "name": "Rectangle",
+    "go": "App.Rectangle()",
+    "evidence": "S1 generated Rectangle.init() plan and bridge-identical framed shape snapshot",
+    "oracle": "TestRectangleOracle",
+    "mutation": "TestRectangleMutation"
   }
 ]

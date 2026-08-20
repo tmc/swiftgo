@@ -786,6 +786,14 @@ var mutationManifest = []manifestEntry{
 		anchor: "#define T36_STATIC_IMAGE t36StaticImage"},
 	{name: "the static witness computes the adjacent answer", test: "TestT36StaticEmissionTeeth", gate: "TestT36StaticConformanceDispatch", nullControl: "runTreeMutationTeeth",
 		anchor: "ADD $37, R0"},
+
+	// TestS1GeneratedCallPlanTeeth (s1_teeth_darwin_test.go)
+	{name: "the bold and italic modifier symbols are swapped", test: "TestS1GeneratedCallPlanTeeth", gate: "TestS1ModifierSymbolsGate", nullControl: "runTreeMutationTeeth",
+		anchor: "const s1SymbolModifierBold = \"$s7SwiftUI4ViewPAAE6italicyQrSbF\""},
+	{name: "foreground generic metadata precedes the receiver witness", test: "TestS1GeneratedCallPlanTeeth", gate: "TestS1GenericOrderGate", nullControl: "runTreeMutationTeeth",
+		anchor: `Hidden:       []string{"receiver-metadata", "receiver-witness", "style-metadata", "style-witness"}`},
+	{name: "the shadow color temporary is not destroyed", test: "TestS1GeneratedCallPlanTeeth", gate: "TestS1DestroyGate", nullControl: "runTreeMutationTeeth",
+		anchor: "\treturn v.modify(\"shadow\""},
 }
 
 // untaggedTeethAllowlist names the untagged tests that reach the child

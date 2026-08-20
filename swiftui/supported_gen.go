@@ -22,6 +22,8 @@ var Supported = []Operation{
 	{"Host.Replace", "Host.Replace(*View)", "persistent host render", "TestHostOracle", "TestHostMutation"},
 	{"Host.Show", "Host.Show()", "T30 visible window lifecycle without key-window focus", "TestVisibleHostOracle", "TestVisibleHostMutation"},
 	{"Host.Snapshot", "Host.Snapshot(io.Writer)", "persistent host PNG oracle", "TestHostOracle", "TestHostPNGMutation"},
+	{"Image", "App.Image(string)", "S1 generated Image.init(systemName:) plan and bridge-identical SF Symbol snapshot", "TestImageOracle", "TestImageMutation"},
+	{"Rectangle", "App.Rectangle()", "S1 generated Rectangle.init() plan and bridge-identical framed shape snapshot", "TestRectangleOracle", "TestRectangleMutation"},
 	{"Spacer", "App.Spacer()", "T38 Spacer.init(minLength: nil) register result; sibling-separation render differential", "TestSpacerOracle", "TestSpacerMutation"},
 	{"Text", "App.Text(string)", "E2 string matrix", "TestTextOracle", "TestTextMutation"},
 	{"Toggle", "App.Toggle(string, *BoolBinding)", "T30 public Toggle press updates BoolBinding and replacement render", "TestToggleOracle", "TestToggleMutation"},

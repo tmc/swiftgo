@@ -20,8 +20,6 @@ const (
 	hstackInit = "$s7SwiftUI6HStackV9alignment7spacing7contentACyxGAA17VerticalAlignmentV_12CoreGraphics7CGFloatVSgxyXEtcfC"
 	// static SwiftUI.VerticalAlignment.center.getter : SwiftUI.VerticalAlignment
 	verticalAlignmentCenter = "$s7SwiftUI17VerticalAlignmentV6centerACvgZ"
-	// SwiftUI.Spacer.init(minLength: CoreGraphics.CGFloat?) -> SwiftUI.Spacer
-	spacerInit = "$s7SwiftUI6SpacerV9minLengthAC12CoreGraphics7CGFloatVSg_tcfC"
 )
 
 // HStack consumes children and returns their balanced binary TupleView fold
@@ -35,7 +33,7 @@ func (a *App) Spacer() (*View, error) {
 	if a == nil || a.rt == nil {
 		return nil, errors.New("swiftui: nil app")
 	}
-	spacer, err := a.rt.TypeByMangledName("7SwiftUI6SpacerV")
+	spacer, err := a.rt.TypeByMangledName(s1TypeSpacer)
 	if err != nil {
 		return nil, err
 	}
@@ -46,7 +44,7 @@ func (a *App) Spacer() (*View, error) {
 	if layout := spacer.Layout(); layout.Size != 9 {
 		return nil, fmt.Errorf("swiftui: Spacer size = %d, want 9", layout.Size)
 	}
-	view, err := a.rt.ProtocolBySymbol("$s7SwiftUI4ViewMp")
+	view, err := a.rt.ProtocolBySymbol(s1ProtocolView)
 	if err != nil {
 		return nil, err
 	}
@@ -54,17 +52,13 @@ func (a *App) Spacer() (*View, error) {
 	if !ok {
 		return nil, errors.New("Spacer does not conform to View")
 	}
-	init, err := a.rt.Symbol(spacerInit)
-	if err != nil {
-		return nil, err
-	}
 	value, err := swiftruntime.NewManagedValue(spacer)
 	if err != nil {
 		return nil, err
 	}
 	// minLength is nil: payload word zero, tag one, the same lowering the
 	// measured VStack spacing argument uses.
-	r, err := swiftcall.Invoke(init, 0, 0, []swiftcall.Arg{swiftcall.Int(0), swiftcall.Int(1)})
+	r, err := a.executeS1(s1SpacerInit, 0, 0, []swiftcall.Arg{swiftcall.Int(0), swiftcall.Int(1)}, nil)
 	if err != nil {
 		value.Discard()
 		return nil, fmt.Errorf("Spacer.init(minLength:): %w", err)

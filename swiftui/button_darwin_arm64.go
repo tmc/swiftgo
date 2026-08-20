@@ -87,15 +87,6 @@ func buttonControlValue() uintptr {
 	return buttonControlSentinel
 }
 
-const (
-	// SwiftUI.Button<SwiftUI.Text>
-	buttonTextMangled = "7SwiftUI6ButtonVyAA4TextVG"
-	// SwiftUI.LocalizedStringKey.init(stringLiteral: Swift.String) -> SwiftUI.LocalizedStringKey
-	buttonKeyInit = "$s7SwiftUI18LocalizedStringKeyV13stringLiteralACSS_tcfC"
-	// (extension in SwiftUI):SwiftUI.Button< where A == SwiftUI.Text>.init(_: SwiftUI.LocalizedStringKey, action: () -> ()) -> SwiftUI.Button<SwiftUI.Text>
-	buttonTextInit = "$s7SwiftUI6ButtonVA2A4TextVRszrlE_6actionACyAEGAA18LocalizedStringKeyV_yyctcfC"
-)
-
 // Button returns an owned Button with label and action. The action runs on
 // SwiftUI's main-thread event path. It remains live until Run returns.
 func (a *App) Button(label string, action func()) (*View, error) {
@@ -131,21 +122,17 @@ func (a *App) Button(label string, action func()) (*View, error) {
 }
 
 func (a *App) button(label string, callback, context uintptr) (*View, error) {
-	keyInit, err := a.rt.Symbol(buttonKeyInit)
-	if err != nil {
-		return nil, err
-	}
 	s, err := swiftstring.FromUTF8(label)
 	if err != nil {
 		return nil, err
 	}
-	key, err := swiftcall.Invoke(keyInit, 0, 0, []swiftcall.Arg{
+	key, err := a.executeS1(s1LocalizedStringKeyInit, 0, 0, []swiftcall.Arg{
 		swiftcall.Int(uintptr(s.CountAndFlags)), swiftcall.Int(s.Object),
-	})
+	}, nil)
 	if err != nil {
 		return nil, fmt.Errorf("LocalizedStringKey.init(stringLiteral:): %w", err)
 	}
-	typ, err := a.rt.TypeByMangledName(buttonTextMangled)
+	typ, err := a.rt.TypeByMangledName(s1TypeButtonText)
 	if err != nil {
 		return nil, err
 	}
@@ -153,20 +140,15 @@ func (a *App) button(label string, callback, context uintptr) (*View, error) {
 	if err != nil {
 		return nil, err
 	}
-	init, err := a.rt.Symbol(buttonTextInit)
-	if err != nil {
-		value.Discard()
-		return nil, err
-	}
-	if _, err := swiftcall.Invoke(init, 0, uintptr(value.Pointer()), []swiftcall.Arg{
+	if _, err := a.executeS1(s1ButtonTextInit, 0, uintptr(value.Pointer()), []swiftcall.Arg{
 		swiftcall.Int(key.R1), swiftcall.Int(key.R2), swiftcall.Int(key.R3), swiftcall.Int(key.R4),
 		swiftcall.Int(callback), swiftcall.Int(context),
-	}); err != nil {
+	}, nil); err != nil {
 		value.Discard()
 		return nil, fmt.Errorf("Button.init(_:action:): %w", err)
 	}
 	value.SetInitialized()
-	view, err := a.rt.ProtocolBySymbol("$s7SwiftUI4ViewMp")
+	view, err := a.rt.ProtocolBySymbol(s1ProtocolView)
 	if err != nil {
 		_ = value.Destroy()
 		return nil, err

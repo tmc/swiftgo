@@ -82,6 +82,56 @@ func TestGeneratedSupported(t *testing.T) {
 	}
 }
 
+func TestGeneratedS1CallPlans(t *testing.T) {
+	tmp := t.TempDir()
+	out := filepath.Join(tmp, "s1_callplans_gen.go")
+	cmd := exec.Command("go", "run", "../internal/swiftuiprobe/s1gen", "-manifest", "../internal/swiftuiprobe/testdata/s1/callplans.json", "-out", out)
+	if b, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("generate S1 call plans: %v: %s", err, b)
+	}
+	want, err := os.ReadFile("s1_callplans_gen.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(got, want) {
+		t.Fatal("s1_callplans_gen.go is stale; run go generate ./swiftui")
+	}
+	if len(s1CallPlans) != len(s1AcceptedIdentities) {
+		t.Fatalf("S1 call plans = %d, identities = %d", len(s1CallPlans), len(s1AcceptedIdentities))
+	}
+	seen := make(map[string]bool)
+	for _, spec := range s1CallPlans {
+		if err := spec.Plan.Validate(); err != nil {
+			t.Fatalf("%s: %v", spec.Identity, err)
+		}
+		if spec.MinimumMacOS == "" {
+			t.Fatalf("%s: no minimum macOS", spec.Identity)
+		}
+		if seen[spec.Identity] {
+			t.Fatalf("duplicate S1 identity %q", spec.Identity)
+		}
+		seen[spec.Identity] = true
+	}
+	for _, identity := range s1AcceptedIdentities {
+		if !seen[identity] {
+			t.Fatalf("accepted S1 identity %q has no call plan", identity)
+		}
+	}
+	if got, want := len(s1LookupIdentities), 11; got != want {
+		t.Fatalf("S1 lookup identities = %d, want %d", got, want)
+	}
+	for _, identity := range s1LookupIdentities {
+		if identity == "" || seen[identity] {
+			t.Fatalf("duplicate or empty S1 identity %q", identity)
+		}
+		seen[identity] = true
+	}
+}
+
 type executionTestEvent struct {
 	Test   string `json:"Test"`
 	Action string `json:"Action"`

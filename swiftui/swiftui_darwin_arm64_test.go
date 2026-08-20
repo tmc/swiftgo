@@ -238,7 +238,7 @@ func checkModifierSymbols(sil []byte) error {
 }
 
 type textOracle struct {
-	box, text, vstack, release, render                                                 uintptr
+	box, text, image, rectangle, vstack, host, release, render                         uintptr
 	opacity, offset, bold, italic, scale, rotation, frame, padding, shadow, foreground uintptr
 }
 
@@ -257,7 +257,7 @@ func openTextOracle(t testT) textOracle {
 		return p
 	}
 	return textOracle{
-		box: lookup("SUIBoxAnyView"), text: lookup("SUIText"), vstack: lookup("SUIVStack"), release: lookup("SUIRelease"), render: lookup("SUIRenderPNG"),
+		box: lookup("SUIBoxAnyView"), text: lookup("SUIText"), image: lookup("SUIImage"), rectangle: lookup("SUIRectangle"), vstack: lookup("SUIVStack"), host: lookup("SUIOracleHostingView"), release: lookup("SUIRelease"), render: lookup("SUIRenderPNG"),
 		opacity: lookup("SUIViewOpacity"), offset: lookup("SUIViewOffset"), bold: lookup("SUIViewBold"), italic: lookup("SUIViewItalic"),
 		scale: lookup("SUIViewScaleEffect"), rotation: lookup("SUIViewRotationEffect"), frame: lookup("SUIViewFrame"), padding: lookup("SUIViewPaddingEdge"),
 		shadow: lookup("SUIViewShadow"), foreground: lookup("SUIViewForegroundStyle"),
@@ -362,6 +362,9 @@ func oraclePath(t testT) string {
 	oracleOnce.Do(func() {
 		_, file, _, _ := runtime.Caller(0)
 		swift := filepath.Join(filepath.Dir(file), "..", "..", "swiftui", "internal", "swift")
+		if sibling := os.Getenv("SWIFTUI_SIBLING_REPO"); sibling != "" {
+			swift = filepath.Join(sibling, "internal", "swift")
+		}
 		home, err := os.UserHomeDir()
 		if err != nil {
 			oracleErr = err

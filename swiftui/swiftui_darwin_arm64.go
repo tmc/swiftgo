@@ -88,11 +88,7 @@ func (a *App) Text(s string) (*View, error) {
 	if a == nil || a.rt == nil {
 		return nil, errors.New("swiftui: nil app")
 	}
-	text, err := a.rt.TypeByMangledName("7SwiftUI4TextV")
-	if err != nil {
-		return nil, err
-	}
-	init, err := a.rt.Symbol("$s7SwiftUI4TextV8verbatimACSS_tcfC")
+	text, err := a.rt.TypeByMangledName(s1TypeText)
 	if err != nil {
 		return nil, err
 	}
@@ -104,14 +100,14 @@ func (a *App) Text(s string) (*View, error) {
 	if err != nil {
 		return nil, err
 	}
-	r, err := swiftcall.Invoke(init, 0, 0, []swiftcall.Arg{swiftcall.Int(uintptr(str.CountAndFlags)), swiftcall.Int(str.Object)})
+	r, err := a.executeS1(s1TextInit, 0, 0, []swiftcall.Arg{swiftcall.Int(uintptr(str.CountAndFlags)), swiftcall.Int(str.Object)}, nil)
 	if err != nil {
 		value.Discard()
 		return nil, fmt.Errorf("Text.init(verbatim:): %w", err)
 	}
 	*(*[4]uintptr)(value.Pointer()) = [4]uintptr{r.R1, r.R2, r.R3, r.R4}
 	value.SetInitialized()
-	view, err := a.rt.ProtocolBySymbol("$s7SwiftUI4ViewMp")
+	view, err := a.rt.ProtocolBySymbol(s1ProtocolView)
 	if err != nil {
 		_ = value.Destroy()
 		return nil, err
@@ -121,17 +117,15 @@ func (a *App) Text(s string) (*View, error) {
 		_ = value.Destroy()
 		return nil, errors.New("Text does not conform to View")
 	}
-	any, err := a.rt.TypeByMangledName("7SwiftUI7AnyViewV")
+	any, err := a.rt.TypeByMangledName(s1TypeAnyView)
 	if err != nil {
 		_ = value.Destroy()
 		return nil, err
 	}
-	erase, err := a.rt.Symbol("$s7SwiftUI7AnyViewVyACxcAA0D0RzlufC")
-	if err != nil {
-		_ = value.Destroy()
-		return nil, err
-	}
-	r, err = swiftcall.Invoke(erase, 0, 0, []swiftcall.Arg{swiftcall.Int(uintptr(value.Pointer())), swiftcall.Int(text.Pointer()), swiftcall.Int(witness)})
+	r, err = a.executeS1(s1AnyViewInit, 0, 0, []swiftcall.Arg{swiftcall.Int(uintptr(value.Pointer()))}, map[string]uintptr{
+		"value-metadata": text.Pointer(),
+		"value-witness":  witness,
+	})
 	if err != nil || r.R1 == 0 {
 		_ = value.Destroy()
 		return nil, fmt.Errorf("AnyView.init(Text): %#x, %w", r.R1, err)
@@ -176,11 +170,11 @@ func (a *App) stack(name, descriptor, center, initializer string, children []*Vi
 			return nil, fmt.Errorf("swiftui: invalid %s child", name)
 		}
 	}
-	view, err := a.rt.ProtocolBySymbol("$s7SwiftUI4ViewMp")
+	view, err := a.rt.ProtocolBySymbol(s1ProtocolView)
 	if err != nil {
 		return nil, err
 	}
-	any, err := a.rt.TypeByMangledName("7SwiftUI7AnyViewV")
+	any, err := a.rt.TypeByMangledName(s1TypeAnyView)
 	if err != nil {
 		return nil, err
 	}
@@ -266,15 +260,14 @@ func (a *App) fold(any, tuple swiftruntime.Type, witness uintptr, xs []*View) (*
 }
 
 func (a *App) erase(value *swiftruntime.ManagedValue, typ swiftruntime.Type, witness uintptr) (*View, error) {
-	any, err := a.rt.TypeByMangledName("7SwiftUI7AnyViewV")
+	any, err := a.rt.TypeByMangledName(s1TypeAnyView)
 	if err != nil {
 		return nil, err
 	}
-	init, err := a.rt.Symbol("$s7SwiftUI7AnyViewVyACxcAA0D0RzlufC")
-	if err != nil {
-		return nil, err
-	}
-	r, err := swiftcall.Invoke(init, 0, 0, []swiftcall.Arg{swiftcall.Int(uintptr(value.Pointer())), swiftcall.Int(typ.Pointer()), swiftcall.Int(witness)})
+	r, err := a.executeS1(s1AnyViewInit, 0, 0, []swiftcall.Arg{swiftcall.Int(uintptr(value.Pointer()))}, map[string]uintptr{
+		"value-metadata": typ.Pointer(),
+		"value-witness":  witness,
+	})
 	if err != nil || r.R1 == 0 {
 		return nil, fmt.Errorf("AnyView.init: %#x, %w", r.R1, err)
 	}
@@ -319,22 +312,22 @@ func (a *App) consume(v *View) { delete(a.views, v); v.value.Discard(); v.value 
 
 // Opacity consumes v and returns v with opacity applied.
 func (v *View) Opacity(opacity float64) (*View, error) {
-	return v.modify("opacity", "$s7SwiftUI4ViewPAAE7opacityyQrSdF", "$s7SwiftUI4ViewPAAE7opacityyQrSdFQOMQ", false, nil, swiftcall.Float(math.Float64bits(opacity)))
+	return v.modify("opacity", s1ModifierOpacity, nil, swiftcall.Float(math.Float64bits(opacity)))
 }
 
 // Offset consumes v and returns v offset by x and y points.
 func (v *View) Offset(x, y float64) (*View, error) {
-	return v.modify("offset", "$s7SwiftUI4ViewPAAE6offset1x1yQr12CoreGraphics7CGFloatV_AItF", "$s7SwiftUI4ViewPAAE6offset1x1yQr12CoreGraphics7CGFloatV_AItFQOMQ", false, nil, swiftcall.Float(math.Float64bits(x)), swiftcall.Float(math.Float64bits(y)))
+	return v.modify("offset", s1ModifierOffset, nil, swiftcall.Float(math.Float64bits(x)), swiftcall.Float(math.Float64bits(y)))
 }
 
 // Bold consumes v and returns v with a bold font weight.
 func (v *View) Bold() (*View, error) {
-	return v.modify("bold", "$s7SwiftUI4ViewPAAE4boldyQrSbF", "$s7SwiftUI4ViewPAAE4boldyQrSbFQOMQ", true, nil, swiftcall.Int(1))
+	return v.modify("bold", s1ModifierBold, nil, swiftcall.Int(1))
 }
 
 // Italic consumes v and returns v with an italic font.
 func (v *View) Italic() (*View, error) {
-	return v.modify("italic", "$s7SwiftUI4ViewPAAE6italicyQrSbF", "$s7SwiftUI4ViewPAAE6italicyQrSbFQOMQ", true, nil, swiftcall.Int(1))
+	return v.modify("italic", s1ModifierItalic, nil, swiftcall.Int(1))
 }
 
 // Scale consumes v and returns v scaled about its center.
@@ -342,15 +335,11 @@ func (v *View) Scale(scale float64) (*View, error) {
 	if v == nil || v.app == nil || v.value == nil {
 		return nil, errors.New("swiftui: invalid view")
 	}
-	center, err := v.app.rt.Symbol("$s7SwiftUI9UnitPointV6centerACvgZ")
-	if err != nil {
-		return nil, err
-	}
-	p, err := swiftcall.Invoke(center, 0, 0, nil)
+	p, err := v.app.executeS1(s1UnitPointCenter, 0, 0, nil, nil)
 	if err != nil {
 		return nil, fmt.Errorf("UnitPoint.center: %w", err)
 	}
-	return v.modify("scaleEffect", "$s7SwiftUI4ViewPAAE11scaleEffect_6anchorQr12CoreGraphics7CGFloatV_AA9UnitPointVtF", "$s7SwiftUI4ViewPAAE11scaleEffect_6anchorQr12CoreGraphics7CGFloatV_AA9UnitPointVtFQOMQ", false, nil, swiftcall.Float(math.Float64bits(scale)), swiftcall.Float(uint64(p.F[0][0])), swiftcall.Float(uint64(p.F[1][0])))
+	return v.modify("scaleEffect", s1ModifierScale, nil, swiftcall.Float(math.Float64bits(scale)), swiftcall.Float(uint64(p.F[0][0])), swiftcall.Float(uint64(p.F[1][0])))
 }
 
 // Rotate consumes v and returns v rotated by degrees about its center.
@@ -358,23 +347,15 @@ func (v *View) Rotate(degrees float64) (*View, error) {
 	if v == nil || v.app == nil || v.value == nil {
 		return nil, errors.New("swiftui: invalid view")
 	}
-	angle, err := v.app.rt.Symbol("$s7SwiftUI5AngleV7degreesyACSdFZ")
-	if err != nil {
-		return nil, err
-	}
-	a, err := swiftcall.Invoke(angle, 0, 0, []swiftcall.Arg{swiftcall.Float(math.Float64bits(degrees))})
+	a, err := v.app.executeS1(s1AngleDegrees, 0, 0, []swiftcall.Arg{swiftcall.Float(math.Float64bits(degrees))}, nil)
 	if err != nil {
 		return nil, fmt.Errorf("Angle.degrees: %w", err)
 	}
-	center, err := v.app.rt.Symbol("$s7SwiftUI9UnitPointV6centerACvgZ")
-	if err != nil {
-		return nil, err
-	}
-	p, err := swiftcall.Invoke(center, 0, 0, nil)
+	p, err := v.app.executeS1(s1UnitPointCenter, 0, 0, nil, nil)
 	if err != nil {
 		return nil, fmt.Errorf("UnitPoint.center: %w", err)
 	}
-	return v.modify("rotationEffect", "$s7SwiftUI4ViewPAAE14rotationEffect_6anchorQrAA5AngleV_AA9UnitPointVtF", "$s7SwiftUI4ViewPAAE14rotationEffect_6anchorQrAA5AngleV_AA9UnitPointVtFQOMQ", false, nil, swiftcall.Float(uint64(a.F[0][0])), swiftcall.Float(uint64(p.F[0][0])), swiftcall.Float(uint64(p.F[1][0])))
+	return v.modify("rotationEffect", s1ModifierRotation, nil, swiftcall.Float(uint64(a.F[0][0])), swiftcall.Float(uint64(p.F[0][0])), swiftcall.Float(uint64(p.F[1][0])))
 }
 
 // Frame consumes v and returns v in a centered frame of width and height.
@@ -382,15 +363,11 @@ func (v *View) Frame(width, height float64) (*View, error) {
 	if v == nil || v.app == nil || v.value == nil {
 		return nil, errors.New("swiftui: invalid view")
 	}
-	center, err := v.app.rt.Symbol("$s7SwiftUI9AlignmentV6centerACvgZ")
-	if err != nil {
-		return nil, err
-	}
-	a, err := swiftcall.Invoke(center, 0, 0, nil)
+	a, err := v.app.executeS1(s1AlignmentCenter, 0, 0, nil, nil)
 	if err != nil {
 		return nil, fmt.Errorf("Alignment.center: %w", err)
 	}
-	return v.modify("frame", "$s7SwiftUI4ViewPAAE5frame5width6height9alignmentQr12CoreGraphics7CGFloatVSg_AkA9AlignmentVtF", "$s7SwiftUI4ViewPAAE5frame5width6height9alignmentQr12CoreGraphics7CGFloatVSg_AkA9AlignmentVtFQOMQ", true, nil, swiftcall.Int(uintptr(math.Float64bits(width))), swiftcall.Int(0), swiftcall.Int(uintptr(math.Float64bits(height))), swiftcall.Int(0), swiftcall.Int(a.R1), swiftcall.Int(a.R2))
+	return v.modify("frame", s1ModifierFrame, nil, swiftcall.Int(uintptr(math.Float64bits(width))), swiftcall.Int(0), swiftcall.Int(uintptr(math.Float64bits(height))), swiftcall.Int(0), swiftcall.Int(a.R1), swiftcall.Int(a.R2))
 }
 
 // Padding consumes v and returns v padded on all edges by length points.
@@ -398,15 +375,11 @@ func (v *View) Padding(length float64) (*View, error) {
 	if v == nil || v.app == nil || v.value == nil {
 		return nil, errors.New("swiftui: invalid view")
 	}
-	init, err := v.app.rt.Symbol("$s7SwiftUI4EdgeO3SetV8rawValueAEs4Int8V_tcfC")
-	if err != nil {
-		return nil, err
-	}
-	edges, err := swiftcall.Invoke(init, 0, 0, []swiftcall.Arg{swiftcall.Int(15)})
+	edges, err := v.app.executeS1(s1EdgeSetInit, 0, 0, []swiftcall.Arg{swiftcall.Int(15)}, nil)
 	if err != nil {
 		return nil, fmt.Errorf("Edge.Set.init(rawValue:): %w", err)
 	}
-	return v.modify("padding", "$s7SwiftUI4ViewPAAE7paddingyQrAA4EdgeO3SetV_12CoreGraphics7CGFloatVSgtF", "$s7SwiftUI4ViewPAAE7paddingyQrAA4EdgeO3SetV_12CoreGraphics7CGFloatVSgtFQOMQ", true, nil, swiftcall.Int(edges.R1), swiftcall.Int(uintptr(math.Float64bits(length))), swiftcall.Int(0))
+	return v.modify("padding", s1ModifierPadding, nil, swiftcall.Int(edges.R1), swiftcall.Int(uintptr(math.Float64bits(length))), swiftcall.Int(0))
 }
 
 // Shadow consumes v and returns v with a red shadow.
@@ -416,7 +389,7 @@ func (v *View) Shadow(radius, x, y float64) (*View, error) {
 		return nil, err
 	}
 	defer color.Destroy()
-	return v.modify("shadow", "$s7SwiftUI4ViewPAAE6shadow5color6radius1x1yQrAA5ColorV_12CoreGraphics7CGFloatVA2MtF", "$s7SwiftUI4ViewPAAE6shadow5color6radius1x1yQrAA5ColorV_12CoreGraphics7CGFloatVA2MtFQOMQ", true, nil, swiftcall.Int(*(*uintptr)(color.Pointer())), swiftcall.Float(math.Float64bits(radius)), swiftcall.Float(math.Float64bits(x)), swiftcall.Float(math.Float64bits(y)))
+	return v.modify("shadow", s1ModifierShadow, nil, swiftcall.Int(*(*uintptr)(color.Pointer())), swiftcall.Float(math.Float64bits(radius)), swiftcall.Float(math.Float64bits(x)), swiftcall.Float(math.Float64bits(y)))
 }
 
 // Foreground consumes v and returns v with an sRGB foreground color.
@@ -426,11 +399,11 @@ func (v *View) Foreground(red, green, blue, opacity float64) (*View, error) {
 		return nil, err
 	}
 	defer color.Destroy()
-	shape, err := v.app.rt.ProtocolBySymbol("$s7SwiftUI10ShapeStyleMp")
+	shape, err := v.app.rt.ProtocolBySymbol(s1ProtocolShapeStyle)
 	if err != nil {
 		return nil, err
 	}
-	colorType, err := v.app.rt.TypeByMangledName("7SwiftUI5ColorV")
+	colorType, err := v.app.rt.TypeByMangledName(s1TypeColor)
 	if err != nil {
 		return nil, err
 	}
@@ -438,18 +411,21 @@ func (v *View) Foreground(red, green, blue, opacity float64) (*View, error) {
 	if !ok {
 		return nil, errors.New("Color does not conform to ShapeStyle")
 	}
-	return v.modify("foregroundStyle", "$s7SwiftUI4ViewPAAE15foregroundStyleyQrqd__AA05ShapeE0Rd__lF", "$s7SwiftUI4ViewPAAE15foregroundStyleyQrqd__AA05ShapeE0Rd__lFQOMQ", true, []uintptr{colorType.Pointer(), colorWitness}, swiftcall.Int(uintptr(color.Pointer())))
+	return v.modify("foregroundStyle", s1ModifierForeground, map[string]uintptr{
+		"style-metadata": colorType.Pointer(),
+		"style-witness":  colorWitness,
+	}, swiftcall.Int(uintptr(color.Pointer())))
 }
 
 func (v *View) color(red, green, blue, opacity float64) (*swiftruntime.ManagedValue, error) {
 	if v == nil || v.app == nil || v.value == nil {
 		return nil, errors.New("swiftui: invalid view")
 	}
-	colorType, err := v.app.rt.TypeByMangledName("7SwiftUI5ColorV")
+	colorType, err := v.app.rt.TypeByMangledName(s1TypeColor)
 	if err != nil {
 		return nil, err
 	}
-	spaceType, err := v.app.rt.TypeByMangledName("7SwiftUI5ColorV13RGBColorSpaceO")
+	spaceType, err := v.app.rt.TypeByMangledName(s1TypeRGBColorSpace)
 	if err != nil {
 		return nil, err
 	}
@@ -459,11 +435,7 @@ func (v *View) color(red, green, blue, opacity float64) (*swiftruntime.ManagedVa
 	}
 	space.SetInitialized() // Frozen sRGB enum, tag zero.
 	defer space.Destroy()
-	init, err := v.app.rt.Symbol("$s7SwiftUI5ColorV_3red5green4blue7opacityA2C13RGBColorSpaceO_S4dtcfC")
-	if err != nil {
-		return nil, err
-	}
-	r, err := swiftcall.Invoke(init, 0, 0, []swiftcall.Arg{swiftcall.Int(uintptr(space.Pointer())), swiftcall.Float(math.Float64bits(red)), swiftcall.Float(math.Float64bits(green)), swiftcall.Float(math.Float64bits(blue)), swiftcall.Float(math.Float64bits(opacity))})
+	r, err := v.app.executeS1(s1ColorInit, 0, 0, []swiftcall.Arg{swiftcall.Int(uintptr(space.Pointer())), swiftcall.Float(math.Float64bits(red)), swiftcall.Float(math.Float64bits(green)), swiftcall.Float(math.Float64bits(blue)), swiftcall.Float(math.Float64bits(opacity))}, nil)
 	if err != nil || r.R1 == 0 {
 		return nil, fmt.Errorf("Color.init: %#x, %w", r.R1, err)
 	}
@@ -476,16 +448,16 @@ func (v *View) color(red, green, blue, opacity float64) (*swiftruntime.ManagedVa
 	return color, nil
 }
 
-func (v *View) modify(name, symbol, descriptor string, explicitFirst bool, extraGeneric []uintptr, args ...swiftcall.Arg) (*View, error) {
+func (v *View) modify(name string, spec s1CallSpec, extraHidden map[string]uintptr, args ...swiftcall.Arg) (*View, error) {
 	if v == nil || v.app == nil || v.value == nil {
 		return nil, errors.New("swiftui: invalid view")
 	}
 	a := v.app
-	view, err := a.rt.ProtocolBySymbol("$s7SwiftUI4ViewMp")
+	view, err := a.rt.ProtocolBySymbol(s1ProtocolView)
 	if err != nil {
 		return nil, err
 	}
-	any, err := a.rt.TypeByMangledName("7SwiftUI7AnyViewV")
+	any, err := a.rt.TypeByMangledName(s1TypeAnyView)
 	if err != nil {
 		return nil, err
 	}
@@ -493,15 +465,22 @@ func (v *View) modify(name, symbol, descriptor string, explicitFirst bool, extra
 	if !ok {
 		return nil, errors.New("AnyView does not conform to View")
 	}
-	generic := []uintptr{any.Pointer(), anyWitness}
-	if len(extraGeneric) == 2 {
-		generic = []uintptr{any.Pointer(), extraGeneric[0], anyWitness, extraGeneric[1]}
-	}
-	desc, err := a.rt.Symbol(descriptor)
+	desc, err := a.rt.Symbol(spec.Descriptor)
 	if err != nil {
 		return nil, err
 	}
-	typ, err := a.rt.OpaqueType(desc, generic, 0)
+	hidden := map[string]uintptr{
+		"receiver-metadata": any.Pointer(),
+		"receiver-witness":  anyWitness,
+	}
+	for name, value := range extraHidden {
+		hidden[name] = value
+	}
+	ordered, err := s1Hidden(spec, hidden)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := a.rt.OpaqueType(desc, ordered, 0)
 	if err != nil {
 		return nil, fmt.Errorf("%s opaque metadata: %w", name, err)
 	}
@@ -519,20 +498,7 @@ func (v *View) modify(name, symbol, descriptor string, explicitFirst bool, extra
 			_ = result.Destroy()
 		}
 	}()
-	fn, err := a.rt.Symbol(symbol)
-	if err != nil {
-		return nil, err
-	}
-	trailing := make([]swiftcall.Arg, len(generic))
-	for i, arg := range generic {
-		trailing[i] = swiftcall.Int(arg)
-	}
-	if explicitFirst {
-		args = append(args, trailing...)
-	} else {
-		args = append(trailing, args...)
-	}
-	if _, err := swiftcall.Invoke(fn, uintptr(v.pointer()), uintptr(result.Pointer()), args); err != nil {
+	if _, err := a.executeS1(spec, uintptr(v.pointer()), uintptr(result.Pointer()), args, hidden); err != nil {
 		return nil, fmt.Errorf("View.%s: %w", name, err)
 	}
 	result.SetInitialized()
