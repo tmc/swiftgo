@@ -410,7 +410,7 @@ const (
 
 // k1TopRefusals is the frozen head of the refusal-reason histogram: every
 // reason that accounts for five or more of the 494 refusals, with its exact
-// count. Together they are 412 of the 494.
+// count. Together they are 404 of the 494.
 //
 // It is here so the project's numbers say not only how much of CryptoKit is
 // refused but WHY, in the generator's own words. A change to any one of these
@@ -419,23 +419,39 @@ const (
 //
 // ## Changed expectations
 //
-// "receiver parent has inheritance or conformance" was 25 before K2 and 22
-// after it. K3 moves it to 16. The six members are SHA384's and SHA512's init,
-// update and finalize, which came out of this bucket and out of no other: the
-// histogram is otherwise byte-for-byte what K2 left, and the denominator is
-// unchanged at 522.
+// "receiver parent has inheritance or conformance" was 25 before K2, 22 after
+// it, and 16 after K3. It is now GONE — the bucket is empty and the key is
+// absent from this table.
 //
-// The reason the bucket is not empty is unchanged in kind. The admission is BY
-// NAME, and the list now has three entries; the three SHA3 hash functions
-// declare the same shape and are still refused here, because nothing has
-// measured them.
+// That is not sixteen new bindings. Admission moved from a hand-typed name to
+// the property the name stood for (a non-frozen, non-generic struct parent
+// whose inheritance clause names no class), so the sixteen cleared this gate
+// and stopped at the next one. All sixteen are accounted for, and none of them
+// reached a binding:
+//
+//	6 -> "initializer is ambiguous or unsupported"        (newly in the head)
+//	3 -> "receiver method is ambiguous or unsupported"    (3, below the head)
+//	3 -> "mutating-self: mutating method"                 (below the head)
+//	2 -> "generic-runtime: conformance requirement H : CryptoKit.HashFunction"
+//	2 -> "generic: generic signature"                     (13 -> 15)
+//
+// Accepted is unchanged at 28 and the denominator is unchanged at 522: not one
+// identity changed verdict. The head sums to 404 rather than 412 because the
+// sixteen dispersed, eight of them into reasons too small to be frozen here.
+//
+// This is the corollary stated as a measurement: a refusal removed does not
+// reveal a binding, it reveals the next refusal.
+//
+// Three identities also re-qualify under nested-nominal parsing —
+// CryptoKit.EncapsulationResult.* is now CryptoKit.KEM.EncapsulationResult.*,
+// which is a correction: the old spelling had dropped the KEM parent.
 var k1TopRefusals = map[string]int{
 	"not a function; only functions are bound":                                                                         248,
-	"receiver parent has inheritance or conformance":                                                                   16,
 	"generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired":               24,
+	"initializer is ambiguous or unsupported":                                                                          6,
 	"unsupported-shape: member of extension CryptoKit.HPKE; nested extension":                                          16,
 	"generic receiver parent":                                                                                          15,
-	"generic: generic signature":                                                                                       13,
+	"generic: generic signature":                                                                                       15,
 	"property accessor is unresolved or unsupported":                                                                   12,
 	"unsupported-shape: member of extension CryptoKit.Insecure; nested extension":                                      12,
 	"unsupported property type":                                                                                        11,

@@ -169,14 +169,13 @@ func (g *Generator) resolveMetadata(ms *metaSet, typ string) (int, string) {
 // nominalRef resolves an unqualified nominal spelling to its module, name and
 // nominal kind.
 func (g *Generator) nominalRef(spelling string) (module, name string, kind swiftmangle.Nominal, why string) {
-	i := strings.LastIndex(spelling, ".")
+	// The module is the first component; the remaining qualified spelling
+	// may name a nominal nested inside another nominal.
+	i := strings.Index(spelling, ".")
 	if i <= 0 || i == len(spelling)-1 {
 		return "", "", "", "a substituted type is written module-qualified, so that the metadata accessor names the type the caller meant"
 	}
 	module, name = spelling[:i], spelling[i+1:]
-	if strings.Contains(module, ".") {
-		return "", "", "", "a nested type's metadata accessor is not mangled here"
-	}
 	switch module {
 	case "Swift":
 		return module, name, swiftmangle.Struct, ""

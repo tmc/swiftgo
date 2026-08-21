@@ -260,19 +260,20 @@ type Decl struct {
 	// ParentKind and ParentFrozen describe the enclosing nominal declaration
 	// when Scope is ScopeType. A receiver's calling convention depends on the
 	// nominal shape, so this fact is retained by parsing.
-	ParentKind           DeclKind
-	ParentFrozen         bool
-	ParentFinal          bool
-	ParentGeneric        bool
-	ParentHasInheritance bool
-	IsPublic             bool
-	Name                 string
-	Kind                 DeclKind
-	Labels               []string
-	Params               []Param
-	Results              []string
-	IsStatic             bool
-	IsFinal              bool
+	ParentKind                DeclKind
+	ParentFrozen              bool
+	ParentFinal               bool
+	ParentGeneric             bool
+	ParentHasInheritance      bool
+	ParentHasClassInheritance bool
+	IsPublic                  bool
+	Name                      string
+	Kind                      DeclKind
+	Labels                    []string
+	Params                    []Param
+	Results                   []string
+	IsStatic                  bool
+	IsFinal                   bool
 	// IsLet records that the property was declared with "let" rather than
 	// "var". A let is get-only by construction: it prints no accessor block
 	// at all, because there is no setter and no modify coroutine to print,
@@ -729,7 +730,7 @@ func Parse(r io.Reader, module string) (*File, error) {
 		// The scope is read before the line is consumed, because a
 		// declaration belongs to the scope it opens inside of, not to the
 		// one its own trailing brace opens.
-		scope, scopeName, parentKind, parentFrozen, parentFinal, parentGeneric, parentHasInheritance := tr.scope()
+		scope, scopeName, parentKind, parentFrozen, parentFinal, parentGeneric, parentHasInheritance, parentHasClassInheritance := tr.scope()
 		// The type parameters an enclosing declaration contributes are
 		// read at the same point and for the same reason: a declaration
 		// inherits the context it stands inside, not the one its own
@@ -754,7 +755,7 @@ func Parse(r io.Reader, module string) (*File, error) {
 		// A line that made the tracker give up is a line the tracker did
 		// not read, so what it declares is not knowably at any scope.
 		if tr.lost {
-			scope, scopeName, parentKind, parentFrozen, parentFinal, parentGeneric, parentHasInheritance = ScopeUnknown, "", "", false, false, false, false
+			scope, scopeName, parentKind, parentFrozen, parentFinal, parentGeneric, parentHasInheritance, parentHasClassInheritance = ScopeUnknown, "", "", false, false, false, false, false
 			inherited, ownDepth, contextUnread = nil, 0, true
 		}
 		ext := tr.extensionFacts()
@@ -959,20 +960,21 @@ func Parse(r io.Reader, module string) (*File, error) {
 		}
 
 		d := Decl{
-			Module:               module,
-			Kind:                 kind,
-			Scope:                scope,
-			ScopeName:            scopeName,
-			ParentType:           scopeName,
-			ParentKind:           parentKind,
-			ParentFrozen:         parentFrozen,
-			ParentFinal:          parentFinal,
-			ParentGeneric:        parentGeneric,
-			ParentHasInheritance: parentHasInheritance,
-			Attributes:           currentAttributes,
-			Availability:         append(append([]Availability(nil), enclosingAvailability...), currentAvailability...),
-			IsPublic:             keywordIndex(line, "public ") >= 0,
-			Indirect:             kind == KindEnum && keywordIndex(line, "indirect ") >= 0,
+			Module:                    module,
+			Kind:                      kind,
+			Scope:                     scope,
+			ScopeName:                 scopeName,
+			ParentType:                scopeName,
+			ParentKind:                parentKind,
+			ParentFrozen:              parentFrozen,
+			ParentFinal:               parentFinal,
+			ParentGeneric:             parentGeneric,
+			ParentHasInheritance:      parentHasInheritance,
+			ParentHasClassInheritance: parentHasClassInheritance,
+			Attributes:                currentAttributes,
+			Availability:              append(append([]Availability(nil), enclosingAvailability...), currentAvailability...),
+			IsPublic:                  keywordIndex(line, "public ") >= 0,
+			Indirect:                  kind == KindEnum && keywordIndex(line, "indirect ") >= 0,
 		}
 
 		// The mangling module. A declaration's own clauses answer it; a
@@ -1613,20 +1615,21 @@ type scopeTracker struct {
 }
 
 type scopeFrame struct {
-	kind           ScopeKind
-	name           string
-	declKind       DeclKind
-	frozen         bool
-	final          bool
-	generic        bool
-	inheritance    bool
-	extRaw         string
-	extModule      string
-	extNominal     string
-	extQualified   bool
-	extConformance bool
-	extWhere       bool
-	extGeneric     bool
+	kind             ScopeKind
+	name             string
+	declKind         DeclKind
+	frozen           bool
+	final            bool
+	generic          bool
+	inheritance      bool
+	classInheritance bool
+	extRaw           string
+	extModule        string
+	extNominal       string
+	extQualified     bool
+	extConformance   bool
+	extWhere         bool
+	extGeneric       bool
 	// originallyDefinedIn is every @_originallyDefinedIn clause on the
 	// declaration that opened the frame — those written on the header line
 	// and those on the attribute lines immediately above it. manglingModule
@@ -1704,9 +1707,9 @@ func (t *scopeTracker) extensionFacts() scopeFrame {
 }
 
 // scope reports the scope enclosing a declaration read at the current position.
-func (t *scopeTracker) scope() (ScopeKind, string, DeclKind, bool, bool, bool, bool) {
+func (t *scopeTracker) scope() (ScopeKind, string, DeclKind, bool, bool, bool, bool, bool) {
 	if t.lost {
-		return ScopeUnknown, "", "", false, false, false, false
+		return ScopeUnknown, "", "", false, false, false, false, false
 	}
 	// The innermost frame does not decide this on its own. An enclosing
 	// frame still shapes the symbol, so the chain is ranked: an unread
@@ -1724,7 +1727,7 @@ func (t *scopeTracker) scope() (ScopeKind, string, DeclKind, bool, bool, bool, b
 		f := &t.stack[i]
 		switch f.kind {
 		case ScopeUnknown:
-			return ScopeUnknown, "", "", false, false, false, false
+			return ScopeUnknown, "", "", false, false, false, false, false
 		case ScopeActor:
 			if actor == nil {
 				actor = f
@@ -1737,15 +1740,25 @@ func (t *scopeTracker) scope() (ScopeKind, string, DeclKind, bool, bool, bool, b
 	}
 	switch {
 	case actor != nil:
-		return ScopeActor, actor.name, "", false, false, false, false
+		return ScopeActor, actor.name, "", false, false, false, false, false
 	case ext != nil:
-		return ScopeExtension, ext.name, "", false, false, false, false
+		return ScopeExtension, ext.name, "", false, false, false, false, false
 	}
 	if n := len(t.stack); n > 0 {
 		f := t.stack[n-1]
-		return f.kind, f.name, f.declKind, f.frozen, f.final, f.generic, f.inheritance
+		name := f.name
+		if f.kind == ScopeType {
+			var parts []string
+			for _, outer := range t.stack[:n] {
+				if outer.kind == ScopeType && outer.name != "" {
+					parts = append(parts, outer.name)
+				}
+			}
+			name = strings.Join(parts, ".")
+		}
+		return f.kind, name, f.declKind, f.frozen, f.final, f.generic, f.inheritance, f.classInheritance
 	}
-	return ScopeTopLevel, "", "", false, false, false, false
+	return ScopeTopLevel, "", "", false, false, false, false, false
 }
 
 // genericContext reports the type parameters the enclosing declarations
@@ -1973,6 +1986,7 @@ func headerFrame(line string) scopeFrame {
 				rest := strings.TrimSpace(line[i+len(kw.word):])
 				frame.generic = strings.Contains(rest, "<") && strings.Contains(rest, ">")
 				frame.inheritance = strings.Contains(rest, ":")
+				frame.classInheritance = nominalHasClassInheritance(rest, frame.declKind)
 				// The nominal's own type parameters, which its members
 				// inherit. headerName has already cut the name at the
 				// first '<', so the list is read off the head of rest.
@@ -2169,6 +2183,28 @@ func headerName(rest string) string {
 		break
 	}
 	return strings.ReplaceAll(rest, "::", ".")
+}
+
+// nominalHasClassInheritance reports the superclass entry in a nominal's
+// inheritance clause. Swift puts a class superclass first; the remaining
+// entries are conformances. Structs and enums cannot have a superclass, so
+// their clauses contain conformances only.
+func nominalHasClassInheritance(rest string, kind DeclKind) bool {
+	if kind != KindClass {
+		return false
+	}
+	colon := strings.Index(rest, ":")
+	if colon < 0 {
+		return false
+	}
+	clause := strings.TrimSpace(rest[colon+1:])
+	if i := strings.Index(clause, "{"); i >= 0 {
+		clause = clause[:i]
+	}
+	if i := strings.Index(clause, " where "); i >= 0 {
+		clause = clause[:i]
+	}
+	return strings.TrimSpace(strings.Split(clause, ",")[0]) != ""
 }
 
 // staticGetterRefusal says why a static property is not one of the static

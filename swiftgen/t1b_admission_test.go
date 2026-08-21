@@ -277,7 +277,7 @@ func TestT1bRefusals(t *testing.T) {
 			name: "a nested substituted type",
 			src:  "public func layout<A>(_ a: A) -> Swift.Int",
 			decl: "layout", types: []string{"Swift.String.Index"},
-			want: "a nested type's metadata accessor is not mangled here",
+			want: "type \"Swift.String.Index\" has no measured Go lowering",
 		},
 		{
 			name: "a substituted type of a third module",

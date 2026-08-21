@@ -1202,7 +1202,7 @@ func receiverRefusal(d *swiftinterface.Decl, conformanceAdmitted bool) string {
 	if d.ParentGeneric {
 		return "generic receiver parent"
 	}
-	if d.ParentHasInheritance && !conformanceAdmitted {
+	if d.ParentHasClassInheritance || d.ParentHasInheritance && !conformanceAdmitted && d.ParentKind != swiftinterface.KindStruct {
 		return "receiver parent has inheritance or conformance"
 	}
 	if d.Verdict != swiftinterface.VerdictDirect {
@@ -1762,14 +1762,18 @@ func typeNames(spelling string) []string {
 	return []string{s}
 }
 
-// nominalKind reports the kind of a type this module declares at top level.
+// nominalKind reports the kind of a type this module declares.
 // A generic type is printed with its parameter list, "T1cxBox<T>", and is named
 // by the part before it: the kind belongs to the nominal, not to a binding of
 // it, and it is the unbound nominal whose metadata accessor is mangled.
 func (g *Generator) nominalKind(name string) (swiftmangle.Nominal, bool) {
 	for i := range g.Decls {
 		d := &g.Decls[i]
-		if nominalBaseName(d.Name) != name || d.Scope != swiftinterface.ScopeTopLevel {
+		declName := nominalBaseName(d.Name)
+		if d.Scope == swiftinterface.ScopeType && d.ParentType != "" {
+			declName = d.ParentType + "." + declName
+		}
+		if declName != name {
 			continue
 		}
 		switch d.Kind {
@@ -1819,19 +1823,20 @@ type receiverGroup struct {
 	name string
 }
 
-// nominalManglingModules maps each top-level nominal of this module to the
-// module its own symbols name.
+// nominalManglingModules maps each nominal of this module to the module its
+// own symbols name. Nested nominals use their qualified spelling.
 func (g *Generator) nominalManglingModules() map[string]string {
 	out := make(map[string]string)
 	for i := range g.Decls {
 		d := &g.Decls[i]
-		if d.Scope != swiftinterface.ScopeTopLevel {
-			continue
-		}
 		switch d.Kind {
 		case swiftinterface.KindStruct, swiftinterface.KindClass, swiftinterface.KindEnum:
 			if m := g.manglingModuleOf(d); m != "" {
-				out[d.Name] = m
+				name := d.Name
+				if d.Scope == swiftinterface.ScopeType && d.ParentType != "" {
+					name = d.ParentType + "." + name
+				}
+				out[name] = m
 			}
 		}
 	}
@@ -1902,7 +1907,7 @@ func (g *Generator) receiverBindings() ([]ReceiverBinding, map[*swiftinterface.D
 		// Either opt-in admits a conforming parent: V1's receiver
 		// wrapper, or K2's value chain (struct only). Both are
 		// admissions by name and neither widens the other.
-		if d.ParentHasInheritance &&
+		if (d.ParentHasClassInheritance || d.ParentHasInheritance && d.ParentKind != swiftinterface.KindStruct) &&
 			!g.conformingReceiverAdmitted(d.ParentType) &&
 			!(d.ParentKind == swiftinterface.KindStruct && g.valueChain(d.ParentType)) {
 			continue

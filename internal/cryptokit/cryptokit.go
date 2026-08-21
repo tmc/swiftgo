@@ -1556,6 +1556,12 @@ func (v *SHA512) Close() error {
 // for one of them would be a guess.
 //
 //	(unnamed init): generic receiver parent
+//	(unnamed init): initializer is ambiguous or unsupported
+//	(unnamed init): initializer is ambiguous or unsupported
+//	(unnamed init): initializer is ambiguous or unsupported
+//	(unnamed init): initializer is ambiguous or unsupported
+//	(unnamed init): initializer is ambiguous or unsupported
+//	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): not a function; only functions are bound
 //	(unnamed init): not a function; only functions are bound
 //	(unnamed init): not a function; only functions are bound
@@ -1601,12 +1607,6 @@ func (v *SHA512) Close() error {
 //	(unnamed init): not a function; only functions are bound
 //	(unnamed init): protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
 //	(unnamed init): protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
-//	(unnamed init): receiver parent has inheritance or conformance
-//	(unnamed init): receiver parent has inheritance or conformance
-//	(unnamed init): receiver parent has inheritance or conformance
-//	(unnamed init): receiver parent has inheritance or conformance
-//	(unnamed init): receiver parent has inheritance or conformance
-//	(unnamed init): receiver parent has inheritance or conformance
 //	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
 //	==: generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
 //	==: generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
@@ -1826,9 +1826,9 @@ func (v *SHA512) Close() error {
 //	extract: generic receiver parent
 //	finalize: generic receiver parent
 //	finalize: protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
-//	finalize: receiver parent has inheritance or conformance
-//	finalize: receiver parent has inheritance or conformance
-//	finalize: receiver parent has inheritance or conformance
+//	finalize: receiver method is ambiguous or unsupported
+//	finalize: receiver method is ambiguous or unsupported
+//	finalize: receiver method is ambiguous or unsupported
 //	finalize: unsupported-shape: member of extension CryptoKit.Insecure; nested extension
 //	finalize: unsupported-shape: member of extension CryptoKit.Insecure; nested extension
 //	generate: metatype-self: static method; self is type metadata, which is not obtained
@@ -1875,7 +1875,7 @@ func (v *SHA512) Close() error {
 //	hashValue: property accessor is unresolved or unsupported
 //	hasher: not a function; only functions are bound
 //	hasher: not a function; only functions are bound
-//	hkdfDerivedSymmetricKey: receiver parent has inheritance or conformance
+//	hkdfDerivedSymmetricKey: generic-runtime: conformance requirement H : CryptoKit.HashFunction; no witness table is acquired
 //	hpkeRepresentation: protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
 //	hpkeRepresentation: unsupported-shape: member of extension CryptoKit.Curve25519.KeyAgreement.PublicKey; extension has conformance
 //	hpkeRepresentation: unsupported-shape: member of extension CryptoKit.P256.KeyAgreement.PublicKey; extension has conformance
@@ -2014,9 +2014,9 @@ func (v *SHA512) Close() error {
 //	update: generic receiver parent
 //	update: inlinable: inlinable declaration; no function mangler names its symbol to resolve
 //	update: mutating-self: mutating method; self is inout and its storage is unmeasured
-//	update: receiver parent has inheritance or conformance
-//	update: receiver parent has inheritance or conformance
-//	update: receiver parent has inheritance or conformance
+//	update: mutating-self: mutating method; self is inout and its storage is unmeasured
+//	update: mutating-self: mutating method; self is inout and its storage is unmeasured
+//	update: mutating-self: mutating method; self is inout and its storage is unmeasured
 //	update: unsupported-shape: member of extension CryptoKit.Insecure; nested extension
 //	update: unsupported-shape: member of extension CryptoKit.Insecure; nested extension
 //	withUnsafeBytes: generic receiver parent
@@ -2033,10 +2033,10 @@ func (v *SHA512) Close() error {
 //	withUnsafeBytes: generic: generic signature
 //	withUnsafeBytes: generic: generic signature
 //	withUnsafeBytes: generic: generic signature
-//	withUnsafeBytes: receiver parent has inheritance or conformance
-//	withUnsafeBytes: receiver parent has inheritance or conformance
+//	withUnsafeBytes: generic: generic signature
+//	withUnsafeBytes: generic: generic signature
 //	wrap: unsupported-shape: member of extension CryptoKit.AES; nested extension
-//	x963DerivedSymmetricKey: receiver parent has inheritance or conformance
+//	x963DerivedSymmetricKey: generic-runtime: conformance requirement H : CryptoKit.HashFunction; no witness table is acquired
 //	x963Representation: not a function; only functions are bound
 //	x963Representation: not a function; only functions are bound
 //	x963Representation: not a function; only functions are bound

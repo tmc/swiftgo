@@ -174,19 +174,19 @@
       "index": 11,
       "identity": "CryptoKit.SHA3_256.init()",
       "name": "(unnamed init)",
-      "reason": "receiver parent has inheritance or conformance"
+      "reason": "initializer is ambiguous or unsupported"
     },
     {
       "index": 12,
       "identity": "CryptoKit.SHA3_256.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
       "name": "update",
-      "reason": "receiver parent has inheritance or conformance"
+      "reason": "mutating-self: mutating method; self is inout and its storage is unmeasured"
     },
     {
       "index": 13,
       "identity": "CryptoKit.SHA3_256.finalize-\u003eCryptoKit.SHA3_256.Digest",
       "name": "finalize",
-      "reason": "receiver parent has inheritance or conformance"
+      "reason": "receiver method is ambiguous or unsupported"
     },
     {
       "index": 14,
@@ -198,19 +198,19 @@
       "index": 17,
       "identity": "CryptoKit.SHA3_384.init()",
       "name": "(unnamed init)",
-      "reason": "receiver parent has inheritance or conformance"
+      "reason": "initializer is ambiguous or unsupported"
     },
     {
       "index": 18,
       "identity": "CryptoKit.SHA3_384.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
       "name": "update",
-      "reason": "receiver parent has inheritance or conformance"
+      "reason": "mutating-self: mutating method; self is inout and its storage is unmeasured"
     },
     {
       "index": 19,
       "identity": "CryptoKit.SHA3_384.finalize-\u003eCryptoKit.SHA3_384.Digest",
       "name": "finalize",
-      "reason": "receiver parent has inheritance or conformance"
+      "reason": "receiver method is ambiguous or unsupported"
     },
     {
       "index": 20,
@@ -222,19 +222,19 @@
       "index": 23,
       "identity": "CryptoKit.SHA3_512.init()",
       "name": "(unnamed init)",
-      "reason": "receiver parent has inheritance or conformance"
+      "reason": "initializer is ambiguous or unsupported"
     },
     {
       "index": 24,
       "identity": "CryptoKit.SHA3_512.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
       "name": "update",
-      "reason": "receiver parent has inheritance or conformance"
+      "reason": "mutating-self: mutating method; self is inout and its storage is unmeasured"
     },
     {
       "index": 25,
       "identity": "CryptoKit.SHA3_512.finalize-\u003eCryptoKit.SHA3_512.Digest",
       "name": "finalize",
-      "reason": "receiver parent has inheritance or conformance"
+      "reason": "receiver method is ambiguous or unsupported"
     },
     {
       "index": 26,
@@ -250,21 +250,21 @@
     },
     {
       "index": 28,
-      "identity": "CryptoKit.EncapsulationResult.sharedSecret.getter",
+      "identity": "CryptoKit.KEM.EncapsulationResult.sharedSecret.getter",
       "name": "sharedSecret",
       "reason": "unsupported property type"
     },
     {
       "index": 29,
-      "identity": "CryptoKit.EncapsulationResult.encapsulated.getter",
+      "identity": "CryptoKit.KEM.EncapsulationResult.encapsulated.getter",
       "name": "encapsulated",
       "reason": "unsupported property type"
     },
     {
       "index": 30,
-      "identity": "CryptoKit.EncapsulationResult.init(sharedSecret: CryptoKit.SymmetricKey, encapsulated: Foundation.Data)",
+      "identity": "CryptoKit.KEM.EncapsulationResult.init(sharedSecret: CryptoKit.SymmetricKey, encapsulated: Foundation.Data)",
       "name": "(unnamed init)",
-      "reason": "receiver parent has inheritance or conformance"
+      "reason": "initializer is ambiguous or unsupported"
     },
     {
       "index": 31,
@@ -810,7 +810,7 @@
       "index": 136,
       "identity": "CryptoKit.SymmetricKeySize.init(bitCount: Swift.Int)",
       "name": "(unnamed init)",
-      "reason": "receiver parent has inheritance or conformance"
+      "reason": "initializer is ambiguous or unsupported"
     },
     {
       "index": 137,
@@ -822,13 +822,13 @@
       "index": 138,
       "identity": "CryptoKit.SymmetricKey.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
       "name": "withUnsafeBytes",
-      "reason": "receiver parent has inheritance or conformance"
+      "reason": "generic: generic signature"
     },
     {
       "index": 139,
       "identity": "CryptoKit.SymmetricKey.init(size: CryptoKit.SymmetricKeySize)",
       "name": "(unnamed init)",
-      "reason": "receiver parent has inheritance or conformance"
+      "reason": "initializer is ambiguous or unsupported"
     },
     {
       "index": 140,
@@ -996,19 +996,19 @@
       "index": 167,
       "identity": "CryptoKit.SharedSecret.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
       "name": "withUnsafeBytes",
-      "reason": "receiver parent has inheritance or conformance"
+      "reason": "generic: generic signature"
     },
     {
       "index": 168,
       "identity": "CryptoKit.SharedSecret.x963DerivedSymmetricKey:using=H.Type#false:sharedInfo=SI#false:outputByteCount=Swift.Int#false-\u003eCryptoKit.SymmetricKey",
       "name": "x963DerivedSymmetricKey",
-      "reason": "receiver parent has inheritance or conformance"
+      "reason": "generic-runtime: conformance requirement H : CryptoKit.HashFunction; no witness table is acquired"
     },
     {
       "index": 169,
       "identity": "CryptoKit.SharedSecret.hkdfDerivedSymmetricKey:using=H.Type#false:salt=Salt#false:sharedInfo=SI#false:outputByteCount=Swift.Int#false-\u003eCryptoKit.SymmetricKey",
       "name": "hkdfDerivedSymmetricKey",
-      "reason": "receiver parent has inheritance or conformance"
+      "reason": "generic-runtime: conformance requirement H : CryptoKit.HashFunction; no witness table is acquired"
     },
     {
       "index": 170,

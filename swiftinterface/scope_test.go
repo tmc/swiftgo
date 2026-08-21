@@ -559,3 +559,34 @@ func TestInOutParameterRefused(t *testing.T) {
 		})
 	}
 }
+
+func TestParseNestedNominalAndInheritanceKind(t *testing.T) {
+	parsed, err := Parse(strings.NewReader(`public struct Outer {
+public struct Value : Sendable {
+public func get() -> Swift.Int
+}
+}
+public class Base : NSObject {
+public func get() -> Swift.Int
+}
+`), "Test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var value, base *Decl
+	for i := range parsed.Decls {
+		d := &parsed.Decls[i]
+		if d.Name == "get" && d.ParentType == "Outer.Value" {
+			value = d
+		}
+		if d.Name == "get" && d.ParentType == "Base" {
+			base = d
+		}
+	}
+	if value == nil || !value.ParentHasInheritance || value.ParentHasClassInheritance {
+		t.Fatalf("nested conformance member = %+v", value)
+	}
+	if base == nil || !base.ParentHasInheritance || !base.ParentHasClassInheritance {
+		t.Fatalf("class superclass member = %+v", base)
+	}
+}

@@ -904,11 +904,18 @@ func typeBaseName(typ string) string {
 // construction and observation are derived separately from the receiver's
 // bound initializer and accessors.
 func (g *Generator) structLayout(typ string) ([]structField, bool, bool) {
-	name := typeBaseName(typ)
+	qualified := typ
+	if dot := strings.Index(qualified, "."); dot >= 0 {
+		qualified = qualified[dot+1:]
+	}
 	var typeDecl *swiftinterface.Decl
 	for i := range g.Decls {
 		d := &g.Decls[i]
-		if d.Kind == swiftinterface.KindStruct && d.Name == name && d.Scope == swiftinterface.ScopeTopLevel {
+		declName := d.Name
+		if d.Scope == swiftinterface.ScopeType && d.ParentType != "" {
+			declName = d.ParentType + "." + declName
+		}
+		if d.Kind == swiftinterface.KindStruct && declName == qualified {
 			typeDecl = d
 			break
 		}
@@ -930,7 +937,7 @@ func (g *Generator) structLayout(typ string) ([]structField, bool, bool) {
 	var vars []*swiftinterface.Decl
 	for i := range g.Decls {
 		d := &g.Decls[i]
-		if d.Kind == swiftinterface.KindVar && d.ParentType == name && !d.IsStatic && len(d.Accessors) == 0 {
+		if d.Kind == swiftinterface.KindVar && d.ParentType == qualified && !d.IsStatic && len(d.Accessors) == 0 {
 			vars = append(vars, &g.Decls[i])
 		}
 	}

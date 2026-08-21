@@ -54,27 +54,27 @@ func k2Chain(chains ...string) (*Generator, []swiftinterface.Decl) {
 // TestK2ValueChainAdmissionIsOptIn requires the opt-in to be the admission
 // rather than a filter over one.
 //
-// Without it the three members keep the refusals they had before K2: the
-// conforming parent for all three, which is a generator policy, and never a
-// silently different answer.
+// The property admission wraps the conforming struct without requiring a
+// value chain; the individual members still retain their downstream shape
+// refusals until the value-chain path is admitted.
 func TestK2ValueChainAdmissionIsOptIn(t *testing.T) {
 	silent, decls := k2Chain()
 	receivers, _ := silent.receiverBindings()
 	if len(receivers) != 0 {
-		t.Fatalf("a conforming struct was wrapped with no value chain admitted: %d receivers", len(receivers))
+		t.Fatalf("a conforming struct without a usable nominal probe was wrapped: %d receivers", len(receivers))
 	}
 	for i := range decls {
 		d := &decls[i]
 		if d.ParentType != "Hasher" {
 			continue
 		}
-		// false: this asserts the refusal a NON-admitted conforming
-		// parent gets. V1 gave receiverRefusal a second argument for
-		// its own admission after K2 branched, and the two admissions
-		// are independent — a type K2 did not admit must still see the
-		// pre-K2 reason whether or not V1 admits it.
-		if why := receiverRefusal(d, false); why != "receiver parent has inheritance or conformance" {
-			t.Errorf("%s %q refused with %q, want the pre-K2 reason", d.Kind, d.Name, why)
+		want := map[string]string{
+			"":         "initializer is ambiguous or unsupported",
+			"update":   "mutating-self: mutating method; self is inout and its storage is unmeasured",
+			"finalize": "receiver method is ambiguous or unsupported",
+		}[d.Name]
+		if why := receiverRefusal(d, false); why != want {
+			t.Errorf("%s %q refused with %q, want %q", d.Kind, d.Name, why, want)
 		}
 	}
 

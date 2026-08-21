@@ -249,20 +249,17 @@
     {
       "index": 45,
       "identity": "swiftfixture.ConcreteCustomValue.val.getter",
-      "verdict": "refused",
-      "reason": "property accessor is unresolved or unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 46,
       "identity": "swiftfixture.ConcreteCustomValue.init(val: Swift.Int)",
-      "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "verdict": "accepted"
     },
     {
       "index": 47,
       "identity": "swiftfixture.ConcreteCustomValue.getValue-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "verdict": "accepted"
     },
     {
       "index": 48,
@@ -483,14 +480,12 @@
     {
       "index": 88,
       "identity": "swiftfixture.SwifterrorxNativeError.init(code: Swift.Int)",
-      "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "verdict": "accepted"
     },
     {
       "index": 89,
       "identity": "swiftfixture.SwifterrorxNativeError.description.getter",
-      "verdict": "refused",
-      "reason": "unsupported property type"
+      "verdict": "accepted"
     },
     {
       "index": 90,
@@ -513,7 +508,7 @@
       "index": 93,
       "identity": "swiftfixture.SwifterrorxLocalizedError.init(code: Swift.Int)",
       "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "reason": "initializer is ambiguous or unsupported"
     },
     {
       "index": 94,
@@ -553,32 +548,27 @@
     {
       "index": 100,
       "identity": "swiftfixture.SwiftwitnessxImpl.base.getter",
-      "verdict": "refused",
-      "reason": "property accessor is unresolved or unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 101,
       "identity": "swiftfixture.SwiftwitnessxImpl.init(base: Swift.Int)",
-      "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "verdict": "accepted"
     },
     {
       "index": 102,
       "identity": "swiftfixture.SwiftwitnessxImpl.first-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "verdict": "accepted"
     },
     {
       "index": 103,
       "identity": "swiftfixture.SwiftwitnessxImpl.second-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "verdict": "accepted"
     },
     {
       "index": 104,
       "identity": "swiftfixture.SwiftwitnessxImpl.third-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "verdict": "accepted"
     },
     {
       "index": 105,
@@ -1178,80 +1168,73 @@
     {
       "index": 212,
       "identity": "swiftfixture.SwiftwitnessyImpl.base.getter",
-      "verdict": "refused",
-      "reason": "property accessor is unresolved or unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 213,
       "identity": "swiftfixture.SwiftwitnessyImpl.init(base: Swift.Int)",
-      "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "verdict": "accepted"
     },
     {
       "index": 214,
       "identity": "swiftfixture.SwiftwitnessyImpl.nullary-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "verdict": "accepted"
     },
     {
       "index": 215,
       "identity": "swiftfixture.SwiftwitnessyImpl.twoArgs:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "verdict": "accepted"
     },
     {
       "index": 216,
       "identity": "swiftfixture.SwiftwitnessyImpl.bump:=Swift.Int#false",
       "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "reason": "mutating-self: mutating method; self is inout and its storage is unmeasured"
     },
     {
       "index": 217,
       "identity": "swiftfixture.SwiftwitnessyImpl.fallible:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second"
     },
     {
       "index": 218,
       "identity": "swiftfixture.SwiftwitnessyImpl.ret1-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "verdict": "accepted"
     },
     {
       "index": 219,
       "identity": "swiftfixture.SwiftwitnessyImpl.ret2-\u003eSwift.Int-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "reason": "receiver method is ambiguous or unsupported"
     },
     {
       "index": 220,
       "identity": "swiftfixture.SwiftwitnessyImpl.ret3-\u003eSwift.Int-\u003eSwift.Int-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "reason": "receiver method is ambiguous or unsupported"
     },
     {
       "index": 221,
       "identity": "swiftfixture.SwiftwitnessyImpl.ret4-\u003eSwift.Int-\u003eSwift.Int-\u003eSwift.Int-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "reason": "receiver method is ambiguous or unsupported"
     },
     {
       "index": 222,
       "identity": "swiftfixture.SwiftwitnessyImpl.ret5-\u003eSwift.Int-\u003eSwift.Int-\u003eSwift.Int-\u003eSwift.Int-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "reason": "receiver method is ambiguous or unsupported"
     },
     {
       "index": 223,
       "identity": "swiftfixture.SwiftwitnessyImpl.sevenArgs:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "verdict": "accepted"
     },
     {
       "index": 224,
       "identity": "swiftfixture.SwiftwitnessyImpl.eightArgs:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "verdict": "accepted"
     },
     {
       "index": 225,
@@ -2155,8 +2138,7 @@
     {
       "index": 389,
       "identity": "swiftfixture.T2axInline.code.getter",
-      "verdict": "refused",
-      "reason": "property accessor is unresolved or unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 390,
@@ -2167,14 +2149,12 @@
     {
       "index": 391,
       "identity": "swiftfixture.T2axInline.init(code: Swift.Int)",
-      "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "verdict": "accepted"
     },
     {
       "index": 392,
       "identity": "swiftfixture.T2axInline.t2axCode-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "verdict": "accepted"
     },
     {
       "index": 393,
@@ -2185,8 +2165,7 @@
     {
       "index": 394,
       "identity": "swiftfixture.T2axBoxed.code.getter",
-      "verdict": "refused",
-      "reason": "property accessor is unresolved or unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 395,
@@ -2197,32 +2176,27 @@
     {
       "index": 396,
       "identity": "swiftfixture.T2axBoxed.p0.getter",
-      "verdict": "refused",
-      "reason": "property accessor is unresolved or unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 397,
       "identity": "swiftfixture.T2axBoxed.p1.getter",
-      "verdict": "refused",
-      "reason": "property accessor is unresolved or unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 398,
       "identity": "swiftfixture.T2axBoxed.p2.getter",
-      "verdict": "refused",
-      "reason": "property accessor is unresolved or unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 399,
       "identity": "swiftfixture.T2axBoxed.init(code: Swift.Int)",
-      "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "verdict": "accepted"
     },
     {
       "index": 400,
       "identity": "swiftfixture.T2axBoxed.t2axCode-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "verdict": "accepted"
     },
     {
       "index": 401,
@@ -2251,8 +2225,7 @@
     {
       "index": 405,
       "identity": "swiftfixture.T2axWeak.code.getter",
-      "verdict": "refused",
-      "reason": "property accessor is unresolved or unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 406,
@@ -2263,14 +2236,12 @@
     {
       "index": 407,
       "identity": "swiftfixture.T2axWeak.init(code: Swift.Int)",
-      "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "verdict": "accepted"
     },
     {
       "index": 408,
       "identity": "swiftfixture.T2axWeak.t2axCode-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "verdict": "accepted"
     },
     {
       "index": 409,
@@ -2382,44 +2353,37 @@
     {
       "index": 428,
       "identity": "swiftfixture.T2bxWideValue.a.getter",
-      "verdict": "refused",
-      "reason": "property accessor is unresolved or unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 429,
       "identity": "swiftfixture.T2bxWideValue.b.getter",
-      "verdict": "refused",
-      "reason": "property accessor is unresolved or unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 430,
       "identity": "swiftfixture.T2bxWideValue.c.getter",
-      "verdict": "refused",
-      "reason": "property accessor is unresolved or unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 431,
       "identity": "swiftfixture.T2bxWideValue.d.getter",
-      "verdict": "refused",
-      "reason": "property accessor is unresolved or unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 432,
       "identity": "swiftfixture.T2bxWideValue.e.getter",
-      "verdict": "refused",
-      "reason": "property accessor is unresolved or unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 433,
       "identity": "swiftfixture.T2bxWideValue.init(base: Swift.Int)",
-      "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "verdict": "accepted"
     },
     {
       "index": 434,
       "identity": "swiftfixture.T2bxWideValue.getValue-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "verdict": "accepted"
     },
     {
       "index": 435,
@@ -2460,14 +2424,12 @@
     {
       "index": 441,
       "identity": "swiftfixture.T2bxOwnedValue.init(code: Swift.Int)",
-      "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "verdict": "accepted"
     },
     {
       "index": 442,
       "identity": "swiftfixture.T2bxOwnedValue.getValue-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "verdict": "accepted"
     },
     {
       "index": 443,
@@ -2505,14 +2467,12 @@
     {
       "index": 449,
       "identity": "swiftfixture.T2bxOrderA.a.getter",
-      "verdict": "refused",
-      "reason": "property accessor is unresolved or unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 450,
       "identity": "swiftfixture.T2bxOrderA.init(a: Swift.Int)",
-      "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "verdict": "accepted"
     },
     {
       "index": 451,
@@ -2528,26 +2488,22 @@
     {
       "index": 453,
       "identity": "swiftfixture.T2bxOrderB.a.getter",
-      "verdict": "refused",
-      "reason": "property accessor is unresolved or unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 454,
       "identity": "swiftfixture.T2bxOrderB.b.getter",
-      "verdict": "refused",
-      "reason": "property accessor is unresolved or unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 455,
       "identity": "swiftfixture.T2bxOrderB.c.getter",
-      "verdict": "refused",
-      "reason": "property accessor is unresolved or unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 456,
       "identity": "swiftfixture.T2bxOrderB.init(a: Swift.Int, b: Swift.Int, c: Swift.Int)",
-      "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "verdict": "accepted"
     },
     {
       "index": 457,
@@ -2629,20 +2585,17 @@
     {
       "index": 470,
       "identity": "swiftfixture.T2bxAssocImpl.code.getter",
-      "verdict": "refused",
-      "reason": "property accessor is unresolved or unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 471,
       "identity": "swiftfixture.T2bxAssocImpl.init(code: Swift.Int)",
-      "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "verdict": "accepted"
     },
     {
       "index": 472,
       "identity": "swiftfixture.T2bxAssocImpl.t2bxAssocCode-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "verdict": "accepted"
     },
     {
       "index": 473,
@@ -2659,26 +2612,22 @@
     {
       "index": 475,
       "identity": "swiftfixture.T2bxRefinedImpl.code.getter",
-      "verdict": "refused",
-      "reason": "property accessor is unresolved or unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 476,
       "identity": "swiftfixture.T2bxRefinedImpl.init(code: Swift.Int)",
-      "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "verdict": "accepted"
     },
     {
       "index": 477,
       "identity": "swiftfixture.T2bxRefinedImpl.t2axCode-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "verdict": "accepted"
     },
     {
       "index": 478,
       "identity": "swiftfixture.T2bxRefinedImpl.t2axRefinedCode-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "verdict": "accepted"
     },
     {
       "index": 479,
@@ -3291,38 +3240,35 @@
     {
       "index": 587,
       "identity": "swiftfixture.D1xStructImpl.base.getter",
-      "verdict": "refused",
-      "reason": "property accessor is unresolved or unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 588,
       "identity": "swiftfixture.D1xStructImpl.init(base: Swift.Int)",
-      "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "verdict": "accepted"
     },
     {
       "index": 589,
       "identity": "swiftfixture.D1xStructImpl.exchange:=Swift.Int#true-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "reason": "mutating-self: mutating method; self is inout and its storage is unmeasured"
     },
     {
       "index": 590,
       "identity": "swiftfixture.D1xStructImpl.fromElement:=Swift.Int#false-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "verdict": "accepted"
     },
     {
       "index": 591,
       "identity": "swiftfixture.D1xStructImpl.origin-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained"
     },
     {
       "index": 592,
       "identity": "swiftfixture.D1xStructImpl.fallible:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver parent has inheritance or conformance"
+      "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second"
     },
     {
       "index": 593,
@@ -3870,13 +3816,13 @@
     "generic-runtime: conformance requirement H : swiftfixture.T3xRooted; no witness table is acquired": 1,
     "generic-runtime: conformance requirement T : swiftfixture.CustomValueProtocol; no witness table is acquired": 1,
     "generic: generic signature": 3,
-    "initializer is ambiguous or unsupported": 1,
+    "initializer is ambiguous or unsupported": 2,
     "key-path: erased key path parameter; the root and value types are not in the type": 2,
     "key-path: key path parameter; the value is a runtime-built class instance no binding constructs": 5,
     "key-path: key path result; the value is a runtime-built class instance no binding constructs": 5,
     "key-path: reference-writable key path parameter; the class-root setter is unmeasured": 1,
-    "metatype-self: static method; self is type metadata, which is not obtained": 12,
-    "mutating-self: mutating method; self is inout and its storage is unmeasured": 2,
+    "metatype-self: static method; self is type metadata, which is not obtained": 13,
+    "mutating-self: mutating method; self is inout and its storage is unmeasured": 4,
     "non-final class method; dispatch thunk dispatch is unmeasured — the direct symbol is local and only the thunk is exported": 5,
     "non-final class property dispatch is unmeasured": 3,
     "not a function; only functions are bound": 82,
@@ -3897,10 +3843,9 @@
     "parameter 0 has type \"swiftfixture.DestroyTracker?\": optional payload swiftfixture.DestroyTracker: type \"swiftfixture.DestroyTracker\" has no measured Go lowering": 1,
     "parameter 0 has type \"swiftfixture.T2bxAnyValue\": T2bxAnyValue is an erasing box: a frozen struct whose one stored property is the class reference swiftfixture.T2bxAnyValueStorage, so the value is returned directly in one register at +1 and nothing here runs the release it owes": 1,
     "parameter 0 type PackedSubword cannot be constructed; its initializer is not bound": 1,
-    "property accessor is unresolved or unsupported": 51,
+    "property accessor is unresolved or unsupported": 30,
     "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 27,
-    "receiver method is ambiguous or unsupported": 2,
-    "receiver parent has inheritance or conformance": 42,
+    "receiver method is ambiguous or unsupported": 6,
     "receiver parent is not a resilient struct": 24,
     "result element 0 is the opaque type \"some swiftfixture.CustomValueProtocol\"; a tuple of opaque results shares one descriptor and its element placement is unmeasured": 1,
     "result type \"some Swift.Hashable\": opaque result some Swift.Hashable names protocol Swift.Hashable, which this module does not declare": 1,
@@ -3921,6 +3866,7 @@
     "subscript: subscript of a generic type; the nominal's metadata is a hidden argument that is not supplied": 1,
     "subscript: subscript; its accessors are mangled and called, but no receiver is obtained": 5,
     "subscript: variadic subscript index; the callee takes one Array, not a word per index": 1,
+    "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second": 2,
     "unmeasured: Array of Array parameter": 1,
     "unmeasured: Array of String parameter": 1,
     "unmeasured: String parameter": 5,
@@ -3929,7 +3875,7 @@
     "unmeasured: array of the nominal swiftfixture.SwiftarrayxTracker: its element stride is not part of its ABI": 2,
     "unmeasured: variadic of Swift.String, which Swift passes as an Array: Array of String parameter": 1,
     "unmeasured: variadic of Swift.UInt8, which Swift passes as an Array: Array of Swift.UInt8 parameter; the measured elements are Int, Int64, Double and Float": 1,
-    "unsupported property type": 21,
+    "unsupported property type": 20,
     "unsupported-shape: member of extension Foundation.UUID; extension target is foreign module": 2,
     "unsupported-shape: member of extension swiftfixture.D1xInputs; extension target is missing or ambiguous": 1,
     "unsupported-shape: member of extension swiftfixture.D1xThunkBase; extension target is not a final class": 4,
