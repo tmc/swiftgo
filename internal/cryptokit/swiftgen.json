@@ -28,7 +28,7 @@
 		},
 		{
 			"name": "cryptokit.go",
-			"sha256": "e78db69418f5bf2628e119036bbcb57e4d576fdc855ccfc9492fb68937f9fc0e"
+			"sha256": "8b7d7208d1a0b822fc31e4422f6c28df879fd0ebbfd7ade1b95753c986627684"
 		},
 		{
 			"name": "cryptokit_verify_test.go",

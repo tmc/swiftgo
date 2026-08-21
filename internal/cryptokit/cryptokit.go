@@ -11,6 +11,7 @@ package cryptokit
 import (
 	"fmt"
 	"runtime"
+	"strings"
 	"sync/atomic"
 	"unsafe"
 
@@ -174,7 +175,16 @@ func Open(path string) (*Handle, error) {
 		{"$s9CryptoKit6SHA512V8finalizeAA0C6DigestVyF", &lib.symSHA512Finalize},
 		{"$s9CryptoKit6SHA512V6update13bufferPointerySW_tF", &lib.symSHA512Update},
 	} {
-		addr, err := image.Symbol(s.name)
+		var addr uintptr
+		var err error
+		if strings.HasSuffix(s.name, "Tj") {
+			addr, err = lib.runtime.Symbol(s.name)
+			if err != nil {
+				addr, err = image.Symbol(strings.TrimSuffix(s.name, "Tj"))
+			}
+		} else {
+			addr, err = image.Symbol(s.name)
+		}
 		if err != nil {
 			return nil, fmt.Errorf("cryptokit: %w", err)
 		}

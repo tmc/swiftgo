@@ -1,4 +1,4 @@
-//go:build darwin && swiftgenmutation
+//go:build darwin
 
 package swiftgen
 

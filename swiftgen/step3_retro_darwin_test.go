@@ -38,20 +38,24 @@ func TestStep3ConformanceSoleRetrodiction(t *testing.T) {
 }
 
 func TestStep3ResilientResultSoleRetrodictionTooth(t *testing.T) {
-	old := make([]bool, len(fixtureDecls))
+	old := make([][]string, len(fixtureDecls))
 	for i := range fixtureDecls {
-		old[i] = fixtureDecls[i].ParentFrozen
-		if fixtureDecls[i].ParentType == "ResilientLargeStruct" || fixtureDecls[i].ParentType == "NonTrivialValue" {
-			fixtureDecls[i].ParentFrozen = true
+		old[i] = append([]string(nil), fixtureDecls[i].Attributes...)
+		if fixtureDecls[i].Kind == swiftinterface.KindStruct &&
+			(fixtureDecls[i].Name == "ResilientLargeStruct" || fixtureDecls[i].Name == "NonTrivialValue") {
+			fixtureDecls[i].Attributes = append(fixtureDecls[i].Attributes, "@frozen")
 		}
 	}
 	defer func() {
 		for i := range fixtureDecls {
-			fixtureDecls[i].ParentFrozen = old[i]
+			fixtureDecls[i].Attributes = old[i]
 		}
 	}()
 	res, _ := generate(t)
-	if got, want := res.ResilientResultSoleRefusal, 10; got != want {
+	// Freezing the two nominal declarations admits makeResilientLargeStruct;
+	// it is the only accepted-index delta, so the sole count decreases from
+	// 10 to 9 because that declaration leaves the counterfactual set.
+	if got, want := res.ResilientResultSoleRefusal, 9; got != want {
 		t.Fatalf("mutated resilient-result sole refusal = %d, want %d", got, want)
 	}
 }
