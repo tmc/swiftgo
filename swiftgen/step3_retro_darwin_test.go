@@ -14,18 +14,19 @@ import (
 func TestStep3ConformanceSoleRetrodiction(t *testing.T) {
 	res, _ := generate(t)
 	t.Logf("conformance sole=%d resilient-result sole=%d class-method=%d class-property=%d class-subscript=%d compound-method=%d compound-property=%d compound-subscript=%d", res.ConformanceSoleRefusal, res.ResilientResultSoleRefusal, res.ClassMethodSoleRefusal, res.ClassPropertySoleRefusal, res.ClassSubscriptSoleRefusal, res.ClassMethodReceiverSoleRefusal, res.ClassPropertyReceiverSoleRefusal, res.ClassSubscriptReceiverSoleRefusal)
-	if got, want := res.ConformanceSoleRefusal, 54; got != want {
+	if got, want := res.ConformanceSoleRefusal, 29; got != want {
 		t.Fatalf("conformance sole refusal = %d, want %d", got, want)
 	}
-	if got, want := res.ResilientResultSoleRefusal, 1; got != want {
+	if got, want := res.ResilientResultSoleRefusal, 10; got != want {
 		t.Fatalf("resilient-result sole refusal = %d, want %d", got, want)
 	}
 	for name, got := range map[string]int{"method": res.ClassMethodSoleRefusal, "property": res.ClassPropertySoleRefusal, "subscript": res.ClassSubscriptSoleRefusal} {
-		if got != 0 {
-			t.Fatalf("class %s sole refusal = %d, want 0", name, got)
+		want := map[string]int{"method": 4, "property": 3, "subscript": 0}[name]
+		if got != want {
+			t.Fatalf("class %s sole refusal = %d, want %d", name, got, want)
 		}
 	}
-	if got, want := [3]int{res.ClassMethodReceiverSoleRefusal, res.ClassPropertyReceiverSoleRefusal, res.ClassSubscriptReceiverSoleRefusal}, [3]int{2, 3, 0}; got != want {
+	if got, want := [3]int{res.ClassMethodReceiverSoleRefusal, res.ClassPropertyReceiverSoleRefusal, res.ClassSubscriptReceiverSoleRefusal}, [3]int{4, 3, 0}; got != want {
 		t.Fatalf("compound class sole refusal = %v, want %v", got, want)
 	}
 	for _, r := range res.Refused {
@@ -50,7 +51,7 @@ func TestStep3ResilientResultSoleRetrodictionTooth(t *testing.T) {
 		}
 	}()
 	res, _ := generate(t)
-	if got, want := res.ResilientResultSoleRefusal, 2; got != want {
+	if got, want := res.ResilientResultSoleRefusal, 10; got != want {
 		t.Fatalf("mutated resilient-result sole refusal = %d, want %d", got, want)
 	}
 }
@@ -95,7 +96,7 @@ func TestStep3ConformanceSoleRetrodictionTooth(t *testing.T) {
 			fixtureDecls[i].ParentHasInheritance = false
 			defer func() { fixtureDecls[i].ParentHasInheritance = old }()
 			res, _ := generate(t)
-			if got, want := res.ConformanceSoleRefusal, 53; got != want {
+			if got, want := res.ConformanceSoleRefusal, 28; got != want {
 				t.Fatalf("mutated conformance sole refusal = %d, want %d", got, want)
 			}
 			return

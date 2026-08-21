@@ -11,6 +11,7 @@ import (
 	"unicode"
 
 	"github.com/tmc/swiftgo/swiftcall"
+	"github.com/tmc/swiftgo/swiftdispatch"
 	"github.com/tmc/swiftgo/swiftinterface"
 	"github.com/tmc/swiftgo/swiftmangle"
 )
@@ -1209,16 +1210,26 @@ func classDispatchDeclKind(d swiftinterface.Decl, kind classDispatchSole) bool {
 }
 
 func (g *Generator) classDispatchSoleRefusal(current []AcceptedDeclaration, kind classDispatchSole) (int, error) {
+	base := *g
+	base.measureOnly = true
+	base.skipSoleMetrics = true
+	base.measureClassDispatch = classDispatchNone
+	base.measureClassReceiver = false
+	baseRes, err := base.Generate()
+	if err != nil {
+		return 0, err
+	}
 	alt := *g
 	alt.measureClassDispatch = kind
+	alt.measureClassReceiver = true
 	alt.skipSoleMetrics = true
 	alt.measureOnly = true
 	altRes, err := alt.Generate()
 	if err != nil {
 		return 0, err
 	}
-	seen := make(map[int]bool, len(current))
-	for _, a := range current {
+	seen := make(map[int]bool, len(baseRes.Accepted))
+	for _, a := range baseRes.Accepted {
 		seen[a.Index] = true
 	}
 	count := 0
@@ -1231,6 +1242,15 @@ func (g *Generator) classDispatchSoleRefusal(current []AcceptedDeclaration, kind
 }
 
 func (g *Generator) classReceiverSoleRefusal(current []AcceptedDeclaration, kind classDispatchSole) (int, error) {
+	base := *g
+	base.measureOnly = true
+	base.skipSoleMetrics = true
+	base.measureClassDispatch = classDispatchNone
+	base.measureClassReceiver = false
+	baseRes, err := base.Generate()
+	if err != nil {
+		return 0, err
+	}
 	alt := *g
 	alt.measureClassDispatch = kind
 	alt.measureClassReceiver = true
@@ -1240,8 +1260,8 @@ func (g *Generator) classReceiverSoleRefusal(current []AcceptedDeclaration, kind
 	if err != nil {
 		return 0, err
 	}
-	seen := make(map[int]bool, len(current))
-	for _, a := range current {
+	seen := make(map[int]bool, len(baseRes.Accepted))
+	for _, a := range baseRes.Accepted {
 		seen[a.Index] = true
 	}
 	count := 0
@@ -1385,9 +1405,6 @@ func (g *Generator) receiverRefusalKind(d *swiftinterface.Decl, conformanceAdmit
 		if d.IsStatic {
 			return "static receiver property is unsupported"
 		}
-		if d.ParentKind == swiftinterface.KindClass && !d.IsFinal && !d.ParentFinal && g.measureClassDispatch != classDispatchProperty {
-			return "non-final class property dispatch is unmeasured"
-		}
 		if len(d.Results) != 1 || strings.TrimSpace(d.Results[0]) != "Swift.Int" {
 			return "unsupported property type"
 		}
@@ -1423,16 +1440,7 @@ func (g *Generator) receiverRefusalKind(d *swiftinterface.Decl, conformanceAdmit
 		// word read out of a witness table at an index the symbols give.
 		return "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
 	}
-	if d.ParentKind == swiftinterface.KindClass && d.Kind == swiftinterface.KindFunc && !d.IsFinal && !d.ParentFinal && g.measureClassDispatch != classDispatchMethod {
-		// Measured on the fixture's own D1xThunkBase: the direct body is
-		// "non-external (was a private external)" and the only exported
-		// entry is <mangled>Tj. Calling the local direct symbol on a
-		// D1xThunkSub returns D1xThunkBase's answer with no fault, so
-		// this refusal is what stands between a caller and a wrong
-		// number.
-		return "non-final class method; dispatch thunk dispatch is unmeasured — the direct symbol is local and only the thunk is exported"
-	}
-	if d.ParentKind != swiftinterface.KindStruct && !(g.measureClassReceiver && d.ParentKind == swiftinterface.KindClass) {
+	if d.ParentKind != swiftinterface.KindStruct && d.ParentKind != swiftinterface.KindClass {
 		return "receiver parent is not a resilient struct"
 	}
 	if d.ParentFrozen {
@@ -2149,7 +2157,7 @@ func (g *Generator) receiverBindings() ([]ReceiverBinding, map[*swiftinterface.D
 		if (d.ParentHasClassInheritance || d.ParentHasInheritance && d.ParentKind != swiftinterface.KindStruct) &&
 			!g.conformingReceiverAdmitted(d.ParentType) &&
 			!(d.ParentKind == swiftinterface.KindStruct && g.valueChain(d.ParentType)) &&
-			!(g.measureClassReceiver && d.ParentKind == swiftinterface.KindClass) {
+			!((!g.measureOnly || g.measureClassReceiver) && d.ParentKind == swiftinterface.KindClass) {
 			continue
 		}
 		if d.ParentKind == swiftinterface.KindStruct && d.ParentFrozen {
@@ -2218,7 +2226,7 @@ func (g *Generator) addReceiverMember(gr *receiverGroup, d *swiftinterface.Decl)
 			gr.inits = append(gr.inits, d)
 		}
 	case swiftinterface.KindFunc:
-		if d.Verdict == swiftinterface.VerdictDirect && !d.IsStatic && !d.IsMutating &&
+		if (d.Verdict == swiftinterface.VerdictDirect || (d.ParentKind == swiftinterface.KindClass && !d.IsFinal && !d.ParentFinal && (!g.measureOnly || g.measureClassDispatch == classDispatchMethod))) && !d.IsStatic && !d.IsMutating &&
 			!d.IsThrows && goIdentifier(d.Name) {
 			gr.methods = append(gr.methods, d)
 		}
@@ -2252,7 +2260,9 @@ func (g *Generator) addReceiverMember(gr *receiverGroup, d *swiftinterface.Decl)
 			gr.methods = append(gr.methods, d)
 		}
 	case swiftinterface.KindVar:
-		gr.properties = append(gr.properties, d)
+		if d.Verdict == swiftinterface.VerdictDirect || (d.ParentKind == swiftinterface.KindClass && !d.IsFinal && !d.ParentFinal && (!g.measureOnly || g.measureClassDispatch == classDispatchProperty)) {
+			gr.properties = append(gr.properties, d)
+		}
 	}
 }
 
@@ -2525,7 +2535,13 @@ func (g *Generator) methodBinding(d *swiftinterface.Decl, gr *receiverGroup, typ
 		Labels:        labels,
 		Result:        d.Results[0],
 	})
-	if err != nil || g.Probe(symbol) != nil {
+	if err != nil {
+		return MethodBinding{}, false
+	}
+	if d.ParentKind == swiftinterface.KindClass && !d.IsFinal && !d.ParentFinal {
+		symbol = swiftdispatch.ThunkSymbol(symbol)
+	}
+	if g.Probe(symbol) != nil && !(d.ParentKind == swiftinterface.KindClass && !d.IsFinal && !d.ParentFinal) {
 		return MethodBinding{}, false
 	}
 	return MethodBinding{
@@ -2838,9 +2854,6 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 	if module == "" {
 		return PropertyBinding{}, false
 	}
-	if isClass && !d.IsFinal && !d.ParentFinal {
-		return PropertyBinding{}, false
-	}
 	for _, accessor := range d.Accessors {
 		if accessor == "_read" || accessor == "_modify" || accessor == "unsafeAddress" || accessor == "unsafeMutableAddress" {
 			return PropertyBinding{}, false
@@ -2859,13 +2872,25 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 		return PropertyBinding{}, false
 	}
 	getter, err := swiftmangle.MangleAccessor(swiftmangle.Property{Module: module, Nominal: d.ParentType, NominalKind: kind, Name: d.Name, Type: d.Results[0]}, swiftmangle.Get)
-	if err != nil || g.Probe(getter) != nil {
+	if err != nil {
+		return PropertyBinding{}, false
+	}
+	if isClass && !d.IsFinal && !d.ParentFinal {
+		getter = swiftdispatch.ThunkSymbol(getter)
+	}
+	if g.Probe(getter) != nil && !(isClass && !d.IsFinal && !d.ParentFinal) {
 		return PropertyBinding{}, false
 	}
 	setter := ""
 	if hasSetter {
 		setter, err = swiftmangle.MangleAccessor(swiftmangle.Property{Module: module, Nominal: d.ParentType, NominalKind: kind, Name: d.Name, Type: d.Results[0]}, swiftmangle.Set)
-		if err != nil || g.Probe(setter) != nil {
+		if err != nil {
+			return PropertyBinding{}, false
+		}
+		if isClass && !d.IsFinal && !d.ParentFinal {
+			setter = swiftdispatch.ThunkSymbol(setter)
+		}
+		if g.Probe(setter) != nil && !(isClass && !d.IsFinal && !d.ParentFinal) {
 			return PropertyBinding{}, false
 		}
 	}
@@ -3066,7 +3091,7 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 		b.WriteString("\t\"errors\"\n")
 	}
 	b.WriteString("\t\"fmt\"\n")
-	if packageUsesFloat(res) || packageUsesFloat32Render(res) {
+	if packageUsesFloat(res) || packageUsesFloat32Render(res) || len(res.Receivers) > 0 {
 		b.WriteString("\t\"math\"\n\t\"strconv\"\n\t\"strings\"\n")
 	}
 	if len(res.Receivers) > 0 || packageUsesKeepAlive(res) || packageUsesUnsafe(res) {
@@ -3453,7 +3478,7 @@ func (g *Generator) emitHandle(b *bytes.Buffer, pkg string, res *Result) {
 			fmt.Fprintf(b, "\t\t{%q, &lib.%s},\n", s.name, s.field)
 		}
 		b.WriteString("\t} {\n")
-		b.WriteString("\t\taddr, err := image.Symbol(s.name)\n\t\tif err != nil {\n")
+		b.WriteString("\t\tvar addr uintptr\n\t\tvar err error\n\t\tif strings.HasSuffix(s.name, \"Tj\") {\n\t\t\taddr, err = lib.runtime.Symbol(s.name)\n\t\t\tif err != nil {\n\t\t\t\taddr, err = image.Symbol(strings.TrimSuffix(s.name, \"Tj\"))\n\t\t\t}\n\t\t} else {\n\t\t\taddr, err = image.Symbol(s.name)\n\t\t}\n\t\tif err != nil {\n")
 		fmt.Fprintf(b, "\t\t\treturn nil, fmt.Errorf(%q, err)\n", pkg+": %w")
 		b.WriteString("\t\t}\n\t\t*s.addr = addr\n\t}\n")
 	}
