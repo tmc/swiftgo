@@ -4634,5 +4634,8 @@
   "resilient_result_sole_refusal": 3,
   "class_method_sole_refusal": 0,
   "class_property_sole_refusal": 0,
-  "class_subscript_sole_refusal": 0
+  "class_subscript_sole_refusal": 0,
+  "class_method_receiver_sole_refusal": 0,
+  "class_property_receiver_sole_refusal": 0,
+  "class_subscript_receiver_sole_refusal": 0
 }
