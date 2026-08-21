@@ -21,12 +21,12 @@ func TestStep3ConformanceSoleRetrodiction(t *testing.T) {
 		t.Fatalf("resilient-result sole refusal = %d, want %d", got, want)
 	}
 	for name, got := range map[string]int{"method": res.ClassMethodSoleRefusal, "property": res.ClassPropertySoleRefusal, "subscript": res.ClassSubscriptSoleRefusal} {
-		want := map[string]int{"method": 4, "property": 3, "subscript": 0}[name]
+		want := map[string]int{"method": 4, "property": 3, "subscript": 1}[name]
 		if got != want {
 			t.Fatalf("class %s sole refusal = %d, want %d", name, got, want)
 		}
 	}
-	if got, want := [3]int{res.ClassMethodReceiverSoleRefusal, res.ClassPropertyReceiverSoleRefusal, res.ClassSubscriptReceiverSoleRefusal}, [3]int{4, 3, 0}; got != want {
+	if got, want := [3]int{res.ClassMethodReceiverSoleRefusal, res.ClassPropertyReceiverSoleRefusal, res.ClassSubscriptReceiverSoleRefusal}, [3]int{4, 3, 1}; got != want {
 		t.Fatalf("compound class sole refusal = %v, want %v", got, want)
 	}
 	for _, r := range res.Refused {

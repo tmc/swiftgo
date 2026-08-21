@@ -425,6 +425,7 @@ type ReceiverBinding struct {
 	// than kept as a second list.
 	Methods    []MethodBinding
 	Properties []PropertyBinding
+	Subscripts []SubscriptBinding
 	// MetadataPlan is the plan for the metatype accessor call.
 	MetadataPlan swiftcall.Plan
 	// InitPlan is the plan for the initializer call.
@@ -502,6 +503,18 @@ type PropertyBinding struct {
 	// GetterPlan is the plan for the getter call.
 	GetterPlan swiftcall.Plan
 	// SetterPlan is the plan for the setter call; zero when there is none.
+	SetterPlan swiftcall.Plan
+}
+
+// SubscriptBinding is one ordinary getter/setter subscript on a receiver.
+type SubscriptBinding struct {
+	GoName     string
+	Indices    []string
+	Getter     string
+	Setter     string
+	Type       string
+	HasSetter  bool
+	GetterPlan swiftcall.Plan
 	SetterPlan swiftcall.Plan
 }
 
@@ -956,6 +969,12 @@ func (g *Generator) Generate() (*Result, error) {
 				res.Plans = append(res.Plans, property.SetterPlan)
 			}
 		}
+		for _, subscript := range receiver.Subscripts {
+			res.Plans = append(res.Plans, subscript.GetterPlan)
+			if subscript.HasSetter {
+				res.Plans = append(res.Plans, subscript.SetterPlan)
+			}
+		}
 	}
 	if err := validateAccounting(len(g.Decls), res); err != nil {
 		return nil, err
@@ -1391,8 +1410,8 @@ func (g *Generator) receiverRefusalKind(d *swiftinterface.Decl, conformanceAdmit
 		return "deinitializer is not callable from Go"
 	}
 	if d.Kind == swiftinterface.KindSubscript {
-		if d.ParentKind == swiftinterface.KindClass && !d.IsFinal && !d.ParentFinal && g.measureClassDispatch != classDispatchSubscript {
-			return "non-final class subscript; dispatch is unmeasured"
+		if d.ParentKind == swiftinterface.KindClass && !d.IsFinal && !d.ParentFinal && (!g.measureOnly || g.measureClassDispatch == classDispatchSubscript) {
+			return ""
 		}
 		// The classifier has already answered, from the interface's own
 		// accessor lines and from the enclosing type's shape. Composing a
@@ -1513,6 +1532,23 @@ func receiverDeclAccepted(receiver ReceiverBinding, d *swiftinterface.Decl) bool
 		return false
 	case swiftinterface.KindVar:
 		return !d.IsStatic && receiverHasProperty(receiver, d.Name)
+	case swiftinterface.KindSubscript:
+		for _, subscript := range receiver.Subscripts {
+			if len(d.Params) != len(subscript.Indices) {
+				continue
+			}
+			ok := true
+			for i, p := range d.Params {
+				typ, good := receiverGoType(p.Type)
+				if !good || typ != subscript.Indices[i] {
+					ok = false
+				}
+			}
+			if ok {
+				return true
+			}
+		}
+		return false
 	default:
 		return false
 	}
@@ -2055,6 +2091,7 @@ type receiverGroup struct {
 	inits      []*swiftinterface.Decl
 	methods    []*swiftinterface.Decl
 	properties []*swiftinterface.Decl
+	subscripts []*swiftinterface.Decl
 	kind       swiftmangle.Nominal
 	isClass    bool
 	// manglingModule is the module the nominal itself mangles in, read off
@@ -2263,6 +2300,10 @@ func (g *Generator) addReceiverMember(gr *receiverGroup, d *swiftinterface.Decl)
 		if d.Verdict == swiftinterface.VerdictDirect || (d.ParentKind == swiftinterface.KindClass && !d.IsFinal && !d.ParentFinal && (!g.measureOnly || g.measureClassDispatch == classDispatchProperty)) {
 			gr.properties = append(gr.properties, d)
 		}
+	case swiftinterface.KindSubscript:
+		if d.Verdict == swiftinterface.VerdictDirect || (d.ParentKind == swiftinterface.KindClass && !d.IsFinal && !d.ParentFinal && (!g.measureOnly || g.measureClassDispatch == classDispatchSubscript)) {
+			gr.subscripts = append(gr.subscripts, d)
+		}
 	}
 }
 
@@ -2440,6 +2481,12 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 			properties = append(properties, pb)
 		}
 	}
+	var subscripts []SubscriptBinding
+	for _, subscript := range gr.subscripts {
+		if sb, ok := g.subscriptBinding(subscript, gr.kind, gr.isClass); ok {
+			subscripts = append(subscripts, sb)
+		}
+	}
 	names, naming := receiverMethodGoNames(gr.methods, properties)
 	var methods []MethodBinding
 	for _, method := range gr.methods {
@@ -2453,14 +2500,14 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 		}
 	}
 	sort.Slice(methods, func(i, j int) bool { return methods[i].GoName < methods[j].GoName })
-	if len(methods) == 0 && len(properties) == 0 {
+	if len(methods) == 0 && len(properties) == 0 && len(subscripts) == 0 {
 		return ReceiverBinding{}, naming, false
 	}
 	r := ReceiverBinding{
 		TypeName: typeName, GoName: exportedName(typeName),
 		Metadata: metadata, Initializer: initializer,
 		Kind: gr.kind, IsClass: gr.isClass,
-		Methods: methods, Properties: properties,
+		Methods: methods, Properties: properties, Subscripts: subscripts,
 		InitParams: initParams, InitLabels: initLabels,
 	}
 	r.MetadataPlan = swiftcall.Plan{
@@ -2923,6 +2970,61 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 	return pb, true
 }
 
+func (g *Generator) subscriptBinding(d *swiftinterface.Decl, kind swiftmangle.Nominal, isClass bool) (SubscriptBinding, bool) {
+	if len(d.Results) != 1 || strings.TrimSpace(d.Results[0]) != "Swift.Int" || d.Scope == swiftinterface.ScopeExtension {
+		return SubscriptBinding{}, false
+	}
+	indices := make([]string, len(d.Params))
+	labels := make([]string, len(d.Params))
+	for i, p := range d.Params {
+		t, ok := receiverGoType(p.Type)
+		if !ok || (t != "int" && t != "bool") || p.InOut {
+			return SubscriptBinding{}, false
+		}
+		indices[i], labels[i] = t, p.Label
+	}
+	module := g.manglingModuleOf(d)
+	if module == "" {
+		return SubscriptBinding{}, false
+	}
+	sub := swiftmangle.Subscript{Module: module, Nominal: d.ParentType, NominalKind: kind, Indices: swiftParamTypes(d.Params), Labels: labels, Value: d.Results[0]}
+	getter, err := swiftmangle.MangleSubscript(sub, swiftmangle.Get)
+	if err != nil {
+		return SubscriptBinding{}, false
+	}
+	if isClass && !d.IsFinal && !d.ParentFinal {
+		getter = swiftdispatch.ThunkSymbol(getter)
+	}
+	if g.Probe(getter) != nil && !(isClass && !d.IsFinal && !d.ParentFinal) {
+		return SubscriptBinding{}, false
+	}
+	setter := ""
+	hasSetter := len(d.Accessors) == 0
+	for _, a := range d.Accessors {
+		if a == "set" {
+			hasSetter = true
+		}
+		if a == "_read" || a == "_modify" {
+			return SubscriptBinding{}, false
+		}
+	}
+	if hasSetter {
+		setter, err = swiftmangle.MangleSubscript(sub, swiftmangle.Set)
+		if err != nil {
+			return SubscriptBinding{}, false
+		}
+		if isClass && !d.IsFinal && !d.ParentFinal {
+			setter = swiftdispatch.ThunkSymbol(setter)
+		}
+		if g.Probe(setter) != nil && !(isClass && !d.IsFinal && !d.ParentFinal) {
+			return SubscriptBinding{}, false
+		}
+	}
+	return SubscriptBinding{GoName: "At", Indices: indices, Getter: getter, Setter: setter, Type: "int", HasSetter: hasSetter,
+		GetterPlan: swiftcall.Plan{Symbol: getter, Self: swiftcall.SelfPointer, Args: planPlacements(indices), Result: planResult("int")},
+		SetterPlan: swiftcall.Plan{Symbol: setter, Self: swiftcall.SelfPointer, Args: append([]swiftcall.ArgSpec{{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1}}, shiftPlanPlacements(planPlacements(indices))...)}}, true
+}
+
 // swiftParamTypes is the spelling the mangler reads for each parameter: the
 // interface's type with the ownership modifier put back in front of it.
 //
@@ -3034,6 +3136,18 @@ func planPlacements(params []string) []swiftcall.ArgSpec {
 	return out
 }
 
+func shiftPlanPlacements(in []swiftcall.ArgSpec) []swiftcall.ArgSpec {
+	for i := range in {
+		if in[i].Reg >= 0 {
+			in[i].Reg++
+		}
+		if in[i].Stack >= 0 {
+			in[i].Stack++
+		}
+	}
+	return in
+}
+
 // planVar is the generated variable holding one call plan.
 func planVar(goName string) string {
 	return "plan" + goName
@@ -3092,7 +3206,12 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	}
 	b.WriteString("\t\"fmt\"\n")
 	if packageUsesFloat(res) || packageUsesFloat32Render(res) || len(res.Receivers) > 0 {
-		b.WriteString("\t\"math\"\n\t\"strconv\"\n\t\"strings\"\n")
+		if packageUsesFloat(res) || packageUsesFloat32Render(res) {
+			b.WriteString("\t\"math\"\n\t\"strconv\"\n")
+		}
+		if len(res.Receivers) > 0 {
+			b.WriteString("\t\"strings\"\n")
+		}
 	}
 	if len(res.Receivers) > 0 || packageUsesKeepAlive(res) || packageUsesUnsafe(res) {
 		b.WriteString("\t\"runtime\"\n")
@@ -3211,6 +3330,12 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 				emitPlan(&b, planVar(receiver.GoName+property.GoName+"Setter"), property.SetterPlan)
 			}
 		}
+		for _, subscript := range receiver.Subscripts {
+			emitPlan(&b, planVar(receiver.GoName+subscript.GoName+"Getter"), subscript.GetterPlan)
+			if subscript.HasSetter {
+				emitPlan(&b, planVar(receiver.GoName+subscript.GoName+"Setter"), subscript.SetterPlan)
+			}
+		}
 	}
 
 	g.emitValueTypes(&b, res)
@@ -3301,6 +3426,12 @@ func handleSymbols(res *Result) []handleSymbol {
 			out = append(out, handleSymbol{property.Getter, symbolVar(receiver.GoName + property.GoName + "Getter")})
 			if property.HasSetter {
 				out = append(out, handleSymbol{property.Setter, symbolVar(receiver.GoName + property.GoName + "Setter")})
+			}
+		}
+		for _, subscript := range receiver.Subscripts {
+			out = append(out, handleSymbol{subscript.Getter, symbolVar(receiver.GoName + subscript.GoName + "Getter")})
+			if subscript.HasSetter {
+				out = append(out, handleSymbol{subscript.Setter, symbolVar(receiver.GoName + subscript.GoName + "Setter")})
 			}
 		}
 	}
@@ -3741,6 +3872,35 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 			fmt.Fprintf(b, "func (v *%s) Set%s(x int) error {\n", typeName, property.GoName)
 			b.WriteString("\tif err := v.check(nil); err != nil { return err }\n")
 			fmt.Fprintf(b, "\t_, err := %s.Execute(v.lib.%s, %s, 0, []swiftcall.Arg{swiftcall.Int(uintptr(x))})\n\truntime.KeepAlive(v)\n\treturn err\n}\n\n", planVar(typeName+property.GoName+"Setter"), symbolVar(typeName+property.GoName+"Setter"), self)
+		}
+	}
+	for _, subscript := range receiver.Subscripts {
+		fmt.Fprintf(b, "func (v *%s) %s(", typeName, subscript.GoName)
+		for i, typ := range subscript.Indices {
+			if i > 0 {
+				b.WriteString(", ")
+			}
+			fmt.Fprintf(b, "a%d %s", i, typ)
+		}
+		fmt.Fprintf(b, ") (int, error) {\n\tif err := v.check(nil); err != nil { return 0, err }\n\targs := make([]swiftcall.Arg, 0, %d)\n", len(subscript.Indices))
+		emitReceiverArgs(b, subscript.Indices, "a", "0")
+		fmt.Fprintf(b, "\tresult, err := %s.Execute(v.lib.%s, %s, 0, args)\n\truntime.KeepAlive(v)\n\tif err != nil { return 0, err }\n\treturn int(result.R1), nil\n}\n\n", planVar(typeName+subscript.GoName+"Getter"), symbolVar(typeName+subscript.GoName+"Getter"), self)
+		if subscript.HasSetter {
+			fmt.Fprintf(b, "func (v *%s) Set%s(", typeName, subscript.GoName)
+			for i, typ := range subscript.Indices {
+				if i > 0 {
+					b.WriteString(", ")
+				}
+				fmt.Fprintf(b, "a%d %s", i, typ)
+			}
+			if len(subscript.Indices) > 0 {
+				b.WriteString(", ")
+			}
+			b.WriteString("x int) error {\n\tif err := v.check(nil); err != nil { return err }\n\targs := make([]swiftcall.Arg, 0, ")
+			fmt.Fprintf(b, "%d)\n", len(subscript.Indices)+1)
+			b.WriteString("args = append(args, swiftcall.Int(uintptr(x)))\n")
+			emitReceiverArgs(b, subscript.Indices, "a", "0")
+			fmt.Fprintf(b, "\t_, err := %s.Execute(v.lib.%s, %s, 0, args)\n\truntime.KeepAlive(v)\n\treturn err\n}\n\n", planVar(typeName+subscript.GoName+"Setter"), symbolVar(typeName+subscript.GoName+"Setter"), self)
 		}
 	}
 	fmt.Fprintf(b, "// Close ends this value's life, exactly once. Destruction is the one\n")
