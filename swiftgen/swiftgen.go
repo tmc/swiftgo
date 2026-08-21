@@ -214,6 +214,7 @@ type Generator struct {
 	skipSoleMetrics        bool
 	measureOnly            bool
 	measureClassDispatch   classDispatchSole
+	measureClassReceiver   bool
 }
 
 type classDispatchSole uint8
@@ -549,11 +550,14 @@ type Result struct {
 	ConformanceSoleRefusal int `json:"conformance_sole_refusal"`
 	// ResilientResultSoleRefusal is the number newly accepted when only the
 	// resilient-result-size refusal is lifted.
-	ResilientResultSoleRefusal int `json:"resilient_result_sole_refusal"`
-	ClassMethodSoleRefusal     int `json:"class_method_sole_refusal"`
-	ClassPropertySoleRefusal   int `json:"class_property_sole_refusal"`
-	ClassSubscriptSoleRefusal  int `json:"class_subscript_sole_refusal"`
-	Accepted                   []AcceptedDeclaration
+	ResilientResultSoleRefusal        int `json:"resilient_result_sole_refusal"`
+	ClassMethodSoleRefusal            int `json:"class_method_sole_refusal"`
+	ClassPropertySoleRefusal          int `json:"class_property_sole_refusal"`
+	ClassSubscriptSoleRefusal         int `json:"class_subscript_sole_refusal"`
+	ClassMethodReceiverSoleRefusal    int `json:"class_method_receiver_sole_refusal"`
+	ClassPropertyReceiverSoleRefusal  int `json:"class_property_receiver_sole_refusal"`
+	ClassSubscriptReceiverSoleRefusal int `json:"class_subscript_receiver_sole_refusal"`
+	Accepted                          []AcceptedDeclaration
 	// Plans is one call plan per emitted call site, in the order the
 	// generated package declares them. Every call in the generated package
 	// routes through a plan, so the plans are the complete ABI description
@@ -899,6 +903,18 @@ func (g *Generator) Generate() (*Result, error) {
 		if err != nil {
 			return nil, fmt.Errorf("measure class subscript sole refusal: %w", err)
 		}
+		res.ClassMethodReceiverSoleRefusal, err = g.classReceiverSoleRefusal(res.Accepted, classDispatchMethod)
+		if err != nil {
+			return nil, fmt.Errorf("measure class method receiver sole refusal: %w", err)
+		}
+		res.ClassPropertyReceiverSoleRefusal, err = g.classReceiverSoleRefusal(res.Accepted, classDispatchProperty)
+		if err != nil {
+			return nil, fmt.Errorf("measure class property receiver sole refusal: %w", err)
+		}
+		res.ClassSubscriptReceiverSoleRefusal, err = g.classReceiverSoleRefusal(res.Accepted, classDispatchSubscript)
+		if err != nil {
+			return nil, fmt.Errorf("measure class subscript receiver sole refusal: %w", err)
+		}
 	}
 	for i := range res.Refused {
 		r := &res.Refused[i]
@@ -947,16 +963,19 @@ func (g *Generator) Generate() (*Result, error) {
 		return res, nil
 	}
 	report, err := json.MarshalIndent(struct {
-		Module                     string                `json:"module"`
-		Total                      int                   `json:"total"`
-		Accepted                   []AcceptedDeclaration `json:"accepted"`
-		Refused                    []Refusal             `json:"refused"`
-		ConformanceSoleRefusal     int                   `json:"conformance_sole_refusal"`
-		ResilientResultSoleRefusal int                   `json:"resilient_result_sole_refusal"`
-		ClassMethodSoleRefusal     int                   `json:"class_method_sole_refusal"`
-		ClassPropertySoleRefusal   int                   `json:"class_property_sole_refusal"`
-		ClassSubscriptSoleRefusal  int                   `json:"class_subscript_sole_refusal"`
-	}{g.Module, len(g.Decls), sortedAccepted(res.Accepted), sortedRefusedByIndex(res.Refused), res.ConformanceSoleRefusal, res.ResilientResultSoleRefusal, res.ClassMethodSoleRefusal, res.ClassPropertySoleRefusal, res.ClassSubscriptSoleRefusal}, "", "  ")
+		Module                            string                `json:"module"`
+		Total                             int                   `json:"total"`
+		Accepted                          []AcceptedDeclaration `json:"accepted"`
+		Refused                           []Refusal             `json:"refused"`
+		ConformanceSoleRefusal            int                   `json:"conformance_sole_refusal"`
+		ResilientResultSoleRefusal        int                   `json:"resilient_result_sole_refusal"`
+		ClassMethodSoleRefusal            int                   `json:"class_method_sole_refusal"`
+		ClassPropertySoleRefusal          int                   `json:"class_property_sole_refusal"`
+		ClassSubscriptSoleRefusal         int                   `json:"class_subscript_sole_refusal"`
+		ClassMethodReceiverSoleRefusal    int                   `json:"class_method_receiver_sole_refusal"`
+		ClassPropertyReceiverSoleRefusal  int                   `json:"class_property_receiver_sole_refusal"`
+		ClassSubscriptReceiverSoleRefusal int                   `json:"class_subscript_receiver_sole_refusal"`
+	}{g.Module, len(g.Decls), sortedAccepted(res.Accepted), sortedRefusedByIndex(res.Refused), res.ConformanceSoleRefusal, res.ResilientResultSoleRefusal, res.ClassMethodSoleRefusal, res.ClassPropertySoleRefusal, res.ClassSubscriptSoleRefusal, res.ClassMethodReceiverSoleRefusal, res.ClassPropertyReceiverSoleRefusal, res.ClassSubscriptReceiverSoleRefusal}, "", "  ")
 	if err != nil {
 		return nil, fmt.Errorf("marshal conformance report: %w", err)
 	}
@@ -1176,6 +1195,19 @@ func (g *Generator) resilientResultSoleRefusal(current []AcceptedDeclaration) (i
 	return count, nil
 }
 
+func classDispatchDeclKind(d swiftinterface.Decl, kind classDispatchSole) bool {
+	switch kind {
+	case classDispatchMethod:
+		return d.Kind == swiftinterface.KindFunc
+	case classDispatchProperty:
+		return d.Kind == swiftinterface.KindVar
+	case classDispatchSubscript:
+		return d.Kind == swiftinterface.KindSubscript
+	default:
+		return false
+	}
+}
+
 func (g *Generator) classDispatchSoleRefusal(current []AcceptedDeclaration, kind classDispatchSole) (int, error) {
 	alt := *g
 	alt.measureClassDispatch = kind
@@ -1191,7 +1223,30 @@ func (g *Generator) classDispatchSoleRefusal(current []AcceptedDeclaration, kind
 	}
 	count := 0
 	for _, a := range altRes.Accepted {
-		if !seen[a.Index] {
+		if !seen[a.Index] && classDispatchDeclKind(g.Decls[a.Index], kind) {
+			count++
+		}
+	}
+	return count, nil
+}
+
+func (g *Generator) classReceiverSoleRefusal(current []AcceptedDeclaration, kind classDispatchSole) (int, error) {
+	alt := *g
+	alt.measureClassDispatch = kind
+	alt.measureClassReceiver = true
+	alt.skipSoleMetrics = true
+	alt.measureOnly = true
+	altRes, err := alt.Generate()
+	if err != nil {
+		return 0, err
+	}
+	seen := make(map[int]bool, len(current))
+	for _, a := range current {
+		seen[a.Index] = true
+	}
+	count := 0
+	for _, a := range altRes.Accepted {
+		if !seen[a.Index] && classDispatchDeclKind(g.Decls[a.Index], kind) {
 			count++
 		}
 	}
@@ -1377,7 +1432,7 @@ func (g *Generator) receiverRefusalKind(d *swiftinterface.Decl, conformanceAdmit
 		// number.
 		return "non-final class method; dispatch thunk dispatch is unmeasured — the direct symbol is local and only the thunk is exported"
 	}
-	if d.ParentKind != swiftinterface.KindStruct {
+	if d.ParentKind != swiftinterface.KindStruct && !(g.measureClassReceiver && d.ParentKind == swiftinterface.KindClass) {
 		return "receiver parent is not a resilient struct"
 	}
 	if d.ParentFrozen {
@@ -2093,7 +2148,8 @@ func (g *Generator) receiverBindings() ([]ReceiverBinding, map[*swiftinterface.D
 		// admissions by name and neither widens the other.
 		if (d.ParentHasClassInheritance || d.ParentHasInheritance && d.ParentKind != swiftinterface.KindStruct) &&
 			!g.conformingReceiverAdmitted(d.ParentType) &&
-			!(d.ParentKind == swiftinterface.KindStruct && g.valueChain(d.ParentType)) {
+			!(d.ParentKind == swiftinterface.KindStruct && g.valueChain(d.ParentType)) &&
+			!(g.measureClassReceiver && d.ParentKind == swiftinterface.KindClass) {
 			continue
 		}
 		if d.ParentKind == swiftinterface.KindStruct && d.ParentFrozen {
