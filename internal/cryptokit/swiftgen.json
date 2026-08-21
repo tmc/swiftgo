@@ -24,7 +24,7 @@
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "8956e56ca2f86b387f01896768a9efeb68acaae28d116e3e690467c372c82640"
+			"sha256": "c029474757e5c531952e9b52af928f0f57f1e5c710d03bec02599f88e2a91d2e"
 		},
 		{
 			"name": "cryptokit.go",

@@ -496,6 +496,9 @@ type Refusal struct {
 	Name string `json:"name"`
 	// Reason says why nothing was emitted.
 	Reason string `json:"reason"`
+	// ReceiverReasons is the independently evaluated receiver blocker set.
+	// Reason remains the first blocker for compatibility with the ledger.
+	ReceiverReasons []string `json:"receiver_reasons,omitempty"`
 }
 
 // A Result is what [Generator.Generate] produced.
@@ -522,8 +525,13 @@ type Result struct {
 	// neither Plans nor AsyncPlans.
 	ObjC []ObjCBinding
 	// Refused lists every declaration that was considered and declined.
-	Refused  []Refusal
-	Accepted []AcceptedDeclaration
+	Refused []Refusal
+	// ConformanceSoleRefusal is the count for the one counterfactual this
+	// generator can evaluate independently: lifting receiver conformance
+	// admission while retaining all downstream receiver construction checks.
+	// It is an accounting metric, not an admission.
+	ConformanceSoleRefusal int `json:"conformance_sole_refusal"`
+	Accepted               []AcceptedDeclaration
 	// Plans is one call plan per emitted call site, in the order the
 	// generated package declares them. Every call in the generated package
 	// routes through a plan, so the plans are the complete ABI description
@@ -850,6 +858,11 @@ func (g *Generator) Generate() (*Result, error) {
 	for _, receiver := range receivers {
 		res.Receivers = append(res.Receivers, receiver)
 	}
+	res.ConformanceSoleRefusal = g.conformanceSoleRefusal()
+	for i := range res.Refused {
+		r := &res.Refused[i]
+		r.ReceiverReasons = g.receiverRefusalReasons(&g.Decls[r.Index], r.Reason, naming)
+	}
 	res.OwnedValues = ownedValues(res.Receivers)
 	// Plans in emission order: top-level bindings first, then each receiver's
 	// metadata, init, method, and property calls. The generated package
@@ -890,11 +903,12 @@ func (g *Generator) Generate() (*Result, error) {
 		return nil, err
 	}
 	report, err := json.MarshalIndent(struct {
-		Module   string                `json:"module"`
-		Total    int                   `json:"total"`
-		Accepted []AcceptedDeclaration `json:"accepted"`
-		Refused  []Refusal             `json:"refused"`
-	}{g.Module, len(g.Decls), sortedAccepted(res.Accepted), sortedRefusedByIndex(res.Refused)}, "", "  ")
+		Module                 string                `json:"module"`
+		Total                  int                   `json:"total"`
+		Accepted               []AcceptedDeclaration `json:"accepted"`
+		Refused                []Refusal             `json:"refused"`
+		ConformanceSoleRefusal int                   `json:"conformance_sole_refusal"`
+	}{g.Module, len(g.Decls), sortedAccepted(res.Accepted), sortedRefusedByIndex(res.Refused), res.ConformanceSoleRefusal}, "", "  ")
 	if err != nil {
 		return nil, fmt.Errorf("marshal conformance report: %w", err)
 	}
@@ -1030,6 +1044,71 @@ func sortedRefusedByIndex(in []Refusal) []Refusal {
 	out := append([]Refusal(nil), in...)
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Index < out[j].Index })
 	return out
+}
+
+const receiverInheritanceReason = "receiver parent has inheritance or conformance"
+
+// receiverRefusalReasons is deliberately a post-pass. The emission loop keeps
+// its first-reason control flow, while this pass asks the receiver predicates
+// for the blockers it can evaluate independently. It is intentionally scoped
+// to receiver blockers; other refusal paths are entangled with binding
+// construction and are not claimed here.
+func (g *Generator) receiverRefusalReasons(d *swiftinterface.Decl, first string, naming map[*swiftinterface.Decl]string) []string {
+	reasons := []string{first}
+	if receiverMemberOf(d) == "" {
+		return reasons
+	}
+	if d.ParentHasInheritance && !d.ParentHasClassInheritance {
+		if !containsString(reasons, receiverInheritanceReason) {
+			reasons = append(reasons, receiverInheritanceReason)
+		}
+		if downstream := g.receiverRefusalWithConformance(d, naming); downstream != "" && !containsString(reasons, downstream) {
+			reasons = append(reasons, downstream)
+		}
+	}
+	return reasons
+}
+
+func (g *Generator) receiverRefusalWithConformance(d *swiftinterface.Decl, naming map[*swiftinterface.Decl]string) string {
+	if naming[d] != "" {
+		return naming[d]
+	}
+	if d.Scope == swiftinterface.ScopeExtension {
+		return g.extensionMemberRefusal(d)
+	}
+	return receiverRefusal(d, true)
+}
+
+// conformanceSoleRefusal answers the useful counterfactual directly: if the
+// conformance/inheritance admission were lifted, would the declaration reach
+// a receiver binding? It intentionally does not claim that a future admission
+// will lower successfully.
+func (g *Generator) conformanceSoleRefusal() int {
+	count := 0
+	receivers, _ := g.receiverBindings()
+	for i := range g.Decls {
+		d := &g.Decls[i]
+		if receiverMemberOf(d) == "" || !d.ParentHasInheritance || d.ParentHasClassInheritance ||
+			g.conformingReceiverAdmitted(d.ParentType) || g.valueChain(d.ParentType) {
+			continue
+		}
+		for _, receiver := range receivers {
+			if receiver.TypeName == receiverMemberOf(d) && receiverDeclAccepted(receiver, d) {
+				count++
+				break
+			}
+		}
+	}
+	return count
+}
+
+func containsString(values []string, want string) bool {
+	for _, value := range values {
+		if value == want {
+			return true
+		}
+	}
+	return false
 }
 
 func validateAccounting(total int, res *Result) error {
