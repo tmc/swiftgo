@@ -213,7 +213,17 @@ type Generator struct {
 	measureResilientResult bool
 	skipSoleMetrics        bool
 	measureOnly            bool
+	measureClassDispatch   classDispatchSole
 }
+
+type classDispatchSole uint8
+
+const (
+	classDispatchNone classDispatchSole = iota
+	classDispatchMethod
+	classDispatchProperty
+	classDispatchSubscript
+)
 
 // conformingReceiverAdmitted reports whether name is one of the types whose
 // conformance list this generator may look past.
@@ -540,6 +550,9 @@ type Result struct {
 	// ResilientResultSoleRefusal is the number newly accepted when only the
 	// resilient-result-size refusal is lifted.
 	ResilientResultSoleRefusal int `json:"resilient_result_sole_refusal"`
+	ClassMethodSoleRefusal     int `json:"class_method_sole_refusal"`
+	ClassPropertySoleRefusal   int `json:"class_property_sole_refusal"`
+	ClassSubscriptSoleRefusal  int `json:"class_subscript_sole_refusal"`
 	Accepted                   []AcceptedDeclaration
 	// Plans is one call plan per emitted call site, in the order the
 	// generated package declares them. Every call in the generated package
@@ -806,7 +819,7 @@ func (g *Generator) Generate() (*Result, error) {
 				}
 			}
 			if !accepted {
-				res.Refused = append(res.Refused, Refusal{Index: i, Identity: declIdentity(d), Name: declName(d), Reason: g.receiverRefusal(d, naming)})
+				res.Refused = append(res.Refused, Refusal{Index: i, Identity: declIdentity(d), Name: declName(d), Reason: g.receiverRefusalNamed(d, naming)})
 			}
 			continue
 		}
@@ -874,6 +887,18 @@ func (g *Generator) Generate() (*Result, error) {
 		if err != nil {
 			return nil, fmt.Errorf("measure resilient result sole refusal: %w", err)
 		}
+		res.ClassMethodSoleRefusal, err = g.classDispatchSoleRefusal(res.Accepted, classDispatchMethod)
+		if err != nil {
+			return nil, fmt.Errorf("measure class method sole refusal: %w", err)
+		}
+		res.ClassPropertySoleRefusal, err = g.classDispatchSoleRefusal(res.Accepted, classDispatchProperty)
+		if err != nil {
+			return nil, fmt.Errorf("measure class property sole refusal: %w", err)
+		}
+		res.ClassSubscriptSoleRefusal, err = g.classDispatchSoleRefusal(res.Accepted, classDispatchSubscript)
+		if err != nil {
+			return nil, fmt.Errorf("measure class subscript sole refusal: %w", err)
+		}
 	}
 	for i := range res.Refused {
 		r := &res.Refused[i]
@@ -928,7 +953,10 @@ func (g *Generator) Generate() (*Result, error) {
 		Refused                    []Refusal             `json:"refused"`
 		ConformanceSoleRefusal     int                   `json:"conformance_sole_refusal"`
 		ResilientResultSoleRefusal int                   `json:"resilient_result_sole_refusal"`
-	}{g.Module, len(g.Decls), sortedAccepted(res.Accepted), sortedRefusedByIndex(res.Refused), res.ConformanceSoleRefusal, res.ResilientResultSoleRefusal}, "", "  ")
+		ClassMethodSoleRefusal     int                   `json:"class_method_sole_refusal"`
+		ClassPropertySoleRefusal   int                   `json:"class_property_sole_refusal"`
+		ClassSubscriptSoleRefusal  int                   `json:"class_subscript_sole_refusal"`
+	}{g.Module, len(g.Decls), sortedAccepted(res.Accepted), sortedRefusedByIndex(res.Refused), res.ConformanceSoleRefusal, res.ResilientResultSoleRefusal, res.ClassMethodSoleRefusal, res.ClassPropertySoleRefusal, res.ClassSubscriptSoleRefusal}, "", "  ")
 	if err != nil {
 		return nil, fmt.Errorf("marshal conformance report: %w", err)
 	}
@@ -1096,7 +1124,7 @@ func (g *Generator) receiverRefusalWithConformance(d *swiftinterface.Decl, namin
 	if d.Scope == swiftinterface.ScopeExtension {
 		return g.extensionMemberRefusal(d)
 	}
-	return receiverRefusal(d, true)
+	return g.receiverRefusalKind(d, true)
 }
 
 // conformanceSoleRefusal answers the useful counterfactual directly: if the
@@ -1129,6 +1157,28 @@ func (g *Generator) conformanceSoleRefusal() int {
 func (g *Generator) resilientResultSoleRefusal(current []AcceptedDeclaration) (int, error) {
 	alt := *g
 	alt.measureResilientResult = true
+	alt.skipSoleMetrics = true
+	alt.measureOnly = true
+	altRes, err := alt.Generate()
+	if err != nil {
+		return 0, err
+	}
+	seen := make(map[int]bool, len(current))
+	for _, a := range current {
+		seen[a.Index] = true
+	}
+	count := 0
+	for _, a := range altRes.Accepted {
+		if !seen[a.Index] {
+			count++
+		}
+	}
+	return count, nil
+}
+
+func (g *Generator) classDispatchSoleRefusal(current []AcceptedDeclaration, kind classDispatchSole) (int, error) {
+	alt := *g
+	alt.measureClassDispatch = kind
 	alt.skipSoleMetrics = true
 	alt.measureOnly = true
 	altRes, err := alt.Generate()
@@ -1206,7 +1256,7 @@ func receiverMemberOf(d *swiftinterface.Decl) string {
 	return ""
 }
 
-func (g *Generator) receiverRefusal(d *swiftinterface.Decl, naming map[*swiftinterface.Decl]string) string {
+func (g *Generator) receiverRefusalNamed(d *swiftinterface.Decl, naming map[*swiftinterface.Decl]string) string {
 	if why := naming[d]; why != "" {
 		// A name the scheme could not make unique is a refusal of its
 		// own, and it must be reported as one: the alternative is
@@ -1217,7 +1267,7 @@ func (g *Generator) receiverRefusal(d *swiftinterface.Decl, naming map[*swiftint
 	if d.Scope == swiftinterface.ScopeExtension {
 		return g.extensionMemberRefusal(d)
 	}
-	return receiverRefusal(d, g.conformingReceiverAdmitted(d.ParentType))
+	return g.receiverRefusalKind(d, g.conformingReceiverAdmitted(d.ParentType))
 }
 
 // extensionMemberRefusal says why a member of a resolved extension was not
@@ -1258,10 +1308,17 @@ func (g *Generator) extensionMemberRefusal(d *swiftinterface.Decl) string {
 }
 
 func receiverRefusal(d *swiftinterface.Decl, conformanceAdmitted bool) string {
+	return (&Generator{}).receiverRefusalKind(d, conformanceAdmitted)
+}
+
+func (g *Generator) receiverRefusalKind(d *swiftinterface.Decl, conformanceAdmitted bool) string {
 	if d.Kind == swiftinterface.KindDeinit {
 		return "deinitializer is not callable from Go"
 	}
 	if d.Kind == swiftinterface.KindSubscript {
+		if d.ParentKind == swiftinterface.KindClass && !d.IsFinal && !d.ParentFinal && g.measureClassDispatch != classDispatchSubscript {
+			return "non-final class subscript; dispatch is unmeasured"
+		}
 		// The classifier has already answered, from the interface's own
 		// accessor lines and from the enclosing type's shape. Composing a
 		// second spelling here is the #62 shape.
@@ -1271,7 +1328,7 @@ func receiverRefusal(d *swiftinterface.Decl, conformanceAdmitted bool) string {
 		if d.IsStatic {
 			return "static receiver property is unsupported"
 		}
-		if d.ParentKind == swiftinterface.KindClass && !d.IsFinal && !d.ParentFinal {
+		if d.ParentKind == swiftinterface.KindClass && !d.IsFinal && !d.ParentFinal && g.measureClassDispatch != classDispatchProperty {
 			return "non-final class property dispatch is unmeasured"
 		}
 		if len(d.Results) != 1 || strings.TrimSpace(d.Results[0]) != "Swift.Int" {
@@ -1309,7 +1366,7 @@ func receiverRefusal(d *swiftinterface.Decl, conformanceAdmitted bool) string {
 		// word read out of a witness table at an index the symbols give.
 		return "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
 	}
-	if d.ParentKind == swiftinterface.KindClass && d.Kind == swiftinterface.KindFunc && !d.IsFinal && !d.ParentFinal {
+	if d.ParentKind == swiftinterface.KindClass && d.Kind == swiftinterface.KindFunc && !d.IsFinal && !d.ParentFinal && g.measureClassDispatch != classDispatchMethod {
 		// Measured on the fixture's own D1xThunkBase: the direct body is
 		// "non-external (was a private external)" and the only exported
 		// entry is <mangled>Tj. Calling the local direct symbol on a

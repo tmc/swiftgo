@@ -4631,5 +4631,8 @@
     }
   ],
   "conformance_sole_refusal": 0,
-  "resilient_result_sole_refusal": 3
+  "resilient_result_sole_refusal": 3,
+  "class_method_sole_refusal": 0,
+  "class_property_sole_refusal": 0,
+  "class_subscript_sole_refusal": 0
 }

@@ -9,7 +9,7 @@ import "testing"
 // they are SDK-sized inputs, while this fixture gate stays in the fast suite.
 func TestStep3ConformanceSoleRetrodiction(t *testing.T) {
 	res, _ := generate(t)
-	t.Logf("conformance sole=%d resilient-result sole=%d", res.ConformanceSoleRefusal, res.ResilientResultSoleRefusal)
+	t.Logf("conformance sole=%d resilient-result sole=%d class-method=%d class-property=%d class-subscript=%d", res.ConformanceSoleRefusal, res.ResilientResultSoleRefusal, res.ClassMethodSoleRefusal, res.ClassPropertySoleRefusal, res.ClassSubscriptSoleRefusal)
 	if got, want := res.ConformanceSoleRefusal, 54; got != want {
 		t.Fatalf("conformance sole refusal = %d, want %d", got, want)
 	}
