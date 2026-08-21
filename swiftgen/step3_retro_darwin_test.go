@@ -2,7 +2,11 @@
 
 package swiftgen
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/tmc/swiftgo/swiftinterface"
+)
 
 // TestStep3ConformanceSoleRetrodiction freezes the measured fixture
 // counterfactual. The framework controls are run by the census command because
@@ -15,6 +19,11 @@ func TestStep3ConformanceSoleRetrodiction(t *testing.T) {
 	}
 	if got, want := res.ResilientResultSoleRefusal, 1; got != want {
 		t.Fatalf("resilient-result sole refusal = %d, want %d", got, want)
+	}
+	for name, got := range map[string]int{"method": res.ClassMethodSoleRefusal, "property": res.ClassPropertySoleRefusal, "subscript": res.ClassSubscriptSoleRefusal} {
+		if got != 0 {
+			t.Fatalf("class %s sole refusal = %d, want 0", name, got)
+		}
 	}
 }
 
@@ -35,6 +44,26 @@ func TestStep3ResilientResultSoleRetrodictionTooth(t *testing.T) {
 	if got, want := res.ResilientResultSoleRefusal, 2; got != want {
 		t.Fatalf("mutated resilient-result sole refusal = %d, want %d", got, want)
 	}
+}
+
+func TestStep3ClassDispatchSoleFinalityTooth(t *testing.T) {
+	base, _ := generate(t)
+	want := [3]int{base.ClassMethodSoleRefusal, base.ClassPropertySoleRefusal, base.ClassSubscriptSoleRefusal}
+	for i := range fixtureDecls {
+		if fixtureDecls[i].ParentKind != swiftinterface.KindClass || fixtureDecls[i].ParentFinal {
+			continue
+		}
+		old := fixtureDecls[i].ParentFinal
+		fixtureDecls[i].ParentFinal = true
+		res, _ := generate(t)
+		fixtureDecls[i].ParentFinal = old
+		got := [3]int{res.ClassMethodSoleRefusal, res.ClassPropertySoleRefusal, res.ClassSubscriptSoleRefusal}
+		if got != want {
+			t.Fatalf("finality mutation changed unrelated class sole metrics: got %v want %v", got, want)
+		}
+		return
+	}
+	t.Fatal("fixture has no non-final class declaration")
 }
 
 func TestStep3ConformanceSoleRetrodictionTooth(t *testing.T) {

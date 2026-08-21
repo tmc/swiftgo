@@ -1322,7 +1322,9 @@ func (g *Generator) receiverRefusalKind(d *swiftinterface.Decl, conformanceAdmit
 		// The classifier has already answered, from the interface's own
 		// accessor lines and from the enclosing type's shape. Composing a
 		// second spelling here is the #62 shape.
-		return verdictReason(d)
+		if !(d.Kind == swiftinterface.KindSubscript && g.measureClassDispatch == classDispatchSubscript && d.ParentKind == swiftinterface.KindClass && !d.IsFinal && !d.ParentFinal) {
+			return verdictReason(d)
+		}
 	}
 	if d.Kind == swiftinterface.KindVar {
 		if d.IsStatic {
