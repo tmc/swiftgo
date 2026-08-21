@@ -30,9 +30,6 @@ func TestGeneratedD1ThunkCall(t *testing.T) {
 		if d.ParentType == "D1xThunkSub" {
 			continue
 		}
-		if d.Name == "make" && (d.ParentType == "D1xThunkBase" || d.ParentType == "D1xThunkSub") {
-			continue
-		}
 		decls = append(decls, d)
 	}
 	g.Decls = decls

@@ -1210,7 +1210,7 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// Counter's. The protocol requirement of the same name is
 		// pinned by identity in identityRefusals below, because a name
 		// that two declarations share cannot witness either.
-		{"bump", "non-final class method"},
+		{"bump", "throwing receiver method"},
 		{"genericIdentity", "generic"},
 		{"genericUnspecialized", "generic"},
 		// callExistential and swiftwitnessxCallThree stood here as
@@ -1375,7 +1375,7 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 	}
 	identityRefusals := []struct{ identity, want string }{
 		{"swiftfixture.Counter.bump:=Swift.Int#false:fail=Swift.Bool#false->Swift.Int",
-			"non-final class method; dispatch thunk dispatch is unmeasured"},
+			"throwing receiver method"},
 		// The mutating requirement. Before D1 this said "receiver parent
 		// is not a resilient struct"; the classifier's own mutating-self
 		// verdict, which the blanket string used to overwrite, is what
@@ -1460,7 +1460,7 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		"deinitializer is not callable from Go":           20,
 		"frozen receiver":                                 5,
 		"generic receiver parent":                         6,
-		"non-final class property dispatch is unmeasured": 3,
+		"non-final class property dispatch is unmeasured": 0,
 		// F1 made nine "let" declarations of the fixture visible. Before
 		// it, "let" named no keyword the parser's declaration scan read,
 		// so a stored constant was swallowed whole -- neither accepted
@@ -1471,7 +1471,7 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// declaration changed verdict. See "## Changed expectations" in
 		// the F1 record.
 		"property accessor is unresolved or unsupported": 30,
-		"receiver parent is not a resilient struct":      24,
+		"receiver parent is not a resilient struct":      4,
 		// D1 split the string above. It covered four unrelated
 		// mechanisms; these two name two of them, and the classifier's
 		// own metatype-self verdict — which the string used to
@@ -1483,7 +1483,7 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// Objective-C selector route now, so the count falls by one
 		// rather than rising by one. The string is unchanged and still
 		// answers for the five methods that have no @objc entry.
-		"non-final class method; dispatch thunk dispatch is unmeasured — the direct symbol is local and only the thunk is exported": 5,
+		"non-final class method; dispatch thunk dispatch is unmeasured — the direct symbol is local and only the thunk is exported": 0,
 		// Two of the ten static properties are now bound rather than
 		// refused: T2bxOrderA.t2bxTag and T2bxOrderB.t2bxTag are get-only
 		// static properties of non-generic structs, which is the one static
@@ -1496,7 +1496,7 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// The subscript refusals, one per shape. Each is produced by a
 		// declaration of the fixture and each names a different blocker.
 		"subscript: subscript; its accessors are mangled and called, but no receiver is obtained":                  5,
-		"subscript: non-final class subscript; only the dispatch thunk is exported":                                1,
+		"subscript: non-final class subscript; only the dispatch thunk is exported":                                0,
 		"subscript: subscript of a generic type; the nominal's metadata is a hidden argument that is not supplied": 1,
 		"subscript: variadic subscript index; the callee takes one Array, not a word per index":                    1,
 		// A member of an extension now says which part of the
@@ -1506,7 +1506,7 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// static receiver it actually has.
 		"unsupported-shape: member of extension swiftfixture.SwiftwitnessxImpl; extension has conformance":                  2,
 		"unsupported-shape: member of extension swiftfixture.SwiftwitnessyBox; extension has conformance":                   1,
-		"metatype-self: static method; self is type metadata, which is not obtained":                                        13,
+		"metatype-self: static method; self is type metadata, which is not obtained":                                        14,
 		"unsupported-shape: member of extension swiftfixture.SwiftwitnessyShapes; extension target is missing or ambiguous": 1,
 		"unsupported-shape: member of extension swiftfixture.T1cxBox; extension has conformance":                            3,
 		"unsupported-shape: member of extension swiftfixture.T1cxElem; extension has conformance":                           1,

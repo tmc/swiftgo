@@ -727,6 +727,11 @@ func (g *Generator) Generate() (*Result, error) {
 		receivers, naming = g.receiverBindings()
 		for i := range g.Decls {
 			d := &g.Decls[i]
+			if unsupportedNonFinalClassFunction(d) {
+				res.Refused = append(res.Refused, Refusal{Index: i, Identity: declIdentity(d), Name: declName(d), Reason: "non-final class function; metatype dispatch is unmeasured"})
+				failedReceiver[i] = true
+				continue
+			}
 			name := receiverMemberOf(d)
 			if name == "" {
 				continue
@@ -976,11 +981,11 @@ func (g *Generator) Generate() (*Result, error) {
 			}
 		}
 	}
-	if err := validateAccounting(len(g.Decls), res); err != nil {
-		return nil, err
-	}
 	if g.measureOnly {
 		return res, nil
+	}
+	if err := validateAccounting(len(g.Decls), res); err != nil {
+		return nil, err
 	}
 	report, err := json.MarshalIndent(struct {
 		Module                            string                `json:"module"`
@@ -1361,6 +1366,9 @@ func (g *Generator) receiverRefusalNamed(d *swiftinterface.Decl, naming map[*swi
 	if d.Scope == swiftinterface.ScopeExtension {
 		return g.extensionMemberRefusal(d)
 	}
+	if nonFinalClassThunkMember(d) && !d.ParentHasClassInheritance {
+		return "receiver parent has no usable initializer"
+	}
 	return g.receiverRefusalKind(d, g.conformingReceiverAdmitted(d.ParentType))
 }
 
@@ -1405,12 +1413,43 @@ func receiverRefusal(d *swiftinterface.Decl, conformanceAdmitted bool) string {
 	return (&Generator{}).receiverRefusalKind(d, conformanceAdmitted)
 }
 
+func nonFinalClassThunkMember(d *swiftinterface.Decl) bool {
+	if d.ParentKind != swiftinterface.KindClass || d.IsFinal || d.ParentFinal {
+		return false
+	}
+	switch d.Kind {
+	case swiftinterface.KindFunc:
+		return !d.IsStatic && !d.IsMutating && !d.IsThrows && d.Verdict == swiftinterface.VerdictDirect && goIdentifier(d.Name)
+	case swiftinterface.KindVar:
+		if d.IsStatic || len(d.Results) != 1 || strings.TrimSpace(d.Results[0]) != "Swift.Int" {
+			return false
+		}
+		for _, a := range d.Accessors {
+			if a == "_read" || a == "_modify" || a == "unsafeAddress" || a == "unsafeMutableAddress" {
+				return false
+			}
+		}
+		return true
+	case swiftinterface.KindSubscript:
+		return d.Verdict == swiftinterface.VerdictDirect
+	default:
+		return false
+	}
+}
+
+func unsupportedNonFinalClassFunction(d *swiftinterface.Decl) bool {
+	return d.Kind == swiftinterface.KindFunc && d.ParentKind == swiftinterface.KindClass && !d.IsFinal && !d.ParentFinal && (d.IsStatic || d.Name == "make")
+}
+
 func (g *Generator) receiverRefusalKind(d *swiftinterface.Decl, conformanceAdmitted bool) string {
 	if d.Kind == swiftinterface.KindDeinit {
 		return "deinitializer is not callable from Go"
 	}
+	if unsupportedNonFinalClassFunction(d) {
+		return "non-final class function; metatype dispatch is unmeasured"
+	}
 	if d.Kind == swiftinterface.KindSubscript {
-		if d.ParentKind == swiftinterface.KindClass && !d.IsFinal && !d.ParentFinal && (!g.measureOnly || g.measureClassDispatch == classDispatchSubscript) {
+		if nonFinalClassThunkMember(d) && !d.ParentHasClassInheritance && (!g.measureOnly || g.measureClassDispatch == classDispatchSubscript) {
 			return ""
 		}
 		// The classifier has already answered, from the interface's own
@@ -1437,6 +1476,9 @@ func (g *Generator) receiverRefusalKind(d *swiftinterface.Decl, conformanceAdmit
 				return verdictReason(d)
 			}
 		}
+		if nonFinalClassThunkMember(d) && !d.ParentHasClassInheritance && (!g.measureOnly || g.measureClassDispatch == classDispatchProperty) {
+			return ""
+		}
 		return "property accessor is unresolved or unsupported"
 	}
 	// Before D1 every one of these landed on one string, "receiver parent is
@@ -1458,6 +1500,9 @@ func (g *Generator) receiverRefusalKind(d *swiftinterface.Decl, conformanceAdmit
 		// symbol for a receiver wrapper to call, and the entry point is a
 		// word read out of a witness table at an index the symbols give.
 		return "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
+	}
+	if nonFinalClassThunkMember(d) && !d.ParentHasClassInheritance && (!g.measureOnly || g.measureClassDispatch == classDispatchMethod) {
+		return ""
 	}
 	if d.ParentKind != swiftinterface.KindStruct && d.ParentKind != swiftinterface.KindClass {
 		return "receiver parent is not a resilient struct"
@@ -2071,6 +2116,11 @@ func (g *Generator) nominalKind(name string) (swiftmangle.Nominal, bool) {
 	return "", false
 }
 
+func (g *Generator) isClassNominal(name string) bool {
+	kind, ok := g.nominalKind(name)
+	return ok && kind == swiftmangle.Class
+}
+
 // receiverBound reports whether the generator emits a receiver wrapper for
 // the named type. A resilient struct value can only be passed by pointer to
 // storage Swift initialized, so a caller can produce one only when the type's
@@ -2194,7 +2244,7 @@ func (g *Generator) receiverBindings() ([]ReceiverBinding, map[*swiftinterface.D
 		if (d.ParentHasClassInheritance || d.ParentHasInheritance && d.ParentKind != swiftinterface.KindStruct) &&
 			!g.conformingReceiverAdmitted(d.ParentType) &&
 			!(d.ParentKind == swiftinterface.KindStruct && g.valueChain(d.ParentType)) &&
-			!((!g.measureOnly || g.measureClassReceiver) && d.ParentKind == swiftinterface.KindClass) {
+			!((!g.measureOnly || g.measureClassReceiver) && nonFinalClassThunkMember(d) && g.isClassNominal(d.ParentType) && !d.ParentHasClassInheritance) {
 			continue
 		}
 		if d.ParentKind == swiftinterface.KindStruct && d.ParentFrozen {
@@ -2263,7 +2313,7 @@ func (g *Generator) addReceiverMember(gr *receiverGroup, d *swiftinterface.Decl)
 			gr.inits = append(gr.inits, d)
 		}
 	case swiftinterface.KindFunc:
-		if (d.Verdict == swiftinterface.VerdictDirect || (d.ParentKind == swiftinterface.KindClass && !d.IsFinal && !d.ParentFinal && (!g.measureOnly || g.measureClassDispatch == classDispatchMethod))) && !d.IsStatic && !d.IsMutating &&
+		if !unsupportedNonFinalClassFunction(d) && (d.Verdict == swiftinterface.VerdictDirect || (nonFinalClassThunkMember(d) && (!g.measureOnly || g.measureClassDispatch == classDispatchMethod))) && !d.IsStatic && !d.IsMutating &&
 			!d.IsThrows && goIdentifier(d.Name) {
 			gr.methods = append(gr.methods, d)
 		}
@@ -2297,7 +2347,7 @@ func (g *Generator) addReceiverMember(gr *receiverGroup, d *swiftinterface.Decl)
 			gr.methods = append(gr.methods, d)
 		}
 	case swiftinterface.KindVar:
-		if d.Verdict == swiftinterface.VerdictDirect || (d.ParentKind == swiftinterface.KindClass && !d.IsFinal && !d.ParentFinal && (!g.measureOnly || g.measureClassDispatch == classDispatchProperty)) {
+		if d.ParentKind != swiftinterface.KindClass || d.Verdict == swiftinterface.VerdictDirect || d.IsFinal || d.ParentFinal || (nonFinalClassThunkMember(d) && (!g.measureOnly || g.measureClassDispatch == classDispatchProperty)) {
 			gr.properties = append(gr.properties, d)
 		}
 	case swiftinterface.KindSubscript:

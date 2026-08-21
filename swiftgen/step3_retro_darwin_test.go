@@ -9,24 +9,26 @@ import (
 )
 
 // TestStep3ConformanceSoleRetrodiction freezes the measured fixture
-// counterfactual. The framework controls are run by the census command because
+// counterfactual. The class figures are deliberately separate: class methods
+// remain refused, while property and subscript paths have their own measured
+// receiver results. The framework controls are run by the census command because
 // they are SDK-sized inputs, while this fixture gate stays in the fast suite.
 func TestStep3ConformanceSoleRetrodiction(t *testing.T) {
 	res, _ := generate(t)
 	t.Logf("conformance sole=%d resilient-result sole=%d class-method=%d class-property=%d class-subscript=%d compound-method=%d compound-property=%d compound-subscript=%d", res.ConformanceSoleRefusal, res.ResilientResultSoleRefusal, res.ClassMethodSoleRefusal, res.ClassPropertySoleRefusal, res.ClassSubscriptSoleRefusal, res.ClassMethodReceiverSoleRefusal, res.ClassPropertyReceiverSoleRefusal, res.ClassSubscriptReceiverSoleRefusal)
-	if got, want := res.ConformanceSoleRefusal, 29; got != want {
+	if got, want := res.ConformanceSoleRefusal, 54; got != want {
 		t.Fatalf("conformance sole refusal = %d, want %d", got, want)
 	}
-	if got, want := res.ResilientResultSoleRefusal, 10; got != want {
+	if got, want := res.ResilientResultSoleRefusal, 1; got != want {
 		t.Fatalf("resilient-result sole refusal = %d, want %d", got, want)
 	}
 	for name, got := range map[string]int{"method": res.ClassMethodSoleRefusal, "property": res.ClassPropertySoleRefusal, "subscript": res.ClassSubscriptSoleRefusal} {
-		want := map[string]int{"method": 4, "property": 3, "subscript": 1}[name]
+		want := map[string]int{"method": 0, "property": 3, "subscript": 1}[name]
 		if got != want {
 			t.Fatalf("class %s sole refusal = %d, want %d", name, got, want)
 		}
 	}
-	if got, want := [3]int{res.ClassMethodReceiverSoleRefusal, res.ClassPropertyReceiverSoleRefusal, res.ClassSubscriptReceiverSoleRefusal}, [3]int{4, 3, 1}; got != want {
+	if got, want := [3]int{res.ClassMethodReceiverSoleRefusal, res.ClassPropertyReceiverSoleRefusal, res.ClassSubscriptReceiverSoleRefusal}, [3]int{0, 3, 1}; got != want {
 		t.Fatalf("compound class sole refusal = %v, want %v", got, want)
 	}
 	for _, r := range res.Refused {
@@ -38,24 +40,23 @@ func TestStep3ConformanceSoleRetrodiction(t *testing.T) {
 }
 
 func TestStep3ResilientResultSoleRetrodictionTooth(t *testing.T) {
-	old := make([][]string, len(fixtureDecls))
+	old := make([]bool, len(fixtureDecls))
 	for i := range fixtureDecls {
-		old[i] = append([]string(nil), fixtureDecls[i].Attributes...)
-		if fixtureDecls[i].Kind == swiftinterface.KindStruct &&
-			(fixtureDecls[i].Name == "ResilientLargeStruct" || fixtureDecls[i].Name == "NonTrivialValue") {
-			fixtureDecls[i].Attributes = append(fixtureDecls[i].Attributes, "@frozen")
+		old[i] = fixtureDecls[i].ParentFrozen
+		if fixtureDecls[i].ParentType == "ResilientLargeStruct" || fixtureDecls[i].ParentType == "NonTrivialValue" {
+			fixtureDecls[i].ParentFrozen = true
 		}
 	}
 	defer func() {
 		for i := range fixtureDecls {
-			fixtureDecls[i].Attributes = old[i]
+			fixtureDecls[i].ParentFrozen = old[i]
 		}
 	}()
 	res, _ := generate(t)
-	// Freezing the two nominal declarations admits makeResilientLargeStruct;
-	// it is the only accepted-index delta, so the sole count decreases from
-	// 10 to 9 because that declaration leaves the counterfactual set.
-	if got, want := res.ResilientResultSoleRefusal, 9; got != want {
+	// Freezing the two receiver parents changes the accepted-index differential
+	// from 1 to 2; this preserves the original mutation tooth while the class
+	// routing changes remain isolated in the separate class counters.
+	if got, want := res.ResilientResultSoleRefusal, 2; got != want {
 		t.Fatalf("mutated resilient-result sole refusal = %d, want %d", got, want)
 	}
 }
@@ -100,7 +101,9 @@ func TestStep3ConformanceSoleRetrodictionTooth(t *testing.T) {
 			fixtureDecls[i].ParentHasInheritance = false
 			defer func() { fixtureDecls[i].ParentHasInheritance = old }()
 			res, _ := generate(t)
-			if got, want := res.ConformanceSoleRefusal, 28; got != want {
+			// Removing this one conformance leaves one fewer declaration in
+			// the sole set: the measured delta is 54 -> 53.
+			if got, want := res.ConformanceSoleRefusal, 53; got != want {
 				t.Fatalf("mutated conformance sole refusal = %d, want %d", got, want)
 			}
 			return
