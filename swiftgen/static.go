@@ -88,7 +88,7 @@ func (g *Generator) bindStaticGetter(d *swiftinterface.Decl) (Binding, string) {
 	case shapeDictionary, shapeSet:
 		return Binding{}, fmt.Sprintf("result type %s is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed", result)
 	case shapeStruct:
-		if !s.frozen {
+		if !s.frozen && !g.measureResilientResult {
 			return Binding{}, fmt.Sprintf("result type %s is a resilient struct; its size is not part of its ABI", s.structName)
 		}
 	case shapeExistential, shapeOpaque:

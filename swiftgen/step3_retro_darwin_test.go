@@ -9,8 +9,31 @@ import "testing"
 // they are SDK-sized inputs, while this fixture gate stays in the fast suite.
 func TestStep3ConformanceSoleRetrodiction(t *testing.T) {
 	res, _ := generate(t)
+	t.Logf("conformance sole=%d resilient-result sole=%d", res.ConformanceSoleRefusal, res.ResilientResultSoleRefusal)
 	if got, want := res.ConformanceSoleRefusal, 54; got != want {
 		t.Fatalf("conformance sole refusal = %d, want %d", got, want)
+	}
+	if got, want := res.ResilientResultSoleRefusal, 1; got != want {
+		t.Fatalf("resilient-result sole refusal = %d, want %d", got, want)
+	}
+}
+
+func TestStep3ResilientResultSoleRetrodictionTooth(t *testing.T) {
+	old := make([]bool, len(fixtureDecls))
+	for i := range fixtureDecls {
+		old[i] = fixtureDecls[i].ParentFrozen
+		if fixtureDecls[i].ParentType == "ResilientLargeStruct" || fixtureDecls[i].ParentType == "NonTrivialValue" {
+			fixtureDecls[i].ParentFrozen = true
+		}
+	}
+	defer func() {
+		for i := range fixtureDecls {
+			fixtureDecls[i].ParentFrozen = old[i]
+		}
+	}()
+	res, _ := generate(t)
+	if got, want := res.ResilientResultSoleRefusal, 2; got != want {
+		t.Fatalf("mutated resilient-result sole refusal = %d, want %d", got, want)
 	}
 }
 

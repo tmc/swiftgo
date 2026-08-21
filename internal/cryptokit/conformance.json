@@ -4630,5 +4630,6 @@
       ]
     }
   ],
-  "conformance_sole_refusal": 0
+  "conformance_sole_refusal": 0,
+  "resilient_result_sole_refusal": 3
 }

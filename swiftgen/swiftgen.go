@@ -207,6 +207,12 @@ type Generator struct {
 	//     module, answered through the indirect-result register into
 	//     storage sized from that type's value witness table.
 	ValueChains []string
+	// measureResilientResult is an internal counterfactual switch. It is
+	// never exposed to generated callers; the sole-blocker pass uses it to
+	// rerun the normal generator with exactly one refusal gate lifted.
+	measureResilientResult bool
+	skipSoleMetrics        bool
+	measureOnly            bool
 }
 
 // conformingReceiverAdmitted reports whether name is one of the types whose
@@ -531,7 +537,10 @@ type Result struct {
 	// admission while retaining all downstream receiver construction checks.
 	// It is an accounting metric, not an admission.
 	ConformanceSoleRefusal int `json:"conformance_sole_refusal"`
-	Accepted               []AcceptedDeclaration
+	// ResilientResultSoleRefusal is the number newly accepted when only the
+	// resilient-result-size refusal is lifted.
+	ResilientResultSoleRefusal int `json:"resilient_result_sole_refusal"`
+	Accepted                   []AcceptedDeclaration
 	// Plans is one call plan per emitted call site, in the order the
 	// generated package declares them. Every call in the generated package
 	// routes through a plan, so the plans are the complete ABI description
@@ -859,6 +868,13 @@ func (g *Generator) Generate() (*Result, error) {
 		res.Receivers = append(res.Receivers, receiver)
 	}
 	res.ConformanceSoleRefusal = g.conformanceSoleRefusal()
+	if !g.skipSoleMetrics {
+		var err error
+		res.ResilientResultSoleRefusal, err = g.resilientResultSoleRefusal(res.Accepted)
+		if err != nil {
+			return nil, fmt.Errorf("measure resilient result sole refusal: %w", err)
+		}
+	}
 	for i := range res.Refused {
 		r := &res.Refused[i]
 		r.ReceiverReasons = g.receiverRefusalReasons(&g.Decls[r.Index], r.Reason, naming)
@@ -902,13 +918,17 @@ func (g *Generator) Generate() (*Result, error) {
 	if err := validateAccounting(len(g.Decls), res); err != nil {
 		return nil, err
 	}
+	if g.measureOnly {
+		return res, nil
+	}
 	report, err := json.MarshalIndent(struct {
-		Module                 string                `json:"module"`
-		Total                  int                   `json:"total"`
-		Accepted               []AcceptedDeclaration `json:"accepted"`
-		Refused                []Refusal             `json:"refused"`
-		ConformanceSoleRefusal int                   `json:"conformance_sole_refusal"`
-	}{g.Module, len(g.Decls), sortedAccepted(res.Accepted), sortedRefusedByIndex(res.Refused), res.ConformanceSoleRefusal}, "", "  ")
+		Module                     string                `json:"module"`
+		Total                      int                   `json:"total"`
+		Accepted                   []AcceptedDeclaration `json:"accepted"`
+		Refused                    []Refusal             `json:"refused"`
+		ConformanceSoleRefusal     int                   `json:"conformance_sole_refusal"`
+		ResilientResultSoleRefusal int                   `json:"resilient_result_sole_refusal"`
+	}{g.Module, len(g.Decls), sortedAccepted(res.Accepted), sortedRefusedByIndex(res.Refused), res.ConformanceSoleRefusal, res.ResilientResultSoleRefusal}, "", "  ")
 	if err != nil {
 		return nil, fmt.Errorf("marshal conformance report: %w", err)
 	}
@@ -1100,6 +1120,32 @@ func (g *Generator) conformanceSoleRefusal() int {
 		}
 	}
 	return count
+}
+
+// resilientResultSoleRefusal reruns the ordinary generator with exactly the
+// resilient-result-size gate lifted. Comparing accepted indexes, rather than
+// reading first refusal reasons, exposes declarations whose result blocker was
+// hidden behind an earlier refusal.
+func (g *Generator) resilientResultSoleRefusal(current []AcceptedDeclaration) (int, error) {
+	alt := *g
+	alt.measureResilientResult = true
+	alt.skipSoleMetrics = true
+	alt.measureOnly = true
+	altRes, err := alt.Generate()
+	if err != nil {
+		return 0, err
+	}
+	seen := make(map[int]bool, len(current))
+	for _, a := range current {
+		seen[a.Index] = true
+	}
+	count := 0
+	for _, a := range altRes.Accepted {
+		if !seen[a.Index] {
+			count++
+		}
+	}
+	return count, nil
 }
 
 func containsString(values []string, want string) bool {
@@ -1451,7 +1497,7 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 		if reason != "" {
 			return Binding{}, fmt.Sprintf("parameter %d has type %q: %s", i, p.Type, reason)
 		}
-		if s.kind == shapeStruct && !s.frozen {
+		if s.kind == shapeStruct && !s.frozen && !g.measureResilientResult {
 			// A resilient struct value exists only as storage Swift
 			// initialized. The differential constructs it through the
 			// receiver's bound initializer and observes an inout through
