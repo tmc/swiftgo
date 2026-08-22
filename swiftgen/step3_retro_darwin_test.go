@@ -19,7 +19,10 @@ func TestStep3ConformanceSoleRetrodiction(t *testing.T) {
 	if got, want := res.ConformanceSoleRefusal, 54; got != want {
 		t.Fatalf("conformance sole refusal = %d, want %d", got, want)
 	}
-	if got, want := res.ResilientResultSoleRefusal, 2; got != want {
+	// Before resilient-result admission, 28d9217 measured two fixture
+	// declarations in this sole set. Both now bind on the ordinary path, so
+	// lifting the removed gate adds nothing.
+	if got, want := res.ResilientResultSoleRefusal, 0; got != want {
 		t.Fatalf("resilient-result sole refusal = %d, want %d", got, want)
 	}
 	for name, got := range map[string]int{"method": res.ClassMethodSoleRefusal, "property": res.ClassPropertySoleRefusal, "subscript": res.ClassSubscriptSoleRefusal} {
@@ -36,29 +39,6 @@ func TestStep3ConformanceSoleRetrodiction(t *testing.T) {
 		if d.ParentKind == swiftinterface.KindClass && (d.Kind == swiftinterface.KindFunc || d.Kind == swiftinterface.KindVar || d.Kind == swiftinterface.KindSubscript) {
 			t.Logf("class refusal %s: %s", r.Identity, r.Reason)
 		}
-	}
-}
-
-func TestStep3ResilientResultSoleRetrodictionTooth(t *testing.T) {
-	old := make([][]string, len(fixtureDecls))
-	for i := range fixtureDecls {
-		old[i] = append([]string(nil), fixtureDecls[i].Attributes...)
-		if fixtureDecls[i].Kind == swiftinterface.KindStruct &&
-			(fixtureDecls[i].Name == "ResilientLargeStruct" || fixtureDecls[i].Name == "NonTrivialValue") {
-			fixtureDecls[i].Attributes = append(fixtureDecls[i].Attributes, "@frozen")
-		}
-	}
-	defer func() {
-		for i := range fixtureDecls {
-			fixtureDecls[i].Attributes = old[i]
-		}
-	}()
-	res, _ := generate(t)
-	// The unmutated sole set is exactly makeResilientLargeStruct and
-	// makeNonTrivialValue. Marking both result nominals frozen removes both
-	// declarations from the resilient-result counterfactual.
-	if got, want := res.ResilientResultSoleRefusal, 0; got != want {
-		t.Fatalf("mutated resilient-result sole refusal = %d, want %d", got, want)
 	}
 }
 

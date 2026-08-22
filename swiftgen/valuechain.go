@@ -290,9 +290,16 @@ func (g *Generator) resolveAlias(spelling string) string {
 
 // ownedValues collects the owned value types a result set needs, ordered by Go
 // name so that regenerating an unchanged module produces an unchanged file.
-func ownedValues(receivers []ReceiverBinding) []OwnedValue {
+func ownedValues(bound []Binding, receivers []ReceiverBinding) []OwnedValue {
 	seen := make(map[string]bool)
 	var out []OwnedValue
+	for _, b := range bound {
+		if b.ValueResult == "" || seen[b.ValueResultGo] {
+			continue
+		}
+		seen[b.ValueResultGo] = true
+		out = append(out, b.OwnedValue)
+	}
 	for _, r := range receivers {
 		for _, m := range r.Methods {
 			if m.ValueResult == "" || seen[m.ValueResultGo] {
@@ -308,7 +315,16 @@ func ownedValues(receivers []ReceiverBinding) []OwnedValue {
 
 // emitOwnedValues writes the Go type for each value a chain hands back.
 func (g *Generator) emitOwnedValues(b *bytes.Buffer, pkg string, res *Result) {
+	receivers := make(map[string]bool, len(res.Receivers))
+	for _, r := range res.Receivers {
+		receivers[r.GoName] = true
+	}
 	for _, v := range res.OwnedValues {
+		// A result nominal that already has a receiver wrapper uses that
+		// wrapper: both own the same metadata-sized ManagedValue storage.
+		if receivers[v.GoName] {
+			continue
+		}
 		g.emitOwnedValue(b, pkg, v)
 	}
 }

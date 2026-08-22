@@ -555,7 +555,9 @@ func TestGenerateFixture(t *testing.T) {
 		// Void: what it answers with is the writeback.
 		"IncrementScalarInout",
 		"MakeIntArray",
+		"MakeNonTrivialValue",
 		"MakeOpaqueValue",
+		"MakeResilientLargeStruct",
 		"MakeThreeTuple",
 		"MakeTwoTuple",
 		"MixIntDoubleFloat",
@@ -1326,10 +1328,9 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// to name a result and is not the opaque one.
 		{"t2bxEraseDirect", "is an erasing box: a frozen struct whose one stored property is the class reference"},
 		{"t2bxAnyValueCode", "is an erasing box: a frozen struct whose one stored property is the class reference"},
-		// B2 admits frozen and resilient struct values, homogeneous
-		// tuples and packed stack arguments. These are the aggregate
-		// shapes it leaves refused, each for a measured reason.
-		{"makeResilientLargeStruct", "size is not part of its ABI"},
+		// Resilient struct results stood here until their storage was sized
+		// from the result type's value witness table. The generated
+		// differential now calls both producers and reads their properties.
 		// B2v admits SIMD4<Float>, the one vector whose 16-byte register
 		// placement is measured. SIMD4<Double> is 32 bytes and needs two
 		// registers, which nothing here measures, so it keeps a refusal

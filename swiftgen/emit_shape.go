@@ -372,6 +372,19 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 		b.WriteString("}\n\n")
 		return
 	}
+	if bind.ValueResult != "" {
+		out := bind.ValueResultGo
+		fmt.Fprintf(b, "\tmeta, err := %s.Execute(lib.%s, 0, 0, nil)\n", planVar("OwnedMetadata"+out), symbolVar("OwnedMetadata"+out))
+		b.WriteString("\tif err != nil { return nil, err }\n")
+		b.WriteString("\ttyp, err := lib.runtime.TypeFromPointer(meta.R1)\n\tif err != nil { return nil, err }\n")
+		b.WriteString("\tvalue, err := swiftruntime.NewManagedValue(typ)\n\tif err != nil { return nil, err }\n")
+		fmt.Fprintf(b, "\t_, err = %s.Execute(lib.%s, %s, uintptr(value.Pointer()), args)\n", planVar(bind.GoName), symbolVar(bind.GoName), selfExpr(bind))
+		b.WriteString("\tif err != nil { value.Discard(); return nil, err }\n")
+		b.WriteString("\tvalue.SetInitialized()\n")
+		fmt.Fprintf(b, "\treturn &%s{lib: lib, gen: lib.gen, value: value}, nil\n", out)
+		b.WriteString("}\n\n")
+		return
+	}
 	if bind.Plan.IndirectResult {
 		// The callee writes the value through x8 rather than returning it
 		// in registers, so the result registers hold nothing to read.
@@ -739,6 +752,9 @@ func emitHashedBuild(b *bytes.Buffer, pkg string, bind Binding, name string, pos
 // bindingPins reports whether the binding hands Swift the address of Go
 // memory, which must be pinned across the call.
 func bindingPins(bind Binding) bool {
+	if bind.ValueResult != "" {
+		return false
+	}
 	for _, io := range bind.InOut {
 		if io {
 			// The word Swift writes through must not move under it.

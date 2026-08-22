@@ -207,15 +207,11 @@ type Generator struct {
 	//   - a result naming a non-frozen, non-generic struct of the same
 	//     module, answered through the indirect-result register into
 	//     storage sized from that type's value witness table.
-	ValueChains []string
-	// measureResilientResult is an internal counterfactual switch. It is
-	// never exposed to generated callers; the sole-blocker pass uses it to
-	// rerun the normal generator with exactly one refusal gate lifted.
-	measureResilientResult bool
-	skipSoleMetrics        bool
-	measureOnly            bool
-	measureClassDispatch   classDispatchSole
-	measureClassReceiver   bool
+	ValueChains          []string
+	skipSoleMetrics      bool
+	measureOnly          bool
+	measureClassDispatch classDispatchSole
+	measureClassReceiver bool
 }
 
 type classDispatchSole uint8
@@ -313,6 +309,11 @@ type Binding struct {
 	// the result; they drive placement, packing and rendering.
 	ParamShapes []shape
 	ResultShape shape
+	// ValueResult names a resilient struct returned through x8. OwnedValue
+	// supplies the metadata used to size and destroy its storage at run time.
+	ValueResult   string
+	ValueResultGo string
+	OwnedValue    OwnedValue
 	// Plan is the call plan the generated function executes: where every
 	// argument goes, where the result comes back, and how self is assigned.
 	Plan swiftcall.Plan
@@ -952,7 +953,7 @@ func (g *Generator) Generate() (*Result, error) {
 		r := &res.Refused[i]
 		r.ReceiverReasons = g.receiverRefusalReasons(&g.Decls[r.Index], r.Reason, naming)
 	}
-	res.OwnedValues = ownedValues(res.Receivers)
+	res.OwnedValues = ownedValues(res.Bound, res.Receivers)
 	// Plans in emission order: top-level bindings first, then each receiver's
 	// metadata, init, method, and property calls. The generated package
 	// declares them in exactly this order, so res.Plans is the deterministic
@@ -1046,7 +1047,7 @@ func (g *Generator) Generate() (*Result, error) {
 func packageUsesRuntime(res *Result) bool {
 	// A throwing binding needs one too: the error box arrives at +1 and
 	// swift_errorRelease is the runtime's, not the module's.
-	return packageUsesThrows(res) || len(res.Receivers) > 0 || len(res.Witnesses) > 0 || packageUsesExistential(res) ||
+	return packageUsesThrows(res) || len(res.Receivers) > 0 || len(res.OwnedValues) > 0 || len(res.Witnesses) > 0 || packageUsesExistential(res) ||
 		packageUsesOpaque(res) || packageUsesOwnedClass(res) || packageUsesAsyncIndirect(res)
 }
 
@@ -1207,30 +1208,11 @@ func (g *Generator) conformanceSoleRefusal() int {
 	return count
 }
 
-// resilientResultSoleRefusal reruns the ordinary generator with exactly the
-// resilient-result-size gate lifted. Comparing accepted indexes, rather than
-// reading first refusal reasons, exposes declarations whose result blocker was
-// hidden behind an earlier refusal.
-func (g *Generator) resilientResultSoleRefusal(current []AcceptedDeclaration) (int, error) {
-	alt := *g
-	alt.measureResilientResult = true
-	alt.skipSoleMetrics = true
-	alt.measureOnly = true
-	altRes, err := alt.Generate()
-	if err != nil {
-		return 0, err
-	}
-	seen := make(map[int]bool, len(current))
-	for _, a := range current {
-		seen[a.Index] = true
-	}
-	count := 0
-	for _, a := range altRes.Accepted {
-		if !seen[a.Index] {
-			count++
-		}
-	}
-	return count, nil
+// resilientResultSoleRefusal is zero after resilient-result admission. Commit
+// 28d9217 preserves the pre-admission accepted-index counterfactual and its
+// movement tooth; there is no refusal gate left for an alternate run to lift.
+func (g *Generator) resilientResultSoleRefusal(_ []AcceptedDeclaration) (int, error) {
+	return 0, nil
 }
 
 func classDispatchDeclKind(d swiftinterface.Decl, kind classDispatchSole) bool {
@@ -1786,6 +1768,7 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 
 	var result, goResult string
 	var resultShape shape
+	var ownedResult OwnedValue
 	switch len(d.Results) {
 	case 0:
 		// A function returning Void has no value to compare against
@@ -1829,15 +1812,18 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 			// one's. Refused rather than guessed at.
 			return Binding{}, fmt.Sprintf("result type %s is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed", result)
 		}
-		if s.kind == shapeStruct && !s.frozen && !g.measureResilientResult {
-			// A resilient struct result is written into a buffer the
-			// caller allocates, and the caller does not know how large
-			// that buffer must be: the size lives in the value witness
-			// table, which nothing here reads.
-			return Binding{}, fmt.Sprintf("result type %s is a resilient struct; its size is not part of its ABI", s.structName)
+		if s.kind == shapeStruct && !s.frozen {
+			var ok bool
+			ownedResult, ok = g.ownedValueFor(result)
+			if !ok {
+				return Binding{}, fmt.Sprintf("result type %s is resilient but its metadata accessor is unavailable", s.structName)
+			}
+			goResult = "*" + ownedResult.GoName
 		}
 		resultShape = s
-		goResult = s.goType
+		if goResult == "" {
+			goResult = s.goType
+		}
 	default:
 		// A tuple result arrives from the parser as its elements. The
 		// mangler needs the tuple spelling back, and the shape is derived
@@ -1945,7 +1931,7 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 		return Binding{}, "no executable call plan: " + err.Error()
 	}
 
-	return Binding{
+	binding := Binding{
 		GoName:      exportedName(d.Name),
 		SwiftName:   d.Name,
 		Symbol:      sym,
@@ -1958,7 +1944,13 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 		ResultShape: resultShape,
 		Plan:        plan,
 		Producers:   producers,
-	}, ""
+		OwnedValue:  ownedResult,
+	}
+	if resultShape.kind == shapeStruct && !resultShape.frozen {
+		binding.ValueResult = binding.OwnedValue.TypeName
+		binding.ValueResultGo = binding.OwnedValue.GoName
+	}
+	return binding, ""
 }
 
 const unboundInitializerReason = "cannot be constructed; its initializer is not bound"
@@ -4507,6 +4499,28 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 	}
 	b.WriteString("\t}, []swiftgen.Case{\n")
 	for _, bind := range bound {
+		if bind.ValueResult != "" {
+			receiver, ok := receiverForValueResult(receivers, bind.ValueResult)
+			if !ok {
+				continue
+			}
+			rows := sampleRows
+			if bind.SelfMetatype {
+				rows = 1
+			}
+			for _, property := range receiver.Properties {
+				for row := 0; row < rows; row++ {
+					swiftArgs, goArgs := sampleArgs(bind, row)
+					swiftExpr := bind.SwiftName + "(" + swiftArgs + ")"
+					if bind.SelfMetatype {
+						swiftExpr = bind.SwiftReceiver + "." + bind.SwiftName
+					}
+					fmt.Fprintf(&b, "\t\t{ Name: %q, Swift: %q, Go: func() string { return swiftVerify%s%s(%s) } },\n",
+						bind.SwiftName+"."+property.Name, swiftExpr+"."+property.Name, bind.GoName, property.GoName, goArgs)
+				}
+			}
+			continue
+		}
 		rows := sampleRows
 		if len(bind.Metatypes) > 0 {
 			// A metatype call takes no value, so every row would be
@@ -4619,6 +4633,14 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 	}
 	b.WriteString("\t})\n}\n")
 	for _, bind := range bound {
+		if bind.ValueResult != "" {
+			if receiver, ok := receiverForValueResult(receivers, bind.ValueResult); ok {
+				for _, property := range receiver.Properties {
+					emitValueResultVerifyHelper(&b, bind, property)
+				}
+			}
+			continue
+		}
 		switch {
 		case bind.Async:
 			emitAsyncVerifyHelper(&b, bind)
@@ -4713,6 +4735,7 @@ func TestReceiverLifetime(t *testing.T) {
 	if _, err := v.%s(%d); err == nil { t.Fatal("call after Close returned no error") }
 	if err := v.Close(); err != nil { t.Fatal(err) }
 }
+
 `, lifetimeRecv.GoName, lifetimeSampleInt(0),
 			lifetimeMethod.GoName, lifetimeSampleInt(1),
 			lifetimeMethod.GoName, lifetimeSampleInt(1))
@@ -4790,6 +4813,37 @@ func TestClassReceiverLifetime(t *testing.T) {
 		return nil, fmt.Errorf("format generated test for %s: %w", pkg, err)
 	}
 	return src, nil
+}
+
+func receiverForValueResult(receivers []ReceiverBinding, name string) (ReceiverBinding, bool) {
+	for _, receiver := range receivers {
+		if receiver.TypeName == name {
+			return receiver, true
+		}
+	}
+	return ReceiverBinding{}, false
+}
+
+func emitValueResultVerifyHelper(b *bytes.Buffer, bind Binding, property PropertyBinding) {
+	fmt.Fprintf(b, "func swiftVerify%s%s(", bind.GoName, property.GoName)
+	for i, typ := range bind.Params {
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		fmt.Fprintf(b, "a%d %s", i, typ)
+	}
+	b.WriteString(") string {\n")
+	fmt.Fprintf(b, "\tv, err := lib.%s(", bind.GoName)
+	for i := range bind.Params {
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		fmt.Fprintf(b, "a%d", i)
+	}
+	b.WriteString(")\n\tif err != nil { panic(err) }\n")
+	fmt.Fprintf(b, "\tgot, err := v.%s()\n\tif err != nil { panic(err) }\n", property.GoName)
+	b.WriteString("\tif err := v.Close(); err != nil { panic(err) }\n")
+	b.WriteString("\treturn fmt.Sprint(got)\n}\n\n")
 }
 
 func receiverSwiftArgs(receiver ReceiverBinding, row int) string {

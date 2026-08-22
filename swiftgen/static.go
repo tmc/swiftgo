@@ -88,9 +88,6 @@ func (g *Generator) bindStaticGetter(d *swiftinterface.Decl) (Binding, string) {
 	case shapeDictionary, shapeSet:
 		return Binding{}, fmt.Sprintf("result type %s is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed", result)
 	case shapeStruct:
-		if !s.frozen && !g.measureResilientResult {
-			return Binding{}, fmt.Sprintf("result type %s is a resilient struct; its size is not part of its ABI", s.structName)
-		}
 	case shapeExistential, shapeOpaque:
 		// Both come back through x8 into storage whose size this call
 		// site does not lay out, and the static path has no wrapper to
@@ -125,15 +122,26 @@ func (g *Generator) bindStaticGetter(d *swiftinterface.Decl) (Binding, string) {
 		return Binding{}, why
 	}
 
+	var owned OwnedValue
+	if s.kind == shapeStruct && !s.frozen {
+		var ok bool
+		owned, ok = g.ownedValueFor(result)
+		if !ok {
+			return Binding{}, fmt.Sprintf("result type %s is resilient but its metadata accessor is unavailable", s.structName)
+		}
+	}
 	plan := swiftcall.Plan{
 		Symbol: sym,
 		Self:   swiftcall.SelfMetatype,
 		Result: planResultShape(s),
 	}
+	if owned.TypeName != "" {
+		plan.IndirectResult = true
+	}
 	if err := plan.Validate(); err != nil {
 		return Binding{}, "no executable call plan: " + err.Error()
 	}
-	return Binding{
+	binding := Binding{
 		GoName:        exportedName(nominal) + exportedName(d.Name),
 		SwiftName:     d.Name,
 		SwiftReceiver: nominalModule + "." + nominal,
@@ -143,7 +151,14 @@ func (g *Generator) bindStaticGetter(d *swiftinterface.Decl) (Binding, string) {
 		Metadata:      []MetadataBinding{meta},
 		SelfMetatype:  true,
 		Plan:          plan,
-	}, ""
+	}
+	if owned.TypeName != "" {
+		binding.Result = "*" + owned.GoName
+		binding.ValueResult = owned.TypeName
+		binding.ValueResultGo = owned.GoName
+		binding.OwnedValue = owned
+	}
+	return binding, ""
 }
 
 // staticGetterReceiver names the type the property is a static member of: its

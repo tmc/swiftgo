@@ -135,9 +135,8 @@ func TestF0StaticGetterAcrossAModuleBoundary(t *testing.T) {
 }
 
 // TestF0StaticGetterResultTypesAreTheOrdinaryOnes checks that the static path
-// did not acquire a type lowering of its own. A String comes back in the result
-// registers with the ordinary +1 contract; a hashed collection is refused with
-// the same words the top-level path refuses it with.
+// uses the ordinary result lowering. A String comes back in registers; a
+// resilient struct comes back through x8 into metadata-sized storage.
 func TestF0StaticGetterResultTypesAreTheOrdinaryOnes(t *testing.T) {
 	b, why := generateStatic(t, "mf", mfStatic, "text", nil)
 	if why != "" {
@@ -153,18 +152,20 @@ func TestF0StaticGetterResultTypesAreTheOrdinaryOnes(t *testing.T) {
 		t.Errorf("the plan reads %d result registers; a String is two", got)
 	}
 
-	// A result whose Go lowering is not measured is refused, and refused
-	// here rather than by the classifier: the declaration's shape is direct
-	// and it is the type that stops it. It is the control that says the
-	// static path did not acquire a result convention of its own.
 	const resilient = `public struct Host {
   public static var big: mf.Host {
     get
   }
 }
 `
-	_, why = generateStatic(t, "mf", resilient, "big", nil)
-	if !strings.Contains(why, `result type Host`) {
-		t.Errorf("a static getter returning an unlowered struct is refused %q, want a reason naming the result type", why)
+	b, why = generateStatic(t, "mf", resilient, "big", nil)
+	if why != "" {
+		t.Fatalf("Host.big is refused %q", why)
+	}
+	if !b.Plan.IndirectResult || b.Plan.Result.Kind != swiftcall.ResultNone {
+		t.Errorf("Host.big plan = indirect %t, result %v; want x8 and no result register", b.Plan.IndirectResult, b.Plan.Result.Kind)
+	}
+	if b.ValueResult != "Host" || b.OwnedValue.Metadata != "$s2mf4HostVMa" {
+		t.Errorf("Host.big owned result = %q, metadata %q", b.ValueResult, b.OwnedValue.Metadata)
 	}
 }
