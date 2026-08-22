@@ -133,3 +133,21 @@ It reached the already-recorded T10/T13/T16/T17/T21/T22/T23 failures and then
 aborted at the known intermittent `TestT29CompiledKeyPath` SIGSEGV after 48.839
 seconds. Because the process aborted, that run is not a complete red-set census
 and is not reported as one. This slice changes neither SwiftUI nor its probe.
+
+## Coverage boundary, 2026-08-22
+
+[PROVED] The five accepted Ciphersuite getters produce no row in the generated
+differential. Their names occur zero times in `cryptokit.gen_test.go`. This is
+the emitter's explicit value-result rule, not a missing regeneration:
+`emitVerify` skips a binding whose `ValueResult` has no receiver wrapper, since
+it has no lowered property through which both Go and Swift can render the
+opaque value. Ciphersuite has no such receiver property. By contrast, an
+integer result such as `SHA3_256Digest.byteCount` is emitted into the generated
+differential.
+
+The five getters are therefore covered by the hand-written
+`TestK6HPKECiphersuitesAgreeWithSwift`, which calls every generated API and
+compares its VWT-sized storage with a freshly compiled Swift program. The K6
+mutation tooth separately proves that routing one getter to a sibling symbol
+reddens that assertion. For this result shape, acceptance does not imply a
+generated-differential row; the K6 gate is the oracle.
