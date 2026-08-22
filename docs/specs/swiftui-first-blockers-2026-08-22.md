@@ -129,3 +129,26 @@ go test -count=1 -timeout 90m ./swiftgen
 Measured on macOS 26.6.1 arm64 with SDK 26.5, Swift 6.3.3, and Go 1.25.0.
 The generator minimum target was macOS 26.0. The measurement changed no
 admission rule and generated no package output.
+
+## Correction — 2026-08-22, top-ten classification
+
+[CORRECTED] The original top-ten split classified all 187 static-member
+metatype rows as a mechanism gap while saying in the same record that the
+static-method caller convention is unmeasured. That is not enough evidence to
+say the gap is closable. Those rows are **UNCLASSIFIED-PENDING-MEASUREMENT**.
+The corrected, conserving split is:
+
+```
+3,048 mechanism + 1,023 correctness + 187 unclassified = 4,258 top-ten rows
+```
+
+The counts and rankings above are unchanged. The
+`top_ten_classification` object in the sibling JSON artifact records the
+original classification and is superseded by this correction; its census
+counts remain valid.
+
+[QUALIFIED] The 276 actor-isolation rows remain in the mechanism subtotal only
+as a conditional capability: they become available yield if a future phase
+licenses and proves an executor-hop mechanism. Executor hopping is outside the
+current phase. Today the refusal remains mandatory for correctness and these
+276 rows are not available admission yield.
