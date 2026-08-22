@@ -82,29 +82,19 @@ func t10WindowForHost(host uintptr) uintptr {
 // owed, but a red set of five reads as five bugs unless it says otherwise.
 const t10Unimplemented = -2
 
-func t10AccessibilityPress(window uintptr) int {
-	return t10Unimplemented
-}
+// t10AXUntrusted is returned by the accessibility routes when this process has
+// not been granted accessibility access. The route exists and is built; the
+// host will not let it run. That is a different fact from an unbuilt route and
+// from a route that ran and found nothing, and it gets its own code so a test
+// can say which one happened.
+const t10AXUntrusted = -5
 
-func t10ApplicationAccessibilityPress() int {
-	return t10Unimplemented
-}
-
-func t10CGEventPress(window uintptr) int {
-	return t10Unimplemented
-}
-
-// t16CGEventAccess reports the public accessibility and input-monitoring state
-// as a bitmask, so it has no room for t10Unimplemented. It is a stub too: the
-// zero it returns is not a measurement, and its only caller prints it without
-// asserting on it.
-func t16CGEventAccess() int {
-	return 0
-}
-
-func t16CGEventRunLoop(window uintptr) int {
-	return t10Unimplemented
-}
+// t10AXNoWindow is returned when the process is trusted and the accessibility
+// tree exists, but the window is not in it. Measured on this host: the
+// application element's AXWindows and AXChildren both come back containing the
+// application element itself rather than any AXWindow. See
+// TestT10AccessibilityWindowNotPublished.
+const t10AXNoWindow = -6
 
 func t10NSEventPress(window uintptr) int {
 	if window == 0 || probeMsgSend(window, probeSel("isVisible")) == 0 {

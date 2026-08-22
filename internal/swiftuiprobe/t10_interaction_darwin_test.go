@@ -66,6 +66,17 @@ func TestT10ButtonInteraction(t *testing.T) {
 		if result == t10Unimplemented {
 			t10ReportUnimplemented(t, method)
 		}
+		if result == t10AXNoWindow {
+			t.Fatalf("UNAVAILABLE ON THIS HOST: the %s press route is built and this process is "+
+				"trusted for accessibility, but the accessibility server publishes no AXWindow for "+
+				"it -- AXWindows and AXChildren both come back holding the application element. "+
+				"See TestT10AccessibilityWindowNotPublished", method)
+		}
+		if result == t10AXUntrusted {
+			t.Fatalf("UNAVAILABLE ON THIS HOST: the %s press route is built, but this process "+
+				"is not trusted for accessibility (AXIsProcessTrusted is false); grant the test "+
+				"binary Accessibility access to run it", method)
+		}
 		if result == 0 {
 			t.Fatalf("Button %s path found no actionable accessibility element", method)
 		}
@@ -194,4 +205,38 @@ func t10HostWindow(t testT, rt *swiftruntime.Runtime, root *swiftruntime.Managed
 	}
 	root.Discard()
 	return t10WindowForHost(result.R1)
+}
+
+// TestT10AccessibilityWindowNotPublished records the limitation that stops the
+// accessibility press routes from running here.
+//
+// The routes are built and this process is trusted -- AXIsProcessTrusted is
+// true -- but the accessibility server publishes nothing of this process below
+// the menu bar. The application element's AXWindows holds one entry whose role
+// is AXApplication, not AXWindow, and AXChildren is the application element
+// itself plus the menu bar. Activating the application does not change it.
+//
+// This test asserts the limitation, so it goes RED when the limitation lifts.
+// That is deliberate: the day this host, or a bundled test binary, starts
+// publishing a real AXWindow is the day the two accessibility routes can be
+// finished, and this test failing is how we find out. Rewrite it then; do not
+// re-verify it.
+func TestT10AccessibilityWindowNotPublished(t *testing.T) {
+	onMain(t, func(t testT) {
+		if !t10AXTrusted() {
+			t.Skip("process is not trusted for accessibility; the limitation under test is a different one")
+		}
+		rt := openSwiftUI(t)
+		root, _ := directT10ButtonAnyView(t, rt, t10ButtonCallbackAddress())
+		window := t10HostWindow(t, rt, root)
+		defer t10WindowOrderOut(window)
+		app := t10AXApplicationElement()
+		if app == 0 {
+			t.Fatal("no application accessibility element")
+		}
+		if t10AXPublishesWindow(app) {
+			t.Fatal("the accessibility server now publishes an AXWindow for this process: " +
+				"the accessibility press routes are unblocked, finish them and rewrite this test")
+		}
+	})
 }

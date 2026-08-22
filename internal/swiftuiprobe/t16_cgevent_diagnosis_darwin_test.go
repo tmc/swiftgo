@@ -146,3 +146,29 @@ func TestT16CGEventPostDiagnosisMutation(t *testing.T) {
 		t.Fatalf("CGEvent control mutation timed out: %s", out)
 	}
 }
+
+// TestT16CGEventPostReaches is the positive control for the whole T16 family.
+//
+// Every other test here concludes that a WindowServer-posted click does not
+// dispatch to the Button. That conclusion is only worth anything if the post
+// happened. A process without post authorisation, a wrong event tap or a
+// CGEventCreate that quietly returns null would all produce the same silent
+// non-dispatch and the same green suite.
+//
+// Posting a mouse move and reading the cursor position back witnesses that the
+// WindowServer accepted the event. If this host cannot post at all, this test
+// says so directly instead of letting the family record a delivery finding it
+// did not measure.
+func TestT16CGEventPostReaches(t *testing.T) {
+	onMain(t, func(t testT) {
+		access := t16CGEventAccess()
+		if access&1 == 0 {
+			t.Fatalf("this host cannot post events: CGPreflightPostEventAccess is false (access=%d); "+
+				"the T16 no-dispatch findings are unmeasured until it is granted", access)
+		}
+		if !t16PostReaches() {
+			t.Fatal("posted mouse move did not reach the WindowServer: the T16 no-dispatch " +
+				"assertions cannot distinguish a click that was delivered and ignored from one never posted")
+		}
+	})
+}
