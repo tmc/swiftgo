@@ -278,3 +278,9 @@ go test ./...                  # all packages ok, including internal/census (gat
   `accessibility`; S6 consumes every remaining row and every example.
   `ViewFromPointer` and the `benchview`/`web-browser` examples stay
   unresolved until section 10 question 1 is settled.
+
+## Errata — 2026-08-22, generated-file names
+
+[CORRECTED] Generated-file citations above use names changed by `9da3690`.
+See `generated-file-rename-errata-2026-08-22.md` for the complete mapping and
+the status of each cited line range. The original record is preserved above.

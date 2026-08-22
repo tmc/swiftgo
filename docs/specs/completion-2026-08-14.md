@@ -223,3 +223,9 @@ runtime changes the 23-operation SwiftUI result. [INFERRED: plan falsifiers]
 
 The plan is complete only when the falsifiers are absent by evidence, not when
 the milestones have code with their names. [INFERRED]
+
+## Errata — 2026-08-22, generated-file names
+
+[CORRECTED] Generated-file citations above use names changed by `9da3690`.
+See `generated-file-rename-errata-2026-08-22.md` for the complete mapping and
+the status of each cited line range. The original record is preserved above.

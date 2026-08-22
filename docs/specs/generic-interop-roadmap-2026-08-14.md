@@ -321,3 +321,9 @@ if any production consumer loads a project-owned Swift artifact. [INFERRED]
 At the first falsifier, stop and publish the exact failed declaration,
 experiment, command, and output. Do not reduce a denominator, add a hidden
 bridge, or rename a partial cut “complete.” [INFERRED]
+
+## Errata — 2026-08-22, generated-file names
+
+[CORRECTED] Generated-file citations above use names changed by `9da3690`.
+See `generated-file-rename-errata-2026-08-22.md` for the complete mapping and
+the status of each cited line range. The original record is preserved above.

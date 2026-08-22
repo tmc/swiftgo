@@ -215,3 +215,9 @@ an escaping panic is a dead process rather than a failed test.
 `[PROVED]` `go test -count=1 ./...` green. `[PROVED]` the four new/changed
 teeth run green under `-tags swiftgenmutation`; the full tagged suite has not
 been re-run end to end in this slice.
+
+## Errata — 2026-08-22, generated-file names
+
+[CORRECTED] Generated-file citations above use names changed by `9da3690`.
+See `generated-file-rename-errata-2026-08-22.md` for the complete mapping and
+the status of each cited line range. The original record is preserved above.

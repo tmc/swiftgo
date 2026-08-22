@@ -101,3 +101,9 @@ go test -count=1 -tags=swiftgenmutation -run '^TestS1GeneratedCallPlanTeeth$' -v
 
 The focused generation and lookup gates, the named-root/leaf oracles, and all
 three mutation teeth pass on DEV. [PROVED: observed command output]
+
+## Errata — 2026-08-22, generated-file names
+
+[CORRECTED] Generated-file citations above use names changed by `9da3690`.
+See `generated-file-rename-errata-2026-08-22.md` for the complete mapping and
+the status of each cited line range. The original record is preserved above.

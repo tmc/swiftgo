@@ -442,3 +442,9 @@ It is stated here because a reader of the table will see the duplicate.
 
 **The `swift_retain` in the M1 tooth leaks.** It is a mutant and it is expected
 to be wrong; it is named here so nobody reads it as a pattern.
+
+## Errata — 2026-08-22, generated-file names
+
+[CORRECTED] Generated-file citations above use names changed by `9da3690`.
+See `generated-file-rename-errata-2026-08-22.md` for the complete mapping and
+the status of each cited line range. The original record is preserved above.
