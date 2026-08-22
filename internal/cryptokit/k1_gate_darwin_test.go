@@ -405,13 +405,13 @@ func TestK1GeneratedFilesMatchTheirManifest(t *testing.T) {
 // widening nobody could point at afterwards.
 const (
 	k1Declarations    = 522
-	k1Accepted        = 54
+	k1Accepted        = 59
 	k1InterfaceSHA256 = "aa317d8eec67bcc2963b89c28e2af4fc8682904be8c86e91c143075bd5ecb447"
 )
 
 // k1TopRefusals is the frozen head of the refusal-reason histogram: every
-// reason that accounts for five or more of the 480 refusals, with its exact
-// count. Together they are 397 of the 480.
+// reason that accounts for five or more of the 463 refusals, with its exact
+// count. Together they are 395 of the 463.
 //
 // It is here so the project's numbers say not only how much of CryptoKit is
 // refused but WHY, in the generator's own words. A change to any one of these
@@ -465,16 +465,23 @@ const (
 // Three identities also re-qualify under nested-nominal parsing —
 // CryptoKit.EncapsulationResult.* is now CryptoKit.KEM.EncapsulationResult.*,
 // which is a correction: the old spelling had dropped the KEM parent.
+//
+// K6 makes the same nested-nominal resolution independent of source order.
+// CryptoKit declares HPKE.Ciphersuite in an extension before declaring HPKE;
+// selecting that one value chain admits its five canonical static getters.
+// Accepted moves from 54 to 59 with zero losses and zero symbol changes among
+// the prior fifty-four. Four Ciphersuite members and its nominal also move to
+// their actual downstream refusal, accounting for every histogram movement.
 var k1TopRefusals = map[string]int{
-	"not a function; only functions are bound":                                                           212,
+	"not a function; only functions are bound":                                                           208,
 	"generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired": 24,
-	"unsupported-shape: member of extension CryptoKit.HPKE; nested extension":                            16,
+	"unsupported-shape: member of extension CryptoKit.HPKE; nested extension":                            11,
 	"generic receiver parent":                                              15,
 	"generic: generic signature":                                           15,
 	"property accessor is unresolved or unsupported":                       13,
-	"unsupported property type":                                            38,
-	"member of extension HPKE; no receiver wrapper is built for that type": 6,
-	"receiver parent is not a resilient struct":                            25,
+	"unsupported property type":                                            41,
+	"member of extension HPKE; no receiver wrapper is built for that type": 5,
+	"receiver parent is not a resilient struct":                            26,
 	"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol":     7,
 	"generic-runtime: conformance requirement D : CryptoKit.Digest; no witness table is acquired":                      7,
 	"unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured": 8,
@@ -485,7 +492,7 @@ var k1TopRefusals = map[string]int{
 
 // k1AcceptedIdentities is the exact identity list the generator bound, in the order
 // conformance.json records it. Naming them rather than counting them is what
-// turns "54 accepted" into a statement about which fifty-four.
+// turns "59 accepted" into a statement about which fifty-nine.
 var k1AcceptedIdentities = []string{
 	"CryptoKit.SHA3_256.blockByteCount.getter",
 	"CryptoKit.SHA3_256.byteCount.getter",
@@ -502,6 +509,11 @@ var k1AcceptedIdentities = []string{
 	"CryptoKit.SHA3_512.init()",
 	"CryptoKit.SHA3_512.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
 	"CryptoKit.SHA3_512.finalize->CryptoKit.SHA3_512.Digest",
+	"CryptoKit.HPKE.Ciphersuite.P256_SHA256_AES_GCM_256.getter",
+	"CryptoKit.HPKE.Ciphersuite.P384_SHA384_AES_GCM_256.getter",
+	"CryptoKit.HPKE.Ciphersuite.P521_SHA512_AES_GCM_256.getter",
+	"CryptoKit.HPKE.Ciphersuite.Curve25519_SHA256_ChachaPoly.getter",
+	"CryptoKit.HPKE.Ciphersuite.XWingMLKEM768X25519_SHA256_AES_GCM_256.getter",
 	"CryptoKit.SHA256.blockByteCount.getter",
 	"CryptoKit.SHA256.byteCount.getter",
 	// K2, the value chain: constructed, mutated in place, answering a

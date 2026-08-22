@@ -39,99 +39,106 @@ import (
 //
 // A Handle is not safe for concurrent use.
 type Handle struct {
-	image                                  *swiftcall.Image
-	runtime                                *swiftruntime.Runtime
-	gen                                    uint64
-	symMetadataCryptoKitSHA3_256           uintptr
-	symMetadataCryptoKitSHA3_384           uintptr
-	symMetadataCryptoKitSHA3_512           uintptr
-	symMetadataCryptoKitSHA256             uintptr
-	symMetadataCryptoKitSHA384             uintptr
-	symMetadataCryptoKitSHA512             uintptr
-	symMetadataCryptoKitSymmetricKeySize   uintptr
-	symMetadataCryptoKitInsecureSHA1       uintptr
-	symMetadataCryptoKitInsecureMD5        uintptr
-	symMetadataCryptoKitSHA256Digest       uintptr
-	symMetadataCryptoKitSHA384Digest       uintptr
-	symMetadataCryptoKitSHA512Digest       uintptr
-	symMetadataCryptoKitInsecureSHA1Digest uintptr
-	symMetadataCryptoKitInsecureMD5Digest  uintptr
-	symMetadataCryptoKitSHA3_256Digest     uintptr
-	symMetadataCryptoKitSHA3_384Digest     uintptr
-	symMetadataCryptoKitSHA3_512Digest     uintptr
-	symMetadataCryptoKitSecureEnclave      uintptr
-	symOwnedMetadataInsecureMD5Digest      uintptr
-	symOwnedMetadataInsecureSHA1Digest     uintptr
-	symOwnedMetadataSHA256Digest           uintptr
-	symOwnedMetadataSHA384Digest           uintptr
-	symOwnedMetadataSHA3_256Digest         uintptr
-	symOwnedMetadataSHA3_384Digest         uintptr
-	symOwnedMetadataSHA3_512Digest         uintptr
-	symOwnedMetadataSHA512Digest           uintptr
-	symOwnedMetadataSymmetricKeySize       uintptr
-	symSHA3_256BlockByteCount              uintptr
-	symSHA3_256ByteCount                   uintptr
-	symSHA3_384BlockByteCount              uintptr
-	symSHA3_384ByteCount                   uintptr
-	symSHA3_512BlockByteCount              uintptr
-	symSHA3_512ByteCount                   uintptr
-	symSHA256BlockByteCount                uintptr
-	symSHA256ByteCount                     uintptr
-	symSHA384BlockByteCount                uintptr
-	symSHA384ByteCount                     uintptr
-	symSHA512BlockByteCount                uintptr
-	symSHA512ByteCount                     uintptr
-	symSymmetricKeySizeBits128             uintptr
-	symSymmetricKeySizeBits192             uintptr
-	symSymmetricKeySizeBits256             uintptr
-	symInsecureSHA1BlockByteCount          uintptr
-	symInsecureSHA1ByteCount               uintptr
-	symInsecureMD5BlockByteCount           uintptr
-	symInsecureMD5ByteCount                uintptr
-	symSHA256DigestByteCount               uintptr
-	symSHA384DigestByteCount               uintptr
-	symSHA512DigestByteCount               uintptr
-	symInsecureSHA1DigestByteCount         uintptr
-	symInsecureMD5DigestByteCount          uintptr
-	symSHA3_256DigestByteCount             uintptr
-	symSHA3_384DigestByteCount             uintptr
-	symSHA3_512DigestByteCount             uintptr
-	symSecureEnclaveIsAvailable            uintptr
-	symInsecureMD5Metadata                 uintptr
-	symInsecureMD5Init                     uintptr
-	symInsecureMD5Finalize                 uintptr
-	symInsecureMD5Update                   uintptr
-	symInsecureSHA1Metadata                uintptr
-	symInsecureSHA1Init                    uintptr
-	symInsecureSHA1Finalize                uintptr
-	symInsecureSHA1Update                  uintptr
-	symSHA256Metadata                      uintptr
-	symSHA256Init                          uintptr
-	symSHA256Finalize                      uintptr
-	symSHA256Update                        uintptr
-	symSHA384Metadata                      uintptr
-	symSHA384Init                          uintptr
-	symSHA384Finalize                      uintptr
-	symSHA384Update                        uintptr
-	symSHA3_256Metadata                    uintptr
-	symSHA3_256Init                        uintptr
-	symSHA3_256Finalize                    uintptr
-	symSHA3_256Update                      uintptr
-	symSHA3_384Metadata                    uintptr
-	symSHA3_384Init                        uintptr
-	symSHA3_384Finalize                    uintptr
-	symSHA3_384Update                      uintptr
-	symSHA3_512Metadata                    uintptr
-	symSHA3_512Init                        uintptr
-	symSHA3_512Finalize                    uintptr
-	symSHA3_512Update                      uintptr
-	symSHA512Metadata                      uintptr
-	symSHA512Init                          uintptr
-	symSHA512Finalize                      uintptr
-	symSHA512Update                        uintptr
-	symSymmetricKeySizeMetadata            uintptr
-	symSymmetricKeySizeInit                uintptr
-	symSymmetricKeySizeBitCountGetter      uintptr
+	image                                                    *swiftcall.Image
+	runtime                                                  *swiftruntime.Runtime
+	gen                                                      uint64
+	symMetadataCryptoKitSHA3_256                             uintptr
+	symMetadataCryptoKitSHA3_384                             uintptr
+	symMetadataCryptoKitSHA3_512                             uintptr
+	symMetadataCryptoKitHPKECiphersuite                      uintptr
+	symMetadataCryptoKitSHA256                               uintptr
+	symMetadataCryptoKitSHA384                               uintptr
+	symMetadataCryptoKitSHA512                               uintptr
+	symMetadataCryptoKitSymmetricKeySize                     uintptr
+	symMetadataCryptoKitInsecureSHA1                         uintptr
+	symMetadataCryptoKitInsecureMD5                          uintptr
+	symMetadataCryptoKitSHA256Digest                         uintptr
+	symMetadataCryptoKitSHA384Digest                         uintptr
+	symMetadataCryptoKitSHA512Digest                         uintptr
+	symMetadataCryptoKitInsecureSHA1Digest                   uintptr
+	symMetadataCryptoKitInsecureMD5Digest                    uintptr
+	symMetadataCryptoKitSHA3_256Digest                       uintptr
+	symMetadataCryptoKitSHA3_384Digest                       uintptr
+	symMetadataCryptoKitSHA3_512Digest                       uintptr
+	symMetadataCryptoKitSecureEnclave                        uintptr
+	symOwnedMetadataHPKECiphersuite                          uintptr
+	symOwnedMetadataInsecureMD5Digest                        uintptr
+	symOwnedMetadataInsecureSHA1Digest                       uintptr
+	symOwnedMetadataSHA256Digest                             uintptr
+	symOwnedMetadataSHA384Digest                             uintptr
+	symOwnedMetadataSHA3_256Digest                           uintptr
+	symOwnedMetadataSHA3_384Digest                           uintptr
+	symOwnedMetadataSHA3_512Digest                           uintptr
+	symOwnedMetadataSHA512Digest                             uintptr
+	symOwnedMetadataSymmetricKeySize                         uintptr
+	symSHA3_256BlockByteCount                                uintptr
+	symSHA3_256ByteCount                                     uintptr
+	symSHA3_384BlockByteCount                                uintptr
+	symSHA3_384ByteCount                                     uintptr
+	symSHA3_512BlockByteCount                                uintptr
+	symSHA3_512ByteCount                                     uintptr
+	symHPKECiphersuiteP256_SHA256_AES_GCM_256                uintptr
+	symHPKECiphersuiteP384_SHA384_AES_GCM_256                uintptr
+	symHPKECiphersuiteP521_SHA512_AES_GCM_256                uintptr
+	symHPKECiphersuiteCurve25519_SHA256_ChachaPoly           uintptr
+	symHPKECiphersuiteXWingMLKEM768X25519_SHA256_AES_GCM_256 uintptr
+	symSHA256BlockByteCount                                  uintptr
+	symSHA256ByteCount                                       uintptr
+	symSHA384BlockByteCount                                  uintptr
+	symSHA384ByteCount                                       uintptr
+	symSHA512BlockByteCount                                  uintptr
+	symSHA512ByteCount                                       uintptr
+	symSymmetricKeySizeBits128                               uintptr
+	symSymmetricKeySizeBits192                               uintptr
+	symSymmetricKeySizeBits256                               uintptr
+	symInsecureSHA1BlockByteCount                            uintptr
+	symInsecureSHA1ByteCount                                 uintptr
+	symInsecureMD5BlockByteCount                             uintptr
+	symInsecureMD5ByteCount                                  uintptr
+	symSHA256DigestByteCount                                 uintptr
+	symSHA384DigestByteCount                                 uintptr
+	symSHA512DigestByteCount                                 uintptr
+	symInsecureSHA1DigestByteCount                           uintptr
+	symInsecureMD5DigestByteCount                            uintptr
+	symSHA3_256DigestByteCount                               uintptr
+	symSHA3_384DigestByteCount                               uintptr
+	symSHA3_512DigestByteCount                               uintptr
+	symSecureEnclaveIsAvailable                              uintptr
+	symInsecureMD5Metadata                                   uintptr
+	symInsecureMD5Init                                       uintptr
+	symInsecureMD5Finalize                                   uintptr
+	symInsecureMD5Update                                     uintptr
+	symInsecureSHA1Metadata                                  uintptr
+	symInsecureSHA1Init                                      uintptr
+	symInsecureSHA1Finalize                                  uintptr
+	symInsecureSHA1Update                                    uintptr
+	symSHA256Metadata                                        uintptr
+	symSHA256Init                                            uintptr
+	symSHA256Finalize                                        uintptr
+	symSHA256Update                                          uintptr
+	symSHA384Metadata                                        uintptr
+	symSHA384Init                                            uintptr
+	symSHA384Finalize                                        uintptr
+	symSHA384Update                                          uintptr
+	symSHA3_256Metadata                                      uintptr
+	symSHA3_256Init                                          uintptr
+	symSHA3_256Finalize                                      uintptr
+	symSHA3_256Update                                        uintptr
+	symSHA3_384Metadata                                      uintptr
+	symSHA3_384Init                                          uintptr
+	symSHA3_384Finalize                                      uintptr
+	symSHA3_384Update                                        uintptr
+	symSHA3_512Metadata                                      uintptr
+	symSHA3_512Init                                          uintptr
+	symSHA3_512Finalize                                      uintptr
+	symSHA3_512Update                                        uintptr
+	symSHA512Metadata                                        uintptr
+	symSHA512Init                                            uintptr
+	symSHA512Finalize                                        uintptr
+	symSHA512Update                                          uintptr
+	symSymmetricKeySizeMetadata                              uintptr
+	symSymmetricKeySizeInit                                  uintptr
+	symSymmetricKeySizeBitCountGetter                        uintptr
 }
 
 // handleGen hands out one generation per open. A generation is never
@@ -173,6 +180,7 @@ func Open(path string) (*Handle, error) {
 		{"$s9CryptoKit8SHA3_256VMa", &lib.symMetadataCryptoKitSHA3_256},
 		{"$s9CryptoKit8SHA3_384VMa", &lib.symMetadataCryptoKitSHA3_384},
 		{"$s9CryptoKit8SHA3_512VMa", &lib.symMetadataCryptoKitSHA3_512},
+		{"$s9CryptoKit4HPKEO11CiphersuiteVMa", &lib.symMetadataCryptoKitHPKECiphersuite},
 		{"$s9CryptoKit6SHA256VMa", &lib.symMetadataCryptoKitSHA256},
 		{"$s9CryptoKit6SHA384VMa", &lib.symMetadataCryptoKitSHA384},
 		{"$s9CryptoKit6SHA512VMa", &lib.symMetadataCryptoKitSHA512},
@@ -188,6 +196,7 @@ func Open(path string) (*Handle, error) {
 		{"$s9CryptoKit14SHA3_384DigestVMa", &lib.symMetadataCryptoKitSHA3_384Digest},
 		{"$s9CryptoKit14SHA3_512DigestVMa", &lib.symMetadataCryptoKitSHA3_512Digest},
 		{"$s9CryptoKit13SecureEnclaveOMa", &lib.symMetadataCryptoKitSecureEnclave},
+		{"$s9CryptoKit4HPKEO11CiphersuiteVMa", &lib.symOwnedMetadataHPKECiphersuite},
 		{"$s9CryptoKit8InsecureO9MD5DigestVMa", &lib.symOwnedMetadataInsecureMD5Digest},
 		{"$s9CryptoKit8InsecureO10SHA1DigestVMa", &lib.symOwnedMetadataInsecureSHA1Digest},
 		{"$s9CryptoKit12SHA256DigestVMa", &lib.symOwnedMetadataSHA256Digest},
@@ -203,6 +212,11 @@ func Open(path string) (*Handle, error) {
 		{"$s9CryptoKit8SHA3_384V9byteCountSivgZ", &lib.symSHA3_384ByteCount},
 		{"$s9CryptoKit8SHA3_512V14blockByteCountSivgZ", &lib.symSHA3_512BlockByteCount},
 		{"$s9CryptoKit8SHA3_512V9byteCountSivgZ", &lib.symSHA3_512ByteCount},
+		{"$s9CryptoKit4HPKEO11CiphersuiteV23P256_SHA256_AES_GCM_256AEvgZ", &lib.symHPKECiphersuiteP256_SHA256_AES_GCM_256},
+		{"$s9CryptoKit4HPKEO11CiphersuiteV23P384_SHA384_AES_GCM_256AEvgZ", &lib.symHPKECiphersuiteP384_SHA384_AES_GCM_256},
+		{"$s9CryptoKit4HPKEO11CiphersuiteV23P521_SHA512_AES_GCM_256AEvgZ", &lib.symHPKECiphersuiteP521_SHA512_AES_GCM_256},
+		{"$s9CryptoKit4HPKEO11CiphersuiteV28Curve25519_SHA256_ChachaPolyAEvgZ", &lib.symHPKECiphersuiteCurve25519_SHA256_ChachaPoly},
+		{"$s9CryptoKit4HPKEO11CiphersuiteV38XWingMLKEM768X25519_SHA256_AES_GCM_256AEvgZ", &lib.symHPKECiphersuiteXWingMLKEM768X25519_SHA256_AES_GCM_256},
 		{"$s9CryptoKit6SHA256V14blockByteCountSivgZ", &lib.symSHA256BlockByteCount},
 		{"$s9CryptoKit6SHA256V9byteCountSivgZ", &lib.symSHA256ByteCount},
 		{"$s9CryptoKit6SHA384V14blockByteCountSivgZ", &lib.symSHA384BlockByteCount},
@@ -316,6 +330,11 @@ var planMetadataCryptoKitSHA3_512 = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planMetadataCryptoKitHPKECiphersuite = swiftcall.Plan{
+	Symbol: "$s9CryptoKit4HPKEO11CiphersuiteVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
 var planMetadataCryptoKitSHA256 = swiftcall.Plan{
 	Symbol: "$s9CryptoKit6SHA256VMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
@@ -388,6 +407,11 @@ var planMetadataCryptoKitSHA3_512Digest = swiftcall.Plan{
 
 var planMetadataCryptoKitSecureEnclave = swiftcall.Plan{
 	Symbol: "$s9CryptoKit13SecureEnclaveOMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planOwnedMetadataHPKECiphersuite = swiftcall.Plan{
+	Symbol: "$s9CryptoKit4HPKEO11CiphersuiteVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
@@ -470,6 +494,41 @@ var planSHA3_512ByteCount = swiftcall.Plan{
 	Symbol: "$s9CryptoKit8SHA3_512V9byteCountSivgZ",
 	Self:   swiftcall.SelfMetatype,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planHPKECiphersuiteP256_SHA256_AES_GCM_256 = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit4HPKEO11CiphersuiteV23P256_SHA256_AES_GCM_256AEvgZ",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planHPKECiphersuiteP384_SHA384_AES_GCM_256 = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit4HPKEO11CiphersuiteV23P384_SHA384_AES_GCM_256AEvgZ",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planHPKECiphersuiteP521_SHA512_AES_GCM_256 = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit4HPKEO11CiphersuiteV23P521_SHA512_AES_GCM_256AEvgZ",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planHPKECiphersuiteCurve25519_SHA256_ChachaPoly = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit4HPKEO11CiphersuiteV28Curve25519_SHA256_ChachaPolyAEvgZ",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planHPKECiphersuiteXWingMLKEM768X25519_SHA256_AES_GCM_256 = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit4HPKEO11CiphersuiteV38XWingMLKEM768X25519_SHA256_AES_GCM_256AEvgZ",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
 var planSHA256BlockByteCount = swiftcall.Plan{
@@ -858,6 +917,85 @@ var planSymmetricKeySizeBitCountGetter = swiftcall.Plan{
 	Symbol: "$s9CryptoKit16SymmetricKeySizeV8bitCountSivg",
 	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+// HPKECiphersuite owns one CryptoKit.HPKE.Ciphersuite a call answered. Its storage is sized and
+// aligned from the type's own value witness table at run time, and
+// [HPKECiphersuite.Close] destroys it through the same table.
+//
+// The type declares no initializer this package can call, so there is no
+// constructor for it: a value of this type exists only because a call
+// produced one.
+type HPKECiphersuite struct {
+	lib   *Handle
+	gen   uint64
+	value *swiftruntime.ManagedValue
+}
+
+func (v *HPKECiphersuite) check(lib *Handle) error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return fmt.Errorf("cryptokit: HPKECiphersuite: %w", swiftcall.ErrClosed)
+	}
+	if lib != nil && v.lib != lib {
+		return fmt.Errorf("cryptokit: HPKECiphersuite: %w", swiftcall.ErrForeignHandle)
+	}
+	if v.lib.gen == 0 || v.gen != v.lib.gen {
+		return fmt.Errorf("cryptokit: HPKECiphersuite: %w", swiftcall.ErrClosed)
+	}
+	return nil
+}
+
+// Size reports the byte count the type's value witness table declares for
+// this value on this host, read at run time and never a constant.
+func (v *HPKECiphersuite) Size() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	return int(v.value.Type().Layout().Size), nil
+}
+
+// StorageBytes copies this value's own storage — the Size bytes at its
+// address — and returns the copy.
+//
+// IT IS NOT A LAYOUT GUARANTEE. HPKE.Ciphersuite is a resilient type in a module built
+// with library evolution, so the interface promises nothing about what is
+// at which offset inside those bytes, and a later build of the framework
+// may put something else there. What this method promises is exactly two
+// things: the byte count is the one the value witness table reports on
+// this host at this moment, and copying the storage is sound, which is
+// why it is refused for a non-trivial type — a value holding a reference
+// cannot be copied by reading its bytes.
+//
+// A caller that needs the value's MEANING must check these bytes against
+// something outside this package. The K2 gate does: it checks them
+// against a published NIST vector and against a Swift program run on the
+// same host.
+func (v *HPKECiphersuite) StorageBytes() ([]byte, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	layout := v.value.Type().Layout()
+	if !layout.Trivial {
+		return nil, fmt.Errorf("cryptokit: HPKECiphersuite: StorageBytes is refused for a non-trivial type: its storage holds a reference, not bytes")
+	}
+	if layout.Size == 0 {
+		return nil, fmt.Errorf("cryptokit: HPKECiphersuite: the value witness table reports size 0")
+	}
+	out := make([]byte, layout.Size)
+	copy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))
+	runtime.KeepAlive(v)
+	return out, nil
+}
+
+// Close ends this value's life, exactly once, through the type's own
+// destroy witness. A value that holds nothing reports nothing.
+func (v *HPKECiphersuite) Close() error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return nil
+	}
+	err := v.value.Destroy()
+	v.value = nil
+	return err
 }
 
 // InsecureMD5Digest owns one CryptoKit.Insecure.MD5Digest a call answered. Its storage is sized and
@@ -1634,6 +1772,196 @@ func (lib *Handle) SHA3_512ByteCount() (int, error) {
 		panic(fmt.Sprintf("cryptokit: SHA3_512ByteCount: %v", err))
 	}
 	return int(result.R1), nil
+}
+
+// HPKECiphersuiteP256_SHA256_AES_GCM_256 reads the static property CryptoKit.HPKE.Ciphersuite.P256_SHA256_AES_GCM_256.
+//
+// A static member takes no receiver value. Its self register carries
+// the type's metadata, which the accessor called just above produces,
+// and the metadata is placed whether or not the callee reads it.
+//
+// Symbol: $s9CryptoKit4HPKEO11CiphersuiteV23P256_SHA256_AES_GCM_256AEvgZ
+func (lib *Handle) HPKECiphersuiteP256_SHA256_AES_GCM_256() (*HPKECiphersuite, error) {
+	if err := lib.check(); err != nil {
+		var zero *HPKECiphersuite
+		return zero, err
+	}
+	m0, err := planMetadataCryptoKitHPKECiphersuite.Execute(lib.symMetadataCryptoKitHPKECiphersuite, 0, 0, nil)
+	if err != nil {
+		panic(fmt.Sprintf("cryptokit: HPKECiphersuiteP256_SHA256_AES_GCM_256: metadata for CryptoKit.HPKE.Ciphersuite: %v", err))
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	meta, err := planOwnedMetadataHPKECiphersuite.Execute(lib.symOwnedMetadataHPKECiphersuite, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planHPKECiphersuiteP256_SHA256_AES_GCM_256.Execute(lib.symHPKECiphersuiteP256_SHA256_AES_GCM_256, m0.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &HPKECiphersuite{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// HPKECiphersuiteP384_SHA384_AES_GCM_256 reads the static property CryptoKit.HPKE.Ciphersuite.P384_SHA384_AES_GCM_256.
+//
+// A static member takes no receiver value. Its self register carries
+// the type's metadata, which the accessor called just above produces,
+// and the metadata is placed whether or not the callee reads it.
+//
+// Symbol: $s9CryptoKit4HPKEO11CiphersuiteV23P384_SHA384_AES_GCM_256AEvgZ
+func (lib *Handle) HPKECiphersuiteP384_SHA384_AES_GCM_256() (*HPKECiphersuite, error) {
+	if err := lib.check(); err != nil {
+		var zero *HPKECiphersuite
+		return zero, err
+	}
+	m0, err := planMetadataCryptoKitHPKECiphersuite.Execute(lib.symMetadataCryptoKitHPKECiphersuite, 0, 0, nil)
+	if err != nil {
+		panic(fmt.Sprintf("cryptokit: HPKECiphersuiteP384_SHA384_AES_GCM_256: metadata for CryptoKit.HPKE.Ciphersuite: %v", err))
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	meta, err := planOwnedMetadataHPKECiphersuite.Execute(lib.symOwnedMetadataHPKECiphersuite, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planHPKECiphersuiteP384_SHA384_AES_GCM_256.Execute(lib.symHPKECiphersuiteP384_SHA384_AES_GCM_256, m0.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &HPKECiphersuite{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// HPKECiphersuiteP521_SHA512_AES_GCM_256 reads the static property CryptoKit.HPKE.Ciphersuite.P521_SHA512_AES_GCM_256.
+//
+// A static member takes no receiver value. Its self register carries
+// the type's metadata, which the accessor called just above produces,
+// and the metadata is placed whether or not the callee reads it.
+//
+// Symbol: $s9CryptoKit4HPKEO11CiphersuiteV23P521_SHA512_AES_GCM_256AEvgZ
+func (lib *Handle) HPKECiphersuiteP521_SHA512_AES_GCM_256() (*HPKECiphersuite, error) {
+	if err := lib.check(); err != nil {
+		var zero *HPKECiphersuite
+		return zero, err
+	}
+	m0, err := planMetadataCryptoKitHPKECiphersuite.Execute(lib.symMetadataCryptoKitHPKECiphersuite, 0, 0, nil)
+	if err != nil {
+		panic(fmt.Sprintf("cryptokit: HPKECiphersuiteP521_SHA512_AES_GCM_256: metadata for CryptoKit.HPKE.Ciphersuite: %v", err))
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	meta, err := planOwnedMetadataHPKECiphersuite.Execute(lib.symOwnedMetadataHPKECiphersuite, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planHPKECiphersuiteP521_SHA512_AES_GCM_256.Execute(lib.symHPKECiphersuiteP521_SHA512_AES_GCM_256, m0.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &HPKECiphersuite{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// HPKECiphersuiteCurve25519_SHA256_ChachaPoly reads the static property CryptoKit.HPKE.Ciphersuite.Curve25519_SHA256_ChachaPoly.
+//
+// A static member takes no receiver value. Its self register carries
+// the type's metadata, which the accessor called just above produces,
+// and the metadata is placed whether or not the callee reads it.
+//
+// Symbol: $s9CryptoKit4HPKEO11CiphersuiteV28Curve25519_SHA256_ChachaPolyAEvgZ
+func (lib *Handle) HPKECiphersuiteCurve25519_SHA256_ChachaPoly() (*HPKECiphersuite, error) {
+	if err := lib.check(); err != nil {
+		var zero *HPKECiphersuite
+		return zero, err
+	}
+	m0, err := planMetadataCryptoKitHPKECiphersuite.Execute(lib.symMetadataCryptoKitHPKECiphersuite, 0, 0, nil)
+	if err != nil {
+		panic(fmt.Sprintf("cryptokit: HPKECiphersuiteCurve25519_SHA256_ChachaPoly: metadata for CryptoKit.HPKE.Ciphersuite: %v", err))
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	meta, err := planOwnedMetadataHPKECiphersuite.Execute(lib.symOwnedMetadataHPKECiphersuite, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planHPKECiphersuiteCurve25519_SHA256_ChachaPoly.Execute(lib.symHPKECiphersuiteCurve25519_SHA256_ChachaPoly, m0.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &HPKECiphersuite{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// HPKECiphersuiteXWingMLKEM768X25519_SHA256_AES_GCM_256 reads the static property CryptoKit.HPKE.Ciphersuite.XWingMLKEM768X25519_SHA256_AES_GCM_256.
+//
+// A static member takes no receiver value. Its self register carries
+// the type's metadata, which the accessor called just above produces,
+// and the metadata is placed whether or not the callee reads it.
+//
+// Symbol: $s9CryptoKit4HPKEO11CiphersuiteV38XWingMLKEM768X25519_SHA256_AES_GCM_256AEvgZ
+func (lib *Handle) HPKECiphersuiteXWingMLKEM768X25519_SHA256_AES_GCM_256() (*HPKECiphersuite, error) {
+	if err := lib.check(); err != nil {
+		var zero *HPKECiphersuite
+		return zero, err
+	}
+	m0, err := planMetadataCryptoKitHPKECiphersuite.Execute(lib.symMetadataCryptoKitHPKECiphersuite, 0, 0, nil)
+	if err != nil {
+		panic(fmt.Sprintf("cryptokit: HPKECiphersuiteXWingMLKEM768X25519_SHA256_AES_GCM_256: metadata for CryptoKit.HPKE.Ciphersuite: %v", err))
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	meta, err := planOwnedMetadataHPKECiphersuite.Execute(lib.symOwnedMetadataHPKECiphersuite, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planHPKECiphersuiteXWingMLKEM768X25519_SHA256_AES_GCM_256.Execute(lib.symHPKECiphersuiteXWingMLKEM768X25519_SHA256_AES_GCM_256, m0.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &HPKECiphersuite{lib: lib, gen: lib.gen, value: value}, nil
 }
 
 // SHA256BlockByteCount reads the static property CryptoKit.SHA256.blockByteCount.
@@ -3286,7 +3614,7 @@ func (v *SymmetricKeySize) Close() error {
 //	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): not a function; only functions are bound
+//	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): not a function; only functions are bound
 //	(unnamed init): not a function; only functions are bound
 //	(unnamed init): not a function; only functions are bound
@@ -3346,12 +3674,11 @@ func (v *SymmetricKeySize) Close() error {
 //	AEAD: member of extension HPKE; no receiver wrapper is built for that type
 //	AES: not a function; only functions are bound
 //	ChaChaPoly: not a function; only functions are bound
-//	Ciphersuite: member of extension HPKE; no receiver wrapper is built for that type
+//	Ciphersuite: receiver parent is not a resilient struct
 //	CorecryptoCurveType: not a function; only functions are bound
 //	CryptoKitASN1Error: not a function; only functions are bound
 //	CryptoKitError: not a function; only functions are bound
 //	Curve25519: not a function; only functions are bound
-//	Curve25519_SHA256_ChachaPoly: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
 //	DHKEM: member of extension HPKE; no receiver wrapper is built for that type
 //	ECDSASignature: not a function; only functions are bound
 //	ECDSASignature: not a function; only functions are bound
@@ -3388,11 +3715,8 @@ func (v *SymmetricKeySize) Close() error {
 //	Nonce: receiver parent is not a resilient struct
 //	P256: member of extension SecureEnclave; no receiver wrapper is built for that type
 //	P256: not a function; only functions are bound
-//	P256_SHA256_AES_GCM_256: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
 //	P384: not a function; only functions are bound
-//	P384_SHA384_AES_GCM_256: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
 //	P521: not a function; only functions are bound
-//	P521_SHA512_AES_GCM_256: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
 //	PrivateKey: not a function; only functions are bound
 //	PrivateKey: not a function; only functions are bound
 //	PrivateKey: not a function; only functions are bound
@@ -3453,8 +3777,7 @@ func (v *SymmetricKeySize) Close() error {
 //	SymmetricKey: not a function; only functions are bound
 //	SymmetricKeySize: not a function; only functions are bound
 //	XWingMLKEM768X25519: not a function; only functions are bound
-//	XWingMLKEM768X25519_SHA256_AES_GCM_256: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
-//	aead: not a function; only functions are bound
+//	aead: unsupported property type
 //	aesGCMOverhead: not a function; only functions are bound
 //	allCases: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
 //	allCases: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
@@ -3608,8 +3931,8 @@ func (v *SymmetricKeySize) Close() error {
 //	isValidSignature: generic-runtime: conformance requirement S : Foundation.DataProtocol; no witness table is acquired
 //	isValidSignature: generic-runtime: conformance requirement S : Foundation.DataProtocol; no witness table is acquired
 //	isValidSignature: generic-runtime: conformance requirement S : Foundation.DataProtocol; no witness table is acquired
-//	kdf: not a function; only functions are bound
-//	kem: not a function; only functions are bound
+//	kdf: unsupported property type
+//	kem: unsupported property type
 //	makeIterator: unmeasured: Array parameter result
 //	makeIterator: unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension
 //	makeIterator: unsupported-shape: member of extension CryptoKit.Digest; extension target is missing or ambiguous

@@ -108,6 +108,41 @@
       ]
     },
     {
+      "index": 41,
+      "identity": "CryptoKit.HPKE.Ciphersuite.P256_SHA256_AES_GCM_256.getter",
+      "symbols": [
+        "$s9CryptoKit4HPKEO11CiphersuiteV23P256_SHA256_AES_GCM_256AEvgZ"
+      ]
+    },
+    {
+      "index": 42,
+      "identity": "CryptoKit.HPKE.Ciphersuite.P384_SHA384_AES_GCM_256.getter",
+      "symbols": [
+        "$s9CryptoKit4HPKEO11CiphersuiteV23P384_SHA384_AES_GCM_256AEvgZ"
+      ]
+    },
+    {
+      "index": 43,
+      "identity": "CryptoKit.HPKE.Ciphersuite.P521_SHA512_AES_GCM_256.getter",
+      "symbols": [
+        "$s9CryptoKit4HPKEO11CiphersuiteV23P521_SHA512_AES_GCM_256AEvgZ"
+      ]
+    },
+    {
+      "index": 44,
+      "identity": "CryptoKit.HPKE.Ciphersuite.Curve25519_SHA256_ChachaPoly.getter",
+      "symbols": [
+        "$s9CryptoKit4HPKEO11CiphersuiteV28Curve25519_SHA256_ChachaPolyAEvgZ"
+      ]
+    },
+    {
+      "index": 45,
+      "identity": "CryptoKit.HPKE.Ciphersuite.XWingMLKEM768X25519_SHA256_AES_GCM_256.getter",
+      "symbols": [
+        "$s9CryptoKit4HPKEO11CiphersuiteV38XWingMLKEM768X25519_SHA256_AES_GCM_256AEvgZ"
+      ]
+    },
+    {
       "index": 98,
       "identity": "CryptoKit.SHA256.blockByteCount.getter",
       "symbols": [
@@ -617,92 +652,51 @@
     },
     {
       "index": 40,
-      "identity": "CryptoKit.ext:HPKE.Ciphersuite",
+      "identity": "CryptoKit.HPKE.Ciphersuite",
       "name": "Ciphersuite",
-      "reason": "member of extension HPKE; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension HPKE; no receiver wrapper is built for that type"
-      ]
-    },
-    {
-      "index": 41,
-      "identity": "CryptoKit.ext:HPKE.P256_SHA256_AES_GCM_256.getter",
-      "name": "P256_SHA256_AES_GCM_256",
-      "reason": "unsupported-shape: member of extension CryptoKit.HPKE; nested extension",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.HPKE; nested extension"
-      ]
-    },
-    {
-      "index": 42,
-      "identity": "CryptoKit.ext:HPKE.P384_SHA384_AES_GCM_256.getter",
-      "name": "P384_SHA384_AES_GCM_256",
-      "reason": "unsupported-shape: member of extension CryptoKit.HPKE; nested extension",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.HPKE; nested extension"
-      ]
-    },
-    {
-      "index": 43,
-      "identity": "CryptoKit.ext:HPKE.P521_SHA512_AES_GCM_256.getter",
-      "name": "P521_SHA512_AES_GCM_256",
-      "reason": "unsupported-shape: member of extension CryptoKit.HPKE; nested extension",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.HPKE; nested extension"
-      ]
-    },
-    {
-      "index": 44,
-      "identity": "CryptoKit.ext:HPKE.Curve25519_SHA256_ChachaPoly.getter",
-      "name": "Curve25519_SHA256_ChachaPoly",
-      "reason": "unsupported-shape: member of extension CryptoKit.HPKE; nested extension",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.HPKE; nested extension"
-      ]
-    },
-    {
-      "index": 45,
-      "identity": "CryptoKit.ext:HPKE.XWingMLKEM768X25519_SHA256_AES_GCM_256.getter",
-      "name": "XWingMLKEM768X25519_SHA256_AES_GCM_256",
-      "reason": "unsupported-shape: member of extension CryptoKit.HPKE; nested extension",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.HPKE; nested extension"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 46,
-      "identity": "CryptoKit.ext:HPKE.kem.getter",
+      "identity": "CryptoKit.HPKE.Ciphersuite.kem.getter",
       "name": "kem",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 47,
-      "identity": "CryptoKit.ext:HPKE.kdf.getter",
+      "identity": "CryptoKit.HPKE.Ciphersuite.kdf.getter",
       "name": "kdf",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 48,
-      "identity": "CryptoKit.ext:HPKE.aead.getter",
+      "identity": "CryptoKit.HPKE.Ciphersuite.aead.getter",
       "name": "aead",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 49,
-      "identity": "CryptoKit.ext:HPKE.init(kem: CryptoKit.HPKE.KEM, kdf: CryptoKit.HPKE.KDF, aead: CryptoKit.HPKE.AEAD)",
+      "identity": "CryptoKit.HPKE.Ciphersuite.init(kem: CryptoKit.HPKE.KEM, kdf: CryptoKit.HPKE.KDF, aead: CryptoKit.HPKE.AEAD)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "initializer is ambiguous or unsupported",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "initializer is ambiguous or unsupported",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {

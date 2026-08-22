@@ -744,6 +744,11 @@ var mutationManifest = []manifestEntry{
 	{name: "Insecure SHA1 update is not called", test: "TestK5InsecureMutationTeeth", gate: "TestK5InsecureHashesAgreeWithGoAndSwift", nullControl: "runTreeMutationTeeth",
 		anchor: "planInsecureSHA1Update.Execute(v.lib.symInsecureSHA1Update"},
 
+	// K6 proves an order-independent nested receiver still calls the exact
+	// getter its generated name identifies, rather than a callable sibling.
+	{name: "P256 Ciphersuite getter calls P384", test: "TestK6HPKECiphersuiteMutationTeeth", gate: "TestK6HPKECiphersuitesAgreeWithSwift", nullControl: "runTreeMutationTeeth",
+		anchor: "planHPKECiphersuiteP256_SHA256_AES_GCM_256.Execute(lib.symHPKECiphersuiteP256_SHA256_AES_GCM_256"},
+
 	// D2a's four are all placement, and none of them is visible in a
 	// returned value alone: the Swift dispatch thunk and the Objective-C
 	// method of the same declaration are two addresses that answer 42 for

@@ -2,6 +2,7 @@ package swiftinterface
 
 import (
 	"bufio"
+	"bytes"
 	"fmt"
 	"io"
 	"os"
@@ -694,6 +695,21 @@ func readTypealias(rest string) (name, rhs string, ok bool) {
 // because a fragment with no header is a legitimate thing to parse and an
 // illegitimate thing to bind against.
 func Parse(r io.Reader, module string) (*File, error) {
+	data, err := io.ReadAll(r)
+	if err != nil {
+		return nil, err
+	}
+	first, err := parse(bytes.NewReader(data), module, nil)
+	if err != nil || !needsOrderIndependentNestedPass(first.Decls, module) {
+		return first, err
+	}
+	return parse(bytes.NewReader(data), module, first.Decls)
+}
+
+// parse makes one pass over an interface. knownDecls is nil on the ordinary
+// path. It is the first pass's declarations only when a local extension
+// declares a nested struct before declaring its parent later in the file.
+func parse(r io.Reader, module string, knownDecls []Decl) (*File, error) {
 	scanner := bufio.NewScanner(r)
 	var header Header
 	var decls []Decl
@@ -737,7 +753,7 @@ func Parse(r io.Reader, module string) (*File, error) {
 		// one its own trailing brace opens.
 		scope, scopeName, parentKind, parentFrozen, parentFinal, parentGeneric, parentHasInheritance, parentHasClassInheritance := tr.scope()
 		nestedInExtension := false
-		if nested, ok := tr.localNestedTypeScope(module, decls); ok {
+		if nested, ok := tr.localNestedTypeScope(module, decls, knownDecls); ok {
 			nestedInExtension = true
 			scope = ScopeType
 			scopeName = nested.name
@@ -974,7 +990,7 @@ func Parse(r io.Reader, module string) (*File, error) {
 		// this narrower case has every parent fact read from the interface.
 		if kind == KindStruct && scope == ScopeExtension && depth == 1 &&
 			keywordIndex(line, "public ") >= 0 {
-			if parent, ok := localExtensionParent(ext, module, decls); ok {
+			if parent, ok := localExtensionParent(ext, module, decls, knownDecls); ok {
 				nestedInExtension = true
 				scope = ScopeType
 				scopeName = ext.extNominal
@@ -1803,10 +1819,12 @@ func (t *scopeTracker) scope() (ScopeKind, string, DeclKind, bool, bool, bool, b
 
 // localNestedTypeScope reports a public, non-generic struct declared directly
 // inside a simple extension of a local public nominal. Every fact in the
-// answer comes from a header already consumed by Parse. An unqualified,
-// foreign, constrained, conforming, generic, nested or ambiguous extension is
-// left to the conservative extension rule in scope.
-func (t *scopeTracker) localNestedTypeScope(module string, decls []Decl) (scopeFrame, bool) {
+// answer comes from the interface. Usually the parent header was already
+// consumed; when it follows the extension, Parse's second pass reads it from
+// the first pass. An unqualified, foreign, constrained, conforming, generic,
+// nested or ambiguous extension is left to the conservative extension rule in
+// scope.
+func (t *scopeTracker) localNestedTypeScope(module string, decls, knownDecls []Decl) (scopeFrame, bool) {
 	if t.lost || len(t.stack) != 2 {
 		return scopeFrame{}, false
 	}
@@ -1815,14 +1833,14 @@ func (t *scopeTracker) localNestedTypeScope(module string, decls []Decl) (scopeF
 		nested.declKind != KindStruct || !nested.public || nested.generic {
 		return scopeFrame{}, false
 	}
-	if _, ok := localExtensionParent(ext, module, decls); !ok {
+	if _, ok := localExtensionParent(ext, module, decls, knownDecls); !ok {
 		return scopeFrame{}, false
 	}
 	nested.name = ext.extNominal + "." + nested.name
 	return nested, true
 }
 
-func localExtensionParent(ext scopeFrame, module string, decls []Decl) (Decl, bool) {
+func localExtensionParent(ext scopeFrame, module string, decls, knownDecls []Decl) (Decl, bool) {
 	if ext.kind != ScopeExtension || !ext.extQualified || ext.extModule != module ||
 		ext.extNominal == "" || strings.Contains(ext.extNominal, ".") ||
 		ext.extConformance || ext.extWhere || ext.extGeneric {
@@ -1830,6 +1848,9 @@ func localExtensionParent(ext scopeFrame, module string, decls []Decl) (Decl, bo
 	}
 	var match Decl
 	found := false
+	if knownDecls != nil {
+		decls = knownDecls
+	}
 	for i := range decls {
 		d := decls[i]
 		if d.Scope != ScopeTopLevel || d.Name != ext.extNominal {
@@ -1850,6 +1871,32 @@ func localExtensionParent(ext scopeFrame, module string, decls []Decl) (Decl, bo
 		match, found = d, true
 	}
 	return match, found
+}
+
+// needsOrderIndependentNestedPass reports whether the first pass found a
+// public struct directly inside a simple local extension whose uniquely
+// usable parent appears later in the file. Most interfaces need one pass.
+func needsOrderIndependentNestedPass(decls []Decl, module string) bool {
+	for i := range decls {
+		d := &decls[i]
+		if d.Kind != KindStruct || !d.IsPublic || d.Scope != ScopeExtension || d.ExtensionNested {
+			continue
+		}
+		ext := scopeFrame{
+			kind:           ScopeExtension,
+			extRaw:         d.ExtensionRawTarget,
+			extModule:      d.ExtensionModule,
+			extNominal:     d.ExtensionNominal,
+			extQualified:   d.ExtensionQualified,
+			extConformance: d.ExtensionConformance,
+			extWhere:       d.ExtensionWhere,
+			extGeneric:     d.ExtensionGeneric,
+		}
+		if _, ok := localExtensionParent(ext, module, nil, decls); ok {
+			return true
+		}
+	}
+	return false
 }
 
 // genericContext reports the type parameters the enclosing declarations

@@ -1,0 +1,176 @@
+//go:build darwin && arm64
+
+package cryptokit
+
+import (
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/tmc/swiftgo/swiftgen"
+)
+
+type k6CiphersuiteCase struct {
+	name string
+	get  func(*Handle) (*HPKECiphersuite, error)
+}
+
+func k6Ciphersuites() []k6CiphersuiteCase {
+	return []k6CiphersuiteCase{
+		{"P256_SHA256_AES_GCM_256", (*Handle).HPKECiphersuiteP256_SHA256_AES_GCM_256},
+		{"P384_SHA384_AES_GCM_256", (*Handle).HPKECiphersuiteP384_SHA384_AES_GCM_256},
+		{"P521_SHA512_AES_GCM_256", (*Handle).HPKECiphersuiteP521_SHA512_AES_GCM_256},
+		{"Curve25519_SHA256_ChachaPoly", (*Handle).HPKECiphersuiteCurve25519_SHA256_ChachaPoly},
+		{"XWingMLKEM768X25519_SHA256_AES_GCM_256", (*Handle).HPKECiphersuiteXWingMLKEM768X25519_SHA256_AES_GCM_256},
+	}
+}
+
+func TestK6HPKECiphersuitesAreCommitted(t *testing.T) {
+	data, err := os.ReadFile("conformance.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var conformance swiftgen.Conformance
+	if err := json.Unmarshal(data, &conformance); err != nil {
+		t.Fatal(err)
+	}
+	if got := [2]int{len(conformance.Accepted), len(conformance.Refused)}; got != [2]int{59, 463} {
+		t.Errorf("accepted/refused = %v, want [59 463]", got)
+	}
+	want := map[string]string{
+		"CryptoKit.HPKE.Ciphersuite.P256_SHA256_AES_GCM_256.getter":                "$s9CryptoKit4HPKEO11CiphersuiteV23P256_SHA256_AES_GCM_256AEvgZ",
+		"CryptoKit.HPKE.Ciphersuite.P384_SHA384_AES_GCM_256.getter":                "$s9CryptoKit4HPKEO11CiphersuiteV23P384_SHA384_AES_GCM_256AEvgZ",
+		"CryptoKit.HPKE.Ciphersuite.P521_SHA512_AES_GCM_256.getter":                "$s9CryptoKit4HPKEO11CiphersuiteV23P521_SHA512_AES_GCM_256AEvgZ",
+		"CryptoKit.HPKE.Ciphersuite.Curve25519_SHA256_ChachaPoly.getter":           "$s9CryptoKit4HPKEO11CiphersuiteV28Curve25519_SHA256_ChachaPolyAEvgZ",
+		"CryptoKit.HPKE.Ciphersuite.XWingMLKEM768X25519_SHA256_AES_GCM_256.getter": "$s9CryptoKit4HPKEO11CiphersuiteV38XWingMLKEM768X25519_SHA256_AES_GCM_256AEvgZ",
+	}
+	for _, accepted := range conformance.Accepted {
+		symbol, ok := want[accepted.Identity]
+		if !ok {
+			continue
+		}
+		if len(accepted.Symbols) != 1 || accepted.Symbols[0] != symbol {
+			t.Errorf("%s symbols = %v, want [%s]", accepted.Identity, accepted.Symbols, symbol)
+		}
+		delete(want, accepted.Identity)
+	}
+	if len(want) != 0 {
+		t.Errorf("conformance is missing HPKE Ciphersuite bindings: %v", want)
+	}
+	manifest, err := swiftgen.ReadManifest(".")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range manifest.ValueChains {
+		if name == "HPKE.Ciphersuite" {
+			return
+		}
+	}
+	t.Error("swiftgen.json does not select HPKE.Ciphersuite")
+}
+
+// TestK6HPKECiphersuitesAgreeWithSwift calls every newly admitted getter and
+// compares its VWT-sized storage with a fresh Swift program's answer. The five
+// distinct values make a getter routed to a sibling's symbol an assertion
+// failure rather than a successful call with the wrong identity.
+func TestK6HPKECiphersuitesAgreeWithSwift(t *testing.T) {
+	want := k6SwiftCiphersuiteOracle(t)
+	h := k1Open(t)
+	defer h.Close()
+
+	seen := make(map[string]string)
+	for _, test := range k6Ciphersuites() {
+		t.Run(test.name, func(t *testing.T) {
+			v, err := test.get(h)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer func() {
+				if err := v.Close(); err != nil {
+					t.Error(err)
+				}
+			}()
+			size, err := v.Size()
+			if err != nil {
+				t.Fatal(err)
+			}
+			storage, err := v.StorageBytes()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(storage) != size {
+				t.Errorf("StorageBytes returned %d bytes, VWT size is %d", len(storage), size)
+			}
+			got := hex.EncodeToString(storage)
+			if got != want[test.name] {
+				t.Errorf("Go binding = %s, Swift = %s", got, want[test.name])
+			}
+			seen[got] = test.name
+		})
+	}
+	if len(seen) != len(k6Ciphersuites()) {
+		t.Fatalf("%d distinct Go results for %d distinct Swift constants: %v", len(seen), len(k6Ciphersuites()), seen)
+	}
+}
+
+func k6SwiftCiphersuiteOracle(t *testing.T) map[string]string {
+	t.Helper()
+	swiftc, err := exec.LookPath("swiftc")
+	if err != nil {
+		t.Fatalf("swiftc is required for the HPKE Ciphersuite oracle: %v", err)
+	}
+	const source = `import CryptoKit
+
+let hexdigits = Array("0123456789abcdef")
+func hex(_ value: HPKE.Ciphersuite) -> String {
+  withUnsafeBytes(of: value) { bytes in
+    var out = ""
+    for b in bytes {
+      out.append(hexdigits[Int(b >> 4)])
+      out.append(hexdigits[Int(b & 15)])
+    }
+    return out
+  }
+}
+print("P256_SHA256_AES_GCM_256 " + hex(.P256_SHA256_AES_GCM_256))
+print("P384_SHA384_AES_GCM_256 " + hex(.P384_SHA384_AES_GCM_256))
+print("P521_SHA512_AES_GCM_256 " + hex(.P521_SHA512_AES_GCM_256))
+print("Curve25519_SHA256_ChachaPoly " + hex(.Curve25519_SHA256_ChachaPoly))
+if #available(macOS 26.0, *) {
+  print("XWingMLKEM768X25519_SHA256_AES_GCM_256 " + hex(.XWingMLKEM768X25519_SHA256_AES_GCM_256))
+}
+`
+	dir := t.TempDir()
+	path := filepath.Join(dir, "main.swift")
+	if err := os.WriteFile(path, []byte(source), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	bin := filepath.Join(dir, "oracle")
+	if out, err := exec.Command(swiftc, "-Onone", "-target", "arm64-apple-macos26.0", "-o", bin, path).CombinedOutput(); err != nil {
+		t.Fatalf("swiftc: %v\n%s", err, out)
+	}
+	out, err := exec.Command(bin).CombinedOutput()
+	if err != nil {
+		t.Fatalf("run Swift oracle: %v\n%s", err, out)
+	}
+	want := make(map[string]string)
+	for _, line := range strings.Split(strings.TrimSpace(string(out)), "\n") {
+		fields := strings.Fields(line)
+		if len(fields) != 2 {
+			t.Fatalf("malformed Swift oracle line %q", line)
+		}
+		if _, dup := want[fields[0]]; dup {
+			t.Fatalf("duplicate Swift oracle row %q", fields[0])
+		}
+		want[fields[0]] = fields[1]
+	}
+	if len(want) != len(k6Ciphersuites()) {
+		t.Fatalf("Swift oracle returned %d rows, want %d: %s", len(want), len(k6Ciphersuites()), fmt.Sprint(want))
+	}
+	return want
+}

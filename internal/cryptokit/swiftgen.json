@@ -13,7 +13,8 @@
 		"SHA3_384",
 		"SHA3_512",
 		"Insecure.SHA1",
-		"Insecure.MD5"
+		"Insecure.MD5",
+		"HPKE.Ciphersuite"
 	],
 	"verify_samples": {
 		"path": "internal/cryptokit/verify_samples.json",
@@ -27,17 +28,17 @@
 		"library_evolution": true,
 		"interface_sha256": "aa317d8eec67bcc2963b89c28e2af4fc8682904be8c86e91c143075bd5ecb447",
 		"declarations": 522,
-		"accepted": 54,
-		"refused": 468
+		"accepted": 59,
+		"refused": 463
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "f225b5780669327f0d18ec91f28b47d80c38263f35a4a7d8565f0aeaaeeed576"
+			"sha256": "2ff505908e640ea7b23648d7573e6675437d793a7eeb831931897eaa0a3dea48"
 		},
 		{
 			"name": "cryptokit.gen.go",
-			"sha256": "ff78a251e1bd4ed48c4e7b095c47b0470404bfb061250a9fe6926ffaae7527fc"
+			"sha256": "20ac01aac1c186f2a70bbdea7f6a63e9b8fa8736d3b2878abf713a48d22efca9"
 		},
 		{
 			"name": "cryptokit.gen_test.go",
@@ -59,6 +60,11 @@
 				"$s9CryptoKit16SymmetricKeySizeV7bits128ACvgZ",
 				"$s9CryptoKit16SymmetricKeySizeV7bits192ACvgZ",
 				"$s9CryptoKit16SymmetricKeySizeV7bits256ACvgZ",
+				"$s9CryptoKit4HPKEO11CiphersuiteV23P256_SHA256_AES_GCM_256AEvgZ",
+				"$s9CryptoKit4HPKEO11CiphersuiteV23P384_SHA384_AES_GCM_256AEvgZ",
+				"$s9CryptoKit4HPKEO11CiphersuiteV23P521_SHA512_AES_GCM_256AEvgZ",
+				"$s9CryptoKit4HPKEO11CiphersuiteV28Curve25519_SHA256_ChachaPolyAEvgZ",
+				"$s9CryptoKit4HPKEO11CiphersuiteV38XWingMLKEM768X25519_SHA256_AES_GCM_256AEvgZ",
 				"$s9CryptoKit6SHA256V14blockByteCountSivgZ",
 				"$s9CryptoKit6SHA256V9byteCountSivgZ",
 				"$s9CryptoKit6SHA384V14blockByteCountSivgZ",
@@ -92,6 +98,7 @@
 				"$s9CryptoKit16SymmetricKeySizeV8bitCountACSi_tcfC",
 				"$s9CryptoKit16SymmetricKeySizeV8bitCountSivg",
 				"$s9CryptoKit16SymmetricKeySizeVMa",
+				"$s9CryptoKit4HPKEO11CiphersuiteVMa",
 				"$s9CryptoKit6SHA256V6update13bufferPointerySW_tF",
 				"$s9CryptoKit6SHA256V8finalizeAA0C6DigestVyF",
 				"$s9CryptoKit6SHA256VACycfC",

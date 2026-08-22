@@ -34,8 +34,11 @@ func TestK5InsecureValueChainsAreCommitted(t *testing.T) {
 	if err := json.Unmarshal(data, &conformance); err != nil {
 		t.Fatal(err)
 	}
-	if got := [2]int{len(conformance.Accepted), len(conformance.Refused)}; got != [2]int{54, 468} {
-		t.Errorf("accepted/refused = %v, want [54 468]", got)
+	// K6 adds five HPKE.Ciphersuite getters after K5's twelve nested hash
+	// bindings. K1 freezes the complete current accounting; this check keeps
+	// K5's view consistent with that same committed artifact.
+	if got := [2]int{len(conformance.Accepted), len(conformance.Refused)}; got != [2]int{59, 463} {
+		t.Errorf("accepted/refused = %v, want [59 463]", got)
 	}
 	accepted := make(map[string]bool, len(conformance.Accepted))
 	for _, declaration := range conformance.Accepted {
