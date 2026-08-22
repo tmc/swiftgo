@@ -500,6 +500,19 @@ type PropertyBinding struct {
 	Setter    string
 	Type      string
 	HasSetter bool
+	// IsComputed records that the declaration printed an accessor block,
+	// which is how a .swiftinterface spells a property whose value is
+	// produced by code rather than read from storage. A stored property
+	// prints no block at all -- measured on the fixture, where `var a:
+	// Swift.Int` carries `Accessors=[]` and the computed `var v: Swift.Int {
+	// get set }` carries `[get set]`.
+	//
+	// The distinction is not cosmetic: setting a stored property and reading
+	// it back returns what was written, while a computed one returns
+	// whatever its getter computes. A test that asserts a value round-trips
+	// is true of the first and false of the second, so anything choosing
+	// between those assertions needs this fact.
+	IsComputed bool
 	// GetterPlan is the plan for the getter call.
 	GetterPlan swiftcall.Plan
 	// SetterPlan is the plan for the setter call; zero when there is none.
@@ -2998,7 +3011,7 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 	if goResult == "string" {
 		resultWords = 2
 	}
-	pb := PropertyBinding{Name: d.Name, GoName: exportedName(d.Name), Getter: getter, Setter: setter, Type: goResult, HasSetter: hasSetter,
+	pb := PropertyBinding{Name: d.Name, GoName: exportedName(d.Name), Getter: getter, Setter: setter, Type: goResult, HasSetter: hasSetter, IsComputed: len(d.Accessors) > 0,
 		GetterPlan: swiftcall.Plan{
 			Symbol: getter,
 			Self:   swiftcall.SelfPointer,
@@ -4676,67 +4689,94 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			b.WriteString("\treturn fmt.Sprint(got)\n}\n")
 		}
 	}
-	var hasAccS1, hasAccComputed, hasAccClass bool
-	for _, receiver := range receivers {
-		switch receiver.TypeName {
-		case "AccS1":
-			hasAccS1 = true
-		case "AccComputed":
-			hasAccComputed = true
-		case "AccClass":
-			hasAccClass = true
-		}
-	}
-	if hasAccS1 {
-		b.WriteString(`
+	// The lifetime suites below are selected by CAPABILITY, not by fixture
+	// type name. A name switch here (it read `case "AccS1"`, `"AccComputed"`,
+	// `"AccClass"`) meant that renaming a fixture type silently stopped
+	// emitting the tooth: no failure, no signal, the expectation simply
+	// disappeared. Each predicate is a conjunction of what its test body
+	// USES, so a module that satisfies the predicate can always compile the
+	// body that follows.
+	//
+	// Each selector takes the FIRST receiver satisfying its predicate, in the
+	// order the generator recorded them (alphabetical by type name). That
+	// keeps emission deterministic if a module later gains a second
+	// satisfying type.
+	lifetimeRecv, lifetimeMethod, hasLifetime := lifetimeReceiver(receivers)
+	if hasLifetime {
+		fmt.Fprintf(&b, `
 func TestReceiverLifetime(t *testing.T) {
 	requireImage(t)
-	v, err := lib.NewAccS1(7)
+	v, err := lib.New%s(%d)
 	if err != nil { t.Fatal(err) }
-	if _, err := v.Weighted(3); err != nil { t.Fatal(err) }
+	if _, err := v.%s(%d); err != nil { t.Fatal(err) }
 	if err := v.Close(); err != nil { t.Fatal(err) }
-	if _, err := v.Weighted(3); err == nil { t.Fatal("call after Close returned no error") }
+	if _, err := v.%s(%d); err == nil { t.Fatal("call after Close returned no error") }
 	if err := v.Close(); err != nil { t.Fatal(err) }
 }
-`)
+`, lifetimeRecv.GoName, lifetimeSampleInt(0),
+			lifetimeMethod.GoName, lifetimeSampleInt(1),
+			lifetimeMethod.GoName, lifetimeSampleInt(1))
 	}
-	if hasAccComputed && hasAccS1 {
-		b.WriteString(`
+	// The setter suite contrasts a STORED property, which returns what was
+	// written, against a COMPUTED one, which returns what its getter makes of
+	// it. Selecting the two by capability needs PropertyBinding.IsComputed:
+	// before that fact was recorded this gate was a switch on the fixture's
+	// own type names, because HasSetter alone cannot tell the computed
+	// `AccComputed.v` from the stored `AccS1.a` and emitting the computed
+	// expectation against a stored property would emit a test that is wrong.
+	//
+	// The expectation itself is measured rather than derived -- see
+	// setterComputedWant -- and a narrower-but-true gate beats a
+	// general-but-wrong one, which is why the predicate demands the exact
+	// shape the body writes rather than anything weaker.
+	setters, hasSetters := settersReceivers(receivers)
+	if hasSetters {
+		fmt.Fprintf(&b, `
 func TestReceiverPropertySetters(t *testing.T) {
 	requireImage(t)
-	v, err := lib.NewAccComputed(7)
+	v, err := lib.New%s(%d)
 	if err != nil { t.Fatal(err) }
-	if err := v.SetV(11); err != nil { t.Fatal(err) }
-	got, err := v.V()
-	if err != nil || got != 165 { t.Fatalf("AccComputed.v after SetV = %d, %v; want 165", got, err) }
+	if err := v.Set%s(%d); err != nil { t.Fatal(err) }
+	got, err := v.%s()
+	if err != nil || got != %d { t.Fatalf("%s.%s after Set%s = %%d, %%v; want %d", got, err) }
 	if err := v.Close(); err != nil { t.Fatal(err) }
-	a, err := lib.NewAccS1(7)
+	a, err := lib.New%s(%d)
 	if err != nil { t.Fatal(err) }
-	if err := a.SetA(13); err != nil { t.Fatal(err) }
-	got, err = a.A()
-	if err != nil || got != 13 { t.Fatalf("AccS1.a after SetA = %d, %v; want 13", got, err) }
+	if err := a.Set%s(%d); err != nil { t.Fatal(err) }
+	got, err = a.%s()
+	if err != nil || got != %d { t.Fatalf("%s.%s after Set%s = %%d, %%v; want %d", got, err) }
 	if err := a.Close(); err != nil { t.Fatal(err) }
 }
-`)
+`, setters.Computed.GoName, setterInitArg,
+			setters.ComputedProp.GoName, setterComputedSet,
+			setters.ComputedProp.GoName, setterComputedWant,
+			setters.Computed.TypeName, setters.ComputedProp.Name, setters.ComputedProp.GoName, setterComputedWant,
+			setters.Stored.GoName, setterInitArg,
+			setters.StoredProp.GoName, setterStoredSet,
+			setters.StoredProp.GoName, setterStoredSet,
+			setters.Stored.TypeName, setters.StoredProp.Name, setters.StoredProp.GoName, setterStoredSet)
 	}
-	if hasAccClass {
-		b.WriteString(`
+	classRecv, deinitCounter, hasClassLifetime := classLifetimeReceiver(receivers, bound)
+	if hasClassLifetime {
+		fmt.Fprintf(&b, `
 func TestClassReceiverLifetime(t *testing.T) {
 	requireImage(t)
-	before, err := lib.SwiftaccxClassDeinitCount()
+	before, err := lib.%s()
 	if err != nil { t.Fatal(err) }
-	v, err := lib.NewAccClass(7, 11)
+	v, err := lib.New%s(%s)
 	if err != nil { t.Fatal(err) }
 	if err := v.Close(); err != nil { t.Fatal(err) }
-	after, err := lib.SwiftaccxClassDeinitCount()
+	after, err := lib.%s()
 	if err != nil { t.Fatal(err) }
-	if after != before+1 { t.Fatalf("AccClass deinit count = %d, want %d", after, before+1) }
+	if after != before+1 { t.Fatalf("%s deinit count = %%d, want %%d", after, before+1) }
 	if err := v.Close(); err != nil { t.Fatal(err) }
-	afterClose, err := lib.SwiftaccxClassDeinitCount()
+	afterClose, err := lib.%s()
 	if err != nil { t.Fatal(err) }
-	if afterClose != after { t.Fatalf("AccClass deinit count after second Close = %d, want %d", afterClose, after) }
+	if afterClose != after { t.Fatalf("%s deinit count after second Close = %%d, want %%d", afterClose, after) }
 }
-`)
+`, deinitCounter.GoName, classRecv.GoName, lifetimeSampleArgs(len(classRecv.InitParams)),
+			deinitCounter.GoName, classRecv.TypeName,
+			deinitCounter.GoName, classRecv.TypeName)
 	}
 
 	// The handle gates go last. A mutation elsewhere in the package can
