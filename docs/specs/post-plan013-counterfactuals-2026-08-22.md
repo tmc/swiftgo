@@ -51,3 +51,48 @@ is initializer symbol derivation/resolution, followed by member-specific
 parameter and result lowerings visible in the declarations themselves.
 
 Artifact: `calendar-receiver-counterfactual-2026-08-22.json`.
+
+## Correction, 2026-08-22
+
+The sentence above saying the predicted metatype dependency release did not
+occur overstates what this run tested. Plan 013 was a narrow nested-receiver
+and stored-`let` slice; it did not lift the broad getter-kind gate. The earlier
+dependency claim is therefore **UNTESTED**, not refuted.
+
+The three populations describe different positions in the gate chain: 866
+metatype-self rows appear after C019's getter-kind lift, 268 appear on the
+unlifted baseline, and 8 are sole gains on that baseline. The present decision
+is to defer implementation pending a future broad getter lift, then rerun the
+sole counterfactual. It is not a retirement of the rung on the number 8.
+
+## Receiver dependency follow-up, 2026-08-22
+
+[PROVED] The next receiver stage contains 34 methods on 23 receiver types with
+zero usable initializers. Nineteen of those types declare no public
+initializer in the parsed interface. The other four expose only downstream
+blocked candidates: two decoder initializers are throwing, `TimeZone` has
+decoder and optional-copy shapes, and `AnimationTimelineSchedule` takes an
+optional `Double`. This is not one initializer gate that can be lifted. It is
+a producer/acquisition dependency: an owning receiver cannot be fabricated
+when the framework exposes no public construction path.
+
+[PROVED] The next parameter-lowering stage has 31 methods. Its largest coherent
+value family is 11 `SetAlgebra` methods taking either
+`AccessibilityTechnologies` or `TableColumnCustomizationBehavior`. A detached
+counterfactual gave those parameter types one pointer-sized carrier while
+leaving symbol, result, and all other gates real. All 11 rows moved off the
+parameter reason. SwiftUI gained exactly two accepted declarations and lost
+none: `AccessibilityTechnologies.contains(_:)` and the receiver's `init()`.
+The remaining ten rows reached named downstream gates: six resilient
+same-type results, three Void results, and one unresolved nominal kind for the
+nested `Element` alias. CryptoKit and Foundation changed by zero.
+
+[DECISION] Do not implement a general receiver-valued parameter path for two
+accepted declarations. The ABI carrier and ownership still need a caller-side
+measurement before code, and the per-binding valid-sample mechanism is not yet
+reusable here: its schema is `[][]int`, it keys only receiver initializers, and
+validation rejects every non-`int` initializer argument. A receiver-valued
+method sample would need to construct and retain a second owned wrapper, not
+choose another integer constant.
+
+Artifact: `receiver-dependency-counterfactuals-2026-08-22.json`.

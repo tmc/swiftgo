@@ -1,0 +1,189 @@
+{
+  "measured_at": "2026-08-22",
+  "baseline_commit": "6645dd2",
+  "baseline_sha256": "f19f070a99d19fb03a60ce0078f10599eb93fa5eaf9fa71c5b73b7f6dd49384e",
+  "counterfactual_sha256": "32b7d48c8930aafd45e5681eef36f4c443876aecc00ef98d2483d121221cf4eb",
+  "no_usable_initializer": {
+    "method_population": 34,
+    "receiver_types": 23,
+    "types": [
+      {
+        "module": "Foundation",
+        "nominal": "ByteCountFormatStyle.Attributed",
+        "initializer_candidates": [
+          "4443\tverdict=throws-unmeasured\treason=throws-unmeasured: throwing init; only a throwing function's error register is measured\tname=\tparams=[{from decoder any Swift.Decoder false false  }]"
+        ]
+      },
+      {
+        "module": "Foundation",
+        "nominal": "IndexSet.RangeView",
+        "initializer_candidates": null
+      },
+      {
+        "module": "Foundation",
+        "nominal": "StringStyle",
+        "initializer_candidates": [
+          "4594\tverdict=throws-unmeasured\treason=throws-unmeasured: throwing init; only a throwing function's error register is measured\tname=\tparams=[{from decoder any Swift.Decoder false false  }]"
+        ]
+      },
+      {
+        "module": "Foundation",
+        "nominal": "TimeZone",
+        "initializer_candidates": [
+          "4909\tverdict=unsupported-shape\treason=not a function; only functions are bound\tname=\tparams=[{from decoder any Swift.Decoder false false  }]",
+          "5490\tverdict=unsupported-shape\treason=not a function; only functions are bound\tname=\tparams=[{previousTimeZone previousTimeZone Foundation.TimeZone? false false  }]"
+        ]
+      },
+      {
+        "module": "SwiftUI",
+        "nominal": "AnimationTimelineSchedule",
+        "initializer_candidates": [
+          "1892\tverdict=unsupported-type\treason=unsupported-type: float or vector argument beyond scalar Double and Float is unmeasured\tname=\tparams=[{minimumInterval minimumInterval Swift.Double? false false  nil} {paused paused Swift.Bool false false  false}]"
+        ]
+      },
+      {
+        "module": "SwiftUI",
+        "nominal": "AutomaticNavigationTransition",
+        "initializer_candidates": null
+      },
+      {
+        "module": "SwiftUI",
+        "nominal": "AutomaticPresentationSizing",
+        "initializer_candidates": null
+      },
+      {
+        "module": "SwiftUI",
+        "nominal": "DragSession.ID",
+        "initializer_candidates": null
+      },
+      {
+        "module": "SwiftUI",
+        "nominal": "DropSession.ID",
+        "initializer_candidates": null
+      },
+      {
+        "module": "SwiftUI",
+        "nominal": "EmptyMatchedTransitionSourceConfiguration",
+        "initializer_candidates": null
+      },
+      {
+        "module": "SwiftUI",
+        "nominal": "FittedPresentationSizing",
+        "initializer_candidates": null
+      },
+      {
+        "module": "SwiftUI",
+        "nominal": "FormPresentationSizing",
+        "initializer_candidates": null
+      },
+      {
+        "module": "SwiftUI",
+        "nominal": "NSGestureRecognizerRepresentableCoordinateSpaceConverter",
+        "initializer_candidates": null
+      },
+      {
+        "module": "SwiftUI",
+        "nominal": "PagePresentationSizing",
+        "initializer_candidates": null
+      },
+      {
+        "module": "SwiftUI",
+        "nominal": "PresentationSizingRoot",
+        "initializer_candidates": null
+      },
+      {
+        "module": "SwiftUI",
+        "nominal": "PrimitiveButtonStyleConfiguration",
+        "initializer_candidates": null
+      },
+      {
+        "module": "SwiftUI",
+        "nominal": "RenameAction",
+        "initializer_candidates": null
+      },
+      {
+        "module": "SwiftUI",
+        "nominal": "ResetFocusAction",
+        "initializer_candidates": null
+      },
+      {
+        "module": "SwiftUI",
+        "nominal": "ScrollTransitionConfiguration",
+        "initializer_candidates": null
+      },
+      {
+        "module": "SwiftUI",
+        "nominal": "SpatialEventCollection",
+        "initializer_candidates": null
+      },
+      {
+        "module": "SwiftUI",
+        "nominal": "WindowLayoutRoot",
+        "initializer_candidates": null
+      },
+      {
+        "module": "SwiftUI",
+        "nominal": "_FocusSystem",
+        "initializer_candidates": null
+      },
+      {
+        "module": "SwiftUI",
+        "nominal": "_ScrollViewProxy",
+        "initializer_candidates": null
+      }
+    ]
+  },
+  "setalgebra_parameter_counterfactual": {
+    "target_rows_before": [
+      "1746\tmeasure: receiver parameters have unsupported Go lowering\tSwiftUI.TableColumnCustomizationBehavior.contains:=SwiftUI.TableColumnCustomizationBehavior.Element#false->Swift.Bool",
+      "1747\tmeasure: receiver parameters have unsupported Go lowering\tSwiftUI.TableColumnCustomizationBehavior.union:=SwiftUI.TableColumnCustomizationBehavior#false->SwiftUI.TableColumnCustomizationBehavior",
+      "1748\tmeasure: receiver parameters have unsupported Go lowering\tSwiftUI.TableColumnCustomizationBehavior.intersection:=SwiftUI.TableColumnCustomizationBehavior#false->SwiftUI.TableColumnCustomizationBehavior",
+      "1749\tmeasure: receiver parameters have unsupported Go lowering\tSwiftUI.TableColumnCustomizationBehavior.symmetricDifference:=SwiftUI.TableColumnCustomizationBehavior#false->SwiftUI.TableColumnCustomizationBehavior",
+      "2174\tmeasure: receiver parameters have unsupported Go lowering\tSwiftUI.AccessibilityTechnologies.union:=SwiftUI.AccessibilityTechnologies#false->SwiftUI.AccessibilityTechnologies",
+      "2176\tmeasure: receiver parameters have unsupported Go lowering\tSwiftUI.AccessibilityTechnologies.intersection:=SwiftUI.AccessibilityTechnologies#false->SwiftUI.AccessibilityTechnologies",
+      "2178\tmeasure: receiver parameters have unsupported Go lowering\tSwiftUI.AccessibilityTechnologies.symmetricDifference:=SwiftUI.AccessibilityTechnologies#false->SwiftUI.AccessibilityTechnologies",
+      "2180\tmeasure: receiver parameters have unsupported Go lowering\tSwiftUI.AccessibilityTechnologies.contains:=SwiftUI.AccessibilityTechnologies#false->Swift.Bool",
+      "2185\tmeasure: receiver parameters have unsupported Go lowering\tSwiftUI.ext:AccessibilityTechnologies._setAccessibilityTechnologiesVoiceOver:=SwiftUI.AccessibilityTechnologies#false",
+      "2186\tmeasure: receiver parameters have unsupported Go lowering\tSwiftUI.ext:AccessibilityTechnologies._setAccessibilityTechnologiesSwitchControl:=SwiftUI.AccessibilityTechnologies#false",
+      "2187\tmeasure: receiver parameters have unsupported Go lowering\tSwiftUI.ext:AccessibilityTechnologies._setAccessibilityTechnologiesFullKeyboardAccess:=SwiftUI.AccessibilityTechnologies#false"
+    ],
+    "target_rows_after": [
+      "1746\tmeasure: cannot mangle receiver method: mangle func SwiftUI.contains: parameter \"SwiftUI.TableColumnCustomizationBehavior.Element\": type \"SwiftUI.TableColumnCustomizationBehavior.Element\" needs a nominal kind\tSwiftUI.TableColumnCustomizationBehavior.contains:=SwiftUI.TableColumnCustomizationBehavior.Element#false->Swift.Bool",
+      "1747\tmeasure: receiver result type SwiftUI.TableColumnCustomizationBehavior has unsupported Go lowering\tSwiftUI.TableColumnCustomizationBehavior.union:=SwiftUI.TableColumnCustomizationBehavior#false->SwiftUI.TableColumnCustomizationBehavior",
+      "1748\tmeasure: receiver result type SwiftUI.TableColumnCustomizationBehavior has unsupported Go lowering\tSwiftUI.TableColumnCustomizationBehavior.intersection:=SwiftUI.TableColumnCustomizationBehavior#false->SwiftUI.TableColumnCustomizationBehavior",
+      "1749\tmeasure: receiver result type SwiftUI.TableColumnCustomizationBehavior has unsupported Go lowering\tSwiftUI.TableColumnCustomizationBehavior.symmetricDifference:=SwiftUI.TableColumnCustomizationBehavior#false->SwiftUI.TableColumnCustomizationBehavior",
+      "2174\tmeasure: receiver result type SwiftUI.AccessibilityTechnologies has unsupported Go lowering\tSwiftUI.AccessibilityTechnologies.union:=SwiftUI.AccessibilityTechnologies#false->SwiftUI.AccessibilityTechnologies",
+      "2176\tmeasure: receiver result type SwiftUI.AccessibilityTechnologies has unsupported Go lowering\tSwiftUI.AccessibilityTechnologies.intersection:=SwiftUI.AccessibilityTechnologies#false->SwiftUI.AccessibilityTechnologies",
+      "2178\tmeasure: receiver result type SwiftUI.AccessibilityTechnologies has unsupported Go lowering\tSwiftUI.AccessibilityTechnologies.symmetricDifference:=SwiftUI.AccessibilityTechnologies#false->SwiftUI.AccessibilityTechnologies",
+      "2185\tmeasure: receiver method has 0 results; exactly one is required\tSwiftUI.ext:AccessibilityTechnologies._setAccessibilityTechnologiesVoiceOver:=SwiftUI.AccessibilityTechnologies#false",
+      "2186\tmeasure: receiver method has 0 results; exactly one is required\tSwiftUI.ext:AccessibilityTechnologies._setAccessibilityTechnologiesSwitchControl:=SwiftUI.AccessibilityTechnologies#false",
+      "2187\tmeasure: receiver method has 0 results; exactly one is required\tSwiftUI.ext:AccessibilityTechnologies._setAccessibilityTechnologiesFullKeyboardAccess:=SwiftUI.AccessibilityTechnologies#false"
+    ],
+    "modules": [
+      {
+        "name": "CryptoKit",
+        "accepted_before": 24,
+        "accepted_after": 24,
+        "gained": [],
+        "lost": []
+      },
+      {
+        "name": "Foundation",
+        "accepted_before": 96,
+        "accepted_after": 96,
+        "gained": [],
+        "lost": []
+      },
+      {
+        "name": "SwiftUI",
+        "accepted_before": 343,
+        "accepted_after": 345,
+        "gained": [
+          "SwiftUI.AccessibilityTechnologies.contains:=SwiftUI.AccessibilityTechnologies#false->Swift.Bool",
+          "SwiftUI.AccessibilityTechnologies.init()"
+        ],
+        "lost": []
+      }
+    ]
+  }
+}
