@@ -5,36 +5,29 @@ package swiftuiprobe
 import (
 	"os"
 	"unsafe"
-
-	"github.com/ebitengine/purego"
 )
-
-var nsDeviceRGBColorSpace uintptr
-
-func initT10RGBSpace() {
-	if nsDeviceRGBColorSpace != 0 {
-		return
-	}
-	sym, err := purego.Dlsym(libAppKitProbe, "NSDeviceRGBColorSpace")
-	if err == nil && sym != 0 {
-		nsDeviceRGBColorSpace = *(*uintptr)(unsafe.Pointer(sym))
-	}
-}
 
 func t10WindowForHost(host uintptr) uintptr {
 	app := probeMsgSend(probeGetClass("NSApplication"), probeSel("sharedApplication"))
 	probeMsgSend(app, probeSel("setActivationPolicy:"), uintptr(0))
 	probeMsgSend(app, probeSel("finishLaunching"))
 
+	// The content rect is an NSRect in v0-v3; styleMask, backing and defer
+	// are the integer arguments. Through probeMsgSend this produced a
+	// 100x100 window instead of the requested 320x160.
+	// [Measured: TestT39RectArgument]
 	alloc := probeMsgSend(probeGetClass("NSWindow"), probeSel("alloc"))
-	win := probeMsgSend(alloc, probeSel("initWithContentRect:styleMask:backing:defer:"),
-		float64(100), float64(100), float64(320), float64(160),
-		uintptr(1), uintptr(2), uintptr(0))
+	win := probeMsgSendABI(alloc, probeSel("initWithContentRect:styleMask:backing:defer:"),
+		[]uintptr{1, 2, 0}, []float64{100, 100, 320, 160})
 	probeMsgSend(win, probeSel("setContentView:"), host)
 	contentView := probeMsgSend(win, probeSel("contentView"))
 	if contentView != 0 {
-		bounds := probeMsgSend(contentView, probeSel("bounds"))
-		probeMsgSend(host, probeSel("setFrame:"), bounds)
+		// -bounds RETURNS an NSRect in v0-v3 and -setFrame: PASSES one in
+		// v0-v3. probeMsgSend got both halves wrong, so the hosting view
+		// was framed from one integer register holding the low word of a
+		// double.
+		x, y, w, h := probeMsgSendRect(contentView, probeSel("bounds"))
+		probeMsgSendABI(host, probeSel("setFrame:"), nil, []float64{x, y, w, h})
 	}
 	probeMsgSend(win, probeSel("makeKeyAndOrderFront:"), uintptr(0))
 	if os.Getenv("SWIFTUI_TEST_ACTIVATE") != "" {
@@ -43,9 +36,7 @@ func t10WindowForHost(host uintptr) uintptr {
 	probeMsgSend(host, probeSel("layoutSubtreeIfNeeded"))
 	probeMsgSend(host, probeSel("displayIfNeeded"))
 
-	mainRunLoop := probeMsgSend(probeGetClass("NSRunLoop"), probeSel("mainRunLoop"))
-	date := probeMsgSend(probeGetClass("NSDate"), probeSel("dateWithTimeIntervalSinceNow:"), float64(0.3))
-	probeMsgSend(mainRunLoop, probeSel("runUntilDate:"), date)
+	probeRunLoop(0.3)
 	return win
 }
 
@@ -74,13 +65,17 @@ func t10NSEventPress(window uintptr) int {
 		return 0
 	}
 	winNum := probeMsgSend(window, probeSel("windowNumber"))
-	now := probeMsgSend(probeGetClass("NSDate"), probeSel("timeIntervalSinceReferenceDate"))
-	nowF := *(*float64)(unsafe.Pointer(&now))
+	// Same three defects as t21PressAt, and repaired under the same three
+	// controls: the timestamp is a Double return, the location an NSPoint
+	// argument, the pump interval a Double argument.
+	// [Measured: TestT39DoubleReturn, TestT39PointArgument, TestT39DoubleArgument]
+	nowF := probeMsgSendDouble(probeGetClass("NSDate"), probeSel("timeIntervalSinceReferenceDate"), nil, nil)
 
-	down := probeMsgSend(probeGetClass("NSEvent"), probeSel("mouseEventWithType:location:modifierFlags:timestamp:windowNumber:context:eventNumber:clickCount:pressure:"),
-		uintptr(1), float64(160), float64(80), uintptr(0), nowF, winNum, uintptr(0), uintptr(0), uintptr(1), float64(1.0))
-	up := probeMsgSend(probeGetClass("NSEvent"), probeSel("mouseEventWithType:location:modifierFlags:timestamp:windowNumber:context:eventNumber:clickCount:pressure:"),
-		uintptr(2), float64(160), float64(80), uintptr(0), nowF+0.01, winNum, uintptr(0), uintptr(0), uintptr(1), float64(1.0))
+	event := probeSel("mouseEventWithType:location:modifierFlags:timestamp:windowNumber:context:eventNumber:clickCount:pressure:")
+	down := probeMsgSendABI(probeGetClass("NSEvent"), event,
+		[]uintptr{1, 0, winNum, 0, 0, 1}, []float64{160, 80, nowF, 1.0})
+	up := probeMsgSendABI(probeGetClass("NSEvent"), event,
+		[]uintptr{2, 0, winNum, 0, 0, 1}, []float64{160, 80, nowF + 0.01, 1.0})
 
 	if down == 0 || up == 0 {
 		return -1
@@ -88,9 +83,7 @@ func t10NSEventPress(window uintptr) int {
 	probeMsgSend(window, probeSel("sendEvent:"), down)
 	probeMsgSend(window, probeSel("sendEvent:"), up)
 
-	mainRunLoop := probeMsgSend(probeGetClass("NSRunLoop"), probeSel("mainRunLoop"))
-	date := probeMsgSend(probeGetClass("NSDate"), probeSel("dateWithTimeIntervalSinceNow:"), float64(0.2))
-	probeMsgSend(mainRunLoop, probeSel("runUntilDate:"), date)
+	probeRunLoop(0.2)
 	return 1
 }
 
@@ -110,17 +103,35 @@ func t10WindowOrderOut(window uintptr) {
 	}
 }
 
+// t10RenderView draws view into an off-screen bitmap and writes it to path as
+// a PNG. It returns 1 on success.
+//
+// Both AppKit calls below take an NSRect and so must go through
+// probeMsgSendABI: the plain probeMsgSend path passes the rect's doubles in
+// integer registers, which draws nothing at all. The rep comes from the view's
+// own bitmapImageRepForCachingDisplayInRect: so that its size, scale factor
+// and colour space are the ones AppKit chose for this view, rather than ones
+// this package guessed.
 func t10RenderView(view uintptr, path string) int {
 	if view == 0 {
 		return 0
 	}
-	initT10RGBSpace()
-	rep := probeMsgSend(probeMsgSend(probeGetClass("NSBitmapImageRep"), probeSel("alloc")), probeSel("initWithBitmapDataPlanes:pixelsWide:pixelsHigh:bitsPerSample:samplesPerPixel:hasAlpha:isPlanar:colorSpaceName:bitmapFormat:bytesPerRow:bitsPerPixel:"),
-		uintptr(0), uintptr(320), uintptr(160), uintptr(8), uintptr(4), uintptr(1), uintptr(0), nsDeviceRGBColorSpace, uintptr(0), uintptr(0), uintptr(0))
+	rep := probeMsgSendABI(view, probeSel("bitmapImageRepForCachingDisplayInRect:"), nil,
+		[]float64{0, 0, 320, 160})
 	if rep == 0 {
 		return 0
 	}
-	probeMsgSend(view, probeSel("cacheDisplayInRect:toBitmapImageRep:"), float64(0), float64(0), float64(320), float64(160), rep)
+	if os.Getenv("SWIFTUI_RENDER_INTEGER_ABI") == "1" {
+		// Blindness simulator: restore the defect this function was
+		// repaired for, so a test can prove its own assertions still
+		// hold when the harness stops seeing. A render assertion that
+		// passes under this knob is not measuring the view.
+		probeMsgSend(view, probeSel("cacheDisplayInRect:toBitmapImageRep:"),
+			float64(0), float64(0), float64(320), float64(160), rep)
+	} else {
+		probeMsgSendABI(view, probeSel("cacheDisplayInRect:toBitmapImageRep:"),
+			[]uintptr{rep}, []float64{0, 0, 320, 160})
+	}
 	data := probeMsgSend(rep, probeSel("representationUsingType:properties:"), uintptr(4), uintptr(0))
 	if data == 0 {
 		return 0

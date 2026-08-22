@@ -4,9 +4,12 @@ package swiftuiprobe
 
 import (
 	"fmt"
+	"math"
+	"os"
 	"unsafe"
 
 	"github.com/ebitengine/purego"
+	"github.com/tmc/swiftgo/swiftcall"
 )
 
 var (
@@ -73,6 +76,41 @@ func probeMsgSend(target, selector uintptr, args ...any) uintptr {
 	return r1
 }
 
+// probeMsgSendABI sends a message whose signature contains floating-point
+// arguments.
+//
+// probeMsgSend above appends every argument to one integer sequence, so a
+// float64 travels as its bit pattern in an integer register. The arm64
+// procedure call standard passes floating-point arguments in v0-v7 and
+// integers in x0-x7 independently, so for a selector such as
+// cacheDisplayInRect:toBitmapImageRep: that path delivers a garbage rect and
+// puts the object argument four registers past where the callee reads it.
+// Measured: through probeMsgSend a SwiftUI hosting view renders 0 ink pixels,
+// through this function 398 — see TestT37RenderDiagnose.
+//
+// Integer arguments (including the receiver and selector) and floating-point
+// arguments are given in separate slices because they occupy separate register
+// files; interleaving them in source order would not change the placement.
+func probeMsgSendABI(target, selector uintptr, ints []uintptr, floats []float64) uintptr {
+	initProbeObjC()
+	args := make([]swiftcall.Arg, 0, 2+len(ints)+len(floats))
+	// swiftcall's own self argument lands in x20, the Swift convention.
+	// objc_msgSend reads its receiver from x0, so it is an ordinary
+	// leading integer argument here.
+	args = append(args, swiftcall.Int(target), swiftcall.Int(selector))
+	for _, v := range ints {
+		args = append(args, swiftcall.Int(v))
+	}
+	for _, v := range floats {
+		args = append(args, swiftcall.Float(math.Float64bits(v)))
+	}
+	r, err := swiftcall.Invoke(objcMsgSendProbeFn, 0, 0, args)
+	if err != nil {
+		return 0
+	}
+	return r.R1
+}
+
 func t21PressAt(window uintptr, x, y float64) int {
 	if window == 0 || probeMsgSend(window, probeSel("isVisible")) == 0 {
 		return 0
@@ -82,13 +120,21 @@ func t21PressAt(window uintptr, x, y float64) int {
 		return 0
 	}
 	winNum := probeMsgSend(window, probeSel("windowNumber"))
-	now := probeMsgSend(probeGetClass("NSDate"), probeSel("timeIntervalSinceReferenceDate"))
-	nowF := *(*float64)(unsafe.Pointer(&now))
+	// The timestamp is a Double return: it comes back in v0, and reading
+	// probeMsgSend's x0 as a float64 yielded exactly 0.
+	// [Measured: TestT39DoubleReturn]
+	nowF := probeMsgSendDouble(probeGetClass("NSDate"), probeSel("timeIntervalSinceReferenceDate"), nil, nil)
 
-	down := probeMsgSend(probeGetClass("NSEvent"), probeSel("mouseEventWithType:location:modifierFlags:timestamp:windowNumber:context:eventNumber:clickCount:pressure:"),
-		uintptr(1), x, y, uintptr(0), nowF, winNum, uintptr(0), uintptr(0), uintptr(1), float64(1.0))
-	up := probeMsgSend(probeGetClass("NSEvent"), probeSel("mouseEventWithType:location:modifierFlags:timestamp:windowNumber:context:eventNumber:clickCount:pressure:"),
-		uintptr(2), x, y, uintptr(0), nowF+0.01, winNum, uintptr(0), uintptr(0), uintptr(1), float64(1.0))
+	// location is an NSPoint in v0-v1 and timestamp/pressure are Doubles in
+	// v2-v3; type, modifierFlags, windowNumber, context, eventNumber and
+	// clickCount are the integer arguments. Sent through probeMsgSend the
+	// coordinates arrived as denormal garbage near zero.
+	// [Measured: TestT39PointArgument]
+	event := probeSel("mouseEventWithType:location:modifierFlags:timestamp:windowNumber:context:eventNumber:clickCount:pressure:")
+	down := probeMsgSendABI(probeGetClass("NSEvent"), event,
+		[]uintptr{1, 0, winNum, 0, 0, 1}, []float64{x, y, nowF, 1.0})
+	up := probeMsgSendABI(probeGetClass("NSEvent"), event,
+		[]uintptr{2, 0, winNum, 0, 0, 1}, []float64{x, y, nowF + 0.01, 1.0})
 
 	if down == 0 || up == 0 {
 		return -1
@@ -96,10 +142,31 @@ func t21PressAt(window uintptr, x, y float64) int {
 	probeMsgSend(window, probeSel("sendEvent:"), down)
 	probeMsgSend(window, probeSel("sendEvent:"), up)
 
-	mainRunLoop := probeMsgSend(probeGetClass("NSRunLoop"), probeSel("mainRunLoop"))
-	date := probeMsgSend(probeGetClass("NSDate"), probeSel("dateWithTimeIntervalSinceNow:"), float64(0.08))
-	probeMsgSend(mainRunLoop, probeSel("runUntilDate:"), date)
+	probeRunLoop(0.08)
 	return 1
+}
+
+// probeRunLoop turns the main run loop for seconds.
+//
+// The interval is a Double argument. Through probeMsgSend the resulting date
+// was +0.000s from now, so runUntilDate: returned immediately and every "pump
+// the run loop" in this package was a no-op.
+// [Measured: TestT39DoubleArgument]
+// SWIFTUI_RUNLOOP_NOOP=1 restores the pre-repair behaviour, in which the pump
+// returned immediately. It exists so that a test whose result changes after
+// this repair can be attributed rather than argued about: making a no-op pump
+// real changes timing everywhere it is called.
+func probeRunLoop(seconds float64) {
+	if os.Getenv("SWIFTUI_RUNLOOP_NOOP") == "1" {
+		return
+	}
+	loop := probeMsgSend(probeGetClass("NSRunLoop"), probeSel("mainRunLoop"))
+	date := probeMsgSendABI(probeGetClass("NSDate"), probeSel("dateWithTimeIntervalSinceNow:"),
+		nil, []float64{seconds})
+	if loop == 0 || date == 0 {
+		return
+	}
+	probeMsgSend(loop, probeSel("runUntilDate:"), date)
 }
 
 func t21ContentSize(window uintptr) (w, h float64, flipped, ok bool) {
@@ -112,4 +179,39 @@ func t21ContentSize(window uintptr) (w, h float64, flipped, ok bool) {
 	}
 	isFlipped := probeMsgSend(contentView, probeSel("isFlipped")) != 0
 	return 320, 160, isFlipped, true
+}
+
+// probeMsgSendDouble sends a message whose return value is a Double. It reads
+// v0, where the arm64 ABI returns it, rather than x0.
+func probeMsgSendDouble(target, selector uintptr, ints []uintptr, floats []float64) float64 {
+	initProbeObjC()
+	args := make([]swiftcall.Arg, 0, 2+len(ints)+len(floats))
+	args = append(args, swiftcall.Int(target), swiftcall.Int(selector))
+	for _, v := range ints {
+		args = append(args, swiftcall.Int(v))
+	}
+	for _, v := range floats {
+		args = append(args, swiftcall.Float(math.Float64bits(v)))
+	}
+	r, err := swiftcall.Invoke(objcMsgSendProbeFn, 0, 0, args)
+	if err != nil {
+		return math.NaN()
+	}
+	return math.Float64frombits(uint64(r.F[0][0]))
+}
+
+// probeMsgSendRect sends a message returning an NSRect. Four doubles are a
+// homogeneous floating-point aggregate, returned in v0-v3.
+func probeMsgSendRect(target, selector uintptr) (x, y, w, h float64) {
+	initProbeObjC()
+	r, err := swiftcall.Invoke(objcMsgSendProbeFn, 0, 0, []swiftcall.Arg{
+		swiftcall.Int(target), swiftcall.Int(selector),
+	})
+	if err != nil {
+		return math.NaN(), math.NaN(), math.NaN(), math.NaN()
+	}
+	return math.Float64frombits(uint64(r.F[0][0])),
+		math.Float64frombits(uint64(r.F[1][0])),
+		math.Float64frombits(uint64(r.F[2][0])),
+		math.Float64frombits(uint64(r.F[3][0]))
 }

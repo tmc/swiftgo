@@ -55,14 +55,27 @@ func TestStateHostRender(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		// A blind harness renders blank in both directions, which makes
+		// the renders equal no matter what root replacement did. Before
+		// either branch below is allowed to draw a conclusion from
+		// "equal", the harness must show it drew anything at all;
+		// otherwise this test and its mutation both report on the
+		// harness rather than on SwiftUI.
+		firstInk := t37InkFromPNG(t, first)
+		secondInk := t37InkFromPNG(t, second)
+		if firstInk == 0 || secondInk == 0 {
+			t.Fatalf("render readback is blind: hosted renders drew ink %d and %d px; "+
+				"neither this test nor its mutation measures root replacement in that state", firstInk, secondInk)
+		}
 		if bytes.Equal(first, second) {
 			if os.Getenv("SWIFTUI_STATE_KEEP_ROOT") == "1" {
 				fmt.Fprintln(os.Stderr, "swiftgo state root-replacement mutation active")
 				os.Exit(1)
 			}
-			t.Fatalf("persistent host renders did not change: %d bytes", len(first))
+			t.Fatalf("persistent host renders did not change: %d bytes, %d ink px", len(first), firstInk)
 		}
-		t.Logf("persistent host renders differ: %d and %d bytes", len(first), len(second))
+		t.Logf("persistent host renders differ: %d and %d bytes (%d and %d ink px)",
+			len(first), len(second), firstInk, secondInk)
 	})
 }
 
