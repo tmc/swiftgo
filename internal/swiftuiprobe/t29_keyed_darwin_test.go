@@ -265,9 +265,27 @@ func t29KeyedAnyView(t testT, rt *swiftruntime.Runtime, alloc *swiftarray.Alloca
 
 // TestT29HandBuiltKeyPath repeats the generic initializer call with the
 // relative key-path pattern that Go constructs before swift_getKeyPath.
+//
+// It runs in a child process. A fault in swift_getKeyPath arrives during cgo
+// execution, which is not a Go panic onMain can carry back: it kills the test
+// binary where it stands and every test after this one goes unreported. That
+// is what made the tagged suite unmeasurable even once T29 itself landed —
+// measured 10 of 10 standalone runs when t29SelfKeyPathPattern still built its
+// pattern in a heap buffer with no live Go reference. Out of process the same
+// fault would be an ordinary RED result carrying the child's trace. The
+// expectation is unchanged: this test requires the hand-built pattern to work.
 func TestT29HandBuiltKeyPath(t *testing.T) {
-	t.Setenv("SWIFTUI_T29_HAND_BUILT_KEYPATH", "1")
-	TestT29CompiledKeyPath(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT29CompiledKeyPath$", "-test.timeout=45s")
+	cmd.Env = append(os.Environ(), "SWIFTUI_T29_HAND_BUILT_KEYPATH=1")
+	out, err := cmd.CombinedOutput()
+	if ctx.Err() != nil {
+		t.Fatalf("T29 hand-built key path timed out: %s", out)
+	}
+	if err != nil {
+		t.Fatalf("T29 hand-built key path: %v: %s", err, out)
+	}
 }
 
 // TestT29ContentMutation makes the checked-in callback-count assertion go
@@ -280,6 +298,32 @@ func TestT29ContentMutation(t *testing.T) {
 	out, err := cmd.CombinedOutput()
 	if err == nil || ctx.Err() != nil || !bytes.Contains(out, []byte("swiftgo T29 content-count mutation active: got 14, want 15")) {
 		t.Fatalf("T29 content-count mutation: %v: %s", err, out)
+	}
+}
+
+// TestT29RawCallbackMutation removes the register-shuffling trampoline from
+// the content closure's entry point and requires the fault back.
+//
+// Registering the purego callback directly is the defect this probe shipped
+// with: Swift passes the indirect AnyView result in x8 and the closure context
+// in x20, purego hands a Go function only x0-x7, so the callback read x1 and
+// x2 instead. It faulted 12 of 12 standalone runs before the trampoline and
+// 0 of 20 after. A green T29 that stays green under this knob is not measuring
+// the trampoline.
+func TestT29RawCallbackMutation(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT29CompiledKeyPath$", "-test.timeout=45s")
+	cmd.Env = append(os.Environ(), "SWIFTUI_T29_RAW_CALLBACK=1")
+	out, err := cmd.CombinedOutput()
+	if err == nil {
+		t.Fatalf("T29 raw-callback mutation unexpectedly passed: %s", out)
+	}
+	if ctx.Err() != nil {
+		t.Fatalf("T29 raw-callback mutation timed out: %s", out)
+	}
+	if !bytes.Contains(out, []byte("t29_keyed_darwin.go")) {
+		t.Fatalf("T29 raw-callback mutation failed away from the content closure: %s", out)
 	}
 }
 
