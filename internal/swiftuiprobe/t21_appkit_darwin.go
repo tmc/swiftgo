@@ -139,6 +139,9 @@ func t21PressAt(window uintptr, x, y float64) int {
 	if down == 0 || up == 0 {
 		return -1
 	}
+	if code := t10RequireHit(window, x, y); code != 1 {
+		return code
+	}
 	probeMsgSend(window, probeSel("sendEvent:"), down)
 	probeMsgSend(window, probeSel("sendEvent:"), up)
 

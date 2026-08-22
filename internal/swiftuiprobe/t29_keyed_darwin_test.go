@@ -140,7 +140,7 @@ func TestT29CompiledKeyPath(t *testing.T) {
 		reordered := t29KeyedAnyView(t, rt, alloc, init, feType, feWitness, intType, arrayType, anyType, arrayWitness, intWitness, anyWitness, keyPath, 1, 1, 0)
 
 		window := t10HostWindow(t, rt, out)
-		host := t10WindowContentView(window)
+		host := t10WindowHostView(window)
 		if host == 0 {
 			t.Fatal("keyed ForEach host content view is nil")
 		}
@@ -160,7 +160,7 @@ func TestT29CompiledKeyPath(t *testing.T) {
 		t29SetTable(2, 0, *(*uintptr)(freshAlpha.Pointer()))
 		t29SetTable(2, 1, *(*uintptr)(freshBeta.Pointer()))
 		freshWindow := t10HostWindow(t, rt, t29KeyedAnyView(t, rt, alloc, init, feType, feWitness, intType, arrayType, anyType, arrayWitness, intWitness, anyWitness, keyPath, 2, 0, 1))
-		freshImage := t14Render(t, t10WindowContentView(freshWindow), "t29-fresh")
+		freshImage := t14Render(t, t10WindowHostView(freshWindow), "t29-fresh")
 		t10WindowOrderOut(freshWindow)
 		if bytes.Equal(image, freshImage) {
 			t.Fatalf("keyed ForEach identity discriminator is blind: persistent and fresh both %d bytes", len(image))
@@ -177,7 +177,7 @@ func TestT29CompiledKeyPath(t *testing.T) {
 		t29SetTable(3, 0, *(*uintptr)(expectedAlpha.Pointer()))
 		t29SetTable(3, 1, *(*uintptr)(expectedBeta.Pointer()))
 		expectedWindow := t10HostWindow(t, rt, t29KeyedAnyView(t, rt, alloc, init, feType, feWitness, intType, arrayType, anyType, arrayWitness, intWitness, anyWitness, keyPath, 3, 1, 0))
-		expectedImage := t14Render(t, t10WindowContentView(expectedWindow), "t29-expected")
+		expectedImage := t14Render(t, t10WindowHostView(expectedWindow), "t29-expected")
 		t10WindowOrderOut(expectedWindow)
 		if len(image) < 64 || !bytes.Equal(image[:8], []byte{'\x89', 'P', 'N', 'G', '\r', '\n', '\x1a', '\n'}) {
 			t.Fatal("keyed ForEach render is not a PNG")

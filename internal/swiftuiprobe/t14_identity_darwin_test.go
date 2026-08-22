@@ -31,7 +31,7 @@ func TestT14AnyViewIdentity(t *testing.T) {
 		rt := openSwiftUI(t)
 		first := t14IdentityView(t, rt, b.identityNew, t14IdentityNew)
 		window := t10HostWindow(t, rt, first)
-		host := t10WindowContentView(window)
+		host := t10WindowHostView(window)
 		if host == 0 {
 			t.Fatal("identity host content view is nil")
 		}
@@ -47,7 +47,7 @@ func TestT14AnyViewIdentity(t *testing.T) {
 		after := t14Render(t, host, "after")
 
 		fresh := t10HostWindow(t, rt, t14IdentityView(t, rt, b.identityNew, t14IdentityNew))
-		freshImage := t14Render(t, t10WindowContentView(fresh), "fresh")
+		freshImage := t14Render(t, t10WindowHostView(fresh), "fresh")
 		if bytes.Equal(before, freshImage) {
 			t.Fatalf("identity discriminator is blind: persistent and fresh host both rendered %d bytes", len(before))
 		}

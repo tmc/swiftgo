@@ -94,7 +94,7 @@ func TestT23ForEach(t *testing.T) {
 		defer t23Destroy(t, leafA)
 		t23SetTable(0, *(*uintptr)(leafA.Pointer()))
 		window := t10HostWindow(t, rt, t23ForEachAnyView(t, rt, 1))
-		host := t10WindowContentView(window)
+		host := t10WindowHostView(window)
 		if host == 0 {
 			t.Fatal("ForEach identity host content view is nil")
 		}
@@ -132,7 +132,7 @@ func TestT23ForEach(t *testing.T) {
 		defer t23Destroy(t, fresh)
 		t23SetTable(0, *(*uintptr)(fresh.Pointer()))
 		freshWindow := t10HostWindow(t, rt, t23ForEachAnyView(t, rt, 1))
-		freshImage := t14Render(t, t10WindowContentView(freshWindow), "fresh")
+		freshImage := t14Render(t, t10WindowHostView(freshWindow), "fresh")
 		if bytes.Equal(before, freshImage) {
 			t.Fatalf("ForEach identity discriminator is blind: persistent and fresh both %d bytes", len(before))
 		}
@@ -196,7 +196,7 @@ func t23NativeIdentityForEach(t testT, rt *swiftruntime.Runtime, init uintptr, c
 func t23RenderNativeIdentity(t testT, rt *swiftruntime.Runtime, init uintptr, count int64, name string) []byte {
 	t.Helper()
 	window := t10HostWindow(t, rt, t23NativeIdentityForEach(t, rt, init, count))
-	host := t10WindowContentView(window)
+	host := t10WindowHostView(window)
 	if host == 0 {
 		t.Fatalf("compiled Swift ForEach %s host content view is nil", name)
 	}
@@ -306,7 +306,7 @@ func t23ForEachAnyView(t testT, rt *swiftruntime.Runtime, count int64) *swiftrun
 func t23Render(t testT, rt *swiftruntime.Runtime, count int64, name string) []byte {
 	t.Helper()
 	window := t10HostWindow(t, rt, t23ForEachAnyView(t, rt, count))
-	host := t10WindowContentView(window)
+	host := t10WindowHostView(window)
 	if host == 0 {
 		t.Fatalf("ForEach %s host content view is nil", name)
 	}

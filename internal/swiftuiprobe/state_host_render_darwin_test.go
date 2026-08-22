@@ -26,7 +26,7 @@ func TestStateHostRender(t *testing.T) {
 		before := directTextAnyView(t, rt, "state-before")
 		after := directTextAnyView(t, rt, "state-after")
 		window := t10HostWindow(t, rt, before)
-		host := t10WindowContentView(window)
+		host := t10WindowHostView(window)
 		if host == 0 {
 			t.Fatal("NSHostingView content view is nil")
 		}

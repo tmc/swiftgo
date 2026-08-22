@@ -34,7 +34,7 @@ func TestQ2RenderReadbackControl(t *testing.T) {
 			view := directTextAnyView(t, rt, text)
 			window := t10HostWindow(t, rt, view)
 			defer t10WindowOrderOut(window)
-			host := t10WindowContentView(window)
+			host := t10WindowHostView(window)
 			if host == 0 {
 				t.Fatalf("%s: NSHostingView content view is nil", name)
 			}

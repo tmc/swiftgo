@@ -37,7 +37,7 @@ func TestT37RenderDiagnose(t *testing.T) {
 		view := directTextAnyView(t, rt, "diagnose")
 		window := t10HostWindow(t, rt, view)
 		defer t10WindowOrderOut(window)
-		host := t10WindowContentView(window)
+		host := t10WindowHostView(window)
 		if host == 0 {
 			t.Fatal("NSHostingView content view is nil")
 		}

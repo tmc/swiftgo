@@ -80,3 +80,80 @@ func t13VisibleButtonChild(t testT, extra []string, marker string, wantFailure b
 		t.Fatalf("visible Button child: %v: %s", err, out)
 	}
 }
+
+// TestT13HostFillsWindow asserts the geometry every press in this package
+// depends on: the hosting view still covers the window's content area after the
+// run loop has laid it out, and the centre of that area hits the hosting view.
+//
+// The hosting view used to be the window's content view, and SwiftUI collapsed
+// it to its fitting size -- 74x24 for one Button -- during the first real
+// layout pass. Every press aimed at the 320x160 content area then landed on
+// nothing. This test fails at the geometry rather than three layers up at a
+// sentinel that stayed 0 for an unexplained reason.
+func TestT13HostFillsWindow(t *testing.T) {
+	onMain(t, func(t testT) {
+		rt := openSwiftUI(t)
+		root, _ := directT10ButtonAnyView(t, rt, t10ButtonCallbackAddress())
+		window := t10HostWindow(t, rt, root)
+		defer t10WindowOrderOut(window)
+		cx, cy, cw, ch := t10WindowContentRect(window)
+		if cw <= 0 || ch <= 0 {
+			t.Fatalf("window content rect is empty: [%g %g %g %g]", cx, cy, cw, ch)
+		}
+		host := t10WindowHostView(window)
+		if host == 0 {
+			t.Fatal("no hosting view recorded for window")
+		}
+		hx, hy, hw, hh := probeMsgSendRect(host, probeSel("bounds"))
+		if hw < cw || hh < ch {
+			t.Fatalf("hosting view does not cover the content area: host=[%g %g %g %g] content=[%g %g %g %g]",
+				hx, hy, hw, hh, cx, cy, cw, ch)
+		}
+		if hit := t10HitTest(window, cx+cw/2, cy+ch/2); hit == 0 {
+			t.Fatalf("content centre (%g,%g) hits no view", cx+cw/2, cy+ch/2)
+		}
+	})
+}
+
+// TestT13HostAsContentViewMutation puts the hosting view back in as the
+// window's content view and requires the geometry assertion to fail.
+//
+// Without this the check above could be one that cannot fail. It names the
+// press-point diagnostic too, so a pass here means the loud failure path is the
+// one that ran, not some other error on the way.
+func TestT13HostAsContentViewMutation(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT13HostFillsWindow$", "-test.timeout=45s")
+	cmd.Env = append(os.Environ(), "SWIFTUI_T10_HOST_AS_CONTENT=1")
+	out, err := cmd.CombinedOutput()
+	if err == nil {
+		t.Fatalf("host-as-content-view mutation unexpectedly passed: %s", out)
+	}
+	if ctx.Err() != nil {
+		t.Fatalf("host-as-content-view mutation timed out: %s", out)
+	}
+	if !bytes.Contains(out, []byte("hosting view does not cover the content area")) {
+		t.Fatalf("host-as-content-view mutation failed for another reason: %s", out)
+	}
+}
+
+// TestT13PressPointMutation requires the press site itself to refuse a press
+// aimed at nothing, naming the geometry, rather than delivering it and
+// reporting an unexplained sentinel of 0.
+func TestT13PressPointMutation(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT13VisibleButton$", "-test.timeout=45s")
+	cmd.Env = append(os.Environ(), "SWIFTUI_T13_VISIBLE_CHILD=1", "SWIFTUI_T10_HOST_AS_CONTENT=1")
+	out, err := cmd.CombinedOutput()
+	if err == nil {
+		t.Fatalf("press-point mutation unexpectedly passed: %s", out)
+	}
+	if ctx.Err() != nil {
+		t.Fatalf("press-point mutation timed out: %s", out)
+	}
+	if !bytes.Contains(out, []byte("hits no view")) {
+		t.Fatalf("press-point mutation did not report the geometry: %s", out)
+	}
+}

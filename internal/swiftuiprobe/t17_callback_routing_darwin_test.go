@@ -105,7 +105,7 @@ func TestT17CallbackRetirement(t *testing.T) {
 		root, callbackContext := directT10ButtonAnyView(t, rt, t17FirstCallbackAddress())
 		defer rt.Release(callbackContext)
 		window := t10HostWindow(t, rt, root)
-		host := t10WindowContentView(window)
+		host := t10WindowHostView(window)
 		if host == 0 {
 			t.Fatal("Button host content view is nil")
 		}

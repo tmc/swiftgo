@@ -47,7 +47,7 @@ func TestT31CompiledObservationControl(t *testing.T) {
 		model := r.R1
 		defer rt.Release(model)
 		window := t10HostWindow(t, rt, value)
-		host := t10WindowContentView(window)
+		host := t10WindowHostView(window)
 		if host == 0 {
 			t.Fatal("Observation host content view is nil")
 		}
@@ -153,7 +153,7 @@ func TestT31DirectRegistrarControl(t *testing.T) {
 		}
 		view.SetInitialized()
 		window := t10HostWindow(t, rt, view)
-		host := t10WindowContentView(window)
+		host := t10WindowHostView(window)
 		if host == 0 {
 			t.Fatal("direct Observation host content view is nil")
 		}
