@@ -30,6 +30,11 @@ it.
 
 ## The fifth shape has no referent in the fixture
 
+**CLOSED 2026-08-20.** The fixture now declares one, the shape is measured, and
+it faults like the other four. See [b3f-indirect-enum-2026-08-20.md](b3f-indirect-enum-2026-08-20.md).
+The finding below is kept as it was written, because it is what the closing
+slice was measured against.
+
 `[FOUND]` B3's row names five shapes. The indirect enum is not one that was
 measured and found sound — it does not exist to measure.
 `internal/fixture/fixture.swift` declares no `indirect enum` and no
