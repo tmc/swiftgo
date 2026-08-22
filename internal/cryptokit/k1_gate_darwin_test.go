@@ -452,6 +452,12 @@ const (
 // initializers, two update methods, two finalizers, four static hash-size
 // getters and the two digest-size getters. Accepted moves from 42 to 54 with
 // zero losses and zero symbol changes among the prior forty-two.
+// Correcting the parser also sends unselected nested nominals to their actual
+// downstream refusal. That changes the histogram without admitting them: the
+// CryptoKit.Insecure nested-extension bucket disappears, 34 non-function rows
+// move to specific property, initializer and method reasons, and nested
+// nominal declarations now reach the resilient-struct receiver check. The
+// exact element-wise movement is retained in K5's dated record.
 //
 // This is the corollary stated as a measurement: a refusal removed does not
 // reveal a binding, it reveals the next refusal.
@@ -460,20 +466,20 @@ const (
 // CryptoKit.EncapsulationResult.* is now CryptoKit.KEM.EncapsulationResult.*,
 // which is a correction: the old spelling had dropped the KEM parent.
 var k1TopRefusals = map[string]int{
-	"not a function; only functions are bound":                                                           248,
+	"not a function; only functions are bound":                                                           212,
 	"generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired": 24,
 	"unsupported-shape: member of extension CryptoKit.HPKE; nested extension":                            16,
-	"generic receiver parent":                                                     15,
-	"generic: generic signature":                                                  15,
-	"property accessor is unresolved or unsupported":                              11,
-	"unsupported-shape: member of extension CryptoKit.Insecure; nested extension": 12,
-	"unsupported property type":                                                   11,
-	"member of extension HPKE; no receiver wrapper is built for that type":        8,
-	"receiver parent is not a resilient struct":                                   7,
+	"generic receiver parent":                                              15,
+	"generic: generic signature":                                           15,
+	"property accessor is unresolved or unsupported":                       13,
+	"unsupported property type":                                            38,
+	"member of extension HPKE; no receiver wrapper is built for that type": 6,
+	"receiver parent is not a resilient struct":                            25,
 	"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol":     7,
 	"generic-runtime: conformance requirement D : CryptoKit.Digest; no witness table is acquired":                      7,
-	"unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured": 6,
+	"unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured": 8,
 	"generic-runtime: conformance requirement S : Foundation.DataProtocol; no witness table is acquired":               5,
+	"throws-unmeasured: throwing init; only a throwing function's error register is measured":                          5,
 	"member of extension SecureEnclave; no receiver wrapper is built for that type":                                    5,
 }
 
