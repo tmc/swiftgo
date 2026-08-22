@@ -27,11 +27,11 @@ No compiled Swift is involved. `_NSConcreteMallocBlock` resolves through
 `dlsym` from a process linking nothing but libSystem, and `_Block_copy` and
 `_Block_release` are called directly.
 
-The transition into Go goes through cgo's `//export`, never a hand-written
-`crosscall2` call. That is not a stylistic choice: the copy and dispose helpers
-demonstrably run on threads the Go runtime has never seen (§ *Foreign threads*
-below), and the generated cgo wrapper is what performs the `needm`/`dropm`
-attachment for those.
+WITHDRAWN 2026-08-18 by D2b-2. This said the transition into Go goes through
+cgo's `//export`, never a hand-written `crosscall2` call, and that this was not
+a stylistic choice but a consequence of the attachment the cgo wrapper does.
+`0df1112` ported this package to purego four days after this was written and no
+`import "C"` remains anywhere in the repo. See `d2b2-objc-block-2026-08-18.md`.
 
 ## Measured results
 
@@ -89,13 +89,13 @@ capture word at offset 32 from the pointer it was passed and returns a value
 derived from it. This is the context word the bare C-convention tier lacks, and
 it is what would carry a `cgo.Handle`.
 
-**Copy and dispose run on foreign threads.** [PROVED]
+**Copy and dispose run on foreign threads.** [PROVED as written; NARROWED]
 
 A `_Block_copy`/`_Block_release` pair executed on a thread created by
-`pthread_create` — never registered with the Go runtime — delivers both helpers
-into Go, and `pthread_self` inside each helper equals the worker thread's
-identity, not the test's. Both helpers therefore cross into Go from an
-unattached thread and return without incident.
+`pthread_create` delivers both helpers into Go, and `pthread_self` inside each
+helper equals the worker's identity, not the test's. NARROWED 2026-08-18: under
+the cgo code that also proved entry from an UNATTACHED thread; after `0df1112`
+the start routine is a purego callback. D2b-2 re-measured it without cgo.
 
 **`_Block_release` on a block without BLOCK_NEEDS_FREE is inert.** [INFERRED]
 
@@ -115,8 +115,8 @@ start and be heap-allocated by swiftgo itself. Then:
 - The handle is deleted exactly once, in the dispose helper, when the last
   release lands.
 - That dispose can arrive on any thread at any time, so the deletion must go
-  through an `//export`ed function. `cgo.Handle.Delete` is safe there; anything
-  that assumes an attached M is not.
+  through an entry the runtime can attach a thread for. WITHDRAWN 2026-08-18:
+  this said `//export`; `purego.NewCallback` does it, measured by D2b-2.
 
 The alternative — omitting `BLOCK_NEEDS_FREE` and duplicating the handle in the
 copy helper — also works mechanically, but it means swiftgo's block can be

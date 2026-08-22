@@ -55,7 +55,7 @@ should ship independently.
     convention              representation                    tier / status
     C convention            bare C function pointer,          first; executed for
                             no context word                   @convention(c) reentrancy
-    block                   Objective-C block object          first or second; refused
+    block                   Objective-C block object          LANDED D2b-2; fabricated
     native Swift closure    thick pair; context in the self   LANDED C1a-C2c; the reverse
                             register                          trampolines exist
 
@@ -86,7 +86,7 @@ An Objective-C block is an object whose layout is not in any header this SDK
 ships. `Block.h` declares only `Block_copy` and `Block_release`;
 `Block_private.h`, which holds `struct Block_layout` and the flag values, is
 absent. So the layout below is measured from blocks clang emitted rather than
-read from a header, by `internal/objcblock`:
+read from a header (CORRECTED 2026-08-21: measured by `internal/objcblock`, removed in `cd064d2`; re-derived and asserted in `swiftobjc/block_darwin.go:58-78`):
 
     offset  field       captureless         heap, capturing
     0       isa         _NSConcreteGlobalBlock  _NSConcreteMallocBlock
