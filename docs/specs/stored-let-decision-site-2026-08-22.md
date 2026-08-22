@@ -63,3 +63,13 @@ history also repeats the old claim, but it is an immutable record of the
 refuted prediction; the live tests now carry the enforceable expectations.
 
 No admission code changed in this slice.
+
+## Gate-status correction — 2026-08-22
+
+The tagged `internal/swiftuiprobe` gate is **NOT RUN for this slice**. Another
+session owns that package and held six modified or untracked T22/T23 files
+during verification. A run attempted against that moving tree produced
+duplicate `swiftfixture` images and failures, so it is not evidence about this
+change. The scoped `swiftgen` test and untagged `go test ./...` results above
+are the gates attributable to this slice. Do not run the tagged suite while
+that package remains peer-owned.
