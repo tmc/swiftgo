@@ -9,8 +9,9 @@ import (
 // differentials. A declaration belongs here only when its stated input domain
 // excludes the generic samples used for its parameter types.
 type VerifySamples struct {
-	Module   string          `json:"module"`
-	Bindings []BindingSample `json:"bindings"`
+	Module             string                   `json:"module"`
+	Bindings           []BindingSample          `json:"bindings"`
+	ExternalProperties []ExternalPropertyOracle `json:"external_properties,omitempty"`
 }
 
 // A BindingSample gives valid integer argument rows for one declaration.
@@ -20,6 +21,16 @@ type BindingSample struct {
 	Identity string  `json:"identity"`
 	Source   string  `json:"source"`
 	Rows     [][]int `json:"rows"`
+}
+
+// An ExternalPropertyOracle names an accepted receiver property whose result
+// cannot be compared by constructing the receiver independently on the Swift
+// and Go sides. Source names the committed oracle that compares the same value
+// through both languages; it is required so omission cannot masquerade as
+// verification.
+type ExternalPropertyOracle struct {
+	Identity string `json:"identity"`
+	Source   string `json:"source"`
 }
 
 func (g *Generator) verifySample(receiver ReceiverBinding) (BindingSample, bool) {
@@ -81,7 +92,41 @@ func (g *Generator) validateVerifySamples(receivers []ReceiverBinding) error {
 			}
 		}
 	}
+	properties := make(map[string]bool)
+	for _, receiver := range receivers {
+		for _, property := range receiver.Properties {
+			properties[property.Identity] = true
+		}
+	}
+	seenProperties := make(map[string]bool, len(g.VerifySamples.ExternalProperties))
+	for _, oracle := range g.VerifySamples.ExternalProperties {
+		if oracle.Identity == "" {
+			return fmt.Errorf("verify samples: external property has empty identity")
+		}
+		if seenProperties[oracle.Identity] {
+			return fmt.Errorf("verify samples: duplicate external property %q", oracle.Identity)
+		}
+		seenProperties[oracle.Identity] = true
+		if oracle.Source == "" {
+			return fmt.Errorf("verify samples for external property %q have no source", oracle.Identity)
+		}
+		if !properties[oracle.Identity] {
+			return fmt.Errorf("verify samples for external property %q match no accepted receiver property", oracle.Identity)
+		}
+	}
 	return nil
+}
+
+func (g *Generator) hasExternalPropertyOracle(property PropertyBinding) bool {
+	if g.VerifySamples == nil {
+		return false
+	}
+	for _, oracle := range g.VerifySamples.ExternalProperties {
+		if oracle.Identity == property.Identity {
+			return true
+		}
+	}
+	return false
 }
 
 func (g *Generator) receiverSampleRows(receiver ReceiverBinding) int {

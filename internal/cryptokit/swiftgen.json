@@ -14,11 +14,17 @@
 		"SHA3_512",
 		"Insecure.SHA1",
 		"Insecure.MD5",
-		"HPKE.Ciphersuite"
+		"HPKE.Ciphersuite",
+		"P256.KeyAgreement.PrivateKey",
+		"P256.Signing.PrivateKey",
+		"P384.KeyAgreement.PrivateKey",
+		"P384.Signing.PrivateKey",
+		"P521.KeyAgreement.PrivateKey",
+		"P521.Signing.PrivateKey"
 	],
 	"verify_samples": {
 		"path": "internal/cryptokit/verify_samples.json",
-		"sha256": "d7699a63bd2eb198c902cfd2f6edc529d8a69daedc6e90042319633b1df9a694"
+		"sha256": "b2fdfb82d86b2ae72dc580c0e311464dbc2afa5956b71d58cac2143206fa9621"
 	},
 	"compatibility": {
 		"generator": "swiftgen",
@@ -28,17 +34,17 @@
 		"library_evolution": true,
 		"interface_sha256": "aa317d8eec67bcc2963b89c28e2af4fc8682904be8c86e91c143075bd5ecb447",
 		"declarations": 522,
-		"accepted": 59,
-		"refused": 463
+		"accepted": 71,
+		"refused": 451
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "6c1958bc37b9aff0ff9a9be7a68b9b7092d86b39e68a73be1184d10605d18dae"
+			"sha256": "2954934e6d6bdbf5a9eab671052f8e5d790fc0deb7a33776bd2c7aba36b54a81"
 		},
 		{
 			"name": "cryptokit.gen.go",
-			"sha256": "165374a5de258693d02cf15323ae8d3ae2ff7489ce0fbf163baf29bb6c123078"
+			"sha256": "b33dc64279bb028341443e083625c55cfc55df04b312aafbfdd146989f28d5b3"
 		},
 		{
 			"name": "cryptokit.gen_test.go",
@@ -99,6 +105,24 @@
 				"$s9CryptoKit16SymmetricKeySizeV8bitCountSivg",
 				"$s9CryptoKit16SymmetricKeySizeVMa",
 				"$s9CryptoKit4HPKEO11CiphersuiteVMa",
+				"$s9CryptoKit4P256O12KeyAgreementO07PrivateD0V17pemRepresentationSSvg",
+				"$s9CryptoKit4P256O12KeyAgreementO07PrivateD0V20compactRepresentableAGSb_tcfC",
+				"$s9CryptoKit4P256O12KeyAgreementO07PrivateD0VMa",
+				"$s9CryptoKit4P256O7SigningO10PrivateKeyV17pemRepresentationSSvg",
+				"$s9CryptoKit4P256O7SigningO10PrivateKeyV20compactRepresentableAGSb_tcfC",
+				"$s9CryptoKit4P256O7SigningO10PrivateKeyVMa",
+				"$s9CryptoKit4P384O12KeyAgreementO07PrivateD0V17pemRepresentationSSvg",
+				"$s9CryptoKit4P384O12KeyAgreementO07PrivateD0V20compactRepresentableAGSb_tcfC",
+				"$s9CryptoKit4P384O12KeyAgreementO07PrivateD0VMa",
+				"$s9CryptoKit4P384O7SigningO10PrivateKeyV17pemRepresentationSSvg",
+				"$s9CryptoKit4P384O7SigningO10PrivateKeyV20compactRepresentableAGSb_tcfC",
+				"$s9CryptoKit4P384O7SigningO10PrivateKeyVMa",
+				"$s9CryptoKit4P521O12KeyAgreementO07PrivateD0V17pemRepresentationSSvg",
+				"$s9CryptoKit4P521O12KeyAgreementO07PrivateD0V20compactRepresentableAGSb_tcfC",
+				"$s9CryptoKit4P521O12KeyAgreementO07PrivateD0VMa",
+				"$s9CryptoKit4P521O7SigningO10PrivateKeyV17pemRepresentationSSvg",
+				"$s9CryptoKit4P521O7SigningO10PrivateKeyV20compactRepresentableAGSb_tcfC",
+				"$s9CryptoKit4P521O7SigningO10PrivateKeyVMa",
 				"$s9CryptoKit6SHA256V6update13bufferPointerySW_tF",
 				"$s9CryptoKit6SHA256V8finalizeAA0C6DigestVyF",
 				"$s9CryptoKit6SHA256VACycfC",
@@ -134,6 +158,10 @@
 				"$s9CryptoKit8SHA3_512VACycfC",
 				"$s9CryptoKit8SHA3_512VMa"
 			]
+		},
+		{
+			"capability": "string",
+			"runtime": "github.com/tmc/swiftgo/swiftstring"
 		}
 	]
 }

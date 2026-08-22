@@ -749,6 +749,15 @@ var mutationManifest = []manifestEntry{
 	{name: "P256 Ciphersuite getter calls P384", test: "TestK6HPKECiphersuiteMutationTeeth", gate: "TestK6HPKECiphersuitesAgreeWithSwift", nullControl: "runTreeMutationTeeth",
 		anchor: "planHPKECiphersuiteP256_SHA256_AES_GCM_256.Execute(lib.symHPKECiphersuiteP256_SHA256_AES_GCM_256"},
 
+	// K7 reads one more nominal component and binds a randomized private-key
+	// initializer plus its PEM getter. The gate compares the SAME returned
+	// value through Go's x509 implementation and a fresh Swift program, so
+	// neither half can disappear behind independently random outputs.
+	{name: "P256 Signing initializer is not called", test: "TestK7NestedPrivateKeyMutationTeeth", gate: "TestK7NestedPrivateKeysAgreeWithGoAndSwift", nullControl: "runTreeMutationTeeth",
+		anchor: "planP256SigningPrivateKeyInit.Execute(lib.symP256SigningPrivateKeyInit"},
+	{name: "P256 Signing PEM getter is not called", test: "TestK7NestedPrivateKeyMutationTeeth", gate: "TestK7NestedPrivateKeysAgreeWithGoAndSwift", nullControl: "runTreeMutationTeeth",
+		anchor: "planP256SigningPrivateKeyPemRepresentationGetter.Execute(v.lib.symP256SigningPrivateKeyPemRepresentationGetter"},
+
 	// D2a's four are all placement, and none of them is visible in a
 	// returned value alone: the Swift dispatch thunk and the Objective-C
 	// method of the same declaration are two addresses that answer 42 for

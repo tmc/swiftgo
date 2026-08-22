@@ -35,10 +35,11 @@ func TestK5InsecureValueChainsAreCommitted(t *testing.T) {
 		t.Fatal(err)
 	}
 	// K6 adds five HPKE.Ciphersuite getters after K5's twelve nested hash
-	// bindings. K1 freezes the complete current accounting; this check keeps
-	// K5's view consistent with that same committed artifact.
-	if got := [2]int{len(conformance.Accepted), len(conformance.Refused)}; got != [2]int{59, 463} {
-		t.Errorf("accepted/refused = %v, want [59 463]", got)
+	// bindings. K7 adds twelve NIST private-key initializer/getter bindings.
+	// K1 freezes the complete current accounting; this check keeps K5's view
+	// consistent with that same committed artifact.
+	if got := [2]int{len(conformance.Accepted), len(conformance.Refused)}; got != [2]int{71, 451} {
+		t.Errorf("accepted/refused = %v, want [71 451]", got)
 	}
 	accepted := make(map[string]bool, len(conformance.Accepted))
 	for _, declaration := range conformance.Accepted {

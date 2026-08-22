@@ -527,6 +527,10 @@ type MethodBinding struct {
 }
 
 type PropertyBinding struct {
+	// Identity is the declaration identity recorded in conformance output.
+	// It lets an explicit verification policy name one property without
+	// applying to every property of the same receiver.
+	Identity  string
 	Name      string
 	GoName    string
 	Getter    string
@@ -3150,7 +3154,7 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 	if goResult == "string" {
 		resultWords = 2
 	}
-	pb := PropertyBinding{Name: d.Name, GoName: exportedName(d.Name), Getter: getter, Setter: setter, Type: goResult, HasSetter: hasSetter, IsComputed: len(d.Accessors) > 0,
+	pb := PropertyBinding{Identity: declIdentity(d), Name: d.Name, GoName: exportedName(d.Name), Getter: getter, Setter: setter, Type: goResult, HasSetter: hasSetter, IsComputed: len(d.Accessors) > 0,
 		GetterPlan: swiftcall.Plan{
 			Symbol: getter,
 			Self:   swiftcall.SelfPointer,
@@ -4622,6 +4626,9 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 
 	for _, receiver := range receivers {
 		for _, property := range receiver.Properties {
+			if g.hasExternalPropertyOracle(property) {
+				continue
+			}
 			fmt.Fprintf(&b, "func swiftVerify%s%s(", receiver.GoName, property.GoName)
 			for i, typ := range receiver.InitParams {
 				if i > 0 {
@@ -4669,6 +4676,9 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				rows = 1
 			}
 			for _, property := range receiver.Properties {
+				if g.hasExternalPropertyOracle(property) {
+					continue
+				}
 				for row := 0; row < rows; row++ {
 					swiftArgs, goArgs := sampleArgs(bind, row)
 					swiftExpr := bind.SwiftName + "(" + swiftArgs + ")"
@@ -4785,6 +4795,9 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			}
 		}
 		for _, property := range receiver.Properties {
+			if g.hasExternalPropertyOracle(property) {
+				continue
+			}
 			for row := 0; row < g.receiverSampleRows(receiver); row++ {
 				args := g.receiverPropertyGoArgs(receiver, row)
 				fmt.Fprintf(&b, "\t\t{ Name: %q, Swift: %q, Go: func() string { return fmt.Sprint(swiftVerify%s%s(%s)) } },\n", receiver.TypeName+"."+property.Name, receiver.TypeName+"("+g.receiverSwiftArgs(receiver, row)+")."+property.Name, receiver.GoName, property.GoName, args)
@@ -4796,6 +4809,9 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 		if bind.ValueResult != "" {
 			if receiver, ok := receiverForValueResult(receivers, bind.ValueResult); ok {
 				for _, property := range receiver.Properties {
+					if g.hasExternalPropertyOracle(property) {
+						continue
+					}
 					emitValueResultVerifyHelper(&b, bind, property)
 				}
 			}

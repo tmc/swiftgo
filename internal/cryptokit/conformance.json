@@ -414,6 +414,90 @@
       "symbols": [
         "$s9CryptoKit13SecureEnclaveO11isAvailableSbvgZ"
       ]
+    },
+    {
+      "index": 403,
+      "identity": "CryptoKit.P256.Signing.PrivateKey.init(compactRepresentable: Swift.Bool)",
+      "symbols": [
+        "$s9CryptoKit4P256O7SigningO10PrivateKeyV20compactRepresentableAGSb_tcfC"
+      ]
+    },
+    {
+      "index": 409,
+      "identity": "CryptoKit.P256.Signing.PrivateKey.pemRepresentation.getter",
+      "symbols": [
+        "$s9CryptoKit4P256O7SigningO10PrivateKeyV17pemRepresentationSSvg"
+      ]
+    },
+    {
+      "index": 420,
+      "identity": "CryptoKit.P256.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool)",
+      "symbols": [
+        "$s9CryptoKit4P256O12KeyAgreementO07PrivateD0V20compactRepresentableAGSb_tcfC"
+      ]
+    },
+    {
+      "index": 426,
+      "identity": "CryptoKit.P256.KeyAgreement.PrivateKey.pemRepresentation.getter",
+      "symbols": [
+        "$s9CryptoKit4P256O12KeyAgreementO07PrivateD0V17pemRepresentationSSvg"
+      ]
+    },
+    {
+      "index": 437,
+      "identity": "CryptoKit.P384.Signing.PrivateKey.init(compactRepresentable: Swift.Bool)",
+      "symbols": [
+        "$s9CryptoKit4P384O7SigningO10PrivateKeyV20compactRepresentableAGSb_tcfC"
+      ]
+    },
+    {
+      "index": 443,
+      "identity": "CryptoKit.P384.Signing.PrivateKey.pemRepresentation.getter",
+      "symbols": [
+        "$s9CryptoKit4P384O7SigningO10PrivateKeyV17pemRepresentationSSvg"
+      ]
+    },
+    {
+      "index": 454,
+      "identity": "CryptoKit.P384.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool)",
+      "symbols": [
+        "$s9CryptoKit4P384O12KeyAgreementO07PrivateD0V20compactRepresentableAGSb_tcfC"
+      ]
+    },
+    {
+      "index": 460,
+      "identity": "CryptoKit.P384.KeyAgreement.PrivateKey.pemRepresentation.getter",
+      "symbols": [
+        "$s9CryptoKit4P384O12KeyAgreementO07PrivateD0V17pemRepresentationSSvg"
+      ]
+    },
+    {
+      "index": 471,
+      "identity": "CryptoKit.P521.Signing.PrivateKey.init(compactRepresentable: Swift.Bool)",
+      "symbols": [
+        "$s9CryptoKit4P521O7SigningO10PrivateKeyV20compactRepresentableAGSb_tcfC"
+      ]
+    },
+    {
+      "index": 477,
+      "identity": "CryptoKit.P521.Signing.PrivateKey.pemRepresentation.getter",
+      "symbols": [
+        "$s9CryptoKit4P521O7SigningO10PrivateKeyV17pemRepresentationSSvg"
+      ]
+    },
+    {
+      "index": 488,
+      "identity": "CryptoKit.P521.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool)",
+      "symbols": [
+        "$s9CryptoKit4P521O12KeyAgreementO07PrivateD0V20compactRepresentableAGSb_tcfC"
+      ]
+    },
+    {
+      "index": 494,
+      "identity": "CryptoKit.P521.KeyAgreement.PrivateKey.pemRepresentation.getter",
+      "symbols": [
+        "$s9CryptoKit4P521O12KeyAgreementO07PrivateD0V17pemRepresentationSSvg"
+      ]
     }
   ],
   "refused": [
@@ -3681,16 +3765,6 @@
       ]
     },
     {
-      "index": 403,
-      "identity": "CryptoKit.P256.Signing.PrivateKey.init(compactRepresentable: Swift.Bool)",
-      "name": "(unnamed init)",
-      "reason": "initializer is ambiguous or unsupported",
-      "receiver_reasons": [
-        "initializer is ambiguous or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 404,
       "identity": "CryptoKit.P256.Signing.PrivateKey.init(pemRepresentation: Swift.String)",
       "name": "(unnamed init)",
@@ -3734,16 +3808,6 @@
       "index": 408,
       "identity": "CryptoKit.P256.Signing.PrivateKey.derRepresentation.getter",
       "name": "derRepresentation",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 409,
-      "identity": "CryptoKit.P256.Signing.PrivateKey.pemRepresentation.getter",
-      "name": "pemRepresentation",
       "reason": "unsupported property type",
       "receiver_reasons": [
         "unsupported property type",
@@ -3850,16 +3914,6 @@
       ]
     },
     {
-      "index": 420,
-      "identity": "CryptoKit.P256.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool)",
-      "name": "(unnamed init)",
-      "reason": "initializer is ambiguous or unsupported",
-      "receiver_reasons": [
-        "initializer is ambiguous or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 421,
       "identity": "CryptoKit.P256.KeyAgreement.PrivateKey.init(pemRepresentation: Swift.String)",
       "name": "(unnamed init)",
@@ -3903,16 +3957,6 @@
       "index": 425,
       "identity": "CryptoKit.P256.KeyAgreement.PrivateKey.derRepresentation.getter",
       "name": "derRepresentation",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 426,
-      "identity": "CryptoKit.P256.KeyAgreement.PrivateKey.pemRepresentation.getter",
-      "name": "pemRepresentation",
       "reason": "unsupported property type",
       "receiver_reasons": [
         "unsupported property type",
@@ -4019,16 +4063,6 @@
       ]
     },
     {
-      "index": 437,
-      "identity": "CryptoKit.P384.Signing.PrivateKey.init(compactRepresentable: Swift.Bool)",
-      "name": "(unnamed init)",
-      "reason": "initializer is ambiguous or unsupported",
-      "receiver_reasons": [
-        "initializer is ambiguous or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 438,
       "identity": "CryptoKit.P384.Signing.PrivateKey.init(pemRepresentation: Swift.String)",
       "name": "(unnamed init)",
@@ -4072,16 +4106,6 @@
       "index": 442,
       "identity": "CryptoKit.P384.Signing.PrivateKey.derRepresentation.getter",
       "name": "derRepresentation",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 443,
-      "identity": "CryptoKit.P384.Signing.PrivateKey.pemRepresentation.getter",
-      "name": "pemRepresentation",
       "reason": "unsupported property type",
       "receiver_reasons": [
         "unsupported property type",
@@ -4188,16 +4212,6 @@
       ]
     },
     {
-      "index": 454,
-      "identity": "CryptoKit.P384.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool)",
-      "name": "(unnamed init)",
-      "reason": "initializer is ambiguous or unsupported",
-      "receiver_reasons": [
-        "initializer is ambiguous or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 455,
       "identity": "CryptoKit.P384.KeyAgreement.PrivateKey.init(pemRepresentation: Swift.String)",
       "name": "(unnamed init)",
@@ -4241,16 +4255,6 @@
       "index": 459,
       "identity": "CryptoKit.P384.KeyAgreement.PrivateKey.derRepresentation.getter",
       "name": "derRepresentation",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 460,
-      "identity": "CryptoKit.P384.KeyAgreement.PrivateKey.pemRepresentation.getter",
-      "name": "pemRepresentation",
       "reason": "unsupported property type",
       "receiver_reasons": [
         "unsupported property type",
@@ -4357,16 +4361,6 @@
       ]
     },
     {
-      "index": 471,
-      "identity": "CryptoKit.P521.Signing.PrivateKey.init(compactRepresentable: Swift.Bool)",
-      "name": "(unnamed init)",
-      "reason": "initializer is ambiguous or unsupported",
-      "receiver_reasons": [
-        "initializer is ambiguous or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 472,
       "identity": "CryptoKit.P521.Signing.PrivateKey.init(pemRepresentation: Swift.String)",
       "name": "(unnamed init)",
@@ -4410,16 +4404,6 @@
       "index": 476,
       "identity": "CryptoKit.P521.Signing.PrivateKey.derRepresentation.getter",
       "name": "derRepresentation",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 477,
-      "identity": "CryptoKit.P521.Signing.PrivateKey.pemRepresentation.getter",
-      "name": "pemRepresentation",
       "reason": "unsupported property type",
       "receiver_reasons": [
         "unsupported property type",
@@ -4526,16 +4510,6 @@
       ]
     },
     {
-      "index": 488,
-      "identity": "CryptoKit.P521.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool)",
-      "name": "(unnamed init)",
-      "reason": "initializer is ambiguous or unsupported",
-      "receiver_reasons": [
-        "initializer is ambiguous or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 489,
       "identity": "CryptoKit.P521.KeyAgreement.PrivateKey.init(pemRepresentation: Swift.String)",
       "name": "(unnamed init)",
@@ -4579,16 +4553,6 @@
       "index": 493,
       "identity": "CryptoKit.P521.KeyAgreement.PrivateKey.derRepresentation.getter",
       "name": "derRepresentation",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 494,
-      "identity": "CryptoKit.P521.KeyAgreement.PrivateKey.pemRepresentation.getter",
-      "name": "pemRepresentation",
       "reason": "unsupported property type",
       "receiver_reasons": [
         "unsupported property type",

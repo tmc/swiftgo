@@ -39,8 +39,11 @@ func TestK6HPKECiphersuitesAreCommitted(t *testing.T) {
 	if err := json.Unmarshal(data, &conformance); err != nil {
 		t.Fatal(err)
 	}
-	if got := [2]int{len(conformance.Accepted), len(conformance.Refused)}; got != [2]int{59, 463} {
-		t.Errorf("accepted/refused = %v, want [59 463]", got)
+	// K7 adds twelve NIST private-key initializer/getter bindings after K6.
+	// K1 freezes the complete current accounting; this check keeps K6's view
+	// consistent with that same committed artifact.
+	if got := [2]int{len(conformance.Accepted), len(conformance.Refused)}; got != [2]int{71, 451} {
+		t.Errorf("accepted/refused = %v, want [71 451]", got)
 	}
 	want := map[string]string{
 		"CryptoKit.HPKE.Ciphersuite.P256_SHA256_AES_GCM_256.getter":                "$s9CryptoKit4HPKEO11CiphersuiteV23P256_SHA256_AES_GCM_256AEvgZ",

@@ -68,3 +68,72 @@ func TestVerifySamplesReplaceGenericReceiverRows(t *testing.T) {
 		}
 	}
 }
+
+func TestExternalPropertyOracleValidation(t *testing.T) {
+	const identity = "M.Random.value.getter"
+	receiver := ReceiverBinding{Properties: []PropertyBinding{{Identity: identity}}}
+	tests := []struct {
+		name    string
+		oracle  ExternalPropertyOracle
+		wantErr string
+	}{
+		{"valid", ExternalPropertyOracle{Identity: identity, Source: "TestRandomValueAgainstSwift"}, ""},
+		{"empty identity", ExternalPropertyOracle{Source: "test"}, "empty identity"},
+		{"no source", ExternalPropertyOracle{Identity: identity}, "have no source"},
+		{"not accepted", ExternalPropertyOracle{Identity: "M.Other.value.getter", Source: "test"}, "match no accepted"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			g := Generator{Module: "M", VerifySamples: &VerifySamples{
+				Module: "M", ExternalProperties: []ExternalPropertyOracle{tt.oracle},
+			}}
+			err := g.validateVerifySamples([]ReceiverBinding{receiver})
+			if tt.wantErr == "" {
+				if err != nil {
+					t.Fatal(err)
+				}
+				return
+			}
+			if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
+				t.Fatalf("error = %v, want containing %q", err, tt.wantErr)
+			}
+		})
+	}
+
+	g := Generator{Module: "M", VerifySamples: &VerifySamples{
+		Module: "M",
+		ExternalProperties: []ExternalPropertyOracle{
+			{Identity: identity, Source: "test"},
+			{Identity: identity, Source: "test"},
+		},
+	}}
+	if err := g.validateVerifySamples([]ReceiverBinding{receiver}); err == nil || !strings.Contains(err.Error(), "duplicate external property") {
+		t.Fatalf("duplicate error = %v", err)
+	}
+}
+
+func TestExternalPropertyOracleRemovesOnlyItsGenericDifferential(t *testing.T) {
+	const identity = "M.Random.value.getter"
+	receiver := ReceiverBinding{
+		TypeName: "Random", GoName: "Random", InitParams: []string{"bool"},
+		Properties: []PropertyBinding{{Identity: identity, Name: "value", GoName: "Value", Type: "string"}},
+	}
+	base := Generator{Module: "M"}
+	before, err := base.emitVerify("m", nil, []ReceiverBinding{receiver})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(before), `Name: "Random.value"`) || !strings.Contains(string(before), "swiftVerifyRandomValue") {
+		t.Fatal("null control did not emit the receiver property differential")
+	}
+
+	selected := base
+	selected.VerifySamples = &VerifySamples{ExternalProperties: []ExternalPropertyOracle{{Identity: identity, Source: "TestRandomValueAgainstSwift"}}}
+	after, err := selected.emitVerify("m", nil, []ReceiverBinding{receiver})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(after), `Name: "Random.value"`) || strings.Contains(string(after), "swiftVerifyRandomValue") {
+		t.Fatal("external property still appears in the generic differential")
+	}
+}

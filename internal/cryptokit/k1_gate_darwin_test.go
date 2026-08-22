@@ -405,13 +405,13 @@ func TestK1GeneratedFilesMatchTheirManifest(t *testing.T) {
 // widening nobody could point at afterwards.
 const (
 	k1Declarations    = 522
-	k1Accepted        = 59
+	k1Accepted        = 71
 	k1InterfaceSHA256 = "aa317d8eec67bcc2963b89c28e2af4fc8682904be8c86e91c143075bd5ecb447"
 )
 
 // k1TopRefusals is the frozen head of the refusal-reason histogram: every
-// reason that accounts for five or more of the 463 refusals, with its exact
-// count. Together they are 421 of the 463.
+// reason that accounts for five or more of the 451 refusals, with its exact
+// count. Together they are 409 of the 451.
 //
 // It is here so the project's numbers say not only how much of CryptoKit is
 // refused but WHY, in the generator's own words. A change to any one of these
@@ -477,6 +477,13 @@ const (
 // reason without admitting one: Accepted remains 59. The six candidate chains
 // selected in the next K7 step are therefore measured against this parser-only
 // baseline rather than hidden inside the reclassification.
+// Selecting those six NIST private-key chains admits exactly their Bool
+// initializers and PEM getters: twelve declarations, zero losses and zero
+// symbol changes among the prior fifty-nine. The initializers leave
+// "initializer is ambiguous or unsupported" and the getters leave
+// "unsupported property type", six rows from each bucket. Every getter is
+// checked by the committed K7 external oracle because independently generated
+// private keys cannot produce equal PEM bytes in the generic differential.
 var k1TopRefusals = map[string]int{
 	"not a function; only functions are bound":                                                           72,
 	"generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired": 24,
@@ -484,9 +491,9 @@ var k1TopRefusals = map[string]int{
 	"generic receiver parent":                                                    15,
 	"generic: generic signature":                                                 15,
 	"property accessor is unresolved or unsupported":                             13,
-	"unsupported property type":                                                  125,
+	"unsupported property type":                                                  119,
 	"receiver parent is not a resilient struct":                                  71,
-	"initializer is ambiguous or unsupported":                                    12,
+	"initializer is ambiguous or unsupported":                                    6,
 	"metatype-self: static method; self is type metadata, which is not obtained": 6,
 	"throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second":                 5,
 	"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol":     7,
@@ -498,7 +505,7 @@ var k1TopRefusals = map[string]int{
 
 // k1AcceptedIdentities is the exact identity list the generator bound, in the order
 // conformance.json records it. Naming them rather than counting them is what
-// turns "59 accepted" into a statement about which fifty-nine.
+// turns "71 accepted" into a statement about which seventy-one.
 var k1AcceptedIdentities = []string{
 	"CryptoKit.SHA3_256.blockByteCount.getter",
 	"CryptoKit.SHA3_256.byteCount.getter",
@@ -566,6 +573,18 @@ var k1AcceptedIdentities = []string{
 	"CryptoKit.SHA3_384Digest.byteCount.getter",
 	"CryptoKit.SHA3_512Digest.byteCount.getter",
 	"CryptoKit.ext:SecureEnclave.isAvailable.getter",
+	"CryptoKit.P256.Signing.PrivateKey.init(compactRepresentable: Swift.Bool)",
+	"CryptoKit.P256.Signing.PrivateKey.pemRepresentation.getter",
+	"CryptoKit.P256.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool)",
+	"CryptoKit.P256.KeyAgreement.PrivateKey.pemRepresentation.getter",
+	"CryptoKit.P384.Signing.PrivateKey.init(compactRepresentable: Swift.Bool)",
+	"CryptoKit.P384.Signing.PrivateKey.pemRepresentation.getter",
+	"CryptoKit.P384.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool)",
+	"CryptoKit.P384.KeyAgreement.PrivateKey.pemRepresentation.getter",
+	"CryptoKit.P521.Signing.PrivateKey.init(compactRepresentable: Swift.Bool)",
+	"CryptoKit.P521.Signing.PrivateKey.pemRepresentation.getter",
+	"CryptoKit.P521.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool)",
+	"CryptoKit.P521.KeyAgreement.PrivateKey.pemRepresentation.getter",
 }
 
 // TestK1ResilientStaticResultsAgreeWithSwift calls the three generated x8
