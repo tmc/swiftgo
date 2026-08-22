@@ -17,6 +17,27 @@
       ]
     },
     {
+      "index": 11,
+      "identity": "CryptoKit.SHA3_256.init()",
+      "symbols": [
+        "$s9CryptoKit8SHA3_256VACycfC"
+      ]
+    },
+    {
+      "index": 12,
+      "identity": "CryptoKit.SHA3_256.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
+      "symbols": [
+        "$s9CryptoKit8SHA3_256V6update13bufferPointerySW_tF"
+      ]
+    },
+    {
+      "index": 13,
+      "identity": "CryptoKit.SHA3_256.finalize-\u003eCryptoKit.SHA3_256.Digest",
+      "symbols": [
+        "$s9CryptoKit8SHA3_256V8finalizeAA0C10_256DigestVyF"
+      ]
+    },
+    {
       "index": 15,
       "identity": "CryptoKit.SHA3_384.blockByteCount.getter",
       "symbols": [
@@ -31,6 +52,27 @@
       ]
     },
     {
+      "index": 17,
+      "identity": "CryptoKit.SHA3_384.init()",
+      "symbols": [
+        "$s9CryptoKit8SHA3_384VACycfC"
+      ]
+    },
+    {
+      "index": 18,
+      "identity": "CryptoKit.SHA3_384.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
+      "symbols": [
+        "$s9CryptoKit8SHA3_384V6update13bufferPointerySW_tF"
+      ]
+    },
+    {
+      "index": 19,
+      "identity": "CryptoKit.SHA3_384.finalize-\u003eCryptoKit.SHA3_384.Digest",
+      "symbols": [
+        "$s9CryptoKit8SHA3_384V8finalizeAA0C10_384DigestVyF"
+      ]
+    },
+    {
       "index": 21,
       "identity": "CryptoKit.SHA3_512.blockByteCount.getter",
       "symbols": [
@@ -42,6 +84,27 @@
       "identity": "CryptoKit.SHA3_512.byteCount.getter",
       "symbols": [
         "$s9CryptoKit8SHA3_512V9byteCountSivgZ"
+      ]
+    },
+    {
+      "index": 23,
+      "identity": "CryptoKit.SHA3_512.init()",
+      "symbols": [
+        "$s9CryptoKit8SHA3_512VACycfC"
+      ]
+    },
+    {
+      "index": 24,
+      "identity": "CryptoKit.SHA3_512.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
+      "symbols": [
+        "$s9CryptoKit8SHA3_512V6update13bufferPointerySW_tF"
+      ]
+    },
+    {
+      "index": 25,
+      "identity": "CryptoKit.SHA3_512.finalize-\u003eCryptoKit.SHA3_512.Digest",
+      "symbols": [
+        "$s9CryptoKit8SHA3_512V8finalizeAA0C10_512DigestVyF"
       ]
     },
     {
@@ -317,36 +380,6 @@
       ]
     },
     {
-      "index": 11,
-      "identity": "CryptoKit.SHA3_256.init()",
-      "name": "(unnamed init)",
-      "reason": "initializer is ambiguous or unsupported",
-      "receiver_reasons": [
-        "initializer is ambiguous or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 12,
-      "identity": "CryptoKit.SHA3_256.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
-      "name": "update",
-      "reason": "mutating-self: mutating method; self is inout and its storage is unmeasured",
-      "receiver_reasons": [
-        "mutating-self: mutating method; self is inout and its storage is unmeasured",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 13,
-      "identity": "CryptoKit.SHA3_256.finalize-\u003eCryptoKit.SHA3_256.Digest",
-      "name": "finalize",
-      "reason": "receiver method is ambiguous or unsupported",
-      "receiver_reasons": [
-        "receiver method is ambiguous or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 14,
       "identity": "CryptoKit..SHA3_384",
       "name": "SHA3_384",
@@ -356,72 +389,12 @@
       ]
     },
     {
-      "index": 17,
-      "identity": "CryptoKit.SHA3_384.init()",
-      "name": "(unnamed init)",
-      "reason": "initializer is ambiguous or unsupported",
-      "receiver_reasons": [
-        "initializer is ambiguous or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 18,
-      "identity": "CryptoKit.SHA3_384.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
-      "name": "update",
-      "reason": "mutating-self: mutating method; self is inout and its storage is unmeasured",
-      "receiver_reasons": [
-        "mutating-self: mutating method; self is inout and its storage is unmeasured",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 19,
-      "identity": "CryptoKit.SHA3_384.finalize-\u003eCryptoKit.SHA3_384.Digest",
-      "name": "finalize",
-      "reason": "receiver method is ambiguous or unsupported",
-      "receiver_reasons": [
-        "receiver method is ambiguous or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 20,
       "identity": "CryptoKit..SHA3_512",
       "name": "SHA3_512",
       "reason": "not a function; only functions are bound",
       "receiver_reasons": [
         "not a function; only functions are bound"
-      ]
-    },
-    {
-      "index": 23,
-      "identity": "CryptoKit.SHA3_512.init()",
-      "name": "(unnamed init)",
-      "reason": "initializer is ambiguous or unsupported",
-      "receiver_reasons": [
-        "initializer is ambiguous or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 24,
-      "identity": "CryptoKit.SHA3_512.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
-      "name": "update",
-      "reason": "mutating-self: mutating method; self is inout and its storage is unmeasured",
-      "receiver_reasons": [
-        "mutating-self: mutating method; self is inout and its storage is unmeasured",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 25,
-      "identity": "CryptoKit.SHA3_512.finalize-\u003eCryptoKit.SHA3_512.Digest",
-      "name": "finalize",
-      "reason": "receiver method is ambiguous or unsupported",
-      "receiver_reasons": [
-        "receiver method is ambiguous or unsupported",
-        "receiver parent has inheritance or conformance"
       ]
     },
     {

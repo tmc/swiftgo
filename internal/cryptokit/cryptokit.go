@@ -58,6 +58,9 @@ type Handle struct {
 	symMetadataCryptoKitSecureEnclave    uintptr
 	symOwnedMetadataSHA256Digest         uintptr
 	symOwnedMetadataSHA384Digest         uintptr
+	symOwnedMetadataSHA3_256Digest       uintptr
+	symOwnedMetadataSHA3_384Digest       uintptr
+	symOwnedMetadataSHA3_512Digest       uintptr
 	symOwnedMetadataSHA512Digest         uintptr
 	symOwnedMetadataSymmetricKeySize     uintptr
 	symSHA3_256BlockByteCount            uintptr
@@ -90,6 +93,18 @@ type Handle struct {
 	symSHA384Init                        uintptr
 	symSHA384Finalize                    uintptr
 	symSHA384Update                      uintptr
+	symSHA3_256Metadata                  uintptr
+	symSHA3_256Init                      uintptr
+	symSHA3_256Finalize                  uintptr
+	symSHA3_256Update                    uintptr
+	symSHA3_384Metadata                  uintptr
+	symSHA3_384Init                      uintptr
+	symSHA3_384Finalize                  uintptr
+	symSHA3_384Update                    uintptr
+	symSHA3_512Metadata                  uintptr
+	symSHA3_512Init                      uintptr
+	symSHA3_512Finalize                  uintptr
+	symSHA3_512Update                    uintptr
 	symSHA512Metadata                    uintptr
 	symSHA512Init                        uintptr
 	symSHA512Finalize                    uintptr
@@ -151,6 +166,9 @@ func Open(path string) (*Handle, error) {
 		{"$s9CryptoKit13SecureEnclaveOMa", &lib.symMetadataCryptoKitSecureEnclave},
 		{"$s9CryptoKit12SHA256DigestVMa", &lib.symOwnedMetadataSHA256Digest},
 		{"$s9CryptoKit12SHA384DigestVMa", &lib.symOwnedMetadataSHA384Digest},
+		{"$s9CryptoKit14SHA3_256DigestVMa", &lib.symOwnedMetadataSHA3_256Digest},
+		{"$s9CryptoKit14SHA3_384DigestVMa", &lib.symOwnedMetadataSHA3_384Digest},
+		{"$s9CryptoKit14SHA3_512DigestVMa", &lib.symOwnedMetadataSHA3_512Digest},
 		{"$s9CryptoKit12SHA512DigestVMa", &lib.symOwnedMetadataSHA512Digest},
 		{"$s9CryptoKit16SymmetricKeySizeVMa", &lib.symOwnedMetadataSymmetricKeySize},
 		{"$s9CryptoKit8SHA3_256V14blockByteCountSivgZ", &lib.symSHA3_256BlockByteCount},
@@ -183,6 +201,18 @@ func Open(path string) (*Handle, error) {
 		{"$s9CryptoKit6SHA384VACycfC", &lib.symSHA384Init},
 		{"$s9CryptoKit6SHA384V8finalizeAA0C6DigestVyF", &lib.symSHA384Finalize},
 		{"$s9CryptoKit6SHA384V6update13bufferPointerySW_tF", &lib.symSHA384Update},
+		{"$s9CryptoKit8SHA3_256VMa", &lib.symSHA3_256Metadata},
+		{"$s9CryptoKit8SHA3_256VACycfC", &lib.symSHA3_256Init},
+		{"$s9CryptoKit8SHA3_256V8finalizeAA0C10_256DigestVyF", &lib.symSHA3_256Finalize},
+		{"$s9CryptoKit8SHA3_256V6update13bufferPointerySW_tF", &lib.symSHA3_256Update},
+		{"$s9CryptoKit8SHA3_384VMa", &lib.symSHA3_384Metadata},
+		{"$s9CryptoKit8SHA3_384VACycfC", &lib.symSHA3_384Init},
+		{"$s9CryptoKit8SHA3_384V8finalizeAA0C10_384DigestVyF", &lib.symSHA3_384Finalize},
+		{"$s9CryptoKit8SHA3_384V6update13bufferPointerySW_tF", &lib.symSHA3_384Update},
+		{"$s9CryptoKit8SHA3_512VMa", &lib.symSHA3_512Metadata},
+		{"$s9CryptoKit8SHA3_512VACycfC", &lib.symSHA3_512Init},
+		{"$s9CryptoKit8SHA3_512V8finalizeAA0C10_512DigestVyF", &lib.symSHA3_512Finalize},
+		{"$s9CryptoKit8SHA3_512V6update13bufferPointerySW_tF", &lib.symSHA3_512Update},
 		{"$s9CryptoKit6SHA512VMa", &lib.symSHA512Metadata},
 		{"$s9CryptoKit6SHA512VACycfC", &lib.symSHA512Init},
 		{"$s9CryptoKit6SHA512V8finalizeAA0C6DigestVyF", &lib.symSHA512Finalize},
@@ -308,6 +338,21 @@ var planOwnedMetadataSHA256Digest = swiftcall.Plan{
 
 var planOwnedMetadataSHA384Digest = swiftcall.Plan{
 	Symbol: "$s9CryptoKit12SHA384DigestVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planOwnedMetadataSHA3_256Digest = swiftcall.Plan{
+	Symbol: "$s9CryptoKit14SHA3_256DigestVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planOwnedMetadataSHA3_384Digest = swiftcall.Plan{
+	Symbol: "$s9CryptoKit14SHA3_384DigestVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planOwnedMetadataSHA3_512Digest = swiftcall.Plan{
+	Symbol: "$s9CryptoKit14SHA3_512DigestVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
@@ -506,6 +551,93 @@ var planSHA384Finalize = swiftcall.Plan{
 
 var planSHA384Update = swiftcall.Plan{
 	Symbol: "$s9CryptoKit6SHA384V6update13bufferPointerySW_tF",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planSHA3_256Metadata = swiftcall.Plan{
+	Symbol: "$s9CryptoKit8SHA3_256VMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planSHA3_256Init = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit8SHA3_256VACycfC",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planSHA3_256Finalize = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit8SHA3_256V8finalizeAA0C10_256DigestVyF",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planSHA3_256Update = swiftcall.Plan{
+	Symbol: "$s9CryptoKit8SHA3_256V6update13bufferPointerySW_tF",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planSHA3_384Metadata = swiftcall.Plan{
+	Symbol: "$s9CryptoKit8SHA3_384VMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planSHA3_384Init = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit8SHA3_384VACycfC",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planSHA3_384Finalize = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit8SHA3_384V8finalizeAA0C10_384DigestVyF",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planSHA3_384Update = swiftcall.Plan{
+	Symbol: "$s9CryptoKit8SHA3_384V6update13bufferPointerySW_tF",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planSHA3_512Metadata = swiftcall.Plan{
+	Symbol: "$s9CryptoKit8SHA3_512VMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planSHA3_512Init = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit8SHA3_512VACycfC",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planSHA3_512Finalize = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit8SHA3_512V8finalizeAA0C10_512DigestVyF",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planSHA3_512Update = swiftcall.Plan{
+	Symbol: "$s9CryptoKit8SHA3_512V6update13bufferPointerySW_tF",
 	Self:   swiftcall.SelfPointer,
 	Args: []swiftcall.ArgSpec{
 		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
@@ -714,6 +846,243 @@ func (v *SHA384Digest) StorageBytes() ([]byte, error) {
 // Close ends this value's life, exactly once, through the type's own
 // destroy witness. A value that holds nothing reports nothing.
 func (v *SHA384Digest) Close() error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return nil
+	}
+	err := v.value.Destroy()
+	v.value = nil
+	return err
+}
+
+// SHA3_256Digest owns one CryptoKit.SHA3_256Digest a call answered. Its storage is sized and
+// aligned from the type's own value witness table at run time, and
+// [SHA3_256Digest.Close] destroys it through the same table.
+//
+// The type declares no initializer this package can call, so there is no
+// constructor for it: a value of this type exists only because a call
+// produced one.
+type SHA3_256Digest struct {
+	lib   *Handle
+	gen   uint64
+	value *swiftruntime.ManagedValue
+}
+
+func (v *SHA3_256Digest) check(lib *Handle) error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return fmt.Errorf("cryptokit: SHA3_256Digest: %w", swiftcall.ErrClosed)
+	}
+	if lib != nil && v.lib != lib {
+		return fmt.Errorf("cryptokit: SHA3_256Digest: %w", swiftcall.ErrForeignHandle)
+	}
+	if v.lib.gen == 0 || v.gen != v.lib.gen {
+		return fmt.Errorf("cryptokit: SHA3_256Digest: %w", swiftcall.ErrClosed)
+	}
+	return nil
+}
+
+// Size reports the byte count the type's value witness table declares for
+// this value on this host, read at run time and never a constant.
+func (v *SHA3_256Digest) Size() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	return int(v.value.Type().Layout().Size), nil
+}
+
+// StorageBytes copies this value's own storage — the Size bytes at its
+// address — and returns the copy.
+//
+// IT IS NOT A LAYOUT GUARANTEE. SHA3_256Digest is a resilient type in a module built
+// with library evolution, so the interface promises nothing about what is
+// at which offset inside those bytes, and a later build of the framework
+// may put something else there. What this method promises is exactly two
+// things: the byte count is the one the value witness table reports on
+// this host at this moment, and copying the storage is sound, which is
+// why it is refused for a non-trivial type — a value holding a reference
+// cannot be copied by reading its bytes.
+//
+// A caller that needs the value's MEANING must check these bytes against
+// something outside this package. The K2 gate does: it checks them
+// against a published NIST vector and against a Swift program run on the
+// same host.
+func (v *SHA3_256Digest) StorageBytes() ([]byte, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	layout := v.value.Type().Layout()
+	if !layout.Trivial {
+		return nil, fmt.Errorf("cryptokit: SHA3_256Digest: StorageBytes is refused for a non-trivial type: its storage holds a reference, not bytes")
+	}
+	if layout.Size == 0 {
+		return nil, fmt.Errorf("cryptokit: SHA3_256Digest: the value witness table reports size 0")
+	}
+	out := make([]byte, layout.Size)
+	copy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))
+	runtime.KeepAlive(v)
+	return out, nil
+}
+
+// Close ends this value's life, exactly once, through the type's own
+// destroy witness. A value that holds nothing reports nothing.
+func (v *SHA3_256Digest) Close() error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return nil
+	}
+	err := v.value.Destroy()
+	v.value = nil
+	return err
+}
+
+// SHA3_384Digest owns one CryptoKit.SHA3_384Digest a call answered. Its storage is sized and
+// aligned from the type's own value witness table at run time, and
+// [SHA3_384Digest.Close] destroys it through the same table.
+//
+// The type declares no initializer this package can call, so there is no
+// constructor for it: a value of this type exists only because a call
+// produced one.
+type SHA3_384Digest struct {
+	lib   *Handle
+	gen   uint64
+	value *swiftruntime.ManagedValue
+}
+
+func (v *SHA3_384Digest) check(lib *Handle) error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return fmt.Errorf("cryptokit: SHA3_384Digest: %w", swiftcall.ErrClosed)
+	}
+	if lib != nil && v.lib != lib {
+		return fmt.Errorf("cryptokit: SHA3_384Digest: %w", swiftcall.ErrForeignHandle)
+	}
+	if v.lib.gen == 0 || v.gen != v.lib.gen {
+		return fmt.Errorf("cryptokit: SHA3_384Digest: %w", swiftcall.ErrClosed)
+	}
+	return nil
+}
+
+// Size reports the byte count the type's value witness table declares for
+// this value on this host, read at run time and never a constant.
+func (v *SHA3_384Digest) Size() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	return int(v.value.Type().Layout().Size), nil
+}
+
+// StorageBytes copies this value's own storage — the Size bytes at its
+// address — and returns the copy.
+//
+// IT IS NOT A LAYOUT GUARANTEE. SHA3_384Digest is a resilient type in a module built
+// with library evolution, so the interface promises nothing about what is
+// at which offset inside those bytes, and a later build of the framework
+// may put something else there. What this method promises is exactly two
+// things: the byte count is the one the value witness table reports on
+// this host at this moment, and copying the storage is sound, which is
+// why it is refused for a non-trivial type — a value holding a reference
+// cannot be copied by reading its bytes.
+//
+// A caller that needs the value's MEANING must check these bytes against
+// something outside this package. The K2 gate does: it checks them
+// against a published NIST vector and against a Swift program run on the
+// same host.
+func (v *SHA3_384Digest) StorageBytes() ([]byte, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	layout := v.value.Type().Layout()
+	if !layout.Trivial {
+		return nil, fmt.Errorf("cryptokit: SHA3_384Digest: StorageBytes is refused for a non-trivial type: its storage holds a reference, not bytes")
+	}
+	if layout.Size == 0 {
+		return nil, fmt.Errorf("cryptokit: SHA3_384Digest: the value witness table reports size 0")
+	}
+	out := make([]byte, layout.Size)
+	copy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))
+	runtime.KeepAlive(v)
+	return out, nil
+}
+
+// Close ends this value's life, exactly once, through the type's own
+// destroy witness. A value that holds nothing reports nothing.
+func (v *SHA3_384Digest) Close() error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return nil
+	}
+	err := v.value.Destroy()
+	v.value = nil
+	return err
+}
+
+// SHA3_512Digest owns one CryptoKit.SHA3_512Digest a call answered. Its storage is sized and
+// aligned from the type's own value witness table at run time, and
+// [SHA3_512Digest.Close] destroys it through the same table.
+//
+// The type declares no initializer this package can call, so there is no
+// constructor for it: a value of this type exists only because a call
+// produced one.
+type SHA3_512Digest struct {
+	lib   *Handle
+	gen   uint64
+	value *swiftruntime.ManagedValue
+}
+
+func (v *SHA3_512Digest) check(lib *Handle) error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return fmt.Errorf("cryptokit: SHA3_512Digest: %w", swiftcall.ErrClosed)
+	}
+	if lib != nil && v.lib != lib {
+		return fmt.Errorf("cryptokit: SHA3_512Digest: %w", swiftcall.ErrForeignHandle)
+	}
+	if v.lib.gen == 0 || v.gen != v.lib.gen {
+		return fmt.Errorf("cryptokit: SHA3_512Digest: %w", swiftcall.ErrClosed)
+	}
+	return nil
+}
+
+// Size reports the byte count the type's value witness table declares for
+// this value on this host, read at run time and never a constant.
+func (v *SHA3_512Digest) Size() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	return int(v.value.Type().Layout().Size), nil
+}
+
+// StorageBytes copies this value's own storage — the Size bytes at its
+// address — and returns the copy.
+//
+// IT IS NOT A LAYOUT GUARANTEE. SHA3_512Digest is a resilient type in a module built
+// with library evolution, so the interface promises nothing about what is
+// at which offset inside those bytes, and a later build of the framework
+// may put something else there. What this method promises is exactly two
+// things: the byte count is the one the value witness table reports on
+// this host at this moment, and copying the storage is sound, which is
+// why it is refused for a non-trivial type — a value holding a reference
+// cannot be copied by reading its bytes.
+//
+// A caller that needs the value's MEANING must check these bytes against
+// something outside this package. The K2 gate does: it checks them
+// against a published NIST vector and against a Swift program run on the
+// same host.
+func (v *SHA3_512Digest) StorageBytes() ([]byte, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	layout := v.value.Type().Layout()
+	if !layout.Trivial {
+		return nil, fmt.Errorf("cryptokit: SHA3_512Digest: StorageBytes is refused for a non-trivial type: its storage holds a reference, not bytes")
+	}
+	if layout.Size == 0 {
+		return nil, fmt.Errorf("cryptokit: SHA3_512Digest: the value witness table reports size 0")
+	}
+	out := make([]byte, layout.Size)
+	copy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))
+	runtime.KeepAlive(v)
+	return out, nil
+}
+
+// Close ends this value's life, exactly once, through the type's own
+// destroy witness. A value that holds nothing reports nothing.
+func (v *SHA3_512Digest) Close() error {
 	if v == nil || v.lib == nil || v.value == nil {
 		return nil
 	}
@@ -1619,6 +1988,378 @@ func (v *SHA384) Close() error {
 	return err
 }
 
+// SHA3_256 owns one initialized SHA3_256 value. It belongs to the handle that
+// created it, and it is not safe for concurrent use.
+type SHA3_256 struct {
+	lib   *Handle
+	gen   uint64
+	value *swiftruntime.ManagedValue
+}
+
+// check is the handle rule applied to this value. A binding handed the
+// value passes its own handle, which is how a value from another handle
+// is refused; a method of the value passes nil, which asks only that the
+// handle that created it still holds the generation it was created in.
+func (v *SHA3_256) check(lib *Handle) error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return fmt.Errorf("cryptokit: SHA3_256: %w", swiftcall.ErrClosed)
+	}
+	if lib != nil && v.lib != lib {
+		return fmt.Errorf("cryptokit: SHA3_256: %w", swiftcall.ErrForeignHandle)
+	}
+	if v.lib.gen == 0 || v.gen != v.lib.gen {
+		return fmt.Errorf("cryptokit: SHA3_256: %w", swiftcall.ErrClosed)
+	}
+	return nil
+}
+
+func (lib *Handle) NewSHA3_256() (*SHA3_256, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planSHA3_256Metadata.Execute(lib.symSHA3_256Metadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planSHA3_256Init.Execute(lib.symSHA3_256Init, meta.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &SHA3_256{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// Finalize calls SHA3_256.finalize().
+// It answers a CryptoKit.SHA3_256Digest by value, through the indirect-result register,
+// into storage sized from that type's own value witness table. The
+// caller owns the answer and must Close it.
+// Its symbol is mangled in module CryptoKit.
+func (v *SHA3_256) Finalize() (*SHA3_256Digest, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	meta, err := planOwnedMetadataSHA3_256Digest.Execute(v.lib.symOwnedMetadataSHA3_256Digest, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	result, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planSHA3_256Finalize.Execute(v.lib.symSHA3_256Finalize, uintptr(v.value.Pointer()), uintptr(result.Pointer()), args)
+	runtime.KeepAlive(v)
+	if err != nil {
+		result.Discard()
+		return nil, err
+	}
+	result.SetInitialized()
+	return &SHA3_256Digest{lib: v.lib, gen: v.lib.gen, value: result}, nil
+}
+
+// Update calls SHA3_256.update(bufferPointer:).
+// It is a MUTATING method: the self register carries the address of
+// this value's own storage and the callee writes through it, so the
+// effect of the call is on this value and there is nothing to read
+// back. Two calls accumulate; the second sees the first.
+// Its symbol is mangled in module CryptoKit.
+func (v *SHA3_256) Update(a0 []byte) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	var pinner runtime.Pinner
+	defer pinner.Unpin()
+	args := make([]swiftcall.Arg, 0, 2)
+	if len(a0) == 0 {
+		args = append(args, swiftcall.Int(0), swiftcall.Int(0))
+	} else {
+		pinner.Pin(&a0[0])
+		start := uintptr(unsafe.Pointer(&a0[0]))
+		args = append(args, swiftcall.Int(start), swiftcall.Int(start+uintptr(len(a0))))
+	}
+	_, err := planSHA3_256Update.Execute(v.lib.symSHA3_256Update, uintptr(v.value.Pointer()), 0, args)
+	runtime.KeepAlive(v)
+	return err
+}
+
+// Close ends this value's life, exactly once. Destruction is the one
+// operation exempt from the generation check every other method makes:
+// a value whose handle was closed first still owns a live Swift object,
+// and the image stays mapped for the life of the process, so the entry
+// point that ends it is still callable. Close in either order therefore
+// ends the value; ordinary calls on it stay [swiftcall.ErrClosed].
+// A value that holds nothing — closed once before — reports nothing.
+func (v *SHA3_256) Close() error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return nil
+	}
+	err := v.value.Destroy()
+	v.value = nil
+	return err
+}
+
+// SHA3_384 owns one initialized SHA3_384 value. It belongs to the handle that
+// created it, and it is not safe for concurrent use.
+type SHA3_384 struct {
+	lib   *Handle
+	gen   uint64
+	value *swiftruntime.ManagedValue
+}
+
+// check is the handle rule applied to this value. A binding handed the
+// value passes its own handle, which is how a value from another handle
+// is refused; a method of the value passes nil, which asks only that the
+// handle that created it still holds the generation it was created in.
+func (v *SHA3_384) check(lib *Handle) error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return fmt.Errorf("cryptokit: SHA3_384: %w", swiftcall.ErrClosed)
+	}
+	if lib != nil && v.lib != lib {
+		return fmt.Errorf("cryptokit: SHA3_384: %w", swiftcall.ErrForeignHandle)
+	}
+	if v.lib.gen == 0 || v.gen != v.lib.gen {
+		return fmt.Errorf("cryptokit: SHA3_384: %w", swiftcall.ErrClosed)
+	}
+	return nil
+}
+
+func (lib *Handle) NewSHA3_384() (*SHA3_384, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planSHA3_384Metadata.Execute(lib.symSHA3_384Metadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planSHA3_384Init.Execute(lib.symSHA3_384Init, meta.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &SHA3_384{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// Finalize calls SHA3_384.finalize().
+// It answers a CryptoKit.SHA3_384Digest by value, through the indirect-result register,
+// into storage sized from that type's own value witness table. The
+// caller owns the answer and must Close it.
+// Its symbol is mangled in module CryptoKit.
+func (v *SHA3_384) Finalize() (*SHA3_384Digest, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	meta, err := planOwnedMetadataSHA3_384Digest.Execute(v.lib.symOwnedMetadataSHA3_384Digest, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	result, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planSHA3_384Finalize.Execute(v.lib.symSHA3_384Finalize, uintptr(v.value.Pointer()), uintptr(result.Pointer()), args)
+	runtime.KeepAlive(v)
+	if err != nil {
+		result.Discard()
+		return nil, err
+	}
+	result.SetInitialized()
+	return &SHA3_384Digest{lib: v.lib, gen: v.lib.gen, value: result}, nil
+}
+
+// Update calls SHA3_384.update(bufferPointer:).
+// It is a MUTATING method: the self register carries the address of
+// this value's own storage and the callee writes through it, so the
+// effect of the call is on this value and there is nothing to read
+// back. Two calls accumulate; the second sees the first.
+// Its symbol is mangled in module CryptoKit.
+func (v *SHA3_384) Update(a0 []byte) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	var pinner runtime.Pinner
+	defer pinner.Unpin()
+	args := make([]swiftcall.Arg, 0, 2)
+	if len(a0) == 0 {
+		args = append(args, swiftcall.Int(0), swiftcall.Int(0))
+	} else {
+		pinner.Pin(&a0[0])
+		start := uintptr(unsafe.Pointer(&a0[0]))
+		args = append(args, swiftcall.Int(start), swiftcall.Int(start+uintptr(len(a0))))
+	}
+	_, err := planSHA3_384Update.Execute(v.lib.symSHA3_384Update, uintptr(v.value.Pointer()), 0, args)
+	runtime.KeepAlive(v)
+	return err
+}
+
+// Close ends this value's life, exactly once. Destruction is the one
+// operation exempt from the generation check every other method makes:
+// a value whose handle was closed first still owns a live Swift object,
+// and the image stays mapped for the life of the process, so the entry
+// point that ends it is still callable. Close in either order therefore
+// ends the value; ordinary calls on it stay [swiftcall.ErrClosed].
+// A value that holds nothing — closed once before — reports nothing.
+func (v *SHA3_384) Close() error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return nil
+	}
+	err := v.value.Destroy()
+	v.value = nil
+	return err
+}
+
+// SHA3_512 owns one initialized SHA3_512 value. It belongs to the handle that
+// created it, and it is not safe for concurrent use.
+type SHA3_512 struct {
+	lib   *Handle
+	gen   uint64
+	value *swiftruntime.ManagedValue
+}
+
+// check is the handle rule applied to this value. A binding handed the
+// value passes its own handle, which is how a value from another handle
+// is refused; a method of the value passes nil, which asks only that the
+// handle that created it still holds the generation it was created in.
+func (v *SHA3_512) check(lib *Handle) error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return fmt.Errorf("cryptokit: SHA3_512: %w", swiftcall.ErrClosed)
+	}
+	if lib != nil && v.lib != lib {
+		return fmt.Errorf("cryptokit: SHA3_512: %w", swiftcall.ErrForeignHandle)
+	}
+	if v.lib.gen == 0 || v.gen != v.lib.gen {
+		return fmt.Errorf("cryptokit: SHA3_512: %w", swiftcall.ErrClosed)
+	}
+	return nil
+}
+
+func (lib *Handle) NewSHA3_512() (*SHA3_512, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planSHA3_512Metadata.Execute(lib.symSHA3_512Metadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planSHA3_512Init.Execute(lib.symSHA3_512Init, meta.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &SHA3_512{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// Finalize calls SHA3_512.finalize().
+// It answers a CryptoKit.SHA3_512Digest by value, through the indirect-result register,
+// into storage sized from that type's own value witness table. The
+// caller owns the answer and must Close it.
+// Its symbol is mangled in module CryptoKit.
+func (v *SHA3_512) Finalize() (*SHA3_512Digest, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	meta, err := planOwnedMetadataSHA3_512Digest.Execute(v.lib.symOwnedMetadataSHA3_512Digest, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	result, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planSHA3_512Finalize.Execute(v.lib.symSHA3_512Finalize, uintptr(v.value.Pointer()), uintptr(result.Pointer()), args)
+	runtime.KeepAlive(v)
+	if err != nil {
+		result.Discard()
+		return nil, err
+	}
+	result.SetInitialized()
+	return &SHA3_512Digest{lib: v.lib, gen: v.lib.gen, value: result}, nil
+}
+
+// Update calls SHA3_512.update(bufferPointer:).
+// It is a MUTATING method: the self register carries the address of
+// this value's own storage and the callee writes through it, so the
+// effect of the call is on this value and there is nothing to read
+// back. Two calls accumulate; the second sees the first.
+// Its symbol is mangled in module CryptoKit.
+func (v *SHA3_512) Update(a0 []byte) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	var pinner runtime.Pinner
+	defer pinner.Unpin()
+	args := make([]swiftcall.Arg, 0, 2)
+	if len(a0) == 0 {
+		args = append(args, swiftcall.Int(0), swiftcall.Int(0))
+	} else {
+		pinner.Pin(&a0[0])
+		start := uintptr(unsafe.Pointer(&a0[0]))
+		args = append(args, swiftcall.Int(start), swiftcall.Int(start+uintptr(len(a0))))
+	}
+	_, err := planSHA3_512Update.Execute(v.lib.symSHA3_512Update, uintptr(v.value.Pointer()), 0, args)
+	runtime.KeepAlive(v)
+	return err
+}
+
+// Close ends this value's life, exactly once. Destruction is the one
+// operation exempt from the generation check every other method makes:
+// a value whose handle was closed first still owns a live Swift object,
+// and the image stays mapped for the life of the process, so the entry
+// point that ends it is still callable. Close in either order therefore
+// ends the value; ordinary calls on it stay [swiftcall.ErrClosed].
+// A value that holds nothing — closed once before — reports nothing.
+func (v *SHA3_512) Close() error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return nil
+	}
+	err := v.value.Destroy()
+	v.value = nil
+	return err
+}
+
 // SHA512 owns one initialized SHA512 value. It belongs to the handle that
 // created it, and it is not safe for concurrent use.
 type SHA512 struct {
@@ -1828,9 +2569,6 @@ func (v *SymmetricKeySize) Close() error {
 // for one of them would be a guess.
 //
 //	(unnamed init): generic receiver parent
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): not a function; only functions are bound
@@ -2093,9 +2831,6 @@ func (v *SymmetricKeySize) Close() error {
 //	extract: generic receiver parent
 //	finalize: generic receiver parent
 //	finalize: protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
-//	finalize: receiver method is ambiguous or unsupported
-//	finalize: receiver method is ambiguous or unsupported
-//	finalize: receiver method is ambiguous or unsupported
 //	finalize: unsupported-shape: member of extension CryptoKit.Insecure; nested extension
 //	finalize: unsupported-shape: member of extension CryptoKit.Insecure; nested extension
 //	generate: metatype-self: static method; self is type metadata, which is not obtained
@@ -2280,9 +3015,6 @@ func (v *SymmetricKeySize) Close() error {
 //	unwrap: generic-runtime: conformance requirement WrappedKey : Foundation.DataProtocol; no witness table is acquired
 //	update: generic receiver parent
 //	update: inlinable: inlinable declaration; no function mangler names its symbol to resolve
-//	update: mutating-self: mutating method; self is inout and its storage is unmeasured
-//	update: mutating-self: mutating method; self is inout and its storage is unmeasured
-//	update: mutating-self: mutating method; self is inout and its storage is unmeasured
 //	update: mutating-self: mutating method; self is inout and its storage is unmeasured
 //	update: unsupported-shape: member of extension CryptoKit.Insecure; nested extension
 //	update: unsupported-shape: member of extension CryptoKit.Insecure; nested extension

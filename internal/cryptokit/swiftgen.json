@@ -8,7 +8,10 @@
 	"valuechains": [
 		"SHA256",
 		"SHA384",
-		"SHA512"
+		"SHA512",
+		"SHA3_256",
+		"SHA3_384",
+		"SHA3_512"
 	],
 	"verify_samples": {
 		"path": "internal/cryptokit/verify_samples.json",
@@ -22,17 +25,17 @@
 		"library_evolution": true,
 		"interface_sha256": "aa317d8eec67bcc2963b89c28e2af4fc8682904be8c86e91c143075bd5ecb447",
 		"declarations": 522,
-		"accepted": 33,
-		"refused": 489
+		"accepted": 42,
+		"refused": 480
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "e619d1c6600bcff94084bb2d4cb39ee5d07a8225d237badc6d2ea888a21cb1e8"
+			"sha256": "f4e9924026c68c6266005798761f2ac63a6fb2db4cfe2fa1069d961794722b94"
 		},
 		{
 			"name": "cryptokit.go",
-			"sha256": "6928b2f0ec8fc0f3aaa720b9ad97243e17a75c2a64aeddb24cb48caaa2587101"
+			"sha256": "a0f48bdc227a31e344b62a546c3d9801a60f8d3e5f90e094837cf7c3e0d2b417"
 		},
 		{
 			"name": "cryptokit_verify_test.go",
@@ -75,6 +78,9 @@
 				"$s9CryptoKit12SHA256DigestVMa",
 				"$s9CryptoKit12SHA384DigestVMa",
 				"$s9CryptoKit12SHA512DigestVMa",
+				"$s9CryptoKit14SHA3_256DigestVMa",
+				"$s9CryptoKit14SHA3_384DigestVMa",
+				"$s9CryptoKit14SHA3_512DigestVMa",
 				"$s9CryptoKit16SymmetricKeySizeV8bitCountACSi_tcfC",
 				"$s9CryptoKit16SymmetricKeySizeV8bitCountSivg",
 				"$s9CryptoKit16SymmetricKeySizeVMa",
@@ -89,7 +95,19 @@
 				"$s9CryptoKit6SHA512V6update13bufferPointerySW_tF",
 				"$s9CryptoKit6SHA512V8finalizeAA0C6DigestVyF",
 				"$s9CryptoKit6SHA512VACycfC",
-				"$s9CryptoKit6SHA512VMa"
+				"$s9CryptoKit6SHA512VMa",
+				"$s9CryptoKit8SHA3_256V6update13bufferPointerySW_tF",
+				"$s9CryptoKit8SHA3_256V8finalizeAA0C10_256DigestVyF",
+				"$s9CryptoKit8SHA3_256VACycfC",
+				"$s9CryptoKit8SHA3_256VMa",
+				"$s9CryptoKit8SHA3_384V6update13bufferPointerySW_tF",
+				"$s9CryptoKit8SHA3_384V8finalizeAA0C10_384DigestVyF",
+				"$s9CryptoKit8SHA3_384VACycfC",
+				"$s9CryptoKit8SHA3_384VMa",
+				"$s9CryptoKit8SHA3_512V6update13bufferPointerySW_tF",
+				"$s9CryptoKit8SHA3_512V8finalizeAA0C10_512DigestVyF",
+				"$s9CryptoKit8SHA3_512VACycfC",
+				"$s9CryptoKit8SHA3_512VMa"
 			]
 		}
 	]

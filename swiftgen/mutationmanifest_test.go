@@ -731,7 +731,12 @@ var mutationManifest = []manifestEntry{
 	{name: "SHA512's metadata symbol is SHA384's", test: "TestK3CryptoKitFamilyMutationTeeth", gate: "TestK3EachChainCallsItsOwnSymbols", nullControl: "runTreeMutationTeeth",
 		anchor: "var planSHA512Metadata = swiftcall.Plan{\n\tSymbol: \"$s9CryptoKit6SHA384VMa\","},
 	{name: "SHA512's update never makes its call, so every digest is the empty message's", test: "TestK3CryptoKitFamilyMutationTeeth", gate: "TestK3TheFamilyAgreesWithNISTAndWithSwift", nullControl: "runTreeMutationTeeth",
-		anchor: "\t_ = args\n\tvar err error"},
+		anchor: "planSHA512Update.Execute(v.lib.symSHA512Update"},
+
+	// K4 applies the established value-chain mechanism to SHA-3. The tooth
+	// proves its update path is observed by independent Go and Swift oracles.
+	{name: "SHA3_256 update is not called", test: "TestK4SHA3MutationTeeth", gate: "TestK4SHA3AgreesWithGoAndSwift", nullControl: "runTreeMutationTeeth",
+		anchor: "planSHA3_256Update.Execute(v.lib.symSHA3_256Update"},
 
 	// D2a's four are all placement, and none of them is visible in a
 	// returned value alone: the Swift dispatch thunk and the Objective-C

@@ -405,13 +405,13 @@ func TestK1GeneratedFilesMatchTheirManifest(t *testing.T) {
 // widening nobody could point at afterwards.
 const (
 	k1Declarations    = 522
-	k1Accepted        = 33
+	k1Accepted        = 42
 	k1InterfaceSHA256 = "aa317d8eec67bcc2963b89c28e2af4fc8682904be8c86e91c143075bd5ecb447"
 )
 
 // k1TopRefusals is the frozen head of the refusal-reason histogram: every
-// reason that accounts for five or more of the 489 refusals, with its exact
-// count. Together they are 402 of the 489.
+// reason that accounts for five or more of the 480 refusals, with its exact
+// count. Together they are 397 of the 480.
 //
 // It is here so the project's numbers say not only how much of CryptoKit is
 // refused but WHY, in the generator's own words. A change to any one of these
@@ -442,6 +442,10 @@ const (
 // Plan 013 then admitted SymmetricKeySize.init(bitCount:) and bitCount.getter.
 // They remove one row each from the initializer and unresolved-accessor
 // buckets, taking Accepted to 33.
+// K4 admitted the three SHA-3 value chains using the same measured mechanism
+// as SHA-256/384/512. Their nine init/update/finalize declarations take
+// Accepted to 42 and move the initializer bucket from five to two, below this
+// table's threshold.
 //
 // This is the corollary stated as a measurement: a refusal removed does not
 // reveal a binding, it reveals the next refusal.
@@ -450,17 +454,16 @@ const (
 // CryptoKit.EncapsulationResult.* is now CryptoKit.KEM.EncapsulationResult.*,
 // which is a correction: the old spelling had dropped the KEM parent.
 var k1TopRefusals = map[string]int{
-	"not a function; only functions are bound":                                                                         248,
-	"generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired":               24,
-	"initializer is ambiguous or unsupported":                                                                          5,
-	"unsupported-shape: member of extension CryptoKit.HPKE; nested extension":                                          16,
-	"generic receiver parent":                                                                                          15,
-	"generic: generic signature":                                                                                       15,
-	"property accessor is unresolved or unsupported":                                                                   11,
-	"unsupported-shape: member of extension CryptoKit.Insecure; nested extension":                                      12,
-	"unsupported property type":                                                                                        11,
-	"member of extension HPKE; no receiver wrapper is built for that type":                                             8,
-	"receiver parent is not a resilient struct":                                                                        7,
+	"not a function; only functions are bound":                                                           248,
+	"generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired": 24,
+	"unsupported-shape: member of extension CryptoKit.HPKE; nested extension":                            16,
+	"generic receiver parent":                                                     15,
+	"generic: generic signature":                                                  15,
+	"property accessor is unresolved or unsupported":                              11,
+	"unsupported-shape: member of extension CryptoKit.Insecure; nested extension": 12,
+	"unsupported property type":                                                   11,
+	"member of extension HPKE; no receiver wrapper is built for that type":        8,
+	"receiver parent is not a resilient struct":                                   7,
 	"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol":     7,
 	"generic-runtime: conformance requirement D : CryptoKit.Digest; no witness table is acquired":                      7,
 	"unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured": 6,
@@ -470,14 +473,23 @@ var k1TopRefusals = map[string]int{
 
 // k1AcceptedIdentities is the exact identity list the generator bound, in the order
 // conformance.json records it. Naming them rather than counting them is what
-// turns "33 accepted" into a statement about which thirty-three.
+// turns "42 accepted" into a statement about which forty-two.
 var k1AcceptedIdentities = []string{
 	"CryptoKit.SHA3_256.blockByteCount.getter",
 	"CryptoKit.SHA3_256.byteCount.getter",
+	"CryptoKit.SHA3_256.init()",
+	"CryptoKit.SHA3_256.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
+	"CryptoKit.SHA3_256.finalize->CryptoKit.SHA3_256.Digest",
 	"CryptoKit.SHA3_384.blockByteCount.getter",
 	"CryptoKit.SHA3_384.byteCount.getter",
+	"CryptoKit.SHA3_384.init()",
+	"CryptoKit.SHA3_384.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
+	"CryptoKit.SHA3_384.finalize->CryptoKit.SHA3_384.Digest",
 	"CryptoKit.SHA3_512.blockByteCount.getter",
 	"CryptoKit.SHA3_512.byteCount.getter",
+	"CryptoKit.SHA3_512.init()",
+	"CryptoKit.SHA3_512.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
+	"CryptoKit.SHA3_512.finalize->CryptoKit.SHA3_512.Digest",
 	"CryptoKit.SHA256.blockByteCount.getter",
 	"CryptoKit.SHA256.byteCount.getter",
 	// K2, the value chain: constructed, mutated in place, answering a
