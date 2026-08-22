@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/tmc/swiftgo/internal/dl"
+	"github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftcall"
 )
 
@@ -130,7 +131,7 @@ func TestD2b2BlockSymbolCarriesTheBlockForm(t *testing.T) {
 // there is something for the count to say.
 func TestD2b2SwiftRetainsTheBlockTwice(t *testing.T) {
 	if fixtureLib == "" {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 	const symbol = "$s12swiftfixture13callObjCBlockyS3iXB_SitF"
 	stubs := machOStubSymbols(t, fixtureLib)

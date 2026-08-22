@@ -7,6 +7,7 @@ import (
 	"testing"
 	"unsafe"
 
+	"github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftinterface"
 	"github.com/tmc/swiftgo/swiftmangle"
@@ -231,7 +232,7 @@ func TestT3SubscriptGetAndSetMatchSwift(t *testing.T) {
 // that: the string is well formed and demangles to a plausible declaration.
 func TestT3SubscriptSymbolsComeFromTheInterface(t *testing.T) {
 	if fixtureLib == "" {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 	seen := map[string]string{}
 	found := 0

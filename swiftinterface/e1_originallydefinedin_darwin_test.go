@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftinterface"
 )
 
@@ -26,7 +27,7 @@ const e1Marker = "// MARK: - E1x"
 func e1Build(t *testing.T) (lib, iface string) {
 	t.Helper()
 	if _, err := exec.LookPath("swiftc"); err != nil {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 	all, err := os.ReadFile(filepath.Join("..", "internal", "fixture", "fixture.swift"))
 	if err != nil {

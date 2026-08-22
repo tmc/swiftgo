@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftinterface"
 )
 
@@ -20,7 +21,7 @@ import (
 // implementation that checked symbols first would go RED here.
 func TestGenerateRefusesTheHeaderOnDisk(t *testing.T) {
 	if fixtureIface == "" {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 	original, err := os.ReadFile(fixtureIface)
 	if err != nil {

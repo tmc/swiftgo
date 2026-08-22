@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/tmc/swiftgo/internal/dl"
+	"github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftcall"
 )
 
@@ -45,7 +46,7 @@ func TestMain(m *testing.M) {
 func sym(t *testing.T, name string) uintptr {
 	t.Helper()
 	if probeLib == "" {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 	h, err := dl.Dlopen(probeLib, dl.RTLD_NOW|dl.RTLD_GLOBAL)
 	if err != nil {
@@ -63,7 +64,7 @@ func sym(t *testing.T, name string) uintptr {
 // calls a measurement of this declaration rather than of some other one.
 func TestSymbolsAreTheMangledOnes(t *testing.T) {
 	if probeLib == "" {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 	out, err := exec.Command("nm", "-gU", probeLib).Output()
 	if err != nil {
@@ -111,7 +112,7 @@ func TestThickClosureLayout(t *testing.T) {
 // to a small integer is a fault, not a wrong value.
 func TestThickClosureWordsAreOrdered(t *testing.T) {
 	if probeLib == "" {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 	if os.Getenv("SWIFTCLOSURE_SWAP") == "1" {
 		fn := sym(t, "$s8c1aprobe11c1aApplyIntyS3iXE_SitF")

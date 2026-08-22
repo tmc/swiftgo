@@ -7,6 +7,7 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftinterface"
 )
 
@@ -18,7 +19,7 @@ import (
 // rather than against a hand-written header.
 func TestLibraryEvolutionIsInTheHeader(t *testing.T) {
 	if _, err := exec.LookPath("swiftc"); err != nil {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 	dir := t.TempDir()
 	src := filepath.Join(dir, "EvoProbe.swift")

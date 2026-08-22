@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/tmc/swiftgo/internal/fixture"
 )
 
 // wordSubstitutionFixture is the controlled variation the substitution-index
@@ -99,7 +101,7 @@ public struct OwnedExecutionContext {
 func TestWordSubstitutionAgainstCompiler(t *testing.T) {
 	swiftc, err := exec.LookPath("swiftc")
 	if err != nil {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 	dir := t.TempDir()
 	src := filepath.Join(dir, "w.swift")
@@ -182,7 +184,7 @@ func TestWordSubstitutionAgainstCompiler(t *testing.T) {
 // "derived from the compiler" has to mean here.
 func TestWordSubstitutionLadderAgainstCompiler(t *testing.T) {
 	if _, err := exec.LookPath("swiftc"); err != nil {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 	for _, tt := range []struct {
 		name  string

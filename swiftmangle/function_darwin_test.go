@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/tmc/swiftgo/internal/fixture"
 )
 
 // fixtureSource is compiled with library evolution so that the symbols below
@@ -54,7 +56,7 @@ public func genericLabelled<A, B>(first a: A, second b: B) -> Int { 0 }
 func TestMangleFuncAgainstCompiler(t *testing.T) {
 	swiftc, err := exec.LookPath("swiftc")
 	if err != nil {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 
 	dir := t.TempDir()

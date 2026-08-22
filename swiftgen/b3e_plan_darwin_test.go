@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/tmc/swiftgo/internal/fixture"
 )
 
 // TestB3eVariadicPlan pins what a variadic parameter lowers to. A Swift
@@ -102,7 +104,7 @@ func TestB3eVariadicPlan(t *testing.T) {
 // declaration.
 func TestB3eVariadicSymbolIsNotTheArraySymbol(t *testing.T) {
 	if fixtureLib == "" {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 	const (
 		variadic = "$s12swiftfixture16b3exFoldVariadicyS2id_tF"

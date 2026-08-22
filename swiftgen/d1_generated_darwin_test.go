@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftinterface"
 )
 
@@ -17,7 +18,7 @@ import (
 // direct body instead of the Tj thunk.
 func TestGeneratedD1ThunkCall(t *testing.T) {
 	if fixtureLib == "" {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 	g := Generator{
 		Module: "swiftfixture", Library: fixtureLib, Header: fixtureHeader,

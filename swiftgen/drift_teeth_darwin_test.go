@@ -14,6 +14,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/tmc/swiftgo/internal/fixture"
 )
 
 // scratchGenerated generates a fixture package into a scratch tree shaped
@@ -24,7 +26,7 @@ import (
 func scratchGenerated(t *testing.T) (root, pkgDir string) {
 	t.Helper()
 	if fixtureLib == "" {
-		t.Skip("swiftc not installed: the drift teeth need a package the generator can actually emit, and a skip is not evidence")
+		fixture.SkipOrFail(t, "swiftc not installed: the drift teeth need a package the generator can actually emit, and a skip is not evidence")
 	}
 	root = t.TempDir()
 	pkgDir = filepath.Join(root, "example", "swiftfixture")

@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftinterface"
 )
 
@@ -205,7 +206,7 @@ func g1Files(res *Result) string {
 // interface and requires the generator to answer differently.
 func TestG1RetainedFactsAreConsumed(t *testing.T) {
 	if fixtureLib == "" {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 	text, err := os.ReadFile(fixtureIface)
 	if err != nil {

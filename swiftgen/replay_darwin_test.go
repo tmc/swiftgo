@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftinterface"
 )
 
@@ -51,7 +52,7 @@ func generateFromInterface(t *testing.T, iface string) Conformance {
 // the reproduction is byte-stable across two fresh runs.
 func TestC6ReplayFromRecordedInputs(t *testing.T) {
 	if fixtureLib == "" {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 	// Two fresh generations from the recorded inputs must be byte-identical
 	// before either is compared to the recorded expectation. A generator
@@ -86,7 +87,7 @@ func TestC6ReplayFromRecordedInputs(t *testing.T) {
 // expectation in separate tests; replay must fail on both.
 func TestC6ReplayMutationTeeth(t *testing.T) {
 	if fixtureLib == "" {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 	_, outDir := generate(t)
 	ledger := readLedgerFromDisk(t)

@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	swiftfixture "github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/internal/treecopy"
 )
 
@@ -75,7 +76,7 @@ func TestCopyWorkTreePrunesVolatileDirs(t *testing.T) {
 // reported as such and not credited.
 func TestB3cMutationTeeth(t *testing.T) {
 	if _, err := exec.LookPath("swiftc"); err != nil {
-		t.Skip("swiftc not installed")
+		swiftfixture.SkipOrFail(t, "swiftc not installed")
 	}
 	if testing.Short() {
 		t.Skip("rebuilds the tree")

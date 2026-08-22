@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/tmc/swiftgo/internal/dl"
+	"github.com/tmc/swiftgo/internal/fixture"
 )
 
 // fixtureDylibEnv names an already-built copy of the fixture library. The
@@ -335,7 +336,7 @@ func buildG1mFixture(t *testing.T) string {
 	}
 	swiftc, err := exec.LookPath("swiftc")
 	if err != nil {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 	lib := filepath.Join(t.TempDir(), "libswiftfixture.dylib")
 	cmd := exec.Command(swiftc, "-emit-library", "-enable-library-evolution",

@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftinterface"
 )
 
@@ -32,7 +33,7 @@ public func never(_ x: Swift.Int) -> Swift.Int { return x + 3 }
 func buildAvailabilityFixture(t *testing.T) (iface, lib string) {
 	t.Helper()
 	if _, err := exec.LookPath("swiftc"); err != nil {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 	dir := t.TempDir()
 	src := filepath.Join(dir, "availfixture.swift")
@@ -315,7 +316,7 @@ extension Host {
 func buildExtensionAvailabilityFixture(t *testing.T) (iface, lib string) {
 	t.Helper()
 	if _, err := exec.LookPath("swiftc"); err != nil {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 	dir := t.TempDir()
 	src := filepath.Join(dir, "availfixture.swift")

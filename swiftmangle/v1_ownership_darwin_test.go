@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/tmc/swiftgo/internal/dl"
+	"github.com/tmc/swiftgo/internal/fixture"
 )
 
 // TestV1OwnershipMarkerAgainstTheCompiler gates the two ownership markers
@@ -28,7 +29,7 @@ import (
 // each spelling separately for that reason.
 func TestV1OwnershipMarkerAgainstTheCompiler(t *testing.T) {
 	if _, err := exec.LookPath("swiftc"); err != nil {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 	dir := t.TempDir()
 	src := filepath.Join(dir, "v1own.swift")

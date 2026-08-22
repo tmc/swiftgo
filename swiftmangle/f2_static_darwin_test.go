@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/tmc/swiftgo/internal/fixture"
 )
 
 // TestF2StaticMethodAgainstTheCompiler gates the Z of a static method against
@@ -27,7 +29,7 @@ import (
 // component and measure a narrower symbol than the one that matters.
 func TestF2StaticMethodAgainstTheCompiler(t *testing.T) {
 	if _, err := exec.LookPath("swiftc"); err != nil {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 	dir := t.TempDir()
 	base := filepath.Join(dir, "f2base.swift")

@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/tmc/swiftgo/internal/fixture"
 )
 
 // manglingModuleFixture covers the axes @_originallyDefinedIn opens, which are
@@ -97,7 +99,7 @@ public func genThrowReq<T: Hashable>(_ a: T) throws -> Int { 0 }
 func TestManglingModuleAgainstCompiler(t *testing.T) {
 	swiftc, err := exec.LookPath("swiftc")
 	if err != nil {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 
 	dir := t.TempDir()
@@ -226,7 +228,7 @@ extension AIModel {
 func TestCoreAILoadFunctionAgainstCompiler(t *testing.T) {
 	swiftc, err := exec.LookPath("swiftc")
 	if err != nil {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 	dir := t.TempDir()
 	runtimeSrc := filepath.Join(dir, "runtime.swift")
@@ -456,7 +458,7 @@ public class OpenCache {
 func TestF1ClassStaticAgainstCompiler(t *testing.T) {
 	swiftc, err := exec.LookPath("swiftc")
 	if err != nil {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 	dir := t.TempDir()
 	src := filepath.Join(dir, "cache.swift")

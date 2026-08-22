@@ -7,6 +7,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/tmc/swiftgo/internal/fixture"
 )
 
 // fixtureLedgerPath is the checked-in frozen ledger for the fixture module.
@@ -62,7 +64,7 @@ func writeConformanceToDisk(t *testing.T, dir string, c Conformance) string {
 // exactly once.
 func TestB0LedgerGate(t *testing.T) {
 	if fixtureLib == "" {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 	_, outDir := generate(t)
 	ledger := readLedgerFromDisk(t)
@@ -79,7 +81,7 @@ func TestB0LedgerGate(t *testing.T) {
 // fail the ledger check after mutation.
 func TestB0LedgerMutationTeeth(t *testing.T) {
 	if fixtureLib == "" {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 	_, outDir := generate(t)
 	ledger := readLedgerFromDisk(t)

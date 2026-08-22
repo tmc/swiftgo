@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/tmc/swiftgo/internal/fixture"
 )
 
 // TestB3fIndirectEnumIsRefusedForItsOwnReason requires the generator to give an
@@ -26,7 +28,7 @@ import (
 // decide what to build.
 func TestB3fIndirectEnumIsRefusedForItsOwnReason(t *testing.T) {
 	if fixtureLib == "" {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 	_, outDir := generate(t)
 	conformance := readConformanceFromDisk(t, filepath.Join(outDir, "conformance.json"))

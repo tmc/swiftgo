@@ -8,12 +8,13 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftinterface"
 )
 
 func TestGeneratedNonFinalSubscriptCall(t *testing.T) {
 	if fixtureLib == "" {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 	g := Generator{Module: "swiftfixture", Library: fixtureLib, Header: fixtureHeader, MinimumMacOS: "26.0", Decls: fixtureDecls, Protocols: fixtureProtocols, Probe: fixtureProbe, SwiftFlags: []string{"-I", fixtureDir, "-L", fixtureDir, "-lswiftfixture", "-Xlinker", "-rpath", "-Xlinker", fixtureDir}, SwiftEnv: []string{"DYLD_LIBRARY_PATH=" + fixtureDir}}
 	g.skipSoleMetrics = true

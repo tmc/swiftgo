@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/internal/treecopy"
 )
 
@@ -23,7 +24,7 @@ import (
 // dead emitters of the previous slice reached a handoff.
 func TestG1mMutationTeeth(t *testing.T) {
 	if _, err := exec.LookPath("swiftc"); err != nil {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 	lib := buildG1mFixture(t)
 

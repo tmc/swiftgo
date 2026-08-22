@@ -13,6 +13,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/tmc/swiftgo/internal/fixture"
 	fixturebuild "github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftinterface"
 )
@@ -157,7 +158,7 @@ var fixtureAsyncFuncs = []string{
 func generate(t *testing.T) (*Result, string) {
 	t.Helper()
 	if fixtureLib == "" {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 	g := Generator{
 		Module:       "swiftfixture",

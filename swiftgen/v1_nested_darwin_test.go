@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftinterface"
 	"github.com/tmc/swiftgo/swiftmangle"
 )
@@ -48,7 +49,7 @@ func TestV1NestedTypeSpelling(t *testing.T) {
 
 	// The mangling half, against the compiler.
 	if _, err := exec.LookPath("swiftc"); err != nil {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 	dir := t.TempDir()
 	src := filepath.Join(dir, "nest.swift")

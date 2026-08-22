@@ -3,11 +3,10 @@
 package swiftinterface_test
 
 import (
-	"os"
-	"path/filepath"
 	"testing"
 
 	"github.com/tmc/swiftgo/internal/dl"
+	"github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftinterface"
 	"github.com/tmc/swiftgo/swiftmangle"
 )
@@ -110,20 +109,18 @@ func TestDlsymResolvesParsedEnumKind(t *testing.T) {
 	t.Logf("checked %d enum declarations against %s", checked, image)
 }
 
-// findInterface returns the path of a framework's macOS .swiftinterface, or
-// skips the test if the SDK holding it is not installed.
+// findInterface returns the path of a framework's macOS .swiftinterface. If no
+// installed SDK holds it, the test fails under strict mode and skips only when
+// the operator set SWIFTGO_ALLOW_SKIP; either way the roots searched are named.
 func findInterface(t *testing.T, module string) string {
 	t.Helper()
-	roots := []string{
-		"/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks",
-		"/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks",
+	p, searched, ok := fixture.FindInterface(module)
+	if !ok {
+		fixture.SkipOrFail(t, "%s.swiftinterface unavailable; searched %v", module, searched)
 	}
-	for _, root := range roots {
-		p := filepath.Join(root, module+".framework", "Versions/A/Modules", module+".swiftmodule", "arm64e-apple-macos.swiftinterface")
-		if _, err := os.Stat(p); err == nil {
-			return p
-		}
-	}
-	t.Skipf("%s.swiftinterface unavailable", module)
-	return ""
+	// Name the SDK. Several Xcode bundles are installed on a typical
+	// development host, and a surprising parse result is traceable only if
+	// the log says which SDK produced the interface.
+	t.Logf("%s interface from %s", module, p)
+	return p
 }

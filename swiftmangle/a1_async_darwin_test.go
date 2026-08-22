@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/tmc/swiftgo/internal/fixture"
 )
 
 // TestA1AsyncAgainstTheCompiler gates the Ya marker against swiftc rather than
@@ -17,7 +19,7 @@ import (
 // in the image to resolve. The negative half below is what says so.
 func TestA1AsyncAgainstTheCompiler(t *testing.T) {
 	if _, err := exec.LookPath("swiftc"); err != nil {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 	dir := t.TempDir()
 	src := filepath.Join(dir, "a1mangle.swift")

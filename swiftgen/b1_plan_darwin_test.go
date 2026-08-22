@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftcall"
 )
 
@@ -41,7 +42,7 @@ func TestB1PlansValidate(t *testing.T) {
 // serializations, so the generated package's ABI description is stable.
 func TestB1PlanSerializationDeterministic(t *testing.T) {
 	if fixtureLib == "" {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 	first, _ := generate(t)
 	second, _ := generate(t)

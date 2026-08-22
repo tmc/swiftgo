@@ -6,6 +6,8 @@ import (
 	"bytes"
 	"sort"
 	"testing"
+
+	"github.com/tmc/swiftgo/internal/fixture"
 )
 
 // TestG2hRegenerationIsByteIdentical requires two fresh generations from the
@@ -15,7 +17,7 @@ import (
 // diff nobody could read.
 func TestG2hRegenerationIsByteIdentical(t *testing.T) {
 	if fixtureLib == "" {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 	first, _ := generate(t)
 	second, _ := generate(t)

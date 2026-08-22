@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/tmc/swiftgo/internal/dl"
+	"github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftinterface"
 	"github.com/tmc/swiftgo/swiftmangle"
 )
@@ -47,7 +48,7 @@ public func d2Kinds(lit: Swift.Int = 42,
 func v1defBuild(t *testing.T) (lib string, exported, local map[string]bool) {
 	t.Helper()
 	if _, err := exec.LookPath("swiftc"); err != nil {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 	dir := t.TempDir()
 	src := filepath.Join(dir, "v1def.swift")

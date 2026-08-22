@@ -7,6 +7,8 @@ import (
 	"os/exec"
 	"path/filepath"
 	"testing"
+
+	"github.com/tmc/swiftgo/internal/fixture"
 )
 
 // k1EnumStaticSource is a reproduction of the CryptoKit declaration K1 binds:
@@ -49,7 +51,7 @@ public struct SHA256Digest {
 func TestK1EnumStaticAgainstCompiler(t *testing.T) {
 	swiftc, err := exec.LookPath("swiftc")
 	if err != nil {
-		t.Skip("swiftc not installed")
+		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 	dir := t.TempDir()
 	src := filepath.Join(dir, "enclave.swift")
