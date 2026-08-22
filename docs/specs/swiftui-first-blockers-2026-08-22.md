@@ -1,0 +1,131 @@
+# SwiftUI first-blocker census — 2026-08-22
+
+## Result
+
+[PROVED] On this host and SDK, the SwiftUI framework interface contains 5,495
+declarations. The generator accepts 343 and refuses 5,152. Every refused
+declaration contributes exactly its one recorded first refusal. The 5,152 rows
+map from 258 verbatim reason strings to 43 source-tied families with no
+unclassified remainder:
+
+```
+343 accepted + 5,152 refused = 5,495 total
+sum(43 first-blocker families) = 5,152
+```
+
+The ten largest families contain 4,258 rows, or 82.65% of all refusals. They
+contain 3,235 mechanism-gap rows and 1,023 correctness-refusal rows. This is a
+first-blocker census, not a sole-blocker counterfactual: none of those 3,235
+rows is a predicted acceptance gain.
+
+## Method and controls
+
+`TestSwiftUIFirstBlockerCensus` parses the SDK's
+`arm64e-apple-macos.swiftinterface`, classifies all declarations, and runs the
+real `swiftgen.Generator`. It reads `Result.Refused`, whose `Reason` is the
+first blocker by contract. The classifier maps dynamic names only when their
+prefix and terminal mechanism match a live construction site; there is no
+`other` family.
+
+The controls are part of the test:
+
+- the accounting assertion freezes 5,495 / 343 / 5,152;
+- the SwiftUI image must resolve
+  `$s7SwiftUI19HorizontalAlignmentV6centerACvgZ`;
+- `$s999swiftgoB3FabricatedNegative` must not resolve;
+- an invented refusal string must remain unclassified;
+- all 43 frozen family counts must match and sum to 5,152; and
+- `TestSwiftUIFirstBlockerCensusMoves` starts from a green null control, moves
+  one row between two families, and requires only those two counts to change.
+
+A family absent from this output is **UNMEASURED**, not zero. No absent family
+is reported as a zero below.
+
+## Ranked census
+
+| Rank | First-blocker family | Rows | Share | Cumulative |
+| ---: | --- | ---: | ---: | ---: |
+| 1 | top-level kind is not a function | 1,449 | 28.13% | 28.13% |
+| 2 | receiver property type lowering | 567 | 11.01% | 39.13% |
+| 3 | extension target in foreign module | 468 | 9.08% | 48.21% |
+| 4 | generic runtime witness table | 394 | 7.65% | 55.86% |
+| 5 | emit-into-client linkage | 343 | 6.66% | 62.52% |
+| 6 | actor isolation | 276 | 5.36% | 67.88% |
+| 7 | generic receiver parent | 248 | 4.81% | 72.69% |
+| 8 | receiver initializer selection | 195 | 3.78% | 76.48% |
+| 9 | static member metatype | 187 | 3.63% | 80.10% |
+| 10 | extension target missing or ambiguous | 131 | 2.54% | 82.65% |
+| 11 | receiver method selection | 116 | 2.25% | 84.90% |
+| 12 | frozen receiver | 94 | 1.82% | 86.72% |
+| 13 | receiver property accessor selection | 81 | 1.57% | 88.30% |
+| 14 | nested receiver value chain | 68 | 1.32% | 89.62% |
+| 15 | static receiver property | 64 | 1.24% | 90.86% |
+| 16 | macOS unavailable | 63 | 1.22% | 92.08% |
+| 17 | receiver parent kind | 60 | 1.16% | 93.25% |
+| 18 | inlinable symbol resolution | 54 | 1.05% | 94.29% |
+| 19 | inout parameter storage | 50 | 0.97% | 95.26% |
+| 20 | generic parameter metadata | 42 | 0.82% | 96.08% |
+| 21 | extension with conformance | 41 | 0.80% | 96.88% |
+| 22 | mutating self storage | 24 | 0.47% | 97.34% |
+| 23 | protocol witness dispatch | 23 | 0.45% | 97.79% |
+| 24 | extension with where clause | 21 | 0.41% | 98.19% |
+| 25 | deinitializer | 14 | 0.27% | 98.47% |
+| 26 | nested extension | 11 | 0.21% | 98.68% |
+| 27 | unsupported scalar or vector type | 10 | 0.19% | 98.87% |
+| 28 | extension receiver wrapper | 9 | 0.17% | 99.05% |
+| 29 | subscript receiver | 9 | 0.17% | 99.22% |
+| 30 | unmeasured standard type lowering | 8 | 0.16% | 99.38% |
+| 31 | async call convention | 5 | 0.10% | 99.48% |
+| 32 | throwing non-function | 5 | 0.10% | 99.57% |
+| 33 | Swift callback | 3 | 0.06% | 99.63% |
+| 34 | extension initializer mangling | 3 | 0.06% | 99.69% |
+| 35 | non-final class metatype dispatch | 3 | 0.06% | 99.75% |
+| 36 | receiver inheritance | 3 | 0.06% | 99.81% |
+| 37 | throwing receiver | 3 | 0.06% | 99.86% |
+| 38 | generic runtime layout constraint | 2 | 0.04% | 99.90% |
+| 39 | generic runtime substitution map | 1 | 0.02% | 99.92% |
+| 40 | parameter type lowering | 1 | 0.02% | 99.94% |
+| 41 | receiver inout storage | 1 | 0.02% | 99.96% |
+| 42 | result type lowering | 1 | 0.02% | 99.98% |
+| 43 | unnamed declaration | 1 | 0.02% | 100.00% |
+
+The machine-readable counts are in
+`docs/specs/swiftui-first-blockers-2026-08-22.json`.
+
+## Top-ten classification
+
+"Mechanism gap" means SwiftGo could close the gap, but the current refusal must
+remain until the missing caller, ownership, metadata, or routing mechanism is
+measured. "Correctness refusal" means there is no callable ABI entry for this
+generator to bind, so admission should not be widened.
+
+| Family | Producing site | Classification | Reason |
+| --- | --- | --- | --- |
+| top-level kind is not a function | `swiftgen/swiftgen.go:1740-1742` | **mixed: 769 mechanism / 680 correctness** | The source gate is one sentence over seven declaration kinds. The 600 initializers, 164 properties, and 5 subscripts have callable ABI accessors or constructors but no route through `bind`. The 636 structs, 28 enums, 15 classes, and 1 deinitializer are declarations, not call sites. |
+| receiver property type lowering | `swiftgen/swiftgen.go:1515-1521` | **mechanism gap** | The receiver path accepts only a single `Swift.Int` result. The ABI does not impose that restriction; owned value lowering does. |
+| extension target in foreign module | `swiftinterface/swiftinterface.go:1483-1485`, `:2708-2715` | **mechanism gap** | The symbol needs the extended nominal's module and kind. The local resolver deliberately has neither for a foreign target. Imported provenance and image routing can supply them; guessing cannot. |
+| generic runtime witness table | `swiftinterface/swiftinterface.go:2623-2626`, `swiftinterface/generic.go:495-504` | **mechanism gap** | These declarations need a substitution map and a concrete conformance witness table. No caller currently acquires one. |
+| emit-into-client linkage | `swiftinterface/swiftinterface.go:2584-2587` | **correctness refusal** | `@_alwaysEmitIntoClient` and back-deployed bodies are public non-ABI code emitted into a client. The framework exports no ABI symbol for `dlsym` to call. |
+| actor isolation | `swiftinterface/swiftinterface.go:2606-2611` | **mechanism gap** | A foreign-thread caller needs an executor hop. Bypassing the refusal would violate isolation; an executor-aware caller could close it. |
+| generic receiver parent | `swiftgen/swiftgen.go:1563-1568` | **mechanism gap** | Receiver construction lacks generic metadata, substitutions, witnesses, and owned storage for the instantiated parent. |
+| receiver initializer selection | `swiftgen/swiftgen.go:1572-1580` | **mechanism gap** | The receiver was otherwise eligible, but no exact initializer overload and storage plan was selected. |
+| static member metatype | `swiftinterface/swiftinterface.go:2837-2854` | **mechanism gap** | The static-method caller convention remains unmeasured here. The reason's claim that metadata is passed must not be treated as proved merely because the classifier says it. |
+| extension target missing or ambiguous | `swiftinterface/swiftinterface.go:1499-1502`, `:2708-2715` | **mechanism gap** | The local resolver found other than one eligible local nominal. The one string does not distinguish zero matches from multiple matches, so it is too coarse to justify admission without a provenance census. |
+
+The largest pure mechanism family is property type lowering at 567 rows. The
+largest family overall is not one lever: treating all 1,449 rows as accessor
+work would overstate the callable population by 680. The two extension families
+sum to 599 rows, but they are separate preconditions and must not be lifted by
+one blanket exception.
+
+## Commands and environment
+
+```sh
+go test -count=1 -timeout 90m ./swiftgen \
+  -run '^TestSwiftUIFirstBlockerCensus(Moves)?$' -v
+go test -count=1 -timeout 90m ./swiftgen
+```
+
+Measured on macOS 26.6.1 arm64 with SDK 26.5, Swift 6.3.3, and Go 1.25.0.
+The generator minimum target was macOS 26.0. The measurement changed no
+admission rule and generated no package output.

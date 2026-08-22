@@ -1,0 +1,258 @@
+//go:build darwin && arm64
+
+package swiftgen
+
+import (
+	"reflect"
+	"sort"
+	"strings"
+	"testing"
+)
+
+// TestSwiftUIFirstBlockerCensus records the generator's first refusal for
+// every declaration it declines in the SwiftUI framework interface.
+func TestSwiftUIFirstBlockerCensus(t *testing.T) {
+	g, parsed := b3SwiftUIGenerator(t)
+	res, err := g.Generate()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, want := [3]int{len(parsed.Decls), len(res.Accepted), len(res.Refused)}, [3]int{5495, 343, 5152}; got != want {
+		t.Fatalf("total/accepted/refused = %v, want %v", got, want)
+	}
+
+	type row struct {
+		reason string
+		count  int
+	}
+	families := swiftUIFirstBlockerCounts(t, res.Refused)
+	kinds := make(map[string]map[string]int)
+	rawReasons := make(map[string]int)
+	for _, refusal := range res.Refused {
+		family, ok := swiftUIFirstBlockerFamily(refusal.Reason)
+		if !ok {
+			t.Fatalf("unclassified first blocker at index %d (%s): %q", refusal.Index, refusal.Identity, refusal.Reason)
+		}
+		if kinds[family] == nil {
+			kinds[family] = make(map[string]int)
+		}
+		kinds[family][string(parsed.Decls[refusal.Index].Kind)]++
+		rawReasons[refusal.Reason]++
+	}
+	wantFamilies := map[string]int{
+		"top-level kind is not a function":      1449,
+		"receiver property type lowering":       567,
+		"extension target in foreign module":    468,
+		"generic runtime witness table":         394,
+		"emit-into-client linkage":              343,
+		"actor isolation":                       276,
+		"generic receiver parent":               248,
+		"receiver initializer selection":        195,
+		"static member metatype":                187,
+		"extension target missing or ambiguous": 131,
+		"receiver method selection":             116,
+		"frozen receiver":                       94,
+		"receiver property accessor selection":  81,
+		"nested receiver value chain":           68,
+		"static receiver property":              64,
+		"macOS unavailable":                     63,
+		"receiver parent kind":                  60,
+		"inlinable symbol resolution":           54,
+		"inout parameter storage":               50,
+		"generic parameter metadata":            42,
+		"extension with conformance":            41,
+		"mutating self storage":                 24,
+		"protocol witness dispatch":             23,
+		"extension with where clause":           21,
+		"deinitializer":                         14,
+		"nested extension":                      11,
+		"unsupported scalar or vector type":     10,
+		"extension receiver wrapper":            9,
+		"subscript receiver":                    9,
+		"unmeasured standard type lowering":     8,
+		"async call convention":                 5,
+		"throwing non-function":                 5,
+		"Swift callback":                        3,
+		"extension initializer mangling":        3,
+		"non-final class metatype dispatch":     3,
+		"receiver inheritance":                  3,
+		"throwing receiver":                     3,
+		"generic runtime layout constraint":     2,
+		"generic runtime substitution map":      1,
+		"parameter type lowering":               1,
+		"receiver inout storage":                1,
+		"result type lowering":                  1,
+		"unnamed declaration":                   1,
+	}
+	if !reflect.DeepEqual(families, wantFamilies) {
+		t.Fatalf("first-blocker families = %#v, want %#v", families, wantFamilies)
+	}
+	wantNotFunctionKinds := map[string]int{
+		"class": 15, "deinit": 1, "enum": 28, "init": 600,
+		"struct": 636, "subscript": 5, "var": 164,
+	}
+	if got := kinds["top-level kind is not a function"]; !reflect.DeepEqual(got, wantNotFunctionKinds) {
+		t.Fatalf("not-a-function declaration kinds = %#v, want %#v", got, wantNotFunctionKinds)
+	}
+
+	rows := make([]row, 0, len(families))
+	for family, count := range families {
+		rows = append(rows, row{family, count})
+	}
+	sort.Slice(rows, func(i, j int) bool {
+		if rows[i].count != rows[j].count {
+			return rows[i].count > rows[j].count
+		}
+		return rows[i].reason < rows[j].reason
+	})
+	t.Log("SOURCE-TIED FAMILIES")
+	accounted := 0
+	for _, row := range rows {
+		accounted += row.count
+		t.Logf("%4d\t%s\t%v", row.count, row.reason, kinds[row.reason])
+	}
+	if accounted != len(res.Refused) {
+		t.Fatalf("classified %d first blockers, want %d", accounted, len(res.Refused))
+	}
+	t.Logf("%d verbatim reasons mapped to %d source-tied families", len(rawReasons), len(families))
+	if _, ok := swiftUIFirstBlockerFamily("fabricated first blocker"); ok {
+		t.Fatal("fabricated first blocker was classified")
+	}
+}
+
+// TestSwiftUIFirstBlockerCensusMoves is the movement control. Reclassifying
+// one row must decrement only its old family and increment only its new one.
+func TestSwiftUIFirstBlockerCensusMoves(t *testing.T) {
+	base := []Refusal{
+		{Reason: "not a function; only functions are bound"},
+		{Reason: "unsupported property type"},
+		{Reason: "emit-into-client: body is emitted into the client; no ABI symbol exists to call"},
+	}
+	wantBase := map[string]int{
+		"top-level kind is not a function": 1,
+		"receiver property type lowering":  1,
+		"emit-into-client linkage":         1,
+	}
+	if got := swiftUIFirstBlockerCounts(t, base); !reflect.DeepEqual(got, wantBase) {
+		t.Fatalf("null-control counts = %#v, want %#v", got, wantBase)
+	}
+
+	mutated := append([]Refusal(nil), base...)
+	mutated[0].Reason = "unsupported property type"
+	wantMutated := map[string]int{
+		"receiver property type lowering": 2,
+		"emit-into-client linkage":        1,
+	}
+	if got := swiftUIFirstBlockerCounts(t, mutated); !reflect.DeepEqual(got, wantMutated) {
+		t.Fatalf("mutated counts = %#v, want %#v", got, wantMutated)
+	}
+}
+
+func swiftUIFirstBlockerCounts(t *testing.T, refusals []Refusal) map[string]int {
+	t.Helper()
+	out := make(map[string]int)
+	for _, refusal := range refusals {
+		family, ok := swiftUIFirstBlockerFamily(refusal.Reason)
+		if !ok {
+			t.Fatalf("unclassified first blocker at index %d (%s): %q", refusal.Index, refusal.Identity, refusal.Reason)
+		}
+		out[family]++
+	}
+	return out
+}
+
+func swiftUIFirstBlockerFamily(reason string) (string, bool) {
+	switch reason {
+	case "not a function; only functions are bound":
+		return "top-level kind is not a function", true
+	case "unsupported property type":
+		return "receiver property type lowering", true
+	case "emit-into-client: body is emitted into the client; no ABI symbol exists to call":
+		return "emit-into-client linkage", true
+	case "actor-isolated: actor-isolated declaration":
+		return "actor isolation", true
+	case "generic receiver parent":
+		return "generic receiver parent", true
+	case "initializer is ambiguous or unsupported":
+		return "receiver initializer selection", true
+	case "metatype-self: static method; self is type metadata, which is not obtained":
+		return "static member metatype", true
+	case "receiver method is ambiguous or unsupported":
+		return "receiver method selection", true
+	case "frozen receiver":
+		return "frozen receiver", true
+	case "property accessor is unresolved or unsupported":
+		return "receiver property accessor selection", true
+	case "static receiver property is unsupported":
+		return "static receiver property", true
+	case "unavailable: unavailable on macOS":
+		return "macOS unavailable", true
+	case "receiver parent is not a resilient struct":
+		return "receiver parent kind", true
+	case "inlinable: inlinable declaration; no function mangler names its symbol to resolve":
+		return "inlinable symbol resolution", true
+	case "generic: generic signature":
+		return "generic parameter metadata", true
+	case "mutating-self: mutating method; self is inout and its storage is unmeasured":
+		return "mutating self storage", true
+	case "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol":
+		return "protocol witness dispatch", true
+	case "deinitializer is not callable from Go":
+		return "deinitializer", true
+	case "non-final class function; metatype dispatch is unmeasured":
+		return "non-final class metatype dispatch", true
+	case "receiver parent has inheritance or conformance":
+		return "receiver inheritance", true
+	case "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second":
+		return "throwing receiver", true
+	case "no-symbol: no declaration name":
+		return "unnamed declaration", true
+	case "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage":
+		return "receiver inout storage", true
+	}
+	switch {
+	case strings.HasPrefix(reason, "generic-runtime: conformance requirement "):
+		return "generic runtime witness table", true
+	case strings.HasPrefix(reason, "generic-runtime: layout requirement "):
+		return "generic runtime layout constraint", true
+	case strings.HasPrefix(reason, "generic-runtime: same-type requirement "):
+		return "generic runtime substitution map", true
+	case strings.HasPrefix(reason, "generic-runtime: superclass requirement "):
+		return "generic runtime superclass metadata", true
+	case strings.HasPrefix(reason, "unsupported-shape: member of extension ") && strings.HasSuffix(reason, "; extension target is foreign module"):
+		return "extension target in foreign module", true
+	case strings.HasPrefix(reason, "unsupported-shape: member of extension ") && strings.HasSuffix(reason, "; extension target is missing or ambiguous"):
+		return "extension target missing or ambiguous", true
+	case strings.HasPrefix(reason, "unsupported-shape: member of extension ") && strings.HasSuffix(reason, "; extension has conformance"):
+		return "extension with conformance", true
+	case strings.HasPrefix(reason, "unsupported-shape: member of extension ") && strings.HasSuffix(reason, "; extension has where clause"):
+		return "extension with where clause", true
+	case strings.HasPrefix(reason, "unsupported-shape: member of extension ") && strings.HasSuffix(reason, "; nested extension"):
+		return "nested extension", true
+	case strings.HasPrefix(reason, "unsupported-shape: inout parameter of type "):
+		return "inout parameter storage", true
+	case strings.HasPrefix(reason, "nested receiver ") && strings.HasSuffix(reason, " is not part of an admitted value chain"):
+		return "nested receiver value chain", true
+	case strings.HasPrefix(reason, "member of extension ") && strings.HasSuffix(reason, "; no receiver wrapper is built for that type"):
+		return "extension receiver wrapper", true
+	case strings.HasPrefix(reason, "initializer of extension "):
+		return "extension initializer mangling", true
+	case strings.HasPrefix(reason, "unsupported-type: "):
+		return "unsupported scalar or vector type", true
+	case strings.HasPrefix(reason, "subscript: "):
+		return "subscript receiver", true
+	case strings.HasPrefix(reason, "async: "):
+		return "async call convention", true
+	case strings.HasPrefix(reason, "throws-unmeasured: "):
+		return "throwing non-function", true
+	case strings.HasPrefix(reason, "callback-swift: "):
+		return "Swift callback", true
+	case strings.HasPrefix(reason, "unmeasured: "):
+		return "unmeasured standard type lowering", true
+	case strings.HasPrefix(reason, "parameter "):
+		return "parameter type lowering", true
+	case strings.HasPrefix(reason, "result type "):
+		return "result type lowering", true
+	}
+	return "", false
+}
