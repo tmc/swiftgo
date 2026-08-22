@@ -1,7 +1,7 @@
 # swiftui/v2 — the goal, in dependency order
 
 > **Historical sequencing document.** Use
-> [`docs/specs/completion.md`](specs/completion.md) for current status and
+> [`docs/specs/generic-interop-roadmap-2026-08-14.md`](specs/generic-interop-roadmap-2026-08-14.md) for current status and
 > ordering.
 
 Written 2026-08-08, after Gates 1–4 of the API contract closed. Supersedes the

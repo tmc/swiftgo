@@ -2,7 +2,7 @@
 
 > **Historical handoff.** This file records the state at `810452a`; its “next”
 > sections are not the current roadmap. Use
-> [`docs/specs/completion.md`](specs/completion.md) for current status and
+> [`docs/specs/generic-interop-roadmap-2026-08-14.md`](specs/generic-interop-roadmap-2026-08-14.md) for current status and
 > ordering. Retain this file for the measurements and reasoning it records.
 
 Handoff document. Written 2026-08-07 at `810452a`. If HEAD has moved a long way

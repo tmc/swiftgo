@@ -1,7 +1,7 @@
 # swiftui/v2 — a Go SwiftUI API with no artifact of our own
 
 > **Historical work spec.** The implemented package and current remaining gates
-> are tracked in [`docs/specs/completion.md`](specs/completion.md).
+> are tracked in [`docs/specs/generic-interop-roadmap-2026-08-14.md`](specs/generic-interop-roadmap-2026-08-14.md).
 
 Work spec. Written 2026-08-07, after E0–E6, T1, T7, T8. Read
 `docs/NEXT-swiftui.md` §0 first for the measured state, and

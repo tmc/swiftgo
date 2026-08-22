@@ -1,7 +1,7 @@
 # swiftgo × SwiftUI: the next deep work
 
 > **Historical work spec.** This file records the SwiftUI experiment sequence.
-> Use [`docs/specs/completion.md`](specs/completion.md) for current product
+> Use [`docs/specs/generic-interop-roadmap-2026-08-14.md`](specs/generic-interop-roadmap-2026-08-14.md) for current product
 > status and remaining release gates.
 
 Work spec. Written 2026-08-07 after E0–E6; §0 refreshed 2026-08-09 at `19441f6`
