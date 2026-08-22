@@ -1713,7 +1713,7 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 		if reason != "" {
 			return Binding{}, fmt.Sprintf("parameter %d has type %q: %s", i, p.Type, reason)
 		}
-		if s.kind == shapeStruct && !s.frozen && !g.measureResilientResult {
+		if s.kind == shapeStruct && !s.frozen {
 			// A resilient struct value exists only as storage Swift
 			// initialized. The differential constructs it through the
 			// receiver's bound initializer and observes an inout through
@@ -1829,7 +1829,7 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 			// one's. Refused rather than guessed at.
 			return Binding{}, fmt.Sprintf("result type %s is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed", result)
 		}
-		if s.kind == shapeStruct && !s.frozen {
+		if s.kind == shapeStruct && !s.frozen && !g.measureResilientResult {
 			// A resilient struct result is written into a buffer the
 			// caller allocates, and the caller does not know how large
 			// that buffer must be: the size lives in the value witness

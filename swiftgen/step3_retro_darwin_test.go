@@ -19,7 +19,7 @@ func TestStep3ConformanceSoleRetrodiction(t *testing.T) {
 	if got, want := res.ConformanceSoleRefusal, 54; got != want {
 		t.Fatalf("conformance sole refusal = %d, want %d", got, want)
 	}
-	if got, want := res.ResilientResultSoleRefusal, 1; got != want {
+	if got, want := res.ResilientResultSoleRefusal, 2; got != want {
 		t.Fatalf("resilient-result sole refusal = %d, want %d", got, want)
 	}
 	for name, got := range map[string]int{"method": res.ClassMethodSoleRefusal, "property": res.ClassPropertySoleRefusal, "subscript": res.ClassSubscriptSoleRefusal} {
@@ -40,23 +40,24 @@ func TestStep3ConformanceSoleRetrodiction(t *testing.T) {
 }
 
 func TestStep3ResilientResultSoleRetrodictionTooth(t *testing.T) {
-	old := make([]bool, len(fixtureDecls))
+	old := make([][]string, len(fixtureDecls))
 	for i := range fixtureDecls {
-		old[i] = fixtureDecls[i].ParentFrozen
-		if fixtureDecls[i].ParentType == "ResilientLargeStruct" || fixtureDecls[i].ParentType == "NonTrivialValue" {
-			fixtureDecls[i].ParentFrozen = true
+		old[i] = append([]string(nil), fixtureDecls[i].Attributes...)
+		if fixtureDecls[i].Kind == swiftinterface.KindStruct &&
+			(fixtureDecls[i].Name == "ResilientLargeStruct" || fixtureDecls[i].Name == "NonTrivialValue") {
+			fixtureDecls[i].Attributes = append(fixtureDecls[i].Attributes, "@frozen")
 		}
 	}
 	defer func() {
 		for i := range fixtureDecls {
-			fixtureDecls[i].ParentFrozen = old[i]
+			fixtureDecls[i].Attributes = old[i]
 		}
 	}()
 	res, _ := generate(t)
-	// Freezing the two receiver parents changes the accepted-index differential
-	// from 1 to 2; this preserves the original mutation tooth while the class
-	// routing changes remain isolated in the separate class counters.
-	if got, want := res.ResilientResultSoleRefusal, 2; got != want {
+	// The unmutated sole set is exactly makeResilientLargeStruct and
+	// makeNonTrivialValue. Marking both result nominals frozen removes both
+	// declarations from the resilient-result counterfactual.
+	if got, want := res.ResilientResultSoleRefusal, 0; got != want {
 		t.Fatalf("mutated resilient-result sole refusal = %d, want %d", got, want)
 	}
 }
