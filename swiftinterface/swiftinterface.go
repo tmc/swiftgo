@@ -275,12 +275,12 @@ type Decl struct {
 	IsStatic                  bool
 	IsFinal                   bool
 	// IsLet records that the property was declared with "let" rather than
-	// "var". A let is get-only by construction: it prints no accessor block
-	// at all, because there is no setter and no modify coroutine to print,
-	// where a stored var prints "{ get set }". Reading the absence of a
-	// block as "no accessors were declared" and the presence of "{ get }"
-	// as "get-only" would put the two get-only shapes on opposite sides of
-	// every accessor test, so the flag says which absence this is.
+	// "var". A let is get-only by construction and prints no accessor block,
+	// because there is no setter and no modify coroutine to print. CORRECTED
+	// 2026-08-21: this said a stored var prints "{ get set }"; it prints no
+	// block either, as the classifier at :2323-2327 already relies on, so an
+	// empty slice does not mean get-only and "{ get }" does. The flag says
+	// which absence this is; only a printed block means computed.
 	IsLet bool
 	// IsOverridableTypeMember records that the property was declared
 	// "class var" rather than "static var" or "static let". Both are type
