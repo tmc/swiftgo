@@ -76,7 +76,7 @@ func TestDlsymResolvesParsedEnumKind(t *testing.T) {
 
 		resolves := make(map[swiftmangle.Nominal]string)
 		for _, k := range []swiftmangle.Nominal{swiftmangle.Struct, swiftmangle.Class, swiftmangle.Enum} {
-			sym, err := swiftmangle.MangleMetadataAccessor("CryptoKit", d.Name, k)
+			sym, err := swiftmangle.MangleMetadataAccessor("CryptoKit", d.Name, k, nil)
 			if err != nil {
 				t.Fatal(err)
 			}
