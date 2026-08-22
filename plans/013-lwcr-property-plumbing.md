@@ -17,10 +17,12 @@
 ## Status
 
 - **Priority**: P1
-- **Status**: TODO — **PENDING OWNER AUTHORIZATION**. Step 0 is satisfied,
-  but the slice moves a committed generated package and touches
-  `swiftgen.go:2972`, whose blast radius is 6 movements the ledger gate sees 1
-  of. **Do not start Step 1 without the owner's go-ahead.**
+- **Status**: IN PROGRESS — owner authorized 2026-08-22 after live-tree drift
+  reconciliation. The fixture and LWCR execution proofs pass. CryptoKit's two
+  gained rows exposed a separate sample-domain STOP: its initializer requires
+  a multiple of eight, while the generic differential supplies only values
+  outside that domain. Frozen CryptoKit expectations remain unchanged pending
+  the owner's sample-policy decision.
 - **Effort**: S
 - **Risk**: MEDIUM (Step 4 moves 6 fixture refusal reasons, 2 retrodiction
   constants and the committed CryptoKit package — all pre-registered there).
@@ -483,6 +485,60 @@ Row 6 is a real yield outside LWCR and outside this plan's stated purpose. It
 is also a change to a **committed generated package**, which is plan 007's
 territory; regenerate it deliberately and say so in the record, do not let it
 ride along as "drift".
+
+### 2026-08-22 compound re-preregistration
+
+The one-index Step 4 prediction above is retained as written and is
+**REFUTED** on the live tree. It was measured before Steps 2 and 3 supplied
+nested nominal kinds to receiver metadata, initializer, getter, and setter
+mangling. With those steps present, the same one-line Step 4 change exposes a
+compound path: nested receiver candidates whose getter was previously blocked
+by the fabricated `let` setter can now build a complete receiver wrapper.
+
+Before any golden or ledger regeneration, the compound delta was measured
+element-wise over all 687 fixture declaration indices at `f297c88` plus the
+Step 4 line:
+
+- accepted: 334 -> 345
+- gained: 11
+- lost: 0
+- previously accepted declarations whose emitted symbol list changed: 0 of
+  334
+
+The eleven re-preregistered gains are:
+
+| index | identity |
+|---:|---|
+| 57 | `swiftfixture.SwiftarrayxTracker.id.getter` |
+| 58 | `swiftfixture.SwiftarrayxTracker.init(id: Swift.Int)` |
+| 87 | `swiftfixture.SwifterrorxNativeError.code.getter` |
+| 92 | `swiftfixture.SwifterrorxLocalizedError.code.getter` |
+| 93 | `swiftfixture.SwifterrorxLocalizedError.init(code: Swift.Int)` |
+| 383 | `swiftfixture.T2axTracker.id.getter` |
+| 384 | `swiftfixture.T2axTracker.init(id: Swift.Int)` |
+| 436 | `swiftfixture.T2bxOwnedStorage.code.getter` |
+| 437 | `swiftfixture.T2bxOwnedStorage.init(code: Swift.Int)` |
+| 460 | `swiftfixture.T2bxAnyValueStorage.code.getter` |
+| 461 | `swiftfixture.T2bxAnyValueStorage.init(code: Swift.Int)` |
+
+Acceptance was not treated as execution evidence. A generated-package test
+constructs all five newly admitted receiver wrappers and calls all six gained
+getters. Each returned the exact integer stored by the equivalent Swift
+initializer. A separate test asserts that each of the five initializer
+declarations is the receiver's only public initializer candidate, with the
+expected `id: Swift.Int` or `code: Swift.Int` signature. The initializer
+selection is therefore unique, not an arbitrary member of an overload set.
+
+The accepted-declaration evidence artifact now carries each declaration's
+mangled symbol list. Comparing artifacts generated at the pre-plan commit
+`8dd112f` and the live compound state found zero symbol changes among the 334
+declarations accepted in both runs. The retained artifacts are
+`docs/specs/plan-013-symbols-before-2026-08-22.json`,
+`docs/specs/plan-013-symbols-after-2026-08-22.json`, and
+`docs/specs/plan-013-symbol-diff-2026-08-22.json`.
+
+This block supersedes the old Step 4 expected delta for regeneration only. It
+does not erase or revise the prediction that the measurement refuted.
 
 `SwiftarrayxTracker` (`internal/fixture/fixture.swift:222-232`) declares
 `public let id: Int` on a non-final class — the exact shape, and a correct
