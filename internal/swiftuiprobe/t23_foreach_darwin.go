@@ -3,6 +3,7 @@
 package swiftuiprobe
 
 import (
+	"os"
 	"unsafe"
 
 	"github.com/ebitengine/purego"
@@ -18,7 +19,14 @@ var (
 	t23DestroyCb uintptr
 	t23Meta      swiftgoT23Metadata
 	t23ContentCb uintptr
+
+	t23ContentTrampAddr uintptr
 )
+
+// t23ContentTrampoline shuffles Swift's indirect-result register x8 and
+// context register x20 into the argument registers a purego callback can see.
+// See t23_foreach_darwin_arm64.s.
+func t23ContentTrampoline()
 
 type swiftgoT23Metadata struct {
 	destroy      uintptr
@@ -59,6 +67,8 @@ func initT23() {
 			_, _, _, _, _ = swiftcall.Call(t23RetainFn, 0, &[7]uintptr{view}, 1)
 		}
 	})
+	f := t23ContentTrampoline
+	t23ContentTrampAddr = **(**uintptr)(unsafe.Pointer(&f))
 }
 
 func t23Pump(seconds float64) {
@@ -93,7 +103,17 @@ func t23ContextFill(object, table uintptr) {
 	words[2] = table
 }
 
+// t23ContentAddress returns the entry point handed to ForEach as its content
+// closure.
+//
+// SWIFTUI_T23_RAW_CONTENT=1 hands over the purego callback directly, which is
+// what this probe did before the trampoline existed: it then reads x1 as the
+// result pointer and x2 as the context instead of x8 and x20. Measured, that
+// faulted deterministically over 10 of 10 runs.
 func t23ContentAddress() uintptr {
 	initT23()
-	return t23ContentCb
+	if os.Getenv("SWIFTUI_T23_RAW_CONTENT") == "1" {
+		return t23ContentCb
+	}
+	return t23ContentTrampAddr
 }

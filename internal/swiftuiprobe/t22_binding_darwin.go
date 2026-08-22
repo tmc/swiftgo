@@ -3,6 +3,7 @@
 package swiftuiprobe
 
 import (
+	"os"
 	"unsafe"
 
 	"github.com/ebitengine/purego"
@@ -20,7 +21,19 @@ var (
 	t22GetCb       uintptr
 	t22DirectGetCb uintptr
 	t22SetCb       uintptr
+
+	t22GetTrampAddr uintptr
+	t22SetTrampAddr uintptr
 )
+
+// t22GetTrampoline shuffles Swift's indirect-result register x8 and context
+// register x20 into the argument registers a purego callback can see. See
+// t22_binding_darwin_arm64.s.
+func t22GetTrampoline()
+
+// t22SetTrampoline shuffles Swift's context register x20 into the argument
+// register a purego callback can see. See t22_binding_darwin_arm64.s.
+func t22SetTrampoline()
 
 type swiftgoT22Metadata struct {
 	destroy      uintptr
@@ -60,6 +73,10 @@ func initT22() {
 		cell := *(*uintptr)(unsafe.Pointer(context + 32))
 		*(*int64)(unsafe.Pointer(cell)) = *(*int64)(unsafe.Pointer(valPtr))
 	})
+	f := t22GetTrampoline
+	t22GetTrampAddr = **(**uintptr)(unsafe.Pointer(&f))
+	g := t22SetTrampoline
+	t22SetTrampAddr = **(**uintptr)(unsafe.Pointer(&g))
 }
 
 func t22ContextIsa() uintptr {
@@ -80,6 +97,33 @@ func t22Cell() int64               { return t22CellVal }
 func t22WrongCell() int64          { return t22WrongCellVal }
 func t22CellAddress() uintptr      { return uintptr(unsafe.Pointer(&t22CellVal)) }
 func t22WrongCellAddress() uintptr { return uintptr(unsafe.Pointer(&t22WrongCellVal)) }
-func t22GetAddress() uintptr       { initT22(); return t22GetCb }
+
+// t22GetAddress returns the entry point handed to Binding as its get closure.
+//
+// SWIFTUI_T22_RAW_GET=1 hands over the purego callback directly, which is what
+// this probe did before the trampoline existed: it then reads x0 as the result
+// pointer and x1 as the context instead of x8 and x20. Measured, x1 held 3, so
+// it dereferenced 3+32 and faulted at 0x23, deterministically over 10 of 10
+// runs.
+func t22GetAddress() uintptr {
+	initT22()
+	if os.Getenv("SWIFTUI_T22_RAW_GET") == "1" {
+		return t22GetCb
+	}
+	return t22GetTrampAddr
+}
 func t22DirectGetAddress() uintptr { initT22(); return t22DirectGetCb }
-func t22SetAddress() uintptr       { initT22(); return t22SetCb }
+
+// t22SetAddress returns the entry point handed to Binding as its set closure.
+//
+// SWIFTUI_T22_RAW_SET=1 hands over the purego callback directly, which is what
+// this probe did before the trampoline existed: it then reads x1 as the context
+// instead of x20. Measured, x1 held 0, so it dereferenced 0+32 and faulted at
+// 0x20.
+func t22SetAddress() uintptr {
+	initT22()
+	if os.Getenv("SWIFTUI_T22_RAW_SET") == "1" {
+		return t22SetCb
+	}
+	return t22SetTrampAddr
+}

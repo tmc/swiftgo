@@ -352,3 +352,13 @@ func t23Child(t *testing.T, extra []string, marker string, wantFailure bool) {
 		t.Fatalf("ForEach child: %v: %s", err, out)
 	}
 }
+
+// TestT23RawContentMutation removes the content trampoline. The Int element
+// arrives correctly in x0, but the AnyView result is indirect through x8 and
+// the context is in x20; the raw purego registration read x1 and x2. The
+// content closure faulted 10 of 10 child runs before the trampoline and 0 of 10
+// after.
+func TestT23RawContentMutation(t *testing.T) {
+	t.Setenv("SWIFTUI_T23_CHILD", "1")
+	rawCallbackMutation(t, "^TestT23ForEach$", "SWIFTUI_T23_RAW_CONTENT", "t23_foreach_darwin.go")
+}

@@ -237,3 +237,43 @@ func t22Child(t *testing.T, extra []string, marker string, wantFailure bool) {
 		t.Fatalf("binding round-trip child: %v: %s", err, out)
 	}
 }
+
+// rawCallbackMutation runs the binding round trip in a child with one of the
+// register-shuffling trampolines removed, and requires the fault back at the
+// named file. Each fixed callback gets its own knob: a shared one could be
+// green while the other callback was unprotected.
+func rawCallbackMutation(t *testing.T, run, knob, wantFile string) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run="+run, "-test.timeout=45s")
+	cmd.Env = append(os.Environ(), knob+"=1")
+	out, err := cmd.CombinedOutput()
+	if err == nil {
+		t.Fatalf("%s mutation unexpectedly passed: %s", knob, out)
+	}
+	if ctx.Err() != nil {
+		t.Fatalf("%s mutation timed out: %s", knob, out)
+	}
+	if !bytes.Contains(out, []byte(wantFile)) {
+		t.Fatalf("%s mutation failed away from the callback: %s", knob, out)
+	}
+}
+
+// TestT22RawGetMutation removes the get trampoline. Swift returns the Int
+// indirectly through x8 and passes the context in x20; the raw purego
+// registration reads x0 and x1, and x1 held 3, so it faulted at 0x23. The get
+// closure faulted 10 of 10 child runs before the trampoline and 0 of 10 after.
+func TestT22RawGetMutation(t *testing.T) {
+	t.Setenv("SWIFTUI_T22_CHILD", "1")
+	rawCallbackMutation(t, "^TestT22BindingRoundTrip$", "SWIFTUI_T22_RAW_GET", "t22_binding_darwin.go")
+}
+
+// TestT22RawSetMutation removes the set trampoline. Only the context moves for
+// the setter -- x20, not x1, which held 0 and faulted at 0x20. This is a
+// separate knob from the getter's on purpose: the two callbacks do not have the
+// same shape, and one tooth covering both could pass while one was unprotected.
+func TestT22RawSetMutation(t *testing.T) {
+	t.Setenv("SWIFTUI_T22_CHILD", "1")
+	rawCallbackMutation(t, "^TestT22BindingRoundTrip$", "SWIFTUI_T22_RAW_SET", "t22_binding_darwin.go")
+}
