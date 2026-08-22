@@ -253,6 +253,30 @@ func (g *Generator) valueChain(typeName string) bool {
 	return false
 }
 
+// valueChainType reports whether typeName is a selected value-chain receiver
+// or an owned result one of those receivers returns. The latter is part of the
+// same explicit admission: a finalize call cannot be emitted without the
+// result's metadata and static shape facts, but parsing an unrelated nested
+// nominal is not permission to build a receiver for it.
+func (g *Generator) valueChainType(typeName string) bool {
+	if g.valueChain(typeName) {
+		return true
+	}
+	for i := range g.Decls {
+		d := &g.Decls[i]
+		if d.Scope != swiftinterface.ScopeType || !g.valueChain(d.ParentType) {
+			continue
+		}
+		for _, result := range d.Results {
+			name := strings.TrimPrefix(g.resolveAlias(result), g.Module+".")
+			if name == typeName {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 type Selection struct {
 	Module    string              `json:"module"`
 	Receivers []ReceiverSelection `json:"receivers"`
@@ -2337,6 +2361,9 @@ func (g *Generator) receiverBindings() ([]ReceiverBinding, map[*swiftinterface.D
 	for i := range g.Decls {
 		d := &g.Decls[i]
 		if d.Scope != swiftinterface.ScopeType || d.ParentGeneric || d.ParentType == "" || d.ScopeName == "" {
+			continue
+		}
+		if d.NestedInExtension && !g.valueChain(d.ParentType) {
 			continue
 		}
 		if d.ParentKind != swiftinterface.KindStruct && d.ParentKind != swiftinterface.KindClass {

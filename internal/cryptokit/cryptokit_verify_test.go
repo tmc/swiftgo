@@ -104,6 +104,26 @@ func TestDifferential(t *testing.T) {
 		{Name: "bits192.bitCount", Swift: "CryptoKit.SymmetricKeySize.bits192.bitCount", Go: func() string { return swiftVerifySymmetricKeySizeBits192BitCount() }},
 		{Name: "bits256.bitCount", Swift: "CryptoKit.SymmetricKeySize.bits256.bitCount", Go: func() string { return swiftVerifySymmetricKeySizeBits256BitCount() }},
 		{
+			Name:  "blockByteCount/0",
+			Swift: "CryptoKit.Insecure.SHA1.blockByteCount",
+			Go:    func() string { return swiftVerifyInsecureSHA1BlockByteCount() },
+		},
+		{
+			Name:  "byteCount/0",
+			Swift: "CryptoKit.Insecure.SHA1.byteCount",
+			Go:    func() string { return swiftVerifyInsecureSHA1ByteCount() },
+		},
+		{
+			Name:  "blockByteCount/0",
+			Swift: "CryptoKit.Insecure.MD5.blockByteCount",
+			Go:    func() string { return swiftVerifyInsecureMD5BlockByteCount() },
+		},
+		{
+			Name:  "byteCount/0",
+			Swift: "CryptoKit.Insecure.MD5.byteCount",
+			Go:    func() string { return swiftVerifyInsecureMD5ByteCount() },
+		},
+		{
 			Name:  "byteCount/0",
 			Swift: "CryptoKit.SHA256Digest.byteCount",
 			Go:    func() string { return swiftVerifySHA256DigestByteCount() },
@@ -117,6 +137,16 @@ func TestDifferential(t *testing.T) {
 			Name:  "byteCount/0",
 			Swift: "CryptoKit.SHA512Digest.byteCount",
 			Go:    func() string { return swiftVerifySHA512DigestByteCount() },
+		},
+		{
+			Name:  "byteCount/0",
+			Swift: "CryptoKit.Insecure.SHA1Digest.byteCount",
+			Go:    func() string { return swiftVerifyInsecureSHA1DigestByteCount() },
+		},
+		{
+			Name:  "byteCount/0",
+			Swift: "CryptoKit.Insecure.MD5Digest.byteCount",
+			Go:    func() string { return swiftVerifyInsecureMD5DigestByteCount() },
 		},
 		{
 			Name:  "byteCount/0",
@@ -284,6 +314,38 @@ func swiftVerifySymmetricKeySizeBits256BitCount() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyInsecureSHA1BlockByteCount() string {
+	got, err := lib.InsecureSHA1BlockByteCount()
+	if err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyInsecureSHA1ByteCount() string {
+	got, err := lib.InsecureSHA1ByteCount()
+	if err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyInsecureMD5BlockByteCount() string {
+	got, err := lib.InsecureMD5BlockByteCount()
+	if err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyInsecureMD5ByteCount() string {
+	got, err := lib.InsecureMD5ByteCount()
+	if err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifySHA256DigestByteCount() string {
 	got, err := lib.SHA256DigestByteCount()
 	if err != nil {
@@ -302,6 +364,22 @@ func swiftVerifySHA384DigestByteCount() string {
 
 func swiftVerifySHA512DigestByteCount() string {
 	got, err := lib.SHA512DigestByteCount()
+	if err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyInsecureSHA1DigestByteCount() string {
+	got, err := lib.InsecureSHA1DigestByteCount()
+	if err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyInsecureMD5DigestByteCount() string {
+	got, err := lib.InsecureMD5DigestByteCount()
 	if err != nil {
 		panic(err)
 	}
@@ -477,7 +555,7 @@ func TestCallAfterClose(t *testing.T) {
 	if _, err := h.SHA3_256BlockByteCount(); !errors.Is(err, swiftcall.ErrClosed) {
 		t.Fatalf("call after Close = %v, want swiftcall.ErrClosed", err)
 	}
-	if _, err := h.NewSHA256(); !errors.Is(err, swiftcall.ErrClosed) {
+	if _, err := h.NewInsecureMD5(); !errors.Is(err, swiftcall.ErrClosed) {
 		t.Fatalf("new value after Close = %v, want swiftcall.ErrClosed", err)
 	}
 }
@@ -507,7 +585,7 @@ func TestValueOutlivesItsHandle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	v, err := h.NewSHA256()
+	v, err := h.NewInsecureMD5()
 	if err != nil {
 		t.Fatal(err)
 	}

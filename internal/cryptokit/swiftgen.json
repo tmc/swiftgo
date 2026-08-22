@@ -11,7 +11,9 @@
 		"SHA512",
 		"SHA3_256",
 		"SHA3_384",
-		"SHA3_512"
+		"SHA3_512",
+		"Insecure.SHA1",
+		"Insecure.MD5"
 	],
 	"verify_samples": {
 		"path": "internal/cryptokit/verify_samples.json",
@@ -25,21 +27,21 @@
 		"library_evolution": true,
 		"interface_sha256": "aa317d8eec67bcc2963b89c28e2af4fc8682904be8c86e91c143075bd5ecb447",
 		"declarations": 522,
-		"accepted": 42,
-		"refused": 480
+		"accepted": 54,
+		"refused": 468
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "f4e9924026c68c6266005798761f2ac63a6fb2db4cfe2fa1069d961794722b94"
+			"sha256": "f225b5780669327f0d18ec91f28b47d80c38263f35a4a7d8565f0aeaaeeed576"
 		},
 		{
 			"name": "cryptokit.go",
-			"sha256": "a0f48bdc227a31e344b62a546c3d9801a60f8d3e5f90e094837cf7c3e0d2b417"
+			"sha256": "ff78a251e1bd4ed48c4e7b095c47b0470404bfb061250a9fe6926ffaae7527fc"
 		},
 		{
 			"name": "cryptokit_verify_test.go",
-			"sha256": "4c80ac359e502c4e6010dcc55c573aa9106db49bb8e7171cdc57a2153e02967d"
+			"sha256": "3ce0a330c9943627d5503bffea5479fdee5770bf7903a55a3462bdde4f087e4d"
 		}
 	],
 	"routes": [
@@ -63,6 +65,12 @@
 				"$s9CryptoKit6SHA384V9byteCountSivgZ",
 				"$s9CryptoKit6SHA512V14blockByteCountSivgZ",
 				"$s9CryptoKit6SHA512V9byteCountSivgZ",
+				"$s9CryptoKit8InsecureO10SHA1DigestV9byteCountSivgZ",
+				"$s9CryptoKit8InsecureO3MD5V14blockByteCountSivgZ",
+				"$s9CryptoKit8InsecureO3MD5V9byteCountSivgZ",
+				"$s9CryptoKit8InsecureO4SHA1V14blockByteCountSivgZ",
+				"$s9CryptoKit8InsecureO4SHA1V9byteCountSivgZ",
+				"$s9CryptoKit8InsecureO9MD5DigestV9byteCountSivgZ",
 				"$s9CryptoKit8SHA3_256V14blockByteCountSivgZ",
 				"$s9CryptoKit8SHA3_256V9byteCountSivgZ",
 				"$s9CryptoKit8SHA3_384V14blockByteCountSivgZ",
@@ -96,6 +104,16 @@
 				"$s9CryptoKit6SHA512V8finalizeAA0C6DigestVyF",
 				"$s9CryptoKit6SHA512VACycfC",
 				"$s9CryptoKit6SHA512VMa",
+				"$s9CryptoKit8InsecureO10SHA1DigestVMa",
+				"$s9CryptoKit8InsecureO3MD5V6update13bufferPointerySW_tF",
+				"$s9CryptoKit8InsecureO3MD5V8finalizeAC0D6DigestVyF",
+				"$s9CryptoKit8InsecureO3MD5VAEycfC",
+				"$s9CryptoKit8InsecureO3MD5VMa",
+				"$s9CryptoKit8InsecureO4SHA1V6update13bufferPointerySW_tF",
+				"$s9CryptoKit8InsecureO4SHA1V8finalizeAC0D6DigestVyF",
+				"$s9CryptoKit8InsecureO4SHA1VAEycfC",
+				"$s9CryptoKit8InsecureO4SHA1VMa",
+				"$s9CryptoKit8InsecureO9MD5DigestVMa",
 				"$s9CryptoKit8SHA3_256V6update13bufferPointerySW_tF",
 				"$s9CryptoKit8SHA3_256V8finalizeAA0C10_256DigestVyF",
 				"$s9CryptoKit8SHA3_256VACycfC",

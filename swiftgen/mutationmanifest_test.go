@@ -738,6 +738,12 @@ var mutationManifest = []manifestEntry{
 	{name: "SHA3_256 update is not called", test: "TestK4SHA3MutationTeeth", gate: "TestK4SHA3AgreesWithGoAndSwift", nullControl: "runTreeMutationTeeth",
 		anchor: "planSHA3_256Update.Execute(v.lib.symSHA3_256Update"},
 
+	// K5 applies the same chain to nested CryptoKit.Insecure types. The
+	// tooth distinguishes a real update call from a wrapper that returns the
+	// empty-message digest for every input.
+	{name: "Insecure SHA1 update is not called", test: "TestK5InsecureMutationTeeth", gate: "TestK5InsecureHashesAgreeWithGoAndSwift", nullControl: "runTreeMutationTeeth",
+		anchor: "planInsecureSHA1Update.Execute(v.lib.symInsecureSHA1Update"},
+
 	// D2a's four are all placement, and none of them is visible in a
 	// returned value alone: the Swift dispatch thunk and the Objective-C
 	// method of the same declaration are two addresses that answer 42 for

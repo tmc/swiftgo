@@ -323,6 +323,11 @@ type Decl struct {
 	// actor or type name otherwise. It is empty at top level and whenever
 	// the scope could not be read.
 	ScopeName string
+	// NestedInExtension records that this declaration belongs to a nested
+	// nominal which a simple, module-qualified local extension declared.
+	// Its Scope is ScopeType because that is the symbol context; this bit
+	// preserves the distinct admission boundary for generators.
+	NestedInExtension bool
 	// Extension provenance is retained without changing ScopeExtension.
 	ExtensionRawTarget string
 	// ExtensionModule is the module qualifying the extended type, read off
@@ -731,6 +736,18 @@ func Parse(r io.Reader, module string) (*File, error) {
 		// declaration belongs to the scope it opens inside of, not to the
 		// one its own trailing brace opens.
 		scope, scopeName, parentKind, parentFrozen, parentFinal, parentGeneric, parentHasInheritance, parentHasClassInheritance := tr.scope()
+		nestedInExtension := false
+		if nested, ok := tr.localNestedTypeScope(module, decls); ok {
+			nestedInExtension = true
+			scope = ScopeType
+			scopeName = nested.name
+			parentKind = nested.declKind
+			parentFrozen = nested.frozen
+			parentFinal = nested.final
+			parentGeneric = nested.generic
+			parentHasInheritance = nested.inheritance
+			parentHasClassInheritance = nested.classInheritance
+		}
 		// The type parameters an enclosing declaration contributes are
 		// read at the same point and for the same reason: a declaration
 		// inherits the context it stands inside, not the one its own
@@ -751,6 +768,7 @@ func Parse(r io.Reader, module string) (*File, error) {
 		// and never reached the block's members.
 		tr.pendingODI = currentODI
 		tr.pendingAvailability = currentAvailability
+		ext := tr.extensionFacts()
 		firstBrace := tr.advance(line)
 		// A line that made the tracker give up is a line the tracker did
 		// not read, so what it declares is not knowably at any scope.
@@ -758,7 +776,6 @@ func Parse(r io.Reader, module string) (*File, error) {
 			scope, scopeName, parentKind, parentFrozen, parentFinal, parentGeneric, parentHasInheritance, parentHasClassInheritance = ScopeUnknown, "", "", false, false, false, false, false
 			inherited, ownDepth, contextUnread = nil, 0, true
 		}
-		ext := tr.extensionFacts()
 		if !skip && header.readHeaderLine(line) {
 			continue
 		}
@@ -949,6 +966,27 @@ func Parse(r io.Reader, module string) (*File, error) {
 			continue
 		}
 
+		// A public struct declared directly in a simple, module-qualified
+		// extension of a local public nominal is a nested type of that
+		// nominal. It is not an extension member: its own members' symbols
+		// use the nested nominal context. The general scope ranking above
+		// deliberately keeps arbitrary types nested in extensions refused;
+		// this narrower case has every parent fact read from the interface.
+		if kind == KindStruct && scope == ScopeExtension && depth == 1 &&
+			keywordIndex(line, "public ") >= 0 {
+			if parent, ok := localExtensionParent(ext, module, decls); ok {
+				nestedInExtension = true
+				scope = ScopeType
+				scopeName = ext.extNominal
+				parentKind = parent.Kind
+				parentFrozen = false
+				parentFinal = parent.IsFinal
+				parentGeneric = false
+				parentHasInheritance = false
+				parentHasClassInheritance = false
+			}
+		}
+
 		// A declaration standing after a brace this same line opened is
 		// inside that brace, not inside the scope the line began in:
 		// "extension A { public struct S {" declares S inside A. Reading
@@ -971,6 +1009,7 @@ func Parse(r io.Reader, module string) (*File, error) {
 			ParentGeneric:             parentGeneric,
 			ParentHasInheritance:      parentHasInheritance,
 			ParentHasClassInheritance: parentHasClassInheritance,
+			NestedInExtension:         nestedInExtension,
 			Attributes:                currentAttributes,
 			Availability:              append(append([]Availability(nil), enclosingAvailability...), currentAvailability...),
 			IsPublic:                  keywordIndex(line, "public ") >= 0,
@@ -1623,6 +1662,7 @@ type scopeFrame struct {
 	generic          bool
 	inheritance      bool
 	classInheritance bool
+	public           bool
 	extRaw           string
 	extModule        string
 	extNominal       string
@@ -1759,6 +1799,57 @@ func (t *scopeTracker) scope() (ScopeKind, string, DeclKind, bool, bool, bool, b
 		return f.kind, name, f.declKind, f.frozen, f.final, f.generic, f.inheritance, f.classInheritance
 	}
 	return ScopeTopLevel, "", "", false, false, false, false, false
+}
+
+// localNestedTypeScope reports a public, non-generic struct declared directly
+// inside a simple extension of a local public nominal. Every fact in the
+// answer comes from a header already consumed by Parse. An unqualified,
+// foreign, constrained, conforming, generic, nested or ambiguous extension is
+// left to the conservative extension rule in scope.
+func (t *scopeTracker) localNestedTypeScope(module string, decls []Decl) (scopeFrame, bool) {
+	if t.lost || len(t.stack) != 2 {
+		return scopeFrame{}, false
+	}
+	ext, nested := t.stack[0], t.stack[1]
+	if ext.kind != ScopeExtension || nested.kind != ScopeType ||
+		nested.declKind != KindStruct || !nested.public || nested.generic {
+		return scopeFrame{}, false
+	}
+	if _, ok := localExtensionParent(ext, module, decls); !ok {
+		return scopeFrame{}, false
+	}
+	nested.name = ext.extNominal + "." + nested.name
+	return nested, true
+}
+
+func localExtensionParent(ext scopeFrame, module string, decls []Decl) (Decl, bool) {
+	if ext.kind != ScopeExtension || !ext.extQualified || ext.extModule != module ||
+		ext.extNominal == "" || strings.Contains(ext.extNominal, ".") ||
+		ext.extConformance || ext.extWhere || ext.extGeneric {
+		return Decl{}, false
+	}
+	var match Decl
+	found := false
+	for i := range decls {
+		d := decls[i]
+		if d.Scope != ScopeTopLevel || d.Name != ext.extNominal {
+			continue
+		}
+		switch d.Kind {
+		case KindStruct, KindEnum:
+		case KindClass:
+			if !d.IsFinal {
+				return Decl{}, false
+			}
+		default:
+			continue
+		}
+		if found || !d.IsPublic || len(d.GenericParams) != 0 || d.GenericParamsUnread {
+			return Decl{}, false
+		}
+		match, found = d, true
+	}
+	return match, found
 }
 
 // genericContext reports the type parameters the enclosing declarations
@@ -1966,6 +2057,7 @@ func headerFrame(line string) scopeFrame {
 				frame.extQualified, frame.extModule, frame.extNominal = splitExtensionSubject(rest)
 			}
 			if kw.kind == ScopeType {
+				frame.public = keywordIndex(line, "public ") >= 0
 				switch kw.word {
 				case "struct ":
 					frame.declKind = KindStruct

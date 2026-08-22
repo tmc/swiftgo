@@ -144,7 +144,6 @@ func (g *Generator) valueChainMethodBinding(d *swiftinterface.Decl, gr *receiver
 	}
 	var goResult, swiftResult string
 	var owned *OwnedValue
-	kinds := make(map[string]swiftmangle.Nominal)
 	switch len(d.Results) {
 	case 0:
 		// Void. Admitted only for a mutating method, where what the
@@ -173,13 +172,10 @@ func (g *Generator) valueChainMethodBinding(d *swiftinterface.Decl, gr *receiver
 		}
 		owned = &v
 		goResult = "*" + v.GoName
-		// The result is a nominal of this module, and a type spelling
-		// carries no nominal kind. ownedValueFor already established
-		// that it is a struct, from a member written in its body.
-		kinds[swiftResult] = swiftmangle.Struct
 	default:
 		return MethodBinding{}, false
 	}
+	kinds := g.manglingTypeKinds(gr.manglingModule, typeName, []string{swiftResult})
 
 	module := g.manglingModuleOf(d)
 	if module == "" {
@@ -229,7 +225,7 @@ func (g *Generator) valueChainMethodBinding(d *swiftinterface.Decl, gr *receiver
 // convention, not a smaller one.
 func (g *Generator) ownedValueFor(spelling string) (OwnedValue, bool) {
 	name := strings.TrimPrefix(strings.TrimSpace(spelling), g.Module+".")
-	if name == "" || strings.ContainsAny(name, ".<>()[]?") {
+	if name == "" || strings.ContainsAny(name, "<>()[]?") {
 		return OwnedValue{}, false
 	}
 	// The type's own facts are read off a member written in its body,
@@ -253,13 +249,13 @@ func (g *Generator) ownedValueFor(spelling string) (OwnedValue, bool) {
 	if module == "" {
 		return OwnedValue{}, false
 	}
-	metadata, err := swiftmangle.MangleMetadataAccessor(module, name, swiftmangle.Struct, nil)
+	metadata, err := swiftmangle.MangleMetadataAccessor(module, name, swiftmangle.Struct, g.manglingTypeKinds(module, name, nil))
 	if err != nil || g.Probe(metadata) != nil {
 		return OwnedValue{}, false
 	}
 	return OwnedValue{
 		TypeName: name,
-		GoName:   exportedName(name),
+		GoName:   receiverGoName(name),
 		Metadata: metadata,
 		MetadataPlan: swiftcall.Plan{
 			Symbol: metadata,

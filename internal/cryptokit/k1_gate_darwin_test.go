@@ -405,7 +405,7 @@ func TestK1GeneratedFilesMatchTheirManifest(t *testing.T) {
 // widening nobody could point at afterwards.
 const (
 	k1Declarations    = 522
-	k1Accepted        = 42
+	k1Accepted        = 54
 	k1InterfaceSHA256 = "aa317d8eec67bcc2963b89c28e2af4fc8682904be8c86e91c143075bd5ecb447"
 )
 
@@ -446,6 +446,12 @@ const (
 // as SHA-256/384/512. Their nine init/update/finalize declarations take
 // Accepted to 42 and move the initializer bucket from five to two, below this
 // table's threshold.
+// K5 reads public structs nested in a simple module-qualified local extension,
+// while retaining an explicit generator admission for their calls. Selecting
+// Insecure.SHA1 and Insecure.MD5 admits exactly twelve declarations: their two
+// initializers, two update methods, two finalizers, four static hash-size
+// getters and the two digest-size getters. Accepted moves from 42 to 54 with
+// zero losses and zero symbol changes among the prior forty-two.
 //
 // This is the corollary stated as a measurement: a refusal removed does not
 // reveal a binding, it reveals the next refusal.
@@ -473,7 +479,7 @@ var k1TopRefusals = map[string]int{
 
 // k1AcceptedIdentities is the exact identity list the generator bound, in the order
 // conformance.json records it. Naming them rather than counting them is what
-// turns "42 accepted" into a statement about which forty-two.
+// turns "54 accepted" into a statement about which fifty-four.
 var k1AcceptedIdentities = []string{
 	"CryptoKit.SHA3_256.blockByteCount.getter",
 	"CryptoKit.SHA3_256.byteCount.getter",
@@ -517,9 +523,21 @@ var k1AcceptedIdentities = []string{
 	"CryptoKit.SymmetricKeySize.bits192.getter",
 	"CryptoKit.SymmetricKeySize.bits256.getter",
 	"CryptoKit.SymmetricKeySize.init(bitCount: Swift.Int)",
+	"CryptoKit.Insecure.SHA1.blockByteCount.getter",
+	"CryptoKit.Insecure.SHA1.byteCount.getter",
+	"CryptoKit.Insecure.SHA1.init()",
+	"CryptoKit.Insecure.SHA1.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
+	"CryptoKit.Insecure.SHA1.finalize->CryptoKit.Insecure.SHA1.Digest",
+	"CryptoKit.Insecure.MD5.blockByteCount.getter",
+	"CryptoKit.Insecure.MD5.byteCount.getter",
+	"CryptoKit.Insecure.MD5.init()",
+	"CryptoKit.Insecure.MD5.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
+	"CryptoKit.Insecure.MD5.finalize->CryptoKit.Insecure.MD5.Digest",
 	"CryptoKit.SHA256Digest.byteCount.getter",
 	"CryptoKit.SHA384Digest.byteCount.getter",
 	"CryptoKit.SHA512Digest.byteCount.getter",
+	"CryptoKit.Insecure.SHA1Digest.byteCount.getter",
+	"CryptoKit.Insecure.MD5Digest.byteCount.getter",
 	"CryptoKit.SHA3_256Digest.byteCount.getter",
 	"CryptoKit.SHA3_384Digest.byteCount.getter",
 	"CryptoKit.SHA3_512Digest.byteCount.getter",

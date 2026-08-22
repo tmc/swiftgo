@@ -248,6 +248,76 @@
       ]
     },
     {
+      "index": 176,
+      "identity": "CryptoKit.Insecure.SHA1.blockByteCount.getter",
+      "symbols": [
+        "$s9CryptoKit8InsecureO4SHA1V14blockByteCountSivgZ"
+      ]
+    },
+    {
+      "index": 177,
+      "identity": "CryptoKit.Insecure.SHA1.byteCount.getter",
+      "symbols": [
+        "$s9CryptoKit8InsecureO4SHA1V9byteCountSivgZ"
+      ]
+    },
+    {
+      "index": 178,
+      "identity": "CryptoKit.Insecure.SHA1.init()",
+      "symbols": [
+        "$s9CryptoKit8InsecureO4SHA1VAEycfC"
+      ]
+    },
+    {
+      "index": 179,
+      "identity": "CryptoKit.Insecure.SHA1.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
+      "symbols": [
+        "$s9CryptoKit8InsecureO4SHA1V6update13bufferPointerySW_tF"
+      ]
+    },
+    {
+      "index": 180,
+      "identity": "CryptoKit.Insecure.SHA1.finalize-\u003eCryptoKit.Insecure.SHA1.Digest",
+      "symbols": [
+        "$s9CryptoKit8InsecureO4SHA1V8finalizeAC0D6DigestVyF"
+      ]
+    },
+    {
+      "index": 182,
+      "identity": "CryptoKit.Insecure.MD5.blockByteCount.getter",
+      "symbols": [
+        "$s9CryptoKit8InsecureO3MD5V14blockByteCountSivgZ"
+      ]
+    },
+    {
+      "index": 183,
+      "identity": "CryptoKit.Insecure.MD5.byteCount.getter",
+      "symbols": [
+        "$s9CryptoKit8InsecureO3MD5V9byteCountSivgZ"
+      ]
+    },
+    {
+      "index": 184,
+      "identity": "CryptoKit.Insecure.MD5.init()",
+      "symbols": [
+        "$s9CryptoKit8InsecureO3MD5VAEycfC"
+      ]
+    },
+    {
+      "index": 185,
+      "identity": "CryptoKit.Insecure.MD5.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
+      "symbols": [
+        "$s9CryptoKit8InsecureO3MD5V6update13bufferPointerySW_tF"
+      ]
+    },
+    {
+      "index": 186,
+      "identity": "CryptoKit.Insecure.MD5.finalize-\u003eCryptoKit.Insecure.MD5.Digest",
+      "symbols": [
+        "$s9CryptoKit8InsecureO3MD5V8finalizeAC0D6DigestVyF"
+      ]
+    },
+    {
       "index": 317,
       "identity": "CryptoKit.SHA256Digest.byteCount.getter",
       "symbols": [
@@ -266,6 +336,20 @@
       "identity": "CryptoKit.SHA512Digest.byteCount.getter",
       "symbols": [
         "$s9CryptoKit12SHA512DigestV9byteCountSivgZ"
+      ]
+    },
+    {
+      "index": 335,
+      "identity": "CryptoKit.Insecure.SHA1Digest.byteCount.getter",
+      "symbols": [
+        "$s9CryptoKit8InsecureO10SHA1DigestV9byteCountSivgZ"
+      ]
+    },
+    {
+      "index": 341,
+      "identity": "CryptoKit.Insecure.MD5Digest.byteCount.getter",
+      "symbols": [
+        "$s9CryptoKit8InsecureO9MD5DigestV9byteCountSivgZ"
       ]
     },
     {
@@ -1180,47 +1264,51 @@
     },
     {
       "index": 124,
-      "identity": "CryptoKit.ext:ChaChaPoly.SealedBox",
+      "identity": "CryptoKit.ChaChaPoly.SealedBox",
       "name": "SealedBox",
-      "reason": "member of extension ChaChaPoly; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension ChaChaPoly; no receiver wrapper is built for that type"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 125,
-      "identity": "CryptoKit.ext:ChaChaPoly.combined.getter",
+      "identity": "CryptoKit.ChaChaPoly.SealedBox.combined.getter",
       "name": "combined",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 126,
-      "identity": "CryptoKit.ext:ChaChaPoly.tag.getter",
+      "identity": "CryptoKit.ChaChaPoly.SealedBox.tag.getter",
       "name": "tag",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 127,
-      "identity": "CryptoKit.ext:ChaChaPoly.ciphertext.getter",
+      "identity": "CryptoKit.ChaChaPoly.SealedBox.ciphertext.getter",
       "name": "ciphertext",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 128,
-      "identity": "CryptoKit.ext:ChaChaPoly.nonce.getter",
+      "identity": "CryptoKit.ChaChaPoly.SealedBox.nonce.getter",
       "name": "nonce",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
@@ -1606,110 +1694,20 @@
     },
     {
       "index": 175,
-      "identity": "CryptoKit.ext:Insecure.SHA1",
+      "identity": "CryptoKit.Insecure.SHA1",
       "name": "SHA1",
-      "reason": "member of extension Insecure; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension Insecure; no receiver wrapper is built for that type"
-      ]
-    },
-    {
-      "index": 176,
-      "identity": "CryptoKit.ext:Insecure.blockByteCount.getter",
-      "name": "blockByteCount",
-      "reason": "unsupported-shape: member of extension CryptoKit.Insecure; nested extension",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.Insecure; nested extension"
-      ]
-    },
-    {
-      "index": 177,
-      "identity": "CryptoKit.ext:Insecure.byteCount.getter",
-      "name": "byteCount",
-      "reason": "unsupported-shape: member of extension CryptoKit.Insecure; nested extension",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.Insecure; nested extension"
-      ]
-    },
-    {
-      "index": 178,
-      "identity": "CryptoKit.ext:Insecure.init()",
-      "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
-      "receiver_reasons": [
-        "not a function; only functions are bound"
-      ]
-    },
-    {
-      "index": 179,
-      "identity": "CryptoKit.ext:Insecure.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
-      "name": "update",
-      "reason": "unsupported-shape: member of extension CryptoKit.Insecure; nested extension",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.Insecure; nested extension"
-      ]
-    },
-    {
-      "index": 180,
-      "identity": "CryptoKit.ext:Insecure.finalize-\u003eCryptoKit.Insecure.SHA1.Digest",
-      "name": "finalize",
-      "reason": "unsupported-shape: member of extension CryptoKit.Insecure; nested extension",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.Insecure; nested extension"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 181,
-      "identity": "CryptoKit.ext:Insecure.MD5",
+      "identity": "CryptoKit.Insecure.MD5",
       "name": "MD5",
-      "reason": "member of extension Insecure; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension Insecure; no receiver wrapper is built for that type"
-      ]
-    },
-    {
-      "index": 182,
-      "identity": "CryptoKit.ext:Insecure.blockByteCount.getter",
-      "name": "blockByteCount",
-      "reason": "unsupported-shape: member of extension CryptoKit.Insecure; nested extension",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.Insecure; nested extension"
-      ]
-    },
-    {
-      "index": 183,
-      "identity": "CryptoKit.ext:Insecure.byteCount.getter",
-      "name": "byteCount",
-      "reason": "unsupported-shape: member of extension CryptoKit.Insecure; nested extension",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.Insecure; nested extension"
-      ]
-    },
-    {
-      "index": 184,
-      "identity": "CryptoKit.ext:Insecure.init()",
-      "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
-      "receiver_reasons": [
-        "not a function; only functions are bound"
-      ]
-    },
-    {
-      "index": 185,
-      "identity": "CryptoKit.ext:Insecure.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
-      "name": "update",
-      "reason": "unsupported-shape: member of extension CryptoKit.Insecure; nested extension",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.Insecure; nested extension"
-      ]
-    },
-    {
-      "index": 186,
-      "identity": "CryptoKit.ext:Insecure.finalize-\u003eCryptoKit.Insecure.MD5.Digest",
-      "name": "finalize",
-      "reason": "unsupported-shape: member of extension CryptoKit.Insecure; nested extension",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.Insecure; nested extension"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
@@ -1925,83 +1923,90 @@
     },
     {
       "index": 210,
-      "identity": "CryptoKit.ext:HPKE.Sender",
+      "identity": "CryptoKit.HPKE.Sender",
       "name": "Sender",
-      "reason": "member of extension HPKE; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension HPKE; no receiver wrapper is built for that type"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 211,
-      "identity": "CryptoKit.ext:HPKE.encapsulatedKey.getter",
+      "identity": "CryptoKit.HPKE.Sender.encapsulatedKey.getter",
       "name": "encapsulatedKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 212,
-      "identity": "CryptoKit.ext:HPKE.exportSecret:context=Context#false:outputByteCount=Swift.Int#false-\u003eCryptoKit.SymmetricKey",
+      "identity": "CryptoKit.HPKE.Sender.exportSecret:context=Context#false:outputByteCount=Swift.Int#false-\u003eCryptoKit.SymmetricKey",
       "name": "exportSecret",
       "reason": "generic-runtime: conformance requirement Context : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "generic-runtime: conformance requirement Context : Foundation.DataProtocol; no witness table is acquired"
+        "generic-runtime: conformance requirement Context : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 213,
-      "identity": "CryptoKit.ext:HPKE.seal:=M#false:authenticating=AD#false-\u003eFoundation.Data",
+      "identity": "CryptoKit.HPKE.Sender.seal:=M#false:authenticating=AD#false-\u003eFoundation.Data",
       "name": "seal",
       "reason": "generic-runtime: conformance requirement M : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "generic-runtime: conformance requirement M : Foundation.DataProtocol; no witness table is acquired"
+        "generic-runtime: conformance requirement M : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 214,
-      "identity": "CryptoKit.ext:HPKE.seal:=M#false-\u003eFoundation.Data",
+      "identity": "CryptoKit.HPKE.Sender.seal:=M#false-\u003eFoundation.Data",
       "name": "seal",
       "reason": "generic-runtime: conformance requirement M : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "generic-runtime: conformance requirement M : Foundation.DataProtocol; no witness table is acquired"
+        "generic-runtime: conformance requirement M : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 215,
-      "identity": "CryptoKit.ext:HPKE.Recipient",
+      "identity": "CryptoKit.HPKE.Recipient",
       "name": "Recipient",
-      "reason": "member of extension HPKE; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension HPKE; no receiver wrapper is built for that type"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 216,
-      "identity": "CryptoKit.ext:HPKE.exportSecret:context=Context#false:outputByteCount=Swift.Int#false-\u003eCryptoKit.SymmetricKey",
+      "identity": "CryptoKit.HPKE.Recipient.exportSecret:context=Context#false:outputByteCount=Swift.Int#false-\u003eCryptoKit.SymmetricKey",
       "name": "exportSecret",
       "reason": "generic-runtime: conformance requirement Context : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "generic-runtime: conformance requirement Context : Foundation.DataProtocol; no witness table is acquired"
+        "generic-runtime: conformance requirement Context : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 217,
-      "identity": "CryptoKit.ext:HPKE.open:=C#false:authenticating=AD#false-\u003eFoundation.Data",
+      "identity": "CryptoKit.HPKE.Recipient.open:=C#false:authenticating=AD#false-\u003eFoundation.Data",
       "name": "open",
       "reason": "generic-runtime: conformance requirement C : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "generic-runtime: conformance requirement C : Foundation.DataProtocol; no witness table is acquired"
+        "generic-runtime: conformance requirement C : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 218,
-      "identity": "CryptoKit.ext:HPKE.open:=C#false-\u003eFoundation.Data",
+      "identity": "CryptoKit.HPKE.Recipient.open:=C#false-\u003eFoundation.Data",
       "name": "open",
       "reason": "generic-runtime: conformance requirement C : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "generic-runtime: conformance requirement C : Foundation.DataProtocol; no witness table is acquired"
+        "generic-runtime: conformance requirement C : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
@@ -2105,83 +2110,90 @@
     },
     {
       "index": 230,
-      "identity": "CryptoKit.ext:XWingMLKEM768X25519.PublicKey",
+      "identity": "CryptoKit.XWingMLKEM768X25519.PublicKey",
       "name": "PublicKey",
-      "reason": "member of extension XWingMLKEM768X25519; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension XWingMLKEM768X25519; no receiver wrapper is built for that type"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 231,
-      "identity": "CryptoKit.ext:XWingMLKEM768X25519.rawRepresentation.getter",
+      "identity": "CryptoKit.XWingMLKEM768X25519.PublicKey.rawRepresentation.getter",
       "name": "rawRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 232,
-      "identity": "CryptoKit.ext:XWingMLKEM768X25519.encapsulate-\u003eCryptoKit.KEM.EncapsulationResult",
+      "identity": "CryptoKit.XWingMLKEM768X25519.PublicKey.encapsulate-\u003eCryptoKit.KEM.EncapsulationResult",
       "name": "encapsulate",
-      "reason": "unsupported-shape: member of extension CryptoKit.XWingMLKEM768X25519; nested extension",
+      "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.XWingMLKEM768X25519; nested extension"
+        "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 233,
-      "identity": "CryptoKit.ext:XWingMLKEM768X25519.PrivateKey",
+      "identity": "CryptoKit.XWingMLKEM768X25519.PrivateKey",
       "name": "PrivateKey",
-      "reason": "member of extension XWingMLKEM768X25519; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension XWingMLKEM768X25519; no receiver wrapper is built for that type"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 234,
-      "identity": "CryptoKit.ext:XWingMLKEM768X25519.seedRepresentation.getter",
+      "identity": "CryptoKit.XWingMLKEM768X25519.PrivateKey.seedRepresentation.getter",
       "name": "seedRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 235,
-      "identity": "CryptoKit.ext:XWingMLKEM768X25519.integrityCheckedRepresentation.getter",
+      "identity": "CryptoKit.XWingMLKEM768X25519.PrivateKey.integrityCheckedRepresentation.getter",
       "name": "integrityCheckedRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 236,
-      "identity": "CryptoKit.ext:XWingMLKEM768X25519.generate-\u003eCryptoKit.XWingMLKEM768X25519.PrivateKey",
+      "identity": "CryptoKit.XWingMLKEM768X25519.PrivateKey.generate-\u003eCryptoKit.XWingMLKEM768X25519.PrivateKey",
       "name": "generate",
-      "reason": "unsupported-shape: member of extension CryptoKit.XWingMLKEM768X25519; nested extension",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.XWingMLKEM768X25519; nested extension"
+        "metatype-self: static method; self is type metadata, which is not obtained",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 237,
-      "identity": "CryptoKit.ext:XWingMLKEM768X25519.decapsulate:=Foundation.Data#false-\u003eCryptoKit.SymmetricKey",
+      "identity": "CryptoKit.XWingMLKEM768X25519.PrivateKey.decapsulate:=Foundation.Data#false-\u003eCryptoKit.SymmetricKey",
       "name": "decapsulate",
-      "reason": "unsupported-shape: member of extension CryptoKit.XWingMLKEM768X25519; nested extension",
+      "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.XWingMLKEM768X25519; nested extension"
+        "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 238,
-      "identity": "CryptoKit.ext:XWingMLKEM768X25519.publicKey.getter",
+      "identity": "CryptoKit.XWingMLKEM768X25519.PrivateKey.publicKey.getter",
       "name": "publicKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
@@ -2402,101 +2414,110 @@
     },
     {
       "index": 263,
-      "identity": "CryptoKit.ext:MLDSA65.PublicKey",
+      "identity": "CryptoKit.MLDSA65.PublicKey",
       "name": "PublicKey",
-      "reason": "member of extension MLDSA65; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension MLDSA65; no receiver wrapper is built for that type"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 264,
-      "identity": "CryptoKit.ext:MLDSA65.rawRepresentation.getter",
+      "identity": "CryptoKit.MLDSA65.PublicKey.rawRepresentation.getter",
       "name": "rawRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 265,
-      "identity": "CryptoKit.ext:MLDSA65.isValidSignature:=S#false:for=D#false-\u003eSwift.Bool",
+      "identity": "CryptoKit.MLDSA65.PublicKey.isValidSignature:=S#false:for=D#false-\u003eSwift.Bool",
       "name": "isValidSignature",
       "reason": "generic-runtime: conformance requirement S : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "generic-runtime: conformance requirement S : Foundation.DataProtocol; no witness table is acquired"
+        "generic-runtime: conformance requirement S : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 266,
-      "identity": "CryptoKit.ext:MLDSA65.isValidSignature:=S#false:for=D#false:context=C#false-\u003eSwift.Bool",
+      "identity": "CryptoKit.MLDSA65.PublicKey.isValidSignature:=S#false:for=D#false:context=C#false-\u003eSwift.Bool",
       "name": "isValidSignature",
       "reason": "generic-runtime: conformance requirement S : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "generic-runtime: conformance requirement S : Foundation.DataProtocol; no witness table is acquired"
+        "generic-runtime: conformance requirement S : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 267,
-      "identity": "CryptoKit.ext:MLDSA65.PrivateKey",
+      "identity": "CryptoKit.MLDSA65.PrivateKey",
       "name": "PrivateKey",
-      "reason": "member of extension MLDSA65; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension MLDSA65; no receiver wrapper is built for that type"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 268,
-      "identity": "CryptoKit.ext:MLDSA65.init()",
+      "identity": "CryptoKit.MLDSA65.PrivateKey.init()",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 269,
-      "identity": "CryptoKit.ext:MLDSA65.seedRepresentation.getter",
+      "identity": "CryptoKit.MLDSA65.PrivateKey.seedRepresentation.getter",
       "name": "seedRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 270,
-      "identity": "CryptoKit.ext:MLDSA65.signature:for=D#false-\u003eFoundation.Data",
+      "identity": "CryptoKit.MLDSA65.PrivateKey.signature:for=D#false-\u003eFoundation.Data",
       "name": "signature",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired"
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 271,
-      "identity": "CryptoKit.ext:MLDSA65.signature:for=D#false:context=C#false-\u003eFoundation.Data",
+      "identity": "CryptoKit.MLDSA65.PrivateKey.signature:for=D#false:context=C#false-\u003eFoundation.Data",
       "name": "signature",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired"
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 272,
-      "identity": "CryptoKit.ext:MLDSA65.publicKey.getter",
+      "identity": "CryptoKit.MLDSA65.PrivateKey.publicKey.getter",
       "name": "publicKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 273,
-      "identity": "CryptoKit.ext:MLDSA65.integrityCheckedRepresentation.getter",
+      "identity": "CryptoKit.MLDSA65.PrivateKey.integrityCheckedRepresentation.getter",
       "name": "integrityCheckedRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
@@ -2510,101 +2531,110 @@
     },
     {
       "index": 275,
-      "identity": "CryptoKit.ext:MLDSA87.PublicKey",
+      "identity": "CryptoKit.MLDSA87.PublicKey",
       "name": "PublicKey",
-      "reason": "member of extension MLDSA87; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension MLDSA87; no receiver wrapper is built for that type"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 276,
-      "identity": "CryptoKit.ext:MLDSA87.rawRepresentation.getter",
+      "identity": "CryptoKit.MLDSA87.PublicKey.rawRepresentation.getter",
       "name": "rawRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 277,
-      "identity": "CryptoKit.ext:MLDSA87.isValidSignature:=S#false:for=D#false-\u003eSwift.Bool",
+      "identity": "CryptoKit.MLDSA87.PublicKey.isValidSignature:=S#false:for=D#false-\u003eSwift.Bool",
       "name": "isValidSignature",
       "reason": "generic-runtime: conformance requirement S : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "generic-runtime: conformance requirement S : Foundation.DataProtocol; no witness table is acquired"
+        "generic-runtime: conformance requirement S : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 278,
-      "identity": "CryptoKit.ext:MLDSA87.isValidSignature:=S#false:for=D#false:context=C#false-\u003eSwift.Bool",
+      "identity": "CryptoKit.MLDSA87.PublicKey.isValidSignature:=S#false:for=D#false:context=C#false-\u003eSwift.Bool",
       "name": "isValidSignature",
       "reason": "generic-runtime: conformance requirement S : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "generic-runtime: conformance requirement S : Foundation.DataProtocol; no witness table is acquired"
+        "generic-runtime: conformance requirement S : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 279,
-      "identity": "CryptoKit.ext:MLDSA87.PrivateKey",
+      "identity": "CryptoKit.MLDSA87.PrivateKey",
       "name": "PrivateKey",
-      "reason": "member of extension MLDSA87; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension MLDSA87; no receiver wrapper is built for that type"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 280,
-      "identity": "CryptoKit.ext:MLDSA87.init()",
+      "identity": "CryptoKit.MLDSA87.PrivateKey.init()",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 281,
-      "identity": "CryptoKit.ext:MLDSA87.seedRepresentation.getter",
+      "identity": "CryptoKit.MLDSA87.PrivateKey.seedRepresentation.getter",
       "name": "seedRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 282,
-      "identity": "CryptoKit.ext:MLDSA87.signature:for=D#false-\u003eFoundation.Data",
+      "identity": "CryptoKit.MLDSA87.PrivateKey.signature:for=D#false-\u003eFoundation.Data",
       "name": "signature",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired"
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 283,
-      "identity": "CryptoKit.ext:MLDSA87.signature:for=D#false:context=C#false-\u003eFoundation.Data",
+      "identity": "CryptoKit.MLDSA87.PrivateKey.signature:for=D#false:context=C#false-\u003eFoundation.Data",
       "name": "signature",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired"
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 284,
-      "identity": "CryptoKit.ext:MLDSA87.publicKey.getter",
+      "identity": "CryptoKit.MLDSA87.PrivateKey.publicKey.getter",
       "name": "publicKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 285,
-      "identity": "CryptoKit.ext:MLDSA87.integrityCheckedRepresentation.getter",
+      "identity": "CryptoKit.MLDSA87.PrivateKey.integrityCheckedRepresentation.getter",
       "name": "integrityCheckedRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
@@ -2618,92 +2648,100 @@
     },
     {
       "index": 287,
-      "identity": "CryptoKit.ext:MLKEM768.PublicKey",
+      "identity": "CryptoKit.MLKEM768.PublicKey",
       "name": "PublicKey",
-      "reason": "member of extension MLKEM768; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension MLKEM768; no receiver wrapper is built for that type"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 288,
-      "identity": "CryptoKit.ext:MLKEM768.rawRepresentation.getter",
+      "identity": "CryptoKit.MLKEM768.PublicKey.rawRepresentation.getter",
       "name": "rawRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 289,
-      "identity": "CryptoKit.ext:MLKEM768.encapsulate-\u003eCryptoKit.KEM.EncapsulationResult",
+      "identity": "CryptoKit.MLKEM768.PublicKey.encapsulate-\u003eCryptoKit.KEM.EncapsulationResult",
       "name": "encapsulate",
-      "reason": "unsupported-shape: member of extension CryptoKit.MLKEM768; nested extension",
+      "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.MLKEM768; nested extension"
+        "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 290,
-      "identity": "CryptoKit.ext:MLKEM768.PrivateKey",
+      "identity": "CryptoKit.MLKEM768.PrivateKey",
       "name": "PrivateKey",
-      "reason": "member of extension MLKEM768; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension MLKEM768; no receiver wrapper is built for that type"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 291,
-      "identity": "CryptoKit.ext:MLKEM768.generate-\u003eCryptoKit.MLKEM768.PrivateKey",
+      "identity": "CryptoKit.MLKEM768.PrivateKey.generate-\u003eCryptoKit.MLKEM768.PrivateKey",
       "name": "generate",
-      "reason": "unsupported-shape: member of extension CryptoKit.MLKEM768; nested extension",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.MLKEM768; nested extension"
+        "metatype-self: static method; self is type metadata, which is not obtained",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 292,
-      "identity": "CryptoKit.ext:MLKEM768.init()",
+      "identity": "CryptoKit.MLKEM768.PrivateKey.init()",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 293,
-      "identity": "CryptoKit.ext:MLKEM768.seedRepresentation.getter",
+      "identity": "CryptoKit.MLKEM768.PrivateKey.seedRepresentation.getter",
       "name": "seedRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 294,
-      "identity": "CryptoKit.ext:MLKEM768.decapsulate:=D#false-\u003eCryptoKit.SymmetricKey",
+      "identity": "CryptoKit.MLKEM768.PrivateKey.decapsulate:=D#false-\u003eCryptoKit.SymmetricKey",
       "name": "decapsulate",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired"
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 295,
-      "identity": "CryptoKit.ext:MLKEM768.publicKey.getter",
+      "identity": "CryptoKit.MLKEM768.PrivateKey.publicKey.getter",
       "name": "publicKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 296,
-      "identity": "CryptoKit.ext:MLKEM768.integrityCheckedRepresentation.getter",
+      "identity": "CryptoKit.MLKEM768.PrivateKey.integrityCheckedRepresentation.getter",
       "name": "integrityCheckedRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
@@ -2717,92 +2755,100 @@
     },
     {
       "index": 298,
-      "identity": "CryptoKit.ext:MLKEM1024.PublicKey",
+      "identity": "CryptoKit.MLKEM1024.PublicKey",
       "name": "PublicKey",
-      "reason": "member of extension MLKEM1024; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension MLKEM1024; no receiver wrapper is built for that type"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 299,
-      "identity": "CryptoKit.ext:MLKEM1024.rawRepresentation.getter",
+      "identity": "CryptoKit.MLKEM1024.PublicKey.rawRepresentation.getter",
       "name": "rawRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 300,
-      "identity": "CryptoKit.ext:MLKEM1024.encapsulate-\u003eCryptoKit.KEM.EncapsulationResult",
+      "identity": "CryptoKit.MLKEM1024.PublicKey.encapsulate-\u003eCryptoKit.KEM.EncapsulationResult",
       "name": "encapsulate",
-      "reason": "unsupported-shape: member of extension CryptoKit.MLKEM1024; nested extension",
+      "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.MLKEM1024; nested extension"
+        "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 301,
-      "identity": "CryptoKit.ext:MLKEM1024.PrivateKey",
+      "identity": "CryptoKit.MLKEM1024.PrivateKey",
       "name": "PrivateKey",
-      "reason": "member of extension MLKEM1024; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension MLKEM1024; no receiver wrapper is built for that type"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 302,
-      "identity": "CryptoKit.ext:MLKEM1024.generate-\u003eCryptoKit.MLKEM1024.PrivateKey",
+      "identity": "CryptoKit.MLKEM1024.PrivateKey.generate-\u003eCryptoKit.MLKEM1024.PrivateKey",
       "name": "generate",
-      "reason": "unsupported-shape: member of extension CryptoKit.MLKEM1024; nested extension",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.MLKEM1024; nested extension"
+        "metatype-self: static method; self is type metadata, which is not obtained",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 303,
-      "identity": "CryptoKit.ext:MLKEM1024.init()",
+      "identity": "CryptoKit.MLKEM1024.PrivateKey.init()",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 304,
-      "identity": "CryptoKit.ext:MLKEM1024.seedRepresentation.getter",
+      "identity": "CryptoKit.MLKEM1024.PrivateKey.seedRepresentation.getter",
       "name": "seedRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 305,
-      "identity": "CryptoKit.ext:MLKEM1024.decapsulate:=D#false-\u003eCryptoKit.SymmetricKey",
+      "identity": "CryptoKit.MLKEM1024.PrivateKey.decapsulate:=D#false-\u003eCryptoKit.SymmetricKey",
       "name": "decapsulate",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired"
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 306,
-      "identity": "CryptoKit.ext:MLKEM1024.publicKey.getter",
+      "identity": "CryptoKit.MLKEM1024.PrivateKey.publicKey.getter",
       "name": "publicKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 307,
-      "identity": "CryptoKit.ext:MLKEM1024.integrityCheckedRepresentation.getter",
+      "identity": "CryptoKit.MLKEM1024.PrivateKey.integrityCheckedRepresentation.getter",
       "name": "integrityCheckedRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
@@ -2843,38 +2889,41 @@
     },
     {
       "index": 312,
-      "identity": "CryptoKit.ext:ChaChaPoly.Nonce",
+      "identity": "CryptoKit.ChaChaPoly.Nonce",
       "name": "Nonce",
-      "reason": "member of extension ChaChaPoly; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension ChaChaPoly; no receiver wrapper is built for that type"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 313,
-      "identity": "CryptoKit.ext:ChaChaPoly.init()",
+      "identity": "CryptoKit.ChaChaPoly.Nonce.init()",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "initializer is ambiguous or unsupported",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "initializer is ambiguous or unsupported",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 314,
-      "identity": "CryptoKit.ext:ChaChaPoly.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
+      "identity": "CryptoKit.ChaChaPoly.Nonce.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
       "name": "withUnsafeBytes",
       "reason": "generic: generic signature",
       "receiver_reasons": [
-        "generic: generic signature"
+        "generic: generic signature",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 315,
-      "identity": "CryptoKit.ext:ChaChaPoly.makeIterator-\u003eSwift.Array\u003cSwift.UInt8\u003e.Iterator",
+      "identity": "CryptoKit.ChaChaPoly.Nonce.makeIterator-\u003eSwift.Array\u003cSwift.UInt8\u003e.Iterator",
       "name": "makeIterator",
-      "reason": "unsupported-shape: member of extension CryptoKit.ChaChaPoly; nested extension",
+      "reason": "unmeasured: Array parameter result",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.ChaChaPoly; nested extension"
+        "unmeasured: Array parameter result",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
@@ -3014,25 +3063,16 @@
     },
     {
       "index": 334,
-      "identity": "CryptoKit.ext:Insecure.SHA1Digest",
+      "identity": "CryptoKit.Insecure.SHA1Digest",
       "name": "SHA1Digest",
-      "reason": "member of extension Insecure; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension Insecure; no receiver wrapper is built for that type"
-      ]
-    },
-    {
-      "index": 335,
-      "identity": "CryptoKit.ext:Insecure.byteCount.getter",
-      "name": "byteCount",
-      "reason": "unsupported-shape: member of extension CryptoKit.Insecure; nested extension",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.Insecure; nested extension"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 336,
-      "identity": "CryptoKit.ext:Insecure.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
+      "identity": "CryptoKit.Insecure.SHA1Digest.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
       "name": "withUnsafeBytes",
       "reason": "generic: generic signature",
       "receiver_reasons": [
@@ -3041,52 +3081,43 @@
     },
     {
       "index": 337,
-      "identity": "CryptoKit.ext:Insecure.description.getter",
+      "identity": "CryptoKit.Insecure.SHA1Digest.description.getter",
       "name": "description",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type"
       ]
     },
     {
       "index": 338,
-      "identity": "CryptoKit.ext:Insecure.hash:into=Swift.Hasher#true",
+      "identity": "CryptoKit.Insecure.SHA1Digest.hash:into=Swift.Hasher#true",
       "name": "hash",
-      "reason": "unsupported-shape: member of extension CryptoKit.Insecure; nested extension",
+      "reason": "unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.Insecure; nested extension"
+        "unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured"
       ]
     },
     {
       "index": 339,
-      "identity": "CryptoKit.ext:Insecure.hashValue.getter",
+      "identity": "CryptoKit.Insecure.SHA1Digest.hashValue.getter",
       "name": "hashValue",
-      "reason": "not a function; only functions are bound",
+      "reason": "property accessor is unresolved or unsupported",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "property accessor is unresolved or unsupported"
       ]
     },
     {
       "index": 340,
-      "identity": "CryptoKit.ext:Insecure.MD5Digest",
+      "identity": "CryptoKit.Insecure.MD5Digest",
       "name": "MD5Digest",
-      "reason": "member of extension Insecure; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension Insecure; no receiver wrapper is built for that type"
-      ]
-    },
-    {
-      "index": 341,
-      "identity": "CryptoKit.ext:Insecure.byteCount.getter",
-      "name": "byteCount",
-      "reason": "unsupported-shape: member of extension CryptoKit.Insecure; nested extension",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.Insecure; nested extension"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 342,
-      "identity": "CryptoKit.ext:Insecure.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
+      "identity": "CryptoKit.Insecure.MD5Digest.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
       "name": "withUnsafeBytes",
       "reason": "generic: generic signature",
       "receiver_reasons": [
@@ -3095,29 +3126,29 @@
     },
     {
       "index": 343,
-      "identity": "CryptoKit.ext:Insecure.description.getter",
+      "identity": "CryptoKit.Insecure.MD5Digest.description.getter",
       "name": "description",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type"
       ]
     },
     {
       "index": 344,
-      "identity": "CryptoKit.ext:Insecure.hash:into=Swift.Hasher#true",
+      "identity": "CryptoKit.Insecure.MD5Digest.hash:into=Swift.Hasher#true",
       "name": "hash",
-      "reason": "unsupported-shape: member of extension CryptoKit.Insecure; nested extension",
+      "reason": "unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.Insecure; nested extension"
+        "unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured"
       ]
     },
     {
       "index": 345,
-      "identity": "CryptoKit.ext:Insecure.hashValue.getter",
+      "identity": "CryptoKit.Insecure.MD5Digest.hashValue.getter",
       "name": "hashValue",
-      "reason": "not a function; only functions are bound",
+      "reason": "property accessor is unresolved or unsupported",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "property accessor is unresolved or unsupported"
       ]
     },
     {

@@ -60,6 +60,9 @@ func (g *Generator) bindStaticGetter(d *swiftinterface.Decl) (Binding, string) {
 	if why != "" {
 		return Binding{}, why
 	}
+	if strings.Contains(nominal, ".") && !g.valueChainType(nominal) {
+		return Binding{}, "nested receiver " + nominal + " is not part of an admitted value chain"
+	}
 	// The module the symbol names. For a member written in an extension it
 	// is the extension block's, which is what the extension-context
 	// component of the symbol holds; for one written in the type's own body
@@ -102,6 +105,7 @@ func (g *Generator) bindStaticGetter(d *swiftinterface.Decl) (Binding, string) {
 		NominalModule: nominalModule,
 		Name:          d.Name,
 		Type:          result,
+		TypeKinds:     g.manglingTypeKinds(nominalModule, nominal, []string{result}),
 		Static:        true,
 	}, swiftmangle.Get)
 	if err != nil {
@@ -142,7 +146,7 @@ func (g *Generator) bindStaticGetter(d *swiftinterface.Decl) (Binding, string) {
 		return Binding{}, "no executable call plan: " + err.Error()
 	}
 	binding := Binding{
-		GoName:        exportedName(nominal) + exportedName(d.Name),
+		GoName:        receiverGoName(nominal) + exportedName(d.Name),
 		SwiftName:     d.Name,
 		SwiftReceiver: nominalModule + "." + nominal,
 		Symbol:        sym,
@@ -217,7 +221,7 @@ func (g *Generator) staticGetterReceiver(d *swiftinterface.Decl) (nominal, modul
 // self register. It is one call with no generic arguments: the request travels
 // in x0, which the carrier zeroes, and zero is the complete-metadata request.
 func (g *Generator) staticGetterMetadata(module, nominal string, kind swiftmangle.Nominal) (MetadataBinding, string) {
-	sym, err := swiftmangle.MangleMetadataAccessor(module, nominal, kind, nil)
+	sym, err := swiftmangle.MangleMetadataAccessor(module, nominal, kind, g.manglingTypeKinds(module, nominal, nil))
 	if err != nil {
 		return MetadataBinding{}, "metadata accessor cannot be mangled: " + err.Error()
 	}

@@ -39,79 +39,99 @@ import (
 //
 // A Handle is not safe for concurrent use.
 type Handle struct {
-	image                                *swiftcall.Image
-	runtime                              *swiftruntime.Runtime
-	gen                                  uint64
-	symMetadataCryptoKitSHA3_256         uintptr
-	symMetadataCryptoKitSHA3_384         uintptr
-	symMetadataCryptoKitSHA3_512         uintptr
-	symMetadataCryptoKitSHA256           uintptr
-	symMetadataCryptoKitSHA384           uintptr
-	symMetadataCryptoKitSHA512           uintptr
-	symMetadataCryptoKitSymmetricKeySize uintptr
-	symMetadataCryptoKitSHA256Digest     uintptr
-	symMetadataCryptoKitSHA384Digest     uintptr
-	symMetadataCryptoKitSHA512Digest     uintptr
-	symMetadataCryptoKitSHA3_256Digest   uintptr
-	symMetadataCryptoKitSHA3_384Digest   uintptr
-	symMetadataCryptoKitSHA3_512Digest   uintptr
-	symMetadataCryptoKitSecureEnclave    uintptr
-	symOwnedMetadataSHA256Digest         uintptr
-	symOwnedMetadataSHA384Digest         uintptr
-	symOwnedMetadataSHA3_256Digest       uintptr
-	symOwnedMetadataSHA3_384Digest       uintptr
-	symOwnedMetadataSHA3_512Digest       uintptr
-	symOwnedMetadataSHA512Digest         uintptr
-	symOwnedMetadataSymmetricKeySize     uintptr
-	symSHA3_256BlockByteCount            uintptr
-	symSHA3_256ByteCount                 uintptr
-	symSHA3_384BlockByteCount            uintptr
-	symSHA3_384ByteCount                 uintptr
-	symSHA3_512BlockByteCount            uintptr
-	symSHA3_512ByteCount                 uintptr
-	symSHA256BlockByteCount              uintptr
-	symSHA256ByteCount                   uintptr
-	symSHA384BlockByteCount              uintptr
-	symSHA384ByteCount                   uintptr
-	symSHA512BlockByteCount              uintptr
-	symSHA512ByteCount                   uintptr
-	symSymmetricKeySizeBits128           uintptr
-	symSymmetricKeySizeBits192           uintptr
-	symSymmetricKeySizeBits256           uintptr
-	symSHA256DigestByteCount             uintptr
-	symSHA384DigestByteCount             uintptr
-	symSHA512DigestByteCount             uintptr
-	symSHA3_256DigestByteCount           uintptr
-	symSHA3_384DigestByteCount           uintptr
-	symSHA3_512DigestByteCount           uintptr
-	symSecureEnclaveIsAvailable          uintptr
-	symSHA256Metadata                    uintptr
-	symSHA256Init                        uintptr
-	symSHA256Finalize                    uintptr
-	symSHA256Update                      uintptr
-	symSHA384Metadata                    uintptr
-	symSHA384Init                        uintptr
-	symSHA384Finalize                    uintptr
-	symSHA384Update                      uintptr
-	symSHA3_256Metadata                  uintptr
-	symSHA3_256Init                      uintptr
-	symSHA3_256Finalize                  uintptr
-	symSHA3_256Update                    uintptr
-	symSHA3_384Metadata                  uintptr
-	symSHA3_384Init                      uintptr
-	symSHA3_384Finalize                  uintptr
-	symSHA3_384Update                    uintptr
-	symSHA3_512Metadata                  uintptr
-	symSHA3_512Init                      uintptr
-	symSHA3_512Finalize                  uintptr
-	symSHA3_512Update                    uintptr
-	symSHA512Metadata                    uintptr
-	symSHA512Init                        uintptr
-	symSHA512Finalize                    uintptr
-	symSHA512Update                      uintptr
-	symSymmetricKeySizeMetadata          uintptr
-	symSymmetricKeySizeInit              uintptr
-	symSymmetricKeySizeBitCountGetter    uintptr
+	image                                  *swiftcall.Image
+	runtime                                *swiftruntime.Runtime
+	gen                                    uint64
+	symMetadataCryptoKitSHA3_256           uintptr
+	symMetadataCryptoKitSHA3_384           uintptr
+	symMetadataCryptoKitSHA3_512           uintptr
+	symMetadataCryptoKitSHA256             uintptr
+	symMetadataCryptoKitSHA384             uintptr
+	symMetadataCryptoKitSHA512             uintptr
+	symMetadataCryptoKitSymmetricKeySize   uintptr
+	symMetadataCryptoKitInsecureSHA1       uintptr
+	symMetadataCryptoKitInsecureMD5        uintptr
+	symMetadataCryptoKitSHA256Digest       uintptr
+	symMetadataCryptoKitSHA384Digest       uintptr
+	symMetadataCryptoKitSHA512Digest       uintptr
+	symMetadataCryptoKitInsecureSHA1Digest uintptr
+	symMetadataCryptoKitInsecureMD5Digest  uintptr
+	symMetadataCryptoKitSHA3_256Digest     uintptr
+	symMetadataCryptoKitSHA3_384Digest     uintptr
+	symMetadataCryptoKitSHA3_512Digest     uintptr
+	symMetadataCryptoKitSecureEnclave      uintptr
+	symOwnedMetadataInsecureMD5Digest      uintptr
+	symOwnedMetadataInsecureSHA1Digest     uintptr
+	symOwnedMetadataSHA256Digest           uintptr
+	symOwnedMetadataSHA384Digest           uintptr
+	symOwnedMetadataSHA3_256Digest         uintptr
+	symOwnedMetadataSHA3_384Digest         uintptr
+	symOwnedMetadataSHA3_512Digest         uintptr
+	symOwnedMetadataSHA512Digest           uintptr
+	symOwnedMetadataSymmetricKeySize       uintptr
+	symSHA3_256BlockByteCount              uintptr
+	symSHA3_256ByteCount                   uintptr
+	symSHA3_384BlockByteCount              uintptr
+	symSHA3_384ByteCount                   uintptr
+	symSHA3_512BlockByteCount              uintptr
+	symSHA3_512ByteCount                   uintptr
+	symSHA256BlockByteCount                uintptr
+	symSHA256ByteCount                     uintptr
+	symSHA384BlockByteCount                uintptr
+	symSHA384ByteCount                     uintptr
+	symSHA512BlockByteCount                uintptr
+	symSHA512ByteCount                     uintptr
+	symSymmetricKeySizeBits128             uintptr
+	symSymmetricKeySizeBits192             uintptr
+	symSymmetricKeySizeBits256             uintptr
+	symInsecureSHA1BlockByteCount          uintptr
+	symInsecureSHA1ByteCount               uintptr
+	symInsecureMD5BlockByteCount           uintptr
+	symInsecureMD5ByteCount                uintptr
+	symSHA256DigestByteCount               uintptr
+	symSHA384DigestByteCount               uintptr
+	symSHA512DigestByteCount               uintptr
+	symInsecureSHA1DigestByteCount         uintptr
+	symInsecureMD5DigestByteCount          uintptr
+	symSHA3_256DigestByteCount             uintptr
+	symSHA3_384DigestByteCount             uintptr
+	symSHA3_512DigestByteCount             uintptr
+	symSecureEnclaveIsAvailable            uintptr
+	symInsecureMD5Metadata                 uintptr
+	symInsecureMD5Init                     uintptr
+	symInsecureMD5Finalize                 uintptr
+	symInsecureMD5Update                   uintptr
+	symInsecureSHA1Metadata                uintptr
+	symInsecureSHA1Init                    uintptr
+	symInsecureSHA1Finalize                uintptr
+	symInsecureSHA1Update                  uintptr
+	symSHA256Metadata                      uintptr
+	symSHA256Init                          uintptr
+	symSHA256Finalize                      uintptr
+	symSHA256Update                        uintptr
+	symSHA384Metadata                      uintptr
+	symSHA384Init                          uintptr
+	symSHA384Finalize                      uintptr
+	symSHA384Update                        uintptr
+	symSHA3_256Metadata                    uintptr
+	symSHA3_256Init                        uintptr
+	symSHA3_256Finalize                    uintptr
+	symSHA3_256Update                      uintptr
+	symSHA3_384Metadata                    uintptr
+	symSHA3_384Init                        uintptr
+	symSHA3_384Finalize                    uintptr
+	symSHA3_384Update                      uintptr
+	symSHA3_512Metadata                    uintptr
+	symSHA3_512Init                        uintptr
+	symSHA3_512Finalize                    uintptr
+	symSHA3_512Update                      uintptr
+	symSHA512Metadata                      uintptr
+	symSHA512Init                          uintptr
+	symSHA512Finalize                      uintptr
+	symSHA512Update                        uintptr
+	symSymmetricKeySizeMetadata            uintptr
+	symSymmetricKeySizeInit                uintptr
+	symSymmetricKeySizeBitCountGetter      uintptr
 }
 
 // handleGen hands out one generation per open. A generation is never
@@ -157,13 +177,19 @@ func Open(path string) (*Handle, error) {
 		{"$s9CryptoKit6SHA384VMa", &lib.symMetadataCryptoKitSHA384},
 		{"$s9CryptoKit6SHA512VMa", &lib.symMetadataCryptoKitSHA512},
 		{"$s9CryptoKit16SymmetricKeySizeVMa", &lib.symMetadataCryptoKitSymmetricKeySize},
+		{"$s9CryptoKit8InsecureO4SHA1VMa", &lib.symMetadataCryptoKitInsecureSHA1},
+		{"$s9CryptoKit8InsecureO3MD5VMa", &lib.symMetadataCryptoKitInsecureMD5},
 		{"$s9CryptoKit12SHA256DigestVMa", &lib.symMetadataCryptoKitSHA256Digest},
 		{"$s9CryptoKit12SHA384DigestVMa", &lib.symMetadataCryptoKitSHA384Digest},
 		{"$s9CryptoKit12SHA512DigestVMa", &lib.symMetadataCryptoKitSHA512Digest},
+		{"$s9CryptoKit8InsecureO10SHA1DigestVMa", &lib.symMetadataCryptoKitInsecureSHA1Digest},
+		{"$s9CryptoKit8InsecureO9MD5DigestVMa", &lib.symMetadataCryptoKitInsecureMD5Digest},
 		{"$s9CryptoKit14SHA3_256DigestVMa", &lib.symMetadataCryptoKitSHA3_256Digest},
 		{"$s9CryptoKit14SHA3_384DigestVMa", &lib.symMetadataCryptoKitSHA3_384Digest},
 		{"$s9CryptoKit14SHA3_512DigestVMa", &lib.symMetadataCryptoKitSHA3_512Digest},
 		{"$s9CryptoKit13SecureEnclaveOMa", &lib.symMetadataCryptoKitSecureEnclave},
+		{"$s9CryptoKit8InsecureO9MD5DigestVMa", &lib.symOwnedMetadataInsecureMD5Digest},
+		{"$s9CryptoKit8InsecureO10SHA1DigestVMa", &lib.symOwnedMetadataInsecureSHA1Digest},
 		{"$s9CryptoKit12SHA256DigestVMa", &lib.symOwnedMetadataSHA256Digest},
 		{"$s9CryptoKit12SHA384DigestVMa", &lib.symOwnedMetadataSHA384Digest},
 		{"$s9CryptoKit14SHA3_256DigestVMa", &lib.symOwnedMetadataSHA3_256Digest},
@@ -186,13 +212,27 @@ func Open(path string) (*Handle, error) {
 		{"$s9CryptoKit16SymmetricKeySizeV7bits128ACvgZ", &lib.symSymmetricKeySizeBits128},
 		{"$s9CryptoKit16SymmetricKeySizeV7bits192ACvgZ", &lib.symSymmetricKeySizeBits192},
 		{"$s9CryptoKit16SymmetricKeySizeV7bits256ACvgZ", &lib.symSymmetricKeySizeBits256},
+		{"$s9CryptoKit8InsecureO4SHA1V14blockByteCountSivgZ", &lib.symInsecureSHA1BlockByteCount},
+		{"$s9CryptoKit8InsecureO4SHA1V9byteCountSivgZ", &lib.symInsecureSHA1ByteCount},
+		{"$s9CryptoKit8InsecureO3MD5V14blockByteCountSivgZ", &lib.symInsecureMD5BlockByteCount},
+		{"$s9CryptoKit8InsecureO3MD5V9byteCountSivgZ", &lib.symInsecureMD5ByteCount},
 		{"$s9CryptoKit12SHA256DigestV9byteCountSivgZ", &lib.symSHA256DigestByteCount},
 		{"$s9CryptoKit12SHA384DigestV9byteCountSivgZ", &lib.symSHA384DigestByteCount},
 		{"$s9CryptoKit12SHA512DigestV9byteCountSivgZ", &lib.symSHA512DigestByteCount},
+		{"$s9CryptoKit8InsecureO10SHA1DigestV9byteCountSivgZ", &lib.symInsecureSHA1DigestByteCount},
+		{"$s9CryptoKit8InsecureO9MD5DigestV9byteCountSivgZ", &lib.symInsecureMD5DigestByteCount},
 		{"$s9CryptoKit14SHA3_256DigestV9byteCountSivgZ", &lib.symSHA3_256DigestByteCount},
 		{"$s9CryptoKit14SHA3_384DigestV9byteCountSivgZ", &lib.symSHA3_384DigestByteCount},
 		{"$s9CryptoKit14SHA3_512DigestV9byteCountSivgZ", &lib.symSHA3_512DigestByteCount},
 		{"$s9CryptoKit13SecureEnclaveO11isAvailableSbvgZ", &lib.symSecureEnclaveIsAvailable},
+		{"$s9CryptoKit8InsecureO3MD5VMa", &lib.symInsecureMD5Metadata},
+		{"$s9CryptoKit8InsecureO3MD5VAEycfC", &lib.symInsecureMD5Init},
+		{"$s9CryptoKit8InsecureO3MD5V8finalizeAC0D6DigestVyF", &lib.symInsecureMD5Finalize},
+		{"$s9CryptoKit8InsecureO3MD5V6update13bufferPointerySW_tF", &lib.symInsecureMD5Update},
+		{"$s9CryptoKit8InsecureO4SHA1VMa", &lib.symInsecureSHA1Metadata},
+		{"$s9CryptoKit8InsecureO4SHA1VAEycfC", &lib.symInsecureSHA1Init},
+		{"$s9CryptoKit8InsecureO4SHA1V8finalizeAC0D6DigestVyF", &lib.symInsecureSHA1Finalize},
+		{"$s9CryptoKit8InsecureO4SHA1V6update13bufferPointerySW_tF", &lib.symInsecureSHA1Update},
 		{"$s9CryptoKit6SHA256VMa", &lib.symSHA256Metadata},
 		{"$s9CryptoKit6SHA256VACycfC", &lib.symSHA256Init},
 		{"$s9CryptoKit6SHA256V8finalizeAA0C6DigestVyF", &lib.symSHA256Finalize},
@@ -296,6 +336,16 @@ var planMetadataCryptoKitSymmetricKeySize = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planMetadataCryptoKitInsecureSHA1 = swiftcall.Plan{
+	Symbol: "$s9CryptoKit8InsecureO4SHA1VMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planMetadataCryptoKitInsecureMD5 = swiftcall.Plan{
+	Symbol: "$s9CryptoKit8InsecureO3MD5VMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
 var planMetadataCryptoKitSHA256Digest = swiftcall.Plan{
 	Symbol: "$s9CryptoKit12SHA256DigestVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
@@ -308,6 +358,16 @@ var planMetadataCryptoKitSHA384Digest = swiftcall.Plan{
 
 var planMetadataCryptoKitSHA512Digest = swiftcall.Plan{
 	Symbol: "$s9CryptoKit12SHA512DigestVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planMetadataCryptoKitInsecureSHA1Digest = swiftcall.Plan{
+	Symbol: "$s9CryptoKit8InsecureO10SHA1DigestVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planMetadataCryptoKitInsecureMD5Digest = swiftcall.Plan{
+	Symbol: "$s9CryptoKit8InsecureO9MD5DigestVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
@@ -328,6 +388,16 @@ var planMetadataCryptoKitSHA3_512Digest = swiftcall.Plan{
 
 var planMetadataCryptoKitSecureEnclave = swiftcall.Plan{
 	Symbol: "$s9CryptoKit13SecureEnclaveOMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planOwnedMetadataInsecureMD5Digest = swiftcall.Plan{
+	Symbol: "$s9CryptoKit8InsecureO9MD5DigestVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planOwnedMetadataInsecureSHA1Digest = swiftcall.Plan{
+	Symbol: "$s9CryptoKit8InsecureO10SHA1DigestVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
@@ -459,6 +529,30 @@ var planSymmetricKeySizeBits256 = swiftcall.Plan{
 	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
+var planInsecureSHA1BlockByteCount = swiftcall.Plan{
+	Symbol: "$s9CryptoKit8InsecureO4SHA1V14blockByteCountSivgZ",
+	Self:   swiftcall.SelfMetatype,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planInsecureSHA1ByteCount = swiftcall.Plan{
+	Symbol: "$s9CryptoKit8InsecureO4SHA1V9byteCountSivgZ",
+	Self:   swiftcall.SelfMetatype,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planInsecureMD5BlockByteCount = swiftcall.Plan{
+	Symbol: "$s9CryptoKit8InsecureO3MD5V14blockByteCountSivgZ",
+	Self:   swiftcall.SelfMetatype,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planInsecureMD5ByteCount = swiftcall.Plan{
+	Symbol: "$s9CryptoKit8InsecureO3MD5V9byteCountSivgZ",
+	Self:   swiftcall.SelfMetatype,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
 var planSHA256DigestByteCount = swiftcall.Plan{
 	Symbol: "$s9CryptoKit12SHA256DigestV9byteCountSivgZ",
 	Self:   swiftcall.SelfMetatype,
@@ -473,6 +567,18 @@ var planSHA384DigestByteCount = swiftcall.Plan{
 
 var planSHA512DigestByteCount = swiftcall.Plan{
 	Symbol: "$s9CryptoKit12SHA512DigestV9byteCountSivgZ",
+	Self:   swiftcall.SelfMetatype,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planInsecureSHA1DigestByteCount = swiftcall.Plan{
+	Symbol: "$s9CryptoKit8InsecureO10SHA1DigestV9byteCountSivgZ",
+	Self:   swiftcall.SelfMetatype,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planInsecureMD5DigestByteCount = swiftcall.Plan{
+	Symbol: "$s9CryptoKit8InsecureO9MD5DigestV9byteCountSivgZ",
 	Self:   swiftcall.SelfMetatype,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
@@ -499,6 +605,64 @@ var planSecureEnclaveIsAvailable = swiftcall.Plan{
 	Symbol: "$s9CryptoKit13SecureEnclaveO11isAvailableSbvgZ",
 	Self:   swiftcall.SelfMetatype,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planInsecureMD5Metadata = swiftcall.Plan{
+	Symbol: "$s9CryptoKit8InsecureO3MD5VMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planInsecureMD5Init = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit8InsecureO3MD5VAEycfC",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planInsecureMD5Finalize = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit8InsecureO3MD5V8finalizeAC0D6DigestVyF",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planInsecureMD5Update = swiftcall.Plan{
+	Symbol: "$s9CryptoKit8InsecureO3MD5V6update13bufferPointerySW_tF",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planInsecureSHA1Metadata = swiftcall.Plan{
+	Symbol: "$s9CryptoKit8InsecureO4SHA1VMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planInsecureSHA1Init = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit8InsecureO4SHA1VAEycfC",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planInsecureSHA1Finalize = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit8InsecureO4SHA1V8finalizeAC0D6DigestVyF",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planInsecureSHA1Update = swiftcall.Plan{
+	Symbol: "$s9CryptoKit8InsecureO4SHA1V6update13bufferPointerySW_tF",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
 var planSHA256Metadata = swiftcall.Plan{
@@ -694,6 +858,164 @@ var planSymmetricKeySizeBitCountGetter = swiftcall.Plan{
 	Symbol: "$s9CryptoKit16SymmetricKeySizeV8bitCountSivg",
 	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+// InsecureMD5Digest owns one CryptoKit.Insecure.MD5Digest a call answered. Its storage is sized and
+// aligned from the type's own value witness table at run time, and
+// [InsecureMD5Digest.Close] destroys it through the same table.
+//
+// The type declares no initializer this package can call, so there is no
+// constructor for it: a value of this type exists only because a call
+// produced one.
+type InsecureMD5Digest struct {
+	lib   *Handle
+	gen   uint64
+	value *swiftruntime.ManagedValue
+}
+
+func (v *InsecureMD5Digest) check(lib *Handle) error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return fmt.Errorf("cryptokit: InsecureMD5Digest: %w", swiftcall.ErrClosed)
+	}
+	if lib != nil && v.lib != lib {
+		return fmt.Errorf("cryptokit: InsecureMD5Digest: %w", swiftcall.ErrForeignHandle)
+	}
+	if v.lib.gen == 0 || v.gen != v.lib.gen {
+		return fmt.Errorf("cryptokit: InsecureMD5Digest: %w", swiftcall.ErrClosed)
+	}
+	return nil
+}
+
+// Size reports the byte count the type's value witness table declares for
+// this value on this host, read at run time and never a constant.
+func (v *InsecureMD5Digest) Size() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	return int(v.value.Type().Layout().Size), nil
+}
+
+// StorageBytes copies this value's own storage — the Size bytes at its
+// address — and returns the copy.
+//
+// IT IS NOT A LAYOUT GUARANTEE. Insecure.MD5Digest is a resilient type in a module built
+// with library evolution, so the interface promises nothing about what is
+// at which offset inside those bytes, and a later build of the framework
+// may put something else there. What this method promises is exactly two
+// things: the byte count is the one the value witness table reports on
+// this host at this moment, and copying the storage is sound, which is
+// why it is refused for a non-trivial type — a value holding a reference
+// cannot be copied by reading its bytes.
+//
+// A caller that needs the value's MEANING must check these bytes against
+// something outside this package. The K2 gate does: it checks them
+// against a published NIST vector and against a Swift program run on the
+// same host.
+func (v *InsecureMD5Digest) StorageBytes() ([]byte, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	layout := v.value.Type().Layout()
+	if !layout.Trivial {
+		return nil, fmt.Errorf("cryptokit: InsecureMD5Digest: StorageBytes is refused for a non-trivial type: its storage holds a reference, not bytes")
+	}
+	if layout.Size == 0 {
+		return nil, fmt.Errorf("cryptokit: InsecureMD5Digest: the value witness table reports size 0")
+	}
+	out := make([]byte, layout.Size)
+	copy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))
+	runtime.KeepAlive(v)
+	return out, nil
+}
+
+// Close ends this value's life, exactly once, through the type's own
+// destroy witness. A value that holds nothing reports nothing.
+func (v *InsecureMD5Digest) Close() error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return nil
+	}
+	err := v.value.Destroy()
+	v.value = nil
+	return err
+}
+
+// InsecureSHA1Digest owns one CryptoKit.Insecure.SHA1Digest a call answered. Its storage is sized and
+// aligned from the type's own value witness table at run time, and
+// [InsecureSHA1Digest.Close] destroys it through the same table.
+//
+// The type declares no initializer this package can call, so there is no
+// constructor for it: a value of this type exists only because a call
+// produced one.
+type InsecureSHA1Digest struct {
+	lib   *Handle
+	gen   uint64
+	value *swiftruntime.ManagedValue
+}
+
+func (v *InsecureSHA1Digest) check(lib *Handle) error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return fmt.Errorf("cryptokit: InsecureSHA1Digest: %w", swiftcall.ErrClosed)
+	}
+	if lib != nil && v.lib != lib {
+		return fmt.Errorf("cryptokit: InsecureSHA1Digest: %w", swiftcall.ErrForeignHandle)
+	}
+	if v.lib.gen == 0 || v.gen != v.lib.gen {
+		return fmt.Errorf("cryptokit: InsecureSHA1Digest: %w", swiftcall.ErrClosed)
+	}
+	return nil
+}
+
+// Size reports the byte count the type's value witness table declares for
+// this value on this host, read at run time and never a constant.
+func (v *InsecureSHA1Digest) Size() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	return int(v.value.Type().Layout().Size), nil
+}
+
+// StorageBytes copies this value's own storage — the Size bytes at its
+// address — and returns the copy.
+//
+// IT IS NOT A LAYOUT GUARANTEE. Insecure.SHA1Digest is a resilient type in a module built
+// with library evolution, so the interface promises nothing about what is
+// at which offset inside those bytes, and a later build of the framework
+// may put something else there. What this method promises is exactly two
+// things: the byte count is the one the value witness table reports on
+// this host at this moment, and copying the storage is sound, which is
+// why it is refused for a non-trivial type — a value holding a reference
+// cannot be copied by reading its bytes.
+//
+// A caller that needs the value's MEANING must check these bytes against
+// something outside this package. The K2 gate does: it checks them
+// against a published NIST vector and against a Swift program run on the
+// same host.
+func (v *InsecureSHA1Digest) StorageBytes() ([]byte, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	layout := v.value.Type().Layout()
+	if !layout.Trivial {
+		return nil, fmt.Errorf("cryptokit: InsecureSHA1Digest: StorageBytes is refused for a non-trivial type: its storage holds a reference, not bytes")
+	}
+	if layout.Size == 0 {
+		return nil, fmt.Errorf("cryptokit: InsecureSHA1Digest: the value witness table reports size 0")
+	}
+	out := make([]byte, layout.Size)
+	copy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))
+	runtime.KeepAlive(v)
+	return out, nil
+}
+
+// Close ends this value's life, exactly once, through the type's own
+// destroy witness. A value that holds nothing reports nothing.
+func (v *InsecureSHA1Digest) Close() error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return nil
+	}
+	err := v.value.Destroy()
+	v.value = nil
+	return err
 }
 
 // SHA256Digest owns one CryptoKit.SHA256Digest a call answered. Its storage is sized and
@@ -1572,6 +1894,102 @@ func (lib *Handle) SymmetricKeySizeBits256() (*SymmetricKeySize, error) {
 	return &SymmetricKeySize{lib: lib, gen: lib.gen, value: value}, nil
 }
 
+// InsecureSHA1BlockByteCount reads the static property CryptoKit.Insecure.SHA1.blockByteCount.
+//
+// A static member takes no receiver value. Its self register carries
+// the type's metadata, which the accessor called just above produces,
+// and the metadata is placed whether or not the callee reads it.
+//
+// Symbol: $s9CryptoKit8InsecureO4SHA1V14blockByteCountSivgZ
+func (lib *Handle) InsecureSHA1BlockByteCount() (int, error) {
+	if err := lib.check(); err != nil {
+		var zero int
+		return zero, err
+	}
+	m0, err := planMetadataCryptoKitInsecureSHA1.Execute(lib.symMetadataCryptoKitInsecureSHA1, 0, 0, nil)
+	if err != nil {
+		panic(fmt.Sprintf("cryptokit: InsecureSHA1BlockByteCount: metadata for CryptoKit.Insecure.SHA1: %v", err))
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	result, err := planInsecureSHA1BlockByteCount.Execute(lib.symInsecureSHA1BlockByteCount, m0.R1, 0, args)
+	if err != nil {
+		panic(fmt.Sprintf("cryptokit: InsecureSHA1BlockByteCount: %v", err))
+	}
+	return int(result.R1), nil
+}
+
+// InsecureSHA1ByteCount reads the static property CryptoKit.Insecure.SHA1.byteCount.
+//
+// A static member takes no receiver value. Its self register carries
+// the type's metadata, which the accessor called just above produces,
+// and the metadata is placed whether or not the callee reads it.
+//
+// Symbol: $s9CryptoKit8InsecureO4SHA1V9byteCountSivgZ
+func (lib *Handle) InsecureSHA1ByteCount() (int, error) {
+	if err := lib.check(); err != nil {
+		var zero int
+		return zero, err
+	}
+	m0, err := planMetadataCryptoKitInsecureSHA1.Execute(lib.symMetadataCryptoKitInsecureSHA1, 0, 0, nil)
+	if err != nil {
+		panic(fmt.Sprintf("cryptokit: InsecureSHA1ByteCount: metadata for CryptoKit.Insecure.SHA1: %v", err))
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	result, err := planInsecureSHA1ByteCount.Execute(lib.symInsecureSHA1ByteCount, m0.R1, 0, args)
+	if err != nil {
+		panic(fmt.Sprintf("cryptokit: InsecureSHA1ByteCount: %v", err))
+	}
+	return int(result.R1), nil
+}
+
+// InsecureMD5BlockByteCount reads the static property CryptoKit.Insecure.MD5.blockByteCount.
+//
+// A static member takes no receiver value. Its self register carries
+// the type's metadata, which the accessor called just above produces,
+// and the metadata is placed whether or not the callee reads it.
+//
+// Symbol: $s9CryptoKit8InsecureO3MD5V14blockByteCountSivgZ
+func (lib *Handle) InsecureMD5BlockByteCount() (int, error) {
+	if err := lib.check(); err != nil {
+		var zero int
+		return zero, err
+	}
+	m0, err := planMetadataCryptoKitInsecureMD5.Execute(lib.symMetadataCryptoKitInsecureMD5, 0, 0, nil)
+	if err != nil {
+		panic(fmt.Sprintf("cryptokit: InsecureMD5BlockByteCount: metadata for CryptoKit.Insecure.MD5: %v", err))
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	result, err := planInsecureMD5BlockByteCount.Execute(lib.symInsecureMD5BlockByteCount, m0.R1, 0, args)
+	if err != nil {
+		panic(fmt.Sprintf("cryptokit: InsecureMD5BlockByteCount: %v", err))
+	}
+	return int(result.R1), nil
+}
+
+// InsecureMD5ByteCount reads the static property CryptoKit.Insecure.MD5.byteCount.
+//
+// A static member takes no receiver value. Its self register carries
+// the type's metadata, which the accessor called just above produces,
+// and the metadata is placed whether or not the callee reads it.
+//
+// Symbol: $s9CryptoKit8InsecureO3MD5V9byteCountSivgZ
+func (lib *Handle) InsecureMD5ByteCount() (int, error) {
+	if err := lib.check(); err != nil {
+		var zero int
+		return zero, err
+	}
+	m0, err := planMetadataCryptoKitInsecureMD5.Execute(lib.symMetadataCryptoKitInsecureMD5, 0, 0, nil)
+	if err != nil {
+		panic(fmt.Sprintf("cryptokit: InsecureMD5ByteCount: metadata for CryptoKit.Insecure.MD5: %v", err))
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	result, err := planInsecureMD5ByteCount.Execute(lib.symInsecureMD5ByteCount, m0.R1, 0, args)
+	if err != nil {
+		panic(fmt.Sprintf("cryptokit: InsecureMD5ByteCount: %v", err))
+	}
+	return int(result.R1), nil
+}
+
 // SHA256DigestByteCount reads the static property CryptoKit.SHA256Digest.byteCount.
 //
 // A static member takes no receiver value. Its self register carries
@@ -1640,6 +2058,54 @@ func (lib *Handle) SHA512DigestByteCount() (int, error) {
 	result, err := planSHA512DigestByteCount.Execute(lib.symSHA512DigestByteCount, m0.R1, 0, args)
 	if err != nil {
 		panic(fmt.Sprintf("cryptokit: SHA512DigestByteCount: %v", err))
+	}
+	return int(result.R1), nil
+}
+
+// InsecureSHA1DigestByteCount reads the static property CryptoKit.Insecure.SHA1Digest.byteCount.
+//
+// A static member takes no receiver value. Its self register carries
+// the type's metadata, which the accessor called just above produces,
+// and the metadata is placed whether or not the callee reads it.
+//
+// Symbol: $s9CryptoKit8InsecureO10SHA1DigestV9byteCountSivgZ
+func (lib *Handle) InsecureSHA1DigestByteCount() (int, error) {
+	if err := lib.check(); err != nil {
+		var zero int
+		return zero, err
+	}
+	m0, err := planMetadataCryptoKitInsecureSHA1Digest.Execute(lib.symMetadataCryptoKitInsecureSHA1Digest, 0, 0, nil)
+	if err != nil {
+		panic(fmt.Sprintf("cryptokit: InsecureSHA1DigestByteCount: metadata for CryptoKit.Insecure.SHA1Digest: %v", err))
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	result, err := planInsecureSHA1DigestByteCount.Execute(lib.symInsecureSHA1DigestByteCount, m0.R1, 0, args)
+	if err != nil {
+		panic(fmt.Sprintf("cryptokit: InsecureSHA1DigestByteCount: %v", err))
+	}
+	return int(result.R1), nil
+}
+
+// InsecureMD5DigestByteCount reads the static property CryptoKit.Insecure.MD5Digest.byteCount.
+//
+// A static member takes no receiver value. Its self register carries
+// the type's metadata, which the accessor called just above produces,
+// and the metadata is placed whether or not the callee reads it.
+//
+// Symbol: $s9CryptoKit8InsecureO9MD5DigestV9byteCountSivgZ
+func (lib *Handle) InsecureMD5DigestByteCount() (int, error) {
+	if err := lib.check(); err != nil {
+		var zero int
+		return zero, err
+	}
+	m0, err := planMetadataCryptoKitInsecureMD5Digest.Execute(lib.symMetadataCryptoKitInsecureMD5Digest, 0, 0, nil)
+	if err != nil {
+		panic(fmt.Sprintf("cryptokit: InsecureMD5DigestByteCount: metadata for CryptoKit.Insecure.MD5Digest: %v", err))
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	result, err := planInsecureMD5DigestByteCount.Execute(lib.symInsecureMD5DigestByteCount, m0.R1, 0, args)
+	if err != nil {
+		panic(fmt.Sprintf("cryptokit: InsecureMD5DigestByteCount: %v", err))
 	}
 	return int(result.R1), nil
 }
@@ -1738,6 +2204,254 @@ func (lib *Handle) SecureEnclaveIsAvailable() (bool, error) {
 		panic(fmt.Sprintf("cryptokit: SecureEnclaveIsAvailable: %v", err))
 	}
 	return result.R1&1 != 0, nil
+}
+
+// InsecureMD5 owns one initialized Insecure.MD5 value. It belongs to the handle that
+// created it, and it is not safe for concurrent use.
+type InsecureMD5 struct {
+	lib   *Handle
+	gen   uint64
+	value *swiftruntime.ManagedValue
+}
+
+// check is the handle rule applied to this value. A binding handed the
+// value passes its own handle, which is how a value from another handle
+// is refused; a method of the value passes nil, which asks only that the
+// handle that created it still holds the generation it was created in.
+func (v *InsecureMD5) check(lib *Handle) error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return fmt.Errorf("cryptokit: InsecureMD5: %w", swiftcall.ErrClosed)
+	}
+	if lib != nil && v.lib != lib {
+		return fmt.Errorf("cryptokit: InsecureMD5: %w", swiftcall.ErrForeignHandle)
+	}
+	if v.lib.gen == 0 || v.gen != v.lib.gen {
+		return fmt.Errorf("cryptokit: InsecureMD5: %w", swiftcall.ErrClosed)
+	}
+	return nil
+}
+
+func (lib *Handle) NewInsecureMD5() (*InsecureMD5, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planInsecureMD5Metadata.Execute(lib.symInsecureMD5Metadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planInsecureMD5Init.Execute(lib.symInsecureMD5Init, meta.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &InsecureMD5{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// Finalize calls Insecure.MD5.finalize().
+// It answers a CryptoKit.Insecure.MD5Digest by value, through the indirect-result register,
+// into storage sized from that type's own value witness table. The
+// caller owns the answer and must Close it.
+// Its symbol is mangled in module CryptoKit.
+func (v *InsecureMD5) Finalize() (*InsecureMD5Digest, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	meta, err := planOwnedMetadataInsecureMD5Digest.Execute(v.lib.symOwnedMetadataInsecureMD5Digest, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	result, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planInsecureMD5Finalize.Execute(v.lib.symInsecureMD5Finalize, uintptr(v.value.Pointer()), uintptr(result.Pointer()), args)
+	runtime.KeepAlive(v)
+	if err != nil {
+		result.Discard()
+		return nil, err
+	}
+	result.SetInitialized()
+	return &InsecureMD5Digest{lib: v.lib, gen: v.lib.gen, value: result}, nil
+}
+
+// Update calls Insecure.MD5.update(bufferPointer:).
+// It is a MUTATING method: the self register carries the address of
+// this value's own storage and the callee writes through it, so the
+// effect of the call is on this value and there is nothing to read
+// back. Two calls accumulate; the second sees the first.
+// Its symbol is mangled in module CryptoKit.
+func (v *InsecureMD5) Update(a0 []byte) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	var pinner runtime.Pinner
+	defer pinner.Unpin()
+	args := make([]swiftcall.Arg, 0, 2)
+	if len(a0) == 0 {
+		args = append(args, swiftcall.Int(0), swiftcall.Int(0))
+	} else {
+		pinner.Pin(&a0[0])
+		start := uintptr(unsafe.Pointer(&a0[0]))
+		args = append(args, swiftcall.Int(start), swiftcall.Int(start+uintptr(len(a0))))
+	}
+	_, err := planInsecureMD5Update.Execute(v.lib.symInsecureMD5Update, uintptr(v.value.Pointer()), 0, args)
+	runtime.KeepAlive(v)
+	return err
+}
+
+// Close ends this value's life, exactly once. Destruction is the one
+// operation exempt from the generation check every other method makes:
+// a value whose handle was closed first still owns a live Swift object,
+// and the image stays mapped for the life of the process, so the entry
+// point that ends it is still callable. Close in either order therefore
+// ends the value; ordinary calls on it stay [swiftcall.ErrClosed].
+// A value that holds nothing — closed once before — reports nothing.
+func (v *InsecureMD5) Close() error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return nil
+	}
+	err := v.value.Destroy()
+	v.value = nil
+	return err
+}
+
+// InsecureSHA1 owns one initialized Insecure.SHA1 value. It belongs to the handle that
+// created it, and it is not safe for concurrent use.
+type InsecureSHA1 struct {
+	lib   *Handle
+	gen   uint64
+	value *swiftruntime.ManagedValue
+}
+
+// check is the handle rule applied to this value. A binding handed the
+// value passes its own handle, which is how a value from another handle
+// is refused; a method of the value passes nil, which asks only that the
+// handle that created it still holds the generation it was created in.
+func (v *InsecureSHA1) check(lib *Handle) error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return fmt.Errorf("cryptokit: InsecureSHA1: %w", swiftcall.ErrClosed)
+	}
+	if lib != nil && v.lib != lib {
+		return fmt.Errorf("cryptokit: InsecureSHA1: %w", swiftcall.ErrForeignHandle)
+	}
+	if v.lib.gen == 0 || v.gen != v.lib.gen {
+		return fmt.Errorf("cryptokit: InsecureSHA1: %w", swiftcall.ErrClosed)
+	}
+	return nil
+}
+
+func (lib *Handle) NewInsecureSHA1() (*InsecureSHA1, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planInsecureSHA1Metadata.Execute(lib.symInsecureSHA1Metadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planInsecureSHA1Init.Execute(lib.symInsecureSHA1Init, meta.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &InsecureSHA1{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// Finalize calls Insecure.SHA1.finalize().
+// It answers a CryptoKit.Insecure.SHA1Digest by value, through the indirect-result register,
+// into storage sized from that type's own value witness table. The
+// caller owns the answer and must Close it.
+// Its symbol is mangled in module CryptoKit.
+func (v *InsecureSHA1) Finalize() (*InsecureSHA1Digest, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	meta, err := planOwnedMetadataInsecureSHA1Digest.Execute(v.lib.symOwnedMetadataInsecureSHA1Digest, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	result, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planInsecureSHA1Finalize.Execute(v.lib.symInsecureSHA1Finalize, uintptr(v.value.Pointer()), uintptr(result.Pointer()), args)
+	runtime.KeepAlive(v)
+	if err != nil {
+		result.Discard()
+		return nil, err
+	}
+	result.SetInitialized()
+	return &InsecureSHA1Digest{lib: v.lib, gen: v.lib.gen, value: result}, nil
+}
+
+// Update calls Insecure.SHA1.update(bufferPointer:).
+// It is a MUTATING method: the self register carries the address of
+// this value's own storage and the callee writes through it, so the
+// effect of the call is on this value and there is nothing to read
+// back. Two calls accumulate; the second sees the first.
+// Its symbol is mangled in module CryptoKit.
+func (v *InsecureSHA1) Update(a0 []byte) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	var pinner runtime.Pinner
+	defer pinner.Unpin()
+	args := make([]swiftcall.Arg, 0, 2)
+	if len(a0) == 0 {
+		args = append(args, swiftcall.Int(0), swiftcall.Int(0))
+	} else {
+		pinner.Pin(&a0[0])
+		start := uintptr(unsafe.Pointer(&a0[0]))
+		args = append(args, swiftcall.Int(start), swiftcall.Int(start+uintptr(len(a0))))
+	}
+	_, err := planInsecureSHA1Update.Execute(v.lib.symInsecureSHA1Update, uintptr(v.value.Pointer()), 0, args)
+	runtime.KeepAlive(v)
+	return err
+}
+
+// Close ends this value's life, exactly once. Destruction is the one
+// operation exempt from the generation check every other method makes:
+// a value whose handle was closed first still owns a live Swift object,
+// and the image stays mapped for the life of the process, so the entry
+// point that ends it is still callable. Close in either order therefore
+// ends the value; ordinary calls on it stay [swiftcall.ErrClosed].
+// A value that holds nothing — closed once before — reports nothing.
+func (v *InsecureSHA1) Close() error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return nil
+	}
+	err := v.value.Destroy()
+	v.value = nil
+	return err
 }
 
 // SHA256 owns one initialized SHA256 value. It belongs to the handle that
@@ -2571,13 +3285,7 @@ func (v *SymmetricKeySize) Close() error {
 //	(unnamed init): generic receiver parent
 //	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
+//	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): not a function; only functions are bound
 //	(unnamed init): not a function; only functions are bound
 //	(unnamed init): not a function; only functions are bound
@@ -2616,6 +3324,10 @@ func (v *SymmetricKeySize) Close() error {
 //	(unnamed init): not a function; only functions are bound
 //	(unnamed init): protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
 //	(unnamed init): protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
+//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
+//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
+//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
+//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
 //	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
 //	==: generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
 //	==: generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
@@ -2662,8 +3374,8 @@ func (v *SymmetricKeySize) Close() error {
 //	KeyAgreement: member of extension P521; no receiver wrapper is built for that type
 //	KeyAgreement: not a function; only functions are bound
 //	KeyWrap: member of extension AES; no receiver wrapper is built for that type
-//	MD5: member of extension Insecure; no receiver wrapper is built for that type
-//	MD5Digest: member of extension Insecure; no receiver wrapper is built for that type
+//	MD5: receiver parent is not a resilient struct
+//	MD5Digest: receiver parent is not a resilient struct
 //	MLDSA65: member of extension SecureEnclave; no receiver wrapper is built for that type
 //	MLDSA65: not a function; only functions are bound
 //	MLDSA87: member of extension SecureEnclave; no receiver wrapper is built for that type
@@ -2672,8 +3384,8 @@ func (v *SymmetricKeySize) Close() error {
 //	MLKEM1024: not a function; only functions are bound
 //	MLKEM768: member of extension SecureEnclave; no receiver wrapper is built for that type
 //	MLKEM768: not a function; only functions are bound
-//	Nonce: member of extension ChaChaPoly; no receiver wrapper is built for that type
 //	Nonce: not a function; only functions are bound
+//	Nonce: receiver parent is not a resilient struct
 //	P256: member of extension SecureEnclave; no receiver wrapper is built for that type
 //	P256: not a function; only functions are bound
 //	P256_SHA256_AES_GCM_256: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
@@ -2681,11 +3393,6 @@ func (v *SymmetricKeySize) Close() error {
 //	P384_SHA384_AES_GCM_256: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
 //	P521: not a function; only functions are bound
 //	P521_SHA512_AES_GCM_256: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
-//	PrivateKey: member of extension MLDSA65; no receiver wrapper is built for that type
-//	PrivateKey: member of extension MLDSA87; no receiver wrapper is built for that type
-//	PrivateKey: member of extension MLKEM1024; no receiver wrapper is built for that type
-//	PrivateKey: member of extension MLKEM768; no receiver wrapper is built for that type
-//	PrivateKey: member of extension XWingMLKEM768X25519; no receiver wrapper is built for that type
 //	PrivateKey: not a function; only functions are bound
 //	PrivateKey: not a function; only functions are bound
 //	PrivateKey: not a function; only functions are bound
@@ -2700,11 +3407,11 @@ func (v *SymmetricKeySize) Close() error {
 //	PrivateKey: not a function; only functions are bound
 //	PrivateKey: not a function; only functions are bound
 //	PrivateKey: not a function; only functions are bound
-//	PublicKey: member of extension MLDSA65; no receiver wrapper is built for that type
-//	PublicKey: member of extension MLDSA87; no receiver wrapper is built for that type
-//	PublicKey: member of extension MLKEM1024; no receiver wrapper is built for that type
-//	PublicKey: member of extension MLKEM768; no receiver wrapper is built for that type
-//	PublicKey: member of extension XWingMLKEM768X25519; no receiver wrapper is built for that type
+//	PrivateKey: receiver parent is not a resilient struct
+//	PrivateKey: receiver parent is not a resilient struct
+//	PrivateKey: receiver parent is not a resilient struct
+//	PrivateKey: receiver parent is not a resilient struct
+//	PrivateKey: receiver parent is not a resilient struct
 //	PublicKey: not a function; only functions are bound
 //	PublicKey: not a function; only functions are bound
 //	PublicKey: not a function; only functions are bound
@@ -2713,9 +3420,14 @@ func (v *SymmetricKeySize) Close() error {
 //	PublicKey: not a function; only functions are bound
 //	PublicKey: not a function; only functions are bound
 //	PublicKey: not a function; only functions are bound
-//	Recipient: member of extension HPKE; no receiver wrapper is built for that type
-//	SHA1: member of extension Insecure; no receiver wrapper is built for that type
-//	SHA1Digest: member of extension Insecure; no receiver wrapper is built for that type
+//	PublicKey: receiver parent is not a resilient struct
+//	PublicKey: receiver parent is not a resilient struct
+//	PublicKey: receiver parent is not a resilient struct
+//	PublicKey: receiver parent is not a resilient struct
+//	PublicKey: receiver parent is not a resilient struct
+//	Recipient: receiver parent is not a resilient struct
+//	SHA1: receiver parent is not a resilient struct
+//	SHA1Digest: receiver parent is not a resilient struct
 //	SHA256: not a function; only functions are bound
 //	SHA256Digest: not a function; only functions are bound
 //	SHA384: not a function; only functions are bound
@@ -2728,10 +3440,10 @@ func (v *SymmetricKeySize) Close() error {
 //	SHA3_512Digest: not a function; only functions are bound
 //	SHA512: not a function; only functions are bound
 //	SHA512Digest: not a function; only functions are bound
-//	SealedBox: member of extension ChaChaPoly; no receiver wrapper is built for that type
 //	SealedBox: not a function; only functions are bound
+//	SealedBox: receiver parent is not a resilient struct
 //	SecureEnclave: not a function; only functions are bound
-//	Sender: member of extension HPKE; no receiver wrapper is built for that type
+//	Sender: receiver parent is not a resilient struct
 //	SharedSecret: not a function; only functions are bound
 //	Signing: member of extension Curve25519; no receiver wrapper is built for that type
 //	Signing: member of extension P256; no receiver wrapper is built for that type
@@ -2750,20 +3462,14 @@ func (v *SymmetricKeySize) Close() error {
 //	authenticationCode: generic receiver parent
 //	bitCount: property accessor is unresolved or unsupported
 //	blockByteCount: static receiver property is unsupported
-//	blockByteCount: unsupported-shape: member of extension CryptoKit.Insecure; nested extension
-//	blockByteCount: unsupported-shape: member of extension CryptoKit.Insecure; nested extension
 //	byteCount: property accessor is unresolved or unsupported
 //	byteCount: property accessor is unresolved or unsupported
 //	byteCount: static receiver property is unsupported
-//	byteCount: unsupported-shape: member of extension CryptoKit.Insecure; nested extension
-//	byteCount: unsupported-shape: member of extension CryptoKit.Insecure; nested extension
-//	byteCount: unsupported-shape: member of extension CryptoKit.Insecure; nested extension
-//	byteCount: unsupported-shape: member of extension CryptoKit.Insecure; nested extension
 //	chachaPolyOverhead: not a function; only functions are bound
 //	ciphertext: not a function; only functions are bound
-//	ciphertext: not a function; only functions are bound
+//	ciphertext: unsupported property type
 //	combined: not a function; only functions are bound
-//	combined: not a function; only functions are bound
+//	combined: unsupported property type
 //	compactRepresentation: not a function; only functions are bound
 //	compactRepresentation: not a function; only functions are bound
 //	compactRepresentation: not a function; only functions are bound
@@ -2787,7 +3493,7 @@ func (v *SymmetricKeySize) Close() error {
 //	decapsulate: generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
 //	decapsulate: generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
 //	decapsulate: protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
-//	decapsulate: unsupported-shape: member of extension CryptoKit.XWingMLKEM768X25519; nested extension
+//	decapsulate: throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second
 //	derRepresentation: not a function; only functions are bound
 //	derRepresentation: not a function; only functions are bound
 //	derRepresentation: not a function; only functions are bound
@@ -2810,8 +3516,8 @@ func (v *SymmetricKeySize) Close() error {
 //	description: not a function; only functions are bound
 //	description: not a function; only functions are bound
 //	description: not a function; only functions are bound
-//	description: not a function; only functions are bound
-//	description: not a function; only functions are bound
+//	description: unsupported property type
+//	description: unsupported property type
 //	description: unsupported property type
 //	description: unsupported property type
 //	description: unsupported property type
@@ -2820,29 +3526,29 @@ func (v *SymmetricKeySize) Close() error {
 //	description: unsupported property type
 //	description: unsupported property type
 //	encapsulate: protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
-//	encapsulate: unsupported-shape: member of extension CryptoKit.MLKEM1024; nested extension
-//	encapsulate: unsupported-shape: member of extension CryptoKit.MLKEM768; nested extension
-//	encapsulate: unsupported-shape: member of extension CryptoKit.XWingMLKEM768X25519; nested extension
+//	encapsulate: throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second
+//	encapsulate: throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second
+//	encapsulate: throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second
 //	encapsulated: unsupported property type
-//	encapsulatedKey: not a function; only functions are bound
+//	encapsulatedKey: unsupported property type
 //	expand: generic receiver parent
 //	exportSecret: generic-runtime: conformance requirement Context : Foundation.DataProtocol; no witness table is acquired
 //	exportSecret: generic-runtime: conformance requirement Context : Foundation.DataProtocol; no witness table is acquired
 //	extract: generic receiver parent
 //	finalize: generic receiver parent
 //	finalize: protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
-//	finalize: unsupported-shape: member of extension CryptoKit.Insecure; nested extension
-//	finalize: unsupported-shape: member of extension CryptoKit.Insecure; nested extension
 //	generate: metatype-self: static method; self is type metadata, which is not obtained
-//	generate: unsupported-shape: member of extension CryptoKit.MLKEM1024; nested extension
-//	generate: unsupported-shape: member of extension CryptoKit.MLKEM768; nested extension
+//	generate: metatype-self: static method; self is type metadata, which is not obtained
+//	generate: metatype-self: static method; self is type metadata, which is not obtained
+//	generate: metatype-self: static method; self is type metadata, which is not obtained
 //	generate: unsupported-shape: member of extension CryptoKit.SecureEnclave; nested extension
 //	generate: unsupported-shape: member of extension CryptoKit.SecureEnclave; nested extension
-//	generate: unsupported-shape: member of extension CryptoKit.XWingMLKEM768X25519; nested extension
 //	hash: generic receiver parent
 //	hash: inlinable: inlinable declaration; no function mangler names its symbol to resolve
 //	hash: inlinable: inlinable declaration; no function mangler names its symbol to resolve
 //	hash: receiver parent is not a resilient struct
+//	hash: unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured
+//	hash: unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured
 //	hash: unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured
 //	hash: unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured
 //	hash: unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured
@@ -2854,8 +3560,6 @@ func (v *SymmetricKeySize) Close() error {
 //	hash: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
 //	hash: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
 //	hash: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
-//	hash: unsupported-shape: member of extension CryptoKit.Insecure; nested extension
-//	hash: unsupported-shape: member of extension CryptoKit.Insecure; nested extension
 //	hash: unsupported-shape: member of extension CryptoKit.KEM; nested extension
 //	hash: unsupported-shape: member of extension CryptoKit.SharedSecret; extension has conformance
 //	hashValue: not a function; only functions are bound
@@ -2865,8 +3569,8 @@ func (v *SymmetricKeySize) Close() error {
 //	hashValue: not a function; only functions are bound
 //	hashValue: not a function; only functions are bound
 //	hashValue: not a function; only functions are bound
-//	hashValue: not a function; only functions are bound
-//	hashValue: not a function; only functions are bound
+//	hashValue: property accessor is unresolved or unsupported
+//	hashValue: property accessor is unresolved or unsupported
 //	hashValue: property accessor is unresolved or unsupported
 //	hashValue: property accessor is unresolved or unsupported
 //	hashValue: property accessor is unresolved or unsupported
@@ -2884,11 +3588,11 @@ func (v *SymmetricKeySize) Close() error {
 //	hpkeRepresentation: unsupported-shape: member of extension CryptoKit.P384.KeyAgreement.PublicKey; extension has conformance
 //	hpkeRepresentation: unsupported-shape: member of extension CryptoKit.P521.KeyAgreement.PublicKey; extension has conformance
 //	hpkeRepresentation: unsupported-shape: member of extension CryptoKit.XWingMLKEM768X25519.PublicKey; extension has conformance
-//	integrityCheckedRepresentation: not a function; only functions are bound
-//	integrityCheckedRepresentation: not a function; only functions are bound
-//	integrityCheckedRepresentation: not a function; only functions are bound
-//	integrityCheckedRepresentation: not a function; only functions are bound
-//	integrityCheckedRepresentation: not a function; only functions are bound
+//	integrityCheckedRepresentation: unsupported property type
+//	integrityCheckedRepresentation: unsupported property type
+//	integrityCheckedRepresentation: unsupported property type
+//	integrityCheckedRepresentation: unsupported property type
+//	integrityCheckedRepresentation: unsupported property type
 //	isValidAuthenticationCode: generic receiver parent
 //	isValidAuthenticationCode: generic receiver parent
 //	isValidAuthenticationCode: generic receiver parent
@@ -2906,12 +3610,12 @@ func (v *SymmetricKeySize) Close() error {
 //	isValidSignature: generic-runtime: conformance requirement S : Foundation.DataProtocol; no witness table is acquired
 //	kdf: not a function; only functions are bound
 //	kem: not a function; only functions are bound
+//	makeIterator: unmeasured: Array parameter result
 //	makeIterator: unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension
-//	makeIterator: unsupported-shape: member of extension CryptoKit.ChaChaPoly; nested extension
 //	makeIterator: unsupported-shape: member of extension CryptoKit.Digest; extension target is missing or ambiguous
 //	makeIterator: unsupported-shape: member of extension CryptoKit.MessageAuthenticationCode; extension target is missing or ambiguous
 //	nonce: not a function; only functions are bound
-//	nonce: not a function; only functions are bound
+//	nonce: unsupported property type
 //	open: generic-runtime: conformance requirement AuthenticatedData : Foundation.DataProtocol; no witness table is acquired
 //	open: generic-runtime: conformance requirement C : Foundation.DataProtocol; no witness table is acquired
 //	open: generic-runtime: conformance requirement C : Foundation.DataProtocol; no witness table is acquired
@@ -2944,13 +3648,13 @@ func (v *SymmetricKeySize) Close() error {
 //	publicKey: not a function; only functions are bound
 //	publicKey: not a function; only functions are bound
 //	publicKey: not a function; only functions are bound
-//	publicKey: not a function; only functions are bound
-//	publicKey: not a function; only functions are bound
-//	publicKey: not a function; only functions are bound
-//	publicKey: not a function; only functions are bound
-//	publicKey: not a function; only functions are bound
 //	publicKey: unsupported property type
 //	publicKey: unsupported property type
+//	publicKey: unsupported property type
+//	publicKey: unsupported property type
+//	publicKey: unsupported property type
+//	publicKey: unsupported property type
+//	publicKey: unsupported property type
 //	rawRepresentation: not a function; only functions are bound
 //	rawRepresentation: not a function; only functions are bound
 //	rawRepresentation: not a function; only functions are bound
@@ -2970,22 +3674,22 @@ func (v *SymmetricKeySize) Close() error {
 //	rawRepresentation: not a function; only functions are bound
 //	rawRepresentation: not a function; only functions are bound
 //	rawRepresentation: not a function; only functions are bound
-//	rawRepresentation: not a function; only functions are bound
-//	rawRepresentation: not a function; only functions are bound
-//	rawRepresentation: not a function; only functions are bound
-//	rawRepresentation: not a function; only functions are bound
-//	rawRepresentation: not a function; only functions are bound
+//	rawRepresentation: unsupported property type
+//	rawRepresentation: unsupported property type
+//	rawRepresentation: unsupported property type
+//	rawRepresentation: unsupported property type
+//	rawRepresentation: unsupported property type
 //	seal: generic-runtime: conformance requirement M : Foundation.DataProtocol; no witness table is acquired
 //	seal: generic-runtime: conformance requirement M : Foundation.DataProtocol; no witness table is acquired
 //	seal: generic-runtime: conformance requirement Plaintext : Foundation.DataProtocol; no witness table is acquired
 //	seal: generic-runtime: conformance requirement Plaintext : Foundation.DataProtocol; no witness table is acquired
 //	seal: receiver parent is not a resilient struct
 //	seal: receiver parent is not a resilient struct
-//	seedRepresentation: not a function; only functions are bound
-//	seedRepresentation: not a function; only functions are bound
-//	seedRepresentation: not a function; only functions are bound
-//	seedRepresentation: not a function; only functions are bound
-//	seedRepresentation: not a function; only functions are bound
+//	seedRepresentation: unsupported property type
+//	seedRepresentation: unsupported property type
+//	seedRepresentation: unsupported property type
+//	seedRepresentation: unsupported property type
+//	seedRepresentation: unsupported property type
 //	sharedSecret: unsupported property type
 //	sharedSecretFromKeyAgreement: protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
 //	sharedSecretFromKeyAgreement: unsupported-shape: member of extension CryptoKit.Curve25519; nested extension
@@ -3011,13 +3715,11 @@ func (v *SymmetricKeySize) Close() error {
 //	signature: generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
 //	signature: generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
 //	tag: not a function; only functions are bound
-//	tag: not a function; only functions are bound
+//	tag: unsupported property type
 //	unwrap: generic-runtime: conformance requirement WrappedKey : Foundation.DataProtocol; no witness table is acquired
 //	update: generic receiver parent
 //	update: inlinable: inlinable declaration; no function mangler names its symbol to resolve
 //	update: mutating-self: mutating method; self is inout and its storage is unmeasured
-//	update: unsupported-shape: member of extension CryptoKit.Insecure; nested extension
-//	update: unsupported-shape: member of extension CryptoKit.Insecure; nested extension
 //	withUnsafeBytes: generic receiver parent
 //	withUnsafeBytes: generic: generic signature
 //	withUnsafeBytes: generic: generic signature
