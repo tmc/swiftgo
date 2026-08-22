@@ -151,3 +151,27 @@ Expected output:
 No generator admission rule or product implementation changed. The tagged
 `internal/swiftuiprobe` suite was not run because another session owns active
 changes in that package; this docs-only measurement does not claim that gate.
+
+## Correction — 2026-08-22, Capsule classification
+
+[REFUTED] The proposed tranche above classified `Capsule` as a direct leaf over
+existing scalar and S1 value shapes. Fresh caller-side IR showed that
+`Capsule()` constructs the default `RoundedCornerStyle.continuous` value by
+calling the enum value witness table's `DestructiveInjectEnumTag`, then passes
+that value to `Capsule.init(style:)`. There is no zero-argument Capsule
+constructor to bind. Passing a guessed enum tag would assume the layout that B3
+exists to own.
+
+The corrected primary-capability counts are:
+
+| Primary capability | Original | Corrected |
+| --- | ---: | ---: |
+| New direct leaf over existing scalar and S1 value shapes | 9 | 8 |
+| Typed value vocabulary plus a consuming leaf | 259 | 260 |
+
+All other groups are unchanged, and the corrected groups still sum to 452.
+The checked-in JSON remains the original dated artifact; this append-only
+correction, rather than an in-place rewrite, records its refutation.
+
+The strict `6 served / 446 unserved` relation above is a floor under its stated
+identity rule. It must not be converted into or published as a percentage.
