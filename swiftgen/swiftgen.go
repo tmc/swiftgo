@@ -219,6 +219,12 @@ type Generator struct {
 	measureOnly          bool
 	measureClassDispatch classDispatchSole
 	measureClassReceiver bool
+	// measureReceiverPropertyType lifts only receiverRefusalKind's
+	// Swift.Int result restriction. It is a counterfactual instrument: the
+	// receiver has already failed construction before that function is
+	// called, so this switch can expose the next named blocker but cannot by
+	// itself make a binding.
+	measureReceiverPropertyType bool
 }
 
 type classDispatchSole uint8
@@ -1516,7 +1522,8 @@ func (g *Generator) receiverRefusalKind(d *swiftinterface.Decl, conformanceAdmit
 		if d.IsStatic {
 			return "static receiver property is unsupported"
 		}
-		if len(d.Results) != 1 || strings.TrimSpace(d.Results[0]) != "Swift.Int" {
+		unsupportedType := len(d.Results) != 1 || strings.TrimSpace(d.Results[0]) != "Swift.Int"
+		if unsupportedType && !g.measureReceiverPropertyType {
 			return "unsupported property type"
 		}
 		for _, a := range d.Accessors {
@@ -1528,6 +1535,9 @@ func (g *Generator) receiverRefusalKind(d *swiftinterface.Decl, conformanceAdmit
 				// the #62 note in the T3 record.
 				return verdictReason(d)
 			}
+		}
+		if unsupportedType {
+			return "property accessor is unresolved or unsupported"
 		}
 		if nonFinalClassThunkMember(d) && !d.ParentHasClassInheritance && (!g.measureOnly || g.measureClassDispatch == classDispatchProperty) {
 			return ""
