@@ -1016,18 +1016,18 @@
       "index": 74,
       "identity": "CryptoKit.ext:Digest.makeIterator-\u003eSwift.Array\u003cSwift.UInt8\u003e.Iterator",
       "name": "makeIterator",
-      "reason": "unsupported-shape: member of extension CryptoKit.Digest; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension CryptoKit.Digest; extension target is a protocol; witness and conforming-self dispatch are unmeasured",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.Digest; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension CryptoKit.Digest; extension target is a protocol; witness and conforming-self dispatch are unmeasured"
       ]
     },
     {
       "index": 75,
       "identity": "CryptoKit.ext:Digest.==:lhs=Self#false:rhs=Self#false-\u003eSwift.Bool",
       "name": "==",
-      "reason": "unsupported-shape: member of extension CryptoKit.Digest; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension CryptoKit.Digest; extension target is a protocol; witness and conforming-self dispatch are unmeasured",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.Digest; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension CryptoKit.Digest; extension target is a protocol; witness and conforming-self dispatch are unmeasured"
       ]
     },
     {
@@ -1811,9 +1811,9 @@
       "index": 189,
       "identity": "CryptoKit.ext:MessageAuthenticationCode.==:lhs=Self#false:rhs=Self#false-\u003eSwift.Bool",
       "name": "==",
-      "reason": "unsupported-shape: member of extension CryptoKit.MessageAuthenticationCode; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension CryptoKit.MessageAuthenticationCode; extension target is a protocol; witness and conforming-self dispatch are unmeasured",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.MessageAuthenticationCode; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension CryptoKit.MessageAuthenticationCode; extension target is a protocol; witness and conforming-self dispatch are unmeasured"
       ]
     },
     {
@@ -1829,9 +1829,9 @@
       "index": 191,
       "identity": "CryptoKit.ext:MessageAuthenticationCode.makeIterator-\u003eSwift.Array\u003cSwift.UInt8\u003e.Iterator",
       "name": "makeIterator",
-      "reason": "unsupported-shape: member of extension CryptoKit.MessageAuthenticationCode; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension CryptoKit.MessageAuthenticationCode; extension target is a protocol; witness and conforming-self dispatch are unmeasured",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.MessageAuthenticationCode; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension CryptoKit.MessageAuthenticationCode; extension target is a protocol; witness and conforming-self dispatch are unmeasured"
       ]
     },
     {

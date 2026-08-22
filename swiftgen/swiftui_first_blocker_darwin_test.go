@@ -49,7 +49,9 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		"generic receiver parent":               248,
 		"receiver initializer selection":        195,
 		"static member metatype":                187,
-		"extension target missing or ambiguous": 131,
+		"extension target is protocol":          122,
+		"extension target is generic":           8,
+		"extension target missing or ambiguous": 1,
 		"receiver method selection":             116,
 		"frozen receiver":                       94,
 		"receiver property accessor selection":  81,
@@ -223,6 +225,10 @@ func swiftUIFirstBlockerFamily(reason string) (string, bool) {
 		return "extension target in foreign module", true
 	case strings.HasPrefix(reason, "unsupported-shape: member of extension ") && strings.HasSuffix(reason, "; extension target is missing or ambiguous"):
 		return "extension target missing or ambiguous", true
+	case strings.HasPrefix(reason, "unsupported-shape: member of extension ") && strings.HasSuffix(reason, "; extension target is a protocol; witness and conforming-self dispatch are unmeasured"):
+		return "extension target is protocol", true
+	case strings.HasPrefix(reason, "unsupported-shape: member of extension ") && strings.HasSuffix(reason, "; extension target is generic"):
+		return "extension target is generic", true
 	case strings.HasPrefix(reason, "unsupported-shape: member of extension ") && strings.HasSuffix(reason, "; extension has conformance"):
 		return "extension with conformance", true
 	case strings.HasPrefix(reason, "unsupported-shape: member of extension ") && strings.HasSuffix(reason, "; extension has where clause"):

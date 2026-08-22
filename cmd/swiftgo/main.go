@@ -104,7 +104,7 @@ func classify(path, module string, imported []string) (*swiftinterface.File, err
 			if err != nil {
 				return nil, fmt.Errorf("parse %s: %w", ifacePath, err)
 			}
-			for k, v := range swiftinterface.Nominals(other.Decls, name) {
+			for k, v := range swiftinterface.NominalsWithProtocols(other.Decls, other.Protocols, name) {
 				nominals[k] = v
 			}
 		}

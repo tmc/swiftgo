@@ -90,6 +90,11 @@ public struct G<T> {
     get
   }
 }
+extension M::G {
+  public static var onAGenericExtension: Swift.Int {
+    get
+  }
+}
 `
 	decls := parseOne(t, "M", src)
 	for _, tt := range []struct {
@@ -127,8 +132,9 @@ public struct G<T> {
 		// The control that keeps the enum admission from reading as
 		// "any nominal now". A protocol extension's static is still
 		// refused, and for its own reason.
-		{"onAProtocolExtension", VerdictUnsupportedShape, "extension target is missing or ambiguous"},
+		{"onAProtocolExtension", VerdictUnsupportedShape, "extension target is a protocol"},
 		{"onAGeneric", VerdictMetatypeSelf, "a generic type's metadata is a hidden argument"},
+		{"onAGenericExtension", VerdictUnsupportedShape, "extension target is generic"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			d := findDecl(t, decls, tt.name)
@@ -196,6 +202,7 @@ func TestF0ImportedExtensionResolution(t *testing.T) {
 public class Open {}
 public final class Sealed {}
 public enum Flavour {}
+public protocol Shape {}
 public struct Generic<T> {}
 struct Hidden {}
 `
@@ -219,6 +226,11 @@ extension Other::Flavour {
     get
   }
 }
+extension Other::Shape {
+  public static var onAProtocol: Swift.Int {
+    get
+  }
+}
 extension Other::Generic {
   public static var onAGeneric: Swift.Int {
     get
@@ -239,7 +251,7 @@ extension Absent::Nothing {
 	if err != nil {
 		t.Fatal(err)
 	}
-	nominals := Nominals(of.Decls, "Other")
+	nominals := NominalsWithProtocols(of.Decls, of.Protocols, "Other")
 	if n, ok := nominals["Other.Model"]; !ok || n.Kind != KindStruct || !n.Public {
 		t.Fatalf("Nominals read Other.Model as %+v", n)
 	}
@@ -266,6 +278,7 @@ extension Absent::Nothing {
 		{name: "onASealedClass", resolved: true, kind: KindClass},
 		{name: "onAnOpenClass", why: "extension target is not a final class"},
 		{name: "onAnEnum", why: "only a struct's and a final class's extension context is measured"},
+		{name: "onAProtocol", why: "extension target is a protocol"},
 		{name: "onAGeneric", why: "extension target is generic"},
 		{name: "onAHiddenType", why: "extension target is not public"},
 		{name: "onAnUnreadModule", why: "whose own module's interface was not read"},

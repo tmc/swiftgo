@@ -4371,13 +4371,13 @@ func (v *SymmetricKeySize) Close() error {
 //	==: generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
 //	==: receiver parent is not a resilient struct
 //	==: unsupported-shape: member of extension CryptoKit.CryptoKitError; extension has conformance
-//	==: unsupported-shape: member of extension CryptoKit.Digest; extension target is missing or ambiguous
+//	==: unsupported-shape: member of extension CryptoKit.Digest; extension target is a protocol; witness and conforming-self dispatch are unmeasured
 //	==: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
 //	==: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
 //	==: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
 //	==: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
 //	==: unsupported-shape: member of extension CryptoKit.KEM; nested extension
-//	==: unsupported-shape: member of extension CryptoKit.MessageAuthenticationCode; extension target is missing or ambiguous
+//	==: unsupported-shape: member of extension CryptoKit.MessageAuthenticationCode; extension target is a protocol; witness and conforming-self dispatch are unmeasured
 //	==: unsupported-shape: member of extension CryptoKit.SharedSecret; extension has conformance
 //	==: unsupported-shape: member of extension CryptoKit.SymmetricKey; extension has conformance
 //	AEAD: receiver parent is not a resilient struct
@@ -4644,8 +4644,8 @@ func (v *SymmetricKeySize) Close() error {
 //	kem: unsupported property type
 //	makeIterator: unmeasured: Array parameter result
 //	makeIterator: unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension
-//	makeIterator: unsupported-shape: member of extension CryptoKit.Digest; extension target is missing or ambiguous
-//	makeIterator: unsupported-shape: member of extension CryptoKit.MessageAuthenticationCode; extension target is missing or ambiguous
+//	makeIterator: unsupported-shape: member of extension CryptoKit.Digest; extension target is a protocol; witness and conforming-self dispatch are unmeasured
+//	makeIterator: unsupported-shape: member of extension CryptoKit.MessageAuthenticationCode; extension target is a protocol; witness and conforming-self dispatch are unmeasured
 //	nonce: not a function; only functions are bound
 //	nonce: unsupported property type
 //	open: generic-runtime: conformance requirement AuthenticatedData : Foundation.DataProtocol; no witness table is acquired

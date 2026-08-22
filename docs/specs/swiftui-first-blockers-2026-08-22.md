@@ -179,3 +179,83 @@ merely motivating it: lifting rank 2's 567-row label changes refusal names but
 produces `0 gained / 0 lost / 0 changed`, because `propertyBinding` had already
 made the admission decision. Its measured upstream decomposition is recorded
 in `receiver-property-type-sole-2026-08-22.md`.
+
+## Correction — 2026-08-22, protocol and generic provenance labels
+
+[CORRECTED] This is a **labeling correction with zero acceptance effect**.
+Accepted remains exactly 343, refused remains exactly 5,152, and the denominator
+remains 5,495. A shrinking refusal family below is not binding progress.
+
+The old 131-row `extension target missing or ambiguous` family combined three
+different facts. Reading protocol declarations and normalizing generic nominal
+base names reclassifies it as:
+
+```
+122  extension target is protocol
+  8  extension target is generic
+  1  extension target missing or ambiguous
+131  total
+```
+
+For imported protocol targets, the previous reason said the owning module's
+interface was not read. That was false when the interface had been supplied:
+the parser had read it but `Nominals` deliberately emitted records only for
+structs, classes, and enums. Protocol presence and visibility are now retained
+as provenance, while admission remains closed because witness and conforming-
+self dispatch are unmeasured. Generic local targets likewise now report their
+declared genericity instead of presenting as absent.
+
+The corrected ranking has 45 source-tied families and still conserves exactly:
+
+| Rank | First-blocker family | Rows |
+| ---: | --- | ---: |
+| 1 | top-level kind is not a function | 1,449 |
+| 2 | receiver property type lowering | 567 |
+| 3 | extension target in foreign module | 468 |
+| 4 | generic runtime witness table | 394 |
+| 5 | emit-into-client linkage | 343 |
+| 6 | actor isolation | 276 |
+| 7 | generic receiver parent | 248 |
+| 8 | receiver initializer selection | 195 |
+| 9 | static member metatype | 187 |
+| 10 | extension target is protocol | 122 |
+| 11 | receiver method selection | 116 |
+| 12 | frozen receiver | 94 |
+| 13 | receiver property accessor selection | 81 |
+| 14 | nested receiver value chain | 68 |
+| 15 | static receiver property | 64 |
+| 16 | macOS unavailable | 63 |
+| 17 | receiver parent kind | 60 |
+| 18 | inlinable symbol resolution | 54 |
+| 19 | inout parameter storage | 50 |
+| 20 | generic parameter metadata | 42 |
+| 21 | extension with conformance | 41 |
+| 22 | mutating self storage | 24 |
+| 23 | protocol witness dispatch | 23 |
+| 24 | extension with where clause | 21 |
+| 25 | deinitializer | 14 |
+| 26 | nested extension | 11 |
+| 27 | unsupported scalar or vector type | 10 |
+| 28 | extension receiver wrapper | 9 |
+| 29 | subscript receiver | 9 |
+| 30 | extension target is generic | 8 |
+| 31 | unmeasured standard type lowering | 8 |
+| 32 | async call convention | 5 |
+| 33 | throwing non-function | 5 |
+| 34 | Swift callback | 3 |
+| 35 | extension initializer mangling | 3 |
+| 36 | non-final class metatype dispatch | 3 |
+| 37 | receiver inheritance | 3 |
+| 38 | throwing receiver | 3 |
+| 39 | generic runtime layout constraint | 2 |
+| 40 | extension target missing or ambiguous | 1 |
+| 41 | generic runtime substitution map | 1 |
+| 42 | parameter type lowering | 1 |
+| 43 | receiver inout storage | 1 |
+| 44 | result type lowering | 1 |
+| 45 | unnamed declaration | 1 |
+|  | **Total refused** | **5,152** |
+
+The original ranking and its 43-family vocabulary remain above as the dated
+pre-correction result. The executable census freezes this corrected map; its
+movement control still proves a reason can move without changing accounting.

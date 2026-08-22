@@ -546,6 +546,8 @@ func accessorNames(line string) []string {
 type Protocol struct {
 	// Name is the protocol's own name, unqualified.
 	Name string
+	// Public reports whether the declaration carries public visibility.
+	Public bool
 	// Inherited is the inheritance clause, entry by entry and verbatim:
 	// the protocols this one refines, and AnyObject when it is written.
 	Inherited []string
@@ -1319,7 +1321,7 @@ func parse(r io.Reader, module string, knownDecls []Decl) (*File, error) {
 		// it, and a caller reads the grammar off the result either way.
 		gram = SelectGrammar(header.CompilerVersion)
 	}
-	ResolveExtensionProvenance(decls, module)
+	resolveExtensionProvenance(decls, protocols, module)
 	resolveSuperclassRequirements(decls, module)
 	for i := range protocols {
 		protocols[i].RequirementOrderWhy = requirementOrderWhy(&protocols[i])
@@ -1375,7 +1377,7 @@ func protocolHeader(line string) (Protocol, bool) {
 		}
 	}
 	rest := strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(line[at+len("protocol "):]), "{"))
-	p := Protocol{Name: headerName(rest)}
+	p := Protocol{Name: headerName(rest), Public: keywordIndex(line[:at], "public ") >= 0}
 	if p.Name == "" {
 		return Protocol{}, false
 	}
@@ -1456,15 +1458,26 @@ func ParseModuleFile(path, module string) (*File, error) {
 // FOREIGN extension does write an extension-context component and the letter
 // inside that component was not measured.
 func ResolveExtensionProvenance(decls []Decl, module string) {
+	resolveExtensionProvenance(decls, nil, module)
+}
+
+func resolveExtensionProvenance(decls []Decl, protocols []Protocol, module string) {
 	type nominal struct {
-		kind          DeclKind
-		public, final bool
+		kind                   DeclKind
+		public, final, generic bool
 	}
 	n := make(map[string][]nominal)
 	for _, d := range decls {
-		if d.Scope == ScopeTopLevel && (d.Kind == KindClass || d.Kind == KindStruct || d.Kind == KindEnum) {
-			n[d.Name] = append(n[d.Name], nominal{d.Kind, d.IsPublic, d.IsFinal})
+		if d.Scope == ScopeTopLevel && (d.Kind == KindClass || d.Kind == KindStruct || d.Kind == KindEnum || d.Kind == KindProtocol) {
+			name := d.Name
+			if i := strings.Index(name, "<"); i >= 0 {
+				name = name[:i]
+			}
+			n[name] = append(n[name], nominal{d.Kind, d.IsPublic, d.IsFinal, len(d.GenericParams) > 0})
 		}
+	}
+	for _, p := range protocols {
+		n[p.Name] = append(n[p.Name], nominal{kind: KindProtocol, public: p.Public})
 	}
 	for i := range decls {
 		d := &decls[i]
@@ -1505,6 +1518,14 @@ func ResolveExtensionProvenance(decls []Decl, module string) {
 			d.ExtensionResolutionWhy = "extension target is not public"
 			continue
 		}
+		if matches[0].generic {
+			d.ExtensionResolutionWhy = "extension target is generic"
+			continue
+		}
+		if matches[0].kind == KindProtocol {
+			d.ExtensionResolutionWhy = "extension target is a protocol; witness and conforming-self dispatch are unmeasured"
+			continue
+		}
 		if matches[0].kind == KindClass && !matches[0].final {
 			d.ExtensionResolutionWhy = "extension target is not a final class"
 			continue
@@ -1536,6 +1557,13 @@ type ImportedNominal struct {
 // It is the input [ResolveImportedExtensions] takes for the modules an
 // interface extends but does not declare.
 func Nominals(decls []Decl, module string) map[string]ImportedNominal {
+	return NominalsWithProtocols(decls, nil, module)
+}
+
+// NominalsWithProtocols is Nominals plus protocol declarations. Protocols
+// carry no callable declaration of their own, but their presence and kind are
+// provenance facts an extension refusal must report accurately.
+func NominalsWithProtocols(decls []Decl, protocols []Protocol, module string) map[string]ImportedNominal {
 	out := make(map[string]ImportedNominal)
 	for i := range decls {
 		d := &decls[i]
@@ -1543,7 +1571,7 @@ func Nominals(decls []Decl, module string) map[string]ImportedNominal {
 			continue
 		}
 		switch d.Kind {
-		case KindStruct, KindClass, KindEnum:
+		case KindStruct, KindClass, KindEnum, KindProtocol:
 		default:
 			continue
 		}
@@ -1571,6 +1599,14 @@ func Nominals(decls []Decl, module string) map[string]ImportedNominal {
 			Final:   d.IsFinal,
 			Generic: len(d.GenericParams) > 0,
 		}
+	}
+	for _, p := range protocols {
+		key := module + "." + p.Name
+		if _, dup := out[key]; dup {
+			out[key] = ImportedNominal{}
+			continue
+		}
+		out[key] = ImportedNominal{Kind: KindProtocol, Public: p.Public}
 	}
 	return out
 }

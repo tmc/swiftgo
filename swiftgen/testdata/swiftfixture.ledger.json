@@ -1143,7 +1143,7 @@
       "index": 209,
       "identity": "swiftfixture.ext:SwiftwitnessyShapes.chained:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "unsupported-shape: member of extension swiftfixture.SwiftwitnessyShapes; extension target is missing or ambiguous"
+      "reason": "unsupported-shape: member of extension swiftfixture.SwiftwitnessyShapes; extension target is a protocol; witness and conforming-self dispatch are unmeasured"
     },
     {
       "index": 210,
@@ -3212,7 +3212,7 @@
       "index": 585,
       "identity": "swiftfixture.ext:D1xInputs.chained:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "unsupported-shape: member of extension swiftfixture.D1xInputs; extension target is missing or ambiguous"
+      "reason": "unsupported-shape: member of extension swiftfixture.D1xInputs; extension target is a protocol; witness and conforming-self dispatch are unmeasured"
     },
     {
       "index": 586,
@@ -3854,11 +3854,11 @@
     "unmeasured: variadic of Swift.UInt8, which Swift passes as an Array: Array of Swift.UInt8 parameter; the measured elements are Int, Int64, Double and Float": 1,
     "unsupported property type": 20,
     "unsupported-shape: member of extension Foundation.UUID; extension target is foreign module": 2,
-    "unsupported-shape: member of extension swiftfixture.D1xInputs; extension target is missing or ambiguous": 1,
+    "unsupported-shape: member of extension swiftfixture.D1xInputs; extension target is a protocol; witness and conforming-self dispatch are unmeasured": 1,
     "unsupported-shape: member of extension swiftfixture.D1xThunkBase; extension target is not a final class": 4,
     "unsupported-shape: member of extension swiftfixture.SwiftwitnessxImpl; extension has conformance": 2,
     "unsupported-shape: member of extension swiftfixture.SwiftwitnessyBox; extension has conformance": 1,
-    "unsupported-shape: member of extension swiftfixture.SwiftwitnessyShapes; extension target is missing or ambiguous": 1,
+    "unsupported-shape: member of extension swiftfixture.SwiftwitnessyShapes; extension target is a protocol; witness and conforming-self dispatch are unmeasured": 1,
     "unsupported-shape: member of extension swiftfixture.T1cxBox; extension has conformance": 3,
     "unsupported-shape: member of extension swiftfixture.T1cxElem; extension has conformance": 1,
     "unsupported-type: vector argument Swift.SIMD4\u003cSwift.Double\u003e has no measured register lowering; only SIMD4\u003cFloat\u003e is measured": 1

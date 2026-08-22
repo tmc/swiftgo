@@ -1520,12 +1520,12 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// is one. chainedOnImpl reaches a different reason entirely:
 		// its extension resolves, so the classifier gets as far as the
 		// static receiver it actually has.
-		"unsupported-shape: member of extension swiftfixture.SwiftwitnessxImpl; extension has conformance":                  2,
-		"unsupported-shape: member of extension swiftfixture.SwiftwitnessyBox; extension has conformance":                   1,
-		"metatype-self: static method; self is type metadata, which is not obtained":                                        14,
-		"unsupported-shape: member of extension swiftfixture.SwiftwitnessyShapes; extension target is missing or ambiguous": 1,
-		"unsupported-shape: member of extension swiftfixture.T1cxBox; extension has conformance":                            3,
-		"unsupported-shape: member of extension swiftfixture.T1cxElem; extension has conformance":                           1,
+		"unsupported-shape: member of extension swiftfixture.SwiftwitnessxImpl; extension has conformance":                                                             2,
+		"unsupported-shape: member of extension swiftfixture.SwiftwitnessyBox; extension has conformance":                                                              1,
+		"metatype-self: static method; self is type metadata, which is not obtained":                                                                                   14,
+		"unsupported-shape: member of extension swiftfixture.SwiftwitnessyShapes; extension target is a protocol; witness and conforming-self dispatch are unmeasured": 1,
+		"unsupported-shape: member of extension swiftfixture.T1cxBox; extension has conformance":                                                                       3,
+		"unsupported-shape: member of extension swiftfixture.T1cxElem; extension has conformance":                                                                      1,
 		// The two Foundation.UUID extension members. Their provenance is
 		// read and refused for the module it names, not for a spelling
 		// the parser could not split.
