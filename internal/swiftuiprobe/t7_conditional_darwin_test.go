@@ -187,10 +187,14 @@ func t7ConditionalAnyView(t testT, rt *swiftruntime.Runtime, conditional swiftru
 	return eraseT1Stack(t, rt, stack, stackType, stackWitness)
 }
 
+// Same budget and the same reasoning as TestT1TupleViewMutation: 10s against a
+// measured 0.74-1.23s over 20 idle runs and 1.12-1.20s over 20 loaded runs,
+// 8.3x the slowest loaded run. This child had not yet been seen to overrun its
+// 2s, but it carried the same margin as the one that did.
 func TestT7ConditionalContentMutation(t *testing.T) {
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT7ConditionalContent$", "-test.timeout=2s", "-test.v")
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT7ConditionalContent$", "-test.timeout=10s", "-test.v")
 	cmd.Env = append(os.Environ(), "SWIFTUI_T7_WRONG_BRANCH=1")
 	out, err := cmd.CombinedOutput()
 	if err == nil {

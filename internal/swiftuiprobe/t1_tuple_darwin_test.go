@@ -231,10 +231,17 @@ func eraseT1Stack(t testT, rt *swiftruntime.Runtime, stack *swiftruntime.Managed
 	return any
 }
 
+// The child's own budget is 10s against a measured runtime of 0.91-1.25s over
+// 30 idle runs and 1.26-1.63s over 20 runs with every core busy: 6.1x the
+// slowest loaded run. It was 2s, which is 1.2x that, and the child overran it
+// in 1 of 4 full-suite runs. A timeout is rejected below as a wrong-reason
+// failure, so a tight budget converts a loaded host into a red suite that says
+// nothing. The outer context stays well above the inner budget so the child
+// times out with a Go trace rather than being killed.
 func TestT1TupleViewMutation(t *testing.T) {
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT1TupleView$", "-test.timeout=2s")
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT1TupleView$", "-test.timeout=10s")
 	cmd.Env = append(os.Environ(), "SWIFTUI_T1_SWAP_CHILDREN=1")
 	out, err := cmd.CombinedOutput()
 	if err == nil {
