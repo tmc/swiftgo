@@ -1,0 +1,92 @@
+=== RUN   TestExtensionProvenanceSpike
+    extension_provenance_spike_darwin_test.go:38: families=map[extension target in foreign module:468 extension target missing or ambiguous:131] distinct-targets=57
+    extension_provenance_spike_darwin_test.go:40: 1 AppKit.NSAnimationContext
+    extension_provenance_spike_darwin_test.go:40: 2 Foundation.AttributedString
+    extension_provenance_spike_darwin_test.go:40: 3 Swift.Never
+    extension_provenance_spike_darwin_test.go:40: 7 Swift.Optional
+    extension_provenance_spike_darwin_test.go:40: 2 SwiftUI.AccessibilityRotorContent
+    extension_provenance_spike_darwin_test.go:40: 2 SwiftUI.AnimatableModifier
+    extension_provenance_spike_darwin_test.go:40: 3 SwiftUI.BackgroundTask
+    extension_provenance_spike_darwin_test.go:40: 1 SwiftUI.Commands
+    extension_provenance_spike_darwin_test.go:40: 7 SwiftUI.CompositorContent
+    extension_provenance_spike_darwin_test.go:40: 6 SwiftUI.CustomizableToolbarContent
+    extension_provenance_spike_darwin_test.go:40: 1 SwiftUI.DynamicTableRowContent
+    extension_provenance_spike_darwin_test.go:40: 1 SwiftUI.FileDocument
+    extension_provenance_spike_darwin_test.go:40: 3 SwiftUI.MatchedTransitionSourceConfiguration
+    extension_provenance_spike_darwin_test.go:40: 2 SwiftUI.NSViewControllerRepresentable
+    extension_provenance_spike_darwin_test.go:40: 2 SwiftUI.NSViewRepresentable
+    extension_provenance_spike_darwin_test.go:40: 1 SwiftUI.NavigationLink
+    extension_provenance_spike_darwin_test.go:40: 1 SwiftUI.NavigationViewStyle
+    extension_provenance_spike_darwin_test.go:40: 2 SwiftUI.PresentationSizing
+    extension_provenance_spike_darwin_test.go:40: 1 SwiftUI.ReferenceFileDocument
+    extension_provenance_spike_darwin_test.go:40: 32 SwiftUI.Scene
+    extension_provenance_spike_darwin_test.go:40: 3 SwiftUI.ScrollTargetBehavior
+    extension_provenance_spike_darwin_test.go:40: 1 SwiftUI.ScrollView
+    extension_provenance_spike_darwin_test.go:40: 1 SwiftUI.Section
+    extension_provenance_spike_darwin_test.go:40: 19 SwiftUI.TabContent
+    extension_provenance_spike_darwin_test.go:40: 2 SwiftUI.TableColumn
+    extension_provenance_spike_darwin_test.go:40: 1 SwiftUI.TableColumnContent
+    extension_provenance_spike_darwin_test.go:40: 3 SwiftUI.TableRowContent
+    extension_provenance_spike_darwin_test.go:40: 5 SwiftUI.ToolbarContent
+    extension_provenance_spike_darwin_test.go:40: 1 SwiftUI.WidgetConfiguration
+    extension_provenance_spike_darwin_test.go:40: 2 SwiftUI._AnimatableView
+    extension_provenance_spike_darwin_test.go:40: 1 SwiftUI._SceneModifier
+    extension_provenance_spike_darwin_test.go:40: 1 SwiftUI._ScrollView.Main
+    extension_provenance_spike_darwin_test.go:40: 4 SwiftUI._ScrollViewGestureProvider
+    extension_provenance_spike_darwin_test.go:40: 2 SwiftUI._ScrollableContentProvider
+    extension_provenance_spike_darwin_test.go:40: 1 SwiftUI._ScrollableLayout
+    extension_provenance_spike_darwin_test.go:40: 2 SwiftUI._TableRowContentModifier
+    extension_provenance_spike_darwin_test.go:40: 15 SwiftUI._ViewTest
+    extension_provenance_spike_darwin_test.go:40: 4 SwiftUICore.Animation
+    extension_provenance_spike_darwin_test.go:40: 1 SwiftUICore.Color
+    extension_provenance_spike_darwin_test.go:40: 11 SwiftUICore.CustomHoverEffect
+    extension_provenance_spike_darwin_test.go:40: 2 SwiftUICore.DynamicViewContent
+    extension_provenance_spike_darwin_test.go:40: 1 SwiftUICore.EmptyModifier
+    extension_provenance_spike_darwin_test.go:40: 4 SwiftUICore.ForEach
+    extension_provenance_spike_darwin_test.go:40: 9 SwiftUICore.Group
+    extension_provenance_spike_darwin_test.go:40: 2 SwiftUICore.HoverEffectContent
+    extension_provenance_spike_darwin_test.go:40: 1 SwiftUICore.Image
+    extension_provenance_spike_darwin_test.go:40: 71 SwiftUICore.ModifiedContent
+    extension_provenance_spike_darwin_test.go:40: 1 SwiftUICore.Shape
+    extension_provenance_spike_darwin_test.go:40: 8 SwiftUICore.Text
+    extension_provenance_spike_darwin_test.go:40: 323 SwiftUICore.View
+    extension_provenance_spike_darwin_test.go:40: 1 SwiftUICore._AppearanceActionModifier
+    extension_provenance_spike_darwin_test.go:40: 3 SwiftUICore._BenchmarkHost
+    extension_provenance_spike_darwin_test.go:40: 7 SwiftUICore._ConditionalContent
+    extension_provenance_spike_darwin_test.go:40: 1 SwiftUICore._PreferenceTransformModifier
+    extension_provenance_spike_darwin_test.go:40: 1 SwiftUICore._PreferenceWritingModifier
+    extension_provenance_spike_darwin_test.go:40: 3 SwiftUICore._TestApp
+    extension_provenance_spike_darwin_test.go:40: 1 SwiftUICore._ValueActionModifier
+    extension_provenance_spike_darwin_test.go:104: import-resolved gained/lost/changed=0/0/0 accepted/refused=343/5152
+    extension_provenance_spike_darwin_test.go:129: foreign before/after=468/0 resolved=17 missing before/after=131/131
+    extension_provenance_spike_darwin_test.go:136: foreign next 8 member of extension Text; no receiver wrapper is built for that type
+    extension_provenance_spike_darwin_test.go:136: foreign next 1 member of extension _TestApp; no receiver wrapper is built for that type
+    extension_provenance_spike_darwin_test.go:136: foreign next 2 mutating-self: mutating method; self is inout and its storage is unmeasured
+    extension_provenance_spike_darwin_test.go:136: foreign next 1 result type "Foundation.TimeInterval": type "Foundation.TimeInterval" has no measured Go lowering
+    extension_provenance_spike_darwin_test.go:136: foreign next 3 result type "SwiftUICore.Animation": type "SwiftUICore.Animation" has no measured Go lowering
+    extension_provenance_spike_darwin_test.go:136: foreign next 2 unmeasured: Array parameter
+    extension_provenance_spike_darwin_test.go:136: foreign next 1 unsupported-shape: member of extension AppKit.NSAnimationContext; extension target AppKit.NSAnimationContext is a foreign type whose own module's interface was not read
+    extension_provenance_spike_darwin_test.go:136: foreign next 3 unsupported-shape: member of extension Swift.Never; extension has conformance
+    extension_provenance_spike_darwin_test.go:136: foreign next 7 unsupported-shape: member of extension Swift.Optional; extension has conformance
+    extension_provenance_spike_darwin_test.go:136: foreign next 1 unsupported-shape: member of extension SwiftUICore.Color; extension has conformance
+    extension_provenance_spike_darwin_test.go:136: foreign next 5 unsupported-shape: member of extension SwiftUICore.CustomHoverEffect; extension has where clause
+    extension_provenance_spike_darwin_test.go:136: foreign next 6 unsupported-shape: member of extension SwiftUICore.CustomHoverEffect; extension target SwiftUICore.CustomHoverEffect is a foreign type whose own module's interface was not read
+    extension_provenance_spike_darwin_test.go:136: foreign next 2 unsupported-shape: member of extension SwiftUICore.DynamicViewContent; extension target SwiftUICore.DynamicViewContent is a foreign type whose own module's interface was not read
+    extension_provenance_spike_darwin_test.go:136: foreign next 1 unsupported-shape: member of extension SwiftUICore.EmptyModifier; extension has conformance
+    extension_provenance_spike_darwin_test.go:136: foreign next 4 unsupported-shape: member of extension SwiftUICore.ForEach; extension has conformance
+    extension_provenance_spike_darwin_test.go:136: foreign next 9 unsupported-shape: member of extension SwiftUICore.Group; extension has conformance
+    extension_provenance_spike_darwin_test.go:136: foreign next 2 unsupported-shape: member of extension SwiftUICore.HoverEffectContent; extension target SwiftUICore.HoverEffectContent is a foreign type whose own module's interface was not read
+    extension_provenance_spike_darwin_test.go:136: foreign next 1 unsupported-shape: member of extension SwiftUICore.Image; extension has conformance
+    extension_provenance_spike_darwin_test.go:136: foreign next 5 unsupported-shape: member of extension SwiftUICore.ModifiedContent; extension has conformance
+    extension_provenance_spike_darwin_test.go:136: foreign next 66 unsupported-shape: member of extension SwiftUICore.ModifiedContent; extension has where clause
+    extension_provenance_spike_darwin_test.go:136: foreign next 1 unsupported-shape: member of extension SwiftUICore.Shape; extension has where clause
+    extension_provenance_spike_darwin_test.go:136: foreign next 323 unsupported-shape: member of extension SwiftUICore.View; extension target SwiftUICore.View is a foreign type whose own module's interface was not read
+    extension_provenance_spike_darwin_test.go:136: foreign next 1 unsupported-shape: member of extension SwiftUICore._AppearanceActionModifier; extension has conformance
+    extension_provenance_spike_darwin_test.go:136: foreign next 3 unsupported-shape: member of extension SwiftUICore._BenchmarkHost; extension target SwiftUICore._BenchmarkHost is a foreign type whose own module's interface was not read
+    extension_provenance_spike_darwin_test.go:136: foreign next 7 unsupported-shape: member of extension SwiftUICore._ConditionalContent; extension has conformance
+    extension_provenance_spike_darwin_test.go:136: foreign next 1 unsupported-shape: member of extension SwiftUICore._PreferenceTransformModifier; extension has conformance
+    extension_provenance_spike_darwin_test.go:136: foreign next 1 unsupported-shape: member of extension SwiftUICore._PreferenceWritingModifier; extension has conformance
+    extension_provenance_spike_darwin_test.go:136: foreign next 1 unsupported-shape: member of extension SwiftUICore._ValueActionModifier; extension has conformance
+--- PASS: TestExtensionProvenanceSpike (3.74s)
+PASS
+ok  	github.com/tmc/swiftgo/swiftgen	4.124s
