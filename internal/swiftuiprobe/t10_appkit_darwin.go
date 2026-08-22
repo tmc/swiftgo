@@ -73,24 +73,37 @@ func t10WindowForHost(host uintptr) uintptr {
 	return win
 }
 
+// t10Unimplemented is returned by a press route that has not been built.
+//
+// It is distinct from 0, which means the route ran and found nothing to press,
+// and from the negative codes, which mean the route ran and failed. A test that
+// receives it reports an unbuilt capability rather than a defect: see
+// t10ReportUnimplemented. These routes stay RED, because they are work still
+// owed, but a red set of five reads as five bugs unless it says otherwise.
+const t10Unimplemented = -2
+
 func t10AccessibilityPress(window uintptr) int {
-	return 0
+	return t10Unimplemented
 }
 
 func t10ApplicationAccessibilityPress() int {
-	return 0
+	return t10Unimplemented
 }
 
 func t10CGEventPress(window uintptr) int {
-	return 0
+	return t10Unimplemented
 }
 
+// t16CGEventAccess reports the public accessibility and input-monitoring state
+// as a bitmask, so it has no room for t10Unimplemented. It is a stub too: the
+// zero it returns is not a measurement, and its only caller prints it without
+// asserting on it.
 func t16CGEventAccess() int {
 	return 0
 }
 
 func t16CGEventRunLoop(window uintptr) int {
-	return 0
+	return t10Unimplemented
 }
 
 func t10NSEventPress(window uintptr) int {

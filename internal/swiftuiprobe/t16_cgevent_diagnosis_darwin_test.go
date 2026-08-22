@@ -46,11 +46,17 @@ func TestT16CGEventPostDiagnosis(t *testing.T) {
 			t16NSEventControl(t, window)
 			t10ResetSentinel()
 			if result := t16CGEventRunLoop(window); result != 1 {
+				if result == t10Unimplemented {
+					t10ReportUnimplemented(t, "CGEvent run loop")
+				}
 				t.Fatalf("CGEvent run loop = %d, want 1", result)
 			}
 		} else {
 			t10ResetSentinel()
 			if result := t10CGEventPress(window); result != 1 {
+				if result == t10Unimplemented {
+					t10ReportUnimplemented(t, "CGEvent")
+				}
 				t.Fatalf("CGEvent press = %d, want 1", result)
 			}
 		}

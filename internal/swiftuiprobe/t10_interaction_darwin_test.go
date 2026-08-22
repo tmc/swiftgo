@@ -22,6 +22,17 @@ const (
 	t10HostingViewInit    = "$s7SwiftUI13NSHostingViewC04rootD0ACyxGx_tcfc"
 )
 
+// t10ReportUnimplemented fails with a marker naming an unbuilt route.
+//
+// The failure is deliberate and the test stays red: the capability is still
+// owed. The marker distinguishes it from a defect so that a red count can be
+// read for what it is. Grep the suite for UNIMPLEMENTED to list them.
+func t10ReportUnimplemented(t testT, route string) {
+	t.Helper()
+	t.Fatalf("UNIMPLEMENTED CAPABILITY: the %s press route is a stub in t10_appkit_darwin.go; "+
+		"this is unbuilt work, not a defect", route)
+}
+
 func TestT10ButtonInteraction(t *testing.T) {
 	if os.Getenv("SWIFTUI_T10_INTERACTION_CHILD") != "1" {
 		t.Skip("run by TestT10ButtonInteractionMutation")
@@ -51,6 +62,9 @@ func TestT10ButtonInteraction(t *testing.T) {
 		default:
 			result = t10AccessibilityPress(window)
 			method = "accessibility"
+		}
+		if result == t10Unimplemented {
+			t10ReportUnimplemented(t, method)
 		}
 		if result == 0 {
 			t.Fatalf("Button %s path found no actionable accessibility element", method)
