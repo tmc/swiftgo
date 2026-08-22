@@ -257,6 +257,102 @@ func TestRectangle(t *testing.T) {
 func TestRectangleOracle(t *testing.T)   { s1LeafChild(t, "RECTANGLE", false, "Rectangle") }
 func TestRectangleMutation(t *testing.T) { s1LeafChild(t, "RECTANGLE", true, "Rectangle") }
 
+func TestPathfinderLeaf(t *testing.T) {
+	leaf := os.Getenv("SWIFTUI_S1_PATHFINDER_CHILD")
+	if leaf == "" {
+		t.Skip("run by the pathfinder leaf oracle and mutation tests")
+	}
+	wrong := os.Getenv("SWIFTUI_S1_PATHFINDER_WRONG") == "1"
+	onMain(t, func(t testT) {
+		o := openTextOracle(t)
+		dir := t.TempDir()
+		err := Run(func(a *App) error {
+			var direct *View
+			var bridge uintptr
+			var err error
+			switch leaf {
+			case "Circle":
+				if wrong {
+					direct, err = a.EmptyView()
+				} else {
+					direct, err = a.Circle()
+				}
+				bridge = o.call(t, o.circle)
+			case "Divider":
+				if wrong {
+					direct, err = a.EmptyView()
+				} else {
+					direct, err = a.Divider()
+				}
+				bridge = o.call(t, o.divider)
+			case "EmptyView":
+				if wrong {
+					direct, err = a.Circle()
+				} else {
+					direct, err = a.EmptyView()
+				}
+				bridge = o.call(t, o.empty)
+			default:
+				return fmt.Errorf("unknown pathfinder leaf %q", leaf)
+			}
+			if err != nil {
+				return err
+			}
+			defer o.releaseView(t, bridge)
+			direct, err = direct.Frame(32, 32)
+			if err != nil {
+				return err
+			}
+			directBox := o.call(t, o.box, uintptr(direct.pointer()))
+			defer o.releaseView(t, directBox)
+			bridge = o.framedView(t, bridge, 32, 32)
+			defer o.releaseView(t, bridge)
+			if !bytes.Equal(
+				o.pngSize(t, directBox, filepath.Join(dir, "direct.png"), 64),
+				o.pngSize(t, bridge, filepath.Join(dir, "bridge.png"), 64),
+			) {
+				return fmt.Errorf("direct and bridge %s differ", leaf)
+			}
+			return nil
+		})
+		marker := "swiftgo S1 " + leaf + " pathfinder oracle active"
+		if wrong {
+			marker = "swiftgo S1 " + leaf + " pathfinder wrong-leaf mutation active"
+		}
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "%s: %v\n", marker, err)
+			t.Fatalf("%s child: %v", leaf, err)
+		}
+		fmt.Fprintln(os.Stderr, marker)
+	})
+}
+
+func TestCircleOracle(t *testing.T)    { pathfinderLeafChild(t, "Circle", false) }
+func TestCircleMutation(t *testing.T)  { pathfinderLeafChild(t, "Circle", true) }
+func TestDividerOracle(t *testing.T)   { pathfinderLeafChild(t, "Divider", false) }
+func TestDividerMutation(t *testing.T) { pathfinderLeafChild(t, "Divider", true) }
+func TestEmptyViewOracle(t *testing.T) { pathfinderLeafChild(t, "EmptyView", false) }
+func TestEmptyViewMutation(t *testing.T) {
+	pathfinderLeafChild(t, "EmptyView", true)
+}
+
+func pathfinderLeafChild(t *testing.T, leaf string, wrong bool) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestPathfinderLeaf$", "-test.timeout=25s")
+	cmd.Env = append(os.Environ(), "SWIFTUI_S1_PATHFINDER_CHILD="+leaf)
+	marker := "swiftgo S1 " + leaf + " pathfinder oracle active"
+	if wrong {
+		cmd.Env = append(cmd.Env, "SWIFTUI_S1_PATHFINDER_WRONG=1")
+		marker = "swiftgo S1 " + leaf + " pathfinder wrong-leaf mutation active"
+	}
+	out, err := cmd.CombinedOutput()
+	if (!wrong && err != nil) || (wrong && err == nil) || !bytes.Contains(out, []byte(marker)) || ctx.Err() != nil {
+		t.Fatalf("%s child: %v: %s", leaf, err, out)
+	}
+}
+
 func s1LeafChild(t *testing.T, leaf string, wrong bool, name string) {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)

@@ -2,6 +2,7 @@
   {
     "name": "Text",
     "go": "App.Text(string)",
+    "s1_identities": ["SwiftUI.Text.init(verbatim: Swift.String)", "SwiftUI.Text"],
     "evidence": "E2 string matrix",
     "oracle": "TestTextOracle",
     "mutation": "TestTextMutation"
@@ -44,6 +45,7 @@
   {
     "name": "View.Opacity",
     "go": "View.Opacity(float64)",
+    "s1_identities": ["SwiftUI.View.opacity(Swift.Double)"],
     "evidence": "E4 semantic differential; T19 macOS 10.15 source availability",
     "oracle": "TestOpacityOracle",
     "mutation": "TestOpacityMutation"
@@ -51,6 +53,7 @@
   {
     "name": "View.Offset",
     "go": "View.Offset(x, y float64)",
+    "s1_identities": ["SwiftUI.View.offset(x: CoreGraphics.CGFloat, y: CoreGraphics.CGFloat)"],
     "evidence": "E4 semantic differential; T19 macOS 10.15 source availability",
     "oracle": "TestOffsetOracle",
     "mutation": "TestOffsetMutation"
@@ -58,6 +61,7 @@
   {
     "name": "View.Bold",
     "go": "View.Bold()",
+    "s1_identities": ["SwiftUI.View.bold(Swift.Bool)"],
     "evidence": "E4 semantic differential; T19 macOS 13 source availability",
     "oracle": "TestBoldOracle",
     "mutation": "TestBoldMutation"
@@ -65,6 +69,7 @@
   {
     "name": "View.Italic",
     "go": "View.Italic()",
+    "s1_identities": ["SwiftUI.View.italic(Swift.Bool)"],
     "evidence": "E4 semantic differential; T19 macOS 13 source availability",
     "oracle": "TestItalicOracle",
     "mutation": "TestItalicMutation"
@@ -72,6 +77,7 @@
   {
     "name": "View.Scale",
     "go": "View.Scale(float64)",
+    "s1_identities": ["SwiftUI.View.scaleEffect(_: CoreGraphics.CGFloat, anchor: SwiftUI.UnitPoint)"],
     "evidence": "E4 semantic differential; T19 macOS 10.15 source availability",
     "oracle": "TestScaleOracle",
     "mutation": "TestScaleMutation"
@@ -79,6 +85,7 @@
   {
     "name": "View.Rotate",
     "go": "View.Rotate(float64)",
+    "s1_identities": ["static SwiftUI.Angle.degrees(Swift.Double)", "SwiftUI.View.rotationEffect(_: SwiftUI.Angle, anchor: SwiftUI.UnitPoint)"],
     "evidence": "E4 semantic differential; T19 macOS 10.15 source availability",
     "oracle": "TestRotateOracle",
     "mutation": "TestRotateMutation"
@@ -86,6 +93,7 @@
   {
     "name": "View.Frame",
     "go": "View.Frame(width, height float64)",
+    "s1_identities": ["static SwiftUI.Alignment.center.getter", "SwiftUI.View.frame(width: CoreGraphics.CGFloat?, height: CoreGraphics.CGFloat?, alignment: SwiftUI.Alignment)"],
     "evidence": "E4 semantic differential; T19 macOS 10.15 source availability",
     "oracle": "TestFrameOracle",
     "mutation": "TestFrameMutation"
@@ -93,6 +101,7 @@
   {
     "name": "View.Padding",
     "go": "View.Padding(float64)",
+    "s1_identities": ["SwiftUI.Edge.Set.init(rawValue: Swift.Int8)", "SwiftUI.View.padding(_: SwiftUI.Edge.Set, _: CoreGraphics.CGFloat?)"],
     "evidence": "E4 semantic differential; T19 macOS 10.15 source availability",
     "oracle": "TestPaddingOracle",
     "mutation": "TestPaddingMutation"
@@ -100,6 +109,7 @@
   {
     "name": "View.Shadow",
     "go": "View.Shadow(radius, x, y float64)",
+    "s1_identities": ["SwiftUI.View.shadow(color: SwiftUI.Color, radius: CoreGraphics.CGFloat, x: CoreGraphics.CGFloat, y: CoreGraphics.CGFloat)"],
     "evidence": "E4 semantic differential; T19 macOS 10.15 source availability",
     "oracle": "TestShadowOracle",
     "mutation": "TestShadowMutation"
@@ -107,6 +117,7 @@
   {
     "name": "View.Foreground",
     "go": "View.Foreground(red, green, blue, opacity float64)",
+    "s1_identities": ["SwiftUI.View.foregroundStyle<S where S: SwiftUI.ShapeStyle>(S)"],
     "evidence": "E4 semantic differential; T19 macOS 12 source availability",
     "oracle": "TestForegroundOracle",
     "mutation": "TestForegroundMutation"
@@ -128,6 +139,7 @@
   {
     "name": "Button",
     "go": "App.Button(string, func())",
+    "s1_identities": ["SwiftUI.Button<SwiftUI.Text>.init(_: SwiftUI.LocalizedStringKey, action: () -> Swift.Void)", "SwiftUI.Button<SwiftUI.Text>"],
     "evidence": "T26 two public Buttons, direct Go callback routing, and in-process NSEvent control",
     "oracle": "TestButtonOracle",
     "mutation": "TestButtonMutation"
@@ -142,6 +154,7 @@
   {
     "name": "Toggle",
     "go": "App.Toggle(string, *BoolBinding)",
+    "s1_identities": ["SwiftUI.Toggle<SwiftUI.Text>.init(_: SwiftUI.LocalizedStringKey, isOn: SwiftUI.Binding<Swift.Bool>)", "SwiftUI.Toggle<SwiftUI.Text>"],
     "evidence": "T30 public Toggle press updates BoolBinding and replacement render",
     "oracle": "TestToggleOracle",
     "mutation": "TestToggleMutation"
@@ -156,6 +169,7 @@
   {
     "name": "Spacer",
     "go": "App.Spacer()",
+    "s1_identities": ["SwiftUI.Spacer.init(minLength: CoreGraphics.CGFloat?)", "SwiftUI.Spacer"],
     "evidence": "T38 Spacer.init(minLength: nil) register result; sibling-separation render differential",
     "oracle": "TestSpacerOracle",
     "mutation": "TestSpacerMutation"
@@ -163,13 +177,39 @@
   {
     "name": "Image",
     "go": "App.Image(string)",
+    "s1_identities": ["SwiftUI.Image.init(systemName: Swift.String)", "SwiftUI.Image"],
     "evidence": "S1 generated Image.init(systemName:) plan and bridge-identical SF Symbol snapshot",
     "oracle": "TestImageOracle",
     "mutation": "TestImageMutation"
   },
   {
+    "name": "Circle",
+    "go": "App.Circle()",
+    "s1_identities": ["SwiftUI.Circle"],
+    "evidence": "S1 zero-size lookup-only leaf and bridge-identical framed snapshot",
+    "oracle": "TestCircleOracle",
+    "mutation": "TestCircleMutation"
+  },
+  {
+    "name": "Divider",
+    "go": "App.Divider()",
+    "s1_identities": ["SwiftUI.Divider.init()", "SwiftUI.Divider"],
+    "evidence": "S1 generated Divider.init() plan and bridge-identical framed snapshot",
+    "oracle": "TestDividerOracle",
+    "mutation": "TestDividerMutation"
+  },
+  {
+    "name": "EmptyView",
+    "go": "App.EmptyView()",
+    "s1_identities": ["SwiftUI.EmptyView"],
+    "evidence": "S1 zero-size lookup-only leaf and bridge-identical framed snapshot",
+    "oracle": "TestEmptyViewOracle",
+    "mutation": "TestEmptyViewMutation"
+  },
+  {
     "name": "Rectangle",
     "go": "App.Rectangle()",
+    "s1_identities": ["SwiftUI.Rectangle.init()", "SwiftUI.Rectangle"],
     "evidence": "S1 generated Rectangle.init() plan and bridge-identical framed shape snapshot",
     "oracle": "TestRectangleOracle",
     "mutation": "TestRectangleMutation"

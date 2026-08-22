@@ -36,13 +36,15 @@ func TestGeneratedSupported(t *testing.T) {
 		t.Fatal(err)
 	}
 	var operations []struct {
-		Name     string `json:"name"`
-		Oracle   string `json:"oracle"`
-		Mutation string `json:"mutation"`
+		Name         string   `json:"name"`
+		Oracle       string   `json:"oracle"`
+		Mutation     string   `json:"mutation"`
+		S1Identities []string `json:"s1_identities"`
 	}
 	if err := json.Unmarshal(manifest, &operations); err != nil {
 		t.Fatal(err)
 	}
+	checkS1SupportedConservation(t, operations)
 	testPaths, err := filepath.Glob("*_test.go")
 	if err != nil {
 		t.Fatal(err)
@@ -82,6 +84,97 @@ func TestGeneratedSupported(t *testing.T) {
 	}
 }
 
+func checkS1SupportedConservation(t *testing.T, operations []struct {
+	Name         string   `json:"name"`
+	Oracle       string   `json:"oracle"`
+	Mutation     string   `json:"mutation"`
+	S1Identities []string `json:"s1_identities"`
+}) {
+	t.Helper()
+	all := make(map[string]bool)
+	for _, identity := range s1AcceptedIdentities {
+		all[identity] = true
+	}
+	for _, identity := range s1LookupIdentities {
+		all[identity] = true
+	}
+	used := make(map[string]string)
+	seenOperations := make(map[string]bool)
+	for _, op := range operations {
+		seenOperations[op.Name] = true
+		if len(op.S1Identities) == 0 {
+			if nonS1SupportedExemptions[op.Name] == "" {
+				t.Errorf("Supported operation %q has neither an S1 identity nor an exemption", op.Name)
+			}
+			continue
+		}
+		if reason := nonS1SupportedExemptions[op.Name]; reason != "" {
+			t.Errorf("Supported operation %q has S1 identities and a non-S1 exemption %q", op.Name, reason)
+		}
+		for _, identity := range op.S1Identities {
+			if !all[identity] {
+				t.Errorf("Supported operation %q names absent S1 identity %q", op.Name, identity)
+				continue
+			}
+			if other := used[identity]; other != "" {
+				t.Errorf("S1 identity %q backs both %q and %q", identity, other, op.Name)
+			}
+			used[identity] = op.Name
+		}
+	}
+	for name, reason := range nonS1SupportedExemptions {
+		if reason == "" {
+			t.Errorf("non-S1 Supported exemption %q has no reason", name)
+		}
+		if !seenOperations[name] {
+			t.Errorf("non-S1 Supported exemption %q is stale", name)
+		}
+	}
+	for identity := range all {
+		if used[identity] != "" {
+			continue
+		}
+		if reason := s1IdentityExemptions[identity]; reason == "" {
+			t.Errorf("S1 identity %q has neither a Supported operation nor an exemption", identity)
+		}
+	}
+	for identity, reason := range s1IdentityExemptions {
+		if reason == "" {
+			t.Errorf("S1 identity exemption %q has no reason", identity)
+		}
+		if !all[identity] {
+			t.Errorf("S1 identity exemption %q is stale", identity)
+		}
+		if op := used[identity]; op != "" {
+			t.Errorf("S1 identity %q has both Supported operation %q and an exemption", identity, op)
+		}
+	}
+}
+
+var nonS1SupportedExemptions = map[string]string{
+	"Binding":       "runtime binding primitive, not an S1 generated leaf",
+	"BoolBinding":   "runtime binding primitive, not an S1 generated leaf",
+	"ForEach":       "generic collection composition predates S1",
+	"HStack":        "stack-fold implementation predates S1",
+	"Host":          "AppKit host operation, not a SwiftUI leaf",
+	"Host.Replace":  "AppKit host operation, not a SwiftUI leaf",
+	"Host.Show":     "AppKit host operation, not a SwiftUI leaf",
+	"Host.Snapshot": "AppKit host operation, not a SwiftUI leaf",
+	"VStack":        "stack-fold implementation predates S1",
+}
+
+var s1IdentityExemptions = map[string]string{
+	"SwiftUI.AnyView.init<A where A: SwiftUI.View>(A)": "shared erasure helper",
+	"SwiftUI.AnyView": "shared erasure metadata",
+	"SwiftUI.Color.init(_: SwiftUI.Color.RGBColorSpace, red: Swift.Double, green: Swift.Double, blue: Swift.Double, opacity: Swift.Double)": "shared modifier value construction",
+	"SwiftUI.Color":               "shared modifier value metadata",
+	"SwiftUI.Color.RGBColorSpace": "shared modifier value metadata",
+	"SwiftUI.LocalizedStringKey.init(stringLiteral: Swift.String)": "shared control-label helper",
+	"SwiftUI.ShapeStyle":                     "shared modifier protocol lookup",
+	"SwiftUI.View":                           "shared leaf protocol lookup",
+	"static SwiftUI.UnitPoint.center.getter": "shared modifier default argument",
+}
+
 func TestGeneratedS1CallPlans(t *testing.T) {
 	tmp := t.TempDir()
 	out := filepath.Join(tmp, "s1_callplans.gen.go")
@@ -103,6 +196,11 @@ func TestGeneratedS1CallPlans(t *testing.T) {
 	if len(s1CallPlans) != len(s1AcceptedIdentities) {
 		t.Fatalf("S1 call plans = %d, identities = %d", len(s1CallPlans), len(s1AcceptedIdentities))
 	}
+	// The pathfinder adds Divider.init() to the 23-call S1 baseline. Circle
+	// and EmptyView are size-zero lookup-only leaves, not calls.
+	if got, want := len(s1CallPlans), 24; got != want {
+		t.Fatalf("S1 call plans = %d, want %d", got, want)
+	}
 	seen := make(map[string]bool)
 	for _, spec := range s1CallPlans {
 		if err := spec.Plan.Validate(); err != nil {
@@ -121,7 +219,9 @@ func TestGeneratedS1CallPlans(t *testing.T) {
 			t.Fatalf("accepted S1 identity %q has no call plan", identity)
 		}
 	}
-	if got, want := len(s1LookupIdentities), 11; got != want {
+	// The pathfinder adds three type lookups. Circle and EmptyView are
+	// lookup-only; Divider also has the one new call plan.
+	if got, want := len(s1LookupIdentities), 14; got != want {
 		t.Fatalf("S1 lookup identities = %d, want %d", got, want)
 	}
 	for _, identity := range s1LookupIdentities {

@@ -34,7 +34,10 @@ func TestS1GeneratedPlansResolve(t *testing.T) {
 	for name, mangled := range map[string]string{
 		"AnyView":       s1TypeAnyView,
 		"Button<Text>":  s1TypeButtonText,
+		"Circle":        s1TypeCircle,
 		"Color":         s1TypeColor,
+		"Divider":       s1TypeDivider,
+		"EmptyView":     s1TypeEmptyView,
 		"Image":         s1TypeImage,
 		"RGBColorSpace": s1TypeRGBColorSpace,
 		"Rectangle":     s1TypeRectangle,
@@ -53,6 +56,41 @@ func TestS1GeneratedPlansResolve(t *testing.T) {
 		if _, err := rt.ProtocolBySymbol(symbol); err != nil {
 			t.Errorf("%s: %v", name, err)
 		}
+	}
+}
+
+func TestS1LookupOnlyLeaves(t *testing.T) {
+	rt, err := swiftruntime.Open()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rt.Close()
+	if err := rt.Load(swiftUIPath); err != nil {
+		t.Fatal(err)
+	}
+	view, err := rt.ProtocolBySymbol(s1ProtocolView)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, mangled := range map[string]string{
+		"Circle":    s1TypeCircle,
+		"EmptyView": s1TypeEmptyView,
+	} {
+		t.Run(name, func(t *testing.T) {
+			typ, err := rt.TypeByMangledName(mangled)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := typ.Layout().Size; got != 0 {
+				t.Fatalf("value-witness size = %d, want 0", got)
+			}
+			if _, ok := typ.Conformance(view); !ok {
+				t.Fatal("View conformance is absent")
+			}
+		})
+	}
+	if _, err := rt.TypeByMangledName("7SwiftUI24FabricatedPathfinderLeafV"); err == nil {
+		t.Fatal("fabricated type resolved")
 	}
 }
 

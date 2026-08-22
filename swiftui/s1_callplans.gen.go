@@ -8,6 +8,9 @@ import "github.com/tmc/swiftgo/swiftcall"
 const s1TypeText = "7SwiftUI4TextV"
 const s1TypeAnyView = "7SwiftUI7AnyViewV"
 const s1TypeImage = "7SwiftUI5ImageV"
+const s1TypeCircle = "7SwiftUI6CircleV"
+const s1TypeDivider = "7SwiftUI7DividerV"
+const s1TypeEmptyView = "7SwiftUI9EmptyViewV"
 const s1TypeRectangle = "7SwiftUI9RectangleV"
 const s1TypeSpacer = "7SwiftUI6SpacerV"
 const s1TypeButtonText = "7SwiftUI6ButtonVyAA4TextVG"
@@ -21,6 +24,7 @@ const s1SymbolTextInit = "$s7SwiftUI4TextV8verbatimACSS_tcfC"
 const s1SymbolAnyViewInit = "$s7SwiftUI7AnyViewVyACxcAA0D0RzlufC"
 const s1SymbolImageSystemNameInit = "$s7SwiftUI5ImageV10systemNameACSS_tcfC"
 const s1SymbolRectangleInit = "$s7SwiftUI9RectangleVACycfC"
+const s1SymbolDividerInit = "$s7SwiftUI7DividerVACycfC"
 const s1SymbolSpacerInit = "$s7SwiftUI6SpacerV9minLengthAC12CoreGraphics7CGFloatVSg_tcfC"
 const s1SymbolLocalizedStringKeyInit = "$s7SwiftUI18LocalizedStringKeyV13stringLiteralACSS_tcfC"
 const s1SymbolButtonTextInit = "$s7SwiftUI6ButtonVA2A4TextVRszrlE_6actionACyAEGAA18LocalizedStringKeyV_yyctcfC"
@@ -99,6 +103,15 @@ var s1RectangleInit = s1CallSpec{
 	MinimumMacOS: "10.15",
 	Plan: swiftcall.Plan{
 		Symbol: s1SymbolRectangleInit,
+	},
+}
+
+var s1DividerInit = s1CallSpec{
+	Identity:     "SwiftUI.Divider.init()",
+	MinimumMacOS: "10.15",
+	Plan: swiftcall.Plan{
+		Symbol:         s1SymbolDividerInit,
+		IndirectResult: true,
 	},
 }
 
@@ -433,6 +446,7 @@ var s1CallPlans = []s1CallSpec{
 	s1AnyViewInit,
 	s1ImageSystemNameInit,
 	s1RectangleInit,
+	s1DividerInit,
 	s1SpacerInit,
 	s1LocalizedStringKeyInit,
 	s1ButtonTextInit,
@@ -458,6 +472,7 @@ var s1AcceptedIdentities = []string{
 	"SwiftUI.AnyView.init<A where A: SwiftUI.View>(A)",
 	"SwiftUI.Button<SwiftUI.Text>.init(_: SwiftUI.LocalizedStringKey, action: () -> Swift.Void)",
 	"SwiftUI.Color.init(_: SwiftUI.Color.RGBColorSpace, red: Swift.Double, green: Swift.Double, blue: Swift.Double, opacity: Swift.Double)",
+	"SwiftUI.Divider.init()",
 	"SwiftUI.Edge.Set.init(rawValue: Swift.Int8)",
 	"SwiftUI.Image.init(systemName: Swift.String)",
 	"SwiftUI.LocalizedStringKey.init(stringLiteral: Swift.String)",
@@ -483,8 +498,11 @@ var s1AcceptedIdentities = []string{
 var s1LookupIdentities = []string{
 	"SwiftUI.AnyView",
 	"SwiftUI.Button<SwiftUI.Text>",
+	"SwiftUI.Circle",
 	"SwiftUI.Color",
 	"SwiftUI.Color.RGBColorSpace",
+	"SwiftUI.Divider",
+	"SwiftUI.EmptyView",
 	"SwiftUI.Image",
 	"SwiftUI.Rectangle",
 	"SwiftUI.ShapeStyle",

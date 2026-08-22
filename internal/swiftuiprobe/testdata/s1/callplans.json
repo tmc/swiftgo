@@ -3,6 +3,9 @@
     {"name": "TypeText", "identity": "SwiftUI.Text", "kind": "type", "value": "7SwiftUI4TextV"},
     {"name": "TypeAnyView", "identity": "SwiftUI.AnyView", "kind": "type", "value": "7SwiftUI7AnyViewV"},
     {"name": "TypeImage", "identity": "SwiftUI.Image", "kind": "type", "value": "7SwiftUI5ImageV"},
+    {"name": "TypeCircle", "identity": "SwiftUI.Circle", "kind": "type", "value": "7SwiftUI6CircleV"},
+    {"name": "TypeDivider", "identity": "SwiftUI.Divider", "kind": "type", "value": "7SwiftUI7DividerV"},
+    {"name": "TypeEmptyView", "identity": "SwiftUI.EmptyView", "kind": "type", "value": "7SwiftUI9EmptyViewV"},
     {"name": "TypeRectangle", "identity": "SwiftUI.Rectangle", "kind": "type", "value": "7SwiftUI9RectangleV"},
     {"name": "TypeSpacer", "identity": "SwiftUI.Spacer", "kind": "type", "value": "7SwiftUI6SpacerV"},
     {"name": "TypeButtonText", "identity": "SwiftUI.Button<SwiftUI.Text>", "kind": "type", "value": "7SwiftUI6ButtonVyAA4TextVG"},
@@ -47,6 +50,15 @@
       "minimum_macos": "10.15",
       "symbol": "$s7SwiftUI9RectangleVACycfC",
       "self": "none",
+      "result": {"kind": "none"}
+    },
+    {
+      "name": "DividerInit",
+      "identity": "SwiftUI.Divider.init()",
+      "minimum_macos": "10.15",
+      "symbol": "$s7SwiftUI7DividerVACycfC",
+      "self": "none",
+      "indirect_result": true,
       "result": {"kind": "none"}
     },
     {
