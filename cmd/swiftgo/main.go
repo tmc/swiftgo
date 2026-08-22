@@ -26,8 +26,10 @@
 package main
 
 import (
+	"bytes"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -258,13 +260,26 @@ func verify(args []string) error {
 	return goTest("", "./"+filepath.ToSlash(dir))
 }
 
+// runMarker is the line go test -v prints when it starts the differential
+// test. Its absence from a zero-exit run means -run matched nothing.
+const runMarker = "=== RUN   TestDifferential"
+
 func goTest(dir, pattern string) error {
-	cmd := exec.Command("go", "test", "-run", "TestDifferential", "-v", pattern)
+	// -count=1 because the test cache keys on package inputs, not on the
+	// framework the differential calls: a cached ok proves nothing about
+	// the SDK in front of it today.
+	cmd := exec.Command("go", "test", "-count=1", "-timeout", "60m", "-run", "TestDifferential", "-v", pattern)
 	cmd.Dir = dir
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = os.Stderr
+	var buf bytes.Buffer
+	cmd.Stdout = io.MultiWriter(os.Stdout, &buf)
+	cmd.Stderr = io.MultiWriter(os.Stderr, &buf)
 	if err := cmd.Run(); err != nil {
 		return fmt.Errorf("differential test: %w", err)
+	}
+	// go test exits 0 when -run matches no test at all. A gate that
+	// matched nothing is not a pass.
+	if !strings.Contains(buf.String(), runMarker) {
+		return fmt.Errorf("verify: no TestDifferential ran in %s: go test printed no %q", pattern, runMarker)
 	}
 	return nil
 }
