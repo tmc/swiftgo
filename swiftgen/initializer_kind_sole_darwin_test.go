@@ -21,6 +21,13 @@ type initializerCensusWant struct {
 	blockers                                      map[string]int
 }
 
+// TestInitializerCensus is measured after nested receiver paths are parsed.
+// K7 moved 28 CryptoKit and 8 Foundation initializers out of this population:
+// they no longer collapse into the extension-level not-a-function reason and
+// instead reach their named downstream blocker. SwiftUI moved none. The sole
+// result remains zero in all three modules; the smaller populations are the
+// element-wise consequence of correcting those 36 identities, not values
+// copied from the failing test.
 func TestInitializerCensus(t *testing.T) {
 	sdkOut, err := exec.Command("xcrun", "--show-sdk-path").Output()
 	if err != nil {
@@ -36,9 +43,9 @@ func TestInitializerCensus(t *testing.T) {
 			module: "CryptoKit", framework: "CryptoKit", version: "A",
 			library:  "/System/Library/Frameworks/CryptoKit.framework/CryptoKit",
 			positive: "$s9CryptoKit12SymmetricKeyV8bitCountSivg", chains: cryptokitChains,
-			total: 522, accepted: 59, refused: 463, population: 35,
+			total: 522, accepted: 59, refused: 463, population: 7,
 			blockers: map[string]int{
-				"nested extension":                30,
+				"nested extension":                2,
 				"extension has conformance":       4,
 				"scope unread: unsupported-shape": 1,
 			},
@@ -47,9 +54,9 @@ func TestInitializerCensus(t *testing.T) {
 			module: "Foundation", framework: "Foundation", version: "C",
 			library:  "/System/Library/Frameworks/Foundation.framework/Foundation",
 			positive: "$s10Foundation3URLV15fileURLWithPathACSSh_tcfC",
-			total:    6784, accepted: 235, refused: 6549, population: 456,
+			total:    6784, accepted: 235, refused: 6549, population: 448,
 			blockers: map[string]int{
-				"nested extension":                         163,
+				"nested extension":                         155,
 				"extension has conformance":                107,
 				"extension target is foreign module":       52,
 				"scope unread: emit-into-client":           49,

@@ -3615,34 +3615,14 @@ func (v *SymmetricKeySize) Close() error {
 //	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
+//	(unnamed init): initializer is ambiguous or unsupported
+//	(unnamed init): initializer is ambiguous or unsupported
+//	(unnamed init): initializer is ambiguous or unsupported
+//	(unnamed init): initializer is ambiguous or unsupported
+//	(unnamed init): initializer is ambiguous or unsupported
+//	(unnamed init): initializer is ambiguous or unsupported
+//	(unnamed init): initializer is ambiguous or unsupported
+//	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): not a function; only functions are bound
 //	(unnamed init): not a function; only functions are bound
 //	(unnamed init): not a function; only functions are bound
@@ -3652,6 +3632,26 @@ func (v *SymmetricKeySize) Close() error {
 //	(unnamed init): not a function; only functions are bound
 //	(unnamed init): protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
 //	(unnamed init): protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
+//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
+//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
+//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
+//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
+//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
+//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
+//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
+//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
+//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
+//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
+//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
+//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
+//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
+//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
+//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
+//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
+//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
+//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
+//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
+//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
 //	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
 //	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
 //	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
@@ -3671,7 +3671,7 @@ func (v *SymmetricKeySize) Close() error {
 //	==: unsupported-shape: member of extension CryptoKit.MessageAuthenticationCode; extension target is missing or ambiguous
 //	==: unsupported-shape: member of extension CryptoKit.SharedSecret; extension has conformance
 //	==: unsupported-shape: member of extension CryptoKit.SymmetricKey; extension has conformance
-//	AEAD: member of extension HPKE; no receiver wrapper is built for that type
+//	AEAD: receiver parent is not a resilient struct
 //	AES: not a function; only functions are bound
 //	ChaChaPoly: not a function; only functions are bound
 //	Ciphersuite: receiver parent is not a resilient struct
@@ -3679,71 +3679,71 @@ func (v *SymmetricKeySize) Close() error {
 //	CryptoKitASN1Error: not a function; only functions are bound
 //	CryptoKitError: not a function; only functions are bound
 //	Curve25519: not a function; only functions are bound
-//	DHKEM: member of extension HPKE; no receiver wrapper is built for that type
+//	DHKEM: receiver parent is not a resilient struct
 //	ECDSASignature: not a function; only functions are bound
 //	ECDSASignature: not a function; only functions are bound
 //	ECDSASignature: not a function; only functions are bound
 //	EncapsulationResult: receiver parent is not a resilient struct
-//	Errors: member of extension HPKE; no receiver wrapper is built for that type
-//	Errors: member of extension KEM; no receiver wrapper is built for that type
-//	GCM: member of extension AES; no receiver wrapper is built for that type
+//	Errors: receiver parent is not a resilient struct
+//	Errors: receiver parent is not a resilient struct
+//	GCM: receiver parent is not a resilient struct
 //	HKDF<H>: not a function; only functions are bound
 //	HMAC<H>: not a function; only functions are bound
 //	HPKE: not a function; only functions are bound
 //	HashedAuthenticationCode<H>: not a function; only functions are bound
 //	Insecure: not a function; only functions are bound
-//	KDF: member of extension HPKE; no receiver wrapper is built for that type
-//	KEM: member of extension HPKE; no receiver wrapper is built for that type
+//	KDF: receiver parent is not a resilient struct
 //	KEM: not a function; only functions are bound
-//	KeyAgreement: member of extension Curve25519; no receiver wrapper is built for that type
-//	KeyAgreement: member of extension P256; no receiver wrapper is built for that type
-//	KeyAgreement: member of extension P384; no receiver wrapper is built for that type
-//	KeyAgreement: member of extension P521; no receiver wrapper is built for that type
-//	KeyAgreement: not a function; only functions are bound
-//	KeyWrap: member of extension AES; no receiver wrapper is built for that type
+//	KEM: receiver parent is not a resilient struct
+//	KeyAgreement: receiver parent is not a resilient struct
+//	KeyAgreement: receiver parent is not a resilient struct
+//	KeyAgreement: receiver parent is not a resilient struct
+//	KeyAgreement: receiver parent is not a resilient struct
+//	KeyAgreement: receiver parent is not a resilient struct
+//	KeyWrap: receiver parent is not a resilient struct
 //	MD5: receiver parent is not a resilient struct
 //	MD5Digest: receiver parent is not a resilient struct
-//	MLDSA65: member of extension SecureEnclave; no receiver wrapper is built for that type
 //	MLDSA65: not a function; only functions are bound
-//	MLDSA87: member of extension SecureEnclave; no receiver wrapper is built for that type
+//	MLDSA65: receiver parent is not a resilient struct
 //	MLDSA87: not a function; only functions are bound
-//	MLKEM1024: member of extension SecureEnclave; no receiver wrapper is built for that type
+//	MLDSA87: receiver parent is not a resilient struct
 //	MLKEM1024: not a function; only functions are bound
-//	MLKEM768: member of extension SecureEnclave; no receiver wrapper is built for that type
+//	MLKEM1024: receiver parent is not a resilient struct
 //	MLKEM768: not a function; only functions are bound
+//	MLKEM768: receiver parent is not a resilient struct
 //	Nonce: not a function; only functions are bound
 //	Nonce: receiver parent is not a resilient struct
-//	P256: member of extension SecureEnclave; no receiver wrapper is built for that type
 //	P256: not a function; only functions are bound
+//	P256: receiver parent is not a resilient struct
 //	P384: not a function; only functions are bound
 //	P521: not a function; only functions are bound
-//	PrivateKey: not a function; only functions are bound
-//	PrivateKey: not a function; only functions are bound
-//	PrivateKey: not a function; only functions are bound
-//	PrivateKey: not a function; only functions are bound
-//	PrivateKey: not a function; only functions are bound
-//	PrivateKey: not a function; only functions are bound
-//	PrivateKey: not a function; only functions are bound
-//	PrivateKey: not a function; only functions are bound
-//	PrivateKey: not a function; only functions are bound
-//	PrivateKey: not a function; only functions are bound
-//	PrivateKey: not a function; only functions are bound
-//	PrivateKey: not a function; only functions are bound
-//	PrivateKey: not a function; only functions are bound
-//	PrivateKey: not a function; only functions are bound
 //	PrivateKey: receiver parent is not a resilient struct
 //	PrivateKey: receiver parent is not a resilient struct
 //	PrivateKey: receiver parent is not a resilient struct
 //	PrivateKey: receiver parent is not a resilient struct
 //	PrivateKey: receiver parent is not a resilient struct
-//	PublicKey: not a function; only functions are bound
-//	PublicKey: not a function; only functions are bound
-//	PublicKey: not a function; only functions are bound
-//	PublicKey: not a function; only functions are bound
-//	PublicKey: not a function; only functions are bound
-//	PublicKey: not a function; only functions are bound
-//	PublicKey: not a function; only functions are bound
-//	PublicKey: not a function; only functions are bound
+//	PrivateKey: receiver parent is not a resilient struct
+//	PrivateKey: receiver parent is not a resilient struct
+//	PrivateKey: receiver parent is not a resilient struct
+//	PrivateKey: receiver parent is not a resilient struct
+//	PrivateKey: receiver parent is not a resilient struct
+//	PrivateKey: receiver parent is not a resilient struct
+//	PrivateKey: receiver parent is not a resilient struct
+//	PrivateKey: receiver parent is not a resilient struct
+//	PrivateKey: receiver parent is not a resilient struct
+//	PrivateKey: receiver parent is not a resilient struct
+//	PrivateKey: receiver parent is not a resilient struct
+//	PrivateKey: receiver parent is not a resilient struct
+//	PrivateKey: receiver parent is not a resilient struct
+//	PrivateKey: receiver parent is not a resilient struct
+//	PublicKey: receiver parent is not a resilient struct
+//	PublicKey: receiver parent is not a resilient struct
+//	PublicKey: receiver parent is not a resilient struct
+//	PublicKey: receiver parent is not a resilient struct
+//	PublicKey: receiver parent is not a resilient struct
+//	PublicKey: receiver parent is not a resilient struct
+//	PublicKey: receiver parent is not a resilient struct
+//	PublicKey: receiver parent is not a resilient struct
 //	PublicKey: receiver parent is not a resilient struct
 //	PublicKey: receiver parent is not a resilient struct
 //	PublicKey: receiver parent is not a resilient struct
@@ -3769,11 +3769,11 @@ func (v *SymmetricKeySize) Close() error {
 //	SecureEnclave: not a function; only functions are bound
 //	Sender: receiver parent is not a resilient struct
 //	SharedSecret: not a function; only functions are bound
-//	Signing: member of extension Curve25519; no receiver wrapper is built for that type
-//	Signing: member of extension P256; no receiver wrapper is built for that type
-//	Signing: member of extension P384; no receiver wrapper is built for that type
-//	Signing: member of extension P521; no receiver wrapper is built for that type
-//	Signing: not a function; only functions are bound
+//	Signing: receiver parent is not a resilient struct
+//	Signing: receiver parent is not a resilient struct
+//	Signing: receiver parent is not a resilient struct
+//	Signing: receiver parent is not a resilient struct
+//	Signing: receiver parent is not a resilient struct
 //	SymmetricKey: not a function; only functions are bound
 //	SymmetricKeySize: not a function; only functions are bound
 //	XWingMLKEM768X25519: not a function; only functions are bound
@@ -3793,24 +3793,24 @@ func (v *SymmetricKeySize) Close() error {
 //	ciphertext: unsupported property type
 //	combined: not a function; only functions are bound
 //	combined: unsupported property type
-//	compactRepresentation: not a function; only functions are bound
-//	compactRepresentation: not a function; only functions are bound
-//	compactRepresentation: not a function; only functions are bound
-//	compactRepresentation: not a function; only functions are bound
-//	compactRepresentation: not a function; only functions are bound
-//	compactRepresentation: not a function; only functions are bound
-//	compressedRepresentation: not a function; only functions are bound
-//	compressedRepresentation: not a function; only functions are bound
-//	compressedRepresentation: not a function; only functions are bound
-//	compressedRepresentation: not a function; only functions are bound
-//	compressedRepresentation: not a function; only functions are bound
-//	compressedRepresentation: not a function; only functions are bound
-//	dataRepresentation: not a function; only functions are bound
-//	dataRepresentation: not a function; only functions are bound
-//	dataRepresentation: not a function; only functions are bound
-//	dataRepresentation: not a function; only functions are bound
-//	dataRepresentation: not a function; only functions are bound
-//	dataRepresentation: not a function; only functions are bound
+//	compactRepresentation: unsupported property type
+//	compactRepresentation: unsupported property type
+//	compactRepresentation: unsupported property type
+//	compactRepresentation: unsupported property type
+//	compactRepresentation: unsupported property type
+//	compactRepresentation: unsupported property type
+//	compressedRepresentation: unsupported property type
+//	compressedRepresentation: unsupported property type
+//	compressedRepresentation: unsupported property type
+//	compressedRepresentation: unsupported property type
+//	compressedRepresentation: unsupported property type
+//	compressedRepresentation: unsupported property type
+//	dataRepresentation: unsupported property type
+//	dataRepresentation: unsupported property type
+//	dataRepresentation: unsupported property type
+//	dataRepresentation: unsupported property type
+//	dataRepresentation: unsupported property type
+//	dataRepresentation: unsupported property type
 //	decapsulate: generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
 //	decapsulate: generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
 //	decapsulate: generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
@@ -3820,18 +3820,18 @@ func (v *SymmetricKeySize) Close() error {
 //	derRepresentation: not a function; only functions are bound
 //	derRepresentation: not a function; only functions are bound
 //	derRepresentation: not a function; only functions are bound
-//	derRepresentation: not a function; only functions are bound
-//	derRepresentation: not a function; only functions are bound
-//	derRepresentation: not a function; only functions are bound
-//	derRepresentation: not a function; only functions are bound
-//	derRepresentation: not a function; only functions are bound
-//	derRepresentation: not a function; only functions are bound
-//	derRepresentation: not a function; only functions are bound
-//	derRepresentation: not a function; only functions are bound
-//	derRepresentation: not a function; only functions are bound
-//	derRepresentation: not a function; only functions are bound
-//	derRepresentation: not a function; only functions are bound
-//	derRepresentation: not a function; only functions are bound
+//	derRepresentation: unsupported property type
+//	derRepresentation: unsupported property type
+//	derRepresentation: unsupported property type
+//	derRepresentation: unsupported property type
+//	derRepresentation: unsupported property type
+//	derRepresentation: unsupported property type
+//	derRepresentation: unsupported property type
+//	derRepresentation: unsupported property type
+//	derRepresentation: unsupported property type
+//	derRepresentation: unsupported property type
+//	derRepresentation: unsupported property type
+//	derRepresentation: unsupported property type
 //	deriveKey: generic receiver parent
 //	deriveKey: generic receiver parent
 //	deriveKey: generic receiver parent
@@ -3864,8 +3864,8 @@ func (v *SymmetricKeySize) Close() error {
 //	generate: metatype-self: static method; self is type metadata, which is not obtained
 //	generate: metatype-self: static method; self is type metadata, which is not obtained
 //	generate: metatype-self: static method; self is type metadata, which is not obtained
-//	generate: unsupported-shape: member of extension CryptoKit.SecureEnclave; nested extension
-//	generate: unsupported-shape: member of extension CryptoKit.SecureEnclave; nested extension
+//	generate: metatype-self: static method; self is type metadata, which is not obtained
+//	generate: metatype-self: static method; self is type metadata, which is not obtained
 //	hash: generic receiver parent
 //	hash: inlinable: inlinable declaration; no function mangler names its symbol to resolve
 //	hash: inlinable: inlinable declaration; no function mangler names its symbol to resolve
@@ -3945,32 +3945,32 @@ func (v *SymmetricKeySize) Close() error {
 //	open: receiver parent is not a resilient struct
 //	open: receiver parent is not a resilient struct
 //	open: unsupported-shape: member of extension CryptoKit.AES; nested extension
-//	pemRepresentation: not a function; only functions are bound
-//	pemRepresentation: not a function; only functions are bound
-//	pemRepresentation: not a function; only functions are bound
-//	pemRepresentation: not a function; only functions are bound
-//	pemRepresentation: not a function; only functions are bound
-//	pemRepresentation: not a function; only functions are bound
-//	pemRepresentation: not a function; only functions are bound
-//	pemRepresentation: not a function; only functions are bound
-//	pemRepresentation: not a function; only functions are bound
-//	pemRepresentation: not a function; only functions are bound
-//	pemRepresentation: not a function; only functions are bound
-//	pemRepresentation: not a function; only functions are bound
-//	publicKey: not a function; only functions are bound
-//	publicKey: not a function; only functions are bound
-//	publicKey: not a function; only functions are bound
-//	publicKey: not a function; only functions are bound
-//	publicKey: not a function; only functions are bound
-//	publicKey: not a function; only functions are bound
-//	publicKey: not a function; only functions are bound
-//	publicKey: not a function; only functions are bound
-//	publicKey: not a function; only functions are bound
-//	publicKey: not a function; only functions are bound
-//	publicKey: not a function; only functions are bound
-//	publicKey: not a function; only functions are bound
-//	publicKey: not a function; only functions are bound
-//	publicKey: not a function; only functions are bound
+//	pemRepresentation: unsupported property type
+//	pemRepresentation: unsupported property type
+//	pemRepresentation: unsupported property type
+//	pemRepresentation: unsupported property type
+//	pemRepresentation: unsupported property type
+//	pemRepresentation: unsupported property type
+//	pemRepresentation: unsupported property type
+//	pemRepresentation: unsupported property type
+//	pemRepresentation: unsupported property type
+//	pemRepresentation: unsupported property type
+//	pemRepresentation: unsupported property type
+//	pemRepresentation: unsupported property type
+//	publicKey: unsupported property type
+//	publicKey: unsupported property type
+//	publicKey: unsupported property type
+//	publicKey: unsupported property type
+//	publicKey: unsupported property type
+//	publicKey: unsupported property type
+//	publicKey: unsupported property type
+//	publicKey: unsupported property type
+//	publicKey: unsupported property type
+//	publicKey: unsupported property type
+//	publicKey: unsupported property type
+//	publicKey: unsupported property type
+//	publicKey: unsupported property type
+//	publicKey: unsupported property type
 //	publicKey: unsupported property type
 //	publicKey: unsupported property type
 //	publicKey: unsupported property type
@@ -3981,22 +3981,22 @@ func (v *SymmetricKeySize) Close() error {
 //	rawRepresentation: not a function; only functions are bound
 //	rawRepresentation: not a function; only functions are bound
 //	rawRepresentation: not a function; only functions are bound
-//	rawRepresentation: not a function; only functions are bound
-//	rawRepresentation: not a function; only functions are bound
-//	rawRepresentation: not a function; only functions are bound
-//	rawRepresentation: not a function; only functions are bound
-//	rawRepresentation: not a function; only functions are bound
-//	rawRepresentation: not a function; only functions are bound
-//	rawRepresentation: not a function; only functions are bound
-//	rawRepresentation: not a function; only functions are bound
-//	rawRepresentation: not a function; only functions are bound
-//	rawRepresentation: not a function; only functions are bound
-//	rawRepresentation: not a function; only functions are bound
-//	rawRepresentation: not a function; only functions are bound
-//	rawRepresentation: not a function; only functions are bound
-//	rawRepresentation: not a function; only functions are bound
-//	rawRepresentation: not a function; only functions are bound
-//	rawRepresentation: not a function; only functions are bound
+//	rawRepresentation: unsupported property type
+//	rawRepresentation: unsupported property type
+//	rawRepresentation: unsupported property type
+//	rawRepresentation: unsupported property type
+//	rawRepresentation: unsupported property type
+//	rawRepresentation: unsupported property type
+//	rawRepresentation: unsupported property type
+//	rawRepresentation: unsupported property type
+//	rawRepresentation: unsupported property type
+//	rawRepresentation: unsupported property type
+//	rawRepresentation: unsupported property type
+//	rawRepresentation: unsupported property type
+//	rawRepresentation: unsupported property type
+//	rawRepresentation: unsupported property type
+//	rawRepresentation: unsupported property type
+//	rawRepresentation: unsupported property type
 //	rawRepresentation: unsupported property type
 //	rawRepresentation: unsupported property type
 //	rawRepresentation: unsupported property type
@@ -4015,7 +4015,7 @@ func (v *SymmetricKeySize) Close() error {
 //	seedRepresentation: unsupported property type
 //	sharedSecret: unsupported property type
 //	sharedSecretFromKeyAgreement: protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
-//	sharedSecretFromKeyAgreement: unsupported-shape: member of extension CryptoKit.Curve25519; nested extension
+//	sharedSecretFromKeyAgreement: throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second
 //	sharedSecretFromKeyAgreement: unsupported-shape: member of extension CryptoKit.P256.KeyAgreement.PrivateKey; extension has conformance
 //	sharedSecretFromKeyAgreement: unsupported-shape: member of extension CryptoKit.P384.KeyAgreement.PrivateKey; extension has conformance
 //	sharedSecretFromKeyAgreement: unsupported-shape: member of extension CryptoKit.P521.KeyAgreement.PrivateKey; extension has conformance
@@ -4061,15 +4061,15 @@ func (v *SymmetricKeySize) Close() error {
 //	withUnsafeBytes: generic: generic signature
 //	wrap: unsupported-shape: member of extension CryptoKit.AES; nested extension
 //	x963DerivedSymmetricKey: generic-runtime: conformance requirement H : CryptoKit.HashFunction; no witness table is acquired
-//	x963Representation: not a function; only functions are bound
-//	x963Representation: not a function; only functions are bound
-//	x963Representation: not a function; only functions are bound
-//	x963Representation: not a function; only functions are bound
-//	x963Representation: not a function; only functions are bound
-//	x963Representation: not a function; only functions are bound
-//	x963Representation: not a function; only functions are bound
-//	x963Representation: not a function; only functions are bound
-//	x963Representation: not a function; only functions are bound
-//	x963Representation: not a function; only functions are bound
-//	x963Representation: not a function; only functions are bound
-//	x963Representation: not a function; only functions are bound
+//	x963Representation: unsupported property type
+//	x963Representation: unsupported property type
+//	x963Representation: unsupported property type
+//	x963Representation: unsupported property type
+//	x963Representation: unsupported property type
+//	x963Representation: unsupported property type
+//	x963Representation: unsupported property type
+//	x963Representation: unsupported property type
+//	x963Representation: unsupported property type
+//	x963Representation: unsupported property type
+//	x963Representation: unsupported property type
+//	x963Representation: unsupported property type

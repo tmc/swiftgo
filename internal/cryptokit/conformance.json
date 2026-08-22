@@ -419,11 +419,11 @@
   "refused": [
     {
       "index": 0,
-      "identity": "CryptoKit.ext:HPKE.KDF",
+      "identity": "CryptoKit.HPKE.KDF",
       "name": "KDF",
-      "reason": "member of extension HPKE; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension HPKE; no receiver wrapper is built for that type"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
@@ -607,11 +607,11 @@
     },
     {
       "index": 35,
-      "identity": "CryptoKit.ext:HPKE.KEM",
+      "identity": "CryptoKit.HPKE.KEM",
       "name": "KEM",
-      "reason": "member of extension HPKE; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension HPKE; no receiver wrapper is built for that type"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
@@ -839,11 +839,11 @@
     },
     {
       "index": 64,
-      "identity": "CryptoKit.ext:KEM.Errors",
+      "identity": "CryptoKit.KEM.Errors",
       "name": "Errors",
-      "reason": "member of extension KEM; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension KEM; no receiver wrapper is built for that type"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
@@ -966,11 +966,11 @@
     },
     {
       "index": 78,
-      "identity": "CryptoKit.ext:HPKE.AEAD",
+      "identity": "CryptoKit.HPKE.AEAD",
       "name": "AEAD",
-      "reason": "member of extension HPKE; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension HPKE; no receiver wrapper is built for that type"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
@@ -1059,11 +1059,11 @@
     },
     {
       "index": 88,
-      "identity": "CryptoKit.ext:HPKE.DHKEM",
+      "identity": "CryptoKit.HPKE.DHKEM",
       "name": "DHKEM",
-      "reason": "member of extension HPKE; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension HPKE; no receiver wrapper is built for that type"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
@@ -1182,11 +1182,11 @@
     },
     {
       "index": 116,
-      "identity": "CryptoKit.ext:AES.KeyWrap",
+      "identity": "CryptoKit.AES.KeyWrap",
       "name": "KeyWrap",
-      "reason": "member of extension AES; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension AES; no receiver wrapper is built for that type"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
@@ -1467,11 +1467,11 @@
     },
     {
       "index": 151,
-      "identity": "CryptoKit.ext:AES.GCM",
+      "identity": "CryptoKit.AES.GCM",
       "name": "GCM",
-      "reason": "member of extension AES; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension AES; no receiver wrapper is built for that type"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
@@ -1836,74 +1836,81 @@
     },
     {
       "index": 201,
-      "identity": "CryptoKit.ext:Curve25519.KeyAgreement",
+      "identity": "CryptoKit.Curve25519.KeyAgreement",
       "name": "KeyAgreement",
-      "reason": "member of extension Curve25519; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension Curve25519; no receiver wrapper is built for that type"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 202,
-      "identity": "CryptoKit.ext:Curve25519.PublicKey",
+      "identity": "CryptoKit.Curve25519.KeyAgreement.PublicKey",
       "name": "PublicKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 203,
-      "identity": "CryptoKit.ext:Curve25519.rawRepresentation.getter",
+      "identity": "CryptoKit.Curve25519.KeyAgreement.PublicKey.rawRepresentation.getter",
       "name": "rawRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 204,
-      "identity": "CryptoKit.ext:Curve25519.PrivateKey",
+      "identity": "CryptoKit.Curve25519.KeyAgreement.PrivateKey",
       "name": "PrivateKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 205,
-      "identity": "CryptoKit.ext:Curve25519.init()",
+      "identity": "CryptoKit.Curve25519.KeyAgreement.PrivateKey.init()",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "initializer is ambiguous or unsupported",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "initializer is ambiguous or unsupported",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 206,
-      "identity": "CryptoKit.ext:Curve25519.publicKey.getter",
+      "identity": "CryptoKit.Curve25519.KeyAgreement.PrivateKey.publicKey.getter",
       "name": "publicKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 207,
-      "identity": "CryptoKit.ext:Curve25519.sharedSecretFromKeyAgreement:with=CryptoKit.Curve25519.KeyAgreement.PublicKey#false-\u003eCryptoKit.SharedSecret",
+      "identity": "CryptoKit.Curve25519.KeyAgreement.PrivateKey.sharedSecretFromKeyAgreement:with=CryptoKit.Curve25519.KeyAgreement.PublicKey#false-\u003eCryptoKit.SharedSecret",
       "name": "sharedSecretFromKeyAgreement",
-      "reason": "unsupported-shape: member of extension CryptoKit.Curve25519; nested extension",
+      "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.Curve25519; nested extension"
+        "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 208,
-      "identity": "CryptoKit.ext:Curve25519.rawRepresentation.getter",
+      "identity": "CryptoKit.Curve25519.KeyAgreement.PrivateKey.rawRepresentation.getter",
       "name": "rawRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
@@ -2059,11 +2066,11 @@
     },
     {
       "index": 225,
-      "identity": "CryptoKit.ext:HPKE.Errors",
+      "identity": "CryptoKit.HPKE.Errors",
       "name": "Errors",
-      "reason": "member of extension HPKE; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension HPKE; no receiver wrapper is built for that type"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
@@ -2210,191 +2217,209 @@
     },
     {
       "index": 241,
-      "identity": "CryptoKit.ext:Curve25519.Signing",
+      "identity": "CryptoKit.Curve25519.Signing",
       "name": "Signing",
-      "reason": "member of extension Curve25519; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension Curve25519; no receiver wrapper is built for that type"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 242,
-      "identity": "CryptoKit.ext:Curve25519.PrivateKey",
+      "identity": "CryptoKit.Curve25519.Signing.PrivateKey",
       "name": "PrivateKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 243,
-      "identity": "CryptoKit.ext:Curve25519.init()",
+      "identity": "CryptoKit.Curve25519.Signing.PrivateKey.init()",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "initializer is ambiguous or unsupported",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "initializer is ambiguous or unsupported",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 244,
-      "identity": "CryptoKit.ext:Curve25519.publicKey.getter",
+      "identity": "CryptoKit.Curve25519.Signing.PrivateKey.publicKey.getter",
       "name": "publicKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 245,
-      "identity": "CryptoKit.ext:Curve25519.rawRepresentation.getter",
+      "identity": "CryptoKit.Curve25519.Signing.PrivateKey.rawRepresentation.getter",
       "name": "rawRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 246,
-      "identity": "CryptoKit.ext:Curve25519.PublicKey",
+      "identity": "CryptoKit.Curve25519.Signing.PublicKey",
       "name": "PublicKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 247,
-      "identity": "CryptoKit.ext:Curve25519.rawRepresentation.getter",
+      "identity": "CryptoKit.Curve25519.Signing.PublicKey.rawRepresentation.getter",
       "name": "rawRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 248,
-      "identity": "CryptoKit.ext:SecureEnclave.MLDSA65",
+      "identity": "CryptoKit.SecureEnclave.MLDSA65",
       "name": "MLDSA65",
-      "reason": "member of extension SecureEnclave; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension SecureEnclave; no receiver wrapper is built for that type"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 249,
-      "identity": "CryptoKit.ext:SecureEnclave.PrivateKey",
+      "identity": "CryptoKit.SecureEnclave.MLDSA65.PrivateKey",
       "name": "PrivateKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 250,
-      "identity": "CryptoKit.ext:SecureEnclave.publicKey.getter",
+      "identity": "CryptoKit.SecureEnclave.MLDSA65.PrivateKey.publicKey.getter",
       "name": "publicKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 251,
-      "identity": "CryptoKit.ext:SecureEnclave.dataRepresentation.getter",
+      "identity": "CryptoKit.SecureEnclave.MLDSA65.PrivateKey.dataRepresentation.getter",
       "name": "dataRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 252,
-      "identity": "CryptoKit.ext:SecureEnclave.init(accessControl: Security.SecAccessControl, authenticationContext: LocalAuthentication.LAContext?)",
+      "identity": "CryptoKit.SecureEnclave.MLDSA65.PrivateKey.init(accessControl: Security.SecAccessControl, authenticationContext: LocalAuthentication.LAContext?)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 253,
-      "identity": "CryptoKit.ext:SecureEnclave.signature:for=D#false-\u003eFoundation.Data",
+      "identity": "CryptoKit.SecureEnclave.MLDSA65.PrivateKey.signature:for=D#false-\u003eFoundation.Data",
       "name": "signature",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired"
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 254,
-      "identity": "CryptoKit.ext:SecureEnclave.signature:for=D#false:context=C#false-\u003eFoundation.Data",
+      "identity": "CryptoKit.SecureEnclave.MLDSA65.PrivateKey.signature:for=D#false:context=C#false-\u003eFoundation.Data",
       "name": "signature",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired"
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 255,
-      "identity": "CryptoKit.ext:SecureEnclave.MLDSA87",
+      "identity": "CryptoKit.SecureEnclave.MLDSA87",
       "name": "MLDSA87",
-      "reason": "member of extension SecureEnclave; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension SecureEnclave; no receiver wrapper is built for that type"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 256,
-      "identity": "CryptoKit.ext:SecureEnclave.PrivateKey",
+      "identity": "CryptoKit.SecureEnclave.MLDSA87.PrivateKey",
       "name": "PrivateKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 257,
-      "identity": "CryptoKit.ext:SecureEnclave.publicKey.getter",
+      "identity": "CryptoKit.SecureEnclave.MLDSA87.PrivateKey.publicKey.getter",
       "name": "publicKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 258,
-      "identity": "CryptoKit.ext:SecureEnclave.dataRepresentation.getter",
+      "identity": "CryptoKit.SecureEnclave.MLDSA87.PrivateKey.dataRepresentation.getter",
       "name": "dataRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 259,
-      "identity": "CryptoKit.ext:SecureEnclave.init(accessControl: Security.SecAccessControl, authenticationContext: LocalAuthentication.LAContext?)",
+      "identity": "CryptoKit.SecureEnclave.MLDSA87.PrivateKey.init(accessControl: Security.SecAccessControl, authenticationContext: LocalAuthentication.LAContext?)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 260,
-      "identity": "CryptoKit.ext:SecureEnclave.signature:for=D#false-\u003eFoundation.Data",
+      "identity": "CryptoKit.SecureEnclave.MLDSA87.PrivateKey.signature:for=D#false-\u003eFoundation.Data",
       "name": "signature",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired"
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 261,
-      "identity": "CryptoKit.ext:SecureEnclave.signature:for=D#false:context=C#false-\u003eFoundation.Data",
+      "identity": "CryptoKit.SecureEnclave.MLDSA87.PrivateKey.signature:for=D#false:context=C#false-\u003eFoundation.Data",
       "name": "signature",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired"
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
@@ -3291,1163 +3316,1283 @@
     },
     {
       "index": 366,
-      "identity": "CryptoKit.ext:SecureEnclave.P256",
+      "identity": "CryptoKit.SecureEnclave.P256",
       "name": "P256",
-      "reason": "member of extension SecureEnclave; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension SecureEnclave; no receiver wrapper is built for that type"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 367,
-      "identity": "CryptoKit.ext:SecureEnclave.Signing",
+      "identity": "CryptoKit.SecureEnclave.P256.Signing",
       "name": "Signing",
-      "reason": "not a function; only functions are bound",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 368,
-      "identity": "CryptoKit.ext:SecureEnclave.PrivateKey",
+      "identity": "CryptoKit.SecureEnclave.P256.Signing.PrivateKey",
       "name": "PrivateKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 369,
-      "identity": "CryptoKit.ext:SecureEnclave.publicKey.getter",
+      "identity": "CryptoKit.SecureEnclave.P256.Signing.PrivateKey.publicKey.getter",
       "name": "publicKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 370,
-      "identity": "CryptoKit.ext:SecureEnclave.dataRepresentation.getter",
+      "identity": "CryptoKit.SecureEnclave.P256.Signing.PrivateKey.dataRepresentation.getter",
       "name": "dataRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 371,
-      "identity": "CryptoKit.ext:SecureEnclave.init(dataRepresentation: Foundation.Data, authenticationContext: LocalAuthentication.LAContext?)",
+      "identity": "CryptoKit.SecureEnclave.P256.Signing.PrivateKey.init(dataRepresentation: Foundation.Data, authenticationContext: LocalAuthentication.LAContext?)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 372,
-      "identity": "CryptoKit.ext:SecureEnclave.init(compactRepresentable: Swift.Bool, accessControl: Security.SecAccessControl, authenticationContext: LocalAuthentication.LAContext?)",
+      "identity": "CryptoKit.SecureEnclave.P256.Signing.PrivateKey.init(compactRepresentable: Swift.Bool, accessControl: Security.SecAccessControl, authenticationContext: LocalAuthentication.LAContext?)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 373,
-      "identity": "CryptoKit.ext:SecureEnclave.KeyAgreement",
+      "identity": "CryptoKit.SecureEnclave.P256.KeyAgreement",
       "name": "KeyAgreement",
-      "reason": "not a function; only functions are bound",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 374,
-      "identity": "CryptoKit.ext:SecureEnclave.PrivateKey",
+      "identity": "CryptoKit.SecureEnclave.P256.KeyAgreement.PrivateKey",
       "name": "PrivateKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 375,
-      "identity": "CryptoKit.ext:SecureEnclave.publicKey.getter",
+      "identity": "CryptoKit.SecureEnclave.P256.KeyAgreement.PrivateKey.publicKey.getter",
       "name": "publicKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 376,
-      "identity": "CryptoKit.ext:SecureEnclave.dataRepresentation.getter",
+      "identity": "CryptoKit.SecureEnclave.P256.KeyAgreement.PrivateKey.dataRepresentation.getter",
       "name": "dataRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 377,
-      "identity": "CryptoKit.ext:SecureEnclave.init(dataRepresentation: Foundation.Data, authenticationContext: LocalAuthentication.LAContext?)",
+      "identity": "CryptoKit.SecureEnclave.P256.KeyAgreement.PrivateKey.init(dataRepresentation: Foundation.Data, authenticationContext: LocalAuthentication.LAContext?)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 378,
-      "identity": "CryptoKit.ext:SecureEnclave.init(compactRepresentable: Swift.Bool, accessControl: Security.SecAccessControl, authenticationContext: LocalAuthentication.LAContext?)",
+      "identity": "CryptoKit.SecureEnclave.P256.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool, accessControl: Security.SecAccessControl, authenticationContext: LocalAuthentication.LAContext?)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 379,
-      "identity": "CryptoKit.ext:SecureEnclave.MLKEM768",
+      "identity": "CryptoKit.SecureEnclave.MLKEM768",
       "name": "MLKEM768",
-      "reason": "member of extension SecureEnclave; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension SecureEnclave; no receiver wrapper is built for that type"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 380,
-      "identity": "CryptoKit.ext:SecureEnclave.PrivateKey",
+      "identity": "CryptoKit.SecureEnclave.MLKEM768.PrivateKey",
       "name": "PrivateKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 381,
-      "identity": "CryptoKit.ext:SecureEnclave.publicKey.getter",
+      "identity": "CryptoKit.SecureEnclave.MLKEM768.PrivateKey.publicKey.getter",
       "name": "publicKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 382,
-      "identity": "CryptoKit.ext:SecureEnclave.dataRepresentation.getter",
+      "identity": "CryptoKit.SecureEnclave.MLKEM768.PrivateKey.dataRepresentation.getter",
       "name": "dataRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 383,
-      "identity": "CryptoKit.ext:SecureEnclave.generate-\u003eCryptoKit.SecureEnclave.MLKEM768.PrivateKey",
+      "identity": "CryptoKit.SecureEnclave.MLKEM768.PrivateKey.generate-\u003eCryptoKit.SecureEnclave.MLKEM768.PrivateKey",
       "name": "generate",
-      "reason": "unsupported-shape: member of extension CryptoKit.SecureEnclave; nested extension",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.SecureEnclave; nested extension"
+        "metatype-self: static method; self is type metadata, which is not obtained",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 384,
-      "identity": "CryptoKit.ext:SecureEnclave.init(accessControl: Security.SecAccessControl, authenticationContext: LocalAuthentication.LAContext?)",
+      "identity": "CryptoKit.SecureEnclave.MLKEM768.PrivateKey.init(accessControl: Security.SecAccessControl, authenticationContext: LocalAuthentication.LAContext?)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 385,
-      "identity": "CryptoKit.ext:SecureEnclave.decapsulate:=D#false-\u003eCryptoKit.SymmetricKey",
+      "identity": "CryptoKit.SecureEnclave.MLKEM768.PrivateKey.decapsulate:=D#false-\u003eCryptoKit.SymmetricKey",
       "name": "decapsulate",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired"
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 386,
-      "identity": "CryptoKit.ext:SecureEnclave.MLKEM1024",
+      "identity": "CryptoKit.SecureEnclave.MLKEM1024",
       "name": "MLKEM1024",
-      "reason": "member of extension SecureEnclave; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension SecureEnclave; no receiver wrapper is built for that type"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 387,
-      "identity": "CryptoKit.ext:SecureEnclave.PrivateKey",
+      "identity": "CryptoKit.SecureEnclave.MLKEM1024.PrivateKey",
       "name": "PrivateKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 388,
-      "identity": "CryptoKit.ext:SecureEnclave.publicKey.getter",
+      "identity": "CryptoKit.SecureEnclave.MLKEM1024.PrivateKey.publicKey.getter",
       "name": "publicKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 389,
-      "identity": "CryptoKit.ext:SecureEnclave.dataRepresentation.getter",
+      "identity": "CryptoKit.SecureEnclave.MLKEM1024.PrivateKey.dataRepresentation.getter",
       "name": "dataRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 390,
-      "identity": "CryptoKit.ext:SecureEnclave.generate-\u003eCryptoKit.SecureEnclave.MLKEM1024.PrivateKey",
+      "identity": "CryptoKit.SecureEnclave.MLKEM1024.PrivateKey.generate-\u003eCryptoKit.SecureEnclave.MLKEM1024.PrivateKey",
       "name": "generate",
-      "reason": "unsupported-shape: member of extension CryptoKit.SecureEnclave; nested extension",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.SecureEnclave; nested extension"
+        "metatype-self: static method; self is type metadata, which is not obtained",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 391,
-      "identity": "CryptoKit.ext:SecureEnclave.init(accessControl: Security.SecAccessControl, authenticationContext: LocalAuthentication.LAContext?)",
+      "identity": "CryptoKit.SecureEnclave.MLKEM1024.PrivateKey.init(accessControl: Security.SecAccessControl, authenticationContext: LocalAuthentication.LAContext?)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 392,
-      "identity": "CryptoKit.ext:SecureEnclave.decapsulate:=D#false-\u003eCryptoKit.SymmetricKey",
+      "identity": "CryptoKit.SecureEnclave.MLKEM1024.PrivateKey.decapsulate:=D#false-\u003eCryptoKit.SymmetricKey",
       "name": "decapsulate",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired"
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 393,
-      "identity": "CryptoKit.ext:P256.Signing",
+      "identity": "CryptoKit.P256.Signing",
       "name": "Signing",
-      "reason": "member of extension P256; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension P256; no receiver wrapper is built for that type"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 394,
-      "identity": "CryptoKit.ext:P256.PublicKey",
+      "identity": "CryptoKit.P256.Signing.PublicKey",
       "name": "PublicKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 395,
-      "identity": "CryptoKit.ext:P256.init(pemRepresentation: Swift.String)",
+      "identity": "CryptoKit.P256.Signing.PublicKey.init(pemRepresentation: Swift.String)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 396,
-      "identity": "CryptoKit.ext:P256.compactRepresentation.getter",
+      "identity": "CryptoKit.P256.Signing.PublicKey.compactRepresentation.getter",
       "name": "compactRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 397,
-      "identity": "CryptoKit.ext:P256.rawRepresentation.getter",
+      "identity": "CryptoKit.P256.Signing.PublicKey.rawRepresentation.getter",
       "name": "rawRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 398,
-      "identity": "CryptoKit.ext:P256.x963Representation.getter",
+      "identity": "CryptoKit.P256.Signing.PublicKey.x963Representation.getter",
       "name": "x963Representation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 399,
-      "identity": "CryptoKit.ext:P256.compressedRepresentation.getter",
+      "identity": "CryptoKit.P256.Signing.PublicKey.compressedRepresentation.getter",
       "name": "compressedRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 400,
-      "identity": "CryptoKit.ext:P256.derRepresentation.getter",
+      "identity": "CryptoKit.P256.Signing.PublicKey.derRepresentation.getter",
       "name": "derRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 401,
-      "identity": "CryptoKit.ext:P256.pemRepresentation.getter",
+      "identity": "CryptoKit.P256.Signing.PublicKey.pemRepresentation.getter",
       "name": "pemRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 402,
-      "identity": "CryptoKit.ext:P256.PrivateKey",
+      "identity": "CryptoKit.P256.Signing.PrivateKey",
       "name": "PrivateKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 403,
-      "identity": "CryptoKit.ext:P256.init(compactRepresentable: Swift.Bool)",
+      "identity": "CryptoKit.P256.Signing.PrivateKey.init(compactRepresentable: Swift.Bool)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "initializer is ambiguous or unsupported",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "initializer is ambiguous or unsupported",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 404,
-      "identity": "CryptoKit.ext:P256.init(pemRepresentation: Swift.String)",
+      "identity": "CryptoKit.P256.Signing.PrivateKey.init(pemRepresentation: Swift.String)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 405,
-      "identity": "CryptoKit.ext:P256.publicKey.getter",
+      "identity": "CryptoKit.P256.Signing.PrivateKey.publicKey.getter",
       "name": "publicKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 406,
-      "identity": "CryptoKit.ext:P256.rawRepresentation.getter",
+      "identity": "CryptoKit.P256.Signing.PrivateKey.rawRepresentation.getter",
       "name": "rawRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 407,
-      "identity": "CryptoKit.ext:P256.x963Representation.getter",
+      "identity": "CryptoKit.P256.Signing.PrivateKey.x963Representation.getter",
       "name": "x963Representation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 408,
-      "identity": "CryptoKit.ext:P256.derRepresentation.getter",
+      "identity": "CryptoKit.P256.Signing.PrivateKey.derRepresentation.getter",
       "name": "derRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 409,
-      "identity": "CryptoKit.ext:P256.pemRepresentation.getter",
+      "identity": "CryptoKit.P256.Signing.PrivateKey.pemRepresentation.getter",
       "name": "pemRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 410,
-      "identity": "CryptoKit.ext:P256.KeyAgreement",
+      "identity": "CryptoKit.P256.KeyAgreement",
       "name": "KeyAgreement",
-      "reason": "member of extension P256; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension P256; no receiver wrapper is built for that type"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 411,
-      "identity": "CryptoKit.ext:P256.PublicKey",
+      "identity": "CryptoKit.P256.KeyAgreement.PublicKey",
       "name": "PublicKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 412,
-      "identity": "CryptoKit.ext:P256.init(pemRepresentation: Swift.String)",
+      "identity": "CryptoKit.P256.KeyAgreement.PublicKey.init(pemRepresentation: Swift.String)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 413,
-      "identity": "CryptoKit.ext:P256.compactRepresentation.getter",
+      "identity": "CryptoKit.P256.KeyAgreement.PublicKey.compactRepresentation.getter",
       "name": "compactRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 414,
-      "identity": "CryptoKit.ext:P256.rawRepresentation.getter",
+      "identity": "CryptoKit.P256.KeyAgreement.PublicKey.rawRepresentation.getter",
       "name": "rawRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 415,
-      "identity": "CryptoKit.ext:P256.x963Representation.getter",
+      "identity": "CryptoKit.P256.KeyAgreement.PublicKey.x963Representation.getter",
       "name": "x963Representation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 416,
-      "identity": "CryptoKit.ext:P256.compressedRepresentation.getter",
+      "identity": "CryptoKit.P256.KeyAgreement.PublicKey.compressedRepresentation.getter",
       "name": "compressedRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 417,
-      "identity": "CryptoKit.ext:P256.derRepresentation.getter",
+      "identity": "CryptoKit.P256.KeyAgreement.PublicKey.derRepresentation.getter",
       "name": "derRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 418,
-      "identity": "CryptoKit.ext:P256.pemRepresentation.getter",
+      "identity": "CryptoKit.P256.KeyAgreement.PublicKey.pemRepresentation.getter",
       "name": "pemRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 419,
-      "identity": "CryptoKit.ext:P256.PrivateKey",
+      "identity": "CryptoKit.P256.KeyAgreement.PrivateKey",
       "name": "PrivateKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 420,
-      "identity": "CryptoKit.ext:P256.init(compactRepresentable: Swift.Bool)",
+      "identity": "CryptoKit.P256.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "initializer is ambiguous or unsupported",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "initializer is ambiguous or unsupported",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 421,
-      "identity": "CryptoKit.ext:P256.init(pemRepresentation: Swift.String)",
+      "identity": "CryptoKit.P256.KeyAgreement.PrivateKey.init(pemRepresentation: Swift.String)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 422,
-      "identity": "CryptoKit.ext:P256.publicKey.getter",
+      "identity": "CryptoKit.P256.KeyAgreement.PrivateKey.publicKey.getter",
       "name": "publicKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 423,
-      "identity": "CryptoKit.ext:P256.rawRepresentation.getter",
+      "identity": "CryptoKit.P256.KeyAgreement.PrivateKey.rawRepresentation.getter",
       "name": "rawRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 424,
-      "identity": "CryptoKit.ext:P256.x963Representation.getter",
+      "identity": "CryptoKit.P256.KeyAgreement.PrivateKey.x963Representation.getter",
       "name": "x963Representation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 425,
-      "identity": "CryptoKit.ext:P256.derRepresentation.getter",
+      "identity": "CryptoKit.P256.KeyAgreement.PrivateKey.derRepresentation.getter",
       "name": "derRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 426,
-      "identity": "CryptoKit.ext:P256.pemRepresentation.getter",
+      "identity": "CryptoKit.P256.KeyAgreement.PrivateKey.pemRepresentation.getter",
       "name": "pemRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 427,
-      "identity": "CryptoKit.ext:P384.Signing",
+      "identity": "CryptoKit.P384.Signing",
       "name": "Signing",
-      "reason": "member of extension P384; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension P384; no receiver wrapper is built for that type"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 428,
-      "identity": "CryptoKit.ext:P384.PublicKey",
+      "identity": "CryptoKit.P384.Signing.PublicKey",
       "name": "PublicKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 429,
-      "identity": "CryptoKit.ext:P384.init(pemRepresentation: Swift.String)",
+      "identity": "CryptoKit.P384.Signing.PublicKey.init(pemRepresentation: Swift.String)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 430,
-      "identity": "CryptoKit.ext:P384.compactRepresentation.getter",
+      "identity": "CryptoKit.P384.Signing.PublicKey.compactRepresentation.getter",
       "name": "compactRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 431,
-      "identity": "CryptoKit.ext:P384.rawRepresentation.getter",
+      "identity": "CryptoKit.P384.Signing.PublicKey.rawRepresentation.getter",
       "name": "rawRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 432,
-      "identity": "CryptoKit.ext:P384.x963Representation.getter",
+      "identity": "CryptoKit.P384.Signing.PublicKey.x963Representation.getter",
       "name": "x963Representation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 433,
-      "identity": "CryptoKit.ext:P384.compressedRepresentation.getter",
+      "identity": "CryptoKit.P384.Signing.PublicKey.compressedRepresentation.getter",
       "name": "compressedRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 434,
-      "identity": "CryptoKit.ext:P384.derRepresentation.getter",
+      "identity": "CryptoKit.P384.Signing.PublicKey.derRepresentation.getter",
       "name": "derRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 435,
-      "identity": "CryptoKit.ext:P384.pemRepresentation.getter",
+      "identity": "CryptoKit.P384.Signing.PublicKey.pemRepresentation.getter",
       "name": "pemRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 436,
-      "identity": "CryptoKit.ext:P384.PrivateKey",
+      "identity": "CryptoKit.P384.Signing.PrivateKey",
       "name": "PrivateKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 437,
-      "identity": "CryptoKit.ext:P384.init(compactRepresentable: Swift.Bool)",
+      "identity": "CryptoKit.P384.Signing.PrivateKey.init(compactRepresentable: Swift.Bool)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "initializer is ambiguous or unsupported",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "initializer is ambiguous or unsupported",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 438,
-      "identity": "CryptoKit.ext:P384.init(pemRepresentation: Swift.String)",
+      "identity": "CryptoKit.P384.Signing.PrivateKey.init(pemRepresentation: Swift.String)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 439,
-      "identity": "CryptoKit.ext:P384.publicKey.getter",
+      "identity": "CryptoKit.P384.Signing.PrivateKey.publicKey.getter",
       "name": "publicKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 440,
-      "identity": "CryptoKit.ext:P384.rawRepresentation.getter",
+      "identity": "CryptoKit.P384.Signing.PrivateKey.rawRepresentation.getter",
       "name": "rawRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 441,
-      "identity": "CryptoKit.ext:P384.x963Representation.getter",
+      "identity": "CryptoKit.P384.Signing.PrivateKey.x963Representation.getter",
       "name": "x963Representation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 442,
-      "identity": "CryptoKit.ext:P384.derRepresentation.getter",
+      "identity": "CryptoKit.P384.Signing.PrivateKey.derRepresentation.getter",
       "name": "derRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 443,
-      "identity": "CryptoKit.ext:P384.pemRepresentation.getter",
+      "identity": "CryptoKit.P384.Signing.PrivateKey.pemRepresentation.getter",
       "name": "pemRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 444,
-      "identity": "CryptoKit.ext:P384.KeyAgreement",
+      "identity": "CryptoKit.P384.KeyAgreement",
       "name": "KeyAgreement",
-      "reason": "member of extension P384; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension P384; no receiver wrapper is built for that type"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 445,
-      "identity": "CryptoKit.ext:P384.PublicKey",
+      "identity": "CryptoKit.P384.KeyAgreement.PublicKey",
       "name": "PublicKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 446,
-      "identity": "CryptoKit.ext:P384.init(pemRepresentation: Swift.String)",
+      "identity": "CryptoKit.P384.KeyAgreement.PublicKey.init(pemRepresentation: Swift.String)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 447,
-      "identity": "CryptoKit.ext:P384.compactRepresentation.getter",
+      "identity": "CryptoKit.P384.KeyAgreement.PublicKey.compactRepresentation.getter",
       "name": "compactRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 448,
-      "identity": "CryptoKit.ext:P384.rawRepresentation.getter",
+      "identity": "CryptoKit.P384.KeyAgreement.PublicKey.rawRepresentation.getter",
       "name": "rawRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 449,
-      "identity": "CryptoKit.ext:P384.x963Representation.getter",
+      "identity": "CryptoKit.P384.KeyAgreement.PublicKey.x963Representation.getter",
       "name": "x963Representation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 450,
-      "identity": "CryptoKit.ext:P384.compressedRepresentation.getter",
+      "identity": "CryptoKit.P384.KeyAgreement.PublicKey.compressedRepresentation.getter",
       "name": "compressedRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 451,
-      "identity": "CryptoKit.ext:P384.derRepresentation.getter",
+      "identity": "CryptoKit.P384.KeyAgreement.PublicKey.derRepresentation.getter",
       "name": "derRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 452,
-      "identity": "CryptoKit.ext:P384.pemRepresentation.getter",
+      "identity": "CryptoKit.P384.KeyAgreement.PublicKey.pemRepresentation.getter",
       "name": "pemRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 453,
-      "identity": "CryptoKit.ext:P384.PrivateKey",
+      "identity": "CryptoKit.P384.KeyAgreement.PrivateKey",
       "name": "PrivateKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 454,
-      "identity": "CryptoKit.ext:P384.init(compactRepresentable: Swift.Bool)",
+      "identity": "CryptoKit.P384.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "initializer is ambiguous or unsupported",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "initializer is ambiguous or unsupported",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 455,
-      "identity": "CryptoKit.ext:P384.init(pemRepresentation: Swift.String)",
+      "identity": "CryptoKit.P384.KeyAgreement.PrivateKey.init(pemRepresentation: Swift.String)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 456,
-      "identity": "CryptoKit.ext:P384.publicKey.getter",
+      "identity": "CryptoKit.P384.KeyAgreement.PrivateKey.publicKey.getter",
       "name": "publicKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 457,
-      "identity": "CryptoKit.ext:P384.rawRepresentation.getter",
+      "identity": "CryptoKit.P384.KeyAgreement.PrivateKey.rawRepresentation.getter",
       "name": "rawRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 458,
-      "identity": "CryptoKit.ext:P384.x963Representation.getter",
+      "identity": "CryptoKit.P384.KeyAgreement.PrivateKey.x963Representation.getter",
       "name": "x963Representation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 459,
-      "identity": "CryptoKit.ext:P384.derRepresentation.getter",
+      "identity": "CryptoKit.P384.KeyAgreement.PrivateKey.derRepresentation.getter",
       "name": "derRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 460,
-      "identity": "CryptoKit.ext:P384.pemRepresentation.getter",
+      "identity": "CryptoKit.P384.KeyAgreement.PrivateKey.pemRepresentation.getter",
       "name": "pemRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 461,
-      "identity": "CryptoKit.ext:P521.Signing",
+      "identity": "CryptoKit.P521.Signing",
       "name": "Signing",
-      "reason": "member of extension P521; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension P521; no receiver wrapper is built for that type"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 462,
-      "identity": "CryptoKit.ext:P521.PublicKey",
+      "identity": "CryptoKit.P521.Signing.PublicKey",
       "name": "PublicKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 463,
-      "identity": "CryptoKit.ext:P521.init(pemRepresentation: Swift.String)",
+      "identity": "CryptoKit.P521.Signing.PublicKey.init(pemRepresentation: Swift.String)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 464,
-      "identity": "CryptoKit.ext:P521.compactRepresentation.getter",
+      "identity": "CryptoKit.P521.Signing.PublicKey.compactRepresentation.getter",
       "name": "compactRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 465,
-      "identity": "CryptoKit.ext:P521.rawRepresentation.getter",
+      "identity": "CryptoKit.P521.Signing.PublicKey.rawRepresentation.getter",
       "name": "rawRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 466,
-      "identity": "CryptoKit.ext:P521.x963Representation.getter",
+      "identity": "CryptoKit.P521.Signing.PublicKey.x963Representation.getter",
       "name": "x963Representation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 467,
-      "identity": "CryptoKit.ext:P521.compressedRepresentation.getter",
+      "identity": "CryptoKit.P521.Signing.PublicKey.compressedRepresentation.getter",
       "name": "compressedRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 468,
-      "identity": "CryptoKit.ext:P521.derRepresentation.getter",
+      "identity": "CryptoKit.P521.Signing.PublicKey.derRepresentation.getter",
       "name": "derRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 469,
-      "identity": "CryptoKit.ext:P521.pemRepresentation.getter",
+      "identity": "CryptoKit.P521.Signing.PublicKey.pemRepresentation.getter",
       "name": "pemRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 470,
-      "identity": "CryptoKit.ext:P521.PrivateKey",
+      "identity": "CryptoKit.P521.Signing.PrivateKey",
       "name": "PrivateKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 471,
-      "identity": "CryptoKit.ext:P521.init(compactRepresentable: Swift.Bool)",
+      "identity": "CryptoKit.P521.Signing.PrivateKey.init(compactRepresentable: Swift.Bool)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "initializer is ambiguous or unsupported",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "initializer is ambiguous or unsupported",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 472,
-      "identity": "CryptoKit.ext:P521.init(pemRepresentation: Swift.String)",
+      "identity": "CryptoKit.P521.Signing.PrivateKey.init(pemRepresentation: Swift.String)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 473,
-      "identity": "CryptoKit.ext:P521.publicKey.getter",
+      "identity": "CryptoKit.P521.Signing.PrivateKey.publicKey.getter",
       "name": "publicKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 474,
-      "identity": "CryptoKit.ext:P521.rawRepresentation.getter",
+      "identity": "CryptoKit.P521.Signing.PrivateKey.rawRepresentation.getter",
       "name": "rawRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 475,
-      "identity": "CryptoKit.ext:P521.x963Representation.getter",
+      "identity": "CryptoKit.P521.Signing.PrivateKey.x963Representation.getter",
       "name": "x963Representation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 476,
-      "identity": "CryptoKit.ext:P521.derRepresentation.getter",
+      "identity": "CryptoKit.P521.Signing.PrivateKey.derRepresentation.getter",
       "name": "derRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 477,
-      "identity": "CryptoKit.ext:P521.pemRepresentation.getter",
+      "identity": "CryptoKit.P521.Signing.PrivateKey.pemRepresentation.getter",
       "name": "pemRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 478,
-      "identity": "CryptoKit.ext:P521.KeyAgreement",
+      "identity": "CryptoKit.P521.KeyAgreement",
       "name": "KeyAgreement",
-      "reason": "member of extension P521; no receiver wrapper is built for that type",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "member of extension P521; no receiver wrapper is built for that type"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 479,
-      "identity": "CryptoKit.ext:P521.PublicKey",
+      "identity": "CryptoKit.P521.KeyAgreement.PublicKey",
       "name": "PublicKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 480,
-      "identity": "CryptoKit.ext:P521.init(pemRepresentation: Swift.String)",
+      "identity": "CryptoKit.P521.KeyAgreement.PublicKey.init(pemRepresentation: Swift.String)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 481,
-      "identity": "CryptoKit.ext:P521.compactRepresentation.getter",
+      "identity": "CryptoKit.P521.KeyAgreement.PublicKey.compactRepresentation.getter",
       "name": "compactRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 482,
-      "identity": "CryptoKit.ext:P521.rawRepresentation.getter",
+      "identity": "CryptoKit.P521.KeyAgreement.PublicKey.rawRepresentation.getter",
       "name": "rawRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 483,
-      "identity": "CryptoKit.ext:P521.x963Representation.getter",
+      "identity": "CryptoKit.P521.KeyAgreement.PublicKey.x963Representation.getter",
       "name": "x963Representation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 484,
-      "identity": "CryptoKit.ext:P521.compressedRepresentation.getter",
+      "identity": "CryptoKit.P521.KeyAgreement.PublicKey.compressedRepresentation.getter",
       "name": "compressedRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 485,
-      "identity": "CryptoKit.ext:P521.derRepresentation.getter",
+      "identity": "CryptoKit.P521.KeyAgreement.PublicKey.derRepresentation.getter",
       "name": "derRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 486,
-      "identity": "CryptoKit.ext:P521.pemRepresentation.getter",
+      "identity": "CryptoKit.P521.KeyAgreement.PublicKey.pemRepresentation.getter",
       "name": "pemRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 487,
-      "identity": "CryptoKit.ext:P521.PrivateKey",
+      "identity": "CryptoKit.P521.KeyAgreement.PrivateKey",
       "name": "PrivateKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 488,
-      "identity": "CryptoKit.ext:P521.init(compactRepresentable: Swift.Bool)",
+      "identity": "CryptoKit.P521.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "initializer is ambiguous or unsupported",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "initializer is ambiguous or unsupported",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 489,
-      "identity": "CryptoKit.ext:P521.init(pemRepresentation: Swift.String)",
+      "identity": "CryptoKit.P521.KeyAgreement.PrivateKey.init(pemRepresentation: Swift.String)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 490,
-      "identity": "CryptoKit.ext:P521.publicKey.getter",
+      "identity": "CryptoKit.P521.KeyAgreement.PrivateKey.publicKey.getter",
       "name": "publicKey",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 491,
-      "identity": "CryptoKit.ext:P521.rawRepresentation.getter",
+      "identity": "CryptoKit.P521.KeyAgreement.PrivateKey.rawRepresentation.getter",
       "name": "rawRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 492,
-      "identity": "CryptoKit.ext:P521.x963Representation.getter",
+      "identity": "CryptoKit.P521.KeyAgreement.PrivateKey.x963Representation.getter",
       "name": "x963Representation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 493,
-      "identity": "CryptoKit.ext:P521.derRepresentation.getter",
+      "identity": "CryptoKit.P521.KeyAgreement.PrivateKey.derRepresentation.getter",
       "name": "derRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 494,
-      "identity": "CryptoKit.ext:P521.pemRepresentation.getter",
+      "identity": "CryptoKit.P521.KeyAgreement.PrivateKey.pemRepresentation.getter",
       "name": "pemRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {

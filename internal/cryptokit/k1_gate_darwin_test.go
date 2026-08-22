@@ -411,7 +411,7 @@ const (
 
 // k1TopRefusals is the frozen head of the refusal-reason histogram: every
 // reason that accounts for five or more of the 463 refusals, with its exact
-// count. Together they are 395 of the 463.
+// count. Together they are 421 of the 463.
 //
 // It is here so the project's numbers say not only how much of CryptoKit is
 // refused but WHY, in the generator's own words. A change to any one of these
@@ -472,22 +472,28 @@ const (
 // Accepted moves from 54 to 59 with zero losses and zero symbol changes among
 // the prior fifty-four. Four Ciphersuite members and its nominal also move to
 // their actual downstream refusal, accounting for every histogram movement.
+// K7 reads a second nominal level inside the same measured extension shape.
+// It corrects 166 refused identities and moves every one to a named downstream
+// reason without admitting one: Accepted remains 59. The six candidate chains
+// selected in the next K7 step are therefore measured against this parser-only
+// baseline rather than hidden inside the reclassification.
 var k1TopRefusals = map[string]int{
-	"not a function; only functions are bound":                                                           208,
+	"not a function; only functions are bound":                                                           72,
 	"generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired": 24,
 	"unsupported-shape: member of extension CryptoKit.HPKE; nested extension":                            11,
-	"generic receiver parent":                                              15,
-	"generic: generic signature":                                           15,
-	"property accessor is unresolved or unsupported":                       13,
-	"unsupported property type":                                            41,
-	"member of extension HPKE; no receiver wrapper is built for that type": 5,
-	"receiver parent is not a resilient struct":                            26,
+	"generic receiver parent":                                                    15,
+	"generic: generic signature":                                                 15,
+	"property accessor is unresolved or unsupported":                             13,
+	"unsupported property type":                                                  125,
+	"receiver parent is not a resilient struct":                                  71,
+	"initializer is ambiguous or unsupported":                                    12,
+	"metatype-self: static method; self is type metadata, which is not obtained": 6,
+	"throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second":                 5,
 	"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol":     7,
 	"generic-runtime: conformance requirement D : CryptoKit.Digest; no witness table is acquired":                      7,
 	"unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured": 8,
 	"generic-runtime: conformance requirement S : Foundation.DataProtocol; no witness table is acquired":               5,
-	"throws-unmeasured: throwing init; only a throwing function's error register is measured":                          5,
-	"member of extension SecureEnclave; no receiver wrapper is built for that type":                                    5,
+	"throws-unmeasured: throwing init; only a throwing function's error register is measured":                          25,
 }
 
 // k1AcceptedIdentities is the exact identity list the generator bound, in the order

@@ -34,11 +34,11 @@
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "2ff505908e640ea7b23648d7573e6675437d793a7eeb831931897eaa0a3dea48"
+			"sha256": "6c1958bc37b9aff0ff9a9be7a68b9b7092d86b39e68a73be1184d10605d18dae"
 		},
 		{
 			"name": "cryptokit.gen.go",
-			"sha256": "20ac01aac1c186f2a70bbdea7f6a63e9b8fa8736d3b2878abf713a48d22efca9"
+			"sha256": "165374a5de258693d02cf15323ae8d3ae2ff7489ce0fbf163baf29bb6c123078"
 		},
 		{
 			"name": "cryptokit.gen_test.go",
