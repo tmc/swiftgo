@@ -133,3 +133,59 @@ control reproduces the same T10/T13/T16/T17 interaction-sentinel failures and
 T22 callback fault; that control also lacks its expected sibling SwiftUI bridge
 path. The tagged suite is therefore not reported green and its overlapping
 failure predates Plan 013.
+
+## Tagged-suite correction, 2026-08-22
+
+The unrelated-red paragraph above under-reports the completed-run failure set,
+and its original control had a second variable: the detached worktree could
+not see the real sibling `../swiftui` bridge. A replacement `cfe6ce3` control
+was built at a sibling path that could. With
+
+```
+go test -count=1 -timeout 90m -tags swiftuioracle -v ./internal/swiftuiprobe/
+```
+
+HEAD `6645dd2` and the control each ran 71 top-level tests. Both produced 49
+passes and the same 22 failures, in the same order, with an empty verdict-set
+diff:
+
+```
+TestT10ButtonInteractionOracle
+TestT10ButtonInteractionMutation
+TestT10PuregoButtonInteraction
+TestT13VisibleButtonOracle
+TestT13VisibleButtonActionMutation
+TestT16CGEventPostDiagnosisOracle
+TestT16CGEventRunLoopOracle
+TestT16CGEventPostDiagnosisMutation
+TestT17CallbackRoutingOracle
+TestT17CallbackRoutingMutation
+TestT17CallbackCrossRouteMutation
+TestT17CallbackRetirementOracle
+TestT17CallbackRetirementMutation
+TestT21TwoButtonsOneTreeOracle
+TestT21SwappedTreeMutation
+TestT21CrossRouteMutation
+TestT22BindingRoundTripOracle
+TestT22WrongCellMutation
+TestT23ForEachOracle
+TestT23SwappedContentMutation
+TestT23IdentityBreakMutation
+TestT23KeyedInitializerMutation
+```
+
+This proves Plan 013 did not change the verdict set of the two completed runs.
+It does not make 22 the suite's complete stable red set. Two of four observed
+runs across two sessions aborted in `TestT29CompiledKeyPath` with an
+intermittent SIGSEGV through `initT29.func1`, `purego.callbackWrap`,
+`probeMsgSend`, and `t10WindowForHost`. One abort left no per-test output; the
+other occurred after T23. The crash point therefore is not fixed and can hide
+a different suffix of the suite. No rate more precise than at least two
+crashes in four observations is supported, and a future single green run is
+not credible evidence until T29 is fixed or sampled under a stated protocol.
+
+Raw completed-run and crash transcripts:
+
+- `swiftuiprobe-head-6645dd2-2026-08-22.txt`
+- `swiftuiprobe-control-cfe6ce3-2026-08-22.txt`
+- `swiftuiprobe-head-6645dd2-crash-2026-08-22.txt`
