@@ -128,11 +128,12 @@ type Manifest struct {
 	// input and there is nothing further to digest.
 	SwiftImports []string `json:"swiftimports,omitempty"`
 
-	// Selection and Substitutions are the -select and -substitutions
-	// files. Both are paths on the command line and both change the
-	// output, so both are recorded by content as well as by location.
+	// Selection, Substitutions and VerifySamples are file inputs. They are
+	// recorded by content as well as by location because each changes the
+	// generated output.
 	Selection     *FileRef `json:"select,omitempty"`
 	Substitutions *FileRef `json:"substitutions,omitempty"`
+	VerifySamples *FileRef `json:"verify_samples,omitempty"`
 
 	Compatibility Compatibility `json:"compatibility"`
 	Files         []OwnedFile   `json:"files"`
@@ -391,6 +392,7 @@ func (g *Generator) Manifest(res *Result) (Manifest, error) {
 	}{
 		{g.SelectionFile, "selection", &man.Selection},
 		{g.SubstitutionsFile, "substitutions", &man.Substitutions},
+		{g.VerifySamplesFile, "verify samples", &man.VerifySamples},
 	} {
 		if in.path == "" {
 			continue

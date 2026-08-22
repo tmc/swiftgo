@@ -113,6 +113,7 @@ type Generator struct {
 	// line, and recording them by content is what makes the replay honest.
 	SelectionFile     string
 	SubstitutionsFile string
+	VerifySamplesFile string
 
 	Selection *Selection
 
@@ -126,6 +127,12 @@ type Generator struct {
 	// no declaration is an error from [Generator.Generate] rather than a
 	// substitution silently dropped.
 	Substitutions []Substitution
+
+	// VerifySamples replaces the generic differential rows for declarations
+	// whose documented input domain excludes every generic sample. The input
+	// is explicit and provenance-carrying: an accepted binding cannot choose
+	// the values that grade it inside the generated test.
+	VerifySamples *VerifySamples
 
 	// AsyncFuncs names the async declarations this generator may bind. It
 	// is empty by default, and an empty AsyncFuncs admits no async
@@ -411,14 +418,15 @@ type ExistentialProducer struct {
 // wrapper owns Swift-initialized storage; callers never receive a borrowed
 // pointer whose alignment or destruction they would have to guess.
 type ReceiverBinding struct {
-	TypeName    string
-	GoName      string
-	Metadata    string
-	Initializer string
-	InitParams  []string
-	InitLabels  []string
-	Kind        swiftmangle.Nominal
-	IsClass     bool
+	TypeName     string
+	GoName       string
+	InitIdentity string
+	Metadata     string
+	Initializer  string
+	InitParams   []string
+	InitLabels   []string
+	Kind         swiftmangle.Nominal
+	IsClass      bool
 	// Methods are the wrapper's methods, ordered by GoName. A type's own
 	// body and any extension of it that resolved contribute to one list:
 	// for a receiver of the module's own type the two mangle alike, and
@@ -603,6 +611,21 @@ type Result struct {
 type AcceptedDeclaration struct {
 	Index    int    `json:"index"`
 	Identity string `json:"identity"`
+	// Symbols lists every mangled entry point emitted for the declaration.
+	// Keeping it beside the identity makes an accepted-to-accepted symbol
+	// change visible to the same element-wise artifact comparison that sees
+	// an admission change.
+	Symbols []string `json:"symbols"`
+}
+
+func acceptedDeclaration(index int, d *swiftinterface.Decl, symbols ...string) AcceptedDeclaration {
+	nonempty := symbols[:0]
+	for _, symbol := range symbols {
+		if symbol != "" {
+			nonempty = append(nonempty, symbol)
+		}
+	}
+	return AcceptedDeclaration{Index: index, Identity: declIdentity(d), Symbols: nonempty}
 }
 
 type declView struct {
@@ -734,7 +757,7 @@ func (g *Generator) Generate() (*Result, error) {
 					return nil, fmt.Errorf("generate %s: declaration index %d credited twice", g.Module, i)
 				}
 				acceptedReceiver[i] = true
-				res.Accepted = append(res.Accepted, AcceptedDeclaration{Index: i, Identity: declIdentity(&g.Decls[i])})
+				res.Accepted = append(res.Accepted, acceptedDeclaration(i, &g.Decls[i], receiverDeclSymbols(p.binding, &g.Decls[i])...))
 			}
 		}
 	} else {
@@ -753,7 +776,7 @@ func (g *Generator) Generate() (*Result, error) {
 			for _, receiver := range receivers {
 				if receiver.TypeName == name && receiverDeclAccepted(receiver, d) {
 					acceptedReceiver[i] = true
-					res.Accepted = append(res.Accepted, AcceptedDeclaration{Index: i, Identity: declIdentity(d)})
+					res.Accepted = append(res.Accepted, acceptedDeclaration(i, d, receiverDeclSymbols(receiver, d)...))
 					break
 				}
 			}
@@ -792,7 +815,7 @@ func (g *Generator) Generate() (*Result, error) {
 			default:
 				seen[b.GoName] = true
 				res.Bound = append(res.Bound, b)
-				res.Accepted = append(res.Accepted, AcceptedDeclaration{Index: i, Identity: declIdentity(d)})
+				res.Accepted = append(res.Accepted, acceptedDeclaration(i, d, b.Symbol, b.AsyncPointer))
 			}
 			continue
 		}
@@ -814,7 +837,7 @@ func (g *Generator) Generate() (*Result, error) {
 			default:
 				seen[b.GoName] = true
 				res.Bound = append(res.Bound, b)
-				res.Accepted = append(res.Accepted, AcceptedDeclaration{Index: i, Identity: declIdentity(d)})
+				res.Accepted = append(res.Accepted, acceptedDeclaration(i, d, b.Symbol))
 			}
 			continue
 		}
@@ -836,7 +859,7 @@ func (g *Generator) Generate() (*Result, error) {
 			default:
 				seen[ob.GoName] = true
 				res.ObjC = append(res.ObjC, ob)
-				res.Accepted = append(res.Accepted, AcceptedDeclaration{Index: i, Identity: declIdentity(d)})
+				res.Accepted = append(res.Accepted, acceptedDeclaration(i, d, ob.ThunkSymbol))
 			}
 			continue
 		}
@@ -887,7 +910,11 @@ func (g *Generator) Generate() (*Result, error) {
 			// One declaration, however many substitutions: the ledger
 			// counts declarations, and the substitutions are call
 			// sites of the one it counted.
-			res.Accepted = append(res.Accepted, AcceptedDeclaration{Index: i, Identity: declIdentity(d)})
+			symbols := make([]string, 0, len(bound))
+			for _, b := range bound {
+				symbols = append(symbols, b.Symbol)
+			}
+			res.Accepted = append(res.Accepted, acceptedDeclaration(i, d, symbols...))
 			continue
 		}
 		b, why := g.bind(d)
@@ -904,7 +931,7 @@ func (g *Generator) Generate() (*Result, error) {
 		}
 		seen[b.GoName] = true
 		res.Bound = append(res.Bound, b)
-		res.Accepted = append(res.Accepted, AcceptedDeclaration{Index: i, Identity: declIdentity(d)})
+		res.Accepted = append(res.Accepted, acceptedDeclaration(i, d, b.Symbol))
 	}
 	for _, s := range g.Substitutions {
 		if !matched[s.Name] {
@@ -997,6 +1024,9 @@ func (g *Generator) Generate() (*Result, error) {
 	}
 	if g.measureOnly {
 		return res, nil
+	}
+	if err := g.validateVerifySamples(res.Receivers); err != nil {
+		return nil, err
 	}
 	if err := validateAccounting(len(g.Decls), res); err != nil {
 		return nil, err
@@ -1592,6 +1622,61 @@ func receiverDeclAccepted(receiver ReceiverBinding, d *swiftinterface.Decl) bool
 	default:
 		return false
 	}
+}
+
+func receiverDeclSymbols(receiver ReceiverBinding, d *swiftinterface.Decl) []string {
+	switch d.Kind {
+	case swiftinterface.KindInit:
+		if receiverDeclAccepted(receiver, d) {
+			return []string{receiver.Initializer}
+		}
+	case swiftinterface.KindFunc:
+		for _, method := range receiver.Methods {
+			if d.Name != method.SwiftName || len(d.Params) != len(method.Params) ||
+				!receiverParamsMatch(d.Params, method.Params, method.Labels) {
+				continue
+			}
+			symbols := []string{method.Symbol}
+			if method.AsyncPointer != "" {
+				symbols = append(symbols, method.AsyncPointer)
+			}
+			return symbols
+		}
+	case swiftinterface.KindVar:
+		for _, property := range receiver.Properties {
+			if d.IsStatic || d.Name != property.Name {
+				continue
+			}
+			symbols := []string{property.Getter}
+			if property.HasSetter {
+				symbols = append(symbols, property.Setter)
+			}
+			return symbols
+		}
+	case swiftinterface.KindSubscript:
+		for _, subscript := range receiver.Subscripts {
+			if len(d.Params) != len(subscript.Indices) {
+				continue
+			}
+			match := true
+			for i, p := range d.Params {
+				typ, ok := receiverGoType(p.Type)
+				if !ok || typ != subscript.Indices[i] {
+					match = false
+					break
+				}
+			}
+			if !match {
+				continue
+			}
+			symbols := []string{subscript.Getter}
+			if subscript.HasSetter {
+				symbols = append(symbols, subscript.Setter)
+			}
+			return symbols
+		}
+	}
+	return nil
 }
 
 func receiverParamsMatch(params []swiftinterface.Param, types, labels []string) bool {
@@ -2581,8 +2666,9 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 		return ReceiverBinding{}, naming, false
 	}
 	r := ReceiverBinding{
-		TypeName: typeName, GoName: exportedName(typeName),
-		Metadata: metadata, Initializer: initializer,
+		TypeName: typeName, GoName: receiverGoName(typeName),
+		InitIdentity: declIdentity(init),
+		Metadata:     metadata, Initializer: initializer,
 		Kind: gr.kind, IsClass: gr.isClass,
 		Methods: methods, Properties: properties, Subscripts: subscripts,
 		InitParams: initParams, InitLabels: initLabels,
@@ -2904,7 +2990,7 @@ func (g *Generator) buildReceiver(init declView, props []declView) (ReceiverBind
 		}
 		pbs = append(pbs, pb)
 	}
-	return ReceiverBinding{TypeName: init.decl.ParentType, GoName: exportedName(init.decl.ParentType), Metadata: meta, Initializer: sym, Kind: kind, IsClass: true, Properties: pbs, InitParams: params, InitLabels: labels,
+	return ReceiverBinding{TypeName: init.decl.ParentType, GoName: receiverGoName(init.decl.ParentType), InitIdentity: declIdentity(&init.decl), Metadata: meta, Initializer: sym, Kind: kind, IsClass: true, Properties: pbs, InitParams: params, InitLabels: labels,
 		MetadataPlan: swiftcall.Plan{
 			Symbol: meta,
 			Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
@@ -2952,6 +3038,9 @@ func receiverGoType(spelling string) (string, bool) {
 	if t, ok := goType(spelling); ok {
 		return t, true
 	}
+	if strings.TrimSpace(spelling) == "Swift.Int64" || strings.TrimSpace(spelling) == "Int64" {
+		return "int64", true
+	}
 	if strings.TrimSpace(spelling) == "Swift.String" || strings.TrimSpace(spelling) == "String" {
 		return "string", true
 	}
@@ -2963,7 +3052,7 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 		return PropertyBinding{}, false
 	}
 	goResult, ok := receiverGoType(d.Results[0])
-	if !ok || (goResult != "int" && goResult != "string") {
+	if !ok || (goResult != "int" && goResult != "int64" && goResult != "string") {
 		return PropertyBinding{}, false
 	}
 	if d.Scope == swiftinterface.ScopeExtension {
@@ -2985,7 +3074,7 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 			return PropertyBinding{}, false
 		}
 	}
-	hasGetter, hasSetter := len(d.Accessors) == 0, len(d.Accessors) == 0
+	hasGetter, hasSetter := len(d.Accessors) == 0, len(d.Accessors) == 0 && !d.IsLet
 	for _, accessor := range d.Accessors {
 		if accessor == "get" {
 			hasGetter = true
@@ -2993,6 +3082,12 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 		if accessor == "set" {
 			hasSetter = true
 		}
+	}
+	// This slice measures an Int64 stored let: one constructor argument and
+	// one getter result. A mutable Int64 property would also need its setter
+	// parameter rendered as int64; keep that distinct shape refused.
+	if goResult == "int64" && hasSetter {
+		return PropertyBinding{}, false
 	}
 	if !hasGetter {
 		return PropertyBinding{}, false
@@ -3265,6 +3360,17 @@ func exportedName(name string) string {
 	r := []rune(name)
 	r[0] = unicode.ToUpper(r[0])
 	return string(r)
+}
+
+// receiverGoName flattens a nested Swift nominal into one Go identifier.
+// Dots carry nesting in Swift source but are selectors in Go source, so they
+// cannot survive inside a generated type or symbol field name.
+func receiverGoName(name string) string {
+	parts := strings.Split(name, ".")
+	for i := range parts {
+		parts[i] = exportedName(parts[i])
+	}
+	return strings.Join(parts, "")
 }
 
 func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
@@ -4014,7 +4120,7 @@ func emitReceiverArgs(b *bytes.Buffer, params []string, prefix, fail string) {
 			fmt.Fprintf(b, "\tdefer func() { _ = %s.Release() }()\n", stringVar(i))
 			fmt.Fprintf(b, "\targs = append(args, swiftcall.Arg{Lo: uintptr(%s.CountAndFlags), Hi: %s.Object, Kind: swiftcall.KindInt})\n",
 				stringVar(i), stringVar(i))
-		case "int":
+		case "int", "int64":
 			fmt.Fprintf(b, "\targs = append(args, swiftcall.Int(uintptr(%s)))\n", name)
 		case "bool":
 			fmt.Fprintf(b, "\tif %s { args = append(args, swiftcall.Int(1)) } else { args = append(args, swiftcall.Int(0)) }\n", name)
@@ -4048,6 +4154,8 @@ func receiverResultExpr(goType string) string {
 		// every result type, which for a Double read the wrong register
 		// file and answered a number that was never computed.
 		return "\treturn math.Float64frombits(uint64(result.F[0][0])), nil\n}\n\n"
+	case "int64":
+		return "\treturn int64(result.R1), nil\n}\n\n"
 	default:
 		return "\treturn int(result.R1), nil\n}\n\n"
 	}
@@ -4223,7 +4331,7 @@ func (g *Generator) emitHandleGates(b *bytes.Buffer, bound []Binding, receivers 
 		if len(receivers) > 0 {
 			r := receivers[0]
 			fmt.Fprintf(b, "\tif _, err := h.New%s(%s); !errors.Is(err, swiftcall.ErrClosed) {\n\t\tt.Fatalf(\"new value after Close = %%v, want swiftcall.ErrClosed\", err)\n\t}\n",
-				r.GoName, receiverPropertyGoArgs(r, 0))
+				r.GoName, g.receiverPropertyGoArgs(r, 0))
 		}
 		b.WriteString("}\n\n")
 	}
@@ -4250,7 +4358,7 @@ func (g *Generator) emitHandleGates(b *bytes.Buffer, bound []Binding, receivers 
 			b.WriteString("// longer matches its handle's.\n")
 			b.WriteString("func TestValueOutlivesItsHandle(t *testing.T) {\n\trequireImage(t)\n")
 			b.WriteString("\th, err := Open(libraryPath)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n")
-			fmt.Fprintf(b, "\tv, err := h.New%s(%s)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n", r.GoName, receiverPropertyGoArgs(r, 0))
+			fmt.Fprintf(b, "\tv, err := h.New%s(%s)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n", r.GoName, g.receiverPropertyGoArgs(r, 0))
 			// The value deliberately outlives its handle, and it
 			// still owns Swift storage. Dropping it leaks, and for
 			// a resilient struct the leak is loud: the buffer is
@@ -4629,8 +4737,8 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			if valueChainUndifferentiated(method) {
 				continue
 			}
-			for row := 0; row < sampleRows; row++ {
-				swiftArgs := receiverSwiftArgs(receiver, row)
+			for row := 0; row < g.receiverSampleRows(receiver); row++ {
+				swiftArgs := g.receiverSwiftArgs(receiver, row)
 				swiftExpr := receiver.TypeName + "(" + swiftArgs + ")." + method.SwiftName + "(" + receiverMethodSwiftArgs(receiver, method, row) + ")"
 				if method.Async {
 					// An async member is awaited, and Swift's
@@ -4645,14 +4753,14 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				fmt.Fprintf(&b, "\t\t{\n")
 				fmt.Fprintf(&b, "\t\t\tName: %q,\n", fmt.Sprintf("%s.%s(%s)/%d", receiver.TypeName, method.SwiftName, swiftSelector(method.Labels), row))
 				fmt.Fprintf(&b, "\t\t\tSwift: %q,\n", swiftExpr)
-				fmt.Fprintf(&b, "\t\t\tGo: func() string { return verify%s%s(%s) },\n", receiver.GoName, method.GoName, receiverGoArgs(receiver, method, row))
+				fmt.Fprintf(&b, "\t\t\tGo: func() string { return verify%s%s(%s) },\n", receiver.GoName, method.GoName, g.receiverGoArgs(receiver, method, row))
 				fmt.Fprintf(&b, "\t\t},\n")
 			}
 		}
 		for _, property := range receiver.Properties {
-			for row := 0; row < sampleRows; row++ {
-				args := receiverPropertyGoArgs(receiver, row)
-				fmt.Fprintf(&b, "\t\t{ Name: %q, Swift: %q, Go: func() string { return fmt.Sprint(swiftVerify%s%s(%s)) } },\n", receiver.TypeName+"."+property.Name, receiver.TypeName+"("+receiverSwiftArgs(receiver, row)+")."+property.Name, receiver.GoName, property.GoName, args)
+			for row := 0; row < g.receiverSampleRows(receiver); row++ {
+				args := g.receiverPropertyGoArgs(receiver, row)
+				fmt.Fprintf(&b, "\t\t{ Name: %q, Swift: %q, Go: func() string { return fmt.Sprint(swiftVerify%s%s(%s)) } },\n", receiver.TypeName+"."+property.Name, receiver.TypeName+"("+g.receiverSwiftArgs(receiver, row)+")."+property.Name, receiver.GoName, property.GoName, args)
 			}
 		}
 	}
@@ -4871,10 +4979,10 @@ func emitValueResultVerifyHelper(b *bytes.Buffer, bind Binding, property Propert
 	b.WriteString("\treturn fmt.Sprint(got)\n}\n\n")
 }
 
-func receiverSwiftArgs(receiver ReceiverBinding, row int) string {
+func (g *Generator) receiverSwiftArgs(receiver ReceiverBinding, row int) string {
 	var out []string
 	for i, label := range receiver.InitLabels {
-		lit := receiverSampleSwift(receiver.InitParams[i], row, i)
+		lit, _ := g.receiverSample(receiver, row, i)
 		if label != "" {
 			lit = label + ": " + lit
 		}
@@ -4895,10 +5003,11 @@ func receiverMethodSwiftArgs(receiver ReceiverBinding, method MethodBinding, row
 	return strings.Join(out, ", ")
 }
 
-func receiverGoArgs(receiver ReceiverBinding, method MethodBinding, row int) string {
+func (g *Generator) receiverGoArgs(receiver ReceiverBinding, method MethodBinding, row int) string {
 	var out []string
-	for i, typ := range receiver.InitParams {
-		out = append(out, receiverSampleGo(typ, row, i))
+	for i := range receiver.InitParams {
+		_, lit := g.receiverSample(receiver, row, i)
+		out = append(out, lit)
 	}
 	for i, typ := range method.Params {
 		out = append(out, receiverSampleGo(typ, row, i+len(receiver.InitParams)))
@@ -4906,10 +5015,11 @@ func receiverGoArgs(receiver ReceiverBinding, method MethodBinding, row int) str
 	return strings.Join(out, ", ")
 }
 
-func receiverPropertyGoArgs(receiver ReceiverBinding, row int) string {
+func (g *Generator) receiverPropertyGoArgs(receiver ReceiverBinding, row int) string {
 	var out []string
-	for i, typ := range receiver.InitParams {
-		out = append(out, receiverSampleGo(typ, row, i))
+	for i := range receiver.InitParams {
+		_, lit := g.receiverSample(receiver, row, i)
+		out = append(out, lit)
 	}
 	return strings.Join(out, ", ")
 }
@@ -4921,7 +5031,7 @@ func receiverPropertyGoArgs(receiver ReceiverBinding, row int) string {
 // one whose differential disagrees.
 func receiverSampleSwift(typ string, row, i int) string {
 	switch typ {
-	case "int":
+	case "int", "int64":
 		return strconv.Itoa(sampleInt(row, i))
 	case "bool":
 		return strconv.FormatBool(sampleBool(row, i))
@@ -4959,7 +5069,7 @@ func receiverSampleText(row, i int) string {
 
 func receiverSampleGo(typ string, row, i int) string {
 	switch typ {
-	case "int":
+	case "int", "int64":
 		return strconv.Itoa(sampleInt(row, i))
 	case "bool":
 		return strconv.FormatBool(sampleBool(row, i))

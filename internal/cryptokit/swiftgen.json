@@ -10,6 +10,10 @@
 		"SHA384",
 		"SHA512"
 	],
+	"verify_samples": {
+		"path": "internal/cryptokit/verify_samples.json",
+		"sha256": "d7699a63bd2eb198c902cfd2f6edc529d8a69daedc6e90042319633b1df9a694"
+	},
 	"compatibility": {
 		"generator": "swiftgen",
 		"target": "arm64e-apple-macos26.5",
@@ -18,21 +22,21 @@
 		"library_evolution": true,
 		"interface_sha256": "aa317d8eec67bcc2963b89c28e2af4fc8682904be8c86e91c143075bd5ecb447",
 		"declarations": 522,
-		"accepted": 31,
-		"refused": 491
+		"accepted": 33,
+		"refused": 489
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "da9e9219a4315cac763f7525f527699e1848818277b747f5a8a83c0b82503009"
+			"sha256": "e619d1c6600bcff94084bb2d4cb39ee5d07a8225d237badc6d2ea888a21cb1e8"
 		},
 		{
 			"name": "cryptokit.go",
-			"sha256": "1690bee8139d86bff79cf84ab802b5a0ba605109b2831435695266bed8606d37"
+			"sha256": "6928b2f0ec8fc0f3aaa720b9ad97243e17a75c2a64aeddb24cb48caaa2587101"
 		},
 		{
 			"name": "cryptokit_verify_test.go",
-			"sha256": "01f87cb807b51fc92ec4158737f013751b744af1de645b89a7b9b4fe6f9698fb"
+			"sha256": "4c80ac359e502c4e6010dcc55c573aa9106db49bb8e7171cdc57a2153e02967d"
 		}
 	],
 	"routes": [
@@ -71,6 +75,8 @@
 				"$s9CryptoKit12SHA256DigestVMa",
 				"$s9CryptoKit12SHA384DigestVMa",
 				"$s9CryptoKit12SHA512DigestVMa",
+				"$s9CryptoKit16SymmetricKeySizeV8bitCountACSi_tcfC",
+				"$s9CryptoKit16SymmetricKeySizeV8bitCountSivg",
 				"$s9CryptoKit16SymmetricKeySizeVMa",
 				"$s9CryptoKit6SHA256V6update13bufferPointerySW_tF",
 				"$s9CryptoKit6SHA256V8finalizeAA0C6DigestVyF",

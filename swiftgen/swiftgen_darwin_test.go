@@ -203,7 +203,18 @@ func generate(t *testing.T) (*Result, string) {
 	writeB4Gate(t, outDir)
 	writeA1AsyncGate(t, outDir)
 	writeF2AsyncGate(t, outDir)
+	writePlan013Gate(t, outDir)
 	return res, outDir
+}
+
+//go:embed testdata/plan013/zz_plan013_test.go
+var plan013Gate []byte
+
+func writePlan013Gate(t *testing.T, outDir string) {
+	t.Helper()
+	if err := os.WriteFile(filepath.Join(outDir, "zz_plan013_test.go"), plan013Gate, 0o644); err != nil {
+		t.Fatal(err)
+	}
 }
 
 // closeOrderGate is the fixture's own gate over the generated close contract,
@@ -1472,7 +1483,10 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// lands on "unsupported property type". No rule changed and no
 		// declaration changed verdict. See "## Changed expectations" in
 		// the F1 record.
-		"property accessor is unresolved or unsupported": 30,
+		// Plan 013 models a stored let as getter-only instead of probing a
+		// setter Swift never emitted. Six lets leave this bucket; five are
+		// still refused by downstream receiver gates and one binds directly.
+		"property accessor is unresolved or unsupported": 24,
 		"receiver parent is not a resilient struct":      4,
 		// D1 split the string above. It covered four unrelated
 		// mechanisms; these two name two of them, and the classifier's

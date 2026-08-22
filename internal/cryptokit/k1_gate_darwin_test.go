@@ -405,13 +405,13 @@ func TestK1GeneratedFilesMatchTheirManifest(t *testing.T) {
 // widening nobody could point at afterwards.
 const (
 	k1Declarations    = 522
-	k1Accepted        = 31
+	k1Accepted        = 33
 	k1InterfaceSHA256 = "aa317d8eec67bcc2963b89c28e2af4fc8682904be8c86e91c143075bd5ecb447"
 )
 
 // k1TopRefusals is the frozen head of the refusal-reason histogram: every
-// reason that accounts for five or more of the 491 refusals, with its exact
-// count. Together they are 404 of the 491.
+// reason that accounts for five or more of the 489 refusals, with its exact
+// count. Together they are 402 of the 489.
 //
 // It is here so the project's numbers say not only how much of CryptoKit is
 // refused but WHY, in the generator's own words. A change to any one of these
@@ -439,6 +439,9 @@ const (
 // That conformance widening left Accepted unchanged at 28. Resilient-result
 // admission later added exactly SymmetricKeySize.bits128, bits192 and bits256,
 // taking Accepted to 31 while leaving this histogram head unchanged.
+// Plan 013 then admitted SymmetricKeySize.init(bitCount:) and bitCount.getter.
+// They remove one row each from the initializer and unresolved-accessor
+// buckets, taking Accepted to 33.
 //
 // This is the corollary stated as a measurement: a refusal removed does not
 // reveal a binding, it reveals the next refusal.
@@ -449,11 +452,11 @@ const (
 var k1TopRefusals = map[string]int{
 	"not a function; only functions are bound":                                                                         248,
 	"generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired":               24,
-	"initializer is ambiguous or unsupported":                                                                          6,
+	"initializer is ambiguous or unsupported":                                                                          5,
 	"unsupported-shape: member of extension CryptoKit.HPKE; nested extension":                                          16,
 	"generic receiver parent":                                                                                          15,
 	"generic: generic signature":                                                                                       15,
-	"property accessor is unresolved or unsupported":                                                                   12,
+	"property accessor is unresolved or unsupported":                                                                   11,
 	"unsupported-shape: member of extension CryptoKit.Insecure; nested extension":                                      12,
 	"unsupported property type":                                                                                        11,
 	"member of extension HPKE; no receiver wrapper is built for that type":                                             8,
@@ -467,7 +470,7 @@ var k1TopRefusals = map[string]int{
 
 // k1AcceptedIdentities is the exact identity list the generator bound, in the order
 // conformance.json records it. Naming them rather than counting them is what
-// turns "28 accepted" into a statement about which twenty-eight.
+// turns "33 accepted" into a statement about which thirty-three.
 var k1AcceptedIdentities = []string{
 	"CryptoKit.SHA3_256.blockByteCount.getter",
 	"CryptoKit.SHA3_256.byteCount.getter",
@@ -497,9 +500,11 @@ var k1AcceptedIdentities = []string{
 	"CryptoKit.SHA512.init()",
 	"CryptoKit.SHA512.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
 	"CryptoKit.SHA512.finalize->CryptoKit.SHA512.Digest",
+	"CryptoKit.SymmetricKeySize.bitCount.getter",
 	"CryptoKit.SymmetricKeySize.bits128.getter",
 	"CryptoKit.SymmetricKeySize.bits192.getter",
 	"CryptoKit.SymmetricKeySize.bits256.getter",
+	"CryptoKit.SymmetricKeySize.init(bitCount: Swift.Int)",
 	"CryptoKit.SHA256Digest.byteCount.getter",
 	"CryptoKit.SHA384Digest.byteCount.getter",
 	"CryptoKit.SHA512Digest.byteCount.getter",

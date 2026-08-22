@@ -144,6 +144,7 @@ func gen(args []string) error {
 	swiftEnv := fs.String("swiftenv", "", "comma-separated environment entries for the differential test")
 	selectionPath := fs.String("select", "", "JSON receiver selection manifest")
 	substitutionPath := fs.String("substitutions", "", "JSON list of generic substitutions to bind")
+	verifySamplesPath := fs.String("verify-samples", "", "JSON declaration-specific differential samples with provenance")
 	minimumMacOS := fs.String("macos", "", "minimum macOS version the generated package targets, as in 26.0")
 	arch := fs.String("arch", "arm64", "architecture the interface must name: arm64, or arm64e for a module that ships no arm64 slice")
 	importList := fs.String("imports", "", "comma-separated Module=path interfaces read for their public nominal kinds, for extensions of foreign types")
@@ -154,7 +155,7 @@ func gen(args []string) error {
 	}
 	rest := fs.Args()
 	if len(rest) != 5 || rest[3] != "-o" {
-		return fmt.Errorf("usage: swiftgo gen -macos <version> [-arch arm64|arm64e] [-imports list] [-select path] [-substitutions path] [-swiftflags list] [-swiftenv list] [-swiftimports list] [-valuechains list] <interface> <Module> <library> -o <dir>")
+		return fmt.Errorf("usage: swiftgo gen -macos <version> [-arch arm64|arm64e] [-imports list] [-select path] [-substitutions path] [-verify-samples path] [-swiftflags list] [-swiftenv list] [-swiftimports list] [-valuechains list] <interface> <Module> <library> -o <dir>")
 	}
 	iface, module, library, outdir := rest[0], rest[1], rest[2], rest[4]
 	if *minimumMacOS == "" {
@@ -207,8 +208,9 @@ func gen(args []string) error {
 		Imports:           imports,
 		SelectionFile:     *selectionPath,
 		SubstitutionsFile: *substitutionPath,
-		Typealiases:  f.Typealiases,
-		Require:      &require,
+		VerifySamplesFile: *verifySamplesPath,
+		Typealiases:       f.Typealiases,
+		Require:           &require,
 	}
 	if *selectionPath != "" {
 		data, err := os.ReadFile(*selectionPath)
@@ -229,6 +231,17 @@ func gen(args []string) error {
 		if err := decodeJSON(data, &g.Substitutions); err != nil {
 			return fmt.Errorf("decode substitutions: %w", err)
 		}
+	}
+	if *verifySamplesPath != "" {
+		data, err := os.ReadFile(*verifySamplesPath)
+		if err != nil {
+			return fmt.Errorf("read verify samples: %w", err)
+		}
+		var samples swiftgen.VerifySamples
+		if err := decodeJSON(data, &samples); err != nil {
+			return fmt.Errorf("decode verify samples: %w", err)
+		}
+		g.VerifySamples = &samples
 	}
 	res, err := g.Generate()
 	if err != nil {

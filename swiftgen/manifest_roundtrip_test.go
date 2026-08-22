@@ -141,7 +141,7 @@ func TestManifestInputGapsReadsTheSchemaItIsGiven(t *testing.T) {
 // have recorded an input and did not is indistinguishable, to any reader, from
 // one that had none. So the check has to be that the writer carries each input
 // it was handed into the document, by content and not only by location. Delete
-// any of the four assignments in [Generator.Manifest] and this goes RED.
+// any assignment in [Generator.Manifest] and this goes RED.
 func TestManifestRecordsTheInputsItWasGiven(t *testing.T) {
 	dir := t.TempDir()
 	write := func(name, body string) string {
@@ -154,6 +154,7 @@ func TestManifestRecordsTheInputsItWasGiven(t *testing.T) {
 	iface := write("Other.swiftinterface", "// swift-interface-format-version: 1.0\n")
 	selection := write("select.json", `{"receivers":[]}`)
 	substitutions := write("subs.json", `[]`)
+	verifySamples := write("verify-samples.json", `{"module":"Fixture","bindings":[]}`)
 
 	g := &Generator{
 		Module:            "Fixture",
@@ -163,6 +164,7 @@ func TestManifestRecordsTheInputsItWasGiven(t *testing.T) {
 		Imports:           []Import{{Module: "Other", Path: iface}},
 		SelectionFile:     selection,
 		SubstitutionsFile: substitutions,
+		VerifySamplesFile: verifySamples,
 	}
 	man, err := g.Manifest(&Result{})
 	if err != nil {
@@ -194,6 +196,7 @@ func TestManifestRecordsTheInputsItWasGiven(t *testing.T) {
 	}{
 		{"-select", man.Selection, selection},
 		{"-substitutions", man.Substitutions, substitutions},
+		{"-verify-samples", man.VerifySamples, verifySamples},
 	} {
 		if tt.got == nil {
 			t.Errorf("%s was given as %s and the manifest records nothing", tt.what, tt.path)
@@ -207,7 +210,7 @@ func TestManifestRecordsTheInputsItWasGiven(t *testing.T) {
 		}
 	}
 
-	// Null control: a generation given none of the four records none of
+	// Null control: a generation given none of the inputs records none of
 	// them, so the assertions above failed on what they were handed rather
 	// than on something the writer always emits.
 	bare := &Generator{Module: "Fixture", Library: "libfixture.dylib", MinimumMacOS: "26.0"}
@@ -215,7 +218,7 @@ func TestManifestRecordsTheInputsItWasGiven(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(empty.Imports) != 0 || len(empty.SwiftImports) != 0 || empty.Selection != nil || empty.Substitutions != nil {
+	if len(empty.Imports) != 0 || len(empty.SwiftImports) != 0 || empty.Selection != nil || empty.Substitutions != nil || empty.VerifySamples != nil {
 		t.Errorf("a generation given no inputs recorded some: %+v", empty)
 	}
 }

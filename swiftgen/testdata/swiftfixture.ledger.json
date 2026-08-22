@@ -312,14 +312,12 @@
     {
       "index": 57,
       "identity": "swiftfixture.SwiftarrayxTracker.id.getter",
-      "verdict": "refused",
-      "reason": "property accessor is unresolved or unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 58,
       "identity": "swiftfixture.SwiftarrayxTracker.init(id: Swift.Int)",
-      "verdict": "refused",
-      "reason": "initializer is ambiguous or unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 59,
@@ -472,8 +470,7 @@
     {
       "index": 87,
       "identity": "swiftfixture.SwifterrorxNativeError.code.getter",
-      "verdict": "refused",
-      "reason": "property accessor is unresolved or unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 88,
@@ -499,14 +496,12 @@
     {
       "index": 92,
       "identity": "swiftfixture.SwifterrorxLocalizedError.code.getter",
-      "verdict": "refused",
-      "reason": "property accessor is unresolved or unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 93,
       "identity": "swiftfixture.SwifterrorxLocalizedError.init(code: Swift.Int)",
-      "verdict": "refused",
-      "reason": "initializer is ambiguous or unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 94,
@@ -2101,14 +2096,12 @@
     {
       "index": 383,
       "identity": "swiftfixture.T2axTracker.id.getter",
-      "verdict": "refused",
-      "reason": "property accessor is unresolved or unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 384,
       "identity": "swiftfixture.T2axTracker.init(id: Swift.Int)",
-      "verdict": "refused",
-      "reason": "initializer is ambiguous or unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 385,
@@ -2391,14 +2384,12 @@
     {
       "index": 436,
       "identity": "swiftfixture.T2bxOwnedStorage.code.getter",
-      "verdict": "refused",
-      "reason": "property accessor is unresolved or unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 437,
       "identity": "swiftfixture.T2bxOwnedStorage.init(code: Swift.Int)",
-      "verdict": "refused",
-      "reason": "initializer is ambiguous or unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 438,
@@ -2522,14 +2513,12 @@
     {
       "index": 460,
       "identity": "swiftfixture.T2bxAnyValueStorage.code.getter",
-      "verdict": "refused",
-      "reason": "property accessor is unresolved or unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 461,
       "identity": "swiftfixture.T2bxAnyValueStorage.init(code: Swift.Int)",
-      "verdict": "refused",
-      "reason": "initializer is ambiguous or unsupported"
+      "verdict": "accepted"
     },
     {
       "index": 462,
@@ -3807,7 +3796,7 @@
     "generic-runtime: conformance requirement H : swiftfixture.T3xRooted; no witness table is acquired": 1,
     "generic-runtime: conformance requirement T : swiftfixture.CustomValueProtocol; no witness table is acquired": 1,
     "generic: generic signature": 3,
-    "initializer is ambiguous or unsupported": 9,
+    "initializer is ambiguous or unsupported": 4,
     "key-path: erased key path parameter; the root and value types are not in the type": 2,
     "key-path: key path parameter; the value is a runtime-built class instance no binding constructs": 5,
     "key-path: key path result; the value is a runtime-built class instance no binding constructs": 5,
@@ -3833,7 +3822,7 @@
     "parameter 0 has type \"swiftfixture.DestroyTracker?\": optional payload swiftfixture.DestroyTracker: type \"swiftfixture.DestroyTracker\" has no measured Go lowering": 1,
     "parameter 0 has type \"swiftfixture.T2bxAnyValue\": T2bxAnyValue is an erasing box: a frozen struct whose one stored property is the class reference swiftfixture.T2bxAnyValueStorage, so the value is returned directly in one register at +1 and nothing here runs the release it owes": 1,
     "parameter 0 type PackedSubword cannot be constructed; its initializer is not bound": 1,
-    "property accessor is unresolved or unsupported": 30,
+    "property accessor is unresolved or unsupported": 24,
     "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 27,
     "receiver method is ambiguous or unsupported": 6,
     "receiver parent has inheritance or conformance": 11,

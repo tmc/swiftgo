@@ -1,0 +1,14 @@
+{
+  "module": "CryptoKit",
+  "bindings": [
+    {
+      "identity": "CryptoKit.SymmetricKeySize.init(bitCount: Swift.Int)",
+      "source": "CryptoKit.swiftinterface declares SymmetricKeySize.bits128, bits192, and bits256 as canonical values",
+      "rows": [
+        [128],
+        [192],
+        [256]
+      ]
+    }
+  ]
+}

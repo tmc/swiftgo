@@ -4,127 +4,234 @@
   "accepted": [
     {
       "index": 9,
-      "identity": "CryptoKit.SHA3_256.blockByteCount.getter"
+      "identity": "CryptoKit.SHA3_256.blockByteCount.getter",
+      "symbols": [
+        "$s9CryptoKit8SHA3_256V14blockByteCountSivgZ"
+      ]
     },
     {
       "index": 10,
-      "identity": "CryptoKit.SHA3_256.byteCount.getter"
+      "identity": "CryptoKit.SHA3_256.byteCount.getter",
+      "symbols": [
+        "$s9CryptoKit8SHA3_256V9byteCountSivgZ"
+      ]
     },
     {
       "index": 15,
-      "identity": "CryptoKit.SHA3_384.blockByteCount.getter"
+      "identity": "CryptoKit.SHA3_384.blockByteCount.getter",
+      "symbols": [
+        "$s9CryptoKit8SHA3_384V14blockByteCountSivgZ"
+      ]
     },
     {
       "index": 16,
-      "identity": "CryptoKit.SHA3_384.byteCount.getter"
+      "identity": "CryptoKit.SHA3_384.byteCount.getter",
+      "symbols": [
+        "$s9CryptoKit8SHA3_384V9byteCountSivgZ"
+      ]
     },
     {
       "index": 21,
-      "identity": "CryptoKit.SHA3_512.blockByteCount.getter"
+      "identity": "CryptoKit.SHA3_512.blockByteCount.getter",
+      "symbols": [
+        "$s9CryptoKit8SHA3_512V14blockByteCountSivgZ"
+      ]
     },
     {
       "index": 22,
-      "identity": "CryptoKit.SHA3_512.byteCount.getter"
+      "identity": "CryptoKit.SHA3_512.byteCount.getter",
+      "symbols": [
+        "$s9CryptoKit8SHA3_512V9byteCountSivgZ"
+      ]
     },
     {
       "index": 98,
-      "identity": "CryptoKit.SHA256.blockByteCount.getter"
+      "identity": "CryptoKit.SHA256.blockByteCount.getter",
+      "symbols": [
+        "$s9CryptoKit6SHA256V14blockByteCountSivgZ"
+      ]
     },
     {
       "index": 99,
-      "identity": "CryptoKit.SHA256.byteCount.getter"
+      "identity": "CryptoKit.SHA256.byteCount.getter",
+      "symbols": [
+        "$s9CryptoKit6SHA256V9byteCountSivgZ"
+      ]
     },
     {
       "index": 100,
-      "identity": "CryptoKit.SHA256.init()"
+      "identity": "CryptoKit.SHA256.init()",
+      "symbols": [
+        "$s9CryptoKit6SHA256VACycfC"
+      ]
     },
     {
       "index": 101,
-      "identity": "CryptoKit.SHA256.update:bufferPointer=Swift.UnsafeRawBufferPointer#false"
+      "identity": "CryptoKit.SHA256.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
+      "symbols": [
+        "$s9CryptoKit6SHA256V6update13bufferPointerySW_tF"
+      ]
     },
     {
       "index": 102,
-      "identity": "CryptoKit.SHA256.finalize-\u003eCryptoKit.SHA256.Digest"
+      "identity": "CryptoKit.SHA256.finalize-\u003eCryptoKit.SHA256.Digest",
+      "symbols": [
+        "$s9CryptoKit6SHA256V8finalizeAA0C6DigestVyF"
+      ]
     },
     {
       "index": 104,
-      "identity": "CryptoKit.SHA384.blockByteCount.getter"
+      "identity": "CryptoKit.SHA384.blockByteCount.getter",
+      "symbols": [
+        "$s9CryptoKit6SHA384V14blockByteCountSivgZ"
+      ]
     },
     {
       "index": 105,
-      "identity": "CryptoKit.SHA384.byteCount.getter"
+      "identity": "CryptoKit.SHA384.byteCount.getter",
+      "symbols": [
+        "$s9CryptoKit6SHA384V9byteCountSivgZ"
+      ]
     },
     {
       "index": 106,
-      "identity": "CryptoKit.SHA384.init()"
+      "identity": "CryptoKit.SHA384.init()",
+      "symbols": [
+        "$s9CryptoKit6SHA384VACycfC"
+      ]
     },
     {
       "index": 107,
-      "identity": "CryptoKit.SHA384.update:bufferPointer=Swift.UnsafeRawBufferPointer#false"
+      "identity": "CryptoKit.SHA384.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
+      "symbols": [
+        "$s9CryptoKit6SHA384V6update13bufferPointerySW_tF"
+      ]
     },
     {
       "index": 108,
-      "identity": "CryptoKit.SHA384.finalize-\u003eCryptoKit.SHA384.Digest"
+      "identity": "CryptoKit.SHA384.finalize-\u003eCryptoKit.SHA384.Digest",
+      "symbols": [
+        "$s9CryptoKit6SHA384V8finalizeAA0C6DigestVyF"
+      ]
     },
     {
       "index": 110,
-      "identity": "CryptoKit.SHA512.blockByteCount.getter"
+      "identity": "CryptoKit.SHA512.blockByteCount.getter",
+      "symbols": [
+        "$s9CryptoKit6SHA512V14blockByteCountSivgZ"
+      ]
     },
     {
       "index": 111,
-      "identity": "CryptoKit.SHA512.byteCount.getter"
+      "identity": "CryptoKit.SHA512.byteCount.getter",
+      "symbols": [
+        "$s9CryptoKit6SHA512V9byteCountSivgZ"
+      ]
     },
     {
       "index": 112,
-      "identity": "CryptoKit.SHA512.init()"
+      "identity": "CryptoKit.SHA512.init()",
+      "symbols": [
+        "$s9CryptoKit6SHA512VACycfC"
+      ]
     },
     {
       "index": 113,
-      "identity": "CryptoKit.SHA512.update:bufferPointer=Swift.UnsafeRawBufferPointer#false"
+      "identity": "CryptoKit.SHA512.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
+      "symbols": [
+        "$s9CryptoKit6SHA512V6update13bufferPointerySW_tF"
+      ]
     },
     {
       "index": 114,
-      "identity": "CryptoKit.SHA512.finalize-\u003eCryptoKit.SHA512.Digest"
+      "identity": "CryptoKit.SHA512.finalize-\u003eCryptoKit.SHA512.Digest",
+      "symbols": [
+        "$s9CryptoKit6SHA512V8finalizeAA0C6DigestVyF"
+      ]
+    },
+    {
+      "index": 132,
+      "identity": "CryptoKit.SymmetricKeySize.bitCount.getter",
+      "symbols": [
+        "$s9CryptoKit16SymmetricKeySizeV8bitCountSivg"
+      ]
     },
     {
       "index": 133,
-      "identity": "CryptoKit.SymmetricKeySize.bits128.getter"
+      "identity": "CryptoKit.SymmetricKeySize.bits128.getter",
+      "symbols": [
+        "$s9CryptoKit16SymmetricKeySizeV7bits128ACvgZ"
+      ]
     },
     {
       "index": 134,
-      "identity": "CryptoKit.SymmetricKeySize.bits192.getter"
+      "identity": "CryptoKit.SymmetricKeySize.bits192.getter",
+      "symbols": [
+        "$s9CryptoKit16SymmetricKeySizeV7bits192ACvgZ"
+      ]
     },
     {
       "index": 135,
-      "identity": "CryptoKit.SymmetricKeySize.bits256.getter"
+      "identity": "CryptoKit.SymmetricKeySize.bits256.getter",
+      "symbols": [
+        "$s9CryptoKit16SymmetricKeySizeV7bits256ACvgZ"
+      ]
+    },
+    {
+      "index": 136,
+      "identity": "CryptoKit.SymmetricKeySize.init(bitCount: Swift.Int)",
+      "symbols": [
+        "$s9CryptoKit16SymmetricKeySizeV8bitCountACSi_tcfC"
+      ]
     },
     {
       "index": 317,
-      "identity": "CryptoKit.SHA256Digest.byteCount.getter"
+      "identity": "CryptoKit.SHA256Digest.byteCount.getter",
+      "symbols": [
+        "$s9CryptoKit12SHA256DigestV9byteCountSivgZ"
+      ]
     },
     {
       "index": 323,
-      "identity": "CryptoKit.SHA384Digest.byteCount.getter"
+      "identity": "CryptoKit.SHA384Digest.byteCount.getter",
+      "symbols": [
+        "$s9CryptoKit12SHA384DigestV9byteCountSivgZ"
+      ]
     },
     {
       "index": 329,
-      "identity": "CryptoKit.SHA512Digest.byteCount.getter"
+      "identity": "CryptoKit.SHA512Digest.byteCount.getter",
+      "symbols": [
+        "$s9CryptoKit12SHA512DigestV9byteCountSivgZ"
+      ]
     },
     {
       "index": 347,
-      "identity": "CryptoKit.SHA3_256Digest.byteCount.getter"
+      "identity": "CryptoKit.SHA3_256Digest.byteCount.getter",
+      "symbols": [
+        "$s9CryptoKit14SHA3_256DigestV9byteCountSivgZ"
+      ]
     },
     {
       "index": 353,
-      "identity": "CryptoKit.SHA3_384Digest.byteCount.getter"
+      "identity": "CryptoKit.SHA3_384Digest.byteCount.getter",
+      "symbols": [
+        "$s9CryptoKit14SHA3_384DigestV9byteCountSivgZ"
+      ]
     },
     {
       "index": 359,
-      "identity": "CryptoKit.SHA3_512Digest.byteCount.getter"
+      "identity": "CryptoKit.SHA3_512Digest.byteCount.getter",
+      "symbols": [
+        "$s9CryptoKit14SHA3_512DigestV9byteCountSivgZ"
+      ]
     },
     {
       "index": 365,
-      "identity": "CryptoKit.ext:SecureEnclave.isAvailable.getter"
+      "identity": "CryptoKit.ext:SecureEnclave.isAvailable.getter",
+      "symbols": [
+        "$s9CryptoKit13SecureEnclaveO11isAvailableSbvgZ"
+      ]
     }
   ],
   "refused": [
@@ -1168,26 +1275,6 @@
       "reason": "not a function; only functions are bound",
       "receiver_reasons": [
         "not a function; only functions are bound"
-      ]
-    },
-    {
-      "index": 132,
-      "identity": "CryptoKit.SymmetricKeySize.bitCount.getter",
-      "name": "bitCount",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 136,
-      "identity": "CryptoKit.SymmetricKeySize.init(bitCount: Swift.Int)",
-      "name": "(unnamed init)",
-      "reason": "initializer is ambiguous or unsupported",
-      "receiver_reasons": [
-        "initializer is ambiguous or unsupported",
-        "receiver parent has inheritance or conformance"
       ]
     },
     {
@@ -4609,7 +4696,7 @@
       ]
     }
   ],
-  "conformance_sole_refusal": 0,
+  "conformance_sole_refusal": 2,
   "resilient_result_sole_refusal": 0,
   "class_method_sole_refusal": 0,
   "class_property_sole_refusal": 0,

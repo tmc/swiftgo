@@ -1,0 +1,106 @@
+//go:build darwin && arm64
+
+package swiftgen
+
+import (
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/tmc/swiftgo/swiftinterface"
+)
+
+const lwcrLibrary = "/System/Library/Frameworks/LightweightCodeRequirements.framework/LightweightCodeRequirements"
+
+func TestPlan013LWCRRoundTrip(t *testing.T) {
+	sdk, err := exec.Command("xcrun", "--show-sdk-path").Output()
+	if err != nil {
+		t.Skipf("xcrun --show-sdk-path: %v", err)
+	}
+	iface := filepath.Join(strings.TrimSpace(string(sdk)), "System/Library/Frameworks/LightweightCodeRequirements.framework/Versions/A/Modules/LightweightCodeRequirements.swiftmodule/arm64e-apple-macos.swiftinterface")
+	parsed, err := swiftinterface.ParseModuleFile(iface, "LightweightCodeRequirements")
+	if err != nil {
+		t.Skipf("parse %s: %v", iface, err)
+	}
+	for i := range parsed.Decls {
+		parsed.Decls[i].Module = "LightweightCodeRequirements"
+		swiftinterface.Classify(&parsed.Decls[i], 0)
+	}
+	require, err := RequirementsFor("LightweightCodeRequirements", "arm64e")
+	if err != nil {
+		t.Fatal(err)
+	}
+	probe, err := ProbeImage(lwcrLibrary)
+	if err != nil {
+		t.Skipf("probe %s: %v", lwcrLibrary, err)
+	}
+	g := Generator{
+		Module:       "LightweightCodeRequirements",
+		Library:      lwcrLibrary,
+		Interface:    iface,
+		Header:       parsed.Header,
+		Require:      &require,
+		MinimumMacOS: "26.0",
+		Decls:        parsed.Decls,
+		Protocols:    parsed.Protocols,
+		Probe:        probe,
+	}
+	res, err := g.Generate()
+	if err != nil {
+		t.Fatalf("Generate: %v", err)
+	}
+	want := map[string]bool{
+		"LightweightCodeRequirements.ProcessCodeSigningFlags.ValueSet.rawValue.getter":             true,
+		"LightweightCodeRequirements.ProcessCodeSigningFlags.ValueSet.init(rawValue: Swift.Int64)": true,
+		"LightweightCodeRequirements.OnDiskCodeSigningFlags.ValueSet.rawValue.getter":              true,
+		"LightweightCodeRequirements.OnDiskCodeSigningFlags.ValueSet.init(rawValue: Swift.Int64)":  true,
+	}
+	if len(res.Accepted) != len(want) {
+		t.Fatalf("accepted = %d, want exactly %d", len(res.Accepted), len(want))
+	}
+	for _, accepted := range res.Accepted {
+		if !want[accepted.Identity] {
+			t.Errorf("unexpected accepted identity %q", accepted.Identity)
+		}
+		delete(want, accepted.Identity)
+	}
+	if len(want) != 0 {
+		t.Fatalf("missing accepted identities %v", want)
+	}
+
+	home, err := os.UserHomeDir()
+	if err != nil {
+		t.Fatal(err)
+	}
+	tmp := filepath.Join(home, "tmp", "agent-tmp")
+	if err := os.MkdirAll(tmp, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	dir, err := os.MkdirTemp(tmp, "swiftgo-lwcrgen-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { os.RemoveAll(dir) })
+	root, err := filepath.Abs("..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	mod := "module swiftgo-lwcrgen\n\ngo 1.27\n\nrequire github.com/tmc/swiftgo v0.0.0\n\nreplace github.com/tmc/swiftgo => " + root + "\n"
+	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(mod), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for name, content := range res.Files {
+		if err := os.WriteFile(filepath.Join(dir, name), content, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cmd := exec.Command("go", "test", "-mod=mod", "-count=1", "-run", "^TestDifferential$", "-v", ".")
+	cmd.Dir = dir
+	out, err := cmd.CombinedOutput()
+	t.Logf("generated package:\n%s", out)
+	if err != nil {
+		t.Fatal(err)
+	}
+}

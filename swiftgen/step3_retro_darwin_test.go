@@ -16,7 +16,10 @@ import (
 func TestStep3ConformanceSoleRetrodiction(t *testing.T) {
 	res, _ := generate(t)
 	t.Logf("conformance sole=%d resilient-result sole=%d class-method=%d class-property=%d class-subscript=%d compound-method=%d compound-property=%d compound-subscript=%d", res.ConformanceSoleRefusal, res.ResilientResultSoleRefusal, res.ClassMethodSoleRefusal, res.ClassPropertySoleRefusal, res.ClassSubscriptSoleRefusal, res.ClassMethodReceiverSoleRefusal, res.ClassPropertyReceiverSoleRefusal, res.ClassSubscriptReceiverSoleRefusal)
-	if got, want := res.ConformanceSoleRefusal, 54; got != want {
+	// Plan 013's compound receiver change admits eleven declarations. Three
+	// other declarations now reach the conformance gate as their sole
+	// blocker, moving the frozen counterfactual from 54 to 57.
+	if got, want := res.ConformanceSoleRefusal, 57; got != want {
 		t.Fatalf("conformance sole refusal = %d, want %d", got, want)
 	}
 	// Before resilient-result admission, 28d9217 measured two fixture
@@ -83,8 +86,8 @@ func TestStep3ConformanceSoleRetrodictionTooth(t *testing.T) {
 			defer func() { fixtureDecls[i].ParentHasInheritance = old }()
 			res, _ := generate(t)
 			// Removing this one conformance leaves one fewer declaration in
-			// the sole set: the measured delta is 54 -> 53.
-			if got, want := res.ConformanceSoleRefusal, 53; got != want {
+			// the sole set: after plan 013, the measured delta is 57 -> 56.
+			if got, want := res.ConformanceSoleRefusal, 56; got != want {
 				t.Fatalf("mutated conformance sole refusal = %d, want %d", got, want)
 			}
 			return

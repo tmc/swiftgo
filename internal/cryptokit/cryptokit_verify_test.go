@@ -15,6 +15,21 @@ import (
 	"github.com/tmc/swiftgo/swiftruntime"
 )
 
+func swiftVerifySymmetricKeySizeBitCount(a0 int) string {
+	v, err := lib.NewSymmetricKeySize(a0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.BitCount()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 // TestDifferential runs every binding in this package and the same
 // declaration compiled by Swift on identical arguments, and requires the
 // two to produce the same value.
@@ -85,6 +100,9 @@ func TestDifferential(t *testing.T) {
 			Swift: "CryptoKit.SHA512.byteCount",
 			Go:    func() string { return swiftVerifySHA512ByteCount() },
 		},
+		{Name: "bits128.bitCount", Swift: "CryptoKit.SymmetricKeySize.bits128.bitCount", Go: func() string { return swiftVerifySymmetricKeySizeBits128BitCount() }},
+		{Name: "bits192.bitCount", Swift: "CryptoKit.SymmetricKeySize.bits192.bitCount", Go: func() string { return swiftVerifySymmetricKeySizeBits192BitCount() }},
+		{Name: "bits256.bitCount", Swift: "CryptoKit.SymmetricKeySize.bits256.bitCount", Go: func() string { return swiftVerifySymmetricKeySizeBits256BitCount() }},
 		{
 			Name:  "byteCount/0",
 			Swift: "CryptoKit.SHA256Digest.byteCount",
@@ -120,6 +138,9 @@ func TestDifferential(t *testing.T) {
 			Swift: "CryptoKit.SecureEnclave.isAvailable",
 			Go:    func() string { return swiftVerifySecureEnclaveIsAvailable() },
 		},
+		{Name: "SymmetricKeySize.bitCount", Swift: "SymmetricKeySize(bitCount: 128).bitCount", Go: func() string { return fmt.Sprint(swiftVerifySymmetricKeySizeBitCount(128)) }},
+		{Name: "SymmetricKeySize.bitCount", Swift: "SymmetricKeySize(bitCount: 192).bitCount", Go: func() string { return fmt.Sprint(swiftVerifySymmetricKeySizeBitCount(192)) }},
+		{Name: "SymmetricKeySize.bitCount", Swift: "SymmetricKeySize(bitCount: 256).bitCount", Go: func() string { return fmt.Sprint(swiftVerifySymmetricKeySizeBitCount(256)) }},
 	})
 }
 func swiftVerifySHA3_256BlockByteCount() string {
@@ -213,6 +234,51 @@ func swiftVerifySHA512BlockByteCount() string {
 func swiftVerifySHA512ByteCount() string {
 	got, err := lib.SHA512ByteCount()
 	if err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifySymmetricKeySizeBits128BitCount() string {
+	v, err := lib.SymmetricKeySizeBits128()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.BitCount()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifySymmetricKeySizeBits192BitCount() string {
+	v, err := lib.SymmetricKeySizeBits192()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.BitCount()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifySymmetricKeySizeBits256BitCount() string {
+	v, err := lib.SymmetricKeySizeBits256()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.BitCount()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
 		panic(err)
 	}
 	return fmt.Sprint(got)

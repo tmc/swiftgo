@@ -1,0 +1,100 @@
+package swiftgen
+
+import (
+	"fmt"
+	"strconv"
+)
+
+// VerifySamples records declaration-specific inputs for generated
+// differentials. A declaration belongs here only when its stated input domain
+// excludes the generic samples used for its parameter types.
+type VerifySamples struct {
+	Module   string          `json:"module"`
+	Bindings []BindingSample `json:"bindings"`
+}
+
+// A BindingSample gives valid integer argument rows for one declaration.
+// Source names where the valid domain came from; it is required so a value
+// chosen merely because it made the test pass cannot become an oracle.
+type BindingSample struct {
+	Identity string  `json:"identity"`
+	Source   string  `json:"source"`
+	Rows     [][]int `json:"rows"`
+}
+
+func (g *Generator) verifySample(receiver ReceiverBinding) (BindingSample, bool) {
+	if g.VerifySamples == nil {
+		return BindingSample{}, false
+	}
+	for _, sample := range g.VerifySamples.Bindings {
+		if sample.Identity == receiver.InitIdentity {
+			return sample, true
+		}
+	}
+	return BindingSample{}, false
+}
+
+func (g *Generator) validateVerifySamples(receivers []ReceiverBinding) error {
+	if g.VerifySamples == nil {
+		return nil
+	}
+	if g.VerifySamples.Module != g.Module {
+		return fmt.Errorf("verify samples module %q does not match generator module %q", g.VerifySamples.Module, g.Module)
+	}
+	receiverByInit := make(map[string]ReceiverBinding, len(receivers))
+	for _, receiver := range receivers {
+		receiverByInit[receiver.InitIdentity] = receiver
+	}
+	seen := make(map[string]bool, len(g.VerifySamples.Bindings))
+	for _, sample := range g.VerifySamples.Bindings {
+		if sample.Identity == "" {
+			return fmt.Errorf("verify samples: binding has empty identity")
+		}
+		if seen[sample.Identity] {
+			return fmt.Errorf("verify samples: duplicate binding %q", sample.Identity)
+		}
+		seen[sample.Identity] = true
+		if sample.Source == "" {
+			return fmt.Errorf("verify samples for %q have no source", sample.Identity)
+		}
+		receiver, ok := receiverByInit[sample.Identity]
+		if !ok {
+			return fmt.Errorf("verify samples for %q match no accepted receiver initializer", sample.Identity)
+		}
+		if len(sample.Rows) == 0 {
+			return fmt.Errorf("verify samples for %q have no rows", sample.Identity)
+		}
+		rows := make(map[string]bool, len(sample.Rows))
+		for i, row := range sample.Rows {
+			if len(row) != len(receiver.InitParams) {
+				return fmt.Errorf("verify samples for %q row %d have %d arguments, want %d", sample.Identity, i, len(row), len(receiver.InitParams))
+			}
+			key := fmt.Sprint(row)
+			if rows[key] {
+				return fmt.Errorf("verify samples for %q repeat row %s", sample.Identity, key)
+			}
+			rows[key] = true
+			for j, typ := range receiver.InitParams {
+				if typ != "int" {
+					return fmt.Errorf("verify samples for %q argument %d have Go type %s, want int", sample.Identity, j, typ)
+				}
+			}
+		}
+	}
+	return nil
+}
+
+func (g *Generator) receiverSampleRows(receiver ReceiverBinding) int {
+	if sample, ok := g.verifySample(receiver); ok {
+		return len(sample.Rows)
+	}
+	return sampleRows
+}
+
+func (g *Generator) receiverSample(receiver ReceiverBinding, row, pos int) (string, string) {
+	if sample, ok := g.verifySample(receiver); ok {
+		v := strconv.Itoa(sample.Rows[row][pos])
+		return v, v
+	}
+	return receiverSampleSwift(receiver.InitParams[pos], row, pos), receiverSampleGo(receiver.InitParams[pos], row, pos)
+}

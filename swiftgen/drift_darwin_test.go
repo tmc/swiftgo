@@ -341,6 +341,7 @@ func TestGenArgsReplaysEveryRecordedInput(t *testing.T) {
 			Path:   "/tmp/subs.json",
 			SHA256: "cc",
 		},
+		VerifySamples: &FileRef{Path: "/tmp/verify-samples.json", SHA256: "dd"},
 	}
 	got := strings.Join(genArgs(man, "/tmp/iface.swiftinterface", "/tmp/out"), " ")
 	for _, want := range []string{
@@ -348,6 +349,7 @@ func TestGenArgsReplaysEveryRecordedInput(t *testing.T) {
 		"-swiftimports CoreAI",
 		"-select /tmp/select.json",
 		"-substitutions /tmp/subs.json",
+		"-verify-samples /tmp/verify-samples.json",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("genArgs = %s\nwant it to pass %q; an input the manifest records and the replay omits is what made a missing flag look like drift", got, want)
@@ -405,6 +407,9 @@ func genArgs(man Manifest, iface, out string) []string {
 	}
 	if man.Substitutions != nil {
 		args = append(args, "-substitutions", man.Substitutions.Path)
+	}
+	if man.VerifySamples != nil {
+		args = append(args, "-verify-samples", man.VerifySamples.Path)
 	}
 	return append(args, iface, man.Module, man.Library, "-o", out)
 }

@@ -94,6 +94,9 @@ type Handle struct {
 	symSHA512Init                        uintptr
 	symSHA512Finalize                    uintptr
 	symSHA512Update                      uintptr
+	symSymmetricKeySizeMetadata          uintptr
+	symSymmetricKeySizeInit              uintptr
+	symSymmetricKeySizeBitCountGetter    uintptr
 }
 
 // handleGen hands out one generation per open. A generation is never
@@ -184,6 +187,9 @@ func Open(path string) (*Handle, error) {
 		{"$s9CryptoKit6SHA512VACycfC", &lib.symSHA512Init},
 		{"$s9CryptoKit6SHA512V8finalizeAA0C6DigestVyF", &lib.symSHA512Finalize},
 		{"$s9CryptoKit6SHA512V6update13bufferPointerySW_tF", &lib.symSHA512Update},
+		{"$s9CryptoKit16SymmetricKeySizeVMa", &lib.symSymmetricKeySizeMetadata},
+		{"$s9CryptoKit16SymmetricKeySizeV8bitCountACSi_tcfC", &lib.symSymmetricKeySizeInit},
+		{"$s9CryptoKit16SymmetricKeySizeV8bitCountSivg", &lib.symSymmetricKeySizeBitCountGetter},
 	} {
 		var addr uintptr
 		var err error
@@ -537,6 +543,27 @@ var planSHA512Update = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
+var planSymmetricKeySizeMetadata = swiftcall.Plan{
+	Symbol: "$s9CryptoKit16SymmetricKeySizeVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planSymmetricKeySizeInit = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit16SymmetricKeySizeV8bitCountACSi_tcfC",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planSymmetricKeySizeBitCountGetter = swiftcall.Plan{
+	Symbol: "$s9CryptoKit16SymmetricKeySizeV8bitCountSivg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
 // SHA256Digest owns one CryptoKit.SHA256Digest a call answered. Its storage is sized and
 // aligned from the type's own value witness table at run time, and
 // [SHA256Digest.Close] destroys it through the same table.
@@ -766,85 +793,6 @@ func (v *SHA512Digest) StorageBytes() ([]byte, error) {
 // Close ends this value's life, exactly once, through the type's own
 // destroy witness. A value that holds nothing reports nothing.
 func (v *SHA512Digest) Close() error {
-	if v == nil || v.lib == nil || v.value == nil {
-		return nil
-	}
-	err := v.value.Destroy()
-	v.value = nil
-	return err
-}
-
-// SymmetricKeySize owns one CryptoKit.SymmetricKeySize a call answered. Its storage is sized and
-// aligned from the type's own value witness table at run time, and
-// [SymmetricKeySize.Close] destroys it through the same table.
-//
-// The type declares no initializer this package can call, so there is no
-// constructor for it: a value of this type exists only because a call
-// produced one.
-type SymmetricKeySize struct {
-	lib   *Handle
-	gen   uint64
-	value *swiftruntime.ManagedValue
-}
-
-func (v *SymmetricKeySize) check(lib *Handle) error {
-	if v == nil || v.lib == nil || v.value == nil {
-		return fmt.Errorf("cryptokit: SymmetricKeySize: %w", swiftcall.ErrClosed)
-	}
-	if lib != nil && v.lib != lib {
-		return fmt.Errorf("cryptokit: SymmetricKeySize: %w", swiftcall.ErrForeignHandle)
-	}
-	if v.lib.gen == 0 || v.gen != v.lib.gen {
-		return fmt.Errorf("cryptokit: SymmetricKeySize: %w", swiftcall.ErrClosed)
-	}
-	return nil
-}
-
-// Size reports the byte count the type's value witness table declares for
-// this value on this host, read at run time and never a constant.
-func (v *SymmetricKeySize) Size() (int, error) {
-	if err := v.check(nil); err != nil {
-		return 0, err
-	}
-	return int(v.value.Type().Layout().Size), nil
-}
-
-// StorageBytes copies this value's own storage — the Size bytes at its
-// address — and returns the copy.
-//
-// IT IS NOT A LAYOUT GUARANTEE. SymmetricKeySize is a resilient type in a module built
-// with library evolution, so the interface promises nothing about what is
-// at which offset inside those bytes, and a later build of the framework
-// may put something else there. What this method promises is exactly two
-// things: the byte count is the one the value witness table reports on
-// this host at this moment, and copying the storage is sound, which is
-// why it is refused for a non-trivial type — a value holding a reference
-// cannot be copied by reading its bytes.
-//
-// A caller that needs the value's MEANING must check these bytes against
-// something outside this package. The K2 gate does: it checks them
-// against a published NIST vector and against a Swift program run on the
-// same host.
-func (v *SymmetricKeySize) StorageBytes() ([]byte, error) {
-	if err := v.check(nil); err != nil {
-		return nil, err
-	}
-	layout := v.value.Type().Layout()
-	if !layout.Trivial {
-		return nil, fmt.Errorf("cryptokit: SymmetricKeySize: StorageBytes is refused for a non-trivial type: its storage holds a reference, not bytes")
-	}
-	if layout.Size == 0 {
-		return nil, fmt.Errorf("cryptokit: SymmetricKeySize: the value witness table reports size 0")
-	}
-	out := make([]byte, layout.Size)
-	copy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))
-	runtime.KeepAlive(v)
-	return out, nil
-}
-
-// Close ends this value's life, exactly once, through the type's own
-// destroy witness. A value that holds nothing reports nothing.
-func (v *SymmetricKeySize) Close() error {
 	if v == nil || v.lib == nil || v.value == nil {
 		return nil
 	}
@@ -1795,12 +1743,91 @@ func (v *SHA512) Close() error {
 	return err
 }
 
+// SymmetricKeySize owns one initialized SymmetricKeySize value. It belongs to the handle that
+// created it, and it is not safe for concurrent use.
+type SymmetricKeySize struct {
+	lib   *Handle
+	gen   uint64
+	value *swiftruntime.ManagedValue
+}
+
+// check is the handle rule applied to this value. A binding handed the
+// value passes its own handle, which is how a value from another handle
+// is refused; a method of the value passes nil, which asks only that the
+// handle that created it still holds the generation it was created in.
+func (v *SymmetricKeySize) check(lib *Handle) error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return fmt.Errorf("cryptokit: SymmetricKeySize: %w", swiftcall.ErrClosed)
+	}
+	if lib != nil && v.lib != lib {
+		return fmt.Errorf("cryptokit: SymmetricKeySize: %w", swiftcall.ErrForeignHandle)
+	}
+	if v.lib.gen == 0 || v.gen != v.lib.gen {
+		return fmt.Errorf("cryptokit: SymmetricKeySize: %w", swiftcall.ErrClosed)
+	}
+	return nil
+}
+
+func (lib *Handle) NewSymmetricKeySize(a0 int) (*SymmetricKeySize, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planSymmetricKeySizeMetadata.Execute(lib.symSymmetricKeySizeMetadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	args = append(args, swiftcall.Int(uintptr(a0)))
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planSymmetricKeySizeInit.Execute(lib.symSymmetricKeySizeInit, meta.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &SymmetricKeySize{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+func (v *SymmetricKeySize) BitCount() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planSymmetricKeySizeBitCountGetter.Execute(v.lib.symSymmetricKeySizeBitCountGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
+}
+
+// Close ends this value's life, exactly once. Destruction is the one
+// operation exempt from the generation check every other method makes:
+// a value whose handle was closed first still owns a live Swift object,
+// and the image stays mapped for the life of the process, so the entry
+// point that ends it is still callable. Close in either order therefore
+// ends the value; ordinary calls on it stay [swiftcall.ErrClosed].
+// A value that holds nothing — closed once before — reports nothing.
+func (v *SymmetricKeySize) Close() error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return nil
+	}
+	err := v.value.Destroy()
+	v.value = nil
+	return err
+}
+
 // Declarations this package does not bind, and why. Each is a
 // declaration the generator understood well enough to decline; a call
 // for one of them would be a guess.
 //
 //	(unnamed init): generic receiver parent
-//	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer is ambiguous or unsupported
@@ -1983,7 +2010,6 @@ func (v *SHA512) Close() error {
 //	allCases: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
 //	allCases: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
 //	authenticationCode: generic receiver parent
-//	bitCount: property accessor is unresolved or unsupported
 //	bitCount: property accessor is unresolved or unsupported
 //	blockByteCount: static receiver property is unsupported
 //	blockByteCount: unsupported-shape: member of extension CryptoKit.Insecure; nested extension

@@ -60,6 +60,17 @@ func TestK1CryptoKitMutationTeeth(t *testing.T) {
 			new:  "{\"$s9CryptoKit12SHA384DigestV9byteCountSivgZ\", &lib.symSHA256DigestByteCount},",
 		},
 		{
+			// Plan 013 admits SymmetricKeySize only with declaration-specific
+			// valid samples. Mutate the newly sampled getter itself so the
+			// generated differential must disagree on 128, 192, and 256; a
+			// presence-only sample gate cannot catch this.
+			name: "the sampled SymmetricKeySize getter returns the next bit count",
+			file: "internal/cryptokit/cryptokit.go",
+			gate: "TestDifferential",
+			old:  "\treturn int(result.R1), nil\n}\n\n// Close ends this value's life, exactly once.",
+			new:  "\treturn int(result.R1) + 1, nil\n}\n\n// Close ends this value's life, exactly once.",
+		},
+		{
 			// Resolution failure demoted to nothing. Open still
 			// dlopens the image and still succeeds, so the handle
 			// is live and check() passes, but every symbol is left
