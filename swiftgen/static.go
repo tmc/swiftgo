@@ -217,7 +217,7 @@ func (g *Generator) staticGetterReceiver(d *swiftinterface.Decl) (nominal, modul
 // self register. It is one call with no generic arguments: the request travels
 // in x0, which the carrier zeroes, and zero is the complete-metadata request.
 func (g *Generator) staticGetterMetadata(module, nominal string, kind swiftmangle.Nominal) (MetadataBinding, string) {
-	sym, err := swiftmangle.MangleMetadataAccessor(module, nominal, kind)
+	sym, err := swiftmangle.MangleMetadataAccessor(module, nominal, kind, nil)
 	if err != nil {
 		return MetadataBinding{}, "metadata accessor cannot be mangled: " + err.Error()
 	}

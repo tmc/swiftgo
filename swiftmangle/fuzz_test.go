@@ -24,7 +24,7 @@ func FuzzMangleMetadataAccessor(f *testing.F) {
 
 	f.Fuzz(func(t *testing.T, module, typeName string) {
 		for _, kind := range []Nominal{Struct, Class, Enum, Nominal("X")} {
-			s, err := MangleMetadataAccessor(module, typeName, kind)
+			s, err := MangleMetadataAccessor(module, typeName, kind, nil)
 			if err != nil {
 				if s != "" {
 					t.Fatalf("MangleMetadataAccessor(%q, %q, %q) = %q with error %v, want \"\"", module, typeName, kind, s, err)

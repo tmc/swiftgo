@@ -157,8 +157,8 @@ func TestManglingModuleAgainstCompiler(t *testing.T) {
 		decl string
 		got  func() (string, error)
 	}{
-		{"type metadata for MMoved.MMovedStruct", func() (string, error) { return MangleMetadataSymbol("MMoved", "MMovedStruct", Struct) }},
-		{"type metadata accessor for MMoved.MMovedStruct", func() (string, error) { return MangleMetadataAccessor("MMoved", "MMovedStruct", Struct) }},
+		{"type metadata for MMoved.MMovedStruct", func() (string, error) { return MangleMetadataSymbol("MMoved", "MMovedStruct", Struct, nil) }},
+		{"type metadata accessor for MMoved.MMovedStruct", func() (string, error) { return MangleMetadataAccessor("MMoved", "MMovedStruct", Struct, nil) }},
 		{"MMoved.MMovedStruct.init(v: Swift.Int) -> MMoved.MMovedStruct", func() (string, error) {
 			return MangleInitializer(Init{Module: "MMoved", Nominal: "MMovedStruct", NominalKind: Struct, Labels: []string{"v"}, Params: []string{"Swift.Int"}})
 		}},

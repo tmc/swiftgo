@@ -2512,7 +2512,7 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 	if module == "" {
 		return ReceiverBinding{}, nil, false
 	}
-	metadata, err := swiftmangle.MangleMetadataAccessor(module, typeName, gr.kind)
+	metadata, err := swiftmangle.MangleMetadataAccessor(module, typeName, gr.kind, nil)
 	if err != nil || g.Probe(metadata) != nil {
 		return ReceiverBinding{}, nil, false
 	}
@@ -2861,7 +2861,7 @@ func (g *Generator) buildReceiver(init declView, props []declView) (ReceiverBind
 	if initModule == "" {
 		return ReceiverBinding{}, false
 	}
-	meta, e := swiftmangle.MangleMetadataAccessor(nominalModule, init.decl.ParentType, kind)
+	meta, e := swiftmangle.MangleMetadataAccessor(nominalModule, init.decl.ParentType, kind, nil)
 	if e != nil || g.Probe(meta) != nil {
 		return ReceiverBinding{}, false
 	}

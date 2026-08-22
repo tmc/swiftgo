@@ -253,7 +253,7 @@ func (g *Generator) ownedValueFor(spelling string) (OwnedValue, bool) {
 	if module == "" {
 		return OwnedValue{}, false
 	}
-	metadata, err := swiftmangle.MangleMetadataAccessor(module, name, swiftmangle.Struct)
+	metadata, err := swiftmangle.MangleMetadataAccessor(module, name, swiftmangle.Struct, nil)
 	if err != nil || g.Probe(metadata) != nil {
 		return OwnedValue{}, false
 	}

@@ -69,7 +69,7 @@ func TestPunycodeDlsym(t *testing.T) {
 	for _, d := range punycodeDecls {
 		t.Run(d.name, func(t *testing.T) {
 			for _, kind := range []Nominal{Struct, Class, Enum} {
-				sym, err := MangleMetadataAccessor(punycodeModule, d.name, kind)
+				sym, err := MangleMetadataAccessor(punycodeModule, d.name, kind, nil)
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -107,7 +107,7 @@ func TestPunycodeAgainstSwiftc(t *testing.T) {
 		}
 	}
 	for _, d := range punycodeDecls {
-		sym, err := MangleMetadataAccessor(punycodeModule, d.name, d.kind)
+		sym, err := MangleMetadataAccessor(punycodeModule, d.name, d.kind, nil)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -127,7 +127,7 @@ func TestPunycodeSwiftDemangle(t *testing.T) {
 	tool := strings.TrimSpace(string(out))
 
 	for _, d := range punycodeDecls {
-		sym, err := MangleMetadataAccessor(punycodeModule, d.name, d.kind)
+		sym, err := MangleMetadataAccessor(punycodeModule, d.name, d.kind, nil)
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -22,13 +22,13 @@ func TestGoldenSymbols(t *testing.T) {
 		{name: "Swift.Hashable protocol descriptor", want: "$sSHMp"},
 		{name: "Swift.Equatable protocol descriptor", want: "$sSQMp"},
 	}
-	tests[0].got, tests[0].err = MangleMetadataAccessor("CryptoKit", "SymmetricKeySize", Struct)
-	tests[1].got, tests[1].err = MangleMetadataAccessor("CreateML", "MLJob", Class)
-	tests[2].got, tests[2].err = MangleMetadataAccessor("Algorithms", "EitherSequence", Enum)
-	tests[3].got, tests[3].err = MangleMetadataSymbol("CoreML", "MLModel", Class)
-	tests[4].got, tests[4].err = MangleMetadataSymbol("Swift", "Int", Struct)
-	tests[5].got, tests[5].err = MangleMetadataAccessor("Swift", "String", Struct)
-	tests[6].got, tests[6].err = MangleMetadataAccessor("Swift", "Duration", Struct)
+	tests[0].got, tests[0].err = MangleMetadataAccessor("CryptoKit", "SymmetricKeySize", Struct, nil)
+	tests[1].got, tests[1].err = MangleMetadataAccessor("CreateML", "MLJob", Class, nil)
+	tests[2].got, tests[2].err = MangleMetadataAccessor("Algorithms", "EitherSequence", Enum, nil)
+	tests[3].got, tests[3].err = MangleMetadataSymbol("CoreML", "MLModel", Class, nil)
+	tests[4].got, tests[4].err = MangleMetadataSymbol("Swift", "Int", Struct, nil)
+	tests[5].got, tests[5].err = MangleMetadataAccessor("Swift", "String", Struct, nil)
+	tests[6].got, tests[6].err = MangleMetadataAccessor("Swift", "Duration", Struct, nil)
 	tests[7].got, tests[7].err = MangleProtocolDescriptor("Swift", "Hashable")
 	tests[8].got, tests[8].err = MangleProtocolDescriptor("Swift", "Equatable")
 
@@ -51,7 +51,7 @@ func TestNominalKindChangesSymbol(t *testing.T) {
 		Enum:   "$s6CoreML7MLModelOMa",
 	}
 	for kind, w := range want {
-		got, err := MangleMetadataAccessor("CoreML", "MLModel", kind)
+		got, err := MangleMetadataAccessor("CoreML", "MLModel", kind, nil)
 		if err != nil {
 			t.Fatalf("%s: %v", kind, err)
 		}
@@ -84,10 +84,10 @@ func TestMangleInitializer(t *testing.T) {
 }
 
 func TestInvalidKind(t *testing.T) {
-	if _, err := MangleMetadataAccessor("CoreML", "MLModel", Nominal("")); err == nil {
+	if _, err := MangleMetadataAccessor("CoreML", "MLModel", Nominal(""), nil); err == nil {
 		t.Error("empty kind: got nil error")
 	}
-	if _, err := MangleMetadataSymbol("CoreML", "MLModel", Nominal("P")); err == nil {
+	if _, err := MangleMetadataSymbol("CoreML", "MLModel", Nominal("P"), nil); err == nil {
 		t.Error("kind \"P\": got nil error")
 	}
 }
@@ -100,7 +100,7 @@ func TestNonASCIIPunycoded(t *testing.T) {
 		{"Café", "Model", "$s007Caf_dma5ModelVMa", "$s007Caf_dma5ModelMp"},
 	}
 	for _, c := range cases {
-		s, err := MangleMetadataAccessor(c.module, c.name, Struct)
+		s, err := MangleMetadataAccessor(c.module, c.name, Struct, nil)
 		if err != nil || s != c.accessor {
 			t.Errorf("MangleMetadataAccessor(%q, %q, Struct) = %q, %v; want %q", c.module, c.name, s, err, c.accessor)
 		}
@@ -114,7 +114,7 @@ func TestNonASCIIPunycoded(t *testing.T) {
 // TestInvalidUTF8Refused checks that a name that is not valid UTF-8 is refused
 // rather than mangled byte for byte.
 func TestInvalidUTF8Refused(t *testing.T) {
-	if s, err := MangleMetadataAccessor("M", "T\xffX", Struct); err == nil {
+	if s, err := MangleMetadataAccessor("M", "T\xffX", Struct, nil); err == nil {
 		t.Errorf("got %q, want error", s)
 	}
 }

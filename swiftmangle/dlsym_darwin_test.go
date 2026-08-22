@@ -35,7 +35,7 @@ func TestDlsymResolvesNominalKind(t *testing.T) {
 			defer dl.Dlclose(h)
 
 			for _, kind := range []Nominal{Struct, Class, Enum} {
-				sym, err := MangleMetadataAccessor(tt.module, tt.name, kind)
+				sym, err := MangleMetadataAccessor(tt.module, tt.name, kind, nil)
 				if err != nil {
 					t.Fatal(err)
 				}

@@ -503,7 +503,7 @@ func (t stype) parent() (stype, bool) {
 func nominalType(module, nominal string) (stype, error) {
 	parts := strings.Split(nominal, ".")
 	for _, p := range parts {
-		if !plainIdentifier(p) {
+		if p == "" {
 			return stype{}, fmt.Errorf("nominal type %q", nominal)
 		}
 	}

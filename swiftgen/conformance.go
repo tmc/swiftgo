@@ -134,7 +134,7 @@ func (g *Generator) resolveMetadata(ms *metaSet, typ string) (int, string) {
 		}
 		argIndex[i] = j
 	}
-	sym, err := swiftmangle.MangleMetadataAccessor(module, name, kind)
+	sym, err := swiftmangle.MangleMetadataAccessor(module, name, kind, nil)
 	if err != nil {
 		return 0, "metadata accessor cannot be mangled: " + err.Error()
 	}

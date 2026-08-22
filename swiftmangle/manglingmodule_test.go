@@ -253,8 +253,8 @@ func TestRetargetedNominalWordSubstitution(t *testing.T) {
 		got  func() (string, error)
 		want string
 	}{
-		{"type metadata", func() (string, error) { return MangleMetadataSymbol("MMoved", "MMovedStruct", Struct) }, "$s6MMoved0A6StructVN"},
-		{"metadata accessor", func() (string, error) { return MangleMetadataAccessor("MMoved", "MMovedStruct", Struct) }, "$s6MMoved0A6StructVMa"},
+		{"type metadata", func() (string, error) { return MangleMetadataSymbol("MMoved", "MMovedStruct", Struct, nil) }, "$s6MMoved0A6StructVN"},
+		{"metadata accessor", func() (string, error) { return MangleMetadataAccessor("MMoved", "MMovedStruct", Struct, nil) }, "$s6MMoved0A6StructVMa"},
 		{"initializer", func() (string, error) {
 			return MangleInitializer(Init{Module: "MMoved", Nominal: "MMovedStruct", NominalKind: Struct, Labels: []string{"v"}, Params: []string{"Swift.Int"}})
 		}, "$s6MMoved0A6StructV1vACSi_tcfC"},
@@ -264,10 +264,10 @@ func TestRetargetedNominalWordSubstitution(t *testing.T) {
 		{"property setter", func() (string, error) {
 			return MangleAccessor(Property{Module: "MMoved", Nominal: "MMovedStruct", NominalKind: Struct, Name: "v", Type: "Swift.Int"}, Set)
 		}, "$s6MMoved0A6StructV1vSivs"},
-		{"struct metadata of a name sharing no word", func() (string, error) { return MangleMetadataSymbol("mfix", "MHost", Struct) }, "$s4mfix5MHostVN"},
+		{"struct metadata of a name sharing no word", func() (string, error) { return MangleMetadataSymbol("mfix", "MHost", Struct, nil) }, "$s4mfix5MHostVN"},
 		{"protocol descriptor sharing a word with its module", func() (string, error) { return MangleProtocolDescriptor("wfx", "wfxSpec") }, "$s3wfx0A4SpecMp"},
-		{"class metadata sharing a word with its module", func() (string, error) { return MangleMetadataSymbol("wfx", "wfxCls", Class) }, "$s3wfx0A3ClsCN"},
-		{"enum metadata sharing a word with its module", func() (string, error) { return MangleMetadataSymbol("wfx", "wfxEnum", Enum) }, "$s3wfx0A4EnumON"},
+		{"class metadata sharing a word with its module", func() (string, error) { return MangleMetadataSymbol("wfx", "wfxCls", Class, nil) }, "$s3wfx0A3ClsCN"},
+		{"enum metadata sharing a word with its module", func() (string, error) { return MangleMetadataSymbol("wfx", "wfxEnum", Enum, nil) }, "$s3wfx0A4EnumON"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -318,7 +318,7 @@ func TestManglingModuleRefusals(t *testing.T) {
 		},
 		{
 			name: "a protocol is not a nominal kind a metadata symbol has",
-			call: func() (string, error) { return MangleMetadataSymbol("m", "P", Protocol) },
+			call: func() (string, error) { return MangleMetadataSymbol("m", "P", Protocol, nil) },
 			want: `metadata for m.P: invalid nominal kind "P"`,
 		},
 		{

@@ -20,7 +20,7 @@ func TestLightweightCodeRequirementsNestedValueSet(t *testing.T) {
 		{
 			name: "metadata accessor",
 			call: func() (string, error) {
-				return MangleMetadataAccessor(module, nominal, Struct)
+				return MangleMetadataAccessor(module, nominal, Struct, kinds)
 			},
 			want: "$s27LightweightCodeRequirements07ProcessB12SigningFlagsV8ValueSetVMa",
 		},
@@ -40,7 +40,7 @@ func TestLightweightCodeRequirementsNestedValueSet(t *testing.T) {
 			call: func() (string, error) {
 				return MangleAccessor(Property{
 					Module: module, Nominal: nominal, NominalKind: Struct,
-					Name: "rawValue", Type: "Swift.Int64",
+					Name: "rawValue", Type: "Swift.Int64", TypeKinds: kinds,
 				}, Get)
 			},
 			want: "$s27LightweightCodeRequirements07ProcessB12SigningFlagsV8ValueSetV03rawG0s5Int64Vvg",

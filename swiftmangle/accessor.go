@@ -44,6 +44,10 @@ type Property struct {
 	// two mangle alike; NominalModule is what decides the difference.
 	Nominal     string
 	NominalKind Nominal
+	// TypeKinds gives the nominal kind of every type of Module's own that
+	// Nominal's enclosing context or Type names; see [Func.TypeKinds]. Keys
+	// are fully-qualified Swift type names.
+	TypeKinds map[string]Nominal
 	// NominalModule is the module Nominal is declared in. The zero value
 	// means Module, which is the ordinary case: a property of a type of
 	// the module the declaration mangles in.
@@ -134,7 +138,7 @@ func manglePropertyBase(p Property) (string, error) {
 	// other cannot back-reference across the boundary between them; the
 	// extension-context component the cross-module case needs is written by
 	// the same appendReceiver a function's is.
-	s := newSymbol(nil)
+	s := newSymbol(p.TypeKinds)
 	if err := appendPropertyContext(s, p); err != nil {
 		return "", err
 	}

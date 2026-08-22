@@ -107,7 +107,7 @@ func abbreviation(name string) (string, bool) {
 // where 0A6Struct is the word MMoved, already in the table from the module,
 // then the literal "Struct". Concatenating length-prefixed identifiers gives
 // $s6MMoved12MMovedStructVN, which is a well-formed symbol naming nothing.
-func encodeNominal(module, typeName string, kind Nominal) (string, error) {
+func encodeNominal(module, typeName string, kind Nominal, kinds map[string]Nominal) (string, error) {
 	if !kind.valid() {
 		return "", fmt.Errorf("invalid nominal kind %q", string(kind))
 	}
@@ -116,8 +116,12 @@ func encodeNominal(module, typeName string, kind Nominal) (string, error) {
 			return s, nil
 		}
 	}
-	s := newSymbol(nil)
-	if err := s.appendNominalDecl(stype{module: module, name: typeName}, kind, "ty:"+module+"."+typeName); err != nil {
+	t, err := nominalType(module, typeName)
+	if err != nil {
+		return "", err
+	}
+	s := newSymbol(kinds)
+	if err := s.appendNominalDecl(t, kind, "ty:"+module+"."+typeName); err != nil {
 		return "", err
 	}
 	return s.body(), nil
@@ -125,8 +129,8 @@ func encodeNominal(module, typeName string, kind Nominal) (string, error) {
 
 // MangleMetadataAccessor returns the type metadata accessor symbol for the
 // named nominal type.
-func MangleMetadataAccessor(module, typeName string, kind Nominal) (string, error) {
-	s, err := encodeNominal(module, typeName, kind)
+func MangleMetadataAccessor(module, typeName string, kind Nominal, kinds map[string]Nominal) (string, error) {
+	s, err := encodeNominal(module, typeName, kind, kinds)
 	if err != nil {
 		return "", fmt.Errorf("metadata accessor for %s.%s: %w", module, typeName, err)
 	}
@@ -134,8 +138,8 @@ func MangleMetadataAccessor(module, typeName string, kind Nominal) (string, erro
 }
 
 // MangleMetadataSymbol returns the type metadata symbol for the named nominal type.
-func MangleMetadataSymbol(module, typeName string, kind Nominal) (string, error) {
-	s, err := encodeNominal(module, typeName, kind)
+func MangleMetadataSymbol(module, typeName string, kind Nominal, kinds map[string]Nominal) (string, error) {
+	s, err := encodeNominal(module, typeName, kind, kinds)
 	if err != nil {
 		return "", fmt.Errorf("metadata for %s.%s: %w", module, typeName, err)
 	}

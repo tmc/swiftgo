@@ -695,7 +695,7 @@ func EncodeType(spelling string) (string, error) {
 			return "", fmt.Errorf("unqualified type %q", spelling)
 		}
 		if kind, ok := stdlibNominals[name]; ok {
-			return encodeNominal("Swift", name, kind)
+			return encodeNominal("Swift", name, kind, nil)
 		}
 	}
 	// A type outside the stdlib needs its nominal kind to mangle, and a
