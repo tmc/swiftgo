@@ -41,9 +41,6 @@ var isCgo bool
 //go:linkname runtime_cgocall runtime.cgocall
 func runtime_cgocall(fn uintptr, arg unsafe.Pointer) int32
 
-//go:linkname runtime_asmcgocall runtime.asmcgocall
-func runtime_asmcgocall(fn uintptr, arg unsafe.Pointer) int32
-
 var swiftcallABI0 uintptr
 
 // Kind says which register file an argument belongs to.
@@ -191,11 +188,15 @@ func Invoke(fn, self, resultPtr uintptr, args []Arg) (Result, error) {
 func do(c *callArgs) {
 	var pinner runtime.Pinner
 	pinner.Pin(c)
-	if isCgo {
-		runtime_cgocall(swiftcallABI0, unsafe.Pointer(c))
-	} else {
-		runtime_asmcgocall(swiftcallABI0, unsafe.Pointer(c))
+	// The call must go through runtime.cgocall, which switches to the
+	// system stack and tells the runtime the goroutine has left Go. purego
+	// installs fakecgo, which sets runtime.iscgo, so this holds in every
+	// binary that can reach a Swift symbol. Go 1.27 forbids linkname to
+	// runtime.asmcgocall, an assembly symbol, so there is no fallback.
+	if !isCgo {
+		panic("swiftcall: runtime.iscgo is false; purego's fakecgo did not initialize")
 	}
+	runtime_cgocall(swiftcallABI0, unsafe.Pointer(c))
 	pinner.Unpin()
 }
 
