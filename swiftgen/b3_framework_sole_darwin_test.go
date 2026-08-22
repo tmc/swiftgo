@@ -1,0 +1,402 @@
+//go:build darwin && arm64
+
+package swiftgen
+
+import (
+	"os/exec"
+	"path/filepath"
+	"reflect"
+	"sort"
+	"strings"
+	"testing"
+
+	"github.com/tmc/swiftgo/swiftinterface"
+)
+
+// TestB3FrameworkSoleCounterfactual measures B3-shaped declarations in the
+// generator's domain. The B3 rows in the M0 census are Go declarations in the
+// sibling swiftui package, not SwiftUI framework declarations, and do not
+// belong in this denominator.
+func TestB3FrameworkSoleCounterfactual(t *testing.T) {
+	g, parsed := b3SwiftUIGenerator(t)
+	base, err := g.Generate()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, want := [3]int{len(parsed.Decls), len(base.Accepted), len(base.Refused)}, [3]int{5495, 343, 5152}; got != want {
+		t.Fatalf("baseline total/accepted/refused = %v, want %v", got, want)
+	}
+
+	type familyCount = struct {
+		Population int
+		Accepted   int
+	}
+	wantFamilies := map[string]familyCount{
+		"array":      {114, 0},
+		"dictionary": {1, 0},
+		"enum":       {92, 0},
+		"optional":   {514, 0},
+		"set":        {6, 0},
+		"string":     {147, 2},
+		"variadic":   {10, 0},
+	}
+	if got := b3FrameworkFamilies(parsed.Decls, base); !reflect.DeepEqual(got, wantFamilies) {
+		t.Fatalf("B3 family population/accepted = %#v, want %#v", got, wantFamilies)
+	}
+
+	tests := []struct {
+		name       string
+		pick       func(string) bool
+		population int
+		next       map[string]int
+	}{
+		{
+			name: "array classifier", population: 10,
+			pick: func(s string) bool {
+				return !strings.Contains(s, "variadic") && (strings.Contains(s, "Array") || strings.Contains(s, "array of"))
+			},
+			next: map[string]int{
+				"member of extension DropInfo; no receiver wrapper is built for that type": 2,
+				"receiver method is ambiguous or unsupported":                              2,
+				"initializer is ambiguous or unsupported":                                  1,
+				"parameter 0 has type \"[[Swift.String : Any]]\": array element [Swift.String : Any]: dictionary value Any: type \"Any\" is not one swifthashed can build":                1,
+				"result type \"[SwiftUI.FrameResizeDirection]\": array of SwiftUI.FrameResizeDirection has no measured element layout; Int, Int64, Double and Float are what is measured": 1,
+				"result type \"[SwiftUI.FrameResizePosition]\": array of SwiftUI.FrameResizePosition has no measured element layout; Int, Int64, Double and Float are what is measured":   1,
+				"result type \"[SwiftUI.InterfaceOrientation]\": array of SwiftUI.InterfaceOrientation has no measured element layout; Int, Int64, Double and Float are what is measured": 1,
+				"result type \"[SwiftUI.SquareAzimuth]\": array of SwiftUI.SquareAzimuth has no measured element layout; Int, Int64, Double and Float are what is measured":               1,
+			},
+		},
+		{
+			name: "nested String classifier", population: 2,
+			pick: func(s string) bool {
+				return !strings.Contains(s, "Array") && !strings.Contains(s, "array of") && strings.Contains(s, "String parameter")
+			},
+			next: map[string]int{"initializer is ambiguous or unsupported": 2},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			target, after := b3LiftClassifierGate(t, g, tt.pick)
+			if len(target) != tt.population {
+				t.Fatalf("population = %d, want %d", len(target), tt.population)
+			}
+			got := b3FrameworkDiff(t, target, base, after)
+			if got.Sole != 0 || got.Lost != 0 || got.Changed != 0 {
+				t.Fatalf("sole/lost/changed = %d/%d/%d, want 0/0/0", got.Sole, got.Lost, got.Changed)
+			}
+			if !reflect.DeepEqual(got.Next, tt.next) {
+				t.Fatalf("next blockers = %#v, want %#v", got.Next, tt.next)
+			}
+		})
+	}
+
+	// No SwiftUI declaration reaches these three B3 gates as its first
+	// blocker. Their zero is an empty population and therefore UNMEASURED,
+	// not evidence that the family has no value.
+	for name, population := range b3DirectPopulations(parsed.Decls, base) {
+		if population != 0 {
+			t.Errorf("%s direct-gate population = %d, want 0 (UNMEASURED)", name, population)
+		}
+	}
+
+	t.Run("resilient enum", func(t *testing.T) {
+		target, after := b3LiftEnumFrozenGate(t, g, base)
+		if len(target) != 1 {
+			t.Fatalf("population = %d, want 1", len(target))
+		}
+		got := b3FrameworkDiff(t, target, base, after)
+		wantNext := map[string]int{
+			"result type \"SwiftUI._IdentifiedViewTree\": enum _IdentifiedViewTree case proxy(SwiftUICore._IdentifiedViewProxy) carries a payload, whose layout is unmeasured": 1,
+		}
+		if got.Sole != 0 || got.Lost != 0 || got.Changed != 0 {
+			t.Fatalf("sole/lost/changed = %d/%d/%d, want 0/0/0", got.Sole, got.Lost, got.Changed)
+		}
+		if !reflect.DeepEqual(got.Next, wantNext) {
+			t.Fatalf("next blockers = %#v, want %#v", got.Next, wantNext)
+		}
+	})
+}
+
+// TestB3FrameworkSoleCounterfactualMoves is the positive control. Each lifted
+// classifier gate admits exactly its own declaration and leaves the other two
+// refused. A counter hard-wired to zero cannot pass this test.
+func TestB3FrameworkSoleCounterfactualMoves(t *testing.T) {
+	decls := []swiftinterface.Decl{
+		b3GatedDecl("array", "[Swift.Int]", "Array parameter"),
+		b3GatedDecl("string", "Swift.String", "String parameter"),
+		b3GatedDecl("variadic", "Swift.Int...", "variadic of Swift.Int, which Swift passes as an Array: Array parameter"),
+		{
+			Module: "Metric", Kind: swiftinterface.KindFunc, Name: "negative",
+			Verdict: swiftinterface.VerdictUnsupportedShape, Reason: "negative control",
+			IsPublic: true, Results: []string{"Swift.Int"},
+		},
+	}
+	g := Generator{
+		Module: "Metric", Library: "libMetric.dylib", MinimumMacOS: "26.0",
+		Header: testHeader("Metric"), Probe: func(string) error { return nil },
+		Decls: decls, skipSoleMetrics: true,
+	}
+	base, err := g.Generate()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(base.Accepted) != 0 || len(base.Refused) != 4 {
+		t.Fatalf("null control accepted/refused = %d/%d, want 0/4", len(base.Accepted), len(base.Refused))
+	}
+	tests := []struct {
+		name string
+		pick func(string) bool
+	}{
+		{"Array parameter", func(s string) bool { return !strings.Contains(s, "variadic") && strings.Contains(s, "Array parameter") }},
+		{"String parameter", func(s string) bool { return strings.Contains(s, "String parameter") }},
+		{"variadic", func(s string) bool { return strings.Contains(s, "variadic") }},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			target, after := b3LiftClassifierGate(t, g, tt.pick)
+			if len(target) != 1 {
+				t.Fatalf("population = %d, want 1", len(target))
+			}
+			got := b3FrameworkDiff(t, target, base, after)
+			if got.Sole != 1 || got.Lost != 0 || got.Changed != 0 || len(got.Next) != 0 {
+				t.Fatalf("sole/lost/changed/next = %d/%d/%d/%v, want 1/0/0/empty", got.Sole, got.Lost, got.Changed, got.Next)
+			}
+			if len(after.Accepted) != 1 || len(after.Refused) != 3 {
+				t.Fatalf("lifted accepted/refused = %d/%d, want 1/3", len(after.Accepted), len(after.Refused))
+			}
+		})
+	}
+}
+
+func b3GatedDecl(name, param, reason string) swiftinterface.Decl {
+	return swiftinterface.Decl{
+		Module: "Metric", Kind: swiftinterface.KindFunc, Name: name,
+		Verdict: swiftinterface.VerdictUnmeasured, Reason: reason, IsPublic: true,
+		Params: []swiftinterface.Param{{Type: param}}, Results: []string{"Swift.Int"},
+	}
+}
+
+func b3SwiftUIGenerator(t *testing.T) (Generator, *swiftinterface.File) {
+	t.Helper()
+	sdkOut, err := exec.Command("xcrun", "--show-sdk-path").Output()
+	if err != nil {
+		t.Fatalf("xcrun --show-sdk-path: %v", err)
+	}
+	sdk := strings.TrimSpace(string(sdkOut))
+	iface := filepath.Join(sdk, "System/Library/Frameworks/SwiftUI.framework/Versions/A/Modules/SwiftUI.swiftmodule/arm64e-apple-macos.swiftinterface")
+	parsed, err := swiftinterface.ParseModuleFile(iface, "SwiftUI")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := range parsed.Decls {
+		parsed.Decls[i].Module = "SwiftUI"
+		swiftinterface.Classify(&parsed.Decls[i], 0)
+	}
+	require, err := RequirementsFor("SwiftUI", "arm64e")
+	if err != nil {
+		t.Fatal(err)
+	}
+	probe, err := ProbeImage("/System/Library/Frameworks/SwiftUI.framework/SwiftUI")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := probe("$s7SwiftUI19HorizontalAlignmentV6centerACvgZ"); err != nil {
+		t.Fatalf("positive symbol control: %v", err)
+	}
+	if err := probe("$s999swiftgoB3FabricatedNegative"); err == nil {
+		t.Fatal("fabricated negative symbol resolved")
+	}
+	return Generator{
+		Module: "SwiftUI", Library: "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+		Interface: iface, Header: parsed.Header, Require: &require, MinimumMacOS: "26.0",
+		Decls: parsed.Decls, Protocols: parsed.Protocols, Typealiases: parsed.Typealiases,
+		Probe: probe, skipSoleMetrics: true,
+	}, parsed
+}
+
+func b3LiftClassifierGate(t *testing.T, g Generator, pick func(string) bool) (map[int]bool, *Result) {
+	t.Helper()
+	target := make(map[int]bool)
+	g.Decls = append([]swiftinterface.Decl(nil), g.Decls...)
+	for i := range g.Decls {
+		d := &g.Decls[i]
+		if d.Verdict == swiftinterface.VerdictUnmeasured && pick(d.Reason) {
+			target[i] = true
+			d.Verdict = swiftinterface.VerdictDirect
+			d.Reason = "direct call"
+		}
+	}
+	res, err := g.Generate()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return target, res
+}
+
+func b3LiftEnumFrozenGate(t *testing.T, g Generator, base *Result) (map[int]bool, *Result) {
+	t.Helper()
+	target := make(map[int]bool)
+	var enumNames []string
+	g.Decls = append([]swiftinterface.Decl(nil), g.Decls...)
+	for _, r := range base.Refused {
+		if !strings.Contains(r.Reason, " is not frozen; its cases are not part of its ABI") {
+			continue
+		}
+		target[r.Index] = true
+		if len(g.Decls[r.Index].Results) == 1 {
+			enumNames = append(enumNames, typeBaseName(g.Decls[r.Index].Results[0]))
+		}
+	}
+	for i := range g.Decls {
+		for _, name := range enumNames {
+			if g.Decls[i].Kind == swiftinterface.KindEnum && g.Decls[i].Name == name {
+				g.Decls[i].Attributes = append(g.Decls[i].Attributes, "@frozen")
+			}
+		}
+	}
+	res, err := g.Generate()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return target, res
+}
+
+type b3FrameworkDiffResult struct {
+	Sole, Lost, Changed int
+	Next                map[string]int
+}
+
+func b3FrameworkDiff(t *testing.T, target map[int]bool, before, after *Result) b3FrameworkDiffResult {
+	t.Helper()
+	baseAccepted := make(map[int]AcceptedDeclaration, len(before.Accepted))
+	for _, a := range before.Accepted {
+		baseAccepted[a.Index] = a
+	}
+	afterAccepted := make(map[int]AcceptedDeclaration, len(after.Accepted))
+	out := b3FrameworkDiffResult{Next: make(map[string]int)}
+	for _, a := range after.Accepted {
+		afterAccepted[a.Index] = a
+		old, ok := baseAccepted[a.Index]
+		if !ok {
+			if target[a.Index] {
+				out.Sole++
+			}
+			continue
+		}
+		if strings.Join(old.Symbols, "\x00") != strings.Join(a.Symbols, "\x00") {
+			out.Changed++
+		}
+	}
+	for index := range baseAccepted {
+		if _, ok := afterAccepted[index]; !ok {
+			out.Lost++
+		}
+	}
+	accounted := out.Sole
+	for _, r := range after.Refused {
+		if target[r.Index] {
+			out.Next[r.Reason]++
+			accounted++
+		}
+	}
+	if accounted != len(target) {
+		t.Fatalf("counterfactual accounted for %d of %d target declarations", accounted, len(target))
+	}
+	return out
+}
+
+func b3DirectPopulations(decls []swiftinterface.Decl, base *Result) map[string]int {
+	out := map[string]int{"optional": 0, "dictionary/set result": 0, "variadic": 0}
+	for _, r := range base.Refused {
+		switch {
+		case strings.Contains(r.Reason, "optional of "):
+			out["optional"]++
+		case strings.Contains(r.Reason, "hashed collection"):
+			out["dictionary/set result"]++
+		case decls[r.Index].Verdict == swiftinterface.VerdictUnmeasured && strings.Contains(decls[r.Index].Reason, "variadic"):
+			out["variadic"]++
+		}
+	}
+	return out
+}
+
+func b3FrameworkFamilies(decls []swiftinterface.Decl, res *Result) map[string]struct {
+	Population int
+	Accepted   int
+} {
+	accepted := make(map[int]bool, len(res.Accepted))
+	for _, a := range res.Accepted {
+		accepted[a.Index] = true
+	}
+	enums := make(map[string]bool)
+	for i := range decls {
+		d := &decls[i]
+		if d.Kind != swiftinterface.KindEnum {
+			continue
+		}
+		name := d.Name
+		if d.ParentType != "" {
+			name = d.ParentType + "." + name
+		}
+		enums[name] = true
+		enums["SwiftUI."+name] = true
+	}
+	out := make(map[string]struct {
+		Population int
+		Accepted   int
+	})
+	for i := range decls {
+		d := &decls[i]
+		if len(d.Params) == 0 && len(d.Results) == 0 {
+			continue
+		}
+		for _, family := range b3DeclarationFamilies(d, enums) {
+			c := out[family]
+			c.Population++
+			if accepted[i] {
+				c.Accepted++
+			}
+			out[family] = c
+		}
+	}
+	return out
+}
+
+func b3DeclarationFamilies(d *swiftinterface.Decl, enums map[string]bool) []string {
+	seen := make(map[string]bool)
+	var types []string
+	for _, p := range d.Params {
+		types = append(types, p.Type)
+	}
+	types = append(types, d.Results...)
+	for _, typ := range types {
+		typ = strings.TrimSpace(typ)
+		if strings.HasSuffix(typ, "...") {
+			seen["variadic"] = true
+		}
+		if _, ok := optionalPayload(typ); ok {
+			seen["optional"] = true
+		}
+		if _, ok := arrayElement(typ); ok {
+			seen["array"] = true
+		}
+		if _, _, ok := splitDictionary(typ); ok {
+			seen["dictionary"] = true
+		}
+		if _, ok := splitSet(typ); ok {
+			seen["set"] = true
+		}
+		if typ == "Swift.String" || typ == "String" {
+			seen["string"] = true
+		}
+		if enums[typ] {
+			seen["enum"] = true
+		}
+	}
+	out := make([]string, 0, len(seen))
+	for family := range seen {
+		out = append(out, family)
+	}
+	sort.Strings(out)
+	return out
+}
