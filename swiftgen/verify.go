@@ -102,8 +102,21 @@ func Verify(r Reporter, cfg Config, cases []Case) {
 			src.WriteString("\n")
 		}
 	}
+	// One case is one output line even when its value is a multiline String,
+	// and an empty value still has a non-empty frame. Hex is deliberately
+	// implemented in the Swift standard library: importing another module
+	// here would make the oracle depend on more than the package under test.
+	src.WriteString(`
+func swiftgoVerifyFrame<T>(_ value: T) -> String {
+    let body = String(describing: value).utf8.map { byte in
+        let digits = String(byte, radix: 16)
+        return byte < 16 ? "0" + digits : digits
+    }.joined()
+    return "swiftgo:" + body
+}
+`)
 	for _, c := range cases {
-		fmt.Fprintf(&src, "print(%s)\n", c.Swift)
+		fmt.Fprintf(&src, "print(swiftgoVerifyFrame(%s))\n", c.Swift)
 	}
 	// Top-level code is accepted only in a file named main.swift.
 	prog := filepath.Join(dir, "main.swift")
@@ -142,9 +155,20 @@ func Verify(r Reporter, cfg Config, cases []Case) {
 		return
 	}
 	for i, c := range cases {
+		const prefix = "swiftgo:"
+		if !strings.HasPrefix(lines[i], prefix) {
+			r.Fatalf("swift expectation %d has invalid frame %q", i, lines[i])
+			return
+		}
+		wantBytes, err := hex.DecodeString(strings.TrimPrefix(lines[i], prefix))
+		if err != nil {
+			r.Fatalf("swift expectation %d has invalid hex frame %q: %v", i, lines[i], err)
+			return
+		}
 		got := c.Go()
-		if got != lines[i] {
-			r.Errorf("%s: Go = %s, Swift = %s", c.Name, got, lines[i])
+		want := string(wantBytes)
+		if got != want {
+			r.Errorf("%s: Go = %s, Swift = %s", c.Name, got, want)
 		}
 	}
 }
