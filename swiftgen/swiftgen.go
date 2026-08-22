@@ -2059,6 +2059,26 @@ func (g *Generator) typeKinds(spellings []string) map[string]swiftmangle.Nominal
 	return kinds
 }
 
+// manglingTypeKinds adds the kinds of nominal and each of its enclosing
+// types to the kinds named by spellings. The mangler keys both tables by the
+// fully-qualified Swift name.
+func (g *Generator) manglingTypeKinds(module, nominal string, spellings []string) map[string]swiftmangle.Nominal {
+	kinds := g.typeKinds(spellings)
+	parts := strings.Split(nominal, ".")
+	for i := 1; i <= len(parts); i++ {
+		name := strings.Join(parts[:i], ".")
+		kind, ok := g.nominalKind(name)
+		if !ok {
+			continue
+		}
+		if kinds == nil {
+			kinds = make(map[string]swiftmangle.Nominal)
+		}
+		kinds[module+"."+name] = kind
+	}
+	return kinds
+}
+
 // typeNames splits a type spelling into the types it names: a tuple names its
 // elements, an optional names its payload, anything else names itself.
 //
@@ -2512,7 +2532,8 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 	if module == "" {
 		return ReceiverBinding{}, nil, false
 	}
-	metadata, err := swiftmangle.MangleMetadataAccessor(module, typeName, gr.kind, nil)
+	kinds := g.manglingTypeKinds(module, typeName, nil)
+	metadata, err := swiftmangle.MangleMetadataAccessor(module, typeName, gr.kind, kinds)
 	if err != nil || g.Probe(metadata) != nil {
 		return ReceiverBinding{}, nil, false
 	}
@@ -2525,6 +2546,7 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 	initializer, err := swiftmangle.MangleInitializer(swiftmangle.Init{
 		Module: initModule, Nominal: typeName, NominalKind: gr.kind,
 		Labels: initLabels, Params: swiftParamTypes(init.Params),
+		TypeKinds: g.manglingTypeKinds(module, typeName, swiftParamTypes(init.Params)),
 	})
 	if err != nil || g.Probe(initializer) != nil {
 		return ReceiverBinding{}, nil, false
@@ -2861,13 +2883,15 @@ func (g *Generator) buildReceiver(init declView, props []declView) (ReceiverBind
 	if initModule == "" {
 		return ReceiverBinding{}, false
 	}
-	meta, e := swiftmangle.MangleMetadataAccessor(nominalModule, init.decl.ParentType, kind, nil)
+	kinds := g.manglingTypeKinds(nominalModule, init.decl.ParentType, nil)
+	meta, e := swiftmangle.MangleMetadataAccessor(nominalModule, init.decl.ParentType, kind, kinds)
 	if e != nil || g.Probe(meta) != nil {
 		return ReceiverBinding{}, false
 	}
 	sym, e := swiftmangle.MangleInitializer(swiftmangle.Init{
 		Module: initModule, Nominal: init.decl.ParentType, NominalKind: kind,
 		Labels: labels, Params: swiftParamTypes(init.decl.Params),
+		TypeKinds: g.manglingTypeKinds(nominalModule, init.decl.ParentType, swiftParamTypes(init.decl.Params)),
 	})
 	if e != nil || g.Probe(sym) != nil {
 		return ReceiverBinding{}, false
@@ -2973,7 +2997,8 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 	if !hasGetter {
 		return PropertyBinding{}, false
 	}
-	getter, err := swiftmangle.MangleAccessor(swiftmangle.Property{Module: module, Nominal: d.ParentType, NominalKind: kind, Name: d.Name, Type: d.Results[0]}, swiftmangle.Get)
+	kinds := g.manglingTypeKinds(module, d.ParentType, d.Results)
+	getter, err := swiftmangle.MangleAccessor(swiftmangle.Property{Module: module, Nominal: d.ParentType, NominalKind: kind, Name: d.Name, Type: d.Results[0], TypeKinds: kinds}, swiftmangle.Get)
 	if err != nil {
 		return PropertyBinding{}, false
 	}
@@ -2985,7 +3010,7 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 	}
 	setter := ""
 	if hasSetter {
-		setter, err = swiftmangle.MangleAccessor(swiftmangle.Property{Module: module, Nominal: d.ParentType, NominalKind: kind, Name: d.Name, Type: d.Results[0]}, swiftmangle.Set)
+		setter, err = swiftmangle.MangleAccessor(swiftmangle.Property{Module: module, Nominal: d.ParentType, NominalKind: kind, Name: d.Name, Type: d.Results[0], TypeKinds: kinds}, swiftmangle.Set)
 		if err != nil {
 			return PropertyBinding{}, false
 		}
