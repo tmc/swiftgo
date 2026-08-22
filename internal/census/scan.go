@@ -11,6 +11,68 @@ import (
 	"strings"
 )
 
+var errSkipFollowDir = fmt.Errorf("skip census directory")
+
+// walkFollow visits a tree through directory symlinks while retaining the
+// logical path below root. Framework SDKs use symlinks for cryptex overlays;
+// filepath.WalkDir treats those directories as leaves and silently drops the
+// modules beneath them. Physical directories are visited once to avoid loops.
+func walkFollow(root string, visit func(path, name string, isDir bool) error) error {
+	seen := make(map[string]bool)
+	var walk func(path, logical string) error
+	walk = func(path, logical string) error {
+		info, err := os.Stat(path)
+		if err != nil {
+			return err
+		}
+		if info.IsDir() {
+			real, err := filepath.EvalSymlinks(path)
+			if err != nil {
+				return err
+			}
+			real, err = filepath.Abs(real)
+			if err != nil {
+				return err
+			}
+			if seen[real] {
+				return nil
+			}
+			seen[real] = true
+			entries, err := os.ReadDir(path)
+			if err != nil {
+				return err
+			}
+			for _, entry := range entries {
+				child := filepath.Join(path, entry.Name())
+				childLogical := filepath.Join(logical, entry.Name())
+				childInfo, err := os.Stat(child)
+				if err != nil {
+					return err
+				}
+				if childInfo.IsDir() {
+					visitErr := visit(childLogical, entry.Name(), true)
+					if visitErr == errSkipFollowDir {
+						continue
+					}
+					if visitErr != nil {
+						return visitErr
+					}
+					if err := walk(child, childLogical); err != nil {
+						return err
+					}
+					continue
+				}
+				if err := visit(childLogical, entry.Name(), false); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+		return visit(logical, filepath.Base(logical), false)
+	}
+	return walk(root, root)
+}
+
 // tree holds the census facts that are mechanical functions of a tree:
 // exported declarations per package directory, build-tag variants, examples
 // and their capability references, overlay structure, and bridge facts. The
@@ -67,14 +129,11 @@ func scanTree(root string, censusPackages map[string]bool) (*tree, error) {
 		exports:   map[string]bool{},
 		census:    censusPackages,
 	}
-	err := filepath.WalkDir(root, func(path string, d os.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		if d.IsDir() {
-			switch d.Name() {
+	err := walkFollow(root, func(path, name string, isDir bool) error {
+		if isDir {
+			switch name {
 			case ".git", "testdata", ".tmp", "dist":
-				return filepath.SkipDir
+				return errSkipFollowDir
 			}
 			return nil
 		}
@@ -83,7 +142,6 @@ func scanTree(root string, censusPackages map[string]bool) (*tree, error) {
 			return err
 		}
 		rel = filepath.ToSlash(rel)
-		name := d.Name()
 		switch {
 		case name == "Package.swift":
 			t.packages = append(t.packages, filepath.ToSlash(filepath.Dir(rel)))
