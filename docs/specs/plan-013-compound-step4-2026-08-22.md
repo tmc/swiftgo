@@ -100,3 +100,36 @@ requires a positive multiple of eight; Swift traps for those samples before a
 comparison occurs. The frozen 31/491 K1 expectations were not changed. The
 generated files remain pending an owner decision between a valid-sample
 mechanism and an explicit scoped differential policy.
+
+## Correction and completion, 2026-08-22
+
+[PROVED] Owner direction licensed a per-binding valid-sample mechanism rather
+than an exemption. Commit `dc74e9a` records a hashed `-verify-samples` input;
+each row names its declaration identity, its provenance, and distinct integer
+argument rows. Generation fails on a missing source, an unmatched or duplicate
+identity, an empty or repeated row set, or an arity/type mismatch.
+
+[PROVED] CryptoKit's sample input derives its values from the framework's own
+`SymmetricKeySize.bits128`, `bits192`, and `bits256` declarations. The generated
+differential now calls `SymmetricKeySize(bitCount:)` with exactly 128, 192, and
+256; the former duplicate `3` rows and the invalid `-3` row are gone. The
+unmodified differential is green. A targeted mutation makes only
+`SymmetricKeySize.bitCount` return the next integer and is caught by an
+assertion after a green null control.
+
+[PROVED] Proof 1 was rerun after the sampler landed. The fixture execution gate
+constructs the five selected initializers and calls all six gained getters;
+the initializer gate confirms each selected initializer is the sole public
+candidate with the stated label and `Swift.Int` parameter. Proof 2 remains 11
+gained, 0 lost, and 0 changed symbols across the 334 common accepted rows.
+
+[PROVED] Regenerated accounting is fixture 345 accepted and 342 refused, and
+CryptoKit 33 accepted and 489 refused. `go test -count=1 -timeout 90m ./...`
+passes.
+
+[UNRELATED RED] The separately tagged SwiftUI oracle suite was run rather than
+treated as covered by `./...`. It is red on this host. A detached `cfe6ce3`
+control reproduces the same T10/T13/T16/T17 interaction-sentinel failures and
+T22 callback fault; that control also lacks its expected sibling SwiftUI bridge
+path. The tagged suite is therefore not reported green and its overlapping
+failure predates Plan 013.
