@@ -20,6 +20,9 @@ type Runtime struct {
 	mu    sync.Mutex
 	api   library
 	close sync.Once
+	// types caches metadata lookups. Swift metadata is process-global and
+	// permanent, so a successful lookup remains valid for the Runtime's life.
+	types map[string]*byte
 
 	loaded []uintptr // dylibs opened by Load, closed with the Runtime
 }
@@ -48,7 +51,7 @@ func openLibrary(path string) (*Runtime, error) {
 	if err != nil {
 		return nil, fmt.Errorf("open libswiftCore %s: %w", path, err)
 	}
-	rt := &Runtime{api: library{lib: lib}}
+	rt := &Runtime{api: library{lib: lib}, types: make(map[string]*byte)}
 	if err := rt.api.bind(); err != nil {
 		dl.Dlclose(lib)
 		return nil, err
@@ -79,6 +82,7 @@ func (rt *Runtime) Close() {
 			dl.Dlclose(lib)
 		}
 		rt.loaded = nil
+		rt.types = nil
 		dl.Dlclose(rt.api.lib)
 		rt.api = library{}
 	})
@@ -124,6 +128,9 @@ func (rt *Runtime) TypeByMangledName(mangled string) (Type, error) {
 	if rt.api.lib == 0 {
 		return Type{}, errors.New("runtime is closed")
 	}
+	if ptr := rt.types[name]; ptr != nil {
+		return Type{rt: rt, ptr: ptr}, nil
+	}
 	ptr := func() *byte {
 		b := []byte(name)
 		var pinner runtime.Pinner
@@ -137,6 +144,7 @@ func (rt *Runtime) TypeByMangledName(mangled string) (Type, error) {
 	if ptr == nil {
 		return Type{}, fmt.Errorf("type %q: %w", mangled, ErrNotFound)
 	}
+	rt.types[name] = ptr
 	return Type{rt: rt, ptr: ptr}, nil
 }
 
