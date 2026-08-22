@@ -105,12 +105,10 @@ func (a *App) Button(label string, action func()) (*View, error) {
 	if err != nil {
 		return nil, err
 	}
-	a.actions[context] = action
-	a.actionContexts[context] = true
+	a.addAction(context, action)
 
 	fail := func(err error) (*View, error) {
-		delete(a.actions, context)
-		delete(a.actionContexts, context)
+		a.removeAction(context)
 		a.rt.Release(context)
 		return nil, err
 	}
@@ -166,15 +164,11 @@ func (a *App) buttonControl(label string) (*View, error) {
 	if err != nil {
 		return nil, err
 	}
-	a.actions[context] = func() {
-		buttonControlSentinel = 1
-	}
 	buttonControlContext = context
-	a.actionContexts[context] = true
+	a.addAction(context, func() { buttonControlSentinel = 1 })
 	v, err := a.button(label, buttonActionAddress(), context)
 	if err != nil {
-		delete(a.actions, context)
-		delete(a.actionContexts, context)
+		a.removeAction(context)
 		a.rt.Release(context)
 	}
 	return v, err

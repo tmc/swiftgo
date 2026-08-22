@@ -39,6 +39,13 @@ var (
 	bindingMu sync.Mutex
 )
 
+// Library paths used by initBinding. They are variables so that tests can
+// exercise the refusal path by pointing them at a library that cannot load.
+var (
+	libSystemPath    = "/usr/lib/libSystem.B.dylib"
+	libSwiftCorePath = "/usr/lib/swift/libswiftCore.dylib"
+)
+
 func bindingGetTrampoline()
 func bindingSetTrampoline()
 func boolBindingGetTrampoline()
@@ -49,25 +56,33 @@ func codeAddr(fn interface{}) uintptr {
 	return reflect.ValueOf(fn).Pointer()
 }
 
-func initBinding() {
+// initBinding establishes the binding capability: the libSystem allocator, the
+// Swift deallocator, the trampoline addresses, and the context metadata record.
+// It fails closed. Until it returns nil, bindingContextMetadata.kind is 0 and
+// no value derived from it may cross into Swift.
+func initBinding() error {
 	bindingMu.Lock()
 	defer bindingMu.Unlock()
 	if bindingContextMetadata.kind != 0 {
-		return
+		return nil
 	}
 	var err error
 	if libSystem == 0 {
-		libSystem, err = purego.Dlopen("/usr/lib/libSystem.B.dylib", purego.RTLD_NOW|purego.RTLD_GLOBAL)
+		libSystem, err = purego.Dlopen(libSystemPath, purego.RTLD_NOW|purego.RTLD_GLOBAL)
 		if err != nil {
-			return
+			return fmt.Errorf("swiftui: binding init: libSystem: %w", err)
 		}
 	}
 	purego.RegisterLibFunc(&callocFn, libSystem, "calloc")
 	purego.RegisterLibFunc(&freeFn, libSystem, "free")
 
-	libSwiftCore, _ := purego.Dlopen("/usr/lib/swift/libswiftCore.dylib", purego.RTLD_GLOBAL)
-	if libSwiftCore != 0 {
-		bindingDeallocFn, _ = purego.Dlsym(libSwiftCore, "swift_deallocObject")
+	libSwiftCore, err := purego.Dlopen(libSwiftCorePath, purego.RTLD_GLOBAL)
+	if err != nil {
+		return fmt.Errorf("swiftui: binding init: libswiftCore: %w", err)
+	}
+	bindingDeallocFn, err = purego.Dlsym(libSwiftCore, "swift_deallocObject")
+	if err != nil {
+		return fmt.Errorf("swiftui: binding init: swift_deallocObject: %w", err)
 	}
 
 	bindingGetTrampolineAddr = codeAddr(bindingGetTrampoline)
@@ -84,11 +99,16 @@ func initBinding() {
 		pad2:         0,
 		reflection:   0,
 	}
+	return nil
 }
 
-func bindingContextISA() uintptr {
-	initBinding()
-	return uintptr(unsafe.Pointer(&bindingContextMetadata.kind))
+// bindingContextISA returns the isa pointer for a binding context object. It
+// refuses rather than publish a metadata record whose kind is still 0.
+func bindingContextISA() (uintptr, error) {
+	if err := initBinding(); err != nil {
+		return 0, err
+	}
+	return uintptr(unsafe.Pointer(&bindingContextMetadata.kind)), nil
 }
 
 func bindingContextFill(object, payload uintptr) {
@@ -98,13 +118,16 @@ func bindingContextFill(object, payload uintptr) {
 	words[4] = payload
 }
 
-func bindingCellNew(initial int64) uintptr {
-	initBinding()
-	ptr := callocFn(1, 8)
-	if ptr != 0 {
-		*(*int64)(foreignPointer(ptr)) = initial
+func bindingCellNew(initial int64) (uintptr, error) {
+	if err := initBinding(); err != nil {
+		return 0, err
 	}
-	return ptr
+	ptr := callocFn(1, 8)
+	if ptr == 0 {
+		return 0, errors.New("swiftui: binding cell allocation failed")
+	}
+	*(*int64)(foreignPointer(ptr)) = initial
+	return ptr, nil
 }
 
 func bindingCellFree(cell uintptr) {
@@ -139,7 +162,9 @@ func (a *App) Binding(initial int64) (*Binding, error) {
 	if a == nil || a.rt == nil {
 		return nil, errors.New("swiftui: nil app")
 	}
-	initBinding()
+	if err := initBinding(); err != nil {
+		return nil, err
+	}
 	intMeta, err := a.rt.Symbol("$sSiN")
 	if err != nil {
 		return nil, err
@@ -148,9 +173,9 @@ func (a *App) Binding(initial int64) (*Binding, error) {
 	if err != nil {
 		return nil, err
 	}
-	cell := bindingCellNew(initial)
-	if cell == 0 {
-		return nil, errors.New("swiftui: binding cell allocation failed")
+	cell, err := bindingCellNew(initial)
+	if err != nil {
+		return nil, err
 	}
 	getCtx, err := a.bindingContext(cell)
 	if err != nil {
@@ -191,7 +216,7 @@ func (a *App) Binding(initial int64) (*Binding, error) {
 	}
 	value.SetInitialized()
 	b := &Binding{app: a, value: value, typ: typ, cell: cell}
-	a.bindings[b] = true
+	a.addBinding(b)
 	return b, nil
 }
 
@@ -201,7 +226,9 @@ func (a *App) BoolBinding(initial bool) (*BoolBinding, error) {
 	if a == nil || a.rt == nil {
 		return nil, errors.New("swiftui: nil app")
 	}
-	initBinding()
+	if err := initBinding(); err != nil {
+		return nil, err
+	}
 	boolMeta, err := a.rt.Symbol("$sSbN")
 	if err != nil {
 		return nil, err
@@ -214,9 +241,9 @@ func (a *App) BoolBinding(initial bool) (*BoolBinding, error) {
 	if initial {
 		initialWord = 1
 	}
-	cell := bindingCellNew(initialWord)
-	if cell == 0 {
-		return nil, errors.New("swiftui: binding cell allocation failed")
+	cell, err := bindingCellNew(initialWord)
+	if err != nil {
+		return nil, err
 	}
 	getCtx, err := a.bindingContext(cell)
 	if err != nil {
@@ -257,7 +284,7 @@ func (a *App) BoolBinding(initial bool) (*BoolBinding, error) {
 	}
 	value.SetInitialized()
 	b := &BoolBinding{app: a, value: value, typ: typ, cell: cell, setContext: setCtx}
-	a.boolBindings[b] = true
+	a.addBoolBinding(b)
 	return b, nil
 }
 
@@ -354,7 +381,7 @@ func (b *Binding) Close() error {
 		return nil
 	}
 	err := b.value.Destroy()
-	delete(b.app.bindings, b)
+	b.app.removeBinding(b)
 	b.value = nil
 	bindingCellFree(b.cell)
 	b.cell = 0
@@ -367,7 +394,7 @@ func (b *BoolBinding) Close() error {
 		return nil
 	}
 	err := b.value.Destroy()
-	delete(b.app.boolBindings, b)
+	b.app.removeBoolBinding(b)
 	b.value = nil
 	bindingCellFree(b.cell)
 	b.cell = 0
@@ -409,8 +436,12 @@ func (a *App) bindingContext(cell uintptr) (uintptr, error) {
 	if err != nil {
 		return 0, err
 	}
+	isa, err := bindingContextISA()
+	if err != nil {
+		return 0, err
+	}
 	r, err := swiftcall.Invoke(alloc, 0, 0, []swiftcall.Arg{
-		swiftcall.Int(bindingContextISA()), swiftcall.Int(48), swiftcall.Int(7),
+		swiftcall.Int(isa), swiftcall.Int(48), swiftcall.Int(7),
 	})
 	if err != nil || r.R1 == 0 {
 		return 0, fmt.Errorf("swift_allocObject(binding context): %#x, %w", r.R1, err)

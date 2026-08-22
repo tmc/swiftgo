@@ -1080,7 +1080,7 @@ func TestVisibleHost(t *testing.T) {
 	}
 	onMain(t, func(t testT) {
 		err := Run(func(a *App) error {
-			baseline := len(a.hosts)
+			baseline := a.hostCount()
 			root, err := a.Text("visible host")
 			if err != nil {
 				return err
@@ -1095,8 +1095,8 @@ func TestVisibleHost(t *testing.T) {
 			if h.isKeyForTest() {
 				return errors.New("visible Host Show made its window key")
 			}
-			if len(a.hosts) != baseline+1 {
-				return fmt.Errorf("visible host registration = %d, want %d", len(a.hosts), baseline+1)
+			if a.hostCount() != baseline+1 {
+				return fmt.Errorf("visible host registration = %d, want %d", a.hostCount(), baseline+1)
 			}
 			if os.Getenv("SWIFTUI_V2_VISIBLE_HOST_SKIP_CLOSE") != "1" {
 				if err := h.Close(); err != nil {
@@ -1106,8 +1106,8 @@ func TestVisibleHost(t *testing.T) {
 					return err
 				}
 			}
-			if len(a.hosts) != baseline {
-				return fmt.Errorf("visible host remains registered after Close: got %d, want %d", len(a.hosts), baseline)
+			if a.hostCount() != baseline {
+				return fmt.Errorf("visible host remains registered after Close: got %d, want %d", a.hostCount(), baseline)
 			}
 			if err := h.Show(); err == nil {
 				return errors.New("closed visible host accepted Show")

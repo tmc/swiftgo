@@ -35,6 +35,32 @@ type vstackCopyState struct {
 // Its layout is checked below from the runtime value witnesses.
 const mixedTupleForEachMangled = "7SwiftUI9TupleViewVyAA03AnyD0V_AA7ForEachVySaySiGSiAEGtG"
 
+// vstackCopies holds the state a VStack copy callback needs, keyed by the
+// context handed to Swift. Unlike App's registries it is package-level and
+// unguarded, which is deliberate but rests on an assumption that has not been
+// measured. In detail:
+//
+// The entry is written, used, and removed inside a single frame: the write is
+// at :193, the deferred delete at :194, and the swiftcall.Invoke that makes
+// Swift call back is at :195. vstackCopy (:220) reads the map from inside the
+// purego callback installed in vstack_copy_export_darwin_arm64.go.
+//
+// No lock is held because SwiftUI's VStack initializer is BELIEVED to invoke
+// the copy callback synchronously, on the calling thread, before Invoke
+// returns — so the read at :221 cannot overlap the write at :193 or the delete
+// at :194, and there is only ever one frame in flight per context.
+//
+// That synchronicity is UNPROVEN. It was read off the control flow above, not
+// measured: no witness records which thread the copy callback arrives on, or
+// whether it can arrive after Invoke has returned. A witness is owed before
+// anyone relies on this. What would falsify it: any off-thread arrival of the
+// copy callback, or any arrival outside the Invoke at :195 — either makes this
+// map a "fatal error: concurrent map writes" waiting to happen, exactly like
+// the App registries before they were guarded.
+//
+// Do not "fix" this by taking a lock around the Invoke at :195. Holding a lock
+// across a call into Swift is the deadlock this package's App.mu is documented
+// to avoid; the real fix is the call-plan migration that reworks these sites.
 var vstackCopies = map[uintptr]*vstackCopyState{}
 
 // vstackCopyForTest is an isolated re-entry canary. It is deliberately not a

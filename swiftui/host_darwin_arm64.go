@@ -272,7 +272,7 @@ func (a *App) Host(v *View) (*Host, error) {
 	if h.window == 0 {
 		return nil, errors.New("swiftui: host window is nil")
 	}
-	a.hosts[h] = true
+	a.addHost(h)
 	return h, nil
 }
 
@@ -299,7 +299,7 @@ func (a *App) hostConcreteForTest(root *forEachValue) (*Host, error) {
 		a.rt.Release(h.host)
 		return nil, errors.New("swiftui: concrete host window is nil")
 	}
-	a.hosts[h] = true
+	a.addHost(h)
 	return h, nil
 }
 
@@ -429,7 +429,7 @@ func (h *Host) closeNative() {
 	}
 	hostClose(h.window)
 	h.window = 0
-	delete(h.app.hosts, h)
+	h.app.removeHost(h)
 }
 
 func (h *Host) pressAt(x, y float64) int {

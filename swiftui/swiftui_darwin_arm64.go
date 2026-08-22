@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"math"
 	"runtime"
+	"sync"
+	"sync/atomic"
 	"unsafe"
 
 	"github.com/tmc/swiftgo/swiftcall"
@@ -18,7 +20,17 @@ const swiftUIPath = "/System/Library/Frameworks/SwiftUI.framework/SwiftUI"
 
 // An App owns views made during one Run callback.
 type App struct {
-	rt             *swiftruntime.Runtime
+	rt *swiftruntime.Runtime
+	// mu guards the six registry maps below. They are mutated from Go and
+	// from inside Swift-invoked callbacks, which arrive on whatever thread
+	// dropped the last reference, so an unguarded map write here is
+	// "fatal error: concurrent map writes" rather than a catchable panic.
+	//
+	// mu is never held across a call into Swift. Look up under the lock,
+	// copy what is needed, unlock, then call: a user action func may call
+	// back into App methods that take mu, and Swift may reenter through a
+	// callback.
+	mu             sync.Mutex
 	views          map[*View]bool
 	hosts          map[*Host]bool
 	bindings       map[*Binding]bool
@@ -29,9 +41,108 @@ type App struct {
 	forEachPattern uintptr
 }
 
+func (a *App) addView(v *View)    { a.mu.Lock(); a.views[v] = true; a.mu.Unlock() }
+func (a *App) removeView(v *View) { a.mu.Lock(); delete(a.views, v); a.mu.Unlock() }
+func (a *App) addHost(h *Host)    { a.mu.Lock(); a.hosts[h] = true; a.mu.Unlock() }
+func (a *App) removeHost(h *Host) { a.mu.Lock(); delete(a.hosts, h); a.mu.Unlock() }
+
+func (a *App) addBinding(b *Binding)    { a.mu.Lock(); a.bindings[b] = true; a.mu.Unlock() }
+func (a *App) removeBinding(b *Binding) { a.mu.Lock(); delete(a.bindings, b); a.mu.Unlock() }
+
+func (a *App) addBoolBinding(b *BoolBinding) {
+	a.mu.Lock()
+	a.boolBindings[b] = true
+	a.mu.Unlock()
+}
+
+func (a *App) removeBoolBinding(b *BoolBinding) {
+	a.mu.Lock()
+	delete(a.boolBindings, b)
+	a.mu.Unlock()
+}
+
+// addAction registers fn under context. The action and its context are one
+// registration, so they are added and removed under a single acquisition.
+func (a *App) addAction(context uintptr, fn func()) {
+	a.mu.Lock()
+	a.actions[context] = fn
+	a.actionContexts[context] = true
+	a.mu.Unlock()
+}
+
+func (a *App) removeAction(context uintptr) {
+	a.mu.Lock()
+	delete(a.actions, context)
+	delete(a.actionContexts, context)
+	a.mu.Unlock()
+}
+
+// action returns the func registered for context, or nil. The caller must
+// invoke the result after this returns, never under mu: the action is user
+// code and may reenter App.
+func (a *App) action(context uintptr) func() {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return a.actions[context]
+}
+
+func (a *App) hostCount() int {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return len(a.hosts)
+}
+
+// The snapshot accessors copy a registry's keys so that Run's teardown can
+// iterate it while calling into Swift, which reenters App and takes mu.
+func (a *App) snapshotHosts() []*Host {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	out := make([]*Host, 0, len(a.hosts))
+	for h := range a.hosts {
+		out = append(out, h)
+	}
+	return out
+}
+
+func (a *App) snapshotViews() []*View {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	out := make([]*View, 0, len(a.views))
+	for v := range a.views {
+		out = append(out, v)
+	}
+	return out
+}
+
+func (a *App) snapshotBindings() ([]*Binding, []*BoolBinding) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	ints := make([]*Binding, 0, len(a.bindings))
+	for b := range a.bindings {
+		ints = append(ints, b)
+	}
+	bools := make([]*BoolBinding, 0, len(a.boolBindings))
+	for b := range a.boolBindings {
+		bools = append(bools, b)
+	}
+	return ints, bools
+}
+
+func (a *App) snapshotActionContexts() []uintptr {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	out := make([]uintptr, 0, len(a.actionContexts))
+	for context := range a.actionContexts {
+		out = append(out, context)
+	}
+	return out
+}
+
 // runningApp is non-nil only while Run owns the main-thread SwiftUI runtime.
-// Run is main-thread-only, so callbacks cannot race with another App.
-var runningApp *App
+// Run is main-thread-only, but the callbacks that load it are not: a Swift
+// context destroy can arrive on any thread, including during Run's teardown,
+// so the pointer itself is published atomically.
+var runningApp atomic.Pointer[App]
 
 // A View is an owned, erased SwiftUI view.
 type View struct {
@@ -45,7 +156,7 @@ func Run(f func(*App) error) error {
 	if !mainThread() {
 		return errors.New("swiftui.Run must be called on the process main thread")
 	}
-	if runningApp != nil {
+	if runningApp.Load() != nil {
 		return errors.New("swiftui.Run cannot be called recursively")
 	}
 	runtime.LockOSThread()
@@ -59,22 +170,25 @@ func Run(f func(*App) error) error {
 		return err
 	}
 	a := &App{rt: rt, views: make(map[*View]bool), hosts: make(map[*Host]bool), bindings: make(map[*Binding]bool), boolBindings: make(map[*BoolBinding]bool), actions: make(map[uintptr]func()), actionContexts: make(map[uintptr]bool)}
-	runningApp = a
-	defer func() { runningApp = nil }()
+	runningApp.Store(a)
+	defer runningApp.Store(nil)
 	err = f(a)
-	for h := range a.hosts {
+	// Teardown iterates snapshots, not the maps: every call below reenters
+	// App and takes mu, and a Swift destroy may arrive here concurrently.
+	for _, h := range a.snapshotHosts() {
 		h.closeNative()
 	}
-	for v := range a.views {
+	for _, v := range a.snapshotViews() {
 		_ = v.Close()
 	}
-	for b := range a.bindings {
+	bindings, boolBindings := a.snapshotBindings()
+	for _, b := range bindings {
 		_ = b.Close()
 	}
-	for b := range a.boolBindings {
+	for _, b := range boolBindings {
 		_ = b.Close()
 	}
-	for context := range a.actionContexts {
+	for _, context := range a.snapshotActionContexts() {
 		rt.Release(context)
 	}
 	if a.forEachKeyPath != 0 {
@@ -138,7 +252,7 @@ func (a *App) Text(s string) (*View, error) {
 	*(*uintptr)(erased.Pointer()) = r.R1
 	erased.SetInitialized()
 	v := &View{app: a, value: erased}
-	a.views[v] = true
+	a.addView(v)
 	return v, nil
 }
 
@@ -279,7 +393,7 @@ func (a *App) erase(value *swiftruntime.ManagedValue, typ swiftruntime.Type, wit
 	*(*uintptr)(out.Pointer()) = r.R1
 	out.SetInitialized()
 	v := &View{app: a, value: out}
-	a.views[v] = true
+	a.addView(v)
 	return v, nil
 }
 
@@ -308,7 +422,7 @@ func (a *App) stackType(name, descriptor string, content swiftruntime.Type, witn
 	return a.rt.TypeFromPointer(r.R1)
 }
 
-func (a *App) consume(v *View) { delete(a.views, v); v.value.Discard(); v.value = nil }
+func (a *App) consume(v *View) { a.removeView(v); v.value.Discard(); v.value = nil }
 
 // Opacity consumes v and returns v with opacity applied.
 func (v *View) Opacity(opacity float64) (*View, error) {
@@ -517,7 +631,7 @@ func (v *View) Close() error {
 		return nil
 	}
 	value := v.value
-	delete(v.app.views, v)
+	v.app.removeView(v)
 	v.value = nil
 	return value.Destroy()
 }
