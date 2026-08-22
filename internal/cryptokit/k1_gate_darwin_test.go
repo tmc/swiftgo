@@ -27,6 +27,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strconv"
 	"strings"
@@ -404,13 +405,13 @@ func TestK1GeneratedFilesMatchTheirManifest(t *testing.T) {
 // widening nobody could point at afterwards.
 const (
 	k1Declarations    = 522
-	k1Accepted        = 28
+	k1Accepted        = 31
 	k1InterfaceSHA256 = "aa317d8eec67bcc2963b89c28e2af4fc8682904be8c86e91c143075bd5ecb447"
 )
 
 // k1TopRefusals is the frozen head of the refusal-reason histogram: every
-// reason that accounts for five or more of the 494 refusals, with its exact
-// count. Together they are 404 of the 494.
+// reason that accounts for five or more of the 491 refusals, with its exact
+// count. Together they are 404 of the 491.
 //
 // It is here so the project's numbers say not only how much of CryptoKit is
 // refused but WHY, in the generator's own words. A change to any one of these
@@ -435,9 +436,9 @@ const (
 //	2 -> "generic-runtime: conformance requirement H : CryptoKit.HashFunction"
 //	2 -> "generic: generic signature"                     (13 -> 15)
 //
-// Accepted is unchanged at 28 and the denominator is unchanged at 522: not one
-// identity changed verdict. The head sums to 404 rather than 412 because the
-// sixteen dispersed, eight of them into reasons too small to be frozen here.
+// That conformance widening left Accepted unchanged at 28. Resilient-result
+// admission later added exactly SymmetricKeySize.bits128, bits192 and bits256,
+// taking Accepted to 31 while leaving this histogram head unchanged.
 //
 // This is the corollary stated as a measurement: a refusal removed does not
 // reveal a binding, it reveals the next refusal.
@@ -496,6 +497,9 @@ var k1AcceptedIdentities = []string{
 	"CryptoKit.SHA512.init()",
 	"CryptoKit.SHA512.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
 	"CryptoKit.SHA512.finalize->CryptoKit.SHA512.Digest",
+	"CryptoKit.SymmetricKeySize.bits128.getter",
+	"CryptoKit.SymmetricKeySize.bits192.getter",
+	"CryptoKit.SymmetricKeySize.bits256.getter",
 	"CryptoKit.SHA256Digest.byteCount.getter",
 	"CryptoKit.SHA384Digest.byteCount.getter",
 	"CryptoKit.SHA512Digest.byteCount.getter",
@@ -503,6 +507,62 @@ var k1AcceptedIdentities = []string{
 	"CryptoKit.SHA3_384Digest.byteCount.getter",
 	"CryptoKit.SHA3_512Digest.byteCount.getter",
 	"CryptoKit.ext:SecureEnclave.isAvailable.getter",
+}
+
+// TestK1ResilientStaticResultsAgreeWithSwift calls the three generated x8
+// bindings and then asks CryptoKit's own bitCount getter what each returned
+// value means. Swift evaluates the same values independently on this host.
+func TestK1ResilientStaticResultsAgreeWithSwift(t *testing.T) {
+	h := k1Open(t)
+	defer h.Close()
+	image, err := swiftcall.Open(cryptoKitFramework)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const getter = "$s9CryptoKit16SymmetricKeySizeV8bitCountSivg"
+	addr, err := image.Symbol(getter)
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan := swiftcall.Plan{
+		Symbol: getter,
+		Self:   swiftcall.SelfPointer,
+		Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 1},
+	}
+	if err := plan.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	tests := []struct {
+		name  string
+		swift string
+		get   func(*Handle) (*SymmetricKeySize, error)
+	}{
+		{"bits128", "CryptoKit.SymmetricKeySize.bits128.bitCount", (*Handle).SymmetricKeySizeBits128},
+		{"bits192", "CryptoKit.SymmetricKeySize.bits192.bitCount", (*Handle).SymmetricKeySizeBits192},
+		{"bits256", "CryptoKit.SymmetricKeySize.bits256.bitCount", (*Handle).SymmetricKeySizeBits256},
+	}
+	exprs := make([]string, len(tests))
+	for i := range tests {
+		exprs[i] = tests[i].swift
+	}
+	want := k1SwiftOracle(t, exprs)
+	for i, tt := range tests {
+		v, err := tt.get(h)
+		if err != nil {
+			t.Fatalf("%s: %v", tt.name, err)
+		}
+		got, err := plan.Execute(addr, uintptr(v.value.Pointer()), 0, nil)
+		runtime.KeepAlive(v)
+		if err != nil {
+			t.Fatalf("%s.bitCount: %v", tt.name, err)
+		}
+		if err := v.Close(); err != nil {
+			t.Fatalf("%s.Close: %v", tt.name, err)
+		}
+		if strconv.FormatUint(uint64(got.R1), 10) != want[i] {
+			t.Errorf("%s.bitCount = %d, Swift = %s", tt.name, got.R1, want[i])
+		}
+	}
 }
 
 // TestK1ConformanceAccounting freezes the accounting the committed

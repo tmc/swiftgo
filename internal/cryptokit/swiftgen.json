@@ -18,17 +18,17 @@
 		"library_evolution": true,
 		"interface_sha256": "aa317d8eec67bcc2963b89c28e2af4fc8682904be8c86e91c143075bd5ecb447",
 		"declarations": 522,
-		"accepted": 28,
-		"refused": 494
+		"accepted": 31,
+		"refused": 491
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "68b9004263366b0ddf1516f201a018d788edaf180479824afe4578263e562773"
+			"sha256": "da9e9219a4315cac763f7525f527699e1848818277b747f5a8a83c0b82503009"
 		},
 		{
 			"name": "cryptokit.go",
-			"sha256": "8b7d7208d1a0b822fc31e4422f6c28df879fd0ebbfd7ade1b95753c986627684"
+			"sha256": "1690bee8139d86bff79cf84ab802b5a0ba605109b2831435695266bed8606d37"
 		},
 		{
 			"name": "cryptokit_verify_test.go",
@@ -47,6 +47,9 @@
 				"$s9CryptoKit14SHA3_256DigestV9byteCountSivgZ",
 				"$s9CryptoKit14SHA3_384DigestV9byteCountSivgZ",
 				"$s9CryptoKit14SHA3_512DigestV9byteCountSivgZ",
+				"$s9CryptoKit16SymmetricKeySizeV7bits128ACvgZ",
+				"$s9CryptoKit16SymmetricKeySizeV7bits192ACvgZ",
+				"$s9CryptoKit16SymmetricKeySizeV7bits256ACvgZ",
 				"$s9CryptoKit6SHA256V14blockByteCountSivgZ",
 				"$s9CryptoKit6SHA256V9byteCountSivgZ",
 				"$s9CryptoKit6SHA384V14blockByteCountSivgZ",
@@ -68,6 +71,7 @@
 				"$s9CryptoKit12SHA256DigestVMa",
 				"$s9CryptoKit12SHA384DigestVMa",
 				"$s9CryptoKit12SHA512DigestVMa",
+				"$s9CryptoKit16SymmetricKeySizeVMa",
 				"$s9CryptoKit6SHA256V6update13bufferPointerySW_tF",
 				"$s9CryptoKit6SHA256V8finalizeAA0C6DigestVyF",
 				"$s9CryptoKit6SHA256VACycfC",

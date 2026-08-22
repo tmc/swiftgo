@@ -87,6 +87,18 @@
       "identity": "CryptoKit.SHA512.finalize-\u003eCryptoKit.SHA512.Digest"
     },
     {
+      "index": 133,
+      "identity": "CryptoKit.SymmetricKeySize.bits128.getter"
+    },
+    {
+      "index": 134,
+      "identity": "CryptoKit.SymmetricKeySize.bits192.getter"
+    },
+    {
+      "index": 135,
+      "identity": "CryptoKit.SymmetricKeySize.bits256.getter"
+    },
+    {
       "index": 317,
       "identity": "CryptoKit.SHA256Digest.byteCount.getter"
     },
@@ -1166,39 +1178,6 @@
       "receiver_reasons": [
         "property accessor is unresolved or unsupported",
         "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 133,
-      "identity": "CryptoKit.SymmetricKeySize.bits128.getter",
-      "name": "bits128",
-      "reason": "result type SymmetricKeySize is a resilient struct; its size is not part of its ABI",
-      "receiver_reasons": [
-        "result type SymmetricKeySize is a resilient struct; its size is not part of its ABI",
-        "receiver parent has inheritance or conformance",
-        "static receiver property is unsupported"
-      ]
-    },
-    {
-      "index": 134,
-      "identity": "CryptoKit.SymmetricKeySize.bits192.getter",
-      "name": "bits192",
-      "reason": "result type SymmetricKeySize is a resilient struct; its size is not part of its ABI",
-      "receiver_reasons": [
-        "result type SymmetricKeySize is a resilient struct; its size is not part of its ABI",
-        "receiver parent has inheritance or conformance",
-        "static receiver property is unsupported"
-      ]
-    },
-    {
-      "index": 135,
-      "identity": "CryptoKit.SymmetricKeySize.bits256.getter",
-      "name": "bits256",
-      "reason": "result type SymmetricKeySize is a resilient struct; its size is not part of its ABI",
-      "receiver_reasons": [
-        "result type SymmetricKeySize is a resilient struct; its size is not part of its ABI",
-        "receiver parent has inheritance or conformance",
-        "static receiver property is unsupported"
       ]
     },
     {
@@ -4631,7 +4610,7 @@
     }
   ],
   "conformance_sole_refusal": 0,
-  "resilient_result_sole_refusal": 3,
+  "resilient_result_sole_refusal": 0,
   "class_method_sole_refusal": 0,
   "class_property_sole_refusal": 0,
   "class_subscript_sole_refusal": 0,

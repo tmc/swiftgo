@@ -39,56 +39,61 @@ import (
 //
 // A Handle is not safe for concurrent use.
 type Handle struct {
-	image                              *swiftcall.Image
-	runtime                            *swiftruntime.Runtime
-	gen                                uint64
-	symMetadataCryptoKitSHA3_256       uintptr
-	symMetadataCryptoKitSHA3_384       uintptr
-	symMetadataCryptoKitSHA3_512       uintptr
-	symMetadataCryptoKitSHA256         uintptr
-	symMetadataCryptoKitSHA384         uintptr
-	symMetadataCryptoKitSHA512         uintptr
-	symMetadataCryptoKitSHA256Digest   uintptr
-	symMetadataCryptoKitSHA384Digest   uintptr
-	symMetadataCryptoKitSHA512Digest   uintptr
-	symMetadataCryptoKitSHA3_256Digest uintptr
-	symMetadataCryptoKitSHA3_384Digest uintptr
-	symMetadataCryptoKitSHA3_512Digest uintptr
-	symMetadataCryptoKitSecureEnclave  uintptr
-	symOwnedMetadataSHA256Digest       uintptr
-	symOwnedMetadataSHA384Digest       uintptr
-	symOwnedMetadataSHA512Digest       uintptr
-	symSHA3_256BlockByteCount          uintptr
-	symSHA3_256ByteCount               uintptr
-	symSHA3_384BlockByteCount          uintptr
-	symSHA3_384ByteCount               uintptr
-	symSHA3_512BlockByteCount          uintptr
-	symSHA3_512ByteCount               uintptr
-	symSHA256BlockByteCount            uintptr
-	symSHA256ByteCount                 uintptr
-	symSHA384BlockByteCount            uintptr
-	symSHA384ByteCount                 uintptr
-	symSHA512BlockByteCount            uintptr
-	symSHA512ByteCount                 uintptr
-	symSHA256DigestByteCount           uintptr
-	symSHA384DigestByteCount           uintptr
-	symSHA512DigestByteCount           uintptr
-	symSHA3_256DigestByteCount         uintptr
-	symSHA3_384DigestByteCount         uintptr
-	symSHA3_512DigestByteCount         uintptr
-	symSecureEnclaveIsAvailable        uintptr
-	symSHA256Metadata                  uintptr
-	symSHA256Init                      uintptr
-	symSHA256Finalize                  uintptr
-	symSHA256Update                    uintptr
-	symSHA384Metadata                  uintptr
-	symSHA384Init                      uintptr
-	symSHA384Finalize                  uintptr
-	symSHA384Update                    uintptr
-	symSHA512Metadata                  uintptr
-	symSHA512Init                      uintptr
-	symSHA512Finalize                  uintptr
-	symSHA512Update                    uintptr
+	image                                *swiftcall.Image
+	runtime                              *swiftruntime.Runtime
+	gen                                  uint64
+	symMetadataCryptoKitSHA3_256         uintptr
+	symMetadataCryptoKitSHA3_384         uintptr
+	symMetadataCryptoKitSHA3_512         uintptr
+	symMetadataCryptoKitSHA256           uintptr
+	symMetadataCryptoKitSHA384           uintptr
+	symMetadataCryptoKitSHA512           uintptr
+	symMetadataCryptoKitSymmetricKeySize uintptr
+	symMetadataCryptoKitSHA256Digest     uintptr
+	symMetadataCryptoKitSHA384Digest     uintptr
+	symMetadataCryptoKitSHA512Digest     uintptr
+	symMetadataCryptoKitSHA3_256Digest   uintptr
+	symMetadataCryptoKitSHA3_384Digest   uintptr
+	symMetadataCryptoKitSHA3_512Digest   uintptr
+	symMetadataCryptoKitSecureEnclave    uintptr
+	symOwnedMetadataSHA256Digest         uintptr
+	symOwnedMetadataSHA384Digest         uintptr
+	symOwnedMetadataSHA512Digest         uintptr
+	symOwnedMetadataSymmetricKeySize     uintptr
+	symSHA3_256BlockByteCount            uintptr
+	symSHA3_256ByteCount                 uintptr
+	symSHA3_384BlockByteCount            uintptr
+	symSHA3_384ByteCount                 uintptr
+	symSHA3_512BlockByteCount            uintptr
+	symSHA3_512ByteCount                 uintptr
+	symSHA256BlockByteCount              uintptr
+	symSHA256ByteCount                   uintptr
+	symSHA384BlockByteCount              uintptr
+	symSHA384ByteCount                   uintptr
+	symSHA512BlockByteCount              uintptr
+	symSHA512ByteCount                   uintptr
+	symSymmetricKeySizeBits128           uintptr
+	symSymmetricKeySizeBits192           uintptr
+	symSymmetricKeySizeBits256           uintptr
+	symSHA256DigestByteCount             uintptr
+	symSHA384DigestByteCount             uintptr
+	symSHA512DigestByteCount             uintptr
+	symSHA3_256DigestByteCount           uintptr
+	symSHA3_384DigestByteCount           uintptr
+	symSHA3_512DigestByteCount           uintptr
+	symSecureEnclaveIsAvailable          uintptr
+	symSHA256Metadata                    uintptr
+	symSHA256Init                        uintptr
+	symSHA256Finalize                    uintptr
+	symSHA256Update                      uintptr
+	symSHA384Metadata                    uintptr
+	symSHA384Init                        uintptr
+	symSHA384Finalize                    uintptr
+	symSHA384Update                      uintptr
+	symSHA512Metadata                    uintptr
+	symSHA512Init                        uintptr
+	symSHA512Finalize                    uintptr
+	symSHA512Update                      uintptr
 }
 
 // handleGen hands out one generation per open. A generation is never
@@ -133,6 +138,7 @@ func Open(path string) (*Handle, error) {
 		{"$s9CryptoKit6SHA256VMa", &lib.symMetadataCryptoKitSHA256},
 		{"$s9CryptoKit6SHA384VMa", &lib.symMetadataCryptoKitSHA384},
 		{"$s9CryptoKit6SHA512VMa", &lib.symMetadataCryptoKitSHA512},
+		{"$s9CryptoKit16SymmetricKeySizeVMa", &lib.symMetadataCryptoKitSymmetricKeySize},
 		{"$s9CryptoKit12SHA256DigestVMa", &lib.symMetadataCryptoKitSHA256Digest},
 		{"$s9CryptoKit12SHA384DigestVMa", &lib.symMetadataCryptoKitSHA384Digest},
 		{"$s9CryptoKit12SHA512DigestVMa", &lib.symMetadataCryptoKitSHA512Digest},
@@ -143,6 +149,7 @@ func Open(path string) (*Handle, error) {
 		{"$s9CryptoKit12SHA256DigestVMa", &lib.symOwnedMetadataSHA256Digest},
 		{"$s9CryptoKit12SHA384DigestVMa", &lib.symOwnedMetadataSHA384Digest},
 		{"$s9CryptoKit12SHA512DigestVMa", &lib.symOwnedMetadataSHA512Digest},
+		{"$s9CryptoKit16SymmetricKeySizeVMa", &lib.symOwnedMetadataSymmetricKeySize},
 		{"$s9CryptoKit8SHA3_256V14blockByteCountSivgZ", &lib.symSHA3_256BlockByteCount},
 		{"$s9CryptoKit8SHA3_256V9byteCountSivgZ", &lib.symSHA3_256ByteCount},
 		{"$s9CryptoKit8SHA3_384V14blockByteCountSivgZ", &lib.symSHA3_384BlockByteCount},
@@ -155,6 +162,9 @@ func Open(path string) (*Handle, error) {
 		{"$s9CryptoKit6SHA384V9byteCountSivgZ", &lib.symSHA384ByteCount},
 		{"$s9CryptoKit6SHA512V14blockByteCountSivgZ", &lib.symSHA512BlockByteCount},
 		{"$s9CryptoKit6SHA512V9byteCountSivgZ", &lib.symSHA512ByteCount},
+		{"$s9CryptoKit16SymmetricKeySizeV7bits128ACvgZ", &lib.symSymmetricKeySizeBits128},
+		{"$s9CryptoKit16SymmetricKeySizeV7bits192ACvgZ", &lib.symSymmetricKeySizeBits192},
+		{"$s9CryptoKit16SymmetricKeySizeV7bits256ACvgZ", &lib.symSymmetricKeySizeBits256},
 		{"$s9CryptoKit12SHA256DigestV9byteCountSivgZ", &lib.symSHA256DigestByteCount},
 		{"$s9CryptoKit12SHA384DigestV9byteCountSivgZ", &lib.symSHA384DigestByteCount},
 		{"$s9CryptoKit12SHA512DigestV9byteCountSivgZ", &lib.symSHA512DigestByteCount},
@@ -245,6 +255,11 @@ var planMetadataCryptoKitSHA512 = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planMetadataCryptoKitSymmetricKeySize = swiftcall.Plan{
+	Symbol: "$s9CryptoKit16SymmetricKeySizeVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
 var planMetadataCryptoKitSHA256Digest = swiftcall.Plan{
 	Symbol: "$s9CryptoKit12SHA256DigestVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
@@ -292,6 +307,11 @@ var planOwnedMetadataSHA384Digest = swiftcall.Plan{
 
 var planOwnedMetadataSHA512Digest = swiftcall.Plan{
 	Symbol: "$s9CryptoKit12SHA512DigestVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planOwnedMetadataSymmetricKeySize = swiftcall.Plan{
+	Symbol: "$s9CryptoKit16SymmetricKeySizeVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
@@ -365,6 +385,27 @@ var planSHA512ByteCount = swiftcall.Plan{
 	Symbol: "$s9CryptoKit6SHA512V9byteCountSivgZ",
 	Self:   swiftcall.SelfMetatype,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planSymmetricKeySizeBits128 = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit16SymmetricKeySizeV7bits128ACvgZ",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planSymmetricKeySizeBits192 = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit16SymmetricKeySizeV7bits192ACvgZ",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planSymmetricKeySizeBits256 = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit16SymmetricKeySizeV7bits256ACvgZ",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
 var planSHA256DigestByteCount = swiftcall.Plan{
@@ -733,6 +774,85 @@ func (v *SHA512Digest) Close() error {
 	return err
 }
 
+// SymmetricKeySize owns one CryptoKit.SymmetricKeySize a call answered. Its storage is sized and
+// aligned from the type's own value witness table at run time, and
+// [SymmetricKeySize.Close] destroys it through the same table.
+//
+// The type declares no initializer this package can call, so there is no
+// constructor for it: a value of this type exists only because a call
+// produced one.
+type SymmetricKeySize struct {
+	lib   *Handle
+	gen   uint64
+	value *swiftruntime.ManagedValue
+}
+
+func (v *SymmetricKeySize) check(lib *Handle) error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return fmt.Errorf("cryptokit: SymmetricKeySize: %w", swiftcall.ErrClosed)
+	}
+	if lib != nil && v.lib != lib {
+		return fmt.Errorf("cryptokit: SymmetricKeySize: %w", swiftcall.ErrForeignHandle)
+	}
+	if v.lib.gen == 0 || v.gen != v.lib.gen {
+		return fmt.Errorf("cryptokit: SymmetricKeySize: %w", swiftcall.ErrClosed)
+	}
+	return nil
+}
+
+// Size reports the byte count the type's value witness table declares for
+// this value on this host, read at run time and never a constant.
+func (v *SymmetricKeySize) Size() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	return int(v.value.Type().Layout().Size), nil
+}
+
+// StorageBytes copies this value's own storage — the Size bytes at its
+// address — and returns the copy.
+//
+// IT IS NOT A LAYOUT GUARANTEE. SymmetricKeySize is a resilient type in a module built
+// with library evolution, so the interface promises nothing about what is
+// at which offset inside those bytes, and a later build of the framework
+// may put something else there. What this method promises is exactly two
+// things: the byte count is the one the value witness table reports on
+// this host at this moment, and copying the storage is sound, which is
+// why it is refused for a non-trivial type — a value holding a reference
+// cannot be copied by reading its bytes.
+//
+// A caller that needs the value's MEANING must check these bytes against
+// something outside this package. The K2 gate does: it checks them
+// against a published NIST vector and against a Swift program run on the
+// same host.
+func (v *SymmetricKeySize) StorageBytes() ([]byte, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	layout := v.value.Type().Layout()
+	if !layout.Trivial {
+		return nil, fmt.Errorf("cryptokit: SymmetricKeySize: StorageBytes is refused for a non-trivial type: its storage holds a reference, not bytes")
+	}
+	if layout.Size == 0 {
+		return nil, fmt.Errorf("cryptokit: SymmetricKeySize: the value witness table reports size 0")
+	}
+	out := make([]byte, layout.Size)
+	copy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))
+	runtime.KeepAlive(v)
+	return out, nil
+}
+
+// Close ends this value's life, exactly once, through the type's own
+// destroy witness. A value that holds nothing reports nothing.
+func (v *SymmetricKeySize) Close() error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return nil
+	}
+	err := v.value.Destroy()
+	v.value = nil
+	return err
+}
+
 // SHA3_256BlockByteCount reads the static property CryptoKit.SHA3_256.blockByteCount.
 //
 // A static member takes no receiver value. Its self register carries
@@ -1019,6 +1139,120 @@ func (lib *Handle) SHA512ByteCount() (int, error) {
 		panic(fmt.Sprintf("cryptokit: SHA512ByteCount: %v", err))
 	}
 	return int(result.R1), nil
+}
+
+// SymmetricKeySizeBits128 reads the static property CryptoKit.SymmetricKeySize.bits128.
+//
+// A static member takes no receiver value. Its self register carries
+// the type's metadata, which the accessor called just above produces,
+// and the metadata is placed whether or not the callee reads it.
+//
+// Symbol: $s9CryptoKit16SymmetricKeySizeV7bits128ACvgZ
+func (lib *Handle) SymmetricKeySizeBits128() (*SymmetricKeySize, error) {
+	if err := lib.check(); err != nil {
+		var zero *SymmetricKeySize
+		return zero, err
+	}
+	m0, err := planMetadataCryptoKitSymmetricKeySize.Execute(lib.symMetadataCryptoKitSymmetricKeySize, 0, 0, nil)
+	if err != nil {
+		panic(fmt.Sprintf("cryptokit: SymmetricKeySizeBits128: metadata for CryptoKit.SymmetricKeySize: %v", err))
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	meta, err := planOwnedMetadataSymmetricKeySize.Execute(lib.symOwnedMetadataSymmetricKeySize, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planSymmetricKeySizeBits128.Execute(lib.symSymmetricKeySizeBits128, m0.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &SymmetricKeySize{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// SymmetricKeySizeBits192 reads the static property CryptoKit.SymmetricKeySize.bits192.
+//
+// A static member takes no receiver value. Its self register carries
+// the type's metadata, which the accessor called just above produces,
+// and the metadata is placed whether or not the callee reads it.
+//
+// Symbol: $s9CryptoKit16SymmetricKeySizeV7bits192ACvgZ
+func (lib *Handle) SymmetricKeySizeBits192() (*SymmetricKeySize, error) {
+	if err := lib.check(); err != nil {
+		var zero *SymmetricKeySize
+		return zero, err
+	}
+	m0, err := planMetadataCryptoKitSymmetricKeySize.Execute(lib.symMetadataCryptoKitSymmetricKeySize, 0, 0, nil)
+	if err != nil {
+		panic(fmt.Sprintf("cryptokit: SymmetricKeySizeBits192: metadata for CryptoKit.SymmetricKeySize: %v", err))
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	meta, err := planOwnedMetadataSymmetricKeySize.Execute(lib.symOwnedMetadataSymmetricKeySize, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planSymmetricKeySizeBits192.Execute(lib.symSymmetricKeySizeBits192, m0.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &SymmetricKeySize{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// SymmetricKeySizeBits256 reads the static property CryptoKit.SymmetricKeySize.bits256.
+//
+// A static member takes no receiver value. Its self register carries
+// the type's metadata, which the accessor called just above produces,
+// and the metadata is placed whether or not the callee reads it.
+//
+// Symbol: $s9CryptoKit16SymmetricKeySizeV7bits256ACvgZ
+func (lib *Handle) SymmetricKeySizeBits256() (*SymmetricKeySize, error) {
+	if err := lib.check(); err != nil {
+		var zero *SymmetricKeySize
+		return zero, err
+	}
+	m0, err := planMetadataCryptoKitSymmetricKeySize.Execute(lib.symMetadataCryptoKitSymmetricKeySize, 0, 0, nil)
+	if err != nil {
+		panic(fmt.Sprintf("cryptokit: SymmetricKeySizeBits256: metadata for CryptoKit.SymmetricKeySize: %v", err))
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	meta, err := planOwnedMetadataSymmetricKeySize.Execute(lib.symOwnedMetadataSymmetricKeySize, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planSymmetricKeySizeBits256.Execute(lib.symSymmetricKeySizeBits256, m0.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &SymmetricKeySize{lib: lib, gen: lib.gen, value: value}, nil
 }
 
 // SHA256DigestByteCount reads the static property CryptoKit.SHA256Digest.byteCount.
@@ -1751,9 +1985,6 @@ func (v *SHA512) Close() error {
 //	authenticationCode: generic receiver parent
 //	bitCount: property accessor is unresolved or unsupported
 //	bitCount: property accessor is unresolved or unsupported
-//	bits128: result type SymmetricKeySize is a resilient struct; its size is not part of its ABI
-//	bits192: result type SymmetricKeySize is a resilient struct; its size is not part of its ABI
-//	bits256: result type SymmetricKeySize is a resilient struct; its size is not part of its ABI
 //	blockByteCount: static receiver property is unsupported
 //	blockByteCount: unsupported-shape: member of extension CryptoKit.Insecure; nested extension
 //	blockByteCount: unsupported-shape: member of extension CryptoKit.Insecure; nested extension

@@ -147,14 +147,12 @@
     {
       "index": 26,
       "identity": "swiftfixture..makeResilientLargeStruct:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false-\u003eswiftfixture.ResilientLargeStruct",
-      "verdict": "refused",
-      "reason": "result type ResilientLargeStruct is a resilient struct; its size is not part of its ABI"
+      "verdict": "accepted"
     },
     {
       "index": 27,
       "identity": "swiftfixture..makeNonTrivialValue:=Swift.Int#false-\u003eswiftfixture.NonTrivialValue",
-      "verdict": "refused",
-      "reason": "result type NonTrivialValue is a resilient struct; its size is not part of its ABI"
+      "verdict": "accepted"
     },
     {
       "index": 28,
@@ -3849,8 +3847,6 @@
     "result type \"swiftfixture.DestroyTracker\": type \"swiftfixture.DestroyTracker\" has no measured Go lowering": 1,
     "result type \"swiftfixture.SwiftarrayxTracker\": type \"swiftfixture.SwiftarrayxTracker\" has no measured Go lowering": 1,
     "result type \"swiftfixture.T2bxAnyValue\": T2bxAnyValue is an erasing box: a frozen struct whose one stored property is the class reference swiftfixture.T2bxAnyValueStorage, so the value is returned directly in one register at +1 and nothing here runs the release it owes": 2,
-    "result type NonTrivialValue is a resilient struct; its size is not part of its ABI": 1,
-    "result type ResilientLargeStruct is a resilient struct; its size is not part of its ABI": 1,
     "result type Swift.Set\u003cSwift.Int\u003e is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed": 2,
     "result type [Swift.String : Swift.Int] is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed": 2,
     "returns Void; there is no result to compare against Swift": 1,
