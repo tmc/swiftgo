@@ -1,0 +1,4503 @@
+{
+  "schema": "swiftgo.swiftui-generated-leaf-coverage.v1",
+  "date": "2026-08-22",
+  "product_commit": "9360e261810c94a3fe196b27a26644eb4de00db5",
+  "inputs": {
+    "internal/census/testdata/swiftui-census-manifest.json": {
+      "sha256": "040004ae1645cbdced472b3aed57d96a5f303fb627825e0130555142cf7dfd65",
+      "rows": 452
+    },
+    "internal/swiftuiprobe/testdata/s1/callplans.json": {
+      "sha256": "03b4b09bff24ea42dff3572fd133be0972993437a70621a506fbf772155f38cc",
+      "calls": 23,
+      "lookups": 11
+    }
+  },
+  "service_relation": "exported package-level function backed by an exact current S1 call-plan identity; method call plans do not create package-level rows",
+  "served": 6,
+  "unserved": 446,
+  "groups": {
+    "AppKit image-resource conversion": 1,
+    "Swift closure and callback lifetime": 8,
+    "async phase-builder leaf": 2,
+    "binding, owned state, and observation": 53,
+    "collection or variadic view-builder composition": 18,
+    "drawing command buffer and renderer closure": 7,
+    "foreign-framework object and selector/block route": 11,
+    "new Swift View conformance or product redesign": 1,
+    "new direct leaf over existing scalar and S1 value shapes": 9,
+    "new typed or generic leaf specialization": 16,
+    "no generated Swift leaf required": 47,
+    "runtime namespace ownership": 4,
+    "served by current S1 corpus": 6,
+    "type-erased child-view composition": 10,
+    "typed value vocabulary plus a consuming leaf": 259
+  },
+  "controls": {
+    "unique_product_rows": 452,
+    "exported_function_signatures": 151,
+    "fabricated_identity_present": false,
+    "nonuniform_partition": true,
+    "group_sum": 452
+  },
+  "rows": [
+    {
+      "name": "AccessibilityTrait",
+      "kind": "type",
+      "file": "view.go",
+      "group": "accessibility",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "AccessibilityTraitButton",
+      "kind": "const",
+      "file": "view.go",
+      "group": "accessibility",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "AccessibilityTraitHeader",
+      "kind": "const",
+      "file": "view.go",
+      "group": "accessibility",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "AccessibilityTraitNone",
+      "kind": "const",
+      "file": "view.go",
+      "group": "accessibility",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "AccessibilityTraitSearchField",
+      "kind": "const",
+      "file": "view.go",
+      "group": "accessibility",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "AccessibilityTraitStaticText",
+      "kind": "const",
+      "file": "view.go",
+      "group": "accessibility",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ActivationPolicy",
+      "kind": "type",
+      "file": "app.go",
+      "group": "lifecycle",
+      "disposition": "go-appkit",
+      "signature": "",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "AdaptiveGridItem",
+      "kind": "func",
+      "file": "views.go",
+      "group": "dynamic-collections",
+      "disposition": "generic",
+      "milestone": "T1",
+      "signature": "(minimum, maximum float64) GridItem",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "AnimatedDynamicBoolView",
+      "kind": "func",
+      "file": "views.go",
+      "group": "animation",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "(state *BoolState, transition Transition, builder func(value bool) View) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "AnimatedDynamicFloatView",
+      "kind": "func",
+      "file": "views.go",
+      "group": "animation",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "(state *FloatState, transition Transition, builder func(value float64) View) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "AnimatedDynamicView",
+      "kind": "func",
+      "file": "views.go",
+      "group": "animation",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "(state *IntState, transition Transition, builder func(value int) View) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "AnimationBouncy",
+      "kind": "const",
+      "file": "view.go",
+      "group": "animation",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "AnimationEaseIn",
+      "kind": "const",
+      "file": "view.go",
+      "group": "animation",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "AnimationEaseInOut",
+      "kind": "const",
+      "file": "view.go",
+      "group": "animation",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "AnimationEaseOut",
+      "kind": "const",
+      "file": "view.go",
+      "group": "animation",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "AnimationKind",
+      "kind": "type",
+      "file": "view.go",
+      "group": "animation",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "AnimationSpring",
+      "kind": "const",
+      "file": "view.go",
+      "group": "animation",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "App",
+      "kind": "type",
+      "file": "app.go",
+      "group": "lifecycle",
+      "disposition": "go-appkit",
+      "signature": "",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "AsyncImage",
+      "kind": "func",
+      "file": "views.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "(url string) View",
+      "capability": "async phase-builder leaf"
+    },
+    {
+      "name": "AsyncImageContentMode",
+      "kind": "func",
+      "file": "views.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "(url string, mode ContentMode) View",
+      "capability": "async phase-builder leaf"
+    },
+    {
+      "name": "Available",
+      "kind": "func",
+      "file": "lib.go",
+      "group": "lifecycle",
+      "disposition": "go-appkit",
+      "signature": "() bool",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "Axis",
+      "kind": "type",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "AxisHorizontal",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "AxisVertical",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "BoolState",
+      "kind": "type",
+      "file": "state.go",
+      "group": "controls-state",
+      "disposition": "direct-now",
+      "signature": "",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "Button",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "direct-now",
+      "signature": "(label string, action func()) View",
+      "capability": "served by current S1 corpus"
+    },
+    {
+      "name": "ButtonStyleAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "group": "style",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ButtonStyleBordered",
+      "kind": "const",
+      "file": "view.go",
+      "group": "style",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ButtonStyleBorderedProminent",
+      "kind": "const",
+      "file": "view.go",
+      "group": "style",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ButtonStyleBorderless",
+      "kind": "const",
+      "file": "view.go",
+      "group": "style",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ButtonStyleKind",
+      "kind": "type",
+      "file": "view.go",
+      "group": "style",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ButtonStylePlain",
+      "kind": "const",
+      "file": "view.go",
+      "group": "style",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ButtonView",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(label Viewable, action func()) View",
+      "capability": "Swift closure and callback lifetime"
+    },
+    {
+      "name": "ButtonWithImage",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(systemName string, action func()) View",
+      "capability": "Swift closure and callback lifetime"
+    },
+    {
+      "name": "ButtonWithLabel",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(text string, systemImage string, action func()) View",
+      "capability": "Swift closure and callback lifetime"
+    },
+    {
+      "name": "Canvas",
+      "kind": "func",
+      "file": "canvas.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "(state *CanvasState, width, height float64) View",
+      "capability": "drawing command buffer and renderer closure"
+    },
+    {
+      "name": "CanvasOps",
+      "kind": "type",
+      "file": "canvas.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "C1",
+      "signature": "",
+      "capability": "drawing command buffer and renderer closure"
+    },
+    {
+      "name": "CanvasState",
+      "kind": "type",
+      "file": "canvas.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "C1",
+      "signature": "",
+      "capability": "drawing command buffer and renderer closure"
+    },
+    {
+      "name": "Capsule",
+      "kind": "func",
+      "file": "views.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "() ShapeView",
+      "capability": "new direct leaf over existing scalar and S1 value shapes"
+    },
+    {
+      "name": "Circle",
+      "kind": "func",
+      "file": "views.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "() ShapeView",
+      "capability": "new direct leaf over existing scalar and S1 value shapes"
+    },
+    {
+      "name": "ClipboardWriteString",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "go-appkit",
+      "signature": "(s string) error",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "Color",
+      "kind": "type",
+      "file": "view.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ColorPicker",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(label string, state *ColorState, onChange func()) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "ColorState",
+      "kind": "type",
+      "file": "state.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "ColorView",
+      "kind": "func",
+      "file": "views.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "(c Color) View",
+      "capability": "new direct leaf over existing scalar and S1 value shapes"
+    },
+    {
+      "name": "ContentMode",
+      "kind": "type",
+      "file": "view.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ContentModeFill",
+      "kind": "const",
+      "file": "view.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ContentModeFit",
+      "kind": "const",
+      "file": "view.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ControlSize",
+      "kind": "type",
+      "file": "view.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ControlSizeExtraLarge",
+      "kind": "const",
+      "file": "view.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ControlSizeLarge",
+      "kind": "const",
+      "file": "view.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ControlSizeMini",
+      "kind": "const",
+      "file": "view.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ControlSizeRegular",
+      "kind": "const",
+      "file": "view.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ControlSizeSmall",
+      "kind": "const",
+      "file": "view.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "CopyButton",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(label, text string) View",
+      "capability": "new typed or generic leaf specialization"
+    },
+    {
+      "name": "CopyText",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "go-appkit",
+      "signature": "(text string)",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "DatePicker",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(label string, state *DateState, onChange func()) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "DatePickerOptions",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(label string, state *DateState, min float64, max float64, enableDate bool, enableTime bool, onChange func()) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "DateState",
+      "kind": "type",
+      "file": "state.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "Design",
+      "kind": "type",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "DesignDefault",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "DesignMonospaced",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "DesignRounded",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "DesignSerif",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "DisclosureGroupView",
+      "kind": "func",
+      "file": "views.go",
+      "group": "dynamic-collections",
+      "disposition": "generic",
+      "milestone": "T1",
+      "signature": "(label Viewable, expanded *BoolState, content Viewable) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "Divider",
+      "kind": "func",
+      "file": "views.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "() View",
+      "capability": "new direct leaf over existing scalar and S1 value shapes"
+    },
+    {
+      "name": "DragValue",
+      "kind": "type",
+      "file": "view.go",
+      "group": "input",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "DynamicBoolView",
+      "kind": "func",
+      "file": "views.go",
+      "group": "dynamic-collections",
+      "disposition": "direct-now",
+      "signature": "(state *BoolState, builder func(value bool) View) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "DynamicFloatView",
+      "kind": "func",
+      "file": "views.go",
+      "group": "dynamic-collections",
+      "disposition": "direct-now",
+      "signature": "(state *FloatState, builder func(value float64) View) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "DynamicView",
+      "kind": "func",
+      "file": "views.go",
+      "group": "dynamic-collections",
+      "disposition": "direct-now",
+      "signature": "(state *IntState, builder func(value int) View) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "Edge",
+      "kind": "type",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "EdgeAll",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "EdgeBottom",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "EdgeHorizontal",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "EdgeLeading",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "EdgeTop",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "EdgeTrailing",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "EdgeVertical",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "EmptyView",
+      "kind": "func",
+      "file": "views.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "() View",
+      "capability": "new direct leaf over existing scalar and S1 value shapes"
+    },
+    {
+      "name": "Err",
+      "kind": "func",
+      "file": "lib.go",
+      "group": "lifecycle",
+      "disposition": "go-appkit",
+      "signature": "() error",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "ErrAppNotRunning",
+      "kind": "var",
+      "file": "app.go",
+      "group": "lifecycle",
+      "disposition": "go-appkit",
+      "signature": "",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "ErrNoSurface",
+      "kind": "var",
+      "file": "app.go",
+      "group": "lifecycle",
+      "disposition": "go-appkit",
+      "signature": "",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "ErrNoWindow",
+      "kind": "var",
+      "file": "app.go",
+      "group": "lifecycle",
+      "disposition": "go-appkit",
+      "signature": "",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "ErrWindowID",
+      "kind": "var",
+      "file": "app.go",
+      "group": "lifecycle",
+      "disposition": "go-appkit",
+      "signature": "",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "FixedGridItem",
+      "kind": "func",
+      "file": "views.go",
+      "group": "dynamic-collections",
+      "disposition": "generic",
+      "milestone": "T1",
+      "signature": "(size float64) GridItem",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "FlexibleGridItem",
+      "kind": "func",
+      "file": "views.go",
+      "group": "dynamic-collections",
+      "disposition": "generic",
+      "milestone": "T1",
+      "signature": "(minimum, maximum float64) GridItem",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "FloatGauge",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(label string, state *FloatState, min float64, max float64) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "FloatProgressView",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(state *FloatState, total float64) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "FloatSlider",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(label string, state *FloatState, min float64, max float64, onChange func()) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "FloatState",
+      "kind": "type",
+      "file": "state.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "FocusNamespace",
+      "kind": "type",
+      "file": "view.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "",
+      "capability": "runtime namespace ownership"
+    },
+    {
+      "name": "Font",
+      "kind": "type",
+      "file": "font.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "FontBody",
+      "kind": "var",
+      "file": "font.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "FontCallout",
+      "kind": "var",
+      "file": "font.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "FontCaption",
+      "kind": "var",
+      "file": "font.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "FontCaption2",
+      "kind": "var",
+      "file": "font.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "FontFootnote",
+      "kind": "var",
+      "file": "font.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "FontHeadline",
+      "kind": "var",
+      "file": "font.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "FontLargeTitle",
+      "kind": "var",
+      "file": "font.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "FontNamed",
+      "kind": "func",
+      "file": "font.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "(name string) Font",
+      "capability": "new typed or generic leaf specialization"
+    },
+    {
+      "name": "FontSubheadline",
+      "kind": "var",
+      "file": "font.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "FontSystem",
+      "kind": "func",
+      "file": "font.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "(size float64) Font",
+      "capability": "new typed or generic leaf specialization"
+    },
+    {
+      "name": "FontSystemDesign",
+      "kind": "func",
+      "file": "font.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "(size float64, weight Weight, design Design) Font",
+      "capability": "new typed or generic leaf specialization"
+    },
+    {
+      "name": "FontTitle",
+      "kind": "var",
+      "file": "font.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "FontTitle2",
+      "kind": "var",
+      "file": "font.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "FontTitle3",
+      "kind": "var",
+      "file": "font.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "Form",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(children ...Viewable) View",
+      "capability": "collection or variadic view-builder composition"
+    },
+    {
+      "name": "FrameInfinity",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "FrameUnset",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "Gauge",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(value float64, label string) View",
+      "capability": "new typed or generic leaf specialization"
+    },
+    {
+      "name": "GeometryReader",
+      "kind": "func",
+      "file": "views.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "(builder func(width, height float64) View) View",
+      "capability": "Swift closure and callback lifetime"
+    },
+    {
+      "name": "GesturePhase",
+      "kind": "type",
+      "file": "view.go",
+      "group": "input",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "GesturePhaseChanged",
+      "kind": "const",
+      "file": "view.go",
+      "group": "input",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "GesturePhaseEnded",
+      "kind": "const",
+      "file": "view.go",
+      "group": "input",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "Glass",
+      "kind": "type",
+      "file": "glass.go",
+      "group": "glass",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "GlassButtonStyleKind",
+      "kind": "type",
+      "file": "view.go",
+      "group": "glass",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "GlassButtonStyleProminent",
+      "kind": "const",
+      "file": "view.go",
+      "group": "glass",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "GlassButtonStyleRegular",
+      "kind": "const",
+      "file": "view.go",
+      "group": "glass",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "GlassClear",
+      "kind": "func",
+      "file": "glass.go",
+      "group": "glass",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "() Glass",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "GlassEffectContainer",
+      "kind": "func",
+      "file": "glass.go",
+      "group": "glass",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "(content View) View",
+      "capability": "new typed or generic leaf specialization"
+    },
+    {
+      "name": "GlassEffectContainerSpaced",
+      "kind": "func",
+      "file": "glass.go",
+      "group": "glass",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "(spacing float64, content View) View",
+      "capability": "type-erased child-view composition"
+    },
+    {
+      "name": "GlassEffectTransitionIdentity",
+      "kind": "const",
+      "file": "glass.go",
+      "group": "glass",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "GlassEffectTransitionKind",
+      "kind": "type",
+      "file": "glass.go",
+      "group": "glass",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "GlassEffectTransitionMatchedGeometry",
+      "kind": "const",
+      "file": "glass.go",
+      "group": "glass",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "GlassEffectTransitionMaterialize",
+      "kind": "const",
+      "file": "glass.go",
+      "group": "glass",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "GlassIdentity",
+      "kind": "func",
+      "file": "glass.go",
+      "group": "glass",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "() Glass",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "GlassRegular",
+      "kind": "func",
+      "file": "glass.go",
+      "group": "glass",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "() Glass",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "GlassShape",
+      "kind": "type",
+      "file": "view.go",
+      "group": "glass",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "GlassShapeCapsule",
+      "kind": "const",
+      "file": "view.go",
+      "group": "glass",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "GlassShapeCircle",
+      "kind": "const",
+      "file": "view.go",
+      "group": "glass",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "GlassShapeDefault",
+      "kind": "const",
+      "file": "view.go",
+      "group": "glass",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "GlassShapeRoundedRectangle",
+      "kind": "const",
+      "file": "view.go",
+      "group": "glass",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "GlassStyle",
+      "kind": "type",
+      "file": "view.go",
+      "group": "glass",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "GlassStyleProminent",
+      "kind": "const",
+      "file": "view.go",
+      "group": "glass",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "GlassStyleRegular",
+      "kind": "const",
+      "file": "view.go",
+      "group": "glass",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "GlassStyleThick",
+      "kind": "const",
+      "file": "view.go",
+      "group": "glass",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "GlassStyleThin",
+      "kind": "const",
+      "file": "view.go",
+      "group": "glass",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "GlassStyleUltraThin",
+      "kind": "const",
+      "file": "view.go",
+      "group": "glass",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "GlassVariant",
+      "kind": "type",
+      "file": "glass.go",
+      "group": "glass",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "GlassVariantClear",
+      "kind": "const",
+      "file": "glass.go",
+      "group": "glass",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "GlassVariantIdentity",
+      "kind": "const",
+      "file": "glass.go",
+      "group": "glass",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "GlassVariantRegular",
+      "kind": "const",
+      "file": "glass.go",
+      "group": "glass",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "GridItem",
+      "kind": "type",
+      "file": "views.go",
+      "group": "dynamic-collections",
+      "disposition": "generic",
+      "milestone": "T1",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "GridItemAdaptive",
+      "kind": "const",
+      "file": "views.go",
+      "group": "dynamic-collections",
+      "disposition": "generic",
+      "milestone": "T1",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "GridItemFixed",
+      "kind": "const",
+      "file": "views.go",
+      "group": "dynamic-collections",
+      "disposition": "generic",
+      "milestone": "T1",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "GridItemFlexible",
+      "kind": "const",
+      "file": "views.go",
+      "group": "dynamic-collections",
+      "disposition": "generic",
+      "milestone": "T1",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "GridItemKind",
+      "kind": "type",
+      "file": "views.go",
+      "group": "dynamic-collections",
+      "disposition": "generic",
+      "milestone": "T1",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "GroupBox",
+      "kind": "func",
+      "file": "views.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "(label string, content Viewable) View",
+      "capability": "type-erased child-view composition"
+    },
+    {
+      "name": "HStack",
+      "kind": "func",
+      "file": "views.go",
+      "group": "text-layout",
+      "disposition": "direct-now",
+      "signature": "(children ...Viewable) View",
+      "capability": "collection or variadic view-builder composition"
+    },
+    {
+      "name": "HStackAligned",
+      "kind": "func",
+      "file": "views.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "(alignment VerticalAlignment, children ...Viewable) View",
+      "capability": "collection or variadic view-builder composition"
+    },
+    {
+      "name": "HStackAlignedSpaced",
+      "kind": "func",
+      "file": "views.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "(alignment VerticalAlignment, spacing float64, children ...Viewable) View",
+      "capability": "collection or variadic view-builder composition"
+    },
+    {
+      "name": "HStackSpaced",
+      "kind": "func",
+      "file": "views.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "(spacing float64, children ...Viewable) View",
+      "capability": "collection or variadic view-builder composition"
+    },
+    {
+      "name": "HorizontalAlignment",
+      "kind": "type",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "HorizontalAlignmentCenter",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "HorizontalAlignmentLeading",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "HorizontalAlignmentTrailing",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "HoverEffectAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "group": "input",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "HoverEffectHighlight",
+      "kind": "const",
+      "file": "view.go",
+      "group": "input",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "HoverEffectKind",
+      "kind": "type",
+      "file": "view.go",
+      "group": "input",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "Image",
+      "kind": "func",
+      "file": "views.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "(systemName string) View",
+      "capability": "served by current S1 corpus"
+    },
+    {
+      "name": "ImageFromFile",
+      "kind": "func",
+      "file": "views.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "(path string) View",
+      "capability": "AppKit image-resource conversion"
+    },
+    {
+      "name": "ImageNamed",
+      "kind": "func",
+      "file": "views.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "(name string) View",
+      "capability": "new direct leaf over existing scalar and S1 value shapes"
+    },
+    {
+      "name": "ImageScale",
+      "kind": "type",
+      "file": "view.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ImageScaleLarge",
+      "kind": "const",
+      "file": "view.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ImageScaleMedium",
+      "kind": "const",
+      "file": "view.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ImageScaleSmall",
+      "kind": "const",
+      "file": "view.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "IntState",
+      "kind": "type",
+      "file": "state.go",
+      "group": "controls-state",
+      "disposition": "direct-now",
+      "signature": "",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "Label",
+      "kind": "func",
+      "file": "views.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "(text string, systemImage string) TextView",
+      "capability": "new typed or generic leaf specialization"
+    },
+    {
+      "name": "LabelStyleAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "group": "style",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "LabelStyleIconOnly",
+      "kind": "const",
+      "file": "view.go",
+      "group": "style",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "LabelStyleKind",
+      "kind": "type",
+      "file": "view.go",
+      "group": "style",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "LabelStyleTitleAndIcon",
+      "kind": "const",
+      "file": "view.go",
+      "group": "style",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "LabelStyleTitleOnly",
+      "kind": "const",
+      "file": "view.go",
+      "group": "style",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "LazyHGrid",
+      "kind": "func",
+      "file": "views.go",
+      "group": "dynamic-collections",
+      "disposition": "generic",
+      "milestone": "T1",
+      "signature": "(rows []GridItem, spacing float64, children ...Viewable) View",
+      "capability": "collection or variadic view-builder composition"
+    },
+    {
+      "name": "LazyHStack",
+      "kind": "func",
+      "file": "views.go",
+      "group": "dynamic-collections",
+      "disposition": "generic",
+      "milestone": "T1",
+      "signature": "(children ...Viewable) View",
+      "capability": "collection or variadic view-builder composition"
+    },
+    {
+      "name": "LazyVGrid",
+      "kind": "func",
+      "file": "views.go",
+      "group": "dynamic-collections",
+      "disposition": "generic",
+      "milestone": "T1",
+      "signature": "(columns []GridItem, spacing float64, children ...Viewable) View",
+      "capability": "collection or variadic view-builder composition"
+    },
+    {
+      "name": "LazyVStack",
+      "kind": "func",
+      "file": "views.go",
+      "group": "dynamic-collections",
+      "disposition": "generic",
+      "milestone": "T1",
+      "signature": "(children ...Viewable) View",
+      "capability": "collection or variadic view-builder composition"
+    },
+    {
+      "name": "LinearGradient",
+      "kind": "func",
+      "file": "views.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "(start, end Color, startPoint, endPoint UnitPoint) View",
+      "capability": "new typed or generic leaf specialization"
+    },
+    {
+      "name": "LinearGradientHorizontal",
+      "kind": "func",
+      "file": "views.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "(leading, trailing Color) View",
+      "capability": "new typed or generic leaf specialization"
+    },
+    {
+      "name": "LinearGradientVertical",
+      "kind": "func",
+      "file": "views.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "(top, bottom Color) View",
+      "capability": "new typed or generic leaf specialization"
+    },
+    {
+      "name": "Link",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(title string, url string) View",
+      "capability": "new typed or generic leaf specialization"
+    },
+    {
+      "name": "List",
+      "kind": "func",
+      "file": "views.go",
+      "group": "dynamic-collections",
+      "disposition": "generic",
+      "milestone": "T1",
+      "signature": "(children ...Viewable) View",
+      "capability": "collection or variadic view-builder composition"
+    },
+    {
+      "name": "ListStyleAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "group": "style",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ListStyleInset",
+      "kind": "const",
+      "file": "view.go",
+      "group": "style",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ListStyleKind",
+      "kind": "type",
+      "file": "view.go",
+      "group": "style",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ListStylePlain",
+      "kind": "const",
+      "file": "view.go",
+      "group": "style",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ListStyleSidebar",
+      "kind": "const",
+      "file": "view.go",
+      "group": "style",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "Main",
+      "kind": "func",
+      "file": "app.go",
+      "group": "lifecycle",
+      "disposition": "go-appkit",
+      "signature": "(body func())",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "Menu",
+      "kind": "func",
+      "file": "views.go",
+      "group": "menus-commands",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "(label string, content Viewable) View",
+      "capability": "type-erased child-view composition"
+    },
+    {
+      "name": "MenuBarConfig",
+      "kind": "type",
+      "file": "app.go",
+      "group": "menus-commands",
+      "disposition": "go-appkit",
+      "signature": "",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "MenuBarLabelStyle",
+      "kind": "type",
+      "file": "app.go",
+      "group": "menus-commands",
+      "disposition": "go-appkit",
+      "signature": "",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "MenuButtonStyleBorderlessButton",
+      "kind": "const",
+      "file": "view.go",
+      "group": "menus-commands",
+      "disposition": "go-appkit",
+      "signature": "",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "MenuButtonStyleBorderlessPullDown",
+      "kind": "const",
+      "file": "view.go",
+      "group": "menus-commands",
+      "disposition": "go-appkit",
+      "signature": "",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "MenuButtonStyleDefault",
+      "kind": "const",
+      "file": "view.go",
+      "group": "menus-commands",
+      "disposition": "go-appkit",
+      "signature": "",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "MenuButtonStyleKind",
+      "kind": "type",
+      "file": "view.go",
+      "group": "menus-commands",
+      "disposition": "go-appkit",
+      "signature": "",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "MenuButtonStylePullDown",
+      "kind": "const",
+      "file": "view.go",
+      "group": "menus-commands",
+      "disposition": "go-appkit",
+      "signature": "",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "MenuButtonStyleTexturedPullDown",
+      "kind": "const",
+      "file": "view.go",
+      "group": "menus-commands",
+      "disposition": "go-appkit",
+      "signature": "",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "MenuOrderAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "group": "menus-commands",
+      "disposition": "go-appkit",
+      "signature": "",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "MenuOrderFixed",
+      "kind": "const",
+      "file": "view.go",
+      "group": "menus-commands",
+      "disposition": "go-appkit",
+      "signature": "",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "MenuOrderKind",
+      "kind": "type",
+      "file": "view.go",
+      "group": "menus-commands",
+      "disposition": "go-appkit",
+      "signature": "",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "MenuView",
+      "kind": "func",
+      "file": "views.go",
+      "group": "menus-commands",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "(label Viewable, content Viewable) View",
+      "capability": "type-erased child-view composition"
+    },
+    {
+      "name": "MeshGradient4",
+      "kind": "func",
+      "file": "views.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "(topLeading, topTrailing, bottomLeading, bottomTrailing Color) View",
+      "capability": "new typed or generic leaf specialization"
+    },
+    {
+      "name": "MissingSymbols",
+      "kind": "func",
+      "file": "lib.go",
+      "group": "lifecycle",
+      "disposition": "go-appkit",
+      "signature": "() []string",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "Namespace",
+      "kind": "type",
+      "file": "glass.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "",
+      "capability": "runtime namespace ownership"
+    },
+    {
+      "name": "NativeTable",
+      "kind": "func",
+      "file": "views.go",
+      "group": "dynamic-collections",
+      "disposition": "generic",
+      "milestone": "T1",
+      "signature": "(selection, sortColumn *IntState, sortAscending *BoolState, rows [][]string, columns ...NativeTableColumnSpec) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "NativeTableColumn",
+      "kind": "func",
+      "file": "views.go",
+      "group": "dynamic-collections",
+      "disposition": "generic",
+      "milestone": "T1",
+      "signature": "(title string, width float64) NativeTableColumnSpec",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "NativeTableColumnSpec",
+      "kind": "type",
+      "file": "views.go",
+      "group": "dynamic-collections",
+      "disposition": "generic",
+      "milestone": "T1",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "NavigationLink",
+      "kind": "func",
+      "file": "views.go",
+      "group": "navigation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "(label string, destination Viewable) View",
+      "capability": "type-erased child-view composition"
+    },
+    {
+      "name": "NavigationSplitView",
+      "kind": "func",
+      "file": "views.go",
+      "group": "navigation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "(sidebar Viewable, detail Viewable) View",
+      "capability": "type-erased child-view composition"
+    },
+    {
+      "name": "NavigationSplitViewStyleAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "group": "navigation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "NavigationSplitViewStyleBalanced",
+      "kind": "const",
+      "file": "view.go",
+      "group": "navigation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "NavigationSplitViewStyleKind",
+      "kind": "type",
+      "file": "view.go",
+      "group": "navigation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "NavigationSplitViewStyleProminentDetail",
+      "kind": "const",
+      "file": "view.go",
+      "group": "navigation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "NavigationSplitViewTriple",
+      "kind": "func",
+      "file": "views.go",
+      "group": "navigation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "(sidebar Viewable, content Viewable, detail Viewable) View",
+      "capability": "type-erased child-view composition"
+    },
+    {
+      "name": "NavigationSplitViewTripleVisibility",
+      "kind": "func",
+      "file": "views.go",
+      "group": "navigation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "(visibility *IntState, sidebar Viewable, content Viewable, detail Viewable) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "NavigationSplitViewVisibility",
+      "kind": "func",
+      "file": "views.go",
+      "group": "navigation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "(visibility *IntState, sidebar Viewable, detail Viewable) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "NavigationSplitViewVisibilityAll",
+      "kind": "const",
+      "file": "view.go",
+      "group": "navigation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "NavigationSplitViewVisibilityAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "group": "navigation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "NavigationSplitViewVisibilityDetailOnly",
+      "kind": "const",
+      "file": "view.go",
+      "group": "navigation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "NavigationSplitViewVisibilityDoubleColumn",
+      "kind": "const",
+      "file": "view.go",
+      "group": "navigation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "NavigationSplitViewVisibilityKind",
+      "kind": "type",
+      "file": "view.go",
+      "group": "navigation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "NavigationStack",
+      "kind": "func",
+      "file": "views.go",
+      "group": "navigation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "(content Viewable) View",
+      "capability": "type-erased child-view composition"
+    },
+    {
+      "name": "NavigationViewStyleAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "group": "navigation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "NavigationViewStyleColumn",
+      "kind": "const",
+      "file": "view.go",
+      "group": "navigation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "NavigationViewStyleDoubleColumn",
+      "kind": "const",
+      "file": "view.go",
+      "group": "navigation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "NavigationViewStyleKind",
+      "kind": "type",
+      "file": "view.go",
+      "group": "navigation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "NavigationViewStyleStack",
+      "kind": "const",
+      "file": "view.go",
+      "group": "navigation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "NewBoolState",
+      "kind": "func",
+      "file": "state.go",
+      "group": "controls-state",
+      "disposition": "direct-now",
+      "signature": "(initial bool) *BoolState",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "NewCanvasOps",
+      "kind": "func",
+      "file": "canvas.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "C1",
+      "signature": "() *CanvasOps",
+      "capability": "drawing command buffer and renderer closure"
+    },
+    {
+      "name": "NewCanvasState",
+      "kind": "func",
+      "file": "canvas.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "C1",
+      "signature": "(initial *CanvasOps) *CanvasState",
+      "capability": "drawing command buffer and renderer closure"
+    },
+    {
+      "name": "NewColorState",
+      "kind": "func",
+      "file": "state.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(r, g, b, a float64) *ColorState",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "NewDateState",
+      "kind": "func",
+      "file": "state.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(epochSeconds float64) *DateState",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "NewFloatState",
+      "kind": "func",
+      "file": "state.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(initial float64) *FloatState",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "NewFocusNamespace",
+      "kind": "func",
+      "file": "view.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "() *FocusNamespace",
+      "capability": "runtime namespace ownership"
+    },
+    {
+      "name": "NewIntState",
+      "kind": "func",
+      "file": "state.go",
+      "group": "controls-state",
+      "disposition": "direct-now",
+      "signature": "(initial int) *IntState",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "NewNamespace",
+      "kind": "func",
+      "file": "glass.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "() *Namespace",
+      "capability": "runtime namespace ownership"
+    },
+    {
+      "name": "NewPath",
+      "kind": "func",
+      "file": "canvas.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "() *Path",
+      "capability": "drawing command buffer and renderer closure"
+    },
+    {
+      "name": "NewStringState",
+      "kind": "func",
+      "file": "state.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(initial string) *StringState",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "NewTextSelectionState",
+      "kind": "func",
+      "file": "state.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(start, end int) *TextSelectionState",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "NewWebPage",
+      "kind": "func",
+      "file": "webview.go",
+      "group": "webview",
+      "disposition": "generic",
+      "milestone": "D2",
+      "signature": "() *WebPage",
+      "capability": "foreign-framework object and selector/block route"
+    },
+    {
+      "name": "NewWebPageURL",
+      "kind": "func",
+      "file": "webview.go",
+      "group": "webview",
+      "disposition": "generic",
+      "milestone": "D2",
+      "signature": "(url string) *WebPage",
+      "capability": "foreign-framework object and selector/block route"
+    },
+    {
+      "name": "OpenPanel",
+      "kind": "func",
+      "file": "openpanel.go",
+      "group": "windows",
+      "disposition": "go-appkit",
+      "signature": "(opts OpenPanelOptions) ([]string, bool)",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "OpenPanelOptions",
+      "kind": "type",
+      "file": "openpanel.go",
+      "group": "windows",
+      "disposition": "go-appkit",
+      "signature": "",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "OpenWindow",
+      "kind": "func",
+      "file": "app.go",
+      "group": "windows",
+      "disposition": "go-appkit",
+      "signature": "(id string) error",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "OutlineGroup",
+      "kind": "func",
+      "file": "views.go",
+      "group": "dynamic-collections",
+      "disposition": "generic",
+      "milestone": "T1",
+      "signature": "(nodes ...OutlineNode) View",
+      "capability": "collection or variadic view-builder composition"
+    },
+    {
+      "name": "OutlineNode",
+      "kind": "type",
+      "file": "views.go",
+      "group": "dynamic-collections",
+      "disposition": "generic",
+      "milestone": "T1",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "PasteButton",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(label string, state *StringState) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "Path",
+      "kind": "type",
+      "file": "canvas.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "drawing command buffer and renderer closure"
+    },
+    {
+      "name": "PhaseAnimator",
+      "kind": "func",
+      "file": "views.go",
+      "group": "animation",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "(phases []int32, content func(value int) View, animation AnimationKind) View",
+      "capability": "Swift closure and callback lifetime"
+    },
+    {
+      "name": "PhaseAnimatorTrigger",
+      "kind": "func",
+      "file": "views.go",
+      "group": "animation",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "(phases []int32, trigger int32, content func(value int) View, animation AnimationKind) View",
+      "capability": "Swift closure and callback lifetime"
+    },
+    {
+      "name": "PickerMenu",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(label string, state *IntState, options Viewable, onChange func()) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "PickerSegmented",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(label string, state *IntState, options Viewable, onChange func()) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "PickerStyleAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "group": "style",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "PickerStyleInline",
+      "kind": "const",
+      "file": "view.go",
+      "group": "style",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "PickerStyleKind",
+      "kind": "type",
+      "file": "view.go",
+      "group": "style",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "PickerStyleMenu",
+      "kind": "const",
+      "file": "view.go",
+      "group": "style",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "PickerStyleNavigationLink",
+      "kind": "const",
+      "file": "view.go",
+      "group": "style",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "PickerStylePalette",
+      "kind": "const",
+      "file": "view.go",
+      "group": "style",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "PickerStyleSegmented",
+      "kind": "const",
+      "file": "view.go",
+      "group": "style",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "PickerStyleWheel",
+      "kind": "const",
+      "file": "view.go",
+      "group": "style",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "PlaySystemSound",
+      "kind": "func",
+      "file": "app.go",
+      "group": "lifecycle",
+      "disposition": "go-appkit",
+      "signature": "(name string)",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "PointerStyleAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "group": "input",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "PointerStyleCrosshair",
+      "kind": "const",
+      "file": "view.go",
+      "group": "input",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "PointerStyleKind",
+      "kind": "type",
+      "file": "view.go",
+      "group": "input",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "PointerStyleLink",
+      "kind": "const",
+      "file": "view.go",
+      "group": "input",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "PolicyAccessory",
+      "kind": "const",
+      "file": "app.go",
+      "group": "lifecycle",
+      "disposition": "go-appkit",
+      "signature": "",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "PolicyDefault",
+      "kind": "const",
+      "file": "app.go",
+      "group": "lifecycle",
+      "disposition": "go-appkit",
+      "signature": "",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "PolicyProhibited",
+      "kind": "const",
+      "file": "app.go",
+      "group": "lifecycle",
+      "disposition": "go-appkit",
+      "signature": "",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "PolicyRegular",
+      "kind": "const",
+      "file": "app.go",
+      "group": "lifecycle",
+      "disposition": "go-appkit",
+      "signature": "",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "PresentationDragIndicatorAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "group": "presentation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "PresentationDragIndicatorHidden",
+      "kind": "const",
+      "file": "view.go",
+      "group": "presentation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "PresentationDragIndicatorKind",
+      "kind": "type",
+      "file": "view.go",
+      "group": "presentation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "PresentationDragIndicatorVisible",
+      "kind": "const",
+      "file": "view.go",
+      "group": "presentation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ProgressLinear",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(value float64, total float64) View",
+      "capability": "new direct leaf over existing scalar and S1 value shapes"
+    },
+    {
+      "name": "ProgressSpinning",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "() View",
+      "capability": "new direct leaf over existing scalar and S1 value shapes"
+    },
+    {
+      "name": "RGB",
+      "kind": "func",
+      "file": "view.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "(r, g, b float64) Color",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "RGBA",
+      "kind": "func",
+      "file": "view.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "(r, g, b, a float64) Color",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "RadialGradient",
+      "kind": "func",
+      "file": "views.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "(inner, outer Color, center UnitPoint, startRadius, endRadius float64) View",
+      "capability": "new typed or generic leaf specialization"
+    },
+    {
+      "name": "Rectangle",
+      "kind": "func",
+      "file": "views.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "() ShapeView",
+      "capability": "served by current S1 corpus"
+    },
+    {
+      "name": "RenderPNG",
+      "kind": "func",
+      "file": "render.go",
+      "group": "rendering",
+      "disposition": "direct-now",
+      "signature": "(path string, root View, width, height, scale float64) error",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "RoundedRectangle",
+      "kind": "func",
+      "file": "views.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "(cornerRadius float64) ShapeView",
+      "capability": "new direct leaf over existing scalar and S1 value shapes"
+    },
+    {
+      "name": "Run",
+      "kind": "func",
+      "file": "app.go",
+      "group": "lifecycle",
+      "disposition": "go-appkit",
+      "signature": "(app App) error",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "RunMenuBar",
+      "kind": "func",
+      "file": "app.go",
+      "group": "lifecycle",
+      "disposition": "go-appkit",
+      "signature": "(config MenuBarConfig, content View) error",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "RunWithMenuBar",
+      "kind": "func",
+      "file": "app.go",
+      "group": "lifecycle",
+      "disposition": "go-appkit",
+      "signature": "(winConfig WindowConfig, content View, menuConfig MenuBarConfig, menuContent View) error",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "SavePanel",
+      "kind": "func",
+      "file": "openpanel.go",
+      "group": "windows",
+      "disposition": "go-appkit",
+      "signature": "(opts SavePanelOptions) (string, bool)",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "SavePanelOptions",
+      "kind": "type",
+      "file": "openpanel.go",
+      "group": "windows",
+      "disposition": "go-appkit",
+      "signature": "",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "ScrollAnchor",
+      "kind": "type",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ScrollAnchorBottom",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ScrollAnchorCenter",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ScrollAnchorLeading",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ScrollAnchorTop",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ScrollAnchorTrailing",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ScrollBounce",
+      "kind": "type",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ScrollBounceAlways",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ScrollBounceAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ScrollBounceBasedOnSize",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ScrollGeometry",
+      "kind": "type",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ScrollTargetBehaviorKind",
+      "kind": "type",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ScrollTargetBehaviorPaging",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ScrollTargetBehaviorViewAligned",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ScrollView",
+      "kind": "func",
+      "file": "views.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "(content Viewable) View",
+      "capability": "type-erased child-view composition"
+    },
+    {
+      "name": "ScrollViewReader",
+      "kind": "func",
+      "file": "views.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "(position *IntState, anchor ScrollAnchor, content Viewable) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "Section",
+      "kind": "func",
+      "file": "views.go",
+      "group": "dynamic-collections",
+      "disposition": "generic",
+      "milestone": "T1",
+      "signature": "(header string, content Viewable) View",
+      "capability": "type-erased child-view composition"
+    },
+    {
+      "name": "SectionExpanded",
+      "kind": "func",
+      "file": "views.go",
+      "group": "dynamic-collections",
+      "disposition": "generic",
+      "milestone": "T1",
+      "signature": "(header string, expanded *BoolState, content Viewable) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "SectionExpandedView",
+      "kind": "func",
+      "file": "views.go",
+      "group": "dynamic-collections",
+      "disposition": "generic",
+      "milestone": "T1",
+      "signature": "(header Viewable, expanded *BoolState, content Viewable) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "SecureField",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(placeholder string, state *StringState, onSubmit func()) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "SecureFieldCallbacks",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(placeholder string, state *StringState, onChange func(), onSubmit func()) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "SecureFieldCallbacksSelection",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(placeholder string, state *StringState, selection *TextSelectionState, onChange func(), onSubmit func()) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "SecureFieldSelection",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(placeholder string, state *StringState, selection *TextSelectionState, onSubmit func()) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "SelectableList",
+      "kind": "func",
+      "file": "views.go",
+      "group": "dynamic-collections",
+      "disposition": "generic",
+      "milestone": "T1",
+      "signature": "(selection *IntState, children ...Viewable) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "SettingsConfig",
+      "kind": "type",
+      "file": "app.go",
+      "group": "settings",
+      "disposition": "go-appkit",
+      "signature": "",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "ShapeView",
+      "kind": "type",
+      "file": "view.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ShareLink",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(title string, url string) View",
+      "capability": "new typed or generic leaf specialization"
+    },
+    {
+      "name": "ShareLinkItemRaw",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(title string, kind string, value string, filePath string) View",
+      "capability": "new typed or generic leaf specialization"
+    },
+    {
+      "name": "ShortcutModifier",
+      "kind": "type",
+      "file": "view.go",
+      "group": "menus-commands",
+      "disposition": "go-appkit",
+      "signature": "",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "ShortcutModifierCommand",
+      "kind": "const",
+      "file": "view.go",
+      "group": "menus-commands",
+      "disposition": "go-appkit",
+      "signature": "",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "ShortcutModifierControl",
+      "kind": "const",
+      "file": "view.go",
+      "group": "menus-commands",
+      "disposition": "go-appkit",
+      "signature": "",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "ShortcutModifierOption",
+      "kind": "const",
+      "file": "view.go",
+      "group": "menus-commands",
+      "disposition": "go-appkit",
+      "signature": "",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "ShortcutModifierShift",
+      "kind": "const",
+      "file": "view.go",
+      "group": "menus-commands",
+      "disposition": "go-appkit",
+      "signature": "",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "Slider",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(label string, state *IntState, min float64, max float64, onChange func()) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "SliderTickContentForEach",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(values []int32, id int32, content func(value int) View) View",
+      "capability": "Swift closure and callback lifetime"
+    },
+    {
+      "name": "Spacer",
+      "kind": "func",
+      "file": "views.go",
+      "group": "text-layout",
+      "disposition": "direct-now",
+      "signature": "() View",
+      "capability": "served by current S1 corpus"
+    },
+    {
+      "name": "Stepper",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(label string, state *IntState, min int, max int, onChange func()) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "StringState",
+      "kind": "type",
+      "file": "state.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "SubmitLabelContinue",
+      "kind": "const",
+      "file": "view.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "SubmitLabelDone",
+      "kind": "const",
+      "file": "view.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "SubmitLabelGo",
+      "kind": "const",
+      "file": "view.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "SubmitLabelJoin",
+      "kind": "const",
+      "file": "view.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "SubmitLabelKind",
+      "kind": "type",
+      "file": "view.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "SubmitLabelNext",
+      "kind": "const",
+      "file": "view.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "SubmitLabelReturn",
+      "kind": "const",
+      "file": "view.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "SubmitLabelRoute",
+      "kind": "const",
+      "file": "view.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "SubmitLabelSearch",
+      "kind": "const",
+      "file": "view.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "SubmitLabelSend",
+      "kind": "const",
+      "file": "view.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "SymbolRenderingMode",
+      "kind": "type",
+      "file": "view.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "SymbolRenderingModeHierarchical",
+      "kind": "const",
+      "file": "view.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "SymbolRenderingModeMonochrome",
+      "kind": "const",
+      "file": "view.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "SymbolRenderingModeMulticolor",
+      "kind": "const",
+      "file": "view.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "SymbolRenderingModePalette",
+      "kind": "const",
+      "file": "view.go",
+      "group": "drawing",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "TabView",
+      "kind": "func",
+      "file": "views.go",
+      "group": "navigation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "(children ...Viewable) View",
+      "capability": "collection or variadic view-builder composition"
+    },
+    {
+      "name": "Table",
+      "kind": "func",
+      "file": "views.go",
+      "group": "dynamic-collections",
+      "disposition": "generic",
+      "milestone": "T1",
+      "signature": "(rows int, columns ...TableColumnSpec) View",
+      "capability": "collection or variadic view-builder composition"
+    },
+    {
+      "name": "TableColumn",
+      "kind": "func",
+      "file": "views.go",
+      "group": "dynamic-collections",
+      "disposition": "generic",
+      "milestone": "T1",
+      "signature": "(header View, cell func(row int) View) TableColumnSpec",
+      "capability": "Swift closure and callback lifetime"
+    },
+    {
+      "name": "TableColumnSpec",
+      "kind": "type",
+      "file": "views.go",
+      "group": "dynamic-collections",
+      "disposition": "generic",
+      "milestone": "T1",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "Text",
+      "kind": "func",
+      "file": "views.go",
+      "group": "text-layout",
+      "disposition": "direct-now",
+      "signature": "(s string) TextView",
+      "capability": "served by current S1 corpus"
+    },
+    {
+      "name": "TextAlignment",
+      "kind": "type",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "TextAlignmentCenter",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "TextAlignmentLeading",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "TextAlignmentTrailing",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "TextAnchor",
+      "kind": "type",
+      "file": "canvas.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "TextAnchorBottom",
+      "kind": "const",
+      "file": "canvas.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "TextAnchorBottomLeading",
+      "kind": "const",
+      "file": "canvas.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "TextAnchorBottomTrailing",
+      "kind": "const",
+      "file": "canvas.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "TextAnchorCenter",
+      "kind": "const",
+      "file": "canvas.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "TextAnchorLeading",
+      "kind": "const",
+      "file": "canvas.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "TextAnchorTop",
+      "kind": "const",
+      "file": "canvas.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "TextAnchorTopLeading",
+      "kind": "const",
+      "file": "canvas.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "TextAnchorTopTrailing",
+      "kind": "const",
+      "file": "canvas.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "TextAnchorTrailing",
+      "kind": "const",
+      "file": "canvas.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "TextEditor",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(state *StringState) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "TextEditorOnChange",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(state *StringState, onChange func()) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "TextEditorOnChangeSelection",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(state *StringState, selection *TextSelectionState, onChange func()) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "TextEditorSelection",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(state *StringState, selection *TextSelectionState) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "TextField",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(placeholder string, state *StringState, onSubmit func()) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "TextFieldCallbacks",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(placeholder string, state *StringState, onChange func(), onSubmit func()) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "TextFieldCallbacksSelection",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(placeholder string, state *StringState, selection *TextSelectionState, onChange func(), onSubmit func()) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "TextFieldSelection",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "(placeholder string, state *StringState, selection *TextSelectionState, onSubmit func()) View",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "TextFieldStyleAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "group": "style",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "TextFieldStyleKind",
+      "kind": "type",
+      "file": "view.go",
+      "group": "style",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "TextFieldStylePlain",
+      "kind": "const",
+      "file": "view.go",
+      "group": "style",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "TextFieldStyleRoundedBorder",
+      "kind": "const",
+      "file": "view.go",
+      "group": "style",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "TextFrom",
+      "kind": "func",
+      "file": "views.go",
+      "group": "text-layout",
+      "disposition": "direct-now",
+      "signature": "(state *IntState) TextView",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "TextFromString",
+      "kind": "func",
+      "file": "views.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "(state *StringState) TextView",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "TextSelectionState",
+      "kind": "type",
+      "file": "state.go",
+      "group": "controls-state",
+      "disposition": "generic",
+      "milestone": "C2",
+      "signature": "",
+      "capability": "binding, owned state, and observation"
+    },
+    {
+      "name": "TextTimerInterval",
+      "kind": "func",
+      "file": "views.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "(start float64, end float64, pauseTime float64, countsDown bool, showsHours bool) TextView",
+      "capability": "new typed or generic leaf specialization"
+    },
+    {
+      "name": "TextView",
+      "kind": "type",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "Toggle",
+      "kind": "func",
+      "file": "views.go",
+      "group": "controls-state",
+      "disposition": "direct-now",
+      "signature": "(label string, state *IntState, onChange func()) View",
+      "capability": "served by current S1 corpus"
+    },
+    {
+      "name": "ToggleStyleAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "group": "style",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ToggleStyleButton",
+      "kind": "const",
+      "file": "view.go",
+      "group": "style",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ToggleStyleCheckbox",
+      "kind": "const",
+      "file": "view.go",
+      "group": "style",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ToggleStyleKind",
+      "kind": "type",
+      "file": "view.go",
+      "group": "style",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ToggleStyleSwitch",
+      "kind": "const",
+      "file": "view.go",
+      "group": "style",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ToolbarItemPlacement",
+      "kind": "type",
+      "file": "view.go",
+      "group": "navigation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ToolbarItemPlacementAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "group": "navigation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ToolbarItemPlacementCancellationAction",
+      "kind": "const",
+      "file": "view.go",
+      "group": "navigation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ToolbarItemPlacementConfirmationAction",
+      "kind": "const",
+      "file": "view.go",
+      "group": "navigation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ToolbarItemPlacementDestructiveAction",
+      "kind": "const",
+      "file": "view.go",
+      "group": "navigation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ToolbarItemPlacementNavigation",
+      "kind": "const",
+      "file": "view.go",
+      "group": "navigation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ToolbarItemPlacementPrimaryAction",
+      "kind": "const",
+      "file": "view.go",
+      "group": "navigation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ToolbarItemPlacementPrincipal",
+      "kind": "const",
+      "file": "view.go",
+      "group": "navigation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ToolbarItemPlacementSecondaryAction",
+      "kind": "const",
+      "file": "view.go",
+      "group": "navigation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ToolbarItemPlacementStatus",
+      "kind": "const",
+      "file": "view.go",
+      "group": "navigation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ToolbarRole",
+      "kind": "type",
+      "file": "view.go",
+      "group": "navigation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ToolbarRoleAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "group": "navigation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ToolbarRoleEditor",
+      "kind": "const",
+      "file": "view.go",
+      "group": "navigation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ToolbarRoleNavigationStack",
+      "kind": "const",
+      "file": "view.go",
+      "group": "navigation",
+      "disposition": "generic",
+      "milestone": "T2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "Transition",
+      "kind": "type",
+      "file": "view.go",
+      "group": "animation",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "TransitionMove",
+      "kind": "const",
+      "file": "view.go",
+      "group": "animation",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "TransitionOpacity",
+      "kind": "const",
+      "file": "view.go",
+      "group": "animation",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "TransitionPush",
+      "kind": "const",
+      "file": "view.go",
+      "group": "animation",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "TransitionScale",
+      "kind": "const",
+      "file": "view.go",
+      "group": "animation",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "TransitionSlide",
+      "kind": "const",
+      "file": "view.go",
+      "group": "animation",
+      "disposition": "generic",
+      "milestone": "B2",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "TruncationMode",
+      "kind": "type",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "TruncationModeHead",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "TruncationModeMiddle",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "TruncationModeTail",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "UnitPoint",
+      "kind": "type",
+      "file": "views.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "UnitPointBottom",
+      "kind": "var",
+      "file": "views.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "UnitPointBottomLeading",
+      "kind": "var",
+      "file": "views.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "UnitPointBottomTrailing",
+      "kind": "var",
+      "file": "views.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "UnitPointCenter",
+      "kind": "var",
+      "file": "views.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "UnitPointLeading",
+      "kind": "var",
+      "file": "views.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "UnitPointTop",
+      "kind": "var",
+      "file": "views.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "UnitPointTopLeading",
+      "kind": "var",
+      "file": "views.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "UnitPointTopTrailing",
+      "kind": "var",
+      "file": "views.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "UnitPointTrailing",
+      "kind": "var",
+      "file": "views.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "UpdateMenuBarLabel",
+      "kind": "func",
+      "file": "app.go",
+      "group": "menus-commands",
+      "disposition": "go-appkit",
+      "signature": "(label string)",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "UpdateMenuBarLabelStyled",
+      "kind": "func",
+      "file": "app.go",
+      "group": "menus-commands",
+      "disposition": "go-appkit",
+      "signature": "(label string, style MenuBarLabelStyle)",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "UpdateMenuBarStatus",
+      "kind": "func",
+      "file": "app.go",
+      "group": "menus-commands",
+      "disposition": "go-appkit",
+      "signature": "(label, systemImage string, style MenuBarLabelStyle)",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "VStack",
+      "kind": "func",
+      "file": "views.go",
+      "group": "text-layout",
+      "disposition": "direct-now",
+      "signature": "(children ...Viewable) View",
+      "capability": "collection or variadic view-builder composition"
+    },
+    {
+      "name": "VStackAligned",
+      "kind": "func",
+      "file": "views.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "(alignment HorizontalAlignment, children ...Viewable) View",
+      "capability": "collection or variadic view-builder composition"
+    },
+    {
+      "name": "VStackAlignedSpaced",
+      "kind": "func",
+      "file": "views.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "(alignment HorizontalAlignment, spacing float64, children ...Viewable) View",
+      "capability": "collection or variadic view-builder composition"
+    },
+    {
+      "name": "VStackSpaced",
+      "kind": "func",
+      "file": "views.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "(spacing float64, children ...Viewable) View",
+      "capability": "collection or variadic view-builder composition"
+    },
+    {
+      "name": "VerticalAlignment",
+      "kind": "type",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "VerticalAlignmentBottom",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "VerticalAlignmentCenter",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "VerticalAlignmentFirstTextBaseline",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "VerticalAlignmentLastTextBaseline",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "VerticalAlignmentTop",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "View",
+      "kind": "type",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "ViewFromPointer",
+      "kind": "func",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "unresolved-experiment",
+      "signature": "(ptr uintptr) View",
+      "capability": "new Swift View conformance or product redesign"
+    },
+    {
+      "name": "Viewable",
+      "kind": "type",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "WebPage",
+      "kind": "type",
+      "file": "webview.go",
+      "group": "webview",
+      "disposition": "generic",
+      "milestone": "D2",
+      "signature": "",
+      "capability": "foreign-framework object and selector/block route"
+    },
+    {
+      "name": "WebViewBehavior",
+      "kind": "type",
+      "file": "view.go",
+      "group": "webview",
+      "disposition": "generic",
+      "milestone": "D2",
+      "signature": "",
+      "capability": "foreign-framework object and selector/block route"
+    },
+    {
+      "name": "WebViewBehaviorAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "group": "webview",
+      "disposition": "generic",
+      "milestone": "D2",
+      "signature": "",
+      "capability": "foreign-framework object and selector/block route"
+    },
+    {
+      "name": "WebViewBehaviorDisabled",
+      "kind": "const",
+      "file": "view.go",
+      "group": "webview",
+      "disposition": "generic",
+      "milestone": "D2",
+      "signature": "",
+      "capability": "foreign-framework object and selector/block route"
+    },
+    {
+      "name": "WebViewBehaviorEnabled",
+      "kind": "const",
+      "file": "view.go",
+      "group": "webview",
+      "disposition": "generic",
+      "milestone": "D2",
+      "signature": "",
+      "capability": "foreign-framework object and selector/block route"
+    },
+    {
+      "name": "WebViewContentBackgroundAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "group": "webview",
+      "disposition": "generic",
+      "milestone": "D2",
+      "signature": "",
+      "capability": "foreign-framework object and selector/block route"
+    },
+    {
+      "name": "WebViewContentBackgroundHidden",
+      "kind": "const",
+      "file": "view.go",
+      "group": "webview",
+      "disposition": "generic",
+      "milestone": "D2",
+      "signature": "",
+      "capability": "foreign-framework object and selector/block route"
+    },
+    {
+      "name": "WebViewContentBackgroundVisibility",
+      "kind": "type",
+      "file": "view.go",
+      "group": "webview",
+      "disposition": "generic",
+      "milestone": "D2",
+      "signature": "",
+      "capability": "foreign-framework object and selector/block route"
+    },
+    {
+      "name": "WebViewContentBackgroundVisible",
+      "kind": "const",
+      "file": "view.go",
+      "group": "webview",
+      "disposition": "generic",
+      "milestone": "D2",
+      "signature": "",
+      "capability": "foreign-framework object and selector/block route"
+    },
+    {
+      "name": "Weight",
+      "kind": "type",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "WeightBlack",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "WeightBold",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "WeightHeavy",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "WeightLight",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "WeightMedium",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "WeightRegular",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "WeightSemibold",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "WeightThin",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "WeightUltraLight",
+      "kind": "const",
+      "file": "view.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "",
+      "capability": "typed value vocabulary plus a consuming leaf"
+    },
+    {
+      "name": "WindowConfig",
+      "kind": "type",
+      "file": "app.go",
+      "group": "windows",
+      "disposition": "go-appkit",
+      "signature": "",
+      "capability": "no generated Swift leaf required"
+    },
+    {
+      "name": "ZStack",
+      "kind": "func",
+      "file": "views.go",
+      "group": "text-layout",
+      "disposition": "generic",
+      "milestone": "B3",
+      "signature": "(children ...Viewable) View",
+      "capability": "collection or variadic view-builder composition"
+    }
+  ]
+}
