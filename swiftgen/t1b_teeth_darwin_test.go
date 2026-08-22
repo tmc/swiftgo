@@ -76,7 +76,7 @@ func TestT1bMetadataOrderSwapGate(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			_, outDir := generate(t)
-			path := filepath.Join(outDir, "swiftfixture.go")
+			path := filepath.Join(outDir, "swiftfixture.gen.go")
 			src, err := os.ReadFile(path)
 			if err != nil {
 				t.Fatal(err)
@@ -221,7 +221,7 @@ func TestT1bGenerationMutationTeeth(t *testing.T) {
 	for _, c := range generated {
 		t.Run(c.name, func(t *testing.T) {
 			_, outDir := generate(t)
-			path := filepath.Join(outDir, "swiftfixture.go")
+			path := filepath.Join(outDir, "swiftfixture.gen.go")
 			src, err := os.ReadFile(path)
 			if err != nil {
 				t.Fatal(err)

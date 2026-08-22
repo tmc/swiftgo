@@ -63,7 +63,7 @@ func TestS1PlannedSymbolsAreGenerated(t *testing.T) {
 	}
 	var source []byte
 	for _, path := range paths {
-		if path == "s1_callplans_gen.go" || strings.HasSuffix(path, "_test.go") {
+		if path == "s1_callplans.gen.go" || strings.HasSuffix(path, "_test.go") {
 			continue
 		}
 		b, err := os.ReadFile(path)
@@ -75,7 +75,7 @@ func TestS1PlannedSymbolsAreGenerated(t *testing.T) {
 	for _, spec := range s1CallPlans {
 		for _, symbol := range []string{spec.Plan.Symbol, spec.Descriptor} {
 			if symbol != "" && bytes.Contains(source, []byte(symbol)) {
-				t.Errorf("%s is hand-written outside s1_callplans_gen.go", symbol)
+				t.Errorf("%s is hand-written outside s1_callplans.gen.go", symbol)
 			}
 		}
 	}

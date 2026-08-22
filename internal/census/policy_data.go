@@ -7,7 +7,7 @@ package census
 // Disposition rules:
 //
 //   - direct-now rows are sibling capabilities the checked-in direct SwiftUI
-//     package already exercises (swiftui/supported_gen.go, 23 operations).
+//     package already exercises (swiftui/supported.gen.go, 23 operations).
 //   - generic rows name the earliest roadmap milestone, in the section 7
 //     dependency order, that supplies the capability's hard generic part.
 //     The per-row mapping is published in the manifest so S1-S6 can consume

@@ -46,11 +46,11 @@ func fixtureVerifySource(t *testing.T) string {
 		t.Fatalf("generate fixture package: %v", err)
 	}
 	for name, content := range res.Files {
-		if strings.HasSuffix(name, "_verify_test.go") {
+		if strings.HasSuffix(name, ".gen_test.go") {
 			return string(content)
 		}
 	}
-	t.Fatal("the generated package has no _verify_test.go; every lifetime suite below would vacuously pass")
+	t.Fatal("the generated package has no .gen_test.go; every lifetime suite below would vacuously pass")
 	return ""
 }
 

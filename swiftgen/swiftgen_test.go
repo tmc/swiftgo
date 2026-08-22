@@ -209,7 +209,13 @@ func TestBindRefuses(t *testing.T) {
 			}
 			// A refused declaration must not appear as a call. The
 			// name shows up only in the refusal comment block.
-			src := string(res.Files["mp.go"])
+			src := string(res.Files["mp.gen.go"])
+			// An absence check over an empty string passes for any
+			// input, so a key that no longer names an emitted file
+			// would make every case below vacuous.
+			if src == "" {
+				t.Fatal("the generation emitted no mp.gen.go, so the check below would pass without reading anything")
+			}
 			if strings.Contains(src, "func "+exportedName(tt.decl.Name)+"(") {
 				t.Errorf("generated a call for a refused declaration:\n%s", src)
 			}
@@ -244,7 +250,7 @@ func TestUnresolvedSymbolIsRefused(t *testing.T) {
 	if len(res.Bound) != 1 || res.Bound[0].SwiftName != "present" {
 		t.Fatalf("bound %+v; want only present", res.Bound)
 	}
-	src := string(res.Files["mp.go"])
+	src := string(res.Files["mp.gen.go"])
 	if strings.Contains(src, "func (lib *Handle) Absent(") {
 		t.Errorf("generated a call for an unresolvable symbol:\n%s", src)
 	}
@@ -298,7 +304,7 @@ func TestGeneratedSourceParses(t *testing.T) {
 	// The differential test must carry a case for every binding on every
 	// argument row. A generated test with no cases is the failure mode the
 	// old GenerateDifferentialTests had.
-	test := string(res.Files["mp_verify_test.go"])
+	test := string(res.Files["mp.gen_test.go"])
 	if got, want := strings.Count(test, "Swift:"), 4*sampleRows; got != want {
 		t.Errorf("generated %d differential cases, want %d", got, want)
 	}

@@ -15,12 +15,12 @@ import (
 
 func TestGeneratedSupported(t *testing.T) {
 	tmp := t.TempDir()
-	out := filepath.Join(tmp, "supported_gen.go")
+	out := filepath.Join(tmp, "supported.gen.go")
 	cmd := exec.Command("go", "run", "../internal/swiftuiprobe/v2gen", "-manifest", "../internal/swiftuiprobe/testdata/v2/operations.json", "-out", out)
 	if b, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("generate supported list: %v: %s", err, b)
 	}
-	want, err := os.ReadFile("supported_gen.go")
+	want, err := os.ReadFile("supported.gen.go")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -29,7 +29,7 @@ func TestGeneratedSupported(t *testing.T) {
 		t.Fatal(err)
 	}
 	if !bytes.Equal(got, want) {
-		t.Fatal("supported_gen.go is stale; run go generate ./swiftui")
+		t.Fatal("supported.gen.go is stale; run go generate ./swiftui")
 	}
 	manifest, err := os.ReadFile("../internal/swiftuiprobe/testdata/v2/operations.json")
 	if err != nil {
@@ -84,12 +84,12 @@ func TestGeneratedSupported(t *testing.T) {
 
 func TestGeneratedS1CallPlans(t *testing.T) {
 	tmp := t.TempDir()
-	out := filepath.Join(tmp, "s1_callplans_gen.go")
+	out := filepath.Join(tmp, "s1_callplans.gen.go")
 	cmd := exec.Command("go", "run", "../internal/swiftuiprobe/s1gen", "-manifest", "../internal/swiftuiprobe/testdata/s1/callplans.json", "-out", out)
 	if b, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("generate S1 call plans: %v: %s", err, b)
 	}
-	want, err := os.ReadFile("s1_callplans_gen.go")
+	want, err := os.ReadFile("s1_callplans.gen.go")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -98,7 +98,7 @@ func TestGeneratedS1CallPlans(t *testing.T) {
 		t.Fatal(err)
 	}
 	if !bytes.Equal(got, want) {
-		t.Fatal("s1_callplans_gen.go is stale; run go generate ./swiftui")
+		t.Fatal("s1_callplans.gen.go is stale; run go generate ./swiftui")
 	}
 	if len(s1CallPlans) != len(s1AcceptedIdentities) {
 		t.Fatalf("S1 call plans = %d, identities = %d", len(s1CallPlans), len(s1AcceptedIdentities))

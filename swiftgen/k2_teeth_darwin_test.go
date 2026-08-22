@@ -54,7 +54,7 @@ func TestK2CryptoKitChainMutationTeeth(t *testing.T) {
 			// what makes this the value-copy defect rather than an
 			// aliasing one.
 			name: "the receiver copied by value between calls, so the second update is lost",
-			file: "internal/cryptokit/cryptokit.go",
+			file: "internal/cryptokit/cryptokit.gen.go",
 			gate: "TestK2SHA256FromGoAgreesWithNISTAndWithSwift",
 			old:  "\t_, err := planSHA256Update.Execute(v.lib.symSHA256Update, uintptr(v.value.Pointer()), 0, args)",
 			new: "\tword := *(*uintptr)(v.value.Pointer())\n" +
@@ -74,7 +74,7 @@ func TestK2CryptoKitChainMutationTeeth(t *testing.T) {
 			// in this same framework is a type where the two
 			// lengths genuinely differ.
 			name: "the digest read one byte short of the value's own size",
-			file: "internal/cryptokit/cryptokit.go",
+			file: "internal/cryptokit/cryptokit.gen.go",
 			gate: "TestK2SHA256FromGoAgreesWithNISTAndWithSwift",
 			old: "\tout := make([]byte, layout.Size)\n" +
 				"\tcopy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))",
@@ -96,7 +96,7 @@ func TestK2CryptoKitChainMutationTeeth(t *testing.T) {
 			// dressed up: it is weaker evidence than the other
 			// three, and the runner says which happened.
 			name: "the buffer's second word passed as the length rather than the end pointer",
-			file: "internal/cryptokit/cryptokit.go",
+			file: "internal/cryptokit/cryptokit.gen.go",
 			gate: "TestK2SHA256FromGoAgreesWithNISTAndWithSwift",
 			old:  "swiftcall.Int(start+uintptr(len(a0)))",
 			new:  "swiftcall.Int(uintptr(len(a0)))",
@@ -116,7 +116,7 @@ func TestK2CryptoKitChainMutationTeeth(t *testing.T) {
 			// by one gives SHA256("a"), SHA256("ab"), SHA256("abc")
 			// over the message "abc".
 			name: "the buffer's end pointer one byte short of the slice",
-			file: "internal/cryptokit/cryptokit.go",
+			file: "internal/cryptokit/cryptokit.gen.go",
 			gate: "TestK2SHA256FromGoAgreesWithNISTAndWithSwift",
 			old:  "swiftcall.Int(start+uintptr(len(a0)))",
 			new:  "swiftcall.Int(start+uintptr(len(a0))-1)",
@@ -129,7 +129,7 @@ func TestK2CryptoKitChainMutationTeeth(t *testing.T) {
 			// case — a well-formed thirty-two byte digest that is
 			// the same one every time.
 			name: "the update never made, so finalize answers the state before any update",
-			file: "internal/cryptokit/cryptokit.go",
+			file: "internal/cryptokit/cryptokit.gen.go",
 			gate: "TestK2SHA256FromGoAgreesWithNISTAndWithSwift",
 			old: "\t_, err := planSHA256Update.Execute(v.lib.symSHA256Update, uintptr(v.value.Pointer()), 0, args)\n" +
 				"\truntime.KeepAlive(v)\n\treturn err",

@@ -129,7 +129,7 @@ func TestB3eVariadicSymbolIsNotTheArraySymbol(t *testing.T) {
 // it sits between two other arguments.
 func TestB3eVariadicIsCalledWithLooseElements(t *testing.T) {
 	_, outDir := generate(t)
-	src, err := os.ReadFile(filepath.Join(outDir, "swiftfixture_verify_test.go"))
+	src, err := os.ReadFile(filepath.Join(outDir, "swiftfixture.gen_test.go"))
 	if err != nil {
 		t.Fatal(err)
 	}

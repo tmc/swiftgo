@@ -39,7 +39,7 @@ func TestK3CryptoKitFamilyMutationTeeth(t *testing.T) {
 			// reports size 32 for a type whose byteCount is 48,
 			// which is the disagreement this gate is named for.
 			name: "SHA384's answer sized from SHA256Digest's metadata rather than its own",
-			file: "internal/cryptokit/cryptokit.go",
+			file: "internal/cryptokit/cryptokit.gen.go",
 			gate: "TestK3EachDigestStorageIsTheSizeItsOwnFrameworkTypeReports",
 			old:  "\tmeta, err := planOwnedMetadataSHA384Digest.Execute(v.lib.symOwnedMetadataSHA384Digest, 0, 0, nil)",
 			new:  "\tmeta, err := planOwnedMetadataSHA256Digest.Execute(v.lib.symOwnedMetadataSHA256Digest, 0, 0, nil)",
@@ -75,7 +75,7 @@ func TestK3CryptoKitFamilyMutationTeeth(t *testing.T) {
 			// vector, so its digest is not the SHA-512 digest's
 			// prefix for any message.
 			name: "SHA384's whole chain driven by SHA512's symbols, so the answer is a truncated SHA-512",
-			file: "internal/cryptokit/cryptokit.go",
+			file: "internal/cryptokit/cryptokit.gen.go",
 			gate: "TestK3SHA384IsNotATruncatedSHA512",
 			old: "\t\t{\"$s9CryptoKit6SHA384VMa\", &lib.symSHA384Metadata},\n" +
 				"\t\t{\"$s9CryptoKit6SHA384VACycfC\", &lib.symSHA384Init},\n" +
@@ -98,7 +98,7 @@ func TestK3CryptoKitFamilyMutationTeeth(t *testing.T) {
 			// without making a single call, on a host with no
 			// CryptoKit at all.
 			name: "SHA512's metadata symbol is SHA384's",
-			file: "internal/cryptokit/cryptokit.go",
+			file: "internal/cryptokit/cryptokit.gen.go",
 			gate: "TestK3EachChainCallsItsOwnSymbols",
 			old: "var planSHA512Metadata = swiftcall.Plan{\n" +
 				"\tSymbol: \"$s9CryptoKit6SHA512VMa\",\n",
@@ -112,7 +112,7 @@ func TestK3CryptoKitFamilyMutationTeeth(t *testing.T) {
 			// which is a published constant this gate carries, so
 			// the failure names a number rather than a crash.
 			name: "SHA512's update never makes its call, so every digest is the empty message's",
-			file: "internal/cryptokit/cryptokit.go",
+			file: "internal/cryptokit/cryptokit.gen.go",
 			gate: "TestK3TheFamilyAgreesWithNISTAndWithSwift",
 			old:  "\t_, err := planSHA512Update.Execute(v.lib.symSHA512Update, uintptr(v.value.Pointer()), 0, args)",
 			new:  "\t_ = args\n\tvar err error",

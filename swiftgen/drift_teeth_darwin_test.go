@@ -104,7 +104,7 @@ func TestCommittedOutputDriftTeeth(t *testing.T) {
 			// longer matches what the generator emits.
 			name: "committed file differs from the generator's output",
 			mutate: func(t *testing.T, pkgDir string) []string {
-				path := filepath.Join(pkgDir, "swiftfixture.go")
+				path := filepath.Join(pkgDir, "swiftfixture.gen.go")
 				src, err := os.ReadFile(path)
 				if err != nil {
 					t.Fatal(err)
@@ -120,7 +120,7 @@ func TestCommittedOutputDriftTeeth(t *testing.T) {
 				if !strings.HasSuffix(string(readback), "// drift\n") {
 					t.Fatal("the mutation is not in the file on disk, so it proves nothing")
 				}
-				return []string{"swiftfixture.go", "is stale", "go run ./cmd/swiftgo"}
+				return []string{"swiftfixture.gen.go", "is stale", "go run ./cmd/swiftgo"}
 			},
 		},
 		{
@@ -131,7 +131,7 @@ func TestCommittedOutputDriftTeeth(t *testing.T) {
 				if err := os.Remove(filepath.Join(pkgDir, manifestName)); err != nil {
 					t.Fatal(err)
 				}
-				return []string{"swiftfixture.go", "has no swiftgen.json"}
+				return []string{"swiftfixture.gen.go", "has no swiftgen.json"}
 			},
 		},
 		{
@@ -146,23 +146,23 @@ func TestCommittedOutputDriftTeeth(t *testing.T) {
 				}
 				kept := man.Files[:0]
 				for _, f := range man.Files {
-					if f.Name != "swiftfixture.go" {
+					if f.Name != "swiftfixture.gen.go" {
 						kept = append(kept, f)
 					}
 				}
 				man.Files = kept
 				writeGenManifest(t, path, man)
-				return []string{"swiftfixture.go", "does not list"}
+				return []string{"swiftfixture.gen.go", "does not list"}
 			},
 		},
 		{
 			// A listed file that is simply gone.
 			name: "committed file deleted",
 			mutate: func(t *testing.T, pkgDir string) []string {
-				if err := os.Remove(filepath.Join(pkgDir, "swiftfixture.go")); err != nil {
+				if err := os.Remove(filepath.Join(pkgDir, "swiftfixture.gen.go")); err != nil {
 					t.Fatal(err)
 				}
-				return []string{"swiftfixture.go"}
+				return []string{"swiftfixture.gen.go"}
 			},
 		},
 		{

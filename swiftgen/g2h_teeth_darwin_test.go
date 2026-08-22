@@ -164,7 +164,7 @@ func runGateTeeth(t *testing.T, mutations []gateMutation) {
 	for _, m := range mutations {
 		t.Run(m.name, func(t *testing.T) {
 			_, outDir := generate(t)
-			path := filepath.Join(outDir, "swiftfixture.go")
+			path := filepath.Join(outDir, "swiftfixture.gen.go")
 			src, err := os.ReadFile(path)
 			if err != nil {
 				t.Fatal(err)

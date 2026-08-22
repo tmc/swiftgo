@@ -31,7 +31,7 @@ func TestResilientResultsOwnRuntimeSizedStorage(t *testing.T) {
 	if len(want) != 0 {
 		t.Fatalf("resilient result bindings missing: %v", want)
 	}
-	src := string(res.Files["swiftfixture.go"])
+	src := string(res.Files["swiftfixture.gen.go"])
 	for _, fragment := range []string{
 		"func (lib *Handle) MakeResilientLargeStruct(",
 		"func (lib *Handle) MakeNonTrivialValue(",

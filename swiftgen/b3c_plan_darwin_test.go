@@ -206,7 +206,7 @@ func TestB3cArrayRefusals(t *testing.T) {
 // blind to both; the emitted source is not.
 func TestB3cArrayOwnershipIsEmitted(t *testing.T) {
 	res, _ := generate(t)
-	src := string(res.Files["swiftfixture.go"])
+	src := string(res.Files["swiftfixture.gen.go"])
 	if src == "" {
 		t.Fatal("no generated source to read")
 	}

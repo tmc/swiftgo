@@ -36,7 +36,7 @@ type Disposition string
 
 const (
 	// DispositionDirectNow is a capability the checked-in direct SwiftUI
-	// package (swiftui/supported_gen.go) already exercises.
+	// package (swiftui/supported.gen.go) already exercises.
 	DispositionDirectNow Disposition = "direct-now"
 	// DispositionGeneric is a capability supplied by a named roadmap
 	// generic milestone (B1-B4, D1-D2, T1-T3, C1-C2, A1-A2, G1-G2).

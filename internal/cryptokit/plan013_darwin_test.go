@@ -13,7 +13,7 @@ import (
 // itself. A generic Int row is not evidence for this declaration: values that
 // are not positive multiples of eight trap before Swift can answer.
 func TestPlan013SymmetricKeySizeUsesCanonicalSamples(t *testing.T) {
-	src, err := os.ReadFile("cryptokit_verify_test.go")
+	src, err := os.ReadFile("cryptokit.gen_test.go")
 	if err != nil {
 		t.Fatal(err)
 	}

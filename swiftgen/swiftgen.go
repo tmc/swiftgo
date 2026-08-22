@@ -1078,7 +1078,7 @@ func (g *Generator) Generate() (*Result, error) {
 	if err != nil {
 		return nil, err
 	}
-	res.Files[pkg+".go"] = src
+	res.Files[pkg+".gen.go"] = src
 
 	// A module with nothing bound gets no differential test. There would be
 	// nothing to compare, and a test file that passes over an empty case
@@ -1089,7 +1089,7 @@ func (g *Generator) Generate() (*Result, error) {
 		if err != nil {
 			return nil, err
 		}
-		res.Files[pkg+"_verify_test.go"] = test
+		res.Files[pkg+".gen_test.go"] = test
 	}
 
 	return res, nil

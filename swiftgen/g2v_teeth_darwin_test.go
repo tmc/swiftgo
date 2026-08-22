@@ -46,7 +46,7 @@ func TestG2VersionMutationTeeth(t *testing.T) {
 	runTreeMutationTeeth(t, "./swiftgen/", []treeMutation{
 		{
 			name: "the generated Open checks the host after it has loaded the image",
-			file: "internal/cryptokit/cryptokit.go",
+			file: "internal/cryptokit/cryptokit.gen.go",
 			gate: "TestGeneratedOpenChecksTheHostBeforeLoading",
 			old: "\tif err := swiftcall.RequireMacOS(minimumMacOS); err != nil {\n" +
 				"\t\treturn nil, fmt.Errorf(\"cryptokit: open: %w\", err)\n\t}\n" +

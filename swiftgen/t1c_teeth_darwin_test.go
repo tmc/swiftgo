@@ -239,7 +239,7 @@ func TestT1cAbsenceGateTeeth(t *testing.T) {
 func mutateAndRun(t *testing.T, old, new string) string {
 	t.Helper()
 	_, outDir := generate(t)
-	path := filepath.Join(outDir, "swiftfixture.go")
+	path := filepath.Join(outDir, "swiftfixture.gen.go")
 	src, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)

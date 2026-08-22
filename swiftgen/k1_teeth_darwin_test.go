@@ -37,7 +37,7 @@ func TestK1CryptoKitMutationTeeth(t *testing.T) {
 			// build is rejected, not a red, and "declared and not
 			// used: result" is exactly that.
 			name: "a hardcoded byteCount that ignores the callee",
-			file: "internal/cryptokit/cryptokit.go",
+			file: "internal/cryptokit/cryptokit.gen.go",
 			gate: "TestK1CryptoKitFamilyAgreesWithSwift",
 			old: "\tresult, err := planSHA384DigestByteCount.Execute(lib.symSHA384DigestByteCount, m0.R1, 0, args)\n" +
 				"\tif err != nil {\n\t\tpanic(fmt.Sprintf(\"cryptokit: SHA384DigestByteCount: %v\", err))\n\t}\n" +
@@ -54,7 +54,7 @@ func TestK1CryptoKitMutationTeeth(t *testing.T) {
 			// own Symbol field is untouched so the symbol assertion
 			// in the gate does not see it either.
 			name: "the wrong digest's symbol resolved under the right name",
-			file: "internal/cryptokit/cryptokit.go",
+			file: "internal/cryptokit/cryptokit.gen.go",
 			gate: "TestK1CryptoKitFamilyAgreesWithSwift",
 			old:  "{\"$s9CryptoKit12SHA256DigestV9byteCountSivgZ\", &lib.symSHA256DigestByteCount},",
 			new:  "{\"$s9CryptoKit12SHA384DigestV9byteCountSivgZ\", &lib.symSHA256DigestByteCount},",
@@ -65,7 +65,7 @@ func TestK1CryptoKitMutationTeeth(t *testing.T) {
 			// generated differential must disagree on 128, 192, and 256; a
 			// presence-only sample gate cannot catch this.
 			name: "the sampled SymmetricKeySize getter returns the next bit count",
-			file: "internal/cryptokit/cryptokit.go",
+			file: "internal/cryptokit/cryptokit.gen.go",
 			gate: "TestDifferential",
 			old:  "\treturn int(result.R1), nil\n}\n\n// Close ends this value's life, exactly once.",
 			new:  "\treturn int(result.R1) + 1, nil\n}\n\n// Close ends this value's life, exactly once.",
@@ -77,7 +77,7 @@ func TestK1CryptoKitMutationTeeth(t *testing.T) {
 			// null and called anyway. This is the shape a generated
 			// package would have if it treated dlsym as advisory.
 			name: "the resolution failure dropped, so a null symbol is called anyway",
-			file: "internal/cryptokit/cryptokit.go",
+			file: "internal/cryptokit/cryptokit.gen.go",
 			gate: "TestK1CryptoKitFamilyAgreesWithSwift",
 			old: "\t\taddr, err := image.Symbol(s.name)\n\t\tif err != nil {\n" +
 				"\t\t\treturn nil, fmt.Errorf(\"cryptokit: %w\", err)\n\t\t}\n\t\t*s.addr = addr",
@@ -91,7 +91,7 @@ func TestK1CryptoKitMutationTeeth(t *testing.T) {
 			// length prefix is unchanged, so the mutated name is
 			// well formed and simply names nothing.
 			name: "the enum nominal letter written as a struct's",
-			file: "internal/cryptokit/cryptokit.go",
+			file: "internal/cryptokit/cryptokit.gen.go",
 			gate: "TestK1CryptoKitFamilyAgreesWithSwift",
 			old:  "{\"$s9CryptoKit13SecureEnclaveO11isAvailableSbvgZ\", &lib.symSecureEnclaveIsAvailable},",
 			new:  "{\"$s9CryptoKit13SecureEnclaveV11isAvailableSbvgZ\", &lib.symSecureEnclaveIsAvailable},",
@@ -103,7 +103,7 @@ func TestK1CryptoKitMutationTeeth(t *testing.T) {
 			// got the getter right and the accessor wrong would
 			// otherwise be caught by nothing here.
 			name: "the enum metadata accessor's nominal letter written as a struct's",
-			file: "internal/cryptokit/cryptokit.go",
+			file: "internal/cryptokit/cryptokit.gen.go",
 			gate: "TestK1CryptoKitFamilyAgreesWithSwift",
 			old:  "{\"$s9CryptoKit13SecureEnclaveOMa\", &lib.symMetadataCryptoKitSecureEnclave},",
 			new:  "{\"$s9CryptoKit13SecureEnclaveVMa\", &lib.symMetadataCryptoKitSecureEnclave},",
@@ -126,7 +126,7 @@ func TestK1AntiSkipMutationTeeth(t *testing.T) {
 			// every differential case and an "ok" at the package
 			// line -- the exact trap F0 recorded.
 			name: "the handle left unopened on a host whose image opens",
-			file: "internal/cryptokit/cryptokit_verify_test.go",
+			file: "internal/cryptokit/cryptokit.gen_test.go",
 			gate: "TestK1NothingMaySkipOnAHostThatHasCryptoKit",
 			old:  "\tlib, err = Open(libraryPath)",
 			new:  "\tlib, err = Open(libraryPath + \".absent\")",

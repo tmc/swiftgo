@@ -1551,7 +1551,7 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		}
 	}
 
-	src, err := os.ReadFile(filepath.Join(outDir, "swiftfixture.go"))
+	src, err := os.ReadFile(filepath.Join(outDir, "swiftfixture.gen.go"))
 	if err != nil {
 		t.Fatal(err)
 	}

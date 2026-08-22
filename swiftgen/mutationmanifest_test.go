@@ -157,9 +157,9 @@ var mutationManifest = []manifestEntry{
 	{name: "manifest absent", test: "TestCommittedOutputDriftTeeth", gate: "runDriftGate", nullControl: "TestCommittedOutputDriftTeeth",
 		anchor: "has no swiftgen.json"},
 	{name: "committed file not listed in the manifest", test: "TestCommittedOutputDriftTeeth", gate: "runDriftGate", nullControl: "TestCommittedOutputDriftTeeth",
-		anchor: "committed file not listed in the manifestswiftfixture.goswiftfixture.godoes not list"},
+		anchor: "committed file not listed in the manifestswiftfixture.gen.goswiftfixture.gen.godoes not list"},
 	{name: "committed file deleted", test: "TestCommittedOutputDriftTeeth", gate: "runDriftGate", nullControl: "TestCommittedOutputDriftTeeth",
-		anchor: "committed file deletedswiftfixture.goswiftfixture.go"},
+		anchor: "committed file deletedswiftfixture.gen.goswiftfixture.gen.go"},
 	{name: "manifest names an interface the generator refuses", test: "TestCommittedOutputDriftTeeth", gate: "runDriftGate", nullControl: "TestCommittedOutputDriftTeeth",
 		anchor: "cannot be regenerated"},
 
