@@ -152,3 +152,30 @@ as a conditional capability: they become available yield if a future phase
 licenses and proves an executor-hop mechanism. Executor hopping is outside the
 current phase. Today the refusal remains mandatory for correctness and these
 276 rows are not available admission yield.
+
+## Correction — 2026-08-22, gates versus labels
+
+[CORRECTED] The ranked census counts first-refusal **reason labels**. A label is
+not necessarily the decision that prevented admission. Only a GATE below is a
+candidate for a sole-blocker counterfactual at its producing site. A LABEL must
+first be traced to and re-populated at its upstream decision site; its census
+row count is not that site's population.
+
+| Rank | Family | Kind | Producing site | Actual decision site when LABEL |
+| ---: | --- | --- | --- | --- |
+| 1 | top-level kind is not a function | **GATE** | `swiftgen/swiftgen.go:1749-1752` | — |
+| 2 | receiver property type lowering | **LABEL** | `swiftgen/swiftgen.go:1521-1545` | `propertyBinding` accepts or rejects each accessor at `swiftgen/swiftgen.go:3091-3158`; `buildReceiverBinding` keeps only successful properties at `:2680-2685`; `Generate` asks for a label only after receiver acceptance failed at `:900-917`. |
+| 3 | extension target in foreign module | **GATE** | provenance remains unresolved at `swiftinterface/swiftinterface.go:1483-1485`, and `Classify` refuses it at `:2708-2715` | — |
+| 4 | generic runtime witness table | **GATE** | `swiftinterface/swiftinterface.go:2623-2626`; the requirement-kind reason is selected at `swiftinterface/generic.go:495-504` | — |
+| 5 | emit-into-client linkage | **GATE** | `swiftinterface/swiftinterface.go:2584-2587` | — |
+| 6 | actor isolation | **GATE** | `swiftinterface/swiftinterface.go:2608-2611` | — |
+| 7 | generic receiver parent | **LABEL** | `swiftgen/swiftgen.go:1576-1577` | `receiverBindings` excludes a generic parent before creating its receiver group at `swiftgen/swiftgen.go:2375-2378`. |
+| 8 | receiver initializer selection | **LABEL** | `swiftgen/swiftgen.go:1588-1589` | `buildReceiverBinding` requires one selected initializer and then lowers, mangles, and resolves it at `swiftgen/swiftgen.go:2643-2678`; `receiverDeclAccepted` credits only the selected signature at `:1619-1625`. |
+| 9 | static member metatype | **GATE** | `swiftinterface/swiftinterface.go:2837-2854` | —; its convention remains UNCLASSIFIED-PENDING-MEASUREMENT. |
+| 10 | extension target missing or ambiguous | **GATE** | the local resolver finds other than one candidate at `swiftinterface/swiftinterface.go:1499-1502`, and `Classify` refuses it at `:2708-2715` | — |
+
+The receiver-property counterfactual confirms the distinction rather than
+merely motivating it: lifting rank 2's 567-row label changes refusal names but
+produces `0 gained / 0 lost / 0 changed`, because `propertyBinding` had already
+made the admission decision. Its measured upstream decomposition is recorded
+in `receiver-property-type-sole-2026-08-22.md`.
