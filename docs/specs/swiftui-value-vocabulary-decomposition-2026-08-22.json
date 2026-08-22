@@ -1,0 +1,75 @@
+{
+  "schema": "swiftgo.swiftui-value-vocabulary-decomposition.v1",
+  "date": "2026-08-22",
+  "product_population": 452,
+  "inputs": {
+    "docs/specs/swiftui-generated-leaves-coverage-2026-08-22.json": "907c221824c69e19fd2b90027d03a95222975d0484f4baae0958daca00e42e9c",
+    "docs/specs/swiftui-leaf-pathfinder-abi-2026-08-22.txt": "15994677da5c283db7a2bb5e15843289f3503261a7eff1ffd86efed1f57d3025",
+    "docs/specs/swiftui-value-vocabulary-decomposition-2026-08-22.tsv": "2ee23ea3dcfa6812d3d5bdfc576b1d14807cee422b36c19437886978de0c92a1"
+  },
+  "corrected_partition": {
+    "typed_value_vocabulary_plus_consuming_leaf": 263,
+    "new_direct_leaf_over_existing_scalar_and_s1_value_shapes": 5,
+    "all_other_capabilities": 184,
+    "sum": 452
+  },
+  "direct_group_verified_identities": [
+    "Circle",
+    "Divider",
+    "EmptyView",
+    "ImageNamed",
+    "ProgressSpinning"
+  ],
+  "shape_counts": {
+    "array-and-optional-recursive-aggregate": 1,
+    "callback-bearing-aggregate": 1,
+    "configured-aggregate": 8,
+    "native-enum": 41,
+    "opaque-handle-or-static-preset": 16,
+    "option-set": 9,
+    "optional-and-witness": 1,
+    "payload-enum": 4,
+    "plain-scalar-or-frozen-aggregate": 15,
+    "protocol-conforming-value-and-witness": 48,
+    "scalar-sentinel": 2,
+    "static-nominal-value": 85,
+    "string-bearing-aggregate": 2,
+    "synthetic-adapter": 30
+  },
+  "dependency_tag_counts_nonexclusive": {
+    "Array": 1,
+    "Optional": 2,
+    "String": 2,
+    "aggregate-value": 23,
+    "closure-context": 1,
+    "consumer-specific-lowering": 38,
+    "enum-injection": 45,
+    "metadata": 149,
+    "option-set-injection": 9,
+    "payload-initialization": 4,
+    "scalar": 2,
+    "value-witness": 101,
+    "witness-acquisition": 49
+  },
+  "requested_value_capabilities_nonexclusive": {
+    "enum_injection": 45,
+    "optional": 2,
+    "string": 2,
+    "array": 1,
+    "dictionary": 0,
+    "set": 0,
+    "witness_acquisition": 49
+  },
+  "controls": {
+    "original_typed_value_rows": 259,
+    "reclassified_direct_rows": [
+      "Capsule",
+      "ColorView",
+      "ProgressLinear",
+      "RoundedRectangle"
+    ],
+    "population_unique": 263,
+    "fabricated_identity_resolved": false,
+    "shape_sum": 263
+  }
+}

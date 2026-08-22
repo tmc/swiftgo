@@ -175,3 +175,31 @@ correction, rather than an in-place rewrite, records its refutation.
 
 The strict `6 served / 446 unserved` relation above is a floor under its stated
 identity rule. It must not be converted into or published as a percentage.
+
+## Correction — 2026-08-22, completed direct-group ABI check
+
+[REFUTED] The preceding correction moved only `Capsule`. Fresh caller IR also
+shows that `ColorView`, `ProgressLinear`, and `RoundedRectangle` require owned
+values. The corrected partition is therefore:
+
+| Primary capability | Original | Corrected |
+| --- | ---: | ---: |
+| New direct leaf over existing scalar and S1 value shapes | 9 | 5 |
+| Typed value vocabulary plus a consuming leaf | 259 | 263 |
+
+The movements are `Capsule` and `RoundedRectangle` through
+`RoundedCornerStyle`, `ColorView` through `RGBColorSpace`, and
+`ProgressLinear` through `Optional<Double>` plus a witness. The retained caller
+IR and export evidence is in
+`swiftui-leaf-pathfinder-abi-2026-08-22.txt`.
+
+The five rows left in the direct group are all verified by identity:
+`Circle`, `Divider`, `EmptyView`, `ImageNamed`, and `ProgressSpinning`. The
+first three are the landed pathfinder leaves; the latter two survived the
+fresh five-row ABI check. There is no unexamined remainder. All other groups
+remain 184, and `263 + 5 + 184 = 452`.
+
+This append-only correction supersedes the 260/8 intermediate partition above
+without editing it away. The checked-in original JSON remains unchanged. The
+strict service relation remains a floor and must not be published as a
+percentage.
