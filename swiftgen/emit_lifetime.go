@@ -188,29 +188,12 @@ type settersSelection struct {
 // settableIntProperty returns the receiver's first settable Int property that
 // is computed, or stored, as asked.
 //
-// CAUTION: HasSetter is derived in [Generator.propertyBinding] from an empty
-// accessor block (`len(d.Accessors) == 0` sets both hasGetter and hasSetter),
-// and a `let` prints no block either -- so a `let` presents here as SETTABLE.
-//
-// A `let` never reaches this function today, and the reason is INCIDENTAL: the
-// generator mangles a `…vs` setter symbol, the probe fails because a `let` has
-// no setter symbol to find, and the WHOLE property is refused -- getter
-// included -- with "property accessor is unresolved or unsupported". It is the
-// linker's opinion, not the model's. Measured 2026-08-21: that refusal bucket
-// holds 30 declarations and they are the `let`s.
-//
-// Phrased that way on purpose. "A `let` emits no Set method" is also true
-// today, but only because the property emits NOTHING, so it would keep passing
-// after the model learns about `let` while describing a different mechanism --
-// witnessing nothing. This wording goes RED when the refusal stops happening,
-// which forces the update.
-//
-// That is expected to happen: once the model records get-only-ness, a `let`
-// binds as a getter instead of being refused, and this note must be rewritten
-// rather than merely re-verified. Until then, nobody should rely on HasSetter
-// alone in a new predicate. This one does not -- it pairs HasSetter with
-// IsComputed, and the emitted body is covered by a presence assertion that
-// fails if the selection ever stops matching.
+// HasSetter is derived in [Generator.propertyBinding]. A stored var and a
+// stored let both print no accessor block, so IsLet distinguishes get-and-set
+// from get-only. The executable fixture gate freezes 11/9/0 lets/bound/settable,
+// and the SwiftUI counterfactual freezes the six declarations that reach that
+// decision site. This selection also requires IsComputed, so a getter-only
+// stored property cannot be selected as either setter case.
 func settableIntProperty(r ReceiverBinding, computed bool) (PropertyBinding, bool) {
 	for _, p := range r.Properties {
 		if !p.HasSetter || !isIntGoType(p.Type) || p.IsComputed != computed {

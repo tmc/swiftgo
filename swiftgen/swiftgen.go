@@ -225,6 +225,14 @@ type Generator struct {
 	// called, so this switch can expose the next named blocker but cannot by
 	// itself make a binding.
 	measureReceiverPropertyType bool
+	// measureStoredLetAsSettable restores the former, incorrect inference that
+	// an empty accessor block gives every stored property a setter. It exists
+	// only to measure the decision-site effect of the IsLet distinction.
+	measureStoredLetAsSettable bool
+	// propertyBindingVisit observes declarations that reach accessor
+	// derivation. Tests use it to state the population at that decision site;
+	// it must not influence the result.
+	propertyBindingVisit func(*swiftinterface.Decl)
 }
 
 type classDispatchSole uint8
@@ -3115,7 +3123,11 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 			return PropertyBinding{}, false
 		}
 	}
-	hasGetter, hasSetter := len(d.Accessors) == 0, len(d.Accessors) == 0 && !d.IsLet
+	if g.propertyBindingVisit != nil {
+		g.propertyBindingVisit(d)
+	}
+	hasGetter := len(d.Accessors) == 0
+	hasSetter := len(d.Accessors) == 0 && (!d.IsLet || g.measureStoredLetAsSettable)
 	for _, accessor := range d.Accessors {
 		if accessor == "get" {
 			hasGetter = true
