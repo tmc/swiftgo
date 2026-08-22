@@ -58,3 +58,15 @@ func TestLightweightCodeRequirementsNestedValueSet(t *testing.T) {
 		})
 	}
 }
+
+func TestNestedStandardLibraryNominal(t *testing.T) {
+	got, err := encodeNominal("Swift", "String.Index", Struct, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Swift.String is the standard substitution SS; the compiler writes its
+	// nested Index struct as SS5IndexV.
+	if want := "SS5IndexV"; got != want {
+		t.Errorf("nested nominal = %q, want %q", got, want)
+	}
+}

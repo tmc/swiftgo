@@ -1013,10 +1013,19 @@ func (s *symbol) appendNominalType(t stype, key string) error {
 			s.raw("yXl")
 			return nil
 		}
+	}
+	return s.appendKnownNominal(t, key)
+}
+
+// appendKnownNominal writes a nominal after resolving its kind from the same
+// sources in every context position. Standard-library abbreviations need no
+// kind; other standard-library types use the built-in table; module types use
+// the kinds read from the interface.
+func (s *symbol) appendKnownNominal(t stype, key string) error {
+	if t.module == "Swift" && len(t.nest) == 0 {
 		if abbr, ok := abbreviation(t.name); ok {
-			// A standard substitution takes no entity index: a
-			// repeat of it is the S2i repeat form, not a
-			// back-reference.
+			// A standard substitution takes no entity index: a repeat of
+			// it is the S2i repeat form, not a back-reference.
 			s.std(abbr)
 			return nil
 		}
@@ -1024,7 +1033,7 @@ func (s *symbol) appendNominalType(t stype, key string) error {
 		if !ok {
 			return fmt.Errorf("unmeasured stdlib type %q", t.String())
 		}
-		return s.appendNominalDecl(stype{module: "Swift", name: t.name}, kind, key)
+		return s.appendNominalDecl(t, kind, key)
 	}
 	kind, ok := s.kinds[t.String()]
 	if !ok {
@@ -1058,14 +1067,7 @@ func (s *symbol) appendNominalDecl(t stype, kind Nominal, key string) error {
 		return s.appendRef(i)
 	}
 	if parent, ok := t.parent(); ok {
-		pkind, ok := s.kinds[parent.String()]
-		if !ok {
-			return fmt.Errorf("enclosing type %q needs a nominal kind", parent.String())
-		}
-		if !pkind.valid() {
-			return fmt.Errorf("enclosing type %q: invalid nominal kind %q", parent.String(), string(pkind))
-		}
-		if err := s.appendNominalDecl(parent, pkind, "ty:"+parent.String()); err != nil {
+		if err := s.appendKnownNominal(parent, "ty:"+parent.String()); err != nil {
 			return err
 		}
 	} else if err := s.appendModule(t.module); err != nil {
