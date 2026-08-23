@@ -23,6 +23,92 @@ func Example() {
 	// Swift.Array<Swift.String> (struct)
 }
 
+func ExampleRuntime_NewOptionalSome() {
+	rt, err := swiftruntime.Open()
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer rt.Close()
+
+	intType, err := rt.TypeByMangledName("Si")
+	if err != nil {
+		log.Fatal(err)
+	}
+	payload, err := swiftruntime.NewManagedValue(intType)
+	if err != nil {
+		log.Fatal(err)
+	}
+	*(*int64)(payload.Pointer()) = 42
+	payload.SetInitialized()
+	defer payload.Destroy()
+
+	optional, err := rt.NewOptionalSome(payload)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer optional.Destroy()
+	tag, err := intType.SinglePayloadTag(optional.Pointer(), 1)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(tag, *(*int64)(optional.Pointer()))
+	// Output:
+	// 0 42
+}
+
+func ExampleRuntime_NewOptionalSomeTake() {
+	rt, err := swiftruntime.Open()
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer rt.Close()
+
+	intType, err := rt.TypeByMangledName("Si")
+	if err != nil {
+		log.Fatal(err)
+	}
+	payload, err := swiftruntime.NewManagedValue(intType)
+	if err != nil {
+		log.Fatal(err)
+	}
+	*(*int64)(payload.Pointer()) = 42
+	payload.SetInitialized()
+
+	optional, err := rt.NewOptionalSomeTake(payload)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer optional.Destroy()
+	fmt.Println(payload.Pointer() == nil, *(*int64)(optional.Pointer()))
+	// Output:
+	// true 42
+}
+
+func ExampleRuntime_NewOptionalNone() {
+	rt, err := swiftruntime.Open()
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer rt.Close()
+
+	intType, err := rt.TypeByMangledName("Si")
+	if err != nil {
+		log.Fatal(err)
+	}
+	optional, err := rt.NewOptionalNone(intType)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer optional.Destroy()
+	tag, err := intType.SinglePayloadTag(optional.Pointer(), 1)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(tag)
+	// Output:
+	// 1
+}
+
 func ExampleType_Conforms() {
 	rt, err := swiftruntime.Open()
 	if err != nil {
