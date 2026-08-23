@@ -13,6 +13,7 @@
     {"name": "TypeColor", "identity": "SwiftUI.Color", "kind": "type", "value": "7SwiftUI5ColorV"},
     {"name": "TypeRGBColorSpace", "identity": "SwiftUI.Color.RGBColorSpace", "kind": "type", "value": "7SwiftUI5ColorV13RGBColorSpaceO"},
     {"name": "TypeToolbarRole", "identity": "SwiftUI.ToolbarRole", "kind": "type", "value": "7SwiftUI11ToolbarRoleV"},
+    {"name": "TypeSymbolRenderingMode", "identity": "SwiftUI.SymbolRenderingMode", "kind": "type", "value": "7SwiftUI19SymbolRenderingModeV"},
     {"name": "ProtocolView", "identity": "SwiftUI.View", "kind": "protocol", "value": "$s7SwiftUI4ViewMp"},
     {"name": "ProtocolShapeStyle", "identity": "SwiftUI.ShapeStyle", "kind": "protocol", "value": "$s7SwiftUI10ShapeStyleMp"}
   ],
@@ -135,6 +136,15 @@
       "result": {"kind": "none"}
     },
     {
+      "name": "SymbolRenderingModeMonochrome",
+      "identity": "static SwiftUI.SymbolRenderingMode.monochrome.getter",
+      "minimum_macos": "12.0",
+      "symbol": "$s7SwiftUI19SymbolRenderingModeV10monochromeACvgZ",
+      "self": "none",
+      "indirect_result": true,
+      "result": {"kind": "none"}
+    },
+    {
       "name": "EdgeSetInit",
       "identity": "SwiftUI.Edge.Set.init(rawValue: Swift.Int8)",
       "minimum_macos": "10.15",
@@ -170,6 +180,18 @@
       "minimum_macos": "13.0",
       "symbol": "$s7SwiftUI4ViewPAAE11toolbarRoleyQrAA07ToolbarE0VF",
       "descriptor": "$s7SwiftUI4ViewPAAE11toolbarRoleyQrAA07ToolbarE0VFQOMQ",
+      "self": "pointer",
+      "indirect_result": true,
+      "args": [{"kind": "int", "reg": 0}],
+      "hidden": [{"name": "receiver-metadata", "reg": 1}, {"name": "receiver-witness", "reg": 2}],
+      "result": {"kind": "none"}
+    },
+    {
+      "name": "ModifierSymbolRenderingMode",
+      "identity": "SwiftUI.View.symbolRenderingMode(SwiftUI.SymbolRenderingMode?)",
+      "minimum_macos": "12.0",
+      "symbol": "$s7SwiftUI4ViewPAAE19symbolRenderingModeyQrAA06SymboleF0VSgF",
+      "descriptor": "$s7SwiftUI4ViewPAAE19symbolRenderingModeyQrAA06SymboleF0VSgFQOMQ",
       "self": "pointer",
       "indirect_result": true,
       "args": [{"kind": "int", "reg": 0}],

@@ -463,6 +463,41 @@ func (a *App) toolbarRoleValue(spec s1CallSpec) (*swiftruntime.ManagedValue, err
 	return role, nil
 }
 
+// SymbolRenderingModeMonochrome consumes v and applies monochrome symbol rendering.
+func (v *View) SymbolRenderingModeMonochrome() (*View, error) {
+	if v == nil || v.app == nil || v.value == nil {
+		return nil, errors.New("swiftui: invalid view")
+	}
+	payload, err := v.app.staticIndirectValue("SymbolRenderingMode", s1TypeSymbolRenderingMode, s1SymbolRenderingModeMonochrome)
+	if err != nil {
+		return nil, err
+	}
+	defer payload.Destroy()
+	optional, err := v.app.rt.NewOptionalSome(payload)
+	if err != nil {
+		return nil, err
+	}
+	defer optional.Destroy()
+	return v.modify("symbolRenderingMode", s1ModifierSymbolRenderingMode, nil, swiftcall.Int(uintptr(optional.Pointer())))
+}
+
+func (a *App) staticIndirectValue(name, mangled string, spec s1CallSpec) (*swiftruntime.ManagedValue, error) {
+	typ, err := a.rt.TypeByMangledName(mangled)
+	if err != nil {
+		return nil, fmt.Errorf("%s metadata: %w", name, err)
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := a.executeS1(spec, 0, uintptr(value.Pointer()), nil, nil); err != nil {
+		value.Discard()
+		return nil, fmt.Errorf("%s static value: %w", name, err)
+	}
+	value.SetInitialized()
+	return value, nil
+}
+
 // Offset consumes v and returns v offset by x and y points.
 func (v *View) Offset(x, y float64) (*View, error) {
 	return v.modify("offset", s1ModifierOffset, nil, swiftcall.Float(math.Float64bits(x)), swiftcall.Float(math.Float64bits(y)))

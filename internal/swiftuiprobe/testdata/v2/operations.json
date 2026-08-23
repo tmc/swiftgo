@@ -59,6 +59,14 @@
     "mutation": "TestToolbarRoleMutation"
   },
   {
+    "name": "View.SymbolRenderingModeMonochrome",
+    "go": "View.SymbolRenderingModeMonochrome()",
+    "s1_identities": ["static SwiftUI.SymbolRenderingMode.monochrome.getter", "SwiftUI.View.symbolRenderingMode(SwiftUI.SymbolRenderingMode?)", "SwiftUI.SymbolRenderingMode"],
+    "evidence": "Optional capability over an indirect resilient payload and AnyView.symbolRenderingMode consumer caller ABI",
+    "oracle": "TestSymbolRenderingModeOracle",
+    "mutation": "TestSymbolRenderingModeMutation"
+  },
+  {
     "name": "View.Offset",
     "go": "View.Offset(x, y float64)",
     "s1_identities": ["SwiftUI.View.offset(x: CoreGraphics.CGFloat, y: CoreGraphics.CGFloat)"],

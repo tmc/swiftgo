@@ -196,9 +196,9 @@ func TestGeneratedS1CallPlans(t *testing.T) {
 	if len(s1CallPlans) != len(s1AcceptedIdentities) {
 		t.Fatalf("S1 call plans = %d, identities = %d", len(s1CallPlans), len(s1AcceptedIdentities))
 	}
-	// ToolbarRole adds its static getter and consuming modifier to the
-	// pathfinder's 24-call S1 baseline.
-	if got, want := len(s1CallPlans), 26; got != want {
+	// ToolbarRole and the first Optional family each add a static getter and
+	// consuming modifier to the pathfinder's 24-call S1 baseline.
+	if got, want := len(s1CallPlans), 28; got != want {
 		t.Fatalf("S1 call plans = %d, want %d", got, want)
 	}
 	seen := make(map[string]bool)
@@ -219,8 +219,9 @@ func TestGeneratedS1CallPlans(t *testing.T) {
 			t.Fatalf("accepted S1 identity %q has no call plan", identity)
 		}
 	}
-	// ToolbarRole metadata adds one lookup to the pathfinder's 14 lookups.
-	if got, want := len(s1LookupIdentities), 15; got != want {
+	// The two value families each add one metadata lookup to the
+	// pathfinder's 14 lookups.
+	if got, want := len(s1LookupIdentities), 16; got != want {
 		t.Fatalf("S1 lookup identities = %d, want %d", got, want)
 	}
 	for _, identity := range s1LookupIdentities {
