@@ -194,7 +194,33 @@ func t16MouseLocation() (float64, float64) {
 // then record "the WindowServer does not deliver here" when the truth is "we
 // never asked it to". This is the witness that separates the two. It restores
 // the cursor afterwards.
+// t16PostReachesAttempts is the number of tries before the witness reports
+// failure.
+//
+// The witness reads the cursor back after moving it, so it competes with the
+// physical mouse: anyone touching the trackpad during the ~0.15s window moves
+// the cursor away from the target and the readback misses. Measured on this
+// host, that showed up as 1 failure in 9 full-suite runs, against 0 in 10
+// standalone runs and 0 in 10 runs of the whole T16 family -- a rate and a
+// pattern consistent with human interference rather than with the process
+// losing its posting authorisation.
+//
+// Retrying does not weaken the assertion. A process that genuinely cannot post
+// fails every attempt, because nothing about a retry grants authorisation; only
+// a transient physical bump is filtered out. A continuously moving cursor still
+// fails, and the message says so.
+const t16PostReachesAttempts = 3
+
 func t16PostReaches() bool {
+	for i := 0; i < t16PostReachesAttempts; i++ {
+		if t16PostReachesOnce() {
+			return true
+		}
+	}
+	return false
+}
+
+func t16PostReachesOnce() bool {
 	ox, oy := t16MouseLocation()
 	if math.IsNaN(ox) {
 		return false
