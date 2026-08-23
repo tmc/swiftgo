@@ -1,0 +1,76 @@
+BASELINE
+  HEAD d8de9191b0127c81f0b0d918f3ad99a57ea0b68a
+  S1 calls 24
+  S1 lookups 14
+  Supported operations 28
+  go test -count=1 -timeout 90m ./swiftui
+  ok github.com/tmc/swiftgo/swiftui 8.651s
+
+AFTER
+  S1 calls 26
+  S1 lookups 15
+  Supported operations 29
+  gained 3
+    SwiftUI.ToolbarRole
+    static SwiftUI.ToolbarRole.editor.getter
+    SwiftUI.View.toolbarRole(SwiftUI.ToolbarRole)
+  lost 0
+  changed 0
+
+RUNTIME EXPORT CONTROL
+  command:
+    xcrun dyld_info -exports /System/Library/Frameworks/SwiftUICore.framework/SwiftUICore
+    xcrun dyld_info -exports /System/Library/Frameworks/SwiftUI.framework/SwiftUI
+  export lines 65594
+  PRESENT $s7SwiftUI11ToolbarRoleV6editorACvgZ
+  PRESENT $s7SwiftUI4ViewPAAE11toolbarRoleyQrAA07ToolbarE0VF
+  PRESENT $s7SwiftUI4ViewPAAE11toolbarRoleyQrAA07ToolbarE0VFQOMQ
+  ABSENT  $s7SwiftUI999FabricatedToolbarRole
+
+SWIFT ORACLE
+  command:
+    swiftc -Onone -target arm64-apple-macos26.0 main.swift -o oracle
+    ./oracle
+  output:
+    role 1 1 1 02
+    result 9 16 8
+
+RED-FIRST SOURCE TEST
+  go test -count=1 -timeout 90m ./swiftui -run '^TestToolbarRole'
+  build failed before implementation:
+    a.toolbarRoleValue undefined
+    view.ToolbarRoleEditor undefined
+    control.toolbarRole undefined
+
+CONSERVATION MUTATION
+  mutation: remove View.ToolbarRoleEditor from operations.json and regenerate
+  command:
+    go test -count=1 -timeout 90m ./swiftui -run '^TestGeneratedSupported$' -v
+  result:
+    FAIL SwiftUI.ToolbarRole has neither a Supported operation nor an exemption
+    FAIL static SwiftUI.ToolbarRole.editor.getter has neither a Supported operation nor an exemption
+    FAIL SwiftUI.View.toolbarRole(SwiftUI.ToolbarRole) has neither a Supported operation nor an exemption
+  restore: re-add the operation and regenerate
+  restored result: PASS
+
+FOCUSED ORACLE AND TEETH
+  command:
+    go test -count=1 -timeout 90m -tags swiftuioracle ./swiftui -run '^TestToolbarRole' -v
+  result:
+    PASS TestToolbarRoleOracle
+    PASS TestToolbarRoleMutation/getter
+    PASS TestToolbarRoleMutation/consumer
+
+GENERATED GATES
+  command:
+    go test -count=1 -timeout 90m ./swiftui -run '^TestGenerated(Supported|S1CallPlans)$' -v
+  result: PASS
+
+REPOSITORY GATE
+  command:
+    go test -count=1 -timeout 90m ./...
+  result: PASS
+
+TAGGED SUITE
+  NOT RUN: AE0DCC58 owns internal/swiftuiprobe.
+  Only the focused TestToolbarRole selection above used swiftuioracle.
