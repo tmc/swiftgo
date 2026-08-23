@@ -203,3 +203,19 @@ This append-only correction supersedes the 260/8 intermediate partition above
 without editing it away. The checked-in original JSON remains unchanged. The
 strict service relation remains a floor and must not be published as a
 percentage.
+
+## Correction — 2026-08-22, package-level census boundary
+
+The 452 rows above are the exported **package-level** declaration surface, not
+a method-inclusive product surface. The scanner excludes methods by
+construction. A parse of the same frozen product commit found 414 exported
+methods, for 866 exported declarations when the two disjoint populations are
+listed together.
+
+This does not change the 452-row arithmetic or expand the S1 service relation:
+method call plans deliberately do not create package-level rows. It does mean
+that 6 served, 446 unserved, 263 typed-value, and 5 direct are claims only about
+the package-level census. They exclude methods and must not be read or
+published as product completion. The retained method list and the 15-family
+consumer graph are recorded with
+`swiftui-value-vocabulary-decomposition-2026-08-22.md`.

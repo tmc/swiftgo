@@ -1,0 +1,69 @@
+package main
+
+import (
+	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+)
+
+func main() {
+	if len(os.Args) != 2 {
+		fmt.Fprintln(os.Stderr, "usage: swiftui-method-census root")
+		os.Exit(2)
+	}
+	entries, err := os.ReadDir(os.Args[1])
+	if err != nil { panic(err) }
+	var packageLevel, methods []string
+	for _, entry := range entries {
+		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".go") || strings.HasSuffix(entry.Name(), "_test.go") {
+			continue
+		}
+		path := filepath.Join(os.Args[1], entry.Name())
+		f, err := parser.ParseFile(token.NewFileSet(), path, nil, parser.SkipObjectResolution)
+		if err != nil { panic(err) }
+		for _, decl := range f.Decls {
+			switch d := decl.(type) {
+			case *ast.FuncDecl:
+				if !d.Name.IsExported() { continue }
+				if d.Recv == nil {
+					packageLevel = append(packageLevel, "func:"+d.Name.Name)
+				} else {
+					methods = append(methods, receiver(d.Recv.List[0].Type)+"."+d.Name.Name)
+				}
+			case *ast.GenDecl:
+				for _, spec := range d.Specs {
+					switch s := spec.(type) {
+					case *ast.TypeSpec:
+						if s.Name.IsExported() { packageLevel = append(packageLevel, "type:"+s.Name.Name) }
+					case *ast.ValueSpec:
+						if d.Tok != token.CONST && d.Tok != token.VAR { continue }
+						for _, n := range s.Names { if n.IsExported() { packageLevel = append(packageLevel, d.Tok.String()+":"+n.Name) } }
+					}
+				}
+			}
+		}
+	}
+	sort.Strings(packageLevel)
+	sort.Strings(methods)
+	fmt.Printf("package_level\t%d\nmethods\t%d\nmethod_inclusive\t%d\n", len(packageLevel), len(methods), len(packageLevel)+len(methods))
+	for _, m := range methods { fmt.Println("method\t"+m) }
+}
+
+func receiver(x ast.Expr) string {
+	switch x := x.(type) {
+	case *ast.Ident:
+		return x.Name
+	case *ast.StarExpr:
+		return "*"+receiver(x.X)
+	case *ast.IndexExpr:
+		return receiver(x.X)
+	case *ast.IndexListExpr:
+		return receiver(x.X)
+	}
+	return fmt.Sprintf("%T", x)
+}

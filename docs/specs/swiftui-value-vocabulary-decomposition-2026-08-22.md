@@ -179,3 +179,115 @@ Caller IR and export controls for all nine original direct rows are retained in
 `swiftui-leaf-pathfinder-abi-2026-08-22.txt`. No generator or product code
 changed. The tagged `internal/swiftuiprobe` suite was not run because another
 session owns active changes in that package.
+
+## Correction — 2026-08-22, family/consumer unit and census boundary
+
+[REFUTED] The proposed order above treats 85 static-nominal rows as the first
+build tranche. Those rows are 15 Go vocabulary types plus 70 constants or
+presets. They are demand, not 85 independently callable leaves. The buildable
+unit is one value family plus one real consuming call plan.
+
+The 452-row census is also narrower than “product surface.” It contains every
+exported package-level function, type, variable, and constant in the frozen
+root package. Its scanner deliberately excludes methods. A second parse of the
+same frozen commit found 414 exported methods, so the method-inclusive exported
+declaration count is `452 + 414 = 866`. This second count is not a replacement
+denominator for the strict S1 service relation: that relation is defined only
+for package-level functions. It makes the omitted method population visible.
+
+Methods are the dominant consumer in the static-family graph: ten of the 13
+families with a product consumer are consumed by methods, three by package
+functions, and two more families have no consumer in the frozen package. Thus
+the 6 served, 446 unserved, 263 typed-value, and 5 direct counts remain exact
+for the package-level census, but none describes a method-inclusive product
+surface or may be published as a completion percentage.
+
+### Family/consumer graph
+
+Fresh `-Onone` and `-O` caller IR used `AnyView` for method receivers, matching
+the product's erased receiver rather than substituting a convenient concrete
+view. Both runtime export images were non-empty, a known constructor resolved,
+and a fabricated symbol did not. Thirteen real consumer probes compiled;
+twelve consumer symbols are present and one is absent.
+
+| Outcome | Families | Vocabulary rows |
+| --- | ---: | ---: |
+| Source classification holds at a measured consumer | 12 | 71 |
+| Reclassified at the consumer | 1 | 6 |
+| No product consumer; consumer ABI is UNMEASURED | 2 | 8 |
+| **Total** | **15** | **85** |
+
+`Transition` is the movement. At the consuming call, `.opacity` is an
+`OpacityTransition` value plus its `Transition` witness, not an
+`AnyTransition` static value. The generic `View.transition(_:)` consumer symbol
+is absent from both runtime images. The six `Transition` vocabulary rows move
+from static nominal to protocol-conforming value plus witness. The corrected
+shape counts are therefore 79 static-nominal rows and 54 protocol/witness rows;
+all other primary shapes are unchanged and the total remains 263. The
+non-exclusive witness-acquisition tag moves from 49 to 55.
+
+`HoverEffectKind` and `NavigationSplitViewVisibilityKind` are the two
+UNMEASURED families: the product exports their vocabulary but no function or
+method consumes either one. Their source-level Swift kinds are not evidence of
+a product call plan.
+
+Every measured family also has a downstream dependency. Examples include
+Optional for Animation, PointerStyle, SymbolRenderingMode, and Font.Weight;
+Shape metadata and witness for Glass; Axis.Set for ScrollBounceBehavior; and
+builder closures for stack alignment and ToolbarItemPlacement. A static getter
+alone therefore does not complete a family.
+
+The corrected first implementation candidate is `ToolbarRole.editor` plus the
+real `AnyView.toolbarRole(_:)` consumer. Its static getter returns through
+indirect result storage, its consumer symbol is present, and the measured call
+has no second value, Optional, collection, or builder dependency. This is a
+pathfinder proposal, not admission: it still requires a before measurement,
+owned storage and VWT balance, a Swift oracle, and a mutation tooth before any
+broader family is inferred from it.
+
+The complete graph and raw census are retained in:
+
+- `swiftui-static-nominal-family-graph-2026-08-22.tsv`;
+- `swiftui-static-nominal-family-evidence-2026-08-22.txt`;
+- `swiftui-static-nominal-family-consumers-2026-08-22.swift`; and
+- `swiftui-method-inclusive-census-2026-08-22.tsv` plus its retained scanner
+  source, `swiftui-method-inclusive-census-2026-08-22.go.txt`.
+
+This command validates the retained graph and method census:
+
+```sh
+python3 - <<'PY'
+import csv
+
+graph = list(csv.DictReader(open(
+    "docs/specs/swiftui-static-nominal-family-graph-2026-08-22.tsv"),
+    delimiter="\t"))
+assert len(graph) == 15
+assert sum(int(r["vocabulary_rows"]) for r in graph) == 85
+assert sum(r["consumer_kind"] == "method" for r in graph) == 10
+assert sum(r["consumer_kind"] == "package-function" for r in graph) == 3
+assert sum(r["consumer_kind"] == "none" for r in graph) == 2
+assert [r["family"] for r in graph if r["verdict"] == "reclassified"] == [
+    "Transition"]
+assert sum(r["consumer_export"] == "present" for r in graph) == 12
+assert sum(r["consumer_export"] == "absent" for r in graph) == 1
+
+lines = [line.rstrip("\n").split("\t", 1) for line in open(
+    "docs/specs/swiftui-method-inclusive-census-2026-08-22.tsv")]
+facts = dict(lines[:3])
+methods = [value for kind, value in lines[3:] if kind == "method"]
+assert facts == {
+    "package_level": "452",
+    "methods": "414",
+    "method_inclusive": "866",
+}
+assert len(methods) == len(set(methods)) == 414
+print(15, 85, 12, 1, 2, 452, 414, 866)
+PY
+```
+
+Observed output:
+
+```text
+15 85 12 1 2 452 414 866
+```

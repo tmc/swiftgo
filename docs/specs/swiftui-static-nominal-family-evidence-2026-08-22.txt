@@ -1,0 +1,88 @@
+SwiftUI static-nominal family/consumer evidence, 2026-08-22
+
+Frozen product source:
+  tmc/swiftui 9360e261810c94a3fe196b27a26644eb4de00db5
+
+Commands:
+  xcrun swiftc -emit-ir -Onone -target arm64-apple-macos26.0 \
+    docs/specs/swiftui-static-nominal-family-consumers-2026-08-22.swift \
+    -o ~/tmp/swiftui-static-family-consumers-Onone.ll
+  xcrun swiftc -emit-ir -O -target arm64-apple-macos26.0 \
+    docs/specs/swiftui-static-nominal-family-consumers-2026-08-22.swift \
+    -o ~/tmp/swiftui-static-family-consumers-O.ll
+  xcrun dyld_info -exports /System/Library/Frameworks/SwiftUI.framework/SwiftUI
+  xcrun dyld_info -exports /System/Library/Frameworks/SwiftUICore.framework/SwiftUICore
+
+Instrument controls:
+  combined export lines                         65595 (non-empty)
+  Rectangle.init() positive control             PRESENT
+  $s7SwiftUI999FabricatedStaticNominal...       ABSENT
+  consumer probe functions compiled             13
+  consumer symbols PRESENT                      12
+  consumer symbols ABSENT                        1
+
+Family observations at the real consuming call:
+  AnimationKind
+    value: Animation.easeIn, direct reference result
+    consumer: View.animation(_:), PRESENT, takes Optional<Animation>
+  GlassEffectTransitionKind
+    value: GlassEffectTransition.identity, indirect result
+    consumer: View.glassEffectTransition(_:), PRESENT
+  GlassVariant
+    value: Glass.regular, indirect result
+    consumer: View.glassEffect(_:in:), PRESENT, also needs Shape witness
+  HorizontalAlignment
+    value: HorizontalAlignment.leading, direct word
+    consumer: VStack.init(alignment:spacing:content:), PRESENT, closure
+  HoverEffectKind
+    no consumer exists in the frozen Go product package; UNMEASURED
+  NavigationSplitViewVisibilityKind
+    no consumer exists in the frozen Go product package; UNMEASURED
+  PointerStyleKind
+    value: PointerStyle.link, indirect result
+    consumer: View.pointerStyle(_:), PRESENT, takes Optional<PointerStyle>
+  ScrollBounce
+    value: ScrollBounceBehavior.always, indirect result
+    consumer: View.scrollBounceBehavior(_:axes:), PRESENT, also needs Axis.Set
+  SubmitLabelKind
+    value: SubmitLabel.done, indirect result
+    consumer: View.submitLabel(_:), PRESENT
+  SymbolRenderingMode
+    value: SymbolRenderingMode.monochrome, indirect result
+    consumer: View.symbolRenderingMode(_:), PRESENT, takes Optional<SymbolRenderingMode>
+  ToolbarItemPlacement
+    value: ToolbarItemPlacement.primaryAction, indirect result
+    consumer: View.toolbar(content:), PRESENT, builder closure and witness
+  ToolbarRole
+    value: ToolbarRole.editor, indirect result
+    consumer: View.toolbarRole(_:), PRESENT
+  Transition
+    value at the consumer is OpacityTransition plus its Transition witness,
+    not the source-classified AnyTransition static value
+    consumer: View.transition(_:), ABSENT from both runtime images
+  VerticalAlignment
+    value: VerticalAlignment.center, direct word
+    consumer: HStack.init(alignment:spacing:content:), PRESENT, closure
+  Weight
+    value: Font.Weight.bold, direct scalar
+    consumer: View.fontWeight(_:), PRESENT, takes Optional<Font.Weight>
+
+Consumer symbol inventory:
+  PRESENT $s7SwiftUI4ViewPAAE9animationyQrAA9AnimationVSgF
+  PRESENT $s7SwiftUI4ViewPAAE21glassEffectTransitionyQrAA05GlasseF0VF
+  PRESENT $s7SwiftUI4ViewPAAE11glassEffect_2inQrAA5GlassV_qd__tAA5ShapeRd__lF
+  PRESENT $s7SwiftUI6VStackV9alignment7spacing7contentACyxGAA19HorizontalAlignmentV_12CoreGraphics7CGFloatVSgxyXEtcfC
+  PRESENT $s7SwiftUI4ViewPAAE12pointerStyleyQrAA07PointerE0VSgF
+  PRESENT $s7SwiftUI4ViewPAAE20scrollBounceBehavior_4axesQrAA06ScrolleF0V_AA4AxisO3SetVtF
+  PRESENT $s7SwiftUI4ViewPAAE11submitLabelyQrAA06SubmitE0VF
+  PRESENT $s7SwiftUI4ViewPAAE19symbolRenderingModeyQrAA06SymboleF0VSgF
+  PRESENT $s7SwiftUI4ViewPAAE7toolbar7contentQrqd__yXE_tAA14ToolbarContentRd__lF
+  PRESENT $s7SwiftUI4ViewPAAE11toolbarRoleyQrAA07ToolbarE0VF
+  ABSENT  $s7SwiftUI4ViewPAAE10transitionyQrqd__AA10TransitionRd__lF
+  PRESENT $s7SwiftUI6HStackV9alignment7spacing7contentACyxGAA17VerticalAlignmentV_12CoreGraphics7CGFloatVSgxyXEtcfC
+  PRESENT $s7SwiftUI4ViewPAAE10fontWeightyQrAA4FontV0E0VSgF
+
+Retained-source hashes:
+  b5e76f81c4d42a3b86e6ad91b619a03061eb8ecad5013cf9c719c35f4098306b  swiftui-static-nominal-family-consumers-2026-08-22.swift
+  373a59e2794683ae4e9c0a9811d7fcf152a429a4ee140912882b6a130583427c  swiftui-static-nominal-family-graph-2026-08-22.tsv
+  6303805e0cb1472c56eccbaab3859df9938c464a80892f65a96399ce87a12b82  swiftui-method-inclusive-census-2026-08-22.tsv
