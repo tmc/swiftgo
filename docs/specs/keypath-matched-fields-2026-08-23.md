@@ -157,3 +157,22 @@ go test -count=1 -timeout 90m -tags=swiftuioracle \
 SWIFTUI_Q2R_CHILD=1 SWIFTUI_Q2R_VARIANT=z5 go test -count=1 -timeout 10m \
   -tags=swiftuioracle -run '^TestQ2RegistrarRouteControl$' -v ./internal/swiftuiprobe/
 ```
+
+---
+
+## CORRECTION appended 2026-08-23 (evening) — clean-miss rows are time-sensitive
+
+The stability study (`docs/specs/keypath-stability-2026-08-23.md`, 22 runs per
+variant) reproduces ZERO flaps within a batch but DISAGREES with this record's
+afternoon singles on four rows: z5, lowonly, metaswap, and empty — recorded
+here as clean misses — are uniformly TRAPS (`negative count`, 22/22 each)
+under identical code and bridge tonight. Per the preregistered consequence
+rule in the stability preregistration:
+
+- The claim that word 5's pointer is an "identity carrier proven by clean
+  miss" and the P-A/P-C verdicts are DOWNGRADED to time-sensitive single
+  samples. The z5/metaspaw modifications trap tonight.
+- The distinction between "clean miss" and "trap" tracks TIME, not the
+  modified word; the selector mechanism is UNMEASURED.
+- Unaffected: clone/assembled updates, suppress stays, z6/z7 unmatched — all
+  stable at 22/22. The harness edge held throughout (suppress never moved).
