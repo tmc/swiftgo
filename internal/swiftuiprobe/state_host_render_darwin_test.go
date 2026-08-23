@@ -76,17 +76,21 @@ func TestStateHostRender(t *testing.T) {
 	})
 }
 
+// renderStateHost reads a hosted view back as a PNG.
+//
+// This used to select between two renderers on SWIFTUI_STATE_RENDERER, but the
+// "layer" arm called t10RenderLayer, which was `return t10RenderView(...)` --
+// a choice between one implementation and itself. Nothing set the variable, so
+// the alternative was never taken, and the naming invited a run with it set to
+// be cited as an independent second readback confirming the first. There is no
+// CALayer/renderInContext: path in this package. Both were removed rather than
+// left as an unmeasured knob; if a genuinely independent readback is wanted
+// later, it has to be written, and a new arm must be exercised by a test the
+// way TestRenderBlindnessIsCaught exercises the blindness knob.
 func renderStateHost(t testT, host uintptr, path string) {
 	t.Helper()
-	switch os.Getenv("SWIFTUI_STATE_RENDERER") {
-	case "layer":
-		if result := t10RenderLayer(host, path); result != 1 {
-			t.Fatalf("CALayer render: %d", result)
-		}
-	default:
-		if result := t10RenderView(host, path); result != 1 {
-			t.Fatalf("NSView bitmap cache render: %d", result)
-		}
+	if result := t10RenderView(host, path); result != 1 {
+		t.Fatalf("NSView bitmap cache render: %d", result)
 	}
 }
 

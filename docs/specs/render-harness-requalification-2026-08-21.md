@@ -285,3 +285,44 @@ go test -count=1 -timeout 90m -tags=swiftuioracle -run '^(TestT37RenderDiagnose|
 SWIFTUI_RENDER_INTEGER_ABI=1 go test -count=1 -timeout 90m -tags=swiftuioracle -run '^TestStateHostRender(Mutation)?$' ./internal/swiftuiprobe/   # must FAIL
 SWIFTUI_STATE_KEEP_ROOT=1   go test -count=1 -timeout 90m -tags=swiftuioracle -run '^TestStateHostRender$'         ./internal/swiftuiprobe/   # must FAIL with the marker
 ```
+
+---
+
+## Correction appended 2026-08-23 (session AE0DCC58)
+
+Two updates to this document's findings. Neither changes a measurement above;
+both change what is now in the tree.
+
+**The layer route is removed, not merely noted.** The "Minor finding: the layer
+route is named but not implemented" section left `SWIFTUI_STATE_RENDERER=layer`
+and `t10RenderLayer` in place. Leaving them was wrong: an unexercised knob that
+names a second readback is worse than a missing one, because the name invites a
+future run with it set to be cited as independent corroboration of the default
+path, which it can never be. `t10RenderLayer` and the `switch` in
+`renderStateHost` are deleted. The conclusion that there is no
+`CALayer`/`renderInContext:` path in this package is unchanged.
+
+**`SWIFTUI_RENDER_INTEGER_ABI` is now exercised by a test.** This document
+recorded the anti-tautology A/B as a manual command line, and no test ran it,
+so between 2026-08-21 and 2026-08-23 no render assertion in the suite was
+actually shown to fail when the harness went blind. `TestRenderBlindnessIsCaught`
+in `render_blindness_darwin_test.go` now runs all five `t10RenderView`
+consumers under the knob in one child and requires each to fail by naming the
+blindness:
+
+    TestStateHostRender                 render readback is blind
+    TestT14AnyViewIdentity              identity discriminator is blind
+    TestQ2RenderReadbackControl         Q2 render readback is blind
+    TestQ2ObservableState               the hosted TextEditor drew no ink
+    TestQ2TextEditorRendersItsBinding   does not track its Binding on this host
+
+Measured 2026-08-23: all five red under the knob in 4.07s, all five green
+without it in 4.26s, so the test's pass and fail branches are both reachable.
+
+**Correction to the "29 failures" figure at line 145.** That was a whole-suite
+count and is not the scope of the knob. The knob only reaches `t10RenderView`,
+so its true blast radius is the five tests above; the remaining failures in a
+blind whole-suite run come from downstream tests consuming those results.
+`TestT9TupleFold` in particular PASSES under the knob and is not tautological:
+it renders through the Swift bridge's own `renderPNGSize`, an independent
+readback the knob cannot reach.

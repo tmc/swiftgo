@@ -264,7 +264,3 @@ func t10HitTest(window uintptr, x, y float64) uintptr {
 	}
 	return probeMsgSendABI(content, probeSel("hitTest:"), nil, []float64{x, y})
 }
-
-func t10RenderLayer(view uintptr, path string) int {
-	return t10RenderView(view, path)
-}
