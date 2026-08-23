@@ -173,44 +173,117 @@ func TestT10ButtonInteraction(t *testing.T) {
 	})
 }
 
+// t10AXRoutes are the two accessibility press routes. Both are covered:
+// "appaccessibility" searches from the application element, which is what an
+// assistive client has when it knows only a process, and "accessibility"
+// searches from the specific window's element. They can fail independently --
+// the application walk has to seed itself from AXWindows because an
+// application element's windows are not among its AXChildren -- so a pass on
+// one is not evidence about the other.
+var t10AXRoutes = []string{"appaccessibility", "accessibility"}
+
 func TestT10ButtonInteractionOracle(t *testing.T) {
-	out, err := runChild(t, "T10ButtonInteraction/oracle", []string{
-		"SWIFTUI_T10_INTERACTION_CHILD=1",
-		"SWIFTUI_T10_INTERACTION=appaccessibility",
-		"SWIFTUI_T10_INTERACTION_EXIT_AFTER_RESULT=1",
-	}, "-test.run=^TestT10ButtonInteraction$")
-	requireNotEnvironmentLimited(t, out)
-	if err != nil {
-		t.Fatalf("action oracle: %v: %s", err, out)
-	}
-	if !bytes.Contains(out, []byte("swiftgo T10 action oracle active")) {
-		t.Fatalf("action oracle exited without its assertion: %s", out)
+	for _, route := range t10AXRoutes {
+		t.Run(route, func(t *testing.T) {
+			out, err := runChild(t, "T10ButtonInteraction/oracle/"+route, []string{
+				"SWIFTUI_T10_INTERACTION_CHILD=1",
+				"SWIFTUI_T10_INTERACTION=" + route,
+				"SWIFTUI_T10_INTERACTION_EXIT_AFTER_RESULT=1",
+			}, "-test.run=^TestT10ButtonInteraction$")
+			requireNotEnvironmentLimited(t, out)
+			if err != nil {
+				t.Fatalf("action oracle: %v: %s", err, out)
+			}
+			if !bytes.Contains(out, []byte("swiftgo T10 action oracle active")) {
+				t.Fatalf("action oracle exited without its assertion: %s", out)
+			}
+		})
 	}
 }
 
 func TestT10ButtonInteractionMutation(t *testing.T) {
-	out, err := runChild(t, "T10ButtonInteraction/mutation", []string{
-		"SWIFTUI_T10_INTERACTION_CHILD=1",
-		"SWIFTUI_T10_INTERACTION=appaccessibility",
-		"SWIFTUI_T10_BAD_SENTINEL=1",
-	}, "-test.run=^TestT10ButtonInteraction$")
-	// Before the mutation is judged: a child that never reached the sentinel
-	// because the host published no window has not refuted anything, and must
-	// not be reported as a mutation that failed early.
-	requireNotEnvironmentLimited(t, out)
-	if err == nil {
-		t.Fatalf("wrong-sentinel mutation unexpectedly passed: %s", out)
-	}
-	if !bytes.Contains(out, []byte("swiftgo T10 wrong-sentinel mutation active: got 2, want 1")) {
-		t.Fatalf("wrong-sentinel mutation failed before its action assertion: %s", out)
+	for _, route := range t10AXRoutes {
+		t.Run(route, func(t *testing.T) {
+			out, err := runChild(t, "T10ButtonInteraction/mutation/"+route, []string{
+				"SWIFTUI_T10_INTERACTION_CHILD=1",
+				"SWIFTUI_T10_INTERACTION=" + route,
+				"SWIFTUI_T10_BAD_SENTINEL=1",
+			}, "-test.run=^TestT10ButtonInteraction$")
+			// Before the mutation is judged: a child that never reached the
+			// sentinel because the host published no window has not refuted
+			// anything, and must not be reported as a mutation that failed
+			// early.
+			requireNotEnvironmentLimited(t, out)
+			if err == nil {
+				t.Fatalf("wrong-sentinel mutation unexpectedly passed: %s", out)
+			}
+			if !bytes.Contains(out, []byte("swiftgo T10 wrong-sentinel mutation active: got 2, want 1")) {
+				t.Fatalf("wrong-sentinel mutation failed before its action assertion: %s", out)
+			}
+		})
 	}
 }
 
-// TestT10BridgeButtonInteraction proves that the hosted-window input path can
-// activate a known-good bridge Button before T10's direct Button is judged.
+// TestT10BridgeButtonInteractionOracle runs the bridge input control over both
+// accessibility routes.
+//
+// Until 2026-08-22 this control was dead: TestT10BridgeButtonInteraction
+// skipped unless SWIFTUI_T10_BRIDGE_INTERACTION_CHILD was set, and nothing in
+// the suite ever set it. It was written as the positive control for the whole
+// interaction family -- a Button built by the known-good Swift bridge rather
+// than by our direct construction -- and it had never once run. A skip is not
+// evidence, and a control that never executes is the most expensive kind of
+// skip, because its presence reads as coverage.
+//
+// It could not run before: the accessibility routes were blocked on the host
+// publishing no AXWindow. That lifted, so the control is now live.
+func TestT10BridgeButtonInteractionOracle(t *testing.T) {
+	for _, route := range t10AXRoutes {
+		t.Run(route, func(t *testing.T) {
+			out, err := runChild(t, "T10BridgeButtonInteraction/"+route, []string{
+				"SWIFTUI_T10_BRIDGE_INTERACTION_CHILD=1",
+				"SWIFTUI_T10_INTERACTION=" + route,
+			}, "-test.run=^TestT10BridgeButtonInteraction$")
+			requireNotEnvironmentLimited(t, out)
+			if err != nil {
+				t.Fatalf("bridge Button control on the %s route: %v: %s", route, err, out)
+			}
+		})
+	}
+}
+
+// TestT10BridgeButtonCGEventNoDispatch corroborates T16 on a Button we did not
+// build.
+//
+// T16 concludes that a WindowServer-posted click does not dispatch to a
+// SwiftUI Button. That conclusion rested entirely on our own directly
+// constructed Button, which leaves an obvious alternative: that our
+// construction is what fails to receive, and a real Button would. The bridge
+// Button is built by Swift source through the oracle bridge, and it does not
+// receive the posted click either -- while the same Button DOES activate
+// through both accessibility routes above, so it is demonstrably live.
+//
+// That separates the two explanations. The non-dispatch is a property of
+// CGEvent posting into this process, not of how the Button was constructed.
+func TestT10BridgeButtonCGEventNoDispatch(t *testing.T) {
+	out, _ := runChild(t, "T10BridgeButtonInteraction/cgevent", []string{
+		"SWIFTUI_T10_BRIDGE_INTERACTION_CHILD=1",
+		"SWIFTUI_T10_INTERACTION=cgevent",
+	}, "-test.run=^TestT10BridgeButtonInteraction$")
+	requireNotEnvironmentLimited(t, out)
+	// The specific sentinel value matters: 0 means the press was posted and
+	// the action never ran. A failure to post at all, or a Button that could
+	// not be found, reports differently and would not corroborate anything.
+	if !bytes.Contains(out, []byte("bridge Button cgevent sentinel = 0, want 1")) {
+		t.Fatalf("expected the bridge Button to receive no dispatched CGEvent action; "+
+			"if this now passes, WindowServer delivery has changed and T16's finding needs "+
+			"re-measuring rather than this test relaxing: %s", out)
+	}
+}
+
 func TestT10BridgeButtonInteraction(t *testing.T) {
 	if os.Getenv("SWIFTUI_T10_BRIDGE_INTERACTION_CHILD") != "1" {
-		t.Skip("set SWIFTUI_T10_BRIDGE_INTERACTION_CHILD=1 to exercise the input control")
+		t.Skip("run by TestT10BridgeButtonInteractionOracle")
 	}
 	onMain(t, func(t testT) {
 		b := openBridge(t)
@@ -274,24 +347,44 @@ func t10HostWindow(t testT, rt *swiftruntime.Runtime, root *swiftruntime.Managed
 	return t10WindowForHost(result.R1)
 }
 
-// TestT10AccessibilityWindowNotPublished records the limitation that stops the
-// accessibility press routes from running here.
+// TestT10AccessibilityWindowPublished asserts the capability the accessibility
+// press routes need: the accessibility server publishes a real AXWindow for
+// this process, and an AXButton is reachable underneath it.
 //
-// The routes are built and this process is trusted -- AXIsProcessTrusted is
-// true -- but the accessibility server publishes nothing of this process below
-// the menu bar. The application element's AXWindows holds one entry whose role
-// is AXApplication, not AXWindow, and AXChildren is the application element
-// itself plus the menu bar. Activating the application does not change it.
+// This replaces TestT10AccessibilityWindowNotPublished, which asserted the
+// opposite. That is deliberate and the history matters more than the current
+// assertion, so it is recorded rather than deleted.
 //
-// This test asserts the limitation, so it goes RED when the limitation lifts.
-// That is deliberate: the day this host, or a bundled test binary, starts
-// publishing a real AXWindow is the day the two accessibility routes can be
-// finished, and this test failing is how we find out. Rewrite it then; do not
-// re-verify it.
-func TestT10AccessibilityWindowNotPublished(t *testing.T) {
+// THE PREDICTION THAT WAS REFUTED. On 2026-08-22 this process was trusted
+// (AXIsProcessTrusted true) and yet the server published nothing of it below
+// the menu bar: AXWindows held one entry whose role was AXApplication, and
+// AXChildren was the application element plus the menu bar. I recorded that as
+// a property of an unbundled go test binary and wrote, in the commit message
+// and in the collab record, that "unblocking needs a bundled test binary or a
+// different host". That was WRONG. It unblocked later the same day on this
+// host, with an unbundled binary, at the same code.
+//
+// It was not the x27 trampoline fix either, which was the obvious suspect
+// since x27 is Go's REGTMP and corrupting it could plausibly cause diffuse
+// misbehaviour. Measured, not assumed: a worktree built at 4bd157a^, with all
+// nine tail-jumping trampolines still present, publishes the window too --
+// three rounds, interleaved with a build of the fixed code to control for
+// time. Both are new binary paths, so it is not a per-path TCC grant either.
+// The change is host-level and its specific trigger is NOT established.
+//
+// What that leaves is a capability which appeared for reasons outside this
+// repo and could disappear the same way. So this test asserts the capability
+// rather than the limitation: if the server stops publishing, this goes red
+// with the reason, instead of the press routes failing further along with
+// "found no actionable accessibility element" -- which reads as SwiftUI
+// publishing no AXButton when the truth is that nothing is published at all.
+// The t10AXNoWindow guard and its ENVIRONMENT-LIMITED reporting stay in place
+// for exactly that regression.
+func TestT10AccessibilityWindowPublished(t *testing.T) {
 	onMain(t, func(t testT) {
 		if !t10AXTrusted() {
-			t.Skip("process is not trusted for accessibility; the limitation under test is a different one")
+			t.Fatal("this process is not trusted for accessibility (AXIsProcessTrusted is false); " +
+				"the accessibility press routes cannot be exercised at all")
 		}
 		rt := openSwiftUI(t)
 		root, _ := directT10ButtonAnyView(t, rt, t10ButtonCallbackAddress())
@@ -301,9 +394,19 @@ func TestT10AccessibilityWindowNotPublished(t *testing.T) {
 		if app == 0 {
 			t.Fatal("no application accessibility element")
 		}
-		if t10AXPublishesWindow(app) {
-			t.Fatal("the accessibility server now publishes an AXWindow for this process: " +
-				"the accessibility press routes are unblocked, finish them and rewrite this test")
+		if !t10AXPublishesWindow(app) {
+			t10ReportEnvironmentLimited(t, "accessibility",
+				"the accessibility server has stopped publishing an AXWindow for this process. "+
+					"It did publish one on 2026-08-22 for an unbundled go test binary, so this is a "+
+					"regression in host state rather than a known limitation")
+		}
+		// The window alone is not the capability. A published AXWindow with no
+		// AXButton under it would satisfy the check above and still leave the
+		// press routes with nothing to press, which is the failure this test
+		// exists to tell apart from an unpublished window.
+		if button := axFindRole(app, "AXButton"); button == 0 {
+			t.Fatal("an AXWindow is published but no AXButton is reachable under it; " +
+				"SwiftUI's Button is not exposed to the accessibility tree")
 		}
 	})
 }
