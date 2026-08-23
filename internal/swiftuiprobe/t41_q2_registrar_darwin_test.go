@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"runtime"
+	"strconv"
 	"testing"
 	"unsafe"
 
@@ -185,29 +186,57 @@ func TestQ2RegistrarRouteControl(t *testing.T) {
 		// Build the variant's keypath argument.
 		kpArg := keyPathOrig.R1
 		switch variant {
-		case "clone", "assembled", "poison", "poisondisc", "empty":
-			// Round 2 lesson, recorded: a verbatim mmap copy faults inside
-			// Swift — word 1 of a live keypath object is refcount-bearing
-			// (it drifted between two dumps in the same process), and ARC
-			// operations on non-object memory trap. The clone therefore gets
-			// a REAL header: swift_allocObject with the original's metadata
-			// word, payload copied from word 2 up.
-			// The "empty" variant copies NO payload at all (fresh allocation
-			// is zeroed): it measures whether the notified keypath needs any
-			// component content or is an opaque token on this SDK.
+		case "clone", "assembled", "poison", "poisondisc", "empty",
+			"z4", "z5", "z6", "z7", "ptronly", "lowonly", "metaswap":
+			// Matched-field localization preregistered in
+			// docs/specs/keypath-matched-fields-2026-08-23.md: zN zeroes word
+			// N of the payload; ptronly/lowonly copy one half of the payload;
+			// metaswap builds with a DIFFERENT class's keypath metadata word.
 			allocFn, err := rt.Symbol("swift_allocObject")
 			if err != nil {
 				t.Fatal(err)
 			}
+			metaWord := kw[0]
+			if variant == "metaswap" {
+				r, err := swiftcall.Invoke(b.intSelfKeyPath, 0, 0, nil)
+				if err != nil || r.R1 == 0 {
+					t.Fatalf("SUIIntSelfKeyPath: %#x, %v", r.R1, err)
+				}
+				defer rt.Release(r.R1)
+				metaWord = *(*uintptr)(unsafe.Pointer(r.R1))
+				t.Logf("P-C metaswap: metadata word %#x -> %#x", kw[0], metaWord)
+			}
 			obj, err := swiftcall.Invoke(allocFn, 0, 0, []swiftcall.Arg{
-				swiftcall.Int(kw[0]), swiftcall.Int(64), swiftcall.Int(7),
+				swiftcall.Int(metaWord), swiftcall.Int(64), swiftcall.Int(7),
 			})
 			if err != nil || obj.R1 == 0 {
 				t.Fatalf("swift_allocObject(keypath clone): %#x, %v", obj.R1, err)
 			}
 			defer rt.Release(obj.R1)
 			payload := t41Words(keyPathOrig.R1, 8)
-			if variant != "empty" {
+			copyAll := true
+			switch variant {
+			case "ptronly":
+				copyAll = false
+				for i := 4; i < len(payload); i++ {
+					*(*uintptr)(unsafe.Pointer(obj.R1 + uintptr(i*8))) = payload[i]
+				}
+			case "lowonly":
+				copyAll = false
+				for i := 2; i <= 3; i++ {
+					*(*uintptr)(unsafe.Pointer(obj.R1 + uintptr(i*8))) = payload[i]
+				}
+			case "z4", "z5", "z6", "z7":
+				copyAll = false
+				zero, _ := strconv.Atoi(variant[1:])
+				for i := 2; i < len(payload); i++ {
+					if i == zero {
+						continue
+					}
+					*(*uintptr)(unsafe.Pointer(obj.R1 + uintptr(i*8))) = payload[i]
+				}
+			}
+			if copyAll && variant != "empty" {
 				for i := 2; i < len(payload); i++ {
 					*(*uintptr)(unsafe.Pointer(obj.R1 + uintptr(i*8))) = payload[i]
 				}
@@ -317,6 +346,39 @@ func TestQ2ROracle(t *testing.T) {
 		if err != nil || !bytes.Contains(out, want) {
 			t.Fatalf("variant %s: %v: %s", v, err, out)
 		}
+	}
+}
+
+// TestQ2RLocalization runs every matched-field variant once, requires each
+// child to complete cleanly with a marker, and logs the UPDATED/stayed table.
+// The preregistered predictions (P-A, P-B, P-C in
+// docs/specs/keypath-matched-fields-2026-08-23.md) are evaluated against this
+// table in the record, not enforced here: a refuted prediction must reach the
+// record, not abort the run.
+func TestQ2RLocalization(t *testing.T) {
+	order := []string{"clone", "z4", "z5", "z6", "z7", "ptronly", "lowonly", "metaswap", "suppress"}
+	results := map[string]string{}
+	for _, v := range order {
+		out, err := runChild(t, "TestQ2RegistrarRouteControl",
+			[]string{"SWIFTUI_Q2R_CHILD=1", "SWIFTUI_Q2R_VARIANT=" + v},
+			"-test.run=^TestQ2RegistrarRouteControl$")
+		switch {
+		case err == nil && bytes.Contains(out, []byte("swiftgo Q2R "+v+" active")):
+			results[v] = "UPDATED"
+		case err == nil && bytes.Contains(out, []byte("swiftgo Q2R "+v+" red")):
+			results[v] = "stayed"
+		default:
+			t.Fatalf("variant %s did not complete cleanly: %v: %s", v, err, out)
+		}
+	}
+	t.Logf("matched-field table: clone=%s z4=%s z5=%s z6=%s z7=%s ptronly=%s lowonly=%s metaswap=%s suppress=%s",
+		results["clone"], results["z4"], results["z5"], results["z6"], results["z7"],
+		results["ptronly"], results["lowonly"], results["metaswap"], results["suppress"])
+	if results["clone"] != "UPDATED" {
+		t.Fatalf("clone baseline regressed: %s", results["clone"])
+	}
+	if results["suppress"] != "stayed" {
+		t.Fatalf("suppression control broke: %s", results["suppress"])
 	}
 }
 
