@@ -291,3 +291,18 @@ Observed output:
 ```text
 15 85 12 1 2 452 414 866
 ```
+
+## Dated correction: Transition symbol identity
+
+The statement above that the generic `View.transition(_:)` consumer is absent
+does not establish that the callable product overload is absent. The searched
+symbol was the client-emitted generic helper, while the exported
+`AnyTransition` overload is present in both the SDK stub and the loaded
+SwiftUICore runtime image. The six-row shape movement remains valid because the
+measured caller still acquires an `OpacityTransition` value and its
+`Transition` witness before erasing it to `AnyTransition`.
+
+See `swiftui-transition-symbol-reconciliation-2026-08-22.md` for the exact
+mangled symbols, caller route, controls, and corrected retained graph. This
+banner supersedes only the earlier export-presence claim; the 79/54/263
+arithmetic is unchanged.

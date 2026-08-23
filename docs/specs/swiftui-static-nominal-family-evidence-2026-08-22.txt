@@ -86,3 +86,19 @@ Retained-source hashes:
   b5e76f81c4d42a3b86e6ad91b619a03061eb8ecad5013cf9c719c35f4098306b  swiftui-static-nominal-family-consumers-2026-08-22.swift
   373a59e2794683ae4e9c0a9811d7fcf152a429a4ee140912882b6a130583427c  swiftui-static-nominal-family-graph-2026-08-22.tsv
   6303805e0cb1472c56eccbaab3859df9938c464a80892f65a96399ce87a12b82  swiftui-method-inclusive-census-2026-08-22.tsv
+
+Dated correction: Transition symbol identity
+
+The ABSENT row above names only the generic client-emitted helper:
+  $s7SwiftUI4ViewPAAE10transitionyQrqd__AA10TransitionRd__lF
+
+The callable AnyTransition overload is PRESENT in the SwiftUICore runtime:
+  $s7SwiftUI4ViewPAAE10transitionyQrAA13AnyTransitionVF
+and its opaque-result descriptor is PRESENT:
+  $s7SwiftUI4ViewPAAE10transitionyQrAA13AnyTransitionVFQOMQ
+
+The helper acquires OpacityTransition metadata and its Transition witness,
+constructs AnyTransition, and calls the exported overload. The six rows remain
+reclassified as protocol-value-and-witness. Exact commands and controls are in
+swiftui-transition-symbol-reconciliation-2026-08-22.md; the corrected graph is
+swiftui-static-nominal-family-graph-corrected-2026-08-22.tsv.
