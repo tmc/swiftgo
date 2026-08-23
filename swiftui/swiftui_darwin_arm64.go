@@ -283,7 +283,17 @@ func (a *App) VStack(children ...*View) (*View, error) {
 func (a *App) VStackAligned(alignment HorizontalAlignment, children ...*View) (*View, error) {
 	switch alignment {
 	case HorizontalAlignmentLeading:
-		return a.stackS1("VStack", vstackDescriptor, s1HorizontalAlignmentLeading, s1VStackInit, children)
+		return a.stackS1("VStack", vstackDescriptor, s1HorizontalAlignmentLeading, s1VStackInit, nil, children)
+	default:
+		return nil, fmt.Errorf("swiftui: unsupported horizontal alignment %d", alignment)
+	}
+}
+
+// VStackAlignedSpaced is VStackAligned with non-nil spacing.
+func (a *App) VStackAlignedSpaced(alignment HorizontalAlignment, spacing float64, children ...*View) (*View, error) {
+	switch alignment {
+	case HorizontalAlignmentLeading:
+		return a.stackS1("VStack", vstackDescriptor, s1HorizontalAlignmentLeading, s1VStackInit, &spacing, children)
 	default:
 		return nil, fmt.Errorf("swiftui: unsupported horizontal alignment %d", alignment)
 	}
@@ -293,7 +303,7 @@ func (a *App) VStackAligned(alignment HorizontalAlignment, children ...*View) (*
 // descriptor, alignment getter, and initializer symbols are given.
 // VStack and HStack share every step; only those three symbols differ.
 func (a *App) stack(name, descriptor, center, initializer string, children []*View) (*View, error) {
-	return a.buildStack(name, descriptor, children,
+	return a.buildStack(name, descriptor, children, []swiftcall.Arg{swiftcall.Int(0), swiftcall.Int(1)},
 		func() (uintptr, error) {
 			fn, err := a.rt.Symbol(center)
 			if err != nil {
@@ -313,8 +323,18 @@ func (a *App) stack(name, descriptor, center, initializer string, children []*Vi
 		})
 }
 
-func (a *App) stackS1(name, descriptor string, alignment, initializer s1CallSpec, children []*View) (*View, error) {
-	return a.buildStack(name, descriptor, children,
+func (a *App) stackS1(name, descriptor string, alignment, initializer s1CallSpec, spacing *float64, children []*View) (*View, error) {
+	spacingArgs := []swiftcall.Arg{swiftcall.Int(0), swiftcall.Int(1)}
+	var optional *swiftruntime.ManagedValue
+	if spacing != nil {
+		var err error
+		optional, spacingArgs, err = a.optionalDoubleArgs(*spacing)
+		if err != nil {
+			return nil, err
+		}
+		defer optional.Destroy()
+	}
+	return a.buildStack(name, descriptor, children, spacingArgs,
 		func() (uintptr, error) {
 			r, err := a.executeS1(alignment, 0, 0, nil, nil)
 			return r.R1, err
@@ -325,7 +345,39 @@ func (a *App) stackS1(name, descriptor string, alignment, initializer s1CallSpec
 		})
 }
 
-func (a *App) buildStack(name, descriptor string, children []*View, alignment func() (uintptr, error), initialize func(uintptr, []swiftcall.Arg, map[string]uintptr) error) (*View, error) {
+var (
+	stackSpacingPayload = func(bits uint64) uint64 { return bits }
+	stackSpacingTag     = func(tag byte) byte { return tag }
+)
+
+func (a *App) optionalDoubleArgs(value float64) (*swiftruntime.ManagedValue, []swiftcall.Arg, error) {
+	typ, err := a.rt.TypeByMangledName("Sd")
+	if err != nil {
+		return nil, nil, fmt.Errorf("Double metadata: %w", err)
+	}
+	payload, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, nil, err
+	}
+	*(*float64)(payload.Pointer()) = value
+	payload.SetInitialized()
+	optional, err := a.rt.NewOptionalSome(payload)
+	_ = payload.Destroy()
+	if err != nil {
+		return nil, nil, err
+	}
+	b := unsafe.Slice((*byte)(optional.Pointer()), optional.Type().Layout().Size)
+	if len(b) != 9 {
+		_ = optional.Destroy()
+		return nil, nil, fmt.Errorf("Optional<Double> size = %d, want 9", len(b))
+	}
+	return optional, []swiftcall.Arg{
+		swiftcall.Int(uintptr(stackSpacingPayload(*(*uint64)(optional.Pointer())))),
+		swiftcall.Int(uintptr(stackSpacingTag(b[8]))),
+	}, nil
+}
+
+func (a *App) buildStack(name, descriptor string, children []*View, spacing []swiftcall.Arg, alignment func() (uintptr, error), initialize func(uintptr, []swiftcall.Arg, map[string]uintptr) error) (*View, error) {
 	if len(children) == 0 {
 		return nil, fmt.Errorf("swiftui: %s needs a child", name)
 	}
@@ -378,7 +430,10 @@ func (a *App) buildStack(name, descriptor string, children []*View, alignment fu
 		_ = root.Close()
 		return nil, err
 	}
-	err = initialize(uintptr(stack.Pointer()), []swiftcall.Arg{swiftcall.Int(c), swiftcall.Int(0), swiftcall.Int(1), swiftcall.Int(anyViewCallback()), swiftcall.Int(uintptr(root.pointer()))}, map[string]uintptr{
+	args := []swiftcall.Arg{swiftcall.Int(c)}
+	args = append(args, spacing...)
+	args = append(args, swiftcall.Int(anyViewCallback()), swiftcall.Int(uintptr(root.pointer())))
+	err = initialize(uintptr(stack.Pointer()), args, map[string]uintptr{
 		"content-metadata": any.Pointer(),
 		"content-witness":  anyWitness,
 	})

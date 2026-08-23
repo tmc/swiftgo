@@ -39,7 +39,17 @@ func (a *App) HStack(children ...*View) (*View, error) {
 func (a *App) HStackAligned(alignment VerticalAlignment, children ...*View) (*View, error) {
 	switch alignment {
 	case VerticalAlignmentTop:
-		return a.stackS1("HStack", hstackDescriptor, s1VerticalAlignmentTop, s1HStackInit, children)
+		return a.stackS1("HStack", hstackDescriptor, s1VerticalAlignmentTop, s1HStackInit, nil, children)
+	default:
+		return nil, fmt.Errorf("swiftui: unsupported vertical alignment %d", alignment)
+	}
+}
+
+// HStackAlignedSpaced is HStackAligned with non-nil spacing.
+func (a *App) HStackAlignedSpaced(alignment VerticalAlignment, spacing float64, children ...*View) (*View, error) {
+	switch alignment {
+	case VerticalAlignmentTop:
+		return a.stackS1("HStack", hstackDescriptor, s1VerticalAlignmentTop, s1HStackInit, &spacing, children)
 	default:
 		return nil, fmt.Errorf("swiftui: unsupported vertical alignment %d", alignment)
 	}

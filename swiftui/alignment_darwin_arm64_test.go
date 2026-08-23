@@ -3,9 +3,64 @@
 package swiftui
 
 import (
+	"math"
 	"strings"
 	"testing"
 )
+
+func TestStackSpacingOptionalEncoding(t *testing.T) {
+	onMain(t, func(t testT) {
+		if err := Run(func(a *App) error {
+			for _, value := range []float64{7.5, 11.25} {
+				optional, args, err := a.optionalDoubleArgs(value)
+				if err != nil {
+					return err
+				}
+				if got, want := args[0].Lo, uintptr(math.Float64bits(value)); got != want {
+					t.Fatalf("Optional.some(%g) payload = %#x, want %#x", value, got, want)
+				}
+				if got := args[1].Lo; got != 0 {
+					t.Fatalf("Optional.some(%g) tag = %d, want 0", value, got)
+				}
+				if err := optional.Destroy(); err != nil {
+					return err
+				}
+			}
+			return nil
+		}); err != nil {
+			t.Fatal(err)
+		}
+	})
+}
+
+func TestStackSpacingCalls(t *testing.T) {
+	onMain(t, func(t testT) {
+		if err := Run(func(a *App) error {
+			child, err := a.EmptyView()
+			if err != nil {
+				return err
+			}
+			vstack, err := a.VStackAlignedSpaced(HorizontalAlignmentLeading, 7.5, child)
+			if err != nil {
+				return err
+			}
+			if err := vstack.Close(); err != nil {
+				return err
+			}
+			child, err = a.EmptyView()
+			if err != nil {
+				return err
+			}
+			hstack, err := a.HStackAlignedSpaced(VerticalAlignmentTop, 11.25, child)
+			if err != nil {
+				return err
+			}
+			return hstack.Close()
+		}); err != nil {
+			t.Fatal(err)
+		}
+	})
+}
 
 func TestStackAlignmentMutation(t *testing.T) {
 	tests := []struct {

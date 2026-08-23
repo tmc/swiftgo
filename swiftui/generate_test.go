@@ -3,6 +3,7 @@ package swiftui
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"io"
 	"os"
 	"os/exec"
@@ -35,12 +36,7 @@ func TestGeneratedSupported(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var operations []struct {
-		Name         string   `json:"name"`
-		Oracle       string   `json:"oracle"`
-		Mutation     string   `json:"mutation"`
-		S1Identities []string `json:"s1_identities"`
-	}
+	var operations []supportedOperation
 	if err := json.Unmarshal(manifest, &operations); err != nil {
 		t.Fatal(err)
 	}
@@ -84,13 +80,22 @@ func TestGeneratedSupported(t *testing.T) {
 	}
 }
 
-func checkS1SupportedConservation(t *testing.T, operations []struct {
+type supportedOperation struct {
 	Name         string   `json:"name"`
 	Oracle       string   `json:"oracle"`
 	Mutation     string   `json:"mutation"`
 	S1Identities []string `json:"s1_identities"`
-}) {
+}
+
+func checkS1SupportedConservation(t *testing.T, operations []supportedOperation) {
 	t.Helper()
+	for _, err := range s1SupportedConservationErrors(operations) {
+		t.Error(err)
+	}
+}
+
+func s1SupportedConservationErrors(operations []supportedOperation) []string {
+	var errors []string
 	all := make(map[string]bool)
 	for _, identity := range s1AcceptedIdentities {
 		all[identity] = true
@@ -98,57 +103,145 @@ func checkS1SupportedConservation(t *testing.T, operations []struct {
 	for _, identity := range s1LookupIdentities {
 		all[identity] = true
 	}
-	used := make(map[string]string)
+	used := make(map[string][]string)
 	seenOperations := make(map[string]bool)
 	for _, op := range operations {
 		seenOperations[op.Name] = true
 		if len(op.S1Identities) == 0 {
 			if nonS1SupportedExemptions[op.Name] == "" {
-				t.Errorf("Supported operation %q has neither an S1 identity nor an exemption", op.Name)
+				errors = append(errors, fmt.Sprintf("Supported operation %q has neither an S1 identity nor an exemption", op.Name))
 			}
 			continue
 		}
 		if reason := nonS1SupportedExemptions[op.Name]; reason != "" {
-			t.Errorf("Supported operation %q has S1 identities and a non-S1 exemption %q", op.Name, reason)
+			errors = append(errors, fmt.Sprintf("Supported operation %q has S1 identities and a non-S1 exemption %q", op.Name, reason))
 		}
 		for _, identity := range op.S1Identities {
 			if !all[identity] {
-				t.Errorf("Supported operation %q names absent S1 identity %q", op.Name, identity)
+				errors = append(errors, fmt.Sprintf("Supported operation %q names absent S1 identity %q", op.Name, identity))
 				continue
 			}
-			if other := used[identity]; other != "" {
-				t.Errorf("S1 identity %q backs both %q and %q", identity, other, op.Name)
-			}
-			used[identity] = op.Name
+			used[identity] = append(used[identity], op.Name)
+		}
+	}
+	for identity, names := range used {
+		if len(names) < 2 {
+			continue
+		}
+		want := sharedS1IdentityOperations[identity]
+		if !sameStrings(names, want) {
+			errors = append(errors, fmt.Sprintf("S1 identity %q backs operations %q; declared sharing is %q", identity, names, want))
+		}
+	}
+	for identity, names := range sharedS1IdentityOperations {
+		if !sameStrings(used[identity], names) {
+			errors = append(errors, fmt.Sprintf("shared S1 identity %q backs operations %q, want %q", identity, used[identity], names))
 		}
 	}
 	for name, reason := range nonS1SupportedExemptions {
 		if reason == "" {
-			t.Errorf("non-S1 Supported exemption %q has no reason", name)
+			errors = append(errors, fmt.Sprintf("non-S1 Supported exemption %q has no reason", name))
 		}
 		if !seenOperations[name] {
-			t.Errorf("non-S1 Supported exemption %q is stale", name)
+			errors = append(errors, fmt.Sprintf("non-S1 Supported exemption %q is stale", name))
 		}
 	}
 	for identity := range all {
-		if used[identity] != "" {
+		if len(used[identity]) != 0 {
 			continue
 		}
 		if reason := s1IdentityExemptions[identity]; reason == "" {
-			t.Errorf("S1 identity %q has neither a Supported operation nor an exemption", identity)
+			errors = append(errors, fmt.Sprintf("S1 identity %q has neither a Supported operation nor an exemption", identity))
 		}
 	}
 	for identity, reason := range s1IdentityExemptions {
 		if reason == "" {
-			t.Errorf("S1 identity exemption %q has no reason", identity)
+			errors = append(errors, fmt.Sprintf("S1 identity exemption %q has no reason", identity))
 		}
 		if !all[identity] {
-			t.Errorf("S1 identity exemption %q is stale", identity)
+			errors = append(errors, fmt.Sprintf("S1 identity exemption %q is stale", identity))
 		}
-		if op := used[identity]; op != "" {
-			t.Errorf("S1 identity %q has both Supported operation %q and an exemption", identity, op)
+		if ops := used[identity]; len(ops) != 0 {
+			errors = append(errors, fmt.Sprintf("S1 identity %q has both Supported operations %q and an exemption", identity, ops))
 		}
 	}
+	return errors
+}
+
+func sameStrings(x, y []string) bool {
+	if len(x) != len(y) {
+		return false
+	}
+	seen := make(map[string]int, len(x))
+	for _, s := range x {
+		seen[s]++
+	}
+	for _, s := range y {
+		seen[s]--
+	}
+	for _, n := range seen {
+		if n != 0 {
+			return false
+		}
+	}
+	return true
+}
+
+var sharedS1IdentityOperations = map[string][]string{
+	"static SwiftUI.HorizontalAlignment.leading.getter": {
+		"VStackAligned", "VStackAlignedSpaced",
+	},
+	"SwiftUI.VStack.init<Content where Content: SwiftUI.View>(alignment: SwiftUI.HorizontalAlignment, spacing: CoreGraphics.CGFloat?, content: () -> Content)": {
+		"VStackAligned", "VStackAlignedSpaced",
+	},
+	"static SwiftUI.VerticalAlignment.top.getter": {
+		"HStackAligned", "HStackAlignedSpaced",
+	},
+	"SwiftUI.HStack.init<Content where Content: SwiftUI.View>(alignment: SwiftUI.VerticalAlignment, spacing: CoreGraphics.CGFloat?, content: () -> Content)": {
+		"HStackAligned", "HStackAlignedSpaced",
+	},
+}
+
+func TestS1SupportedSharingIsExact(t *testing.T) {
+	b, err := os.ReadFile("../internal/swiftuiprobe/testdata/v2/operations.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var baseline []supportedOperation
+	if err := json.Unmarshal(b, &baseline); err != nil {
+		t.Fatal(err)
+	}
+	if errors := s1SupportedConservationErrors(baseline); len(errors) != 0 {
+		t.Fatalf("null control: %v", errors)
+	}
+
+	identity := "static SwiftUI.HorizontalAlignment.leading.getter"
+	unrelated := append([]supportedOperation(nil), baseline...)
+	unrelated[0].S1Identities = append(unrelated[0].S1Identities, identity)
+	if errors := s1SupportedConservationErrors(unrelated); !containsError(errors, "declared sharing") {
+		t.Fatalf("arbitrary sharing errors = %v, want declared-sharing failure", errors)
+	}
+
+	absent := append([]supportedOperation(nil), baseline...)
+	absent[0].S1Identities = []string{"SwiftUI.Fabricated.identity"}
+	if errors := s1SupportedConservationErrors(absent); !containsError(errors, "names absent S1 identity") {
+		t.Fatalf("absent identity errors = %v, want absent-identity failure", errors)
+	}
+
+	unbacked := append([]supportedOperation(nil), baseline...)
+	unbacked[0].S1Identities = nil
+	if errors := s1SupportedConservationErrors(unbacked); !containsError(errors, "S1 identity \"SwiftUI.Text.init(verbatim: Swift.String)\" has neither a Supported operation nor an exemption") {
+		t.Fatalf("unbacked identity errors = %v, want unbacked-identity failure", errors)
+	}
+}
+
+func containsError(errors []string, text string) bool {
+	for _, err := range errors {
+		if strings.Contains(err, text) {
+			return true
+		}
+	}
+	return false
 }
 
 var nonS1SupportedExemptions = map[string]string{
