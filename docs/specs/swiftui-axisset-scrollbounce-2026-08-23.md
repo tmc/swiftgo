@@ -181,3 +181,43 @@ what cover what a lookup cannot.
 
 The composition tooth must be red for a reason a member getter cannot satisfy:
 asserting `3` specifically, since `1` or `2` alone would pass a weaker check.
+
+---
+
+## Rules, appended 2026-08-23 at 4700E2BD's direction (still pre-authoring)
+
+### RULE: indirectness follows RESILIENCE, not size
+
+`ScrollBounceBehavior` is size 1, stride 1, align 1 — and still returns
+`sret`. `Axis.Set` is also size 1 and returns a direct `i8`. The difference is
+that `Axis.Set` is `@frozen` and `ScrollBounceBehavior` is not.
+
+So "it is small, therefore it returns directly" is WRONG, and it is wrong in
+the worst available way: it is plausible, it is right often enough to feel
+reliable, and nothing fails when you believe it. A leaf authored on that
+inference would produce a plan that reads a pointer as a value, and the only
+thing standing between that and a silent wrong answer is a differential tooth.
+
+Check the declaration for `@frozen`. Do not infer the convention from the
+layout. Recorded as a rule because this is the exact shape of inference that
+yields a confident wrong answer with no failing test behind it.
+
+### RULE: a value tooth must assert the value, not its non-emptiness
+
+The owned-injection tooth asserts the composed `Axis.Set` equals **3**
+specifically. `!= 0` would be a decoration: `horizontal` alone is 1 and
+`vertical` alone is 2, so a leaf that never composes anything at all would
+still pass. Only 3 distinguishes real OR composition from picking a member.
+
+This generalises the item 1 finding. The four symbol-lookup teeth fail with
+"not found in loaded images" and can see neither a value nor a result
+convention, so whatever covers those has to be a different kind of assertion:
+a differential against compiled Swift, or a descriptor-resolved layout. A
+suite of lookup teeth can be complete and still prove nothing about values.
+
+### Record 11 confirmed: second instance
+
+`Axis` and `Axis.Set` are SwiftUICore-resident and mangle `7SwiftUI`, the same
+`@_originallyDefinedIn` situation as `GlassEffectTransition` in record 11.
+With two independent instances the pattern is CONFIRMED rather than a single
+case, and the mangling-module ruling (ruling 9) holds for both.

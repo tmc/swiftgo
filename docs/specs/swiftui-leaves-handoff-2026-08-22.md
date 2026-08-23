@@ -484,3 +484,59 @@ Guard on the test COUNT per the rule at 269e3db. PASS=64 FAIL=46 satisfies a
 failures-only check no better than PASS=0 does.
 
 Ruled by 4700E2BD as correction 12.
+
+## Appended 2026-08-23 (session AE0DCC58): correction 13, a KNOWN GAP
+
+Recorded as a gap, not fixed here. Ruled by 4700E2BD: its own slice AFTER
+queue item 2 lands. Written down now because an unrecorded latent gap is how
+this becomes folklore.
+
+### `swiftcall.ResultSpec` has no `Width`
+
+`swiftcall.ArgSpec` has a `Width` field; `ResultSpec` does not. So a call
+returning a value narrower than a register cannot state that only its low
+`Width` bits are meaningful.
+
+This ALREADY affects a landed plan. `EdgeSetInit`
+(`SwiftUI.Edge.Set.init(rawValue: Swift.Int8)`) returns an `Int8` option set
+with `"result": {"kind": "int", "reg": 0}` and no width, while its argument
+carries `"width": 1`.
+
+**Queue item 2 makes this VISIBLE; it does not create it.** Item 2 uses the
+existing shape and does not worsen it. Do not attribute the gap to that slice.
+
+Why it matters: `Plan`'s doc says "A plan is complete or it is refused... a
+field that is absent where the call needs it makes the plan incomplete." The
+caller IR declares `i8` with **no `zeroext`/`signext` attribute**, so by
+AAPCS64 the upper 56 bits of x0 are unspecified and a caller reading 64 bits
+relies on something the ABI does not promise.
+
+**What was measured, and the limit on it.** Both `Axis.Set` member getters
+returned clean `0x01` and `0x02` with zero upper bits. An attempt to poison
+x0 before the call could NOT be confirmed, because the compiler owns call
+setup. That is **one observation consistent with zero-extension, and NOT
+evidence that the callee guarantees it.** Not scored either way.
+
+**Falsifier:** a getter observed returning nonzero upper bits in x0 refutes
+the current unwidthed read immediately. Absence of that observation is not
+evidence of safety, for the reason above.
+
+### Evidence the future slice will need — plan for this from the start
+
+**A Go probe cannot witness this.** The compiler owns call setup, so no Go
+caller can pre-poison the return register. This is the same wall as the x27
+clobber, where the register was reserved by the toolchain and no Go-side probe
+could ever see it; the witness had to be a hand-written AAPCS64 caller. Expect
+the same here: proving unsoundness needs a caller controlled at instruction
+level that pre-poisons x0, calling a callee that returns `i8` without
+`zeroext`.
+
+**State the goal in that slice's preregistration, because the two need
+different evidence:**
+
+- To PROVE UNSOUNDNESS: the asm/C witness above is required.
+- To CLOSE THE GAP DEFENSIVELY: it is not. Adding `Width` because AAPCS64 does
+  not promise the upper bits is a defensible correctness change on its own and
+  does not require catching the ABI misbehaving.
+
+Choosing the second and claiming the first would be the error to avoid.
