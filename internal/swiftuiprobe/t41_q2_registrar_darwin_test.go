@@ -241,7 +241,13 @@ func TestQ2RegistrarRouteControl(t *testing.T) {
 					*(*uintptr)(unsafe.Pointer(obj.R1 + uintptr(i*8))) = payload[i]
 				}
 			}
-			if variant != "clone" {
+			// Word 3 rewrite belongs ONLY to assembled/poison (their declared
+			// modification). Round-3 lesson: an earlier refactor gated this on
+			// "not clone", silently contaminating every localization variant
+			// with a second modification — z4 then trapped in Swift teardown,
+			// and a contaminated table is worse than no table.
+			switch variant {
+			case "assembled", "poison":
 				// Assembled (and its poisoned twin) rebuilds the offset field
 				// from MEASURED values instead of copying it. M1a shows the
 				// field at word 3 low 16 bits holding valueOffset*2
@@ -254,7 +260,7 @@ func TestQ2RegistrarRouteControl(t *testing.T) {
 				*(*uint64)(unsafe.Pointer(obj.R1 + 24)) = (w3 &^ 0xffff) | enc
 				t.Logf("M2 assembled at %#x: word3 %#x -> %#x (encoded offset %d)",
 					obj.R1, w3, w3&^0xffff|enc, enc)
-			} else {
+			case "clone":
 				t.Logf("M1b clone at %#x words: %v", obj.R1, t41Words(obj.R1, 8))
 			}
 			kpArg = obj.R1
