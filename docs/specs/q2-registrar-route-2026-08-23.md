@@ -1,0 +1,127 @@
+# Q2 half 2 — public registrar route without compiler-emitted artifacts (2026-08-23)
+
+Plan continuation assigned by coordinator 2C996480 after
+`docs/specs/q2-observable-state-2026-08-23.md` held Q2 at PARTIAL because the
+stop condition's second conjunct ("and no public `Binding`/registrar route
+works", `docs/specs/generic-interop-roadmap-2026-08-14.md:266`) was unmeasured.
+
+Worktree `/Users/tmc/tmp/swiftgo-fleet6-pathc`. Next free probe number: t41.
+No new Swift fixture is planned: the experiment reuses the existing compiled
+sibling-bridge exports (`SUIObservation*`, read at
+`bridge_oracle.swift:130-215`) whose three compiler-emitted artifacts are the
+thing under test.
+
+## What is established coming in
+
+[READ: `docs/specs/swiftui-t31-observation-registrar-2026-08-09.md`] With ALL
+THREE compiler artifacts present — (1) compiled `@Observable` class metadata,
+(2) compiled `KeyPath<Model, Int>` literal, (3) compiler-registered Observable
+conformance witness — Go can allocate the instance, init its embedded
+`ObservationRegistrar`, and drive exported
+`willSet(_:keyPath:)`/`didSet(_:keyPath:)` so a persistent hosted render
+invalidates without root replacement.
+
+[READ: `docs/specs/swiftui-t33-synthetic-view-2026-08-09.md`, WITHDRAWN verdict
+section] Runtime-built protocol conformance records in anonymous memory ARE
+discovered by the Swift runtime when placed within int32 relative range of
+their targets (`t33NearAlloc`). Nothing needs to be registered inside a Mach-O
+image.
+
+So the open question decomposes into: which of the three artifacts are
+LOAD-BEARING in the registrar path, and which can be emitted at runtime?
+
+## Carry-in constraints addressed up front
+
+**Odd-size `Binding<Bool>` (this session's ABI finding, size=17/stride=24):
+this route SIDESTEPS it.** No `Binding<Value>` generic instantiation is
+constructed anywhere in the registrar path; the observed value is an Int64 at
+a measured offset in a 32-byte object. The odd-size hazard applies to S3's
+Binding half, not to this experiment.
+
+**Content-blindness:** every positive result below is witnessed by two
+built-in controls that do not depend on any untagged gate: a WRONG-keypath
+notification (offset poisoned by +8) must NOT update the render, and a
+suppressed notification must NOT update it. Each tooth is demonstrated red
+once as a child run, left green in the tree.
+
+## Preregistration (written BEFORE any tagged run of this slice)
+
+### M0 — is the Observable witness load-bearing? [cheapest decisive]
+
+T31's direct harness, everything identical, but the witness argument passed as
+0.
+
+- **Prediction:** the calls succeed and the render still updates. Reason: the
+  witness discharges the `ObservableRzr` generic constraint at compile time;
+  the registrar methods operate on the instance's own embedded registrar and
+  have no reason to dispatch through the witness at runtime.
+- **Falsifier:** crash, trap, or no-update-with-working-control ⇒ the witness
+  IS dispatched through, and fabricating one (stage C, t33 machinery) becomes
+  mandatory for the route. That outcome would itself be a decisive named
+  boundary: the route requires an artifact even Go's proven conformance
+  synthesis must then supply.
+
+### M1 — keypath content-sufficiency
+
+M1a [fact-gathering]: log the live compiled keypath object returned by
+`SUIObservationValueKeyPath` word-by-word (its class-metadata word, header
+word, component words), together with the measured value-field offset
+(`valueAddress − modelBase`) and the registrar offset/stride. These logs are
+the ABI record this whole route rests on.
+
+M1b: allocate `t33NearAlloc` memory adjacent to the bridge image, copy the
+keypath object's measured extent verbatim, retain nothing (the original stays
+retained by the bridge), and run the FULL T31 direct flow notifying with the
+CLONE instead of the original.
+
+- **Prediction:** the render updates. Reason: a stored-property keypath object
+  for a class root carries its semantics in the component words (discriminator
+  + field offset); observation entries match on keypath CONTENT, not on the
+  address of the literal.
+- **Falsifier:** control renders fine, original-keypath notification updates,
+  clone-keypath notification does not ⇒ keypath identity is pointer-based ⇒
+  the route requires emitting the keypath INTO the tracking side, which a
+  compiled leaf makes impossible ⇒ named refusal: without compiling the
+  observing view, the keypath cannot be decoupled from the compiler, and the
+  §9 route dies at this exact link. That refusal would be recorded with the
+  M1a word dump as the mechanism evidence.
+
+M2 — hand-assembled keypath: construct the object word-by-word in near memory
+from M1a's measured values (class-metadata word copied from the original;
+header word reconstructed; component discriminator + field offset written from
+the measured offset, NOT copied). Notify with it.
+
+- **Prediction:** updates the render if and only if M1b did (same content,
+  assembled rather than copied). Assembling from measured parts instead of
+  copying bytes is what separates "we understand the layout" from "we cloned
+  it".
+- **Falsifier:** M1b updates but M2 does not ⇒ our layout understanding is
+  incomplete; the differing words between clone and assembly localize the gap.
+  Recorded as PARTIAL with the diff named.
+
+M3 — teeth (each demonstrated red once, left green):
+
+- Wrong-keypath: notify with a hand-built keypath whose field offset is
+  poisoned by +8. Must NOT update. Proves the edge is keypath-content real,
+  not repaint coincidence.
+- Suppression: skip willSet/didSet, write the field (T31 pattern). Must NOT
+  update.
+
+### Stage C / D — declared boundaries, entered only if reached
+
+- **C (Observable conformance fabrication)**: mandatory only if M0 falsifies.
+  t33-style descriptor + witness table for `$s11Observation10ObservableMp`.
+- **D (class metadata synthesis)**: replacing the compiled Model metadata with
+  a runtime-synthesized class descriptor. Declared OUT OF SCOPE this session:
+  it is the heaviest artifact and the one T31 explicitly bracketed. If M0-M2
+  answer, D becomes the next experiment with this record as its starting
+  point.
+
+Either way the verdict against the stop condition will name exactly which
+artifacts the registrar route can and cannot shed.
+
+### Machine discipline
+
+All runs open windows (hosted tree) and are tagged `swiftuioracle`; ONE batched
+run will be requested from the coordinator after the code compiles and before
+any execution, per fleet rules. PASS counts asserted by name, not exit status.
