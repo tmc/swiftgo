@@ -1,0 +1,47 @@
+BASELINE
+  commit 681c507
+  start 1787447474 2026-08-22T18:11:14-0700
+  S1 calls 30
+  S1 lookups 17
+  Supported operations 31
+
+AFTER
+  end 1787447574 2026-08-22T18:12:54-0700
+  elapsed 100 seconds
+  S1 calls 32; gained 2; lost 0; changed 0
+    static SwiftUI.PointerStyle.link.getter
+    SwiftUI.View.pointerStyle(SwiftUI.PointerStyle?)
+  S1 lookups 18; gained 1; lost 0; changed 0
+    SwiftUI.PointerStyle
+  Supported operations 32; gained 1
+    View.PointerStyleLink
+
+FOCUSED ORACLE AND TEETH
+  command:
+    go test -count=1 -timeout 90m -tags swiftuioracle ./swiftui -run '^TestPointerStyle' -v
+  result:
+    PASS TestPointerStyleOracle
+    PASS TestPointerStyleMutation/pointer_getter
+    PASS TestPointerStyleMutation/pointer_consumer
+
+CONSERVATION MUTATION
+  mutation: remove View.PointerStyleLink from operations.json and regenerate
+  command:
+    go test -count=1 -timeout 90m ./swiftui -run '^TestGeneratedSupported$'
+  result:
+    FAIL SwiftUI.PointerStyle has neither a Supported operation nor an exemption
+    FAIL SwiftUI.View.pointerStyle(SwiftUI.PointerStyle?) has neither a Supported operation nor an exemption
+    FAIL static SwiftUI.PointerStyle.link.getter has neither a Supported operation nor an exemption
+  restore: re-add the operation and regenerate
+  restored result: PASS
+
+REUSE ATTRIBUTION
+  swiftruntime Optional implementation changed: no
+  staticIndirectValue changed: no
+  View.modify changed: no
+  generator changed: no
+  conservation mechanism changed: no
+  new call-shape mechanism: none
+
+TAGGED SUITE
+  NOT RUN: AE0DCC58 owns internal/swiftuiprobe.
