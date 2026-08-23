@@ -180,6 +180,40 @@ func t9Pair(t testT, rt *swiftruntime.Runtime, anyType, tupleType swiftruntime.T
 	return any
 }
 
+// TestT9TupleFoldRightSpine runs the fold's other associativity arm.
+//
+// t9Balanced and t9RightSpine build different trees for n > 2 -- balanced
+// splits at the midpoint, the spine pairs each child with the fold of the
+// rest -- and both must erase to the same view list. SWIFTUI_T9_RIGHT_SPINE
+// selected that arm and nothing set it, so the property was asserted nowhere
+// and the arm had no caller: a knob that no longer mutated would have been
+// indistinguishable from one that worked.
+func TestT9TupleFoldRightSpine(t *testing.T) {
+	out, err := runChild(t, "TestT9TupleFold/n=5/right-spine",
+		[]string{"SWIFTUI_T9_RIGHT_SPINE=1"}, "-test.run=^TestT9TupleFold$/n=5$")
+	if err != nil {
+		t.Fatalf("right-spine fold does not match the bridge: %s", out)
+	}
+}
+
+// TestT9TupleFoldRightSpineMutation shows the arm above can fail.
+//
+// Passing proves the two arms agree; it does not prove the spine was rendered
+// and compared at all, and a short-circuited arm would agree just as well.
+// Composing it with the drop-last mutation separates those: the spine path
+// must still catch a missing child.
+func TestT9TupleFoldRightSpineMutation(t *testing.T) {
+	out, err := runChild(t, "TestT9TupleFold/n=5/right-spine-dropped",
+		[]string{"SWIFTUI_T9_RIGHT_SPINE=1", "SWIFTUI_T9_DROP_LAST=1"},
+		"-test.run=^TestT9TupleFold$/n=5$")
+	if err == nil {
+		t.Fatalf("right-spine fold missed a dropped child: %s", out)
+	}
+	if !bytes.Contains(out, []byte("direct and bridge folded VStack differ")) {
+		t.Fatalf("right-spine dropped child failed for wrong reason: %s", out)
+	}
+}
+
 func TestT9TupleFoldMutation(t *testing.T) {
 	out, err := runChild(t, "TestT9TupleFold/n=5", []string{"SWIFTUI_T9_DROP_LAST=1"},
 		"-test.run=^TestT9TupleFold$/n=5$")
