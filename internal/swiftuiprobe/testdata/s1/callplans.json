@@ -15,6 +15,7 @@
     {"name": "TypeToolbarRole", "identity": "SwiftUI.ToolbarRole", "kind": "type", "value": "7SwiftUI11ToolbarRoleV"},
     {"name": "TypeSymbolRenderingMode", "identity": "SwiftUI.SymbolRenderingMode", "kind": "type", "value": "7SwiftUI19SymbolRenderingModeV"},
     {"name": "TypeFontWeight", "identity": "SwiftUI.Font.Weight", "kind": "type", "value": "7SwiftUI4FontV6WeightV"},
+    {"name": "TypePointerStyle", "identity": "SwiftUI.PointerStyle", "kind": "type", "value": "7SwiftUI12PointerStyleV"},
     {"name": "ProtocolView", "identity": "SwiftUI.View", "kind": "protocol", "value": "$s7SwiftUI4ViewMp"},
     {"name": "ProtocolShapeStyle", "identity": "SwiftUI.ShapeStyle", "kind": "protocol", "value": "$s7SwiftUI10ShapeStyleMp"}
   ],
@@ -154,6 +155,15 @@
       "result": {"kind": "float", "reg": 0}
     },
     {
+      "name": "PointerStyleLink",
+      "identity": "static SwiftUI.PointerStyle.link.getter",
+      "minimum_macos": "15.0",
+      "symbol": "$s7SwiftUI12PointerStyleV4linkACvgZ",
+      "self": "none",
+      "indirect_result": true,
+      "result": {"kind": "none"}
+    },
+    {
       "name": "EdgeSetInit",
       "identity": "SwiftUI.Edge.Set.init(rawValue: Swift.Int8)",
       "minimum_macos": "10.15",
@@ -217,6 +227,18 @@
       "indirect_result": true,
       "args": [{"kind": "int", "reg": 0}, {"kind": "int", "width": 1, "align": 1, "reg": 1}],
       "hidden": [{"name": "receiver-metadata", "reg": 2}, {"name": "receiver-witness", "reg": 3}],
+      "result": {"kind": "none"}
+    },
+    {
+      "name": "ModifierPointerStyle",
+      "identity": "SwiftUI.View.pointerStyle(SwiftUI.PointerStyle?)",
+      "minimum_macos": "15.0",
+      "symbol": "$s7SwiftUI4ViewPAAE12pointerStyleyQrAA07PointerE0VSgF",
+      "descriptor": "$s7SwiftUI4ViewPAAE12pointerStyleyQrAA07PointerE0VSgFQOMQ",
+      "self": "pointer",
+      "indirect_result": true,
+      "args": [{"kind": "int", "reg": 0}],
+      "hidden": [{"name": "receiver-metadata", "reg": 1}, {"name": "receiver-witness", "reg": 2}],
       "result": {"kind": "none"}
     },
     {

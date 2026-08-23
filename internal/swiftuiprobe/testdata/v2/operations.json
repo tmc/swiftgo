@@ -75,6 +75,14 @@
     "mutation": "TestFontWeightMutation"
   },
   {
+    "name": "View.PointerStyleLink",
+    "go": "View.PointerStyleLink()",
+    "s1_identities": ["static SwiftUI.PointerStyle.link.getter", "SwiftUI.View.pointerStyle(SwiftUI.PointerStyle?)", "SwiftUI.PointerStyle"],
+    "evidence": "Optional capability reuse over an indirect PointerStyle payload and AnyView.pointerStyle consumer caller ABI",
+    "oracle": "TestPointerStyleOracle",
+    "mutation": "TestPointerStyleMutation"
+  },
+  {
     "name": "View.Offset",
     "go": "View.Offset(x, y float64)",
     "s1_identities": ["SwiftUI.View.offset(x: CoreGraphics.CGFloat, y: CoreGraphics.CGFloat)"],

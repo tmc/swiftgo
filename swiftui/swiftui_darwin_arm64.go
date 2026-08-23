@@ -481,6 +481,24 @@ func (v *View) SymbolRenderingModeMonochrome() (*View, error) {
 	return v.modify("symbolRenderingMode", s1ModifierSymbolRenderingMode, nil, swiftcall.Int(uintptr(optional.Pointer())))
 }
 
+// PointerStyleLink consumes v and applies the link pointer style.
+func (v *View) PointerStyleLink() (*View, error) {
+	if v == nil || v.app == nil || v.value == nil {
+		return nil, errors.New("swiftui: invalid view")
+	}
+	payload, err := v.app.staticIndirectValue("PointerStyle", s1TypePointerStyle, s1PointerStyleLink)
+	if err != nil {
+		return nil, err
+	}
+	defer payload.Destroy()
+	optional, err := v.app.rt.NewOptionalSome(payload)
+	if err != nil {
+		return nil, err
+	}
+	defer optional.Destroy()
+	return v.modify("pointerStyle", s1ModifierPointerStyle, nil, swiftcall.Int(uintptr(optional.Pointer())))
+}
+
 // FontWeightBold consumes v and applies the bold font weight.
 func (v *View) FontWeightBold() (*View, error) {
 	if v == nil || v.app == nil || v.value == nil {

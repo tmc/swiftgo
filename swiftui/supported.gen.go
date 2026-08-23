@@ -39,6 +39,7 @@ var Supported = []Operation{
 	{"View.Offset", "View.Offset(x, y float64)", "E4 semantic differential; T19 macOS 10.15 source availability", "TestOffsetOracle", "TestOffsetMutation"},
 	{"View.Opacity", "View.Opacity(float64)", "E4 semantic differential; T19 macOS 10.15 source availability", "TestOpacityOracle", "TestOpacityMutation"},
 	{"View.Padding", "View.Padding(float64)", "E4 semantic differential; T19 macOS 10.15 source availability", "TestPaddingOracle", "TestPaddingMutation"},
+	{"View.PointerStyleLink", "View.PointerStyleLink()", "Optional capability reuse over an indirect PointerStyle payload and AnyView.pointerStyle consumer caller ABI", "TestPointerStyleOracle", "TestPointerStyleMutation"},
 	{"View.Rotate", "View.Rotate(float64)", "E4 semantic differential; T19 macOS 10.15 source availability", "TestRotateOracle", "TestRotateMutation"},
 	{"View.Scale", "View.Scale(float64)", "E4 semantic differential; T19 macOS 10.15 source availability", "TestScaleOracle", "TestScaleMutation"},
 	{"View.Shadow", "View.Shadow(radius, x, y float64)", "E4 semantic differential; T19 macOS 10.15 source availability", "TestShadowOracle", "TestShadowMutation"},
