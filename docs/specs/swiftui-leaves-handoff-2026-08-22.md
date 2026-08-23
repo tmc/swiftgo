@@ -418,3 +418,21 @@ Useful consequence, which cleanly separates two questions that looked like one:
 `indirect_result` is an existing modelled field, so neither queue-item-1 leaf
 needs a schema change for its CONVENTION. The image question above was the only
 possible schema gap, and it is now closed as "no field needed".
+
+### 11a. The .tbd target list does not say what it appears to say
+
+`SwiftUI.tbd` declares only two targets, `x86_64-macos` and `arm64e-macos`.
+There is no `arm64-macos` anywhere in the file, while our `GOARCH` is `arm64`.
+
+Anyone checking "is our target covered by that re-export" will grep for
+`arm64-macos`, find nothing, and conclude the re-export does not apply to us.
+It does. System framework stubs express the system slice as `arm64e`; the
+absence of a bare `arm64` entry is how these files are written, not a gap in
+coverage.
+
+The runtime measurement in record 11 is the answer that settles it, and it was
+taken on this `arm64` host: `dlsym` resolved the SwiftUICore-resident symbol
+through the SwiftUI handle. A `.tbd` is a link-time stub and its target list
+describes the stub; it is not the authority on what dyld resolves at runtime.
+Where the two appear to disagree, the runtime probe wins and the `.tbd` was
+being misread.
