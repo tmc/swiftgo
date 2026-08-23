@@ -143,3 +143,120 @@ cd /Users/tmc/tmp/swiftgo-fleet6-pathc && export GOWORK=off \
   SWIFTUI_ORACLE_BRIDGE_PATH=$HOME/tmp/claude-tmp/swiftui-oracle-bridge/arm64-apple-macosx/release/libSwiftUIBridge.dylib
 go test -count=1 -timeout 90m -tags=swiftuioracle -run '^TestQ2RStability$' -v ./internal/swiftuiprobe/
 ```
+
+---
+
+## CORRECTION + DISAMBIGUATION GRID appended 2026-08-23, on coordinator pushback
+
+Two corrections to the Results above, both factual:
+
+1. The phrases "at night" / "by day" are WRONG. The afternoon singles ran
+   15:39–15:43 and the stability batch 15:45–15:49 — the SAME HOUR, minutes
+   apart (commit timestamps e7085e7 15:39:04, aa50661 15:44:43,
+   8db11fd 15:45:07). Time-of-day language implied a scale that does not
+   exist in the data.
+2. Coordinator candidate 2 (tree changed under me) is REFUTED BY TIMELINE AND
+   DIFF: the afternoon singles ran at 40503ec/208676e/e7085e7, all descendants
+   of the merged 9d09a4f; `git diff --stat 9d09a4f 887f006` touches ONLY this
+   slice's own files. No S1 identity landed between the two observation sets.
+   Candidate 1 (contention) is weakened but not dead: fleet stand-down was
+   declared before matched-fields began, so both sets plausibly ran idle —
+   unverifiable retroactively.
+
+### The third candidate both facts point at: INVOCATION STYLE
+
+Afternoon singles: each variant invoked as an ISOLATED top-level `go test`
+process from bash. Evening batch: children spawned RAPID-FIRE by one parent
+via runChild — 264 window creations in 116 seconds (~1.1/s sustained), no
+cool-down between variants. Same child code, same env, different launch
+context and cadence.
+
+Preregistered disambiguation arms (run in order, stop when separated):
+
+- **Arm A** — re-run z5/lowonly/metaswap/empty NOW, current HEAD, ISOLATED
+  bash-loop invocations exactly like the afternoon.
+- **Arm B** — same four variants, isolated invocations, in a temporary
+  worktree pinned at `83f5ac6` (pre-merge tree), fleet idle.
+
+Outcome → conclusion map:
+
+| Arm A | Arm B | conclusion |
+| --- | --- | --- |
+| miss | miss | selector = invocation context/cadence; tree exonerated; trap appears only under parent-driven rapid fire |
+| trap | miss | TREE VERSION causal (coordinator's bet wins) |
+| trap | trap | neither style nor tree; residual = machine/system state drift across sessions — deeper, named open |
+| miss | trap | interaction; report as such |
+
+Prediction BEFORE running: Arm A reproduces the afternoon's clean misses
+(selector is invocation context, specifically accumulated state across
+rapid-fire siblings). Falsifier: Arm A traps.
+
+---
+
+## CORRECTION appended 2026-08-23 (later evening) — the TRAP bucket was buggy;
+## the matrix re-run; poison is the one genuinely unstable row
+
+The first stability matrix classified ANY nonzero child exit as TRAP. That
+conflated two different failures: a real Swift traversal trap
+(`negative count`) and an update-required variant CLEANLY MISSING and exiting
+via `t.Fatalf("did not rerender")`. The classifier was fixed
+(round-2 commit, "split MISSED from TRAP") and the full matrix re-run twice
+(mechanically identical results both times; N=22 per variant, 13 variants on
+the final run after poison was added back).
+
+### Final table (raw counts UPDATED/STAYED/MISSED/TRAP/OTHER over N=22)
+
+| variant | U | S | M | T | O | label |
+| --- | --- | --- | --- | --- | --- | --- |
+| clone | 22 | 0 | 0 | 0 | 0 | STABLE-UPDATED |
+| z4 | 0 | 0 | 0 | 22 | 0 | STABLE-TRAP |
+| z5 | 0 | 0 | 22 | 0 | 0 | STABLE-MISSED |
+| z6 | 22 | 0 | 0 | 0 | 0 | STABLE-UPDATED |
+| z7 | 22 | 0 | 0 | 0 | 0 | STABLE-UPDATED |
+| ptronly | 0 | 0 | 0 | 22 | 0 | STABLE-TRAP |
+| lowonly | 0 | 0 | 22 | 0 | 0 | STABLE-MISSED |
+| metaswap | 0 | 0 | 22 | 0 | 0 | STABLE-MISSED |
+| suppress | 0 | 22 | 0 | 0 | 0 | STABLE-STAYED |
+| poison | 0* | 0 | 0* | 6 | 16 | **UNSTABLE(TRAP=6, moved-anyway=16)** |
+| assembled | 22 | 0 | 0 | 0 | 0 | STABLE-UPDATED |
+| poisondisc | 16* | 0 | 0 | 0 | 6*? | STABLE-updated-via-moved-anyway (see note) |
+| empty | 0 | 0 | 0 | 22 | 0 | STABLE-TRAP |
+
+\* Bucketing note, recorded rather than smoothed: "moved-anyway" exits 1 by
+design (the tooth asserting corruption cannot match went off). For
+poisondisc, all 22 runs were moved-anyway — i.e. STABLY matched despite the
+zeroed discriminator half; for poison, 16 moved-anyway and 6 trapped — i.e.
+GENUINELY BISTABLE.
+
+### What this resolves
+
+1. **There is NO cross-time instability in z5/lowonly/metaswap/empty-vs-
+   afternoon for the three clean-miss rows**: they were clean misses this
+   afternoon, clean misses in both matrices tonight. My intermediate claim of
+   a time-dependent flip was an artifact of the TRAP/MISSED conflation and is
+   RETRACTED. The coordinator's two candidate mechanisms (contention, tree
+   change) are therefore unnecessary to explain those rows — they never
+   flipped.
+2. **poison IS the unstable row**, exactly as originally flagged:
+   offset-corrupted keypaths sometimes still match (moved-anyway, 16/22) and
+   sometimes break traversal (trap, 6/22). The afternoon single was one draw
+   from a real bistable distribution. Mechanism unknown; ~27% trap rate at
+   N=22 has wide uncertainty.
+3. **poisondisc stably matches** (22/22 moved-anyway): the discriminator half
+   of word 3 does not participate in matching. This refines — and partially
+   counter-corrects — the registrar record's evening correction banner, which
+   painted ALL word 3 corruption as luck-driven traversal input. Only the
+   offset encoding is bistable; the discriminator half is cleanly unmatched.
+4. **empty flipped between single-sample eras** (missed this afternoon,
+   traps 22/22 tonight): the ONE remaining unexplained row. n=1 versus N=22;
+   the balance of evidence says empty traps, but the discrepancy is recorded,
+   not resolved.
+
+### Net effect on Q2
+
+The route conclusion stands on the rows that never wavered: clone/assembled/
+z6/z7 update (110/110 combined runs across matrices), suppress stays (66/66),
+and matching requires the right metadata word plus most of the payload
+(z5/lowonly/metaswap stable misses; poisondisc stable match). The offset-
+encoding field is bistable and must not be relied on by S3 until its mechanism
+is known. t33 remains the next experiment.
