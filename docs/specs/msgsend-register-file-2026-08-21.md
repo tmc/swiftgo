@@ -217,3 +217,75 @@ No existing `docs/specs` record was modified.
 go test -count=1 -timeout 90m -tags=swiftuioracle -run '^TestT39' -v ./internal/swiftuiprobe/
 go test -count=1 -timeout 90m -tags=swiftuioracle ./internal/swiftuiprobe/
 ```
+
+---
+
+## Correction appended 2026-08-23 (session AE0DCC58)
+
+`SWIFTUI_RUNLOOP_NOOP` is removed. This document records it as added "to
+attribute this rather than argue about it", but nothing ever set it, so it was
+a knob with no caller for the same reason `SWIFTUI_RENDER_INTEGER_ABI` and
+`SWIFTUI_T9_RIGHT_SPINE` were.
+
+Unlike those two it was deleted rather than wired up, and the measurement is
+why. Whole tagged suite with the pump forced dead, 2026-08-23:
+
+    PASS=136  SKIP=19  FAIL=3   (2 clean runs, identical)
+
+    TestT13HostAsContentViewMutation  host-as-content-view mutation unexpectedly passed
+    TestT13PressPointMutation         press-point mutation unexpectedly passed
+    TestT16CGEventPostReaches         posted mouse move did not reach the WindowServer
+
+### The first measurement was contaminated; this is the re-measured set
+
+The first blind run overlapped a concurrent tagged run by another session,
+which was later terminated. It produced the SAME three tests, but it could not
+be relied on: a loaded host is a second candidate cause for a mutation going
+undetected, and the T13 pair is what decides the branch.
+
+Contamination was established from `~/tmp/swiftgo/probe-child-durations.jsonl`,
+which every tagged run on this host appends to, so a foreign run is visible in
+it. The blind window held 8 NON-NESTED overlapping child intervals -- adjacent
+children overlapping by tenths of a second, impossible in one sequential suite
+-- against ZERO in two known-clean runs in the same log. The three failures ran
+about 10s after the last detected overlap, but a detector that only fires when
+two children coincide cannot prove the foreign process had exited, so the
+verdict recorded at the time was OVERLAPPED-AND-UNKNOWN rather than clean.
+
+Re-measured in a detached worktree with the host serialised: identical result,
+twice, with zero non-nested overlaps in both windows. Both sets are recorded
+here rather than the second replacing the first.
+
+    contaminated  3 failures, same three tests, attribution suspect
+    re-measured   3 failures, same three tests, 2/2, windows verified clean
+
+Two measurement artifacts were rejected along the way, both of which looked
+like results: `GOWORK=off` is required in a detached worktree (without it 0
+tests ran and reported FAIL=0), and the oracle bridge path is derived from the
+source file's location, so a worktree at a different depth fails to build it
+and reports 58 failures that are all bridge errors. A blind measurement needs a
+guard on the test COUNT, not just the failure count.
+
+Three results change and none of the two that decide it names the pump. The two T13 reports are actively
+misleading rather than merely unhelpful: a dead pump makes those mutations
+undetectable, so each accuses its own mutation of having stopped biting when
+the harness is what moved. Wiring a test to that fallout would have asserted
+misattribution.
+
+One entry, TestT16CGEventPostReaches, was expected to stay UNRESOLVED: it has
+a known intermittency against the physical cursor, so a single blind run could
+not separate "the dead pump broke this" from "the cursor moved". The
+re-measurement resolved it as a genuine consumer -- it failed 2/2 blind and
+passes in every normal run. It is the one entry whose message is pump-shaped.
+It is still a poor thing to build a test on alone, because doing so would
+import that intermittency into the blindness check.
+
+The prediction that the fallout would be diffuse -- "it changes timing
+everywhere probeRunLoop is called" -- was WRONG. Eight call sites in four
+files, three affected tests. Recorded because it was the stated risk that
+justified measuring before building, and measuring is what refuted it.
+
+Deletion costs no coverage. Those same three tests are what a genuine
+regression of this pump would redden, so the protection was always the suite's
+existing mutation and witness teeth; the knob duplicated that signal and
+mislabelled it. The reasoning now lives in the comment on `probeRunLoop`.

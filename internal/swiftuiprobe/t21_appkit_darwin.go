@@ -5,7 +5,6 @@ package swiftuiprobe
 import (
 	"fmt"
 	"math"
-	"os"
 	"unsafe"
 
 	"github.com/ebitengine/purego"
@@ -155,14 +154,32 @@ func t21PressAt(window uintptr, x, y float64) int {
 // was +0.000s from now, so runUntilDate: returned immediately and every "pump
 // the run loop" in this package was a no-op.
 // [Measured: TestT39DoubleArgument]
-// SWIFTUI_RUNLOOP_NOOP=1 restores the pre-repair behaviour, in which the pump
-// returned immediately. It exists so that a test whose result changes after
-// this repair can be attributed rather than argued about: making a no-op pump
-// real changes timing everywhere it is called.
+//
+// SWIFTUI_RUNLOOP_NOOP=1 used to restore the pre-repair no-op pump, to
+// attribute a result that changed across that repair. Nothing ever set it, and
+// measuring it on 2026-08-23 chose deletion over wiring it up. Of 139 tests,
+// exactly three change result when the pump goes dead (2 clean runs, both
+// identical):
+//
+//	TestT13HostAsContentViewMutation  host-as-content-view mutation unexpectedly passed
+//	TestT13PressPointMutation         press-point mutation unexpectedly passed
+//	TestT16CGEventPostReaches         posted mouse move did not reach the WindowServer
+//
+// The two T13 messages decide it, and they are worse than unhelpful: they are
+// actively misleading. A dead pump makes those mutations undetectable, so each
+// report accuses its own mutation of having stopped biting when the harness is
+// what moved. Wiring a test to that fallout would assert a misattribution as
+// though it were detection.
+//
+// T16 is the honest entry -- "did not reach the WindowServer" is pump-shaped --
+// but it is a poor thing to build on by itself, because that witness has a
+// known intermittency against the physical cursor (see t16PostReachesAttempts).
+//
+// Deleting costs no coverage either way. These same three tests are what a real
+// regression of this pump would redden, so the protection is the suite's
+// existing mutation and witness teeth; the knob only duplicated that signal and
+// mislabelled two thirds of it.
 func probeRunLoop(seconds float64) {
-	if os.Getenv("SWIFTUI_RUNLOOP_NOOP") == "1" {
-		return
-	}
 	loop := probeMsgSend(probeGetClass("NSRunLoop"), probeSel("mainRunLoop"))
 	date := probeMsgSendABI(probeGetClass("NSDate"), probeSel("dateWithTimeIntervalSinceNow:"),
 		nil, []float64{seconds})
