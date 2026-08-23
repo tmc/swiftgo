@@ -278,3 +278,20 @@ them:
 With (2) folded into M1a, M2's evidentiary weight is: layout understood well
 enough to assemble from measured parts on this runtime, cross-checked against
 one other compiled keypath's shape. Nothing more.
+
+---
+
+## CORRECTION appended 2026-08-23 (evening) — M3's "not what matching reads" is
+## DOWNGRADED
+
+The Results section above interprets poison/poisondisc moving-anyway as "the
+bits I rebuilt are not what matching reads". Follow-up measurement
+(`docs/specs/keypath-matched-fields-2026-08-23.md`) shows the same corruption
+TRAPS inside Swift traversal (`UnsafeRawBufferPointer with negative count`)
+on repeat runs — survival is nondeterministic, those bits are traversal
+inputs, and the one clean survive was luck. Corrected boundary: every variant
+whose payload differs from the original in matched regions either misses
+cleanly (wrong metadata word, missing word-5 pointer) or traps (broken
+traversal structure); NO observed state combines differing content with a
+successful notification. The route conclusion (two of three artifacts shed;
+runtime emission works when real references are carried) is unchanged.
