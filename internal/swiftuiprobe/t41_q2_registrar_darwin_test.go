@@ -362,7 +362,7 @@ func TestQ2ROracle(t *testing.T) {
 // table in the record, not enforced here: a refuted prediction must reach the
 // record, not abort the run.
 func TestQ2RLocalization(t *testing.T) {
-	order := []string{"clone", "z4", "z5", "z6", "z7", "ptronly", "lowonly", "metaswap", "suppress"}
+	order := []string{"clone", "z4", "z5", "z6", "z7", "ptronly", "lowonly", "metaswap", "suppress", "poison"}
 	results := map[string]string{}
 	for _, v := range order {
 		out, err := runChild(t, "TestQ2RegistrarRouteControl",
@@ -404,7 +404,7 @@ func TestQ2RStability(t *testing.T) {
 	const n = 22
 	variants := []string{
 		"clone", "z4", "z5", "z6", "z7", "ptronly", "lowonly",
-		"metaswap", "suppress", "assembled", "poisondisc", "empty",
+		"metaswap", "suppress", "poison", "assembled", "poisondisc", "empty",
 	}
 	counts := map[string]map[string]int{}
 	for _, v := range variants {
