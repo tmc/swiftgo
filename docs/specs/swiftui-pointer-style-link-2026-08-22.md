@@ -98,3 +98,24 @@ go test -count=1 -timeout 90m ./swiftui \
 Both passed. The full tagged SwiftUI suite was **NOT RUN** while AE0DCC58 held
 `internal/swiftuiprobe`.
 
+## Dated clarification, 2026-08-22
+
+The 100-second PointerStyle interval and the 476-second ToolbarRole interval
+differ by about 4.8x, but they are an across-capability comparison:
+ToolbarRole needed no reusable value capability, while PointerStyle reused the
+Optional capability. PointerStyle deliberately has the same indirect Optional
+call shape as SymbolRenderingMode. The supported conclusion is therefore that
+a same-shape family was about 5x cheaper after its capability existed. The
+clean within-capability SymbolRenderingMode comparison was lost to interleaved
+work, and cross-shape reuse through Font.Weight's `i64` payload plus `i8` tag
+remains **UNMEASURED**. This record does not claim that families in general are
+5x cheaper.
+
+SDK member-spelling absence is not a valid phantom-row test for this wrapper
+census. Wrapper names are the product vocabulary; the sibling bridge is the
+mapping to the SDK. The bridge compiling during the green untagged gates is
+the existence proof. In particular,
+`PointerStyleCrosshair` maps raw value 2 to `.rectSelection`, and
+`ToolbarRoleNavigationStack` maps raw value 2 to `.automatic` on macOS where
+the SDK member is unavailable. A grep for either wrapper spelling in the SDK
+cannot establish that its census row lacks a referent.
