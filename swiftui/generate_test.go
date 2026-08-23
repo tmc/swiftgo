@@ -292,7 +292,9 @@ func TestGeneratedS1CallPlans(t *testing.T) {
 	// ToolbarRole and the three Optional families each add a static getter and
 	// consuming modifier to the pathfinder's 24-call S1 baseline. The alignment
 	// migration adds two static getters and two generic stack initializers.
-	if got, want := len(s1CallPlans), 36; got != want {
+	// SubmitLabel.done and GlassEffectTransition.identity add a getter and a
+	// consumer each, on the measured ToolbarRole footprint.
+	if got, want := len(s1CallPlans), 40; got != want {
 		t.Fatalf("S1 call plans = %d, want %d", got, want)
 	}
 	seen := make(map[string]bool)
@@ -314,8 +316,9 @@ func TestGeneratedS1CallPlans(t *testing.T) {
 		}
 	}
 	// The four value families each add one metadata lookup to the
-	// pathfinder's 14 lookups.
-	if got, want := len(s1LookupIdentities), 18; got != want {
+	// pathfinder's 14 lookups; SubmitLabel and GlassEffectTransition add one
+	// each. Neither needs a protocol witness lookup beyond its type metadata.
+	if got, want := len(s1LookupIdentities), 20; got != want {
 		t.Fatalf("S1 lookup identities = %d, want %d", got, want)
 	}
 	for _, identity := range s1LookupIdentities {

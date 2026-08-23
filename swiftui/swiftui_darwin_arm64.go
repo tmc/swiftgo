@@ -561,6 +561,38 @@ func (a *App) toolbarRoleValue(spec s1CallSpec) (*swiftruntime.ManagedValue, err
 	return role, nil
 }
 
+// SubmitLabelDone consumes v and applies the done submit label.
+func (v *View) SubmitLabelDone() (*View, error) {
+	return v.indirectValueModifier("submitLabel", "SubmitLabel", s1TypeSubmitLabel, s1SubmitLabelDone, s1ModifierSubmitLabel)
+}
+
+// GlassEffectTransitionIdentity consumes v and applies the identity glass
+// effect transition.
+//
+// The Swift declaration is @MainActor @preconcurrency. That is compile-time
+// isolation only: its IR declares the same (sret, swiftself) shape as the
+// nonisolated submitLabel and toolbarRole consumers, so it needs no separate
+// call plan treatment. It does have to be called on the main thread, which
+// Run already guarantees; see TestGlassEffectTransitionOracle.
+func (v *View) GlassEffectTransitionIdentity() (*View, error) {
+	return v.indirectValueModifier("glassEffectTransition", "GlassEffectTransition", s1TypeGlassEffectTransition, s1GlassEffectTransitionIdentity, s1ModifierGlassEffectTransition)
+}
+
+// indirectValueModifier consumes v and applies a modifier whose only argument
+// is a resilient value returned by a static getter. Both calls return
+// indirectly, so the value travels to the modifier as a pointer.
+func (v *View) indirectValueModifier(method, name, mangled string, valueSpec, modifierSpec s1CallSpec) (*View, error) {
+	if v == nil || v.app == nil || v.value == nil {
+		return nil, errors.New("swiftui: invalid view")
+	}
+	value, err := v.app.staticIndirectValue(name, mangled, valueSpec)
+	if err != nil {
+		return nil, err
+	}
+	defer value.Destroy()
+	return v.modify(method, modifierSpec, nil, swiftcall.Int(uintptr(value.Pointer())))
+}
+
 // SymbolRenderingModeMonochrome consumes v and applies monochrome symbol rendering.
 func (v *View) SymbolRenderingModeMonochrome() (*View, error) {
 	if v == nil || v.app == nil || v.value == nil {

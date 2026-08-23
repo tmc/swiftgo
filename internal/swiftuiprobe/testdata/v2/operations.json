@@ -75,6 +75,22 @@
     "mutation": "TestToolbarRoleMutation"
   },
   {
+    "name": "View.SubmitLabelDone",
+    "go": "View.SubmitLabelDone()",
+    "s1_identities": ["static SwiftUI.SubmitLabel.done.getter", "SwiftUI.View.submitLabel(SwiftUI.SubmitLabel)", "SwiftUI.SubmitLabel"],
+    "evidence": "S1 SubmitLabel.done VWT value and AnyView.submitLabel consumer caller ABI",
+    "oracle": "TestSubmitLabelOracle",
+    "mutation": "TestSubmitLabelMutation"
+  },
+  {
+    "name": "View.GlassEffectTransitionIdentity",
+    "go": "View.GlassEffectTransitionIdentity()",
+    "s1_identities": ["static SwiftUI.GlassEffectTransition.identity.getter", "SwiftUI.View.glassEffectTransition(SwiftUI.GlassEffectTransition)", "SwiftUI.GlassEffectTransition"],
+    "evidence": "S1 GlassEffectTransition.identity VWT value and AnyView.glassEffectTransition consumer caller ABI; SwiftUICore-resident, mangles 7SwiftUI",
+    "oracle": "TestGlassEffectTransitionOracle",
+    "mutation": "TestGlassEffectTransitionMutation"
+  },
+  {
     "name": "View.SymbolRenderingModeMonochrome",
     "go": "View.SymbolRenderingModeMonochrome()",
     "s1_identities": ["static SwiftUI.SymbolRenderingMode.monochrome.getter", "SwiftUI.View.symbolRenderingMode(SwiftUI.SymbolRenderingMode?)", "SwiftUI.SymbolRenderingMode"],

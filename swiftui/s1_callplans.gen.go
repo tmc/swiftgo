@@ -18,6 +18,8 @@ const s1TypeToggleText = "7SwiftUI6ToggleVyAA4TextVG"
 const s1TypeColor = "7SwiftUI5ColorV"
 const s1TypeRGBColorSpace = "7SwiftUI5ColorV13RGBColorSpaceO"
 const s1TypeToolbarRole = "7SwiftUI11ToolbarRoleV"
+const s1TypeSubmitLabel = "7SwiftUI11SubmitLabelV"
+const s1TypeGlassEffectTransition = "7SwiftUI21GlassEffectTransitionV"
 const s1TypeSymbolRenderingMode = "7SwiftUI19SymbolRenderingModeV"
 const s1TypeFontWeight = "7SwiftUI4FontV6WeightV"
 const s1TypePointerStyle = "7SwiftUI12PointerStyleV"
@@ -37,6 +39,8 @@ const s1SymbolUnitPointCenter = "$s7SwiftUI9UnitPointV6centerACvgZ"
 const s1SymbolAngleDegrees = "$s7SwiftUI5AngleV7degreesyACSdFZ"
 const s1SymbolAlignmentCenter = "$s7SwiftUI9AlignmentV6centerACvgZ"
 const s1SymbolToolbarRoleEditor = "$s7SwiftUI11ToolbarRoleV6editorACvgZ"
+const s1SymbolSubmitLabelDone = "$s7SwiftUI11SubmitLabelV4doneACvgZ"
+const s1SymbolGlassEffectTransitionIdentity = "$s7SwiftUI21GlassEffectTransitionV8identityACvgZ"
 const s1SymbolSymbolRenderingModeMonochrome = "$s7SwiftUI19SymbolRenderingModeV10monochromeACvgZ"
 const s1SymbolFontWeightBold = "$s7SwiftUI4FontV6WeightV4boldAEvgZ"
 const s1SymbolPointerStyleLink = "$s7SwiftUI12PointerStyleV4linkACvgZ"
@@ -50,6 +54,10 @@ const s1SymbolModifierOpacity = "$s7SwiftUI4ViewPAAE7opacityyQrSdF"
 const s1DescriptorModifierOpacity = "$s7SwiftUI4ViewPAAE7opacityyQrSdFQOMQ"
 const s1SymbolModifierToolbarRole = "$s7SwiftUI4ViewPAAE11toolbarRoleyQrAA07ToolbarE0VF"
 const s1DescriptorModifierToolbarRole = "$s7SwiftUI4ViewPAAE11toolbarRoleyQrAA07ToolbarE0VFQOMQ"
+const s1SymbolModifierSubmitLabel = "$s7SwiftUI4ViewPAAE11submitLabelyQrAA06SubmitE0VF"
+const s1DescriptorModifierSubmitLabel = "$s7SwiftUI4ViewPAAE11submitLabelyQrAA06SubmitE0VFQOMQ"
+const s1SymbolModifierGlassEffectTransition = "$s7SwiftUI4ViewPAAE21glassEffectTransitionyQrAA05GlasseF0VF"
+const s1DescriptorModifierGlassEffectTransition = "$s7SwiftUI4ViewPAAE21glassEffectTransitionyQrAA05GlasseF0VFQOMQ"
 const s1SymbolModifierSymbolRenderingMode = "$s7SwiftUI4ViewPAAE19symbolRenderingModeyQrAA06SymboleF0VSgF"
 const s1DescriptorModifierSymbolRenderingMode = "$s7SwiftUI4ViewPAAE19symbolRenderingModeyQrAA06SymboleF0VSgFQOMQ"
 const s1SymbolModifierFontWeight = "$s7SwiftUI4ViewPAAE10fontWeightyQrAA4FontV0E0VSgF"
@@ -235,6 +243,24 @@ var s1ToolbarRoleEditor = s1CallSpec{
 	},
 }
 
+var s1SubmitLabelDone = s1CallSpec{
+	Identity:     "static SwiftUI.SubmitLabel.done.getter",
+	MinimumMacOS: "12.0",
+	Plan: swiftcall.Plan{
+		Symbol:         s1SymbolSubmitLabelDone,
+		IndirectResult: true,
+	},
+}
+
+var s1GlassEffectTransitionIdentity = s1CallSpec{
+	Identity:     "static SwiftUI.GlassEffectTransition.identity.getter",
+	MinimumMacOS: "26.0",
+	Plan: swiftcall.Plan{
+		Symbol:         s1SymbolGlassEffectTransitionIdentity,
+		IndirectResult: true,
+	},
+}
+
 var s1SymbolRenderingModeMonochrome = s1CallSpec{
 	Identity:     "static SwiftUI.SymbolRenderingMode.monochrome.getter",
 	MinimumMacOS: "12.0",
@@ -376,6 +402,44 @@ var s1ModifierToolbarRole = s1CallSpec{
 	Hidden:       []string{"receiver-metadata", "receiver-witness"},
 	Plan: swiftcall.Plan{
 		Symbol:         s1SymbolModifierToolbarRole,
+		Self:           swiftcall.SelfPointer,
+		IndirectResult: true,
+		Args: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+		},
+		Hidden: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 2, Stack: -1},
+		},
+	},
+}
+
+var s1ModifierSubmitLabel = s1CallSpec{
+	Identity:     "SwiftUI.View.submitLabel(SwiftUI.SubmitLabel)",
+	MinimumMacOS: "12.0",
+	Descriptor:   s1DescriptorModifierSubmitLabel,
+	Hidden:       []string{"receiver-metadata", "receiver-witness"},
+	Plan: swiftcall.Plan{
+		Symbol:         s1SymbolModifierSubmitLabel,
+		Self:           swiftcall.SelfPointer,
+		IndirectResult: true,
+		Args: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+		},
+		Hidden: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 2, Stack: -1},
+		},
+	},
+}
+
+var s1ModifierGlassEffectTransition = s1CallSpec{
+	Identity:     "SwiftUI.View.glassEffectTransition(SwiftUI.GlassEffectTransition)",
+	MinimumMacOS: "26.0",
+	Descriptor:   s1DescriptorModifierGlassEffectTransition,
+	Hidden:       []string{"receiver-metadata", "receiver-witness"},
+	Plan: swiftcall.Plan{
+		Symbol:         s1SymbolModifierGlassEffectTransition,
 		Self:           swiftcall.SelfPointer,
 		IndirectResult: true,
 		Args: []swiftcall.ArgSpec{
@@ -648,6 +712,8 @@ var s1CallPlans = []s1CallSpec{
 	s1AngleDegrees,
 	s1AlignmentCenter,
 	s1ToolbarRoleEditor,
+	s1SubmitLabelDone,
+	s1GlassEffectTransitionIdentity,
 	s1SymbolRenderingModeMonochrome,
 	s1FontWeightBold,
 	s1PointerStyleLink,
@@ -659,6 +725,8 @@ var s1CallPlans = []s1CallSpec{
 	s1ColorInit,
 	s1ModifierOpacity,
 	s1ModifierToolbarRole,
+	s1ModifierSubmitLabel,
+	s1ModifierGlassEffectTransition,
 	s1ModifierSymbolRenderingMode,
 	s1ModifierFontWeight,
 	s1ModifierPointerStyle,
@@ -691,6 +759,7 @@ var s1AcceptedIdentities = []string{
 	"SwiftUI.View.fontWeight(SwiftUI.Font.Weight?)",
 	"SwiftUI.View.foregroundStyle<S where S: SwiftUI.ShapeStyle>(S)",
 	"SwiftUI.View.frame(width: CoreGraphics.CGFloat?, height: CoreGraphics.CGFloat?, alignment: SwiftUI.Alignment)",
+	"SwiftUI.View.glassEffectTransition(SwiftUI.GlassEffectTransition)",
 	"SwiftUI.View.italic(Swift.Bool)",
 	"SwiftUI.View.offset(x: CoreGraphics.CGFloat, y: CoreGraphics.CGFloat)",
 	"SwiftUI.View.opacity(Swift.Double)",
@@ -699,13 +768,16 @@ var s1AcceptedIdentities = []string{
 	"SwiftUI.View.rotationEffect(_: SwiftUI.Angle, anchor: SwiftUI.UnitPoint)",
 	"SwiftUI.View.scaleEffect(_: CoreGraphics.CGFloat, anchor: SwiftUI.UnitPoint)",
 	"SwiftUI.View.shadow(color: SwiftUI.Color, radius: CoreGraphics.CGFloat, x: CoreGraphics.CGFloat, y: CoreGraphics.CGFloat)",
+	"SwiftUI.View.submitLabel(SwiftUI.SubmitLabel)",
 	"SwiftUI.View.symbolRenderingMode(SwiftUI.SymbolRenderingMode?)",
 	"SwiftUI.View.toolbarRole(SwiftUI.ToolbarRole)",
 	"static SwiftUI.Alignment.center.getter",
 	"static SwiftUI.Angle.degrees(Swift.Double)",
 	"static SwiftUI.Font.Weight.bold.getter",
+	"static SwiftUI.GlassEffectTransition.identity.getter",
 	"static SwiftUI.HorizontalAlignment.leading.getter",
 	"static SwiftUI.PointerStyle.link.getter",
+	"static SwiftUI.SubmitLabel.done.getter",
 	"static SwiftUI.SymbolRenderingMode.monochrome.getter",
 	"static SwiftUI.ToolbarRole.editor.getter",
 	"static SwiftUI.UnitPoint.center.getter",
@@ -721,11 +793,13 @@ var s1LookupIdentities = []string{
 	"SwiftUI.Divider",
 	"SwiftUI.EmptyView",
 	"SwiftUI.Font.Weight",
+	"SwiftUI.GlassEffectTransition",
 	"SwiftUI.Image",
 	"SwiftUI.PointerStyle",
 	"SwiftUI.Rectangle",
 	"SwiftUI.ShapeStyle",
 	"SwiftUI.Spacer",
+	"SwiftUI.SubmitLabel",
 	"SwiftUI.SymbolRenderingMode",
 	"SwiftUI.Text",
 	"SwiftUI.Toggle<SwiftUI.Text>",

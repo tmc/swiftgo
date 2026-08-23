@@ -39,6 +39,7 @@ var Supported = []Operation{
 	{"View.FontWeightBold", "View.FontWeightBold()", "Optional capability over a direct double payload and AnyView.fontWeight consumer caller ABI", "TestFontWeightOracle", "TestFontWeightMutation"},
 	{"View.Foreground", "View.Foreground(red, green, blue, opacity float64)", "E4 semantic differential; T19 macOS 12 source availability", "TestForegroundOracle", "TestForegroundMutation"},
 	{"View.Frame", "View.Frame(width, height float64)", "E4 semantic differential; T19 macOS 10.15 source availability", "TestFrameOracle", "TestFrameMutation"},
+	{"View.GlassEffectTransitionIdentity", "View.GlassEffectTransitionIdentity()", "S1 GlassEffectTransition.identity VWT value and AnyView.glassEffectTransition consumer caller ABI; SwiftUICore-resident, mangles 7SwiftUI", "TestGlassEffectTransitionOracle", "TestGlassEffectTransitionMutation"},
 	{"View.Italic", "View.Italic()", "E4 semantic differential; T19 macOS 13 source availability", "TestItalicOracle", "TestItalicMutation"},
 	{"View.Offset", "View.Offset(x, y float64)", "E4 semantic differential; T19 macOS 10.15 source availability", "TestOffsetOracle", "TestOffsetMutation"},
 	{"View.Opacity", "View.Opacity(float64)", "E4 semantic differential; T19 macOS 10.15 source availability", "TestOpacityOracle", "TestOpacityMutation"},
@@ -47,6 +48,7 @@ var Supported = []Operation{
 	{"View.Rotate", "View.Rotate(float64)", "E4 semantic differential; T19 macOS 10.15 source availability", "TestRotateOracle", "TestRotateMutation"},
 	{"View.Scale", "View.Scale(float64)", "E4 semantic differential; T19 macOS 10.15 source availability", "TestScaleOracle", "TestScaleMutation"},
 	{"View.Shadow", "View.Shadow(radius, x, y float64)", "E4 semantic differential; T19 macOS 10.15 source availability", "TestShadowOracle", "TestShadowMutation"},
+	{"View.SubmitLabelDone", "View.SubmitLabelDone()", "S1 SubmitLabel.done VWT value and AnyView.submitLabel consumer caller ABI", "TestSubmitLabelOracle", "TestSubmitLabelMutation"},
 	{"View.SymbolRenderingModeMonochrome", "View.SymbolRenderingModeMonochrome()", "Optional capability over an indirect resilient payload and AnyView.symbolRenderingMode consumer caller ABI", "TestSymbolRenderingModeOracle", "TestSymbolRenderingModeMutation"},
 	{"View.ToolbarRoleEditor", "View.ToolbarRoleEditor()", "S1 ToolbarRole.editor VWT value and AnyView.toolbarRole consumer caller ABI", "TestToolbarRoleOracle", "TestToolbarRoleMutation"},
 }

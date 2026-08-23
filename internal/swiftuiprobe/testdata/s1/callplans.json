@@ -13,6 +13,8 @@
     {"name": "TypeColor", "identity": "SwiftUI.Color", "kind": "type", "value": "7SwiftUI5ColorV"},
     {"name": "TypeRGBColorSpace", "identity": "SwiftUI.Color.RGBColorSpace", "kind": "type", "value": "7SwiftUI5ColorV13RGBColorSpaceO"},
     {"name": "TypeToolbarRole", "identity": "SwiftUI.ToolbarRole", "kind": "type", "value": "7SwiftUI11ToolbarRoleV"},
+    {"name": "TypeSubmitLabel", "identity": "SwiftUI.SubmitLabel", "kind": "type", "value": "7SwiftUI11SubmitLabelV"},
+    {"name": "TypeGlassEffectTransition", "identity": "SwiftUI.GlassEffectTransition", "kind": "type", "value": "7SwiftUI21GlassEffectTransitionV"},
     {"name": "TypeSymbolRenderingMode", "identity": "SwiftUI.SymbolRenderingMode", "kind": "type", "value": "7SwiftUI19SymbolRenderingModeV"},
     {"name": "TypeFontWeight", "identity": "SwiftUI.Font.Weight", "kind": "type", "value": "7SwiftUI4FontV6WeightV"},
     {"name": "TypePointerStyle", "identity": "SwiftUI.PointerStyle", "kind": "type", "value": "7SwiftUI12PointerStyleV"},
@@ -138,6 +140,24 @@
       "result": {"kind": "none"}
     },
     {
+      "name": "SubmitLabelDone",
+      "identity": "static SwiftUI.SubmitLabel.done.getter",
+      "minimum_macos": "12.0",
+      "symbol": "$s7SwiftUI11SubmitLabelV4doneACvgZ",
+      "self": "none",
+      "indirect_result": true,
+      "result": {"kind": "none"}
+    },
+    {
+      "name": "GlassEffectTransitionIdentity",
+      "identity": "static SwiftUI.GlassEffectTransition.identity.getter",
+      "minimum_macos": "26.0",
+      "symbol": "$s7SwiftUI21GlassEffectTransitionV8identityACvgZ",
+      "self": "none",
+      "indirect_result": true,
+      "result": {"kind": "none"}
+    },
+    {
       "name": "SymbolRenderingModeMonochrome",
       "identity": "static SwiftUI.SymbolRenderingMode.monochrome.getter",
       "minimum_macos": "12.0",
@@ -237,6 +257,30 @@
       "minimum_macos": "13.0",
       "symbol": "$s7SwiftUI4ViewPAAE11toolbarRoleyQrAA07ToolbarE0VF",
       "descriptor": "$s7SwiftUI4ViewPAAE11toolbarRoleyQrAA07ToolbarE0VFQOMQ",
+      "self": "pointer",
+      "indirect_result": true,
+      "args": [{"kind": "int", "reg": 0}],
+      "hidden": [{"name": "receiver-metadata", "reg": 1}, {"name": "receiver-witness", "reg": 2}],
+      "result": {"kind": "none"}
+    },
+    {
+      "name": "ModifierSubmitLabel",
+      "identity": "SwiftUI.View.submitLabel(SwiftUI.SubmitLabel)",
+      "minimum_macos": "12.0",
+      "symbol": "$s7SwiftUI4ViewPAAE11submitLabelyQrAA06SubmitE0VF",
+      "descriptor": "$s7SwiftUI4ViewPAAE11submitLabelyQrAA06SubmitE0VFQOMQ",
+      "self": "pointer",
+      "indirect_result": true,
+      "args": [{"kind": "int", "reg": 0}],
+      "hidden": [{"name": "receiver-metadata", "reg": 1}, {"name": "receiver-witness", "reg": 2}],
+      "result": {"kind": "none"}
+    },
+    {
+      "name": "ModifierGlassEffectTransition",
+      "identity": "SwiftUI.View.glassEffectTransition(SwiftUI.GlassEffectTransition)",
+      "minimum_macos": "26.0",
+      "symbol": "$s7SwiftUI4ViewPAAE21glassEffectTransitionyQrAA05GlasseF0VF",
+      "descriptor": "$s7SwiftUI4ViewPAAE21glassEffectTransitionyQrAA05GlasseF0VFQOMQ",
       "self": "pointer",
       "indirect_result": true,
       "args": [{"kind": "int", "reg": 0}],
