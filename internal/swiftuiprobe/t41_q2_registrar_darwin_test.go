@@ -1,0 +1,315 @@
+//go:build darwin && arm64 && swiftuioracle
+
+package swiftuiprobe
+
+import (
+	"bytes"
+	"fmt"
+	"os"
+	"runtime"
+	"testing"
+	"unsafe"
+
+	"github.com/tmc/swiftgo/internal/dl"
+	"github.com/tmc/swiftgo/swiftcall"
+	"github.com/tmc/swiftgo/swiftruntime"
+)
+
+// Q2 half 2: which of the three compiler-emitted artifacts of the T31
+// registrar route are load-bearing? Preregistered in
+// docs/specs/q2-registrar-route-2026-08-23.md (sha256
+// ca2a1f9d231d5b373a658f9e1f4c55eb0bd4b14dd1620ddf26fdce88eee82ae5) before
+// this file was authored.
+//
+// Variants, selected by SWIFTUI_Q2R_VARIANT in the child:
+//
+//	orig         witness + compiled keypath      (T31 re-run; sanity baseline)
+//	zerowitness  witness=0 + compiled keypath    (M0: is the witness load-bearing?)
+//	clone        witness + verbatim byte clone   (M1b: is content sufficient?)
+//	assembled    witness + hand-assembled object (M2: is the layout understood?)
+//	poison       assembled keypath, offset += 8  (M3 tooth: must NOT update)
+//	suppress     field write, no notifications   (M4 tooth: must NOT update)
+//
+// Update-required children print "swiftgo Q2R <variant> active" and exit 0.
+// No-update teeth print "swiftgo Q2R <variant> red" and exit 0 when the render
+// correctly stays put; if a tooth's render DOES move, the child prints
+// "swiftgo Q2R <variant> moved-anyway" and exits 1 — that is the tooth going
+// red, and the parent requires it.
+
+var t41MmapFn func(addr, length uintptr, prot, flags, fd int32, offset int64) uintptr
+var t41LibSystem uintptr
+
+// t41NearAlloc reserves zeroed bytes within int32 range of hint, same
+// discipline as t33NearAlloc but taking a testT.
+func t41NearAlloc(t testT, hint, n uintptr) uintptr {
+	t.Helper()
+	if t41MmapFn == nil {
+		h, err := dl.Dlopen("/usr/lib/libSystem.B.dylib", dl.RTLD_NOW|dl.RTLD_GLOBAL)
+		if err != nil {
+			t.Fatalf("dlopen libSystem: %v", err)
+		}
+		t41LibSystem = h
+		p, err := dl.Dlsym(h, "mmap")
+		if err != nil {
+			t.Fatalf("resolve mmap: %v", err)
+		}
+		t41MmapFn = *(*func(addr, length uintptr, prot, flags, fd int32, offset int64) uintptr)(unsafe.Pointer(&p))
+	}
+	const (
+		protRead    = 0x1
+		protWrite   = 0x2
+		mapPrivate  = 0x0002
+		mapAnon     = 0x1000
+		failedAddr  = ^uintptr(0)
+		pageMask    = ^uintptr(0xfff)
+		searchLimit = 4096
+	)
+	for i := uintptr(0); i < searchLimit; i++ {
+		want := (hint & pageMask) - (i+1)*0x1000
+		got := t41MmapFn(want, n, protRead|protWrite, mapPrivate|mapAnon, -1, 0)
+		if got == failedAddr || got == 0 {
+			continue
+		}
+		if d := int64(hint) - int64(got); int64(int32(d)) == d {
+			return got
+		}
+	}
+	t.Fatalf("no anonymous mapping within int32 range of %#x", hint)
+	return 0
+}
+
+func t41Words(p uintptr, n int) []uintptr {
+	out := make([]uintptr, n)
+	for i := range out {
+		out[i] = *(*uintptr)(unsafe.Pointer(p + uintptr(i*8)))
+	}
+	return out
+}
+
+func TestQ2RegistrarRouteControl(t *testing.T) {
+	if os.Getenv("SWIFTUI_Q2R_CHILD") != "1" {
+		t.Skip("run by TestQ2ROracle and TestQ2RTeeth")
+	}
+	variant := os.Getenv("SWIFTUI_Q2R_VARIANT")
+	onMain(t, func(t testT) {
+		b, rt := openBridge(t), openSwiftUI(t)
+
+		meta, err := swiftcall.Invoke(b.observationMetadata, 0, 0, nil)
+		if err != nil || meta.R1 == 0 {
+			t.Fatalf("SUIObservationMetadata: %#x, %v", meta.R1, err)
+		}
+		modelType, err := rt.TypeFromPointer(meta.R1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		observable, err := rt.ProtocolBySymbol("$s11Observation10ObservableMp")
+		if err != nil {
+			t.Fatal(err)
+		}
+		witness, ok := modelType.Conformance(observable)
+		if !ok {
+			t.Fatal("compiled Observation model does not conform to Observable")
+		}
+		keyPathOrig, err := swiftcall.Invoke(b.observationValueKeyPath, 0, 0, nil)
+		if err != nil || keyPathOrig.R1 == 0 {
+			t.Fatalf("SUIObservationValueKeyPath: %#x, %v", keyPathOrig.R1, err)
+		}
+		defer rt.Release(keyPathOrig.R1)
+
+		// M1a: the ABI facts everything downstream is built from.
+		kw := t41Words(keyPathOrig.R1, 8)
+		t.Logf("M1a keypath words: %v", kw)
+
+		registrarSize, err := swiftcall.Invoke(b.observationRegistrarSize, 0, 0, nil)
+		if err != nil || registrarSize.R1 == 0 {
+			t.Fatalf("SUIObservationRegistrarSize: %#x, %v", registrarSize.R1, err)
+		}
+		alloc, err := rt.Symbol("swift_allocObject")
+		if err != nil {
+			t.Fatal(err)
+		}
+		model, err := swiftcall.Invoke(alloc, 0, 0, []swiftcall.Arg{
+			swiftcall.Int(meta.R1), swiftcall.Int(32), swiftcall.Int(7),
+		})
+		if err != nil || model.R1 == 0 {
+			t.Fatalf("swift_allocObject(Observation model): %#x, %v", model.R1, err)
+		}
+		defer rt.Release(model.R1)
+		registrar, err := swiftcall.Invoke(b.observationRegistrarAddress, 0, 0, []swiftcall.Arg{swiftcall.Int(model.R1)})
+		if err != nil || registrar.R1 == 0 {
+			t.Fatalf("SUIObservationRegistrarAddress: %#x, %v", registrar.R1, err)
+		}
+		registrarInit, err := rt.Symbol("$s11Observation0A9RegistrarVACycfC")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := swiftcall.Invoke(registrarInit, 0, registrar.R1, nil); err != nil {
+			t.Fatalf("ObservationRegistrar.init: %v", err)
+		}
+		value, err := swiftcall.Invoke(b.observationValueAddress, 0, 0, []swiftcall.Arg{swiftcall.Int(model.R1)})
+		if err != nil || value.R1 == 0 {
+			t.Fatalf("SUIObservationValueAddress: %#x, %v", value.R1, err)
+		}
+		valueOffset := value.R1 - model.R1
+		registrarOffset := registrar.R1 - model.R1
+		t.Logf("M1a model layout: size=32 registrar=+%d (%d bytes) value=+%d", registrarOffset, registrarSize.R1, valueOffset)
+		*(*int64)(unsafe.Pointer(value.R1)) = 0
+
+		anyType, err := rt.TypeByMangledName("7SwiftUI7AnyViewV")
+		if err != nil {
+			t.Fatal(err)
+		}
+		view, err := swiftruntime.NewManagedValue(anyType)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := swiftcall.Invoke(b.observationViewForExisting, 0, 0, []swiftcall.Arg{
+			swiftcall.Int(uintptr(view.Pointer())), swiftcall.Int(model.R1),
+		}); err != nil {
+			_ = view.Destroy()
+			t.Fatalf("SUIObservationViewForExisting: %v", err)
+		}
+		view.SetInitialized()
+		window := t10HostWindow(t, rt, view)
+		host := t10WindowHostView(window)
+		if host == 0 {
+			t.Fatal("registrar host content view is nil")
+		}
+		before := t14Render(t, host, "t41-before")
+
+		// Build the variant's keypath argument.
+		kpArg := keyPathOrig.R1
+		switch variant {
+		case "clone":
+			clone := t41NearAlloc(t, keyPathOrig.R1, 128)
+			src := t41Words(keyPathOrig.R1, 16)
+			for i, w := range src {
+				*(*uintptr)(unsafe.Pointer(clone + uintptr(i*8))) = w
+			}
+			t.Logf("M1b clone at %#x words: %v", clone, t41Words(clone, 8))
+			kpArg = clone
+		case "assembled", "poison":
+			asm := t41NearAlloc(t, keyPathOrig.R1, 128)
+			// Assembly policy: carry the class-metadata and header words,
+			// then write the component from MEASURED values rather than
+			// copying them. The component lives in word 2 per M1a; its low
+			// half is the discriminator, high half the stored-property
+			// offset. If M1a shows nonzero words beyond the component span
+			// this policy is wrong and the falsifier names the diff.
+			comp := kw[2]
+			offset := uint32(valueOffset)
+			if variant == "poison" {
+				offset += 8
+			}
+			assembled := []uintptr{kw[0], kw[1],
+				uintptr(comp&0xffffffff) | uintptr(offset)<<32}
+			for i, w := range assembled {
+				*(*uintptr)(unsafe.Pointer(asm + uintptr(i*8))) = w
+			}
+			t.Logf("M2 assembled at %#x words: %v (component %#x -> disc=%#08x offset=%d)",
+				asm, t41Words(asm, 8), comp, comp&0xffffffff, offset)
+			kpArg = asm
+		case "suppress":
+			// no keypath use at all
+		default:
+			// orig and zerowitness use the compiled keypath untouched
+		}
+
+		witnessArg := witness
+		if variant == "zerowitness" {
+			witnessArg = 0 // M0: is the witness load-bearing?
+		}
+
+		mutated := false
+		if variant != "suppress" {
+			willSet, err := rt.Symbol("$s11Observation0A9RegistrarV7willSet_7keyPathyx_s03KeyF0Cyxq_GtAA10ObservableRzr0_lF")
+			if err != nil {
+				t.Fatal(err)
+			}
+			didSet, err := rt.Symbol("$s11Observation0A9RegistrarV6didSet_7keyPathyx_s03KeyF0Cyxq_GtAA10ObservableRzr0_lF")
+			if err != nil {
+				t.Fatal(err)
+			}
+			modelSlot := model.R1
+			var pinner runtime.Pinner
+			pinner.Pin(&modelSlot)
+			args := []swiftcall.Arg{swiftcall.Int(uintptr(unsafe.Pointer(&modelSlot))), swiftcall.Int(kpArg), swiftcall.Int(witnessArg)}
+			if _, err := swiftcall.Invoke(willSet, registrar.R1, 0, args); err != nil {
+				pinner.Unpin()
+				t.Fatalf("willSet(%s): %v", variant, err)
+			}
+			*(*int64)(unsafe.Pointer(value.R1)) = 1
+			if _, err := swiftcall.Invoke(didSet, registrar.R1, 0, args); err != nil {
+				pinner.Unpin()
+				t.Fatalf("didSet(%s): %v", variant, err)
+			}
+			pinner.Unpin()
+			runtime.KeepAlive(modelSlot)
+			mutated = true
+		} else {
+			*(*int64)(unsafe.Pointer(value.R1)) = 1
+		}
+
+		t23Pump(0.1)
+		after := t14Render(t, host, "t41-after-"+variant)
+		t10WindowOrderOut(window)
+		updated := !equalBytes(before, after)
+
+		switch variant {
+		case "poison", "suppress":
+			if updated && mutated {
+				fmt.Fprintf(os.Stderr, "swiftgo Q2R %s moved-anyway\n", variant)
+				os.Exit(1)
+			}
+			fmt.Fprintf(os.Stderr, "swiftgo Q2R %s red\n", variant)
+			os.Exit(0)
+		default:
+			if !updated {
+				t.Fatalf("variant %s did not rerender the persistent host (before=%d after=%d bytes)",
+					variant, len(before), len(after))
+			}
+			fmt.Fprintf(os.Stderr, "swiftgo Q2R %s active\n", variant)
+			os.Exit(0)
+		}
+	})
+}
+
+func equalBytes(a, b []byte) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
+}
+
+// TestQ2ROracle runs the four update-required children and requires each to
+// succeed with its marker.
+func TestQ2ROracle(t *testing.T) {
+	for _, v := range []string{"orig", "zerowitness", "clone", "assembled"} {
+		out, err := runChild(t, "TestQ2RegistrarRouteControl",
+			[]string{"SWIFTUI_Q2R_CHILD=1", "SWIFTUI_Q2R_VARIANT=" + v},
+			"-test.run=^TestQ2RegistrarRouteControl$")
+		want := []byte("swiftgo Q2R " + v + " active")
+		if err != nil || !bytes.Contains(out, want) {
+			t.Fatalf("variant %s: %v: %s", v, err, out)
+		}
+	}
+}
+
+// TestQ2RTeeth runs the two no-update children and requires each to PASS its
+// child while printing its red marker — i.e. the render stayed put. A tooth
+// whose render moved prints moved-anyway and exits 1, which fails here.
+func TestQ2RTeeth(t *testing.T) {
+	for _, v := range []string{"poison", "suppress"} {
+		out, err := runChild(t, "TestQ2RegistrarRouteControl",
+			[]string{"SWIFTUI_Q2R_CHILD=1", "SWIFTUI_Q2R_VARIANT=" + v},
+			"-test.run=^TestQ2RegistrarRouteControl$")
+		if err != nil || !bytes.Contains(out, []byte("swiftgo Q2R "+v+" red")) {
+			t.Fatalf("tooth %s went red or failed: %v: %s", v, err, out)
+		}
+	}
+}
