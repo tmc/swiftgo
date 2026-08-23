@@ -393,6 +393,68 @@ func TestQ2RLocalization(t *testing.T) {
 	}
 }
 
+// TestQ2RStability repeats every variant N times and classifies each run as
+// UPDATED / STAYED / TRAP. Classification and the flip rule are fixed in
+// docs/specs/keypath-stability-2026-08-23.md BEFORE this was written: one
+// bucket across all runs => STABLE-<bucket>; more than one => UNSTABLE with
+// per-bucket counts; a single flip disqualifies the row from the established
+// matched-field set. clone and suppress are the harness baselines — their
+// instability would compromise everything downstream and is reported first.
+func TestQ2RStability(t *testing.T) {
+	const n = 22
+	variants := []string{
+		"clone", "z4", "z5", "z6", "z7", "ptronly", "lowonly",
+		"metaswap", "suppress", "assembled", "poisondisc", "empty",
+	}
+	counts := map[string]map[string]int{}
+	for _, v := range variants {
+		counts[v] = map[string]int{}
+	}
+	for i := 0; i < n; i++ {
+		for _, v := range variants {
+			out, err := runChild(t, "TestQ2RegistrarRouteControl",
+				[]string{"SWIFTUI_Q2R_CHILD=1", "SWIFTUI_Q2R_VARIANT=" + v},
+				"-test.run=^TestQ2RegistrarRouteControl$")
+			switch {
+			case err == nil && bytes.Contains(out, []byte("swiftgo Q2R "+v+" active")):
+				counts[v]["UPDATED"]++
+			case err == nil && bytes.Contains(out, []byte("swiftgo Q2R "+v+" red")):
+				counts[v]["STAYED"]++
+			default:
+				counts[v]["TRAP"]++
+			}
+		}
+	}
+	for _, v := range variants {
+		buckets := ""
+		for _, b := range []string{"UPDATED", "STAYED", "TRAP"} {
+			if c := counts[v][b]; c > 0 {
+				if buckets != "" {
+					buckets += ", "
+				}
+				buckets += fmt.Sprintf("%s=%d", b, c)
+			}
+		}
+		label := "STABLE-"
+		if len(counts[v]) != 1 {
+			label = "UNSTABLE("
+			label += buckets + ")"
+		} else {
+			label += buckets
+		}
+		t.Logf("stability %s: %s", v, label)
+	}
+	if len(counts["clone"]) != 1 || counts["clone"]["UPDATED"] == n {
+		if counts["clone"]["UPDATED"] != n {
+			t.Fatalf("BASELINE UNSTABLE: clone did not update in all %d runs; nothing downstream is interpretable", n)
+		}
+	}
+	if c := counts["suppress"]; !(c["STAYED"] == n) {
+		t.Fatalf("HARNESS EDGE BROKEN: suppress updated or trapped at least once in %d runs (%v); "+
+			"all prior Q2 render results are suspect", n, c)
+	}
+}
+
 // TestQ2RTeeth runs the two no-update children and requires each to PASS its
 // child while printing its red marker — i.e. the render stayed put. A tooth
 // whose render moved prints moved-anyway and exits 1, which fails here.
