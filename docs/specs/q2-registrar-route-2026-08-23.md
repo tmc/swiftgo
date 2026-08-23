@@ -125,3 +125,35 @@ artifacts the registrar route can and cannot shed.
 All runs open windows (hosted tree) and are tagged `swiftuioracle`; ONE batched
 run will be requested from the coordinator after the code compiles and before
 any execution, per fleet rules. PASS counts asserted by name, not exit status.
+
+---
+
+## Addendum appended 2026-08-23 BEFORE the run, on coordinator review
+
+The coordinator's M2 caution, recorded with the falsifiers rather than after
+the numbers: an M2 success can mean "the layout model is right" or merely
+"this assembled layout happens to work on this SDK". What would distinguish
+them:
+
+1. **Component-level evidence, not whole-object success.** M2 reuses M1a's
+   measured discriminator and offset. If the update survives changing ONLY the
+   offset to a second measured location in the same object (the registrar's
+   own storage, if it were addressable as a property) the discriminator
+   semantics are confirmed independently. This experiment does not have a
+   second measurable property in the fixture — so it cannot be tested here.
+   Named as untested.
+2. **Cross-check against the compiler's own output for a DIFFERENT class:**
+   the bridge exports `SUIIntSelfKeyPath`; comparing its word shape with the
+   M1a dump shows whether word 2's low half is stable across classes (same
+   discriminator) while the high half tracks the field. If the discriminators
+   differ between two compiled keypaths to stored Int properties, the
+   "stable discriminator" assumption is refuted before M2 is trusted.
+   Cheap; folded into M1a's logging.
+3. **SDK-sensitivity is explicitly unestablished.** A green M2 is a statement
+   about macOS 26.6.2 / Swift 6.3.3 only. The record will not claim the keypath
+   object ABI as stable across runtimes; that would need the compatibility
+   matrix and is R1-scale work.
+
+With (2) folded into M1a, M2's evidentiary weight is: layout understood well
+enough to assemble from measured parts on this runtime, cross-checked against
+one other compiled keypath's shape. Nothing more.

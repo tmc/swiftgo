@@ -119,6 +119,15 @@ func TestQ2RegistrarRouteControl(t *testing.T) {
 		// M1a: the ABI facts everything downstream is built from.
 		kw := t41Words(keyPathOrig.R1, 8)
 		t.Logf("M1a keypath words: %v", kw)
+		// Addendum item 2: a second compiled keypath to a stored Int on a
+		// different class. If its discriminator half (word 2 low) differs from
+		// the observation keypath's, the "stable discriminator" assumption
+		// behind M2 is refuted before M2 is trusted.
+		if intSelf := b.intSelfKeyPath; intSelf != 0 {
+			t.Logf("M1a cross-check SUIIntSelfKeyPath words: %v", t41Words(intSelf, 8))
+		} else {
+			t.Logf("M1a cross-check: no SUIIntSelfKeyPath export; discriminator stability untested")
+		}
 
 		registrarSize, err := swiftcall.Invoke(b.observationRegistrarSize, 0, 0, nil)
 		if err != nil || registrarSize.R1 == 0 {
