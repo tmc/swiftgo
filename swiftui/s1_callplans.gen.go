@@ -17,6 +17,7 @@ const s1TypeButtonText = "7SwiftUI6ButtonVyAA4TextVG"
 const s1TypeToggleText = "7SwiftUI6ToggleVyAA4TextVG"
 const s1TypeColor = "7SwiftUI5ColorV"
 const s1TypeRGBColorSpace = "7SwiftUI5ColorV13RGBColorSpaceO"
+const s1TypeToolbarRole = "7SwiftUI11ToolbarRoleV"
 const s1ProtocolView = "$s7SwiftUI4ViewMp"
 const s1ProtocolShapeStyle = "$s7SwiftUI10ShapeStyleMp"
 
@@ -32,10 +33,13 @@ const s1SymbolToggleTextInit = "$s7SwiftUI6ToggleVA2A4TextVRszrlE_4isOnACyAEGAA1
 const s1SymbolUnitPointCenter = "$s7SwiftUI9UnitPointV6centerACvgZ"
 const s1SymbolAngleDegrees = "$s7SwiftUI5AngleV7degreesyACSdFZ"
 const s1SymbolAlignmentCenter = "$s7SwiftUI9AlignmentV6centerACvgZ"
+const s1SymbolToolbarRoleEditor = "$s7SwiftUI11ToolbarRoleV6editorACvgZ"
 const s1SymbolEdgeSetInit = "$s7SwiftUI4EdgeO3SetV8rawValueAEs4Int8V_tcfC"
 const s1SymbolColorInit = "$s7SwiftUI5ColorV_3red5green4blue7opacityA2C13RGBColorSpaceO_S4dtcfC"
 const s1SymbolModifierOpacity = "$s7SwiftUI4ViewPAAE7opacityyQrSdF"
 const s1DescriptorModifierOpacity = "$s7SwiftUI4ViewPAAE7opacityyQrSdFQOMQ"
+const s1SymbolModifierToolbarRole = "$s7SwiftUI4ViewPAAE11toolbarRoleyQrAA07ToolbarE0VF"
+const s1DescriptorModifierToolbarRole = "$s7SwiftUI4ViewPAAE11toolbarRoleyQrAA07ToolbarE0VFQOMQ"
 const s1SymbolModifierOffset = "$s7SwiftUI4ViewPAAE6offset1x1yQr12CoreGraphics7CGFloatV_AItF"
 const s1DescriptorModifierOffset = "$s7SwiftUI4ViewPAAE6offset1x1yQr12CoreGraphics7CGFloatV_AItFQOMQ"
 const s1SymbolModifierBold = "$s7SwiftUI4ViewPAAE4boldyQrSbF"
@@ -206,6 +210,15 @@ var s1AlignmentCenter = s1CallSpec{
 	},
 }
 
+var s1ToolbarRoleEditor = s1CallSpec{
+	Identity:     "static SwiftUI.ToolbarRole.editor.getter",
+	MinimumMacOS: "13.0",
+	Plan: swiftcall.Plan{
+		Symbol:         s1SymbolToolbarRoleEditor,
+		IndirectResult: true,
+	},
+}
+
 var s1EdgeSetInit = s1CallSpec{
 	Identity:     "SwiftUI.Edge.Set.init(rawValue: Swift.Int8)",
 	MinimumMacOS: "10.15",
@@ -249,6 +262,25 @@ var s1ModifierOpacity = s1CallSpec{
 		Hidden: []swiftcall.ArgSpec{
 			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
 			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
+		},
+	},
+}
+
+var s1ModifierToolbarRole = s1CallSpec{
+	Identity:     "SwiftUI.View.toolbarRole(SwiftUI.ToolbarRole)",
+	MinimumMacOS: "13.0",
+	Descriptor:   s1DescriptorModifierToolbarRole,
+	Hidden:       []string{"receiver-metadata", "receiver-witness"},
+	Plan: swiftcall.Plan{
+		Symbol:         s1SymbolModifierToolbarRole,
+		Self:           swiftcall.SelfPointer,
+		IndirectResult: true,
+		Args: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+		},
+		Hidden: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 2, Stack: -1},
 		},
 	},
 }
@@ -454,9 +486,11 @@ var s1CallPlans = []s1CallSpec{
 	s1UnitPointCenter,
 	s1AngleDegrees,
 	s1AlignmentCenter,
+	s1ToolbarRoleEditor,
 	s1EdgeSetInit,
 	s1ColorInit,
 	s1ModifierOpacity,
+	s1ModifierToolbarRole,
 	s1ModifierOffset,
 	s1ModifierBold,
 	s1ModifierItalic,
@@ -490,8 +524,10 @@ var s1AcceptedIdentities = []string{
 	"SwiftUI.View.rotationEffect(_: SwiftUI.Angle, anchor: SwiftUI.UnitPoint)",
 	"SwiftUI.View.scaleEffect(_: CoreGraphics.CGFloat, anchor: SwiftUI.UnitPoint)",
 	"SwiftUI.View.shadow(color: SwiftUI.Color, radius: CoreGraphics.CGFloat, x: CoreGraphics.CGFloat, y: CoreGraphics.CGFloat)",
+	"SwiftUI.View.toolbarRole(SwiftUI.ToolbarRole)",
 	"static SwiftUI.Alignment.center.getter",
 	"static SwiftUI.Angle.degrees(Swift.Double)",
+	"static SwiftUI.ToolbarRole.editor.getter",
 	"static SwiftUI.UnitPoint.center.getter",
 }
 
@@ -509,5 +545,6 @@ var s1LookupIdentities = []string{
 	"SwiftUI.Spacer",
 	"SwiftUI.Text",
 	"SwiftUI.Toggle<SwiftUI.Text>",
+	"SwiftUI.ToolbarRole",
 	"SwiftUI.View",
 }

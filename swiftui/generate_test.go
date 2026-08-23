@@ -196,9 +196,9 @@ func TestGeneratedS1CallPlans(t *testing.T) {
 	if len(s1CallPlans) != len(s1AcceptedIdentities) {
 		t.Fatalf("S1 call plans = %d, identities = %d", len(s1CallPlans), len(s1AcceptedIdentities))
 	}
-	// The pathfinder adds Divider.init() to the 23-call S1 baseline. Circle
-	// and EmptyView are size-zero lookup-only leaves, not calls.
-	if got, want := len(s1CallPlans), 24; got != want {
+	// ToolbarRole adds its static getter and consuming modifier to the
+	// pathfinder's 24-call S1 baseline.
+	if got, want := len(s1CallPlans), 26; got != want {
 		t.Fatalf("S1 call plans = %d, want %d", got, want)
 	}
 	seen := make(map[string]bool)
@@ -219,9 +219,8 @@ func TestGeneratedS1CallPlans(t *testing.T) {
 			t.Fatalf("accepted S1 identity %q has no call plan", identity)
 		}
 	}
-	// The pathfinder adds three type lookups. Circle and EmptyView are
-	// lookup-only; Divider also has the one new call plan.
-	if got, want := len(s1LookupIdentities), 14; got != want {
+	// ToolbarRole metadata adds one lookup to the pathfinder's 14 lookups.
+	if got, want := len(s1LookupIdentities), 15; got != want {
 		t.Fatalf("S1 lookup identities = %d, want %d", got, want)
 	}
 	for _, identity := range s1LookupIdentities {

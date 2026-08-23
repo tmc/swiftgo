@@ -429,6 +429,40 @@ func (v *View) Opacity(opacity float64) (*View, error) {
 	return v.modify("opacity", s1ModifierOpacity, nil, swiftcall.Float(math.Float64bits(opacity)))
 }
 
+// ToolbarRoleEditor consumes v and applies the editor toolbar role.
+func (v *View) ToolbarRoleEditor() (*View, error) {
+	return v.toolbarRole(s1ToolbarRoleEditor, s1ModifierToolbarRole)
+}
+
+func (v *View) toolbarRole(roleSpec, modifierSpec s1CallSpec) (*View, error) {
+	if v == nil || v.app == nil || v.value == nil {
+		return nil, errors.New("swiftui: invalid view")
+	}
+	role, err := v.app.toolbarRoleValue(roleSpec)
+	if err != nil {
+		return nil, err
+	}
+	defer role.Destroy()
+	return v.modify("toolbarRole", modifierSpec, nil, swiftcall.Int(uintptr(role.Pointer())))
+}
+
+func (a *App) toolbarRoleValue(spec s1CallSpec) (*swiftruntime.ManagedValue, error) {
+	typ, err := a.rt.TypeByMangledName(s1TypeToolbarRole)
+	if err != nil {
+		return nil, fmt.Errorf("ToolbarRole metadata: %w", err)
+	}
+	role, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := a.executeS1(spec, 0, uintptr(role.Pointer()), nil, nil); err != nil {
+		_ = role.Destroy()
+		return nil, fmt.Errorf("ToolbarRole.editor: %w", err)
+	}
+	role.SetInitialized()
+	return role, nil
+}
+
 // Offset consumes v and returns v offset by x and y points.
 func (v *View) Offset(x, y float64) (*View, error) {
 	return v.modify("offset", s1ModifierOffset, nil, swiftcall.Float(math.Float64bits(x)), swiftcall.Float(math.Float64bits(y)))

@@ -12,6 +12,7 @@
     {"name": "TypeToggleText", "identity": "SwiftUI.Toggle<SwiftUI.Text>", "kind": "type", "value": "7SwiftUI6ToggleVyAA4TextVG"},
     {"name": "TypeColor", "identity": "SwiftUI.Color", "kind": "type", "value": "7SwiftUI5ColorV"},
     {"name": "TypeRGBColorSpace", "identity": "SwiftUI.Color.RGBColorSpace", "kind": "type", "value": "7SwiftUI5ColorV13RGBColorSpaceO"},
+    {"name": "TypeToolbarRole", "identity": "SwiftUI.ToolbarRole", "kind": "type", "value": "7SwiftUI11ToolbarRoleV"},
     {"name": "ProtocolView", "identity": "SwiftUI.View", "kind": "protocol", "value": "$s7SwiftUI4ViewMp"},
     {"name": "ProtocolShapeStyle", "identity": "SwiftUI.ShapeStyle", "kind": "protocol", "value": "$s7SwiftUI10ShapeStyleMp"}
   ],
@@ -125,6 +126,15 @@
       "result": {"kind": "int", "reg": 0, "count": 2}
     },
     {
+      "name": "ToolbarRoleEditor",
+      "identity": "static SwiftUI.ToolbarRole.editor.getter",
+      "minimum_macos": "13.0",
+      "symbol": "$s7SwiftUI11ToolbarRoleV6editorACvgZ",
+      "self": "none",
+      "indirect_result": true,
+      "result": {"kind": "none"}
+    },
+    {
       "name": "EdgeSetInit",
       "identity": "SwiftUI.Edge.Set.init(rawValue: Swift.Int8)",
       "minimum_macos": "10.15",
@@ -152,6 +162,18 @@
       "indirect_result": true,
       "args": [{"kind": "float", "reg": 0}],
       "hidden": [{"name": "receiver-metadata", "reg": 0}, {"name": "receiver-witness", "reg": 1}],
+      "result": {"kind": "none"}
+    },
+    {
+      "name": "ModifierToolbarRole",
+      "identity": "SwiftUI.View.toolbarRole(SwiftUI.ToolbarRole)",
+      "minimum_macos": "13.0",
+      "symbol": "$s7SwiftUI4ViewPAAE11toolbarRoleyQrAA07ToolbarE0VF",
+      "descriptor": "$s7SwiftUI4ViewPAAE11toolbarRoleyQrAA07ToolbarE0VFQOMQ",
+      "self": "pointer",
+      "indirect_result": true,
+      "args": [{"kind": "int", "reg": 0}],
+      "hidden": [{"name": "receiver-metadata", "reg": 1}, {"name": "receiver-witness", "reg": 2}],
       "result": {"kind": "none"}
     },
     {

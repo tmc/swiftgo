@@ -51,6 +51,14 @@
     "mutation": "TestOpacityMutation"
   },
   {
+    "name": "View.ToolbarRoleEditor",
+    "go": "View.ToolbarRoleEditor()",
+    "s1_identities": ["static SwiftUI.ToolbarRole.editor.getter", "SwiftUI.View.toolbarRole(SwiftUI.ToolbarRole)", "SwiftUI.ToolbarRole"],
+    "evidence": "S1 ToolbarRole.editor VWT value and AnyView.toolbarRole consumer caller ABI",
+    "oracle": "TestToolbarRoleOracle",
+    "mutation": "TestToolbarRoleMutation"
+  },
+  {
     "name": "View.Offset",
     "go": "View.Offset(x, y float64)",
     "s1_identities": ["SwiftUI.View.offset(x: CoreGraphics.CGFloat, y: CoreGraphics.CGFloat)"],

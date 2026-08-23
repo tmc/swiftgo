@@ -43,6 +43,7 @@ func TestS1GeneratedPlansResolve(t *testing.T) {
 		"Rectangle":     s1TypeRectangle,
 		"Spacer":        s1TypeSpacer,
 		"Text":          s1TypeText,
+		"ToolbarRole":   s1TypeToolbarRole,
 		"Toggle<Text>":  s1TypeToggleText,
 	} {
 		if _, err := rt.TypeByMangledName(mangled); err != nil {
