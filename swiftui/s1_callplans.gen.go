@@ -19,6 +19,7 @@ const s1TypeColor = "7SwiftUI5ColorV"
 const s1TypeRGBColorSpace = "7SwiftUI5ColorV13RGBColorSpaceO"
 const s1TypeToolbarRole = "7SwiftUI11ToolbarRoleV"
 const s1TypeSymbolRenderingMode = "7SwiftUI19SymbolRenderingModeV"
+const s1TypeFontWeight = "7SwiftUI4FontV6WeightV"
 const s1ProtocolView = "$s7SwiftUI4ViewMp"
 const s1ProtocolShapeStyle = "$s7SwiftUI10ShapeStyleMp"
 
@@ -36,6 +37,7 @@ const s1SymbolAngleDegrees = "$s7SwiftUI5AngleV7degreesyACSdFZ"
 const s1SymbolAlignmentCenter = "$s7SwiftUI9AlignmentV6centerACvgZ"
 const s1SymbolToolbarRoleEditor = "$s7SwiftUI11ToolbarRoleV6editorACvgZ"
 const s1SymbolSymbolRenderingModeMonochrome = "$s7SwiftUI19SymbolRenderingModeV10monochromeACvgZ"
+const s1SymbolFontWeightBold = "$s7SwiftUI4FontV6WeightV4boldAEvgZ"
 const s1SymbolEdgeSetInit = "$s7SwiftUI4EdgeO3SetV8rawValueAEs4Int8V_tcfC"
 const s1SymbolColorInit = "$s7SwiftUI5ColorV_3red5green4blue7opacityA2C13RGBColorSpaceO_S4dtcfC"
 const s1SymbolModifierOpacity = "$s7SwiftUI4ViewPAAE7opacityyQrSdF"
@@ -44,6 +46,8 @@ const s1SymbolModifierToolbarRole = "$s7SwiftUI4ViewPAAE11toolbarRoleyQrAA07Tool
 const s1DescriptorModifierToolbarRole = "$s7SwiftUI4ViewPAAE11toolbarRoleyQrAA07ToolbarE0VFQOMQ"
 const s1SymbolModifierSymbolRenderingMode = "$s7SwiftUI4ViewPAAE19symbolRenderingModeyQrAA06SymboleF0VSgF"
 const s1DescriptorModifierSymbolRenderingMode = "$s7SwiftUI4ViewPAAE19symbolRenderingModeyQrAA06SymboleF0VSgFQOMQ"
+const s1SymbolModifierFontWeight = "$s7SwiftUI4ViewPAAE10fontWeightyQrAA4FontV0E0VSgF"
+const s1DescriptorModifierFontWeight = "$s7SwiftUI4ViewPAAE10fontWeightyQrAA4FontV0E0VSgFQOMQ"
 const s1SymbolModifierOffset = "$s7SwiftUI4ViewPAAE6offset1x1yQr12CoreGraphics7CGFloatV_AItF"
 const s1DescriptorModifierOffset = "$s7SwiftUI4ViewPAAE6offset1x1yQr12CoreGraphics7CGFloatV_AItFQOMQ"
 const s1SymbolModifierBold = "$s7SwiftUI4ViewPAAE4boldyQrSbF"
@@ -232,6 +236,15 @@ var s1SymbolRenderingModeMonochrome = s1CallSpec{
 	},
 }
 
+var s1FontWeightBold = s1CallSpec{
+	Identity:     "static SwiftUI.Font.Weight.bold.getter",
+	MinimumMacOS: "10.15",
+	Plan: swiftcall.Plan{
+		Symbol: s1SymbolFontWeightBold,
+		Result: swiftcall.ResultSpec{Kind: swiftcall.ResultFloat, Reg: 0},
+	},
+}
+
 var s1EdgeSetInit = s1CallSpec{
 	Identity:     "SwiftUI.Edge.Set.init(rawValue: Swift.Int8)",
 	MinimumMacOS: "10.15",
@@ -313,6 +326,26 @@ var s1ModifierSymbolRenderingMode = s1CallSpec{
 		Hidden: []swiftcall.ArgSpec{
 			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
 			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 2, Stack: -1},
+		},
+	},
+}
+
+var s1ModifierFontWeight = s1CallSpec{
+	Identity:     "SwiftUI.View.fontWeight(SwiftUI.Font.Weight?)",
+	MinimumMacOS: "10.15",
+	Descriptor:   s1DescriptorModifierFontWeight,
+	Hidden:       []string{"receiver-metadata", "receiver-witness"},
+	Plan: swiftcall.Plan{
+		Symbol:         s1SymbolModifierFontWeight,
+		Self:           swiftcall.SelfPointer,
+		IndirectResult: true,
+		Args: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 1, Align: 1, Reg: 1, Stack: -1},
+		},
+		Hidden: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 2, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 3, Stack: -1},
 		},
 	},
 }
@@ -520,11 +553,13 @@ var s1CallPlans = []s1CallSpec{
 	s1AlignmentCenter,
 	s1ToolbarRoleEditor,
 	s1SymbolRenderingModeMonochrome,
+	s1FontWeightBold,
 	s1EdgeSetInit,
 	s1ColorInit,
 	s1ModifierOpacity,
 	s1ModifierToolbarRole,
 	s1ModifierSymbolRenderingMode,
+	s1ModifierFontWeight,
 	s1ModifierOffset,
 	s1ModifierBold,
 	s1ModifierItalic,
@@ -549,6 +584,7 @@ var s1AcceptedIdentities = []string{
 	"SwiftUI.Text.init(verbatim: Swift.String)",
 	"SwiftUI.Toggle<SwiftUI.Text>.init(_: SwiftUI.LocalizedStringKey, isOn: SwiftUI.Binding<Swift.Bool>)",
 	"SwiftUI.View.bold(Swift.Bool)",
+	"SwiftUI.View.fontWeight(SwiftUI.Font.Weight?)",
 	"SwiftUI.View.foregroundStyle<S where S: SwiftUI.ShapeStyle>(S)",
 	"SwiftUI.View.frame(width: CoreGraphics.CGFloat?, height: CoreGraphics.CGFloat?, alignment: SwiftUI.Alignment)",
 	"SwiftUI.View.italic(Swift.Bool)",
@@ -562,6 +598,7 @@ var s1AcceptedIdentities = []string{
 	"SwiftUI.View.toolbarRole(SwiftUI.ToolbarRole)",
 	"static SwiftUI.Alignment.center.getter",
 	"static SwiftUI.Angle.degrees(Swift.Double)",
+	"static SwiftUI.Font.Weight.bold.getter",
 	"static SwiftUI.SymbolRenderingMode.monochrome.getter",
 	"static SwiftUI.ToolbarRole.editor.getter",
 	"static SwiftUI.UnitPoint.center.getter",
@@ -575,6 +612,7 @@ var s1LookupIdentities = []string{
 	"SwiftUI.Color.RGBColorSpace",
 	"SwiftUI.Divider",
 	"SwiftUI.EmptyView",
+	"SwiftUI.Font.Weight",
 	"SwiftUI.Image",
 	"SwiftUI.Rectangle",
 	"SwiftUI.ShapeStyle",

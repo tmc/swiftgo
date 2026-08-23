@@ -56,6 +56,49 @@ func TestSymbolRenderingModeOracle(t *testing.T) {
 	})
 }
 
+func TestFontWeightOracle(t *testing.T) {
+	oracle := optionalModifierSwiftOracle(t)
+	want := oracle["weight"]
+	onMain(t, func(t testT) {
+		if err := Run(func(a *App) error {
+			payload, err := a.fontWeightValue(s1FontWeightBold)
+			if err != nil {
+				return err
+			}
+			defer payload.Destroy()
+			optional, err := a.rt.NewOptionalSome(payload)
+			if err != nil {
+				return err
+			}
+			defer optional.Destroy()
+			got := append([]byte(nil), unsafe.Slice((*byte)(optional.Pointer()), optional.Type().Layout().Size)...)
+			if !bytes.Equal(got, want) {
+				t.Fatalf("Optional.some(.bold) = %x, Swift oracle %x", got, want)
+			}
+			none, err := a.rt.NewOptionalNone(payload.Type())
+			if err != nil {
+				return err
+			}
+			defer none.Destroy()
+			gotNone := unsafe.Slice((*byte)(none.Pointer()), none.Type().Layout().Size)
+			if wantNone := oracle["weight-none"]; !bytes.Equal(gotNone, wantNone) {
+				t.Fatalf("Optional<Font.Weight>.none = %x, Swift oracle %x", gotNone, wantNone)
+			}
+			view, err := a.Text("bold")
+			if err != nil {
+				return err
+			}
+			out, err := view.FontWeightBold()
+			if err != nil {
+				return err
+			}
+			return out.Close()
+		}); err != nil {
+			t.Fatal(err)
+		}
+	})
+}
+
 func TestSymbolRenderingModeMutation(t *testing.T) {
 	optionalModifierMutation(t, "symbol getter", &s1SymbolRenderingModeMonochrome, "$s7SwiftUI31FabricatedSymbolRenderingGetterACvgZ", func(a *App) (*View, error) {
 		v, err := a.Image("circle")
@@ -70,6 +113,23 @@ func TestSymbolRenderingModeMutation(t *testing.T) {
 			return nil, err
 		}
 		return v.SymbolRenderingModeMonochrome()
+	})
+}
+
+func TestFontWeightMutation(t *testing.T) {
+	optionalModifierMutation(t, "weight getter", &s1FontWeightBold, "$s7SwiftUI26FabricatedFontWeightGetterSdyFZ", func(a *App) (*View, error) {
+		v, err := a.Text("bold")
+		if err != nil {
+			return nil, err
+		}
+		return v.FontWeightBold()
+	})
+	optionalModifierMutation(t, "weight consumer", &s1ModifierFontWeight, "$s7SwiftUI28FabricatedFontWeightConsumeryQrF", func(a *App) (*View, error) {
+		v, err := a.Text("bold")
+		if err != nil {
+			return nil, err
+		}
+		return v.FontWeightBold()
 	})
 }
 
@@ -115,9 +175,15 @@ func hex<T>(_ value: T) -> String {
 let symbol: SymbolRenderingMode? = .monochrome
 let symbolOther: SymbolRenderingMode? = .hierarchical
 let symbolNone: SymbolRenderingMode? = nil
+let weight: Font.Weight? = .bold
+let weightOther: Font.Weight? = .regular
+let weightNone: Font.Weight? = nil
 print("symbol \(hex(symbol))")
 print("symbol-other \(hex(symbolOther))")
 print("symbol-none \(hex(symbolNone))")
+print("weight \(hex(weight))")
+print("weight-other \(hex(weightOther))")
+print("weight-none \(hex(weightNone))")
 `
 	if err := os.WriteFile(source, []byte(program), 0o644); err != nil {
 		t.Fatal(err)
@@ -132,14 +198,14 @@ print("symbol-none \(hex(symbolNone))")
 		t.Fatalf("run Swift oracle: %v: %s", err, out)
 	}
 	fields := strings.Fields(string(out))
-	if len(fields) != 6 {
+	if len(fields) != 12 {
 		t.Fatalf("parse Swift oracle: %q", out)
 	}
 	values := make(map[string][]byte)
 	for i := 0; i < len(fields); i += 2 {
 		values[fields[i]] = decodeHex(t, fields[i+1])
 	}
-	for _, pair := range [][2]string{{"symbol", "symbol-other"}, {"symbol", "symbol-none"}} {
+	for _, pair := range [][2]string{{"symbol", "symbol-other"}, {"symbol", "symbol-none"}, {"weight", "weight-other"}, {"weight", "weight-none"}} {
 		if bytes.Equal(values[pair[0]], values[pair[1]]) {
 			t.Fatalf("Swift oracle cannot distinguish %s from %s: %x", pair[0], pair[1], values[pair[0]])
 		}

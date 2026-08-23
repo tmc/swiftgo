@@ -14,6 +14,7 @@
     {"name": "TypeRGBColorSpace", "identity": "SwiftUI.Color.RGBColorSpace", "kind": "type", "value": "7SwiftUI5ColorV13RGBColorSpaceO"},
     {"name": "TypeToolbarRole", "identity": "SwiftUI.ToolbarRole", "kind": "type", "value": "7SwiftUI11ToolbarRoleV"},
     {"name": "TypeSymbolRenderingMode", "identity": "SwiftUI.SymbolRenderingMode", "kind": "type", "value": "7SwiftUI19SymbolRenderingModeV"},
+    {"name": "TypeFontWeight", "identity": "SwiftUI.Font.Weight", "kind": "type", "value": "7SwiftUI4FontV6WeightV"},
     {"name": "ProtocolView", "identity": "SwiftUI.View", "kind": "protocol", "value": "$s7SwiftUI4ViewMp"},
     {"name": "ProtocolShapeStyle", "identity": "SwiftUI.ShapeStyle", "kind": "protocol", "value": "$s7SwiftUI10ShapeStyleMp"}
   ],
@@ -145,6 +146,14 @@
       "result": {"kind": "none"}
     },
     {
+      "name": "FontWeightBold",
+      "identity": "static SwiftUI.Font.Weight.bold.getter",
+      "minimum_macos": "10.15",
+      "symbol": "$s7SwiftUI4FontV6WeightV4boldAEvgZ",
+      "self": "none",
+      "result": {"kind": "float", "reg": 0}
+    },
+    {
       "name": "EdgeSetInit",
       "identity": "SwiftUI.Edge.Set.init(rawValue: Swift.Int8)",
       "minimum_macos": "10.15",
@@ -196,6 +205,18 @@
       "indirect_result": true,
       "args": [{"kind": "int", "reg": 0}],
       "hidden": [{"name": "receiver-metadata", "reg": 1}, {"name": "receiver-witness", "reg": 2}],
+      "result": {"kind": "none"}
+    },
+    {
+      "name": "ModifierFontWeight",
+      "identity": "SwiftUI.View.fontWeight(SwiftUI.Font.Weight?)",
+      "minimum_macos": "10.15",
+      "symbol": "$s7SwiftUI4ViewPAAE10fontWeightyQrAA4FontV0E0VSgF",
+      "descriptor": "$s7SwiftUI4ViewPAAE10fontWeightyQrAA4FontV0E0VSgFQOMQ",
+      "self": "pointer",
+      "indirect_result": true,
+      "args": [{"kind": "int", "reg": 0}, {"kind": "int", "width": 1, "align": 1, "reg": 1}],
+      "hidden": [{"name": "receiver-metadata", "reg": 2}, {"name": "receiver-witness", "reg": 3}],
       "result": {"kind": "none"}
     },
     {

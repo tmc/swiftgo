@@ -67,6 +67,14 @@
     "mutation": "TestSymbolRenderingModeMutation"
   },
   {
+    "name": "View.FontWeightBold",
+    "go": "View.FontWeightBold()",
+    "s1_identities": ["static SwiftUI.Font.Weight.bold.getter", "SwiftUI.View.fontWeight(SwiftUI.Font.Weight?)", "SwiftUI.Font.Weight"],
+    "evidence": "Optional capability over a direct double payload and AnyView.fontWeight consumer caller ABI",
+    "oracle": "TestFontWeightOracle",
+    "mutation": "TestFontWeightMutation"
+  },
+  {
     "name": "View.Offset",
     "go": "View.Offset(x, y float64)",
     "s1_identities": ["SwiftUI.View.offset(x: CoreGraphics.CGFloat, y: CoreGraphics.CGFloat)"],

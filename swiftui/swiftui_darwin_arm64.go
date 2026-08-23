@@ -481,6 +481,49 @@ func (v *View) SymbolRenderingModeMonochrome() (*View, error) {
 	return v.modify("symbolRenderingMode", s1ModifierSymbolRenderingMode, nil, swiftcall.Int(uintptr(optional.Pointer())))
 }
 
+// FontWeightBold consumes v and applies the bold font weight.
+func (v *View) FontWeightBold() (*View, error) {
+	if v == nil || v.app == nil || v.value == nil {
+		return nil, errors.New("swiftui: invalid view")
+	}
+	payload, err := v.app.fontWeightValue(s1FontWeightBold)
+	if err != nil {
+		return nil, err
+	}
+	defer payload.Destroy()
+	optional, err := v.app.rt.NewOptionalSome(payload)
+	if err != nil {
+		return nil, err
+	}
+	defer optional.Destroy()
+	bytes := unsafe.Slice((*byte)(optional.Pointer()), optional.Type().Layout().Size)
+	if len(bytes) != 9 {
+		return nil, fmt.Errorf("Optional<Font.Weight> size = %d, want 9", len(bytes))
+	}
+	return v.modify("fontWeight", s1ModifierFontWeight, nil,
+		swiftcall.Int(uintptr(*(*uint64)(optional.Pointer()))),
+		swiftcall.Int(uintptr(bytes[8])))
+}
+
+func (a *App) fontWeightValue(spec s1CallSpec) (*swiftruntime.ManagedValue, error) {
+	typ, err := a.rt.TypeByMangledName(s1TypeFontWeight)
+	if err != nil {
+		return nil, fmt.Errorf("Font.Weight metadata: %w", err)
+	}
+	payload, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	r, err := a.executeS1(spec, 0, 0, nil, nil)
+	if err != nil {
+		payload.Discard()
+		return nil, fmt.Errorf("Font.Weight static value: %w", err)
+	}
+	*(*uint64)(payload.Pointer()) = uint64(r.F[0][0])
+	payload.SetInitialized()
+	return payload, nil
+}
+
 func (a *App) staticIndirectValue(name, mangled string, spec s1CallSpec) (*swiftruntime.ManagedValue, error) {
 	typ, err := a.rt.TypeByMangledName(mangled)
 	if err != nil {
