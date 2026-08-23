@@ -72,3 +72,74 @@ Preregistered consequences, stated now:
 
 Tagged, windows open; one parent invocation (`TestQ2RStability`) produces all
 children. PASS-count asserted by name. Slot requested per fleet rules.
+
+---
+
+## Results (appended 2026-08-23 after the run; preregistration above unchanged
+## from aa50661, sha256 6153f6b6413a7fa6615290052f07ba3487f579926230b2f03b06c9cb6b0ba571,
+## recorded in aa50661's own message before the file was ever hashed again)
+
+Raw per-variant counts over N=22 (UPDATED / STAYED / TRAP):
+
+| variant | UPDATED | STAYED | TRAP | label |
+| --- | --- | --- | --- | --- |
+| clone | 22 | 0 | 0 | STABLE-UPDATED |
+| z4 | 0 | 0 | 22 | STABLE-TRAP |
+| z5 | 0 | 0 | 22 | STABLE-TRAP |
+| z6 | 22 | 0 | 0 | STABLE-UPDATED |
+| z7 | 22 | 0 | 0 | STABLE-UPDATED |
+| ptronly | 0 | 0 | 22 | STABLE-TRAP |
+| lowonly | 0 | 0 | 22 | STABLE-TRAP |
+| metaswap | 0 | 0 | 22 | STABLE-TRAP |
+| suppress | 0 | 22 | 0 | STABLE-STAYED |
+| assembled | 22 | 0 | 0 | STABLE-UPDATED |
+| poisondisc | 0 | 0 | 22 | STABLE-TRAP |
+| empty | 0 | 0 | 22 | STABLE-TRAP |
+
+[PROVED: `TestQ2RStability`, one parent invocation, 264 children, 115.8s;
+PASS-count asserted by name.]
+
+## Findings
+
+1. **Within this batch, every row is perfectly stable — zero flaps in 264
+   runs.** The mechanical labels are unambiguous.
+2. **But four rows disagree with the afternoon's single samples**: z5, lowonly,
+   metaswap, and empty were recorded as CLEAN MISSES this afternoon and are
+   uniformly TRAPS tonight, under the same code and same bridge dylib. This is
+   instability ACROSS TIME, not across runs of a batch. The morning poison
+   survive-then-trap pattern was the same phenomenon seen inside two samples.
+3. Per the preregistered consequence rules:
+   - Rule 2 fires: the afternoon matched-field record's clean-miss claims
+     (z5/metaspaw as "identity carriers proven by clean miss") are DOWNGRADED
+     by banner to time-sensitive single samples; tonight they trap.
+   - Rules 3 and 4 do NOT fire: clone is STABLE-UPDATED 22/22 and suppress is
+     STABLE-STAYED 22/22. The harness observation edge held for every one of
+     264 windows, so all downstream Q2 render results stand.
+4. Robust conclusions that survive resampling: full-clone notification works
+   (22/22); suppression never moves the render (22/22); assembled-with-exact-
+   re-encoding works (22/22); z6/z7 unmatched (22/22 each); z4/ptronly/
+   lowonly/metaswap/poisondisc/empty all trap reliably TONIGHT.
+5. What must be retracted as established: the claimed distinction between
+   "clean miss" and "trap" as a function of WHICH word was modified. Tonight
+   the split tracks TIME, not modification site. The honest statement is:
+   deviation-from-original content produces EITHER a clean miss OR a traversal
+   trap, unpredictably across sessions, and the mechanism selecting between
+   them is UNMEASURED.
+
+## Consequence for §9
+
+Unchanged in direction, weakened in precision: runtime-emitted keypaths DO
+drive invalidation when byte-consistent with the compiled original (clone/
+assembled, 44/44 combined), and ANY tested deviation fails — either by missing
+or by trapping. S3 cannot build on "corruption-tolerant" matching, because
+none was ever demonstrated. The next experiment remains synthetic observing
+bodies (t33); the trap-vs-miss selector is newly named as its own question.
+
+Reproduction:
+
+```sh
+cd /Users/tmc/tmp/swiftgo-fleet6-pathc && export GOWORK=off \
+  SWIFTUI_SIBLING_REPO=/Volumes/tmc/go/src/github.com/tmc/swiftui \
+  SWIFTUI_ORACLE_BRIDGE_PATH=$HOME/tmp/claude-tmp/swiftui-oracle-bridge/arm64-apple-macosx/release/libSwiftUIBridge.dylib
+go test -count=1 -timeout 90m -tags=swiftuioracle -run '^TestQ2RStability$' -v ./internal/swiftuiprobe/
+```
