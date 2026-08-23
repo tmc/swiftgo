@@ -614,3 +614,43 @@ down.
 Related: correction 13 (`ResultSpec.Width`) above, and the item 3
 preregistration `docs/specs/swiftui-glass-regular-2026-08-23.md`, which records
 the refuted prediction beside its refutation.
+
+---
+
+## Correction banner (2026-08-23): S1 counts drifted
+
+Line 21 of this file records, verbatim:
+
+> After the spacing interval the exact state is 36 S1 calls, 18 S1 lookups, and
+> 36 Supported operations.
+
+That was true at commit `67aa5e8`. It is no longer current. Re-derived
+2026-08-23 from the probe testdata:
+
+- `jq '{calls:(.calls|length),lookups:(.lookups|length)}' internal/swiftuiprobe/testdata/s1/callplans.json` → **47 calls, 24 lookups**
+- `jq 'length' internal/swiftuiprobe/testdata/v2/operations.json` → **40 operations**
+
+Derived at commit `83f5ac6` (`83f5ac6` was HEAD when these jq commands ran).
+Commits since `67aa5e8` that moved the figures (`git log 67aa5e8..83f5ac6 --
+internal/swiftuiprobe/testdata/s1/ internal/swiftuiprobe/testdata/v2/operations.json`):
+
+- `602423d` swiftui: add SubmitLabel.done and GlassEffectTransition.identity
+- `637a289` swiftui: add ScrollBounceBehavior with owned Axis.Set injection
+- `83f5ac6` swiftui: add View.GlassEffect with generic consumer ABI
+
+These numbers are anchored to `83f5ac6`; path-a and path-b are landing further
+S1 identities, so treat any later read as potentially stale rather than wrong.
+Re-derive with the jq commands above and record the commit you derived at.
+
+**Falsifier:** if `git log 67aa5e8..HEAD -- internal/swiftuiprobe/testdata/s1/
+internal/swiftuiprobe/testdata/v2/operations.json` shows no commit touching
+those paths, or if the jq commands above return anything other than
+47/24/40 at commit `83f5ac6`, this banner is wrong and should itself be
+corrected by append.
+
+**Update, later on 2026-08-23:** path-a landed `080ea06` in
+`/Users/tmc/tmp/swiftgo-fleet6-patha` (not yet merged), binding Circle.init and
+EmptyView.init as S1 leaves: counts there are **49 / 24 / 40** — calls +2,
+lookups and operations unchanged, since both identities back existing Supported
+operations. The 47/24/40 above remains true at `83f5ac6`; this is the
+anchor mechanism working as intended.
