@@ -436,3 +436,51 @@ through the SwiftUI handle. A `.tbd` is a link-time stub and its target list
 describes the stub; it is not the authority on what dyld resolves at runtime.
 Where the two appear to disagree, the runtime probe wins and the `.tbd` was
 being misread.
+
+## Appended 2026-08-23 (session AE0DCC58): correction 12
+
+Belongs with the worktree traps in "Operational traps" above, beside
+`GOWORK=off`. That section covers `internal/swiftuiprobe`. It does NOT cover
+`./swiftui`, which has a second, worse trap.
+
+**`./swiftui` needs `SWIFTUI_SIBLING_REPO`, and setting it is not enough.**
+
+`swiftui/swiftui_darwin_arm64_test.go:265 oraclePath` resolves
+`filepath.Dir(file)/../../swiftui/internal/swift`. From `swiftgo/swiftui/`
+that is NOT a subdirectory of this repo — it is the SIBLING repo
+`/Volumes/tmc/go/src/github.com/tmc/swiftui`. `swiftgo/swiftui/internal/swift`
+does not exist in a worktree or in the main tree, and never has. So a worktree
+baseline for this package is wrong by default:
+
+    GOWORK=off \
+    SWIFTUI_SIBLING_REPO=/Volumes/tmc/go/src/github.com/tmc/swiftui \
+    go test -count=1 -timeout 90m -tags swiftuioracle ./swiftui -v
+
+Measured 2026-08-23 while taking a BEFORE count for queue item 1. Three
+attempts, the first two producing numbers that looked like results:
+
+    attempt 1  PASS=64 FAIL=46, all at 0.00s, chdir ...: no such file or directory
+    attempt 2  SWIFTUI_SIBLING_REPO set to the WORKTREE's own swiftui/ dir.
+               The override TOOK EFFECT and the run failed identically.
+    attempt 3  pointed at the real sibling repo: PASS=110 SKIP=21 FAIL=0
+
+### RULE: an override must be validated against what it points at, not merely set
+
+Attempt 2 is the dangerous one and generalises past this instance. The
+override was read, the derived path changed, and the run still failed — so the
+fix appeared applied and the failures read as real. Nothing in the output
+distinguished "override wrong" from "code broken". Only checking whether the
+target directory existed at all resolved it.
+
+Same medicine as the known positive in correction 8: assert the thing you are
+pointing at resolves to a real oracle BEFORE reading anything into a pass/fail
+split. An override that silently points at nothing is a can't-fail check
+wearing the appearance of a configured one.
+
+Pointing at the sibling repo is also what keeps a worktree baseline comparable
+to a main-tree run — same oracle sources, not a new variable.
+
+Guard on the test COUNT per the rule at 269e3db. PASS=64 FAIL=46 satisfies a
+failures-only check no better than PASS=0 does.
+
+Ruled by 4700E2BD as correction 12.
