@@ -295,3 +295,21 @@ cleanly (wrong metadata word, missing word-5 pointer) or traps (broken
 traversal structure); NO observed state combines differing content with a
 successful notification. The route conclusion (two of three artifacts shed;
 runtime emission works when real references are carried) is unchanged.
+
+---
+
+## SECOND CORRECTION appended 2026-08-23 — refining the same-evening correction
+
+The evening banner above said word 3 corruption "traps on repeat runs" and
+called the one survival luck. The resampled matrix
+(`docs/specs/keypath-stability-2026-08-23.md`, corrected classifier) splits
+that in two:
+
+- poisondisc (zeroed discriminator half): STABLY matches, 22/22 moved-anyway.
+  That half genuinely does not participate in matching.
+- poison (offset encoding +8): GENUINELY BISTABLE — 16/22 matched anyway,
+  6/22 trapped. The afternoon single was a draw from a real distribution.
+
+The route conclusion (two of three artifacts shed; runtime emission works when
+byte-consistent with the original) is unchanged. The offset-encoding field is
+bistable and must not be relied on by S3 until explained.
