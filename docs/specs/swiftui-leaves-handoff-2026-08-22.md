@@ -540,3 +540,77 @@ different evidence:**
   does not require catching the ABI misbehaving.
 
 Choosing the second and claiming the first would be the error to avoid.
+
+---
+
+## CORRECTION 14 — 2026-08-23, AE0DCC58
+
+**Record 11's stated mechanism is wrong. `@_originallyDefinedIn` is not what
+re-homes a SwiftUICore type's mangling module.**
+
+### The wrong claim, kept visible
+
+Record 11 was banked as: `@_originallyDefinedIn(module:)` overrides the
+mangling module, so a SwiftUICore-resident type mangles `7SwiftUI`. Item 1
+(`GlassEffectTransition`) and item 2 (`Axis`/`Axis.Set`) were both scored as
+instances of it. The item 2 handback to 4700E2BD stated:
+
+> "Record 11 is now confirmed by two independent instances."
+
+**That claim was wrong.** The two instances were not independent of a
+confounder, and the mechanism they were taken to confirm does not hold.
+
+### What refuted it
+
+Queue item 3 went looking for a negative control: `SwiftUICore.Glass` carries
+NO `@_originallyDefinedIn` (verified at the interface — the two lines above the
+declaration are both `@available`). Under record 11 as written it should mangle
+its residence module. It does not:
+
+    $s7SwiftUI5GlassV7regularACvgZ   resolves
+    $s7SwiftUI5GlassVMa              resolves
+
+Fabricated negatives miss, so the resolution is real and not a wildcard.
+
+### The actual mechanism
+
+`SwiftUICore.swiftinterface` line 3, `// swift-module-flags:`
+
+    -module-abi-name SwiftUI
+
+A module-wide build flag. Every type in SwiftUICore mangles `7SwiftUI`
+unconditionally, attribute or no attribute. (Line 4 additionally carries
+`-public-module-name SwiftUI`.) Verified independently at the SDK by 4700E2BD
+rather than credited from this session's report.
+
+### Why the two earlier instances looked independent and were not
+
+That interface contains **5537** `@_originallyDefinedIn` occurrences. Both
+`GlassEffectTransition` and `Axis` happen to carry one. With the attribute
+present on that many declarations, picking two SwiftUICore types and finding
+the attribute on both is close to certain — so agreement between them is
+evidence about the flag, not about the attribute. Two confirmations of a cause
+that is not the operative one.
+
+### The corrected rule, which is strictly better
+
+> A type residing in a module built with `-module-abi-name X` mangles `X`,
+> with NO per-declaration attribute check required. Read the interface's
+> `// swift-module-flags:` line FIRST.
+
+Cheaper to apply (one grep of a header, not a per-type attribute scan), and it
+has no confound. Record 11 as previously stated is superseded, not deleted.
+
+### The generalisable failure
+
+A rule confirmed twice inside a population where the confound is nearly
+universal has not been confirmed twice. The check that would have caught it is
+the one that finally did: deliberately look for a NEGATIVE control — an
+instance that lacks the proposed cause and should therefore lack the effect.
+Two positives are not evidence of a mechanism when the alternative cause is
+present in both. This applies beyond mangling and is the reason to write it
+down.
+
+Related: correction 13 (`ResultSpec.Width`) above, and the item 3
+preregistration `docs/specs/swiftui-glass-regular-2026-08-23.md`, which records
+the refuted prediction beside its refutation.
