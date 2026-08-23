@@ -289,3 +289,29 @@ Deletion costs no coverage. Those same three tests are what a genuine
 regression of this pump would redden, so the protection was always the suite's
 existing mutation and witness teeth; the knob duplicated that signal and
 mislabelled it. The reasoning now lives in the comment on `probeRunLoop`.
+
+### RULE: a measurement asserts its test count
+
+Stated as a rule rather than a story, because it cost two cycles here and the
+failure is silent.
+
+**Every blind, mutation, or gate measurement asserts the expected TEST COUNT
+before anything is read into the pass/fail split.**
+
+`go test -run` exits 0 when its pattern matches nothing, and a build or harness
+failure can yield zero tests. Both are indistinguishable from a clean run if
+only failures are counted:
+
+    $ go test -count=1 ./swiftui -run 'Test(NoSuchTest)$'
+    ok  github.com/tmc/swiftgo/swiftui  0.404s [no tests to run]
+    EXIT=0
+
+Observed here in three distinct forms on 2026-08-23: a missing `GOWORK=off` in
+a detached worktree (0 tests, reported `FAIL=0`); a bridge path that does not
+resolve in a worktree (58 failures, all environmental, none from the thing
+under measurement); and the `-run` alternation above.
+
+Count `--- PASS` and `--- FAIL` lines and compare against the expected total.
+Reject the run when the count is wrong, or when the failure count is far above
+what the thing under test could plausibly cause. A measurement that cannot
+distinguish "no failures" from "no tests" is not a measurement.
