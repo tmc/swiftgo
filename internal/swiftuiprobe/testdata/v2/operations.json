@@ -15,6 +15,13 @@
     "mutation": "TestVStackMutation"
   },
   {
+    "name": "VStackAligned",
+    "go": "App.VStackAligned(HorizontalAlignment, ...*View)",
+    "evidence": "fresh caller IR, exported leading getter and VStack initializer, and Swift rendering differential",
+    "oracle": "TestStackAlignmentOracle",
+    "mutation": "TestStackAlignmentMutation"
+  },
+  {
     "name": "Host",
     "go": "App.Host(*View)",
     "evidence": "persistent host render",
@@ -197,6 +204,13 @@
     "evidence": "T38 shared stack fold with measured HStack initializer; axis differential against VStack",
     "oracle": "TestHStackOracle",
     "mutation": "TestHStackMutation"
+  },
+  {
+    "name": "HStackAligned",
+    "go": "App.HStackAligned(VerticalAlignment, ...*View)",
+    "evidence": "fresh caller IR, exported top getter and HStack initializer, and Swift rendering differential",
+    "oracle": "TestStackAlignmentOracle",
+    "mutation": "TestStackAlignmentMutation"
   },
   {
     "name": "Spacer",

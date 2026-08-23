@@ -156,11 +156,13 @@ var nonS1SupportedExemptions = map[string]string{
 	"BoolBinding":   "runtime binding primitive, not an S1 generated leaf",
 	"ForEach":       "generic collection composition predates S1",
 	"HStack":        "stack-fold implementation predates S1",
+	"HStackAligned": "parameterized extension of the measured stack-fold implementation",
 	"Host":          "AppKit host operation, not a SwiftUI leaf",
 	"Host.Replace":  "AppKit host operation, not a SwiftUI leaf",
 	"Host.Show":     "AppKit host operation, not a SwiftUI leaf",
 	"Host.Snapshot": "AppKit host operation, not a SwiftUI leaf",
 	"VStack":        "stack-fold implementation predates S1",
+	"VStackAligned": "parameterized extension of the measured stack-fold implementation",
 }
 
 var s1IdentityExemptions = map[string]string{

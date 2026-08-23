@@ -267,13 +267,39 @@ const (
 	horizontalAlignmentCenter = "$s7SwiftUI19HorizontalAlignmentV6centerACvgZ"
 )
 
+var (
+	// static SwiftUI.HorizontalAlignment.leading.getter : SwiftUI.HorizontalAlignment
+	horizontalAlignmentLeading = "$s7SwiftUI19HorizontalAlignmentV7leadingACvgZ"
+	// SwiftUI.VStack.init(alignment: SwiftUI.HorizontalAlignment, spacing: CoreGraphics.CGFloat?, content: () -> A) -> SwiftUI.VStack<A>
+	vstackAlignedInit = vstackInit
+)
+
+// HorizontalAlignment identifies a supported VStack alignment.
+type HorizontalAlignment uint8
+
+const (
+	// HorizontalAlignmentLeading aligns children on their leading edges.
+	HorizontalAlignmentLeading HorizontalAlignment = iota
+)
+
 // VStack consumes children and returns their balanced binary TupleView fold.
 func (a *App) VStack(children ...*View) (*View, error) {
 	return a.stack("VStack", vstackDescriptor, horizontalAlignmentCenter, vstackInit, children)
 }
 
+// VStackAligned consumes children and returns their balanced binary TupleView
+// fold with the requested horizontal alignment.
+func (a *App) VStackAligned(alignment HorizontalAlignment, children ...*View) (*View, error) {
+	switch alignment {
+	case HorizontalAlignmentLeading:
+		return a.stack("VStack", vstackDescriptor, horizontalAlignmentLeading, vstackAlignedInit, children)
+	default:
+		return nil, fmt.Errorf("swiftui: unsupported horizontal alignment %d", alignment)
+	}
+}
+
 // stack folds children into a TupleView and wraps it in the stack whose
-// descriptor, center-alignment getter, and initializer symbols are given.
+// descriptor, alignment getter, and initializer symbols are given.
 // VStack and HStack share every step; only those three symbols differ.
 func (a *App) stack(name, descriptor, center, initializer string, children []*View) (*View, error) {
 	if len(children) == 0 {
