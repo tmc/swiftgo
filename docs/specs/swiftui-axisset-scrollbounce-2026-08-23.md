@@ -221,3 +221,86 @@ suite of lookup teeth can be complete and still prove nothing about values.
 `@_originallyDefinedIn` situation as `GlassEffectTransition` in record 11.
 With two independent instances the pattern is CONFIRMED rather than a single
 case, and the mangling-module ruling (ruling 9) holds for both.
+
+---
+
+## Result, 2026-08-23 (appended after authoring; AE0DCC58)
+
+### Conservation, scored
+
+    BEFORE (HEAD 6d9353e)   40 calls / 20 lookups / 38 operations
+    PREDICTED               44 / 21 / 39
+    NAMED ALTERNATIVES      44 / 22 / 39  (Axis.Set needs metadata)
+                            43 / 21 / 39  (one member getter suffices)
+    MEASURED AFTER          44 / 21 / 39
+
+The PRIMARY arm hit. NEITHER named alternative hit, and both are recorded as
+missed rather than quietly dropped:
+
+- `Axis.Set` needs **no** type metadata lookup. The direct `i8` is never
+  materialised through a `ManagedValue`, so the predicted asymmetry between
+  the two arms is real: one lookup for the `sret` arm, zero for the direct arm.
+- Both member getters ARE needed. The composition tooth below is what makes
+  that a measured fact rather than a preference.
+
+Exemptions: NONE added, as predicted.
+
+Totals in `swiftui/generate_test.go` moved 40 -> 44 and 20 -> 21.
+
+### The gate CATCHES the addition
+
+Entries removed from `operations.json` with the call plans and lookup in
+place; `TestS1SupportedSharingIsExact` reddens on exactly the five new
+identities and nothing else. Restored, regenerated, three gates pass with the
+count asserted at 3.
+
+### Five teeth, each proven RED
+
+    behavior_getter   $s7SwiftUI36FabricatedScrollBounceBehaviorGetterACvgZ
+    axis_horizontal   $s7SwiftUI33FabricatedAxisSetHorizontalGetterAEvgZ
+    axis_vertical     $s7SwiftUI31FabricatedAxisSetVerticalGetterAEvgZ
+    consumer          $s7SwiftUI38FabricatedScrollBounceBehaviorConsumeryQrF
+    composition       no symbol at all
+
+Neutering the mutations turns all five red, each naming its own reason:
+
+    FabricatedScrollBounceBehaviorGetter mutation unexpectedly passed
+    FabricatedAxisSetHorizontalGetter mutation unexpectedly passed
+    FabricatedAxisSetVerticalGetter mutation unexpectedly passed
+    FabricatedScrollBounceBehaviorConsumer mutation unexpectedly passed
+    dropping neutered still composed 3, the full set; the OR is not real
+
+### Why the composition tooth is the one that matters
+
+The first four fail with "not found in loaded images" — symbol lookups, which
+can see neither a value nor a convention. The composition tooth changes **no
+symbol at all**: every call still resolves, the leaf still succeeds, and only
+the composed VALUE moves. Its RED proof is a value disagreement, not a
+resolution failure, which is exactly the class of defect the other four are
+blind to.
+
+It asserts the oracle's composed value (3) specifically, plus that the
+composed value differs from either member. `!= 0` would have been green for a
+leaf that never composed anything, since `horizontal` is 1 and `vertical` is 2.
+
+### The sret arm
+
+`indirectLeafResultLayout` from item 1 was reused unchanged for the consumer's
+opaque result: 10 / 16 / 8 against compiled Swift. That code was written for
+item 1's one-argument consumers and needed no change for a two-argument one,
+which is a small piece of evidence that the descriptor path generalises.
+
+### Tagged suite
+
+Recorded in the handback message; two runs, and the name+status join against
+the item 1 baseline.
+
+### What this slice did NOT measure
+
+- Default argument generators. `axes:` has a default and this slice always
+  supplies it explicitly. **UNMEASURED**, by choice, stated in advance.
+- Whether the callee guarantees zero-extension of the `i8` result. See
+  correction 13; a Go probe cannot witness it.
+- Item 2's cost as a predictor for item 3. Item 2 introduced a new mechanism
+  and item 3 (`Glass.regular`) introduces another (default Shape metadata and
+  witness). Not comparable, in either direction.
