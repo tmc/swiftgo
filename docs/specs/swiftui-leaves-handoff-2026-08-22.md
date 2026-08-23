@@ -356,3 +356,65 @@ so the indirect result is the SHAPE of the metadata/VWT path rather than a
 departure from it. `HorizontalAlignment` returning direct `i64` independently
 corroborates this record's own note that the alignment interval is
 non-comparable.
+
+---
+
+## Appended 2026-08-23 (session AE0DCC58): correction 11, and 10 amended
+
+### 11. SwiftUICore residence resolves through a DECLARED re-export
+
+`GlassEffectTransition.identity` is the **first** identity in this line where
+the mangling module and the owning image diverge: it mangles `7SwiftUI` and is
+exported by SwiftUICore. It is recorded as the first case so the next one is
+recognised as a pattern rather than re-litigated.
+
+It needs no image field in `callplans.json`. Measured, not assumed, with the
+existing lookup's own path and flags
+(`swiftruntime/swiftruntime.go:103`, `RTLD_LAZY|RTLD_LOCAL`):
+
+    dlopen /System/Library/Frameworks/SwiftUI.framework/SwiftUI
+      KNOWN POSITIVE  ToolbarRole.editor     RESOLVED   (SwiftUI-resident, landed)
+      CANDIDATE A     SubmitLabel.done       RESOLVED   (SwiftUI-resident)
+      CANDIDATE B     Glass.identity         RESOLVED   (SwiftUICore-resident)
+      FABRICATED      does-not-exist         absent
+
+**This is a load-bearing finding, not a non-event.** Every future
+SwiftUICore-resident identity depends on it, and an unrecorded "it just worked"
+is how a silent dependency is discovered the hard way.
+
+The mechanism is a declared re-export, so the dependency is on stated ABI
+rather than on incidental symbol visibility. `SwiftUI.tbd` carries:
+
+    reexported-libraries:
+      - targets:   [ x86_64-macos, arm64e-macos ]
+        libraries: [ .../CoreTransferable, .../DeveloperToolsSupport,
+                     '/System/Library/Frameworks/SwiftUICore.framework/Versions/A/SwiftUICore' ]
+
+**Falsifier for this finding:** if SwiftUI ever stops re-exporting SwiftUICore,
+every SwiftUICore-resident identity stops resolving at once. The failure would
+present as several unrelated capabilities breaking together, with nothing
+pointing at the re-export. If that is ever seen, check
+`reexported-libraries` in `SwiftUI.tbd` first.
+
+### 10 amended: check whether the baseline is already RECORDED
+
+Correction 10 said a falsifier must not assume an unmeasured baseline. That is
+the weaker half. In this case the baseline was not unmeasured — it was
+**already recorded in the repository, contradicting the prediction, readable in
+ten seconds**:
+
+    "identity": "static SwiftUI.ToolbarRole.editor.getter",
+    "indirect_result": true
+
+and 22 of the 36 landed calls declare `indirect_result`. So the belief was not
+merely unverified, it was already refuted by a file we own.
+
+**Both halves of the rule:** before preregistering a property of a baseline,
+first check whether that property is already RECORDED; if it is not, either
+measure it in the same pass or phrase the falsifier relative to it so scoring
+cannot proceed without measuring it.
+
+Useful consequence, which cleanly separates two questions that looked like one:
+`indirect_result` is an existing modelled field, so neither queue-item-1 leaf
+needs a schema change for its CONVENTION. The image question above was the only
+possible schema gap, and it is now closed as "no field needed".
