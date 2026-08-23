@@ -4,13 +4,10 @@ package swiftuiprobe
 
 import (
 	"bytes"
-	"context"
 	"fmt"
 	"os"
-	"os/exec"
 	"runtime"
 	"testing"
-	"time"
 
 	"github.com/tmc/swiftgo/internal/dl"
 	"github.com/tmc/swiftgo/swiftcall"
@@ -31,6 +28,83 @@ func t10ReportUnimplemented(t testT, route string) {
 	t.Helper()
 	t.Fatalf("UNIMPLEMENTED CAPABILITY: the %s press route is a stub in t10_appkit_darwin.go; "+
 		"this is unbuilt work, not a defect", route)
+}
+
+// envLimitedMarker prefixes a failure caused by the host rather than by the
+// code under test.
+//
+// It is a distinct marker from UNIMPLEMENTED CAPABILITY because the two owe
+// different things: unimplemented work is owed by us, an environment limit is
+// not owed by anyone until the environment changes. Both stay RED. A skip
+// would be the third option and is the wrong one -- a skip is not evidence,
+// and a route that silently does not run is indistinguishable from one that
+// runs and finds nothing.
+//
+// Grep the suite for ENVIRONMENT-LIMITED to list them. The reason a permanently
+// red test is tolerable here is that it is *named*: a reader counting reds can
+// subtract these without reading the code, which is the thing an unlabelled
+// permanent red destroys.
+const envLimitedMarker = "ENVIRONMENT-LIMITED"
+
+func t10ReportEnvironmentLimited(t testT, route, why string) {
+	t.Helper()
+	t.Fatalf("%s: the %s press route is built and correct as far as it can be exercised here, "+
+		"but %s", envLimitedMarker, route, why)
+}
+
+// requireNotEnvironmentLimited turns a child's environment limit into the
+// parent's own labelled failure, so the marker is on the top-level FAIL rather
+// than buried in a quoted child log.
+func requireNotEnvironmentLimited(t testT, out []byte) {
+	t.Helper()
+	if line, ok := envLimitedLine(out); ok {
+		t.Fatalf("%s", line)
+	}
+}
+
+// envLimitedLine is split out from requireNotEnvironmentLimited so it can be
+// tested: the failure path above ends in Fatalf and cannot be exercised
+// directly.
+func envLimitedLine(out []byte) (string, bool) {
+	i := bytes.Index(out, []byte(envLimitedMarker))
+	if i < 0 {
+		return "", false
+	}
+	line := out[i:]
+	if j := bytes.IndexByte(line, '\n'); j >= 0 {
+		line = line[:j]
+	}
+	return string(line), true
+}
+
+// TestEnvironmentLimitedDetection is the tooth for the marker.
+//
+// Without it the two environment-limited tests could go on failing with a
+// perfectly ordinary message -- a renamed marker, a Fatalf that wraps the line
+// so the parent no longer matches it -- and nothing would say so, because they
+// were already red. A red test cannot report that its own reason stopped being
+// reported.
+func TestEnvironmentLimitedDetection(t *testing.T) {
+	for _, tt := range []struct {
+		name string
+		out  string
+		want string
+	}{
+		{"absent", "--- FAIL: something\n    ordinary failure\n", ""},
+		{"present", "prefix\n    " + envLimitedMarker + ": the appaccessibility route\nmore\n",
+			envLimitedMarker + ": the appaccessibility route"},
+		{"unterminated", "x " + envLimitedMarker + ": trailing", envLimitedMarker + ": trailing"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			line, ok := envLimitedLine([]byte(tt.out))
+			if ok != (tt.want != "") {
+				t.Fatalf("ok = %v, want %v", ok, tt.want != "")
+			}
+			if line != tt.want {
+				t.Fatalf("line = %q, want %q", line, tt.want)
+			}
+		})
+	}
 }
 
 func TestT10ButtonInteraction(t *testing.T) {
@@ -67,15 +141,17 @@ func TestT10ButtonInteraction(t *testing.T) {
 			t10ReportUnimplemented(t, method)
 		}
 		if result == t10AXNoWindow {
-			t.Fatalf("UNAVAILABLE ON THIS HOST: the %s press route is built and this process is "+
-				"trusted for accessibility, but the accessibility server publishes no AXWindow for "+
-				"it -- AXWindows and AXChildren both come back holding the application element. "+
-				"See TestT10AccessibilityWindowNotPublished", method)
+			t10ReportEnvironmentLimited(t, method,
+				"the accessibility server publishes no AXWindow for this process -- AXWindows "+
+					"holds one entry whose role is AXApplication and AXChildren is the application "+
+					"element plus the menu bar. A property of an unbundled go test binary; "+
+					"bundling was considered and declined, since it would change how all of the "+
+					"suite runs to satisfy two tests. See TestT10AccessibilityWindowNotPublished")
 		}
 		if result == t10AXUntrusted {
-			t.Fatalf("UNAVAILABLE ON THIS HOST: the %s press route is built, but this process "+
-				"is not trusted for accessibility (AXIsProcessTrusted is false); grant the test "+
-				"binary Accessibility access to run it", method)
+			t10ReportEnvironmentLimited(t, method,
+				"this process is not trusted for accessibility (AXIsProcessTrusted is false); "+
+					"grant the test binary Accessibility access to run it")
 		}
 		if result == 0 {
 			t.Fatalf("Button %s path found no actionable accessibility element", method)
@@ -98,44 +174,35 @@ func TestT10ButtonInteraction(t *testing.T) {
 }
 
 func TestT10ButtonInteractionOracle(t *testing.T) {
-	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT10ButtonInteraction$", "-test.timeout=10s")
-	cmd.Env = append(os.Environ(),
+	out, err := runChild(t, "T10ButtonInteraction/oracle", []string{
 		"SWIFTUI_T10_INTERACTION_CHILD=1",
 		"SWIFTUI_T10_INTERACTION=appaccessibility",
 		"SWIFTUI_T10_INTERACTION_EXIT_AFTER_RESULT=1",
-	)
-	out, err := cmd.CombinedOutput()
+	}, "-test.run=^TestT10ButtonInteraction$")
+	requireNotEnvironmentLimited(t, out)
 	if err != nil {
 		t.Fatalf("action oracle: %v: %s", err, out)
 	}
 	if !bytes.Contains(out, []byte("swiftgo T10 action oracle active")) {
 		t.Fatalf("action oracle exited without its assertion: %s", out)
 	}
-	if ctx.Err() != nil {
-		t.Fatalf("action oracle timed out: %s", out)
-	}
 }
 
 func TestT10ButtonInteractionMutation(t *testing.T) {
-	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT10ButtonInteraction$", "-test.timeout=10s")
-	cmd.Env = append(os.Environ(),
+	out, err := runChild(t, "T10ButtonInteraction/mutation", []string{
 		"SWIFTUI_T10_INTERACTION_CHILD=1",
 		"SWIFTUI_T10_INTERACTION=appaccessibility",
 		"SWIFTUI_T10_BAD_SENTINEL=1",
-	)
-	out, err := cmd.CombinedOutput()
+	}, "-test.run=^TestT10ButtonInteraction$")
+	// Before the mutation is judged: a child that never reached the sentinel
+	// because the host published no window has not refuted anything, and must
+	// not be reported as a mutation that failed early.
+	requireNotEnvironmentLimited(t, out)
 	if err == nil {
 		t.Fatalf("wrong-sentinel mutation unexpectedly passed: %s", out)
 	}
 	if !bytes.Contains(out, []byte("swiftgo T10 wrong-sentinel mutation active: got 2, want 1")) {
 		t.Fatalf("wrong-sentinel mutation failed before its action assertion: %s", out)
-	}
-	if ctx.Err() != nil {
-		t.Fatalf("wrong-sentinel mutation timed out: %s", out)
 	}
 }
 
