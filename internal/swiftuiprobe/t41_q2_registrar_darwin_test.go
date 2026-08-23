@@ -10,7 +10,7 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/tmc/swiftgo/internal/dl"
+	"github.com/ebitengine/purego"
 	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftruntime"
 )
@@ -44,16 +44,12 @@ var t41LibSystem uintptr
 func t41NearAlloc(t testT, hint, n uintptr) uintptr {
 	t.Helper()
 	if t41MmapFn == nil {
-		h, err := dl.Dlopen("/usr/lib/libSystem.B.dylib", dl.RTLD_NOW|dl.RTLD_GLOBAL)
+		h, err := purego.Dlopen("/usr/lib/libSystem.B.dylib", purego.RTLD_NOW|purego.RTLD_GLOBAL)
 		if err != nil {
 			t.Fatalf("dlopen libSystem: %v", err)
 		}
 		t41LibSystem = h
-		p, err := dl.Dlsym(h, "mmap")
-		if err != nil {
-			t.Fatalf("resolve mmap: %v", err)
-		}
-		t41MmapFn = *(*func(addr, length uintptr, prot, flags, fd int32, offset int64) uintptr)(unsafe.Pointer(&p))
+		purego.RegisterLibFunc(&t41MmapFn, h, "mmap")
 	}
 	const (
 		protRead    = 0x1
@@ -189,35 +185,50 @@ func TestQ2RegistrarRouteControl(t *testing.T) {
 		// Build the variant's keypath argument.
 		kpArg := keyPathOrig.R1
 		switch variant {
-		case "clone":
-			clone := t41NearAlloc(t, keyPathOrig.R1, 128)
-			src := t41Words(keyPathOrig.R1, 16)
-			for i, w := range src {
-				*(*uintptr)(unsafe.Pointer(clone + uintptr(i*8))) = w
+		case "clone", "assembled", "poison", "poisondisc", "empty":
+			// Round 2 lesson, recorded: a verbatim mmap copy faults inside
+			// Swift — word 1 of a live keypath object is refcount-bearing
+			// (it drifted between two dumps in the same process), and ARC
+			// operations on non-object memory trap. The clone therefore gets
+			// a REAL header: swift_allocObject with the original's metadata
+			// word, payload copied from word 2 up.
+			// The "empty" variant copies NO payload at all (fresh allocation
+			// is zeroed): it measures whether the notified keypath needs any
+			// component content or is an opaque token on this SDK.
+			allocFn, err := rt.Symbol("swift_allocObject")
+			if err != nil {
+				t.Fatal(err)
 			}
-			t.Logf("M1b clone at %#x words: %v", clone, t41Words(clone, 8))
-			kpArg = clone
-		case "assembled", "poison":
-			asm := t41NearAlloc(t, keyPathOrig.R1, 128)
-			// Assembly policy: carry the class-metadata and header words,
-			// then write the component from MEASURED values rather than
-			// copying them. The component lives in word 2 per M1a; its low
-			// half is the discriminator, high half the stored-property
-			// offset. If M1a shows nonzero words beyond the component span
-			// this policy is wrong and the falsifier names the diff.
-			comp := kw[2]
-			offset := uint32(valueOffset)
-			if variant == "poison" {
-				offset += 8
+			obj, err := swiftcall.Invoke(allocFn, 0, 0, []swiftcall.Arg{
+				swiftcall.Int(kw[0]), swiftcall.Int(64), swiftcall.Int(7),
+			})
+			if err != nil || obj.R1 == 0 {
+				t.Fatalf("swift_allocObject(keypath clone): %#x, %v", obj.R1, err)
 			}
-			assembled := []uintptr{kw[0], kw[1],
-				uintptr(comp&0xffffffff) | uintptr(offset)<<32}
-			for i, w := range assembled {
-				*(*uintptr)(unsafe.Pointer(asm + uintptr(i*8))) = w
+			defer rt.Release(obj.R1)
+			payload := t41Words(keyPathOrig.R1, 8)
+			if variant != "empty" {
+				for i := 2; i < len(payload); i++ {
+					*(*uintptr)(unsafe.Pointer(obj.R1 + uintptr(i*8))) = payload[i]
+				}
 			}
-			t.Logf("M2 assembled at %#x words: %v (component %#x -> disc=%#08x offset=%d)",
-				asm, t41Words(asm, 8), comp, comp&0xffffffff, offset)
-			kpArg = asm
+			if variant != "clone" {
+				// Assembled (and its poisoned twin) rebuilds the offset field
+				// from MEASURED values instead of copying it. M1a shows the
+				// field at word 3 low 16 bits holding valueOffset*2
+				// (0x20 for offset 16); re-encoded, not copied.
+				enc := uint64(valueOffset) << 1
+				if variant == "poison" {
+					enc = uint64(valueOffset+8) << 1
+				}
+				w3 := *(*uint64)(unsafe.Pointer(obj.R1 + 24))
+				*(*uint64)(unsafe.Pointer(obj.R1 + 24)) = (w3 &^ 0xffff) | enc
+				t.Logf("M2 assembled at %#x: word3 %#x -> %#x (encoded offset %d)",
+					obj.R1, w3, w3&^0xffff|enc, enc)
+			} else {
+				t.Logf("M1b clone at %#x words: %v", obj.R1, t41Words(obj.R1, 8))
+			}
+			kpArg = obj.R1
 		case "suppress":
 			// no keypath use at all
 		default:
@@ -265,7 +276,7 @@ func TestQ2RegistrarRouteControl(t *testing.T) {
 		updated := !equalBytes(before, after)
 
 		switch variant {
-		case "poison", "suppress":
+		case "poison", "suppress", "poisondisc":
 			if updated && mutated {
 				fmt.Fprintf(os.Stderr, "swiftgo Q2R %s moved-anyway\n", variant)
 				os.Exit(1)
@@ -313,7 +324,7 @@ func TestQ2ROracle(t *testing.T) {
 // child while printing its red marker — i.e. the render stayed put. A tooth
 // whose render moved prints moved-anyway and exits 1, which fails here.
 func TestQ2RTeeth(t *testing.T) {
-	for _, v := range []string{"poison", "suppress"} {
+	for _, v := range []string{"poison", "suppress", "poisondisc"} {
 		out, err := runChild(t, "TestQ2RegistrarRouteControl",
 			[]string{"SWIFTUI_Q2R_CHILD=1", "SWIFTUI_Q2R_VARIANT=" + v},
 			"-test.run=^TestQ2RegistrarRouteControl$")
