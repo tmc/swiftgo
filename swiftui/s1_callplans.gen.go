@@ -24,8 +24,11 @@ const s1TypeGlassEffectTransition = "7SwiftUI21GlassEffectTransitionV"
 const s1TypeSymbolRenderingMode = "7SwiftUI19SymbolRenderingModeV"
 const s1TypeFontWeight = "7SwiftUI4FontV6WeightV"
 const s1TypePointerStyle = "7SwiftUI12PointerStyleV"
+const s1TypeGlass = "7SwiftUI5GlassV"
+const s1TypeDefaultGlassEffectShape = "7SwiftUI23DefaultGlassEffectShapeV"
 const s1ProtocolView = "$s7SwiftUI4ViewMp"
 const s1ProtocolShapeStyle = "$s7SwiftUI10ShapeStyleMp"
+const s1ProtocolShape = "$s7SwiftUI5ShapeMp"
 
 const s1SymbolTextInit = "$s7SwiftUI4TextV8verbatimACSS_tcfC"
 const s1SymbolAnyViewInit = "$s7SwiftUI7AnyViewVyACxcAA0D0RzlufC"
@@ -64,6 +67,10 @@ const s1SymbolModifierGlassEffectTransition = "$s7SwiftUI4ViewPAAE21glassEffectT
 const s1DescriptorModifierGlassEffectTransition = "$s7SwiftUI4ViewPAAE21glassEffectTransitionyQrAA05GlasseF0VFQOMQ"
 const s1SymbolModifierScrollBounceBehavior = "$s7SwiftUI4ViewPAAE20scrollBounceBehavior_4axesQrAA06ScrolleF0V_AA4AxisO3SetVtF"
 const s1DescriptorModifierScrollBounceBehavior = "$s7SwiftUI4ViewPAAE20scrollBounceBehavior_4axesQrAA06ScrolleF0V_AA4AxisO3SetVtFQOMQ"
+const s1SymbolGlassRegular = "$s7SwiftUI5GlassV7regularACvgZ"
+const s1SymbolDefaultGlassEffectShapeInit = "$s7SwiftUI23DefaultGlassEffectShapeVACycfC"
+const s1SymbolModifierGlassEffect = "$s7SwiftUI4ViewPAAE11glassEffect_2inQrAA5GlassV_qd__tAA5ShapeRd__lF"
+const s1DescriptorModifierGlassEffect = "$s7SwiftUI4ViewPAAE11glassEffect_2inQrAA5GlassV_qd__tAA5ShapeRd__lFQOMQ"
 const s1SymbolModifierSymbolRenderingMode = "$s7SwiftUI4ViewPAAE19symbolRenderingModeyQrAA06SymboleF0VSgF"
 const s1DescriptorModifierSymbolRenderingMode = "$s7SwiftUI4ViewPAAE19symbolRenderingModeyQrAA06SymboleF0VSgFQOMQ"
 const s1SymbolModifierFontWeight = "$s7SwiftUI4ViewPAAE10fontWeightyQrAA4FontV0E0VSgF"
@@ -505,6 +512,46 @@ var s1ModifierScrollBounceBehavior = s1CallSpec{
 	},
 }
 
+var s1GlassRegular = s1CallSpec{
+	Identity:     "static SwiftUI.Glass.regular.getter",
+	MinimumMacOS: "26.0",
+	Plan: swiftcall.Plan{
+		Symbol:         s1SymbolGlassRegular,
+		IndirectResult: true,
+	},
+}
+
+var s1DefaultGlassEffectShapeInit = s1CallSpec{
+	Identity:     "SwiftUI.DefaultGlassEffectShape.init()",
+	MinimumMacOS: "26.0",
+	Plan: swiftcall.Plan{
+		Symbol:         s1SymbolDefaultGlassEffectShapeInit,
+		IndirectResult: true,
+	},
+}
+
+var s1ModifierGlassEffect = s1CallSpec{
+	Identity:     "SwiftUI.View.glassEffect(_: SwiftUI.Glass, in: some SwiftUI.Shape)",
+	MinimumMacOS: "26.0",
+	Descriptor:   s1DescriptorModifierGlassEffect,
+	Hidden:       []string{"receiver-metadata", "shape-metadata", "receiver-witness", "shape-witness"},
+	Plan: swiftcall.Plan{
+		Symbol:         s1SymbolModifierGlassEffect,
+		Self:           swiftcall.SelfPointer,
+		IndirectResult: true,
+		Args: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
+		},
+		Hidden: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 2, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 3, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 4, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 5, Stack: -1},
+		},
+	},
+}
+
 var s1ModifierSymbolRenderingMode = s1CallSpec{
 	Identity:     "SwiftUI.View.symbolRenderingMode(SwiftUI.SymbolRenderingMode?)",
 	MinimumMacOS: "12.0",
@@ -784,6 +831,9 @@ var s1CallPlans = []s1CallSpec{
 	s1ModifierSubmitLabel,
 	s1ModifierGlassEffectTransition,
 	s1ModifierScrollBounceBehavior,
+	s1GlassRegular,
+	s1DefaultGlassEffectShapeInit,
+	s1ModifierGlassEffect,
 	s1ModifierSymbolRenderingMode,
 	s1ModifierFontWeight,
 	s1ModifierPointerStyle,
@@ -802,6 +852,7 @@ var s1AcceptedIdentities = []string{
 	"SwiftUI.AnyView.init<A where A: SwiftUI.View>(A)",
 	"SwiftUI.Button<SwiftUI.Text>.init(_: SwiftUI.LocalizedStringKey, action: () -> Swift.Void)",
 	"SwiftUI.Color.init(_: SwiftUI.Color.RGBColorSpace, red: Swift.Double, green: Swift.Double, blue: Swift.Double, opacity: Swift.Double)",
+	"SwiftUI.DefaultGlassEffectShape.init()",
 	"SwiftUI.Divider.init()",
 	"SwiftUI.Edge.Set.init(rawValue: Swift.Int8)",
 	"SwiftUI.HStack.init<Content where Content: SwiftUI.View>(alignment: SwiftUI.VerticalAlignment, spacing: CoreGraphics.CGFloat?, content: () -> Content)",
@@ -816,6 +867,7 @@ var s1AcceptedIdentities = []string{
 	"SwiftUI.View.fontWeight(SwiftUI.Font.Weight?)",
 	"SwiftUI.View.foregroundStyle<S where S: SwiftUI.ShapeStyle>(S)",
 	"SwiftUI.View.frame(width: CoreGraphics.CGFloat?, height: CoreGraphics.CGFloat?, alignment: SwiftUI.Alignment)",
+	"SwiftUI.View.glassEffect(_: SwiftUI.Glass, in: some SwiftUI.Shape)",
 	"SwiftUI.View.glassEffectTransition(SwiftUI.GlassEffectTransition)",
 	"SwiftUI.View.italic(Swift.Bool)",
 	"SwiftUI.View.offset(x: CoreGraphics.CGFloat, y: CoreGraphics.CGFloat)",
@@ -834,6 +886,7 @@ var s1AcceptedIdentities = []string{
 	"static SwiftUI.Axis.Set.horizontal.getter",
 	"static SwiftUI.Axis.Set.vertical.getter",
 	"static SwiftUI.Font.Weight.bold.getter",
+	"static SwiftUI.Glass.regular.getter",
 	"static SwiftUI.GlassEffectTransition.identity.getter",
 	"static SwiftUI.HorizontalAlignment.leading.getter",
 	"static SwiftUI.PointerStyle.link.getter",
@@ -851,14 +904,17 @@ var s1LookupIdentities = []string{
 	"SwiftUI.Circle",
 	"SwiftUI.Color",
 	"SwiftUI.Color.RGBColorSpace",
+	"SwiftUI.DefaultGlassEffectShape",
 	"SwiftUI.Divider",
 	"SwiftUI.EmptyView",
 	"SwiftUI.Font.Weight",
+	"SwiftUI.Glass",
 	"SwiftUI.GlassEffectTransition",
 	"SwiftUI.Image",
 	"SwiftUI.PointerStyle",
 	"SwiftUI.Rectangle",
 	"SwiftUI.ScrollBounceBehavior",
+	"SwiftUI.Shape",
 	"SwiftUI.ShapeStyle",
 	"SwiftUI.Spacer",
 	"SwiftUI.SubmitLabel",

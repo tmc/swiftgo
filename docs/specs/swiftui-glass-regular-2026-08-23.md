@@ -232,3 +232,156 @@ Green after the fact proves nothing.
 - Whether the callee zero-extends an `i8` result. Correction 13, separate slice,
   4700E2BD's to schedule.
 - Any cost prediction for a later slice.
+
+---
+
+## Result, 2026-08-23 (appended after authoring; AE0DCC58)
+
+### Conservation, scored
+
+    BEFORE (HEAD f54f6b4)   44 calls / 21 lookups / 39 operations
+    PREDICTED               47 / 24 / 40
+    NAMED ALTERNATIVES      48 / 22 / 40  (Conformance route fails, getWitnessTable forced)
+                            47 / 25 / 40  (wrong-shape tooth needs a registered Rectangle lookup)
+    MEASURED AFTER          47 / 24 / 40
+
+The PRIMARY arm hit. Neither named alternative hit, and both are recorded as
+missed rather than dropped:
+
+- The Conformance route WORKS. `swift_conformsToProtocol` returns a witness for
+  `DefaultGlassEffectShape` against the `SwiftUI.Shape` protocol descriptor, so
+  no conformance-descriptor symbol and no new runtime API were needed. The
+  route was not switched mid-authoring.
+- `TypeRectangle` was ALREADY a registered lookup, so the second alternative
+  could not arise. That is luck, not foresight: the alternative was named
+  because a test-only conformer might have needed registering, and it happened
+  to be present for an unrelated operation.
+
+Exemptions: NONE added, as predicted. Schema change: NONE. New runtime API:
+NONE.
+
+### The gate CATCHES the addition
+
+With the call plans and the three lookups in place and the `operations.json`
+entry removed, `TestGeneratedSupported` reddens on exactly the six new
+identities and nothing else:
+
+    static SwiftUI.Glass.regular.getter
+    SwiftUI.DefaultGlassEffectShape.init()
+    SwiftUI.View.glassEffect(_: SwiftUI.Glass, in: some SwiftUI.Shape)
+    SwiftUI.Glass
+    SwiftUI.Shape
+    SwiftUI.DefaultGlassEffectShape
+
+Restored, regenerated, gates pass. Demonstrated BEFORE the totals moved.
+
+### A PREREGISTERED TOOTH THAT MEASUREMENT REFUTED
+
+`wrong_shape` was preregistered as: substitute a different `Shape` conformer
+into the shape slot of the four-entry pack and require the opaque result type
+to MOVE. **It cannot fail, and it was not kept as a tooth.**
+
+Compiled Swift:
+
+    default 80 80 8
+    rect    80 80 8
+    sametype true
+
+The runtime agrees, and the runtime is the authoritative check because it is
+what the tooth would actually have run — `swift_getOpaqueTypeMetadata` returns
+the IDENTICAL metadata pointer for both packs:
+
+    default shape opaque type 0x1f4f28e70
+    rectangle opaque type     0x1f4f28e70
+    same type pointer: true
+
+`glassEffect`'s opaque result does not depend on its shape type parameter. A
+tooth requiring the result to move would have been green forever, on a leaf
+where nothing was being tested — the exact shape of decoration this record has
+called out before.
+
+The static answer alone was NOT treated as sufficient. `type(of:)` on an opaque
+type could have been resolved at compile time; the tooth's real claim is about
+runtime metadata, so it was measured at runtime before the tooth was withdrawn.
+
+### What replaced it — three teeth that CAN fail
+
+    shape_pack_is_required            no symbol; the plan must reject a hidden
+                                      pack missing shape-metadata/shape-witness,
+                                      and must order the full pack in measured
+                                      ABI order
+    shape_conformance_discriminates   no symbol; DefaultGlassEffectShape and
+                                      Rectangle must yield witnesses and AnyView
+                                      must NOT. If Conformance returned a table
+                                      for anything, every glassEffect call would
+                                      be passing a fabricated witness into a
+                                      generic Swift function
+    shape_argument_does_not_reach_    the refuted prediction, kept as an
+    result_metadata                   assertion rather than prose, with a named
+                                      falsifier: if a future SDK makes the result
+                                      shape-dependent this reddens and says the
+                                      withdrawn tooth should be reinstated
+
+The refuted prediction is preserved in the test itself, not only in this
+record, so it cannot be lost to a later reader who never opens the spec.
+
+### Seven teeth, four distinct fabricated symbols, all proven RED
+
+    glass_getter     $s7SwiftUI5GlassV31FabricatedGlassRegularGetterACvgZ
+    shape_init       $s7SwiftUI37FabricatedDefaultGlassEffectShapeInitVACycfC
+    consumer         $s7SwiftUI4ViewPAAE29FabricatedGlassEffectConsumerQrF
+    shape_protocol   $s7SwiftUI23FabricatedShapeProtocolMp
+    shape_pack_is_required             no symbol
+    shape_conformance_discriminates    no symbol
+    shape_argument_does_not_reach_...  no symbol
+
+Neutered, each reddens naming its own reason:
+
+    FabricatedGlassRegularGetter mutation unexpectedly passed
+    FabricatedDefaultGlassEffectShapeInit mutation unexpectedly passed
+    FabricatedGlassEffectConsumer mutation unexpectedly passed
+    FabricatedShapeProtocol mutation unexpectedly passed
+    glassEffect built a hidden pack without shape-metadata or shape-witness
+    AnyView reported a SwiftUI.Shape conformance; the witness is not discriminating
+    glassEffect result metadata now depends on the shape: 0x1f4f29040 vs 0x2a2d31ad0
+
+Mutation and restoration were done by file copy, never by `git checkout --`,
+because the tree carried uncommitted work throughout.
+
+### The two questions, answered by measurement
+
+**(1) Lookup or witness?** Both, separably. Metadata is a type lookup; the
+witness comes from that metadata plus the `Shape` protocol descriptor. Cost was
+the predicted +2 lookups and no new API. The compiler's own route — the
+conformance descriptor symbol plus `swift_getWitnessTable` — was not taken and
+is not needed.
+
+**(2) Does the generic consumer need anything the descriptor path lacks?** No,
+with one correction to the encouragement item 2 offered:
+
+- The descriptor PATH generalises. `Hidden` is an ordered array, `modify`
+  merges `extraHidden`, and `OpaqueType` takes a variable-length pack. Four
+  entries needed no schema change and no API change.
+- Item 1's TEST HELPER `indirectLeafResultLayout` does NOT generalise: it
+  hardcodes a two-entry pack. `glassResultType` is a separate helper, not a
+  reuse. Item 2's single datapoint was correctly labelled encouragement rather
+  than a baseline, and this is where the distinction paid.
+
+### A note on how the hidden order was established
+
+The call's `x3..x6` order and the opaque-result generic pack order are the
+SAME order — { receiver metadata, shape metadata, receiver witness, shape
+witness } — read off the caller IR, where the four values stored into the
+32-byte pack at `%0` are literally the same four SSA values passed in
+`x3..x6`. This was measured, not inferred from item 2's two-entry shape.
+
+### What this slice did NOT measure
+
+- Default argument generators. Both parameters have defaults; both are supplied
+  explicitly. UNMEASURED, by choice, stated in advance.
+- Whether the shape metadata and witness affect RENDERING. This slice proves
+  they are required by the plan and that the witness is a discriminating
+  conformance answer; it does not prove the framework varies its output with
+  them. The refuted tooth is the reason this is called out.
+- `Glass.clear`, `Glass.identity`, `tint`, `interactive`.
+- Whether the callee zero-extends an `i8` result. Correction 13, separate slice.

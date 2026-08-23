@@ -19,8 +19,11 @@
     {"name": "TypeSymbolRenderingMode", "identity": "SwiftUI.SymbolRenderingMode", "kind": "type", "value": "7SwiftUI19SymbolRenderingModeV"},
     {"name": "TypeFontWeight", "identity": "SwiftUI.Font.Weight", "kind": "type", "value": "7SwiftUI4FontV6WeightV"},
     {"name": "TypePointerStyle", "identity": "SwiftUI.PointerStyle", "kind": "type", "value": "7SwiftUI12PointerStyleV"},
+    {"name": "TypeGlass", "identity": "SwiftUI.Glass", "kind": "type", "value": "7SwiftUI5GlassV"},
+    {"name": "TypeDefaultGlassEffectShape", "identity": "SwiftUI.DefaultGlassEffectShape", "kind": "type", "value": "7SwiftUI23DefaultGlassEffectShapeV"},
     {"name": "ProtocolView", "identity": "SwiftUI.View", "kind": "protocol", "value": "$s7SwiftUI4ViewMp"},
-    {"name": "ProtocolShapeStyle", "identity": "SwiftUI.ShapeStyle", "kind": "protocol", "value": "$s7SwiftUI10ShapeStyleMp"}
+    {"name": "ProtocolShapeStyle", "identity": "SwiftUI.ShapeStyle", "kind": "protocol", "value": "$s7SwiftUI10ShapeStyleMp"},
+    {"name": "ProtocolShape", "identity": "SwiftUI.Shape", "kind": "protocol", "value": "$s7SwiftUI5ShapeMp"}
   ],
   "calls": [
     {
@@ -323,6 +326,36 @@
       "indirect_result": true,
       "args": [{"kind": "int", "reg": 0}, {"kind": "int", "width": 1, "align": 1, "reg": 1}],
       "hidden": [{"name": "receiver-metadata", "reg": 2}, {"name": "receiver-witness", "reg": 3}],
+      "result": {"kind": "none"}
+    },
+    {
+      "name": "GlassRegular",
+      "identity": "static SwiftUI.Glass.regular.getter",
+      "minimum_macos": "26.0",
+      "symbol": "$s7SwiftUI5GlassV7regularACvgZ",
+      "self": "none",
+      "indirect_result": true,
+      "result": {"kind": "none"}
+    },
+    {
+      "name": "DefaultGlassEffectShapeInit",
+      "identity": "SwiftUI.DefaultGlassEffectShape.init()",
+      "minimum_macos": "26.0",
+      "symbol": "$s7SwiftUI23DefaultGlassEffectShapeVACycfC",
+      "self": "none",
+      "indirect_result": true,
+      "result": {"kind": "none"}
+    },
+    {
+      "name": "ModifierGlassEffect",
+      "identity": "SwiftUI.View.glassEffect(_: SwiftUI.Glass, in: some SwiftUI.Shape)",
+      "minimum_macos": "26.0",
+      "symbol": "$s7SwiftUI4ViewPAAE11glassEffect_2inQrAA5GlassV_qd__tAA5ShapeRd__lF",
+      "descriptor": "$s7SwiftUI4ViewPAAE11glassEffect_2inQrAA5GlassV_qd__tAA5ShapeRd__lFQOMQ",
+      "self": "pointer",
+      "indirect_result": true,
+      "args": [{"kind": "int", "reg": 0}, {"kind": "int", "reg": 1}],
+      "hidden": [{"name": "receiver-metadata", "reg": 2}, {"name": "shape-metadata", "reg": 3}, {"name": "receiver-witness", "reg": 4}, {"name": "shape-witness", "reg": 5}],
       "result": {"kind": "none"}
     },
     {

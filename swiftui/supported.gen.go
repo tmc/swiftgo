@@ -39,6 +39,7 @@ var Supported = []Operation{
 	{"View.FontWeightBold", "View.FontWeightBold()", "Optional capability over a direct double payload and AnyView.fontWeight consumer caller ABI", "TestFontWeightOracle", "TestFontWeightMutation"},
 	{"View.Foreground", "View.Foreground(red, green, blue, opacity float64)", "E4 semantic differential; T19 macOS 12 source availability", "TestForegroundOracle", "TestForegroundMutation"},
 	{"View.Frame", "View.Frame(width, height float64)", "E4 semantic differential; T19 macOS 10.15 source availability", "TestFrameOracle", "TestFrameMutation"},
+	{"View.GlassEffect", "View.GlassEffect()", "sret Glass value, sret DefaultGlassEffectShape value, the Shape conformance witness resolved from the protocol descriptor, and the generic AnyView.glassEffect consumer caller ABI with four hidden arguments", "TestGlassEffectOracle", "TestGlassEffectMutation"},
 	{"View.GlassEffectTransitionIdentity", "View.GlassEffectTransitionIdentity()", "S1 GlassEffectTransition.identity VWT value and AnyView.glassEffectTransition consumer caller ABI; SwiftUICore-resident, mangles 7SwiftUI", "TestGlassEffectTransitionOracle", "TestGlassEffectTransitionMutation"},
 	{"View.Italic", "View.Italic()", "E4 semantic differential; T19 macOS 13 source availability", "TestItalicOracle", "TestItalicMutation"},
 	{"View.Offset", "View.Offset(x, y float64)", "E4 semantic differential; T19 macOS 10.15 source availability", "TestOffsetOracle", "TestOffsetMutation"},

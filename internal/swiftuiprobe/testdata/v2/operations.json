@@ -83,6 +83,14 @@
     "mutation": "TestScrollBounceBehaviorMutation"
   },
   {
+    "name": "View.GlassEffect",
+    "go": "View.GlassEffect()",
+    "s1_identities": ["static SwiftUI.Glass.regular.getter", "SwiftUI.DefaultGlassEffectShape.init()", "SwiftUI.View.glassEffect(_: SwiftUI.Glass, in: some SwiftUI.Shape)", "SwiftUI.Glass", "SwiftUI.DefaultGlassEffectShape", "SwiftUI.Shape"],
+    "evidence": "sret Glass value, sret DefaultGlassEffectShape value, the Shape conformance witness resolved from the protocol descriptor, and the generic AnyView.glassEffect consumer caller ABI with four hidden arguments",
+    "oracle": "TestGlassEffectOracle",
+    "mutation": "TestGlassEffectMutation"
+  },
+  {
     "name": "View.SubmitLabelDone",
     "go": "View.SubmitLabelDone()",
     "s1_identities": ["static SwiftUI.SubmitLabel.done.getter", "SwiftUI.View.submitLabel(SwiftUI.SubmitLabel)", "SwiftUI.SubmitLabel"],

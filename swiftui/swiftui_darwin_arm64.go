@@ -653,6 +653,74 @@ func (v *View) indirectValueModifier(method, name, mangled string, valueSpec, mo
 	return v.modify(method, modifierSpec, nil, swiftcall.Int(uintptr(value.Pointer())))
 }
 
+// shapeProtocolSymbol names the SwiftUI.Shape protocol descriptor. It is a
+// variable rather than the generated constant so that a mutation test can
+// fabricate it and prove this lookup is load-bearing. Nothing else assigns to
+// it.
+var shapeProtocolSymbol = s1ProtocolShape
+
+// shapeConformance returns the metadata of the named type and the witness
+// table proving it conforms to SwiftUI.Shape.
+//
+// The compiler reaches the same witness through the conformance descriptor
+// symbol and swift_getWitnessTable. That route is not available here, so the
+// witness is resolved from the protocol descriptor instead; the two produce
+// the same table.
+func (a *App) shapeConformance(mangled string) (swiftruntime.Type, uintptr, error) {
+	shape, err := a.rt.ProtocolBySymbol(shapeProtocolSymbol)
+	if err != nil {
+		return swiftruntime.Type{}, 0, err
+	}
+	typ, err := a.rt.TypeByMangledName(mangled)
+	if err != nil {
+		return swiftruntime.Type{}, 0, err
+	}
+	witness, ok := typ.Conformance(shape)
+	if !ok {
+		return swiftruntime.Type{}, 0, fmt.Errorf("%s does not conform to SwiftUI.Shape", typ.Name())
+	}
+	return typ, witness, nil
+}
+
+// GlassEffect consumes v and applies the regular glass effect in the default
+// glass effect shape.
+//
+// glassEffect is generic over its shape, so the call carries four hidden
+// arguments where a non-generic modifier carries two: metadata and a View
+// witness for the receiver, and metadata and a Shape witness for the shape.
+// Those same four values, in that same order, are the generic arguments of the
+// opaque result type.
+//
+// Glass is not @frozen, so it returns indirectly regardless of its size, and
+// the shape argument is generic and therefore also indirect. Both travel to
+// the modifier as pointers.
+func (v *View) GlassEffect() (*View, error) {
+	if v == nil || v.app == nil || v.value == nil {
+		return nil, errors.New("swiftui: invalid view")
+	}
+	a := v.app
+	glass, err := a.staticIndirectValue("Glass", s1TypeGlass, s1GlassRegular)
+	if err != nil {
+		return nil, err
+	}
+	defer glass.Destroy()
+	shape, err := a.staticIndirectValue("DefaultGlassEffectShape", s1TypeDefaultGlassEffectShape, s1DefaultGlassEffectShapeInit)
+	if err != nil {
+		return nil, err
+	}
+	defer shape.Destroy()
+	shapeType, shapeWitness, err := a.shapeConformance(s1TypeDefaultGlassEffectShape)
+	if err != nil {
+		return nil, err
+	}
+	hidden := map[string]uintptr{
+		"shape-metadata": shapeType.Pointer(),
+		"shape-witness":  shapeWitness,
+	}
+	return v.modify("glassEffect", s1ModifierGlassEffect, hidden,
+		swiftcall.Int(uintptr(glass.Pointer())), swiftcall.Int(uintptr(shape.Pointer())))
+}
+
 // SymbolRenderingModeMonochrome consumes v and applies monochrome symbol rendering.
 func (v *View) SymbolRenderingModeMonochrome() (*View, error) {
 	if v == nil || v.app == nil || v.value == nil {

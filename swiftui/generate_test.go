@@ -296,7 +296,10 @@ func TestGeneratedS1CallPlans(t *testing.T) {
 	// consumer each, on the measured ToolbarRole footprint.
 	// ScrollBounceBehavior adds an sret getter and a two-argument consumer;
 	// Axis.Set adds two direct-i8 member getters and no metadata lookup.
-	if got, want := len(s1CallPlans), 44; got != want {
+	// Glass adds an sret getter, an sret initializer for the default shape,
+	// and the generic glassEffect consumer, whose four hidden arguments are
+	// carried by the existing ordered Hidden field and need no schema change.
+	if got, want := len(s1CallPlans), 47; got != want {
 		t.Fatalf("S1 call plans = %d, want %d", got, want)
 	}
 	seen := make(map[string]bool)
@@ -322,7 +325,11 @@ func TestGeneratedS1CallPlans(t *testing.T) {
 	// each. Neither needs a protocol witness lookup beyond its type metadata.
 	// ScrollBounceBehavior adds one; Axis.Set adds none, because a direct i8
 	// is never materialised through a ManagedValue.
-	if got, want := len(s1LookupIdentities), 21; got != want {
+	// Glass adds three: metadata for Glass and for DefaultGlassEffectShape,
+	// and the SwiftUI.Shape protocol descriptor. The Shape witness comes from
+	// that protocol plus the shape's metadata, not from a conformance
+	// descriptor symbol, which would have cost new runtime API instead.
+	if got, want := len(s1LookupIdentities), 24; got != want {
 		t.Fatalf("S1 lookup identities = %d, want %d", got, want)
 	}
 	for _, identity := range s1LookupIdentities {
