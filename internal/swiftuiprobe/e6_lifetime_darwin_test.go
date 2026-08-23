@@ -4,13 +4,10 @@ package swiftuiprobe
 
 import (
 	"bytes"
-	"context"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"runtime"
 	"testing"
-	"time"
 )
 
 // TestE6RootLifetime proves the bridge box owns a copied AnyView after the Go
@@ -45,16 +42,13 @@ func TestE6RootLifetime(t *testing.T) {
 }
 
 func TestE6RootLifetimeMutation(t *testing.T) {
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestE6RootLifetime$")
-	cmd.Env = append(os.Environ(), "SWIFTUI_E6_NO_RETAIN=1")
-	out, err := cmd.CombinedOutput()
+	// This child had the tightest bound of any in the suite and the least
+	// visible one: a 10s outer context and no -test.timeout at all, so on a
+	// loaded host it was killed outright with nothing to read.
+	out, err := runChild(t, "TestE6RootLifetime", []string{"SWIFTUI_E6_NO_RETAIN=1"},
+		"-test.run=^TestE6RootLifetime$")
 	if err == nil {
 		t.Fatal("no-retain child unexpectedly passed")
-	}
-	if ctx.Err() != nil {
-		t.Fatalf("no-retain child did not fail promptly:\n%s", out)
 	}
 	if !bytes.Contains(out, []byte("swiftgo E6 no-retain mutation active")) {
 		t.Fatalf("no-retain child failed for the wrong reason:\n%s", out)

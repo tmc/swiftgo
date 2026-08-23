@@ -4,13 +4,10 @@ package swiftuiprobe
 
 import (
 	"bytes"
-	"context"
 	"fmt"
 	"os"
-	"os/exec"
 	"runtime"
 	"testing"
-	"time"
 )
 
 func TestT13VisibleButton(t *testing.T) {
@@ -70,13 +67,9 @@ func TestT13VisibleButtonActionMutation(t *testing.T) {
 
 func t13VisibleButtonChild(t testT, extra []string, marker string, wantFailure bool) {
 	t.Helper()
-	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT13VisibleButton$", "-test.timeout=10s")
-	cmd.Env = append(os.Environ(), "SWIFTUI_T13_VISIBLE_CHILD=1")
-	cmd.Env = append(cmd.Env, extra...)
-	out, err := cmd.CombinedOutput()
-	if (wantFailure && err == nil) || (!wantFailure && err != nil) || !bytes.Contains(out, []byte(marker)) || ctx.Err() != nil {
+	out, err := runChild(t, "TestT13VisibleButton", append([]string{"SWIFTUI_T13_VISIBLE_CHILD=1"}, extra...),
+		"-test.run=^TestT13VisibleButton$")
+	if (wantFailure && err == nil) || (!wantFailure && err != nil) || !bytes.Contains(out, []byte(marker)) {
 		t.Fatalf("visible Button child: %v: %s", err, out)
 	}
 }
@@ -122,16 +115,10 @@ func TestT13HostFillsWindow(t *testing.T) {
 // press-point diagnostic too, so a pass here means the loud failure path is the
 // one that ran, not some other error on the way.
 func TestT13HostAsContentViewMutation(t *testing.T) {
-	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT13HostFillsWindow$", "-test.timeout=45s")
-	cmd.Env = append(os.Environ(), "SWIFTUI_T10_HOST_AS_CONTENT=1")
-	out, err := cmd.CombinedOutput()
+	out, err := runChild(t, "TestT13HostFillsWindow", []string{"SWIFTUI_T10_HOST_AS_CONTENT=1"},
+		"-test.run=^TestT13HostFillsWindow$")
 	if err == nil {
 		t.Fatalf("host-as-content-view mutation unexpectedly passed: %s", out)
-	}
-	if ctx.Err() != nil {
-		t.Fatalf("host-as-content-view mutation timed out: %s", out)
 	}
 	if !bytes.Contains(out, []byte("hosting view does not cover the content area")) {
 		t.Fatalf("host-as-content-view mutation failed for another reason: %s", out)
@@ -142,16 +129,11 @@ func TestT13HostAsContentViewMutation(t *testing.T) {
 // aimed at nothing, naming the geometry, rather than delivering it and
 // reporting an unexplained sentinel of 0.
 func TestT13PressPointMutation(t *testing.T) {
-	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT13VisibleButton$", "-test.timeout=45s")
-	cmd.Env = append(os.Environ(), "SWIFTUI_T13_VISIBLE_CHILD=1", "SWIFTUI_T10_HOST_AS_CONTENT=1")
-	out, err := cmd.CombinedOutput()
+	out, err := runChild(t, "TestT13VisibleButton/press-point",
+		[]string{"SWIFTUI_T13_VISIBLE_CHILD=1", "SWIFTUI_T10_HOST_AS_CONTENT=1"},
+		"-test.run=^TestT13VisibleButton$")
 	if err == nil {
 		t.Fatalf("press-point mutation unexpectedly passed: %s", out)
-	}
-	if ctx.Err() != nil {
-		t.Fatalf("press-point mutation timed out: %s", out)
 	}
 	if !bytes.Contains(out, []byte("hits no view")) {
 		t.Fatalf("press-point mutation did not report the geometry: %s", out)

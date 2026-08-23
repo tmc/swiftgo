@@ -4,13 +4,10 @@ package swiftuiprobe
 
 import (
 	"bytes"
-	"context"
 	"fmt"
 	"os"
-	"os/exec"
 	"runtime"
 	"testing"
-	"time"
 	"unsafe"
 
 	"github.com/tmc/swiftgo/swiftcall"
@@ -231,19 +228,16 @@ func eraseT1Stack(t testT, rt *swiftruntime.Runtime, stack *swiftruntime.Managed
 	return any
 }
 
-// The child's own budget is 10s against a measured runtime of 0.91-1.25s over
-// 30 idle runs and 1.26-1.63s over 20 runs with every core busy: 6.1x the
-// slowest loaded run. It was 2s, which is 1.2x that, and the child overran it
-// in 1 of 4 full-suite runs. A timeout is rejected below as a wrong-reason
-// failure, so a tight budget converts a loaded host into a red suite that says
-// nothing. The outer context stays well above the inner budget so the child
-// times out with a Go trace rather than being killed.
+// The child's budget and its measured distribution are in runChild.
+//
+// This child was re-measured alongside T7's rather than left alone. It was the
+// slower of the two under a concurrent build -- 10.63s worst of 20, past the
+// 10s budget it had -- so the budget was already wrong here too, and no test
+// had gone red to say so.
 func TestT1TupleViewMutation(t *testing.T) {
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT1TupleView$", "-test.timeout=10s")
-	cmd.Env = append(os.Environ(), "SWIFTUI_T1_SWAP_CHILDREN=1")
-	out, err := cmd.CombinedOutput()
+	out, err := runChild(t, "T1TupleView",
+		[]string{"SWIFTUI_T1_SWAP_CHILDREN=1"},
+		"-test.run=^TestT1TupleView$")
 	if err == nil {
 		t.Fatalf("swapped children unexpectedly passed:\n%s", out)
 	}

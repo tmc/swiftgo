@@ -4,13 +4,10 @@ package swiftuiprobe
 
 import (
 	"bytes"
-	"context"
 	"fmt"
 	"os"
-	"os/exec"
 	"runtime"
 	"testing"
-	"time"
 
 	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftruntime"
@@ -88,24 +85,17 @@ func TestT10ButtonConstruction(t *testing.T) {
 }
 
 func TestT10ButtonConstructionMutation(t *testing.T) {
-	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT10ButtonConstruction$", "-test.timeout=10s")
-	cmd.Env = append(os.Environ(),
+	out, err := runChild(t, "TestT10ButtonConstruction", []string{
 		"SWIFTUI_T10_RELEASE_EARLY=1",
 		"MallocScribble=1",
 		"MallocNanoZone=0",
 		"DYLD_INSERT_LIBRARIES=/usr/lib/libgmalloc.dylib",
-	)
-	out, err := cmd.CombinedOutput()
+	}, "-test.run=^TestT10ButtonConstruction$")
 	if err == nil {
 		t.Fatalf("release-early mutation unexpectedly passed: %s", out)
 	}
 	if !bytes.Contains(out, []byte("swiftgo T10 release-early mutation active")) {
 		t.Fatalf("release-early mutation failed before its ownership assertion: %s", out)
-	}
-	if ctx.Err() != nil {
-		t.Fatalf("release-early mutation timed out: %s", out)
 	}
 }
 

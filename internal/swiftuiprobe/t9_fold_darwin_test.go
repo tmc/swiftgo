@@ -4,12 +4,9 @@ package swiftuiprobe
 
 import (
 	"bytes"
-	"context"
 	"fmt"
 	"os"
-	"os/exec"
 	"testing"
-	"time"
 
 	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftruntime"
@@ -184,18 +181,12 @@ func t9Pair(t testT, rt *swiftruntime.Runtime, anyType, tupleType swiftruntime.T
 }
 
 func TestT9TupleFoldMutation(t *testing.T) {
-	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT9TupleFold$/n=5$", "-test.timeout=30s")
-	cmd.Env = append(os.Environ(), "SWIFTUI_T9_DROP_LAST=1")
-	out, err := cmd.CombinedOutput()
+	out, err := runChild(t, "TestT9TupleFold/n=5", []string{"SWIFTUI_T9_DROP_LAST=1"},
+		"-test.run=^TestT9TupleFold$/n=5$")
 	if err == nil {
 		t.Fatalf("dropped child unexpectedly passed: %s", out)
 	}
 	if !bytes.Contains(out, []byte("direct and bridge folded VStack differ")) {
 		t.Fatalf("dropped child failed for wrong reason: %s", out)
-	}
-	if ctx.Err() != nil {
-		t.Fatalf("dropped child timed out: %s", out)
 	}
 }

@@ -4,13 +4,10 @@ package swiftuiprobe
 
 import (
 	"bytes"
-	"context"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"testing"
-	"time"
 
 	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftruntime"
@@ -110,18 +107,12 @@ func t14Render(t testT, view uintptr, name string) []byte {
 }
 
 func TestT14AnyViewIdentityMutation(t *testing.T) {
-	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT14AnyViewIdentity$", "-test.timeout=15s")
-	cmd.Env = append(os.Environ(), "SWIFTUI_T14_BREAK_IDENTITY=1")
-	out, err := cmd.CombinedOutput()
+	out, err := runChild(t, "TestT14AnyViewIdentity", []string{"SWIFTUI_T14_BREAK_IDENTITY=1"},
+		"-test.run=^TestT14AnyViewIdentity$")
 	if err == nil {
 		t.Fatalf("identity-break mutation unexpectedly passed: %s", out)
 	}
 	if !bytes.Contains(out, []byte("swiftgo T14 identity-break mutation active")) {
 		t.Fatalf("identity-break mutation failed before its assertion: %s", out)
-	}
-	if ctx.Err() != nil {
-		t.Fatalf("identity-break mutation timed out: %s", out)
 	}
 }

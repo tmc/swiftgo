@@ -4,7 +4,6 @@ package swiftuiprobe
 
 import (
 	"bytes"
-	"context"
 	"debug/macho"
 	"encoding/binary"
 	"fmt"
@@ -14,7 +13,6 @@ import (
 	"runtime"
 	"strings"
 	"testing"
-	"time"
 	"unsafe"
 
 	"github.com/ebitengine/purego"
@@ -279,14 +277,8 @@ func TestT36StaticConformanceDispatch(t *testing.T) {
 		fmt.Fprintln(os.Stderr, t36DispatchMarker)
 		return
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT36StaticConformanceDispatch$", "-test.timeout=20s")
-	cmd.Env = append(os.Environ(), t36DispatchChild+"=1")
-	out, err := cmd.CombinedOutput()
-	if ctx.Err() != nil {
-		t.Fatalf("static dispatch child timed out: %v\n%s", ctx.Err(), out)
-	}
+	out, err := runChild(t, "TestT36StaticConformanceDispatch", []string{t36DispatchChild + "=1"},
+		"-test.run=^TestT36StaticConformanceDispatch$")
 	if err != nil || !bytes.Contains(out, []byte(t36DispatchMarker)) {
 		t.Fatalf("static dispatch child: %v\n%s", err, out)
 	}

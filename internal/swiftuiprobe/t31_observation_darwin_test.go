@@ -4,13 +4,10 @@ package swiftuiprobe
 
 import (
 	"bytes"
-	"context"
 	"fmt"
 	"os"
-	"os/exec"
 	"runtime"
 	"testing"
-	"time"
 	"unsafe"
 
 	"github.com/tmc/swiftgo/swiftcall"
@@ -211,13 +208,9 @@ func TestT31DirectRegistrarMutation(t *testing.T) {
 
 func t31DirectChild(t *testing.T, extra []string, marker string, wantFailure bool) {
 	t.Helper()
-	ctx, cancel := context.WithTimeout(context.Background(), 25*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT31DirectRegistrarControl$", "-test.timeout=20s")
-	cmd.Env = append(os.Environ(), "SWIFTUI_T31_DIRECT_CHILD=1")
-	cmd.Env = append(cmd.Env, extra...)
-	out, err := cmd.CombinedOutput()
-	if (wantFailure && err == nil) || (!wantFailure && err != nil) || !bytes.Contains(out, []byte(marker)) || ctx.Err() != nil {
+	out, err := runChild(t, "TestT31DirectRegistrarControl", append([]string{"SWIFTUI_T31_DIRECT_CHILD=1"}, extra...),
+		"-test.run=^TestT31DirectRegistrarControl$")
+	if (wantFailure && err == nil) || (!wantFailure && err != nil) || !bytes.Contains(out, []byte(marker)) {
 		t.Fatalf("T31 direct registrar child: %v: %s", err, out)
 	}
 }
@@ -232,13 +225,9 @@ func TestT31CompiledObservationMutation(t *testing.T) {
 
 func t31Child(t *testing.T, extra []string, marker string, wantFailure bool) {
 	t.Helper()
-	ctx, cancel := context.WithTimeout(context.Background(), 25*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT31CompiledObservationControl$", "-test.timeout=20s")
-	cmd.Env = append(os.Environ(), "SWIFTUI_T31_CHILD=1")
-	cmd.Env = append(cmd.Env, extra...)
-	out, err := cmd.CombinedOutput()
-	if (wantFailure && err == nil) || (!wantFailure && err != nil) || !bytes.Contains(out, []byte(marker)) || ctx.Err() != nil {
+	out, err := runChild(t, "TestT31CompiledObservationControl", append([]string{"SWIFTUI_T31_CHILD=1"}, extra...),
+		"-test.run=^TestT31CompiledObservationControl$")
+	if (wantFailure && err == nil) || (!wantFailure && err != nil) || !bytes.Contains(out, []byte(marker)) {
 		t.Fatalf("T31 compiled Observation child: %v: %s", err, out)
 	}
 }

@@ -4,13 +4,10 @@ package swiftuiprobe
 
 import (
 	"bytes"
-	"context"
 	"fmt"
 	"os"
-	"os/exec"
 	"runtime"
 	"testing"
-	"time"
 )
 
 // TestT17CallbackRouting proves two independently constructed Button actions
@@ -156,26 +153,18 @@ func TestT17CallbackRetirementMutation(t *testing.T) {
 
 func t17RetirementChild(t testT, extra []string, marker string, wantFailure bool) {
 	t.Helper()
-	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT17CallbackRetirement$", "-test.timeout=10s")
-	cmd.Env = append(os.Environ(), "SWIFTUI_T17_RETIRE_CHILD=1")
-	cmd.Env = append(cmd.Env, extra...)
-	out, err := cmd.CombinedOutput()
-	if (wantFailure && err == nil) || (!wantFailure && err != nil) || !bytes.Contains(out, []byte(marker)) || ctx.Err() != nil {
+	out, err := runChild(t, "TestT17CallbackRetirement", append([]string{"SWIFTUI_T17_RETIRE_CHILD=1"}, extra...),
+		"-test.run=^TestT17CallbackRetirement$")
+	if (wantFailure && err == nil) || (!wantFailure && err != nil) || !bytes.Contains(out, []byte(marker)) {
 		t.Fatalf("callback retirement child: %v: %s", err, out)
 	}
 }
 
 func t17RoutingChild(t testT, extra []string, marker string, wantFailure bool) {
 	t.Helper()
-	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT17CallbackRouting$", "-test.timeout=10s")
-	cmd.Env = append(os.Environ(), "SWIFTUI_T17_CHILD=1")
-	cmd.Env = append(cmd.Env, extra...)
-	out, err := cmd.CombinedOutput()
-	if (wantFailure && err == nil) || (!wantFailure && err != nil) || !bytes.Contains(out, []byte(marker)) || ctx.Err() != nil {
+	out, err := runChild(t, "TestT17CallbackRouting", append([]string{"SWIFTUI_T17_CHILD=1"}, extra...),
+		"-test.run=^TestT17CallbackRouting$")
+	if (wantFailure && err == nil) || (!wantFailure && err != nil) || !bytes.Contains(out, []byte(marker)) {
 		t.Fatalf("callback routing child: %v: %s", err, out)
 	}
 }

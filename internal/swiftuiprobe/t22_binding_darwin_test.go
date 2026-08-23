@@ -4,13 +4,10 @@ package swiftuiprobe
 
 import (
 	"bytes"
-	"context"
 	"fmt"
 	"os"
-	"os/exec"
 	"runtime"
 	"testing"
-	"time"
 	"unsafe"
 
 	"github.com/tmc/swiftgo/swiftcall"
@@ -227,13 +224,9 @@ func TestT22WrongCellMutation(t *testing.T) {
 
 func t22Child(t *testing.T, extra []string, marker string, wantFailure bool) {
 	t.Helper()
-	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT22BindingRoundTrip$", "-test.timeout=15s")
-	cmd.Env = append(os.Environ(), "SWIFTUI_T22_CHILD=1")
-	cmd.Env = append(cmd.Env, extra...)
-	out, err := cmd.CombinedOutput()
-	if (wantFailure && err == nil) || (!wantFailure && err != nil) || !bytes.Contains(out, []byte(marker)) || ctx.Err() != nil {
+	out, err := runChild(t, "TestT22BindingRoundTrip", append([]string{"SWIFTUI_T22_CHILD=1"}, extra...),
+		"-test.run=^TestT22BindingRoundTrip$")
+	if (wantFailure && err == nil) || (!wantFailure && err != nil) || !bytes.Contains(out, []byte(marker)) {
 		t.Fatalf("binding round-trip child: %v: %s", err, out)
 	}
 }
@@ -244,16 +237,9 @@ func t22Child(t *testing.T, extra []string, marker string, wantFailure bool) {
 // green while the other callback was unprotected.
 func rawCallbackMutation(t *testing.T, run, knob, wantFile string) {
 	t.Helper()
-	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run="+run, "-test.timeout=45s")
-	cmd.Env = append(os.Environ(), knob+"=1")
-	out, err := cmd.CombinedOutput()
+	out, err := runChild(t, knob, []string{knob + "=1"}, "-test.run="+run)
 	if err == nil {
 		t.Fatalf("%s mutation unexpectedly passed: %s", knob, out)
-	}
-	if ctx.Err() != nil {
-		t.Fatalf("%s mutation timed out: %s", knob, out)
 	}
 	if !bytes.Contains(out, []byte(wantFile)) {
 		t.Fatalf("%s mutation failed away from the callback: %s", knob, out)

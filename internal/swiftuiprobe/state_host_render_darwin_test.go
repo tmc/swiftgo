@@ -4,13 +4,10 @@ package swiftuiprobe
 
 import (
 	"bytes"
-	"context"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"testing"
-	"time"
 
 	"github.com/tmc/swiftgo/swiftcall"
 )
@@ -94,18 +91,12 @@ func renderStateHost(t testT, host uintptr, path string) {
 }
 
 func TestStateHostRenderMutation(t *testing.T) {
-	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestStateHostRender$", "-test.timeout=15s")
-	cmd.Env = append(os.Environ(), "SWIFTUI_STATE_KEEP_ROOT=1")
-	out, err := cmd.CombinedOutput()
+	out, err := runChild(t, "TestStateHostRender", []string{"SWIFTUI_STATE_KEEP_ROOT=1"},
+		"-test.run=^TestStateHostRender$")
 	if err == nil {
 		t.Fatalf("root-replacement mutation unexpectedly passed: %s", out)
 	}
 	if !bytes.Contains(out, []byte("swiftgo state root-replacement mutation active")) {
 		t.Fatalf("root-replacement mutation failed for the wrong reason: %s", out)
-	}
-	if ctx.Err() != nil {
-		t.Fatalf("root-replacement mutation timed out: %s", out)
 	}
 }

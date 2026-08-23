@@ -4,12 +4,9 @@ package swiftuiprobe
 
 import (
 	"bytes"
-	"context"
 	"fmt"
 	"os"
-	"os/exec"
 	"testing"
-	"time"
 
 	"github.com/tmc/swiftgo/swiftruntime"
 )
@@ -109,13 +106,9 @@ func TestT18NestedIdentityMutation(t *testing.T) {
 
 func t18IdentityChild(t testT, extra []string, marker string, wantFailure bool) {
 	t.Helper()
-	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT18NestedIdentity$", "-test.timeout=15s")
-	cmd.Env = append(os.Environ(), "SWIFTUI_T18_CHILD=1")
-	cmd.Env = append(cmd.Env, extra...)
-	out, err := cmd.CombinedOutput()
-	if (wantFailure && err == nil) || (!wantFailure && err != nil) || !bytes.Contains(out, []byte(marker)) || ctx.Err() != nil {
+	out, err := runChild(t, "TestT18NestedIdentity", append([]string{"SWIFTUI_T18_CHILD=1"}, extra...),
+		"-test.run=^TestT18NestedIdentity$")
+	if (wantFailure && err == nil) || (!wantFailure && err != nil) || !bytes.Contains(out, []byte(marker)) {
 		t.Fatalf("nested identity child: %v: %s", err, out)
 	}
 }

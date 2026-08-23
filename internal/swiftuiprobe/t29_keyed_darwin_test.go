@@ -4,12 +4,9 @@ package swiftuiprobe
 
 import (
 	"bytes"
-	"context"
 	"fmt"
 	"os"
-	"os/exec"
 	"testing"
-	"time"
 
 	"github.com/tmc/swiftgo/swiftarray"
 	"github.com/tmc/swiftgo/swiftcall"
@@ -275,14 +272,8 @@ func t29KeyedAnyView(t testT, rt *swiftruntime.Runtime, alloc *swiftarray.Alloca
 // fault would be an ordinary RED result carrying the child's trace. The
 // expectation is unchanged: this test requires the hand-built pattern to work.
 func TestT29HandBuiltKeyPath(t *testing.T) {
-	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT29CompiledKeyPath$", "-test.timeout=45s")
-	cmd.Env = append(os.Environ(), "SWIFTUI_T29_HAND_BUILT_KEYPATH=1")
-	out, err := cmd.CombinedOutput()
-	if ctx.Err() != nil {
-		t.Fatalf("T29 hand-built key path timed out: %s", out)
-	}
+	out, err := runChild(t, "TestT29CompiledKeyPath/hand-built",
+		[]string{"SWIFTUI_T29_HAND_BUILT_KEYPATH=1"}, "-test.run=^TestT29CompiledKeyPath$")
 	if err != nil {
 		t.Fatalf("T29 hand-built key path: %v: %s", err, out)
 	}
@@ -291,12 +282,9 @@ func TestT29HandBuiltKeyPath(t *testing.T) {
 // TestT29ContentMutation makes the checked-in callback-count assertion go
 // red in a child process. The marker comes from the assertion itself.
 func TestT29ContentMutation(t *testing.T) {
-	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT29CompiledKeyPath$", "-test.timeout=15s")
-	cmd.Env = append(os.Environ(), "SWIFTUI_T29_BAD_CONTENT_COUNT=1")
-	out, err := cmd.CombinedOutput()
-	if err == nil || ctx.Err() != nil || !bytes.Contains(out, []byte("swiftgo T29 content-count mutation active: got 14, want 15")) {
+	out, err := runChild(t, "TestT29CompiledKeyPath", []string{"SWIFTUI_T29_BAD_CONTENT_COUNT=1"},
+		"-test.run=^TestT29CompiledKeyPath$")
+	if err == nil || !bytes.Contains(out, []byte("swiftgo T29 content-count mutation active: got 14, want 15")) {
 		t.Fatalf("T29 content-count mutation: %v: %s", err, out)
 	}
 }
@@ -311,16 +299,10 @@ func TestT29ContentMutation(t *testing.T) {
 // 0 of 20 after. A green T29 that stays green under this knob is not measuring
 // the trampoline.
 func TestT29RawCallbackMutation(t *testing.T) {
-	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT29CompiledKeyPath$", "-test.timeout=45s")
-	cmd.Env = append(os.Environ(), "SWIFTUI_T29_RAW_CALLBACK=1")
-	out, err := cmd.CombinedOutput()
+	out, err := runChild(t, "TestT29CompiledKeyPath/raw-callback",
+		[]string{"SWIFTUI_T29_RAW_CALLBACK=1"}, "-test.run=^TestT29CompiledKeyPath$")
 	if err == nil {
 		t.Fatalf("T29 raw-callback mutation unexpectedly passed: %s", out)
-	}
-	if ctx.Err() != nil {
-		t.Fatalf("T29 raw-callback mutation timed out: %s", out)
 	}
 	if !bytes.Contains(out, []byte("t29_keyed_darwin.go")) {
 		t.Fatalf("T29 raw-callback mutation failed away from the content closure: %s", out)
@@ -331,12 +313,9 @@ func TestT29RawCallbackMutation(t *testing.T) {
 // expected snapshot still carries the original leaf type and serials, so the
 // equality assertion must fail if it is actually measuring keyed State.
 func TestT29IdentityBreakMutation(t *testing.T) {
-	ctx, cancel := context.WithTimeout(context.Background(), 25*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT29CompiledKeyPath$", "-test.timeout=20s")
-	cmd.Env = append(os.Environ(), "SWIFTUI_T29_BREAK_IDENTITY=1")
-	out, err := cmd.CombinedOutput()
-	if err == nil || ctx.Err() != nil || !bytes.Contains(out, []byte("swiftgo T29 identity-break mutation active: keyed state did not follow its key")) {
+	out, err := runChild(t, "TestT29CompiledKeyPath", []string{"SWIFTUI_T29_BREAK_IDENTITY=1"},
+		"-test.run=^TestT29CompiledKeyPath$")
+	if err == nil || !bytes.Contains(out, []byte("swiftgo T29 identity-break mutation active: keyed state did not follow its key")) {
 		t.Fatalf("T29 identity-break mutation: %v: %s", err, out)
 	}
 }

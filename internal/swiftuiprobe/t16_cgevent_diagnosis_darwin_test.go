@@ -4,12 +4,9 @@ package swiftuiprobe
 
 import (
 	"bytes"
-	"context"
 	"fmt"
 	"os"
-	"os/exec"
 	"testing"
-	"time"
 )
 
 // TestT16CGEventPreflight records the public, non-prompting accessibility and
@@ -97,15 +94,13 @@ func TestT16CGEventRunLoopOracle(t *testing.T) {
 
 func t16CGEventPostDiagnosisChild(t testT, runLoop bool) {
 	t.Helper()
-	ctx, cancel := context.WithTimeout(context.Background(), 6*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT16CGEventPostDiagnosis$", "-test.timeout=30s")
-	cmd.Env = append(os.Environ(), "SWIFTUI_T16_CGEVENT_CHILD=1")
+	env := []string{"SWIFTUI_T16_CGEVENT_CHILD=1"}
 	if runLoop {
-		cmd.Env = append(cmd.Env, "SWIFTUI_T16_RUN_LOOP=1")
+		env = append(env, "SWIFTUI_T16_RUN_LOOP=1")
 	}
-	out, err := cmd.CombinedOutput()
-	if err != nil || ctx.Err() != nil {
+	out, err := runChild(t, "TestT16CGEventPostDiagnosis", env,
+		"-test.run=^TestT16CGEventPostDiagnosis$")
+	if err != nil {
 		t.Fatalf("CGEvent post: %v: %s", err, out)
 	}
 	before := "swiftgo T16 cgevent before down"
@@ -131,19 +126,14 @@ func t16CGEventPostDiagnosisChild(t testT, runLoop bool) {
 }
 
 func TestT16CGEventPostDiagnosisMutation(t *testing.T) {
-	ctx, cancel := context.WithTimeout(context.Background(), 6*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT16CGEventPostDiagnosis$", "-test.timeout=30s")
-	cmd.Env = append(os.Environ(), "SWIFTUI_T16_CGEVENT_CHILD=1", "SWIFTUI_T16_BAD_SENTINEL=1")
-	out, err := cmd.CombinedOutput()
+	out, err := runChild(t, "TestT16CGEventPostDiagnosis/mutation",
+		[]string{"SWIFTUI_T16_CGEVENT_CHILD=1", "SWIFTUI_T16_BAD_SENTINEL=1"},
+		"-test.run=^TestT16CGEventPostDiagnosis$")
 	if err == nil {
 		t.Fatalf("CGEvent control mutation unexpectedly passed: %s", out)
 	}
 	if !bytes.Contains(out, []byte("swiftgo T16 cgevent control mutation active: got 2, want 1")) {
 		t.Fatalf("CGEvent control mutation failed before its sentinel assertion: %s", out)
-	}
-	if ctx.Err() != nil {
-		t.Fatalf("CGEvent control mutation timed out: %s", out)
 	}
 }
 

@@ -4,13 +4,10 @@ package swiftuiprobe
 
 import (
 	"bytes"
-	"context"
 	"fmt"
 	"os"
-	"os/exec"
 	"runtime"
 	"testing"
-	"time"
 	"unsafe"
 
 	"github.com/tmc/swiftgo/swiftcall"
@@ -187,23 +184,19 @@ func t7ConditionalAnyView(t testT, rt *swiftruntime.Runtime, conditional swiftru
 	return eraseT1Stack(t, rt, stack, stackType, stackWitness)
 }
 
-// Same budget and the same reasoning as TestT1TupleViewMutation: 10s against a
-// measured 0.74-1.23s over 20 idle runs and 1.12-1.20s over 20 loaded runs,
-// 8.3x the slowest loaded run. This child had not yet been seen to overrun its
-// 2s, but it carried the same margin as the one that did.
+// The child's budget and its measured distribution are in runChild.
+//
+// This is the test that found the previous budget to be wrong: it ran 10.02s
+// against a 10s budget on a host where a concurrent Swift build was running,
+// having been sized from a synthetic load that never produced that mode.
 func TestT7ConditionalContentMutation(t *testing.T) {
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT7ConditionalContent$", "-test.timeout=10s", "-test.v")
-	cmd.Env = append(os.Environ(), "SWIFTUI_T7_WRONG_BRANCH=1")
-	out, err := cmd.CombinedOutput()
+	out, err := runChild(t, "T7ConditionalContent",
+		[]string{"SWIFTUI_T7_WRONG_BRANCH=1"},
+		"-test.run=^TestT7ConditionalContent$", "-test.v")
 	if err == nil {
 		t.Fatalf("wrong conditional branch unexpectedly passed:\n%s", out)
 	}
 	if !bytes.Contains(out, []byte("direct and bridge")) {
 		t.Fatalf("wrong conditional branch failed for the wrong reason:\n%s", out)
-	}
-	if ctx.Err() != nil {
-		t.Fatalf("wrong conditional branch timed out: %s", out)
 	}
 }

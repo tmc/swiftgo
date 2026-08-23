@@ -4,13 +4,10 @@ package swiftuiprobe
 
 import (
 	"bytes"
-	"context"
 	"fmt"
 	"os"
-	"os/exec"
 	"runtime"
 	"testing"
-	"time"
 )
 
 // TestT21TwoButtonsOneTree presses two Buttons that live in one folded
@@ -148,13 +145,9 @@ func TestT21CrossRouteMutation(t *testing.T) {
 
 func t21Child(t *testing.T, extra []string, marker string, wantFailure bool) {
 	t.Helper()
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestT21TwoButtonsOneTree$", "-test.timeout=25s")
-	cmd.Env = append(os.Environ(), "SWIFTUI_T21_CHILD=1")
-	cmd.Env = append(cmd.Env, extra...)
-	out, err := cmd.CombinedOutput()
-	if (wantFailure && err == nil) || (!wantFailure && err != nil) || !bytes.Contains(out, []byte(marker)) || ctx.Err() != nil {
+	out, err := runChild(t, "TestT21TwoButtonsOneTree", append([]string{"SWIFTUI_T21_CHILD=1"}, extra...),
+		"-test.run=^TestT21TwoButtonsOneTree$")
+	if (wantFailure && err == nil) || (!wantFailure && err != nil) || !bytes.Contains(out, []byte(marker)) {
 		t.Fatalf("two-buttons-one-tree child: %v: %s", err, out)
 	}
 }
