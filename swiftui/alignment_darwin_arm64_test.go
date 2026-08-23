@@ -54,25 +54,25 @@ func stackAlignmentMutation(t *testing.T, horizontal, getter bool, call func(*Ap
 			if horizontal {
 				if getter {
 					marker = "FabricatedHorizontalGetter"
-					saved := horizontalAlignmentLeading
-					horizontalAlignmentLeading = "$s7SwiftUI26FabricatedHorizontalGetterACvgZ"
-					defer func() { horizontalAlignmentLeading = saved }()
+					saved := s1HorizontalAlignmentLeading
+					s1HorizontalAlignmentLeading.Plan.Symbol = "$s7SwiftUI26FabricatedHorizontalGetterACvgZ"
+					defer func() { s1HorizontalAlignmentLeading = saved }()
 				} else {
 					marker = "FabricatedVStackConsumer"
-					saved := vstackAlignedInit
-					vstackAlignedInit = "$s7SwiftUI27FabricatedVStackConsumerACycfC"
-					defer func() { vstackAlignedInit = saved }()
+					saved := s1VStackInit
+					s1VStackInit.Plan.Symbol = "$s7SwiftUI27FabricatedVStackConsumerACycfC"
+					defer func() { s1VStackInit = saved }()
 				}
 			} else if getter {
 				marker = "FabricatedVerticalGetter"
-				saved := verticalAlignmentTop
-				verticalAlignmentTop = "$s7SwiftUI24FabricatedVerticalGetterACvgZ"
-				defer func() { verticalAlignmentTop = saved }()
+				saved := s1VerticalAlignmentTop
+				s1VerticalAlignmentTop.Plan.Symbol = "$s7SwiftUI24FabricatedVerticalGetterACvgZ"
+				defer func() { s1VerticalAlignmentTop = saved }()
 			} else {
 				marker = "FabricatedHStackConsumer"
-				saved := hstackAlignedInit
-				hstackAlignedInit = "$s7SwiftUI27FabricatedHStackConsumerACycfC"
-				defer func() { hstackAlignedInit = saved }()
+				saved := s1HStackInit
+				s1HStackInit.Plan.Symbol = "$s7SwiftUI27FabricatedHStackConsumerACycfC"
+				defer func() { s1HStackInit = saved }()
 			}
 
 			child, err = a.EmptyView()

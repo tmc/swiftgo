@@ -17,6 +17,7 @@
   {
     "name": "VStackAligned",
     "go": "App.VStackAligned(HorizontalAlignment, ...*View)",
+    "s1_identities": ["static SwiftUI.HorizontalAlignment.leading.getter", "SwiftUI.VStack.init<Content where Content: SwiftUI.View>(alignment: SwiftUI.HorizontalAlignment, spacing: CoreGraphics.CGFloat?, content: () -> Content)"],
     "evidence": "fresh caller IR, exported leading getter and VStack initializer, and Swift rendering differential",
     "oracle": "TestStackAlignmentOracle",
     "mutation": "TestStackAlignmentMutation"
@@ -208,6 +209,7 @@
   {
     "name": "HStackAligned",
     "go": "App.HStackAligned(VerticalAlignment, ...*View)",
+    "s1_identities": ["static SwiftUI.VerticalAlignment.top.getter", "SwiftUI.HStack.init<Content where Content: SwiftUI.View>(alignment: SwiftUI.VerticalAlignment, spacing: CoreGraphics.CGFloat?, content: () -> Content)"],
     "evidence": "fresh caller IR, exported top getter and HStack initializer, and Swift rendering differential",
     "oracle": "TestStackAlignmentOracle",
     "mutation": "TestStackAlignmentMutation"

@@ -261,17 +261,8 @@ func (a *App) Text(s string) (*View, error) {
 const (
 	// nominal type descriptor for SwiftUI.VStack
 	vstackDescriptor = "$s7SwiftUI6VStackVMn"
-	// SwiftUI.VStack.init(alignment: SwiftUI.HorizontalAlignment, spacing: CoreGraphics.CGFloat?, content: () -> A) -> SwiftUI.VStack<A>
-	vstackInit = "$s7SwiftUI6VStackV9alignment7spacing7contentACyxGAA19HorizontalAlignmentV_12CoreGraphics7CGFloatVSgxyXEtcfC"
 	// static SwiftUI.HorizontalAlignment.center.getter : SwiftUI.HorizontalAlignment
 	horizontalAlignmentCenter = "$s7SwiftUI19HorizontalAlignmentV6centerACvgZ"
-)
-
-var (
-	// static SwiftUI.HorizontalAlignment.leading.getter : SwiftUI.HorizontalAlignment
-	horizontalAlignmentLeading = "$s7SwiftUI19HorizontalAlignmentV7leadingACvgZ"
-	// SwiftUI.VStack.init(alignment: SwiftUI.HorizontalAlignment, spacing: CoreGraphics.CGFloat?, content: () -> A) -> SwiftUI.VStack<A>
-	vstackAlignedInit = vstackInit
 )
 
 // HorizontalAlignment identifies a supported VStack alignment.
@@ -284,7 +275,7 @@ const (
 
 // VStack consumes children and returns their balanced binary TupleView fold.
 func (a *App) VStack(children ...*View) (*View, error) {
-	return a.stack("VStack", vstackDescriptor, horizontalAlignmentCenter, vstackInit, children)
+	return a.stack("VStack", vstackDescriptor, horizontalAlignmentCenter, s1SymbolVStackInit, children)
 }
 
 // VStackAligned consumes children and returns their balanced binary TupleView
@@ -292,7 +283,7 @@ func (a *App) VStack(children ...*View) (*View, error) {
 func (a *App) VStackAligned(alignment HorizontalAlignment, children ...*View) (*View, error) {
 	switch alignment {
 	case HorizontalAlignmentLeading:
-		return a.stack("VStack", vstackDescriptor, horizontalAlignmentLeading, vstackAlignedInit, children)
+		return a.stackS1("VStack", vstackDescriptor, s1HorizontalAlignmentLeading, s1VStackInit, children)
 	default:
 		return nil, fmt.Errorf("swiftui: unsupported horizontal alignment %d", alignment)
 	}
@@ -302,6 +293,39 @@ func (a *App) VStackAligned(alignment HorizontalAlignment, children ...*View) (*
 // descriptor, alignment getter, and initializer symbols are given.
 // VStack and HStack share every step; only those three symbols differ.
 func (a *App) stack(name, descriptor, center, initializer string, children []*View) (*View, error) {
+	return a.buildStack(name, descriptor, children,
+		func() (uintptr, error) {
+			fn, err := a.rt.Symbol(center)
+			if err != nil {
+				return 0, err
+			}
+			r, err := swiftcall.Invoke(fn, 0, 0, nil)
+			return r.R1, err
+		},
+		func(result uintptr, args []swiftcall.Arg, hidden map[string]uintptr) error {
+			fn, err := a.rt.Symbol(initializer)
+			if err != nil {
+				return err
+			}
+			args = append(args, swiftcall.Int(hidden["content-metadata"]), swiftcall.Int(hidden["content-witness"]))
+			_, err = swiftcall.Invoke(fn, 0, result, args)
+			return err
+		})
+}
+
+func (a *App) stackS1(name, descriptor string, alignment, initializer s1CallSpec, children []*View) (*View, error) {
+	return a.buildStack(name, descriptor, children,
+		func() (uintptr, error) {
+			r, err := a.executeS1(alignment, 0, 0, nil, nil)
+			return r.R1, err
+		},
+		func(result uintptr, args []swiftcall.Arg, hidden map[string]uintptr) error {
+			_, err := a.executeS1(initializer, 0, result, args, hidden)
+			return err
+		})
+}
+
+func (a *App) buildStack(name, descriptor string, children []*View, alignment func() (uintptr, error), initialize func(uintptr, []swiftcall.Arg, map[string]uintptr) error) (*View, error) {
 	if len(children) == 0 {
 		return nil, fmt.Errorf("swiftui: %s needs a child", name)
 	}
@@ -344,17 +368,7 @@ func (a *App) stack(name, descriptor, center, initializer string, children []*Vi
 		_ = root.Close()
 		return nil, fmt.Errorf("%s does not conform to View", name)
 	}
-	centerFn, err := a.rt.Symbol(center)
-	if err != nil {
-		_ = root.Close()
-		return nil, err
-	}
-	c, err := swiftcall.Invoke(centerFn, 0, 0, nil)
-	if err != nil {
-		_ = root.Close()
-		return nil, err
-	}
-	init, err := a.rt.Symbol(initializer)
+	c, err := alignment()
 	if err != nil {
 		_ = root.Close()
 		return nil, err
@@ -364,7 +378,10 @@ func (a *App) stack(name, descriptor, center, initializer string, children []*Vi
 		_ = root.Close()
 		return nil, err
 	}
-	_, err = swiftcall.Invoke(init, 0, uintptr(stack.Pointer()), []swiftcall.Arg{swiftcall.Int(c.R1), swiftcall.Int(0), swiftcall.Int(1), swiftcall.Int(anyViewCallback()), swiftcall.Int(uintptr(root.pointer())), swiftcall.Int(any.Pointer()), swiftcall.Int(anyWitness)})
+	err = initialize(uintptr(stack.Pointer()), []swiftcall.Arg{swiftcall.Int(c), swiftcall.Int(0), swiftcall.Int(1), swiftcall.Int(anyViewCallback()), swiftcall.Int(uintptr(root.pointer()))}, map[string]uintptr{
+		"content-metadata": any.Pointer(),
+		"content-witness":  anyWitness,
+	})
 	if err != nil {
 		_ = stack.Destroy()
 		_ = root.Close()

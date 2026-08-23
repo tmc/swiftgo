@@ -180,7 +180,7 @@ func (a *App) vstackValueCopyRawForTest(source *swiftruntime.ManagedValue, conte
 	if err != nil {
 		return nil, err
 	}
-	init, err := a.rt.Symbol("$s7SwiftUI6VStackV9alignment7spacing7contentACyxGAA19HorizontalAlignmentV_12CoreGraphics7CGFloatVSgxyXEtcfC")
+	init, err := a.rt.Symbol(s1SymbolVStackInit)
 	if err != nil {
 		return nil, err
 	}

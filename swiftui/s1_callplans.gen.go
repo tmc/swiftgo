@@ -40,6 +40,10 @@ const s1SymbolToolbarRoleEditor = "$s7SwiftUI11ToolbarRoleV6editorACvgZ"
 const s1SymbolSymbolRenderingModeMonochrome = "$s7SwiftUI19SymbolRenderingModeV10monochromeACvgZ"
 const s1SymbolFontWeightBold = "$s7SwiftUI4FontV6WeightV4boldAEvgZ"
 const s1SymbolPointerStyleLink = "$s7SwiftUI12PointerStyleV4linkACvgZ"
+const s1SymbolHorizontalAlignmentLeading = "$s7SwiftUI19HorizontalAlignmentV7leadingACvgZ"
+const s1SymbolVStackInit = "$s7SwiftUI6VStackV9alignment7spacing7contentACyxGAA19HorizontalAlignmentV_12CoreGraphics7CGFloatVSgxyXEtcfC"
+const s1SymbolVerticalAlignmentTop = "$s7SwiftUI17VerticalAlignmentV3topACvgZ"
+const s1SymbolHStackInit = "$s7SwiftUI6HStackV9alignment7spacing7contentACyxGAA17VerticalAlignmentV_12CoreGraphics7CGFloatVSgxyXEtcfC"
 const s1SymbolEdgeSetInit = "$s7SwiftUI4EdgeO3SetV8rawValueAEs4Int8V_tcfC"
 const s1SymbolColorInit = "$s7SwiftUI5ColorV_3red5green4blue7opacityA2C13RGBColorSpaceO_S4dtcfC"
 const s1SymbolModifierOpacity = "$s7SwiftUI4ViewPAAE7opacityyQrSdF"
@@ -255,6 +259,66 @@ var s1PointerStyleLink = s1CallSpec{
 	Plan: swiftcall.Plan{
 		Symbol:         s1SymbolPointerStyleLink,
 		IndirectResult: true,
+	},
+}
+
+var s1HorizontalAlignmentLeading = s1CallSpec{
+	Identity:     "static SwiftUI.HorizontalAlignment.leading.getter",
+	MinimumMacOS: "10.15",
+	Plan: swiftcall.Plan{
+		Symbol: s1SymbolHorizontalAlignmentLeading,
+		Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+	},
+}
+
+var s1VStackInit = s1CallSpec{
+	Identity:     "SwiftUI.VStack.init<Content where Content: SwiftUI.View>(alignment: SwiftUI.HorizontalAlignment, spacing: CoreGraphics.CGFloat?, content: () -> Content)",
+	MinimumMacOS: "10.15",
+	Hidden:       []string{"content-metadata", "content-witness"},
+	Plan: swiftcall.Plan{
+		Symbol:         s1SymbolVStackInit,
+		IndirectResult: true,
+		Args: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 1, Align: 1, Reg: 2, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 3, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 4, Stack: -1},
+		},
+		Hidden: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 5, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 6, Stack: -1},
+		},
+	},
+}
+
+var s1VerticalAlignmentTop = s1CallSpec{
+	Identity:     "static SwiftUI.VerticalAlignment.top.getter",
+	MinimumMacOS: "10.15",
+	Plan: swiftcall.Plan{
+		Symbol: s1SymbolVerticalAlignmentTop,
+		Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+	},
+}
+
+var s1HStackInit = s1CallSpec{
+	Identity:     "SwiftUI.HStack.init<Content where Content: SwiftUI.View>(alignment: SwiftUI.VerticalAlignment, spacing: CoreGraphics.CGFloat?, content: () -> Content)",
+	MinimumMacOS: "10.15",
+	Hidden:       []string{"content-metadata", "content-witness"},
+	Plan: swiftcall.Plan{
+		Symbol:         s1SymbolHStackInit,
+		IndirectResult: true,
+		Args: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 1, Align: 1, Reg: 2, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 3, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 4, Stack: -1},
+		},
+		Hidden: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 5, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 6, Stack: -1},
+		},
 	},
 }
 
@@ -587,6 +651,10 @@ var s1CallPlans = []s1CallSpec{
 	s1SymbolRenderingModeMonochrome,
 	s1FontWeightBold,
 	s1PointerStyleLink,
+	s1HorizontalAlignmentLeading,
+	s1VStackInit,
+	s1VerticalAlignmentTop,
+	s1HStackInit,
 	s1EdgeSetInit,
 	s1ColorInit,
 	s1ModifierOpacity,
@@ -611,12 +679,14 @@ var s1AcceptedIdentities = []string{
 	"SwiftUI.Color.init(_: SwiftUI.Color.RGBColorSpace, red: Swift.Double, green: Swift.Double, blue: Swift.Double, opacity: Swift.Double)",
 	"SwiftUI.Divider.init()",
 	"SwiftUI.Edge.Set.init(rawValue: Swift.Int8)",
+	"SwiftUI.HStack.init<Content where Content: SwiftUI.View>(alignment: SwiftUI.VerticalAlignment, spacing: CoreGraphics.CGFloat?, content: () -> Content)",
 	"SwiftUI.Image.init(systemName: Swift.String)",
 	"SwiftUI.LocalizedStringKey.init(stringLiteral: Swift.String)",
 	"SwiftUI.Rectangle.init()",
 	"SwiftUI.Spacer.init(minLength: CoreGraphics.CGFloat?)",
 	"SwiftUI.Text.init(verbatim: Swift.String)",
 	"SwiftUI.Toggle<SwiftUI.Text>.init(_: SwiftUI.LocalizedStringKey, isOn: SwiftUI.Binding<Swift.Bool>)",
+	"SwiftUI.VStack.init<Content where Content: SwiftUI.View>(alignment: SwiftUI.HorizontalAlignment, spacing: CoreGraphics.CGFloat?, content: () -> Content)",
 	"SwiftUI.View.bold(Swift.Bool)",
 	"SwiftUI.View.fontWeight(SwiftUI.Font.Weight?)",
 	"SwiftUI.View.foregroundStyle<S where S: SwiftUI.ShapeStyle>(S)",
@@ -634,10 +704,12 @@ var s1AcceptedIdentities = []string{
 	"static SwiftUI.Alignment.center.getter",
 	"static SwiftUI.Angle.degrees(Swift.Double)",
 	"static SwiftUI.Font.Weight.bold.getter",
+	"static SwiftUI.HorizontalAlignment.leading.getter",
 	"static SwiftUI.PointerStyle.link.getter",
 	"static SwiftUI.SymbolRenderingMode.monochrome.getter",
 	"static SwiftUI.ToolbarRole.editor.getter",
 	"static SwiftUI.UnitPoint.center.getter",
+	"static SwiftUI.VerticalAlignment.top.getter",
 }
 
 var s1LookupIdentities = []string{
