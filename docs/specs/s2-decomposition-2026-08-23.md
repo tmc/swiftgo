@@ -1,0 +1,169 @@
+# S2 (generic composition) decomposition — 2026-08-23
+
+Scoped from the tree at commit `c69a1f7` (main-pi-session), not from roadmap
+prose. Roadmap prose source: `docs/specs/generic-interop-roadmap-2026-08-14.md:203`
+(S2 row: "stacks, groups, conditionals, tuples, dynamic collections, builders
+expressed as Go composition, and identity/key-path inputs using existing
+SwiftUI generic types").
+
+## 1. What S2 actually requires, derived from the tree
+
+A composed view in this package is: children built as erased `*View` values,
+combined through a generic SwiftUI container initializer located by mangled
+name, then re-erased to `AnyView`. A leaf skips steps 2–3 entirely.
+
+Already exists (each claim carries its derivation):
+
+- **Binary TupleView fold to arbitrary arity**: `App.fold`
+  (`swiftui/swiftui_darwin_arm64.go:450`), folding N children into a tree of
+  `TupleView<(AnyView, AnyView)>`; proved by T1/T9
+  (`docs/NEXT-swiftui-v2.md:62`, byte-comparison oracle at :121-133).
+- **Stacks V/H (+alignment/spacing overloads)**: `swiftui_darwin_arm64.go:277-293`,
+  `swiftui/hstack_darwin_arm64.go:33-49`, generalized in `stackS1`
+  (`swiftui_darwin_arm64.go:326`) and `stackType` (:502), which take the
+  container name/descriptor as parameters — i.e. the machinery is already
+  container-generic.
+- **AnyView erasure**: `App.erase` (`swiftui_darwin_arm64.go:474`) via
+  `s1AnyViewInit` (`swiftui/s1_callplans.gen.go:122`).
+- **Conditionals**: deliberately NOT `_ConditionalContent`. T7 proved Go-side
+  branching passing the selected `AnyView`
+  (`docs/NEXT-swiftui-v2.md:70-72`: "v2 therefore never constructs a
+  conditional"). Probe: `internal/swiftuiprobe/t7_conditional_darwin_test.go:23`.
+- **ForEach**: count-based and keyed-by-index forms exist in the package —
+  `App.ForEach` (`swiftui/foreach_darwin_arm64.go:238`),
+  `forEachValue`/`forEachKeyedValue` (:246, :250), self-keypath pattern
+  (:443); keyed init mangle pinned in
+  `internal/swiftuiprobe/t23_foreach_darwin_test.go:20-22`. Shrink under host
+  has an oracle (`swiftui/foreach_residual_darwin_arm64_test.go:17`).
+- **Persistent-host root replacement** for teardown/rebuild:
+  `swiftui/host_darwin_arm64.go:245`.
+- ~20 leaf `View.*` modifiers via `View.modify` (`swiftui_darwin_arm64.go:983`)
+  — S1 territory, listed only to bound S2.
+
+Does not exist (absence claims checked against
+`swiftui/s1_callplans.gen.go:952-1005` accepted identities,
+`internal/swiftuiprobe/testdata/v2/operations.json`, and
+`grep -rn 'Group|ZStack|Lazy|ScrollView|Grid|_ConditionalContent' swiftui/*.go`):
+
+- ZStack, Group, LazyVStack, ScrollView, Grid — zero identities, zero Go
+  functions.
+- Keyed ForEach over arbitrary user Hashable IDs: the only key path is
+  `KeyPath<Int, Int>` (`foreach_darwin_arm64.go:445`). Duplicate-key refusal
+  DOES exist (`"swiftui: duplicate ForEach child"`,
+  `swiftui/foreach_darwin_arm64.go:272`) — an earlier draft of this record
+  claimed otherwise; the tree wins. Same-size replacement semantics are
+  untested.
+- Growth of a live collection after hosting (shrink is tested; growth is not —
+  `foreach_residual_darwin_arm64_test.go` covers shrink only).
+- Generator-emitted composition wrappers: all composition surfaces are
+  hand-written; the generator emits call plans
+  (`swiftui/s1_callplans.gen.go`), not composition code.
+
+## Tree-vs-roadmap disagreements (findings)
+
+1. The roadmap lists "conditionals" as S2 work using "existing SwiftUI generic
+   types". The tree's T7 decision means conditionals are DONE by not doing
+   them — no `_ConditionalContent` construction is planned or needed
+   (`docs/NEXT-swiftui-v2.md:70-72`). S2 scoping should delete that item, not
+   plan it. The tree wins.
+2. Part of the roadmap's S2 scope ("dynamic collections", tuples) pre-landed
+   during S1/T-slices: `App.ForEach` and `fold` are live package code cited
+   above. The S1→S2 milestone boundary is blurrier than the chain suggests;
+   some S2 units are extension-of-proven-code rather than new ground. This is
+   my independent read on the adversary's blocking question: S1 completion did
+   NOT gate fold/conditionals/basic-ForEach — those landed first — but the
+   remaining S2 units below do consume S1's planner/runtime and are correctly
+   sequenced after it.
+3. "Builders expressed as Go composition" requires no work beyond what
+   variadic Go methods already provide; there is no `@ViewBuilder` arity cap
+   to escape at the API level (T9 removed the ceiling inside the type system).
+
+## 2. Does S2 decompose into parallel families?
+
+Yes, with one caveat. The seam mirrors S1's:
+
+- **Family A — container initialisers** (units U1–U2): new S1 identities +
+  thin uses of the existing container-generic `stackS1`/`buildStack` path.
+  Touches: callplans generator inputs + one new wrapper file each.
+- **Family B — collection semantics** (units U3–U4): extends
+  `foreach_darwin_arm64.go`; no overlap with Family A files.
+- **Family C — generator migration** (unit U5): moves composition wrappers
+  under `go generate`. TOUCHES BOTH families' output; must be last and
+  sequential.
+
+So: two parallel builder sessions (A, B) followed by one sequential unit (C).
+That is a weaker parallelism than S1's (S1 had two open-ended families; here
+Family B is bounded by ForEach semantics already half-proven), but it is real.
+
+## 3. Units
+
+Each unit is one slice with its own conservation delta against the S1 ledger
+(`jq` counts over `callplans.json` / `operations.json`, anchored to the commit
+the builder derives at — never copied from here).
+
+- **U1 — ZStack family** (`ZStack.init(alignment:content:)`). New identity
+  lookup + call; wrapper `App.ZStack(children ...*View)` exercising the
+  container-generic stack path. Delta: calls +1..+2 (init + alignment getter),
+  lookups +1.
+- **U2 — Group** (`Group.init(content:)`) — the roadmap's "groups": a
+  transparent container whose children pass through without a layout box.
+  Distinct failure mode from stacks (collapsing to one opaque child), so its
+  own unit. Delta: calls +1, lookups +1.
+- **U3 — Keyed ForEach over stable IDs**: generalize `forEachKeyedValue`
+  beyond the Int→Int key path to a caller-supplied hashable key + key path;
+  duplicate-key refusal already exists and is reused as-is
+  (`swiftui/foreach_darwin_arm64.go:272`); add same-size replacement coverage
+  (key set changes, count does not). Delta: lookups +0..+1, calls unchanged or
+  +1.
+- **U4 — Growth under a persistent host**: extend the shrink-only residual
+  test to growing data sets after `Host`; assert every added element renders.
+- **U5 — Generator migration**: emit composition wrappers (stacks, Group,
+  ForEach plumbing) from the generator; gate = `git diff --exit-code` on
+  regenerated files showing only intended change. Sequential after U1–U4.
+
+## 4. Oracles per unit
+
+Today proved untagged gates are content-blind, so each unit names its tagged
+witness up front. All witnesses follow the established child-process pattern
+(e.g. `swiftui/foreach_composition_darwin_arm64_test.go:143-154`) with an
+accessibility-tree readback oracle, `-tags swiftuioracle`, asserted PASS
+counts.
+
+- **U1**: `TestZStackCompositionOracle` — rendered tree of a ZStack of known
+  leaves matches the bridge fixture; control assertions: differs from the
+  HStack arrangement of the same children and from the blank render. Mutation:
+  swap the ZStack descriptor symbol → RED with named message. Falsifier: if
+  ZStack's generic metadata cannot be located by mangled name at runtime, the
+  unit is refused at planning time (named refusal), not discovered mid-build.
+- **U2**: `TestGroupPassthroughOracle` — Group-wrapped N children render
+  identically to bare N children (accessibility tree equality). Mutation:
+  make Group wrap children in an opaque single child → RED on tree equality.
+  Kill criterion: if Group collapses children, record the negative and drop
+  Group from the M0 denominator rather than faking passthrough.
+- **U3**: `TestForEachKeyedIdentityOracle` — replace one element's value
+  keeping its key → accessibility diff shows exactly that element changed;
+  duplicate a key → construction fails with the existing named error
+  `swiftui: duplicate ForEach child` (`foreach_darwin_arm64.go:272`, asserted
+  message); corrupt the collection identity (reuse stale context) → RED.
+  Mutation per roadmap row (`generic-interop-roadmap-2026-08-14.md:203`):
+  corrupt collection identity, skip nothing silently.
+- **U4**: `TestForEachGrowthOracle` — hosted root grows N→N+1→N+k; each step's
+  readback differs from the previous and from blank; mutation drops a growth
+  element → RED (this mutation currently has no test — that is the gap).
+- **U5**: existing drift gate (`git diff --exit-code` on regenerated files) +
+  the full tagged suite green on the generated tree; witness is the suite run
+  itself with asserted PASS counts.
+
+Unverifiable-at-planning flag: none. Every unit above has a named tagged
+witness. If U2's Group probe shows collapse before U2 is scheduled, convert it
+to a negative-result record instead of a unit — decided by the probe, priced
+at one tagged run.
+
+## Recommendation
+
+Durable record justified: yes — this file is the planning input builders will
+cite by line number, and status decay (see
+`docs/specs/status-decay-2026-08-23.md`) takes root exactly in documents like
+it. Mitigation applied: every existence claim cites file:line or a commit, all
+counts are anchored, and builders are instructed to re-derive deltas at their
+own HEAD.
