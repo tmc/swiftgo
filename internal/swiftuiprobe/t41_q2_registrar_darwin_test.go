@@ -374,6 +374,11 @@ func TestQ2RLocalization(t *testing.T) {
 	t.Logf("matched-field table: clone=%s z4=%s z5=%s z6=%s z7=%s ptronly=%s lowonly=%s metaswap=%s suppress=%s",
 		results["clone"], results["z4"], results["z5"], results["z6"], results["z7"],
 		results["ptronly"], results["lowonly"], results["metaswap"], results["suppress"])
+	// Completeness guard: a missing row reads like a variant that was never
+	// predicted. Every variant must have reported before the table is trusted.
+	if len(results) != 9 {
+		t.Fatalf("localization table incomplete: %d of 9 variants reported: %v", len(results), results)
+	}
 	if results["clone"] != "UPDATED" {
 		t.Fatalf("clone baseline regressed: %s", results["clone"])
 	}
