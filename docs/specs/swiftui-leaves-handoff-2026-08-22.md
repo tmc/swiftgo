@@ -238,3 +238,121 @@ Optional arm that closes that cross-shape question.
 - The product wrapper vocabulary need not match an SDK member spelling. The
   compiling bridge is the referent; SDK-name grep alone is not a phantom-row
   test.
+
+---
+
+## Corrections appended 2026-08-23 (session AE0DCC58, incoming owner)
+
+Numbered 8-10 continuing the corrections above, plus one condition on 9. All
+four came out of measuring queue item 1 steps 1-2; none changes the queue.
+
+### 8. The step-1 locator must search SwiftUICore, and must prove it looked
+
+`GlassEffectTransition` is not in `SwiftUI.swiftinterface`. It lives in a
+separate framework:
+
+    SwiftUICore.framework/Versions/A/Modules/SwiftUICore.swiftmodule/arm64e-apple-macos.swiftinterface
+
+The original snippet searched only `SwiftUI.framework/Modules/SwiftUI.swiftmodule`,
+and its `test -s "$interface"` still passed because the SwiftUI interface does
+exist. So a wrong-framework lookup presented as "the declaration is absent"
+rather than "the locator is misconfigured".
+
+Absence is only evidence when presence is demonstrable in the same run.
+Require a KNOWN POSITIVE alongside the fabricated negative:
+
+```sh
+sdk=$(xcrun --show-sdk-path)
+find_iface() {   # $1 = framework name, prints its arm64 .swiftinterface
+  find "$sdk/System/Library/Frameworks/$1.framework" \
+    -path '*/Modules/*.swiftmodule/*arm64*-apple-macos.swiftinterface' -print -quit
+}
+for fw in SwiftUI SwiftUICore; do
+  iface=$(find_iface "$fw"); test -s "$iface" || { echo "no $fw interface"; exit 1; }
+  # KNOWN POSITIVE: a declaration certain to be in THIS framework.
+  # Its absence means the locator is wrong, not that the target is missing.
+  case "$fw" in
+    SwiftUI)     positive='struct SubmitLabel' ;;
+    SwiftUICore) positive='struct GlassEffectTransition' ;;
+  esac
+  grep -q "$positive" "$iface" || { echo "$fw locator misconfigured"; exit 1; }
+  grep -q 'struct ThisDeclarationDoesNotExist' "$iface" && { echo "negative matched"; exit 1; }
+  grep -n 'declaration-name-here' "$iface"
+done
+```
+
+A declaration reported absent without a passing known positive in the same run
+is unproven, not absent.
+
+### 9. Identity strings use the MANGLING module, not the interface spelling
+
+`GlassEffectTransition` carries `@_originallyDefinedIn(module: "SwiftUI")`. It
+resides in SwiftUICore, the interface spells its type
+`SwiftUICore.GlassEffectTransition`, and the symbol mangles `7SwiftUI`. The
+step-1 instruction to use "the exact human-readable Swift declaration spelling"
+and the convention of every landed entry therefore disagree.
+
+**Ruling: use the mangling module.**
+
+    identity  static SwiftUI.GlassEffectTransition.identity.getter
+    symbol    $s7SwiftUI21GlassEffectTransitionV8identityACvgZ
+    residence SwiftUICore.framework, via @_originallyDefinedIn(module: "SwiftUI")
+
+Record the residence and the attribution explicitly in the tranche record. The
+reasoning is written out because the next owner will meet a second
+`@_originallyDefinedIn` type and must not re-litigate it:
+
+1. The identity's job is to name the thing we actually call. The runtime image
+   contains `7SwiftUI`; nothing resolves `SwiftUICore.GlassEffectTransition`.
+   An identity naming a spelling no symbol carries is a citation that does not
+   resolve.
+2. The conservation gate joins on this string. A mixed convention silently
+   splits the join namespace, and the failure is NOT a red test — it is two
+   identities that should have been one, each appearing correctly backed. That
+   is unfindable by the gate meant to find it.
+3. `@_originallyDefinedIn` exists to keep the original module as ABI truth
+   across a move. Following the mangling follows the ABI rather than working
+   around it.
+4. Every landed identity already uses the mangling module; consistency is what
+   makes the join sound, not a matter of taste.
+
+### 9A. The authored identity must be shown to resolve
+
+The identity string is authored by hand and nothing proved it corresponds to a
+real symbol. Under rule 9 that check is cheap, and it is what keeps the string
+honest. In step 3, require the mangled symbol for the CHOSEN identity to be
+present in the export control, alongside the known-good positive and the
+fabricated negative already required. An identity whose symbol is not
+demonstrably exported is not admissible, however well-formed it looks.
+
+### 10. A falsifier must not assume an unmeasured baseline
+
+Preregistering item 1, I wrote that both leaves would return "directly, in the
+same convention as the landed ToolbarRole path". That is self-contradictory:
+`ToolbarRole.editor` is `sret(%swift.opaque)`, an indirect result. I asserted a
+property OF THE BASELINE without measuring the baseline, in the same document
+that required measuring before building.
+
+What prevented the error from propagating was phrasing the falsifier
+conditionally — "an indirect result WHERE THE LANDED PATH RETURNS DIRECTLY" —
+which made scoring impossible without measuring ToolbarRole. The absolute form
+would have scored both leaves as refuted and stopped the queue on a mistake
+about the base, not a fact about the leaves.
+
+**Rule: a falsifier must not assume an unmeasured baseline. Either measure the
+baseline in the same pass, or phrase the falsifier relative to it so that
+scoring cannot proceed without measuring it.**
+
+Measured in that pass, for the record:
+
+    SubmitLabel.done                sret(%swift.opaque)
+    GlassEffectTransition.identity  sret(%swift.opaque)
+    ToolbarRole.editor    [landed]  sret(%swift.opaque)   identical
+    HorizontalAlignment   [landed]  swiftcc i64           direct, different shape
+
+Queue item 1 stands: both leaves match ToolbarRole exactly, with no Optional,
+collection, builder, or second-value dependency. `%swift.opaque` is resilient,
+so the indirect result is the SHAPE of the metadata/VWT path rather than a
+departure from it. `HorizontalAlignment` returning direct `i64` independently
+corroborates this record's own note that the alignment interval is
+non-comparable.
