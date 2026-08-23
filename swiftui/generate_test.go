@@ -299,7 +299,10 @@ func TestGeneratedS1CallPlans(t *testing.T) {
 	// Glass adds an sret getter, an sret initializer for the default shape,
 	// and the generic glassEffect consumer, whose four hidden arguments are
 	// carried by the existing ordered Hidden field and need no schema change.
-	if got, want := len(s1CallPlans), 47; got != want {
+	// The empty-struct leaf expansion adds direct zero-argument initializers
+	// for Circle and EmptyView on the measured Rectangle.init() footprint;
+	// each backs its existing Supported operation, so no lookups change.
+	if got, want := len(s1CallPlans), 49; got != want {
 		t.Fatalf("S1 call plans = %d, want %d", got, want)
 	}
 	seen := make(map[string]bool)

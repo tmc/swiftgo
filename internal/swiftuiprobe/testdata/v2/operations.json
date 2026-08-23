@@ -281,8 +281,8 @@
   {
     "name": "Circle",
     "go": "App.Circle()",
-    "s1_identities": ["SwiftUI.Circle"],
-    "evidence": "S1 zero-size lookup-only leaf and bridge-identical framed snapshot",
+    "s1_identities": ["SwiftUI.Circle.init()", "SwiftUI.Circle"],
+    "evidence": "S1 generated Circle.init() plan and bridge-identical framed snapshot",
     "oracle": "TestCircleOracle",
     "mutation": "TestCircleMutation"
   },
@@ -297,8 +297,8 @@
   {
     "name": "EmptyView",
     "go": "App.EmptyView()",
-    "s1_identities": ["SwiftUI.EmptyView"],
-    "evidence": "S1 zero-size lookup-only leaf and bridge-identical framed snapshot",
+    "s1_identities": ["SwiftUI.EmptyView.init()", "SwiftUI.EmptyView"],
+    "evidence": "S1 generated EmptyView.init() plan and bridge-identical framed snapshot",
     "oracle": "TestEmptyViewOracle",
     "mutation": "TestEmptyViewMutation"
   },

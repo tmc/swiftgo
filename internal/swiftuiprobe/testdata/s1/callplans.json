@@ -63,6 +63,22 @@
       "result": {"kind": "none"}
     },
     {
+      "name": "CircleInit",
+      "identity": "SwiftUI.Circle.init()",
+      "minimum_macos": "10.15",
+      "symbol": "$s7SwiftUI6CircleVACycfC",
+      "self": "none",
+      "result": {"kind": "none"}
+    },
+    {
+      "name": "EmptyViewInit",
+      "identity": "SwiftUI.EmptyView.init()",
+      "minimum_macos": "10.15",
+      "symbol": "$s7SwiftUI9EmptyViewVACycfC",
+      "self": "none",
+      "result": {"kind": "none"}
+    },
+    {
       "name": "DividerInit",
       "identity": "SwiftUI.Divider.init()",
       "minimum_macos": "10.15",

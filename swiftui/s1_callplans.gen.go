@@ -34,6 +34,8 @@ const s1SymbolTextInit = "$s7SwiftUI4TextV8verbatimACSS_tcfC"
 const s1SymbolAnyViewInit = "$s7SwiftUI7AnyViewVyACxcAA0D0RzlufC"
 const s1SymbolImageSystemNameInit = "$s7SwiftUI5ImageV10systemNameACSS_tcfC"
 const s1SymbolRectangleInit = "$s7SwiftUI9RectangleVACycfC"
+const s1SymbolCircleInit = "$s7SwiftUI6CircleVACycfC"
+const s1SymbolEmptyViewInit = "$s7SwiftUI9EmptyViewVACycfC"
 const s1SymbolDividerInit = "$s7SwiftUI7DividerVACycfC"
 const s1SymbolSpacerInit = "$s7SwiftUI6SpacerV9minLengthAC12CoreGraphics7CGFloatVSg_tcfC"
 const s1SymbolLocalizedStringKeyInit = "$s7SwiftUI18LocalizedStringKeyV13stringLiteralACSS_tcfC"
@@ -144,6 +146,22 @@ var s1RectangleInit = s1CallSpec{
 	MinimumMacOS: "10.15",
 	Plan: swiftcall.Plan{
 		Symbol: s1SymbolRectangleInit,
+	},
+}
+
+var s1CircleInit = s1CallSpec{
+	Identity:     "SwiftUI.Circle.init()",
+	MinimumMacOS: "10.15",
+	Plan: swiftcall.Plan{
+		Symbol: s1SymbolCircleInit,
+	},
+}
+
+var s1EmptyViewInit = s1CallSpec{
+	Identity:     "SwiftUI.EmptyView.init()",
+	MinimumMacOS: "10.15",
+	Plan: swiftcall.Plan{
+		Symbol: s1SymbolEmptyViewInit,
 	},
 }
 
@@ -803,6 +821,8 @@ var s1CallPlans = []s1CallSpec{
 	s1AnyViewInit,
 	s1ImageSystemNameInit,
 	s1RectangleInit,
+	s1CircleInit,
+	s1EmptyViewInit,
 	s1DividerInit,
 	s1SpacerInit,
 	s1LocalizedStringKeyInit,
@@ -851,10 +871,12 @@ var s1CallPlans = []s1CallSpec{
 var s1AcceptedIdentities = []string{
 	"SwiftUI.AnyView.init<A where A: SwiftUI.View>(A)",
 	"SwiftUI.Button<SwiftUI.Text>.init(_: SwiftUI.LocalizedStringKey, action: () -> Swift.Void)",
+	"SwiftUI.Circle.init()",
 	"SwiftUI.Color.init(_: SwiftUI.Color.RGBColorSpace, red: Swift.Double, green: Swift.Double, blue: Swift.Double, opacity: Swift.Double)",
 	"SwiftUI.DefaultGlassEffectShape.init()",
 	"SwiftUI.Divider.init()",
 	"SwiftUI.Edge.Set.init(rawValue: Swift.Int8)",
+	"SwiftUI.EmptyView.init()",
 	"SwiftUI.HStack.init<Content where Content: SwiftUI.View>(alignment: SwiftUI.VerticalAlignment, spacing: CoreGraphics.CGFloat?, content: () -> Content)",
 	"SwiftUI.Image.init(systemName: Swift.String)",
 	"SwiftUI.LocalizedStringKey.init(stringLiteral: Swift.String)",

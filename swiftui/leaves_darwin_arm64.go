@@ -50,7 +50,7 @@ func (a *App) Rectangle() (*View, error) {
 
 // Circle returns a circle filled with the current foreground style.
 func (a *App) Circle() (*View, error) {
-	return a.s1ZeroSizeLeaf(s1TypeCircle, "Circle")
+	return a.s1Leaf(s1TypeCircle, "Circle", s1CircleInit)
 }
 
 // Divider returns a visual separator.
@@ -60,26 +60,7 @@ func (a *App) Divider() (*View, error) {
 
 // EmptyView returns a view with no content.
 func (a *App) EmptyView() (*View, error) {
-	return a.s1ZeroSizeLeaf(s1TypeEmptyView, "EmptyView")
-}
-
-func (a *App) s1ZeroSizeLeaf(mangled, name string) (*View, error) {
-	if a == nil || a.rt == nil {
-		return nil, errors.New("swiftui: nil app")
-	}
-	typ, witness, err := a.s1ViewType(mangled, name)
-	if err != nil {
-		return nil, err
-	}
-	if size := typ.Layout().Size; size != 0 {
-		return nil, fmt.Errorf("swiftui: %s size = %d, want 0", name, size)
-	}
-	value, err := swiftruntime.NewManagedValue(typ)
-	if err != nil {
-		return nil, err
-	}
-	value.SetInitialized()
-	return a.erase(value, typ, witness)
+	return a.s1Leaf(s1TypeEmptyView, "EmptyView", s1EmptyViewInit)
 }
 
 func (a *App) s1Leaf(mangled, name string, spec s1CallSpec) (*View, error) {
