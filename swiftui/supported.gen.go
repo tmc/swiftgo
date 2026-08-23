@@ -47,6 +47,7 @@ var Supported = []Operation{
 	{"View.PointerStyleLink", "View.PointerStyleLink()", "Optional capability reuse over an indirect PointerStyle payload and AnyView.pointerStyle consumer caller ABI", "TestPointerStyleOracle", "TestPointerStyleMutation"},
 	{"View.Rotate", "View.Rotate(float64)", "E4 semantic differential; T19 macOS 10.15 source availability", "TestRotateOracle", "TestRotateMutation"},
 	{"View.Scale", "View.Scale(float64)", "E4 semantic differential; T19 macOS 10.15 source availability", "TestScaleOracle", "TestScaleMutation"},
+	{"View.ScrollBounceBehaviorAlways", "View.ScrollBounceBehaviorAlways()", "owned Axis.Set option-set injection composed from two direct i8 member getters, an sret ScrollBounceBehavior value, and the two-argument AnyView.scrollBounceBehavior consumer caller ABI", "TestScrollBounceBehaviorOracle", "TestScrollBounceBehaviorMutation"},
 	{"View.Shadow", "View.Shadow(radius, x, y float64)", "E4 semantic differential; T19 macOS 10.15 source availability", "TestShadowOracle", "TestShadowMutation"},
 	{"View.SubmitLabelDone", "View.SubmitLabelDone()", "S1 SubmitLabel.done VWT value and AnyView.submitLabel consumer caller ABI", "TestSubmitLabelOracle", "TestSubmitLabelMutation"},
 	{"View.SymbolRenderingModeMonochrome", "View.SymbolRenderingModeMonochrome()", "Optional capability over an indirect resilient payload and AnyView.symbolRenderingMode consumer caller ABI", "TestSymbolRenderingModeOracle", "TestSymbolRenderingModeMutation"},

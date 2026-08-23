@@ -13,6 +13,7 @@
     {"name": "TypeColor", "identity": "SwiftUI.Color", "kind": "type", "value": "7SwiftUI5ColorV"},
     {"name": "TypeRGBColorSpace", "identity": "SwiftUI.Color.RGBColorSpace", "kind": "type", "value": "7SwiftUI5ColorV13RGBColorSpaceO"},
     {"name": "TypeToolbarRole", "identity": "SwiftUI.ToolbarRole", "kind": "type", "value": "7SwiftUI11ToolbarRoleV"},
+    {"name": "TypeScrollBounceBehavior", "identity": "SwiftUI.ScrollBounceBehavior", "kind": "type", "value": "7SwiftUI20ScrollBounceBehaviorV"},
     {"name": "TypeSubmitLabel", "identity": "SwiftUI.SubmitLabel", "kind": "type", "value": "7SwiftUI11SubmitLabelV"},
     {"name": "TypeGlassEffectTransition", "identity": "SwiftUI.GlassEffectTransition", "kind": "type", "value": "7SwiftUI21GlassEffectTransitionV"},
     {"name": "TypeSymbolRenderingMode", "identity": "SwiftUI.SymbolRenderingMode", "kind": "type", "value": "7SwiftUI19SymbolRenderingModeV"},
@@ -158,6 +159,31 @@
       "result": {"kind": "none"}
     },
     {
+      "name": "ScrollBounceBehaviorAlways",
+      "identity": "static SwiftUI.ScrollBounceBehavior.always.getter",
+      "minimum_macos": "13.3",
+      "symbol": "$s7SwiftUI20ScrollBounceBehaviorV6alwaysACvgZ",
+      "self": "none",
+      "indirect_result": true,
+      "result": {"kind": "none"}
+    },
+    {
+      "name": "AxisSetHorizontal",
+      "identity": "static SwiftUI.Axis.Set.horizontal.getter",
+      "minimum_macos": "10.15",
+      "symbol": "$s7SwiftUI4AxisO3SetV10horizontalAEvgZ",
+      "self": "none",
+      "result": {"kind": "int", "reg": 0}
+    },
+    {
+      "name": "AxisSetVertical",
+      "identity": "static SwiftUI.Axis.Set.vertical.getter",
+      "minimum_macos": "10.15",
+      "symbol": "$s7SwiftUI4AxisO3SetV8verticalAEvgZ",
+      "self": "none",
+      "result": {"kind": "int", "reg": 0}
+    },
+    {
       "name": "SymbolRenderingModeMonochrome",
       "identity": "static SwiftUI.SymbolRenderingMode.monochrome.getter",
       "minimum_macos": "12.0",
@@ -285,6 +311,18 @@
       "indirect_result": true,
       "args": [{"kind": "int", "reg": 0}],
       "hidden": [{"name": "receiver-metadata", "reg": 1}, {"name": "receiver-witness", "reg": 2}],
+      "result": {"kind": "none"}
+    },
+    {
+      "name": "ModifierScrollBounceBehavior",
+      "identity": "SwiftUI.View.scrollBounceBehavior(_: SwiftUI.ScrollBounceBehavior, axes: SwiftUI.Axis.Set)",
+      "minimum_macos": "13.3",
+      "symbol": "$s7SwiftUI4ViewPAAE20scrollBounceBehavior_4axesQrAA06ScrolleF0V_AA4AxisO3SetVtF",
+      "descriptor": "$s7SwiftUI4ViewPAAE20scrollBounceBehavior_4axesQrAA06ScrolleF0V_AA4AxisO3SetVtFQOMQ",
+      "self": "pointer",
+      "indirect_result": true,
+      "args": [{"kind": "int", "reg": 0}, {"kind": "int", "width": 1, "align": 1, "reg": 1}],
+      "hidden": [{"name": "receiver-metadata", "reg": 2}, {"name": "receiver-witness", "reg": 3}],
       "result": {"kind": "none"}
     },
     {

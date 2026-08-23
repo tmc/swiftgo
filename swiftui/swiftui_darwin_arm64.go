@@ -578,6 +578,66 @@ func (v *View) GlassEffectTransitionIdentity() (*View, error) {
 	return v.indirectValueModifier("glassEffectTransition", "GlassEffectTransition", s1TypeGlassEffectTransition, s1GlassEffectTransitionIdentity, s1ModifierGlassEffectTransition)
 }
 
+// ScrollBounceBehaviorAlways consumes v and applies the always scroll bounce
+// behavior on both axes.
+func (v *View) ScrollBounceBehaviorAlways() (*View, error) {
+	return v.scrollBounceBehavior(s1ScrollBounceBehaviorAlways, s1ModifierScrollBounceBehavior, s1AxisSetHorizontal, s1AxisSetVertical)
+}
+
+// scrollBounceBehavior consumes v and applies behaviorSpec across the axes
+// composed from the given Axis.Set member getters.
+//
+// Two conventions meet here. ScrollBounceBehavior is not @frozen, so its
+// getter returns indirectly and the value travels to the consumer as a
+// pointer. Axis.Set is @frozen, so its member getters return a direct i8 and
+// the composed set travels as an immediate. Both types are one byte wide:
+// indirectness follows resilience, not size.
+func (v *View) scrollBounceBehavior(behaviorSpec, modifierSpec s1CallSpec, axisSpecs ...s1CallSpec) (*View, error) {
+	if v == nil || v.app == nil || v.value == nil {
+		return nil, errors.New("swiftui: invalid view")
+	}
+	axes, err := v.app.axisSet(axisSpecs...)
+	if err != nil {
+		return nil, err
+	}
+	behavior, err := v.app.staticIndirectValue("ScrollBounceBehavior", s1TypeScrollBounceBehavior, behaviorSpec)
+	if err != nil {
+		return nil, err
+	}
+	defer behavior.Destroy()
+	return v.modify("scrollBounceBehavior", modifierSpec, nil,
+		swiftcall.Int(uintptr(behavior.Pointer())), swiftcall.Int(uintptr(axes)))
+}
+
+// axisSet composes an Axis.Set from its member getters.
+//
+// This is the owned injection: Swift builds an option set from an array
+// literal, and there is no exported symbol for the composed value, so the
+// bitwise OR is ours to perform. Each member is read through its own call
+// plan rather than assumed, so a wrong member value is a call plan defect
+// rather than a constant that silently disagrees with the framework.
+//
+// The getters return Int8. Only the low byte is meaningful; see correction 13
+// in docs/specs/swiftui-leaves-handoff-2026-08-22.md for why the plan cannot
+// yet say so and why the mask lives here in the meantime.
+func (a *App) axisSet(specs ...s1CallSpec) (uint8, error) {
+	if len(specs) == 0 {
+		return 0, errors.New("swiftui: no Axis.Set members")
+	}
+	var axes uint8
+	for _, spec := range specs {
+		r, err := a.executeS1(spec, 0, 0, nil, nil)
+		if err != nil {
+			return 0, fmt.Errorf("Axis.Set member: %w", err)
+		}
+		axes |= uint8(r.R1)
+	}
+	if axes == 0 {
+		return 0, errors.New("swiftui: Axis.Set composed to empty")
+	}
+	return axes, nil
+}
+
 // indirectValueModifier consumes v and applies a modifier whose only argument
 // is a resilient value returned by a static getter. Both calls return
 // indirectly, so the value travels to the modifier as a pointer.

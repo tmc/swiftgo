@@ -75,6 +75,14 @@
     "mutation": "TestToolbarRoleMutation"
   },
   {
+    "name": "View.ScrollBounceBehaviorAlways",
+    "go": "View.ScrollBounceBehaviorAlways()",
+    "s1_identities": ["static SwiftUI.ScrollBounceBehavior.always.getter", "static SwiftUI.Axis.Set.horizontal.getter", "static SwiftUI.Axis.Set.vertical.getter", "SwiftUI.View.scrollBounceBehavior(_: SwiftUI.ScrollBounceBehavior, axes: SwiftUI.Axis.Set)", "SwiftUI.ScrollBounceBehavior"],
+    "evidence": "owned Axis.Set option-set injection composed from two direct i8 member getters, an sret ScrollBounceBehavior value, and the two-argument AnyView.scrollBounceBehavior consumer caller ABI",
+    "oracle": "TestScrollBounceBehaviorOracle",
+    "mutation": "TestScrollBounceBehaviorMutation"
+  },
+  {
     "name": "View.SubmitLabelDone",
     "go": "View.SubmitLabelDone()",
     "s1_identities": ["static SwiftUI.SubmitLabel.done.getter", "SwiftUI.View.submitLabel(SwiftUI.SubmitLabel)", "SwiftUI.SubmitLabel"],

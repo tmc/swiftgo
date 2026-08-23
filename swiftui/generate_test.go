@@ -294,7 +294,9 @@ func TestGeneratedS1CallPlans(t *testing.T) {
 	// migration adds two static getters and two generic stack initializers.
 	// SubmitLabel.done and GlassEffectTransition.identity add a getter and a
 	// consumer each, on the measured ToolbarRole footprint.
-	if got, want := len(s1CallPlans), 40; got != want {
+	// ScrollBounceBehavior adds an sret getter and a two-argument consumer;
+	// Axis.Set adds two direct-i8 member getters and no metadata lookup.
+	if got, want := len(s1CallPlans), 44; got != want {
 		t.Fatalf("S1 call plans = %d, want %d", got, want)
 	}
 	seen := make(map[string]bool)
@@ -318,7 +320,9 @@ func TestGeneratedS1CallPlans(t *testing.T) {
 	// The four value families each add one metadata lookup to the
 	// pathfinder's 14 lookups; SubmitLabel and GlassEffectTransition add one
 	// each. Neither needs a protocol witness lookup beyond its type metadata.
-	if got, want := len(s1LookupIdentities), 20; got != want {
+	// ScrollBounceBehavior adds one; Axis.Set adds none, because a direct i8
+	// is never materialised through a ManagedValue.
+	if got, want := len(s1LookupIdentities), 21; got != want {
 		t.Fatalf("S1 lookup identities = %d, want %d", got, want)
 	}
 	for _, identity := range s1LookupIdentities {
