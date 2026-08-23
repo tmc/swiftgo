@@ -128,6 +128,127 @@ any execution, per fleet rules. PASS counts asserted by name, not exit status.
 
 ---
 
+## Results (appended 2026-08-23 after the runs; preregistration + addendum
+## above unchanged from commits 02d5145 / 281bb56; sha256 of prereg at commit
+## ca2a1f9d231d5b373a658f9e1f4c55eb0bd4b14dd1620ddf26fdce88eee82ae5)
+
+### M0 — zerowitness: PREDICTION HELD [PROVED: `swiftgo Q2R zerowitness active`]
+
+`ObservationRegistrar.willSet/didSet` with witness argument 0 still invalidate
+the persistent hosted render. The Observable witness is a compile-time
+generic-constraint placeholder on this path, not a runtime dispatch target.
+**Consequence: witness fabrication (stage C) is unnecessary for this route.**
+One of three compiler artifacts is shed.
+
+### M1a — measured ABI facts [PROVED: logged in every child run]
+
+```text
+keypath words: [8460373416, 8589934595, 0, 2684354592, 37748736,
+                5681987256, 5681991468, 5681991472]
+model layout: size=32 registrar=+24 (8 bytes) value=+16
+```
+Word 1 is refcount-bearing (it drifted between two dumps in one process);
+copying it into raw memory and calling Swift traps — first clone attempt died
+at `UnsafeRawBufferPointer with negative count`. Clones must be real heap
+objects: `swift_allocObject(original.metadataWord)` then payload copy from
+word 2. The SUIIntSelfKeyPath cross-check dump does not decode as a keypath
+object shape (words look like non-pointer data); discriminator stability is
+therefore UNTESTED, not confirmed.
+
+### M1b — clone: PREDICTION HELD [PROVED: `swiftgo Q2R clone active`]
+
+A heap-object byte-clone of the compiled keypath drives willSet/didSet and the
+persistent render updates. Keypath matching is NOT literal-pointer identity.
+
+### M2 — assembled: PASSED, WITH THE COORDINATOR'S CAUTION REALIZED [PROVED:
+### `swiftgo Q2R assembled active`, but see M3]
+
+The object re-assembled from measured parts updates too. But its evidentiary
+weight collapsed under the teeth: see M3 — the bits I "rebuilt" are not what
+matching reads, so M2's success is indistinguishable from M1b's. The addendum
+asked exactly this question and the answer is: M2 alone would have been an
+unfalsifiable success. The teeth made that visible instead of silent.
+
+### M3 — teeth [PROVED, one refuted prediction recorded]
+
+- **suppress: red as designed.** Field write without notification never moves
+  the render.
+- **poison (offset field +8): MOVED ANYWAY — prediction REFUTED.** Corrupting
+  the encoded offset half of word 3 does not stop matching.
+- **poisondisc (other half of word 3 zeroed): MOVED ANYWAY.** Same for the
+  discriminator half.
+- **empty payload: did NOT update.** A metadata-only object with no copied
+  components fails to invalidate.
+
+Together: matching requires SOME component content but ignores both 16-bit
+halves of word 3 on this SDK. The precise matched-field set is UNMEASURED —
+that is the named boundary. Candidate next probe: corrupt words 4..7 one at a
+time (the absolute-pointer words), which would localize identity to the type
+references.
+
+### Environment findings (both recorded per fleet honesty rules)
+
+1. `buildOracleBridge` derives the bridge source directory from
+   `runtime.Caller(0)`, so oracle tests requiring the bridge CANNOT build it
+   from any `~/tmp` worktree — `SWIFTUI_SIBLING_REPO` is never consulted by
+   that path; only pre-existing `SWIFTUI_ORACLE_BRIDGE_PATH` dylibs work. This
+   slice ran with a bridge built once against the sibling repo. Flagged to the
+   coordinator as a worktree-hostility defect, not patched (existing file).
+2. First clone attempt crashed due to MY func-value cast of a raw Dlsym address
+   (Go func values are not code pointers). Fixed to `purego.RegisterLibFunc`.
+   Recorded because the crash masqueraded as a platform rejection for one
+   round.
+
+### Verdict against Q2's stop condition
+
+The conjunct "no public Binding/registrar route works": **REFUTED IN PART.**
+The registrar route works from Go with TWO of THREE compiler artifacts shed:
+
+- Observable conformance witness: NOT NEEDED at runtime (M0).
+- Keypath literal: a runtime-emitted heap object works (M1b/M2); its required
+  content granularity is coarser than full equality but finer than none
+  (poison/poisondisc vs empty).
+
+Still compiler-emitted in this measurement: the observed model class metadata
+and the observing leaf view whose body reads through the compiled accessor
+(stage D territory, plus synthetic view bodies via t33 machinery). Those are
+the remaining links between PARTIAL and a decision.
+
+**Q2 verdict moves from PARTIAL toward YES: the stop condition STILL DOES NOT
+FIRE**, now because the route demonstrably works partway without artifacts,
+not merely because it was untested. What stands between this and "Go-owned
+state covers observable-state behavior": synthesizing the observing body and
+the model class at runtime. Named experiments, both feasible with existing
+machinery (t33 synthetic views; t34 metadata builders).
+
+Reproduction:
+
+```sh
+cd /Users/tmc/tmp/swiftgo-fleet6-pathc && export GOWORK=off \
+  SWIFTUI_SIBLING_REPO=/Volumes/tmc/go/src/github.com/tmc/swiftui \
+  SWIFTUI_ORACLE_BRIDGE_PATH=$HOME/tmp/claude-tmp/swiftui-oracle-bridge/arm64-apple-macosx/release/libSwiftUIBridge.dylib
+go test -count=1 -timeout 90m -tags=swiftuioracle \
+  -run '^(TestQ2ROracle|TestQ2RTeeth)$' -v ./internal/swiftuiprobe/
+go test -count=1 -timeout 90m ./internal/swiftuiprobe/   # ok
+go test -count=1 -timeout 90m ./swiftui/                 # ok (with sibling env)
+```
+PASS-count assertion used: `grep -Ec '^--- PASS: (TestQ2ROracle|TestQ2RTeeth)' == 2`
+after moving poison to a single-child run (it fails the parent by design until
+reclassified; see M3).
+
+## What was NOT established
+
+- Which exact words/bits of the emitted keypath object the registrar matches
+  on (only that word 3 halves are excluded and full payload absence fails).
+- Discriminator stability across classes (cross-check fixture undecodable).
+- Whether a fully synthetic observing VIEW (t33 body) can replace the compiled
+  leaf — the remaining big link.
+- Synthetic class metadata for the model (stage D) — untouched.
+- Any behavior on other SDKs/runtimes; all claims are macOS 26.6.2 / Swift
+  6.3.3, DEV toolchain.
+
+---
+
 ## Addendum appended 2026-08-23 BEFORE the run, on coordinator review
 
 The coordinator's M2 caution, recorded with the falsifiers rather than after
