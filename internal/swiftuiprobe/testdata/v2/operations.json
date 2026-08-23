@@ -309,5 +309,33 @@
     "evidence": "S1 generated Rectangle.init() plan and bridge-identical framed shape snapshot",
     "oracle": "TestRectangleOracle",
     "mutation": "TestRectangleMutation"
+  },
+  {
+    "name": "View.Disabled",
+    "go": "View.Disabled(bool)",
+    "s1_identities": ["SwiftUI.View.disabled(Swift.Bool)"],
+    "evidence": "S1 disabled plan; swiftc consumer oracle modeled on ToolbarRole (disabled has no PNG differential on plain Text)",
+    "oracle": "TestDisabledOracle",
+    "mutation": "TestDisabledMutation"
+  },
+  {
+    "name": "View.Blur",
+    "go": "View.Blur(float64)",
+    "s1_identities": ["SwiftUI.View.blur(radius: CoreGraphics.CGFloat, opaque: Swift.Bool)"],
+    "evidence": "swiftc consumer-layout oracle + fabricated mutation (ToolbarRole pattern); _BlurEffect is invisible to the bridge cacheDisplay snapshot so no PNG differential exists",
+    "oracle": "TestBlurOracle",
+    "mutation": "TestBlurMutation"
+  },
+  {
+    "name": "View.Underline",
+    "go": "View.Underline()",
+    "s1_identities": [
+      "static SwiftUI.Text.LineStyle.Pattern.solid.getter",
+      "SwiftUI.View.underline(_: Swift.Bool, pattern: SwiftUI.Text.LineStyle.Pattern, color: SwiftUI.Color?)",
+      "SwiftUI.Text.LineStyle.Pattern"
+    ],
+    "evidence": "E4 semantic differential on bridge SUIViewUnderline; Pattern.solid getter pair per ToolbarRole precedent",
+    "oracle": "TestUnderlineOracle",
+    "mutation": "TestUnderlineMutation"
   }
 ]

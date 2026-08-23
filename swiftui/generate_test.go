@@ -299,10 +299,15 @@ func TestGeneratedS1CallPlans(t *testing.T) {
 	// Glass adds an sret getter, an sret initializer for the default shape,
 	// and the generic glassEffect consumer, whose four hidden arguments are
 	// carried by the existing ordered Hidden field and need no schema change.
-	// The empty-struct leaf expansion adds direct zero-argument initializers
-	// for Circle and EmptyView on the measured Rectangle.init() footprint;
-	// each backs its existing Supported operation, so no lookups change.
-	if got, want := len(s1CallPlans), 49; got != want {
+	// Two families landed in parallel from separate worktrees. Family A adds
+	// direct zero-argument initializers for Circle and EmptyView on the
+	// measured Rectangle.init() footprint; each backs its existing Supported
+	// operation, so no lookups change. Family B adds four modifiers: disabled
+	// (bold-shape Bool), blur(radius:opaque:) (CGFloat + defaulted Bool), and
+	// underline's Pattern.solid getter pair (ToolbarRole-shaped getter plus a
+	// padding-shaped three-int consumer). No schema change was needed.
+	// 47 + 2 + 4 = 53, the union predicted before either side merged.
+	if got, want := len(s1CallPlans), 53; got != want {
 		t.Fatalf("S1 call plans = %d, want %d", got, want)
 	}
 	seen := make(map[string]bool)
@@ -323,16 +328,18 @@ func TestGeneratedS1CallPlans(t *testing.T) {
 			t.Fatalf("accepted S1 identity %q has no call plan", identity)
 		}
 	}
-	// The four value families each add one metadata lookup to the
-	// pathfinder's 14 lookups; SubmitLabel and GlassEffectTransition add one
-	// each. Neither needs a protocol witness lookup beyond its type metadata.
+	// The value families each add one metadata lookup to the pathfinder's 14
+	// lookups; SubmitLabel and GlassEffectTransition add one each. Neither needs a
+	// protocol witness lookup beyond its type metadata.
 	// ScrollBounceBehavior adds one; Axis.Set adds none, because a direct i8
 	// is never materialised through a ManagedValue.
 	// Glass adds three: metadata for Glass and for DefaultGlassEffectShape,
 	// and the SwiftUI.Shape protocol descriptor. The Shape witness comes from
 	// that protocol plus the shape's metadata, not from a conformance
 	// descriptor symbol, which would have cost new runtime API instead.
-	if got, want := len(s1LookupIdentities), 24; got != want {
+	// Underline adds one: Text.LineStyle.Pattern metadata for the solid
+	// getter result; the optional Color is a nil reference word, not a value.
+	if got, want := len(s1LookupIdentities), 25; got != want {
 		t.Fatalf("S1 lookup identities = %d, want %d", got, want)
 	}
 	for _, identity := range s1LookupIdentities {

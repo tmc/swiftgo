@@ -35,7 +35,9 @@ var Supported = []Operation{
 	{"VStack", "App.VStack(...*View)", "T1/T9 arity-two fold", "TestVStackOracle", "TestVStackMutation"},
 	{"VStackAligned", "App.VStackAligned(HorizontalAlignment, ...*View)", "fresh caller IR, exported leading getter and VStack initializer, and Swift rendering differential", "TestStackAlignmentOracle", "TestStackAlignmentMutation"},
 	{"VStackAlignedSpaced", "App.VStackAlignedSpaced(HorizontalAlignment, float64, ...*View)", "Optional<Double> witness construction, shared alignment S1 plans, and Swift rendering differential", "TestStackSpacingOracle", "TestStackSpacingMutation"},
+	{"View.Blur", "View.Blur(float64)", "swiftc consumer-layout oracle + fabricated mutation (ToolbarRole pattern); _BlurEffect is invisible to the bridge cacheDisplay snapshot so no PNG differential exists", "TestBlurOracle", "TestBlurMutation"},
 	{"View.Bold", "View.Bold()", "E4 semantic differential; T19 macOS 13 source availability", "TestBoldOracle", "TestBoldMutation"},
+	{"View.Disabled", "View.Disabled(bool)", "S1 disabled plan; swiftc consumer oracle modeled on ToolbarRole (disabled has no PNG differential on plain Text)", "TestDisabledOracle", "TestDisabledMutation"},
 	{"View.FontWeightBold", "View.FontWeightBold()", "Optional capability over a direct double payload and AnyView.fontWeight consumer caller ABI", "TestFontWeightOracle", "TestFontWeightMutation"},
 	{"View.Foreground", "View.Foreground(red, green, blue, opacity float64)", "E4 semantic differential; T19 macOS 12 source availability", "TestForegroundOracle", "TestForegroundMutation"},
 	{"View.Frame", "View.Frame(width, height float64)", "E4 semantic differential; T19 macOS 10.15 source availability", "TestFrameOracle", "TestFrameMutation"},
@@ -53,4 +55,5 @@ var Supported = []Operation{
 	{"View.SubmitLabelDone", "View.SubmitLabelDone()", "S1 SubmitLabel.done VWT value and AnyView.submitLabel consumer caller ABI", "TestSubmitLabelOracle", "TestSubmitLabelMutation"},
 	{"View.SymbolRenderingModeMonochrome", "View.SymbolRenderingModeMonochrome()", "Optional capability over an indirect resilient payload and AnyView.symbolRenderingMode consumer caller ABI", "TestSymbolRenderingModeOracle", "TestSymbolRenderingModeMutation"},
 	{"View.ToolbarRoleEditor", "View.ToolbarRoleEditor()", "S1 ToolbarRole.editor VWT value and AnyView.toolbarRole consumer caller ABI", "TestToolbarRoleOracle", "TestToolbarRoleMutation"},
+	{"View.Underline", "View.Underline()", "E4 semantic differential on bridge SUIViewUnderline; Pattern.solid getter pair per ToolbarRole precedent", "TestUnderlineOracle", "TestUnderlineMutation"},
 }

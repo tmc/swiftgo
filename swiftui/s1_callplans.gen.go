@@ -29,6 +29,7 @@ const s1TypeDefaultGlassEffectShape = "7SwiftUI23DefaultGlassEffectShapeV"
 const s1ProtocolView = "$s7SwiftUI4ViewMp"
 const s1ProtocolShapeStyle = "$s7SwiftUI10ShapeStyleMp"
 const s1ProtocolShape = "$s7SwiftUI5ShapeMp"
+const s1TypeTextLineStylePattern = "7SwiftUI4TextV9LineStyleV7PatternV"
 
 const s1SymbolTextInit = "$s7SwiftUI4TextV8verbatimACSS_tcfC"
 const s1SymbolAnyViewInit = "$s7SwiftUI7AnyViewVyACxcAA0D0RzlufC"
@@ -97,6 +98,13 @@ const s1SymbolModifierShadow = "$s7SwiftUI4ViewPAAE6shadow5color6radius1x1yQrAA5
 const s1DescriptorModifierShadow = "$s7SwiftUI4ViewPAAE6shadow5color6radius1x1yQrAA5ColorV_12CoreGraphics7CGFloatVA2MtFQOMQ"
 const s1SymbolModifierForeground = "$s7SwiftUI4ViewPAAE15foregroundStyleyQrqd__AA05ShapeE0Rd__lF"
 const s1DescriptorModifierForeground = "$s7SwiftUI4ViewPAAE15foregroundStyleyQrqd__AA05ShapeE0Rd__lFQOMQ"
+const s1SymbolModifierDisabled = "$s7SwiftUI4ViewPAAE8disabledyQrSbF"
+const s1DescriptorModifierDisabled = "$s7SwiftUI4ViewPAAE8disabledyQrSbFQOMQ"
+const s1SymbolModifierBlur = "$s7SwiftUI4ViewPAAE4blur6radius6opaqueQr12CoreGraphics7CGFloatV_SbtF"
+const s1DescriptorModifierBlur = "$s7SwiftUI4ViewPAAE4blur6radius6opaqueQr12CoreGraphics7CGFloatV_SbtFQOMQ"
+const s1SymbolTextLineStylePatternSolid = "$s7SwiftUI4TextV9LineStyleV7PatternV5solidAGvgZ"
+const s1SymbolModifierUnderline = "$s7SwiftUI4ViewPAAE9underline_7pattern5colorQrSb_AA4TextV9LineStyleV7PatternVAA5ColorVSgtF"
+const s1DescriptorModifierUnderline = "$s7SwiftUI4ViewPAAE9underline_7pattern5colorQrSb_AA4TextV9LineStyleV7PatternVAA5ColorVSgtFQOMQ"
 
 var s1TextInit = s1CallSpec{
 	Identity:     "SwiftUI.Text.init(verbatim: Swift.String)",
@@ -816,6 +824,75 @@ var s1ModifierForeground = s1CallSpec{
 	},
 }
 
+var s1ModifierDisabled = s1CallSpec{
+	Identity:     "SwiftUI.View.disabled(Swift.Bool)",
+	MinimumMacOS: "10.15",
+	Descriptor:   s1DescriptorModifierDisabled,
+	Hidden:       []string{"receiver-metadata", "receiver-witness"},
+	Plan: swiftcall.Plan{
+		Symbol:         s1SymbolModifierDisabled,
+		Self:           swiftcall.SelfPointer,
+		IndirectResult: true,
+		Args: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 1, Align: 1, Reg: 0, Stack: -1},
+		},
+		Hidden: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 2, Stack: -1},
+		},
+	},
+}
+
+var s1ModifierBlur = s1CallSpec{
+	Identity:     "SwiftUI.View.blur(radius: CoreGraphics.CGFloat, opaque: Swift.Bool)",
+	MinimumMacOS: "15.0",
+	Descriptor:   s1DescriptorModifierBlur,
+	Hidden:       []string{"receiver-metadata", "receiver-witness"},
+	Plan: swiftcall.Plan{
+		Symbol:         s1SymbolModifierBlur,
+		Self:           swiftcall.SelfPointer,
+		IndirectResult: true,
+		Args: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindFloat, Width: 8, Align: 8, Reg: 0, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 1, Align: 1, Reg: 0, Stack: -1},
+		},
+		Hidden: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 2, Stack: -1},
+		},
+	},
+}
+
+var s1TextLineStylePatternSolid = s1CallSpec{
+	Identity:     "static SwiftUI.Text.LineStyle.Pattern.solid.getter",
+	MinimumMacOS: "13.0",
+	Plan: swiftcall.Plan{
+		Symbol:         s1SymbolTextLineStylePatternSolid,
+		IndirectResult: true,
+	},
+}
+
+var s1ModifierUnderline = s1CallSpec{
+	Identity:     "SwiftUI.View.underline(_: Swift.Bool, pattern: SwiftUI.Text.LineStyle.Pattern, color: SwiftUI.Color?)",
+	MinimumMacOS: "13.0",
+	Descriptor:   s1DescriptorModifierUnderline,
+	Hidden:       []string{"receiver-metadata", "receiver-witness"},
+	Plan: swiftcall.Plan{
+		Symbol:         s1SymbolModifierUnderline,
+		Self:           swiftcall.SelfPointer,
+		IndirectResult: true,
+		Args: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 1, Align: 1, Reg: 0, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 2, Stack: -1},
+		},
+		Hidden: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 3, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 4, Stack: -1},
+		},
+	},
+}
+
 var s1CallPlans = []s1CallSpec{
 	s1TextInit,
 	s1AnyViewInit,
@@ -866,6 +943,10 @@ var s1CallPlans = []s1CallSpec{
 	s1ModifierPadding,
 	s1ModifierShadow,
 	s1ModifierForeground,
+	s1ModifierDisabled,
+	s1ModifierBlur,
+	s1TextLineStylePatternSolid,
+	s1ModifierUnderline,
 }
 
 var s1AcceptedIdentities = []string{
@@ -885,7 +966,9 @@ var s1AcceptedIdentities = []string{
 	"SwiftUI.Text.init(verbatim: Swift.String)",
 	"SwiftUI.Toggle<SwiftUI.Text>.init(_: SwiftUI.LocalizedStringKey, isOn: SwiftUI.Binding<Swift.Bool>)",
 	"SwiftUI.VStack.init<Content where Content: SwiftUI.View>(alignment: SwiftUI.HorizontalAlignment, spacing: CoreGraphics.CGFloat?, content: () -> Content)",
+	"SwiftUI.View.blur(radius: CoreGraphics.CGFloat, opaque: Swift.Bool)",
 	"SwiftUI.View.bold(Swift.Bool)",
+	"SwiftUI.View.disabled(Swift.Bool)",
 	"SwiftUI.View.fontWeight(SwiftUI.Font.Weight?)",
 	"SwiftUI.View.foregroundStyle<S where S: SwiftUI.ShapeStyle>(S)",
 	"SwiftUI.View.frame(width: CoreGraphics.CGFloat?, height: CoreGraphics.CGFloat?, alignment: SwiftUI.Alignment)",
@@ -903,6 +986,7 @@ var s1AcceptedIdentities = []string{
 	"SwiftUI.View.submitLabel(SwiftUI.SubmitLabel)",
 	"SwiftUI.View.symbolRenderingMode(SwiftUI.SymbolRenderingMode?)",
 	"SwiftUI.View.toolbarRole(SwiftUI.ToolbarRole)",
+	"SwiftUI.View.underline(_: Swift.Bool, pattern: SwiftUI.Text.LineStyle.Pattern, color: SwiftUI.Color?)",
 	"static SwiftUI.Alignment.center.getter",
 	"static SwiftUI.Angle.degrees(Swift.Double)",
 	"static SwiftUI.Axis.Set.horizontal.getter",
@@ -915,6 +999,7 @@ var s1AcceptedIdentities = []string{
 	"static SwiftUI.ScrollBounceBehavior.always.getter",
 	"static SwiftUI.SubmitLabel.done.getter",
 	"static SwiftUI.SymbolRenderingMode.monochrome.getter",
+	"static SwiftUI.Text.LineStyle.Pattern.solid.getter",
 	"static SwiftUI.ToolbarRole.editor.getter",
 	"static SwiftUI.UnitPoint.center.getter",
 	"static SwiftUI.VerticalAlignment.top.getter",
@@ -942,6 +1027,7 @@ var s1LookupIdentities = []string{
 	"SwiftUI.SubmitLabel",
 	"SwiftUI.SymbolRenderingMode",
 	"SwiftUI.Text",
+	"SwiftUI.Text.LineStyle.Pattern",
 	"SwiftUI.Toggle<SwiftUI.Text>",
 	"SwiftUI.ToolbarRole",
 	"SwiftUI.View",

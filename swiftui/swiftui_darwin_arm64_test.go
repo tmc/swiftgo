@@ -145,6 +145,7 @@ func checkModifierSymbols(sil []byte) error {
 type textOracle struct {
 	box, text, image, circle, divider, empty, rectangle, vstack, vstackAligned, vstackAlignedSpaced, hstack, hstackAligned, hstackAlignedSpaced, host, release, render uintptr
 	opacity, offset, bold, italic, scale, rotation, frame, padding, shadow, foreground                                                                                 uintptr
+	underline                                                                                                                                                          uintptr
 }
 
 func openTextOracle(t testT) textOracle {
@@ -166,6 +167,7 @@ func openTextOracle(t testT) textOracle {
 		opacity: lookup("SUIViewOpacity"), offset: lookup("SUIViewOffset"), bold: lookup("SUIViewBold"), italic: lookup("SUIViewItalic"),
 		scale: lookup("SUIViewScaleEffect"), rotation: lookup("SUIViewRotationEffect"), frame: lookup("SUIViewFrame"), padding: lookup("SUIViewPaddingEdge"),
 		shadow: lookup("SUIViewShadow"), foreground: lookup("SUIViewForegroundStyle"),
+		underline: lookup("SUIViewUnderline"),
 	}
 }
 
@@ -236,6 +238,10 @@ func (o textOracle) shadowView(t testT, view uintptr) uintptr {
 
 func (o textOracle) foregroundView(t testT, view uintptr) uintptr {
 	return o.view(t, "SUIViewForegroundStyle", o.foreground, swiftcall.Int(view), swiftcall.Float(math.Float64bits(1)), swiftcall.Float(0), swiftcall.Float(0), swiftcall.Float(math.Float64bits(1)))
+}
+
+func (o textOracle) underlineView(t testT, view uintptr) uintptr {
+	return o.view(t, "SUIViewUnderline", o.underline, swiftcall.Int(view))
 }
 
 func (o textOracle) png(t testT, view uintptr, path string) []byte {
@@ -470,6 +476,16 @@ var modifierCases = map[string]modifierCase{
 		},
 		bridge: func(t testT, o textOracle, v uintptr) uintptr { return o.foregroundView(t, v) },
 	},
+	"Underline": {
+		name: "Underline",
+		direct: func(v *View, wrong bool) (*View, error) {
+			if wrong {
+				return v.Bold()
+			}
+			return v.Underline()
+		},
+		bridge: func(t testT, o textOracle, v uintptr) uintptr { return o.underlineView(t, v) },
+	},
 }
 
 func TestModifier(t *testing.T) {
@@ -581,6 +597,8 @@ func TestForegroundOracle(t *testing.T) { modifierChild(t, "Foreground", false) 
 func TestForegroundMutation(t *testing.T) {
 	modifierChild(t, "Foreground", true)
 }
+func TestUnderlineOracle(t *testing.T)   { modifierChild(t, "Underline", false) }
+func TestUnderlineMutation(t *testing.T) { modifierChild(t, "Underline", true) }
 
 func TestVStack(t *testing.T) {
 	if os.Getenv("SWIFTUI_V2_VSTACK_CHILD") != "1" {

@@ -822,6 +822,36 @@ func (v *View) Offset(x, y float64) (*View, error) {
 	return v.modify("offset", s1ModifierOffset, nil, swiftcall.Float(math.Float64bits(x)), swiftcall.Float(math.Float64bits(y)))
 }
 
+// Disabled consumes v and returns v with the control-disabled flag set.
+func (v *View) Disabled(disabled bool) (*View, error) {
+	arg := uintptr(0)
+	if disabled {
+		arg = 1
+	}
+	return v.modify("disabled", s1ModifierDisabled, nil, swiftcall.Int(arg))
+}
+
+// Blur consumes v and returns v blurred by radius with the default opaque=false.
+func (v *View) Blur(radius float64) (*View, error) {
+	return v.modify("blur", s1ModifierBlur, nil, swiftcall.Float(math.Float64bits(radius)), swiftcall.Int(0))
+}
+
+// Underline consumes v and returns v underlined with the solid pattern and no color.
+func (v *View) Underline() (*View, error) {
+	if v == nil || v.app == nil || v.value == nil {
+		return nil, errors.New("swiftui: invalid view")
+	}
+	pattern, err := v.app.staticIndirectValue("Text.LineStyle.Pattern.solid", s1TypeTextLineStylePattern, s1TextLineStylePatternSolid)
+	if err != nil {
+		return nil, err
+	}
+	defer pattern.Destroy()
+	return v.modify("underline", s1ModifierUnderline, nil,
+		swiftcall.Int(1),
+		swiftcall.Int(uintptr(pattern.Pointer())),
+		swiftcall.Int(0))
+}
+
 // Bold consumes v and returns v with a bold font weight.
 func (v *View) Bold() (*View, error) {
 	return v.modify("bold", s1ModifierBold, nil, swiftcall.Int(1))

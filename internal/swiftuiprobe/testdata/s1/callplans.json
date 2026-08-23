@@ -23,7 +23,8 @@
     {"name": "TypeDefaultGlassEffectShape", "identity": "SwiftUI.DefaultGlassEffectShape", "kind": "type", "value": "7SwiftUI23DefaultGlassEffectShapeV"},
     {"name": "ProtocolView", "identity": "SwiftUI.View", "kind": "protocol", "value": "$s7SwiftUI4ViewMp"},
     {"name": "ProtocolShapeStyle", "identity": "SwiftUI.ShapeStyle", "kind": "protocol", "value": "$s7SwiftUI10ShapeStyleMp"},
-    {"name": "ProtocolShape", "identity": "SwiftUI.Shape", "kind": "protocol", "value": "$s7SwiftUI5ShapeMp"}
+    {"name": "ProtocolShape", "identity": "SwiftUI.Shape", "kind": "protocol", "value": "$s7SwiftUI5ShapeMp"},
+    {"name": "TypeTextLineStylePattern", "identity": "SwiftUI.Text.LineStyle.Pattern", "kind": "type", "value": "7SwiftUI4TextV9LineStyleV7PatternV"}
   ],
   "calls": [
     {
@@ -516,6 +517,51 @@
       "indirect_result": true,
       "args": [{"kind": "int", "reg": 0, "ownership": "borrow"}],
       "hidden": [{"name": "receiver-metadata", "reg": 1}, {"name": "style-metadata", "reg": 2}, {"name": "receiver-witness", "reg": 3}, {"name": "style-witness", "reg": 4}],
+      "result": {"kind": "none"}
+    },
+    {
+      "name": "ModifierDisabled",
+      "identity": "SwiftUI.View.disabled(Swift.Bool)",
+      "minimum_macos": "10.15",
+      "symbol": "$s7SwiftUI4ViewPAAE8disabledyQrSbF",
+      "descriptor": "$s7SwiftUI4ViewPAAE8disabledyQrSbFQOMQ",
+      "self": "pointer",
+      "indirect_result": true,
+      "args": [{"kind": "int", "width": 1, "align": 1, "reg": 0}],
+      "hidden": [{"name": "receiver-metadata", "reg": 1}, {"name": "receiver-witness", "reg": 2}],
+      "result": {"kind": "none"}
+    },
+    {
+      "name": "ModifierBlur",
+      "identity": "SwiftUI.View.blur(radius: CoreGraphics.CGFloat, opaque: Swift.Bool)",
+      "minimum_macos": "15.0",
+      "symbol": "$s7SwiftUI4ViewPAAE4blur6radius6opaqueQr12CoreGraphics7CGFloatV_SbtF",
+      "descriptor": "$s7SwiftUI4ViewPAAE4blur6radius6opaqueQr12CoreGraphics7CGFloatV_SbtFQOMQ",
+      "self": "pointer",
+      "indirect_result": true,
+      "args": [{"kind": "float", "reg": 0}, {"kind": "int", "width": 1, "align": 1, "reg": 0}],
+      "hidden": [{"name": "receiver-metadata", "reg": 1}, {"name": "receiver-witness", "reg": 2}],
+      "result": {"kind": "none"}
+    },
+    {
+      "name": "TextLineStylePatternSolid",
+      "identity": "static SwiftUI.Text.LineStyle.Pattern.solid.getter",
+      "minimum_macos": "13.0",
+      "symbol": "$s7SwiftUI4TextV9LineStyleV7PatternV5solidAGvgZ",
+      "self": "none",
+      "indirect_result": true,
+      "result": {"kind": "none"}
+    },
+    {
+      "name": "ModifierUnderline",
+      "identity": "SwiftUI.View.underline(_: Swift.Bool, pattern: SwiftUI.Text.LineStyle.Pattern, color: SwiftUI.Color?)",
+      "minimum_macos": "13.0",
+      "symbol": "$s7SwiftUI4ViewPAAE9underline_7pattern5colorQrSb_AA4TextV9LineStyleV7PatternVAA5ColorVSgtF",
+      "descriptor": "$s7SwiftUI4ViewPAAE9underline_7pattern5colorQrSb_AA4TextV9LineStyleV7PatternVAA5ColorVSgtFQOMQ",
+      "self": "pointer",
+      "indirect_result": true,
+      "args": [{"kind": "int", "width": 1, "align": 1, "reg": 0}, {"kind": "int", "reg": 1}, {"kind": "int", "reg": 2}],
+      "hidden": [{"name": "receiver-metadata", "reg": 3}, {"name": "receiver-witness", "reg": 4}],
       "result": {"kind": "none"}
     }
   ]
