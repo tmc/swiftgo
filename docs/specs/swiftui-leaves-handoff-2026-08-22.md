@@ -654,3 +654,43 @@ EmptyView.init as S1 leaves: counts there are **49 / 24 / 40** — calls +2,
 lookups and operations unchanged, since both identities back existing Supported
 operations. The 47/24/40 above remains true at `83f5ac6`; this is the
 anchor mechanism working as intended.
+
+## Appended 2026-08-24 (session 98711CB8, appended by records F2923D7E): correction 14 — the reproduction block's gates do not halt on failure
+
+The reproduction block at lines 26-40 sets `set -o pipefail` (line 32) but
+never `set -e`, and its last command is `go test -count=1 -timeout 90m ./...`
+(line 40). Run as a script, the block's exit status is therefore the status of
+that final command alone: a failed `go generate ./swiftui` (line 30), a failed
+`git diff --exit-code -- …` drift check (line 31), a failed named-gate run
+(line 36), **and the PASS-count assertion itself (line 37)** all fail without
+halting and without affecting the recipe's verdict.
+
+Reproduced in a scratch shell (`seq.sh`: `false; test 1 -eq 2; echo reached;
+exit 0` → prints `reached`, exits 0).
+
+Fails GREEN — the worst direction: three builders were about to run this
+block top to bottom and record exit 0 as a green run regardless of what
+printed mid-stream.
+
+**Corrected rule:** line 32 becomes `set -euo pipefail`, and any session that
+wraps this block in a script or CI step must preserve it; pasting into an
+interactive shell surfaces per-line errors and was the only reason earlier
+runs escaped.
+
+Scope note: the same shape exists in
+`docs/specs/swiftui-transition-symbol-reconciliation-2026-08-22.md:40-53`
+(guard `test "$(wc -l < "$OUT")" -gt 1` at line 47 correctly fails red but,
+without `set -e`, execution continues to an exit-0 tail). Same fix.
+
+Non-defect, checked because it looked like one: the PASS-count assertion at
+line 37 is sound on macOS in every branch tested — fabricated `-run` names
+give count 0 (red), one-of-three FAILing gives count 2 (red), duplicated log
+lines give count 4 (red), missing log file gives "integer expression
+expected" (red). Its only failure mode is being swallowed by the missing
+`set -e`, which correction 14 fixes.
+
+Numbering note: drafted as "correction 15"; records verified the counter
+before appending — highest existing correction was 13, so this lands as 14.
+Line citations re-derived at current HEAD after merge `a5a74ab`: block at
+26-40, pipefail at :32, assertion at :37, final command at :40 — unchanged
+from `a4009fb`.

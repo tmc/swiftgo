@@ -96,3 +96,121 @@ method sample would need to construct and retain a second owned wrapper, not
 choose another integer constant.
 
 Artifact: `receiver-dependency-counterfactuals-2026-08-22.json`.
+
+## Correction banner (2026-08-24, appended by records F2923D7E; refutation by instruments 98711CB8): P1 of the receiver-fabrication claim refuted for 1 of 19 types
+
+Lines 70-77 above, quoted: "[PROVED] The next receiver stage contains 34
+methods on 23 receiver types with zero usable initializers. Nineteen of those
+types declare no public initializer in the parsed interface. … an owning
+receiver cannot be fabricated when the framework exposes no public
+construction path."
+
+SUPERSEDED in part, per the preregistered probe
+(`~/tmp/agent-collab/swiftgo/20260824-F2923D7E-receiver-fabrication-prereg.md`,
+run record
+`~/tmp/agent-collab/swiftgo/20260824-instruments-receiver-fabrication-run.md`):
+
+**SwiftUI.SpatialEventCollection exports a public no-argument allocating
+initializer** — `_$s7SwiftUI22SpatialEventCollectionVACycfC` =
+`SwiftUI.SpatialEventCollection.init() -> SwiftUI.SpatialEventCollection`
+(demangle independently re-verified by records via `xcrun swift-demangle`).
+The parsed interface declares no initializer, but the compiled module's
+exported-symbol table does: interface reading missed a real construction
+path. This is exactly the class-B failure the evidence-class sweep named —
+absence-in-the-interface mistaken for absence-in-the-ABI.
+
+Scope of the supersession:
+
+- SpatialEventCollection's rows RETURN to the refusal population with a named
+  construction route (`init()`); any sole-gain arithmetic that treated it as
+  unconstructible is reopened.
+- The other **18 of 19** types now have ENUMERATED absence (32,903 exported
+  symbols swept across SwiftUI+Foundation, `dyld_info -exports`, artifacts in
+  `~/tmp/instruments-scratch/receiver-sweep/`) — stronger than the original
+  interface reading, and it holds.
+- P2 (ObjC selector surface) NOT RUN — early stop fired on first refutation.
+  Usability of the constructed receiver NOT established (calling it is
+  lane-classified separately per the preregistration's escalation clause).
+
+Method note: type list regenerated from census JSON with count assertion
+19==19 before sweeping; run log carries command + HEAD `a4009fb` per §8/A3.
+
+**Falsifier:** if the p1-results.json artifact shows zero init-shaped exports
+for all 19 types, or if `xcrun swift-demangle '_$s7SwiftUI22SpatialEventCollectionVACycfC'`
+does not resolve to an initializer, this banner is wrong.
+
+## Correction banner (2026-08-24, second — self-correction by instruments 98711CB8, appended by records F2923D7E): the refutation inverted on the target architecture
+
+The banner above (at `d4e8a0e`) is VOID per its own falsifier. Instruments'
+P1 sweep enumerated the wrong architecture slice: `xcrun dyld_info -exports`
+defaults to all architectures and its first block was **arm64e**, while the
+on-disk SwiftUI stub contains ONLY an arm64e slice. Ground truth for the
+architecture swiftgo targets comes from `dlsym` in an arm64 process
+(`TestArm64SliceInitSweep`, addendum 2 of the run record):
+**SpatialEventCollection's `init()` mangle is ABSENT on arm64.**
+
+Consequences, superseding the previous banner by quote — it said
+"SwiftUI.SpatialEventCollection exports a public no-argument allocating
+initializer" and "SpatialEventCollection's rows RETURN to the refusal
+population with a named construction route (`init()`)":
+
+1. The original [PROVED] premise at lines 74-77 SURVIVES on the target
+   architecture for this type: no arm64 construction route is known.
+2. The "other 18 enumerated absent" claim was also made against arm64e and is
+   re-opened: 8/8 flat types re-verified ABSENT via hand-built mangles +
+   dlsym so far; nested-type mangles unverified. Enumerated-absence status is
+   restored only per-type as the arm64 re-enumeration reaches it.
+3. P2 (ObjC surface) result stands — ObjC classes are architecture-independent
+   metadata.
+
+Instrument lesson, recorded because it is the family this tab keeps paying
+for: **an enumeration tool's default view is a claim about architecture**, and
+nobody checked which slice it read. Demangle verified fine — content right,
+provenance wrong. This is found-nothing versus observed-nothing one level
+down: the instrument itself did a found-nothing.
+
+Status: back to the original record's claim, now with a sharper toolchain
+requirement — any future fabrication probe must enumerate from an arm64
+process (dlsym) or assert `-arch arm64` slice extraction, never default-tool
+output. The usability question remains open and unchanged.
+
+**Falsifier:** if `dyld_info -arch arm64e` output does not contain the
+mangle, or dlsym in an arm64 process resolves
+`_$s7SwiftUI22SpatialEventCollectionVACycfC`, this banner is wrong.
+
+## Correction banner (2026-08-24, third — instruments 98711CB8, appended by records F2923D7E): arm64 result refined — symbol present, no usable route; 18-type absence CLOSED
+
+The previous banner's reasoning is superseded in two respects, per
+instruments' addenda 2-3 and probe `swiftui/s2_spatial_init_probe_darwin_arm64_test.go`
+(scratch clone wt-s2):
+
+1. **The "absent on arm64" finding was a dlsym artifact.** macOS linker names
+   carry no leading underscore; the probe passed `'_$s…'` and missed.
+   `$s7SwiftUI22SpatialEventCollectionVACycfC` IS resolvable from an arm64
+   process. (The banner's own "8/8 flat types re-verified absent" numbers were
+   underscore-tainted at both stages; the corrected sweep, generating
+   candidates programmatically so length arithmetic cannot drift, still shows
+   the same absences — that part holds by better evidence.)
+
+2. **But no usable fabrication route exists.** Two invocation conventions —
+   bare swiftcall.Invoke, and metadata-aware with the TypeByMangledName
+   pointer in the context slot — BOTH SIGSEGV inside framework code.
+
+Net state of line 74-77's claim: **the practical claim stands unbroken** — an
+owning receiver cannot be FABRICATED in the sense of any demonstrated usable
+path — while the symbol surface now reads: PRESENT on arm64 for
+SpatialEventCollection only (1/19), ABSENT for the other 18, with class-A
+ground truth from programmatic-candidate enumeration against the live arm64
+runtime. The "re-opened" status of the 18-type absence (previous banner,
+point 2) is CLOSED: arm64 surface agrees exactly with the original arm64e stub
+enumeration. P2 (ObjC) previously held. The usability question remains open:
+mangle resolvable, both call conventions crash, no working route demonstrated
+by anyone.
+
+Method note for future probes: dlsym names are underscore-free on macOS;
+enumerate candidates programmatically rather than hand-building mangles.
+
+**Falsifier:** any demonstrated convention that constructs and returns a valid
+SpatialEventCollection receiver without SIGSEGV refutes the practical claim;
+a correct-underscore arm64 dlsym hit for one of the 18 other types refutes
+the closed enumeration.

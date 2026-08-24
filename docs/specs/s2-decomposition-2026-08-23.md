@@ -248,3 +248,87 @@ is what it currently assumes. Determine, do not assume, whether the
 construction requires a render: if the duplicate is caught or mangled at
 construction time it runs untagged and is not lane-gated; only if the
 distinguishing observation needs the oracle does it join the tagged lane.
+
+---
+
+## Correction banner (2026-08-23, adversary B7E6CA9B): roadmap citation drift
+
+This record cites the roadmap S2 row at
+`docs/specs/generic-interop-roadmap-2026-08-14.md:203` (lines 4 and 148). At
+`e172340` that row is at **:198** (`grep -n "S2 generic composition"` → 198).
+The :203 citation was written against an earlier revision of the roadmap file
+and no longer resolves to S2. Falsifier: if `grep -n "S2 generic composition"`
+at your HEAD returns 203, this banner is itself wrong.
+
+Note where this lands: this record's own second sentence warns about citation
+decay, and the record then decayed a citation. A document that names a failure
+mode and then commits it is the most useful possible instance of it.
+
+---
+
+## Correction banner (2026-08-23, records, in my own voice): my sequencing read was overturned
+
+Line 75-76 above says the remaining S2 units "do consume S1's planner/runtime
+and are correctly sequenced after it." That was wrong on the more
+consequential half. Coordinator ruling `b4104d4`
+(`docs/specs/s2-family-b-sequencing-2026-08-23.md`), verifying the adversary's
+falsifier: `swiftui/foreach_darwin_arm64.go` contains ZERO references to the
+planner (`s1CallSpec`, `executeS1`, callplans — counted, not eyeballed), and
+all three primitives U3/U4 need are already in the tree (`forEachKeyedInit`
+:225, `swift_getKeyPath` symbol resolution :448, `Host` :245).
+
+**U3 and U4 are upstream-unblocked now, in parallel with S1.** The first half
+of my blocking read (fold/conditionals/basic-ForEach never gated) stands; the
+second half ("correctly are") is superseded.
+
+**Consequence for the ledger:** Family B's calls bypass the planner entirely,
+so once it lands, the S1 conservation denominator (53/25/43 as of the
+coordinator's tagged run) stops describing the whole tree. Family B's first
+landing owes a **second ledger** covering planner-invisible calls; neither
+count may be reported alone from that point. This line is where a future
+reader should discover that requirement.
+
+Falsifier: if any U3/U4 implementation path turns out to require a new
+callplans entry or a Classify/swiftinterface eligibility change, the ruling's
+falsifier fails and this banner is wrong.
+
+### Correction banner (2026-08-23, fifth): the INFERRED-FROM-ABSENCE tag is superseded — the claim is VACUOUS
+
+Line 221 ("accepted silently by every current path") and the evidence tag at
+line 233 are both superseded. instruments (98711CB8), attempting the
+preregistered construction, found it cannot be constructed: `elems[i] =
+int64(i)` at `swiftui/foreach_darwin_arm64.go:379` fills the ForEach id array
+with INDICES, and the keypath is `\.self` over `[Int]` (`s7KeyPathCySiSiG`,
+:443). **Keys ARE indices.** Two distinct children with an equal identity key
+cannot occur through any public Go path. "Accepted" was never the right
+predicate — there is no path that can carry the case. The claim is vacuous,
+not inferred-from-absence.
+
+The escalation, which is the lesson and worth more to a future reader than
+the fact:
+
+1. claimed missing (this record's first draft)
+2. over-retracted on a name match (`duplicate ForEach child`, pointer-keyed)
+3. restored under challenge (coordinator read the map type)
+4. tagged INFERRED-FROM-ABSENCE (right on the evidence, still not the truth)
+5. shown VACUOUS by attempted construction
+
+Each step was a real improvement; none was visible from the step before.
+**Only step 5 involved trying to make the thing happen.** Four rounds of
+reading by three different sessions, and the answer came from someone
+attempting the construction.
+
+**Coordinator framing error, stated plainly:** the ruling 2C996480 instructed
+instruments to record "which of three outcomes occurs — accepted silently,
+refused unsearched, or accepted-but-corrupt." All three presuppose the case
+can occur. The question was framed in a way that could not have surfaced
+vacuity. A record of a coordinator's framing error is worth more than a clean
+one.
+
+**U3 redefinition:** U3 must MAKE the case constructible before it can refuse
+it. The unit is not "add a duplicate-key refusal" — it is "admit
+caller-supplied keys, THEN refuse duplicates among them." That ordering is a
+real change to U3's definition above and supersedes it.
+
+Falsifier: if a public Go path is found that binds two distinct children under
+one equal key through the current keyed ForEach, this banner is wrong.

@@ -955,6 +955,50 @@ func (v *View) Foreground(red, green, blue, opacity float64) (*View, error) {
 	}, swiftcall.Int(uintptr(color.Pointer())))
 }
 
+// Border consumes v and returns v with a red border of the given width.
+// The generic ShapeStyle consumer machinery matches Foreground; the width
+// rides in the float class after the indirect style pointer.
+func (v *View) Border(width float64) (*View, error) {
+	if v == nil || v.app == nil || v.value == nil {
+		return nil, errors.New("swiftui: invalid view")
+	}
+	color, err := v.color(1, 0, 0, 1)
+	if err != nil {
+		return nil, err
+	}
+	defer color.Destroy()
+	shape, err := v.app.rt.ProtocolBySymbol(s1ProtocolShapeStyle)
+	if err != nil {
+		return nil, err
+	}
+	colorType, err := v.app.rt.TypeByMangledName(s1TypeColor)
+	if err != nil {
+		return nil, err
+	}
+	colorWitness, ok := colorType.Conformance(shape)
+	if !ok {
+		return nil, errors.New("Color does not conform to ShapeStyle")
+	}
+	return v.modify("border", s1ModifierBorder, map[string]uintptr{
+		"style-metadata": colorType.Pointer(),
+		"style-witness":  colorWitness,
+	}, swiftcall.Int(uintptr(color.Pointer())), swiftcall.Float(math.Float64bits(width)))
+}
+
+// AspectRatio consumes v and returns v constrained to the given aspect ratio.
+// The optional CGFloat rides as an integer-register payload plus a zero nil
+// tag; ContentMode is a raw frozen-enum byte (0 fit, 1 fill).
+func (v *View) AspectRatio(ratio float64, fill bool) (*View, error) {
+	mode := uintptr(0)
+	if fill {
+		mode = 1
+	}
+	return v.modify("aspectRatio", s1ModifierAspect, nil,
+		swiftcall.Int(uintptr(math.Float64bits(ratio))),
+		swiftcall.Int(0),
+		swiftcall.Int(mode))
+}
+
 func (v *View) color(red, green, blue, opacity float64) (*swiftruntime.ManagedValue, error) {
 	if v == nil || v.app == nil || v.value == nil {
 		return nil, errors.New("swiftui: invalid view")

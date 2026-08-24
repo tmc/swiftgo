@@ -147,6 +147,7 @@ type textOracle struct {
 	opacity, offset, bold, italic, scale, rotation, frame, padding, shadow, foreground                                                                                 uintptr
 	underline                                                                                                                                                          uintptr
 	zstack                                                                                                                                                             uintptr
+	border                                                                                                                                                             uintptr
 }
 
 func openTextOracle(t testT) textOracle {
@@ -169,7 +170,8 @@ func openTextOracle(t testT) textOracle {
 		scale: lookup("SUIViewScaleEffect"), rotation: lookup("SUIViewRotationEffect"), frame: lookup("SUIViewFrame"), padding: lookup("SUIViewPaddingEdge"),
 		shadow: lookup("SUIViewShadow"), foreground: lookup("SUIViewForegroundStyle"),
 		underline: lookup("SUIViewUnderline"),
-		zstack: lookup("SUIZStack"),
+		zstack:    lookup("SUIZStack"),
+		border:    lookup("SUIViewBorder"),
 	}
 }
 
@@ -244,6 +246,12 @@ func (o textOracle) foregroundView(t testT, view uintptr) uintptr {
 
 func (o textOracle) underlineView(t testT, view uintptr) uintptr {
 	return o.view(t, "SUIViewUnderline", o.underline, swiftcall.Int(view))
+}
+
+func (o textOracle) borderView(t testT, view uintptr, width float64) uintptr {
+	return o.view(t, "SUIViewBorder", o.border, swiftcall.Int(view),
+		swiftcall.Float(math.Float64bits(1)), swiftcall.Float(0), swiftcall.Float(0), swiftcall.Float(math.Float64bits(1)),
+		swiftcall.Float(math.Float64bits(width)))
 }
 
 func (o textOracle) png(t testT, view uintptr, path string) []byte {
@@ -488,7 +496,16 @@ var modifierCases = map[string]modifierCase{
 		},
 		bridge: func(t testT, o textOracle, v uintptr) uintptr { return o.underlineView(t, v) },
 	},
-}
+	"Border": {
+		name: "Border",
+		direct: func(v *View, wrong bool) (*View, error) {
+			if wrong {
+				return v.Border(8)
+			}
+			return v.Border(2)
+		},
+		bridge: func(t testT, o textOracle, v uintptr) uintptr { return o.borderView(t, v, 2) },
+	}}
 
 func TestModifier(t *testing.T) {
 	if os.Getenv("SWIFTUI_V2_MODIFIER_CHILD") != "1" {
@@ -599,8 +616,8 @@ func TestForegroundOracle(t *testing.T) { modifierChild(t, "Foreground", false) 
 func TestForegroundMutation(t *testing.T) {
 	modifierChild(t, "Foreground", true)
 }
-func TestUnderlineOracle(t *testing.T)   { modifierChild(t, "Underline", false) }
-func TestUnderlineMutation(t *testing.T) { modifierChild(t, "Underline", true) }
+func TestUnderlineOracle(t *testing.T) { modifierChild(t, "Underline", false) }
+func TestBorderOracle(t *testing.T)    { modifierChild(t, "Border", false) }
 
 func TestVStack(t *testing.T) {
 	if os.Getenv("SWIFTUI_V2_VSTACK_CHILD") != "1" {

@@ -307,10 +307,14 @@ func TestGeneratedS1CallPlans(t *testing.T) {
 	// measured Rectangle.init() footprint; each backs its existing Supported
 	// operation, so no lookups change. Family B adds four modifiers: disabled
 	// (bold-shape Bool), blur(radius:opaque:) (CGFloat + defaulted Bool), and
-	// underline's Pattern.solid getter pair (ToolbarRole-shaped getter plus a
-	// padding-shaped three-int consumer). No schema change was needed.
-	// 47 + 2 + 4 = 53, the union predicted before either side merged.
-	if got, want := len(s1CallPlans), 54; got != want {
+		// underline's Pattern.solid getter pair (ToolbarRole-shaped getter plus a
+	// padding-shaped three-int consumer), then two new-shape modifiers:
+	// border (foregroundStyle-style generic consumer carrying a trailing
+	// CGFloat) and aspectRatio (Optional-CGFloat payload + nil tag + raw
+	// ContentMode enum byte, all integer-class). No schema change was needed.
+	// 47 + 2 + 4 + 2 = 55, plus the S2 U1 ZStack initializer = 56. Merge of
+	// path-b (55) and path-a (+1) per preregistered deltas.
+	if got, want := len(s1CallPlans), 56; got != want {
 		t.Fatalf("S1 call plans = %d, want %d", got, want)
 	}
 	seen := make(map[string]bool)
@@ -342,6 +346,8 @@ func TestGeneratedS1CallPlans(t *testing.T) {
 	// descriptor symbol, which would have cost new runtime API instead.
 	// Underline adds one: Text.LineStyle.Pattern metadata for the solid
 	// getter result; the optional Color is a nil reference word, not a value.
+	// Border and aspectRatio add none: Color and ShapeStyle metadata are
+	// already landed, ContentMode rides as a raw byte.
 	if got, want := len(s1LookupIdentities), 25; got != want {
 		t.Fatalf("S1 lookup identities = %d, want %d", got, want)
 	}
