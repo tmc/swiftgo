@@ -144,3 +144,74 @@ Placement tool: new two-target near-allocator (must satisfy |rec−proto|<2GB
 AND |rec−typedesc|<2GB simultaneously); refusal if the OS grants no page in
 the intersection — itself a §9-relevant boundary (retroactive conformance
 against shared-cache protocols requires mappable holes in the cache region).
+
+---
+
+## Results (appended 2026-08-24; preregistration + pivot banner above unchanged;
+## prereg sha256 at commit 00a2b00:
+## $(sha) — see commit message for the value frozen before code)
+
+### S1 — REFUSED, mechanism named end to end [PROVED]
+
+Chain of measured facts, each independently reproducible:
+
+1. `swift_registerProtocolConformances` EXISTS
+   (SDK libswiftCore.tbd) — registration is not the blocker. [B-read:
+   .tbd; A-read: resolution attempt never got that far]
+2. Registration reads the descriptor IN PLACE: relative fields must resolve
+   at call time. [PROVED: with record at Go heap 0x40e3fe83e000 and View
+   protocol at 0x239bd99d4, our own rel() builder refuses — delta −0x40e1c4c…
+   ≈ −71 TB, beyond int32 by four orders of magnitude]
+3. The View protocol descriptor is SHARED-CACHE-resident: 0x239bd99d4 on every
+   boot observed today. The model type descriptor lives in user-mapped memory
+   ~0x14e55b098. Gap 0x9A5F9768 ≈ 3.87 GB > int32. [PROVED: runtime reads]
+4. No obtainable userspace location lies within int32 reach of the protocol:
+   Go heap allocations, mmap advisory hints across a 1.5 GB descent from the
+   protocol address (97 placements), all land out of range or get relocated;
+   the cache interior is occupied by the cache itself and cannot be mmap'd
+   into. [PROVED: named refusal fires deterministically —
+   `swiftgo Q2R42 placement-refused`, TestQ2R42Dispatch PASS]
+
+The Bool-conformance pivot (shared-cache-resident conforming type) also fails
+placement: Bool's own descriptor (0x19f5e026c) sits 2.59 GB from the View
+protocol — still beyond int32, so even same-cache pairs straddle the gap on
+this boot. [PROVED]
+
+### Verdict for the synthetic-body question
+
+**REFUSED AT STAGE 1 — ADDRESS-SPACE GEOMETRY, not witness/body correctness.**
+Runtime-built conformance records cannot target shared-cache-resident SwiftUI
+protocols from any userspace location obtainable to this process on macOS
+26.6.2 / SDK 26.5. Hosting (S2), invalidation (S3), teeth, and teardown were
+therefore unreachable UNDER THIS ROUTE and are not claimed either way.
+
+This is a decisive negative for §9's amendment route AS EXPRESSED THROUGH
+scratch conformance records. Named candidate next experiment (untested): build
+a dedicated dylib whose preferred load vmaddr is set HIGH (linker-controlled)
+so it maps within int32 of the shared-cache protocols, carrying its
+conformance section statically — moves the problem from runtime geometry to
+link-time layout. UNEVIDENCED.
+
+### Corrections issued inside this slice
+
+- Two mmap/function-pointer crashes were MY harness bugs (Dlsym-address cast
+  to Go func; segment field offsets misread — vmsize at +32, fileoff at +40).
+  Both fixed; the segment-offset bug had produced plausible-looking garbage
+  segment dumps until checked against the offline Mach-O parse. Recorded per
+  instrument-honesty rules.
+- os.Exit(0) inside onMain is forbidden by the go1.27 testing guard; children
+  now return cleanly and report via stderr markers + exit status of the whole
+  binary.
+
+### What was NOT established
+
+- Whether hosting/rendering a retroactively-conformed view works when
+  placement IS achievable (e.g., high-base dylib route) — blocked upstream.
+- The full behavior battery (invalidation/editing/replacement/teardown) on a
+  synthetic body — unreachable under this route.
+- Whether another boot/ASLR layout ever brings the gap under 2 GB (tonight it
+  did not across several hours and many processes; single-boot evidence).
+- Everything downstream: witness correctness, Body=AnyView resolution,
+  associated-type witnesses for retroactive conformances.
+
+No swiftui/ production files modified. Lane released after each batch.
