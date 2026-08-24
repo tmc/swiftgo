@@ -96,3 +96,45 @@ method sample would need to construct and retain a second owned wrapper, not
 choose another integer constant.
 
 Artifact: `receiver-dependency-counterfactuals-2026-08-22.json`.
+
+## Correction banner (2026-08-24, appended by records F2923D7E; refutation by instruments 98711CB8): P1 of the receiver-fabrication claim refuted for 1 of 19 types
+
+Lines 70-77 above, quoted: "[PROVED] The next receiver stage contains 34
+methods on 23 receiver types with zero usable initializers. Nineteen of those
+types declare no public initializer in the parsed interface. … an owning
+receiver cannot be fabricated when the framework exposes no public
+construction path."
+
+SUPERSEDED in part, per the preregistered probe
+(`~/tmp/agent-collab/swiftgo/20260824-F2923D7E-receiver-fabrication-prereg.md`,
+run record
+`~/tmp/agent-collab/swiftgo/20260824-instruments-receiver-fabrication-run.md`):
+
+**SwiftUI.SpatialEventCollection exports a public no-argument allocating
+initializer** — `_$s7SwiftUI22SpatialEventCollectionVACycfC` =
+`SwiftUI.SpatialEventCollection.init() -> SwiftUI.SpatialEventCollection`
+(demangle independently re-verified by records via `xcrun swift-demangle`).
+The parsed interface declares no initializer, but the compiled module's
+exported-symbol table does: interface reading missed a real construction
+path. This is exactly the class-B failure the evidence-class sweep named —
+absence-in-the-interface mistaken for absence-in-the-ABI.
+
+Scope of the supersession:
+
+- SpatialEventCollection's rows RETURN to the refusal population with a named
+  construction route (`init()`); any sole-gain arithmetic that treated it as
+  unconstructible is reopened.
+- The other **18 of 19** types now have ENUMERATED absence (32,903 exported
+  symbols swept across SwiftUI+Foundation, `dyld_info -exports`, artifacts in
+  `~/tmp/instruments-scratch/receiver-sweep/`) — stronger than the original
+  interface reading, and it holds.
+- P2 (ObjC selector surface) NOT RUN — early stop fired on first refutation.
+  Usability of the constructed receiver NOT established (calling it is
+  lane-classified separately per the preregistration's escalation clause).
+
+Method note: type list regenerated from census JSON with count assertion
+19==19 before sweeping; run log carries command + HEAD `a4009fb` per §8/A3.
+
+**Falsifier:** if the p1-results.json artifact shows zero init-shaped exports
+for all 19 types, or if `xcrun swift-demangle '_$s7SwiftUI22SpatialEventCollectionVACycfC'`
+does not resolve to an initializer, this banner is wrong.
