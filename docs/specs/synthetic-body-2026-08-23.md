@@ -120,3 +120,27 @@ therefore still PARTIAL-toward-YES with the artifact count reduced to ONE
 
 Tagged oracle, windows open; slot requested before first run. PASS counts by
 name. Zero new Swift fixtures planned (bridge exports suffice).
+
+---
+
+## PIVOT recorded 2026-08-24 before first successful registration
+
+Stage-1 as originally designed (conform the MODEL type to View) is
+GEOMETRICALLY IMPOSSIBLE on this host: the View protocol descriptor lives in
+the dyld shared cache at 0x239bd99d4 while the bridge model's type context
+descriptor sits at 0x14e55b098 — 3.87 GB apart, beyond the ±2 GB reach of the
+int32 relative pointers in a conformance record. No single record location
+reaches both. [PROVED: measured addresses + arithmetic; the near-allocator
+refused placement after exhausting its window]
+
+Pivot: conform a SHARED-CACHE-RESIDENT trivial type (`Swift.Bool`) to View
+instead. Both TypeRef/Protocol targets then live in the same cache region;
+the record places between them. The witness ignores Self entirely (M0
+proved witness=0 works for registrar calls; the body reads globals), so the
+choice of conforming type does not weaken the experiment: the observing BODY
+is still Go-owned assembly, and the state is still Go-owned memory.
+
+Placement tool: new two-target near-allocator (must satisfy |rec−proto|<2GB
+AND |rec−typedesc|<2GB simultaneously); refusal if the OS grants no page in
+the intersection — itself a §9-relevant boundary (retroactive conformance
+against shared-cache protocols requires mappable holes in the cache region).
