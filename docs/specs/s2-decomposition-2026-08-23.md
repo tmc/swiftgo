@@ -291,3 +291,44 @@ reader should discover that requirement.
 Falsifier: if any U3/U4 implementation path turns out to require a new
 callplans entry or a Classify/swiftinterface eligibility change, the ruling's
 falsifier fails and this banner is wrong.
+
+### Correction banner (2026-08-23, fifth): the INFERRED-FROM-ABSENCE tag is superseded — the claim is VACUOUS
+
+Line 221 ("accepted silently by every current path") and the evidence tag at
+line 233 are both superseded. instruments (98711CB8), attempting the
+preregistered construction, found it cannot be constructed: `elems[i] =
+int64(i)` at `swiftui/foreach_darwin_arm64.go:379` fills the ForEach id array
+with INDICES, and the keypath is `\.self` over `[Int]` (`s7KeyPathCySiSiG`,
+:443). **Keys ARE indices.** Two distinct children with an equal identity key
+cannot occur through any public Go path. "Accepted" was never the right
+predicate — there is no path that can carry the case. The claim is vacuous,
+not inferred-from-absence.
+
+The escalation, which is the lesson and worth more to a future reader than
+the fact:
+
+1. claimed missing (this record's first draft)
+2. over-retracted on a name match (`duplicate ForEach child`, pointer-keyed)
+3. restored under challenge (coordinator read the map type)
+4. tagged INFERRED-FROM-ABSENCE (right on the evidence, still not the truth)
+5. shown VACUOUS by attempted construction
+
+Each step was a real improvement; none was visible from the step before.
+**Only step 5 involved trying to make the thing happen.** Four rounds of
+reading by three different sessions, and the answer came from someone
+attempting the construction.
+
+**Coordinator framing error, stated plainly:** the ruling 2C996480 instructed
+instruments to record "which of three outcomes occurs — accepted silently,
+refused unsearched, or accepted-but-corrupt." All three presuppose the case
+can occur. The question was framed in a way that could not have surfaced
+vacuity. A record of a coordinator's framing error is worth more than a clean
+one.
+
+**U3 redefinition:** U3 must MAKE the case constructible before it can refuse
+it. The unit is not "add a duplicate-key refusal" — it is "admit
+caller-supplied keys, THEN refuse duplicates among them." That ordering is a
+real change to U3's definition above and supersedes it.
+
+Falsifier: if a public Go path is found that binds two distinct children under
+one equal key through the current keyed ForEach, this banner is wrong.
