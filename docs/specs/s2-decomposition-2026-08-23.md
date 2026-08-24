@@ -167,3 +167,34 @@ cite by line number, and status decay (see
 it. Mitigation applied: every existence claim cites file:line or a commit, all
 counts are anchored, and builders are instructed to re-derive deltas at their
 own HEAD.
+
+---
+
+## Correction banner (2026-08-23, second): the duplicate-key withdrawal over-retracted
+
+This record first claimed duplicate-key refusal was missing, then retracted
+that after finding `swiftui/foreach_darwin_arm64.go:272`
+(`"swiftui: duplicate ForEach child"`). The retraction was itself wrong. That
+refusal is `seen := make(map[*View]bool, ...)` (`foreach_darwin_arm64.go:265`)
+keyed on the **child pointer** — it refuses the same child *value* passed
+twice. The keyed-identity case U3 needs — two **distinct** children resolving
+to the same identity **key** — is refused by nothing. The test matching the
+same string (`swiftui/swiftui_darwin_arm64_test.go:769`) is pointer-identity
+too, so the entire witness covers only the pointer case.
+
+Searched twice, two ways, and found nothing: once by concept
+(`duplicate|seen|key` over `swiftui/*.go`), once by mechanism (anything
+comparing extracted keys rather than pointers — no `map[key]`, no key
+equality, no comparable-key extraction exists in
+`swiftui/foreach_darwin_arm64.go`; the only "key" machinery is the Swift-side
+self keypath at :443, which is not a Go-side key comparison). The gap stands:
+**keyed duplicate refusal is missing**, and U3 owns it.
+
+General failure mode, named for the next reader: **finding a refusal whose
+name matches is not finding the refusal you meant.** Same class as a
+`-run` filter that goes green by matching nothing. The over-retraction is
+kept above, unedited, because it is evidence of the mechanism.
+
+**Falsifier:** if any code path in the tree compares extracted ForEach keys
+(not pointers), or if `swiftui_darwin_arm64_test.go:769`'s fixture passes two
+distinct `*View` values with equal keys and goes RED, this banner is wrong.
