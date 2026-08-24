@@ -248,3 +248,46 @@ is what it currently assumes. Determine, do not assume, whether the
 construction requires a render: if the duplicate is caught or mangled at
 construction time it runs untagged and is not lane-gated; only if the
 distinguishing observation needs the oracle does it join the tagged lane.
+
+---
+
+## Correction banner (2026-08-23, adversary B7E6CA9B): roadmap citation drift
+
+This record cites the roadmap S2 row at
+`docs/specs/generic-interop-roadmap-2026-08-14.md:203` (lines 4 and 148). At
+`e172340` that row is at **:198** (`grep -n "S2 generic composition"` → 198).
+The :203 citation was written against an earlier revision of the roadmap file
+and no longer resolves to S2. Falsifier: if `grep -n "S2 generic composition"`
+at your HEAD returns 203, this banner is itself wrong.
+
+Note where this lands: this record's own second sentence warns about citation
+decay, and the record then decayed a citation. A document that names a failure
+mode and then commits it is the most useful possible instance of it.
+
+---
+
+## Correction banner (2026-08-23, records, in my own voice): my sequencing read was overturned
+
+Line 75-76 above says the remaining S2 units "do consume S1's planner/runtime
+and are correctly sequenced after it." That was wrong on the more
+consequential half. Coordinator ruling `b4104d4`
+(`docs/specs/s2-family-b-sequencing-2026-08-23.md`), verifying the adversary's
+falsifier: `swiftui/foreach_darwin_arm64.go` contains ZERO references to the
+planner (`s1CallSpec`, `executeS1`, callplans — counted, not eyeballed), and
+all three primitives U3/U4 need are already in the tree (`forEachKeyedInit`
+:225, `swift_getKeyPath` symbol resolution :448, `Host` :245).
+
+**U3 and U4 are upstream-unblocked now, in parallel with S1.** The first half
+of my blocking read (fold/conditionals/basic-ForEach never gated) stands; the
+second half ("correctly are") is superseded.
+
+**Consequence for the ledger:** Family B's calls bypass the planner entirely,
+so once it lands, the S1 conservation denominator (53/25/43 as of the
+coordinator's tagged run) stops describing the whole tree. Family B's first
+landing owes a **second ledger** covering planner-invisible calls; neither
+count may be reported alone from that point. This line is where a future
+reader should discover that requirement.
+
+Falsifier: if any U3/U4 implementation path turns out to require a new
+callplans entry or a Classify/swiftinterface eligibility change, the ruling's
+falsifier fails and this banner is wrong.
