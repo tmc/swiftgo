@@ -39,7 +39,7 @@ import (
 const (
 	t42ViewProtoSwiftUI    = "$s7SwiftUI4ViewMp"
 	t42ViewProtoCore       = "$s11SwiftUICore4ViewMp"
-	t42ModelValueGetter    = "$s13bridge_oracle19SUIObservationModelC5valueSivg"
+	t42ModelValueGetter    = "$s13SwiftUIBridge19SUIObservationModel33_109A96E6EE80DAD179FDCD7EEADCC9E8LLC5valueSivg"
 	t42ConformsToProtocol  = "swift_conformsToProtocol"
 	t42GetTypeContextDescr = "swift_getTypeContextDescriptor"
 )
@@ -108,11 +108,10 @@ func t42Setup(t testT, rt *swiftruntime.Runtime) (model uintptr, keyPathOrig uin
 	// during SwiftUI evaluation registers the dependency WITHOUT needing a
 	// runtime export for ObservationRegistrar.access — which does not exist
 	// (measured: identical-construction candidates do not resolve).
-	getter, err := rt.Symbol(t42ModelValueGetter)
-	if err != nil {
-		t.Fatalf("resolve model value getter %s: %v", t42ModelValueGetter, err)
-	}
-	t42GetterAddr = getter
+	// The accessor is a LOCAL symbol (module SwiftUIBridge; private member
+	// with build discriminator) — dlsym cannot see it; walk the symtab.
+	handle := t42OpenBridgeHandle(t)
+	t42GetterAddr = t42MustLocalSymbol(t, handle, t42ModelValueGetter)
 	t42RegistrarPtr = registrar.R1
 	return model, keyPathOrig
 }
