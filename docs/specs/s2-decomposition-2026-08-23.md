@@ -229,3 +229,22 @@ Line numbers re-derived with `grep -n` at HEAD after both appends: 114 and
 145-146 stand as quoted. Falsifier for this section: if line 114 or 145-146
 says something other than the quotes above at `e172340`, this SUPERSEDES list
 is mis-cited and must itself be corrected by append.
+
+### Evidence tag (2026-08-23): the "accepted silently" claim is INFERRED-FROM-ABSENCE
+
+Line 221 ("two distinct children with an equal identity key are accepted
+silently by every current path") is inferred from absence — a two-way search
+found no key comparison — and is not witnessed. "Found no refusal" is not
+"observed acceptance": the tree could refuse the case somewhere unsearched, or
+accept it while producing a mangled view, and both read identically to the
+search.
+
+**Preregistration for whoever builds U3** (prediction on disk before the run):
+construct two DISTINCT `*View` children with an equal identity key through the
+keyed path, and record which of three outcomes actually occurs —
+(1) accepted silently, (2) refused somewhere unsearched, (3) accepted but the
+resulting view is corrupt. All three falsify or refine this record; only (1)
+is what it currently assumes. Determine, do not assume, whether the
+construction requires a render: if the duplicate is caught or mangled at
+construction time it runs untagged and is not lane-gated; only if the
+distinguishing observation needs the oracle does it join the tagged lane.
