@@ -105,6 +105,10 @@ const s1DescriptorModifierBlur = "$s7SwiftUI4ViewPAAE4blur6radius6opaqueQr12Core
 const s1SymbolTextLineStylePatternSolid = "$s7SwiftUI4TextV9LineStyleV7PatternV5solidAGvgZ"
 const s1SymbolModifierUnderline = "$s7SwiftUI4ViewPAAE9underline_7pattern5colorQrSb_AA4TextV9LineStyleV7PatternVAA5ColorVSgtF"
 const s1DescriptorModifierUnderline = "$s7SwiftUI4ViewPAAE9underline_7pattern5colorQrSb_AA4TextV9LineStyleV7PatternVAA5ColorVSgtFQOMQ"
+const s1SymbolModifierBorder = "$s7SwiftUI4ViewPAAE6border_5widthQrqd___12CoreGraphics7CGFloatVtAA10ShapeStyleRd__lF"
+const s1DescriptorModifierBorder = "$s7SwiftUI4ViewPAAE6border_5widthQrqd___12CoreGraphics7CGFloatVtAA10ShapeStyleRd__lFQOMQ"
+const s1SymbolModifierAspect = "$s7SwiftUI4ViewPAAE11aspectRatio_11contentModeQr12CoreGraphics7CGFloatVSg_AA07ContentG0OtF"
+const s1DescriptorModifierAspect = "$s7SwiftUI4ViewPAAE11aspectRatio_11contentModeQr12CoreGraphics7CGFloatVSg_AA07ContentG0OtFQOMQ"
 
 var s1TextInit = s1CallSpec{
 	Identity:     "SwiftUI.Text.init(verbatim: Swift.String)",
@@ -893,6 +897,49 @@ var s1ModifierUnderline = s1CallSpec{
 	},
 }
 
+var s1ModifierBorder = s1CallSpec{
+	Identity:     "SwiftUI.View.border<S where S: SwiftUI.ShapeStyle>(_: S, width: CoreGraphics.CGFloat)",
+	MinimumMacOS: "10.15",
+	Descriptor:   s1DescriptorModifierBorder,
+	Hidden:       []string{"receiver-metadata", "style-metadata", "receiver-witness", "style-witness"},
+	Plan: swiftcall.Plan{
+		Symbol:         s1SymbolModifierBorder,
+		Self:           swiftcall.SelfPointer,
+		IndirectResult: true,
+		Args: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Ownership: "borrow"},
+			{Kind: swiftcall.KindFloat, Width: 8, Align: 8, Reg: 0, Stack: -1},
+		},
+		Hidden: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 2, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 3, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 4, Stack: -1},
+		},
+	},
+}
+
+var s1ModifierAspect = s1CallSpec{
+	Identity:     "SwiftUI.View.aspectRatio(_: CoreGraphics.CGFloat?, contentMode: SwiftUI.ContentMode)",
+	MinimumMacOS: "10.15",
+	Descriptor:   s1DescriptorModifierAspect,
+	Hidden:       []string{"receiver-metadata", "receiver-witness"},
+	Plan: swiftcall.Plan{
+		Symbol:         s1SymbolModifierAspect,
+		Self:           swiftcall.SelfPointer,
+		IndirectResult: true,
+		Args: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 1, Align: 1, Reg: 1, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 1, Align: 1, Reg: 2, Stack: -1},
+		},
+		Hidden: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 3, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 4, Stack: -1},
+		},
+	},
+}
+
 var s1CallPlans = []s1CallSpec{
 	s1TextInit,
 	s1AnyViewInit,
@@ -947,6 +994,8 @@ var s1CallPlans = []s1CallSpec{
 	s1ModifierBlur,
 	s1TextLineStylePatternSolid,
 	s1ModifierUnderline,
+	s1ModifierBorder,
+	s1ModifierAspect,
 }
 
 var s1AcceptedIdentities = []string{
@@ -966,8 +1015,10 @@ var s1AcceptedIdentities = []string{
 	"SwiftUI.Text.init(verbatim: Swift.String)",
 	"SwiftUI.Toggle<SwiftUI.Text>.init(_: SwiftUI.LocalizedStringKey, isOn: SwiftUI.Binding<Swift.Bool>)",
 	"SwiftUI.VStack.init<Content where Content: SwiftUI.View>(alignment: SwiftUI.HorizontalAlignment, spacing: CoreGraphics.CGFloat?, content: () -> Content)",
+	"SwiftUI.View.aspectRatio(_: CoreGraphics.CGFloat?, contentMode: SwiftUI.ContentMode)",
 	"SwiftUI.View.blur(radius: CoreGraphics.CGFloat, opaque: Swift.Bool)",
 	"SwiftUI.View.bold(Swift.Bool)",
+	"SwiftUI.View.border<S where S: SwiftUI.ShapeStyle>(_: S, width: CoreGraphics.CGFloat)",
 	"SwiftUI.View.disabled(Swift.Bool)",
 	"SwiftUI.View.fontWeight(SwiftUI.Font.Weight?)",
 	"SwiftUI.View.foregroundStyle<S where S: SwiftUI.ShapeStyle>(S)",

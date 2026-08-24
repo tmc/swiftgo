@@ -563,6 +563,30 @@
       "args": [{"kind": "int", "width": 1, "align": 1, "reg": 0}, {"kind": "int", "reg": 1}, {"kind": "int", "reg": 2}],
       "hidden": [{"name": "receiver-metadata", "reg": 3}, {"name": "receiver-witness", "reg": 4}],
       "result": {"kind": "none"}
+    },
+    {
+      "name": "ModifierBorder",
+      "identity": "SwiftUI.View.border<S where S: SwiftUI.ShapeStyle>(_: S, width: CoreGraphics.CGFloat)",
+      "minimum_macos": "10.15",
+      "symbol": "$s7SwiftUI4ViewPAAE6border_5widthQrqd___12CoreGraphics7CGFloatVtAA10ShapeStyleRd__lF",
+      "descriptor": "$s7SwiftUI4ViewPAAE6border_5widthQrqd___12CoreGraphics7CGFloatVtAA10ShapeStyleRd__lFQOMQ",
+      "self": "pointer",
+      "indirect_result": true,
+      "args": [{"kind": "int", "reg": 0, "ownership": "borrow"}, {"kind": "float", "reg": 0}],
+      "hidden": [{"name": "receiver-metadata", "reg": 1}, {"name": "style-metadata", "reg": 2}, {"name": "receiver-witness", "reg": 3}, {"name": "style-witness", "reg": 4}],
+      "result": {"kind": "none"}
+    },
+    {
+      "name": "ModifierAspect",
+      "identity": "SwiftUI.View.aspectRatio(_: CoreGraphics.CGFloat?, contentMode: SwiftUI.ContentMode)",
+      "minimum_macos": "10.15",
+      "symbol": "$s7SwiftUI4ViewPAAE11aspectRatio_11contentModeQr12CoreGraphics7CGFloatVSg_AA07ContentG0OtF",
+      "descriptor": "$s7SwiftUI4ViewPAAE11aspectRatio_11contentModeQr12CoreGraphics7CGFloatVSg_AA07ContentG0OtFQOMQ",
+      "self": "pointer",
+      "indirect_result": true,
+      "args": [{"kind": "int", "reg": 0}, {"kind": "int", "width": 1, "align": 1, "reg": 1}, {"kind": "int", "width": 1, "align": 1, "reg": 2}],
+      "hidden": [{"name": "receiver-metadata", "reg": 3}, {"name": "receiver-witness", "reg": 4}],
+      "result": {"kind": "none"}
     }
   ]
 }

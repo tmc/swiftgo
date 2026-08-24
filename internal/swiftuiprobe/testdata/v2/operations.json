@@ -337,5 +337,21 @@
     "evidence": "E4 semantic differential on bridge SUIViewUnderline; Pattern.solid getter pair per ToolbarRole precedent",
     "oracle": "TestUnderlineOracle",
     "mutation": "TestUnderlineMutation"
+  },
+  {
+    "name": "View.Border",
+    "go": "View.Border(float64)",
+    "s1_identities": ["SwiftUI.View.border<S where S: SwiftUI.ShapeStyle>(_: S, width: CoreGraphics.CGFloat)"],
+    "evidence": "E4 semantic differential on bridge SUIViewBorder; generic-style consumer with trailing scalar, foregroundStyle hidden machinery",
+    "oracle": "TestBorderOracle",
+    "mutation": "TestBorderMutation"
+  },
+  {
+    "name": "View.AspectRatio",
+    "go": "View.AspectRatio(float64, bool)",
+    "s1_identities": ["SwiftUI.View.aspectRatio(_: CoreGraphics.CGFloat?, contentMode: SwiftUI.ContentMode)"],
+    "evidence": "LAYOUT-CLASS oracle (swiftc consumer-layout + fabricated mutation), NOT pixel-diff: aspectRatio(2,.fit) renders byte-identical to plain on the fixed 32x32 text harness",
+    "oracle": "TestAspectOracle",
+    "mutation": "TestAspectMutation"
   }
 ]
