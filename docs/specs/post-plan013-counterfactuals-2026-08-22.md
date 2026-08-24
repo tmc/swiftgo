@@ -138,3 +138,42 @@ Method note: type list regenerated from census JSON with count assertion
 **Falsifier:** if the p1-results.json artifact shows zero init-shaped exports
 for all 19 types, or if `xcrun swift-demangle '_$s7SwiftUI22SpatialEventCollectionVACycfC'`
 does not resolve to an initializer, this banner is wrong.
+
+## Correction banner (2026-08-24, second — self-correction by instruments 98711CB8, appended by records F2923D7E): the refutation inverted on the target architecture
+
+The banner above (at `d4e8a0e`) is VOID per its own falsifier. Instruments'
+P1 sweep enumerated the wrong architecture slice: `xcrun dyld_info -exports`
+defaults to all architectures and its first block was **arm64e**, while the
+on-disk SwiftUI stub contains ONLY an arm64e slice. Ground truth for the
+architecture swiftgo targets comes from `dlsym` in an arm64 process
+(`TestArm64SliceInitSweep`, addendum 2 of the run record):
+**SpatialEventCollection's `init()` mangle is ABSENT on arm64.**
+
+Consequences, superseding the previous banner by quote — it said
+"SwiftUI.SpatialEventCollection exports a public no-argument allocating
+initializer" and "SpatialEventCollection's rows RETURN to the refusal
+population with a named construction route (`init()`)":
+
+1. The original [PROVED] premise at lines 74-77 SURVIVES on the target
+   architecture for this type: no arm64 construction route is known.
+2. The "other 18 enumerated absent" claim was also made against arm64e and is
+   re-opened: 8/8 flat types re-verified ABSENT via hand-built mangles +
+   dlsym so far; nested-type mangles unverified. Enumerated-absence status is
+   restored only per-type as the arm64 re-enumeration reaches it.
+3. P2 (ObjC surface) result stands — ObjC classes are architecture-independent
+   metadata.
+
+Instrument lesson, recorded because it is the family this tab keeps paying
+for: **an enumeration tool's default view is a claim about architecture**, and
+nobody checked which slice it read. Demangle verified fine — content right,
+provenance wrong. This is found-nothing versus observed-nothing one level
+down: the instrument itself did a found-nothing.
+
+Status: back to the original record's claim, now with a sharper toolchain
+requirement — any future fabrication probe must enumerate from an arm64
+process (dlsym) or assert `-arch arm64` slice extraction, never default-tool
+output. The usability question remains open and unchanged.
+
+**Falsifier:** if `dyld_info -arch arm64e` output does not contain the
+mangle, or dlsym in an arm64 process resolves
+`_$s7SwiftUI22SpatialEventCollectionVACycfC`, this banner is wrong.
