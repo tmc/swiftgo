@@ -122,22 +122,13 @@ func t42Setup(t testT, rt *swiftruntime.Runtime) (model uintptr, keyPathOrig uin
 
 var t42BoolMeta uintptr
 
-func t42RegisterViewConformance(t testT, rt *swiftruntime.Runtime, witnessIndirect bool) (table, meta, typeDescr uintptr) {
+func t42RegisterViewConformance(t testT, rt *swiftruntime.Runtime, witnessIndirect bool) (table, meta uintptr) {
 	t.Helper()
 
 	boolMeta, err := rt.Symbol("$sSbN")
 	if err != nil {
 		t.Fatalf("Bool metadata: %v", err)
 	}
-	gcd, err := rt.Symbol(t42GetTypeContextDescr)
-	if err != nil {
-		t.Fatalf("resolve %s: %v", t42GetTypeContextDescr, err)
-	}
-	d, err := swiftcall.Invoke(gcd, 0, 0, []swiftcall.Arg{swiftcall.Int(boolMeta)})
-	if err != nil || d.R1 == 0 {
-		t.Fatalf("getTypeContextDescriptor(Bool): %#x, %v", d.R1, err)
-	}
-	descr := d.R1
 
 	viewProto, err := rt.ProtocolBySymbol(t42ViewProtoCore)
 	if err != nil {
@@ -147,24 +138,71 @@ func t42RegisterViewConformance(t testT, rt *swiftruntime.Runtime, witnessIndire
 		t.Fatalf("View protocol descriptor: %v", err)
 	}
 	nreq := t33NumRequirements(viewProto.Pointer())
-	t.Logf("t42 View requirements=%d; Bool desc=%#x proto=%#x gap=%#x",
-		nreq, descr, viewProto.Pointer(),
-		func() uint64 {
-			a, b := int64(descr), int64(viewProto.Pointer())
-			if a > b {
-				return uint64(a - b)
-			}
-			return uint64(b - a)
-		}())
+	t.Logf("t42 View requirements=%d proto=%#x", nreq, viewProto.Pointer())
 
 	witnesses := []uintptr{t42WitnessAddr(witnessIndirect)}
-	mem := t42NearAllocBetween(t, descr, viewProto.Pointer(), 4096)
-	l, err := t33BuildScratch(mem, 4096, viewProto.Pointer(), descr, witnesses)
-	if err != nil {
-		t.Fatalf("t33BuildScratch(View): %v", err)
+
+	// Record placed within int32 of the PROTOCOL descriptor (the only
+	// remaining relative constraint once TypeRef is an identifier).
+	mem := t41NearAlloc(t, viewProto.Pointer(), 8192)
+
+	// Layout (offsets from mem):
+	//   0x000 record:     rel32 -> descriptor
+	//   0x008 descriptor: +0 rel32 protocol; +4 rel32 typeIdent; +8 rel32 table; +12 flags(kind=DirectTypeIdentifier)
+	//   0x020 identifier: "Sb\x00" (mangled Swift.Bool)
+	//   0x028 table:      desc-word + requirement slots
+	const (
+		recOff   = 0
+		descOff  = 8
+		identOff = 0x20
+		tabOff   = 0x28
+	)
+	rel := func(field, target uintptr) {
+		d := int64(target) - int64(field)
+		if d > (1<<31)-1 || d < -(1<<31) {
+			t.Fatalf("relative pointer %#x -> %#x out of int32 range", field, target)
+		}
+		*(*int32)(unsafe.Pointer(field)) = int32(d)
 	}
-	t.Logf("t42 conformance record=%#x desc=%#x table=%#x (body slot=%#x)",
-		l.record, l.desc, l.table, l.table+8)
+	desc := mem + descOff
+	ident := mem + identOff
+	tableAddr := mem + tabOff
+
+	rel(mem+recOff, desc)
+	rel(desc+0, viewProto.Pointer())
+	rel(desc+4, ident)
+	rel(desc+8, tableAddr)
+	// Flags: TypeReferenceKind = DirectTypeIdentifier (=2), bit position 3.
+	*(*uint32)(unsafe.Pointer(desc + 12)) = uint32(2) << 3
+
+	copy(unsafeBytes(ident, 4), []byte{'S', 'b', 0, 0})
+
+	*(*uintptr)(unsafe.Pointer(tableAddr)) = desc
+	for i, w := range witnesses {
+		*(*uintptr)(unsafe.Pointer(tableAddr + uintptr(i+1)*8)) = w
+	}
+
+	// Register into the runtime conformance cache.
+	regFn, err := rt.Symbol("swift_registerProtocolConformances")
+	if err != nil {
+		t.Fatalf("resolve swift_registerProtocolConformances: %v", err)
+	}
+	var arr [1]uintptr
+	arr[0] = desc
+	var pinner runtime.Pinner
+	pinner.Pin(&arr[0])
+	var cnt [1]uintptr
+	cnt[0] = 1
+	pinner.Pin(&cnt[0])
+	if _, err := swiftcall.Invoke(regFn, 0, 0, []swiftcall.Arg{
+		swiftcall.Int(uintptr(unsafe.Pointer(&arr[0]))),
+		swiftcall.Int(cnt[0]),
+	}); err != nil {
+		pinner.Unpin()
+		t.Fatalf("swift_registerProtocolConformances: %v", err)
+	}
+	pinner.Unpin()
+	runtime.KeepAlive(arr)
 
 	conforms, err := rt.Symbol(t42ConformsToProtocol)
 	if err != nil {
@@ -176,34 +214,8 @@ func t42RegisterViewConformance(t testT, rt *swiftruntime.Runtime, witnessIndire
 	if err != nil {
 		t.Fatalf("swift_conformsToProtocol: %v", err)
 	}
-	t.Logf("t42 discovery: Model conforms to View via table %#x", got.R1)
-	t42BoolMeta = boolMeta
-	return got.R1, boolMeta, descr
-}
-
-// t42ModelMetaAndDescriptor resolves the model metadata and its type context
-// descriptor (the TypeRef target). Descriptor resolution goes through
-// swift_getTypeContextDescriptor when present; without it the probe refuses
-// rather than guessing an offset.
-func t42ModelMetaAndDescriptor(t testT, rt *swiftruntime.Runtime) (meta, descr uintptr) {
-	t.Helper()
-	b, _ := openBridge(t), struct{}{}
-	r, err := swiftcall.Invoke(b.observationMetadata, 0, 0, nil)
-	if err != nil || r.R1 == 0 {
-		t.Fatalf("SUIObservationMetadata: %#x, %v", r.R1, err)
-	}
-	meta = r.R1
-	fn, err := rt.Symbol(t42GetTypeContextDescr)
-	if err != nil {
-		t.Skipf("swift_getTypeContextDescriptor unavailable: %v", err)
-	}
-	d, err := swiftcall.Invoke(fn, 0, 0, []swiftcall.Arg{swiftcall.Int(meta)})
-	if err != nil || d.R1 == 0 {
-		t.Fatalf("swift_getTypeContextDescriptor(%#x): %#x, %v", meta, d.R1, err)
-	}
-	descr = d.R1
-	t.Logf("t42 model meta=%#x type context descriptor=%#x", meta, descr)
-	return meta, descr
+	t.Logf("t42 discovery: table=%#x lookup=%#x match=%v", tableAddr, got.R1, got.R1 == tableAddr)
+	return got.R1, boolMeta
 }
 
 func t42Child(t *testing.T, variant string) {
@@ -215,7 +227,7 @@ func t42Child(t *testing.T, variant string) {
 		b, _ := openBridge(t), struct{}{}
 
 		model, keyPathOrig := t42Setup(t, rt)
-		table, boolMetaAddr, _ := t42RegisterViewConformance(t, rt, false)
+		table, boolMetaAddr := t42RegisterViewConformance(t, rt, false)
 
 		// Prepare the body value from Go: a Text inside AnyView, boxed by the
 		// bridge. The content reflects the CURRENT cell value.

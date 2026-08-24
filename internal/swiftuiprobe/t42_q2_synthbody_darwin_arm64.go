@@ -5,7 +5,7 @@ package swiftuiprobe
 import (
 	"unsafe"
 
-	"github.com/tmc/swiftgo/internal/dl"
+	"github.com/ebitengine/purego"
 )
 
 // State for the t42 synthetic observing body
@@ -64,15 +64,11 @@ func t42SetBodyValue(boxPtr uintptr) { t42BodyValue = boxPtr }
 func t42NearAllocBetween(t testT, a, b, n uintptr) uintptr {
 	t.Helper()
 	if m42Mmap == nil {
-		lib, err := dl.Dlopen("/usr/lib/libSystem.B.dylib", dl.RTLD_NOW|dl.RTLD_GLOBAL)
+		lib, err := purego.Dlopen("/usr/lib/libSystem.B.dylib", purego.RTLD_NOW|purego.RTLD_GLOBAL)
 		if err != nil {
 			t.Fatalf("dlopen libSystem: %v", err)
 		}
-		p, derr := dl.Dlsym(lib, "mmap")
-		if derr != nil {
-			t.Fatalf("resolve mmap: %v", derr)
-		}
-		m42Mmap = *(*func(addr, length uintptr, prot, flags, fd int32, offset int64) uintptr)(unsafe.Pointer(&p))
+		purego.RegisterLibFunc(&m42Mmap, lib, "mmap")
 	}
 	const (
 		protRead    = 0x1
