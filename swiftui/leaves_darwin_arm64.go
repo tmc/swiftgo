@@ -71,6 +71,15 @@ func (a *App) s1Leaf(mangled, name string, spec s1CallSpec) (*View, error) {
 	if err != nil {
 		return nil, err
 	}
+	// A direct no-result plan models an empty-struct initializer: it writes
+	// nothing, so the constructed value is whatever zero bytes NewManagedValue
+	// provided. If the resolved type has size, the plan mis-describes the
+	// initializer; refuse instead of silently constructing garbage.
+	if !spec.Plan.IndirectResult && spec.Plan.Result.Kind == swiftcall.ResultNone {
+		if size := typ.Layout().Size; size != 0 {
+			return nil, fmt.Errorf("swiftui: %s size = %d, want 0", name, size)
+		}
+	}
 	value, err := swiftruntime.NewManagedValue(typ)
 	if err != nil {
 		return nil, err
