@@ -20,10 +20,8 @@ import (
 
 var (
 	t42RegistrarPtr uintptr // registrar embedded in the model instance (+24)
-	t42ModelSlot    uintptr // address of one pinned word holding the model
-	t42KpClone      uintptr // full-payload keypath clone (stable recipe)
-	t42AccessAddr   uintptr // resolved ObservationRegistrar.access
-	t42BodyValue    uintptr // prepared body: retained *Box<AnyView>
+	t42GetterAddr uintptr // model's compiler-generated value getter (inlined access)
+	t42BodyValue  uintptr // prepared body: retained *Box<AnyView>
 
 	t42WitnessIndirectAddr uintptr
 	t42WitnessDirectAddr   uintptr

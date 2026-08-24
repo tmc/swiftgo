@@ -39,12 +39,12 @@ import (
 const (
 	t42ViewProtoSwiftUI    = "$s7SwiftUI4ViewMp"
 	t42ViewProtoCore       = "$s11SwiftUICore4ViewMp"
-	t42AccessSymbol        = "$s11Observation0A9RegistrarV5access_7keyPathyx_s03KeyF0Cyxq_GtAA10ObservableRzr0_lF"
+	t42ModelValueGetter    = "$s13bridge_oracle19SUIObservationModelC5valueSivg"
 	t42ConformsToProtocol  = "swift_conformsToProtocol"
 	t42GetTypeContextDescr = "swift_getTypeContextDescriptor"
 )
 
-func t42Setup(t testT, rt *swiftruntime.Runtime) (modelSlotAddr, kpClone uintptr) {
+func t42Setup(t testT, rt *swiftruntime.Runtime) (model uintptr, keyPathOrig uintptr) {
 	t.Helper()
 	b, _ := openBridge(t), struct{}{}
 	meta, err := swiftcall.Invoke(b.observationMetadata, 0, 0, nil)
@@ -61,13 +61,14 @@ func t42Setup(t testT, rt *swiftruntime.Runtime) (modelSlotAddr, kpClone uintptr
 	if err != nil {
 		t.Fatal(err)
 	}
-	model, err := swiftcall.Invoke(alloc, 0, 0, []swiftcall.Arg{
+	mr, err := swiftcall.Invoke(alloc, 0, 0, []swiftcall.Arg{
 		swiftcall.Int(meta.R1), swiftcall.Int(32), swiftcall.Int(7),
 	})
-	if err != nil || model.R1 == 0 {
-		t.Fatalf("swift_allocObject(model): %#x, %v", model.R1, err)
+	if err != nil || mr.R1 == 0 {
+		t.Fatalf("swift_allocObject(model): %#x, %v", mr.R1, err)
 	}
-	registrar, err := swiftcall.Invoke(b.observationRegistrarAddress, 0, 0, []swiftcall.Arg{swiftcall.Int(model.R1)})
+	model = mr.R1
+	registrar, err := swiftcall.Invoke(b.observationRegistrarAddress, 0, 0, []swiftcall.Arg{swiftcall.Int(model)})
 	if err != nil || registrar.R1 == 0 {
 		t.Fatalf("SUIObservationRegistrarAddress: %#x, %v", registrar.R1, err)
 	}
@@ -78,59 +79,44 @@ func t42Setup(t testT, rt *swiftruntime.Runtime) (modelSlotAddr, kpClone uintptr
 	if _, err := swiftcall.Invoke(registrarInit, 0, registrar.R1, nil); err != nil {
 		t.Fatalf("ObservationRegistrar.init: %v", err)
 	}
-	value, err := swiftcall.Invoke(b.observationValueAddress, 0, 0, []swiftcall.Arg{swiftcall.Int(model.R1)})
-	if err != nil || value.R1 == 0 {
-		t.Fatalf("SUIObservationValueAddress: %#x, %v", value.R1, err)
+	vr, err := swiftcall.Invoke(b.observationValueAddress, 0, 0, []swiftcall.Arg{swiftcall.Int(model)})
+	if err != nil || vr.R1 == 0 {
+		t.Fatalf("SUIObservationValueAddress: %#x, %v", vr.R1, err)
 	}
-	valueOffset := value.R1 - model.R1
-	registrarOffset := registrar.R1 - model.R1
+	valueOffset := vr.R1 - model
+	registrarOffset := registrar.R1 - model
 	if registrarOffset+registrarSize.R1 > 32 || valueOffset+8 > 32 {
 		t.Fatalf("model layout out of 32-byte allocation: registrar=+%d value=+%d", registrarOffset, valueOffset)
 	}
 	t.Logf("t42 model layout: size=32 registrar=+%d (%d bytes) value=+%d", registrarOffset, registrarSize.R1, valueOffset)
-	*(*int64)(unsafe.Pointer(value.R1)) = 0
+	*(*int64)(unsafe.Pointer(vr.R1)) = 0
 
-	// KeyPath full-payload clone — the recipe stable at 22/22 UPDATED.
-	keyPathOrig, err := swiftcall.Invoke(b.observationValueKeyPath, 0, 0, nil)
-	if err != nil || keyPathOrig.R1 == 0 {
-		t.Fatalf("SUIObservationValueKeyPath: %#x, %v", keyPathOrig.R1, err)
+	// The ORIGINAL compiled keypath. Notifications use it directly; the read
+	// side (the model's own compiler-generated getter, called from the body
+	// witness) registers it too — its accessor body contains the macro's
+	// inline access() instrumentation.
+	r, err := swiftcall.Invoke(b.observationValueKeyPath, 0, 0, nil)
+	if err != nil || r.R1 == 0 {
+		t.Fatalf("SUIObservationValueKeyPath: %#x, %v", r.R1, err)
 	}
-	defer rt.Release(keyPathOrig.R1)
-	kw := t41Words(keyPathOrig.R1, 8)
+	keyPathOrig = r.R1
+	// Retained by the bridge export (passRetained); deliberately NOT released:
+	// notifications and the getter reference it for process lifetime.
 
-	var slot [1]uintptr
-	slot[0] = model.R1
-	var pinner runtime.Pinner
-	pinner.Pin(&slot[0])
-
-	clone, err := swiftcall.Invoke(alloc, 0, 0, []swiftcall.Arg{
-		swiftcall.Int(kw[0]), swiftcall.Int(64), swiftcall.Int(7),
-	})
-	if err != nil || clone.R1 == 0 {
-		pinner.Unpin()
-		t.Fatalf("swift_allocObject(keypath clone): %#x, %v", clone.R1, err)
-	}
-	for i := 2; i < len(kw); i++ {
-		*(*uintptr)(unsafe.Pointer(clone.R1 + uintptr(i*8))) = kw[i]
-	}
-
-	access, err := rt.Symbol(t42AccessSymbol)
+	// The read-side symbol: the model's own generated getter. Its body
+	// contains the macro's inline access() instrumentation, so calling it
+	// during SwiftUI evaluation registers the dependency WITHOUT needing a
+	// runtime export for ObservationRegistrar.access — which does not exist
+	// (measured: identical-construction candidates do not resolve).
+	getter, err := rt.Symbol(t42ModelValueGetter)
 	if err != nil {
-		pinner.Unpin()
-		t.Fatalf("resolve ObservationRegistrar.access: %v", err)
+		t.Fatalf("resolve model value getter %s: %v", t42ModelValueGetter, err)
 	}
-
+	t42GetterAddr = getter
 	t42RegistrarPtr = registrar.R1
-	t42ModelSlot = uintptr(unsafe.Pointer(&slot[0]))
-	t42KpClone = clone.R1
-	t42AccessAddr = access
-	runtime.SetFinalizer(&slot, func(_ *[1]uintptr) { pinner.Unpin() })
-	return uintptr(unsafe.Pointer(&slot[0])), clone.R1
+	return model, keyPathOrig
 }
 
-// t42RegisterViewConformance builds the retroactive View conformance record
-// over the model's own type and verifies discovery through
-// swift_conformsToProtocol. Returns the table address.
 func t42RegisterViewConformance(t testT, rt *swiftruntime.Runtime, witnessIndirect bool) (table, modelMeta, typeDescr uintptr) {
 	t.Helper()
 	modelMeta, descr := t42ModelMetaAndDescriptor(t, rt)
@@ -201,18 +187,18 @@ func t42Child(t *testing.T, variant string) {
 		}
 		b, _ := openBridge(t), struct{}{}
 
-		slotAddr, _ := t42Setup(t, rt)
+		model, keyPathOrig := t42Setup(t, rt)
 		table, modelMeta, _ := t42RegisterViewConformance(t, rt, false)
 		_ = table
 
 		// Prepare the body value from Go: a Text inside AnyView, boxed by the
 		// bridge. The content reflects the CURRENT cell value.
-		value, err := swiftcall.Invoke(b.observationValueAddress, 0, 0, []swiftcall.Arg{swiftcall.Int(*(*uintptr)(unsafe.Pointer(slotAddr)))})
-		if err != nil || value.R1 == 0 {
-			t.Fatalf("value address: %#x, %v", value.R1, err)
+		vr, err := swiftcall.Invoke(b.observationValueAddress, 0, 0, []swiftcall.Arg{swiftcall.Int(model)})
+		if err != nil || vr.R1 == 0 {
+			t.Fatalf("value address: %#x, %v", vr.R1, err)
 		}
 		buildBody := func() {
-			v := *(*int64)(unsafe.Pointer(value.R1))
+			v := *(*int64)(unsafe.Pointer(vr.R1))
 			box := b.textView(t, fmt.Sprintf("synthetic-%d", v))
 			t42SetBodyValue(box)
 		}
@@ -223,7 +209,7 @@ func t42Child(t *testing.T, variant string) {
 			// Invoke the body requirement directly through our witness and
 			// verify it returns the prepared box pointer (Direct witness:
 			// the Box<AnyView> pointer travels in x0).
-			r, err := swiftcall.Invoke(t42WitnessAddr(false), *(*uintptr)(unsafe.Pointer(slotAddr)), 0, nil)
+			r, err := swiftcall.Invoke(t42WitnessAddr(false), model, 0, nil)
 			if err != nil {
 				t.Fatalf("direct witness invocation: %v", err)
 			}
@@ -240,7 +226,6 @@ func t42Child(t *testing.T, variant string) {
 			}
 			// The existential is over the MODEL type with OUR witness table:
 			// value = model instance, metadata + witness = retro conformance.
-			model := *(*uintptr)(unsafe.Pointer(slotAddr))
 			anyInit, err := rt.Symbol("$s7SwiftUI7AnyViewVyACxcAA0D0RzlufC")
 			if err != nil {
 				t.Fatal(err)
@@ -294,7 +279,7 @@ func t42Child(t *testing.T, variant string) {
 				pinner.Pin(&modelSlot)
 				args := []swiftcall.Arg{
 					swiftcall.Int(uintptr(unsafe.Pointer(&modelSlot))),
-					swiftcall.Int(t42KpClone),
+					swiftcall.Int(keyPathOrig),
 					swiftcall.Int(0),
 				}
 				if _, err := swiftcall.Invoke(willSet, t42RegistrarPtr, 0, args); err != nil {
@@ -315,7 +300,7 @@ func t42Child(t *testing.T, variant string) {
 			}
 
 			// invalidate: store 1 + notify → M2 differs; store 0 + notify → M3 differs back.
-			*(*int64)(unsafe.Pointer(value.R1)) = 1
+			*(*int64)(unsafe.Pointer(vr.R1)) = 1
 			buildBody()
 			if err := notify(); err != nil {
 				t.Fatalf("willSet/didSet(1): %v", err)
@@ -325,7 +310,7 @@ func t42Child(t *testing.T, variant string) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			*(*int64)(unsafe.Pointer(value.R1)) = 0
+			*(*int64)(unsafe.Pointer(vr.R1)) = 0
 			buildBody()
 			if err := notify(); err != nil {
 				t.Fatalf("willSet/didSet(0): %v", err)
@@ -352,7 +337,6 @@ func t42Child(t *testing.T, variant string) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			model := *(*uintptr)(unsafe.Pointer(slotAddr))
 			anyInit, err := rt.Symbol("$s7SwiftUI7AnyViewVyACxcAA0D0RzlufC")
 			if err != nil {
 				t.Fatal(err)
@@ -385,11 +369,11 @@ func t42Child(t *testing.T, variant string) {
 			}
 			before := render("t42-s-before")
 			// Store WITHOUT any notification.
-			value, err := swiftcall.Invoke(b.observationValueAddress, 0, 0, []swiftcall.Arg{swiftcall.Int(model)})
-			if err != nil || value.R1 == 0 {
-				t.Fatalf("value address: %#x, %v", value.R1, err)
+			vr, err := swiftcall.Invoke(b.observationValueAddress, 0, 0, []swiftcall.Arg{swiftcall.Int(model)})
+			if err != nil || vr.R1 == 0 {
+				t.Fatalf("value address: %#x, %v", vr.R1, err)
 			}
-			*(*int64)(unsafe.Pointer(value.R1)) = 1
+			*(*int64)(unsafe.Pointer(vr.R1)) = 1
 			buildBody()
 			t23Pump(0.1)
 			after := render("t42-s-after")
