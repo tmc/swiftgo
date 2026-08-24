@@ -215,3 +215,37 @@ link-time layout. UNEVIDENCED.
   associated-type witnesses for retroactive conformances.
 
 No swiftui/ production files modified. Lane released after each batch.
+
+---
+
+## ADDENDUM appended 2026-08-24 — premise probe: high-base dylib refuted;
+## platform-design conclusion hardened; refined route named
+
+Red-team target ("link-time placement trivially satisfies int32 geometry")
+tested MECHANICALLY before any build [PROVED, class A]:
+
+1. A trivial dylib linked with `-Wl,-segaddr,__TEXT,0x230000000` (163 MB from
+   the View protocol descriptor) loads at 0x102ca8000-class addresses under
+   ASLR — dyld IGNORES high preferred vmaddrs. Distance to proto: ~4.7 GB.
+2. `-Wl,-no_pie`: `ld: warning: -no_pie ... ignored for arm64*` — the
+   non-ASLR escape hatch does not exist on darwin/arm64.
+3. `DYLD_SHARED_REGION=avoid`: dlopen of Observation.framework FAILS
+   ("not in dyld cache") — cache-only frameworks have no disk fallback, so
+   avoiding the cache unloads the very protocols the route targets.
+
+CONCLUSION UPGRADED: runtime-built conformance records targeting
+shared-cache-resident SwiftUI protocols are structurally impossible on this
+OS — not boot-layout luck. Mechanism now understood: third-party code
+conforms to cached protocols fine because dyld REBINDS static
+`__swift5_protocols` section entries to absolute targets AT LOAD
+(fixup-chains), making static sections distance-immune; runtime-built records
+never pass through dyld relocation, so their int32 relatives bind them to
+placement geometry.
+
+REFINED ROUTE (named, unevidenced): emit the retroactive conformance as a
+STATIC `__swift5_protocols` section in a purpose-built user dylib,
+referencing the EXPORTED View protocol descriptor symbol (`$s7SwiftUI4ViewMp`,
+dlsym-provable) so dyld rebinds it at load. Effort: moderate (hand-encoded
+section + link against SDK tbd). If discovery works, the synthetic-body
+experiment proceeds unblocked at stage 1. If dyld rejects or ignores the
+record, §9 closes cleanly.
