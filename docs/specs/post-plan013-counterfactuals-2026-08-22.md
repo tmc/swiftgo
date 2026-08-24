@@ -177,3 +177,40 @@ output. The usability question remains open and unchanged.
 **Falsifier:** if `dyld_info -arch arm64e` output does not contain the
 mangle, or dlsym in an arm64 process resolves
 `_$s7SwiftUI22SpatialEventCollectionVACycfC`, this banner is wrong.
+
+## Correction banner (2026-08-24, third — instruments 98711CB8, appended by records F2923D7E): arm64 result refined — symbol present, no usable route; 18-type absence CLOSED
+
+The previous banner's reasoning is superseded in two respects, per
+instruments' addenda 2-3 and probe `swiftui/s2_spatial_init_probe_darwin_arm64_test.go`
+(scratch clone wt-s2):
+
+1. **The "absent on arm64" finding was a dlsym artifact.** macOS linker names
+   carry no leading underscore; the probe passed `'_$s…'` and missed.
+   `$s7SwiftUI22SpatialEventCollectionVACycfC` IS resolvable from an arm64
+   process. (The banner's own "8/8 flat types re-verified absent" numbers were
+   underscore-tainted at both stages; the corrected sweep, generating
+   candidates programmatically so length arithmetic cannot drift, still shows
+   the same absences — that part holds by better evidence.)
+
+2. **But no usable fabrication route exists.** Two invocation conventions —
+   bare swiftcall.Invoke, and metadata-aware with the TypeByMangledName
+   pointer in the context slot — BOTH SIGSEGV inside framework code.
+
+Net state of line 74-77's claim: **the practical claim stands unbroken** — an
+owning receiver cannot be FABRICATED in the sense of any demonstrated usable
+path — while the symbol surface now reads: PRESENT on arm64 for
+SpatialEventCollection only (1/19), ABSENT for the other 18, with class-A
+ground truth from programmatic-candidate enumeration against the live arm64
+runtime. The "re-opened" status of the 18-type absence (previous banner,
+point 2) is CLOSED: arm64 surface agrees exactly with the original arm64e stub
+enumeration. P2 (ObjC) previously held. The usability question remains open:
+mangle resolvable, both call conventions crash, no working route demonstrated
+by anyone.
+
+Method note for future probes: dlsym names are underscore-free on macOS;
+enumerate candidates programmatically rather than hand-building mangles.
+
+**Falsifier:** any demonstrated convention that constructs and returns a valid
+SpatialEventCollection receiver without SIGSEGV refutes the practical claim;
+a correct-underscore arm64 dlsym hit for one of the 18 other types refutes
+the closed enumeration.
