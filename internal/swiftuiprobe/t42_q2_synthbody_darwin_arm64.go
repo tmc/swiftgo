@@ -61,8 +61,10 @@ func t42SetBodyValue(boxPtr uintptr) { t42BodyValue = boxPtr }
 // naive Model-as-View placement (see synthetic-body record pivot). Walks
 // pages downward from the higher target, then upward from the lower, until
 // every distance constraint holds.
-func t42NearAllocBetween(t testT, a, b, n uintptr) uintptr {
-	t.Helper()
+// t42EnsureMmap makes the mmap function pointer available; safe to call
+// repeatedly. Uses RegisterLibFunc — a raw Dlsym address cast to a Go func
+// value is the crash class documented in the t41 record.
+func t42EnsureMmap(t testT) {
 	if m42Mmap == nil {
 		lib, err := purego.Dlopen("/usr/lib/libSystem.B.dylib", purego.RTLD_NOW|purego.RTLD_GLOBAL)
 		if err != nil {
@@ -70,6 +72,14 @@ func t42NearAllocBetween(t testT, a, b, n uintptr) uintptr {
 		}
 		purego.RegisterLibFunc(&m42Mmap, lib, "mmap")
 	}
+}
+
+// t42NearAllocBetween reserves n zeroed bytes within int32 relative range of
+// BOTH a and b simultaneously — the two-target constraint that killed the
+// naive Model-as-View placement (see synthetic-body record pivot).
+func t42NearAllocBetween(t testT, a, b, n uintptr) uintptr {
+	t.Helper()
+	t42EnsureMmap(t)
 	const (
 		protRead    = 0x1
 		protWrite   = 0x2
