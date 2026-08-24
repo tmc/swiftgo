@@ -109,16 +109,35 @@ func t42Setup(t testT, rt *swiftruntime.Runtime) (model uintptr, keyPathOrig uin
 	// runtime export for ObservationRegistrar.access — which does not exist
 	// (measured: identical-construction candidates do not resolve).
 	// The accessor is a LOCAL symbol (module SwiftUIBridge; private member
-	// with build discriminator) — dlsym cannot see it; walk the symtab.
-	handle := t42OpenBridgeHandle(t)
-	t42GetterAddr = t42MustLocalSymbol(t, handle, t42ModelValueGetter)
+	// with build discriminator) — dlsym cannot see it; walk the symtab of the
+	// loaded image, located by name via dyld's public APIs.
+	header, slide, textFoff := t42ImageFor(t, "libSwiftUIBridge.dylib")
+	t42GetterAddr = t42LocalSymbol(t, header, slide, textFoff, t42ModelValueGetter)
+	if t42GetterAddr == 0 {
+		t.Fatalf("local symbol %s not found in bridge symtab (HARNESS-FAIL bucket)", t42ModelValueGetter)
+	}
 	t42RegistrarPtr = registrar.R1
 	return model, keyPathOrig
 }
 
-func t42RegisterViewConformance(t testT, rt *swiftruntime.Runtime, witnessIndirect bool) (table, modelMeta, typeDescr uintptr) {
+var t42BoolMeta uintptr
+
+func t42RegisterViewConformance(t testT, rt *swiftruntime.Runtime, witnessIndirect bool) (table, meta, typeDescr uintptr) {
 	t.Helper()
-	modelMeta, descr := t42ModelMetaAndDescriptor(t, rt)
+
+	boolMeta, err := rt.Symbol("$sSbN")
+	if err != nil {
+		t.Fatalf("Bool metadata: %v", err)
+	}
+	gcd, err := rt.Symbol(t42GetTypeContextDescr)
+	if err != nil {
+		t.Fatalf("resolve %s: %v", t42GetTypeContextDescr, err)
+	}
+	d, err := swiftcall.Invoke(gcd, 0, 0, []swiftcall.Arg{swiftcall.Int(boolMeta)})
+	if err != nil || d.R1 == 0 {
+		t.Fatalf("getTypeContextDescriptor(Bool): %#x, %v", d.R1, err)
+	}
+	descr := d.R1
 
 	viewProto, err := rt.ProtocolBySymbol(t42ViewProtoCore)
 	if err != nil {
@@ -128,10 +147,18 @@ func t42RegisterViewConformance(t testT, rt *swiftruntime.Runtime, witnessIndire
 		t.Fatalf("View protocol descriptor: %v", err)
 	}
 	nreq := t33NumRequirements(viewProto.Pointer())
-	t.Logf("t42 View requirements=%d", nreq)
+	t.Logf("t42 View requirements=%d; Bool desc=%#x proto=%#x gap=%#x",
+		nreq, descr, viewProto.Pointer(),
+		func() uint64 {
+			a, b := int64(descr), int64(viewProto.Pointer())
+			if a > b {
+				return uint64(a - b)
+			}
+			return uint64(b - a)
+		}())
 
 	witnesses := []uintptr{t42WitnessAddr(witnessIndirect)}
-	mem := t41NearAlloc(t, viewProto.Pointer(), 4096)
+	mem := t42NearAllocBetween(t, descr, viewProto.Pointer(), 4096)
 	l, err := t33BuildScratch(mem, 4096, viewProto.Pointer(), descr, witnesses)
 	if err != nil {
 		t.Fatalf("t33BuildScratch(View): %v", err)
@@ -144,13 +171,14 @@ func t42RegisterViewConformance(t testT, rt *swiftruntime.Runtime, witnessIndire
 		t.Fatalf("resolve %s: %v", t42ConformsToProtocol, err)
 	}
 	got, err := swiftcall.Invoke(conforms, 0, 0, []swiftcall.Arg{
-		swiftcall.Int(modelMeta), swiftcall.Int(viewProto.Pointer()),
+		swiftcall.Int(boolMeta), swiftcall.Int(viewProto.Pointer()),
 	})
 	if err != nil {
 		t.Fatalf("swift_conformsToProtocol: %v", err)
 	}
 	t.Logf("t42 discovery: Model conforms to View via table %#x", got.R1)
-	return got.R1, modelMeta, descr
+	t42BoolMeta = boolMeta
+	return got.R1, boolMeta, descr
 }
 
 // t42ModelMetaAndDescriptor resolves the model metadata and its type context
@@ -187,8 +215,7 @@ func t42Child(t *testing.T, variant string) {
 		b, _ := openBridge(t), struct{}{}
 
 		model, keyPathOrig := t42Setup(t, rt)
-		table, modelMeta, _ := t42RegisterViewConformance(t, rt, false)
-		_ = table
+		table, boolMetaAddr, _ := t42RegisterViewConformance(t, rt, false)
 
 		// Prepare the body value from Go: a Text inside AnyView, boxed by the
 		// bridge. The content reflects the CURRENT cell value.
@@ -230,9 +257,9 @@ func t42Child(t *testing.T, variant string) {
 				t.Fatal(err)
 			}
 			r, err := swiftcall.Invoke(anyInit, 0, 0, []swiftcall.Arg{
-				swiftcall.Int(model),
-				swiftcall.Int(modelMeta),
-				swiftcall.Int(table),
+				swiftcall.Int(1),            // the Bool view's value: true
+				swiftcall.Int(boolMetaAddr), // its metatype
+				swiftcall.Int(table),        // OUR retroactive witness table
 			})
 			if err != nil || r.R1 == 0 {
 				t.Fatalf("AnyView.init(synthetic): %#x, %v", r.R1, err)
@@ -341,7 +368,7 @@ func t42Child(t *testing.T, variant string) {
 				t.Fatal(err)
 			}
 			r, err := swiftcall.Invoke(anyInit, 0, 0, []swiftcall.Arg{
-				swiftcall.Int(model), swiftcall.Int(modelMeta), swiftcall.Int(table),
+				swiftcall.Int(1), swiftcall.Int(boolMetaAddr), swiftcall.Int(table),
 			})
 			if err != nil || r.R1 == 0 {
 				t.Fatalf("AnyView.init(synthetic): %#x, %v", r.R1, err)

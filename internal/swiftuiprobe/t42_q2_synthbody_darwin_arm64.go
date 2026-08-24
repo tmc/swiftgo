@@ -4,6 +4,8 @@ package swiftuiprobe
 
 import (
 	"unsafe"
+
+	"github.com/tmc/swiftgo/internal/dl"
 )
 
 // State for the t42 synthetic observing body
@@ -53,3 +55,65 @@ func t42WitnessAddr(indirect bool) uintptr {
 }
 
 func t42SetBodyValue(boxPtr uintptr) { t42BodyValue = boxPtr }
+
+// t42NearAllocBetween reserves n zeroed bytes within int32 relative range of
+// BOTH a and b simultaneously — the two-target constraint that killed the
+// naive Model-as-View placement (see synthetic-body record pivot). Walks
+// pages downward from the higher target, then upward from the lower, until
+// every distance constraint holds.
+func t42NearAllocBetween(t testT, a, b, n uintptr) uintptr {
+	t.Helper()
+	if m42Mmap == nil {
+		lib, err := dl.Dlopen("/usr/lib/libSystem.B.dylib", dl.RTLD_NOW|dl.RTLD_GLOBAL)
+		if err != nil {
+			t.Fatalf("dlopen libSystem: %v", err)
+		}
+		p, derr := dl.Dlsym(lib, "mmap")
+		if derr != nil {
+			t.Fatalf("resolve mmap: %v", derr)
+		}
+		m42Mmap = *(*func(addr, length uintptr, prot, flags, fd int32, offset int64) uintptr)(unsafe.Pointer(&p))
+	}
+	const (
+		protRead    = 0x1
+		protWrite   = 0x2
+		mapPrivate  = 0x0002
+		mapAnon     = 0x1000
+		failedAddr  = ^uintptr(0)
+		pageMask    = ^uintptr(0xfff)
+		searchLimit = 1 << 20 // 4GB of page steps: full reach of the constraint
+	)
+	hi, lo := a, b
+	if hi < lo {
+		hi, lo = lo, hi
+	}
+	try := func(want uintptr) uintptr {
+		got := m42Mmap(want, n, protRead|protWrite, mapPrivate|mapAnon, -1, 0)
+		if got == failedAddr || got == 0 {
+			return 0
+		}
+		return got
+	}
+	for step := uintptr(0x1000); step <= (1<<31)-n; step += 0x1000 {
+		for _, want := range []uintptr{hi - step, lo + step} {
+			got := try(want & pageMask)
+			if got == 0 {
+				continue
+			}
+			da := int64(got) - int64(lo)
+			db := int64(hi) - int64(got)
+			if da > 0 && da < (1<<31) && db >= 0 && db < (1<<31) {
+				return got
+			}
+			// wrong side or out of range: release by leaving it mapped
+			// (probe-grade leak, recorded)
+		}
+		if step > (1<<31)/2 {
+			break
+		}
+	}
+	t.Fatalf("no anonymous mapping within int32 range of BOTH %#x and %#x", a, b)
+	return 0
+}
+
+var m42Mmap func(addr, length uintptr, prot, flags, fd int32, offset int64) uintptr

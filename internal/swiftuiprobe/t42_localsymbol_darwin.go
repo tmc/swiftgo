@@ -9,6 +9,7 @@ import (
 	"unsafe"
 
 	"github.com/tmc/swiftgo/internal/dl"
+	"github.com/tmc/swiftgo/swiftcall"
 )
 
 // t42LocalSymbol resolves a NON-EXPORTED (local) symbol from an already-loaded
@@ -39,9 +40,9 @@ func unsafeBytes(p uintptr, n int) []byte {
 }
 
 // t42ImageSlide returns load address minus preferred vmaddr of __TEXT.
-func t42ImageSlide(header uintptr) (slide uintptr, err error) {
+func t42ImageSlide(header uintptr) (slide, textFoff uintptr, err error) {
 	if u32(header) != t42MhMagic64 {
-		return 0, fmt.Errorf("not a 64-bit Mach-O header at %#x", header)
+		return 0, 0, fmt.Errorf("not a 64-bit Mach-O header at %#x", header)
 	}
 	ncmds := u32(header + 16)
 	cmds := header + 32
@@ -60,83 +61,161 @@ func t42ImageSlide(header uintptr) (slide uintptr, err error) {
 		cmds += cmdsize
 	}
 	slide = header - textVmaddr
-	// stroff/symoff live in file-offset space; for these dylibs file offset of
-	// __TEXT is 0, so the same slide applies. Verify rather than assume.
-	if textFileOffset != 0 {
-		return 0, fmt.Errorf("__TEXT file offset %d != 0; slide arithmetic unproven", textFileOffset)
-	}
-	return slide, nil
+	return slide, textFileOffset, nil
 }
 
-// t42LocalSymbol finds name (WITHOUT the darwin leading underscore) in the
-// loaded image identified by the dlopen handle and returns its absolute
-// address.
-func t42LocalSymbol(t testT, handle uintptr, mangled string) uintptr {
+// t42ImageFor locates the loaded bridge image by NAME suffix via dyld's
+// public APIs, reporting the true Mach-O header address and slide — unlike a
+// dlopen handle, whose value this probe does not assume.
+func t42ImageFor(t testT, dylibSuffix string) (header, slide, textFoff uintptr) {
 	t.Helper()
-	header := handle
-	slide, err := t42ImageSlide(header)
+	lib, err := dl.Dlopen("/usr/lib/libSystem.B.dylib", dl.RTLD_NOW|dl.RTLD_GLOBAL)
 	if err != nil {
-		t.Fatalf("t42LocalSymbol: %v", err)
+		t.Fatalf("dlopen libSystem: %v", err)
 	}
+	sym := func(name string) uintptr {
+		v, derr := dl.Dlsym(lib, name)
+		if derr != nil {
+			t.Fatalf("resolve %s: %v", name, derr)
+		}
+		return v
+	}
+	countFn := sym("_dyld_image_count")
+	headerFn := sym("_dyld_get_image_header")
+	slideFn := sym("_dyld_get_image_vmaddr_slide")
+	nameFn := sym("_dyld_get_image_name")
+
+	call1 := func(fn, a uintptr) uintptr {
+		var args [7]uintptr
+		args[0] = a
+		r1, _, _, _, cerr := swiftcall.Call(fn, 0, &args, 1)
+		if cerr != nil {
+			t.Fatalf("dyld call: %v", cerr)
+		}
+		return r1
+	}
+
+	// textFileOffset of the target image is parsed from ITS OWN load commands
+	// once found; symoff/stroff are file offsets relative to it.
+	textFileOffsetOf := func(h uintptr) uintptr {
+		t.Logf("DBG segments of image %#x:", h)
+		nc := u32(h + 16)
+		c := h + 32
+		var foff uintptr
+		for i := uintptr(0); i < uintptr(nc); i++ {
+			cmd := u32(c)
+			cmdsize := uintptr(u32(c + 4))
+			if cmd == t42LCSegment64 {
+				sn := unsafeBytes(c+8, 16)
+				vm := binary.LittleEndian.Uint64(unsafeBytes(c+24, 8))
+				fo := binary.LittleEndian.Uint64(unsafeBytes(c+40, 8))
+				k := bytes.IndexByte(sn, 0)
+				if k < 0 {
+					k = len(sn)
+				}
+				t.Logf("DBG   seg %q vmaddr=%#x fileoff=%#x", sn[:k], vm, fo)
+				if bytes.Equal(sn[:6], []byte("__TEXT")) {
+					foff = uintptr(fo)
+				}
+			}
+			c += cmdsize
+		}
+		return foff
+	}
+
+	n := int(call1(countFn, 0))
+	for i := 0; i < n; i++ {
+		h := call1(headerFn, uintptr(i))
+		if h == 0 {
+			continue
+		}
+		namePtr := call1(nameFn, uintptr(i))
+		if namePtr == 0 {
+			continue
+		}
+		nm := unsafeBytes(namePtr, 512)
+		if k := bytes.IndexByte(nm, 0); k >= 0 {
+			nm = nm[:k]
+		}
+		if bytes.HasSuffix(nm, []byte(dylibSuffix)) {
+			t.Logf("DBG matched image %d: %q (header=%#x)", i, string(nm), h)
+			sl := int64(call1(slideFn, uintptr(i)))
+			return h, uintptr(sl), textFileOffsetOf(h)
+		}
+	}
+	t.Fatalf("loaded image with suffix %s not found among %d images", dylibSuffix, n)
+	return 0, 0, 0
+}
+
+func t42LocalSymbol(t testT, header, slide, textFoff uintptr, mangled string) uintptr {
+	t.Helper()
 	if u32(header) != t42MhMagic64 {
-		t.Fatal("unreachable")
+		t.Fatalf("not a 64-bit Mach-O header at %#x", header)
 	}
 	ncmds := u32(header + 16)
 	cmds := header + 32
 	want := append([]byte{'_'}, []byte(mangled)...)
+
+	// Segment table for FILE-OFFSET -> VM translation. Measured on this
+	// dylib: the symtab lives in __LINKEDIT, whose (vmaddr,fileoff) pair
+	// differs from __TEXT's by 0x20000 — using the TEXT relation silently
+	// mislocated the whole table (namesChecked collapsed to ~1400 garbage
+	// rows). [PROVED: DBG segment dump]
+	type seg struct{ vmaddr, fileoff, size uintptr }
+	var segs []seg
+	symtabs := 0
+	namesChecked := 0
+	var found uintptr
 	for i := uintptr(0); i < uintptr(ncmds); i++ {
 		cmd := u32(cmds)
 		cmdsize := uintptr(u32(cmds + 4))
-		if cmd == t42LCSymtab {
-			symoff := int32(binary.LittleEndian.Uint32(unsafeBytes(cmds+8, 4)))
+		switch cmd {
+		case t42LCSegment64:
+			segs = append(segs, seg{
+				vmaddr:  uintptr(binary.LittleEndian.Uint64(unsafeBytes(cmds+24, 8))),
+				fileoff: uintptr(binary.LittleEndian.Uint64(unsafeBytes(cmds+40, 8))),
+				size:    uintptr(binary.LittleEndian.Uint64(unsafeBytes(cmds+48, 8))),
+			})
+		case t42LCSymtab:
+			symtabs++
 			nsyms := int(binary.LittleEndian.Uint32(unsafeBytes(cmds+12, 4)))
-			stroff := int32(binary.LittleEndian.Uint32(unsafeBytes(cmds+16, 4)))
+			symoff := int(binary.LittleEndian.Uint32(unsafeBytes(cmds+8, 4)))
+			stroff := int(binary.LittleEndian.Uint32(unsafeBytes(cmds+16, 4)))
 			strsize := int(binary.LittleEndian.Uint32(unsafeBytes(cmds+20, 4)))
-			syms := header + uintptr(symoff)
-			strs := header + uintptr(stroff)
-			_ = strsize
+			t.Logf("DBG symtab: symoff=%d nsyms=%d stroff=%d strsize=%d", symoff, nsyms, stroff, strsize)
+			toVM := func(f int) (uintptr, error) {
+				for _, sg := range segs {
+					if f >= int(sg.fileoff) && f < int(sg.fileoff)+int(sg.size) {
+						return slide + sg.vmaddr + uintptr(f-int(sg.fileoff)), nil
+					}
+				}
+				return 0, fmt.Errorf("file offset %#x not in any segment", f)
+			}
+			syms, e1 := toVM(symoff)
+			strs, e2 := toVM(stroff)
+			if e1 != nil || e2 != nil {
+				t.Fatalf("symtab mapping: %v / %v", e1, e2)
+			}
 			for j := 0; j < nsyms; j++ {
 				n := syms + uintptr(j*t42Nlist64Size)
-				nstrx := int32(binary.LittleEndian.Uint32(unsafeBytes(n, 4)))
+				nstrx := int(binary.LittleEndian.Uint32(unsafeBytes(n, 4)))
 				nvalue := binary.LittleEndian.Uint64(unsafeBytes(n+8, 8))
-				if nstrx <= 0 || int(nstrx) >= strsize {
+				if nstrx <= 0 || nstrx >= strsize {
 					continue
 				}
-				sp := strs + uintptr(nstrx)
-				lim := t42SymNameMax
-				if int(strsize)-int(nstrx) < lim {
-					lim = strsize - int(nstrx)
-				}
-				sb := unsafeBytes(sp, lim)
+				namesChecked++
+				sb := unsafeBytes(strs+uintptr(nstrx), strsize-nstrx)
 				if k := bytes.IndexByte(sb, 0); k >= 0 {
 					sb = sb[:k]
 				}
 				if bytes.Equal(sb, want) {
-					return uintptr(nvalue) + slide
+					found = slide + uintptr(nvalue)
+					t.Logf("DBG walker: FOUND after %d names at %#x", namesChecked, found)
 				}
 			}
 		}
 		cmds += cmdsize
 	}
-	return 0
-}
-
-// t42OpenBridgeHandle returns the dlopen handle of the oracle bridge so local
-// symbols can be walked.
-func t42OpenBridgeHandle(t testT) uintptr {
-	t.Helper()
-	h, err := dl.Dlopen(bridgePath(t), dl.RTLD_NOW|dl.RTLD_GLOBAL)
-	if err != nil {
-		t.Fatalf("dlopen bridge: %v", err)
-	}
-	return h
-}
-
-func t42MustLocalSymbol(t testT, handle uintptr, mangled string) uintptr {
-	t.Helper()
-	a := t42LocalSymbol(t, handle, mangled)
-	if a == 0 {
-		t.Fatalf("local symbol %s not found in bridge symtab (HARNESS-FAIL bucket)", mangled)
-	}
-	return a
+	t.Logf("DBG walker: symtabs=%d namesChecked=%d found=%#x", symtabs, namesChecked, found)
+	return found
 }
