@@ -232,6 +232,13 @@
     "mutation": "TestForEachFullCompositionMutation"
   },
   {
+    "name": "ForEach.KeyedIDs",
+    "go": "App.ForEachIDs([]int64, func(int64) *View)",
+    "evidence": "E4 semantic differential: id-derived labels vs bridge VStack; wrong arm derives labels from loop index (content-class argument corruption); duplicate-id refusal is Go-side key equality closing the s2 keyed-duplicate gap",
+    "oracle": "TestForEachKeyedIDsOracle",
+    "mutation": "TestForEachKeyedIDsMutation"
+  },
+  {
     "name": "Toggle",
     "go": "App.Toggle(string, *BoolBinding)",
     "s1_identities": ["SwiftUI.Toggle<SwiftUI.Text>.init(_: SwiftUI.LocalizedStringKey, isOn: SwiftUI.Binding<Swift.Bool>)", "SwiftUI.Toggle<SwiftUI.Text>"],

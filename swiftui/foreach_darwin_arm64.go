@@ -67,6 +67,9 @@ func initForeach() {
 			if viewsPtr != 0 {
 				freeFn(viewsPtr)
 			}
+			if idsPtr := *(*uintptr)(unsafe.Add(foreignPointer(tablePtr), 16)); idsPtr != 0 {
+				freeFn(idsPtr)
+			}
 			freeFn(tablePtr)
 		}
 		if foreachDeallocFn != 0 {
@@ -100,15 +103,33 @@ func initForeach() {
 	})
 
 	foreachKeyedContentCb = purego.NewCallback(func(elemPtr, dst, context uintptr) {
-		var index int64
+		var key int64
 		if elemPtr < 4096 {
-			index = int64(elemPtr)
+			key = int64(elemPtr)
 		} else {
-			index = *(*int64)(foreignPointer(elemPtr))
+			key = *(*int64)(foreignPointer(elemPtr))
 		}
 		tablePtr := *(*uintptr)(unsafe.Add(foreignPointer(context), 16))
 		viewsPtr := *(*uintptr)(foreignPointer(tablePtr))
 		count := *(*uintptr)(unsafe.Add(foreignPointer(tablePtr), 8))
+		index := key
+		// Caller-supplied ids: the element is the identity KEY, not a position.
+		// Resolve it through the id array carried past the table pointer; fall
+		// back to legacy position semantics when no id array is installed.
+		if idsPtr := *(*uintptr)(unsafe.Add(foreignPointer(tablePtr), 16)); idsPtr != 0 && count > 0 {
+			found := int64(-1)
+			idElems := unsafe.Slice((*int64)(foreignPointer(idsPtr)), int(count))
+			for i, id := range idElems {
+				if id == key {
+					found = int64(i)
+					break
+				}
+			}
+			if found < 0 {
+				panic("foreach key not found")
+			}
+			index = found
+		}
 		if index < 0 || uintptr(index) >= count {
 			panic("foreach index out of bounds")
 		}
@@ -148,7 +169,7 @@ func foreachSetRuntime(retain, release, dealloc uintptr) {
 
 func foreachTableNew(count int) uintptr {
 	initForeach()
-	tblPtr := callocFn(1, 16)
+	tblPtr := callocFn(1, 24)
 	if tblPtr == 0 {
 		return 0
 	}
@@ -175,6 +196,21 @@ func foreachTableDisown(raw uintptr) {
 	if raw != 0 {
 		*(*uintptr)(unsafe.Add(foreignPointer(raw), 8)) = 0
 	}
+}
+
+// foreachTableSetIDs installs the caller-supplied identity keys so the keyed
+// content callback can resolve element KEY -> child position. The array is
+// owned by the table and freed by foreachContextDestroyCb.
+func foreachTableSetIDs(raw uintptr, ids []int64) {
+	if raw == 0 || len(ids) == 0 {
+		return
+	}
+	p := callocFn(1, uintptr(len(ids))*8)
+	if p == 0 {
+		panic("swiftui: ForEach id array allocation failed")
+	}
+	copy(unsafe.Slice((*int64)(foreignPointer(p)), len(ids)), ids)
+	*(*uintptr)(unsafe.Add(foreignPointer(raw), 16)) = p
 }
 
 func foreachContextFill(object, table uintptr) {
@@ -236,7 +272,25 @@ type forEachValue struct {
 // ForEach returns a view over 0..<count. It calls content once per index while
 // constructing the view. The returned views are consumed by ForEach.
 func (a *App) ForEach(count int64, content func(index int64) *View) (*View, error) {
-	value, err := a.forEachKeyedValue(count, content)
+	ids := make([]int64, count)
+	for i := range ids {
+		ids[i] = int64(i)
+	}
+	value, err := a.forEachKeyedIDs(ids, content)
+	if err != nil {
+		return nil, err
+	}
+	return a.erase(value.value, value.typ, value.witness)
+}
+
+// ForEachIDs returns a view over caller-supplied identity keys. The ids are
+// the SwiftUI identity keys themselves (data = ids, keypath \\.self), so two
+// distinct children carrying the same id would collide in SwiftUI's identity
+// space. That collision is refused Go-side before any Swift call — the
+// pointer-identity refusal below does not cover it (see
+// docs/specs/s2-decomposition-2026-08-23.md, keyed-duplicate gap).
+func (a *App) ForEachIDs(ids []int64, content func(id int64) *View) (*View, error) {
+	value, err := a.forEachKeyedIDs(ids, content)
 	if err != nil {
 		return nil, err
 	}
@@ -244,13 +298,18 @@ func (a *App) ForEach(count int64, content func(index int64) *View) (*View, erro
 }
 
 func (a *App) forEachValue(count int64, content func(index int64) *View) (*forEachValue, error) {
-	return a.forEachKeyedValue(count, content)
+	ids := make([]int64, count)
+	for i := range ids {
+		ids[i] = int64(i)
+	}
+	return a.forEachKeyedIDs(ids, content)
 }
 
-func (a *App) forEachKeyedValue(count int64, content func(index int64) *View) (*forEachValue, error) {
+func (a *App) forEachKeyedIDs(ids []int64, content func(int64) *View) (*forEachValue, error) {
 	if a == nil || a.rt == nil {
 		return nil, errors.New("swiftui: nil app")
 	}
+	count := int64(len(ids))
 	if count < 0 {
 		return nil, errors.New("swiftui: negative ForEach count")
 	}
@@ -262,9 +321,16 @@ func (a *App) forEachKeyedValue(count int64, content func(index int64) *View) (*
 	}
 
 	children := make([]*View, int(count))
+	seenID := make(map[int64]bool, len(ids))
+	for _, id := range ids {
+		if seenID[id] {
+			return nil, fmt.Errorf("swiftui: duplicate ForEach id %d", id)
+		}
+		seenID[id] = true
+	}
 	seen := make(map[*View]bool, len(children))
 	for i := range children {
-		v := content(int64(i))
+		v := content(ids[i])
 		if v == nil || v.app != a || v.value == nil {
 			return nil, errors.New("swiftui: invalid ForEach child")
 		}
@@ -313,6 +379,7 @@ func (a *App) forEachKeyedValue(count int64, content func(index int64) *View) (*
 	if table == 0 {
 		return nil, errors.New("swiftui: ForEach table allocation failed")
 	}
+	foreachTableSetIDs(table, ids)
 	fail := func(err error) (*forEachValue, error) {
 		foreachTableDisown(table)
 		return nil, err
@@ -376,7 +443,7 @@ func (a *App) forEachKeyedValue(count int64, content func(index int64) *View) (*
 	if count > 0 {
 		elems := unsafe.Slice((*int64)(elemPtr), int(count))
 		for i := range elems {
-			elems[i] = int64(i)
+			elems[i] = ids[i]
 		}
 	}
 
