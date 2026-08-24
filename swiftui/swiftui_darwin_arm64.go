@@ -304,13 +304,13 @@ func (a *App) VStackAlignedSpaced(alignment HorizontalAlignment, spacing float64
 // VStack and HStack share every step; only those three symbols differ.
 func (a *App) stack(name, descriptor, center, initializer string, children []*View) (*View, error) {
 	return a.buildStack(name, descriptor, children, []swiftcall.Arg{swiftcall.Int(0), swiftcall.Int(1)},
-		func() (uintptr, error) {
+		func() ([]uintptr, error) {
 			fn, err := a.rt.Symbol(center)
 			if err != nil {
-				return 0, err
+				return nil, err
 			}
 			r, err := swiftcall.Invoke(fn, 0, 0, nil)
-			return r.R1, err
+			return []uintptr{r.R1}, err
 		},
 		func(result uintptr, args []swiftcall.Arg, hidden map[string]uintptr) error {
 			fn, err := a.rt.Symbol(initializer)
@@ -335,9 +335,12 @@ func (a *App) stackS1(name, descriptor string, alignment, initializer s1CallSpec
 		defer optional.Destroy()
 	}
 	return a.buildStack(name, descriptor, children, spacingArgs,
-		func() (uintptr, error) {
+		func() ([]uintptr, error) {
 			r, err := a.executeS1(alignment, 0, 0, nil, nil)
-			return r.R1, err
+			if err != nil {
+				return nil, err
+			}
+			return []uintptr{r.R1}, nil
 		},
 		func(result uintptr, args []swiftcall.Arg, hidden map[string]uintptr) error {
 			_, err := a.executeS1(initializer, 0, result, args, hidden)
@@ -377,7 +380,7 @@ func (a *App) optionalDoubleArgs(value float64) (*swiftruntime.ManagedValue, []s
 	}, nil
 }
 
-func (a *App) buildStack(name, descriptor string, children []*View, spacing []swiftcall.Arg, alignment func() (uintptr, error), initialize func(uintptr, []swiftcall.Arg, map[string]uintptr) error) (*View, error) {
+func (a *App) buildStack(name, descriptor string, children []*View, spacing []swiftcall.Arg, alignment func() ([]uintptr, error), initialize func(uintptr, []swiftcall.Arg, map[string]uintptr) error) (*View, error) {
 	if len(children) == 0 {
 		return nil, fmt.Errorf("swiftui: %s needs a child", name)
 	}
@@ -420,7 +423,7 @@ func (a *App) buildStack(name, descriptor string, children []*View, spacing []sw
 		_ = root.Close()
 		return nil, fmt.Errorf("%s does not conform to View", name)
 	}
-	c, err := alignment()
+	words, err := alignment()
 	if err != nil {
 		_ = root.Close()
 		return nil, err
@@ -430,7 +433,10 @@ func (a *App) buildStack(name, descriptor string, children []*View, spacing []sw
 		_ = root.Close()
 		return nil, err
 	}
-	args := []swiftcall.Arg{swiftcall.Int(c)}
+	args := make([]swiftcall.Arg, 0, len(words)+len(spacing)+2)
+	for _, word := range words {
+		args = append(args, swiftcall.Int(word))
+	}
 	args = append(args, spacing...)
 	args = append(args, swiftcall.Int(anyViewCallback()), swiftcall.Int(uintptr(root.pointer())))
 	err = initialize(uintptr(stack.Pointer()), args, map[string]uintptr{

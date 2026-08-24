@@ -337,5 +337,16 @@
     "evidence": "E4 semantic differential on bridge SUIViewUnderline; Pattern.solid getter pair per ToolbarRole precedent",
     "oracle": "TestUnderlineOracle",
     "mutation": "TestUnderlineMutation"
+  },
+  {
+    "name": "ZStack",
+    "go": "App.ZStack(...*View)",
+    "s1_identities": [
+      "static SwiftUI.Alignment.center.getter",
+      "SwiftUI.ZStack.init<Content where Content: SwiftUI.View>(alignment: SwiftUI.Alignment, content: () -> Content)"
+    ],
+    "evidence": "S2 U1 generated ZStack.init(alignment:content:) plan over the container-generic stack path; render differential against bridge SUIZStack",
+    "oracle": "TestZStackCompositionOracle",
+    "mutation": "TestZStackCompositionMutation"
   }
 ]

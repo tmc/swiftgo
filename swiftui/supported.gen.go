@@ -56,4 +56,5 @@ var Supported = []Operation{
 	{"View.SymbolRenderingModeMonochrome", "View.SymbolRenderingModeMonochrome()", "Optional capability over an indirect resilient payload and AnyView.symbolRenderingMode consumer caller ABI", "TestSymbolRenderingModeOracle", "TestSymbolRenderingModeMutation"},
 	{"View.ToolbarRoleEditor", "View.ToolbarRoleEditor()", "S1 ToolbarRole.editor VWT value and AnyView.toolbarRole consumer caller ABI", "TestToolbarRoleOracle", "TestToolbarRoleMutation"},
 	{"View.Underline", "View.Underline()", "E4 semantic differential on bridge SUIViewUnderline; Pattern.solid getter pair per ToolbarRole precedent", "TestUnderlineOracle", "TestUnderlineMutation"},
+	{"ZStack", "App.ZStack(...*View)", "S2 U1 generated ZStack.init(alignment:content:) plan over the container-generic stack path; render differential against bridge SUIZStack", "TestZStackCompositionOracle", "TestZStackCompositionMutation"},
 }

@@ -146,6 +146,7 @@ type textOracle struct {
 	box, text, image, circle, divider, empty, rectangle, vstack, vstackAligned, vstackAlignedSpaced, hstack, hstackAligned, hstackAlignedSpaced, host, release, render uintptr
 	opacity, offset, bold, italic, scale, rotation, frame, padding, shadow, foreground                                                                                 uintptr
 	underline                                                                                                                                                          uintptr
+	zstack                                                                                                                                                             uintptr
 }
 
 func openTextOracle(t testT) textOracle {
@@ -168,6 +169,7 @@ func openTextOracle(t testT) textOracle {
 		scale: lookup("SUIViewScaleEffect"), rotation: lookup("SUIViewRotationEffect"), frame: lookup("SUIViewFrame"), padding: lookup("SUIViewPaddingEdge"),
 		shadow: lookup("SUIViewShadow"), foreground: lookup("SUIViewForegroundStyle"),
 		underline: lookup("SUIViewUnderline"),
+		zstack: lookup("SUIZStack"),
 	}
 }
 

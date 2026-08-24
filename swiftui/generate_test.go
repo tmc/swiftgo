@@ -200,6 +200,9 @@ var sharedS1IdentityOperations = map[string][]string{
 	"SwiftUI.HStack.init<Content where Content: SwiftUI.View>(alignment: SwiftUI.VerticalAlignment, spacing: CoreGraphics.CGFloat?, content: () -> Content)": {
 		"HStackAligned", "HStackAlignedSpaced",
 	},
+	"static SwiftUI.Alignment.center.getter": {
+		"View.Frame", "ZStack",
+	},
 }
 
 func TestS1SupportedSharingIsExact(t *testing.T) {
@@ -307,7 +310,7 @@ func TestGeneratedS1CallPlans(t *testing.T) {
 	// underline's Pattern.solid getter pair (ToolbarRole-shaped getter plus a
 	// padding-shaped three-int consumer). No schema change was needed.
 	// 47 + 2 + 4 = 53, the union predicted before either side merged.
-	if got, want := len(s1CallPlans), 53; got != want {
+	if got, want := len(s1CallPlans), 54; got != want {
 		t.Fatalf("S1 call plans = %d, want %d", got, want)
 	}
 	seen := make(map[string]bool)
