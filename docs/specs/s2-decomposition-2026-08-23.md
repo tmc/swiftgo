@@ -198,3 +198,34 @@ kept above, unedited, because it is evidence of the mechanism.
 **Falsifier:** if any code path in the tree compares extracted ForEach keys
 (not pointers), or if `swiftui_darwin_arm64_test.go:769`'s fixture passes two
 distinct `*View` values with equal keys and goes RED, this banner is wrong.
+
+### SUPERSEDES (same banner, 2026-08-23): the unit definition above still contradicts this correction
+
+The first correction banner argued but did not point. These lines at commit
+`e172340` remain live and are SUPERSEDED — a builder implementing from them
+would write an acceptance test that asserts a pointer-identity error on a
+keyed-identity case, pass it with zero new code, and close U3 on paper:
+
+- Line 114: "duplicate-key refusal already exists and is reused as-is
+  (`swiftui/foreach_darwin_arm64.go:272`)" — WRONG: :272 refuses the same
+  child pointer twice, not equal identity keys.
+- Lines 145-146: "duplicate a key → construction fails with the existing named
+  error `swiftui: duplicate ForEach child`" — WRONG for the same reason; that
+  error string is pointer-identity's.
+
+**U3's acceptance test must instead assert a NEW refusal that does not yet
+exist in the tree**, under a name distinct from `duplicate ForEach child` —
+suggested: `swiftui: duplicate ForEach identity key`. Distinct naming is
+structural: the two cases can then never be confused by string match again.
+Until U3 lands that refusal, two distinct children with an equal identity key
+are accepted silently by every current path.
+
+**Fleet rule:** an append-only correction must name the lines it supersedes,
+by number, quoting them. A banner that only argues leaves the wrong
+instruction in force exactly where it gets executed — status decay wearing a
+correction as a hat, which reads as handled and is worse than unhandled.
+
+Line numbers re-derived with `grep -n` at HEAD after both appends: 114 and
+145-146 stand as quoted. Falsifier for this section: if line 114 or 145-146
+says something other than the quotes above at `e172340`, this SUPERSEDES list
+is mis-cited and must itself be corrected by append.
