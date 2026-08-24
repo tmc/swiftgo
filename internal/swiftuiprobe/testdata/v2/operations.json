@@ -334,7 +334,7 @@
       "SwiftUI.View.underline(_: Swift.Bool, pattern: SwiftUI.Text.LineStyle.Pattern, color: SwiftUI.Color?)",
       "SwiftUI.Text.LineStyle.Pattern"
     ],
-    "evidence": "E4 semantic differential on bridge SUIViewUnderline; Pattern.solid getter pair per ToolbarRole precedent",
+    "evidence": "E4 semantic differential on bridge SUIViewUnderline; Pattern.solid getter pair per ToolbarRole precedent; mutation is CONTENT-class (fabricated symbols on getter and consumer, per protocol A3)",
     "oracle": "TestUnderlineOracle",
     "mutation": "TestUnderlineMutation"
   },

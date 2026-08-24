@@ -57,5 +57,5 @@ var Supported = []Operation{
 	{"View.SubmitLabelDone", "View.SubmitLabelDone()", "S1 SubmitLabel.done VWT value and AnyView.submitLabel consumer caller ABI", "TestSubmitLabelOracle", "TestSubmitLabelMutation"},
 	{"View.SymbolRenderingModeMonochrome", "View.SymbolRenderingModeMonochrome()", "Optional capability over an indirect resilient payload and AnyView.symbolRenderingMode consumer caller ABI", "TestSymbolRenderingModeOracle", "TestSymbolRenderingModeMutation"},
 	{"View.ToolbarRoleEditor", "View.ToolbarRoleEditor()", "S1 ToolbarRole.editor VWT value and AnyView.toolbarRole consumer caller ABI", "TestToolbarRoleOracle", "TestToolbarRoleMutation"},
-	{"View.Underline", "View.Underline()", "E4 semantic differential on bridge SUIViewUnderline; Pattern.solid getter pair per ToolbarRole precedent", "TestUnderlineOracle", "TestUnderlineMutation"},
+	{"View.Underline", "View.Underline()", "E4 semantic differential on bridge SUIViewUnderline; Pattern.solid getter pair per ToolbarRole precedent; mutation is CONTENT-class (fabricated symbols on getter and consumer, per protocol A3)", "TestUnderlineOracle", "TestUnderlineMutation"},
 }

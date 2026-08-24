@@ -614,9 +614,8 @@ func TestForegroundOracle(t *testing.T) { modifierChild(t, "Foreground", false) 
 func TestForegroundMutation(t *testing.T) {
 	modifierChild(t, "Foreground", true)
 }
-func TestUnderlineOracle(t *testing.T)   { modifierChild(t, "Underline", false) }
-func TestUnderlineMutation(t *testing.T) { modifierChild(t, "Underline", true) }
-func TestBorderOracle(t *testing.T)      { modifierChild(t, "Border", false) }
+func TestUnderlineOracle(t *testing.T) { modifierChild(t, "Underline", false) }
+func TestBorderOracle(t *testing.T)    { modifierChild(t, "Border", false) }
 
 func TestVStack(t *testing.T) {
 	if os.Getenv("SWIFTUI_V2_VSTACK_CHILD") != "1" {
