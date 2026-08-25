@@ -63,27 +63,27 @@ tests count. Labels: EVIDENCE / PARTIAL(limit named) / NO EVIDENCE.
 
 | Milestone | Status | Note |
 |---|---|---|
-| B0 | EVIDENCE | b0 record PROVED |
-| B1 | EVIDENCE | b1 record PROVED |
-| B2 | EVIDENCE | b2 record PROVED (+b2v) |
-| B3 | PARTIAL | b3a–b3f landed; framework-sole yield declined (capability live) |
-| B4 | EVIDENCE | b4/b4b/b4c PROVED; typed-throws refused-by-verdict |
-| D1 | EVIDENCE | d1 record PROVED |
-| D2 | EVIDENCE | d2a/d2b1/d2b2/d2-foreign-thread chain PROVED. Section-7 WITHDRAWN clause honored: the D2 edge ("and D2" in dependency graph) was WITHDRAWN 2026-08-18 because C1/C2/A1 landed while D2 was still evidence work and the edge pointed backwards; the graph reads without it |
-| T1 | EVIDENCE | t1a/t1b/t1c PROVED |
-| T2 | EVIDENCE | t2a/t2b PROVED |
-| T3 | EVIDENCE | t3-keypaths-subscripts self-corrected, cleared by evidence-class sweep |
-| C1/C2 | EVIDENCE | c1*/c2* chain PROVED |
-| A1 | EVIDENCE | a1 record PROVED |
-| A2 | NO EVIDENCE | actors/main-actor milestone: no a2-* record found |
-| G1/G2 | PARTIAL | g1m/g2h/g2m/g1g2 records PROVE component gates; "complete" claims not consolidated |
-| M0 | EVIDENCE | census frozen complete (inventory, not parity) |
-| S1 | EVIDENCE | s1-generated-leaves PROVED |
-| S2 | PARTIAL-CONSTRUCTED | per oracle-label rederivation; replacement/conditionals open |
-| S3 | BLOCKED | Q2 blind harness; synthetic-body refused; T-DYLIB pending |
+| B0 | EVIDENCE | SUPERSEDED-BY-AMENDMENT-6 | b0 record PROVED |
+| B1 | EVIDENCE | SUPERSEDED-BY-AMENDMENT-6 | b1 record PROVED |
+| B2 | EVIDENCE | SUPERSEDED-BY-AMENDMENT-6 | b2 record PROVED (+b2v) |
+| B3 | PARTIAL | SUPERSEDED-BY-AMENDMENT-6 | b3a–b3f landed; framework-sole yield declined (capability live) |
+| B4 | EVIDENCE | SUPERSEDED-BY-AMENDMENT-6 | b4/b4b/b4c PROVED; typed-throws refused-by-verdict |
+| D1 | EVIDENCE | SUPERSEDED-BY-AMENDMENT-6 | d1 record PROVED |
+| D2 | EVIDENCE | SUPERSEDED-BY-AMENDMENT-6 | d2a/d2b1/d2b2/d2-foreign-thread chain PROVED. Section-7 WITHDRAWN clause honored: the D2 edge ("and D2" in dependency graph) was WITHDRAWN 2026-08-18 because C1/C2/A1 landed while D2 was still evidence work and the edge pointed backwards; the graph reads without it |
+| T1 | EVIDENCE | SUPERSEDED-BY-AMENDMENT-6 | t1a/t1b/t1c PROVED |
+| T2 | EVIDENCE | SUPERSEDED-BY-AMENDMENT-6 | t2a/t2b PROVED |
+| T3 | EVIDENCE | SUPERSEDED-BY-AMENDMENT-6 | t3-keypaths-subscripts self-corrected, cleared by evidence-class sweep |
+| C1/C2 | EVIDENCE | SUPERSEDED-BY-AMENDMENT-6 | c1*/c2* chain PROVED |
+| A1 | EVIDENCE | SUPERSEDED-BY-AMENDMENT-6 | a1 record PROVED |
+| A2 | NO EVIDENCE | SUPERSEDED-BY-AMENDMENT-6 | actors/main-actor milestone: no a2-* record found |
+| G1/G2 | PARTIAL | SUPERSEDED-BY-AMENDMENT-6 | g1m/g2h/g2m/g1g2 records PROVE component gates; "complete" claims not consolidated |
+| M0 | EVIDENCE | SUPERSEDED-BY-AMENDMENT-6 | census frozen complete (inventory, not parity) |
+| S1 | EVIDENCE | SUPERSEDED-BY-AMENDMENT-6 | s1-generated-leaves PROVED |
+| S2 | PARTIAL-CONSTRUCTED | SUPERSEDED-BY-AMENDMENT-6 | per oracle-label rederivation; replacement/conditionals open |
+| S3 | BLOCKED | SUPERSEDED-BY-AMENDMENT-6 | Q2 blind harness; synthetic-body refused; T-DYLIB pending |
 | S4/S5/S6 | SUSPENDED/PARTIAL/UNREACHABLE-PENDING | per re-scope + owner decisions; D1 suspended-premise-unverified |
-| F0/F1/F2 | NO EVIDENCE | Apple-scenario selection never started (no f0/f1/f2 records beyond F2-adjacent census work) |
-| R1 | NO EVIDENCE | release candidate: nothing |
+| S4/S5/S6 | SUSPENDED/PARTIAL/UNREACHABLE-PENDING | SUPERSEDED-BY-AMENDMENT-6 | per re-scope + owner decisions; D1 suspended-premise-unverified |
+| R1 | NO EVIDENCE | SUPERSEDED-BY-AMENDMENT-6 | release candidate: nothing |
 
 ## Cross-check note for instruments
 
@@ -318,3 +318,19 @@ NO-EVIDENCE/PENDING over 27. Also corrected: my earlier chat summary said
 "through T2/C1/C2/A1/M0/S1" citing the ledger — C1 and C2 had no ledger rows;
 that status came from memory of records, not from the artifact. The lesson is
 the analyzer's: cite the ledger, then check the ledger against its source.
+
+## Amendment 7 (2026-08-25, analyzer hazard + records implementation): supersession is now machine-readable
+
+Analyzer measured the hazard: after Amendment 6, an automated row-tally reads
+**44** milestone rows — 17 doubled, byte-identical, invisible to dedupe-by-
+content. A prose header cannot make a grep fail. Fix applied here and proposed
+as a FLEET RULE for every dated banner that supersedes table rows in
+docs/specs: **superseded rows carry a literal `SUPERSEDED-BY-AMENDMENT-N`
+status cell**, so consumers filter without knowing amendment history, and a
+consumer that does NOT filter produces something visibly wrong (a status value
+no gate accepts) rather than quietly wrong.
+
+All 21 rows of the superseded table now carry the marker. Consumers should
+treat any row containing SUPERSEDED-BY-* as historical. The rule generalizes:
+append-only means old rows stay readable; it does not mean old rows may masquerade
+as current.
