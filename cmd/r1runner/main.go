@@ -83,14 +83,39 @@ func rows() []ledgerRow {
 	r = append(r, ledgerRow{Section: "5.4", Name: "SwiftUI workload", Run: "swiftuioracle"})
 	r = append(r, ledgerRow{Section: "5.4", Name: "CryptoKit workload", Run: "untagged"})
 	add("5.4", "CoreML workload", "external library", "SDK census")
-	// 6 milestones — executable iff their suites run under tags
-	miles := []string{"B0", "B1", "B2", "B3", "B4", "D1", "D2", "T1", "T2", "T3",
-		"C1/C2", "A1", "A2", "G1/G2", "M0", "S1", "S2", "S3", "S4/S5/S6", "F0/F1/F2", "R1"}
+	// 6 milestones — ALL 27 from the roadmap table, not the ledger's 17.
+	// The ledger omitted C1 C2 G1 G2 S4 S5 S6 F0 F1 F2 (analyzer finding);
+	// this enumeration is roadmap-derived so the denominator cannot inherit
+	// the omission. No-executable-form rows are ABSENT by construction.
+	miles := []struct{ id, name string }{
+		{"B0", "expanded fixture and plan ledger"}, {"B1", "typed call plan"},
+		{"B2", "aggregate and packed lowering"}, {"B3", "enum, optional, and standard values"},
+		{"B4", "inout and throws"}, {"D1", "dispatch closure"},
+		{"D2", "selectors, blocks, and delegates"}, {"T1", "generic substitution"},
+		{"T2", "existential and opaque values"}, {"T3", "keypaths and subscripts"},
+		{"C1", "nonescaping closures"}, {"C2", "escaping callbacks"},
+		{"A1", "async completion"}, {"A2", "actors and main actor"},
+		{"G1", "complete interface and symbol model"}, {"G2", "generated library contract"},
+		{"M0", "SwiftUI migration census"}, {"S1", "generated leaves and erasure"},
+		{"S2", "generic composition"}, {"S3", "state and controls"},
+		{"S4", "navigation, presentation, environment, animation"},
+		{"S5", "app, scene, window, commands, accessibility"},
+		{"S6", "root parity close"}, {"F0", "Apple scenario selection"},
+		{"F1", "Apple framework closure"}, {"F2", "SDK-wide accounting"},
+		{"R1", "generic release candidate"},
+	}
 	for _, m := range miles {
-		row := ledgerRow{Section: "6", Name: m}
-		if m != "A2" && m != "F0/F1/F2" && m != "R1" {
-			row.Run = "mapped"
+		row := ledgerRow{Section: "6", Name: m.id + " " + m.name}
+		// no executable consolidated form for: A2 (no record), G1/G2 as
+		// complete-claims, S4/S5/S6 (suspended/unreachable), F0-F2 (never
+		// started), R1 (this runner is its first instrument)
+		if m.id == "A2" || m.id == "G1" || m.id == "G2" ||
+			strings.HasPrefix(m.id, "S4") || m.id == "S5" || m.id == "S6" ||
+			strings.HasPrefix(m.id, "F") || m.id == "R1" {
+			r = append(r, row)
+			continue
 		}
+		row.Run = "mapped"
 		r = append(r, row)
 	}
 	return r

@@ -20,9 +20,9 @@ func TestFirstFailure(t *testing.T) {
 }
 
 func TestLedgerRowCount(t *testing.T) {
-	// records' ledger: 10 (5.1) + 8 (5.2) + 6 (5.3) + 5 (5.4) + 21 (milestones) = 50.
-	if got := len(rows()); got != 50 {
-		t.Fatalf("rows() = %d, want 50", got)
+	// Roadmap-derived denominator: 29 section rows + 27 milestone rows = 56.
+	if got := len(rows()); got != 56 {
+		t.Fatalf("rows() = %d, want 56", got)
 	}
 	absent := 0
 	for _, r := range rows() {
