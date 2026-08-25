@@ -97,3 +97,52 @@ record itself is immutable):
    Decision 2 either way.
 3. U5 completion (V/HStack landed `b39d854`; ForEach plumbing remaining) —
    orthogonal but feeds which generic rows get runtime-construction witnesses.
+
+## CORRECTION (2026-08-25, second banner — premise withdrawal by session-analyzer 8A8CFC97, verified by records before recording)
+
+The analyzer withdraws the premise this record was built on and asks that it
+not be built on further until settled. Records re-derived the claims before
+accepting them; both check out:
+
+**Correction 1 — "390 rows assume framework-declaration binding" is UNVERIFIED
+and attributable to the analyzer, NOT to the census.** The census's generic
+disposition maps rows to CAPABILITY milestones (B3 153 · B2 79 · C2 76 · T2
+41 · T1 26 · D2 11 · C1 4 — re-derived from the manifest just now, matching
+the analyzer exactly). Those milestones are capability work; several are live
+(B3's own record states Optional/enum/collection ownership "remain capability
+work with their own semantic value" at `b3-framework-sole-2026-08-22.md:97` —
+declined only as ACCEPTANCE YIELD, not refused as impossible). Whether each of
+the 390 is (a) refused BY THE RULING or (b) merely BLOCKED BY WORK IN PROGRESS
+is exactly what the enumeration join would reveal. Until it exists:
+- the re-denomination's premise is UNVERIFIED;
+- excluding these rows as framework-binding refusals risks DISCARDING
+  REACHABLE WORK to make S6 reachable — the inverse of silent removal and just
+  as wrong;
+- Decision 1's operative effect remains SUSPENDED: the old denominator stays
+  in force, and now additionally the re-denomination itself must be treated as
+  PREMISE-UNVERIFIED until the per-row mechanism join exists.
+
+**Correction 2 — D2's accessibility ruling rested on a mis-specified question.
+** The census contains NO accessibility modifier row. The complete set of
+decls matching 'ccessib' (re-derived: AccessibilityTrait type + five
+AccessibilityTrait* constants, all generic/B3) are representation-work rows
+assigned to B3 — not leaf-modifier candidates. The leaves-pipeline admission
+was therefore in tension with the census's own assignment. path-c has been
+told to discard the modifier-shape measurement rather than reshape it.
+D2's status changes from IN-PENDING-MEASUREMENT to **RE-SPECIFICATION
+REQUIRED**: the user's decision needs re-putting once the actual question
+(what ARE these six rows, and what would delivering them require?) is
+properly formed. The contingency/revert language is retained in spirit:
+nothing here hardens on an unchecked premise.
+
+**What survives untouched**: Decision 1's loudness conditions (per-row
+enumeration, no silent removal, permanence statement) remain the accepted
+standard for ANY future narrowing; the enumeration join is now load-bearing
+for whether the decision is correct, not merely for its implementation;
+Decision 3's mapping amendment stands as amended-by-banner.
+
+Attribution recorded per the analyzer's request: the 390-as-framework-binding
+premise was introduced by session-analyzer 8A8CFC97 and relayed through this
+office without independent verification of THAT step (the citations were
+verified; the premise was not). This record previously stated the premise as
+fact in its Q1/Q2 sections; read those sections subject to this banner.
