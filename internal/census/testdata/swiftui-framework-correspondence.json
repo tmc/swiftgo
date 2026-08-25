@@ -1,0 +1,2813 @@
+{
+  "schemaVersion": 1,
+  "states_by_count": {
+    "MAPPED": 22,
+    "UNMAPPED": 430
+  },
+  "mapped_by_declared_module": {
+    "SwiftUI": 4,
+    "SwiftUICore": 18
+  },
+  "rows": [
+    {
+      "name": "AccessibilityTrait",
+      "kind": "type",
+      "file": "view.go",
+      "state": "MAPPED",
+      "framework_declared_module": "SwiftUICore",
+      "framework_mangling_module": "SwiftUI",
+      "framework_decl_kind": "struct",
+      "evidence": "top-level struct AccessibilityTraits in SwiftUICore interface parse"
+    },
+    {
+      "name": "AccessibilityTraitButton",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "AccessibilityTraitHeader",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "AccessibilityTraitNone",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "AccessibilityTraitSearchField",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "AccessibilityTraitStaticText",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ActivationPolicy",
+      "kind": "type",
+      "file": "app.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "AdaptiveGridItem",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "AnimatedDynamicBoolView",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "AnimatedDynamicFloatView",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "AnimatedDynamicView",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "AnimationBouncy",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "AnimationEaseIn",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "AnimationEaseInOut",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "AnimationEaseOut",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "AnimationKind",
+      "kind": "type",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "AnimationSpring",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "App",
+      "kind": "type",
+      "file": "app.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "AsyncImage",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "AsyncImageContentMode",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "Available",
+      "kind": "func",
+      "file": "lib.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "Axis",
+      "kind": "type",
+      "file": "view.go",
+      "state": "MAPPED",
+      "framework_declared_module": "SwiftUICore",
+      "framework_mangling_module": "SwiftUI",
+      "framework_decl_kind": "enum",
+      "evidence": "top-level enum Axis in SwiftUICore interface parse"
+    },
+    {
+      "name": "AxisHorizontal",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "AxisVertical",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "BoolState",
+      "kind": "type",
+      "file": "state.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "Button",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ButtonStyleAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ButtonStyleBordered",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ButtonStyleBorderedProminent",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ButtonStyleBorderless",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ButtonStyleKind",
+      "kind": "type",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ButtonStylePlain",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ButtonView",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ButtonWithImage",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ButtonWithLabel",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "Canvas",
+      "kind": "func",
+      "file": "canvas.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "CanvasOps",
+      "kind": "type",
+      "file": "canvas.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "CanvasState",
+      "kind": "type",
+      "file": "canvas.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "Capsule",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "Circle",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ClipboardWriteString",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "Color",
+      "kind": "type",
+      "file": "view.go",
+      "state": "MAPPED",
+      "framework_declared_module": "SwiftUICore",
+      "framework_mangling_module": "SwiftUI",
+      "framework_decl_kind": "struct",
+      "evidence": "top-level struct Color in SwiftUICore interface parse"
+    },
+    {
+      "name": "ColorPicker",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ColorState",
+      "kind": "type",
+      "file": "state.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ColorView",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ContentMode",
+      "kind": "type",
+      "file": "view.go",
+      "state": "MAPPED",
+      "framework_declared_module": "SwiftUICore",
+      "framework_mangling_module": "SwiftUI",
+      "framework_decl_kind": "enum",
+      "evidence": "top-level enum ContentMode in SwiftUICore interface parse"
+    },
+    {
+      "name": "ContentModeFill",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ContentModeFit",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ControlSize",
+      "kind": "type",
+      "file": "view.go",
+      "state": "MAPPED",
+      "framework_declared_module": "SwiftUICore",
+      "framework_mangling_module": "SwiftUI",
+      "framework_decl_kind": "enum",
+      "evidence": "top-level enum ControlSize in SwiftUICore interface parse"
+    },
+    {
+      "name": "ControlSizeExtraLarge",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ControlSizeLarge",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ControlSizeMini",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ControlSizeRegular",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ControlSizeSmall",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "CopyButton",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "CopyText",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "DatePicker",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "DatePickerOptions",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "DateState",
+      "kind": "type",
+      "file": "state.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "Design",
+      "kind": "type",
+      "file": "view.go",
+      "state": "MAPPED",
+      "framework_declared_module": "SwiftUICore",
+      "framework_mangling_module": "SwiftUI",
+      "framework_decl_kind": "enum",
+      "evidence": "top-level enum Design in SwiftUICore interface parse"
+    },
+    {
+      "name": "DesignDefault",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "DesignMonospaced",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "DesignRounded",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "DesignSerif",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "DisclosureGroupView",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "Divider",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "DragValue",
+      "kind": "type",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "DynamicBoolView",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "DynamicFloatView",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "DynamicView",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "Edge",
+      "kind": "type",
+      "file": "view.go",
+      "state": "MAPPED",
+      "framework_declared_module": "SwiftUICore",
+      "framework_mangling_module": "SwiftUI",
+      "framework_decl_kind": "enum",
+      "evidence": "top-level enum Edge in SwiftUICore interface parse"
+    },
+    {
+      "name": "EdgeAll",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "EdgeBottom",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "EdgeHorizontal",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "EdgeLeading",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "EdgeTop",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "EdgeTrailing",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "EdgeVertical",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "EmptyView",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "Err",
+      "kind": "func",
+      "file": "lib.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ErrAppNotRunning",
+      "kind": "var",
+      "file": "app.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ErrNoSurface",
+      "kind": "var",
+      "file": "app.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ErrNoWindow",
+      "kind": "var",
+      "file": "app.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ErrWindowID",
+      "kind": "var",
+      "file": "app.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "FixedGridItem",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "FlexibleGridItem",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "FloatGauge",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "FloatProgressView",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "FloatSlider",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "FloatState",
+      "kind": "type",
+      "file": "state.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "FocusNamespace",
+      "kind": "type",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "Font",
+      "kind": "type",
+      "file": "font.go",
+      "state": "MAPPED",
+      "framework_declared_module": "SwiftUICore",
+      "framework_mangling_module": "SwiftUI",
+      "framework_decl_kind": "struct",
+      "evidence": "top-level struct Font in SwiftUICore interface parse"
+    },
+    {
+      "name": "FontBody",
+      "kind": "var",
+      "file": "font.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "FontCallout",
+      "kind": "var",
+      "file": "font.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "FontCaption",
+      "kind": "var",
+      "file": "font.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "FontCaption2",
+      "kind": "var",
+      "file": "font.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "FontFootnote",
+      "kind": "var",
+      "file": "font.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "FontHeadline",
+      "kind": "var",
+      "file": "font.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "FontLargeTitle",
+      "kind": "var",
+      "file": "font.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "FontNamed",
+      "kind": "func",
+      "file": "font.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "FontSubheadline",
+      "kind": "var",
+      "file": "font.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "FontSystem",
+      "kind": "func",
+      "file": "font.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "FontSystemDesign",
+      "kind": "func",
+      "file": "font.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "FontTitle",
+      "kind": "var",
+      "file": "font.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "FontTitle2",
+      "kind": "var",
+      "file": "font.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "FontTitle3",
+      "kind": "var",
+      "file": "font.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "Form",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "FrameInfinity",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "FrameUnset",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "Gauge",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "GeometryReader",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "GesturePhase",
+      "kind": "type",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "GesturePhaseChanged",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "GesturePhaseEnded",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "Glass",
+      "kind": "type",
+      "file": "glass.go",
+      "state": "MAPPED",
+      "framework_declared_module": "SwiftUICore",
+      "framework_mangling_module": "SwiftUICore",
+      "framework_decl_kind": "struct",
+      "evidence": "top-level struct Glass in SwiftUICore interface parse"
+    },
+    {
+      "name": "GlassButtonStyleKind",
+      "kind": "type",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "GlassButtonStyleProminent",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "GlassButtonStyleRegular",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "GlassClear",
+      "kind": "func",
+      "file": "glass.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "GlassEffectContainer",
+      "kind": "func",
+      "file": "glass.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "GlassEffectContainerSpaced",
+      "kind": "func",
+      "file": "glass.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "GlassEffectTransitionIdentity",
+      "kind": "const",
+      "file": "glass.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "GlassEffectTransitionKind",
+      "kind": "type",
+      "file": "glass.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "GlassEffectTransitionMatchedGeometry",
+      "kind": "const",
+      "file": "glass.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "GlassEffectTransitionMaterialize",
+      "kind": "const",
+      "file": "glass.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "GlassIdentity",
+      "kind": "func",
+      "file": "glass.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "GlassRegular",
+      "kind": "func",
+      "file": "glass.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "GlassShape",
+      "kind": "type",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "GlassShapeCapsule",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "GlassShapeCircle",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "GlassShapeDefault",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "GlassShapeRoundedRectangle",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "GlassStyle",
+      "kind": "type",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "GlassStyleProminent",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "GlassStyleRegular",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "GlassStyleThick",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "GlassStyleThin",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "GlassStyleUltraThin",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "GlassVariant",
+      "kind": "type",
+      "file": "glass.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "GlassVariantClear",
+      "kind": "const",
+      "file": "glass.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "GlassVariantIdentity",
+      "kind": "const",
+      "file": "glass.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "GlassVariantRegular",
+      "kind": "const",
+      "file": "glass.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "GridItem",
+      "kind": "type",
+      "file": "views.go",
+      "state": "MAPPED",
+      "framework_declared_module": "SwiftUI",
+      "framework_mangling_module": "SwiftUI",
+      "framework_decl_kind": "struct",
+      "evidence": "top-level struct GridItem in SwiftUI interface parse"
+    },
+    {
+      "name": "GridItemAdaptive",
+      "kind": "const",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "GridItemFixed",
+      "kind": "const",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "GridItemFlexible",
+      "kind": "const",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "GridItemKind",
+      "kind": "type",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "GroupBox",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "HStack",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "HStackAligned",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "HStackAlignedSpaced",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "HStackSpaced",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "HorizontalAlignment",
+      "kind": "type",
+      "file": "view.go",
+      "state": "MAPPED",
+      "framework_declared_module": "SwiftUICore",
+      "framework_mangling_module": "SwiftUI",
+      "framework_decl_kind": "struct",
+      "evidence": "top-level struct HorizontalAlignment in SwiftUICore interface parse"
+    },
+    {
+      "name": "HorizontalAlignmentCenter",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "HorizontalAlignmentLeading",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "HorizontalAlignmentTrailing",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "HoverEffectAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "HoverEffectHighlight",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "HoverEffectKind",
+      "kind": "type",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "Image",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ImageFromFile",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ImageNamed",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ImageScale",
+      "kind": "type",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ImageScaleLarge",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ImageScaleMedium",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ImageScaleSmall",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "IntState",
+      "kind": "type",
+      "file": "state.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "Label",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "LabelStyleAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "LabelStyleIconOnly",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "LabelStyleKind",
+      "kind": "type",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "LabelStyleTitleAndIcon",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "LabelStyleTitleOnly",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "LazyHGrid",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "LazyHStack",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "LazyVGrid",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "LazyVStack",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "LinearGradient",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "LinearGradientHorizontal",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "LinearGradientVertical",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "Link",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "List",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ListStyleAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ListStyleInset",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ListStyleKind",
+      "kind": "type",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ListStylePlain",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ListStyleSidebar",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "Main",
+      "kind": "func",
+      "file": "app.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "Menu",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "MenuBarConfig",
+      "kind": "type",
+      "file": "app.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "MenuBarLabelStyle",
+      "kind": "type",
+      "file": "app.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "MenuButtonStyleBorderlessButton",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "MenuButtonStyleBorderlessPullDown",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "MenuButtonStyleDefault",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "MenuButtonStyleKind",
+      "kind": "type",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "MenuButtonStylePullDown",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "MenuButtonStyleTexturedPullDown",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "MenuOrderAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "MenuOrderFixed",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "MenuOrderKind",
+      "kind": "type",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "MenuView",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "MeshGradient4",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "MissingSymbols",
+      "kind": "func",
+      "file": "lib.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "Namespace",
+      "kind": "type",
+      "file": "glass.go",
+      "state": "MAPPED",
+      "framework_declared_module": "SwiftUICore",
+      "framework_mangling_module": "SwiftUI",
+      "framework_decl_kind": "struct",
+      "evidence": "top-level struct Namespace in SwiftUICore interface parse"
+    },
+    {
+      "name": "NativeTable",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NativeTableColumn",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NativeTableColumnSpec",
+      "kind": "type",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NavigationLink",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NavigationSplitView",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NavigationSplitViewStyleAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NavigationSplitViewStyleBalanced",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NavigationSplitViewStyleKind",
+      "kind": "type",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NavigationSplitViewStyleProminentDetail",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NavigationSplitViewTriple",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NavigationSplitViewTripleVisibility",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NavigationSplitViewVisibility",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NavigationSplitViewVisibilityAll",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NavigationSplitViewVisibilityAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NavigationSplitViewVisibilityDetailOnly",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NavigationSplitViewVisibilityDoubleColumn",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NavigationSplitViewVisibilityKind",
+      "kind": "type",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NavigationStack",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NavigationViewStyleAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NavigationViewStyleColumn",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NavigationViewStyleDoubleColumn",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NavigationViewStyleKind",
+      "kind": "type",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NavigationViewStyleStack",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NewBoolState",
+      "kind": "func",
+      "file": "state.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NewCanvasOps",
+      "kind": "func",
+      "file": "canvas.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NewCanvasState",
+      "kind": "func",
+      "file": "canvas.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NewColorState",
+      "kind": "func",
+      "file": "state.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NewDateState",
+      "kind": "func",
+      "file": "state.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NewFloatState",
+      "kind": "func",
+      "file": "state.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NewFocusNamespace",
+      "kind": "func",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NewIntState",
+      "kind": "func",
+      "file": "state.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NewNamespace",
+      "kind": "func",
+      "file": "glass.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NewPath",
+      "kind": "func",
+      "file": "canvas.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NewStringState",
+      "kind": "func",
+      "file": "state.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NewTextSelectionState",
+      "kind": "func",
+      "file": "state.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NewWebPage",
+      "kind": "func",
+      "file": "webview.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "NewWebPageURL",
+      "kind": "func",
+      "file": "webview.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "OpenPanel",
+      "kind": "func",
+      "file": "openpanel.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "OpenPanelOptions",
+      "kind": "type",
+      "file": "openpanel.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "OpenWindow",
+      "kind": "func",
+      "file": "app.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "OutlineGroup",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "OutlineNode",
+      "kind": "type",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "PasteButton",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "Path",
+      "kind": "type",
+      "file": "canvas.go",
+      "state": "MAPPED",
+      "framework_declared_module": "SwiftUICore",
+      "framework_mangling_module": "SwiftUI",
+      "framework_decl_kind": "struct",
+      "evidence": "top-level struct Path in SwiftUICore interface parse"
+    },
+    {
+      "name": "PhaseAnimator",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "PhaseAnimatorTrigger",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "PickerMenu",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "PickerSegmented",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "PickerStyleAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "PickerStyleInline",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "PickerStyleKind",
+      "kind": "type",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "PickerStyleMenu",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "PickerStyleNavigationLink",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "PickerStylePalette",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "PickerStyleSegmented",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "PickerStyleWheel",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "PlaySystemSound",
+      "kind": "func",
+      "file": "app.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "PointerStyleAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "PointerStyleCrosshair",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "PointerStyleKind",
+      "kind": "type",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "PointerStyleLink",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "PolicyAccessory",
+      "kind": "const",
+      "file": "app.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "PolicyDefault",
+      "kind": "const",
+      "file": "app.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "PolicyProhibited",
+      "kind": "const",
+      "file": "app.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "PolicyRegular",
+      "kind": "const",
+      "file": "app.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "PresentationDragIndicatorAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "PresentationDragIndicatorHidden",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "PresentationDragIndicatorKind",
+      "kind": "type",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "PresentationDragIndicatorVisible",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ProgressLinear",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ProgressSpinning",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "RGB",
+      "kind": "func",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "RGBA",
+      "kind": "func",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "RadialGradient",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "Rectangle",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "RenderPNG",
+      "kind": "func",
+      "file": "render.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "RoundedRectangle",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "Run",
+      "kind": "func",
+      "file": "app.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "RunMenuBar",
+      "kind": "func",
+      "file": "app.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "RunWithMenuBar",
+      "kind": "func",
+      "file": "app.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "SavePanel",
+      "kind": "func",
+      "file": "openpanel.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "SavePanelOptions",
+      "kind": "type",
+      "file": "openpanel.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ScrollAnchor",
+      "kind": "type",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ScrollAnchorBottom",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ScrollAnchorCenter",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ScrollAnchorLeading",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ScrollAnchorTop",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ScrollAnchorTrailing",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ScrollBounce",
+      "kind": "type",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ScrollBounceAlways",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ScrollBounceAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ScrollBounceBasedOnSize",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ScrollGeometry",
+      "kind": "type",
+      "file": "view.go",
+      "state": "MAPPED",
+      "framework_declared_module": "SwiftUICore",
+      "framework_mangling_module": "SwiftUICore",
+      "framework_decl_kind": "struct",
+      "evidence": "top-level struct ScrollGeometry in SwiftUICore interface parse"
+    },
+    {
+      "name": "ScrollTargetBehaviorKind",
+      "kind": "type",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ScrollTargetBehaviorPaging",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ScrollTargetBehaviorViewAligned",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ScrollView",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ScrollViewReader",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "Section",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "SectionExpanded",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "SectionExpandedView",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "SecureField",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "SecureFieldCallbacks",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "SecureFieldCallbacksSelection",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "SecureFieldSelection",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "SelectableList",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "SettingsConfig",
+      "kind": "type",
+      "file": "app.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ShapeView",
+      "kind": "type",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ShareLink",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ShareLinkItemRaw",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ShortcutModifier",
+      "kind": "type",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ShortcutModifierCommand",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ShortcutModifierControl",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ShortcutModifierOption",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ShortcutModifierShift",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "Slider",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "SliderTickContentForEach",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "Spacer",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "Stepper",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "StringState",
+      "kind": "type",
+      "file": "state.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "SubmitLabelContinue",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "SubmitLabelDone",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "SubmitLabelGo",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "SubmitLabelJoin",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "SubmitLabelKind",
+      "kind": "type",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "SubmitLabelNext",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "SubmitLabelReturn",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "SubmitLabelRoute",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "SubmitLabelSearch",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "SubmitLabelSend",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "SymbolRenderingMode",
+      "kind": "type",
+      "file": "view.go",
+      "state": "MAPPED",
+      "framework_declared_module": "SwiftUICore",
+      "framework_mangling_module": "SwiftUI",
+      "framework_decl_kind": "struct",
+      "evidence": "top-level struct SymbolRenderingMode in SwiftUICore interface parse"
+    },
+    {
+      "name": "SymbolRenderingModeHierarchical",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "SymbolRenderingModeMonochrome",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "SymbolRenderingModeMulticolor",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "SymbolRenderingModePalette",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TabView",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "Table",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TableColumn",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TableColumnSpec",
+      "kind": "type",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "Text",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TextAlignment",
+      "kind": "type",
+      "file": "view.go",
+      "state": "MAPPED",
+      "framework_declared_module": "SwiftUICore",
+      "framework_mangling_module": "SwiftUI",
+      "framework_decl_kind": "enum",
+      "evidence": "top-level enum TextAlignment in SwiftUICore interface parse"
+    },
+    {
+      "name": "TextAlignmentCenter",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TextAlignmentLeading",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TextAlignmentTrailing",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TextAnchor",
+      "kind": "type",
+      "file": "canvas.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TextAnchorBottom",
+      "kind": "const",
+      "file": "canvas.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TextAnchorBottomLeading",
+      "kind": "const",
+      "file": "canvas.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TextAnchorBottomTrailing",
+      "kind": "const",
+      "file": "canvas.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TextAnchorCenter",
+      "kind": "const",
+      "file": "canvas.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TextAnchorLeading",
+      "kind": "const",
+      "file": "canvas.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TextAnchorTop",
+      "kind": "const",
+      "file": "canvas.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TextAnchorTopLeading",
+      "kind": "const",
+      "file": "canvas.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TextAnchorTopTrailing",
+      "kind": "const",
+      "file": "canvas.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TextAnchorTrailing",
+      "kind": "const",
+      "file": "canvas.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TextEditor",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TextEditorOnChange",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TextEditorOnChangeSelection",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TextEditorSelection",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TextField",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TextFieldCallbacks",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TextFieldCallbacksSelection",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TextFieldSelection",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TextFieldStyleAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TextFieldStyleKind",
+      "kind": "type",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TextFieldStylePlain",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TextFieldStyleRoundedBorder",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TextFrom",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TextFromString",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TextSelectionState",
+      "kind": "type",
+      "file": "state.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TextTimerInterval",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TextView",
+      "kind": "type",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "Toggle",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ToggleStyleAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ToggleStyleButton",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ToggleStyleCheckbox",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ToggleStyleKind",
+      "kind": "type",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ToggleStyleSwitch",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ToolbarItemPlacement",
+      "kind": "type",
+      "file": "view.go",
+      "state": "MAPPED",
+      "framework_declared_module": "SwiftUI",
+      "framework_mangling_module": "SwiftUI",
+      "framework_decl_kind": "struct",
+      "evidence": "top-level struct ToolbarItemPlacement in SwiftUI interface parse"
+    },
+    {
+      "name": "ToolbarItemPlacementAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ToolbarItemPlacementCancellationAction",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ToolbarItemPlacementConfirmationAction",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ToolbarItemPlacementDestructiveAction",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ToolbarItemPlacementNavigation",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ToolbarItemPlacementPrimaryAction",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ToolbarItemPlacementPrincipal",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ToolbarItemPlacementSecondaryAction",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ToolbarItemPlacementStatus",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ToolbarRole",
+      "kind": "type",
+      "file": "view.go",
+      "state": "MAPPED",
+      "framework_declared_module": "SwiftUI",
+      "framework_mangling_module": "SwiftUI",
+      "framework_decl_kind": "struct",
+      "evidence": "top-level struct ToolbarRole in SwiftUI interface parse"
+    },
+    {
+      "name": "ToolbarRoleAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ToolbarRoleEditor",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ToolbarRoleNavigationStack",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "Transition",
+      "kind": "type",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TransitionMove",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TransitionOpacity",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TransitionPush",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TransitionScale",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TransitionSlide",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TruncationMode",
+      "kind": "type",
+      "file": "view.go",
+      "state": "MAPPED",
+      "framework_declared_module": "SwiftUICore",
+      "framework_mangling_module": "SwiftUI",
+      "framework_decl_kind": "enum",
+      "evidence": "top-level enum TruncationMode in SwiftUICore interface parse"
+    },
+    {
+      "name": "TruncationModeHead",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TruncationModeMiddle",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "TruncationModeTail",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "UnitPoint",
+      "kind": "type",
+      "file": "views.go",
+      "state": "MAPPED",
+      "framework_declared_module": "SwiftUICore",
+      "framework_mangling_module": "SwiftUI",
+      "framework_decl_kind": "struct",
+      "evidence": "top-level struct UnitPoint in SwiftUICore interface parse"
+    },
+    {
+      "name": "UnitPointBottom",
+      "kind": "var",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "UnitPointBottomLeading",
+      "kind": "var",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "UnitPointBottomTrailing",
+      "kind": "var",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "UnitPointCenter",
+      "kind": "var",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "UnitPointLeading",
+      "kind": "var",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "UnitPointTop",
+      "kind": "var",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "UnitPointTopLeading",
+      "kind": "var",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "UnitPointTopTrailing",
+      "kind": "var",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "UnitPointTrailing",
+      "kind": "var",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "UpdateMenuBarLabel",
+      "kind": "func",
+      "file": "app.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "UpdateMenuBarLabelStyled",
+      "kind": "func",
+      "file": "app.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "UpdateMenuBarStatus",
+      "kind": "func",
+      "file": "app.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "VStack",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "VStackAligned",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "VStackAlignedSpaced",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "VStackSpaced",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "VerticalAlignment",
+      "kind": "type",
+      "file": "view.go",
+      "state": "MAPPED",
+      "framework_declared_module": "SwiftUICore",
+      "framework_mangling_module": "SwiftUI",
+      "framework_decl_kind": "struct",
+      "evidence": "top-level struct VerticalAlignment in SwiftUICore interface parse"
+    },
+    {
+      "name": "VerticalAlignmentBottom",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "VerticalAlignmentCenter",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "VerticalAlignmentFirstTextBaseline",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "VerticalAlignmentLastTextBaseline",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "VerticalAlignmentTop",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "View",
+      "kind": "type",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ViewFromPointer",
+      "kind": "func",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "Viewable",
+      "kind": "type",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "WebPage",
+      "kind": "type",
+      "file": "webview.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "WebViewBehavior",
+      "kind": "type",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "WebViewBehaviorAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "WebViewBehaviorDisabled",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "WebViewBehaviorEnabled",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "WebViewContentBackgroundAutomatic",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "WebViewContentBackgroundHidden",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "WebViewContentBackgroundVisibility",
+      "kind": "type",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "WebViewContentBackgroundVisible",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "Weight",
+      "kind": "type",
+      "file": "view.go",
+      "state": "MAPPED",
+      "framework_declared_module": "SwiftUI",
+      "framework_mangling_module": "SwiftUI",
+      "framework_decl_kind": "struct",
+      "evidence": "top-level struct Weight in SwiftUI interface parse"
+    },
+    {
+      "name": "WeightBlack",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "WeightBold",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "WeightHeavy",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "WeightLight",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "WeightMedium",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "WeightRegular",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "WeightSemibold",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "WeightThin",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "WeightUltraLight",
+      "kind": "const",
+      "file": "view.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "WindowConfig",
+      "kind": "type",
+      "file": "app.go",
+      "state": "UNMAPPED"
+    },
+    {
+      "name": "ZStack",
+      "kind": "func",
+      "file": "views.go",
+      "state": "UNMAPPED"
+    }
+  ]
+}
