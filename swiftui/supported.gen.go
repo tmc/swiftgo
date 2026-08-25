@@ -20,6 +20,7 @@ var Supported = []Operation{
 	{"Divider", "App.Divider()", "S1 generated Divider.init() plan and bridge-identical framed snapshot", "TestDividerOracle", "TestDividerMutation"},
 	{"EmptyView", "App.EmptyView()", "S1 generated EmptyView.init() plan and bridge-identical framed snapshot", "TestEmptyViewOracle", "TestEmptyViewMutation"},
 	{"ForEach", "App.ForEach(int64, func(int64) *View)", "T36 keyed [Int] construction and Host.Replace full-child growth", "TestForEachFullCompositionOracle", "TestForEachFullCompositionMutation"},
+	{"ForEach.KeyedIDs", "App.ForEachIDs([]int64, func(int64) *View)", "E4 semantic differential: id-derived labels vs bridge VStack; wrong arm derives labels from loop index (content-class argument corruption); duplicate-id refusal is Go-side key equality closing the s2 keyed-duplicate gap", "TestForEachKeyedIDsOracle", "TestForEachKeyedIDsMutation"},
 	{"HStack", "App.HStack(...*View)", "T38 shared stack fold with measured HStack initializer; axis differential against VStack", "TestHStackOracle", "TestHStackMutation"},
 	{"HStackAligned", "App.HStackAligned(VerticalAlignment, ...*View)", "fresh caller IR, exported top getter and HStack initializer, and Swift rendering differential", "TestStackAlignmentOracle", "TestStackAlignmentMutation"},
 	{"HStackAlignedSpaced", "App.HStackAlignedSpaced(VerticalAlignment, float64, ...*View)", "Optional<Double> witness construction, shared alignment S1 plans, and Swift rendering differential", "TestStackSpacingOracle", "TestStackSpacingMutation"},
