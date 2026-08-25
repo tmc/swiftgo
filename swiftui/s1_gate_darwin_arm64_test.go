@@ -205,7 +205,7 @@ var s1IdentityExemptions = map[string]string{
 func TestGeneratedS1CallPlans(t *testing.T) {
 	tmp := t.TempDir()
 	out := filepath.Join(tmp, "s1_callplans.gen.go")
-	cmd := exec.Command("go", "run", "../internal/swiftuiprobe/s1gen", "-manifest", "../internal/swiftuiprobe/testdata/s1/callplans.json", "-out", out)
+	cmd := exec.Command("go", "run", "../internal/swiftuiprobe/s1gen", "-manifest", "../internal/swiftuiprobe/testdata/s1/callplans.json", "-out", out, "-wrappers-out", filepath.Join(tmp, "wrappers.gen.go"))
 	if b, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("generate S1 call plans: %v: %s", err, b)
 	}
@@ -219,6 +219,20 @@ func TestGeneratedS1CallPlans(t *testing.T) {
 	}
 	if !bytes.Equal(got, want) {
 		t.Fatal("s1_callplans.gen.go is stale; run go generate ./swiftui")
+	}
+	// Drift gate for the generated composition wrappers: the committed file
+	// must equal fresh generator output byte-for-byte. The generated file is
+	// arm64-gated, so this compare lives in this arm64-only gate file.
+	wantW, err := os.ReadFile("wrappers.gen.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	gotW, err := os.ReadFile(filepath.Join(tmp, "wrappers.gen.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(gotW, wantW) {
+		t.Fatal("wrappers.gen.go is stale; run go generate ./swiftui")
 	}
 	if len(s1CallPlans) != len(s1AcceptedIdentities) {
 		t.Fatalf("S1 call plans = %d, identities = %d", len(s1CallPlans), len(s1AcceptedIdentities))

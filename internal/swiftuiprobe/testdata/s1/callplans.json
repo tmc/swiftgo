@@ -608,7 +608,8 @@
       "indirect_result": true,
       "args": [{"kind": "int", "reg": 0}, {"kind": "int", "reg": 1}],
       "hidden": [{"name": "content-metadata", "reg": 2}, {"name": "content-witness", "reg": 3}],
-      "result": {"kind": "none"}
+      "result": {"kind": "none"},
+      "wrapper": {"kind": "stack", "name": "Group", "descriptor": "$s7SwiftUI5GroupVMn", "descriptor_name": "groupDescriptor", "align": "none", "spacing": false}
     }
   ]
 }
