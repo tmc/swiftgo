@@ -34,6 +34,7 @@ func TestDirectResolutionLedger(t *testing.T) {
 			TotalRTSites int      `json:"total_rt_sites"`
 			Identities   []string `json:"identities"`
 			Operation    string   `json:"operation"`
+			Class        string   `json:"class"`
 		} `json:"files"`
 	}
 	if err := json.Unmarshal(raw, &man); err != nil {
@@ -54,9 +55,7 @@ func TestDirectResolutionLedger(t *testing.T) {
 		if err != nil {
 			t.Fatalf("read %s: %v", file, err)
 		}
-		got := strings.Count(string(src), "a.rt.Symbol(") +
-			strings.Count(string(src), "a.rt.TypeByMangledName(") +
-			strings.Count(string(src), "a.rt.ProtocolBySymbol(")
+		got := countRTSites(string(src)) // receiver-agnostic since v2
 		if got != spec.TotalRTSites {
 			t.Errorf("%s: resolution-site count = %d, manifest pins %d — a direct-resolution identity was added or dropped without updating the second ledger", file, got, spec.TotalRTSites)
 		}
@@ -65,9 +64,10 @@ func TestDirectResolutionLedger(t *testing.T) {
 				t.Errorf("%s: pinned identity %q not found in source — direct-resolution identity DROPPED", file, id)
 			}
 		}
-		// Cross-ledger join on the primary operation name (first token).
+		// Cross-ledger join applies only to DIRECT-class entries; the
+		// planner-support/execution classes are joined via callplans.json.
 		name := strings.Fields(spec.Operation)[0]
-		if name != "" && name != "TEST-SUPPORT" && !strings.Contains(string(opRaw), "\""+name+"\"") {
+		if spec.Class == "DIRECT" && !strings.Contains(string(opRaw), "\""+name+"\"") {
 			t.Errorf("%s: operation %q missing from operations.json — ledgers drifted apart", file, name)
 		}
 	}
@@ -76,4 +76,15 @@ func TestDirectResolutionLedger(t *testing.T) {
 	if !strings.Contains(string(plRaw), "\"calls\"") || !strings.Contains(string(plRaw), "\"lookups\"") {
 		t.Fatalf("callplans.json missing planner pins — planner ledger drifted")
 	}
+}
+
+// countRTSites is receiver-agnostic: matches \.rt\.<method>( for ANY receiver
+// expression (a, b.app, v.app, h.app, ...). v1 matched the literal "a.rt" and
+// was blind to 12 app.rt sites — caught by session-analyzer 8A8CFC97.
+func countRTSites(src string) int {
+	n := 0
+	for _, m := range []string{"Symbol", "TypeByMangledName", "ProtocolBySymbol"} {
+		n += strings.Count(src, ".rt."+m+"(")
+	}
+	return n
 }

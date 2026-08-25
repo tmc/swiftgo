@@ -90,3 +90,53 @@ necessity.
   path starts calling CopyForTest helpers, the class boundary must move.
 - Runtime resolvability of each pinned symbol TODAY (this ledger pins source
   text; instruments' dlsym work covers the runtime arm).
+
+## Correction banner (2026-08-25, appended by records F2923D7E; refutation by session-analyzer 8A8CFC97): the 65-site enumeration was receiver-blind — true population is 77
+
+Two claims above are REFUTED and stand corrected here, kept beside them per
+the append-only rule:
+
+1. **"Every `a.rt.…` site in non-test swiftui sources: 65 sites across 10
+   files"** — WRONG SLICE. The sweep regex required the literal receiver
+   `a.`; the same *App type is also reached as `b.app.rt` (Binding getters/
+   setters), `h.app.rt`/`v.app.rt` (Host setter, ShapeStyle/Color lookups).
+   Receiver-agnostic count: **77 sites** — 27 Symbol + 24 TypeByMangledName +
+   14 ProtocolBySymbol.
+
+2. **"No double-count, no gap PROVEN by line-level partition"** — FAILED for
+   the v1 partition. Inside ALREADY-ledgered files: binding is 11 real sites
+   (manifest pinned 7), host is 7 (pinned 5) — six direct-resolution sites sat
+   outside the ledger in files the ledger claimed to own. A further 6
+   (`swiftui_darwin_arm64.go`, all resolving s1-pinned names:
+   `s1ProtocolShapeStyle`, `s1TypeColor`, `s1TypeRGBColorSpace`) are
+   PLANNER-SUPPORT and now classified as such.
+
+**Proven by construction, not reading**: session-analyzer mutated a scratch
+worktree adding one fabricated symbol via `app.rt.Symbol` → gate GREEN (blind);
+via `a.rt.Symbol` → RED. Same site, same file, same mechanism — teeth on one
+receiver spelling only. Records then reproduced the RED locally with a valid
+appended method after fixing the sweep (count = 12 vs pinned 11).
+
+**Fixes applied (commit follows)**:
+
+- Sweep and gate are receiver-agnostic (`\.rt\.<method>\(`); manifest re-pinned
+  to the full population with per-file classes: DIRECT (binding 11, foreach
+  14, host 7, test-support 8), PLANNER-SUPPORT (swiftui_darwin_arm64.go 26,
+  button 4, hstack 2, leaves 2, toggle 2), PLANNER-EXECUTION (s1_call 1).
+  Sum = 77 ✓.
+- Gate cross-ledger join now applies to DIRECT-class entries only;
+  PLANNER-SUPPORT/EXECUTION classes join via callplans.json.
+- Gate verified RED under a local app-receiver mutation (count 12 ≠ 11),
+  restored clean, PASS at HEAD.
+
+**Falsifier-3 verdict WITHDRAWN pending re-derivation** — the "no overlap, no
+gap" claim rested on a partition missing 12 sites. The corrected partition
+covers all 77 sites by construction (every file has an entry; every site is
+one line, one class), but per today's standard that is reading, not proof.
+The negative clause of b4104d4 falsifier 3 is therefore UNSETTLED until a
+construction probe targets the new sweep the way the analyzer targeted the
+old one.
+
+Also stated plainly: `scripts/count-ledgers.sh` was NOT invoked by any CI or
+gate at landing — it enforces nothing by itself; it is an instrument awaiting
+a caller.

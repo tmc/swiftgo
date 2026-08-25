@@ -1,26 +1,23 @@
 {
-  "ledger_version": 1,
-  "derived_at_commit": "cfbf524",
+  "ledger_version": 2,
+  "derived_at_commit": "a722440",
+  "sweep": "receiver-agnostic: \\.rt\\.(Symbol|TypeByMangledName|ProtocolBySymbol)\\( — any receiver expression. v1 swept 'a\\.rt' only and missed 12 app.rt sites (binding +4, host +2, swiftui_darwin_arm64 +6).",
   "rule": "Every Swift call the tree makes is accounted by exactly one of the two ledgers. This file pins the DIRECT-RESOLUTION ledger: identities resolved via rt.Symbol/TypeByMangledName/ProtocolBySymbol and invoked WITHOUT executeS1. The planner ledger (callplans.json: 57/25 at cfbf524) pins the rest.",
   "files": {
     "swiftui/binding_darwin_arm64.go": {
-      "total_rt_sites": 7,
+      "total_rt_sites": 11,
+      "class": "DIRECT",
       "operation": "Binding (joins also cover BoolBinding)",
       "identities": [
         "$s7SwiftUI7BindingV3get3setACyxGxyc_yxctcfC",
         "$s7SwiftUI7BindingV12wrappedValuexvg",
         "$s7SwiftUI7BindingV12wrappedValuexvs"
       ],
-      "mechanics": [
-        "$sSiN",
-        "$sSbN",
-        "$s7SwiftUI7BindingVMn",
-        "swift_getGenericMetadata",
-        "swift_allocObject"
-      ]
+      "mechanics": ["$sSiN", "$sSbN", "$s7SwiftUI7BindingVMn", "swift_getGenericMetadata", "swift_allocObject"]
     },
     "swiftui/foreach_darwin_arm64.go": {
       "total_rt_sites": 14,
+      "class": "DIRECT",
       "operation": "ForEach.KeyedIDs (joins also cover ForEach)",
       "identities": [
         "$s7SwiftUI4ViewMp",
@@ -34,17 +31,11 @@
         "init (forEachMangled var, :356)": "ForEach non-keyed generic instantiation",
         "init (forEachKeyedInit var, :468)": "$s7SwiftUI7ForEachVA2A4ViewRzlE_2id7contentACyxq_q0_Gx_s7KeyPathCy7ElementQzq_Gq0_AKctcfC"
       },
-      "mechanics": [
-        "swift_retain",
-        "swift_release",
-        "swift_deallocObject",
-        "swift_allocObject",
-        "swift_getKeyPath",
-        "s7KeyPathCySiSiG"
-      ]
+      "mechanics": ["swift_retain", "swift_release", "swift_deallocObject", "swift_allocObject", "swift_getKeyPath", "s7KeyPathCySiSiG"]
     },
     "swiftui/host_darwin_arm64.go": {
-      "total_rt_sites": 5,
+      "total_rt_sites": 7,
+      "class": "DIRECT",
       "operation": "Host",
       "identities": [
         "7SwiftUI13NSHostingViewCyAA03AnyD0VG",
@@ -52,22 +43,60 @@
         "$s7SwiftUI13NSHostingViewC04rootD0ACyxGx_tcfC",
         "$s7SwiftUI13NSHostingViewC04rootD0xvsTj"
       ],
-      "mechanics": [
-        "$s7SwiftUI13NSHostingViewCMn",
-        "swift_getGenericMetadata"
-      ]
+      "mechanics": ["$s7SwiftUI13NSHostingViewCMn", "swift_getGenericMetadata"]
     },
     "swiftui/vstack_copy_darwin_arm64.go": {
       "total_rt_sites": 8,
+      "class": "TEST-SUPPORT (direct)",
       "operation": "TEST-SUPPORT (vstackCopyForTest family; consumed by probes/tests only)",
       "identities": [
         "$s7SwiftUI19HorizontalAlignmentV6centerACvgZ"
       ],
-      "mechanics": [
-        "$s7SwiftUI4ViewMp",
-        "7SwiftUI7AnyViewV"
-      ]
+      "mechanics": ["$s7SwiftUI4ViewMp", "7SwiftUI7AnyViewV"]
+    },
+    "swiftui/swiftui_darwin_arm64.go": {
+      "total_rt_sites": 26,
+      "class": "PLANNER-SUPPORT",
+      "operation": "(supports all S1 modifier/leaf operations)",
+      "note": "all 26 sites resolve s1-pinned names (s1Type*/s1Protocol* from callplans.gen.go) or mechanics; execution goes through executeS1",
+      "identities": [],
+      "mechanics": []
+    },
+    "swiftui/button_darwin_arm64.go": {
+      "total_rt_sites": 4,
+      "class": "PLANNER-SUPPORT",
+      "operation": "(Button)",
+      "identities": [],
+      "mechanics": ["swift_deallocObject", "swift_allocObject"]
+    },
+    "swiftui/hstack_darwin_arm64.go": {
+      "total_rt_sites": 2,
+      "class": "PLANNER-SUPPORT",
+      "operation": "(HStack/Spacer)",
+      "identities": [],
+      "mechanics": []
+    },
+    "swiftui/leaves_darwin_arm64.go": {
+      "total_rt_sites": 2,
+      "class": "PLANNER-SUPPORT",
+      "operation": "(leaf types)",
+      "identities": [],
+      "mechanics": []
+    },
+    "swiftui/toggle_darwin_arm64.go": {
+      "total_rt_sites": 2,
+      "class": "PLANNER-SUPPORT",
+      "operation": "(Toggle)",
+      "identities": [],
+      "mechanics": []
+    },
+    "swiftui/s1_call_darwin_arm64.go": {
+      "total_rt_sites": 1,
+      "class": "PLANNER-EXECUTION",
+      "operation": "(executeS1 itself — the planner arm's single execution site)",
+      "identities": [],
+      "mechanics": []
     }
   },
-  "mixed_files_note": "button/hstack/leaves/toggle/swiftui_darwin_arm64/s1_call contain rt.* sites too, but every one of them either (a) resolves a type/conformance whose mangled name comes FROM a pinned callplans spec (plan-support arm of the planner ledger) or (b) is mechanics. They are counted under the planner ledger's identities and asserted there by TestGeneratedS1CallPlans."
+  "mixed_files_note": "PLANNER-SUPPORT-class sites resolve types/conformances whose mangled names come FROM pinned callplans specs (plan-support arm) or are mechanics; their execution goes through executeS1 and they are accounted under the planner ledger's identities, asserted by TestGeneratedS1CallPlans."
 }
