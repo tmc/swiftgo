@@ -69,3 +69,16 @@ g1. Null PASS on base before mutation proofs.
 g2. Scratch compiling mutations -> RED both directions -> precise restore.
 g3. Landed tree: full ./... + witness counts by grep + merge-base
     --is-ancestor check BEFORE reporting closed.
+
+---
+
+## HOLD BANNER (2026-08-25, path-a): implementation SUSPENDED pending IR-oracle boundary map
+
+Per fleet hold (analyzer relay, user direction): swiftc -emit-ir tooling may
+state ABI facts this preregistration currently plans to measure by hand.
+Measured premises P1/P2 remain valid as of their probe date, but if the IR
+oracle validates against the 130-symbol hand-pinned test set,
+Binding<String>'s declaration shape should be read from compiler output
+before any trampoline work begins. Do NOT implement from this document
+until the hold lifts or the brief changes. Nothing here is discarded — it
+becomes the implementation plan either way.
