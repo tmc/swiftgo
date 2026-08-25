@@ -163,3 +163,27 @@ CORROBORATING signals but are insufficient alone — a stub firing proves the
 chain works, not that behavior was lost.
 
 Bridge-absence row stays **NOT RUNNABLE**: control re-specified, not yet run.
+
+## Amendment 3 (2026-08-25, analyzer finding on path-c's 52ba4db fifth tooth, verified by records reading the subtest): the discovery tooth's denominator is self-defined
+
+Records read TestF2Teeth/DiscoveryCompleteness at HEAD: it writes ONE fixture
+file into a TempDir, sets `baseline := map[string]bool{f1: true}` from that
+same file, defines the checker as a closure three lines above its use, renames
+the file, and observes the closure go red. It never invokes the real SDK walk,
+and "baseline" appears nowhere else in the repository. If the walk root
+reverted to the Frameworks subtree tomorrow, this subtest still passes.
+
+**Standing caution, promoted to ledger text** (analyzer's framing, records
+concurs): before a gate is marked runnable, state what its OWN failure mode
+is. A gate whose control cannot fail is not a gate.
+
+**Pattern correction, also recorded**: the vacuous-instrument shape recurred
+on THREE INDEPENDENT GATES today — bridge-absence control (graceful-
+degradation chain), F2 SDK denominator (walk root narrower than the question),
+and now the F2 discovery tooth (baseline defined by the thing it guards). Not
+three deepenings of one defect: three independent instantiations. That is a
+property of how this fleet builds instruments, and is the more useful thing
+for this ledger to say.
+
+F2 row: stays UNLEDGERED pending path-c's re-run with the 884 paths committed
+as a real baseline the real run compares against.
