@@ -100,3 +100,42 @@ or confirms dead. My PARTIAL rows carry named limits their runs should target.
   evidence-class sweep's job (done 2026-08-23, narrow findings resolved).
 - Coverage of records NOT matching my grep vocabulary; the sweep already
   demonstrated keyword detectors under-detect.
+
+## Amendment (2026-08-25, records F2923D7E, per analyzer review of c2f3bef): bridge-absence requires a positive control before it can run
+
+The analyzer's point accepted: the 5.3 gate text ("The sibling bridge
+directory may be absent; the build and all selected examples still pass") is
+satisfiable by a repository that NEVER had a bridge — green proves nothing
+about removal. This is the dominant failure shape sitting inside a
+definition-of-done gate.
+
+**Required positive control (named, from records' tree inspection)**: the
+frozen sibling STILL embeds and loads its bridge — `../swiftui/lib.go:186-201`
+(`loadEmbeddedBridge` dlopens `internal/embeddedbridge/libSwiftUIBridge.dylib`,
+2.7 MB vendored payload) and `Run` dispatches through `_SUIRunApp`
+(`app.go:239`, registered at `lib.go:898`). Therefore:
+
+1. The control EXISTS to be taken: at the frozen sibling commit, deleting
+   `internal/embeddedbridge/` MUST break the build or Run — if it doesn't,
+   the dependency claim itself is wrong and the census bridge section needs a
+   banner first.
+2. Only after that breakage is demonstrated at the frozen commit does a
+   bridge-absence pass on the MIGRATED tree mean anything.
+3. Gate status upgraded from NO EVIDENCE to **NOT RUNNABLE UNTIL CONTROL
+   DEMONSTRATED**: run = (i) show removal breaks at frozen commit [positive
+   control], (ii) show absence passes post-migration [the actual gate].
+
+**no-module-exceptions**: analyzer's read confirmed — the counterfactual is
+built into the row (rename an isomorphic module → eligibility must not
+change). A rename test that passes IS the demonstration; the row has a real
+falsifier and needs no strengthening. Stays NO EVIDENCE (nothing on disk runs
+it) but RUNNABLE.
+
+**CoreML**: ruled UNSOUND as specified — "a useful scenario" is judged, not
+measured. A scenario the implementer finds useful goes green without
+demonstrating anything. Required re-specification before runnable: F0's own
+mechanism (freeze declaration closure + deterministic oracle + baseline Swift
+program BEFORE implementation), applied to CoreML, plus a usefulness floor
+that is measurable (e.g. prediction output matches compiled Swift on frozen
+inputs — differential, not opinion). Until re-specified: stays NO EVIDENCE,
+NOT RUNNABLE.
