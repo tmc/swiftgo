@@ -1,0 +1,19 @@
+{
+  "status": "skeleton",
+  "product_version": "26.6.2",
+  "build": "25G83",
+  "hardware": "Mac16,6",
+  "sdk": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk",
+  "swift_runtime": "swift-driver version: 1.148.6 Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)\nTarget: arm64-apple-macosx26.0",
+  "go_version": "go1.27.0",
+  "commands": null,
+  "artifact": null,
+  "physical": {
+    "add": "",
+    "reset": "",
+    "add_after_reset": "",
+    "quit": "",
+    "final_teardown": "",
+    "observed_by": ""
+  }
+}

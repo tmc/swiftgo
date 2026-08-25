@@ -48,7 +48,7 @@ func main() {
 
 func run(args []string) error {
 	if len(args) == 0 {
-		return fmt.Errorf("usage: swiftgo <inspect|gen|census|ledger|verify> ...")
+		return fmt.Errorf("usage: swiftgo <inspect|gen|census|ledger|verify|runtime-matrix> ...")
 	}
 	switch args[0] {
 	case "inspect":
@@ -61,6 +61,8 @@ func run(args []string) error {
 		return ledgerCmd(args[1:])
 	case "verify":
 		return verify(args[1:])
+	case "runtime-matrix":
+		return runtimeMatrix(args[1:])
 	default:
 		return fmt.Errorf("unknown command %s", args[0])
 	}
