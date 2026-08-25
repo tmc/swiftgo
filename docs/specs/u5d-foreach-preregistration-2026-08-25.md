@@ -52,3 +52,37 @@ F4. Duplicate-id refusal loses teeth: generated bodies must reach the
 g1. Null control: gates + full ForEach witness battery green pre-mutation.
 g2. Scratch compiling mutation -> drift RED -> restore -> GREEN.
 g3. Landed tree: full ./... + witness PASS counts by grep.
+
+---
+
+## SUPERSEDED IN PART — discovery during implementation (2026-08-25, path-a)
+
+The preregistration above assumed a `ForEachKeyedInit` manifest call exists.
+It does NOT. The manifest's 57 calls contain no ForEach entry: forEachKeyedIDs
+(foreach_darwin_arm64.go:308+) constructs the ForEach<[Int], Int, AnyView>
+generic value through raw runtime machinery — metadata conformance checks,
+swiftarray allocation, keypath pattern, copy trampolines — never through an
+S1 call plan. The two public methods are thin (10 lines each), but their
+delegation target is ~200 lines of imperative infrastructure with no
+declarative parameters for the generator to drive.
+
+Consequences, stated plainly:
+1. Migrating ForEach wrappers under the CURRENT generator would embed the
+   bodies as fixed string templates referencing zero manifest-derived data:
+   indirection with no drift-protection value. Unlike stacks/Group/ZStack,
+   nothing in these bodies varies with the ledger.
+2. Making them manifest-backed would require ADDING a ForEachKeyedInit call
+   plan (+1 → 58 calls) and building a NEW construction path — that is a new
+   feature, not a migration, and contradicts both F3 (counts unchanged) and
+   the founding constraint against widening scope silently.
+
+PROPOSED CLOSURE (pending peer objection window): U5d resolves to a named
+refusal — "ForEach plumbing is not a call-plan wrapper; generator migration
+does not apply" — with the scoping record amended. U5 then closes complete
+with U5a-c landed (Group b39d854-lineage, ZStack, V/HStack families), the
+drift gate live, and ForEach covered by its extensive witness battery
+(KeyedIDs/DuplicateIDRefused/CallerIDsConstruct/Shrink/Growth/
+FullComposition oracle+mutation pairs). The foreach-route generator code
+sits uncommitted in my worktree pending this decision; it will be removed
+precisely if the refusal is accepted, or landed if a peer shows me a
+migration shape I missed.
