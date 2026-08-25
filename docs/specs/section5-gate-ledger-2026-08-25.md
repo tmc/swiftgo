@@ -1,0 +1,102 @@
+# Section-5/6 gate ledger — evidence on disk, re-derived 2026-08-25
+
+Author: records F2923D7E. Commissioned by session-analyzer 8A8CFC97 (user
+direction). Derivation commit: **`2e6171d`** (checked against HEAD before
+committing; HEAD moved during preparation — `f3dd066` → `9a45656`(path-c) →
+`021fdeb`/`b5bb1b4`/`de4d59f`(path-c landed) → `7c3e6cb` → `6361ca4`/
+`45e6862`/`9951a29` — none touch the cited files' gate rows).
+
+Method: every row below was re-derived by grep -n against the cited file at
+HEAD. A session's chat report is NOT evidence here; only on-disk records and
+tests count. Labels: EVIDENCE / PARTIAL(limit named) / NO EVIDENCE.
+
+## 5.1 Generic call system (:112-124)
+
+| Gate | Status | Evidence on disk (re-derived) |
+|---|---|---|
+| typed lowering | PARTIAL | `b0-fixture-ledger-2026-08-14.md:125,131` [PROVED: ledger 246 total, 58 accepted; TestB0LedgerGate + mutation teeth]. Limit: fixture denominator is the B0 catalogue (246), not the roadmap's "every accepted fixture signature" over an unspecified set |
+| carrier differential | PARTIAL | carrier record exists (`swiftui-t37-cgofree-carrier-2026-08-10.md`) + B1/B2/B4 differential suites [PROVED per-family]. Limit: no single record enumerates ALL plan classes in one table; vector/packed-stack coverage lives in b2v-simd-vector-admission-2026-08-15.md |
+| runtime values | PARTIAL | balance work across b3c-array/b3d-hashed/b3e-variadic/b3f-indirect-enum records [PROVED individually]. Limit: no consolidated copy/take/destroy balance matrix over all nine value classes with leak/double-destroy/wrong-tag controls in one place |
+| generics | EVIDENCE | `t1a-generic-signature-2026-08-16.md:29,77,112` + `t1b-generic-execution-2026-08-16.md:31,56` [PROVED: run on shipped tree; swiftcall's own gate executes the rule] |
+| dispatch | PARTIAL | `d1-dispatch-closure-2026-08-17.md:53,59` [PROVED requirement descriptors + associated-type addressing]. Limit: non-final dynamic dispatch retained as named refusal — the row allows this, so the refusal arm is satisfied but the implemented arm covers direct/final/static/witness, not dispatch-thunk broadly |
+| selectors and blocks | EVIDENCE | `d2a-objc-selector-2026-08-18.md`, `d2b1-objc-selector-generator-2026-08-18.md`, `d2b2-objc-block-2026-08-18.md`, `d2-foreign-thread-2026-08-19.md` chain [PROVED per-record] |
+| closures | EVIDENCE | `c1a-outbound-closure-2026-08-15.md:9,40`; `c2a-escaping-closure-2026-08-15.md:71,107` [PROVED both directions] |
+| errors | PARTIAL | `b4-inout-and-throws-2026-08-17.md` covers throwing calls; typed-throws REFUSED by its own verdict (:349) and mutating-self out of scope (:375). Limit: single-release-on-all-paths asserted per-fixture, not consolidated |
+| concurrency | EVIDENCE | `a1-async-completion-2026-08-17.md:17,43` [PROVED]; actor-isolated (A2) row has NO record — see 6-milestone table below |
+| artifact | EVIDENCE | `swiftui/artifact_darwin_arm64_test.go` (TestConsumerArtifact); production-artifact boundary tests exist and run in the untagged suite |
+
+## 5.2 Generator (:128-139)
+
+| Gate | Status | Evidence on disk (re-derived) |
+|---|---|---|
+| complete accounting | EVIDENCE | `b0-fixture-ledger-2026-08-14.md:25,30` [PROVED: conformance.json byte-identical accepted identities]; `g0-census-2026-08-13.md:9,13,68` [PROVED: accepted+refused=total every row] |
+| no module exceptions | NO EVIDENCE | No record demonstrates the isomorphic-rename counterfactual or a module-name branch refusal. Nothing found by grep for isomorphic/module-name branch outside the roadmap itself |
+| explicit selection | EVIDENCE | Roadmap :135 carries READ citations (`swiftgen/swiftgen.go:59-76,126-153`); CryptoKit manifest exists (`internal/cryptokit/swiftgen.json`) and selection-not-removal is enforced by census arithmetic (`cmd/swiftgo/census.go:65` RefusalReason histogram) |
+| generation compatibility | EVIDENCE | `compatibility.md:22-64,95-124` + `g1g2-determinism-and-version-2026-08-19.md:15,24,42` [PROVED determinism/version gates] |
+| runtime compatibility | **UNMET — self-declared** | The roadmap row ITSELF carries the verdict at :136-137: `RequireMacOS` called by cryptokit.Open (`internal/cryptokit/cryptokit.go:102-116`) but NOT coreaidelegates.Open (`internal/coreaidelegates/coreaidelegates.go:53-64`). [PROVED partial; LIMIT stated in-source]. This row must stay red until coreaidelegates gains the call |
+| runtime matrix | NO EVIDENCE | K=2 requires a second arm64 macOS runtime row; `s5-compatibility-handoff-2026-08-13.md` PROVES no second runtime is reachable from this workspace (:38 area). Gate cannot even start here |
+| generated API | PARTIAL | `g2h-handle-2026-08-15.md:64`; `g2h-close-order-2026-08-16.md:79,93,108` [PROVED handle semantics + close ordering]. Limit: concurrency-safety documentation-and-testing breadth per generated package not consolidated |
+| replay | PARTIAL | `g1g2-determinism-and-version-2026-08-19.md` proves regeneration determinism for checked-in expectations. Limit: "complete generation matrix reproducible from recorded inputs" not demonstrated end-to-end for SwiftUI+CryptoKit+CoreML together |
+
+## 5.3 SwiftUI product (:143-153)
+
+| Gate | Status | Evidence on disk (re-derived) |
+|---|---|---|
+| frozen target | EVIDENCE | `m0-swiftui-census-2026-08-14.md` complete census freeze; manifest frozenCommit `9360e26…`; root+overlay denominators published separately (:62-64) |
+| root parity | **UNREACHABLE-PENDING** | Suspended by owner decision: re-denomination premise withdrawn (`s6-redenomination-2026-08-25.md` correction banner @ `f3dd066`); enumeration join blocked on multi-module coverage (now partially landed) + correspondence column (landed `2e6171d`: 22 mapped/430 unmapped). Cannot be GREEN or RED until the join completes |
+| behavior | PARTIAL | swiftuicounter example has oracle+mutation tests (`example/swiftuicounter/*_test.go` incl. lifetime oracle); S2 composition witnesses cover stacks/group/foreach. Limit: the row demands representative examples across ~13 feature areas; most have no example-level oracle |
+| physical UI | PARTIAL | `s5-local-reverify-2026-08-14.md:42-45` [PROVED accessibility-API driving segfaulted — that's a NEGATIVE result]. The gate demands passing physical-input exercise; current state = exercised-and-broken, honestly recorded |
+| lifecycle | PARTIAL | `swiftui/lifecycle_darwin_arm64_test.go:28,136,140` (TestLifecycle + Oracle + Mutation). Limit: multiple-windows/app-termination/callback-teardown breadth vs the row's full list unverified as complete |
+| bridge absence | NO EVIDENCE | No record demonstrates build+examples passing with the sibling bridge directory absent. Nothing greps |
+
+## 5.4 Cross-framework generality (:155-163)
+
+| Workload | Status | Evidence on disk (re-derived) |
+|---|---|---|
+| SwiftUI | PARTIAL | S1 CONSTRUCTED (`s1-generated-leaves-2026-08-19.md`), S2 PARTIAL-CONSTRUCTED (`oracle-label-rederivation-2026-08-25.md`), S3 gated pending T-DYLIB, S4/S5/S6 per re-scope banner. High-level API parity: not claimed anywhere |
+| CryptoKit | EVIDENCE | `completion-2026-08-14.md` G-row: CryptoKit slice generated+run cgo-free; manifest `internal/cryptokit/swiftgen.json` (71 accepted/451 refused per scope ruling :105-area) |
+| CoreML | NO EVIDENCE | No CoreML scenario record found (`ls docs/specs | grep -i coreml` empty). completion.md:96 lists CoreML 0/383 accounting only — zero-accepted is counted, not a useful-scenario proof |
+| external library | EVIDENCE | MLX U1a: `completion-2026-08-14.md:53` [PROVED: differential passed, cgo-disabled consumer printed size=1 ndim=0, otool clean] citing `docs/specs/g5-mlx-u1a-2026-08-13.md:8-34` |
+| SDK census | PARTIAL | `g0-census-2026-08-13.md:9-68` [PROVED per-input reconciliation]; `rung0-census-lwcr-2026-08-20.md` extends. Limit: "EVERY public interface discoverable in the SDK" — the discovered-set definition and completeness were never audited against the SDK directory listing |
+
+## 6. Milestones (:170-227)
+
+| Milestone | Status | Note |
+|---|---|---|
+| B0 | EVIDENCE | b0 record PROVED |
+| B1 | EVIDENCE | b1 record PROVED |
+| B2 | EVIDENCE | b2 record PROVED (+b2v) |
+| B3 | PARTIAL | b3a–b3f landed; framework-sole yield declined (capability live) |
+| B4 | EVIDENCE | b4/b4b/b4c PROVED; typed-throws refused-by-verdict |
+| D1 | EVIDENCE | d1 record PROVED |
+| D2 | EVIDENCE | d2a/d2b1/d2b2/d2-foreign-thread chain PROVED. Section-7 WITHDRAWN clause honored: the D2 edge ("and D2" in dependency graph) was WITHDRAWN 2026-08-18 because C1/C2/A1 landed while D2 was still evidence work and the edge pointed backwards; the graph reads without it |
+| T1 | EVIDENCE | t1a/t1b/t1c PROVED |
+| T2 | EVIDENCE | t2a/t2b PROVED |
+| T3 | EVIDENCE | t3-keypaths-subscripts self-corrected, cleared by evidence-class sweep |
+| C1/C2 | EVIDENCE | c1*/c2* chain PROVED |
+| A1 | EVIDENCE | a1 record PROVED |
+| A2 | NO EVIDENCE | actors/main-actor milestone: no a2-* record found |
+| G1/G2 | PARTIAL | g1m/g2h/g2m/g1g2 records PROVE component gates; "complete" claims not consolidated |
+| M0 | EVIDENCE | census frozen complete (inventory, not parity) |
+| S1 | EVIDENCE | s1-generated-leaves PROVED |
+| S2 | PARTIAL-CONSTRUCTED | per oracle-label rederivation; replacement/conditionals open |
+| S3 | BLOCKED | Q2 blind harness; synthetic-body refused; T-DYLIB pending |
+| S4/S5/S6 | SUSPENDED/PARTIAL/UNREACHABLE-PENDING | per re-scope + owner decisions; D1 suspended-premise-unverified |
+| F0/F1/F2 | NO EVIDENCE | Apple-scenario selection never started (no f0/f1/f2 records beyond F2-adjacent census work) |
+| R1 | NO EVIDENCE | release candidate: nothing |
+
+## Cross-check note for instruments
+
+This ledger is document-derived. Instruments is deriving the same list BY
+EXECUTION. Expected diff shape: my NO EVIDENCE rows are where their runner
+either produces surprise GREEN (gate existed, nobody wrote it down — e.g.
+bridge absence might pass trivially if the build never references the bridge)
+or confirms dead. My PARTIAL rows carry named limits their runs should target.
+
+## What I did not establish
+
+- Any run: this ledger cites on-disk records only.
+- That the cited records' PROVED tags are themselves accurate — that is the
+  evidence-class sweep's job (done 2026-08-23, narrow findings resolved).
+- Coverage of records NOT matching my grep vocabulary; the sweep already
+  demonstrated keyword detectors under-detect.
