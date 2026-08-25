@@ -371,5 +371,15 @@
     "evidence": "S2 U1 generated ZStack.init(alignment:content:) plan over the container-generic stack path; render differential against bridge SUIZStack",
     "oracle": "TestZStackCompositionOracle",
     "mutation": "TestZStackCompositionMutation"
+  },
+  {
+    "name": "Group",
+    "go": "App.Group(...*View)",
+    "s1_identities": [
+      "SwiftUI.Group.init<Content where Content: SwiftUI.View>(content: () -> Content)"
+    ],
+    "evidence": "S2 U2 generated Group.init(content:) passthrough plan; render equality against bare children per decomposition record section 4-U2",
+    "oracle": "TestGroupPassthroughOracle",
+    "mutation": "TestGroupPassthroughMutation"
   }
 ]
