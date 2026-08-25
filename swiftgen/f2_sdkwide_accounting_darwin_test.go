@@ -4,6 +4,7 @@ package swiftgen
 
 import (
 	"crypto/sha256"
+	"embed"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -16,6 +17,9 @@ import (
 
 	"github.com/tmc/swiftgo/swiftinterface"
 )
+
+//go:embed testdata/f2-discovery-baseline.json
+var f2BaselineFS embed.FS
 
 // F2 SDK-wide accounting (roadmap :205): discover every public
 // .swiftinterface in the selected SDK, parse, classify, emit per-module and
@@ -41,6 +45,70 @@ type f2Report struct {
 	TotalDecls int              `json:"total_decls"`
 	TotalOK    int              `json:"total_parsed_ok"`
 	TotalFail  int              `json:"total_parse_failures"`
+}
+
+// f2CheckBaseline compares the REAL walk against the committed discovery
+// baseline (swiftgen/testdata/f2-discovery-baseline.json, SDK-relative
+// paths). Missing = the walk narrowed; extra = baseline stale. Either way
+// the gate goes RED — this is the tooth aimed at discovery itself.
+func f2CheckBaseline(discovered []string, sdk string) error {
+	raw, err := f2BaselineFS.ReadFile("testdata/f2-discovery-baseline.json")
+	if err != nil {
+		return fmt.Errorf("read discovery baseline: %w", err)
+	}
+	var bl struct {
+		Interfaces []string `json:"interfaces"`
+	}
+	if err := json.Unmarshal(raw, &bl); err != nil {
+		return err
+	}
+	sdkOut, _ := exec.Command("xcrun", "--show-sdk-path").Output()
+	root := strings.TrimSpace(string(sdkOut))
+	got := map[string]bool{}
+	for _, p := range discovered {
+		rel, err := filepath.Rel(root, p)
+		if err != nil {
+			return fmt.Errorf("rel %s: %w", p, err)
+		}
+		got[rel] = true
+	}
+	want := map[string]bool{}
+	for _, rel := range bl.Interfaces {
+		want[rel] = true
+	}
+	var missing, extra []string
+	for rel := range want {
+		if !got[rel] {
+			missing = append(missing, rel)
+		}
+	}
+	for rel := range got {
+		if !want[rel] {
+			extra = append(extra, rel)
+		}
+	}
+	sort.Strings(missing)
+	sort.Strings(extra)
+	if len(missing) > 0 || len(extra) > 0 {
+		return fmt.Errorf("F2 DISCOVERY GATE RED: %d baseline interfaces missing from walk (first 3: %v), %d unexpected extras (first 3: %v) — population narrowed or baseline stale",
+			len(missing), head(missing), len(extra), head(extra))
+	}
+	return nil
+}
+
+func head(s []string) []string {
+	if len(s) > 3 {
+		return s[:3]
+	}
+	return s
+}
+
+func sdkRoot(t *testing.T) string {
+	out, err := exec.Command("xcrun", "--show-sdk-path").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return strings.TrimSpace(string(out))
 }
 
 func f2Discover(t *testing.T) []string {
@@ -173,6 +241,9 @@ func f2AccountOne(path string) f2ModuleReport {
 // order must produce byte-identical output.
 func TestF2SDKWideAccounting(t *testing.T) {
 	files := f2Discover(t)
+	if err := f2CheckBaseline(files, sdkRoot(t)); err != nil {
+		t.Fatal(err)
+	}
 	var mods []f2ModuleReport
 	failures := 0
 	for _, p := range files {
@@ -268,7 +339,7 @@ public struct F2Fixture {
 		}
 		t.Fatal("duplicate declaration index not rejected by exact-accounting validator")
 	})
-	t.Run("DiscoveryCompleteness", func(t *testing.T) {
+	t.Run("BaselineValidatorMapSemantics", func(t *testing.T) {
 		// A discovery gate needs a tooth aimed at discovery: if one
 		// interface moves OUT of the discovery root, the run must go RED
 		// against its recorded baseline rather than quietly reporting a
@@ -317,6 +388,28 @@ public struct F2Fixture {
 		}
 		if err := check(discovered); err == nil {
 			t.Fatal("moved interface went unnoticed — discovery silently narrowed")
+		}
+	})
+	t.Run("RealWalkNarrowedMustGoRed", func(t *testing.T) {
+		// The REAL committed baseline vs a REAL but NARROWER walk (the
+		// Frameworks subtree): the genuine comparison path must return an
+		// error, proving the gate sees the population boundary on real data.
+		sdk := sdkRoot(t)
+		var narrow []string
+		root := filepath.Join(sdk, "System/Library/Frameworks")
+		err := filepath.Walk(root, func(p string, info os.FileInfo, err error) error {
+			if err == nil && strings.HasSuffix(p, ".swiftinterface") {
+				narrow = append(narrow, p)
+			}
+			return nil
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if cerr := f2CheckBaseline(narrow, sdk); cerr == nil {
+			t.Fatal("narrowed real walk did NOT go red — discovery gate cannot see its own boundary")
+		} else {
+			t.Logf("narrowed walk correctly went red: %v", cerr)
 		}
 	})
 	fmt.Fprintln(os.Stderr, "swiftgo F2 teeth green")

@@ -61,3 +61,17 @@ FIFTH TOOTH added (discovery completeness): an interface moved out of the
 discovery root turns the gate RED against its recorded baseline instead of
 quietly reporting a smaller total. The original four teeth all operated on
 already-discovered files and could not see the population boundary itself.
+
+## ADDENDUM 2 — fifth tooth REBUILT against the real walk (8A8CFC97 refusal adopted)
+
+The first DiscoveryCompleteness subtest was self-referential (inline baseline,
+hardcoded discovery, closure checker) and proved only map-membership. Rebuilt:
+- COMMITTED BASELINE ARTIFACT: swiftgen/testdata/f2-discovery-baseline.json —
+  the real SDK walk's 884 interface paths, SDK-relative.
+- The REAL accounting run now compares its REAL discovery against that
+  committed list; any absence → gate red; any extra → red (stale baseline).
+- RealWalkNarrowedMustGoRed: a REAL narrower walk (Frameworks subtree vs
+  committed full-SDK baseline) must return the discovery-gate error on the
+  genuine comparison path. Verified red.
+- Synthetic subtest retained but renamed BaselineValidatorMapSemantics — it
+  no longer stands as the discovery gate.
