@@ -256,11 +256,9 @@ func (a *App) Text(s string) (*View, error) {
 	return v, nil
 }
 
-// Mangled SwiftUI symbols used by VStack. The comment above each constant is
+// Mangled SwiftUI symbols used by VStack. The comment above the constant is
 // its `swift demangle` output.
 const (
-	// nominal type descriptor for SwiftUI.VStack
-	vstackDescriptor = "$s7SwiftUI6VStackVMn"
 	// static SwiftUI.HorizontalAlignment.center.getter : SwiftUI.HorizontalAlignment
 	horizontalAlignmentCenter = "$s7SwiftUI19HorizontalAlignmentV6centerACvgZ"
 )
@@ -272,32 +270,6 @@ const (
 	// HorizontalAlignmentLeading aligns children on their leading edges.
 	HorizontalAlignmentLeading HorizontalAlignment = iota
 )
-
-// VStack consumes children and returns their balanced binary TupleView fold.
-func (a *App) VStack(children ...*View) (*View, error) {
-	return a.stack("VStack", vstackDescriptor, horizontalAlignmentCenter, s1SymbolVStackInit, children)
-}
-
-// VStackAligned consumes children and returns their balanced binary TupleView
-// fold with the requested horizontal alignment.
-func (a *App) VStackAligned(alignment HorizontalAlignment, children ...*View) (*View, error) {
-	switch alignment {
-	case HorizontalAlignmentLeading:
-		return a.stackS1("VStack", vstackDescriptor, s1HorizontalAlignmentLeading, s1VStackInit, nil, children)
-	default:
-		return nil, fmt.Errorf("swiftui: unsupported horizontal alignment %d", alignment)
-	}
-}
-
-// VStackAlignedSpaced is VStackAligned with non-nil spacing.
-func (a *App) VStackAlignedSpaced(alignment HorizontalAlignment, spacing float64, children ...*View) (*View, error) {
-	switch alignment {
-	case HorizontalAlignmentLeading:
-		return a.stackS1("VStack", vstackDescriptor, s1HorizontalAlignmentLeading, s1VStackInit, &spacing, children)
-	default:
-		return nil, fmt.Errorf("swiftui: unsupported horizontal alignment %d", alignment)
-	}
-}
 
 // stack folds children into a TupleView and wraps it in the stack whose
 // descriptor, alignment getter, and initializer symbols are given.

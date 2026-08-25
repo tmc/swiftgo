@@ -1,30 +1,155 @@
 {
   "lookups": [
-    {"name": "TypeText", "identity": "SwiftUI.Text", "kind": "type", "value": "7SwiftUI4TextV"},
-    {"name": "TypeAnyView", "identity": "SwiftUI.AnyView", "kind": "type", "value": "7SwiftUI7AnyViewV"},
-    {"name": "TypeImage", "identity": "SwiftUI.Image", "kind": "type", "value": "7SwiftUI5ImageV"},
-    {"name": "TypeCircle", "identity": "SwiftUI.Circle", "kind": "type", "value": "7SwiftUI6CircleV"},
-    {"name": "TypeDivider", "identity": "SwiftUI.Divider", "kind": "type", "value": "7SwiftUI7DividerV"},
-    {"name": "TypeEmptyView", "identity": "SwiftUI.EmptyView", "kind": "type", "value": "7SwiftUI9EmptyViewV"},
-    {"name": "TypeRectangle", "identity": "SwiftUI.Rectangle", "kind": "type", "value": "7SwiftUI9RectangleV"},
-    {"name": "TypeSpacer", "identity": "SwiftUI.Spacer", "kind": "type", "value": "7SwiftUI6SpacerV"},
-    {"name": "TypeButtonText", "identity": "SwiftUI.Button<SwiftUI.Text>", "kind": "type", "value": "7SwiftUI6ButtonVyAA4TextVG"},
-    {"name": "TypeToggleText", "identity": "SwiftUI.Toggle<SwiftUI.Text>", "kind": "type", "value": "7SwiftUI6ToggleVyAA4TextVG"},
-    {"name": "TypeColor", "identity": "SwiftUI.Color", "kind": "type", "value": "7SwiftUI5ColorV"},
-    {"name": "TypeRGBColorSpace", "identity": "SwiftUI.Color.RGBColorSpace", "kind": "type", "value": "7SwiftUI5ColorV13RGBColorSpaceO"},
-    {"name": "TypeToolbarRole", "identity": "SwiftUI.ToolbarRole", "kind": "type", "value": "7SwiftUI11ToolbarRoleV"},
-    {"name": "TypeScrollBounceBehavior", "identity": "SwiftUI.ScrollBounceBehavior", "kind": "type", "value": "7SwiftUI20ScrollBounceBehaviorV"},
-    {"name": "TypeSubmitLabel", "identity": "SwiftUI.SubmitLabel", "kind": "type", "value": "7SwiftUI11SubmitLabelV"},
-    {"name": "TypeGlassEffectTransition", "identity": "SwiftUI.GlassEffectTransition", "kind": "type", "value": "7SwiftUI21GlassEffectTransitionV"},
-    {"name": "TypeSymbolRenderingMode", "identity": "SwiftUI.SymbolRenderingMode", "kind": "type", "value": "7SwiftUI19SymbolRenderingModeV"},
-    {"name": "TypeFontWeight", "identity": "SwiftUI.Font.Weight", "kind": "type", "value": "7SwiftUI4FontV6WeightV"},
-    {"name": "TypePointerStyle", "identity": "SwiftUI.PointerStyle", "kind": "type", "value": "7SwiftUI12PointerStyleV"},
-    {"name": "TypeGlass", "identity": "SwiftUI.Glass", "kind": "type", "value": "7SwiftUI5GlassV"},
-    {"name": "TypeDefaultGlassEffectShape", "identity": "SwiftUI.DefaultGlassEffectShape", "kind": "type", "value": "7SwiftUI23DefaultGlassEffectShapeV"},
-    {"name": "ProtocolView", "identity": "SwiftUI.View", "kind": "protocol", "value": "$s7SwiftUI4ViewMp"},
-    {"name": "ProtocolShapeStyle", "identity": "SwiftUI.ShapeStyle", "kind": "protocol", "value": "$s7SwiftUI10ShapeStyleMp"},
-    {"name": "ProtocolShape", "identity": "SwiftUI.Shape", "kind": "protocol", "value": "$s7SwiftUI5ShapeMp"},
-    {"name": "TypeTextLineStylePattern", "identity": "SwiftUI.Text.LineStyle.Pattern", "kind": "type", "value": "7SwiftUI4TextV9LineStyleV7PatternV"}
+    {
+      "name": "TypeText",
+      "identity": "SwiftUI.Text",
+      "kind": "type",
+      "value": "7SwiftUI4TextV"
+    },
+    {
+      "name": "TypeAnyView",
+      "identity": "SwiftUI.AnyView",
+      "kind": "type",
+      "value": "7SwiftUI7AnyViewV"
+    },
+    {
+      "name": "TypeImage",
+      "identity": "SwiftUI.Image",
+      "kind": "type",
+      "value": "7SwiftUI5ImageV"
+    },
+    {
+      "name": "TypeCircle",
+      "identity": "SwiftUI.Circle",
+      "kind": "type",
+      "value": "7SwiftUI6CircleV"
+    },
+    {
+      "name": "TypeDivider",
+      "identity": "SwiftUI.Divider",
+      "kind": "type",
+      "value": "7SwiftUI7DividerV"
+    },
+    {
+      "name": "TypeEmptyView",
+      "identity": "SwiftUI.EmptyView",
+      "kind": "type",
+      "value": "7SwiftUI9EmptyViewV"
+    },
+    {
+      "name": "TypeRectangle",
+      "identity": "SwiftUI.Rectangle",
+      "kind": "type",
+      "value": "7SwiftUI9RectangleV"
+    },
+    {
+      "name": "TypeSpacer",
+      "identity": "SwiftUI.Spacer",
+      "kind": "type",
+      "value": "7SwiftUI6SpacerV"
+    },
+    {
+      "name": "TypeButtonText",
+      "identity": "SwiftUI.Button<SwiftUI.Text>",
+      "kind": "type",
+      "value": "7SwiftUI6ButtonVyAA4TextVG"
+    },
+    {
+      "name": "TypeToggleText",
+      "identity": "SwiftUI.Toggle<SwiftUI.Text>",
+      "kind": "type",
+      "value": "7SwiftUI6ToggleVyAA4TextVG"
+    },
+    {
+      "name": "TypeColor",
+      "identity": "SwiftUI.Color",
+      "kind": "type",
+      "value": "7SwiftUI5ColorV"
+    },
+    {
+      "name": "TypeRGBColorSpace",
+      "identity": "SwiftUI.Color.RGBColorSpace",
+      "kind": "type",
+      "value": "7SwiftUI5ColorV13RGBColorSpaceO"
+    },
+    {
+      "name": "TypeToolbarRole",
+      "identity": "SwiftUI.ToolbarRole",
+      "kind": "type",
+      "value": "7SwiftUI11ToolbarRoleV"
+    },
+    {
+      "name": "TypeScrollBounceBehavior",
+      "identity": "SwiftUI.ScrollBounceBehavior",
+      "kind": "type",
+      "value": "7SwiftUI20ScrollBounceBehaviorV"
+    },
+    {
+      "name": "TypeSubmitLabel",
+      "identity": "SwiftUI.SubmitLabel",
+      "kind": "type",
+      "value": "7SwiftUI11SubmitLabelV"
+    },
+    {
+      "name": "TypeGlassEffectTransition",
+      "identity": "SwiftUI.GlassEffectTransition",
+      "kind": "type",
+      "value": "7SwiftUI21GlassEffectTransitionV"
+    },
+    {
+      "name": "TypeSymbolRenderingMode",
+      "identity": "SwiftUI.SymbolRenderingMode",
+      "kind": "type",
+      "value": "7SwiftUI19SymbolRenderingModeV"
+    },
+    {
+      "name": "TypeFontWeight",
+      "identity": "SwiftUI.Font.Weight",
+      "kind": "type",
+      "value": "7SwiftUI4FontV6WeightV"
+    },
+    {
+      "name": "TypePointerStyle",
+      "identity": "SwiftUI.PointerStyle",
+      "kind": "type",
+      "value": "7SwiftUI12PointerStyleV"
+    },
+    {
+      "name": "TypeGlass",
+      "identity": "SwiftUI.Glass",
+      "kind": "type",
+      "value": "7SwiftUI5GlassV"
+    },
+    {
+      "name": "TypeDefaultGlassEffectShape",
+      "identity": "SwiftUI.DefaultGlassEffectShape",
+      "kind": "type",
+      "value": "7SwiftUI23DefaultGlassEffectShapeV"
+    },
+    {
+      "name": "ProtocolView",
+      "identity": "SwiftUI.View",
+      "kind": "protocol",
+      "value": "$s7SwiftUI4ViewMp"
+    },
+    {
+      "name": "ProtocolShapeStyle",
+      "identity": "SwiftUI.ShapeStyle",
+      "kind": "protocol",
+      "value": "$s7SwiftUI10ShapeStyleMp"
+    },
+    {
+      "name": "ProtocolShape",
+      "identity": "SwiftUI.Shape",
+      "kind": "protocol",
+      "value": "$s7SwiftUI5ShapeMp"
+    },
+    {
+      "name": "TypeTextLineStylePattern",
+      "identity": "SwiftUI.Text.LineStyle.Pattern",
+      "kind": "type",
+      "value": "7SwiftUI4TextV9LineStyleV7PatternV"
+    }
   ],
   "calls": [
     {
@@ -33,8 +158,21 @@
       "minimum_macos": "10.15",
       "symbol": "$s7SwiftUI4TextV8verbatimACSS_tcfC",
       "self": "none",
-      "args": [{"kind": "int", "reg": 0}, {"kind": "int", "reg": 1}],
-      "result": {"kind": "int", "reg": 0, "count": 4}
+      "args": [
+        {
+          "kind": "int",
+          "reg": 0
+        },
+        {
+          "kind": "int",
+          "reg": 1
+        }
+      ],
+      "result": {
+        "kind": "int",
+        "reg": 0,
+        "count": 4
+      }
     },
     {
       "name": "AnyViewInit",
@@ -42,9 +180,28 @@
       "minimum_macos": "10.15",
       "symbol": "$s7SwiftUI7AnyViewVyACxcAA0D0RzlufC",
       "self": "none",
-      "args": [{"kind": "int", "reg": 0, "ownership": "take"}],
-      "hidden": [{"name": "value-metadata", "reg": 1}, {"name": "value-witness", "reg": 2}],
-      "result": {"kind": "int", "reg": 0, "ownership": "take"}
+      "args": [
+        {
+          "kind": "int",
+          "reg": 0,
+          "ownership": "take"
+        }
+      ],
+      "hidden": [
+        {
+          "name": "value-metadata",
+          "reg": 1
+        },
+        {
+          "name": "value-witness",
+          "reg": 2
+        }
+      ],
+      "result": {
+        "kind": "int",
+        "reg": 0,
+        "ownership": "take"
+      }
     },
     {
       "name": "ImageSystemNameInit",
@@ -52,8 +209,21 @@
       "minimum_macos": "11.0",
       "symbol": "$s7SwiftUI5ImageV10systemNameACSS_tcfC",
       "self": "none",
-      "args": [{"kind": "int", "reg": 0}, {"kind": "int", "reg": 1}],
-      "result": {"kind": "int", "reg": 0, "ownership": "take"}
+      "args": [
+        {
+          "kind": "int",
+          "reg": 0
+        },
+        {
+          "kind": "int",
+          "reg": 1
+        }
+      ],
+      "result": {
+        "kind": "int",
+        "reg": 0,
+        "ownership": "take"
+      }
     },
     {
       "name": "RectangleInit",
@@ -61,7 +231,9 @@
       "minimum_macos": "10.15",
       "symbol": "$s7SwiftUI9RectangleVACycfC",
       "self": "none",
-      "result": {"kind": "none"}
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "CircleInit",
@@ -69,7 +241,9 @@
       "minimum_macos": "10.15",
       "symbol": "$s7SwiftUI6CircleVACycfC",
       "self": "none",
-      "result": {"kind": "none"}
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "EmptyViewInit",
@@ -77,7 +251,9 @@
       "minimum_macos": "10.15",
       "symbol": "$s7SwiftUI9EmptyViewVACycfC",
       "self": "none",
-      "result": {"kind": "none"}
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "DividerInit",
@@ -86,7 +262,9 @@
       "symbol": "$s7SwiftUI7DividerVACycfC",
       "self": "none",
       "indirect_result": true,
-      "result": {"kind": "none"}
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "SpacerInit",
@@ -94,8 +272,23 @@
       "minimum_macos": "10.15",
       "symbol": "$s7SwiftUI6SpacerV9minLengthAC12CoreGraphics7CGFloatVSg_tcfC",
       "self": "none",
-      "args": [{"kind": "int", "reg": 0}, {"kind": "int", "width": 1, "align": 1, "reg": 1}],
-      "result": {"kind": "int", "reg": 0, "count": 2}
+      "args": [
+        {
+          "kind": "int",
+          "reg": 0
+        },
+        {
+          "kind": "int",
+          "width": 1,
+          "align": 1,
+          "reg": 1
+        }
+      ],
+      "result": {
+        "kind": "int",
+        "reg": 0,
+        "count": 2
+      }
     },
     {
       "name": "LocalizedStringKeyInit",
@@ -103,8 +296,21 @@
       "minimum_macos": "10.15",
       "symbol": "$s7SwiftUI18LocalizedStringKeyV13stringLiteralACSS_tcfC",
       "self": "none",
-      "args": [{"kind": "int", "reg": 0}, {"kind": "int", "reg": 1}],
-      "result": {"kind": "int", "reg": 0, "count": 4}
+      "args": [
+        {
+          "kind": "int",
+          "reg": 0
+        },
+        {
+          "kind": "int",
+          "reg": 1
+        }
+      ],
+      "result": {
+        "kind": "int",
+        "reg": 0,
+        "count": 4
+      }
     },
     {
       "name": "ButtonTextInit",
@@ -113,8 +319,35 @@
       "symbol": "$s7SwiftUI6ButtonVA2A4TextVRszrlE_6actionACyAEGAA18LocalizedStringKeyV_yyctcfC",
       "self": "none",
       "indirect_result": true,
-      "args": [{"kind": "int", "reg": 0}, {"kind": "int", "reg": 1}, {"kind": "int", "reg": 2}, {"kind": "int", "reg": 3}, {"kind": "int", "reg": 4}, {"kind": "int", "reg": 5}],
-      "result": {"kind": "none"}
+      "args": [
+        {
+          "kind": "int",
+          "reg": 0
+        },
+        {
+          "kind": "int",
+          "reg": 1
+        },
+        {
+          "kind": "int",
+          "reg": 2
+        },
+        {
+          "kind": "int",
+          "reg": 3
+        },
+        {
+          "kind": "int",
+          "reg": 4
+        },
+        {
+          "kind": "int",
+          "reg": 5
+        }
+      ],
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "ToggleTextInit",
@@ -123,8 +356,39 @@
       "symbol": "$s7SwiftUI6ToggleVA2A4TextVRszrlE_4isOnACyAEGAA18LocalizedStringKeyV_AA7BindingVySbGtcfC",
       "self": "none",
       "indirect_result": true,
-      "args": [{"kind": "int", "reg": 0}, {"kind": "int", "reg": 1}, {"kind": "int", "reg": 2}, {"kind": "int", "reg": 3}, {"kind": "int", "reg": 4}, {"kind": "int", "reg": 5}, {"kind": "int", "reg": 6}],
-      "result": {"kind": "none"}
+      "args": [
+        {
+          "kind": "int",
+          "reg": 0
+        },
+        {
+          "kind": "int",
+          "reg": 1
+        },
+        {
+          "kind": "int",
+          "reg": 2
+        },
+        {
+          "kind": "int",
+          "reg": 3
+        },
+        {
+          "kind": "int",
+          "reg": 4
+        },
+        {
+          "kind": "int",
+          "reg": 5
+        },
+        {
+          "kind": "int",
+          "reg": 6
+        }
+      ],
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "UnitPointCenter",
@@ -132,7 +396,11 @@
       "minimum_macos": "10.15",
       "symbol": "$s7SwiftUI9UnitPointV6centerACvgZ",
       "self": "none",
-      "result": {"kind": "float", "reg": 0, "count": 2}
+      "result": {
+        "kind": "float",
+        "reg": 0,
+        "count": 2
+      }
     },
     {
       "name": "AngleDegrees",
@@ -140,8 +408,16 @@
       "minimum_macos": "10.15",
       "symbol": "$s7SwiftUI5AngleV7degreesyACSdFZ",
       "self": "none",
-      "args": [{"kind": "float", "reg": 0}],
-      "result": {"kind": "float", "reg": 0}
+      "args": [
+        {
+          "kind": "float",
+          "reg": 0
+        }
+      ],
+      "result": {
+        "kind": "float",
+        "reg": 0
+      }
     },
     {
       "name": "AlignmentCenter",
@@ -149,7 +425,11 @@
       "minimum_macos": "10.15",
       "symbol": "$s7SwiftUI9AlignmentV6centerACvgZ",
       "self": "none",
-      "result": {"kind": "int", "reg": 0, "count": 2}
+      "result": {
+        "kind": "int",
+        "reg": 0,
+        "count": 2
+      }
     },
     {
       "name": "ToolbarRoleEditor",
@@ -158,7 +438,9 @@
       "symbol": "$s7SwiftUI11ToolbarRoleV6editorACvgZ",
       "self": "none",
       "indirect_result": true,
-      "result": {"kind": "none"}
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "SubmitLabelDone",
@@ -167,7 +449,9 @@
       "symbol": "$s7SwiftUI11SubmitLabelV4doneACvgZ",
       "self": "none",
       "indirect_result": true,
-      "result": {"kind": "none"}
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "GlassEffectTransitionIdentity",
@@ -176,7 +460,9 @@
       "symbol": "$s7SwiftUI21GlassEffectTransitionV8identityACvgZ",
       "self": "none",
       "indirect_result": true,
-      "result": {"kind": "none"}
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "ScrollBounceBehaviorAlways",
@@ -185,7 +471,9 @@
       "symbol": "$s7SwiftUI20ScrollBounceBehaviorV6alwaysACvgZ",
       "self": "none",
       "indirect_result": true,
-      "result": {"kind": "none"}
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "AxisSetHorizontal",
@@ -193,7 +481,10 @@
       "minimum_macos": "10.15",
       "symbol": "$s7SwiftUI4AxisO3SetV10horizontalAEvgZ",
       "self": "none",
-      "result": {"kind": "int", "reg": 0}
+      "result": {
+        "kind": "int",
+        "reg": 0
+      }
     },
     {
       "name": "AxisSetVertical",
@@ -201,7 +492,10 @@
       "minimum_macos": "10.15",
       "symbol": "$s7SwiftUI4AxisO3SetV8verticalAEvgZ",
       "self": "none",
-      "result": {"kind": "int", "reg": 0}
+      "result": {
+        "kind": "int",
+        "reg": 0
+      }
     },
     {
       "name": "SymbolRenderingModeMonochrome",
@@ -210,7 +504,9 @@
       "symbol": "$s7SwiftUI19SymbolRenderingModeV10monochromeACvgZ",
       "self": "none",
       "indirect_result": true,
-      "result": {"kind": "none"}
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "FontWeightBold",
@@ -218,7 +514,10 @@
       "minimum_macos": "10.15",
       "symbol": "$s7SwiftUI4FontV6WeightV4boldAEvgZ",
       "self": "none",
-      "result": {"kind": "float", "reg": 0}
+      "result": {
+        "kind": "float",
+        "reg": 0
+      }
     },
     {
       "name": "PointerStyleLink",
@@ -227,7 +526,9 @@
       "symbol": "$s7SwiftUI12PointerStyleV4linkACvgZ",
       "self": "none",
       "indirect_result": true,
-      "result": {"kind": "none"}
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "HorizontalAlignmentLeading",
@@ -235,7 +536,10 @@
       "minimum_macos": "10.15",
       "symbol": "$s7SwiftUI19HorizontalAlignmentV7leadingACvgZ",
       "self": "none",
-      "result": {"kind": "int", "reg": 0}
+      "result": {
+        "kind": "int",
+        "reg": 0
+      }
     },
     {
       "name": "VStackInit",
@@ -244,9 +548,82 @@
       "symbol": "$s7SwiftUI6VStackV9alignment7spacing7contentACyxGAA19HorizontalAlignmentV_12CoreGraphics7CGFloatVSgxyXEtcfC",
       "self": "none",
       "indirect_result": true,
-      "args": [{"kind": "int", "reg": 0}, {"kind": "int", "reg": 1}, {"kind": "int", "width": 1, "align": 1, "reg": 2}, {"kind": "int", "reg": 3}, {"kind": "int", "reg": 4}],
-      "hidden": [{"name": "content-metadata", "reg": 5}, {"name": "content-witness", "reg": 6}],
-      "result": {"kind": "none"}
+      "args": [
+        {
+          "kind": "int",
+          "reg": 0
+        },
+        {
+          "kind": "int",
+          "reg": 1
+        },
+        {
+          "kind": "int",
+          "width": 1,
+          "align": 1,
+          "reg": 2
+        },
+        {
+          "kind": "int",
+          "reg": 3
+        },
+        {
+          "kind": "int",
+          "reg": 4
+        }
+      ],
+      "hidden": [
+        {
+          "name": "content-metadata",
+          "reg": 5
+        },
+        {
+          "name": "content-witness",
+          "reg": 6
+        }
+      ],
+      "result": {
+        "kind": "none"
+      },
+      "wrappers": [
+        {
+          "kind": "stack",
+          "name": "VStack",
+          "descriptor": "$s7SwiftUI6VStackVMn",
+          "descriptor_name": "vstackDescriptor",
+          "route": "stack",
+          "align_symbol_name": "horizontalAlignmentCenter",
+          "align_symbol": "$s7SwiftUI19HorizontalAlignmentV6centerACvgZ",
+          "initializer_symbol_name": "s1SymbolVStackInit"
+        },
+        {
+          "kind": "stack",
+          "name": "VStackAligned",
+          "descriptor": "$s7SwiftUI6VStackVMn",
+          "descriptor_name": "vstackDescriptor",
+          "route": "stackS1",
+          "align_call": "s1HorizontalAlignmentLeading",
+          "init_call": "s1VStackInit",
+          "enum_type": "HorizontalAlignment",
+          "enum_case": "HorizontalAlignmentLeading",
+          "axis": "horizontal",
+          "container_name": "VStack"
+        },
+        {
+          "kind": "stack",
+          "name": "VStackAlignedSpaced",
+          "descriptor": "$s7SwiftUI6VStackVMn",
+          "descriptor_name": "vstackDescriptor",
+          "route": "stackS1",
+          "align_call": "s1HorizontalAlignmentLeading",
+          "init_call": "s1VStackInit",
+          "spacing": true,
+          "enum_type": "HorizontalAlignment",
+          "enum_case": "HorizontalAlignmentLeading",
+          "axis": "horizontal",
+          "container_name": "VStack"
+        }
+      ]
     },
     {
       "name": "VerticalAlignmentTop",
@@ -254,7 +631,10 @@
       "minimum_macos": "10.15",
       "symbol": "$s7SwiftUI17VerticalAlignmentV3topACvgZ",
       "self": "none",
-      "result": {"kind": "int", "reg": 0}
+      "result": {
+        "kind": "int",
+        "reg": 0
+      }
     },
     {
       "name": "HStackInit",
@@ -263,9 +643,82 @@
       "symbol": "$s7SwiftUI6HStackV9alignment7spacing7contentACyxGAA17VerticalAlignmentV_12CoreGraphics7CGFloatVSgxyXEtcfC",
       "self": "none",
       "indirect_result": true,
-      "args": [{"kind": "int", "reg": 0}, {"kind": "int", "reg": 1}, {"kind": "int", "width": 1, "align": 1, "reg": 2}, {"kind": "int", "reg": 3}, {"kind": "int", "reg": 4}],
-      "hidden": [{"name": "content-metadata", "reg": 5}, {"name": "content-witness", "reg": 6}],
-      "result": {"kind": "none"}
+      "args": [
+        {
+          "kind": "int",
+          "reg": 0
+        },
+        {
+          "kind": "int",
+          "reg": 1
+        },
+        {
+          "kind": "int",
+          "width": 1,
+          "align": 1,
+          "reg": 2
+        },
+        {
+          "kind": "int",
+          "reg": 3
+        },
+        {
+          "kind": "int",
+          "reg": 4
+        }
+      ],
+      "hidden": [
+        {
+          "name": "content-metadata",
+          "reg": 5
+        },
+        {
+          "name": "content-witness",
+          "reg": 6
+        }
+      ],
+      "result": {
+        "kind": "none"
+      },
+      "wrappers": [
+        {
+          "kind": "stack",
+          "name": "HStack",
+          "descriptor": "$s7SwiftUI6HStackVMn",
+          "descriptor_name": "hstackDescriptor",
+          "route": "stack",
+          "align_symbol_name": "verticalAlignmentCenter",
+          "align_symbol": "$s7SwiftUI17VerticalAlignmentV6centerACvgZ",
+          "initializer_symbol_name": "s1SymbolHStackInit"
+        },
+        {
+          "kind": "stack",
+          "name": "HStackAligned",
+          "descriptor": "$s7SwiftUI6HStackVMn",
+          "descriptor_name": "hstackDescriptor",
+          "route": "stackS1",
+          "align_call": "s1VerticalAlignmentTop",
+          "init_call": "s1HStackInit",
+          "enum_type": "VerticalAlignment",
+          "enum_case": "VerticalAlignmentTop",
+          "axis": "vertical",
+          "container_name": "HStack"
+        },
+        {
+          "kind": "stack",
+          "name": "HStackAlignedSpaced",
+          "descriptor": "$s7SwiftUI6HStackVMn",
+          "descriptor_name": "hstackDescriptor",
+          "route": "stackS1",
+          "align_call": "s1VerticalAlignmentTop",
+          "init_call": "s1HStackInit",
+          "spacing": true,
+          "enum_type": "VerticalAlignment",
+          "enum_case": "VerticalAlignmentTop",
+          "axis": "vertical",
+          "container_name": "HStack"
+        }
+      ]
     },
     {
       "name": "EdgeSetInit",
@@ -273,8 +726,18 @@
       "minimum_macos": "10.15",
       "symbol": "$s7SwiftUI4EdgeO3SetV8rawValueAEs4Int8V_tcfC",
       "self": "none",
-      "args": [{"kind": "int", "width": 1, "align": 1, "reg": 0}],
-      "result": {"kind": "int", "reg": 0}
+      "args": [
+        {
+          "kind": "int",
+          "width": 1,
+          "align": 1,
+          "reg": 0
+        }
+      ],
+      "result": {
+        "kind": "int",
+        "reg": 0
+      }
     },
     {
       "name": "ColorInit",
@@ -282,8 +745,33 @@
       "minimum_macos": "10.15",
       "symbol": "$s7SwiftUI5ColorV_3red5green4blue7opacityA2C13RGBColorSpaceO_S4dtcfC",
       "self": "none",
-      "args": [{"kind": "int", "reg": 0}, {"kind": "float", "reg": 0}, {"kind": "float", "reg": 1}, {"kind": "float", "reg": 2}, {"kind": "float", "reg": 3}],
-      "result": {"kind": "int", "reg": 0, "ownership": "take"}
+      "args": [
+        {
+          "kind": "int",
+          "reg": 0
+        },
+        {
+          "kind": "float",
+          "reg": 0
+        },
+        {
+          "kind": "float",
+          "reg": 1
+        },
+        {
+          "kind": "float",
+          "reg": 2
+        },
+        {
+          "kind": "float",
+          "reg": 3
+        }
+      ],
+      "result": {
+        "kind": "int",
+        "reg": 0,
+        "ownership": "take"
+      }
     },
     {
       "name": "ModifierOpacity",
@@ -293,9 +781,25 @@
       "descriptor": "$s7SwiftUI4ViewPAAE7opacityyQrSdFQOMQ",
       "self": "pointer",
       "indirect_result": true,
-      "args": [{"kind": "float", "reg": 0}],
-      "hidden": [{"name": "receiver-metadata", "reg": 0}, {"name": "receiver-witness", "reg": 1}],
-      "result": {"kind": "none"}
+      "args": [
+        {
+          "kind": "float",
+          "reg": 0
+        }
+      ],
+      "hidden": [
+        {
+          "name": "receiver-metadata",
+          "reg": 0
+        },
+        {
+          "name": "receiver-witness",
+          "reg": 1
+        }
+      ],
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "ModifierToolbarRole",
@@ -305,9 +809,25 @@
       "descriptor": "$s7SwiftUI4ViewPAAE11toolbarRoleyQrAA07ToolbarE0VFQOMQ",
       "self": "pointer",
       "indirect_result": true,
-      "args": [{"kind": "int", "reg": 0}],
-      "hidden": [{"name": "receiver-metadata", "reg": 1}, {"name": "receiver-witness", "reg": 2}],
-      "result": {"kind": "none"}
+      "args": [
+        {
+          "kind": "int",
+          "reg": 0
+        }
+      ],
+      "hidden": [
+        {
+          "name": "receiver-metadata",
+          "reg": 1
+        },
+        {
+          "name": "receiver-witness",
+          "reg": 2
+        }
+      ],
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "ModifierSubmitLabel",
@@ -317,9 +837,25 @@
       "descriptor": "$s7SwiftUI4ViewPAAE11submitLabelyQrAA06SubmitE0VFQOMQ",
       "self": "pointer",
       "indirect_result": true,
-      "args": [{"kind": "int", "reg": 0}],
-      "hidden": [{"name": "receiver-metadata", "reg": 1}, {"name": "receiver-witness", "reg": 2}],
-      "result": {"kind": "none"}
+      "args": [
+        {
+          "kind": "int",
+          "reg": 0
+        }
+      ],
+      "hidden": [
+        {
+          "name": "receiver-metadata",
+          "reg": 1
+        },
+        {
+          "name": "receiver-witness",
+          "reg": 2
+        }
+      ],
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "ModifierGlassEffectTransition",
@@ -329,9 +865,25 @@
       "descriptor": "$s7SwiftUI4ViewPAAE21glassEffectTransitionyQrAA05GlasseF0VFQOMQ",
       "self": "pointer",
       "indirect_result": true,
-      "args": [{"kind": "int", "reg": 0}],
-      "hidden": [{"name": "receiver-metadata", "reg": 1}, {"name": "receiver-witness", "reg": 2}],
-      "result": {"kind": "none"}
+      "args": [
+        {
+          "kind": "int",
+          "reg": 0
+        }
+      ],
+      "hidden": [
+        {
+          "name": "receiver-metadata",
+          "reg": 1
+        },
+        {
+          "name": "receiver-witness",
+          "reg": 2
+        }
+      ],
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "ModifierScrollBounceBehavior",
@@ -341,9 +893,31 @@
       "descriptor": "$s7SwiftUI4ViewPAAE20scrollBounceBehavior_4axesQrAA06ScrolleF0V_AA4AxisO3SetVtFQOMQ",
       "self": "pointer",
       "indirect_result": true,
-      "args": [{"kind": "int", "reg": 0}, {"kind": "int", "width": 1, "align": 1, "reg": 1}],
-      "hidden": [{"name": "receiver-metadata", "reg": 2}, {"name": "receiver-witness", "reg": 3}],
-      "result": {"kind": "none"}
+      "args": [
+        {
+          "kind": "int",
+          "reg": 0
+        },
+        {
+          "kind": "int",
+          "width": 1,
+          "align": 1,
+          "reg": 1
+        }
+      ],
+      "hidden": [
+        {
+          "name": "receiver-metadata",
+          "reg": 2
+        },
+        {
+          "name": "receiver-witness",
+          "reg": 3
+        }
+      ],
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "GlassRegular",
@@ -352,7 +926,9 @@
       "symbol": "$s7SwiftUI5GlassV7regularACvgZ",
       "self": "none",
       "indirect_result": true,
-      "result": {"kind": "none"}
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "DefaultGlassEffectShapeInit",
@@ -361,7 +937,9 @@
       "symbol": "$s7SwiftUI23DefaultGlassEffectShapeVACycfC",
       "self": "none",
       "indirect_result": true,
-      "result": {"kind": "none"}
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "ModifierGlassEffect",
@@ -371,9 +949,37 @@
       "descriptor": "$s7SwiftUI4ViewPAAE11glassEffect_2inQrAA5GlassV_qd__tAA5ShapeRd__lFQOMQ",
       "self": "pointer",
       "indirect_result": true,
-      "args": [{"kind": "int", "reg": 0}, {"kind": "int", "reg": 1}],
-      "hidden": [{"name": "receiver-metadata", "reg": 2}, {"name": "shape-metadata", "reg": 3}, {"name": "receiver-witness", "reg": 4}, {"name": "shape-witness", "reg": 5}],
-      "result": {"kind": "none"}
+      "args": [
+        {
+          "kind": "int",
+          "reg": 0
+        },
+        {
+          "kind": "int",
+          "reg": 1
+        }
+      ],
+      "hidden": [
+        {
+          "name": "receiver-metadata",
+          "reg": 2
+        },
+        {
+          "name": "shape-metadata",
+          "reg": 3
+        },
+        {
+          "name": "receiver-witness",
+          "reg": 4
+        },
+        {
+          "name": "shape-witness",
+          "reg": 5
+        }
+      ],
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "ModifierSymbolRenderingMode",
@@ -383,9 +989,25 @@
       "descriptor": "$s7SwiftUI4ViewPAAE19symbolRenderingModeyQrAA06SymboleF0VSgFQOMQ",
       "self": "pointer",
       "indirect_result": true,
-      "args": [{"kind": "int", "reg": 0}],
-      "hidden": [{"name": "receiver-metadata", "reg": 1}, {"name": "receiver-witness", "reg": 2}],
-      "result": {"kind": "none"}
+      "args": [
+        {
+          "kind": "int",
+          "reg": 0
+        }
+      ],
+      "hidden": [
+        {
+          "name": "receiver-metadata",
+          "reg": 1
+        },
+        {
+          "name": "receiver-witness",
+          "reg": 2
+        }
+      ],
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "ModifierFontWeight",
@@ -395,9 +1017,31 @@
       "descriptor": "$s7SwiftUI4ViewPAAE10fontWeightyQrAA4FontV0E0VSgFQOMQ",
       "self": "pointer",
       "indirect_result": true,
-      "args": [{"kind": "int", "reg": 0}, {"kind": "int", "width": 1, "align": 1, "reg": 1}],
-      "hidden": [{"name": "receiver-metadata", "reg": 2}, {"name": "receiver-witness", "reg": 3}],
-      "result": {"kind": "none"}
+      "args": [
+        {
+          "kind": "int",
+          "reg": 0
+        },
+        {
+          "kind": "int",
+          "width": 1,
+          "align": 1,
+          "reg": 1
+        }
+      ],
+      "hidden": [
+        {
+          "name": "receiver-metadata",
+          "reg": 2
+        },
+        {
+          "name": "receiver-witness",
+          "reg": 3
+        }
+      ],
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "ModifierPointerStyle",
@@ -407,9 +1051,25 @@
       "descriptor": "$s7SwiftUI4ViewPAAE12pointerStyleyQrAA07PointerE0VSgFQOMQ",
       "self": "pointer",
       "indirect_result": true,
-      "args": [{"kind": "int", "reg": 0}],
-      "hidden": [{"name": "receiver-metadata", "reg": 1}, {"name": "receiver-witness", "reg": 2}],
-      "result": {"kind": "none"}
+      "args": [
+        {
+          "kind": "int",
+          "reg": 0
+        }
+      ],
+      "hidden": [
+        {
+          "name": "receiver-metadata",
+          "reg": 1
+        },
+        {
+          "name": "receiver-witness",
+          "reg": 2
+        }
+      ],
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "ModifierOffset",
@@ -419,9 +1079,29 @@
       "descriptor": "$s7SwiftUI4ViewPAAE6offset1x1yQr12CoreGraphics7CGFloatV_AItFQOMQ",
       "self": "pointer",
       "indirect_result": true,
-      "args": [{"kind": "float", "reg": 0}, {"kind": "float", "reg": 1}],
-      "hidden": [{"name": "receiver-metadata", "reg": 0}, {"name": "receiver-witness", "reg": 1}],
-      "result": {"kind": "none"}
+      "args": [
+        {
+          "kind": "float",
+          "reg": 0
+        },
+        {
+          "kind": "float",
+          "reg": 1
+        }
+      ],
+      "hidden": [
+        {
+          "name": "receiver-metadata",
+          "reg": 0
+        },
+        {
+          "name": "receiver-witness",
+          "reg": 1
+        }
+      ],
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "ModifierBold",
@@ -431,9 +1111,27 @@
       "descriptor": "$s7SwiftUI4ViewPAAE4boldyQrSbFQOMQ",
       "self": "pointer",
       "indirect_result": true,
-      "args": [{"kind": "int", "width": 1, "align": 1, "reg": 0}],
-      "hidden": [{"name": "receiver-metadata", "reg": 1}, {"name": "receiver-witness", "reg": 2}],
-      "result": {"kind": "none"}
+      "args": [
+        {
+          "kind": "int",
+          "width": 1,
+          "align": 1,
+          "reg": 0
+        }
+      ],
+      "hidden": [
+        {
+          "name": "receiver-metadata",
+          "reg": 1
+        },
+        {
+          "name": "receiver-witness",
+          "reg": 2
+        }
+      ],
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "ModifierItalic",
@@ -443,9 +1141,27 @@
       "descriptor": "$s7SwiftUI4ViewPAAE6italicyQrSbFQOMQ",
       "self": "pointer",
       "indirect_result": true,
-      "args": [{"kind": "int", "width": 1, "align": 1, "reg": 0}],
-      "hidden": [{"name": "receiver-metadata", "reg": 1}, {"name": "receiver-witness", "reg": 2}],
-      "result": {"kind": "none"}
+      "args": [
+        {
+          "kind": "int",
+          "width": 1,
+          "align": 1,
+          "reg": 0
+        }
+      ],
+      "hidden": [
+        {
+          "name": "receiver-metadata",
+          "reg": 1
+        },
+        {
+          "name": "receiver-witness",
+          "reg": 2
+        }
+      ],
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "ModifierScale",
@@ -455,9 +1171,33 @@
       "descriptor": "$s7SwiftUI4ViewPAAE11scaleEffect_6anchorQr12CoreGraphics7CGFloatV_AA9UnitPointVtFQOMQ",
       "self": "pointer",
       "indirect_result": true,
-      "args": [{"kind": "float", "reg": 0}, {"kind": "float", "reg": 1}, {"kind": "float", "reg": 2}],
-      "hidden": [{"name": "receiver-metadata", "reg": 0}, {"name": "receiver-witness", "reg": 1}],
-      "result": {"kind": "none"}
+      "args": [
+        {
+          "kind": "float",
+          "reg": 0
+        },
+        {
+          "kind": "float",
+          "reg": 1
+        },
+        {
+          "kind": "float",
+          "reg": 2
+        }
+      ],
+      "hidden": [
+        {
+          "name": "receiver-metadata",
+          "reg": 0
+        },
+        {
+          "name": "receiver-witness",
+          "reg": 1
+        }
+      ],
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "ModifierRotation",
@@ -467,9 +1207,33 @@
       "descriptor": "$s7SwiftUI4ViewPAAE14rotationEffect_6anchorQrAA5AngleV_AA9UnitPointVtFQOMQ",
       "self": "pointer",
       "indirect_result": true,
-      "args": [{"kind": "float", "reg": 0}, {"kind": "float", "reg": 1}, {"kind": "float", "reg": 2}],
-      "hidden": [{"name": "receiver-metadata", "reg": 0}, {"name": "receiver-witness", "reg": 1}],
-      "result": {"kind": "none"}
+      "args": [
+        {
+          "kind": "float",
+          "reg": 0
+        },
+        {
+          "kind": "float",
+          "reg": 1
+        },
+        {
+          "kind": "float",
+          "reg": 2
+        }
+      ],
+      "hidden": [
+        {
+          "name": "receiver-metadata",
+          "reg": 0
+        },
+        {
+          "name": "receiver-witness",
+          "reg": 1
+        }
+      ],
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "ModifierFrame",
@@ -479,9 +1243,49 @@
       "descriptor": "$s7SwiftUI4ViewPAAE5frame5width6height9alignmentQr12CoreGraphics7CGFloatVSg_AkA9AlignmentVtFQOMQ",
       "self": "pointer",
       "indirect_result": true,
-      "args": [{"kind": "int", "reg": 0}, {"kind": "int", "width": 1, "align": 1, "reg": 1}, {"kind": "int", "reg": 2}, {"kind": "int", "width": 1, "align": 1, "reg": 3}, {"kind": "int", "reg": 4}, {"kind": "int", "reg": 5}],
-      "hidden": [{"name": "receiver-metadata", "reg": 6}, {"name": "receiver-witness", "reg": 7}],
-      "result": {"kind": "none"}
+      "args": [
+        {
+          "kind": "int",
+          "reg": 0
+        },
+        {
+          "kind": "int",
+          "width": 1,
+          "align": 1,
+          "reg": 1
+        },
+        {
+          "kind": "int",
+          "reg": 2
+        },
+        {
+          "kind": "int",
+          "width": 1,
+          "align": 1,
+          "reg": 3
+        },
+        {
+          "kind": "int",
+          "reg": 4
+        },
+        {
+          "kind": "int",
+          "reg": 5
+        }
+      ],
+      "hidden": [
+        {
+          "name": "receiver-metadata",
+          "reg": 6
+        },
+        {
+          "name": "receiver-witness",
+          "reg": 7
+        }
+      ],
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "ModifierPadding",
@@ -491,9 +1295,37 @@
       "descriptor": "$s7SwiftUI4ViewPAAE7paddingyQrAA4EdgeO3SetV_12CoreGraphics7CGFloatVSgtFQOMQ",
       "self": "pointer",
       "indirect_result": true,
-      "args": [{"kind": "int", "width": 1, "align": 1, "reg": 0}, {"kind": "int", "reg": 1}, {"kind": "int", "width": 1, "align": 1, "reg": 2}],
-      "hidden": [{"name": "receiver-metadata", "reg": 3}, {"name": "receiver-witness", "reg": 4}],
-      "result": {"kind": "none"}
+      "args": [
+        {
+          "kind": "int",
+          "width": 1,
+          "align": 1,
+          "reg": 0
+        },
+        {
+          "kind": "int",
+          "reg": 1
+        },
+        {
+          "kind": "int",
+          "width": 1,
+          "align": 1,
+          "reg": 2
+        }
+      ],
+      "hidden": [
+        {
+          "name": "receiver-metadata",
+          "reg": 3
+        },
+        {
+          "name": "receiver-witness",
+          "reg": 4
+        }
+      ],
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "ModifierShadow",
@@ -503,9 +1335,37 @@
       "descriptor": "$s7SwiftUI4ViewPAAE6shadow5color6radius1x1yQrAA5ColorV_12CoreGraphics7CGFloatVA2MtFQOMQ",
       "self": "pointer",
       "indirect_result": true,
-      "args": [{"kind": "int", "reg": 0}, {"kind": "float", "reg": 0}, {"kind": "float", "reg": 1}, {"kind": "float", "reg": 2}],
-      "hidden": [{"name": "receiver-metadata", "reg": 1}, {"name": "receiver-witness", "reg": 2}],
-      "result": {"kind": "none"}
+      "args": [
+        {
+          "kind": "int",
+          "reg": 0
+        },
+        {
+          "kind": "float",
+          "reg": 0
+        },
+        {
+          "kind": "float",
+          "reg": 1
+        },
+        {
+          "kind": "float",
+          "reg": 2
+        }
+      ],
+      "hidden": [
+        {
+          "name": "receiver-metadata",
+          "reg": 1
+        },
+        {
+          "name": "receiver-witness",
+          "reg": 2
+        }
+      ],
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "ModifierForeground",
@@ -515,9 +1375,34 @@
       "descriptor": "$s7SwiftUI4ViewPAAE15foregroundStyleyQrqd__AA05ShapeE0Rd__lFQOMQ",
       "self": "pointer",
       "indirect_result": true,
-      "args": [{"kind": "int", "reg": 0, "ownership": "borrow"}],
-      "hidden": [{"name": "receiver-metadata", "reg": 1}, {"name": "style-metadata", "reg": 2}, {"name": "receiver-witness", "reg": 3}, {"name": "style-witness", "reg": 4}],
-      "result": {"kind": "none"}
+      "args": [
+        {
+          "kind": "int",
+          "reg": 0,
+          "ownership": "borrow"
+        }
+      ],
+      "hidden": [
+        {
+          "name": "receiver-metadata",
+          "reg": 1
+        },
+        {
+          "name": "style-metadata",
+          "reg": 2
+        },
+        {
+          "name": "receiver-witness",
+          "reg": 3
+        },
+        {
+          "name": "style-witness",
+          "reg": 4
+        }
+      ],
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "ModifierDisabled",
@@ -527,9 +1412,27 @@
       "descriptor": "$s7SwiftUI4ViewPAAE8disabledyQrSbFQOMQ",
       "self": "pointer",
       "indirect_result": true,
-      "args": [{"kind": "int", "width": 1, "align": 1, "reg": 0}],
-      "hidden": [{"name": "receiver-metadata", "reg": 1}, {"name": "receiver-witness", "reg": 2}],
-      "result": {"kind": "none"}
+      "args": [
+        {
+          "kind": "int",
+          "width": 1,
+          "align": 1,
+          "reg": 0
+        }
+      ],
+      "hidden": [
+        {
+          "name": "receiver-metadata",
+          "reg": 1
+        },
+        {
+          "name": "receiver-witness",
+          "reg": 2
+        }
+      ],
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "ModifierBlur",
@@ -539,9 +1442,31 @@
       "descriptor": "$s7SwiftUI4ViewPAAE4blur6radius6opaqueQr12CoreGraphics7CGFloatV_SbtFQOMQ",
       "self": "pointer",
       "indirect_result": true,
-      "args": [{"kind": "float", "reg": 0}, {"kind": "int", "width": 1, "align": 1, "reg": 0}],
-      "hidden": [{"name": "receiver-metadata", "reg": 1}, {"name": "receiver-witness", "reg": 2}],
-      "result": {"kind": "none"}
+      "args": [
+        {
+          "kind": "float",
+          "reg": 0
+        },
+        {
+          "kind": "int",
+          "width": 1,
+          "align": 1,
+          "reg": 0
+        }
+      ],
+      "hidden": [
+        {
+          "name": "receiver-metadata",
+          "reg": 1
+        },
+        {
+          "name": "receiver-witness",
+          "reg": 2
+        }
+      ],
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "TextLineStylePatternSolid",
@@ -550,7 +1475,9 @@
       "symbol": "$s7SwiftUI4TextV9LineStyleV7PatternV5solidAGvgZ",
       "self": "none",
       "indirect_result": true,
-      "result": {"kind": "none"}
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "ModifierUnderline",
@@ -560,9 +1487,35 @@
       "descriptor": "$s7SwiftUI4ViewPAAE9underline_7pattern5colorQrSb_AA4TextV9LineStyleV7PatternVAA5ColorVSgtFQOMQ",
       "self": "pointer",
       "indirect_result": true,
-      "args": [{"kind": "int", "width": 1, "align": 1, "reg": 0}, {"kind": "int", "reg": 1}, {"kind": "int", "reg": 2}],
-      "hidden": [{"name": "receiver-metadata", "reg": 3}, {"name": "receiver-witness", "reg": 4}],
-      "result": {"kind": "none"}
+      "args": [
+        {
+          "kind": "int",
+          "width": 1,
+          "align": 1,
+          "reg": 0
+        },
+        {
+          "kind": "int",
+          "reg": 1
+        },
+        {
+          "kind": "int",
+          "reg": 2
+        }
+      ],
+      "hidden": [
+        {
+          "name": "receiver-metadata",
+          "reg": 3
+        },
+        {
+          "name": "receiver-witness",
+          "reg": 4
+        }
+      ],
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "ModifierBorder",
@@ -572,9 +1525,38 @@
       "descriptor": "$s7SwiftUI4ViewPAAE6border_5widthQrqd___12CoreGraphics7CGFloatVtAA10ShapeStyleRd__lFQOMQ",
       "self": "pointer",
       "indirect_result": true,
-      "args": [{"kind": "int", "reg": 0, "ownership": "borrow"}, {"kind": "float", "reg": 0}],
-      "hidden": [{"name": "receiver-metadata", "reg": 1}, {"name": "style-metadata", "reg": 2}, {"name": "receiver-witness", "reg": 3}, {"name": "style-witness", "reg": 4}],
-      "result": {"kind": "none"}
+      "args": [
+        {
+          "kind": "int",
+          "reg": 0,
+          "ownership": "borrow"
+        },
+        {
+          "kind": "float",
+          "reg": 0
+        }
+      ],
+      "hidden": [
+        {
+          "name": "receiver-metadata",
+          "reg": 1
+        },
+        {
+          "name": "style-metadata",
+          "reg": 2
+        },
+        {
+          "name": "receiver-witness",
+          "reg": 3
+        },
+        {
+          "name": "style-witness",
+          "reg": 4
+        }
+      ],
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "ModifierAspect",
@@ -584,9 +1566,37 @@
       "descriptor": "$s7SwiftUI4ViewPAAE11aspectRatio_11contentModeQr12CoreGraphics7CGFloatVSg_AA07ContentG0OtFQOMQ",
       "self": "pointer",
       "indirect_result": true,
-      "args": [{"kind": "int", "reg": 0}, {"kind": "int", "width": 1, "align": 1, "reg": 1}, {"kind": "int", "width": 1, "align": 1, "reg": 2}],
-      "hidden": [{"name": "receiver-metadata", "reg": 3}, {"name": "receiver-witness", "reg": 4}],
-      "result": {"kind": "none"}
+      "args": [
+        {
+          "kind": "int",
+          "reg": 0
+        },
+        {
+          "kind": "int",
+          "width": 1,
+          "align": 1,
+          "reg": 1
+        },
+        {
+          "kind": "int",
+          "width": 1,
+          "align": 1,
+          "reg": 2
+        }
+      ],
+      "hidden": [
+        {
+          "name": "receiver-metadata",
+          "reg": 3
+        },
+        {
+          "name": "receiver-witness",
+          "reg": 4
+        }
+      ],
+      "result": {
+        "kind": "none"
+      }
     },
     {
       "name": "ZStackInit",
@@ -595,10 +1605,48 @@
       "symbol": "$s7SwiftUI6ZStackV9alignment7contentACyxGAA9AlignmentV_xyXEtcfC",
       "self": "none",
       "indirect_result": true,
-      "args": [{"kind": "int", "reg": 0}, {"kind": "int", "reg": 1}, {"kind": "int", "reg": 2}, {"kind": "int", "reg": 3}],
-      "hidden": [{"name": "content-metadata", "reg": 4}, {"name": "content-witness", "reg": 5}],
-      "result": {"kind": "none"},
-      "wrapper": {"kind": "stack", "name": "ZStack", "descriptor": "$s7SwiftUI6ZStackVMn", "descriptor_name": "zstackDescriptor", "align": "getter", "align_getter": "AlignmentCenter", "align_words": 2, "spacing": false, "helper": "zstackWith"}
+      "args": [
+        {
+          "kind": "int",
+          "reg": 0
+        },
+        {
+          "kind": "int",
+          "reg": 1
+        },
+        {
+          "kind": "int",
+          "reg": 2
+        },
+        {
+          "kind": "int",
+          "reg": 3
+        }
+      ],
+      "hidden": [
+        {
+          "name": "content-metadata",
+          "reg": 4
+        },
+        {
+          "name": "content-witness",
+          "reg": 5
+        }
+      ],
+      "result": {
+        "kind": "none"
+      },
+      "wrapper": {
+        "kind": "stack",
+        "name": "ZStack",
+        "descriptor": "$s7SwiftUI6ZStackVMn",
+        "descriptor_name": "zstackDescriptor",
+        "align": "getter",
+        "align_getter": "AlignmentCenter",
+        "align_words": 2,
+        "spacing": false,
+        "helper": "zstackWith"
+      }
     },
     {
       "name": "GroupInit",
@@ -607,10 +1655,37 @@
       "symbol": "$s7SwiftUI5GroupVA2A4ViewRzlE7contentACyxGxyXE_tcfC",
       "self": "none",
       "indirect_result": true,
-      "args": [{"kind": "int", "reg": 0}, {"kind": "int", "reg": 1}],
-      "hidden": [{"name": "content-metadata", "reg": 2}, {"name": "content-witness", "reg": 3}],
-      "result": {"kind": "none"},
-      "wrapper": {"kind": "stack", "name": "Group", "descriptor": "$s7SwiftUI5GroupVMn", "descriptor_name": "groupDescriptor", "align": "none", "spacing": false}
+      "args": [
+        {
+          "kind": "int",
+          "reg": 0
+        },
+        {
+          "kind": "int",
+          "reg": 1
+        }
+      ],
+      "hidden": [
+        {
+          "name": "content-metadata",
+          "reg": 2
+        },
+        {
+          "name": "content-witness",
+          "reg": 3
+        }
+      ],
+      "result": {
+        "kind": "none"
+      },
+      "wrapper": {
+        "kind": "stack",
+        "name": "Group",
+        "descriptor": "$s7SwiftUI5GroupVMn",
+        "descriptor_name": "groupDescriptor",
+        "align": "none",
+        "spacing": false
+      }
     }
   ]
 }

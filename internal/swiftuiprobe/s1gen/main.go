@@ -27,17 +27,26 @@ type lookup struct {
 }
 
 type call struct {
-	Name           string       `json:"name"`
-	Identity       string       `json:"identity"`
-	MinimumMacOS   string       `json:"minimum_macos"`
-	Symbol         string       `json:"symbol"`
-	Descriptor     string       `json:"descriptor,omitempty"`
-	Self           string       `json:"self"`
-	IndirectResult bool         `json:"indirect_result,omitempty"`
-	Args           []argument   `json:"args,omitempty"`
-	Hidden         []hidden     `json:"hidden,omitempty"`
-	Result         result       `json:"result"`
-	Wrapper        *wrapperSpec `json:"wrapper,omitempty"`
+	Name           string        `json:"name"`
+	Identity       string        `json:"identity"`
+	MinimumMacOS   string        `json:"minimum_macos"`
+	Symbol         string        `json:"symbol"`
+	Descriptor     string        `json:"descriptor,omitempty"`
+	Self           string        `json:"self"`
+	IndirectResult bool          `json:"indirect_result,omitempty"`
+	Args           []argument    `json:"args,omitempty"`
+	Hidden         []hidden      `json:"hidden,omitempty"`
+	Result         result        `json:"result"`
+	Wrapper        *wrapperSpec  `json:"wrapper,omitempty"`
+	Wrappers       []wrapperSpec `json:"wrappers,omitempty"`
+}
+
+// allWrappers returns every wrapper spec attached to the call.
+func (c *call) allWrappers() []wrapperSpec {
+	if c.Wrapper != nil {
+		return append([]wrapperSpec{*c.Wrapper}, c.Wrappers...)
+	}
+	return c.Wrappers
 }
 
 type argument struct {
@@ -73,6 +82,22 @@ type wrapperSpec struct {
 	AlignWords     int    `json:"align_words,omitempty"`
 	Spacing        bool   `json:"spacing"`
 	Helper         string `json:"helper,omitempty"`
+	// Route selects the delegation target. Empty means buildStack (the
+	// U5a/U5b shape). "stack" targets the pre-S1 a.stack helper; "stackS1"
+	// targets a.stackS1 with optional-spacing support.
+	Route                 string `json:"route,omitempty"`
+	AlignSymbolName       string `json:"align_symbol_name,omitempty"`
+	AlignSymbol           string `json:"align_symbol,omitempty"`
+	InitializerSymbolName string `json:"initializer_symbol_name,omitempty"`
+	AlignCall             string `json:"align_call,omitempty"`
+	InitCall              string `json:"init_call,omitempty"`
+	EnumType              string `json:"enum_type,omitempty"`
+	EnumCase              string `json:"enum_case,omitempty"`
+	Axis                  string `json:"axis,omitempty"`
+	// ContainerName overrides the label passed to a.stack/a.stackS1 when it
+	// differs from the method name (e.g. HStackAligned labels itself
+	// "HStack").
+	ContainerName string `json:"container_name,omitempty"`
 }
 
 func main() {
@@ -147,8 +172,8 @@ func validate(m *manifest) error {
 		if err := plan.Validate(); err != nil {
 			return fmt.Errorf("call %s: %w", c.Name, err)
 		}
-		if c.Wrapper != nil {
-			w := c.Wrapper
+		for i := range c.allWrappers() {
+			w := &c.allWrappers()[i]
 			if w.Kind != "stack" {
 				return fmt.Errorf("call %s: wrapper kind %q must be \"stack\"", c.Name, w.Kind)
 			}
@@ -158,30 +183,46 @@ func validate(m *manifest) error {
 			if w.Descriptor == "" {
 				return fmt.Errorf("call %s: wrapper descriptor missing", c.Name)
 			}
-			switch w.Align {
-			case "none":
-			case "getter":
-				found := false
-				for _, c2 := range m.Calls {
-					if c2.Name == w.AlignGetter {
-						found = true
-						break
+			switch w.Route {
+			case "", "buildStack":
+				switch w.Align {
+				case "none":
+				case "getter":
+					found := false
+					for _, c2 := range m.Calls {
+						if c2.Name == w.AlignGetter {
+							found = true
+							break
+						}
 					}
+					if !found {
+						return fmt.Errorf("call %s: wrapper align_getter %q is not a manifest call", c.Name, w.AlignGetter)
+					}
+					if w.AlignWords < 1 || w.AlignWords > 2 {
+						return fmt.Errorf("call %s: wrapper align_words must be 1 or 2", c.Name)
+					}
+				default:
+					return fmt.Errorf("call %s: wrapper align %q unsupported", c.Name, w.Align)
 				}
-				if !found {
-					return fmt.Errorf("call %s: wrapper align_getter %q is not a manifest call", c.Name, w.AlignGetter)
+				if (w.Align == "getter") != (w.AlignWords > 0) {
+					return fmt.Errorf("call %s: align_getter and align_words must be set together", c.Name)
 				}
-				if w.AlignWords < 1 || w.AlignWords > 2 {
-					return fmt.Errorf("call %s: wrapper align_words must be 1 or 2", c.Name)
+			case "stack":
+				if !token.IsIdentifier(w.AlignSymbolName) || w.AlignSymbol == "" || !token.IsIdentifier(w.InitializerSymbolName) {
+					return fmt.Errorf("call %s: stack route needs align_symbol_name, align_symbol, initializer_symbol_name", c.Name)
+				}
+			case "stackS1":
+				if !token.IsIdentifier(w.AlignCall) || !token.IsIdentifier(w.InitCall) {
+					return fmt.Errorf("call %s: stackS1 route needs align_call and init_call", c.Name)
+				}
+				if w.EnumType == "" || w.EnumCase == "" || w.Axis == "" {
+					return fmt.Errorf("call %s: stackS1 route needs enum_type, enum_case, axis", c.Name)
 				}
 			default:
-				return fmt.Errorf("call %s: wrapper align %q unsupported", c.Name, w.Align)
+				return fmt.Errorf("call %s: wrapper route %q unsupported", c.Name, w.Route)
 			}
 			if w.Helper != "" && !token.IsIdentifier(w.Helper) {
 				return fmt.Errorf("call %s: incomplete wrapper helper", c.Name)
-			}
-			if (w.Align == "getter") != (w.AlignWords > 0) {
-				return fmt.Errorf("call %s: align_getter and align_words must be set together", c.Name)
 			}
 		}
 	}
@@ -435,32 +476,73 @@ func fatal(err error) {
 // alignment callback (align "none").
 func renderWrappers(m manifest) ([]byte, error) {
 	var b bytes.Buffer
+	needsFmt := false
+	var body bytes.Buffer
+	emittedDesc := map[string]bool{}
+	for _, c := range m.Calls {
+		for i := range c.allWrappers() {
+			w := &c.allWrappers()[i]
+			if !emittedDesc[w.DescriptorName] {
+				emittedDesc[w.DescriptorName] = true
+				fmt.Fprintf(&body, "const %s = %q\n\n", w.DescriptorName, w.Descriptor)
+			}
+			label := w.ContainerName
+			if label == "" {
+				label = w.Name
+			}
+			doc := fmt.Sprintf("// %s consumes children as a passthrough container; its initializer is the\n// measured %s plan.\n", w.Name, c.Name)
+			switch w.Route {
+			case "", "buildStack":
+				if w.Helper == "" {
+					writeStackBody(&body, w, c.Name, w.Name, "children ...*View", w.DescriptorName, doc)
+					continue
+				}
+				// Public variadic method delegating through the helper's
+				// descriptor parameter, then the descriptor-parameterized
+				// helper carrying the buildStack body (required by the
+				// wrong-descriptor refusal tests).
+				fmt.Fprintf(&body, "%sfunc (a *App) %s(children ...*View) (*View, error) {\n", doc, w.Name)
+				fmt.Fprintf(&body, "\treturn a.%s(%s, children)\n}\n\n", w.Helper, w.DescriptorName)
+				writeStackBody(&body, w, c.Name, w.Helper, "descriptor string, children []*View", "descriptor", "")
+			case "stack":
+				fmt.Fprintf(&body, "%sfunc (a *App) %s(children ...*View) (*View, error) {\n", doc, w.Name)
+				fmt.Fprintf(&body, "\treturn a.stack(%q, %s, %s, %s, children)\n}\n\n", label, w.DescriptorName, w.AlignSymbolName, w.InitializerSymbolName)
+			case "stackS1":
+				needsFmt = true
+				params := fmt.Sprintf("alignment %s, children ...*View", w.EnumType)
+				spacingArg := "nil"
+				if w.Spacing {
+					params = fmt.Sprintf("alignment %s, spacing float64, children ...*View", w.EnumType)
+					spacingArg = "&spacing"
+				}
+				fmt.Fprintf(&body, "func (a *App) %s(%s) (*View, error) {\n", w.Name, params)
+				b := &body
+				fmt.Fprintf(b, "\tswitch alignment {\n")
+				fmt.Fprintf(b, "\tcase %s:\n", w.EnumCase)
+				fmt.Fprintf(b, "\t\treturn a.stackS1(%q, %s, %s, %s, %s, children)\n", label, w.DescriptorName, w.AlignCall, w.InitCall, spacingArg)
+				fmt.Fprintf(b, "\tdefault:\n")
+				fmt.Fprintf(b, "\t\treturn nil, fmt.Errorf(\"swiftui: unsupported %s alignment %%d\", alignment)\n", w.Axis)
+				b.WriteString("\t}\n}\n\n")
+			}
+		}
+	}
 	b.WriteString("// Code generated by s1gen; DO NOT EDIT.\n")
 	b.WriteString("//go:build darwin && arm64\n\n")
 	b.WriteString("package swiftui\n\n")
-	b.WriteString("import \"github.com/tmc/swiftgo/swiftcall\"\n\n")
-	for _, c := range m.Calls {
-		w := c.Wrapper
-		if w == nil {
-			continue
-		}
-		fmt.Fprintf(&b, "const %s = %q\n\n", w.DescriptorName, w.Descriptor)
-		doc := fmt.Sprintf("// %s consumes children as a passthrough container; its initializer is the\n// measured %s plan.\n", w.Name, c.Name)
-		if w.Helper == "" {
-			writeWrapperBody(&b, w, c.Name, w.Name, "children ...*View", w.DescriptorName, doc)
-			continue
-		}
-		// Public variadic method delegating through the helper's descriptor
-		// parameter, then the descriptor-parameterized helper carrying the
-		// buildStack body (required by the wrong-descriptor refusal tests).
-		fmt.Fprintf(&b, "%sfunc (a *App) %s(children ...*View) (*View, error) {\n", doc, w.Name)
-		fmt.Fprintf(&b, "\treturn a.%s(%s, children)\n}\n\n", w.Helper, w.DescriptorName)
-		writeWrapperBody(&b, w, c.Name, w.Helper, "descriptor string, children []*View", "descriptor", "")
+	if needsFmt {
+		b.WriteString("import (\n\t\"fmt\"\n\n")
 	}
+	b.WriteString("\t\"github.com/tmc/swiftgo/swiftcall\"\n")
+	if needsFmt {
+		b.WriteString(")\n")
+	} else {
+		b.WriteString("\n")
+	}
+	b.Write(body.Bytes())
 	return format.Source(b.Bytes())
 }
 
-func writeWrapperBody(b *bytes.Buffer, w *wrapperSpec, callName, name, params, descExpr, doc string) {
+func writeStackBody(b *bytes.Buffer, w *wrapperSpec, callName, name, params, descExpr, doc string) {
 	if doc != "" {
 		b.WriteString(doc)
 	}

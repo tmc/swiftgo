@@ -14,8 +14,6 @@ import (
 // Mangled SwiftUI symbols used by HStack and Spacer. The comment above each
 // constant is its `swift demangle` output.
 const (
-	// nominal type descriptor for SwiftUI.HStack
-	hstackDescriptor = "$s7SwiftUI6HStackVMn"
 	// static SwiftUI.VerticalAlignment.center.getter : SwiftUI.VerticalAlignment
 	verticalAlignmentCenter = "$s7SwiftUI17VerticalAlignmentV6centerACvgZ"
 )
@@ -27,33 +25,6 @@ const (
 	// VerticalAlignmentTop aligns children on their top edges.
 	VerticalAlignmentTop VerticalAlignment = iota
 )
-
-// HStack consumes children and returns their balanced binary TupleView fold
-// laid out horizontally.
-func (a *App) HStack(children ...*View) (*View, error) {
-	return a.stack("HStack", hstackDescriptor, verticalAlignmentCenter, s1SymbolHStackInit, children)
-}
-
-// HStackAligned consumes children and returns their balanced binary TupleView
-// fold with the requested vertical alignment.
-func (a *App) HStackAligned(alignment VerticalAlignment, children ...*View) (*View, error) {
-	switch alignment {
-	case VerticalAlignmentTop:
-		return a.stackS1("HStack", hstackDescriptor, s1VerticalAlignmentTop, s1HStackInit, nil, children)
-	default:
-		return nil, fmt.Errorf("swiftui: unsupported vertical alignment %d", alignment)
-	}
-}
-
-// HStackAlignedSpaced is HStackAligned with non-nil spacing.
-func (a *App) HStackAlignedSpaced(alignment VerticalAlignment, spacing float64, children ...*View) (*View, error) {
-	switch alignment {
-	case VerticalAlignmentTop:
-		return a.stackS1("HStack", hstackDescriptor, s1VerticalAlignmentTop, s1HStackInit, &spacing, children)
-	default:
-		return nil, fmt.Errorf("swiftui: unsupported vertical alignment %d", alignment)
-	}
-}
 
 // Spacer returns a view that expands along its stack's axis.
 func (a *App) Spacer() (*View, error) {
