@@ -37,6 +37,10 @@ type f2ModuleReport struct {
 	Histogram            map[string]int    `json:"histogram,omitempty"`
 	ExportedImports      []string          `json:"exported_imports,omitempty"`
 	OriginallyDefinedInN int               `json:"originally_defined_in,omitempty"`
+	// DuplicateOf is set for Cryptex-rooted byte-identical twins of a
+	// Frameworks-rooted interface. Files are inventoried (provenance) but
+	// excluded from declaration totals: every declaration indexed once.
+	DuplicateOf string `json:"duplicate_of,omitempty"`
 }
 
 type f2Report struct {
@@ -51,13 +55,16 @@ type f2Report struct {
 // baseline (swiftgen/testdata/f2-discovery-baseline.json, SDK-relative
 // paths). Missing = the walk narrowed; extra = baseline stale. Either way
 // the gate goes RED — this is the tooth aimed at discovery itself.
+var f2DupTwins map[string]string
+
 func f2CheckBaseline(discovered []string, sdk string) error {
 	raw, err := f2BaselineFS.ReadFile("testdata/f2-discovery-baseline.json")
 	if err != nil {
 		return fmt.Errorf("read discovery baseline: %w", err)
 	}
 	var bl struct {
-		Interfaces []string `json:"interfaces"`
+		Interfaces        []string               `json:"interfaces"`
+		CryptexDuplicates []map[string]string    `json:"cryptex_duplicates"`
 	}
 	if err := json.Unmarshal(raw, &bl); err != nil {
 		return err
@@ -87,6 +94,16 @@ func f2CheckBaseline(discovered []string, sdk string) error {
 			extra = append(extra, rel)
 		}
 	}
+	twins := map[string]string{}
+	for _, d := range bl.CryptexDuplicates {
+		if t := d["twin"]; t != "" && !strings.HasPrefix(t, "(") {
+			twins[d["interface"]] = t
+			if !want[t] {
+				return fmt.Errorf("F2 baseline integrity: twin %q of %q not itself in baseline", t, d["interface"])
+			}
+		}
+	}
+	f2DupTwins = twins
 	sort.Strings(missing)
 	sort.Strings(extra)
 	if len(missing) > 0 || len(extra) > 0 {
@@ -248,6 +265,16 @@ func TestF2SDKWideAccounting(t *testing.T) {
 	failures := 0
 	for _, p := range files {
 		m := f2AccountOne(p)
+		if root := sdkRoot(t); f2DupTwins != nil {
+			if rel, err := filepath.Rel(root, p); err == nil {
+				if twin, ok := f2DupTwins[rel]; ok {
+					m.DuplicateOf = twin
+					m.DeclCount = 0 // counted once via its Frameworks twin
+					m.Kinds = nil
+					m.Histogram = nil
+				}
+			}
+		}
 		if m.ParseError != "" {
 			failures++
 			t.Logf("MODULE FAILURE: %s: %s", m.Path, m.ParseError)

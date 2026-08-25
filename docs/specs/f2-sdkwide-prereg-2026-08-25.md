@@ -75,3 +75,31 @@ hardcoded discovery, closure checker) and proved only map-membership. Rebuilt:
   genuine comparison path. Verified red.
 - Synthetic subtest retained but renamed BaselineValidatorMapSemantics — it
   no longer stands as the discovery gate.
+
+## ADDENDUM 3 — Cryptex duplicates: measured, ruled, encoded
+
+Question from 8A8CFC97: are the 20 Cryptex interfaces byte-identical
+duplicates of Frameworks-rooted twins, or distinct content?
+
+**MEASURED: all 20 byte-identical (sha256-equal to their twins after removing
+the /System/Cryptexes/OS/ segment; 0 differing, 0 twinless).** Confirms the
+analyzer's independent measurement. My own first pass reported "no-twin: 20"
+— that was a leading-slash substring bug in MY matcher, the same failure shape
+as their bash ${var/...} no-op. A contradiction with their known-identical
+hand-hashed pair is what would have exposed it; caught by re-running before
+publishing.
+
+RULING on files-vs-modules denominator:
+- 884 stays published as the FILE count — the gate text ("every public Swift
+  interface discoverable in the selected macOS SDK") reads as files, and the
+  baseline artifact now records each Cryptex twin relationship explicitly.
+- Declaration totals count every declaration EXACTLY ONCE: the accounting run
+  parses all 884 (provenance) but zeroes DeclCount/Kinds/Histogram for
+  DuplicateOf files. The duplicate map is committed IN the baseline artifact,
+  so nobody can silently narrow the walk OR silently double-count.
+- Both numbers travel together everywhere: 884 files / N distinct-content
+  declarations (N = TotalDecls after dedupe).
+
+The fifth tooth plus this twin map means: narrowing the walk → red;
+double-counting a moved-in duplicate → visible per-record via DuplicateOf;
+baseline drift either direction → red.

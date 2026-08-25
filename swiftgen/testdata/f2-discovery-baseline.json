@@ -885,5 +885,87 @@
 "usr/lib/swift/simd.swiftmodule/arm64e-apple-macos.swiftinterface",
 "usr/lib/swift/simd.swiftmodule/x86_64-apple-ios-macabi.swiftinterface",
 "usr/lib/swift/simd.swiftmodule/x86_64-apple-macos.swiftinterface"
+],
+"cryptex_duplicates": [
+{
+"interface": "System/Cryptexes/OS/System/Library/Frameworks/AuthenticationServices.framework/Versions/A/Modules/AuthenticationServices.swiftmodule/arm64e-apple-macos.swiftinterface",
+"twin": "System/Cryptexes/OS/System/Library/Frameworks/AuthenticationServices.framework/Versions/A/Modules/AuthenticationServices.swiftmodule/arm64e-apple-macos.swiftinterface"
+},
+{
+"interface": "System/Cryptexes/OS/System/Library/Frameworks/AuthenticationServices.framework/Versions/A/Modules/AuthenticationServices.swiftmodule/x86_64-apple-macos.swiftinterface",
+"twin": "System/Cryptexes/OS/System/Library/Frameworks/AuthenticationServices.framework/Versions/A/Modules/AuthenticationServices.swiftmodule/x86_64-apple-macos.swiftinterface"
+},
+{
+"interface": "System/Cryptexes/OS/System/Library/Frameworks/WebKit.framework/Versions/A/Modules/WebKit.swiftmodule/arm64e-apple-macos.swiftinterface",
+"twin": "System/Cryptexes/OS/System/Library/Frameworks/WebKit.framework/Versions/A/Modules/WebKit.swiftmodule/arm64e-apple-macos.swiftinterface"
+},
+{
+"interface": "System/Cryptexes/OS/System/Library/Frameworks/WebKit.framework/Versions/A/Modules/WebKit.swiftmodule/x86_64-apple-macos.swiftinterface",
+"twin": "System/Cryptexes/OS/System/Library/Frameworks/WebKit.framework/Versions/A/Modules/WebKit.swiftmodule/x86_64-apple-macos.swiftinterface"
+},
+{
+"interface": "System/Cryptexes/OS/System/Library/Frameworks/_AuthenticationServices_SwiftUI.framework/Versions/A/Modules/_AuthenticationServices_SwiftUI.swiftmodule/arm64e-apple-macos.swiftinterface",
+"twin": "System/Cryptexes/OS/System/Library/Frameworks/_AuthenticationServices_SwiftUI.framework/Versions/A/Modules/_AuthenticationServices_SwiftUI.swiftmodule/arm64e-apple-macos.swiftinterface"
+},
+{
+"interface": "System/Cryptexes/OS/System/Library/Frameworks/_AuthenticationServices_SwiftUI.framework/Versions/A/Modules/_AuthenticationServices_SwiftUI.swiftmodule/x86_64-apple-macos.swiftinterface",
+"twin": "System/Cryptexes/OS/System/Library/Frameworks/_AuthenticationServices_SwiftUI.framework/Versions/A/Modules/_AuthenticationServices_SwiftUI.swiftmodule/x86_64-apple-macos.swiftinterface"
+},
+{
+"interface": "System/Cryptexes/OS/System/Library/Frameworks/_WebKit_SwiftUI.framework/Versions/A/Modules/_WebKit_SwiftUI.swiftmodule/arm64e-apple-macos.swiftinterface",
+"twin": "System/Cryptexes/OS/System/Library/Frameworks/_WebKit_SwiftUI.framework/Versions/A/Modules/_WebKit_SwiftUI.swiftmodule/arm64e-apple-macos.swiftinterface"
+},
+{
+"interface": "System/Cryptexes/OS/System/Library/Frameworks/_WebKit_SwiftUI.framework/Versions/A/Modules/_WebKit_SwiftUI.swiftmodule/x86_64-apple-macos.swiftinterface",
+"twin": "System/Cryptexes/OS/System/Library/Frameworks/_WebKit_SwiftUI.framework/Versions/A/Modules/_WebKit_SwiftUI.swiftmodule/x86_64-apple-macos.swiftinterface"
+},
+{
+"interface": "System/Cryptexes/OS/System/iOSSupport/System/Library/Frameworks/AuthenticationServices.framework/Versions/A/Modules/AuthenticationServices.swiftmodule/arm64e-apple-ios-macabi.swiftinterface",
+"twin": "System/Cryptexes/OS/System/iOSSupport/System/Library/Frameworks/AuthenticationServices.framework/Versions/A/Modules/AuthenticationServices.swiftmodule/arm64e-apple-ios-macabi.swiftinterface"
+},
+{
+"interface": "System/Cryptexes/OS/System/iOSSupport/System/Library/Frameworks/AuthenticationServices.framework/Versions/A/Modules/AuthenticationServices.swiftmodule/x86_64-apple-ios-macabi.swiftinterface",
+"twin": "System/Cryptexes/OS/System/iOSSupport/System/Library/Frameworks/AuthenticationServices.framework/Versions/A/Modules/AuthenticationServices.swiftmodule/x86_64-apple-ios-macabi.swiftinterface"
+},
+{
+"interface": "System/Cryptexes/OS/System/iOSSupport/System/Library/Frameworks/BrowserKit.framework/Versions/A/Modules/BrowserKit.swiftmodule/arm64e-apple-ios-macabi.swiftinterface",
+"twin": "System/Cryptexes/OS/System/iOSSupport/System/Library/Frameworks/BrowserKit.framework/Versions/A/Modules/BrowserKit.swiftmodule/arm64e-apple-ios-macabi.swiftinterface"
+},
+{
+"interface": "System/Cryptexes/OS/System/iOSSupport/System/Library/Frameworks/BrowserKit.framework/Versions/A/Modules/BrowserKit.swiftmodule/x86_64-apple-ios-macabi.swiftinterface",
+"twin": "System/Cryptexes/OS/System/iOSSupport/System/Library/Frameworks/BrowserKit.framework/Versions/A/Modules/BrowserKit.swiftmodule/x86_64-apple-ios-macabi.swiftinterface"
+},
+{
+"interface": "System/Cryptexes/OS/System/iOSSupport/System/Library/Frameworks/SafariServices.framework/Versions/A/Modules/SafariServices.swiftmodule/arm64e-apple-ios-macabi.swiftinterface",
+"twin": "System/Cryptexes/OS/System/iOSSupport/System/Library/Frameworks/SafariServices.framework/Versions/A/Modules/SafariServices.swiftmodule/arm64e-apple-ios-macabi.swiftinterface"
+},
+{
+"interface": "System/Cryptexes/OS/System/iOSSupport/System/Library/Frameworks/SafariServices.framework/Versions/A/Modules/SafariServices.swiftmodule/x86_64-apple-ios-macabi.swiftinterface",
+"twin": "System/Cryptexes/OS/System/iOSSupport/System/Library/Frameworks/SafariServices.framework/Versions/A/Modules/SafariServices.swiftmodule/x86_64-apple-ios-macabi.swiftinterface"
+},
+{
+"interface": "System/Cryptexes/OS/System/iOSSupport/System/Library/Frameworks/WebKit.framework/Versions/A/Modules/WebKit.swiftmodule/arm64e-apple-ios-macabi.swiftinterface",
+"twin": "System/Cryptexes/OS/System/iOSSupport/System/Library/Frameworks/WebKit.framework/Versions/A/Modules/WebKit.swiftmodule/arm64e-apple-ios-macabi.swiftinterface"
+},
+{
+"interface": "System/Cryptexes/OS/System/iOSSupport/System/Library/Frameworks/WebKit.framework/Versions/A/Modules/WebKit.swiftmodule/x86_64-apple-ios-macabi.swiftinterface",
+"twin": "System/Cryptexes/OS/System/iOSSupport/System/Library/Frameworks/WebKit.framework/Versions/A/Modules/WebKit.swiftmodule/x86_64-apple-ios-macabi.swiftinterface"
+},
+{
+"interface": "System/Cryptexes/OS/System/iOSSupport/System/Library/Frameworks/_AuthenticationServices_SwiftUI.framework/Versions/A/Modules/_AuthenticationServices_SwiftUI.swiftmodule/arm64e-apple-ios-macabi.swiftinterface",
+"twin": "System/Cryptexes/OS/System/iOSSupport/System/Library/Frameworks/_AuthenticationServices_SwiftUI.framework/Versions/A/Modules/_AuthenticationServices_SwiftUI.swiftmodule/arm64e-apple-ios-macabi.swiftinterface"
+},
+{
+"interface": "System/Cryptexes/OS/System/iOSSupport/System/Library/Frameworks/_AuthenticationServices_SwiftUI.framework/Versions/A/Modules/_AuthenticationServices_SwiftUI.swiftmodule/x86_64-apple-ios-macabi.swiftinterface",
+"twin": "System/Cryptexes/OS/System/iOSSupport/System/Library/Frameworks/_AuthenticationServices_SwiftUI.framework/Versions/A/Modules/_AuthenticationServices_SwiftUI.swiftmodule/x86_64-apple-ios-macabi.swiftinterface"
+},
+{
+"interface": "System/Cryptexes/OS/System/iOSSupport/System/Library/Frameworks/_WebKit_SwiftUI.framework/Versions/A/Modules/_WebKit_SwiftUI.swiftmodule/arm64e-apple-ios-macabi.swiftinterface",
+"twin": "System/Cryptexes/OS/System/iOSSupport/System/Library/Frameworks/_WebKit_SwiftUI.framework/Versions/A/Modules/_WebKit_SwiftUI.swiftmodule/arm64e-apple-ios-macabi.swiftinterface"
+},
+{
+"interface": "System/Cryptexes/OS/System/iOSSupport/System/Library/Frameworks/_WebKit_SwiftUI.framework/Versions/A/Modules/_WebKit_SwiftUI.swiftmodule/x86_64-apple-ios-macabi.swiftinterface",
+"twin": "System/Cryptexes/OS/System/iOSSupport/System/Library/Frameworks/_WebKit_SwiftUI.framework/Versions/A/Modules/_WebKit_SwiftUI.swiftmodule/x86_64-apple-ios-macabi.swiftinterface"
+}
 ]
 }
