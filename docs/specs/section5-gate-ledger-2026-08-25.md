@@ -187,3 +187,55 @@ for this ledger to say.
 
 F2 row: stays UNLEDGERED pending path-c's re-run with the 884 paths committed
 as a real baseline the real run compares against.
+
+## Amendment 4 (2026-08-25, records F2923D7E, per analyzer direction): retroactive control-failure-mode pass over all EVIDENCE and PARTIAL rows
+
+The caution adopted at `968975f` applied backwards: for each graded row, what
+would have made it FAIL? Rows keep their grade and gain a control verdict.
+Absence-shaped gates examined first (highest-risk shape). Result: **1 row
+found resting on an unstated control; 2 rows with partial-control gaps;
+everything else has a named, executable failure mode.** That is better than
+the three-for-three rate on unread gates — because these rows' controls were
+mostly BUILT as mutation tests, not prose.
+
+| Row | Grade | Control failure mode | Verdict |
+|---|---|---|---|
+| 5.1 typed lowering | PARTIAL | B0 mutation teeth: delete/duplicate leave ledger green → red (`ledger_gate_test.go:82`, asserts green-after-mutation is a FAILURE) | CONTROL STATED |
+| 5.1 carrier differential | PARTIAL | per-class placement mutations assert RED (`mutationmanifest_test.go` registry) | CONTROL STATED |
+| 5.1 runtime values | PARTIAL | balance controls: leak/double-destroy/wrong-tag each fail (per b3c–b3f records) | CONTROL STATED |
+| 5.1 generics | EVIDENCE | t1b: swiftcall's own gate executes the rule (:56); swap-substitution mutations in T1 slice | CONTROL STATED |
+| 5.1 dispatch | PARTIAL | TestD1DispatchMutationTeeth (4 ways, registered in manifest :576) | CONTROL STATED |
+| 5.1 selectors/blocks | EVIDENCE | d2a teeth test + D2b derived-selector gates + Rule-3 ledger w/ per-gate failure modes (c2a record :323) | CONTROL STATED |
+| 5.1 closures | EVIDENCE | c2a :199 child faults on mutation; Rule 3 table | CONTROL STATED |
+| 5.1 errors | PARTIAL | B4/B4b/B4c teeth (manifest :235,:250,:500) — writeback/release assertions | CONTROL STATED |
+| 5.1 concurrency | EVIDENCE | a1 teeth (`a1_teeth_darwin_test.go`, manifest :232), null-control runner from B4 | CONTROL STATED |
+| 5.1 artifact | EVIDENCE | TestConsumerArtifactMutation: 4 stages each must produce "contains forbidden" or the TEST fails (:31-42) — absence gate WITH real teeth | CONTROL STATED (notable: absence-shaped yet toothed) |
+| 5.2 complete accounting | EVIDENCE | frozen denominator byte-compare + delete/duplicate teeth; population narrowing caught by freeze | CONTROL STATED (freeze IS the control) |
+| 5.2 no module exceptions | NO EVIDENCE | rename counterfactual built into row; nothing runs it | RUNNABLE, UNRUN |
+| 5.2 explicit selection | EVIDENCE | **CONTROL UNSTATED**: census computes RefusalReason histogram but NO tooth asserts 'not selected' rows stay counted when a selection manifest changes. Absence-shaped ("selection never removes") with no failing condition written. The F2 lesson applies: today's histogram would silently shrink if selection code dropped rows entirely | **CONTROL UNSTATED** |
+| 5.2 generation compatibility | EVIDENCE | g1g2 expectation-file byte compare | CONTROL STATED |
+| 5.2 runtime compatibility | UNMET | self-declared LIMIT; control = grep for RequireMacOS call site | N/A (unmet) |
+| 5.2 runtime matrix | NO EVIDENCE | unreachable (no second runner) | NOT RUNNABLE |
+| 5.2 generated API | PARTIAL | g2h handle/close-order tests [PROVED observed-failure] | CONTROL STATED |
+| 5.2 replay | PARTIAL | determinism expectations exist; end-to-end matrix replay has NO single control | **CONTROL PARTIAL** |
+| 5.3 frozen target | EVIDENCE | TestM0CensusGate byte-compare | CONTROL STATED |
+| 5.3 root parity | SUSPENDED | premise-unverified; join pending | N/A |
+| 5.3 behavior | PARTIAL | example oracle+mutation tests where present; breadth gap named | CONTROL STATED (where present) |
+| 5.3 physical UI | PARTIAL | accessibility-drive exercise [PROVED negative: segfault]; failure mode = crash under drive | CONTROL STATED (currently failing honestly) |
+| 5.3 lifecycle | PARTIAL | TestLifecycleMutation | CONTROL STATED |
+| 5.3 bridge absence | NOT RUNNABLE | control re-specified twice (658cc48); oracle-failure arm pending | CONTROL SPECIFIED, UNRUN |
+| 5.4 SwiftUI | PARTIAL | tagged witnesses O/M per landed unit | CONTROL STATED (where landed) |
+| 5.4 CryptoKit | EVIDENCE | differential output match; failure = wrong output | CONTROL STATED |
+| 5.4 CoreML | NO EVIDENCE | unsound as specified; re-spec required | NOT RUNNABLE |
+| 5.4 external library | EVIDENCE | otool -L closure check + consumer output; failure = extra lib / wrong print | CONTROL STATED |
+| 5.4 SDK census | PARTIAL | per-input sum reconciliation PROVEN; **discovered-set completeness CONTROL UNSTATED** (F2's exact lesson: nothing detects an unparsed interface) | **CONTROL UNSTATED** |
+
+Score: of 24 gradable rows, **21 CONTROL STATED**, **2 CONTROL UNSTATED**
+(both absence-shaped: explicit-selection, SDK-census completeness),
+**1 CONTROL PARTIAL** (replay). Zero rows had a vacuous control of the
+bridge-absence kind — the mutation-test culture in swiftgen/swiftcall
+(pre-dating this fleet) is why: those controls were built to fail.
+
+The analyzer's three-for-three prediction was wrong in the encouraging
+direction: close reading found gaps, but not vacuity, in rows that cite
+executable teeth.
