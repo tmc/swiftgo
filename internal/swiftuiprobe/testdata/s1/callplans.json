@@ -598,6 +598,17 @@
       "args": [{"kind": "int", "reg": 0}, {"kind": "int", "reg": 1}, {"kind": "int", "reg": 2}, {"kind": "int", "reg": 3}],
       "hidden": [{"name": "content-metadata", "reg": 4}, {"name": "content-witness", "reg": 5}],
       "result": {"kind": "none"}
+    },
+    {
+      "name": "GroupInit",
+      "identity": "SwiftUI.Group.init<Content where Content: SwiftUI.View>(content: () -> Content)",
+      "minimum_macos": "10.15",
+      "symbol": "$s7SwiftUI5GroupVA2A4ViewRzlE7contentACyxGxyXE_tcfC",
+      "self": "none",
+      "indirect_result": true,
+      "args": [{"kind": "int", "reg": 0}, {"kind": "int", "reg": 1}],
+      "hidden": [{"name": "content-metadata", "reg": 2}, {"name": "content-witness", "reg": 3}],
+      "result": {"kind": "none"}
     }
   ]
 }

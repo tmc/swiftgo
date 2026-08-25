@@ -110,6 +110,7 @@ const s1DescriptorModifierBorder = "$s7SwiftUI4ViewPAAE6border_5widthQrqd___12Co
 const s1SymbolModifierAspect = "$s7SwiftUI4ViewPAAE11aspectRatio_11contentModeQr12CoreGraphics7CGFloatVSg_AA07ContentG0OtF"
 const s1DescriptorModifierAspect = "$s7SwiftUI4ViewPAAE11aspectRatio_11contentModeQr12CoreGraphics7CGFloatVSg_AA07ContentG0OtFQOMQ"
 const s1SymbolZStackInit = "$s7SwiftUI6ZStackV9alignment7contentACyxGAA9AlignmentV_xyXEtcfC"
+const s1SymbolGroupInit = "$s7SwiftUI5GroupVA2A4ViewRzlE7contentACyxGxyXE_tcfC"
 
 var s1TextInit = s1CallSpec{
 	Identity:     "SwiftUI.Text.init(verbatim: Swift.String)",
@@ -961,6 +962,24 @@ var s1ZStackInit = s1CallSpec{
 	},
 }
 
+var s1GroupInit = s1CallSpec{
+	Identity:     "SwiftUI.Group.init<Content where Content: SwiftUI.View>(content: () -> Content)",
+	MinimumMacOS: "10.15",
+	Hidden:       []string{"content-metadata", "content-witness"},
+	Plan: swiftcall.Plan{
+		Symbol:         s1SymbolGroupInit,
+		IndirectResult: true,
+		Args: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
+		},
+		Hidden: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 2, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 3, Stack: -1},
+		},
+	},
+}
+
 var s1CallPlans = []s1CallSpec{
 	s1TextInit,
 	s1AnyViewInit,
@@ -1018,6 +1037,7 @@ var s1CallPlans = []s1CallSpec{
 	s1ModifierBorder,
 	s1ModifierAspect,
 	s1ZStackInit,
+	s1GroupInit,
 }
 
 var s1AcceptedIdentities = []string{
@@ -1029,6 +1049,7 @@ var s1AcceptedIdentities = []string{
 	"SwiftUI.Divider.init()",
 	"SwiftUI.Edge.Set.init(rawValue: Swift.Int8)",
 	"SwiftUI.EmptyView.init()",
+	"SwiftUI.Group.init<Content where Content: SwiftUI.View>(content: () -> Content)",
 	"SwiftUI.HStack.init<Content where Content: SwiftUI.View>(alignment: SwiftUI.VerticalAlignment, spacing: CoreGraphics.CGFloat?, content: () -> Content)",
 	"SwiftUI.Image.init(systemName: Swift.String)",
 	"SwiftUI.LocalizedStringKey.init(stringLiteral: Swift.String)",
