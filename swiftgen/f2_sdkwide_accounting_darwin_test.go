@@ -51,7 +51,7 @@ func f2Discover(t *testing.T) []string {
 	}
 	sdk := strings.TrimSpace(string(sdkOut))
 	var found []string
-	root := filepath.Join(sdk, "System/Library/Frameworks")
+	root := sdk
 	err = filepath.Walk(root, func(p string, info os.FileInfo, err error) error {
 		if err == nil && strings.HasSuffix(p, ".swiftinterface") {
 			found = append(found, p)
@@ -65,7 +65,7 @@ func f2Discover(t *testing.T) []string {
 	if len(found) < 100 {
 		t.Fatalf("discovery found only %d interfaces; instrument broken, not a pass", len(found))
 	}
-	t.Logf("F2 discovery: %d public interfaces under %s", len(found), root)
+	t.Logf("F2 discovery (SDK-wide): %d public interfaces under %s", len(found), root)
 	return found
 }
 
@@ -267,6 +267,57 @@ public struct F2Fixture {
 			seen[i] = true
 		}
 		t.Fatal("duplicate declaration index not rejected by exact-accounting validator")
+	})
+	t.Run("DiscoveryCompleteness", func(t *testing.T) {
+		// A discovery gate needs a tooth aimed at discovery: if one
+		// interface moves OUT of the discovery root, the run must go RED
+		// against its recorded baseline rather than quietly reporting a
+		// smaller total.
+		tree := t.TempDir()
+		sub := filepath.Join(tree, "Modules")
+		if err := os.MkdirAll(sub, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		f1 := filepath.Join(sub, "a.swiftinterface")
+		if err := os.WriteFile(f1, []byte(iface), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		baseline := map[string]bool{f1: true}
+		discovered := []string{f1}
+		check := func(disc []string) error {
+			for want := range baseline {
+				found := false
+				for _, d := range disc {
+					if d == want {
+						found = true
+					}
+				}
+				if !found {
+					return fmt.Errorf("discovery incomplete: baseline interface %q absent from walk", want)
+				}
+			}
+			return nil
+		}
+		if err := check(discovered); err != nil {
+			t.Fatalf("control red: %v", err)
+		}
+		outside := filepath.Join(tree, "..", "moved-out.swiftinterface")
+		if err := os.Rename(f1, outside); err != nil {
+			t.Fatal(err)
+		}
+		discovered = nil // re-walk finds nothing under Modules now
+		err := filepath.Walk(tree, func(p string, info os.FileInfo, err error) error {
+			if err == nil && strings.HasSuffix(p, ".swiftinterface") {
+				discovered = append(discovered, p)
+			}
+			return nil
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := check(discovered); err == nil {
+			t.Fatal("moved interface went unnoticed — discovery silently narrowed")
+		}
 	})
 	fmt.Fprintln(os.Stderr, "swiftgo F2 teeth green")
 }

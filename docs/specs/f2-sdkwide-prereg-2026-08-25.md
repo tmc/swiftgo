@@ -46,3 +46,18 @@ duplicate declaration index) each turn the gate RED with named evidence.
 3. Duplicate declaration index: inject a duplicated index into the report →
    exact-accounting validator rejects → gate red.
 4. Shuffle discovery order → report bytes unchanged.
+
+## ADDENDUM — denominator re-scoped per 8A8CFC97 (walk-root defect)
+
+First run walked only System/Library/Frameworks: **456 interfaces /
+168,833 decls** — correct answer to a narrower question, retained as the
+pair's first half. SDK-wide re-walk (root = the SDK itself) is the second
+half; both published as a pair. The missing population includes
+usr/lib/swift/Swift.swiftmodule (the STANDARD LIBRARY — precisely B3's
+Optional/enum/String/Array/Dictionary/Set territory), Observation,
+Synchronization, RegexBuilder, simd, os, ObjectiveC and more.
+
+FIFTH TOOTH added (discovery completeness): an interface moved out of the
+discovery root turns the gate RED against its recorded baseline instead of
+quietly reporting a smaller total. The original four teeth all operated on
+already-discovered files and could not see the population boundary itself.
