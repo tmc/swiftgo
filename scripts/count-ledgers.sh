@@ -6,11 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 PLANNER=$(jq -c '{calls:(.calls|length),lookups:(.lookups|length)}' internal/swiftuiprobe/testdata/s1/callplans.json)
 OPS=$(jq 'length' internal/swiftuiprobe/testdata/v2/operations.json)
-DIRECT_SITES=$(grep -hcE '\.rt\.(Symbol|TypeByMangledName|ProtocolBySymbol)\(' \
-  swiftui/binding_darwin_arm64.go \
-  swiftui/foreach_darwin_arm64.go \
-  swiftui/host_darwin_arm64.go \
-  swiftui/vstack_copy_darwin_arm64.go | awk '{s+=$1} END {print s}')
+DIRECT_SITES=$(jq '[.files[].total_rt_sites] | add' internal/swiftuiprobe/testdata/v2/direct_resolution.json)
 DIRECT_IDS=$(jq '[.files[].identities[]] | length' internal/swiftuiprobe/testdata/v2/direct_resolution.json)
 echo "PLANNER LEDGER (callplans.json): $PLANNER ; operations census: $OPS"
 echo "SECOND LEDGER (direct_resolution.json): identities=$DIRECT_IDS across $DIRECT_SITES resolution sites"

@@ -70,22 +70,32 @@ func countLedgerCounts(t *testing.T) (calls, lookups, ops, identities, sites int
 		}
 		return n
 	})
-	// Resolution sites: same grep the script runs, expressed in Go so a
-	// broken grep in the script cannot agree with itself into a green.
+	// Resolution sites: counted over the TOOLCHAIN-DERIVED population of the
+	// swiftui package (go list GoFiles+IgnoredGoFiles, minus tests), NOT over
+	// the manifest or any hand-listed files. The script prints the manifest
+	// sum (.files[].total_rt_sites). The two sides share no derivation path:
+	// manifest arithmetic vs toolchain population + grep. A wrong file list,
+	// a missed file, a tag-rogue, or an unledgered new file breaks agreement.
 	_, thisFile, _, ok := runtime.Caller(0)
 	if !ok {
 		t.Fatal("runtime.Caller failed")
 	}
 	root := filepath.Join(filepath.Dir(thisFile), "..", "..")
-	files := []string{
-		filepath.Join(root, "swiftui", "binding_darwin_arm64.go"),
-		filepath.Join(root, "swiftui", "foreach_darwin_arm64.go"),
-		filepath.Join(root, "swiftui", "host_darwin_arm64.go"),
-		filepath.Join(root, "swiftui", "vstack_copy_darwin_arm64.go"),
+	listFmt := "{{range .GoFiles}}{{.}}\n{{end}}{{range .IgnoredGoFiles}}{{.}}\n{{end}}"
+	cmd := exec.Command("go", "list", "-f", listFmt, "./swiftui")
+	cmd.Dir = root // package cwd does not contain ./swiftui; resolve from repo root
+	var errb bytes.Buffer
+	cmd.Stderr = &errb
+	outb, err := cmd.Output()
+	if err != nil {
+		t.Fatalf("go list: %v\n%s", err, errb.String())
 	}
 	re := regexp.MustCompile(`\.rt\.(Symbol|TypeByMangledName|ProtocolBySymbol)\(`)
-	for _, f := range files {
-		b, err := os.ReadFile(f)
+	for _, name := range strings.Split(string(outb), "\n") {
+		if name == "" || strings.HasSuffix(name, "_test.go") {
+			continue
+		}
+		b, err := os.ReadFile(filepath.Join(root, "swiftui", name))
 		if err != nil {
 			t.Fatal(err)
 		}
