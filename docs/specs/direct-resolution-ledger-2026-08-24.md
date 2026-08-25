@@ -204,3 +204,24 @@ a722440 landed the second ledger; dbd0ddd fixed receiver blindness (65→77);
 the toolchain; this commit adds the scope assertion. Four repairs of one shape
 — "the instrument picks its own population" — each closed by construction,
 each proven red before landing clean.
+
+## Addendum 3 (2026-08-25, closing analyzer's vacuous-guard finding): scope guard relocated where it can run
+
+The analyzer measured that the in-file scope guard was VACUOUS: the
+`_darwin_arm64` filename applies an implicit build constraint, so on any other
+target the test file is not compiled and `t.Fatalf` is unreachable — the
+guard cannot execute on the targets it guards against (v4 of the same shape:
+something defines its own reachability).
+
+**Fixed**: new `swiftui/direct_resolution_scope_test.go` — no target suffix,
+compiles everywhere. Fails loudly on any non-darwin/arm64 target with the
+message "no ledger sweep covers this target — add one deliberately". The
+in-gate check is kept as defense-in-depth; it is not the insurance.
+
+**Proven by construction**: cross-target compile check (`go test -c` for
+darwin/amd64 and linux/arm64 → both succeed, so the guard EXISTS in those test
+binaries, which was the property the vacuous guard lacked); guard logic fires
+off-target (verified in a scratch harness); native target PASS; package build
+clean under darwin/amd64. Cross-target RUN requires a foreign-arch execution
+environment not present here — noted honestly: existence and firing-logic are
+proven, off-target execution end-to-end is not.
