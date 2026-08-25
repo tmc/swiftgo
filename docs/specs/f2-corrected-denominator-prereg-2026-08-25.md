@@ -38,3 +38,25 @@ Accounting only (clause 1 still holds); untagged parse runs; usual landing
 discipline (A6 ff-only-from-inside-shared-repo, append-only specs,
 ancestor-check before reporting closed). If path-b's fix lands with different
 semantics than assumed here, this prereg gets a dated addendum BEFORE the run.
+
+## ADDENDUM (same day) — P-TOTALS-STABLE replaced; analyzer's correction INDEPENDENTLY REPRODUCED
+
+I re-ran their 30-line probe myself against SwiftUI's shipped arm64e
+interface via the repo parser: total=5495, unknown-scope=306 (294 init +
+12 var). The 12 non-init invented decls, enumerated by name BEFORE path-b's
+fix lands:
+
+    predicted, animation, alignment, animation, i, copy,
+    scene, root, value), value), value), widget
+
+("value)" is a mid-token parse fragment — not a valid identifier.)
+
+**P-TOTALS-STABLE IS WITHDRAWN** — it would have aborted on a correct fix.
+Replaced by:
+
+**P-TOTALS-FALL-BY-EXACTLY-THE-INVENTED-SET**: post-fix per-module totals
+fall by exactly the decls whose Scope was ScopeUnknown AND Kind != init —
+12 for SwiftUI on this SDK (SwiftUICore count to be enumerated at run time
+by the same pre-fix probe). Any OTHER delta is the stop condition. The
+post-fix diff is checked against this NAMED list, not a bare count.
+P-ORPHAN-COLLAPSE and P-PAIR stand as written.
