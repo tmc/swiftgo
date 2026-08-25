@@ -60,3 +60,20 @@ fall by exactly the decls whose Scope was ScopeUnknown AND Kind != init —
 by the same pre-fix probe). Any OTHER delta is the stop condition. The
 post-fix diff is checked against this NAMED list, not a bare count.
 P-ORPHAN-COLLAPSE and P-PAIR stand as written.
+
+## ADDENDUM 3 — full PRE-FIX list pinned, both modules (8A8CFC97)
+
+Enumerating SwiftUICore "at run time" would not be preregistration. Measured
+NOW, pre-fix: SwiftUI total=5495 unknown=306 (294 init + 12 var);
+SwiftUICore total=4387 unknown=198 (**135 init + 61 var + 2 FUNC**). The func
+kind is NEW and absent from SwiftUI: `comparisonValue`, `areInNondecreasingOrder`
+— fabricated PUBLIC FUNCTIONS with plausible-looking API names a reviewer
+would not have caught by eye. Not a var-only phenomenon.
+
+The complete pre-fix invented-decl list (both modules, sorted, 78 lines) is
+pinned externally: ~/tmp/agent-collab/swiftgo/20260825-invented-decls-prefix.txt,
+sha256 **6e8ddd4830e64b3ad0f05ddd119ffd53043398ab1b365b13e93da49d2e76cdb9**.
+P-TOTALS-FALL-BY-EXACTLY-THE-INVENTED-SET now checks the post-fix diff
+against THAT pinned list+hash: expected fall = 12 (SwiftUI) + 63 (SwiftUICore:
+61 var + 2 func) + any init-attribution movement per P-ORPHAN-COLLAPSE.
+Any delta beyond those = stop condition.
