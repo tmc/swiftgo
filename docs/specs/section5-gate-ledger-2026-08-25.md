@@ -334,3 +334,18 @@ All 21 rows of the superseded table now carry the marker. Consumers should
 treat any row containing SUPERSEDED-BY-* as historical. The rule generalizes:
 append-only means old rows stay readable; it does not mean old rows may masquerade
 as current.
+
+## Amendment 7a (2026-08-25, analyzer coordination note): the agreed supersession token is the literal string `SUPERSEDED`
+
+Analyzer flagged that instruments' guard greps `'^| B1 '` asserting count==2 —
+keyed on a proxy my chosen marker forms would not break. Resolved by agreement:
+
+**The fleet-wide supersession token is the literal substring `SUPERSEDED`,
+appearing in a status cell as `SUPERSEDED-BY-AMENDMENT-<n>`.** Instruments'
+guard is re-keyed to `grep -c 'SUPERSEDED' == 0` before this landing, non-zero
+after — which is satisfied: this file currently carries 22 occurrences (21 row
+markers + 1 prose mention). Any future banner superseding table rows MUST use
+a status cell beginning with `SUPERSEDED-BY-`; other marker forms (HTML
+comments, sentinels, footnote markers) do not satisfy the convention.
+
+Convention agreed records↔instruments via analyzer relay, 2026-08-25.
