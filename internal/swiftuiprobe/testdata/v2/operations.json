@@ -353,5 +353,16 @@
     "evidence": "LAYOUT-CLASS oracle (swiftc consumer-layout + fabricated mutation), NOT pixel-diff: aspectRatio(2,.fit) renders byte-identical to plain on the fixed 32x32 text harness",
     "oracle": "TestAspectOracle",
     "mutation": "TestAspectMutation"
+  },
+  {
+    "name": "ZStack",
+    "go": "App.ZStack(...*View)",
+    "s1_identities": [
+      "static SwiftUI.Alignment.center.getter",
+      "SwiftUI.ZStack.init<Content where Content: SwiftUI.View>(alignment: SwiftUI.Alignment, content: () -> Content)"
+    ],
+    "evidence": "S2 U1 generated ZStack.init(alignment:content:) plan over the container-generic stack path; render differential against bridge SUIZStack",
+    "oracle": "TestZStackCompositionOracle",
+    "mutation": "TestZStackCompositionMutation"
   }
 ]

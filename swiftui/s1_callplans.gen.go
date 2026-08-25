@@ -109,6 +109,7 @@ const s1SymbolModifierBorder = "$s7SwiftUI4ViewPAAE6border_5widthQrqd___12CoreGr
 const s1DescriptorModifierBorder = "$s7SwiftUI4ViewPAAE6border_5widthQrqd___12CoreGraphics7CGFloatVtAA10ShapeStyleRd__lFQOMQ"
 const s1SymbolModifierAspect = "$s7SwiftUI4ViewPAAE11aspectRatio_11contentModeQr12CoreGraphics7CGFloatVSg_AA07ContentG0OtF"
 const s1DescriptorModifierAspect = "$s7SwiftUI4ViewPAAE11aspectRatio_11contentModeQr12CoreGraphics7CGFloatVSg_AA07ContentG0OtFQOMQ"
+const s1SymbolZStackInit = "$s7SwiftUI6ZStackV9alignment7contentACyxGAA9AlignmentV_xyXEtcfC"
 
 var s1TextInit = s1CallSpec{
 	Identity:     "SwiftUI.Text.init(verbatim: Swift.String)",
@@ -940,6 +941,26 @@ var s1ModifierAspect = s1CallSpec{
 	},
 }
 
+var s1ZStackInit = s1CallSpec{
+	Identity:     "SwiftUI.ZStack.init<Content where Content: SwiftUI.View>(alignment: SwiftUI.Alignment, content: () -> Content)",
+	MinimumMacOS: "10.15",
+	Hidden:       []string{"content-metadata", "content-witness"},
+	Plan: swiftcall.Plan{
+		Symbol:         s1SymbolZStackInit,
+		IndirectResult: true,
+		Args: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 2, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 3, Stack: -1},
+		},
+		Hidden: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 4, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 5, Stack: -1},
+		},
+	},
+}
+
 var s1CallPlans = []s1CallSpec{
 	s1TextInit,
 	s1AnyViewInit,
@@ -996,6 +1017,7 @@ var s1CallPlans = []s1CallSpec{
 	s1ModifierUnderline,
 	s1ModifierBorder,
 	s1ModifierAspect,
+	s1ZStackInit,
 }
 
 var s1AcceptedIdentities = []string{
@@ -1038,6 +1060,7 @@ var s1AcceptedIdentities = []string{
 	"SwiftUI.View.symbolRenderingMode(SwiftUI.SymbolRenderingMode?)",
 	"SwiftUI.View.toolbarRole(SwiftUI.ToolbarRole)",
 	"SwiftUI.View.underline(_: Swift.Bool, pattern: SwiftUI.Text.LineStyle.Pattern, color: SwiftUI.Color?)",
+	"SwiftUI.ZStack.init<Content where Content: SwiftUI.View>(alignment: SwiftUI.Alignment, content: () -> Content)",
 	"static SwiftUI.Alignment.center.getter",
 	"static SwiftUI.Angle.degrees(Swift.Double)",
 	"static SwiftUI.Axis.Set.horizontal.getter",
