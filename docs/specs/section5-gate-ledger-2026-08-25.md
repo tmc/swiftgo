@@ -139,3 +139,27 @@ program BEFORE implementation), applied to CoreML, plus a usefulness floor
 that is measurable (e.g. prediction output matches compiled Swift on frozen
 inputs — differential, not opinion). Until re-specified: stays NO EVIDENCE,
 NOT RUNNABLE.
+
+## Amendment 2 (2026-08-25, analyzer finding, verified by records line-by-line before accepting): the bridge-absence positive control AS SPECIFIED was itself vacuous
+
+Records verified every link of the chain in the sibling at HEAD: `payload.go`
+Payload() returns nil,"" on missing payload ("fall back to building the bridge
+from source"); `lib.go:188-189` loadEmbeddedBridge returns (0, nil) — no
+error; `lib.go:211-221` tryRegisterLibFunc recovers and appends to
+missingSymbols regardless; `lib.go:1751-1754` stubs _SUIRunApp. Deleting the
+payload: build succeeds, Run is called, a stub fires, no error anywhere. The
+control as specified reports GREEN while the application does nothing.
+
+**The fix for a vacuous gate was itself vacuous.** Same shape, one level
+deeper — caught only by reading the fallback path.
+
+**Control re-specified per the analyzer's option 1**: deleting
+internal/embeddedbridge/ at the frozen commit must make a selected example's
+semantic/accessibility ORACLE FAIL — not break the build, not error Run.
+Option 1 over 2/3 because it measures both arms on ONE instrument: the same
+oracle that must pass post-migration is the one that must fail pre-migration.
+Options 2/3 (missingSymbols enumeration, stub-fire) remain admissible as
+CORROBORATING signals but are insufficient alone — a stub firing proves the
+chain works, not that behavior was lost.
+
+Bridge-absence row stays **NOT RUNNABLE**: control re-specified, not yet run.
