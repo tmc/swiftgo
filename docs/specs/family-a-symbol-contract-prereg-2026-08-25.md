@@ -47,3 +47,39 @@ Extensional-equality impossibility argument: class B (analysis).
 Escape-case blindness of the syntax-predicate draft: class A (constructed).
 VWT-measured PoC results (size=0 x3, controls 32/8, fabricated refuses): class A.
 Landed-gate proofs: pending lane; nothing above is citable until committed.
+
+---
+
+## ADDENDUM — SUPERSEDES IN PART (same day, after analyzer structural review)
+
+Analyzer correctly identifies the remaining blindness level: set identity is
+asserted between two sets BOTH drawn from manifest `kind:type` lookups. A
+zero-size type bound in CODE that never becomes a manifest lookup is outside
+both sets — green, unmeasured, unpinned. This moves the a722440/0fe9699
+shape up a level rather than closing it.
+
+### Residual named (joins ZStack<V> OpaqueType residual; landing does NOT close either)
+
+POPULATION RESIDUAL: the gate sees only identities the manifest declares.
+Its advertised strength is "measured-zero == pinned among MANIFEST-DECLARED
+types", not "among ALL bound identities".
+
+### Candidate v2 population source (named, not built): reflection over the built binary
+
+`reflect.TypeOf(app).Method()` enumerates every bound operation ON THE
+COMPILED TEST BINARY — the same grade of independence as `go list` for the
+ledger and GoFiles for path-c's tag escape: it cannot disagree with what
+builds, because it IS what builds. Mapping convention: App method name ↔
+lookup name (TypeCircle ↔ Circle). Convention-dependence remains (that
+mapping is still spelled somewhere human-owned), but the enumeration side
+becomes build-truth. Scoped for a future slice; not part of this landing.
+
+### Pin-file header strengthened (collision defense, instruments coordination)
+
+When landed, s1_symbol_contract_pins.go opens with a header stating:
+deliberately hand-owned; owner adversary B7E6CA9B; generation mechanically
+forbidden because independence from the generation chain is the table's
+entire value; sweeps must read intent from this header, not infer orphan/
+should-be-generated status. Analyzer is informing instruments concurrently.
+
+Original preregistration above stands otherwise unchanged.
