@@ -21,11 +21,15 @@ the four scratch probes are deliberate uncommitted apparatus, out of scope.
    Risk: low. Action: none required; boundary worth stating.
 2. **testdata/census/swiftui-nested-buckets.py** — callers are README
    instructions only; output CSVs have no automated consumer
-   (swiftgen tests use synthetic CSV data). EXERCISED CHECK: I ran it
-   against the current sibling — prints 300 wrappers/119 nested vs the
-   committed census's 299/118. It works, but nothing would notice drift.
-   This is count-ledgers.sh's failure shape one day early: a measurement
-   instrument whose staleness is invisible.
+   (swiftgen tests use synthetic CSV data). CORRECTED EXERCISED CHECK:
+   my first run against the DIRTY sibling printed 300/119 vs committed
+   299/118; analyzer caught that this discrepancy is already documented
+   and explained in the file's own README (dirty tree carries probe-added
+   wrappers) and is not new drift. Re-run per the README's pristine-
+   checkout protocol reproduces the README exactly: 299/118, buckets
+   39/56/23, reachable 135/299 = 45.2%. The instrument WORKS and agrees.
+   The structural conclusion stands on the ABSENCE OF A CALLER alone: if
+   its output drifted, nothing would fail. That needs no numeric witness.
 
 (b) DELIBERATELY OUTSIDE AN AUTOMATED CHAIN (design, not defect):
 - swiftui/s1_symbol_contract_pins.go (adversary, prereg 4540cef):
