@@ -64,3 +64,21 @@ serves the largest absent class, and exercises the same get/set closure
 machinery as Binding (reuse, not new ABI). Preregistration to follow under
 the standard discipline (sha256-before-code, null PASS, dual-direction
 scratch RED, ancestor-verified landing).
+
+---
+
+## AMENDMENT (2026-08-25, path-a): generation-counter mutation gate REFUSED at this commit
+
+Analyzer directive, accepted: the S3 row's mutation tooth "mutate without
+generation change" presumes a mechanism that does not exist (bindingCellNew
+allocates a bare int64 cell; no generation field anywhere). The gate text is
+REFUSED as written, dated this commit: the tooth has no subject at HEAD
+e75b4be-lineage. A generation counter will be built only if StringBinding
+needs one for CORRECTNESS — never to make a listed mutation runnable. If
+implementation shows it unnecessary, the roadmap S3 row carries a banner
+saying so.
+
+PROVENANCE NOTE: this amendment first existed as orphaned commit 843bbaa
+(object preserved in the shared store per analyzer verification) after two
+reachability failures in one day — re-landed fresh at analyzer insistence;
+see TASKS.md incident log. Content identical; hash differs by parentage.
