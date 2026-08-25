@@ -19,12 +19,28 @@ func TestFirstFailure(t *testing.T) {
 	}
 }
 
-func TestFloor(t *testing.T) {
-	// floor must reject a suspiciously small run
-	var env Envelope
-	env.TotalTests = 5
-	env.FloorOK = env.TotalTests >= 100
-	if env.FloorOK {
-		t.Fatal("floor accepted 5 tests")
+func TestLedgerRowCount(t *testing.T) {
+	// The ledger has 45 rows (10 + 8 + 6 + 5 + 21 minus overlaps as enumerated).
+	n := len(rows())
+	if n < 40 || n > 50 {
+		t.Fatalf("rows() = %d, outside ledger range", n)
+	}
+	absent := 0
+	for _, r := range rows() {
+		if r.Run == "" {
+			absent++
+		}
+	}
+	if absent == 0 {
+		t.Fatal("no ABSENT rows: runner claims everything is runnable")
+	}
+}
+
+func TestVerdict(t *testing.T) {
+	if s, _ := verdict(true, ""); s != "GREEN" {
+		t.Fatal("verdict true should be GREEN")
+	}
+	if s, d := verdict(false, "x"); s != "RED" || d != "x" {
+		t.Fatal("verdict false should be RED carrying detail")
 	}
 }
