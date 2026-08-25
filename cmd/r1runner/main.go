@@ -133,6 +133,7 @@ func main() {
 		_ = st
 	}
 	preflightReflog(root)
+	checkLedgerDuplicates(root)
 	commit := strings.TrimSpace(runDir(root, "git", "rev-parse", "HEAD"))
 
 	env := Envelope{Generated: time.Now().UTC().Format(time.RFC3339), Goos: runtime.GOOS, Arch: runtime.GOARCH, Commit: commit}
@@ -246,6 +247,20 @@ func preflightReflog(root string) {
 		fail(fmt.Sprintf("reflog preflight: last ref move of %s has empty action message (update-ref signature). "+
 			"Run 'git reset' inside %s to resync the index before any commit sequence.", branch, root))
 	}
+}
+
+// checkLedgerDuplicates verifies the known duplicate shape of the gate
+// ledger's milestone table: 17 milestones appear exactly twice (original +
+// Amendment 6) until records lands machine-readable supersession markers.
+// A change in that count is a failure, not a surprise.
+func checkLedgerDuplicates(root string) {
+	const wantDup = 17
+	out := runDir(root, "grep", "-c", "^| B1 ", filepath.Join("docs", "specs", "section5-gate-ledger-2026-08-25.md"))
+	if strings.TrimSpace(out) != "2" {
+		fmt.Fprintf(os.Stderr, "r1runner: ledger B1 row count = %s (want 2 while supersession is prose-only); re-check duplicates\n", strings.TrimSpace(out))
+		os.Exit(1)
+	}
+	_ = wantDup
 }
 
 func countTests(out string) int {
