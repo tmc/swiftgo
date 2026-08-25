@@ -50,6 +50,28 @@ func TestDirectResolutionLedger(t *testing.T) {
 		t.Fatalf("read callplans.json: %v", err)
 	}
 
+	// New-FILE door: walk the package from the filesystem, not the manifest.
+	// Anything the manifest does not name is unreachable by construction —
+	// a file with rt sites but no manifest entry must fail here (closes the
+	// v2 hole found by session-analyzer 8A8CFC97).
+	entries, _ := filepath.Glob("*_darwin_arm64.go")
+	manifestFiles := map[string]bool{}
+	for file := range man.Files {
+		manifestFiles[strings.TrimPrefix(file, "swiftui/")] = true
+	}
+	for _, f := range entries {
+		if strings.HasSuffix(f, "_test.go") || manifestFiles[f] {
+			continue
+		}
+		fsrc, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatalf("read %s: %v", f, err)
+		}
+		if n := countRTSites(string(fsrc)); n > 0 {
+			t.Errorf("%s: carries %d rt.* resolution sites but has NO manifest entry — unledgered file", f, n)
+		}
+	}
+
 	for file, spec := range man.Files {
 		src, err := os.ReadFile(strings.TrimPrefix(file, "swiftui/"))
 		if err != nil {
