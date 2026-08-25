@@ -66,3 +66,28 @@ the bulk inference the slice was commissioned to kill.
 Until then the S6 re-denomination stays PREMISE-UNVERIFIED for a NEW reason:
 not "390 generic = framework binding" (that claim was wrong), but "the
 instrument that would classify them does not yet see half the framework."
+
+## ADDENDUM 2026-08-25 (post-corroboration; said loudly per 8A8CFC97)
+
+**Every acceptance figure this project has published is measured against a
+denominator that is now known to be module-incomplete.** 343 accepted /
+5,152 refused of 5,495 is a SwiftUI-module-only number. SwiftUICore parses
+out as 4,387 additional declarations the parser never opened; declarations
+counted REFUSED or never counted may live there. The 2026-08-22 out-of-scope
+ruling was decided on those measurements: its evidentiary base is narrower
+than its wording implies. The ruling does not automatically fall, but its
+falsifier must be re-read — "we measured and got zero yield" means something
+different when the measurement could not see 4,387 declarations.
+
+Independent SDK corroboration by 8A8CFC97: SwiftUICore.framework exists in
+MacOSX26.5.sdk with its own 21,762-line arm64e interface; SwiftUI's interface
+lines 16-17 are `@_exported import SwiftUICore` — the umbrella is a
+RE-EXPORTER, so a single-module parser sees the export line, not the exported
+declarations. Font.body confirmed SwiftUICore-only (their line 12120);
+Animation.bouncy 6 hits vs 0; Axis confirmed SwiftUICore-only after a
+near-miss where a same-named enum case in SwiftUI's Direction nearly read as
+refutation — enclosing-declaration reading required, count alone proves
+nothing.
+
+Bucket (a)=0 across the audited join points the same direction: excluding
+generic rows as ruling-refused would discard reachable work.
