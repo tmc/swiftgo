@@ -69,7 +69,10 @@ type wrapperSpec struct {
 	Descriptor     string `json:"descriptor"`
 	DescriptorName string `json:"descriptor_name"`
 	Align          string `json:"align"`
+	AlignGetter    string `json:"align_getter,omitempty"`
+	AlignWords     int    `json:"align_words,omitempty"`
 	Spacing        bool   `json:"spacing"`
+	Helper         string `json:"helper,omitempty"`
 }
 
 func main() {
@@ -157,8 +160,28 @@ func validate(m *manifest) error {
 			}
 			switch w.Align {
 			case "none":
+			case "getter":
+				found := false
+				for _, c2 := range m.Calls {
+					if c2.Name == w.AlignGetter {
+						found = true
+						break
+					}
+				}
+				if !found {
+					return fmt.Errorf("call %s: wrapper align_getter %q is not a manifest call", c.Name, w.AlignGetter)
+				}
+				if w.AlignWords < 1 || w.AlignWords > 2 {
+					return fmt.Errorf("call %s: wrapper align_words must be 1 or 2", c.Name)
+				}
 			default:
 				return fmt.Errorf("call %s: wrapper align %q unsupported", c.Name, w.Align)
+			}
+			if w.Helper != "" && !token.IsIdentifier(w.Helper) {
+				return fmt.Errorf("call %s: incomplete wrapper helper", c.Name)
+			}
+			if (w.Align == "getter") != (w.AlignWords > 0) {
+				return fmt.Errorf("call %s: align_getter and align_words must be set together", c.Name)
 			}
 		}
 	}
@@ -422,14 +445,43 @@ func renderWrappers(m manifest) ([]byte, error) {
 			continue
 		}
 		fmt.Fprintf(&b, "const %s = %q\n\n", w.DescriptorName, w.Descriptor)
-		fmt.Fprintf(&b, "// %s consumes children as a passthrough container; its initializer is the\n// measured %s plan with no alignment or spacing arguments.\n", w.Name, c.Name)
-		fmt.Fprintf(&b, "func (a *App) %s(children ...*View) (*View, error) {\n", w.Name)
-		fmt.Fprintf(&b, "\treturn a.buildStack(%q, %s, children, nil,\n", w.Name, w.DescriptorName)
-		b.WriteString("\t\tfunc() ([]uintptr, error) { return nil, nil },\n")
-		fmt.Fprintf(&b, "\t\tfunc(result uintptr, args []swiftcall.Arg, hidden map[string]uintptr) error {\n")
-		fmt.Fprintf(&b, "\t\t\t_, err := a.executeS1(s1%s, 0, result, args, hidden)\n", c.Name)
-		b.WriteString("\t\t\treturn err\n")
-		b.WriteString("\t\t})\n}\n\n")
+		doc := fmt.Sprintf("// %s consumes children as a passthrough container; its initializer is the\n// measured %s plan.\n", w.Name, c.Name)
+		if w.Helper == "" {
+			writeWrapperBody(&b, w, c.Name, w.Name, "children ...*View", w.DescriptorName, doc)
+			continue
+		}
+		// Public variadic method delegating through the helper's descriptor
+		// parameter, then the descriptor-parameterized helper carrying the
+		// buildStack body (required by the wrong-descriptor refusal tests).
+		fmt.Fprintf(&b, "%sfunc (a *App) %s(children ...*View) (*View, error) {\n", doc, w.Name)
+		fmt.Fprintf(&b, "\treturn a.%s(%s, children)\n}\n\n", w.Helper, w.DescriptorName)
+		writeWrapperBody(&b, w, c.Name, w.Helper, "descriptor string, children []*View", "descriptor", "")
 	}
 	return format.Source(b.Bytes())
+}
+
+func writeWrapperBody(b *bytes.Buffer, w *wrapperSpec, callName, name, params, descExpr, doc string) {
+	if doc != "" {
+		b.WriteString(doc)
+	}
+	fmt.Fprintf(b, "func (a *App) %s(%s) (*View, error) {\n", name, params)
+	fmt.Fprintf(b, "\treturn a.buildStack(%q, %s, children, nil,\n", w.Name, descExpr)
+	switch w.Align {
+	case "none":
+		b.WriteString("\t\tfunc() ([]uintptr, error) { return nil, nil },\n")
+	case "getter":
+		b.WriteString("\t\tfunc() ([]uintptr, error) {\n")
+		fmt.Fprintf(b, "\t\t\tr, err := a.executeS1(s1%s, 0, 0, nil, nil)\n", w.AlignGetter)
+		b.WriteString("\t\t\tif err != nil {\n\t\t\t\treturn nil, err\n\t\t\t}\n")
+		if w.AlignWords == 1 {
+			b.WriteString("\t\t\treturn []uintptr{r.R1}, nil\n")
+		} else {
+			b.WriteString("\t\t\treturn []uintptr{r.R1, r.R2}, nil\n")
+		}
+		b.WriteString("\t\t},\n")
+	}
+	b.WriteString("\t\tfunc(result uintptr, args []swiftcall.Arg, hidden map[string]uintptr) error {\n")
+	fmt.Fprintf(b, "\t\t\t_, err := a.executeS1(s1%s, 0, result, args, hidden)\n", callName)
+	b.WriteString("\t\t\treturn err\n")
+	b.WriteString("\t\t})\n}\n\n")
 }

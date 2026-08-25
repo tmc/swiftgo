@@ -5,10 +5,33 @@ package swiftui
 
 import "github.com/tmc/swiftgo/swiftcall"
 
+const zstackDescriptor = "$s7SwiftUI6ZStackVMn"
+
+// ZStack consumes children as a passthrough container; its initializer is the
+// measured ZStackInit plan.
+func (a *App) ZStack(children ...*View) (*View, error) {
+	return a.zstackWith(zstackDescriptor, children)
+}
+
+func (a *App) zstackWith(descriptor string, children []*View) (*View, error) {
+	return a.buildStack("ZStack", descriptor, children, nil,
+		func() ([]uintptr, error) {
+			r, err := a.executeS1(s1AlignmentCenter, 0, 0, nil, nil)
+			if err != nil {
+				return nil, err
+			}
+			return []uintptr{r.R1, r.R2}, nil
+		},
+		func(result uintptr, args []swiftcall.Arg, hidden map[string]uintptr) error {
+			_, err := a.executeS1(s1ZStackInit, 0, result, args, hidden)
+			return err
+		})
+}
+
 const groupDescriptor = "$s7SwiftUI5GroupVMn"
 
 // Group consumes children as a passthrough container; its initializer is the
-// measured GroupInit plan with no alignment or spacing arguments.
+// measured GroupInit plan.
 func (a *App) Group(children ...*View) (*View, error) {
 	return a.buildStack("Group", groupDescriptor, children, nil,
 		func() ([]uintptr, error) { return nil, nil },

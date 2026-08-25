@@ -597,7 +597,8 @@
       "indirect_result": true,
       "args": [{"kind": "int", "reg": 0}, {"kind": "int", "reg": 1}, {"kind": "int", "reg": 2}, {"kind": "int", "reg": 3}],
       "hidden": [{"name": "content-metadata", "reg": 4}, {"name": "content-witness", "reg": 5}],
-      "result": {"kind": "none"}
+      "result": {"kind": "none"},
+      "wrapper": {"kind": "stack", "name": "ZStack", "descriptor": "$s7SwiftUI6ZStackVMn", "descriptor_name": "zstackDescriptor", "align": "getter", "align_getter": "AlignmentCenter", "align_words": 2, "spacing": false, "helper": "zstackWith"}
     },
     {
       "name": "GroupInit",
