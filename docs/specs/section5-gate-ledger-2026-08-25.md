@@ -263,3 +263,58 @@ Incident #4 noted (staged inverse of this very gate caught mid-landing by
 path-b, confirmed by coordinator) — logged separately in TASKS.md; A6
 claim-by-name procedure endorsed. Coordinator named runtime-matrix K=2 as the
 next candidate for the named-exemption-plus-staleness-tooth treatment.
+
+## Amendment 6 (2026-08-25, analyzer denominator audit): the milestone table omitted 10 of the roadmap's 27 milestones — the unfinished ones
+
+Analyzer + instruments independently counted: section 6 has **27** milestone
+rows; this ledger's table had **17**, silently folding C1+C2, G1+G2, S4+S5+S6,
+and F0+F1+F2 into combined rows and omitting nothing else by accident — but
+omitting precisely the back half of the roadmap. The instrument built to
+enumerate remaining work under-counted remaining work. Fourth instance today
+of the self-defined-population shape, this time in the artifact built to catch
+the other three.
+
+Mechanism of loss, stated as required: rows were grouped where records were
+grouped (c1*/c2* chains, g1m/g2h families), and grouped where STATUS was
+uniform-negative (S4/S5/S6 suspended, F0/F1/F2 nothing) — grouping by
+convenience of status instead of enumerating by the roadmap's own denominator.
+A table that folds rows can hide a row; from now on the enumeration is one row
+per roadmap milestone, no folding.
+
+Corrected table (27 rows; grades re-derived per-row):
+
+| Milestone | Status | Evidence |
+|---|---|---|
+| B0 | EVIDENCE | b0 record PROVED (:125,131) |
+| B1 | EVIDENCE | b1 record PROVED |
+| B2 | EVIDENCE | b2 record PROVED (+b2v SIMD admission) |
+| B3 | PARTIAL | b3a–b3f landed; framework-sole yield declined, capability live |
+| B4 | EVIDENCE | b4/b4b/b4c PROVED; typed-throws refused-by-verdict |
+| C1 | EVIDENCE | c1a-outbound :9,40; c1b-value-closure :32,91,116 [PROVED] |
+| C2 | EVIDENCE | c2a :71,107 + Rule-3 failure-mode ledger :323 [PROVED] |
+| D1 | EVIDENCE | d1 record :53,59 PROVED |
+| D2 | EVIDENCE | d2a/d2b1/d2b2/d2-foreign-thread chain PROVED; §7 WITHDRAWN clause honored |
+| T1 | EVIDENCE | t1a/t1b/t1c PROVED |
+| T2 | EVIDENCE | t2a/t2b PROVED |
+| T3 | EVIDENCE | t3 record self-corrected; cleared by evidence-class sweep |
+| A1 | EVIDENCE | a1 record :17,43 PROVED |
+| A2 | NO EVIDENCE | no a2-* record exists |
+| G1 | PARTIAL | g1m canonical mangling PROVED; "complete interface/symbol model" not consolidated |
+| G2 | PARTIAL | g2h/g2m/g1g2 component gates PROVED + runtime-compat named-exemption gate (amendment 5); completeness not consolidated |
+| M0 | EVIDENCE | census frozen complete (inventory, not parity) |
+| S1 | EVIDENCE | s1-generated-leaves PROVED |
+| S2 | PARTIAL-CONSTRUCTED | oracle-label rederivation; replacement/conditionals open |
+| S3 | BLOCKED | Q2 blind harness; synthetic-body refused @04b2bc3; T-DYLIB pending |
+| S4 | SUSPENDED-PREMISE-UNVERIFIED | per re-scope banner + owner decisions |
+| S5 | PARTIAL | hosting/lifecycle/physical-reverify exist; breadth unmet |
+| S6 | UNREACHABLE-PENDING | absolute gate vs unresolved denominator question |
+| F0 | NO EVIDENCE | Apple-scenario selection never started |
+| F1 | NO EVIDENCE | depends on F0 |
+| F2 | EVIDENCE-PENDING-BASELINE | path-c 456-interface run verified by records; analyzer found walk root = 456/884 SDK interfaces; fifth tooth self-defined (52ba4db); ledgering held pending committed-baseline re-run |
+| R1 | NO EVIDENCE | release candidate: nothing |
+
+Tally: 15 EVIDENCE · 6 PARTIAL · 1 BLOCKED · 3 SUSPENDED/PENDING · 5
+NO-EVIDENCE/PENDING over 27. Also corrected: my earlier chat summary said
+"through T2/C1/C2/A1/M0/S1" citing the ledger — C1 and C2 had no ledger rows;
+that status came from memory of records, not from the artifact. The lesson is
+the analyzer's: cite the ledger, then check the ledger against its source.
