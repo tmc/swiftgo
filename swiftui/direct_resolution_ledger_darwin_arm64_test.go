@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 
 	"strings"
 	"testing"
@@ -26,6 +27,12 @@ import (
 //
 // Untagged: reads source files and JSON only; no runtime, no window.
 func TestDirectResolutionLedger(t *testing.T) {
+	// SCOPE: this ledger pins the darwin/arm64 build of swiftui. go list's
+	// .GoFiles is target-specific; if the sweep runs on another GOOS/GOARCH
+	// its population would quietly narrow instead of failing. Fail loudly.
+	if runtime.GOOS != "darwin" || runtime.GOARCH != "arm64" {
+		t.Fatalf("second-ledger sweep is scoped to darwin/arm64, running on %s/%s", runtime.GOOS, runtime.GOARCH)
+	}
 	const manifestPath = "../internal/swiftuiprobe/testdata/v2/direct_resolution.json"
 	raw, err := os.ReadFile(manifestPath)
 	if err != nil {

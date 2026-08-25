@@ -140,3 +140,67 @@ old one.
 Also stated plainly: `scripts/count-ledgers.sh` was NOT invoked by any CI or
 gate at landing — it enforces nothing by itself; it is an instrument awaiting
 a caller.
+
+## Addendum (2026-08-25, records F2923D7E, closing session-analyzer 8A8CFC97's review): the new-FILE hole is now a red
+
+The analyzer's teeth matrix confirmed v2 fixed the receiver spelling but kept
+one door open: the manifest enumerated FILES from its own keys, so an
+unledgered file carrying rt sites could never fail a test that never opened
+it — the disclosed caveat, one level up.
+
+**Fixed**: the gate now walks `swiftui/*_darwin_arm64.go` from the filesystem
+(excluding `_test.go`) before consulting the manifest, and fails on any file
+carrying rt sites without a manifest entry. **Proven by construction**: a
+scratch file with one fabricated `a.rt.Symbol` site → RED ("rogue_unledgered_
+darwin_arm64.go: carries 1 rt.* resolution sites but has NO manifest entry");
+removed → PASS. The last disclosed caveat is converted to a red.
+
+Analyzer's full teeth matrix independently reproduced and extended: a.rt RED,
+app.rt RED, invented receiver zz.rt RED, dropped pinned identity RED, new
+unledgered FILE now RED. Null control and restore checks clean.
+
+Falsifier-3 remains UNSETTLED by design until a construction probe targets
+this sweep.
+
+## Addendum 2 (2026-08-25, closing analyzer case G): population now toolchain-derived — third door closed
+
+The filesystem-glob fix (previous addendum) still chose its own population:
+`*_darwin_arm64.go` was blind to differently-named files in the same package.
+Analyzer reproduced it (case G: `zzrogue_helpers.go`, same package, same build
+tag, one a.rt site → GREEN while `go build` and `go vet` accepted the code).
+
+**Fixed by changing the source of truth**: the gate now derives its file
+population from `go list -f '{{range .GoFiles}}{{.}}{{end}}' .` — the same
+list the compiler uses, so by construction it cannot disagree with what
+compiles into the package. **Case G proven RED** (zzrogue_helpers.go with one
+fabricated a.rt.Symbol → "unledgered file (toolchain-derived population)");
+removed → PASS. Also fixed per review: `filepath.Glob`'s discarded error (the
+pass-by-finding-nothing shape) is gone along with the glob itself.
+
+Pattern named for the ledger, three iterations of one bug: v1 population = a
+hardcoded receiver spelling; v2 = the manifest's own keys; v3 = a filename
+glob. Each repair widened the boundary without ending the shape. The v3 fix
+ends it by construction: the picker is now the compiler's own file list, so a
+fourth rogue filename has no vocabulary left to beat.
+
+## Scope statement (2026-08-25, per session-analyzer 8A8CFC97's close-out review): population is implicitly darwin/arm64 — by design, and now asserted
+
+`go list`'s `.GoFiles` is target-specific: build-constraint-excluded files land
+in `IgnoredGoFiles` and are not swept. That is CORRECT for this ledger — a file
+that does not compile into the package makes no direct resolution at runtime —
+but it means the sweep's population moves with the build target. If swiftui
+ever gains a second target (e.g. darwin/amd64), this gate would quietly narrow
+rather than fail.
+
+Insurance taken in the same commit: the gate now fails loudly if run on any
+target other than darwin/arm64 (`t.Fatalf` naming the actual GOOS/GOARCH), so
+the narrowing cannot happen silently. A second target needs its own ledger
+sweep, deliberately.
+
+## Arc summary for the record
+
+a722440 landed the second ledger; dbd0ddd fixed receiver blindness (65→77);
+0fe9699 closed the manifest-keys door; 91cd72c handed population selection to
+the toolchain; this commit adds the scope assertion. Four repairs of one shape
+— "the instrument picks its own population" — each closed by construction,
+each proven red before landing clean.
