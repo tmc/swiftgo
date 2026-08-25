@@ -87,12 +87,11 @@ func rows() []ledgerRow {
 	miles := []string{"B0", "B1", "B2", "B3", "B4", "D1", "D2", "T1", "T2", "T3",
 		"C1/C2", "A1", "A2", "G1/G2", "M0", "S1", "S2", "S3", "S4/S5/S6", "F0/F1/F2", "R1"}
 	for _, m := range miles {
-		switch m {
-		case "A2", "F0/F1/F2":
-			// no executable form
-		default:
-			r = append(r, ledgerRow{Section: "6", Name: m, Run: "mapped"})
+		row := ledgerRow{Section: "6", Name: m}
+		if m != "A2" && m != "F0/F1/F2" && m != "R1" {
+			row.Run = "mapped"
 		}
+		r = append(r, row)
 	}
 	return r
 }
