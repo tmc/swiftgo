@@ -166,3 +166,159 @@ assert the absence of something already in its history.
 Sub-claim label after correction: growing trees = **CONSTRUCTED @ `2df8882`**
 (witness built and merged); the underlying hang mechanism = OPEN-BUT-
 UNREPRODUCIBLE.
+
+## S4/S5/S6 re-scope against the framework-binding ruling (2026-08-25, records F2923D7E, commissioned by session-analyzer 8A8CFC97 under user direction)
+
+Derivation commit: **`f23dd93`** (checked against HEAD immediately before
+committing, per convention — HEAD moved twice during analysis: `38619a4` →
+`8d0f8f8` → `2df8882` → `82fda8f` → … → `a3d415d`/`80cde5c`/`a573298`/
+`f23dd93`; none of the intervening commits touch this question's inputs).
+
+### The two documents and their line anchors, re-derived by grep -n today
+
+- Ruling `swiftui-framework-binding-scope-2026-08-22.md`: OUT OF SCOPE at :6;
+  product surface = hand-written `swiftui` package plus generated leaves at
+  :7; supported direction (single-module generator + generated leaves) at
+  :112-115; REVERSIBLE + falsifier at :118-127.
+- Roadmap S4/S5/S6 rows at `generic-interop-roadmap-2026-08-14.md:200-202`.
+- Census dependency mapping at `m0-swiftui-census-2026-08-14.md:274-278`
+  (S4 consumes navigation/presentation/animation; S5 consumes lifecycle/
+  windows/menus-commands/settings/accessibility; S6 consumes everything
+  remaining) and disposition table at :66-71 (452 = 15 direct-now + 390
+  generic + 46 go-appkit + 1 unresolved).
+
+### Q1 — sub-claim survival per row
+
+**S4 (:200) — navigation/presentation/environment/animation.** Its 56 census
+rows (navigation 35 + presentation 4 + animation 17) are classified **generic,
+supplying milestones T2/B2** (`m0-swiftui-census-2026-08-14.md:151,166,168`).
+The census's implicit theory was that once the generic engine lands (T1/T2),
+those SwiftUI framework declarations become bindable. The ruling removes that
+theory's premise for THIS architecture: binding those declarations directly is
+out of scope (:6), and B1's measurement stands at 343/5,152 with zero-yield on
+every attempted gate lift. Mechanism per sub-claim:
+
+- *Navigation paths, sheets, alerts, popovers, menus* (:200): UNREACHABLE as
+  written IF the route is generator-direct binding of NavigationStack/sheet/
+  alert declarations — ruled out :6. Reachable ONLY via the hand-written
+  package route: runtime construction of the same SwiftUI generic types
+  through resolved metadata, exactly as ZStack/Group/ForEach were done.
+  Whether each specific type (e.g. NavigationStack) admits that route is
+  UNMEASURED per type — it is §10 question 1's experiment applied per row.
+  NEEDS RE-SPECIFICATION: from "bind declarations" to "construct via runtime
+  composition or publish named refusal."
+- *Environment values, preferences, transactions*: same mechanism split.
+  Environment READBACK may be partially reachable through hosting-layer
+  queries; propagation control requires constructing environment-modifying
+  view types — runtime-construction dependent, UNMEASURED.
+- *Animations*: the ruling's own downstream-blocker table names
+  SwiftUICore.Animation result lowering as a structural blocker for 3 rows —
+  animation result types are already a NAMED blocker independent of scope.
+
+**S5 (:201) — app/scene/window/commands/accessibility.** Mixed, because its
+census rows split by disposition:
+
+- go-appkit rows (46: menus-commands 21, lifecycle 18, windows 6, settings 1):
+  SURVIVE UNCHANGED. Their mechanism never touched SwiftUI framework binding —
+  they route through AppKit + Go lifecycle + direct SwiftUI hosting
+  (NSHostingView), which the ruling explicitly supports (:7, :112-115).
+  Construction exists in-tree (lifecycle tests, host package).
+- accessibility rows (6): classified generic/B3 — same situation as S4's
+  generic rows: UNREACHABLE as written if read as declaration binding,
+  reachable-if-at-all via runtime construction of accessibility modifier
+  types. Note accessibility MODIFIERS on already-owned views may be closer to
+  the leaf pattern (S1 binds modifiers) than to new-type construction — but
+  B1 counted those modifier declarations among the refused; their leaf-plan
+  admission would be a NEW eligibility decision, which is exactly what the
+  ruling's "do not start" clause governs. NEEDS an explicit owner decision
+  whether accessibility modifiers enter via the leaves pipeline (allowed:
+  single-module-style pinned plans) or stay out (ruled out as framework
+  binding). This is genuinely ambiguous in both documents.
+- document/scene behavior: UNREACHABLE as written — scene declarations are
+  framework types; Go/AppKit can supply windows but not SwiftUI Scene
+  semantics without either binding or reconstructing them.
+
+**S6 (:202) — root parity close.** See Q2. Sub-claims: bridge removal and
+artifact inspection survive unchanged (they are about the sibling bridge, not
+the framework); "root manifest 100% implemented" is unreachable as written
+(see Q2).
+
+### Q2 — what does "root parity" mean now? Answer: THE DENOMINATOR CHANGES OR THE MILESTONE IS UNREACHABLE. Both stated plainly.
+
+S6's gate text is absolute: "Root manifest is 100% implemented… If any row
+remains unresolved, the gate is RED and 'full' is not claimed"
+(:202, re-derived). The root manifest is the 452-row census. Of those:
+
+- 15 direct-now + 46 go-appkit = 61 rows have surviving mechanisms.
+- 390 generic rows were mapped to milestones whose PREMISE (generic engine ⇒
+  framework declarations bindable) the ruling removed. Some subset may fall
+  to runtime construction (as S2 did), but no measurement establishes which;
+  B1's zero-yield results suggest most will not fall cheaply.
+- 1 row (ViewFromPointer) was always published-unresolved.
+
+Therefore: **under the current denominator, S6 is unreachable by
+construction** — not because work is missing but because the standing decision
+removed the only mechanism the census's generic dispositions assumed. The
+honest alternatives, which is a FLEET DECISION and not something this banner
+resolves:
+
+(a) **Re-denominate**: S6's parity claim narrows to the surfaces the ruling
+supports (direct-now + go-appkit + whatever runtime construction demonstrably
+reaches), published as a NEW manifest version with per-row provenance for why
+each excluded row is out — i.e., the refusal ledger becomes part of the parity
+claim. The roadmap's own rule ":146 No row is silently removed" then requires
+the exclusions to be loud, enumerated refusals, not a smaller silent count.
+(b) **Keep the denominator**: S6 stays formally RED forever unless the ruling's
+falsifier fires and scope reopens; "full" is simply never claimed, and Cut C /
+Cut D completion language must change to match.
+
+Either way, the roadmap's completion percentage remains UNSPECIFIED (:153)
+— the analyzer's inability to give the user a time-to-completion is the
+correct reading of both documents, not a gap in anyone's knowledge.
+
+### Q3 — is the ruling still sound? YES on current evidence; falsifier NOT satisfied.
+
+The falsifier (:118-121, re-derived): "the existence of a verified multi-
+module declaration closure built for another reason, with the owning module's
+initializer and member declarations available to receiver formation and
+correct multi-image symbol routing."
+
+Checked against everything landed since 2026-08-22 (`5c96e58` era → `f23dd93`):
+
+- S2's U1-U4 constructions (ZStack/Group/ForEachIDs) build VIEWS through
+  resolved metadata but create NO declaration closure and NO multi-module
+  anything — they hand-pin mangled names in a hand-written package. Not the
+  falsifier.
+- The second ledger, growth oracle, U5 wrapper migration: packaging and
+  verification infrastructure. Not the falsifier.
+- T-DYLIB (path-c, pending): even full success would show dyld rebinding ONE
+  protocol conformance record from a user dylib — a single-record static
+  section, explicitly not a declaration closure, and its own spec says so.
+  A T-DYLIB success would NOT satisfy the falsifier; do not let it be cited
+  as if it did.
+- Imported-extension provenance (`3983015`) established the closure mechanism
+  HALF-exists (nominal facts flow) but the record itself concludes the other
+  half is "a receiver-system redesign" — that conclusion is unchanged.
+
+So: the ruling STANDS. Nothing satisfies the falsifier. If anything has
+changed since 2026-08-22 it is that the case for the ruling got STRONGER:
+S2's successes came entirely through the route the ruling supports
+(hand-written + runtime construction), and every attempted widening measured
+zero yield.
+
+### THE CONTRADICTION, stated as finding — not resolved here
+
+The roadmap (2026-08-14) promises S4/S5/S6 completion against a 452-row
+denominator whose 390 generic rows assume framework-declaration binding; the
+ruling (2026-08-22) removes that mechanism and both documents remain live and
+unamended. This banner does not pick between them. The fleet decision needed,
+in priority order:
+
+1. Choose (a) re-denominate or (b) keep-and-stay-red for S6 — owner required.
+2. Rule whether accessibility-modifier rows enter via the leaves pipeline or
+   stay out of scope (genuinely ambiguous under both documents).
+3. Amend the census's milestone-supply mapping (:66-71) to reflect whichever
+   choice — until then the census misdescribes how its own rows get built.
+
+Until decision 1 lands, any time-to-completion answer is undefined, exactly as
+the analyzer reported to the user.
