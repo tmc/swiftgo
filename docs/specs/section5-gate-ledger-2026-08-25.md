@@ -349,3 +349,28 @@ a status cell beginning with `SUPERSEDED-BY-`; other marker forms (HTML
 comments, sentinels, footnote markers) do not satisfy the convention.
 
 Convention agreed records↔instruments via analyzer relay, 2026-08-25.
+
+## Amendment 8 (2026-08-25, records ruling on path-b's runtime-matrix K=2 slice @ `4547196`; gate re-run by records: 7/7 PASS)
+
+Regrade accepted: **runtime-matrix NO EVIDENCE → BLOCKED WITH SELF-ANNOUNCING
+RESOLUTION**. The blocker (no second arm64 macOS host) cannot be manufactured;
+the gate converts it into a state that announces its own resolution — a valid
+runner record arrives → green; invalid → red naming defects. First A8-form
+landing (merge --ff-only from inside the shared repo); prereg sha256'd.
+
+**Ruling on the open schema question — the runner artifact TRACKS THE CURRENT
+S1 DENOMINATOR, not the pinned 23.** Reasoning: the gate's purpose is proving
+TODAY's production surface executes on both hosts. A runner pinned to the S3-era
+23 could go green while the live surface grew to 57 calls / 48 operations —
+green over a shrinking question, which is exactly the quiet-narrowing shape
+this project keeps killing. The handoff doc's "exactly 23" was true at its
+writing and is superseded by growth it did not anticipate.
+
+Implementation consequence for path-b: bump the record schema version so old
+23-row records are REFUSED LOUDLY (strict-schema arrival naming already does
+this), never silently accepted or silently compared. The K=2 count then means
+"both hosts ran the same current surface," which is the only meaning worth
+having.
+
+Disclosure noted: early `-record` skeleton in shared checkout removed as
+untracked-mine, no residue; verified clean.
