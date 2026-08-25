@@ -145,3 +145,24 @@ construction. Label holds at `82fda8f`.
   landed after `82fda8f` — this inventory speaks as of that hash.
 - The outcome of the adversary's zero-size scoping or T-DYLIB; both left as
   named live inputs.
+
+## Correction banner (2026-08-25, per session-analyzer 8A8CFC97): the "growing trees" row of the S2 table supersedes four claims
+
+The analyzer verified this record's :197/:198/:199 citations by hand (no
+banner drift) and corrected ONE row — growing trees — in four ways, accepted
+in full; the row above is superseded by:
+
+| field | was | now |
+|---|---|---|
+| attribution | T-U4 discriminating run (instruments) | **session-analyzer 8A8CFC97's run**. Instruments' run exercised the WRONG test on both arms (`TestForEachShrinkOracle`) and its both-PASS was off its own outcome matrix — crediting it credits the refuted run |
+| run character | discriminating | **failure to reproduce** — both arms agreed, which discriminates nothing; weakest evidence shape |
+| mechanism status | CLOSED / environment alone explains | **OPEN-BUT-UNREPRODUCIBLE**: no per-commit mechanism is currently REPRODUCIBLE; time-varying machine/AX state is the best-SUPPORTED explanation (path-a's shrink pre/post across restart), not a demonstrated one |
+| dedicated oracle | remains unbuilt | **BUILT @ `2df8882`** (`TestForEachGrowthOracle` + `TestForEachGrowthMutation`, non-vacuous tooth: child must print marker AND fail). `2df8882` is an ancestor of this file's own derivation child `8d0f8f8` — the absence claim was stale at commit time |
+
+Convention adopted from #4: state the derivation commit AND check it against
+HEAD before committing — a doc committed later than its derivation point can
+assert the absence of something already in its history.
+
+Sub-claim label after correction: growing trees = **CONSTRUCTED @ `2df8882`**
+(witness built and merged); the underlying hang mechanism = OPEN-BUT-
+UNREPRODUCIBLE.
