@@ -3,7 +3,9 @@ package swiftui
 import (
 	"encoding/json"
 	"os"
+	"os/exec"
 	"path/filepath"
+
 	"strings"
 	"testing"
 )
@@ -50,16 +52,21 @@ func TestDirectResolutionLedger(t *testing.T) {
 		t.Fatalf("read callplans.json: %v", err)
 	}
 
-	// New-FILE door: walk the package from the filesystem, not the manifest.
-	// Anything the manifest does not name is unreachable by construction —
-	// a file with rt sites but no manifest entry must fail here (closes the
-	// v2 hole found by session-analyzer 8A8CFC97).
-	entries, _ := filepath.Glob("*_darwin_arm64.go")
+	// New-FILE door v3: the population comes from THE TOOLCHAIN, not from a
+	// glob or the manifest. go list returns exactly the files that compile
+	// into this package, so by construction it cannot disagree with what
+	// builds. (v1 hardcoded a receiver spelling; v2 globbed *_darwin_arm64.go
+	// and was blind to differently-named files in the same package — both
+	// found by session-analyzer 8A8CFC97.)
+	out, err := exec.Command("go", "list", "-f", "{{range .GoFiles}}{{.}}\n{{end}}", ".").Output()
+	if err != nil {
+		t.Fatalf("go list .: %v", err)
+	}
 	manifestFiles := map[string]bool{}
 	for file := range man.Files {
 		manifestFiles[strings.TrimPrefix(file, "swiftui/")] = true
 	}
-	for _, f := range entries {
+	for _, f := range strings.Fields(string(out)) {
 		if strings.HasSuffix(f, "_test.go") || manifestFiles[f] {
 			continue
 		}
@@ -68,7 +75,7 @@ func TestDirectResolutionLedger(t *testing.T) {
 			t.Fatalf("read %s: %v", f, err)
 		}
 		if n := countRTSites(string(fsrc)); n > 0 {
-			t.Errorf("%s: carries %d rt.* resolution sites but has NO manifest entry — unledgered file", f, n)
+			t.Errorf("%s: carries %d rt.* resolution sites but has NO manifest entry — unledgered file (toolchain-derived population)", f, n)
 		}
 	}
 
