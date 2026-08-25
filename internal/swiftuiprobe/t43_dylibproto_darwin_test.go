@@ -53,9 +53,16 @@ func t43BuildDylib(t *testing.T) string {
 		t.Fatal(err)
 	}
 	out := filepath.Join(dir, "libt43synth.dylib")
+	// swiftc rejects raw .s inputs; assemble the record file with clang first,
+	// then link the object into the library.
+	asmObj := filepath.Join(dir, "t43record.o")
+	cc := exec.Command("clang", "-arch", "arm64", "-c", asmOut, "-o", asmObj)
+	if o, err := cc.CombinedOutput(); err != nil {
+		t.Fatalf("assemble t43record.s: %v: %s", err, o)
+	}
 	cmd := exec.Command("swiftc",
 		"-emit-library", "-o", out,
-		src, asmOut,
+		src, asmObj,
 		"-module-name", "t42synth", // module name must match the mangled
 		// descriptor symbol referenced from t43record.s ($s9t42synth…)
 	)
