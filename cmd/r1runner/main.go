@@ -249,18 +249,27 @@ func preflightReflog(root string) {
 	}
 }
 
-// checkLedgerDuplicates verifies the known duplicate shape of the gate
-// ledger's milestone table: 17 milestones appear exactly twice (original +
-// Amendment 6) until records lands machine-readable supersession markers.
-// A change in that count is a failure, not a surprise.
+// checkLedgerSupersession asserts that the gate ledger contains NO
+// machine-readable supersession marker yet. The event this runner must
+// react to is "markers now exist" — so assert their ABSENCE. When records
+// lands any marker containing the agreed token, this goes non-zero and
+// fails loudly, forcing the tally filter to be added before the runner
+// can mis-grade superseded rows. (A row-prefix count cannot serve: it
+// stays constant through every marker format and only trips on deletion.)
+//
+// Token coordinated with records F2923D7E via 8A8CFC97: SUPERSEDED-BY-
+// AMENDMENT-N in a status cell, or an HTML comment containing SUPERSEDED.
 func checkLedgerDuplicates(root string) {
-	const wantDup = 17
-	out := runDir(root, "grep", "-c", "^| B1 ", filepath.Join("docs", "specs", "section5-gate-ledger-2026-08-25.md"))
-	if strings.TrimSpace(out) != "2" {
-		fmt.Fprintf(os.Stderr, "r1runner: ledger B1 row count = %s (want 2 while supersession is prose-only); re-check duplicates\n", strings.TrimSpace(out))
-		os.Exit(1)
+	ledger := filepath.Join("docs", "specs", "section5-gate-ledger-2026-08-25.md")
+	out := strings.TrimSpace(runDir(root, "grep", "-c", "SUPERSEDED", ledger))
+	if out != "0" {
+		fail(fmt.Sprintf("gate ledger now contains %s SUPERSEDED marker(s): milestone tallies in this runner predate them. Add the supersession filter to rows()/classification before running.", out))
 	}
-	_ = wantDup
+	// secondary shape check, cheap: B1 still twice (original + amendment)
+	b1 := strings.TrimSpace(runDir(root, "grep", "-c", "^| B1 ", ledger))
+	if b1 != "2" {
+		fmt.Fprintf(os.Stderr, "r1runner: note — ledger B1 row count = %s (was 2); inspect for new duplication\n", b1)
+	}
 }
 
 func countTests(out string) int {
