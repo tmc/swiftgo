@@ -100,3 +100,33 @@ property, extension, receiver, initializer and generic gates exposed here.
 
 `internal/swiftuiprobe` is owned by the concurrent T29 session and was not
 modified or used by this measurement.
+
+## Correction banner (2026-08-25, appended by records F2923D7E per instruments' accepted action (a); finding by path-c's refusal-join slice, record `refusal-join-result-2026-08-25.md` @ `b5bb1b4`): the 5,495-declaration denominator is SWIFTUI-MODULE-ONLY
+
+This record's phrase "all 5,495 declarations in the active SwiftUI interface"
+(:15, re-derived) and its reconciled baseline "343 accepted and 5,152 refused"
+(:20) describe the **SwiftUI.framework interface only**. swiftgen parsed one
+module. SwiftUICore.framework — this SDK's re-homed home for core SwiftUI
+value types — parses out at ~4,387 ADDITIONAL declarations and was NOT in the
+population. Spot-checked by records against the live arm64e macOS interfaces:
+`static var bouncy`, `enum Axis`, `struct AccessibilityTraits`, and
+`struct Font` exist in the SwiftUICore slice and are absent from the SwiftUI
+slice.
+
+Consequences, scoped precisely:
+
+1. Every zero-yield result in this record remains valid FOR WHAT IT MEASURED:
+   lifting the named gates on the SwiftUI-module population produced no
+   movement. That conclusion is untouched.
+2. The phrase "framework yield" / any reading of the 343/5,152 baseline as the
+   framework-wide surface is WITHDRAWN: it is the SwiftUI-module surface. A
+   framework-surface measurement requires multi-module parse coverage first.
+3. Downstream citations must re-scope: `swiftui-framework-binding-scope-2026-
+   08-22.md`'s evidence table and the S6 re-denomination record
+   (`s6-redenomination-2026-08-25.md:31-32`) cite this denominator; both
+   already carry or require banners reflecting that their premises are
+   PREMISE-UNVERIFIED pending multi-module coverage plus a census per-row
+   correspondence column.
+4. The B3 capability-work conclusion at :95-99 ("declined as acceptance yield,
+   not refused") is unaffected — it never depended on the denominator being
+   framework-complete.
