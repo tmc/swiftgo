@@ -248,15 +248,16 @@ func containsError(errors []string, text string) bool {
 }
 
 var nonS1SupportedExemptions = map[string]string{
-	"Binding":       "runtime binding primitive, not an S1 generated leaf",
-	"BoolBinding":   "runtime binding primitive, not an S1 generated leaf",
-	"ForEach":       "generic collection composition predates S1",
-	"HStack":        "stack-fold implementation predates S1",
-	"Host":          "AppKit host operation, not a SwiftUI leaf",
-	"Host.Replace":  "AppKit host operation, not a SwiftUI leaf",
-	"Host.Show":     "AppKit host operation, not a SwiftUI leaf",
-	"Host.Snapshot": "AppKit host operation, not a SwiftUI leaf",
-	"VStack":        "stack-fold implementation predates S1",
+	"Binding":          "runtime binding primitive, not an S1 generated leaf",
+	"BoolBinding":      "runtime binding primitive, not an S1 generated leaf",
+	"ForEach":          "generic collection composition predates S1",
+	"ForEach.KeyedIDs": "composition over the same pre-S1 ForEach; caller-supplied ids are Go-side data, not a new Swift ABI",
+	"HStack":           "stack-fold implementation predates S1",
+	"Host":             "AppKit host operation, not a SwiftUI leaf",
+	"Host.Replace":     "AppKit host operation, not a SwiftUI leaf",
+	"Host.Show":        "AppKit host operation, not a SwiftUI leaf",
+	"Host.Snapshot":    "AppKit host operation, not a SwiftUI leaf",
+	"VStack":           "stack-fold implementation predates S1",
 }
 
 var s1IdentityExemptions = map[string]string{
@@ -307,7 +308,7 @@ func TestGeneratedS1CallPlans(t *testing.T) {
 	// measured Rectangle.init() footprint; each backs its existing Supported
 	// operation, so no lookups change. Family B adds four modifiers: disabled
 	// (bold-shape Bool), blur(radius:opaque:) (CGFloat + defaulted Bool), and
-		// underline's Pattern.solid getter pair (ToolbarRole-shaped getter plus a
+	// underline's Pattern.solid getter pair (ToolbarRole-shaped getter plus a
 	// padding-shaped three-int consumer), then two new-shape modifiers:
 	// border (foregroundStyle-style generic consumer carrying a trailing
 	// CGFloat) and aspectRatio (Optional-CGFloat payload + nil tag + raw
