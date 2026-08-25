@@ -148,6 +148,7 @@ type textOracle struct {
 	underline                                                                                                                                                          uintptr
 	zstack                                                                                                                                                             uintptr
 	border                                                                                                                                                             uintptr
+	group                                                                                                                                                              uintptr
 }
 
 func openTextOracle(t testT) textOracle {
@@ -172,6 +173,7 @@ func openTextOracle(t testT) textOracle {
 		underline: lookup("SUIViewUnderline"),
 		zstack:    lookup("SUIZStack"),
 		border:    lookup("SUIViewBorder"),
+		group:     lookup("SUIGroup"),
 	}
 }
 

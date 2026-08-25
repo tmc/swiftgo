@@ -248,16 +248,15 @@ func containsError(errors []string, text string) bool {
 }
 
 var nonS1SupportedExemptions = map[string]string{
-	"Binding":          "runtime binding primitive, not an S1 generated leaf",
-	"BoolBinding":      "runtime binding primitive, not an S1 generated leaf",
-	"ForEach":          "generic collection composition predates S1",
-	"ForEach.KeyedIDs": "composition over the same pre-S1 ForEach; caller-supplied ids are Go-side data, not a new Swift ABI",
-	"HStack":           "stack-fold implementation predates S1",
-	"Host":             "AppKit host operation, not a SwiftUI leaf",
-	"Host.Replace":     "AppKit host operation, not a SwiftUI leaf",
-	"Host.Show":        "AppKit host operation, not a SwiftUI leaf",
-	"Host.Snapshot":    "AppKit host operation, not a SwiftUI leaf",
-	"VStack":           "stack-fold implementation predates S1",
+	"Binding":       "runtime binding primitive, not an S1 generated leaf",
+	"BoolBinding":   "runtime binding primitive, not an S1 generated leaf",
+	"ForEach":       "generic collection composition predates S1",
+	"HStack":        "stack-fold implementation predates S1",
+	"Host":          "AppKit host operation, not a SwiftUI leaf",
+	"Host.Replace":  "AppKit host operation, not a SwiftUI leaf",
+	"Host.Show":     "AppKit host operation, not a SwiftUI leaf",
+	"Host.Snapshot": "AppKit host operation, not a SwiftUI leaf",
+	"VStack":        "stack-fold implementation predates S1",
 }
 
 var s1IdentityExemptions = map[string]string{
@@ -315,7 +314,7 @@ func TestGeneratedS1CallPlans(t *testing.T) {
 	// ContentMode enum byte, all integer-class). No schema change was needed.
 	// 47 + 2 + 4 + 2 = 55, plus the S2 U1 ZStack initializer = 56. Merge of
 	// path-b (55) and path-a (+1) per preregistered deltas.
-	if got, want := len(s1CallPlans), 56; got != want {
+	if got, want := len(s1CallPlans), 57; got != want {
 		t.Fatalf("S1 call plans = %d, want %d", got, want)
 	}
 	seen := make(map[string]bool)
