@@ -71,8 +71,12 @@ kind is NEW and absent from SwiftUI: `comparisonValue`, `areInNondecreasingOrder
 would not have caught by eye. Not a var-only phenomenon.
 
 The complete pre-fix invented-decl list (both modules, sorted, 78 lines) is
-pinned externally: ~/tmp/agent-collab/swiftgo/20260825-invented-decls-prefix.txt,
-sha256 **6e8ddd4830e64b3ad0f05ddd119ffd53043398ab1b365b13e93da49d2e76cdb9**.
+pinned as TRACKED testdata: `swiftgen/testdata/invented-decls-prefix-20260825.txt`,
+sha256 **6e8ddd4830e64b3ad0f05ddd119ffd53043398ab1b365b13e93da49d2e76cdb9**
+(verified unchanged after copy; provenance witness for the pre-tracked authoring
+order lives at ~/tmp/agent-collab/swiftgo/20260825-invented-decls-prefix.txt,
+kept, never rm'd). The original external-only citation was itself citation rot —
+caught by 8A8CFC97 before it cost anything.
 P-TOTALS-FALL-BY-EXACTLY-THE-INVENTED-SET now checks the post-fix diff
 against THAT pinned list+hash: expected fall = 12 (SwiftUI) + 63 (SwiftUICore:
 61 var + 2 func) + any init-attribution movement per P-ORPHAN-COLLAPSE.
