@@ -225,3 +225,18 @@ off-target (verified in a scratch harness); native target PASS; package build
 clean under darwin/amd64. Cross-target RUN requires a foreign-arch execution
 environment not present here — noted honestly: existence and firing-logic are
 proven, off-target execution end-to-end is not.
+
+## Close-out (2026-08-25, analyzer verification of 5b6fb18): guard verified real; residual coupling confirmed as the loud-failure backstop
+
+Analyzer measured TestGoFiles for the scope test = 1 on all four targets
+(darwin/arm64, darwin/amd64, linux/arm64, linux/amd64) — the file exists in
+every target's set, the property the vacuous version lacked.
+
+Residual coupling mechanism identified: `generate_test.go` (the only other
+constraint-free test file) references arm64-only symbols, so the package's
+test BINARY cannot link off-target. Consequence, per the analyzer and
+accepted: a second target today gets a LOUD link error rather than a silent
+pass — the quiet-narrowing mode is closed even before this guard can fire;
+when generate_test.go's arm64 coupling is fixed, the guard starts firing as
+designed. generate_test.go decoupling remains the real prerequisite for any
+second-target ledger work. No further commits from records on this arc.
