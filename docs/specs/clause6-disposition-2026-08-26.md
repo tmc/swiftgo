@@ -135,3 +135,90 @@ stale count, one level up.
 
 This amendment is stamped `99f129e`. It will itself go stale, and that is the point:
 the next reader can tell.
+
+---
+
+## AMENDMENT (2026-08-26, session 8A8CFC97) — the 41 residual bare names, dispositioned individually at `d2e69f3`
+
+Appended, not edited. The amendment above left 41 distinct bare names as "needs individual
+disposition". They are dispositioned here. Method is stated per group, because some were
+measured and some were classified by inspection, and the difference matters.
+
+### 1 · NOT A CITATION — 6 names
+
+`_arm64.go` · `_darwin_test.go` · `_darwin.go` · `_test.go` · `.gen_test.go` · `.gen.go`
+
+These are **filename SUFFIXES discussed in prose** — "files ending in `_darwin.go`" — not
+references to files. Classified by inspection of the citing lines. They cannot be resolved
+because there is nothing to resolve, and they belong with the count-table class the
+`histRE` exclusion already recognises. **The instrument should recognise a leading `_` or
+`.` suffix-pattern the same way**, rather than these being adjudicated by hand.
+
+### 2 · UPSTREAM-PINNED — 9 names
+
+`CFExecutor.swift` · `DispatchExecutor.swift` · `ExecutorImpl.swift` ·
+`PlatformExecutorDarwin.swift` · `ArrayShared.swift` · `Error.h` · `ErrorObject.h` ·
+`TaskPrivate.h` · `Block_private.h`
+
+Swift runtime and concurrency sources, plus libclosure's private header. **Measured**: none
+is in this repository's history, in `../swiftui`, or in the macOS SDK. They are
+`github.com/swiftlang/swift` and `apple/swift-corelibs-libdispatch` sources, recoverable
+from a recorded upstream tag. Disposition 3 covers them; the recorded version is what makes
+them reproducible, and that version must be named.
+
+### 3 · HOST-BLOCKED — 2 names
+
+`CoreAICompiler.tbd` · `CoreAIDelegates.tbd`
+
+**Measured**: absent from this SDK. This is the **same missing framework that blocks R1
+clause 3**, so a small part of clause 6 shares clause 3's hardware dependency. It is two
+citations, not the fifty-three an earlier grep suggested — that count matched candidate
+lists rather than citations and was withdrawn.
+
+### 4 · QUOTATION OF A PAST STATE — 1 name
+
+`_tmp__yield-chain__ck__cryptokit.go`
+
+**Measured**: the file exists at
+`docs/specs/evidence-2026-08-25/testdata/tmp__yield-chain__ck__cryptokit.go` — without the
+leading underscore, having been moved there to take it out of `go build`. Every citation of
+the underscored name is a **quotation of a test's error message describing the pre-fix
+state**, in this session's own ledger and in the red-triage record. The underscore name was
+correct when quoted. It is QUOTATION, not rot.
+
+### 5 · RESOLVED-AT-COMMIT — 4 names
+
+`cryptokit.go` · `cryptokit_verify_test.go` · `synth_darwin.go` · `synth_darwin_test.go` ·
+`helper_darwin.go`
+
+**Measured** against `git log --all --diff-filter=A`: each existed in this repository and is
+absent at HEAD. `cryptokit.go` and `cryptokit_verify_test.go` were at
+`internal/cryptokit/`; the other three are at `attic/packages/objcblock/`, which is the
+archive path. Disposition 5 applies: the offsets re-derive at a recorded commit, and that
+commit must be named for the citation to be reproducible.
+
+### 6 · UNEVIDENCED — the remainder, ~19 names
+
+`a.swift` · `subject.swift` · `subject2.swift` · `subject3.swift` · `subject4.swift` ·
+`probe-patha.swift` · `chaindetail.swift` · `entry.s` · `entry2.s` ·
+`fin-audit-execmanifest2.json` · `frontier.json` · `precious.go` · `mlx.go` ·
+`zzrogue_helpers.go` · `zz_gateproof_darwin_test.go` · `.swiftgen-commit.json` ·
+`20260823-instruments-s2-dupkey-verdict.md` · `20260824-B7E6CA9B-u1-u2-review.md`
+
+**Measured**: never in this repository's history. These are scratch probe files, collab
+messages, and hypothetical names used in prose. UNEVIDENCED is an acceptable disposition
+and an honest one — but it is load-bearing: **any claim resting solely on one of these is
+downgraded**, and the claims so affected must be listed by name. That listing is not done
+here and is the remaining work on this class.
+
+### Coverage
+
+```
+6 + 9 + 2 + 1 + 5 + 18  =  41
+```
+
+Every residual bare name now carries a disposition. Two of the six groups — 1 and 6 —
+identify work the *instrument* should do rather than a human: suffix patterns should be
+recognised as non-citations, and UNEVIDENCED rows should carry the claims they undermine.
+
+Stamped `d2e69f3`. It will go stale; the stamp is so the next reader can tell.
