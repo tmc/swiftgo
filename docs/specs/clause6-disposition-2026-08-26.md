@@ -41,3 +41,29 @@ resolved.
 1. coreai-feasibility: the design-doc citation (redundant — analysis inline).
 2. effort-model: fuzztape machine.go offsets (measurement text preserved inline? verify before relying).
 3. g2m-manifests: ../precious.go registration example (example-only context).
+
+## Amendment (2026-08-26, records c9b6bda; history re-derivation by 8A8CFC97, verified by instruments)
+
+Two further dispositions for stale citations in an append-only corpus,
+assigned only after measuring the FULL HISTORY of each cited file (not
+HEAD, where classes 5 and 6 look identical):
+
+5 RESOLVED-AT-COMMIT — offsets do not re-derive at HEAD but DO at a
+  recorded commit. Full resolution; an append-only doc cannot track a
+  moving file.
+6 MIS-CITED — offsets re-derive at NO commit in the file's history.
+  Authoring error. Does not itself refute the claim; append an erratum
+  with the corrected citation and downgrade the claim only if the content
+  cannot be found.
+
+Applied to the four surviving line-range rows:
+
+| citation | max lines ever | verdict |
+|---|---|---|
+| swiftcall/swiftcall_unsupported.go:1-12 | 11 | 6 MIS-CITED (never valid) |
+| swiftinterface/header.go:122-180 | 174 | 6 MIS-CITED (never valid) |
+| swiftui/button_darwin_arm64.go:101-208 | 221 | 5 RESOLVED-AT-COMMIT (drifted) |
+| swiftui/hstack_darwin_arm64.go:71 | 97 | 5 RESOLVED-AT-COMMIT (drifted) |
+
+Verified by instruments: per-commit line counts re-derived from git
+history at HEAD b671821.
