@@ -89,3 +89,8 @@ appear in the citing specs:
 `swiftcall/shape.go:115`
 `swiftui/hstack_darwin_arm64.go:71`
 `swiftui/s4_gate_darwin_arm64_test.go` — path-a S4 gate, expected-pending at errata time
+`swiftgen/testdata/gen1253487484/swiftfixture.go`
+`internal/coreaidelegates/minimumos_darwin_test.go` — never landed; SDK-27 gated per rename-errata
+`swiftui/supported_gen.go` — old-path mapping table in rename-errata (deliberate quote)
+`swiftui/s1_callplans_gen.go` — old-path mapping table in rename-errata (deliberate quote)
+
