@@ -626,3 +626,65 @@ the failure produces output that looks like a result. The re-run was done in pla
 afterwards, and the corrected diff is the three names above.
 
 Stamped `0194125`.
+
+---
+
+## Amendment 8 — `bare-name` closed: the class is `external` minus a directory (appended 2026-08-26, at `367ac2a`)
+
+`bare-name` was the largest unopened class, 139 problems. It is **63 distinct names**, and
+the single measurement that settles it is this:
+
+    for each name: git ls-files | grep -c "/<name>$"
+    → 0, for all 63
+
+**Not one of the 63 names a file in this repository.** The class is not "a repo file cited
+ambiguously"; it is "a file outside the repository, cited without the directory that would
+have let the linter say so". `external` is detected from a path prefix, and these have no
+prefix, so they fall through to `bare-name` by construction rather than by defect.
+
+**46 of the 63 were already dispositioned** in this record's earlier amendments. The
+remaining **17** are dispositioned here, each verified by locating the file rather than by
+inferring from the name:
+
+| disposition | count | names | verified by |
+|---|---|---|---|
+| SIBLING-REPO (generated Swift) | 7 | `bridge_{app,glass,helpers,modifiers,render,state,views}.gen.swift` | present in `../swiftui/internal/swift/Sources/` |
+| SIBLING-REPO (Go) | 5 | `app.go`, `view.go`, `state.go`, `render.go`, `payload.go` | `../swiftui/{app,view,state,render}.go`; `../swiftui/avkit/internal/embeddedbridge/payload.go` |
+| SDK ARTIFACT | 5 | `libswiftCore.tbd`, `SwiftUI.tbd`, `SwiftUICore.tbd`, `MLModel.h`, `SDKSettings.json` | SDK stubs and headers; upstream, not carried here |
+
+The Go five are not loose citations at all: `beeline-2026-08-15.md:166` is a **declaring-file
+histogram over the sibling** — `app.go 23, view.go 15, views.go 12, state.go 4,
+openpanel.go 4, lib.go 3, render.go 1`. Those are counts of a corpus, not references to
+files this tree is expected to hold. A linter that resolved them would be wrong.
+
+### What that means for the class
+
+`bare-name` is **not a work queue and cannot be driven to zero by fixing citations**, because
+there is nothing broken to fix. Driving it down would require either adding directories to
+139 citation sites in an append-only corpus, or teaching the linter to guess — and a guess
+that resolves an external name to a same-named local file would convert an honest
+"ungradeable" into a false "resolved", which is the worst outcome available here.
+
+The one change that *would* be principled is to let a citation be marked external inline at
+its site, so future records can say so at authoring time. That is a change to how records are
+written, not a defect in the ones already written, and it is recorded as an option rather
+than taken.
+
+### Where the six classes now stand
+
+| class | count | state |
+|---|---|---|
+| `missing-landed-twin` | **0** | resolver bug fixed at `c932b59`; the files were never gone |
+| `missing-file` | 26 | all opened; 1 genuine defect, fixed; the +1 is the fix quoting itself |
+| `line-range` | 17 | 4 distinct citations, dispositioned by a max-ever-lines walk; 13 are the ledger quoting them |
+| `ambiguous` | 62 | instrument defect fixed at `0194125`; the residue is names with two *real* tracked copies |
+| `bare-name` | 139 | **closed here** — 63 distinct, all external, none in the repository |
+| `external` | 43 | external by definition |
+
+**Every class is now accounted for.** That is not the same as clause 6 passing, and this
+record does not claim it is. What it removes is the belief — carried for two sessions,
+including by me — that 287 problems represent 287 pieces of outstanding work. The residue
+that is genuinely actionable is the `ambiguous` names with two real candidates, and the
+option above.
+
+Stamped `367ac2a`.
