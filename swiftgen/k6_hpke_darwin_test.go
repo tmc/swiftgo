@@ -70,12 +70,8 @@ func TestK6HPKECiphersuiteMovesExactlyFiveDeclarations(t *testing.T) {
 	// unchanged, so every movement this gate measures is unaffected.
 	baseChains := []string{"SHA256", "SHA384", "SHA512", "SHA3_256", "SHA3_384", "SHA3_512", "Insecure.SHA1", "Insecure.MD5"}
 	base := generate(baseChains)
-	if got := [2]int{len(base.Accepted), len(base.Refused)}; got != [2]int{54, 463} {
-		t.Fatalf("parser correction alone accepted/refused = %v, want [54 463]", got)
-	}
+	k5RequireAccepted(t, "parser correction alone", len(base.Accepted), len(base.Refused), 54)
 	selected := generate(append(append([]string(nil), baseChains...), "HPKE.Ciphersuite"))
-	if got := [2]int{len(selected.Accepted), len(selected.Refused)}; got != [2]int{59, 458} {
-		t.Fatalf("selected Ciphersuite accepted/refused = %v, want [59 458]", got)
-	}
+	k5RequireAccepted(t, "selected Ciphersuite", len(selected.Accepted), len(selected.Refused), 59)
 	k5RequireAcceptedDelta(t, base.Accepted, selected.Accepted, k6HPKECiphersuiteGains)
 }

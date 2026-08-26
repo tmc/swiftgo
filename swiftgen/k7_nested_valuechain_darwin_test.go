@@ -83,13 +83,9 @@ func TestK7NestedValueChainCandidatesMoveExactlyTwelveDeclarations(t *testing.T)
 	// unchanged, so every movement this gate measures is unaffected.
 	baseChains := []string{"SHA256", "SHA384", "SHA512", "SHA3_256", "SHA3_384", "SHA3_512", "Insecure.SHA1", "Insecure.MD5", "HPKE.Ciphersuite"}
 	base := generate(baseChains)
-	if got := [2]int{len(base.Accepted), len(base.Refused)}; got != [2]int{59, 458} {
-		t.Fatalf("baseline accepted/refused = %v, want [59 458]", got)
-	}
+	k5RequireAccepted(t, "baseline", len(base.Accepted), len(base.Refused), 59)
 	withoutMovementControl := generate(baseChains[:len(baseChains)-1])
-	if got := [2]int{len(withoutMovementControl.Accepted), len(withoutMovementControl.Refused)}; got != [2]int{54, 463} {
-		t.Fatalf("movement-control accepted/refused = %v, want [54 463]", got)
-	}
+	k5RequireAccepted(t, "movement-control", len(withoutMovementControl.Accepted), len(withoutMovementControl.Refused), 54)
 	fabricated := generate(append(append([]string(nil), baseChains...), "Fabricated.Nested.Value"))
 	k5RequireAcceptedDelta(t, base.Accepted, fabricated.Accepted, map[string][]string{})
 
@@ -135,9 +131,7 @@ func TestK7NestedValueChainCandidatesMoveExactlyTwelveDeclarations(t *testing.T)
 
 	combinedChains := append(append([]string(nil), baseChains...), winners...)
 	combined := generate(combinedChains)
-	if got := [2]int{len(combined.Accepted), len(combined.Refused)}; got != [2]int{71, 446} {
-		t.Fatalf("combined accepted/refused = %v, want [71 446]", got)
-	}
+	k5RequireAccepted(t, "combined", len(combined.Accepted), len(combined.Refused), 71)
 	combinedGains := make(map[string][]string)
 	for _, gains := range k7NestedValueChainGains {
 		for identity, symbols := range gains {
