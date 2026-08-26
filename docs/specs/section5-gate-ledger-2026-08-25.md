@@ -4233,3 +4233,100 @@ asset. Clause 1 did not move: it is at K=0, where it has been, and it is now des
 correctly for the first time.
 
 Stamped `040b6b7`.
+
+---
+
+## Addendum — the second row ran the gate, and the gate found divergence (appended 2026-08-26, at `3421ca7`)
+
+The handoff's eight-command runner gate was executed on `mac2` (27.0 / 26A5416b / Mac16,8,
+Swift 6.4, Go 1.25.0) against the tree at `4984d07`. Six commands exit 0. **Two exit 1.**
+
+| command | mac2 |
+|---|---|
+| `sw_vers`, `uname -m`, `go build ./...`, `CGO_ENABLED=0 go build ./...` | 0 |
+| `go test -count=1 ./...` | **1** |
+| `go test -tags swiftuioracle ./swiftui/` | 0 |
+| `go test -tags swiftuioracle ./example/swiftuicounter` | **1** |
+| `go vet ./swiftui/` | 0 |
+
+The same tree at HEAD on this host is `30 ok · 0 FAIL · 8 no-test`, and the swiftuicounter
+oracle command is `ok` in 43.6s. **Nothing here is a regression on this host.** It is
+divergence that only a second row could expose, which is what the row is for.
+
+### The census pins are host-specific, and nothing says so
+
+    initializer_kind_sole_darwin_test.go:118:
+      baseline total/accepted/refused = [666 59 607], want [617 59 558]
+      population = 23, want 22
+      next blockers = {"extension has conformance":11, "nested extension":12},
+                 want {"extension has conformance":11, "nested extension":11}
+
+`666` is worth staring at. It is the value written into `swiftgen/testdata/f0/f0-selection.json`
+earlier the same day, derived from **Xcode-beta `MacOSX27.0.sdk`** — while the initializer
+census sits at `617`, derived from a different SDK. mac2 uses the **CommandLineTools**
+`MacOSX27.0.sdk` and yields 666.
+
+Two pinned corpora in this repository therefore appear calibrated against two different
+SDKs that both call themselves 27.0, and no record states which SDK either belongs to. The
+standing lesson has been that **a pinned count describes one tree**. This is that lesson one
+level up: it describes one *host*, and the tree cannot tell you which.
+
+This is not a claim that either number is wrong. It is a claim that neither number carries
+the fact that would let a second machine reproduce it.
+
+### F2 refused, which is the counterexample that matters
+
+    f2_sdkwide_accounting_darwin_test.go:317:
+      discovery found only 0 interfaces; instrument broken, not a pass
+
+mac2's SDK layout differs, so F2's walk found nothing — and F2 **refused to report a clean
+0-of-0**. Every pinned census on that host produced a confident wrong number; the one
+instrument built as an invariant with an empty-population guard produced an honest refusal,
+on a host it had never run on. That is the whole argument for invariants over pins,
+demonstrated rather than asserted.
+
+`drift_darwin_test.go:52` behaved the same way: it named the exact regeneration command for
+mac2's SDK paths (1884 bytes committed against 2177 generated) rather than passing.
+
+### Also red on mac2
+
+* `swiftmainloop` — `TestA2ToothStopWithoutWake`
+* `internal/gateledger` — `TestNullControlStillPasses` (59.54s). **A null control failing is
+  not one more red**; it means the other results in that package were taken against a
+  baseline that does not hold there.
+* `swiftgen` — `TestB3FrameworkSoleCounterfactual`, `TestCommittedOutputIsCurrent`,
+  `TestG1RetainedFactsAreConsumed` (8 subtests), `TestGeneratedOpenChecksTheHostBeforeLoading`,
+  `TestInitializerCensus` (3 subtests), `TestK7NestedValueChainCandidatesMoveExactlyTwelveDeclarations`
+
+### A real crash in the production lifetime path, on the newer platform only
+
+`example/swiftuicounter` fails **one** test on mac2 — everything else in the package passes.
+That one is `TestProductionLifetimeOuterPumpMutation`, and its name is misleading: it is a
+**survivor** assertion, not a tooth. It requires the child to exit cleanly and print
+`Run returned`.
+
+The child prints `Run returned` — and then dies:
+
+    callback entered / Close returned / second run-loop turn / loop stopped / Run returned
+    SIGSEGV: segmentation violation
+    PC=0x18e8a3bf4 m=0 sigcode=2 addr=0x5013519e9838
+    signal arrived during cgo execution
+    purego.syscall_syscall15X -> swiftuicounter.msgSend (main_darwin_arm64.go:106)
+       -> swiftuicounter.runLoop (main_darwin_arm64.go:132)
+
+So: **a production `Run` nested in an outer AppKit pump returns cleanly on macOS 26.6.2 /
+Swift 6.3.3, and segfaults after returning on macOS 27.0 / Swift 6.4.** The documented
+survivor no longer survives on the newer platform. This is a real defect in the project's
+own production lifetime path, and only a second runtime row could have surfaced it.
+
+**What is NOT claimed.** The register dump shows `r27` holding a pointer-shaped value.
+That is not evidence of the x27 clobber and must not be read as such: Go reserves R27 as
+REGTMP, so garbage there is expected, and no Go-side probe can witness that clobber —
+recorded previously, and re-derived as a refutation once already. The mechanism here is
+**unestablished**.
+
+**Three variables move together** between the hosts — macOS 26.6.2→27.0, Swift 6.3.3→6.4,
+Go 1.27.0→1.25.0 — so nothing above attributes the crash to any one of them. Isolating it
+needs a run that holds two fixed, which this addendum does not have.
+
+Stamped `3421ca7`.
