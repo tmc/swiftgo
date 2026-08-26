@@ -976,3 +976,59 @@ denominator, and it follows the instrument.
 
 Nothing here was inferred. Every command credited above is authored text
 already present in the record that cites it.
+
+## Amendment 14 — clause 6 as specified cannot reach zero (2026-08-26)
+
+Amendment 13 left eleven citations at ten sites and split them "5 mine, 6 owed a
+command". Reading the last of them dissolves that split, and the result is a
+finding about the CLAUSE rather than about the residue.
+
+**Clause 6 asks whether evidence paths are reproducible. The check measures path
+MENTIONS. Some mentions are not evidence, and no safe rule separates them.**
+
+Three kinds are now identified, none of which is owed a command:
+
+- **Not an artifact claim at all.** `completion-2026-08-14:71` describes the
+  JSON *schema* — "`conformance.json` contains only module, total, accepted, and
+  refused" — and backs it with `[READ: swiftgen/swiftgen.go:18-51,286-295]`, the
+  source that defines the schema. `:103` is tagged `[INFERRED: selected policy]`
+  and selects a *future* V6 schema. There is no artifact instance behind either
+  line. Demanding a regeneration command would convert a source-backed
+  structural statement into a different claim than its author made.
+
+- **Blocked on a named input, and it is clause 3's.**
+  `coreaidelegates-runtime-gate:52` sits under the heading **"Why regeneration
+  is blocked"**. It quotes the artifact's own recorded inputs to show that the
+  MacOSX27.0 SDK is absent. The record's subject IS the irreproducibility. This
+  citation cannot carry a regeneration command on this host by construction, and
+  the input that would close it is the same one clause 3 waits on. **Two of the
+  six clauses are gated on one missing thing**, which no reading of the clause
+  list reveals.
+
+- **Named as topic.** `section5-gate-ledger:3809, :3834, :3882` are this
+  project's own prose about the linter's output, counted as the thing they
+  describe.
+
+**Why this is not fixed by a cleverer rule.** The obvious candidate — exempt a
+citation whose line also carries a source citation with a line span — was
+proposed and REFUSED. It would let anyone launder a genuinely missing recipe by
+writing `[READ: some.go:1-2]` beside a real measurement. A rule that can be
+satisfied by adding unrelated text is not a check. The distinction between "this
+path is my evidence" and "this path is my subject" is authorial intent, and
+intent is not computable from the token.
+
+**Consequence, stated plainly.** Clause 6 cannot reach zero as written, and no
+amount of operator-supplied commands will close it: at least five of the eleven
+are not requests for commands. The clause needs its criterion refined by whoever
+owns the roadmap — either to measure evidence citations rather than path
+mentions, or to accept a documented, per-site frozen set as satisfying it.
+
+**That decision is not taken here.** Recording it is the honest act; deciding it
+unilaterally would be choosing the criterion that makes the number reachable,
+which is the failure this whole disposition exists to prevent.
+
+Execution-log provenance recovered for `b2-aggregate-lowering:87, :122`,
+`k2-cryptokit-incremental:328` and `yield-chain:456` is a SEPARATE proposal and
+is not accepted here: a command recovered from a session transcript is not
+author-attested text, and if it enters a record it must be labelled as
+execution-log provenance and cite the transcript.
