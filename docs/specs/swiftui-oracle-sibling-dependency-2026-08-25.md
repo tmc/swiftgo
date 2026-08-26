@@ -489,3 +489,110 @@ the symlink: six more skips in the honest environment. An integrated tree is
 green partly BECAUSE gates decline to run. The demand path is the mechanism
 that tells those two situations apart, which is why a hole in it mattered
 enough for another round.
+
+---
+
+## Appended 2026-08-25: ruling on the CSV, the class it belongs to, and the pattern to build instead
+
+Merged at `94509a1`, both directions re-run by the session lead before merging.
+This banner records a ruling, names a class with two instances, and states the
+construction that should replace the demand variable going forward.
+
+### RULING: `swiftgen/swiftui_darwin_test.go:19` is NOT wired, and none of the three options was taken
+
+Re-derived with `grep -n` at this commit:
+
+    377:| `swiftgen/swiftui_darwin_test.go:19` `TestSwiftUICensusResolves` | **NO — open hole, recorded not fixed** |
+    451:`swiftgen/swiftui_darwin_test.go:19` `TestSwiftUICensusResolves` skips when
+
+Ruled by the session lead. The three options offered above are resolved as:
+
+1. **Widen `SWIFTUI_ORACLE_REQUIRED` — REJECTED.** The variable means "the
+   tmc/swiftui checkout is present". Promoting it to "no external input may be
+   missing" changes the meaning of the one variable a release run is supposed
+   to trust, in passing, with no record. That is the drift class this whole
+   record exists to kill.
+2. **Give the artifact its own demand variable — REJECTED.** It would make the
+   green look MORE controlled while the underlying artifact remains a
+   three-week-old `~/tmp` file nobody can regenerate. A second variable buys
+   the appearance of coverage over an input that cannot be obtained, which is
+   worse than the hole, because the hole is at least visible.
+3. **Make the CSV reproducible from the repository — the only option that
+   removes the class,** and a real slice rather than an edit. Deferred.
+
+### `TestSwiftUICensusResolves` IS NOT A GATE
+
+Stated plainly, because the table row above does not say it and a reader
+counting green tests will otherwise count this one.
+
+`swiftgen/swiftui_darwin_test.go:19` passes on this machine because someone
+left `~/tmp/claude-tmp/swiftui-e4-census/swiftuicore-exports.csv` there on
+2026-08-07 and nothing has swept it. It cannot be run by anyone else, cannot
+be reproduced from this repository, and therefore **cannot be evidence for
+anything**. It must not be counted toward coverage, toward a release gate, or
+toward any claim that the SwiftUI census resolves.
+
+The test is not weakened and not deleted. Recording what it is worth is the
+correct handling — the same disposition as "unadjudicated is not clean". The
+edit that would make it a gate is making the CSV reproducible from the repo,
+not adding a variable to guard its absence.
+
+### THE CLASS: undeclared machine-local inputs
+
+Two instances, which is what makes this a class rather than an anecdote. Both
+are inputs that live outside the repository, are not declared by it, and turn
+a red into a green invisibly for anyone standing in the right directory:
+
+| Instance | What it is | Effect |
+|---|---|---|
+| `/Users/tmc/tmp/swiftui` | symlink to the real checkout, created 2026-08-25 20:36 by the auditor | every `~/tmp` worktree resolves the render oracle by default and cannot exhibit the failure this record is about |
+| `~/tmp/claude-tmp/swiftui-e4-census/swiftuicore-exports.csv` | hand-made CSV, 2026-08-07, unregenerable | `TestSwiftUICensusResolves` passes here and skips everywhere else, ignoring the demand path |
+
+The cost is measured. The auditor's counts:
+
+    isolated tree      2097 RUN / 20 SKIP
+    under the symlink  2101 RUN / 14 SKIP
+
+Six more skips in the honest environment. **An integrated tree is green partly
+BECAUSE gates decline to run.** A green obtained on a machine carrying
+undeclared local inputs is not the same result as a green obtained without
+them, and nothing in the output distinguishes the two.
+
+Anyone auditing this repository on a fresh machine needs to know this class
+exists before trusting a green. The demand path is the mechanism that tells
+the two situations apart, which is why holes in it are worth a round of their
+own — and why the two instances above, which the demand path does NOT cover,
+are recorded here rather than filed as trivia.
+
+### THE PATTERN TO BUILD INSTEAD: a skip-hostile harness beats a demand variable
+
+`swiftgen/treemutation_darwin_test.go:98` `treeGateNeverRan` is the
+construction to copy, and it should be preferred over extending
+`SWIFTUI_ORACLE_REQUIRED` any further.
+
+It treats `--- SKIP: <gate>` as "never ran", in BOTH the null control
+(`controlGatesAreGreen`, `:41`) and the mutated arm. A mutation tooth
+therefore cannot be satisfied by a gate that declined to execute, in either
+direction, and the harness says which of "did not build, was excluded, or does
+not exist" it observed.
+
+The difference is categorical:
+
+- **A demand variable is a request that someone remember.** It can be
+  forgotten, it can be half-wired — as it was in `internal/census` until
+  `cee06c5` — and its absence is silent. Every site has to opt in, and the
+  sweep that finds the sites that did not is a separate piece of work from the
+  sweep that finds the sites that skip.
+- **A skip-hostile harness is a property.** It cannot be forgotten because
+  nothing has to be set, it cannot be half-wired because it lives in the
+  runner rather than at each site, and a skip inside it is a failure by
+  construction.
+
+Recommendation: where a harness runs gates and can inspect their output,
+reject a skip structurally there. Reach for `SWIFTUI_ORACLE_REQUIRED` only
+where no such harness exists — a test that decides its own precondition
+in-process, with nothing between it and the runner.
+
+That inversion — from "assert that it ran" to "make declining to run
+impossible" — is the durable output of this thread, and it generalises past
+the render oracle to any gate with an environment precondition.
