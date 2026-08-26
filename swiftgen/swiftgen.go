@@ -2731,13 +2731,18 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 		Self:   swiftcall.SelfMetatype,
 		Args:   planPlacements(initParams),
 	}
-	if gr.isClass {
-		// A class initializer returns the object in x0.
-		initPlan.Result = swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0}
-	} else {
-		// A struct initializer writes its result through x8 into the
-		// buffer the caller owns.
-		initPlan.IndirectResult = true
+	// The result convention is decided by initResult from the two facts
+	// that decide it — class-ness and frozenness — not by a categorical
+	// "non-class means x8". See initresult.go and the measured caller-side
+	// declarations in testdata/initresult/caller-decls.ll.
+	result, indirect, refuse := initResult(gr.isClass, init.ParentFrozen, initParams)
+	if refuse != "" {
+		return ReceiverBinding{}, naming, false
+	}
+	initPlan.Result = result
+	initPlan.IndirectResult = indirect
+	if indirect {
+		initPlan.Result = swiftcall.ResultSpec{Kind: swiftcall.ResultNone}
 	}
 	r.InitPlan = initPlan
 	return r, naming, true
