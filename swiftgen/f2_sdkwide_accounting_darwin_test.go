@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"math/rand"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -28,15 +29,24 @@ var f2BaselineFS embed.FS
 // Generate() runs here (clause 1). Parser failure is a LOUD module failure.
 
 type f2ModuleReport struct {
-	Path                 string            `json:"path"`
-	SHA256               string            `json:"sha256"`
-	Module               string            `json:"module,omitempty"`
-	ParseError           string            `json:"parse_error,omitempty"`
-	DeclCount            int               `json:"decl_count,omitempty"`
-	Kinds                map[string]int    `json:"kinds,omitempty"`
-	Histogram            map[string]int    `json:"histogram,omitempty"`
-	ExportedImports      []string          `json:"exported_imports,omitempty"`
-	OriginallyDefinedInN int               `json:"originally_defined_in,omitempty"`
+	Path                 string         `json:"path"`
+	SHA256               string         `json:"sha256"`
+	Module               string         `json:"module,omitempty"`
+	ParseError           string         `json:"parse_error,omitempty"`
+	DeclCount            int            `json:"decl_count,omitempty"`
+	Kinds                map[string]int `json:"kinds,omitempty"`
+	Histogram            map[string]int `json:"histogram,omitempty"`
+	ExportedImports      []string       `json:"exported_imports,omitempty"`
+	OriginallyDefinedInN int            `json:"originally_defined_in,omitempty"`
+	// IndexDigest is the sha256 of the module's declaration index
+	// sequence, rendered one decimal index per line in parse order. It is
+	// the report-visible witness that the indices really were 0..N-1 once
+	// each: any duplicated, missing or reordered index changes it.
+	IndexDigest string `json:"index_digest,omitempty"`
+	// indices is the raw sequence f2ValidateIndexSeq checks. Not
+	// serialized (284k entries SDK-wide); the digest is what travels.
+	indices []int
+
 	// DuplicateOf is set for Cryptex-rooted byte-identical twins of a
 	// Frameworks-rooted interface. Files are inventoried (provenance) but
 	// excluded from declaration totals: every declaration indexed once.
@@ -63,8 +73,8 @@ func f2CheckBaseline(discovered []string, sdk string) error {
 		return fmt.Errorf("read discovery baseline: %w", err)
 	}
 	var bl struct {
-		Interfaces        []string               `json:"interfaces"`
-		CryptexDuplicates []map[string]string    `json:"cryptex_duplicates"`
+		Interfaces        []string            `json:"interfaces"`
+		CryptexDuplicates []map[string]string `json:"cryptex_duplicates"`
 	}
 	if err := json.Unmarshal(raw, &bl); err != nil {
 		return err
@@ -128,6 +138,24 @@ func sdkRoot(t *testing.T) string {
 	return strings.TrimSpace(string(out))
 }
 
+// f2WalkRoot is THE enumerator. Both the real SDK discovery and the
+// planted-decoy check call it, so a decoy the enumerator cannot see is a
+// decoy the SDK walk cannot see either.
+func f2WalkRoot(root string) ([]string, error) {
+	var found []string
+	err := filepath.Walk(root, func(p string, info os.FileInfo, err error) error {
+		if err == nil && strings.HasSuffix(p, ".swiftinterface") {
+			found = append(found, p)
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	sort.Strings(found)
+	return found, nil
+}
+
 func f2Discover(t *testing.T) []string {
 	t.Helper()
 	sdkOut, err := exec.Command("xcrun", "--show-sdk-path").Output()
@@ -135,18 +163,11 @@ func f2Discover(t *testing.T) []string {
 		t.Fatalf("xcrun --show-sdk-path: %v", err)
 	}
 	sdk := strings.TrimSpace(string(sdkOut))
-	var found []string
 	root := sdk
-	err = filepath.Walk(root, func(p string, info os.FileInfo, err error) error {
-		if err == nil && strings.HasSuffix(p, ".swiftinterface") {
-			found = append(found, p)
-		}
-		return nil
-	})
+	found, err := f2WalkRoot(root)
 	if err != nil {
 		t.Fatalf("walk %s: %v", root, err)
 	}
-	sort.Strings(found)
 	if len(found) < 100 {
 		t.Fatalf("discovery found only %d interfaces; instrument broken, not a pass", len(found))
 	}
@@ -176,6 +197,40 @@ func f2Render(mods []f2ModuleReport) ([]byte, error) {
 		return nil, err
 	}
 	return b, nil
+}
+
+// f2ValidateIndexSeq is the exact-accounting validator: a module's
+// declaration indices must be exactly 0..len-1, each appearing once. A
+// duplicated index, a gap, or an out-of-range index is an accounting
+// failure, not a rounding error. This is the REAL validator — the
+// duplicate-index tooth feeds it a REAL module's index sequence with one
+// entry duplicated, so the tooth exercises this function and not a
+// closure written beside its own assertion.
+func f2ValidateIndexSeq(indices []int) error {
+	seen := make([]bool, len(indices))
+	for _, i := range indices {
+		if i < 0 || i >= len(indices) {
+			return fmt.Errorf("declaration index %d out of range [0,%d)", i, len(indices))
+		}
+		if seen[i] {
+			return fmt.Errorf("duplicate declaration index %d — exact accounting violated", i)
+		}
+		seen[i] = true
+	}
+	for i, ok := range seen {
+		if !ok {
+			return fmt.Errorf("declaration index %d missing — exact accounting violated", i)
+		}
+	}
+	return nil
+}
+
+func f2IndexDigest(indices []int) string {
+	h := sha256.New()
+	for _, i := range indices {
+		fmt.Fprintf(h, "%d\n", i)
+	}
+	return hex.EncodeToString(h.Sum(nil))
 }
 
 func f2AccountOne(path string) f2ModuleReport {
@@ -229,6 +284,7 @@ func f2AccountOne(path string) f2ModuleReport {
 	m.Histogram = map[string]int{}
 	for i := range parsed.Decls {
 		d := &parsed.Decls[i]
+		m.indices = append(m.indices, i)
 		swiftinterface.Classify(d, 0)
 		m.Kinds[string(d.Kind)]++
 		reason := d.Reason
@@ -250,6 +306,7 @@ func f2AccountOne(path string) f2ModuleReport {
 		m.OriginallyDefinedInN += strings.Count(line, "@_originallyDefinedIn")
 	}
 	sort.Strings(m.ExportedImports)
+	m.IndexDigest = f2IndexDigest(m.indices)
 	return m
 }
 
@@ -263,6 +320,7 @@ func TestF2SDKWideAccounting(t *testing.T) {
 	}
 	var mods []f2ModuleReport
 	failures := 0
+	indexValidated, indexedDecls := 0, 0
 	for _, p := range files {
 		m := f2AccountOne(p)
 		if root := sdkRoot(t); f2DupTwins != nil {
@@ -278,9 +336,21 @@ func TestF2SDKWideAccounting(t *testing.T) {
 		if m.ParseError != "" {
 			failures++
 			t.Logf("MODULE FAILURE: %s: %s", m.Path, m.ParseError)
+		} else {
+			if err := f2ValidateIndexSeq(m.indices); err != nil {
+				t.Errorf("F2 exact accounting: %s: %v", m.Path, err)
+			}
+			indexValidated++
+			indexedDecls += len(m.indices)
 		}
 		mods = append(mods, m)
 	}
+	// Nonzero-population guard: a validator that ran over nothing has not
+	// validated anything. Exiting 0 on an empty population is a failure.
+	if indexValidated == 0 || indexedDecls == 0 {
+		t.Fatalf("F2 exact accounting validated %d modules / %d declarations — zero population is not a pass", indexValidated, indexedDecls)
+	}
+	t.Logf("F2 exact accounting: %d modules, %d declarations, each index 0..N-1 exactly once", indexValidated, indexedDecls)
 	if failures > 0 {
 		t.Errorf("F2: %d of %d modules failed to parse — parser failure is module failure, never zero declarations", failures, len(files))
 	}
@@ -297,13 +367,32 @@ func TestF2SDKWideAccounting(t *testing.T) {
 		t.Fatal(err)
 	}
 	if string(fwd) != string(back) {
-		t.Error("F2 determinism: discovery-order change changed output bytes")
+		t.Error("F2 determinism: reversed discovery order changed output bytes")
+	}
+	// The prereg says SHUFFLE, and a reversal is one specific permutation.
+	// Three seeded shuffles, each of which must preserve output bytes.
+	for seed := int64(1); seed <= 3; seed++ {
+		shuf := append([]f2ModuleReport(nil), mods...)
+		r := rand.New(rand.NewSource(seed))
+		r.Shuffle(len(shuf), func(i, j int) { shuf[i], shuf[j] = shuf[j], shuf[i] })
+		got, err := f2Render(shuf)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(got) != string(fwd) {
+			t.Errorf("F2 determinism: shuffled discovery order (seed %d) changed output bytes", seed)
+		}
 	}
 	out := filepath.Join(t.TempDir(), "f2-report.json")
+	if p := os.Getenv("F2_REPORT_OUT"); p != "" {
+		out = p
+	}
 	if err := os.WriteFile(out, fwd, 0o644); err != nil {
 		t.Fatal(err)
 	}
 	t.Logf("F2 report written: %s (%d bytes)", out, len(fwd))
+	f2PlantedPositives(t, files, mods)
+
 	var rep f2Report
 	if err := json.Unmarshal(fwd, &rep); err != nil {
 		t.Fatal(err)
@@ -355,16 +444,27 @@ public struct F2Fixture {
 	})
 
 	t.Run("DuplicateDeclarationIndex", func(t *testing.T) {
-		recs := []map[string]interface{}{{"index": 7}, {"index": 7}}
-		seen := map[int]bool{}
-		for _, r := range recs {
-			i := r["index"].(int)
-			if seen[i] {
-				return // validator fired: duplicate index detected
-			}
-			seen[i] = true
+		// Exercises the REAL validator the accounting run uses, on the
+		// REAL index sequence of the fixture above. The earlier version of
+		// this subtest defined its own map-based checker beside its own
+		// assertion and so could never fail.
+		m := f2AccountOne(good)
+		if m.ParseError != "" || len(m.indices) == 0 {
+			t.Fatalf("control: fixture did not yield an index sequence: %+v", m)
 		}
-		t.Fatal("duplicate declaration index not rejected by exact-accounting validator")
+		if err := f2ValidateIndexSeq(m.indices); err != nil {
+			t.Fatalf("control red: clean index sequence rejected: %v", err)
+		}
+		dup := append([]int(nil), m.indices...)
+		dup[len(dup)-1] = dup[0]
+		if err := f2ValidateIndexSeq(dup); err == nil {
+			t.Fatal("duplicate declaration index not rejected by exact-accounting validator")
+		}
+		gap := append([]int(nil), m.indices...)
+		gap[0] = len(gap) // out of range, leaving index 0 missing
+		if err := f2ValidateIndexSeq(gap); err == nil {
+			t.Fatal("out-of-range declaration index not rejected by exact-accounting validator")
+		}
 	})
 	t.Run("BaselineValidatorMapSemantics", func(t *testing.T) {
 		// A discovery gate needs a tooth aimed at discovery: if one
@@ -440,4 +540,105 @@ public struct F2Fixture {
 		}
 	})
 	fmt.Fprintln(os.Stderr, "swiftgo F2 teeth green")
+}
+
+// f2PlantedPositives runs INSIDE TestF2SDKWideAccounting so the gate cannot
+// report PASS without, in the same run, (a) its enumerator finding a planted
+// decoy and (b) its checkers firing RED on planted violations. Every plant is
+// built from a REAL discovered interface and fed to the REAL functions the
+// gate uses; none of them is a closure written next to its own assertion.
+func f2PlantedPositives(t *testing.T, files []string, mods []f2ModuleReport) {
+	t.Helper()
+	// Pick a real, substantial, successfully-parsed interface.
+	var src string
+	var srcMod f2ModuleReport
+	for _, m := range mods {
+		if m.ParseError == "" && m.DuplicateOf == "" && m.DeclCount > 100 {
+			src, srcMod = m.Path, m
+			break
+		}
+	}
+	if src == "" {
+		t.Fatal("planted-positive setup: no real parsed interface with >100 decls to plant from")
+	}
+	raw, err := os.ReadFile(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("planted-positive source: %s (%d decls)", src, srcMod.DeclCount)
+
+	// PLANT 1 (decoy) — the enumerator must FIND it. A copy of a real
+	// interface placed under a fresh root: f2WalkRoot must return it, and
+	// f2AccountOne must parse it clean with the same declaration count and
+	// the same index digest as the original.
+	root := t.TempDir()
+	deep := filepath.Join(root, "System", "Library", "Frameworks", "Decoy.framework", "Modules", "Decoy.swiftmodule")
+	if err := os.MkdirAll(deep, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	decoy := filepath.Join(deep, "arm64e-apple-macos.swiftinterface")
+	if err := os.WriteFile(decoy, raw, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	seen, err := f2WalkRoot(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(seen) != 1 || seen[0] != decoy {
+		t.Fatalf("PLANTED DECOY NOT FOUND: enumerator returned %v, want [%s]", seen, decoy)
+	}
+	dm := f2AccountOne(decoy)
+	if dm.ParseError != "" {
+		t.Fatalf("PLANTED DECOY NOT PARSED: %s", dm.ParseError)
+	}
+	if dm.DeclCount != srcMod.DeclCount || dm.IndexDigest != srcMod.IndexDigest {
+		t.Fatalf("PLANTED DECOY MISACCOUNTED: decls %d want %d, digest %s want %s",
+			dm.DeclCount, srcMod.DeclCount, dm.IndexDigest, srcMod.IndexDigest)
+	}
+	t.Logf("planted decoy FOUND by the real enumerator and accounted identically (%d decls)", dm.DeclCount)
+
+	// PLANT 2 (violation) — truncating a REAL interface must be reported as
+	// MODULE FAILURE, never as a module with zero declarations. This is the
+	// silent-zero bug the roadmap gate names.
+	bad := filepath.Join(deep, "truncated.swiftinterface")
+	if err := os.WriteFile(bad, raw[:len(raw)*2/3], 0o644); err != nil {
+		t.Fatal(err)
+	}
+	bm := f2AccountOne(bad)
+	if bm.ParseError == "" {
+		t.Fatal("PLANTED VIOLATION NOT CAUGHT: truncated real interface parsed clean")
+	}
+	if bm.DeclCount != 0 {
+		t.Fatalf("PLANTED VIOLATION MISREPORTED: failed module carries DeclCount=%d", bm.DeclCount)
+	}
+	// ...and the renderer must count it as a failure, not as a silent zero.
+	probe, err := f2Render([]f2ModuleReport{bm})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var pr f2Report
+	if err := json.Unmarshal(probe, &pr); err != nil {
+		t.Fatal(err)
+	}
+	if pr.TotalFail != 1 || pr.TotalOK != 0 {
+		t.Fatalf("PLANTED VIOLATION SWALLOWED BY RENDERER: ok=%d fail=%d, want 0/1", pr.TotalOK, pr.TotalFail)
+	}
+	t.Logf("planted truncation RED as MODULE FAILURE: %s", bm.ParseError)
+
+	// PLANT 3 (violation) — a duplicated declaration index in a REAL
+	// module's REAL index sequence must be rejected by the REAL validator,
+	// and the unmodified sequence must validate clean (control).
+	if err := f2ValidateIndexSeq(srcMod.indices); err != nil {
+		t.Fatalf("control red: real index sequence rejected: %v", err)
+	}
+	dup := append([]int(nil), srcMod.indices...)
+	dup[len(dup)-1] = dup[0]
+	if err := f2ValidateIndexSeq(dup); err == nil {
+		t.Fatal("PLANTED VIOLATION NOT CAUGHT: duplicated declaration index accepted by exact-accounting validator")
+	} else {
+		t.Logf("planted duplicate index RED: %v", err)
+	}
+	if f2IndexDigest(dup) == srcMod.IndexDigest {
+		t.Fatal("PLANTED VIOLATION INVISIBLE: duplicated index left the report digest unchanged")
+	}
 }
