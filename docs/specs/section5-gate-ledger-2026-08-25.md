@@ -1121,3 +1121,67 @@ green in mine only because I supplied a sibling checkout by hand.
 
 Delta run from `fin/audit-delta` @ `8122c96`; isolated control at
 `/Users/tmc/tmp/fin-delta-isolated/swiftgo`.
+
+---
+
+## DATED ADDENDUM — 2026-08-25 (path-a 7A91760B, finishing run): S2/S3/S4 milestone-named gates now exist
+
+The rows above state S3 is BLOCKED because "No executable gate named S3
+exists (`grep -E '^TestS3' over 1197 test names → 0`)" and S2 carries "No
+milestone-named gate exists." Both sentences are FALSE at HEAD 92daf2c: the
+gates below were authored and landed this finishing run. Per the append-only
+rule this addendum does not rewrite those rows; it supersedes their
+gate-existence claims. Analyzer grading (recorded below) moves all three OFF
+"no gate exists"; NONE becomes EVIDENCE.
+
+### S3 — COVERED-STATIC
+
+Gate: `TestS3StateControlsGate` in swiftui/s3_state_controls_gate_test.go
+(path-c 39514EB2, landed 6627d1e). Planted-positive both polarities.
+Verdict vocabulary: COVERED-STATIC;RUNTIME-UNMEASURED.
+STILL NOT MEASURED — eight named runtime clauses: programmatic set round-trip,
+physical user edit, swift-to-go callback delivery, go-to-swift replacement,
+selection, focus, close, post-close rejection.
+
+### S4 — GATE EXISTS, PREMISE SUSPENDED, ABSENT-DOMINANT
+
+Gate: `TestS4Gate` in swiftui/s4_gate_test.go (path-a 7A91760B, cf48ed0).
+Population pinned at 56 fataling either direction including zero; planted
+decoy and planted violation both fatal-if-not-fired; token-boundary
+declaration matching. Verdict vocabulary:
+ABSENT-DOMINANT bound=0/56;RUNTIME-UNMEASURED;PREMISE-SUSPENDED.
+STILL NOT MEASURED — presentation observation under host, dismissal routed
+to the presenting host, environment propagation, navigation mutation via
+accessibility readback, animation completion/restoration. Additionally the
+S4 premise itself remains unverified per re-scope; a gate existing is not a
+premise holding.
+
+### S2 — PAIRED-STATIC with named remainder
+
+Gate: `TestS2CompositionGate` in swiftui/s2_composition_gate_test.go
+(path-a, 92daf2c). Population pinned at 48 fataling either direction;
+per-operation oracle+mutation pairing checked by token-boundary declaration
+match over package test sources; planted decoy (synthetic paired op must
+classify PAIRED) and planted violation (oracle-without-mutation fires RED)
+both native and fatal-if-not-fired. Verdict vocabulary:
+PAIRED-STATIC 48/48;ROW-REPLACEMENT-UNMEASURED;CONDITIONALS-UNMEASURED.
+STILL NOT MEASURED — row replacement (rebinding an existing composition slot
+to new content) and conditionals (@ViewBuilder if/else branch construction
+and switching).
+
+### Environment gap (recorded once here)
+
+The census manifest has NO environment-values denominator group. The
+environment clause named by the S3/S4 roadmap text is therefore UNENUMERABLE
+by any manifest-driven gate — an absence in the manifest itself, not zero
+coverage. Until a group exists, any environment claim in either direction is
+unsupported.
+
+### Grading carried forward (analyzer ruling, path-a concurs after
+independent verification of each gate's mechanics)
+
+S2: PARTIAL-CONSTRUCTED → CONSTRUCTED-GATE-EXISTS (pairing complete 48/48;
+row replacement + conditionals remain UNMEASURED). S3: BLOCKED →
+COVERED-STATIC (8 runtime clauses named UNMEASURED). S4: SUSPENDED-PREMISE-
+UNVERIFIED remains the premise status AND gains GATE-EXISTS-ABSENT-DOMINANT
+(0/56 bound). No row becomes EVIDENCE.
