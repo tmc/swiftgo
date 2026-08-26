@@ -1,0 +1,313 @@
+# The swiftui render oracle lives in another repository
+
+2026-08-25. Branch `fin/swiftui-env`, commits `b5af16d` and `2849336` on
+`ebbe131`. Integrated by the session lead at `a0e5f12`.
+
+## The problem
+
+`ebbe131` passed `./swiftui` in the PRIMARY worktree
+(`/Volumes/tmc/go/src/github.com/tmc/swiftgo`) and failed in a fresh git
+worktree with
+
+    --- FAIL: TestS1ModifierSymbolsGate/TestBoldOracle
+        swift build: chdir /Users/tmc/tmp/swiftui/internal/swift:
+        no such file or directory
+
+which reads as a code regression and is an environment gap. A prior
+integration run reported this class as real failures. "The suite is green" was
+true only on one machine in one directory.
+
+## The five dependency sites
+
+Enumerated at `ebbe131`, line numbers derived with `grep -n`. The reported
+`swiftui_darwin_arm64_test.go:522` was the frame the failure surfaced in, not
+the resolution site; the resolution site was `:283-315`.
+
+| # | Site at ebbe131 | Mechanism | Read $SWIFTUI_SIBLING_REPO? |
+|---|---|---|---|
+| 1 | `swiftui/swiftui_darwin_arm64_test.go:287` `oraclePath` | `<module>/../swiftui/internal/swift`, `swift build`, `cmd.Dir` | yes, at `:288` |
+| 2 | `swiftui/s1_gate_darwin_test.go:25` `runS1TaggedGate` | nests `go test -tags=swiftuioracle`, reaching #1 | inherited only |
+| 3 | `swiftui/generate_test.go:135` `TestGeneratedSupportedExecution` | nests `go test -json -tags swiftuioracle` | inherited only |
+| 4 | `internal/swiftuiprobe/e1_oracle_darwin_test.go:420` `buildOracleBridge` | `<pkg>/../../../swiftui/internal/swift`, same build | **NO — no env var at all** |
+| 5 | `internal/census/census_gate_test.go:19` `siblingRepo` | `census.SiblingRepo()` | yes; **already skipped correctly**, left unchanged |
+
+Checked and excluded: `swiftui/artifact_darwin_arm64_test.go:34` and
+`swiftui/swiftui_darwin_arm64_test.go:37` spawn child processes but never
+touch the oracle.
+
+Site #4 is the reason for the enumeration rule. Fixing site #1 and assuming it
+was the only one would have left a second package resolving the sibling by a
+hardcoded relative path that no environment variable could redirect.
+
+## The child-spawn shape
+
+Behind site #1 sit 23 in-package call sites: 21 helper functions that spawn an
+oracle child with `os.Args[0]` under a 15-25s `-test.timeout`, plus
+`TestTextOracle` and `TestTextMutation`.
+
+A child-side skip is NOT sufficient and is actively misleading. Every parent
+asserts `err == nil && bytes.Contains(out, marker)`. A skipped child exits 0
+WITHOUT printing its marker, so the parent still fails — with a message about
+a missing marker rather than a missing repository. The precondition must be
+decided in the PARENT, before the child is spawned. All 23 do that now.
+
+## What was built
+
+`swiftui/oracle_sibling_darwin_arm64_test.go` (new, tag `darwin && arm64` so
+the untagged gates can reach it) holds one resolver, one skip, one build:
+
+- `oracleSourceDir` at `:38` — `$SWIFTUI_SIBLING_REPO` when set, otherwise the
+  `swiftui` directory beside this module's directory; either way the oracle
+  source is `<root>/internal/swift` and must contain `Package.swift`.
+- `requireOracleSource` at `:71` — the ONLY skip.
+- `oracleBridge` at `:100` — builds the bridge once per process, `t.Fatal` on
+  build failure. 24 call sites, including `oraclePath`, now reduced to a
+  delegate at `swiftui/swiftui_darwin_arm64_test.go:282`.
+- `reportOracleSkips` at `:128`, called from `TestMain` at
+  `swiftui/mainthread_darwin_arm64_test.go:69`.
+- `TestOracleSourceGate` at `:144`.
+
+### The skip-vs-Fatal discrimination
+
+The skip fires on exactly one condition: `stat <root>/internal/swift/Package.swift`
+fails. Everything else keeps its old disposition.
+
+| Condition | Disposition |
+|---|---|
+| checkout absent | SKIP, naming the resolved path and the layout |
+| checkout absent, `SWIFTUI_ORACLE_REQUIRED=1` | FAIL |
+| checkout present, `swift build` nonzero | FAIL (unchanged) |
+| checkout present, render disagrees | FAIL (unchanged) |
+| nested tagged run under gate #2 or #3 | cannot skip: the parent passes `SWIFTUI_ORACLE_REQUIRED=1` in |
+
+Site #4 needed a second variable to make the same distinction:
+`oracleBridgeAbsent` at `internal/swiftuiprobe/e1_oracle_darwin_test.go:416`
+is set only on absence and is consulted at `:399` before the existing
+`oracleBridgeErr` Fatal at `:402`. A checkout that is present and does not
+build still fails there.
+
+### The demand path
+
+`SWIFTUI_ORACLE_REQUIRED=1` turns absence into a failure. A skip guard with no
+way to demand execution is indistinguishable from a suite that has quietly
+stopped testing anything. `swiftui/s1_gate_darwin_test.go:32` and
+`swiftui/generate_test.go:141` set it on their nested runs, so a nested exit 0
+now means the tests actually ran. `runS1TaggedGate` additionally rejects a
+nested run whose output contains `no tests to run`.
+
+### The skip-count banner
+
+`oracleSkips` (`:61`) counts only the absence skip. `TestMain` writes the
+tally to STDERR, so it is visible without `-v`:
+
+    swiftui: SKIPPED 4 test(s): swiftui render oracle unavailable: no
+    Package.swift under .../swiftui/internal/swift (from the default location
+    beside this module): ... These tests compared nothing; set
+    SWIFTUI_ORACLE_REQUIRED=1 to make their absence a failure.
+
+This is the standing "0 tests and a clean run look identical" hazard. Nothing
+is printed when nothing skipped.
+
+## Verification, sibling ABSENT
+
+Worktree `/Users/tmc/tmp/env-verify/swiftgo`, detached on `fin/swiftui-env`.
+The parent directory deliberately contains no `swiftui` — see the symlink
+caveat below for why the location was chosen.
+
+    $ env -u SWIFTUI_SIBLING_REPO GOWORK=off \
+        go test -count=1 -timeout 90m -v ./swiftui/
+    --- SKIP: TestOracleSourceGate (0.00s)
+    --- SKIP: TestS1ModifierSymbolsGate (0.00s)
+    --- SKIP: TestS1GenericOrderGate (0.00s)
+    --- SKIP: TestS1DestroyGate (0.00s)
+    PASS
+    swiftui: SKIPPED 4 test(s): swiftui render oracle unavailable: no
+    Package.swift under /Users/tmc/tmp/env-verify/swiftui/internal/swift (from
+    the default location beside this module): stat
+    /Users/tmc/tmp/env-verify/swiftui/internal/swift/Package.swift: no such
+    file or directory; the oracle is the SwiftUIBridge product of
+    github.com/tmc/swiftui, which is a separate repository: clone it and run
+    with SWIFTUI_SIBLING_REPO=<checkout>, where
+    <checkout>/internal/swift/Package.swift exists. These tests compared
+    nothing; set SWIFTUI_ORACLE_REQUIRED=1 to make their absence a failure.
+    ok  	github.com/tmc/swiftgo/swiftui	5.795s
+
+exit 0, `--- FAIL` count 0. The demand path in the same tree:
+
+    $ env -u SWIFTUI_SIBLING_REPO SWIFTUI_ORACLE_REQUIRED=1 GOWORK=off \
+        go test -count=1 -timeout 90m -run '^TestS1ModifierSymbolsGate$' ./swiftui/
+    --- FAIL: TestS1ModifierSymbolsGate (0.00s)
+        s1_gate_darwin_test.go:13: SWIFTUI_ORACLE_REQUIRED=1: swiftui render
+        oracle unavailable: no Package.swift under
+        /Users/tmc/tmp/env-verify/swiftui/internal/swift ...
+    FAIL	github.com/tmc/swiftgo/swiftui	0.424s
+
+Site #4 in the same tree:
+
+    --- SKIP: TestT33SwiftRegistrationSections (0.00s)
+    ok  	github.com/tmc/swiftgo/internal/swiftuiprobe	0.268s
+
+## Verification, sibling PRESENT
+
+    $ SWIFTUI_SIBLING_REPO=/Volumes/tmc/go/src/github.com/tmc/swiftui \
+        GOWORK=off go test -count=1 -timeout 90m -v ./swiftui/
+    --- PASS: TestOracleSourceGate (0.00s)
+    --- PASS: TestS1ModifierSymbolsGate (6.40s)
+    --- PASS: TestS1GenericOrderGate (3.29s)
+    --- PASS: TestS1DestroyGate (0.69s)
+    PASS
+    ok  	github.com/tmc/swiftgo/swiftui	16.402s
+
+exit 0, 41 PASS, 0 FAIL, no skip banner — the tests RAN. Tagged, after
+`rm -rf ~/tmp/claude-tmp/swiftui-oracle-bridge`:
+
+    --- PASS: TestOracleSourceGate (0.00s)
+    --- PASS: TestTextOracle (19.97s)
+    --- PASS: TestTextMutation (1.17s)
+    --- PASS: TestBoldOracle (1.22s)
+    --- PASS: TestBoldMutation (1.70s)
+    --- PASS: TestVStackOracle (2.44s)
+    --- PASS: TestHostOracle (0.44s)
+    ok  	github.com/tmc/swiftgo/swiftui	27.341s
+
+Site #4 present: `--- PASS: TestT33SwiftRegistrationSections (1.49s)`.
+
+The lead re-ran all three directions independently before integrating.
+
+## The deliberate disagreement
+
+A skip that hides an oracle disagreement is worse than the noisy failure it
+replaces, so the guard was falsified. With the real sibling present and
+`SWIFTUI_V2_MODIFIER_WRONG=1` inherited by the child, swiftgo renders Bold
+wrongly while `TestBoldOracle` still expects agreement:
+
+    $ SWIFTUI_SIBLING_REPO=/Volumes/tmc/go/src/github.com/tmc/swiftui \
+      SWIFTUI_V2_MODIFIER_WRONG=1 GOWORK=off \
+      go test -count=1 -timeout 90m -tags swiftuioracle -run '^TestBoldOracle$' -v ./swiftui/
+    === RUN   TestBoldOracle
+        swiftui_darwin_arm64_test.go:602: Bold child: exit status 1:
+        swiftgo v2 Bold wrong mutation active: direct and bridge Bold differ
+    --- FAIL: TestBoldOracle (2.10s)
+
+FAIL, not SKIP, naming the disagreement. Environment-only; no project file was
+mutated and nothing needed restoring.
+
+### RULE: a red probe must go red for the reason claimed
+
+The FIRST disagreement probe was discarded. It mutated a scratch COPY of the
+sibling (`SUIViewBold: bold() -> italic()`, under `~/tmp/claude-tmp`, never the
+real repo) and did produce `--- FAIL: TestBoldOracle`. But the failure was
+`panic: test timed out after 15s`, not a differ message: the child was
+spending its whole timeout budget rebuilding the mutated bridge. That result
+would have been recorded as "the guard does not hide a disagreement" while
+proving only that a slow build fails. "It went red" and "it went red for the
+reason I claimed" are different findings, and only the second one is evidence.
+
+Chasing that difference is what surfaced the cold-build finding below.
+
+## CAVEAT: /Users/tmc/tmp/swiftui is a symlink to the real repo
+
+    lrwxr-xr-x  /Users/tmc/tmp/swiftui -> /Volumes/tmc/go/src/github.com/tmc/swiftui
+
+Created 2026-08-25 20:36, by neither the worker nor the lead. Consequence:
+**any worktree under `~/tmp` resolves the oracle by default and CANNOT
+reproduce the failure this record is about.** The first absent-half run of
+this work was performed in `/Users/tmc/tmp/swiftgo-fin-env`, came back green
+with the oracle tests genuinely executing, and was discarded as a measurement
+of the wrong environment.
+
+The absent half was therefore re-run under `/Users/tmc/tmp/env-verify/`, whose
+parent has no `swiftui` entry. That is why the transcript above cites
+`/Users/tmc/tmp/env-verify/swiftui/...` and not `/Users/tmc/tmp/swiftui/...`.
+
+Anyone re-verifying the ABSENT half in `~/tmp` will get a pass that proves
+nothing. Either choose a parent directory with no `swiftui` sibling, or point
+`SWIFTUI_SIBLING_REPO` at a path that does not exist. This is the
+"valid measurement, wrong question" shape: the instrument was fine and the
+environment could not exhibit the fault.
+
+The symlink is deliberately NOT removed here. It is not this repository's
+file, other sessions may depend on it, and its removal is now safe anyway —
+with this change a `~/tmp` worktree without it skips cleanly instead of
+erroring.
+
+## CAVEAT: a cold bridge build exceeds every child timeout
+
+A second, independent "fresh checkout looks like a regression" mode, found
+while investigating the discarded probe.
+
+The child processes run under `-test.timeout` budgets of 15-25s. A cold
+`swift build` of the bridge takes ~33s measured on DEV 2026-08-25:
+
+    $ time swift build -c release --quiet --product SwiftUIBridge \
+        --scratch-path ~/tmp/claude-tmp/swiftui-oracle-bridge \
+        -Xswiftc -D -Xswiftc SWIFTUI_ORACLE
+    real	0m33.040s
+
+Before this change the build happened inside the child, so the FIRST run after
+a fresh checkout — or after anyone cleared the scratch directory — failed with
+`panic: test timed out after 15s` rather than building. `oracleBridge`
+(`:100`) now performs the build in the parent, once per process, before any
+child is spawned. Proven by the cold-scratch tagged run above: `TestTextOracle`
+absorbs the 19.97s build and the rest pass in 1-3s.
+
+## Documentation
+
+`swiftui/doc.go:8`, section `# Testing: the render oracle`: what the oracle
+is, the two lookup rules, the required `<checkout>/internal/swift/Package.swift`
+layout, a `git clone` plus `SWIFTUI_SIBLING_REPO=... go test` recipe, the skip
+and `SWIFTUI_ORACLE_REQUIRED` semantics, and the statement that only absence
+skips.
+
+Commit `2849336` exists because the first wording named the bridge product in
+this package's non-test source, which the consumer-artifact gate forbids:
+
+    --- FAIL: TestConsumerArtifact (0.76s)
+        artifact_darwin_arm64_test.go:24: doc.go contains forbidden "SwiftUIBridge"
+
+That gate is a real tooth enforcing the no-project-owned-Swift-bridge
+constraint, and it fired on documentation exactly as designed. The wording was
+changed; the gate was not.
+
+## Open items — recorded, NOT fixed
+
+1. **`TestLifecycleOracle` fails at `ebbe131` with the sibling PRESENT in the
+   PRIMARY worktree.** Not introduced here. Confirmed by running the single
+   test against unmodified `ebbe131` in
+   `/Volumes/tmc/go/src/github.com/tmc/swiftgo`:
+
+       --- FAIL: TestLifecycleOracle (0.19s)
+           lifecycle_darwin_arm64_test.go:152: lifecycle child: exit status 2:
+           panic: runtime error: makeslice: len out of range [recovered, repanicked]
+       FAIL	github.com/tmc/swiftgo/swiftui	1.377s
+
+   The full tagged suite on this branch is 188 PASS / 1 FAIL, that one. So the
+   earlier session claim that the tagged `swiftui` suite is green in the
+   primary worktree was already untrue at `ebbe131`, independent of any
+   environment gap. Named, not chased.
+
+2. **The bridge scratch path is hardcoded and shared:**
+   `~/tmp/claude-tmp/swiftui-oracle-bridge`, pre-existing, unchanged here. Two
+   concurrent runs pointing at different checkouts will fight over one
+   directory and can serve each other a bridge built from the wrong source.
+   That is a live hazard in a multi-session fleet, and it is the mechanism that
+   made the discarded mutation probe rebuild on every invocation.
+
+3. **`./example/swiftuicounter` is UNAUDITED.** It is also built with
+   `-tags swiftuioracle` and is likely the same class of dependency. It was not
+   examined, not fixed, and not confirmed to be fine. Stated as unaudited, not
+   as clean.
+
+## Reproduction
+
+    # runs the oracle tests
+    SWIFTUI_SIBLING_REPO=/Volumes/tmc/go/src/github.com/tmc/swiftui \
+      GOWORK=off go test -count=1 -timeout 90m -tags swiftuioracle ./swiftui/
+
+    # skips them, and says why (NOT from a ~/tmp worktree — see the symlink caveat)
+    env -u SWIFTUI_SIBLING_REPO GOWORK=off \
+      go test -count=1 -timeout 90m ./swiftui/
+
+    # demands them; absence is a failure
+    SWIFTUI_ORACLE_REQUIRED=1 GOWORK=off \
+      go test -count=1 -timeout 90m ./swiftui/

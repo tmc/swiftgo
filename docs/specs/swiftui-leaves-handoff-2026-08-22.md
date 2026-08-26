@@ -694,3 +694,59 @@ before appending — highest existing correction was 13, so this lands as 14.
 Line citations re-derived at current HEAD after merge `a5a74ab`: block at
 26-40, pipefail at :32, assertion at :37, final command at :40 — unchanged
 from `a4009fb`.
+
+---
+
+## Appended 2026-08-25: correction 15 — the ./swiftui sibling trap now announces itself
+
+Numbering note, and a collision worth naming. `grep -n -i "correction 1[0-9]"`
+at this commit shows the label 14 used TWICE: `## CORRECTION 14 — 2026-08-23,
+AE0DCC58` at `:546`, and `## Appended 2026-08-24 ... correction 14` at `:658`.
+The second one's own numbering note reads "highest existing correction was 13,
+so this lands as 14" — it counted with a pattern that did not match the
+all-caps em-dash heading at `:546` and collided with it. The highest label in
+use is still 14, so this lands as 15 either way, but the two 14s are distinct
+corrections and neither is a duplicate of the other. Counting the corrections
+in this file requires a case-insensitive grep, not a heading-format match.
+
+Re-derived with `grep -n` at this commit before appending:
+
+    446:**`./swiftui` needs `SWIFTUI_SIBLING_REPO`, and setting it is not enough.**
+
+The block at `:446-466` cites `swiftui/swiftui_darwin_arm64_test.go:265
+oraclePath`. Two of those citations have moved and one claim is now weaker.
+
+`oraclePath` is at `swiftui/swiftui_darwin_arm64_test.go:282` and is now a
+delegate; the path resolution it described lives in
+`swiftui/oracle_sibling_darwin_arm64_test.go:38 oracleSourceDir`. The
+diagnosis in the block is still exactly right: the default resolves to the
+SIBLING repo `github.com/tmc/swiftui`, and `swiftgo/swiftui/internal/swift`
+does not exist and never has.
+
+What changed as of `b5af16d` / `2849336` (branch `fin/swiftui-env`, integrated
+at `a0e5f12`): the absent checkout is a SKIP naming the resolved path, not 46
+failures at 0.00s. The attempt-1 and attempt-2 shapes recorded at `:462-465`
+can no longer be mistaken for results — attempt 1 now yields a clean skip with
+a stderr tally, attempt 2 yields a skip naming the worktree's own directory as
+the one lacking `Package.swift`.
+
+Attempt 3 is unchanged and is still the only way to MEASURE this package:
+pointing at the real sibling is what makes the tests run. The rule at the head
+of this correction stands as written — a worktree baseline for `./swiftui` is
+wrong by default. It is now wrong loudly.
+
+The RULE that follows the cited block, "an override must be validated against
+what it points at, not merely set", is unaffected and generalises further than
+it claims. It was applied again on 2026-08-25 in the opposite direction: the
+ABSENT half of this work was first measured in `/Users/tmc/tmp/swiftgo-fin-env`
+and discarded, because `/Users/tmc/tmp/swiftui` is a SYMLINK to the real repo
+(created 2026-08-25 20:36) and no `~/tmp` worktree can exhibit the fault. The
+default was validated against what it pointed at, and it pointed somewhere
+real.
+
+Also unrecorded anywhere before today: a cold bridge build is ~33s against
+15-25s child timeouts, so a cleared `~/tmp/claude-tmp/swiftui-oracle-bridge`
+produced a timeout rather than a build. Fixed at `b5af16d` by building in the
+parent.
+
+Full record: `docs/specs/swiftui-oracle-sibling-dependency-2026-08-25.md`.

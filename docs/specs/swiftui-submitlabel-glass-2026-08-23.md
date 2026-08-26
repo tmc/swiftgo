@@ -279,3 +279,49 @@ run: same oracle sources, not a new variable.
 
 Guard every such run on the test COUNT per the rule at 269e3db. PASS=64
 FAIL=46 satisfies a failures-only check no better than PASS=0 does.
+
+---
+
+## 2026-08-25: the SWIFTUI_SIBLING_REPO rule is superseded
+
+Re-derived with `grep -n` at this commit before appending:
+
+    253:### RULE: a swiftui worktree baseline needs SWIFTUI_SIBLING_REPO
+
+That heading at `:253`, and the mechanism recorded under it at `:255-278`,
+described the failure correctly and prescribed a workaround: set
+`SWIFTUI_SIBLING_REPO` by hand or get 46 failures at 0.00s that look like
+fallout from the change under test.
+
+The workaround is no longer required to avoid a misleading run. As of
+`b5af16d` / `2849336` (branch `fin/swiftui-env`, integrated at `a0e5f12`) a
+tree without the `github.com/tmc/swiftui` checkout SKIPS the oracle tests,
+naming the path it looked for and how to supply one, and reports the skip
+count on stderr. `SWIFTUI_ORACLE_REQUIRED=1` turns that skip back into a
+failure for a runner that is meant to have the checkout.
+
+Setting `SWIFTUI_SIBLING_REPO` is still how you make the oracle tests RUN, so
+any BEFORE/AFTER count for this package must still set it — a run of skips is
+not a baseline. What has changed is that forgetting it can no longer be
+mistaken for a code regression.
+
+Attempt 2 in the record above — the override that took effect and still failed
+— now produces a skip naming the worktree's own `swiftui/internal/swift` as
+the path that lacks `Package.swift`, which states the mistake directly.
+
+Two things that record could not know, both of which will silently mislead a
+reader following it today:
+
+- `/Users/tmc/tmp/swiftui` is a SYMLINK to
+  `/Volumes/tmc/go/src/github.com/tmc/swiftui`, created 2026-08-25 20:36. Any
+  worktree under `~/tmp` therefore resolves the oracle by default. A `~/tmp`
+  baseline taken without `SWIFTUI_SIBLING_REPO` may pass for that reason and
+  prove nothing about the flag.
+- A cold bridge build takes ~33s while the oracle children run under 15-25s
+  `-test.timeout` budgets, so before `b5af16d` the first run after clearing
+  `~/tmp/claude-tmp/swiftui-oracle-bridge` timed out rather than building.
+  That is a third distinct shape a baseline attempt could have landed in.
+
+Full record: `docs/specs/swiftui-oracle-sibling-dependency-2026-08-25.md`.
+The test-COUNT guard at the end of this document is unaffected and still
+applies.
