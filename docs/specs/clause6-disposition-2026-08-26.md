@@ -555,3 +555,74 @@ one extra reported citation that a reader can resolve in a sentence is the cheap
 that trade.
 
 Stamped `55a02d7`.
+
+---
+
+## Amendment 7 — the instrument was measuring the wrong tree (appended 2026-08-26, at `0194125`)
+
+Opening the remaining classes started with `line-range` (17) and `ambiguous` (64), on the
+assumption both were backlogs. Neither is.
+
+**`line-range` was already closed.** Its 17 problems are **four** distinct citations; the
+other 13 are the section-5 ledger quoting those four while dispositioning them. The ledger
+did it with a stronger method than a HEAD comparison: it walked every commit touching each
+file and took the maximum line count ever. Two are DRIFTED (accurate when written, file
+later shrank: `button_darwin_arm64.go` 221→197, `hstack_darwin_arm64.go` 97→68) and two are
+NEVER-VALID (`swiftcall_unsupported.go:1-12` and `header.go:122-180` cite past the end of a
+file that has never in its history been that long). No further work exists here.
+
+**`ambiguous` was not a backlog either — it was an instrument defect.** 64 problems, 13
+distinct names, and 45 of the 64 are two names: `conformance.json` and `swiftgen.json`.
+Both are ambiguous because `swiftgen/testdata` holds ten `gen<hash>/` directories, each
+carrying a copy.
+
+**Exactly one of those ten directories has any git-tracked file.** The other nine are test
+output. `git ls-files swiftgen/testdata | grep -c conformance.json` returns **0**: not one
+of the twelve candidates the linter offered for that name is in the repository at all.
+
+The defect was visible in the record before it was understood. Mid-session, while a
+`go test ./...` run was in flight, a candidate list in the linter's output grew a new
+entry — `gen3806501734` — between two runs minutes apart. **This tool's count depended on
+which tests had last been run on this machine.** Reproducibility of evidence paths is the
+clause it exists to measure.
+
+Fixed at `0194125`: the basename index takes only git-tracked files. Outside a checkout
+there is no tracked set and it falls back to walking everything, because a linter that
+grades an exported tarball as entirely unresolved is not stricter, it is broken. Both
+modes are tested; both fail under a mutation that still compiles. (The first mutation
+attempted did not compile, which is not a red and proved nothing — it was redone.)
+
+### The number gets worse, and that is the point
+
+| | before | after |
+|---|---|---|
+| problems | 275 | **287** |
+| bare-name | 125 | **139** |
+| ambiguous | 64 | 62 |
+| resolved | 1799 | **1787** |
+| candidates for `conformance.json` | 12 | **2** |
+
+Three distinct names — `.mcp.json`, `swiftfixture.go`, `swiftfixture_verify_test.go` —
+were resolving **only** through untracked files. They had been counted as resolved
+evidence on the strength of output no other checkout has, which is the precise failure
+clause 6 names. Twelve citations moved from "resolved" to "cannot be graded", correctly.
+
+The standing rule here has been that a smaller number bought with coverage is not
+progress. This is its converse and it has to be honoured the same way: **a larger number
+bought with correctness is not a regression.** Had the tracked-only index been written to
+report the same 275, that would have required keeping the untracked candidates — and the
+count would have kept drifting with the test suite.
+
+### A method error inside this amendment
+
+The first attempt to measure the before/after ran the HEAD linter from a copy under
+`~/tmp`, which has no `go.mod`. It printed a module error and **zero** citations. The
+comparison was `comm` against an empty file, so it reported ~90 names as newly bare; the
+real answer is 3. That list was very nearly published.
+
+An empty control is not a control. It is the same shape as `go test -run` with a typo —
+the failure produces output that looks like a result. The re-run was done in place against
+`git show HEAD:cmd/speclint/main.go` with the working copy restored from a backup
+afterwards, and the corrected diff is the three names above.
+
+Stamped `0194125`.
