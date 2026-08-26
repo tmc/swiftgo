@@ -434,3 +434,51 @@ That is the whole of it. The class is smaller than the running total suggests, a
 part of it is now measured rather than estimated.
 
 Stamped `49d43d3`.
+
+---
+
+## AMENDMENT (2026-08-26, session 8A8CFC97) — the resolver extension is DECLINED, at `7c1c20a`
+
+Appended, not edited. A decision not to build something, recorded so it is not rediscovered
+as an oversight.
+
+### It was written, then backed out
+
+`soleExternalMatch` — resolving a bare name against the sibling oracle checkout and the
+macOS SDK, requiring exactly one match — was implemented and then removed before landing.
+`cmd/speclint/main.go` is at HEAD; the package builds and its tests pass.
+
+### Why
+
+Two reasons, and the second is the decisive one.
+
+**1. The yield is six.** Established in the amendment above: of 66 distinct bare names, only
+three match uniquely in the sibling and three in the SDK. The other nineteen that exist
+there match several files each — `views.go` 15, `Package.swift` 16 — and would move from
+bare-name to ambiguous rather than resolve.
+
+**2. The cost is a full SDK walk per citation.** The macOS SDK is very large. Resolving a
+bare name this way means walking it to exhaustion for every candidate, 66 times over, and
+the walk cannot stop early for names that are absent — which is most of them. Caching would
+work and is more machinery than the result justifies.
+
+**Six citations do not buy an exhaustive walk of the SDK on every run.** A checker nobody
+can afford to run is one that stops being run, which this ledger has already recorded once
+about gateledger's 600-second derivation.
+
+### What would change the decision
+
+If the SDK walk were needed for something else — instruments' SDK-root resolution for
+`.tbd` and `.h` paths would need it — then the index is being built anyway and these six
+come free. **Then it is worth doing, as a rider on that change rather than on its own.**
+Recorded here so whoever builds SDK-root resolution knows there are six more citations
+available at no extra cost.
+
+### The honest form of "declined"
+
+This is not "too hard" and not "out of scope". It is: **measured at six, priced at an
+exhaustive SDK walk, and judged not worth it at that price** — with the condition under
+which the price changes stated. Anyone may overrule it; what they may not do is rediscover
+it as unexplored ground.
+
+Stamped `7c1c20a`.
