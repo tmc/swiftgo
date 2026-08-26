@@ -3596,3 +3596,69 @@ adversary finding taken from a mid-edit tree, and this. In four of the five the 
 genuinely intended and in three of them partly done — the rule is not catching dishonesty,
 it is catching the ordinary distance between believing something is finished and its being
 in the tree.
+
+---
+
+## ADDENDUM — 2026-08-26, session 8A8CFC97: my commit absorbed another lane's work, and a red nobody was running
+
+Appended, not edited. Two corrections, one against this session.
+
+### Correction: the "not landed" verdict was half wrong
+
+The addendum above reported the instruments lane's histogram fix as non-existent, on three
+checks: no commit in the log, nothing in `main.go`, and a clean working tree. **The third
+check was wrong.** The implementation was in the shared tree, uncommitted, and
+
+**`732a627` — this session's commit — swept it in.**
+
+That commit was made with `git commit cmd/speclint/main.go`. Its `--stat` reported **nine
+insertions** where a one-line revert should have made one, and that discrepancy was not
+questioned before committing. So `732a627` contains the group-C `histRE` implementation
+under a message describing only the catalogue revert.
+
+The lane's work is landed. The commit message misdescribes it. Recorded rather than
+amended, on the same grounds as `78ff447`: rewriting shared history is worse than the
+inaccuracy.
+
+### The rule at `25ea116` was incomplete, and this proves it
+
+That addendum said, after the path-a lane's commit absorbed this session's staged move:
+
+> "`git commit <paths>` would also have confined it."
+
+**It does not.** Path-scoping confines by **file**, not by hunk. When two lanes edit the
+*same file*, naming the path achieves nothing — which is exactly what happened here, in the
+opposite direction, within hours of writing the rule down.
+
+**The only reliable isolation in a shared tree is a separate worktree.** The corrected rule:
+a lane that must edit a file another lane is touching should work in a detached worktree and
+cherry-pick, not rely on path arguments.
+
+### Credited
+
+`histRE` is the right answer to group C. Excluding count-table lines **by shape** rather
+than excluding whole files is what that class needed, and `hist_test.go` proves the regex
+**both ways** in one run: a real histogram matches as data, and a real citation
+(`see \`swiftgen/swiftgen.go:144-153\` for the policy`) does not. That test was untracked and
+would have been lost with the next sweep; it is landed at `bbd41c7` with authorship stated.
+
+### A red nobody was running
+
+**`cmd/speclint` has been failing since `b671821`.** Verified in detached worktrees at both
+`b671821` and `13620c1` — both FAIL, both predating any commit in this session.
+
+```
+main_test.go:61: catalogue "speclint-errata-2026-08-25.md" matches no specification record
+main_test.go:86: run on a healthy tree: same
+--- FAIL: TestEmptyPopulationFails
+--- FAIL: TestNonEmptyPopulation
+```
+
+The "unmatched catalogue name is an error" change — which implemented a requirement set by
+*this* ledger, so the consequence is shared — makes the **default** catalogue set fatal when
+the tool runs against a synthetic tree, which is precisely what those two tests construct.
+
+**It went unnoticed because the day's measurements were `./swiftgen`, not `./...`.** The
+"520 RUN, 0 FAIL" result recorded earlier is true and remains true — of one package. A
+module-wide run is now in flight, and the number that matters for any claim about the tree
+is that one.
