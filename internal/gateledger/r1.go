@@ -42,6 +42,12 @@ func (r R1Report) Passed() int {
 	return n
 }
 
+// Complete reports whether every R1 clause holds. A partial tally, including
+// five of six, is never a release-candidate pass.
+func (r R1Report) Complete() bool {
+	return len(r.Clauses) == 6 && r.Passed() == len(r.Clauses)
+}
+
 // R1Probe supplies the observations used to derive an R1 report. Tests use a
 // probe to exercise both polarities without changing the repository or host.
 type R1Probe struct {
@@ -67,7 +73,10 @@ func DeriveR1(commit, host, goVersion, sdk string, p R1Probe) R1Report {
 	k := runtimematrix.DistinctRows(p.RuntimeRecords)
 	section5 := p.Section5 == Pass && valid && k >= 2
 	section5Detail := fmt.Sprintf("section-5 controls=%s; runtime matrix K=%d/2", p.Section5, k)
-	if !valid {
+	switch {
+	case len(p.RuntimeRecords) == 0:
+		section5Detail = "instrument broken, not a pass: runtime matrix enumerated zero records"
+	case !valid:
 		section5Detail += "; at least one runtime record is invalid"
 	}
 	clauses := []R1Clause{

@@ -185,7 +185,7 @@ func Table() []Row {
 		{ID: "S1", Note: "untagged TestS1* incl PlannedSymbolsAreGenerated (sibling required)",
 			Cmd: goTest("./swiftui", "TestS1PlannedSymbolsAreGenerated|TestS1GeneratedCallPlanTeeth"), ExpectPass: true,
 			NoControl: ""},
-		{ID: "F0", Note: "TestF0SelectionGate + selection and SDK-pin mutation teeth",
+		{ID: "F0", Note: "WITHDRAWN 2026-08-26 at b96ab94: prior ExpectedRed denominator claim; TestF0SelectionGate + selection and SDK-pin mutation teeth now pass",
 			Cmd: goTest("./swiftgen", "TestF0SelectionGate|TestF0SelectionMutationTeeth|TestF0SDKPinMutationTeeth"), ExpectPass: true},
 		{ID: "F2", Note: "TestF2SDKWideAccounting + TestF2Teeth (~31s)",
 			Cmd: goTest("./swiftgen", "TestF2SDKWideAccounting|TestF2Teeth"), ExpectPass: true},
@@ -210,7 +210,7 @@ func Table() []Row {
 			Cmd: goTest("./swiftui", "TestS5Gate"), ExpectPass: true},
 		{ID: "S6-R", Note: "freeze artifact s6r-freeze-20260825.json + integrity gate (7b48fdd); shrink tooth proven",
 			Cmd: goTest("./internal/census", "TestS6RFreeze"), ExpectPass: true},
-		{ID: "F1", Note: "consumer join tests + TestF1ClosureAdmission; CoreAI model-chain asset remains outside this row",
+		{ID: "F1", Note: "WITHDRAWN 2026-08-26 at b96ab94: prior ExpectedRed closure-admission claim; consumer joins + TestF1ClosureAdmission now pass; CoreAI model-chain asset remains outside this row",
 			Cmds: []*exec.Cmd{
 				goTest("./internal/cryptokit", "TestF1Consumer|TestF1CryptoKitRunningConsumer"),
 				goTest("./swiftgen", "TestF1ClosureAdmission"),
