@@ -142,6 +142,30 @@ func asyncFn(t *testing.T, afp string) swiftcall.AsyncFunction {
 	return fn
 }
 
+// asyncFnOK is asyncFn for a caller on a WORKER goroutine. It reports with
+// Errorf and returns ok=false rather than calling Fatalf, whose runtime.Goexit
+// would kill the worker before it could hand a result back — see waitCall. The
+// caller must not start a call with the zero AsyncFunction.
+func asyncFnOK(t *testing.T, afp string) (swiftcall.AsyncFunction, bool) {
+	t.Helper()
+	h, err := dl.Dlopen(libPath, dl.RTLD_NOW|dl.RTLD_GLOBAL)
+	if err != nil {
+		t.Errorf("Dlopen: %v", err)
+		return swiftcall.AsyncFunction{}, false
+	}
+	p, err := dl.Dlsym(h, afp)
+	if err != nil {
+		t.Errorf("Dlsym(%s): %v", afp, err)
+		return swiftcall.AsyncFunction{}, false
+	}
+	fn, err := swiftcall.ReadAsyncFunction(p)
+	if err != nil {
+		t.Errorf("%s: %v", afp, err)
+		return swiftcall.AsyncFunction{}, false
+	}
+	return fn, true
+}
+
 // a2Wait is the bounded wait every gate here uses. It is a LIVENESS bound, not
 // a timing claim: the failure this slice exists to remove — a main-actor call
 // enqueued into a main queue nobody drains — is invisible as anything but a
@@ -149,6 +173,22 @@ func asyncFn(t *testing.T, afp string) swiftcall.AsyncFunction {
 const a2Wait = 60 * time.Second
 
 // waitCall waits for one call's completion or reports which one hung.
+//
+// It reports the timeout with Errorf and RETURNS a zero outcome; it must not
+// use Fatalf. Most callers here run on a WORKER goroutine — see
+// TestA2MainActorRunsOnTheMainThread, whose worker sends this function's result
+// on a channel the test goroutine receives. Fatalf outside the test goroutine
+// calls runtime.Goexit, which kills the worker before it can send, so the
+// receive blocks forever and the a2Wait bound above is defeated: the package
+// hangs to `go test -timeout` instead of failing at a2Wait. Measured with the
+// drain in Loop.Run replaced by a sleep, running only this file's
+// TestA2MainActorRunsOnTheMainThread: with Fatalf there was no failure at 60 s
+// and the binary hung to -timeout=180s (FAIL at 180.3 s, no test named); with
+// Errorf the gate goes red in 60.03 s, naming the call that hung.
+//
+// Returning a zero outcome means the caller's own assertions also fail. That is
+// intended — the first failure names the call that hung, and the rest are its
+// consequences.
 func waitCall(t *testing.T, c *swiftcall.AsyncCall, what string) swiftcall.AsyncOutcome {
 	t.Helper()
 	type res struct{ o swiftcall.AsyncOutcome }
@@ -158,7 +198,7 @@ func waitCall(t *testing.T, c *swiftcall.AsyncCall, what string) swiftcall.Async
 	case r := <-ch:
 		return r.o
 	case <-time.After(a2Wait):
-		t.Fatalf("%s did not complete within %v; a main-actor call whose main queue is not drained never resumes", what, a2Wait)
+		t.Errorf("%s did not complete within %v; a main-actor call whose main queue is not drained never resumes", what, a2Wait)
 		return swiftcall.AsyncOutcome{}
 	}
 }

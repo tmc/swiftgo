@@ -11,6 +11,15 @@
 // exists to remove, and it is why every gate that drives a main-actor call
 // through it has a bounded wait rather than an unbounded one.
 //
+// A bounded wait is only a bound if the deadline can fail the test. From the
+// A2 landing until this was fixed it could not: the gates wait on a WORKER
+// goroutine, and the deadline reported with testing.T.Fatalf, whose
+// runtime.Goexit killed the worker before it sent its result, leaving the test
+// goroutine's receive blocked. Measured with the drain below replaced by a
+// sleep: no failure at the 60 s bound and a hang to `go test -timeout`. The
+// deadline now reports with Errorf and returns, and the same mutation goes red
+// in 60.03 s. See waitCall in a2_main_darwin_arm64_test.go.
+//
 // The loop is a CFRunLoop and not a call to dispatch_main. dispatch_main never
 // returns, so a process that called it could not shut down, and the roadmap
 // slice this package serves must pass a shutdown gate. It is also not an

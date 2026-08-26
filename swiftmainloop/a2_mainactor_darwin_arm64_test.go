@@ -21,8 +21,8 @@ import (
 // fail, it never resumes.
 
 const (
-	a2MainStepAFP  = "$s12swiftfixture11a2xMainStepyS2iYaFTu"
-	a2MainYieldAFP = "$s12swiftfixture12a2xMainYieldyS2iYaFTu"
+	a2MainStepAFP   = "$s12swiftfixture11a2xMainStepyS2iYaFTu"
+	a2MainYieldAFP  = "$s12swiftfixture12a2xMainYieldyS2iYaFTu"
 	a2MainCancelAFP = "$s12swiftfixture17a2xMainCancelPollyS2iYaFTu"
 )
 
@@ -35,13 +35,22 @@ func a2Plan(sym string) swiftcall.AsyncPlan {
 // purpose: the caller does not choose the main actor, the callee does.
 func runMainActor(t *testing.T, rt *swiftcall.AsyncRuntime, afp string, arg uintptr) swiftcall.AsyncOutcome {
 	t.Helper()
-	c, err := a2Plan(afp).Start(rt, asyncFn(t, afp), []uintptr{arg})
+	// Errorf and not Fatalf, for waitCall's reason: this runs on a WORKER
+	// goroutine, and Goexit there kills the worker before it can hand its
+	// result back, turning a named failure into a hang.
+	fn, ok := asyncFnOK(t, afp)
+	if !ok {
+		return swiftcall.AsyncOutcome{}
+	}
+	c, err := a2Plan(afp).Start(rt, fn, []uintptr{arg})
 	if err != nil {
-		t.Fatalf("Start %s: %v", afp, err)
+		t.Errorf("Start %s: %v", afp, err)
+		return swiftcall.AsyncOutcome{}
 	}
 	defer c.Release()
 	if err := c.Enqueue(); err != nil {
-		t.Fatalf("Enqueue %s: %v", afp, err)
+		t.Errorf("Enqueue %s: %v", afp, err)
+		return swiftcall.AsyncOutcome{}
 	}
 	return waitCall(t, c, afp)
 }

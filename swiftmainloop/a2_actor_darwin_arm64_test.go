@@ -72,15 +72,25 @@ func a2ActorPlan(sym string) swiftcall.AsyncPlan {
 // runActor starts, enqueues, waits and releases one actor call. The receiver
 // is BORROWED for the whole call: nothing on the path retains it, so the
 // caller's +1 must outlive the completion, not the enqueue.
+//
+// Its failures are Errorf and not Fatalf, for waitCall's reason: this runs on a
+// WORKER goroutine, and Goexit there kills the worker before it can hand its
+// result back, turning a named failure into a hang.
 func runActor(t *testing.T, rt *swiftcall.AsyncRuntime, self uintptr, afp string, arg uintptr) swiftcall.AsyncOutcome {
 	t.Helper()
-	c, err := a2ActorPlan(afp).StartWith(rt, asyncFn(t, afp), self, 0, []uintptr{arg})
+	fn, ok := asyncFnOK(t, afp)
+	if !ok {
+		return swiftcall.AsyncOutcome{}
+	}
+	c, err := a2ActorPlan(afp).StartWith(rt, fn, self, 0, []uintptr{arg})
 	if err != nil {
-		t.Fatalf("StartWith %s: %v", afp, err)
+		t.Errorf("StartWith %s: %v", afp, err)
+		return swiftcall.AsyncOutcome{}
 	}
 	defer c.Release()
 	if err := c.Enqueue(); err != nil {
-		t.Fatalf("Enqueue %s: %v", afp, err)
+		t.Errorf("Enqueue %s: %v", afp, err)
+		return swiftcall.AsyncOutcome{}
 	}
 	return waitCall(t, c, afp)
 }
