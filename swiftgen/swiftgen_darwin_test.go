@@ -1534,7 +1534,15 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// 19 until D2b-1 appended D2bxObjCBox to the fixture; a class
 		// contributes a deinit whether or not one is written.
 		"deinitializer is not callable from Go":           20,
-		"frozen receiver":                                 5,
+		// Six since the initDeclAt restore made generic initializers
+		// visible: swiftfixture.T2bxAnyValue.init(_: T) now reaches the
+		// kind scan instead of being consumed as attribute-run text, and
+		// it is refused for the reason its shape already produced. No
+		// rule changed. The authority is the generated ledger, not this
+		// run -- swiftgen/testdata/swiftfixture.ledger.json was
+		// regenerated at ec0d70f by the command at
+		// plans/013-lwcr-property-plumbing.md:218 and records six.
+		"frozen receiver":                                 6,
 		"generic receiver parent":                         6,
 		"non-final class property dispatch is unmeasured": 0,
 		// F1 made nine "let" declarations of the fixture visible. Before
