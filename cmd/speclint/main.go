@@ -65,7 +65,7 @@ func run(args []string) error {
 	window := fs.Int("quote", 12, "lines above and below a citation searched for its fragment")
 	errata := fs.String("errata", "", "comma-separated errata records whose quoted citations are exempt")
 	catalogue := fs.String("catalogue",
-		"speclint-errata-2026-08-25.md,speclint-errata-2-2026-08-25.md,speclint-landing-2026-08-25.md,speclint-reconciliation-2026-08-25.md,speclint-external-grading-2026-08-25.md,section5-gate-ledger-2026-08-25.md",
+		"speclint-errata-2026-08-25.md,speclint-errata-2-2026-08-25.md,speclint-landing-2026-08-25.md,speclint-reconciliation-2026-08-25.md,speclint-external-grading-2026-08-25.md",
 		"comma-separated spec records that are catalogues of known-bad citations (QUOTATION class); matched against record base names")
 	if err := fs.Parse(args); err != nil {
 		return err
@@ -239,6 +239,11 @@ func isCheckout(dir string) bool {
 // citeRE matches a backtick-quoted source citation. The path must carry a
 // directory separator or a known source extension so that prose identifiers
 // in backticks are not mistaken for paths.
+// histRE matches a "By declaring file:" style count table: two or more
+// backticked filename-shaped tokens each followed by a number. That is data
+// about the corpus, not a claim that a file exists at a path.
+var histRE = regexp.MustCompile("(`[A-Za-z0-9_./~-]+`\\s+[0-9]+[,;]\\s*){2,}")
+
 var citeRE = regexp.MustCompile("`([A-Za-z0-9_./~-]*[A-Za-z0-9_-]\\.(?:go|swift|json|md|s|h|txt|tbd))((?::[0-9]+(?:-[0-9]+)?)(?:,[0-9]+(?:-[0-9]+)?)*)?`")
 
 // identRE matches a backticked identifier, used as a quote fragment.
@@ -257,6 +262,9 @@ func (l *linter) checkFile(spec string) error {
 		}
 		if inFence {
 			continue
+		}
+		if histRE.MatchString(text) {
+			continue // count-table line: data about the corpus, not citations
 		}
 		for _, m := range citeRE.FindAllStringSubmatchIndex(text, -1) {
 			path := text[m[2]:m[3]]
