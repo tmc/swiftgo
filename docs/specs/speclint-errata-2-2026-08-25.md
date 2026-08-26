@@ -57,3 +57,32 @@ swiftcall_unsupported ranges are real past-EOF rot.
 It does not edit any citing spec (append-only rule). It establishes the
 disposition of every hard row so the next linter pass can carry an
 allow-list keyed by this record instead of re-adjudicating.
+
+## Machine-readable exemption list (for speclint -errata)
+
+The citations below are adjudicated in this record. Full paths as they
+appear in the citing specs:
+
+`swiftui/supported_gen.go:14-39`
+`swiftui/supported_gen.go:5-39`
+`swiftui/supported_gen.go`
+`swiftui/s1_callplans_gen.go`
+`internal/cryptokit/cryptokit.go:102-116`
+`internal/cryptokit/cryptokit.go`
+`internal/cryptokit/cryptokit_verify_test.go`
+`internal/objcblock/synth_darwin.go`
+`internal/objcblock/helper_darwin.go`
+`internal/nlmaudit/questions/spec-vs-swift.txt`
+`internal/nlmaudit/questions/code-vs-spec.txt`
+`internal/nlmaudit/questions/code-execution.txt`
+`swiftui/s2_spatial_init_probe_darwin_arm64_test.go`
+`swiftui/group_darwin_arm64.go`
+`example/coreml/coreml.go`
+`example/cryptokit/cryptokit.go`
+`swiftgen/frontier_test.go`
+`swiftgen/swiftgen_darwin_arm64_test.go`
+`swiftgen/testdata/frontier.json`
+`docs/specs/q2-observable-state-2026-08-23.md`
+`swiftcall/swiftcall_unsupported.go:1-12`
+`swiftinterface/header.go:122-180`
+`swiftui/button_darwin_arm64.go:101-208`
