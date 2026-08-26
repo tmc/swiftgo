@@ -8,10 +8,11 @@
 // # Testing: the render oracle
 //
 // The differential tests in this package are not self-contained. Each one
-// renders a view twice, once through swiftgo and once through the
-// SwiftUIBridge product built from the internal/swift package of
-// github.com/tmc/swiftui, and compares the two PNGs. That repository is a
-// separate checkout; nothing in this module contains it.
+// renders a view twice, once through swiftgo and once through a reference
+// implementation, and compares the two PNGs. That reference is built from the
+// internal/swift package of github.com/tmc/swiftui, a separate checkout;
+// nothing in this module contains it, and nothing this module ships links
+// against it.
 //
 // The checkout is located as $SWIFTUI_SIBLING_REPO when set, and otherwise as
 // the swiftui directory beside this module's directory. Either way the oracle
@@ -27,6 +28,6 @@
 // failure, which is what a CI job that is meant to have it should do.
 //
 // The skip is for an absent checkout only. A checkout that is present but
-// whose bridge fails to build, or whose rendering disagrees with swiftgo, is
-// a failure and stays one.
+// does not compile, or whose rendering disagrees with swiftgo, is a failure
+// and stays one.
 package swiftui

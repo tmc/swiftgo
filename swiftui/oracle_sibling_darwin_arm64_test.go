@@ -130,15 +130,12 @@ func reportOracleSkips() {
 	if n == 0 {
 		return
 	}
-	swift := filepath.Join("<SWIFTUI_SIBLING_REPO>", "internal", "swift")
-	if sibling := os.Getenv("SWIFTUI_SIBLING_REPO"); sibling != "" {
-		swift = filepath.Join(sibling, "internal", "swift")
-	}
+	_, err := oracleSourceDir()
 	fmt.Fprintf(os.Stderr,
-		"swiftui: SKIPPED %d test(s): the render oracle checkout is absent (%s). "+
-			"These tests compared nothing. Clone github.com/tmc/swiftui and set SWIFTUI_SIBLING_REPO to make them run; "+
+		"swiftui: SKIPPED %d test(s): %v. "+
+			"These tests compared nothing; "+
 			"set SWIFTUI_ORACLE_REQUIRED=1 to make their absence a failure.\n",
-		n, swift)
+		n, err)
 }
 
 // TestOracleSourceGate states the oracle precondition as a test, so the
