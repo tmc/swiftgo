@@ -385,3 +385,52 @@ count answers a slightly easier question than the one that matters.** The patter
 more than any of the three corrections.
 
 Stamped `fff7e67`.
+
+---
+
+## AMENDMENT (2026-08-26, session 8A8CFC97) — one named remainder was already done, at `49d43d3`
+
+Appended, not edited. A stale negative of my own, found by checking it.
+
+### The claim
+
+Two amendments above named as remaining: *"the instrument change that would make UNEVIDENCED
+rows carry the claims they undermine."*
+
+### It is already satisfied
+
+Every problem line `speclint` emits opens with its citing record and line:
+
+```
+docs/specs/executor-donation-2026-08-07.md:11: bare-name: subject.swift
+docs/specs/executor-donation-2026-08-07.md:12: bare-name: subject2.swift
+```
+
+An unevidenced citation therefore **already names the claim it undermines**, at line
+granularity — finer than the record-granularity table two amendments above, which was
+written by hand to supply information the tool was already emitting.
+
+### Why this is worth an amendment rather than a quiet deletion
+
+Earlier today this session found three tasks marked incomplete that were in fact finished:
+`#12` (F2's walk-root denominator), `#18` (the oracle launcher) and `#21` (the cryptokit
+regeneration). Grading `#12` correctly moved R1 from 2 of 6 to 3 of 6 — **a clause was
+failing on nothing but an unchecked assumption.** The rule recorded then was:
+
+> A stale negative grade is exactly as wrong as a stale positive one, and it is worse in one
+> respect: nobody ever re-checks a clause that already says NO.
+
+I then wrote a remaining-work list without re-checking it, and it contained one.
+
+### Clause 6's remaining work, corrected
+
+- ~~UNEVIDENCED rows carrying their claims~~ — **already done by the tool.**
+- The sibling/SDK resolver extension — **yield 6, not 25**, with 19 citations moving from
+  bare-name to ambiguous. Sized honestly in the amendment above; worth doing only with that
+  known.
+- Whatever the instruments lane judges for the residual ambiguous and missing-file classes.
+
+That is the whole of it. The class is smaller than the running total suggests, and every
+part of it is now measured rather than estimated.
+
+Stamped `49d43d3`.
