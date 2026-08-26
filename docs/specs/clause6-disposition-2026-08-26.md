@@ -482,3 +482,58 @@ which the price changes stated. Anyone may overrule it; what they may not do is 
 it as unexplored ground.
 
 Stamped `7c1c20a`.
+
+---
+
+## Amendment 6 — the `missing-file` class, dispositioned (appended 2026-08-26, at `c932b59`)
+
+`missing-file` was the last unexamined problem class: 25 citations. It is the class
+that *looks* most like real rot, because the linter's word for it is "missing". All 25
+were opened. **None is a lost artifact.** Every one is a dated claim about a tree that
+moved, a path a record names in order to say it is dead, or an artifact that was never
+committed in the first place — three different things, all rendered as one word.
+
+Before this, the adjacent class was closed the same way. `missing-landed-twin` stood at
+3 and read `durable copy GONE: restore from git history`. The files were in the tree,
+under `docs/specs/evidence-2026-08-25/testdata/`, where `25ea116` had put them so the go
+tool would not build them. The resolver knew only the flat directory. Fixed at `c932b59`
+with a both-arms test; the "genuinely gone" arm still fails, and removing the `testdata/`
+candidate reddens the middle arm. `missing-landed-twin` 3 → 0, and three citations now
+resolve to evidence that was never missing. **A linter that reports rot which is not rot
+costs more than the citation it was built to find**, because the instruction it printed —
+restore from git history — was wrong, and following it would have created a duplicate.
+
+### The 25, by disposition
+
+| Disposition | Count | Sites |
+| --- | --- | --- |
+| DELETED-AT-COMMIT | 11 | `internal/objcblock/{synth,helper}_darwin.go` (c1a:170-171, compat-carryover:172, d2b2:61) and `internal/nlmaudit/questions/*.txt` ×3 (repo-hygiene:43-45), all removed at `cd064d2` "internal: remove three unimported packages"; `example/{coreml,cryptokit}/*.go` (generated-drift-gate:7) removed at `570aed4` |
+| PRESCRIBED-DELETION | 1 | `swiftui/group_darwin_arm64.go` (u5a:34). The record's own step 5 reads **"DELETE `swiftui/group_darwin_arm64.go` in the same commit"**. It was deleted, at `f23dd93`. The linter is flagging the plan having worked. |
+| QUOTATION | 6 | `generated-file-rename-errata:14-17,54` — the "Old path" column of a rename mapping table, plus prose that says the old path "now maps to a real file but not to the same lines". Naming a dead path is the record's entire function. Also `swiftgen-red-triage:39`, which cites `evidence-2026-08-25/swiftgen.json` *in order to report that it does not exist*. |
+| RETRACTED-CLAUSE | 1 | `s4-gate-prereg:7` cites `swiftui/s4_gate_darwin_arm64_test.go`, then retracts it in the same sentence — "wait, no build tag needed" — and names the real file, `swiftui/s4_gate_test.go`, one line later. The gate exists and runs. |
+| PLANNED-NOT-BUILT | 2 | `effort-model:468` proposes `swiftgen/frontier_test.go` + `swiftgen/testdata/frontier.json` in future tense ("Run the shape machine over a fixed seed budget"). A proposal is not evidence and its absence is not rot. |
+| NEVER-COMMITTED | 4 | `internal/coreaidelegates/minimumos_darwin_test.go` (coreaidelegates-runtime-gate:99 — the record itself says session 3D0D wrote it "against the wrong brief"); `swiftgen/testdata/gen173263601/swiftfixture.go` (c2a:32) and `gen1253487484/swiftfixture.go` (c2b:278); `swiftgen/swiftgen_darwin_arm64_test.go` (g5-mlx-u1a:42). `git log --all --diff-filter=D` finds no deletion for any of the four: **they were never in the repository.** |
+| MIS-CITED | 1 | `q2-registrar-route:4` cites `docs/specs/q2-observable-state-2026-08-23.md`. The record exists as **`q2-observable-state-2026-08-21.md`** — a wrong date in a spec-to-spec cross-reference. This is the one genuine defect in the class, and it is a two-digit typo, not lost evidence. |
+
+### What this changes about the class, and what it does not
+
+It does not change the count. `missing-file` stays at 25 and should: `docs/specs` is
+append-only, so a stale citation is corrected by a dated banner, never by editing the
+line. The correction here is that **the class is not a backlog of holes.** Twelve of the
+25 (DELETED-AT-COMMIT plus PRESCRIBED-DELETION) name artifacts whose removal is recorded
+in git with a commit hash; seven (QUOTATION plus RETRACTED-CLAUSE) are records naming a
+path precisely because it is dead; two are proposals; four never existed; one is a typo.
+
+The one thing worth acting on is the NEVER-COMMITTED four, and what they show is not
+missing evidence but a **claim shape**: four records cite an artifact by path as though
+it were on disk, and no commit ever contained it. That is the failure this project keeps
+finding under other names — a claim true when written, with nothing that fails when it
+stops being true. Here the linter *is* the thing that fails, which is why the class was
+worth opening rather than trusting.
+
+**What I got wrong before opening it.** I carried `missing-file` for two sessions as
+residual work belonging to another lane, on the strength of its name. It is not another
+lane's, and 24 of 25 entries were never work at all. A count reported by an instrument is
+not a workload until somebody reads the rows.
+
+Stamped `c932b59`.
