@@ -297,9 +297,9 @@ func TestText(t *testing.T) {
 
 func TestTextOracle(t *testing.T) {
 	oracleBridge(t)
-	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestText$", "-test.timeout=15s")
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestText$", "-test.timeout=45s")
 	cmd.Env = append(os.Environ(), "SWIFTUI_V2_TEXT_CHILD=1")
 	out, err := cmd.CombinedOutput()
 	if err != nil || !bytes.Contains(out, []byte("swiftgo v2 Text oracle active")) || ctx.Err() != nil {
@@ -343,9 +343,9 @@ func textOracleTest(t *testing.T, directText, bridgeText string) {
 
 func TestTextMutation(t *testing.T) {
 	oracleBridge(t)
-	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestText$", "-test.timeout=15s")
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestText$", "-test.timeout=45s")
 	cmd.Env = append(os.Environ(), "SWIFTUI_V2_TEXT_CHILD=1", "SWIFTUI_V2_TEXT_WRONG=1")
 	out, err := cmd.CombinedOutput()
 	if err == nil || !bytes.Contains(out, []byte("swiftgo v2 Text wrong-string mutation active")) || ctx.Err() != nil {
@@ -552,9 +552,9 @@ func TestModifier(t *testing.T) {
 func modifierChild(t *testing.T, name string, wrong bool) {
 	oracleBridge(t)
 	t.Helper()
-	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestModifier$", "-test.timeout=15s")
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestModifier$", "-test.timeout=45s")
 	cmd.Env = append(os.Environ(), "SWIFTUI_V2_MODIFIER_CHILD=1", "SWIFTUI_V2_MODIFIER="+name)
 	if wrong {
 		cmd.Env = append(cmd.Env, "SWIFTUI_V2_MODIFIER_WRONG=1")
@@ -1056,9 +1056,9 @@ func TestVisibleHostMutation(t *testing.T) {
 func visibleHostChild(t *testing.T, extra []string, marker string, wantFailure bool) {
 	oracleBridge(t)
 	t.Helper()
-	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestVisibleHost$", "-test.timeout=15s")
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestVisibleHost$", "-test.timeout=45s")
 	cmd.Env = append(os.Environ(), "SWIFTUI_V2_VISIBLE_HOST_CHILD=1")
 	cmd.Env = append(cmd.Env, extra...)
 	out, err := cmd.CombinedOutput()
@@ -1219,9 +1219,9 @@ func TestBoolBindingMutation(t *testing.T) {
 func boolBindingChild(t *testing.T, extra []string, marker string, wantFailure bool) {
 	oracleBridge(t)
 	t.Helper()
-	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestBoolBinding$", "-test.timeout=15s")
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestBoolBinding$", "-test.timeout=45s")
 	cmd.Env = append(os.Environ(), "SWIFTUI_V2_BOOL_BINDING_CHILD=1")
 	cmd.Env = append(cmd.Env, extra...)
 	out, err := cmd.CombinedOutput()

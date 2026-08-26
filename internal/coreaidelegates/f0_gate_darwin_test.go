@@ -71,7 +71,7 @@ func coreAIPresent() (bool, error) {
 func TestF0CoreAIFirstCall(t *testing.T) {
 	present, why := coreAIPresent()
 	if !present {
-		t.Skipf("SKIP, which is not a pass: %s is not on this host, so no CoreAI function can be called here: %v",
+		requireCoreAIHost(t, "%s is not on this host, so no CoreAI function can be called here: %v",
 			coreAIFramework, why)
 	}
 
@@ -157,7 +157,7 @@ func swiftOracle(t *testing.T) string {
 func TestF0ResultStorageFormIsRecorded(t *testing.T) {
 	present, why := coreAIPresent()
 	if !present {
-		t.Skipf("SKIP, which is not a pass: %s is not on this host: %v", coreAIFramework, why)
+		requireCoreAIHost(t, "%s is not on this host: %v", coreAIFramework, why)
 	}
 	h, err := Open(libraryPath)
 	if err != nil {

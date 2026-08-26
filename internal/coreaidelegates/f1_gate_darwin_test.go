@@ -54,7 +54,7 @@ const swiftClassStaticExpression = "String(reflecting: type(of: CoreAIDelegates.
 func TestF1CoreAIClassStatic(t *testing.T) {
 	present, why := coreAIPresent()
 	if !present {
-		t.Skipf("SKIP, which is not a pass: %s is not on this host, so no CoreAI function can be called here: %v",
+		requireCoreAIHost(t, "%s is not on this host, so no CoreAI function can be called here: %v",
 			coreAIFramework, why)
 	}
 	h, err := Open(libraryPath)
@@ -138,7 +138,7 @@ func TestF1CoreAIClassStatic(t *testing.T) {
 func TestF1ClassStaticOwnershipIsObservable(t *testing.T) {
 	present, why := coreAIPresent()
 	if !present {
-		t.Skipf("SKIP, which is not a pass: %s is not on this host: %v", coreAIFramework, why)
+		requireCoreAIHost(t, "%s is not on this host: %v", coreAIFramework, why)
 	}
 	h, err := Open(libraryPath)
 	if err != nil {
@@ -359,7 +359,7 @@ func TestF1GeneratedFilesMatchTheirManifest(t *testing.T) {
 func TestF1ModelChainReachability(t *testing.T) {
 	present, why := coreAIPresent()
 	if !present {
-		t.Skipf("SKIP, which is not a pass: %s is not on this host: %v", coreAIFramework, why)
+		requireCoreAIHost(t, "%s is not on this host: %v", coreAIFramework, why)
 	}
 	swiftc, err := exec.LookPath("swiftc")
 	if err != nil {
