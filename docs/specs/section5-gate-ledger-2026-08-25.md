@@ -3790,3 +3790,67 @@ Recorded together because the pattern is more useful than the incidents:
 
 Four of the five were caught by running something rather than reading something. The
 fifth was caught by an arithmetic residue that did not close.
+
+---
+
+## ADDENDUM — 2026-08-26, session 8A8CFC97: clause 6 measured, and a hypothesis stopped before it landed
+
+Appended, not edited.
+
+### A hypothesis of mine, refuted by its own follow-up measurement
+
+Grepping the speclint output for `coreai` returned **53** hits. That would have made
+roughly a fifth of clause 6 depend on the **same absent CoreAI host** that blocks clause 3
+— which would have changed the completion picture materially, since clause 6 has been
+recorded throughout as the one clause needing no hardware.
+
+**It is wrong.** Nearly every hit lay inside the *candidate list* of an
+`ambiguous: conformance.json` line, not in the citation. The candidate set names
+`internal/coreaidelegates/conformance.json` among a dozen others, so the grep matched the
+resolver's suggestions rather than anything cited.
+
+Stripping ` (candidates:…)` first gives **11**, of which only **three** are genuine CoreAI
+artifacts: `CoreAIDelegates.tbd` twice and `CoreAICompiler.tbd` once.
+
+**CoreAI blocks three citations, not fifty-three. Clause 6 remains the one live software
+clause; nothing in it waits on a machine.**
+
+This is the same shape as two earlier errors today — measuring the wrong SDK, and a
+planted string that matched nothing because of JSON escaping. In all three a command ran,
+returned a number, and the number answered a question nobody asked. It was caught here
+only by reading the matched lines instead of trusting the count.
+
+### The ambiguous class is concentrated, not diffuse
+
+```
+ambiguous: conformance.json    25
+ambiguous: swiftgen.json       19
+                              ---
+                               44   of 65
+```
+
+Two filenames account for two thirds of the class, and every instance offers the same
+candidate set. **This is not 65 unknowns.** Each citing document concerns one module — a
+`k2-cryptokit-*` record citing `conformance.json` means cryptokit's — so the citing
+document's own subject is a disambiguator that has not been used.
+
+### Group B splits, and part of it is a resolver gap rather than upstream
+
+Checked against this SDK:
+
+```
+AttributeGraph.tbd   IN the SDK (PrivateFrameworks)   → resolvable, not upstream
+Block.h              IN the SDK (usr/include)         → resolvable, not upstream
+CoreAIDelegates.tbd, CoreAICompiler.tbd   absent      → the CoreAI host
+Block_private.h, include/swift/ABI/*      absent      → genuinely UPSTREAM-PINNED
+```
+
+So some of what reads as upstream-and-unreachable is an **SDK-root resolver gap** — the
+files are on this machine, in the SDK the gates already resolve against.
+
+### State
+
+```
+2052 citations = 1784 resolved + 268 unresolved;  285 problems
+ambiguous 65 · bare-name 132 · external 43 · line-range 17 · missing-file 25 · twin 3
+```
