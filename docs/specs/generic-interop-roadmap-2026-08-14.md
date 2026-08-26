@@ -327,3 +327,174 @@ bridge, or rename a partial cut “complete.” [INFERRED]
 [CORRECTED] Generated-file citations above use names changed by `9da3690`.
 See `generated-file-rename-errata-2026-08-22.md` for the complete mapping and
 the status of each cited line range. The original record is preserved above.
+
+## Amendment — 2026-08-25, withdrawal of the word "full" for SwiftUI root parity
+
+Derived at HEAD `31c867d` (worktree `finish/rescope`). This banner exercises the
+escape clause written into this document's own root-parity gate at
+**:146** ("...or the project explicitly withdraws the word 'full.' No row is
+silently removed."). Before this banner that clause had never been exercised:
+`grep -rn` over `docs/specs` returns the clause itself and nothing else.
+
+It supersedes, for the SwiftUI root product only:
+
+- **:146** (root parity gate) — the "or" branch is now taken;
+- **:202** (S6 root parity close) — "Root manifest is 100% implemented ...
+  If any row remains unresolved, the gate is RED and 'full' is not claimed";
+- **:220** (Cut C: "The root M0 manifest is 100% implemented");
+- **:206 / :213** insofar as R1 and Cut D require "M0 root parity is 100%".
+
+The original text above is preserved unedited.
+
+### 1. What is withdrawn, and on what evidence
+
+The project **withdraws the word "full"** for SwiftUI root parity. swiftgo no
+longer claims, and no longer holds open as a pending obligation, that all 452
+rows of the frozen M0 root census will be implemented.
+
+The reason is the scope decision recorded in
+`docs/specs/swiftui-framework-binding-scope-2026-08-22.md` (landed `9ecbeac`
+per `swiftui-leaves-handoff-2026-08-22.md:10`): generator-direct binding of
+SwiftUI **framework interface** declarations is out of scope for the current
+one-image architecture, and neither a multi-module declaration closure nor a
+multi-image runtime is being built. Its measurements, re-read at this HEAD:
+
+| Measurement | Commit | Population | Result |
+| --- | --- | --- | --- |
+| B3 framework sole blockers | `136edca` | enum 1, String 2, Array 10 (direct-gate) | 0 gained / 0 lost / 0 changed |
+| Receiver-property refusal label | `1b9e062` | 567 rows | 0 gained / 0 lost / 0 changed |
+| Top-level callable-kind gate | `08166fe` | 769 callable rows (600 init, 164 property, 5 subscript) | 0 gained / 0 lost / 0 changed; all 769 conserved into 15 downstream families |
+| Imported-extension provenance | `3983015` | 468 foreign-extension first blockers | 468 -> 0 first blockers; 343/5,152 accounting unchanged; 0 gained / 0 lost / 0 changed; 17 conserved into named downstream blockers, 9 of them receiver-wrapper |
+| Compound all-gap request | `fffcc26` | — | **UNMEASURED.** Gaps are inputs to one another; gained/lost/changed are undefined, not 0/0/0 |
+
+**Correction to the framing that reached this office:** these are not "five
+zero-yield measurements." They are **four** zero-yield measurements plus **one
+explicitly UNMEASURED** compound request. The `343 <= accepted <= 3,391`
+envelope in that record is **not a ceiling** and must not be cited as
+achievable yield. Anyone re-using this amendment must carry that distinction;
+counting `fffcc26` as a zero is the exact overreach its own record refuses.
+
+All five operate on the **5,495-declaration SwiftUI framework interface**
+population (343 accepted / 5,152 refused; labels corrected by `5c96e58`
+without changing the accounting). They do **not** operate on the 452-row M0
+root census. That distinction is load-bearing below.
+
+### 2. S6 restated as a reachable gate — S6-R
+
+S6 as written at :202 is an absolute gate over a denominator the project has
+stopped pursuing; it is unsatisfiable and was graded UNREACHABLE-PENDING at
+`docs/specs/section5-gate-ledger-2026-08-25.md:310`. It is replaced, for
+grading purposes, by **S6-R: product-surface parity**, a gate over the actual
+shipped surface — the hand-written `swiftui` Go package plus its generated
+leaves, i.e. the M0 -> S1 path the probe oracle already validates.
+
+**Denominator sources (named, tracked, re-derived at `31c867d`):**
+
+| Denominator | Source of record | Value at `31c867d` |
+| --- | --- | ---: |
+| Supported operations | `swiftui/supported.gen.go` (generated; DO NOT EDIT) and `internal/swiftuiprobe/testdata/v2/operations.json` | 48 |
+| S1 call plans | `internal/swiftuiprobe/testdata/s1/callplans.json` `.calls` | 57 |
+| S1 lookups | same file, `.lookups` | 25 |
+| Direct-resolution identities | `internal/swiftuiprobe/testdata/v2/direct_resolution.json` (ledger_version 2, derived_at_commit `a722440`) | per-file, `rule` requires every Swift call the tree makes to be accounted by exactly one of the two ledgers |
+
+These are numbers today, but they are **not frozen**: this surface grows (the
+ledger's Amendment 8 ruling, `section5-gate-ledger-2026-08-25.md:355-372`,
+deliberately makes the runtime-matrix runner track the *current* denominator
+rather than a pinned historical one, precisely so a gate cannot go green over
+a shrinking question). S6-R therefore has a moving denominator by design.
+
+**What would make S6-R a fixed number:** an S6-R freeze commit that pins these
+four manifests the way M0 pinned `frozenCommit`
+(`internal/census/testdata/swiftui-census-manifest.json` `.frozenCommit` =
+`9360e261810c94a3fe196b27a26644eb4de00db5`), together with the closing of U5
+(`u5-generator-migration-scoping-2026-08-25.md`, ForEach plumbing outstanding),
+which is still adding call plans. **No such freeze exists and this banner does
+not invent one.** Until it does, S6-R is gradable as a ratio against the live
+manifests but must not be reported as "N of a fixed M."
+
+### 3. Which M0 root rows move out of scope — NOT ENUMERABLE; this is a finding
+
+The :146 clause says **"No row is silently removed."** Honoring it requires
+naming every M0 root row this withdrawal moves out. **That enumeration cannot
+be produced today**, and rather than paper over it:
+
+**Finding A — the census carries no refusal mechanism.** Every element of
+`internal/census/testdata/swiftui-census-manifest.json` `.root.decls[]` has
+exactly six fields, re-derived at this HEAD:
+`disposition, file, group, kind, milestone, name`. There is no field naming
+why a row is unreachable, so no per-row exclusion can be read off the census.
+
+**Finding B — the two populations have never been joined.** The census's 452
+rows are the sibling `swiftui` **package's public API**. The scope decision's
+5,495 rows are **SwiftUI framework interface declarations**. Nothing in
+`docs/specs` maps one onto the other. A zero-yield result on a framework-decl
+family therefore does *not* mechanically exclude any named census row.
+
+**Finding C — the premise that would have supplied the enumeration is
+withdrawn.** `docs/specs/s6-redenomination-2026-08-25.md` proposed excluding
+the 390 generic rows, then withdrew that premise in its own second banner
+("Correction 1"): the census maps generic rows to **capability** milestones
+(re-derived here from the manifest, exactly matching: B3 153, B2 79, C2 76,
+T2 41, T1 26, D2 11, C1 4 = 390), and several of those capabilities are live
+work, not refusals — `b3-framework-sole-2026-08-22.md:97` declines B3's
+framework yield as *acceptance yield* while keeping the capability. Excluding
+those rows to make S6 reachable "risks DISCARDING REACHABLE WORK ... the
+inverse of silent removal and just as wrong."
+
+**Consequence, stated plainly: this amendment removes ZERO rows from the M0
+root census.** The census stays at 452 with its published distribution
+(direct-now 15, generic 390, go-appkit 46, unresolved-experiment 1 — re-derived
+from the manifest at this HEAD). What is withdrawn is the *claim* and the
+*obligation*, not any row. The `s6-redenomination` per-row enumeration join
+remains the open work item that would let rows be moved out legitimately; it
+is a prerequisite for any future narrowing, not for this withdrawal.
+
+### 4. What swiftgo will and will not claim after this amendment
+
+**Will claim:**
+
+- A cgo-free, no-generated-Swift, no-project-dylib SwiftUI product surface of
+  48 operations / 57 call plans / 25 lookups at `31c867d`, each with the
+  oracle and mutation named in `swiftui/supported.gen.go`.
+- That every Swift call the shipped tree makes is accounted by exactly one of
+  the two ledgers (planner + direct-resolution).
+- Generator health where a single module supplies the declaration closure
+  (e.g. the CryptoKit manifest's 71 accepted / 451 refused).
+
+**Will not claim:**
+
+- "Full SwiftUI support," "full root parity," "100% of the M0 root manifest,"
+  or any percentage against the 452-row census. The census's own
+  `noPercentagePublished` flag already refuses published percentages; this
+  banner extends that refusal to the parity claim itself.
+- High-level SwiftUI API parity (`section5-gate-ledger-2026-08-25.md:56`
+  already records "not claimed anywhere"; that stays true).
+- That the 390 generic rows are refused. They are **not adjudicated**. Their
+  status is unknown-pending-enumeration, and saying otherwise is a defect.
+- Any yield figure derived from the `3,391` envelope.
+
+**Effect on R1 and Cut D:** R1's ":206" precondition "M0 root parity is 100%"
+is replaced by "S6-R is green and this withdrawal banner is in force." Cut D
+(:221) is thereby reachable. Cut C (:220) as originally worded is **not**
+reachable and is not being pursued; it is superseded by S6-R, not achieved.
+
+### 5. Reversibility and falsifier
+
+This withdrawal is **REVERSIBLE**, and inherits the falsifier of the decision
+it rests on. If a **verified multi-module declaration closure** ever exists
+(built for any other reason), with the owning module's initializer and member
+declarations available to receiver formation plus correct multi-image symbol
+routing, then:
+
+1. **Re-run all five measurements** against the then-current SwiftUI
+   interface. Do **not** assume the 5,495 population, the 343/5,152 baseline,
+   the family sizes (1/2/10, 567, 769, 468/17/9), or the zero-yield results
+   still hold. Populations drift.
+2. A later non-zero accepted-index delta with **no lost and no changed**
+   previously accepted bindings reopens the scope decision, and reopening it
+   reopens this withdrawal.
+3. `fffcc26` must be re-attempted as a measurement, not re-cited as a zero.
+
+Reversal restores the :146 gate's first branch; it does not automatically
+restore the word "full," which would require the enumeration join of section 3
+to exist so that parity can be stated per-row.

@@ -544,3 +544,47 @@ no such file or directory` — that is the missing SWIFTUI_SIBLING_REPO on this
 host, an environment artifact of the worktree, not a code difference. Only the
 S1 symbol-contract failure is environment-independent and therefore the only one
 I compare across the two commits.
+## Amendment 9 (2026-08-25, S6 regrade — "full" withdrawn at the roadmap; derived at HEAD `31c867d`)
+
+Restated row, superseding **:310** (`| S6 | UNREACHABLE-PENDING | absolute
+gate vs unresolved denominator question |`) and the S6 mention in the SwiftUI
+scenario row at **:56**:
+
+| Milestone | Status | Evidence |
+|---|---|---|
+| S6 | SUPERSEDED-BY-AMENDMENT-9 | WITHDRAWN-AND-RESTATED. The roadmap's absolute S6 (`generic-interop-roadmap-2026-08-14.md:202`) is retired by that document's own :146 escape clause, exercised for the first time in its 2026-08-25 amendment. Regrade: **S6 (absolute, 452-row M0 root) → WITHDRAWN**; **S6-R (product-surface parity) → PARTIAL, REACHABLE**. Denominators live, not frozen: 48 operations (`swiftui/supported.gen.go`, `internal/swiftuiprobe/testdata/v2/operations.json`), 57 calls + 25 lookups (`internal/swiftuiprobe/testdata/s1/callplans.json`), plus the direct-resolution ledger (`internal/swiftuiprobe/testdata/v2/direct_resolution.json`, ledger_version 2 @ `a722440`). A fixed number requires an S6-R freeze commit that does not yet exist |
+
+`UNREACHABLE-PENDING` was a correct grade against the old gate and is
+preserved above; it is not being edited to match the new one.
+
+**Why this is a regrade and not a narrowing.** No M0 root row is removed. The
+census stays at 452 (direct-now 15, generic 390, go-appkit 46,
+unresolved-experiment 1 — re-derived from
+`internal/census/testdata/swiftui-census-manifest.json` at this HEAD). The
+per-row exclusion enumeration demanded by :146 ("No row is silently removed")
+**cannot be produced**: the manifest's decls carry only
+`disposition, file, group, kind, milestone, name` — no refusal mechanism; and
+the scope decision's measurements are over the 5,495-declaration SwiftUI
+*framework interface*, a population never joined to the 452-row *sibling API*
+census. Reported as a finding in the roadmap banner, section 3.
+
+**Interaction with `s6-redenomination-2026-08-25.md`.** That record's Decision
+1 (exclude the 390 generic rows) had its premise withdrawn in its own second
+banner and remains SUSPENDED; this amendment does **not** revive it and does
+not depend on it. The two are compatible: redenomination would have moved rows
+*out* of the denominator; this amendment withdraws the *claim* while leaving
+every row in. Its enumeration join stays an open work item and is a
+precondition for any future row removal.
+
+**Consequences for downstream rows.** R1 (:314 `NO EVIDENCE`) no longer
+carries an unsatisfiable precondition: its "M0 root parity is 100%" clause
+(roadmap :206) is replaced by "S6-R green + withdrawal banner in force". R1
+stays NO EVIDENCE on its own merits. Cut C is superseded, not achieved.
+
+**REVERSIBLE.** Falsifier inherited from
+`swiftui-framework-binding-scope-2026-08-22.md`: a verified multi-module
+declaration closure with receiver-forming member/initializer availability and
+multi-image symbol routing. If it appears, re-run all five measurements
+(`136edca`, `1b9e062`, `08166fe`, `3983015` zero-yield; `fffcc26` UNMEASURED —
+never cite it as a zero) against the then-current interface rather than
+assuming the 2026-08-22 populations still hold.
