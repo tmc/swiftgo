@@ -514,13 +514,22 @@ func (l *linter) resolve(spec, path string) (string, int) {
 		// copied into docs/specs/evidence-2026-08-25/ resolves there. The
 		// mapping is reported as a "landed-twin" note in the summary, and a
 		// missing twin still fails (missing-file) rather than passing.
-		twinRel := "docs/specs/evidence-2026-08-25/" +
-			strings.ReplaceAll(strings.TrimPrefix(path, "~/"), "/", "__")
-		twin := filepath.Join(l.root, twinRel)
-		n := countLines(twin)
-		if n >= 0 {
-			l.landedTwins = append(l.landedTwins, path+" -> docs/specs/evidence-2026-08-25/"+filepath.Base(twin))
-			return twin, n
+		//
+		// Two directories are searched, not one. A landed .go artifact is
+		// carried under testdata/ so the go tool does not try to build it;
+		// 25ea116 moved two such files there and this resolver, which knew
+		// only the flat directory, then reported both as "durable copy GONE:
+		// restore from git history". The evidence was present the whole time
+		// and the instruction was wrong. A resolver that knows one of the two
+		// places an artifact may legitimately live reports rot that is not
+		// rot, which costs more than the missing citation it was built to find.
+		slug := strings.ReplaceAll(strings.TrimPrefix(path, "~/"), "/", "__")
+		for _, dir := range []string{"docs/specs/evidence-2026-08-25/", "docs/specs/evidence-2026-08-25/testdata/"} {
+			twin := filepath.Join(l.root, dir+slug)
+			if n := countLines(twin); n >= 0 {
+				l.landedTwins = append(l.landedTwins, path+" -> "+dir+filepath.Base(twin))
+				return twin, n
+			}
 		}
 		return "", -1
 	}
