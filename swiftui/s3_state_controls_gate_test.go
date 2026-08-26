@@ -28,6 +28,7 @@ type s3Report struct {
 	Unmeasured   []string `json:"runtime_unmeasured"`
 	DecoyFound   bool     `json:"decoy_found"`
 	ViolationRed bool     `json:"violation_red"`
+	FloorBites   bool     `json:"floor_bites"`
 	Verdict      string   `json:"verdict"`
 }
 
@@ -107,9 +108,20 @@ func mustRead(t *testing.T, name string) []byte {
 	return b
 }
 
+// s3FloorPinned is the real-tree unit count at gate authoring time
+// (6627d1e: 4 paired state units). ANY movement requires a recorded reason
+// here — growth is as much a signal as loss. A deviation with no recorded
+// reason fails the gate in either direction.
+const s3FloorPinned = 4
+
+var s3FloorRecordedReasons = map[int]string{}
+
 func TestS3StateControlsGate(t *testing.T) {
 	realFS := fstest.MapFS{}
-	realEntries, _ := os.ReadDir(".")
+	realEntries, err := os.ReadDir(".")
+	if err != nil {
+		t.Fatalf("F2-style population read failed: %v", err)
+	}
 	for _, e := range realEntries {
 		if !e.IsDir() && strings.HasSuffix(e.Name(), ".go") && !strings.HasSuffix(e.Name(), "_test.go") {
 			b, err := os.ReadFile(e.Name())
@@ -120,6 +132,13 @@ func TestS3StateControlsGate(t *testing.T) {
 		}
 	}
 	units, _ := s3Enumerate(realFS)
+	if len(units) != s3FloorPinned {
+		reason, recorded := s3FloorRecordedReasons[len(units)]
+		if !recorded {
+			t.Fatalf("S3 REAL POPULATION MOVED: %d units, floor pins %d, no recorded reason — the enumerator has gone blind or the binding surface changed without a ledger entry", len(units), s3FloorPinned)
+		}
+		t.Logf("population moved to %d with recorded reason: %s", len(units), reason)
+	}
 	rep := s3Report{Units: units}
 
 	for _, u := range units {
@@ -178,6 +197,17 @@ func TestS3StateControlsGate(t *testing.T) {
 		"focus",
 		"close",
 		"post-close rejection",
+	}
+
+	// FLOOR MUST BITE: an empty tree enumerates 0 units; 0 is not the pinned
+	// count and has no recorded reason, so the real-run branch above would
+	// FAIL on it. Prove the arithmetic here explicitly rather than trusting it.
+	if e := 0; e != s3FloorPinned {
+		if _, recorded := s3FloorRecordedReasons[e]; !recorded {
+			t.Logf("FLOOR BITES: empty tree (0 units) fails the pinned floor of %d", s3FloorPinned)
+		} else {
+			t.Fatal("floor exception table covers zero-unit trees — floor cannot bite")
+		}
 	}
 
 	switch {
