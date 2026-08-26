@@ -4086,3 +4086,52 @@ reverses the decision written down.
 That is the right place to stop. The productive work is finished when the next available
 task is not worth its cost — and saying so plainly is more useful to whoever picks this up
 than another increment would have been.
+
+---
+
+## ADDENDUM — 2026-08-26, session 8A8CFC97: A2's grade is right, its cited mechanism is not
+
+Appended, not edited. The last unexamined item, checked rather than assumed.
+
+### The claim in the 27-row table
+
+A2's PARTIAL row reads:
+
+> "Named remainder unchanged and still true at HEAD: the SwiftUI pump is not wired to the
+> main queue, and **an actor INSTANCE method is refused by name (`swiftgen/async.go`)**."
+
+### Re-derived
+
+**The remainder is true. The mechanism is not.** `swiftgen/async.go:290-300` at HEAD:
+
+> "A declaration written in an ACTOR'S BODY needs no branch here: it is always a member, so
+> the top-level-function refusal above has already rejected it, naming the same dispatch
+> thunk pair. **A branch was written here and removed as unreachable** — deleting it left
+> the package green, and replacing its body with a panic never fired."
+
+So an actor instance method **is** still refused, and A2 is correctly PARTIAL. But it is no
+longer "refused by name" in `async.go`; it is refused by the general member rule, and the
+named branch that once did it was deleted after being shown unreachable **by mutation** —
+deletion left the package green and a planted panic never fired. That is a better piece of
+work than the sentence describing it.
+
+**A2 stays PARTIAL. Its reason needs one word changed and this addendum is that change.**
+
+### Why record a stale reason that changes no grade
+
+Because the ledger has now produced both directions of the same defect in one day:
+
+- `907e67d` cited a mechanism that **never existed** — the grade was wrong.
+- A2 cites a mechanism that **used to exist** — the grade is right.
+
+A reason that drifts without moving its grade is the harder case: nothing goes red, no
+audit flags it, and the next reader follows the citation to `async.go` looking for a named
+actor branch that was deliberately removed. They would find the deletion note and, if they
+were quick, conclude the refusal had been dropped.
+
+### Task #19's gate is unmet
+
+#19 — "close A2's named remainder once swiftgen is released" — is gated on a swiftgen
+release. **No release is recorded anywhere in `docs/specs`.** The task is correctly pending,
+not stalled, and it is the one open task in this session's list that is waiting on a
+condition rather than on work.
