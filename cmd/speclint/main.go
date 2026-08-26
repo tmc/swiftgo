@@ -428,7 +428,7 @@ func (l *linter) resolve(spec, path string) (string, int) {
 		// mapping is reported as a "landed-twin" note in the summary, and a
 		// missing twin still fails (missing-file) rather than passing.
 		twin := filepath.Join(l.root, "docs", "specs", "evidence-2026-08-25",
-			"tmp__"+strings.ReplaceAll(strings.TrimPrefix(path, "~/"), "/", "__"))
+			strings.ReplaceAll(strings.TrimPrefix(path, "~/"), "/", "__"))
 		if n := countLines(twin); n >= 0 {
 			l.landedTwins = append(l.landedTwins, path+" -> docs/specs/evidence-2026-08-25/"+filepath.Base(twin))
 			return twin, n
