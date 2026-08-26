@@ -1,0 +1,110 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// TestCheckEphemeralNeedsARecipe proves clause 6's question asked mechanically:
+// a citation to a generated artifact must say what produced it.
+//
+// The arms that matter are the last two. A check like this earns its place only
+// if it stays quiet for a citation that IS reproducible -- otherwise its output
+// is noise and gets ignored -- and only if a name that is not a generated
+// artifact never reaches it at all.
+//
+// The recipe forms are both tested because an earlier pass of this measurement
+// counted only generator commands and put eleven reproducible citations in the
+// failure list: `TestB0LedgerGate` regenerates the artifact and compares it, so
+// a named gate is a recipe just as much as a command line is.
+func TestCheckEphemeralNeedsARecipe(t *testing.T) {
+	for _, tt := range []struct {
+		name    string
+		body    string
+		wantRed bool
+	}{
+		{
+			name:    "bare citation to a generated artifact",
+			body:    "The refused histogram of `conformance.json` shows 23 entries.\n",
+			wantRed: true,
+		},
+		{
+			name:    "recipe as a generator command",
+			body:    "Produced by `swiftgo gen -macos 26.0`.\nThe histogram of `conformance.json` shows 23 entries.\n",
+			wantRed: false,
+		},
+		{
+			name:    "recipe as a named gate",
+			body:    "`TestB0LedgerGate` reads it back from disk.\nThe histogram of `conformance.json` shows 23 entries.\n",
+			wantRed: false,
+		},
+		{
+			name:    "a name that is not a generated artifact",
+			body:    "See `swiftgen/shape.go` for the classifier.\n",
+			wantRed: false,
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			dir := t.TempDir()
+			spec := filepath.Join(dir, "rec-2026-01-01.md")
+			if err := os.WriteFile(spec, []byte(tt.body), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			l := &linter{root: dir, lines: map[string]int{}}
+			if err := l.index(); err != nil {
+				t.Fatal(err)
+			}
+			if err := l.checkFile(spec); err != nil {
+				t.Fatal(err)
+			}
+			red := false
+			for _, p := range l.problems {
+				if p.kind == "ephemeral-bare" {
+					red = true
+				}
+			}
+			if red != tt.wantRed {
+				t.Errorf("ephemeral-bare fired = %v, want %v (problems: %+v)", red, tt.wantRed, l.problems)
+			}
+		})
+	}
+}
+
+// TestEphemeralExemptOnlyNamesRealSites keeps the freeze from becoming a
+// pardon. Every exempt key must still be a live citation in the corpus.
+//
+// Without this, an entry whose record was edited -- a line inserted above it,
+// a citation reworded -- would silently go on suppressing nothing, and a real
+// bare citation appearing at that line later would be born already exempt.
+// The list may shrink as records gain their commands; it must never carry a
+// key that no longer names anything.
+func TestEphemeralExemptOnlyNamesRealSites(t *testing.T) {
+	root := ".."
+	for key := range ephemeralExempt {
+		base, lineno, ok := strings.Cut(key, ":")
+		if !ok {
+			t.Errorf("exempt key %q is not base:line", key)
+			continue
+		}
+		path := filepath.Join(root, "..", "docs", "specs", base)
+		data, err := os.ReadFile(path)
+		if err != nil {
+			t.Errorf("exempt key %q: %v", key, err)
+			continue
+		}
+		lines := strings.Split(string(data), "\n")
+		n := 0
+		for _, c := range lineno {
+			n = n*10 + int(c-'0')
+		}
+		if n < 1 || n > len(lines) {
+			t.Errorf("exempt key %q points past the end of the record (%d lines)", key, len(lines))
+			continue
+		}
+		if !citeRE.MatchString(lines[n-1]) {
+			t.Errorf("exempt key %q no longer names a citation; the record moved. Line reads: %q", key, lines[n-1])
+		}
+	}
+}

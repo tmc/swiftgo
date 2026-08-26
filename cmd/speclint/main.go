@@ -183,21 +183,25 @@ type linter struct {
 	window      int
 	problems    []problem
 
-	total       int
-	checked     int // citations whose path resolved
-	bare        int // citations naming a file with no directory
-	suffixes    int // tokens that are filename suffixes discussed in prose
-	catalogued  int
-	spanned     int                            // resolved citations carrying a line span
-	quoted      int                            // spans -strict actually adjudicated
-	unquoted    int                            // spans -strict skipped for want of a fragment
-	lines       map[string]int                 // source file -> line count, or -1 if absent
-	byBase      map[string][]string            // basename -> paths in the tree
-	declsCache  map[string]map[string]declSpan // Go file -> declaration sites
-	declsErr    map[string]error               // Go file -> why it could not be read
-	nonGo       int                            // spans citing a file this instrument cannot parse
-	unparseable int                            // spans whose cited Go file did not yield declarations
-	disagree    int                            // spans where AST and proximity verdicts differ
+	total           int
+	checked         int // citations whose path resolved
+	bare            int // citations naming a file with no directory
+	suffixes        int // tokens that are filename suffixes discussed in prose
+	catalogued      int
+	spanned         int                            // resolved citations carrying a line span
+	quoted          int                            // spans -strict actually adjudicated
+	unquoted        int                            // spans -strict skipped for want of a fragment
+	lines           map[string]int                 // source file -> line count, or -1 if absent
+	byBase          map[string][]string            // basename -> paths in the tree
+	declsCache      map[string]map[string]declSpan // Go file -> declaration sites
+	declsErr        map[string]error               // Go file -> why it could not be read
+	ephemeral       int                            // citations naming a generated artifact
+	ephemeralOK     int                            // …of those, ones carrying a recipe
+	ephemeralFrozen int                            // …of those, known-bare and frozen in ephemeralExempt
+
+	nonGo       int // spans citing a file this instrument cannot parse
+	unparseable int // spans whose cited Go file did not yield declarations
+	disagree    int // spans where AST and proximity verdicts differ
 }
 
 // index records every file in the tree by basename so that a citation naming
@@ -303,7 +307,8 @@ func (l *linter) checkFile(spec string) error {
 		return err
 	}
 	inFence := false
-	for i, text := range strings.Split(string(data), "\n") {
+	lines := strings.Split(string(data), "\n")
+	for i, text := range lines {
 		if strings.HasPrefix(strings.TrimSpace(text), "```") {
 			inFence = !inFence
 			continue
@@ -321,9 +326,69 @@ func (l *linter) checkFile(spec string) error {
 				spans = text[m[4]:m[5]]
 			}
 			l.checkCitation(spec, i+1, text, path, spans)
+			l.checkEphemeral(spec, i+1, lines, path)
 		}
 	}
 	return nil
+}
+
+// generatedArtifacts are basenames that no checkout holds at rest: a run of
+// the generator produces them. A citation naming one is a citation to a file
+// that existed during somebody's run.
+//
+// An explicit list, not a pattern, for the reason given at suffixPatterns: a
+// rule that guessed which names are generated would quietly start policing
+// citations nobody meant it to.
+var generatedArtifacts = map[string]bool{
+	"conformance.json": true,
+	"swiftgen.json":    true,
+}
+
+// recipeRE matches the means to regenerate a produced artifact: the generator
+// invoked directly, or a named gate that produces it as a side effect. A named
+// gate counts because `TestB0LedgerGate` regenerates the artifact and compares
+// it -- an earlier pass of this check treated only commands as recipes and put
+// eleven reproducible citations in the failure list.
+var recipeRE = regexp.MustCompile(`swiftgo\s+(gen|ledger)\b|go run \./cmd/swiftgo|go test\b|\bTest[A-Z]\w+|_test\.go`)
+
+// ephemeralWindow is how far from a citation a recipe may sit and still be
+// taken to belong to it.
+const ephemeralWindow = 10
+
+// checkEphemeral reports a citation to a generated artifact that carries no
+// means of regenerating it.
+//
+// This is clause 6's actual question -- "are evidence paths and inputs
+// reproducible" -- asked mechanically. `[PROVED: histogram of today's
+// conformance.json]` names a real file, produced by a real run, on a machine
+// whose SDK has since moved; "today" stopped meaning anything the next
+// morning. A citation like that cannot be graded by resolving a path, which is
+// why every path-resolving class in this linter reported it as fine.
+//
+// The known residue is frozen in ephemeralExempt rather than fixed. Fixing it
+// means writing each author's actual command into the record, which only
+// someone with that run's context can do; inventing one would be worse than
+// the gap. What this check buys is that the residue cannot GROW silently: a
+// new citation to a generated artifact without a recipe goes red on the day it
+// is written, when its author is still present to say what produced it.
+func (l *linter) checkEphemeral(spec string, specLine int, lines []string, path string) {
+	if !generatedArtifacts[filepath.Base(path)] {
+		return
+	}
+	l.ephemeral++
+	lo, hi := max(0, specLine-1-ephemeralWindow), min(len(lines), specLine+ephemeralWindow)
+	if recipeRE.MatchString(strings.Join(lines[lo:hi], "\n")) {
+		l.ephemeralOK++
+		return
+	}
+	if ephemeralExempt[fmt.Sprintf("%s:%d", filepath.Base(spec), specLine)] {
+		l.ephemeralFrozen++
+		return
+	}
+	l.problems = append(l.problems, problem{spec, specLine, l.total,
+		"ephemeral-bare", path,
+		"names a generated artifact with no command or gate within " +
+			fmt.Sprint(ephemeralWindow) + " lines that reproduces it; state what produced it"})
 }
 
 func (l *linter) checkCitation(spec string, specLine int, text, path, spans string) {
@@ -658,6 +723,14 @@ func (l *linter) report(w io.Writer) {
 	for _, mt := range l.missingTwin {
 		fmt.Fprintf(w, "missing-landed-twin: %s (the durable copy of this evidence is GONE — restore from git history: docs/specs/evidence-2026-08-25/)\n", mt)
 	}
+	if l.ephemeral > 0 {
+		// Printed unconditionally, including when the frozen count is the
+		// whole residue. A freeze that reports nothing is indistinguishable
+		// from a clause that passes, which is the failure this project keeps
+		// finding; the number has to stay in front of whoever runs the tool.
+		fmt.Fprintf(w, "# %d citations name a generated artifact: %d carry a recipe, %d are frozen bare (clause 6 residue; see clause6-disposition-2026-08-26.md amendment 10)\n",
+			l.ephemeral, l.ephemeralOK, l.ephemeralFrozen)
+	}
 	if l.catalogued > 0 {
 		fmt.Fprintf(w, "# %d citations in catalogue records excluded as QUOTATION (known-bad catalogues cite themselves)\n", l.catalogued)
 	}
@@ -784,4 +857,41 @@ var suffixPatterns = map[string]bool{
 	"_test.go":        true,
 	".gen.go":         true,
 	".gen_test.go":    true,
+}
+
+// ephemeralExempt is the residue that existed when checkEphemeral was written:
+// citations to a generated artifact whose records do not say what produced it.
+//
+// It is a freeze, not a pardon. Each entry is a real gap in clause 6 and is
+// enumerated in docs/specs/clause6-disposition-2026-08-26.md, amendment 10.
+// They are exempt because the fix is the citing author's command, and nobody
+// else can supply it without inventing evidence -- the 666/617 SDK split
+// recorded in the section-5 ledger is proof that regenerating one of these
+// today would not reproduce the artifact the claim was made against.
+//
+// Keys are per SITE, so one key can suppress more than one citation:
+// section5-gate-ledger:3882 names two generated artifacts on one line, which
+// is why 17 keys freeze 18 citations.
+//
+// Entries may be REMOVED, never added. Removing one means somebody wrote the
+// command into that record. A new ephemeral-bare citation is meant to go red
+// on the day it is written, while its author can still say what produced it.
+var ephemeralExempt = map[string]bool{
+	"b2-aggregate-lowering-2026-08-15.md:122":       true,
+	"b2-aggregate-lowering-2026-08-15.md:87":        true,
+	"completion-2026-08-14.md:103":                  true,
+	"completion-2026-08-14.md:71":                   true,
+	"coreaidelegates-runtime-gate-2026-08-20.md:52": true,
+	"g5-mlx-u1a-2026-08-13.md:12":                   true,
+	"k2-cryptokit-incremental-2026-08-18.md:328":    true,
+	"k3-cryptokit-family-2026-08-18.md:13":          true,
+	"k3-cryptokit-family-2026-08-18.md:19":          true,
+	"rung0-census-lwcr-2026-08-20.md:135":           true,
+	"rung0-census-lwcr-2026-08-20.md:36":            true,
+	"section5-gate-ledger-2026-08-25.md:3706":       true,
+	"section5-gate-ledger-2026-08-25.md:3809":       true,
+	"section5-gate-ledger-2026-08-25.md:3834":       true,
+	"section5-gate-ledger-2026-08-25.md:3882":       true,
+	"yield-chain-2026-08-21.md:147":                 true,
+	"yield-chain-2026-08-21.md:456":                 true,
 }
