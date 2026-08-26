@@ -327,3 +327,61 @@ are *correct* is a separate question this amendment does not answer, and claimin
 would be the labelling failure this document exists to prevent.
 
 Stamped `faf594d`.
+
+---
+
+## AMENDMENT (2026-08-26, session 8A8CFC97) — the resolver gap is 6, not 25, at `fff7e67`
+
+Appended, not edited. This corrects a number in an earlier amendment of mine.
+
+### The overstatement
+
+An amendment above reported: *"Twenty-five of the sixty-six are a resolver gap rather than
+an unresolvable citation."* It did add the caveat that closing the gap "converts several to
+ambiguous rather than resolved" — but it did not quantify **several**, and the headline
+number reads as an available gain.
+
+### Measured
+
+A resolver extension only *resolves* a bare name that matches **exactly one** file. Counting
+that way:
+
+```
+                    exactly one    multiple
+../swiftui                    3          15
+macOS SDK                     3           4
+                    -----------    --------
+                              6          19
+```
+
+The three that resolve uniquely in the sibling are `bridge_oracle.swift`, `lib_test.go`
+and `openpanel.go`. The other fifteen — `views.go` matching 15 files, `Package.swift` 16,
+`lib.go` 15 — would move from **bare-name** to **ambiguous**.
+
+**So the extension's real yield is 6 citations, and its side effect is inflating the
+ambiguous class by 19.**
+
+### Why this is recorded rather than implemented
+
+A number moving between columns is not work done — recorded earlier in this session and
+still true. Trading 19 bare-name rows for 19 ambiguous rows leaves the corpus exactly as
+unresolved while making the class distribution look different, and a later reader comparing
+totals would see motion where there was none.
+
+Six citations may still be worth an SDK-root and sibling extension, particularly since the
+SDK path is already used elsewhere in the tool. **But it should be built knowing the yield
+is six**, not twenty-five, and the ambiguous inflation should be reported in the same
+change rather than discovered afterwards.
+
+### The general form
+
+This is the third time today an encouraging count has shrunk under a second measurement:
+53 CoreAI citations became 3 when candidate lists were stripped; 44 concentrated ambiguous
+citations yielded 4 when the citing records turned out not to name a module; and 25 resolver
+gaps are 6 when uniqueness is required.
+
+Each first number was arrived at honestly and each was too generous, because **the easy
+count answers a slightly easier question than the one that matters.** The pattern is worth
+more than any of the three corrections.
+
+Stamped `fff7e67`.
