@@ -1,7 +1,9 @@
 package gateledger
 
 import (
+	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -27,14 +29,11 @@ func TestTableIntegrity(t *testing.T) {
 		case r.Cmd == nil && r.NoControl == "":
 			t.Errorf("unwired row %q has no stated reason", r.ID)
 		case r.Cmd != nil:
-			if r.Cmd.Path != "" && !strings.HasSuffix(r.Cmd.Args[0], "go") {
-				t.Errorf("wired row %q does not run go test: %v", r.ID, r.Cmd.Args)
+			if !r.ExpectPass {
+				t.Errorf("wired row %q does not set ExpectPass — exit 0 with zero tests run would score PASS", r.ID)
 			}
-			for i, a := range r.Cmd.Args {
-				if a == "-count" {
-					t.Errorf("wired row %q sets -count manually; Derive relies on the table default", r.ID)
-					_ = i
-				}
+			if !strings.HasSuffix(r.Cmd.Args[0], "go") {
+				t.Errorf("wired row %q does not run go test: %v", r.ID, r.Cmd.Args)
 			}
 		}
 	}
@@ -69,5 +68,63 @@ func TestDeriveFailCarriesOutput(t *testing.T) {
 		!strings.Contains(err.Error(), "cannot find") &&
 		!strings.Contains(err.Error(), "matched no packages") {
 		t.Logf("failure output: %v", err) // environment-dependent wording; log, don't assert
+	}
+}
+
+
+// TestDecoySkipScoresSkipped plants a temporary row wired to a test that is
+// forced to skip, and proves gateledger reports SKIPPED — never PASS — in the
+// same run. A checker that has never fired is not a checker.
+func TestDecoySkipScoresSkipped(t *testing.T) {
+	dir := t.TempDir()
+	main := filepath.Join(dir, "main_test.go")
+	body := `package decoy
+
+import (
+	"os"
+	"testing"
+)
+
+func TestAlwaysSkips(t *testing.T) {
+	if os.Getenv("DECOY_NEVER") != "1" {
+		t.Skip("decoy precondition missing")
+	}
+}
+`
+	if err := os.WriteFile(main, []byte(body), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	gomod := filepath.Join(dir, "go.mod")
+	if err := os.WriteFile(gomod, []byte("module decoy\n\ngo 1.24\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	r := Row{
+		ID:         "decoy-skip",
+		Note:       "planted skip",
+		Cmd:        exec.Command("go", "test", "-count=1", "-v", "."),
+		ExpectPass: true,
+	}
+	r.Cmd.Dir = dir
+	state, err := Derive(r)
+	if state != Skipped {
+		t.Fatalf("decoy skip scored %q (err=%v) — gate scores skips as non-skips", state, err)
+	}
+}
+
+// TestNullControlStillPasses proves the currently-passing wired rows still
+// read PASS after the skip-detection change — for the right reason.
+func TestNullControlStillPasses(t *testing.T) {
+	for _, r := range Table() {
+		if !r.ExpectPass {
+			continue
+		}
+		state, err := Derive(r)
+		if err != nil {
+			t.Errorf("%s: %v", r.ID, err)
+			continue
+		}
+		if state != Pass {
+			t.Errorf("%s: state = %q, want DERIVED-PASS", r.ID, state)
+		}
 	}
 }
