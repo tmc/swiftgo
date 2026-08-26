@@ -3484,3 +3484,63 @@ work done. Clause 6 is satisfied by dispositions, not by a smaller total.
 3. Group A last, expecting ambiguity rather than resolution.
 
 Whatever remains stays **UNGRADED, not UNEVIDENCED**, until individually resolved.
+
+---
+
+## ADDENDUM — 2026-08-26, session 8A8CFC97: a smaller number bought with coverage
+
+Appended, not edited. A coverage regression in `cmd/speclint`, found by measuring rather
+than by reading the diff — and it lands on this file.
+
+### The change
+
+`13620c1` added `section5-gate-ledger-2026-08-25.md` to the default catalogue set, so every
+citation in this document is now excluded as QUOTATION.
+
+### Measured both ways
+
+```
+ledger INCLUDED:  2040 citations = 1775 resolved + 265 unresolved;  282 problems
+ledger EXCLUDED:  1863 citations = 1635 resolved + 228 unresolved;  232 problems
+```
+
+It hides **50 problems** and stops verifying **140 resolved citations**.
+
+### Why it is wrong
+
+This ledger is not a catalogue. It is the project's primary record. It *contains* an errata
+section that quotes known-bad citations — that part is genuinely QUOTATION — but the rest of
+it makes **live claims with real citations**: `swiftgen_darwin_test.go:1131`,
+`gateledger.go:226`, `f1_closure_admission_darwin_test.go:14-34`,
+`swiftinterface.go:1565,1578,1704,1718`, `plans/013-lwcr-property-plumbing.md:218`.
+
+Those are precisely the citations that should go red when they drift. **None of them is
+checked now.** A stale citation in this ledger has become invisible, in the one document
+every other claim is judged against.
+
+Of the 50 hidden, 13 are `line-range` — this file's own erratum quoting the four bad
+citations, which is legitimately QUOTATION — and roughly 32 are `bare-name`, which the
+characterization above says are prose and data tables. Those belong to **group C** and
+should be excluded as *non-citations wherever they appear*, not by excluding a whole file
+that also contains live ones.
+
+### The general point
+
+**A smaller number is not progress.** 232 reads better than 282 and is worse, because 140
+fewer citations are being checked to get there. This is the third time today an instrument
+has been improved into a weaker one: `Derive` scoring a skip as PASS, a stamp checked only
+for its own presence, and now an exclusion that buys a smaller residue with coverage.
+
+Every one of the three was found by running the instrument and comparing, not by reading
+the change.
+
+### Remedy
+
+Catalogue-ness is a property of a **region**, not a file. Either exclude the specific
+quoted-bad citations, or delimit an errata block with a marker the tool reads. If per-region
+is too invasive, revert `13620c1` and accept 282 — **an honest larger number beats a smaller
+one bought with coverage.**
+
+Reported to the instruments lane. Its two other changes in this area, `b671821` (catalogue
+default-on, unmatched name is an error) and `0563908` (dispositions 5 and 6 applied to the
+four line-range rows), are both correct and are not affected by this.
