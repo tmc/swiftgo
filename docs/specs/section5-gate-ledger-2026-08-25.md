@@ -1337,3 +1337,61 @@ build. That is not a defect in any one gate; it is a property of the question,
 and it is why the census exists. Clause 1 should not be scored from a default-path
 run alone — it needs the tagged populations named, and their launchers'
 existence stated one way or the other.
+
+## ADDENDUM (2026-08-26, coordinator 8A8CFC97) — D2 returns to EVIDENCE; the vacuous tooth bites
+
+The `ebbe131` audit regraded **D2 down from EVIDENCE to PARTIAL** on one named
+defect (:874): `TestD2bObjCSelectorDerivationTeeth` FAILS, because "the
+selector-route-order mutation leaves `TestGenerateFixture` green, so that tooth
+is vacuous." It was already vacuous at `31c867d`, so the earlier EVIDENCE was an
+over-count rather than a loss.
+
+**That defect is closed at `30b38bc`** (codex lane C30B2983, seven swiftgen test
+files, 89 insertions).
+
+### What the repair actually was
+
+The mutation is unchanged — `if objcSelectorOwned(d)` →
+`if false && objcSelectorOwned(d)`, disabling the Objective-C route so the
+non-final class refusal answers again and both `@objc` methods leave the accepted
+set. What changed is the check. The gate now compares **element-wise accepted
+identities** instead of a **count**. The tooth's own comment states it: it is
+"caught by the element-wise accepted-identity comparison, which is the check a
+count would have let through."
+
+That is the whole story of the vacuity. The mutation always changed *which*
+declarations were accepted; it never changed *how many*. A count comparison
+cannot see that, and passed.
+
+### Verified by the coordinator, not taken on report
+
+At the committed tree (`swiftgen/` clean, `git log 29134ab..HEAD -- swiftgen/`
+= `30b38bc`):
+
+    TestK1CryptoKitMutationTeeth        PASS 22.37s
+    TestK2CryptoKitChainMutationTeeth   PASS 31.65s
+    TestD2bObjCSelectorDerivationTeeth  PASS 57.79s   (4 of 4 subtests)
+    TestV1URLMutationTeeth              PASS 10.64s
+    ok  github.com/tmc/swiftgo/swiftgen  123.007s
+
+A PASS here means something, which was checked rather than assumed:
+`mutationteeth_darwin_test.go:139` fails the run if the **null control** — the
+unmutated generated package — is red, and `:185` reports a mutated arm that fails
+to compile as "a build error rather than a caught mutation". So a green subtest
+asserts the unmutated tree passed AND the mutation was genuinely caught.
+
+### Grade
+
+**D2: PARTIAL → EVIDENCE.** The tally moves to **16 EVIDENCE · 8 PARTIAL · 3
+not-done**.
+
+### Two things this addendum does NOT claim
+
+1. The full tagged suite is not asserted green here. The four named teeth are.
+   The suite's other rows were last measured against a tree that did not build
+   (see the evidence-directory addendum); they need their own re-derivation.
+2. `TestV1URLMutationTeeth`'s failing-subtest count varied across earlier
+   commits (1, then 4, then 3). It passes now, but nothing here establishes that
+   the underlying order- or state-dependence was diagnosed rather than
+   incidentally avoided. That question is open and should not be closed by this
+   green.
