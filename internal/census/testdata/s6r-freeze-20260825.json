@@ -1,0 +1,17 @@
+{
+  "freeze_id": "S6-R-1",
+  "frozen_at_commit": "29134ab4ec7c23150fe0f73596ce6f1f39e2bee5",
+  "frozen_at_date": "2026-08-25",
+  "rule": "S6-R is a ratio against THESE numbers, not against live manifests. The live manifests may grow; this freeze records the denominator the S6-R ratio was measured against. A mismatch between this file and the live manifest at check time is EXPECTED after growth and is not an error; what IS an error is any gate reading this file while claiming to measure a different population than it names.",
+  "denominators": {
+    "operations": 48,
+    "s1_calls": 57,
+    "s1_lookups": 25
+  },
+  "census_frozen_commit": "9360e261810c94a3fe196b27a26644eb4de00db5",
+  "sources": [
+    "internal/swiftuiprobe/testdata/s1/callplans.json @ 29134ab",
+    "internal/swiftuiprobe/testdata/v2/operations.json @ 29134ab",
+    "internal/census/testdata/swiftui-census-manifest.json (root.denominator + frozenCommit)"
+  ]
+}
