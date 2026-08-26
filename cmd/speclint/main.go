@@ -43,6 +43,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -201,8 +202,27 @@ type linter struct {
 
 // index records every file in the tree by basename so that a citation naming
 // a file without its directory can still be resolved when the name is unique.
+//
+// Only git-tracked files are indexed. The basename index exists to answer "is
+// this name unique in the repository", and an untracked file is not in the
+// repository: it is whatever the last test run happened to leave on this
+// machine. swiftgen/testdata holds ten gen<hash>/ directories of which exactly
+// one has any tracked file, and each carries a conformance.json and a
+// swiftgen.json -- so a bare `conformance.json` was reported ambiguous against
+// twelve candidates, eleven of which no other checkout has. A new hash dir
+// appeared mid-session while a test run was in flight and the candidate list
+// grew under the linter's feet.
+//
+// That made this tool's own count depend on which tests were last run, which
+// is the exact property -- reproducibility of evidence paths -- it was built to
+// measure. Untracked files are still resolvable when a citation names their
+// full path; they are only barred from deciding whether a bare name is unique.
 func (l *linter) index() error {
 	l.byBase = make(map[string][]string)
+	tracked, err := trackedFiles(l.root)
+	if err != nil {
+		return err
+	}
 	return filepath.WalkDir(l.root, func(p string, d os.DirEntry, err error) error {
 		if err != nil {
 			return nil
@@ -225,9 +245,36 @@ func (l *linter) index() error {
 			}
 			return nil
 		}
+		if tracked != nil && !tracked[p] {
+			return nil
+		}
 		l.byBase[name] = append(l.byBase[name], p)
 		return nil
 	})
+}
+
+// trackedFiles returns the set of absolute paths git tracks under root, or nil
+// when root is not a git checkout.
+//
+// A nil set means "index everything", deliberately: running this tool over an
+// exported tarball must still work. It degrades to the old, less reproducible
+// behaviour rather than reporting every citation as unresolvable, and the
+// summary says which mode ran so a count is never compared across the two.
+func trackedFiles(root string) (map[string]bool, error) {
+	out, err := exec.Command("git", "-C", root, "ls-files", "-z").Output()
+	if err != nil {
+		return nil, nil // not a checkout, or no git: index everything
+	}
+	set := make(map[string]bool)
+	for _, rel := range strings.Split(string(out), "\x00") {
+		if rel != "" {
+			set[filepath.Join(root, rel)] = true
+		}
+	}
+	if len(set) == 0 {
+		return nil, nil
+	}
+	return set, nil
 }
 
 // isCheckout reports whether dir is the root of a git checkout: it holds a
