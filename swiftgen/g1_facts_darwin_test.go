@@ -340,26 +340,26 @@ func TestG1UngatedFactsAreDeclared(t *testing.T) {
 // fact list and require every class to be either gated or declared here.
 var g1UngatedFacts = []struct{ fact, why string }{
 	{
-			"associated type",
-			"deleting `associatedtype Element` from T3xRooted moves no accepted identity, changes no plan, " +
-				"changes no refusal reason and leaves the generated files byte-identical. Every declaration " +
-				"that names an associated type is already refused for its conformance requirement, which is " +
-				"read first, so nothing in the accepted set reaches the associated type. The fact is retained " +
-				"and inert AT THIS ACCEPTED SET; a tooth over it would pass whatever the parser did.",
-		},
-		{
-			"availability",
-			"consumed, and already gated by TestDeletingAnAvailabilityClauseGoesRed in " +
-				"availability_darwin_test.go, which deletes the clause from on-disk input against a fixture " +
-				"built for a lower minimum. It is not gated here because the fixture's own clauses are all " +
-				"macOS 15.0 against a minimum of 26.0, so deleting one gates nothing -- the anchor is " +
-				"uninformative, not the fact inert.",
-		},
-		{
-			"ownership",
-			"the fixture carries no ownership modifier at all: no __shared, __owned, borrowing or consuming " +
-				"appears in fixture.swift or in the interface printed from it. The fact is consumed -- V1 " +
-				"measured it moving both the mangled symbol and who destroys the value -- but it was measured " +
-				"against Foundation.URL, and it cannot be gated by deleting it from THIS input.",
+		"associated type",
+		"deleting `associatedtype Element` from T3xRooted moves no accepted identity, changes no plan, " +
+			"changes no refusal reason and leaves the generated files byte-identical. Every declaration " +
+			"that names an associated type is already refused for its conformance requirement, which is " +
+			"read first, so nothing in the accepted set reaches the associated type. The fact is retained " +
+			"and inert AT THIS ACCEPTED SET; a tooth over it would pass whatever the parser did.",
+	},
+	{
+		"availability",
+		"consumed, and already gated by TestDeletingAnAvailabilityClauseGoesRed in " +
+			"availability_darwin_test.go, which deletes the clause from on-disk input against a fixture " +
+			"built for a lower minimum. It is not gated here because the fixture's own clauses are all " +
+			"macOS 15.0 against a minimum of 26.0, so deleting one gates nothing -- the anchor is " +
+			"uninformative, not the fact inert.",
+	},
+	{
+		"ownership",
+		"the fixture carries no ownership modifier at all: no __shared, __owned, borrowing or consuming " +
+			"appears in fixture.swift or in the interface printed from it. The fact is consumed -- V1 " +
+			"measured it moving both the mangled symbol and who destroys the value -- but it was measured " +
+			"against Foundation.URL, and it cannot be gated by deleting it from THIS input.",
 	},
 }

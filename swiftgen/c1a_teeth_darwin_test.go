@@ -61,8 +61,8 @@ func TestC1aClosureMutationTeeth(t *testing.T) {
 			//
 			// It does not fault: the gate reads a wrong value back
 			// rather than dying, so this case claims no fault credit.
-			name:  "the arg closure lent through the nullary trampoline",
-			gate:  "TestC2cCallbackSurvivesTheInstallingCall",
+			name: "the arg closure lent through the nullary trampoline",
+			gate: "TestC2cCallbackSurvivesTheInstallingCall",
 			steps: []rewrite{{
 				old: "swiftclosure.LendEscapingIntArgFunc(func(v int) int {",
 				new: "swiftclosure.LendEscapingIntFunc(func() int {\n\t\tvar v int\n\t\t_ = v",

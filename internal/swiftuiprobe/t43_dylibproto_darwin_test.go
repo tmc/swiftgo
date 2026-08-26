@@ -27,7 +27,7 @@ import (
 // DISCOVERED / MISSED / KEY-COLLISION / TRAP each require different evidence.
 
 const (
-	t43ViewProto        = "$s7SwiftUI4ViewMp"
+	t43ViewProto         = "$s7SwiftUI4ViewMp"
 	t43CustomStringProto = "$sSlMp"
 )
 

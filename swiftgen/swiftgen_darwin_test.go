@@ -1584,7 +1584,7 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 	wantReceiverReasons := map[string]int{
 		// 19 until D2b-1 appended D2bxObjCBox to the fixture; a class
 		// contributes a deinit whether or not one is written.
-		"deinitializer is not callable from Go":           20,
+		"deinitializer is not callable from Go": 20,
 		// Six since the initDeclAt restore made generic initializers
 		// visible: swiftfixture.T2bxAnyValue.init(_: T) now reaches the
 		// kind scan instead of being consumed as attribute-run text, and

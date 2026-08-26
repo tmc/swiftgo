@@ -113,8 +113,8 @@ func TestDeriveNotDerivable(t *testing.T) {
 // "failed" without output would be unreadable when a real disagreement fires.
 func TestDeriveFailCarriesOutput(t *testing.T) {
 	r := Row{
-		ID:   "test-fail",
-		Cmd:  exec.Command("go", "test", "./nonexistent-package-xyz"),
+		ID:  "test-fail",
+		Cmd: exec.Command("go", "test", "./nonexistent-package-xyz"),
 	}
 	_, err := Derive(r)
 	if err == nil {
@@ -126,7 +126,6 @@ func TestDeriveFailCarriesOutput(t *testing.T) {
 		t.Logf("failure output: %v", err) // environment-dependent wording; log, don't assert
 	}
 }
-
 
 // TestDecoySkipScoresSkipped plants a temporary row wired to a test that is
 // forced to skip, and proves gateledger reports SKIPPED — never PASS — in the

@@ -2,9 +2,9 @@ package census
 
 import (
 	"encoding/json"
-	"os/exec"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -41,10 +41,10 @@ func TestFrameworkCorrespondence(t *testing.T) {
 	fw := filepath.Join(sdk, "System", "Library", "Frameworks")
 
 	type modRef struct {
-		name    string
-		iface   string
-		parsed  *swiftinterface.File
-		members map[string][]swiftinterface.Decl // parent|name|kind -> decls
+		name     string
+		iface    string
+		parsed   *swiftinterface.File
+		members  map[string][]swiftinterface.Decl // parent|name|kind -> decls
 		toplevel map[string][]swiftinterface.Decl
 	}
 	mods := []modRef{
@@ -121,10 +121,10 @@ func TestFrameworkCorrespondence(t *testing.T) {
 		Evidence   string `json:"evidence,omitempty"`
 	}
 	out := struct {
-		SchemaVersion int             `json:"schemaVersion"`
-		States        map[string]int  `json:"states_by_count"`
-		ByDeclaredMod map[string]int  `json:"mapped_by_declared_module"`
-		Rows          []entry         `json:"rows"`
+		SchemaVersion int            `json:"schemaVersion"`
+		States        map[string]int `json:"states_by_count"`
+		ByDeclaredMod map[string]int `json:"mapped_by_declared_module"`
+		Rows          []entry        `json:"rows"`
 	}{SchemaVersion: 1, States: map[string]int{}, ByDeclaredMod: map[string]int{}}
 
 	for _, row := range manifest.Root.Decls {

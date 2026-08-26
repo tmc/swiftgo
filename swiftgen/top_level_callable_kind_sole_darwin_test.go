@@ -87,7 +87,7 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 	// invented from an inlinable body — and understated the real families
 	// whose headers the parser had swallowed.
 	wantBlockers := map[string]int{
-		"accessor coroutine":                    3,
+		"accessor coroutine": 3,
 		// The six families below moved by exactly 466 in total when the
 		// initDeclAt restore made generic initializers visible: the same
 		// 466 that moved this test's "init" population 565 -> 1031, and

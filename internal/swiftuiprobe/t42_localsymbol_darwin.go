@@ -24,12 +24,12 @@ import (
 // silent wrong answer).
 
 const (
-	t42MhMagic64    = 0xfeedfacf
-	t42LCSegment64  = 0x19
-	t42LCSymtab     = 0x2
-	t42Nlist64Size  = 16
-	t42SymNameMax   = 512
-	t42TextSegName  = "__TEXT"
+	t42MhMagic64     = 0xfeedfacf
+	t42LCSegment64   = 0x19
+	t42LCSymtab      = 0x2
+	t42Nlist64Size   = 16
+	t42SymNameMax    = 512
+	t42TextSegName   = "__TEXT"
 	t42NTypeMaskPext = 0xe0 // N_PEXT: symbols stripped from export tables
 )
 

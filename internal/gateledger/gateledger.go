@@ -19,8 +19,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"path/filepath"
 	"os/exec"
+	"path/filepath"
 	"strings"
 )
 
@@ -205,7 +205,7 @@ func Table() []Row {
 			Cmd: goTest("./swiftui", "TestS3StateControlsGate"), ExpectPass: true},
 		{ID: "S4", Subjects: []string{"docs/specs/s6-redenomination-2026-08-25.md", "swiftui"}, NoControl: "suspended, premise unverified; no executable gate [verified c2e392d]"},
 		{ID: "S5", Subjects: []string{"swiftui/lifecycle_darwin_arm64_test.go", "swiftui"}, NoControl: "lifecycle oracle+mutation passes but breadth (multi-window, commands, accessibility actions) unmet; no S5-named gate [verified c2e392d]"},
-				{ID: "S6-R", Note: "freeze artifact s6r-freeze-20260825.json + integrity gate (7b48fdd); shrink tooth proven",
+		{ID: "S6-R", Note: "freeze artifact s6r-freeze-20260825.json + integrity gate (7b48fdd); shrink tooth proven",
 			Cmd: goTest("./internal/census", "TestS6RFreeze"), ExpectPass: true},
 		{ID: "F1", ExpectedRed: true, Note: "consumer join tests green + TestF1ClosureAdmission RED at HEAD — wired to fail honestly",
 			Cmds: []*exec.Cmd{
