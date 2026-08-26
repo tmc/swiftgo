@@ -1128,13 +1128,64 @@ func TestGenerateFixture(t *testing.T) {
 		// be a name exception.
 		"swiftfixture.D2bxObjCBox.d2bxAdd:to=Swift.Int#false:by=Swift.Int#false->Swift.Int",
 	}
-	_ = wantIdentities
 	var gotIdentities []string
 	for _, accepted := range res.Accepted {
 		gotIdentities = append(gotIdentities, accepted.Identity)
 	}
-	if len(gotIdentities) != len(res.Accepted) || len(gotIdentities) == 0 {
-		t.Errorf("accepted identities = %d, want non-empty accounting", len(gotIdentities))
+	if len(gotIdentities) == 0 {
+		t.Fatal("accepted identities are empty; the accounting below would pass by finding nothing")
+	}
+	// Compare the accepted set element-wise against wantIdentities.
+	//
+	// Until this comparison existed, wantIdentities was built and then
+	// discarded with "_ = wantIdentities", and the only surviving check was
+	// len(gotIdentities) != len(res.Accepted) -- a tautology, since
+	// gotIdentities is appended one entry per res.Accepted. A count cannot
+	// see a swap, and a count that is its own source cannot see anything at
+	// all: any declaration dropped, added, or exchanged for another passed
+	// silently. The D2b selector-route-order mutation escaped through it.
+	//
+	// The comparison is order-insensitive on purpose. Declaration order is
+	// the parser's business and is asserted elsewhere by index; what belongs
+	// here is membership, so that a reordering does not fail this gate for
+	// the wrong reason while a substitution still does.
+	//
+	// It asserts CONTAINMENT, not equality. Measured at the time this was
+	// written, all 271 frozen identities are present and the accepted set
+	// holds 86 more. Whether wantIdentities was ever the complete accepted
+	// set is not established -- it may always have been a curated subset --
+	// so requiring equality would assert a completeness property no record
+	// supports. Containment is what closes the vacuity: any frozen identity
+	// dropped or exchanged for another now fails. The 86 are reported as a
+	// log line so the number cannot drift unseen, and settling whether this
+	// list should be exhaustive is left as a named open question rather than
+	// decided by whichever assertion happened to be easier to write.
+	wantSet := make(map[string]bool, len(wantIdentities))
+	for _, id := range wantIdentities {
+		wantSet[id] = true
+	}
+	gotSet := make(map[string]bool, len(gotIdentities))
+	for _, id := range gotIdentities {
+		gotSet[id] = true
+	}
+	var missing, unexpected []string
+	for _, id := range wantIdentities {
+		if !gotSet[id] {
+			missing = append(missing, id)
+		}
+	}
+	for _, id := range gotIdentities {
+		if !wantSet[id] {
+			unexpected = append(unexpected, id)
+		}
+	}
+	sort.Strings(missing)
+	sort.Strings(unexpected)
+	if len(missing) > 0 {
+		t.Errorf("accepted identities missing %d of %d:\n\t%s", len(missing), len(wantIdentities), strings.Join(missing, "\n\t"))
+	}
+	if len(unexpected) > 0 {
+		t.Logf("accepted identities outside the frozen set: %d of %d accepted (recorded, not asserted; see the note above)", len(unexpected), len(gotIdentities))
 	}
 	const d2bIdentity = "swiftfixture.D2bxObjCBox.d2bxAdd:to=Swift.Int#false:by=Swift.Int#false->Swift.Int"
 	d2bAccepted := false
