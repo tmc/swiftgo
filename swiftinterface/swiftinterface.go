@@ -1023,7 +1023,7 @@ func parse(r io.Reader, module string, knownDecls []Decl) (*File, error) {
 			// with keywordIndex rather than Index because "Outlet "
 			// contains "let ".
 			kind, isLet = KindVar, true
-		} else if declAt = strings.Index(line, "init("); declAt != -1 {
+		} else if declAt = initDeclAt(line); declAt != -1 {
 			kind = KindInit
 		} else if declAt = keywordIndex(line, "subscript"); declAt != -1 {
 			// Before this, "subscript" named no keyword the scan read,
@@ -1736,6 +1736,19 @@ func ResolveImportedExtensions(decls []Decl, module string, imported map[string]
 // that gives up loudly rather than quietly when the nesting stops making sense.
 // Giving up is the whole design: a member of an actor reported as top level is
 // a wrong answer, while a member reported as unknown is a refusal, and every
+// initDeclAt finds where an initializer declaration begins on a line.
+// Initializers have no name between the keyword and their parameter list,
+// but they may carry a generic parameter list: "init(" and "init<F>(" are
+// both initializer declarations. Without handling "init<", generic
+// initializers printed with @_alwaysEmitIntoClient bodies were invisible
+// to the declaration scan and never became counted entries in the census.
+func initDeclAt(line string) int {
+	if i := strings.Index(line, "init("); i != -1 {
+		return i
+	}
+	return strings.Index(line, "init<")
+}
+
 // shape this counter cannot read must land on the second.
 type scopeTracker struct {
 	stack []scopeFrame
