@@ -269,3 +269,35 @@ WHAT THIS DOES NOT CLAIM. F1 remains PARTIAL exactly as section 4 states. The
 four mutation teeth are still absent, there is still no running consumer for
 either scenario, and 3 of 18 is a non-zero count rather than a closure. This
 addendum re-derives a denominator; it does not upgrade a milestone.
+
+## Addendum — 2026-08-25, the four teeth are built and one running consumer exists (branch fin/f1-teeth)
+
+SUPERSEDES section 4 item 3 at `:185` ("**No F1 mutation teeth for the F1 gate
+itself** … They are not 'passing'; they are not run."), and NARROWS section 4
+item 1 at `:174` ("**No running CryptoKit consumer for CK-F0-1.**") and the
+summary clause at `:269` ("the four mutation teeth are still absent, there is
+still no running consumer for either scenario"). [Line numbers re-derived with
+`grep -n` against this file at this writing, before this banner was appended.]
+
+Nothing else in this document is superseded. Section 4 items 2 and 4 stand as
+written, and F1 is NOT upgraded: it remains PARTIAL.
+
+WHAT CHANGED. `internal/cryptokit/f1_consumer_join_darwin_test.go` joins the
+three accepted CK-F0-1 declarations to the three CryptoKit entry points this
+project already calls, **on the mangled symbol** — the one artefact the planner
+and the running chain produce independently. The chain then runs and its digest
+is checked against FIPS 180-4 and `crypto/sha256`. The four mutation teeth the
+roadmap's F1 row names (rename a fixture-isomorphic module, corrupt one value
+witness, remove one symbol, swap one selected type) bite that join; each was
+observed RED beside a green null control in the same invocation, and each
+asserts WHICH finding fired so a caught mutation is not confused with a build
+error.
+
+WHAT IS STILL MISSING. Only the SHA256 sub-path runs: fifteen of eighteen
+CK-F0-1 declarations and the scenario's own HMAC-SHA256 oracle do not, CoreML
+is still 0/2 with no consumer, and no ownership balance or scenario census is
+published. Section 4.1's rule that admission does not imply callability is
+unchanged — what changed is that for three declarations, callability was
+measured rather than inferred.
+
+The record is `docs/specs/f1-running-consumer-and-teeth-2026-08-25.md`.
