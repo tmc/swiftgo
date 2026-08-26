@@ -105,9 +105,41 @@ func runtimeMatrixCheck(dir string) error {
 		return fmt.Errorf("runtime matrix K=%d but %d record defect(s): %v", k, len(failures), failures)
 	}
 	// K<2 is the known external blocker: not a code failure, and not silent.
-	fmt.Printf("K=%d of 2: BLOCKED on external runner — supply a second distinct arm64 macOS host per docs/specs/s5-compatibility-handoff-2026-08-13.md\n", k)
+	//
+	// The message names what is actually missing rather than always asking for
+	// a host. K counts COMPLETE rows, so a directory can hold two distinct
+	// hosts and still report K=0 -- which is what happened the day a second
+	// arm64 macOS host arrived and the text still read "supply a second
+	// distinct arm64 macOS host". A blocked gate that misnames its own blocker
+	// sends the reader to buy hardware it already has.
+	fmt.Println(blockedMessage(k, records))
 	if len(failures) != 0 {
 		return fmt.Errorf("runtime matrix blocked AND %d record defect(s): %v", len(failures), failures)
 	}
 	return nil
+}
+
+// blockedMessage explains a K<2 matrix in terms of what is actually missing.
+//
+// K counts COMPLETE rows, so a directory can hold two distinct hosts and still
+// report K=0. On the day a second arm64 macOS host arrived, the old text still
+// read "supply a second distinct arm64 macOS host" -- sending the reader to
+// acquire hardware already sitting on the record. A blocked gate that misnames
+// its own blocker is worse than one that says nothing, because it is followed.
+func blockedMessage(k int, records []*runtimematrix.Record) string {
+	skeletons := 0
+	rows := make(map[string]bool)
+	for _, r := range records {
+		if r.Status == runtimematrix.StatusSkeleton {
+			skeletons++
+		}
+		rows[r.RowKey()] = true
+	}
+	if len(rows) < 2 {
+		return fmt.Sprintf("K=%d of 2: BLOCKED on external runner — %d distinct host(s) on record; "+
+			"supply a second distinct arm64 macOS host per docs/specs/s5-compatibility-handoff-2026-08-13.md", k, len(rows))
+	}
+	return fmt.Sprintf("K=%d of 2: %d distinct hosts are on record but %d row(s) are skeletons. "+
+		"The remaining gap is NOT hardware: each row needs its command set, its 23-operation artifact, "+
+		"and five physical counter observations attributed to an operator at the machine.", k, len(rows), skeletons)
 }
