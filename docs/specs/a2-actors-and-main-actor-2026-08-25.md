@@ -468,3 +468,100 @@ disappeared is worth a name.
 Per-package timings differ from lines 303–304 and are not a claim either way:
 `./swiftmainloop/` 12.0 s (was 18.9 s), `./swiftgen/` 113.1 s (was 60.8 s). Host
 load is uncontrolled here.
+
+---
+
+## Amendment, 2026-08-25 — ten citations this slice's own fix rotted
+
+Every citation corrected here was **verified correct at `ebbe131` and broken by
+commit `38486e7`**, the bound fix recorded in section C above. The citing slice
+edited the cited files. Re-derived with `grep -n` at `4e28570`.
+
+The generalisation, which is why this is a banner and not a diff:
+
+> A file:line citation verified at commit X is not verified at commit X+1 **if
+> the citing slice itself edits the cited file.** This is the narrowest and most
+> avoidable form of citation rot, and the one a careful author is most likely to
+> produce — precisely BECAUSE they verified, and then stopped looking.
+
+The rule that catches it needs no tool: after committing, re-derive every
+citation into any file the commit touched. `38486e7` touched four files. Ten
+citations pointed into three of them, and all ten moved.
+
+### Superseded in the body
+
+**Lines 118–123** (`mainloop_darwin.go`, all +9 — the package doc gained nine
+lines above them):
+
+| reads | is |
+| --- | --- |
+| `Loop.Run` `:206` | **215** |
+| `Loop.Do` `:178` | **187** |
+| `Loop.Stop` `:191` | **200** |
+| `stopWithoutWake` `:198` | **207** |
+
+**Lines 44, 72, 79, 97** (`a2_actor_darwin_arm64_test.go`, all +10 — `runActor`
+gained ten lines above them): `TestA2ActorThunkContextSizeIsTheThunksOwn` `:91`
+→ **101**; `TestA2ActorCallReturnsTheActorsAnswer` `:121` → **131**;
+`TestA2ActorConcurrentCallsDoNotOverlap` `:142` → **152**;
+`TestA2ActorAdmitsReentry` `:174` → **184**.
+
+**Lines 126 and 133** (`a2_mainactor_darwin_arm64_test.go`, both +9 —
+`runMainActor` gained nine lines above them):
+`TestA2MainActorRunsOnTheMainThread` `:53` → **62**;
+`TestA2MainActorStaysOnTheMainThreadAcrossASuspension` `:84` → **93**.
+
+### Superseded in section A of the first amendment
+
+**Lines 345–349**, the enumeration "The other 16 instances were correct", is
+superseded for the ten above. Those citations WERE correct when that sentence
+was written, at `ebbe131`; nine of them are not now. The three that stand
+unmoved are `a2_shutdown_darwin_arm64_test.go` :27, :58, :89 — that file is the
+one A2 test file `38486e7` did not touch, which is the rule stated above, seen
+from the other side.
+
+Unchanged and re-verified, because `38486e7` edits none of these files:
+`swiftinterface/swiftinterface.go` 3299 and 3318, `swiftgen/async.go` 227 and
+303–305, `swiftgen/swiftgen.go:1153`, `internal/fixture/fixture.swift:3539`, and
+the gate ledger's line 301.
+
+**Line 420 is NOT superseded.** It cites
+`swiftmainloop/a2_main_darwin_arm64_test.go:152` for `waitCall` and says
+"at `ebbe131`" in the same parenthesis. `waitCall` is at **192** now; the
+citation is correct as written because it is scoped to the commit it names —
+that is what a commit-scoped citation is for. Likewise the `:69` inside the
+`Fatalf` row of the table at line 434 is quoted from what `go test` actually
+printed during the 180.3 s run; it is a transcript, not a pointer, and moving it
+would falsify the record. (The live receive is now at line **78**.)
+
+### What the linter found, and what it missed
+
+`cmd/speclint` (landed at `8bcc627`) was run against this record:
+
+    GOWORK=off go run ./cmd/speclint -strict -root /Users/tmc/tmp/swiftgo-fin-a2res
+
+It named **three** lines. Ten had rotted. Adjudicated one by one:
+
+1. **line 118, `mainloop_darwin.go:206` → 215.** A true hit, and the one that
+   started this. Real rot, fixed above.
+2. **line 190, `swiftinterface.go:3188` → 3299.** True of the body line, and
+   already superseded by section A of the first amendment. The tool reads the
+   body and cannot see an append-only correction further down the same file, so
+   in an append-only corpus a corrected citation stays reported forever. Not a
+   defect in the tool; a consequence of the convention.
+3. **line 420, `a2_main_darwin_arm64_test.go:152` → 192.** A FALSE POSITIVE of a
+   kind not in the tool's stated caveats: the citation is explicitly scoped
+   "at `ebbe131`" and is correct at that commit. The matcher resolves
+   declarations against the working tree and has no notion of a commit-scoped
+   citation.
+
+It missed **nine of ten**, and the reason is structural, not a bug: seven of the
+nine are bare `:NNN` continuations (`Loop.Do` `:178`, the `a2_actor` and
+`a2_mainactor` tests) with no filename on the citation itself, which its matcher
+cannot resolve. This record's own house style — cite the path once, then `:NNN`
+for neighbours — is precisely the style the instrument is blind to.
+
+So: the linter's silence covered nine live errors here, exactly as its author
+warns. **It is a prompt, not a proof.** What actually found all ten was the
+mechanical rule at the top of this banner, applied by hand to the four files
+`38486e7` touched. Run both; trust the rule.
