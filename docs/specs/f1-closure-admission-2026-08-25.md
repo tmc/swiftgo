@@ -206,3 +206,66 @@ This record is wrong if:
   the frozen record — the gate itself is the falsifier and goes red;
 - the three accepted CryptoKit declarations turn out not to be callable, which
   admission does not claim and section 4.1 says explicitly.
+
+## Addendum — 2026-08-25, record re-derived after the swiftinterface body-suppression fix (integration by analyzer 8A8CFC97)
+
+SUPERSEDES the `module_total` and per-row `index` values recorded in section 3
+and frozen in `swiftgen/testdata/f1/f1-closure-admission.json` as of `a0ad182`.
+Nothing else in this document is superseded.
+
+WHY. This branch froze its record against the parser at `31c867d`. Landing it
+onto `main-pi-session` puts it on the body-suppression parser (`d58d7dd`, from
+path-b's `e117754`), which stops printed statement bodies from being read as
+declaration scopes. The frozen totals were therefore stale on arrival, and the
+gate went red on exactly that: `CK-F0-1: module total 565, frozen 570`.
+
+RE-DERIVED, NOT PREDICTED. The record was rewritten with the mechanism the gate
+documents for a deliberate planner change (`SWIFTGO_F1_ADMISSION_WRITE=1`), then
+re-compared in the same run. No number here was forecast before it was measured;
+the two numeric predictions attempted elsewhere today were both refuted, and this
+addendum does not attempt a third.
+
+| | frozen at `a0ad182` | re-derived | delta |
+|---|---|---|---|
+| CK-F0-1 module_total | 570 | 565 | −5 |
+| ML-F0-1 module_total | 433 | 432 | −1 |
+| CK-F0-1 closure accepted | 3 / 18 | 3 / 18 | unchanged |
+| ML-F0-1 closure accepted | 0 / 2 | 0 / 2 | unchanged |
+
+THE CHANGE IS POSITIONAL, AND THAT WAS CHECKED RATHER THAN ASSUMED. The diff of
+the frozen file touches only `module_total` and `index`. Grepping the same diff
+for `identity`, `status` or `accepted` returns zero changed lines. No row changed
+its verdict, so this re-derivation moves no acceptance claim.
+
+THE REMOVED DECLARATIONS WERE ENUMERATED, NOT INFERRED FROM THE COUNT. The same
+CryptoKit interface was parsed by both parser generations through one instrument
+(`swiftinterface.ParseFile`, invoked from an identical throwaway dump test in a
+worktree at `31c867d` and in this branch) and the two outputs were diffed by
+identity:
+
+    522 decls at 31c867d -> 517 decls here; 5 removed, 0 added
+
+    ||init|unknown
+    |aesGCMOverhead|var|unknown
+    |chachaPolyOverhead|var|unknown
+    |hasher|var|unknown
+    |hasher|var|unknown
+
+Every removed entry has an empty parent and `Scope == unknown`, and each is
+recognisable as body text: two `var hasher` locals from `hash(into:)` bodies,
+two overhead constants, and one unnamed fragment of a `self.init(...)` call.
+Zero declarations were added. That is the invariant this fix had to satisfy —
+*every declaration it removes is unknown-scope* — and it is stated here as a
+measurement over the enumerated set, not as a property argued from the total
+falling by the expected amount.
+
+(The 522/517 figures are the raw `File.Decls` length for one interface file and
+are not the same population as the gate's 570/565 module totals, which the F1
+measurement derives differently. They are reported as what they are: the
+instrument that identifies *which* declarations left, not a second witness for
+the module total.)
+
+WHAT THIS DOES NOT CLAIM. F1 remains PARTIAL exactly as section 4 states. The
+four mutation teeth are still absent, there is still no running consumer for
+either scenario, and 3 of 18 is a non-zero count rather than a closure. This
+addendum re-derives a denominator; it does not upgrade a milestone.

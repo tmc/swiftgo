@@ -7,7 +7,7 @@
       "config": "census",
       "module": "CryptoKit",
       "library": "/System/Library/Frameworks/CryptoKit.framework/CryptoKit",
-      "module_total": 570,
+      "module_total": 565,
       "module_accepted": 24,
       "closure_indexed_denominator": 18,
       "closure_accepted": 0,
@@ -80,7 +80,7 @@
         },
         {
           "identity": "CryptoKit..SymmetricKey",
-          "index": 154,
+          "index": 153,
           "status": "refused",
           "reason": "not a function; only functions are bound"
         },
@@ -92,31 +92,31 @@
         },
         {
           "identity": "CryptoKit.ext:HashFunction.hash:data=D#false-\u003eSelf.Digest",
-          "index": 172,
+          "index": 170,
           "status": "refused",
           "reason": "inlinable: inlinable declaration; no function mangler names its symbol to resolve"
         },
         {
           "identity": "CryptoKit.ext:HashFunction.update:data=D#false",
-          "index": 174,
+          "index": 171,
           "status": "refused",
           "reason": "inlinable: inlinable declaration; no function mangler names its symbol to resolve"
         },
         {
           "identity": "CryptoKit.ext:MessageAuthenticationCode.==:lhs=Self#false:rhs=Self#false-\u003eSwift.Bool",
-          "index": 215,
+          "index": 210,
           "status": "refused",
           "reason": "unsupported-shape: member of extension CryptoKit.MessageAuthenticationCode; extension target is a protocol; witness and conforming-self dispatch are unmeasured"
         },
         {
           "identity": "CryptoKit..SHA256Digest",
-          "index": 364,
+          "index": 359,
           "status": "refused",
           "reason": "not a function; only functions are bound"
         },
         {
           "identity": "CryptoKit.SHA256Digest.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
-          "index": 366,
+          "index": 361,
           "status": "refused",
           "reason": "generic: generic signature"
         }
@@ -127,7 +127,7 @@
       "config": "binding",
       "module": "CryptoKit",
       "library": "/System/Library/Frameworks/CryptoKit.framework/CryptoKit",
-      "module_total": 570,
+      "module_total": 565,
       "module_accepted": 27,
       "closure_indexed_denominator": 18,
       "closure_accepted": 3,
@@ -197,7 +197,7 @@
         },
         {
           "identity": "CryptoKit..SymmetricKey",
-          "index": 154,
+          "index": 153,
           "status": "refused",
           "reason": "not a function; only functions are bound"
         },
@@ -209,31 +209,31 @@
         },
         {
           "identity": "CryptoKit.ext:HashFunction.hash:data=D#false-\u003eSelf.Digest",
-          "index": 172,
+          "index": 170,
           "status": "refused",
           "reason": "inlinable: inlinable declaration; no function mangler names its symbol to resolve"
         },
         {
           "identity": "CryptoKit.ext:HashFunction.update:data=D#false",
-          "index": 174,
+          "index": 171,
           "status": "refused",
           "reason": "inlinable: inlinable declaration; no function mangler names its symbol to resolve"
         },
         {
           "identity": "CryptoKit.ext:MessageAuthenticationCode.==:lhs=Self#false:rhs=Self#false-\u003eSwift.Bool",
-          "index": 215,
+          "index": 210,
           "status": "refused",
           "reason": "unsupported-shape: member of extension CryptoKit.MessageAuthenticationCode; extension target is a protocol; witness and conforming-self dispatch are unmeasured"
         },
         {
           "identity": "CryptoKit..SHA256Digest",
-          "index": 364,
+          "index": 359,
           "status": "refused",
           "reason": "not a function; only functions are bound"
         },
         {
           "identity": "CryptoKit.SHA256Digest.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
-          "index": 366,
+          "index": 361,
           "status": "refused",
           "reason": "generic: generic signature"
         }
@@ -244,7 +244,7 @@
       "config": "census",
       "module": "CoreML",
       "library": "/System/Library/Frameworks/CoreML.framework/CoreML",
-      "module_total": 433,
+      "module_total": 432,
       "module_accepted": 2,
       "closure_indexed_denominator": 2,
       "closure_accepted": 0,
@@ -257,7 +257,7 @@
         },
         {
           "identity": "CoreML.ext:MLModel.prediction:fromFeatures=any CoreML.MLFeatureProvider#false:options=CoreML.MLPredictionOptions#false-\u003eany CoreML.MLFeatureProvider",
-          "index": 428,
+          "index": 427,
           "status": "refused",
           "reason": "unsupported-shape: member of extension CoreML.MLModel; extension target is missing or ambiguous"
         }
@@ -268,7 +268,7 @@
       "config": "binding",
       "module": "CoreML",
       "library": "/System/Library/Frameworks/CoreML.framework/CoreML",
-      "module_total": 433,
+      "module_total": 432,
       "module_accepted": 2,
       "closure_indexed_denominator": 2,
       "closure_accepted": 0,
@@ -281,7 +281,7 @@
         },
         {
           "identity": "CoreML.ext:MLModel.prediction:fromFeatures=any CoreML.MLFeatureProvider#false:options=CoreML.MLPredictionOptions#false-\u003eany CoreML.MLFeatureProvider",
-          "index": 428,
+          "index": 427,
           "status": "refused",
           "reason": "unsupported-shape: member of extension CoreML.MLModel; extension target is missing or ambiguous"
         }
