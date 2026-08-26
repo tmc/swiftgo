@@ -2178,3 +2178,94 @@ Exactly the assertion cited, down to the constant.
   remain UNGRADED. Four citations recovered by hand say nothing about 171 unmeasured
   ones — the same reason the sampled false-positive rate was correctly refused as a
   grade.
+
+---
+
+## ADDENDUM — 2026-08-26, session 8A8CFC97: the invariant claim, proven on a real gate
+
+Appended, not edited. An earlier addendum argued from F2 that a pinned count is the
+weaker way to state a structural intent. That was an argument from one example. Here it
+is measured on a second gate, and this one is currently RED because of it.
+
+### `TestF1ClosureAdmission` is red for a reason unrelated to what it tests
+
+Its only failures:
+
+```
+f1_closure_admission_darwin_test.go:368: CK-F0-1: module total 666, frozen 565
+f1_closure_admission_darwin_test.go:368: ML-F0-1: module total 457, frozen 432
+```
+
+`f1CompareRecord` (`:245-280`) checks six things. Five pass:
+
+| check | measured | frozen | |
+|---|---|---|---|
+| `ModuleTotal` | 666 / 457 | 565 / 432 | **FAILS** |
+| `ModuleAccepted` | 24, 27 | same | passes |
+| `Denominator` (closures) | 18 | same | passes |
+| `Accepted` (closures) | 0, 3 | same | passes |
+| `Config` | — | same | passes |
+| **identity join over every row** | — | — | **all match** |
+
+**Every closure identity is exactly as frozen, and every closure-relevant count is
+exactly as frozen.** The gate is red solely on the whole-module declaration total, which
+moved because `initDeclAt` added generic initializers elsewhere in the module — nowhere
+near a closure. `ModuleAccepted` still matching is the tell: the accepted *set* is stable;
+only the denominator drifted.
+
+### The gate's own documentation says it should not do this
+
+From `:14-34`:
+
+> "joins the planner's Accepted/Refused sets to the frozen closure **BY IDENTITY**, not by
+> index… so a planner change that admits a closure declaration, drops one, or changes why
+> it is refused turns this test red **rather than silently moving a number**."
+
+It was designed expressly not to be a number-watcher, and it is now red because a number
+moved. `ModuleTotal` is ambient context — already logged at `:370` for the reader — and
+asserting it makes the gate fail on module-wide churn it neither tests nor can interpret.
+
+**Recommendation: delete the `ModuleTotal` comparison rather than re-derive it.** Module
+totals are F0's declared subject, and F0 asserts them deliberately. The falsifier offered
+to the lane: name something F1 can conclude from a module total that F0 does not conclude
+better.
+
+### One hand-maintained file feeds four of the seventeen reds
+
+Both frozen denominators live in a single artifact:
+
+```
+swiftgen/testdata/f0/f0-selection.json
+  :122  "module_total": 565   (CryptoKit)
+  :194  "module_total": 432   (CoreML)
+```
+
+Readers found: `swiftgen/f0_selection_gate_test.go:41` (the F0 gate and its two teeth),
+`swiftgen/f1_closure_admission_darwin_test.go`, `swiftgen/g1_sdk_determinism_darwin_test.go:14`,
+`internal/cryptokit/f1_consumer_join_darwin_test.go:62`.
+
+So `TestF0SelectionGate`, `TestF0SelectionMutationTeeth`, `TestF0SDKPinMutationTeeth` and
+`TestF1ClosureAdmission` — **four of the seventeen** — are one root cause, not four.
+
+The CoreML pin (432 → 457) had not been named by anyone in this run. It is a **fifth
+stranded denominator**, in the same file.
+
+### The generator question, answered for this artifact
+
+`swiftgen/testdata/f0/f0-selection.json` has **no `DO NOT EDIT` banner** (line 1 is `{`,
+line 2 is `"created": "2026-08-14"`), **no `-write` or `-update` flag** in any consumer,
+and **no generator anywhere in the tree** — a search across `--include=*.go` found only
+readers.
+
+**It is hand-maintained.** That is precisely the deliverable named earlier: *"if no
+generator exists, that absence IS the finding."* It is now established for the artifact
+sitting behind four red tests, and it is open to refutation by anyone who can name the
+producer.
+
+### Consequence for F1 and clause 3
+
+F1's running consumer is green — `TestF1CryptoKitRunningConsumer`,
+`TestF1ConsumerPlantedPositives`, `TestF1ConsumerMutationTeeth` all PASS (RUN=7, exit 0).
+The only thing keeping F1 red is an incidental count in a gate documented not to assert
+counts. **R1 clause 3 is closer than the ledger records**, and it does not require a
+re-derivation — it requires deleting an assertion that should never have been made.
