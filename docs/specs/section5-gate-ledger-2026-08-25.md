@@ -683,3 +683,57 @@ nothing, and a package-doc liveness claim the code did not hold — are recorded
 and fixed in the amendment at the end of
 `docs/specs/a2-actors-and-main-actor-2026-08-25.md`, branch `fin/a2-residue`.
 Neither changes this grade.
+## DATED CORRECTION BANNER — 2026-08-25 (speclint), branch fin/speclint
+
+Corrects the "### speclint" subsection above, whose surviving claims are at
+lines 501-512 (re-derived with `grep -n '1787\|1327+464'`). Nothing above is
+edited or removed; this banner supersedes the two claims named here.
+
+**CORRECT and now fixed.** "cmd/speclint DOES NOT EXIST in the repo at HEAD
+... not committed anywhere." True at the time. Refined: four speclint commits
+(`a83e3f2`, `764b5c5`, `0a09a83`, `11ee736`) do exist in the object store, and
+every one is unreachable from any ref — reflog-only, one `git gc` from loss.
+`11ee736`'s `cmd/speclint-original/` is byte-identical to the untracked copy.
+It is now committed at `cmd/speclint` on branch `fin/speclint`.
+
+**SUPERSEDED, line 510-512:** "the linter's own arithmetic double-counts some
+citations." It does not. `l.total` increments exactly once per citation. The
+defect was in the summary line, which presented `resolved` and `problems` as a
+partition when they overlap: a citation whose path resolves but whose cited
+line is past the end of its file is counted in BOTH. So the overage is exactly
+the line-range count, which is 4.
+
+The figure is correct; only the arithmetic laid over it was wrong. Restated so
+it partitions:
+
+    1787 citations = 1327 resolved + 460 unresolved; 464 problems
+    (464 = 460 unresolved + 4 line-range charged to citations that resolved)
+
+**1327 + 464 = 1791 is not a sum anyone should take. Use 1327 + 460 = 1787.**
+
+**CONFIRMED, line 508-510:** "Exactly reproduces the prior measurement." Re-run
+today with the landed binary, using the command exactly as written at line 507:
+
+    $ GOWORK=off go run ./cmd/speclint -root /Volumes/tmc/go/src/github.com/tmc/swiftgo
+    # 1846 citations = 1386 resolved + 460 unresolved; 464 problems on 464 citations
+
+**464 reproduces exactly**, with its class decomposition matching 0a09a83
+independently: bare-name 348, external 73, missing-file 39, line-range 4.
+Total moved 1787 -> 1846 (+59) and resolved 1327 -> 1386 (+59) by the same
+amount; unresolved and problems are unchanged. Fifty-nine citations were added
+to docs/specs since, and all fifty-nine resolve.
+
+**CAVEAT on quoting any speclint number.** speclint measures the working tree,
+not the commit. At a pristine `ebbe131` checkout, adding one untracked file
+that a record cites moved six citations between classes with no commit and no
+edit to any record (305 problems -> 299). Always quote the figure with the
+`-root` it was taken against.
+
+**WHAT THE "resolved" COLUMN DOES NOT CERTIFY.** A citation whose line numbers
+drifted but still land inside the file resolves and counts clean. The
+top-of-spec dated-banner practice shifts every citation below it downward.
+Only citations pushed past the END of a file are visible, and there are 4.
+Those 4 are a lower bound on line drift, not a measurement of it. Bounding it
+requires the `-strict` quote-proximity pass, not yet run.
+
+Full record: `docs/specs/speclint-landing-2026-08-25.md`.

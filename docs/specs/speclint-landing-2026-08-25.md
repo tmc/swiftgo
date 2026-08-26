@@ -180,3 +180,114 @@ now holds the real tool. The archived copy carries `//go:build ignore`
 (matching how `cmd/speclint/ledger.go` is handled) and a doc comment that
 names it as superseded and says what it lost. `GOWORK=off go list
 ./archive/...` matches no packages. Nothing was deleted.
+
+---
+
+## CORRECTION BANNER — 2026-08-25, appended after first landing (8c81a43)
+
+The section above titled "Reproducing 1787/1327/464: NOT reproduced, and not
+reproducible" is WRONG and is superseded by this banner. Its table and its
+conclusion stand only as the record of my error.
+
+I ran the tool against the wrong root. `docs/specs/section5-gate-ledger-2026-08-25.md`
+names the exact command that produced the figure, at lines 507-508 (re-derived
+with `grep -n`), and it points at the MAIN repo checkout, not at the spike
+worktree I used. Run as written, with the landed binary:
+
+    $ GOWORK=off go run ./cmd/speclint -root /Volumes/tmc/go/src/github.com/tmc/swiftgo
+    # bare-name     348
+    # external      73
+    # line-range    4
+    # missing-file  39
+    # 1846 citations = 1386 resolved + 460 unresolved; 464 problems on 464 citations
+
+**464 REPRODUCES EXACTLY**, and its class decomposition reproduces exactly the
+breakdown independently recorded in commit 0a09a83 (bare-name 348, external 73,
+missing-file 37+2, line-range 4; 348+73+39+4 = 464).
+
+The two citation counts moved together and by the same amount: total
+1787 -> 1846 (+59), resolved 1327 -> 1386 (+59), unresolved 460 -> 460
+(unchanged), problems 464 -> 464 (unchanged). Fifty-nine citations were added
+to docs/specs since the figure was taken and all fifty-nine resolve. The
+problem set is untouched. This is not a drifted measurement; it is the same
+measurement over a corpus that grew at its healthy end.
+
+### The corrected figures — quote these
+
+Original figure, restated so it partitions:
+
+    1787 citations = 1327 resolved + 460 unresolved; 464 problems
+    (464 = 460 unresolved + 4 line-range charged to citations that resolved)
+
+1327 + 464 = 1791 is the arithmetic error. The right sum is 1327 + 460 = 1787.
+Never add resolved to problems.
+
+Today, same command, same tree:
+
+    1846 citations = 1386 resolved + 460 unresolved; 464 problems
+
+### Working-tree dependence — real, but NOT the cause here
+
+speclint measures the working tree, not the commit. Demonstrated controlled, at
+a pristine `ebbe131` checkout, adding one untracked file that a record cites:
+
+    before: # 1846 citations = 1545 resolved + 301 unresolved; 305 problems
+    after:  # 1846 citations = 1551 resolved + 295 unresolved; 299 problems
+
+Six citations changed class with no commit and no edit to any record. So the
+figure must always be quoted with the root it was taken against. But this is a
+caveat on the instrument, not an explanation of the numbers above: against the
+cited root the figure reproduces exactly.
+
+### Classification of the 464 — final, against the reproducing root
+
+| class | count |
+|---|---:|
+| bare-name | 348 |
+| external | 73 |
+| missing-file | 39 |
+| line-range | 4 |
+| **total** | **464** |
+
+missing-file, 39 citations over 20 distinct paths, split by
+`git log --all --diff-filter=A` and `git log --all -M --diff-filter=R`:
+
+- **deleted doc/code, 12 paths** — `example/coreml/coreml.go`,
+  `example/cryptokit/cryptokit.go`, `internal/cryptokit/cryptokit.go`,
+  `internal/cryptokit/cryptokit_verify_test.go`,
+  `internal/nlmaudit/questions/{code-execution,code-vs-spec,spec-vs-swift}.txt`,
+  `internal/objcblock/{helper,synth}_darwin.go`,
+  `swiftui/group_darwin_arm64.go`, `swiftui/s1_callplans_gen.go`,
+  `swiftui/supported_gen.go`.
+- **never existed at any commit on any ref, 8 paths** —
+  `docs/specs/q2-observable-state-2026-08-23.md`,
+  `internal/coreaidelegates/minimumos_darwin_test.go`,
+  `swiftgen/frontier_test.go`, `swiftgen/swiftgen_darwin_arm64_test.go`,
+  `swiftgen/testdata/frontier.json`,
+  `swiftgen/testdata/gen{1253487484,173263601}/swiftfixture.go`,
+  `swiftui/s2_spatial_init_probe_darwin_arm64_test.go`. Two are temp-directory
+  paths, unresolvable by construction; the rest cite work named in a record but
+  never landed.
+- **renamed: ZERO.** `-M` rename detection finds no rename for any of the 20.
+
+On the two systematic causes named in the brief:
+
+- *"renames break [READ:] path tags"* — true as a mechanism, but **the data does
+  not support it as a cause of this corpus's rot**. Every missing-file path is a
+  deletion or a never-were. Reported as a measured negative.
+- *"a dated banner at the TOP of a spec shifts every cited line below it"* — the
+  data can neither confirm nor refute this, and that is the important finding.
+  A shifted citation whose line is still inside the file RESOLVES and is counted
+  clean. Only citations shifted past the END of a file appear, and there are 4.
+  **The 4 line-range hits are a lower bound on line drift, not a measurement of
+  it, and the 1386 "resolved" does not certify that any cited line is correct.**
+  Bounding this needs the `-strict` quote-proximity pass, which was not run.
+
+The four line-range citations, all shifted-line, none multi-span:
+
+    docs/specs/compat-carryover-2026-08-14.md:32          swiftcall/swiftcall_unsupported.go:1-12  (11 lines)
+    docs/specs/f0-apple-selection-2026-08-14.md:56        swiftinterface/header.go:122-180         (174 lines)
+    docs/specs/generic-interop-roadmap-2026-08-14.md:77   swiftui/button_darwin_arm64.go:101-208   (197 lines)
+    docs/specs/swiftui-empty-leaf-footprint-2026-08-23.md:71 swiftui/hstack_darwin_arm64.go:71     (68 lines)
+
+bare-name (348) is not graded; external (73) is out of this tree's scope.
