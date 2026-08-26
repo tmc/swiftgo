@@ -16,7 +16,9 @@
 package gateledger
 
 import (
+	"encoding/json"
 	"fmt"
+	"os"
 	"path/filepath"
 	"os/exec"
 	"strings"
@@ -51,6 +53,13 @@ type Row struct {
 	ID   RowID
 	Note string // what the command is, for the report line
 	Cmd  *exec.Cmd
+
+	// Heavy marks rows whose controls take tens of minutes (tagged mutation
+	// teeth suites). Heavy rows are skipped by the default derivation and run
+	// by the scheduled heavy lane; both write derivation records, and the
+	// merged report fails any row whose record is missing or stale (see
+	// Report).
+	Heavy bool
 
 	// Cmds holds MULTIPLE controls when a milestone's evidence lives behind
 	// different build tags or in different packages. Derive runs every command
@@ -114,19 +123,19 @@ func Table() []Row {
 		},
 		{
 			ID:        "5.1 typed lowering",
-			NoControl: "B0 teeth exist but share the B0 fixture-library build; covered transitively via complete-accounting wiring decision pending",
+			NoControl: "B0 teeth exist but share the B0 fixture-library build; covered transitively via complete-accounting wiring decision pending [verified c2e392d]",
 		},
 		{
 			ID:        "5.3 root parity",
-			NoControl: "suspended premise-unverified (amendment 6 lineage); nothing to derive",
+			NoControl: "suspended premise-unverified (amendment 6 lineage); nothing to derive [verified c2e392d]",
 		},
 		{
 			ID:        "5.2 runtime matrix",
-			NoControl: "blocked on a second arm64 macOS host that does not exist; self-announcing resolution landed instead",
+			NoControl: "blocked on a second arm64 macOS host that does not exist; self-announcing resolution landed instead [verified c2e392d]",
 		},
 		{
 			ID:        "5.4 CoreML",
-			NoControl: "ruled unsound: 'a useful scenario' is judged, not measured",
+			NoControl: "ruled unsound: 'a useful scenario' is judged, not measured [verified c2e392d]",
 		},
 		// --- milestone rows (section-5 ledger :866-897, re-derived at
 		//ebbe131; wired = the tests the auditor named, ExpectPass guards
@@ -137,22 +146,22 @@ func Table() []Row {
 			Cmd: goTest("./swiftgen", "TestB1PlansValidate|TestB1PlanSerializationDeterministic|TestB1PlanMutationTeeth"), ExpectPass: true},
 		{ID: "B2", Note: "TestB2AggregateMutationTeeth + B2vVectorPlan/MutationTeeth",
 			Cmd: goTest("./swiftgen", "TestB2AggregateMutationTeeth|TestB2vVectorPlan|TestB2vVectorMutationTeeth"), ExpectPass: true},
-		{ID: "B4", Note: "TestB4InOutAndThrows/B4bResilientInOut/B4cNonTrivialInOut teeth",
+		{ID: "B4", Heavy: true, Note: "TestB4InOutAndThrows/B4bResilientInOut/B4cNonTrivialInOut teeth",
 			Cmd: goTestTagged("./swiftgen", "TestB4InOutAndThrowsMutationTeeth|TestB4bResilientInOutTeeth|TestB4cNonTrivialInOutTeeth"), ExpectPass: true},
-		{ID: "C1", Note: "TestC1aClosureMutationTeeth + TestC1PanicEscapeMutationTeeth",
+		{ID: "C1", Heavy: true, Note: "TestC1aClosureMutationTeeth + TestC1PanicEscapeMutationTeeth",
 			Cmd: goTestTagged("./swiftgen", "TestC1aClosureMutationTeeth|TestC1PanicEscapeMutationTeeth"), ExpectPass: true},
-		{ID: "C2", Note: "TestC2cCallback/Generation MutationTeeth + untagged TestC2c*",
+		{ID: "C2", Heavy: true, Note: "TestC2cCallback/Generation MutationTeeth + untagged TestC2c*",
 			Cmd: goTestTagged("./swiftgen", "TestC2c"), ExpectPass: true},
-		{ID: "D1", Note: "TAGGED TestD1DispatchMutationTeeth (~243s) + untagged swiftdispatch D1 differentials",
+		{ID: "D1", Heavy: true, Note: "TAGGED TestD1DispatchMutationTeeth (~243s) + untagged swiftdispatch D1 differentials",
 			Cmds: []*exec.Cmd{
 				goTestTagged("./swiftgen", "TestD1DispatchMutationTeeth"),
 				goTest("./swiftdispatch", "TestD1"),
 			}, ExpectPass: true},
-		{ID: "T1", Note: "T1a/T1b/T1c mutation+metadata+absence teeth",
+		{ID: "T1", Heavy: true, Note: "T1a/T1b/T1c mutation+metadata+absence teeth",
 			Cmd: goTestTagged("./swiftgen", "TestT1aGenericMutationTeeth|TestT1bGenerationMutationTeeth|TestT1bMetadataOrderSwapGate|TestT1cMetadataAndWitnessTeeth|TestT1cAbsenceGateTeeth"), ExpectPass: true},
-		{ID: "T2", Note: "T2a existential/residency + T2b opaque/generated-opaque teeth",
+		{ID: "T2", Heavy: true, Note: "T2a existential/residency + T2b opaque/generated-opaque teeth",
 			Cmd: goTestTagged("./swiftgen", "TestT2aExistentialMutationTeeth|TestT2aResidencyMutationTeeth|TestT2bOpaqueMutationTeeth|TestT2bGeneratedOpaqueMutationTeeth"), ExpectPass: true},
-		{ID: "T3", Note: "T3 keypath/subscript/interface/static-emission teeth",
+		{ID: "T3", Heavy: true, Note: "T3 keypath/subscript/interface/static-emission teeth",
 			Cmd: goTestTagged("./swiftgen", "TestT3KeyPathMutationTeeth|TestT3SubscriptMutationTeeth|TestT3InterfaceMutationTeeth|TestT36StaticEmissionTeeth"), ExpectPass: true},
 		{ID: "A1", Note: "TestA1AsyncMutationTeeth + TestA1AsyncAdmission*",
 			Cmd: goTest("./swiftgen", "TestA1AsyncMutationTeeth|TestA1AsyncAdmission"), ExpectPass: true},
@@ -166,19 +175,82 @@ func Table() []Row {
 		{ID: "F2", Note: "TestF2SDKWideAccounting + TestF2Teeth (~31s)",
 			Cmd: goTest("./swiftgen", "TestF2SDKWideAccounting|TestF2Teeth"), ExpectPass: true},
 		// --- NOT-DERIVABLE rows, each with its reason ---
-		{ID: "B3", NoControl: "PARTIAL is a scope limit: framework-sole yield declined by measurement; plans/refusals/teeth all pass but the row's grade is judged"},
-		{ID: "D2", NoControl: "vacuous tooth (selector-route-order leaves TestGenerateFixture green) under repair by codex lane; wiring now would certify a known-vacuous gate"},
-		{ID: "A2", NoControl: "named remainder unwired: SwiftUI pump not on main queue; actor-instance refusal by name in swiftgen/async.go"},
-		{ID: "G1", NoControl: "consolidation gate green but 'complete interface/symbol model' is a judged criterion"},
-		{ID: "G2", NoControl: "runtime matrix blocked on second arm64 host (self-announcing gate, not K=2)"},
-		{ID: "S2", NoControl: "no milestone-named gate exists; positive evidence via 48-op manifest only"},
-		{ID: "S3", NoControl: "static gate landed (6627d1e/6408aaa) covers pairing only; runtime clauses (set round-trip, physical edit, callback delivery, focus, post-close rejection) unmeasured — wiring would certify half the row"},
-		{ID: "S4", NoControl: "suspended, premise unverified; no executable gate"},
-		{ID: "S5", NoControl: "lifecycle oracle+mutation passes but breadth (multi-window, commands, accessibility actions) unmet; no S5-named gate"},
-		{ID: "S6-R", NoControl: "ratio against live manifests; no freeze commit exists — derivable only as a live ratio, not a gate"},
-		{ID: "F1", NoControl: "no running consumer; four milestone teeth unrun; CoreML arm skipped off-host"},
-		{ID: "R1", NoControl: "this tool's own parent clause: derives from Section 5 being fully covered, which this extension is step one of"},
+		{ID: "B3", NoControl: "PARTIAL is a scope limit: framework-sole yield declined by measurement; plans/refusals/teeth all pass but the row's grade is judged [verified c2e392d]"},
+		{ID: "D2", Note: "TAGGED D2bObjCSelectorDerivationTeeth (repair 907e67d) + untagged D2b derived-selector gates",
+			Cmds: []*exec.Cmd{
+				goTestTagged("./swiftgen", "TestD2bObjCSelectorDerivationTeeth"),
+				goTest("./swiftgen", "TestD2bSelectorIsDerivedNotEchoed|TestD2bDerivedSelectorSelectsTheCompilerThunk"),
+			}, ExpectPass: true},
+		{ID: "A2", Note: "swiftmainloop actor/main-actor suite (actor calls, reentry, teeth)",
+			Cmd: goTest("./swiftmainloop", "Test"), ExpectPass: true},
+		{ID: "G1", NoControl: "consolidation gate green but 'complete interface/symbol model' is a judged criterion [verified c2e392d]"},
+		{ID: "G2", NoControl: "runtime matrix blocked on second arm64 host (self-announcing gate, not K=2) [verified c2e392d]"},
+		{ID: "S2", NoControl: "no milestone-named gate exists; positive evidence via 48-op manifest only [verified c2e392d]"},
+		{ID: "S3", Note: "S3StateControlsGate (6d57c5d pairing/dedupe fixes landed); runtime clauses beyond it remain open",
+			Cmd: goTest("./swiftui", "TestS3StateControlsGate"), ExpectPass: true},
+		{ID: "S4", NoControl: "suspended, premise unverified; no executable gate [verified c2e392d]"},
+		{ID: "S5", NoControl: "lifecycle oracle+mutation passes but breadth (multi-window, commands, accessibility actions) unmet; no S5-named gate [verified c2e392d]"},
+				{ID: "S6-R", Note: "freeze artifact s6r-freeze-20260825.json + integrity gate (7b48fdd); shrink tooth proven",
+			Cmd: goTest("./internal/census", "TestS6RFreeze"), ExpectPass: true},
+		{ID: "F1", Note: "consumer join tests green + TestF1ClosureAdmission RED at HEAD — wired to fail honestly",
+			Cmds: []*exec.Cmd{
+				goTest("./internal/cryptokit", "TestF1Consumer|TestF1CryptoKitRunningConsumer"),
+				goTest("./swiftgen", "TestF1ClosureAdmission"),
+			}, ExpectPass: true},
+		{ID: "R1", NoControl: "this tool's own parent clause: derives from Section 5 being fully covered, which this extension is step one of [verified 12ac76b]"},
 	}
+}
+
+// DerivationRecord is one row's last derived state, stamped with the commit
+// it was derived at. The merged report requires every row to carry a record
+// whose commit is an ancestor of current HEAD: a row with no fresh derivation
+// is a FAILING row, not an absent one.
+type DerivationRecord struct {
+	Row       RowID  `json:"row"`
+	Commit    string `json:"commit"`
+	State     State  `json:"state"`
+	DerivedAt string `json:"derived_at"`
+	Detail    string `json:"detail,omitempty"`
+}
+
+// HeadCommit returns the current HEAD hash of the module.
+func HeadCommit() (string, error) {
+	out, err := exec.Command("git", "-C", ModuleRoot(), "rev-parse", "HEAD").Output()
+	if err != nil {
+		return "", err
+	}
+	return strings.TrimSpace(string(out)), nil
+}
+
+// IsAncestor reports whether ancestor is an ancestor of head (or equal).
+func IsAncestor(ancestor, head string) bool {
+	if ancestor == head {
+		return true
+	}
+	return exec.Command("git", "-C", ModuleRoot(), "merge-base", "--is-ancestor",
+		ancestor, head).Run() == nil
+}
+
+// SaveRecords writes derivation records to path.
+func SaveRecords(path string, recs []DerivationRecord) error {
+	blob, err := json.MarshalIndent(recs, "", "  ")
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(path, blob, 0o644)
+}
+
+// LoadRecords reads derivation records from path.
+func LoadRecords(path string) ([]DerivationRecord, error) {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	var recs []DerivationRecord
+	if err := json.Unmarshal(raw, &recs); err != nil {
+		return nil, err
+	}
+	return recs, nil
 }
 
 // ModuleRoot returns the directory of this module (best effort), so wired

@@ -23,17 +23,31 @@ func TestTableIntegrity(t *testing.T) {
 			t.Errorf("duplicate row %q", r.ID)
 		}
 		seen[r.ID] = true
+		wired := r.Cmd != nil || len(r.Cmds) > 0
 		switch {
-		case r.Cmd != nil && r.NoControl != "":
+		case wired && r.NoControl != "":
 			t.Errorf("row %q is both wired and NoControl'd", r.ID)
-		case r.Cmd == nil && r.NoControl == "":
+		case !wired && r.NoControl == "":
 			t.Errorf("unwired row %q has no stated reason", r.ID)
+		case !wired:
+			if !strings.Contains(r.NoControl, "[verified") {
+				t.Errorf("NoControl row %q reason lacks a freshness stamp [verified <commit>]", r.ID)
+			}
 		case r.Cmd != nil:
 			if !r.ExpectPass {
 				t.Errorf("wired row %q does not set ExpectPass — exit 0 with zero tests run would score PASS", r.ID)
 			}
 			if !strings.HasSuffix(r.Cmd.Args[0], "go") {
 				t.Errorf("wired row %q does not run go test: %v", r.ID, r.Cmd.Args)
+			}
+		case len(r.Cmds) > 0:
+			if !r.ExpectPass {
+				t.Errorf("multi-command row %q does not set ExpectPass", r.ID)
+			}
+			for i, c := range r.Cmds {
+				if !strings.HasSuffix(c.Args[0], "go") {
+					t.Errorf("row %q cmd[%d] does not run go test: %v", r.ID, i, c.Args)
+				}
 			}
 		}
 	}
@@ -111,11 +125,15 @@ func TestAlwaysSkips(t *testing.T) {
 	}
 }
 
-// TestNullControlStillPasses proves the currently-passing wired rows still
-// read PASS after the skip-detection change — for the right reason.
+// TestNullControlStillPasses proves the LIGHT wired rows still read PASS.
+// Heavy rows (tagged teeth suites) are exercised by the -heavy lane and take
+// tens of minutes combined — running them here would blow every budget.
 func TestNullControlStillPasses(t *testing.T) {
+	if testing.Short() {
+		t.Skip("runs the light wired controls end-to-end")
+	}
 	for _, r := range Table() {
-		if !r.ExpectPass {
+		if !r.ExpectPass || r.Heavy {
 			continue
 		}
 		state, err := Derive(r)
