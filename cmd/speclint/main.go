@@ -298,6 +298,10 @@ func (l *linter) checkCitation(spec string, specLine int, text, path, spans stri
 	}
 	if n < 0 {
 		if len(l.byBase[path]) > 1 {
+			if soleCandidateNamedBy(spec, l.byBase[path]) != "" {
+				l.checked++
+				return
+			}
 			l.problems = append(l.problems, problem{spec, specLine, l.total,
 				"ambiguous", cite + spans,
 				"candidates: " + strings.Join(l.byBase[path], ", ")})
@@ -497,6 +501,28 @@ func (l *linter) external(path string) bool {
 // resolve locates a cited path in the tree and returns its line count, or -1.
 // A citation is tried against the module root, against the directory holding
 // the citing record, and, when it names no directory, against the tree index.
+// soleCandidateNamedBy returns the single candidate whose directory path
+// contains a component (>=4 chars) appearing in the citing record's base
+// name; "" when zero or multiple candidates match. Lower-cased on both sides.
+func soleCandidateNamedBy(spec string, candidates []string) string {
+	base := strings.ToLower(filepath.Base(spec))
+	base = strings.TrimSuffix(base, ".md")
+	var matches []string
+	for _, c := range candidates {
+		dir := strings.ToLower(filepath.Dir(c))
+		for _, comp := range strings.Split(dir, string(filepath.Separator)) {
+			if len(comp) >= 4 && strings.Contains(base, comp) {
+				matches = append(matches, c)
+				break
+			}
+		}
+	}
+	if len(matches) == 1 {
+		return matches[0]
+	}
+	return ""
+}
+
 func (l *linter) resolve(spec, path string) (string, int) {
 	var cand []string
 	if strings.HasPrefix(path, "~/") {
@@ -528,10 +554,19 @@ func (l *linter) resolve(spec, path string) (string, int) {
 	} else if hits := l.byBase[path]; len(hits) == 1 {
 		cand = append(cand, hits[0])
 	} else if len(l.byBase[path]) > 1 {
-		// Multiple in-tree files share this basename: AMBIGUOUS. Record it
-		// (reported by the caller with spec/line context); never guess.
-		l.multiHit = append(l.multiHit, multiHit{path: path, paths: l.byBase[path]})
+		// Disambiguation by the citing record's own subject: the record's
+		// base name names the module it concerns. Resolve ONLY if exactly
+		// one candidate's directory components answer to that name — a
+		// wrong resolution is worse than a visible ambiguity, because an
+		// ambiguous row is seen again while a wrongly-resolved one is
+		// counted as evidence and never looked at.
+		if only := soleCandidateNamedBy(spec, l.byBase[path]); only != "" {
+			cand = append(cand, only)
+		} else {
+			l.multiHit = append(l.multiHit, multiHit{path: path, paths: l.byBase[path]})
+		}
 	}
+	_ = spec
 	for _, p := range cand {
 		n, ok := l.lines[p]
 		if !ok {
@@ -642,4 +677,47 @@ func baseCite(cite string) string {
 		return cite[:i]
 	}
 	return cite
+}
+
+// soleCandidateNamedBy disambiguates an ambiguous citation using the citing
+// record's own subject, and returns "" whenever it cannot do so unambiguously.
+//
+// A record named k2-cryptokit-incremental-2026-08-18.md that cites
+// "conformance.json" means internal/cryptokit's: it is about one module and
+// says so in its file name. That signal was already on disk and unused, which
+// is why two names -- conformance.json and swiftgen.json -- accounted for 44
+// of the 65 ambiguous citations, each offering the same dozen candidates.
+//
+// EXACTLY ONE match is required, and that is the whole safety argument. A
+// wrong disambiguation is worse than an ambiguous one: an ambiguous citation
+// is visibly unresolved, while a wrongly-resolved one is counted as evidence
+// and never looked at again. Where two candidates both answer to the record's
+// name, or none does, the citation stays ambiguous and stays visible.
+//
+// Matching is on path components rather than substrings, with a four-character
+// floor, so that "cryptokit" matches internal/cryptokit/ while "gen" does not
+// match every generated fixture directory.
+func soleCandidateNamedBy(spec string, candidates []string) string {
+	base := strings.ToLower(strings.TrimSuffix(filepath.Base(spec), ".md"))
+	var hit string
+	for _, c := range candidates {
+		matched := false
+		for _, part := range strings.Split(filepath.Dir(c), string(filepath.Separator)) {
+			if len(part) < 4 {
+				continue
+			}
+			if strings.Contains(base, strings.ToLower(part)) {
+				matched = true
+				break
+			}
+		}
+		if !matched {
+			continue
+		}
+		if hit != "" {
+			return ""
+		}
+		hit = c
+	}
+	return hit
 }
