@@ -2269,3 +2269,100 @@ F1's running consumer is green — `TestF1CryptoKitRunningConsumer`,
 The only thing keeping F1 red is an incidental count in a gate documented not to assert
 counts. **R1 clause 3 is closer than the ledger records**, and it does not require a
 re-derivation — it requires deleting an assertion that should never have been made.
+
+---
+
+## ADDENDUM — 2026-08-26, session 8A8CFC97: diagnosing the rest of the red set
+
+Appended, not edited. Read from the completed isolated full-run log, then confirmed in
+source.
+
+### THREE GATES ABORT BEFORE THEIR REAL ASSERTION
+
+`TestK5InsecureValueChainsMoveExactlyTwelveDeclarations`, and K6/K7 by the same shape:
+
+```
+k5_insecure_darwin_test.go:84: baseline accepted/refused = [42 575], want [42 475]
+k6_hpke_darwin_test.go:74:     accepted/refused = [54 563], want [54 463]
+```
+
+Structure at `k5_insecure_darwin_test.go:82-91`:
+
+```go
+if got := [2]int{len(base.Accepted), len(base.Refused)}; got != [2]int{42, 475} {
+    t.Fatalf(...)                                     // BASELINE PIN — aborts here
+}
+if got := [2]int{len(alt.Accepted), len(alt.Refused)}; got != [2]int{54, 463} {
+    t.Fatalf(...)                                     // BASELINE PIN
+}
+k5RequireAcceptedDelta(t, base.Accepted, alt.Accepted, k5InsecureGains)  // THE SUBJECT
+```
+
+`Accepted` is **42 and 54 at HEAD — unchanged**. Only `Refused` moved. The gate's name
+states its subject: *MoveExactlyTwelveDeclarations* — the accepted DELTA when
+`Insecure.SHA1`/`MD5` are added. That delta is intact.
+
+Because the pins are `Fatalf`, **`k5RequireAcceptedDelta` has not executed since the
+cascade landed.** These three are not merely red: their actual subject is currently
+UNVERIFIED, and would remain unverified if someone "fixed" them by re-deriving the refused
+counts to green. That is a strictly worse state than a red gate, and it is invisible in a
+failure list.
+
+**The author wrote the finding themselves**, at `:77-80`:
+
+> "CryptoKit's total fell 522 -> 517 with the path-b brace-tracker fix: five decls … were
+> invented from inlinable bodies. **Accepted is unchanged, so every movement this gate
+> measures is unaffected.**"
+
+They knew `Refused` drifts while the measured movement does not — and pinned `Refused`
+anyway, in front of the real check.
+
+**Remedy: assert `Accepted` only; log `Refused`.** This restores an assertion rather than
+merely clearing a red.
+
+### TWO REDS ARE INDEPENDENT, and one root cause explains both
+
+```
+g2v_version_darwin_test.go:63:
+  read docs/specs/evidence-2026-08-25/swiftgen.json: no such file or directory
+
+drift_darwin_test.go:52:
+  …/_tmp__yield-chain__ck__cryptokit.go is swiftgen output but
+  docs/specs/evidence-2026-08-25 has no swiftgen.json, so nothing can regenerate or
+  check it; add the manifest naming the interface, library and -macos it came from,
+  or delete the package
+```
+
+Neither has anything to do with declaration counts. The 19-artifact evidence landing put
+swiftgen-generated `.go` files into `docs/specs/evidence-2026-08-25/` **without a
+`swiftgen.json` manifest**.
+
+**Owned:** the `_` prefix on `_tmp__yield-chain__ck__cryptokit.go` is mine, from
+`bfb1a84`. Two landed `.go` files were breaking `go build ./...` and I renamed them out of
+the build. **That fix was incomplete.** It cleared the build break and left the drift
+break — the file is still swiftgen output in a directory with no manifest. I fixed the
+symptom in front of me without checking what else consumed that directory, which is the
+same error the ledger keeps recording about other people's work.
+
+Separately, `drift_darwin_test.go:49` reports a skip and labels it
+**"SKIPPED, which is not evidence"** — the CoreAI package could not be drift-checked on
+this host. That is correct behaviour and must not be silenced.
+
+### The rest is the cascade
+
+`TestB3FrameworkSoleCounterfactual`: `[6151 343 5808]` want `[5609 343 5266]` — the same
+triple, with `343` accepted stable.
+
+### Shape of the 17
+
+| count | class |
+|---|---|
+| ~12 | cascade on an incidental denominator (4 of them = two numbers in `f0-selection.json`) |
+| 3 | K5/K6/K7 — cascade, **and their real assertion is being skipped** |
+| 2 | INDEPENDENT — evidence directory has no `swiftgen.json` |
+| 1 | `TestSwiftgenMutationSuite`, the tagged launcher aggregating the above |
+
+**The same pattern is now established five separate times** — F1's `ModuleTotal`, K5, K6,
+K7, and B3: *the meaningful number is stable, the incidental denominator moved, and the
+gate asserts both.* That is no longer an observation about one gate. It is how this
+codebase writes gates, and it is why one legitimate parser fix turned seventeen tests red.
