@@ -59,6 +59,21 @@ func TestTableIntegrity(t *testing.T) {
 				t.Errorf("NoControl row %q reason verified at %s which is NOT an ancestor of HEAD %s — "+
 					"the reason is stale and the row must be re-derived or re-verified at HEAD",
 					r.ID, full[:8], head[:8])
+				continue
+			}
+			// Staleness detection: if any subject path was last touched AFTER
+			// the verification commit, the reason no longer describes the tree.
+			if len(r.Subjects) > 0 {
+				lastTouch, terr := LastTouchCommit(r.Subjects)
+				if terr != nil {
+					t.Errorf("NoControl row %q subjects %v: %v", r.ID, r.Subjects, terr)
+					continue
+				}
+				if lastTouch != "" && !IsAncestor(lastTouch, full) {
+					t.Errorf("NoControl row %q reason verified at %s but its subject was last touched at %s — "+
+						"the reason is STALE and must be re-derived or re-verified",
+						r.ID, full[:8], lastTouch[:8])
+				}
 			}
 		case r.Cmd != nil:
 			if !r.ExpectPass {
@@ -160,7 +175,7 @@ func TestNullControlStillPasses(t *testing.T) {
 		t.Skip("runs the light wired controls end-to-end")
 	}
 	for _, r := range Table() {
-		if !r.ExpectPass || r.Heavy {
+		if !r.ExpectPass || r.Heavy || r.ExpectedRed {
 			continue
 		}
 		state, err := Derive(r)

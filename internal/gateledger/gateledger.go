@@ -72,6 +72,18 @@ type Row struct {
 	// no matching tests exits clean without running anything.
 	ExpectPass bool
 
+	// ExpectedRed marks rows wired specifically to fail at HEAD — an honest
+	// red is this row's correct derived state. The null control must not
+	// treat these as failures of the derivation machinery.
+	ExpectedRed bool
+
+	// Subjects names the paths whose last-touch commits decide whether a
+	// NOT-DERIVABLE row's reason is stale. If any subject path was touched
+	// AFTER the reason's verification commit, the reason no longer describes
+	// the tree and the row is RED (re-derive or re-verify). Without subjects
+	// a NoControl reason can decline forever on prose that went stale.
+	Subjects []string
+
 	// NoControl records why a row is not wired: judged criterion, blocked on
 	// absent hardware, shells out beyond budget, or simply not wired yet.
 	NoControl string
@@ -123,6 +135,7 @@ func Table() []Row {
 		},
 		{
 			ID:        "5.1 typed lowering",
+			Subjects:  []string{"swiftgen/ledger_gate_test.go", "swiftgen/testdata"},
 			NoControl: "B0 teeth exist but share the B0 fixture-library build; covered transitively via complete-accounting wiring decision pending [verified c2e392d]",
 		},
 		{
@@ -131,11 +144,13 @@ func Table() []Row {
 		},
 		{
 			ID:        "5.2 runtime matrix",
+			Subjects:  []string{"docs/specs/s5-compatibility-handoff-2026-08-13.md", "internal/runtimematrix"},
 			NoControl: "blocked on a second arm64 macOS host that does not exist; self-announcing resolution landed instead [verified c2e392d]",
 		},
 		{
 			ID:        "5.4 CoreML",
-			NoControl: "ruled unsound: 'a useful scenario' is judged, not measured [verified c2e392d]",
+			Subjects:  []string{"docs/specs/completion-2026-08-14.md", "internal/cryptokit"},
+			NoControl: "ruled unsound: 'a useful scenario' is judged, not measured; consumer tests landed since but the scenario question is unchanged [verified c8fe583]",
 		},
 		// --- milestone rows (section-5 ledger :866-897, re-derived at
 		//ebbe131; wired = the tests the auditor named, ExpectPass guards
@@ -170,12 +185,12 @@ func Table() []Row {
 		{ID: "S1", Note: "untagged TestS1* incl PlannedSymbolsAreGenerated (sibling required)",
 			Cmd: goTest("./swiftui", "TestS1PlannedSymbolsAreGenerated|TestS1GeneratedCallPlanTeeth"), ExpectPass: true,
 			NoControl: ""},
-		{ID: "F0", Note: "TestF0SelectionGate + Selection/SDKPin teeth (CoreAI arm skips off-host)",
+		{ID: "F0", ExpectedRed: true, Note: "RED at HEAD: pinned CryptoKit denominator moved 565->666 under initDeclAt — regrade lands with path-b's fix",
 			Cmd: goTest("./swiftgen", "TestF0SelectionGate|TestF0SelectionMutationTeeth|TestF0SDKPinMutationTeeth"), ExpectPass: true},
 		{ID: "F2", Note: "TestF2SDKWideAccounting + TestF2Teeth (~31s)",
 			Cmd: goTest("./swiftgen", "TestF2SDKWideAccounting|TestF2Teeth"), ExpectPass: true},
 		// --- NOT-DERIVABLE rows, each with its reason ---
-		{ID: "B3", NoControl: "PARTIAL is a scope limit: framework-sole yield declined by measurement; plans/refusals/teeth all pass but the row's grade is judged [verified c2e392d]"},
+		{ID: "B3", Subjects: []string{"swiftgen/b3_framework_sole_darwin_test.go", "docs/specs/b3-framework-sole-2026-08-22.md"}, NoControl: "PARTIAL is a scope limit: framework-sole yield declined by measurement; plans/refusals/teeth all pass but the row's grade is judged [verified e8526a4] reason re-checked after gate-repair work touched the subject"},
 		{ID: "D2", Note: "TAGGED D2bObjCSelectorDerivationTeeth (repair 907e67d) + untagged D2b derived-selector gates",
 			Cmds: []*exec.Cmd{
 				goTestTagged("./swiftgen", "TestD2bObjCSelectorDerivationTeeth"),
@@ -183,21 +198,21 @@ func Table() []Row {
 			}, ExpectPass: true},
 		{ID: "A2", Note: "swiftmainloop actor/main-actor suite (actor calls, reentry, teeth)",
 			Cmd: goTest("./swiftmainloop", "Test"), ExpectPass: true},
-		{ID: "G1", NoControl: "consolidation gate green but 'complete interface/symbol model' is a judged criterion [verified c2e392d]"},
+		{ID: "G1", Subjects: []string{"swiftgen/g1g2_consolidation_darwin_test.go", "swiftinterface"}, NoControl: "consolidation gate green but 'complete interface/symbol model' is a judged criterion [verified c2e392d]"},
 		{ID: "G2", NoControl: "runtime matrix blocked on second arm64 host (self-announcing gate, not K=2) [verified c2e392d]"},
 		{ID: "S2", NoControl: "no milestone-named gate exists; positive evidence via 48-op manifest only [verified c2e392d]"},
 		{ID: "S3", Note: "S3StateControlsGate (6d57c5d pairing/dedupe fixes landed); runtime clauses beyond it remain open",
 			Cmd: goTest("./swiftui", "TestS3StateControlsGate"), ExpectPass: true},
-		{ID: "S4", NoControl: "suspended, premise unverified; no executable gate [verified c2e392d]"},
-		{ID: "S5", NoControl: "lifecycle oracle+mutation passes but breadth (multi-window, commands, accessibility actions) unmet; no S5-named gate [verified c2e392d]"},
+		{ID: "S4", Subjects: []string{"docs/specs/s6-redenomination-2026-08-25.md", "swiftui"}, NoControl: "suspended, premise unverified; no executable gate [verified c2e392d]"},
+		{ID: "S5", Subjects: []string{"swiftui/lifecycle_darwin_arm64_test.go", "swiftui"}, NoControl: "lifecycle oracle+mutation passes but breadth (multi-window, commands, accessibility actions) unmet; no S5-named gate [verified c2e392d]"},
 				{ID: "S6-R", Note: "freeze artifact s6r-freeze-20260825.json + integrity gate (7b48fdd); shrink tooth proven",
 			Cmd: goTest("./internal/census", "TestS6RFreeze"), ExpectPass: true},
-		{ID: "F1", Note: "consumer join tests green + TestF1ClosureAdmission RED at HEAD — wired to fail honestly",
+		{ID: "F1", ExpectedRed: true, Note: "consumer join tests green + TestF1ClosureAdmission RED at HEAD — wired to fail honestly",
 			Cmds: []*exec.Cmd{
 				goTest("./internal/cryptokit", "TestF1Consumer|TestF1CryptoKitRunningConsumer"),
 				goTest("./swiftgen", "TestF1ClosureAdmission"),
 			}, ExpectPass: true},
-		{ID: "R1", NoControl: "this tool's own parent clause: derives from Section 5 being fully covered, which this extension is step one of [verified 12ac76b]"},
+		{ID: "R1", Subjects: []string{"internal/runtimematrix", "swiftgen/f2_sdkwide_accounting_darwin_test.go"}, NoControl: "this tool's own parent clause: derives from Section 5 being fully covered; derivation coverage now spans light+heavy split [verified c8fe583]"},
 	}
 }
 
@@ -322,6 +337,16 @@ func skipTail(output string) string {
 		}
 	}
 	return "skip marker seen, reason line not captured"
+}
+
+// LastTouchCommit returns the newest commit that touched any of paths.
+func LastTouchCommit(paths []string) (string, error) {
+	args := append([]string{"log", "-1", "--format=%H", "--"}, paths...)
+	out, err := exec.Command("git", append([]string{"-C", ModuleRoot()}, args...)...).Output()
+	if err != nil {
+		return "", err
+	}
+	return strings.TrimSpace(string(out)), nil
 }
 
 // ResolveCommit expands a short or full hash to the full hash, failing if the
