@@ -1,0 +1,1884 @@
+{
+  "module": "LightweightCodeRequirements",
+  "total": 199,
+  "accepted": null,
+  "refused": [
+    {
+      "index": 0,
+      "identity": "LightweightCodeRequirements..allOf:@LightweightCodeRequirements.ProcessConstraintBuilder=() -\u003e [any LightweightCodeRequirements.ProcessConstraint]#false-\u003eany LightweightCodeRequirements.ProcessConstraint",
+      "name": "allOf",
+      "reason": "callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists",
+      "receiver_reasons": [
+        "callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists"
+      ]
+    },
+    {
+      "index": 1,
+      "identity": "LightweightCodeRequirements..allOf:@LightweightCodeRequirements.LaunchConstraintBuilder=() -\u003e [any LightweightCodeRequirements.LaunchConstraint]#false-\u003eany LightweightCodeRequirements.LaunchConstraint",
+      "name": "allOf",
+      "reason": "callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists",
+      "receiver_reasons": [
+        "callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists"
+      ]
+    },
+    {
+      "index": 2,
+      "identity": "LightweightCodeRequirements..allOf:@LightweightCodeRequirements.OnDiskConstraintBuilder=() -\u003e [any LightweightCodeRequirements.OnDiskConstraint]#false-\u003eany LightweightCodeRequirements.OnDiskConstraint",
+      "name": "allOf",
+      "reason": "callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists",
+      "receiver_reasons": [
+        "callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists"
+      ]
+    },
+    {
+      "index": 3,
+      "identity": "LightweightCodeRequirements..anyOf:@LightweightCodeRequirements.ProcessConstraintBuilder=() -\u003e [any LightweightCodeRequirements.ProcessConstraint]#false-\u003eany LightweightCodeRequirements.ProcessConstraint",
+      "name": "anyOf",
+      "reason": "callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists",
+      "receiver_reasons": [
+        "callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists"
+      ]
+    },
+    {
+      "index": 4,
+      "identity": "LightweightCodeRequirements..anyOf:@LightweightCodeRequirements.LaunchConstraintBuilder=() -\u003e [any LightweightCodeRequirements.LaunchConstraint]#false-\u003eany LightweightCodeRequirements.LaunchConstraint",
+      "name": "anyOf",
+      "reason": "callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists",
+      "receiver_reasons": [
+        "callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists"
+      ]
+    },
+    {
+      "index": 5,
+      "identity": "LightweightCodeRequirements..anyOf:@LightweightCodeRequirements.OnDiskConstraintBuilder=() -\u003e [any LightweightCodeRequirements.OnDiskConstraint]#false-\u003eany LightweightCodeRequirements.OnDiskConstraint",
+      "name": "anyOf",
+      "reason": "callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists",
+      "receiver_reasons": [
+        "callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists"
+      ]
+    },
+    {
+      "index": 6,
+      "identity": "LightweightCodeRequirements..ProcessCodeRequirement",
+      "name": "ProcessCodeRequirement",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 7,
+      "identity": "LightweightCodeRequirements.ProcessCodeRequirement.allOf:@LightweightCodeRequirements.ProcessConstraintBuilder=() -\u003e [any LightweightCodeRequirements.ProcessConstraint]#false-\u003eLightweightCodeRequirements.ProcessCodeRequirement",
+      "name": "allOf",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 8,
+      "identity": "LightweightCodeRequirements.ProcessCodeRequirement.anyOf:@LightweightCodeRequirements.ProcessConstraintBuilder=() -\u003e [any LightweightCodeRequirements.ProcessConstraint]#false-\u003eLightweightCodeRequirements.ProcessCodeRequirement",
+      "name": "anyOf",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 9,
+      "identity": "LightweightCodeRequirements.ProcessCodeRequirement.init(_: LightweightCodeRequirements.LaunchCodeRequirement)",
+      "name": "(unnamed init)",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+      "receiver_reasons": [
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 10,
+      "identity": "LightweightCodeRequirements.ProcessCodeRequirement.init(_: LightweightCodeRequirements.OnDiskCodeRequirement)",
+      "name": "(unnamed init)",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+      "receiver_reasons": [
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 11,
+      "identity": "LightweightCodeRequirements.ProcessCodeRequirement.encode:to=any Swift.Encoder#false",
+      "name": "encode",
+      "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+      "receiver_reasons": [
+        "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 12,
+      "identity": "LightweightCodeRequirements.ProcessCodeRequirement.init(from: any Swift.Decoder)",
+      "name": "(unnamed init)",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+      "receiver_reasons": [
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 13,
+      "identity": "LightweightCodeRequirements.ext:ProcessCodeRequirement.==:lhs=LightweightCodeRequirements.ProcessCodeRequirement#false:rhs=LightweightCodeRequirements.ProcessCodeRequirement#false-\u003eSwift.Bool",
+      "name": "==",
+      "reason": "unsupported-shape: member of extension LightweightCodeRequirements.ProcessCodeRequirement; extension has conformance",
+      "receiver_reasons": [
+        "unsupported-shape: member of extension LightweightCodeRequirements.ProcessCodeRequirement; extension has conformance"
+      ]
+    },
+    {
+      "index": 14,
+      "identity": "LightweightCodeRequirements..LaunchCodeRequirement",
+      "name": "LaunchCodeRequirement",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 15,
+      "identity": "LightweightCodeRequirements.LaunchCodeRequirement.allOf:@LightweightCodeRequirements.LaunchConstraintBuilder=() -\u003e [any LightweightCodeRequirements.LaunchConstraint]#false-\u003eLightweightCodeRequirements.LaunchCodeRequirement",
+      "name": "allOf",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 16,
+      "identity": "LightweightCodeRequirements.LaunchCodeRequirement.anyOf:@LightweightCodeRequirements.LaunchConstraintBuilder=() -\u003e [any LightweightCodeRequirements.LaunchConstraint]#false-\u003eLightweightCodeRequirements.LaunchCodeRequirement",
+      "name": "anyOf",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 17,
+      "identity": "LightweightCodeRequirements.LaunchCodeRequirement.init(_: LightweightCodeRequirements.ProcessCodeRequirement)",
+      "name": "(unnamed init)",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+      "receiver_reasons": [
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 18,
+      "identity": "LightweightCodeRequirements.LaunchCodeRequirement.init(_: LightweightCodeRequirements.OnDiskCodeRequirement)",
+      "name": "(unnamed init)",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+      "receiver_reasons": [
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 19,
+      "identity": "LightweightCodeRequirements.LaunchCodeRequirement.encode:to=any Swift.Encoder#false",
+      "name": "encode",
+      "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+      "receiver_reasons": [
+        "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 20,
+      "identity": "LightweightCodeRequirements.LaunchCodeRequirement.init(from: any Swift.Decoder)",
+      "name": "(unnamed init)",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+      "receiver_reasons": [
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 21,
+      "identity": "LightweightCodeRequirements.ext:LaunchCodeRequirement.==:lhs=LightweightCodeRequirements.LaunchCodeRequirement#false:rhs=LightweightCodeRequirements.LaunchCodeRequirement#false-\u003eSwift.Bool",
+      "name": "==",
+      "reason": "unsupported-shape: member of extension LightweightCodeRequirements.LaunchCodeRequirement; extension has conformance",
+      "receiver_reasons": [
+        "unsupported-shape: member of extension LightweightCodeRequirements.LaunchCodeRequirement; extension has conformance"
+      ]
+    },
+    {
+      "index": 22,
+      "identity": "LightweightCodeRequirements..OnDiskCodeRequirement",
+      "name": "OnDiskCodeRequirement",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 23,
+      "identity": "LightweightCodeRequirements.OnDiskCodeRequirement.allOf:@LightweightCodeRequirements.OnDiskConstraintBuilder=() -\u003e [any LightweightCodeRequirements.OnDiskConstraint]#false-\u003eLightweightCodeRequirements.OnDiskCodeRequirement",
+      "name": "allOf",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 24,
+      "identity": "LightweightCodeRequirements.OnDiskCodeRequirement.anyOf:@LightweightCodeRequirements.OnDiskConstraintBuilder=() -\u003e [any LightweightCodeRequirements.OnDiskConstraint]#false-\u003eLightweightCodeRequirements.OnDiskCodeRequirement",
+      "name": "anyOf",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 25,
+      "identity": "LightweightCodeRequirements.OnDiskCodeRequirement.init(_: LightweightCodeRequirements.ProcessCodeRequirement)",
+      "name": "(unnamed init)",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+      "receiver_reasons": [
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 26,
+      "identity": "LightweightCodeRequirements.OnDiskCodeRequirement.init(_: LightweightCodeRequirements.LaunchCodeRequirement)",
+      "name": "(unnamed init)",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+      "receiver_reasons": [
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 27,
+      "identity": "LightweightCodeRequirements.OnDiskCodeRequirement.encode:to=any Swift.Encoder#false",
+      "name": "encode",
+      "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+      "receiver_reasons": [
+        "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 28,
+      "identity": "LightweightCodeRequirements.OnDiskCodeRequirement.init(from: any Swift.Decoder)",
+      "name": "(unnamed init)",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+      "receiver_reasons": [
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 29,
+      "identity": "LightweightCodeRequirements.ext:OnDiskCodeRequirement.==:lhs=LightweightCodeRequirements.OnDiskCodeRequirement#false:rhs=LightweightCodeRequirements.OnDiskCodeRequirement#false-\u003eSwift.Bool",
+      "name": "==",
+      "reason": "unsupported-shape: member of extension LightweightCodeRequirements.OnDiskCodeRequirement; extension has conformance",
+      "receiver_reasons": [
+        "unsupported-shape: member of extension LightweightCodeRequirements.OnDiskCodeRequirement; extension has conformance"
+      ]
+    },
+    {
+      "index": 30,
+      "identity": "LightweightCodeRequirements.ext:XPCPeerRequirement.codeRequirement:=LightweightCodeRequirements.ProcessCodeRequirement#false-\u003eXPC.XPCPeerRequirement",
+      "name": "codeRequirement",
+      "reason": "unsupported-shape: member of extension XPC.XPCPeerRequirement; extension target is foreign module",
+      "receiver_reasons": [
+        "unsupported-shape: member of extension XPC.XPCPeerRequirement; extension target is foreign module"
+      ]
+    },
+    {
+      "index": 31,
+      "identity": "LightweightCodeRequirements.ext:Process.launchRequirement.getter,setter",
+      "name": "launchRequirement",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 32,
+      "identity": "LightweightCodeRequirements..ProcessConstraintBuilder",
+      "name": "ProcessConstraintBuilder",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 33,
+      "identity": "LightweightCodeRequirements.ProcessConstraintBuilder.buildBlock:=[any LightweightCodeRequirements.ProcessConstraint]...#false-\u003e[any LightweightCodeRequirements.ProcessConstraint]",
+      "name": "buildBlock",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained"
+      ]
+    },
+    {
+      "index": 34,
+      "identity": "LightweightCodeRequirements.ProcessConstraintBuilder.buildExpression:=any LightweightCodeRequirements.ProcessConstraint#false-\u003e[any LightweightCodeRequirements.ProcessConstraint]",
+      "name": "buildExpression",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained"
+      ]
+    },
+    {
+      "index": 35,
+      "identity": "LightweightCodeRequirements.ProcessConstraintBuilder.buildExpression:=[any LightweightCodeRequirements.ProcessConstraint]#false-\u003e[any LightweightCodeRequirements.ProcessConstraint]",
+      "name": "buildExpression",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained"
+      ]
+    },
+    {
+      "index": 36,
+      "identity": "LightweightCodeRequirements.ProcessConstraintBuilder.buildOptional:=[any LightweightCodeRequirements.ProcessConstraint]?#false-\u003e[any LightweightCodeRequirements.ProcessConstraint]",
+      "name": "buildOptional",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained"
+      ]
+    },
+    {
+      "index": 37,
+      "identity": "LightweightCodeRequirements.ProcessConstraintBuilder.buildEither:first=[any LightweightCodeRequirements.ProcessConstraint]#false-\u003e[any LightweightCodeRequirements.ProcessConstraint]",
+      "name": "buildEither",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained"
+      ]
+    },
+    {
+      "index": 38,
+      "identity": "LightweightCodeRequirements.ProcessConstraintBuilder.buildEither:second=[any LightweightCodeRequirements.ProcessConstraint]#false-\u003e[any LightweightCodeRequirements.ProcessConstraint]",
+      "name": "buildEither",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained"
+      ]
+    },
+    {
+      "index": 39,
+      "identity": "LightweightCodeRequirements..LaunchConstraintBuilder",
+      "name": "LaunchConstraintBuilder",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 40,
+      "identity": "LightweightCodeRequirements.LaunchConstraintBuilder.buildBlock:=[any LightweightCodeRequirements.LaunchConstraint]...#false-\u003e[any LightweightCodeRequirements.LaunchConstraint]",
+      "name": "buildBlock",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained"
+      ]
+    },
+    {
+      "index": 41,
+      "identity": "LightweightCodeRequirements.LaunchConstraintBuilder.buildExpression:=any LightweightCodeRequirements.LaunchConstraint#false-\u003e[any LightweightCodeRequirements.LaunchConstraint]",
+      "name": "buildExpression",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained"
+      ]
+    },
+    {
+      "index": 42,
+      "identity": "LightweightCodeRequirements.LaunchConstraintBuilder.buildExpression:=[any LightweightCodeRequirements.LaunchConstraint]#false-\u003e[any LightweightCodeRequirements.LaunchConstraint]",
+      "name": "buildExpression",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained"
+      ]
+    },
+    {
+      "index": 43,
+      "identity": "LightweightCodeRequirements.LaunchConstraintBuilder.buildOptional:=[any LightweightCodeRequirements.LaunchConstraint]?#false-\u003e[any LightweightCodeRequirements.LaunchConstraint]",
+      "name": "buildOptional",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained"
+      ]
+    },
+    {
+      "index": 44,
+      "identity": "LightweightCodeRequirements.LaunchConstraintBuilder.buildEither:first=[any LightweightCodeRequirements.LaunchConstraint]#false-\u003e[any LightweightCodeRequirements.LaunchConstraint]",
+      "name": "buildEither",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained"
+      ]
+    },
+    {
+      "index": 45,
+      "identity": "LightweightCodeRequirements.LaunchConstraintBuilder.buildEither:second=[any LightweightCodeRequirements.LaunchConstraint]#false-\u003e[any LightweightCodeRequirements.LaunchConstraint]",
+      "name": "buildEither",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained"
+      ]
+    },
+    {
+      "index": 46,
+      "identity": "LightweightCodeRequirements..OnDiskConstraintBuilder",
+      "name": "OnDiskConstraintBuilder",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 47,
+      "identity": "LightweightCodeRequirements.OnDiskConstraintBuilder.buildBlock:=[any LightweightCodeRequirements.OnDiskConstraint]...#false-\u003e[any LightweightCodeRequirements.OnDiskConstraint]",
+      "name": "buildBlock",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained"
+      ]
+    },
+    {
+      "index": 48,
+      "identity": "LightweightCodeRequirements.OnDiskConstraintBuilder.buildExpression:=any LightweightCodeRequirements.OnDiskConstraint#false-\u003e[any LightweightCodeRequirements.OnDiskConstraint]",
+      "name": "buildExpression",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained"
+      ]
+    },
+    {
+      "index": 49,
+      "identity": "LightweightCodeRequirements.OnDiskConstraintBuilder.buildExpression:=[any LightweightCodeRequirements.OnDiskConstraint]#false-\u003e[any LightweightCodeRequirements.OnDiskConstraint]",
+      "name": "buildExpression",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained"
+      ]
+    },
+    {
+      "index": 50,
+      "identity": "LightweightCodeRequirements.OnDiskConstraintBuilder.buildOptional:=[any LightweightCodeRequirements.OnDiskConstraint]?#false-\u003e[any LightweightCodeRequirements.OnDiskConstraint]",
+      "name": "buildOptional",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained"
+      ]
+    },
+    {
+      "index": 51,
+      "identity": "LightweightCodeRequirements.OnDiskConstraintBuilder.buildEither:first=[any LightweightCodeRequirements.OnDiskConstraint]#false-\u003e[any LightweightCodeRequirements.OnDiskConstraint]",
+      "name": "buildEither",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained"
+      ]
+    },
+    {
+      "index": 52,
+      "identity": "LightweightCodeRequirements.OnDiskConstraintBuilder.buildEither:second=[any LightweightCodeRequirements.OnDiskConstraint]#false-\u003e[any LightweightCodeRequirements.OnDiskConstraint]",
+      "name": "buildEither",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained"
+      ]
+    },
+    {
+      "index": 53,
+      "identity": "LightweightCodeRequirements..CodeDirectoryHash",
+      "name": "CodeDirectoryHash",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 54,
+      "identity": "LightweightCodeRequirements.CodeDirectoryHash.init(_: Foundation.Data)",
+      "name": "(unnamed init)",
+      "reason": "initializer is ambiguous or unsupported",
+      "receiver_reasons": [
+        "initializer is ambiguous or unsupported",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 55,
+      "identity": "LightweightCodeRequirements.CodeDirectoryHash.`in`:=LightweightCodeRequirements.CodeDirectoryHash.DataType...#false-\u003eLightweightCodeRequirements.CodeDirectoryHash.OutType",
+      "name": "`in`",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 56,
+      "identity": "LightweightCodeRequirements.CodeDirectoryHash.`in`:=[LightweightCodeRequirements.CodeDirectoryHash.DataType]#false-\u003eLightweightCodeRequirements.CodeDirectoryHash.OutType",
+      "name": "`in`",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 57,
+      "identity": "LightweightCodeRequirements.CodeDirectoryHash.encode:to=any Swift.Encoder#false",
+      "name": "encode",
+      "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+      "receiver_reasons": [
+        "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 58,
+      "identity": "LightweightCodeRequirements.CodeDirectoryHash.init(from: any Swift.Decoder)",
+      "name": "(unnamed init)",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+      "receiver_reasons": [
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 59,
+      "identity": "LightweightCodeRequirements..ProcessCodeSigningFlags",
+      "name": "ProcessCodeSigningFlags",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 60,
+      "identity": "LightweightCodeRequirements.ProcessCodeSigningFlags.ValueSet",
+      "name": "ValueSet",
+      "reason": "receiver method is ambiguous or unsupported",
+      "receiver_reasons": [
+        "receiver method is ambiguous or unsupported",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 61,
+      "identity": "LightweightCodeRequirements.ProcessCodeSigningFlags.ValueSet.rawValue.getter",
+      "name": "rawValue",
+      "reason": "unsupported property type",
+      "receiver_reasons": [
+        "unsupported property type"
+      ]
+    },
+    {
+      "index": 62,
+      "identity": "LightweightCodeRequirements.ProcessCodeSigningFlags.ValueSet.init(rawValue: Swift.Int64)",
+      "name": "(unnamed init)",
+      "reason": "initializer is ambiguous or unsupported",
+      "receiver_reasons": [
+        "initializer is ambiguous or unsupported"
+      ]
+    },
+    {
+      "index": 63,
+      "identity": "LightweightCodeRequirements.ProcessCodeSigningFlags.ValueSet.isDynamicallyValid.getter",
+      "name": "isDynamicallyValid",
+      "reason": "result type ValueSet is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type ValueSet is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 64,
+      "identity": "LightweightCodeRequirements.ProcessCodeSigningFlags.ValueSet.isAdhocSigned.getter",
+      "name": "isAdhocSigned",
+      "reason": "result type ValueSet is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type ValueSet is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 65,
+      "identity": "LightweightCodeRequirements.ProcessCodeSigningFlags.ValueSet.isDebuggable.getter",
+      "name": "isDebuggable",
+      "reason": "result type ValueSet is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type ValueSet is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 66,
+      "identity": "LightweightCodeRequirements.ProcessCodeSigningFlags.ValueSet.signalsBusErrorOnCodeSigningFailure.getter",
+      "name": "signalsBusErrorOnCodeSigningFailure",
+      "reason": "result type ValueSet is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type ValueSet is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 67,
+      "identity": "LightweightCodeRequirements.ProcessCodeSigningFlags.ValueSet.terminatesOnCodeSigningFailure.getter",
+      "name": "terminatesOnCodeSigningFailure",
+      "reason": "result type ValueSet is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type ValueSet is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 68,
+      "identity": "LightweightCodeRequirements.ProcessCodeSigningFlags.ValueSet.isCertificateExpirationEnforced.getter",
+      "name": "isCertificateExpirationEnforced",
+      "reason": "result type ValueSet is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type ValueSet is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 69,
+      "identity": "LightweightCodeRequirements.ProcessCodeSigningFlags.ValueSet.isDynamicLinkerPolicyHardened.getter",
+      "name": "isDynamicLinkerPolicyHardened",
+      "reason": "result type ValueSet is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type ValueSet is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 70,
+      "identity": "LightweightCodeRequirements.ProcessCodeSigningFlags.ValueSet.isCodeSignatureRequiredForAllExecutableCode.getter",
+      "name": "isCodeSignatureRequiredForAllExecutableCode",
+      "reason": "result type ValueSet is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type ValueSet is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 71,
+      "identity": "LightweightCodeRequirements.ProcessCodeSigningFlags.ValueSet.isLibraryValidationRequired.getter",
+      "name": "isLibraryValidationRequired",
+      "reason": "result type ValueSet is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type ValueSet is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 72,
+      "identity": "LightweightCodeRequirements.ProcessCodeSigningFlags.ValueSet.isHardenedRuntimeEnforced.getter",
+      "name": "isHardenedRuntimeEnforced",
+      "reason": "result type ValueSet is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type ValueSet is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 73,
+      "identity": "LightweightCodeRequirements.ProcessCodeSigningFlags.ValueSet.isSignedByLinker.getter",
+      "name": "isSignedByLinker",
+      "reason": "result type ValueSet is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type ValueSet is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 74,
+      "identity": "LightweightCodeRequirements.ProcessCodeSigningFlags.ValueSet.isPlatformSigned.getter",
+      "name": "isPlatformSigned",
+      "reason": "result type ValueSet is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type ValueSet is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 75,
+      "identity": "LightweightCodeRequirements.ProcessCodeSigningFlags.ValueSet.isDebugged.getter",
+      "name": "isDebugged",
+      "reason": "result type ValueSet is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type ValueSet is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 76,
+      "identity": "LightweightCodeRequirements.ProcessCodeSigningFlags.ValueSet.isSigned.getter",
+      "name": "isSigned",
+      "reason": "result type ValueSet is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type ValueSet is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 77,
+      "identity": "LightweightCodeRequirements.ProcessCodeSigningFlags.isSuperset:of=LightweightCodeRequirements.ProcessCodeSigningFlags.DataType#false-\u003eLightweightCodeRequirements.ProcessCodeSigningFlags.OutType",
+      "name": "isSuperset",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 78,
+      "identity": "LightweightCodeRequirements.ProcessCodeSigningFlags.encode:to=any Swift.Encoder#false",
+      "name": "encode",
+      "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+      "receiver_reasons": [
+        "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 79,
+      "identity": "LightweightCodeRequirements.ProcessCodeSigningFlags.init(from: any Swift.Decoder)",
+      "name": "(unnamed init)",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+      "receiver_reasons": [
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 80,
+      "identity": "LightweightCodeRequirements..OnDiskCodeSigningFlags",
+      "name": "OnDiskCodeSigningFlags",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 81,
+      "identity": "LightweightCodeRequirements.OnDiskCodeSigningFlags.ValueSet",
+      "name": "ValueSet",
+      "reason": "receiver method is ambiguous or unsupported",
+      "receiver_reasons": [
+        "receiver method is ambiguous or unsupported",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 82,
+      "identity": "LightweightCodeRequirements.OnDiskCodeSigningFlags.ValueSet.rawValue.getter",
+      "name": "rawValue",
+      "reason": "unsupported property type",
+      "receiver_reasons": [
+        "unsupported property type"
+      ]
+    },
+    {
+      "index": 83,
+      "identity": "LightweightCodeRequirements.OnDiskCodeSigningFlags.ValueSet.init(rawValue: Swift.Int64)",
+      "name": "(unnamed init)",
+      "reason": "initializer is ambiguous or unsupported",
+      "receiver_reasons": [
+        "initializer is ambiguous or unsupported"
+      ]
+    },
+    {
+      "index": 84,
+      "identity": "LightweightCodeRequirements.OnDiskCodeSigningFlags.ValueSet.isAdhocSigned.getter",
+      "name": "isAdhocSigned",
+      "reason": "result type ValueSet is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type ValueSet is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 85,
+      "identity": "LightweightCodeRequirements.OnDiskCodeSigningFlags.ValueSet.signalsBusErrorOnCodeSigningFailure.getter",
+      "name": "signalsBusErrorOnCodeSigningFailure",
+      "reason": "result type ValueSet is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type ValueSet is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 86,
+      "identity": "LightweightCodeRequirements.OnDiskCodeSigningFlags.ValueSet.terminatesOnCodeSigningFailure.getter",
+      "name": "terminatesOnCodeSigningFailure",
+      "reason": "result type ValueSet is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type ValueSet is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 87,
+      "identity": "LightweightCodeRequirements.OnDiskCodeSigningFlags.ValueSet.isCertificateExpirationEnforced.getter",
+      "name": "isCertificateExpirationEnforced",
+      "reason": "result type ValueSet is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type ValueSet is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 88,
+      "identity": "LightweightCodeRequirements.OnDiskCodeSigningFlags.ValueSet.isDynamicLinkerPolicyHardened.getter",
+      "name": "isDynamicLinkerPolicyHardened",
+      "reason": "result type ValueSet is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type ValueSet is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 89,
+      "identity": "LightweightCodeRequirements.OnDiskCodeSigningFlags.ValueSet.isCodeSignatureRequiredForAllExecutableCode.getter",
+      "name": "isCodeSignatureRequiredForAllExecutableCode",
+      "reason": "result type ValueSet is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type ValueSet is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 90,
+      "identity": "LightweightCodeRequirements.OnDiskCodeSigningFlags.ValueSet.isLibraryValidationRequired.getter",
+      "name": "isLibraryValidationRequired",
+      "reason": "result type ValueSet is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type ValueSet is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 91,
+      "identity": "LightweightCodeRequirements.OnDiskCodeSigningFlags.ValueSet.isHardenedRuntimeEnforced.getter",
+      "name": "isHardenedRuntimeEnforced",
+      "reason": "result type ValueSet is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type ValueSet is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 92,
+      "identity": "LightweightCodeRequirements.OnDiskCodeSigningFlags.ValueSet.isSignedByLinker.getter",
+      "name": "isSignedByLinker",
+      "reason": "result type ValueSet is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type ValueSet is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 93,
+      "identity": "LightweightCodeRequirements.OnDiskCodeSigningFlags.isSuperset:of=LightweightCodeRequirements.OnDiskCodeSigningFlags.DataType#false-\u003eLightweightCodeRequirements.OnDiskCodeSigningFlags.OutType",
+      "name": "isSuperset",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 94,
+      "identity": "LightweightCodeRequirements.OnDiskCodeSigningFlags.encode:to=any Swift.Encoder#false",
+      "name": "encode",
+      "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+      "receiver_reasons": [
+        "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 95,
+      "identity": "LightweightCodeRequirements.OnDiskCodeSigningFlags.init(from: any Swift.Decoder)",
+      "name": "(unnamed init)",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+      "receiver_reasons": [
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 96,
+      "identity": "LightweightCodeRequirements..EntitlementsQuery",
+      "name": "EntitlementsQuery",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 97,
+      "identity": "LightweightCodeRequirements.EntitlementsQuery.DataType",
+      "name": "DataType",
+      "reason": "receiver parent has inheritance or conformance",
+      "receiver_reasons": [
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 98,
+      "identity": "LightweightCodeRequirements.EntitlementsQuery.DataType.rawValue.getter",
+      "name": "rawValue",
+      "reason": "unsupported property type",
+      "receiver_reasons": [
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 99,
+      "identity": "LightweightCodeRequirements.EntitlementsQuery.key:=Swift.String#false-\u003eLightweightCodeRequirements.EntitlementsQuery",
+      "name": "key",
+      "reason": "non-final class function; metatype dispatch is unmeasured",
+      "receiver_reasons": [
+        "non-final class function; metatype dispatch is unmeasured"
+      ]
+    },
+    {
+      "index": 100,
+      "identity": "LightweightCodeRequirements.EntitlementsQuery.key:=Swift.String#false-\u003eLightweightCodeRequirements.EntitlementsQuery",
+      "name": "key",
+      "reason": "receiver parent has inheritance or conformance",
+      "receiver_reasons": [
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 101,
+      "identity": "LightweightCodeRequirements.EntitlementsQuery.elementAtIndex:=Swift.Int64#false-\u003eLightweightCodeRequirements.EntitlementsQuery",
+      "name": "elementAtIndex",
+      "reason": "receiver parent has inheritance or conformance",
+      "receiver_reasons": [
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 102,
+      "identity": "LightweightCodeRequirements.EntitlementsQuery.matchSingle:=Swift.String#false-\u003eLightweightCodeRequirements.EntitlementsQuery",
+      "name": "matchSingle",
+      "reason": "receiver parent has inheritance or conformance",
+      "receiver_reasons": [
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 103,
+      "identity": "LightweightCodeRequirements.EntitlementsQuery.matchPrefixSingle:=Swift.String#false-\u003eLightweightCodeRequirements.EntitlementsQuery",
+      "name": "matchPrefixSingle",
+      "reason": "receiver parent has inheritance or conformance",
+      "receiver_reasons": [
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 104,
+      "identity": "LightweightCodeRequirements.EntitlementsQuery.match:=Swift.Bool#false-\u003eLightweightCodeRequirements.EntitlementsQuery",
+      "name": "match",
+      "reason": "receiver parent has inheritance or conformance",
+      "receiver_reasons": [
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 105,
+      "identity": "LightweightCodeRequirements.EntitlementsQuery.match:=Swift.String#false-\u003eLightweightCodeRequirements.EntitlementsQuery",
+      "name": "match",
+      "reason": "receiver parent has inheritance or conformance",
+      "receiver_reasons": [
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 106,
+      "identity": "LightweightCodeRequirements.EntitlementsQuery.matchSingle:=Swift.Int64#false-\u003eLightweightCodeRequirements.EntitlementsQuery",
+      "name": "matchSingle",
+      "reason": "receiver parent has inheritance or conformance",
+      "receiver_reasons": [
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 107,
+      "identity": "LightweightCodeRequirements.EntitlementsQuery.matchPrefix:=Swift.String#false-\u003eLightweightCodeRequirements.EntitlementsQuery",
+      "name": "matchPrefix",
+      "reason": "receiver parent has inheritance or conformance",
+      "receiver_reasons": [
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 108,
+      "identity": "LightweightCodeRequirements.EntitlementsQuery.keyPrefix:=Swift.String#false-\u003eLightweightCodeRequirements.EntitlementsQuery",
+      "name": "keyPrefix",
+      "reason": "non-final class function; metatype dispatch is unmeasured",
+      "receiver_reasons": [
+        "non-final class function; metatype dispatch is unmeasured"
+      ]
+    },
+    {
+      "index": 109,
+      "identity": "LightweightCodeRequirements.EntitlementsQuery.keyPrefix:=Swift.String#false-\u003eLightweightCodeRequirements.EntitlementsQuery",
+      "name": "keyPrefix",
+      "reason": "receiver parent has inheritance or conformance",
+      "receiver_reasons": [
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 110,
+      "identity": "LightweightCodeRequirements.EntitlementsQuery.match:=Swift.Int64#false-\u003eLightweightCodeRequirements.EntitlementsQuery",
+      "name": "match",
+      "reason": "receiver parent has inheritance or conformance",
+      "receiver_reasons": [
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 111,
+      "identity": "LightweightCodeRequirements.EntitlementsQuery.matchType:=LightweightCodeRequirements.EntitlementsQuery.DataType#false-\u003eLightweightCodeRequirements.EntitlementsQuery",
+      "name": "matchType",
+      "reason": "receiver parent has inheritance or conformance",
+      "receiver_reasons": [
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 112,
+      "identity": "LightweightCodeRequirements.EntitlementsQuery.encode:to=any Swift.Encoder#false",
+      "name": "encode",
+      "reason": "receiver parent has inheritance or conformance",
+      "receiver_reasons": [
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 113,
+      "identity": "LightweightCodeRequirements.EntitlementsQuery.init(from: any Swift.Decoder)",
+      "name": "(unnamed init)",
+      "reason": "receiver parent has inheritance or conformance",
+      "receiver_reasons": [
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 114,
+      "identity": "LightweightCodeRequirements.EntitlementsQuery.",
+      "name": "(unnamed deinit)",
+      "reason": "deinitializer is not callable from Go",
+      "receiver_reasons": [
+        "deinitializer is not callable from Go"
+      ]
+    },
+    {
+      "index": 115,
+      "identity": "LightweightCodeRequirements..InfoPlistHash",
+      "name": "InfoPlistHash",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 116,
+      "identity": "LightweightCodeRequirements.InfoPlistHash.init(_: Foundation.Data)",
+      "name": "(unnamed init)",
+      "reason": "initializer is ambiguous or unsupported",
+      "receiver_reasons": [
+        "initializer is ambiguous or unsupported",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 117,
+      "identity": "LightweightCodeRequirements.InfoPlistHash.`in`:=LightweightCodeRequirements.InfoPlistHash.DataType...#false-\u003eLightweightCodeRequirements.InfoPlistHash.OutType",
+      "name": "`in`",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 118,
+      "identity": "LightweightCodeRequirements.InfoPlistHash.`in`:=[LightweightCodeRequirements.InfoPlistHash.DataType]#false-\u003eLightweightCodeRequirements.InfoPlistHash.OutType",
+      "name": "`in`",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 119,
+      "identity": "LightweightCodeRequirements.InfoPlistHash.encode:to=any Swift.Encoder#false",
+      "name": "encode",
+      "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+      "receiver_reasons": [
+        "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 120,
+      "identity": "LightweightCodeRequirements.InfoPlistHash.init(from: any Swift.Decoder)",
+      "name": "(unnamed init)",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+      "receiver_reasons": [
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 121,
+      "identity": "LightweightCodeRequirements..IsInitProcess",
+      "name": "IsInitProcess",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 122,
+      "identity": "LightweightCodeRequirements.IsInitProcess.init()",
+      "name": "(unnamed init)",
+      "reason": "initializer is ambiguous or unsupported",
+      "receiver_reasons": [
+        "initializer is ambiguous or unsupported",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 123,
+      "identity": "LightweightCodeRequirements.IsInitProcess.init(_: Swift.Bool)",
+      "name": "(unnamed init)",
+      "reason": "initializer is ambiguous or unsupported",
+      "receiver_reasons": [
+        "initializer is ambiguous or unsupported",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 124,
+      "identity": "LightweightCodeRequirements.IsInitProcess.encode:to=any Swift.Encoder#false",
+      "name": "encode",
+      "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+      "receiver_reasons": [
+        "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 125,
+      "identity": "LightweightCodeRequirements.IsInitProcess.init(from: any Swift.Decoder)",
+      "name": "(unnamed init)",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+      "receiver_reasons": [
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 126,
+      "identity": "LightweightCodeRequirements..IsMainBinary",
+      "name": "IsMainBinary",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 127,
+      "identity": "LightweightCodeRequirements.IsMainBinary.init()",
+      "name": "(unnamed init)",
+      "reason": "initializer is ambiguous or unsupported",
+      "receiver_reasons": [
+        "initializer is ambiguous or unsupported",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 128,
+      "identity": "LightweightCodeRequirements.IsMainBinary.init(_: Swift.Bool)",
+      "name": "(unnamed init)",
+      "reason": "initializer is ambiguous or unsupported",
+      "receiver_reasons": [
+        "initializer is ambiguous or unsupported",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 129,
+      "identity": "LightweightCodeRequirements.IsMainBinary.encode:to=any Swift.Encoder#false",
+      "name": "encode",
+      "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+      "receiver_reasons": [
+        "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 130,
+      "identity": "LightweightCodeRequirements.IsMainBinary.init(from: any Swift.Decoder)",
+      "name": "(unnamed init)",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+      "receiver_reasons": [
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 131,
+      "identity": "LightweightCodeRequirements..IsSIPProtected",
+      "name": "IsSIPProtected",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 132,
+      "identity": "LightweightCodeRequirements.IsSIPProtected.init()",
+      "name": "(unnamed init)",
+      "reason": "initializer is ambiguous or unsupported",
+      "receiver_reasons": [
+        "initializer is ambiguous or unsupported",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 133,
+      "identity": "LightweightCodeRequirements.IsSIPProtected.init(_: Swift.Bool)",
+      "name": "(unnamed init)",
+      "reason": "initializer is ambiguous or unsupported",
+      "receiver_reasons": [
+        "initializer is ambiguous or unsupported",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 134,
+      "identity": "LightweightCodeRequirements.IsSIPProtected.encode:to=any Swift.Encoder#false",
+      "name": "encode",
+      "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+      "receiver_reasons": [
+        "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 135,
+      "identity": "LightweightCodeRequirements.IsSIPProtected.init(from: any Swift.Decoder)",
+      "name": "(unnamed init)",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+      "receiver_reasons": [
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 136,
+      "identity": "LightweightCodeRequirements..PlatformType",
+      "name": "PlatformType",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 137,
+      "identity": "LightweightCodeRequirements.PlatformType.Value",
+      "name": "Value",
+      "reason": "receiver method is ambiguous or unsupported",
+      "receiver_reasons": [
+        "receiver method is ambiguous or unsupported",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 138,
+      "identity": "LightweightCodeRequirements.PlatformType.Value.rawValue.getter",
+      "name": "rawValue",
+      "reason": "unsupported property type",
+      "receiver_reasons": [
+        "unsupported property type"
+      ]
+    },
+    {
+      "index": 139,
+      "identity": "LightweightCodeRequirements.PlatformType.Value.macOS.getter",
+      "name": "macOS",
+      "reason": "result type Value is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type Value is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 140,
+      "identity": "LightweightCodeRequirements.PlatformType.Value.iOS.getter",
+      "name": "iOS",
+      "reason": "result type Value is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type Value is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 141,
+      "identity": "LightweightCodeRequirements.PlatformType.Value.tvOS.getter",
+      "name": "tvOS",
+      "reason": "result type Value is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type Value is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 142,
+      "identity": "LightweightCodeRequirements.PlatformType.Value.watchOS.getter",
+      "name": "watchOS",
+      "reason": "result type Value is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type Value is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 143,
+      "identity": "LightweightCodeRequirements.PlatformType.Value.macCatalyst.getter",
+      "name": "macCatalyst",
+      "reason": "result type Value is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type Value is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 144,
+      "identity": "LightweightCodeRequirements.PlatformType.Value.iOSSimulator.getter",
+      "name": "iOSSimulator",
+      "reason": "result type Value is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type Value is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 145,
+      "identity": "LightweightCodeRequirements.PlatformType.Value.tvOSSimulator.getter",
+      "name": "tvOSSimulator",
+      "reason": "result type Value is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type Value is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 146,
+      "identity": "LightweightCodeRequirements.PlatformType.Value.watchOSSimulator.getter",
+      "name": "watchOSSimulator",
+      "reason": "result type Value is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type Value is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 147,
+      "identity": "LightweightCodeRequirements.PlatformType.Value.driverKit.getter",
+      "name": "driverKit",
+      "reason": "result type Value is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type Value is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 148,
+      "identity": "LightweightCodeRequirements.PlatformType.Value.visionOS.getter",
+      "name": "visionOS",
+      "reason": "result type Value is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type Value is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 149,
+      "identity": "LightweightCodeRequirements.PlatformType.Value.visionOSSimulator.getter",
+      "name": "visionOSSimulator",
+      "reason": "result type Value is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type Value is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 150,
+      "identity": "LightweightCodeRequirements.PlatformType.init(_: LightweightCodeRequirements.PlatformType.Value)",
+      "name": "(unnamed init)",
+      "reason": "initializer is ambiguous or unsupported",
+      "receiver_reasons": [
+        "initializer is ambiguous or unsupported",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 151,
+      "identity": "LightweightCodeRequirements.PlatformType.`in`:=LightweightCodeRequirements.PlatformType.DataType...#false-\u003eLightweightCodeRequirements.PlatformType.OutType",
+      "name": "`in`",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 152,
+      "identity": "LightweightCodeRequirements.PlatformType.`in`:=[LightweightCodeRequirements.PlatformType.DataType]#false-\u003eLightweightCodeRequirements.PlatformType.OutType",
+      "name": "`in`",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 153,
+      "identity": "LightweightCodeRequirements.PlatformType.encode:to=any Swift.Encoder#false",
+      "name": "encode",
+      "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+      "receiver_reasons": [
+        "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 154,
+      "identity": "LightweightCodeRequirements.PlatformType.init(from: any Swift.Decoder)",
+      "name": "(unnamed init)",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+      "receiver_reasons": [
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 155,
+      "identity": "LightweightCodeRequirements..SigningIdentifier",
+      "name": "SigningIdentifier",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 156,
+      "identity": "LightweightCodeRequirements.SigningIdentifier.init(_: Swift.String)",
+      "name": "(unnamed init)",
+      "reason": "initializer is ambiguous or unsupported",
+      "receiver_reasons": [
+        "initializer is ambiguous or unsupported",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 157,
+      "identity": "LightweightCodeRequirements.SigningIdentifier.`in`:=LightweightCodeRequirements.SigningIdentifier.DataType...#false-\u003eLightweightCodeRequirements.SigningIdentifier.OutType",
+      "name": "`in`",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 158,
+      "identity": "LightweightCodeRequirements.SigningIdentifier.`in`:=[LightweightCodeRequirements.SigningIdentifier.DataType]#false-\u003eLightweightCodeRequirements.SigningIdentifier.OutType",
+      "name": "`in`",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 159,
+      "identity": "LightweightCodeRequirements.SigningIdentifier.encode:to=any Swift.Encoder#false",
+      "name": "encode",
+      "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+      "receiver_reasons": [
+        "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 160,
+      "identity": "LightweightCodeRequirements.SigningIdentifier.init(from: any Swift.Decoder)",
+      "name": "(unnamed init)",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+      "receiver_reasons": [
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 161,
+      "identity": "LightweightCodeRequirements..TeamIdentifier",
+      "name": "TeamIdentifier",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 162,
+      "identity": "LightweightCodeRequirements.TeamIdentifier.init(_: Swift.String)",
+      "name": "(unnamed init)",
+      "reason": "initializer is ambiguous or unsupported",
+      "receiver_reasons": [
+        "initializer is ambiguous or unsupported",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 163,
+      "identity": "LightweightCodeRequirements.TeamIdentifier.`in`:=LightweightCodeRequirements.TeamIdentifier.DataType...#false-\u003eLightweightCodeRequirements.TeamIdentifier.OutType",
+      "name": "`in`",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 164,
+      "identity": "LightweightCodeRequirements.TeamIdentifier.`in`:=[LightweightCodeRequirements.TeamIdentifier.DataType]#false-\u003eLightweightCodeRequirements.TeamIdentifier.OutType",
+      "name": "`in`",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 165,
+      "identity": "LightweightCodeRequirements.TeamIdentifier.encode:to=any Swift.Encoder#false",
+      "name": "encode",
+      "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+      "receiver_reasons": [
+        "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 166,
+      "identity": "LightweightCodeRequirements.TeamIdentifier.init(from: any Swift.Decoder)",
+      "name": "(unnamed init)",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+      "receiver_reasons": [
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 167,
+      "identity": "LightweightCodeRequirements..TeamIdentifierMatchesCurrentProcess",
+      "name": "TeamIdentifierMatchesCurrentProcess",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 168,
+      "identity": "LightweightCodeRequirements.TeamIdentifierMatchesCurrentProcess.init()",
+      "name": "(unnamed init)",
+      "reason": "initializer is ambiguous or unsupported",
+      "receiver_reasons": [
+        "initializer is ambiguous or unsupported",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 169,
+      "identity": "LightweightCodeRequirements.TeamIdentifierMatchesCurrentProcess.init(_: Swift.Bool)",
+      "name": "(unnamed init)",
+      "reason": "initializer is ambiguous or unsupported",
+      "receiver_reasons": [
+        "initializer is ambiguous or unsupported",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 170,
+      "identity": "LightweightCodeRequirements.TeamIdentifierMatchesCurrentProcess.encode:to=any Swift.Encoder#false",
+      "name": "encode",
+      "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+      "receiver_reasons": [
+        "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 171,
+      "identity": "LightweightCodeRequirements.TeamIdentifierMatchesCurrentProcess.init(from: any Swift.Decoder)",
+      "name": "(unnamed init)",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+      "receiver_reasons": [
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 172,
+      "identity": "LightweightCodeRequirements..ValidationCategory",
+      "name": "ValidationCategory",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 173,
+      "identity": "LightweightCodeRequirements.ValidationCategory.Value",
+      "name": "Value",
+      "reason": "receiver method is ambiguous or unsupported",
+      "receiver_reasons": [
+        "receiver method is ambiguous or unsupported",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 174,
+      "identity": "LightweightCodeRequirements.ValidationCategory.Value.rawValue.getter",
+      "name": "rawValue",
+      "reason": "unsupported property type",
+      "receiver_reasons": [
+        "unsupported property type"
+      ]
+    },
+    {
+      "index": 175,
+      "identity": "LightweightCodeRequirements.ValidationCategory.Value.platform.getter",
+      "name": "platform",
+      "reason": "result type Value is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type Value is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 176,
+      "identity": "LightweightCodeRequirements.ValidationCategory.Value.testflight.getter",
+      "name": "testflight",
+      "reason": "result type Value is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type Value is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 177,
+      "identity": "LightweightCodeRequirements.ValidationCategory.Value.development.getter",
+      "name": "development",
+      "reason": "result type Value is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type Value is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 178,
+      "identity": "LightweightCodeRequirements.ValidationCategory.Value.appStore.getter",
+      "name": "appStore",
+      "reason": "result type Value is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type Value is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 179,
+      "identity": "LightweightCodeRequirements.ValidationCategory.Value.enterprise.getter",
+      "name": "enterprise",
+      "reason": "result type Value is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type Value is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 180,
+      "identity": "LightweightCodeRequirements.ValidationCategory.Value.developerID.getter",
+      "name": "developerID",
+      "reason": "result type Value is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type Value is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 181,
+      "identity": "LightweightCodeRequirements.ValidationCategory.Value.none.getter",
+      "name": "none",
+      "reason": "result type Value is a resilient struct; its size is not part of its ABI",
+      "receiver_reasons": [
+        "result type Value is a resilient struct; its size is not part of its ABI"
+      ]
+    },
+    {
+      "index": 182,
+      "identity": "LightweightCodeRequirements.ValidationCategory.init(_: LightweightCodeRequirements.ValidationCategory.Value)",
+      "name": "(unnamed init)",
+      "reason": "initializer is ambiguous or unsupported",
+      "receiver_reasons": [
+        "initializer is ambiguous or unsupported",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 183,
+      "identity": "LightweightCodeRequirements.ValidationCategory.`in`:=LightweightCodeRequirements.ValidationCategory.DataType...#false-\u003eLightweightCodeRequirements.ValidationCategory.OutType",
+      "name": "`in`",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 184,
+      "identity": "LightweightCodeRequirements.ValidationCategory.`in`:=[LightweightCodeRequirements.ValidationCategory.DataType]#false-\u003eLightweightCodeRequirements.ValidationCategory.OutType",
+      "name": "`in`",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 185,
+      "identity": "LightweightCodeRequirements.ValidationCategory.encode:to=any Swift.Encoder#false",
+      "name": "encode",
+      "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+      "receiver_reasons": [
+        "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 186,
+      "identity": "LightweightCodeRequirements.ValidationCategory.init(from: any Swift.Decoder)",
+      "name": "(unnamed init)",
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+      "receiver_reasons": [
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 187,
+      "identity": "LightweightCodeRequirements..SecTaskValidateForRequirement:task=Security.SecTask#false:requirement=LightweightCodeRequirements.ProcessCodeRequirement#false-\u003eSwift.Bool",
+      "name": "SecTaskValidateForRequirement",
+      "reason": "parameter 0 has type \"Security.SecTask\": type \"Security.SecTask\" has no measured Go lowering",
+      "receiver_reasons": [
+        "parameter 0 has type \"Security.SecTask\": type \"Security.SecTask\" has no measured Go lowering"
+      ]
+    },
+    {
+      "index": 188,
+      "identity": "LightweightCodeRequirements..ConstraintError",
+      "name": "ConstraintError",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 189,
+      "identity": "LightweightCodeRequirements.ConstraintError.==:a=LightweightCodeRequirements.ConstraintError#false:b=LightweightCodeRequirements.ConstraintError#false-\u003eSwift.Bool",
+      "name": "==",
+      "reason": "receiver parent is not a resilient struct",
+      "receiver_reasons": [
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 190,
+      "identity": "LightweightCodeRequirements.ConstraintError.hash:into=Swift.Hasher#true",
+      "name": "hash",
+      "reason": "receiver parent is not a resilient struct",
+      "receiver_reasons": [
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 191,
+      "identity": "LightweightCodeRequirements.ConstraintError.hashValue.getter",
+      "name": "hashValue",
+      "reason": "property accessor is unresolved or unsupported",
+      "receiver_reasons": [
+        "property accessor is unresolved or unsupported",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 192,
+      "identity": "LightweightCodeRequirements..ValidationResult",
+      "name": "ValidationResult",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 193,
+      "identity": "LightweightCodeRequirements.ValidationResult.signatureIsValid.getter",
+      "name": "signatureIsValid",
+      "reason": "unsupported property type",
+      "receiver_reasons": [
+        "unsupported property type"
+      ]
+    },
+    {
+      "index": 194,
+      "identity": "LightweightCodeRequirements.ValidationResult.requirementMatched.getter",
+      "name": "requirementMatched",
+      "reason": "unsupported property type",
+      "receiver_reasons": [
+        "unsupported property type"
+      ]
+    },
+    {
+      "index": 195,
+      "identity": "LightweightCodeRequirements.ValidationResult.failureReason.getter",
+      "name": "failureReason",
+      "reason": "unsupported property type",
+      "receiver_reasons": [
+        "unsupported property type"
+      ]
+    },
+    {
+      "index": 196,
+      "identity": "LightweightCodeRequirements..SecStaticCodeCheckValidityWithOnDiskRequirement:code=Security.SecStaticCode#false:flags=Security.SecCSFlags#false:requirement=LightweightCodeRequirements.OnDiskCodeRequirement#false-\u003eLightweightCodeRequirements.ValidationResult",
+      "name": "SecStaticCodeCheckValidityWithOnDiskRequirement",
+      "reason": "parameter 0 has type \"Security.SecStaticCode\": type \"Security.SecStaticCode\" has no measured Go lowering",
+      "receiver_reasons": [
+        "parameter 0 has type \"Security.SecStaticCode\": type \"Security.SecStaticCode\" has no measured Go lowering"
+      ]
+    },
+    {
+      "index": 197,
+      "identity": "LightweightCodeRequirements..SecCodeCheckValidityWithOnDiskRequirement:code=Security.SecCode#false:flags=Security.SecCSFlags#false:requirement=LightweightCodeRequirements.OnDiskCodeRequirement#false-\u003eLightweightCodeRequirements.ValidationResult",
+      "name": "SecCodeCheckValidityWithOnDiskRequirement",
+      "reason": "parameter 0 has type \"Security.SecCode\": type \"Security.SecCode\" has no measured Go lowering",
+      "receiver_reasons": [
+        "parameter 0 has type \"Security.SecCode\": type \"Security.SecCode\" has no measured Go lowering"
+      ]
+    },
+    {
+      "index": 198,
+      "identity": "LightweightCodeRequirements..SecCodeCheckValidityWithProcessRequirement:code=Security.SecCode#false:flags=Security.SecCSFlags#false:requirement=LightweightCodeRequirements.ProcessCodeRequirement#false-\u003eLightweightCodeRequirements.ValidationResult",
+      "name": "SecCodeCheckValidityWithProcessRequirement",
+      "reason": "parameter 0 has type \"Security.SecCode\": type \"Security.SecCode\" has no measured Go lowering",
+      "receiver_reasons": [
+        "parameter 0 has type \"Security.SecCode\": type \"Security.SecCode\" has no measured Go lowering"
+      ]
+    }
+  ],
+  "conformance_sole_refusal": 0,
+  "resilient_result_sole_refusal": 0,
+  "class_method_sole_refusal": 0,
+  "class_property_sole_refusal": 0,
+  "class_subscript_sole_refusal": 0,
+  "class_method_receiver_sole_refusal": 0,
+  "class_property_receiver_sole_refusal": 0,
+  "class_subscript_receiver_sole_refusal": 0
+}

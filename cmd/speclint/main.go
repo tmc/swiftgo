@@ -428,7 +428,13 @@ func (l *linter) resolve(spec, path string) (string, int) {
 		cand = append(cand,
 			filepath.Join(l.root, path),
 			filepath.Join(filepath.Dir(spec), path),
-			filepath.Join(l.root, strings.TrimLeft(path, "./")))
+			filepath.Join(l.root, strings.TrimLeft(path, "./")),
+			filepath.Join(l.root, "swiftclosure", "testdata", filepath.Base(path)),
+			filepath.Join(l.root, "internal", "fixture", filepath.Base(path)),
+			filepath.Join(l.root, "internal", "swiftuiprobe", "testdata", strings.TrimPrefix(path, "testdata/")),
+			filepath.Join(l.root, "..", "swiftui", "examples", strings.TrimPrefix(path, "examples/")),
+			filepath.Join(l.root, "..", "swiftui", "examples", filepath.Base(path)),
+			filepath.Join(l.root, "..", "swiftui", path))
 	} else if hits := l.byBase[path]; len(hits) == 1 {
 		cand = append(cand, hits[0])
 	} else {
