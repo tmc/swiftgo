@@ -49,8 +49,8 @@ func TestK7NestedPrivateKeysAreCommitted(t *testing.T) {
 	if err := json.Unmarshal(data, &conformance); err != nil {
 		t.Fatal(err)
 	}
-	if got := [2]int{len(conformance.Accepted), len(conformance.Refused)}; got != [2]int{71, 451} {
-		t.Errorf("accepted/refused = %v, want [71 451]", got)
+	if got := [2]int{len(conformance.Accepted), len(conformance.Refused)}; got != [2]int{71, 446} {
+		t.Errorf("accepted/refused = %v, want [71 446]", got)
 	}
 	want := map[string]string{
 		"CryptoKit.P256.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool)": "$s9CryptoKit4P256O12KeyAgreementO07PrivateD0V20compactRepresentableAGSb_tcfC",

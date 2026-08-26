@@ -17,7 +17,11 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, want := [3]int{len(parsed.Decls), len(res.Accepted), len(res.Refused)}, [3]int{5495, 343, 5152}; got != want {
+	// Denominators corrected by the swiftinterface brace-tracker fix (path-b).
+	// Pre-fix this read [5495 343 5152]; the parser invented 306 unknown-scope
+	// decls from inlinable bodies and swallowed the real headers that opened
+	// them. Accepted is unchanged at 343 — no binding moved.
+	if got, want := [3]int{len(parsed.Decls), len(res.Accepted), len(res.Refused)}, [3]int{5609, 343, 5266}; got != want {
 		t.Fatalf("total/accepted/refused = %v, want %v", got, want)
 	}
 
@@ -39,59 +43,69 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		kinds[family][string(parsed.Decls[refusal.Index].Kind)]++
 		rawReasons[refusal.Reason]++
 	}
+	// Corrected denominators (path-b brace-tracker fix). Pre-fix this census
+	// counted 306 decls invented from inlinable bodies and missed the real
+	// headers that opened them; the accepted set did not move.
 	wantFamilies := map[string]int{
-		"top-level kind is not a function":      1449,
-		"receiver property type lowering":       567,
-		"extension target in foreign module":    468,
-		"generic runtime witness table":         394,
-		"emit-into-client linkage":              343,
-		"actor isolation":                       276,
-		"generic receiver parent":               248,
-		"receiver initializer selection":        195,
-		"static member metatype":                187,
-		"extension target is protocol":          122,
-		"extension target is generic":           8,
-		"extension target missing or ambiguous": 1,
-		"receiver method selection":             116,
-		"frozen receiver":                       94,
-		"receiver property accessor selection":  81,
-		"nested receiver value chain":           68,
-		"static receiver property":              64,
-		"macOS unavailable":                     63,
-		"receiver parent kind":                  60,
-		"inlinable symbol resolution":           54,
-		"inout parameter storage":               50,
-		"generic parameter metadata":            42,
-		"extension with conformance":            41,
-		"mutating self storage":                 24,
-		"protocol witness dispatch":             23,
-		"extension with where clause":           21,
-		"deinitializer":                         14,
-		"nested extension":                      11,
-		"unsupported scalar or vector type":     10,
-		"extension receiver wrapper":            9,
-		"subscript receiver":                    9,
-		"unmeasured standard type lowering":     8,
-		"async call convention":                 5,
-		"throwing non-function":                 5,
 		"Swift callback":                        3,
+		"actor isolation":                       295,
+		"async call convention":                 5,
+		"deinitializer":                         14,
+		"emit-into-client linkage":              344,
 		"extension initializer mangling":        3,
-		"non-final class metatype dispatch":     3,
-		"receiver inheritance":                  3,
-		"throwing receiver":                     3,
+		"extension receiver wrapper":            9,
+		"extension target in foreign module":    468,
+		"extension target is generic":           8,
+		"extension target is protocol":          122,
+		"extension target missing or ambiguous": 1,
+		"extension with conformance":            41,
+		"extension with where clause":           21,
+		"frozen receiver":                       139,
+		"generic parameter metadata":            42,
+		"generic receiver parent":               340,
 		"generic runtime layout constraint":     2,
 		"generic runtime substitution map":      1,
+		"generic runtime witness table":         394,
+		"inlinable symbol resolution":           54,
+		"inout parameter storage":               50,
+		"macOS unavailable":                     63,
+		"mutating self storage":                 24,
+		"nested extension":                      11,
+		"nested receiver value chain":           68,
+		"non-final class metatype dispatch":     3,
 		"parameter type lowering":               1,
+		"protocol witness dispatch":             23,
+		"receiver inheritance":                  3,
+		"receiver initializer selection":        197,
 		"receiver inout storage":                1,
+		"receiver method selection":             116,
+		"receiver parent kind":                  60,
+		"receiver property accessor selection":  81,
+		"receiver property type lowering":       567,
 		"result type lowering":                  1,
+		"static member metatype":                188,
+		"static receiver property":              64,
+		"subscript receiver":                    9,
+		"throwing non-function":                 5,
+		"throwing receiver":                     3,
+		"top-level kind is not a function":      1402,
+		"unmeasured standard type lowering":     8,
 		"unnamed declaration":                   1,
+		"unsupported scalar or vector type":     11,
 	}
 	if !reflect.DeepEqual(families, wantFamilies) {
 		t.Fatalf("first-blocker families = %#v, want %#v", families, wantFamilies)
 	}
+	// Pre-fix: init 600, var 164. The 294 invented inits and 12 invented
+	// vars the brace tracker produced are gone; nothing else moved.
 	wantNotFunctionKinds := map[string]int{
-		"class": 15, "deinit": 1, "enum": 28, "init": 600,
-		"struct": 636, "subscript": 5, "var": 164,
+		"class":     15,
+		"deinit":    1,
+		"enum":      28,
+		"init":      565,
+		"struct":    636,
+		"subscript": 5,
+		"var":       152,
 	}
 	if got := kinds["top-level kind is not a function"]; !reflect.DeepEqual(got, wantNotFunctionKinds) {
 		t.Fatalf("not-a-function declaration kinds = %#v, want %#v", got, wantNotFunctionKinds)

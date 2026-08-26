@@ -27,7 +27,11 @@ func TestStoredLetDecisionSiteCounterfactual(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, want := [3]int{len(parsed.Decls), len(current.Accepted), len(current.Refused)}, [3]int{5495, 343, 5152}; got != want {
+	// Denominators corrected by the swiftinterface brace-tracker fix (path-b).
+	// Pre-fix this read [5495 343 5152]; the parser invented 306 unknown-scope
+	// decls from inlinable bodies and swallowed the real headers that opened
+	// them. Accepted is unchanged at 343 — no binding moved.
+	if got, want := [3]int{len(parsed.Decls), len(current.Accepted), len(current.Refused)}, [3]int{5609, 343, 5266}; got != want {
 		t.Fatalf("baseline total/accepted/refused = %v, want %v", got, want)
 	}
 	if len(population) == 0 {

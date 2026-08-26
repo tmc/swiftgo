@@ -74,14 +74,18 @@ func TestK5InsecureValueChainsMoveExactlyTwelveDeclarations(t *testing.T) {
 		}
 		return res
 	}
+	// CryptoKit's total fell 522 -> 517 with the path-b brace-tracker fix:
+	// five decls (aesGCMOverhead, chachaPolyOverhead, hasher x2 and one
+	// unnamed init) were invented from inlinable bodies. Accepted is
+	// unchanged, so every movement this gate measures is unaffected.
 	baseChains := []string{"SHA256", "SHA384", "SHA512", "SHA3_256", "SHA3_384", "SHA3_512"}
 	base := generate(baseChains)
-	if got := [2]int{len(base.Accepted), len(base.Refused)}; got != [2]int{42, 480} {
-		t.Fatalf("baseline accepted/refused = %v, want [42 480]", got)
+	if got := [2]int{len(base.Accepted), len(base.Refused)}; got != [2]int{42, 475} {
+		t.Fatalf("baseline accepted/refused = %v, want [42 475]", got)
 	}
 	alt := generate(append(append([]string(nil), baseChains...), "Insecure.SHA1", "Insecure.MD5"))
-	if got := [2]int{len(alt.Accepted), len(alt.Refused)}; got != [2]int{54, 468} {
-		t.Fatalf("nested chains accepted/refused = %v, want [54 468]", got)
+	if got := [2]int{len(alt.Accepted), len(alt.Refused)}; got != [2]int{54, 463} {
+		t.Fatalf("nested chains accepted/refused = %v, want [54 463]", got)
 	}
 	k5RequireAcceptedDelta(t, base.Accepted, alt.Accepted, k5InsecureGains)
 }

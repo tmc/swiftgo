@@ -23,7 +23,11 @@ func TestB3FrameworkSoleCounterfactual(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, want := [3]int{len(parsed.Decls), len(base.Accepted), len(base.Refused)}, [3]int{5495, 343, 5152}; got != want {
+	// Denominators corrected by the swiftinterface brace-tracker fix (path-b).
+	// Pre-fix this read [5495 343 5152]; the parser invented 306 unknown-scope
+	// decls from inlinable bodies and swallowed the real headers that opened
+	// them. Accepted is unchanged at 343 — no binding moved.
+	if got, want := [3]int{len(parsed.Decls), len(base.Accepted), len(base.Refused)}, [3]int{5609, 343, 5266}; got != want {
 		t.Fatalf("baseline total/accepted/refused = %v, want %v", got, want)
 	}
 
@@ -31,14 +35,18 @@ func TestB3FrameworkSoleCounterfactual(t *testing.T) {
 		Population int
 		Accepted   int
 	}
+	// Pre-fix (before the path-b brace-tracker correction) this read
+	// array 114, optional 514, string 147, variadic 10. The parser was
+	// swallowing the headers of inlinable/emit-into-client declarations,
+	// so their parameters never entered any family. Accepted is unchanged.
 	wantFamilies := map[string]familyCount{
-		"array":      {114, 0},
+		"array":      {138, 0},
 		"dictionary": {1, 0},
 		"enum":       {92, 0},
-		"optional":   {514, 0},
+		"optional":   {562, 0},
 		"set":        {6, 0},
-		"string":     {147, 2},
-		"variadic":   {10, 0},
+		"string":     {188, 2},
+		"variadic":   {11, 0},
 	}
 	if got := b3FrameworkFamilies(parsed.Decls, base); !reflect.DeepEqual(got, wantFamilies) {
 		t.Fatalf("B3 family population/accepted = %#v, want %#v", got, wantFamilies)

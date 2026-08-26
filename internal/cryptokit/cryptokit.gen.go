@@ -4338,7 +4338,6 @@ func (v *SymmetricKeySize) Close() error {
 //	(unnamed init): not a function; only functions are bound
 //	(unnamed init): not a function; only functions are bound
 //	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
 //	(unnamed init): protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
 //	(unnamed init): protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
 //	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
@@ -4487,7 +4486,6 @@ func (v *SymmetricKeySize) Close() error {
 //	SymmetricKeySize: not a function; only functions are bound
 //	XWingMLKEM768X25519: not a function; only functions are bound
 //	aead: unsupported property type
-//	aesGCMOverhead: not a function; only functions are bound
 //	allCases: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
 //	allCases: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
 //	allCases: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
@@ -4497,7 +4495,6 @@ func (v *SymmetricKeySize) Close() error {
 //	byteCount: property accessor is unresolved or unsupported
 //	byteCount: property accessor is unresolved or unsupported
 //	byteCount: static receiver property is unsupported
-//	chachaPolyOverhead: not a function; only functions are bound
 //	ciphertext: not a function; only functions are bound
 //	ciphertext: unsupported property type
 //	combined: not a function; only functions are bound
@@ -4611,8 +4608,6 @@ func (v *SymmetricKeySize) Close() error {
 //	hashValue: property accessor is unresolved or unsupported
 //	hashValue: property accessor is unresolved or unsupported
 //	hashValue: property accessor is unresolved or unsupported
-//	hasher: not a function; only functions are bound
-//	hasher: not a function; only functions are bound
 //	hkdfDerivedSymmetricKey: generic-runtime: conformance requirement H : CryptoKit.HashFunction; no witness table is acquired
 //	hpkeRepresentation: protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
 //	hpkeRepresentation: unsupported-shape: member of extension CryptoKit.Curve25519.KeyAgreement.PublicKey; extension has conformance

@@ -77,14 +77,18 @@ func TestK7NestedValueChainCandidatesMoveExactlyTwelveDeclarations(t *testing.T)
 		return res
 	}
 
+	// CryptoKit's total fell 522 -> 517 with the path-b brace-tracker fix:
+	// five decls (aesGCMOverhead, chachaPolyOverhead, hasher x2 and one
+	// unnamed init) were invented from inlinable bodies. Accepted is
+	// unchanged, so every movement this gate measures is unaffected.
 	baseChains := []string{"SHA256", "SHA384", "SHA512", "SHA3_256", "SHA3_384", "SHA3_512", "Insecure.SHA1", "Insecure.MD5", "HPKE.Ciphersuite"}
 	base := generate(baseChains)
-	if got := [2]int{len(base.Accepted), len(base.Refused)}; got != [2]int{59, 463} {
-		t.Fatalf("baseline accepted/refused = %v, want [59 463]", got)
+	if got := [2]int{len(base.Accepted), len(base.Refused)}; got != [2]int{59, 458} {
+		t.Fatalf("baseline accepted/refused = %v, want [59 458]", got)
 	}
 	withoutMovementControl := generate(baseChains[:len(baseChains)-1])
-	if got := [2]int{len(withoutMovementControl.Accepted), len(withoutMovementControl.Refused)}; got != [2]int{54, 468} {
-		t.Fatalf("movement-control accepted/refused = %v, want [54 468]", got)
+	if got := [2]int{len(withoutMovementControl.Accepted), len(withoutMovementControl.Refused)}; got != [2]int{54, 463} {
+		t.Fatalf("movement-control accepted/refused = %v, want [54 463]", got)
 	}
 	fabricated := generate(append(append([]string(nil), baseChains...), "Fabricated.Nested.Value"))
 	k5RequireAcceptedDelta(t, base.Accepted, fabricated.Accepted, map[string][]string{})
@@ -131,8 +135,8 @@ func TestK7NestedValueChainCandidatesMoveExactlyTwelveDeclarations(t *testing.T)
 
 	combinedChains := append(append([]string(nil), baseChains...), winners...)
 	combined := generate(combinedChains)
-	if got := [2]int{len(combined.Accepted), len(combined.Refused)}; got != [2]int{71, 451} {
-		t.Fatalf("combined accepted/refused = %v, want [71 451]", got)
+	if got := [2]int{len(combined.Accepted), len(combined.Refused)}; got != [2]int{71, 446} {
+		t.Fatalf("combined accepted/refused = %v, want [71 446]", got)
 	}
 	combinedGains := make(map[string][]string)
 	for _, gains := range k7NestedValueChainGains {

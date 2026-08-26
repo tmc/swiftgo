@@ -43,46 +43,45 @@ func TestInitializerCensus(t *testing.T) {
 			module: "CryptoKit", framework: "CryptoKit", version: "A",
 			library:  "/System/Library/Frameworks/CryptoKit.framework/CryptoKit",
 			positive: "$s9CryptoKit12SymmetricKeyV8bitCountSivg", chains: cryptokitChains,
-			total: 522, accepted: 59, refused: 463, population: 7,
+			// Pre-fix: total 522, refused 463, population 7 with one
+			// "scope unread: unsupported-shape" blocker — that decl was
+			// invented from an inlinable init body.
+			total: 517, accepted: 59, refused: 458, population: 6,
 			blockers: map[string]int{
-				"nested extension":                2,
-				"extension has conformance":       4,
-				"scope unread: unsupported-shape": 1,
+				"extension has conformance": 4,
+				"nested extension":          2,
 			},
 		},
 		{
 			module: "Foundation", framework: "Foundation", version: "C",
 			library:  "/System/Library/Frameworks/Foundation.framework/Foundation",
 			positive: "$s10Foundation3URLV15fileURLWithPathACSSh_tcfC",
-			total:    6784, accepted: 235, refused: 6549, population: 448,
+			// Pre-fix: total 6784, refused 6549, population 448, with 90
+			// "scope unread: *" blockers, all invented.
+			total: 6568, accepted: 235, refused: 6333, population: 414,
 			blockers: map[string]int{
-				"nested extension":                         155,
-				"extension has conformance":                107,
-				"extension target is foreign module":       52,
-				"scope unread: emit-into-client":           49,
-				"extension target is missing or ambiguous": 35,
+				"extension has conformance":  110,
+				"extension has where clause": 4,
 				"extension target is a protocol; witness and conforming-self dispatch are unmeasured": 1,
-				"scope unread: unsupported-shape": 27,
-				"scope unread: inlinable":         14,
-				"extension has where clause":      4,
-				"extension target is not public":  4,
+				"extension target is foreign module":                                                  85,
+				"extension target is missing or ambiguous":                                            52,
+				"extension target is not public":                                                      4,
+				"nested extension":                                                                    158,
 			},
 		},
 		{
 			module: "SwiftUI", framework: "SwiftUI", version: "A",
 			library:  "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
 			positive: "$s7SwiftUI19HorizontalAlignmentV6centerACvgZ",
-			total:    5495, accepted: 343, refused: 5152, population: 600,
+			// Pre-fix: total 5495, refused 5152, population 600, with 294
+			// "scope unread: *" blockers — exactly the 294 orphan inits.
+			total: 5609, accepted: 343, refused: 5266, population: 565,
 			blockers: map[string]int{
-				"scope unread: emit-into-client":     243,
-				"extension has conformance":          114,
-				"extension has where clause":         102,
-				"extension target is generic":        68,
-				"scope unread: unsupported-shape":    38,
-				"extension target is foreign module": 20,
-				"scope unread: actor-isolated":       8,
-				"scope unread: inlinable":            5,
-				"nested extension":                   2,
+				"extension has conformance":          173,
+				"extension has where clause":         262,
+				"extension target is foreign module": 25,
+				"extension target is generic":        102,
+				"nested extension":                   3,
 			},
 		},
 	}

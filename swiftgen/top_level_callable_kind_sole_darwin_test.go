@@ -21,7 +21,11 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, want := [3]int{len(parsed.Decls), len(base.Accepted), len(base.Refused)}, [3]int{5495, 343, 5152}; got != want {
+	// Denominators corrected by the swiftinterface brace-tracker fix (path-b).
+	// Pre-fix this read [5495 343 5152]; the parser invented 306 unknown-scope
+	// decls from inlinable bodies and swallowed the real headers that opened
+	// them. Accepted is unchanged at 343 — no binding moved.
+	if got, want := [3]int{len(parsed.Decls), len(base.Accepted), len(base.Refused)}, [3]int{5609, 343, 5266}; got != want {
 		t.Fatalf("baseline total/accepted/refused = %v, want %v", got, want)
 	}
 
@@ -40,8 +44,11 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 	if len(target) == 0 {
 		t.Fatal("callable-kind gate has an empty population")
 	}
+	// Pre-fix (before the path-b brace-tracker correction) this read
+	// init 600, var 164: 294 of those inits and 12 of those vars were
+	// invented from inlinable bodies the parser read as declarations.
 	wantKinds := map[swiftinterface.DeclKind]int{
-		swiftinterface.KindInit: 600, swiftinterface.KindVar: 164, swiftinterface.KindSubscript: 5,
+		swiftinterface.KindInit: 565, swiftinterface.KindVar: 152, swiftinterface.KindSubscript: 5,
 	}
 	if !reflect.DeepEqual(kinds, wantKinds) {
 		t.Fatalf("callable-kind population = %#v, want %#v", kinds, wantKinds)
@@ -81,22 +88,25 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 	if accounted != len(target) {
 		t.Fatalf("counterfactual accounted for %d of %d target declarations", accounted, len(target))
 	}
+	// Corrected denominators (path-b brace-tracker fix). Pre-fix this map
+	// carried "enclosing scope unread": 49 — every one of those was a decl
+	// invented from an inlinable body — and understated the real families
+	// whose headers the parser had swallowed.
 	wantBlockers := map[string]int{
 		"accessor coroutine":                    3,
-		"actor isolation":                       36,
-		"async call convention":                 2,
-		"emit-into-client linkage":              245,
-		"enclosing scope unread":                49,
-		"extension target in foreign module":    91,
-		"extension target is generic":           46,
+		"actor isolation":                       49,
+		"async call convention":                 3,
+		"emit-into-client linkage":              147,
+		"extension target in foreign module":    92,
+		"extension target is generic":           53,
 		"extension target is protocol":          1,
 		"extension target missing or ambiguous": 1,
-		"extension with conformance":            57,
-		"extension with where clause":           53,
-		"generic parameter metadata":            143,
+		"extension with conformance":            66,
+		"extension with where clause":           64,
+		"generic parameter metadata":            204,
 		"generic runtime substitution map":      19,
 		"generic runtime witness table":         4,
-		"inlinable symbol resolution":           8,
+		"inlinable symbol resolution":           5,
 		"nested extension":                      10,
 		"unmeasured standard type lowering":     1,
 	}

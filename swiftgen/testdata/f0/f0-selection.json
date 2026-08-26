@@ -87,7 +87,7 @@
         },
         {
           "identity": "CryptoKit..SymmetricKey",
-          "index": 154
+          "index": 153
         },
         {
           "identity": "CryptoKit.ext:SymmetricKey.==:lhs=CryptoKit.SymmetricKey#false:rhs=CryptoKit.SymmetricKey#false-\u003eSwift.Bool",
@@ -95,23 +95,23 @@
         },
         {
           "identity": "CryptoKit.ext:HashFunction.hash:data=D#false-\u003eSelf.Digest",
-          "index": 172
+          "index": 170
         },
         {
           "identity": "CryptoKit.ext:HashFunction.update:data=D#false",
-          "index": 174
+          "index": 171
         },
         {
           "identity": "CryptoKit.ext:MessageAuthenticationCode.==:lhs=Self#false:rhs=Self#false-\u003eSwift.Bool",
-          "index": 215
+          "index": 210
         },
         {
           "identity": "CryptoKit..SHA256Digest",
-          "index": 364
+          "index": 359
         },
         {
           "identity": "CryptoKit.SHA256Digest.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
-          "index": 366
+          "index": 361
         }
       ],
       "closure_denominator": 18,
@@ -119,7 +119,7 @@
       "interface_relative": "System/Library/Frameworks/CryptoKit.framework/Versions/A/Modules/CryptoKit.swiftmodule/arm64e-apple-macos.swiftinterface",
       "interface_sha256": "438e51dae27430fc2d243c9bf644f4106007e99a7958965c828af23926e82c90",
       "module": "CryptoKit",
-      "module_total": 570,
+      "module_total": 565,
       "name": "hmac-sha256",
       "oracle": {
         "expected_identity": "8cff724878cd9d023165dfd7add7dbe73e79572c3a8af6683a506c92c6a75eed",
@@ -149,7 +149,7 @@
         },
         {
           "identity": "CoreML.ext:MLModel.prediction:fromFeatures=any CoreML.MLFeatureProvider#false:options=CoreML.MLPredictionOptions#false-\u003eany CoreML.MLFeatureProvider",
-          "index": 428
+          "index": 427
         }
       ],
       "closure_denominator": 15,
@@ -191,7 +191,7 @@
         "sha256": "1eac08b03c7127b680291020572680db45794b4b621ddfeae47919cf2e363a6d"
       },
       "module": "CoreML",
-      "module_total": 433,
+      "module_total": 432,
       "name": "linear-predict",
       "objc_selectors": [
         {
@@ -297,8 +297,8 @@
   ],
   "schema_version": 1,
   "sdk": {
+    "build": "26A5406c",
     "path": "/Applications/Xcode-beta.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
-    "version": "27.0",
-    "build": "26A5406c"
+    "version": "27.0"
   }
 }

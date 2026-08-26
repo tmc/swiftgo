@@ -404,14 +404,19 @@ func TestK1GeneratedFilesMatchTheirManifest(t *testing.T) {
 // than something a run prints: a widening that moved them silently would be a
 // widening nobody could point at afterwards.
 const (
-	k1Declarations    = 522
+	// 522 before the path-b swiftinterface brace-tracker fix. Five decls
+	// (aesGCMOverhead, chachaPolyOverhead, hasher x2 and one unnamed init)
+	// were invented from @inlinable initializer bodies the parser read as
+	// declarations; all five were in the "not a function" bucket, which is
+	// why that bucket falls 72 -> 67 and nothing else moves.
+	k1Declarations    = 517
 	k1Accepted        = 71
 	k1InterfaceSHA256 = "aa317d8eec67bcc2963b89c28e2af4fc8682904be8c86e91c143075bd5ecb447"
 )
 
 // k1TopRefusals is the frozen head of the refusal-reason histogram: every
-// reason that accounts for five or more of the 451 refusals, with its exact
-// count. Together they are 409 of the 451.
+// reason that accounts for five or more of the 446 refusals, with its exact
+// count. Together they are 409 of the 446.
 //
 // It is here so the project's numbers say not only how much of CryptoKit is
 // refused but WHY, in the generator's own words. A change to any one of these
@@ -485,7 +490,7 @@ const (
 // checked by the committed K7 external oracle because independently generated
 // private keys cannot produce equal PEM bytes in the generic differential.
 var k1TopRefusals = map[string]int{
-	"not a function; only functions are bound":                                                           72,
+	"not a function; only functions are bound":                                                           67,
 	"generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired": 24,
 	"unsupported-shape: member of extension CryptoKit.HPKE; nested extension":                            11,
 	"generic receiver parent":                                                    15,
