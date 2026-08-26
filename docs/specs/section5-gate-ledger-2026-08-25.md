@@ -2530,3 +2530,89 @@ earlier from F2: a pinned count describes one tree, an invariant describes the p
 `git commit <paths>` rather than a bare commit, because two lanes hold uncommitted work
 in this shared tree — the hazard recorded at `25ea116`, where a staged move was absorbed
 by another lane's commit. The rule is now being followed, not merely written down.
+
+---
+
+## ADDENDUM — 2026-08-26, session 8A8CFC97: a causal claim refuted by a negative control
+
+Appended, not edited. The regeneration at `34860c5` is real and is credited below. One
+causal claim attached to it is false, and is corrected here rather than left in the
+record, because the false version inverts the finding it describes.
+
+### The claim
+
+The path-a lane reported:
+
+> "K5/K6/K7 ALL FLIP FROM FAIL TO PASS — the stale conformance data was causing their
+> Refused-count mismatches."
+
+### Refuted twice over
+
+**1. Temporal.** `ace8fab` — "swiftgen: stop K5/K6/K7 aborting before their own
+assertion" — is timestamped 02:56:00 and is an ancestor of `34860c5` at 02:59:03. The
+three gates were **already green before the regeneration ran**. Greenness was observed
+after a change and attributed to it.
+
+**2. Counterfactual, and this is decisive.** After the regeneration, the K5 log reads:
+
+```
+k5_insecure_darwin_test.go:83: baseline refused = 575 (recorded, not asserted)
+k5_insecure_darwin_test.go:85: nested chains refused = 563 (recorded, not asserted)
+```
+
+The removed pins wanted **475 and 463**. The regeneration did **not** move refused to the
+pinned values. Had `ace8fab` not landed, K5 would still fail with `[42 575] want [42 475]`.
+
+The negative control was one line of test output, already printed by the very change
+whose effect was being misattributed.
+
+### Why the correction is not pedantry
+
+The false version inverts the lesson. If the record says stale conformance data caused
+the refused mismatches, the next reader concludes **the refused pins were fine and merely
+needed fresh data**. The actual finding is the opposite: those pins were wrong to exist.
+They were `t.Fatalf`, they aborted all three gates before `k5RequireAcceptedDelta`, and
+the gates' subject had gone unverified since the cascade landed. The assertions were
+**removed**, not refreshed.
+
+A wrong causal story here would send the remaining eleven cascade reds down the
+re-derivation path that this ledger has spent the day arguing against.
+
+### What the regeneration genuinely did, and it is a real result
+
+`34860c5` regenerated `internal/cryptokit` from the documented command read out of the
+test's own output:
+
+```
+internal/cryptokit/conformance.json   1912 lines changed
+internal/cryptokit/cryptokit.gen.go    100 lines added
+internal/cryptokit/swiftgen.json         8 lines changed
+```
+
+`TestCommittedOutputIsCurrent` now **PASSES** — verified independently here, `ok 1.629s`.
+That closes the **last of the two INDEPENDENT reds**, by a documented generator rather
+than by hand, and it confirms that `initDeclAt` changed generated output and not merely
+counted denominators.
+
+Two further things the lane got right and should be recorded as such: F1 still failing
+with the *same* `666/565` and `457/432` is the correct outcome, since those are
+`f0-selection.json` denominators rather than cryptokit output; and running an explicit
+"did any gate move to a WORSE state" check after regenerating was the right guard,
+unprompted.
+
+### The general rule
+
+**Greenness following a change is not evidence the change caused it.** A near-universal
+cause makes every instance appear to agree. Before claiming causation, find the negative
+control — here it cost one line of already-printed output to check.
+
+### Red set
+
+```
+17  at the start of this session
+13  now:  ~12 cascade + 1 launcher
+```
+
+Cleared: `TestGeneratedOpenChecksTheHostBeforeLoading` (`25ea116`), K5, K6, K7
+(`ace8fab`), `TestCommittedOutputIsCurrent` (`34860c5`). **Both INDEPENDENT reds are
+closed.** Everything remaining is the cascade or the launcher that aggregates it.
