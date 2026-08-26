@@ -63,8 +63,23 @@ func run(args []string) error {
 	specs := fs.String("specs", "docs/specs", "directory of specification records")
 	strict := fs.Bool("strict", false, "also check quoted fragments near the cited line")
 	window := fs.Int("quote", 12, "lines above and below a citation searched for its fragment")
+	errata := fs.String("errata", "", "comma-separated errata records whose quoted citations are exempt")
 	if err := fs.Parse(args); err != nil {
 		return err
+	}
+	exempt := map[string]bool{}
+	for _, ef := range strings.Split(*errata, ",") {
+		ef = strings.TrimSpace(ef)
+		if ef == "" {
+			continue
+		}
+		data, err := os.ReadFile(filepath.Join(*root, ef))
+		if err != nil {
+			return fmt.Errorf("errata %s: %w", ef, err)
+		}
+		for _, m := range citeRE.FindAllString(string(data), -1) {
+			exempt[strings.Trim(m, "`")] = true
+		}
 	}
 
 	files := fs.Args()
@@ -79,7 +94,7 @@ func run(args []string) error {
 		return fmt.Errorf("no specification records found")
 	}
 
-	l := &linter{root: *root, strict: *strict, window: *window, lines: make(map[string]int)}
+	l := &linter{exempt: exempt, root: *root, strict: *strict, window: *window, lines: make(map[string]int)}
 	if err := l.index(); err != nil {
 		return err
 	}
@@ -112,6 +127,7 @@ type problem struct {
 }
 
 type linter struct {
+	exempt   map[string]bool
 	root     string
 	strict   bool
 	window   int
@@ -237,6 +253,9 @@ func (l *linter) checkCitation(spec string, specLine int, text, path, spans stri
 		}
 		lo, hi := parseSpan(span)
 		if hi > n {
+			if l.exempt[cite] || l.exempt[baseCite(cite)] {
+				continue
+			}
 			l.problems = append(l.problems, problem{spec, specLine, ord, "line-range", cite,
 				fmt.Sprintf("%s has %d lines", src, n)})
 			continue
@@ -499,4 +518,12 @@ func (l *linter) report(w io.Writer) {
 		fmt.Fprintf(w, "# quote agreement: %d spans where the declaration verdict and the "+
 			"superseded proximity verdict DIFFER\n", l.disagree)
 	}
+}
+
+// baseCite strips a trailing :line or :lo-hi span from a citation.
+func baseCite(cite string) string {
+	if i := strings.LastIndex(cite, ":"); i > 0 {
+		return cite[:i]
+	}
+	return cite
 }
