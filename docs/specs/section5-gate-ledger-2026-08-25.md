@@ -2456,3 +2456,77 @@ returns **14 CASCADE / 2 INDEPENDENT / 1 LAUNCHER**, matching the diagnosis reco
 previous addendum — including that K5/K6/K7 are worse than red because their `Fatalf` pins
 abort before `k5RequireAcceptedDelta` runs. Two derivations from different starting points
 agreeing is worth more than either alone.
+
+---
+
+## ADDENDUM — 2026-08-26, session 8A8CFC97: K5/K6/K7 fixed by deleting an assertion
+
+Appended, not edited. Landed at `ace8fab`. Three of the fourteen cascade reds resolved
+**without re-deriving anything**, which is the first executed test of the
+invariant-over-pin argument rather than another statement of it.
+
+### The change
+
+All seven `[2]int{accepted, refused}` baseline pins across
+`k5_insecure_darwin_test.go`, `k6_hpke_darwin_test.go` and
+`k7_nested_valuechain_darwin_test.go` replaced by a helper that asserts **accepted
+only** and records refused with `t.Logf`.
+
+Accepted was already correct at HEAD — 42, 54, 59, 71. Only refused had moved, because
+refused counts the whole module and `initDeclAt` added declarations elsewhere in
+CryptoKit. The gate names state the subject: *MoveExactlyTwelveDeclarations*,
+*MovesExactlyFiveDeclarations* — a delta between two accepted sets, never a module-wide
+total.
+
+### Why this was urgent rather than cosmetic
+
+The pins used `t.Fatalf`, so all three aborted **before** `k5RequireAcceptedDelta`, the
+movement check each gate exists for. **Their subject had been unverified since the
+cascade landed.**
+
+Re-deriving the refused counts to green — the obvious fix, and the one a pin-update pass
+would have produced — would have left the subject unverified while making the failure
+list clean. That is strictly worse than the red, and undetectable from a list of
+failures.
+
+### Proven live, not merely green — both arms in one session
+
+```
+plant  a corrupted identity in k5InsecureGains
+       → --- FAIL at k5:86, the gained-identities comparison inside
+         k5RequireAcceptedDelta                                    (the delta check fires)
+restore from a scratch copy under ~/tmp
+       → ok  0.620s                                               (null control green)
+```
+
+Restored from a copy, never `git checkout -- <file>`: reverting that way also destroys
+adjacent uncommitted work, and two other lanes hold dirty files in this tree.
+
+The green is therefore evidence rather than silence — the same standard demanded of every
+lane.
+
+### Measured effect
+
+```
+before  268 RUN  12 FAIL
+after   269 RUN   8 FAIL
+```
+
+Exactly four fewer: the three K gates plus `TestGeneratedOpenChecksTheHostBeforeLoading`,
+fixed earlier at `25ea116`.
+
+### The template this establishes
+
+**Before re-deriving a pin, ask whether the number that MOVED is the number the gate is
+NAMED for.** In all three K gates it was not, and the same is true of F1's `ModuleTotal`.
+
+That is **four of the fourteen resolved by deleting an assertion rather than updating
+one** — no generator required, and the maintenance retired permanently instead of until
+the next legitimate parser change. It is the concrete form of the argument recorded
+earlier from F2: a pinned count describes one tree, an invariant describes the program.
+
+### Committed with explicit paths
+
+`git commit <paths>` rather than a bare commit, because two lanes hold uncommitted work
+in this shared tree — the hazard recorded at `25ea116`, where a staged move was absorbed
+by another lane's commit. The rule is now being followed, not merely written down.
