@@ -1,0 +1,208 @@
+# F1 closure admission — 2026-08-25
+
+Status: F1 PARTIAL. This record does two things and claims nothing more.
+
+1. It corrects the section-5 gate ledger's F0 row. F0 is not "never started":
+   it is landed, on disk, and its gate and mutation teeth run green on this
+   host. See section 1.
+2. It takes the F1 measurement nobody had taken — what the planner actually
+   does with the declarations F0 froze — and publishes it per declaration with
+   the planner's own refusal reason. See sections 2 and 3.
+
+It does NOT claim a running F1 consumer for either scenario. Section 4 states
+precisely what remains.
+
+## 1. F0 is landed; the ledger row is wrong
+
+`docs/specs/section5-gate-ledger-2026-08-25.md:311` reads
+`| F0 | NO EVIDENCE | Apple-scenario selection never started |` and `:312`
+reads `| F1 | NO EVIDENCE | depends on F0 |`. [PROVED: `grep -n` of that file,
+re-derived at this writing]
+
+The F0 selection exists and runs. On this host, in worktree
+`/Users/tmc/tmp/swiftgo-finish-f0f1` at branch `finish/f0f1`:
+
+```
+$ GOWORK=off go test -count=1 -timeout 90m -run 'F0' -v ./swiftgen/
+--- PASS: TestF0SelectionGate (0.03s)
+--- PASS: TestF0SelectionMutationTeeth (0.16s)
+    change_input_declaration_(CryptoKit_swiftinterface)
+    change_input_declaration_(CoreML_ObjC_header)
+    SDK_interface_hash_(CryptoKit)
+    SDK_interface_hash_(CoreML)
+    model_hash_(CoreML_asset)
+    oracle_output_hash_vector_(CryptoKit)
+    expected_identity_(CryptoKit)
+    expected_identity_(CoreML)
+--- PASS: TestF0SDKPinMutationTeeth (0.05s)
+ok  	github.com/tmc/swiftgo/swiftgen	0.510s
+```
+
+[PROVED: command output above, observed]
+
+Those eight subtests are exactly the four mutation classes F0's tooth names —
+input declaration, SDK interface hash, model hash, expected identity — each
+required to make selection readback fail before generation. The frozen
+selection is `swiftgen/testdata/f0/f0-selection.json`; the gate is
+`swiftgen/f0_selection_gate_test.go`; the record is
+`docs/specs/f0-apple-selection-2026-08-14.md`.
+
+The ledger row is superseded. The correction banner naming lines 311-312 is
+appended to the ledger itself.
+
+## 2. What F1 measures and why it did not exist
+
+F0 froze two declaration closures by identity and index and deliberately made
+no generatability claim: at freeze time both SDK interfaces were refused
+wholesale for their `arm64e-apple-macos27.0` target, so every closure
+declaration was refused for a reason that had nothing to do with the
+declaration (`f0-apple-selection-2026-08-14.md` section 2).
+
+The roadmap's F1 requirement is that the accepted count FOR THE SELECTED
+SCENARIO stop being zero. That is a number, and nobody had produced it.
+
+`swiftgen/f1_closure_admission_darwin_test.go` produces it. For each frozen
+closure it runs the planner over the live pinned SDK interface and joins the
+planner's Accepted/Refused sets to the closure **by identity, not by index**.
+Index is a position in a parse; identity is the declaration. A join on index
+reports a status for whatever moved into the slot.
+
+Two planner configurations are published, because publishing one would
+mislead in one direction or the other:
+
+- `census` — declarations only, counting `Requirements`, real symbol probe:
+  exactly what `cmd/swiftgo census` runs (`cmd/swiftgo/census.go:145-150`,
+  re-derived with `grep -n "Generator{" cmd/swiftgo/census.go`).
+- `binding` — the same, plus the interface's protocols and typealiases, plus
+  the value chain of every nominal struct **the frozen closure itself names**.
+  That list is derived from the closure by rule
+  (`f1ClosureValueChains`), not chosen by hand: a hand-picked value-chain list
+  is the self-defined-population failure this project keeps killing.
+
+## 3. The measurement
+
+Frozen record: `swiftgen/testdata/f1/f1-closure-admission.json`, read back from
+disk by the gate and compared row by row. SDK build `26A5406c`.
+
+| scenario | module | config | closure accepted / indexed denominator | module accepted / total |
+| --- | --- | --- | --- | --- |
+| CK-F0-1 | CryptoKit | census | 0 / 18 | 24 / 570 |
+| CK-F0-1 | CryptoKit | binding | **3 / 18** | 27 / 570 |
+| ML-F0-1 | CoreML | census | 0 / 2 | 2 / 433 |
+| ML-F0-1 | CoreML | binding | 0 / 2 | 2 / 433 |
+
+[PROVED: `GOWORK=off go test -count=1 -timeout 90m -run TestF1Closure -v
+./swiftgen/`, output observed]
+
+**Denominator honesty.** The indexed denominator is the number of *indexed
+swiftinterface declarations* in the closure: 18 for CK-F0-1, and 2 for ML-F0-1.
+F0's `closure_denominator` for ML-F0-1 is 15 — 2 indexed declarations plus 13
+ObjC selector entries. This gate measures interface-declaration admission and
+therefore reports against 2, not 15. It does not measure the ObjC selector
+closure at all. Reporting 0/15 here would imply a measurement of the selectors
+that was not taken.
+
+### 3.1 The three accepted, and the fifteen not
+
+Accepted under `binding` (CK-F0-1):
+
+- `CryptoKit.SHA256.init()`
+- `CryptoKit.SHA256.update:bufferPointer=Swift.UnsafeRawBufferPointer#false`
+- `CryptoKit.SHA256.finalize->CryptoKit.SHA256.Digest`
+
+So **the CryptoKit accepted count for the selected scenario is no longer
+zero**, and the reason it moved is stated: admitting the SHA256 value chain
+that the closure itself names. The census configuration still reports 0, which
+is why both rows are published.
+
+The remaining fifteen refusals, verbatim from the planner, are the F1 work
+list. Grouped by mechanism:
+
+| mechanism | refusals |
+| --- | --- |
+| `not a function; only functions are bound` (nominal type rows) | 5 |
+| `generic receiver parent` | 3 |
+| `unsupported-shape: member of extension …` | 3 |
+| `inlinable declaration; no function mangler names its symbol` | 2 |
+| `property accessor is unresolved or unsupported` | 1 |
+| `generic: generic signature` | 1 |
+
+[PROVED: `swiftgen/testdata/f1/f1-closure-admission.json`, CK-F0-1/binding
+rows]
+
+The two CoreML rows refuse as `not a function; only functions are bound`
+(`MLMultiArray.init` via extension) and `unsupported-shape: member of
+extension CoreML.MLModel`.
+
+### 3.2 Planted positives
+
+`TestF1ClosureAdmissionPlantedPositives` runs in the same package and the same
+invocation:
+
+- **Decoy (enumerator).** An identity drawn from the LIVE parse at run time —
+  not written into the test — is appended to the closure. The join must
+  produce a row for it whose status is not `absent`. Observed:
+  `CK-F0-1: decoy "CryptoKit.HPKE.KDF" found with status "refused"` and
+  `ML-F0-1: decoy "CoreML..MLShapedArraySlice<Scalar>" found with status
+  "refused"`. A join that matched nothing, or that silently dropped unknown
+  identities, fails here.
+- **Violation (checker).** One measured row's status is flipped and the
+  comparator must go RED and must name the violated identity. Observed:
+  3 findings per scenario, naming `CryptoKit..HMAC<H>` and the CoreML
+  `MLMultiArray.init` identity respectively.
+
+[PROVED: command output above, observed in the same run as the report]
+
+### 3.3 A refuted first attempt, kept
+
+The first measurement built the Generator from `ParseModuleFile` alone and
+died with `generate CryptoKit: declaration accounting: refused index 11 has
+unnamed refusal` (`CryptoKit.SHA3_256.init()`). That looked like a generator
+defect. It was not: parsing alone leaves every `Decl.Verdict` empty, and an
+empty `Verdict` is not `VerdictDirect` (`swiftinterface/swiftinterface.go:45`,
+`VerdictDirect Verdict = "direct"`), so `receiverRefusalKind` fell through to
+`verdictReason(d)` and returned `""`. `cmd/swiftgo` classifies before building
+a Generator (`cmd/swiftgo/main.go:115-118`); the measurement did not. The
+prediction "the planner cannot census the F0-pinned SDK" is recorded here
+beside its refutation, and the classify loop carries the note in
+`f1Measure`.
+
+## 4. What F1 still does NOT have
+
+Stated flatly, because a partial reported as complete is worse than no work:
+
+1. **No running CryptoKit consumer for CK-F0-1.** The scenario's oracle is
+   HMAC-SHA256 over a fixed key. Every HMAC declaration in the closure is
+   refused (`generic receiver parent`), and `SymmetricKey.init<D>(data:)` is a
+   parser gap F0 already named. The three accepted declarations cover the
+   scenario's SHA256 sub-path only. A differential over that sub-path exists
+   independently in `internal/cryptokit/k2_gate_darwin_test.go` (Go vs Swift
+   vs NIST vs `crypto/sha256`) but it is not framed against, or joined to, the
+   F0 closure — connecting them is unfinished work, not a claim made here.
+2. **No CoreML consumer at all.** 0/2 accepted, and the sync prediction entry
+   the oracle binds is an ObjC selector not printed in the swiftinterface. The
+   class-heavy workload F1 calls for has no admitted entry point today.
+3. **No F1 mutation teeth for the F1 gate itself** in the shape the milestone
+   names — rename a fixture-isomorphic module, corrupt a value witness, remove
+   a symbol, swap a selected type. Those teeth are about a *running* consumer;
+   with no running consumer for either scenario there is nothing for them to
+   bite. They are not "passing"; they are not run.
+4. **No ownership-balance or complete-census publication for the scenarios**,
+   for the same reason.
+
+The one thing F1 can now say that it could not yesterday: the selected
+CryptoKit scenario's accepted count is 3/18 and not 0, the measurement is on
+disk with per-declaration reasons, and it is guarded by a decoy and a planted
+violation that both fired.
+
+## 5. Falsifiers
+
+This record is wrong if:
+
+- the F0 gate output in section 1 cannot be reproduced on a host carrying SDK
+  build `26A5406c` (a host with another build SKIPS by name, which is not a
+  pass);
+- the closure admission numbers in section 3 differ from a fresh run against
+  the frozen record — the gate itself is the falsifier and goes red;
+- the three accepted CryptoKit declarations turn out not to be callable, which
+  admission does not claim and section 4.1 says explicitly.

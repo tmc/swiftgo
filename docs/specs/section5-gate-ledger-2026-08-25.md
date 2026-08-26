@@ -588,3 +588,36 @@ multi-image symbol routing. If it appears, re-run all five measurements
 (`136edca`, `1b9e062`, `08166fe`, `3983015` zero-yield; `fffcc26` UNMEASURED —
 never cite it as a zero) against the then-current interface rather than
 assuming the 2026-08-22 populations still hold.
+## Correction banner — 2026-08-25, F0/F1 rows re-graded from measurement
+
+[CORRECTED] This banner supersedes **line 311** (`| F0 | NO EVIDENCE |
+Apple-scenario selection never started |`) and **line 312** (`| F1 | NO
+EVIDENCE | depends on F0 |`). The original rows are preserved above.
+
+**F0 — EVIDENCE, not NO EVIDENCE.** Apple-scenario selection did start, is
+committed, and runs green on a host carrying SDK build `26A5406c`:
+`TestF0SelectionGate`, `TestF0SelectionMutationTeeth` (8 subtests covering all
+four named mutation classes: input declaration, SDK interface hash, model
+hash, expected identity), and `TestF0SDKPinMutationTeeth` all PASS via
+`GOWORK=off go test -count=1 -timeout 90m -run 'F0' ./swiftgen/`. Artifacts:
+`swiftgen/testdata/f0/f0-selection.json`,
+`swiftgen/f0_selection_gate_test.go`, `docs/specs/f0-apple-selection-2026-08-14.md`.
+The ledger row was written without running them.
+
+**F1 — PARTIAL, not NO EVIDENCE.** The F1 measurement the roadmap asks for
+(accepted count for the selected scenario is no longer zero) has now been
+taken and frozen: CK-F0-1 is **3/18** indexed closure declarations accepted
+under the closure-derived binding configuration (0/18 under the published
+census configuration), CoreML ML-F0-1 is **0/2**. Gate:
+`swiftgen/f1_closure_admission_darwin_test.go`; record:
+`swiftgen/testdata/f1/f1-closure-admission.json`; a decoy plant and a planted
+violation both fire in the same run.
+
+F1 is PARTIAL and not EVIDENCE: there is still **no running consumer** for
+either scenario, no CoreML admitted entry point, and the milestone's four
+mutation teeth (module rename, corrupted value witness, removed symbol,
+swapped selected type) are **not run** — they bite on a running consumer and
+there is none. See `docs/specs/f1-closure-admission-2026-08-25.md` section 4
+for the exact remainder.
+
+The tally line above is not recomputed here; it counts the superseded rows.
