@@ -2616,3 +2616,81 @@ control — here it cost one line of already-printed output to check.
 Cleared: `TestGeneratedOpenChecksTheHostBeforeLoading` (`25ea116`), K5, K6, K7
 (`ace8fab`), `TestCommittedOutputIsCurrent` (`34860c5`). **Both INDEPENDENT reds are
 closed.** Everything remaining is the cascade or the launcher that aggregates it.
+
+---
+
+## ADDENDUM — 2026-08-26, session 8A8CFC97: a freshness stamp that cannot go stale
+
+Appended, not edited. `0d4ceda` is verified below in both halves: the wiring is right,
+the freshness stamp is inert.
+
+### Credited: five rows moved off declining-on-prose
+
+D2, A2, S3, S6-R and F1 are now wired with commands rather than reasons. F1's note is the
+model:
+
+> "consumer join tests green + TestF1ClosureAdmission RED at HEAD — wired to fail honestly"
+
+That is the disposition asked for in the NOT-DERIVABLE addendum above: **a row that goes
+red is worth more than a row that declines**, and the reason is written into the row.
+
+### Refuted: the stamp is a substring presence check
+
+The commit subject claims "freshness stamps on NoControl reasons". What landed is
+`[verified c2e392d]` appended to each `NoControl` string, guarded by
+`gateledger_test.go:34`:
+
+```go
+if !strings.Contains(r.NoControl, "[verified") {
+    t.Errorf("NoControl row %q reason lacks a freshness stamp [verified <commit>]", r.ID)
+}
+```
+
+It never parses the commit, never confirms it exists, and never tests ancestry.
+
+**Proven inert — three arms, one session, restored from a scratch copy under `~/tmp`
+rather than `git checkout`:**
+
+```
+plant  [verified banana-not-a-commit]   → ok  0.604s     bogus non-commit PASSES
+plant  [verified 29134ab]  (ancient)    → ok  0.603s     stale commit PASSES
+restore null control                    → ok  0.661s
+```
+
+**A stamp that cannot go stale is not a freshness stamp.** It is prose with a presence
+check in front of it, and prose cannot go red.
+
+### Why the partial fix is worse than none in one specific respect
+
+Before, a NOT-DERIVABLE row declined on a bare unverified sentence. Now it declines on an
+unverified sentence **with a commit hash beside it**, which reads more trustworthy to the
+next auditor. The stale case has become harder to spot, not easier. That is the reason
+this is recorded rather than waved through as partial progress.
+
+It does buy one real thing: a NEW unstamped row is caught. The presence check should be
+kept and extended, not removed.
+
+### The remedy, using machinery the lane already built
+
+`IsAncestor` exists at `gateledger.go:226` and is already applied to `rec.Commit` at
+`cmd/gateledger/merge.go:51`. Point the same function at the stamp: parse the commit, fail
+on a malformed or absent one, and treat a stamp that is not an ancestor of HEAD as a
+**FAILING** row rather than an excused one — the identical rule already accepted for
+derivation records.
+
+With a planted positive in the same run, both arms: a bogus stamp must go RED and a
+current stamp must stay green. **If it cannot be made to go red on demand, the guard does
+not exist** — the standard applied to this session's own K5/K6/K7 fix at `ace8fab`, and
+applied here equally.
+
+A further caveat worth stating: an ancestor check alone still passes for a stamp naming
+the repository's first commit. For the stamp to mean *re-verified recently*, it should be
+compared against the last commit that touched whatever the reason is about, not merely
+against HEAD's ancestry.
+
+### Third instance of one pattern
+
+This is now the third time a guard in this project has been found unable to fire:
+`Derive` scoring a skip as PASS (fixed `77a409e`), the tagged-arm-in-untagged-command
+class D1/A1/B2 (fixed `b72f099`), and now a stamp checked only for its own literal
+presence. All three lived inside instruments built to detect exactly that failure.
