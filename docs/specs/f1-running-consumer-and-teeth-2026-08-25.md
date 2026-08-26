@@ -261,3 +261,66 @@ planner line rather than a measurement, and that the parser gap is where F0 said
 it is with drifted line numbers re-derived. Whether a generic-receiver-parent
 call works on this host is unmeasured and is exactly the thing the next slice
 would have to measure.
+
+## ADDENDUM (2026-08-25, coordinator 8A8CFC97) — the ledger's F1 reason is STALE
+
+Verified independently by a session that built none of this, at
+`main-pi-session` after the finishing-run merges.
+
+### What the ledger says, and why it is now wrong
+
+`section5-gate-ledger-2026-08-25.md:894` grades F1 **PARTIAL** with this reason:
+"no running consumer, and the four milestone teeth are not run". R1 clause 3
+(:914) repeats it: "four milestone teeth not run (no running consumer)".
+
+**Both halves of that reason are discharged.** `fin/f1-teeth` (`600e5d8`) is an
+ancestor of HEAD — verified with `git merge-base --is-ancestor`, not assumed —
+and the gates it landed run and pass here:
+
+    TestF1CryptoKitRunningConsumer            PASS (0.12s)
+    TestF1ConsumerPlantedPositives            PASS (0.39s)
+    TestF1ConsumerMutationTeeth               PASS (0.64s)
+      rename_the_fixture-isomorphic_module    PASS
+      corrupt_one_value_witness               PASS
+      remove_one_symbol                       PASS
+      swap_one_selected_type                  PASS
+
+Four subtests, which are the four milestone teeth this record's title names.
+A running consumer exists and the four teeth run.
+
+### F1 nonetheless stays PARTIAL — for the two reasons THIS record already named
+
+Section 1 above says plainly which two gaps it does not close, and they still
+stand:
+
+- `f1-closure-admission-2026-08-25.md:180` — no CoreML consumer at all, 0/2
+  accepted.
+- The ownership-balance / complete-census publication for the scenarios.
+
+Measured here, the CoreAI arm is three skips:
+
+    TestF1CoreAIClassStatic                   SKIP
+    TestF1ClassStaticOwnershipIsObservable    SKIP
+    TestF1ModelChainReachability              SKIP
+    TestF1SkipIsGatedByTheFrameworkItNames    PASS
+    TestF1GeneratedFilesMatchTheirManifest    PASS
+
+Worth noting what that fourth line does: the skip is itself gated by a passing
+test asserting the skip is caused by the named framework's absence. That is a
+self-announcing skip rather than a silent one — a skip is still not coverage,
+but this one cannot masquerade as a result.
+
+### The correction, stated precisely
+
+F1's GRADE does not change: PARTIAL, correctly. What changes is its REASON, and
+the reason is what a future reader acts on. Anyone reading the current ledger
+line would go build a running consumer that already exists and re-run four teeth
+that already run. The remaining work is the CoreML arm and the ownership-balance
+publication — narrower, and different in kind.
+
+This is the third stale claim found in the same ledger during this run: the
+census oracle demand-path gap (closed by `ee1ebe2` before it was cited), R1
+clause 6's basis ("`cmd/speclint` still does not exist" — it was landed since),
+and now this. The pattern is not carelessness in the audit; it is that an audit
+document is a photograph, and the tree kept moving. **A reason quoted from a
+ledger must be re-derived at HEAD before anyone is dispatched against it.**
