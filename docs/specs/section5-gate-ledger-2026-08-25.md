@@ -3351,3 +3351,68 @@ Clause 1 previously failed on three named grounds. **Two are now discharged:**
 is now a hardware blocker rather than a software one: nothing in the tree fails.
 
 R1 stands at **3 of 6** — clauses 2, 4 and 5.
+
+---
+
+## ADDENDUM — 2026-08-26, session 8A8CFC97: what is left is hardware, not software
+
+Appended, not edited. R1 stands at **3 of 6**. This addendum establishes what the other
+three require, because two of them cannot be closed by any amount of work on this host and
+that should be stated rather than left as an open task nobody can finish.
+
+### Clause 3 — "F1 is green" — measured
+
+Every F1 test in the module, untagged, all packages:
+
+```
+GOWORK=off go test -count=1 -timeout 90m -run '^TestF1' ./...
+→ exit 0   23 === RUN   12 PASS   0 FAIL   3 SKIP
+```
+
+The three skips are `TestF1CoreAIClassStatic`, `TestF1ClassStaticOwnershipIsObservable`
+and `TestF1ModelChainReachability` — all in `internal/coreaidelegates`, all absent-framework.
+
+The tagged teeth, under their tag:
+
+```
+-tags swiftgenmutation  RUN=2
+--- SKIP: TestF1CoreAIMutationTeeth
+--- SKIP: TestF1CoreAIOwnershipMutationTeeth
+  f1_teeth_darwin_test.go:35,150: "SKIPPED, which is not evidence: set
+  SWIFTGO_COREAI_HOST=user@host to a macOS 27 host with CoreAI on it, and re-run.
+  Nothing below can be established on a host that has no CoreAI."
+```
+
+**F1's non-CoreAI surface is entirely green: 12 pass, 0 fail.** Its CoreAI arm is five
+skips, every one labelled as not-evidence rather than counted as a pass. That labelling is
+the correct behaviour and must not be "fixed".
+
+**Clause 3 remains NO**, and the reason is a host with CoreAI, not a defect.
+
+### The three remaining clauses, by what they need
+
+| clause | blocked on | kind |
+|---|---|---|
+| 1 · Section 5 is green | a second arm64 macOS host for the 5.2 runtime matrix | **hardware** |
+| 3 · F1 is green | a macOS 27 host carrying CoreAI (`SWIFTGO_COREAI_HOST`) | **hardware** |
+| 6 · Evidence reproducible | citation dispositions; bare-name 107 and ambiguous 59 UNGRADED | software |
+
+**Two of the three cannot be closed on this machine.** No coordination, lane, or further
+measurement changes that. The honest statement of swiftgo's position is therefore:
+
+- **The software work R1 names is one clause from complete**, and that clause is clause 6.
+- Clauses 1 and 3 are **held open by absent hardware**, and both announce it themselves
+  rather than passing quietly. That is the design working: Amendment 8's self-announcing
+  gate for the runtime matrix, and the "SKIPPED, which is not evidence" labelling for
+  CoreAI.
+
+### Why this is worth recording as a result
+
+A blocked clause and a failing clause look identical in a count of "3 of 6". They are not
+the same thing. A failing clause names work; a hardware-blocked clause names a purchase or
+a second machine, and leaving it in a task list as though it were work invites someone to
+close it by weakening the gate.
+
+Both gates here refuse that outcome by construction: the runtime matrix announces its own
+blockage, and the CoreAI teeth print that a skip is not evidence. **Neither can be turned
+green by anything short of the host it names.**
