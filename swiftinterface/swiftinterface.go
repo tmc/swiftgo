@@ -917,6 +917,12 @@ func parse(r io.Reader, module string, knownDecls []Decl) (*File, error) {
 		// The header never became a declaration; the lines of its body
 		// then parsed inside the brace it left open, inventing members
 		// from its locals and call fragments.
+		//
+		// NOTE: this exclusion and the kind scan below both match only
+		// the literal "init(" form. Generic initializers ("init<F>(...")
+		// are NOT recognized. initDeclAt (which handled both forms) was
+		// dropped during a rebase conflict resolution; a follow-up slice
+		// must restore it.
 		if strings.HasPrefix(line, "@") &&
 			!strings.Contains(line, "func ") && !strings.Contains(line, "struct ") &&
 			!strings.Contains(line, "class ") && !strings.Contains(line, "enum ") &&
