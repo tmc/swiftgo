@@ -67,3 +67,71 @@ Applied to the four surviving line-range rows:
 
 Verified by instruments: per-commit line counts re-derived from git
 history at HEAD b671821.
+
+---
+
+## AMENDMENT (2026-08-26, session 8A8CFC97) — baseline re-derived at `99f129e`
+
+Appended, not edited. The baseline at the top of this record no longer described the
+corpus: it claimed 1970 citations = 1727 resolved + 243 unresolved, with *every* unresolved
+row in exactly one class. At `99f129e` that is false — **88 citations existed that this
+record did not cover.**
+
+The drift is nobody's error. It is what a day of correct work does to a record that carries
+no derivation stamp:
+
+- `732a627` removed `section5-gate-ledger-2026-08-25.md` from the catalogue set, returning
+  its citations to the counted population. That commit closed a coverage regression which
+  had stopped 140 resolved citations being checked.
+- The histogram exclusion (`histRE`) moved bare-name by recognising count tables as data.
+- `8c58d0a`/`5394213` resolved four citations by the citing record's own subject.
+
+Each was an improvement, and each invalidated a line describing the corpus.
+
+### Baseline at `99f129e`
+
+```
+2058 citations = 1789 resolved + 269 unresolved;  286 problems
+121 citations excluded as QUOTATION by the instrument
+
+ambiguous              64
+bare-name             134
+external               43
+line-range             17
+missing-file           25
+missing-landed-twin     3
+```
+
+### bare-name, decomposed by where the file actually is
+
+The 134 bare-name problems reduce to **66 distinct names**, measured against this host:
+
+| where the name resolves | distinct names | disposition |
+|---|---|---|
+| `../swiftui` (the sibling oracle) | **18** | RESOLVER GAP — a named dependency the test suite already reaches via `SWIFTUI_SIBLING_REPO` |
+| the macOS SDK | **7** | RESOLVER GAP — `AttributeGraph.tbd`, `Block.h` and kin are on this machine |
+| neither | **41** | needs individual disposition |
+
+**Twenty-five of the sixty-six are a resolver gap rather than an unresolvable citation.**
+Extending resolution to the sibling and the SDK root does not, however, reduce the count to
+zero: within the sibling, `views.go` matches 15 files and `Package.swift` 16, so several
+convert to **ambiguous** rather than resolved. That is progress in characterisation, not in
+residue, and must not be reported as the latter.
+
+The remaining 41 include the prose class — filename-shaped tokens inside sentences and
+count tables, which are not citations and cannot be resolved because there is nothing to
+resolve.
+
+### The defect this amendment exists to prevent
+
+**A disposition record is a claim, and it goes stale exactly as a pinned denominator or a
+`NoControl` reason does.** This one asserted total coverage of a population it no longer
+described, and nothing failed when the population moved.
+
+The gateledger rows carry a `[verified <commit>]` stamp and a check that reddens when the
+subject moves past it. **This record needs the same.** Until it has one, clause 6 can be
+satisfied by a record describing a corpus that no longer exists — a green gate asserting a
+stale count, one level up.
+
+This amendment is stamped `99f129e`. It will itself go stale, and that is the point:
+the next reader can tell.
