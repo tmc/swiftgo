@@ -1664,3 +1664,93 @@ diff of the two red sets → empty
 
 Identical totals and an identical red set. Cross-lane interference is conclusively
 excluded, not merely unlikely.
+
+---
+
+## ADDENDUM — 2026-08-26, session 8A8CFC97: R1 clause 4 HOLDS, and why it survived the cascade
+
+Appended, not edited. This is a grade going UP, derived by me at HEAD, and the
+first R1 clause to move since clause 2.
+
+### Why this was re-examined at all
+
+Task #7 was marked completed while the re-derivation in its own title had not
+happened. A false completion is a class, not an incident, so the other completed
+tasks that R1 clauses rest on were re-audited. Clause 4 rests on task #12.
+
+### Clause 4's own stated blockers, discharged
+
+The clause read **NO (not evidenced by me)**, on two named grounds. Both are now
+discharged, and by me:
+
+**1. "Complete needs the walk-root denominator re-derived; I did not."**
+
+Re-derived, and verified at HEAD rather than taken from the prereg:
+
+```
+f2_sdkwide_accounting_darwin_test.go:317
+  F2 discovery (SDK-wide): 884 public interfaces under …/MacOSX.sdk
+f2_sdkwide_accounting_darwin_test.go:400
+  F2 totals: modules=884 ok=884 failures=0
+```
+
+The original walk saw **456 files**; the corrected walk sees **884 interfaces**,
+including `usr/lib/swift/Swift.swiftmodule`, which the 456-file walk could not see
+at all. `docs/specs/f2-corrected-denominator-prereg-2026-08-25.md:144-190` records
+the per-module diff over all 884 (rose 220, fell 112, unchanged 552) as an
+independent reproduction through a different code path.
+
+**Caveat, stated because it matters:** that per-module table was measured on
+`31c867d` merged with `finish/path-b`, which is **not** the mainline. So the *table*
+is not a HEAD measurement. The *denominator* is — 884 is what the gate discovers at
+HEAD, printed above.
+
+**2. "Amendment 3's self-defined-fifth-tooth finding is unretracted."**
+
+Retracted on inspection. `TestF2SDKWideAccounting/RealWalkNarrowedMustGoRed`
+(`:520-541`) compares the **real committed baseline** against a **real narrower
+walk** (the Frameworks subtree) through **`f2CheckBaseline`, the real function the
+gate uses** — not a closure written beside its own assertion. The file says so at
+`:545-549` and the code matches. It passed with the narrowed walk going red, so the
+tooth fired in the same run.
+
+### Gates run by me at HEAD
+
+```
+TestF2SDKWideAccounting            PASS  26.20s
+TestF2Teeth  (5 subtests)          PASS   0.51s
+TestF2AsyncMutationTeeth  (tagged) PASS  50.56s   RUN=5, -tags swiftgenmutation
+```
+
+The tagged arm was run under its tag deliberately: in the untagged run it produced
+no `=== RUN` line at all, which is the pass-by-finding-nothing shape.
+
+### The finding worth more than the grade
+
+**F2 was the one accounting gate the initDeclAt cascade did not strand, and the
+reason is structural.**
+
+At HEAD the SDK-wide declaration total is `298022`; the prereg's post-fix figure was
+`284,644`. The number moved — exactly as it moved under the fourteen gates that went
+red. F2 stayed green because **it does not pin the total**. It asserts an invariant:
+
+> 884 modules, each index `0..N-1` exactly once, `failures=0`
+
+That property is true whatever N is. A pinned count is a claim about one tree; a
+structural invariant is a claim about the program. The cascade could not touch it.
+
+This is the lesson for the fourteen stranded pins, and it should be weighed before
+any of them is re-derived: **re-deriving a pin restores it until the next legitimate
+change; converting it to an invariant retires the maintenance forever.** Where a
+gate's real intent is "every declaration is accounted for exactly once", a
+hand-maintained integer is the weaker way to say it. Not every pin can be converted —
+some genuinely assert a specific population — but nobody has asked the question, and
+`plans/013`-style generators are only the second-best answer to it.
+
+### Grade
+
+**R1 clause 4 — "F2 accounting is complete" — HOLDS.** R1 moves from **2 of 6** to
+**3 of 6**: clauses 2, 4 and 5.
+
+F2's row remains EVIDENCE. The 27-row tally is unchanged at **14 EVIDENCE · 10
+PARTIAL · 3 not-done** — F2 was already EVIDENCE; what moved is the release clause.
