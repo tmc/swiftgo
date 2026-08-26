@@ -4033,3 +4033,56 @@ Six errors were made here and corrected here. Four were caught by running someth
 an arithmetic residue that would not close, one by another lane. **None was caught by
 re-reading a diff** — the method that feels most like diligence and produced nothing in a
 full day of work.
+
+---
+
+## ADDENDUM — 2026-08-26, session 8A8CFC97: closing verification
+
+Appended, not edited.
+
+### Measured at `e9b99c1`, whole module, one run
+
+```
+GOWORK=off SWIFTUI_SIBLING_REPO=… go test -count=1 -timeout 90m ./...
+→ 30 packages ok     0 FAIL     8 with no test files
+```
+
+This is the measurement the session's earlier "cascade is closed" claim should have used
+and did not. It is repeated at the close because three packages were changed since the last
+full run — `cmd/speclint`, `internal/gateledger`, `internal/cryptokit` — and verifying those
+three individually is **not** the same statement as verifying the module. That distinction
+cost this session a 21-red cascade reported as 17.
+
+### The record as it stands
+
+```
+R1                          3 of 6
+27-row table                16 EVIDENCE · 8 PARTIAL · 3 not-done
+module                      30 packages ok, 0 FAIL
+commits this session        69
+binary rows                 0
+clause 6                    2059 citations = 1790 resolved + 269 unresolved; 277 problems
+```
+
+### The three open clauses are not one kind of thing
+
+| clause | needs | can work close it? |
+|---|---|---|
+| 1 · Section 5 green | a second arm64 macOS host | **No** |
+| 3 · F1 green | a macOS 27 host carrying CoreAI | **No** |
+| 6 · Evidence reproducible | instruments' judgment on the residual classes | Yes |
+
+Clauses 1 and 3 name **machines**. Recording them as open work would invite someone to
+close them by weakening a gate — narrowing a subject, relaxing an assertion, counting a
+skip. This session refused that move four times in other people's work and will not arrive
+at it by attrition in its own.
+
+### Closing note
+
+The last action taken was to **decline** to build something: a resolver extension measured
+at a yield of six citations against an exhaustive SDK walk per run, with the condition that
+reverses the decision written down.
+
+That is the right place to stop. The productive work is finished when the next available
+task is not worth its cost — and saying so plainly is more useful to whoever picks this up
+than another increment would have been.
