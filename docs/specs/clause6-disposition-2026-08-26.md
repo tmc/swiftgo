@@ -537,3 +537,21 @@ lane's, and 24 of 25 entries were never work at all. A count reported by an inst
 not a workload until somebody reads the rows.
 
 Stamped `c932b59`.
+
+### Amendment 6, footnote — correcting the MIS-CITED entry added a QUOTATION entry
+
+`55a02d7` appended a banner to `q2-registrar-route-2026-08-23.md` correcting the one
+genuine defect above. The banner names the wrong path in order to say it is wrong, so the
+linter now reports it too: `q2-registrar-route:321`, alongside the original at `:4`.
+**`missing-file` went 25 → 26.** The sentence in amendment 6 that the count "stays at 25"
+was written before the banner existed and is superseded by this.
+
+This is not a regression and is not worth suppressing. It is the QUOTATION class behaving
+exactly as the rename-errata table does — a correction record must be able to name the
+thing it corrects. The alternative, teaching the linter to skip paths that appear near
+correction prose, buys a smaller number by making the instrument blind to a shape it
+currently reads correctly. **A smaller number bought with coverage is not progress**, and
+one extra reported citation that a reader can resolve in a sentence is the cheaper side of
+that trade.
+
+Stamped `55a02d7`.
