@@ -451,3 +451,20 @@ defeated it, and what the mutation measured, so the claim cannot be re-read as
 having always held.
 
 Commit: `38486e7`.
+
+### D. §10's release run, re-run — the documented swiftui failure is gone
+
+`GOWORK=off go test -count=1 -timeout 90m ./...` on `fin/a2-residue` at
+`96d04e6`: **28 packages ok, 0 FAIL**, including `swiftui` (48.2 s) and
+`internal/swiftuiprobe` (14.6 s). **Lines 295–301 are superseded**: they record
+"Every package ok except swiftui", naming `TestS1PlannedSymbolsAreGenerated` and
+two S1 gates needing a sibling checkout at `/Users/tmc/tmp/swiftui`. Neither
+fires now. That is not this branch's doing — this branch touches no file in
+`swiftui`; `ebbe131` ("swiftui: exclude the hand-owned symbol-contract pins from
+the S1 sweep") landed between `c8b38c2`, the tree §10 measured, and here.
+Recorded rather than deleted, because a documented failure that quietly
+disappeared is worth a name.
+
+Per-package timings differ from lines 303–304 and are not a claim either way:
+`./swiftmainloop/` 12.0 s (was 18.9 s), `./swiftgen/` 113.1 s (was 60.8 s). Host
+load is uncontrolled here.
