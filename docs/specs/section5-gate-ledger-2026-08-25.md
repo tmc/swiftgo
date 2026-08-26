@@ -3662,3 +3662,62 @@ the tool runs against a synthetic tree, which is precisely what those two tests 
 "520 RUN, 0 FAIL" result recorded earlier is true and remains true — of one package. A
 module-wide run is now in flight, and the number that matters for any claim about the tree
 is that one.
+
+---
+
+## ADDENDUM — 2026-08-26, session 8A8CFC97: the cascade was 21, not 17
+
+Appended, not edited. This corrects a claim made three addenda above.
+
+### The claim, and what was wrong with it
+
+"**The cascade is closed: 17 reds → 0**", measured at 520 RUN / 0 FAIL / 0 SKIP.
+
+Every number in that sentence is true. The scope was **`./swiftgen`**, and the claim
+was written as though it described the tree.
+
+Running `./...` found three more red packages:
+
+| package | what | whose |
+|---|---|---|
+| `internal/cryptokit` | four more stranded gates — K1's manifest pin (517 vs the generator's 617), K1's refusal histogram, and K5/K6/K7's committed gates pinning `[71 446]` | **the same cascade** |
+| `cmd/speclint` | red since `b671821`, unrelated to the cascade, **noticed by nobody** | pre-existing |
+| `internal/gateledger` | the staleness detector firing on this session's own commits | the guard working |
+
+**The cascade was 21+, not 17.** A fifth of it would have been missed permanently, and
+the unrelated red would have sat indefinitely.
+
+### Why a package-scoped run is dangerous rather than merely partial
+
+`ok … 0 FAIL` is equally true and equally convincing whether or not the rest of the
+module compiles. **Nothing in the output records that a scope was chosen.** It is the
+same failure as measuring the wrong SDK earlier today — a valid measurement of the
+wrong question — and it survived precisely because it looked like the strongest result
+of the day.
+
+The rule: when a change is cross-cutting — a parser, a shared denominator, a generated
+artifact — the closing measurement is `./...`. And every claim states its scope: *"520
+RUN, 0 FAIL in `./swiftgen`"* is honest; *"the tree is green"* from that run is not.
+
+### The four cryptokit gates, for the record
+
+Fixed at `a09f3a6`, by category:
+
+- **K1's manifest pin** — generator-backed. `swiftgen.json`, regenerated at `34860c5`,
+  records 617/71/546 while the constant said 517. Independently derived: 517 → 617 with
+  `init` 55 → 155 and every other kind unchanged.
+- **K1's refusal histogram** — a census, updated with cause. Two frozen reasons moved
+  (+17, +16) and four newly crossed the five-declaration threshold (30, 13, 12, 6), all
+  generic-conformance refusals of newly visible initializers.
+- **K5/K6/K7's committed gates** — preamble pins in front of an identity loop. Their own
+  comment says K1 freezes the complete accounting, so asserting the module-wide refused
+  count duplicated K1 and failed for something they do not measure.
+
+Accepted is unchanged at **71** in all four. No binding moved.
+
+### What was not done
+
+`5.4 CoreML`'s subject list is `internal/cryptokit`, so it fires on a framework it does
+not name. That looks too broad. **It was left alone** — narrowing a subject until a
+detector stops firing is the weaken-the-gate move, and a subject list is only safe to
+narrow with a reason. There isn't one yet.
