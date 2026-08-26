@@ -272,6 +272,9 @@ type forEachValue struct {
 // ForEach returns a view over 0..<count. It calls content once per index while
 // constructing the view. The returned views are consumed by ForEach.
 func (a *App) ForEach(count int64, content func(index int64) *View) (*View, error) {
+	if count < 0 {
+		return nil, errors.New("swiftui: negative ForEach count")
+	}
 	ids := make([]int64, count)
 	for i := range ids {
 		ids[i] = int64(i)
