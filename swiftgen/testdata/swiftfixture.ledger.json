@@ -1,6 +1,6 @@
 {
   "module": "swiftfixture",
-  "total": 726,
+  "total": 728,
   "declarations": [
     {
       "index": 0,
@@ -3792,224 +3792,224 @@
       "reason": "parameter 0 has type \"swiftfixture.B3fList\": enum B3fList is indirect, so case node(Swift.Int, swiftfixture.B3fList) is boxed and the value is one refcounted word; the layout is measured but no owning representation is generated for it"
     },
     {
-      "index": 687,
+      "index": 689,
       "identity": "swiftfixture..a2xInside.getter",
       "verdict": "refused",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 688,
+      "index": 690,
       "identity": "swiftfixture..a2xOverlaps.getter",
       "verdict": "refused",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 689,
+      "index": 691,
       "identity": "swiftfixture..a2xSuspended.getter",
       "verdict": "refused",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 690,
+      "index": 692,
       "identity": "swiftfixture..a2xReenters.getter",
       "verdict": "refused",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 691,
+      "index": 693,
       "identity": "swiftfixture..a2xCompleted.getter",
       "verdict": "refused",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 692,
+      "index": 694,
       "identity": "swiftfixture..a2xOrderLog.getter",
       "verdict": "refused",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 693,
+      "index": 695,
       "identity": "swiftfixture..a2xMainRuns.getter",
       "verdict": "refused",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 694,
+      "index": 696,
       "identity": "swiftfixture..a2xOffMainRuns.getter",
       "verdict": "refused",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 695,
+      "index": 697,
       "identity": "swiftfixture..a2xMainResumedOnMain.getter",
       "verdict": "refused",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 696,
+      "index": 698,
       "identity": "swiftfixture..a2xMainResumedOffMain.getter",
       "verdict": "refused",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 697,
+      "index": 699,
       "identity": "swiftfixture..a2xReset",
       "verdict": "refused",
       "reason": "returns Void; there is no result to compare against Swift"
     },
     {
-      "index": 698,
+      "index": 700,
       "identity": "swiftfixture..a2xReadOverlaps-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
-      "index": 699,
+      "index": 701,
       "identity": "swiftfixture..a2xReadReenters-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
-      "index": 700,
+      "index": 702,
       "identity": "swiftfixture..a2xReadCompleted-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
-      "index": 701,
+      "index": 703,
       "identity": "swiftfixture..a2xReadOrderLog-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
-      "index": 702,
+      "index": 704,
       "identity": "swiftfixture..a2xReadMainRuns-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
-      "index": 703,
+      "index": 705,
       "identity": "swiftfixture..a2xReadOffMainRuns-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
-      "index": 704,
+      "index": 706,
       "identity": "swiftfixture..a2xReadMainResumedOnMain-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
-      "index": 705,
+      "index": 707,
       "identity": "swiftfixture..a2xReadMainResumedOffMain-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
-      "index": 706,
+      "index": 708,
       "identity": "swiftfixture.A2xActor.init()",
       "verdict": "refused",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 707,
+      "index": 709,
       "identity": "swiftfixture.A2xActor.step:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "not a top-level function; an async member is bound by the member path when it is a static member of a struct or an instance member of a final class, and refused there otherwise, because a member reached through the dispatch thunk pair Tj and TjTu declares only the thunk's own frame"
     },
     {
-      "index": 708,
+      "index": 710,
       "identity": "swiftfixture.A2xActor.stepYield:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "async: async signature"
     },
     {
-      "index": 709,
+      "index": 711,
       "identity": "swiftfixture.A2xActor.stepCancelPoll:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "async: async signature"
     },
     {
-      "index": 710,
+      "index": 712,
       "identity": "swiftfixture.A2xActor.",
       "verdict": "refused",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 711,
+      "index": 713,
       "identity": "swiftfixture.A2xActor.unownedExecutor.getter",
       "verdict": "refused",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 712,
+      "index": 714,
       "identity": "swiftfixture..a2xActorNew-\u003eswiftfixture.A2xActor",
       "verdict": "refused",
       "reason": "result type \"swiftfixture.A2xActor\": type \"swiftfixture.A2xActor\" has no measured Go lowering"
     },
     {
-      "index": 713,
+      "index": 715,
       "identity": "swiftfixture..a2xMainStep:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
-      "index": 714,
+      "index": 716,
       "identity": "swiftfixture..a2xMainYield:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
-      "index": 715,
+      "index": 717,
       "identity": "swiftfixture..a2xMainCancelPoll:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "actor-isolated: actor-isolated declaration"
     },
     {
-      "index": 716,
+      "index": 718,
       "identity": "swiftfixture..a2xVerifyActor:=Swift.Int#false-\u003eSwift.String",
       "verdict": "refused",
       "reason": "async: async signature"
     },
     {
-      "index": 717,
+      "index": 719,
       "identity": "swiftfixture..a2xVerifyMain:=Swift.Int#false-\u003eSwift.String",
       "verdict": "refused",
       "reason": "async: async signature"
     },
     {
-      "index": 718,
+      "index": 720,
       "identity": "swiftfixture..a2xUnisolatedStep:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "async: async signature"
     },
     {
-      "index": 719,
+      "index": 721,
       "identity": "swiftfixture..A2xJobActor",
       "verdict": "refused",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 720,
+      "index": 722,
       "identity": "swiftfixture.Impl.init()",
       "verdict": "refused",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 721,
+      "index": 723,
       "identity": "swiftfixture.Impl.",
       "verdict": "refused",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 722,
+      "index": 724,
       "identity": "swiftfixture.Impl.unownedExecutor.getter",
       "verdict": "refused",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 723,
+      "index": 725,
       "identity": "swiftfixture.A2xJobActor.shared.getter",
       "verdict": "refused",
       "reason": "result type \"swiftfixture.A2xJobActor.Impl\": type \"swiftfixture.A2xJobActor.Impl\" has no measured Go lowering"
     },
     {
-      "index": 724,
+      "index": 726,
       "identity": "swiftfixture..a2xJobStep:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
-      "index": 725,
+      "index": 727,
       "identity": "swiftfixture..a2xJobYield:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     }
