@@ -4325,13 +4325,113 @@ func (v *SymmetricKeySize) Close() error {
 // declaration the generator understood well enough to decline; a call
 // for one of them would be a guess.
 //
+//	(unnamed init): frozen receiver
+//	(unnamed init): frozen receiver
 //	(unnamed init): generic receiver parent
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement PK : CryptoKit.HPKEDiffieHellmanPublicKey; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement PK : CryptoKit.HPKEDiffieHellmanPublicKey; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement PK : CryptoKit.HPKEKEMPublicKey; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement SK : CryptoKit.HPKEDiffieHellmanPrivateKey; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement SK : CryptoKit.HPKEDiffieHellmanPrivateKey; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement SK : CryptoKit.HPKEDiffieHellmanPrivateKey; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement SK : CryptoKit.HPKEDiffieHellmanPrivateKey; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement SK : CryptoKit.HPKEDiffieHellmanPrivateKey; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement SK : CryptoKit.HPKEDiffieHellmanPrivateKey; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement SK : CryptoKit.HPKEKEMPrivateKey; no witness table is acquired
 //	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer is ambiguous or unsupported
+//	(unnamed init): not a function; only functions are bound
+//	(unnamed init): not a function; only functions are bound
+//	(unnamed init): not a function; only functions are bound
+//	(unnamed init): not a function; only functions are bound
+//	(unnamed init): not a function; only functions are bound
+//	(unnamed init): not a function; only functions are bound
+//	(unnamed init): not a function; only functions are bound
+//	(unnamed init): not a function; only functions are bound
+//	(unnamed init): not a function; only functions are bound
+//	(unnamed init): not a function; only functions are bound
+//	(unnamed init): not a function; only functions are bound
+//	(unnamed init): not a function; only functions are bound
+//	(unnamed init): not a function; only functions are bound
+//	(unnamed init): not a function; only functions are bound
+//	(unnamed init): not a function; only functions are bound
+//	(unnamed init): not a function; only functions are bound
 //	(unnamed init): not a function; only functions are bound
 //	(unnamed init): not a function; only functions are bound
 //	(unnamed init): not a function; only functions are bound

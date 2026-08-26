@@ -33,18 +33,18 @@
 		"compiler_version": "Apple Swift version 6.3.2 (swiftlang-6.3.2.1.2 clang-2100.0.123.2)",
 		"library_evolution": true,
 		"interface_sha256": "aa317d8eec67bcc2963b89c28e2af4fc8682904be8c86e91c143075bd5ecb447",
-		"declarations": 517,
+		"declarations": 617,
 		"accepted": 71,
-		"refused": 446
+		"refused": 546
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "e953782bd0fb2239df4be6121d5b7f862f4144d95da2386fd6af9cdee4c2c97b"
+			"sha256": "2a159f2c10c0e338398fcb2f563757e80bfaec6bcdef904fc5939352d1b5e017"
 		},
 		{
 			"name": "cryptokit.gen.go",
-			"sha256": "b4ea094f3207e292a9bbff9115ef77f1ec965e394fd3f38307925fc30d07f83f"
+			"sha256": "07ac2dbd1811c8a12456940c619b71417ddb135f0b0b3a4c23396240401b21ec"
 		},
 		{
 			"name": "cryptokit.gen_test.go",

@@ -1,6 +1,6 @@
 {
   "module": "CryptoKit",
-  "total": 517,
+  "total": 617,
   "accepted": [
     {
       "index": 9,
@@ -143,357 +143,357 @@
       ]
     },
     {
-      "index": 98,
+      "index": 99,
       "identity": "CryptoKit.SHA256.blockByteCount.getter",
       "symbols": [
         "$s9CryptoKit6SHA256V14blockByteCountSivgZ"
       ]
     },
     {
-      "index": 99,
+      "index": 100,
       "identity": "CryptoKit.SHA256.byteCount.getter",
       "symbols": [
         "$s9CryptoKit6SHA256V9byteCountSivgZ"
       ]
     },
     {
-      "index": 100,
+      "index": 101,
       "identity": "CryptoKit.SHA256.init()",
       "symbols": [
         "$s9CryptoKit6SHA256VACycfC"
       ]
     },
     {
-      "index": 101,
+      "index": 102,
       "identity": "CryptoKit.SHA256.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
       "symbols": [
         "$s9CryptoKit6SHA256V6update13bufferPointerySW_tF"
       ]
     },
     {
-      "index": 102,
+      "index": 103,
       "identity": "CryptoKit.SHA256.finalize-\u003eCryptoKit.SHA256.Digest",
       "symbols": [
         "$s9CryptoKit6SHA256V8finalizeAA0C6DigestVyF"
       ]
     },
     {
-      "index": 104,
+      "index": 105,
       "identity": "CryptoKit.SHA384.blockByteCount.getter",
       "symbols": [
         "$s9CryptoKit6SHA384V14blockByteCountSivgZ"
       ]
     },
     {
-      "index": 105,
+      "index": 106,
       "identity": "CryptoKit.SHA384.byteCount.getter",
       "symbols": [
         "$s9CryptoKit6SHA384V9byteCountSivgZ"
       ]
     },
     {
-      "index": 106,
+      "index": 107,
       "identity": "CryptoKit.SHA384.init()",
       "symbols": [
         "$s9CryptoKit6SHA384VACycfC"
       ]
     },
     {
-      "index": 107,
+      "index": 108,
       "identity": "CryptoKit.SHA384.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
       "symbols": [
         "$s9CryptoKit6SHA384V6update13bufferPointerySW_tF"
       ]
     },
     {
-      "index": 108,
+      "index": 109,
       "identity": "CryptoKit.SHA384.finalize-\u003eCryptoKit.SHA384.Digest",
       "symbols": [
         "$s9CryptoKit6SHA384V8finalizeAA0C6DigestVyF"
       ]
     },
     {
-      "index": 110,
+      "index": 111,
       "identity": "CryptoKit.SHA512.blockByteCount.getter",
       "symbols": [
         "$s9CryptoKit6SHA512V14blockByteCountSivgZ"
       ]
     },
     {
-      "index": 111,
+      "index": 112,
       "identity": "CryptoKit.SHA512.byteCount.getter",
       "symbols": [
         "$s9CryptoKit6SHA512V9byteCountSivgZ"
       ]
     },
     {
-      "index": 112,
+      "index": 113,
       "identity": "CryptoKit.SHA512.init()",
       "symbols": [
         "$s9CryptoKit6SHA512VACycfC"
       ]
     },
     {
-      "index": 113,
+      "index": 114,
       "identity": "CryptoKit.SHA512.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
       "symbols": [
         "$s9CryptoKit6SHA512V6update13bufferPointerySW_tF"
       ]
     },
     {
-      "index": 114,
+      "index": 115,
       "identity": "CryptoKit.SHA512.finalize-\u003eCryptoKit.SHA512.Digest",
       "symbols": [
         "$s9CryptoKit6SHA512V8finalizeAA0C6DigestVyF"
       ]
     },
     {
-      "index": 131,
+      "index": 134,
       "identity": "CryptoKit.SymmetricKeySize.bitCount.getter",
       "symbols": [
         "$s9CryptoKit16SymmetricKeySizeV8bitCountSivg"
       ]
     },
     {
-      "index": 132,
+      "index": 135,
       "identity": "CryptoKit.SymmetricKeySize.bits128.getter",
       "symbols": [
         "$s9CryptoKit16SymmetricKeySizeV7bits128ACvgZ"
       ]
     },
     {
-      "index": 133,
+      "index": 136,
       "identity": "CryptoKit.SymmetricKeySize.bits192.getter",
       "symbols": [
         "$s9CryptoKit16SymmetricKeySizeV7bits192ACvgZ"
       ]
     },
     {
-      "index": 134,
+      "index": 137,
       "identity": "CryptoKit.SymmetricKeySize.bits256.getter",
       "symbols": [
         "$s9CryptoKit16SymmetricKeySizeV7bits256ACvgZ"
       ]
     },
     {
-      "index": 135,
+      "index": 138,
       "identity": "CryptoKit.SymmetricKeySize.init(bitCount: Swift.Int)",
       "symbols": [
         "$s9CryptoKit16SymmetricKeySizeV8bitCountACSi_tcfC"
       ]
     },
     {
-      "index": 171,
+      "index": 177,
       "identity": "CryptoKit.Insecure.SHA1.blockByteCount.getter",
       "symbols": [
         "$s9CryptoKit8InsecureO4SHA1V14blockByteCountSivgZ"
       ]
     },
     {
-      "index": 172,
+      "index": 178,
       "identity": "CryptoKit.Insecure.SHA1.byteCount.getter",
       "symbols": [
         "$s9CryptoKit8InsecureO4SHA1V9byteCountSivgZ"
       ]
     },
     {
-      "index": 173,
+      "index": 179,
       "identity": "CryptoKit.Insecure.SHA1.init()",
       "symbols": [
         "$s9CryptoKit8InsecureO4SHA1VAEycfC"
       ]
     },
     {
-      "index": 174,
+      "index": 180,
       "identity": "CryptoKit.Insecure.SHA1.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
       "symbols": [
         "$s9CryptoKit8InsecureO4SHA1V6update13bufferPointerySW_tF"
       ]
     },
     {
-      "index": 175,
+      "index": 181,
       "identity": "CryptoKit.Insecure.SHA1.finalize-\u003eCryptoKit.Insecure.SHA1.Digest",
       "symbols": [
         "$s9CryptoKit8InsecureO4SHA1V8finalizeAC0D6DigestVyF"
       ]
     },
     {
-      "index": 177,
+      "index": 183,
       "identity": "CryptoKit.Insecure.MD5.blockByteCount.getter",
       "symbols": [
         "$s9CryptoKit8InsecureO3MD5V14blockByteCountSivgZ"
       ]
     },
     {
-      "index": 178,
+      "index": 184,
       "identity": "CryptoKit.Insecure.MD5.byteCount.getter",
       "symbols": [
         "$s9CryptoKit8InsecureO3MD5V9byteCountSivgZ"
       ]
     },
     {
-      "index": 179,
+      "index": 185,
       "identity": "CryptoKit.Insecure.MD5.init()",
       "symbols": [
         "$s9CryptoKit8InsecureO3MD5VAEycfC"
       ]
     },
     {
-      "index": 180,
+      "index": 186,
       "identity": "CryptoKit.Insecure.MD5.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
       "symbols": [
         "$s9CryptoKit8InsecureO3MD5V6update13bufferPointerySW_tF"
       ]
     },
     {
-      "index": 181,
+      "index": 187,
       "identity": "CryptoKit.Insecure.MD5.finalize-\u003eCryptoKit.Insecure.MD5.Digest",
       "symbols": [
         "$s9CryptoKit8InsecureO3MD5V8finalizeAC0D6DigestVyF"
       ]
     },
     {
-      "index": 312,
+      "index": 356,
       "identity": "CryptoKit.SHA256Digest.byteCount.getter",
       "symbols": [
         "$s9CryptoKit12SHA256DigestV9byteCountSivgZ"
       ]
     },
     {
-      "index": 318,
+      "index": 362,
       "identity": "CryptoKit.SHA384Digest.byteCount.getter",
       "symbols": [
         "$s9CryptoKit12SHA384DigestV9byteCountSivgZ"
       ]
     },
     {
-      "index": 324,
+      "index": 368,
       "identity": "CryptoKit.SHA512Digest.byteCount.getter",
       "symbols": [
         "$s9CryptoKit12SHA512DigestV9byteCountSivgZ"
       ]
     },
     {
-      "index": 330,
+      "index": 374,
       "identity": "CryptoKit.Insecure.SHA1Digest.byteCount.getter",
       "symbols": [
         "$s9CryptoKit8InsecureO10SHA1DigestV9byteCountSivgZ"
       ]
     },
     {
-      "index": 336,
+      "index": 380,
       "identity": "CryptoKit.Insecure.MD5Digest.byteCount.getter",
       "symbols": [
         "$s9CryptoKit8InsecureO9MD5DigestV9byteCountSivgZ"
       ]
     },
     {
-      "index": 342,
+      "index": 386,
       "identity": "CryptoKit.SHA3_256Digest.byteCount.getter",
       "symbols": [
         "$s9CryptoKit14SHA3_256DigestV9byteCountSivgZ"
       ]
     },
     {
-      "index": 348,
+      "index": 392,
       "identity": "CryptoKit.SHA3_384Digest.byteCount.getter",
       "symbols": [
         "$s9CryptoKit14SHA3_384DigestV9byteCountSivgZ"
       ]
     },
     {
-      "index": 354,
+      "index": 398,
       "identity": "CryptoKit.SHA3_512Digest.byteCount.getter",
       "symbols": [
         "$s9CryptoKit14SHA3_512DigestV9byteCountSivgZ"
       ]
     },
     {
-      "index": 360,
+      "index": 404,
       "identity": "CryptoKit.ext:SecureEnclave.isAvailable.getter",
       "symbols": [
         "$s9CryptoKit13SecureEnclaveO11isAvailableSbvgZ"
       ]
     },
     {
-      "index": 398,
+      "index": 449,
       "identity": "CryptoKit.P256.Signing.PrivateKey.init(compactRepresentable: Swift.Bool)",
       "symbols": [
         "$s9CryptoKit4P256O7SigningO10PrivateKeyV20compactRepresentableAGSb_tcfC"
       ]
     },
     {
-      "index": 404,
+      "index": 458,
       "identity": "CryptoKit.P256.Signing.PrivateKey.pemRepresentation.getter",
       "symbols": [
         "$s9CryptoKit4P256O7SigningO10PrivateKeyV17pemRepresentationSSvg"
       ]
     },
     {
-      "index": 415,
+      "index": 474,
       "identity": "CryptoKit.P256.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool)",
       "symbols": [
         "$s9CryptoKit4P256O12KeyAgreementO07PrivateD0V20compactRepresentableAGSb_tcfC"
       ]
     },
     {
-      "index": 421,
+      "index": 483,
       "identity": "CryptoKit.P256.KeyAgreement.PrivateKey.pemRepresentation.getter",
       "symbols": [
         "$s9CryptoKit4P256O12KeyAgreementO07PrivateD0V17pemRepresentationSSvg"
       ]
     },
     {
-      "index": 432,
+      "index": 499,
       "identity": "CryptoKit.P384.Signing.PrivateKey.init(compactRepresentable: Swift.Bool)",
       "symbols": [
         "$s9CryptoKit4P384O7SigningO10PrivateKeyV20compactRepresentableAGSb_tcfC"
       ]
     },
     {
-      "index": 438,
+      "index": 508,
       "identity": "CryptoKit.P384.Signing.PrivateKey.pemRepresentation.getter",
       "symbols": [
         "$s9CryptoKit4P384O7SigningO10PrivateKeyV17pemRepresentationSSvg"
       ]
     },
     {
-      "index": 449,
+      "index": 524,
       "identity": "CryptoKit.P384.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool)",
       "symbols": [
         "$s9CryptoKit4P384O12KeyAgreementO07PrivateD0V20compactRepresentableAGSb_tcfC"
       ]
     },
     {
-      "index": 455,
+      "index": 533,
       "identity": "CryptoKit.P384.KeyAgreement.PrivateKey.pemRepresentation.getter",
       "symbols": [
         "$s9CryptoKit4P384O12KeyAgreementO07PrivateD0V17pemRepresentationSSvg"
       ]
     },
     {
-      "index": 466,
+      "index": 549,
       "identity": "CryptoKit.P521.Signing.PrivateKey.init(compactRepresentable: Swift.Bool)",
       "symbols": [
         "$s9CryptoKit4P521O7SigningO10PrivateKeyV20compactRepresentableAGSb_tcfC"
       ]
     },
     {
-      "index": 472,
+      "index": 558,
       "identity": "CryptoKit.P521.Signing.PrivateKey.pemRepresentation.getter",
       "symbols": [
         "$s9CryptoKit4P521O7SigningO10PrivateKeyV17pemRepresentationSSvg"
       ]
     },
     {
-      "index": 483,
+      "index": 574,
       "identity": "CryptoKit.P521.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool)",
       "symbols": [
         "$s9CryptoKit4P521O12KeyAgreementO07PrivateD0V20compactRepresentableAGSb_tcfC"
       ]
     },
     {
-      "index": 489,
+      "index": 583,
       "identity": "CryptoKit.P521.KeyAgreement.PrivateKey.pemRepresentation.getter",
       "symbols": [
         "$s9CryptoKit4P521O12KeyAgreementO07PrivateD0V17pemRepresentationSSvg"
@@ -1113,6 +1113,16 @@
     },
     {
       "index": 85,
+      "identity": "CryptoKit.HPKEPublicKeySerialization.init(_: D, kem: CryptoKit.HPKE.KEM)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 86,
       "identity": "CryptoKit.HPKEPublicKeySerialization.hpkeRepresentation:kem=CryptoKit.HPKE.KEM#false-\u003eFoundation.Data",
       "name": "hpkeRepresentation",
       "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol",
@@ -1122,7 +1132,7 @@
       ]
     },
     {
-      "index": 86,
+      "index": 87,
       "identity": "CryptoKit.HPKEDiffieHellmanPrivateKeyGeneration.init()",
       "name": "(unnamed init)",
       "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol",
@@ -1132,7 +1142,7 @@
       ]
     },
     {
-      "index": 87,
+      "index": 88,
       "identity": "CryptoKit.HPKEKEMPrivateKeyGeneration.init()",
       "name": "(unnamed init)",
       "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
@@ -1142,7 +1152,7 @@
       ]
     },
     {
-      "index": 88,
+      "index": 89,
       "identity": "CryptoKit.HPKE.DHKEM",
       "name": "DHKEM",
       "reason": "receiver parent is not a resilient struct",
@@ -1151,7 +1161,7 @@
       ]
     },
     {
-      "index": 89,
+      "index": 90,
       "identity": "CryptoKit.ext:SecureEnclave.P256.KeyAgreement.PrivateKey.sharedSecretFromKeyAgreement:with=CryptoKit.P256.KeyAgreement.PublicKey#false-\u003eCryptoKit.SharedSecret",
       "name": "sharedSecretFromKeyAgreement",
       "reason": "unsupported-shape: member of extension CryptoKit.SecureEnclave.P256.KeyAgreement.PrivateKey; extension has conformance",
@@ -1160,7 +1170,7 @@
       ]
     },
     {
-      "index": 90,
+      "index": 91,
       "identity": "CryptoKit..HKDF\u003cH\u003e",
       "name": "HKDF\u003cH\u003e",
       "reason": "not a function; only functions are bound",
@@ -1169,7 +1179,7 @@
       ]
     },
     {
-      "index": 91,
+      "index": 92,
       "identity": "CryptoKit.HKDF.deriveKey:inputKeyMaterial=CryptoKit.SymmetricKey#false:salt=Salt#false:info=Info#false:outputByteCount=Swift.Int#false-\u003eCryptoKit.SymmetricKey",
       "name": "deriveKey",
       "reason": "generic receiver parent",
@@ -1179,7 +1189,7 @@
       ]
     },
     {
-      "index": 92,
+      "index": 93,
       "identity": "CryptoKit.HKDF.deriveKey:inputKeyMaterial=CryptoKit.SymmetricKey#false:info=Info#false:outputByteCount=Swift.Int#false-\u003eCryptoKit.SymmetricKey",
       "name": "deriveKey",
       "reason": "generic receiver parent",
@@ -1189,7 +1199,7 @@
       ]
     },
     {
-      "index": 93,
+      "index": 94,
       "identity": "CryptoKit.HKDF.deriveKey:inputKeyMaterial=CryptoKit.SymmetricKey#false:salt=Salt#false:outputByteCount=Swift.Int#false-\u003eCryptoKit.SymmetricKey",
       "name": "deriveKey",
       "reason": "generic receiver parent",
@@ -1199,7 +1209,7 @@
       ]
     },
     {
-      "index": 94,
+      "index": 95,
       "identity": "CryptoKit.HKDF.deriveKey:inputKeyMaterial=CryptoKit.SymmetricKey#false:outputByteCount=Swift.Int#false-\u003eCryptoKit.SymmetricKey",
       "name": "deriveKey",
       "reason": "generic receiver parent",
@@ -1209,7 +1219,7 @@
       ]
     },
     {
-      "index": 95,
+      "index": 96,
       "identity": "CryptoKit.HKDF.extract:inputKeyMaterial=CryptoKit.SymmetricKey#false:salt=Salt?#false-\u003eCryptoKit.HashedAuthenticationCode\u003cH\u003e",
       "name": "extract",
       "reason": "generic receiver parent",
@@ -1219,7 +1229,7 @@
       ]
     },
     {
-      "index": 96,
+      "index": 97,
       "identity": "CryptoKit.HKDF.expand:pseudoRandomKey=PRK#false:info=Info?#false:outputByteCount=Swift.Int#false-\u003eCryptoKit.SymmetricKey",
       "name": "expand",
       "reason": "generic receiver parent",
@@ -1229,7 +1239,7 @@
       ]
     },
     {
-      "index": 97,
+      "index": 98,
       "identity": "CryptoKit..SHA256",
       "name": "SHA256",
       "reason": "not a function; only functions are bound",
@@ -1238,7 +1248,7 @@
       ]
     },
     {
-      "index": 103,
+      "index": 104,
       "identity": "CryptoKit..SHA384",
       "name": "SHA384",
       "reason": "not a function; only functions are bound",
@@ -1247,7 +1257,7 @@
       ]
     },
     {
-      "index": 109,
+      "index": 110,
       "identity": "CryptoKit..SHA512",
       "name": "SHA512",
       "reason": "not a function; only functions are bound",
@@ -1256,7 +1266,7 @@
       ]
     },
     {
-      "index": 115,
+      "index": 116,
       "identity": "CryptoKit..Insecure",
       "name": "Insecure",
       "reason": "not a function; only functions are bound",
@@ -1265,7 +1275,7 @@
       ]
     },
     {
-      "index": 116,
+      "index": 117,
       "identity": "CryptoKit.AES.KeyWrap",
       "name": "KeyWrap",
       "reason": "receiver parent is not a resilient struct",
@@ -1274,7 +1284,7 @@
       ]
     },
     {
-      "index": 117,
+      "index": 118,
       "identity": "CryptoKit.ext:AES.wrap:=CryptoKit.SymmetricKey#false:using=CryptoKit.SymmetricKey#false-\u003eFoundation.Data",
       "name": "wrap",
       "reason": "unsupported-shape: member of extension CryptoKit.AES; nested extension",
@@ -1283,7 +1293,7 @@
       ]
     },
     {
-      "index": 118,
+      "index": 119,
       "identity": "CryptoKit.ext:AES.unwrap:=WrappedKey#false:using=CryptoKit.SymmetricKey#false-\u003eCryptoKit.SymmetricKey",
       "name": "unwrap",
       "reason": "generic-runtime: conformance requirement WrappedKey : Foundation.DataProtocol; no witness table is acquired",
@@ -1292,7 +1302,7 @@
       ]
     },
     {
-      "index": 119,
+      "index": 120,
       "identity": "CryptoKit..ChaChaPoly",
       "name": "ChaChaPoly",
       "reason": "not a function; only functions are bound",
@@ -1301,7 +1311,7 @@
       ]
     },
     {
-      "index": 120,
+      "index": 121,
       "identity": "CryptoKit.ChaChaPoly.seal:=Plaintext#false:using=CryptoKit.SymmetricKey#false:nonce=CryptoKit.ChaChaPoly.Nonce?#false:authenticating=AuthenticatedData#false-\u003eCryptoKit.ChaChaPoly.SealedBox",
       "name": "seal",
       "reason": "receiver parent is not a resilient struct",
@@ -1311,7 +1321,7 @@
       ]
     },
     {
-      "index": 121,
+      "index": 122,
       "identity": "CryptoKit.ChaChaPoly.seal:=Plaintext#false:using=CryptoKit.SymmetricKey#false:nonce=CryptoKit.ChaChaPoly.Nonce?#false-\u003eCryptoKit.ChaChaPoly.SealedBox",
       "name": "seal",
       "reason": "receiver parent is not a resilient struct",
@@ -1321,7 +1331,7 @@
       ]
     },
     {
-      "index": 122,
+      "index": 123,
       "identity": "CryptoKit.ChaChaPoly.open:=CryptoKit.ChaChaPoly.SealedBox#false:using=CryptoKit.SymmetricKey#false:authenticating=AuthenticatedData#false-\u003eFoundation.Data",
       "name": "open",
       "reason": "receiver parent is not a resilient struct",
@@ -1331,7 +1341,7 @@
       ]
     },
     {
-      "index": 123,
+      "index": 124,
       "identity": "CryptoKit.ChaChaPoly.open:=CryptoKit.ChaChaPoly.SealedBox#false:using=CryptoKit.SymmetricKey#false-\u003eFoundation.Data",
       "name": "open",
       "reason": "receiver parent is not a resilient struct",
@@ -1341,7 +1351,7 @@
       ]
     },
     {
-      "index": 124,
+      "index": 125,
       "identity": "CryptoKit.ChaChaPoly.SealedBox",
       "name": "SealedBox",
       "reason": "receiver parent is not a resilient struct",
@@ -1350,7 +1360,7 @@
       ]
     },
     {
-      "index": 125,
+      "index": 126,
       "identity": "CryptoKit.ChaChaPoly.SealedBox.combined.getter",
       "name": "combined",
       "reason": "unsupported property type",
@@ -1360,7 +1370,7 @@
       ]
     },
     {
-      "index": 126,
+      "index": 127,
       "identity": "CryptoKit.ChaChaPoly.SealedBox.tag.getter",
       "name": "tag",
       "reason": "unsupported property type",
@@ -1370,7 +1380,7 @@
       ]
     },
     {
-      "index": 127,
+      "index": 128,
       "identity": "CryptoKit.ChaChaPoly.SealedBox.ciphertext.getter",
       "name": "ciphertext",
       "reason": "unsupported property type",
@@ -1380,7 +1390,7 @@
       ]
     },
     {
-      "index": 128,
+      "index": 129,
       "identity": "CryptoKit.ChaChaPoly.SealedBox.nonce.getter",
       "name": "nonce",
       "reason": "unsupported property type",
@@ -1390,7 +1400,27 @@
       ]
     },
     {
-      "index": 129,
+      "index": 130,
+      "identity": "CryptoKit.ChaChaPoly.SealedBox.init(combined: D)",
+      "name": "(unnamed init)",
+      "reason": "frozen receiver",
+      "receiver_reasons": [
+        "frozen receiver",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 131,
+      "identity": "CryptoKit.ChaChaPoly.SealedBox.init(nonce: CryptoKit.ChaChaPoly.Nonce, ciphertext: C, tag: T)",
+      "name": "(unnamed init)",
+      "reason": "frozen receiver",
+      "receiver_reasons": [
+        "frozen receiver",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 132,
       "identity": "CryptoKit..AES",
       "name": "AES",
       "reason": "not a function; only functions are bound",
@@ -1399,7 +1429,7 @@
       ]
     },
     {
-      "index": 130,
+      "index": 133,
       "identity": "CryptoKit..SymmetricKeySize",
       "name": "SymmetricKeySize",
       "reason": "not a function; only functions are bound",
@@ -1408,7 +1438,7 @@
       ]
     },
     {
-      "index": 136,
+      "index": 139,
       "identity": "CryptoKit..SymmetricKey",
       "name": "SymmetricKey",
       "reason": "not a function; only functions are bound",
@@ -1417,7 +1447,7 @@
       ]
     },
     {
-      "index": 137,
+      "index": 140,
       "identity": "CryptoKit.SymmetricKey.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
       "name": "withUnsafeBytes",
       "reason": "generic: generic signature",
@@ -1427,7 +1457,17 @@
       ]
     },
     {
-      "index": 138,
+      "index": 141,
+      "identity": "CryptoKit.SymmetricKey.init(data: D)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 142,
       "identity": "CryptoKit.SymmetricKey.init(size: CryptoKit.SymmetricKeySize)",
       "name": "(unnamed init)",
       "reason": "initializer is ambiguous or unsupported",
@@ -1437,7 +1477,7 @@
       ]
     },
     {
-      "index": 139,
+      "index": 143,
       "identity": "CryptoKit.SymmetricKey.bitCount.getter",
       "name": "bitCount",
       "reason": "property accessor is unresolved or unsupported",
@@ -1447,7 +1487,7 @@
       ]
     },
     {
-      "index": 140,
+      "index": 144,
       "identity": "CryptoKit.ext:SymmetricKey.==:lhs=CryptoKit.SymmetricKey#false:rhs=CryptoKit.SymmetricKey#false-\u003eSwift.Bool",
       "name": "==",
       "reason": "unsupported-shape: member of extension CryptoKit.SymmetricKey; extension has conformance",
@@ -1456,7 +1496,7 @@
       ]
     },
     {
-      "index": 141,
+      "index": 145,
       "identity": "CryptoKit.HashFunction.blockByteCount.getter",
       "name": "blockByteCount",
       "reason": "static receiver property is unsupported",
@@ -1466,7 +1506,7 @@
       ]
     },
     {
-      "index": 142,
+      "index": 146,
       "identity": "CryptoKit.HashFunction.init()",
       "name": "(unnamed init)",
       "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol",
@@ -1476,7 +1516,7 @@
       ]
     },
     {
-      "index": 143,
+      "index": 147,
       "identity": "CryptoKit.HashFunction.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
       "name": "update",
       "reason": "mutating-self: mutating method; self is inout and its storage is unmeasured",
@@ -1486,7 +1526,7 @@
       ]
     },
     {
-      "index": 144,
+      "index": 148,
       "identity": "CryptoKit.HashFunction.finalize-\u003eSelf.Digest",
       "name": "finalize",
       "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol",
@@ -1496,7 +1536,7 @@
       ]
     },
     {
-      "index": 145,
+      "index": 149,
       "identity": "CryptoKit.ext:HashFunction.hash:bufferPointer=Swift.UnsafeRawBufferPointer#false-\u003eSelf.Digest",
       "name": "hash",
       "reason": "inlinable: inlinable declaration; no function mangler names its symbol to resolve",
@@ -1505,7 +1545,7 @@
       ]
     },
     {
-      "index": 146,
+      "index": 150,
       "identity": "CryptoKit.ext:HashFunction.hash:data=D#false-\u003eSelf.Digest",
       "name": "hash",
       "reason": "inlinable: inlinable declaration; no function mangler names its symbol to resolve",
@@ -1514,7 +1554,7 @@
       ]
     },
     {
-      "index": 147,
+      "index": 151,
       "identity": "CryptoKit.ext:HashFunction.update:data=D#false",
       "name": "update",
       "reason": "inlinable: inlinable declaration; no function mangler names its symbol to resolve",
@@ -1523,7 +1563,7 @@
       ]
     },
     {
-      "index": 148,
+      "index": 152,
       "identity": "CryptoKit.AES.GCM",
       "name": "GCM",
       "reason": "receiver parent is not a resilient struct",
@@ -1532,7 +1572,7 @@
       ]
     },
     {
-      "index": 149,
+      "index": 153,
       "identity": "CryptoKit.ext:AES.seal:=Plaintext#false:using=CryptoKit.SymmetricKey#false:nonce=CryptoKit.AES.GCM.Nonce?#false:authenticating=AuthenticatedData#false-\u003eCryptoKit.AES.GCM.SealedBox",
       "name": "seal",
       "reason": "generic-runtime: conformance requirement Plaintext : Foundation.DataProtocol; no witness table is acquired",
@@ -1541,7 +1581,7 @@
       ]
     },
     {
-      "index": 150,
+      "index": 154,
       "identity": "CryptoKit.ext:AES.seal:=Plaintext#false:using=CryptoKit.SymmetricKey#false:nonce=CryptoKit.AES.GCM.Nonce?#false-\u003eCryptoKit.AES.GCM.SealedBox",
       "name": "seal",
       "reason": "generic-runtime: conformance requirement Plaintext : Foundation.DataProtocol; no witness table is acquired",
@@ -1550,7 +1590,7 @@
       ]
     },
     {
-      "index": 151,
+      "index": 155,
       "identity": "CryptoKit.ext:AES.open:=CryptoKit.AES.GCM.SealedBox#false:using=CryptoKit.SymmetricKey#false:authenticating=AuthenticatedData#false-\u003eFoundation.Data",
       "name": "open",
       "reason": "generic-runtime: conformance requirement AuthenticatedData : Foundation.DataProtocol; no witness table is acquired",
@@ -1559,7 +1599,7 @@
       ]
     },
     {
-      "index": 152,
+      "index": 156,
       "identity": "CryptoKit.ext:AES.open:=CryptoKit.AES.GCM.SealedBox#false:using=CryptoKit.SymmetricKey#false-\u003eFoundation.Data",
       "name": "open",
       "reason": "unsupported-shape: member of extension CryptoKit.AES; nested extension",
@@ -1568,7 +1608,7 @@
       ]
     },
     {
-      "index": 153,
+      "index": 157,
       "identity": "CryptoKit.ext:AES.GCM.SealedBox",
       "name": "SealedBox",
       "reason": "not a function; only functions are bound",
@@ -1577,7 +1617,7 @@
       ]
     },
     {
-      "index": 154,
+      "index": 158,
       "identity": "CryptoKit.ext:AES.GCM.tag.getter",
       "name": "tag",
       "reason": "not a function; only functions are bound",
@@ -1586,7 +1626,7 @@
       ]
     },
     {
-      "index": 155,
+      "index": 159,
       "identity": "CryptoKit.ext:AES.GCM.ciphertext.getter",
       "name": "ciphertext",
       "reason": "not a function; only functions are bound",
@@ -1595,7 +1635,7 @@
       ]
     },
     {
-      "index": 156,
+      "index": 160,
       "identity": "CryptoKit.ext:AES.GCM.nonce.getter",
       "name": "nonce",
       "reason": "not a function; only functions are bound",
@@ -1604,7 +1644,7 @@
       ]
     },
     {
-      "index": 157,
+      "index": 161,
       "identity": "CryptoKit.ext:AES.GCM.combined.getter",
       "name": "combined",
       "reason": "not a function; only functions are bound",
@@ -1613,7 +1653,7 @@
       ]
     },
     {
-      "index": 158,
+      "index": 162,
       "identity": "CryptoKit.ext:AES.GCM.init(combined: Foundation.Data)",
       "name": "(unnamed init)",
       "reason": "not a function; only functions are bound",
@@ -1622,7 +1662,25 @@
       ]
     },
     {
-      "index": 159,
+      "index": 163,
+      "identity": "CryptoKit.ext:AES.GCM.init(combined: D)",
+      "name": "(unnamed init)",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 164,
+      "identity": "CryptoKit.ext:AES.GCM.init(nonce: CryptoKit.AES.GCM.Nonce, ciphertext: C, tag: T)",
+      "name": "(unnamed init)",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 165,
       "identity": "CryptoKit.DiffieHellmanKeyAgreement.publicKey.getter",
       "name": "publicKey",
       "reason": "unsupported property type",
@@ -1632,7 +1690,7 @@
       ]
     },
     {
-      "index": 160,
+      "index": 166,
       "identity": "CryptoKit.DiffieHellmanKeyAgreement.sharedSecretFromKeyAgreement:with=Self.PublicKey#false-\u003eCryptoKit.SharedSecret",
       "name": "sharedSecretFromKeyAgreement",
       "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol",
@@ -1642,7 +1700,7 @@
       ]
     },
     {
-      "index": 161,
+      "index": 167,
       "identity": "CryptoKit..SharedSecret",
       "name": "SharedSecret",
       "reason": "not a function; only functions are bound",
@@ -1651,7 +1709,7 @@
       ]
     },
     {
-      "index": 162,
+      "index": 168,
       "identity": "CryptoKit.SharedSecret.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
       "name": "withUnsafeBytes",
       "reason": "generic: generic signature",
@@ -1661,7 +1719,7 @@
       ]
     },
     {
-      "index": 163,
+      "index": 169,
       "identity": "CryptoKit.SharedSecret.x963DerivedSymmetricKey:using=H.Type#false:sharedInfo=SI#false:outputByteCount=Swift.Int#false-\u003eCryptoKit.SymmetricKey",
       "name": "x963DerivedSymmetricKey",
       "reason": "generic-runtime: conformance requirement H : CryptoKit.HashFunction; no witness table is acquired",
@@ -1671,7 +1729,7 @@
       ]
     },
     {
-      "index": 164,
+      "index": 170,
       "identity": "CryptoKit.SharedSecret.hkdfDerivedSymmetricKey:using=H.Type#false:salt=Salt#false:sharedInfo=SI#false:outputByteCount=Swift.Int#false-\u003eCryptoKit.SymmetricKey",
       "name": "hkdfDerivedSymmetricKey",
       "reason": "generic-runtime: conformance requirement H : CryptoKit.HashFunction; no witness table is acquired",
@@ -1681,7 +1739,7 @@
       ]
     },
     {
-      "index": 165,
+      "index": 171,
       "identity": "CryptoKit.ext:SharedSecret.hash:into=Swift.Hasher#true",
       "name": "hash",
       "reason": "unsupported-shape: member of extension CryptoKit.SharedSecret; extension has conformance",
@@ -1690,7 +1748,7 @@
       ]
     },
     {
-      "index": 166,
+      "index": 172,
       "identity": "CryptoKit.ext:SharedSecret.hashValue.getter",
       "name": "hashValue",
       "reason": "not a function; only functions are bound",
@@ -1699,7 +1757,7 @@
       ]
     },
     {
-      "index": 167,
+      "index": 173,
       "identity": "CryptoKit.ext:SharedSecret.==:lhs=CryptoKit.SharedSecret#false:rhs=CryptoKit.SharedSecret#false-\u003eSwift.Bool",
       "name": "==",
       "reason": "unsupported-shape: member of extension CryptoKit.SharedSecret; extension has conformance",
@@ -1708,7 +1766,7 @@
       ]
     },
     {
-      "index": 168,
+      "index": 174,
       "identity": "CryptoKit.ext:SharedSecret.==:lhs=CryptoKit.SharedSecret#false:rhs=D#false-\u003eSwift.Bool",
       "name": "==",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
@@ -1717,7 +1775,7 @@
       ]
     },
     {
-      "index": 169,
+      "index": 175,
       "identity": "CryptoKit.ext:SharedSecret.description.getter",
       "name": "description",
       "reason": "not a function; only functions are bound",
@@ -1726,7 +1784,7 @@
       ]
     },
     {
-      "index": 170,
+      "index": 176,
       "identity": "CryptoKit.Insecure.SHA1",
       "name": "SHA1",
       "reason": "receiver parent is not a resilient struct",
@@ -1735,7 +1793,7 @@
       ]
     },
     {
-      "index": 176,
+      "index": 182,
       "identity": "CryptoKit.Insecure.MD5",
       "name": "MD5",
       "reason": "receiver parent is not a resilient struct",
@@ -1744,7 +1802,16 @@
       ]
     },
     {
-      "index": 182,
+      "index": 188,
+      "identity": "CryptoKit.ext:Curve25519.KeyAgreement.PublicKey.init(_: D, kem: CryptoKit.HPKE.KEM)",
+      "name": "(unnamed init)",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 189,
       "identity": "CryptoKit.ext:Curve25519.KeyAgreement.PublicKey.hpkeRepresentation:kem=CryptoKit.HPKE.KEM#false-\u003eFoundation.Data",
       "name": "hpkeRepresentation",
       "reason": "unsupported-shape: member of extension CryptoKit.Curve25519.KeyAgreement.PublicKey; extension has conformance",
@@ -1753,7 +1820,7 @@
       ]
     },
     {
-      "index": 183,
+      "index": 190,
       "identity": "CryptoKit.MessageAuthenticationCode.byteCount.getter",
       "name": "byteCount",
       "reason": "property accessor is unresolved or unsupported",
@@ -1763,7 +1830,7 @@
       ]
     },
     {
-      "index": 184,
+      "index": 191,
       "identity": "CryptoKit.ext:MessageAuthenticationCode.==:lhs=Self#false:rhs=Self#false-\u003eSwift.Bool",
       "name": "==",
       "reason": "unsupported-shape: member of extension CryptoKit.MessageAuthenticationCode; extension target is a protocol; witness and conforming-self dispatch are unmeasured",
@@ -1772,7 +1839,7 @@
       ]
     },
     {
-      "index": 185,
+      "index": 192,
       "identity": "CryptoKit.ext:MessageAuthenticationCode.==:lhs=Self#false:rhs=D#false-\u003eSwift.Bool",
       "name": "==",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
@@ -1781,7 +1848,7 @@
       ]
     },
     {
-      "index": 186,
+      "index": 193,
       "identity": "CryptoKit.ext:MessageAuthenticationCode.makeIterator-\u003eSwift.Array\u003cSwift.UInt8\u003e.Iterator",
       "name": "makeIterator",
       "reason": "unsupported-shape: member of extension CryptoKit.MessageAuthenticationCode; extension target is a protocol; witness and conforming-self dispatch are unmeasured",
@@ -1790,7 +1857,7 @@
       ]
     },
     {
-      "index": 187,
+      "index": 194,
       "identity": "CryptoKit.ext:MessageAuthenticationCode.description.getter",
       "name": "description",
       "reason": "not a function; only functions are bound",
@@ -1799,7 +1866,7 @@
       ]
     },
     {
-      "index": 188,
+      "index": 195,
       "identity": "CryptoKit..CryptoKitError",
       "name": "CryptoKitError",
       "reason": "not a function; only functions are bound",
@@ -1808,7 +1875,7 @@
       ]
     },
     {
-      "index": 189,
+      "index": 196,
       "identity": "CryptoKit.ext:CryptoKitError.==:a=CryptoKit.CryptoKitError#false:b=CryptoKit.CryptoKitError#false-\u003eSwift.Bool",
       "name": "==",
       "reason": "unsupported-shape: member of extension CryptoKit.CryptoKitError; extension has conformance",
@@ -1817,7 +1884,7 @@
       ]
     },
     {
-      "index": 190,
+      "index": 197,
       "identity": "CryptoKit.ext:CryptoKitError.hash:into=Swift.Hasher#true",
       "name": "hash",
       "reason": "unsupported-shape: member of extension CryptoKit.CryptoKitError; extension has conformance",
@@ -1826,7 +1893,7 @@
       ]
     },
     {
-      "index": 191,
+      "index": 198,
       "identity": "CryptoKit.ext:CryptoKitError.hashValue.getter",
       "name": "hashValue",
       "reason": "not a function; only functions are bound",
@@ -1835,7 +1902,7 @@
       ]
     },
     {
-      "index": 192,
+      "index": 199,
       "identity": "CryptoKit..CryptoKitASN1Error",
       "name": "CryptoKitASN1Error",
       "reason": "not a function; only functions are bound",
@@ -1844,7 +1911,7 @@
       ]
     },
     {
-      "index": 193,
+      "index": 200,
       "identity": "CryptoKit.CryptoKitASN1Error.==:a=CryptoKit.CryptoKitASN1Error#false:b=CryptoKit.CryptoKitASN1Error#false-\u003eSwift.Bool",
       "name": "==",
       "reason": "receiver parent is not a resilient struct",
@@ -1854,7 +1921,7 @@
       ]
     },
     {
-      "index": 194,
+      "index": 201,
       "identity": "CryptoKit.CryptoKitASN1Error.hash:into=Swift.Hasher#true",
       "name": "hash",
       "reason": "receiver parent is not a resilient struct",
@@ -1864,7 +1931,7 @@
       ]
     },
     {
-      "index": 195,
+      "index": 202,
       "identity": "CryptoKit.CryptoKitASN1Error.hashValue.getter",
       "name": "hashValue",
       "reason": "property accessor is unresolved or unsupported",
@@ -1874,7 +1941,7 @@
       ]
     },
     {
-      "index": 196,
+      "index": 203,
       "identity": "CryptoKit.Curve25519.KeyAgreement",
       "name": "KeyAgreement",
       "reason": "receiver parent is not a resilient struct",
@@ -1883,7 +1950,7 @@
       ]
     },
     {
-      "index": 197,
+      "index": 204,
       "identity": "CryptoKit.Curve25519.KeyAgreement.PublicKey",
       "name": "PublicKey",
       "reason": "receiver parent is not a resilient struct",
@@ -1893,7 +1960,17 @@
       ]
     },
     {
-      "index": 198,
+      "index": 205,
+      "identity": "CryptoKit.Curve25519.KeyAgreement.PublicKey.init(rawRepresentation: D)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 206,
       "identity": "CryptoKit.Curve25519.KeyAgreement.PublicKey.rawRepresentation.getter",
       "name": "rawRepresentation",
       "reason": "unsupported property type",
@@ -1903,7 +1980,7 @@
       ]
     },
     {
-      "index": 199,
+      "index": 207,
       "identity": "CryptoKit.Curve25519.KeyAgreement.PrivateKey",
       "name": "PrivateKey",
       "reason": "receiver parent is not a resilient struct",
@@ -1913,7 +1990,7 @@
       ]
     },
     {
-      "index": 200,
+      "index": 208,
       "identity": "CryptoKit.Curve25519.KeyAgreement.PrivateKey.init()",
       "name": "(unnamed init)",
       "reason": "initializer is ambiguous or unsupported",
@@ -1923,7 +2000,7 @@
       ]
     },
     {
-      "index": 201,
+      "index": 209,
       "identity": "CryptoKit.Curve25519.KeyAgreement.PrivateKey.publicKey.getter",
       "name": "publicKey",
       "reason": "unsupported property type",
@@ -1933,7 +2010,17 @@
       ]
     },
     {
-      "index": 202,
+      "index": 210,
+      "identity": "CryptoKit.Curve25519.KeyAgreement.PrivateKey.init(rawRepresentation: D)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 211,
       "identity": "CryptoKit.Curve25519.KeyAgreement.PrivateKey.sharedSecretFromKeyAgreement:with=CryptoKit.Curve25519.KeyAgreement.PublicKey#false-\u003eCryptoKit.SharedSecret",
       "name": "sharedSecretFromKeyAgreement",
       "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
@@ -1943,7 +2030,7 @@
       ]
     },
     {
-      "index": 203,
+      "index": 212,
       "identity": "CryptoKit.Curve25519.KeyAgreement.PrivateKey.rawRepresentation.getter",
       "name": "rawRepresentation",
       "reason": "unsupported property type",
@@ -1953,7 +2040,7 @@
       ]
     },
     {
-      "index": 204,
+      "index": 213,
       "identity": "CryptoKit..HPKE",
       "name": "HPKE",
       "reason": "not a function; only functions are bound",
@@ -1962,7 +2049,7 @@
       ]
     },
     {
-      "index": 205,
+      "index": 214,
       "identity": "CryptoKit.HPKE.Sender",
       "name": "Sender",
       "reason": "receiver parent is not a resilient struct",
@@ -1971,7 +2058,7 @@
       ]
     },
     {
-      "index": 206,
+      "index": 215,
       "identity": "CryptoKit.HPKE.Sender.encapsulatedKey.getter",
       "name": "encapsulatedKey",
       "reason": "unsupported property type",
@@ -1981,7 +2068,7 @@
       ]
     },
     {
-      "index": 207,
+      "index": 216,
       "identity": "CryptoKit.HPKE.Sender.exportSecret:context=Context#false:outputByteCount=Swift.Int#false-\u003eCryptoKit.SymmetricKey",
       "name": "exportSecret",
       "reason": "generic-runtime: conformance requirement Context : Foundation.DataProtocol; no witness table is acquired",
@@ -1991,7 +2078,57 @@
       ]
     },
     {
-      "index": 208,
+      "index": 217,
+      "identity": "CryptoKit.HPKE.Sender.init(recipientKey: PK, ciphersuite: CryptoKit.HPKE.Ciphersuite, info: Foundation.Data)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement PK : CryptoKit.HPKEDiffieHellmanPublicKey; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement PK : CryptoKit.HPKEDiffieHellmanPublicKey; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 218,
+      "identity": "CryptoKit.HPKE.Sender.init(recipientKey: PK, ciphersuite: CryptoKit.HPKE.Ciphersuite, info: Foundation.Data)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement PK : CryptoKit.HPKEKEMPublicKey; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement PK : CryptoKit.HPKEKEMPublicKey; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 219,
+      "identity": "CryptoKit.HPKE.Sender.init(recipientKey: PK, ciphersuite: CryptoKit.HPKE.Ciphersuite, info: Foundation.Data, presharedKey: CryptoKit.SymmetricKey, presharedKeyIdentifier: Foundation.Data)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement PK : CryptoKit.HPKEDiffieHellmanPublicKey; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement PK : CryptoKit.HPKEDiffieHellmanPublicKey; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 220,
+      "identity": "CryptoKit.HPKE.Sender.init(recipientKey: SK.PublicKey, ciphersuite: CryptoKit.HPKE.Ciphersuite, info: Foundation.Data, authenticatedBy: SK)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement SK : CryptoKit.HPKEDiffieHellmanPrivateKey; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement SK : CryptoKit.HPKEDiffieHellmanPrivateKey; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 221,
+      "identity": "CryptoKit.HPKE.Sender.init(recipientKey: SK.PublicKey, ciphersuite: CryptoKit.HPKE.Ciphersuite, info: Foundation.Data, authenticatedBy: SK, presharedKey: CryptoKit.SymmetricKey, presharedKeyIdentifier: Foundation.Data)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement SK : CryptoKit.HPKEDiffieHellmanPrivateKey; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement SK : CryptoKit.HPKEDiffieHellmanPrivateKey; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 222,
       "identity": "CryptoKit.HPKE.Sender.seal:=M#false:authenticating=AD#false-\u003eFoundation.Data",
       "name": "seal",
       "reason": "generic-runtime: conformance requirement M : Foundation.DataProtocol; no witness table is acquired",
@@ -2001,7 +2138,7 @@
       ]
     },
     {
-      "index": 209,
+      "index": 223,
       "identity": "CryptoKit.HPKE.Sender.seal:=M#false-\u003eFoundation.Data",
       "name": "seal",
       "reason": "generic-runtime: conformance requirement M : Foundation.DataProtocol; no witness table is acquired",
@@ -2011,7 +2148,7 @@
       ]
     },
     {
-      "index": 210,
+      "index": 224,
       "identity": "CryptoKit.HPKE.Recipient",
       "name": "Recipient",
       "reason": "receiver parent is not a resilient struct",
@@ -2020,7 +2157,7 @@
       ]
     },
     {
-      "index": 211,
+      "index": 225,
       "identity": "CryptoKit.HPKE.Recipient.exportSecret:context=Context#false:outputByteCount=Swift.Int#false-\u003eCryptoKit.SymmetricKey",
       "name": "exportSecret",
       "reason": "generic-runtime: conformance requirement Context : Foundation.DataProtocol; no witness table is acquired",
@@ -2030,7 +2167,57 @@
       ]
     },
     {
-      "index": 212,
+      "index": 226,
+      "identity": "CryptoKit.HPKE.Recipient.init(privateKey: SK, ciphersuite: CryptoKit.HPKE.Ciphersuite, info: Foundation.Data, encapsulatedKey: Foundation.Data)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement SK : CryptoKit.HPKEDiffieHellmanPrivateKey; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement SK : CryptoKit.HPKEDiffieHellmanPrivateKey; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 227,
+      "identity": "CryptoKit.HPKE.Recipient.init(privateKey: SK, ciphersuite: CryptoKit.HPKE.Ciphersuite, info: Foundation.Data, encapsulatedKey: Foundation.Data)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement SK : CryptoKit.HPKEKEMPrivateKey; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement SK : CryptoKit.HPKEKEMPrivateKey; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 228,
+      "identity": "CryptoKit.HPKE.Recipient.init(privateKey: SK, ciphersuite: CryptoKit.HPKE.Ciphersuite, info: Foundation.Data, encapsulatedKey: Foundation.Data, presharedKey: CryptoKit.SymmetricKey, presharedKeyIdentifier: Foundation.Data)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement SK : CryptoKit.HPKEDiffieHellmanPrivateKey; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement SK : CryptoKit.HPKEDiffieHellmanPrivateKey; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 229,
+      "identity": "CryptoKit.HPKE.Recipient.init(privateKey: SK, ciphersuite: CryptoKit.HPKE.Ciphersuite, info: Foundation.Data, encapsulatedKey: Foundation.Data, authenticatedBy: SK.PublicKey)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement SK : CryptoKit.HPKEDiffieHellmanPrivateKey; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement SK : CryptoKit.HPKEDiffieHellmanPrivateKey; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 230,
+      "identity": "CryptoKit.HPKE.Recipient.init(privateKey: SK, ciphersuite: CryptoKit.HPKE.Ciphersuite, info: Foundation.Data, encapsulatedKey: Foundation.Data, authenticatedBy: SK.PublicKey, presharedKey: CryptoKit.SymmetricKey, presharedKeyIdentifier: Foundation.Data)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement SK : CryptoKit.HPKEDiffieHellmanPrivateKey; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement SK : CryptoKit.HPKEDiffieHellmanPrivateKey; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 231,
       "identity": "CryptoKit.HPKE.Recipient.open:=C#false:authenticating=AD#false-\u003eFoundation.Data",
       "name": "open",
       "reason": "generic-runtime: conformance requirement C : Foundation.DataProtocol; no witness table is acquired",
@@ -2040,7 +2227,7 @@
       ]
     },
     {
-      "index": 213,
+      "index": 232,
       "identity": "CryptoKit.HPKE.Recipient.open:=C#false-\u003eFoundation.Data",
       "name": "open",
       "reason": "generic-runtime: conformance requirement C : Foundation.DataProtocol; no witness table is acquired",
@@ -2050,7 +2237,7 @@
       ]
     },
     {
-      "index": 214,
+      "index": 233,
       "identity": "CryptoKit.ext:P256.KeyAgreement.PrivateKey.init()",
       "name": "(unnamed init)",
       "reason": "not a function; only functions are bound",
@@ -2059,7 +2246,16 @@
       ]
     },
     {
-      "index": 215,
+      "index": 234,
+      "identity": "CryptoKit.ext:P256.KeyAgreement.PublicKey.init(_: D, kem: CryptoKit.HPKE.KEM)",
+      "name": "(unnamed init)",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 235,
       "identity": "CryptoKit.ext:P256.KeyAgreement.PublicKey.hpkeRepresentation:kem=CryptoKit.HPKE.KEM#false-\u003eFoundation.Data",
       "name": "hpkeRepresentation",
       "reason": "unsupported-shape: member of extension CryptoKit.P256.KeyAgreement.PublicKey; extension has conformance",
@@ -2068,7 +2264,7 @@
       ]
     },
     {
-      "index": 216,
+      "index": 236,
       "identity": "CryptoKit.ext:P384.KeyAgreement.PrivateKey.init()",
       "name": "(unnamed init)",
       "reason": "not a function; only functions are bound",
@@ -2077,7 +2273,16 @@
       ]
     },
     {
-      "index": 217,
+      "index": 237,
+      "identity": "CryptoKit.ext:P384.KeyAgreement.PublicKey.init(_: D, kem: CryptoKit.HPKE.KEM)",
+      "name": "(unnamed init)",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 238,
       "identity": "CryptoKit.ext:P384.KeyAgreement.PublicKey.hpkeRepresentation:kem=CryptoKit.HPKE.KEM#false-\u003eFoundation.Data",
       "name": "hpkeRepresentation",
       "reason": "unsupported-shape: member of extension CryptoKit.P384.KeyAgreement.PublicKey; extension has conformance",
@@ -2086,7 +2291,7 @@
       ]
     },
     {
-      "index": 218,
+      "index": 239,
       "identity": "CryptoKit.ext:P521.KeyAgreement.PrivateKey.init()",
       "name": "(unnamed init)",
       "reason": "not a function; only functions are bound",
@@ -2095,7 +2300,16 @@
       ]
     },
     {
-      "index": 219,
+      "index": 240,
+      "identity": "CryptoKit.ext:P521.KeyAgreement.PublicKey.init(_: D, kem: CryptoKit.HPKE.KEM)",
+      "name": "(unnamed init)",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 241,
       "identity": "CryptoKit.ext:P521.KeyAgreement.PublicKey.hpkeRepresentation:kem=CryptoKit.HPKE.KEM#false-\u003eFoundation.Data",
       "name": "hpkeRepresentation",
       "reason": "unsupported-shape: member of extension CryptoKit.P521.KeyAgreement.PublicKey; extension has conformance",
@@ -2104,7 +2318,7 @@
       ]
     },
     {
-      "index": 220,
+      "index": 242,
       "identity": "CryptoKit.HPKE.Errors",
       "name": "Errors",
       "reason": "receiver parent is not a resilient struct",
@@ -2113,7 +2327,7 @@
       ]
     },
     {
-      "index": 221,
+      "index": 243,
       "identity": "CryptoKit.ext:HPKE.==:a=CryptoKit.HPKE.Errors#false:b=CryptoKit.HPKE.Errors#false-\u003eSwift.Bool",
       "name": "==",
       "reason": "unsupported-shape: member of extension CryptoKit.HPKE; nested extension",
@@ -2122,7 +2336,7 @@
       ]
     },
     {
-      "index": 222,
+      "index": 244,
       "identity": "CryptoKit.ext:HPKE.hash:into=Swift.Hasher#true",
       "name": "hash",
       "reason": "unsupported-shape: member of extension CryptoKit.HPKE; nested extension",
@@ -2131,7 +2345,7 @@
       ]
     },
     {
-      "index": 223,
+      "index": 245,
       "identity": "CryptoKit.ext:HPKE.hashValue.getter",
       "name": "hashValue",
       "reason": "not a function; only functions are bound",
@@ -2140,7 +2354,7 @@
       ]
     },
     {
-      "index": 224,
+      "index": 246,
       "identity": "CryptoKit..XWingMLKEM768X25519",
       "name": "XWingMLKEM768X25519",
       "reason": "not a function; only functions are bound",
@@ -2149,7 +2363,7 @@
       ]
     },
     {
-      "index": 225,
+      "index": 247,
       "identity": "CryptoKit.XWingMLKEM768X25519.PublicKey",
       "name": "PublicKey",
       "reason": "receiver parent is not a resilient struct",
@@ -2158,7 +2372,17 @@
       ]
     },
     {
-      "index": 226,
+      "index": 248,
+      "identity": "CryptoKit.XWingMLKEM768X25519.PublicKey.init(rawRepresentation: D)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 249,
       "identity": "CryptoKit.XWingMLKEM768X25519.PublicKey.rawRepresentation.getter",
       "name": "rawRepresentation",
       "reason": "unsupported property type",
@@ -2168,7 +2392,7 @@
       ]
     },
     {
-      "index": 227,
+      "index": 250,
       "identity": "CryptoKit.XWingMLKEM768X25519.PublicKey.encapsulate-\u003eCryptoKit.KEM.EncapsulationResult",
       "name": "encapsulate",
       "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
@@ -2178,7 +2402,7 @@
       ]
     },
     {
-      "index": 228,
+      "index": 251,
       "identity": "CryptoKit.XWingMLKEM768X25519.PrivateKey",
       "name": "PrivateKey",
       "reason": "receiver parent is not a resilient struct",
@@ -2187,7 +2411,7 @@
       ]
     },
     {
-      "index": 229,
+      "index": 252,
       "identity": "CryptoKit.XWingMLKEM768X25519.PrivateKey.seedRepresentation.getter",
       "name": "seedRepresentation",
       "reason": "unsupported property type",
@@ -2197,7 +2421,7 @@
       ]
     },
     {
-      "index": 230,
+      "index": 253,
       "identity": "CryptoKit.XWingMLKEM768X25519.PrivateKey.integrityCheckedRepresentation.getter",
       "name": "integrityCheckedRepresentation",
       "reason": "unsupported property type",
@@ -2207,7 +2431,7 @@
       ]
     },
     {
-      "index": 231,
+      "index": 254,
       "identity": "CryptoKit.XWingMLKEM768X25519.PrivateKey.generate-\u003eCryptoKit.XWingMLKEM768X25519.PrivateKey",
       "name": "generate",
       "reason": "metatype-self: static method; self is type metadata, which is not obtained",
@@ -2217,7 +2441,7 @@
       ]
     },
     {
-      "index": 232,
+      "index": 255,
       "identity": "CryptoKit.XWingMLKEM768X25519.PrivateKey.decapsulate:=Foundation.Data#false-\u003eCryptoKit.SymmetricKey",
       "name": "decapsulate",
       "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
@@ -2227,7 +2451,7 @@
       ]
     },
     {
-      "index": 233,
+      "index": 256,
       "identity": "CryptoKit.XWingMLKEM768X25519.PrivateKey.publicKey.getter",
       "name": "publicKey",
       "reason": "unsupported property type",
@@ -2237,7 +2461,7 @@
       ]
     },
     {
-      "index": 234,
+      "index": 257,
       "identity": "CryptoKit.ext:XWingMLKEM768X25519.PrivateKey.init()",
       "name": "(unnamed init)",
       "reason": "not a function; only functions are bound",
@@ -2246,7 +2470,34 @@
       ]
     },
     {
-      "index": 235,
+      "index": 258,
+      "identity": "CryptoKit.ext:XWingMLKEM768X25519.PrivateKey.init(seedRepresentation: D, publicKey: CryptoKit.XWingMLKEM768X25519.PublicKey?)",
+      "name": "(unnamed init)",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 259,
+      "identity": "CryptoKit.ext:XWingMLKEM768X25519.PrivateKey.init(integrityCheckedRepresentation: D)",
+      "name": "(unnamed init)",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 260,
+      "identity": "CryptoKit.ext:XWingMLKEM768X25519.PublicKey.init(_: D, kem: CryptoKit.HPKE.KEM)",
+      "name": "(unnamed init)",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 261,
       "identity": "CryptoKit.ext:XWingMLKEM768X25519.PublicKey.hpkeRepresentation:kem=CryptoKit.HPKE.KEM#false-\u003eFoundation.Data",
       "name": "hpkeRepresentation",
       "reason": "unsupported-shape: member of extension CryptoKit.XWingMLKEM768X25519.PublicKey; extension has conformance",
@@ -2255,7 +2506,7 @@
       ]
     },
     {
-      "index": 236,
+      "index": 262,
       "identity": "CryptoKit.Curve25519.Signing",
       "name": "Signing",
       "reason": "receiver parent is not a resilient struct",
@@ -2264,7 +2515,7 @@
       ]
     },
     {
-      "index": 237,
+      "index": 263,
       "identity": "CryptoKit.Curve25519.Signing.PrivateKey",
       "name": "PrivateKey",
       "reason": "receiver parent is not a resilient struct",
@@ -2274,7 +2525,7 @@
       ]
     },
     {
-      "index": 238,
+      "index": 264,
       "identity": "CryptoKit.Curve25519.Signing.PrivateKey.init()",
       "name": "(unnamed init)",
       "reason": "initializer is ambiguous or unsupported",
@@ -2284,7 +2535,7 @@
       ]
     },
     {
-      "index": 239,
+      "index": 265,
       "identity": "CryptoKit.Curve25519.Signing.PrivateKey.publicKey.getter",
       "name": "publicKey",
       "reason": "unsupported property type",
@@ -2294,7 +2545,17 @@
       ]
     },
     {
-      "index": 240,
+      "index": 266,
+      "identity": "CryptoKit.Curve25519.Signing.PrivateKey.init(rawRepresentation: D)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 267,
       "identity": "CryptoKit.Curve25519.Signing.PrivateKey.rawRepresentation.getter",
       "name": "rawRepresentation",
       "reason": "unsupported property type",
@@ -2304,7 +2565,7 @@
       ]
     },
     {
-      "index": 241,
+      "index": 268,
       "identity": "CryptoKit.Curve25519.Signing.PublicKey",
       "name": "PublicKey",
       "reason": "receiver parent is not a resilient struct",
@@ -2314,7 +2575,17 @@
       ]
     },
     {
-      "index": 242,
+      "index": 269,
+      "identity": "CryptoKit.Curve25519.Signing.PublicKey.init(rawRepresentation: D)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 270,
       "identity": "CryptoKit.Curve25519.Signing.PublicKey.rawRepresentation.getter",
       "name": "rawRepresentation",
       "reason": "unsupported property type",
@@ -2324,7 +2595,7 @@
       ]
     },
     {
-      "index": 243,
+      "index": 271,
       "identity": "CryptoKit.SecureEnclave.MLDSA65",
       "name": "MLDSA65",
       "reason": "receiver parent is not a resilient struct",
@@ -2333,7 +2604,7 @@
       ]
     },
     {
-      "index": 244,
+      "index": 272,
       "identity": "CryptoKit.SecureEnclave.MLDSA65.PrivateKey",
       "name": "PrivateKey",
       "reason": "receiver parent is not a resilient struct",
@@ -2343,7 +2614,7 @@
       ]
     },
     {
-      "index": 245,
+      "index": 273,
       "identity": "CryptoKit.SecureEnclave.MLDSA65.PrivateKey.publicKey.getter",
       "name": "publicKey",
       "reason": "unsupported property type",
@@ -2353,7 +2624,7 @@
       ]
     },
     {
-      "index": 246,
+      "index": 274,
       "identity": "CryptoKit.SecureEnclave.MLDSA65.PrivateKey.dataRepresentation.getter",
       "name": "dataRepresentation",
       "reason": "unsupported property type",
@@ -2363,7 +2634,7 @@
       ]
     },
     {
-      "index": 247,
+      "index": 275,
       "identity": "CryptoKit.SecureEnclave.MLDSA65.PrivateKey.init(accessControl: Security.SecAccessControl, authenticationContext: LocalAuthentication.LAContext?)",
       "name": "(unnamed init)",
       "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
@@ -2373,7 +2644,17 @@
       ]
     },
     {
-      "index": 248,
+      "index": 276,
+      "identity": "CryptoKit.SecureEnclave.MLDSA65.PrivateKey.init(dataRepresentation: D, authenticationContext: LocalAuthentication.LAContext?)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 277,
       "identity": "CryptoKit.SecureEnclave.MLDSA65.PrivateKey.signature:for=D#false-\u003eFoundation.Data",
       "name": "signature",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
@@ -2383,7 +2664,7 @@
       ]
     },
     {
-      "index": 249,
+      "index": 278,
       "identity": "CryptoKit.SecureEnclave.MLDSA65.PrivateKey.signature:for=D#false:context=C#false-\u003eFoundation.Data",
       "name": "signature",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
@@ -2393,7 +2674,7 @@
       ]
     },
     {
-      "index": 250,
+      "index": 279,
       "identity": "CryptoKit.SecureEnclave.MLDSA87",
       "name": "MLDSA87",
       "reason": "receiver parent is not a resilient struct",
@@ -2402,7 +2683,7 @@
       ]
     },
     {
-      "index": 251,
+      "index": 280,
       "identity": "CryptoKit.SecureEnclave.MLDSA87.PrivateKey",
       "name": "PrivateKey",
       "reason": "receiver parent is not a resilient struct",
@@ -2412,7 +2693,7 @@
       ]
     },
     {
-      "index": 252,
+      "index": 281,
       "identity": "CryptoKit.SecureEnclave.MLDSA87.PrivateKey.publicKey.getter",
       "name": "publicKey",
       "reason": "unsupported property type",
@@ -2422,7 +2703,7 @@
       ]
     },
     {
-      "index": 253,
+      "index": 282,
       "identity": "CryptoKit.SecureEnclave.MLDSA87.PrivateKey.dataRepresentation.getter",
       "name": "dataRepresentation",
       "reason": "unsupported property type",
@@ -2432,7 +2713,7 @@
       ]
     },
     {
-      "index": 254,
+      "index": 283,
       "identity": "CryptoKit.SecureEnclave.MLDSA87.PrivateKey.init(accessControl: Security.SecAccessControl, authenticationContext: LocalAuthentication.LAContext?)",
       "name": "(unnamed init)",
       "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
@@ -2442,7 +2723,17 @@
       ]
     },
     {
-      "index": 255,
+      "index": 284,
+      "identity": "CryptoKit.SecureEnclave.MLDSA87.PrivateKey.init(dataRepresentation: D, authenticationContext: LocalAuthentication.LAContext?)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 285,
       "identity": "CryptoKit.SecureEnclave.MLDSA87.PrivateKey.signature:for=D#false-\u003eFoundation.Data",
       "name": "signature",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
@@ -2452,7 +2743,7 @@
       ]
     },
     {
-      "index": 256,
+      "index": 286,
       "identity": "CryptoKit.SecureEnclave.MLDSA87.PrivateKey.signature:for=D#false:context=C#false-\u003eFoundation.Data",
       "name": "signature",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
@@ -2462,7 +2753,7 @@
       ]
     },
     {
-      "index": 257,
+      "index": 287,
       "identity": "CryptoKit..MLDSA65",
       "name": "MLDSA65",
       "reason": "not a function; only functions are bound",
@@ -2471,7 +2762,7 @@
       ]
     },
     {
-      "index": 258,
+      "index": 288,
       "identity": "CryptoKit.MLDSA65.PublicKey",
       "name": "PublicKey",
       "reason": "receiver parent is not a resilient struct",
@@ -2480,7 +2771,17 @@
       ]
     },
     {
-      "index": 259,
+      "index": 289,
+      "identity": "CryptoKit.MLDSA65.PublicKey.init(rawRepresentation: D)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 290,
       "identity": "CryptoKit.MLDSA65.PublicKey.rawRepresentation.getter",
       "name": "rawRepresentation",
       "reason": "unsupported property type",
@@ -2490,7 +2791,7 @@
       ]
     },
     {
-      "index": 260,
+      "index": 291,
       "identity": "CryptoKit.MLDSA65.PublicKey.isValidSignature:=S#false:for=D#false-\u003eSwift.Bool",
       "name": "isValidSignature",
       "reason": "generic-runtime: conformance requirement S : Foundation.DataProtocol; no witness table is acquired",
@@ -2500,7 +2801,7 @@
       ]
     },
     {
-      "index": 261,
+      "index": 292,
       "identity": "CryptoKit.MLDSA65.PublicKey.isValidSignature:=S#false:for=D#false:context=C#false-\u003eSwift.Bool",
       "name": "isValidSignature",
       "reason": "generic-runtime: conformance requirement S : Foundation.DataProtocol; no witness table is acquired",
@@ -2510,7 +2811,7 @@
       ]
     },
     {
-      "index": 262,
+      "index": 293,
       "identity": "CryptoKit.MLDSA65.PrivateKey",
       "name": "PrivateKey",
       "reason": "receiver parent is not a resilient struct",
@@ -2519,7 +2820,7 @@
       ]
     },
     {
-      "index": 263,
+      "index": 294,
       "identity": "CryptoKit.MLDSA65.PrivateKey.init()",
       "name": "(unnamed init)",
       "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
@@ -2529,7 +2830,17 @@
       ]
     },
     {
-      "index": 264,
+      "index": 295,
+      "identity": "CryptoKit.MLDSA65.PrivateKey.init(seedRepresentation: D, publicKey: CryptoKit.MLDSA65.PublicKey?)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 296,
       "identity": "CryptoKit.MLDSA65.PrivateKey.seedRepresentation.getter",
       "name": "seedRepresentation",
       "reason": "unsupported property type",
@@ -2539,7 +2850,7 @@
       ]
     },
     {
-      "index": 265,
+      "index": 297,
       "identity": "CryptoKit.MLDSA65.PrivateKey.signature:for=D#false-\u003eFoundation.Data",
       "name": "signature",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
@@ -2549,7 +2860,7 @@
       ]
     },
     {
-      "index": 266,
+      "index": 298,
       "identity": "CryptoKit.MLDSA65.PrivateKey.signature:for=D#false:context=C#false-\u003eFoundation.Data",
       "name": "signature",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
@@ -2559,7 +2870,7 @@
       ]
     },
     {
-      "index": 267,
+      "index": 299,
       "identity": "CryptoKit.MLDSA65.PrivateKey.publicKey.getter",
       "name": "publicKey",
       "reason": "unsupported property type",
@@ -2569,7 +2880,17 @@
       ]
     },
     {
-      "index": 268,
+      "index": 300,
+      "identity": "CryptoKit.MLDSA65.PrivateKey.init(integrityCheckedRepresentation: D)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 301,
       "identity": "CryptoKit.MLDSA65.PrivateKey.integrityCheckedRepresentation.getter",
       "name": "integrityCheckedRepresentation",
       "reason": "unsupported property type",
@@ -2579,7 +2900,7 @@
       ]
     },
     {
-      "index": 269,
+      "index": 302,
       "identity": "CryptoKit..MLDSA87",
       "name": "MLDSA87",
       "reason": "not a function; only functions are bound",
@@ -2588,7 +2909,7 @@
       ]
     },
     {
-      "index": 270,
+      "index": 303,
       "identity": "CryptoKit.MLDSA87.PublicKey",
       "name": "PublicKey",
       "reason": "receiver parent is not a resilient struct",
@@ -2597,7 +2918,17 @@
       ]
     },
     {
-      "index": 271,
+      "index": 304,
+      "identity": "CryptoKit.MLDSA87.PublicKey.init(rawRepresentation: D)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 305,
       "identity": "CryptoKit.MLDSA87.PublicKey.rawRepresentation.getter",
       "name": "rawRepresentation",
       "reason": "unsupported property type",
@@ -2607,7 +2938,7 @@
       ]
     },
     {
-      "index": 272,
+      "index": 306,
       "identity": "CryptoKit.MLDSA87.PublicKey.isValidSignature:=S#false:for=D#false-\u003eSwift.Bool",
       "name": "isValidSignature",
       "reason": "generic-runtime: conformance requirement S : Foundation.DataProtocol; no witness table is acquired",
@@ -2617,7 +2948,7 @@
       ]
     },
     {
-      "index": 273,
+      "index": 307,
       "identity": "CryptoKit.MLDSA87.PublicKey.isValidSignature:=S#false:for=D#false:context=C#false-\u003eSwift.Bool",
       "name": "isValidSignature",
       "reason": "generic-runtime: conformance requirement S : Foundation.DataProtocol; no witness table is acquired",
@@ -2627,7 +2958,7 @@
       ]
     },
     {
-      "index": 274,
+      "index": 308,
       "identity": "CryptoKit.MLDSA87.PrivateKey",
       "name": "PrivateKey",
       "reason": "receiver parent is not a resilient struct",
@@ -2636,7 +2967,7 @@
       ]
     },
     {
-      "index": 275,
+      "index": 309,
       "identity": "CryptoKit.MLDSA87.PrivateKey.init()",
       "name": "(unnamed init)",
       "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
@@ -2646,7 +2977,17 @@
       ]
     },
     {
-      "index": 276,
+      "index": 310,
+      "identity": "CryptoKit.MLDSA87.PrivateKey.init(seedRepresentation: D, publicKey: CryptoKit.MLDSA87.PublicKey?)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 311,
       "identity": "CryptoKit.MLDSA87.PrivateKey.seedRepresentation.getter",
       "name": "seedRepresentation",
       "reason": "unsupported property type",
@@ -2656,7 +2997,7 @@
       ]
     },
     {
-      "index": 277,
+      "index": 312,
       "identity": "CryptoKit.MLDSA87.PrivateKey.signature:for=D#false-\u003eFoundation.Data",
       "name": "signature",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
@@ -2666,7 +3007,7 @@
       ]
     },
     {
-      "index": 278,
+      "index": 313,
       "identity": "CryptoKit.MLDSA87.PrivateKey.signature:for=D#false:context=C#false-\u003eFoundation.Data",
       "name": "signature",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
@@ -2676,7 +3017,7 @@
       ]
     },
     {
-      "index": 279,
+      "index": 314,
       "identity": "CryptoKit.MLDSA87.PrivateKey.publicKey.getter",
       "name": "publicKey",
       "reason": "unsupported property type",
@@ -2686,7 +3027,17 @@
       ]
     },
     {
-      "index": 280,
+      "index": 315,
+      "identity": "CryptoKit.MLDSA87.PrivateKey.init(integrityCheckedRepresentation: D)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 316,
       "identity": "CryptoKit.MLDSA87.PrivateKey.integrityCheckedRepresentation.getter",
       "name": "integrityCheckedRepresentation",
       "reason": "unsupported property type",
@@ -2696,7 +3047,7 @@
       ]
     },
     {
-      "index": 281,
+      "index": 317,
       "identity": "CryptoKit..MLKEM768",
       "name": "MLKEM768",
       "reason": "not a function; only functions are bound",
@@ -2705,7 +3056,7 @@
       ]
     },
     {
-      "index": 282,
+      "index": 318,
       "identity": "CryptoKit.MLKEM768.PublicKey",
       "name": "PublicKey",
       "reason": "receiver parent is not a resilient struct",
@@ -2714,7 +3065,17 @@
       ]
     },
     {
-      "index": 283,
+      "index": 319,
+      "identity": "CryptoKit.MLKEM768.PublicKey.init(rawRepresentation: D)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 320,
       "identity": "CryptoKit.MLKEM768.PublicKey.rawRepresentation.getter",
       "name": "rawRepresentation",
       "reason": "unsupported property type",
@@ -2724,7 +3085,7 @@
       ]
     },
     {
-      "index": 284,
+      "index": 321,
       "identity": "CryptoKit.MLKEM768.PublicKey.encapsulate-\u003eCryptoKit.KEM.EncapsulationResult",
       "name": "encapsulate",
       "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
@@ -2734,7 +3095,7 @@
       ]
     },
     {
-      "index": 285,
+      "index": 322,
       "identity": "CryptoKit.MLKEM768.PrivateKey",
       "name": "PrivateKey",
       "reason": "receiver parent is not a resilient struct",
@@ -2743,7 +3104,7 @@
       ]
     },
     {
-      "index": 286,
+      "index": 323,
       "identity": "CryptoKit.MLKEM768.PrivateKey.generate-\u003eCryptoKit.MLKEM768.PrivateKey",
       "name": "generate",
       "reason": "metatype-self: static method; self is type metadata, which is not obtained",
@@ -2753,7 +3114,7 @@
       ]
     },
     {
-      "index": 287,
+      "index": 324,
       "identity": "CryptoKit.MLKEM768.PrivateKey.init()",
       "name": "(unnamed init)",
       "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
@@ -2763,7 +3124,17 @@
       ]
     },
     {
-      "index": 288,
+      "index": 325,
+      "identity": "CryptoKit.MLKEM768.PrivateKey.init(seedRepresentation: D, publicKey: CryptoKit.MLKEM768.PublicKey?)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 326,
       "identity": "CryptoKit.MLKEM768.PrivateKey.seedRepresentation.getter",
       "name": "seedRepresentation",
       "reason": "unsupported property type",
@@ -2773,7 +3144,7 @@
       ]
     },
     {
-      "index": 289,
+      "index": 327,
       "identity": "CryptoKit.MLKEM768.PrivateKey.decapsulate:=D#false-\u003eCryptoKit.SymmetricKey",
       "name": "decapsulate",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
@@ -2783,7 +3154,7 @@
       ]
     },
     {
-      "index": 290,
+      "index": 328,
       "identity": "CryptoKit.MLKEM768.PrivateKey.publicKey.getter",
       "name": "publicKey",
       "reason": "unsupported property type",
@@ -2793,7 +3164,17 @@
       ]
     },
     {
-      "index": 291,
+      "index": 329,
+      "identity": "CryptoKit.MLKEM768.PrivateKey.init(integrityCheckedRepresentation: D)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 330,
       "identity": "CryptoKit.MLKEM768.PrivateKey.integrityCheckedRepresentation.getter",
       "name": "integrityCheckedRepresentation",
       "reason": "unsupported property type",
@@ -2803,7 +3184,7 @@
       ]
     },
     {
-      "index": 292,
+      "index": 331,
       "identity": "CryptoKit..MLKEM1024",
       "name": "MLKEM1024",
       "reason": "not a function; only functions are bound",
@@ -2812,7 +3193,7 @@
       ]
     },
     {
-      "index": 293,
+      "index": 332,
       "identity": "CryptoKit.MLKEM1024.PublicKey",
       "name": "PublicKey",
       "reason": "receiver parent is not a resilient struct",
@@ -2821,7 +3202,17 @@
       ]
     },
     {
-      "index": 294,
+      "index": 333,
+      "identity": "CryptoKit.MLKEM1024.PublicKey.init(rawRepresentation: D)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 334,
       "identity": "CryptoKit.MLKEM1024.PublicKey.rawRepresentation.getter",
       "name": "rawRepresentation",
       "reason": "unsupported property type",
@@ -2831,7 +3222,7 @@
       ]
     },
     {
-      "index": 295,
+      "index": 335,
       "identity": "CryptoKit.MLKEM1024.PublicKey.encapsulate-\u003eCryptoKit.KEM.EncapsulationResult",
       "name": "encapsulate",
       "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
@@ -2841,7 +3232,7 @@
       ]
     },
     {
-      "index": 296,
+      "index": 336,
       "identity": "CryptoKit.MLKEM1024.PrivateKey",
       "name": "PrivateKey",
       "reason": "receiver parent is not a resilient struct",
@@ -2850,7 +3241,7 @@
       ]
     },
     {
-      "index": 297,
+      "index": 337,
       "identity": "CryptoKit.MLKEM1024.PrivateKey.generate-\u003eCryptoKit.MLKEM1024.PrivateKey",
       "name": "generate",
       "reason": "metatype-self: static method; self is type metadata, which is not obtained",
@@ -2860,7 +3251,7 @@
       ]
     },
     {
-      "index": 298,
+      "index": 338,
       "identity": "CryptoKit.MLKEM1024.PrivateKey.init()",
       "name": "(unnamed init)",
       "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
@@ -2870,7 +3261,17 @@
       ]
     },
     {
-      "index": 299,
+      "index": 339,
+      "identity": "CryptoKit.MLKEM1024.PrivateKey.init(seedRepresentation: D, publicKey: CryptoKit.MLKEM1024.PublicKey?)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 340,
       "identity": "CryptoKit.MLKEM1024.PrivateKey.seedRepresentation.getter",
       "name": "seedRepresentation",
       "reason": "unsupported property type",
@@ -2880,7 +3281,7 @@
       ]
     },
     {
-      "index": 300,
+      "index": 341,
       "identity": "CryptoKit.MLKEM1024.PrivateKey.decapsulate:=D#false-\u003eCryptoKit.SymmetricKey",
       "name": "decapsulate",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
@@ -2890,7 +3291,7 @@
       ]
     },
     {
-      "index": 301,
+      "index": 342,
       "identity": "CryptoKit.MLKEM1024.PrivateKey.publicKey.getter",
       "name": "publicKey",
       "reason": "unsupported property type",
@@ -2900,7 +3301,17 @@
       ]
     },
     {
-      "index": 302,
+      "index": 343,
+      "identity": "CryptoKit.MLKEM1024.PrivateKey.init(integrityCheckedRepresentation: D)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 344,
       "identity": "CryptoKit.MLKEM1024.PrivateKey.integrityCheckedRepresentation.getter",
       "name": "integrityCheckedRepresentation",
       "reason": "unsupported property type",
@@ -2910,7 +3321,7 @@
       ]
     },
     {
-      "index": 303,
+      "index": 345,
       "identity": "CryptoKit.ext:AES.GCM.Nonce",
       "name": "Nonce",
       "reason": "not a function; only functions are bound",
@@ -2919,7 +3330,7 @@
       ]
     },
     {
-      "index": 304,
+      "index": 346,
       "identity": "CryptoKit.ext:AES.GCM.init()",
       "name": "(unnamed init)",
       "reason": "not a function; only functions are bound",
@@ -2928,7 +3339,16 @@
       ]
     },
     {
-      "index": 305,
+      "index": 347,
+      "identity": "CryptoKit.ext:AES.GCM.init(data: D)",
+      "name": "(unnamed init)",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 348,
       "identity": "CryptoKit.ext:AES.GCM.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
       "name": "withUnsafeBytes",
       "reason": "generic: generic signature",
@@ -2937,7 +3357,7 @@
       ]
     },
     {
-      "index": 306,
+      "index": 349,
       "identity": "CryptoKit.ext:AES.GCM.makeIterator-\u003eSwift.Array\u003cSwift.UInt8\u003e.Iterator",
       "name": "makeIterator",
       "reason": "unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension",
@@ -2946,7 +3366,7 @@
       ]
     },
     {
-      "index": 307,
+      "index": 350,
       "identity": "CryptoKit.ChaChaPoly.Nonce",
       "name": "Nonce",
       "reason": "receiver parent is not a resilient struct",
@@ -2955,7 +3375,7 @@
       ]
     },
     {
-      "index": 308,
+      "index": 351,
       "identity": "CryptoKit.ChaChaPoly.Nonce.init()",
       "name": "(unnamed init)",
       "reason": "initializer is ambiguous or unsupported",
@@ -2965,7 +3385,17 @@
       ]
     },
     {
-      "index": 309,
+      "index": 352,
+      "identity": "CryptoKit.ChaChaPoly.Nonce.init(data: D)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 353,
       "identity": "CryptoKit.ChaChaPoly.Nonce.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
       "name": "withUnsafeBytes",
       "reason": "generic: generic signature",
@@ -2975,7 +3405,7 @@
       ]
     },
     {
-      "index": 310,
+      "index": 354,
       "identity": "CryptoKit.ChaChaPoly.Nonce.makeIterator-\u003eSwift.Array\u003cSwift.UInt8\u003e.Iterator",
       "name": "makeIterator",
       "reason": "unmeasured: Array parameter result",
@@ -2985,7 +3415,7 @@
       ]
     },
     {
-      "index": 311,
+      "index": 355,
       "identity": "CryptoKit..SHA256Digest",
       "name": "SHA256Digest",
       "reason": "not a function; only functions are bound",
@@ -2994,7 +3424,7 @@
       ]
     },
     {
-      "index": 313,
+      "index": 357,
       "identity": "CryptoKit.SHA256Digest.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
       "name": "withUnsafeBytes",
       "reason": "generic: generic signature",
@@ -3003,7 +3433,7 @@
       ]
     },
     {
-      "index": 314,
+      "index": 358,
       "identity": "CryptoKit.SHA256Digest.description.getter",
       "name": "description",
       "reason": "unsupported property type",
@@ -3012,7 +3442,7 @@
       ]
     },
     {
-      "index": 315,
+      "index": 359,
       "identity": "CryptoKit.SHA256Digest.hash:into=Swift.Hasher#true",
       "name": "hash",
       "reason": "unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured",
@@ -3021,7 +3451,7 @@
       ]
     },
     {
-      "index": 316,
+      "index": 360,
       "identity": "CryptoKit.SHA256Digest.hashValue.getter",
       "name": "hashValue",
       "reason": "property accessor is unresolved or unsupported",
@@ -3030,7 +3460,7 @@
       ]
     },
     {
-      "index": 317,
+      "index": 361,
       "identity": "CryptoKit..SHA384Digest",
       "name": "SHA384Digest",
       "reason": "not a function; only functions are bound",
@@ -3039,7 +3469,7 @@
       ]
     },
     {
-      "index": 319,
+      "index": 363,
       "identity": "CryptoKit.SHA384Digest.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
       "name": "withUnsafeBytes",
       "reason": "generic: generic signature",
@@ -3048,7 +3478,7 @@
       ]
     },
     {
-      "index": 320,
+      "index": 364,
       "identity": "CryptoKit.SHA384Digest.description.getter",
       "name": "description",
       "reason": "unsupported property type",
@@ -3057,7 +3487,7 @@
       ]
     },
     {
-      "index": 321,
+      "index": 365,
       "identity": "CryptoKit.SHA384Digest.hash:into=Swift.Hasher#true",
       "name": "hash",
       "reason": "unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured",
@@ -3066,7 +3496,7 @@
       ]
     },
     {
-      "index": 322,
+      "index": 366,
       "identity": "CryptoKit.SHA384Digest.hashValue.getter",
       "name": "hashValue",
       "reason": "property accessor is unresolved or unsupported",
@@ -3075,7 +3505,7 @@
       ]
     },
     {
-      "index": 323,
+      "index": 367,
       "identity": "CryptoKit..SHA512Digest",
       "name": "SHA512Digest",
       "reason": "not a function; only functions are bound",
@@ -3084,7 +3514,7 @@
       ]
     },
     {
-      "index": 325,
+      "index": 369,
       "identity": "CryptoKit.SHA512Digest.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
       "name": "withUnsafeBytes",
       "reason": "generic: generic signature",
@@ -3093,7 +3523,7 @@
       ]
     },
     {
-      "index": 326,
+      "index": 370,
       "identity": "CryptoKit.SHA512Digest.description.getter",
       "name": "description",
       "reason": "unsupported property type",
@@ -3102,7 +3532,7 @@
       ]
     },
     {
-      "index": 327,
+      "index": 371,
       "identity": "CryptoKit.SHA512Digest.hash:into=Swift.Hasher#true",
       "name": "hash",
       "reason": "unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured",
@@ -3111,7 +3541,7 @@
       ]
     },
     {
-      "index": 328,
+      "index": 372,
       "identity": "CryptoKit.SHA512Digest.hashValue.getter",
       "name": "hashValue",
       "reason": "property accessor is unresolved or unsupported",
@@ -3120,7 +3550,7 @@
       ]
     },
     {
-      "index": 329,
+      "index": 373,
       "identity": "CryptoKit.Insecure.SHA1Digest",
       "name": "SHA1Digest",
       "reason": "receiver parent is not a resilient struct",
@@ -3129,7 +3559,7 @@
       ]
     },
     {
-      "index": 331,
+      "index": 375,
       "identity": "CryptoKit.Insecure.SHA1Digest.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
       "name": "withUnsafeBytes",
       "reason": "generic: generic signature",
@@ -3138,7 +3568,7 @@
       ]
     },
     {
-      "index": 332,
+      "index": 376,
       "identity": "CryptoKit.Insecure.SHA1Digest.description.getter",
       "name": "description",
       "reason": "unsupported property type",
@@ -3147,7 +3577,7 @@
       ]
     },
     {
-      "index": 333,
+      "index": 377,
       "identity": "CryptoKit.Insecure.SHA1Digest.hash:into=Swift.Hasher#true",
       "name": "hash",
       "reason": "unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured",
@@ -3156,7 +3586,7 @@
       ]
     },
     {
-      "index": 334,
+      "index": 378,
       "identity": "CryptoKit.Insecure.SHA1Digest.hashValue.getter",
       "name": "hashValue",
       "reason": "property accessor is unresolved or unsupported",
@@ -3165,7 +3595,7 @@
       ]
     },
     {
-      "index": 335,
+      "index": 379,
       "identity": "CryptoKit.Insecure.MD5Digest",
       "name": "MD5Digest",
       "reason": "receiver parent is not a resilient struct",
@@ -3174,7 +3604,7 @@
       ]
     },
     {
-      "index": 337,
+      "index": 381,
       "identity": "CryptoKit.Insecure.MD5Digest.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
       "name": "withUnsafeBytes",
       "reason": "generic: generic signature",
@@ -3183,7 +3613,7 @@
       ]
     },
     {
-      "index": 338,
+      "index": 382,
       "identity": "CryptoKit.Insecure.MD5Digest.description.getter",
       "name": "description",
       "reason": "unsupported property type",
@@ -3192,7 +3622,7 @@
       ]
     },
     {
-      "index": 339,
+      "index": 383,
       "identity": "CryptoKit.Insecure.MD5Digest.hash:into=Swift.Hasher#true",
       "name": "hash",
       "reason": "unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured",
@@ -3201,7 +3631,7 @@
       ]
     },
     {
-      "index": 340,
+      "index": 384,
       "identity": "CryptoKit.Insecure.MD5Digest.hashValue.getter",
       "name": "hashValue",
       "reason": "property accessor is unresolved or unsupported",
@@ -3210,7 +3640,7 @@
       ]
     },
     {
-      "index": 341,
+      "index": 385,
       "identity": "CryptoKit..SHA3_256Digest",
       "name": "SHA3_256Digest",
       "reason": "not a function; only functions are bound",
@@ -3219,7 +3649,7 @@
       ]
     },
     {
-      "index": 343,
+      "index": 387,
       "identity": "CryptoKit.SHA3_256Digest.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
       "name": "withUnsafeBytes",
       "reason": "generic: generic signature",
@@ -3228,7 +3658,7 @@
       ]
     },
     {
-      "index": 344,
+      "index": 388,
       "identity": "CryptoKit.SHA3_256Digest.description.getter",
       "name": "description",
       "reason": "unsupported property type",
@@ -3237,7 +3667,7 @@
       ]
     },
     {
-      "index": 345,
+      "index": 389,
       "identity": "CryptoKit.SHA3_256Digest.hash:into=Swift.Hasher#true",
       "name": "hash",
       "reason": "unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured",
@@ -3246,7 +3676,7 @@
       ]
     },
     {
-      "index": 346,
+      "index": 390,
       "identity": "CryptoKit.SHA3_256Digest.hashValue.getter",
       "name": "hashValue",
       "reason": "property accessor is unresolved or unsupported",
@@ -3255,7 +3685,7 @@
       ]
     },
     {
-      "index": 347,
+      "index": 391,
       "identity": "CryptoKit..SHA3_384Digest",
       "name": "SHA3_384Digest",
       "reason": "not a function; only functions are bound",
@@ -3264,7 +3694,7 @@
       ]
     },
     {
-      "index": 349,
+      "index": 393,
       "identity": "CryptoKit.SHA3_384Digest.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
       "name": "withUnsafeBytes",
       "reason": "generic: generic signature",
@@ -3273,7 +3703,7 @@
       ]
     },
     {
-      "index": 350,
+      "index": 394,
       "identity": "CryptoKit.SHA3_384Digest.description.getter",
       "name": "description",
       "reason": "unsupported property type",
@@ -3282,7 +3712,7 @@
       ]
     },
     {
-      "index": 351,
+      "index": 395,
       "identity": "CryptoKit.SHA3_384Digest.hash:into=Swift.Hasher#true",
       "name": "hash",
       "reason": "unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured",
@@ -3291,7 +3721,7 @@
       ]
     },
     {
-      "index": 352,
+      "index": 396,
       "identity": "CryptoKit.SHA3_384Digest.hashValue.getter",
       "name": "hashValue",
       "reason": "property accessor is unresolved or unsupported",
@@ -3300,7 +3730,7 @@
       ]
     },
     {
-      "index": 353,
+      "index": 397,
       "identity": "CryptoKit..SHA3_512Digest",
       "name": "SHA3_512Digest",
       "reason": "not a function; only functions are bound",
@@ -3309,7 +3739,7 @@
       ]
     },
     {
-      "index": 355,
+      "index": 399,
       "identity": "CryptoKit.SHA3_512Digest.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
       "name": "withUnsafeBytes",
       "reason": "generic: generic signature",
@@ -3318,7 +3748,7 @@
       ]
     },
     {
-      "index": 356,
+      "index": 400,
       "identity": "CryptoKit.SHA3_512Digest.description.getter",
       "name": "description",
       "reason": "unsupported property type",
@@ -3327,7 +3757,7 @@
       ]
     },
     {
-      "index": 357,
+      "index": 401,
       "identity": "CryptoKit.SHA3_512Digest.hash:into=Swift.Hasher#true",
       "name": "hash",
       "reason": "unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured",
@@ -3336,7 +3766,7 @@
       ]
     },
     {
-      "index": 358,
+      "index": 402,
       "identity": "CryptoKit.SHA3_512Digest.hashValue.getter",
       "name": "hashValue",
       "reason": "property accessor is unresolved or unsupported",
@@ -3345,7 +3775,7 @@
       ]
     },
     {
-      "index": 359,
+      "index": 403,
       "identity": "CryptoKit..SecureEnclave",
       "name": "SecureEnclave",
       "reason": "not a function; only functions are bound",
@@ -3354,7 +3784,7 @@
       ]
     },
     {
-      "index": 361,
+      "index": 405,
       "identity": "CryptoKit.SecureEnclave.P256",
       "name": "P256",
       "reason": "receiver parent is not a resilient struct",
@@ -3363,7 +3793,7 @@
       ]
     },
     {
-      "index": 362,
+      "index": 406,
       "identity": "CryptoKit.SecureEnclave.P256.Signing",
       "name": "Signing",
       "reason": "receiver parent is not a resilient struct",
@@ -3373,7 +3803,7 @@
       ]
     },
     {
-      "index": 363,
+      "index": 407,
       "identity": "CryptoKit.SecureEnclave.P256.Signing.PrivateKey",
       "name": "PrivateKey",
       "reason": "receiver parent is not a resilient struct",
@@ -3383,7 +3813,7 @@
       ]
     },
     {
-      "index": 364,
+      "index": 408,
       "identity": "CryptoKit.SecureEnclave.P256.Signing.PrivateKey.publicKey.getter",
       "name": "publicKey",
       "reason": "unsupported property type",
@@ -3393,7 +3823,7 @@
       ]
     },
     {
-      "index": 365,
+      "index": 409,
       "identity": "CryptoKit.SecureEnclave.P256.Signing.PrivateKey.dataRepresentation.getter",
       "name": "dataRepresentation",
       "reason": "unsupported property type",
@@ -3403,7 +3833,7 @@
       ]
     },
     {
-      "index": 366,
+      "index": 410,
       "identity": "CryptoKit.SecureEnclave.P256.Signing.PrivateKey.init(dataRepresentation: Foundation.Data, authenticationContext: LocalAuthentication.LAContext?)",
       "name": "(unnamed init)",
       "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
@@ -3413,7 +3843,7 @@
       ]
     },
     {
-      "index": 367,
+      "index": 411,
       "identity": "CryptoKit.SecureEnclave.P256.Signing.PrivateKey.init(compactRepresentable: Swift.Bool, accessControl: Security.SecAccessControl, authenticationContext: LocalAuthentication.LAContext?)",
       "name": "(unnamed init)",
       "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
@@ -3423,7 +3853,7 @@
       ]
     },
     {
-      "index": 368,
+      "index": 412,
       "identity": "CryptoKit.SecureEnclave.P256.KeyAgreement",
       "name": "KeyAgreement",
       "reason": "receiver parent is not a resilient struct",
@@ -3433,7 +3863,7 @@
       ]
     },
     {
-      "index": 369,
+      "index": 413,
       "identity": "CryptoKit.SecureEnclave.P256.KeyAgreement.PrivateKey",
       "name": "PrivateKey",
       "reason": "receiver parent is not a resilient struct",
@@ -3443,7 +3873,7 @@
       ]
     },
     {
-      "index": 370,
+      "index": 414,
       "identity": "CryptoKit.SecureEnclave.P256.KeyAgreement.PrivateKey.publicKey.getter",
       "name": "publicKey",
       "reason": "unsupported property type",
@@ -3453,7 +3883,7 @@
       ]
     },
     {
-      "index": 371,
+      "index": 415,
       "identity": "CryptoKit.SecureEnclave.P256.KeyAgreement.PrivateKey.dataRepresentation.getter",
       "name": "dataRepresentation",
       "reason": "unsupported property type",
@@ -3463,7 +3893,7 @@
       ]
     },
     {
-      "index": 372,
+      "index": 416,
       "identity": "CryptoKit.SecureEnclave.P256.KeyAgreement.PrivateKey.init(dataRepresentation: Foundation.Data, authenticationContext: LocalAuthentication.LAContext?)",
       "name": "(unnamed init)",
       "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
@@ -3473,7 +3903,7 @@
       ]
     },
     {
-      "index": 373,
+      "index": 417,
       "identity": "CryptoKit.SecureEnclave.P256.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool, accessControl: Security.SecAccessControl, authenticationContext: LocalAuthentication.LAContext?)",
       "name": "(unnamed init)",
       "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
@@ -3483,7 +3913,7 @@
       ]
     },
     {
-      "index": 374,
+      "index": 418,
       "identity": "CryptoKit.SecureEnclave.MLKEM768",
       "name": "MLKEM768",
       "reason": "receiver parent is not a resilient struct",
@@ -3492,7 +3922,7 @@
       ]
     },
     {
-      "index": 375,
+      "index": 419,
       "identity": "CryptoKit.SecureEnclave.MLKEM768.PrivateKey",
       "name": "PrivateKey",
       "reason": "receiver parent is not a resilient struct",
@@ -3502,7 +3932,7 @@
       ]
     },
     {
-      "index": 376,
+      "index": 420,
       "identity": "CryptoKit.SecureEnclave.MLKEM768.PrivateKey.publicKey.getter",
       "name": "publicKey",
       "reason": "unsupported property type",
@@ -3512,7 +3942,7 @@
       ]
     },
     {
-      "index": 377,
+      "index": 421,
       "identity": "CryptoKit.SecureEnclave.MLKEM768.PrivateKey.dataRepresentation.getter",
       "name": "dataRepresentation",
       "reason": "unsupported property type",
@@ -3522,7 +3952,7 @@
       ]
     },
     {
-      "index": 378,
+      "index": 422,
       "identity": "CryptoKit.SecureEnclave.MLKEM768.PrivateKey.generate-\u003eCryptoKit.SecureEnclave.MLKEM768.PrivateKey",
       "name": "generate",
       "reason": "metatype-self: static method; self is type metadata, which is not obtained",
@@ -3532,7 +3962,7 @@
       ]
     },
     {
-      "index": 379,
+      "index": 423,
       "identity": "CryptoKit.SecureEnclave.MLKEM768.PrivateKey.init(accessControl: Security.SecAccessControl, authenticationContext: LocalAuthentication.LAContext?)",
       "name": "(unnamed init)",
       "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
@@ -3542,7 +3972,17 @@
       ]
     },
     {
-      "index": 380,
+      "index": 424,
+      "identity": "CryptoKit.SecureEnclave.MLKEM768.PrivateKey.init(dataRepresentation: D, authenticationContext: LocalAuthentication.LAContext?)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 425,
       "identity": "CryptoKit.SecureEnclave.MLKEM768.PrivateKey.decapsulate:=D#false-\u003eCryptoKit.SymmetricKey",
       "name": "decapsulate",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
@@ -3552,7 +3992,7 @@
       ]
     },
     {
-      "index": 381,
+      "index": 426,
       "identity": "CryptoKit.SecureEnclave.MLKEM1024",
       "name": "MLKEM1024",
       "reason": "receiver parent is not a resilient struct",
@@ -3561,7 +4001,7 @@
       ]
     },
     {
-      "index": 382,
+      "index": 427,
       "identity": "CryptoKit.SecureEnclave.MLKEM1024.PrivateKey",
       "name": "PrivateKey",
       "reason": "receiver parent is not a resilient struct",
@@ -3571,7 +4011,7 @@
       ]
     },
     {
-      "index": 383,
+      "index": 428,
       "identity": "CryptoKit.SecureEnclave.MLKEM1024.PrivateKey.publicKey.getter",
       "name": "publicKey",
       "reason": "unsupported property type",
@@ -3581,7 +4021,7 @@
       ]
     },
     {
-      "index": 384,
+      "index": 429,
       "identity": "CryptoKit.SecureEnclave.MLKEM1024.PrivateKey.dataRepresentation.getter",
       "name": "dataRepresentation",
       "reason": "unsupported property type",
@@ -3591,7 +4031,7 @@
       ]
     },
     {
-      "index": 385,
+      "index": 430,
       "identity": "CryptoKit.SecureEnclave.MLKEM1024.PrivateKey.generate-\u003eCryptoKit.SecureEnclave.MLKEM1024.PrivateKey",
       "name": "generate",
       "reason": "metatype-self: static method; self is type metadata, which is not obtained",
@@ -3601,7 +4041,7 @@
       ]
     },
     {
-      "index": 386,
+      "index": 431,
       "identity": "CryptoKit.SecureEnclave.MLKEM1024.PrivateKey.init(accessControl: Security.SecAccessControl, authenticationContext: LocalAuthentication.LAContext?)",
       "name": "(unnamed init)",
       "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
@@ -3611,7 +4051,17 @@
       ]
     },
     {
-      "index": 387,
+      "index": 432,
+      "identity": "CryptoKit.SecureEnclave.MLKEM1024.PrivateKey.init(dataRepresentation: D, authenticationContext: LocalAuthentication.LAContext?)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 433,
       "identity": "CryptoKit.SecureEnclave.MLKEM1024.PrivateKey.decapsulate:=D#false-\u003eCryptoKit.SymmetricKey",
       "name": "decapsulate",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
@@ -3621,7 +4071,7 @@
       ]
     },
     {
-      "index": 388,
+      "index": 434,
       "identity": "CryptoKit.P256.Signing",
       "name": "Signing",
       "reason": "receiver parent is not a resilient struct",
@@ -3630,7 +4080,7 @@
       ]
     },
     {
-      "index": 389,
+      "index": 435,
       "identity": "CryptoKit.P256.Signing.PublicKey",
       "name": "PublicKey",
       "reason": "receiver parent is not a resilient struct",
@@ -3640,7 +4090,47 @@
       ]
     },
     {
-      "index": 390,
+      "index": 436,
+      "identity": "CryptoKit.P256.Signing.PublicKey.init(rawRepresentation: D)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 437,
+      "identity": "CryptoKit.P256.Signing.PublicKey.init(compactRepresentation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 438,
+      "identity": "CryptoKit.P256.Signing.PublicKey.init(x963Representation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 439,
+      "identity": "CryptoKit.P256.Signing.PublicKey.init(compressedRepresentation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 440,
       "identity": "CryptoKit.P256.Signing.PublicKey.init(pemRepresentation: Swift.String)",
       "name": "(unnamed init)",
       "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
@@ -3650,7 +4140,17 @@
       ]
     },
     {
-      "index": 391,
+      "index": 441,
+      "identity": "CryptoKit.P256.Signing.PublicKey.init(derRepresentation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 442,
       "identity": "CryptoKit.P256.Signing.PublicKey.compactRepresentation.getter",
       "name": "compactRepresentation",
       "reason": "unsupported property type",
@@ -3660,7 +4160,7 @@
       ]
     },
     {
-      "index": 392,
+      "index": 443,
       "identity": "CryptoKit.P256.Signing.PublicKey.rawRepresentation.getter",
       "name": "rawRepresentation",
       "reason": "unsupported property type",
@@ -3670,7 +4170,7 @@
       ]
     },
     {
-      "index": 393,
+      "index": 444,
       "identity": "CryptoKit.P256.Signing.PublicKey.x963Representation.getter",
       "name": "x963Representation",
       "reason": "unsupported property type",
@@ -3680,7 +4180,7 @@
       ]
     },
     {
-      "index": 394,
+      "index": 445,
       "identity": "CryptoKit.P256.Signing.PublicKey.compressedRepresentation.getter",
       "name": "compressedRepresentation",
       "reason": "unsupported property type",
@@ -3690,7 +4190,7 @@
       ]
     },
     {
-      "index": 395,
+      "index": 446,
       "identity": "CryptoKit.P256.Signing.PublicKey.derRepresentation.getter",
       "name": "derRepresentation",
       "reason": "unsupported property type",
@@ -3700,7 +4200,7 @@
       ]
     },
     {
-      "index": 396,
+      "index": 447,
       "identity": "CryptoKit.P256.Signing.PublicKey.pemRepresentation.getter",
       "name": "pemRepresentation",
       "reason": "unsupported property type",
@@ -3710,7 +4210,7 @@
       ]
     },
     {
-      "index": 397,
+      "index": 448,
       "identity": "CryptoKit.P256.Signing.PrivateKey",
       "name": "PrivateKey",
       "reason": "receiver parent is not a resilient struct",
@@ -3720,7 +4220,27 @@
       ]
     },
     {
-      "index": 399,
+      "index": 450,
+      "identity": "CryptoKit.P256.Signing.PrivateKey.init(x963Representation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 451,
+      "identity": "CryptoKit.P256.Signing.PrivateKey.init(rawRepresentation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 452,
       "identity": "CryptoKit.P256.Signing.PrivateKey.init(pemRepresentation: Swift.String)",
       "name": "(unnamed init)",
       "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
@@ -3730,7 +4250,17 @@
       ]
     },
     {
-      "index": 400,
+      "index": 453,
+      "identity": "CryptoKit.P256.Signing.PrivateKey.init(derRepresentation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 454,
       "identity": "CryptoKit.P256.Signing.PrivateKey.publicKey.getter",
       "name": "publicKey",
       "reason": "unsupported property type",
@@ -3740,7 +4270,7 @@
       ]
     },
     {
-      "index": 401,
+      "index": 455,
       "identity": "CryptoKit.P256.Signing.PrivateKey.rawRepresentation.getter",
       "name": "rawRepresentation",
       "reason": "unsupported property type",
@@ -3750,7 +4280,7 @@
       ]
     },
     {
-      "index": 402,
+      "index": 456,
       "identity": "CryptoKit.P256.Signing.PrivateKey.x963Representation.getter",
       "name": "x963Representation",
       "reason": "unsupported property type",
@@ -3760,7 +4290,7 @@
       ]
     },
     {
-      "index": 403,
+      "index": 457,
       "identity": "CryptoKit.P256.Signing.PrivateKey.derRepresentation.getter",
       "name": "derRepresentation",
       "reason": "unsupported property type",
@@ -3770,7 +4300,7 @@
       ]
     },
     {
-      "index": 405,
+      "index": 459,
       "identity": "CryptoKit.P256.KeyAgreement",
       "name": "KeyAgreement",
       "reason": "receiver parent is not a resilient struct",
@@ -3779,7 +4309,7 @@
       ]
     },
     {
-      "index": 406,
+      "index": 460,
       "identity": "CryptoKit.P256.KeyAgreement.PublicKey",
       "name": "PublicKey",
       "reason": "receiver parent is not a resilient struct",
@@ -3789,7 +4319,47 @@
       ]
     },
     {
-      "index": 407,
+      "index": 461,
+      "identity": "CryptoKit.P256.KeyAgreement.PublicKey.init(rawRepresentation: D)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 462,
+      "identity": "CryptoKit.P256.KeyAgreement.PublicKey.init(compactRepresentation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 463,
+      "identity": "CryptoKit.P256.KeyAgreement.PublicKey.init(x963Representation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 464,
+      "identity": "CryptoKit.P256.KeyAgreement.PublicKey.init(compressedRepresentation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 465,
       "identity": "CryptoKit.P256.KeyAgreement.PublicKey.init(pemRepresentation: Swift.String)",
       "name": "(unnamed init)",
       "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
@@ -3799,7 +4369,17 @@
       ]
     },
     {
-      "index": 408,
+      "index": 466,
+      "identity": "CryptoKit.P256.KeyAgreement.PublicKey.init(derRepresentation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 467,
       "identity": "CryptoKit.P256.KeyAgreement.PublicKey.compactRepresentation.getter",
       "name": "compactRepresentation",
       "reason": "unsupported property type",
@@ -3809,7 +4389,7 @@
       ]
     },
     {
-      "index": 409,
+      "index": 468,
       "identity": "CryptoKit.P256.KeyAgreement.PublicKey.rawRepresentation.getter",
       "name": "rawRepresentation",
       "reason": "unsupported property type",
@@ -3819,7 +4399,7 @@
       ]
     },
     {
-      "index": 410,
+      "index": 469,
       "identity": "CryptoKit.P256.KeyAgreement.PublicKey.x963Representation.getter",
       "name": "x963Representation",
       "reason": "unsupported property type",
@@ -3829,7 +4409,7 @@
       ]
     },
     {
-      "index": 411,
+      "index": 470,
       "identity": "CryptoKit.P256.KeyAgreement.PublicKey.compressedRepresentation.getter",
       "name": "compressedRepresentation",
       "reason": "unsupported property type",
@@ -3839,7 +4419,7 @@
       ]
     },
     {
-      "index": 412,
+      "index": 471,
       "identity": "CryptoKit.P256.KeyAgreement.PublicKey.derRepresentation.getter",
       "name": "derRepresentation",
       "reason": "unsupported property type",
@@ -3849,7 +4429,7 @@
       ]
     },
     {
-      "index": 413,
+      "index": 472,
       "identity": "CryptoKit.P256.KeyAgreement.PublicKey.pemRepresentation.getter",
       "name": "pemRepresentation",
       "reason": "unsupported property type",
@@ -3859,7 +4439,7 @@
       ]
     },
     {
-      "index": 414,
+      "index": 473,
       "identity": "CryptoKit.P256.KeyAgreement.PrivateKey",
       "name": "PrivateKey",
       "reason": "receiver parent is not a resilient struct",
@@ -3869,7 +4449,27 @@
       ]
     },
     {
-      "index": 416,
+      "index": 475,
+      "identity": "CryptoKit.P256.KeyAgreement.PrivateKey.init(x963Representation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 476,
+      "identity": "CryptoKit.P256.KeyAgreement.PrivateKey.init(rawRepresentation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 477,
       "identity": "CryptoKit.P256.KeyAgreement.PrivateKey.init(pemRepresentation: Swift.String)",
       "name": "(unnamed init)",
       "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
@@ -3879,7 +4479,17 @@
       ]
     },
     {
-      "index": 417,
+      "index": 478,
+      "identity": "CryptoKit.P256.KeyAgreement.PrivateKey.init(derRepresentation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 479,
       "identity": "CryptoKit.P256.KeyAgreement.PrivateKey.publicKey.getter",
       "name": "publicKey",
       "reason": "unsupported property type",
@@ -3889,7 +4499,7 @@
       ]
     },
     {
-      "index": 418,
+      "index": 480,
       "identity": "CryptoKit.P256.KeyAgreement.PrivateKey.rawRepresentation.getter",
       "name": "rawRepresentation",
       "reason": "unsupported property type",
@@ -3899,7 +4509,7 @@
       ]
     },
     {
-      "index": 419,
+      "index": 481,
       "identity": "CryptoKit.P256.KeyAgreement.PrivateKey.x963Representation.getter",
       "name": "x963Representation",
       "reason": "unsupported property type",
@@ -3909,7 +4519,7 @@
       ]
     },
     {
-      "index": 420,
+      "index": 482,
       "identity": "CryptoKit.P256.KeyAgreement.PrivateKey.derRepresentation.getter",
       "name": "derRepresentation",
       "reason": "unsupported property type",
@@ -3919,7 +4529,7 @@
       ]
     },
     {
-      "index": 422,
+      "index": 484,
       "identity": "CryptoKit.P384.Signing",
       "name": "Signing",
       "reason": "receiver parent is not a resilient struct",
@@ -3928,7 +4538,7 @@
       ]
     },
     {
-      "index": 423,
+      "index": 485,
       "identity": "CryptoKit.P384.Signing.PublicKey",
       "name": "PublicKey",
       "reason": "receiver parent is not a resilient struct",
@@ -3938,7 +4548,47 @@
       ]
     },
     {
-      "index": 424,
+      "index": 486,
+      "identity": "CryptoKit.P384.Signing.PublicKey.init(rawRepresentation: D)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 487,
+      "identity": "CryptoKit.P384.Signing.PublicKey.init(compactRepresentation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 488,
+      "identity": "CryptoKit.P384.Signing.PublicKey.init(x963Representation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 489,
+      "identity": "CryptoKit.P384.Signing.PublicKey.init(compressedRepresentation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 490,
       "identity": "CryptoKit.P384.Signing.PublicKey.init(pemRepresentation: Swift.String)",
       "name": "(unnamed init)",
       "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
@@ -3948,7 +4598,17 @@
       ]
     },
     {
-      "index": 425,
+      "index": 491,
+      "identity": "CryptoKit.P384.Signing.PublicKey.init(derRepresentation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 492,
       "identity": "CryptoKit.P384.Signing.PublicKey.compactRepresentation.getter",
       "name": "compactRepresentation",
       "reason": "unsupported property type",
@@ -3958,7 +4618,7 @@
       ]
     },
     {
-      "index": 426,
+      "index": 493,
       "identity": "CryptoKit.P384.Signing.PublicKey.rawRepresentation.getter",
       "name": "rawRepresentation",
       "reason": "unsupported property type",
@@ -3968,7 +4628,7 @@
       ]
     },
     {
-      "index": 427,
+      "index": 494,
       "identity": "CryptoKit.P384.Signing.PublicKey.x963Representation.getter",
       "name": "x963Representation",
       "reason": "unsupported property type",
@@ -3978,7 +4638,7 @@
       ]
     },
     {
-      "index": 428,
+      "index": 495,
       "identity": "CryptoKit.P384.Signing.PublicKey.compressedRepresentation.getter",
       "name": "compressedRepresentation",
       "reason": "unsupported property type",
@@ -3988,7 +4648,7 @@
       ]
     },
     {
-      "index": 429,
+      "index": 496,
       "identity": "CryptoKit.P384.Signing.PublicKey.derRepresentation.getter",
       "name": "derRepresentation",
       "reason": "unsupported property type",
@@ -3998,7 +4658,7 @@
       ]
     },
     {
-      "index": 430,
+      "index": 497,
       "identity": "CryptoKit.P384.Signing.PublicKey.pemRepresentation.getter",
       "name": "pemRepresentation",
       "reason": "unsupported property type",
@@ -4008,7 +4668,7 @@
       ]
     },
     {
-      "index": 431,
+      "index": 498,
       "identity": "CryptoKit.P384.Signing.PrivateKey",
       "name": "PrivateKey",
       "reason": "receiver parent is not a resilient struct",
@@ -4018,7 +4678,27 @@
       ]
     },
     {
-      "index": 433,
+      "index": 500,
+      "identity": "CryptoKit.P384.Signing.PrivateKey.init(x963Representation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 501,
+      "identity": "CryptoKit.P384.Signing.PrivateKey.init(rawRepresentation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 502,
       "identity": "CryptoKit.P384.Signing.PrivateKey.init(pemRepresentation: Swift.String)",
       "name": "(unnamed init)",
       "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
@@ -4028,7 +4708,17 @@
       ]
     },
     {
-      "index": 434,
+      "index": 503,
+      "identity": "CryptoKit.P384.Signing.PrivateKey.init(derRepresentation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 504,
       "identity": "CryptoKit.P384.Signing.PrivateKey.publicKey.getter",
       "name": "publicKey",
       "reason": "unsupported property type",
@@ -4038,7 +4728,7 @@
       ]
     },
     {
-      "index": 435,
+      "index": 505,
       "identity": "CryptoKit.P384.Signing.PrivateKey.rawRepresentation.getter",
       "name": "rawRepresentation",
       "reason": "unsupported property type",
@@ -4048,7 +4738,7 @@
       ]
     },
     {
-      "index": 436,
+      "index": 506,
       "identity": "CryptoKit.P384.Signing.PrivateKey.x963Representation.getter",
       "name": "x963Representation",
       "reason": "unsupported property type",
@@ -4058,7 +4748,7 @@
       ]
     },
     {
-      "index": 437,
+      "index": 507,
       "identity": "CryptoKit.P384.Signing.PrivateKey.derRepresentation.getter",
       "name": "derRepresentation",
       "reason": "unsupported property type",
@@ -4068,7 +4758,7 @@
       ]
     },
     {
-      "index": 439,
+      "index": 509,
       "identity": "CryptoKit.P384.KeyAgreement",
       "name": "KeyAgreement",
       "reason": "receiver parent is not a resilient struct",
@@ -4077,7 +4767,7 @@
       ]
     },
     {
-      "index": 440,
+      "index": 510,
       "identity": "CryptoKit.P384.KeyAgreement.PublicKey",
       "name": "PublicKey",
       "reason": "receiver parent is not a resilient struct",
@@ -4087,7 +4777,47 @@
       ]
     },
     {
-      "index": 441,
+      "index": 511,
+      "identity": "CryptoKit.P384.KeyAgreement.PublicKey.init(rawRepresentation: D)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 512,
+      "identity": "CryptoKit.P384.KeyAgreement.PublicKey.init(compactRepresentation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 513,
+      "identity": "CryptoKit.P384.KeyAgreement.PublicKey.init(x963Representation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 514,
+      "identity": "CryptoKit.P384.KeyAgreement.PublicKey.init(compressedRepresentation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 515,
       "identity": "CryptoKit.P384.KeyAgreement.PublicKey.init(pemRepresentation: Swift.String)",
       "name": "(unnamed init)",
       "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
@@ -4097,7 +4827,17 @@
       ]
     },
     {
-      "index": 442,
+      "index": 516,
+      "identity": "CryptoKit.P384.KeyAgreement.PublicKey.init(derRepresentation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 517,
       "identity": "CryptoKit.P384.KeyAgreement.PublicKey.compactRepresentation.getter",
       "name": "compactRepresentation",
       "reason": "unsupported property type",
@@ -4107,7 +4847,7 @@
       ]
     },
     {
-      "index": 443,
+      "index": 518,
       "identity": "CryptoKit.P384.KeyAgreement.PublicKey.rawRepresentation.getter",
       "name": "rawRepresentation",
       "reason": "unsupported property type",
@@ -4117,7 +4857,7 @@
       ]
     },
     {
-      "index": 444,
+      "index": 519,
       "identity": "CryptoKit.P384.KeyAgreement.PublicKey.x963Representation.getter",
       "name": "x963Representation",
       "reason": "unsupported property type",
@@ -4127,7 +4867,7 @@
       ]
     },
     {
-      "index": 445,
+      "index": 520,
       "identity": "CryptoKit.P384.KeyAgreement.PublicKey.compressedRepresentation.getter",
       "name": "compressedRepresentation",
       "reason": "unsupported property type",
@@ -4137,7 +4877,7 @@
       ]
     },
     {
-      "index": 446,
+      "index": 521,
       "identity": "CryptoKit.P384.KeyAgreement.PublicKey.derRepresentation.getter",
       "name": "derRepresentation",
       "reason": "unsupported property type",
@@ -4147,7 +4887,7 @@
       ]
     },
     {
-      "index": 447,
+      "index": 522,
       "identity": "CryptoKit.P384.KeyAgreement.PublicKey.pemRepresentation.getter",
       "name": "pemRepresentation",
       "reason": "unsupported property type",
@@ -4157,7 +4897,7 @@
       ]
     },
     {
-      "index": 448,
+      "index": 523,
       "identity": "CryptoKit.P384.KeyAgreement.PrivateKey",
       "name": "PrivateKey",
       "reason": "receiver parent is not a resilient struct",
@@ -4167,7 +4907,27 @@
       ]
     },
     {
-      "index": 450,
+      "index": 525,
+      "identity": "CryptoKit.P384.KeyAgreement.PrivateKey.init(x963Representation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 526,
+      "identity": "CryptoKit.P384.KeyAgreement.PrivateKey.init(rawRepresentation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 527,
       "identity": "CryptoKit.P384.KeyAgreement.PrivateKey.init(pemRepresentation: Swift.String)",
       "name": "(unnamed init)",
       "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
@@ -4177,7 +4937,17 @@
       ]
     },
     {
-      "index": 451,
+      "index": 528,
+      "identity": "CryptoKit.P384.KeyAgreement.PrivateKey.init(derRepresentation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 529,
       "identity": "CryptoKit.P384.KeyAgreement.PrivateKey.publicKey.getter",
       "name": "publicKey",
       "reason": "unsupported property type",
@@ -4187,7 +4957,7 @@
       ]
     },
     {
-      "index": 452,
+      "index": 530,
       "identity": "CryptoKit.P384.KeyAgreement.PrivateKey.rawRepresentation.getter",
       "name": "rawRepresentation",
       "reason": "unsupported property type",
@@ -4197,7 +4967,7 @@
       ]
     },
     {
-      "index": 453,
+      "index": 531,
       "identity": "CryptoKit.P384.KeyAgreement.PrivateKey.x963Representation.getter",
       "name": "x963Representation",
       "reason": "unsupported property type",
@@ -4207,7 +4977,7 @@
       ]
     },
     {
-      "index": 454,
+      "index": 532,
       "identity": "CryptoKit.P384.KeyAgreement.PrivateKey.derRepresentation.getter",
       "name": "derRepresentation",
       "reason": "unsupported property type",
@@ -4217,7 +4987,7 @@
       ]
     },
     {
-      "index": 456,
+      "index": 534,
       "identity": "CryptoKit.P521.Signing",
       "name": "Signing",
       "reason": "receiver parent is not a resilient struct",
@@ -4226,7 +4996,7 @@
       ]
     },
     {
-      "index": 457,
+      "index": 535,
       "identity": "CryptoKit.P521.Signing.PublicKey",
       "name": "PublicKey",
       "reason": "receiver parent is not a resilient struct",
@@ -4236,7 +5006,47 @@
       ]
     },
     {
-      "index": 458,
+      "index": 536,
+      "identity": "CryptoKit.P521.Signing.PublicKey.init(rawRepresentation: D)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 537,
+      "identity": "CryptoKit.P521.Signing.PublicKey.init(compactRepresentation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 538,
+      "identity": "CryptoKit.P521.Signing.PublicKey.init(x963Representation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 539,
+      "identity": "CryptoKit.P521.Signing.PublicKey.init(compressedRepresentation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 540,
       "identity": "CryptoKit.P521.Signing.PublicKey.init(pemRepresentation: Swift.String)",
       "name": "(unnamed init)",
       "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
@@ -4246,7 +5056,17 @@
       ]
     },
     {
-      "index": 459,
+      "index": 541,
+      "identity": "CryptoKit.P521.Signing.PublicKey.init(derRepresentation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 542,
       "identity": "CryptoKit.P521.Signing.PublicKey.compactRepresentation.getter",
       "name": "compactRepresentation",
       "reason": "unsupported property type",
@@ -4256,7 +5076,7 @@
       ]
     },
     {
-      "index": 460,
+      "index": 543,
       "identity": "CryptoKit.P521.Signing.PublicKey.rawRepresentation.getter",
       "name": "rawRepresentation",
       "reason": "unsupported property type",
@@ -4266,7 +5086,7 @@
       ]
     },
     {
-      "index": 461,
+      "index": 544,
       "identity": "CryptoKit.P521.Signing.PublicKey.x963Representation.getter",
       "name": "x963Representation",
       "reason": "unsupported property type",
@@ -4276,7 +5096,7 @@
       ]
     },
     {
-      "index": 462,
+      "index": 545,
       "identity": "CryptoKit.P521.Signing.PublicKey.compressedRepresentation.getter",
       "name": "compressedRepresentation",
       "reason": "unsupported property type",
@@ -4286,7 +5106,7 @@
       ]
     },
     {
-      "index": 463,
+      "index": 546,
       "identity": "CryptoKit.P521.Signing.PublicKey.derRepresentation.getter",
       "name": "derRepresentation",
       "reason": "unsupported property type",
@@ -4296,7 +5116,7 @@
       ]
     },
     {
-      "index": 464,
+      "index": 547,
       "identity": "CryptoKit.P521.Signing.PublicKey.pemRepresentation.getter",
       "name": "pemRepresentation",
       "reason": "unsupported property type",
@@ -4306,7 +5126,7 @@
       ]
     },
     {
-      "index": 465,
+      "index": 548,
       "identity": "CryptoKit.P521.Signing.PrivateKey",
       "name": "PrivateKey",
       "reason": "receiver parent is not a resilient struct",
@@ -4316,7 +5136,27 @@
       ]
     },
     {
-      "index": 467,
+      "index": 550,
+      "identity": "CryptoKit.P521.Signing.PrivateKey.init(x963Representation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 551,
+      "identity": "CryptoKit.P521.Signing.PrivateKey.init(rawRepresentation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 552,
       "identity": "CryptoKit.P521.Signing.PrivateKey.init(pemRepresentation: Swift.String)",
       "name": "(unnamed init)",
       "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
@@ -4326,7 +5166,17 @@
       ]
     },
     {
-      "index": 468,
+      "index": 553,
+      "identity": "CryptoKit.P521.Signing.PrivateKey.init(derRepresentation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 554,
       "identity": "CryptoKit.P521.Signing.PrivateKey.publicKey.getter",
       "name": "publicKey",
       "reason": "unsupported property type",
@@ -4336,7 +5186,7 @@
       ]
     },
     {
-      "index": 469,
+      "index": 555,
       "identity": "CryptoKit.P521.Signing.PrivateKey.rawRepresentation.getter",
       "name": "rawRepresentation",
       "reason": "unsupported property type",
@@ -4346,7 +5196,7 @@
       ]
     },
     {
-      "index": 470,
+      "index": 556,
       "identity": "CryptoKit.P521.Signing.PrivateKey.x963Representation.getter",
       "name": "x963Representation",
       "reason": "unsupported property type",
@@ -4356,7 +5206,7 @@
       ]
     },
     {
-      "index": 471,
+      "index": 557,
       "identity": "CryptoKit.P521.Signing.PrivateKey.derRepresentation.getter",
       "name": "derRepresentation",
       "reason": "unsupported property type",
@@ -4366,7 +5216,7 @@
       ]
     },
     {
-      "index": 473,
+      "index": 559,
       "identity": "CryptoKit.P521.KeyAgreement",
       "name": "KeyAgreement",
       "reason": "receiver parent is not a resilient struct",
@@ -4375,7 +5225,7 @@
       ]
     },
     {
-      "index": 474,
+      "index": 560,
       "identity": "CryptoKit.P521.KeyAgreement.PublicKey",
       "name": "PublicKey",
       "reason": "receiver parent is not a resilient struct",
@@ -4385,7 +5235,47 @@
       ]
     },
     {
-      "index": 475,
+      "index": 561,
+      "identity": "CryptoKit.P521.KeyAgreement.PublicKey.init(rawRepresentation: D)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 562,
+      "identity": "CryptoKit.P521.KeyAgreement.PublicKey.init(compactRepresentation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 563,
+      "identity": "CryptoKit.P521.KeyAgreement.PublicKey.init(x963Representation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 564,
+      "identity": "CryptoKit.P521.KeyAgreement.PublicKey.init(compressedRepresentation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 565,
       "identity": "CryptoKit.P521.KeyAgreement.PublicKey.init(pemRepresentation: Swift.String)",
       "name": "(unnamed init)",
       "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
@@ -4395,7 +5285,17 @@
       ]
     },
     {
-      "index": 476,
+      "index": 566,
+      "identity": "CryptoKit.P521.KeyAgreement.PublicKey.init(derRepresentation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 567,
       "identity": "CryptoKit.P521.KeyAgreement.PublicKey.compactRepresentation.getter",
       "name": "compactRepresentation",
       "reason": "unsupported property type",
@@ -4405,7 +5305,7 @@
       ]
     },
     {
-      "index": 477,
+      "index": 568,
       "identity": "CryptoKit.P521.KeyAgreement.PublicKey.rawRepresentation.getter",
       "name": "rawRepresentation",
       "reason": "unsupported property type",
@@ -4415,7 +5315,7 @@
       ]
     },
     {
-      "index": 478,
+      "index": 569,
       "identity": "CryptoKit.P521.KeyAgreement.PublicKey.x963Representation.getter",
       "name": "x963Representation",
       "reason": "unsupported property type",
@@ -4425,7 +5325,7 @@
       ]
     },
     {
-      "index": 479,
+      "index": 570,
       "identity": "CryptoKit.P521.KeyAgreement.PublicKey.compressedRepresentation.getter",
       "name": "compressedRepresentation",
       "reason": "unsupported property type",
@@ -4435,7 +5335,7 @@
       ]
     },
     {
-      "index": 480,
+      "index": 571,
       "identity": "CryptoKit.P521.KeyAgreement.PublicKey.derRepresentation.getter",
       "name": "derRepresentation",
       "reason": "unsupported property type",
@@ -4445,7 +5345,7 @@
       ]
     },
     {
-      "index": 481,
+      "index": 572,
       "identity": "CryptoKit.P521.KeyAgreement.PublicKey.pemRepresentation.getter",
       "name": "pemRepresentation",
       "reason": "unsupported property type",
@@ -4455,7 +5355,7 @@
       ]
     },
     {
-      "index": 482,
+      "index": 573,
       "identity": "CryptoKit.P521.KeyAgreement.PrivateKey",
       "name": "PrivateKey",
       "reason": "receiver parent is not a resilient struct",
@@ -4465,7 +5365,27 @@
       ]
     },
     {
-      "index": 484,
+      "index": 575,
+      "identity": "CryptoKit.P521.KeyAgreement.PrivateKey.init(x963Representation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 576,
+      "identity": "CryptoKit.P521.KeyAgreement.PrivateKey.init(rawRepresentation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 577,
       "identity": "CryptoKit.P521.KeyAgreement.PrivateKey.init(pemRepresentation: Swift.String)",
       "name": "(unnamed init)",
       "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
@@ -4475,7 +5395,17 @@
       ]
     },
     {
-      "index": 485,
+      "index": 578,
+      "identity": "CryptoKit.P521.KeyAgreement.PrivateKey.init(derRepresentation: Bytes)",
+      "name": "(unnamed init)",
+      "reason": "generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired",
+      "receiver_reasons": [
+        "generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 579,
       "identity": "CryptoKit.P521.KeyAgreement.PrivateKey.publicKey.getter",
       "name": "publicKey",
       "reason": "unsupported property type",
@@ -4485,7 +5415,7 @@
       ]
     },
     {
-      "index": 486,
+      "index": 580,
       "identity": "CryptoKit.P521.KeyAgreement.PrivateKey.rawRepresentation.getter",
       "name": "rawRepresentation",
       "reason": "unsupported property type",
@@ -4495,7 +5425,7 @@
       ]
     },
     {
-      "index": 487,
+      "index": 581,
       "identity": "CryptoKit.P521.KeyAgreement.PrivateKey.x963Representation.getter",
       "name": "x963Representation",
       "reason": "unsupported property type",
@@ -4505,7 +5435,7 @@
       ]
     },
     {
-      "index": 488,
+      "index": 582,
       "identity": "CryptoKit.P521.KeyAgreement.PrivateKey.derRepresentation.getter",
       "name": "derRepresentation",
       "reason": "unsupported property type",
@@ -4515,7 +5445,7 @@
       ]
     },
     {
-      "index": 490,
+      "index": 584,
       "identity": "CryptoKit.ext:P256.KeyAgreement.PrivateKey.sharedSecretFromKeyAgreement:with=CryptoKit.P256.KeyAgreement.PublicKey#false-\u003eCryptoKit.SharedSecret",
       "name": "sharedSecretFromKeyAgreement",
       "reason": "unsupported-shape: member of extension CryptoKit.P256.KeyAgreement.PrivateKey; extension has conformance",
@@ -4524,7 +5454,7 @@
       ]
     },
     {
-      "index": 491,
+      "index": 585,
       "identity": "CryptoKit.ext:P384.KeyAgreement.PrivateKey.sharedSecretFromKeyAgreement:with=CryptoKit.P384.KeyAgreement.PublicKey#false-\u003eCryptoKit.SharedSecret",
       "name": "sharedSecretFromKeyAgreement",
       "reason": "unsupported-shape: member of extension CryptoKit.P384.KeyAgreement.PrivateKey; extension has conformance",
@@ -4533,7 +5463,7 @@
       ]
     },
     {
-      "index": 492,
+      "index": 586,
       "identity": "CryptoKit.ext:P521.KeyAgreement.PrivateKey.sharedSecretFromKeyAgreement:with=CryptoKit.P521.KeyAgreement.PublicKey#false-\u003eCryptoKit.SharedSecret",
       "name": "sharedSecretFromKeyAgreement",
       "reason": "unsupported-shape: member of extension CryptoKit.P521.KeyAgreement.PrivateKey; extension has conformance",
@@ -4542,7 +5472,7 @@
       ]
     },
     {
-      "index": 493,
+      "index": 587,
       "identity": "CryptoKit.ext:P256.Signing.ECDSASignature",
       "name": "ECDSASignature",
       "reason": "not a function; only functions are bound",
@@ -4551,7 +5481,7 @@
       ]
     },
     {
-      "index": 494,
+      "index": 588,
       "identity": "CryptoKit.ext:P256.Signing.rawRepresentation.getter",
       "name": "rawRepresentation",
       "reason": "not a function; only functions are bound",
@@ -4560,7 +5490,25 @@
       ]
     },
     {
-      "index": 495,
+      "index": 589,
+      "identity": "CryptoKit.ext:P256.Signing.init(rawRepresentation: D)",
+      "name": "(unnamed init)",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 590,
+      "identity": "CryptoKit.ext:P256.Signing.init(derRepresentation: D)",
+      "name": "(unnamed init)",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 591,
       "identity": "CryptoKit.ext:P256.Signing.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
       "name": "withUnsafeBytes",
       "reason": "generic: generic signature",
@@ -4569,7 +5517,7 @@
       ]
     },
     {
-      "index": 496,
+      "index": 592,
       "identity": "CryptoKit.ext:P256.Signing.derRepresentation.getter",
       "name": "derRepresentation",
       "reason": "not a function; only functions are bound",
@@ -4578,7 +5526,7 @@
       ]
     },
     {
-      "index": 497,
+      "index": 593,
       "identity": "CryptoKit.ext:P256.Signing.PrivateKey.signature:for=D#false-\u003eCryptoKit.P256.Signing.ECDSASignature",
       "name": "signature",
       "reason": "generic-runtime: conformance requirement D : CryptoKit.Digest; no witness table is acquired",
@@ -4587,7 +5535,7 @@
       ]
     },
     {
-      "index": 498,
+      "index": 594,
       "identity": "CryptoKit.ext:P256.Signing.PrivateKey.signature:for=D#false-\u003eCryptoKit.P256.Signing.ECDSASignature",
       "name": "signature",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
@@ -4596,7 +5544,7 @@
       ]
     },
     {
-      "index": 499,
+      "index": 595,
       "identity": "CryptoKit.ext:P256.Signing.PublicKey.isValidSignature:=CryptoKit.P256.Signing.ECDSASignature#false:for=D#false-\u003eSwift.Bool",
       "name": "isValidSignature",
       "reason": "generic-runtime: conformance requirement D : CryptoKit.Digest; no witness table is acquired",
@@ -4605,7 +5553,7 @@
       ]
     },
     {
-      "index": 500,
+      "index": 596,
       "identity": "CryptoKit.ext:P256.Signing.PublicKey.isValidSignature:=CryptoKit.P256.Signing.ECDSASignature#false:for=D#false-\u003eSwift.Bool",
       "name": "isValidSignature",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
@@ -4614,7 +5562,7 @@
       ]
     },
     {
-      "index": 501,
+      "index": 597,
       "identity": "CryptoKit.ext:P384.Signing.ECDSASignature",
       "name": "ECDSASignature",
       "reason": "not a function; only functions are bound",
@@ -4623,7 +5571,7 @@
       ]
     },
     {
-      "index": 502,
+      "index": 598,
       "identity": "CryptoKit.ext:P384.Signing.rawRepresentation.getter",
       "name": "rawRepresentation",
       "reason": "not a function; only functions are bound",
@@ -4632,7 +5580,25 @@
       ]
     },
     {
-      "index": 503,
+      "index": 599,
+      "identity": "CryptoKit.ext:P384.Signing.init(rawRepresentation: D)",
+      "name": "(unnamed init)",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 600,
+      "identity": "CryptoKit.ext:P384.Signing.init(derRepresentation: D)",
+      "name": "(unnamed init)",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 601,
       "identity": "CryptoKit.ext:P384.Signing.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
       "name": "withUnsafeBytes",
       "reason": "generic: generic signature",
@@ -4641,7 +5607,7 @@
       ]
     },
     {
-      "index": 504,
+      "index": 602,
       "identity": "CryptoKit.ext:P384.Signing.derRepresentation.getter",
       "name": "derRepresentation",
       "reason": "not a function; only functions are bound",
@@ -4650,7 +5616,7 @@
       ]
     },
     {
-      "index": 505,
+      "index": 603,
       "identity": "CryptoKit.ext:P384.Signing.PrivateKey.signature:for=D#false-\u003eCryptoKit.P384.Signing.ECDSASignature",
       "name": "signature",
       "reason": "generic-runtime: conformance requirement D : CryptoKit.Digest; no witness table is acquired",
@@ -4659,7 +5625,7 @@
       ]
     },
     {
-      "index": 506,
+      "index": 604,
       "identity": "CryptoKit.ext:P384.Signing.PrivateKey.signature:for=D#false-\u003eCryptoKit.P384.Signing.ECDSASignature",
       "name": "signature",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
@@ -4668,7 +5634,7 @@
       ]
     },
     {
-      "index": 507,
+      "index": 605,
       "identity": "CryptoKit.ext:P384.Signing.PublicKey.isValidSignature:=CryptoKit.P384.Signing.ECDSASignature#false:for=D#false-\u003eSwift.Bool",
       "name": "isValidSignature",
       "reason": "generic-runtime: conformance requirement D : CryptoKit.Digest; no witness table is acquired",
@@ -4677,7 +5643,7 @@
       ]
     },
     {
-      "index": 508,
+      "index": 606,
       "identity": "CryptoKit.ext:P384.Signing.PublicKey.isValidSignature:=CryptoKit.P384.Signing.ECDSASignature#false:for=D#false-\u003eSwift.Bool",
       "name": "isValidSignature",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
@@ -4686,7 +5652,7 @@
       ]
     },
     {
-      "index": 509,
+      "index": 607,
       "identity": "CryptoKit.ext:P521.Signing.ECDSASignature",
       "name": "ECDSASignature",
       "reason": "not a function; only functions are bound",
@@ -4695,7 +5661,7 @@
       ]
     },
     {
-      "index": 510,
+      "index": 608,
       "identity": "CryptoKit.ext:P521.Signing.rawRepresentation.getter",
       "name": "rawRepresentation",
       "reason": "not a function; only functions are bound",
@@ -4704,7 +5670,25 @@
       ]
     },
     {
-      "index": 511,
+      "index": 609,
+      "identity": "CryptoKit.ext:P521.Signing.init(rawRepresentation: D)",
+      "name": "(unnamed init)",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 610,
+      "identity": "CryptoKit.ext:P521.Signing.init(derRepresentation: D)",
+      "name": "(unnamed init)",
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 611,
       "identity": "CryptoKit.ext:P521.Signing.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
       "name": "withUnsafeBytes",
       "reason": "generic: generic signature",
@@ -4713,7 +5697,7 @@
       ]
     },
     {
-      "index": 512,
+      "index": 612,
       "identity": "CryptoKit.ext:P521.Signing.derRepresentation.getter",
       "name": "derRepresentation",
       "reason": "not a function; only functions are bound",
@@ -4722,7 +5706,7 @@
       ]
     },
     {
-      "index": 513,
+      "index": 613,
       "identity": "CryptoKit.ext:P521.Signing.PrivateKey.signature:for=D#false-\u003eCryptoKit.P521.Signing.ECDSASignature",
       "name": "signature",
       "reason": "generic-runtime: conformance requirement D : CryptoKit.Digest; no witness table is acquired",
@@ -4731,7 +5715,7 @@
       ]
     },
     {
-      "index": 514,
+      "index": 614,
       "identity": "CryptoKit.ext:P521.Signing.PrivateKey.signature:for=D#false-\u003eCryptoKit.P521.Signing.ECDSASignature",
       "name": "signature",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
@@ -4740,7 +5724,7 @@
       ]
     },
     {
-      "index": 515,
+      "index": 615,
       "identity": "CryptoKit.ext:P521.Signing.PublicKey.isValidSignature:=CryptoKit.P521.Signing.ECDSASignature#false:for=D#false-\u003eSwift.Bool",
       "name": "isValidSignature",
       "reason": "generic-runtime: conformance requirement D : CryptoKit.Digest; no witness table is acquired",
@@ -4749,7 +5733,7 @@
       ]
     },
     {
-      "index": 516,
+      "index": 616,
       "identity": "CryptoKit.ext:P521.Signing.PublicKey.isValidSignature:=CryptoKit.P521.Signing.ECDSASignature#false:for=D#false-\u003eSwift.Bool",
       "name": "isValidSignature",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
