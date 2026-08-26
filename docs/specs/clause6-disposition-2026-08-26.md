@@ -222,3 +222,55 @@ identify work the *instrument* should do rather than a human: suffix patterns sh
 recognised as non-citations, and UNEVIDENCED rows should carry the claims they undermine.
 
 Stamped `d2e69f3`. It will go stale; the stamp is so the next reader can tell.
+
+---
+
+## AMENDMENT (2026-08-26, session 8A8CFC97) — the UNEVIDENCED load-bearing list, at `62dae77`
+
+Appended, not edited. The amendment above named this as remaining work: an UNEVIDENCED
+disposition is only honest when the claims resting on it are listed. They are listed here.
+
+**UNEVIDENCED is a disposition, not a dismissal.** Each name below was measured absent from
+this repository's entire history, from `../swiftui`, and from the macOS SDK. What follows
+is which records cite them, and therefore which claims cannot be re-derived by a reader
+who has only this repository.
+
+| unevidenced artifact | records whose claims cite it |
+|---|---|
+| `a.swift`, `entry.s`, `entry2.s` | `async-probe-2026-08-07.md` |
+| `subject.swift`, `subject2.swift`, `subject3.swift`, `subject4.swift` | `executor-donation-2026-08-07.md` |
+| `probe-patha.swift` | `swiftui-empty-leaf-footprint-2026-08-23.md` |
+| `chaindetail.swift` | `f1-coreai-receiver-chain-2026-08-17.md` |
+| `precious.go`, `.swiftgen-commit.json` | `g2m-manifests-2026-08-16.md` |
+| `mlx.go` | `g5-mlx-u1a-2026-08-13.md` |
+| `zzrogue_helpers.go` | `direct-resolution-ledger-2026-08-24.md` |
+| `zz_gateproof_darwin_test.go` | `release-gate-topology-2026-08-16.md` |
+| `frontier.json` | `effort-model-2026-08-20.md` |
+| `fin-audit-execmanifest2.json` | `section5-gate-ledger-2026-08-25.md` |
+
+Ten records. Their citations of these artifacts are **not reproducible**, and any conclusion
+resting *solely* on one of them is downgraded accordingly.
+
+### What this list does and does not say
+
+It does **not** say those records are wrong. Two of the entries — `frontier.json` and
+`chaindetail.swift` — are also cited by *this* ledger and by prose that merely names a tool,
+so a citation appearing here is not by itself evidence that a measurement was fabricated.
+
+It says something narrower and checkable: **a reader with only this repository cannot
+re-derive these particular inputs.** Where a record's conclusion has an independent
+in-tree witness, that conclusion stands on the witness rather than on the missing file. Where
+it does not, the conclusion is unevidenced and should be read as such.
+
+Separating those two cases per record is the next step, and it is per-claim work rather than
+per-citation work. It is **not** done here, and saying so is the point: the failure this
+whole document exists to prevent is a class marked closed because it was labelled.
+
+### Why the two prose-only groups are not in this table
+
+The six filename-suffix patterns and the collab-message names from the previous amendment are
+excluded deliberately. A suffix discussed in prose supports no claim, and a collab message is
+a conversation between sessions rather than an input to a measurement. Listing them would
+inflate this table with rows that downgrade nothing.
+
+Stamped `62dae77`.
