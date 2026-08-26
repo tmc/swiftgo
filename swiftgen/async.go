@@ -292,9 +292,14 @@ func (g *Generator) asyncCommonRefusal(d *swiftinterface.Decl) string {
 	// admitting it means admitting the thunk pair for every non-final
 	// class member, which is a shape this project has run in one place and
 	// not generated anywhere.
-	if d.Scope == swiftinterface.ScopeActor {
-		return "an actor's instance method is reached only through its dispatch thunk Tj/TjTu; the call is run in swiftmainloop's A2 gates and the thunk pair is not generated for anything"
-	}
+	// A declaration written in an ACTOR'S BODY needs no branch here: it is
+	// always a member, so the top-level-function refusal above has already
+	// rejected it, naming the same dispatch thunk pair. A branch was written
+	// here and removed as unreachable -- deleting it left the package green,
+	// and replacing its body with a panic never fired. The gate that appeared
+	// to cover it matched the substring "dispatch thunk", which the earlier
+	// refusal also contains, so it passed without ever reaching this code.
+	// If the member path is ever opened, re-add the refusal deliberately.
 	if swiftinterface.ActorIsolated(d) {
 		if _, ok := swiftinterface.GlobalActorIsolation(d); !ok {
 			return "actor-isolated async declaration whose isolation is not spelled by an attribute; entering that executor is unmeasured"

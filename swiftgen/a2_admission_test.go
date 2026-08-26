@@ -55,7 +55,7 @@ func TestA2IsolationAdmission(t *testing.T) {
 		{"not isolated at all", base(), "", false, false},
 		{"@MainActor", mainActor, "", true, true},
 		{"a custom global actor", jobActor, "", false, false},
-		{"written in an actor's body", inActor, "dispatch thunk", false, false},
+		{"written in an actor's body", inActor, "not a top-level function", false, false},
 	} {
 		d := tc.decl
 		b, why := g.bindAsync(&d)
