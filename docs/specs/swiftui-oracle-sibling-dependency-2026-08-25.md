@@ -314,3 +314,178 @@ changed; the gate was not.
     # demands them; absence is a failure
     SWIFTUI_ORACLE_REQUIRED=1 GOWORK=off \
       go test -count=1 -timeout 90m ./swiftui/
+
+---
+
+## Appended 2026-08-25: the DEMAND path was wired into some sites and not others
+
+Commit `cee06c5` on `fin/swiftui-env`, rebased onto `740abda`. Found by the
+auditor, reproduced by the session lead, swept here.
+
+### Superseding the site #5 row
+
+Re-derived with `grep -n` at this commit before appending:
+
+    35:| 5 | `internal/census/census_gate_test.go:19` `siblingRepo` | `census.SiblingRepo()` | yes; **already skipped correctly**, left unchanged |
+
+That row is not withdrawn, because it is true for the property the original
+sweep was checking. Site #5 does skip correctly on absence, it does name what
+is missing, and leaving it unchanged did not introduce a failure.
+
+It is incomplete for a property the original sweep never checked. The table
+above enumerates the FAILURE path — which sites turn an absent checkout into a
+skip rather than a chdir error. It says nothing about the DEMAND path, and
+site #5 did not honour it:
+
+    $ SWIFTUI_ORACLE_REQUIRED=1 SWIFTUI_SIBLING_REPO=/nonexistent \
+        GOWORK=off go test -count=1 -v -run TestM0 ./internal/census/
+    --- SKIP: TestM0CensusGate (0.01s)
+    --- SKIP: TestM0CensusMutationTeeth (0.01s)
+    ok   github.com/tmc/swiftgo/internal/census  0.390s
+
+A release-candidate run could set the variable, read `ok`, and have executed
+neither M0's census gate nor its four mutation teeth.
+
+### RULE: a demand path must be swept separately from the skip it guards
+
+`SWIFTUI_ORACLE_REQUIRED` exists so a run can assert that what it is reading
+actually executed. That makes it load-bearing in a way the skip is not: a
+missing skip is a noisy failure, a missing demand is a quiet green that
+certifies less than it appears to. Wiring it into some sites and not others is
+worse than not having it, because it invites reliance it cannot bear — the
+same "reliance beyond advertisement" shape already recorded in this project.
+
+Enumerating the skip sites did not enumerate the demand sites. They are
+different questions over an overlapping set, and the second one has to be
+asked out loud. This is the second time on this task that the complete
+enumeration found something the first-site fix would have missed; the first
+was site #4.
+
+### The demand-path sweep
+
+Line numbers derived with `grep -n` at `cee06c5`.
+
+| Site | Honours SWIFTUI_ORACLE_REQUIRED? |
+|---|---|
+| `swiftui/oracle_sibling_darwin_arm64_test.go:77` `requireOracleSource` | YES — Fatal |
+| `swiftui/oracle_sibling_darwin_arm64_test.go:147` `TestOracleSourceGate` | YES — Fatal |
+| `internal/swiftuiprobe/e1_oracle_darwin_test.go:399` `bridgePath` | YES — Fatal |
+| `internal/census/census_gate_test.go:49` `skipUnlessRequired` | YES — **as of `cee06c5`, was the hole** |
+| `swiftui/s1_gate_darwin_test.go:32` `runS1TaggedGate` | YES — propagates into the nested run |
+| `swiftui/generate_test.go:141` `TestGeneratedSupportedExecution` | YES — propagates into the nested run |
+| `swiftgen/treemutation_darwin_test.go:98` `treeGateNeverRan` | N/A — skip-hostile by a stronger mechanism, see below |
+| `swiftgen/swiftui_darwin_test.go:19` `TestSwiftUICensusResolves` | **NO — open hole, recorded not fixed** |
+| `internal/census/correspondence_test.go:31` | out of scope — `testing.Short()`, not an environment gap |
+| ~40 `t.Skip("run by TestXOracle...")` guards | out of scope — child-process addressing, not an environment gap |
+
+`treeGateNeverRan` needs no variable and is the stronger construction. It
+treats `--- SKIP: <gate>` as "never ran" in BOTH the null control and the
+mutated run, so a tooth cannot be satisfied by a gate that declined to
+execute. Where a harness can reject a skip structurally, that beats asking the
+environment to opt in.
+
+### The fix
+
+`internal/census/census_gate_test.go:28` `siblingRepo` routes its three
+preconditions — absent checkout, absent git, absent frozen commit — through
+`skipUnlessRequired` at `:49`, which fails instead of skipping when the demand
+is set. Only preconditions reach it. A census that disagrees with the frozen
+manifest, or a tree that fails to materialize, still fails through the normal
+path and never touches this helper.
+
+### Verification
+
+Both directions in `/Users/tmc/tmp/env-verify/swiftgo`, whose parent has no
+`swiftui` entry — see the symlink caveat above for why no `~/tmp` worktree
+will do.
+
+Absent, demand UNSET — skip, exit 0, naming the path:
+
+    $ env -u SWIFTUI_SIBLING_REPO GOWORK=off \
+        go test -count=1 -timeout 90m -v -run TestM0 ./internal/census/
+    === RUN   TestM0CensusGate
+        census_gate_test.go:91: sibling repo unavailable: sibling repo
+        /Users/tmc/tmp/env-verify/swiftui not found (set SWIFTUI_SIBLING_REPO):
+        stat /Users/tmc/tmp/env-verify/swiftui: no such file or directory
+    --- SKIP: TestM0CensusGate (0.00s)
+    --- SKIP: TestM0CensusMutationTeeth (0.00s)
+    ok  	github.com/tmc/swiftgo/internal/census	0.396s
+
+Absent, demand SET — fail, naming the same path:
+
+    $ env -u SWIFTUI_SIBLING_REPO SWIFTUI_ORACLE_REQUIRED=1 GOWORK=off \
+        go test -count=1 -timeout 90m -v -run TestM0 ./internal/census/
+    === RUN   TestM0CensusGate
+        census_gate_test.go:91: SWIFTUI_ORACLE_REQUIRED=1: sibling repo
+        unavailable: sibling repo /Users/tmc/tmp/env-verify/swiftui not found
+        (set SWIFTUI_SIBLING_REPO): stat /Users/tmc/tmp/env-verify/swiftui: no
+        such file or directory
+    --- FAIL: TestM0CensusGate (0.00s)
+    --- FAIL: TestM0CensusMutationTeeth (0.00s)
+    FAIL	github.com/tmc/swiftgo/internal/census	0.262s
+
+The lead's exact reproduction, now red:
+
+    $ SWIFTUI_ORACLE_REQUIRED=1 SWIFTUI_SIBLING_REPO=/nonexistent \
+        GOWORK=off go test -count=1 -v -run TestM0 ./internal/census/
+    --- FAIL: TestM0CensusGate (0.01s)
+    --- FAIL: TestM0CensusMutationTeeth (0.01s)
+    FAIL	github.com/tmc/swiftgo/internal/census	0.324s
+
+PRESENT with the demand set — the gates RUN, all four teeth execute, nothing
+weakened:
+
+    $ SWIFTUI_ORACLE_REQUIRED=1 \
+      SWIFTUI_SIBLING_REPO=/Volumes/tmc/go/src/github.com/tmc/swiftui \
+      GOWORK=off go test -count=1 -timeout 90m -v -run TestM0 ./internal/census/
+    --- PASS: TestM0CensusGate (0.28s)
+    --- PASS: TestM0CensusMutationTeeth (1.43s)
+        --- PASS: TestM0CensusMutationTeeth/remove_exported_declaration
+        --- PASS: TestM0CensusMutationTeeth/duplicate_an_alias
+        --- PASS: TestM0CensusMutationTeeth/hide_a_tagged_file
+        --- PASS: TestM0CensusMutationTeeth/delete_an_example_reference
+    ok  	github.com/tmc/swiftgo/internal/census	2.058s
+
+### Open item — the second demand-path hole, recorded NOT fixed
+
+`swiftgen/swiftui_darwin_test.go:19` `TestSwiftUICensusResolves` skips when
+
+    ~/tmp/claude-tmp/swiftui-e4-census/swiftuicore-exports.csv
+
+is missing, and does not honour the demand path. That file is a hand-made
+scratch artifact dated 2026-08-07. It is not in the repository, is not
+reproducible from it, and is not the sibling checkout. On this machine it
+exists, so the test passes and the hole is invisible:
+
+    $ SWIFTUI_ORACLE_REQUIRED=1 GOWORK=off \
+        go test -count=1 -v -run TestSwiftUICensusResolves ./swiftgen/
+    --- PASS: TestSwiftUICensusResolves (0.00s)
+
+Forced absent by pointing HOME at an empty directory, the demand is ignored:
+
+    $ T=$(mktemp -d); HOME=$T SWIFTUI_ORACLE_REQUIRED=1 GOWORK=off \
+        go test -count=1 -v -run TestSwiftUICensusResolves ./swiftgen/
+        swiftui_darwin_test.go:19: SwiftUI census unavailable: open SwiftUI
+        census: open .../tmp/claude-tmp/swiftui-e4-census/swiftuicore-exports.csv:
+        no such file or directory
+    --- SKIP: TestSwiftUICensusResolves (0.00s)
+    ok  	github.com/tmc/swiftgo/swiftgen	0.604s
+
+Not fixed, deliberately. `SWIFTUI_ORACLE_REQUIRED` currently means "the
+tmc/swiftui checkout must be present". This skip is about a different
+artifact, and wiring it in would silently widen the variable to "no external
+input may be missing" — a semantic change nobody asked for, made in passing,
+in the one variable a release run is supposed to be able to trust. The right
+fix is a decision about scope, not an edit: either widen the variable
+deliberately and say so where it is documented, or give this artifact its own
+demand, or make the CSV reproducible from the repository so the skip cannot
+arise. That is the same "green on one machine" shape this whole record is
+about, in a second artifact.
+
+### Context from the auditor
+
+The isolated tree measures 2097 RUN / 20 SKIP against 2101 RUN / 14 SKIP under
+the symlink: six more skips in the honest environment. An integrated tree is
+green partly BECAUSE gates decline to run. The demand path is the mechanism
+that tells those two situations apart, which is why a hole in it mattered
+enough for another round.
