@@ -124,7 +124,13 @@ var t33Mutations = []struct {
 func TestT33RecordMutations(t *testing.T) {
 	for _, m := range t33Mutations {
 		t.Run(m.name, func(t *testing.T) {
-			cmd := exec.Command(os.Args[0], "-test.run=^TestT33MutationChild$", "-test.timeout=300s")
+			// -test.v is load-bearing, not noise. The child dumps the mutated
+			// descriptor with t.Logf, and a child that reaches its own verdict
+			// PASSES -- so without -test.v Go discards exactly the diagnostic
+			// the failing row needs. relativized-flags asks the reader to
+			// "fail loudly and print the flags word"; the flags word was being
+			// thrown away by the spawn.
+			cmd := exec.Command(os.Args[0], "-test.run=^TestT33MutationChild$", "-test.timeout=300s", "-test.v")
 			cmd.Env = append(os.Environ(), "SWIFTUI_T33_MUTATION="+m.name)
 			out, err := cmd.CombinedOutput()
 			got := t33Verdict(out)
@@ -220,3 +226,31 @@ func TestT33MutationChild(t *testing.T) {
 	}
 	fmt.Fprintln(os.Stderr, t33MarkerPrefix+verdict)
 }
+
+// REFUTED 2026-08-26 at d1ccaf6, on m4max.local/darwin/arm64.
+//
+// The relativized-flags row above predicts "trapped" and records the basis:
+// observed on 10 of 10 fresh processes, every one writing Flags 0xfffba168.
+// It now fails deterministically -- 5 of 5 runs, and 1 of 1 inside a full
+// -tags swiftuioracle run of the package.
+//
+//	recorded   Flags +12 = 0xfffba168   typeRefKind = 5   past Last_Kind = 3
+//	observed   Flags +12 = 0xfffb39c0   typeRefKind = 0   valid
+//
+// The row writes an address delta into a flag word, so what the kind field
+// ends up holding is a function of where t33NearAlloc lands relative to the
+// image. Placement moved, the delta changed, and the kind it happens to
+// write is now in range -- so the record is no longer malformed and the
+// runtime has nothing to reject. The mutation stopped being a mutation.
+//
+// The prediction and its refutation are both kept, and `want` is NOT changed.
+// The row's own comment gives the instruction for this moment: "If placement
+// ever changes this must fail loudly and print the flags word, not be widened
+// to accept a second outcome." Widening it to accept "not-discovered" would
+// leave a row that passes on every placement and witnesses nothing.
+//
+// Nothing about T33's claim is in doubt. typeref-kind-out-of-range exists
+// precisely because this row cannot carry the claim alone: it sets kind 5 by
+// construction rather than by accident, and it still passes. What is lost is
+// the reproduction of the original experiment's accident, which was never an
+// ABI invariant and was always documented as a measured outcome.
