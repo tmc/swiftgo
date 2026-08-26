@@ -81,3 +81,62 @@ P-TOTALS-FALL-BY-EXACTLY-THE-INVENTED-SET now checks the post-fix diff
 against THAT pinned list+hash: expected fall = 12 (SwiftUI) + 63 (SwiftUICore:
 61 var + 2 func) + any init-attribution movement per P-ORPHAN-COLLAPSE.
 Any delta beyond those = stop condition.
+
+## ADDENDUM 2026-08-25 (path-b, branch finish/path-b) — P-TOTALS-FALL-BY-EXACTLY-THE-INVENTED-SET IS **REFUTED**
+
+This addendum supersedes lines 42-62 (the first ADDENDUM, added by 11d1b30) and
+lines 78-83 of this file. Those lines stand as the record of a prediction that
+was made before the fix existed and that the fix refuted. They are NOT edited.
+
+The brace-tracker fix landed on branch finish/path-b. Measured with the fixed
+parser against the same shipped arm64e interfaces (Xcode MacOSX.sdk):
+
+    module        pre-fix total   post-fix total   delta   unknown-scope
+    SwiftUI            5495            5609        +114    306 -> 0
+    SwiftUICore        4387            4435         +48    198 -> 0
+    CryptoKit (CLT)     522             517          -5      1 -> 0
+    CryptoKit (Xcode)   570             565          -5
+    Foundation         6784            6568        -216
+    CoreML              433             432          -1
+    swiftfixture        687             689          +2
+
+**Totals did not fall by the invented set. Two of the six modules' totals ROSE.**
+
+Why the prediction was wrong: it modelled the defect as ADDITION only — the
+parser inventing declarations out of body text. The defect had a second half
+the prediction did not model. An `@_alwaysEmitIntoClient` initializer prints
+its attributes, its header and its body-opening brace on ONE line; that line
+matched the attribute-only branch and was consumed as an attribute run, so the
+real declaration was **swallowed**. Fixing the tracker therefore both REMOVES
+invented declarations and RESTORES real ones, and the sign of the net delta is
+whatever the module's mix happens to be. SwiftUI ships far more inline-bodied
+declarations than it does invented body lines, so its total rose.
+
+What DID hold, and is the stronger evidence:
+
+  * **Accepted is unchanged in every module measured.** SwiftUI 343 -> 343,
+    Foundation 235 -> 235, CryptoKit 71 -> 71 (and 59 -> 59 for the K5/K6/K7
+    chain baselines). No binding moved; only denominators did.
+  * **Every "scope unread: *" refusal bucket is now empty.** SwiftUI's were
+    243 emit-into-client + 38 unsupported-shape + 8 actor-isolated + 5
+    inlinable = 294, which is exactly the 294 orphan inits the prereg named.
+    Foundation's were 49 + 27 + 14 = 90.
+  * **The named invented decls are gone.** CryptoKit's five are identifiable
+    by name: aesGCMOverhead, chachaPolyOverhead, hasher x2 and one unnamed
+    init — all local `let`s and call fragments inside `@inlinable init<D>`
+    bodies at CryptoKit.swiftinterface:360 and :460.
+  * **The fixture ledger gained exactly two real declarations** and lost none:
+    swiftfixture.ObjCBox.init() and swiftfixture.D2bxObjCBox.init().
+
+The replacement property, which the landed gate enforces
+(swiftinterface/brace_scope_gate_darwin_test.go):
+
+**P-NO-UNKNOWN-SCOPE**: parsing a well-formed shipped .swiftinterface yields
+ZERO declarations at ScopeUnknown, over a population of at least 3000 decls,
+in the same run in which a planted decoy declaration is found and a planted
+scope violation is caught. Reverting the fix reddens it at exactly 306 for
+SwiftUI — the preregistered pre-fix number.
+
+Consequence for F2: the corrected denominator is not a subtraction. Any F2
+rerun must re-measure both halves per module; a run that assumes the total can
+only fall is measuring the wrong thing.
