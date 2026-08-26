@@ -117,15 +117,19 @@ type linter struct {
 	window   int
 	problems []problem
 
-	total      int
-	checked    int                            // citations whose path resolved
-	bare       int                            // citations naming a file with no directory
-	spanned    int                            // resolved citations carrying a line span
-	quoted     int                            // spans -strict actually adjudicated
-	unquoted   int                            // spans -strict skipped for want of a fragment
-	lines      map[string]int                 // source file -> line count, or -1 if absent
-	byBase     map[string][]string            // basename -> paths in the tree
-	declsCache map[string]map[string]declSpan // Go file -> declaration sites
+	total       int
+	checked     int                            // citations whose path resolved
+	bare        int                            // citations naming a file with no directory
+	spanned     int                            // resolved citations carrying a line span
+	quoted      int                            // spans -strict actually adjudicated
+	unquoted    int                            // spans -strict skipped for want of a fragment
+	lines       map[string]int                 // source file -> line count, or -1 if absent
+	byBase      map[string][]string            // basename -> paths in the tree
+	declsCache  map[string]map[string]declSpan // Go file -> declaration sites
+	declsErr    map[string]error               // Go file -> why it could not be read
+	nonGo       int                            // spans citing a file this instrument cannot parse
+	unparseable int                            // spans whose cited Go file did not yield declarations
+	disagree    int                            // spans where AST and proximity verdicts differ
 }
 
 // index records every file in the tree by basename so that a citation naming
@@ -247,6 +251,22 @@ func (l *linter) checkCitation(spec string, specLine int, text, path, spans stri
 	}
 }
 
+// nearby is the superseded proximity test, retained only so that the two
+// verdicts can be compared. It reports whether id appears as a literal
+// substring within l.window lines of any cited range.
+func (l *linter) nearby(all [][]byte, ranges [][2]int, id string) bool {
+	for _, r := range ranges {
+		from, to := max(0, r[0]-1-l.window), min(len(all), r[1]+l.window)
+		if from >= to {
+			continue
+		}
+		if bytes.Contains(bytes.Join(all[from:to], []byte("\n")), []byte(id)) {
+			return true
+		}
+	}
+	return false
+}
+
 func parseSpan(s string) (lo, hi int) {
 	a, b, ok := strings.Cut(s, "-")
 	lo, _ = strconv.Atoi(a)
@@ -294,19 +314,27 @@ func (l *linter) checkQuote(spec string, specLine, ord int, text, src string, ra
 	// Only Go sources can be resolved. Anything else is unadjudicated, and
 	// must be reported as such rather than silently passed.
 	if !strings.HasSuffix(src, ".go") {
+		l.nonGo++ // Swift, assembly, testdata: out of this instrument's reach
 		l.unquoted++
 		return
 	}
 	d, ok := l.declsCache[src]
 	if !ok {
-		d = decls(src)
+		var err error
+		d, err = decls(src)
 		if l.declsCache == nil {
 			l.declsCache = make(map[string]map[string]declSpan)
+			l.declsErr = make(map[string]error)
 		}
-		l.declsCache[src] = d
+		l.declsCache[src], l.declsErr[src] = d, err
 	}
 	if d == nil {
-		l.unquoted++ // does not parse: no verdict
+		// The instrument could not read the cited file. Report it as its own
+		// class. Counting it as a silent skip would let a file this check
+		// cannot parse look indistinguishable from one it checked and liked.
+		l.unparseable++
+		l.problems = append(l.problems, problem{spec, specLine, ord, "unparseable", cite,
+			fmt.Sprintf("%s: %v; citation NOT adjudicated", src, l.declsErr[src])})
 		return
 	}
 
@@ -332,6 +360,12 @@ func (l *linter) checkQuote(spec string, specLine, ord int, text, src string, ra
 		hit := strings.Contains(cited, lastSegment(id))
 		for _, r := range ranges {
 			hit = hit || site.contains(r[0], r[1])
+		}
+		// Do not let the new instrument quietly overrule the old one. Where
+		// the AST verdict and the proximity verdict differ, that difference
+		// is data about one of the two checks, and it is counted.
+		if hit != l.nearby(all, ranges, id) {
+			l.disagree++
 		}
 		if hit {
 			l.quoted++
@@ -458,7 +492,11 @@ func (l *linter) report(w io.Writer) {
 		// silence. Reporting only the failures would present a check of the
 		// adjudicated minority as a clean bill for the whole population.
 		fmt.Fprintf(w, "# quote coverage: %d of %d resolved citations carry a line span; "+
-			"of their spans %d adjudicated, %d skipped for want of a fragment\n",
-			l.spanned, l.checked, l.quoted, l.unquoted)
+			"of their spans %d ADJUDICATED, %d skipped for want of a resolvable fragment, "+
+			"%d cite a non-Go file this instrument cannot parse, %d cite a Go file that "+
+			"yielded no declarations\n",
+			l.spanned, l.checked, l.quoted, l.unquoted-l.nonGo, l.nonGo, l.unparseable)
+		fmt.Fprintf(w, "# quote agreement: %d spans where the declaration verdict and the "+
+			"superseded proximity verdict DIFFER\n", l.disagree)
 	}
 }

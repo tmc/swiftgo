@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"go/ast"
 	"go/parser"
 	"go/token"
@@ -32,13 +33,17 @@ func (d declSpan) contains(lo, hi int) bool { return lo <= d.hi && hi >= d.lo }
 //	Init.TypeKinds          struct field, qualified by its type
 //	Init                    the type itself
 //
-// decls returns nil if the file does not parse, which the caller must treat
-// as "not adjudicable" rather than as a passing or failing verdict.
-func decls(path string) map[string]declSpan {
+// decls returns an error if the file does not parse, or if it parses to no
+// declarations at all. Both are instrument failures: a citation into a file
+// this instrument could not read must be reported as unadjudicable, never
+// allowed to pass as though it had been checked. An empty declaration set is
+// the same hazard one level down from an empty citation population -- it
+// makes every citation into that file look fine by finding nothing.
+func decls(path string) (map[string]declSpan, error) {
 	fset := token.NewFileSet()
 	f, err := parser.ParseFile(fset, path, nil, parser.SkipObjectResolution)
 	if err != nil {
-		return nil
+		return nil, fmt.Errorf("parse: %w", err)
 	}
 	pkg := f.Name.Name
 	m := make(map[string]declSpan)
@@ -87,7 +92,10 @@ func decls(path string) map[string]declSpan {
 			}
 		}
 	}
-	return m
+	if len(m) == 0 {
+		return nil, fmt.Errorf("no declarations")
+	}
+	return m, nil
 }
 
 // fields records struct fields and interface methods under their owning type,

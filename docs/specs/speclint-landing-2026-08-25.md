@@ -491,3 +491,98 @@ for 80 of 1579 resolved citations — 5%.** The banner-shift class is still not
 bounded. What this work establishes is that the corpus does contain real,
 previously unchecked line drift, that it is now detectable and actionable, and
 that nobody has ever checked 95% of it.
+
+---
+
+## FOURTH BANNER — 2026-08-25, canonical phrasings and the declaration instrument's own limits
+
+This banner fixes the wording of two figures so they cannot be misread, and
+reports the declaration instrument against the conditions set for it. It
+supersedes the phrasing — not the substance — of every earlier statement about
+the bare-name class and about any bound on line drift.
+
+### CANONICAL PHRASE for the bare-name class. Use this wording, not "unadjudicated".
+
+> **164 bare-name citations: UNGRADED, AND KNOWN TO CONTAIN AT LEAST FIVE
+> CONFIRMED ROTS.**
+
+"Unadjudicated" and "not graded" read as "unknown, probably fine". This class
+is known NOT fine. Five citations in it were hand-verified as rot in
+`docs/specs/speclint-errata-2026-08-25.md`, including `shape.go:115` and
+`shape.go:802` cited against a `swiftcall/shape.go` that is 107 lines. An
+ungraded bucket containing confirmed rot is not the same thing as an ungraded
+bucket. Every future statement about the 164 must carry the second clause.
+This supersedes the wording at lines 293, 386-388 of this record and line 93
+of `speclint-reconciliation-2026-08-25.md` (re-derived with `grep -n`); their
+substance stands.
+
+### THE BANNER-SHIFT CLASS IS UNBOUNDED. NO NUMBER IN ANY RECORD BOUNDS IT.
+
+Explicitly banding every figure in these records that could be mistaken for
+one:
+
+| figure | what it is | what it is NOT |
+|---|---|---|
+| **4** (line-range) | citations shifted past the END of a file | not a bound; a shift that stays inside the file resolves and counts clean |
+| **69** (old proximity quote count) | RETRACTED. A non-convergent function of `-quote` (91 at 0, 22 at whole-file). | not a bound of any kind, in either direction. Not carried forward. |
+| **34** (declaration quote count) | an UPPER bound on line-drift rot among the 80 spans adjudicated | not a bound on the class: 20 of 34 come from markdown table rows with a known false-positive mechanism, and it says nothing about the 431 unadjudicated spans |
+| **5** (hand-confirmed drifted citations) | a LOWER bound on real line drift | not a rate, and not a bound on the class |
+| **1386 / 1579** (resolved) | citations whose PATH resolves | never a statement that a cited LINE is correct |
+
+**No figure produced by this branch bounds the banner-shift class from above.
+The class remains unmeasured.** What is established is only that real line
+drift exists in this corpus, that five instances are confirmed by hand, and
+that the great majority of cited lines have never been checked by anything.
+
+### The declaration instrument against its conditions
+
+**Both directions, four named cases.** Run against a tree holding the four
+cited files, all four adjudicated (none skipped):
+
+    Loop.Run at swiftmainloop/mainloop_darwin.go:206          PASS  (correct; proximity failed it)
+    Init.TypeKinds at swiftmangle/function.go:550-560         PASS  (correct; TypeKinds at 558, Init at 544)
+    splitDictionary at swiftgen/shape.go:293                  FAIL  "declared at 658"
+    GlobalActorIsolation at swiftinterface/swiftinterface.go:3188  FAIL  "declared at 3299"
+
+    # 4 citations = 4 resolved + 0 unresolved; 2 problems on 2 citations
+    # quote coverage: 4 of 4 ... 4 ADJUDICATED, 0 skipped
+
+**Empty-population guard, one level down.** `decls` now returns an error when a
+Go file does not parse OR yields no declarations, and the citation is reported
+as `unparseable` rather than skipped. A file this instrument cannot read must
+never be indistinguishable from one it checked and liked. It immediately found
+a real instance: `swiftui/doc.go:3-6` is a package-doc file with zero
+declarations — the old proximity matcher FAILED it (a false positive), the
+declaration matcher would have silently skipped it, and it is now honestly
+reported as not adjudicated. Pinned by `TestUnparseableIsNotAPass`; removing
+the zero-declaration guard reddens it with "a file with nothing to check
+against was passed silently".
+
+**The denominator, in the output and not in anyone's head.**
+
+    # quote coverage: 511 of 1579 resolved citations carry a line span;
+    #   of their spans 80 ADJUDICATED, 407 skipped for want of a resolvable
+    #   fragment, 19 cite a non-Go file this instrument cannot parse,
+    #   1 cite a Go file that yielded no declarations
+
+**80 of 1579 resolved citations — 5% — have had their lines adjudicated by
+anything, ever.** The 1068 resolved citations carrying no line span at all are
+outside any line check by construction.
+
+**It does not silently supersede the proximity pass.** Where the two verdicts
+differ, the difference is counted and printed rather than resolved in the new
+instrument's favour:
+
+    # quote agreement: 15 spans where the declaration verdict and the
+    #   superseded proximity verdict DIFFER
+
+Those 15 are the cases where one of the two checks is wrong; the retained
+`nearby` function exists only to keep that comparison possible.
+
+**Does it bound the class? NO — and stopping here.** It removes the
+qualified-name false-positive mechanism, and it makes each failure actionable
+by naming the symbol's true line. It does not extend coverage: 5% adjudicated,
+and the dominant remaining defect is fragment-to-citation attribution in
+markdown table rows, not symbol resolution. A second non-bound reported as a
+bound would be worse than the first for arriving with better machinery. It is
+not a bound, and no further instrument is attempted on this branch.

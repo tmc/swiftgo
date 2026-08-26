@@ -376,3 +376,52 @@ func TestQuoteMultiSpanNeedsOnlyOneRange(t *testing.T) {
 		t.Fatalf("multi-range citation failed though the symbol is in one range: %v", l.problems)
 	}
 }
+
+// TestUnparseableIsNotAPass is the empty-population guard one level down. A
+// Go file that does not parse, or that yields no declarations at all, gives
+// this instrument nothing to adjudicate against. Reporting the citation as
+// fine would be a check passing by finding nothing -- the same failure the
+// citation-population guard exists to prevent, at file scope.
+func TestUnparseableIsNotAPass(t *testing.T) {
+	for _, tc := range []struct{ name, body string }{
+		// A doc-only file: parses, but declares nothing.
+		{"no declarations", "// Package p documents things.\npackage p\n\n// nothing here\n"},
+		// Does not parse at all.
+		{"parse error", "package p\n\nfunc broken( {\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := tree(t, map[string]string{
+				"pkg/doc.go":      tc.body,
+				"docs/specs/q.md": "`Something` at `pkg/doc.go:2`\n",
+			})
+			l := &linter{root: root, strict: true, window: 12, lines: make(map[string]int)}
+			if err := l.index(); err != nil {
+				t.Fatal(err)
+			}
+			if err := l.checkFile(filepath.Join(root, "docs/specs/q.md")); err != nil {
+				t.Fatal(err)
+			}
+			if len(l.problems) != 1 {
+				t.Fatalf("a file with nothing to check against was passed silently: "+
+					"problems = %v, want one unparseable report", l.problems)
+			}
+			if got := l.problems[0].kind; got != "unparseable" {
+				t.Fatalf("kind = %q, want %q", got, "unparseable")
+			}
+			if l.quoted != 0 {
+				t.Fatalf("quoted = %d; an unreadable file must never count as adjudicated", l.quoted)
+			}
+		})
+	}
+
+	// decls itself must refuse both, rather than returning an empty map that
+	// every lookup would silently miss in.
+	dir := t.TempDir()
+	empty := filepath.Join(dir, "empty.go")
+	if err := os.WriteFile(empty, []byte("package p\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if m, err := decls(empty); err == nil {
+		t.Fatalf("decls on a declaration-free file returned %v, want an error", m)
+	}
+}
