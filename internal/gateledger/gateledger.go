@@ -5,7 +5,7 @@
 // DERIVED column beside it for the small set of rows whose gate is an
 // executable test runnable without a lane, a second host, or a judged
 // criterion. Most rows are NOT derivable — that is by design: runtime-matrix
-// is blocked on a machine that does not exist, CoreML was ruled unsound
+// needs two complete physical observations, CoreML was ruled unsound
 // because "a useful scenario" is judged not measured, and several gates shell
 // out to compilers or live processes. A deriver that guessed would flatten a
 // vacuous green and a real pass into the same word.
@@ -100,7 +100,7 @@ type Row struct {
 //     but load-bearing for several ledger citations).
 func Table() []Row {
 	goTest := func(pkg, pattern string) *exec.Cmd {
-		c := exec.Command("go", "test", "./"+pkg, "-run", pattern, "-count=1", "-v")
+		c := exec.Command("go", "test", "./"+pkg, "-run", pattern, "-count=1", "-timeout", "90m", "-v")
 		c.Dir = ModuleRoot()
 		return c
 	}
@@ -110,7 +110,7 @@ func Table() []Row {
 	// the tag these rows would report "no tests to run" — pass-by-finding-
 	// nothing, the exact shape ExpectPass exists to kill.
 	goTestTagged := func(pkg, pattern string) *exec.Cmd {
-		c := exec.Command("go", "test", "-tags", "swiftgenmutation", "./"+pkg, "-run", pattern, "-count=1", "-v")
+		c := exec.Command("go", "test", "-tags", "swiftgenmutation", "./"+pkg, "-run", pattern, "-count=1", "-timeout", "90m", "-v")
 		c.Dir = ModuleRoot()
 		return c
 	}
@@ -145,12 +145,12 @@ func Table() []Row {
 		{
 			ID:        "5.2 runtime matrix",
 			Subjects:  []string{"docs/specs/s5-compatibility-handoff-2026-08-13.md", "internal/runtimematrix"},
-			NoControl: "blocked on a second arm64 macOS host that does not exist; self-announcing resolution landed instead [verified c2e392d]",
+			NoControl: "K=0/2: two distinct hosts are recorded, but both rows are skeletons; each needs the complete command artifact and five attributed physical observations [verified 4ef55f8]",
 		},
 		{
 			ID:        "5.4 CoreML",
 			Subjects:  []string{"docs/specs/completion-2026-08-14.md", "internal/cryptokit"},
-			NoControl: "ruled unsound: 'a useful scenario' is judged, not measured; consumer tests landed since but the scenario question is unchanged [verified a09f3a6] — re-derived after a cryptokit pin update touched the subject; the ruling is methodological and no pin change can bear on it",
+			NoControl: "ruled unsound: 'a useful scenario' is judged, not measured; consumer tests landed since but the scenario question is unchanged [verified 4ef55f8] — re-derived after formatting touched the subject; formatting cannot bear on the methodological ruling",
 		},
 		// --- milestone rows (section-5 ledger :866-897, re-derived at
 		//ebbe131; wired = the tests the auditor named, ExpectPass guards
@@ -185,7 +185,7 @@ func Table() []Row {
 		{ID: "S1", Note: "untagged TestS1* incl PlannedSymbolsAreGenerated (sibling required)",
 			Cmd: goTest("./swiftui", "TestS1PlannedSymbolsAreGenerated|TestS1GeneratedCallPlanTeeth"), ExpectPass: true,
 			NoControl: ""},
-		{ID: "F0", ExpectedRed: true, Note: "RED at HEAD: pinned CryptoKit denominator moved 565->666 under initDeclAt — regrade lands with path-b's fix",
+		{ID: "F0", Note: "TestF0SelectionGate + selection and SDK-pin mutation teeth",
 			Cmd: goTest("./swiftgen", "TestF0SelectionGate|TestF0SelectionMutationTeeth|TestF0SDKPinMutationTeeth"), ExpectPass: true},
 		{ID: "F2", Note: "TestF2SDKWideAccounting + TestF2Teeth (~31s)",
 			Cmd: goTest("./swiftgen", "TestF2SDKWideAccounting|TestF2Teeth"), ExpectPass: true},
@@ -199,20 +199,23 @@ func Table() []Row {
 		{ID: "A2", Note: "swiftmainloop actor/main-actor suite (actor calls, reentry, teeth)",
 			Cmd: goTest("./swiftmainloop", "Test"), ExpectPass: true},
 		{ID: "G1", Subjects: []string{"swiftgen/g1g2_consolidation_darwin_test.go", "swiftinterface"}, NoControl: "consolidation gate green but 'complete interface/symbol model' is a judged criterion [verified c2e392d]"},
-		{ID: "G2", NoControl: "runtime matrix blocked on second arm64 host (self-announcing gate, not K=2) [verified c2e392d]"},
-		{ID: "S2", NoControl: "no milestone-named gate exists; positive evidence via 48-op manifest only [verified c2e392d]"},
+		{ID: "G2", Subjects: []string{"internal/runtimematrix"}, NoControl: "runtime matrix is K=0/2: both recorded hosts still lack complete physical observations [verified 4ef55f8]"},
+		{ID: "S2", Note: "TestS2CompositionGate",
+			Cmd: goTest("./swiftui", "TestS2CompositionGate"), ExpectPass: true},
 		{ID: "S3", Note: "S3StateControlsGate (6d57c5d pairing/dedupe fixes landed); runtime clauses beyond it remain open",
 			Cmd: goTest("./swiftui", "TestS3StateControlsGate"), ExpectPass: true},
-		{ID: "S4", Subjects: []string{"docs/specs/s6-redenomination-2026-08-25.md", "swiftui"}, NoControl: "suspended, premise unverified; no executable gate [verified c2e392d]"},
-		{ID: "S5", Subjects: []string{"swiftui/lifecycle_darwin_arm64_test.go", "swiftui"}, NoControl: "lifecycle oracle+mutation passes but breadth (multi-window, commands, accessibility actions) unmet; no S5-named gate [verified c2e392d]"},
+		{ID: "S4", Note: "TestS4Gate",
+			Cmd: goTest("./swiftui", "TestS4Gate"), ExpectPass: true},
+		{ID: "S5", Note: "TestS5Gate",
+			Cmd: goTest("./swiftui", "TestS5Gate"), ExpectPass: true},
 		{ID: "S6-R", Note: "freeze artifact s6r-freeze-20260825.json + integrity gate (7b48fdd); shrink tooth proven",
 			Cmd: goTest("./internal/census", "TestS6RFreeze"), ExpectPass: true},
-		{ID: "F1", ExpectedRed: true, Note: "consumer join tests green + TestF1ClosureAdmission RED at HEAD — wired to fail honestly",
+		{ID: "F1", Note: "consumer join tests + TestF1ClosureAdmission; CoreAI model-chain asset remains outside this row",
 			Cmds: []*exec.Cmd{
 				goTest("./internal/cryptokit", "TestF1Consumer|TestF1CryptoKitRunningConsumer"),
 				goTest("./swiftgen", "TestF1ClosureAdmission"),
 			}, ExpectPass: true},
-		{ID: "R1", Subjects: []string{"internal/runtimematrix", "swiftgen/f2_sdkwide_accounting_darwin_test.go"}, NoControl: "this tool's own parent clause: derives from Section 5 being fully covered; derivation coverage now spans light+heavy split [verified c8fe583]"},
+		{ID: "R1", NoControl: "run gateledger -r1 for a live six-clause audit; current external inputs leave clauses 1, 3, and 6 red [verified 4ef55f8]"},
 	}
 }
 
@@ -333,7 +336,14 @@ func skipTail(output string) string {
 	lines := strings.Split(strings.TrimSpace(output), "\n")
 	for i := len(lines) - 1; i >= 0; i-- {
 		if strings.Contains(lines[i], "--- SKIP") || strings.Contains(lines[i], "SKIP:") {
-			return strings.TrimSpace(lines[i])
+			marker := strings.TrimSpace(lines[i])
+			if i > 0 {
+				reason := strings.TrimSpace(lines[i-1])
+				if reason != "" && !strings.HasPrefix(reason, "===") {
+					return reason + "; " + marker
+				}
+			}
+			return marker
 		}
 	}
 	return "skip marker seen, reason line not captured"

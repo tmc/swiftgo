@@ -35,12 +35,16 @@ func main() {
 func run() error {
 	heavy := flag.Bool("heavy", false, "derive only Heavy rows (tagged mutation-teeth suites)")
 	merge := flag.Bool("merge", false, "reconcile derivation records instead of deriving")
+	r1 := flag.Bool("r1", false, "derive the six R1 release-candidate clauses from the current tree and host")
 	records := flag.String("records", "", "derivation records file to WRITE (set this on both light and heavy runs, merging the files between them)")
 	out := flag.String("out", "", "write derivation records here instead of -records")
 	flag.Parse()
 
 	if *merge {
 		return mergeRun([]string{*records})
+	}
+	if *r1 {
+		return r1Run()
 	}
 
 	all := gateledger.Table()

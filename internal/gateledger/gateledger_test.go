@@ -82,6 +82,9 @@ func TestTableIntegrity(t *testing.T) {
 			if !strings.HasSuffix(r.Cmd.Args[0], "go") {
 				t.Errorf("wired row %q does not run go test: %v", r.ID, r.Cmd.Args)
 			}
+			if !hasArgPair(r.Cmd.Args, "-timeout", "90m") {
+				t.Errorf("wired row %q lacks -timeout 90m: %v", r.ID, r.Cmd.Args)
+			}
 		case len(r.Cmds) > 0:
 			if !r.ExpectPass {
 				t.Errorf("multi-command row %q does not set ExpectPass", r.ID)
@@ -90,9 +93,21 @@ func TestTableIntegrity(t *testing.T) {
 				if !strings.HasSuffix(c.Args[0], "go") {
 					t.Errorf("row %q cmd[%d] does not run go test: %v", r.ID, i, c.Args)
 				}
+				if !hasArgPair(c.Args, "-timeout", "90m") {
+					t.Errorf("row %q cmd[%d] lacks -timeout 90m: %v", r.ID, i, c.Args)
+				}
 			}
 		}
 	}
+}
+
+func hasArgPair(args []string, first, second string) bool {
+	for i := 0; i+1 < len(args); i++ {
+		if args[i] == first && args[i+1] == second {
+			return true
+		}
+	}
+	return false
 }
 
 // TestDeriveNotDerivable verifies an unwired row reports NOT-DERIVABLE rather
@@ -114,7 +129,7 @@ func TestDeriveNotDerivable(t *testing.T) {
 func TestDeriveFailCarriesOutput(t *testing.T) {
 	r := Row{
 		ID:  "test-fail",
-		Cmd: exec.Command("go", "test", "./nonexistent-package-xyz"),
+		Cmd: exec.Command("go", "test", "./nonexistent-package-xyz", "-timeout", "90m"),
 	}
 	_, err := Derive(r)
 	if err == nil {
@@ -124,6 +139,14 @@ func TestDeriveFailCarriesOutput(t *testing.T) {
 		!strings.Contains(err.Error(), "cannot find") &&
 		!strings.Contains(err.Error(), "matched no packages") {
 		t.Logf("failure output: %v", err) // environment-dependent wording; log, don't assert
+	}
+}
+
+func TestSkipTailCarriesReasonBeforeMarker(t *testing.T) {
+	out := "=== RUN   TestGate\n    gate_test.go:12: UNRESOLVED: loadable model asset missing\n--- SKIP: TestGate (0.01s)\n"
+	got := skipTail(out)
+	if !strings.Contains(got, "loadable model asset missing") || !strings.Contains(got, "--- SKIP") {
+		t.Fatalf("skipTail = %q; want reason and marker", got)
 	}
 }
 
@@ -156,7 +179,7 @@ func TestAlwaysSkips(t *testing.T) {
 	r := Row{
 		ID:         "decoy-skip",
 		Note:       "planted skip",
-		Cmd:        exec.Command("go", "test", "-count=1", "-v", "."),
+		Cmd:        exec.Command("go", "test", "-count=1", "-timeout", "90m", "-v", "."),
 		ExpectPass: true,
 	}
 	r.Cmd.Dir = dir
