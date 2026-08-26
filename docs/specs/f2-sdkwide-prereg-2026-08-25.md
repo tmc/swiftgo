@@ -103,3 +103,95 @@ RULING on files-vs-modules denominator:
 The fifth tooth plus this twin map means: narrowing the walk → red;
 double-counting a moved-in duplicate → visible per-record via DuplicateOf;
 baseline drift either direction → red.
+
+## ADDENDUM 4 (path-f2, branch finish/f2) — walk coverage settled; two self-defined teeth replaced
+
+### 1. The 456-of-884 defect is CLOSED, and the residual is measured
+
+Lines 50-58 recorded the walk-root defect. The current walk root is the SDK
+itself and the run discovers 884 of 884. Verified with an instrument that
+shares no code with the Go walk:
+
+    $ find "$(xcrun --show-sdk-path)" -name '*.swiftinterface' | wc -l
+        884
+    $ find "$(xcrun --show-sdk-path)" -name '*.private.swiftinterface' | wc -l
+        0
+
+Zero private interfaces exist in this SDK, so "public interfaces" and "all
+interfaces" are the same 884 files; the walk cannot be narrower than the
+population by construction of the suffix predicate.
+
+The 428 the old walk missed is fully accounted, not estimated:
+
+    456   System/Library/Frameworks/**          (the old walk root)
+    226   usr/lib/swift/**                      (incl. the STANDARD LIBRARY)
+    182   System/iOSSupport/**                  (Mac Catalyst mirrors)
+     20   System/Cryptexes/OS/**                (byte-identical twins, ADDENDUM 3)
+    ----
+    884
+
+456 + 226 + 182 + 20 = 884 exactly. The missing 428 was one substring:
+iOSSupport and Cryptexes paths CONTAIN "System/Library/Frameworks" but do not
+start with it, so rooting the walk at that directory dropped them along with
+everything outside Frameworks. RealWalkNarrowedMustGoRed re-walks that old
+root on real data every run and reports exactly "428 baseline interfaces
+missing" — the defect is now the tooth's own evidence.
+
+### 2. Tooth 3 (duplicate declaration index) was self-defined; REBUILT
+
+The DuplicateDeclarationIndex subtest built a two-element literal, checked it
+with a map written three lines above the assertion, and returned. It exercised
+no gate code and had no failure mode. Worse, the report carried no per-
+declaration index at all, so "exact indexed accounting" was unwitnessed.
+
+Rebuilt:
+- `f2ValidateIndexSeq` is the real validator: a module's declaration indices
+  must be exactly 0..N-1, each once. It runs on EVERY successfully-parsed
+  module in the real run (884 modules, 288,074 declarations this run — the
+  gap to the published 284,644 is the 3,430 declarations of the 20 Cryptex
+  twins, which are indexed for provenance and then zeroed per ADDENDUM 3).
+- `IndexDigest` (sha256 of the index sequence) is now a report field, so a
+  duplicated or missing index is visible in the emitted bytes.
+- The tooth feeds the REAL validator a REAL parse's index sequence with one
+  entry duplicated, and separately with one out of range. Both must be
+  rejected; the unmutated sequence must be accepted (control).
+- Nonzero-population guard: the run fails if the validator saw 0 modules or
+  0 declarations. Exiting 0 on an empty population is not a pass.
+
+### 3. PLANTED POSITIVES added to the real run
+
+The real accounting run previously reported PASS with zero evidence that its
+failure path could fire on real data — the teeth all ran on a synthetic
+fixture in a different test. `f2PlantedPositives` now runs INSIDE
+TestF2SDKWideAccounting, so the gate cannot report PASS unless in the SAME run:
+
+- DECOY FOUND: a copy of a real discovered interface planted under a fresh
+  root is returned by the REAL enumerator (`f2WalkRoot`, now shared by the SDK
+  discovery and the plant) and accounted with an identical DeclCount and
+  IndexDigest.
+- VIOLATION RED (silent zero): the SAME real interface truncated to 2/3 is
+  reported as a MODULE FAILURE with DeclCount 0, and `f2Render` counts it as
+  TotalFail=1 / TotalOK=0 — proving a broken module is never reported as a
+  module with zero declarations.
+- VIOLATION RED (accounting): a duplicated index in the real sequence is
+  rejected by the real validator AND changes the report digest.
+
+Mutation-checked in both directions, run 2026-08-25:
+neutering the imbalance check (`if false && bal != 0`) →
+"PLANTED VIOLATION NOT CAUGHT: truncated real interface parsed clean";
+neutering `f2ValidateIndexSeq` (early `return nil`) →
+"duplicate declaration index not rejected by exact-accounting validator".
+Both mutations restored from a saved copy, not by git checkout.
+
+### 4. Tooth 4 (determinism) strengthened
+
+Lines 42-43 preregistered SHUFFLE; the implementation reversed the slice, which
+is one specific permutation. The run now renders from the reversed order AND
+from three seeded shuffles, all four of which must be byte-identical to the
+forward render.
+
+### Gate status this run
+
+    884 interfaces discovered / 884 in the committed baseline / 0 parse failures
+    288,074 declarations index-validated, 284,644 published after twin dedupe
+    5 teeth green, 3 planted positives fired, 2 mutations confirmed red

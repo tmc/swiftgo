@@ -140,3 +140,51 @@ SwiftUI — the preregistered pre-fix number.
 Consequence for F2: the corrected denominator is not a subtraction. Any F2
 rerun must re-measure both halves per module; a run that assumes the total can
 only fall is measuring the wrong thing.
+
+## ADDENDUM 2026-08-25 (path-f2, branch finish/f2) — SDK-WIDE RERUN; the refutation reproduced on 884 modules
+
+This addendum reports the run the prereg was written for, and supersedes
+nothing that path-b's ADDENDUM at lines 85-142 already superseded. It ADDS the
+SDK-wide measurement that lines 57-63 and 80-83 (P-TOTALS-FALL-BY-EXACTLY-
+THE-INVENTED-SET) predicted against. Those lines are kept as the record of a
+refuted prediction; they are not edited.
+
+Method: two runs of TestF2SDKWideAccounting over the identical population,
+differing only in whether the brace-tracker fix is present.
+
+  pre-fix   31c867d                          884 interfaces, 302,066 decls
+  post-fix  31c867d merged with finish/path-b  884 interfaces, 284,644 decls
+
+Per-module diff over all 884 records (both reports captured via the new
+F2_REPORT_OUT hook and diffed offline):
+
+    modules   884
+    rose      220
+    fell      112
+    unchanged 552
+    net       -17,422
+
+**P-TOTALS-FALL-BY-EXACTLY-THE-INVENTED-SET is REFUTED SDK-wide, with 220
+counter-examples.** The prediction allowed the total only to fall; 220 of 884
+modules' totals ROSE. Path-b reached this refutation first on 6 modules; this
+is an independent reproduction on the full population through a different code
+path (the F2 walk + f2AccountOne, not their probe).
+
+The two modules the prereg named agree exactly with path-b's numbers:
+
+    SwiftUI     (arm64e/x86_64-apple-macos)   5495 -> 5609   (+114)
+    SwiftUICore (arm64e/x86_64-apple-macos)   4387 -> 4435   (+48)
+    SwiftUI     (ios-macabi)                  5404 -> 5520   (+116)
+    SwiftUICore (arm64e/x86_64-ios-macabi)    4383 -> 4431   (+48)
+    SwiftUICore (x86_64-apple-macos)          4389 -> 4437   (+48)
+
+The largest single movement is the STANDARD LIBRARY, which the original
+456-file walk could not see at all: usr/lib/swift/Swift.swiftmodule falls by
+2,225 (arm64e) / 2,228 (x86_64) declarations. The fall is concentrated where
+the invented-declaration defect was worst (bodies printed inline in the
+stdlib's heavily @inlinable interfaces); the rises are concentrated in
+declaration-dense framework interfaces such as RealityFoundation (+189).
+
+P-PAIR holds: both numbers are published together, per module, labelled, in
+this file. P-ORPHAN-COLLAPSE is path-b's to score and they scored it (every
+"scope unread: *" bucket empty).
