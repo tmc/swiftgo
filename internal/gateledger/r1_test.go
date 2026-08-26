@@ -25,6 +25,9 @@ func TestDeriveR1PlantedControls(t *testing.T) {
 	if got, err := report.Passed(), report.Complete(); got != 6 || err != nil {
 		t.Fatalf("null control: %d clauses pass, want 6: %+v", got, report.Clauses)
 	}
+	if got := report.Clauses[4].Detail; got != "no staged change introduces a binary" {
+		t.Fatalf("clause 5 detail = %q; want the staged-change claim", got)
+	}
 
 	// Enumeration control: the planted second row must be found and counted.
 	if got := runtimematrix.DistinctRows(null.RuntimeRecords); got != 2 {

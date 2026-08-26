@@ -94,7 +94,7 @@ func DeriveR1(commit, host, goVersion, sdk string, p R1Probe) R1Report {
 		{Number: 2, Name: "M0 root parity is 100%", Pass: p.RootParity == Pass, Detail: string(p.RootParity)},
 		{Number: 3, Name: "F1 is green", Pass: p.F1 == Pass, Detail: p.F1Detail},
 		{Number: 4, Name: "F2 accounting is complete", Pass: p.F2 == Pass, Detail: string(p.F2)},
-		{Number: 5, Name: "no binary is staged", Pass: p.StagedBinary == "", Detail: "git index contains no binary"},
+		{Number: 5, Name: "no binary is staged", Pass: p.StagedBinary == "", Detail: "no staged change introduces a binary"},
 		{
 			Number: 6,
 			Name:   "all evidence paths and inputs are reproducible",
@@ -124,9 +124,11 @@ func ParseBareGenerated(out []byte) (int, error) {
 	return n, nil
 }
 
-// StagedBinary returns the first binary path in the git index, or an empty
-// string when every staged regular file is text. It reads index blobs, not
-// working-tree files, so an unstaged executable cannot change clause 5.
+// StagedBinary returns the first binary path introduced by a staged change, or
+// an empty string when every staged regular-file change is text. It reads the
+// changed index blobs, not working-tree files or unchanged tracked files, so
+// neither an unstaged executable nor a committed binary fixture changes
+// clause 5.
 func StagedBinary(root string) (string, error) {
 	out, err := exec.Command("git", "-C", root, "diff", "--cached", "--name-only", "--diff-filter=ACMR").Output()
 	if err != nil {
