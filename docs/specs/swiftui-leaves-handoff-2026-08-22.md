@@ -723,9 +723,8 @@ diagnosis in the block is still exactly right: the default resolves to the
 SIBLING repo `github.com/tmc/swiftui`, and `swiftgo/swiftui/internal/swift`
 does not exist and never has.
 
-What changed as of `b5af16d` / `2849336` (branch `fin/swiftui-env`, integrated
-at `a0e5f12`): the absent checkout is a SKIP naming the resolved path, not 46
-failures at 0.00s. The attempt-1 and attempt-2 shapes recorded at `:462-465`
+What changed as of `5dfb6fa` / `a0e5f12` (branch `fin/swiftui-env`): the
+absent checkout is a SKIP naming the resolved path, not 46 failures at 0.00s. The attempt-1 and attempt-2 shapes recorded at `:462-465`
 can no longer be mistaken for results — attempt 1 now yields a clean skip with
 a stderr tally, attempt 2 yields a skip naming the worktree's own directory as
 the one lacking `Package.swift`.
@@ -746,7 +745,7 @@ real.
 
 Also unrecorded anywhere before today: a cold bridge build is ~33s against
 15-25s child timeouts, so a cleared `~/tmp/claude-tmp/swiftui-oracle-bridge`
-produced a timeout rather than a build. Fixed at `b5af16d` by building in the
+produced a timeout rather than a build. Fixed at `5dfb6fa` by building in the
 parent.
 
 Full record: `docs/specs/swiftui-oracle-sibling-dependency-2026-08-25.md`.

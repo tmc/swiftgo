@@ -294,7 +294,7 @@ described the failure correctly and prescribed a workaround: set
 fallout from the change under test.
 
 The workaround is no longer required to avoid a misleading run. As of
-`b5af16d` / `2849336` (branch `fin/swiftui-env`, integrated at `a0e5f12`) a
+`5dfb6fa` / `a0e5f12` (branch `fin/swiftui-env`) a
 tree without the `github.com/tmc/swiftui` checkout SKIPS the oracle tests,
 naming the path it looked for and how to supply one, and reports the skip
 count on stderr. `SWIFTUI_ORACLE_REQUIRED=1` turns that skip back into a
@@ -318,7 +318,7 @@ reader following it today:
   baseline taken without `SWIFTUI_SIBLING_REPO` may pass for that reason and
   prove nothing about the flag.
 - A cold bridge build takes ~33s while the oracle children run under 15-25s
-  `-test.timeout` budgets, so before `b5af16d` the first run after clearing
+  `-test.timeout` budgets, so before `5dfb6fa` the first run after clearing
   `~/tmp/claude-tmp/swiftui-oracle-bridge` timed out rather than building.
   That is a third distinct shape a baseline attempt could have landed in.
 

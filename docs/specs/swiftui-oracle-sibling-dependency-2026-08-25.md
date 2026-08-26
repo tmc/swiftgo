@@ -1,7 +1,10 @@
 # The swiftui render oracle lives in another repository
 
-2026-08-25. Branch `fin/swiftui-env`, commits `b5af16d` and `2849336` on
-`ebbe131`. Integrated by the session lead at `a0e5f12`.
+2026-08-25. Branch `fin/swiftui-env`, commits `5dfb6fa` and `a0e5f12`.
+Authored on `ebbe131`; the session lead verified all three directions independently and
+rebased them onto the integration branch, which is where those two hashes come
+from — the as-authored hashes `b5af16d` and `2849336` are orphaned and should
+not be cited.
 
 ## The problem
 
@@ -259,7 +262,7 @@ layout, a `git clone` plus `SWIFTUI_SIBLING_REPO=... go test` recipe, the skip
 and `SWIFTUI_ORACLE_REQUIRED` semantics, and the statement that only absence
 skips.
 
-Commit `2849336` exists because the first wording named the bridge product in
+Commit `a0e5f12` exists because the first wording named the bridge product in
 this package's non-test source, which the consumer-artifact gate forbids:
 
     --- FAIL: TestConsumerArtifact (0.76s)
