@@ -1648,3 +1648,19 @@ families, as `plans/013-lwcr-property-plumbing.md:218` documents one for the led
 If it does not, that absence is itself the deliverable: fourteen gates whose expected
 values can only be maintained by hand is a structural defect worth more than any
 individual re-derivation, and it will be graded as one.
+
+### Strengthening the isolation result (same session, after the run completed)
+
+The addendum above cited the interim comparison — 12 failures at 268 RUN — because
+that was all the isolated run had produced when it was written. It has since
+finished. The full comparison is stronger:
+
+```
+shared tree     508 === RUN   17 --- FAIL
+detached worktree (c227ca4, GOWORK=off, SWIFTUI_SIBLING_REPO set)
+                508 === RUN   17 --- FAIL
+diff of the two red sets → empty
+```
+
+Identical totals and an identical red set. Cross-lane interference is conclusively
+excluded, not merely unlikely.
