@@ -94,7 +94,19 @@ func run(args []string) error {
 		return fmt.Errorf("no specification records found")
 	}
 
-	l := &linter{exempt: exempt, root: *root, strict: *strict, window: *window, lines: make(map[string]int)}
+	landed := map[string]bool{}
+	manData, err := os.ReadFile(filepath.Join(*root, "docs/specs/evidence-2026-08-25/MANIFEST"))
+	if err == nil {
+		for _, ln := range strings.Split(string(manData), "\n") {
+			ln = strings.TrimSpace(ln)
+			if !strings.HasPrefix(ln, "tmp__") {
+				continue
+			}
+			rest := strings.ReplaceAll(strings.TrimPrefix(ln, "tmp__"), "__", "/")
+			landed["~/tmp/"+rest] = true
+		}
+	}
+	l := &linter{landed: landed, exempt: exempt, root: *root, strict: *strict, window: *window, lines: make(map[string]int)}
 	if err := l.index(); err != nil {
 		return err
 	}
@@ -110,13 +122,22 @@ func run(args []string) error {
 		return fmt.Errorf("no citations found in %d specification records: empty population", len(files))
 	}
 	l.report(os.Stdout)
-	if len(l.problems) > 0 {
+	if len(l.problems) > 0 || len(l.missingTwin) > 0 {
+		if len(l.missingTwin) > 0 {
+			fmt.Fprintf(os.Stderr, "speclint: %d landed-twin evidence file(s) MISSING\n", len(l.missingTwin))
+		}
 		os.Exit(1)
 	}
 	return nil
 }
 
 // A problem is one failed citation.
+type multiHit struct {
+	path  string
+	spans string
+	paths []string
+}
+
 type problem struct {
 	spec  string // spec file
 	line  int    // line in the spec
@@ -128,7 +149,10 @@ type problem struct {
 
 type linter struct {
 	exempt      map[string]bool
+	landed      map[string]bool
 	landedTwins []string
+	missingTwin []string
+	multiHit    []multiHit
 	root        string
 	strict      bool
 	window      int
@@ -224,8 +248,28 @@ func (l *linter) checkFile(spec string) error {
 func (l *linter) checkCitation(spec string, specLine int, text, path, spans string) {
 	l.total++
 	cite := path + spans
+	twinRel := ""
+	if strings.HasPrefix(path, "~/") {
+		twinRel = "docs/specs/evidence-2026-08-25/" +
+			strings.ReplaceAll(strings.TrimPrefix(path, "~/"), "/", "__")
+	}
 	src, n := l.resolve(spec, path)
+	if n < 0 && twinRel != "" && l.landed[path] {
+		// Landed per manifest but the durable copy is gone: rot of the
+		// evidence itself. This is never downgraded to external — the whole
+		// point of landing the artifact was that its loss is visible.
+		l.problems = append(l.problems, problem{spec, specLine, l.total,
+			"missing-landed-twin", cite + spans,
+			"durable copy GONE: restore " + twinRel + " from git history"})
+		return
+	}
 	if n < 0 {
+		if len(l.byBase[path]) > 1 {
+			l.problems = append(l.problems, problem{spec, specLine, l.total,
+				"ambiguous", cite + spans,
+				"candidates: " + strings.Join(l.byBase[path], ", ")})
+			return
+		}
 		kind := "missing-file"
 		if l.external(path) {
 			// A record may cite the Swift compiler sources, a sibling
@@ -427,13 +471,15 @@ func (l *linter) resolve(spec, path string) (string, int) {
 		// copied into docs/specs/evidence-2026-08-25/ resolves there. The
 		// mapping is reported as a "landed-twin" note in the summary, and a
 		// missing twin still fails (missing-file) rather than passing.
-		twin := filepath.Join(l.root, "docs", "specs", "evidence-2026-08-25",
-			strings.ReplaceAll(strings.TrimPrefix(path, "~/"), "/", "__"))
-		if n := countLines(twin); n >= 0 {
+		twinRel := "docs/specs/evidence-2026-08-25/" +
+			strings.ReplaceAll(strings.TrimPrefix(path, "~/"), "/", "__")
+		twin := filepath.Join(l.root, twinRel)
+		n := countLines(twin)
+		if n >= 0 {
 			l.landedTwins = append(l.landedTwins, path+" -> docs/specs/evidence-2026-08-25/"+filepath.Base(twin))
 			return twin, n
 		}
-		return "", -1 // no landed twin: stays unresolved
+		return "", -1
 	}
 	if strings.Contains(path, "/") {
 		cand = append(cand,
@@ -448,8 +494,10 @@ func (l *linter) resolve(spec, path string) (string, int) {
 			filepath.Join(l.root, "..", "swiftui", path))
 	} else if hits := l.byBase[path]; len(hits) == 1 {
 		cand = append(cand, hits[0])
-	} else {
-		cand = append(cand, filepath.Join(filepath.Dir(spec), path))
+	} else if len(l.byBase[path]) > 1 {
+		// Multiple in-tree files share this basename: AMBIGUOUS. Record it
+		// (reported by the caller with spec/line context); never guess.
+		l.multiHit = append(l.multiHit, multiHit{path: path, paths: l.byBase[path]})
 	}
 	for _, p := range cand {
 		n, ok := l.lines[p]
@@ -490,6 +538,9 @@ func (l *linter) report(w io.Writer) {
 		}
 		return a.line < b.line
 	})
+	for _, mt := range l.missingTwin {
+		fmt.Fprintf(w, "missing-landed-twin: %s (the durable copy of this evidence is GONE — restore from git history: docs/specs/evidence-2026-08-25/)\n", mt)
+	}
 	for _, t := range l.landedTwins {
 		fmt.Fprintf(w, "landed-twin: %s\n", t)
 	}
