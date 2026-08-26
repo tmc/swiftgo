@@ -136,7 +136,7 @@ func Table() []Row {
 		{
 			ID:        "5.1 typed lowering",
 			Subjects:  []string{"swiftgen/ledger_gate_test.go", "swiftgen/testdata"},
-			NoControl: "B0 teeth exist but share the B0 fixture-library build; covered transitively via complete-accounting wiring decision pending [verified c2e392d]",
+			NoControl: "B0 teeth exist but share the B0 fixture-library build; covered transitively via complete-accounting wiring decision pending [verified a09f3a6]",
 		},
 		{
 			ID:        "5.3 root parity",
@@ -150,7 +150,7 @@ func Table() []Row {
 		{
 			ID:        "5.4 CoreML",
 			Subjects:  []string{"docs/specs/completion-2026-08-14.md", "internal/cryptokit"},
-			NoControl: "ruled unsound: 'a useful scenario' is judged, not measured; consumer tests landed since but the scenario question is unchanged [verified c8fe583]",
+			NoControl: "ruled unsound: 'a useful scenario' is judged, not measured; consumer tests landed since but the scenario question is unchanged [verified a09f3a6] — re-derived after a cryptokit pin update touched the subject; the ruling is methodological and no pin change can bear on it",
 		},
 		// --- milestone rows (section-5 ledger :866-897, re-derived at
 		//ebbe131; wired = the tests the auditor named, ExpectPass guards
