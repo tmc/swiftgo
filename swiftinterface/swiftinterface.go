@@ -787,18 +787,7 @@ func parse(r io.Reader, module string, knownDecls []Decl) (*File, error) {
 		tr.pendingODI = currentODI
 		tr.pendingAvailability = currentAvailability
 		ext := tr.extensionFacts()
-		declaresBody := strings.Contains(line, "init(") || strings.Contains(line, "init<") || strings.Contains(line, "func ")
-		stackBefore := len(tr.stack)
-		wasInBody := tr.inDeclBody()
-		firstBrace := tr.advance(line, declaresBody)
-		if !tr.lost && len(tr.stack) > stackBefore && declaresBody {
-			tr.stack[len(tr.stack)-1].body = true
-		}
-		if !tr.lost && len(tr.stack) > stackBefore && tr.stack[len(tr.stack)-1].kind == ScopeUnknown &&
-			!strings.Contains(line, "var ") && strings.Index(line, "subscript") == -1 {
-			tr.stack[len(tr.stack)-1].body = true
-		}
-		// A line that made the tracker give up is a line the tracker did
+		firstBrace := tr.advance(line) // A line that made the tracker give up is a line the tracker did
 		// not read, so what it declares is not knowably at any scope.
 		if tr.lost {
 			scope, scopeName, parentKind, parentFrozen, parentFinal, parentGeneric, parentHasInheritance, parentHasClassInheritance = ScopeUnknown, "", "", false, false, false, false, false
@@ -820,13 +809,6 @@ func parse(r io.Reader, module string, knownDecls []Decl) (*File, error) {
 			continue
 		}
 		if skip || line == "" || strings.HasPrefix(line, "//") || strings.HasPrefix(line, "/*") {
-			continue
-		}
-		// A line entered while a body frame was open is the declaration's
-		// own statement text: its braces were counted above and nothing on
-		// it declares API. The opening declaration itself was emitted from
-		// its own line before this check could fire.
-		if wasInBody {
 			continue
 		}
 
@@ -912,7 +894,7 @@ func parse(r io.Reader, module string, knownDecls []Decl) (*File, error) {
 			!strings.Contains(line, "class ") && !strings.Contains(line, "enum ") &&
 			!strings.Contains(line, "var ") && keywordIndex(line, "let") == -1 &&
 			keywordIndex(line, "deinit") == -1 &&
-			strings.Index(line, "init(") == -1 {
+			strings.Index(line, "init") == -1 {
 			for _, w := range strings.Fields(line) {
 				if strings.HasPrefix(w, "@") {
 					currentAttributes = append(currentAttributes, w)
@@ -1720,19 +1702,6 @@ func ResolveImportedExtensions(decls []Decl, module string, imported map[string]
 // that gives up loudly rather than quietly when the nesting stops making sense.
 // Giving up is the whole design: a member of an actor reported as top level is
 // a wrong answer, while a member reported as unknown is a refusal, and every
-// inDeclBody reports whether any currently-open frame holds a declaration's
-// own statement text. Per-frame identity, not absolute depth: a sibling
-// declaration opening later at the same nesting level must parse normally,
-// which a depth comparison cannot distinguish from the body it replaced.
-func (t *scopeTracker) inDeclBody() bool {
-	for i := range t.stack {
-		if t.stack[i].body {
-			return true
-		}
-	}
-	return false
-}
-
 // initDeclAt finds where an initializer declaration begins on a line.
 // Initializers have no name between the keyword and their parameter list,
 // but they may carry a generic parameter list: "init(" and "init<F>(" are
@@ -1768,12 +1737,7 @@ type scopeTracker struct {
 }
 
 type scopeFrame struct {
-	kind ScopeKind
-	// body records that this frame holds a declaration's own statement
-	// text (@_alwaysEmitIntoClient initializers and funcs print their
-	// bodies inline). Lines read while such a frame is anywhere on the
-	// stack are that declaration's statements, not members.
-	body             bool
+	kind             ScopeKind
 	name             string
 	declKind         DeclKind
 	frozen           bool
@@ -2059,7 +2023,7 @@ func (t *scopeTracker) genericContext() ([]GenericParam, int, bool) {
 // first opening brace it counted, or -1 if the line opened nothing: a
 // declaration standing after that brace is inside a scope this line opened, not
 // inside the one the line began in.
-func (t *scopeTracker) advance(line string, declaresBody bool) int {
+func (t *scopeTracker) advance(line string) int {
 	if t.lost {
 		return -1
 	}
