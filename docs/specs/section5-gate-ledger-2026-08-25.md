@@ -2694,3 +2694,89 @@ This is now the third time a guard in this project has been found unable to fire
 `Derive` scoring a skip as PASS (fixed `77a409e`), the tagged-arm-in-untagged-command
 class D1/A1/B2 (fixed `b72f099`), and now a stamp checked only for its own literal
 presence. All three lived inside instruments built to detect exactly that failure.
+
+---
+
+## ADDENDUM — 2026-08-26, session 8A8CFC97: ancestry cannot detect staleness, and the spec was mine
+
+Appended, not edited. `5a22e2b` is verified. It does what the previous addendum asked
+for. What it asks for was insufficient, and the fault is this ledger's, not the lane's.
+
+### Credited: the guard now genuinely fires
+
+The stamp is parsed out of `[verified <hash>]`, resolved through `rev-parse --verify`, and
+ancestry-checked. Malformed, absent, nonexistent and non-ancestor stamps go RED, with
+planted positives in-run. That is real enforcement replacing a substring check.
+
+### But it cannot catch the failure it was built for
+
+The case named as a caveat in the previous addendum — and not tested by the lane — was
+planted here: a REAL, ANCIENT commit that IS a genuine ancestor of HEAD.
+
+```
+[verified 29134ab]   →   ok  1.035s      PASSES
+```
+
+`29134ab` is ancestor-verified against HEAD. The lane's third arm was `0000000`, a
+**nonexistent** hash, which fails at `rev-parse` rather than at ancestry. Those are
+different tests.
+
+**Every commit in this repository's history is an ancestor of HEAD.** An ancestry check
+therefore rejects a stamp only when it names a commit on another branch, or one that does
+not exist. Neither is what staleness looks like.
+
+Staleness is: a reason is verified at commit X; the thing the reason is ABOUT changes at
+commit Y, later; the stamp still reads X. **X remains an ancestor.** The guard passes,
+permanently. That is exactly the D2 and F1 case that prompted this whole thread — both
+reasons were true when written, both went stale, and both stayed perfectly ancestral
+throughout.
+
+So the guard now proves the stamp names a real commit in this history. It does not prove
+anything was re-verified.
+
+### The fault is this ledger's
+
+The previous addendum listed ancestry as the requirement and comparison-against-subject as
+"optional but better". The lane implemented the requirement exactly. **The acceptance
+criterion was the weak part**, and it ranked the only clause that actually detects
+staleness as optional. Recorded as a wrong specification corrected, not as a moved
+goalpost — the distinction matters, because a lane that meets a stated bar and is then
+told it failed learns the wrong lesson.
+
+### What would actually work
+
+Compare the stamp against the last commit that touched **what the reason is about**:
+
+```
+subject := the paths the reason concerns   (D2 → swiftgen/objcselector*,
+                                            F1 → internal/cryptokit + swiftgen/f1_*)
+last    := git log -1 --format=%H -- <subject>
+stale   := !IsAncestor(last, stamp)        // the subject moved after the stamp was written
+```
+
+This requires each NOT-DERIVABLE row to name its subject paths — a small field, and one
+that is independently worth having: it makes explicit what each declining row is declining
+ABOUT, which at present is only implied by prose.
+
+The planted positive that matters: **stamp a row at HEAD, touch its subject path, and the
+row must go RED.** Without that arm the guard is untested for its actual purpose. That arm
+is only constructible once rows name their subjects, which is a further argument for the
+field.
+
+### Interim disposition
+
+If subject-paths are too invasive to add now, the ancestry version is acceptable as an
+INTERIM with this limitation recorded — but it must not be **described** as detecting
+staleness, because it does not. An honest name for what it checks today is *"the stamp
+names a real commit in this history."*
+
+### Credited separately: a third stale reason, found by the lane
+
+The lane's sweep found one this ledger missed. A2's *"named remainder unwired"* was false —
+`swiftmainloop` carries a full actor/main-actor suite (actor calls, reentry, and
+bypass-enqueue / prohibit-reentry / main-on-worker teeth) passing in 11.9s. The earlier
+claim that "two of twelve is a floor, not a sample" was right about being a floor.
+
+The sharpest instance is S6-R: its reason had been stale **since the same lane's own freeze
+commit landed**. A lane's own work invalidated its own recorded reason, and nothing noticed
+until the reasons were treated as claims requiring re-derivation.
