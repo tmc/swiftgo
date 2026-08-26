@@ -1852,3 +1852,94 @@ nobody knows the true size of the remaining set.
 
 Clause 6 remains **NO**. It is now, for the first time, a criterion that can be
 finished.
+
+---
+
+## ADDENDUM — 2026-08-26, session 8A8CFC97: NOT-DERIVABLE is the third way to be invisible
+
+Appended, not edited.
+
+### The pattern this project keeps losing to, found for the third time
+
+Twice already the same shape has been found and named:
+
+1. **A tagged arm invoked by an untagged command** — `go test -run` finds nothing,
+   prints `ok … [no tests to run]`, exits 0. Found in `swiftgenmutation`, found again
+   in `swiftuioracle`, and found a third time by the records lane as a CLASS: gateledger's
+   D1, A1 and B2 rows all derived PASS this way (fixed at `b72f099`).
+2. **A test that never ran at all** — the same exit-0 silence, one level up.
+
+Here is the third, and it lives in the instrument built to detect the first two.
+
+### `gateledger`'s NOT-DERIVABLE reasons are unverified prose
+
+Twelve rows decline to derive, each with a `NoControl` string giving its reason.
+**Nobody re-derives those strings.** They are claims, written once, never re-checked —
+the same object as a commit message, and subject to the same rule: where the reason and
+the tree disagree, the tree wins.
+
+Two were inspected at HEAD. Both are false.
+
+**D2** declines on:
+
+> "vacuous tooth (selector-route-order leaves TestGenerateFixture green) under repair
+> by codex lane; wiring now would certify a known-vacuous gate"
+
+**D2 returned to EVIDENCE at `907e67d`**, ancestor-verified against HEAD. The repair
+landed. The row declines on a description of a world that no longer exists.
+
+**F1** declines on:
+
+> "no running consumer; four milestone teeth unrun; CoreML arm skipped off-host"
+
+False. `internal/cryptokit/f1_consumer_join_darwin_test.go` exists — `//go:build
+darwin`, untagged, therefore in the default path — and was run:
+
+```
+GOWORK=off go test -count=1 -timeout 90m -v \
+  -run '^(TestF1CryptoKitRunningConsumer|TestF1ConsumerPlantedPositives|TestF1ConsumerMutationTeeth)$' \
+  ./internal/cryptokit
+→ exit 0, RUN=7
+  --- PASS: TestF1CryptoKitRunningConsumer  (0.13s)
+  --- PASS: TestF1ConsumerPlantedPositives  (0.45s)
+  --- PASS: TestF1ConsumerMutationTeeth     (0.74s)
+```
+
+A running consumer exists, is green, and its planted positives fire.
+
+**F1's actual state is more useful than its reason.** The consumer is green while
+`TestF1ClosureAdmission` in `./swiftgen` is RED at HEAD. F1 should be a WIRED row that
+goes red honestly. **A row that goes red is worth more than a row that declines.**
+
+### Why this is the same defect and not a bookkeeping nit
+
+A row that declines produces no `--- FAIL`, no `--- PASS`, and no alarm. It is
+indistinguishable in the report from a row that was checked and found fine. That is the
+definition of the failure this whole apparatus exists to prevent, arrived at by a third
+route:
+
+| route | how it goes silent |
+|---|---|
+| tagged arm, untagged command | `no tests to run`, exit 0 |
+| never ran | no invocation at all |
+| **NOT-DERIVABLE on stale prose** | **declines forever on a reason nobody re-checks** |
+
+### The remedy, and it is symmetric with one already shipped
+
+`b72f099` gave derivations a freshness stamp: a `DerivationRecord` carries the commit it
+was derived at, and a row whose commit is not an ancestor of HEAD is FAILING, not absent.
+
+**A `NoControl` reason needs exactly the same stamp, for exactly the same argument.**
+Stamp the reason with the commit at which it was last verified; require that commit to be
+an ancestor of HEAD; and when it is not, the row is failing rather than excused.
+
+### Scale, stated honestly
+
+Two of twelve are stale. That is **not a sample** — only the two whose prose read
+suspiciously were inspected, so it is a floor, not an estimate. `S3`'s reason is a third
+candidate: it cites `6627d1e`/`6408aaa`, but path-a landed `6d57c5d` since, fixing S3
+pairing and dedupe defects. Not verified here; flagged. Note that "still directionally
+right" is not "accurate" — a reason citing superseded commits has already stopped being
+re-derivable by the person reading it.
+
+Reported to the records lane with the measurement.
