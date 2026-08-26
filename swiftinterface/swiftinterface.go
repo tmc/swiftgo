@@ -918,11 +918,13 @@ func parse(r io.Reader, module string, knownDecls []Decl) (*File, error) {
 		// then parsed inside the brace it left open, inventing members
 		// from its locals and call fragments.
 		//
-		// NOTE: this exclusion and the kind scan below both match only
-		// the literal "init(" form. Generic initializers ("init<F>(...")
-		// are NOT recognized. initDeclAt (which handled both forms) was
-		// dropped during a rebase conflict resolution; a follow-up slice
-		// must restore it.
+		// Both this exclusion and the kind scan below handle the generic
+		// form: the exclusion tests the "init" keyword rather than the
+		// literal "init(", and the scan uses initDeclAt, which matches
+		// "init(" and "init<" alike. An "init<F>(...)" header must reach
+		// the scan; when it was consumed here as attribute-run text its
+		// trailing brace pushed an unattributed scope frame and its body
+		// lines parsed as phantom members at unknown depth.
 		if strings.HasPrefix(line, "@") &&
 			!strings.Contains(line, "func ") && !strings.Contains(line, "struct ") &&
 			!strings.Contains(line, "class ") && !strings.Contains(line, "enum ") &&
