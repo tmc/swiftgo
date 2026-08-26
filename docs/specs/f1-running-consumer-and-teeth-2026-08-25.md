@@ -161,3 +161,103 @@ This record is wrong if:
   chain jumps to — the join itself is the falsifier and goes red;
 - the accepted set the gate reads from the frozen record is empty, in which case
   `f1ConsumerCheck` refuses rather than passes.
+
+## Addendum — 2026-08-25, what the HMAC path and the SymmetricKey gap would each need
+
+Requested after the slice landed. This is a STATEMENT OF REQUIREMENTS, not an
+attempt to fix either. Nothing below was implemented, and no claim here is that
+any of it works.
+
+### A. `generic receiver parent` is a planner decision, not an unmeasured ABI
+
+The two HMAC declarations in the CK-F0-1 closure are refused for `generic
+receiver parent`. The refusal is unconditional and is taken before anything is
+measured:
+
+    swiftgen/swiftgen.go:1607   if d.ParentGeneric { return "generic receiver parent" }
+
+[PROVED: `grep -n "generic receiver parent" swiftgen/*.go`, re-derived at this
+writing; one site, no counterfactual, no probe]
+
+Three facts say the blocker is that line and not the calling convention.
+
+1. **The symbols exist.** The framework's own SDK stub exports direct entry
+   points for both, so this is not a witness-table-slot case like a protocol
+   requirement:
+
+       $s9CryptoKit4HMACV18authenticationCode3for5usingAA020HashedAuthenticationE0VyxGqd___AA12SymmetricKeyVt10Foundation12DataProtocolRd__lFZ
+         -> static CryptoKit.HMAC.authenticationCode<A where A1: Foundation.DataProtocol>(for: A1, using: CryptoKit.SymmetricKey) -> CryptoKit.HashedAuthenticationCode<A>
+
+   [PROVED: `grep -o` over
+   `…/MacOSX27.0.sdk/System/Library/Frameworks/CryptoKit.framework/CryptoKit.tbd`,
+   demangled with `xcrun swift-demangle`. The stub is used because `nm` on a
+   system framework is empty — the binary lives only in the dyld cache.]
+
+2. **The machinery to call them was already measured.** T1b passes the hidden
+   type-metadata arguments a generic Swift function requires, in ABI order
+   (`docs/specs/t1b-generic-execution-2026-08-16.md`), and T1c obtains a BOUND
+   GENERIC NOMINAL's metadata by calling the unbound nominal's accessor with one
+   generic-argument register per type parameter, plus conformance witness tables
+   from the runtime (`docs/specs/t1c-generic-metadata-2026-08-16.md`). `HMAC<H>`
+   is exactly the bound-generic-nominal shape T1c names.
+
+3. **What is therefore missing is a joined measurement, not a new capability:**
+   nobody has measured a call whose RECEIVER PARENT is generic — where the
+   metadata for `HMAC<SHA256>` is one hidden argument and the method's own `D`
+   substitution is another. T1c measured generic nominals; T1b measured generic
+   functions; the refusal at :1607 fires before either is consulted.
+
+**The cheapest first step is a declaration the closure does not contain.** The
+same interface prints a non-`D`-generic overload at line 140:
+
+    public static func authenticationCode(for data: Swift::RawSpan, using key: CryptoKit::SymmetricKey) -> CryptoKit::HMAC<H>.CryptoKit::MAC
+    $s9CryptoKit4HMACV18authenticationCode3for5usingAA020HashedAuthenticationE0VyxGs7RawSpanV_AA12SymmetricKeyVtFZ
+
+Only `H` is generic there, so it needs ONE metadata argument and no `DataProtocol`
+witness. It is the smallest thing that would turn `generic receiver parent` from
+a blanket refusal into a measured verdict. It is NOT in F0's frozen closure, so
+admitting it does not move CK-F0-1's 3/18 — whoever takes this must not report it
+as if it did.
+
+### B. `SymmetricKey.init<D>(data:)` — the parser gap, and what is behind it
+
+F0 named this as an F1 blocker (`f0-apple-selection-2026-08-14.md:123`). The
+gap is still open and still where F0 said:
+
+    swiftinterface/swiftinterface.go:1026   } else if declAt = strings.Index(line, "init("); declAt != -1 {
+
+with the tree's own note twenty lines above it at `:922`:
+
+    // NOTE: this exclusion and the kind scan below both match only
+    // the literal "init(" form. Generic initializers ("init<F>(...")
+    // are NOT recognized. initDeclAt (which handled both forms) was
+    // dropped during a rebase conflict resolution; a follow-up slice
+    // must restore it.
+
+[PROVED: `grep -n '"init("' swiftinterface/swiftinterface.go`, re-derived at
+this writing. F0's cited range `:314-317` no longer names these lines — the
+citation drifted; the current sites are `:922` and `:1026`.]
+
+The interface prints the declaration at line 445 as
+`public init<D>(data: D) where D : Foundation::ContiguousBytes`, and its symbol
+exists:
+
+    $s9CryptoKit12SymmetricKeyV4dataACx_tc10Foundation15ContiguousBytesRzlufC
+      -> CryptoKit.SymmetricKey.init<A where A: Foundation.ContiguousBytes>(data: A) -> CryptoKit.SymmetricKey
+
+So restoring `initDeclAt` makes the declaration VISIBLE — countable, refusable
+by name, and no longer silently absent from the census. It does not make it
+callable: the call still needs one metadata argument for `D` and a
+`ContiguousBytes` conformance witness, which is T1c's runtime-instantiated
+witness case. **These are two separate slices and should not be reported as
+one.** A parser fix that lands alone should be reported as "the declaration is
+now counted", never as "the key constructor is bound".
+
+### C. What this addendum does not establish
+
+No call was attempted. Neither symbol was executed. The claim is only that the
+symbols are exported, that the refusal for the HMAC pair is an unconditional
+planner line rather than a measurement, and that the parser gap is where F0 said
+it is with drifted line numbers re-derived. Whether a generic-receiver-parent
+call works on this host is unmeasured and is exactly the thing the next slice
+would have to measure.
