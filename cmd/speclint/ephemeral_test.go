@@ -108,3 +108,65 @@ func TestEphemeralExemptOnlyNamesRealSites(t *testing.T) {
 		}
 	}
 }
+
+// TestCommitProvenanceIsARecipe proves the check accepts a commit hash as
+// provenance, and that a regeneration verb WITHOUT one is still refused.
+//
+// That second arm is the point. "swiftgen.json -- regenerated." asserts the
+// artifact was produced and leaves nobody able to reproduce it; accepting the
+// verb alone would turn the check into a keyword it could be satisfied by
+// accident. The hash is what makes the claim checkable.
+//
+// The first arm is a defect fix, not a relaxation: the check previously flagged
+// `regenerated at 34860c5` while accepting `go run ./cmd/swiftgo gen`, which is
+// the weaker of the two. A command names a program whose output depends on the
+// host SDK -- the 666/617 split in the section-5 ledger is two hosts running
+// the same command and getting different corpora -- while a commit names the
+// exact tree. The check was teaching authors to write the worse provenance.
+func TestCommitProvenanceIsARecipe(t *testing.T) {
+	for _, tt := range []struct {
+		name    string
+		body    string
+		wantRed bool
+	}{
+		{
+			name:    "commit provenance",
+			body:    "`swiftgen.json`, regenerated at `34860c5`, records 617/71/546.\n",
+			wantRed: false,
+		},
+		{
+			name:    "regeneration verb with no hash is still bare",
+			body:    "**`internal/cryptokit/swiftgen.json`** — regenerated.\n",
+			wantRed: true,
+		},
+		{
+			name:    "a hash with no regeneration verb is not provenance",
+			body:    "The refusal in `conformance.json` was introduced by `34860c5`.\n",
+			wantRed: true,
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			dir := t.TempDir()
+			spec := filepath.Join(dir, "prov-2026-01-01.md")
+			if err := os.WriteFile(spec, []byte(tt.body), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			l := &linter{root: dir, lines: map[string]int{}}
+			if err := l.index(); err != nil {
+				t.Fatal(err)
+			}
+			if err := l.checkFile(spec); err != nil {
+				t.Fatal(err)
+			}
+			red := false
+			for _, p := range l.problems {
+				if p.kind == "ephemeral-bare" {
+					red = true
+				}
+			}
+			if red != tt.wantRed {
+				t.Errorf("ephemeral-bare fired = %v, want %v (problems: %+v)", red, tt.wantRed, l.problems)
+			}
+		})
+	}
+}

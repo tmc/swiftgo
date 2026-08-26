@@ -351,6 +351,21 @@ var generatedArtifacts = map[string]bool{
 // eleven reproducible citations in the failure list.
 var recipeRE = regexp.MustCompile(`swiftgo\s+(gen|ledger)\b|go run \./cmd/swiftgo|go test\b|\bTest[A-Z]\w+|_test\.go`)
 
+// provenanceRE matches the OTHER way a record can say what produced an
+// artifact: naming the commit it was produced at.
+//
+// This is the stronger form, and the check used to reject it. A command line
+// names a program whose output depends on the host SDK -- the 666/617 split
+// recorded in the section-5 ledger is two hosts running the same command and
+// getting different corpora -- while a commit names the exact tree. Flagging
+// the better provenance and accepting the weaker one taught authors to write
+// the wrong thing.
+//
+// A regeneration verb alone is NOT enough: "swiftgen.json -- regenerated."
+// asserts that it happened and still leaves nobody able to reproduce it. The
+// hash is what makes the claim checkable, so both parts are required.
+var provenanceRE = regexp.MustCompile(`(?i)\b(regenerated|generated|produced|emitted|refreshed|derived)\b[^.\n]{0,40}?` + "`" + `[0-9a-f]{7,40}` + "`")
+
 // ephemeralWindow is how far from a citation a recipe may sit and still be
 // taken to belong to it.
 const ephemeralWindow = 10
@@ -377,7 +392,8 @@ func (l *linter) checkEphemeral(spec string, specLine int, lines []string, path 
 	}
 	l.ephemeral++
 	lo, hi := max(0, specLine-1-ephemeralWindow), min(len(lines), specLine+ephemeralWindow)
-	if recipeRE.MatchString(strings.Join(lines[lo:hi], "\n")) {
+	window := strings.Join(lines[lo:hi], "\n")
+	if recipeRE.MatchString(window) || provenanceRE.MatchString(window) {
 		l.ephemeralOK++
 		return
 	}
@@ -871,7 +887,12 @@ var suffixPatterns = map[string]bool{
 //
 // Keys are per SITE, so one key can suppress more than one citation:
 // section5-gate-ledger:3882 names two generated artifacts on one line, which
-// is why 17 keys freeze 18 citations.
+// is why 16 keys freeze 17 citations.
+//
+// section5-gate-ledger:3706 was removed when provenanceRE landed: it says
+// "regenerated at `34860c5`" and now passes on its own merits. A key that
+// suppresses nothing is worse than no key, because it reads as a known gap
+// that is still owed.
 //
 // Entries may be REMOVED, never added. Removing one means somebody wrote the
 // command into that record. A new ephemeral-bare citation is meant to go red
@@ -888,7 +909,6 @@ var ephemeralExempt = map[string]bool{
 	"k3-cryptokit-family-2026-08-18.md:19":          true,
 	"rung0-census-lwcr-2026-08-20.md:135":           true,
 	"rung0-census-lwcr-2026-08-20.md:36":            true,
-	"section5-gate-ledger-2026-08-25.md:3706":       true,
 	"section5-gate-ledger-2026-08-25.md:3809":       true,
 	"section5-gate-ledger-2026-08-25.md:3834":       true,
 	"section5-gate-ledger-2026-08-25.md:3882":       true,

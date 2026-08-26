@@ -894,3 +894,38 @@ instrument false positives of three named kinds.
 
 Recorded so the next attempt starts from eleven sites of one kind rather than eighteen
 of five, and does not re-derive this by reading all of them again.
+
+## Amendment 12 — commit-provenance proved and accepted (2026-08-26)
+
+Amendment 11, above, ends "Nothing is unfrozen here, and the count stays 18."
+**That sentence is superseded, not by a change of mind but by doing the work it
+deferred.** It called recognising commit-provenance "a defensible narrowing" and
+declined to act until the rule was proved rather than guessed. The rule is now
+proved, so the narrowing landed and the residue is **17 at 16 sites**.
+
+`provenanceRE` accepts a regeneration verb followed within 40 characters by a
+backtick-quoted 7-40 hex hash. Three arms, one run:
+
+- `swiftgen.json`, regenerated at `34860c5` → accepted.
+- `swiftgen.json` — regenerated. → still RED. The verb alone asserts that
+  regeneration happened and leaves nobody able to reproduce it.
+- Introduced by `34860c5`, with no regeneration verb → still RED. A hash that
+  is not a production claim is not provenance.
+
+The second and third arms are why this is a narrowing rather than a hole. A
+check satisfied by the word "regenerated" would be satisfied by accident.
+
+Exactly one real site moved — `section5-gate-ledger:3706`, the one amendment 11
+classified COMMIT-PROVENANCE — and it was predicted before the run. Its key was
+REMOVED from `ephemeralExempt`, because a key that suppresses nothing still
+reads as a known gap somebody owes.
+
+**What did NOT move, and why.** The other four kinds amendment 11 named are all
+still frozen. SELF-RECORDING and REGENERATION-ASSERTED could each be mechanised,
+and NAMED-AS-TOPIC cannot be — "is this path evidence or subject" is guessed, not
+computed. The genuine bare residue is unchanged at **eleven, at nine sites**;
+what shrank is the count of citations the instrument is wrong about, from seven
+to six.
+
+Nothing here brings clause 6 closer to holding. It removes one false accusation
+and stops the check from penalising the better form of provenance.
