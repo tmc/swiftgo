@@ -102,7 +102,15 @@ func TestS1PlannedSymbolsAreGenerated(t *testing.T) {
 	}
 	var source []byte
 	for _, path := range paths {
-		if path == "s1_callplans.gen.go" || strings.HasSuffix(path, "_test.go") {
+		// s1_symbol_contract_pins.go is excluded because it is deliberately
+		// hand-owned: a zero-size initializer writes, reads and returns
+		// nothing, so no execution-based tooth can witness which symbol ran
+		// and the pinned name is the only distinguishing property. Its
+		// independence from the generation chain is the table's entire
+		// value, so the symbols it pins are expected to appear there. This
+		// exclusion is by exact filename: a plan symbol hand-written into
+		// any other non-generated file still fails below.
+		if path == "s1_callplans.gen.go" || path == "s1_symbol_contract_pins.go" || strings.HasSuffix(path, "_test.go") {
 			continue
 		}
 		b, err := os.ReadFile(path)
