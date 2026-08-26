@@ -850,3 +850,47 @@ later, from a machine whose SDK has since moved, would be inventing evidence —
 artifact today would not match the one the claim was made against.
 
 Stamped `fde95cd`.
+
+## Amendment 11 — the 18 frozen sites, dispositioned individually (2026-08-26)
+
+Amendment 10 froze 18 citations at 17 sites and called them all one thing: records
+owing their author's regeneration command. Reading all 18 individually refutes that.
+They are not one class, and most of them are not what the check says they are.
+
+`git blame` on each site returns a single identity for all 17 — every commit in this
+repository is authored by the operator, because agents commit under it. So "ask the
+citing author" does not name anybody. What distinguishes the sites is not who wrote
+them but what they were doing.
+
+| Site | Disposition |
+| --- | --- |
+| `section5-gate-ledger:3706` | COMMIT-PROVENANCE. Says "`swiftgen.json`, regenerated at `34860c5`, records 617/71/546". |
+| `section5-gate-ledger:3809` | NAMED-AS-TOPIC. Discusses an `ambiguous: conformance.json` line of linter output. |
+| `section5-gate-ledger:3834` | NAMED-AS-TOPIC. Same, quoting the candidate set. |
+| `section5-gate-ledger:3882` | NAMED-AS-TOPIC. Counts the class: "`conformance.json` 25 and `swiftgen.json` 19 of 66". |
+| `coreaidelegates-runtime-gate:52` | SELF-RECORDING. "`internal/coreaidelegates/swiftgen.json:5-6` records the inputs". |
+| `k2-cryptokit-incremental:328` | REGENERATION-ASSERTED, no command. |
+| `k3-cryptokit-family:13` | REGENERATION-ASSERTED, no command. |
+| `k3-cryptokit-family:19`, `g5-mlx-u1a:12`, `rung0-census-lwcr:36,135`, `b2-aggregate-lowering:87,122`, `completion-2026-08-14:71,103`, `yield-chain:147,456` | BARE. The original residue: an artifact cited as evidence with nothing saying what produced it. |
+
+**A commit hash is a better recipe than a command line.** `regenerated at 34860c5`
+names the exact tree; `go run ./cmd/swiftgo gen` names a program whose output depends
+on the host SDK, and the `666`/`617` split recorded in the section-5 ledger is proof
+that the same command on two hosts produces two corpora. The check accepts the weaker
+form and rejects the stronger one.
+
+**Three sites are not citations at all.** They are this ledger describing the linter's
+own output. The instrument cannot see the difference between a path used as evidence
+and a path named as the subject of a sentence, and it counted my own prose about the
+residue as part of the residue.
+
+**Nothing is unfrozen here, and the count stays 18.** Recognising commit-provenance and
+self-recording inputs is a defensible narrowing, and NAMED-AS-TOPIC is a real category —
+but "is this path evidence or subject" is a distinction that would be guessed, not
+computed, and a check that guesses creates a blind spot exactly where prose discusses
+gaps. Moving the number before the rule is proved would buy a smaller residue with
+coverage. The genuine bare residue is **eleven**, at nine sites; the other seven are
+instrument false positives of three named kinds.
+
+Recorded so the next attempt starts from eleven sites of one kind rather than eighteen
+of five, and does not re-derive this by reading all of them again.

@@ -728,7 +728,7 @@ func (l *linter) report(w io.Writer) {
 		// whole residue. A freeze that reports nothing is indistinguishable
 		// from a clause that passes, which is the failure this project keeps
 		// finding; the number has to stay in front of whoever runs the tool.
-		fmt.Fprintf(w, "# %d citations name a generated artifact: %d carry a recipe, %d are frozen bare (clause 6 residue; see clause6-disposition-2026-08-26.md amendment 10)\n",
+		fmt.Fprintf(w, "# %d citations name a generated artifact: %d carry a recipe, %d are frozen bare (clause 6 residue; see clause6-disposition-2026-08-26.md amendments 10 and 11)\n",
 			l.ephemeral, l.ephemeralOK, l.ephemeralFrozen)
 	}
 	if l.catalogued > 0 {
@@ -863,7 +863,7 @@ var suffixPatterns = map[string]bool{
 // citations to a generated artifact whose records do not say what produced it.
 //
 // It is a freeze, not a pardon. Each entry is a real gap in clause 6 and is
-// enumerated in docs/specs/clause6-disposition-2026-08-26.md, amendment 10.
+// enumerated in docs/specs/clause6-disposition-2026-08-26.md, amendment 10; dispositioned individually in amendment 11.
 // They are exempt because the fix is the citing author's command, and nobody
 // else can supply it without inventing evidence -- the 666/617 SDK split
 // recorded in the section-5 ledger is proof that regenerating one of these
