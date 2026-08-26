@@ -3963,3 +3963,73 @@ exists — the same failure as a green gate asserting a stale count, one level u
 Instruments owns the record and is idle. The work is: re-derive the baseline at HEAD,
 disposition the 88, and — the part that prevents recurrence — stamp the record with the
 commit it was derived at so the next drift is visible rather than assumed absent.
+
+---
+
+## ADDENDUM — 2026-08-26, session 8A8CFC97: final state, and why this session stops here
+
+Appended, not edited.
+
+### Verified at `af02f5d`
+
+```
+go build ./...                exit 0
+cmd/speclint                  ok
+internal/gateledger           ok  (59.7s)
+internal/cryptokit            ok
+commits this session          68
+binary rows across all of them 0
+```
+
+The last full-module run — `30 packages ok, 0 FAIL` — was taken at `03ff073`. Everything
+since is `cmd/speclint`, `internal/gateledger` and `internal/cryptokit`, each re-run above.
+**That is three packages verified, not thirty**, and the distinction is recorded because
+conflating them is the exact error this session made once already.
+
+### R1: 3 of 6, and the reason the other three differ
+
+| clause | open on | can work close it? |
+|---|---|---|
+| 1 · Section 5 green | a second arm64 macOS host | **No** |
+| 3 · F1 green | a macOS 27 host carrying CoreAI | **No** |
+| 6 · Evidence reproducible | 277 problems over 2059 citations | Yes |
+
+Clauses 1 and 3 name **machines**. Both gates announce their own blockage rather than
+passing quietly — Amendment 8's self-announcing runtime matrix, and the CoreAI teeth
+printing *"SKIPPED, which is not evidence"*. Neither can be turned green by anything short
+of the host it names, and that is the design working rather than a gap in it.
+
+**This is why the session stops.** Continuing produces motion against clauses that require
+hardware, and motion against a hardware blocker is how a gate gets weakened: someone
+eventually narrows the subject, relaxes the assertion, or counts a skip.
+
+### Clause 6, where it was left
+
+Advanced but not closed, and the remainder is named rather than disguised:
+
+- Baseline re-derived and **stamped with its derivation commit** — the record previously
+  claimed total coverage of a corpus it no longer described.
+- All 66 distinct bare names dispositioned: 25 a resolver gap (18 in `../swiftui`, 7 in the
+  SDK), 6 prose suffixes, 9 upstream, 2 CoreAI-blocked, 1 quotation, 5 resolved-at-commit,
+  18 unevidenced.
+- The 18 unevidenced mapped to **the ten records whose claims rest on them.**
+
+**Remaining, and explicitly not done:** the per-claim pass separating records with an
+independent in-tree witness from those without, and the instrument change that would make
+UNEVIDENCED rows carry the claims they undermine. Both are named because a class marked
+closed by labelling is the failure this document exists to prevent.
+
+### The pattern this session found, stated once
+
+Five instruments were found unable to fail: `Derive` scoring a skip as PASS, a freshness
+stamp checked only for its own presence, `NoControl` prose nobody re-read, fourteen pinned
+denominators standing in front of the assertions they preceded, and a disposition record
+asserting coverage of a corpus that had moved.
+
+**One shape: a claim that was true when written, with nothing that fails when it stops
+being true.**
+
+Six errors were made here and corrected here. Four were caught by running something, one by
+an arithmetic residue that would not close, one by another lane. **None was caught by
+re-reading a diff** — the method that feels most like diligence and produced nothing in a
+full day of work.
