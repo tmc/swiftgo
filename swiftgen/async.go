@@ -279,8 +279,26 @@ func (g *Generator) asyncCommonRefusal(d *swiftinterface.Decl) string {
 	if d.ThrowsType != "" {
 		return "typed async throw; the caller allocates a second buffer sized from the error type's value witness table and passes it in a trailing register, and x20 becomes a 0/1 flag rather than a box, so releasing it would release the literal 1"
 	}
+	// A2 splits A1's single isolation refusal in two.
+	//
+	// A declaration isolated by an ATTRIBUTE — @MainActor or any custom
+	// @globalActor — is admitted. Its callable pair is unchanged, the hop
+	// to the actor's executor is emitted in the callee's own prologue, and
+	// the caller passes nothing extra: measured by running both, in
+	// swiftmainloop's gates, against Swift's own answer.
+	//
+	// A declaration written in an ACTOR'S BODY is still refused. It is a
+	// class member reached only through its dispatch thunk Tj/TjTu, and
+	// admitting it means admitting the thunk pair for every non-final
+	// class member, which is a shape this project has run in one place and
+	// not generated anywhere.
+	if d.Scope == swiftinterface.ScopeActor {
+		return "an actor's instance method is reached only through its dispatch thunk Tj/TjTu; the call is run in swiftmainloop's A2 gates and the thunk pair is not generated for anything"
+	}
 	if swiftinterface.ActorIsolated(d) {
-		return "actor-isolated async declaration; entering a serial executor is unmeasured"
+		if _, ok := swiftinterface.GlobalActorIsolation(d); !ok {
+			return "actor-isolated async declaration whose isolation is not spelled by an attribute; entering that executor is unmeasured"
+		}
 	}
 	if len(d.GenericParams) > 0 {
 		return "generic async declaration; the metadata a generic async callee takes is a hidden argument whose placement across a suspension is unmeasured"
@@ -325,6 +343,7 @@ func (g *Generator) finishAsync(d *swiftinterface.Decl, sym string, b Binding, r
 	b.Result = res.goType
 	b.ResultShape = res.shape
 	b.Async = true
+	b.AsyncMainActor = swiftinterface.MainActorIsolated(d)
 	b.AsyncPlan = plan
 	b.AsyncPointer = afp
 	b.AsyncReceiver = res.receiver

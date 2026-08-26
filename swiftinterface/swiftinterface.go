@@ -3282,6 +3282,44 @@ func ActorIsolated(d *Decl) bool {
 	return false
 }
 
+// GlobalActorIsolation reports the global actor a declaration is isolated to,
+// if it says so with an attribute.
+//
+// It is not the same question as [ActorIsolated], and the difference is the
+// whole of what a caller must do differently. A declaration isolated by an
+// ATTRIBUTE — @MainActor, or any custom @globalActor — keeps the callable pair
+// it would have had without it: a top-level function's direct symbol and its
+// Tu. The hop to that actor's executor is emitted in the callee's own
+// prologue, so the caller passes nothing extra and reads nothing extra. A
+// declaration written in an ACTOR'S BODY is a different shape: it is a class
+// member reached through a dispatch thunk, and this returns false for it.
+//
+// The second return distinguishes "not isolated" from an actor named the empty
+// string, which no attribute can spell.
+func GlobalActorIsolation(d *Decl) (string, bool) {
+	if d == nil || d.Scope == ScopeActor {
+		return "", false
+	}
+	for _, attr := range d.Attributes {
+		if isActorIsolated(attr) {
+			ids := identifiers(attr)
+			return ids[len(ids)-1], true
+		}
+	}
+	return "", false
+}
+
+// MainActorIsolated reports whether the declaration is isolated to the main
+// actor specifically. The main actor's executor is libdispatch's main queue,
+// which runs only while the process's main thread drains it; every other
+// global actor has an ordinary serial executor that the default concurrent
+// executor already services. So this is the one isolation whose binding needs
+// something of the PROCESS, and a generated package that contains one says so.
+func MainActorIsolated(d *Decl) bool {
+	name, ok := GlobalActorIsolation(d)
+	return ok && name == "MainActor"
+}
+
 // isActorIsolated reports whether an attribute spells actor isolation.
 //
 // The final identifier of @MainActor, of @_Concurrency.MainActor and of any

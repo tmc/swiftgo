@@ -75,8 +75,11 @@ func TestLetNeverBindsAsSettable(t *testing.T) {
 	if lets == 0 {
 		t.Fatal("no `let` property found in the fixture; this test would pass vacuously")
 	}
-	if got, want := [3]int{lets, bound, settable}, [3]int{11, 9, 0}; got != want {
-		t.Fatalf("let/bound/settable = %v, want %v; the refuted prediction was 11/0/0", got, want)
+	// 11 became 12 when A2 added A2xJobActor.shared — a @globalActor's
+	// required `static let shared`. The refuted prediction is kept: it was
+	// 11/0/0, meaning no `let` would bind at all, and nine of them do.
+	if got, want := [3]int{lets, bound, settable}, [3]int{12, 9, 0}; got != want {
+		t.Fatalf("let/bound/settable = %v, want %v; the refuted prediction was 11/0/0 and the count before A2 added A2xJobActor.shared was 11/9/0", got, want)
 	}
 	t.Logf("measured %d `let` properties: %d bound at all, %d bound as settable", lets, bound, settable)
 }

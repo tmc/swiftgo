@@ -3528,3 +3528,47 @@ public func a2xUnisolatedStep(_ x: Int) async -> Int {
     a2xCompleted &+= 1
     return x &+ 1
 }
+
+// A2xJobActor is a CUSTOM global actor. It exists because "actor-isolated" and
+// "main-actor-isolated" are two different things and a slice that only ran the
+// second would be claiming the first. A declaration isolated to this one hops
+// to an ordinary actor's serial executor — not to the main queue — and it is a
+// TOP-LEVEL function, so its callable pair is the direct symbol and its Tu,
+// the same pair A1 already runs. An actor's INSTANCE method is a third thing
+// again, reached only through its dispatch thunk.
+@globalActor
+public struct A2xJobActor {
+    public actor Impl {
+        public init() {}
+    }
+    public static let shared = Impl()
+}
+
+@A2xJobActor
+public func a2xJobStep(_ x: Int) async -> Int {
+    a2xInside &+= 1
+    if a2xInside > 1 { a2xOverlaps &+= 1 }
+    if a2xSuspended > 0 { a2xReenters &+= 1 }
+    let junk = a2xSpin(40_000)
+    a2xOrderLog = a2xOrderLog &* 131 &+ x &+ (junk & 0)
+    a2xInside &-= 1
+    a2xCompleted &+= 1
+    return x &+ 1
+}
+
+@A2xJobActor
+public func a2xJobYield(_ x: Int) async -> Int {
+    a2xInside &+= 1
+    if a2xInside > 1 { a2xOverlaps &+= 1 }
+    if a2xSuspended > 0 { a2xReenters &+= 1 }
+    a2xInside &-= 1
+    a2xSuspended &+= 1
+    await Task.yield()
+    a2xSuspended &-= 1
+    a2xInside &+= 1
+    if a2xInside > 1 { a2xOverlaps &+= 1 }
+    a2xOrderLog = a2xOrderLog &* 131 &+ x
+    a2xInside &-= 1
+    a2xCompleted &+= 1
+    return x &+ 1
+}

@@ -149,6 +149,12 @@ var fixtureAsyncFuncs = []string{
 	"a1xWrap", "a1xYield", "a1xThrows", "a1xCancelPoll",
 	"f2xPoint", "f2xPointYield", "f2xPointThrows", "f2xPointOpt", "f2xDefaults",
 	"specialize", "step", "stepGated",
+	// A2. Two isolations spelled by an attribute: a custom global actor,
+	// whose executor is an ordinary serial one, and the main actor, whose
+	// executor is the main queue. "step" above also names A2xActor.step,
+	// which is refused: an actor's instance method is reached only through
+	// its dispatch thunk and nothing generates that pair.
+	"a2xJobStep", "a2xJobYield", "a2xMainStep", "a2xMainYield",
 }
 
 // generate runs the generator over the fixture and writes the result to a
@@ -204,6 +210,32 @@ func generate(t *testing.T) (*Result, string) {
 	writeA1AsyncGate(t, outDir)
 	writeF2AsyncGate(t, outDir)
 	writePlan013Gate(t, outDir)
+
+	// SWIFTGO_CONFORMANCE_OUT dumps the freshly generated conformance so
+	// the frozen ledger can be regenerated from exactly what this run
+	// produced. It is a copy of an output, not an input: nothing any gate
+	// reads changes when it is set, and every gate still reads its own
+	// conformance from outDir.
+	if dst := os.Getenv("SWIFTGO_GENERATED_OUT"); dst != "" {
+		// The whole generated tree, copied for inspection. Same rule as
+		// the conformance dump below: a copy of an output, read by
+		// nothing this run does.
+		if err := os.RemoveAll(dst); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.CopyFS(dst, os.DirFS(outDir)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if dst := os.Getenv("SWIFTGO_CONFORMANCE_OUT"); dst != "" {
+		data, err := os.ReadFile(filepath.Join(outDir, "conformance.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(dst, data, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
 	return res, outDir
 }
 
@@ -447,6 +479,24 @@ func TestGenerateFixture(t *testing.T) {
 		"A1xThrows",
 		"A1xWrap",
 		"A1xYield",
+		// A2. Two async bindings isolated to a custom global actor —
+		// an ordinary serial executor, not the main queue — and the
+		// eight synchronous readers the A2 gates compare against. The
+		// actor A2xActor's own methods are NOT here: an actor's
+		// instance method is reached through its dispatch thunk and
+		// nothing generates that pair.
+		"A2xJobStep",
+		"A2xJobYield",
+		"A2xMainStep",
+		"A2xMainYield",
+		"A2xReadCompleted",
+		"A2xReadMainResumedOffMain",
+		"A2xReadMainResumedOnMain",
+		"A2xReadMainRuns",
+		"A2xReadOffMainRuns",
+		"A2xReadOrderLog",
+		"A2xReadOverlaps",
+		"A2xReadReenters",
 		"AbiMakeDoublePair",
 		"AbiMixIntsAndDoubles",
 		"AbiNinthInt",

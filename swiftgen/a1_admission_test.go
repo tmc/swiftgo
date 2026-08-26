@@ -76,7 +76,16 @@ func TestA1AsyncAdmissionRefusesByName(t *testing.T) {
 		{"the measured shape", base(), ""},
 		{"a ninth argument", nine, "stack slot"},
 		{"an async member of a type", member, "dispatch thunk"},
-		{"a global-actor-isolated async declaration", actor, "actor-isolated"},
+		// A1 refused this and A2 admits it. The refusal is not deleted:
+		// it is recorded here as a changed expectation, with the reason
+		// it changed. A1 refused every isolation because entering a
+		// serial executor was unmeasured; A2 measured entering one, and
+		// an isolation spelled by an ATTRIBUTE — @MainActor or a custom
+		// @globalActor — leaves the callable pair and the caller's
+		// obligations exactly as they were, because the hop is emitted
+		// in the callee's prologue. Isolation written in an ACTOR'S
+		// BODY is still refused, which is the next case.
+		{"a global-actor-isolated async declaration", actor, ""},
 		{"an async member of an actor body", inActor, "not a top-level function"},
 		{"a typed async throw", typed, "value witness table"},
 		{"an async Void result", voidResult, "no result to compare"},

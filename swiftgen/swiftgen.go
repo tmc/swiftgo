@@ -412,6 +412,16 @@ type Binding struct {
 	// one -- and a binding that resolved only the first would have to
 	// hardcode the second.
 	AsyncPointer string
+	// AsyncMainActor is whether the callee is isolated to the MAIN actor.
+	//
+	// It changes nothing about the call — the hop is emitted in the
+	// callee's prologue and the caller passes nothing extra — and
+	// everything about the PROCESS. The main actor's executor is
+	// libdispatch's main queue, which runs only while the main thread
+	// drains it, so a call to one in a process that does not never
+	// resumes. It is recorded here so the generated test main can drain
+	// it, and so a reader can see which bindings carry that requirement.
+	AsyncMainActor bool
 	// AsyncSelf records that the callee takes a receiver in x20 at entry.
 	// It is set only for an async member of a final class; a static member
 	// of a struct takes no self register at all.
@@ -1131,6 +1141,18 @@ func packageUsesRuntime(res *Result) bool {
 func packageUsesAsyncIndirect(res *Result) bool {
 	for _, bind := range res.Bound {
 		if bind.Async && bind.AsyncReceiver != "" {
+			return true
+		}
+	}
+	return false
+}
+
+// packageUsesMainActor reports whether any binding is isolated to the main
+// actor. A package with one needs the process's main thread to drain
+// libdispatch's main queue; a package with none needs nothing.
+func packageUsesMainActor(res *Result) bool {
+	for _, bind := range res.Bound {
+		if bind.AsyncMainActor {
 			return true
 		}
 	}
@@ -4301,7 +4323,19 @@ func (g *Generator) emitHandleGates(b *bytes.Buffer, bound []Binding, receivers 
 	}
 	b.WriteString(")\n\n")
 
+	if packageUsesMainActor(&Result{Bound: bound}) {
+		b.WriteString("// mainLoop drains libdispatch's main queue for the @MainActor\n")
+		b.WriteString("// bindings in this package. init locks this goroutine to the main\n")
+		b.WriteString("// thread before anything can move it off.\n")
+		b.WriteString("var mainLoop *swiftmainloop.Loop\n\n")
+		b.WriteString("func init() { runtime.LockOSThread() }\n\n")
+	}
 	b.WriteString("func TestMain(m *testing.M) {\n")
+	if packageUsesMainActor(&Result{Bound: bound}) {
+		b.WriteString("\truntime.LockOSThread()\n")
+		b.WriteString("\tvar loopErr error\n\tmainLoop, loopErr = swiftmainloop.New()\n")
+		b.WriteString("\tif loopErr != nil {\n\t\tfmt.Fprintln(os.Stderr, loopErr)\n\t\tos.Exit(1)\n\t}\n")
+	}
 	b.WriteString("\t// Read before opening anything: TestMain runs after every package\n")
 	b.WriteString("\t// init, so a non-zero count here is init-time loading.\n")
 	b.WriteString("\timportImageOpens = swiftcall.OpenCount()\n")
@@ -4319,9 +4353,34 @@ func (g *Generator) emitHandleGates(b *bytes.Buffer, bound []Binding, receivers 
 	fmt.Fprintf(b, "\t\tfmt.Fprintf(os.Stderr, %q, libraryPath, err)\n",
 		"swiftgen: the image this package binds is not on this host, so every test that calls it is skipped: %s: %v\n")
 	b.WriteString("\t}\n")
-	b.WriteString("\tcode := m.Run()\n")
+	if packageUsesMainActor(&Result{Bound: bound}) {
+		// This package binds at least one @MainActor declaration. Its
+		// executor is libdispatch's main queue, and a call to one in a
+		// process whose main thread does not drain that queue does not
+		// fail: it never resumes. So the suite runs on another
+		// goroutine and this thread — the main one — drains.
+		b.WriteString("\tdone := make(chan int, 1)\n")
+		b.WriteString("\tgo func() {\n\t\tc := m.Run()\n\t\tmainLoop.Stop()\n\t\tdone <- c\n\t}()\n")
+		b.WriteString("\tif err := mainLoop.Run(); err != nil {\n\t\tfmt.Fprintln(os.Stderr, err)\n\t\tos.Exit(1)\n\t}\n")
+		b.WriteString("\tcode := <-done\n")
+	} else {
+		b.WriteString("\tcode := m.Run()\n")
+	}
 	b.WriteString("\tif lib != nil {\n\t\tif err := lib.Close(); err != nil {\n\t\t\tfmt.Fprintln(os.Stderr, err)\n\t\t\tos.Exit(1)\n\t\t}\n\t}\n")
 	b.WriteString("\tos.Exit(code)\n}\n\n")
+
+	if packageUsesMainActor(&Result{Bound: bound}) {
+		b.WriteString("// TestMainActorPumpIsRunning is the control for every @MainActor row\n")
+		b.WriteString("// in this package's differential. Those rows do not fail without the\n")
+		b.WriteString("// pump, they hang, and a hang is a timeout with no name attached.\n")
+		b.WriteString("func TestMainActorPumpIsRunning(t *testing.T) {\n")
+		b.WriteString("\tran := make(chan bool, 1)\n")
+		b.WriteString("\tmainLoop.Do(func() { ran <- swiftmainloop.OnMainThread() })\n")
+		b.WriteString("\tselect {\n\tcase onMain := <-ran:\n")
+		b.WriteString("\t\tif !onMain {\n\t\t\tt.Fatal(\"the pump ran a block off the main thread\")\n\t\t}\n")
+		b.WriteString("\tcase <-time.After(60 * time.Second):\n")
+		b.WriteString("\t\tt.Fatal(\"the main-thread pump did not run a block; every @MainActor row in this package would hang\")\n\t}\n}\n\n")
+	}
 
 	b.WriteString("// requireImage skips a test that cannot run without the image this\n")
 	b.WriteString("// package was generated against. The skip names the image and the error\n")
@@ -4590,11 +4649,18 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 	if packageUsesArray(&Result{Bound: bound}) {
 		b.WriteString("\t\"unsafe\"\n")
 	}
+	if packageUsesMainActor(&Result{Bound: bound}) {
+		b.WriteString("\t\"runtime\"\n")
+		b.WriteString("\t\"time\"\n")
+	}
 	b.WriteString("\n\t\"github.com/tmc/swiftgo/swiftcall\"\n")
 	if packageUsesClosure(&Result{Bound: bound}) {
 		b.WriteString("\t\"github.com/tmc/swiftgo/swiftclosure\"\n")
 	}
 	b.WriteString("\t\"github.com/tmc/swiftgo/swiftgen\"\n")
+	if packageUsesMainActor(&Result{Bound: bound}) {
+		b.WriteString("\t\"github.com/tmc/swiftgo/swiftmainloop\"\n")
+	}
 	if packageUsesHashed(&Result{Bound: bound}) {
 		b.WriteString("\t\"github.com/tmc/swiftgo/swifthashed\"\n")
 	}

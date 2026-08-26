@@ -1,6 +1,6 @@
 {
   "module": "swiftfixture",
-  "total": 689,
+  "total": 726,
   "declarations": [
     {
       "index": 0,
@@ -3790,13 +3790,235 @@
       "identity": "swiftfixture..b3fxDepth:=swiftfixture.B3fList#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "parameter 0 has type \"swiftfixture.B3fList\": enum B3fList is indirect, so case node(Swift.Int, swiftfixture.B3fList) is boxed and the value is one refcounted word; the layout is measured but no owning representation is generated for it"
+    },
+    {
+      "index": 687,
+      "identity": "swiftfixture..a2xInside.getter",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 688,
+      "identity": "swiftfixture..a2xOverlaps.getter",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 689,
+      "identity": "swiftfixture..a2xSuspended.getter",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 690,
+      "identity": "swiftfixture..a2xReenters.getter",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 691,
+      "identity": "swiftfixture..a2xCompleted.getter",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 692,
+      "identity": "swiftfixture..a2xOrderLog.getter",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 693,
+      "identity": "swiftfixture..a2xMainRuns.getter",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 694,
+      "identity": "swiftfixture..a2xOffMainRuns.getter",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 695,
+      "identity": "swiftfixture..a2xMainResumedOnMain.getter",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 696,
+      "identity": "swiftfixture..a2xMainResumedOffMain.getter",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 697,
+      "identity": "swiftfixture..a2xReset",
+      "verdict": "refused",
+      "reason": "returns Void; there is no result to compare against Swift"
+    },
+    {
+      "index": 698,
+      "identity": "swiftfixture..a2xReadOverlaps-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 699,
+      "identity": "swiftfixture..a2xReadReenters-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 700,
+      "identity": "swiftfixture..a2xReadCompleted-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 701,
+      "identity": "swiftfixture..a2xReadOrderLog-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 702,
+      "identity": "swiftfixture..a2xReadMainRuns-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 703,
+      "identity": "swiftfixture..a2xReadOffMainRuns-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 704,
+      "identity": "swiftfixture..a2xReadMainResumedOnMain-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 705,
+      "identity": "swiftfixture..a2xReadMainResumedOffMain-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 706,
+      "identity": "swiftfixture.A2xActor.init()",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 707,
+      "identity": "swiftfixture.A2xActor.step:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "not a top-level function; an async member is bound by the member path when it is a static member of a struct or an instance member of a final class, and refused there otherwise, because a member reached through the dispatch thunk pair Tj and TjTu declares only the thunk's own frame"
+    },
+    {
+      "index": 708,
+      "identity": "swiftfixture.A2xActor.stepYield:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "async: async signature"
+    },
+    {
+      "index": 709,
+      "identity": "swiftfixture.A2xActor.stepCancelPoll:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "async: async signature"
+    },
+    {
+      "index": 710,
+      "identity": "swiftfixture.A2xActor.",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 711,
+      "identity": "swiftfixture.A2xActor.unownedExecutor.getter",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 712,
+      "identity": "swiftfixture..a2xActorNew-\u003eswiftfixture.A2xActor",
+      "verdict": "refused",
+      "reason": "result type \"swiftfixture.A2xActor\": type \"swiftfixture.A2xActor\" has no measured Go lowering"
+    },
+    {
+      "index": 713,
+      "identity": "swiftfixture..a2xMainStep:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 714,
+      "identity": "swiftfixture..a2xMainYield:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 715,
+      "identity": "swiftfixture..a2xMainCancelPoll:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "actor-isolated: actor-isolated declaration"
+    },
+    {
+      "index": 716,
+      "identity": "swiftfixture..a2xVerifyActor:=Swift.Int#false-\u003eSwift.String",
+      "verdict": "refused",
+      "reason": "async: async signature"
+    },
+    {
+      "index": 717,
+      "identity": "swiftfixture..a2xVerifyMain:=Swift.Int#false-\u003eSwift.String",
+      "verdict": "refused",
+      "reason": "async: async signature"
+    },
+    {
+      "index": 718,
+      "identity": "swiftfixture..a2xUnisolatedStep:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "async: async signature"
+    },
+    {
+      "index": 719,
+      "identity": "swiftfixture..A2xJobActor",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 720,
+      "identity": "swiftfixture.Impl.init()",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 721,
+      "identity": "swiftfixture.Impl.",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 722,
+      "identity": "swiftfixture.Impl.unownedExecutor.getter",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 723,
+      "identity": "swiftfixture.A2xJobActor.shared.getter",
+      "verdict": "refused",
+      "reason": "result type \"swiftfixture.A2xJobActor.Impl\": type \"swiftfixture.A2xJobActor.Impl\" has no measured Go lowering"
+    },
+    {
+      "index": 724,
+      "identity": "swiftfixture..a2xJobStep:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 725,
+      "identity": "swiftfixture..a2xJobYield:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
     }
   ],
   "reason_histogram": {
     "accessor-coroutine: coroutine accessor _read; the yield-once convention is unmeasured": 2,
-    "actor-isolated: actor-isolated declaration": 1,
+    "actor-isolated: actor-isolated declaration": 2,
     "async result type \"swiftfixture.F2xPoint?\" is an Optional written into the result buffer; the tag of Optional\u003cT\u003e lives past the payload when the payload has no extra inhabitants and inside it when it does, so the same all-zero bytes read .some for a struct payload and .none for a class one, and neither decode is landed here": 1,
-    "async: async signature": 3,
+    "async: async signature": 8,
     "callback-c: function-type parameter; the C convention is the tractable tier and is unmeasured": 1,
     "callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists": 2,
     "closure-return: returns a function; Go cannot invoke it and its lifetime is unstated": 1,
@@ -3816,7 +4038,8 @@
     "metatype-self: static method; self is type metadata, which is not obtained": 14,
     "mutating-self: mutating method; self is inout and its storage is unmeasured": 4,
     "non-final class function; metatype dispatch is unmeasured": 2,
-    "not a function; only functions are bound": 82,
+    "not a function; only functions are bound": 99,
+    "not a top-level function; an async member is bound by the member path when it is a static member of a struct or an instance member of a final class, and refused there otherwise, because a member reached through the dispatch thunk pair Tj and TjTu declares only the thunk's own frame": 1,
     "objc-entry: @objc declaration; the ObjC entry is a local symbol reached by selector, with self in x0": 1,
     "parameter 0 has type \"[Swift.Double : Swift.Int]\": dictionary key Swift.Double is not a measured key; Int and String are": 1,
     "parameter 0 has type \"any Swift.Error\": protocol Swift.Error is declared in module Swift, whose protocol declarations this interface does not print": 1,
@@ -3844,13 +4067,15 @@
     "result type \"some swiftfixture.T2axClassOnly\": opaque result some swiftfixture.T2axClassOnly is constrained to a class; its underlying type is a reference and the return convention for one is unmeasured": 1,
     "result type \"some swiftfixture.T2axRefined\": protocol swiftfixture.T2axRefined refines swiftfixture.T2axValue; nothing here reads a refined protocol's own requirements, so the conformance the underlying type carries is not known": 1,
     "result type \"some swiftfixture.T2bxAssoc\": protocol swiftfixture.T2bxAssoc has associated type Element; the underlying type is in the descriptor and its associated type is not, which needs the associated-type walk": 1,
+    "result type \"swiftfixture.A2xActor\": type \"swiftfixture.A2xActor\" has no measured Go lowering": 1,
+    "result type \"swiftfixture.A2xJobActor.Impl\": type \"swiftfixture.A2xJobActor.Impl\" has no measured Go lowering": 1,
     "result type \"swiftfixture.B3fList\": enum B3fList is indirect, so case node(Swift.Int, swiftfixture.B3fList) is boxed and the value is one refcounted word; the layout is measured but no owning representation is generated for it": 1,
     "result type \"swiftfixture.DestroyTracker\": type \"swiftfixture.DestroyTracker\" has no measured Go lowering": 1,
     "result type \"swiftfixture.SwiftarrayxTracker\": type \"swiftfixture.SwiftarrayxTracker\" has no measured Go lowering": 1,
     "result type \"swiftfixture.T2bxAnyValue\": T2bxAnyValue is an erasing box: a frozen struct whose one stored property is the class reference swiftfixture.T2bxAnyValueStorage, so the value is returned directly in one register at +1 and nothing here runs the release it owes": 2,
     "result type Swift.Set\u003cSwift.Int\u003e is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed": 2,
     "result type [Swift.String : Swift.Int] is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed": 2,
-    "returns Void; there is no result to compare against Swift": 1,
+    "returns Void; there is no result to compare against Swift": 2,
     "static receiver property is unsupported": 9,
     "subscript: subscript of a generic type; the nominal's metadata is a hidden argument that is not supplied": 1,
     "subscript: subscript; its accessors are mangled and called, but no receiver is obtained": 5,
