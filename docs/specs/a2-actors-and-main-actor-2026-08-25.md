@@ -316,8 +316,9 @@ with `grep -n` against this file at commit `ebbe131`.
 
 All **18** numeric citations in the body above were re-derived with `grep -n`
 against `ebbe131`, plus the **2** in the A2 amendment at the end of
-`section5-gate-ledger-2026-08-25.md`. **20 checked, 3 wrong**, all three in
-§7. Finding the cited text nearby is not verification; each was located by
+`section5-gate-ledger-2026-08-25.md`. **20 citation instances checked, 4
+wrong** — 3 distinct citations, one of which (`swiftgen/async.go:296`) appears
+in both documents — leaving **16 correct**. All three distinct errors are in §7. Finding the cited text nearby is not verification; each was located by
 matching the declaration `grep -n` prints.
 
 **Line 190** reads ``…GlobalActorIsolation` (`swiftinterface/swiftinterface.go:3188`)``.
@@ -341,7 +342,7 @@ own frame". The residual isolation refusal in `asyncCommonRefusal` is at
 attribute. The A2 amendment in `section5-gate-ledger-2026-08-25.md` repeats
 `swiftgen/async.go:296` and is superseded the same way.
 
-The other 17 were correct: `a2_actor_darwin_arm64_test.go` :91, :121, :142,
+The other 16 instances were correct: `a2_actor_darwin_arm64_test.go` :91, :121, :142,
 :174; `mainloop_darwin.go` :178, :191, :198, :206;
 `a2_mainactor_darwin_arm64_test.go` :53, :84; `a2_shutdown_darwin_arm64_test.go`
 :27, :58, :89; `internal/fixture/fixture.swift:3539`;
