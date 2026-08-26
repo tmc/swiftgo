@@ -16,19 +16,42 @@ const manifestPath = "testdata/swiftui-census-manifest.json"
 // siblingRepo locates the tmc/swiftui sibling checkout and skips the census
 // tests when the checkout, git, or the frozen commit is unavailable, so the
 // rest of the module still builds and tests elsewhere.
+//
+// The skip is only half of a safe precondition. A release-candidate run needs
+// to assert that the gates it is reading actually executed, so
+// SWIFTUI_ORACLE_REQUIRED=1 turns every skip below into a failure naming what
+// is missing. Without that, setting the variable and reading "ok" from this
+// package certifies neither the census gate nor its mutation teeth. The same
+// variable governs the render-oracle skips in ./swiftui and
+// ./internal/swiftuiprobe; this package reads the same sibling checkout, so it
+// answers to the same demand.
 func siblingRepo(t *testing.T) string {
 	t.Helper()
 	repo, err := SiblingRepo()
 	if err != nil {
-		t.Skipf("sibling repo unavailable: %v", err)
+		skipUnlessRequired(t, "sibling repo unavailable: %v", err)
 	}
 	if _, err := exec.LookPath("git"); err != nil {
-		t.Skipf("git unavailable: %v", err)
+		skipUnlessRequired(t, "git unavailable: %v", err)
 	}
 	if err := VerifyFrozenCommit(repo); err != nil {
-		t.Skipf("frozen commit %s unavailable in %s: %v", FrozenCommit, repo, err)
+		skipUnlessRequired(t, "frozen commit %s unavailable in %s: %v", FrozenCommit, repo, err)
 	}
 	return repo
+}
+
+// skipUnlessRequired skips with reason, or fails with it when the caller set
+// SWIFTUI_ORACLE_REQUIRED=1. It does not return.
+//
+// Every caller is an environment precondition. A census that disagrees with
+// the frozen manifest, or a tree that fails to materialize, is a failure
+// through the normal path and never reaches here.
+func skipUnlessRequired(t *testing.T, format string, args ...any) {
+	t.Helper()
+	if os.Getenv("SWIFTUI_ORACLE_REQUIRED") == "1" {
+		t.Fatalf("SWIFTUI_ORACLE_REQUIRED=1: "+format, args...)
+	}
+	t.Skipf(format, args...)
 }
 
 // frozenTree materializes the frozen commit's tree into a fresh directory.
