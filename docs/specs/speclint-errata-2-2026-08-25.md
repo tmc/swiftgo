@@ -15,7 +15,7 @@ subject IS stale citations (tracked for the next tool change).
 ## Class A/B — generation-file renames (~17 rows): REAL, mechanical
 
 `supported_gen.go` → `supported.gen.go`; `s1_callplans_gen.go` →
-`s1_callplans.gen.go`; `internal/cryptokit/cryptokit.go` → split into
+`s1_callplans.gen.go`; `internal/cryptokit/cryptokit.gen.go` → split into
 `cryptokit.gen.go` (+ gen_test). Every citing spec's claim transfers to
 the renamed file unless line numbers are cited; line-cited rows
 (:14-39, :5-39, :102-116) need re-derivation against the renamed file
@@ -63,13 +63,13 @@ allow-list keyed by this record instead of re-adjudicating.
 The citations below are adjudicated in this record. Full paths as they
 appear in the citing specs:
 
-`swiftui/supported_gen.go:14-39`
-`swiftui/supported_gen.go:5-39`
-`swiftui/supported_gen.go`
-`swiftui/s1_callplans_gen.go`
-`internal/cryptokit/cryptokit.go:102-116`
-`internal/cryptokit/cryptokit.go`
-`internal/cryptokit/cryptokit_verify_test.go`
+`swiftui/supported.gen.go:14-39`
+`swiftui/supported.gen.go:5-39`
+`swiftui/supported.gen.go`
+`swiftui/s1_callplans.gen.go`
+`internal/cryptokit/cryptokit.gen.go:102-116`
+`internal/cryptokit/cryptokit.gen.go`
+`internal/cryptokit/cryptokit.gen_test.go`
 `internal/objcblock/synth_darwin.go`
 `internal/objcblock/helper_darwin.go`
 `internal/nlmaudit/questions/spec-vs-swift.txt`
@@ -86,3 +86,6 @@ appear in the citing specs:
 `swiftcall/swiftcall_unsupported.go:1-12`
 `swiftinterface/header.go:122-180`
 `swiftui/button_darwin_arm64.go:101-208`
+`swiftcall/shape.go:115`
+`swiftui/hstack_darwin_arm64.go:71`
+`swiftui/s4_gate_darwin_arm64_test.go` — path-a S4 gate, expected-pending at errata time
