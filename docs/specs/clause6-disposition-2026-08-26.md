@@ -688,3 +688,91 @@ that is genuinely actionable is the `ambiguous` names with two real candidates, 
 option above.
 
 Stamped `367ac2a`.
+
+---
+
+## Amendment 9 — `ambiguous` dispositioned; two disambiguators measured and declined (appended 2026-08-26, at `0520067`)
+
+With untracked files out of the index, every ambiguous name has exactly **two** real
+candidates:
+
+| name | candidates |
+|---|---|
+| `conformance.json` (25) | `internal/coreaidelegates/`, `internal/cryptokit/` |
+| `swiftgen.json` (20) | `internal/coreaidelegates/`, `internal/cryptokit/` |
+| `shape.go` (8) | `swiftcall/`, `swiftgen/` |
+| `generic.go` (4) | `swiftgen/`, `swiftinterface/` |
+| `generic_test.go` (2) | `swiftinterface/`, `swiftmangle/` |
+
+### The 45 JSON citations mostly refer to neither candidate
+
+A ±8-line context window around each of the 45 was scanned for `cryptokit` / `coreai`:
+**7 decided, 1 names both, 37 name neither.** Opening the 37 explains why:
+
+> `b0-fixture-ledger-2026-08-14.md:24` — `swiftgo ledger write -conformance
+> conformance.json -o swiftgen/testdata/swiftfixture.ledger.json`
+>
+> `b2-aggregate-lowering-2026-08-15.md:87` — "set comparison of the two **generated**
+> `conformance.json` files"
+
+These name a **file the generator produces at runtime** — a command-line argument, an
+ephemeral artifact — not a checked-in file. **Resolving them to
+`internal/cryptokit/conformance.json` would be flatly wrong**, and it would convert an
+honest "ungradeable" into a false "resolved" that nobody ever looks at again.
+
+This is the same finding as amendment 8's, arrived at from the other direction: the class
+is dominated by citations whose referent is not in the repository. There it was external
+files; here it is transient generator output.
+
+**EPHEMERAL** is therefore a disposition in its own right: a citation naming an artifact
+that exists only while a command runs. It is correct as written, unresolvable by
+construction, and must never be resolved.
+
+### Disambiguator 1 — record context: declined at yield 7 of 45
+
+A context-window rule would decide 7. It would also be a **loaded gun pointed at the 37**:
+the obvious next step, once 7 works, is to widen the window or fall back to the record's
+subject, and every widening resolves ephemeral citations to a tracked file. The mechanism's
+yield is small and its failure mode is silent and wrong. **Declined.**
+
+### Disambiguator 2 — cited line number: measured at yield 3 of 62
+
+This one is principled — the citation's own line number is evidence, and it fails safe.
+`swiftcall/shape.go` has 107 lines, so `shape.go:802` cannot be that file:
+
+    DECIDED shape.go:115     -> swiftgen/shape.go
+    DECIDED shape.go:384-397 -> swiftgen/shape.go
+    DECIDED shape.go:802     -> swiftgen/shape.go
+    decidable: 3   still ambiguous: 1   carry no span at all: 58
+
+**58 of 62 carry no line span**, so the method cannot apply to them. A yield of **3** is
+below the yield of **6** already declined in this record for the SDK-root extension, and it
+costs a new code path plus its tests. **Declined, at a lower yield than a prior decline** —
+consistency requires it.
+
+**The condition that reverses both:** if a future change makes records cite these files with
+line spans as a matter of course, the second disambiguator's yield rises and it should be
+revisited. The first should not be revisited at all; its problem is not yield.
+
+### Clause 6, complete accounting
+
+| class | count | disposition |
+|---|---|---|
+| `missing-landed-twin` | **0** | resolver bug fixed; the files were never gone |
+| `missing-file` | 26 | 12 deleted-at-commit · 7 quotation · 2 proposals · 4 never-committed · 1 real defect (fixed) |
+| `line-range` | 17 | 4 distinct: 2 DRIFTED, 2 NEVER-VALID; 13 are the ledger quoting them |
+| `ambiguous` | 62 | ~37 EPHEMERAL · 7 context-decidable · 3 line-decidable · rest genuinely undecidable |
+| `bare-name` | 139 | 63 distinct, **none in the repository** — external minus a directory |
+| `external` | 43 | external by definition |
+
+**287 problems, and no class contains outstanding citation work.** What the number measures
+is the distance between how these records were written — naming SDK stubs, sibling files,
+scratch probes and generator output by bare name — and what a path-resolving linter can
+verify. That distance is real and worth reporting; it is not a backlog, and driving it to
+zero would require either rewriting an append-only corpus or making the instrument guess.
+
+This is an accounting, **not a pass**. Clause 6 asks whether evidence paths are
+*reproducible*. A citation correctly classified EPHEMERAL is still a citation nobody else
+can re-derive, and this record does not claim otherwise.
+
+Stamped `0520067`.
