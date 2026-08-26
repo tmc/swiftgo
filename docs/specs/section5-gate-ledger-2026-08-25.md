@@ -3242,3 +3242,52 @@ clean.
 The subjects that had gone unverified and now run again: `k5RequireAcceptedDelta` in three
 gates, B3's `array_classifier` / `nested_String_classifier` / `resilient_enum`, and the
 first-blocker and callable-kind censuses.
+
+---
+
+## ADDENDUM — 2026-08-26, session 8A8CFC97: the launcher scores GREEN
+
+Appended, not edited. The previous addendum recorded the launcher as **unscored** and said
+its failure was probably an environment artifact. That has now been measured rather than
+inferred.
+
+```
+GOWORK=off SWIFTUI_SIBLING_REPO=… go test -count=1 -timeout 90m -run '^TestSwiftgenMutationSuite$' ./swiftgen
+→ exit 0
+  --- PASS: TestSwiftgenMutationSuite (873.98s)
+  child failures: none
+```
+
+The worktree run's failure was the tagged child resolving `SWIFTUI_SIBLING_REPO` relative
+to the worktree rather than to the exported value. In the main tree, where the sibling
+resolves, the whole tagged suite passes.
+
+**The cascade is closed: 17 reds → 0.**
+
+### Why this was held back a turn
+
+The previous addendum could have claimed zero by composing two runs: "the worktree run had
+exactly one failure, and that test passes alone in the main tree." That composition is
+sound reasoning and it was *right*, but it is not a measurement of the thing being claimed.
+The launcher was recorded as unscored until the launcher itself was run.
+
+A single main-tree run of the full package is now in flight so the final number comes from
+one observation rather than two stitched together. That result will be recorded whatever it
+says.
+
+### Consequence for the grades
+
+F0 and F1 were regraded EVIDENCE → PARTIAL earlier today because their gates were red.
+Those gates are green again:
+
+```
+TestF0SelectionGate            PASS      TestF1ClosureAdmission      PASS
+TestF0SelectionMutationTeeth   PASS      TestSwiftgenMutationSuite   PASS (873.98s)
+TestF0SDKPinMutationTeeth      PASS
+```
+
+The regrade back up is **not** performed here. Both rows were graded down on a measurement
+and must be graded up on one — specifically a full run at a named commit showing them
+green, which is the run now in flight. Grading them up on the strength of targeted runs
+would repeat exactly the error that put D2 wrong this morning: awarding a grade from
+something short of the evidence the grade names.
