@@ -3854,3 +3854,60 @@ files are on this machine, in the SDK the gates already resolve against.
 2052 citations = 1784 resolved + 268 unresolved;  285 problems
 ambiguous 65 · bare-name 132 · external 43 · line-range 17 · missing-file 25 · twin 3
 ```
+
+---
+
+## ADDENDUM — 2026-08-26, session 8A8CFC97: closing state
+
+Appended, not edited. Four of five lanes idle; instruments still working clause 6.
+
+### Tree
+
+```
+go build ./...                      exit 0
+go test ./...                       30 packages ok, 0 FAIL
+commits this session                62
+binary rows across all of them      0
+```
+
+### Clause 6, worked and measured
+
+```
+2056 citations = 1789 resolved + 267 unresolved;  284 problems
+ambiguous 62 · bare-name 134 · external 43 · line-range 17 · missing-file 25 · twin 3
+```
+
+Disambiguation by the citing record's subject landed at `8c58d0a` (build error) and
+`5394213` (its fix). **Yield: four citations.** The class is concentrated —
+`conformance.json` 25 and `swiftgen.json` 19 of 66 — but the concentration does not imply
+tractability: the records still citing them (`b0-fixture-ledger`, `b2-aggregate-lowering`,
+`b3c-array`, `b3e-variadic`) **name no candidate directory at all**. The signal is absent,
+not under-matched. Recorded so the next attempt does not re-derive the same disappointment.
+
+### Two tasks closed on measurement, not on report
+
+- **gateledger coverage** — 34 rows, 23 wired, 12 declining with freshness-stamped reasons,
+  from 7 at the start. The staleness detector fired on this session's own commits and both
+  reasons were re-derived rather than narrowed to silence it.
+- **the adversary sweep** — its D2b finding corrected a grade this ledger had awarded on an
+  unread mechanism; one of its own findings was refuted as a shared-tree transient.
+
+### R1
+
+**3 of 6.** Clauses 2, 4, 5 hold. Clause 1 needs a second arm64 macOS host, clause 3 a
+macOS 27 host carrying CoreAI. **Neither is work.** Clause 6 is the one live software
+clause and is with instruments.
+
+### What this session got wrong, final list
+
+1. A grade awarded on a mechanism never read (`907e67d`).
+2. A package scope reported as a tree — "17 → 0" was `./swiftgen`; the cascade was 21+.
+3. A rule written wrong and then obeyed — `git commit <paths>` recorded as isolation.
+4. A lane disbelieved for work already absorbed into my own commit.
+5. Two measurements of the wrong question — the wrong SDK; a grep matching candidate lists.
+6. A build error committed because I ran the new test and not the package.
+
+Six errors, all recorded here with their corrections. **Four were caught by running
+something rather than reading it; one by an arithmetic residue that would not close; one by
+another lane.** None was caught by re-reading a diff, which is the method that feels most
+like diligence and has produced nothing all day.
