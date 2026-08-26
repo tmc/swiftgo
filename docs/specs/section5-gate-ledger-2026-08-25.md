@@ -621,3 +621,43 @@ there is none. See `docs/specs/f1-closure-admission-2026-08-25.md` section 4
 for the exact remainder.
 
 The tally line above is not recomputed here; it counts the superseded rows.
+---
+
+## Amendment, 2026-08-25 — A2 supersedes line 301
+
+**Line 301** of this file reads `| A2 | NO EVIDENCE | no a2-* record exists |`.
+That is superseded. The record now exists:
+`docs/specs/a2-actors-and-main-actor-2026-08-25.md`, landed as commits
+`bb01bd2` and `c8b38c2` on branch `finish/a2`.
+
+Proposed grade: **PARTIAL**, and the part that is missing is named rather than
+rounded away.
+
+Met, run on DEV and gated in `swiftmainloop` and `swiftgen`:
+
+* an actor-isolated call, through the actor's dispatch thunk with the receiver
+  in x20 — concurrent calls never overlap (32 of them) and a suspending call
+  admits reentry, both with the counter's ability to fire established by
+  running the same body with the isolation removed (31 overlaps of 32);
+* a `@MainActor` call whose body reports, from Swift, that it ran AND resumed
+  on the main thread, driven from a caller pinned to a worker thread;
+* cancellation before enqueue seen through both isolations, on both polarities,
+  and a shutdown that leaves no registry entry, no double completion and no
+  orphan completion;
+* generation of one call isolated to a custom global actor and one isolated to
+  the main actor, each compared against Swift's own awaited answer in six
+  differential rows, with the rows shown to go red under a planted violation;
+* all four teeth the roadmap names, each run rather than argued, each with a
+  control that must pass first.
+
+Not met, and the reason:
+
+* **the SwiftUI pump is not wired to the main queue.** `swiftui`'s `TestMain`
+  runs a Go channel loop on the main thread; that loop does not drain
+  libdispatch's main queue, so it cannot service the main-actor executor.
+  `swiftmainloop` is what does, and nothing joins them. The roadmap row's
+  "integrate main-thread execution with the existing SwiftUI pump" is therefore
+  open. No gate in this slice claims otherwise; see §9 of the A2 record.
+* an actor's INSTANCE method is run but not generated, by named refusal
+  (`swiftgen/async.go:296`). The generated actor-isolated call is isolated by a
+  custom `@globalActor` instead.
