@@ -2856,3 +2856,66 @@ Almost certainly a shared-tree transient: the records lane was mid-edit with bot
 minutes earlier** — one run FAIL, the next PASS on the same target — and caught it only by
 re-running in isolation. Findings must be reproduced in a detached worktree at a named
 commit before they are filed.
+
+---
+
+## ADDENDUM — 2026-08-26, session 8A8CFC97: authoritative red-set measurement
+
+Appended, not edited. Taken in a **detached worktree** at a named commit, not in the
+shared tree — two false readings this session (one mine, one the adversary lane's) came
+from running while another lane held dirty files.
+
+```
+git worktree add --detach <path> 0d4ceda
+GOWORK=off SWIFTUI_SIBLING_REPO=… go test -count=1 -timeout 90m -v ./swiftgen
+
+509 === RUN     12 --- FAIL     0 --- SKIP
+```
+
+Red set:
+
+```
+TestB3FrameworkSoleCounterfactual          TestSwiftgenMutationSuite (1145s, launcher)
+TestF0SelectionGate                        TestReceiverPropertyTypeSoleCounterfactual
+TestF0SelectionMutationTeeth               TestGenerateFixtureRefusals
+TestF0SDKPinMutationTeeth                  TestSwiftUIFirstBlockerCensus
+TestF1ClosureAdmission                     TestTopLevelCallableKindSoleCounterfactual
+TestInitializerCensus
+TestStoredLetDecisionSiteCounterfactual
+```
+
+**11 cascade + 1 launcher.** Both INDEPENDENT reds are closed.
+
+### Trajectory this session
+
+| | |
+|---|---|
+| 17 | measured at session start, `508 RUN` |
+| 16 | `25ea116` — evidence directory into `testdata/`, `TestGeneratedOpenChecks…` green |
+| 13 | `ace8fab` — K5/K6/K7 assert accepted, log refused |
+| 12 | `34860c5` — `internal/cryptokit` regenerated, `TestCommittedOutputIsCurrent` green |
+
+Five cleared. **Four of the five were cleared by deleting an assertion or fixing a
+directory layout — only one required regenerating anything, and that one used a documented
+generator.** No denominator was re-derived by hand, and no `want := got` was performed.
+
+### What remains, and it is one artifact plus one family
+
+- **`swiftgen/testdata/f0/f0-selection.json`** — `:122` = 565 (CryptoKit), `:194` = 432
+  (CoreML). Feeds `TestF0SelectionGate` and both F0 teeth and `TestF1ClosureAdmission`.
+  **Four of the eleven.** Hand-maintained: no `DO NOT EDIT`, no write flag, no generator in
+  the tree.
+- **The `[6151 343 5808]` family** — `B3FrameworkSole`, `InitializerCensus`,
+  `SwiftUIFirstBlocker`, `TopLevelCallable`, `StoredLetDecisionSite`,
+  `ReceiverPropertyTypeSole`. Accepted `343` is stable in every one.
+- `TestGenerateFixtureRefusals` (+1 frozen receiver), and the launcher.
+
+Every remaining red shows the same signature the K gates did: **the meaningful number is
+stable and the incidental denominator moved.** The question to ask of each, before touching
+a number, is whether what moved is what the gate is named for.
+
+### A note on the launcher
+
+`TestSwiftgenMutationSuite` ran 1145s here against 2335s in the previous full run. It
+aggregates the tagged suite, so it will stay red while any child is red and cannot be
+scored independently. It is one row in the count, not one defect.
