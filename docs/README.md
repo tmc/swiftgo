@@ -37,6 +37,25 @@ Most tests are constrained to `darwin && arm64` and resolve against the host
 SDK. A count derived on one host does not reproduce on another with a different
 SDK, even when both report the same OS version.
 
+### `ok` does not mean it ran
+
+Many suites here skip when the host lacks what they call into, and a fully
+skipped package still prints `ok`. Measured on a macOS 26.6.2 host:
+
+```text
+go test -tags ownershipprobe -v ./internal/coreaidelegates/   # 29 run, 5 pass, 24 SKIP
+go test -tags d2b3probe -v ./swiftobjc/                       # 43 run, 30 pass, 0 skip
+```
+
+Both print `ok`. The first one skipped 24 tests because
+`CoreAIDelegates.framework` is absent from this host — it is present on macOS 27
+— so the same command is real coverage on one machine and almost nothing on
+another, with identical output.
+
+Run tagged suites with `-v` and count `--- PASS` against `--- SKIP` before
+concluding anything holds. A green run whose population was zero is the failure
+this project has hit most often.
+
 ## The tools that check this repository's own claims
 
 ```text
