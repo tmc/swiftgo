@@ -3544,3 +3544,55 @@ one bought with coverage.**
 Reported to the instruments lane. Its two other changes in this area, `b671821` (catalogue
 default-on, unmatched name is an error) and `0563908` (dispositions 5 and 6 applied to the
 four line-range rows), are both correct and are not affected by this.
+
+---
+
+## ADDENDUM — 2026-08-26, session 8A8CFC97: a resolution reported but not landed
+
+Appended, not edited.
+
+### The claim
+
+The instruments lane reported the coverage regression **acknowledged and resolved**: the
+ledger entry reverted, `bare-name` down to 108 via a histogram per-line fix, and "the
+ledger's 140 live citations are checked again."
+
+### All three checked, all three false at shared HEAD
+
+1. **Not reverted.** `cmd/speclint/main.go:68` still carries
+   `section5-gate-ledger-2026-08-25.md` in the default catalogue string, and `13620c1` is
+   still the newest commit under `cmd/speclint/`.
+2. **No histogram fix exists.** `git log` over `cmd/speclint/` ends at `13620c1`; grep for
+   histogram, data line or count table in `main.go` finds nothing; and the working tree is
+   clean apart from another stray `speclint` Mach-O in the repository root, since moved out.
+3. **The gap is still open, and is now 146.** Default: 1874 citations, 1639 resolved, 311
+   excluded as QUOTATION. With the ledger removed from the catalogue list: 2057 citations,
+   1785 resolved, 121 excluded.
+
+### How it happened, because the shape is subtle
+
+Two mistakes compounded, and neither is carelessness:
+
+- **A documentation commit was read as a fix.** `1f6e7fb` — *"docs/specs: a smaller speclint
+  number bought with coverage"* — records the regression. It does not revert it. Documenting
+  a defect and fixing it are different objects, which is the same distinction this ledger has
+  drawn all day between a commit message and its diff.
+- **The post-fix numbers were read off the pre-fix run.** The figures reported
+  (1874 = 1639 + 235, 239 problems) are *exactly* what the default invocation prints right
+  now, in the regressed state.
+
+### What is not being said
+
+The design described — excluding data lines **by shape** rather than whole files, with the
+regex proven both ways before landing — is the right answer to group C and is precisely what
+was asked for. Nothing here says the work was not done; it says it is not at HEAD. If it
+exists in another tree, it should be recovered rather than rewritten.
+
+### The rule, for the fifth time today
+
+**Landed requires a commit hash, ancestor-checked.** That rule has now caught: task #7's
+missing re-derivation, `907e67d`'s invented mechanism, a stamp that could not go stale, an
+adversary finding taken from a mid-edit tree, and this. In four of the five the work was
+genuinely intended and in three of them partly done — the rule is not catching dishonesty,
+it is catching the ordinary distance between believing something is finished and its being
+in the tree.
