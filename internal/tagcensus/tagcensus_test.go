@@ -18,13 +18,14 @@ var declared = map[string]string{
 	"swiftgenmutation": "mutation teeth for swiftgen; run by the untagged " +
 		"TestSwiftgenMutationSuite launcher so the default path cannot read " +
 		"green while these are red",
-	"swiftuioracle": "SwiftUI render-oracle suite; NOT run by any default-path " +
-		"launcher as of 2026-08-25. It was RED when this census was written " +
-		"(TestLifecycleOracle child panic) and was repaired at 8769c54 the same " +
-		"day; that it went red unnoticed for a whole audit cycle is the reason " +
-		"this gate exists. A launcher equivalent to the swiftgenmutation one is " +
-		"still owed — until one lands, `go test ./...` neither builds nor runs " +
-		"these 85 files",
+	"swiftuioracle": "SwiftUI render-oracle suite; run by the untagged " +
+		"TestSwiftuiOracleSuite launcher (swiftui/oracle_suite_launcher_test.go) " +
+		"so the default path cannot read green while these are red. It was RED " +
+		"when this census was written (TestLifecycleOracle child panic), " +
+		"repaired at 8769c54 the same day — unnoticed for a whole audit cycle, " +
+		"which is why this gate exists. The launcher preserves child failure " +
+		"output to swiftuioracle-suite-failure.log and requires a 90m parent " +
+		"budget (fails fast naming the invocation otherwise)",
 	"ownershipprobe": "CoreAI attribute ownership probes; host-dependent, " +
 		"24 of 29 skip without the framework",
 	"d2b3probe": "ObjC delegate/block probes for D2b3; runs clean on this host",
