@@ -498,3 +498,39 @@ routing, then:
 Reversal restores the :146 gate's first branch; it does not automatically
 restore the word "full," which would require the enumeration join of section 3
 to exist so that parity can be stated per-row.
+
+---
+
+## 2026-08-25 — G2's join is now MEASURED, and G2 stays PARTIAL
+
+**Applies to:** the `G2 generated library contract` row, re-derived with
+`grep -n "G2 generated library contract"` as **:195** at the time of writing.
+The row's text is **unchanged** by this banner. Full record:
+`docs/specs/g2-join-measured-2026-08-25.md`.
+
+The consolidation gate `TestG2ContractIsConsolidated` mapped each of this row's
+14 requirements to a test and checked only that the test's NAME existed. Its
+author disclosed that the mapping was asserted rather than measured; a later
+review found that the gate's "planted positive 2" never called the checker at
+all, so the gate's PASS rested on two `t.Log` lines.
+
+Both are closed. Each of the 14 requirements now names a MUTATION — 11 joined
+by name to `mutationManifest` (whose entries are pinned to the tagged suite by
+`TestMutationManifestIsTheTaggedSuite`, and whose runners refuse any red that is
+not the named gate), and one carried by an untagged in-package tooth that must
+call the same checker function as its gate. Three tagged mutation cases were
+added to `TestG2mManifestMutationTeeth` for the three requirements that had no
+mutation anywhere in the tree. The planted positive now runs the extracted
+checker `g2Violations` on four planted defects and requires the specific message
+each must yield.
+
+**G2 remains PARTIAL, not PROVED**, and the residue is named:
+
+1. Two mutations are narrower than their requirement's words — the differential
+   span "B1–A2" and two of the three thirds of "missing image/symbol/version".
+   Both are recorded per-entry and printed on every run.
+2. **The join is by record, not by execution.** G1's gate holds its teeth
+   in-process; G2's mutations fork a child `go test` and live behind the
+   `swiftgenmutation` tag, so the untagged gate verifies the join while the
+   measurement happens in the tagged run. G2's join is still weaker than G1's,
+   in exactly this respect.

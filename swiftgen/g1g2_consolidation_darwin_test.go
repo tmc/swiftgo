@@ -3,6 +3,9 @@
 package swiftgen
 
 import (
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -243,31 +246,198 @@ func g1Unclaimed(facts []string, claims map[string]string) []string {
 // G2: the library-contract dimension set
 // ---------------------------------------------------------------------------
 
-// g2Coverage maps each requirement the G2 row enumerates to the test that
-// carries it. The value names a test function or a subtest name that must be
-// present in this package's test sources; TestG2ContractIsConsolidated checks
-// the name actually exists on disk, so an entry cannot be satisfied by a test
-// that was renamed or deleted.
-var g2Coverage = map[string]string{
+// g2Evidence is what a G2 requirement is claimed to be covered BY.
+//
+// The distinction this type exists to make: the previous version of this table
+// mapped a requirement to a test NAME and checked only that the name existed
+// on disk. Existence is not coverage. A test can be present, green, and about
+// something else entirely, and the join would still report the requirement
+// covered. The join was ASSERTED, and its author said so.
+//
+// An entry is now one of three things, and the checker below distinguishes
+// them:
+//
+//   - MUTATION evidence (mutation != ""): the requirement is carried by a
+//     named case of the tagged mutation suite. The case is joined to
+//     mutationManifest by name, and BOTH its recorded test and its recorded
+//     gate must be the ones claimed here. mutationManifest is in turn pinned
+//     to the tagged sources by TestMutationManifestIsTheTaggedSuite, and the
+//     tagged runner (runGateTeeth, TestG2mManifestMutationTeeth's loop,
+//     runTreeMutationTeeth) fails unless the named gate is what went RED. So
+//     the claim "this test tests this property" is discharged by a measurement
+//     someone can re-run, not by a name matching.
+//
+//   - SHARED-CHECKER evidence (shared != ""): the requirement is carried by an
+//     untagged in-package mutation tooth. Naming the tooth alone would be the
+//     same existence claim as before, so the entry also names the checker
+//     FUNCTION, and both the gate's body and the tooth's body must call it.
+//     That is what makes the tooth a measurement OF THIS GATE rather than of
+//     something adjacent.
+//
+//   - EXEMPT (exempt != ""): no mutation is available, and the reason is
+//     written down per-requirement rather than papered over.
+//
+// residue is a per-entry note where the mutation is real but narrower than the
+// requirement's words. It is not a get-out: it is printed by the gate on every
+// run so the gap stays visible.
+type g2Evidence struct {
+	test     string // the Test function on disk that carries the evidence
+	gate     string // what the mutation must turn RED
+	mutation string // tagged-suite case name, joined to mutationManifest
+	shared   string // checker function both gate and tooth must call
+	exempt   string // why no mutation is possible
+	residue  string // where the mutation is narrower than the requirement
+}
+
+// g2Coverage maps each requirement the G2 row enumerates to its evidence.
+var g2Coverage = map[string]g2Evidence{
 	// Deliverable cell: "Emit ..." -- six components.
-	"an explicit library/runtime handle":         "TestG2hHandleMutationTeeth",
-	"typed owned/borrowed wrappers":              "TestG2hHandleMutationTeeth",
-	"explicit close":                             "TestG2hHandleMutationTeeth",
-	"compatibility manifest":                     "TestG2RuntimeCompatibilityGate",
-	"deterministic owned-output manifest":        "TestG2mRepeatedGenerationIsByteIdentical",
-	"generated differentials for B1–A2":          "TestG2hRegenerationIsByteIdentical",
+	"an explicit library/runtime handle": {
+		test: "TestG2hHandleMutationTeeth", gate: "TestCallAfterClose",
+		mutation: "handle generation not checked",
+	},
+	"typed owned/borrowed wrappers": {
+		test: "TestG2hHandleMutationTeeth", gate: "TestCrossHandleValue",
+		mutation: "value handle identity not checked",
+	},
+	"explicit close": {
+		test: "TestG2hHandleMutationTeeth", gate: "TestG2hCloseOrderHandleThenValue",
+		mutation: "class Close refused after its handle closed",
+	},
+	"compatibility manifest": {
+		test: "TestG2RuntimeCompatibilityMutation", gate: "TestG2RuntimeCompatibilityGate",
+		shared: "g2CheckEnforcement",
+	},
+	"deterministic owned-output manifest": {
+		test: "TestG2mManifestMutationTeeth", gate: "TestG2mRepeatedGenerationIsByteIdentical",
+		mutation: "the manifest records the directory's previous contents",
+	},
+	"generated differentials for B1–A2": {
+		test: "TestDifferentialCatchesAWrongBinding", gate: "runMutationTeeth",
+		mutation: "inverted Bool result",
+		residue: "the mutation proves the generated differential HAS teeth (a wrong " +
+			"binding is caught); it does not prove the differential spans every slice " +
+			"from B1 to A2. The span is carried by the per-slice mutation families in " +
+			"mutationManifest, which this entry does not enumerate.",
+	},
 
 	// Gate cell -- four properties.
-	"Import has no side effects":                      "init-time image loading restored",
-	"missing image/symbol/version returns an error":   "TestGeneratedOpenChecksTheHostBeforeLoading",
-	"two handles do not share symbols or values":      "handle state shared between opens",
-	"regeneration removes only owned stale files":     "TestG2mStaleOwnedRemovedUnownedKept",
+	"Import has no side effects": {
+		test: "TestG2hHandleMutationTeeth", gate: "TestImportOpensNothing",
+		mutation: "init-time image loading restored",
+	},
+	"missing image/symbol/version returns an error": {
+		test: "TestG2VersionMutationTeeth", gate: "TestGeneratedOpenChecksTheHostBeforeLoading",
+		mutation: "the generated Open checks the host after it has loaded the image",
+		residue: "only the VERSION third of this clause is mutated. The missing-image and " +
+			"missing-symbol thirds are refusals of dlopen/dlsym in swiftcall, and the " +
+			"generated Open merely relays them; no mutation of generated output " +
+			"distinguishes relaying an error from producing one.",
+	},
+	"two handles do not share symbols or values": {
+		test: "TestG2hHandleMutationTeeth", gate: "TestHandlesAreIndependent",
+		mutation: "handle state shared between opens",
+	},
+	"regeneration removes only owned stale files": {
+		test: "TestG2mManifestMutationTeeth", gate: "TestG2mStaleOwnedRemovedUnownedKept",
+		mutation: "regeneration sweeps the output directory instead of reading ownership",
+	},
 
 	// Tooth cell -- four negative gates.
-	"Restore init-time loading":            "init-time image loading restored",
-	"resolve a symbol globally":            "TestG2SymbolScopeMutationTeeth",
-	"use a value after handle close":       "class Close refused after its handle closed",
-	"seed owned/unowned stale files":       "TestG2mStaleOwnedRemovedUnownedKept",
+	"Restore init-time loading": {
+		test: "TestG2hHandleMutationTeeth", gate: "TestImportOpensNothing",
+		mutation: "init-time image loading restored",
+	},
+	"resolve a symbol globally": {
+		test: "TestG2SymbolScopeMutationTeeth", gate: "TestG2TwoImagesResolveIndependently",
+		mutation: "a handle's symbol resolved through the global namespace",
+	},
+	"use a value after handle close": {
+		test: "TestG2hHandleMutationTeeth", gate: "TestValueOutlivesItsHandle",
+		mutation: "value generation not checked",
+	},
+	"seed owned/unowned stale files": {
+		test: "TestG2mManifestMutationTeeth", gate: "TestG2mStaleOwnedRemovedUnownedKept",
+		mutation: "stale owned files are never removed",
+	},
+}
+
+// g2ManifestByName indexes the recorded mutation suite by case name.
+func g2ManifestByName() map[string]manifestEntry {
+	out := make(map[string]manifestEntry, len(mutationManifest))
+	for _, e := range mutationManifest {
+		out[e.name] = e
+	}
+	return out
+}
+
+// g2Violations is G2's CHECKER, extracted from the test body so that the
+// planted violation below can be fed to the same code that grades the real
+// run. While it was inline, the planted positive could only inspect the
+// coverage table -- which is why the previous "planted positive 2" never
+// exercised the checker at all.
+//
+// It returns one message per violation, in a stable order.
+func g2Violations(reqs []string, coverage map[string]g2Evidence, names map[string]bool, bodies map[string]string, manifest map[string]manifestEntry) []string {
+	var out []string
+	for _, r := range reqs {
+		e, ok := coverage[r]
+		if !ok {
+			out = append(out, "unclaimed requirement: "+r)
+			continue
+		}
+		if !names[e.test] {
+			out = append(out, "dangling claim: requirement "+r+" names test "+e.test+", absent from this package's sources")
+			continue
+		}
+		switch {
+		case e.exempt != "":
+			if e.mutation != "" || e.shared != "" {
+				out = append(out, "malformed evidence: requirement "+r+" is both exempt and measured")
+			}
+		case e.mutation != "":
+			m, ok := manifest[e.mutation]
+			if !ok {
+				out = append(out, "unmeasured claim: requirement "+r+" names mutation "+e.mutation+", which is not in mutationManifest")
+				continue
+			}
+			if m.test != e.test {
+				out = append(out, "mismatched claim: mutation "+e.mutation+" lives in "+m.test+", requirement "+r+" claims "+e.test)
+			}
+			if m.gate != e.gate {
+				out = append(out, "mismatched gate: mutation "+e.mutation+" reddens "+m.gate+", requirement "+r+" claims "+e.gate)
+			}
+		case e.shared != "":
+			if !names[e.gate] {
+				out = append(out, "dangling gate: requirement "+r+" names gate "+e.gate+", absent from this package's sources")
+				continue
+			}
+			for _, fn := range []string{e.test, e.gate} {
+				body, ok := bodies[fn]
+				if !ok {
+					out = append(out, "unreadable body: "+fn+" (requirement "+r+")")
+					continue
+				}
+				if !strings.Contains(body, e.shared+"(") {
+					out = append(out, "unjoined claim: "+fn+" does not call "+e.shared+", so the tooth and the gate for requirement "+r+" are not measuring the same checker")
+				}
+			}
+		default:
+			out = append(out, "unmeasured claim: requirement "+r+" names no mutation, no shared checker and no exemption")
+		}
+	}
+
+	// The other rot direction: a claim for a requirement the row dropped.
+	enumerated := map[string]bool{}
+	for _, r := range reqs {
+		enumerated[r] = true
+	}
+	for _, k := range sortedKeys(coverage) {
+		if !enumerated[k] {
+			out = append(out, "drifted claim: "+k+" is claimed here but the G2 row no longer states it")
+		}
+	}
+	return out
 }
 
 // g2Requirements enumerates every requirement the G2 row states, across all
@@ -300,8 +470,14 @@ func g2Requirements(t *testing.T, deliverable, gate, tooth string) []string {
 }
 
 // TestG2ContractIsConsolidated gates the WHOLE G2 contract: every requirement
-// the roadmap row states, in any of its three cells, must be claimed by a named
-// test that exists in this package's sources.
+// the roadmap row states, in any of its three cells, must be MEASURED -- a
+// named mutation that a named test applies and a named gate goes red for.
+//
+// The version this replaced required only that the claimed test's NAME be
+// present in this package's sources. That is an existence claim, not coverage:
+// a test can be present, green, and about something else, and the join would
+// still report the requirement covered. See g2Evidence for what an entry has
+// to be now, and g2Violations for the checker.
 func TestG2ContractIsConsolidated(t *testing.T) {
 	text := readRoadmap(t)
 	deliverable, gate, tooth := roadmapRow(t, text, "G2 generated library contract")
@@ -315,34 +491,45 @@ func TestG2ContractIsConsolidated(t *testing.T) {
 	t.Logf("G2 enumerated %d requirements: %v", len(reqs), reqs)
 
 	names := testNamesOnDisk(t)
-	for _, r := range reqs {
-		claim, ok := g2Coverage[r]
-		if !ok {
-			t.Errorf("the G2 requirement %q is stated by the roadmap row and claimed by no test "+
-				"in this package. Add the gate, or say in the row why it is out of scope.", r)
-			continue
-		}
-		if !names[claim] {
-			t.Errorf("the G2 requirement %q is claimed by %q, which is not present in this "+
-				"package's test sources; the claim is a dangling name", r, claim)
-		}
+	bodies := testBodiesOnDisk(t)
+	manifest := g2ManifestByName()
+	if len(manifest) < 50 {
+		t.Fatalf("the recorded mutation suite has %d cases; an index this small would make every "+
+			"mutation join pass or fail for the wrong reason", len(manifest))
 	}
 
-	enumerated := map[string]bool{}
-	for _, r := range reqs {
-		enumerated[r] = true
+	for _, v := range g2Violations(reqs, g2Coverage, names, bodies, manifest) {
+		t.Errorf("G2 coverage: %s", v)
 	}
-	for _, k := range sortedKeys(g2Coverage) {
-		if !enumerated[k] {
-			t.Errorf("%q is claimed here but the G2 row no longer states it; the row and this "+
-				"package's coverage table have drifted apart", k)
+
+	// Non-emptiness of the MEASURED population. A table that quietly turned
+	// itself into exemptions would otherwise be green.
+	measured, exempt := 0, 0
+	for _, r := range reqs {
+		e, ok := g2Coverage[r]
+		if !ok {
+			continue
 		}
+		switch {
+		case e.exempt != "":
+			exempt++
+			t.Logf("G2 requirement %q is EXEMPT: %s", r, e.exempt)
+		case e.mutation != "" || e.shared != "":
+			measured++
+		}
+		if e.residue != "" {
+			t.Logf("G2 requirement %q is measured with RESIDUE: %s", r, e.residue)
+		}
+	}
+	t.Logf("G2: %d of %d requirements carry a mutation claim, %d exempt", measured, len(reqs), exempt)
+	if measured < len(reqs) {
+		t.Errorf("only %d of %d G2 requirements carry a measured claim; G2 is not PROVED while any "+
+			"requirement's coverage is asserted rather than measured", measured, len(reqs))
 	}
 
 	// PLANTED POSITIVE 1 -- decoy found by the enumerator, planted in the
 	// gate cell so the ';'-split path is the one exercised.
-	decoyGate := gate + " planted-decoy-requirement;"
-	decoyGate = strings.Replace(gate, "Import has no side effects; ",
+	decoyGate := strings.Replace(gate, "Import has no side effects; ",
 		"Import has no side effects; planted-decoy-requirement; ", 1)
 	if decoyGate == gate {
 		t.Fatal("could not plant the decoy: the G2 gate cell no longer starts " +
@@ -355,18 +542,64 @@ func TestG2ContractIsConsolidated(t *testing.T) {
 	}
 	t.Log("planted positive 1: enumerator found planted-decoy-requirement")
 
-	// PLANTED POSITIVE 2 -- checker fires RED. Two distinct violations: an
-	// enumerated requirement claimed by nothing, and a claim naming a test
-	// that does not exist.
-	if _, claimed := g2Coverage["planted-decoy-requirement"]; claimed {
-		t.Fatal("the decoy requirement is in the coverage table; the plant is not a violation")
+	// PLANTED POSITIVE 2 -- the CHECKER is run on planted violations.
+	//
+	// The version of this gate that shipped with the consolidation did not
+	// do this. It asserted that the decoy was absent from the coverage map
+	// and that a made-up test name was absent from the on-disk index --
+	// two facts about the INPUTS. Neither statement ran g2Violations, so
+	// nothing established that the checker can produce a violation at all.
+	// Here the checker is called, four ways, and each call must yield the
+	// specific message the corresponding real defect would yield.
+	plantedCoverage := map[string]g2Evidence{}
+	for k, v := range g2Coverage {
+		plantedCoverage[k] = v
 	}
-	t.Log("planted positive 2a: checker fired RED on the unclaimed planted-decoy-requirement")
-	if names["TestPlantedDecoyThatDoesNotExist"] {
-		t.Fatal("PLANTED-POSITIVE FAILURE: the on-disk test-name index reports a test that was " +
-			"never written, so it cannot distinguish a live claim from a dangling one")
+	plantedCoverage["planted-dangling-test"] = g2Evidence{
+		test: "TestPlantedDecoyThatDoesNotExist", gate: "TestImportOpensNothing",
+		mutation: "init-time image loading restored",
 	}
-	t.Log("planted positive 2b: dangling-claim check rejects a name absent from the sources")
+	plantedCoverage["planted-absent-mutation"] = g2Evidence{
+		test: "TestG2hHandleMutationTeeth", gate: "TestImportOpensNothing",
+		mutation: "a mutation case nobody ever wrote",
+	}
+	plantedCoverage["planted-wrong-gate"] = g2Evidence{
+		test: "TestG2hHandleMutationTeeth", gate: "TestSomeOtherGateEntirely",
+		mutation: "init-time image loading restored",
+	}
+	plantedReqs := append(append([]string{}, decoyReqs...),
+		"planted-dangling-test", "planted-absent-mutation", "planted-wrong-gate")
+
+	got := g2Violations(plantedReqs, plantedCoverage, names, bodies, manifest)
+	for _, want := range []string{
+		"unclaimed requirement: planted-decoy-requirement",
+		"dangling claim: requirement planted-dangling-test names test TestPlantedDecoyThatDoesNotExist",
+		"unmeasured claim: requirement planted-absent-mutation names mutation a mutation case nobody ever wrote",
+		"mismatched gate: mutation init-time image loading restored reddens TestImportOpensNothing, requirement planted-wrong-gate claims TestSomeOtherGateEntirely",
+	} {
+		if !containsSubstring(got, want) {
+			t.Fatalf("PLANTED-POSITIVE FAILURE: the checker did not fire on a planted violation.\n"+
+				"want a violation containing %q\ngot %d violations: %v\n"+
+				"A checker that cannot go RED on a violation makes every green it reports meaningless.",
+				want, len(got), got)
+		}
+	}
+	t.Logf("planted positive 2: checker fired RED on 4 planted violations (%d messages)", len(got))
+
+	// And the same checker must report NOTHING for the unplanted input, or
+	// the four hits above would be a checker that fires on everything.
+	if clean := g2Violations(reqs, g2Coverage, names, bodies, manifest); len(clean) != 0 {
+		t.Errorf("the checker reports violations on the real table: %v", clean)
+	}
+}
+
+func containsSubstring(list []string, want string) bool {
+	for _, s := range list {
+		if strings.Contains(s, want) {
+			return true
+		}
+	}
+	return false
 }
 
 // TestG2RuntimeCompatExemptionSurvivesConsolidation pins the one live
@@ -435,6 +668,46 @@ func testNamesOnDisk(t *testing.T) map[string]bool {
 	}
 	if len(out) < 50 {
 		t.Fatalf("indexed only %d test names from %d files; too few to be a real index", len(out), len(files))
+	}
+	return out
+}
+
+// testBodiesOnDisk returns the source text of every function declared in this
+// package's test sources, keyed by name. It is what lets a shared-checker
+// claim be checked: naming a tooth proves the tooth exists, but requiring the
+// tooth and the gate to call the SAME checker function is what makes the tooth
+// a measurement of that gate.
+//
+// Parsing ignores build tags, so a tagged file's functions are indexed whether
+// or not this run builds them.
+func testBodiesOnDisk(t *testing.T) map[string]string {
+	t.Helper()
+	files, err := filepath.Glob("*_test.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := map[string]string{}
+	for _, path := range files {
+		src, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		fset := token.NewFileSet()
+		f, err := parser.ParseFile(fset, path, src, 0)
+		if err != nil {
+			t.Fatalf("%s: %v", path, err)
+		}
+		for _, decl := range f.Decls {
+			fn, ok := decl.(*ast.FuncDecl)
+			if !ok || fn.Body == nil {
+				continue
+			}
+			out[fn.Name.Name] = string(src[fset.Position(fn.Pos()).Offset:fset.Position(fn.End()).Offset])
+		}
+	}
+	if len(out) < 50 {
+		t.Fatalf("indexed only %d function bodies from %d test files; too few to be a real index, "+
+			"and every shared-checker join would pass or fail by finding nothing", len(out), len(files))
 	}
 	return out
 }

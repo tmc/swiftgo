@@ -87,6 +87,50 @@ func TestG2mManifestMutationTeeth(t *testing.T) {
 				new: "\t\treturn fmt.Errorf(\"read previous %s: %w\", ManifestName, err)\n",
 			}},
 		},
+		{
+			// G2's row states "regeneration removes only owned
+			// stale files". The removal half: a generation that
+			// never removes what the previous manifest owned and
+			// this one does not emit leaves the stale file behind.
+			name: "stale owned files are never removed",
+			gate: "TestG2mStaleOwnedRemovedUnownedKept",
+			steps: []step{{
+				old: "\t\tif err := os.Remove(path); err != nil && !os.IsNotExist(err) {\n" +
+					"\t\t\treturn fmt.Errorf(\"remove stale %s: %w\", name, err)\n\t\t}\n",
+				new: "\t\t_ = path\n",
+			}},
+		},
+		{
+			// The other half of the same clause, and the half the
+			// word "only" carries: removal driven by what is in
+			// the directory rather than by what a manifest owns.
+			// The gate's unowned file is swept with the owned one.
+			name: "regeneration sweeps the output directory instead of reading ownership",
+			gate: "TestG2mStaleOwnedRemovedUnownedKept",
+			steps: []step{{
+				old: "\tstale := staleOwned(previous, man)\n",
+				new: "\tstale := append([]string(nil), staleOwned(previous, man)...)\n" +
+					"\tif ents, err := os.ReadDir(dir); err == nil {\n" +
+					"\t\tkeep := map[string]bool{ManifestName: true, journalName: true, stagingDir: true}\n" +
+					"\t\tfor _, f := range man.Files {\n\t\t\tkeep[f.Name] = true\n\t\t}\n" +
+					"\t\tfor _, e := range ents {\n\t\t\tif !e.IsDir() && !keep[e.Name()] {\n" +
+					"\t\t\t\tstale = append(stale, e.Name())\n\t\t\t}\n\t\t}\n\t}\n",
+			}},
+		},
+		{
+			// G2's row states a "deterministic owned-output
+			// manifest". Here the document records something about
+			// the directory it is being written into rather than
+			// only about the inputs, so the second generation from
+			// the same inputs is not the first.
+			name: "the manifest records the directory's previous contents",
+			gate: "TestG2mRepeatedGenerationIsByteIdentical",
+			steps: []step{{
+				old: "\tdocument, err := marshalManifest(man)\n",
+				new: "\tif len(previous.Files) > 0 {\n\t\tman.Files = append(man.Files, previous.Files[0])\n\t}\n" +
+					"\tdocument, err := marshalManifest(Manifest(man))\n",
+			}},
+		},
 	}
 
 	// Null control. A mutation below is read as evidence only if the same
@@ -143,6 +187,10 @@ func TestG2mManifestMutationTeeth(t *testing.T) {
 			if !strings.Contains(out, "--- FAIL: "+c.gate) {
 				t.Fatalf("%s passed under this mutation; something else failed instead:\n%s", c.gate, out)
 			}
+			// The observed RED, quoted. A tooth that only reports
+			// PASS makes a reader take the runner's word for what
+			// it saw; this puts the line itself in the log.
+			t.Logf("observed RED: %s", firstLineWithPrefix(out, "--- FAIL: "+c.gate))
 		})
 	}
 }

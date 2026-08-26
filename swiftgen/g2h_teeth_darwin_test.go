@@ -214,8 +214,23 @@ func runGateTeeth(t *testing.T, mutations []gateMutation) {
 				t.Fatalf("%s passed under this mutation; something else failed "+
 					"instead:\n%s", m.gate, out)
 			}
+			// The observed RED, quoted, so a reader does not have
+			// to take the runner's word for what it saw.
+			t.Logf("observed RED: %s", firstLineWithPrefix(out, "--- FAIL: "+m.gate))
 		})
 	}
+}
+
+// firstLineWithPrefix returns the first line of out beginning with prefix, or
+// a marker naming what was looked for. It is only called after the caller has
+// already established the line is there.
+func firstLineWithPrefix(out, prefix string) string {
+	for _, line := range strings.Split(out, "\n") {
+		if strings.HasPrefix(line, prefix) {
+			return strings.TrimRight(line, "\r")
+		}
+	}
+	return "(no line beginning " + prefix + ")"
 }
 
 // faulted reports whether the run died rather than returning: a fault in

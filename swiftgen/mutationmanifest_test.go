@@ -174,6 +174,16 @@ var mutationManifest = []manifestEntry{
 		anchor: "refusing to write a %s that cannot be read back: %w"},
 	{name: "an unreadable previous manifest is fatal", test: "TestG2mManifestMutationTeeth", gate: "TestG2mWriteNeverEmitsADocumentItsReaderRefuses", nullControl: "TestG2mManifestMutationTeeth",
 		anchor: "fmt.Fprintf(warn, \"swiftgen: ignoring unreadable %s: %v"},
+	// The three cases below were added by the G2-join slice, which found
+	// that G2's consolidation gate claimed these three requirements were
+	// covered by tests it only checked the EXISTENCE of. Each requirement
+	// now names a mutation, and each mutation names the gate it reddens.
+	{name: "stale owned files are never removed", test: "TestG2mManifestMutationTeeth", gate: "TestG2mStaleOwnedRemovedUnownedKept", nullControl: "TestG2mManifestMutationTeeth",
+		anchor: "\t\t_ = path\n"},
+	{name: "regeneration sweeps the output directory instead of reading ownership", test: "TestG2mManifestMutationTeeth", gate: "TestG2mStaleOwnedRemovedUnownedKept", nullControl: "TestG2mManifestMutationTeeth",
+		anchor: "if ents, err := os.ReadDir(dir); err == nil {"},
+	{name: "the manifest records the directory's previous contents", test: "TestG2mManifestMutationTeeth", gate: "TestG2mRepeatedGenerationIsByteIdentical", nullControl: "TestG2mManifestMutationTeeth",
+		anchor: "man.Files = append(man.Files, previous.Files[0])"},
 
 	// TestC2cCallbackMutationTeeth (c2c_teeth_darwin_test.go)
 	{name: "escaping callback revoked when the installing call returns", test: "TestC2cCallbackMutationTeeth", gate: "TestC2cCallbackSurvivesTheInstallingCall", nullControl: "runGateTeeth",
