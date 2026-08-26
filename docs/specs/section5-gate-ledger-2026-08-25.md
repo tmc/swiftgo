@@ -2023,3 +2023,78 @@ remainder.
 
 Naming the 3 UNEVIDENCED rows and downgrading the claims that cite them is likewise right:
 an unrecoverable input is an acceptable disposition only when it is load-bearing in public.
+
+---
+
+## ADDENDUM — 2026-08-26, session 8A8CFC97: stale citations in an append-only corpus
+
+Appended, not edited. Resolves the four surviving `line-range` problems, and adds the
+disposition clause 6 was missing for them.
+
+### The structural problem nobody had named
+
+`docs/specs` is **append-only by standing constraint**. A stale citation inside an old
+record therefore **cannot be fixed by editing it**. The code drifted underneath a
+document that was frozen. Under the four dispositions set earlier, such a citation can
+never reach RESOLVED, so clause 6 would carry it forever.
+
+My hypothesis was that all four are HISTORICALLY-ACCURATE — correct when written,
+verifiable against the commit the document was authored at.
+
+**Half right, and the wrong half matters more.**
+
+### Measurement, over the full history of each file
+
+Not against a proxy commit — the doc-commit proxy is weak here (three of the four
+arrived in one bulk import, `6c9fc87`, a day after their dated authorship). Instead,
+every commit touching each file was walked and the maximum line count taken. A citation
+to line N is *ever-valid* only if the file ever had at least N lines.
+
+| citation | needs | max ever | ever valid |
+|---|---|---|---|
+| `swiftcall/swiftcall_unsupported.go:1-12` | 12 | **11** | **NO** |
+| `swiftinterface/header.go:122-180` | 180 | **174** | **NO** |
+| `swiftui/button_darwin_arm64.go:101-208` | 208 | 221 | YES |
+| `swiftui/hstack_darwin_arm64.go:71` | 71 | 97 | YES |
+
+### Two classes, not one
+
+**DRIFTED (2).** `button_darwin_arm64.go:101-208` and `hstack_darwin_arm64.go:71` were
+accurate when written and the file shrank afterwards (221→197, 97→68). The document was
+right; the world moved. These are honestly resolvable — against the commit, not HEAD.
+
+**NEVER-VALID (2).** `swiftcall_unsupported.go:1-12` and `header.go:122-180` cite past
+the end of a file that **has never in its entire history been that long**. These were
+wrong on the day they were written, and nobody noticed for twelve days — because
+`cmd/speclint` did not exist yet. They are authoring errors, not drift.
+
+That distinction is invisible to a checker comparing against HEAD: both classes look
+identical there, which is exactly why "line-range now ZERO" would have buried them.
+
+### The fifth and sixth dispositions
+
+Clause 6's scheme is extended for immutable records:
+
+**5. RESOLVED-AT-COMMIT** — the cited offsets do not re-derive at HEAD but **do**
+re-derive at a recorded commit, and that commit is named in the record or in an appended
+erratum. This is a full resolution: an append-only document cannot be expected to track a
+moving file, and pinning the commit makes it reproducible by anyone. It is NOT a licence
+to skip verification — the offsets must actually be re-derived at that commit, not
+assumed.
+
+**6. MIS-CITED** — the offsets re-derive at **no** commit in the file's history. This is
+an authoring error and must never be graded as drift. Note carefully: a mis-citation does
+not by itself refute the *claim* — the cited content may exist at a different offset, or
+in a different file. The correct handling is an appended erratum giving the corrected
+citation where it can be found, and downgrading the claim only if it cannot.
+
+**Neither disposition may be assigned by inspection of HEAD alone.** Separating them
+requires walking the file's history, as above. A checker that cannot do that must report
+the citation as ungraded rather than guessing, on the same principle that stopped
+bare-name and ambiguous being extrapolated into a grade.
+
+### Consequence
+
+`line-range` is 4, not 0. Two are RESOLVED-AT-COMMIT once the commits are recorded; two
+are MIS-CITED and need errata plus a decision on their citing claims. None of the four is
+fixable by editing, and none should have been reported as gone.
