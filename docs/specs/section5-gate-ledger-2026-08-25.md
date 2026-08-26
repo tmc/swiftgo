@@ -1554,3 +1554,97 @@ to hand-compute the number.
 
 Dispatched to path-b (`1F1E9BDF`) with the full measurement at
 `~/tmp/agent-collab/swiftgo/20260826-7e5478de-stale-pins.md`.
+
+---
+
+## ADDENDUM — 2026-08-26, session 8A8CFC97: the full red set is 17, not 4
+
+Appended, not edited. Supersedes the count in the addendum above, which was taken
+from a targeted `-run` regex and was therefore a floor, not a total.
+
+### Measurement
+
+Full untagged run at HEAD:
+
+```
+GOWORK=off go test -count=1 -timeout 90m -v ./swiftgen
+→ 508 === RUN, 17 --- FAIL, 0 --- SKIP
+```
+
+Red set:
+
+```
+TestB3FrameworkSoleCounterfactual          TestK5InsecureValueChainsMoveExactlyTwelve...
+TestCommittedOutputIsCurrent               TestK6HPKECiphersuiteMovesExactlyFive...
+TestF0SelectionGate                        TestK7NestedValueChainCandidatesMoveExactlyTwelve...
+TestF0SelectionMutationTeeth               TestStoredLetDecisionSiteCounterfactual
+TestF0SDKPinMutationTeeth                  TestSwiftgenMutationSuite (2656s)
+TestF1ClosureAdmission                     TestReceiverPropertyTypeSoleCounterfactual
+TestGeneratedOpenChecksTheHostBeforeLoading TestGenerateFixtureRefusals
+TestInitializerCensus                      TestSwiftUIFirstBlockerCensus
+                                           TestTopLevelCallableKindSoleCounterfactual
+```
+
+### Cross-lane interference was suspected and RULED OUT
+
+The first full run was taken in the shared tree while two lanes held uncommitted
+edits and one was mid-regeneration — and `TestCommittedOutputIsCurrent` failing is
+the classic signature of exactly that. This ledger has previously mistaken
+interference for a result, so the run was repeated in a **detached worktree at
+`c227ca4`** with `GOWORK=off` and `SWIFTUI_SIBLING_REPO` set.
+
+The isolated run reproduced **the identical 12 failures at the identical 268 RUN**
+at the same point in the suite. Interference is not the explanation. The 17 are real.
+
+### `F1ClosureAdmission` is red, so F1 regrades too
+
+F1 was graded EVIDENCE on `TestF1ClosureAdmission` + its planted positives. That
+test is now red at HEAD. **F1 regrades EVIDENCE → PARTIAL.** With F0, the tally is
+**14 EVIDENCE · 10 PARTIAL · 3 not-done** — back to where the `ebbe131` audit stood,
+and for a reason that audit could not have seen.
+
+### Question resolved: the new refusal reason is legitimate, not mis-classification
+
+The prior addendum flagged `"extension target is generic"` appearing in
+Foundation's got-map with no counterpart in the want-map, and asked whether that was
+a category invented by the restore. It is not.
+
+The reason is assigned at `swiftinterface/swiftinterface.go:1565,1578,1704,1718`, by
+commits `5c96e58`, `27836c4` and `f10a2a7` — **all three ancestor-verified to predate
+`3e7bd55`**. It is a long-standing category that `initDeclAt` newly *populates*:
+`init<F>(…)` forms that were previously consumed as attribute-run text now reach the
+kind scan, and a generic initializer on a generic-target extension classifies there
+correctly.
+
+So there is no parser bug to chase here, and **the cascade is real**. Re-derivation
+cannot be avoided by fixing a misclassification, because there is no misclassification.
+
+### A proposed sequencing was measured and refuted
+
+path-b proposed landing `e117754` ("fragments-not-scopes") as the primary mechanism
+so that downstream pins would stay stable, with `initDeclAt` re-applied afterward.
+Measured rather than debated:
+
+- `3e7bd55` (initDeclAt) is **already an ancestor** of the mainline; `e117754` is not.
+  The sequencing is backwards with respect to the tree that exists.
+- `finish/path-b`'s `swiftinterface.go` contains **zero** occurrences of `initDeclAt`;
+  HEAD's contains four. It is an older parallel line, not a layer to stack.
+- Merging `finish/path-b` onto HEAD in a throwaway worktree produced a **single
+  comment-only conflict** at `:920-930`, built clean, and yielded pin numbers
+  **byte-identical** to HEAD alone.
+
+**`e117754` is a no-op on these counts at HEAD.** The two commits are two fixes for
+one phantom-member defect, from opposite ends — which is why they collide, and why
+the landed one already subsumes the other. Not claimed to be redundant everywhere;
+only that it does not do the job proposed for it.
+
+### Standing instruction to the lane, recorded so it is not quietly dropped
+
+path-b declined to hand-copy 46 shifted first-blocker counts into a test file and
+called it a stop. **That refusal is upheld.** `want := got` destroys the assertion.
+
+The remaining question is whether a **documented generator** exists for these
+families, as `plans/013-lwcr-property-plumbing.md:218` documents one for the ledger.
+If it does not, that absence is itself the deliverable: fourteen gates whose expected
+values can only be maintained by hand is a structural defect worth more than any
+individual re-derivation, and it will be graded as one.
