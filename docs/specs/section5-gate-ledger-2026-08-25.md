@@ -4135,3 +4135,101 @@ were quick, conclude the refusal had been dropped.
 release. **No release is recorded anywhere in `docs/specs`.** The task is correctly pending,
 not stalled, and it is the one open task in this session's list that is waiting on a
 condition rather than on work.
+
+---
+
+## Addendum — a second arm64 host arrived; CoreAI measured for the first time (appended 2026-08-26, at `040b6b7`)
+
+`mac2` became reachable over ssh. It is arm64 (`Mac16,8`), **macOS 27.0** (`26A5416b`),
+Swift 6.4, and carries `CoreAI.framework` in its SDK. It is simultaneously the machine
+clause 1 named and the machine clause 3 named.
+
+### Clause 3 — the CoreAI arm has results in both directions, at last
+
+The F0/F1 teeth ship a locally cross-compiled test binary over ssh (`CGO_ENABLED=0
+GOOS=darwin GOARCH=arm64`), so the host needs no Go. With `SWIFTGO_COREAI_HOST=mac2`:
+
+| gate | null control | teeth | measurements | wall |
+|---|---|---|---|---|
+| `TestF0CoreAIMutationTeeth` | **GREEN on mac2** | **4 / 4 caught** | 3 passed as predicted | 39.17s |
+| `TestF1CoreAIMutationTeeth` | **GREEN on mac2** | **6 / 6 caught** | 2 passed as predicted | 47.36s |
+| `TestF1CoreAIOwnershipMutationTeeth` | **GREEN on mac2** | **3 / 3 caught** | — | 24.66s |
+
+Thirteen teeth, every one reddening its gate against a planted violation, with a green
+null control in the same run and `=== RUN` present throughout. This is the full
+planted-positive discipline satisfied on the hardware the claims are about.
+
+The five measurements matter as much as the teeth. Each asserts that a mutated word is
+**not read** on the call — a zero metatype in the self register, another type's metatype,
+a dropped String release. Those were the slice's load-bearing claims and they had only ever
+been argued from a host with no CoreAI. They are now measured where CoreAI exists.
+
+### The package, on the two hosts
+
+`internal/coreaidelegates`, same commit, same command:
+
+| | this host | mac2 |
+|---|---|---|
+| RUN | 16 | 16 |
+| PASS | 5 | **15** |
+| SKIP | **11** | **1** |
+| FAIL | 0 | 0 |
+
+The "11 skips across three packages" this ledger has carried are ten real passes on a host
+that has the framework. `ok` was printed by both runs and is worthless here: only the
+verbose skip count tells them apart.
+
+### The one that remains is not a host problem
+
+`TestF1ModelChainReachability` still SKIPs on mac2 — but it skips after **4.92s**, against
+0.00s here, because it did the work:
+
+> `UNRESOLVED, which is not a pass: 300 candidate model directories were driven through
+> AIModelCache.default.model(for:options:) in Swift on this host and none loaded, so
+> loadFunction(named:) was not reached by any route, Swift's included`
+
+300 candidates, every one `AssetError`. mac2 has the CoreAI **framework** and no usable
+CoreAI **model asset**. That is a different missing input, and acquiring more macOS 27
+hosts will not supply it.
+
+### Clause 1 — the standing description of the blocker was wrong
+
+`runtime-matrix -record` captured mac2 as row 2: `27.0 / 26A5416b / Mac16,8`, distinct from
+row 1 (`26.6.2 / 25G83 / Mac16,6`) on all three `RowKey` fields. Both records validate.
+
+**K is still 0 of 2**, and that is the correction. `DistinctRows` counts only `complete`
+records, and **both rows are skeletons — including this host's own, which has been on disk
+since the row-1 record was created.** For weeks this ledger has said clause 1 is "BLOCKED on
+a second arm64 macOS host". A second arm64 macOS host is now on record and the number did
+not move, because acquiring a host was never sufficient and was never the whole blocker.
+
+Completing either row requires its command set, its 23-operation artifact, and five
+**physical counter observations** — Add, Reset, Add-after-Reset, Quit, teardown — which
+`Validate` refuses to accept empty:
+
+    empty physical.add; automated tests cannot replace a physical observation
+
+No host acquisition supplies those. They need an operator at each machine, and there are
+two machines.
+
+### The instrument was sending the reader to buy hardware it already had
+
+`runtime-matrix -check` printed `supply a second distinct arm64 macOS host` while two
+distinct hosts sat in its own record directory. The text was written when one host existed,
+where it was both true and the right next action, so nobody had cause to re-read it — the
+same shape this ledger has now found in five instruments: **a claim true when written, with
+nothing that fails when it stops being true.**
+
+`blockedMessage` now distinguishes "fewer than two distinct hosts" from "two hosts, rows
+incomplete", and is tested in both directions plus the case that would have hidden the bug
+— the same host recorded twice must still read as one host. The message arm fails under a
+mutation that forces the old text.
+
+### What moved and what did not
+
+Clause 3's CoreAI arm moved from **no result in either direction** to thirteen teeth caught
+against a green control, with one honestly-named UNRESOLVED remaining on a missing model
+asset. Clause 1 did not move: it is at K=0, where it has been, and it is now described
+correctly for the first time.
+
+Stamped `040b6b7`.
