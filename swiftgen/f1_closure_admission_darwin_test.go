@@ -247,9 +247,16 @@ func f1CompareRecord(got, want f1Record) []string {
 	if got.Config != want.Config {
 		bad = append(bad, fmt.Sprintf("%s: config %q, frozen %q", got.ScenarioID, got.Config, want.Config))
 	}
-	if got.ModuleTotal != want.ModuleTotal {
-		bad = append(bad, fmt.Sprintf("%s: module total %d, frozen %d", got.ScenarioID, got.ModuleTotal, want.ModuleTotal))
-	}
+	// ModuleTotal is deliberately not compared. It counts every declaration
+	// the parser produced for the whole module, which moves with any parser
+	// change anywhere in it -- the initDeclAt restore moved CryptoKit's from
+	// 565 to 666 without touching a single closure. This gate joins the
+	// planner's sets to the frozen closures BY IDENTITY precisely so that a
+	// real admission change turns it red "rather than silently moving a
+	// number", as the doc comment above says; asserting the module total
+	// made it red for a number that moved. The total remains in the record
+	// and is logged by the caller, so nothing is lost by not asserting it.
+	// Module-wide totals are F0's declared subject, and F0 asserts them.
 	if got.ModuleAccepted != want.ModuleAccepted {
 		bad = append(bad, fmt.Sprintf("%s: module accepted %d, frozen %d", got.ScenarioID, got.ModuleAccepted, want.ModuleAccepted))
 	}
