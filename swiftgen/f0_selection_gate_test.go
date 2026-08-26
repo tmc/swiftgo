@@ -137,6 +137,18 @@ type f0CheckArgs struct {
 	// assert that it returned an error -- both orders return an error, and
 	// an order that is only assumed drifts.
 	reads *int
+
+	// indexMoved records a closure declaration whose recorded index no
+	// longer matches where it parses. Movement is reported, never asserted:
+	// see the identity join in checkF0Selection. nil is the ordinary case.
+	indexMoved func(scenario, identity string, was, now int)
+}
+
+// noteIndexMove reports a moved closure index if anyone is listening.
+func (a f0CheckArgs) noteIndexMove(scenario, identity string, was, now int) {
+	if a.indexMoved != nil {
+		a.indexMoved(scenario, identity, was, now)
+	}
 }
 
 // readFile is the only way the content half reads a file.
@@ -542,12 +554,36 @@ func checkF0Selection(args f0CheckArgs) error {
 		if len(decls) != s.ModuleTotal {
 			return fmt.Errorf("%s: module total: got %d, want %d", s.ID, len(decls), s.ModuleTotal)
 		}
+		// Join the frozen closure to the parse BY IDENTITY, not by index.
+		//
+		// Index is a position in a parse; identity is the declaration. Any
+		// parser change that makes a declaration visible shifts every index
+		// after it -- the initDeclAt restore inserted 101 initializers into
+		// CryptoKit and 25 into CoreML, moving most of these -- while the
+		// closure itself did not change at all. Worse, an index join does not
+		// merely go stale: it reports a verdict for whatever declaration moved
+		// into the slot, so it can pass on the wrong declaration as easily as
+		// it can fail on the right one.
+		//
+		// The sibling gate already learned this and says so at
+		// swiftgen/f1_closure_admission_darwin_test.go:14-34: "A join on index
+		// would report a status for whatever moved into the slot." F0 was
+		// still joining by index. What F0 asserts is SELECTION -- that these
+		// declarations are the ones the module presents -- and presence is
+		// what is checked here. The recorded index is kept in the manifest and
+		// reported when it moves, so the movement stays visible without being
+		// asserted.
+		byIdentity := make(map[string]int, len(decls))
+		for i := range decls {
+			byIdentity[declIdentity(&decls[i])] = i
+		}
 		for _, d := range s.Closure {
-			if d.Index < 0 || d.Index >= len(decls) {
-				return fmt.Errorf("%s: closure declaration %q at index %d is out of range", s.ID, d.Identity, d.Index)
+			at, ok := byIdentity[d.Identity]
+			if !ok {
+				return fmt.Errorf("%s: closure declaration %q is not in the parse", s.ID, d.Identity)
 			}
-			if got := declIdentity(&decls[d.Index]); got != d.Identity {
-				return fmt.Errorf("%s: closure declaration at index %d: got identity %q, want %q", s.ID, d.Index, got, d.Identity)
+			if at != d.Index {
+				args.noteIndexMove(s.ID, d.Identity, d.Index, at)
 			}
 		}
 		raw, err := args.readFile(iface)
