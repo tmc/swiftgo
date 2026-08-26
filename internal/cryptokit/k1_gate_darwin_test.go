@@ -409,7 +409,17 @@ const (
 	// were invented from @inlinable initializer bodies the parser read as
 	// declarations; all five were in the "not a function" bucket, which is
 	// why that bucket falls 72 -> 67 and nothing else moves.
-	k1Declarations    = 517
+	//
+	// 617 since the initDeclAt restore. Derived, not observed: parsing this
+	// same interface with the parser at ebbe131 and at HEAD gives 517 -> 617
+	// with init 55 -> 155 and every other declaration kind unchanged, so the
+	// whole +100 is generic initializers reaching the kind scan instead of
+	// being consumed as attribute-run text. Accepted is unchanged at 71 --
+	// no binding moved -- and refused follows the total, 446 -> 546. The
+	// authority is the generated artifact: internal/cryptokit/swiftgen.json
+	// was regenerated at 34860c5 by the command TestCommittedOutputIsCurrent
+	// prints, and records 617/71/546.
+	k1Declarations    = 617
 	k1Accepted        = 71
 	k1InterfaceSHA256 = "aa317d8eec67bcc2963b89c28e2af4fc8682904be8c86e91c143075bd5ecb447"
 )
@@ -490,8 +500,8 @@ const (
 // checked by the committed K7 external oracle because independently generated
 // private keys cannot produce equal PEM bytes in the generic differential.
 var k1TopRefusals = map[string]int{
-	"not a function; only functions are bound":                                                           67,
-	"generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired": 24,
+	"not a function; only functions are bound":                                                           83,
+	"generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired": 41,
 	"unsupported-shape: member of extension CryptoKit.HPKE; nested extension":                            11,
 	"generic receiver parent":                                                    15,
 	"generic: generic signature":                                                 15,
@@ -506,6 +516,10 @@ var k1TopRefusals = map[string]int{
 	"unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured": 8,
 	"generic-runtime: conformance requirement S : Foundation.DataProtocol; no witness table is acquired":               5,
 	"throws-unmeasured: throwing init; only a throwing function's error register is measured":                          25,
+	"generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired":         30,
+	"generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired":             13,
+	"generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired":       12,
+	"generic-runtime: conformance requirement SK : CryptoKit.HPKEDiffieHellmanPrivateKey; no witness table is acquired": 6,
 }
 
 // k1AcceptedIdentities is the exact identity list the generator bound, in the order

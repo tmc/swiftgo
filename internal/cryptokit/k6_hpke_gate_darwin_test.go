@@ -42,9 +42,16 @@ func TestK6HPKECiphersuitesAreCommitted(t *testing.T) {
 	// K7 adds twelve NIST private-key initializer/getter bindings after K6.
 	// K1 freezes the complete current accounting; this check keeps K6's view
 	// consistent with that same committed artifact.
-	if got := [2]int{len(conformance.Accepted), len(conformance.Refused)}; got != [2]int{71, 446} {
-		t.Errorf("accepted/refused = %v, want [71 446]", got)
+	// Accepted is what this gate keeps consistent with the committed
+	// artifact; the module-wide refused count is K1's subject and K1
+	// asserts it. Refused moved 446 -> 546 when the initDeclAt restore made
+	// 100 generic initializers visible, none of which is a value chain, so
+	// asserting it here duplicated K1's accounting and failed for a reason
+	// this gate does not measure.
+	if got := len(conformance.Accepted); got != 71 {
+		t.Errorf("accepted = %d, want 71", got)
 	}
+	t.Logf("refused = %d (recorded, not asserted; K1 owns the module accounting)", len(conformance.Refused))
 	want := map[string]string{
 		"CryptoKit.HPKE.Ciphersuite.P256_SHA256_AES_GCM_256.getter":                "$s9CryptoKit4HPKEO11CiphersuiteV23P256_SHA256_AES_GCM_256AEvgZ",
 		"CryptoKit.HPKE.Ciphersuite.P384_SHA384_AES_GCM_256.getter":                "$s9CryptoKit4HPKEO11CiphersuiteV23P384_SHA384_AES_GCM_256AEvgZ",
