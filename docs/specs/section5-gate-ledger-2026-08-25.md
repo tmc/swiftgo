@@ -2366,3 +2366,93 @@ triple, with `343` accepted stable.
 K7, and B3: *the meaningful number is stable, the incidental denominator moved, and the
 gate asserts both.* That is no longer an observation about one gate. It is how this
 codebase writes gates, and it is why one legitimate parser fix turned seventeen tests red.
+
+---
+
+## ADDENDUM — 2026-08-26, session 8A8CFC97: the evidence directory, and a shared-tree hazard
+
+Appended, not edited.
+
+### The two INDEPENDENT reds are fixed, and one is green
+
+Both traced to one cause: the 19-artifact evidence landing put swiftgen-generated `.go`
+files into `docs/specs/evidence-2026-08-25/` with no `swiftgen.json` manifest.
+
+**My earlier fix was incomplete and caused two further breaks.** At `bfb1a84` I renamed
+the two files with a `_` prefix to take them out of `go build ./...`. That cleared the
+build break and left three problems:
+
+1. `drift_darwin_test.go` still found them — it detects swiftgen output by content, not by
+   whether the compiler sees the file.
+2. `MANIFEST:10,18` still listed them under their ORIGINAL names, so the manifest named
+   files that no longer existed.
+3. `cmd/speclint` reported `missing-landed-twin: ~/tmp/yield-chain/ck/cryptokit.go
+   (durable copy GONE)` — and its restore hint named the pre-rename path. **My rename
+   created one of the three missing-landed-twin problems.**
+
+Root cause of the original build break, established rather than assumed: the two files
+declare **different packages** — `package cryptokit` and `package main` — so the directory
+could never compile as one Go package.
+
+**Correct fix:** move both into `docs/specs/evidence-2026-08-25/testdata/` under their
+ORIGINAL names. `drift_darwin_test.go:43` already exempts `testdata` by its own wording
+("generated packages outside testdata"), and the go tool ignores `testdata/` entirely. The
+filenames are restored, so `MANIFEST` is consistent again and the twin path is recoverable.
+
+Result at HEAD:
+
+```
+go build ./...                                    exit 0
+TestGeneratedOpenChecksTheHostBeforeLoading       PASS   (was one of the 17)
+TestCommittedOutputIsCurrent   "generated packages outside testdata: 2"  (was 3)
+```
+
+`TestGeneratedOpenChecksTheHostBeforeLoading` now also reports **"NOT MEASURED, and not a
+pass"** for the absent CoreAI framework instead of passing silently — correct behaviour,
+and it must not be silenced.
+
+### What clearing my mess revealed
+
+With the evidence-directory noise gone, `TestCommittedOutputIsCurrent` shows the real
+problem underneath:
+
+```
+internal/cryptokit/conformance.json  is stale  (170902 committed, 217558 generated)
+internal/cryptokit/cryptokit.gen.go  is stale  (197179 committed, 208369 generated)
+internal/cryptokit/swiftgen.json     is stale  (6942 committed, 6942 generated)
+```
+
+**The `initDeclAt` restore changed generated OUTPUT, not merely counts, and nobody
+regenerated the committed packages.** This was hidden behind a defect of mine. It is a
+distinct consequence of the cascade from every pinned denominator discussed so far.
+
+And it answers the generator question for this artifact in the affirmative: the test
+**prints the exact refresh command** (`go run ./cmd/swiftgo gen -macos 26.0 -arch arm64e
+-valuechains … -o ../internal/cryptokit`). Regenerating here is legitimate and is NOT
+`want := got`, because a documented generator produces it.
+
+### SHARED-TREE HAZARD — recorded because it will happen again
+
+`git mv` stages. While my move sat staged, the path-a lane ran `git commit` in the shared
+tree and **its commit absorbed my staged files**. `78ff447` is titled *"docs: formal triage
+of 17 swiftgen reds"* and its diff also contains two evidence-file relocations that the
+message never mentions.
+
+The work is landed and correct. The **commit message misdescribes its own diff** — the
+precise defect this ledger keeps recording about other people's commits, produced here by
+two sessions sharing one working tree rather than by carelessness.
+
+Not amended: `78ff447` is another lane's commit on a shared branch, and rewriting it would
+be worse than the inaccuracy. Recorded instead.
+
+**Rule for the lanes:** in a shared tree, staged-but-uncommitted work belongs to whoever
+commits next. Either commit immediately after staging, or do the work in a detached
+worktree. `git commit <paths>` would also have confined it.
+
+### Independent agreement on the partition
+
+The path-a lane's formal triage (`78ff447`, `docs/specs/swiftgen-red-triage-2026-08-26.md`)
+returns **14 CASCADE / 2 INDEPENDENT / 1 LAUNCHER**, matching the diagnosis recorded in the
+previous addendum — including that K5/K6/K7 are worse than red because their `Fatalf` pins
+abort before `k5RequireAcceptedDelta` runs. Two derivations from different starting points
+agreeing is worth more than either alone.
