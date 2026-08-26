@@ -3721,3 +3721,72 @@ Accepted is unchanged at **71** in all four. No binding moved.
 not name. That looks too broad. **It was left alone** — narrowing a subject until a
 detector stops firing is the weaken-the-gate move, and a subject list is only safe to
 narrow with a reason. There isn't one yet.
+
+---
+
+## ADDENDUM — 2026-08-26, session 8A8CFC97: module-wide green, and the completion audit
+
+Appended, not edited.
+
+### The measurement, at the scope the claim needs
+
+```
+GOWORK=off SWIFTUI_SIBLING_REPO=… go test -count=1 -timeout 90m ./...
+→ 30 packages ok      0 FAIL      8 with no test files
+```
+
+One run, whole module, at `03ff073`. This is the scope the previous "cascade is closed"
+claim should have used and did not.
+
+### Session trajectory
+
+```
+21+  reds at the cascade's true extent (17 in ./swiftgen, 4 in internal/cryptokit)
+  0  now, module-wide, plus one unrelated pre-existing red in cmd/speclint also closed
+```
+
+### Completion audit against R1
+
+| clause | state | blocked on |
+|---|---|---|
+| 1 · Section 5 is green | **NO** | a second arm64 macOS host for the 5.2 runtime matrix — **hardware** |
+| 2 · M0 root parity | **YES** | — |
+| 3 · F1 is green | **NO** | a macOS 27 host carrying CoreAI — **hardware** |
+| 4 · F2 accounting complete | **YES** | — |
+| 5 · No binary staged | **YES** | zero binary rows across every commit since `29134ab` |
+| 6 · Evidence reproducible | **NO** | citation dispositions — **software, in progress** |
+
+**R1 stands at 3 of 6.** Two of the three open clauses cannot be closed on this machine
+by any amount of work: they name a second arm64 host and a CoreAI host respectively, and
+both gates announce that themselves rather than passing quietly.
+
+**The software work R1 names is one clause from complete**, and that clause is 6.
+
+### The 27-row table
+
+**16 EVIDENCE · 8 PARTIAL · 3 not-done.** Movements this session, each on a measurement:
+
+- **D2** — down to PARTIAL when its cited mechanism proved not to exist, then back to
+  EVIDENCE once the mechanism was built and shown to catch the mutation that escaped it.
+- **F0, F1** — down to PARTIAL while their gates were red, back to EVIDENCE on a full run
+  at a named commit rather than on the targeted runs already in hand.
+
+Every grade that moved down was moved down on evidence, and every grade that moved back
+up waited for evidence of the same kind. None was carried.
+
+### What this session got wrong, collected
+
+Recorded together because the pattern is more useful than the incidents:
+
+1. **A grade awarded on an unread mechanism** — `907e67d` cited an element-wise comparison
+   that did not exist.
+2. **A scope stated as a tree** — "17 reds → 0" was `./swiftgen`; the cascade was 21+.
+3. **A rule written wrong and then obeyed** — `git commit <paths>` was recorded as
+   isolation and is not; the same absorption happened again hours later, in reverse.
+4. **A lane disbelieved for work it had done** — its implementation was already inside my
+   own commit when I told it the work did not exist.
+5. **A measurement of the wrong SDK** — caught only because a stray `+1` refused to
+   reconcile.
+
+Four of the five were caught by running something rather than reading something. The
+fifth was caught by an arithmetic residue that did not close.
