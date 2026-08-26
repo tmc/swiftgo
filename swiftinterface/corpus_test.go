@@ -953,6 +953,14 @@ func TestCorpusNoUnreachableShapeIsBindable(t *testing.T) {
 	// One line per refused shape. Eleven are verbatim SDK lines; the
 	// last three and flatten are synthesized, for the reasons the
 	// TestCorpus header gives.
+	//
+	// The three lines that open a brace are closed on the next line. They
+	// were pasted from the SDK truncated at the brace, which left the
+	// corpus unbalanced; the parser now reads a func's or a property's
+	// brace as the declaration's own body or accessor block and drops the
+	// text inside it, so an unclosed one swallowed the rest of the corpus
+	// (15 decls became 7). Closing them restores the shipped shape. The
+	// population assertion below is what caught it.
 	const src = `public func argumentCount(forFunction function: Swift.String? = nil) -> Swift.Int
 @nonobjc public func predictedLabelHypotheses(forTokens tokens: [Swift.String], maximumCount maxCount: Swift.Int) -> [[Swift.String : Swift.Double]]
 public func appendTaggedBuffers(_ taggedBuffers: [CoreMedia.CMTaggedBuffer], withPresentationTime: CoreMedia.CMTime) -> Swift.Bool
@@ -960,9 +968,12 @@ public func flatten(_ rows: [[Swift.Int]]) -> Swift.Int
 public func append(_ midiBytes: Swift.UInt8...)
 public func changePassword(from oldValue: Swift.String, to newValue: Swift.String) async throws
 public func completed() async {
+}
 @_Concurrency.MainActor @preconcurrency public var customPlaygroundQuickLook: Swift.PlaygroundQuickLook {
+}
 public func withPlatformString<Result>(_ body: (Swift.UnsafePointer<System.CInterop.PlatformChar>) throws -> Result) rethrows -> Result
 @inlinable public func reshape(shape: [Swift.Int], source: MLCompute.MLCTensor) -> MLCompute.MLCTensor? {
+}
 public func log(_ q: simd.simd_quatd) -> simd.simd_quatd
 @objc deinit
 @objc public func objcPing(_ x: Swift.Int) -> Swift.Int

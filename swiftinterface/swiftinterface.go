@@ -787,28 +787,50 @@ func parse(r io.Reader, module string, knownDecls []Decl) (*File, error) {
 		tr.pendingODI = currentODI
 		tr.pendingAvailability = currentAvailability
 		ext := tr.extensionFacts()
-		firstBrace := tr.advance(line) // A line that made the tracker give up is a line the tracker did
+		// An @_alwaysEmitIntoClient or @inlinable initializer or function
+		// is printed in the interface WITH its statement body. Any brace
+		// such a line opens therefore holds the declaration's own text,
+		// not members of a scope. Recorded per frame, not as a depth,
+		// because a sibling declaration opening later at the same nesting
+		// level must parse normally and a depth comparison cannot tell the
+		// two apart.
+		declaresBody := opensStatementBody(line)
+		stackBefore := len(tr.stack)
+		// Read BEFORE the advance: the opening line of a body declares
+		// something and must be emitted; only lines entered while a body
+		// frame was already open are the declaration's own statements.
+		wasInBody := tr.inDeclBody()
+		firstBrace := tr.advance(line)
+		if !tr.lost && len(tr.stack) > stackBefore {
+			switch {
+			case declaresBody:
+				tr.stack[len(tr.stack)-1].body = true
+			case keywordIndex(line, "var") != -1 || keywordIndex(line, "subscript") != -1:
+				// A var or subscript header's brace opens an
+				// accessor block. Its lines declare accessors,
+				// never members.
+				tr.stack[len(tr.stack)-1].accessorBlock = true
+			}
+		}
+		inAccessorBlock := len(tr.stack) > 0 && tr.stack[len(tr.stack)-1].accessorBlock && len(tr.stack) == stackBefore
+		// A line that made the tracker give up is a line the tracker did
 		// not read, so what it declares is not knowably at any scope.
 		if tr.lost {
 			scope, scopeName, parentKind, parentFrozen, parentFinal, parentGeneric, parentHasInheritance, parentHasClassInheritance = ScopeUnknown, "", "", false, false, false, false, false
 			inherited, ownDepth, contextUnread = nil, 0, true
 		}
-		// A line inside an initializer or function statement body is the
-		// body's own text, not a member of the enclosing scope. The braces
-		// were counted by the advance above; everything else about such a
-		// line is skipped. Without this, an @_alwaysEmitIntoClient
-		// initializer printed with its body emitted its call fragments as
-		// phantom members and its locals as invented vars — 294 orphan
-		// inits and 12 invented vars in SwiftUI's shipped interface alone.
-		// The opening line of a body declares something and is emitted;
-		// only lines entered while a body frame was already open are the
-		// declaration's own text. Read before the advance so that the
-		// opening line itself is emitted; everything after it until the
-		// matching close is skipped.
 		if !skip && header.readHeaderLine(line) {
 			continue
 		}
 		if skip || line == "" || strings.HasPrefix(line, "//") || strings.HasPrefix(line, "/*") {
+			continue
+		}
+		// A line entered while a body frame was open is the declaration's
+		// own statement text: its braces were counted above and nothing on
+		// it declares API. Without this, an @_alwaysEmitIntoClient
+		// initializer printed with its body emitted its call fragments as
+		// phantom members and its locals as invented vars.
+		if wasInBody {
 			continue
 		}
 
@@ -873,6 +895,13 @@ func parse(r io.Reader, module string, knownDecls []Decl) (*File, error) {
 			}
 		}
 
+		// A line standing in an accessor block that the accessor scan
+		// above did not consume declares no member: see accessorBlock.
+		if inAccessorBlock {
+			currentAttributes, currentAvailability, currentODI = nil, nil, nil
+			continue
+		}
+
 		// An attribute-only line carries its attributes forward to the
 		// declaration that follows. A line that also declares something
 		// falls through to the scan below, which collects the same
@@ -881,20 +910,19 @@ func parse(r io.Reader, module string, knownDecls []Decl) (*File, error) {
 		// an attribute-only line: a deinitializer names no keyword from
 		// the list below, so without it the whole declaration was
 		// swallowed and its @objc carried forward to the next one.
-		// "init(" is excluded for the same reason as the kinds above: an
-		// @_alwaysEmitIntoClient initializer prints its attributes and its
-		// body-opening brace on one line, and without the exclusion that
-		// line was consumed here as attribute-run text. The header never
-		// became a declaration; the lines of its body then parsed inside
-		// the brace it left open, inventing members from its locals and
-		// call fragments. Measured: 294 orphan inits in SwiftUI's shipped
-		// interface alone, every one a fragment of a swallowed header.
+		// "init(" is excluded for the same reason: an
+		// @_alwaysEmitIntoClient initializer prints its attributes, its
+		// header and its body-opening brace on one line, and without the
+		// exclusion that line was consumed here as attribute-run text.
+		// The header never became a declaration; the lines of its body
+		// then parsed inside the brace it left open, inventing members
+		// from its locals and call fragments.
 		if strings.HasPrefix(line, "@") &&
 			!strings.Contains(line, "func ") && !strings.Contains(line, "struct ") &&
 			!strings.Contains(line, "class ") && !strings.Contains(line, "enum ") &&
 			!strings.Contains(line, "var ") && keywordIndex(line, "let") == -1 &&
 			keywordIndex(line, "deinit") == -1 &&
-			strings.Index(line, "init") == -1 {
+			keywordIndex(line, "init") == -1 {
 			for _, w := range strings.Fields(line) {
 				if strings.HasPrefix(w, "@") {
 					currentAttributes = append(currentAttributes, w)
@@ -989,7 +1017,7 @@ func parse(r io.Reader, module string, knownDecls []Decl) (*File, error) {
 			// with keywordIndex rather than Index because "Outlet "
 			// contains "let ".
 			kind, isLet = KindVar, true
-		} else if declAt = initDeclAt(line); declAt != -1 {
+		} else if declAt = strings.Index(line, "init("); declAt != -1 {
 			kind = KindInit
 		} else if declAt = keywordIndex(line, "subscript"); declAt != -1 {
 			// Before this, "subscript" named no keyword the scan read,
@@ -1702,18 +1730,6 @@ func ResolveImportedExtensions(decls []Decl, module string, imported map[string]
 // that gives up loudly rather than quietly when the nesting stops making sense.
 // Giving up is the whole design: a member of an actor reported as top level is
 // a wrong answer, while a member reported as unknown is a refusal, and every
-// initDeclAt finds where an initializer declaration begins on a line.
-// Initializers have no name between the keyword and their parameter list,
-// but they may carry a generic parameter list: "init(" and "init<F>(" are
-// both initializer declarations, while "self.init(...)" call sites inside
-// printed bodies are handled by the caller's body tracking.
-func initDeclAt(line string) int {
-	if i := strings.Index(line, "init("); i != -1 {
-		return i
-	}
-	return strings.Index(line, "init<")
-}
-
 // shape this counter cannot read must land on the second.
 type scopeTracker struct {
 	stack []scopeFrame
@@ -1725,7 +1741,6 @@ type scopeTracker struct {
 	// from it: once the depth is off by one, every scope after it is a
 	// guess, so the tracker reports unknown for the rest of the file.
 	lost bool
-
 	// pendingODI is the @_originallyDefinedIn run read from the attribute
 	// lines above the line being consumed. An attribute run stands on its
 	// own lines, so a frame pushed by the header below it cannot see the run
@@ -1736,8 +1751,65 @@ type scopeTracker struct {
 	pendingAvailability []Availability
 }
 
+// opensStatementBody reports whether a brace this line opens holds the
+// declaration's own statement text rather than a scope with members.
+//
+// Two shapes print a body in a .swiftinterface: an @inlinable or
+// @_alwaysEmitIntoClient func or init, whose brace holds statements, and an
+// accessor of such a property or subscript, written "get {" on its own line.
+// A var or subscript header's brace is NOT a statement body: it opens an
+// accessor block whose lines are accessor declarations and are read as such.
+// "subscript" is excluded for that reason even though it names parameters like
+// a func.
+func opensStatementBody(line string) bool {
+	if keywordIndex(line, "func") != -1 || keywordIndex(line, "init") != -1 {
+		return true
+	}
+	// An accessor keyword counts only as the line's leading token, after an
+	// optional mutating/nonmutating modifier. Matching it anywhere would
+	// make any line mentioning a property named "set" open a body.
+	f := strings.Fields(line)
+	for len(f) > 1 && (strings.HasPrefix(f[0], "@") || f[0] == "mutating" || f[0] == "nonmutating") {
+		f = f[1:]
+	}
+	if len(f) == 0 {
+		return false
+	}
+	for _, w := range accessorKeywords {
+		if f[0] == w {
+			return true
+		}
+	}
+	return false
+}
+
+// inDeclBody reports whether any currently-open frame holds a declaration's
+// own statement text. Per-frame identity, not absolute depth: a sibling
+// declaration opening later at the same nesting level must parse normally,
+// which a depth comparison cannot distinguish from the body it replaced.
+func (t *scopeTracker) inDeclBody() bool {
+	for i := range t.stack {
+		if t.stack[i].body {
+			return true
+		}
+	}
+	return false
+}
+
 type scopeFrame struct {
-	kind             ScopeKind
+	kind ScopeKind
+	// body records that this frame holds a declaration's own statement
+	// text: @_alwaysEmitIntoClient and @inlinable initializers and funcs
+	// print their bodies inline. Lines read while such a frame is anywhere
+	// on the stack are that declaration's statements, not members.
+	body bool
+	// accessorBlock records that this frame is a var's or subscript's
+	// accessor block. Its lines are accessor declarations — including
+	// shapes this parser does not name, such as an init accessor written
+	// "@storageRestrictions(...) init(initialValue)" — and never members,
+	// so a line in it that the accessor scan did not consume is dropped
+	// rather than emitted as an invented declaration.
+	accessorBlock    bool
 	name             string
 	declKind         DeclKind
 	frozen           bool

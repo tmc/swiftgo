@@ -194,20 +194,29 @@ public func g() -> Swift.Int`,
 			// contents are not declarations of the enclosing scope,
 			// and reading them as such is how "var clone = self"
 			// became a bindable top-level declaration.
-			name: "functionBodyIsUnknown",
+			name: "functionBodyIsNotDeclarations",
 			src: `@inlinable public func outer() -> Swift.Int {
 var clone = self
 return clone
 }
 public func g() -> Swift.Int`,
+			// SUPERSEDED PREDICTION, kept beside its refutation:
+			// this case originally wanted
+			//   {"clone", ScopeUnknown, "", VerdictUnsupportedShape}
+			// between the two real declarations — i.e. that the body
+			// line becomes a declaration at unknown scope. That
+			// expectation was WRONG and is what the brace-tracker fix
+			// refuted: a statement inside a printed body is the
+			// declaration's own text and is not a declaration at all,
+			// at any scope. Reporting it as unknown-scope is what put
+			// 306 invented decls in SwiftUI's parse. It is now dropped.
 			want: []want{
 				{"outer", ScopeTopLevel, "", VerdictInlinable},
-				{"clone", ScopeUnknown, "", VerdictUnsupportedShape},
 				{"g", ScopeTopLevel, "", VerdictDirect},
 			},
 		},
 		{
-			name: "computedPropertyBodyIsUnknown",
+			name: "computedPropertyBodyIsNotDeclarations",
 			src: `public struct S {
 public var x: Swift.Int {
 var scratch = 0
@@ -215,10 +224,19 @@ get
 }
 public func f() -> Swift.Int
 }`,
+			// SUPERSEDED PREDICTION, kept beside its refutation:
+			// this case originally wanted
+			//   {"scratch", ScopeUnknown, "", VerdictUnsupportedShape}
+			// between the two real declarations — i.e. that the body
+			// line becomes a declaration at unknown scope. That
+			// expectation was WRONG and is what the brace-tracker fix
+			// refuted: a statement inside a printed body is the
+			// declaration's own text and is not a declaration at all,
+			// at any scope. Reporting it as unknown-scope is what put
+			// 306 invented decls in SwiftUI's parse. It is now dropped.
 			want: []want{
 				{"S", ScopeTopLevel, "", VerdictDirect},
 				{"x", ScopeType, "S", VerdictUnmeasured},
-				{"scratch", ScopeUnknown, "", VerdictUnsupportedShape},
 				{"f", ScopeType, "S", VerdictDirect},
 			},
 		},
@@ -328,9 +346,18 @@ public func g() -> Swift.Int`,
 var x = 0
 }
 public func g() -> Swift.Int`,
+			// SUPERSEDED PREDICTION, kept beside its refutation:
+			// this case originally wanted
+			//   {"x", ScopeUnknown, "", VerdictUnsupportedShape}
+			// between the two real declarations — i.e. that the body
+			// line becomes a declaration at unknown scope. That
+			// expectation was WRONG and is what the brace-tracker fix
+			// refuted: a statement inside a printed body is the
+			// declaration's own text and is not a declaration at all,
+			// at any scope. Reporting it as unknown-scope is what put
+			// 306 invented decls in SwiftUI's parse. It is now dropped.
 			want: []want{
 				{"f", ScopeTopLevel, "", VerdictDirect},
-				{"x", ScopeUnknown, "", VerdictUnsupportedShape},
 				{"g", ScopeTopLevel, "", VerdictDirect},
 			},
 		},
