@@ -127,11 +127,12 @@ type problem struct {
 }
 
 type linter struct {
-	exempt   map[string]bool
-	root     string
-	strict   bool
-	window   int
-	problems []problem
+	exempt      map[string]bool
+	landedTwins []string
+	root        string
+	strict      bool
+	window      int
+	problems    []problem
 
 	total       int
 	checked     int                            // citations whose path resolved
@@ -422,7 +423,17 @@ func (l *linter) external(path string) bool {
 func (l *linter) resolve(spec, path string) (string, int) {
 	var cand []string
 	if strings.HasPrefix(path, "~/") {
-		return "", -1 // deliberately outside the tree
+		// X1 landed-twin resolution: a ~/tmp citation whose artifact was
+		// copied into docs/specs/evidence-2026-08-25/ resolves there. The
+		// mapping is reported as a "landed-twin" note in the summary, and a
+		// missing twin still fails (missing-file) rather than passing.
+		twin := filepath.Join(l.root, "docs", "specs", "evidence-2026-08-25",
+			"tmp__"+strings.ReplaceAll(strings.TrimPrefix(path, "~/"), "/", "__"))
+		if n := countLines(twin); n >= 0 {
+			l.landedTwins = append(l.landedTwins, path+" -> docs/specs/evidence-2026-08-25/"+filepath.Base(twin))
+			return twin, n
+		}
+		return "", -1 // no landed twin: stays unresolved
 	}
 	if strings.Contains(path, "/") {
 		cand = append(cand,
@@ -479,6 +490,9 @@ func (l *linter) report(w io.Writer) {
 		}
 		return a.line < b.line
 	})
+	for _, t := range l.landedTwins {
+		fmt.Fprintf(w, "landed-twin: %s\n", t)
+	}
 	for _, p := range l.problems {
 		fmt.Fprintf(w, "%s:%d: %s: %s", p.spec, p.line, p.kind, p.cite)
 		if p.extra != "" {
