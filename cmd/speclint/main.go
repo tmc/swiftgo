@@ -64,7 +64,9 @@ func run(args []string) error {
 	strict := fs.Bool("strict", false, "also check quoted fragments near the cited line")
 	window := fs.Int("quote", 12, "lines above and below a citation searched for its fragment")
 	errata := fs.String("errata", "", "comma-separated errata records whose quoted citations are exempt")
-	catalogue := fs.String("catalogue", "", "comma-separated spec records that are catalogues of known-bad citations (QUOTATION class, excluded from problems)")
+	catalogue := fs.String("catalogue",
+		"speclint-errata-2026-08-25.md,speclint-errata-2-2026-08-25.md,speclint-landing-2026-08-25.md,speclint-reconciliation-2026-08-25.md,speclint-external-grading-2026-08-25.md",
+		"comma-separated spec records that are catalogues of known-bad citations (QUOTATION class); matched against record base names")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -97,8 +99,18 @@ func run(args []string) error {
 	catSet := map[string]bool{}
 	for _, c := range strings.Split(*catalogue, ",") {
 		c = strings.TrimSpace(c)
-		if c != "" {
-			catSet[c] = true
+		if c == "" {
+			continue
+		}
+		matched := false
+		for _, f := range files {
+			if f == c || filepath.Base(f) == filepath.Base(c) || strings.HasSuffix(f, "/"+c) {
+				catSet[f] = true
+				matched = true
+			}
+		}
+		if !matched {
+			return fmt.Errorf("catalogue %q matches no specification record — fix the name or remove it", c)
 		}
 	}
 
