@@ -104,7 +104,7 @@ about a gate that never ran.
 
 ### What was there
 
-Nothing. `[PROVED]` `internal/cryptokit/cryptokit.go`'s `Open` loaded the
+Nothing. `[PROVED]` `internal/cryptokit/cryptokit.gen.go`'s `Open` loaded the
 image, opened the Swift runtime, and resolved symbols, with no OS read on the
 path. `minimum_macos` was compared with declaration availability at GENERATION
 time, which decides what is bound and says nothing about the host that loads
