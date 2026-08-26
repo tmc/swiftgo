@@ -195,3 +195,70 @@ forward render.
     884 interfaces discovered / 884 in the committed baseline / 0 parse failures
     288,074 declarations index-validated, 284,644 published after twin dedupe
     5 teeth green, 3 planted positives fired, 2 mutations confirmed red
+
+## ADDENDUM 5 (2026-08-25, coordinator 8A8CFC97) — the auditor's two F2 gaps, re-derived
+
+The `ebbe131`/`8122c96` ledger graded F2 **PARTIAL** on a precisely stated
+reason (section5-gate-ledger-2026-08-25.md:895): the gates pass, but the auditor
+"did **not** re-derive the 456/884 walk-root denominator or the self-defined
+fifth tooth flagged by Amendment 3, so 'accounting is complete' is not evidenced
+by me." That is an evidence gap in the AUDIT, not a defect in the gate. Both
+halves are re-derived here, by a session that did not build either.
+
+### 1. Walk-root denominator — re-derived with an independent instrument
+
+Measured directly, not read from a record:
+
+    SDK = /Applications/Xcode.app/Contents/Developer/Platforms/
+          MacOSX.platform/Developer/SDKs/MacOSX.sdk
+
+    all  *.swiftinterface           884
+    all  *.private.swiftinterface     0
+
+    System/Library/Frameworks/**    456   (the old walk root)
+    usr/lib/swift/**                226
+    System/iOSSupport/**            182
+    System/Cryptexes/OS/**           20
+    ----------------------------------
+                                    884
+
+456 + 226 + 182 + 20 = 884 exactly, reproducing ADDENDUM 4 line for line. Zero
+private interfaces, so "public" and "all" name the same population.
+
+This is **not** shared provenance: `find(1)` over the SDK shares no code with
+the Go walk. The committed baseline artifact `swiftgen/testdata/f2-discovery-
+baseline.json` independently holds `interfaces: 884` and
+`cryptex_duplicates: 20`. Three instruments, three provenances, one number.
+
+### 2. Fifth tooth — rebuilt, and it bites on the genuine path
+
+ADDENDUM 2 rebuilt the self-referential DiscoveryCompleteness subtest after this
+session's own earlier refusal of it. Verified here that the replacement is not
+merely present but *fires*:
+
+    TestF2Teeth/RealWalkNarrowedMustGoRed
+      narrowed walk correctly went red: F2 DISCOVERY GATE RED:
+      428 baseline interfaces missing from walk ... 0 unexpected extras
+      — population narrowed or baseline stale
+
+456 + 428 = 884. The tooth reproduces the ORIGINAL defect on real data every run
+and reports its exact size, so the defect is now its own evidence rather than a
+remembered story. The retained synthetic subtest is correctly renamed
+`BaselineValidatorMapSemantics` and no longer stands as the discovery gate.
+
+Gate run at this tree: `TestF2SDKWideAccounting` PASS (30.84s) — 884 modules,
+884 ok, 0 failures, 288074 declarations each indexed 0..N-1 exactly once,
+284644 after duplicate-zeroing. All five `TestF2Teeth` subtests PASS.
+
+### 3. Grading consequence, and the one caveat
+
+The auditor's stated reason for PARTIAL no longer holds: both items it named as
+un-re-derived are now re-derived. **F2 → EVIDENCE**, and R1 clause 4 ("F2
+accounting is complete") holds.
+
+**Caveat, recorded rather than hidden:** 884 is a property of THIS SDK. A
+different Xcode yields a different population, at which point the committed
+baseline goes stale and the discovery gate reddens on "unexpected extras" — which
+is the designed behaviour, not a regression. The number travels with its
+`sdk_root`, which the baseline artifact records. Nobody should quote 884 without
+it.
