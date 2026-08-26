@@ -3071,3 +3071,85 @@ which remains a finding either way.
 F1 is unaffected by that ruling and stays **category 1**: `f1CompareRecord` asserts
 `ModuleTotal` while every closure identity and every closure-relevant count is stable, and
 the gate's own comment says it joins by identity "rather than silently moving a number."
+
+---
+
+## ADDENDUM — 2026-08-26, session 8A8CFC97: D2 returns to EVIDENCE, this time with evidence
+
+Appended, not edited. Earlier today this ledger regraded D2 **down** because the mechanism
+it cited did not exist. The mechanism now exists, and the grade is restored on the standard
+that regrade demanded: **a planted positive, not inspection.**
+
+### The defect, precisely
+
+`swiftgen_darwin_test.go` built `wantIdentities` — 271 frozen accepted identities — and
+discarded it:
+
+```go
+_ = wantIdentities
+…
+if len(gotIdentities) != len(res.Accepted) || len(gotIdentities) == 0 {
+```
+
+`gotIdentities` is appended one entry per `res.Accepted`, so `len(gotIdentities) ==
+len(res.Accepted)` **always**. The surviving check was a tautology that could fail only on
+an empty set.
+
+Worse than "a count instead of a comparison", which is how it was first described: a count
+of a list against its own source sees *nothing*. Any declaration dropped, added, or
+exchanged passed silently, and the D2b selector-route-order mutation went through it.
+
+### The fix, and what it deliberately does not assert
+
+The frozen identities are now compared against the accepted set — **containment, not
+equality.**
+
+Measured: all 271 frozen identities are present, and the accepted set holds **86 more**.
+Whether `wantIdentities` was ever the complete accepted set is **not established**; it may
+always have been a curated subset. Asserting equality would therefore claim a completeness
+property no record in this repository supports. The 86 are logged so the number cannot
+drift unseen, and **whether the list should be exhaustive is recorded as an open question
+rather than settled by whichever assertion was easier to write.**
+
+Order-insensitive on purpose: declaration order is asserted elsewhere by index, so a
+reordering should not fail this gate while a substitution still does.
+
+### Proven against the mutation that previously escaped
+
+```
+plant   if false && objcSelectorOwned(d)      →  --- FAIL
+                    swiftgen_darwin_test.go:1185:
+                    accepted identities missing 2 of 271
+restore source from a scratch copy            →  ok  7.445s
+```
+
+The two missing are the D2b ObjC selector identities. This is the same mutation the
+adversary lane used to demonstrate the vacuity, now caught.
+
+### Grade
+
+With the checker repaired, D2's teeth were run under their tag:
+
+```
+-tags swiftgenmutation   RUN=13   exit 0
+  TestD2ForeignThreadMutationTeeth        PASS   2.91s
+  TestD2aObjCSelectorMutationTeeth        PASS   7.00s
+  TestD2bObjCSelectorDerivationTeeth      PASS  28.07s
+```
+
+`TestD2bObjCSelectorDerivationTeeth` was red *because* its tooth was vacuous. Repairing the
+checker made it both non-vacuous and green.
+
+**D2 returns to EVIDENCE. Tally: 14 EVIDENCE · 10 PARTIAL · 3 not-done.**
+
+The difference from `907e67d`, which awarded the same grade this morning: that one cited a
+comparison that did not exist and was never run against the mutation. This one names a
+comparison that exists, and reports the mutation failing and the null control passing in
+the same session.
+
+### Credit
+
+The adversary lane reproduced the vacuity, identified that `wantIdentities` was discarded
+at `:1131`, and named the one-line remedy. It also predicted the residual shape correctly —
+that the vacuity survived *inside* the discarded list, so any non-D2b identity would escape
+too. That prediction is what made containment the right assertion to reach for.
