@@ -77,6 +77,16 @@ func Table() []Row {
 		c.Dir = ModuleRoot()
 		return c
 	}
+	// goTestTagged adds the swiftgenmutation tag: the B4/C1/C2/D1/T1/T2/T3
+	// teeth files are //go:build darwin && swiftgenmutation (the mutation
+	// arms mutate live generator state, so they are opt-in by tag). Without
+	// the tag these rows would report "no tests to run" — pass-by-finding-
+	// nothing, the exact shape ExpectPass exists to kill.
+	goTestTagged := func(pkg, pattern string) *exec.Cmd {
+		c := exec.Command("go", "test", "-tags", "swiftgenmutation", "./"+pkg, "-run", pattern, "-count=1", "-v")
+		c.Dir = ModuleRoot()
+		return c
+	}
 	return []Row{
 		{
 			ID:         "5.2 runtime compatibility",
@@ -112,6 +122,53 @@ func Table() []Row {
 			ID:        "5.4 CoreML",
 			NoControl: "ruled unsound: 'a useful scenario' is judged, not measured",
 		},
+		// --- milestone rows (section-5 ledger :866-897, re-derived at
+		//ebbe131; wired = the tests the auditor named, ExpectPass guards
+		//pass-by-finding-nothing) ---
+		{ID: "B0", Note: "TestB0LedgerGate + TestB0LedgerMutationTeeth",
+			Cmd: goTest("./swiftgen", "TestB0LedgerGate|TestB0LedgerMutationTeeth"), ExpectPass: true},
+		{ID: "B1", Note: "TestB1PlansValidate + SerializationDeterministic + PlanMutationTeeth",
+			Cmd: goTest("./swiftgen", "TestB1PlansValidate|TestB1PlanSerializationDeterministic|TestB1PlanMutationTeeth"), ExpectPass: true},
+		{ID: "B2", Note: "TestB2AggregateMutationTeeth + B2vVectorPlan/MutationTeeth",
+			Cmd: goTest("./swiftgen", "TestB2AggregateMutationTeeth|TestB2vVectorPlan|TestB2vVectorMutationTeeth"), ExpectPass: true},
+		{ID: "B4", Note: "TestB4InOutAndThrows/B4bResilientInOut/B4cNonTrivialInOut teeth",
+			Cmd: goTestTagged("./swiftgen", "TestB4InOutAndThrowsMutationTeeth|TestB4bResilientInOutTeeth|TestB4cNonTrivialInOutTeeth"), ExpectPass: true},
+		{ID: "C1", Note: "TestC1aClosureMutationTeeth + TestC1PanicEscapeMutationTeeth",
+			Cmd: goTestTagged("./swiftgen", "TestC1aClosureMutationTeeth|TestC1PanicEscapeMutationTeeth"), ExpectPass: true},
+		{ID: "C2", Note: "TestC2cCallback/Generation MutationTeeth + untagged TestC2c*",
+			Cmd: goTestTagged("./swiftgen", "TestC2c"), ExpectPass: true},
+		{ID: "D1", Note: "TestD1DispatchMutationTeeth (82s budget) + untagged D1",
+			Cmd: goTest("./swiftgen", "TestD1DispatchMutationTeeth|TestD1Dispatch"), ExpectPass: true},
+		{ID: "T1", Note: "T1a/T1b/T1c mutation+metadata+absence teeth",
+			Cmd: goTestTagged("./swiftgen", "TestT1aGenericMutationTeeth|TestT1bGenerationMutationTeeth|TestT1bMetadataOrderSwapGate|TestT1cMetadataAndWitnessTeeth|TestT1cAbsenceGateTeeth"), ExpectPass: true},
+		{ID: "T2", Note: "T2a existential/residency + T2b opaque/generated-opaque teeth",
+			Cmd: goTestTagged("./swiftgen", "TestT2aExistentialMutationTeeth|TestT2aResidencyMutationTeeth|TestT2bOpaqueMutationTeeth|TestT2bGeneratedOpaqueMutationTeeth"), ExpectPass: true},
+		{ID: "T3", Note: "T3 keypath/subscript/interface/static-emission teeth",
+			Cmd: goTestTagged("./swiftgen", "TestT3KeyPathMutationTeeth|TestT3SubscriptMutationTeeth|TestT3InterfaceMutationTeeth|TestT36StaticEmissionTeeth"), ExpectPass: true},
+		{ID: "A1", Note: "TestA1AsyncMutationTeeth + TestA1AsyncAdmission*",
+			Cmd: goTest("./swiftgen", "TestA1AsyncMutationTeeth|TestA1AsyncAdmission"), ExpectPass: true},
+		{ID: "M0", Note: "TestM0CensusGate + CensusMutationTeeth (requires sibling checkout)",
+			Cmd: goTest("./internal/census", "TestM0CensusGate|TestM0CensusMutationTeeth"), ExpectPass: true},
+		{ID: "S1", Note: "untagged TestS1* incl PlannedSymbolsAreGenerated (sibling required)",
+			Cmd: goTest("./swiftui", "TestS1PlannedSymbolsAreGenerated|TestS1GeneratedCallPlanTeeth"), ExpectPass: true,
+			NoControl: ""},
+		{ID: "F0", Note: "TestF0SelectionGate + Selection/SDKPin teeth (CoreAI arm skips off-host)",
+			Cmd: goTest("./swiftgen", "TestF0SelectionGate|TestF0SelectionMutationTeeth|TestF0SDKPinMutationTeeth"), ExpectPass: true},
+		{ID: "F2", Note: "TestF2SDKWideAccounting + TestF2Teeth (~31s)",
+			Cmd: goTest("./swiftgen", "TestF2SDKWideAccounting|TestF2Teeth"), ExpectPass: true},
+		// --- NOT-DERIVABLE rows, each with its reason ---
+		{ID: "B3", NoControl: "PARTIAL is a scope limit: framework-sole yield declined by measurement; plans/refusals/teeth all pass but the row's grade is judged"},
+		{ID: "D2", NoControl: "vacuous tooth (selector-route-order leaves TestGenerateFixture green) under repair by codex lane; wiring now would certify a known-vacuous gate"},
+		{ID: "A2", NoControl: "named remainder unwired: SwiftUI pump not on main queue; actor-instance refusal by name in swiftgen/async.go"},
+		{ID: "G1", NoControl: "consolidation gate green but 'complete interface/symbol model' is a judged criterion"},
+		{ID: "G2", NoControl: "runtime matrix blocked on second arm64 host (self-announcing gate, not K=2)"},
+		{ID: "S2", NoControl: "no milestone-named gate exists; positive evidence via 48-op manifest only"},
+		{ID: "S3", NoControl: "static gate landed (6627d1e/6408aaa) covers pairing only; runtime clauses (set round-trip, physical edit, callback delivery, focus, post-close rejection) unmeasured — wiring would certify half the row"},
+		{ID: "S4", NoControl: "suspended, premise unverified; no executable gate"},
+		{ID: "S5", NoControl: "lifecycle oracle+mutation passes but breadth (multi-window, commands, accessibility actions) unmet; no S5-named gate"},
+		{ID: "S6-R", NoControl: "ratio against live manifests; no freeze commit exists — derivable only as a live ratio, not a gate"},
+		{ID: "F1", NoControl: "no running consumer; four milestone teeth unrun; CoreML arm skipped off-host"},
+		{ID: "R1", NoControl: "this tool's own parent clause: derives from Section 5 being fully covered, which this extension is step one of"},
 	}
 }
 
