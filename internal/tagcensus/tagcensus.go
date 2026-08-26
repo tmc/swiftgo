@@ -82,10 +82,18 @@ func Census(root string) ([]Tag, error) {
 	return out, nil
 }
 
-// constraintNames returns the custom identifiers in a file's //go:build line.
-// Only the build-constraint prologue is read: a //go:build comment is valid
-// only before the package clause, so scanning stops there. That also keeps the
-// census from matching the word in ordinary prose.
+// constraintNames returns the custom identifiers in a file's build-constraint
+// prologue. Only the prologue is read: a constraint comment is valid only
+// before the package clause, so scanning stops there. That also keeps the
+// census from matching these words in ordinary prose.
+//
+// BOTH syntaxes are read. The modern "//go:build" form and the legacy
+// "// +build" form are honored by the go command alike — a file carrying only
+// "// +build zztag" is excluded from a build without that tag, exactly as a
+// //go:build file is. Reading only the modern form would let a hidden suite
+// arrive through the old syntax while this census stayed green, which is the
+// failure this package exists to prevent. Refuted by the adversary lane
+// B7E6CA9B against the first version of this file, and fixed here.
 func constraintNames(path string) ([]string, error) {
 	f, err := os.Open(path)
 	if err != nil {
@@ -101,10 +109,21 @@ func constraintNames(path string) ([]string, error) {
 		if strings.HasPrefix(line, "package ") {
 			break
 		}
-		if !strings.HasPrefix(line, "//go:build") {
+		var expr string
+		switch {
+		case strings.HasPrefix(line, "//go:build"):
+			expr = strings.TrimPrefix(line, "//go:build")
+		case strings.HasPrefix(line, "// +build"):
+			expr = strings.TrimPrefix(line, "// +build")
+		case strings.HasPrefix(line, "//+build"):
+			expr = strings.TrimPrefix(line, "//+build")
+		default:
 			continue
 		}
-		for _, tok := range strings.FieldsFunc(strings.TrimPrefix(line, "//go:build"), func(r rune) bool {
+		// The two grammars differ — go:build uses && and ||, +build uses
+		// spaces for OR and commas for AND — but the identifiers are the
+		// same tokens under both, and only the identifiers are wanted here.
+		for _, tok := range strings.FieldsFunc(expr, func(r rune) bool {
 			return r == ' ' || r == '(' || r == ')' || r == '!' || r == ',' || r == '\t'
 		}) {
 			if tok == "&&" || tok == "||" || tok == "" || wellKnown[tok] {

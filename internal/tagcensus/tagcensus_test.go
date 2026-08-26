@@ -137,6 +137,46 @@ func TestCensusSkipsTestdata(t *testing.T) {
 	}
 }
 
+// TestCensusReadsLegacyPlusBuild proves the census is not blind to the older
+// constraint syntax. The go command honors "// +build zztag" exactly as it
+// honors "//go:build zztag" — a file carrying only the legacy form is excluded
+// from a build without that tag — so a census reading only the modern form
+// would let a hidden suite arrive unnoticed through the old one.
+//
+// This test exists because the first version of this package WAS blind to it.
+// The adversary lane B7E6CA9B refuted the gate by demonstrating the gap; the
+// refutation is kept here as an executable assertion rather than a note.
+func TestCensusReadsLegacyPlusBuild(t *testing.T) {
+	dir := t.TempDir()
+	for name, src := range map[string]string{
+		"legacy.go": "// +build zzlegacyonlytag\n\npackage p\n",
+		"modern.go": "//go:build zzmodernonlytag\n\npackage p\n",
+	} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(src), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	tags, err := Census(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var legacy, modern bool
+	for _, tag := range tags {
+		switch tag.Name {
+		case "zzlegacyonlytag":
+			legacy = true
+		case "zzmodernonlytag":
+			modern = true
+		}
+	}
+	if !modern {
+		t.Error("//go:build tag not found — the census is broken outright")
+	}
+	if !legacy {
+		t.Fatalf("LEGACY // +build TAG NOT FOUND: census returned %v — a suite hidden behind the old syntax would be invisible to this gate, which is the failure it exists to prevent", tags)
+	}
+}
+
 func moduleRoot(t *testing.T) string {
 	t.Helper()
 	dir, err := os.Getwd()
