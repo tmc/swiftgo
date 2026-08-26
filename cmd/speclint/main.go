@@ -64,6 +64,7 @@ func run(args []string) error {
 	strict := fs.Bool("strict", false, "also check quoted fragments near the cited line")
 	window := fs.Int("quote", 12, "lines above and below a citation searched for its fragment")
 	errata := fs.String("errata", "", "comma-separated errata records whose quoted citations are exempt")
+	catalogue := fs.String("catalogue", "", "comma-separated spec records that are catalogues of known-bad citations (QUOTATION class, excluded from problems)")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -93,6 +94,13 @@ func run(args []string) error {
 	if len(files) == 0 {
 		return fmt.Errorf("no specification records found")
 	}
+	catSet := map[string]bool{}
+	for _, c := range strings.Split(*catalogue, ",") {
+		c = strings.TrimSpace(c)
+		if c != "" {
+			catSet[c] = true
+		}
+	}
 
 	landed := map[string]bool{}
 	manData, err := os.ReadFile(filepath.Join(*root, "docs/specs/evidence-2026-08-25/MANIFEST"))
@@ -111,6 +119,10 @@ func run(args []string) error {
 		return err
 	}
 	for _, f := range files {
+		if catSet[f] {
+			l.catalogued += citationCount(f)
+			continue // QUOTATION: a catalogue of known-bad citations is not itself a claim
+		}
 		if err := l.checkFile(f); err != nil {
 			return err
 		}
@@ -159,8 +171,9 @@ type linter struct {
 	problems    []problem
 
 	total       int
-	checked     int                            // citations whose path resolved
-	bare        int                            // citations naming a file with no directory
+	checked     int // citations whose path resolved
+	bare        int // citations naming a file with no directory
+	catalogued  int
 	spanned     int                            // resolved citations carrying a line span
 	quoted      int                            // spans -strict actually adjudicated
 	unquoted    int                            // spans -strict skipped for want of a fragment
@@ -512,6 +525,15 @@ func (l *linter) resolve(spec, path string) (string, int) {
 	return "", -1
 }
 
+// citationCount counts backticked path[:span] citations in a file.
+func citationCount(path string) int {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return 0
+	}
+	return len(citeRE.FindAllString(string(data), -1))
+}
+
 func countLines(path string) int {
 	f, err := os.Open(path)
 	if err != nil {
@@ -540,6 +562,9 @@ func (l *linter) report(w io.Writer) {
 	})
 	for _, mt := range l.missingTwin {
 		fmt.Fprintf(w, "missing-landed-twin: %s (the durable copy of this evidence is GONE — restore from git history: docs/specs/evidence-2026-08-25/)\n", mt)
+	}
+	if l.catalogued > 0 {
+		fmt.Fprintf(w, "# %d citations in catalogue records excluded as QUOTATION (known-bad catalogues cite themselves)\n", l.catalogued)
 	}
 	for _, t := range l.landedTwins {
 		fmt.Fprintf(w, "landed-twin: %s\n", t)
