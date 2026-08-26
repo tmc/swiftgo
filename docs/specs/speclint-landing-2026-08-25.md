@@ -291,3 +291,102 @@ The four line-range citations, all shifted-line, none multi-span:
     docs/specs/swiftui-empty-leaf-footprint-2026-08-23.md:71 swiftui/hstack_darwin_arm64.go:71     (68 lines)
 
 bare-name (348) is not graded; external (73) is out of this tree's scope.
+
+---
+
+## SECOND CORRECTION BANNER — 2026-08-25, `-strict` pass and instrument contamination
+
+Two findings, both of which change how the 464 should be read. Nothing above
+is edited.
+
+### 1. `-strict` DOES NOT BOUND THE BANNER-SHIFT CLASS. Reporting that plainly.
+
+It was named as the instrument that would bound line drift. It cannot, and its
+raw counts are not a measurement of anything. Four reasons, each measured:
+
+**(a) Coverage is a minority, and the tool did not previously say so.** Of 1386
+resolved citations, only 448 carry a line span at all. Of those spans, only 150
+were adjudicated; 374 were skipped in silence because `checkQuote` returns
+without a verdict when the spec line offers no backticked fragment. So at best
+150 of 1386 citations — 11% — were checked for line correctness. A count of
+failures over an unstated 11% denominator is the same error this whole record
+exists to document. FIXED: the `-strict` summary now prints its coverage,
+
+    # quote coverage: 448 of 1386 resolved citations carry a line span;
+    #   of their spans 150 adjudicated, 374 skipped for want of a fragment
+
+pinned by `TestQuoteCoverageIsReported`.
+
+**(b) The failure count is a function of the window, with no plateau.** Sweeping
+`-quote`: 0→91, 1→88, 3→83, 6→76, 12→69, 25→64, 50→54, 200→39, 5000→22. Smooth
+and monotone; it never converges. No value of the parameter is "the" bound.
+
+**(c) It is blind to exactly the shifts that matter, by construction.** A
+fragment found anywhere within ±N lines passes. The banner-shift class moves
+citations by roughly the height of a banner, and at the default window any
+shift of 12 lines or fewer is invisible.
+
+**(d) HAND-CHECKED FALSE POSITIVES, at a high rate.** Two spot-checks, two
+false positives:
+
+- `swiftmangle/function.go:550-560` reported failing on `Init.TypeKinds`. The
+  citation is CORRECT — `TypeKinds` is at :556. `identRE` captured the dotted
+  form `Init.TypeKinds` and searched for that literal, which the code never
+  spells. 14 of the 69 failures (9 of the 22 at whole-file window) carry a
+  dotted fragment and are suspect on this ground alone.
+- `swiftui/hstack_darwin_arm64.go:33-49` reported failing on `stackS1`. The
+  spec line reads "`swiftui/hstack_darwin_arm64.go:33-49`, generalized in
+  `stackS1`" — two different referents in one sentence. `stackS1` lives in
+  `internal/swiftuiprobe/s1gen/main.go` and was never claimed to be in the
+  cited file. `checkQuote` requires every citation on a line to be near some
+  identifier from that line, which prose does not obey.
+
+**Conclusion: the banner-shift class remains UNBOUNDED and UNMEASURED.** The 4
+line-range hits still bound line drift only from below. `-strict`'s 69 is not
+an upper bound, not a lower bound, and not adjudicated. It is not carried
+forward as a finding. Bounding this class needs a different instrument — one
+that reads the cited span and the fragment's true location, rather than testing
+proximity to any identifier that shares a line.
+
+### 2. ROUGHLY A THIRD OF THE 464 IS INSTRUMENT CONTAMINATION.
+
+`index` walked into the four agent worktrees under `.claude/worktrees/`, each a
+full second copy of the tree. Every duplicated basename became ambiguous, so
+bare-name citations that resolve uniquely in a clean checkout were demoted into
+the ungradeable class. Controlled, same commit `ebbe131`, same 1846 citations:
+
+| tree | bare-name | resolved | problems |
+|---|---:|---:|---:|
+| main checkout, 4 nested worktrees present | 348 | 1386 | **464** |
+| clean checkout, none present | 176 | 1545 | **305** |
+
+190 problems appear in the first and not the second. `header.go` is one file in
+a clean tree and five with the worktrees indexed.
+
+FIXED: `index` no longer descends into a directory holding its own `.git`.
+Pinned by `TestNestedCheckoutNotIndexed`, which reddens when the skip is
+removed. Same command, same commit, after the fix: **280 problems**.
+
+**Both statements about 464 are true and must be quoted together: it
+reproduces exactly, and about a third of it is an artifact of which worktrees
+happened to exist in the checkout that day.** It is a valid record of a
+measurement and not a count of citation rot.
+
+### 3. The bare-name class is known-not-clean.
+
+`docs/specs/speclint-errata-2026-08-25.md`, landed on this branch from rescued
+commit `764b5c5`, hand-verified seven citation rots. FIVE of them land in the
+ungraded bare-name bucket today, because they are cited without a directory —
+`shape.go:115` and `shape.go:802` against a 107-line `swiftcall/shape.go`,
+plus three deleted `.swift` files. So the bare-name class is not merely
+unadjudicated; it demonstrably contains rot no graded class reports.
+
+### OPEN, carried forward deliberately
+
+- **The 164 bare-name citations remain UNGRADED.** A 3-of-3 sample is not a
+  basis for grading them, and five are already known rot. Honestly ungraded,
+  not swept.
+- **The banner-shift class is unbounded**, per section 1. This is the largest
+  open hole in the citation corpus and no number in any record bounds it.
+- **`missing-file` reads 39 here and 37 in `0a09a83`.** The two-citation
+  difference is not adjudicated.

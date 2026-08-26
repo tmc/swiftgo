@@ -117,11 +117,14 @@ type linter struct {
 	window   int
 	problems []problem
 
-	total   int
-	checked int                 // citations whose path resolved
-	bare    int                 // citations naming a file with no directory
-	lines   map[string]int      // source file -> line count, or -1 if absent
-	byBase  map[string][]string // basename -> paths in the tree
+	total    int
+	checked  int                 // citations whose path resolved
+	bare     int                 // citations naming a file with no directory
+	spanned  int                 // resolved citations carrying a line span
+	quoted   int                 // spans -strict actually adjudicated
+	unquoted int                 // spans -strict skipped for want of a fragment
+	lines    map[string]int      // source file -> line count, or -1 if absent
+	byBase   map[string][]string // basename -> paths in the tree
 }
 
 // index records every file in the tree by basename so that a citation naming
@@ -137,11 +140,29 @@ func (l *linter) index() error {
 			if name == ".git" || name == "node_modules" {
 				return filepath.SkipDir
 			}
+			// Do not walk into a nested checkout. An agent worktree under
+			// .claude/worktrees, or any other repository vendored inside
+			// this one, holds a second copy of nearly every file in the
+			// tree. Indexing those copies makes almost every basename
+			// ambiguous, which silently demotes resolvable bare-name
+			// citations into the ungradeable bare-name class. Measured on
+			// this repo with four such worktrees present: 464 problems
+			// against 305 for the same commit without them.
+			if p != l.root && isCheckout(p) {
+				return filepath.SkipDir
+			}
 			return nil
 		}
 		l.byBase[name] = append(l.byBase[name], p)
 		return nil
 	})
+}
+
+// isCheckout reports whether dir is the root of a git checkout: it holds a
+// .git directory, or the .git file a worktree uses to point at its parent.
+func isCheckout(dir string) bool {
+	_, err := os.Stat(filepath.Join(dir, ".git"))
+	return err == nil
 }
 
 // citeRE matches a backtick-quoted source citation. The path must carry a
@@ -201,6 +222,9 @@ func (l *linter) checkCitation(spec string, specLine int, text, path, spans stri
 	}
 	l.checked++
 	ord := l.total
+	if strings.TrimPrefix(spans, ":") != "" {
+		l.spanned++
+	}
 	for _, span := range strings.Split(strings.TrimPrefix(spans, ":"), ",") {
 		if span == "" {
 			continue
@@ -239,8 +263,12 @@ func (l *linter) checkQuote(spec string, specLine, ord int, text, src string, lo
 		want = append(want, id)
 	}
 	if len(want) == 0 {
+		// No fragment to check against: this span is NOT adjudicated.
+		// Counting it as passing would certify something never checked.
+		l.unquoted++
 		return
 	}
+	l.quoted++
 	body, err := os.ReadFile(src)
 	if err != nil {
 		return
@@ -361,4 +389,13 @@ func (l *linter) report(w io.Writer) {
 	}
 	fmt.Fprintf(w, "# %d citations = %d resolved + %d unresolved; %d problems on %d citations\n",
 		l.total, l.checked, l.total-l.checked, len(l.problems), len(seen))
+	if l.strict {
+		// Coverage, not just failures. checkQuote can only adjudicate a span
+		// that has a fragment to check against; the rest are skipped in
+		// silence. Reporting only the failures would present a check of the
+		// adjudicated minority as a clean bill for the whole population.
+		fmt.Fprintf(w, "# quote coverage: %d of %d resolved citations carry a line span; "+
+			"of their spans %d adjudicated, %d skipped for want of a fragment\n",
+			l.spanned, l.checked, l.quoted, l.unquoted)
+	}
 }

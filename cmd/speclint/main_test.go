@@ -160,3 +160,78 @@ func TestMultiSpanCitationYieldsOneProblemPerSpan(t *testing.T) {
 			"text rather than ordinal would collapse the two gone.go citations", len(byOrd))
 	}
 }
+
+// TestNestedCheckoutNotIndexed pins the contamination that inflated the
+// published figure. A nested checkout -- an agent worktree under
+// .claude/worktrees, or any vendored repository -- holds a second copy of
+// nearly every file. Indexing those copies makes basenames ambiguous, which
+// silently demotes a resolvable bare-name citation into the ungradeable
+// bare-name class. Measured on the real repo with four such worktrees
+// present: 464 problems against 305 for the same commit without them.
+func TestNestedCheckoutNotIndexed(t *testing.T) {
+	files := map[string]string{
+		"pkg/header.go":     "package pkg\nvar A int\n",
+		"docs/specs/one.md": "cites `header.go:2` by bare name\n",
+	}
+	root := tree(t, files)
+	if l := lint(t, root); len(l.problems) != 0 {
+		t.Fatalf("baseline: bare name is unique and must resolve, got %v", l.problems)
+	}
+
+	// Plant a nested checkout holding a second header.go. Without the skip
+	// the basename becomes ambiguous and the citation is demoted.
+	nested := filepath.Join(root, ".claude", "worktrees", "agent-x")
+	if err := os.MkdirAll(filepath.Join(nested, "pkg"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(nested, "pkg", "header.go"), []byte("package pkg\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	// A git worktree marks its root with a .git FILE, not a directory.
+	if err := os.WriteFile(filepath.Join(nested, ".git"), []byte("gitdir: /elsewhere\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	l := lint(t, root)
+	if len(l.problems) != 0 {
+		t.Fatalf("a nested checkout was indexed and demoted a resolvable citation: %v", l.problems)
+	}
+	for _, p := range l.byBase["header.go"] {
+		if strings.Contains(p, ".claude") {
+			t.Fatalf("nested checkout copy %s was indexed", p)
+		}
+	}
+}
+
+// TestQuoteCoverageIsReported guards the -strict pass against being read as a
+// clean bill for the whole population. checkQuote can only adjudicate a span
+// that has a fragment to check against; the rest are skipped in silence.
+// Reporting failures without that denominator would present a check of the
+// adjudicated minority as coverage of everything.
+func TestQuoteCoverageIsReported(t *testing.T) {
+	root := tree(t, map[string]string{
+		"pkg/a.go": "package pkg\nfunc Marshal() {}\n",
+		// First citation carries a fragment (Marshal) and is adjudicable.
+		// Second carries none, and must be counted as skipped, not passed.
+		"docs/specs/q.md": "`Marshal` at `pkg/a.go:2`\n\nplain `pkg/a.go:1`\n",
+	})
+	l := &linter{root: root, strict: true, window: 12, lines: make(map[string]int)}
+	if err := l.index(); err != nil {
+		t.Fatal(err)
+	}
+	if err := l.checkFile(filepath.Join(root, "docs/specs/q.md")); err != nil {
+		t.Fatal(err)
+	}
+	if l.quoted != 1 {
+		t.Fatalf("adjudicated spans = %d, want 1", l.quoted)
+	}
+	if l.unquoted != 1 {
+		t.Fatalf("skipped spans = %d, want 1; a span with no fragment must be "+
+			"counted as unadjudicated, never as passing", l.unquoted)
+	}
+	var buf strings.Builder
+	l.report(&buf)
+	if !strings.Contains(buf.String(), "quote coverage:") {
+		t.Fatalf("-strict report omits its coverage denominator:\n%s", buf.String())
+	}
+}
