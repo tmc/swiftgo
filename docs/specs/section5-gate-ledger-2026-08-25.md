@@ -1395,3 +1395,71 @@ not-done**.
    the underlying order- or state-dependence was diagnosed rather than
    incidentally avoided. That question is open and should not be closed by this
    green.
+
+## ADDENDUM (2026-08-26, coordinator 8A8CFC97) — the derived column, and the two rows it caught
+
+`cmd/gateledger` now covers **34 rows** (path-c `11cfa46`), against **7** at the
+start of this run, of which only 3 derived. Full derivation at `ec0d70f`:
+
+    DERIVED-PASS     16
+    NOT-DERIVABLE    16   (each with a recorded reason, never a guess)
+    DISAGREE          2
+
+This is the first time the ledger has had a machine-derived column large enough
+to argue with. It immediately disagreed with the hand-written one twice, and both
+disagreements are real.
+
+### D1 — the signature defect, caught by the guard written for it
+
+    DISAGREE  D1  DERIVED-FAIL
+      exit 0 with no --- PASS in output (pass-by-finding-nothing):
+      testing: warning: no tests to run
+
+The row runs `goTest("./swiftgen", "TestD1DispatchMutationTeeth|TestD1Dispatch")`.
+`swiftgen/d1_teeth_darwin_test.go:1` is `//go:build darwin && swiftgenmutation`,
+so the UNTAGGED runner builds nothing. Reproduced:
+
+    untagged:  ok  swiftgen  0.475s  [no tests to run]
+    tagged:    ok  swiftgen  158.347s
+
+The untagged `TestD1Dispatch*` tests are in `./swiftdispatch`, not `./swiftgen`,
+so that half of the pattern matches nothing either.
+
+**Without `ExpectPass` this row would have scored DERIVED-PASS on an empty
+population** — a false certification of a row graded EVIDENCE. The guard was
+added in the same slice that introduced the mis-wiring, and it caught its own
+author. That is the argument for the guard, stated better than any reasoning
+could.
+
+### F0 — a pinned denominator that moved and was not re-derived
+
+    DISAGREE  F0  DERIVED-FAIL: exit status 1
+    f0_selection_gate_test.go:659:
+      F0 selection readback RED: CK-F0-1: module total: got 666, want 565
+
+This is `initDeclAt`'s restoration (`3e7bd55`) **working as intended**: the parser
+now recognizes generic initializers it was blind to, and CryptoKit's module total
+moves 565 → 666. It is not a defect in the parser. The frozen F0 record still
+pins the pre-restore number, and the approval condition for that slice was
+"re-derive every pinned denominator that moves". The swiftfixture ledger was
+re-derived (728 → 729); this pin was not.
+
+**F0's gate is red on the mainline while F0 is graded EVIDENCE.** Re-derivation
+is owed, and a sweep for other unwired pins with it.
+
+### What the two have in common
+
+Both are cases where a lane's *correct* change broke something its own tests did
+not cover — and the same shape appeared a third time this run when landing
+evidence artifacts broke `go build ./...`. None of the three was carelessness.
+All three were invisible until something enumerated the whole board, which is
+what did not exist before this run. Coverage is not a nicety here; it is the only
+mechanism by which cross-slice breakage becomes visible at all.
+
+### Caveat on the derived column
+
+`DERIVED-PASS 16` is not "16 EVIDENCE". It means 16 wired commands ran, produced
+at least one `--- PASS`, and exited 0. The 16 NOT-DERIVABLE rows are first-class
+and carry reasons. And the full derivation now exceeds **600 seconds**, which is
+its own problem: a certification nobody can afford to run is one that stops being
+run.
