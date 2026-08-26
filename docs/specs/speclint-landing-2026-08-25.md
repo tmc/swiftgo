@@ -586,3 +586,103 @@ and the dominant remaining defect is fragment-to-citation attribution in
 markdown table rows, not symbol resolution. A second non-bound reported as a
 bound would be worse than the first for arriving with better machinery. It is
 not a bound, and no further instrument is attempted on this branch.
+
+---
+
+## FIFTH BANNER — 2026-08-25, this record's own citation rotted, and a coverage hole it exposed
+
+Appended after this branch merged to `main-pi-session` at `8bcc627`. It
+corrects a citation in this record and names a limitation the correction
+uncovered.
+
+### The citation, superseded
+
+Lines 431 and 542 (re-derived with `grep -n 'mainloop_darwin.go:206'`) both
+cite `swiftmainloop/mainloop_darwin.go:206` for `Loop.Run`, describing it as
+the proof case that the declaration matcher passes a correct citation the
+proximity matcher wrongly failed.
+
+**`Loop.Run` is now at line 215, not 206.** The verdict recorded at :431 and
+:542 was true when measured and is false now.
+
+The finding those lines were making STANDS, and is if anything strengthened:
+the matcher passed that citation while it was correct, and now fails it with
+
+    docs/specs/speclint-landing-2026-08-25.md:431: quote:
+      swiftmainloop/mainloop_darwin.go:206 (Loop.Run is declared at 215)
+
+naming the true line. The same case exercised both directions against a real
+transition rather than a fixture, within a day, unplanned.
+
+### Cause: a merge between measurement and publication, not an authoring error
+
+`3cc2e10` ("swiftmainloop: make the A2 gates' bounded wait actually bound")
+inserted nine lines into `swiftmainloop/mainloop_darwin.go` above the
+declaration. Nobody mis-cited anything: the author of
+`docs/specs/a2-actors-and-main-actor-2026-08-25.md:118` verified :206 before
+committing, and so did I.
+
+**Two independent records rotted from one insertion, and that is the
+generalisable fact.** A citation's correctness has a shelf life measured in
+merges, not in review quality. Verifying a line before publishing does not keep
+it true, and no amount of author care substitutes for a checker run after the
+tree moves. This is the argument for running speclint as a gate rather than as
+an audit.
+
+### THE COVERAGE HOLE: a citation inside a fenced or indented block is invisible BY CONSTRUCTION
+
+`:431` was flagged. **`:542` was not** — same file, same rotted citation, same
+wrong line number. `:542` sits in an indented block and carries no backticks,
+and `citeRE` requires backticks, so the instrument cannot see it. `checkFile`
+additionally skips fenced blocks outright.
+
+A live witness for the limitation in the same file as the limitation:
+
+| line | form | seen by the instrument |
+|---|---|---|
+| 431 | backticked, in a markdown table row | YES — flagged, true line named |
+| 542 | unbackticked, inside an indented block | **NO — invisible** |
+
+**Why this hole is worse than its size suggests.** This project's records are
+dense with pasted transcripts, run logs, command output, and quoted
+disassembly — precisely where a `file:line` is written plainly without
+backticks, and precisely the material a reader treats as verbatim evidence.
+**The instrument is blindest in the region carrying the highest density of
+verbatim claims.**
+
+Sized, cheaply and as a LOWER bound. Scanning all 236 records for a
+`path:line` pattern regardless of backticks:
+
+    651  in ordinary prose      (reachable in principle)
+    108  inside fenced blocks   (invisible)
+     63  inside indented blocks (invisible)
+    ---
+    171  invisible by construction
+
+A lower bound only: the probe's own regex is one spelling of a citation, and
+citations written in other forms are counted by neither side.
+
+**READ THIS BEFORE QUOTING A CLEAN RESULT.** "speclint reports no problems in
+this file" means *no problem among the backticked citations outside fenced and
+indented blocks*. It does NOT mean the file's citations are checked. Reading a
+clean speclint result as "this record's citations are correct" is unsupported
+on two independent grounds — this one, and the 5% line-adjudication coverage.
+
+NOT FIXED. Extracting citations from fenced blocks is a different instrument,
+and this branch has already stopped twice rather than half-build one. Flagged
+and sized; deliberately not attempted.
+
+### Consolidated limitations — all three, so none is read alone
+
+1. **Line adjudication covers 80 of 1579 resolved citations (5%).** A resolved
+   citation asserts the PATH exists, never that the LINE is right.
+2. **Fragment-to-citation attribution is defective in markdown table rows.**
+   20 of 34 quote failures come from table rows, where every backticked
+   identifier in a cell is attributed to every citation in it.
+3. **Citations inside fenced or indented blocks are invisible.** At least 171
+   in the corpus, concentrated in pasted evidence.
+
+And the sentence every conclusion from this instrument sits inside: `Loop.Run`
+was caught because it fell in the adjudicated 5%. **Had it fallen in the other
+95%, the rot would have landed silently and nobody would know.** That is why
+the coverage line, and not the problem count, is this tool's important output.
