@@ -1185,3 +1185,55 @@ row replacement + conditionals remain UNMEASURED). S3: BLOCKED →
 COVERED-STATIC (8 runtime clauses named UNMEASURED). S4: SUSPENDED-PREMISE-
 UNVERIFIED remains the premise status AND gains GATE-EXISTS-ABSENT-DOMINANT
 (0/56 bound). No row becomes EVIDENCE.
+
+## ADDENDUM (2026-08-25, coordinator 8A8CFC97) — a SECOND hidden tagged suite, and it is RED
+
+Stage 1 of the finishing run closed a specific hole: `go test ./...` read green
+while the `swiftgenmutation`-tagged suite was red, because `./...` never builds
+tagged files. That fix is real and it is landed.
+
+**The same hole exists a second time, under a different tag, and nobody had
+looked.**
+
+    $ grep -rl swiftuioracle --include=*.go .   |   90 files
+    $ go test -run TestLifecycleOracle ./swiftui/
+      ok  github.com/tmc/swiftgo/swiftui  [no tests to run]
+    $ go test -tags swiftuioracle -run TestLifecycleOracle ./swiftui/
+      --- FAIL: TestLifecycleOracle (0.17s)
+      FAIL  github.com/tmc/swiftgo/swiftui  132.533s
+
+`swiftui/lifecycle_darwin_arm64_test.go:1` is `//go:build darwin && arm64 &&
+swiftuioracle`. The ordinary command reports **`no tests to run`** and exits 0 —
+which is the project's signature failure mode verbatim: a `-run` pattern that
+matches nothing is indistinguishable from a pattern that matches and passes.
+
+### Why this specifically matters
+
+The ledger's S5 row cites this file as S5's positive evidence:
+"`swiftui/lifecycle_darwin_arm64_test.go` oracle+mutation PASS". **That claim
+does not hold at HEAD.** `TestLifecycleOracle` fails — a child panic,
+`makeslice: len out of range`, reported by records F2923D7E at `:101/:38` and
+reproduced independently here under the tag.
+
+The file is UNCHANGED this run (`git log 29134ab..HEAD -- <file>` → 0 commits),
+so this is inherited, not introduced. It is the **fourth** stale ledger claim
+found during this run, after the census demand-path gap, R1 clause 6's
+`cmd/speclint` basis, and F1's "no running consumer" reason.
+
+### Consequences, stated rather than resolved
+
+1. **R1 clause 1 ("Section 5 is green") fails for one more reason than
+   recorded.** It is not only the `swiftgenmutation` suite and the runtime
+   matrix; a 90-file oracle suite is also unbuilt by the default path and is
+   currently red.
+2. **S5's positive evidence must be re-derived before S5 is graded**, in either
+   direction. A row whose cited gate panics is not PARTIAL-for-breadth; its
+   basis is unverified.
+3. **The Stage 1 remedy is incomplete as a class fix.** It addressed one tag by
+   name. A tree that hides tests behind build tags needs a gate over *tags*, not
+   over one tag — something that enumerates every build constraint in the module
+   and asserts each tagged population is either run somewhere or explicitly
+   declared out of scope. Recorded as owed; not built here.
+
+No grade is changed by this addendum. It records a measurement and withdraws the
+S5 row's stated basis pending re-derivation.
