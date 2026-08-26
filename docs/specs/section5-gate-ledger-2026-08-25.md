@@ -2780,3 +2780,79 @@ claim that "two of twelve is a floor, not a sample" was right about being a floo
 The sharpest instance is S6-R: its reason had been stale **since the same lane's own freeze
 commit landed**. A lane's own work invalidated its own recorded reason, and nothing noticed
 until the reasons were treated as claims requiring re-derivation.
+
+---
+
+## ADDENDUM — 2026-08-26, session 8A8CFC97: D2 REGRADED DOWN — I cited a mechanism that does not exist
+
+Appended, not edited. This retracts a grade this session awarded.
+
+### The error
+
+At `907e67d` this ledger moved **D2 from PARTIAL to EVIDENCE**, and the stated basis was
+that `TestGenerateFixture` now catches the selector-route-order mutation via
+
+> "the element-wise accepted-identity comparison, which is the check a count would have
+> let through"
+
+**That comparison does not exist.** Verified at HEAD:
+
+```
+swiftgen/swiftgen_darwin_test.go:756    wantIdentities := []string{ … }
+swiftgen/swiftgen_darwin_test.go:1131   _ = wantIdentities
+```
+
+The list is constructed and then explicitly discarded. `30b38bc` added single-identity
+membership plus `objcBindingByGoName` — not an element-wise comparison of the accepted set.
+
+I recorded a mechanism I had not read. The grade rested on it.
+
+### Found by the adversary lane, and it is the sweep's best result
+
+`B7E6CA9B` reproduced it decisively: with a count-only checker mutation, the route-order
+mutation **escapes** `TestGenerateFixture`. Its assessment is exact — the effect holds for
+this particular mutation, but any drop or swap of a non-D2b identity escapes the checker.
+**The named vacuity shape survives one level down, inside the discarded list.**
+
+### Regrade
+
+**D2 returns to PARTIAL.** The tally goes to **13 EVIDENCE · 11 PARTIAL · 3 not-done.**
+
+This is the second grade this session has moved down on evidence (with F0 and F1), and the
+first moved down because *this ledger's own stated reason was false* rather than because a
+gate went red.
+
+### The fix is one line, and the material is already present
+
+Compare `gotIdentities` element-wise against `wantIdentities` instead of discarding it. The
+list exists at `:756`; only the comparison is missing. D2 can return to EVIDENCE once that
+lands **and** the route-order mutation is shown to be caught by it — with a planted
+positive, not by inspection, since inspection is precisely what failed here.
+
+### The lesson, stated against myself
+
+This ledger has spent the day insisting that a reason quoted from a record must be
+re-derived before anyone is dispatched against it, and that a commit message is a claim
+whose diff wins. **I awarded a grade on a mechanism I had not opened the file to check.**
+The rule was applied to every lane and not to myself.
+
+A grade is a claim like any other. The correct standard for awarding EVIDENCE on "the
+mutation is now caught" is to run the mutation and watch the gate go red — the same
+planted-positive discipline demanded of every lane in this document.
+
+### Separately: a finding of the adversary lane REFUTED
+
+The same sweep reported that `b72f099` introduced a new defect — `Cmds` versus
+`TestTableIntegrity` reading `r.Cmd`, leaving D1 "unwired with no stated reason" and
+`TestTableIntegrity` FAILING at `b465b0c`.
+
+Checked out `b465b0c` in a **detached worktree**: `TestTableIntegrity` **PASSES** (0.21s).
+The mechanism is also wrong — `gateledger_test.go:26` reads
+`wired := r.Cmd != nil || len(r.Cmds) > 0`, with a dedicated `case len(r.Cmds) > 0` at
+`:43`, and D1 sets `Cmds`.
+
+Almost certainly a shared-tree transient: the records lane was mid-edit with both
+`gateledger.go` and `gateledger_test.go` dirty. **This session hit the identical transient
+minutes earlier** — one run FAIL, the next PASS on the same target — and caught it only by
+re-running in isolation. Findings must be reproduced in a detached worktree at a named
+commit before they are filed.
