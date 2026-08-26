@@ -274,3 +274,56 @@ a conversation between sessions rather than an input to a measurement. Listing t
 inflate this table with rows that downgrade nothing.
 
 Stamped `62dae77`.
+
+---
+
+## AMENDMENT (2026-08-26, session 8A8CFC97) — the per-claim pass, at `faf594d`
+
+Appended, not edited. The previous amendment named this as remaining and did not do it. It
+is done here, and the finding is narrower than "nine records are fine".
+
+### What was measured
+
+For each of the ten records citing an UNEVIDENCED artifact: does it also cite an in-tree
+file that **exists at HEAD**, giving a reader something checkable without the missing input?
+
+| record | in-tree artifacts it cites |
+|---|---|
+| `async-probe-2026-08-07` | `swiftcall/doc.go` |
+| `swiftui-empty-leaf-footprint-2026-08-23` | `swiftui/hstack_darwin_arm64.go`, `swiftui/leaves_darwin_arm64.go`, `example/swiftuicounter/…` |
+| `f1-coreai-receiver-chain-2026-08-17` | `internal/coreaidelegates/coreaidelegates.go`, `swiftgen/emit_classref.go`, `swiftgen/b3b_plan_darwin_test.go` |
+| `g2m-manifests-2026-08-16` | `swiftgen/g2m_manifest_test.go`, `swiftgen/g2m_teeth_darwin_test.go`, `swiftgen/drift_darwin_test.go` |
+| `g5-mlx-u1a-2026-08-13` | `swiftgen/testdata/mlx-u1a-selection.json`, `swiftgen/swiftgen_test.go` |
+| `direct-resolution-ledger-2026-08-24` | `swiftui/direct_resolution_ledger_darwin_arm64_test.go`, `internal/swiftuiprobe/testdata/v2/direct_resolution.json` |
+| `release-gate-topology-2026-08-16` | `swiftgen/mutationmanifest_test.go`, `swiftgen/doc.go` |
+| `effort-model-2026-08-20` | `cmd/swiftgo/census.go`, `swiftgen/shape.go`, `internal/fixture/build_darwin.go` |
+| `section5-gate-ledger-2026-08-25` | `cmd/speclint/main.go`, `cmd/gateledger/merge.go` |
+| **`executor-donation-2026-08-07`** | **none** |
+
+### The one record with nothing checkable in-tree
+
+`executor-donation-2026-08-07.md` cites, in full: four scratch probes
+(`subject.swift`, `subject2`, `subject3`, `subject4`), four Swift toolchain sources
+(`CFExecutor.swift`, `DispatchExecutor.swift`, `PlatformExecutorDarwin.swift`,
+`stdlib/public/Concurrency/ExecutorImpl.swift`), one runtime header
+(`include/swift/Runtime/Concurrency.h`), and two sibling spec records.
+
+**Not one is a file in this repository.** And no test anywhere in the tree names executor
+donation — `grep -rln` over `*_test.go` returns nothing.
+
+Its upstream citations are recoverable at a recorded tag, so the record is not
+irrecoverable; but **its measured inputs are gone and nothing in this repository exercises
+its conclusion.** It is the single record of the ten that a reader cannot begin to check
+from this repository alone, and it is dispositioned UNEVIDENCED without qualification.
+
+### What this pass does NOT establish
+
+It measured **existence**, not support: that nine records cite in-tree files which exist,
+so a reader has something to open. It did **not** verify that those files bear on the
+conclusions drawn. A record can cite a real test that proves something adjacent.
+
+So the correct reading is: **nine records are checkable and one is not.** Whether the nine
+are *correct* is a separate question this amendment does not answer, and claiming otherwise
+would be the labelling failure this document exists to prevent.
+
+Stamped `faf594d`.
