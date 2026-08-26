@@ -3911,3 +3911,55 @@ Six errors, all recorded here with their corrections. **Four were caught by runn
 something rather than reading it; one by an arithmetic residue that would not close; one by
 another lane.** None was caught by re-reading a diff, which is the method that feels most
 like diligence and has produced nothing all day.
+
+---
+
+## ADDENDUM — 2026-08-26, session 8A8CFC97: clause 6's disposition record has gone stale
+
+Appended, not edited. A finding, not a fix: the record is instruments' and that lane is
+idle rather than mid-edit, so this is a handoff.
+
+### The claim it makes
+
+`docs/specs/clause6-disposition-2026-08-26.md:3` opens:
+
+> "Baseline after QUOTATION exclusion: **1970 citations = 1727 resolved + 243 unresolved**.
+> Every unresolved row is in exactly one class below."
+
+That sentence is what makes clause 6 checkable: *every* unresolved citation dispositioned.
+
+### It no longer describes the corpus
+
+```
+                     record      current     drift
+citations             1970         2058       +88
+resolved              1727         1789       +62
+bare-name              113          134       +21
+ambiguous               58           64        +6
+```
+
+**88 citations exist that the record does not cover**, so "every unresolved row is in
+exactly one class" is false at HEAD.
+
+The drift is nobody's mistake — it is the ordinary consequence of a day's work. Removing
+this ledger from the catalogue set at `732a627` returned ~180 of its citations to the
+counted population; the histogram exclusion moved bare-name; four citations resolved at
+`8c58d0a`. Every one of those was an improvement, and each invalidated a line of the record
+that describes them.
+
+### Why this is the clause's real shape
+
+Clause 6 is satisfied by **dispositions**, not by a smaller residue — recorded earlier in
+this ledger and still right. But a disposition record is a claim like any other, and it
+goes stale exactly the way a `NoControl` reason or a pinned denominator does. **It needs the
+same freshness discipline the gateledger rows now have**: a stamp naming the commit its
+counts were taken at, and a check that fails when the corpus has moved past it.
+
+Without that, clause 6 can be "satisfied" by a record describing a corpus that no longer
+exists — the same failure as a green gate asserting a stale count, one level up.
+
+### Handoff
+
+Instruments owns the record and is idle. The work is: re-derive the baseline at HEAD,
+disposition the 88, and — the part that prevents recurrence — stamp the record with the
+commit it was derived at so the next drift is visible rather than assumed absent.
