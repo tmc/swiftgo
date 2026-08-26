@@ -737,3 +737,213 @@ Those 4 are a lower bound on line drift, not a measurement of it. Bounding it
 requires the `-strict` quote-proximity pass, not yet run.
 
 Full record: `docs/specs/speclint-landing-2026-08-25.md`.
+## AMENDMENT — 2026-08-25 R1 candidate audit re-derived at `ebbe131`
+
+SUPERSEDES, re-derived with `grep -n` against this file at the time of writing:
+
+* **:447-478** — `### Table as it now stands (27 rows, at b466e09)` and its 27 rows
+  (`| B0 | RED-AT-HEAD |` at :451 through `| R1 | NO EVIDENCE |` at :477);
+* **:479-482** — the `Tally at b466e09:` paragraph;
+* **:484-495** — `### R1 gate (roadmap :206) — clause by clause`, its six-clause
+  table (:486-493) and the sentence `R1 remains NO EVIDENCE. Five of six clauses
+  fail.` (:495);
+* **:514-520** — `### Honest bottom line` and its paragraph.
+
+Those blocks describe the tree at `b466e09`, which was RED (22 `--- FAIL`).
+Nothing below is carried forward from them; every row was re-derived. The
+b466e09 text is preserved unedited above.
+
+Not superseded and still in force: Amendment 9 (:547, S6 withdrawal), the F0/F1
+correction banner (:591), and the A2 amendment (:626) — their *reasoning*
+stands; their grades are re-derived below and any change is stated.
+
+### Environment — disclosed, because two rows depend on it
+
+Worktree `/Users/tmc/tmp/swiftgo-fin-audit`, branch `fin/audit`, from `ebbe131`,
+`git status --short` empty before and after. Host: go1.27.0 darwin/arm64.
+
+This host **does not** have the `swiftui` sibling checkout at the path a
+worktree derives (`filepath.Dir(moduleRoot)/swiftui`, `internal/census/sibling.go:26`).
+I provided it: `ln -s /Volumes/tmc/go/src/github.com/tmc/swiftui /Users/tmc/tmp/swiftui`.
+**Every green below that touches `swiftui` or `internal/census` holds only because
+I did that.** Run bare, the same tree reports 2 `--- FAIL` (`TestS1ModifierSymbolsGate`,
+`TestS1GenericOrderGate`, both `swift build: chdir /Users/tmc/tmp/swiftui/internal/swift:
+no such file or directory`) and 2 `--- SKIP` (`TestM0CensusGate`,
+`TestM0CensusMutationTeeth`). That is an environment artifact of the worktree,
+**not** a code regression — the same commit is green in the primary checkout,
+where the sibling is a real sibling.
+
+Also host-dependent and **not** run here: everything gated on
+`/System/Library/SubFrameworks/CoreAIDelegates.framework`, which is absent. Five
+tests SKIP with the message `SKIP, which is not a pass` — the F1/F0 CoreAI arm
+has no result on this host, in either direction.
+
+### Measured
+
+    GOWORK=off go test -count=1 -timeout 90m -v ./...
+
+35 packages: 30 `ok`, 4 `[no test files]`, 1 FAIL (`swiftui`, the two sibling-path
+failures above). **2072 `=== RUN` lines**, 763 top-level `--- PASS`, 2 `--- FAIL`,
+16 `--- SKIP`. The count is nonzero; this run did not pass by finding nothing.
+Re-running `./swiftui/` with `SWIFTUI_SIBLING_REPO` set: `ok ... 7.180s`, 41
+`=== RUN`, 0 FAIL. `internal/census` with the sibling present: `TestM0CensusGate`
+PASS and `TestM0CensusMutationTeeth` PASS with all four named teeth
+(remove exported declaration / duplicate an alias / hide a tagged file / delete an
+example reference).
+
+Logs: `~/tmp/fin-audit-full-v.log`, `fin-audit-swiftui-sibling.log`,
+`fin-audit-mutation.log`, `fin-audit-mut-base31.log`, `fin-audit-execgate.log`,
+`fin-audit-execgate2.log`, `fin-audit-execmanifest{,2}.json`.
+
+### Finding 1 — the tagged mutation suite is RED, and `./...` cannot see it
+
+47 test files carry `//go:build ... swiftgenmutation`; `go test ./...` does not
+build them. Run separately:
+
+    GOWORK=off go test -count=1 -tags swiftgenmutation -timeout 90m -v ./swiftgen/
+    797 === RUN · 258 --- PASS · 4 --- FAIL · 3 --- SKIP · FAIL 1804.813s
+
+The four:
+
+| Test | Failing subtest(s) | Shape |
+|---|---|---|
+| `TestK1CryptoKitMutationTeeth` | the resolution failure dropped… | mutation string no longer matches `internal/cryptokit/cryptokit.gen.go`; harness reports `this mutation never applied and proves nothing` — a STALE tooth after regeneration |
+| `TestK2CryptoKitChainMutationTeeth` | digest read one byte short; buffer's second word as length; buffer's end pointer one byte short | mutations applied and `TestK2SHA256FromGoAgreesWithNISTAndWithSwift` **still passed** — `so it has no teeth`. All eight NIST vectors matched under a mutated digest read |
+| `TestD2bObjCSelectorDerivationTeeth` | the objc selector route not taken before the receiver route | `TestGenerateFixture` still passed against the mutated tree — no teeth |
+| `TestV1URLMutationTeeth` | the aggregate argument destroyed twice | tooth's harness cannot find its own generated file (`open testdata/v1urlgen…/foundation.go: no such file or directory`) — broken instrument, proves nothing |
+
+**Attribution, measured not inferred.** The same four run at the `31c867d`
+baseline worktree (`/Users/tmc/tmp/swiftgo-integ-base31`) fail identically —
+`V1` is in fact *worse* there (4 failing subtests vs 1). These are
+**PRE-EXISTING**, not caused by anything merged into `ebbe131`. The credit is
+the harness's: three of the four are the suite honestly announcing its own
+vacuity rather than going green.
+
+Consequence: the 5.4 `CryptoKit | EVIDENCE` row (:59) and the D2 milestone row
+both rest partly on teeth that do not bite. D2 is regraded below. The 5.4
+CryptoKit row should be regraded by its owner; I did not re-derive its full
+`71 accepted / 451 refused` manifest and do not grade it here.
+
+### Finding 2 — the S1/S2 execution gate is cold-start-fragile
+
+`TestGeneratedSupportedExecution` (`swiftui/generate_test.go:120`) is opt-in
+behind `SWIFTUI_EXECUTION_MANIFEST=1`. First run on this host: **FAIL**, 9 of 48
+operations recording no pass. Cause, isolated by re-running the named oracles
+directly: `TestBoldOracle` died on `panic: test timed out after 15s` — the child
+oracle's fixed budget, exceeded by a **cold `swift build`**. Warm re-run of the
+whole gate: `ok 97.857s`, manifest `fin-audit-execmanifest2.json` = 48 operations,
+**0 failing**, every oracle and every mutation passing.
+
+So the operation evidence is real, and the gate's 15s child budget makes it
+report RED on a cold host. Not a code defect; a gate that cannot be trusted on
+a fresh candidate machine — which is precisely what R1 clause 6 is about.
+
+### Finding 3 — the S1 sweep exclusion at `ebbe131`, re-derived
+
+`ebbe131` excludes `s1_symbol_contract_pins.go` from `TestS1PlannedSymbolsAreGenerated`,
+turning a pre-existing red green. That is a population reduction, so I did not
+take the commit message's word for it. Planting `$s7SwiftUI6CircleVACycfC` into
+`swiftui/binding_darwin_arm64.go` and running the gate:
+
+    --- FAIL: TestS1PlannedSymbolsAreGenerated
+        s1_call_darwin_arm64_test.go:125: $s7SwiftUI6CircleVACycfC is hand-written outside s1_callplans.gen.go
+
+The tooth still bites on every other non-generated file. Exclusion is by exact
+filename, not pattern. File restored from a saved copy; tree clean.
+
+### What is on the mainline now
+
+`git merge-base --is-ancestor <branch> ebbe131`: `finish/path-a`, `finish/rescope`,
+`finish/a2`, `finish/f0f1`, `finish/f2`, `finish/g` are all **ANCESTORS**. Only
+`finish/path-b` (`9bb5d70`) is **NOT**. Six of the seven slices the b466e09 audit
+found stranded have landed; their grade changes are therefore admissible now,
+and are applied below **only where I ran the gate myself**.
+
+`git log --numstat 31c867d..ebbe131` — 20 commits, 53 files, **no binary rows**.
+
+### Table — 27 rows, re-derived at `ebbe131`
+
+Every EVIDENCE row names a gate I ran in this audit. No grade is carried.
+
+| Milestone | Status at `ebbe131` | Executable gate, run by me |
+|---|---|---|
+| B0 | EVIDENCE | `TestB0LedgerGate` + `TestB0LedgerMutationTeeth` PASS in both the untagged and tagged runs |
+| B1 | EVIDENCE | `TestB1PlansValidate`, `TestB1PlanSerializationDeterministic`, `TestB1PlanMutationTeeth` PASS |
+| B2 | EVIDENCE | `TestB2AggregateMutationTeeth`, `TestB2vVectorPlan`, `TestB2vVectorMutationTeeth` PASS |
+| B3 | PARTIAL | b3a–b3f plans/refusals/teeth all PASS, plus `TestB3FrameworkSoleCounterfactual(Moves)` and `TestB3OverReleaseMutationTeeth`. PARTIAL is a SCOPE limit (framework-sole yield declined), not an evidence gap |
+| B4 | EVIDENCE | `TestB4InOutAndThrowsMutationTeeth`, `TestB4bResilientInOutTeeth`, `TestB4cNonTrivialInOutTeeth` PASS; typed-throws still refused-by-verdict |
+| C1 | EVIDENCE | `TestC1aClosureMutationTeeth`, `TestC1PanicEscapeMutationTeeth` PASS |
+| C2 | EVIDENCE | `TestC2cCallbackMutationTeeth`, `TestC2cGenerationMutationTeeth` + 10 untagged `TestC2c*` PASS |
+| D1 | EVIDENCE | `TestD1DispatchMutationTeeth` PASS (82s) + 10 untagged D1 tests |
+| **D2** | **PARTIAL — REGRADED DOWN from EVIDENCE** | `TestD2aObjCSelectorMutationTeeth`, `TestD2b2Block*Teeth`, `TestD2ForeignThreadMutationTeeth` PASS, but **`TestD2bObjCSelectorDerivationTeeth` FAILS**: the selector-route-order mutation leaves `TestGenerateFixture` green, so that tooth is vacuous. Pre-existing at 31c867d |
+| T1 | EVIDENCE | `TestT1aGenericMutationTeeth`, `TestT1bGenerationMutationTeeth`, `TestT1bMetadataOrderSwapGate`, `TestT1cMetadataAndWitnessTeeth`, `TestT1cAbsenceGateTeeth` PASS |
+| T2 | EVIDENCE | `TestT2aExistentialMutationTeeth`, `TestT2aResidencyMutationTeeth`, `TestT2bOpaqueMutationTeeth`, `TestT2bGeneratedOpaqueMutationTeeth` PASS |
+| T3 | EVIDENCE | `TestT3KeyPathMutationTeeth`, `TestT3SubscriptMutationTeeth`, `TestT3InterfaceMutationTeeth`, `TestT36StaticEmissionTeeth` PASS |
+| A1 | EVIDENCE | `TestA1AsyncMutationTeeth` + `TestA1AsyncAdmission*` PASS; 18 untagged A1 tests PASS |
+| A2 | PARTIAL | 16 untagged `TestA2*` PASS (`swiftmainloop` + `swiftgen`) plus `TestA2IsolationAdmission` / `TestA2GlobalActorIsolationNamesTheActor` in the tagged run. Named remainder unchanged and still true at HEAD: the SwiftUI pump is not wired to the main queue, and an actor INSTANCE method is refused by name (`swiftgen/async.go`) |
+| G1 | PARTIAL | `TestG1mMutationTeeth`, `TestG1SDKDeterminismMutationTeeth`, `TestG1mSignatures/InitializerAgainstCompiler`, `TestG1FactModelIsConsolidated` all PASS. PARTIAL stands because "complete interface/symbol model" is a judged criterion; a consolidation gate now exists and is green |
+| G2 | PARTIAL | `TestG2hHandleMutationTeeth`, `TestG2mManifestMutationTeeth`, `TestG2SymbolScopeMutationTeeth`, `TestG2VersionMutationTeeth`, `TestG2RuntimeCompatibilityGate`+`Mutation`, `TestG2ContractIsConsolidated` PASS. PARTIAL because the runtime matrix is still BLOCKED on a second arm64 host (Amendment 8's self-announcing gate, not a K=2 result) |
+| M0 | EVIDENCE (inventory, not parity) | `TestM0CensusGate` + `TestM0CensusMutationTeeth` (4/4 named teeth) PASS. **Environment-dependent**: requires the sibling checkout |
+| S1 | EVIDENCE | all 8 untagged `TestS1*` PASS with the sibling present — including `TestS1PlannedSymbolsAreGenerated`, RED at both b466e09 and 31c867d and **fixed at `ebbe131`** — plus tagged `TestS1GeneratedCallPlanTeeth` PASS, plus the exclusion tooth I re-derived (Finding 3) |
+| S2 | PARTIAL-CONSTRUCTED | No milestone-named gate exists. Positive evidence: the 48-operation execution manifest (warm) passes every oracle AND every mutation, covering stacks/group/ForEach composition. The row's replacement and conditionals remain unaddressed |
+| S3 | BLOCKED | **No executable gate named S3 exists** (`grep -E '^TestS3' over 1197 test names → 0`). Grade carried from the prior ledger as an unverified claim, reported as such |
+| S4 | SUSPENDED, PREMISE UNVERIFIED | **No executable gate.** Not gradable from evidence |
+| S5 | PARTIAL | `swiftui/lifecycle_darwin_arm64_test.go` oracle+mutation PASS. No S5-named gate; breadth (multi-window, commands, accessibility actions) unmet; the physical-UI result is still a recorded NEGATIVE |
+| S6 | WITHDRAWN (absolute) / **S6-R PARTIAL, REACHABLE** | The roadmap withdrawal banner **is now on the mainline** (`finish/rescope` is an ancestor) — the b466e09 row's "not merged" caveat is discharged. Denominators re-derived at `ebbe131` and UNCHANGED from 31c867d: 48 operations, 57 calls, 25 lookups, census frozenCommit `9360e26…`. **No S6-R freeze commit exists**, so this is a ratio against live manifests, never "N of a fixed M" |
+| F0 | EVIDENCE | `TestF0SelectionGate`, `TestF0SelectionMutationTeeth`, `TestF0SDKPinMutationTeeth` PASS in BOTH my runs. Caveat: the CoreAI arm (`TestF0CoreAIFirstCall`, `TestF0ResultStorageFormIsRecorded`) SKIPPED — framework absent on this host |
+| F1 | PARTIAL | `TestF1ClosureAdmission` + `TestF1ClosureAdmissionPlantedPositives` PASS (decoy and planted violation both fire). Still PARTIAL for the reason its own record names: no running consumer, and the four milestone teeth are not run. Additionally the CoreML/CoreAI arm SKIPPED on this host — **no result in either direction** |
+| F2 | PARTIAL | `TestF2SDKWideAccounting` (21.8s), `TestF2Teeth`, `TestF2AsyncMutationTeeth` all PASS at HEAD, and `finish/f2` is now an ancestor. I did **not** re-derive the 456/884 walk-root denominator or the self-defined fifth tooth flagged by Amendment 3, so "accounting is complete" is not evidenced by me |
+| R1 | NO EVIDENCE | see below |
+
+**Tally: 14 EVIDENCE · 10 PARTIAL · 1 BLOCKED · 1 SUSPENDED · 1 NO EVIDENCE = 27.**
+(PARTIAL = B3, D2, A2, G1, G2, S2, S5, S6-R, F1, F2.)
+
+Against the b466e09 table (11 EVIDENCE, 3 RED-AT-HEAD, 1 GATE-EXISTS-RED) this is
+a **real recovery**: the three red rows (B0, B3, F0) are green, the stale S1 row's
+underlying red is fixed, and six stranded slices landed. Against the 31c867d table
+(15 EVIDENCE) it is one EVIDENCE row lower, and the missing one is **D2, regraded
+down by this audit on a vacuous tooth that was already vacuous at 31c867d** — i.e.
+the earlier 15 was an over-count, not a loss.
+
+### R1 gate (roadmap :206) — clause by clause, re-derived
+
+| Clause | Holds? | Basis, from my runs |
+|---|---|---|
+| Section 5 is green | **NO** | `./...` is green (2072 RUN, 0 FAIL with the sibling present) — but the tagged mutation suite is RED (4 tests / 6 subtests, three of them self-declared vacuous), and the 5.2 runtime matrix is BLOCKED, not passed. `cmd/gateledger` derives 3 PASS and 4 NOT-DERIVABLE over the section-5 rows — 0 disagreements, but also no coverage of most rows |
+| M0 root parity is 100% | **N/A — WITHDRAWN, and the replacement is NOT met** | The :146 escape clause was exercised and that banner is now on the mainline, so the clause is properly retired. Amendment 9's replacement — "S6-R green + withdrawal banner in force" — has the banner in force and S6-R at PARTIAL, not green |
+| F1 is green | **NO** | PARTIAL: four milestone teeth not run (no running consumer); CoreML/CoreAI arm cannot execute on this host |
+| F2 accounting is complete | **NO (not evidenced by me)** | The gate is green at HEAD. "Complete" needs the walk-root denominator re-derived; I did not, and Amendment 3's self-defined-fifth-tooth finding is unretracted |
+| No binary is staged | **YES** | `git log --numstat 31c867d..ebbe131` — 53 files, zero binary (`-`/`-`) rows |
+| All evidence paths and inputs are reproducible | **NO** | `cmd/speclint` **still does not exist at `ebbe131`** (`find . -iname '*speclint*'` in a clean worktree returns nothing) — the producer of the published 1787/1327/464 citation figure is committed nowhere. Plus three reproducibility defects this audit measured: the sibling-repo dependency (Finding: Environment), the CoreAI host dependency, and the cold-start-fragile execution gate (Finding 2) |
+
+**One of six clauses holds. R1 is NO EVIDENCE.**
+
+### Honest bottom line
+
+swiftgo is **not finished**, and I am not rounding that up.
+
+The tree at `ebbe131` is genuinely better than at `b466e09`: the mainline is
+green under `go test ./...`, the parser-denominator regression is gone, six
+stranded slices landed, and 14 of 27 milestones carry a gate I ran green myself
+including its mutation teeth. That is real, and it is most of the roadmap's
+generic core (B*, C*, D1, T*, A1, M0, S1, F0).
+
+What is not finished, stated without softening:
+
+1. **The tagged mutation suite is red and has been red since at least 31c867d.**
+   Three teeth are vacuous or stale — a mutated SHA-256 digest read still matches
+   all eight NIST vectors. `go test ./...` cannot see any of it. Any statement of
+   the form "the tree is green" that does not name the `-tags swiftgenmutation`
+   run is incomplete.
+2. **D2 was over-graded** and is regraded down here.
+3. **S3 and S4 have no executable gate at all**; their grades are inherited prose,
+   and I report them as such rather than carrying them as findings.
+4. **F1's CoreML half has never run on any host in this audit chain** — SKIP is
+   not a pass, and the suite says so in those words.
+5. **R1's reproducibility clause fails on a missing committed linter and on three
+   separate environment dependencies**, one of which I had to satisfy by hand
+   (a symlink) before this tree would go green at all.
+
+`finish/path-b` (`9bb5d70`) is still unmerged.
+
+Audited from `fin/audit` @ `ebbe131`, worktree `/Users/tmc/tmp/swiftgo-fin-audit`.
