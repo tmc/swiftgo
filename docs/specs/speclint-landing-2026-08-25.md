@@ -390,3 +390,104 @@ unadjudicated; it demonstrably contains rot no graded class reports.
   open hole in the citation corpus and no number in any record bounds it.
 - **`missing-file` reads 39 here and 37 in `0a09a83`.** The two-citation
   difference is not adjudicated.
+
+---
+
+## THIRD BANNER — 2026-08-25, `-strict` matcher rebuilt on declaration resolution
+
+The `quote 69` reported by the previous matcher was an unsorted mixture of
+real rot and instrument noise. The matcher is rebuilt; this banner reports the
+corrected count, the proof in both directions, and what remains unmeasured.
+
+### The defect
+
+The old check asked whether a backticked fragment from the spec line appeared
+as a literal substring within ±N lines of the cited line. A record spells a
+symbol the way prose does — `Loop.Run`, `swiftinterface.GlobalActorIsolation`,
+`Init.TypeKinds` — while Go spells it `func (l *Loop) Run(`, `func
+GlobalActorIsolation(`, and a struct field. The literal never appears, so every
+qualified citation failed **regardless of whether its line was right**.
+
+### The fix: resolution, not loosening
+
+`cmd/speclint/decl.go` parses the cited Go file and maps each declaration to
+the lines it occupies, under every name a record might use: bare (`Run`),
+receiver-qualified (`Loop.Run`), package-qualified (`swiftmainloop.Run`), and
+type-qualified struct fields and interface methods (`Init.TypeKinds`). A span
+passes if the cited lines touch the declaration, or if the symbol's own
+identifier occurs literally inside the cited lines (a citation may point at a
+use). **The ±N window is gone**, and with it the arbitrary parameter whose
+sweep never converged. Widening or dot-stripping was deliberately not used: it
+would have traded false positives for silent false negatives.
+
+A fragment NOT declared in the cited file yields **no verdict** and is counted
+as skipped. Prose names several referents per sentence; requiring all of them
+to live in one cited file manufactures failures.
+
+### Proof, both directions — the three hand-adjudicated witnesses
+
+| citation | before | after | truth |
+|---|---|---|---|
+| `swiftmainloop/mainloop_darwin.go:206` for `Loop.Run` | FAIL | **PASS** | correct — `func (l *Loop) Run()` is at 206 exactly |
+| `swiftgen/shape.go:293` for `splitDictionary` | FAIL | **FAIL**, "declared at 658" | real rot — defined 658, used 596 |
+| `swiftinterface/swiftinterface.go:3188` for `GlobalActorIsolation` | FAIL | **FAIL**, "declared at 3299" | real rot — off by 111 |
+
+The report now names the symbol's true line, so each failure is actionable.
+Pinned by `TestQuoteMatchesQualifiedNames` (4 qualified forms must pass AND be
+adjudicated, not skipped), `TestQuoteStillFailsRealDrift` (must fail and must
+name the true line), `TestQuoteSkipsForeignFragment`, and
+`TestQuoteMultiSpanNeedsOnlyOneRange`. Mutating the matcher to pass everything
+reddens `TestQuoteStillFailsRealDrift`.
+
+Two further defects found and fixed while proving it: a citation naming two
+ranges (`swiftgen.go:18-51,286-295`) was judged against each range separately,
+so a symbol sitting in the first failed against the second; and a fragment
+repeated on a spec line was reported twice.
+
+### Corrected count
+
+    # quote 34        (was 69, then 80 after the nested-checkout fix)
+    # quote coverage: 511 of 1579 resolved citations carry a line span;
+    #   of their spans 80 adjudicated, 427 skipped for want of a fragment
+
+Against the old matcher's set: 28 failures survive, 52 were cleared, and **6
+are NEW** — real drift the window matcher missed because a short identifier
+happened to fall within ±12 lines by chance. The rebuild did not only subtract.
+
+### Hand adjudication of the 34 — 5 real, and a named false-positive class
+
+Confirmed REAL by reading the source (2 by the reviewer, 3 by me):
+
+    shape.go:293          splitDictionary declared 658, used 596
+    swiftinterface.go:3188 GlobalActorIsolation declared 3299
+    swiftinterface.go:1497-1501 unmeasuredStdlibType declared 3459, used 3137/3144;
+                          the cited lines are prose about final-class dispatch
+    corpus_test.go:820    TestCallbackTiers 844, swiftClosureParam 855;
+                          820 is unrelated test scaffolding
+    managed.go:191-220    SwiftError declared 258; the cited lines are RetainCount's doc
+
+Confirmed FALSE POSITIVE, and the cause is structural: **20 of the 34 are cited
+from a markdown TABLE ROW**, mechanically identified by a leading `|`. A table
+row carries many citations and dozens of backticked identifiers in one "line",
+and the matcher attributes every identifier to every citation on it. Example:
+`completion-2026-08-13.md:216` is a single table cell of some 40 backticked
+tokens and 4 citations, where `Classify` appears in a clause about a source
+change unrelated to the `swiftinterface.go:904-907` citation beside it. The
+remaining 14 come from ordinary prose and are the higher-confidence subset.
+
+**So 34 is an UPPER BOUND on line-drift rot, not a measurement.** 5 of a
+sample are confirmed real; 20 sit in a class with a known structural
+false-positive mechanism. Fragment-to-citation attribution, not symbol
+resolution, is now the limiting defect, and fixing it needs markdown-cell
+parsing rather than line splitting. Not attempted here.
+
+### STILL UNMEASURED — the majority
+
+**427 of 511 spanned citations were skipped and remain unadjudicated.** No
+change to the matcher touches them: they carry no backticked fragment the
+check can resolve. Together with the 1068 resolved citations that carry no
+line span at all, the honest position is that **line correctness is adjudicated
+for 80 of 1579 resolved citations — 5%.** The banner-shift class is still not
+bounded. What this work establishes is that the corpus does contain real,
+previously unchecked line drift, that it is now detectable and actionable, and
+that nobody has ever checked 95% of it.

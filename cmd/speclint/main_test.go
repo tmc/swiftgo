@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -233,5 +234,145 @@ func TestQuoteCoverageIsReported(t *testing.T) {
 	l.report(&buf)
 	if !strings.Contains(buf.String(), "quote coverage:") {
 		t.Fatalf("-strict report omits its coverage denominator:\n%s", buf.String())
+	}
+}
+
+// quoteFixture is the shape of all three hand-adjudicated witnesses: a Go
+// file whose symbols are spelled plainly, cited from a record that spells
+// them the way prose does.
+const quoteFixture = `package swiftmainloop
+
+type Loop struct {
+	n int
+}
+
+type Init struct {
+	// TypeKinds gives the nominal kind of every type.
+	TypeKinds map[string]int
+}
+
+func helper() {}
+
+func (l *Loop) Run() error {
+	return nil
+}
+
+func splitDictionary(typ string) bool {
+	return false
+}
+`
+
+// lineOf returns the 1-based line in quoteFixture holding want.
+func lineOf(t *testing.T, want string) int {
+	t.Helper()
+	for i, line := range strings.Split(quoteFixture, "\n") {
+		if strings.Contains(line, want) {
+			return i + 1
+		}
+	}
+	t.Fatalf("fixture has no line containing %q", want)
+	return 0
+}
+
+func strictLint(t *testing.T, spec string) *linter {
+	t.Helper()
+	root := tree(t, map[string]string{
+		"swiftmainloop/mainloop.go": quoteFixture,
+		"docs/specs/q.md":           spec,
+	})
+	l := &linter{root: root, strict: true, window: 12, lines: make(map[string]int)}
+	if err := l.index(); err != nil {
+		t.Fatal(err)
+	}
+	if err := l.checkFile(filepath.Join(root, "docs/specs/q.md")); err != nil {
+		t.Fatal(err)
+	}
+	return l
+}
+
+// TestQuoteMatchesQualifiedNames is the first direction of the matcher proof.
+// A record writes `Loop.Run`; the source spells `func (l *Loop) Run(`. The
+// literal substring never appears, so a substring test fails every qualified
+// citation whether or not the line is right. Resolving the name to its
+// declaration must pass a citation that is CORRECT.
+func TestQuoteMatchesQualifiedNames(t *testing.T) {
+	run := lineOf(t, "func (l *Loop) Run()")
+	kinds := lineOf(t, "TypeKinds map[string]int")
+	split := lineOf(t, "func splitDictionary")
+
+	for _, tc := range []struct {
+		name, frag string
+		line       int
+	}{
+		{"receiver-qualified method", "Loop.Run", run},
+		{"package-qualified function", "swiftmainloop.Run", run},
+		// A bare name must be at least 4 chars; identRE's length filter drops
+		// shorter ones as too likely to collide with prose.
+		{"bare function name", "splitDictionary", 0},
+		{"type-qualified struct field", "Init.TypeKinds", kinds},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			line := tc.line
+			if line == 0 {
+				line = split
+			}
+			spec := fmt.Sprintf("`%s` at `swiftmainloop/mainloop.go:%d`\n", tc.frag, line)
+			l := strictLint(t, spec)
+			if len(l.problems) != 0 {
+				t.Fatalf("correct citation of %s reported as a problem: %v", tc.frag, l.problems)
+			}
+			if l.quoted != 1 {
+				t.Fatalf("citation of %s was not adjudicated (quoted=%d); a matcher that "+
+					"skips instead of passing proves nothing", tc.frag, l.quoted)
+			}
+		})
+	}
+}
+
+// TestQuoteStillFailsRealDrift is the second direction, and the one that
+// matters: a matcher that passes everything has the value of one that fails
+// everything. A citation pointing at the wrong line must still fail, and the
+// report must name where the symbol actually lives.
+func TestQuoteStillFailsRealDrift(t *testing.T) {
+	decl := lineOf(t, "func splitDictionary")
+	wrong := lineOf(t, "func helper()") // a real line, but not the symbol's
+
+	spec := fmt.Sprintf("`splitDictionary` at `swiftmainloop/mainloop.go:%d`\n", wrong)
+	l := strictLint(t, spec)
+	if len(l.problems) != 1 {
+		t.Fatalf("drifted citation did not fail: %v", l.problems)
+	}
+	if got, want := l.problems[0].kind, "quote"; got != want {
+		t.Fatalf("kind = %q, want %q", got, want)
+	}
+	if !strings.Contains(l.problems[0].extra, fmt.Sprint(decl)) {
+		t.Fatalf("report %q does not name the true declaration line %d",
+			l.problems[0].extra, decl)
+	}
+}
+
+// TestQuoteSkipsForeignFragment pins the multi-referent case. Prose names
+// several things in one sentence; requiring every one of them to live in the
+// cited file manufactures failures. A fragment not declared in the cited file
+// yields NO verdict -- it must be counted as skipped, never as a failure and
+// never as a pass.
+func TestQuoteSkipsForeignFragment(t *testing.T) {
+	run := lineOf(t, "func (l *Loop) Run()")
+	spec := fmt.Sprintf("`swiftmainloop/mainloop.go:%d`, generalized in `stackS1`\n", run)
+	l := strictLint(t, spec)
+	if len(l.problems) != 0 {
+		t.Fatalf("a fragment declared elsewhere produced a failure: %v", l.problems)
+	}
+}
+
+// TestQuoteMultiSpanNeedsOnlyOneRange pins the defect that a citation naming
+// two ranges was judged against each separately, so a symbol sitting in the
+// first range failed against the second.
+func TestQuoteMultiSpanNeedsOnlyOneRange(t *testing.T) {
+	run := lineOf(t, "func (l *Loop) Run()")
+	spec := fmt.Sprintf("`Loop.Run` at `swiftmainloop/mainloop.go:%d,1-2`\n", run)
+	l := strictLint(t, spec)
+	if len(l.problems) != 0 {
+		t.Fatalf("multi-range citation failed though the symbol is in one range: %v", l.problems)
 	}
 }

@@ -117,14 +117,15 @@ type linter struct {
 	window   int
 	problems []problem
 
-	total    int
-	checked  int                 // citations whose path resolved
-	bare     int                 // citations naming a file with no directory
-	spanned  int                 // resolved citations carrying a line span
-	quoted   int                 // spans -strict actually adjudicated
-	unquoted int                 // spans -strict skipped for want of a fragment
-	lines    map[string]int      // source file -> line count, or -1 if absent
-	byBase   map[string][]string // basename -> paths in the tree
+	total      int
+	checked    int                            // citations whose path resolved
+	bare       int                            // citations naming a file with no directory
+	spanned    int                            // resolved citations carrying a line span
+	quoted     int                            // spans -strict actually adjudicated
+	unquoted   int                            // spans -strict skipped for want of a fragment
+	lines      map[string]int                 // source file -> line count, or -1 if absent
+	byBase     map[string][]string            // basename -> paths in the tree
+	declsCache map[string]map[string]declSpan // Go file -> declaration sites
 }
 
 // index records every file in the tree by basename so that a citation naming
@@ -225,6 +226,7 @@ func (l *linter) checkCitation(spec string, specLine int, text, path, spans stri
 	if strings.TrimPrefix(spans, ":") != "" {
 		l.spanned++
 	}
+	var ranges [][2]int
 	for _, span := range strings.Split(strings.TrimPrefix(spans, ":"), ",") {
 		if span == "" {
 			continue
@@ -235,9 +237,13 @@ func (l *linter) checkCitation(spec string, specLine int, text, path, spans stri
 				fmt.Sprintf("%s has %d lines", src, n)})
 			continue
 		}
-		if l.strict {
-			l.checkQuote(spec, specLine, ord, text, src, lo, hi, cite)
-		}
+		ranges = append(ranges, [2]int{lo, hi})
+	}
+	// Adjudicate the quote once over ALL the citation's ranges. A record that
+	// writes `swiftgen.go:18-51,286-295` is citing one symbol at two places;
+	// requiring it to sit in every range manufactures a failure.
+	if l.strict && len(ranges) > 0 {
+		l.checkQuote(spec, specLine, ord, text, src, ranges, cite)
 	}
 }
 
@@ -251,38 +257,95 @@ func parseSpan(s string) (lo, hi int) {
 	return lo, hi
 }
 
-// checkQuote requires that some backticked identifier appearing on the same
-// spec line as the citation also appears within the window around it.
-func (l *linter) checkQuote(spec string, specLine, ord int, text, src string, lo, hi int, cite string) {
+// checkQuote adjudicates a citation's line span against the declaration site
+// of a symbol named beside it in the record.
+//
+// The check resolves each backticked fragment on the spec line to a
+// declaration in the cited file and asks whether the cited lines are where
+// that declaration lives. It does NOT ask whether the fragment appears as a
+// substring near the cited line. That older test failed every qualified
+// citation -- `Loop.Run` against `func (l *Loop) Run(` -- regardless of
+// whether the line was right, and it passed on any chance occurrence of a
+// short identifier within an arbitrary window.
+//
+// A fragment that is not declared in the cited file is NOT adjudicable here:
+// prose routinely names several referents in one sentence, and requiring all
+// of them to live in one cited file manufactures failures. Such a span is
+// counted as skipped, never as passing.
+//
+// A span passes if the cited lines touch the declaration, or if the symbol's
+// own identifier occurs literally inside the cited lines -- a citation may
+// legitimately point at a use rather than a definition.
+func (l *linter) checkQuote(spec string, specLine, ord int, text, src string, ranges [][2]int, cite string) {
 	var want []string
+	seen := make(map[string]bool)
 	for _, m := range identRE.FindAllStringSubmatch(text, -1) {
 		id := m[1]
-		if strings.Contains(id, ".go") || len(id) < 4 {
+		if strings.Contains(id, ".go") || len(id) < 4 || seen[id] {
 			continue
 		}
+		seen[id] = true
 		want = append(want, id)
 	}
 	if len(want) == 0 {
-		// No fragment to check against: this span is NOT adjudicated.
-		// Counting it as passing would certify something never checked.
 		l.unquoted++
 		return
 	}
-	l.quoted++
+	// Only Go sources can be resolved. Anything else is unadjudicated, and
+	// must be reported as such rather than silently passed.
+	if !strings.HasSuffix(src, ".go") {
+		l.unquoted++
+		return
+	}
+	d, ok := l.declsCache[src]
+	if !ok {
+		d = decls(src)
+		if l.declsCache == nil {
+			l.declsCache = make(map[string]map[string]declSpan)
+		}
+		l.declsCache[src] = d
+	}
+	if d == nil {
+		l.unquoted++ // does not parse: no verdict
+		return
+	}
+
 	body, err := os.ReadFile(src)
 	if err != nil {
+		l.unquoted++
 		return
 	}
 	all := bytes.Split(body, []byte("\n"))
-	from, to := max(0, lo-1-l.window), min(len(all), hi+l.window)
-	near := string(bytes.Join(all[from:to], []byte("\n")))
-	for _, id := range want {
-		if strings.Contains(near, id) {
-			return // one confirmed fragment is enough
+	cited := ""
+	for _, r := range ranges {
+		if r[0] >= 1 && r[0]-1 < len(all) {
+			cited += string(bytes.Join(all[r[0]-1:min(len(all), r[1])], []byte("\n"))) + "\n"
 		}
 	}
+
+	var misses []string
+	for _, id := range want {
+		site, declared := d[id]
+		if !declared {
+			continue // not this file's symbol: not adjudicable by it
+		}
+		hit := strings.Contains(cited, lastSegment(id))
+		for _, r := range ranges {
+			hit = hit || site.contains(r[0], r[1])
+		}
+		if hit {
+			l.quoted++
+			return // adjudicated and correct
+		}
+		misses = append(misses, fmt.Sprintf("%s is declared at %d", id, site.lo))
+	}
+	if len(misses) == 0 {
+		l.unquoted++ // no fragment resolved here: no verdict
+		return
+	}
+	l.quoted++
 	l.problems = append(l.problems, problem{spec, specLine, ord, "quote", cite,
-		"none of " + strings.Join(want, ", ") + " appears nearby"})
+		strings.Join(misses, "; ")})
 }
 
 // external reports whether a cited path names something outside this tree:
