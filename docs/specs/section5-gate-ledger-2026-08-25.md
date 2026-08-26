@@ -661,3 +661,25 @@ Not met, and the reason:
 * an actor's INSTANCE method is run but not generated, by named refusal
   (`swiftgen/async.go:296`). The generated actor-isolated call is isolated by a
   custom `@globalActor` instead.
+
+---
+
+## Amendment, 2026-08-25 — the A2 amendment's `swiftgen/async.go:296` is superseded
+
+The A2 amendment above ends with a bullet citing `swiftgen/async.go:296` for an
+actor's instance method being "run but not generated, by named refusal". The
+grade PARTIAL and both unmet parts stand. The citation does not.
+
+Re-derived with `grep -n` at `ebbe131`: commit `73ac52a` removed the
+`ScopeActor` branch from `asyncCommonRefusal` as unreachable, and line 296 is
+now inside the comment recording that removal. The refusal that actually fires
+is the top-level-function refusal at **`swiftgen/async.go:227`**, which names
+the same `Tj`/`TjTu` pair — which is why the gate that appeared to cover the
+removed branch passed without reaching it: it matched the substring "dispatch
+thunk", present in both.
+
+Two further defects in the A2 record — a ledger recipe that exits 1 writing
+nothing, and a package-doc liveness claim the code did not hold — are recorded
+and fixed in the amendment at the end of
+`docs/specs/a2-actors-and-main-actor-2026-08-25.md`, branch `fin/a2-residue`.
+Neither changes this grade.

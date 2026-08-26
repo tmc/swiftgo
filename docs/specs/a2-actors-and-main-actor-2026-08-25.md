@@ -302,3 +302,151 @@ On DEV, on the tree that ships (`c8b38c2`).
 
     GOWORK=off go test -count=1 -timeout 90m ./swiftmainloop/   ok, 18.9s
     GOWORK=off go test -count=1 -timeout 90m ./swiftgen/        ok, 60.8s
+
+---
+
+## Amendment, 2026-08-25 — three recorded defects, on branch `fin/a2-residue`
+
+An adversarial review of A2 confirmed the `swiftmainloop` gates bite and left
+three defects unfixed. This amendment fixes them and states what it measured.
+Nothing above is edited; every superseded line is named by a number re-derived
+with `grep -n` against this file at commit `ebbe131`.
+
+### A. Every file:line citation was re-derived, not spot-checked
+
+All **18** numeric citations in the body above were re-derived with `grep -n`
+against `ebbe131`, plus the **2** in the A2 amendment at the end of
+`section5-gate-ledger-2026-08-25.md`. **20 checked, 3 wrong**, all three in
+§7. Finding the cited text nearby is not verification; each was located by
+matching the declaration `grep -n` prints.
+
+**Line 190** reads ``…GlobalActorIsolation` (`swiftinterface/swiftinterface.go:3188`)``.
+Superseded: `grep -n "func GlobalActorIsolation" swiftinterface/swiftinterface.go`
+says **3299**.
+
+**Line 191** reads ``…`MainActorIsolated` (`:3207`)``. Superseded:
+`grep -n "func MainActorIsolated" swiftinterface/swiftinterface.go` says
+**3318**.
+
+**Line 198** cites `swiftgen/async.go:296` for "`asyncCommonRefusal` now refuses
+`ScopeActor` by name". Superseded, and not only by an offset: commit `73ac52a`
+removed that branch as unreachable, so at `ebbe131` there is **no `ScopeActor`
+branch in `asyncCommonRefusal`**. Line 296 now sits inside the comment
+recording the removal. What actually refuses an actor's instance method is the
+top-level-function refusal, `swiftgen/async.go:227` — "not a top-level
+function; an async member is bound by the member path … because a member
+reached through the dispatch thunk pair Tj and TjTu declares only the thunk's
+own frame". The residual isolation refusal in `asyncCommonRefusal` is at
+`swiftgen/async.go:303`–`:305` and covers isolation not spelled by an
+attribute. The A2 amendment in `section5-gate-ledger-2026-08-25.md` repeats
+`swiftgen/async.go:296` and is superseded the same way.
+
+The other 17 were correct: `a2_actor_darwin_arm64_test.go` :91, :121, :142,
+:174; `mainloop_darwin.go` :178, :191, :198, :206;
+`a2_mainactor_darwin_arm64_test.go` :53, :84; `a2_shutdown_darwin_arm64_test.go`
+:27, :58, :89; `internal/fixture/fixture.swift:3539`;
+`swiftgen/swiftgen.go:1153`; and the ledger's own line 301.
+
+**The review reported a false citation of `swiftui/mainthread_darwin_arm64_test.go:59`
+for a Go channel select loop. That citation is not in this record.** The claim
+at lines 277–283 is made with no file:line at all. The offsets are otherwise as
+the review described: at `ebbe131`, line 59 is blank, `func TestMain(m *testing.M)`
+is **line 60**, and the `select` over `swiftuiMain` and the `m.Run` result is
+**lines 64–70**. Read as the missing citation for that bullet.
+
+### B. Cited commands, run verbatim as this record's future user
+
+Every command this record cites was run on DEV at `ebbe131`. Two were broken.
+
+**Line 240's ledger recipe is superseded.** It reads
+``go run ./cmd/swiftgo ledger write -conformance <fresh conformance.json> -o …``.
+`<fresh conformance.json>` is not a path and the record says nowhere how to
+produce one; run without it, `GOWORK=off go run ./cmd/swiftgo ledger write`
+prints `swiftgo: usage: swiftgo ledger write -conformance path -o ledger.json`
+and exits 1, writing nothing. The recipe that works, both halves run here:
+
+    rm -rf ~/tmp/a2res-gen && mkdir -p ~/tmp/a2res-gen
+    SWIFTGO_GENERATED_OUT=$HOME/tmp/a2res-gen GOWORK=off \
+      go test -count=1 -timeout 90m -run TestB0LedgerGate ./swiftgen/
+    GOWORK=off go run ./cmd/swiftgo ledger write \
+      -conformance $HOME/tmp/a2res-gen/conformance.json \
+      -o swiftgen/testdata/swiftfixture.ledger.json
+
+It printed `ledger swiftgen/testdata/swiftfixture.ledger.json: 728
+declarations, 371 refused` and exited 0, and `git diff` on the frozen ledger was
+EMPTY — the committed file is byte-identical to what this recipe regenerates.
+That is the check the old line could not make: a recipe that exits 1 writing
+nothing and a recipe that rewrites the file identically are indistinguishable
+from a doc that never runs either. [PROVED]
+
+**Line 235's counts are superseded** by the same run. It reads "total 687 →
+726, refused 369". At `ebbe131` the frozen ledger is **728 declarations, 371
+refused** — commit `2f1829e` moved it after the `swiftinterface`
+body-suppression fix, for the reason its message gives. The 726/369 figure is
+kept here rather than corrected in place because it is what was measured before
+that fix.
+
+**Line 60's disassembly does not reproduce, and the mechanism does.** The
+command in §2 is elided with `…`; the runnable form is
+
+    GOWORK=off go test -run TestA2LoopIsOnTheMainThread ./swiftmainloop/   # builds the fixture
+    objdump -d --disassemble-symbols='_$s12swiftfixture8A2xActorC4stepyS2iYaFTj' \
+      "$TMPDIR"/swiftgo-fixture-*/libswiftfixture.dylib
+
+Note `8A2xActor`, not `9A2xActor`: with the wrong length prefix `objdump` prints
+`failed to disassemble missing symbol` and still exits 0, which is a pass by
+finding nothing. Run correctly it prints `ldr x8, [x20]` then `ldr x8, [x8,
+**#0x60**]`, not `#0x80`; and `ldrsw x10, [x8]` with `ldr w8, [x8, #0x4]` rather
+than the single `ldp w9, w0, [x8]` quoted at line 61. The `bl` to
+`_swift_task_alloc` and the closing `br x1` are there as written. So §2's CLAIM
+— the thunk reads the vtable slot, allocates the callee's frame itself, and tail
+branches — is confirmed, and its literal listing is a different build's and is
+superseded as a transcript. The prediction is kept above beside this refutation.
+
+Correct and unchanged: §0's four version commands (`26.6.2`, `swiftc` 6.3.3
+`swiftlang-6.3.3.1.3 clang-2100.1.1.101` target `arm64-apple-macosx26.0`,
+`go1.27.0 darwin/arm64`, `arm64`); `nm -gU` on the fixture, which exports
+`_$s12swiftfixture8A2xActorC4stepyS2iYaFTj`, its `TjTu` and its `Tq` and no
+direct pair; §6's `go test … ./swiftmainloop/`; §10's `./swiftmainloop/` and
+`./swiftgen/`.
+
+### C. The bounded wait was not a bound. §4's liveness claim is repaired.
+
+`swiftmainloop/mainloop_darwin.go`'s package doc claimed "every gate that drives
+a main-actor call through it has a bounded wait rather than an unbounded one".
+That was FALSE, and this record's §5 and §6 lean on it.
+
+`waitCall` (`swiftmainloop/a2_main_darwin_arm64_test.go:152` at `ebbe131`)
+reported its `a2Wait` = 60 s deadline with `t.Fatalf`. Every main-actor gate
+calls it from a WORKER goroutine, and `Fatalf` outside the test goroutine calls
+`runtime.Goexit`, which kills the worker before it can send its result. The
+receive at `a2_mainactor_darwin_arm64_test.go:69` then blocks forever, so a
+broken pump costs a hang to `go test -timeout` — 90 minutes under the mandated
+budget — instead of a named failure at 60 s.
+
+Measured, not argued. Mutation: the `CFRunLoopRunInMode` call in `Loop.Run` was
+replaced by `time.Sleep(iterationSeconds)` returning `runTimedOut`, so the main
+queue is never drained. Running only `TestA2MainActorRunsOnTheMainThread`:
+
+| | wall clock | what `go test` said |
+| --- | --- | --- |
+| before, `Fatalf` | **180.3 s**, the whole `-timeout=180s` | `FAIL`, no test named; `panic: test timed out`, goroutine 7 blocked on `a2_mainactor_darwin_arm64_test.go:69` |
+| after, `Errorf` | **60.03 s** | `--- FAIL: TestA2MainActorRunsOnTheMainThread (60.03s)`, naming `$s12swiftfixture11a2xMainStepyS2iYaFTu` as the call that hung |
+
+`TestA2MainActorStaysOnTheMainThreadAcrossASuspension` goes red at 60.00 s under
+the same mutant. [PROVED] The mutant was restored from a saved copy, not from
+`git checkout`, and `GOWORK=off go test -count=1 -timeout 90m ./swiftmainloop/`
+is `ok` in 12.0 s afterwards.
+
+The fix reports the deadline with `Errorf` and returns a zero outcome. The same
+change is made to the two helpers a worker calls before it — `runActor` and
+`runMainActor` — and to `asyncFnOK`, a worker-safe `asyncFn`: any `Fatalf` on a
+worker's path is the same defeat, and leaving one there would leave the doc
+claim true only by luck. The 60 s remains a LIVENESS bound and not a timing
+claim, exactly as §6 says of its 5 s.
+
+The package doc is not merely made true: it now records that it was false, what
+defeated it, and what the mutation measured, so the claim cannot be re-read as
+having always held.
+
+Commit: `38486e7`.
