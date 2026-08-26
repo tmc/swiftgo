@@ -66,6 +66,7 @@ func TestMain(m *testing.M) {
 		case f := <-swiftuiMain:
 			f()
 		case code := <-result:
+			reportOracleSkips()
 			os.Exit(code)
 		}
 	}

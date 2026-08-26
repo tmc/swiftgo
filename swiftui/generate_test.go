@@ -134,7 +134,11 @@ func TestGeneratedSupportedExecution(t *testing.T) {
 	pattern := "^(" + strings.Join(names, "|") + ")$"
 	cmd := exec.Command("go", "test", "-json", "-tags", "swiftuioracle", "-run", pattern, ".")
 	cmd.Env = os.Environ()
-	cmd.Env = append(cmd.Env, "SWIFTUI_EXECUTION_MANIFEST=0")
+	// The named oracles need the github.com/tmc/swiftui checkout (see
+	// oracle_sibling_darwin_arm64_test.go). Require it: this gate was asked
+	// for explicitly, so a missing checkout must be a loud failure naming the
+	// path, not a quiet run of skips.
+	cmd.Env = append(cmd.Env, "SWIFTUI_EXECUTION_MANIFEST=0", "SWIFTUI_ORACLE_REQUIRED=1")
 	cmd.Dir = "."
 	out, err := cmd.Output()
 	passed := make(map[string]bool)

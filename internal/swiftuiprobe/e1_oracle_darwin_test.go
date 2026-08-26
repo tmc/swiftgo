@@ -396,6 +396,9 @@ func bridgePath(t testT) string {
 		return path
 	}
 	oracleBridgeOnce.Do(buildOracleBridge)
+	if oracleBridgeAbsent != nil && os.Getenv("SWIFTUI_ORACLE_REQUIRED") != "1" {
+		t.Skipf("%v", oracleBridgeAbsent)
+	}
 	if oracleBridgeErr != nil {
 		t.Fatalf("build SwiftUI oracle bridge: %v", oracleBridgeErr)
 	}
@@ -406,6 +409,11 @@ var (
 	oracleBridgeOnce  sync.Once
 	oracleBridgeDylib string
 	oracleBridgeErr   error
+	// oracleBridgeAbsent is set, and equal to oracleBridgeErr, only when the
+	// github.com/tmc/swiftui checkout itself is missing. A checkout that is
+	// present but whose bridge fails to build leaves it nil, so that stays a
+	// failure.
+	oracleBridgeAbsent error
 )
 
 // buildOracleBridge builds the sibling bridge with its hand-owned oracle
@@ -417,7 +425,20 @@ func buildOracleBridge() {
 		oracleBridgeErr = fmt.Errorf("locate oracle source")
 		return
 	}
-	swiftui := filepath.Join(filepath.Dir(file), "..", "..", "..", "swiftui", "internal", "swift")
+	root := filepath.Join(filepath.Dir(file), "..", "..", "..", "swiftui")
+	origin := "the default location beside this module"
+	if sibling := os.Getenv("SWIFTUI_SIBLING_REPO"); sibling != "" {
+		root, origin = sibling, "$SWIFTUI_SIBLING_REPO"
+	}
+	swiftui := filepath.Join(root, "internal", "swift")
+	if _, err := os.Stat(filepath.Join(swiftui, "Package.swift")); err != nil {
+		oracleBridgeAbsent = fmt.Errorf("swiftui render oracle unavailable: no Package.swift under %s (from %s): %v; "+
+			"the oracle is the SwiftUIBridge product of github.com/tmc/swiftui, a separate repository: "+
+			"clone it and run with SWIFTUI_SIBLING_REPO=<checkout>, where <checkout>/internal/swift/Package.swift exists",
+			swiftui, origin, err)
+		oracleBridgeErr = oracleBridgeAbsent
+		return
+	}
 	home, err := os.UserHomeDir()
 	if err != nil {
 		oracleBridgeErr = err

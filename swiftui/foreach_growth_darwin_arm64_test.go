@@ -119,6 +119,7 @@ func TestForEachGrowthMutation(t *testing.T) {
 }
 
 func forEachGrowthChild(t *testing.T, extra []string, marker string, wantFailure bool) {
+	oracleBridge(t)
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()

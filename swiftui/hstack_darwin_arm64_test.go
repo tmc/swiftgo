@@ -81,6 +81,7 @@ func TestHStackMutation(t *testing.T) {
 	hstackChild(t, []string{"SWIFTUI_V2_HSTACK_AXIS_WRONG=1"}, "swiftgo v2 HStack axis mutation active")
 }
 func hstackChild(t *testing.T, extra []string, marker string) {
+	oracleBridge(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestHStack$", "-test.timeout=25s")
@@ -162,6 +163,7 @@ func TestSpacerMutation(t *testing.T) {
 	spacerChild(t, []string{"SWIFTUI_V2_SPACER_DROP=1"}, "swiftgo v2 Spacer drop mutation active")
 }
 func spacerChild(t *testing.T, extra []string, marker string) {
+	oracleBridge(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestSpacer$", "-test.timeout=25s")

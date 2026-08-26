@@ -147,6 +147,7 @@ func TestGroupPassthroughMutation(t *testing.T) {
 }
 
 func groupChild(t *testing.T, extra []string, marker string) {
+	oracleBridge(t)
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()

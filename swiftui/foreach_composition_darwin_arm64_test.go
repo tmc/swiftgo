@@ -149,6 +149,7 @@ func TestForEachFullCompositionMutation(t *testing.T) {
 }
 
 func forEachFullCompositionChild(t *testing.T, extra []string, marker string, wantFailure bool) {
+	oracleBridge(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestForEachFullComposition$", "-test.timeout=25s")

@@ -337,6 +337,7 @@ func TestEmptyViewMutation(t *testing.T) {
 }
 
 func pathfinderLeafChild(t *testing.T, leaf string, wrong bool) {
+	oracleBridge(t)
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
@@ -354,6 +355,7 @@ func pathfinderLeafChild(t *testing.T, leaf string, wrong bool) {
 }
 
 func s1LeafChild(t *testing.T, leaf string, wrong bool, name string) {
+	oracleBridge(t)
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()

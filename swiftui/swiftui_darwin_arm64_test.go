@@ -13,7 +13,6 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
-	"sync"
 	"testing"
 	"time"
 	"unsafe"
@@ -282,37 +281,8 @@ func (o textOracle) pngSize(t testT, view uintptr, path string, size float64) []
 
 func oraclePath(t testT) string {
 	t.Helper()
-	oracleOnce.Do(func() {
-		_, file, _, _ := runtime.Caller(0)
-		swift := filepath.Join(filepath.Dir(file), "..", "..", "swiftui", "internal", "swift")
-		if sibling := os.Getenv("SWIFTUI_SIBLING_REPO"); sibling != "" {
-			swift = filepath.Join(sibling, "internal", "swift")
-		}
-		home, err := os.UserHomeDir()
-		if err != nil {
-			oracleErr = err
-			return
-		}
-		scratch := filepath.Join(home, "tmp", "claude-tmp", "swiftui-oracle-bridge")
-		cmd := exec.Command("swift", "build", "-c", "release", "--quiet", "--product", "SwiftUIBridge", "--scratch-path", scratch, "-Xswiftc", "-D", "-Xswiftc", "SWIFTUI_ORACLE")
-		cmd.Dir = swift
-		if out, err := cmd.CombinedOutput(); err != nil {
-			oracleErr = fmt.Errorf("swift build: %w: %s", err, out)
-			return
-		}
-		oracleDylib = filepath.Join(scratch, "arm64-apple-macosx", "release", "libSwiftUIBridge.dylib")
-	})
-	if oracleErr != nil {
-		t.Fatal(oracleErr)
-	}
-	return oracleDylib
+	return oracleBridge(t)
 }
-
-var (
-	oracleOnce  sync.Once
-	oracleDylib string
-	oracleErr   error
-)
 
 func TestText(t *testing.T) {
 	if os.Getenv("SWIFTUI_V2_TEXT_CHILD") != "1" {
@@ -326,6 +296,7 @@ func TestText(t *testing.T) {
 }
 
 func TestTextOracle(t *testing.T) {
+	oracleBridge(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestText$", "-test.timeout=15s")
@@ -371,6 +342,7 @@ func textOracleTest(t *testing.T, directText, bridgeText string) {
 }
 
 func TestTextMutation(t *testing.T) {
+	oracleBridge(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestText$", "-test.timeout=15s")
@@ -578,6 +550,7 @@ func TestModifier(t *testing.T) {
 }
 
 func modifierChild(t *testing.T, name string, wrong bool) {
+	oracleBridge(t)
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
@@ -690,6 +663,7 @@ func TestVStackMutation(t *testing.T) {
 	vstackChild(t, []string{"SWIFTUI_V2_VSTACK_DROP=1"}, "swiftgo v2 VStack drop-child mutation active")
 }
 func vstackChild(t *testing.T, extra []string, marker string) {
+	oracleBridge(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestVStack$", "-test.timeout=25s")
@@ -799,6 +773,7 @@ func TestForEachDuplicateChild(t *testing.T) {
 }
 
 func forEachChild(t *testing.T, extra []string, marker string, wantFailure bool) {
+	oracleBridge(t)
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
@@ -924,6 +899,7 @@ func TestButtonMutation(t *testing.T) {
 }
 
 func buttonChild(t *testing.T, extra []string, marker string, wantFailure bool) {
+	oracleBridge(t)
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
@@ -1078,6 +1054,7 @@ func TestVisibleHostMutation(t *testing.T) {
 }
 
 func visibleHostChild(t *testing.T, extra []string, marker string, wantFailure bool) {
+	oracleBridge(t)
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
@@ -1162,6 +1139,7 @@ func TestBindingMutation(t *testing.T) {
 	bindingChild(t, []string{"SWIFTUI_V2_BINDING_WRONG=1"}, "swiftgo v2 Binding wrong-value mutation active")
 }
 func bindingChild(t *testing.T, extra []string, marker string) {
+	oracleBridge(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestBinding$", "-test.timeout=25s")
@@ -1239,6 +1217,7 @@ func TestBoolBindingMutation(t *testing.T) {
 }
 
 func boolBindingChild(t *testing.T, extra []string, marker string, wantFailure bool) {
+	oracleBridge(t)
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
@@ -1252,6 +1231,7 @@ func boolBindingChild(t *testing.T, extra []string, marker string, wantFailure b
 }
 
 func hostChild(t *testing.T, extra []string, marker string) {
+	oracleBridge(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestHost$", "-test.timeout=25s")

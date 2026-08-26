@@ -101,6 +101,7 @@ func TestForEachKeyedIDs(t *testing.T) {
 }
 
 func forEachIDsChild(t *testing.T, wrong bool, wantMarker string) {
+	oracleBridge(t)
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
