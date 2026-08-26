@@ -565,3 +565,23 @@ So: the linter's silence covered nine live errors here, exactly as its author
 warns. **It is a prompt, not a proof.** What actually found all ten was the
 mechanical rule at the top of this banner, applied by hand to the four files
 `38486e7` touched. Run both; trust the rule.
+
+### Expected linter output for this record: four hits, none actionable
+
+Re-run after the corrections above, `cmd/speclint -strict` names **four** lines
+of this file, and **all four should be left alone**. Recorded here so nobody
+"fixes" them:
+
+| line | why it is reported | why it stands |
+| --- | --- | --- |
+| 118 | body cites `mainloop_darwin.go:206`, now 215 | superseded above; append-only means the body line stays as written |
+| 190 | body cites `swiftinterface.go:3188`, now 3299 | superseded in section A of the first amendment |
+| 420 | cites `a2_main_darwin_arm64_test.go:152`, now 192 | scoped "at `ebbe131`" and correct at that commit |
+| 529 | the row above quotes `:152` while explaining it | a citation of a citation — correcting it would erase the example |
+
+An append-only corpus and a working-tree linter cannot agree by construction:
+every correction leaves its own superseded line in place to be reported again
+next run. The steady state for a corrected record is therefore a NON-EMPTY
+linter report, and "speclint is quiet" is not the goal — a reader who treats a
+hit list as a work list will keep re-correcting lines that are already correct
+further down. Adjudicate against the amendments, not against the count.
