@@ -313,3 +313,21 @@ that in two:
 The route conclusion (two of three artifacts shed; runtime emission works when
 byte-consistent with the original) is unchanged. The offset-encoding field is
 bistable and must not be relied on by S3 until explained.
+
+---
+
+## Banner — cross-reference date corrected (appended 2026-08-26, at `e26e322`)
+
+Line 4 of this record cites `docs/specs/q2-observable-state-2026-08-23.md`. **No such
+file exists.** The record meant is `docs/specs/q2-observable-state-2026-08-21.md` — same
+name, dated two days earlier. Its content matches what line 4 attributes to it: it is
+where Q2 was held at PARTIAL on the stop condition's second conjunct.
+
+The original line is left unedited, as `docs/specs` is append-only. Nothing about this
+record's conclusions depends on the date; the citation resolves to the right record once
+read as `-21`.
+
+Found by `cmd/speclint`, which reported it as `missing-file` — the single genuine defect
+among that class's 25 entries; see `docs/specs/clause6-disposition-2026-08-26.md`,
+amendment 6. A wrong date in a spec-to-spec reference is invisible to every check except
+one that tries to open the file.
