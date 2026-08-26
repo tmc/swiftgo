@@ -1943,3 +1943,83 @@ right" is not "accurate" — a reason citing superseded commits has already stop
 re-derivable by the person reading it.
 
 Reported to the records lane with the measurement.
+
+---
+
+## ADDENDUM — 2026-08-26, session 8A8CFC97: verifying the QUOTATION class
+
+Appended, not edited. The instruments lane landed the QUOTATION class at `f6be991`
+(ancestor-verified) in response to the self-manufacturing defect recorded above. This
+addendum is my independent verification of it, reproduced at HEAD.
+
+### The mechanism is CORRECT, and this was the risk worth testing
+
+The fix for a self-manufacturing denominator is an EXCLUSION mechanism, and an
+exclusion mechanism can hide real findings. So the hypothesis under test was
+**over-broad exclusion**, and it was made falsifiable BEFORE running anything: four
+genuine stale line-ranges live in documents that are NOT catalogues, and a correct
+exclusion must leave all four standing.
+
+```
+docs/specs/compat-carryover-2026-08-14.md:32          swiftcall_unsupported.go:1-12    (has 11)
+docs/specs/f0-apple-selection-2026-08-14.md:56        swiftinterface/header.go:122-180 (has 174)
+docs/specs/generic-interop-roadmap-2026-08-14.md:77   button_darwin_arm64.go:101-208   (has 197)
+docs/specs/swiftui-empty-leaf-footprint-2026-08-23.md:71 hstack_darwin_arm64.go:71     (has 68)
+```
+
+All four survive. **The instrument distinguishes a catalogue from a claim correctly.**
+The over-broad hypothesis is REFUTED, in the lane's favour.
+
+Naming them in advance was not ceremony. An over-broad exclusion and a correct one
+both produce a smaller number; from the count alone the two are indistinguishable. Only
+a named survivor set can tell them apart.
+
+### Three defects, found by running the lane's own recipe
+
+**1. "line-range now ZERO" is false — it is FOUR.** The four above are real, unfixed
+citations. The claim would have retired a class that is still open.
+
+**2. The documented recipe does not work.** `clause6-disposition-2026-08-26.md:12`
+gives the invocation with bare record names. `cmd/speclint/main.go:123` matches
+`catSet[f]` against the enumerated **full path**. Run as documented:
+
+```
+-catalogue "speclint-errata-2026-08-25,…"          → 314 problems  (identical to no flag)
+-catalogue "docs/specs/speclint-errata-2026-08-25.md,…" → 247 problems, 243 unresolved
+```
+
+An unmatched name is **not an error** — it is ignored. So the documented command
+silently does nothing, and a future reader following it concludes the work never
+landed. This is the project's signature failure arriving in a new place: a recipe that
+passes by finding nothing. An exclusion naming nothing is a typo, never a no-op, and
+the flag should reject it.
+
+**3. The default invocation is unchanged, and the exclusion set is caller-supplied.**
+`-catalogue` defaults to `""`, so plain `go run ./cmd/speclint` — what CI runs, and what
+clause 6 would be evaluated by — still reports **314**. Worse, the set is an argument:
+whoever runs the tool decides what counts as a catalogue, and any document's problems
+can be made to vanish by naming it.
+
+**That is the self-defined-population defect re-entering through the fix for it** — an
+instrument whose operator chooses its own denominator. Catalogue-ness is a property of
+the DOCUMENT, not of the invocation: it belongs in a marker line the tool reads, or in a
+committed list, so the set is versioned and identical for every runner. Then it can be
+the default.
+
+### A tooth this now needs
+
+An instrument that can hide findings requires a tooth proving it hides only what it
+should, both arms in one run: a genuine broken citation planted in a NON-catalogue record
+must still fire, and one planted in a catalogue record must be excluded AND counted in the
+QUOTATION total. Without both, the exclusion is unguarded.
+
+### Credited
+
+`bare-name 113 + ambiguous 58` were held as **UNGRADED, not UNEVIDENCED**, with
+extrapolation from the sampled 5% false-positive rate explicitly refused as a grade. That
+is correct and it is the discipline this project most often loses under pressure to show a
+smaller number. A measured rate on a sample licenses no claim about the unmeasured
+remainder.
+
+Naming the 3 UNEVIDENCED rows and downgrading the claims that cite them is likewise right:
+an unrecoverable input is an acceptable disposition only when it is load-bearing in public.
