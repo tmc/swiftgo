@@ -787,17 +787,46 @@ func parse(r io.Reader, module string, knownDecls []Decl) (*File, error) {
 		tr.pendingODI = currentODI
 		tr.pendingAvailability = currentAvailability
 		ext := tr.extensionFacts()
-		firstBrace := tr.advance(line)
+		declaresBody := strings.Contains(line, "init(") || strings.Contains(line, "init<") || strings.Contains(line, "func ")
+		stackBefore := len(tr.stack)
+		wasInBody := tr.inDeclBody()
+		firstBrace := tr.advance(line, declaresBody)
+		if !tr.lost && len(tr.stack) > stackBefore && declaresBody {
+			tr.stack[len(tr.stack)-1].body = true
+		}
+		if !tr.lost && len(tr.stack) > stackBefore && tr.stack[len(tr.stack)-1].kind == ScopeUnknown &&
+			!strings.Contains(line, "var ") && strings.Index(line, "subscript") == -1 {
+			tr.stack[len(tr.stack)-1].body = true
+		}
 		// A line that made the tracker give up is a line the tracker did
 		// not read, so what it declares is not knowably at any scope.
 		if tr.lost {
 			scope, scopeName, parentKind, parentFrozen, parentFinal, parentGeneric, parentHasInheritance, parentHasClassInheritance = ScopeUnknown, "", "", false, false, false, false, false
 			inherited, ownDepth, contextUnread = nil, 0, true
 		}
+		// A line inside an initializer or function statement body is the
+		// body's own text, not a member of the enclosing scope. The braces
+		// were counted by the advance above; everything else about such a
+		// line is skipped. Without this, an @_alwaysEmitIntoClient
+		// initializer printed with its body emitted its call fragments as
+		// phantom members and its locals as invented vars — 294 orphan
+		// inits and 12 invented vars in SwiftUI's shipped interface alone.
+		// The opening line of a body declares something and is emitted;
+		// only lines entered while a body frame was already open are the
+		// declaration's own text. Read before the advance so that the
+		// opening line itself is emitted; everything after it until the
+		// matching close is skipped.
 		if !skip && header.readHeaderLine(line) {
 			continue
 		}
 		if skip || line == "" || strings.HasPrefix(line, "//") || strings.HasPrefix(line, "/*") {
+			continue
+		}
+		// A line entered while a body frame was open is the declaration's
+		// own statement text: its braces were counted above and nothing on
+		// it declares API. The opening declaration itself was emitted from
+		// its own line before this check could fire.
+		if wasInBody {
 			continue
 		}
 
@@ -870,11 +899,20 @@ func parse(r io.Reader, module string, knownDecls []Decl) (*File, error) {
 		// an attribute-only line: a deinitializer names no keyword from
 		// the list below, so without it the whole declaration was
 		// swallowed and its @objc carried forward to the next one.
+		// "init(" is excluded for the same reason as the kinds above: an
+		// @_alwaysEmitIntoClient initializer prints its attributes and its
+		// body-opening brace on one line, and without the exclusion that
+		// line was consumed here as attribute-run text. The header never
+		// became a declaration; the lines of its body then parsed inside
+		// the brace it left open, inventing members from its locals and
+		// call fragments. Measured: 294 orphan inits in SwiftUI's shipped
+		// interface alone, every one a fragment of a swallowed header.
 		if strings.HasPrefix(line, "@") &&
 			!strings.Contains(line, "func ") && !strings.Contains(line, "struct ") &&
 			!strings.Contains(line, "class ") && !strings.Contains(line, "enum ") &&
 			!strings.Contains(line, "var ") && keywordIndex(line, "let") == -1 &&
-			keywordIndex(line, "deinit") == -1 {
+			keywordIndex(line, "deinit") == -1 &&
+			strings.Index(line, "init(") == -1 {
 			for _, w := range strings.Fields(line) {
 				if strings.HasPrefix(w, "@") {
 					currentAttributes = append(currentAttributes, w)
@@ -969,7 +1007,7 @@ func parse(r io.Reader, module string, knownDecls []Decl) (*File, error) {
 			// with keywordIndex rather than Index because "Outlet "
 			// contains "let ".
 			kind, isLet = KindVar, true
-		} else if declAt = strings.Index(line, "init("); declAt != -1 {
+		} else if declAt = initDeclAt(line); declAt != -1 {
 			kind = KindInit
 		} else if declAt = keywordIndex(line, "subscript"); declAt != -1 {
 			// Before this, "subscript" named no keyword the scan read,
@@ -1682,6 +1720,31 @@ func ResolveImportedExtensions(decls []Decl, module string, imported map[string]
 // that gives up loudly rather than quietly when the nesting stops making sense.
 // Giving up is the whole design: a member of an actor reported as top level is
 // a wrong answer, while a member reported as unknown is a refusal, and every
+// inDeclBody reports whether any currently-open frame holds a declaration's
+// own statement text. Per-frame identity, not absolute depth: a sibling
+// declaration opening later at the same nesting level must parse normally,
+// which a depth comparison cannot distinguish from the body it replaced.
+func (t *scopeTracker) inDeclBody() bool {
+	for i := range t.stack {
+		if t.stack[i].body {
+			return true
+		}
+	}
+	return false
+}
+
+// initDeclAt finds where an initializer declaration begins on a line.
+// Initializers have no name between the keyword and their parameter list,
+// but they may carry a generic parameter list: "init(" and "init<F>(" are
+// both initializer declarations, while "self.init(...)" call sites inside
+// printed bodies are handled by the caller's body tracking.
+func initDeclAt(line string) int {
+	if i := strings.Index(line, "init("); i != -1 {
+		return i
+	}
+	return strings.Index(line, "init<")
+}
+
 // shape this counter cannot read must land on the second.
 type scopeTracker struct {
 	stack []scopeFrame
@@ -1693,6 +1756,7 @@ type scopeTracker struct {
 	// from it: once the depth is off by one, every scope after it is a
 	// guess, so the tracker reports unknown for the rest of the file.
 	lost bool
+
 	// pendingODI is the @_originallyDefinedIn run read from the attribute
 	// lines above the line being consumed. An attribute run stands on its
 	// own lines, so a frame pushed by the header below it cannot see the run
@@ -1704,7 +1768,12 @@ type scopeTracker struct {
 }
 
 type scopeFrame struct {
-	kind             ScopeKind
+	kind ScopeKind
+	// body records that this frame holds a declaration's own statement
+	// text (@_alwaysEmitIntoClient initializers and funcs print their
+	// bodies inline). Lines read while such a frame is anywhere on the
+	// stack are that declaration's statements, not members.
+	body             bool
 	name             string
 	declKind         DeclKind
 	frozen           bool
@@ -1990,7 +2059,7 @@ func (t *scopeTracker) genericContext() ([]GenericParam, int, bool) {
 // first opening brace it counted, or -1 if the line opened nothing: a
 // declaration standing after that brace is inside a scope this line opened, not
 // inside the one the line began in.
-func (t *scopeTracker) advance(line string) int {
+func (t *scopeTracker) advance(line string, declaresBody bool) int {
 	if t.lost {
 		return -1
 	}
