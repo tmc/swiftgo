@@ -30,8 +30,35 @@ func TestTableIntegrity(t *testing.T) {
 		case !wired && r.NoControl == "":
 			t.Errorf("unwired row %q has no stated reason", r.ID)
 		case !wired:
-			if !strings.Contains(r.NoControl, "[verified") {
+			// Presence: a new unstamped row must be caught here.
+			start := strings.Index(r.NoControl, "[verified ")
+			if start < 0 {
 				t.Errorf("NoControl row %q reason lacks a freshness stamp [verified <commit>]", r.ID)
+				continue
+			}
+			end := strings.Index(r.NoControl[start:], "]")
+			if end < 0 {
+				t.Errorf("NoControl row %q freshness stamp is unterminated", r.ID)
+				continue
+			}
+			commit := r.NoControl[start+len("[verified ") : start+end]
+			if len(commit) < 7 || strings.TrimSpace(commit) == "" {
+				t.Errorf("NoControl row %q freshness stamp has no commit hash: %q", r.ID, commit)
+				continue
+			}
+			head, herr := HeadCommit()
+			if herr != nil {
+				t.Fatalf("resolve HEAD for row %q: %v", r.ID, herr)
+			}
+			full, aerr := ResolveCommit(commit)
+			if aerr != nil {
+				t.Errorf("NoControl row %q cites commit %q which does not exist: %v", r.ID, commit, aerr)
+				continue
+			}
+			if !IsAncestor(full, head) {
+				t.Errorf("NoControl row %q reason verified at %s which is NOT an ancestor of HEAD %s — "+
+					"the reason is stale and the row must be re-derived or re-verified at HEAD",
+					r.ID, full[:8], head[:8])
 			}
 		case r.Cmd != nil:
 			if !r.ExpectPass {

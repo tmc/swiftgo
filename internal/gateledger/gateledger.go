@@ -323,3 +323,14 @@ func skipTail(output string) string {
 	}
 	return "skip marker seen, reason line not captured"
 }
+
+// ResolveCommit expands a short or full hash to the full hash, failing if the
+// commit does not exist in this repository.
+func ResolveCommit(short string) (string, error) {
+	out, err := exec.Command("git", "-C", ModuleRoot(), "rev-parse", "--verify",
+		short+"^{commit}").Output()
+	if err != nil {
+		return "", fmt.Errorf("rev-parse %s: %v", short, err)
+	}
+	return strings.TrimSpace(string(out)), nil
+}
