@@ -65,7 +65,7 @@ func run(args []string) error {
 	window := fs.Int("quote", 12, "lines above and below a citation searched for its fragment")
 	errata := fs.String("errata", "", "comma-separated errata records whose quoted citations are exempt")
 	catalogue := fs.String("catalogue",
-		"speclint-errata-2026-08-25.md,speclint-errata-2-2026-08-25.md,speclint-landing-2026-08-25.md,speclint-reconciliation-2026-08-25.md,speclint-external-grading-2026-08-25.md",
+		"speclint-errata-2026-08-25.md,speclint-errata-2-2026-08-25.md,speclint-landing-2026-08-25.md,speclint-reconciliation-2026-08-25.md,speclint-external-grading-2026-08-25.md,clause6-disposition-2026-08-26.md",
 		"comma-separated spec records that are catalogues of known-bad citations (QUOTATION class); matched against record base names")
 	if err := fs.Parse(args); err != nil {
 		return err
@@ -185,6 +185,7 @@ type linter struct {
 	total       int
 	checked     int // citations whose path resolved
 	bare        int // citations naming a file with no directory
+	suffixes    int // tokens that are filename suffixes discussed in prose
 	catalogued  int
 	spanned     int                            // resolved citations carrying a line span
 	quoted      int                            // spans -strict actually adjudicated
@@ -317,6 +318,11 @@ func (l *linter) checkCitation(spec string, specLine int, text, path, spans stri
 			// A bare file name is ambiguous by construction: it may name a
 			// file in a sibling repository or one of several files sharing
 			// the name. Report it apart from a rotted path.
+			if suffixPatterns[path] {
+				// A filename SUFFIX discussed in prose, not a file.
+				l.suffixes++
+				return
+			}
 			kind = "bare-name"
 			l.bare++
 		}
@@ -698,4 +704,28 @@ func soleCandidateNamedBy(spec string, candidates []string) string {
 		hit = c
 	}
 	return hit
+}
+
+// suffixPatterns are filename SUFFIXES that appear in prose -- "files ending
+// in _darwin.go" -- rather than references to files. They support no claim and
+// cannot be resolved, because there is nothing to resolve.
+//
+// This is an explicit list and NOT a pattern, deliberately. The obvious rule --
+// "a token starting with _ or . is a suffix" -- would swallow real files:
+// docs/specs/evidence-2026-08-25/testdata/tmp__yield-chain__ck__cryptokit.go
+// was carried for a while under a leading underscore, and .swiftgen-commit.json
+// is an ordinary dotfile name. An exclusion mechanism that over-matches hides
+// citations, and a hidden citation is worse than a reported one: the reported
+// one is looked at.
+//
+// A list can only ever hide exactly what it names, and every addition is a diff
+// somebody reviews. Six entries is small enough that the pattern buys nothing
+// and risks something.
+var suffixPatterns = map[string]bool{
+	"_arm64.go":       true,
+	"_darwin.go":      true,
+	"_darwin_test.go": true,
+	"_test.go":        true,
+	".gen.go":         true,
+	".gen_test.go":    true,
 }
