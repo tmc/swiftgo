@@ -1463,3 +1463,94 @@ at least one `--- PASS`, and exited 0. The 16 NOT-DERIVABLE rows are first-class
 and carry reasons. And the full derivation now exceeds **600 seconds**, which is
 its own problem: a certification nobody can afford to run is one that stops being
 run.
+
+---
+
+## ADDENDUM — 2026-08-26, session 8A8CFC97: the initDeclAt restore stranded four pins
+
+Appended, not edited. Everything below is a measurement I took myself at the
+commit named.
+
+### Finding: F0 is not the only red row. Four untagged tests are red at `b4e2607`.
+
+The `initDeclAt` restore (`3e7bd55`) legitimately added generic-initializer
+declarations, and the swiftfixture ledger was regenerated for it (`ec0d70f`).
+The **pinned denominators were never re-derived**. Task #7 was marked completed
+on the strength of the restore plus the regeneration; the re-derivation half of
+its own title did not happen.
+
+All four carry `//go:build darwin && arm64` only — they are **untagged**, they run
+in a plain `go test ./swiftgen`, and they are red there:
+
+| Test | got | want |
+|---|---|---|
+| `TestF0SelectionGate` (CK-F0-1 module total) | 666 | 565 |
+| `TestInitializerCensus/CryptoKit` | `[617 59 558]`, population 22 | `[517 59 458]`, population 6 |
+| `TestInitializerCensus/Foundation` | `[6645 235 6410]`, population 440 | `[6568 235 6333]`, population 414 |
+| `TestInitializerCensus/SwiftUI` | `[6151 343 5808]`, population 1031 | `[5609 343 5266]`, population 565 |
+| `TestSwiftUIFirstBlockerCensus` | `[6151 343 5808]` | `[5609 343 5266]` |
+| `TestTopLevelCallableKindSoleCounterfactual` | `[6151 343 5808]` | `[5609 343 5266]` |
+
+Run with a RUN-count guard: **9 `=== RUN` lines**, so this is not a
+pass-by-finding-nothing artifact in either direction.
+
+### A hypothesis of mine, refuted by measurement
+
+On finding three sibling pins encoding the same stale `565`, I hypothesised they
+were **unwired** — green while carrying a number a real denominator change should
+have moved. That would have been the more interesting defect.
+
+**REFUTED.** All three run and all three are correctly red. They are stale, not
+unwired. I had published the opposite claim in a trajectory artifact before
+measuring it; the claim was asserted on plausibility and was false. Recorded here
+rather than quietly corrected, per the standing rule that a refuted prediction is
+kept beside its refutation.
+
+### Mechanism, established by running the old commit — not by commit order
+
+Commit order alone (`ebbe131` → `3e7bd55` → `ec0d70f` → `b4e2607`) is a story, not
+a mechanism, and this ledger has been wrong that way before. So the old commit was
+actually run, in a detached worktree with `GOWORK=off`:
+
+```
+git worktree add --detach ~/tmp/claude-tmp/wt-ebbe131 ebbe131
+GOWORK=off go test -count=1 -timeout 90m -v \
+  -run '^(TestF0SelectionGate|TestInitializerCensus|TestSwiftUIFirstBlockerCensus|TestTopLevelCallableKindSoleCounterfactual)$' ./swiftgen
+→ exit 0, RUN=7, ok github.com/tmc/swiftgo/swiftgen 9.808s
+   --- PASS: TestF0SelectionGate / TestInitializerCensus /
+             TestSwiftUIFirstBlockerCensus / TestTopLevelCallableKindSoleCounterfactual
+```
+
+The `=== RUN` sets are identical at both commits (4 tests + 3 subtests), so this is
+a like-for-like comparison and not a scope change.
+
+**Therefore: green at `ebbe131`, red at `b4e2607`, same test set.** The regression
+window is `3e7bd55..b4e2607`. The earlier audit's "2072 RUN, 0 FAIL at `ebbe131`"
+was accurate when it was taken — the tree regressed after it, which is exactly the
+failure mode a carried grade cannot see.
+
+### A new refusal reason appears, not just a moved count
+
+`TestInitializerCensus/Foundation`'s got-map contains the key
+`"extension target is generic": 6`, which the want-map **does not contain at all**.
+A count moving is a denominator drift. A *reason appearing* may instead be a
+mis-classification introduced by the restore. This must be settled before any pin
+is re-derived, because re-deriving first would bake the new reason in as expected.
+
+### Consequence for the table and for R1
+
+- **F0 regrades EVIDENCE → PARTIAL.** Its gate is red at HEAD; a red gate is not
+  evidence, whatever the cause. Tally becomes **15 EVIDENCE · 9 PARTIAL · 3 not-done**.
+- **R1 clause 1 ("Section 5 is green") is further from green than this ledger
+  previously recorded.** The prior entry cited the tagged mutation suite and the
+  blocked runtime matrix. It did not know the *untagged default path* was itself red.
+
+### What re-derivation may not do
+
+Each pin must be re-derived from its **documented generator**. Setting `want := got`
+would destroy the assertion: a readback baseline has to be something the bug cannot
+move. If a pin has no generator, that absence is a finding to report, not a licence
+to hand-compute the number.
+
+Dispatched to path-b (`1F1E9BDF`) with the full measurement at
+`~/tmp/agent-collab/swiftgo/20260826-7e5478de-stale-pins.md`.
