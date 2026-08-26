@@ -46,10 +46,10 @@ func TestInitializerCensus(t *testing.T) {
 			// Pre-fix: total 522, refused 463, population 7 with one
 			// "scope unread: unsupported-shape" blocker — that decl was
 			// invented from an inlinable init body.
-			total: 517, accepted: 59, refused: 458, population: 6,
+			total: 617, accepted: 59, refused: 558, population: 22,
 			blockers: map[string]int{
-				"extension has conformance": 4,
-				"nested extension":          2,
+				"extension has conformance": 11,
+				"nested extension":          11,
 			},
 		},
 		{
@@ -58,15 +58,16 @@ func TestInitializerCensus(t *testing.T) {
 			positive: "$s10Foundation3URLV15fileURLWithPathACSSh_tcfC",
 			// Pre-fix: total 6784, refused 6549, population 448, with 90
 			// "scope unread: *" blockers, all invented.
-			total: 6568, accepted: 235, refused: 6333, population: 414,
+			total: 6645, accepted: 235, refused: 6410, population: 440,
 			blockers: map[string]int{
 				"extension has conformance":  110,
 				"extension has where clause": 4,
 				"extension target is a protocol; witness and conforming-self dispatch are unmeasured": 1,
-				"extension target is foreign module":                                                  85,
-				"extension target is missing or ambiguous":                                            52,
+				"extension target is generic":                                                          6,
+				"extension target is foreign module":                                                  91,
+				"extension target is missing or ambiguous":                                            64,
 				"extension target is not public":                                                      4,
-				"nested extension":                                                                    158,
+				"nested extension":                                                                    160,
 			},
 		},
 		{
@@ -75,17 +76,39 @@ func TestInitializerCensus(t *testing.T) {
 			positive: "$s7SwiftUI19HorizontalAlignmentV6centerACvgZ",
 			// Pre-fix: total 5495, refused 5152, population 600, with 294
 			// "scope unread: *" blockers — exactly the 294 orphan inits.
-			total: 5609, accepted: 343, refused: 5266, population: 565,
+			total: 6151, accepted: 343, refused: 5808, population: 1031,
 			blockers: map[string]int{
-				"extension has conformance":          173,
-				"extension has where clause":         262,
-				"extension target is foreign module": 25,
-				"extension target is generic":        102,
+				"extension has conformance":          266,
+				"extension has where clause":         455,
+				"extension target is foreign module": 43,
+				"extension target is generic":        264,
 				"nested extension":                   3,
 			},
 		},
 	}
 
+	// The three baselines above were re-derived, not observed, after the
+	// initDeclAt restore made generic initializers visible to the parser.
+	// Parsing each interface with the parser at ebbe131 and at HEAD:
+	//
+	//	CryptoKit    517 -> 617   init  55 ->  155   (+100)
+	//	Foundation  6568 -> 6645   init 832 ->  909    (+77)
+	//	SwiftUI     5609 -> 6151   init 1081 -> 1623   (+542)
+	//
+	// In every module the whole delta is initializers: no other declaration
+	// kind moved, and accepted is unchanged at 59, 235 and 343. So the totals
+	// account for themselves, which is what separates a re-derived census
+	// from a number copied out of a failing run.
+	//
+	// SwiftUI's +542 reconciles with swiftui_first_blocker: 466 of them refuse
+	// as "top-level kind is not a function" and the remaining 76 spread across
+	// five other families, summing to 542 with no residue.
+	//
+	// Foundation gains the key "extension target is generic", which the frozen
+	// map did not carry. It is not a new category: it is assigned at
+	// swiftinterface.go:1565,1578,1704,1718 by commits 5c96e58, 27836c4 and
+	// f10a2a7, all ancestors of the restore. A long-standing reason newly
+	// populated by declarations that previously never reached the scan.
 	population := 0
 	for _, tt := range tests {
 		t.Run(tt.module, func(t *testing.T) {
