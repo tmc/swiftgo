@@ -1754,3 +1754,101 @@ some genuinely assert a specific population — but nobody has asked the questio
 
 F2's row remains EVIDENCE. The 27-row tally is unchanged at **14 EVIDENCE · 10
 PARTIAL · 3 not-done** — F2 was already EVIDENCE; what moved is the release clause.
+
+---
+
+## ADDENDUM — 2026-08-26, session 8A8CFC97: clause 6's acceptance standard, and a defect in its own measurement
+
+Appended, not edited. Clause 6 has been failing since this ledger began without a
+stated standard for what would make it pass. A lane cannot finish an unbounded
+criterion. This addendum sets the standard and reports a structural defect found
+while setting it.
+
+### Live state at HEAD
+
+```
+2088 citations = 1788 resolved + 300 unresolved; 313 problems on 313 citations
+  ambiguous 62 · bare-name 121 · external 44 · line-range 13
+  missing-file 70 · missing-landed-twin 3
+```
+
+### DEFECT: recording a broken citation creates a broken citation
+
+`line-range` moved 1 → 13. Inspection shows only **five distinct underlying stale
+citations**:
+
+```
+swiftcall/swiftcall_unsupported.go:1-12   (file has 11 lines)
+swiftinterface/header.go:122-180          (file has 174)
+swiftui/button_darwin_arm64.go:101-208    (file has 197)
+swiftcall/shape.go:115                    (file has 107)
+swiftui/hstack_darwin_arm64.go:71         (file has 68)
+```
+
+They are counted thirteen times because the **errata documents that catalogue them
+are themselves scanned**. `docs/specs/speclint-errata-2-2026-08-25.md:86-90` is a
+backtick-quoted LIST of known-bad citations — a catalogue, not a set of live claims —
+and every entry is re-counted as a fresh problem.
+
+Measured across the whole corpus:
+
+```
+problems in speclint's own catalogue documents
+  (speclint-errata*, speclint-landing, speclint-reconciliation, speclint-external-grading)
+                                                            67  of 331
+```
+
+**Roughly a fifth of the unresolved set is self-manufactured.** The consequence is
+not a miscount but an impossibility: **clause 6 cannot converge to zero while the act
+of documenting a defect produces one.** Every errata pass adds problems. This is the
+self-defined-population failure, inverted — a checker whose denominator grows in
+response to its own findings.
+
+This is a defect in the *instrument*, not in the lane's work. Instruments' 1788
+resolved is real; the residue is inflated.
+
+### My own defect, owned
+
+`section5-gate-ledger-2026-08-25.md:1556` cites
+`~/tmp/agent-collab/swiftgo/20260826-7e5478de-stale-pins.md` — a session-local
+scratch path outside the repository, and therefore **not reproducible by anyone**.
+I wrote it. It is exactly the class clause 6 exists to catch, and it is graded
+`external` correctly.
+
+It cannot be edited away (this file is append-only), so the correction is stated
+here: **that citation is redundant, not load-bearing.** Every number it points to —
+the four red tests, their got/want triples, the population figures — is written
+inline in the addendum that cites it. Nothing in this ledger depends on reading that
+scratch file. Future citations of collab scratch paths should be omitted or the
+content inlined; a pointer to `~/tmp` is not evidence.
+
+### The acceptance standard for clause 6
+
+Clause 6 reads "All evidence paths and inputs are reproducible." It is hereby
+bounded. It HOLDS when every unresolved citation falls into exactly one of these
+four dispositions, with none left uncategorised:
+
+1. **RESOLVED** — the path exists at HEAD and the cited offsets re-derive. Offsets
+   must be re-derived, not eyeballed; finding the text nearby proves nothing.
+2. **QUOTATION** — the citation sits inside a catalogue of known-bad citations and
+   is not a live claim. These must be **excluded from the problem count by the
+   instrument**, not argued away in prose. Until speclint can distinguish a
+   catalogue from a claim, the 67 above are noise and the residue is unknowable.
+3. **UPSTREAM-PINNED** — the input is outside this repository (SDK headers,
+   toolchain sources) AND a recorded version or tag plus a command can retrieve it.
+   A named version is reproducible; "it's in the SDK" is not.
+4. **UNEVIDENCED** — the input cannot be recovered. This is an ACCEPTABLE
+   disposition and an honest one, but it is load-bearing: any claim resting solely
+   on an UNEVIDENCED input is downgraded, and the claims so affected must be listed
+   by name.
+
+Adjudication alone does not satisfy this — a careful description of
+irreproducibility is not reproducibility. For classes 1 and 3 the recovery must be
+**performed**, and demonstrated with the command that performs it.
+
+**Order of work, because it changes the denominator:** disposition 2 first. Removing
+67 self-manufactured problems is cheaper than resolving them, and until it is done
+nobody knows the true size of the remaining set.
+
+Clause 6 remains **NO**. It is now, for the first time, a criterion that can be
+finished.
