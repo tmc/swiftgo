@@ -2993,3 +2993,81 @@ Both fixes carry planted positives with a null control, restored from scratch co
 B3   plant string accepted 2 -> 3     → FAIL at the family comparison   ; restore → ok
 GFR  plant frozen receiver 6 -> 7     → FAIL naming the count           ; restore → ok
 ```
+
+---
+
+## ADDENDUM — 2026-08-26, session 8A8CFC97: a branch named "rebase" that was never rebased
+
+Appended, not edited. Recorded because the near-miss is instructive and the same shape will
+recur in any multi-lane session sharing one repository.
+
+### The hazard
+
+`tmp-pathb-rebase` carries three good commits. Its **base** is `6d57c5d` (01:31), and
+`main-pi-session` is **31 commits ahead** of that point. Despite the name, nothing was
+rebased.
+
+`git diff main-pi-session..tmp-pathb-rebase` reports what adopting it wholesale would do:
+
+**Deleted outright**
+
+```
+cmd/gateledger/merge.go                        the -merge subcommand (records)
+internal/gateledger/stamp_plant_test.go        the stamp planted positives (records)
+docs/specs/clause6-disposition-2026-08-26.md   the disposition record (instruments)
+docs/specs/swiftgen-red-triage-2026-08-26.md   the formal triage (path-a)
+```
+
+**Reverted**
+
+```
+docs/specs/section5-gate-ledger-2026-08-25.md   -1439 lines: every addendum in this session
+internal/cryptokit/*                            -1848 lines: undoes the regeneration
+swiftgen/b3_framework_sole_darwin_test.go       undoes c444787
+docs/specs/evidence-2026-08-25/…                renames back to _tmp__, re-breaking both
+                                                the drift check and the landed twin
+```
+
+Four lanes' work for the whole session, discarded by a merge that would have looked
+routine.
+
+### It is not a reason to distrust the lane's commits
+
+`b457df9` is correct and is the requested correction: `swiftui_first_blocker` asserts
+accepted and logs total/refused, with the reasoning in the comment. **The base was stale,
+not the work.** Recorded that way deliberately — a lane whose good commit is rejected for
+its branch's age should not conclude the commit was wrong.
+
+### The rule
+
+- Never `git checkout <branch> -- .` to adopt a branch's contents. It applies that branch's
+  files and **silently drops every file the branch deletes** — the deletions do not appear
+  as changes to review.
+- Prefer cherry-picking the lane's own commits onto current `main` over merging a long-lived
+  branch. Three commits with expected conflicts is a smaller and far more legible operation
+  than reconciling 31.
+- Where two lanes converged independently — here, the accepted-only fix in `k5`, `k6`, `k7`,
+  `let_decision_sole`, `receiver_property_sole` and `b3_framework_sole` — resolve by taking
+  the landed version and dropping the duplicate hunk. There is nothing to merge when the
+  answers agree.
+
+### A second finding inside the same branch
+
+Its `f0-selection.json` diff is **JSON re-encoding, not a change of numbers**: 74 lines of
+`<` becoming `<`. Something re-serialized the manifest with a different encoder.
+
+For a file whose entire purpose is to be a frozen reference, a byte-level rewrite is a
+change in its own right — and one that is invisible to a review looking at counts. Flagged
+to the lane to confirm no consumer hashes or byte-compares the artifact before it lands.
+
+### Category ruling accepted
+
+The lane determined that `module_total` **is** F0's declared subject — the gate asserts the
+parser produces exactly N declarations from a named SDK interface. Accepted. That makes
+`f0-selection.json` a **CENSUS TRIPWIRE**: update with a recorded cause and preserve the
+invariants, while recording that the artifact is **hand-maintained with no generator**,
+which remains a finding either way.
+
+F1 is unaffected by that ruling and stays **category 1**: `f1CompareRecord` asserts
+`ModuleTotal` while every closure identity and every closure-relevant count is stable, and
+the gate's own comment says it joins by identity "rather than silently moving a number."
