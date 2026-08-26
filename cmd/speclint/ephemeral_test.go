@@ -170,3 +170,56 @@ func TestCommitProvenanceIsARecipe(t *testing.T) {
 		})
 	}
 }
+
+// TestRecordGeneratesLinksByOutputPath proves the record-level rule is tied to
+// the generator's OUTPUT PATH, not to the mere presence of a command.
+//
+// The middle arm is the one that makes this a narrowing rather than a hole. A
+// record may run a generator for one module and cite an artifact belonging to
+// another; if any command anywhere excused any artifact, the check would be
+// satisfied by coincidence and clause 6 would be unfalsifiable.
+//
+// The rule exists because proximity was the wrong model: a record states its
+// command once near the top and discusses results for hundreds of lines after,
+// so seven citations were called bare while their exact invocation sat in the
+// same immutable file.
+func TestRecordGeneratesLinksByOutputPath(t *testing.T) {
+	gen := "go run ./cmd/swiftgo gen -macos 26.0 CryptoKit /System/... -o internal/cryptokit"
+	for _, tt := range []struct {
+		name  string
+		lines []string
+		path  string
+		want  bool
+	}{
+		{
+			name:  "output directory is the cited directory",
+			lines: []string{gen, "", "...200 lines later...", "The counts, from `internal/cryptokit/conformance.json`:"},
+			path:  "internal/cryptokit/conformance.json",
+			want:  true,
+		},
+		{
+			name:  "a generator for a different module does not excuse it",
+			lines: []string{gen, "", "and `internal/coreaidelegates/conformance.json` records the inputs"},
+			path:  "internal/coreaidelegates/conformance.json",
+			want:  false,
+		},
+		{
+			name:  "no generator invocation at all",
+			lines: []string{"The refused histogram of `conformance.json` shows 23 entries."},
+			path:  "internal/cryptokit/conformance.json",
+			want:  false,
+		},
+		{
+			name:  "a bare basename is covered by the record's own subject",
+			lines: []string{"go run ./cmd/swiftgo gen ... -o ~/tmp/pi-census/lwcr", "", "[READ: `conformance.json`]"},
+			path:  "conformance.json",
+			want:  true,
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := recordGenerates(tt.lines, tt.path); got != tt.want {
+				t.Errorf("recordGenerates(%q) = %v, want %v", tt.path, got, tt.want)
+			}
+		})
+	}
+}

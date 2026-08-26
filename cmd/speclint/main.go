@@ -183,21 +183,22 @@ type linter struct {
 	window      int
 	problems    []problem
 
-	total           int
-	checked         int // citations whose path resolved
-	bare            int // citations naming a file with no directory
-	suffixes        int // tokens that are filename suffixes discussed in prose
-	catalogued      int
-	spanned         int                            // resolved citations carrying a line span
-	quoted          int                            // spans -strict actually adjudicated
-	unquoted        int                            // spans -strict skipped for want of a fragment
-	lines           map[string]int                 // source file -> line count, or -1 if absent
-	byBase          map[string][]string            // basename -> paths in the tree
-	declsCache      map[string]map[string]declSpan // Go file -> declaration sites
-	declsErr        map[string]error               // Go file -> why it could not be read
-	ephemeral       int                            // citations naming a generated artifact
-	ephemeralOK     int                            // …of those, ones carrying a recipe
-	ephemeralFrozen int                            // …of those, known-bare and frozen in ephemeralExempt
+	total             int
+	checked           int // citations whose path resolved
+	bare              int // citations naming a file with no directory
+	suffixes          int // tokens that are filename suffixes discussed in prose
+	catalogued        int
+	spanned           int                            // resolved citations carrying a line span
+	quoted            int                            // spans -strict actually adjudicated
+	unquoted          int                            // spans -strict skipped for want of a fragment
+	lines             map[string]int                 // source file -> line count, or -1 if absent
+	byBase            map[string][]string            // basename -> paths in the tree
+	declsCache        map[string]map[string]declSpan // Go file -> declaration sites
+	declsErr          map[string]error               // Go file -> why it could not be read
+	ephemeral         int                            // citations naming a generated artifact
+	ephemeralOK       int                            // …of those, ones carrying a recipe
+	ephemeralFrozen   int                            // …of those, known-bare and frozen in ephemeralExempt
+	ephemeralAnchored int                            // …of those, covered by a generator invocation elsewhere in the record
 
 	nonGo       int // spans citing a file this instrument cannot parse
 	unparseable int // spans whose cited Go file did not yield declarations
@@ -370,6 +371,54 @@ var provenanceRE = regexp.MustCompile(`(?i)\b(regenerated|generated|produced|emi
 // taken to belong to it.
 const ephemeralWindow = 10
 
+// outputDirRE captures the -o argument of a generator invocation.
+var outputDirRE = regexp.MustCompile(`-o\s+(\S+)`)
+
+// recordGenerates reports whether this record contains a generator invocation
+// that produces the cited artifact, anywhere in the document.
+//
+// Proximity alone was the wrong model. A record states the command that made
+// its evidence ONCE, near the top, and then discusses the results for hundreds
+// of lines; ephemeralWindow could never see it. Seven citations were being
+// called bare while their exact command sat in the same immutable file --
+// k3-cryptokit-family cites internal/cryptokit/swiftgen.json at :13 and runs
+// `swiftgo gen ... -o internal/cryptokit` at :134.
+//
+// The link is the OUTPUT PATH, not the distance: the invocation's -o directory
+// must be the directory the citation names. That is why this is a narrowing
+// rather than a hole -- a record containing some unrelated generator command
+// does not excuse an artifact that command never writes. A citation carrying no
+// directory at all is covered by any generator invocation in the record,
+// because a dated record concerns one module and its own subject disambiguates.
+func recordGenerates(lines []string, path string) bool {
+	dir := filepath.Dir(path)
+	for i, line := range lines {
+		if !recipeRE.MatchString(line) && !strings.Contains(line, "swiftgo gen") {
+			continue
+		}
+		// The invocation is a shell command and is almost always wrapped:
+		// k3-cryptokit-family opens `swiftgo gen ... \` at :134 and does not
+		// reach -o until :138. Joining the backslash continuations is what
+		// lets the marker and the output path be seen together; matching a
+		// single line finds neither of the seven real cases.
+		cmd := line
+		for j := i; j < len(lines)-1 && strings.HasSuffix(strings.TrimRight(lines[j], " "), `\`); j++ {
+			cmd += " " + strings.TrimSpace(lines[j+1])
+		}
+		for _, m := range outputDirRE.FindAllStringSubmatch(cmd, -1) {
+			out := strings.Trim(m[1], "\"'`")
+			if dir == "." || dir == "" {
+				return true // bare basename; the record's own subject names the module
+			}
+			if out == dir || strings.HasSuffix(dir, "/"+strings.TrimPrefix(out, "./")) ||
+				strings.HasSuffix(out, "/"+dir) || strings.HasPrefix(dir, out+"/") {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // checkEphemeral reports a citation to a generated artifact that carries no
 // means of regenerating it.
 //
@@ -397,14 +446,19 @@ func (l *linter) checkEphemeral(spec string, specLine int, lines []string, path 
 		l.ephemeralOK++
 		return
 	}
+	if recordGenerates(lines, path) {
+		l.ephemeralAnchored++
+		l.ephemeralOK++
+		return
+	}
 	if ephemeralExempt[fmt.Sprintf("%s:%d", filepath.Base(spec), specLine)] {
 		l.ephemeralFrozen++
 		return
 	}
 	l.problems = append(l.problems, problem{spec, specLine, l.total,
 		"ephemeral-bare", path,
-		"names a generated artifact with no command or gate within " +
-			fmt.Sprint(ephemeralWindow) + " lines that reproduces it; state what produced it"})
+		"names a generated artifact that nothing in this record produces; " +
+			"state the command, or cite it near one"})
 }
 
 func (l *linter) checkCitation(spec string, specLine int, text, path, spans string) {
@@ -903,15 +957,9 @@ var ephemeralExempt = map[string]bool{
 	"completion-2026-08-14.md:103":                  true,
 	"completion-2026-08-14.md:71":                   true,
 	"coreaidelegates-runtime-gate-2026-08-20.md:52": true,
-	"g5-mlx-u1a-2026-08-13.md:12":                   true,
 	"k2-cryptokit-incremental-2026-08-18.md:328":    true,
-	"k3-cryptokit-family-2026-08-18.md:13":          true,
-	"k3-cryptokit-family-2026-08-18.md:19":          true,
-	"rung0-census-lwcr-2026-08-20.md:135":           true,
-	"rung0-census-lwcr-2026-08-20.md:36":            true,
 	"section5-gate-ledger-2026-08-25.md:3809":       true,
 	"section5-gate-ledger-2026-08-25.md:3834":       true,
 	"section5-gate-ledger-2026-08-25.md:3882":       true,
-	"yield-chain-2026-08-21.md:147":                 true,
 	"yield-chain-2026-08-21.md:456":                 true,
 }

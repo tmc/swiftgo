@@ -929,3 +929,50 @@ to six.
 
 Nothing here brings clause 6 closer to holding. It removes one false accusation
 and stops the check from penalising the better form of provenance.
+
+## Amendment 13 — proximity was the wrong model (2026-08-26)
+
+Amendments 10-12 measured the residue with a ±10-line window and never asked
+whether the window was the right instrument. It was not. **A record states the
+command that produced its evidence once, near the top, and then discusses the
+results for hundreds of lines.** `ephemeralWindow` could not see that far, so
+six citations were called bare while their exact, authored invocation sat in
+the same immutable file.
+
+`k3-cryptokit-family` cites `internal/cryptokit/swiftgen.json` at :13 and runs
+`swiftgo gen … -o internal/cryptokit` at :134. That is 121 lines away.
+
+`recordGenerates` now scans the whole record and links a recipe to an artifact
+by **output path**, not distance: the invocation's `-o` directory must be the
+directory the citation names. Two details were load-bearing:
+
+- **Shell continuations.** These commands wrap. `k3` opens `swiftgo gen … \` at
+  :134 and does not reach `-o` until :138, so a per-line match sees the marker
+  or the path but never both. Joining backslash continuations found all six;
+  without it the rule fired zero times and looked correct.
+- **The output path is what discriminates.** A record containing *some*
+  generator command does not excuse an artifact that command never writes.
+
+That second point was not theoretical. Seven citations were proposed for this
+treatment; **six qualified**. `yield-chain:456` cites
+`internal/cryptokit/swiftgen.json` inside a record whose generator writes
+`-o ~/tmp/yield-chain/lwcr` — a different module — and the rule **refused it**.
+The refusal on real data is the evidence that this is a narrowing and not a
+hole. Had the rule been "any command anywhere in the record", that citation
+would have been silently excused and clause 6 made unfalsifiable.
+
+The freeze is **17 → 11**, and the six dead keys are REMOVED. The residue now
+stands at eleven citations across ten sites:
+
+| owner | citations | sites |
+| --- | --- | --- |
+| mine to fix | 5 | `coreaidelegates-runtime-gate:52`, `section5-gate-ledger:3809, :3834, :3882` (two artifacts on one line) |
+| owed a command | 6 | `b2-aggregate-lowering:87, :122`, `completion-2026-08-14:71, :103`, `k2-cryptokit-incremental:328`, `yield-chain:456` |
+
+**Amendment 11's "eleven bare at nine sites" is withdrawn as arithmetic.** It
+counted `b2:87`'s prose about two files semantically where the instrument sees
+one path token, and it predated the removal of commit-provenance. One
+denominator, and it follows the instrument.
+
+Nothing here was inferred. Every command credited above is authored text
+already present in the record that cites it.
