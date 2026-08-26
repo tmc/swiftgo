@@ -947,3 +947,177 @@ What is not finished, stated without softening:
 `finish/path-b` (`9bb5d70`) is still unmerged.
 
 Audited from `fin/audit` @ `ebbe131`, worktree `/Users/tmc/tmp/swiftgo-fin-audit`.
+
+---
+
+## AMENDMENT — 2026-08-25 delta re-run at `8122c96` (scoped; the `ebbe131` audit above stands otherwise)
+
+This is a DELTA, not a re-derivation. Six branches landed after `ebbe131`
+(`3aeaf29` f1-teeth, `aeb548d` g2-join, `3cc2e10`+`f09ad1e`+`9d24c5d`+`4e28570`
+a2-residue, `cf7165d` swiftui-env, `8122c96` speclint). Only what those merges
+could move was re-checked. Every other row of the table at **:864-897** and the
+tally at **:898** carry forward unchanged and are NOT re-derived here.
+
+SUPERSEDES, re-derived with `grep -n` against this file at the time of writing:
+
+* **:760** — the heading `### Environment — disclosed, because two rows depend
+  on it` and the paragraph beginning `This host **does not** have the swiftui
+  sibling checkout`, insofar as it describes the absent oracle as producing
+  `--- FAIL`. As of `cf7165d` it produces a SKIP. The disclosure itself stands.
+* **:917** — the R1 clause row `| All evidence paths and inputs are reproducible
+  | **NO** | cmd/speclint **still does not exist at ebbe131** … |`. The first of
+  its four grounds is DISCHARGED. Re-scored below; the verdict does not change.
+
+### Guard
+
+    GOWORK=off go test -count=1 -timeout 90m -v ./...   (at 8122c96)
+
+**2101 `=== RUN`**, 782 PASS, **0 FAIL**, 14 SKIP, exit 0.
+
+That run is CONFOUNDED and I will not report it as the result. The worktree sat
+at `/Users/tmc/tmp/swiftgo-fin-delta`, whose derived sibling path is
+`/Users/tmc/tmp/swiftui` — the symlink **I** created during the `ebbe131` audit
+and disclosed at :770. So I re-ran in a parent that symlink cannot reach,
+`/Users/tmc/tmp/fin-delta-isolated/swiftgo`:
+
+**2097 `=== RUN`**, 776 PASS, **0 FAIL**, **20 SKIP**, exit 0.
+
+Both counts are nonzero. The isolated run is the honest one.
+
+### (e) Corrected triple at `8122c96`: 14 EVIDENCE · 10 PARTIAL · 3 not-done — UNCHANGED
+
+Nothing in the six merges moves a milestone grade. Each of (a)-(c) was RUN, not
+assumed, and each PARTIAL holds for a reason measured below.
+
+### (a) F1 — PARTIAL HOLDS
+
+The teeth are real. `TestF1ConsumerMutationTeeth` PASSES with a green null
+control (`null control: green, 3 accepted and running`) and all four of the
+roadmap's named mutations RED-proven, each quoting the failure it observed:
+
+| Roadmap tooth | Observed |
+|---|---|
+| rename the fixture-isomorphic module | `the planner mangled [$s10FixtureKit…], the running chain calls [$s9CryptoKit…]` |
+| corrupt one value witness | `the value witness table reports size 31 and CryptoKit reports byteCount 32` |
+| remove one symbol | accepted set missing `SHA256.finalize` vs frozen |
+| swap one selected type | accepted `SHA384.*` vs frozen `SHA256.*` |
+
+`TestF1CryptoKitRunningConsumer` and `TestF1ConsumerPlantedPositives` (decoy +
+planted violation, both fire) also PASS. **The "no running consumer" ground for
+F1's PARTIAL is discharged.**
+
+PARTIAL holds on the other ground, and I measured it rather than assuming it:
+the roadmap row (`:204`) requires **both** cgo-disabled consumers. The CoreML/
+CoreAI half still SKIPS on this host — `TestF1CoreAIClassStatic`,
+`TestF1ClassStaticOwnershipIsObservable`, `TestF1ModelChainReachability`, all
+because `/System/Library/SubFrameworks/CoreAIDelegates.framework` is absent.
+No result in either direction.
+
+Worth stating because the two touch: F1's new teeth are join assertions
+(mangled-symbol vs running-chain, witness size vs `byteCount`) and are therefore
+**independent** of the K2 hole in Finding 1 (:816), which is a digest-value
+differential. F1's teeth were shown red; K2's were shown not to bite. They do
+not stand or fall together.
+
+### (b) G2 — PARTIAL HOLDS, residue changed and shrank
+
+`TestG2ContractIsConsolidated` PASSES and now prints what it measured:
+`G2 enumerated 14 requirements`, `14 of 14 requirements carry a mutation claim,
+0 exempt`, `planted positive 1: enumerator found planted-decoy-requirement`,
+`planted positive 2: checker fired RED on 4 planted violations (4 messages)` —
+the fake plant the review found is gone and the replacement actually fires.
+
+Two requirements are measured WITH RESIDUE, printed every run: "generated
+differentials for B1–A2" (the mutation proves teeth, not span) and "missing
+image/symbol/version returns an error" (only the version third is mutated).
+The author's own commit message states G2 stays PARTIAL and that the join is by
+record, not by execution.
+
+So the PARTIAL basis at :880 is REPLACED, not removed: the old ground
+("completeness not consolidated", a name-only join) is discharged; the new
+grounds are the two narrow requirements, the record-not-execution join, and —
+unchanged — the runtime matrix still BLOCKED on a second arm64 host.
+
+### (c) A2 — PARTIAL HOLDS; the bound defeat is fixed and it mattered
+
+All 16 `TestA2*` PASS. `3cc2e10` fixes a real defeat: `a2Wait`'s 60s deadline
+reported with `t.Fatalf` from a WORKER goroutine, so `runtime.Goexit` killed the
+worker before it could send, and the gate hung to `-timeout` instead of failing
+— under the mandated `-timeout 90m`, a 90-minute hang before a broken pump goes
+red. Measured both ways by its author (no failure at 60s / `--- FAIL` at 60.03s).
+This is a gate that could not go red in bounded time, now able to.
+
+It does not move the grade. Both named non-met items are still true at
+`8122c96`, checked here: `swiftui` does not import `swiftmainloop` (the pump is
+still not joined to the main queue), and the actor INSTANCE-method refusal is
+still by name in `swiftgen/async.go`.
+
+### (d) R1 clause "all evidence paths and inputs are reproducible" — re-scored: **still NO**
+
+Ground 1 DISCHARGED. `cmd/speclint` is committed — `git ls-files cmd/speclint/`
+returns `decl.go ledger.go main.go main_test.go`. It runs from a clean worktree
+and its arithmetic now reconciles, which the `b466e09` audit specifically flagged
+as double-counting (:511):
+
+    GOWORK=off go run ./cmd/speclint -root .
+    # bare-name 191 · external 74 · line-range 8 · missing-file 67
+    # 1988 citations = 1656 resolved + 332 unresolved; 340 problems on 340 citations
+    exit status 1
+
+Grounds 2-4 STAND, and the linter adds a fifth:
+
+2. **Sibling oracle** — improved, not closed. `cf7165d` converts the absent
+   oracle from a misleading `--- FAIL` into an honest SKIP naming the repo and
+   the fix, with `SWIFTUI_ORACLE_REQUIRED=1` as a demand path. I verified both
+   directions in the isolated parent: bare → SKIP; with the variable → three
+   `--- FAIL` quoting the requirement. **A skip is not coverage.** In the
+   isolated run the SKIP count rises 14 → 20; six gates that ran under my
+   symlink did not run without it.
+   **Gap found: the demand path does not cover `internal/census`.**
+   `SWIFTUI_ORACLE_REQUIRED=1 go test -run TestM0 ./internal/census/` still
+   prints `--- SKIP: TestM0CensusGate` and `--- SKIP: TestM0CensusMutationTeeth`
+   and exits `ok`. A candidate run that sets the demand variable and reads green
+   has still not run the M0 census gate or its four teeth.
+3. **CoreAI host dependency** — unchanged; 11 skips across three packages.
+4. **Cold-start fragility** — unchanged. The child budget is still
+   `-test.timeout=15s` at `swiftui/swiftui_darwin_arm64_test.go:302,348,557`.
+5. **New:** the now-runnable linter reports **340 problems on 340 citations**,
+   including 67 `missing-file` and 8 `line-range`. Having a committed linter that
+   says the evidence paths do not resolve is not the same as the paths resolving.
+
+**Still one of six clauses holds ("no binary is staged"). R1 remains NO EVIDENCE.**
+
+### `finish/path-b`: verified by CONTENT, not by ancestry
+
+The branch ref `9bb5d70` is **not** an ancestor of `8122c96` and never will be;
+its content landed rebased. Verified rather than taken on report:
+`d58d7dd` ("swiftinterface: read printed bodies as text, not as scopes") **is**
+an ancestor, and `internal/runtimematrix/runtimematrix.go` is **byte-identical**
+between `9bb5d70` and `8122c96` (`git rev-parse <rev>:<path>` blob equality).
+`swiftinterface/swiftinterface.go` differs — the fix landed and was evolved
+further. The `ebbe131` audit's line "`finish/path-b` is still unmerged" (:947)
+is withdrawn as stated: the branch is unmerged, the work is not.
+
+### Finding 1 re-confirmed at `8122c96` — the tagged suite is still red
+
+    GOWORK=off go test -count=1 -tags swiftgenmutation -run 'TestK1…|TestK2…|TestD2b…|TestV1…' ./swiftgen/
+
+All four still FAIL, same subtests, same messages. Three commits: `ebbe131`
+(this audit), `31c867d` (baseline), `8122c96` (now) — identical. One new detail:
+`TestV1URLMutationTeeth` reports **1** failing subtest at `ebbe131` and **4** at
+both `31c867d` and `8122c96`. The top-level FAIL is stable; the subtest count is
+not, so that harness is order- or state-dependent on top of being broken.
+
+### Bottom line for the delta
+
+The six merges are real work and three of them fix things that could not have
+been caught by reading: a tooth that never called its checker, a deadline that
+could not fire, and a missing linter. **None of them moves a milestone grade,
+and none of them moves R1.** 14 · 10 · 3, and one of six R1 clauses.
+
+The sentence I stand behind is the one from `ebbe131`, now sharper: this tree
+goes green in a clean worktree only because six gates decline to run, and it went
+green in mine only because I supplied a sibling checkout by hand.
+
+Delta run from `fin/audit-delta` @ `8122c96`; isolated control at
+`/Users/tmc/tmp/fin-delta-isolated/swiftgo`.
