@@ -776,3 +776,77 @@ This is an accounting, **not a pass**. Clause 6 asks whether evidence paths are
 can re-derive, and this record does not claim otherwise.
 
 Stamped `0520067`.
+
+---
+
+## Amendment 10 — EPHEMERAL splits, and clause 6's failure finally has names (appended 2026-08-26, at `fde95cd`)
+
+Amendment 9 recorded EPHEMERAL as one disposition: a citation naming an artifact that
+exists only while a command runs. That collapsed two things that clause 6 distinguishes.
+
+Clause 6 asks whether **evidence paths and inputs are reproducible**. An ephemeral artifact
+is reproducible if the record carries the means to regenerate it, and is not if it does not.
+So:
+
+* **EPHEMERAL-REPRODUCIBLE** — the record names the command, or the gate, that produces the
+  artifact. `b0-fixture-ledger:24` is the model: `swiftgo gen -macos 26.0`, then
+  `[PROVED: swiftgo ledger write -conformance conformance.json -o …]`. Anyone can re-derive
+  it. **This satisfies the clause.**
+* **EPHEMERAL-BARE** — the record names a runtime artifact and nothing that reproduces it.
+  **This is what the clause fails on.**
+
+Measured over the 45 JSON citations: **28 reproducible, 17 not.**
+
+### The residue, by example
+
+    yield-chain-2026-08-21.md:108
+      [PROVED: `refused[].reason` histogram of TODAY'S `conformance.json`]
+
+    b2-aggregate-lowering-2026-08-15.md:87
+      [PROVED: set comparison of the two GENERATED `conformance.json` files]
+
+    rung0-census-lwcr-2026-08-20.md:36
+      [READ: `conformance.json`]   — which one, produced how, is not stated
+
+"Today's" is the whole problem in one word. The claim was true, the file existed, the
+histogram was real — and the artifact was a run on one machine on one day, named by a word
+that stops meaning anything the next morning. No amount of dispositioning makes that
+re-derivable; only the record's author could have, by writing the command down.
+
+**This is the first time clause 6's failure has names and line numbers instead of a
+category.** That is what it was missing: not more adjudication, but a list.
+
+### The count is soft, and the method was wrong twice
+
+The classifier scans ±10 lines for a regeneration command or a named gate. It was corrected
+twice, both times because it **over-counted the failures**:
+
+1. First pass looked only for `swiftgo gen|ledger`. It put `b0-fixture-ledger:137` in the
+   residue — a record that names `TestB0LedgerGate`, which regenerates the artifact. **A
+   named gate is a recipe.** Widening for that moved 11 citations out of the residue.
+2. The residue still contains five citations in `section5-gate-ledger` that are **this
+   project's own addenda discussing the ambiguous class**. They name `conformance.json` as
+   the *topic*, not as evidence. That is QUOTATION, and the classifier cannot see the
+   difference between a citation used as evidence and one named as a subject.
+3. `g2m-manifests:37` carries `[READ: swiftgen/drift_darwin_test.go]` — a real path the
+   regex missed because the filename does not match `Test[A-Z]`.
+
+So the true figure is **below 17, somewhere near 11**, and this record does not pretend to
+a precise number it did not earn. What is established is that the class is **real,
+non-empty, small, and enumerable** — and that every refinement of the instrument made the
+failure list *shorter*, never longer, which is the direction that should raise suspicion and
+did.
+
+### What would actually close this
+
+Not a linter change. Each residue citation needs its author's command written into the
+record as a dated banner — the same shape `b0-fixture-ledger:24` already uses. That is
+bounded work against a named list, and it is the first clause-6 task in this project that is
+neither adjudication nor instrument repair.
+
+**Not attempted here.** Reconstructing which `conformance.json` a record meant, months
+later, from a machine whose SDK has since moved, would be inventing evidence — and the
+`666`/`617` split recorded in the section-5 ledger is direct proof that a regenerated
+artifact today would not match the one the claim was made against.
+
+Stamped `fde95cd`.
