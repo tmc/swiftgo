@@ -2098,3 +2098,83 @@ bare-name and ambiguous being extrapolated into a grade.
 `line-range` is 4, not 0. Two are RESOLVED-AT-COMMIT once the commits are recorded; two
 are MIS-CITED and need errata plus a decision on their citing claims. None of the four is
 fixable by editing, and none should have been reported as gone.
+
+---
+
+## ERRATUM — 2026-08-26, session 8A8CFC97: all four line-range citations, recovery PERFORMED
+
+Appended, not edited. This discharges the `line-range` class in full. Recovery was
+performed rather than adjudicated: every corrected offset below was re-derived by
+reading the file at the named commit, not inferred from the claim.
+
+**Headline: all four claims are SOUND. No claim requires downgrading.** The defects
+were in the citations, never in the assertions they supported.
+
+### 1. MIS-CITED — `swiftcall/swiftcall_unsupported.go:1-12`
+
+Cited by `docs/specs/compat-carryover-2026-08-14.md:32`. The file has never exceeded
+11 lines. A whole-file citation with an off-by-one at the end.
+
+**Corrected: `swiftcall/swiftcall_unsupported.go:1-11`** (the specific evidence is
+`:5-11`).
+
+Claim — that the refusal happens in the imported package and reports a conversion
+error naming the required platform — is **fully supported**: `:11` is
+`var _ = int("swiftcall requires darwin/arm64")`, a deliberate conversion error, and
+`:5-10` is the comment stating exactly that intent.
+
+### 2. MIS-CITED — `swiftinterface/header.go:122-180`
+
+Cited by `docs/specs/f0-apple-selection-2026-08-14.md:56` for
+`censusHeader.generation_refusal`. The file's maximum length in its entire history is
+174, so `180` never existed. The range also starts two lines late.
+
+**Corrected: `swiftinterface/header.go:120-171`** — `Requirements` (`:120-127`, "the
+facts an interface must state before swiftgo will generate against it") through the end
+of `Validate` (`:128-171`, "reports why the header does not describe an interface
+swiftgo can generate against… Absent provenance is a refusal").
+
+Claim is **fully supported**: `Validate` *is* the generation-refusal mechanism cited.
+
+### 3. RESOLVED-AT-COMMIT — `swiftui/button_darwin_arm64.go:101-208` @ `9beda62`
+
+Cited by `docs/specs/generic-interop-roadmap-2026-08-14.md:77` for "hand-written
+Go-to-Swift callback paths for Button". File is 197 lines at HEAD; it was **221** at
+`9beda62` (2026-08-14T02:59, one day before the document was committed).
+
+Re-derived at that commit: line 101 is
+
+```go
+func (a *App) Button(label string, action func()) (*View, error) {
+```
+
+The range begins exactly at the Button function. Citation was accurate when written.
+
+### 4. RESOLVED-AT-COMMIT — `swiftui/hstack_darwin_arm64.go:71` @ `67aa5e8`
+
+Cited by `docs/specs/swiftui-empty-leaf-footprint-2026-08-23.md:71` as
+"`hstack_darwin_arm64.go:71` Spacer size = 9". File is 68 lines at HEAD; it was **97**
+at `67aa5e8` (2026-08-22T20:09, one day before the document). Re-derived at that commit,
+line 71 is
+
+```go
+	if layout := spacer.Layout(); layout.Size != 9 {
+```
+
+Exactly the assertion cited, down to the constant.
+
+### What this settles, and what it does not
+
+- The `line-range` class is **fully dispositioned**: 2 MIS-CITED with corrected offsets,
+  2 RESOLVED-AT-COMMIT with pinned commits. Not one required downgrading a claim.
+- The two DRIFTED citations were each valid at a commit **one day before** their
+  document was written. That is what honest, contemporaneous citation looks like in an
+  append-only corpus, and it is the case for RESOLVED-AT-COMMIT being a full resolution
+  rather than a concession.
+- The two MIS-CITED ones are ordinary authoring slips — an off-by-one past a file end,
+  and an overshoot past a function's close. Neither is evidence of a fabricated claim,
+  and neither was catchable before `cmd/speclint` existed.
+- **It does not license the same treatment for `bare-name` or `ambiguous`.** Those
+  remain UNGRADED. Four citations recovered by hand say nothing about 171 unmeasured
+  ones — the same reason the sampled false-positive rate was correctly refused as a
+  grade.
