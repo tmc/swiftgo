@@ -3153,3 +3153,92 @@ The adversary lane reproduced the vacuity, identified that `wantIdentities` was 
 at `:1131`, and named the one-line remedy. It also predicted the residual shape correctly —
 that the vacuity survived *inside* the discarded list, so any non-D2b identity would escape
 too. That prediction is what made containment the right assertion to reach for.
+
+---
+
+## ADDENDUM — 2026-08-26, session 8A8CFC97: the cascade is closed
+
+Appended, not edited. All eleven cascade reds are fixed. Measured at `7fe8fc2` in a
+detached worktree:
+
+```
+520 === RUN     1 --- FAIL     0 --- SKIP
+--- FAIL: TestSwiftgenMutationSuite (986.82s)      <- the launcher, and see below
+```
+
+### The launcher's failure in that run is an ENVIRONMENT ARTIFACT, not a red
+
+Its only failing child was `TestS1GeneratedCallPlanTeeth`, and the reason is recorded by
+the test itself:
+
+```
+s1_teeth_darwin_test.go:16: null control RED: TestS1ModifierSymbolsGate never ran in an
+unmutated copy of ./swiftui/ … swiftui render oracle unavailable: no Package.swift under
+/Users/tmc/tmp/claude-tmp/swiftui/internal/swift (from $SWIFTUI_SIBLING_REPO)
+```
+
+The tagged child resolved the sibling repository relative to the **worktree**, not to the
+value exported for the run. **The null control did exactly its job**: it refused to report
+a verdict, saying in as many words that nothing there was a statement about the gate.
+
+Re-run in the main tree with the sibling resolved:
+
+```
+GOWORK=off SWIFTUI_SIBLING_REPO=… go test -tags swiftgenmutation -run '^TestS1GeneratedCallPlanTeeth$' ./swiftgen
+→ exit 0, RUN=4, PASS 18.88s
+  null control GREEN: TestS1ModifierSymbolsGate ran and passed in ./swiftui/
+  null control GREEN: TestS1GenericOrderGate ran and passed in ./swiftui/
+```
+
+Two traps were stepped in on the way to that number and are recorded because both read as
+success:
+
+1. `go test -run '^TestS1GeneratedCallPlanTeeth$' ./swiftui` printed
+   **`ok … [no tests to run]`**. The test lives in `./swiftgen`, not `./swiftui`. That is
+   the project's signature failure, hit while chasing it.
+2. The first isolated run measured a worktree whose sibling path did not exist — a valid
+   measurement of the wrong environment, the same shape as the F0 SDK error earlier today.
+
+The definitive launcher run in the main tree is in flight; its result will be recorded
+rather than inferred from the child.
+
+### Trajectory, whole session
+
+```
+17  at session start (508 RUN)
+16  25ea116  evidence directory into testdata/
+13  ace8fab  K5/K6/K7 assert accepted, log refused
+12  34860c5  internal/cryptokit regenerated
+ 6  c444787  b3_framework_sole, receiver_property_sole, let_decision_sole
+    97bba2e  frozen receiver 5 -> 6 from the generated ledger
+ 5  1c8b892  swiftui_first_blocker, top_level_callable
+ 2  1eaeb60  F1 stops asserting a module-wide total
+ 1  d2f0a15  F0 joins by identity; totals derived from the pinned SDK
+ 0* 7fe8fc2  initializer census re-derived   (*launcher pending)
+```
+
+### How the sixteen were closed
+
+| method | count |
+|---|---|
+| deleted an assertion that should not have existed | 7 |
+| census re-derived against the parser at both commits | 6 |
+| directory layout fixed | 2 |
+| documented generator run | 1 |
+
+**No denominator was re-derived by hand, and no `want := got` was performed.** Every census
+update accounts for its own delta: CryptoKit +100, Foundation +77, SwiftUI +542, F0's
+CryptoKit +101 and CoreML +25 — each of them entirely initializers, with no other
+declaration kind moving and accepted unchanged throughout.
+
+### The finding that generalises
+
+Eleven of seventeen reds shared one shape: **a gate asserting a number it was not named
+for, in front of the assertion it existed to make.** Seven of those used `t.Fatalf`, so the
+gate aborted before its own subject — a state strictly worse than red, because re-deriving
+the stale number to green would have left the subject unverified and the failure list
+clean.
+
+The subjects that had gone unverified and now run again: `k5RequireAcceptedDelta` in three
+gates, B3's `array_classifier` / `nested_String_classifier` / `resilient_enum`, and the
+first-blocker and callable-kind censuses.
