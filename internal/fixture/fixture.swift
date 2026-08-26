@@ -3287,3 +3287,244 @@ public func b3fxDepth(_ l: B3fList) -> Int {
     }
     return n
 }
+
+// MARK: - A2x — actors and the main actor.
+//
+// The a2x prefix marks roadmap A2's slice. Two isolations are exercised and
+// they are not the same mechanism: an ACTOR instance, whose executor is
+// created with the instance and whose methods are reached through a dispatch
+// thunk, and the MAIN ACTOR, whose executor is libdispatch's main queue and
+// whose methods are ordinary top-level functions.
+//
+// Every counter below is a module-scope var mutated from inside isolated
+// bodies and read from Go with an ordinary synchronous call. That is
+// deliberate: an isolated body that returned its own view of the world could
+// not report an overlap, because an overlap is a statement about two bodies.
+// The reads are unsynchronised on purpose too — if the isolation this slice
+// claims did not hold, these counters are exactly where the race would show.
+
+// a2xInside is how many actor bodies are between their entry and their first
+// suspension right now. a2xOverlaps counts every time that exceeded one, which
+// is the observation an actor is supposed to make impossible.
+public private(set) var a2xInside: Int = 0
+public private(set) var a2xOverlaps: Int = 0
+
+// a2xSuspended is how many actor bodies are parked at a suspension point.
+// a2xReenters counts every entry that happened while at least one was, which
+// is the observation an actor is supposed to make POSSIBLE: Swift actors are
+// reentrant, and a binding that serialised across suspensions would be more
+// exclusive than Swift and would deadlock a body that awaited its own actor.
+public private(set) var a2xSuspended: Int = 0
+public private(set) var a2xReenters: Int = 0
+
+// a2xCompleted counts bodies that ran to their return, so a gate can tell
+// "no overlap" from "nothing ran".
+public private(set) var a2xCompleted: Int = 0
+
+// a2xOrderLog is an order-sensitive fold of the arguments in the order the
+// actor ran them. Two different serial orders give two different numbers. It
+// is NOT compared against a fixed value: Swift does not define the order in
+// which independently enqueued jobs run, so a gate that pinned one number
+// would be asserting something Swift does not promise. It exists so that
+// "some serial order happened" is a number and not a phrase.
+public private(set) var a2xOrderLog: Int = 0
+
+// a2xMainRuns and a2xOffMainRuns count main-actor bodies by the thread they
+// ran on. Asking Swift, on Swift's own side of the call, is what makes this a
+// measurement: a Go-side answer would be about the goroutine that waited, not
+// about the thread the body ran on.
+public private(set) var a2xMainRuns: Int = 0
+public private(set) var a2xOffMainRuns: Int = 0
+
+// a2xMainResumedOnMain and a2xMainResumedOffMain are the same question asked
+// AFTER a suspension. The main actor must still be the main thread on resume;
+// a body that started on the main thread and finished somewhere else would
+// pass a gate that only looked at entry.
+public private(set) var a2xMainResumedOnMain: Int = 0
+public private(set) var a2xMainResumedOffMain: Int = 0
+
+func a2xOnMainThread() -> Bool {
+    return pthread_main_np() != 0
+}
+
+public func a2xReset() {
+    a2xInside = 0
+    a2xOverlaps = 0
+    a2xSuspended = 0
+    a2xReenters = 0
+    a2xCompleted = 0
+    a2xOrderLog = 0
+    a2xMainRuns = 0
+    a2xOffMainRuns = 0
+    a2xMainResumedOnMain = 0
+    a2xMainResumedOffMain = 0
+}
+
+public func a2xReadOverlaps() -> Int { return a2xOverlaps }
+public func a2xReadReenters() -> Int { return a2xReenters }
+public func a2xReadCompleted() -> Int { return a2xCompleted }
+public func a2xReadOrderLog() -> Int { return a2xOrderLog }
+public func a2xReadMainRuns() -> Int { return a2xMainRuns }
+public func a2xReadOffMainRuns() -> Int { return a2xOffMainRuns }
+public func a2xReadMainResumedOnMain() -> Int { return a2xMainResumedOnMain }
+public func a2xReadMainResumedOffMain() -> Int { return a2xMainResumedOffMain }
+
+// a2xSpin is work with a data dependency the optimiser cannot delete, so that
+// two bodies that really did run at the same time have time to observe each
+// other. Without it a non-exclusive execution could still interleave so
+// briefly that a2xOverlaps stayed zero, and the gate would pass by being fast
+// rather than by being exclusive.
+@inline(never)
+func a2xSpin(_ n: Int) -> Int {
+    var acc = 1
+    var i = 0
+    while i < n {
+        acc = (acc &* 1103515245 &+ 12345) & 0x3fffffff
+        i &+= 1
+    }
+    return acc
+}
+
+public actor A2xActor {
+    public init() {}
+
+    // step does not suspend. From entry to return it is one uninterrupted
+    // run, so two of these overlapping is a failure of isolation and nothing
+    // else.
+    public func step(_ x: Int) async -> Int {
+        a2xInside &+= 1
+        if a2xInside > 1 { a2xOverlaps &+= 1 }
+        if a2xSuspended > 0 { a2xReenters &+= 1 }
+        let junk = a2xSpin(40_000)
+        a2xOrderLog = a2xOrderLog &* 131 &+ x &+ (junk & 0)
+        a2xInside &-= 1
+        a2xCompleted &+= 1
+        return x &+ 1
+    }
+
+    // stepYield suspends in the middle. Its two halves must each be exclusive
+    // and another call must be able to enter between them.
+    public func stepYield(_ x: Int) async -> Int {
+        a2xInside &+= 1
+        if a2xInside > 1 { a2xOverlaps &+= 1 }
+        if a2xSuspended > 0 { a2xReenters &+= 1 }
+        _ = a2xSpin(20_000)
+        a2xInside &-= 1
+        a2xSuspended &+= 1
+        await Task.yield()
+        a2xSuspended &-= 1
+        a2xInside &+= 1
+        if a2xInside > 1 { a2xOverlaps &+= 1 }
+        _ = a2xSpin(20_000)
+        a2xOrderLog = a2xOrderLog &* 131 &+ x
+        a2xInside &-= 1
+        a2xCompleted &+= 1
+        return x &+ 1
+    }
+
+    // stepCancelPoll reports whether the task was cancelled before it ran.
+    // A1 established that only a cancellation delivered BEFORE the enqueue is
+    // deterministic, and this slice does not widen that.
+    public func stepCancelPoll(_ x: Int) async -> Int {
+        if Task.isCancelled {
+            return -1
+        }
+        await Task.yield()
+        return x &+ 2
+    }
+}
+
+// a2xActorNew hands Go a reference to an actor instance without Go knowing
+// anything about actor allocation. The reference is returned at +1 and the
+// caller owes a release.
+public func a2xActorNew() -> A2xActor {
+    return A2xActor()
+}
+
+// a2xMainStep is the main-actor call that does not suspend.
+@MainActor
+public func a2xMainStep(_ x: Int) async -> Int {
+    if a2xOnMainThread() {
+        a2xMainRuns &+= 1
+    } else {
+        a2xOffMainRuns &+= 1
+    }
+    return x &+ 1
+}
+
+// a2xMainYield suspends and asks the thread question again after the
+// suspension, which is where a hop that happened once and was then lost would
+// show.
+@MainActor
+public func a2xMainYield(_ x: Int) async -> Int {
+    if a2xOnMainThread() {
+        a2xMainRuns &+= 1
+    } else {
+        a2xOffMainRuns &+= 1
+    }
+    await Task.yield()
+    if a2xOnMainThread() {
+        a2xMainResumedOnMain &+= 1
+    } else {
+        a2xMainResumedOffMain &+= 1
+    }
+    return x &+ 1
+}
+
+// a2xMainCancelPoll is the main-actor cancellation case.
+@MainActor
+public func a2xMainCancelPoll(_ x: Int) async -> Int {
+    if Task.isCancelled {
+        return -1
+    }
+    await Task.yield()
+    return x &+ 2
+}
+
+// a2xVerifyActor and a2xVerifyMain are the SWIFT side of the differential.
+// Each runs the same load Go drives, from Swift, with Swift's own await, and
+// reports the same counters. What is compared is the PROPERTY — no overlap,
+// reentry admitted, every call completed — and not a particular interleaving,
+// because Swift does not define the order in which independently enqueued
+// jobs run and a gate that pinned one would be asserting a promise nobody
+// made.
+public func a2xVerifyActor(_ n: Int) async -> String {
+    a2xReset()
+    let a = A2xActor()
+    await withTaskGroup(of: Int.self) { group in
+        for i in 0..<n {
+            group.addTask { await a.stepYield(i) }
+        }
+        for await _ in group {}
+    }
+    return "overlaps:\(a2xOverlaps) completed:\(a2xCompleted) reentryPossible:\(a2xReenters > 0)"
+}
+
+public func a2xVerifyMain(_ n: Int) async -> String {
+    a2xReset()
+    await withTaskGroup(of: Int.self) { group in
+        for i in 0..<n {
+            group.addTask { await a2xMainYield(i) }
+        }
+        for await _ in group {}
+    }
+    return "onMain:\(a2xMainRuns == n) offMain:\(a2xOffMainRuns) resumedOnMain:\(a2xMainResumedOnMain == n) resumedOffMain:\(a2xMainResumedOffMain)"
+}
+
+// a2xUnisolatedStep is A2xActor.step's body with the isolation removed and
+// nothing else changed. It is the negative control for the overlap counter: if
+// concurrent calls of THIS report no overlap either, then a2xOverlaps is an
+// instrument that cannot fire and the actor gate's zero means nothing.
+//
+// It is not a mutation of the binding. Both are compiled into one module and
+// both are driven by the same Go harness; what differs is one keyword.
+public func a2xUnisolatedStep(_ x: Int) async -> Int {
+    a2xInside &+= 1
+    if a2xInside > 1 { a2xOverlaps &+= 1 }
+    if a2xSuspended > 0 { a2xReenters &+= 1 }
+    let junk = a2xSpin(40_000)
+    a2xOrderLog = a2xOrderLog &* 131 &+ x &+ (junk & 0)
+    a2xInside &-= 1
+    a2xCompleted &+= 1
+    return x &+ 1
+}

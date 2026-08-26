@@ -1,0 +1,243 @@
+//go:build darwin
+
+// Package swiftmainloop runs the main thread's CFRunLoop so that Swift work
+// isolated to the main actor executes.
+//
+// Swift's main-actor executor does not own a thread. It enqueues onto
+// libdispatch's main queue, and the main queue runs only while something on
+// the main thread drains it. A process that never drains it does not fail: a
+// main-actor call enqueued from Go simply never resumes, and the goroutine
+// waiting for its completion blocks forever. That is the failure this package
+// exists to remove, and it is why every gate that drives a main-actor call
+// through it has a bounded wait rather than an unbounded one.
+//
+// The loop is a CFRunLoop and not a call to dispatch_main. dispatch_main never
+// returns, so a process that called it could not shut down, and the roadmap
+// slice this package serves must pass a shutdown gate. It is also not an
+// NSApplication run loop: nothing here creates, activates or focuses an
+// application, so a test that drives main-actor work does not steal the user's
+// keyboard focus.
+//
+// Ownership: this package owns the CALLER's run loop while [Loop.Run] is on
+// the stack, and nothing else. It installs no executor hook, replaces no
+// global executor, and does not call swift_task_donateThreadToGlobalExecutor;
+// the main-actor executor stays the runtime's own and reaches this loop by the
+// main queue it already uses.
+package swiftmainloop
+
+import (
+	"errors"
+	"fmt"
+	"sync"
+	"sync/atomic"
+	"unsafe"
+
+	"github.com/ebitengine/purego"
+)
+
+var (
+	initOnce sync.Once
+	initErr  error
+
+	cfRunLoopRunInMode func(mode uintptr, seconds float64, returnAfterSourceHandled bool) int32
+	cfRunLoopGetMain   func() uintptr
+	dispatchAsyncF     func(queue, ctx, fn uintptr)
+	pthreadMainNp      func() int32
+
+	defaultMode uintptr // kCFRunLoopDefaultMode, dereferenced
+	mainQueue   uintptr // &_dispatch_main_q
+)
+
+// CFRunLoopRunInMode's result codes.
+const (
+	runFinished      int32 = 1
+	runStopped       int32 = 2
+	runTimedOut      int32 = 3
+	runHandledSource int32 = 4
+)
+
+func initRuntime() error {
+	initOnce.Do(func() {
+		cf, err := purego.Dlopen("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation", purego.RTLD_NOW|purego.RTLD_GLOBAL)
+		if err != nil {
+			initErr = fmt.Errorf("swiftmainloop: CoreFoundation: %w", err)
+			return
+		}
+		sys, err := purego.Dlopen("/usr/lib/libSystem.B.dylib", purego.RTLD_NOW|purego.RTLD_GLOBAL)
+		if err != nil {
+			initErr = fmt.Errorf("swiftmainloop: libSystem: %w", err)
+			return
+		}
+		purego.RegisterLibFunc(&cfRunLoopRunInMode, cf, "CFRunLoopRunInMode")
+		purego.RegisterLibFunc(&cfRunLoopGetMain, cf, "CFRunLoopGetMain")
+		purego.RegisterLibFunc(&dispatchAsyncF, sys, "dispatch_async_f")
+		purego.RegisterLibFunc(&pthreadMainNp, sys, "pthread_main_np")
+
+		// kCFRunLoopDefaultMode is a CFStringRef VARIABLE. dlsym gives
+		// the address of the variable; the mode is the pointer stored
+		// in it. Passing the variable's own address would name no mode
+		// at all and CFRunLoopRunInMode would return kCFRunLoopRunFinished
+		// immediately, which reads exactly like an empty run loop.
+		p, err := purego.Dlsym(cf, "kCFRunLoopDefaultMode")
+		if err != nil || p == 0 {
+			initErr = fmt.Errorf("swiftmainloop: kCFRunLoopDefaultMode: %v", err)
+			return
+		}
+		defaultMode = *(*uintptr)(unsafe.Pointer(p))
+		if defaultMode == 0 {
+			initErr = errors.New("swiftmainloop: kCFRunLoopDefaultMode is nil")
+			return
+		}
+
+		// dispatch_get_main_queue() is documented to be &_dispatch_main_q,
+		// and the symbol is the queue object itself, not a pointer to
+		// it. dlsym's address IS the queue.
+		q, err := purego.Dlsym(sys, "_dispatch_main_q")
+		if err != nil || q == 0 {
+			initErr = fmt.Errorf("swiftmainloop: _dispatch_main_q: %v", err)
+			return
+		}
+		mainQueue = q
+	})
+	return initErr
+}
+
+// OnMainThread reports whether the calling goroutine is on the process's main
+// thread right now. It asks pthread_main_np, which is the same question the
+// Swift fixture asks on its side, so the two answers are about one thread and
+// not about two different notions of "main".
+//
+// A goroutine that has not called runtime.LockOSThread can be moved between
+// threads, so a true answer is about this instant only.
+func OnMainThread() bool {
+	if err := initRuntime(); err != nil {
+		return false
+	}
+	return pthreadMainNp() != 0
+}
+
+// A Loop is one main-thread run loop.
+//
+// The zero value is not usable; call [New].
+type Loop struct {
+	stop    atomic.Bool
+	running atomic.Bool
+	// wakes counts main-queue blocks this loop's own Do and Stop
+	// delivered. A loop that returned from Run with this at zero was not
+	// woken by its wake event, whatever else it did.
+	wakes atomic.Uint64
+	// handled counts iterations that ended because a source ran, as
+	// opposed to timing out. A run whose iterations all timed out drained
+	// nothing.
+	handled atomic.Uint64
+	// iterationSeconds bounds one CFRunLoopRunInMode call. It is a
+	// LIVENESS bound and not a poll interval: the loop is woken by the
+	// main queue, and this only bounds how long a lost wake event stays
+	// invisible.
+	iterationSeconds float64
+
+	codes [4]uint64
+
+	mu   sync.Mutex
+	work map[uintptr]func()
+	next uintptr
+	cb   uintptr
+}
+
+// New returns a loop. Nothing runs until [Loop.Run] is called on the main
+// thread.
+func New() (*Loop, error) {
+	if err := initRuntime(); err != nil {
+		return nil, err
+	}
+	l := &Loop{iterationSeconds: 30, work: make(map[uintptr]func())}
+	l.cb = purego.NewCallback(l.trampoline)
+	return l, nil
+}
+
+// trampoline is what libdispatch calls on the main thread. It looks the Go
+// closure up by token rather than passing it as a pointer, because a Go
+// pointer handed to C and held across a call is not a pointer this runtime
+// promises to keep valid.
+func (l *Loop) trampoline(token uintptr) {
+	l.mu.Lock()
+	f := l.work[token]
+	delete(l.work, token)
+	l.mu.Unlock()
+	if f != nil {
+		f()
+	}
+}
+
+// Do runs f on the main thread, through the same main queue Swift's main-actor
+// executor enqueues onto, and returns as soon as f is enqueued.
+//
+// It does not require the loop to be running yet: the block sits on the main
+// queue until something drains it. It DOES require that something eventually
+// will, which is [Loop.Run].
+func (l *Loop) Do(f func()) {
+	l.mu.Lock()
+	l.next++
+	token := l.next
+	l.work[token] = f
+	l.mu.Unlock()
+	l.wakes.Add(1)
+	dispatchAsyncF(mainQueue, token, l.cb)
+}
+
+// Stop asks the loop to return. The request travels as a main-queue block —
+// the loop's wake event — because setting a flag alone leaves the loop parked
+// in CFRunLoopRunInMode with nothing to observe it.
+func (l *Loop) Stop() {
+	l.stop.Store(true)
+	l.Do(func() {})
+}
+
+// stopWithoutWake sets the stop flag and delivers nothing. It exists so a gate
+// can measure that the wake event is load-bearing rather than assert it.
+func (l *Loop) stopWithoutWake() { l.stop.Store(true) }
+
+// Run drains the main queue until [Loop.Stop].
+//
+// It must be called on the main thread from a goroutine locked to it. Called
+// anywhere else it returns an error rather than draining a run loop that is
+// not the one the main-actor executor enqueues onto — a main-actor call would
+// then never resume, and the caller would see a hang with no reason attached.
+func (l *Loop) Run() error {
+	if !OnMainThread() {
+		return errors.New("swiftmainloop: Run was called off the main thread; the main-actor executor enqueues onto the main queue, which only the main thread drains")
+	}
+	if !l.running.CompareAndSwap(false, true) {
+		return errors.New("swiftmainloop: Run is already running")
+	}
+	defer l.running.Store(false)
+	if cfRunLoopGetMain() == 0 {
+		return errors.New("swiftmainloop: there is no main run loop")
+	}
+	for !l.stop.Load() {
+		rc := cfRunLoopRunInMode(defaultMode, l.iterationSeconds, true)
+		l.codes[rc&3]++
+		switch rc {
+		case runHandledSource:
+			l.handled.Add(1)
+		case runFinished:
+			// No sources at all. The main queue's source is
+			// installed lazily, so this is reachable before the
+			// first Do; treat it as an empty iteration rather than
+			// as an end, and let the stop flag be the only exit.
+		case runStopped:
+			return errors.New("swiftmainloop: the run loop was stopped by something outside this package")
+		case runTimedOut:
+		}
+	}
+	return nil
+}
+
+// Wakes is how many main-queue blocks this loop enqueued.
+func (l *Loop) Wakes() uint64 { return l.wakes.Load() }
+
+// Codes is the CFRunLoopRunInMode result histogram, indexed by code&3.
+func (l *Loop) Codes() [4]uint64 { return l.codes }
+
+// Handled is how many run-loop iterations ended because a source ran.
+func (l *Loop) Handled() uint64 { return l.handled.Load() }
