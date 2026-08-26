@@ -2919,3 +2919,77 @@ a number, is whether what moved is what the gate is named for.
 `TestSwiftgenMutationSuite` ran 1145s here against 2335s in the previous full run. It
 aggregates the tagged suite, so it will stay red while any child is red and cannot be
 scored independently. It is one row in the count, not one defect.
+
+---
+
+## ADDENDUM — 2026-08-26, session 8A8CFC97: not every pin is the same kind of thing
+
+Appended, not edited. Earlier addenda in this session argued against re-deriving pins.
+That argument was **too broad**, and working through the remaining reds produced the
+distinction it was missing. Red set is **8** at `97bba2e`.
+
+### Three categories
+
+**1. PREAMBLE PIN — delete the assertion.**
+A baseline pinned in front of a *different* subject, usually with `t.Fatalf` so the gate
+aborts before its own work. Signature: the meaningful number is stable, an ambient
+denominator moved, and the gate's name refers to neither.
+
+Fixed at `c444787`: `b3_framework_sole`, `receiver_property_sole`, `let_decision_sole`,
+all sharing `[3]int{5609, 343, 5266}`. B3 nested the shape **three deep** — baseline pin,
+then a `wantFamilies` map pinning population and accepted per family, then the real
+counterfactual table, with a `Fatalf` at each of the first two.
+
+Result: **`array_classifier`, `nested_String_classifier` and `resilient_enum` executed for
+the first time since the cascade, and all pass.** The classifier populations of 10 and 2
+did not move even though array, optional and string grew module-wide — unrelated growth,
+now evidenced rather than assumed.
+
+**2. CENSUS TRIPWIRE — update it, with a recorded cause.**
+Where the counts *are* the deliverable. `TestInitializerCensus` is one: it uses `t.Errorf`
+rather than `Fatalf` so it does not abort, all four checks run, its invariant
+`sole/lost/changed = 0/0/0` still holds, and accepted is preserved at 59/235/343 across
+the change. A census cannot be validated against an independent oracle — its numbers are a
+recorded measurement whose job is to notice change. The correct response to a *legitimate*
+parser change is to move with a documented reason.
+
+**The path-b lane's `fc01cfc` treatment of this file is therefore sound, and the earlier
+objection to it is withdrawn.**
+
+**3. GENERATOR-BACKED PIN — follow the generator.**
+Fixed at `97bba2e`: `TestGenerateFixtureRefusals` had `"frozen receiver": 5` while the
+**generated** `swiftgen/testdata/swiftfixture.ledger.json` — regenerated at `ec0d70f` by
+the command at `plans/013-lwcr-property-plumbing.md:218` — records **6**, with
+`swiftfixture.T2bxAnyValue.init(_: T)` among them. The hand-written map had drifted from
+the generator's own output. Updating it is not `want := got`, because the authority is a
+committed artifact rather than the run being asserted.
+
+### The test to apply
+
+> **Is the pinned number what the gate is NAMED for, and does a generator produce it?**
+>
+> - named-for **+** generator → update from the generator
+> - named-for **+** no generator → census tripwire; update with a recorded cause
+> - **not** named-for → delete the assertion
+
+### Why the earlier framing was wrong
+
+The F2 addendum's claim — a pinned count describes one tree, an invariant describes the
+program — holds for category 1 and is what cleared seven gates. It does not follow that
+*every* count is illegitimate. A census's counts are its product, and a generator-backed
+count has an authority outside the run. Collapsing all three into "never re-derive" would
+have blocked two correct fixes, including one by a lane this ledger had already told to
+stop.
+
+Both correcting a lane and correcting the correction are recorded, because the intermediate
+position was stated here with more confidence than it had earned.
+
+### Proven, not merely green
+
+Both fixes carry planted positives with a null control, restored from scratch copies under
+`~/tmp` rather than `git checkout`:
+
+```
+B3   plant string accepted 2 -> 3     → FAIL at the family comparison   ; restore → ok
+GFR  plant frozen receiver 6 -> 7     → FAIL naming the count           ; restore → ok
+```
