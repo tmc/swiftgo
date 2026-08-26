@@ -374,3 +374,173 @@ having.
 
 Disclosure noted: early `-record` skeleton in shared checkout removed as
 untracked-mine, no residue; verified clean.
+
+## AMENDMENT — 2026-08-25 R1 candidate audit at b466e09
+
+SUPERSEDES lines 284-316 of this file (the "Corrected table (27 rows...)" block,
+rows `| B0 |` at :288 through `| R1 |` at :314, and the tally paragraph at
+:316-322). Those rows described the tree at 31c867d. This amendment describes
+the tree at HEAD b466e09961604a1cf36f73167f729d9b66adbc89.
+
+### Measured, not asserted
+
+Commands run from a clean checkout of b466e09 (`git status --short` empty):
+
+    go build ./...                     exit 0
+    go test -count=1 -timeout 90m ./... exit 1
+
+35 packages: 25 ok, 8 with no test files, 2 FAIL (swiftgen 77.3s, swiftui 14.4s).
+Verbose rerun: 2036 `=== RUN` lines, 2018 `--- PASS`, 22 `--- FAIL`, 15 `--- SKIP`.
+The test count is nonzero and is 2036; this run did not pass by finding nothing.
+Raw logs: ~/tmp/r1-audit-20260825/fulltest.txt and fullverbose.txt.
+
+18 top-level failures: 17 in swiftgen, 1 in swiftui.
+
+    swiftgen: TestB3FrameworkSoleCounterfactual, TestCommittedOutputIsCurrent,
+      TestF0SelectionGate, TestF0SelectionMutationTeeth, TestF0SDKPinMutationTeeth,
+      TestInitializerCensus (CryptoKit, Foundation, SwiftUI), TestK5..., TestK6...,
+      TestK7..., TestB0LedgerGate, TestStoredLetDecisionSiteCounterfactual,
+      TestReceiverPropertyTypeSoleCounterfactual, TestC6ReplayFromRecordedInputs,
+      TestC6ReplayMutationTeeth, TestGenerateFixtureRefusals,
+      TestSwiftUIFirstBlockerCensus, TestTopLevelCallableKindSoleCounterfactual
+    swiftui: TestS1PlannedSymbolsAreGenerated
+
+Representative verbatim output:
+
+    initializer_kind_sole_darwin_test.go:96: baseline total/accepted/refused =
+      [6457 343 6114], want [5495 343 5152]
+    ledger_gate_test.go:73: B0 ledger gate RED: total: conformance 690, ledger 687
+    f0_selection_gate_test.go:659: F0 selection readback RED: CK-F0-1:
+      module total: got 672, want 570
+
+CAUSE, measured not inferred. The same `go test ./swiftgen/` in a detached
+worktree at 31c867d (/Users/tmc/tmp/swiftgo-integ-base31) reports
+`ok github.com/tmc/swiftgo/swiftgen 74.892s`. swiftgen was GREEN at 31c867d and
+is RED at b466e09. The only swiftgen-affecting commits in 31c867d..b466e09 are
+8bb3f8d and 7ef235c, both `swiftinterface/swiftinterface.go` parser changes.
+They moved the SwiftUI declaration total 5495 -> 6457 without re-deriving the
+pinned denominators. This is a REGRESSION landed on the shared branch.
+
+### What actually landed this run
+
+`git merge-base --is-ancestor <branch> main-pi-session`:
+
+    finish/path-a   ANCESTOR (b466e09)
+    finish/path-b   NOT-ancestor (9bb5d70)
+    finish/rescope  NOT-ancestor (2b83915)
+    finish/a2       NOT-ancestor (d3eef77)
+    finish/f0f1     NOT-ancestor (a0ad182)
+    finish/f2       NOT-ancestor (f210835)
+    finish/g        NOT-ancestor (da15282)
+
+Six of seven claimed slices are NOT on the mainline. Their claimed grade changes
+have no mainline evidence and are therefore NOT applied to the table below.
+Per the audit rule: a grade change with no executable evidence at HEAD is not a
+grade change.
+
+`git log --stat 31c867d..b466e09` lists six files, all text
+(docs/specs/swiftgen-indirect-result-preregistration-2026-08-25.md,
+swiftgen/initresult.go, swiftgen/initresult_gate_test.go,
+swiftgen/initresult_population_darwin_test.go, swiftgen/swiftgen.go,
+swiftgen/testdata/initresult/caller-decls.ll). NO BINARY WAS STAGED.
+
+### Table as it now stands (27 rows, at b466e09)
+
+| Milestone | Status at b466e09 | Change | Evidence |
+|---|---|---|---|
+| B0 | RED-AT-HEAD | was EVIDENCE | TestB0LedgerGate fails, ledger_gate_test.go:73 |
+| B1 | EVIDENCE | — | unchanged |
+| B2 | EVIDENCE | — | unchanged |
+| B3 | RED-AT-HEAD | was PARTIAL | TestB3FrameworkSoleCounterfactual fails |
+| B4 | EVIDENCE | — | unchanged |
+| C1 | EVIDENCE | — | unchanged |
+| C2 | EVIDENCE | — | unchanged |
+| D1 | EVIDENCE | — | unchanged |
+| D2 | EVIDENCE | — | unchanged |
+| T1 | EVIDENCE | — | unchanged |
+| T2 | EVIDENCE | — | unchanged |
+| T3 | EVIDENCE | — | unchanged |
+| A1 | EVIDENCE | — | unchanged |
+| A2 | NO EVIDENCE | — | finish/a2 (d3eef77) NOT an ancestor; self-graded PARTIAL on its own branch |
+| G1 | PARTIAL | — | finish/g (da15282) NOT an ancestor; G1 PROVED claim is branch-local |
+| G2 | PARTIAL | — | finish/g NOT an ancestor; author states the requirement-to-test join is a NAME join, not semantic |
+| M0 | EVIDENCE (inventory) | — | unchanged; still inventory, not parity |
+| S1 | RED-AT-HEAD | was EVIDENCE | TestS1PlannedSymbolsAreGenerated fails: 4 hand-written symbols outside s1_callplans.gen.go |
+| S2 | PARTIAL-CONSTRUCTED | — | unchanged |
+| S3 | BLOCKED | — | unchanged |
+| S4 | SUSPENDED-PREMISE-UNVERIFIED | — | unchanged |
+| S5 | PARTIAL | — | unchanged |
+| S6 | UNREACHABLE-PENDING | — | the WITHDRAWN/S6-R rescope is on finish/rescope (2b83915), NOT an ancestor; the unsatisfiable precondition still stands on the mainline |
+| F0 | GATE-EXISTS-RED | was NO EVIDENCE | the F0 gate landed 2026-08-19 at c53f9ed (so the old NO-EVIDENCE row was stale), but at HEAD TestF0SelectionGate / TestF0SelectionMutationTeeth / TestF0SDKPinMutationTeeth all fail |
+| F1 | NO EVIDENCE | — | finish/f0f1 (a0ad182) NOT an ancestor; its own author grades F1 PARTIAL with the four mutation teeth ABSENT |
+| F2 | EVIDENCE-PENDING-BASELINE | — | finish/f2 (f210835) NOT an ancestor, and is itself contingent on finish/path-b landing |
+| R1 | NO EVIDENCE | — | see gate check below |
+
+Tally at b466e09: 11 EVIDENCE · 4 PARTIAL · 3 RED-AT-HEAD · 1 GATE-EXISTS-RED ·
+1 PARTIAL-CONSTRUCTED · 1 BLOCKED · 1 SUSPENDED · 1 UNREACHABLE-PENDING ·
+4 NO-EVIDENCE/PENDING = 27. This is a NET REGRESSION against the 31c867d table
+(15 EVIDENCE -> 11 EVIDENCE), caused by 8bb3f8d+7ef235c, not by path-a.
+
+### R1 gate (roadmap :206) — clause by clause
+
+| Clause | Holds? | Basis |
+|---|---|---|
+| Section 5 is green | NO | 2 packages FAIL, 22 `--- FAIL` at HEAD |
+| M0 root parity is 100% | NO | never established; the ":146 withdraw-full" amendment is on finish/rescope, not merged |
+| F1 is green | NO | not on mainline; branch author grades it PARTIAL, teeth absent |
+| F2 accounting is complete | NO | not on mainline; contingent on finish/path-b |
+| No binary is staged | YES | `git log --stat 31c867d..b466e09` = 6 text files |
+| All evidence paths and inputs are reproducible | NO | see speclint below, plus 464 unresolved citations |
+
+R1 remains NO EVIDENCE. Five of six clauses fail.
+
+### speclint
+
+cmd/speclint DOES NOT EXIST in the repo at HEAD. `find . -iname '*speclint*'`
+returns exactly one hit: `./.claude/worktrees/agent-a74a8b47263b2cee3/cmd/speclint`,
+which `git status --short` in that worktree reports as `?? cmd/speclint/` —
+UNTRACKED. The citation linter that produced the published 1787/1327/464 figure
+is not committed anywhere. That is itself an R1 reproducibility failure.
+
+Run from that untracked copy against this repo:
+
+    GOWORK=off go run ./cmd/speclint -root /Volumes/tmc/go/src/github.com/tmc/swiftgo
+    # 1787 citations, 1327 resolved, 464 problems   (exit status 1)
+
+Exactly reproduces the prior measurement. No stop condition. (Note 1327+464=1791,
+four more than 1787; the linter's own arithmetic double-counts some citations.
+Unexamined here.)
+
+### Honest bottom line
+
+swiftgo is NOT finished and is currently in a WORSE state than 31c867d. The
+mainline is red, six completed slices sit unmerged on branches, and the blocking
+item is unchanged from integration's report: two rival swiftinterface parsers
+disagree by 848 declarations (main 6457 / path-b 5609 / pre-fix 5495) and ~17
+pinned denominators cannot be re-derived until one is adjudicated.
+
+### CORRECTION to the S1 row above (same day, same audit)
+
+The table row `| S1 | RED-AT-HEAD | was EVIDENCE | ... |` in this amendment
+mis-attributes causation. I re-ran the same test at the 31c867d baseline
+worktree:
+
+    cd /Users/tmc/tmp/swiftgo-integ-base31
+    GOWORK=off go test -count=1 -timeout 90m -run TestS1PlannedSymbolsAreGenerated ./swiftui/
+    --- FAIL: TestS1PlannedSymbolsAreGenerated (0.00s)
+        s1_call_darwin_arm64_test.go:117: $s7SwiftUI9RectangleVACycfC is hand-written outside s1_callplans.gen.go
+        ... (Circle, EmptyView, Divider identical)
+
+S1 was ALREADY RED at 31c867d, byte-identical failure. So the correct reading is
+S1 = RED-AT-HEAD, **pre-existing**, and the old `| S1 | EVIDENCE |` row at :305
+was STALE when written, not regressed by this run. Only B0, B3, F0 and the
+swiftgen census/denominator rows regressed inside 31c867d..b466e09; that is
+3 regressed rows, not 4. The tally above stands (the status cell is right; the
+"Change" cell for S1 should read "row was stale, not regressed").
+
+Caveat on the baseline comparison: the base31 worktree also fails several other
+swiftui tests with `swift build: chdir /Users/tmc/tmp/swiftui/internal/swift:
+no such file or directory` — that is the missing SWIFTUI_SIBLING_REPO on this
+host, an environment artifact of the worktree, not a code difference. Only the
+S1 symbol-contract failure is environment-independent and therefore the only one
+I compare across the two commits.
