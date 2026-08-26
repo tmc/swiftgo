@@ -133,6 +133,23 @@ var factCases = []factCase{
 		lost:  []string{"swiftfixture..t2axCallObjC:=any swiftfixture.T2axObjC#false->Swift.Int"},
 	},
 	{
+		// The row's word is "protocol", and until the G1/G2
+		// consolidation gate enumerated the row this was covered only by
+		// "protocol requirement" -- a different fact. Deleting a
+		// requirement leaves the protocol declared; deleting the
+		// DECLARATION removes the nominal an existential parameter is
+		// lowered against.
+		//
+		// PREDICTION made before running: t2axCallObjC loses its
+		// accepted identity, because its parameter type no longer names
+		// a known @objc protocol.
+		fact:  "protocol",
+		field: "the protocol declaration an existential parameter's nominal resolves to",
+		old:   "@objc public protocol T2axObjC {\n  @objc func t2axObjCCode() -> Swift.Int\n}\n",
+		new:   "",
+		lost:  []string{"swiftfixture..t2axCallObjC:=any swiftfixture.T2axObjC#false->Swift.Int"},
+	},
+	{
 		// The requirement's NAME, separately from its presence. It moves
 		// no accepted identity and does change the emitted files, so a
 		// gate watching only the accepted set would call the name inert.
@@ -300,7 +317,7 @@ func TestG1UngatedFactsAreDeclared(t *testing.T) {
 	}
 	for _, want := range []string{
 		"isolation", "generic requirement", "opaque result", "extension",
-		"accessor", "interface header", "protocol requirement",
+		"accessor", "interface header", "protocol", "protocol requirement",
 	} {
 		if !gated[want] {
 			t.Errorf("the %s fact lost its case; it was gated when this list was written", want)
@@ -309,8 +326,20 @@ func TestG1UngatedFactsAreDeclared(t *testing.T) {
 
 	// Measured, not assumed. Each of these was probed against the fixture
 	// the same way the gated seven were.
-	for _, ungated := range []struct{ fact, why string }{
-		{
+	for _, ungated := range g1UngatedFacts {
+		if gated[ungated.fact] {
+			t.Errorf("the %s fact is now gated; move it out of the ungated list", ungated.fact)
+		}
+		t.Logf("UNGATED %s: %s", ungated.fact, ungated.why)
+	}
+}
+
+// g1UngatedFacts names the retained-fact classes that TestG1RetainedFactsAreConsumed
+// deliberately does not gate, each with the measurement that says why. It is a
+// package-level var so the G1/G2 consolidation gate can enumerate the roadmap's
+// fact list and require every class to be either gated or declared here.
+var g1UngatedFacts = []struct{ fact, why string }{
+	{
 			"associated type",
 			"deleting `associatedtype Element` from T3xRooted moves no accepted identity, changes no plan, " +
 				"changes no refusal reason and leaves the generated files byte-identical. Every declaration " +
@@ -332,11 +361,5 @@ func TestG1UngatedFactsAreDeclared(t *testing.T) {
 				"appears in fixture.swift or in the interface printed from it. The fact is consumed -- V1 " +
 				"measured it moving both the mangled symbol and who destroys the value -- but it was measured " +
 				"against Foundation.URL, and it cannot be gated by deleting it from THIS input.",
-		},
-	} {
-		if gated[ungated.fact] {
-			t.Errorf("the %s fact is now gated; move it out of the ungated list", ungated.fact)
-		}
-		t.Logf("UNGATED %s: %s", ungated.fact, ungated.why)
-	}
+	},
 }
