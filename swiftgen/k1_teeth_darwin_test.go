@@ -79,9 +79,10 @@ func TestK1CryptoKitMutationTeeth(t *testing.T) {
 			name: "the resolution failure dropped, so a null symbol is called anyway",
 			file: "internal/cryptokit/cryptokit.gen.go",
 			gate: "TestK1CryptoKitFamilyAgreesWithSwift",
-			old: "\t\taddr, err := image.Symbol(s.name)\n\t\tif err != nil {\n" +
-				"\t\t\treturn nil, fmt.Errorf(\"cryptokit: %w\", err)\n\t\t}\n\t\t*s.addr = addr",
-			new: "\t\taddr, err := image.Symbol(s.name)\n\t\t_, _ = addr, err // the resolution failure dropped, and the null left in place",
+			old: "\t\t} else {\n\t\t\taddr, err = image.Symbol(s.name)\n\t\t}\n" +
+				"\t\tif err != nil {\n\t\t\treturn nil, fmt.Errorf(\"cryptokit: %w\", err)\n\t\t}\n\t\t*s.addr = addr",
+			new: "\t\t} else {\n\t\t\t_, err = image.Symbol(s.name)\n\t\t}\n" +
+				"\t\t_, _ = addr, err // the resolution failure dropped\n\t\t*s.addr = 0 // and the null left in place",
 		},
 		{
 			// The enum letter written as a struct's, in the getter.

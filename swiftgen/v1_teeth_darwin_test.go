@@ -217,7 +217,7 @@ func runV1URLMutationTeeth(t *testing.T, mutations []v1Mutation) {
 	for _, m := range mutations {
 		t.Run(m.name, func(t *testing.T) {
 			_, dir := generateV1URLPackage(t)
-			path := filepath.Join(dir, "foundation.go")
+			path := filepath.Join(dir, "foundation.gen.go")
 			src, err := os.ReadFile(path)
 			if err != nil {
 				t.Fatal(err)

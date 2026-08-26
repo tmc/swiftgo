@@ -76,9 +76,19 @@ func TestK2CryptoKitChainMutationTeeth(t *testing.T) {
 			name: "the digest read one byte short of the value's own size",
 			file: "internal/cryptokit/cryptokit.gen.go",
 			gate: "TestK2SHA256FromGoAgreesWithNISTAndWithSwift",
-			old: "\tout := make([]byte, layout.Size)\n" +
+			old: "func (v *SHA256Digest) StorageBytes() ([]byte, error) {\n" +
+				"\tif err := v.check(nil); err != nil {\n\t\treturn nil, err\n\t}\n" +
+				"\tlayout := v.value.Type().Layout()\n" +
+				"\tif !layout.Trivial {\n\t\treturn nil, fmt.Errorf(\"cryptokit: SHA256Digest: StorageBytes is refused for a non-trivial type: its storage holds a reference, not bytes\")\n\t}\n" +
+				"\tif layout.Size == 0 {\n\t\treturn nil, fmt.Errorf(\"cryptokit: SHA256Digest: the value witness table reports size 0\")\n\t}\n" +
+				"\tout := make([]byte, layout.Size)\n" +
 				"\tcopy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))",
-			new: "\tout := make([]byte, layout.Size-1)\n" +
+			new: "func (v *SHA256Digest) StorageBytes() ([]byte, error) {\n" +
+				"\tif err := v.check(nil); err != nil {\n\t\treturn nil, err\n\t}\n" +
+				"\tlayout := v.value.Type().Layout()\n" +
+				"\tif !layout.Trivial {\n\t\treturn nil, fmt.Errorf(\"cryptokit: SHA256Digest: StorageBytes is refused for a non-trivial type: its storage holds a reference, not bytes\")\n\t}\n" +
+				"\tif layout.Size == 0 {\n\t\treturn nil, fmt.Errorf(\"cryptokit: SHA256Digest: the value witness table reports size 0\")\n\t}\n" +
+				"\tout := make([]byte, layout.Size-1)\n" +
 				"\tcopy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size-1))",
 		},
 		{
@@ -98,8 +108,8 @@ func TestK2CryptoKitChainMutationTeeth(t *testing.T) {
 			name: "the buffer's second word passed as the length rather than the end pointer",
 			file: "internal/cryptokit/cryptokit.gen.go",
 			gate: "TestK2SHA256FromGoAgreesWithNISTAndWithSwift",
-			old:  "swiftcall.Int(start+uintptr(len(a0)))",
-			new:  "swiftcall.Int(uintptr(len(a0)))",
+			old:  "func (v *SHA256) Update(a0 []byte) error {\n\tif err := v.check(nil); err != nil {\n\t\treturn err\n\t}\n\tvar pinner runtime.Pinner\n\tdefer pinner.Unpin()\n\targs := make([]swiftcall.Arg, 0, 2)\n\tif len(a0) == 0 {\n\t\targs = append(args, swiftcall.Int(0), swiftcall.Int(0))\n\t} else {\n\t\tpinner.Pin(&a0[0])\n\t\tstart := uintptr(unsafe.Pointer(&a0[0]))\n\t\targs = append(args, swiftcall.Int(start), swiftcall.Int(start+uintptr(len(a0))))",
+			new:  "func (v *SHA256) Update(a0 []byte) error {\n\tif err := v.check(nil); err != nil {\n\t\treturn err\n\t}\n\tvar pinner runtime.Pinner\n\tdefer pinner.Unpin()\n\targs := make([]swiftcall.Arg, 0, 2)\n\tif len(a0) == 0 {\n\t\targs = append(args, swiftcall.Int(0), swiftcall.Int(0))\n\t} else {\n\t\tpinner.Pin(&a0[0])\n\t\tstart := uintptr(unsafe.Pointer(&a0[0]))\n\t\targs = append(args, swiftcall.Int(start), swiftcall.Int(uintptr(len(a0))))",
 		},
 		{
 			// The same word, pinned by an assertion rather than by
@@ -118,8 +128,8 @@ func TestK2CryptoKitChainMutationTeeth(t *testing.T) {
 			name: "the buffer's end pointer one byte short of the slice",
 			file: "internal/cryptokit/cryptokit.gen.go",
 			gate: "TestK2SHA256FromGoAgreesWithNISTAndWithSwift",
-			old:  "swiftcall.Int(start+uintptr(len(a0)))",
-			new:  "swiftcall.Int(start+uintptr(len(a0))-1)",
+			old:  "func (v *SHA256) Update(a0 []byte) error {\n\tif err := v.check(nil); err != nil {\n\t\treturn err\n\t}\n\tvar pinner runtime.Pinner\n\tdefer pinner.Unpin()\n\targs := make([]swiftcall.Arg, 0, 2)\n\tif len(a0) == 0 {\n\t\targs = append(args, swiftcall.Int(0), swiftcall.Int(0))\n\t} else {\n\t\tpinner.Pin(&a0[0])\n\t\tstart := uintptr(unsafe.Pointer(&a0[0]))\n\t\targs = append(args, swiftcall.Int(start), swiftcall.Int(start+uintptr(len(a0))))",
+			new:  "func (v *SHA256) Update(a0 []byte) error {\n\tif err := v.check(nil); err != nil {\n\t\treturn err\n\t}\n\tvar pinner runtime.Pinner\n\tdefer pinner.Unpin()\n\targs := make([]swiftcall.Arg, 0, 2)\n\tif len(a0) == 0 {\n\t\targs = append(args, swiftcall.Int(0), swiftcall.Int(0))\n\t} else {\n\t\tpinner.Pin(&a0[0])\n\t\tstart := uintptr(unsafe.Pointer(&a0[0]))\n\t\targs = append(args, swiftcall.Int(start), swiftcall.Int(start+uintptr(len(a0))-1))",
 		},
 		{
 			// finalize called before any update ever reached the

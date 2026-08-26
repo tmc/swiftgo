@@ -1136,6 +1136,19 @@ func TestGenerateFixture(t *testing.T) {
 	if len(gotIdentities) != len(res.Accepted) || len(gotIdentities) == 0 {
 		t.Errorf("accepted identities = %d, want non-empty accounting", len(gotIdentities))
 	}
+	const d2bIdentity = "swiftfixture.D2bxObjCBox.d2bxAdd:to=Swift.Int#false:by=Swift.Int#false->Swift.Int"
+	d2bAccepted := false
+	for _, identity := range gotIdentities {
+		if identity == d2bIdentity {
+			d2bAccepted = true
+			break
+		}
+	}
+	if !d2bAccepted {
+		t.Errorf("accepted identities do not contain %s", d2bIdentity)
+	} else {
+		objcBindingByGoName(t, res, "D2bxObjCBoxD2bxAdd")
+	}
 	if !strings.Contains(strings.Join(receivers, ","), "AccS1") || !strings.Contains(strings.Join(receivers, ","), "AccS5") {
 		t.Errorf("receivers %v, want AccS1 and AccS5", receivers)
 	}

@@ -9,6 +9,11 @@ import (
 	"testing"
 )
 
+// TestSwiftgenMutationSuiteDecoy proves that the default mutation-suite
+// launcher selected tests from the tagged build. The launcher requires this
+// test to pass in the same child run as the mutation teeth.
+func TestSwiftgenMutationSuiteDecoy(t *testing.T) {}
+
 // TestDifferentialCatchesAWrongBinding is the mutation check, kept as a test
 // rather than run by hand. It rewrites one generated lowering into a wrong one
 // and requires the differential harness to notice. A harness that passed here

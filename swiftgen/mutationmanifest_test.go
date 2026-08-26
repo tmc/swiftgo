@@ -18,8 +18,7 @@ import (
 // swiftgenmutation tag and run by their own command with an explicit timeout,
 // the way the swiftuioracle tests already are:
 //
-//	go test -count=1 ./...
-//	go test -count=1 -tags swiftgenmutation -timeout 60m ./swiftgen/
+//	go test -count=1 -timeout=90m ./...
 //
 // A tagged suite that the ordinary command does not build can rot without
 // anyone noticing: a case can be deleted, renamed, or added and no untagged
@@ -687,7 +686,7 @@ var mutationManifest = []manifestEntry{
 	{name: "the sampled SymmetricKeySize getter returns the next bit count", test: "TestK1CryptoKitMutationTeeth", gate: "TestDifferential", nullControl: "runTreeMutationTeeth",
 		anchor: "the sampled SymmetricKeySize getter returns the next bit count"},
 	{name: "the resolution failure dropped, so a null symbol is called anyway", test: "TestK1CryptoKitMutationTeeth", gate: "TestK1CryptoKitFamilyAgreesWithSwift", nullControl: "runTreeMutationTeeth",
-		anchor: "the resolution failure dropped, and the null left in place"},
+		anchor: "and the null left in place"},
 	{name: "the enum nominal letter written as a struct's", test: "TestK1CryptoKitMutationTeeth", gate: "TestK1CryptoKitFamilyAgreesWithSwift", nullControl: "runTreeMutationTeeth",
 		anchor: "$s9CryptoKit13SecureEnclaveV11isAvailableSbvgZ"},
 	{name: "the enum metadata accessor's nominal letter written as a struct's", test: "TestK1CryptoKitMutationTeeth", gate: "TestK1CryptoKitFamilyAgreesWithSwift", nullControl: "runTreeMutationTeeth",
@@ -844,6 +843,7 @@ var mutationManifest = []manifestEntry{
 // child-test case costs seconds to tens of seconds each.
 var untaggedTeethAllowlist = map[string]string{
 	"TestGenerateFixture":                "runs the unmutated differential exactly once, as the green path the mutation teeth are read against; it applies no mutation and iterates no case table",
+	"TestSwiftgenMutationSuite":          "runs the complete tagged mutation suite once so the ordinary package test cannot report green while a tagged tooth is red; the tagged build excludes the launcher and an inherited marker prevents recursion through child tests",
 	"TestV1FoundationURLFromGo":          "generates one receiver over Foundation.URL and runs its child go test exactly once, as the green path; it applies no mutation and iterates no case table. Measured cost on DEV: 0.9s, of which the child run is 0.4s — the package it generates has one receiver and six properties, not the whole fixture",
 	"TestGeneratedD1ThunkCall":           "runs one unmutated generated subclass dispatch call as the default acceptance gate; it applies no mutation. Measured cost on DEV: 1.0s",
 	"TestGeneratedNonFinalSubscriptCall": "runs one unmutated generated subscript getter/setter call as the default acceptance gate; it applies no mutation. Measured cost on DEV: 0.5s",
