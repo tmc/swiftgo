@@ -1,0 +1,168 @@
+package tagcensus
+
+import (
+	"os"
+	"path/filepath"
+	"sort"
+	"testing"
+)
+
+// declared is the decision record. Every custom build tag in the module must
+// appear here with a disposition. Adding a tag without adding a row is what
+// this gate exists to prevent — twice a tagged suite was red while
+// "go test ./..." read green, and the second instance was found by accident.
+//
+// A disposition is a DECISION, not a status. It says who is responsible for
+// running the tag's population, not whether it currently passes.
+var declared = map[string]string{
+	"swiftgenmutation": "mutation teeth for swiftgen; run by the untagged " +
+		"TestSwiftgenMutationSuite launcher so the default path cannot read " +
+		"green while these are red",
+	"swiftuioracle": "SwiftUI render-oracle suite; NOT run by any default-path " +
+		"launcher as of 2026-08-25. It was RED when this census was written " +
+		"(TestLifecycleOracle child panic) and was repaired at 8769c54 the same " +
+		"day; that it went red unnoticed for a whole audit cycle is the reason " +
+		"this gate exists. A launcher equivalent to the swiftgenmutation one is " +
+		"still owed — until one lands, `go test ./...` neither builds nor runs " +
+		"these 85 files",
+	"ownershipprobe": "CoreAI attribute ownership probes; host-dependent, " +
+		"24 of 29 skip without the framework",
+	"d2b3probe": "ObjC delegate/block probes for D2b3; runs clean on this host",
+}
+
+func TestEveryBuildTagIsDeclared(t *testing.T) {
+	root := moduleRoot(t)
+	tags, err := Census(root)
+	if err != nil {
+		t.Fatalf("census: %v", err)
+	}
+
+	// A census that enumerates nothing exits 0 and reads as a clean tree.
+	// Refuse that outcome explicitly: this module is known to carry custom
+	// tags, so an empty result is a broken instrument, not a result.
+	if len(tags) == 0 {
+		t.Fatal("census found NO custom build tags in a module known to have them — enumerator vacuous, refusing to evaluate")
+	}
+
+	var undeclared, stale []string
+	seen := map[string]bool{}
+	for _, tag := range tags {
+		seen[tag.Name] = true
+		if _, ok := declared[tag.Name]; !ok {
+			undeclared = append(undeclared, tag.Name+" ("+tag.Files[0]+", "+itoa(len(tag.Files))+" files)")
+		}
+	}
+	for name := range declared {
+		if !seen[name] {
+			stale = append(stale, name)
+		}
+	}
+	sort.Strings(undeclared)
+	sort.Strings(stale)
+
+	if len(undeclared) > 0 {
+		t.Errorf("UNDECLARED BUILD TAGS — a tagged population nobody has decided about is invisible to `go test ./...`:\n  %v\nAdd each to `declared` with a disposition naming who runs it.", undeclared)
+	}
+	if len(stale) > 0 {
+		t.Errorf("DECLARED BUT ABSENT — these tags no longer exist in the tree, so their rows are stale claims:\n  %v", stale)
+	}
+	for _, tag := range tags {
+		t.Logf("tag %-18s %d files", tag.Name, len(tag.Files))
+	}
+}
+
+// TestCensusFindsAPlantedTag proves the enumerator is not vacuous: a synthetic
+// tag written into a temporary tree MUST be discovered. Without this, a census
+// that silently stopped walking would report "no undeclared tags" forever —
+// the failure mode this package was written to catch, reproduced one level up.
+func TestCensusFindsAPlantedTag(t *testing.T) {
+	dir := t.TempDir()
+	sub := filepath.Join(dir, "pkg")
+	if err := os.MkdirAll(sub, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	src := "//go:build darwin && arm64 && zzplanteddecoytag\n\npackage pkg\n"
+	if err := os.WriteFile(filepath.Join(sub, "x.go"), []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	tags, err := Census(dir)
+	if err != nil {
+		t.Fatalf("census: %v", err)
+	}
+	var found bool
+	for _, tag := range tags {
+		if tag.Name == "zzplanteddecoytag" {
+			found = true
+		}
+		if tag.Name == "darwin" || tag.Name == "arm64" {
+			t.Errorf("well-known constraint %q reported as a custom tag", tag.Name)
+		}
+	}
+	if !found {
+		t.Fatalf("PLANTED TAG NOT FOUND: census returned %v — enumerator vacuous, so TestEveryBuildTagIsDeclared proves nothing", tags)
+	}
+}
+
+// TestCensusSkipsTestdata proves the walker's exclusions do not swallow real
+// code: a tag under testdata must NOT be reported, and a tag beside it must.
+func TestCensusSkipsTestdata(t *testing.T) {
+	dir := t.TempDir()
+	for _, d := range []string{"testdata", "real"} {
+		if err := os.MkdirAll(filepath.Join(dir, d), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		src := "//go:build zztag" + d + "\n\npackage p\n"
+		if err := os.WriteFile(filepath.Join(dir, d, "x.go"), []byte(src), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	tags, err := Census(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var sawTestdata, sawReal bool
+	for _, tag := range tags {
+		switch tag.Name {
+		case "zztagtestdata":
+			sawTestdata = true
+		case "zztagreal":
+			sawReal = true
+		}
+	}
+	if sawTestdata {
+		t.Error("tag under testdata/ was reported; fixtures are not compiled code")
+	}
+	if !sawReal {
+		t.Error("tag outside testdata/ was NOT reported; the exclusion is over-broad and the census is blind")
+	}
+}
+
+func moduleRoot(t *testing.T) string {
+	t.Helper()
+	dir, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for {
+		if _, err := os.Stat(filepath.Join(dir, "go.mod")); err == nil {
+			return dir
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			t.Fatal("go.mod not found above cwd")
+		}
+		dir = parent
+	}
+}
+
+func itoa(n int) string {
+	if n == 0 {
+		return "0"
+	}
+	var b []byte
+	for n > 0 {
+		b = append([]byte{byte('0' + n%10)}, b...)
+		n /= 10
+	}
+	return string(b)
+}
