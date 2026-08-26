@@ -1297,3 +1297,43 @@ until the restoration actually lands — it is currently the only true statement
 about this in the repository.
 
 Nothing about this changes a milestone grade. It corrects the provenance record.
+
+## ADDENDUM (2026-08-25, coordinator 8A8CFC97) — how much `go test ./...` does not run
+
+Measured, not estimated, at `fb04f46`. The unit is a `=== RUN` line, so these
+are tests that actually execute, not files.
+
+    ./swiftui, ordinary command            46 tests
+    ./swiftui, -tags swiftuioracle        217 tests   (~171 tag-only)
+    ./internal/coreaidelegates,
+      -tags ownershipprobe                 29 tests   (24 SKIP, 5 PASS)
+    ./swiftobjc, -tags d2b3probe           43 tests
+    ./swiftgen, -tags swiftgenmutation    (48 files; the suite codex is repairing)
+
+So in these three packages alone, on the order of **240 tests are invisible to
+the ordinary command**, before counting the swiftgen mutation suite. The default
+path reports `ok` for every one of those packages.
+
+`internal/tagcensus` (`fb04f46`) now enumerates the four custom tags and requires
+each to carry a disposition, so a fifth cannot arrive unnoticed. **It does not
+run them.** Enumeration is not execution, and this addendum should not be read as
+closing the gap:
+
+- `swiftgenmutation` has a default-path launcher (codex, this run).
+- `swiftuioracle` — **85 files, ~171 tag-only tests — has none.** A launcher
+  equivalent to the swiftgenmutation one is owed. Until it lands, this
+  population's state between audits is unknown by construction, which is exactly
+  how `TestLifecycleOracle` sat red through an audit cycle before being found by
+  accident and repaired at `8769c54`.
+- `ownershipprobe` skips 24 of its 29 on this host — enumerated, declared, and
+  still not coverage.
+- `d2b3probe` runs clean.
+
+### The clause-1 consequence
+
+R1 clause 1 asks whether "Section 5 is green". Any answer derived from
+`go test ./...` is an answer about roughly the tests that command happens to
+build. That is not a defect in any one gate; it is a property of the question,
+and it is why the census exists. Clause 1 should not be scored from a default-path
+run alone — it needs the tagged populations named, and their launchers'
+existence stated one way or the other.
