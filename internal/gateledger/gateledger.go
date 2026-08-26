@@ -52,6 +52,12 @@ type Row struct {
 	Note string // what the command is, for the report line
 	Cmd  *exec.Cmd
 
+	// Cmds holds MULTIPLE controls when a milestone's evidence lives behind
+	// different build tags or in different packages. Derive runs every command
+	// and requires each ExpectPass group to produce its own --- PASS markers;
+	// any failure fails the row. A row may set Cmd, or Cmds, not both.
+	Cmds []*exec.Cmd
+
 	// ExpectPass marks rows whose control must print at least one --- PASS on
 	// success. Guards against pass-by-finding-nothing: exit 0 from -run with
 	// no matching tests exits clean without running anything.
@@ -137,8 +143,11 @@ func Table() []Row {
 			Cmd: goTestTagged("./swiftgen", "TestC1aClosureMutationTeeth|TestC1PanicEscapeMutationTeeth"), ExpectPass: true},
 		{ID: "C2", Note: "TestC2cCallback/Generation MutationTeeth + untagged TestC2c*",
 			Cmd: goTestTagged("./swiftgen", "TestC2c"), ExpectPass: true},
-		{ID: "D1", Note: "TestD1DispatchMutationTeeth (82s budget) + untagged D1",
-			Cmd: goTest("./swiftgen", "TestD1DispatchMutationTeeth|TestD1Dispatch"), ExpectPass: true},
+		{ID: "D1", Note: "TAGGED TestD1DispatchMutationTeeth (~243s) + untagged swiftdispatch D1 differentials",
+			Cmds: []*exec.Cmd{
+				goTestTagged("./swiftgen", "TestD1DispatchMutationTeeth"),
+				goTest("./swiftdispatch", "TestD1"),
+			}, ExpectPass: true},
 		{ID: "T1", Note: "T1a/T1b/T1c mutation+metadata+absence teeth",
 			Cmd: goTestTagged("./swiftgen", "TestT1aGenericMutationTeeth|TestT1bGenerationMutationTeeth|TestT1bMetadataOrderSwapGate|TestT1cMetadataAndWitnessTeeth|TestT1cAbsenceGateTeeth"), ExpectPass: true},
 		{ID: "T2", Note: "T2a existential/residency + T2b opaque/generated-opaque teeth",
@@ -190,10 +199,34 @@ func ModuleRoot() string {
 // three-state model exists to keep. The environment variable stays in the
 // caller's hands; this package observes what actually executed.
 func Derive(r Row) (State, error) {
-	if r.Cmd == nil {
+	if r.Cmd == nil && len(r.Cmds) == 0 {
 		return NotDerivable, nil
 	}
-	out, err := r.Cmd.CombinedOutput()
+	if r.Cmd != nil {
+		return deriveOne(r.ID, r.Cmd, r.ExpectPass)
+	}
+	var failures []string
+	var skipNotes []string
+	for i, c := range r.Cmds {
+		state, err := deriveOne(RowID(fmt.Sprintf("%s[%d]", r.ID, i)), c, r.ExpectPass)
+		switch state {
+		case Fail:
+			failures = append(failures, fmt.Sprintf("cmd[%d]: %v", i, err))
+		case Skipped:
+			skipNotes = append(skipNotes, fmt.Sprintf("cmd[%d]: %v", i, err))
+		}
+	}
+	if len(failures) > 0 {
+		return Fail, fmt.Errorf("%d of %d controls failed: %s", len(failures), len(r.Cmds), strings.Join(failures, "; "))
+	}
+	if len(skipNotes) > 0 {
+		return Skipped, fmt.Errorf("%d of %d controls skipped: %s", len(skipNotes), len(r.Cmds), strings.Join(skipNotes, "; "))
+	}
+	return Pass, nil
+}
+
+func deriveOne(id RowID, c *exec.Cmd, expectPass bool) (State, error) {
+	out, err := c.CombinedOutput()
 	output := string(out)
 	if strings.Contains(output, "--- SKIP") {
 		return Skipped, fmt.Errorf("control skipped; output tail: %s", skipTail(output))
@@ -201,7 +234,7 @@ func Derive(r Row) (State, error) {
 	if err != nil {
 		return Fail, fmt.Errorf("%v: %s", err, strings.TrimSpace(output))
 	}
-	if !strings.Contains(output, "--- PASS") && r.ExpectPass {
+	if !strings.Contains(output, "--- PASS") && expectPass {
 		return Fail, fmt.Errorf("exit 0 with no --- PASS in output (pass-by-finding-nothing): %s", strings.TrimSpace(output))
 	}
 	return Pass, nil
