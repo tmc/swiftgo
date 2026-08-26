@@ -31,6 +31,9 @@ type R1Report struct {
 	Clauses []R1Clause
 }
 
+// R1ClauseCount is the number of clauses in the roadmap's R1 contract.
+const R1ClauseCount = 6
+
 // Passed returns the number of clauses that hold.
 func (r R1Report) Passed() int {
 	n := 0
@@ -42,10 +45,17 @@ func (r R1Report) Passed() int {
 	return n
 }
 
-// Complete reports whether every R1 clause holds. A partial tally, including
-// five of six, is never a release-candidate pass.
-func (r R1Report) Complete() bool {
-	return len(r.Clauses) == 6 && r.Passed() == len(r.Clauses)
+// Complete reports an error unless the instrument derived all six R1 clauses
+// and every clause holds. A missing population is an instrument failure, not
+// an empty success, and a partial tally is never a release-candidate pass.
+func (r R1Report) Complete() error {
+	if len(r.Clauses) != R1ClauseCount {
+		return fmt.Errorf("derived %d clauses, want %d: instrument broken, not a pass", len(r.Clauses), R1ClauseCount)
+	}
+	if n := r.Passed(); n != len(r.Clauses) {
+		return fmt.Errorf("R1 is not complete: %d of %d clauses hold", n, len(r.Clauses))
+	}
+	return nil
 }
 
 // R1Probe supplies the observations used to derive an R1 report. Tests use a

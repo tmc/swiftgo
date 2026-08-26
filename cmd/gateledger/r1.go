@@ -80,8 +80,8 @@ func r1Run() error {
 			return fmt.Errorf("%s: %w", item.name, item.err)
 		}
 	}
-	if !report.Complete() {
-		return fmt.Errorf("R1 is not complete: %d of %d clauses hold", report.Passed(), len(report.Clauses))
+	if err := report.Complete(); err != nil {
+		return err
 	}
 	return nil
 }

@@ -22,7 +22,7 @@ func TestDeriveR1PlantedControls(t *testing.T) {
 		F2:             Pass,
 	}
 	report := DeriveR1("deadbeef", "decoy/darwin/arm64", "go1.test", "SDK.test", null)
-	if got := report.Passed(); got != 6 || !report.Complete() {
+	if got, err := report.Passed(), report.Complete(); got != 6 || err != nil {
 		t.Fatalf("null control: %d clauses pass, want 6: %+v", got, report.Clauses)
 	}
 
@@ -46,8 +46,8 @@ func TestDeriveR1PlantedControls(t *testing.T) {
 	if report.Clauses[5].Pass {
 		t.Fatal("clause 6 stayed green after a planted citation omitted its recipe")
 	}
-	if got := report.Passed(); got != 5 || report.Complete() {
-		t.Fatalf("composite reported completion with one missing input: passed=%d complete=%v", got, report.Complete())
+	if got, err := report.Passed(), report.Complete(); got != 5 || err == nil {
+		t.Fatalf("composite reported completion with one missing input: passed=%d err=%v", got, err)
 	}
 
 	violation = null
@@ -55,6 +55,25 @@ func TestDeriveR1PlantedControls(t *testing.T) {
 	report = DeriveR1("deadbeef", "decoy/darwin/arm64", "go1.test", "SDK.test", violation)
 	if report.Clauses[0].Pass || !strings.Contains(report.Clauses[0].Detail, "instrument broken, not a pass") {
 		t.Fatalf("empty population did not refuse explicitly: %+v", report.Clauses[0])
+	}
+}
+
+func TestR1CompleteThreeArms(t *testing.T) {
+	if err := (R1Report{}).Complete(); err == nil || !strings.Contains(err.Error(), "derived 0 clauses, want 6: instrument broken, not a pass") {
+		t.Fatalf("zero-clause audit: %v", err)
+	}
+
+	clauses := make([]R1Clause, R1ClauseCount)
+	for i := range clauses {
+		clauses[i] = R1Clause{Number: i + 1, Pass: true}
+	}
+	if err := (R1Report{Clauses: clauses}).Complete(); err != nil {
+		t.Fatalf("six-clause null control: %v", err)
+	}
+
+	clauses[5].Pass = false
+	if err := (R1Report{Clauses: clauses}).Complete(); err == nil || !strings.Contains(err.Error(), "5 of 6") {
+		t.Fatalf("five-of-six audit: %v", err)
 	}
 }
 
