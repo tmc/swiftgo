@@ -65,7 +65,7 @@ func run(args []string) error {
 	window := fs.Int("quote", 12, "lines above and below a citation searched for its fragment")
 	errata := fs.String("errata", "", "comma-separated errata records whose quoted citations are exempt")
 	catalogue := fs.String("catalogue",
-		"speclint-errata-2026-08-25.md,speclint-errata-2-2026-08-25.md,speclint-landing-2026-08-25.md,speclint-reconciliation-2026-08-25.md,speclint-external-grading-2026-08-25.md",
+		"speclint-errata-2026-08-25.md,speclint-errata-2-2026-08-25.md,speclint-landing-2026-08-25.md,speclint-reconciliation-2026-08-25.md,speclint-external-grading-2026-08-25.md,section5-gate-ledger-2026-08-25.md",
 		"comma-separated spec records that are catalogues of known-bad citations (QUOTATION class); matched against record base names")
 	if err := fs.Parse(args); err != nil {
 		return err
