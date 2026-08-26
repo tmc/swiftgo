@@ -276,7 +276,7 @@ which runs every registered mutation and fails a case whose `old` span is no
 longer in the file it names (`does not contain … so this mutation never applied
 and proves nothing`). This slice edits `swiftgen/swiftgen.go` — including the
 emitted text of `TestValueOutlivesItsHandle` — and regenerates
-`internal/cryptokit/cryptokit.go`, both of which other cases anchor on, so this
+`internal/cryptokit/cryptokit.gen.go`, both of which other cases anchor on, so this
 was a real risk and not a formality. No span drifted: the run reports
 `ok  github.com/tmc/swiftgo/swiftgen  1770.766s`, exit 0, with every registered
 case applied and no `does not contain` failure. (An earlier run of the same
@@ -341,7 +341,7 @@ Nothing was deleted. Every entry below changed value.
 102 moved from `refused` (`receiver parent has inheritance or conformance`) to
 `accepted`.
 
-**`internal/cryptokit/cryptokit.go` and `cryptokit_verify_test.go`** —
+**`internal/cryptokit/cryptokit.gen.go` and `cryptokit_verify_test.go`** —
 regenerated. The generated test gained the deferred `Close` described above and
 its `TestValueOutlivesItsHandle` now names `SHA256`/`Finalize` rather than
 nothing, because SHA256 is the package's first receiver.

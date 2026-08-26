@@ -27,7 +27,7 @@ declarations, 0 of 527 CryptoKit declarations, and 0 of 383 CoreML declarations.
 
 The `swiftui` package is a product, not merely a proving ground. It exports a
 23-operation inventory, documents an ownership boundary, and has a working
-counter example. [READ: `swiftui/supported_gen.go:14-39`;
+counter example. [READ: `swiftui/supported.gen.go:14-39`;
 `swiftui/doc.go:1-6`; `example/swiftuicounter/main_darwin_arm64.go:3-8`]
 Its build-mode fork in `Close` is a correctness defect in the test strategy:
 oracle builds defer native destruction, production builds do not, so the tests
@@ -178,7 +178,7 @@ and gates]
 | Track | v1 definition of done |
 | --- | --- |
 | generator | The frozen fixture census is 12 of 223 named declarations bound, which is what G1 landed with no fixture declaration added; every other declaration has one stable named refusal; every bound declaration passes the generated Swift differential; milestones G0-G5 below pass their named gates and mutations; one external user-owned Swift module passes `swiftgo gen` and `swiftgo verify`; both system-framework censuses are published even if still zero. [INFERRED: proposed acceptance contract] |
-| `swiftui` | All 23 entries in `swiftui.Supported` have their named oracle and mutation present; `go test -count=1 -tags swiftuioracle ./swiftui/` exits 0 with zero `FAIL`; `go test -count=1 -tags swiftuioracle ./example/swiftuicounter` exits 0 with its oracle and wrong-action mutation; production and oracle builds use the same `Host.Close` and `View.Close` lifetime policy; the consumer artifact gate observes stock SwiftUI and no compiled Swift bridge; the lifetime/thread contract in S2 is documented and tested. [READ: inventory count and names at `swiftui/supported_gen.go:14-39`; artifact checks at `swiftui/artifact_darwin_arm64_test.go:44-99`; INFERRED: proposed acceptance contract] |
+| `swiftui` | All 23 entries in `swiftui.Supported` have their named oracle and mutation present; `go test -count=1 -tags swiftuioracle ./swiftui/` exits 0 with zero `FAIL`; `go test -count=1 -tags swiftuioracle ./example/swiftuicounter` exits 0 with its oracle and wrong-action mutation; production and oracle builds use the same `Host.Close` and `View.Close` lifetime policy; the consumer artifact gate observes stock SwiftUI and no compiled Swift bridge; the lifetime/thread contract in S2 is documented and tested. [READ: inventory count and names at `swiftui/supported.gen.go:14-39`; artifact checks at `swiftui/artifact_darwin_arm64_test.go:44-99`; INFERRED: proposed acceptance contract] |
 
 The denominator stays at 223 through G1 and G1b, neither of which adds a
 fixture declaration; G2 is the first milestone that moves it, to 225. [PROVED:
@@ -335,7 +335,7 @@ exactly once. [INFERRED]
 
 | In v1 | Explicitly out of v1 |
 | --- | --- |
-| The 23 operations in `swiftui.Supported`, the counter example, one main-thread `Run` domain, offscreen snapshots, visible host operation, logical close, and deterministic teardown. [READ: `swiftui/supported_gen.go:14-39`; INFERRED scope decision] | Arbitrary goroutine access, multiple concurrent `Run` calls, values escaping `Run`, iOS, macOS on Intel, Linux, unlisted SwiftUI operations, generated SwiftUI bindings, public arbitrary `View`/modifier generics, and compatibility with an untested OS version. These remain absent rather than guessed. [INFERRED] |
+| The 23 operations in `swiftui.Supported`, the counter example, one main-thread `Run` domain, offscreen snapshots, visible host operation, logical close, and deterministic teardown. [READ: `swiftui/supported.gen.go:14-39`; INFERRED scope decision] | Arbitrary goroutine access, multiple concurrent `Run` calls, values escaping `Run`, iOS, macOS on Intel, Linux, unlisted SwiftUI operations, generated SwiftUI bindings, public arbitrary `View`/modifier generics, and compatibility with an untested OS version. These remain absent rather than guessed. [INFERRED] |
 
 ## 5. Release commands
 

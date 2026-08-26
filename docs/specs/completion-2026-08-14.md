@@ -119,7 +119,7 @@ release denominator]
 
 | Gate | Required result per runtime |
 | --- | --- |
-| automated inventory | 23 operations, 23 oracle passes, and 23 mutation passes in the S3 JSON artifact. [INFERRED from the current 23-operation inventory at `swiftui/supported_gen.go:14-39`] |
+| automated inventory | 23 operations, 23 oracle passes, and 23 mutation passes in the S3 JSON artifact. [INFERRED from the current 23-operation inventory at `swiftui/supported.gen.go:14-39`] |
 | package gates | Untagged repository tests, tagged `swiftui`, and tagged `swiftuicounter` all exit 0. [INFERRED] |
 | interactive counter | Run the ordinary, non-smoke counter; use accessibility actions and readback to observe Add, a second Add, Reset, Add after Reset, Quit, and process teardown. No focus activation or key-window assumption is added for the gate. [INFERRED from the current physical protocol] |
 | lifetime | Production and oracle builds retain eager, idempotent `Host.Close` and `View.Close`; S1 remains withdrawn unless a new production-topology failure is captured. [READ: `swiftui/host_darwin_arm64.go:417-433`; `swiftui/swiftui_darwin_arm64.go:548-556`; INFERRED: reopen rule] |
@@ -170,7 +170,7 @@ declaration shape unless its gate explicitly changes a census. [INFERRED]
 | CryptoKit and CoreML widening | Out. Their v1 result is the honest `0/527` and `0/383` census. Usefulness is supplied by the selected MLX U1a slice, not by changing a system-framework number. [INFERRED from the current user decision and proved censuses] |
 | G4 protocol witness generation | Out. No MLX U1a declaration requires it. A future selected user that does reopens G4 with its own denominator and differential. [READ: `docs/specs/completion.md:71-73`; INFERRED: reopen rule] |
 | general generics, async/actors, coroutine accessors, addressors, mutating methods, non-final class dispatch, arbitrary callbacks, and unsupported value types | Out. They retain named refusal reasons; a refusal is the finished v1 result. [READ: verdicts at `swiftinterface/swiftinterface.go:23-69`; INFERRED: v1 scope] |
-| additional SwiftUI operations or generated SwiftUI | Out. The product denominator stays 23. [READ: `swiftui/supported_gen.go:14-39`; INFERRED: frozen surface] |
+| additional SwiftUI operations or generated SwiftUI | Out. The product denominator stays 23. [READ: `swiftui/supported.gen.go:14-39`; INFERRED: frozen surface] |
 | Intel, Linux, arm64e, iOS, and pointer-authenticated targets | Out. V1 refuses them rather than attempting the arm64 convention. [READ: `docs/specs/compatibility.md:82-93`; INFERRED: architecture scope] |
 | a compatibility matrix wider than two macOS runtimes | Out. More rows add evidence after v1; they do not block the two-row release. [INFERRED] |
 | persistent discovery cache | Out. There is no cache to invalidate; adding one reopens V4. [READ: current generator/CLI paths cited in section 1; INFERRED] |

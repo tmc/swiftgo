@@ -19,7 +19,7 @@ This closes the roadmap S1 call-plan replacement for its exact admitted set. It
 does not claim M0 root parity, an implementation of every drawing/style/glass
 declaration, or any percentage of the frozen 452-declaration root census.
 [LIMIT: `internal/census/testdata/swiftui-census-manifest.json`; READ:
-`swiftui/supported_gen.go`]
+`swiftui/supported.gen.go`]
 
 ## Boundary
 
@@ -27,7 +27,7 @@ The S1 generator emits data: target symbol, minimum macOS version, argument and
 hidden-argument placements, result convention, opaque descriptor, and hidden
 metadata/witness order. `swiftcall.Plan.Validate` and `Plan.Execute` remain
 framework-neutral; neither names SwiftUI nor contains a SwiftUI branch.
-[READ: `internal/swiftuiprobe/s1gen/main.go`; `swiftui/s1_callplans_gen.go`;
+[READ: `internal/swiftuiprobe/s1gen/main.go`; `swiftui/s1_callplans.gen.go`;
 `swiftcall/plan.go`; `swiftcall/plan_execute_darwin_arm64.go`]
 
 Every generated call checks `RequireMacOS` before resolving or invoking its
@@ -62,7 +62,7 @@ The generated supported-operation inventory grows from 23 to 25 only because
 Image and Rectangle add public product entry points. Existing Text, Spacer,
 controls, and modifiers change their implementation source without changing
 their operation identities. [READ: `internal/swiftuiprobe/testdata/v2/operations.json`;
-`swiftui/supported_gen.go`]
+`swiftui/supported.gen.go`]
 
 ## Named root equivalence
 

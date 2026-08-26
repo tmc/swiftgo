@@ -74,7 +74,7 @@ Root disposition distribution:
 | unresolved-experiment | 1 | — |
 
 The 15 direct-now rows are the sibling surface of the 23 checked-in direct
-operations (`swiftui/supported_gen.go`): `NewIntState`/`IntState`
+operations (`swiftui/supported.gen.go`): `NewIntState`/`IntState`
 (`Binding(int64)`), `NewBoolState`/`BoolState` (`BoolBinding`), `Button`,
 `Text`/`TextFrom` (`Text`), `Toggle`, `VStack`, `HStack`, `Spacer`,
 `DynamicView`/`DynamicBoolView`/`DynamicFloatView` (the `ForEach` and
@@ -82,7 +82,7 @@ operations (`swiftui/supported_gen.go`): `NewIntState`/`IntState`
 and `RenderPNG` (`Host.Snapshot`). The remaining direct operations map onto
 sibling methods (`View.Bold` … `View.Shadow` on the view types) and onto
 `WindowConfig.Root` hosting (`Host`), which the census classifies as
-go-appkit lifecycle. [READ: `swiftui/supported_gen.go:5-39`;
+go-appkit lifecycle. [READ: `swiftui/supported.gen.go:5-39`;
 `../swiftui/view.go`, `../swiftui/state.go`, `../swiftui/views.go`;
 INFERRED: mapping]
 
