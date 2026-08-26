@@ -3416,3 +3416,71 @@ close it by weakening the gate.
 Both gates here refuse that outcome by construction: the runtime matrix announces its own
 blockage, and the CoreAI teeth print that a skip is not evidence. **Neither can be turned
 green by anything short of the host it names.**
+
+---
+
+## ADDENDUM — 2026-08-26, session 8A8CFC97: the bare-name class characterized
+
+Appended, not edited. Clause 6 is the only software work left in R1; the other two open
+clauses are hardware-blocked. This characterizes its largest class.
+
+### Measured over all of them
+
+**Zero of the 64 distinct bare names exist anywhere in this repository.** Not one. So this
+was never a disambiguation problem against swiftgo's own tree, which is how the class reads
+from its name and from a count of 107.
+
+That fact is absolute — it was measured over every distinct name, not sampled.
+
+### Sampled, and NOT extrapolated
+
+**20 of the 107** were read with their source lines and classified. The sample supports a
+*characterization*; it does not support a grade, and none is claimed. The instruments lane
+was right to refuse extrapolating its own 5% false-positive figure and the same rule binds
+this ledger.
+
+**A. Sibling-repo files — the dominant group.** `lib.go`, `views.go`, `view.go`, `state.go`,
+`app.go`, `render.go`, `openpanel.go`, `lib_test.go`, `Package.swift`, `bridge_oracle.swift`,
+`bridge_views.gen.swift`. Checked against `../swiftui`: **11 of 14 tested names are present
+there.** The sibling is a named dependency the test suite already reaches via
+`SWIFTUI_SIBLING_REPO`.
+
+**B. SDK and toolchain artifacts.** `SwiftUI.tbd`, `SwiftUICore.tbd`, `CoreAIDelegates.tbd`,
+plus three Swift sources absent from both repositories (`PlatformExecutorDarwin.swift`,
+`DispatchExecutor.swift`, `chaindetail.swift`) that look like swift-corelibs. The
+UPSTREAM-PINNED disposition already covers these.
+
+**C. Not citations at all.** Two sampled lines are *histograms of declaring files*:
+
+```
+By declaring file: `app.go` 23, `view.go` 15, `views.go` 12, `state.go` 4,
+`openpanel.go` 4, `lib.go` 3, `render.go` 1. By group: menus-commands 19,
+```
+
+A count table about the sibling repo. Backticks around a filename-shaped token are not a
+citation. Also in this group: "`swiftgo next` and `frontier.json` are the same tool", "the
+path that lacks `Package.swift`", "example and temporary `cryptokit.go` paths cited by other
+records are different."
+
+This is the catalogue defect in a second form — **the checker's population contains things
+that were never claims** — and it cannot be fixed by adjudication, because there is nothing
+to adjudicate.
+
+### The complication, stated rather than buried
+
+Group A does not resolve cleanly. Within the sibling, `views.go` matches 15 files, `lib.go`
+15, `Package.swift` 16, `bridge_views.gen.swift` 13. **Extending the resolver to the sibling
+converts bare-name problems into AMBIGUOUS ones, not resolved ones.**
+
+That is genuine progress — an ambiguous citation with candidates is a better-characterized
+object than a bare name with none — but a number moving between columns must not be read as
+work done. Clause 6 is satisfied by dispositions, not by a smaller total.
+
+### Order handed to the lane
+
+1. Group C, on the catalogue pattern: recognized by the instrument, proven both ways — a
+   real citation must still fire, and a prose mention must be excluded AND counted.
+2. Group B into UPSTREAM-PINNED with the existing machinery.
+3. Group A last, expecting ambiguity rather than resolution.
+
+Whatever remains stays **UNGRADED, not UNEVIDENCED**, until individually resolved.
