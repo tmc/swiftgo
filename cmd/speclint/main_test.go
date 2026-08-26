@@ -53,7 +53,7 @@ func TestEmptyPopulationFails(t *testing.T) {
 		"docs/specs/empty.md":       "# a record with prose but no citations\n\nNothing cited here.\n",
 		"docs/specs/fenced-only.md": "# fenced\n\n```\n`a.go:1`\n```\n",
 	})
-	err := run([]string{"-root", root})
+	err := run([]string{"-root", root, "-catalogue", ""})
 	if err == nil {
 		t.Fatal("run succeeded on a zero-citation population; an empty population must be an error, not a clean report")
 	}
@@ -82,7 +82,7 @@ func TestNonEmptyPopulation(t *testing.T) {
 		t.Fatalf("problems = %v, want none", l.problems)
 	}
 	// run must not error, and must not be confused with the empty case.
-	if err := run([]string{"-root", root}); err != nil {
+	if err := run([]string{"-root", root, "-catalogue", ""}); err != nil {
 		t.Fatalf("run on a healthy tree: %v", err)
 	}
 }
