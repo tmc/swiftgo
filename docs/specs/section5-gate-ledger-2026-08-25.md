@@ -4330,3 +4330,81 @@ Go 1.27.0→1.25.0 — so nothing above attributes the crash to any one of them.
 needs a run that holds two fixed, which this addendum does not have.
 
 Stamped `3421ca7`.
+
+---
+
+## Addendum — the nested-run crash, isolated to the host (appended 2026-08-26, at `aff1d0f`)
+
+The previous addendum recorded a SIGSEGV in `example/swiftuicounter` on mac2 and
+explicitly declined to attribute it, three variables having moved together. They are now
+separated. **The crash follows the host, not the Go toolchain, and not swiftgo's lifetime
+code.**
+
+### The factorial
+
+Each cell is ten runs of `TestProductionLifetimeArm` with the arm and pump set directly,
+counting SIGSEGV. `nested` sets `SWIFTGO_LIFETIME_OUTER_PUMP=1`.
+
+| binary built by | executed on | arm | nested | plain |
+|---|---|---|---|---|
+| Go 1.25.0 on mac2 | mac2 (macOS 27.0) | host | **10/10** | 0/10 |
+| Go 1.25.0 on mac2 | mac2 (macOS 27.0) | control | **10/10** | 0/10 |
+| Go 1.25.0 on mac2 | mac2 (macOS 27.0) | cleanup | **10/10** | 0/10 |
+| Go 1.27.0 on this host | this host (macOS 26.6.2) | host | 0/10 | — |
+| Go 1.27.0 on this host | this host (macOS 26.6.2) | control | 0/10 | — |
+| Go 1.27.0 on this host | this host (macOS 26.6.2) | cleanup | 0/10 | — |
+| **Go 1.27.0 on this host** | **mac2 (macOS 27.0)** | host | **9/10** | 0/10 |
+| **Go 1.27.0 on this host** | **mac2 (macOS 27.0)** | control | **10/10** | 0/10 |
+
+The last two rows are the isolation: **one binary, two hosts.** The identical file is 0/10
+on macOS 26.6.2 and 9-10/10 on macOS 27.0. Go version, build host, and compiler are held
+constant across that comparison, so none of them is the cause.
+
+Three controls, all of which had to hold and did:
+
+1. **plain is 0/10 everywhere**, including on mac2 — so it is not "macOS 27 breaks this
+   binary".
+2. **the transplanted binary is 0/10 plain on mac2** — so it is not "a foreign binary
+   misbehaves there".
+3. **`arm=control` crashes 10/10.** That arm skips `Close` entirely. **swiftgo's lifetime
+   and ownership code is not implicated at all** — what crashes is a bare
+   `[NSApplication run]` entered while another `[NSApplication run]` is on the stack.
+
+### What it is
+
+Nesting an AppKit run loop inside a running one segfaults on macOS 27.0 and does not on
+macOS 26.6.2. The fault is inside `[NSApp run]`, reached through purego's `msgSend`, after
+the inner loop has already printed `Run returned`. Under lldb the fault presents as
+`pc == lr == fault == 0x19389fa5c` — a transfer to a bad address, not a data read.
+
+Not excluded: the Swift runtime moves with the OS (6.3.3 → 6.4), so "macOS 27" here means
+the host image as a whole. Separating AppKit from the Swift runtime would need two
+toolchains on one OS, which no host here has.
+
+### One refuted hypothesis, kept
+
+The first guess was that `postWakeEvent` releases its `CGEvent` immediately after posting
+the wrapping `NSEvent`, so a later run loop would dequeue an event backed by freed memory —
+which would explain why only the nested case fails. **Deleting the `cfReleaseFn(cgEvent)`
+call did not stop the crash: still SIGSEGV.** The hypothesis is wrong and is recorded here
+rather than dropped, because it is the obvious first guess and the next reader deserves to
+know it has already been tried and refuted.
+
+### A measurement error inside this addendum
+
+A first pass ran each configuration **once** and reported `arm=host nested: 0 SEGV`,
+apparently contradicting the failing test. That was an artifact of the shell pipeline used
+to count, not a result. Re-sampling ten times gave 10/10. Two lessons already recorded
+applied exactly: a single run is not a sample, and a count that disagrees with a known
+failure is more likely a broken instrument than a discovery.
+
+### Status
+
+This is a **real defect on macOS 27**, found only because a second runtime row existed, and
+it is *not* a swiftgo regression: the tree is `30 ok · 0 FAIL` on this host and the affected
+harness passes here. `TestProductionLifetimeOuterPumpMutation` is a survivor assertion whose
+documented survivor no longer survives on the newer platform. No fix is attempted here —
+the mechanism inside AppKit is not established, and a speculative change to the pump would
+be a guess.
+
+Stamped `aff1d0f`.
