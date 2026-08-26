@@ -501,28 +501,6 @@ func (l *linter) external(path string) bool {
 // resolve locates a cited path in the tree and returns its line count, or -1.
 // A citation is tried against the module root, against the directory holding
 // the citing record, and, when it names no directory, against the tree index.
-// soleCandidateNamedBy returns the single candidate whose directory path
-// contains a component (>=4 chars) appearing in the citing record's base
-// name; "" when zero or multiple candidates match. Lower-cased on both sides.
-func soleCandidateNamedBy(spec string, candidates []string) string {
-	base := strings.ToLower(filepath.Base(spec))
-	base = strings.TrimSuffix(base, ".md")
-	var matches []string
-	for _, c := range candidates {
-		dir := strings.ToLower(filepath.Dir(c))
-		for _, comp := range strings.Split(dir, string(filepath.Separator)) {
-			if len(comp) >= 4 && strings.Contains(base, comp) {
-				matches = append(matches, c)
-				break
-			}
-		}
-	}
-	if len(matches) == 1 {
-		return matches[0]
-	}
-	return ""
-}
-
 func (l *linter) resolve(spec, path string) (string, int) {
 	var cand []string
 	if strings.HasPrefix(path, "~/") {
