@@ -1,5 +1,11 @@
 # Can swiftgo replace the SwiftUI bridge? An experiment plan
 
+> **Historical proof design.** The experiments this document proposes were run;
+> SwiftUI shipped as a separately gated product. Use
+> [`docs/specs/generic-interop-roadmap-2026-08-14.md`](specs/generic-interop-roadmap-2026-08-14.md) for current status and
+> remaining release gates. Its kill criteria remain the record of what would
+> have stopped the work, and are kept for that reason.
+
 Written 2026-08-07 at `283514f`. This document is a **proof design**, not a
 proposal. It exists to answer one question as cheaply as possible, and to fail
 fast if the answer is no.

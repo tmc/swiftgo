@@ -1,5 +1,10 @@
 # Zero-cgo plan
 
+> **Historical plan.** Its outcome is recorded in
+> [`docs/specs/zero-cgo-2026-08-11.md`](specs/zero-cgo-2026-08-11.md), which
+> states this plan's status as of 2026-08-11 and cites it. Use
+> [`docs/specs/generic-interop-roadmap-2026-08-14.md`](specs/generic-interop-roadmap-2026-08-14.md) for current status.
+
 Goal: the full public `swiftui` surface (23 operations), its oracle and
 mutation suites, and `example/swiftuicounter` build and pass with
 `CGO_ENABLED=0`.

@@ -1,5 +1,11 @@
 # Implementation path for the SwiftUI experiments
 
+> **Historical work spec.** Companion to the feasibility proof design; its
+> experiment sequence has been executed. Nothing in the repository links here
+> any more. Use
+> [`docs/specs/generic-interop-roadmap-2026-08-14.md`](specs/generic-interop-roadmap-2026-08-14.md) for current status. The
+> OPEN questions below are historical, not an open queue.
+
 Companion to `docs/swiftui-feasibility.md`, written 2026-08-07 at `283514f`.
 That document says *what* to test and *what would kill it*; this one says
 *where the code goes, which existing APIs carry each step, and what is open*.
