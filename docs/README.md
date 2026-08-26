@@ -16,9 +16,9 @@ roadmap, and it is not.
 
 ## Running the tests
 
-A bare `go test ./...` builds **256 of the 392 test files**. The rest are behind
-build tags and are silently absent without them — an all-green run that never
-compiled them is not evidence about what they cover:
+**127 test files sit behind build tags** and are silently absent from a bare
+`go test ./...` — an all-green run that never compiled them is not evidence
+about what they cover:
 
 ```text
 go test -tags swiftuioracle ./...      # 77 test files: SwiftUI differential oracle
@@ -26,9 +26,6 @@ go test -tags swiftgenmutation ./...   # 48 test files: generator mutation teeth
 go test -tags ownershipprobe ./...     # 1 test file
 go test -tags d2b3probe ./...          # 1 test file
 ```
-
-That accounts for 383; the remaining few are constrained to other platforms and
-do not build on macOS at all.
 
 Use `-count=1` (results are not cacheable across SDK changes) and a long
 `-timeout`; the `swiftgen` package alone runs for roughly 25 minutes.

@@ -18,9 +18,17 @@ const repoRoot = "../.."
 //	go test -tags swiftuioracle ./...      # 77 test files: SwiftUI differential oracle
 var tagCountRE = regexp.MustCompile(`go test -tags (\w+) \./\.\.\.\s*#\s*(\d+) test files?`)
 
-// splitCountRE matches the sentence stating how much of the suite a bare
-// `go test ./...` actually builds.
-var splitCountRE = regexp.MustCompile(`builds \*\*(\d+) of the (\d+) test files\*\*`)
+// taggedTotalRE matches the sentence stating how much of the suite is invisible
+// to a bare `go test ./...`.
+//
+// This deliberately pins the TAGGED total and not the repository total. An
+// earlier version asserted "256 of the 392 test files", and the very next
+// commit from another session added one test file and turned the README red for
+// a reason that had nothing to do with the README. A pin every contributor
+// trips teaches them to bump the number, which is how it stops being a check.
+// The tagged total moves only when a tagged suite moves, which is the event
+// worth being told about.
+var taggedTotalRE = regexp.MustCompile(`\*\*(\d+) test files sit behind build tags\*\*`)
 
 // TestREADMECountsMatchTheTree keeps docs/README.md's test-file arithmetic from
 // becoming prose.
@@ -65,24 +73,13 @@ func TestREADMECountsMatchTheTree(t *testing.T) {
 		total += got
 	}
 
-	m := splitCountRE.FindStringSubmatch(text)
+	m := taggedTotalRE.FindStringSubmatch(text)
 	if m == nil {
-		t.Fatal("docs/README.md no longer states how many test files a bare `go test ./...` builds")
+		t.Fatal("docs/README.md no longer states how many test files sit behind build tags")
 	}
-	wantDefault, wantTotal := mustAtoi(t, m[1]), mustAtoi(t, m[2])
-
-	if gotTotal := countTracked(t, "", "*_test.go"); gotTotal != wantTotal {
-		t.Errorf("docs/README.md says the repository has %d test files; it has %d", wantTotal, gotTotal)
-	}
-
-	// The default-visible count is not derivable by grep alone -- platform
-	// constraints exclude a few more files than the tags do -- so assert the
-	// relationship the README asserts: the tagged files are exactly the ones a
-	// bare run omits, minus the platform-excluded remainder the README
-	// acknowledges.
-	if wantDefault+total > wantTotal {
-		t.Errorf("docs/README.md is self-inconsistent: %d default-visible + %d tagged = %d, "+
-			"more than the stated total of %d", wantDefault, total, wantDefault+total, wantTotal)
+	if want := mustAtoi(t, m[1]); want != total {
+		t.Errorf("docs/README.md says %d test files sit behind build tags; the per-tag rows sum to %d.\n"+
+			"Update the README rather than this test.", want, total)
 	}
 }
 
