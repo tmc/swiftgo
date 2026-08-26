@@ -3291,3 +3291,63 @@ and must be graded up on one — specifically a full run at a named commit showi
 green, which is the run now in flight. Grading them up on the strength of targeted runs
 would repeat exactly the error that put D2 wrong this morning: awarding a grade from
 something short of the evidence the grade names.
+
+---
+
+## ADDENDUM — 2026-08-26, session 8A8CFC97: F0 and F1 return to EVIDENCE on a full run
+
+Appended, not edited.
+
+### The measurement
+
+One run, whole package, main tree, sibling resolved:
+
+```
+GOWORK=off SWIFTUI_SIBLING_REPO=… go test -count=1 -timeout 90m -v ./swiftgen
+→ 520 === RUN     0 --- FAIL     0 --- SKIP
+```
+
+Not composed from two runs. The previous addendum withheld the zero precisely because the
+reasoning available then, though correct, was a composition rather than an observation.
+
+Precision on the commit: the run was launched at `3468c6d` and `26fa739` landed while it
+was in flight. That commit is docs-only — `docs/specs/section5-gate-ledger-2026-08-25.md`
+and nothing else — so no compiled or test code differs between the two. The result stands
+for the code at `26fa739`.
+
+### The rows this settles
+
+```
+--- PASS: TestF0SelectionGate                  0.04s
+--- PASS: TestF0SelectionMutationTeeth         0.18s
+--- PASS: TestF0SDKPinMutationTeeth            0.06s
+--- PASS: TestF1ClosureAdmission               0.17s
+--- PASS: TestF1ClosureAdmissionPlantedPositives 0.24s
+--- PASS: TestSwiftgenMutationSuite          879.31s
+```
+
+**F0 returns to EVIDENCE. F1 returns to EVIDENCE.** Both were graded down earlier today on
+a measurement, and both are graded up on one of the same kind — a full run at a named
+commit, not the targeted runs that were already available a turn ago.
+
+**Tally: 16 EVIDENCE · 8 PARTIAL · 3 not-done.**
+
+F1's grade additionally rests on its running consumer, verified separately today:
+`TestF1CryptoKitRunningConsumer`, `TestF1ConsumerPlantedPositives` and
+`TestF1ConsumerMutationTeeth` all PASS at RUN=7 in `internal/cryptokit`.
+
+### R1 clause 1, restated
+
+Clause 1 previously failed on three named grounds. **Two are now discharged:**
+
+1. ~~the untagged default path is red~~ — 520 RUN, 0 FAIL.
+2. ~~the tagged mutation suite is RED, with self-declared vacuous teeth~~ — the launcher
+   passes at 879.31s with no child failures, and the D2b vacuity that made one tooth
+   hollow was closed at `06de239` and proven against the mutation that escaped it.
+3. **The 5.2 runtime matrix is still BLOCKED**, on a second arm64 macOS host that does not
+   exist. That is Amendment 8's self-announcing gate, not a K=2 result.
+
+**Clause 1 remains NO**, on the third ground alone. It is worth stating plainly that this
+is now a hardware blocker rather than a software one: nothing in the tree fails.
+
+R1 stands at **3 of 6** — clauses 2, 4 and 5.
