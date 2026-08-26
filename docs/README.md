@@ -16,7 +16,7 @@ roadmap, and it is not.
 
 ## Running the tests
 
-A bare `go test ./...` builds **255 of the 391 test files**. The rest are behind
+A bare `go test ./...` builds **256 of the 392 test files**. The rest are behind
 build tags and are silently absent without them — an all-green run that never
 compiled them is not evidence about what they cover:
 
@@ -27,7 +27,7 @@ go test -tags ownershipprobe ./...     # 1 test file
 go test -tags d2b3probe ./...          # 1 test file
 ```
 
-That accounts for 382; the remaining few are constrained to other platforms and
+That accounts for 383; the remaining few are constrained to other platforms and
 do not build on macOS at all.
 
 Use `-count=1` (results are not cacheable across SDK changes) and a long
