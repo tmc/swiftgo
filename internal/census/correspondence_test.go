@@ -12,6 +12,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftinterface"
 )
 
@@ -70,6 +71,39 @@ func validateCorrespondenceArtifact(want, got correspondenceArtifact) (int, erro
 		return 0, fmt.Errorf("correspondence output differs with the recorded SDK inputs; this is code or manifest drift")
 	}
 	return len(got.Rows), nil
+}
+
+// sdkVerdict is what a host is entitled to say about the frozen corpus.
+type sdkVerdict int
+
+const (
+	// sdkEvaluable: same SDK identity, same interface bytes. Check the corpus.
+	sdkEvaluable sdkVerdict = iota
+	// sdkForeign: a different SDK entirely. The recorded hashes cannot match
+	// and never will, so this host has no opinion about the corpus.
+	sdkForeign
+	// sdkDrifted: the recording host's own SDK, with different interface
+	// bytes. This is the finding the corpus exists to catch.
+	sdkDrifted
+)
+
+// correspondenceSDKVerdict separates "a different SDK" from "a changed SDK".
+//
+// These were one branch, and both failed. Because the corpus is frozen against
+// one host's SDK, that made this test a guaranteed RED on every other machine
+// and `go test ./...` unable to exit 0 there -- which is command 5 of the
+// runtime-matrix runner gate. The K=2 release gate asks for two hosts with
+// distinct identities and then asked one of them to reproduce the other's SDK
+// hashes. Split so a foreign host abstains and only the recording host's own
+// drift is fatal.
+func correspondenceSDKVerdict(want, live correspondenceProvenance) sdkVerdict {
+	if want.SDKRoot != live.SDKRoot || want.SDKVersion != live.SDKVersion || want.SDKBuild != live.SDKBuild {
+		return sdkForeign
+	}
+	if !reflect.DeepEqual(want.Inputs, live.Inputs) {
+		return sdkDrifted
+	}
+	return sdkEvaluable
 }
 
 func correspondenceSDKValue(sdk, arg string) (string, error) {
@@ -215,9 +249,33 @@ func TestFrameworkCorrespondence(t *testing.T) {
 			Module: m.name, InterfacePath: strings.TrimPrefix(m.iface, sdk+string(filepath.Separator)), SHA256: hash,
 		})
 	}
-	if want.Provenance.SDKRoot != live.SDKRoot || want.Provenance.SDKVersion != live.SDKVersion ||
-		want.Provenance.SDKBuild != live.SDKBuild || !reflect.DeepEqual(want.Provenance.Inputs, live.Inputs) {
-		t.Fatalf("correspondence SDK inputs differ from the recorded provenance; this is SDK drift, not code drift:\nrecorded: %+v\nlive:     %+v", want.Provenance, live)
+	// A different SDK and a changed SDK are not the same finding, and this
+	// check used to fail identically for both.
+	//
+	// The corpus is frozen against one SDK (26.5/25F70 on m4max). On a host
+	// with a different SDK the recorded hashes cannot match and never will, so
+	// this test was a guaranteed RED on any second machine. That is not a
+	// statement about this repository's code, and the message even said so
+	// while failing anyway. It made `go test ./...` unable to exit 0 on the
+	// second host -- which is command 5 of the runtime-matrix runner gate, so
+	// the K=2 release gate required two distinct hosts and then required one of
+	// them to pass a test pinned to the other's SDK. Measured on tm4sm at
+	// SDK 27.0/26A5368f, 2026-08-27.
+	//
+	// So: a host whose SDK identity differs from the recording host cannot
+	// evaluate this corpus, and says so. A host whose SDK identity MATCHES and
+	// whose interface hashes do not is real drift and stays fatal -- that is
+	// the case this check exists for, and it is untouched.
+	switch correspondenceSDKVerdict(want.Provenance, live) {
+	case sdkForeign:
+		fixture.SkipOrFail(t, "correspondence corpus is frozen against SDK %s (%s) at %s; this host has SDK %s (%s) at %s. "+
+			"The corpus cannot be evaluated here: re-derive it on this host to record a second SDK, or run this test on the recording host",
+			want.Provenance.SDKVersion, want.Provenance.SDKBuild, want.Provenance.SDKRoot,
+			live.SDKVersion, live.SDKBuild, live.SDKRoot)
+		return
+	case sdkDrifted:
+		t.Fatalf("correspondence interface hashes differ on the SAME SDK (%s/%s); this is real drift:\nrecorded: %+v\nlive:     %+v",
+			live.SDKVersion, live.SDKBuild, want.Provenance.Inputs, live.Inputs)
 	}
 
 	out := correspondenceArtifact{
@@ -300,6 +358,28 @@ func TestFrameworkCorrespondence(t *testing.T) {
 		t.Fatalf("planted enumerator decoy was not checked: rows=%d err=%v", checked, err)
 	}
 	t.Logf("PLANTED ENUMERATOR: checked decoy row among %d rows", checked)
+
+	// The three SDK verdicts, planted in this run. The live pair reaching
+	// sdkEvaluable is the null control: if the split were wrong in the
+	// abstaining direction, this host would abstain from its own corpus and
+	// the whole check above would be skipped rather than performed.
+	if v := correspondenceSDKVerdict(want.Provenance, live); v != sdkEvaluable {
+		t.Fatalf("null control: the recording host's own SDK gave verdict %d, want sdkEvaluable", v)
+	}
+	foreign := live
+	foreign.SDKBuild += "-PLANTED-OTHER-HOST"
+	if v := correspondenceSDKVerdict(want.Provenance, foreign); v != sdkForeign {
+		t.Fatalf("PLANTED: a different SDK build gave verdict %d, want sdkForeign; a second host would go RED "+
+			"on a corpus frozen against this one, and `go test ./...` could not exit 0 there", v)
+	}
+	drifted := live
+	drifted.Inputs = append([]correspondenceInput(nil), live.Inputs...)
+	drifted.Inputs[0].SHA256 = strings.Repeat("0", 64)
+	if v := correspondenceSDKVerdict(want.Provenance, drifted); v != sdkDrifted {
+		t.Fatalf("PLANTED: changed interface bytes on the SAME SDK gave verdict %d, want sdkDrifted; "+
+			"abstaining for a foreign SDK must not have swallowed the drift this corpus exists to catch", v)
+	}
+	t.Logf("PLANTED SDK VERDICTS: live=evaluable, other-build=foreign(abstain), same-build-changed-bytes=drifted(fatal)")
 
 	missing := want
 	missing.Provenance.SDKBuild = ""
