@@ -91,7 +91,45 @@ func TestCommittedOutputDriftTeeth(t *testing.T) {
 	if len(failures) != 0 {
 		t.Fatalf("null control RED: the freshly generated package does not pass the gate, so no mutation below proves anything:\n%s", strings.Join(failures, "\n"))
 	}
-	_ = pkgDir
+	t.Logf("PLANTED ENUMERATOR: found the scratch generated package %s", pkgDir)
+	t.Log("NULL GREEN: freshly generated package passed the drift gate")
+
+	// Construct the empty population that the default gate used to describe
+	// as vacuous and then accept. Removing every generated banner in a scratch
+	// package must make the checker return that diagnostic as a failure.
+	t.Run("zero generated packages refuses", func(t *testing.T) {
+		root, pkgDir := scratchGenerated(t)
+		packages := findGeneratedPackages(t, root)
+		files := packages[pkgDir]
+		if len(packages) != 1 || len(files) == 0 {
+			t.Fatalf("zero-population mutation target absent: packages=%d files=%v", len(packages), files)
+		}
+		for _, name := range files {
+			path := filepath.Join(pkgDir, name)
+			src, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !strings.HasPrefix(string(src), generatedBanner) {
+				t.Fatalf("%s no longer carries the generated marker, so the mutation did not apply", path)
+			}
+			mutated := strings.Replace(string(src), generatedBanner, "// planted removal of swiftgen marker", 1)
+			if err := os.WriteFile(path, []byte(mutated), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		packages, failures, skips := runDriftGate(t, root)
+		if len(packages) != 0 {
+			t.Fatalf("planted zero population still enumerated %d packages", len(packages))
+		}
+		if len(skips) != 0 {
+			t.Fatalf("zero population skipped instead of refusing: %v", skips)
+		}
+		if len(failures) != 1 || failures[0] != noGeneratedPackages {
+			t.Fatalf("zero population failures = %q, want %q", failures, noGeneratedPackages)
+		}
+		t.Logf("PLANTED RED zero population: %s", failures[0])
+	})
 
 	cases := []struct {
 		name string
@@ -204,6 +242,7 @@ func TestCommittedOutputDriftTeeth(t *testing.T) {
 					t.Fatalf("the gate failed, but not for this mutation: %q is absent from\n%s", w, joined)
 				}
 			}
+			t.Logf("PLANTED RED violation: %s", failures[0])
 		})
 	}
 }
