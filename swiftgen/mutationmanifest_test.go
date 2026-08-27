@@ -849,6 +849,50 @@ var untaggedTeethAllowlist = map[string]string{
 	"TestGeneratedNonFinalSubscriptCall": "runs one unmutated generated subscript getter/setter call as the default acceptance gate; it applies no mutation. Measured cost on DEV: 0.5s",
 	"TestPlan013CompoundBindingsExecute": "runs the six unmutated plan 013 initializer/getter pairs once as their execution gate; it applies no mutation. Measured cost on DEV: 1.4s",
 	"TestPlan013LWCRRoundTrip":           "generates the four plan 013 LightweightCodeRequirements bindings and runs their unmutated differential once. Measured cost on DEV: under 3s",
+
+	// Both entries below are null controls, and a null control belongs in the
+	// default build: tagging it would mean the ordinary command can no longer
+	// tell a working instrument from a broken one. Neither was reachable by
+	// this gate until the detector was widened to see through a variable-
+	// composed exec.Command("go", args...), so neither had ever been reviewed.
+	"TestNamedGoTestRefusesTypo":             "the null control for namedGoTestCommand: builds a decoy module in a temp dir and requires a misspelled -run filter to be refused rather than exit 0 with `no tests to run`. Measured cost on DEV: 1.0s",
+	"TestNullControlRefusesWhatItMustRefuse": "the null control for the tree-mutation runner: proves the gate it drives goes red on a planted violation, so a green tooth is evidence and not an empty population. Measured cost on DEV: 5.7s",
+}
+
+// TestTeethDetectorSeesComposedArgs is the regression arm for the detector
+// going blind.
+//
+// teethShapedTests originally required the literal shape
+// exec.Command("go", "test", ...). 0abe2bd introduced namedGoTestCommand, which
+// builds the argument list in a variable and calls exec.Command("go", args...),
+// and four child-testing tests disappeared from the gate at once. Nothing went
+// red for the right reason: the only symptom was four allowlist entries that
+// had stopped matching, which the message reports as an exception outliving
+// what it excused -- i.e. as cleanup.
+//
+// This arm asserts the detector still resolves the composed helper. If someone
+// narrows it back to a literal match, this fails and names the cause, instead
+// of the gate quietly covering less than it says.
+func TestTeethDetectorSeesComposedArgs(t *testing.T) {
+	found := teethShapedTests(t, ".")
+	// Callers of namedGoTestCommand, which never spells "test" as Args[1].
+	for _, name := range []string{
+		"TestGeneratedD1ThunkCall",
+		"TestGeneratedNonFinalSubscriptCall",
+		"TestPlan013CompoundBindingsExecute",
+		"TestNamedGoTestRefusesTypo",
+	} {
+		if _, ok := found[name]; !ok {
+			t.Errorf("%s reaches a child `go test` through namedGoTestCommand, which composes its "+
+				"arguments in a variable, but the detector did not find it: the gate is blind to every "+
+				"test built that way, and reports the blindness as a stale allowlist entry", name)
+		}
+	}
+	// And the literal shape must still be detected, so widening did not
+	// replace one blind spot with another.
+	if _, ok := found["TestSwiftgenMutationSuite"]; !ok {
+		t.Error("the literal exec.Command(\"go\", \"test\", ...) shape is no longer detected")
+	}
 }
 
 // teethShapedTests returns every Test function in dir that reaches the child
@@ -884,7 +928,7 @@ func teethShapedTests(t *testing.T, dir string) map[string]string {
 				continue
 			}
 			var calls []string
-			execs := false
+			execs, spawnsGo := false, false
 			ast.Inspect(fn.Body, func(n ast.Node) bool {
 				call, ok := n.(*ast.CallExpr)
 				if !ok {
@@ -898,18 +942,40 @@ func teethShapedTests(t *testing.T, dir string) map[string]string {
 				// this gate's own description of the shape is not the
 				// shape.
 				sel, ok := call.Fun.(*ast.SelectorExpr)
-				if !ok || sel.Sel.Name != "Command" || len(call.Args) < 2 {
+				if !ok || sel.Sel.Name != "Command" || len(call.Args) < 1 {
 					return true
 				}
 				pkg, ok := sel.X.(*ast.Ident)
 				if !ok || pkg.Name != "exec" {
 					return true
 				}
-				if stringLiterals(call.Args[0]) == "go" && stringLiterals(call.Args[1]) == "test" {
+				if stringLiterals(call.Args[0]) != "go" {
+					return true
+				}
+				spawnsGo = true
+				if len(call.Args) >= 2 && stringLiterals(call.Args[1]) == "test" {
 					execs = true
 				}
 				return true
 			})
+			// exec.Command("go", args...) composes the subcommand in a
+			// variable, so Args[1] is not the literal "test" and the check
+			// above cannot see it. namedGoTestCommand was written that way in
+			// 0abe2bd, which made four child-testing tests invisible to this
+			// gate at once; they surfaced only as allowlist entries that had
+			// stopped matching, which reads like the tests were cleaned up. A
+			// gate that goes blind and reports the blindness as tidiness is
+			// the failure this file exists to catch, so a call that spawns
+			// `go` counts whenever the enclosing function names the "test"
+			// subcommand anywhere.
+			if spawnsGo && !execs {
+				ast.Inspect(fn.Body, func(n ast.Node) bool {
+					if lit, ok := n.(*ast.BasicLit); ok && lit.Kind == token.STRING && stringLiterals(lit) == "test" {
+						execs = true
+					}
+					return !execs
+				})
+			}
 			fns[fn.Name.Name] = fnInfo{file: filepath.Base(path), calls: calls, execsGoTest: execs}
 		}
 	}
