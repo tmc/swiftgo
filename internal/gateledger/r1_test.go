@@ -22,7 +22,7 @@ func TestDeriveR1PlantedControls(t *testing.T) {
 		F2:             Pass,
 		Generated:      GeneratedCitationAccounting{Asserted: 1, Recipes: 1, Mentions: 1},
 	}
-	report := DeriveR1("deadbeef", "decoy/darwin/arm64", "go1.test", "SDK.test", null)
+	report := DeriveR1("deadbeef", "clean", "decoy/darwin/arm64", "go1.test", "SDK.test", null)
 	if got, err := report.Passed(), report.Complete(); got != 6 || err != nil {
 		t.Fatalf("null control: %d clauses pass, want 6: %+v", got, report.Clauses)
 	}
@@ -42,14 +42,14 @@ func TestDeriveR1PlantedControls(t *testing.T) {
 	// this same run. A checker that only asserts today's K would be vacuous.
 	violation := null
 	violation.RuntimeRecords = violation.RuntimeRecords[:1]
-	report = DeriveR1("deadbeef", "decoy/darwin/arm64", "go1.test", "SDK.test", violation)
+	report = DeriveR1("deadbeef", "clean", "decoy/darwin/arm64", "go1.test", "SDK.test", violation)
 	if report.Clauses[0].Pass {
 		t.Fatal("clause 1 stayed green after the planted runtime row was omitted")
 	}
 
 	violation = null
 	violation.Generated = GeneratedCitationAccounting{Asserted: 1, Bare: 1, Mentions: 1}
-	report = DeriveR1("deadbeef", "decoy/darwin/arm64", "go1.test", "SDK.test", violation)
+	report = DeriveR1("deadbeef", "clean", "decoy/darwin/arm64", "go1.test", "SDK.test", violation)
 	if report.Clauses[5].Pass {
 		t.Fatal("clause 6 stayed green after a planted citation omitted its recipe")
 	}
@@ -59,7 +59,7 @@ func TestDeriveR1PlantedControls(t *testing.T) {
 
 	violation = null
 	violation.RuntimeRecords = nil
-	report = DeriveR1("deadbeef", "decoy/darwin/arm64", "go1.test", "SDK.test", violation)
+	report = DeriveR1("deadbeef", "clean", "decoy/darwin/arm64", "go1.test", "SDK.test", violation)
 	if report.Clauses[0].Pass || !strings.Contains(report.Clauses[0].Detail, "instrument broken, not a pass") {
 		t.Fatalf("empty population did not refuse explicitly: %+v", report.Clauses[0])
 	}
@@ -72,14 +72,14 @@ func TestR1CompleteThreeArms(t *testing.T) {
 
 	clauses := make([]R1Clause, R1ClauseCount)
 	for i := range clauses {
-		clauses[i] = R1Clause{Number: i + 1, Pass: true, Commit: "deadbeef", Host: "host", Go: "go1.test", SDK: "SDK.test"}
+		clauses[i] = R1Clause{Number: i + 1, Pass: true, Commit: "deadbeef", Tree: "clean", Host: "host", Go: "go1.test", SDK: "SDK.test"}
 	}
-	if err := (R1Report{Commit: "deadbeef", Clauses: clauses}).Complete(); err != nil {
+	if err := (R1Report{Commit: "deadbeef", Tree: "clean", Clauses: clauses}).Complete(); err != nil {
 		t.Fatalf("six-clause null control: %v", err)
 	}
 
 	clauses[5].Pass = false
-	if err := (R1Report{Commit: "deadbeef", Clauses: clauses}).Complete(); err == nil || !strings.Contains(err.Error(), "5 of 6") {
+	if err := (R1Report{Commit: "deadbeef", Tree: "clean", Clauses: clauses}).Complete(); err == nil || !strings.Contains(err.Error(), "5 of 6") {
 		t.Fatalf("five-of-six audit: %v", err)
 	}
 }
@@ -130,6 +130,14 @@ func TestComposeR1PlantedControls(t *testing.T) {
 	if _, err := ComposeR1(broken); err == nil || !strings.Contains(err.Error(), "missing host/Go/SDK stamp") {
 		t.Fatalf("unavailable SDK did not fail closed: %v", err)
 	}
+	dirty := plantedR1Report("host-c", "SDK.test")
+	dirty.Tree = "dirty: M tracked.go"
+	for i := range dirty.Clauses {
+		dirty.Clauses[i].Tree = dirty.Tree
+	}
+	if _, err := ComposeR1(dirty); err == nil || !strings.Contains(err.Error(), "tracked.go") {
+		t.Fatalf("dirty report did not fail closed: %v", err)
+	}
 	wrongCommit := plantedR1Report("host-c", "SDK.test")
 	wrongCommit.Commit = "cafebabe"
 	if _, err := ComposeR1(a, wrongCommit); err == nil || !strings.Contains(err.Error(), "report 2 commit") {
@@ -137,6 +145,52 @@ func TestComposeR1PlantedControls(t *testing.T) {
 	}
 	if _, err := ComposeR1(); err == nil || !strings.Contains(err.Error(), "instrument broken, not a pass") {
 		t.Fatalf("empty composition did not fail closed: %v", err)
+	}
+}
+
+func TestTreeStateTrackedBothPolarities(t *testing.T) {
+	dir := t.TempDir()
+	runGit(t, dir, "init", "-q")
+	runGit(t, dir, "config", "user.email", "gateledger@example.invalid")
+	runGit(t, dir, "config", "user.name", "gateledger test")
+	tracked := filepath.Join(dir, "tracked.txt")
+	if err := os.WriteFile(tracked, []byte("committed\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	runGit(t, dir, "add", "tracked.txt")
+	runGit(t, dir, "commit", "-qm", "initial")
+
+	clean, err := TreeState(dir)
+	if err != nil || clean != "clean" {
+		t.Fatalf("clean control: TreeState = %q, %v", clean, err)
+	}
+	report := plantedR1Report("scratch-host", "SDK.test")
+	report.Tree = clean
+	for i := range report.Clauses {
+		report.Clauses[i].Tree = clean
+	}
+	if composed, err := ComposeR1(report); err != nil || composed.Passed() != R1ClauseCount {
+		t.Fatalf("clean tree did not compose: passed=%d err=%v", composed.Passed(), err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "scratch.log"), []byte("untracked\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := TreeState(dir); err != nil || got != "clean" {
+		t.Fatalf("untracked control: TreeState = %q, %v", got, err)
+	}
+	if err := os.WriteFile(tracked, []byte("modified\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	dirty, err := TreeState(dir)
+	if err != nil || !strings.HasPrefix(dirty, "dirty:") || !strings.Contains(dirty, "tracked.txt") {
+		t.Fatalf("tracked violation: TreeState = %q, %v", dirty, err)
+	}
+	report.Tree = dirty
+	for i := range report.Clauses {
+		report.Clauses[i].Tree = dirty
+	}
+	if _, err := ComposeR1(report); err == nil || !strings.Contains(err.Error(), "tracked.txt") {
+		t.Fatalf("tracked edit composed or failed without naming its path: %v", err)
 	}
 }
 
@@ -149,12 +203,13 @@ func plantedR1Report(host, sdk string) R1Report {
 			Pass:   true,
 			Detail: "DERIVED-PASS",
 			Commit: "deadbeef",
+			Tree:   "clean",
 			Host:   host,
 			Go:     "go1.test",
 			SDK:    sdk,
 		}
 	}
-	return R1Report{Commit: "deadbeef", Host: host, Go: "go1.test", SDK: sdk, Clauses: clauses}
+	return R1Report{Commit: "deadbeef", Tree: "clean", Host: host, Go: "go1.test", SDK: sdk, Clauses: clauses}
 }
 
 func TestParseGeneratedCitationAccountingBothPopulations(t *testing.T) {

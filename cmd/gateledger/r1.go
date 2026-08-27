@@ -16,6 +16,10 @@ func r1Run(out string) error {
 	if err != nil {
 		return fmt.Errorf("resolve HEAD: %w", err)
 	}
+	treeBefore, err := gateledger.TreeState(root)
+	if err != nil {
+		return err
+	}
 	records, err := runtimematrix.LoadDir(root + "/docs/specs/runtime-matrix")
 	if err != nil {
 		return fmt.Errorf("load runtime matrix: %w", err)
@@ -49,7 +53,22 @@ func r1Run(out string) error {
 		return err
 	}
 
-	report := gateledger.DeriveR1(commit, gateledger.HostIdentity(), runtime.Version(), gateledger.SDKIdentity(), gateledger.R1Probe{
+	commitAfter, err := gateledger.HeadCommit()
+	if err != nil {
+		return fmt.Errorf("resolve HEAD after derivation: %w", err)
+	}
+	treeAfter, err := gateledger.TreeState(root)
+	if err != nil {
+		return err
+	}
+	tree := treeBefore
+	if treeAfter != "clean" {
+		tree = treeAfter
+	}
+	if commitAfter != commit {
+		tree = fmt.Sprintf("dirty: HEAD changed from %s to %s", commit, commitAfter)
+	}
+	report := gateledger.DeriveR1(commit, tree, gateledger.HostIdentity(), runtime.Version(), gateledger.SDKIdentity(), gateledger.R1Probe{
 		RuntimeRecords: records,
 		Section5:       section5,
 		RootParity:     rootParity,
@@ -110,7 +129,7 @@ func printR1(label string, report gateledger.R1Report) {
 		if clause.Pass {
 			status = "HOLDS"
 		}
-		fmt.Printf("%s\t%d/6\t%s\t%s\tcommit=%s\thost=%s\tgo=%s\tsdk=%s\n", status, clause.Number, clause.Name, clause.Detail, clause.Commit, clause.Host, clause.Go, clause.SDK)
+		fmt.Printf("%s\t%d/6\t%s\t%s\tcommit=%s\ttree=%s\thost=%s\tgo=%s\tsdk=%s\n", status, clause.Number, clause.Name, clause.Detail, clause.Commit, clause.Tree, clause.Host, clause.Go, clause.SDK)
 	}
 	fmt.Printf("R1\t%d of %d clauses hold\n", report.Passed(), len(report.Clauses))
 }

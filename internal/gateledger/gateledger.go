@@ -215,7 +215,7 @@ func Table() []Row {
 				goTest("./internal/cryptokit", "TestF1Consumer|TestF1CryptoKitRunningConsumer"),
 				goTest("./swiftgen", "TestF1ClosureAdmission"),
 			}, ExpectPass: true},
-		{ID: "R1", NoControl: "run gateledger -r1 for a live six-clause audit; current external inputs leave clauses 1, 3, and 6 red [verified 4ef55f8]"},
+		{ID: "R1", NoControl: "run gateledger -r1 for a live six-clause audit; first composed result was 4/6, derived from clean bundle clones on SDK 26.5 and SDK 27.0; clauses 1 and 6 stayed red [verified 1489531]"},
 	}
 }
 

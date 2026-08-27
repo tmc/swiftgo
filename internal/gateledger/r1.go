@@ -22,6 +22,7 @@ type R1Clause struct {
 	Pass   bool
 	Detail string
 	Commit string
+	Tree   string
 	Host   string
 	Go     string
 	SDK    string
@@ -32,6 +33,7 @@ type R1Clause struct {
 // the distinct deriving stamp on each clause.
 type R1Report struct {
 	Commit  string
+	Tree    string
 	Host    string
 	Go      string
 	SDK     string
@@ -58,6 +60,9 @@ func (r R1Report) Passed() int {
 func (r R1Report) Complete() error {
 	if len(r.Clauses) != R1ClauseCount {
 		return fmt.Errorf("derived %d clauses, want %d: instrument broken, not a pass", len(r.Clauses), R1ClauseCount)
+	}
+	if r.Tree != "clean" {
+		return fmt.Errorf("report tree state %q, want %q: instrument broken, not a pass", r.Tree, "clean")
 	}
 	for _, clause := range r.Clauses {
 		if err := clause.validStamp(r.Commit); err != nil {
@@ -89,6 +94,9 @@ func ComposeR1(reports ...R1Report) (R1Report, error) {
 		if len(report.Clauses) != R1ClauseCount {
 			return R1Report{}, fmt.Errorf("report %d derived %d clauses, want %d: instrument broken, not a pass", i+1, len(report.Clauses), R1ClauseCount)
 		}
+		if report.Tree != "clean" {
+			return R1Report{}, fmt.Errorf("report %d tree state %q, want %q: instrument broken, not a pass", i+1, report.Tree, "clean")
+		}
 		for _, clause := range report.Clauses {
 			if err := clause.validStamp(commit); err != nil {
 				return R1Report{}, fmt.Errorf("report %d clause %d: %w", i+1, clause.Number, err)
@@ -114,7 +122,7 @@ func ComposeR1(reports ...R1Report) (R1Report, error) {
 			}
 		}
 	}
-	return R1Report{Commit: commit, Clauses: clauses}, nil
+	return R1Report{Commit: commit, Tree: "clean", Clauses: clauses}, nil
 }
 
 func (c R1Clause) validStamp(commit string) error {
@@ -123,6 +131,9 @@ func (c R1Clause) validStamp(commit string) error {
 	}
 	if c.Commit != commit {
 		return fmt.Errorf("commit %q, want %q", c.Commit, commit)
+	}
+	if c.Tree != "clean" {
+		return fmt.Errorf("tree state %q, want %q: instrument broken, not a pass", c.Tree, "clean")
 	}
 	if c.Host == "" || c.Go == "" || c.SDK == "" || c.SDK == "unavailable" {
 		return fmt.Errorf("missing host/Go/SDK stamp: instrument broken, not a pass")
@@ -179,7 +190,7 @@ type GeneratedCitationAccounting struct {
 }
 
 // DeriveR1 derives all six clauses from observations made in one run.
-func DeriveR1(commit, host, goVersion, sdk string, p R1Probe) R1Report {
+func DeriveR1(commit, tree, host, goVersion, sdk string, p R1Probe) R1Report {
 	valid := true
 	for _, record := range p.RuntimeRecords {
 		if err := record.Validate(); err != nil {
@@ -219,11 +230,28 @@ func DeriveR1(commit, host, goVersion, sdk string, p R1Probe) R1Report {
 	}
 	for i := range clauses {
 		clauses[i].Commit = commit
+		clauses[i].Tree = tree
 		clauses[i].Host = host
 		clauses[i].Go = goVersion
 		clauses[i].SDK = sdk
 	}
-	return R1Report{Commit: commit, Host: host, Go: goVersion, SDK: sdk, Clauses: clauses}
+	return R1Report{Commit: commit, Tree: tree, Host: host, Go: goVersion, SDK: sdk, Clauses: clauses}
+}
+
+// TreeState reports whether root's tracked index and working tree are clean.
+// Untracked files cannot change a tracked byte described by HEAD and are not
+// part of this stamp. A composed report is portable evidence, so a staged or
+// modified tracked path must never inherit HEAD's commit identity.
+func TreeState(root string) (string, error) {
+	cmd := exec.Command("git", "-C", root, "status", "--porcelain=v1", "--untracked-files=no")
+	out, err := cmd.Output()
+	if err != nil {
+		return "", fmt.Errorf("read tree state: %w", err)
+	}
+	if dirty := strings.TrimSpace(string(out)); dirty != "" {
+		return "dirty: " + strings.ReplaceAll(dirty, "\n", "; "), nil
+	}
+	return "clean", nil
 }
 
 var generatedAccountingRE = regexp.MustCompile(`(?m)^# ([0-9]+) citations assert a generated artifact's contents: ([0-9]+) carry a recipe, ([0-9]+) are frozen bare \(clause 6 residue; see clause6-disposition-2026-08-26\.md amendments 10 and 11\)$`)
