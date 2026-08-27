@@ -8,7 +8,9 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"runtime"
+	"sort"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -104,12 +106,17 @@ func oracleBridge(t testT) string {
 	t.Helper()
 	swift := requireOracleSource(t)
 	oracleBuildOnce.Do(func() {
+		identity, err := oracleSiblingIdentity(swift)
+		if err != nil {
+			oracleBuildErr = err
+			return
+		}
 		home, err := os.UserHomeDir()
 		if err != nil {
 			oracleBuildErr = err
 			return
 		}
-		scratch := filepath.Join(home, "tmp", "claude-tmp", "swiftui-oracle-bridge")
+		scratch := oracleScratchPath(home, identity)
 		cmd := exec.Command("swift", "build", "-c", "release", "--quiet", "--product", "SwiftUIBridge", "--scratch-path", scratch, "-Xswiftc", "-D", "-Xswiftc", "SWIFTUI_ORACLE")
 		cmd.Dir = swift
 		if out, err := cmd.CombinedOutput(); err != nil {
@@ -124,6 +131,10 @@ func oracleBridge(t testT) string {
 			return
 		}
 		oracleBuildDylib, oracleBuildErr = oracleDylibPath(out, os.Stat)
+		if oracleBuildErr != nil {
+			return
+		}
+		oracleBuildErr = verifyOracleExports(oracleBuildDylib)
 	})
 	// A checkout that is present but does not build is a failure. Only its
 	// absence, decided above, is a skip.
@@ -131,6 +142,71 @@ func oracleBridge(t testT) string {
 		t.Fatal(oracleBuildErr)
 	}
 	return oracleBuildDylib
+}
+
+func oracleSiblingIdentity(dir string) (string, error) {
+	cmd := exec.Command("git", "-C", dir, "rev-parse", "HEAD")
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		return "", fmt.Errorf("identify swiftui oracle checkout: %w: %s", err, out)
+	}
+	commit := strings.TrimSpace(string(out))
+	if commit == "" {
+		return "", fmt.Errorf("identify swiftui oracle checkout: git returned an empty commit")
+	}
+	cmd = exec.Command("git", "-C", dir, "status", "--porcelain=v1", "--untracked-files=no")
+	out, err = cmd.CombinedOutput()
+	if err != nil {
+		return "", fmt.Errorf("inspect swiftui oracle tracked tree at %s: %w: %s", commit, err, out)
+	}
+	if dirty := strings.TrimSpace(string(out)); dirty != "" {
+		return "", fmt.Errorf("swiftui oracle tracked tree at %s is dirty and cannot be attributed to that commit:\n%s", commit, dirty)
+	}
+	return commit, nil
+}
+
+func oracleScratchPath(home, identity string) string {
+	return filepath.Join(home, "tmp", "claude-tmp", "swiftui-oracle-bridge", identity)
+}
+
+var oracleRequiredSymbols = []string{
+	"SUIBoxAnyView", "SUIText", "SUIImage", "SUICircle", "SUIDivider",
+	"SUIEmptyView", "SUIRectangle", "SUIVStack", "SUIVStackAligned",
+	"SUIVStackAlignedSpaced", "SUIHStack", "SUIHStackAligned",
+	"SUIHStackAlignedSpaced", "SUIOracleHostingView", "SUIRelease",
+	"SUIRenderPNG", "SUIViewOpacity", "SUIViewOffset", "SUIViewBold",
+	"SUIViewItalic", "SUIViewScaleEffect", "SUIViewRotationEffect",
+	"SUIViewFrame", "SUIViewPaddingEdge", "SUIViewShadow",
+	"SUIViewForegroundStyle", "SUIViewUnderline", "SUIZStack",
+	"SUIViewBorder", "SUIGroup",
+}
+
+func verifyOracleExports(path string) error {
+	cmd := exec.Command("nm", "-gU", path)
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		return fmt.Errorf("list SwiftUI oracle exports in %s: %w: %s", path, err, out)
+	}
+	return checkOracleExports(out)
+}
+
+func checkOracleExports(out []byte) error {
+	present := make(map[string]bool)
+	for _, field := range strings.Fields(string(out)) {
+		if strings.HasPrefix(field, "_SUI") {
+			present[strings.TrimPrefix(field, "_")] = true
+		}
+	}
+	var missing []string
+	for _, symbol := range oracleRequiredSymbols {
+		if !present[symbol] {
+			missing = append(missing, symbol)
+		}
+	}
+	if len(missing) != 0 {
+		return fmt.Errorf("SwiftUI oracle is missing required test exports before child launch: %s", strings.Join(missing, ", "))
+	}
+	return nil
 }
 
 func oracleDylibPath(binPath []byte, stat func(string) (os.FileInfo, error)) (string, error) {
@@ -207,6 +283,94 @@ func TestOracleDylibPathUsesSwiftPMBinPath(t *testing.T) {
 		t.Fatalf("oracleDylibPath = %q, want %q", got, want)
 	}
 	t.Logf("SwiftPM bin-path product GREEN: %s", got)
+}
+
+func TestOracleSiblingIdentityThreeArms(t *testing.T) {
+	dir := t.TempDir()
+	runGit := func(args ...string) string {
+		t.Helper()
+		cmd := exec.Command("git", append([]string{"-C", dir}, args...)...)
+		cmd.Env = append(os.Environ(), "GIT_CONFIG_NOSYSTEM=1")
+		out, err := cmd.CombinedOutput()
+		if err != nil {
+			t.Fatalf("git %s: %v: %s", strings.Join(args, " "), err, out)
+		}
+		return strings.TrimSpace(string(out))
+	}
+	runGit("init", "-q")
+	path := filepath.Join(dir, "Package.swift")
+	if err := os.WriteFile(path, []byte("// clean\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	runGit("add", "Package.swift")
+	runGit("-c", "user.name=swiftgo test", "-c", "user.email=swiftgo@example.invalid", "commit", "-qm", "first")
+	first, err := oracleSiblingIdentity(dir)
+	if err != nil {
+		t.Fatalf("clean tree refused: %v", err)
+	}
+	firstScratch := oracleScratchPath("/home", first)
+
+	if err := os.WriteFile(path, []byte("// dirty\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := oracleSiblingIdentity(dir); err == nil || !strings.Contains(err.Error(), "Package.swift") {
+		t.Fatalf("tracked modification was not refused with its path: %v", err)
+	} else {
+		t.Logf("dirty sibling attribution RED: %v", err)
+	}
+
+	runGit("add", "Package.swift")
+	runGit("-c", "user.name=swiftgo test", "-c", "user.email=swiftgo@example.invalid", "commit", "-qm", "second")
+	second, err := oracleSiblingIdentity(dir)
+	if err != nil {
+		t.Fatalf("second clean tree refused: %v", err)
+	}
+	secondScratch := oracleScratchPath("/home", second)
+	if first == second || firstScratch == secondScratch {
+		t.Fatalf("distinct clean commits share oracle scratch identity: %s and %s", firstScratch, secondScratch)
+	}
+	if !strings.HasSuffix(secondScratch, second) {
+		t.Fatalf("scratch path %q does not carry tracked-tree identity %s", secondScratch, second)
+	}
+	t.Logf("clean commit namespaces GREEN: %s != %s", first, second)
+}
+
+func TestOracleRequiredExportsThreeArms(t *testing.T) {
+	var full strings.Builder
+	for _, symbol := range oracleRequiredSymbols {
+		fmt.Fprintf(&full, "0000000000000000 T _%s\n", symbol)
+	}
+	missing := strings.Replace(full.String(), "0000000000000000 T _SUIGroup\n", "", 1)
+	if err := checkOracleExports([]byte(missing)); err == nil || !strings.Contains(err.Error(), "SUIGroup") {
+		t.Fatalf("missing SUIGroup export was not refused by name: %v", err)
+	} else {
+		t.Logf("missing pre-child export RED: %v", err)
+	}
+	if err := checkOracleExports([]byte(full.String())); err != nil {
+		t.Fatalf("complete export set refused: %v", err)
+	}
+	t.Logf("complete pre-child export set GREEN: %d symbols", len(oracleRequiredSymbols))
+
+	_, file, _, ok := runtime.Caller(0)
+	if !ok {
+		t.Fatal("runtime.Caller failed")
+	}
+	source, err := os.ReadFile(filepath.Join(filepath.Dir(file), "swiftui_darwin_arm64_test.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	re := regexp.MustCompile(`lookup\("([^"]+)"\)`)
+	var lookups []string
+	for _, match := range re.FindAllSubmatch(source, -1) {
+		lookups = append(lookups, string(match[1]))
+	}
+	want := append([]string(nil), oracleRequiredSymbols...)
+	sort.Strings(lookups)
+	sort.Strings(want)
+	if strings.Join(lookups, "\x00") != strings.Join(want, "\x00") {
+		t.Fatalf("pre-child export inventory does not match test-side lookup table:\nlookup=%v\nrequired=%v", lookups, want)
+	}
+	t.Logf("lookup-table inventory GREEN: all %d test-side symbols covered", len(want))
 }
 
 func TestOracleChildTimeout(t *testing.T) {
