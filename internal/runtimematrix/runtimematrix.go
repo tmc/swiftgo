@@ -5,14 +5,22 @@
 // product version, build, hardware, SDK, Swift runtime, and Go version. A row
 // is a [Record]: one runner's execution of the exact command set in
 // docs/specs/s5-compatibility-handoff-2026-08-13.md, with its host identity,
-// per-command status, the S3 23-operation artifact, and the physical counter
-// observations as separately named fields.
+// per-command status, the S3 execution artifact, and the physical counter
+// observations as separately named fields. The artifact's size is
+// len([swiftui.Supported]) and is derived, not pinned: it was written as a
+// constant 23 while the inventory already held 48, which made every honest
+// record unacceptable and the matrix unfinishable by anyone. See
+// [expectedOperations].
 //
-// Only one such host exists today, so the matrix is BLOCKED on an external
-// dependency no code here can manufacture. [Validate] makes that state loud
-// in both directions: a record that fails its schema names what is missing,
-// and a second distinct row that arrives turns the count honest immediately —
-// neither requires anyone to remember to re-check.
+// Two hosts are recorded, both as skeletons. [Validate] makes the remaining
+// state loud in both directions: a record that fails its schema names what is
+// missing, and a second distinct complete row turns the count honest
+// immediately — neither requires anyone to remember to re-check.
+//
+// Of the four things a row needs, three are mechanizable and
+// cmd/runtimematrixrun produces them. The physical observations are not: they
+// are a person's attestation, and Validate says so rather than accepting a
+// stand-in.
 package runtimematrix
 
 import (
@@ -96,6 +104,16 @@ var requiredCommands = []string{
 	"go test -count=1 -tags swiftuioracle ./swiftui/",
 	"go test -count=1 -tags swiftuioracle ./example/swiftuicounter",
 	"go vet ./swiftui/",
+}
+
+// RequiredCommands returns the handoff's runner gate, in order.
+//
+// Validate compares a recorded command against these strings exactly, so a
+// runner must execute them verbatim. A runner that needs a longer test budget
+// than the 10-minute default passes it in GOFLAGS rather than appending
+// -timeout, which would make its own result unrecordable.
+func RequiredCommands() []string {
+	return append([]string(nil), requiredCommands...)
 }
 
 // expectedOperations is the S3 execution artifact's size, derived from the
