@@ -3,6 +3,7 @@
 package swiftgen
 
 import (
+	"os"
 	"path/filepath"
 	"testing"
 )
@@ -12,7 +13,16 @@ func TestS1GeneratedCallPlanTeeth(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("SWIFTUI_SIBLING_REPO", filepath.Join(filepath.Dir(root), "swiftui"))
+	// Default the sibling to the checkout beside this one, but never override an
+	// operator who named a different one. This test spawns go test ./swiftui/ in
+	// a mutated copy, and the child resolves the oracle from this variable, so
+	// hardcoding it here silently discarded a -SWIFTUI_SIBLING_REPO pointed at a
+	// clean clone and sent the run at the default checkout instead. That is
+	// invisible while the default happens to be clean: the run passes, for the
+	// wrong tree.
+	if os.Getenv("SWIFTUI_SIBLING_REPO") == "" {
+		t.Setenv("SWIFTUI_SIBLING_REPO", filepath.Join(filepath.Dir(root), "swiftui"))
+	}
 	runTreeMutationTeeth(t, "./swiftui/", []treeMutation{
 		{
 			name: "the bold and italic modifier symbols are swapped",
