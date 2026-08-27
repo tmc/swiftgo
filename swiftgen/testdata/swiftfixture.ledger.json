@@ -1,4 +1,20 @@
 {
+  "schema_version": 2,
+  "provenance": {
+    "kind": "verified reproduction",
+    "verified_at_commit": "5df245bc57160d02592f3c1d5b31e8fd688ced44",
+    "host": "m4max.local",
+    "swift_compiler": "swift-driver version: 1.148.6 Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)\nTarget: arm64-apple-macosx26.0",
+    "target": "arm64-apple-macosx26.0",
+    "sdk_root": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "sdk_version": "26.5",
+    "sdk_build": "25F70",
+    "source_path": "internal/fixture/fixture.swift",
+    "source_sha256": "65bb4fae2370d760942cccec8d6b5cf6bca975932bf1ba99bdf2674273867d0f",
+    "interface_sha256": "a1db48c97ebb7c6262f3a8504762df42e6080c3265348fe1a0f2ad52da857fea",
+    "hash_recipe": "sha256(source bytes); sha256(compiler-emitted .swiftinterface bytes)",
+    "recipe": "SWIFTGO_CONFORMANCE_OUT=$HOME/tmp/swiftfixture-conformance.json go test ./swiftgen -run '^TestB0LedgerGate$' -count=1 -timeout=90m"
+  },
   "module": "swiftfixture",
   "total": 729,
   "declarations": [

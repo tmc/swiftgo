@@ -42,13 +42,85 @@ type LedgerEntry struct {
 
 // Ledger is the frozen expectation of a [Conformance].
 type Ledger struct {
-	Module string `json:"module"`
-	Total  int    `json:"total"`
+	SchemaVersion int              `json:"schema_version"`
+	Provenance    LedgerProvenance `json:"provenance"`
+	Module        string           `json:"module"`
+	Total         int              `json:"total"`
 	// Declarations holds one entry per declaration, in index order, with
 	// every index in [0, Total) appearing exactly once.
 	Declarations []LedgerEntry `json:"declarations"`
 	// ReasonHistogram maps each refusal reason to its expected count.
 	ReasonHistogram map[string]int `json:"reason_histogram"`
+}
+
+// LedgerProvenance identifies the inputs and toolchain that reproduced a
+// frozen ledger. A ledger mismatch without these fields cannot distinguish
+// compiler-output drift from parser or generator drift.
+type LedgerProvenance struct {
+	Kind             string `json:"kind"`
+	VerifiedAtCommit string `json:"verified_at_commit"`
+	Host             string `json:"host"`
+	SwiftCompiler    string `json:"swift_compiler"`
+	Target           string `json:"target"`
+	SDKRoot          string `json:"sdk_root"`
+	SDKVersion       string `json:"sdk_version"`
+	SDKBuild         string `json:"sdk_build"`
+	SourcePath       string `json:"source_path"`
+	SourceSHA256     string `json:"source_sha256"`
+	InterfaceSHA256  string `json:"interface_sha256"`
+	HashRecipe       string `json:"hash_recipe"`
+	Recipe           string `json:"recipe"`
+}
+
+// CheckProvenance verifies that the ledger names a complete reproduction and
+// that its content-bearing inputs match the current run.
+func (l *Ledger) CheckProvenance(got LedgerProvenance) error {
+	if l.SchemaVersion != 2 {
+		return fmt.Errorf("ledger schema version %d, want 2: provenance missing, not a pass", l.SchemaVersion)
+	}
+	want := l.Provenance
+	required := []struct {
+		name  string
+		value string
+	}{
+		{"kind", want.Kind},
+		{"verified_at_commit", want.VerifiedAtCommit},
+		{"host", want.Host},
+		{"swift_compiler", want.SwiftCompiler},
+		{"target", want.Target},
+		{"sdk_root", want.SDKRoot},
+		{"sdk_version", want.SDKVersion},
+		{"sdk_build", want.SDKBuild},
+		{"source_path", want.SourcePath},
+		{"source_sha256", want.SourceSHA256},
+		{"interface_sha256", want.InterfaceSHA256},
+		{"hash_recipe", want.HashRecipe},
+		{"recipe", want.Recipe},
+	}
+	for _, field := range required {
+		if field.value == "" {
+			return fmt.Errorf("ledger provenance %s is empty: provenance missing, not a pass", field.name)
+		}
+	}
+	compared := []struct {
+		name string
+		want string
+		got  string
+	}{
+		{"swift_compiler", want.SwiftCompiler, got.SwiftCompiler},
+		{"target", want.Target, got.Target},
+		{"sdk_version", want.SDKVersion, got.SDKVersion},
+		{"sdk_build", want.SDKBuild, got.SDKBuild},
+		{"source_path", want.SourcePath, got.SourcePath},
+		{"source_sha256", want.SourceSHA256, got.SourceSHA256},
+		{"interface_sha256", want.InterfaceSHA256, got.InterfaceSHA256},
+	}
+	for _, field := range compared {
+		if field.want != field.got {
+			return fmt.Errorf("ledger provenance %s: current %q, recorded %q", field.name, field.got, field.want)
+		}
+	}
+	return nil
 }
 
 // Check verifies a conformance against the ledger and reports the first
@@ -185,6 +257,7 @@ func LedgerFromConformance(c Conformance) (*Ledger, error) {
 		return nil, err
 	}
 	l := &Ledger{
+		SchemaVersion:   2,
 		Module:          c.Module,
 		Total:           c.Total,
 		Declarations:    make([]LedgerEntry, 0, c.Total),
