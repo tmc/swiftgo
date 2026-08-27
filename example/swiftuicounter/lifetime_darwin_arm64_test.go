@@ -233,6 +233,15 @@ func newLifetimePump(first, second func()) (uintptr, uintptr) {
 	purego.RegisterLibFunc(&allocateClassPair, lib, "objc_allocateClassPair")
 	purego.RegisterLibFunc(&addMethod, lib, "class_addMethod")
 	purego.RegisterLibFunc(&registerClassPair, lib, "objc_registerClassPair")
+	// Passing a Go []byte as the class name is safe: objc_allocateClassPair
+	// copies it. That was measured, not assumed -- it was a candidate mechanism
+	// for the SIGSEGV this file's outer-pump mutation hits on macOS 27, on the
+	// theory that the name dangled once the slice went unreachable and faulted
+	// on a later read. A probe that allocates a class, overwrites the caller's
+	// buffer in place and reads class_getName back returns the original name on
+	// macOS 26.6, so the theory is refuted and the crash remains unexplained.
+	// Recorded here rather than in a scratch file so the next reader of this
+	// line does not re-derive it.
 	name := []byte(fmt.Sprintf("SwiftgoLifetimeProbe%d\x00", time.Now().UnixNano()))
 	cls := allocateClassPair(getClass("NSObject"), uintptr(unsafe.Pointer(&name[0])), 0)
 	selector := sel("swiftgoLifetimeProbe:")
