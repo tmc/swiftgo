@@ -10,7 +10,7 @@ import (
 	"github.com/tmc/swiftgo/internal/runtimematrix"
 )
 
-func r1Run() error {
+func r1Run(out string) error {
 	root := gateledger.ModuleRoot()
 	commit, err := gateledger.HeadCommit()
 	if err != nil {
@@ -44,7 +44,7 @@ func r1Run() error {
 	speclint := exec.Command("go", "run", "./cmd/speclint")
 	speclint.Dir = root
 	speclintOut, _ := speclint.CombinedOutput()
-	bare, err := gateledger.ParseBareGenerated(speclintOut)
+	generated, err := gateledger.ParseGeneratedCitationAccounting(speclintOut)
 	if err != nil {
 		return err
 	}
@@ -57,17 +57,14 @@ func r1Run() error {
 		F1Detail:       stateDetail(f1, f1Err),
 		F2:             f2,
 		StagedBinary:   staged,
-		BareGenerated:  bare,
+		Generated:      generated,
 	})
-	fmt.Printf("R1 AUDIT\t%s\t%s\t%s\t%s\n", report.Commit, report.Host, report.Go, report.SDK)
-	for _, clause := range report.Clauses {
-		status := "RED"
-		if clause.Pass {
-			status = "HOLDS"
+	if out != "" {
+		if err := gateledger.WriteR1Report(out, report); err != nil {
+			return err
 		}
-		fmt.Printf("%s\t%d/6\t%s\t%s\n", status, clause.Number, clause.Name, clause.Detail)
 	}
-	fmt.Printf("R1\t%d of %d clauses hold\n", report.Passed(), len(report.Clauses))
+	printR1("R1 AUDIT", report)
 	for _, item := range []struct {
 		name string
 		err  error
@@ -80,10 +77,42 @@ func r1Run() error {
 			return fmt.Errorf("%s: %w", item.name, item.err)
 		}
 	}
-	if err := report.Complete(); err != nil {
-		return err
+	return report.Complete()
+}
+
+func r1ComposeRun(paths []string) error {
+	if len(paths) == 0 {
+		return fmt.Errorf("compose R1: derived 0 reports: instrument broken, not a pass")
 	}
-	return nil
+	reports := make([]gateledger.R1Report, 0, len(paths))
+	for _, path := range paths {
+		if path = strings.TrimSpace(path); path == "" {
+			return fmt.Errorf("compose R1: empty report path")
+		}
+		report, err := gateledger.ReadR1Report(path)
+		if err != nil {
+			return fmt.Errorf("compose R1 from %s: %w", path, err)
+		}
+		reports = append(reports, report)
+	}
+	report, err := gateledger.ComposeR1(reports...)
+	if err != nil {
+		return fmt.Errorf("compose R1: %w", err)
+	}
+	printR1("R1 COMPOSED AUDIT", report)
+	return report.Complete()
+}
+
+func printR1(label string, report gateledger.R1Report) {
+	fmt.Printf("%s\t%s\n", label, report.Commit)
+	for _, clause := range report.Clauses {
+		status := "RED"
+		if clause.Pass {
+			status = "HOLDS"
+		}
+		fmt.Printf("%s\t%d/6\t%s\t%s\tcommit=%s\thost=%s\tgo=%s\tsdk=%s\n", status, clause.Number, clause.Name, clause.Detail, clause.Commit, clause.Host, clause.Go, clause.SDK)
+	}
+	fmt.Printf("R1\t%d of %d clauses hold\n", report.Passed(), len(report.Clauses))
 }
 
 type testCommand struct {

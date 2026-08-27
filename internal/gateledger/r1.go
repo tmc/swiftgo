@@ -2,6 +2,7 @@ package gateledger
 
 import (
 	"bytes"
+	"encoding/json"
 	"fmt"
 	"os"
 	"os/exec"
@@ -20,9 +21,15 @@ type R1Clause struct {
 	Name   string
 	Pass   bool
 	Detail string
+	Commit string
+	Host   string
+	Go     string
+	SDK    string
 }
 
-// R1Report is a current-tree, current-host measurement of the six R1 clauses.
+// R1Report is a current-tree measurement of the six R1 clauses. A locally
+// derived report has one report-level host stamp; a composed report retains
+// the distinct deriving stamp on each clause.
 type R1Report struct {
 	Commit  string
 	Host    string
@@ -52,10 +59,101 @@ func (r R1Report) Complete() error {
 	if len(r.Clauses) != R1ClauseCount {
 		return fmt.Errorf("derived %d clauses, want %d: instrument broken, not a pass", len(r.Clauses), R1ClauseCount)
 	}
+	for _, clause := range r.Clauses {
+		if err := clause.validStamp(r.Commit); err != nil {
+			return fmt.Errorf("clause %d: %w", clause.Number, err)
+		}
+	}
 	if n := r.Passed(); n != len(r.Clauses) {
 		return fmt.Errorf("R1 is not complete: %d of %d clauses hold", n, len(r.Clauses))
 	}
 	return nil
+}
+
+// ComposeR1 combines clauses derived for one commit on different hosts. A
+// clause holds only when at least one input derived it as holding; skips and
+// failures are never converted into passes. Every selected clause retains the
+// host and toolchain that derived it.
+func ComposeR1(reports ...R1Report) (R1Report, error) {
+	if len(reports) == 0 {
+		return R1Report{}, fmt.Errorf("derived 0 reports: instrument broken, not a pass")
+	}
+	commit := reports[0].Commit
+	if commit == "" {
+		return R1Report{}, fmt.Errorf("report 1 has no commit: instrument broken, not a pass")
+	}
+	for i, report := range reports {
+		if report.Commit != commit {
+			return R1Report{}, fmt.Errorf("report %d commit %q, want %q", i+1, report.Commit, commit)
+		}
+		if len(report.Clauses) != R1ClauseCount {
+			return R1Report{}, fmt.Errorf("report %d derived %d clauses, want %d: instrument broken, not a pass", i+1, len(report.Clauses), R1ClauseCount)
+		}
+		for _, clause := range report.Clauses {
+			if err := clause.validStamp(commit); err != nil {
+				return R1Report{}, fmt.Errorf("report %d clause %d: %w", i+1, clause.Number, err)
+			}
+		}
+	}
+
+	clauses := make([]R1Clause, R1ClauseCount)
+	for number := 1; number <= R1ClauseCount; number++ {
+		for i, report := range reports {
+			clause := report.Clauses[number-1]
+			if clause.Number != number {
+				return R1Report{}, fmt.Errorf("report %d clause index %d has number %d: instrument broken, not a pass", i+1, number, clause.Number)
+			}
+			if want := reports[0].Clauses[number-1].Name; clause.Name != want {
+				return R1Report{}, fmt.Errorf("report %d clause %d name %q, want %q", i+1, number, clause.Name, want)
+			}
+			if clauses[number-1].Number == 0 || clause.Pass {
+				clauses[number-1] = clause
+			}
+			if clause.Pass {
+				break
+			}
+		}
+	}
+	return R1Report{Commit: commit, Clauses: clauses}, nil
+}
+
+func (c R1Clause) validStamp(commit string) error {
+	if commit == "" {
+		return fmt.Errorf("report has no commit: instrument broken, not a pass")
+	}
+	if c.Commit != commit {
+		return fmt.Errorf("commit %q, want %q", c.Commit, commit)
+	}
+	if c.Host == "" || c.Go == "" || c.SDK == "" || c.SDK == "unavailable" {
+		return fmt.Errorf("missing host/Go/SDK stamp: instrument broken, not a pass")
+	}
+	return nil
+}
+
+// WriteR1Report writes a report for later composition.
+func WriteR1Report(path string, report R1Report) error {
+	data, err := json.MarshalIndent(report, "", "  ")
+	if err != nil {
+		return fmt.Errorf("encode R1 report: %w", err)
+	}
+	data = append(data, '\n')
+	if err := os.WriteFile(path, data, 0o644); err != nil {
+		return fmt.Errorf("write R1 report: %w", err)
+	}
+	return nil
+}
+
+// ReadR1Report reads a report written by WriteR1Report.
+func ReadR1Report(path string) (R1Report, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return R1Report{}, fmt.Errorf("read R1 report: %w", err)
+	}
+	var report R1Report
+	if err := json.Unmarshal(data, &report); err != nil {
+		return R1Report{}, fmt.Errorf("decode R1 report: %w", err)
+	}
+	return report, nil
 }
 
 // R1Probe supplies the observations used to derive an R1 report. Tests use a
@@ -68,7 +166,16 @@ type R1Probe struct {
 	F1Detail       string
 	F2             State
 	StagedBinary   string
-	BareGenerated  int
+	Generated      GeneratedCitationAccounting
+}
+
+// GeneratedCitationAccounting is the two-population summary emitted by
+// speclint for R1 clause 6.
+type GeneratedCitationAccounting struct {
+	Asserted int
+	Recipes  int
+	Bare     int
+	Mentions int
 }
 
 // DeriveR1 derives all six clauses from observations made in one run.
@@ -93,35 +200,60 @@ func DeriveR1(commit, host, goVersion, sdk string, p R1Probe) R1Report {
 		{Number: 1, Name: "Section 5 is green", Pass: section5, Detail: section5Detail},
 		{Number: 2, Name: "M0 root parity is 100%", Pass: p.RootParity == Pass, Detail: string(p.RootParity)},
 		{Number: 3, Name: "F1 is green", Pass: p.F1 == Pass, Detail: p.F1Detail},
-		{Number: 4, Name: "F2 accounting is complete", Pass: p.F2 == Pass, Detail: string(p.F2)},
+		{
+			Number: 4,
+			Name:   "F2 accounting is complete",
+			Pass:   p.F2 == Pass,
+			Detail: string(p.F2) + `; open provenance defect: f2-discovery-baseline.json records sdk_root "$SDK", not the measured SDK 26.5 identity`,
+		},
 		{Number: 5, Name: "no binary is staged", Pass: p.StagedBinary == "", Detail: "no staged change introduces a binary"},
 		{
 			Number: 6,
 			Name:   "all evidence paths and inputs are reproducible",
-			Pass:   p.BareGenerated == 0,
-			Detail: fmt.Sprintf("%d generated-artifact citations lack their author's recipe", p.BareGenerated),
+			Pass:   p.Generated.Asserted > 0 && p.Generated.Asserted == p.Generated.Recipes+p.Generated.Bare && p.Generated.Bare == 0,
+			Detail: fmt.Sprintf("%d of %d generated-content assertions lack their author's recipe; %d artifact path mentions do not assert generated contents and are not owed a recipe", p.Generated.Bare, p.Generated.Asserted, p.Generated.Mentions),
 		},
 	}
 	if p.StagedBinary != "" {
 		clauses[4].Detail = "staged binary: " + p.StagedBinary
 	}
+	for i := range clauses {
+		clauses[i].Commit = commit
+		clauses[i].Host = host
+		clauses[i].Go = goVersion
+		clauses[i].SDK = sdk
+	}
 	return R1Report{Commit: commit, Host: host, Go: goVersion, SDK: sdk, Clauses: clauses}
 }
 
-var frozenGeneratedRE = regexp.MustCompile(`(?m)^# [0-9]+ citations name a generated artifact: [0-9]+ carry a recipe, ([0-9]+) are frozen bare`)
+var generatedAccountingRE = regexp.MustCompile(`(?m)^# ([0-9]+) citations assert a generated artifact's contents: ([0-9]+) carry a recipe, ([0-9]+) are frozen bare \(clause 6 residue; see clause6-disposition-2026-08-26\.md amendments 10 and 11\)$`)
+var generatedMentionsRE = regexp.MustCompile(`(?m)^# ([0-9]+) citations name a generated artifact without asserting its contents \(not owed a recipe; amendment 14\)$`)
 
-// ParseBareGenerated returns the number measured by speclint. The count is
-// parsed from the current run instead of being copied into this package.
-func ParseBareGenerated(out []byte) (int, error) {
-	m := frozenGeneratedRE.FindSubmatch(out)
-	if m == nil {
-		return 0, fmt.Errorf("speclint did not report generated-artifact recipe accounting")
+// ParseGeneratedCitationAccounting returns both populations measured by
+// speclint. Both exact summary lines are required so a narrowed criterion
+// cannot look like progress merely by making citations disappear.
+func ParseGeneratedCitationAccounting(out []byte) (GeneratedCitationAccounting, error) {
+	asserted := generatedAccountingRE.FindSubmatch(out)
+	mentions := generatedMentionsRE.FindSubmatch(out)
+	if asserted == nil || mentions == nil {
+		return GeneratedCitationAccounting{}, fmt.Errorf("speclint did not report both generated-artifact citation populations")
 	}
-	n, err := strconv.Atoi(string(m[1]))
-	if err != nil {
-		return 0, fmt.Errorf("parse speclint frozen-bare count: %w", err)
+	values := make([]int, 0, 4)
+	for _, raw := range [][]byte{asserted[1], asserted[2], asserted[3], mentions[1]} {
+		n, err := strconv.Atoi(string(raw))
+		if err != nil {
+			return GeneratedCitationAccounting{}, fmt.Errorf("parse speclint generated-artifact accounting: %w", err)
+		}
+		values = append(values, n)
 	}
-	return n, nil
+	a := GeneratedCitationAccounting{Asserted: values[0], Recipes: values[1], Bare: values[2], Mentions: values[3]}
+	if a.Asserted == 0 && a.Mentions == 0 {
+		return GeneratedCitationAccounting{}, fmt.Errorf("speclint enumerated zero generated-artifact citations: instrument broken, not a pass")
+	}
+	if a.Asserted != a.Recipes+a.Bare {
+		return GeneratedCitationAccounting{}, fmt.Errorf("speclint generated-content accounting does not balance: %d asserted, %d recipes, %d bare", a.Asserted, a.Recipes, a.Bare)
+	}
+	return a, nil
 }
 
 // StagedBinary returns the first binary path introduced by a staged change, or
@@ -155,11 +287,19 @@ func HostIdentity() string {
 	return host + "/" + runtime.GOOS + "/" + runtime.GOARCH
 }
 
-// SDKIdentity returns the SDK path reported by the active developer tools.
+// SDKIdentity returns the version, build, and path reported by the active
+// developer tools. The path alone does not distinguish two hosts whose
+// MacOSX.sdk symlinks select different SDK releases.
 func SDKIdentity() string {
-	out, err := exec.Command("xcrun", "--show-sdk-path").Output()
-	if err != nil {
+	path, pathErr := exec.Command("xcrun", "--show-sdk-path").Output()
+	version, versionErr := exec.Command("xcrun", "--show-sdk-version").Output()
+	build, buildErr := exec.Command("xcrun", "--show-sdk-build-version").Output()
+	if pathErr != nil || versionErr != nil || buildErr != nil {
 		return "unavailable"
 	}
-	return filepath.Clean(strings.TrimSpace(string(out)))
+	return fmt.Sprintf("version=%s build=%s path=%s",
+		strings.TrimSpace(string(version)),
+		strings.TrimSpace(string(build)),
+		filepath.Clean(strings.TrimSpace(string(path))),
+	)
 }

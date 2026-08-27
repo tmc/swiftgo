@@ -20,6 +20,7 @@ func TestDeriveR1PlantedControls(t *testing.T) {
 		F1:             Pass,
 		F1Detail:       "all selected consumers passed",
 		F2:             Pass,
+		Generated:      GeneratedCitationAccounting{Asserted: 1, Recipes: 1, Mentions: 1},
 	}
 	report := DeriveR1("deadbeef", "decoy/darwin/arm64", "go1.test", "SDK.test", null)
 	if got, err := report.Passed(), report.Complete(); got != 6 || err != nil {
@@ -27,6 +28,9 @@ func TestDeriveR1PlantedControls(t *testing.T) {
 	}
 	if got := report.Clauses[4].Detail; got != "no staged change introduces a binary" {
 		t.Fatalf("clause 5 detail = %q; want the staged-change claim", got)
+	}
+	if got := report.Clauses[3].Detail; !strings.Contains(got, `sdk_root "$SDK"`) || !strings.Contains(got, "SDK 26.5") {
+		t.Fatalf("clause 4 did not retain the open baseline-provenance defect: %q", got)
 	}
 
 	// Enumeration control: the planted second row must be found and counted.
@@ -44,7 +48,7 @@ func TestDeriveR1PlantedControls(t *testing.T) {
 	}
 
 	violation = null
-	violation.BareGenerated = 1
+	violation.Generated = GeneratedCitationAccounting{Asserted: 1, Bare: 1, Mentions: 1}
 	report = DeriveR1("deadbeef", "decoy/darwin/arm64", "go1.test", "SDK.test", violation)
 	if report.Clauses[5].Pass {
 		t.Fatal("clause 6 stayed green after a planted citation omitted its recipe")
@@ -68,36 +72,124 @@ func TestR1CompleteThreeArms(t *testing.T) {
 
 	clauses := make([]R1Clause, R1ClauseCount)
 	for i := range clauses {
-		clauses[i] = R1Clause{Number: i + 1, Pass: true}
+		clauses[i] = R1Clause{Number: i + 1, Pass: true, Commit: "deadbeef", Host: "host", Go: "go1.test", SDK: "SDK.test"}
 	}
-	if err := (R1Report{Clauses: clauses}).Complete(); err != nil {
+	if err := (R1Report{Commit: "deadbeef", Clauses: clauses}).Complete(); err != nil {
 		t.Fatalf("six-clause null control: %v", err)
 	}
 
 	clauses[5].Pass = false
-	if err := (R1Report{Clauses: clauses}).Complete(); err == nil || !strings.Contains(err.Error(), "5 of 6") {
+	if err := (R1Report{Commit: "deadbeef", Clauses: clauses}).Complete(); err == nil || !strings.Contains(err.Error(), "5 of 6") {
 		t.Fatalf("five-of-six audit: %v", err)
 	}
 }
 
-func TestParseBareGeneratedBothPolarities(t *testing.T) {
+func TestComposeR1PlantedControls(t *testing.T) {
+	a := plantedR1Report("host-a", "SDK27")
+	b := plantedR1Report("host-b", "SDK26.5")
+	a.Clauses[3].Pass = false
+	a.Clauses[3].Detail = "SKIPPED: no SDK 26.5"
+	b.Clauses[2].Pass = false
+	b.Clauses[2].Detail = "SKIPPED: no CoreAI"
+
+	composed, err := ComposeR1(a, b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !composed.Clauses[2].Pass || composed.Clauses[2].Host != "host-a" || composed.Clauses[2].SDK != "SDK27" {
+		t.Fatalf("clause 3 did not retain its deriving stamp: %+v", composed.Clauses[2])
+	}
+	if !composed.Clauses[3].Pass || composed.Clauses[3].Host != "host-b" || composed.Clauses[3].SDK != "SDK26.5" {
+		t.Fatalf("clause 4 did not retain its deriving stamp: %+v", composed.Clauses[3])
+	}
+	if err := composed.Complete(); err != nil {
+		t.Fatalf("composed null control: %v", err)
+	}
+
+	// Violation control: a clause skipped everywhere stays red. Composition
+	// means derived somewhere, not excused everywhere.
+	a.Clauses[2].Pass = false
+	a.Clauses[2].Detail = "SKIPPED: planted missing input"
+	composed, err = ComposeR1(a, b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if composed.Clauses[2].Pass {
+		t.Fatal("clause skipped on both hosts became a pass")
+	}
+	if got, err := composed.Passed(), composed.Complete(); got != 5 || err == nil {
+		t.Fatalf("five-of-six composition reported completion: passed=%d err=%v", got, err)
+	}
+
+	broken := plantedR1Report("host-c", "SDK.test")
+	broken.Clauses[0].Host = ""
+	if _, err := ComposeR1(broken); err == nil || !strings.Contains(err.Error(), "missing host/Go/SDK stamp") {
+		t.Fatalf("unstamped clause did not fail closed: %v", err)
+	}
+	broken = plantedR1Report("host-c", "unavailable")
+	if _, err := ComposeR1(broken); err == nil || !strings.Contains(err.Error(), "missing host/Go/SDK stamp") {
+		t.Fatalf("unavailable SDK did not fail closed: %v", err)
+	}
+	wrongCommit := plantedR1Report("host-c", "SDK.test")
+	wrongCommit.Commit = "cafebabe"
+	if _, err := ComposeR1(a, wrongCommit); err == nil || !strings.Contains(err.Error(), "report 2 commit") {
+		t.Fatalf("cross-commit composition did not fail closed: %v", err)
+	}
+	if _, err := ComposeR1(); err == nil || !strings.Contains(err.Error(), "instrument broken, not a pass") {
+		t.Fatalf("empty composition did not fail closed: %v", err)
+	}
+}
+
+func plantedR1Report(host, sdk string) R1Report {
+	clauses := make([]R1Clause, R1ClauseCount)
+	for i := range clauses {
+		clauses[i] = R1Clause{
+			Number: i + 1,
+			Name:   "planted",
+			Pass:   true,
+			Detail: "DERIVED-PASS",
+			Commit: "deadbeef",
+			Host:   host,
+			Go:     "go1.test",
+			SDK:    sdk,
+		}
+	}
+	return R1Report{Commit: "deadbeef", Host: host, Go: "go1.test", SDK: sdk, Clauses: clauses}
+}
+
+func TestParseGeneratedCitationAccountingBothPopulations(t *testing.T) {
 	for _, tt := range []struct {
 		name string
 		out  string
-		want int
+		want GeneratedCitationAccounting
 	}{
-		{"null", "# 64 citations name a generated artifact: 64 carry a recipe, 0 are frozen bare\n", 0},
-		{"planted violation", "# 65 citations name a generated artifact: 64 carry a recipe, 1 are frozen bare\n", 1},
+		{
+			"null",
+			"# 24 citations assert a generated artifact's contents: 24 carry a recipe, 0 are frozen bare (clause 6 residue; see clause6-disposition-2026-08-26.md amendments 10 and 11)\n# 40 citations name a generated artifact without asserting its contents (not owed a recipe; amendment 14)\n",
+			GeneratedCitationAccounting{Asserted: 24, Recipes: 24, Mentions: 40},
+		},
+		{
+			"planted violation",
+			"# 24 citations assert a generated artifact's contents: 17 carry a recipe, 7 are frozen bare (clause 6 residue; see clause6-disposition-2026-08-26.md amendments 10 and 11)\n# 40 citations name a generated artifact without asserting its contents (not owed a recipe; amendment 14)\n",
+			GeneratedCitationAccounting{Asserted: 24, Recipes: 17, Bare: 7, Mentions: 40},
+		},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := ParseBareGenerated([]byte(tt.out))
+			got, err := ParseGeneratedCitationAccounting([]byte(tt.out))
 			if err != nil || got != tt.want {
-				t.Fatalf("ParseBareGenerated = %d, %v; want %d, nil", got, err, tt.want)
+				t.Fatalf("ParseGeneratedCitationAccounting = %+v, %v; want %+v, nil", got, err, tt.want)
 			}
 		})
 	}
-	if _, err := ParseBareGenerated([]byte("no accounting\n")); err == nil {
-		t.Fatal("missing enumerator output did not fail closed")
+	for _, out := range []string{
+		"no accounting\n",
+		"# 24 citations assert a generated artifact's contents: 17 carry a recipe, 7 are frozen bare (clause 6 residue; see clause6-disposition-2026-08-26.md amendments 10 and 11)\n",
+		"# 24 citations assert a generated artifact's contents: 17 carry a recipe, 7 are frozen bare (renamed)\n# 40 citations name a generated artifact without asserting its contents (not owed a recipe; amendment 14)\n",
+		"# 24 citations assert a generated artifact's contents: 16 carry a recipe, 7 are frozen bare (clause 6 residue; see clause6-disposition-2026-08-26.md amendments 10 and 11)\n# 40 citations name a generated artifact without asserting its contents (not owed a recipe; amendment 14)\n",
+	} {
+		if _, err := ParseGeneratedCitationAccounting([]byte(out)); err == nil {
+			t.Fatalf("malformed or partial accounting did not fail closed: %q", out)
+		}
 	}
 }
 

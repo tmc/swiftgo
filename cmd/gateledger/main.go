@@ -14,12 +14,17 @@
 //	                        # reconcile records: any row missing, or derived
 //	                        # at a commit that is not an ancestor of HEAD,
 //	                        # is RED — never absent, never stale-warned
+//	gateledger -r1 -r1-out <file>
+//	                        # derive and retain a host-stamped R1 report
+//	gateledger -r1-compose <file1>,<file2>
+//	                        # compose same-commit clauses across hosts
 package main
 
 import (
 	"flag"
 	"fmt"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/tmc/swiftgo/internal/gateledger"
@@ -36,6 +41,8 @@ func run() error {
 	heavy := flag.Bool("heavy", false, "derive only Heavy rows (tagged mutation-teeth suites)")
 	merge := flag.Bool("merge", false, "reconcile derivation records instead of deriving")
 	r1 := flag.Bool("r1", false, "derive the six R1 release-candidate clauses from the current tree and host")
+	r1Out := flag.String("r1-out", "", "write the host-stamped R1 report here")
+	r1Compose := flag.String("r1-compose", "", "compose comma-separated host-stamped R1 reports")
 	records := flag.String("records", "", "derivation records file to WRITE (set this on both light and heavy runs, merging the files between them)")
 	out := flag.String("out", "", "write derivation records here instead of -records")
 	flag.Parse()
@@ -43,8 +50,11 @@ func run() error {
 	if *merge {
 		return mergeRun([]string{*records})
 	}
+	if *r1Compose != "" {
+		return r1ComposeRun(strings.Split(*r1Compose, ","))
+	}
 	if *r1 {
-		return r1Run()
+		return r1Run(*r1Out)
 	}
 
 	all := gateledger.Table()
