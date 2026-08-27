@@ -17,6 +17,8 @@ exports and is not the product denominator.
 | `census.csv` | `file,cdecl_name,has_nested_block` for all 299 `@_cdecl` wrappers |
 | `swiftuicore-exports.csv` | per-wrapper Swift API, mangled symbol, and exact `SwiftUICore.tbd` membership |
 | `swiftui-nested-buckets.py` | buckets the 118 nested wrappers into static / conditional / dynamic |
+| `census_rows.py` | regenerates `census.csv` from a pristine SwiftUI source directory |
+| `provenance.json` | the reproduced sibling commit, toolchain, SDK, input hashes, and artifact hashes |
 
 The export oracle in `swiftuicore-exports.csv` is exact membership in the
 SDK's `SwiftUICore.tbd`, not a mangled-name guess: a wrapper counts as
@@ -27,15 +29,23 @@ contain embedded commas; `awk -F,` gives a wrong answer on it.
 
 ## Regenerating
 
-The generator is `internal/swiftuiprobe/census` (`go run ./internal/swiftuiprobe/census`).
-It takes the bridge source directory, a SILGen dump, and the SDK's TBD.
+The generator was archived at
+`7a50e2fd56330cf480da93653e647725a91573ca:internal/swiftuiprobe/census/main.go`.
+It takes the bridge
+source directory, a SILGen dump, and the SDK's TBD. The checked-in CSVs were
+reproduced byte-for-byte from SwiftUI commit `f65d4dc018ae7e389d3993fa5fc081a4ea59cfcb`
+with the SDK and compiler recorded in `provenance.json`; the current SwiftUI
+tree is not their input.
 
 	SWIFTUI=/Volumes/tmc/go/src/github.com/tmc/swiftui/internal/swift/Sources
 	OUT=$(mktemp -d ~/tmp/claude-tmp/census-XXXX)
+	git show 7a50e2fd56330cf480da93653e647725a91573ca:internal/swiftuiprobe/census/main.go >"$OUT/census-main.go"
 
 	swiftc -whole-module-optimization -emit-silgen "$SWIFTUI"/*.swift -o "$OUT/bridge.sil"
+	python3 internal/swiftuiprobe/testdata/census/census_rows.py "$SWIFTUI" \
+		>internal/swiftuiprobe/testdata/census/census.csv
 
-	go run ./internal/swiftuiprobe/census \
+	go run "$OUT/census-main.go" \
 		"$SWIFTUI" "$OUT/bridge.sil" \
 		"$(xcrun --show-sdk-path)/System/Library/Frameworks/SwiftUICore.framework/SwiftUICore.tbd" \
 		>internal/swiftuiprobe/testdata/census/swiftuicore-exports.csv
