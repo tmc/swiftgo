@@ -7,7 +7,8 @@
 //
 // Usage:
 //
-//	go run ./cmd/runtimematrixobserve -in produced-row.json -out completed-row.json
+//	go run ./cmd/runtimematrixrun     -o produced-row.json
+//	go run ./cmd/runtimematrixobserve -i produced-row.json -o completed-row.json
 //
 // It reads a row that already has its commands and artifact, walks the operator
 // through the visible checklist one step at a time, and writes the row back with
@@ -81,8 +82,10 @@ var checklist = []step{
 }
 
 func main() {
-	in := flag.String("in", "", "path to a row produced by cmd/runtimematrixrun")
-	out := flag.String("out", "", "path to write the completed row to")
+	// -o matches cmd/runtimematrixrun, which the operator runs immediately
+	// before this one. The two commands are always used as a pair.
+	in := flag.String("i", "", "read the row produced by cmd/runtimematrixrun from here (required)")
+	out := flag.String("o", "", "write the completed row here (required)")
 	flag.Parse()
 
 	if err := run(*in, *out); err != nil {
@@ -93,7 +96,7 @@ func main() {
 
 func run(in, out string) error {
 	if in == "" || out == "" {
-		return fmt.Errorf("both -in and -out are required")
+		return fmt.Errorf("both -i and -o are required")
 	}
 	if strings.Contains(out, "docs/specs/runtime-matrix") {
 		return fmt.Errorf("refusing to write into docs/specs/runtime-matrix: those rows are the " +
