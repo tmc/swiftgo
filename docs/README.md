@@ -53,6 +53,31 @@ Run tagged suites with `-v` and count `--- PASS` against `--- SKIP` before
 concluding anything holds. A green run whose population was zero is the failure
 this project has hit most often.
 
+### Environment a suite needs before it can run
+
+Neither of these has a default. When one is unset the suite that wants it skips
+and names the missing precondition; it does not fail.
+
+```text
+SWIFTGO_COREAI_MODEL   absolute path to a loadable CoreAI .aimodel; required by
+                       TestF1ModelChainReachability on a CoreAI-capable host
+SWIFTUI_SIBLING_REPO   the swiftui checkout TestM0CensusGate reads; without it
+                       the census gate skips
+```
+
+### No single host can evaluate every claim
+
+Measured at `bbbbb8b`, running the same audit on two machines:
+
+```text
+m4max.local  go1.27.0  Xcode MacOSX.sdk              clause 3 SKIPPED (no CoreAIDelegates.framework)
+tm4sm.local  go1.25.0  CommandLineTools MacOSX.sdk   clause 3 HOLDS, clause 1 control SKIPPED (no sibling repo)
+```
+
+Each host can evaluate what the other cannot, so a result read off one machine
+describes that machine. Record the host, the Go version, and the SDK path
+alongside any claim derived from a run.
+
 ## The tools that check this repository's own claims
 
 ```text
