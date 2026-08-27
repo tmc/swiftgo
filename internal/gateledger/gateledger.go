@@ -145,7 +145,15 @@ func Table() []Row {
 			// recorded compiler and SDK inputs and says nothing about typed
 			// lowering. Wiring 5.1 to it would make this row green for a reason it
 			// does not claim.
-			NoControl: "B0 teeth exist but share the B0 fixture-library build; covered transitively via complete-accounting wiring decision pending [verified e6ed003]",
+			//
+			// Re-derived again at 79db9f3, which switched this file's two
+			// foreign-SDK abstentions from fixture.SkipOrFail to fixture.Foreign.
+			// The premise was re-run, not re-stamped: the same command still
+			// passes all three tests with zero skips on the recording host. The
+			// change is confined to what happens on a host whose SDK differs
+			// from the corpus, which is a state 5.1 has never been verified in,
+			// so it neither strengthens nor weakens this reason.
+			NoControl: "B0 teeth exist but share the B0 fixture-library build; covered transitively via complete-accounting wiring decision pending [verified 79db9f3]",
 		},
 		{
 			ID:        "5.3 root parity",
@@ -158,7 +166,7 @@ func Table() []Row {
 			// the observations, was the reason no row could complete. The count
 			// here was also wrong in a second way: Validate requires six
 			// physical fields, not five.
-			NoControl: "K=0/2: two distinct hosts are recorded, but both rows are skeletons; cmd/runtimematrixrun produces the eight command results and the 48-operation artifact, and six attributed physical observations per row remain a person's [verified 6f1a293]",
+			NoControl: "K=0/2: two distinct hosts are recorded, but both rows are still skeletons (commands null, artifact null, 0 of 6 physical). Both have now been RUN off-spec at 2be2c61: m4max is 8/8 commands green, and tm4sm (macOS 27.0, Mac16,8, go1.26.3) is 5/8 with 19/48 operations. Neither result is mergeable evidence -- the m4max artifact is unstable (ForEach failed 4 of 5 sampled runs, so its 48/48 was a 1-in-5 outcome), and six attributed physical observations per row remain a person's [verified 5cb20ca]",
 		},
 		{
 			ID:        "5.4 CoreML",
@@ -226,7 +234,7 @@ func Table() []Row {
 		// command on any host, so what remains genuinely human is the six
 		// physical observations per row. Both rows re-checked and still
 		// skeletons: commands null, artifact null, 0 of 6 physical filled.
-		{ID: "G2", Subjects: []string{"internal/runtimematrix"}, NoControl: "runtime matrix is K=0/2: both recorded hosts are skeletons; cmd/runtimematrixrun produces the commands and the 48-operation artifact, and six attributed physical observations per row remain a person's [verified 6f1a293]"},
+		{ID: "G2", Subjects: []string{"internal/runtimematrix"}, NoControl: "runtime matrix is K=0/2: both recorded hosts are still skeletons, re-checked at this commit (commands null, artifact null, 0 of 6 physical). Producing a row is no longer the constraint -- both hosts have run cmd/runtimematrixrun -- but neither run is a row: tm4sm is red 5/8, and the m4max artifact varies run to run. Six attributed physical observations per row remain a person's [verified 5cb20ca]"},
 		{ID: "S2", Note: "TestS2CompositionGate",
 			Cmd: goTest("./swiftui", "TestS2CompositionGate"), ExpectPass: true},
 		{ID: "S3", Note: "S3StateControlsGate (6d57c5d pairing/dedupe fixes landed); runtime clauses beyond it remain open",
