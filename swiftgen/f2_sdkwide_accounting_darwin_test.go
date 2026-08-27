@@ -7,6 +7,7 @@ import (
 	"embed"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math/rand"
 	"os"
@@ -16,6 +17,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftinterface"
 )
 
@@ -67,6 +69,19 @@ type f2Report struct {
 // the gate goes RED — this is the tooth aimed at discovery itself.
 var f2DupTwins map[string]string
 
+// errF2ForeignSDK reports that the discovery baseline was frozen against a
+// different SDK than this host's. It is a fact about the host: the caller
+// abstains rather than reporting a discovery regression that did not happen.
+var errF2ForeignSDK = errors.New("F2 discovery baseline: frozen against a different SDK")
+
+func f2SDKValue(arg string) (string, error) {
+	out, err := exec.Command("xcrun", "--sdk", "macosx", arg).Output()
+	if err != nil {
+		return "", fmt.Errorf("xcrun %s: %w", arg, err)
+	}
+	return strings.TrimSpace(string(out)), nil
+}
+
 func f2CheckBaseline(discovered []string, sdk string) error {
 	raw, err := f2BaselineFS.ReadFile("testdata/f2-discovery-baseline.json")
 	if err != nil {
@@ -75,12 +90,47 @@ func f2CheckBaseline(discovered []string, sdk string) error {
 	var bl struct {
 		Interfaces        []string            `json:"interfaces"`
 		CryptexDuplicates []map[string]string `json:"cryptex_duplicates"`
+		Provenance        struct {
+			Kind       string `json:"kind"`
+			Host       string `json:"host"`
+			SDKRoot    string `json:"sdk_root"`
+			SDKVersion string `json:"sdk_version"`
+			SDKBuild   string `json:"sdk_build"`
+		} `json:"provenance"`
 	}
 	if err := json.Unmarshal(raw, &bl); err != nil {
 		return err
 	}
 	sdkOut, _ := exec.Command("xcrun", "--show-sdk-path").Output()
 	root := strings.TrimSpace(string(sdkOut))
+
+	// The baseline is 884 interface paths from one SDK. On a different SDK the
+	// set differs for reasons that have nothing to do with this repository, and
+	// this gate reported that as "population narrowed or baseline stale" --
+	// indistinguishable from the discovery regression it exists to catch.
+	//
+	// It could not do better before: the baseline recorded sdk_root "$SDK", an
+	// unexpanded shell placeholder, so it could not name the SDK it was frozen
+	// against at all. gateledger's R1 clause carried that as an open provenance
+	// defect in prose. The identity below was recorded after verifying that this
+	// host reproduces all 884 paths exactly, so it is a measurement, not a
+	// backfill.
+	if p := bl.Provenance; p.SDKVersion == "" || p.SDKBuild == "" || p.Kind == "" {
+		return fmt.Errorf("F2 discovery baseline has no provenance: it cannot say which SDK it was frozen " +
+			"against, so a foreign SDK and a narrowed walk are the same result")
+	}
+	liveVersion, err := f2SDKValue("--show-sdk-version")
+	if err != nil {
+		return err
+	}
+	liveBuild, err := f2SDKValue("--show-sdk-build-version")
+	if err != nil {
+		return err
+	}
+	if bl.Provenance.SDKVersion != liveVersion || bl.Provenance.SDKBuild != liveBuild {
+		return fmt.Errorf("%w: baseline frozen against SDK %s (%s) on %s; this host has SDK %s (%s)",
+			errF2ForeignSDK, bl.Provenance.SDKVersion, bl.Provenance.SDKBuild, bl.Provenance.Host, liveVersion, liveBuild)
+	}
 	got := map[string]bool{}
 	for _, p := range discovered {
 		rel, err := filepath.Rel(root, p)
@@ -316,6 +366,10 @@ func f2AccountOne(path string) f2ModuleReport {
 func TestF2SDKWideAccounting(t *testing.T) {
 	files := f2Discover(t)
 	if err := f2CheckBaseline(files, sdkRoot(t)); err != nil {
+		if errors.Is(err, errF2ForeignSDK) {
+			fixture.SkipOrFail(t, "%v; re-derive the baseline on this host to record a second SDK", err)
+			return
+		}
 		t.Fatal(err)
 	}
 	var mods []f2ModuleReport
@@ -402,6 +456,53 @@ func TestF2SDKWideAccounting(t *testing.T) {
 
 // TestF2Teeth: truncate / remove header / duplicate index must each fail;
 // these run against synthetic fixtures so they stay fast and hermetic.
+// TestF2BaselineSDKVerdict plants the boundary the abstention introduced.
+//
+// f2CheckBaseline used to answer "this host has a different SDK" and "discovery
+// narrowed on this host" with the same RED, so the gate could not be green on a
+// second machine and `go test ./...` could not exit 0 there. It now abstains for
+// the first. The risk that creates is the opposite one: an abstention wide
+// enough to swallow the regression the gate exists to catch.
+//
+// Both directions are asserted here against the live SDK, so a change to either
+// branch fails immediately rather than at the next host.
+func TestF2BaselineSDKVerdict(t *testing.T) {
+	files := f2Discover(t)
+	root := sdkRoot(t)
+
+	// Null control: this host's own SDK must NOT abstain, or the gate above
+	// would be skipped rather than performed everywhere.
+	if err := f2CheckBaseline(files, root); err != nil {
+		if errors.Is(err, errF2ForeignSDK) {
+			t.Fatalf("the recording host abstained from its own baseline: %v", err)
+		}
+		fixture.SkipOrFail(t, "baseline not evaluable here: %v", err)
+		return
+	}
+
+	// A narrowed walk must still be RED on this SDK. Dropping one discovered
+	// interface is exactly the regression the baseline was frozen to catch.
+	if len(files) < 2 {
+		t.Fatalf("discovery found %d interfaces: too few to narrow, instrument broken", len(files))
+	}
+	narrowed := files[1:]
+	err := f2CheckBaseline(narrowed, root)
+	switch {
+	case err == nil:
+		t.Fatalf("dropping %q from discovery left the baseline gate green; abstaining for a foreign SDK "+
+			"has swallowed the narrowing this gate exists to catch", files[0])
+	case errors.Is(err, errF2ForeignSDK):
+		t.Fatalf("a narrowed walk was reported as a foreign SDK: %v", err)
+	}
+	t.Logf("planted narrowed walk stayed RED: %v", err)
+
+	// Restore the real twin map: f2CheckBaseline sets package state, and the
+	// narrowed call above recomputed it from a short population.
+	if err := f2CheckBaseline(files, root); err != nil {
+		t.Fatalf("restoring baseline state failed: %v", err)
+	}
+}
+
 func TestF2Teeth(t *testing.T) {
 	const iface = `// swift-interface-format-version: 1.0
 // swift-compiler-version: Apple Swift version 6.3.2 (swiftlang-6.3.2.1.2 clang-2100.0.123.2)
