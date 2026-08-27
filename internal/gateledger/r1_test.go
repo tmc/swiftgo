@@ -30,8 +30,22 @@ func TestDeriveR1PlantedControls(t *testing.T) {
 	if got := report.Clauses[4].Detail; got != "no staged change introduces a binary" {
 		t.Fatalf("clause 5 detail = %q; want the staged-change claim", got)
 	}
-	if got := report.Clauses[3].Detail; !strings.Contains(got, `sdk_root "$SDK"`) || !strings.Contains(got, "SDK 26.5") {
-		t.Fatalf("clause 4 did not retain the open baseline-provenance defect: %q", got)
+	// Clause 4's detail used to be the fixed sentence `open provenance defect:
+	// f2-discovery-baseline.json records sdk_root "$SDK", not the measured SDK
+	// 26.5 identity`, and this assertion required it to stay. The prediction was
+	// that the defect would persist; it was refuted at e6ed003, when the
+	// baseline was given a real SDK identity.
+	//
+	// Keeping the assertion pointed at the sentence is what would have been
+	// wrong: prose in a clause detail has no failure mode, so the clause would
+	// have gone on reporting an open defect that had been closed, and this test
+	// would have enforced the staleness. The detail is now read out of the
+	// baseline file, so what is asserted is that it describes THIS tree.
+	if got := report.Clauses[3].Detail; !strings.Contains(got, "884 interfaces frozen against SDK") {
+		t.Fatalf("clause 4 detail does not describe the baseline in this tree: %q", got)
+	}
+	if got := report.Clauses[3].Detail; strings.Contains(got, `"$SDK"`) {
+		t.Fatalf("clause 4 reports the unexpanded sdk_root placeholder again: %q", got)
 	}
 
 	// Enumeration control: the planted second row must be found and counted.

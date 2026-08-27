@@ -215,7 +215,7 @@ func DeriveR1(commit, tree, host, goVersion, sdk string, p R1Probe) R1Report {
 			Number: 4,
 			Name:   "F2 accounting is complete",
 			Pass:   p.F2 == Pass,
-			Detail: string(p.F2) + `; open provenance defect: f2-discovery-baseline.json records sdk_root "$SDK", not the measured SDK 26.5 identity`,
+			Detail: string(p.F2) + "; " + f2BaselineProvenance(),
 		},
 		{Number: 5, Name: "no binary is staged", Pass: p.StagedBinary == "", Detail: "no staged change introduces a binary"},
 		{
@@ -330,4 +330,44 @@ func SDKIdentity() string {
 		strings.TrimSpace(string(build)),
 		filepath.Clean(strings.TrimSpace(string(path))),
 	)
+}
+
+// f2BaselineProvenance describes whether the F2 discovery baseline can name the
+// SDK it was frozen against.
+//
+// This clause's detail used to be a sentence: `open provenance defect:
+// f2-discovery-baseline.json records sdk_root "$SDK", not the measured SDK 26.5
+// identity`. That was true when written and false the moment the baseline was
+// given a real identity at e6ed003, and nothing would have said so -- prose in a
+// clause detail has no failure mode. Read the file instead, so the clause
+// reports the tree it is run against.
+func f2BaselineProvenance() string {
+	path := filepath.Join(ModuleRoot(), "swiftgen", "testdata", "f2-discovery-baseline.json")
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return "open provenance defect: cannot read f2-discovery-baseline.json: " + err.Error()
+	}
+	var bl struct {
+		Provenance struct {
+			Kind       string `json:"kind"`
+			Host       string `json:"host"`
+			SDKRoot    string `json:"sdk_root"`
+			SDKVersion string `json:"sdk_version"`
+			SDKBuild   string `json:"sdk_build"`
+		} `json:"provenance"`
+		Interfaces []string `json:"interfaces"`
+	}
+	if err := json.Unmarshal(raw, &bl); err != nil {
+		return "open provenance defect: f2-discovery-baseline.json does not parse: " + err.Error()
+	}
+	p := bl.Provenance
+	switch {
+	case p.SDKVersion == "" || p.SDKBuild == "":
+		return "open provenance defect: f2-discovery-baseline.json names no SDK identity, so a foreign SDK " +
+			"and a narrowed walk are the same result"
+	case strings.Contains(p.SDKRoot, "$"):
+		return fmt.Sprintf("open provenance defect: f2-discovery-baseline.json records sdk_root %q, an unexpanded placeholder", p.SDKRoot)
+	}
+	return fmt.Sprintf("baseline names %d interfaces frozen against SDK %s (%s) on %s, kind %q",
+		len(bl.Interfaces), p.SDKVersion, p.SDKBuild, p.Host, p.Kind)
 }

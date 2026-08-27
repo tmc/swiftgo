@@ -134,8 +134,8 @@ func Table() []Row {
 			ExpectPass: true,
 		},
 		{
-			ID:        "5.1 typed lowering",
-			Subjects:  []string{"swiftgen/ledger_gate_test.go", "swiftgen/testdata"},
+			ID:       "5.1 typed lowering",
+			Subjects: []string{"swiftgen/ledger_gate_test.go", "swiftgen/testdata"},
 			// Re-derived at f89bd54 after bf93229 touched swiftgen/ledger_gate_test.go.
 			// The premise was re-run, not re-stamped: SWIFTGO_STRICT=1 go test
 			// ./swiftgen -run TestB0Ledger passes all three tests with zero skips,
@@ -145,20 +145,20 @@ func Table() []Row {
 			// recorded compiler and SDK inputs and says nothing about typed
 			// lowering. Wiring 5.1 to it would make this row green for a reason it
 			// does not claim.
-			NoControl: "B0 teeth exist but share the B0 fixture-library build; covered transitively via complete-accounting wiring decision pending [verified f89bd54]",
+			NoControl: "B0 teeth exist but share the B0 fixture-library build; covered transitively via complete-accounting wiring decision pending [verified e6ed003]",
 		},
 		{
 			ID:        "5.3 root parity",
 			NoControl: "suspended premise-unverified (amendment 6 lineage); nothing to derive [verified c2e392d]",
 		},
 		{
-			ID:        "5.2 runtime matrix",
-			Subjects:  []string{"docs/specs/s5-compatibility-handoff-2026-08-13.md", "internal/runtimematrix"},
+			ID:       "5.2 runtime matrix",
+			Subjects: []string{"docs/specs/s5-compatibility-handoff-2026-08-13.md", "internal/runtimematrix"},
 			// Re-derived at f89bd54; see the G2 row for why the artifact, not
 			// the observations, was the reason no row could complete. The count
 			// here was also wrong in a second way: Validate requires six
 			// physical fields, not five.
-			NoControl: "K=0/2: two distinct hosts are recorded, but both rows are skeletons; each needs the eight command results, a 48-operation artifact, and six attributed physical observations [verified f89bd54]",
+			NoControl: "K=0/2: two distinct hosts are recorded, but both rows are skeletons; cmd/runtimematrixrun produces the eight command results and the 48-operation artifact, and six attributed physical observations per row remain a person's [verified 6f1a293]",
 		},
 		{
 			ID:        "5.4 CoreML",
@@ -220,7 +220,13 @@ func Table() []Row {
 		// could pass and no row could complete for anyone. Both rows verified
 		// still skeletons at this commit: commands null, artifact null, 0 of 6
 		// physical fields filled.
-		{ID: "G2", Subjects: []string{"internal/runtimematrix"}, NoControl: "runtime matrix is K=0/2: both recorded hosts are skeletons, each owing eight command results, a 48-operation artifact, and six attributed physical observations [verified f89bd54]"},
+		// Re-derived again at 6f1a293, which exported RequiredCommands and added
+		// cmd/runtimematrixrun. That changes who owes what: the eight command
+		// results and the 48-operation artifact are now producible in one
+		// command on any host, so what remains genuinely human is the six
+		// physical observations per row. Both rows re-checked and still
+		// skeletons: commands null, artifact null, 0 of 6 physical filled.
+		{ID: "G2", Subjects: []string{"internal/runtimematrix"}, NoControl: "runtime matrix is K=0/2: both recorded hosts are skeletons; cmd/runtimematrixrun produces the commands and the 48-operation artifact, and six attributed physical observations per row remain a person's [verified 6f1a293]"},
 		{ID: "S2", Note: "TestS2CompositionGate",
 			Cmd: goTest("./swiftui", "TestS2CompositionGate"), ExpectPass: true},
 		{ID: "S3", Note: "S3StateControlsGate (6d57c5d pairing/dedupe fixes landed); runtime clauses beyond it remain open",
