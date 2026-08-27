@@ -140,6 +140,25 @@ func run(args []string) error {
 			return err
 		}
 	}
+	// An exemption that suppresses nothing reads as a known gap that is still
+	// owed, when in fact nothing is there. The narrowing in
+	// assertsGeneratedEvidence retires four of these at once, and without this
+	// check they would sit in the freeze list forever, inflating the residue
+	// every reader counts. Same disease as the clause it serves.
+	if len(files) > 1 {
+		var stale []string
+		for k := range ephemeralExempt {
+			if !l.exemptFired[k] {
+				stale = append(stale, k)
+			}
+		}
+		sort.Strings(stale)
+		for _, k := range stale {
+			l.problems = append(l.problems, problem{k, 0, l.total, "stale-exemption", k,
+				"frozen in ephemeralExempt but suppresses nothing; remove the key"})
+		}
+	}
+
 	// A citation linter that enumerates nothing exits 0 and reads as a
 	// clean tree. Refuse that outcome: an empty population is a broken
 	// instrument, not a result.
@@ -199,6 +218,8 @@ type linter struct {
 	ephemeralOK       int                            // …of those, ones carrying a recipe
 	ephemeralFrozen   int                            // …of those, known-bare and frozen in ephemeralExempt
 	ephemeralAnchored int                            // …of those, covered by a generator invocation elsewhere in the record
+	ephemeralNamed    int                            // citations that name a generated artifact without asserting its contents
+	exemptFired       map[string]bool                // ephemeralExempt keys that actually suppressed something
 
 	nonGo       int // spans citing a file this instrument cannot parse
 	unparseable int // spans whose cited Go file did not yield declarations
@@ -327,7 +348,7 @@ func (l *linter) checkFile(spec string) error {
 				spans = text[m[4]:m[5]]
 			}
 			l.checkCitation(spec, i+1, text, path, spans)
-			l.checkEphemeral(spec, i+1, lines, path)
+			l.checkEphemeral(spec, i+1, lines, text, path, spans)
 		}
 	}
 	return nil
@@ -370,6 +391,81 @@ var provenanceRE = regexp.MustCompile(`(?i)\b(regenerated|generated|produced|emi
 // ephemeralWindow is how far from a citation a recipe may sit and still be
 // taken to belong to it.
 const ephemeralWindow = 10
+
+// backtickRE matches a backticked span, including the citation the caller is
+// grading. Stripping these before reading a line leaves the author's own
+// sentence: the line numbers inside a citation are not the author saying a
+// number, and counting them as one made every source read look like a
+// measurement.
+var backtickRE = regexp.MustCompile("`[^`]*`")
+
+// countRE matches a cardinal number written as prose. "V6" and "27.0" are not
+// counts; a bare 25 in a sentence about a generated file almost always is.
+var countRE = regexp.MustCompile(`(?:^|[^0-9A-Za-z.])[0-9]+(?:$|[^0-9A-Za-z.])`)
+
+// producedRE matches an author saying the artifact was made. provenanceRE is
+// the stronger form of this -- it additionally requires a commit hash, and
+// satisfies the clause outright. This weaker form only establishes that the
+// sentence is ABOUT production, which is what makes a recipe owed.
+var producedRE = regexp.MustCompile(`(?i)\b(regenerated|generated|produced|emitted|refreshed|written by|output of)\b`)
+
+// hashCiteRE matches a backticked commit hash. An author who names a commit
+// beside a generated artifact is pinning one tree's version of it -- "the
+// refusal in conformance.json was introduced by 34860c5" says what is IN the
+// file, with no number and no production verb anywhere in the sentence. That
+// phrasing was owed a recipe under the old criterion and stayed owed under the
+// new one only because TestCommitProvenanceIsARecipe already asserted it. The
+// expectation was kept and the rule widened, rather than the other way round.
+var hashCiteRE = regexp.MustCompile("`[0-9a-f]{7,40}`")
+
+// evidenceTagRE matches the tags that announce a measured claim.
+var evidenceTagRE = regexp.MustCompile(`\[(PROVED|MEASURED|OBSERVED|COUNTED|RAN):`)
+
+// inferredTagRE matches the tag that announces a selected policy: a statement
+// about what the schema SHOULD be, which no run produces and no command
+// regenerates.
+var inferredTagRE = regexp.MustCompile(`\[INFERRED:`)
+
+// assertsGeneratedEvidence reports whether this citation claims the generated
+// artifact's CONTENT, as against merely naming the file.
+//
+// Clause 6 asks whether evidence is reproducible. Applied to every mention of a
+// generated basename it could not reach zero, and amendment 14 established why:
+// of eleven citations, at least five were not requests for a command at all --
+// two describe the JSON schema (one of them selecting a schema that does not
+// exist yet), and three are this project's own prose about the residue. Asking
+// their authors for a regeneration command turns a source-backed statement into
+// a different claim than the one they made.
+//
+// The narrowing is therefore to what the clause was always for: a citation is
+// owed a recipe when it asserts something the artifact's contents decide.
+//
+//   - a line span into the artifact -- `swiftgen.json:5-6` reads one instance,
+//     not the shape of the format
+//   - a cardinal number in the author's own prose -- "the contributions sum to
+//     25" is a count off a run
+//   - a production verb -- "regenerated", "emitted"
+//   - an evidence tag -- [PROVED:, [MEASURED:
+//
+// A source citation sitting beside the claim does NOT excuse it. That exemption
+// is the obvious one to want and it is exactly the hole to refuse: anyone could
+// clear a missing recipe by writing [READ: some.go:1-2] next to a measurement.
+// Nothing below consults [READ:].
+//
+// [INFERRED:] is the one tag that withdraws a citation, because it announces a
+// selected policy rather than a reported result -- and even
+// that is refused when the line carries a span or a count, so the tag cannot be
+// used to launder a real measurement either.
+//
+// The author is selecting a policy there, not reporting a result.
+func assertsGeneratedEvidence(text, spans string) bool {
+	prose := backtickRE.ReplaceAllString(text, " ")
+	hasHardEvidence := spans != "" || countRE.MatchString(prose) || hashCiteRE.MatchString(text)
+	if inferredTagRE.MatchString(text) && !hasHardEvidence {
+		return false
+	}
+	return hasHardEvidence || producedRE.MatchString(prose) || evidenceTagRE.MatchString(text)
+}
 
 // outputDirRE captures the -o argument of a generator invocation.
 var outputDirRE = regexp.MustCompile(`-o\s+(\S+)`)
@@ -435,8 +531,12 @@ func recordGenerates(lines []string, path string) bool {
 // the gap. What this check buys is that the residue cannot GROW silently: a
 // new citation to a generated artifact without a recipe goes red on the day it
 // is written, when its author is still present to say what produced it.
-func (l *linter) checkEphemeral(spec string, specLine int, lines []string, path string) {
+func (l *linter) checkEphemeral(spec string, specLine int, lines []string, text, path, spans string) {
 	if !generatedArtifacts[filepath.Base(path)] {
+		return
+	}
+	if !assertsGeneratedEvidence(text, spans) {
+		l.ephemeralNamed++
 		return
 	}
 	l.ephemeral++
@@ -451,7 +551,11 @@ func (l *linter) checkEphemeral(spec string, specLine int, lines []string, path 
 		l.ephemeralOK++
 		return
 	}
-	if ephemeralExempt[fmt.Sprintf("%s:%d", filepath.Base(spec), specLine)] {
+	if key := fmt.Sprintf("%s:%d", filepath.Base(spec), specLine); ephemeralExempt[key] {
+		if l.exemptFired == nil {
+			l.exemptFired = map[string]bool{}
+		}
+		l.exemptFired[key] = true
 		l.ephemeralFrozen++
 		return
 	}
@@ -798,8 +902,15 @@ func (l *linter) report(w io.Writer) {
 		// whole residue. A freeze that reports nothing is indistinguishable
 		// from a clause that passes, which is the failure this project keeps
 		// finding; the number has to stay in front of whoever runs the tool.
-		fmt.Fprintf(w, "# %d citations name a generated artifact: %d carry a recipe, %d are frozen bare (clause 6 residue; see clause6-disposition-2026-08-26.md amendments 10 and 11)\n",
+		fmt.Fprintf(w, "# %d citations assert a generated artifact's contents: %d carry a recipe, %d are frozen bare (clause 6 residue; see clause6-disposition-2026-08-26.md amendments 10 and 11)\n",
 			l.ephemeral, l.ephemeralOK, l.ephemeralFrozen)
+	}
+	if l.ephemeralNamed > 0 {
+		// Also unconditional, and for the same reason as the line above. These
+		// are citations the narrowed criterion stopped counting; printing the
+		// number is what keeps the narrowing honest, because a criterion that
+		// quietly shrinks its own population looks exactly like progress.
+		fmt.Fprintf(w, "# %d citations name a generated artifact without asserting its contents (not owed a recipe; amendment 14)\n", l.ephemeralNamed)
 	}
 	if l.catalogued > 0 {
 		fmt.Fprintf(w, "# %d citations in catalogue records excluded as QUOTATION (known-bad catalogues cite themselves)\n", l.catalogued)
@@ -941,7 +1052,25 @@ var suffixPatterns = map[string]bool{
 //
 // Keys are per SITE, so one key can suppress more than one citation:
 // section5-gate-ledger:3882 names two generated artifacts on one line, which
-// is why 16 keys freeze 17 citations.
+// is why 6 keys freeze 7 citations.
+//
+// Four keys were removed on 2026-08-26 when assertsGeneratedEvidence narrowed
+// the criterion to citations that assert an artifact's CONTENTS. Those four
+// -- completion:103, section5-gate-ledger:3809 and :3834, yield-chain:456 --
+// were never owed a command: one selects a future schema, two are this
+// project's own prose about the residue, one is a parenthetical path mention.
+// They are not pardoned, they are out of scope. A stale-exemption check now
+// fails the run if any key here suppresses nothing, because a key that
+// suppresses nothing reads as a known gap that is still owed.
+//
+// completion:71 stayed, and it is worth saying why, because a human reading
+// disagrees with the instrument here. Amendment 14 classes it as a schema
+// description; the criterion counts it as owed, because the line contains the
+// word "generated" as a table row label. The prediction was five removals and
+// the instrument produced four. The criterion is not being tuned to agree with
+// the prediction: fitting a
+// rule to a case it was written to judge is how a criterion stops measuring
+// anything.
 //
 // section5-gate-ledger:3706 was removed when provenanceRE landed: it says
 // "regenerated at `34860c5`" and now passes on its own merits. A key that
@@ -954,12 +1083,8 @@ var suffixPatterns = map[string]bool{
 var ephemeralExempt = map[string]bool{
 	"b2-aggregate-lowering-2026-08-15.md:122":       true,
 	"b2-aggregate-lowering-2026-08-15.md:87":        true,
-	"completion-2026-08-14.md:103":                  true,
 	"completion-2026-08-14.md:71":                   true,
 	"coreaidelegates-runtime-gate-2026-08-20.md:52": true,
 	"k2-cryptokit-incremental-2026-08-18.md:328":    true,
-	"section5-gate-ledger-2026-08-25.md:3809":       true,
-	"section5-gate-ledger-2026-08-25.md:3834":       true,
 	"section5-gate-ledger-2026-08-25.md:3882":       true,
-	"yield-chain-2026-08-21.md:456":                 true,
 }

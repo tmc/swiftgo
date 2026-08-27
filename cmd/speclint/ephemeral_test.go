@@ -223,3 +223,77 @@ func TestRecordGeneratesLinksByOutputPath(t *testing.T) {
 		})
 	}
 }
+
+// TestAssertsGeneratedEvidence is the planted-positive proof for the clause 6
+// narrowing ruled on 2026-08-26: count only citations that assert a generated
+// artifact's contents, not citations that merely name one.
+//
+// The first arm is the one that matters. A narrowing that shrinks its own
+// population always looks like progress, so the load-bearing case is the
+// laundering attempt: a real measurement with a source citation written beside
+// it must STAY owed. If that arm ever goes green, anyone can clear a missing
+// recipe by typing [READ: something.go:1-2] next to a number.
+func TestAssertsGeneratedEvidence(t *testing.T) {
+	for _, tt := range []struct {
+		name  string
+		text  string
+		spans string
+		want  bool
+		why   string
+	}{{
+		name: "a source citation beside a measurement does not excuse it",
+		text: "the accepted list in `conformance.json` sums to 25 [READ: `swiftgen/swiftgen.go:18-51`]",
+		want: true,
+		why:  "THE GUARD. a count is a count however much source sits next to it",
+	}, {
+		name: "an INFERRED tag cannot launder a count either",
+		text: "`conformance.json` will carry 42 modules [INFERRED: selected policy]",
+		want: true,
+		why:  "the tag withdraws a policy statement, not a number",
+	}, {
+		name:  "an INFERRED tag cannot launder a line span either",
+		text:  "`internal/cryptokit/swiftgen.json:5-6` [INFERRED: selected policy]",
+		spans: ":5-6",
+		want:  true,
+		why:   "a span reads one instance; the tag does not make it stop having read it",
+	}, {
+		name: "a selected policy with neither span nor count is not owed",
+		text: "the V6 schema will record the interface and toolchain matrix in `conformance.json` [INFERRED: selected policy]",
+		want: false,
+		why:  "no run produces a schema that does not exist yet",
+	}, {
+		name:  "a line span into a generated artifact asserts one instance",
+		text:  "`internal/coreaidelegates/swiftgen.json:5-6` records the inputs:",
+		spans: ":5-6",
+		want:  true,
+		why:   "reading lines out of a generated file is reading a result",
+	}, {
+		name: "a parenthetical path mention is not a claim",
+		text: "  (`internal/cryptokit/swiftgen.json`), and the chain model explains why: a",
+		want: false,
+		why:  "naming the file is not saying anything its contents decide",
+	}, {
+		name: "a production verb makes a recipe owed",
+		text: "**`internal/cryptokit/swiftgen.json`** — regenerated.",
+		want: true,
+		why:  "an author saying it was regenerated is owed what regenerated it",
+	}, {
+		name:  "line numbers inside the citation are not the author saying a number",
+		text:  "`swiftgen/swiftgen.go:18-51,286-295` is where the shape is defined",
+		spans: ":18-51,286-295",
+		want:  true,
+		why:   "spans still count as reading an instance -- but see the next case",
+	}, {
+		name: "digits inside backticks alone do not make a claim",
+		text: "the field is named in `conformance.json` and in `swiftgen.go:286-295`",
+		want: false,
+		why:  "stripping backticks is what stops every source read looking like a measurement",
+	}} {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := assertsGeneratedEvidence(tt.text, tt.spans); got != tt.want {
+				t.Fatalf("assertsGeneratedEvidence(%q, %q) = %v, want %v (%s)",
+					tt.text, tt.spans, got, tt.want, tt.why)
+			}
+		})
+	}
+}
