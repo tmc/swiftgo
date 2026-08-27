@@ -166,7 +166,7 @@ func Table() []Row {
 			// the observations, was the reason no row could complete. The count
 			// here was also wrong in a second way: Validate requires six
 			// physical fields, not five.
-			NoControl: "K=0/2: two distinct hosts are recorded, but both rows are still skeletons (commands null, artifact null, 0 of 6 physical). Both have now been RUN off-spec at 2be2c61: m4max is 8/8 commands green, and tm4sm (macOS 27.0, Mac16,8, go1.26.3) is 5/8 with 19/48 operations. Neither result is mergeable evidence -- the m4max artifact is unstable (ForEach failed 4 of 5 sampled runs, so its 48/48 was a 1-in-5 outcome), and six attributed physical observations per row remain a person's [verified 5cb20ca]",
+			NoControl: "K=0/2: two distinct hosts are recorded, but both rows are still skeletons, re-checked at this commit (commands 0, artifact 0, 0 of 6 physical filled). Both have been RUN off-spec at 2be2c61: m4max 8/8 commands, tm4sm (macOS 27.0, Mac16,8, go1.26.3) 5/8 with 19/48 operations. Neither result is mergeable evidence -- the m4max artifact is unstable (ForEach failed 4 of 5 sampled runs, so its 48/48 was a 1-in-5 outcome). Both halves of a row now have a tool, cmd/runtimematrixrun and cmd/runtimematrixobserve, so no unwritten code stands between here and K=2; six attributed physical observations per row remain a person's [verified 1fe3194]",
 		},
 		{
 			ID:        "5.4 CoreML",
@@ -234,7 +234,7 @@ func Table() []Row {
 		// command on any host, so what remains genuinely human is the six
 		// physical observations per row. Both rows re-checked and still
 		// skeletons: commands null, artifact null, 0 of 6 physical filled.
-		{ID: "G2", Subjects: []string{"internal/runtimematrix"}, NoControl: "runtime matrix is K=0/2: both recorded hosts are still skeletons, re-checked at this commit (commands null, artifact null, 0 of 6 physical). Producing a row is no longer the constraint -- both hosts have run cmd/runtimematrixrun -- but neither run is a row: tm4sm is red 5/8, and the m4max artifact varies run to run. Six attributed physical observations per row remain a person's [verified 5cb20ca]"},
+		{ID: "G2", Subjects: []string{"internal/runtimematrix"}, NoControl: "runtime matrix is K=0/2: both recorded hosts are still skeletons, re-checked at this commit (commands 0, artifact 0, 0 of 6 physical filled, both status skeleton). Neither half is now unbuilt -- cmd/runtimematrixrun produces the commands and the 48-operation artifact, and cmd/runtimematrixobserve walks an operator through the six observations -- but no code path remains that can complete a row: the observations are a person's, and the tool refuses a stdin that is not a terminal precisely so they cannot be supplied any other way [verified 1fe3194]"},
 		{ID: "S2", Note: "TestS2CompositionGate",
 			Cmd: goTest("./swiftui", "TestS2CompositionGate"), ExpectPass: true},
 		{ID: "S3", Note: "S3StateControlsGate (6d57c5d pairing/dedupe fixes landed); runtime clauses beyond it remain open",
