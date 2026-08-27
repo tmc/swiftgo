@@ -136,7 +136,16 @@ func Table() []Row {
 		{
 			ID:        "5.1 typed lowering",
 			Subjects:  []string{"swiftgen/ledger_gate_test.go", "swiftgen/testdata"},
-			NoControl: "B0 teeth exist but share the B0 fixture-library build; covered transitively via complete-accounting wiring decision pending [verified a09f3a6]",
+			// Re-derived at f89bd54 after bf93229 touched swiftgen/ledger_gate_test.go.
+			// The premise was re-run, not re-stamped: SWIFTGO_STRICT=1 go test
+			// ./swiftgen -run TestB0Ledger passes all three tests with zero skips,
+			// and all three still gate on fixtureLib, so they remain one build.
+			// bf93229 added TestB0LedgerProvenanceTeeth, which no row ran; it is
+			// wired into B0 below rather than here, because it checks the ledger's
+			// recorded compiler and SDK inputs and says nothing about typed
+			// lowering. Wiring 5.1 to it would make this row green for a reason it
+			// does not claim.
+			NoControl: "B0 teeth exist but share the B0 fixture-library build; covered transitively via complete-accounting wiring decision pending [verified f89bd54]",
 		},
 		{
 			ID:        "5.3 root parity",
@@ -145,7 +154,11 @@ func Table() []Row {
 		{
 			ID:        "5.2 runtime matrix",
 			Subjects:  []string{"docs/specs/s5-compatibility-handoff-2026-08-13.md", "internal/runtimematrix"},
-			NoControl: "K=0/2: two distinct hosts are recorded, but both rows are skeletons; each needs the complete command artifact and five attributed physical observations [verified 4ef55f8]",
+			// Re-derived at f89bd54; see the G2 row for why the artifact, not
+			// the observations, was the reason no row could complete. The count
+			// here was also wrong in a second way: Validate requires six
+			// physical fields, not five.
+			NoControl: "K=0/2: two distinct hosts are recorded, but both rows are skeletons; each needs the eight command results, a 48-operation artifact, and six attributed physical observations [verified f89bd54]",
 		},
 		{
 			ID:        "5.4 CoreML",
@@ -155,8 +168,8 @@ func Table() []Row {
 		// --- milestone rows (section-5 ledger :866-897, re-derived at
 		//ebbe131; wired = the tests the auditor named, ExpectPass guards
 		//pass-by-finding-nothing) ---
-		{ID: "B0", Note: "TestB0LedgerGate + TestB0LedgerMutationTeeth",
-			Cmd: goTest("./swiftgen", "TestB0LedgerGate|TestB0LedgerMutationTeeth"), ExpectPass: true},
+		{ID: "B0", Note: "TestB0LedgerGate + ProvenanceTeeth + MutationTeeth",
+			Cmd: goTest("./swiftgen", "TestB0LedgerGate|TestB0LedgerProvenanceTeeth|TestB0LedgerMutationTeeth"), ExpectPass: true},
 		{ID: "B1", Note: "TestB1PlansValidate + SerializationDeterministic + PlanMutationTeeth",
 			Cmd: goTest("./swiftgen", "TestB1PlansValidate|TestB1PlanSerializationDeterministic|TestB1PlanMutationTeeth"), ExpectPass: true},
 		{ID: "B2", Note: "TestB2AggregateMutationTeeth + B2vVectorPlan/MutationTeeth",
@@ -199,7 +212,15 @@ func Table() []Row {
 		{ID: "A2", Note: "swiftmainloop actor/main-actor suite (actor calls, reentry, teeth)",
 			Cmd: goTest("./swiftmainloop", "Test"), ExpectPass: true},
 		{ID: "G1", Subjects: []string{"swiftgen/g1g2_consolidation_darwin_test.go", "swiftinterface"}, NoControl: "consolidation gate green but 'complete interface/symbol model' is a judged criterion [verified c2e392d]"},
-		{ID: "G2", Subjects: []string{"internal/runtimematrix"}, NoControl: "runtime matrix is K=0/2: both recorded hosts still lack complete physical observations [verified 4ef55f8]"},
+		// Re-derived at f89bd54, which changed what this row is waiting on.
+		// The old reason named the physical observations as the blocker. They
+		// are real and still missing, but they were never the binding
+		// constraint: Validate required exactly 23 operations while
+		// swiftui.Supported has held 48 since 4547196, so no honest artifact
+		// could pass and no row could complete for anyone. Both rows verified
+		// still skeletons at this commit: commands null, artifact null, 0 of 6
+		// physical fields filled.
+		{ID: "G2", Subjects: []string{"internal/runtimematrix"}, NoControl: "runtime matrix is K=0/2: both recorded hosts are skeletons, each owing eight command results, a 48-operation artifact, and six attributed physical observations [verified f89bd54]"},
 		{ID: "S2", Note: "TestS2CompositionGate",
 			Cmd: goTest("./swiftui", "TestS2CompositionGate"), ExpectPass: true},
 		{ID: "S3", Note: "S3StateControlsGate (6d57c5d pairing/dedupe fixes landed); runtime clauses beyond it remain open",
