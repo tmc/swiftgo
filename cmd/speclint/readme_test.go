@@ -117,3 +117,64 @@ func mustAtoi(t *testing.T, s string) int {
 	}
 	return n
 }
+
+// testNameRE matches a Go test identifier written in prose.
+var testNameRE = regexp.MustCompile(`\bTest[A-Z][A-Za-z0-9_]*`)
+
+// TestREADMENamesRealTests keeps docs/README.md from telling a reader to run a
+// test that does not exist.
+//
+// The README names tests as the thing an environment variable gates:
+// SWIFTGO_COREAI_MODEL is "required by TestF1ModelChainReachability", and
+// without SWIFTUI_SIBLING_REPO "the census gate skips". A reader acts on that
+// by running `go test -run TestF1ModelChainReachability`, and go test answers a
+// filter that matches nothing with `ok ... [no tests to run]` and exit 0. The
+// reader concludes the gate passed on their machine.
+//
+// So a renamed or deleted test does not merely make the README stale -- it
+// converts the README's guidance into a command that reports success for
+// having done nothing. That is this project's most-repeated defect, found six
+// times, and the README was reintroducing it in prose.
+//
+// Names are re-derived from the tracked tree for the reason given at
+// countTracked: the working tree carries ignored worktree checkouts whose test
+// files are not this repository's.
+func TestREADMENamesRealTests(t *testing.T) {
+	data, err := os.ReadFile(filepath.Join(repoRoot, "docs/README.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	names := testNameRE.FindAllString(string(data), -1)
+	if len(names) == 0 {
+		// The README names tests today. Finding none means the regex stopped
+		// matching, not that the README stopped making claims -- and a check
+		// that silently measures an empty population is the exact failure
+		// this test exists to prevent.
+		t.Fatal("docs/README.md names no tests: empty population, not a pass")
+	}
+	out, err := exec.Command("git", "-C", repoRoot, "grep", "-h", "-E", "^func Test").Output()
+	if err != nil {
+		t.Fatalf("git grep for test declarations: %v", err)
+	}
+	declared := map[string]bool{}
+	for _, line := range strings.Split(string(out), "\n") {
+		if m := testNameRE.FindString(line); m != "" {
+			declared[m] = true
+		}
+	}
+	if len(declared) == 0 {
+		t.Fatal("no test declarations found in the tracked tree: instrument broken, not a pass")
+	}
+	seen := map[string]bool{}
+	for _, name := range names {
+		if seen[name] {
+			continue
+		}
+		seen[name] = true
+		if !declared[name] {
+			t.Errorf("docs/README.md names %s, which no tracked test declares; "+
+				"`go test -run %s` would print ok having run nothing", name, name)
+		}
+	}
+	t.Logf("checked %d test name(s) named in docs/README.md against %d declared", len(seen), len(declared))
+}
