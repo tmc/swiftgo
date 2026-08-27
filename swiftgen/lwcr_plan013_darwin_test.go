@@ -96,11 +96,11 @@ func TestPlan013LWCRRoundTrip(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	cmd := exec.Command("go", "test", "-mod=mod", "-count=1", "-run", "^TestDifferential$", "-v", ".")
-	cmd.Dir = dir
-	out, err := cmd.CombinedOutput()
-	t.Logf("generated package:\n%s", out)
+	const testName = "TestDifferential"
+	cmd := namedGoTestCommand(dir, testName, "-mod=mod")
+	out, err := runNamedGoTest(cmd, testName)
 	if err != nil {
-		t.Fatal(err)
+		t.Fatalf("generated package: %v\n%s", err, out)
 	}
+	t.Logf("required nested test %s ran and passed:\n%s", testName, out)
 }

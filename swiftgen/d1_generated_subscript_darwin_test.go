@@ -4,7 +4,6 @@ package swiftgen
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"testing"
 
@@ -61,10 +60,12 @@ func TestGeneratedSubscript(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(outDir, "zz_generated_subscript_test.go"), test, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.Command("go", "test", "-run", "^TestGeneratedSubscript$", ".")
-	cmd.Dir = outDir
+	const testName = "TestGeneratedSubscript"
+	cmd := namedGoTestCommand(outDir, testName)
 	cmd.Env = append(os.Environ(), "DYLD_LIBRARY_PATH="+fixtureDir)
-	if out, err := cmd.CombinedOutput(); err != nil {
+	if out, err := runNamedGoTest(cmd, testName); err != nil {
 		t.Fatalf("generated subscript call failed: %v\n%s", err, out)
+	} else {
+		t.Logf("required nested test %s ran and passed:\n%s", testName, out)
 	}
 }

@@ -5,7 +5,6 @@ package swiftgen
 import (
 	"encoding/json"
 	"os"
-	"os/exec"
 	"testing"
 
 	"github.com/tmc/swiftgo/swiftinterface"
@@ -60,13 +59,13 @@ func TestAcceptedSymbolsArtifact(t *testing.T) {
 
 func TestPlan013CompoundBindingsExecute(t *testing.T) {
 	_, outDir := generate(t)
-	cmd := exec.Command("go", "test", "-count=1", "-run", "^TestPlan013CompoundBindingsExecute$", "-v", ".")
-	cmd.Dir = outDir
-	out, err := cmd.CombinedOutput()
-	t.Logf("generated package:\n%s", out)
+	const testName = "TestPlan013CompoundBindingsExecute"
+	cmd := namedGoTestCommand(outDir, testName)
+	out, err := runNamedGoTest(cmd, testName)
 	if err != nil {
-		t.Fatal(err)
+		t.Fatalf("generated package: %v\n%s", err, out)
 	}
+	t.Logf("required nested test %s ran and passed:\n%s", testName, out)
 }
 
 func TestPlan013InitializersAreUnique(t *testing.T) {

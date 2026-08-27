@@ -4,7 +4,6 @@ package swiftgen
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"testing"
 
@@ -91,10 +90,12 @@ func TestGeneratedD1(t *testing.T) {
 	if err := os.WriteFile(name, test, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.Command("go", "test", "-run", "^TestGeneratedD1$", ".")
-	cmd.Dir = outDir
+	const testName = "TestGeneratedD1"
+	cmd := namedGoTestCommand(outDir, testName)
 	cmd.Env = append(os.Environ(), "DYLD_LIBRARY_PATH="+fixtureDir)
-	if out, err := cmd.CombinedOutput(); err != nil {
+	if out, err := runNamedGoTest(cmd, testName); err != nil {
 		t.Fatalf("generated D1 thunk call failed: %v\n%s", err, out)
+	} else {
+		t.Logf("required nested test %s ran and passed:\n%s", testName, out)
 	}
 }
