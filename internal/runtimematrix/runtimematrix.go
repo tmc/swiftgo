@@ -46,7 +46,12 @@ type OperationStatus struct {
 
 // PhysicalObservation carries the visible-checklist results that automated
 // tests cannot substitute for: Add, Reset, Add-after-Reset, Quit, and final
-// teardown, each observed by a person at the machine.
+// teardown, each observed by a person at the machine, plus that person's
+// identity. Validate requires all six.
+//
+// Cmd/runtimematrixobserve collects them. Nothing in this schema can tell a
+// sentence a person typed from a sentence a machine wrote, so the distinction
+// is enforced where the text enters rather than here.
 type PhysicalObservation struct {
 	Add           string `json:"add"`
 	Reset         string `json:"reset"`
@@ -156,7 +161,7 @@ func expectedOperations() int { return len(swiftui.Supported) }
 // mirror the handoff document field for field: every host-identity field must
 // name its host, every required command must have run and exited zero, the
 // execution artifact must cover every supported operation, each passing both
-// halves, and all five physical observations must be present and attributed.
+// halves, and all six physical observations must be present and attributed.
 //
 // A go test command is held to more than its exit status: one that matches no
 // packages exits 0 having run nothing, so Validate refuses a recorded test
@@ -189,8 +194,7 @@ func (r *Record) Validate() error {
 // validateComplete enforces the full runner gate on a complete record: every
 // host-identity field present, every required command run and exited zero,
 // the artifact covering every supported operation and passing both halves,
-// and all five physical
-// observations attributed.
+// and all six physical observations attributed.
 func (r *Record) validateComplete() error {
 	for _, f := range []struct {
 		name, value string
