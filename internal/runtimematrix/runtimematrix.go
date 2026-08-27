@@ -19,6 +19,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/tmc/swiftgo/swiftui"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -97,9 +98,28 @@ var requiredCommands = []string{
 	"go vet ./swiftui/",
 }
 
-// expectedOperations is the S3 execution artifact's exact size: 23 supported
-// operations, each with an oracle and a mutation pass.
-const expectedOperations = 23
+// expectedOperations is the S3 execution artifact's size, derived from the
+// generated inventory rather than pinned.
+//
+// It was `const expectedOperations = 23` from 4547196 until 2026-08-27, and it
+// was never true: `swiftui.Supported` already held 48 operations on the day the
+// constant was written. Validate therefore refused every honest artifact this
+// tree could produce -- an artifact covering today's inventory has 48 entries
+// and the check demanded exactly 23 -- so clause 1 could not be completed by
+// anybody, including the operator whose physical observations it was blamed on
+// for weeks.
+//
+// completion-2026-08-13.md:309 asked to "keep the generated inventory at 23
+// operations unless a separate API change intentionally changes the
+// denominator". The denominator was intentionally changed. The gate's constant
+// was not, and nothing failed, because the only thing that reads it is a record
+// nobody could complete.
+//
+// Deriving it retires the maintenance instead of restoring it: a pinned count
+// describes one tree, and this repository has now found that shape twelve
+// times. The names are compared too, not just the size, so an artifact of the
+// right length covering the wrong operations is still refused.
+func expectedOperations() int { return len(swiftui.Supported) }
 
 // Validate rejects an incomplete or internally inconsistent record. The rules
 // mirror the handoff document field for field: every host-identity field must
@@ -162,15 +182,22 @@ func (r *Record) validateComplete() error {
 			return fmt.Errorf("runtime-matrix record: required command %q has no recorded result", want)
 		}
 	}
-	if len(r.Artifact) != expectedOperations {
-		return fmt.Errorf("runtime-matrix record: execution artifact has %d operations, want %d", len(r.Artifact), expectedOperations)
+	if len(r.Artifact) != expectedOperations() {
+		return fmt.Errorf("runtime-matrix record: execution artifact has %d operations, want %d (len(swiftui.Supported))", len(r.Artifact), expectedOperations())
 	}
+	covered := make(map[string]bool, len(r.Artifact))
 	for _, op := range r.Artifact {
 		switch {
 		case !op.OraclePass:
 			return fmt.Errorf("runtime-matrix record: operation %q oracle_pass=false", op.Name)
 		case !op.MutationPass:
 			return fmt.Errorf("runtime-matrix record: operation %q mutation_pass=false", op.Name)
+		}
+		covered[op.Name] = true
+	}
+	for _, want := range swiftui.Supported {
+		if !covered[want.Name] {
+			return fmt.Errorf("runtime-matrix record: execution artifact does not cover supported operation %q", want.Name)
 		}
 	}
 	for _, p := range []struct{ name, value string }{

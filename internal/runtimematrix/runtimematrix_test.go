@@ -1,6 +1,7 @@
 package runtimematrix
 
 import (
+	"github.com/tmc/swiftgo/swiftui"
 	"os"
 	"path/filepath"
 	"strings"
@@ -22,9 +23,12 @@ func validRecord() Record {
 	for _, c := range requiredCommands {
 		r.Commands = append(r.Commands, CommandResult{Command: c, Exit: 0})
 	}
-	for i := 1; i <= expectedOperations; i++ {
+	// Names come from the generated inventory. Synthesised names satisfied the
+	// old length-only check while covering no real operation, which is how a
+	// record that could never exist passed for a valid one.
+	for _, op := range swiftui.Supported {
 		r.Artifact = append(r.Artifact, OperationStatus{
-			Name:         strings.Repeat("op", 1) + string(rune('a'+i%26)) + "_" + itoa(i),
+			Name:         op.Name,
 			OraclePass:   true,
 			MutationPass: true,
 		})
@@ -103,7 +107,7 @@ func TestValidateNamesDefects(t *testing.T) {
 	}
 
 	shortArtifact := validRecord()
-	shortArtifact.Artifact = shortArtifact.Artifact[:expectedOperations-1]
+	shortArtifact.Artifact = shortArtifact.Artifact[:expectedOperations()-1]
 	err = shortArtifact.Validate()
 	if err == nil || !strings.Contains(err.Error(), "operations") {
 		t.Fatalf("short artifact: got %v, want count failure", err)
@@ -171,4 +175,49 @@ func TestLoadDirStrictSchema(t *testing.T) {
 	if records[0].SourceFile != "row0.json" {
 		t.Fatalf("SourceFile = %q", records[0].SourceFile)
 	}
+}
+
+// TestArtifactSizeIsDerivedNotPinned is the regression arm for the defect that
+// made clause 1 impossible.
+//
+// expectedOperations was `const = 23` from 4547196 until 2026-08-27, while
+// swiftui.Supported already held 48 operations on the day it was written. Every
+// honest artifact this tree can produce covers the inventory, so Validate
+// refused all of them, and clause 1 was reported as blocked on an operator's
+// physical observations for weeks while the binding constraint was a stale
+// integer nobody could satisfy.
+//
+// The two arms below are the ones the old check could not have: an artifact of
+// the historical length is refused, and an artifact of the RIGHT length whose
+// names do not cover the inventory is refused too. The second is why this
+// compares names rather than restoring a bigger number -- a count describes one
+// tree, and re-deriving a stale pin only buys time until the next change.
+func TestArtifactSizeIsDerivedNotPinned(t *testing.T) {
+	if expectedOperations() != len(swiftui.Supported) {
+		t.Fatalf("expectedOperations() = %d, len(swiftui.Supported) = %d", expectedOperations(), len(swiftui.Supported))
+	}
+	if len(swiftui.Supported) == 23 {
+		t.Skip("inventory is 23 today; this arm cannot distinguish derived from pinned")
+	}
+
+	historical := validRecord()
+	historical.Artifact = historical.Artifact[:23]
+	err := historical.Validate()
+	if err == nil {
+		t.Fatalf("a 23-operation artifact was accepted; the pin is back, and clause 1 is impossible again")
+	}
+	if !strings.Contains(err.Error(), "want "+itoa(len(swiftui.Supported))) {
+		t.Fatalf("23-operation artifact: got %v, want a failure naming %d", err, len(swiftui.Supported))
+	}
+
+	renamed := validRecord()
+	renamed.Artifact[7].Name = "NotASupportedOperation"
+	err = renamed.Validate()
+	if err == nil {
+		t.Fatal("an artifact of the right length covering the wrong operations was accepted")
+	}
+	if !strings.Contains(err.Error(), "does not cover") {
+		t.Fatalf("renamed operation: got %v, want a coverage failure", err)
+	}
+	t.Logf("artifact size derives from len(swiftui.Supported) = %d, not a constant", len(swiftui.Supported))
 }

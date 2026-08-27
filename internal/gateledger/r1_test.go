@@ -1,6 +1,7 @@
 package gateledger
 
 import (
+	"github.com/tmc/swiftgo/swiftui"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -290,9 +291,14 @@ func completeRuntimeRecord(product, build, hardware string) *runtimematrix.Recor
 		{Command: "go test -count=1 -tags swiftuioracle ./example/swiftuicounter"},
 		{Command: "go vet ./swiftui/"},
 	}
-	artifact := make([]runtimematrix.OperationStatus, 23)
-	for i := range artifact {
-		artifact[i] = runtimematrix.OperationStatus{Name: "planted", OraclePass: true, MutationPass: true}
+	// Built from the generated inventory, not a pinned length. The previous
+	// fixture was 23 rows all named "planted", which satisfied a count while
+	// covering no operation at all -- so the null control asserting 6 of 6
+	// was planting a record no real host could produce. Deriving it means the
+	// control now plants something an operator could actually supply.
+	artifact := make([]runtimematrix.OperationStatus, 0, len(swiftui.Supported))
+	for _, op := range swiftui.Supported {
+		artifact = append(artifact, runtimematrix.OperationStatus{Name: op.Name, OraclePass: true, MutationPass: true})
 	}
 	return &runtimematrix.Record{
 		Status:         runtimematrix.StatusComplete,
