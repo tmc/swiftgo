@@ -21,7 +21,13 @@ func validRecord() Record {
 		GoVersion:      "go1.27.0",
 	}
 	for _, c := range requiredCommands {
-		r.Commands = append(r.Commands, CommandResult{Command: c, Exit: 0})
+		cr := CommandResult{Command: c, Exit: 0}
+		if cr.RunsTests() {
+			// A real run reports on at least one package. Leaving this zero
+			// is the "exited 0 having run nothing" case, exercised below.
+			cr.Packages = 1
+		}
+		r.Commands = append(r.Commands, cr)
 	}
 	// Names come from the generated inventory. Synthesised names satisfied the
 	// old length-only check while covering no real operation, which is how a
@@ -220,4 +226,86 @@ func TestArtifactSizeIsDerivedNotPinned(t *testing.T) {
 		t.Fatalf("renamed operation: got %v, want a coverage failure", err)
 	}
 	t.Logf("artifact size derives from len(swiftui.Supported) = %d, not a constant", len(swiftui.Supported))
+}
+
+// TestEmptyTestRunIsNotAPassingRun plants both directions of the package-count
+// guard. A `go test` invocation whose pattern matches nothing exits 0 and
+// reports on no packages, which is indistinguishable from success by exit
+// status alone -- the shape this repository has now found in several gates.
+//
+// The two arms are asymmetric on purpose: zeroing a *test* command must go RED
+// and name the command, while zeroing a non-test command must stay green,
+// because `sw_vers` and `go vet` have no package count and never will. Without
+// the second arm the guard could be "fixed" by demanding a count from every
+// command, which would refuse every honest record instead.
+func TestEmptyTestRunIsNotAPassingRun(t *testing.T) {
+	for _, cmd := range []string{
+		"go test -count=1 ./...",
+		"go test -count=1 -tags swiftuioracle ./swiftui/",
+	} {
+		r := validRecord()
+		for i := range r.Commands {
+			if r.Commands[i].Command == cmd {
+				r.Commands[i].Packages = 0
+			}
+		}
+		err := r.Validate()
+		if err == nil {
+			t.Fatalf("%s: exit 0 with no packages accepted; an empty run passes as a green one", cmd)
+		}
+		if !strings.Contains(err.Error(), cmd) {
+			t.Errorf("%s: error does not name the command: %v", cmd, err)
+		}
+		if !strings.Contains(err.Error(), "no packages") {
+			t.Errorf("%s: error does not say what was wrong: %v", cmd, err)
+		}
+	}
+
+	// Null control: the guard must not spread to commands that run no tests.
+	r := validRecord()
+	for i := range r.Commands {
+		if !r.Commands[i].RunsTests() {
+			r.Commands[i].Packages = 0
+		}
+	}
+	if err := r.Validate(); err != nil {
+		t.Fatalf("non-test command with no package count rejected: %v", err)
+	}
+}
+
+// TestRunsTestsClassifiesTheGate pins which of the handoff's eight commands
+// the package-count guard applies to. If a future edit to requiredCommands
+// changed the split -- or RunsTests were narrowed to a literal string -- the
+// guard would quietly stop covering a command while every test above still
+// passed.
+func TestRunsTestsClassifiesTheGate(t *testing.T) {
+	want := map[string]bool{
+		"sw_vers":                      false,
+		"uname -m":                     false,
+		"go build ./...":               false,
+		"CGO_ENABLED=0 go build ./...": false,
+		"go test -count=1 ./...":       true,
+		"go test -count=1 -tags swiftuioracle ./swiftui/":               true,
+		"go test -count=1 -tags swiftuioracle ./example/swiftuicounter": true,
+		"go vet ./swiftui/": false,
+	}
+	if len(want) != len(requiredCommands) {
+		t.Fatalf("expectation covers %d commands, gate has %d", len(want), len(requiredCommands))
+	}
+	tests := 0
+	for _, c := range requiredCommands {
+		w, ok := want[c]
+		if !ok {
+			t.Fatalf("required command %q has no expectation", c)
+		}
+		if got := (CommandResult{Command: c}).RunsTests(); got != w {
+			t.Errorf("RunsTests(%q) = %v, want %v", c, got, w)
+		}
+		if w {
+			tests++
+		}
+	}
+	if tests == 0 {
+		t.Fatal("no command classified as running tests; the guard covers nothing")
+	}
 }

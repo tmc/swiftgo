@@ -295,15 +295,17 @@ func runGit(t *testing.T, dir string, args ...string) {
 }
 
 func completeRuntimeRecord(product, build, hardware string) *runtimematrix.Record {
-	commands := []runtimematrix.CommandResult{
-		{Command: "sw_vers"},
-		{Command: "uname -m"},
-		{Command: "go build ./..."},
-		{Command: "CGO_ENABLED=0 go build ./..."},
-		{Command: "go test -count=1 ./..."},
-		{Command: "go test -count=1 -tags swiftuioracle ./swiftui/"},
-		{Command: "go test -count=1 -tags swiftuioracle ./example/swiftuicounter"},
-		{Command: "go vet ./swiftui/"},
+	// Derived from the gate, not transcribed from it, for the same reason the
+	// artifact below is: a copied list is a second place to update, and this
+	// one silently went stale the moment Validate began requiring a package
+	// count from test commands.
+	var commands []runtimematrix.CommandResult
+	for _, c := range runtimematrix.RequiredCommands() {
+		cr := runtimematrix.CommandResult{Command: c}
+		if cr.RunsTests() {
+			cr.Packages = 1
+		}
+		commands = append(commands, cr)
 	}
 	// Built from the generated inventory, not a pinned length. The previous
 	// fixture was 23 rows all named "planted", which satisfied a count while

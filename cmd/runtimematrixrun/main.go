@@ -131,9 +131,14 @@ func runCommands() []runtimematrix.CommandResult {
 				exit = ee.ExitCode()
 			}
 		}
-		fmt.Fprintf(os.Stderr, "  exit %d\n", exit)
-		results = append(results, runtimematrix.CommandResult{Command: c, Exit: exit})
-		_ = out
+		r := runtimematrix.CommandResult{Command: c, Exit: exit}
+		if r.RunsTests() {
+			r.Packages = countPackageResults(out)
+			fmt.Fprintf(os.Stderr, "  exit %d (%d packages)\n", exit, r.Packages)
+		} else {
+			fmt.Fprintf(os.Stderr, "  exit %d\n", exit)
+		}
+		results = append(results, r)
 	}
 	return results
 }
@@ -213,6 +218,17 @@ func write(path string, rec *runtimematrix.Record) error {
 	return os.WriteFile(path, data, 0o644)
 }
 
+// packageResultRE matches the per-package lines go test prints: "ok",
+// "FAIL", and "?" for a package with no test files.
+var packageResultRE = regexp.MustCompile(`(?m)^(ok|FAIL|\?)\s+\S`)
+
+// countPackageResults counts the packages a go test run reported on. A run
+// whose pattern matches nothing exits 0 having reported on none, which is why
+// this is checked rather than the exit status alone.
+func countPackageResults(out []byte) int {
+	return len(packageResultRE.FindAll(out, -1))
+}
+
 // report prints what the row still owes, and exits non-zero when it owes
 // anything a machine could have supplied. The physical observations are not
 // counted against it: they are the one part no run can produce.
@@ -221,6 +237,11 @@ func report(rec *runtimematrix.Record, short []string) {
 	for _, c := range rec.Commands {
 		if c.Exit != 0 {
 			fmt.Fprintf(os.Stderr, "COMMAND RED: %s (exit %d)\n", c.Command, c.Exit)
+			owed++
+			continue
+		}
+		if c.RunsTests() && c.Packages == 0 {
+			fmt.Fprintf(os.Stderr, "COMMAND EMPTY: %s (exit 0, reported on no packages)\n", c.Command)
 			owed++
 		}
 	}

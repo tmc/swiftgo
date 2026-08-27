@@ -27,12 +27,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/tmc/swiftgo/swiftui"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"sort"
 	"strings"
+
+	"github.com/tmc/swiftgo/swiftui"
 )
 
 // OperationStatus is one operation's oracle and mutation outcome from the S3
@@ -60,6 +61,18 @@ type CommandResult struct {
 	Command string `json:"command"`
 	Exit    int    `json:"exit"`
 	Output  string `json:"output,omitempty"`
+
+	// Packages counts the package result lines a go test command printed.
+	// A go test invocation that matches nothing exits 0 and prints none, so
+	// exit status alone cannot distinguish a passing run from an empty one.
+	// It is zero and omitted for commands that do not run tests.
+	Packages int `json:"packages,omitempty"`
+}
+
+// RunsTests reports whether c is a command whose exit status is only
+// meaningful alongside a nonzero Packages count.
+func (c CommandResult) RunsTests() bool {
+	return strings.Contains(c.Command, "go test")
 }
 
 // Status marks how far a record got. "skeleton" means only the host
@@ -142,8 +155,12 @@ func expectedOperations() int { return len(swiftui.Supported) }
 // Validate rejects an incomplete or internally inconsistent record. The rules
 // mirror the handoff document field for field: every host-identity field must
 // name its host, every required command must have run and exited zero, the
-// execution artifact must hold exactly 23 operations each passing both halves,
-// and all five physical observations must be present and attributed.
+// execution artifact must cover every supported operation, each passing both
+// halves, and all five physical observations must be present and attributed.
+//
+// A go test command is held to more than its exit status: one that matches no
+// packages exits 0 having run nothing, so Validate refuses a recorded test
+// command whose package count is zero.
 func (r *Record) Validate() error {
 	switch r.Status {
 	case StatusSkeleton:
@@ -171,7 +188,8 @@ func (r *Record) Validate() error {
 
 // validateComplete enforces the full runner gate on a complete record: every
 // host-identity field present, every required command run and exited zero,
-// the 23-operation artifact passing both halves, and all five physical
+// the artifact covering every supported operation and passing both halves,
+// and all five physical
 // observations attributed.
 func (r *Record) validateComplete() error {
 	for _, f := range []struct {
@@ -192,6 +210,10 @@ func (r *Record) validateComplete() error {
 	for _, c := range r.Commands {
 		if c.Exit != 0 {
 			return fmt.Errorf("runtime-matrix record: command %q exited %d", c.Command, c.Exit)
+		}
+		if c.RunsTests() && c.Packages == 0 {
+			return fmt.Errorf("runtime-matrix record: command %q exited 0 but reported on no packages; "+
+				"a go test run that matches nothing is not a passing run", c.Command)
 		}
 		run[c.Command] = true
 	}
