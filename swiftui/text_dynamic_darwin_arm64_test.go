@@ -4,12 +4,9 @@ package swiftui
 
 import (
 	"bytes"
-	"context"
 	"fmt"
 	"os"
-	"os/exec"
 	"testing"
-	"time"
 )
 
 // TestTextDynamic runs in a child process because it creates visible hosts.
@@ -119,9 +116,8 @@ func TestTextDynamicMutation(t *testing.T) {
 
 func textDynamicChild(t *testing.T, extra []string, marker string, wantFailure bool) {
 	oracleBridge(t)
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	cmd, ctx, cancel := oracleChildCommand(t, "^TestTextDynamic$")
 	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestTextDynamic$", "-test.timeout=25s")
 	cmd.Env = append(os.Environ(), "SWIFTUI_V2_TEXT_DYNAMIC_CHILD=1")
 	cmd.Env = append(cmd.Env, extra...)
 	out, err := cmd.CombinedOutput()

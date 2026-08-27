@@ -4,15 +4,12 @@ package swiftui
 
 import (
 	"bytes"
-	"context"
 	"errors"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"runtime"
 	"testing"
-	"time"
 	"unsafe"
 )
 
@@ -140,9 +137,8 @@ func TestZStackCompositionMutation(t *testing.T) {
 func zstackChild(t *testing.T, extra []string, marker string) {
 	oracleBridge(t)
 	t.Helper()
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	cmd, ctx, cancel := oracleChildCommand(t, "^TestZStackComposition$")
 	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestZStackComposition$", "-test.timeout=25s")
 	cmd.Env = append(os.Environ(), "SWIFTUI_S2_ZSTACK_CHILD=1")
 	cmd.Env = append(cmd.Env, extra...)
 	out, err := cmd.CombinedOutput()

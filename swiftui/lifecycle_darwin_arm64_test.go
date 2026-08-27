@@ -4,13 +4,10 @@ package swiftui
 
 import (
 	"bytes"
-	"context"
 	"fmt"
 	"os"
-	"os/exec"
 	"strings"
 	"testing"
-	"time"
 )
 
 func TestRunRejectsWrongThread(t *testing.T) {
@@ -143,9 +140,8 @@ func TestLifecycleMutation(t *testing.T) {
 
 func lifecycleChild(t *testing.T, extra []string, marker string, wantFailure bool) {
 	oracleBridge(t)
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	cmd, ctx, cancel := oracleChildCommand(t, "^TestLifecycle$")
 	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestLifecycle$", "-test.timeout=25s")
 	cmd.Env = append(os.Environ(), "SWIFTUI_V2_LIFECYCLE_CHILD=1")
 	cmd.Env = append(cmd.Env, extra...)
 	out, err := cmd.CombinedOutput()

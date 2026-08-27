@@ -4,15 +4,12 @@ package swiftui
 
 import (
 	"bytes"
-	"context"
 	"errors"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"runtime"
 	"testing"
-	"time"
 	"unsafe"
 )
 
@@ -103,9 +100,8 @@ func TestForEachKeyedIDs(t *testing.T) {
 func forEachIDsChild(t *testing.T, wrong bool, wantMarker string) {
 	oracleBridge(t)
 	t.Helper()
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	cmd, ctx, cancel := oracleChildCommand(t, "^TestForEachKeyedIDs$")
 	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestForEachKeyedIDs$", "-test.timeout=25s")
 	cmd.Env = append(os.Environ(), "SWIFTUI_V2_FOREACH_IDS_CHILD=1")
 	if wrong {
 		cmd.Env = append(cmd.Env, "SWIFTUI_V2_FOREACH_IDS_WRONG=1")

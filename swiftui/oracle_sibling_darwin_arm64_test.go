@@ -3,14 +3,17 @@
 package swiftui
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
+	"time"
 )
 
 // The render oracle is not part of this repository. It is the SwiftUIBridge
@@ -113,7 +116,14 @@ func oracleBridge(t testT) string {
 			oracleBuildErr = fmt.Errorf("swift build: %w: %s", err, out)
 			return
 		}
-		oracleBuildDylib = filepath.Join(scratch, "arm64-apple-macosx", "release", "libSwiftUIBridge.dylib")
+		cmd = exec.Command("swift", "build", "-c", "release", "--show-bin-path", "--scratch-path", scratch, "-Xswiftc", "-D", "-Xswiftc", "SWIFTUI_ORACLE")
+		cmd.Dir = swift
+		out, err := cmd.CombinedOutput()
+		if err != nil {
+			oracleBuildErr = fmt.Errorf("swift build --show-bin-path: %w: %s", err, out)
+			return
+		}
+		oracleBuildDylib, oracleBuildErr = oracleDylibPath(out, os.Stat)
 	})
 	// A checkout that is present but does not build is a failure. Only its
 	// absence, decided above, is a skip.
@@ -121,6 +131,160 @@ func oracleBridge(t testT) string {
 		t.Fatal(oracleBuildErr)
 	}
 	return oracleBuildDylib
+}
+
+func oracleDylibPath(binPath []byte, stat func(string) (os.FileInfo, error)) (string, error) {
+	dir := strings.TrimSpace(string(binPath))
+	if dir == "" {
+		return "", fmt.Errorf("swift build --show-bin-path returned an empty path")
+	}
+	if strings.Contains(dir, "\n") {
+		return "", fmt.Errorf("swift build --show-bin-path returned more than one line: %q", dir)
+	}
+	path := filepath.Join(dir, "libSwiftUIBridge.dylib")
+	info, err := stat(path)
+	if err != nil {
+		return "", fmt.Errorf("SwiftUIBridge product missing at SwiftPM bin path %s: %w", path, err)
+	}
+	if !info.Mode().IsRegular() {
+		return "", fmt.Errorf("SwiftUIBridge product at SwiftPM bin path %s is not a regular file", path)
+	}
+	return path, nil
+}
+
+const defaultOracleChildTimeout = 120 * time.Second
+
+func oracleChildTimeout() (time.Duration, error) {
+	text := os.Getenv("SWIFTUI_ORACLE_CHILD_TIMEOUT")
+	if text == "" {
+		return defaultOracleChildTimeout, nil
+	}
+	d, err := time.ParseDuration(text)
+	if err != nil || d <= 0 {
+		return 0, fmt.Errorf("SWIFTUI_ORACLE_CHILD_TIMEOUT=%q is not a positive duration", text)
+	}
+	return d, nil
+}
+
+func oracleChildCommand(t testT, pattern string) (*exec.Cmd, context.Context, context.CancelFunc) {
+	t.Helper()
+	timeout, err := oracleChildTimeout()
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), timeout+15*time.Second)
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run="+pattern, "-test.timeout="+timeout.String())
+	return cmd, ctx, cancel
+}
+
+func TestOracleDylibPathUsesSwiftPMBinPath(t *testing.T) {
+	root := t.TempDir()
+	old := filepath.Join(root, "arm64-apple-macosx", "release", "libSwiftUIBridge.dylib")
+	if err := os.MkdirAll(filepath.Dir(old), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(old, []byte("wrong-layout decoy"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	bin := filepath.Join(root, "out", "Products", "Release")
+	if _, err := oracleDylibPath([]byte(bin+"\n"), os.Stat); err == nil {
+		t.Fatal("old-layout decoy was accepted when the SwiftPM bin path had no dylib")
+	} else {
+		t.Logf("wrong-layout decoy RED: %v", err)
+	}
+	if err := os.MkdirAll(bin, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	want := filepath.Join(bin, "libSwiftUIBridge.dylib")
+	if err := os.WriteFile(want, []byte("dylib"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	got, err := oracleDylibPath([]byte(bin+"\n"), os.Stat)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got != want {
+		t.Fatalf("oracleDylibPath = %q, want %q", got, want)
+	}
+	t.Logf("SwiftPM bin-path product GREEN: %s", got)
+}
+
+func TestOracleChildTimeout(t *testing.T) {
+	t.Setenv("SWIFTUI_ORACLE_CHILD_TIMEOUT", "")
+	got, err := oracleChildTimeout()
+	if err != nil || got != 120*time.Second {
+		t.Fatalf("default timeout = %v, %v; want 120s", got, err)
+	}
+	t.Setenv("SWIFTUI_ORACLE_CHILD_TIMEOUT", "3m")
+	got, err = oracleChildTimeout()
+	if err != nil || got != 3*time.Minute {
+		t.Fatalf("configured timeout = %v, %v; want 3m", got, err)
+	}
+	cmd, ctx, cancel := oracleChildCommand(t, "^TestDecoy$")
+	defer cancel()
+	wantArgs := []string{os.Args[0], "-test.run=^TestDecoy$", "-test.timeout=3m0s"}
+	if strings.Join(cmd.Args, "\x00") != strings.Join(wantArgs, "\x00") {
+		t.Fatalf("oracle child args = %q, want %q", cmd.Args, wantArgs)
+	}
+	deadline, ok := ctx.Deadline()
+	if !ok {
+		t.Fatal("oracle child context has no deadline")
+	}
+	remaining := time.Until(deadline)
+	if remaining < 3*time.Minute || remaining > 3*time.Minute+15*time.Second {
+		t.Fatalf("oracle child context budget = %v, want child timeout plus at most 15s", remaining)
+	}
+	t.Logf("anchored child filter and configured budget GREEN: %q", cmd.Args[1:])
+	t.Setenv("SWIFTUI_ORACLE_CHILD_TIMEOUT", "not-a-duration")
+	if _, err := oracleChildTimeout(); err == nil {
+		t.Fatal("invalid oracle child timeout accepted")
+	} else {
+		t.Logf("invalid timeout RED: %v", err)
+	}
+}
+
+func literal25SecondOracleChildren(files map[string]string) []string {
+	needle := "-test.timeout=" + "25s"
+	var names []string
+	for name, text := range files {
+		if strings.Contains(text, needle) {
+			names = append(names, name)
+		}
+	}
+	return names
+}
+
+func TestOracleChildrenDoNotRestoreTheTm4smBudget(t *testing.T) {
+	decoy := map[string]string{"decoy.go": `exec.Command(os.Args[0], "-test.timeout=` + `25s")`}
+	if got := literal25SecondOracleChildren(decoy); len(got) != 1 || got[0] != "decoy.go" {
+		t.Fatalf("planted literal timeout was not found: %v", got)
+	}
+	t.Log("planted 25-second child budget RED")
+
+	_, file, _, ok := runtime.Caller(0)
+	if !ok {
+		t.Fatal("runtime.Caller failed")
+	}
+	dir := filepath.Dir(file)
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	files := make(map[string]string)
+	for _, entry := range entries {
+		if entry.IsDir() || filepath.Ext(entry.Name()) != ".go" {
+			continue
+		}
+		data, err := os.ReadFile(filepath.Join(dir, entry.Name()))
+		if err != nil {
+			t.Fatal(err)
+		}
+		files[entry.Name()] = string(data)
+	}
+	if got := literal25SecondOracleChildren(files); len(got) != 0 {
+		t.Fatalf("tm4sm-unsafe 25-second oracle child budgets remain: %v", got)
+	}
+	t.Logf("shared oracle child budget GREEN across %d Go files", len(files))
 }
 
 // reportOracleSkips writes the skip tally to stderr, where it is visible

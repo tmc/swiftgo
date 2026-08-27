@@ -4,14 +4,11 @@ package swiftui
 
 import (
 	"bytes"
-	"context"
 	"errors"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"testing"
-	"time"
 )
 
 func TestHStack(t *testing.T) {
@@ -82,9 +79,8 @@ func TestHStackMutation(t *testing.T) {
 }
 func hstackChild(t *testing.T, extra []string, marker string) {
 	oracleBridge(t)
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	cmd, ctx, cancel := oracleChildCommand(t, "^TestHStack$")
 	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestHStack$", "-test.timeout=25s")
 	cmd.Env = append(os.Environ(), "SWIFTUI_V2_HSTACK_CHILD=1")
 	cmd.Env = append(cmd.Env, extra...)
 	out, err := cmd.CombinedOutput()
@@ -164,9 +160,8 @@ func TestSpacerMutation(t *testing.T) {
 }
 func spacerChild(t *testing.T, extra []string, marker string) {
 	oracleBridge(t)
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	cmd, ctx, cancel := oracleChildCommand(t, "^TestSpacer$")
 	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestSpacer$", "-test.timeout=25s")
 	cmd.Env = append(os.Environ(), "SWIFTUI_V2_SPACER_CHILD=1")
 	cmd.Env = append(cmd.Env, extra...)
 	out, err := cmd.CombinedOutput()

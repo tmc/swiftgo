@@ -4,12 +4,9 @@ package swiftui
 
 import (
 	"bytes"
-	"context"
 	"fmt"
 	"os"
-	"os/exec"
 	"testing"
-	"time"
 )
 
 // TestForEachGrowth runs in a child process so an unexpected SwiftUI abort
@@ -121,9 +118,8 @@ func TestForEachGrowthMutation(t *testing.T) {
 func forEachGrowthChild(t *testing.T, extra []string, marker string, wantFailure bool) {
 	oracleBridge(t)
 	t.Helper()
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	cmd, ctx, cancel := oracleChildCommand(t, "^TestForEachGrowth$")
 	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestForEachGrowth$", "-test.timeout=25s")
 	cmd.Env = append(os.Environ(), "SWIFTUI_V2_FOREACH_GROWTH_CHILD=1")
 	cmd.Env = append(cmd.Env, extra...)
 	out, err := cmd.CombinedOutput()

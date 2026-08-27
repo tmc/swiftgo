@@ -4,12 +4,9 @@ package swiftui
 
 import (
 	"bytes"
-	"context"
 	"fmt"
 	"os"
-	"os/exec"
 	"testing"
-	"time"
 )
 
 // TestForEachShrink runs in a child process so an unexpected SwiftUI abort
@@ -137,9 +134,8 @@ func TestForEachShrinkMutation(t *testing.T) {
 
 func forEachShrinkChild(t *testing.T, extra []string, marker string, wantFailure bool) {
 	oracleBridge(t)
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	cmd, ctx, cancel := oracleChildCommand(t, "^TestForEachShrink$")
 	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestForEachShrink$", "-test.timeout=25s")
 	cmd.Env = append(os.Environ(), "SWIFTUI_V2_FOREACH_SHRINK_CHILD=1")
 	cmd.Env = append(cmd.Env, extra...)
 	out, err := cmd.CombinedOutput()

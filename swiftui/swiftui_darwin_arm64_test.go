@@ -664,9 +664,8 @@ func TestVStackMutation(t *testing.T) {
 }
 func vstackChild(t *testing.T, extra []string, marker string) {
 	oracleBridge(t)
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	cmd, ctx, cancel := oracleChildCommand(t, "^TestVStack$")
 	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestVStack$", "-test.timeout=25s")
 	cmd.Env = append(os.Environ(), "SWIFTUI_V2_VSTACK_CHILD=1")
 	cmd.Env = append(cmd.Env, extra...)
 	out, err := cmd.CombinedOutput()
@@ -775,9 +774,8 @@ func TestForEachDuplicateChild(t *testing.T) {
 func forEachChild(t *testing.T, extra []string, marker string, wantFailure bool) {
 	oracleBridge(t)
 	t.Helper()
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	cmd, ctx, cancel := oracleChildCommand(t, "^TestForEach$")
 	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestForEach$", "-test.timeout=25s")
 	cmd.Env = append(os.Environ(), "SWIFTUI_V2_FOREACH_CHILD=1")
 	cmd.Env = append(cmd.Env, extra...)
 	out, err := cmd.CombinedOutput()
@@ -901,9 +899,8 @@ func TestButtonMutation(t *testing.T) {
 func buttonChild(t *testing.T, extra []string, marker string, wantFailure bool) {
 	oracleBridge(t)
 	t.Helper()
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	cmd, ctx, cancel := oracleChildCommand(t, "^TestButton$")
 	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestButton$", "-test.timeout=25s")
 	cmd.Env = append(os.Environ(), "SWIFTUI_V2_BUTTON_CHILD=1")
 	cmd.Env = append(cmd.Env, extra...)
 	out, err := cmd.CombinedOutput()
@@ -1140,9 +1137,8 @@ func TestBindingMutation(t *testing.T) {
 }
 func bindingChild(t *testing.T, extra []string, marker string) {
 	oracleBridge(t)
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	cmd, ctx, cancel := oracleChildCommand(t, "^TestBinding$")
 	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestBinding$", "-test.timeout=25s")
 	cmd.Env = append(os.Environ(), "SWIFTUI_V2_BINDING_CHILD=1")
 	cmd.Env = append(cmd.Env, extra...)
 	out, err := cmd.CombinedOutput()
@@ -1232,9 +1228,8 @@ func boolBindingChild(t *testing.T, extra []string, marker string, wantFailure b
 
 func hostChild(t *testing.T, extra []string, marker string) {
 	oracleBridge(t)
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	cmd, ctx, cancel := oracleChildCommand(t, "^TestHost$")
 	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestHost$", "-test.timeout=25s")
 	cmd.Env = append(os.Environ(), "SWIFTUI_V2_HOST_CHILD=1")
 	cmd.Env = append(cmd.Env, extra...)
 	out, err := cmd.CombinedOutput()
