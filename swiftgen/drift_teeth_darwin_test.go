@@ -91,8 +91,51 @@ func TestCommittedOutputDriftTeeth(t *testing.T) {
 	if len(failures) != 0 {
 		t.Fatalf("null control RED: the freshly generated package does not pass the gate, so no mutation below proves anything:\n%s", strings.Join(failures, "\n"))
 	}
+	measured, skipped, err := driftCoverage(packages, skips)
+	if err != nil || measured != 1 || skipped != 0 {
+		t.Fatalf("null coverage = measured %d skipped %d, want 1/0: %v", measured, skipped, err)
+	}
 	t.Logf("PLANTED ENUMERATOR: found the scratch generated package %s", pkgDir)
-	t.Log("NULL GREEN: freshly generated package passed the drift gate")
+	t.Logf("NULL GREEN coverage: %d discovered, %d measured, %d skipped", len(packages), measured, skipped)
+
+	// A present generated package whose recorded input is absent is not a
+	// PASS and not drift. It is a loud SKIP naming the package and input.
+	t.Run("missing input skips loudly", func(t *testing.T) {
+		root, pkgDir := scratchGenerated(t)
+		man, err := ReadManifest(pkgDir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		missing := filepath.Join(pkgDir, "planted-missing-library.dylib")
+		man.Library = missing
+		writeGenManifest(t, filepath.Join(pkgDir, manifestName), man)
+
+		packages, failures, skips := runDriftGate(t, root)
+		if len(failures) != 0 {
+			t.Fatalf("missing input was called drift instead of SKIP: %v", failures)
+		}
+		if decideDriftOutcome(failures, skips) != driftSkip {
+			t.Fatalf("missing input outcome was not SKIP: failures=%v skips=%v", failures, skips)
+		}
+		measured, skipped, err := driftCoverage(packages, skips)
+		if err != nil || len(packages) != 1 || measured != 0 || skipped != 1 {
+			t.Fatalf("missing-input coverage = discovered %d measured %d skipped %d, want 1/0/1: %v", len(packages), measured, skipped, err)
+		}
+		joined := strings.Join(skips, "\n")
+		if !strings.Contains(joined, pkgDir) || !strings.Contains(joined, missing) {
+			t.Fatalf("SKIP does not name its package and missing precondition:\n%s", joined)
+		}
+		t.Logf("PLANTED SKIP coverage: %d discovered, %d measured, %d skipped; %s", len(packages), measured, skipped, joined)
+	})
+
+	t.Run("failure dominates skip", func(t *testing.T) {
+		failures := []string{"planted drift failure"}
+		skips := []string{"planted missing input"}
+		if got := decideDriftOutcome(failures, skips); got != driftFail {
+			t.Fatalf("failure plus skip outcome = %v, want FAIL", got)
+		}
+		t.Logf("PLANTED RED precedence: failure=%q dominates skip=%q", failures[0], skips[0])
+	})
 
 	// Construct the empty population that the default gate used to describe
 	// as vacuous and then accept. Removing every generated banner in a scratch

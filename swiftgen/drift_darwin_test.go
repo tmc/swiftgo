@@ -38,17 +38,74 @@ const manifestName = ManifestName
 
 const noGeneratedPackages = "VACUOUS: no committed generated package, so this gate compared nothing and its pass is not evidence that committed output is current"
 
+type driftOutcome int
+
+const (
+	driftPass driftOutcome = iota
+	driftSkip
+	driftFail
+)
+
+func decideDriftOutcome(failures, skips []string) driftOutcome {
+	// Failures dominate skips. A missing host input must not hide real drift
+	// in another package by turning the whole run into SKIP.
+	if len(failures) > 0 {
+		return driftFail
+	}
+	if len(skips) > 0 {
+		return driftSkip
+	}
+	return driftPass
+}
+
+func driftCoverage(packages map[string][]string, skips []string) (measured, skipped int, err error) {
+	for dir := range packages {
+		wasSkipped := false
+		for _, reason := range skips {
+			if strings.Contains(reason, dir) {
+				wasSkipped = true
+				break
+			}
+		}
+		if wasSkipped {
+			skipped++
+		} else {
+			measured++
+		}
+	}
+	for _, reason := range skips {
+		named := false
+		for dir := range packages {
+			if strings.Contains(reason, dir) {
+				named = true
+				break
+			}
+		}
+		if !named {
+			return 0, 0, fmt.Errorf("skip does not name an enumerated package: %s", reason)
+		}
+	}
+	return measured, skipped, nil
+}
+
 // TestCommittedOutputIsCurrent is the drift gate over this repository.
 func TestCommittedOutputIsCurrent(t *testing.T) {
 	root := ".."
 	packages := findGeneratedPackages(t, root)
-	t.Logf("generated packages outside testdata: %d", len(packages))
 	failures, skips := generatedDriftFailures(t, root, packages)
+	measured, skipped, err := driftCoverage(packages, skips)
+	if err != nil {
+		t.Error(err)
+	}
+	t.Logf("generated package coverage: %d discovered, %d measured, %d skipped", len(packages), measured, skipped)
 	for _, s := range skips {
 		t.Logf("SKIPPED, which is not evidence: %s", s)
 	}
 	for _, f := range failures {
 		t.Error(f)
+	}
+	if decideDriftOutcome(failures, skips) == driftSkip {
+		t.Skipf("SKIPPED: %d generated package(s) were not measured: %s", skipped, strings.Join(skips, "; "))
 	}
 }
 
