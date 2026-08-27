@@ -367,7 +367,7 @@ func TestF2SDKWideAccounting(t *testing.T) {
 	files := f2Discover(t)
 	if err := f2CheckBaseline(files, sdkRoot(t)); err != nil {
 		if errors.Is(err, errF2ForeignSDK) {
-			fixture.SkipOrFail(t, "%v; re-derive the baseline on this host to record a second SDK", err)
+			fixture.Foreign(t, "%v; re-derive the baseline on this host to record a second SDK", err)
 			return
 		}
 		t.Fatal(err)

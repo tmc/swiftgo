@@ -268,7 +268,7 @@ func TestFrameworkCorrespondence(t *testing.T) {
 	// the case this check exists for, and it is untouched.
 	switch correspondenceSDKVerdict(want.Provenance, live) {
 	case sdkForeign:
-		fixture.SkipOrFail(t, "correspondence corpus is frozen against SDK %s (%s) at %s; this host has SDK %s (%s) at %s. "+
+		fixture.Foreign(t, "correspondence corpus is frozen against SDK %s (%s) at %s; this host has SDK %s (%s) at %s. "+
 			"The corpus cannot be evaluated here: re-derive it on this host to record a second SDK, or run this test on the recording host",
 			want.Provenance.SDKVersion, want.Provenance.SDKBuild, want.Provenance.SDKRoot,
 			live.SDKVersion, live.SDKBuild, live.SDKRoot)

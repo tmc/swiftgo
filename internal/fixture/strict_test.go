@@ -46,6 +46,54 @@ func TestSkipOrFail(t *testing.T) {
 	}
 }
 
+// TestForeignAbstainsUnderStrict is the regression arm for a fix that did not
+// fix anything.
+//
+// Three corpora frozen against one SDK were changed to abstain on a foreign
+// host, and the abstention was routed through SkipOrFail. Strict is true by
+// default, so every one of them still called Fatalf, and `go test ./...`
+// remained unable to exit 0 on any host but the recording one -- which is item
+// 5 of the release gate that wants two distinct hosts. The commits changed the
+// message and not the outcome, and it was reported as fixed on the strength of
+// reading the code rather than running it anywhere else.
+//
+// Both rows must hold. The strict row is the one that was broken; the
+// permissive row is what makes it a claim about Foreign rather than about the
+// environment the test happens to run in.
+func TestForeignAbstainsUnderStrict(t *testing.T) {
+	for _, allowSkip := range []string{"", "1"} {
+		name := "strict"
+		if allowSkip != "" {
+			name = "permissive"
+		}
+		t.Run(name, func(t *testing.T) {
+			t.Setenv("SWIFTGO_ALLOW_SKIP", allowSkip)
+			s := &stubTB{}
+			Foreign(s, "corpus frozen against SDK %s; this host has %s", "26.5", "27.0")
+			if s.fatal {
+				t.Error("Foreign called Fatalf; a host with a different SDK cannot pass, " +
+					"so the two-host release gate is unreachable")
+			}
+			if !s.skip {
+				t.Error("Foreign did not abstain")
+			}
+		})
+	}
+}
+
+// TestSkipOrFailStaysStrict pins the distinction Foreign relies on. If a later
+// edit made SkipOrFail permissive by default to "fix" the same symptom, a
+// missing toolchain would start passing as a green run, which is the failure
+// SkipOrFail exists to prevent.
+func TestSkipOrFailStaysStrict(t *testing.T) {
+	t.Setenv("SWIFTGO_ALLOW_SKIP", "")
+	s := &stubTB{}
+	SkipOrFail(s, "swiftc not installed")
+	if !s.fatal {
+		t.Fatal("SkipOrFail skipped a missing toolchain by default; an absent oracle now reads as a pass")
+	}
+}
+
 func TestFindInterface(t *testing.T) {
 	tests := []struct {
 		name   string

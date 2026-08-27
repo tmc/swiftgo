@@ -121,7 +121,7 @@ func TestB0LedgerGate(t *testing.T) {
 		// A foreign toolchain is a fact about this host, not a finding about
 		// the generator. See swiftgen.ErrForeignToolchain.
 		if errors.Is(err, ErrForeignToolchain) {
-			fixture.SkipOrFail(t, "B0 ledger cannot be evaluated here: %v", err)
+			fixture.Foreign(t, "B0 ledger cannot be evaluated here: %v", err)
 			return
 		}
 		t.Fatalf("B0 ledger provenance RED: %v", err)
@@ -139,7 +139,7 @@ func TestB0LedgerProvenanceTeeth(t *testing.T) {
 	current := currentFixtureLedgerProvenance(t)
 	if err := ledger.CheckProvenance(current); err != nil {
 		if errors.Is(err, ErrForeignToolchain) {
-			fixture.SkipOrFail(t, "B0 provenance teeth cannot be evaluated here: %v", err)
+			fixture.Foreign(t, "B0 provenance teeth cannot be evaluated here: %v", err)
 			return
 		}
 		t.Fatalf("null control RED: %v", err)
