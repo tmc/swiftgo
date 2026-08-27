@@ -336,30 +336,86 @@ func TestF1GeneratedFilesMatchTheirManifest(t *testing.T) {
 		man.Compatibility.InterfaceSHA256)
 }
 
+const coreAIModelEnv = "SWIFTGO_COREAI_MODEL"
+
+func modelChainMissingPrecondition(coreAI bool, why, model string) string {
+	if !coreAI {
+		return fmt.Sprintf("UNRESOLVED, which is not a pass: missing precondition CoreAI framework: %s", why)
+	}
+	if model == "" {
+		return "UNRESOLVED, which is not a pass: missing precondition " + coreAIModelEnv +
+			": set it to a loadable .aimodel and re-run"
+	}
+	return ""
+}
+
+func TestF1ModelChainPreconditionDiagnostics(t *testing.T) {
+	tests := []struct {
+		name    string
+		coreAI  bool
+		why     string
+		model   string
+		missing string
+	}{
+		{
+			name:    "CoreAI-absent",
+			why:     "framework not found",
+			missing: "UNRESOLVED, which is not a pass: missing precondition CoreAI framework: framework not found",
+		},
+		{
+			name:    "model-input-absent",
+			coreAI:  true,
+			missing: "UNRESOLVED, which is not a pass: missing precondition SWIFTGO_COREAI_MODEL: set it to a loadable .aimodel and re-run",
+		},
+		{
+			name:   "all-present",
+			coreAI: true,
+			model:  "/models/tiny.aimodel",
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if got := modelChainMissingPrecondition(test.coreAI, test.why, test.model); got != test.missing {
+				t.Fatalf("modelChainMissingPrecondition() = %q, want %q", got, test.missing)
+			}
+		})
+	}
+}
+
 // TestF1ModelChainReachability asks the question this slice could not answer
-// from the ABI side: whether the receiver chain past AIModelCache.default is
-// reachable at all on this host.
+// from the ABI side: whether a CoreAI model and one of its inference functions
+// are loadable on this host.
 //
 // It is a Swift probe rather than a Go one on purpose. `model(for:options:)`
 // takes two resilient struct arguments this generator refuses by name — one of
 // them a Foundation.URL, whose module was not read — so no generated binding
 // calls it, and the question of whether an asset exists must not be confused
 // with the question of whether swiftgo can call the function. Swift can call
-// it; if Swift cannot load a model either, the blocker is the asset.
+// it; this test takes the model as an explicit input so a search that finds
+// nothing cannot pass.
 //
-// The outcomes are three and the test tells them apart:
+// REFUTED 2026-08-26: the previous probe passed 300 candidate directories to
+// AIModelCache.default.model(for:options:) and reported that none loaded. That
+// API only looks for an existing specialization in the cache; it does not
+// specialize its input. On mac2, it returned nil for a valid manufactured
+// asset that try await AIModel(contentsOf:options:) then loaded, after which
+// loadFunction(named: "main") also succeeded. The 300 nil results measured the
+// cache, not whether those assets were loadable.
 //
-//   - a model loads: the chain is reachable, and this FAILS, because the
-//     refusals this slice ships were written on the premise that it is not.
-//   - the call is made and every model is rejected: the chain works and the
-//     asset does not, which is a real result and is reported as a SKIP naming
-//     the count, because a null result is UNRESOLVED and not a pass.
-//   - the probe does not build or run: a hard failure, because "no model
-//     loaded" and "nothing was tried" must never read the same.
+// A run with an input first drives a corrupt planted asset through the same
+// probe and requires it to fail. Only then may the supplied asset and its main
+// function load. With no input the test skips explicitly; a build failure,
+// corrupt control that loads, or valid control that does not load is a hard
+// failure.
 func TestF1ModelChainReachability(t *testing.T) {
 	present, why := coreAIPresent()
-	if !present {
-		requireCoreAIHost(t, "%s is not on this host: %v", coreAIFramework, why)
+	model := os.Getenv(coreAIModelEnv)
+	missing := modelChainMissingPrecondition(present, fmt.Sprint(why), model)
+	if missing != "" {
+		if !present {
+			requireCoreAIHost(t, "%s", missing)
+		}
+		t.Skip(missing)
 	}
 	swiftc, err := exec.LookPath("swiftc")
 	if err != nil {
@@ -371,87 +427,84 @@ func TestF1ModelChainReachability(t *testing.T) {
 		t.Fatal(err)
 	}
 	bin := filepath.Join(dir, "chain")
-	if out, err := exec.Command(swiftc, "-O", "-o", bin, src).CombinedOutput(); err != nil {
+	// The probe uses async @main, so Swift requires -parse-as-library. Its
+	// omission was observed making swiftc fail here, before either arm ran.
+	// Keep a compiler failure fatal: an instrument that did not build has not
+	// measured a model.
+	if out, err := exec.Command(swiftc, "-parse-as-library", "-O", "-o", bin, src).CombinedOutput(); err != nil {
 		t.Fatalf("the probe did not build, so nothing was tried:\nswiftc: %v\n%s", err, out)
 	}
-	out, err := exec.Command(bin).CombinedOutput()
-	text := string(out)
-	if err != nil {
-		t.Fatalf("the probe did not run, so nothing was tried: %v\n%s", err, text)
+	corrupt := filepath.Join(dir, "corrupt.aimodel")
+	if err := os.Mkdir(corrupt, 0o755); err != nil {
+		t.Fatal(err)
 	}
-	t.Logf("model chain probe:\n%s", text)
-
-	var tried, loaded int
-	for _, line := range strings.Split(text, "\n") {
-		switch {
-		case strings.HasPrefix(line, "TRIED "):
-			fmt.Sscanf(line, "TRIED %d", &tried)
-		case strings.HasPrefix(line, "LOADED "):
-			fmt.Sscanf(line, "LOADED %d", &loaded)
+	if err := os.WriteFile(filepath.Join(corrupt, "invalid"), []byte("not a model"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Run("planted-corrupt-asset-RED", func(t *testing.T) {
+		out, err := exec.Command(bin, corrupt).CombinedOutput()
+		if err == nil {
+			t.Fatalf("planted corrupt asset loaded; the gate cannot distinguish a valid model from invalid input:\n%s", out)
 		}
-	}
-	if tried == 0 {
-		t.Fatal("the probe reported no candidates at all, so \"no model loaded\" would be a statement about the search and not about the host")
-	}
-	if loaded > 0 {
-		t.Fatalf("a CoreAI model loaded on this host (%d of %d candidates), so the receiver chain past AIModelCache.default is reachable and the refusals this slice ships for model(for:options:) and loadFunction(named:) are premised on something that is no longer true",
-			loaded, tried)
-	}
-	t.Skipf("UNRESOLVED, which is not a pass: %d candidate model directories were driven through AIModelCache.default.model(for:options:) in Swift on this host and none loaded, so loadFunction(named:) was not reached by any route, Swift's included",
-		tried)
+		if !strings.Contains(string(out), "MODEL ERROR") {
+			t.Fatalf("planted corrupt asset went red for an unknown reason: %v\n%s", err, out)
+		}
+		// This decoy proves that the loader rejects a malformed package before
+		// inspecting its graph. It does not prove semantic graph validation.
+		t.Logf("planted corrupt asset RED:\n%s", out)
+	})
+
+	t.Run("valid-asset-missing-function-RED", func(t *testing.T) {
+		out, err := exec.Command(bin, model, "planted-missing").CombinedOutput()
+		if err == nil {
+			t.Fatalf("a missing function loaded from the valid asset:\n%s", out)
+		}
+		if !strings.Contains(string(out), "FUNCTION MISSING planted-missing") {
+			t.Fatalf("the missing-function decoy went red for an unknown reason: %v\n%s", err, out)
+		}
+		t.Logf("valid asset with missing function RED:\n%s", out)
+	})
+
+	t.Run("supplied-model-and-main-GREEN", func(t *testing.T) {
+		out, err := exec.Command(bin, model, "main").CombinedOutput()
+		if err != nil {
+			t.Fatalf("the supplied model did not load: %v\n%s", err, out)
+		}
+		text := string(out)
+		if !strings.Contains(text, "MODEL LOADED") || !strings.Contains(text, "FUNCTION LOADED main") {
+			t.Fatalf("the supplied model did not prove the complete model/function chain:\n%s", text)
+		}
+		t.Logf("valid asset GREEN:\n%s", text)
+	})
 }
 
-// modelChainProbe drives every compiled-model directory this host has through
-// the full chain in Swift and reports what each one did. It names no path as a
-// literal: the candidate list is read off this machine.
+// modelChainProbe specializes one explicit input and loads its main function.
 const modelChainProbe = `
 import CoreAI
 import Foundation
 
-let roots = [
-  "/System/Library/AssetsV2",
-  "/System/Library/CoreServices",
-  "/System/Library/Frameworks",
-  "/System/Library/PrivateFrameworks",
-  "/Library",
-  "/usr/share",
-]
-var candidates: [URL] = []
-let fm = FileManager.default
-for root in roots {
-  guard let e = fm.enumerator(at: URL(fileURLWithPath: root), includingPropertiesForKeys: [.isDirectoryKey],
-                              options: [.skipsHiddenFiles], errorHandler: { _, _ in true }) else { continue }
-  for case let url as URL in e {
-    let ext = url.pathExtension
-    if ext == "mlmodelc" || ext == "mlpackage" || ext == "mlmodel" || ext == "aimodel" {
-      candidates.append(url)
-      e.skipDescendants()
+@main
+struct Probe {
+  static func main() async {
+    guard CommandLine.arguments.count == 2 || CommandLine.arguments.count == 3 else {
+      print("USAGE ERROR")
+      exit(64)
     }
-  }
-}
-var loaded = 0
-var reasons: [String: Int] = [:]
-var loadedNames: [String] = []
-for url in candidates {
-  do {
-    let m = try AIModelCache.default.model(for: url, options: .default)
-    if let m {
-      loaded += 1
-      loadedNames.append(url.lastPathComponent)
-      for name in ["main", "forward", "predict", "model", "infer"] {
-        if let f = try? m.loadFunction(named: name), f != nil {
-          print("FUNCTION \(url.lastPathComponent) \(name)")
-        }
+    let url = URL(fileURLWithPath: CommandLine.arguments[1])
+    let functionName = CommandLine.arguments.count == 3 ? CommandLine.arguments[2] : "main"
+    do {
+      let model = try await AIModel(contentsOf: url, options: .default)
+      print("MODEL LOADED")
+      guard let function = try model.loadFunction(named: functionName) else {
+        print("FUNCTION MISSING \(functionName)")
+        exit(3)
       }
-    } else {
-      reasons["returned nil", default: 0] += 1
+      _ = function
+      print("FUNCTION LOADED \(functionName)")
+    } catch {
+      print("MODEL ERROR \(type(of: error)): \(error)")
+      exit(1)
     }
-  } catch {
-    reasons["\(type(of: error))", default: 0] += 1
   }
 }
-print("TRIED \(candidates.count)")
-print("LOADED \(loaded)")
-for n in loadedNames { print("LOADEDNAME \(n)") }
-for (k, v) in reasons.sorted(by: { $0.key < $1.key }) { print("OUTCOME \(v) \(k)") }
 `
