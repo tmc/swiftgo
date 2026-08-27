@@ -3,6 +3,7 @@ package swiftui
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"io"
 	"os"
 	"os/exec"
@@ -39,6 +40,10 @@ func TestGeneratedSupported(t *testing.T) {
 	if err := json.Unmarshal(manifest, &operations); err != nil {
 		t.Fatal(err)
 	}
+	if err := validateSupportedOperations(operations); err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("supported operation population: %d", len(operations))
 	if s1ConservationCheck != nil {
 		s1ConservationCheck(t, operations)
 	}
@@ -94,6 +99,36 @@ type supportedOperation struct {
 	S1Identities []string `json:"s1_identities"`
 }
 
+func validateSupportedOperations(operations []supportedOperation) error {
+	if len(operations) == 0 {
+		return fmt.Errorf("supported operation manifest is empty: instrument broken, not a pass")
+	}
+	validName := regexp.MustCompile(`^[A-Za-z0-9_]+$`)
+	for _, op := range operations {
+		if op.Name == "" || op.Oracle == "" || op.Mutation == "" {
+			return fmt.Errorf("incomplete operation: %+v", op)
+		}
+		if !validName.MatchString(op.Oracle) || !validName.MatchString(op.Mutation) {
+			return fmt.Errorf("unsafe test name: %+v", op)
+		}
+	}
+	return nil
+}
+
+func supportedTestPattern(names []string) (string, error) {
+	if len(names) == 0 {
+		return "", fmt.Errorf("refusing to construct go test -run filter from zero names: ^()$ matches nothing and is not a pass")
+	}
+	quoted := make([]string, len(names))
+	for i, name := range names {
+		if !regexp.MustCompile(`^[A-Za-z0-9_]+$`).MatchString(name) {
+			return "", fmt.Errorf("unsafe test name %q", name)
+		}
+		quoted[i] = regexp.QuoteMeta(name)
+	}
+	return "^(" + strings.Join(quoted, "|") + ")$", nil
+}
+
 type executionTestEvent struct {
 	Test   string `json:"Test"`
 	Action string `json:"Action"`
@@ -131,8 +166,11 @@ func TestGeneratedSupportedExecution(t *testing.T) {
 	for _, op := range manifest {
 		names = append(names, op.Oracle, op.Mutation)
 	}
-	pattern := "^(" + strings.Join(names, "|") + ")$"
-	cmd := exec.Command("go", "test", "-json", "-tags", "swiftuioracle", "-run", pattern, ".")
+	pattern, err := supportedTestPattern(names)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command("go", "test", "-json", "-tags", "swiftuioracle", "-count=1", "-timeout=90m", "-run", pattern, ".")
 	cmd.Env = os.Environ()
 	// The named oracles need the github.com/tmc/swiftui checkout (see
 	// oracle_sibling_darwin_arm64_test.go). Require it: this gate was asked
@@ -141,24 +179,20 @@ func TestGeneratedSupportedExecution(t *testing.T) {
 	cmd.Env = append(cmd.Env, "SWIFTUI_EXECUTION_MANIFEST=0", "SWIFTUI_ORACLE_REQUIRED=1")
 	cmd.Dir = "."
 	out, err := cmd.Output()
-	passed := make(map[string]bool)
-	dec := json.NewDecoder(strings.NewReader(string(out)))
-	for {
-		var event executionTestEvent
-		if decodeErr := dec.Decode(&event); decodeErr == io.EOF {
-			break
-		} else if decodeErr != nil {
-			break
-		}
-		if event.Action == "pass" && event.Test != "" {
-			passed[event.Test] = true
-		}
+	passed, rows, parseErr := executionPasses(out)
+	if parseErr != nil {
+		t.Fatal(parseErr)
 	}
+	t.Logf("execution report rows: %d for %d exact test names", rows, len(names))
 	report := executionManifest{Go: runtime.Version(), OS: runtime.GOOS, Arch: runtime.GOARCH}
 	for _, op := range manifest {
-		op.OraclePass = passed[op.Oracle]
-		op.MutationPass = passed[op.Mutation]
-		report.Operations = append(report.Operations, op)
+		report.Operations = append(report.Operations, executionOperation{
+			Name:         op.Name,
+			Oracle:       op.Oracle,
+			OraclePass:   passed[op.Oracle],
+			Mutation:     op.Mutation,
+			MutationPass: passed[op.Mutation],
+		})
 	}
 	data, marshalErr := json.MarshalIndent(report, "", "  ")
 	if marshalErr != nil {
@@ -177,25 +211,98 @@ func TestGeneratedSupportedExecution(t *testing.T) {
 	}
 }
 
-func readSupportedManifest(t *testing.T) []executionOperation {
+func readSupportedManifest(t *testing.T) []supportedOperation {
 	t.Helper()
 	data, err := os.ReadFile("../internal/swiftuiprobe/testdata/v2/operations.json")
 	if err != nil {
 		t.Fatal(err)
 	}
-	var operations []executionOperation
+	var operations []supportedOperation
 	if err := json.Unmarshal(data, &operations); err != nil {
 		t.Fatal(err)
 	}
-	for _, op := range operations {
-		if op.Name == "" || op.Oracle == "" || op.Mutation == "" {
-			t.Fatalf("incomplete operation: %+v", op)
-		}
-		if regexp.MustCompile(`[^A-Za-z0-9_]`).MatchString(op.Oracle) || regexp.MustCompile(`[^A-Za-z0-9_]`).MatchString(op.Mutation) {
-			t.Fatalf("unsafe test name: %+v", op)
-		}
+	if err := validateSupportedOperations(operations); err != nil {
+		t.Fatal(err)
 	}
 	return operations
+}
+
+func executionPasses(out []byte) (map[string]bool, int, error) {
+	passed := make(map[string]bool)
+	rows := 0
+	dec := json.NewDecoder(strings.NewReader(string(out)))
+	for {
+		var event executionTestEvent
+		if err := dec.Decode(&event); err == io.EOF {
+			break
+		} else if err != nil {
+			return nil, rows, fmt.Errorf("decode go test -json output: %w", err)
+		}
+		if event.Test == "" {
+			continue
+		}
+		rows++
+		if event.Action == "pass" {
+			passed[event.Test] = true
+		}
+	}
+	if rows == 0 {
+		return nil, 0, fmt.Errorf("go test -json produced zero named test rows: instrument broken, not a pass")
+	}
+	return passed, rows, nil
+}
+
+func TestGeneratedSupportedPopulationTeeth(t *testing.T) {
+	const decoy = "TestSupportedOperationDecoy"
+	planted := []supportedOperation{{Name: "planted", Oracle: decoy, Mutation: decoy + "Mutation"}}
+	if err := validateSupportedOperations(planted); err != nil {
+		t.Fatalf("PLANTED enumerator decoy rejected: %v", err)
+	}
+	pattern, err := supportedTestPattern([]string{planted[0].Oracle, planted[0].Mutation})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("PLANTED ENUMERATOR: 1 operation produced exact filter %s", pattern)
+
+	if err := validateSupportedOperations(nil); err == nil {
+		t.Fatal("PLANTED empty manifest passed")
+	} else {
+		t.Logf("PLANTED RED empty manifest: %v", err)
+	}
+	if _, err := supportedTestPattern(nil); err == nil {
+		t.Fatal("PLANTED empty name list constructed a filter")
+	} else {
+		t.Logf("PLANTED RED empty filter construction: %v", err)
+	}
+	if err := validateSupportedOperations([]supportedOperation{{Name: "incomplete", Oracle: decoy}}); err == nil {
+		t.Fatal("PLANTED incomplete operation passed")
+	} else {
+		t.Logf("PLANTED RED incomplete operation: %v", err)
+	}
+	if _, _, err := executionPasses(nil); err == nil {
+		t.Fatal("PLANTED zero report rows passed")
+	} else {
+		t.Logf("PLANTED RED zero report rows: %v", err)
+	}
+
+	events := fmt.Sprintf("{\"Action\":\"run\",\"Test\":%q}\n{\"Action\":\"pass\",\"Test\":%q}\n", decoy, decoy)
+	passed, rows, err := executionPasses([]byte(events))
+	if err != nil || rows != 2 || !passed[decoy] {
+		t.Fatalf("NULL GREEN decoy execution rows=%d passed=%v err=%v", rows, passed, err)
+	}
+
+	data, err := os.ReadFile("../internal/swiftuiprobe/testdata/v2/operations.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var tracked []supportedOperation
+	if err := json.Unmarshal(data, &tracked); err != nil {
+		t.Fatal(err)
+	}
+	if err := validateSupportedOperations(tracked); err != nil {
+		t.Fatalf("tracked manifest RED: %v", err)
+	}
+	t.Logf("NULL GREEN: tracked supported operation population is %d", len(tracked))
 }
 
 // To verify the named-test check itself, replace an oracle name in the
