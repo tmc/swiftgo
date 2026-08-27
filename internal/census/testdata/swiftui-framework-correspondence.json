@@ -1,5 +1,24 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
+  "provenance": {
+    "reproduced_on_host": "m4max.local",
+    "sdk_root": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "sdk_version": "26.5",
+    "sdk_build": "25F70",
+    "hash_command": "shasum -a 256 <sdk_root>/<interface_path>",
+    "inputs": [
+      {
+        "module": "SwiftUI",
+        "interface_path": "System/Library/Frameworks/SwiftUI.framework/Modules/SwiftUI.swiftmodule/arm64e-apple-macos.swiftinterface",
+        "sha256": "da276921c83f2fa0e00bb3892865cfb4d3326d895984947c260b018306433bef"
+      },
+      {
+        "module": "SwiftUICore",
+        "interface_path": "System/Library/Frameworks/SwiftUICore.framework/Modules/SwiftUICore.swiftmodule/arm64e-apple-macos.swiftinterface",
+        "sha256": "18577568a167a7ab27abd42968891cf913d455a9bbd3d30b01eda8f8011af0db"
+      }
+    ]
+  },
   "states_by_count": {
     "MAPPED": 22,
     "UNMAPPED": 430

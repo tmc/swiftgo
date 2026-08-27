@@ -1,17 +1,91 @@
 package census
 
 import (
+	"crypto/sha256"
 	"encoding/json"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"sort"
 	"strings"
 	"testing"
 
 	"github.com/tmc/swiftgo/swiftinterface"
 )
+
+type correspondenceInput struct {
+	Module        string `json:"module"`
+	InterfacePath string `json:"interface_path"`
+	SHA256        string `json:"sha256"`
+}
+
+type correspondenceProvenance struct {
+	ReproducedOnHost string                `json:"reproduced_on_host"`
+	SDKRoot          string                `json:"sdk_root"`
+	SDKVersion       string                `json:"sdk_version"`
+	SDKBuild         string                `json:"sdk_build"`
+	HashCommand      string                `json:"hash_command"`
+	Inputs           []correspondenceInput `json:"inputs"`
+}
+
+type correspondenceEntry struct {
+	Name       string `json:"name"`
+	Kind       string `json:"kind"`
+	File       string `json:"file"`
+	State      string `json:"state"`
+	Module     string `json:"framework_declared_module,omitempty"`
+	ManglingMo string `json:"framework_mangling_module,omitempty"`
+	Parent     string `json:"framework_parent,omitempty"`
+	DeclKind   string `json:"framework_decl_kind,omitempty"`
+	Evidence   string `json:"evidence,omitempty"`
+}
+
+type correspondenceArtifact struct {
+	SchemaVersion int                      `json:"schemaVersion"`
+	Provenance    correspondenceProvenance `json:"provenance"`
+	States        map[string]int           `json:"states_by_count"`
+	ByDeclaredMod map[string]int           `json:"mapped_by_declared_module"`
+	Rows          []correspondenceEntry    `json:"rows"`
+}
+
+func validateCorrespondenceArtifact(want, got correspondenceArtifact) (int, error) {
+	p := want.Provenance
+	if p.ReproducedOnHost == "" || p.SDKRoot == "" || p.SDKVersion == "" || p.SDKBuild == "" || p.HashCommand == "" {
+		return 0, fmt.Errorf("correspondence provenance is incomplete: host, SDK root/version/build, and hash command are required")
+	}
+	if len(p.Inputs) != 2 {
+		return 0, fmt.Errorf("correspondence provenance names %d interface inputs, want 2", len(p.Inputs))
+	}
+	for _, in := range p.Inputs {
+		if in.Module == "" || in.InterfacePath == "" || in.SHA256 == "" {
+			return 0, fmt.Errorf("correspondence provenance has an incomplete interface input: %+v", in)
+		}
+	}
+	if len(want.Rows) == 0 {
+		return 0, fmt.Errorf("correspondence has no rows: instrument broken, not a pass")
+	}
+	if !reflect.DeepEqual(want, got) {
+		return 0, fmt.Errorf("correspondence output differs with the recorded SDK inputs; this is code or manifest drift")
+	}
+	return len(got.Rows), nil
+}
+
+func correspondenceSDKValue(sdk, arg string) (string, error) {
+	cmd := exec.Command("xcrun", "--sdk", "macosx", arg)
+	cmd.Env = append(os.Environ(), "SDKROOT="+sdk)
+	out, err := cmd.Output()
+	return strings.TrimSpace(string(out)), err
+}
+
+func correspondenceSHA256(path string) (string, error) {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprintf("%x", sha256.Sum256(b)), nil
+}
 
 // TestFrameworkCorrespondence builds and validates the per-row
 // framework-correspondence column (preregistration:
@@ -38,6 +112,10 @@ func TestFrameworkCorrespondence(t *testing.T) {
 			t.Fatalf("resolve SDK: %v", err)
 		}
 	}
+	sdk, err := filepath.EvalSymlinks(sdk)
+	if err != nil {
+		t.Fatalf("resolve SDK path %s: %v", sdk, err)
+	}
 	fw := filepath.Join(sdk, "System", "Library", "Frameworks")
 
 	type modRef struct {
@@ -60,6 +138,7 @@ func TestFrameworkCorrespondence(t *testing.T) {
 				t.Fatalf("no swiftinterface for %s: %v", m.name, err)
 			}
 		}
+		m.iface = hits[0]
 		f, err := swiftinterface.ParseModuleFile(hits[0], m.name)
 		if err != nil {
 			t.Fatalf("parse %s: %v", hits[0], err)
@@ -109,26 +188,47 @@ func TestFrameworkCorrespondence(t *testing.T) {
 		return false
 	}
 
-	type entry struct {
-		Name       string `json:"name"`
-		Kind       string `json:"kind"`
-		File       string `json:"file"`
-		State      string `json:"state"`
-		Module     string `json:"framework_declared_module,omitempty"`
-		ManglingMo string `json:"framework_mangling_module,omitempty"`
-		Parent     string `json:"framework_parent,omitempty"`
-		DeclKind   string `json:"framework_decl_kind,omitempty"`
-		Evidence   string `json:"evidence,omitempty"`
+	wantRaw, err := os.ReadFile(filepath.Join("testdata", "swiftui-framework-correspondence.json"))
+	if err != nil {
+		t.Fatalf("read correspondence: %v", err)
 	}
-	out := struct {
-		SchemaVersion int            `json:"schemaVersion"`
-		States        map[string]int `json:"states_by_count"`
-		ByDeclaredMod map[string]int `json:"mapped_by_declared_module"`
-		Rows          []entry        `json:"rows"`
-	}{SchemaVersion: 1, States: map[string]int{}, ByDeclaredMod: map[string]int{}}
+	var want correspondenceArtifact
+	if err := json.Unmarshal(wantRaw, &want); err != nil {
+		t.Fatalf("parse correspondence: %v", err)
+	}
+
+	sdkVersion, err := correspondenceSDKValue(sdk, "--show-sdk-version")
+	if err != nil {
+		t.Fatalf("resolve SDK version: %v", err)
+	}
+	sdkBuild, err := correspondenceSDKValue(sdk, "--show-sdk-build-version")
+	if err != nil {
+		t.Fatalf("resolve SDK build: %v", err)
+	}
+	live := correspondenceProvenance{SDKRoot: sdk, SDKVersion: sdkVersion, SDKBuild: sdkBuild}
+	for _, m := range mods {
+		hash, err := correspondenceSHA256(m.iface)
+		if err != nil {
+			t.Fatalf("hash %s: %v", m.iface, err)
+		}
+		live.Inputs = append(live.Inputs, correspondenceInput{
+			Module: m.name, InterfacePath: strings.TrimPrefix(m.iface, sdk+string(filepath.Separator)), SHA256: hash,
+		})
+	}
+	if want.Provenance.SDKRoot != live.SDKRoot || want.Provenance.SDKVersion != live.SDKVersion ||
+		want.Provenance.SDKBuild != live.SDKBuild || !reflect.DeepEqual(want.Provenance.Inputs, live.Inputs) {
+		t.Fatalf("correspondence SDK inputs differ from the recorded provenance; this is SDK drift, not code drift:\nrecorded: %+v\nlive:     %+v", want.Provenance, live)
+	}
+
+	out := correspondenceArtifact{
+		SchemaVersion: want.SchemaVersion,
+		Provenance:    want.Provenance,
+		States:        map[string]int{},
+		ByDeclaredMod: map[string]int{},
+	}
 
 	for _, row := range manifest.Root.Decls {
-		e := entry{Name: row.Name, Kind: row.Kind, File: row.File, State: "UNMAPPED"}
+		e := correspondenceEntry{Name: row.Name, Kind: row.Kind, File: row.File, State: "UNMAPPED"}
 		// candidate framework names to try: exact name, plus singular/plural
 		// adjustments the sibling naming applies (AccessibilityTrait(s)).
 		candidates := []string{row.Name}
@@ -184,20 +284,45 @@ func TestFrameworkCorrespondence(t *testing.T) {
 	if err != nil {
 		t.Fatalf("encode: %v", err)
 	}
-	outPath := filepath.Join("testdata", "swiftui-framework-correspondence.json")
-	want, readErr := os.ReadFile(outPath)
-	if readErr != nil {
-		// First generation: write it and report the split; subsequent runs
-		// require byte stability.
-		if werr := os.WriteFile(outPath, blob, 0o644); werr != nil {
-			t.Fatalf("write correspondence: %v", werr)
-		}
-		t.Logf("first generation written: states=%v mapped_by_module=%v", out.States, out.ByDeclaredMod)
-		return
+	var got correspondenceArtifact
+	if err := json.Unmarshal(blob, &got); err != nil {
+		t.Fatalf("parse generated correspondence: %v", err)
 	}
-	if string(want) != string(blob) {
-		t.Fatalf("correspondence output drift: %s changed on regeneration — update deliberately", outPath)
+
+	// Prove the checker in both directions in this run. The decoy proves the
+	// row enumerator is live; missing provenance and a changed row must each go
+	// RED; the tracked artifact is the null control.
+	decoyWant, decoyGot := want, want
+	decoyWant.Rows = append(append([]correspondenceEntry(nil), want.Rows...), correspondenceEntry{Name: "PlantedCorrespondenceDecoy", State: "UNMAPPED"})
+	decoyGot.Rows = append(append([]correspondenceEntry(nil), want.Rows...), correspondenceEntry{Name: "PlantedCorrespondenceDecoy", State: "UNMAPPED"})
+	checked, err := validateCorrespondenceArtifact(decoyWant, decoyGot)
+	if err != nil || checked != len(want.Rows)+1 {
+		t.Fatalf("planted enumerator decoy was not checked: rows=%d err=%v", checked, err)
 	}
+	t.Logf("PLANTED ENUMERATOR: checked decoy row among %d rows", checked)
+
+	missing := want
+	missing.Provenance.SDKBuild = ""
+	if _, err := validateCorrespondenceArtifact(missing, missing); err == nil {
+		t.Fatal("PLANTED RED missing provenance passed")
+	} else {
+		t.Logf("PLANTED RED provenance: %v", err)
+	}
+
+	violated := got
+	violated.Rows = append([]correspondenceEntry(nil), got.Rows...)
+	violated.Rows[0].State = "PLANTED-VIOLATION"
+	if _, err := validateCorrespondenceArtifact(want, violated); err == nil {
+		t.Fatal("PLANTED RED changed row passed")
+	} else {
+		t.Logf("PLANTED RED violation: %v", err)
+	}
+
+	checked, err = validateCorrespondenceArtifact(want, got)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("NULL GREEN: checked %d tracked rows", checked)
 	t.Logf("correspondence stable: states=%v mapped_by_declared_module=%v", out.States, out.ByDeclaredMod)
 }
 
