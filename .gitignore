@@ -1,0 +1,13 @@
+# Built command binaries. `go build ./cmd/speclint` drops one at the repo root,
+# and there was no .gitignore here, so `git add -A` would stage a Mach-O
+# executable into a tree whose rules forbid committing binaries.
+/corpusaudit
+/gateledger
+/speclint
+/swiftcensus
+/swiftgo
+
+# Diagnostic output the oracle suite launcher writes when a child fails. It is
+# an artifact of a run, not a record of one; the record is the commit the run
+# was made at.
+swiftui/swiftuioracle-suite-failure.log
