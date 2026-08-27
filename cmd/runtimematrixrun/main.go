@@ -37,6 +37,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"regexp"
 	"runtime"
 	"sort"
@@ -69,7 +70,13 @@ func main() {
 		rec.ProductVersion, rec.Build, rec.Hardware, rec.GoVersion, rec.SDK)
 
 	if !*skipCommands {
-		rec.Commands = runCommands()
+		logDir := filepath.Join(filepath.Dir(*out), "command-logs")
+		if err := os.MkdirAll(logDir, 0o755); err != nil {
+			fmt.Fprintf(os.Stderr, "runtimematrixrun: %v\n", err)
+			os.Exit(1)
+		}
+		rec.Commands = runCommands(logDir)
+		fmt.Fprintf(os.Stderr, "per-command output: %s\n", logDir)
 	}
 
 	artifact, short := runArtifact()
@@ -113,11 +120,18 @@ func fillIdentity(rec *runtimematrix.Record) error {
 	return nil
 }
 
-// runCommands runs the handoff's eight commands verbatim and records each
-// exit status.
-func runCommands() []runtimematrix.CommandResult {
+// runCommands runs the handoff's eight commands verbatim, records each exit
+// status, and retains each command's combined output under logDir.
+//
+// The output was previously discarded. A row recording only {command, exit}
+// cannot say why a command failed, so a red row from another host arrives
+// undiagnosable and its runner has to be asked to run everything a second
+// time -- which happened, on the one host that was hard to reach at all.
+// A failing command's tail also goes into the record so the row carries its
+// own explanation.
+func runCommands(logDir string) []runtimematrix.CommandResult {
 	var results []runtimematrix.CommandResult
-	for _, c := range runtimematrix.RequiredCommands() {
+	for i, c := range runtimematrix.RequiredCommands() {
 		fmt.Fprintf(os.Stderr, "running: %s\n", c)
 		cmd := exec.Command("sh", "-c", c)
 		// See the package comment: the budget travels in GOFLAGS so the
@@ -131,7 +145,15 @@ func runCommands() []runtimematrix.CommandResult {
 				exit = ee.ExitCode()
 			}
 		}
+		logPath := filepath.Join(logDir, fmt.Sprintf("command-%02d.log", i+1))
+		if err := os.WriteFile(logPath, out, 0o644); err != nil {
+			fmt.Fprintf(os.Stderr, "  warning: could not retain output: %v\n", err)
+		}
+
 		r := runtimematrix.CommandResult{Command: c, Exit: exit}
+		if exit != 0 {
+			r.Output = tail(out, 40)
+		}
 		if r.RunsTests() {
 			r.Packages = countPackageResults(out)
 			fmt.Fprintf(os.Stderr, "  exit %d (%d packages)\n", exit, r.Packages)
@@ -216,6 +238,17 @@ func write(path string, rec *runtimematrix.Record) error {
 		return err
 	}
 	return os.WriteFile(path, data, 0o644)
+}
+
+// tail returns the last n lines of out, prefixed with a note when it dropped
+// anything, so a record carries an excerpt rather than a whole test log.
+func tail(out []byte, n int) string {
+	lines := strings.Split(strings.TrimRight(string(out), "\n"), "\n")
+	if len(lines) <= n {
+		return strings.Join(lines, "\n")
+	}
+	return fmt.Sprintf("(%d earlier lines in the command log)\n%s",
+		len(lines)-n, strings.Join(lines[len(lines)-n:], "\n"))
 }
 
 // packageResultRE matches the per-package lines go test prints: "ok",
