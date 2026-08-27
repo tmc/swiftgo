@@ -51,6 +51,7 @@ type s5Report struct {
 	DecoyFound   bool     `json:"decoy_found"`
 	ViolationRed bool     `json:"violation_red"`
 	PopSeen      int      `json:"population_seen"`
+	SourceFiles  int      `json:"source_files"`
 	Verdict      string   `json:"verdict"`
 }
 
@@ -111,20 +112,14 @@ func TestS5Gate(t *testing.T) {
 		t.Fatalf("census manifest unreadable: %v", err)
 	}
 
-	realFS := fstest.MapFS{}
-	entries, _ := os.ReadDir(s5SourceDir)
-	for _, e := range entries {
-		if !e.IsDir() && strings.HasSuffix(e.Name(), ".go") && !strings.HasSuffix(e.Name(), "_test.go") {
-			b, err := os.ReadFile(filepathJoin2(s5SourceDir, e.Name()))
-			if err != nil {
-				t.Fatal(err)
-			}
-			realFS[e.Name()] = &fstest.MapFile{Data: b}
-		}
+	proveProductionSourceLoader(t, "S5")
+	realFS, err := loadProductionGoSources(s5SourceDir, os.ReadDir, os.ReadFile)
+	if err != nil {
+		t.Fatal(err)
 	}
 
 	units, _ := s5Enumerate(realFS, manifest)
-	rep := s5Report{Units: units, PopSeen: len(units)}
+	rep := s5Report{Units: units, PopSeen: len(units), SourceFiles: len(realFS)}
 	if rep.PopSeen != s5ExpectedUnits {
 		rep.Verdict = fmt.Sprintf("POPULATION-MOVED seen=%d want=%d; record the reason before trusting this gate", rep.PopSeen, s5ExpectedUnits)
 		b, _ := json.MarshalIndent(rep, "", " ")
@@ -237,7 +232,7 @@ func TestS5Gate(t *testing.T) {
 			rep.Bound, len(units), s5NegativeCitation)
 		b, _ := json.MarshalIndent(rep, "", " ")
 		t.Logf("S5 report:\n%s", b)
-		t.Logf("S5 units enumerated: %d (bound=%d absent=%d)", len(units), rep.Bound, rep.Absent)
+		t.Logf("S5 source files read: %d; units enumerated: %d (bound=%d absent=%d)", rep.SourceFiles, len(units), rep.Bound, rep.Absent)
 	}
 }
 

@@ -2,6 +2,7 @@ package swiftui
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -54,7 +55,52 @@ type s4Report struct {
 	DecoyFound     bool     `json:"decoy_found"`
 	ViolationRed   bool     `json:"violation_red"`
 	PopulationSeen int      `json:"population_seen"`
+	SourceFiles    int      `json:"source_files"`
 	Verdict        string   `json:"verdict"`
+}
+
+func loadProductionGoSources(dir string, readDir func(string) ([]os.DirEntry, error), readFile func(string) ([]byte, error)) (fstest.MapFS, error) {
+	entries, err := readDir(dir)
+	if err != nil {
+		return nil, fmt.Errorf("read real source directory %s: %w", dir, err)
+	}
+	fSys := fstest.MapFS{}
+	for _, entry := range entries {
+		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".go") || strings.HasSuffix(entry.Name(), "_test.go") {
+			continue
+		}
+		data, err := readFile(filepath.Join(dir, entry.Name()))
+		if err != nil {
+			return nil, fmt.Errorf("read real source %s: %w", entry.Name(), err)
+		}
+		fSys[entry.Name()] = &fstest.MapFile{Data: data}
+	}
+	if len(fSys) == 0 {
+		return nil, fmt.Errorf("real source directory %s contained zero production Go files: instrument broken, not a pass", dir)
+	}
+	return fSys, nil
+}
+
+func proveProductionSourceLoader(t *testing.T, gate string) {
+	t.Helper()
+	t.Run("source loader read error RED", func(t *testing.T) {
+		_, err := loadProductionGoSources("planted-unreadable", func(string) ([]os.DirEntry, error) {
+			return nil, errors.New("planted read failure")
+		}, os.ReadFile)
+		if err == nil || !strings.Contains(err.Error(), "read real source directory planted-unreadable") {
+			t.Fatalf("%s source loader accepted a planted directory read failure: %v", gate, err)
+		}
+		t.Logf("%s planted source read error RED: %v", gate, err)
+	})
+	t.Run("source loader empty population RED", func(t *testing.T) {
+		_, err := loadProductionGoSources("planted-empty", func(string) ([]os.DirEntry, error) {
+			return nil, nil
+		}, os.ReadFile)
+		if err == nil || !strings.Contains(err.Error(), "zero production Go files: instrument broken, not a pass") {
+			t.Fatalf("%s source loader accepted a planted empty population: %v", gate, err)
+		}
+		t.Logf("%s planted empty source population RED: %v", gate, err)
+	})
 }
 
 // s4Enumerate walks the census manifest rows for the three S4-consuming
@@ -144,20 +190,14 @@ func TestS4Gate(t *testing.T) {
 		t.Fatalf("census manifest unreadable: %v", err)
 	}
 
-	realFS := fstest.MapFS{}
-	entries, _ := os.ReadDir(s4SourceDir)
-	for _, e := range entries {
-		if !e.IsDir() && strings.HasSuffix(e.Name(), ".go") && !strings.HasSuffix(e.Name(), "_test.go") {
-			b, err := os.ReadFile(filepath.Join(s4SourceDir, e.Name()))
-			if err != nil {
-				t.Fatal(err)
-			}
-			realFS[e.Name()] = &fstest.MapFile{Data: b}
-		}
+	proveProductionSourceLoader(t, "S4")
+	realFS, err := loadProductionGoSources(s4SourceDir, os.ReadDir, os.ReadFile)
+	if err != nil {
+		t.Fatal(err)
 	}
 
 	units, _ := s4Enumerate(realFS, manifest)
-	rep := s4Report{PopulationSeen: len(units), Unenumerable: []string{
+	rep := s4Report{PopulationSeen: len(units), SourceFiles: len(realFS), Unenumerable: []string{
 		"environment values: no census denominator group exists; the S4 row's environment clause cannot be counted by this or any manifest-driven gate until the manifest grows one",
 	}}
 	for i := range units {
@@ -256,6 +296,6 @@ func TestS4Gate(t *testing.T) {
 		rep.Verdict = fmt.Sprintf("ABSENT-DOMINANT bound=%d/%d;RUNTIME-UNMEASURED;PREMISE-SUSPENDED", rep.Bound, len(units))
 		b, _ := json.MarshalIndent(rep, "", " ")
 		t.Logf("S4 report:\n%s", b)
-		t.Logf("S4 units enumerated: %d (bound=%d absent=%d)", len(units), rep.Bound, rep.Absent)
+		t.Logf("S4 source files read: %d; units enumerated: %d (bound=%d absent=%d)", rep.SourceFiles, len(units), rep.Bound, rep.Absent)
 	}
 }
