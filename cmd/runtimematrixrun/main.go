@@ -69,17 +69,21 @@ func main() {
 	fmt.Fprintf(os.Stderr, "host: macOS %s (%s) %s, %s, %s\n",
 		rec.ProductVersion, rec.Build, rec.Hardware, rec.GoVersion, rec.SDK)
 
+	// The log directory is created even under -skip-commands: that mode still
+	// runs the artifact, and the artifact run is where an intermittent
+	// operation prints the only account of why it failed.
+	logDir := filepath.Join(filepath.Dir(*out), "run-logs")
+	if err := os.MkdirAll(logDir, 0o755); err != nil {
+		fmt.Fprintf(os.Stderr, "runtimematrixrun: %v\n", err)
+		os.Exit(1)
+	}
+	fmt.Fprintf(os.Stderr, "retained output: %s\n", logDir)
+
 	if !*skipCommands {
-		logDir := filepath.Join(filepath.Dir(*out), "command-logs")
-		if err := os.MkdirAll(logDir, 0o755); err != nil {
-			fmt.Fprintf(os.Stderr, "runtimematrixrun: %v\n", err)
-			os.Exit(1)
-		}
 		rec.Commands = runCommands(logDir)
-		fmt.Fprintf(os.Stderr, "per-command output: %s\n", logDir)
 	}
 
-	artifact, short := runArtifact()
+	artifact, short := runArtifact(logDir)
 	rec.Artifact = artifact
 
 	if err := write(*out, rec); err != nil {
@@ -175,7 +179,7 @@ var markerRE = regexp.MustCompile(`(?m)^\s*--- (PASS|FAIL|SKIP): (\S+)`)
 // cannot be inflated by an unrelated passing test, and the filter is built from
 // swiftui.Supported rather than written out, so it cannot drift from the
 // inventory the artifact is checked against.
-func runArtifact() (artifact []runtimematrix.OperationStatus, short []string) {
+func runArtifact(logDir string) (artifact []runtimematrix.OperationStatus, short []string) {
 	names := map[string]bool{}
 	for _, op := range swiftui.Supported {
 		names[op.Oracle] = true
@@ -192,6 +196,14 @@ func runArtifact() (artifact []runtimematrix.OperationStatus, short []string) {
 	cmd := exec.Command("go", "test", "-tags", "swiftuioracle", "./swiftui/",
 		"-count=1", "-timeout", "90m", "-v", "-run", filter)
 	out, _ := cmd.CombinedOutput()
+	// Retained for the same reason the per-command output is: an operation
+	// that fails intermittently cannot be diagnosed from a false flag, and
+	// this run is the only place its assertion is ever printed.
+	if logDir != "" {
+		if err := os.WriteFile(filepath.Join(logDir, "artifact.log"), out, 0o644); err != nil {
+			fmt.Fprintf(os.Stderr, "warning: could not retain artifact output: %v\n", err)
+		}
+	}
 
 	result := map[string]string{}
 	for _, m := range markerRE.FindAllStringSubmatch(string(out), -1) {
