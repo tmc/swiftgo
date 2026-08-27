@@ -1,0 +1,293 @@
+package main
+
+import (
+	"os/exec"
+	"regexp"
+	"strings"
+	"testing"
+)
+
+// runRecipeRE matches a `go test ... -run <pattern>` recipe written in a
+// record, capturing the whole command and the filter.
+var runRecipeRE = regexp.MustCompile(`go test[^\n` + "`" + `]*?-run[= ]+('[^']*'|"[^"]*"|[^\s` + "`" + `]+)`)
+
+// tagsFlagRE captures the -tags value of the same command.
+var tagsFlagRE = regexp.MustCompile(`-tags[= ]+('[^']*'|"[^"]*"|\S+)`)
+
+// buildTagRE captures the constraint line of a test file.
+var buildTagRE = regexp.MustCompile(`(?m)^//go:build (.+)$`)
+
+// recipeExempt freezes the recipes that were already broken when this check
+// was written. Each is a real defect for anyone who runs it.
+//
+// They are frozen rather than fixed because every one of them lives in a
+// historical record: docs/specs is immutable, and a plan record describes what
+// was planned on its date. Editing them to name today's tests would rewrite
+// what those documents say happened. What this check buys is that the set
+// cannot GROW: a recipe written tomorrow against a test that does not exist,
+// or against a tagged test without its tag, fails on the day it is written.
+//
+// Entries may be REMOVED, never added. The stale-recipe check below fails the
+// run if any key here stops matching, so a fixed or deleted recipe cannot
+// leave a key behind that reads as a known gap.
+var recipeExempt = map[string]string{
+	"plans/007-generated-package-drift-gate.md:168":       "names TestGeneratedDrift, which no test declares; the gate that landed is TestCommittedOutputIsCurrent",
+	"plans/007-generated-package-drift-gate.md:221":       "same TestGeneratedDrift as :168",
+	"plans/012-swiftui-callplan-migration.md:292":         "names RawInvoke, which is not a test identifier at all",
+	"plans/010-observable-state-probe.md:68":              "TestQ2 matches real tests, but they are behind -tags swiftuioracle and the recipe omits it: population zero",
+	"plans/009-evidence-reconciliation.md:83":             "the alternation is escaped as T33\\|T34\\|T35, which matches nothing even conceptually",
+	"plans/009-evidence-reconciliation.md:189":            "T33|T34|T35 names real tests behind -tags swiftuioracle; the recipe omits the tag",
+	"docs/specs/b1-typed-call-plan-2026-08-14.md:175":     "^TestB1PlanMutationTeeth$ is real but behind -tags swiftgenmutation, omitted here. IMMUTABLE",
+	"docs/specs/g5-mlx-u1a-2026-08-13.md:42":              "^TestDifferentialCatchesAWrongBinding$ is behind -tags swiftgenmutation, omitted here. IMMUTABLE",
+	"docs/specs/msgsend-register-file-2026-08-21.md:305":  "Test(NoSuchTest)$ is a DELIBERATE example of this very failure, quoted to demonstrate exit 0. IMMUTABLE",
+	"docs/specs/section5-gate-ledger-2026-08-25.md:1199":  "TestLifecycleOracle is behind -tags swiftuioracle, omitted here. IMMUTABLE",
+	"docs/specs/section5-gate-ledger-2026-08-25.md:3196":  "^TestS1GeneratedCallPlanTeeth$ is behind -tags swiftgenmutation, omitted here. IMMUTABLE",
+	"docs/specs/section5-gate-ledger-2026-08-25.md:3255":  "^TestSwiftgenMutationSuite$ is behind -tags swiftgenmutation, omitted here. IMMUTABLE",
+	"docs/specs/swiftui-t20-portability-2026-08-08.md:55": "names ^TestCgoRequired; the gate is TestCgoFreeSwiftCall. IMMUTABLE record",
+}
+
+// TestRecipesNameRunnableTests fails when a record tells a reader to run a
+// `go test -run` command that would run nothing.
+//
+// `go test -run` answers a filter matching no test with `ok ... [no tests to
+// run]` and exit status 0. A reader following a recipe from a plan or a spec
+// therefore sees success for having executed nothing. This project has found
+// that same failure six separate times, and the recipes below were the seventh
+// through thirteenth instances of it, sitting in the documents people are most
+// likely to follow.
+//
+// Two distinct ways a recipe can be empty, and both are checked:
+//
+//   - the filter matches no declared test at all
+//   - the filter matches only tests behind a build tag that the recipe does
+//     not pass, so the population is zero on the reader's machine while the
+//     identifier is perfectly real
+//
+// The second is the harder one and the reason a name-only check would not have
+// been enough: `go test -run TestQ2 ./internal/swiftuiprobe/` names three real
+// tests and runs none of them without `-tags swiftuioracle`.
+func TestRecipesNameRunnableTests(t *testing.T) {
+	decls := declaredTests(t)
+	if len(decls) == 0 {
+		t.Fatal("no test declarations found in the tracked tree: instrument broken, not a pass")
+	}
+
+	files := trackedRecords(t, "plans/*.md", "docs/specs/*.md")
+	if len(files) == 0 {
+		t.Fatal("no records to check: empty population, not a pass")
+	}
+
+	seen := map[string]bool{}
+	recipes, placeholders := 0, 0
+	for _, file := range files {
+		body := trackedBlob(t, file)
+		for i, line := range strings.Split(body, "\n") {
+			m := runRecipeRE.FindStringSubmatch(line)
+			if m == nil {
+				continue
+			}
+			pattern := strings.Trim(m[1], `'"`)
+			if !runnableFilter(pattern) {
+				placeholders++
+				continue
+			}
+			recipes++
+			site := file + ":" + recipeItoa(i+1)
+			have := recipeTags(line)
+
+			// go test -run takes a slash-separated path of patterns, one per
+			// nesting level. Only the first element selects a top-level test;
+			// the rest select subtests, which are not declarations and cannot
+			// be enumerated from source.
+			top := pattern
+			if i := strings.Index(top, "/"); i >= 0 {
+				top = top[:i]
+			}
+			matched, needTags := matchTests(decls, top)
+			var why string
+			switch {
+			case len(matched) == 0:
+				why = "matches no declared test"
+			case !satisfied(needTags, have):
+				why = "matches only tests behind build tag(s) " + strings.Join(tagKeys(needTags), ", ") +
+					", which this command does not pass"
+			}
+			if why == "" {
+				if reason, frozen := recipeExempt[site]; frozen {
+					t.Errorf("%s: frozen as broken (%q) but now runs something; remove the key", site, reason)
+				}
+				continue
+			}
+			seen[site] = true
+			if _, frozen := recipeExempt[site]; frozen {
+				continue
+			}
+			t.Errorf("%s: `-run %s` %s.\n"+
+				"go test prints `ok ... [no tests to run]` and exits 0, so a reader following this "+
+				"recipe sees success for having run nothing.", site, pattern, why)
+		}
+	}
+	if recipes == 0 {
+		t.Fatal("no `go test -run` recipes found in any record: the regex stopped matching, not the records")
+	}
+	for site := range recipeExempt {
+		if !seen[site] {
+			t.Errorf("recipeExempt has %s, which no longer matches a broken recipe; remove the key", site)
+		}
+	}
+	t.Logf("skipped %d non-literal filter(s); checked %d `go test -run` recipe(s) across %d record(s) against %d declared tests; %d frozen",
+		placeholders, recipes, len(files), len(decls), len(recipeExempt))
+}
+
+// runnableFilter reports whether a filter is a literal command a reader could
+// paste, as against prose standing in for one.
+//
+// A record writes `-run <gate>` when it means "whichever gate applies", and
+// `-run TestK1…` when it has elided the rest. Those are not broken recipes and
+// flagging them would be worse than not checking at all: a gate that reports
+// things nobody can act on is a gate people learn to ignore, which is the same
+// end state as one that cannot fail.
+func runnableFilter(pattern string) bool {
+	if pattern == "" || pattern == `\` {
+		return false // a shell line continuation, not a filter
+	}
+	for _, bad := range []string{"<", ">", "…", "...", "$GATE", "${"} {
+		if strings.Contains(pattern, bad) {
+			return false
+		}
+	}
+	// Deliberately NOT "does it look like a test name". An earlier version
+	// required the token "Test" and thereby skipped `-run RawInvoke` and
+	// `-run T33\|T34\|T35` -- three real defects, dropped because they did
+	// not look like what they were supposed to name. A filter that names
+	// nothing runnable is the finding; whether it resembles a test
+	// identifier is not the question.
+	return regexp.MustCompile(`[A-Za-z0-9_]`).MatchString(pattern)
+}
+
+// declaredTests maps each declared test name to the build tags its file needs.
+func declaredTests(t *testing.T) map[string]map[string]bool {
+	t.Helper()
+	out, err := exec.Command("git", "-C", repoRoot, "ls-files", "*_test.go").Output()
+	if err != nil {
+		t.Skipf("git unavailable: %v", err)
+	}
+	decls := map[string]map[string]bool{}
+	for _, file := range strings.Split(strings.TrimSpace(string(out)), "\n") {
+		if file == "" {
+			continue
+		}
+		body := trackedBlob(t, file)
+		tags := map[string]bool{}
+		if m := buildTagRE.FindStringSubmatch(body); m != nil {
+			for _, tok := range regexp.MustCompile(`[^A-Za-z0-9_]+`).Split(m[1], -1) {
+				switch tok {
+				case "", "darwin", "arm64", "amd64", "linux", "cgo", "go1", "ignore":
+				default:
+					tags[tok] = true
+				}
+			}
+		}
+		for _, m := range regexp.MustCompile(`(?m)^func (Test[A-Za-z0-9_]*)\(`).FindAllStringSubmatch(body, -1) {
+			decls[m[1]] = tags
+		}
+	}
+	return decls
+}
+
+// matchTests returns the declared tests a -run pattern selects, and the build
+// tags every one of them requires.
+func matchTests(decls map[string]map[string]bool, pattern string) (matched []string, need map[string]bool) {
+	re, err := regexp.Compile(pattern)
+	if err != nil {
+		return nil, nil // an uncompilable filter matches nothing, which the caller reports
+	}
+	need = map[string]bool{}
+	first := true
+	for name, tags := range decls {
+		if !re.MatchString(name) {
+			continue
+		}
+		matched = append(matched, name)
+		if first {
+			for tag := range tags {
+				need[tag] = true
+			}
+			first = false
+			continue
+		}
+		// A tag is required only if EVERY matched test needs it; one
+		// untagged match means the recipe runs something.
+		for tag := range need {
+			if !tags[tag] {
+				delete(need, tag)
+			}
+		}
+	}
+	return matched, need
+}
+
+func satisfied(need, have map[string]bool) bool {
+	for tag := range need {
+		if !have[tag] {
+			return false
+		}
+	}
+	return true
+}
+
+func recipeTags(line string) map[string]bool {
+	have := map[string]bool{}
+	if m := tagsFlagRE.FindStringSubmatch(line); m != nil {
+		for _, tag := range strings.Split(strings.Trim(m[1], `'"`), ",") {
+			have[strings.TrimSpace(tag)] = true
+		}
+	}
+	return have
+}
+
+func trackedRecords(t *testing.T, globs ...string) []string {
+	t.Helper()
+	args := append([]string{"-C", repoRoot, "ls-files"}, globs...)
+	out, err := exec.Command("git", args...).Output()
+	if err != nil {
+		t.Skipf("git unavailable: %v", err)
+	}
+	var files []string
+	for _, f := range strings.Split(strings.TrimSpace(string(out)), "\n") {
+		if f != "" {
+			files = append(files, f)
+		}
+	}
+	return files
+}
+
+// trackedBlob reads a file as git has it, not as the working tree has it.
+func trackedBlob(t *testing.T, path string) string {
+	t.Helper()
+	out, err := exec.Command("git", "-C", repoRoot, "show", "HEAD:"+path).Output()
+	if err != nil {
+		return ""
+	}
+	return string(out)
+}
+
+func tagKeys(m map[string]bool) []string {
+	var out []string
+	for k := range m {
+		out = append(out, k)
+	}
+	return out
+}
+
+func recipeItoa(n int) string {
+	if n == 0 {
+		return "0"
+	}
+	var b []byte
+	for n > 0 {
+		b = append([]byte{byte('0' + n%10)}, b...)
+		n /= 10
+	}
+	return string(b)
+}
