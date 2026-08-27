@@ -5,6 +5,7 @@ package swiftgen
 import (
 	"crypto/sha256"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -117,6 +118,12 @@ func TestB0LedgerGate(t *testing.T) {
 	ledger := readLedgerFromDisk(t)
 	conformance := readConformanceFromDisk(t, filepath.Join(outDir, "conformance.json"))
 	if err := ledger.CheckProvenance(currentFixtureLedgerProvenance(t)); err != nil {
+		// A foreign toolchain is a fact about this host, not a finding about
+		// the generator. See swiftgen.ErrForeignToolchain.
+		if errors.Is(err, ErrForeignToolchain) {
+			fixture.SkipOrFail(t, "B0 ledger cannot be evaluated here: %v", err)
+			return
+		}
 		t.Fatalf("B0 ledger provenance RED: %v", err)
 	}
 	if err := ledger.Check(conformance); err != nil {
@@ -131,8 +138,36 @@ func TestB0LedgerProvenanceTeeth(t *testing.T) {
 	ledger := readLedgerFromDisk(t)
 	current := currentFixtureLedgerProvenance(t)
 	if err := ledger.CheckProvenance(current); err != nil {
+		if errors.Is(err, ErrForeignToolchain) {
+			fixture.SkipOrFail(t, "B0 provenance teeth cannot be evaluated here: %v", err)
+			return
+		}
 		t.Fatalf("null control RED: %v", err)
 	}
+	// The foreign-toolchain arm must be reachable and must NOT be reachable by
+	// changing a repository input: a changed source_sha256 hashes a checked-in
+	// file, so it is drift on any host and stays fatal. Planting both here
+	// keeps the abstention above from widening into an excuse.
+	t.Run("foreign toolchain abstains", func(t *testing.T) {
+		foreign := current
+		foreign.SDKBuild += "-PLANTED-OTHER-HOST"
+		err := ledger.CheckProvenance(foreign)
+		if !errors.Is(err, ErrForeignToolchain) {
+			t.Fatalf("a different SDK build gave %v, want ErrForeignToolchain; this gate would be a guaranteed RED on every other host", err)
+		}
+		t.Logf("planted foreign toolchain: %v", err)
+	})
+	t.Run("changed repository input stays fatal", func(t *testing.T) {
+		mutated := current
+		mutated.SDKBuild += "-PLANTED-OTHER-HOST"
+		mutated.SourceSHA256 = strings.Repeat("0", 64)
+		err := ledger.CheckProvenance(mutated)
+		if err == nil || errors.Is(err, ErrForeignToolchain) {
+			t.Fatalf("a changed source_sha256 on a foreign toolchain gave %v; a checked-in file's hash does not "+
+				"depend on the host, so abstaining would hide real drift", err)
+		}
+		t.Logf("planted repository drift stayed fatal: %v", err)
+	})
 	t.Logf("null control GREEN: source=%s interface=%s compiler=%q target=%s sdk=%s build=%s",
 		current.SourceSHA256, current.InterfaceSHA256, current.SwiftCompiler, current.Target, current.SDKVersion, current.SDKBuild)
 

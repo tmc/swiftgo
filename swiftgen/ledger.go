@@ -10,6 +10,7 @@ package swiftgen
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 )
 
@@ -102,26 +103,65 @@ func (l *Ledger) CheckProvenance(got LedgerProvenance) error {
 			return fmt.Errorf("ledger provenance %s is empty: provenance missing, not a pass", field.name)
 		}
 	}
-	compared := []struct {
-		name string
-		want string
-		got  string
-	}{
+	// Three kinds of field, and they are not equally meaningful on an
+	// arbitrary host.
+	//
+	// The toolchain identity says WHICH compiler and SDK produced the ledger.
+	// On a host with a different one, every SDK-derived value below is
+	// guaranteed to differ and always will; that is a fact about the host, not
+	// about this repository. Reported as ErrForeignToolchain so a caller can
+	// abstain instead of failing. Conflating it with real drift made
+	// TestB0LedgerGate a guaranteed RED on any host but m4max, and so made
+	// `go test ./...` -- command 5 of the runtime-matrix runner gate -- unable
+	// to exit 0 on the second host the K=2 release gate requires.
+	//
+	// The repository inputs (source_path, source_sha256) hash a checked-in
+	// file. They do not depend on the host at all, so a difference there is
+	// drift anywhere and stays fatal even on a foreign toolchain.
+	//
+	// The SDK-derived bytes (interface_sha256) are the drift this ledger
+	// exists to catch, and are only meaningful once the identity matches.
+	identity := []struct{ name, want, got string }{
 		{"swift_compiler", want.SwiftCompiler, got.SwiftCompiler},
 		{"target", want.Target, got.Target},
 		{"sdk_version", want.SDKVersion, got.SDKVersion},
 		{"sdk_build", want.SDKBuild, got.SDKBuild},
+	}
+	repoInputs := []struct{ name, want, got string }{
 		{"source_path", want.SourcePath, got.SourcePath},
 		{"source_sha256", want.SourceSHA256, got.SourceSHA256},
+	}
+	sdkInputs := []struct{ name, want, got string }{
 		{"interface_sha256", want.InterfaceSHA256, got.InterfaceSHA256},
 	}
-	for _, field := range compared {
-		if field.want != field.got {
-			return fmt.Errorf("ledger provenance %s: current %q, recorded %q", field.name, field.got, field.want)
+	// Repository inputs first: they are host-independent, so this stays fatal
+	// even when the toolchain below turns out to be foreign.
+	for _, f := range repoInputs {
+		if f.want != f.got {
+			return fmt.Errorf("ledger provenance %s: current %q, recorded %q", f.name, f.got, f.want)
+		}
+	}
+	for _, f := range identity {
+		if f.want != f.got {
+			return fmt.Errorf("%w: %s: current %q, recorded %q (the ledger was frozen on %s)",
+				ErrForeignToolchain, f.name, f.got, f.want, want.Host)
+		}
+	}
+	for _, f := range sdkInputs {
+		if f.want != f.got {
+			return fmt.Errorf("ledger provenance %s: current %q, recorded %q", f.name, f.got, f.want)
 		}
 	}
 	return nil
 }
+
+// ErrForeignToolchain reports that a ledger was frozen against a different
+// compiler or SDK than the one running now.
+//
+// It is not a statement about this repository. A caller on a host that cannot
+// reproduce the frozen toolchain should abstain, naming both; a caller that is
+// supposed to BE that host should treat it as fatal.
+var ErrForeignToolchain = errors.New("ledger provenance: frozen against a different toolchain")
 
 // Check verifies a conformance against the ledger and reports the first
 // divergence. The comparison is total: a missing index, a duplicate index, a
