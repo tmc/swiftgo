@@ -136,6 +136,26 @@ func hostWindow(raw uintptr) uintptr {
 	if win == 0 {
 		return 0
 	}
+	// Take ownership explicitly. initWithContentRect: leaves
+	// isReleasedWhenClosed at YES, so -close would release the window on
+	// AppKit's schedule while hostClose also releases the +1 from alloc. The
+	// second release lands on a deallocated instance, and because -close
+	// defers it, the fault surfaces later, when an autorelease pool drains --
+	// far from either call.
+	//
+	// That is why it hid: the normal path tears down and the process exits
+	// before any pool drains. Only a Run nested inside an outer AppKit pump
+	// keeps a run loop alive long enough to observe it, and there it crashed
+	// 5 of 5 on macOS 27 inside objc_release, releasing an
+	// NSKVONotifying_NSWindow. Both opposite interventions -- setting this
+	// flag, and dropping hostClose's release -- independently took it to 0 of
+	// 5, which is what identifies the imbalance rather than either call.
+	//
+	// This side is the one that matches the Swift bridge, which sets
+	// isReleasedWhenClosed = false on the windows it creates. The two paths
+	// that build NSWindows now agree about ownership instead of disagreeing
+	// silently.
+	msgSend(win, sel("setReleasedWhenClosed:"), uintptr(0))
 	msgSend(win, sel("setContentView:"), raw)
 	contentView := msgSend(win, sel("contentView"))
 	if contentView != 0 {
