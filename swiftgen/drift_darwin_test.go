@@ -21,6 +21,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -40,17 +41,29 @@ const manifestName = ManifestName
 const noGeneratedPackages = "VACUOUS: no committed generated package, so this gate compared nothing and its pass is not evidence that committed output is current"
 
 // foreignDriftPackages is the complete set of generated packages partitioned
-// onto another host. m4max cannot replay CoreAIDelegates because macOS 26 has
-// no CoreAI framework; tm4sm can replay it from macOS 27. A package not named
-// here must not turn an unexplained omission into an abstention.
-var foreignDriftPackages = map[string]string{
-	"internal/coreaidelegates": "/System/Library/SubFrameworks/CoreAIRuntime.framework/Versions/A/Modules/CoreAIRuntime.swiftmodule/arm64e-apple-macos.swiftinterface",
+// by host inputs. m4max cannot replay CoreAIDelegates because macOS 26 has no
+// CoreAI framework. A macOS 27 host can replay it, but only build 26A5368f owns
+// the live-library identity recorded by the committed acceptance and routes.
+// A package not named here must not turn an unexplained omission into an
+// abstention.
+var foreignDriftPackages = map[string]struct {
+	Missing   string
+	HostBuild string
+}{
+	"internal/coreaidelegates": {
+		Missing:   "/System/Library/SubFrameworks/CoreAIRuntime.framework/Versions/A/Modules/CoreAIRuntime.swiftmodule/arm64e-apple-macos.swiftinterface",
+		HostBuild: "26A5368f",
+	},
 }
 
 type driftAbstention struct {
 	Package string
 	Missing string
-	Reason  string
+	// HostBuild is the exact macOS build that owns a live-library probe
+	// identity. It is set instead of Missing when the files are present but
+	// the dyld-cache library admits a different declaration population.
+	HostBuild string
+	Reason    string
 }
 
 type driftOutcome int
@@ -93,12 +106,21 @@ func driftCoverage(packages map[string][]string, skips []driftAbstention) (measu
 			return 0, 0, nil, fmt.Errorf("skip does not name an enumerated package: %s", reason.Reason)
 		}
 		name := filepath.ToSlash(strings.TrimPrefix(filepath.Clean(reason.Package), "../"))
-		want, ok := foreignDriftPackages[name]
+		partition, ok := foreignDriftPackages[name]
 		if !ok {
 			return measured, skipped, nil, fmt.Errorf("%s is unmeasured but is not in the pinned foreign-host package set: %s", name, reason.Reason)
 		}
-		if !strings.HasSuffix(filepath.ToSlash(reason.Missing), want) {
-			return measured, skipped, nil, fmt.Errorf("%s may abstain only for its pinned missing CoreAI interface %s, not %s", name, want, reason.Missing)
+		switch {
+		case reason.Missing != "":
+			if !strings.HasSuffix(filepath.ToSlash(reason.Missing), partition.Missing) {
+				return measured, skipped, nil, fmt.Errorf("%s may abstain only for its pinned missing CoreAI interface %s, not %s", name, partition.Missing, reason.Missing)
+			}
+		case reason.HostBuild != "":
+			if reason.HostBuild != partition.HostBuild {
+				return measured, skipped, nil, fmt.Errorf("%s live-library abstention names build %s, want recorded producer %s", name, reason.HostBuild, partition.HostBuild)
+			}
+		default:
+			return measured, skipped, nil, fmt.Errorf("%s abstention names neither a missing input nor a live-library host build: %s", name, reason.Reason)
 		}
 		foreign = append(foreign, reason.Reason)
 	}
@@ -113,7 +135,7 @@ func TestCommittedOutputIsCurrent(t *testing.T) {
 	measured, skipped, foreign, err := driftCoverage(packages, skips)
 	t.Logf("generated package coverage: %d discovered, %d measured, %d skipped", len(packages), measured, skipped)
 	for _, s := range skips {
-		t.Logf("FOREIGN, measured on the macOS 27 host instead: %s", s.Reason)
+		t.Logf("FOREIGN host partition: %s", s.Reason)
 	}
 	for _, f := range failures {
 		t.Error(f)
@@ -247,6 +269,28 @@ func generatedDriftFailures(t *testing.T, root string, packages map[string][]str
 				dir, err, combined, refreshCommand(man, iface, dir)))
 			continue
 		}
+		fresh, err := ReadManifest(out)
+		if err != nil {
+			failures = append(failures, fmt.Sprintf("%s regenerated an unreadable %s: %v", dir, manifestName, err))
+			continue
+		}
+		name := filepath.ToSlash(strings.TrimPrefix(filepath.Clean(dir), "../"))
+		if partition, ok := foreignDriftPackages[name]; ok && libraryProbeMoved(man, fresh) {
+			hostBuild, err := macOSBuildVersion()
+			if err != nil {
+				failures = append(failures, fmt.Sprintf("%s cannot identify the macOS build whose live library was probed: %v", dir, err))
+				continue
+			}
+			if foreignLibraryMovement(name, hostBuild, man, fresh) {
+				skips = append(skips, driftAbstention{
+					Package:   dir,
+					HostBuild: partition.HostBuild,
+					Reason: fmt.Sprintf("%s not compared: live-library accounting/routes moved on macOS build %s; the committed probe identity was measured on %s, so this host is FOREIGN and no available host measures the frozen library identity unless %s is present",
+						dir, hostBuild, partition.HostBuild, partition.HostBuild),
+				})
+				continue
+			}
+		}
 
 		emitted, err := filepath.Glob(filepath.Join(out, "*"))
 		if err != nil {
@@ -300,6 +344,42 @@ func generatedDriftFailures(t *testing.T, root string, packages map[string][]str
 		}
 	}
 	return failures, skips
+}
+
+func libraryProbeMoved(old, fresh Manifest) bool {
+	return old.Compatibility.Declarations != fresh.Compatibility.Declarations ||
+		old.Compatibility.Accepted != fresh.Compatibility.Accepted ||
+		old.Compatibility.Refused != fresh.Compatibility.Refused ||
+		!routesEqual(old.Routes, fresh.Routes)
+}
+
+func foreignLibraryMovement(name, hostBuild string, old, fresh Manifest) bool {
+	partition, ok := foreignDriftPackages[name]
+	return ok && hostBuild != partition.HostBuild && libraryProbeMoved(old, fresh)
+}
+
+func routesEqual(a, b []Route) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i].Capability != b[i].Capability || a[i].Runtime != b[i].Runtime || !slices.Equal(a[i].Symbols, b[i].Symbols) {
+			return false
+		}
+	}
+	return true
+}
+
+func macOSBuildVersion() (string, error) {
+	out, err := exec.Command("sw_vers", "-buildVersion").Output()
+	if err != nil {
+		return "", fmt.Errorf("sw_vers -buildVersion: %w", err)
+	}
+	build := strings.TrimSpace(string(out))
+	if build == "" {
+		return "", fmt.Errorf("sw_vers -buildVersion returned an empty build")
+	}
+	return build, nil
 }
 
 // recordedMissingPath recovers the structured path from a round-trip

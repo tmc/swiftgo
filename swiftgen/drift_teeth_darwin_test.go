@@ -103,7 +103,7 @@ func TestCommittedOutputDriftTeeth(t *testing.T) {
 
 	t.Run("pinned foreign package abstains", func(t *testing.T) {
 		pkg := "../internal/coreaidelegates"
-		missing := "/Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk" + foreignDriftPackages["internal/coreaidelegates"]
+		missing := "/Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk" + foreignDriftPackages["internal/coreaidelegates"].Missing
 		packages := map[string][]string{pkg: {"coreaidelegates_verify.gen.go"}}
 		skips := []driftAbstention{{
 			Package: pkg,
@@ -115,6 +115,56 @@ func TestCommittedOutputDriftTeeth(t *testing.T) {
 			t.Fatalf("pinned foreign coverage = measured %d skipped %d foreign %v, want 0/1/one abstention: %v", measured, skipped, foreign, err)
 		}
 		t.Logf("PLANTED FOREIGN: pinned package %s abstains for %s", pkg, missing)
+	})
+
+	t.Run("foreign live library movement abstains", func(t *testing.T) {
+		old := Manifest{
+			Compatibility: Compatibility{Declarations: 43, Accepted: 2, Refused: 41},
+			Routes:        []Route{{Capability: "call", Runtime: "swiftcall", Symbols: []string{"old-a", "old-b"}}},
+		}
+		fresh := old
+		fresh.Compatibility.Accepted = 4
+		fresh.Compatibility.Refused = 39
+		fresh.Routes = []Route{{Capability: "call", Runtime: "swiftcall", Symbols: []string{"old-a", "old-b", "new-a", "new-b"}}}
+		partition := foreignDriftPackages["internal/coreaidelegates"]
+		foreignBuild := "26A5421a"
+		if foreignBuild == partition.HostBuild {
+			t.Fatal("test setup did not plant a foreign host build")
+		}
+		if !foreignLibraryMovement("internal/coreaidelegates", foreignBuild, old, fresh) {
+			t.Fatal("PLANTED FOREIGN: changed acceptance and routes on a different host build did not abstain")
+		}
+		t.Logf("PLANTED FOREIGN live-library movement: accounting 43/2/41 -> 43/4/39, host %s differs from recorded %s", foreignBuild, partition.HostBuild)
+	})
+
+	t.Run("pinning host movement stays red", func(t *testing.T) {
+		old := Manifest{
+			Compatibility: Compatibility{Declarations: 43, Accepted: 2, Refused: 41},
+			Routes:        []Route{{Capability: "call", Symbols: []string{"old"}}},
+		}
+		fresh := old
+		fresh.Compatibility.Accepted++
+		fresh.Compatibility.Refused--
+		fresh.Routes = []Route{{Capability: "call", Symbols: []string{"old", "new"}}}
+		partition := foreignDriftPackages["internal/coreaidelegates"]
+		if partition.HostBuild != "26A5368f" {
+			t.Fatalf("pinning build = %q, want retained producer 26A5368f", partition.HostBuild)
+		}
+		if foreignLibraryMovement("internal/coreaidelegates", partition.HostBuild, old, fresh) {
+			t.Fatal("PLANTED RED: live-library movement on the pinning host was allowed to abstain")
+		}
+		t.Logf("PLANTED RED pinning-host movement: host %s owns the frozen library identity, so changed accounting/routes cannot abstain", partition.HostBuild)
+	})
+
+	t.Run("same probe identity leaves byte drift red", func(t *testing.T) {
+		old := Manifest{
+			Compatibility: Compatibility{Declarations: 43, Accepted: 2, Refused: 41},
+			Routes:        []Route{{Capability: "call", Symbols: []string{"a", "b"}}},
+		}
+		if libraryProbeMoved(old, old) {
+			t.Fatal("PLANTED RED: identical accounting and routes were misclassified as live-library movement")
+		}
+		t.Log("PLANTED RED byte drift: unchanged accounting/routes cannot take the FOREIGN branch")
 	})
 
 	// A second package cannot silently join the one-package host partition.
