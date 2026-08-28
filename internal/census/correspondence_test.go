@@ -23,12 +23,15 @@ type correspondenceInput struct {
 }
 
 type correspondenceProvenance struct {
-	ReproducedOnHost string                `json:"reproduced_on_host"`
-	SDKRoot          string                `json:"sdk_root"`
-	SDKVersion       string                `json:"sdk_version"`
-	SDKBuild         string                `json:"sdk_build"`
-	HashCommand      string                `json:"hash_command"`
-	Inputs           []correspondenceInput `json:"inputs"`
+	ReproducedOnHost string `json:"reproduced_on_host"`
+	// SDKRoot records where the SDK was mounted during reproduction. It is
+	// provenance, not identity: the same SDK version and build can be mounted
+	// under a different Xcode path without changing its corpus.
+	SDKRoot     string                `json:"sdk_root"`
+	SDKVersion  string                `json:"sdk_version"`
+	SDKBuild    string                `json:"sdk_build"`
+	HashCommand string                `json:"hash_command"`
+	Inputs      []correspondenceInput `json:"inputs"`
 }
 
 type correspondenceEntry struct {
@@ -97,7 +100,7 @@ const (
 // hashes. Split so a foreign host abstains and only the recording host's own
 // drift is fatal.
 func correspondenceSDKVerdict(want, live correspondenceProvenance) sdkVerdict {
-	if want.SDKRoot != live.SDKRoot || want.SDKVersion != live.SDKVersion || want.SDKBuild != live.SDKBuild {
+	if want.SDKVersion != live.SDKVersion || want.SDKBuild != live.SDKBuild {
 		return sdkForeign
 	}
 	if !reflect.DeepEqual(want.Inputs, live.Inputs) {
@@ -372,6 +375,11 @@ func TestFrameworkCorrespondence(t *testing.T) {
 		t.Fatalf("PLANTED: a different SDK build gave verdict %d, want sdkForeign; a second host would go RED "+
 			"on a corpus frozen against this one, and `go test ./...` could not exit 0 there", v)
 	}
+	moved := live
+	moved.SDKRoot += "-PLANTED-MOVED-XCODE"
+	if v := correspondenceSDKVerdict(want.Provenance, moved); v != sdkEvaluable {
+		t.Fatalf("same SDK version+build at a different root gave verdict %d, want sdkEvaluable", v)
+	}
 	drifted := live
 	drifted.Inputs = append([]correspondenceInput(nil), live.Inputs...)
 	drifted.Inputs[0].SHA256 = strings.Repeat("0", 64)
@@ -379,7 +387,7 @@ func TestFrameworkCorrespondence(t *testing.T) {
 		t.Fatalf("PLANTED: changed interface bytes on the SAME SDK gave verdict %d, want sdkDrifted; "+
 			"abstaining for a foreign SDK must not have swallowed the drift this corpus exists to catch", v)
 	}
-	t.Logf("PLANTED SDK VERDICTS: live=evaluable, other-build=foreign(abstain), same-build-changed-bytes=drifted(fatal)")
+	t.Logf("PLANTED SDK VERDICTS: live=evaluable, moved-root=evaluable, other-build=foreign(abstain), same-build-changed-bytes=drifted(fatal)")
 
 	missing := want
 	missing.Provenance.SDKBuild = ""
