@@ -417,7 +417,15 @@ func (m *model) rebuild() {
 	}
 	if err := m.host.Replace(r); err != nil {
 		m.err = err
+		return
 	}
+	// Replace installs a new NSHostingView, which reports its own intrinsic
+	// content size on the next layout and shrinks the window back under the
+	// size sizeWindow set at startup. The content min size does not hold
+	// across the swap, so the list is clipped from the bottom as it grows --
+	// the title row is the first thing to go. Re-apply the size here, on the
+	// same path that caused the shrink.
+	sizeWindow()
 }
 
 func (m *model) reset() {
