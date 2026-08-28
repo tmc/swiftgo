@@ -75,11 +75,13 @@ var f2DupTwins map[string]string
 // that did not happen.
 var errF2ForeignSDK = errors.New("F2 discovery baseline: no corpus for measured SDK")
 
-// DEFERRED: no SDK 27.0/26A5368f corpus is committed. Its interface archive
-// was retained on tm4sm, but its Swift 1.168.2 compiler-generated swiftfixture
-// replacements were not archived and the exact inputs are unavailable on
-// m4max. Until those inputs are recovered, no corpus for that build belongs
-// here.
+// The SDK 27.0/26A5368f corpus was recovered from tm4sm's retained interface
+// archive and verified byte-for-byte on both hosts before it was committed.
+// The retained archive SHA-256 is
+// 2befd3d88c8c04031f0a739188052cbf04b9fb926742b42f8277658ec3c7d3cf;
+// its 1,064 interface files all match the retained hash manifest. The separate
+// Swift 1.168.2 compiler-generated swiftfixture replacements were not archived
+// and remain a provenance gap; they did not author this discovery population.
 // In particular, m4max's SDK 27.0/26A5406c and Swift 1.168.6 are a different
 // measured identity, not a substitute with the same marketing version.
 type f2BaselineSet struct {
@@ -563,14 +565,25 @@ func TestF2BaselineSelectorControls(t *testing.T) {
 	p := recorded.Provenance
 
 	t.Run("exact measured identity selects", func(t *testing.T) {
-		got, err := selectF2Baseline(set, p.SDKVersion, p.SDKBuild)
+		for _, want := range set.Corpora {
+			p := want.Provenance
+			got, err := selectF2Baseline(set, p.SDKVersion, p.SDKBuild)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(got.Interfaces) != len(want.Interfaces) {
+				t.Fatalf("SDK %s/%s selected %d interfaces, want %d", p.SDKVersion, p.SDKBuild, len(got.Interfaces), len(want.Interfaces))
+			}
+			t.Logf("selected exact SDK corpus %s/%s: %d interfaces", p.SDKVersion, p.SDKBuild, len(got.Interfaces))
+		}
+	})
+
+	t.Run("retained SDK 27 corpus is present", func(t *testing.T) {
+		got, err := selectF2Baseline(set, "27.0", "26A5368f")
 		if err != nil {
-			t.Fatal(err)
+			t.Fatalf("retained tm4sm corpus is absent: %v", err)
 		}
-		if len(got.Interfaces) != len(recorded.Interfaces) {
-			t.Fatalf("selected %d interfaces, want %d", len(got.Interfaces), len(recorded.Interfaces))
-		}
-		t.Logf("selected exact SDK corpus %s/%s: %d interfaces", p.SDKVersion, p.SDKBuild, len(got.Interfaces))
+		t.Logf("retained tm4sm SDK 27.0/26A5368f corpus: %d interfaces", len(got.Interfaces))
 	})
 
 	t.Run("same version different build has no default", func(t *testing.T) {
@@ -588,20 +601,24 @@ func TestF2BaselineSelectorControls(t *testing.T) {
 	})
 
 	t.Run("selected content mismatch stays red", func(t *testing.T) {
-		root := t.TempDir()
-		discovered := make([]string, len(recorded.Interfaces))
-		for i, rel := range recorded.Interfaces {
-			discovered[i] = filepath.Join(root, rel)
+		for _, corpus := range set.Corpora {
+			p := corpus.Provenance
+			root := t.TempDir()
+			discovered := make([]string, len(corpus.Interfaces))
+			for i, rel := range corpus.Interfaces {
+				discovered[i] = filepath.Join(root, rel)
+			}
+			if err := f2CheckBaselineData(discovered, root, raw, p.SDKVersion, p.SDKBuild); err != nil {
+				t.Fatalf("SDK %s/%s planted null control red: %v", p.SDKVersion, p.SDKBuild, err)
+			}
+			missing := corpus.Interfaces[0]
+			err := f2CheckBaselineData(discovered[1:], root, raw, p.SDKVersion, p.SDKBuild)
+			if err == nil || errors.Is(err, errF2ForeignSDK) || !strings.Contains(err.Error(), missing) {
+				t.Fatalf("SDK %s/%s selected content mismatch = %v; want RED naming %q, never foreign-SDK abstention",
+					p.SDKVersion, p.SDKBuild, err, missing)
+			}
+			t.Logf("SDK %s/%s planted selected-content mismatch RED: %v", p.SDKVersion, p.SDKBuild, err)
 		}
-		if err := f2CheckBaselineData(discovered, root, raw, p.SDKVersion, p.SDKBuild); err != nil {
-			t.Fatalf("planted null control red: %v", err)
-		}
-		missing := recorded.Interfaces[0]
-		err := f2CheckBaselineData(discovered[1:], root, raw, p.SDKVersion, p.SDKBuild)
-		if err == nil || errors.Is(err, errF2ForeignSDK) || !strings.Contains(err.Error(), missing) {
-			t.Fatalf("selected content mismatch = %v; want RED naming %q, never foreign-SDK abstention", err, missing)
-		}
-		t.Logf("planted selected-content mismatch RED: %v", err)
 	})
 
 	t.Run("duplicate identity is invalid", func(t *testing.T) {
