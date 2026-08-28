@@ -8,6 +8,7 @@ package swiftgen
 // have found a package to check, or nothing below is evidence.
 
 import (
+	"bytes"
 	"encoding/json"
 	"os"
 	"os/exec"
@@ -147,13 +148,44 @@ func TestCommittedOutputDriftTeeth(t *testing.T) {
 		fresh.Compatibility.Refused--
 		fresh.Routes = []Route{{Capability: "call", Symbols: []string{"old", "new"}}}
 		partition := foreignDriftPackages["internal/coreaidelegates"]
-		if partition.HostBuild != "26A5368f" {
-			t.Fatalf("pinning build = %q, want retained producer 26A5368f", partition.HostBuild)
+		if partition.HostBuild != "26A5421a" {
+			t.Fatalf("pinning build = %q, want current producer 26A5421a", partition.HostBuild)
 		}
 		if foreignLibraryMovement("internal/coreaidelegates", partition.HostBuild, old, fresh) {
 			t.Fatal("PLANTED RED: live-library movement on the pinning host was allowed to abstain")
 		}
 		t.Logf("PLANTED RED pinning-host movement: host %s owns the frozen library identity, so changed accounting/routes cannot abstain", partition.HostBuild)
+	})
+
+	t.Run("foreign identity excuses only identity bytes", func(t *testing.T) {
+		old := Manifest{
+			LibraryIdentity: &LibraryIdentity{MacOSProductBuild: "25G83", SDKProductBuild: "25G83"},
+			Files:           []OwnedFile{{Name: "fixture.gen.go", SHA256: "old"}},
+		}
+		fresh := old
+		fresh.LibraryIdentity = &LibraryIdentity{MacOSProductBuild: "26A5421a", SDKProductBuild: "26A5419a"}
+		normalized, err := normalizeLibraryIdentity(old, fresh)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want, err := normalizeLibraryIdentity(old, old)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Equal(normalized, want) {
+			t.Fatal("PLANTED FOREIGN identity-only movement did not normalize to the recorded manifest")
+		}
+		t.Log("PLANTED FOREIGN identity-only movement: only library_identity is excused")
+
+		fresh.Files = []OwnedFile{{Name: "fixture.gen.go", SHA256: "changed"}}
+		normalized, err = normalizeLibraryIdentity(old, fresh)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if bytes.Equal(normalized, want) {
+			t.Fatal("PLANTED RED byte drift was hidden by foreign library identity")
+		}
+		t.Log("PLANTED RED byte drift remains after excluding only library_identity")
 	})
 
 	t.Run("same probe identity leaves byte drift red", func(t *testing.T) {

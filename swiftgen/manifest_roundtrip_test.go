@@ -277,6 +277,54 @@ func TestLibraryIdentityVerdicts(t *testing.T) {
 	t.Log("NULL GREEN local dylib: no host library identity required")
 }
 
+func TestSystemLibraryManifestRequiresIdentity(t *testing.T) {
+	base := Manifest{
+		Schema:       manifestSchema,
+		Module:       "Fixture",
+		Interface:    "Fixture.swiftinterface",
+		Library:      "/System/Library/Frameworks/Fixture.framework/Fixture",
+		MinimumMacOS: "27.0",
+		Files:        []OwnedFile{{Name: "fixture.gen.go", SHA256: "unused"}},
+		Routes:       []Route{{Capability: "direct"}},
+	}
+	tests := []struct {
+		name    string
+		change  func(*Manifest)
+		wantErr string
+	}{
+		{name: "missing identity", wantErr: "has no library_identity: instrument broken, not a pass"},
+		{name: "incomplete identity", change: func(m *Manifest) {
+			m.LibraryIdentity = &LibraryIdentity{MacOSProductBuild: "26A5421a"}
+		}, wantErr: "library_identity is incomplete: instrument broken, not a pass"},
+		{name: "system library null control", change: func(m *Manifest) {
+			m.LibraryIdentity = &LibraryIdentity{MacOSProductBuild: "26A5421a", SDKProductBuild: "26A5419a"}
+		}},
+		{name: "local library null control", change: func(m *Manifest) {
+			m.Library = "/Users/example/libFixture.dylib"
+		}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			man := base
+			if tt.change != nil {
+				tt.change(&man)
+			}
+			err := man.validate()
+			if tt.wantErr == "" {
+				if err != nil {
+					t.Fatalf("NULL GREEN manifest: %v", err)
+				}
+				t.Logf("NULL GREEN manifest: library=%s", man.Library)
+				return
+			}
+			if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
+				t.Fatalf("PLANTED RED manifest = %v, want %q", err, tt.wantErr)
+			}
+			t.Logf("PLANTED RED manifest: %v", err)
+		})
+	}
+}
+
 func TestManifestDerivesSystemLibraryIdentity(t *testing.T) {
 	sdk := filepath.Join(t.TempDir(), "MacOSX.sdk")
 	iface := filepath.Join(sdk, "System", "Library", "Frameworks", "Fixture.framework", "Modules", "Fixture.swiftmodule", "arm64-apple-macos.swiftinterface")

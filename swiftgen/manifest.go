@@ -723,6 +723,10 @@ func (m Manifest) validate() error {
 		return fmt.Errorf("%s: no interface", ManifestName)
 	case m.Library == "":
 		return fmt.Errorf("%s: no library", ManifestName)
+	case systemLibrary(m.Library) && m.LibraryIdentity == nil:
+		return fmt.Errorf("%s: system library %s has no library_identity: instrument broken, not a pass", ManifestName, m.Library)
+	case m.LibraryIdentity != nil && (m.LibraryIdentity.MacOSProductBuild == "" || m.LibraryIdentity.SDKProductBuild == ""):
+		return fmt.Errorf("%s: library_identity is incomplete: instrument broken, not a pass", ManifestName)
 	case m.MinimumMacOS == "":
 		return fmt.Errorf("%s: no minimum_macos", ManifestName)
 	case len(m.Files) == 0:
