@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/tmc/swiftgo/swiftcall"
@@ -54,9 +55,50 @@ func TestGeneratedSourceBuilds(t *testing.T) {
 		}
 		buildGeneratedPackage(t, map[string][]byte{"mp.gen.go": src})
 	})
+
+	t.Run("foreign host negative tests abstain", func(t *testing.T) {
+		g := Generator{
+			Module:       "mp",
+			Header:       testHeader("mp"),
+			MinimumMacOS: "99.0",
+			Library:      "libmp.dylib",
+			Decls: []swiftinterface.Decl{
+				directFunc("noArgs", nil, "Swift.Int"),
+			},
+			Probe: resolveAll,
+		}
+		res, err := g.Generate()
+		if err != nil {
+			t.Fatal(err)
+		}
+		dir := writeGeneratedPackage(t, res.Files)
+		cmd := exec.Command("go", "test", "-run", "TestOpenRefusesAHostBelowTheDeploymentTarget|TestOpenMissingSymbol", "-count=1", "-v", ".")
+		cmd.Dir = dir
+		out, err := cmd.CombinedOutput()
+		if err != nil {
+			t.Fatalf("generated foreign-host tests failed: %v\n%s", err, out)
+		}
+		for _, name := range []string{"TestOpenRefusesAHostBelowTheDeploymentTarget", "TestOpenMissingSymbol"} {
+			if !strings.Contains(string(out), "--- SKIP: "+name) {
+				t.Fatalf("generated foreign-host test %s did not abstain:\n%s", name, out)
+			}
+		}
+		t.Logf("FOREIGN: generated negative tests named their unavailable host target\n%s", out)
+	})
 }
 
 func buildGeneratedPackage(t *testing.T, files map[string][]byte) {
+	t.Helper()
+	dir := writeGeneratedPackage(t, files)
+	cmd := exec.Command("go", "build", ".")
+	cmd.Dir = dir
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("generated package does not compile: %v\n%s", err, out)
+	}
+	t.Logf("COMPILES: generated package %s", dir)
+}
+
+func writeGeneratedPackage(t *testing.T, files map[string][]byte) string {
 	t.Helper()
 	if err := os.MkdirAll("testdata", 0o755); err != nil {
 		t.Fatal(err)
@@ -74,10 +116,5 @@ func buildGeneratedPackage(t *testing.T, files map[string][]byte) {
 			t.Fatal(err)
 		}
 	}
-	cmd := exec.Command("go", "build", ".")
-	cmd.Dir = dir
-	if out, err := cmd.CombinedOutput(); err != nil {
-		t.Fatalf("generated package does not compile: %v\n%s", err, out)
-	}
-	t.Logf("COMPILES: generated package %s", dir)
+	return dir
 }

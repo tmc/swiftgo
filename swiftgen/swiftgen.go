@@ -4421,7 +4421,7 @@ func (g *Generator) emitHandleGates(b *bytes.Buffer, bound []Binding, receivers 
 	b.WriteString("// check that refused everything would satisfy the second alone.\n")
 	b.WriteString("func TestOpenRefusesAHostBelowTheDeploymentTarget(t *testing.T) {\n")
 	b.WriteString("\tif err := swiftcall.RequireMacOS(minimumMacOS); err != nil {\n")
-	b.WriteString("\t\tt.Fatalf(\"this host does not satisfy the target this package was generated for, so Open refuses it: %v\", err)\n\t}\n")
+	b.WriteString("\t\tfixture.Foreign(t, \"this host does not satisfy the target this package was generated for: %v\", err)\n\t}\n")
 	b.WriteString("\tif err := swiftcall.RequireMacOS(\"99.0\"); err == nil {\n")
 	b.WriteString("\t\tt.Fatal(\"a target of macOS 99.0 was accepted on this host, so Open compares nothing\")\n\t}\n}\n\n")
 
@@ -4429,6 +4429,8 @@ func (g *Generator) emitHandleGates(b *bytes.Buffer, bound []Binding, receivers 
 	b.WriteString("// this module's symbols to be an error from Open, not a call that faults\n")
 	b.WriteString("// later against a null address.\n")
 	b.WriteString("func TestOpenMissingSymbol(t *testing.T) {\n")
+	b.WriteString("\tif err := swiftcall.RequireMacOS(minimumMacOS); err != nil {\n")
+	b.WriteString("\t\tfixture.Foreign(t, \"this host does not satisfy the target this package was generated for: %v\", err)\n\t}\n")
 	b.WriteString("\th, err := Open(\"/usr/lib/libSystem.B.dylib\")\n")
 	b.WriteString("\tif err == nil {\n\t\th.Close()\n\t\tt.Fatal(\"Open of an image without this module returned no error\")\n\t}\n")
 	b.WriteString("\tif !strings.Contains(err.Error(), \"resolve \") {\n\t\tt.Fatalf(\"Open reported %v, want a symbol resolution failure\", err)\n\t}\n}\n\n")
@@ -4664,9 +4666,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 		b.WriteString("\t\"time\"\n")
 	}
 	b.WriteString("\n\t\"github.com/tmc/swiftgo/swiftcall\"\n")
-	if g.Module == "CoreAIDelegates" {
-		b.WriteString("\t\"github.com/tmc/swiftgo/internal/fixture\"\n")
-	}
+	b.WriteString("\t\"github.com/tmc/swiftgo/internal/fixture\"\n")
 	if packageUsesClosure(&Result{Bound: bound}) {
 		b.WriteString("\t\"github.com/tmc/swiftgo/swiftclosure\"\n")
 	}
