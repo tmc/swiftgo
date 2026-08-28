@@ -248,7 +248,7 @@ func Table() []Row {
 			}, ExpectPass: true},
 		{ID: "A2", Note: "swiftmainloop actor/main-actor suite (actor calls, reentry, teeth)",
 			Cmd: goTest("./swiftmainloop", "Test"), ExpectPass: true},
-		{ID: "G1", Subjects: []string{"swiftgen/g1g2_consolidation_darwin_test.go", "swiftinterface"}, NoControl: "consolidation gate green but 'complete interface/symbol model' is a judged criterion [verified c2e392d]"},
+		{ID: "G1", Subjects: []string{"swiftgen/g1g2_consolidation_darwin_test.go", "swiftinterface"}, NoControl: "consolidation gate green but 'complete interface/symbol model' is a judged criterion [verified eea280c] — re-derived because eea280c edited the subject file, and unlike 5.4 this staleness fired precisely rather than on directory churn: the row cites the consolidation gate and the consolidation gate changed. Re-read, and the ruling stands. The edit inverted TestG2RuntimeCompatExemptionSurvivesConsolidation from pinning that coreaidelegates was EXEMPT to pinning that it is COVERED, after its exemption's own staleness tooth expired at 0ab3816. That is about enforcing a recorded deployment target before an image loads, which is orthogonal to whether the interface/symbol model is complete. The row is unsound for the original reason, unchanged: completeness here is judged, not measured"},
 		// Re-derived at f89bd54, which changed what this row is waiting on.
 		// The old reason named the physical observations as the blocker. They
 		// are real and still missing, but they were never the binding
