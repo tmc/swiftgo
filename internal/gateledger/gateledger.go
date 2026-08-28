@@ -153,7 +153,21 @@ func Table() []Row {
 			// change is confined to what happens on a host whose SDK differs
 			// from the corpus, which is a state 5.1 has never been verified in,
 			// so it neither strengthens nor weakens this reason.
-			NoControl: "B0 teeth exist but share the B0 fixture-library build; covered transitively via complete-accounting wiring decision pending [verified 79db9f3]",
+			//
+			// Re-derived again at 234eaaf, after 37a34ca and 234eaaf both wrote
+			// swiftgen/testdata/f2-discovery-baseline.json, which is inside this
+			// row's subject directory. The premise was re-run, not re-stamped:
+			// the same command still passes all three tests with zero skips, and
+			// fixtureLib still guards all three, so they remain one build.
+			//
+			// The touch is orthogonal, and that was checked rather than assumed.
+			// The F2 baseline is embedded only by f2_sdkwide_accounting_darwin_test.go;
+			// ledger_gate_test.go reads testdata/swiftfixture.ledger.json and
+			// nothing else. A subject directory is coarser than the files a row
+			// depends on, so this row will keep going stale on unrelated testdata
+			// writes. That is the safe direction to be wrong in: it forces a
+			// re-run rather than letting a real change pass unnoticed.
+			NoControl: "B0 teeth exist but share the B0 fixture-library build; covered transitively via complete-accounting wiring decision pending [verified 234eaaf]",
 		},
 		{
 			ID:        "5.3 root parity",
