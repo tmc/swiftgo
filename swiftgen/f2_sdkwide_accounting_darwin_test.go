@@ -75,9 +75,11 @@ var f2DupTwins map[string]string
 // that did not happen.
 var errF2ForeignSDK = errors.New("F2 discovery baseline: no corpus for measured SDK")
 
-// The tm4sm SDK 27.0/26A5368f interface archive was retained on that host,
-// but its Swift 1.168.2 compiler-generated swiftfixture replacements were not.
-// Until those inputs are recovered, no corpus for that build belongs here.
+// DEFERRED: no SDK 27.0/26A5368f corpus is committed. Its interface archive
+// was retained on tm4sm, but its Swift 1.168.2 compiler-generated swiftfixture
+// replacements were not archived and the exact inputs are unavailable on
+// m4max. Until those inputs are recovered, no corpus for that build belongs
+// here.
 // In particular, m4max's SDK 27.0/26A5406c and Swift 1.168.6 are a different
 // measured identity, not a substitute with the same marketing version.
 type f2BaselineSet struct {
