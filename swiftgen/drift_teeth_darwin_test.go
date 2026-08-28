@@ -92,15 +92,15 @@ func TestCommittedOutputDriftTeeth(t *testing.T) {
 	if len(failures) != 0 {
 		t.Fatalf("null control RED: the freshly generated package does not pass the gate, so no mutation below proves anything:\n%s", strings.Join(failures, "\n"))
 	}
-	measured, skipped, foreign, err := driftCoverage(packages, skips)
-	if err != nil || measured != 1 || skipped != 0 {
-		t.Fatalf("null coverage = measured %d skipped %d, want 1/0: %v", measured, skipped, err)
+	measured, normalized, skipped, foreign, err := driftCoverage(packages, skips)
+	if err != nil || measured != 1 || normalized != 0 || skipped != 0 {
+		t.Fatalf("null coverage = measured %d normalized %d skipped %d, want 1/0/0: %v", measured, normalized, skipped, err)
 	}
 	if len(foreign) != 0 {
 		t.Fatalf("null coverage unexpectedly abstained: %v", foreign)
 	}
 	t.Logf("PLANTED ENUMERATOR: found the scratch generated package %s", pkgDir)
-	t.Logf("NULL GREEN coverage: %d discovered, %d measured, %d skipped", len(packages), measured, skipped)
+	t.Logf("NULL GREEN coverage: %d discovered, %d measured, %d measured-modulo-identity, %d unmeasured", len(packages), measured, normalized, skipped)
 
 	t.Run("pinned foreign package abstains", func(t *testing.T) {
 		pkg := "../internal/coreaidelegates"
@@ -111,9 +111,9 @@ func TestCommittedOutputDriftTeeth(t *testing.T) {
 			Missing: missing,
 			Reason:  pkg + " not regenerated: " + missing + " is absent on this host",
 		}}
-		measured, skipped, foreign, err := driftCoverage(packages, skips)
-		if err != nil || measured != 0 || skipped != 1 || len(foreign) != 1 {
-			t.Fatalf("pinned foreign coverage = measured %d skipped %d foreign %v, want 0/1/one abstention: %v", measured, skipped, foreign, err)
+		measured, normalized, skipped, foreign, err := driftCoverage(packages, skips)
+		if err != nil || measured != 0 || normalized != 0 || skipped != 1 || len(foreign) != 1 {
+			t.Fatalf("pinned foreign coverage = measured %d normalized %d skipped %d foreign %v, want 0/0/1/one abstention: %v", measured, normalized, skipped, foreign, err)
 		}
 		t.Logf("PLANTED FOREIGN: pinned package %s abstains for %s", pkg, missing)
 	})
@@ -186,6 +186,13 @@ func TestCommittedOutputDriftTeeth(t *testing.T) {
 			t.Fatal("PLANTED RED byte drift was hidden by foreign library identity")
 		}
 		t.Log("PLANTED RED byte drift remains after excluding only library_identity")
+		packages := map[string][]string{"../internal/cryptokit": {"cryptokit.gen.go"}}
+		skips := []driftAbstention{{Package: "../internal/cryptokit", HostBuild: "25G83", IdentityNormalized: true, Reason: "planted identity-only measurement"}}
+		measured, measuredModuloIdentity, unmeasured, _, err := driftCoverage(packages, skips)
+		if err != nil || measured != 0 || measuredModuloIdentity != 1 || unmeasured != 0 {
+			t.Fatalf("identity-only coverage = measured %d modulo %d unmeasured %d, want 0/1/0: %v", measured, measuredModuloIdentity, unmeasured, err)
+		}
+		t.Log("PLANTED COVERAGE: identity-only comparison is measured-modulo-identity, not unmeasured")
 	})
 
 	t.Run("same probe identity leaves byte drift red", func(t *testing.T) {
@@ -256,9 +263,9 @@ func TestCommittedOutputDriftTeeth(t *testing.T) {
 		if len(failures) != 0 {
 			t.Fatalf("missing input was called drift instead of SKIP: %v", failures)
 		}
-		measured, skipped, foreign, err := driftCoverage(packages, skips)
-		if err == nil || len(packages) != 1 || measured != 0 || skipped != 1 {
-			t.Fatalf("missing-input coverage = discovered %d measured %d skipped %d, want 1/0/1 RED: %v", len(packages), measured, skipped, err)
+		measured, normalized, skipped, foreign, err := driftCoverage(packages, skips)
+		if err == nil || len(packages) != 1 || measured != 0 || normalized != 0 || skipped != 1 {
+			t.Fatalf("missing-input coverage = discovered %d measured %d normalized %d skipped %d, want 1/0/0/1 RED: %v", len(packages), measured, normalized, skipped, err)
 		}
 		if len(foreign) != 0 {
 			t.Fatalf("unlisted package was admitted as foreign: %v", foreign)
