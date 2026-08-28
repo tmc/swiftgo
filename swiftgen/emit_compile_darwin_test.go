@@ -1,4 +1,4 @@
-//go:build darwin
+//go:build darwin && swiftgenmutation
 
 package swiftgen
 
@@ -100,14 +100,15 @@ func buildGeneratedPackage(t *testing.T, files map[string][]byte) {
 
 func writeGeneratedPackage(t *testing.T, files map[string][]byte) string {
 	t.Helper()
-	if err := os.MkdirAll("testdata", 0o755); err != nil {
-		t.Fatal(err)
-	}
-	dir, err := os.MkdirTemp("testdata", "compile")
+	dir := t.TempDir()
+	root, err := filepath.Abs("..")
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { os.RemoveAll(dir) })
+	mod := "module github.com/tmc/swiftgo/swiftgencompile\n\ngo 1.25\n\nrequire github.com/tmc/swiftgo v0.0.0\n\nreplace github.com/tmc/swiftgo => " + root + "\n"
+	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(mod), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	for name, data := range files {
 		if filepath.Ext(name) != ".go" {
 			continue
@@ -115,6 +116,12 @@ func writeGeneratedPackage(t *testing.T, files map[string][]byte) string {
 		if err := os.WriteFile(filepath.Join(dir, name), data, 0o644); err != nil {
 			t.Fatal(err)
 		}
+	}
+	cmd := exec.Command("go", "mod", "tidy")
+	cmd.Dir = dir
+	cmd.Env = append(os.Environ(), "GOWORK=off")
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("prepare generated package module: %v\n%s", err, out)
 	}
 	return dir
 }

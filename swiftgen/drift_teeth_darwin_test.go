@@ -128,10 +128,7 @@ func TestCommittedOutputDriftTeeth(t *testing.T) {
 		fresh.Compatibility.Refused = 39
 		fresh.Routes = []Route{{Capability: "call", Runtime: "swiftcall", Symbols: []string{"old-a", "old-b", "new-a", "new-b"}}}
 		partition := foreignDriftPackages["internal/coreaidelegates"]
-		foreignBuild := "26A5421a"
-		if foreignBuild == partition.HostBuild {
-			t.Fatal("test setup did not plant a foreign host build")
-		}
+		foreignBuild := partition.HostBuild + "-foreign"
 		if !foreignLibraryMovement("internal/coreaidelegates", foreignBuild, old, fresh) {
 			t.Fatal("PLANTED FOREIGN: changed acceptance and routes on a different host build did not abstain")
 		}
