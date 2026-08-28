@@ -602,25 +602,48 @@ func containsSubstring(list []string, want string) bool {
 	return false
 }
 
-// TestG2RuntimeCompatExemptionSurvivesConsolidation pins the one live
-// named exemption, so that consolidating G1/G2 cannot quietly drop it.
+// TestG2RuntimeCompatExemptionSurvivesConsolidation pins that consolidating
+// G1/G2 cannot quietly stop enforcing the deployment-target ordering on
+// internal/coreaidelegates.
 //
-// internal/coreaidelegates is exempted from the runtime-compat gate as a stale
-// generation artifact. The exemption is designed to error the moment
-// coreaidelegates passes -- an exemption that stays green after the thing it
-// excuses is fixed is a permanent hole. This test asserts both halves: the
-// entry exists, and its reason names the condition for removing it.
+// It used to pin the opposite: that the package's EXEMPTION existed and named
+// the condition for removing it. That condition was met. 27480a2 regenerated
+// coreaidelegates on macOS 27 with RequireMacOS restored, the exemption's own
+// staleness tooth fired, and 0ab3816 removed it. The old test's failure text
+// asked for exactly this -- "if it was regenerated, say so" -- so this is that
+// answer, not a weakening.
+//
+// The protection is now the stronger one. Rather than asserting a named
+// excuse is present, assert the package is COVERED: it is a member of the
+// gate's population, nothing exempts it, and its Open really does enforce the
+// recorded target before loading. An exemption that is deleted without the
+// underlying fix would fail the third check, so dropping the entry cannot
+// silently buy a pass.
 func TestG2RuntimeCompatExemptionSurvivesConsolidation(t *testing.T) {
 	const pkg = "github.com/tmc/swiftgo/internal/coreaidelegates"
-	why, ok := g2OpenEnforcementExemptions[pkg]
-	if !ok {
-		t.Fatalf("%s is no longer exempt from the runtime-compat gate. If it was regenerated, "+
-			"say so; if the exemption was dropped without regenerating, the gate is now lying.", pkg)
+	if why, exempt := g2OpenEnforcementExemptions[pkg]; exempt {
+		t.Fatalf("%s is exempt from the runtime-compat gate again: %q. It was regenerated at "+
+			"27480a2 with the enforcement emitted, so a new exemption would excuse a package "+
+			"that no longer needs excusing.", pkg, why)
 	}
-	for _, want := range []string{"stale generation artifact", "Remove this entry when"} {
-		if !strings.Contains(why, want) {
-			t.Errorf("the coreaidelegates exemption reason no longer contains %q: %q", want, why)
+	var dir string
+	for _, m := range g2Population(t) {
+		if m.ImportPath == pkg {
+			dir = m.Dir
+			break
 		}
+	}
+	if dir == "" {
+		t.Fatalf("%s is not in the runtime-compat gate's population, so the gate says nothing "+
+			"about it. Losing membership is how consolidation would drop this package without "+
+			"any exemption to notice.", pkg)
+	}
+	failures, err := g2CheckOne(dir, pkg)
+	if err != nil {
+		t.Fatalf("cannot check %s for the deployment-target ordering: %v", pkg, err)
+	}
+	for _, f := range failures {
+		t.Errorf("%s no longer enforces its recorded target before loading: %v", pkg, f)
 	}
 }
 
