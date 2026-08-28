@@ -85,6 +85,9 @@ func driftCoverage(packages map[string][]string, skips []string) (measured, skip
 			return 0, 0, fmt.Errorf("skip does not name an enumerated package: %s", reason)
 		}
 	}
+	if skipped > 0 {
+		return measured, skipped, fmt.Errorf("%d of %d discovered generated packages were not measured: %s", skipped, len(packages), strings.Join(skips, "; "))
+	}
 	return measured, skipped, nil
 }
 
@@ -94,9 +97,6 @@ func TestCommittedOutputIsCurrent(t *testing.T) {
 	packages := findGeneratedPackages(t, root)
 	failures, skips := generatedDriftFailures(t, root, packages)
 	measured, skipped, err := driftCoverage(packages, skips)
-	if err != nil {
-		t.Error(err)
-	}
 	t.Logf("generated package coverage: %d discovered, %d measured, %d skipped", len(packages), measured, skipped)
 	for _, s := range skips {
 		t.Logf("SKIPPED, which is not evidence: %s", s)
@@ -104,8 +104,8 @@ func TestCommittedOutputIsCurrent(t *testing.T) {
 	for _, f := range failures {
 		t.Error(f)
 	}
-	if decideDriftOutcome(failures, skips) == driftSkip {
-		t.Skipf("SKIPPED: %d generated package(s) were not measured: %s", skipped, strings.Join(skips, "; "))
+	if err != nil {
+		t.Error(err)
 	}
 }
 

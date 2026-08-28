@@ -99,8 +99,8 @@ func TestCommittedOutputDriftTeeth(t *testing.T) {
 	t.Logf("NULL GREEN coverage: %d discovered, %d measured, %d skipped", len(packages), measured, skipped)
 
 	// A present generated package whose recorded input is absent is not a
-	// PASS and not drift. It is a loud SKIP naming the package and input.
-	t.Run("missing input skips loudly", func(t *testing.T) {
+	// PASS. It is a loud failure naming the unmeasured package and input.
+	t.Run("unmeasured package fails loudly", func(t *testing.T) {
 		root, pkgDir := scratchGenerated(t)
 		man, err := ReadManifest(pkgDir)
 		if err != nil {
@@ -114,18 +114,14 @@ func TestCommittedOutputDriftTeeth(t *testing.T) {
 		if len(failures) != 0 {
 			t.Fatalf("missing input was called drift instead of SKIP: %v", failures)
 		}
-		if decideDriftOutcome(failures, skips) != driftSkip {
-			t.Fatalf("missing input outcome was not SKIP: failures=%v skips=%v", failures, skips)
-		}
 		measured, skipped, err := driftCoverage(packages, skips)
-		if err != nil || len(packages) != 1 || measured != 0 || skipped != 1 {
-			t.Fatalf("missing-input coverage = discovered %d measured %d skipped %d, want 1/0/1: %v", len(packages), measured, skipped, err)
+		if err == nil || len(packages) != 1 || measured != 0 || skipped != 1 {
+			t.Fatalf("missing-input coverage = discovered %d measured %d skipped %d, want 1/0/1 RED: %v", len(packages), measured, skipped, err)
 		}
-		joined := strings.Join(skips, "\n")
-		if !strings.Contains(joined, pkgDir) || !strings.Contains(joined, missing) {
-			t.Fatalf("SKIP does not name its package and missing precondition:\n%s", joined)
+		if !strings.Contains(err.Error(), pkgDir) || !strings.Contains(err.Error(), missing) {
+			t.Fatalf("failure does not name its package and missing precondition:\n%s", err)
 		}
-		t.Logf("PLANTED SKIP coverage: %d discovered, %d measured, %d skipped; %s", len(packages), measured, skipped, joined)
+		t.Logf("PLANTED RED unmeasured package: %d discovered, %d measured, %d skipped; %s", len(packages), measured, skipped, err)
 	})
 
 	t.Run("failure dominates skip", func(t *testing.T) {
