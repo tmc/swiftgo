@@ -304,10 +304,27 @@ func readF1Admission(t *testing.T) f1AdmissionFile {
 	if err := json.Unmarshal(data, &f); err != nil {
 		t.Fatalf("parse frozen admission: %v", err)
 	}
-	if len(f.Records) == 0 {
-		t.Fatalf("frozen admission has no records; a comparison over nothing cannot fail")
+	if err := validateF1Admission(readF0Manifest(t), f); err != nil {
+		t.Fatal(err)
 	}
 	return f
+}
+
+func validateF1Admission(man f0Manifest, frozen f1AdmissionFile) error {
+	if frozen.SchemaVersion != 1 {
+		return fmt.Errorf("%s schema version %d, want 1: instrument broken, not a pass", f1AdmissionPath, frozen.SchemaVersion)
+	}
+	if frozen.SDKBuild == "" {
+		return fmt.Errorf("%s records no SDK build: provenance missing, not a pass", f1AdmissionPath)
+	}
+	if frozen.SDKBuild != man.SDK.Build {
+		return fmt.Errorf("%s records SDK build %s, but %s selects %s: corpus identity mismatch, not a pass",
+			f1AdmissionPath, frozen.SDKBuild, f0ManifestPath, man.SDK.Build)
+	}
+	if len(frozen.Records) == 0 {
+		return fmt.Errorf("%s has no records: instrument broken, not a pass", f1AdmissionPath)
+	}
+	return nil
 }
 
 // f1MeasureAll measures every frozen scenario against the resolved SDK.
@@ -394,6 +411,18 @@ func TestF1ClosureAdmission(t *testing.T) {
 // that reports nothing.
 func TestF1ClosureAdmissionPlantedPositives(t *testing.T) {
 	man, root, recs, decls := f1MeasureAll(t)
+	frozen := readF1Admission(t)
+	if err := validateF1Admission(man, frozen); err != nil {
+		t.Fatalf("null control RED: %v", err)
+	}
+	wrongBuild := frozen
+	wrongBuild.SDKBuild += "-PLANTED-WRONG"
+	if err := validateF1Admission(man, wrongBuild); err == nil || !strings.Contains(err.Error(), f1AdmissionPath) ||
+		!strings.Contains(err.Error(), wrongBuild.SDKBuild) || !strings.Contains(err.Error(), man.SDK.Build) {
+		t.Fatalf("planted SDK-build mismatch was accepted or not diagnosed: %v", err)
+	} else {
+		t.Logf("PLANTED RED SDK identity: %v", err)
+	}
 	for i := range man.Scenarios {
 		s := &man.Scenarios[i]
 		live := decls[s.ID]
