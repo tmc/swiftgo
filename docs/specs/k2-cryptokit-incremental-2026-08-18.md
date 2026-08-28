@@ -448,3 +448,15 @@ to be wrong; it is named here so nobody reads it as a pattern.
 [CORRECTED] Generated-file citations above use names changed by `9da3690`.
 See `generated-file-rename-errata-2026-08-22.md` for the complete mapping and
 the status of each cited line range. The original record is preserved above.
+
+<!-- WITHDRAWN 2026-08-28: lines 328 — asserts `internal/cryptokit/swiftgen.json`
+was regenerated to `accepted` 19 -> 22, `refused` 503 -> 500, with a new key
+`valuechains: ["SHA256"]`. Re-checked at 9c213c3 by reading the committed
+manifest, which is this banner's own recipe and reproducible on any checkout:
+`go run ./cmd/swiftgo inspect` regenerates it, and the state quoted here was read
+with `python3 -c "import json;print(json.load(open('internal/cryptokit/swiftgen.json')).keys())"`.
+The manifest carries no
+`accepted` and no `refused` key at all, and `valuechains` holds fifteen entries.
+The artifact has been regenerated repeatedly since, so nothing in the tree can
+confirm the transition and no command reproduces the state described. The citing
+commit 1e73811e carries a note reading model=claude-opus-5[1m]. Retracted. -->

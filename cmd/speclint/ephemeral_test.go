@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -67,6 +68,94 @@ func TestCheckEphemeralNeedsARecipe(t *testing.T) {
 			}
 			if red != tt.wantRed {
 				t.Errorf("ephemeral-bare fired = %v, want %v (problems: %+v)", red, tt.wantRed, l.problems)
+			}
+		})
+	}
+}
+
+// TestDispositionBanners proves the two dispositions a record can append, in
+// both directions.
+//
+// The freeze these replace assumed the fix was "the citing author's command,
+// and nobody else can supply it". The citing commits carry git notes naming a
+// model, so there is no such author and the wait could not end. A record may
+// now retract a claim it cannot back, or keep one it re-derived and carry the
+// command -- but neither may be a way to make the count go quiet, which is why
+// the last two arms matter more than the first two.
+func TestDispositionBanners(t *testing.T) {
+	const cite = "The refused histogram of `conformance.json` shows 23 entries.\n"
+	for _, tt := range []struct {
+		name      string
+		body      string
+		wantBare  bool
+		wantEmpty bool // a banner that disposes of nothing
+	}{
+		{
+			name:     "bare with no banner stays red",
+			body:     cite,
+			wantBare: true,
+		},
+		{
+			name: "withdrawn line is no longer bare",
+			body: cite + "\n<!-- WITHDRAWN 2026-08-28: lines 1 — the run that produced it is gone -->\n",
+		},
+		{
+			name: "verified line is no longer bare",
+			body: cite + "\n<!-- VERIFIED 2026-08-28 at 9c213c3: lines 1 — read from the committed manifest -->\n",
+		},
+		{
+			// The disease the freeze had: a key that suppresses nothing
+			// reads as a disposed claim while disposing of nothing.
+			name:      "a banner naming a line that asserts nothing is red",
+			body:      "See `swiftgen/shape.go` for the classifier.\n\n<!-- WITHDRAWN 2026-08-28: lines 1 — nothing here asserts -->\n",
+			wantEmpty: true,
+		},
+		{
+			// A banner must name the asserting line, not merely exist in
+			// the record, or one banner would silence a whole file.
+			name:      "a banner naming the wrong line does not cover the citation",
+			body:      cite + "\n<!-- WITHDRAWN 2026-08-28: lines 99 — wrong line -->\n",
+			wantBare:  true,
+			wantEmpty: true,
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			dir := t.TempDir()
+			spec := filepath.Join(dir, "rec-2026-01-01.md")
+			if err := os.WriteFile(spec, []byte(tt.body), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			l := &linter{root: dir, lines: map[string]int{}}
+			if err := l.index(); err != nil {
+				t.Fatal(err)
+			}
+			if err := l.checkFile(spec); err != nil {
+				t.Fatal(err)
+			}
+			bare := false
+			for _, p := range l.problems {
+				if p.kind == "ephemeral-bare" {
+					bare = true
+				}
+			}
+			if bare != tt.wantBare {
+				t.Errorf("ephemeral-bare fired = %v, want %v (problems: %+v)", bare, tt.wantBare, l.problems)
+			}
+			// The stale check runs over the whole corpus, so assert the
+			// condition it keys on: a banner-named line that suppressed
+			// nothing.
+			var unfired []string
+			for _, cache := range []map[string]map[int]bool{l.withdrawnCache, l.verifiedCache} {
+				for s, named := range cache {
+					for n := range named {
+						if !l.withdrawalFired[filepath.Base(s)+":"+strconv.Itoa(n)] {
+							unfired = append(unfired, filepath.Base(s)+":"+strconv.Itoa(n))
+						}
+					}
+				}
+			}
+			if got := len(unfired) > 0; got != tt.wantEmpty {
+				t.Errorf("banner disposing of nothing = %v, want %v (%v)", got, tt.wantEmpty, unfired)
 			}
 		})
 	}

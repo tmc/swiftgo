@@ -412,3 +412,15 @@ Inherited unchanged from W1:
     swiftcall/plan_execute_darwin_arm64_test.go
     swiftcall/plan_test.go
     swiftcall/swiftcall_darwin_arm64.go
+
+<!-- WITHDRAWN 2026-08-28: lines 87,122 — both cite generated `conformance.json`
+contents produced by runs whose inputs no longer exist. Line 122 names its own
+evidence as "seven scratch runs under `~/tmp/b2loo`, since removed"; line 87
+compares two generated files neither of which the tree retains. Neither claim
+can be re-derived: the SDK has moved since, which the section-5 ledger's 666/617
+split already records. The commit that wrote both, 786da74b, carries a git note
+reading model=claude-opus-5[1m], so these are agent-authored and there is no
+human who could supply the command. The freeze that held them treated the gap as
+owed to an author; there is no such author, so the claim is retracted rather than
+left pending. The prose is retained for history; the [PROVED:] tags no longer
+assert. -->

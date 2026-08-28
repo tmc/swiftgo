@@ -186,8 +186,13 @@ type R1Probe struct {
 type GeneratedCitationAccounting struct {
 	Asserted int
 	Recipes  int
-	Bare     int
-	Mentions int
+	// Withdrawn counts claims their own record has retracted. Clause 6 asks
+	// whether evidence paths are reproducible, and a retracted claim makes
+	// no assertion to reproduce, so it does not hold the clause open. A
+	// BARE one does: it still asserts, and nothing produces it.
+	Withdrawn int
+	Bare      int
+	Mentions  int
 }
 
 // DeriveR1 derives all six clauses from observations made in one run.
@@ -222,8 +227,8 @@ func DeriveR1(commit, tree, host, goVersion, sdk string, p R1Probe) R1Report {
 		{
 			Number: 6,
 			Name:   "all evidence paths and inputs are reproducible",
-			Pass:   p.Generated.Asserted > 0 && p.Generated.Asserted == p.Generated.Recipes+p.Generated.Bare && p.Generated.Bare == 0,
-			Detail: fmt.Sprintf("%d of %d generated-content assertions lack their author's recipe; %d artifact path mentions do not assert generated contents and are not owed a recipe", p.Generated.Bare, p.Generated.Asserted, p.Generated.Mentions),
+			Pass:   p.Generated.Asserted > 0 && p.Generated.Asserted == p.Generated.Recipes+p.Generated.Withdrawn+p.Generated.Bare && p.Generated.Bare == 0,
+			Detail: fmt.Sprintf("%d of %d generated-content assertions lack a recipe; %d were withdrawn by their record as unrecoverable; %d artifact path mentions do not assert generated contents and are not owed a recipe", p.Generated.Bare, p.Generated.Asserted, p.Generated.Withdrawn, p.Generated.Mentions),
 		},
 	}
 	if p.StagedBinary != "" {
@@ -255,7 +260,7 @@ func TreeState(root string) (string, error) {
 	return "clean", nil
 }
 
-var generatedAccountingRE = regexp.MustCompile(`(?m)^# ([0-9]+) citations assert a generated artifact's contents: ([0-9]+) carry a recipe, ([0-9]+) are frozen bare \(clause 6 residue; see clause6-disposition-2026-08-26\.md amendments 10 and 11\)$`)
+var generatedAccountingRE = regexp.MustCompile(`(?m)^# ([0-9]+) citations assert a generated artifact's contents: ([0-9]+) carry a recipe, ([0-9]+) are withdrawn by their record \(provenance unrecoverable\), ([0-9]+) are frozen bare \(clause 6 residue; see clause6-disposition-2026-08-26\.md amendments 10 and 11\)$`)
 var generatedMentionsRE = regexp.MustCompile(`(?m)^# ([0-9]+) citations name a generated artifact without asserting its contents \(not owed a recipe; amendment 14\)$`)
 
 // ParseGeneratedCitationAccounting returns both populations measured by
@@ -267,20 +272,24 @@ func ParseGeneratedCitationAccounting(out []byte) (GeneratedCitationAccounting, 
 	if asserted == nil || mentions == nil {
 		return GeneratedCitationAccounting{}, fmt.Errorf("speclint did not report both generated-artifact citation populations")
 	}
-	values := make([]int, 0, 4)
-	for _, raw := range [][]byte{asserted[1], asserted[2], asserted[3], mentions[1]} {
+	values := make([]int, 0, 5)
+	for _, raw := range [][]byte{asserted[1], asserted[2], asserted[3], asserted[4], mentions[1]} {
 		n, err := strconv.Atoi(string(raw))
 		if err != nil {
 			return GeneratedCitationAccounting{}, fmt.Errorf("parse speclint generated-artifact accounting: %w", err)
 		}
 		values = append(values, n)
 	}
-	a := GeneratedCitationAccounting{Asserted: values[0], Recipes: values[1], Bare: values[2], Mentions: values[3]}
+	a := GeneratedCitationAccounting{Asserted: values[0], Recipes: values[1], Withdrawn: values[2], Bare: values[3], Mentions: values[4]}
 	if a.Asserted == 0 && a.Mentions == 0 {
 		return GeneratedCitationAccounting{}, fmt.Errorf("speclint enumerated zero generated-artifact citations: instrument broken, not a pass")
 	}
-	if a.Asserted != a.Recipes+a.Bare {
-		return GeneratedCitationAccounting{}, fmt.Errorf("speclint generated-content accounting does not balance: %d asserted, %d recipes, %d bare", a.Asserted, a.Recipes, a.Bare)
+	// Withdrawn is its own term rather than a silent deduction from Asserted:
+	// a withdrawal that vanished from the accounting would let a record
+	// dispose of a claim without anybody being able to count how many it
+	// disposed of.
+	if a.Asserted != a.Recipes+a.Withdrawn+a.Bare {
+		return GeneratedCitationAccounting{}, fmt.Errorf("speclint generated-content accounting does not balance: %d asserted, %d recipes, %d withdrawn, %d bare", a.Asserted, a.Recipes, a.Withdrawn, a.Bare)
 	}
 	return a, nil
 }

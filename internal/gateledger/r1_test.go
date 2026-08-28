@@ -261,13 +261,22 @@ func TestParseGeneratedCitationAccountingBothPopulations(t *testing.T) {
 	}{
 		{
 			"null",
-			"# 24 citations assert a generated artifact's contents: 24 carry a recipe, 0 are frozen bare (clause 6 residue; see clause6-disposition-2026-08-26.md amendments 10 and 11)\n# 40 citations name a generated artifact without asserting its contents (not owed a recipe; amendment 14)\n",
+			"# 24 citations assert a generated artifact's contents: 24 carry a recipe, 0 are withdrawn by their record (provenance unrecoverable), 0 are frozen bare (clause 6 residue; see clause6-disposition-2026-08-26.md amendments 10 and 11)\n# 40 citations name a generated artifact without asserting its contents (not owed a recipe; amendment 14)\n",
 			GeneratedCitationAccounting{Asserted: 24, Recipes: 24, Mentions: 40},
 		},
 		{
 			"planted violation",
-			"# 24 citations assert a generated artifact's contents: 17 carry a recipe, 7 are frozen bare (clause 6 residue; see clause6-disposition-2026-08-26.md amendments 10 and 11)\n# 40 citations name a generated artifact without asserting its contents (not owed a recipe; amendment 14)\n",
+			"# 24 citations assert a generated artifact's contents: 17 carry a recipe, 0 are withdrawn by their record (provenance unrecoverable), 7 are frozen bare (clause 6 residue; see clause6-disposition-2026-08-26.md amendments 10 and 11)\n# 40 citations name a generated artifact without asserting its contents (not owed a recipe; amendment 14)\n",
 			GeneratedCitationAccounting{Asserted: 24, Recipes: 17, Bare: 7, Mentions: 40},
+		},
+		{
+			// A withdrawal is counted, not deducted. If Withdrawn were
+			// folded into Recipes the clause would still pass, and nobody
+			// reading the number could tell how many claims a record had
+			// retracted from how many it had actually evidenced.
+			"withdrawals are their own term",
+			"# 28 citations assert a generated artifact's contents: 22 carry a recipe, 6 are withdrawn by their record (provenance unrecoverable), 0 are frozen bare (clause 6 residue; see clause6-disposition-2026-08-26.md amendments 10 and 11)\n# 42 citations name a generated artifact without asserting its contents (not owed a recipe; amendment 14)\n",
+			GeneratedCitationAccounting{Asserted: 28, Recipes: 22, Withdrawn: 6, Mentions: 42},
 		},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
@@ -279,9 +288,13 @@ func TestParseGeneratedCitationAccountingBothPopulations(t *testing.T) {
 	}
 	for _, out := range []string{
 		"no accounting\n",
-		"# 24 citations assert a generated artifact's contents: 17 carry a recipe, 7 are frozen bare (clause 6 residue; see clause6-disposition-2026-08-26.md amendments 10 and 11)\n",
-		"# 24 citations assert a generated artifact's contents: 17 carry a recipe, 7 are frozen bare (renamed)\n# 40 citations name a generated artifact without asserting its contents (not owed a recipe; amendment 14)\n",
-		"# 24 citations assert a generated artifact's contents: 16 carry a recipe, 7 are frozen bare (clause 6 residue; see clause6-disposition-2026-08-26.md amendments 10 and 11)\n# 40 citations name a generated artifact without asserting its contents (not owed a recipe; amendment 14)\n",
+		"# 24 citations assert a generated artifact's contents: 17 carry a recipe, 0 are withdrawn by their record (provenance unrecoverable), 7 are frozen bare (clause 6 residue; see clause6-disposition-2026-08-26.md amendments 10 and 11)\n",
+		"# 24 citations assert a generated artifact's contents: 17 carry a recipe, 0 are withdrawn by their record (provenance unrecoverable), 7 are frozen bare (renamed)\n# 40 citations name a generated artifact without asserting its contents (not owed a recipe; amendment 14)\n",
+		"# 24 citations assert a generated artifact's contents: 16 carry a recipe, 0 are withdrawn by their record (provenance unrecoverable), 7 are frozen bare (clause 6 residue; see clause6-disposition-2026-08-26.md amendments 10 and 11)\n# 40 citations name a generated artifact without asserting its contents (not owed a recipe; amendment 14)\n",
+		// Withdrawn omitted from the sum: 22+0 != 28. A withdrawal that
+		// vanished from the balance would let a record dispose of claims
+		// without the accounting noticing they had gone anywhere.
+		"# 28 citations assert a generated artifact's contents: 22 carry a recipe, 0 are withdrawn by their record (provenance unrecoverable), 0 are frozen bare (clause 6 residue; see clause6-disposition-2026-08-26.md amendments 10 and 11)\n# 42 citations name a generated artifact without asserting its contents (not owed a recipe; amendment 14)\n",
 	} {
 		if _, err := ParseGeneratedCitationAccounting([]byte(out)); err == nil {
 			t.Fatalf("malformed or partial accounting did not fail closed: %q", out)

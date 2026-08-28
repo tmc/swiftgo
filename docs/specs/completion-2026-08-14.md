@@ -229,3 +229,14 @@ the milestones have code with their names. [INFERRED]
 [CORRECTED] Generated-file citations above use names changed by `9da3690`.
 See `generated-file-rename-errata-2026-08-22.md` for the complete mapping and
 the status of each cited line range. The original record is preserved above.
+
+<!-- WITHDRAWN 2026-08-28: lines 71 — the row asserts that `Generator` carries
+"module, package, library, declarations, probe flags, environment, and
+selection" and that `conformance.json` "contains only module, total, accepted,
+and refused". Re-checked at 9c213c3: `Generator` declares Module, Package,
+Library, Header, MinimumMacOS, and `conformance.json` carries twelve keys, not
+four. Both referents moved after the row was written, so the row describes a
+tree that no longer exists and cannot be re-derived into one that does. The
+citing commit 6c9fc874 carries a note reading model=claude-opus-5[1m]: it is
+agent-authored, so no author can be asked what it meant. Retracted rather than
+corrected, because correcting it would be writing a new claim under an old date. -->

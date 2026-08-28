@@ -157,6 +157,26 @@ func run(args []string) error {
 			l.problems = append(l.problems, problem{k, 0, l.total, "stale-exemption", k,
 				"frozen in ephemeralExempt but suppresses nothing; remove the key"})
 		}
+		// A withdrawal banner naming a line that asserts nothing is the same
+		// disease: it reads as a retracted claim while retracting nothing,
+		// and it would let a record accumulate the appearance of having
+		// disposed of its residue.
+		var empty []string
+		for _, cache := range []map[string]map[int]bool{l.withdrawnCache, l.verifiedCache} {
+			for spec, named := range cache {
+				for n := range named {
+					k := fmt.Sprintf("%s:%d", filepath.Base(spec), n)
+					if !l.withdrawalFired[k] {
+						empty = append(empty, k)
+					}
+				}
+			}
+		}
+		sort.Strings(empty)
+		for _, k := range empty {
+			l.problems = append(l.problems, problem{k, 0, l.total, "stale-withdrawal", k,
+				"a WITHDRAWN banner names this line, but it asserts no generated content; remove it from the banner"})
+		}
 	}
 
 	// A citation linter that enumerates nothing exits 0 and reads as a
@@ -220,6 +240,21 @@ type linter struct {
 	ephemeralAnchored int                            // …of those, covered by a generator invocation elsewhere in the record
 	ephemeralNamed    int                            // citations that name a generated artifact without asserting its contents
 	exemptFired       map[string]bool                // ephemeralExempt keys that actually suppressed something
+
+	// ephemeralWithdrawn counts citations whose generated-content claim its
+	// record has formally withdrawn. A withdrawal is not a second freeze:
+	// a frozen citation still asserts, and is owed a command nobody has; a
+	// withdrawn one has stopped asserting, so nothing is owed. The
+	// distinction matters because these records are agent-authored, which
+	// is provable from the citing commits' notes, so "ask the author for
+	// the command" names a person who does not exist. A claim whose
+	// provenance cannot be recovered should stop claiming, not wait
+	// forever for evidence.
+	ephemeralWithdrawn  int
+	ephemeralReverified int                     // …of the recipe-carrying ones, those whose recipe is an appended VERIFIED banner
+	withdrawalFired     map[string]bool         // banner-named lines that actually suppressed something
+	withdrawnCache      map[string]map[int]bool // spec -> lines its banner withdraws
+	verifiedCache       map[string]map[int]bool // spec -> lines its banner re-derives
 
 	nonGo       int // spans citing a file this instrument cannot parse
 	unparseable int // spans whose cited Go file did not yield declarations
@@ -330,6 +365,13 @@ func (l *linter) checkFile(spec string) error {
 	}
 	inFence := false
 	lines := strings.Split(string(data), "\n")
+	// Register this record's disposition banners before walking its
+	// citations. Reading them lazily, only when a generated-artifact
+	// citation asks, would leave a banner in a record that has no such
+	// citation entirely unseen -- and an unseen banner is exactly the
+	// stale-disposition case the check below exists to catch.
+	l.withdrawnAt(spec, lines)
+	l.verifiedAt(spec, lines)
 	for i, text := range lines {
 		if strings.HasPrefix(strings.TrimSpace(text), "```") {
 			inFence = !inFence
@@ -531,6 +573,61 @@ func recordGenerates(lines []string, path string) bool {
 // the gap. What this check buys is that the residue cannot GROW silently: a
 // new citation to a generated artifact without a recipe goes red on the day it
 // is written, when its author is still present to say what produced it.
+// withdrawalRE matches a record's own withdrawal banner. The banner is
+// appended at the end of a spec, which is the only place these records may be
+// edited, and names the lines whose generated-content claim it withdraws.
+//
+//	<!-- WITHDRAWN 2026-08-28: lines 87,122 — reason -->
+var withdrawalRE = regexp.MustCompile(`(?m)^<!-- WITHDRAWN [0-9]{4}-[0-9]{2}-[0-9]{2}: lines ([0-9, ]+)`)
+
+// verifiedRE matches the other disposition a record can append. WITHDRAWN
+// retracts a claim nothing can back; VERIFIED keeps one that was re-derived
+// against the committed tree, and carries the command that re-derives it. The
+// two are not interchangeable: withdrawing a claim that is TRUE loses a
+// result, and verifying one that is unbacked invents evidence.
+//
+//	<!-- VERIFIED 2026-08-28 at <commit>: lines 52 — <command> -->
+var verifiedRE = regexp.MustCompile(`(?m)^<!-- VERIFIED [0-9]{4}-[0-9]{2}-[0-9]{2} at [0-9a-f]{7,40}: lines ([0-9, ]+)`)
+
+// withdrawnAt returns the lines spec withdraws, parsed from its banners.
+func (l *linter) withdrawnAt(spec string, lines []string) map[int]bool {
+	if l.withdrawnCache == nil {
+		l.withdrawnCache = map[string]map[int]bool{}
+	}
+	if got, ok := l.withdrawnCache[spec]; ok {
+		return got
+	}
+	out := bannerLines(withdrawalRE, lines)
+	l.withdrawnCache[spec] = out
+	return out
+}
+
+// verifiedAt returns the lines spec re-derived against the committed tree.
+func (l *linter) verifiedAt(spec string, lines []string) map[int]bool {
+	if l.verifiedCache == nil {
+		l.verifiedCache = map[string]map[int]bool{}
+	}
+	if got, ok := l.verifiedCache[spec]; ok {
+		return got
+	}
+	out := bannerLines(verifiedRE, lines)
+	l.verifiedCache[spec] = out
+	return out
+}
+
+// bannerLines collects the line numbers named by every banner re matches.
+func bannerLines(re *regexp.Regexp, lines []string) map[int]bool {
+	out := map[int]bool{}
+	for _, m := range re.FindAllStringSubmatch(strings.Join(lines, "\n"), -1) {
+		for field := range strings.SplitSeq(m[1], ",") {
+			if n, err := strconv.Atoi(strings.TrimSpace(field)); err == nil {
+				out[n] = true
+			}
+		}
+	}
+	return out
+}
+
 func (l *linter) checkEphemeral(spec string, specLine int, lines []string, text, path, spans string) {
 	if !generatedArtifacts[filepath.Base(path)] {
 		return
@@ -549,6 +646,23 @@ func (l *linter) checkEphemeral(spec string, specLine int, lines []string, text,
 	if recordGenerates(lines, path) {
 		l.ephemeralAnchored++
 		l.ephemeralOK++
+		return
+	}
+	if l.verifiedAt(spec, lines)[specLine] {
+		l.ephemeralOK++
+		l.ephemeralReverified++
+		if l.withdrawalFired == nil {
+			l.withdrawalFired = map[string]bool{}
+		}
+		l.withdrawalFired[fmt.Sprintf("%s:%d", filepath.Base(spec), specLine)] = true
+		return
+	}
+	if l.withdrawnAt(spec, lines)[specLine] {
+		l.ephemeralWithdrawn++
+		if l.withdrawalFired == nil {
+			l.withdrawalFired = map[string]bool{}
+		}
+		l.withdrawalFired[fmt.Sprintf("%s:%d", filepath.Base(spec), specLine)] = true
 		return
 	}
 	if key := fmt.Sprintf("%s:%d", filepath.Base(spec), specLine); ephemeralExempt[key] {
@@ -902,8 +1016,8 @@ func (l *linter) report(w io.Writer) {
 		// whole residue. A freeze that reports nothing is indistinguishable
 		// from a clause that passes, which is the failure this project keeps
 		// finding; the number has to stay in front of whoever runs the tool.
-		fmt.Fprintf(w, "# %d citations assert a generated artifact's contents: %d carry a recipe, %d are frozen bare (clause 6 residue; see clause6-disposition-2026-08-26.md amendments 10 and 11)\n",
-			l.ephemeral, l.ephemeralOK, l.ephemeralFrozen)
+		fmt.Fprintf(w, "# %d citations assert a generated artifact's contents: %d carry a recipe, %d are withdrawn by their record (provenance unrecoverable), %d are frozen bare (clause 6 residue; see clause6-disposition-2026-08-26.md amendments 10 and 11)\n",
+			l.ephemeral, l.ephemeralOK, l.ephemeralWithdrawn, l.ephemeralFrozen)
 	}
 	if l.ephemeralNamed > 0 {
 		// Also unconditional, and for the same reason as the line above. These
@@ -1081,10 +1195,14 @@ var suffixPatterns = map[string]bool{
 // command into that record. A new ephemeral-bare citation is meant to go red
 // on the day it is written, while its author can still say what produced it.
 var ephemeralExempt = map[string]bool{
-	"b2-aggregate-lowering-2026-08-15.md:122":       true,
-	"b2-aggregate-lowering-2026-08-15.md:87":        true,
-	"completion-2026-08-14.md:71":                   true,
-	"coreaidelegates-runtime-gate-2026-08-20.md:52": true,
-	"k2-cryptokit-incremental-2026-08-18.md:328":    true,
-	"section5-gate-ledger-2026-08-25.md:3882":       true,
+	// Emptied 2026-08-28. Every key was dispositioned in its own record: five
+	// withdrawn, one verified. The freeze's premise was that the fix is "the citing
+	// author's command, and nobody else can supply it" -- but the citing commits
+	// carry git notes reading model=claude-opus-5[1m], and one carries no note at
+	// all. These records are agent-authored. The author whose command the freeze was
+	// waiting for does not exist, so waiting was never going to end.
+	//
+	// Keeping the map, rather than deleting it, so a future bare citation has
+	// somewhere to be frozen deliberately -- and so the stale-exemption check above
+	// keeps refusing keys that suppress nothing.
 }

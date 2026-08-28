@@ -126,3 +126,12 @@ regeneration.
 The roadmap row stays **unmet and correctly marked**. It is blocked on the
 MacOSX27.0 SDK plus a host at or above macOS 27.0, not on work in this repo.
 No file was edited.
+
+<!-- VERIFIED 2026-08-28 at 9c213c3: lines 52 — re-derived by reading the committed
+manifest, not by regenerating it: `sed -n '5,6p' internal/coreaidelegates/swiftgen.json`
+prints exactly the two values the record quotes, `"minimum_macos": "27.0"` and the
+MacOSX27.0.sdk CoreAIDelegates.swiftinterface path. The citation was classed as
+owed a generator command, but it asserts the contents of a file this repository
+carries, so reading that file at a named commit IS its recipe and the evidence
+path is reproducible on any checkout. Kept, not retracted: the claim is true, and
+withdrawing a true claim loses a result. -->

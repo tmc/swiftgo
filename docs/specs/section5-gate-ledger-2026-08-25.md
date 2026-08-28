@@ -4408,3 +4408,13 @@ the mechanism inside AppKit is not established, and a speculative change to the 
 be a guess.
 
 Stamped `aff1d0f`.
+
+<!-- WITHDRAWN 2026-08-28: lines 3882 — asserts a concentration of "`conformance.json`
+25 and `swiftgen.json` 19 of 66" in the citation population this sweep measured.
+That population is not fixed: it changes whenever a record is added, amended, or
+given a disposition banner, so re-running the count today yields a different
+number and cannot confirm the one recorded. The citing commit 80d2197b carries no
+git note at all, so not even the authoring agent is identified, let alone a human
+who could restate the method. Retracted. The surrounding finding — that the
+records citing these artifacts name no candidate directory — stands on its own
+and is not withdrawn; only the counted concentration is. -->
