@@ -13,6 +13,10 @@ import (
 	"testing"
 )
 
+// censusCorpusDir names an intentionally host-specific verified reproduction,
+// not a live SDK comparison. Its hashes preserve the corpus reproduced from
+// the recorded m4max, SwiftUI, compiler, and SDK inputs; a different host or
+// SDK must not rewrite the pin to match its ambient environment.
 const censusCorpusDir = "testdata/census"
 
 type censusProvenance struct {
