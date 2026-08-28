@@ -1,4 +1,7 @@
 {
+  "schema_version": 2,
+  "corpora": [
+  {
   "provenance": {
     "kind": "verified reproduction",
     "host": "m4max.local",
@@ -973,5 +976,7 @@
       "interface": "System/Cryptexes/OS/System/iOSSupport/System/Library/Frameworks/_WebKit_SwiftUI.framework/Versions/A/Modules/_WebKit_SwiftUI.swiftmodule/x86_64-apple-ios-macabi.swiftinterface",
       "twin": "System/Cryptexes/OS/System/iOSSupport/System/Library/Frameworks/_WebKit_SwiftUI.framework/Versions/A/Modules/_WebKit_SwiftUI.swiftmodule/x86_64-apple-ios-macabi.swiftinterface"
     }
+  ]
+  }
   ]
 }

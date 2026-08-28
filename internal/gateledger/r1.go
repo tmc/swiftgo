@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"sort"
 	"strconv"
 	"strings"
 
@@ -347,27 +348,52 @@ func f2BaselineProvenance() string {
 	if err != nil {
 		return "open provenance defect: cannot read f2-discovery-baseline.json: " + err.Error()
 	}
+	return f2BaselineProvenanceData(raw)
+}
+
+func f2BaselineProvenanceData(raw []byte) string {
 	var bl struct {
-		Provenance struct {
-			Kind       string `json:"kind"`
-			Host       string `json:"host"`
-			SDKRoot    string `json:"sdk_root"`
-			SDKVersion string `json:"sdk_version"`
-			SDKBuild   string `json:"sdk_build"`
-		} `json:"provenance"`
-		Interfaces []string `json:"interfaces"`
+		SchemaVersion int `json:"schema_version"`
+		Corpora       []struct {
+			Provenance struct {
+				Kind       string `json:"kind"`
+				Host       string `json:"host"`
+				SDKRoot    string `json:"sdk_root"`
+				SDKVersion string `json:"sdk_version"`
+				SDKBuild   string `json:"sdk_build"`
+			} `json:"provenance"`
+			Interfaces []string `json:"interfaces"`
+		} `json:"corpora"`
 	}
 	if err := json.Unmarshal(raw, &bl); err != nil {
 		return "open provenance defect: f2-discovery-baseline.json does not parse: " + err.Error()
 	}
-	p := bl.Provenance
-	switch {
-	case p.SDKVersion == "" || p.SDKBuild == "":
-		return "open provenance defect: f2-discovery-baseline.json names no SDK identity, so a foreign SDK " +
-			"and a narrowed walk are the same result"
-	case strings.Contains(p.SDKRoot, "$"):
-		return fmt.Sprintf("open provenance defect: f2-discovery-baseline.json records sdk_root %q, an unexpanded placeholder", p.SDKRoot)
+	if bl.SchemaVersion != 2 {
+		return fmt.Sprintf("open provenance defect: f2-discovery-baseline.json schema version %d, want 2", bl.SchemaVersion)
 	}
-	return fmt.Sprintf("baseline names %d interfaces frozen against SDK %s (%s) on %s, kind %q",
-		len(bl.Interfaces), p.SDKVersion, p.SDKBuild, p.Host, p.Kind)
+	if len(bl.Corpora) == 0 {
+		return "open provenance defect: f2-discovery-baseline.json names zero SDK corpora; instrument broken, not a pass"
+	}
+	seen := make(map[string]bool)
+	var details []string
+	for i, corpus := range bl.Corpora {
+		p := corpus.Provenance
+		switch {
+		case p.Kind == "" || p.Host == "" || p.SDKRoot == "" || p.SDKVersion == "" || p.SDKBuild == "":
+			return fmt.Sprintf("open provenance defect: F2 corpus %d has incomplete SDK identity", i)
+		case strings.Contains(p.SDKRoot, "$"):
+			return fmt.Sprintf("open provenance defect: F2 corpus %s/%s records sdk_root %q, an unexpanded placeholder", p.SDKVersion, p.SDKBuild, p.SDKRoot)
+		case len(corpus.Interfaces) == 0:
+			return fmt.Sprintf("open provenance defect: F2 corpus %s/%s names zero interfaces; instrument broken, not a pass", p.SDKVersion, p.SDKBuild)
+		}
+		key := p.SDKVersion + "/" + p.SDKBuild
+		if seen[key] {
+			return "open provenance defect: f2-discovery-baseline.json repeats SDK corpus " + key
+		}
+		seen[key] = true
+		details = append(details, fmt.Sprintf("SDK %s (%s) on %s, kind %q, %d interfaces",
+			p.SDKVersion, p.SDKBuild, p.Host, p.Kind, len(corpus.Interfaces)))
+	}
+	sort.Strings(details)
+	return "baseline corpora: " + strings.Join(details, "; ")
 }

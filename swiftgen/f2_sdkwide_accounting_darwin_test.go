@@ -69,10 +69,79 @@ type f2Report struct {
 // the gate goes RED — this is the tooth aimed at discovery itself.
 var f2DupTwins map[string]string
 
-// errF2ForeignSDK reports that the discovery baseline was frozen against a
-// different SDK than this host's. It is a fact about the host: the caller
-// abstains rather than reporting a discovery regression that did not happen.
-var errF2ForeignSDK = errors.New("F2 discovery baseline: frozen against a different SDK")
+// errF2ForeignSDK reports that no discovery corpus names the measured SDK.
+// It is a fact about the evidence set: the caller abstains rather than using
+// some other SDK's corpus as a default and reporting a discovery regression
+// that did not happen.
+var errF2ForeignSDK = errors.New("F2 discovery baseline: no corpus for measured SDK")
+
+// The tm4sm SDK 27.0/26A5368f interface archive was retained on that host,
+// but its Swift 1.168.2 compiler-generated swiftfixture replacements were not.
+// Until those inputs are recovered, no corpus for that build belongs here.
+// In particular, m4max's SDK 27.0/26A5406c and Swift 1.168.6 are a different
+// measured identity, not a substitute with the same marketing version.
+type f2BaselineSet struct {
+	SchemaVersion int                `json:"schema_version"`
+	Corpora       []f2BaselineCorpus `json:"corpora"`
+}
+
+type f2BaselineCorpus struct {
+	Provenance        f2BaselineProvenance `json:"provenance"`
+	Interfaces        []string             `json:"interfaces"`
+	CryptexDuplicates []map[string]string  `json:"cryptex_duplicates"`
+}
+
+type f2BaselineProvenance struct {
+	Kind       string `json:"kind"`
+	Host       string `json:"host"`
+	SDKRoot    string `json:"sdk_root"`
+	SDKVersion string `json:"sdk_version"`
+	SDKBuild   string `json:"sdk_build"`
+}
+
+func readF2BaselineSet(raw []byte) (f2BaselineSet, error) {
+	var set f2BaselineSet
+	if err := json.Unmarshal(raw, &set); err != nil {
+		return f2BaselineSet{}, fmt.Errorf("parse F2 discovery baselines: %w", err)
+	}
+	if set.SchemaVersion != 2 {
+		return f2BaselineSet{}, fmt.Errorf("F2 discovery baseline schema version %d, want 2", set.SchemaVersion)
+	}
+	if len(set.Corpora) == 0 {
+		return f2BaselineSet{}, fmt.Errorf("F2 discovery baseline has no corpora: instrument broken, not a pass")
+	}
+	seen := make(map[string]bool)
+	for i, corpus := range set.Corpora {
+		p := corpus.Provenance
+		if p.Kind == "" || p.Host == "" || p.SDKRoot == "" || p.SDKVersion == "" || p.SDKBuild == "" {
+			return f2BaselineSet{}, fmt.Errorf("F2 discovery corpus %d has incomplete provenance", i)
+		}
+		if len(corpus.Interfaces) == 0 {
+			return f2BaselineSet{}, fmt.Errorf("F2 discovery corpus %s/%s has zero interfaces: instrument broken, not a pass", p.SDKVersion, p.SDKBuild)
+		}
+		key := p.SDKVersion + "/" + p.SDKBuild
+		if seen[key] {
+			return f2BaselineSet{}, fmt.Errorf("F2 discovery baseline has duplicate corpus identity %s", key)
+		}
+		seen[key] = true
+	}
+	return set, nil
+}
+
+func selectF2Baseline(set f2BaselineSet, version, build string) (f2BaselineCorpus, error) {
+	var available []string
+	for _, corpus := range set.Corpora {
+		p := corpus.Provenance
+		key := p.SDKVersion + "/" + p.SDKBuild
+		available = append(available, key)
+		if p.SDKVersion == version && p.SDKBuild == build {
+			return corpus, nil
+		}
+	}
+	sort.Strings(available)
+	return f2BaselineCorpus{}, fmt.Errorf("%w: measured SDK %s/%s; available corpora: %s; no default is permitted",
+		errF2ForeignSDK, version, build, strings.Join(available, ", "))
+}
 
 func f2SDKValue(arg string) (string, error) {
 	out, err := exec.Command("xcrun", "--sdk", "macosx", arg).Output()
@@ -87,38 +156,6 @@ func f2CheckBaseline(discovered []string, sdk string) error {
 	if err != nil {
 		return fmt.Errorf("read discovery baseline: %w", err)
 	}
-	var bl struct {
-		Interfaces        []string            `json:"interfaces"`
-		CryptexDuplicates []map[string]string `json:"cryptex_duplicates"`
-		Provenance        struct {
-			Kind       string `json:"kind"`
-			Host       string `json:"host"`
-			SDKRoot    string `json:"sdk_root"`
-			SDKVersion string `json:"sdk_version"`
-			SDKBuild   string `json:"sdk_build"`
-		} `json:"provenance"`
-	}
-	if err := json.Unmarshal(raw, &bl); err != nil {
-		return err
-	}
-	sdkOut, _ := exec.Command("xcrun", "--show-sdk-path").Output()
-	root := strings.TrimSpace(string(sdkOut))
-
-	// The baseline is 884 interface paths from one SDK. On a different SDK the
-	// set differs for reasons that have nothing to do with this repository, and
-	// this gate reported that as "population narrowed or baseline stale" --
-	// indistinguishable from the discovery regression it exists to catch.
-	//
-	// It could not do better before: the baseline recorded sdk_root "$SDK", an
-	// unexpanded shell placeholder, so it could not name the SDK it was frozen
-	// against at all. gateledger's R1 clause carried that as an open provenance
-	// defect in prose. The identity below was recorded after verifying that this
-	// host reproduces all 884 paths exactly, so it is a measurement, not a
-	// backfill.
-	if p := bl.Provenance; p.SDKVersion == "" || p.SDKBuild == "" || p.Kind == "" {
-		return fmt.Errorf("F2 discovery baseline has no provenance: it cannot say which SDK it was frozen " +
-			"against, so a foreign SDK and a narrowed walk are the same result")
-	}
 	liveVersion, err := f2SDKValue("--show-sdk-version")
 	if err != nil {
 		return err
@@ -127,13 +164,21 @@ func f2CheckBaseline(discovered []string, sdk string) error {
 	if err != nil {
 		return err
 	}
-	if bl.Provenance.SDKVersion != liveVersion || bl.Provenance.SDKBuild != liveBuild {
-		return fmt.Errorf("%w: baseline frozen against SDK %s (%s) on %s; this host has SDK %s (%s)",
-			errF2ForeignSDK, bl.Provenance.SDKVersion, bl.Provenance.SDKBuild, bl.Provenance.Host, liveVersion, liveBuild)
+	return f2CheckBaselineData(discovered, sdk, raw, liveVersion, liveBuild)
+}
+
+func f2CheckBaselineData(discovered []string, sdk string, raw []byte, version, build string) error {
+	set, err := readF2BaselineSet(raw)
+	if err != nil {
+		return err
+	}
+	bl, err := selectF2Baseline(set, version, build)
+	if err != nil {
+		return err
 	}
 	got := map[string]bool{}
 	for _, p := range discovered {
-		rel, err := filepath.Rel(root, p)
+		rel, err := filepath.Rel(sdk, p)
 		if err != nil {
 			return fmt.Errorf("rel %s: %w", p, err)
 		}
@@ -501,6 +546,75 @@ func TestF2BaselineSDKVerdict(t *testing.T) {
 	if err := f2CheckBaseline(files, root); err != nil {
 		t.Fatalf("restoring baseline state failed: %v", err)
 	}
+}
+
+func TestF2BaselineSelectorControls(t *testing.T) {
+	raw, err := f2BaselineFS.ReadFile("testdata/f2-discovery-baseline.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	set, err := readF2BaselineSet(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	recorded := set.Corpora[0]
+	p := recorded.Provenance
+
+	t.Run("exact measured identity selects", func(t *testing.T) {
+		got, err := selectF2Baseline(set, p.SDKVersion, p.SDKBuild)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(got.Interfaces) != len(recorded.Interfaces) {
+			t.Fatalf("selected %d interfaces, want %d", len(got.Interfaces), len(recorded.Interfaces))
+		}
+		t.Logf("selected exact SDK corpus %s/%s: %d interfaces", p.SDKVersion, p.SDKBuild, len(got.Interfaces))
+	})
+
+	t.Run("same version different build has no default", func(t *testing.T) {
+		const plantedBuild = "PLANTED-DIFFERENT-BUILD"
+		_, err := selectF2Baseline(set, p.SDKVersion, plantedBuild)
+		if !errors.Is(err, errF2ForeignSDK) {
+			t.Fatalf("missing exact build error = %v, want %v", err, errF2ForeignSDK)
+		}
+		for _, want := range []string{p.SDKVersion + "/" + plantedBuild, p.SDKVersion + "/" + p.SDKBuild, "no default is permitted"} {
+			if !strings.Contains(err.Error(), want) {
+				t.Fatalf("missing-build diagnostic %q does not name %q", err, want)
+			}
+		}
+		t.Logf("planted missing exact-build corpus RED: %v", err)
+	})
+
+	t.Run("selected content mismatch stays red", func(t *testing.T) {
+		root := t.TempDir()
+		discovered := make([]string, len(recorded.Interfaces))
+		for i, rel := range recorded.Interfaces {
+			discovered[i] = filepath.Join(root, rel)
+		}
+		if err := f2CheckBaselineData(discovered, root, raw, p.SDKVersion, p.SDKBuild); err != nil {
+			t.Fatalf("planted null control red: %v", err)
+		}
+		missing := recorded.Interfaces[0]
+		err := f2CheckBaselineData(discovered[1:], root, raw, p.SDKVersion, p.SDKBuild)
+		if err == nil || errors.Is(err, errF2ForeignSDK) || !strings.Contains(err.Error(), missing) {
+			t.Fatalf("selected content mismatch = %v; want RED naming %q, never foreign-SDK abstention", err, missing)
+		}
+		t.Logf("planted selected-content mismatch RED: %v", err)
+	})
+
+	t.Run("duplicate identity is invalid", func(t *testing.T) {
+		mutated := set
+		mutated.Corpora = append(mutated.Corpora, recorded)
+		data, err := json.Marshal(mutated)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := readF2BaselineSet(data); err == nil || !strings.Contains(err.Error(), "duplicate corpus identity") {
+			t.Fatalf("duplicate exact identity accepted: %v", err)
+		} else {
+			t.Logf("planted duplicate identity RED: %v", err)
+		}
+	})
 }
 
 func TestF2Teeth(t *testing.T) {

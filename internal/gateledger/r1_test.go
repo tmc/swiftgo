@@ -41,7 +41,7 @@ func TestDeriveR1PlantedControls(t *testing.T) {
 	// have gone on reporting an open defect that had been closed, and this test
 	// would have enforced the staleness. The detail is now read out of the
 	// baseline file, so what is asserted is that it describes THIS tree.
-	if got := report.Clauses[3].Detail; !strings.Contains(got, "884 interfaces frozen against SDK") {
+	if got := report.Clauses[3].Detail; !strings.Contains(got, "SDK 26.5 (25F70)") || !strings.Contains(got, "884 interfaces") {
 		t.Fatalf("clause 4 detail does not describe the baseline in this tree: %q", got)
 	}
 	if got := report.Clauses[3].Detail; strings.Contains(got, `"$SDK"`) {
@@ -77,6 +77,32 @@ func TestDeriveR1PlantedControls(t *testing.T) {
 	report = DeriveR1("deadbeef", "clean", "decoy/darwin/arm64", "go1.test", "SDK.test", violation)
 	if report.Clauses[0].Pass || !strings.Contains(report.Clauses[0].Detail, "instrument broken, not a pass") {
 		t.Fatalf("empty population did not refuse explicitly: %+v", report.Clauses[0])
+	}
+}
+
+func TestF2BaselineProvenanceSchemaControls(t *testing.T) {
+	good := `{"schema_version":2,"corpora":[{"provenance":{"kind":"verified reproduction","host":"host-a","sdk_root":"/SDK","sdk_version":"27.0","sdk_build":"27A1"},"interfaces":["A.swiftinterface"]}]}`
+	if got := f2BaselineProvenanceData([]byte(good)); !strings.Contains(got, "SDK 27.0 (27A1)") || !strings.Contains(got, "1 interfaces") {
+		t.Fatalf("schema null control = %q", got)
+	}
+
+	tests := []struct {
+		name string
+		raw  string
+		want string
+	}{
+		{"zero corpora", `{"schema_version":2,"corpora":[]}`, "zero SDK corpora"},
+		{"placeholder", `{"schema_version":2,"corpora":[{"provenance":{"kind":"recorded","host":"host-a","sdk_root":"$SDK","sdk_version":"27.0","sdk_build":"27A1"},"interfaces":["A"]}]}`, "unexpanded placeholder"},
+		{"duplicate identity", `{"schema_version":2,"corpora":[{"provenance":{"kind":"recorded","host":"a","sdk_root":"/A","sdk_version":"27.0","sdk_build":"27A1"},"interfaces":["A"]},{"provenance":{"kind":"recorded","host":"b","sdk_root":"/B","sdk_version":"27.0","sdk_build":"27A1"},"interfaces":["B"]}]}`, "repeats SDK corpus"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := f2BaselineProvenanceData([]byte(tt.raw))
+			if !strings.Contains(got, tt.want) {
+				t.Fatalf("got %q, want diagnostic containing %q", got, tt.want)
+			}
+			t.Logf("planted provenance RED: %s", got)
+		})
 	}
 }
 
