@@ -16,6 +16,7 @@ import (
 	"os/signal"
 	"runtime"
 	"strconv"
+	"sync"
 	"time"
 	"unsafe"
 
@@ -161,6 +162,72 @@ func registerSizeFuncs() {
 	purego.RegisterLibFunc(&setContentMinSizeFn, libObjC, "objc_msgSend")
 }
 
+var (
+	menuOnce       sync.Once
+	nsStringFn     func(target, selector uintptr, utf8 *byte) uintptr
+	initMenuItemFn func(target, selector, title, action, key uintptr) uintptr
+	initMenuFn     func(target, selector, title uintptr) uintptr
+)
+
+// nsString returns an autoreleased NSString holding s.
+func nsString(s string) uintptr {
+	b := append([]byte(s), 0)
+	return nsStringFn(getClass("NSString"), sel("stringWithUTF8String:"), &b[0])
+}
+
+// installMainMenu gives the process an application menu with a Quit item.
+//
+// Without one there is no menu bar at all, so the only way out is the Quit
+// button in the window or killing the process. That gap is recorded in a
+// runtime-matrix row: an operator ran the six physical observations on
+// m4max.local and answered the quit step "no quite menu", leaving teardown as
+// "running". A row is allowed to record a failure, but the product should not
+// keep producing it.
+//
+// The Quit item sends -stop: to NSApplication, NOT -terminate:. terminate:
+// exits the process from inside AppKit, which is indistinguishable from
+// killing it: swiftui.Run never returns and none of its teardown -- hosts,
+// views, bindings, retained action contexts -- runs. stop: makes -run return
+// at the end of the current event, which is the same path the Quit button
+// takes, so quitting from the menu and clicking Quit converge on one teardown
+// rather than two behaviours. No wake event is posted here because a menu
+// selection IS an event; the loop is already awake to have delivered it.
+func installMainMenu() {
+	menuOnce.Do(func() {
+		purego.RegisterLibFunc(&nsStringFn, libObjC, "objc_msgSend")
+		purego.RegisterLibFunc(&initMenuItemFn, libObjC, "objc_msgSend")
+		purego.RegisterLibFunc(&initMenuFn, libObjC, "objc_msgSend")
+	})
+	app := msgSend(getClass("NSApplication"), sel("sharedApplication"))
+	mainMenu := msgSend(msgSend(getClass("NSMenu"), sel("alloc")), sel("init"))
+	appItem := msgSend(msgSend(getClass("NSMenuItem"), sel("alloc")), sel("init"))
+	msgSend(mainMenu, sel("addItem:"), appItem)
+
+	// AppKit titles the application menu from its SUBMENU, not from the bar
+	// item, and an untitled submenu is not addressable by name: the
+	// accessibility tree reported the bar item with a submenu marker and then
+	// could not descend into it. Title both.
+	appMenu := initMenuFn(msgSend(getClass("NSMenu"), sel("alloc")),
+		sel("initWithTitle:"), nsString("swiftuicounter"))
+	msgSend(appItem, sel("setTitle:"), nsString("swiftuicounter"))
+	quit := initMenuItemFn(msgSend(getClass("NSMenuItem"), sel("alloc")),
+		sel("initWithTitle:action:keyEquivalent:"),
+		nsString("Quit swiftuicounter"), sel("stop:"), nsString("q"))
+	// The item must name its target explicitly. With a nil target AppKit
+	// walks the responder chain, and -stop: is not on it, so the item
+	// renders greyed out -- a menu that exists and cannot be chosen is no
+	// better than the missing menu it replaced.
+	msgSend(quit, sel("setTarget:"), app)
+	msgSend(appMenu, sel("addItem:"), quit)
+	msgSend(appItem, sel("setSubmenu:"), appMenu)
+	msgSend(app, sel("setMainMenu:"), mainMenu)
+	if os.Getenv("SWIFTUICOUNTER_DEBUG_MENU") == "1" {
+		fmt.Fprintf(os.Stderr, "swiftuicounter: DEBUG mainMenu=%#x items=%d appItem=%#x appMenu=%#x appMenuItems=%d quit=%#x\n",
+			mainMenu, msgSend(mainMenu, sel("numberOfItems")),
+			appItem, appMenu, msgSend(appMenu, sel("numberOfItems")), quit)
+	}
+}
+
 func sizeWindow() {
 	registerSizeFuncs()
 	app := msgSend(getClass("NSApplication"), sel("sharedApplication"))
@@ -234,6 +301,7 @@ func runVisible() error {
 			return err
 		}
 		sizeWindow()
+		installMainMenu()
 		activate()
 
 		signals := make(chan os.Signal, 1)
