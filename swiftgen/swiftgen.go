@@ -4387,7 +4387,11 @@ func (g *Generator) emitHandleGates(b *bytes.Buffer, bound []Binding, receivers 
 	b.WriteString("// Open gave, so a run on a host that does not have it is loud: a test\n")
 	b.WriteString("// that reported success there would be reporting that it did nothing.\n")
 	b.WriteString("func requireImage(t *testing.T) {\n\tt.Helper()\n")
-	b.WriteString("\tif lib == nil {\n\t\tt.Skipf(\"%s did not open on this host, so no call in this package can be made: %v\", libraryPath, imageErr)\n\t}\n}\n\n")
+	if g.Module == "CoreAIDelegates" {
+		b.WriteString("\tif lib == nil {\n\t\tfixture.Foreign(t, \"%s did not open on this host, so no call in this package can be made: %v\", libraryPath, imageErr)\n\t}\n}\n\n")
+	} else {
+		b.WriteString("\tif lib == nil {\n\t\tt.Skipf(\"%s did not open on this host, so no call in this package can be made: %v\", libraryPath, imageErr)\n\t}\n}\n\n")
+	}
 
 	b.WriteString("// TestImportOpensNothing requires that importing this package opened no\n")
 	b.WriteString("// image and did no runtime work. A generated package that resolved its\n")
@@ -4654,6 +4658,9 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 		b.WriteString("\t\"time\"\n")
 	}
 	b.WriteString("\n\t\"github.com/tmc/swiftgo/swiftcall\"\n")
+	if g.Module == "CoreAIDelegates" {
+		b.WriteString("\t\"github.com/tmc/swiftgo/internal/fixture\"\n")
+	}
 	if packageUsesClosure(&Result{Bound: bound}) {
 		b.WriteString("\t\"github.com/tmc/swiftgo/swiftclosure\"\n")
 	}

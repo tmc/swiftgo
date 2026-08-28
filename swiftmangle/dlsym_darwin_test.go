@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/tmc/swiftgo/internal/dl"
+	"github.com/tmc/swiftgo/internal/fixture"
 )
 
 // TestDlsymResolvesNominalKind is the check with teeth: the mangling for the
@@ -26,11 +27,11 @@ func TestDlsymResolvesNominalKind(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.module+"."+tt.name, func(t *testing.T) {
 			if _, err := os.Stat(tt.image); err != nil {
-				t.Skipf("image unavailable: %v", err)
+				fixture.Foreign(t, "%s image unavailable on this host: %v", tt.image, err)
 			}
 			h, err := dl.Dlopen(tt.image, dl.RTLD_LAZY)
 			if err != nil {
-				t.Skipf("dlopen: %v", err)
+				fixture.Foreign(t, "%s did not open on this host: %v", tt.image, err)
 			}
 			defer dl.Dlclose(h)
 

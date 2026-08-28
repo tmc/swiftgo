@@ -599,3 +599,19 @@ func TestMeasuredEscapingClosureIsNotRefused(t *testing.T) {
 		})
 	}
 }
+
+func TestCoreAIVerifyUsesForeignImageVerdict(t *testing.T) {
+	g := Generator{Module: "CoreAIDelegates"}
+	src, err := g.emitVerify("coreaidelegates", nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		`"github.com/tmc/swiftgo/internal/fixture"`,
+		`fixture.Foreign(t, "%s did not open on this host`,
+	} {
+		if !strings.Contains(string(src), want) {
+			t.Errorf("CoreAI verification source does not contain %q", want)
+		}
+	}
+}

@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftgen"
 	"github.com/tmc/swiftgo/swiftstring"
@@ -127,7 +128,7 @@ func TestMain(m *testing.M) {
 func requireImage(t *testing.T) {
 	t.Helper()
 	if lib == nil {
-		t.Skipf("%s did not open on this host, so no call in this package can be made: %v", libraryPath, imageErr)
+		fixture.Foreign(t, "%s did not open on this host, so no call in this package can be made: %v", libraryPath, imageErr)
 	}
 }
 
