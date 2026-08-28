@@ -189,10 +189,45 @@ func a2Child(t *testing.T, mode string) {
 		os.Stdout.WriteString("CONTROL-OK\n")
 		os.Stdout.Sync()
 
+		// The control's own Do IS a wake event, and receiving from ran
+		// proves only that the block STARTED: the main thread is still
+		// inside that iteration of CFRunLoopRunInMode. Setting the stop
+		// flag here lets Run return on the trailing edge of the
+		// control's own wake, and the tooth then scores its own
+		// precondition as the absence it went looking for.
+		//
+		// That is measured, not argued. Before this wait, the tooth
+		// failed 2 of 10 and then 3 of 12 runs, and every failure had
+		// the same signature: handled 0 -> 1 across the flag, with the
+		// one completed iteration a runHandledSource. Never a timeout,
+		// so it was never the 30s liveness bound expiring, and never a
+		// runFinished spin either.
+		//
+		// So park the loop before measuring, and prove it is parked
+		// rather than assume it: wait for the block's iteration to be
+		// counted, then let the loop re-enter the mode. Failing to
+		// establish that is fatal, because a control that cannot reach
+		// its own starting state has measured nothing.
+		deadline := time.Now().Add(a2ChildBudget)
+		for loop.Handled() == 0 {
+			if time.Now().After(deadline) {
+				t.Fatalf("the control block ran but no iteration was ever counted (codes=%v); "+
+					"the parked precondition could not be established, so this tooth cannot measure anything",
+					loop.Codes())
+			}
+			time.Sleep(time.Millisecond)
+		}
+		// A bound on the gap between counting the iteration and
+		// re-entering the mode. Like a2ChildBudget this bounds an
+		// ABSENCE, so a longer settle only makes the control stronger.
+		time.Sleep(50 * time.Millisecond)
+
 		loop.stopWithoutWake()
 		select {
 		case <-a2RunReturned:
-			t.Fatal("Run returned with the stop flag alone; the wake event is not load-bearing and TestMain's shutdown says nothing")
+			t.Fatalf("Run returned with the stop flag alone; the wake event is not load-bearing and "+
+				"TestMain's shutdown says nothing (codes=%v handled=%d wakes=%d)",
+				loop.Codes(), loop.Handled(), loop.Wakes())
 		case <-time.After(a2ChildBudget):
 			os.Stdout.WriteString("RUN-DID-NOT-RETURN\n")
 			os.Stdout.Sync()
