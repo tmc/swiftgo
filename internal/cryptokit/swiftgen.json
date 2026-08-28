@@ -5,6 +5,10 @@
 	"minimum_macos": "26.0",
 	"interface": "/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/CryptoKit.framework/Versions/A/Modules/CryptoKit.swiftmodule/arm64e-apple-macos.swiftinterface",
 	"library": "/System/Library/Frameworks/CryptoKit.framework/CryptoKit",
+	"library_identity": {
+		"macos_product_build": "25G83",
+		"sdk_product_build": "25F70"
+	},
 	"valuechains": [
 		"SHA256",
 		"SHA384",
@@ -48,7 +52,7 @@
 		},
 		{
 			"name": "cryptokit.gen_test.go",
-			"sha256": "3ce0a330c9943627d5503bffea5479fdee5770bf7903a55a3462bdde4f087e4d"
+			"sha256": "2b77453c4f1c81ca366e6b5105898609b4ad33097cd34b49ae10dd22f7fa07a8"
 		}
 	],
 	"routes": [

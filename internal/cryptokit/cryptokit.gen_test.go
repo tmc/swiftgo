@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftgen"
 	"github.com/tmc/swiftgo/swiftruntime"
@@ -489,7 +490,7 @@ func TestOpenMissingImage(t *testing.T) {
 // check that refused everything would satisfy the second alone.
 func TestOpenRefusesAHostBelowTheDeploymentTarget(t *testing.T) {
 	if err := swiftcall.RequireMacOS(minimumMacOS); err != nil {
-		t.Fatalf("this host does not satisfy the target this package was generated for, so Open refuses it: %v", err)
+		fixture.Foreign(t, "this host does not satisfy the target this package was generated for: %v", err)
 	}
 	if err := swiftcall.RequireMacOS("99.0"); err == nil {
 		t.Fatal("a target of macOS 99.0 was accepted on this host, so Open compares nothing")
@@ -500,6 +501,9 @@ func TestOpenRefusesAHostBelowTheDeploymentTarget(t *testing.T) {
 // this module's symbols to be an error from Open, not a call that faults
 // later against a null address.
 func TestOpenMissingSymbol(t *testing.T) {
+	if err := swiftcall.RequireMacOS(minimumMacOS); err != nil {
+		fixture.Foreign(t, "this host does not satisfy the target this package was generated for: %v", err)
+	}
 	h, err := Open("/usr/lib/libSystem.B.dylib")
 	if err == nil {
 		h.Close()
