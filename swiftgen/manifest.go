@@ -34,6 +34,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -94,15 +95,20 @@ const (
 // the generator owns, and Routes is how each generated capability reaches
 // Swift.
 type Manifest struct {
-	Schema       int      `json:"schema"`
-	Module       string   `json:"module"`
-	Package      string   `json:"package,omitempty"`
-	MinimumMacOS string   `json:"minimum_macos"`
-	SDK          *SDK     `json:"sdk,omitempty"`
-	Interface    string   `json:"interface"`
-	Library      string   `json:"library"`
-	SwiftFlags   []string `json:"swiftflags,omitempty"`
-	SwiftEnv     []string `json:"swiftenv,omitempty"`
+	Schema       int    `json:"schema"`
+	Module       string `json:"module"`
+	Package      string `json:"package,omitempty"`
+	MinimumMacOS string `json:"minimum_macos"`
+	SDK          *SDK   `json:"sdk,omitempty"`
+	Interface    string `json:"interface"`
+	Library      string `json:"library"`
+	// LibraryIdentity names the host-owned inputs consulted by Probe when
+	// Library is a system image. A path into /System/Library is not an
+	// identity: its bytes live in the dyld shared cache and may change under
+	// the same path after an OS update.
+	LibraryIdentity *LibraryIdentity `json:"library_identity,omitempty"`
+	SwiftFlags      []string         `json:"swiftflags,omitempty"`
+	SwiftEnv        []string         `json:"swiftenv,omitempty"`
 	// ValueChains is [Generator.ValueChains], recorded because it is an
 	// argument to the generation and a regeneration without it emits a
 	// different package. An admission that a package was built with and
@@ -147,6 +153,14 @@ type Manifest struct {
 type SDK struct {
 	Path    string `json:"path"`
 	Version string `json:"version"`
+}
+
+// LibraryIdentity identifies the live system library used by generation.
+// MacOSProductBuild identifies the dyld shared cache containing Library.
+// SDKProductBuild identifies the SDK containing Interface.
+type LibraryIdentity struct {
+	MacOSProductBuild string `json:"macos_product_build"`
+	SDKProductBuild   string `json:"sdk_product_build"`
 }
 
 // A FileRef names an input file by location and by content.
@@ -368,6 +382,13 @@ func (g *Generator) Manifest(res *Result) (Manifest, error) {
 			Refused:          len(res.Refused),
 		},
 		Routes: resultRoutes(res),
+	}
+	if systemLibrary(g.Library) {
+		identity, err := deriveLibraryIdentity(g.Interface)
+		if err != nil {
+			return Manifest{}, fmt.Errorf("manifest: identify system library: %w", err)
+		}
+		man.LibraryIdentity = &identity
 	}
 	if g.Interface != "" {
 		sum, err := fileSHA256(g.Interface)
@@ -619,6 +640,68 @@ func ReadManifest(dir string) (Manifest, error) {
 	return man, man.validate()
 }
 
+func systemLibrary(path string) bool {
+	path = filepath.ToSlash(filepath.Clean(path))
+	return strings.HasPrefix(path, "/System/Library/")
+}
+
+func deriveLibraryIdentity(interfacePath string) (LibraryIdentity, error) {
+	const sdkMarker = ".sdk/"
+	path := filepath.ToSlash(filepath.Clean(interfacePath))
+	i := strings.Index(path, sdkMarker)
+	if i < 0 {
+		return LibraryIdentity{}, fmt.Errorf("interface %s is not inside an SDK", interfacePath)
+	}
+	sdkRoot := filepath.FromSlash(path[:i+len(".sdk")])
+	data, err := os.ReadFile(filepath.Join(sdkRoot, "System", "Library", "CoreServices", "SystemVersion.plist"))
+	if err != nil {
+		return LibraryIdentity{}, fmt.Errorf("read SDK SystemVersion.plist: %w", err)
+	}
+	sdkBuild, err := plistString(data, "ProductBuildVersion")
+	if err != nil {
+		return LibraryIdentity{}, fmt.Errorf("SDK product build: %w", err)
+	}
+	out, err := exec.Command("sw_vers", "-buildVersion").Output()
+	if err != nil {
+		return LibraryIdentity{}, fmt.Errorf("sw_vers -buildVersion: %w", err)
+	}
+	macOSBuild := strings.TrimSpace(string(out))
+	if macOSBuild == "" {
+		return LibraryIdentity{}, errors.New("sw_vers -buildVersion returned an empty build")
+	}
+	return LibraryIdentity{MacOSProductBuild: macOSBuild, SDKProductBuild: sdkBuild}, nil
+}
+
+func plistString(data []byte, key string) (string, error) {
+	text := string(data)
+	marker := "<key>" + key + "</key>"
+	i := strings.Index(text, marker)
+	if i < 0 {
+		return "", fmt.Errorf("no %s key", key)
+	}
+	rest := text[i+len(marker):]
+	start := strings.Index(rest, "<string>")
+	end := strings.Index(rest, "</string>")
+	if start < 0 || end < 0 || end < start+len("<string>") {
+		return "", fmt.Errorf("%s has no string value", key)
+	}
+	value := strings.TrimSpace(rest[start+len("<string>") : end])
+	if value == "" {
+		return "", fmt.Errorf("%s string is empty", key)
+	}
+	return value, nil
+}
+
+func verifyLibraryIdentity(recorded, current LibraryIdentity) error {
+	if recorded.MacOSProductBuild != current.MacOSProductBuild {
+		return fmt.Errorf("system library macOS product build is %s, recorded %s: this host has a different dyld-cache library identity", current.MacOSProductBuild, recorded.MacOSProductBuild)
+	}
+	if recorded.SDKProductBuild != current.SDKProductBuild {
+		return fmt.Errorf("system library SDK product build is %s, recorded %s: this interface belongs to a different SDK identity", current.SDKProductBuild, recorded.SDKProductBuild)
+	}
+	return nil
+}
+
 func (m Manifest) validate() error {
 	switch {
 	case m.Schema != manifestSchema:
@@ -681,6 +764,16 @@ func (m Manifest) Verify(dir string) error {
 		return err
 	}
 	var problems []string
+	if m.LibraryIdentity != nil {
+		if _, err := os.Stat(m.InterfacePath(dir)); err == nil {
+			current, err := deriveLibraryIdentity(m.InterfacePath(dir))
+			if err != nil {
+				problems = append(problems, fmt.Sprintf("cannot derive live library identity: %v", err))
+			} else if err := verifyLibraryIdentity(*m.LibraryIdentity, current); err != nil {
+				problems = append(problems, err.Error())
+			}
+		}
+	}
 
 	sources := make(map[string]string, len(m.Files))
 	for _, f := range m.Files {

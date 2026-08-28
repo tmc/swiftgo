@@ -243,6 +243,78 @@ func TestSchemaOneIsRefusedWithInstructions(t *testing.T) {
 	}
 }
 
+func TestLibraryIdentityVerdicts(t *testing.T) {
+	want := LibraryIdentity{MacOSProductBuild: "26A5421a", SDKProductBuild: "26A5419a"}
+	tests := []struct {
+		name    string
+		current LibraryIdentity
+		wantErr string
+	}{
+		{name: "null control", current: want},
+		{name: "wrong macOS build", current: LibraryIdentity{MacOSProductBuild: "26A9999z", SDKProductBuild: want.SDKProductBuild}, wantErr: "different dyld-cache library identity"},
+		{name: "wrong SDK build", current: LibraryIdentity{MacOSProductBuild: want.MacOSProductBuild, SDKProductBuild: "26A9999z"}, wantErr: "different SDK identity"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := verifyLibraryIdentity(want, tt.current)
+			if tt.wantErr == "" {
+				if err != nil {
+					t.Fatalf("matching library identity: %v", err)
+				}
+				t.Logf("NULL GREEN library identity: macOS=%s SDK=%s", want.MacOSProductBuild, want.SDKProductBuild)
+				return
+			}
+			if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
+				t.Fatalf("PLANTED RED identity = %v, want %q", err, tt.wantErr)
+			}
+			t.Logf("PLANTED RED library identity: %v", err)
+		})
+	}
+
+	if systemLibrary("/Users/example/libFixture.dylib") {
+		t.Fatal("local dylib was classified as a system library")
+	}
+	t.Log("NULL GREEN local dylib: no host library identity required")
+}
+
+func TestManifestDerivesSystemLibraryIdentity(t *testing.T) {
+	sdk := filepath.Join(t.TempDir(), "MacOSX.sdk")
+	iface := filepath.Join(sdk, "System", "Library", "Frameworks", "Fixture.framework", "Modules", "Fixture.swiftmodule", "arm64-apple-macos.swiftinterface")
+	if err := os.MkdirAll(filepath.Dir(iface), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(iface, []byte("// fixture interface\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	plist := filepath.Join(sdk, "System", "Library", "CoreServices", "SystemVersion.plist")
+	if err := os.MkdirAll(filepath.Dir(plist), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(plist, []byte("<plist><dict><key>ProductBuildVersion</key><string>26A-test</string></dict></plist>\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	g := Generator{
+		Module:       "Fixture",
+		Interface:    iface,
+		Library:      "/System/Library/Frameworks/Fixture.framework/Fixture",
+		MinimumMacOS: "27.0",
+	}
+	man, err := g.Manifest(&Result{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if man.LibraryIdentity == nil {
+		t.Fatal("system library manifest has no derived library_identity")
+	}
+	if got := man.LibraryIdentity.SDKProductBuild; got != "26A-test" {
+		t.Fatalf("derived SDK product build = %q, want 26A-test", got)
+	}
+	if man.LibraryIdentity.MacOSProductBuild == "" {
+		t.Fatal("derived macOS product build is empty")
+	}
+	t.Logf("DERIVED library identity: macOS=%s SDK=%s", man.LibraryIdentity.MacOSProductBuild, man.LibraryIdentity.SDKProductBuild)
+}
+
 // committedManifests finds every manifest beside committed output. It skips the
 // same directories the drift gate skips and for the same reasons: testdata
 // holds fixtures the tests write, and .claude and scratch are excluded from the
