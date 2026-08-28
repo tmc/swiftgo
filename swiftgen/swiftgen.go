@@ -3471,11 +3471,11 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 		b.WriteString("\t\"errors\"\n")
 	}
 	b.WriteString("\t\"fmt\"\n")
-	if packageUsesFloat(res) || packageUsesFloat32Render(res) || len(res.Receivers) > 0 {
+	if packageUsesFloat(res) || packageUsesFloat32Render(res) || len(res.Receivers) > 0 || (packageUsesRuntime(res) && len(handleSymbols(res)) > 0) {
 		if packageUsesFloat(res) || packageUsesFloat32Render(res) {
 			b.WriteString("\t\"math\"\n\t\"strconv\"\n")
 		}
-		if len(res.Receivers) > 0 {
+		if len(res.Receivers) > 0 || (packageUsesRuntime(res) && len(handleSymbols(res)) > 0) {
 			b.WriteString("\t\"strings\"\n")
 		}
 	}
@@ -3875,7 +3875,13 @@ func (g *Generator) emitHandle(b *bytes.Buffer, pkg string, res *Result) {
 			fmt.Fprintf(b, "\t\t{%q, &lib.%s},\n", s.name, s.field)
 		}
 		b.WriteString("\t} {\n")
-		b.WriteString("\t\tvar addr uintptr\n\t\tvar err error\n\t\tif strings.HasSuffix(s.name, \"Tj\") {\n\t\t\taddr, err = lib.runtime.Symbol(s.name)\n\t\t\tif err != nil {\n\t\t\t\taddr, err = image.Symbol(strings.TrimSuffix(s.name, \"Tj\"))\n\t\t\t}\n\t\t} else {\n\t\t\taddr, err = image.Symbol(s.name)\n\t\t}\n\t\tif err != nil {\n")
+		b.WriteString("\t\tvar addr uintptr\n\t\tvar err error\n")
+		if packageUsesRuntime(res) {
+			b.WriteString("\t\tif strings.HasSuffix(s.name, \"Tj\") {\n\t\t\taddr, err = lib.runtime.Symbol(s.name)\n\t\t\tif err != nil {\n\t\t\t\taddr, err = image.Symbol(strings.TrimSuffix(s.name, \"Tj\"))\n\t\t\t}\n\t\t} else {\n\t\t\taddr, err = image.Symbol(s.name)\n\t\t}\n")
+		} else {
+			b.WriteString("\t\taddr, err = image.Symbol(s.name)\n")
+		}
+		b.WriteString("\t\tif err != nil {\n")
 		fmt.Fprintf(b, "\t\t\treturn nil, fmt.Errorf(%q, err)\n", pkg+": %w")
 		b.WriteString("\t\t}\n\t\t*s.addr = addr\n\t}\n")
 	}
