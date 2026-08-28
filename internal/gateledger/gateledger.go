@@ -180,12 +180,27 @@ func Table() []Row {
 			// the observations, was the reason no row could complete. The count
 			// here was also wrong in a second way: Validate requires six
 			// physical fields, not five.
-			NoControl: "K=0/2: two distinct hosts are recorded, but both rows are still skeletons, re-checked at this commit (commands 0, artifact 0, 0 of 6 physical filled). Both have been RUN off-spec at 2be2c61: m4max 8/8 commands, tm4sm (macOS 27.0, Mac16,8, go1.26.3) 5/8 with 19/48 operations. Neither result is mergeable evidence -- the m4max artifact is unstable (ForEach failed 4 of 5 sampled runs, so its 48/48 was a 1-in-5 outcome). Both halves of a row now have a tool, cmd/runtimematrixrun and cmd/runtimematrixobserve, so no unwritten code stands between here and K=2; six attributed physical observations per row remain a person's [verified 1fe3194]",
+			//
+			// Re-derived at 3e17e2d, when the first complete row landed and
+			// made the recorded K wrong. Re-run, not re-stamped: swiftgo
+			// runtime-matrix -check -dir docs/specs/runtime-matrix reports
+			// K=1 of 2 over three files, one of them complete.
+			//
+			// The row that completed is m4max-complete.json, and it is worth
+			// saying how, because the reason the count sat at zero for so
+			// long was never the code. A person sat at the machine and typed
+			// six observations; the tool refuses a non-terminal stdin
+			// precisely so no agent can supply them. One observation records
+			// a failure -- there is no application menu, so "quit from its
+			// menu" cannot be done and teardown reads "running". That is a
+			// real product gap the row is right to carry, and it is why the
+			// row is evidence rather than a formality.
+			NoControl: "K=1/2: three rows are on record and one is complete. m4max-complete.json (26.6.2 25G83, Mac16,6) has its command set, its artifact, and six physical observations attributed to an operator at the machine; the two older files remain skeletons (commands 0, artifact 0, 0 of 6 physical filled). The remaining gap is one complete row on the macOS 27 host, and it is not hardware: both halves have a tool, cmd/runtimematrixrun and cmd/runtimematrixobserve, so nothing unwritten stands between here and K=2; six attributed physical observations remain a person's [verified 3e17e2d]",
 		},
 		{
 			ID:        "5.4 CoreML",
 			Subjects:  []string{"docs/specs/completion-2026-08-14.md", "internal/cryptokit"},
-			NoControl: "ruled unsound: 'a useful scenario' is judged, not measured; consumer tests landed since but the scenario question is unchanged [verified 4ef55f8] — re-derived after formatting touched the subject; formatting cannot bear on the methodological ruling",
+			NoControl: "ruled unsound: 'a useful scenario' is judged, not measured; consumer tests landed since but the scenario question is unchanged [verified 3e17e2d] — re-derived twice on subject touches that cannot bear on the ruling: first formatting, then a clause 6 disposition banner appended at 3e17e2d withdrawing completion:71, which claimed a Generator field list and a conformance.json key set that the tree no longer matches. Withdrawing a schema citation says nothing about whether 'a useful scenario' is judged or measured, and this row is unsound for the second reason, not the first",
 		},
 		// --- milestone rows (section-5 ledger :866-897, re-derived at
 		//ebbe131; wired = the tests the auditor named, ExpectPass guards
@@ -248,7 +263,7 @@ func Table() []Row {
 		// command on any host, so what remains genuinely human is the six
 		// physical observations per row. Both rows re-checked and still
 		// skeletons: commands null, artifact null, 0 of 6 physical filled.
-		{ID: "G2", Subjects: []string{"internal/runtimematrix"}, NoControl: "runtime matrix is K=0/2: both recorded hosts are still skeletons, re-checked at this commit (commands 0, artifact 0, 0 of 6 physical filled, both status skeleton). Neither half is now unbuilt -- cmd/runtimematrixrun produces the commands and the 48-operation artifact, and cmd/runtimematrixobserve walks an operator through the six observations -- but no code path remains that can complete a row: the observations are a person's, and the tool refuses a stdin that is not a terminal precisely so they cannot be supplied any other way [verified 1fe3194]"},
+		{ID: "G2", Subjects: []string{"internal/runtimematrix"}, NoControl: "runtime matrix is K=1/2: one row is complete and two remain skeletons, re-checked at this commit. m4max-complete.json carries its command set, its artifact, and six physical observations attributed to an operator; the two older files are still commands 0, artifact 0, 0 of 6 physical filled. Neither half was ever unbuilt -- cmd/runtimematrixrun produces the commands and the 48-operation artifact, and cmd/runtimematrixobserve walks an operator through the six observations -- and the first complete row confirms the remaining gap is not code: the observations are a person's, and the tool refuses a stdin that is not a terminal precisely so they cannot be supplied any other way. One of the six recorded on m4max is a FAILURE (no application menu, so teardown reads \"running\"), which is what a row looks like when it is evidence rather than a formality [verified 3e17e2d]"},
 		{ID: "S2", Note: "TestS2CompositionGate",
 			Cmd: goTest("./swiftui", "TestS2CompositionGate"), ExpectPass: true},
 		{ID: "S3", Note: "S3StateControlsGate (6d57c5d pairing/dedupe fixes landed); runtime clauses beyond it remain open",
