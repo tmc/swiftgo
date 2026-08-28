@@ -5,6 +5,10 @@
 	"minimum_macos": "27.0",
 	"interface": "/Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk/System/Library/SubFrameworks/CoreAIDelegates.framework/Versions/A/Modules/CoreAIDelegates.swiftmodule/arm64e-apple-macos.swiftinterface",
 	"library": "/System/Library/SubFrameworks/CoreAIDelegates.framework/CoreAIDelegates",
+	"library_identity": {
+		"macos_product_build": "26A5421a",
+		"sdk_product_build": "26A5419a"
+	},
 	"imports": [
 		{
 			"module": "CoreAIRuntime",
@@ -23,21 +27,21 @@
 		"library_evolution": true,
 		"interface_sha256": "431ecb7736a25fecd87f7083bad60bae52e9ddfd39573ea0b2324b1c31df823a",
 		"declarations": 43,
-		"accepted": 2,
-		"refused": 41
+		"accepted": 4,
+		"refused": 39
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "dbff3133ce804bd866bfd3b566f78492a856431f297ca155c838a39eacb43a8b"
+			"sha256": "3a5da6641e7e2a99eec3a0a58920ced0e46b5d167120ace9b57c48d75d1196ee"
 		},
 		{
-			"name": "coreaidelegates.go",
-			"sha256": "2088c35dc915cba1f30c78c9b7c8cdd12efb761ddb0d320583abee0cffd8d6a9"
+			"name": "coreaidelegates.gen.go",
+			"sha256": "91f2feab95927cb5949829d9b02082779aa869cba0bf94339cb428d9e672ec23"
 		},
 		{
-			"name": "coreaidelegates_verify_test.go",
-			"sha256": "048c1ed12c1269191a8249bb1b2759606fa2d66f719c2ef92e5f14517d745447"
+			"name": "coreaidelegates.gen_test.go",
+			"sha256": "b28f70da8521f3e42105a5ec66c819332c53f153484275b32bb2219db0e6fc03"
 		}
 	],
 	"routes": [
@@ -46,7 +50,16 @@
 			"runtime": "github.com/tmc/swiftgo/swiftcall",
 			"symbols": [
 				"$s13CoreAIRuntime7AIModelV0A11AIDelegatesE22deviceArchitectureNameSSvgZ",
-				"$s15CoreAIDelegates12AIModelCacheC7defaultACvgZ"
+				"$s15CoreAIDelegates12AIModelCacheC7defaultACvgZ",
+				"$s15CoreAIDelegates21SpecializationOptionsV7cpuOnlyACvgZ",
+				"$s15CoreAIDelegates21SpecializationOptionsV7defaultACvgZ"
+			]
+		},
+		{
+			"capability": "receiver",
+			"runtime": "github.com/tmc/swiftgo/swiftruntime",
+			"symbols": [
+				"$s15CoreAIDelegates21SpecializationOptionsVMa"
 			]
 		},
 		{

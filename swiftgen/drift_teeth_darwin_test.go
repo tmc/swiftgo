@@ -167,6 +167,48 @@ func TestCommittedOutputDriftTeeth(t *testing.T) {
 		t.Log("PLANTED RED byte drift: unchanged accounting/routes cannot take the FOREIGN branch")
 	})
 
+	t.Run("missing host check stays red before foreign", func(t *testing.T) {
+		_, pkgDir := scratchGenerated(t)
+		path := filepath.Join(pkgDir, "swiftfixture.gen.go")
+		src, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		const startText = "\tif err := swiftcall.RequireMacOS(minimumMacOS); err != nil {\n"
+		start := strings.Index(string(src), startText)
+		if start < 0 {
+			t.Fatal("planted host-check mutation anchor absent")
+		}
+		end := strings.Index(string(src[start:]), "\n\t}\n")
+		if end < 0 {
+			t.Fatal("planted host-check mutation has no closing brace")
+		}
+		end = start + end + len("\n\t}\n")
+		mutated := append([]byte(nil), src[:start]...)
+		mutated = append(mutated, src[end:]...)
+		if err := os.WriteFile(path, mutated, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		man, err := ReadManifest(pkgDir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for i := range man.Files {
+			if man.Files[i].Name == filepath.Base(path) {
+				man.Files[i].SHA256 = sumOf(mutated)
+			}
+		}
+		writeGenManifest(t, filepath.Join(pkgDir, manifestName), man)
+		failures, err := g2CheckOne(pkgDir, "planted/scratch")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(failures) != 1 || !strings.Contains(failures[0].Error(), "without calling swiftcall.RequireMacOS before it") {
+			t.Fatalf("PLANTED RED missing host check = %v, want one RequireMacOS-before-Open failure", failures)
+		}
+		t.Logf("PLANTED RED unconditional emit before FOREIGN: %v", failures[0])
+	})
+
 	// A second package cannot silently join the one-package host partition.
 	t.Run("unlisted foreign package fails loudly", func(t *testing.T) {
 		root, pkgDir := scratchGenerated(t)

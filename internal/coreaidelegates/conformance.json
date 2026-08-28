@@ -4,11 +4,31 @@
   "accepted": [
     {
       "index": 4,
-      "identity": "CoreAIDelegates.AIModelCache.default.getter"
+      "identity": "CoreAIDelegates.AIModelCache.default.getter",
+      "symbols": [
+        "$s15CoreAIDelegates12AIModelCacheC7defaultACvgZ"
+      ]
+    },
+    {
+      "index": 32,
+      "identity": "CoreAIDelegates.SpecializationOptions.default.getter",
+      "symbols": [
+        "$s15CoreAIDelegates21SpecializationOptionsV7defaultACvgZ"
+      ]
+    },
+    {
+      "index": 33,
+      "identity": "CoreAIDelegates.SpecializationOptions.cpuOnly.getter",
+      "symbols": [
+        "$s15CoreAIDelegates21SpecializationOptionsV7cpuOnlyACvgZ"
+      ]
     },
     {
       "index": 41,
-      "identity": "CoreAIDelegates.ext:AIModel.deviceArchitectureName.getter"
+      "identity": "CoreAIDelegates.ext:AIModel.deviceArchitectureName.getter",
+      "symbols": [
+        "$s13CoreAIRuntime7AIModelV0A11AIDelegatesE22deviceArchitectureNameSSvgZ"
+      ]
     }
   ],
   "refused": [
@@ -16,247 +36,388 @@
       "index": 0,
       "identity": "CoreAIDelegates.ext:AIModel.bookmarkData.getter",
       "name": "bookmarkData",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called"
+      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "receiver_reasons": [
+        "unmeasured: property; no accessor symbol is mangled or called"
+      ]
     },
     {
       "index": 1,
       "identity": "CoreAIDelegates.ext:AIModel.init(contentsOf: Foundation.URL, options: CoreAIDelegates.SpecializationOptions)",
       "name": "(unnamed init)",
-      "reason": "async: async signature"
+      "reason": "async: async signature",
+      "receiver_reasons": [
+        "async: async signature"
+      ]
     },
     {
       "index": 2,
       "identity": "CoreAIDelegates.ext:AIModel.specialize:contentsOf=Foundation.URL#false:options=CoreAIDelegates.SpecializationOptions#false:cache=CoreAIDelegates.AIModelCache#false:cachePolicy=CoreAIDelegates.AIModelCache.Policy#false-\u003eCoreAIRuntime.AIModel",
       "name": "specialize",
-      "reason": "async: async signature"
+      "reason": "async: async signature",
+      "receiver_reasons": [
+        "async: async signature"
+      ]
     },
     {
       "index": 3,
       "identity": "CoreAIDelegates..AIModelCache",
       "name": "AIModelCache",
-      "reason": "not a function; only functions are bound"
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
     },
     {
       "index": 5,
       "identity": "CoreAIDelegates.AIModelCache.",
       "name": "(unnamed deinit)",
-      "reason": "deinitializer is not callable from Go"
+      "reason": "deinitializer is not callable from Go",
+      "receiver_reasons": [
+        "deinitializer is not callable from Go"
+      ]
     },
     {
       "index": 6,
       "identity": "CoreAIDelegates.ext:AIModelCache.model:for=Foundation.URL#false:options=CoreAIDelegates.SpecializationOptions#false-\u003eCoreAIRuntime.AIModel?",
       "name": "model",
-      "reason": "member of extension AIModelCache; no receiver wrapper is built for that type"
+      "reason": "member of extension AIModelCache; no receiver wrapper is built for that type",
+      "receiver_reasons": [
+        "member of extension AIModelCache; no receiver wrapper is built for that type"
+      ]
     },
     {
       "index": 7,
       "identity": "CoreAIDelegates.ext:AIModelCache.deleteEntry:referencedBy=Foundation.Data#false",
       "name": "deleteEntry",
-      "reason": "metatype-self: static method; self is type metadata, which is not obtained"
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained"
+      ]
     },
     {
       "index": 8,
       "identity": "CoreAIDelegates.ext:AIModelCache.deleteEntry:for=Foundation.URL#false:options=CoreAIDelegates.SpecializationOptions#false",
       "name": "deleteEntry",
-      "reason": "member of extension AIModelCache; no receiver wrapper is built for that type"
+      "reason": "member of extension AIModelCache; no receiver wrapper is built for that type",
+      "receiver_reasons": [
+        "member of extension AIModelCache; no receiver wrapper is built for that type"
+      ]
     },
     {
       "index": 9,
       "identity": "CoreAIDelegates.ext:AIModelCache.deleteEntries:for=Foundation.URL#false",
       "name": "deleteEntries",
-      "reason": "member of extension AIModelCache; no receiver wrapper is built for that type"
+      "reason": "member of extension AIModelCache; no receiver wrapper is built for that type",
+      "receiver_reasons": [
+        "member of extension AIModelCache; no receiver wrapper is built for that type"
+      ]
     },
     {
       "index": 10,
       "identity": "CoreAIDelegates.ext:AIModelCache.deleteAll",
       "name": "deleteAll",
-      "reason": "member of extension AIModelCache; no receiver wrapper is built for that type"
+      "reason": "member of extension AIModelCache; no receiver wrapper is built for that type",
+      "receiver_reasons": [
+        "member of extension AIModelCache; no receiver wrapper is built for that type"
+      ]
     },
     {
       "index": 11,
-      "identity": "CoreAIDelegates.ext:AIModelCache.Policy",
+      "identity": "CoreAIDelegates.AIModelCache.Policy",
       "name": "Policy",
-      "reason": "member of extension AIModelCache; no receiver wrapper is built for that type"
+      "reason": "receiver method is ambiguous or unsupported",
+      "receiver_reasons": [
+        "receiver method is ambiguous or unsupported"
+      ]
     },
     {
       "index": 12,
-      "identity": "CoreAIDelegates.ext:AIModelCache.default.getter",
+      "identity": "CoreAIDelegates.AIModelCache.Policy.default.getter",
       "name": "default",
-      "reason": "unsupported-shape: member of extension CoreAIDelegates.AIModelCache; nested extension"
+      "reason": "nested receiver AIModelCache.Policy is not part of an admitted value chain",
+      "receiver_reasons": [
+        "nested receiver AIModelCache.Policy is not part of an admitted value chain",
+        "receiver parent has inheritance or conformance",
+        "static receiver property is unsupported"
+      ]
     },
     {
       "index": 13,
-      "identity": "CoreAIDelegates.ext:AIModelCache.persistent.getter",
+      "identity": "CoreAIDelegates.AIModelCache.Policy.persistent.getter",
       "name": "persistent",
-      "reason": "unsupported-shape: member of extension CoreAIDelegates.AIModelCache; nested extension"
+      "reason": "nested receiver AIModelCache.Policy is not part of an admitted value chain",
+      "receiver_reasons": [
+        "nested receiver AIModelCache.Policy is not part of an admitted value chain",
+        "receiver parent has inheritance or conformance",
+        "static receiver property is unsupported"
+      ]
     },
     {
       "index": 14,
-      "identity": "CoreAIDelegates.ext:AIModelCache.purgeConditions.getter",
+      "identity": "CoreAIDelegates.AIModelCache.Policy.purgeConditions.getter",
       "name": "purgeConditions",
-      "reason": "not a function; only functions are bound"
+      "reason": "unsupported property type",
+      "receiver_reasons": [
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
+      ]
     },
     {
       "index": 15,
-      "identity": "CoreAIDelegates.ext:AIModelCache.init(purgeConditions: CoreAIDelegates.AIModelCache.Policy.PurgeConditions)",
+      "identity": "CoreAIDelegates.AIModelCache.Policy.init(purgeConditions: CoreAIDelegates.AIModelCache.Policy.PurgeConditions)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound"
+      "reason": "initializer is ambiguous or unsupported",
+      "receiver_reasons": [
+        "initializer is ambiguous or unsupported",
+        "receiver parent has inheritance or conformance"
+      ]
     },
     {
       "index": 16,
-      "identity": "CoreAIDelegates.ext:AIModelCache.PurgeConditions",
+      "identity": "CoreAIDelegates.AIModelCache.Policy.PurgeConditions",
       "name": "PurgeConditions",
-      "reason": "not a function; only functions are bound"
+      "reason": "receiver method is ambiguous or unsupported",
+      "receiver_reasons": [
+        "receiver method is ambiguous or unsupported",
+        "receiver parent has inheritance or conformance"
+      ]
     },
     {
       "index": 17,
-      "identity": "CoreAIDelegates.ext:AIModelCache.rawValue.getter",
+      "identity": "CoreAIDelegates.AIModelCache.Policy.PurgeConditions.rawValue.getter",
       "name": "rawValue",
-      "reason": "not a function; only functions are bound"
+      "reason": "unsupported property type",
+      "receiver_reasons": [
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
+      ]
     },
     {
       "index": 18,
-      "identity": "CoreAIDelegates.ext:AIModelCache.init(rawValue: Swift.UInt)",
+      "identity": "CoreAIDelegates.AIModelCache.Policy.PurgeConditions.init(rawValue: Swift.UInt)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound"
+      "reason": "initializer is ambiguous or unsupported",
+      "receiver_reasons": [
+        "initializer is ambiguous or unsupported",
+        "receiver parent has inheritance or conformance"
+      ]
     },
     {
       "index": 19,
-      "identity": "CoreAIDelegates.ext:AIModelCache.storagePressure.getter",
+      "identity": "CoreAIDelegates.AIModelCache.Policy.PurgeConditions.storagePressure.getter",
       "name": "storagePressure",
-      "reason": "unsupported-shape: member of extension CoreAIDelegates.AIModelCache; nested extension"
+      "reason": "nested receiver AIModelCache.Policy.PurgeConditions is not part of an admitted value chain",
+      "receiver_reasons": [
+        "nested receiver AIModelCache.Policy.PurgeConditions is not part of an admitted value chain",
+        "receiver parent has inheritance or conformance",
+        "static receiver property is unsupported"
+      ]
     },
     {
       "index": 20,
-      "identity": "CoreAIDelegates.ext:AIModelCache.sourceAssetChangedOrDeleted.getter",
+      "identity": "CoreAIDelegates.AIModelCache.Policy.PurgeConditions.sourceAssetChangedOrDeleted.getter",
       "name": "sourceAssetChangedOrDeleted",
-      "reason": "unsupported-shape: member of extension CoreAIDelegates.AIModelCache; nested extension"
+      "reason": "nested receiver AIModelCache.Policy.PurgeConditions is not part of an admitted value chain",
+      "receiver_reasons": [
+        "nested receiver AIModelCache.Policy.PurgeConditions is not part of an admitted value chain",
+        "receiver parent has inheritance or conformance",
+        "static receiver property is unsupported"
+      ]
     },
     {
       "index": 21,
-      "identity": "CoreAIDelegates.ext:AIModelCache.==:a=CoreAIDelegates.AIModelCache.Policy#false:b=CoreAIDelegates.AIModelCache.Policy#false-\u003eSwift.Bool",
+      "identity": "CoreAIDelegates.AIModelCache.Policy.==:a=CoreAIDelegates.AIModelCache.Policy#false:b=CoreAIDelegates.AIModelCache.Policy#false-\u003eSwift.Bool",
       "name": "==",
-      "reason": "unsupported-shape: member of extension CoreAIDelegates.AIModelCache; nested extension"
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained",
+        "receiver parent has inheritance or conformance"
+      ]
     },
     {
       "index": 22,
-      "identity": "CoreAIDelegates.ext:AIModelCache.encode:to=any Swift.Encoder#false",
+      "identity": "CoreAIDelegates.AIModelCache.Policy.encode:to=any Swift.Encoder#false",
       "name": "encode",
-      "reason": "unsupported-shape: member of extension CoreAIDelegates.AIModelCache; nested extension"
+      "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+      "receiver_reasons": [
+        "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+        "receiver parent has inheritance or conformance"
+      ]
     },
     {
       "index": 23,
-      "identity": "CoreAIDelegates.ext:AIModelCache.hash:into=Swift.Hasher#true",
+      "identity": "CoreAIDelegates.AIModelCache.Policy.hash:into=Swift.Hasher#true",
       "name": "hash",
-      "reason": "unsupported-shape: member of extension CoreAIDelegates.AIModelCache; nested extension"
+      "reason": "unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured",
+      "receiver_reasons": [
+        "unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured",
+        "receiver parent has inheritance or conformance"
+      ]
     },
     {
       "index": 24,
-      "identity": "CoreAIDelegates.ext:AIModelCache.hashValue.getter",
+      "identity": "CoreAIDelegates.AIModelCache.Policy.hashValue.getter",
       "name": "hashValue",
-      "reason": "not a function; only functions are bound"
+      "reason": "property accessor is unresolved or unsupported",
+      "receiver_reasons": [
+        "property accessor is unresolved or unsupported",
+        "receiver parent has inheritance or conformance"
+      ]
     },
     {
       "index": 25,
-      "identity": "CoreAIDelegates.ext:AIModelCache.init(from: any Swift.Decoder)",
+      "identity": "CoreAIDelegates.AIModelCache.Policy.init(from: any Swift.Decoder)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound"
+      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+      "receiver_reasons": [
+        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "receiver parent has inheritance or conformance"
+      ]
     },
     {
       "index": 26,
       "identity": "CoreAIDelegates..ComputeUnitKind",
       "name": "ComputeUnitKind",
-      "reason": "not a function; only functions are bound"
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
     },
     {
       "index": 27,
       "identity": "CoreAIDelegates.ComputeUnitKind.==:a=CoreAIDelegates.ComputeUnitKind#false:b=CoreAIDelegates.ComputeUnitKind#false-\u003eSwift.Bool",
       "name": "==",
-      "reason": "receiver parent is not a resilient struct"
+      "reason": "receiver parent is not a resilient struct",
+      "receiver_reasons": [
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
+      ]
     },
     {
       "index": 28,
       "identity": "CoreAIDelegates.ComputeUnitKind.hash:into=Swift.Hasher#true",
       "name": "hash",
-      "reason": "receiver parent is not a resilient struct"
+      "reason": "receiver parent is not a resilient struct",
+      "receiver_reasons": [
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
+      ]
     },
     {
       "index": 29,
       "identity": "CoreAIDelegates.ComputeUnitKind.hashValue.getter",
       "name": "hashValue",
-      "reason": "property accessor is unresolved or unsupported"
+      "reason": "property accessor is unresolved or unsupported",
+      "receiver_reasons": [
+        "property accessor is unresolved or unsupported",
+        "receiver parent has inheritance or conformance"
+      ]
     },
     {
       "index": 30,
       "identity": "CoreAIDelegates.ext:ComputeUnitKind.availableKinds.getter",
       "name": "availableKinds",
-      "reason": "generic: generic signature"
+      "reason": "generic: generic signature",
+      "receiver_reasons": [
+        "generic: generic signature"
+      ]
     },
     {
       "index": 31,
       "identity": "CoreAIDelegates..SpecializationOptions",
       "name": "SpecializationOptions",
-      "reason": "not a function; only functions are bound"
-    },
-    {
-      "index": 32,
-      "identity": "CoreAIDelegates.SpecializationOptions.default.getter",
-      "name": "default",
-      "reason": "result type SpecializationOptions is a resilient struct; its size is not part of its ABI"
-    },
-    {
-      "index": 33,
-      "identity": "CoreAIDelegates.SpecializationOptions.cpuOnly.getter",
-      "name": "cpuOnly",
-      "reason": "result type SpecializationOptions is a resilient struct; its size is not part of its ABI"
+      "reason": "not a function; only functions are bound",
+      "receiver_reasons": [
+        "not a function; only functions are bound"
+      ]
     },
     {
       "index": 34,
       "identity": "CoreAIDelegates.SpecializationOptions.init(preferredComputeUnitKind: CoreAIDelegates.ComputeUnitKind)",
       "name": "(unnamed init)",
-      "reason": "receiver parent has inheritance or conformance"
+      "reason": "initializer is ambiguous or unsupported",
+      "receiver_reasons": [
+        "initializer is ambiguous or unsupported",
+        "receiver parent has inheritance or conformance"
+      ]
     },
     {
       "index": 35,
       "identity": "CoreAIDelegates.SpecializationOptions.allowedComputeUnitKinds.getter",
       "name": "allowedComputeUnitKinds",
-      "reason": "unsupported property type"
+      "reason": "unsupported property type",
+      "receiver_reasons": [
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
+      ]
     },
     {
       "index": 36,
       "identity": "CoreAIDelegates.SpecializationOptions.preferredComputeUnitKind.getter",
       "name": "preferredComputeUnitKind",
-      "reason": "unsupported property type"
+      "reason": "unsupported property type",
+      "receiver_reasons": [
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
+      ]
     },
     {
       "index": 37,
       "identity": "CoreAIDelegates.SpecializationOptions.expectFrequentReshapes.getter",
       "name": "expectFrequentReshapes",
-      "reason": "unsupported property type"
+      "reason": "unsupported property type",
+      "receiver_reasons": [
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
+      ]
     },
     {
       "index": 38,
       "identity": "CoreAIDelegates.SpecializationOptions.==:a=CoreAIDelegates.SpecializationOptions#false:b=CoreAIDelegates.SpecializationOptions#false-\u003eSwift.Bool",
       "name": "==",
-      "reason": "receiver parent has inheritance or conformance"
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "receiver_reasons": [
+        "metatype-self: static method; self is type metadata, which is not obtained",
+        "receiver parent has inheritance or conformance"
+      ]
     },
     {
       "index": 39,
       "identity": "CoreAIDelegates.SpecializationOptions.hash:into=Swift.Hasher#true",
       "name": "hash",
-      "reason": "receiver parent has inheritance or conformance"
+      "reason": "unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured",
+      "receiver_reasons": [
+        "unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured",
+        "receiver parent has inheritance or conformance"
+      ]
     },
     {
       "index": 40,
       "identity": "CoreAIDelegates.SpecializationOptions.hashValue.getter",
       "name": "hashValue",
-      "reason": "property accessor is unresolved or unsupported"
+      "reason": "property accessor is unresolved or unsupported",
+      "receiver_reasons": [
+        "property accessor is unresolved or unsupported",
+        "receiver parent has inheritance or conformance"
+      ]
     },
     {
       "index": 42,
       "identity": "CoreAIDelegates.ext:AIModel.loadFunction:named=Swift.String#false-\u003eCoreAIRuntime.InferenceFunction?",
       "name": "loadFunction",
-      "reason": "member of extension AIModel; no receiver wrapper is built for that type"
+      "reason": "member of extension AIModel; no receiver wrapper is built for that type",
+      "receiver_reasons": [
+        "member of extension AIModel; no receiver wrapper is built for that type"
+      ]
     }
-  ]
+  ],
+  "conformance_sole_refusal": 0,
+  "resilient_result_sole_refusal": 0,
+  "class_method_sole_refusal": 0,
+  "class_property_sole_refusal": 0,
+  "class_subscript_sole_refusal": 0,
+  "class_method_receiver_sole_refusal": 0,
+  "class_property_receiver_sole_refusal": 0,
+  "class_subscript_receiver_sole_refusal": 0
 }

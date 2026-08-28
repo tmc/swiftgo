@@ -16,6 +16,7 @@ package swiftgen
 
 import (
 	"bytes"
+	"encoding/json"
 	"fmt"
 	"io/fs"
 	"os"
@@ -227,6 +228,7 @@ func generatedDriftFailures(t *testing.T, root string, packages map[string][]str
 			failures = append(failures, fmt.Sprintf("%s: %v", filepath.Join(dir, manifestName), err))
 			continue
 		}
+		name := filepath.ToSlash(strings.TrimPrefix(filepath.Clean(dir), "../"))
 		iface := man.InterfacePath(dir)
 		// The readback is what a consumer without the SDK can run: owned
 		// files hash to what the manifest recorded, every declared route
@@ -234,6 +236,20 @@ func generatedDriftFailures(t *testing.T, root string, packages map[string][]str
 		// interface on disk is still the one the output came from.
 		if err := man.Verify(dir); err != nil {
 			failures = append(failures, fmt.Sprintf("%s does not read back against its %s:\n%v", dir, manifestName, err))
+		}
+		// These are unconditional generator invariants, not consequences of
+		// which declarations the live library admits. Check the committed
+		// output before the library-identity partition below: a FOREIGN
+		// verdict may excuse acceptance and route movement, but must not hide
+		// an Open that loads the image before enforcing its recorded target.
+		if invariantFailures, err := g2CheckOne(dir, name); err != nil {
+			failures = append(failures, fmt.Sprintf("%s cannot check generator-owned Open invariants: %v", dir, err))
+			continue
+		} else if len(invariantFailures) > 0 {
+			for _, err := range invariantFailures {
+				failures = append(failures, err.Error())
+			}
+			continue
 		}
 		// Before regenerating: can this manifest be replayed at all? A
 		// manifest that cannot is not evidence about the output, and
@@ -274,7 +290,21 @@ func generatedDriftFailures(t *testing.T, root string, packages map[string][]str
 			failures = append(failures, fmt.Sprintf("%s regenerated an unreadable %s: %v", dir, manifestName, err))
 			continue
 		}
-		name := filepath.ToSlash(strings.TrimPrefix(filepath.Clean(dir), "../"))
+		// library_identity is optional during the two-host migration: the
+		// CoreAIDelegates and CryptoKit packages can only be regenerated on
+		// different hosts. Until the committed package has the field, its
+		// derivation appearing in fresh output is not drift. Once present,
+		// Verify above checks it and ordinary byte comparison keeps it pinned.
+		freshManifestBytes := []byte(nil)
+		if man.LibraryIdentity == nil && fresh.LibraryIdentity != nil {
+			fresh.LibraryIdentity = nil
+			freshManifestBytes, err = json.MarshalIndent(fresh, "", "\t")
+			if err != nil {
+				failures = append(failures, fmt.Sprintf("%s cannot normalize optional library identity: %v", dir, err))
+				continue
+			}
+			freshManifestBytes = append(freshManifestBytes, '\n')
+		}
 		if partition, ok := foreignDriftPackages[name]; ok && libraryProbeMoved(man, fresh) {
 			hostBuild, err := macOSBuildVersion()
 			if err != nil {
@@ -330,6 +360,9 @@ func generatedDriftFailures(t *testing.T, root string, packages map[string][]str
 					"the generator no longer emits %s, which %s lists; refresh with:\n\t%s",
 					name, filepath.Join(dir, manifestName), refreshCommand(man, iface, dir)))
 				continue
+			}
+			if name == manifestName && freshManifestBytes != nil {
+				want = freshManifestBytes
 			}
 			got, err := os.ReadFile(filepath.Join(dir, name))
 			if err != nil {

@@ -323,9 +323,10 @@ func TestF1GeneratedFilesMatchTheirManifest(t *testing.T) {
 	if err := man.Verify("."); err != nil {
 		t.Fatalf("the checked-in generated output does not match its manifest:\n%v", err)
 	}
-	if man.Compatibility.Accepted != 2 {
-		t.Fatalf("the manifest records %d accepted declarations, want 2: this package binds "+
-			"CoreAIRuntime.AIModel.deviceArchitectureName and CoreAIDelegates.AIModelCache.default and nothing else",
+	if man.Compatibility.Accepted != 4 {
+		t.Fatalf("the manifest records %d accepted declarations, want 4: this package binds "+
+			"CoreAIRuntime.AIModel.deviceArchitectureName, CoreAIDelegates.AIModelCache.default, "+
+			"and CoreAIDelegates.SpecializationOptions.default and .cpuOnly",
 			man.Compatibility.Accepted)
 	}
 	if man.Compatibility.Declarations != 43 {

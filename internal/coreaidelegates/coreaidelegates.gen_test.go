@@ -152,10 +152,26 @@ func TestOpenMissingImage(t *testing.T) {
 	}
 }
 
+// TestOpenRefusesAHostBelowTheDeploymentTarget requires the version check
+// Open makes to have both directions: this host satisfies the target this
+// package was generated for, and a target above the host is refused. A
+// check that refused everything would satisfy the second alone.
+func TestOpenRefusesAHostBelowTheDeploymentTarget(t *testing.T) {
+	if err := swiftcall.RequireMacOS(minimumMacOS); err != nil {
+		fixture.Foreign(t, "this host does not satisfy the target this package was generated for: %v", err)
+	}
+	if err := swiftcall.RequireMacOS("99.0"); err == nil {
+		t.Fatal("a target of macOS 99.0 was accepted on this host, so Open compares nothing")
+	}
+}
+
 // TestOpenMissingSymbol requires an image that opens but does not hold
 // this module's symbols to be an error from Open, not a call that faults
 // later against a null address.
 func TestOpenMissingSymbol(t *testing.T) {
+	if err := swiftcall.RequireMacOS(minimumMacOS); err != nil {
+		fixture.Foreign(t, "this host does not satisfy the target this package was generated for: %v", err)
+	}
 	h, err := Open("/usr/lib/libSystem.B.dylib")
 	if err == nil {
 		h.Close()

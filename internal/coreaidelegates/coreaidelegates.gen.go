@@ -10,7 +10,10 @@ package coreaidelegates
 
 import (
 	"fmt"
+	"runtime"
+	"strings"
 	"sync/atomic"
+	"unsafe"
 
 	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftruntime"
@@ -37,13 +40,17 @@ import (
 //
 // A Handle is not safe for concurrent use.
 type Handle struct {
-	image                                  *swiftcall.Image
-	runtime                                *swiftruntime.Runtime
-	gen                                    uint64
-	symMetadataCoreAIDelegatesAIModelCache uintptr
-	symMetadataCoreAIRuntimeAIModel        uintptr
-	symAIModelCacheDefault                 uintptr
-	symAIModelDeviceArchitectureName       uintptr
+	image                                           *swiftcall.Image
+	runtime                                         *swiftruntime.Runtime
+	gen                                             uint64
+	symMetadataCoreAIDelegatesAIModelCache          uintptr
+	symMetadataCoreAIDelegatesSpecializationOptions uintptr
+	symMetadataCoreAIRuntimeAIModel                 uintptr
+	symOwnedMetadataSpecializationOptions           uintptr
+	symAIModelCacheDefault                          uintptr
+	symSpecializationOptionsDefault                 uintptr
+	symSpecializationOptionsCpuOnly                 uintptr
+	symAIModelDeviceArchitectureName                uintptr
 }
 
 // handleGen hands out one generation per open. A generation is never
@@ -55,10 +62,20 @@ var handleGen atomic.Uint64
 // on its own account.
 const libraryPath = "/System/Library/SubFrameworks/CoreAIDelegates.framework/CoreAIDelegates"
 
+// minimumMacOS is the deployment target this package was generated for.
+// Availability was decided against it at generation time, which decides
+// what is bound and nothing about the host that runs it; Open compares it
+// with the running system before it loads anything.
+const minimumMacOS = "27.0"
+
 // Open loads the image at path and resolves every symbol this package
-// calls in it. A missing image and a missing symbol are errors here; this
-// package does no image or runtime work anywhere else.
+// calls in it. A host older than the deployment target, a missing image,
+// and a missing symbol are errors here; this package does no image or
+// runtime work anywhere else.
 func Open(path string) (*Handle, error) {
+	if err := swiftcall.RequireMacOS(minimumMacOS); err != nil {
+		return nil, fmt.Errorf("coreaidelegates: open: %w", err)
+	}
 	image, err := swiftcall.Open(path)
 	if err != nil {
 		return nil, fmt.Errorf("coreaidelegates: open: %w", err)
@@ -73,11 +90,24 @@ func Open(path string) (*Handle, error) {
 		addr *uintptr
 	}{
 		{"$s15CoreAIDelegates12AIModelCacheCMa", &lib.symMetadataCoreAIDelegatesAIModelCache},
+		{"$s15CoreAIDelegates21SpecializationOptionsVMa", &lib.symMetadataCoreAIDelegatesSpecializationOptions},
 		{"$s13CoreAIRuntime7AIModelVMa", &lib.symMetadataCoreAIRuntimeAIModel},
+		{"$s15CoreAIDelegates21SpecializationOptionsVMa", &lib.symOwnedMetadataSpecializationOptions},
 		{"$s15CoreAIDelegates12AIModelCacheC7defaultACvgZ", &lib.symAIModelCacheDefault},
+		{"$s15CoreAIDelegates21SpecializationOptionsV7defaultACvgZ", &lib.symSpecializationOptionsDefault},
+		{"$s15CoreAIDelegates21SpecializationOptionsV7cpuOnlyACvgZ", &lib.symSpecializationOptionsCpuOnly},
 		{"$s13CoreAIRuntime7AIModelV0A11AIDelegatesE22deviceArchitectureNameSSvgZ", &lib.symAIModelDeviceArchitectureName},
 	} {
-		addr, err := image.Symbol(s.name)
+		var addr uintptr
+		var err error
+		if strings.HasSuffix(s.name, "Tj") {
+			addr, err = lib.runtime.Symbol(s.name)
+			if err != nil {
+				addr, err = image.Symbol(strings.TrimSuffix(s.name, "Tj"))
+			}
+		} else {
+			addr, err = image.Symbol(s.name)
+		}
 		if err != nil {
 			return nil, fmt.Errorf("coreaidelegates: %w", err)
 		}
@@ -113,8 +143,18 @@ var planMetadataCoreAIDelegatesAIModelCache = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planMetadataCoreAIDelegatesSpecializationOptions = swiftcall.Plan{
+	Symbol: "$s15CoreAIDelegates21SpecializationOptionsVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
 var planMetadataCoreAIRuntimeAIModel = swiftcall.Plan{
 	Symbol: "$s13CoreAIRuntime7AIModelVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planOwnedMetadataSpecializationOptions = swiftcall.Plan{
+	Symbol: "$s15CoreAIDelegates21SpecializationOptionsVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
@@ -124,10 +164,103 @@ var planAIModelCacheDefault = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planSpecializationOptionsDefault = swiftcall.Plan{
+	Symbol:         "$s15CoreAIDelegates21SpecializationOptionsV7defaultACvgZ",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planSpecializationOptionsCpuOnly = swiftcall.Plan{
+	Symbol:         "$s15CoreAIDelegates21SpecializationOptionsV7cpuOnlyACvgZ",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
 var planAIModelDeviceArchitectureName = swiftcall.Plan{
 	Symbol: "$s13CoreAIRuntime7AIModelV0A11AIDelegatesE22deviceArchitectureNameSSvgZ",
 	Self:   swiftcall.SelfMetatype,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+// SpecializationOptions owns one CoreAIDelegates.SpecializationOptions a call answered. Its storage is sized and
+// aligned from the type's own value witness table at run time, and
+// [SpecializationOptions.Close] destroys it through the same table.
+//
+// The type declares no initializer this package can call, so there is no
+// constructor for it: a value of this type exists only because a call
+// produced one.
+type SpecializationOptions struct {
+	lib   *Handle
+	gen   uint64
+	value *swiftruntime.ManagedValue
+}
+
+func (v *SpecializationOptions) check(lib *Handle) error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return fmt.Errorf("coreaidelegates: SpecializationOptions: %w", swiftcall.ErrClosed)
+	}
+	if lib != nil && v.lib != lib {
+		return fmt.Errorf("coreaidelegates: SpecializationOptions: %w", swiftcall.ErrForeignHandle)
+	}
+	if v.lib.gen == 0 || v.gen != v.lib.gen {
+		return fmt.Errorf("coreaidelegates: SpecializationOptions: %w", swiftcall.ErrClosed)
+	}
+	return nil
+}
+
+// Size reports the byte count the type's value witness table declares for
+// this value on this host, read at run time and never a constant.
+func (v *SpecializationOptions) Size() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	return int(v.value.Type().Layout().Size), nil
+}
+
+// StorageBytes copies this value's own storage — the Size bytes at its
+// address — and returns the copy.
+//
+// IT IS NOT A LAYOUT GUARANTEE. SpecializationOptions is a resilient type in a module built
+// with library evolution, so the interface promises nothing about what is
+// at which offset inside those bytes, and a later build of the framework
+// may put something else there. What this method promises is exactly two
+// things: the byte count is the one the value witness table reports on
+// this host at this moment, and copying the storage is sound, which is
+// why it is refused for a non-trivial type — a value holding a reference
+// cannot be copied by reading its bytes.
+//
+// A caller that needs the value's MEANING must check these bytes against
+// something outside this package. The K2 gate does: it checks them
+// against a published NIST vector and against a Swift program run on the
+// same host.
+func (v *SpecializationOptions) StorageBytes() ([]byte, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	layout := v.value.Type().Layout()
+	if !layout.Trivial {
+		return nil, fmt.Errorf("coreaidelegates: SpecializationOptions: StorageBytes is refused for a non-trivial type: its storage holds a reference, not bytes")
+	}
+	if layout.Size == 0 {
+		return nil, fmt.Errorf("coreaidelegates: SpecializationOptions: the value witness table reports size 0")
+	}
+	out := make([]byte, layout.Size)
+	copy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))
+	runtime.KeepAlive(v)
+	return out, nil
+}
+
+// Close ends this value's life, exactly once, through the type's own
+// destroy witness. A value that holds nothing reports nothing.
+func (v *SpecializationOptions) Close() error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return nil
+	}
+	err := v.value.Destroy()
+	v.value = nil
+	return err
 }
 
 // AIModelCache owns one strong reference to a CoreAIDelegates.AIModelCache instance.
@@ -238,6 +371,82 @@ func (lib *Handle) AIModelCacheDefault() (*AIModelCache, error) {
 	return &AIModelCache{lib: lib, gen: lib.gen, object: result.R1}, nil
 }
 
+// SpecializationOptionsDefault reads the static property CoreAIDelegates.SpecializationOptions.default.
+//
+// A static member takes no receiver value. Its self register carries
+// the type's metadata, which the accessor called just above produces,
+// and the metadata is placed whether or not the callee reads it.
+//
+// Symbol: $s15CoreAIDelegates21SpecializationOptionsV7defaultACvgZ
+func (lib *Handle) SpecializationOptionsDefault() (*SpecializationOptions, error) {
+	if err := lib.check(); err != nil {
+		var zero *SpecializationOptions
+		return zero, err
+	}
+	m0, err := planMetadataCoreAIDelegatesSpecializationOptions.Execute(lib.symMetadataCoreAIDelegatesSpecializationOptions, 0, 0, nil)
+	if err != nil {
+		panic(fmt.Sprintf("coreaidelegates: SpecializationOptionsDefault: metadata for CoreAIDelegates.SpecializationOptions: %v", err))
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	meta, err := planOwnedMetadataSpecializationOptions.Execute(lib.symOwnedMetadataSpecializationOptions, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planSpecializationOptionsDefault.Execute(lib.symSpecializationOptionsDefault, m0.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &SpecializationOptions{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// SpecializationOptionsCpuOnly reads the static property CoreAIDelegates.SpecializationOptions.cpuOnly.
+//
+// A static member takes no receiver value. Its self register carries
+// the type's metadata, which the accessor called just above produces,
+// and the metadata is placed whether or not the callee reads it.
+//
+// Symbol: $s15CoreAIDelegates21SpecializationOptionsV7cpuOnlyACvgZ
+func (lib *Handle) SpecializationOptionsCpuOnly() (*SpecializationOptions, error) {
+	if err := lib.check(); err != nil {
+		var zero *SpecializationOptions
+		return zero, err
+	}
+	m0, err := planMetadataCoreAIDelegatesSpecializationOptions.Execute(lib.symMetadataCoreAIDelegatesSpecializationOptions, 0, 0, nil)
+	if err != nil {
+		panic(fmt.Sprintf("coreaidelegates: SpecializationOptionsCpuOnly: metadata for CoreAIDelegates.SpecializationOptions: %v", err))
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	meta, err := planOwnedMetadataSpecializationOptions.Execute(lib.symOwnedMetadataSpecializationOptions, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planSpecializationOptionsCpuOnly.Execute(lib.symSpecializationOptionsCpuOnly, m0.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &SpecializationOptions{lib: lib, gen: lib.gen, value: value}, nil
+}
+
 // AIModelDeviceArchitectureName reads the static property CoreAIRuntime.AIModel.deviceArchitectureName.
 //
 // A static member takes no receiver value. Its self register carries
@@ -276,42 +485,40 @@ func (lib *Handle) AIModelDeviceArchitectureName() (string, error) {
 //
 //	(unnamed deinit): deinitializer is not callable from Go
 //	(unnamed init): async: async signature
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): receiver parent has inheritance or conformance
-//	==: receiver parent has inheritance or conformance
+//	(unnamed init): initializer is ambiguous or unsupported
+//	(unnamed init): initializer is ambiguous or unsupported
+//	(unnamed init): initializer is ambiguous or unsupported
+//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
+//	==: metatype-self: static method; self is type metadata, which is not obtained
+//	==: metatype-self: static method; self is type metadata, which is not obtained
 //	==: receiver parent is not a resilient struct
-//	==: unsupported-shape: member of extension CoreAIDelegates.AIModelCache; nested extension
 //	AIModelCache: not a function; only functions are bound
 //	ComputeUnitKind: not a function; only functions are bound
-//	Policy: member of extension AIModelCache; no receiver wrapper is built for that type
-//	PurgeConditions: not a function; only functions are bound
+//	Policy: receiver method is ambiguous or unsupported
+//	PurgeConditions: receiver method is ambiguous or unsupported
 //	SpecializationOptions: not a function; only functions are bound
 //	allowedComputeUnitKinds: unsupported property type
 //	availableKinds: generic: generic signature
 //	bookmarkData: unmeasured: property; no accessor symbol is mangled or called
-//	cpuOnly: result type SpecializationOptions is a resilient struct; its size is not part of its ABI
-//	default: result type SpecializationOptions is a resilient struct; its size is not part of its ABI
-//	default: unsupported-shape: member of extension CoreAIDelegates.AIModelCache; nested extension
+//	default: nested receiver AIModelCache.Policy is not part of an admitted value chain
 //	deleteAll: member of extension AIModelCache; no receiver wrapper is built for that type
 //	deleteEntries: member of extension AIModelCache; no receiver wrapper is built for that type
 //	deleteEntry: member of extension AIModelCache; no receiver wrapper is built for that type
 //	deleteEntry: metatype-self: static method; self is type metadata, which is not obtained
-//	encode: unsupported-shape: member of extension CoreAIDelegates.AIModelCache; nested extension
+//	encode: throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second
 //	expectFrequentReshapes: unsupported property type
-//	hash: receiver parent has inheritance or conformance
 //	hash: receiver parent is not a resilient struct
-//	hash: unsupported-shape: member of extension CoreAIDelegates.AIModelCache; nested extension
-//	hashValue: not a function; only functions are bound
+//	hash: unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured
+//	hash: unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured
+//	hashValue: property accessor is unresolved or unsupported
 //	hashValue: property accessor is unresolved or unsupported
 //	hashValue: property accessor is unresolved or unsupported
 //	loadFunction: member of extension AIModel; no receiver wrapper is built for that type
 //	model: member of extension AIModelCache; no receiver wrapper is built for that type
-//	persistent: unsupported-shape: member of extension CoreAIDelegates.AIModelCache; nested extension
+//	persistent: nested receiver AIModelCache.Policy is not part of an admitted value chain
 //	preferredComputeUnitKind: unsupported property type
-//	purgeConditions: not a function; only functions are bound
-//	rawValue: not a function; only functions are bound
-//	sourceAssetChangedOrDeleted: unsupported-shape: member of extension CoreAIDelegates.AIModelCache; nested extension
+//	purgeConditions: unsupported property type
+//	rawValue: unsupported property type
+//	sourceAssetChangedOrDeleted: nested receiver AIModelCache.Policy.PurgeConditions is not part of an admitted value chain
 //	specialize: async: async signature
-//	storagePressure: unsupported-shape: member of extension CoreAIDelegates.AIModelCache; nested extension
+//	storagePressure: nested receiver AIModelCache.Policy.PurgeConditions is not part of an admitted value chain
