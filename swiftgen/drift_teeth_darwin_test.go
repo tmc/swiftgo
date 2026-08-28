@@ -69,7 +69,7 @@ func writeGenManifest(t *testing.T, path string, man Manifest) {
 }
 
 // runDriftGate runs the gate over root and reports what it found.
-func runDriftGate(t *testing.T, root string) (packages map[string][]string, failures, skips []string) {
+func runDriftGate(t *testing.T, root string) (packages map[string][]string, failures []string, skips []driftAbstention) {
 	t.Helper()
 	packages = findGeneratedPackages(t, root)
 	failures, skips = generatedDriftFailures(t, root, packages)
@@ -91,16 +91,34 @@ func TestCommittedOutputDriftTeeth(t *testing.T) {
 	if len(failures) != 0 {
 		t.Fatalf("null control RED: the freshly generated package does not pass the gate, so no mutation below proves anything:\n%s", strings.Join(failures, "\n"))
 	}
-	measured, skipped, err := driftCoverage(packages, skips)
+	measured, skipped, foreign, err := driftCoverage(packages, skips)
 	if err != nil || measured != 1 || skipped != 0 {
 		t.Fatalf("null coverage = measured %d skipped %d, want 1/0: %v", measured, skipped, err)
+	}
+	if len(foreign) != 0 {
+		t.Fatalf("null coverage unexpectedly abstained: %v", foreign)
 	}
 	t.Logf("PLANTED ENUMERATOR: found the scratch generated package %s", pkgDir)
 	t.Logf("NULL GREEN coverage: %d discovered, %d measured, %d skipped", len(packages), measured, skipped)
 
-	// A present generated package whose recorded input is absent is not a
-	// PASS. It is a loud failure naming the unmeasured package and input.
-	t.Run("unmeasured package fails loudly", func(t *testing.T) {
+	t.Run("pinned foreign package abstains", func(t *testing.T) {
+		pkg := "../internal/coreaidelegates"
+		missing := "/Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk" + foreignDriftPackages["internal/coreaidelegates"]
+		packages := map[string][]string{pkg: {"coreaidelegates_verify.gen.go"}}
+		skips := []driftAbstention{{
+			Package: pkg,
+			Missing: missing,
+			Reason:  pkg + " not regenerated: " + missing + " is absent on this host",
+		}}
+		measured, skipped, foreign, err := driftCoverage(packages, skips)
+		if err != nil || measured != 0 || skipped != 1 || len(foreign) != 1 {
+			t.Fatalf("pinned foreign coverage = measured %d skipped %d foreign %v, want 0/1/one abstention: %v", measured, skipped, foreign, err)
+		}
+		t.Logf("PLANTED FOREIGN: pinned package %s abstains for %s", pkg, missing)
+	})
+
+	// A second package cannot silently join the one-package host partition.
+	t.Run("unlisted foreign package fails loudly", func(t *testing.T) {
 		root, pkgDir := scratchGenerated(t)
 		man, err := ReadManifest(pkgDir)
 		if err != nil {
@@ -114,14 +132,17 @@ func TestCommittedOutputDriftTeeth(t *testing.T) {
 		if len(failures) != 0 {
 			t.Fatalf("missing input was called drift instead of SKIP: %v", failures)
 		}
-		measured, skipped, err := driftCoverage(packages, skips)
+		measured, skipped, foreign, err := driftCoverage(packages, skips)
 		if err == nil || len(packages) != 1 || measured != 0 || skipped != 1 {
 			t.Fatalf("missing-input coverage = discovered %d measured %d skipped %d, want 1/0/1 RED: %v", len(packages), measured, skipped, err)
+		}
+		if len(foreign) != 0 {
+			t.Fatalf("unlisted package was admitted as foreign: %v", foreign)
 		}
 		if !strings.Contains(err.Error(), pkgDir) || !strings.Contains(err.Error(), missing) {
 			t.Fatalf("failure does not name its package and missing precondition:\n%s", err)
 		}
-		t.Logf("PLANTED RED unmeasured package: %d discovered, %d measured, %d skipped; %s", len(packages), measured, skipped, err)
+		t.Logf("PLANTED RED unlisted foreign package: %d discovered, %d measured, %d skipped; %s", len(packages), measured, skipped, err)
 	})
 
 	t.Run("failure dominates skip", func(t *testing.T) {
