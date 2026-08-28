@@ -112,15 +112,6 @@ func onMain(t *testing.T, f func(t testT)) {
 	}
 }
 
-func TestOnMainFailureReporting(t *testing.T) {
-	if os.Getenv("SWIFTUI_ONMAIN_FAIL") != "1" {
-		t.Skip("run by TestOnMainFailureReportingMutation")
-	}
-	onMain(t, func(t testT) {
-		t.Fatalf("swiftgo onMain failure mutation active")
-	})
-}
-
 // Budgets for probe children that re-run one test in a subprocess.
 //
 // childBudget is the child's own -test.timeout and childDeadline the outer
@@ -282,8 +273,8 @@ func runChild(t testT, name string, env []string, args ...string) ([]byte, error
 func TestChildDurationIsRecordedWithoutV(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "durations.jsonl")
 	t.Setenv("SWIFTGO_PROBE_DURATIONS", path)
-	runChild(t, "TestOnMainFailureReporting", []string{"SWIFTUI_ONMAIN_FAIL=1"},
-		"-test.run=^TestOnMainFailureReporting$")
+	runChild(t, "TestOnMainFailureReportingMutation", []string{"SWIFTUI_ONMAIN_FAIL=1"},
+		"-test.run=^TestOnMainFailureReportingMutation$")
 	b, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatalf("the durations file was not written: %v", err)
@@ -296,7 +287,7 @@ func TestChildDurationIsRecordedWithoutV(t *testing.T) {
 	if err := json.Unmarshal(line, &rec); err != nil {
 		t.Fatalf("durations record is not readable: %v: %s", err, line)
 	}
-	if rec.Child != "TestOnMainFailureReporting" {
+	if rec.Child != "TestOnMainFailureReportingMutation" {
 		t.Fatalf("durations record names %q, want the child that ran", rec.Child)
 	}
 	// Zero would be what a recorder that writes the struct but never measures
@@ -309,8 +300,14 @@ func TestChildDurationIsRecordedWithoutV(t *testing.T) {
 // TestOnMainFailureReportingMutation proves a main-thread fatal reaches the
 // test goroutine as a prompt, ordinary RED result instead of killing TestMain.
 func TestOnMainFailureReportingMutation(t *testing.T) {
-	out, err := runChild(t, "TestOnMainFailureReporting", []string{"SWIFTUI_ONMAIN_FAIL=1"},
-		"-test.run=^TestOnMainFailureReporting$")
+	if os.Getenv("SWIFTUI_ONMAIN_FAIL") == "1" {
+		onMain(t, func(t testT) {
+			t.Fatalf("swiftgo onMain failure mutation active")
+		})
+		return
+	}
+	out, err := runChild(t, "TestOnMainFailureReportingMutation", []string{"SWIFTUI_ONMAIN_FAIL=1"},
+		"-test.run=^TestOnMainFailureReportingMutation$")
 	if err == nil {
 		t.Fatalf("onMain failure mutation unexpectedly passed: %s", out)
 	}
@@ -327,23 +324,18 @@ func TestOnMainFailureReportingMutation(t *testing.T) {
 // confirmed it can. Squeezing the threshold to zero makes any real child cross
 // it, and the child process is a real one -- not a simulated duration.
 func TestChildDriftAlarmFires(t *testing.T) {
+	if os.Getenv("SWIFTUI_DRIFT_ALARM_CHILD") == "1" {
+		runChild(t, "TestOnMainFailureReportingMutation", []string{"SWIFTUI_ONMAIN_FAIL=1"},
+			"-test.run=^TestOnMainFailureReportingMutation$")
+		return
+	}
 	out, err := runChild(t, "TestChildDriftAlarmFires/child",
 		[]string{"SWIFTUI_DRIFT_ALARM_CHILD=1", "SWIFTGO_PROBE_DRIFT_ALARM=1ns"},
-		"-test.run=^TestChildDriftAlarmProbe$")
+		"-test.run=^TestChildDriftAlarmFires$")
 	if err == nil {
 		t.Fatalf("drift-alarm child unexpectedly passed: %s", out)
 	}
 	if !bytes.Contains(out, []byte("CHILD DRIFT")) {
 		t.Fatalf("drift alarm did not fire with a 1ns threshold: %s", out)
 	}
-}
-
-// TestChildDriftAlarmProbe runs one nested child so the alarm above has a real
-// measurement to trip on. It is only reached from TestChildDriftAlarmFires.
-func TestChildDriftAlarmProbe(t *testing.T) {
-	if os.Getenv("SWIFTUI_DRIFT_ALARM_CHILD") != "1" {
-		t.Skip("run by TestChildDriftAlarmFires")
-	}
-	runChild(t, "TestOnMainFailureReporting", []string{"SWIFTUI_ONMAIN_FAIL=1"},
-		"-test.run=^TestOnMainFailureReporting$")
 }
