@@ -775,6 +775,7 @@ func (g *Generator) Generate() (*Result, error) {
 	if pkg == "" {
 		pkg = strings.ToLower(g.Module)
 	}
+	fileBase := generatedFileBase(pkg)
 
 	res := &Result{Files: make(map[string][]byte)}
 	if g.Selection != nil && g.Selection.Module != g.Module {
@@ -1106,7 +1107,7 @@ func (g *Generator) Generate() (*Result, error) {
 	if err != nil {
 		return nil, err
 	}
-	res.Files[pkg+".gen.go"] = src
+	res.Files[fileBase+".gen.go"] = src
 
 	// A module with nothing bound gets no differential test. There would be
 	// nothing to compare, and a test file that passes over an empty case
@@ -1117,10 +1118,20 @@ func (g *Generator) Generate() (*Result, error) {
 		if err != nil {
 			return nil, err
 		}
-		res.Files[pkg+".gen_test.go"] = test
+		res.Files[fileBase+".gen_test.go"] = test
 	}
 
 	return res, nil
+}
+
+// generatedFileBase returns a Go-visible base name for files in pkg. Go
+// ignores files whose names begin with an underscore, although an underscore
+// is valid at the start of a package identifier.
+func generatedFileBase(pkg string) string {
+	if strings.HasPrefix(pkg, "_") {
+		return "swift" + pkg
+	}
+	return pkg
 }
 
 // packageUsesRuntime reports whether the generated package opens a Swift

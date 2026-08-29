@@ -3,6 +3,7 @@
 package swiftgen
 
 import (
+	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -77,6 +78,21 @@ func TestGeneratedSourceBuilds(t *testing.T) {
 		buildGeneratedPackage(t, map[string][]byte{"mp.gen.go": src})
 	})
 
+	t.Run("leading underscore module", func(t *testing.T) {
+		g := Generator{
+			Module:       "_Planted",
+			Header:       testHeader("_Planted"),
+			MinimumMacOS: "26.0",
+			Library:      "libPlanted.dylib",
+			Probe:        resolveAll,
+		}
+		res, err := g.Generate()
+		if err != nil {
+			t.Fatal(err)
+		}
+		buildGeneratedPackageFresh(t, res.Files)
+	})
+
 	t.Run("foreign host negative tests abstain", func(t *testing.T) {
 		g := Generator{
 			Module:       "mp",
@@ -117,6 +133,38 @@ func buildGeneratedPackage(t *testing.T, files map[string][]byte) {
 		t.Fatalf("generated package does not compile: %v\n%s", err, out)
 	}
 	t.Logf("COMPILES: generated package %s", dir)
+}
+
+func buildGeneratedPackageFresh(t *testing.T, files map[string][]byte) {
+	t.Helper()
+	dir := writeGeneratedPackage(t, files)
+	list := exec.Command("go", "list", "-json", ".")
+	list.Dir = dir
+	out, err := list.CombinedOutput()
+	if err != nil {
+		t.Fatalf("generated package has no compilable Go source: %v\n%s", err, out)
+	}
+	var pkg struct {
+		ImportPath string
+		GoFiles    []string
+	}
+	if err := json.Unmarshal(out, &pkg); err != nil {
+		t.Fatalf("decode generated package: %v", err)
+	}
+	if len(pkg.GoFiles) == 0 {
+		t.Fatal("generated package has no compilable Go source: the go tool ignored every emitted file")
+	}
+	cmd := exec.Command("go", "build", "-a", "-x", ".")
+	cmd.Dir = dir
+	cmd.Env = append(os.Environ(), "GOWORK=off", "GOCACHE="+t.TempDir())
+	out, err = cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("generated package does not compile: %v\n%s", err, out)
+	}
+	if !strings.Contains(string(out), "/compile ") || !strings.Contains(string(out), "-p "+pkg.ImportPath) {
+		t.Fatalf("go build exited without compiling %s:\n%s", pkg.ImportPath, out)
+	}
+	t.Logf("COMPILES FRESH: %s with %d Go file(s)", pkg.ImportPath, len(pkg.GoFiles))
 }
 
 func writeGeneratedPackage(t *testing.T, files map[string][]byte) string {
