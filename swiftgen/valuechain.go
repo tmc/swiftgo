@@ -311,18 +311,25 @@ func ownedValues(bound []Binding, receivers []ReceiverBinding) []OwnedValue {
 
 // emitOwnedValues writes the Go type for each value a chain hands back.
 func (g *Generator) emitOwnedValues(b *bytes.Buffer, pkg string, res *Result) {
-	receivers := make(map[string]bool, len(res.Receivers))
-	for _, r := range res.Receivers {
-		receivers[r.GoName] = true
-	}
 	for _, v := range res.OwnedValues {
 		// A result nominal that already has a receiver wrapper uses that
 		// wrapper: both own the same metadata-sized ManagedValue storage.
-		if receivers[v.GoName] {
+		if ownedValueUsesReceiver(res, v) {
 			continue
 		}
 		g.emitOwnedValue(b, pkg, v)
 	}
+}
+
+// ownedValueUsesReceiver reports whether v uses an existing receiver wrapper
+// instead of emitting a second wrapper for the same Swift nominal.
+func ownedValueUsesReceiver(res *Result, v OwnedValue) bool {
+	for _, r := range res.Receivers {
+		if r.GoName == v.GoName {
+			return true
+		}
+	}
+	return false
 }
 
 func (g *Generator) emitOwnedValue(b *bytes.Buffer, pkg string, v OwnedValue) {

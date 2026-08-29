@@ -56,6 +56,27 @@ func TestGeneratedSourceBuilds(t *testing.T) {
 		buildGeneratedPackage(t, map[string][]byte{"mp.gen.go": src})
 	})
 
+	t.Run("owned value supplied by receiver", func(t *testing.T) {
+		g := Generator{Module: "mp", MinimumMacOS: "26.0", Library: "libmp.dylib"}
+		res := &Result{
+			Bound: []Binding{{
+				GoName: "MakeValue", SwiftName: "makeValue", Symbol: "$s2mp9makeValueAA0D0VyF",
+				Result: "*Value", ValueResult: "Value", ValueResultGo: "Value",
+				Plan: swiftcall.Plan{Symbol: "$s2mp9makeValueAA0D0VyF", IndirectResult: true},
+			}},
+			Receivers: []ReceiverBinding{accS1Shaped("Value")},
+			OwnedValues: []OwnedValue{{
+				TypeName: "Value", GoName: "Value", Metadata: "$s2mp5ValueVMa",
+				MetadataPlan: swiftcall.Plan{Symbol: "$s2mp5ValueVMa"},
+			}},
+		}
+		src, err := g.emitPackage("mp", res)
+		if err != nil {
+			t.Fatal(err)
+		}
+		buildGeneratedPackage(t, map[string][]byte{"mp.gen.go": src})
+	})
+
 	t.Run("foreign host negative tests abstain", func(t *testing.T) {
 		g := Generator{
 			Module:       "mp",

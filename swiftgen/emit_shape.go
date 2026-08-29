@@ -1469,10 +1469,13 @@ func packageUsesUnsafe(res *Result) bool {
 	if packageUsesArray(res) {
 		return true
 	}
-	// An owned value's StorageBytes reads its buffer, and a raw buffer
-	// argument is the address of a Go slice.
-	if len(res.OwnedValues) > 0 {
-		return true
+	// An emitted owned value's StorageBytes reads its buffer. A result
+	// nominal that already has a receiver wrapper emits no owned-value
+	// wrapper and therefore no StorageBytes method.
+	for _, v := range res.OwnedValues {
+		if !ownedValueUsesReceiver(res, v) {
+			return true
+		}
 	}
 	for _, receiver := range res.Receivers {
 		for _, method := range receiver.Methods {
@@ -1488,7 +1491,7 @@ func packageUsesUnsafe(res *Result) bool {
 				return true
 			}
 		}
-		if bind.Plan.IndirectResult && bind.ResultShape.kind != shapeExistential &&
+		if bind.ValueResult == "" && bind.Plan.IndirectResult && bind.ResultShape.kind != shapeExistential &&
 			bind.ResultShape.kind != shapeOpaque {
 			return true
 		}
