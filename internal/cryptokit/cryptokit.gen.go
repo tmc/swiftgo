@@ -4645,15 +4645,15 @@ func (v *SymmetricKeySize) Close() error {
 //	description: not a function; only functions are bound
 //	description: not a function; only functions are bound
 //	description: not a function; only functions are bound
-//	description: unsupported property type
-//	description: unsupported property type
-//	description: unsupported property type
-//	description: unsupported property type
-//	description: unsupported property type
-//	description: unsupported property type
-//	description: unsupported property type
-//	description: unsupported property type
-//	description: unsupported property type
+//	description: property accessor is unresolved or unsupported
+//	description: property accessor is unresolved or unsupported
+//	description: property accessor is unresolved or unsupported
+//	description: property accessor is unresolved or unsupported
+//	description: property accessor is unresolved or unsupported
+//	description: property accessor is unresolved or unsupported
+//	description: property accessor is unresolved or unsupported
+//	description: property accessor is unresolved or unsupported
+//	description: property accessor is unresolved or unsupported
 //	encapsulate: protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
 //	encapsulate: throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second
 //	encapsulate: throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second
@@ -4749,12 +4749,12 @@ func (v *SymmetricKeySize) Close() error {
 //	open: receiver parent is not a resilient struct
 //	open: receiver parent is not a resilient struct
 //	open: unsupported-shape: member of extension CryptoKit.AES; nested extension
-//	pemRepresentation: unsupported property type
-//	pemRepresentation: unsupported property type
-//	pemRepresentation: unsupported property type
-//	pemRepresentation: unsupported property type
-//	pemRepresentation: unsupported property type
-//	pemRepresentation: unsupported property type
+//	pemRepresentation: property accessor is unresolved or unsupported
+//	pemRepresentation: property accessor is unresolved or unsupported
+//	pemRepresentation: property accessor is unresolved or unsupported
+//	pemRepresentation: property accessor is unresolved or unsupported
+//	pemRepresentation: property accessor is unresolved or unsupported
+//	pemRepresentation: property accessor is unresolved or unsupported
 //	publicKey: unsupported property type
 //	publicKey: unsupported property type
 //	publicKey: unsupported property type

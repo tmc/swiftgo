@@ -885,9 +885,9 @@
       "index": 60,
       "identity": "CryptoKit.HashedAuthenticationCode.description.getter",
       "name": "description",
-      "reason": "unsupported property type",
+      "reason": "property accessor is unresolved or unsupported",
       "receiver_reasons": [
-        "unsupported property type",
+        "property accessor is unresolved or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -3436,9 +3436,9 @@
       "index": 358,
       "identity": "CryptoKit.SHA256Digest.description.getter",
       "name": "description",
-      "reason": "unsupported property type",
+      "reason": "property accessor is unresolved or unsupported",
       "receiver_reasons": [
-        "unsupported property type"
+        "property accessor is unresolved or unsupported"
       ]
     },
     {
@@ -3481,9 +3481,9 @@
       "index": 364,
       "identity": "CryptoKit.SHA384Digest.description.getter",
       "name": "description",
-      "reason": "unsupported property type",
+      "reason": "property accessor is unresolved or unsupported",
       "receiver_reasons": [
-        "unsupported property type"
+        "property accessor is unresolved or unsupported"
       ]
     },
     {
@@ -3526,9 +3526,9 @@
       "index": 370,
       "identity": "CryptoKit.SHA512Digest.description.getter",
       "name": "description",
-      "reason": "unsupported property type",
+      "reason": "property accessor is unresolved or unsupported",
       "receiver_reasons": [
-        "unsupported property type"
+        "property accessor is unresolved or unsupported"
       ]
     },
     {
@@ -3571,9 +3571,9 @@
       "index": 376,
       "identity": "CryptoKit.Insecure.SHA1Digest.description.getter",
       "name": "description",
-      "reason": "unsupported property type",
+      "reason": "property accessor is unresolved or unsupported",
       "receiver_reasons": [
-        "unsupported property type"
+        "property accessor is unresolved or unsupported"
       ]
     },
     {
@@ -3616,9 +3616,9 @@
       "index": 382,
       "identity": "CryptoKit.Insecure.MD5Digest.description.getter",
       "name": "description",
-      "reason": "unsupported property type",
+      "reason": "property accessor is unresolved or unsupported",
       "receiver_reasons": [
-        "unsupported property type"
+        "property accessor is unresolved or unsupported"
       ]
     },
     {
@@ -3661,9 +3661,9 @@
       "index": 388,
       "identity": "CryptoKit.SHA3_256Digest.description.getter",
       "name": "description",
-      "reason": "unsupported property type",
+      "reason": "property accessor is unresolved or unsupported",
       "receiver_reasons": [
-        "unsupported property type"
+        "property accessor is unresolved or unsupported"
       ]
     },
     {
@@ -3706,9 +3706,9 @@
       "index": 394,
       "identity": "CryptoKit.SHA3_384Digest.description.getter",
       "name": "description",
-      "reason": "unsupported property type",
+      "reason": "property accessor is unresolved or unsupported",
       "receiver_reasons": [
-        "unsupported property type"
+        "property accessor is unresolved or unsupported"
       ]
     },
     {
@@ -3751,9 +3751,9 @@
       "index": 400,
       "identity": "CryptoKit.SHA3_512Digest.description.getter",
       "name": "description",
-      "reason": "unsupported property type",
+      "reason": "property accessor is unresolved or unsupported",
       "receiver_reasons": [
-        "unsupported property type"
+        "property accessor is unresolved or unsupported"
       ]
     },
     {
@@ -4203,9 +4203,9 @@
       "index": 447,
       "identity": "CryptoKit.P256.Signing.PublicKey.pemRepresentation.getter",
       "name": "pemRepresentation",
-      "reason": "unsupported property type",
+      "reason": "property accessor is unresolved or unsupported",
       "receiver_reasons": [
-        "unsupported property type",
+        "property accessor is unresolved or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -4432,9 +4432,9 @@
       "index": 472,
       "identity": "CryptoKit.P256.KeyAgreement.PublicKey.pemRepresentation.getter",
       "name": "pemRepresentation",
-      "reason": "unsupported property type",
+      "reason": "property accessor is unresolved or unsupported",
       "receiver_reasons": [
-        "unsupported property type",
+        "property accessor is unresolved or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -4661,9 +4661,9 @@
       "index": 497,
       "identity": "CryptoKit.P384.Signing.PublicKey.pemRepresentation.getter",
       "name": "pemRepresentation",
-      "reason": "unsupported property type",
+      "reason": "property accessor is unresolved or unsupported",
       "receiver_reasons": [
-        "unsupported property type",
+        "property accessor is unresolved or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -4890,9 +4890,9 @@
       "index": 522,
       "identity": "CryptoKit.P384.KeyAgreement.PublicKey.pemRepresentation.getter",
       "name": "pemRepresentation",
-      "reason": "unsupported property type",
+      "reason": "property accessor is unresolved or unsupported",
       "receiver_reasons": [
-        "unsupported property type",
+        "property accessor is unresolved or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -5119,9 +5119,9 @@
       "index": 547,
       "identity": "CryptoKit.P521.Signing.PublicKey.pemRepresentation.getter",
       "name": "pemRepresentation",
-      "reason": "unsupported property type",
+      "reason": "property accessor is unresolved or unsupported",
       "receiver_reasons": [
-        "unsupported property type",
+        "property accessor is unresolved or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -5348,9 +5348,9 @@
       "index": 572,
       "identity": "CryptoKit.P521.KeyAgreement.PublicKey.pemRepresentation.getter",
       "name": "pemRepresentation",
-      "reason": "unsupported property type",
+      "reason": "property accessor is unresolved or unsupported",
       "receiver_reasons": [
-        "unsupported property type",
+        "property accessor is unresolved or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },
