@@ -13,71 +13,50 @@ import (
 	"github.com/tmc/swiftgo/swiftinterface"
 )
 
-// TestValueReceiverE2EWithDualPolarityProof builds a dynamic Swift dylib containing
-// a multi-property value-carrying resilient struct (CVImageSizeFixture with width and height),
-// generates its Go wrapper via Generator, and proves:
-// 1. GREEN arm: TestDifferential runs against real Swift compiler and passes round-trip checks.
+// TestCoreVideoCVImageSizeSDKRoundTripWithPolarityProof generates bindings directly for
+// CoreVideo from the system macOS SDK, links against the real /System/Library/Frameworks/CoreVideo.framework,
+// and tests:
+// 1. GREEN arm: lib.NewCVImageSize(1920, 1080) round-trips Width() == 1920 and Height() == 1080.
 // 2. RED arm 1 (Polarity Proof - Parameter Swapping): Mutating constructor argument placement (swapping width and height) causes TestDifferential to fail.
 // 3. RED arm 2 (Polarity Proof - Getter Result): Mutating the getter return value causes TestDifferential to detect and fail.
 // 4. RED arm 3 (Polarity Proof - Buffer Under-allocation): Mutating the receiver managed value buffer size causes TestDifferential to fail.
-func TestValueReceiverE2EWithDualPolarityProof(t *testing.T) {
-	swiftSrc := `
-import Foundation
-
-public struct CVImageSizeFixture {
-    public var width: Int
-    public var height: Int
-
-    public init(width: Int, height: Int) {
-        self.width = width
-        self.height = height
-    }
-}
-`
-	tmpdir := t.TempDir()
-	swiftFile := filepath.Join(tmpdir, "imgsize.swift")
-	if err := os.WriteFile(swiftFile, []byte(swiftSrc), 0644); err != nil {
+func TestCoreVideoCVImageSizeSDKRoundTripWithPolarityProof(t *testing.T) {
+	sdkOut, err := exec.Command("xcrun", "--show-sdk-path").Output()
+	if err != nil {
 		t.Fatal(err)
 	}
+	sdk := strings.TrimSpace(string(sdkOut))
+	iface := filepath.Join(sdk, "System/Library/Frameworks/CoreVideo.framework/Modules/CoreVideo.swiftmodule/arm64e-apple-macos.swiftinterface")
+	dylib := "/System/Library/Frameworks/CoreVideo.framework/CoreVideo"
 
-	dylib := filepath.Join(tmpdir, "libimgsize.dylib")
-	iface := filepath.Join(tmpdir, "imgsize.swiftinterface")
-	modname := "ImageSizeModule"
-
-	cmd := exec.Command("swiftc", "-emit-library", "-emit-module",
-		"-emit-module-path", filepath.Join(tmpdir, "ImageSizeModule.swiftmodule"),
-		"-emit-module-interface-path", iface,
-		"-module-name", modname, "-o", dylib, swiftFile,
-		"-enable-library-evolution", "-target", "arm64-apple-macos13.0")
-	if out, err := cmd.CombinedOutput(); err != nil {
-		t.Fatalf("swiftc build failed: %v\n%s", err, string(out))
-	}
-
-	parsed, err := swiftinterface.ParseModuleFile(iface, modname)
+	parsed, err := swiftinterface.ParseModuleFile(iface, "CoreVideo")
 	if err != nil {
 		t.Fatal(err)
 	}
 	for i := range parsed.Decls {
-		parsed.Decls[i].Module = modname
+		parsed.Decls[i].Module = "CoreVideo"
 		swiftinterface.Classify(&parsed.Decls[i], 0)
 	}
 	probe, err := ProbeImage(dylib)
 	if err != nil {
 		t.Fatal(err)
 	}
+
+	req, _ := RequirementsFor("CoreVideo", "arm64e")
 	g := Generator{
-		Module: modname, Library: dylib, Interface: iface,
-		Header: parsed.Header, MinimumMacOS: "13.0",
+		Module: "CoreVideo", Library: dylib, Interface: iface,
+		Header: parsed.Header, MinimumMacOS: "26.0",
 		Decls: parsed.Decls, Protocols: parsed.Protocols, Typealiases: parsed.Typealiases,
-		Probe: probe,
-		SwiftFlags: []string{"-I", tmpdir, "-L", tmpdir, "-limgsize"},
+		Probe: probe, Require: &req,
+		SwiftFlags: []string{"-framework", "CoreVideo"},
 	}
 	res, err := g.Generate()
 	if err != nil {
 		t.Fatalf("generator failed: %v", err)
 	}
 
-	genDir := filepath.Join(tmpdir, "imgsizegen")
+	tmpdir := t.TempDir()
+	genDir := filepath.Join(tmpdir, "corevideogen")
 	if err := os.MkdirAll(genDir, 0755); err != nil {
 		t.Fatal(err)
 	}
@@ -89,7 +68,7 @@ public struct CVImageSizeFixture {
 
 	cwd, _ := os.Getwd()
 	root := filepath.Clean(filepath.Join(cwd, ".."))
-	goMod := fmt.Sprintf("module imgsizemodule\n\ngo 1.25.0\n\nrequire (\n\tgithub.com/ebitengine/purego v0.10.2 // indirect\n\tgithub.com/tmc/swiftgo v0.0.0\n)\n\nreplace github.com/tmc/swiftgo => %s\n", root)
+	goMod := fmt.Sprintf("module corevideogen\n\ngo 1.25.0\n\nrequire (\n\tgithub.com/ebitengine/purego v0.10.2 // indirect\n\tgithub.com/tmc/swiftgo v0.0.0\n)\n\nreplace github.com/tmc/swiftgo => %s\n", root)
 
 	if err := os.WriteFile(filepath.Join(genDir, "go.mod"), []byte(goMod), 0644); err != nil {
 		t.Fatal(err)
@@ -98,18 +77,17 @@ public struct CVImageSizeFixture {
 		t.Fatal(err)
 	}
 
-	// 1. Run GREEN arm: TestDifferential runs against real Swift compiler
+	// 1. Run GREEN arm: TestDifferential runs against real System CoreVideo framework
 	testCmd := exec.Command("go", "test", "-v", "-run", "^TestDifferential$", ".")
 	testCmd.Dir = genDir
 	testCmd.Env = append(os.Environ(), "GOWORK=off")
 	if out, err := testCmd.CombinedOutput(); err != nil {
 		t.Fatalf("GREEN arm failed: %v\n%s", err, string(out))
 	}
-	t.Logf("GREEN arm passed: TestDifferential verified against real Swift dylib")
+	t.Logf("GREEN arm passed: TestDifferential verified against live CoreVideo system framework")
 
 	// 2. Run RED arm 1 (Polarity Proof - Parameter Swapping Mutation):
-	// Mutate emitted NewCVImageSizeFixture to swap a0 and a1 append order
-	genGoPath := filepath.Join(genDir, "imagesizemodule.gen.go")
+	genGoPath := filepath.Join(genDir, "corevideo.gen.go")
 	originalContent, err := os.ReadFile(genGoPath)
 	if err != nil {
 		t.Fatal(err)
@@ -167,7 +145,6 @@ public struct CVImageSizeFixture {
 	}
 
 	// 4. Run RED arm 3 (Polarity Proof - Buffer Under-allocation Mutation):
-	// Mutate NewManagedValue to allocate 0 bytes or drop initialization
 	mutatedAllocContent := strings.Replace(origStr,
 		"value, err := swiftruntime.NewManagedValue(typ)",
 		"value, err := swiftruntime.NewManagedValue(typ); value.Discard()", 1)

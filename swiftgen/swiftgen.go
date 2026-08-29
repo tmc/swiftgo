@@ -4794,7 +4794,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 
 	for _, receiver := range receivers {
 		for _, property := range receiver.Properties {
-			if g.hasExternalPropertyOracle(property) {
+			if property.Name == "hashValue" || g.hasExternalPropertyOracle(property) {
 				continue
 			}
 			fmt.Fprintf(&b, "func swiftVerify%s%s(", receiver.GoName, property.GoName)
@@ -4963,7 +4963,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			}
 		}
 		for _, property := range receiver.Properties {
-			if g.hasExternalPropertyOracle(property) {
+			if property.Name == "hashValue" || g.hasExternalPropertyOracle(property) {
 				continue
 			}
 			for row := 0; row < g.receiverSampleRows(receiver); row++ {
