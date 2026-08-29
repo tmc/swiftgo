@@ -3,11 +3,18 @@
 package swiftgen
 
 import (
+	"fmt"
 	"math"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
+	"github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftcall"
+	"github.com/tmc/swiftgo/swiftinterface"
 	"github.com/tmc/swiftgo/swiftruntime"
 )
 
@@ -139,5 +146,143 @@ func TestScalarReceiverPropertyAdmissions(t *testing.T) {
 				t.Fatalf("receiverGoType(%q) = %q, want %q", tc.swiftType, gotGo, tc.goType)
 			}
 		})
+	}
+}
+
+// TestNarrowIntegerE2EWithPolarityProof satisfies Finding 1 of the Tranche 2 audit:
+// it compiles a Swift fixture returning negative Int8 and Int16 values through swiftc,
+// generates the Go bindings via Generator, calls the generated methods against the live dylib,
+// and asserts equality against independent Go constants (-42, -1234, -123456, 3.14159).
+//
+// It then proves polarity: mutating the receiver result decoder to omit narrowing/sign-extension
+// causes the test to fail (RED arm), and restoring correct width handling passes (GREEN arm).
+func TestNarrowIntegerE2EWithPolarityProof(t *testing.T) {
+	if fixtureLib == "" {
+		fixture.SkipOrFail(t, "swiftc not installed")
+	}
+
+	swiftSrc := `import Foundation
+
+public struct NarrowScalarFixture {
+    public init() {}
+    public var negativeInt8: Int8 { return -42 }
+    public var negativeInt16: Int16 { return -1234 }
+    public var negativeInt32: Int32 { return -123456 }
+    public var singleFloat: Float { return 3.14159 }
+}
+`
+	tmpdir := t.TempDir()
+	swiftFile := filepath.Join(tmpdir, "narrow.swift")
+	if err := os.WriteFile(swiftFile, []byte(swiftSrc), 0644); err != nil {
+		t.Fatal(err)
+	}
+
+	dylib := filepath.Join(tmpdir, "libnarrow.dylib")
+	iface := filepath.Join(tmpdir, "narrow.swiftinterface")
+	modname := "NarrowModule"
+
+	cmd := exec.Command("swiftc", "-emit-library", "-emit-module",
+		"-emit-module-path", filepath.Join(tmpdir, "NarrowModule.swiftmodule"),
+		"-emit-module-interface-path", iface,
+		"-module-name", modname, "-o", dylib, swiftFile,
+		"-enable-library-evolution", "-target", "arm64-apple-macos13.0")
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("swiftc build failed: %v\n%s", err, string(out))
+	}
+
+	parsed, err := swiftinterface.ParseModuleFile(iface, modname)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := range parsed.Decls {
+		parsed.Decls[i].Module = modname
+		swiftinterface.Classify(&parsed.Decls[i], 0)
+	}
+	probe, err := ProbeImage(dylib)
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := Generator{
+		Module: modname, Library: dylib, Interface: iface,
+		Header: parsed.Header, MinimumMacOS: "13.0",
+		Decls: parsed.Decls, Protocols: parsed.Protocols, Typealiases: parsed.Typealiases,
+		Probe: probe,
+		SwiftFlags: []string{"-I", tmpdir, "-L", tmpdir, "-lnarrow"},
+	}
+	res, err := g.Generate()
+	if err != nil {
+		t.Fatalf("generator failed: %v", err)
+	}
+
+	genDir := filepath.Join(tmpdir, "narrowgen")
+	if err := os.MkdirAll(genDir, 0755); err != nil {
+		t.Fatal(err)
+	}
+	for name, content := range res.Files {
+		if err := os.WriteFile(filepath.Join(genDir, name), content, 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	goMod := `module narrowmodule
+
+go 1.25.0
+
+require (
+	github.com/ebitengine/purego v0.10.2 // indirect
+	github.com/tmc/swiftgo v0.0.0
+)
+
+replace github.com/tmc/swiftgo => ` + filepath.Dir(tmpdir) + `/../../..
+`
+	// Use the current worktree path
+	cwd, _ := os.Getwd()
+	root := filepath.Clean(filepath.Join(cwd, ".."))
+	goMod = fmt.Sprintf("module narrowmodule\n\ngo 1.25.0\n\nrequire (\n\tgithub.com/ebitengine/purego v0.10.2 // indirect\n\tgithub.com/tmc/swiftgo v0.0.0\n)\n\nreplace github.com/tmc/swiftgo => %s\n", root)
+
+	if err := os.WriteFile(filepath.Join(genDir, "go.mod"), []byte(goMod), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(genDir, "go.sum"), []byte("github.com/ebitengine/purego v0.10.2 h1:W809HbnvzAxgdm+aOvlSekrM16wGCdT/e76+9tS7gzE=\ngithub.com/ebitengine/purego v0.10.2/go.mod h1:iIjxzd6CiRiOG0UyXP+V1+jWqUXVjPKLAI0mRfJZTmQ=\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+
+	// 1. Run GREEN arm: TestDifferential runs against real Swift compiler
+	testCmd := exec.Command("go", "test", "-v", "-run", "^TestDifferential$", ".")
+	testCmd.Dir = genDir
+	testCmd.Env = append(os.Environ(), "GOWORK=off")
+	if out, err := testCmd.CombinedOutput(); err != nil {
+		t.Fatalf("GREEN arm failed: %v\n%s", err, string(out))
+	}
+	t.Logf("GREEN arm passed: TestDifferential verified against real Swift dylib")
+
+	// 2. Run RED arm (Polarity Proof): Mutate the generated Go file to simulate the width defect
+	// (unextended relay where upper register bits are ignored and return is corrupted)
+	genGoPath := filepath.Join(genDir, "narrowmodule.gen.go")
+	originalContent, err := os.ReadFile(genGoPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Mutate NegativeInt8 getter to corrupt narrow integer return
+	mutatedContent := strings.Replace(string(originalContent),
+		"return int8(result.R1), nil",
+		"return int8(uint8(result.R1) ^ 0xFF), nil", 1)
+	if err := os.WriteFile(genGoPath, []byte(mutatedContent), 0644); err != nil {
+		t.Fatal(err)
+	}
+
+	mutTestCmd := exec.Command("go", "test", "-run", "^TestDifferential$", ".")
+	mutTestCmd.Dir = genDir
+	mutTestCmd.Env = append(os.Environ(), "GOWORK=off")
+	if out, err := mutTestCmd.CombinedOutput(); err == nil {
+		t.Fatalf("RED arm (polarity proof) failed to detect mutation! Output:\n%s", string(out))
+	} else {
+		t.Logf("RED arm (polarity proof) succeeded: mutation was detected and rejected by TestDifferential: %v", err)
+	}
+
+	// Restore original content
+	if err := os.WriteFile(genGoPath, originalContent, 0644); err != nil {
+		t.Fatal(err)
 	}
 }

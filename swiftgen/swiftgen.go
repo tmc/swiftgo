@@ -1180,6 +1180,15 @@ func packageUsesThrows(res *Result) bool {
 	return false
 }
 
+func packageUsesFloatTest(bound []Binding) bool {
+	for _, bind := range bound {
+		if bind.Result == "float64" || bind.Result == "float32" || containsFloat(bind.Params) || containsFloatShape(bind.ParamShapes) {
+			return true
+		}
+	}
+	return false
+}
+
 func packageUsesFloat(res *Result) bool {
 	if packageUsesVector(res) {
 		// The vector renderer is written in terms of math, strconv and
@@ -4705,7 +4714,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 		b.WriteString("\t\"context\"\n")
 	}
 	b.WriteString("\t\"errors\"\n\t\"fmt\"\n")
-	if packageUsesFloat(&Result{Bound: bound, Receivers: receivers}) {
+	if packageUsesFloatTest(bound) {
 		b.WriteString("\t\"math\"\n")
 	}
 	b.WriteString("\t\"os\"\n\t\"path/filepath\"\n\t\"strings\"\n\t\"testing\"\n")
