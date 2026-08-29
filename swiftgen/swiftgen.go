@@ -1201,7 +1201,7 @@ func packageUsesFloat(res *Result) bool {
 			}
 		}
 		for _, property := range receiver.Properties {
-			if property.Type == "float64" {
+			if property.Type == "float64" || property.Type == "float32" {
 				return true
 			}
 		}
@@ -1564,7 +1564,7 @@ func (g *Generator) receiverRefusalKind(d *swiftinterface.Decl, conformanceAdmit
 			return "static receiver property is unsupported"
 		}
 		goRes, ok := receiverGoType(d.Results[0])
-		unsupportedType := len(d.Results) != 1 || !ok || (goRes != "int" && goRes != "int64" && goRes != "string" && goRes != "bool" && goRes != "float64")
+		unsupportedType := len(d.Results) != 1 || !ok || (goRes != "int" && goRes != "int64" && goRes != "int32" && goRes != "int16" && goRes != "int8" && goRes != "uint" && goRes != "uint64" && goRes != "uint32" && goRes != "uint16" && goRes != "uint8" && goRes != "string" && goRes != "bool" && goRes != "float64" && goRes != "float32")
 		if unsupportedType && !g.measureReceiverPropertyType {
 			return "unsupported property type"
 		}
@@ -3097,7 +3097,7 @@ func receiverParams(params []swiftinterface.Param) ([]string, []string, bool) {
 	labels := make([]string, len(params))
 	for i, p := range params {
 		t, ok := receiverGoType(p.Type)
-		if !ok || p.InOut {
+		if !ok || p.InOut || (t != "int" && t != "int64" && t != "string" && t != "bool" && t != "float64") {
 			return nil, nil, false
 		}
 		if paramOwnershipReason(i, p) != "" {
@@ -3126,10 +3126,30 @@ func receiverGoType(spelling string) (string, bool) {
 	if t, ok := goType(spelling); ok {
 		return t, true
 	}
-	if strings.TrimSpace(spelling) == "Swift.Int64" || strings.TrimSpace(spelling) == "Int64" {
+	switch strings.TrimSpace(spelling) {
+	case "Swift.Int64", "Int64":
 		return "int64", true
-	}
-	if strings.TrimSpace(spelling) == "Swift.String" || strings.TrimSpace(spelling) == "String" {
+	case "Swift.Int32", "Int32":
+		return "int32", true
+	case "Swift.Int16", "Int16":
+		return "int16", true
+	case "Swift.Int8", "Int8":
+		return "int8", true
+	case "Swift.UInt", "UInt":
+		return "uint", true
+	case "Swift.UInt64", "UInt64":
+		return "uint64", true
+	case "Swift.UInt32", "UInt32":
+		return "uint32", true
+	case "Swift.UInt16", "UInt16":
+		return "uint16", true
+	case "Swift.UInt8", "UInt8":
+		return "uint8", true
+	case "CoreFoundation.CGFloat", "CGFloat", "Foundation.TimeInterval", "TimeInterval":
+		return "float64", true
+	case "Swift.Float", "Float":
+		return "float32", true
+	case "Swift.String", "String":
 		return "string", true
 	}
 	return "", false
@@ -3140,7 +3160,7 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 		return PropertyBinding{}, false
 	}
 	goResult, ok := receiverGoType(d.Results[0])
-	if !ok || (goResult != "int" && goResult != "int64" && goResult != "string" && goResult != "bool" && goResult != "float64") {
+	if !ok || (goResult != "int" && goResult != "int64" && goResult != "int32" && goResult != "int16" && goResult != "int8" && goResult != "uint" && goResult != "uint64" && goResult != "uint32" && goResult != "uint16" && goResult != "uint8" && goResult != "string" && goResult != "bool" && goResult != "float64" && goResult != "float32") {
 		return PropertyBinding{}, false
 	}
 	if d.Scope == swiftinterface.ScopeExtension {
@@ -3178,7 +3198,7 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 	// This slice measures an Int64 stored let: one constructor argument and
 	// one getter result. A mutable Int64 property would also need its setter
 	// parameter rendered as int64; keep that distinct shape refused.
-	if goResult == "int64" && hasSetter {
+	if (goResult != "int" && goResult != "bool" && goResult != "float64") && hasSetter {
 		return PropertyBinding{}, false
 	}
 	if !hasGetter {
@@ -3214,7 +3234,7 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 	resultSpec := swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 1}
 	if goResult == "string" {
 		resultSpec.Count = 2
-	} else if goResult == "float64" {
+	} else if goResult == "float64" || goResult == "float32" {
 		resultSpec.Kind = swiftcall.ResultFloat
 	}
 	pb := PropertyBinding{Identity: declIdentity(d), Name: d.Name, GoName: exportedName(d.Name), Getter: getter, Setter: setter, Type: goResult, HasSetter: hasSetter, IsComputed: len(d.Accessors) > 0,
@@ -3224,10 +3244,8 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 			Result: resultSpec,
 		},
 	}
-	if goResult == "string" || goResult == "int64" {
-		// A String setter would take the two words at +1 and owe the
-		// old value a release, which is a separate measurement.
-		// Int64 setters on 32-bit platforms or unmeasured widths stay unmeasured.
+	if goResult == "string" || goResult == "int64" || goResult == "int32" || goResult == "int16" || goResult == "int8" || goResult == "uint" || goResult == "uint64" || goResult == "uint32" || goResult == "uint16" || goResult == "uint8" || goResult == "float32" {
+		// Setters for unmeasured scalar widths stay unmeasured.
 		pb.HasSetter, pb.Setter, hasSetter = false, "", false
 	}
 	if hasSetter {
@@ -4254,13 +4272,27 @@ func receiverResultExpr(goType string) string {
 		// Swift answers a Bool in the low byte of the word.
 		return "\treturn result.R1&1 != 0, nil\n}\n\n"
 	case "float64":
-		// A Double comes back in v0, which the trampoline reads into
-		// F[0][0]. Before V1 this path rendered int(result.R1) for
-		// every result type, which for a Double read the wrong register
-		// file and answered a number that was never computed.
 		return "\treturn math.Float64frombits(uint64(result.F[0][0])), nil\n}\n\n"
+	case "float32":
+		return "\treturn math.Float32frombits(uint32(result.F[0][0])), nil\n}\n\n"
 	case "int64":
 		return "\treturn int64(result.R1), nil\n}\n\n"
+	case "int32":
+		return "\treturn int32(result.R1), nil\n}\n\n"
+	case "int16":
+		return "\treturn int16(result.R1), nil\n}\n\n"
+	case "int8":
+		return "\treturn int8(result.R1), nil\n}\n\n"
+	case "uint":
+		return "\treturn uint(result.R1), nil\n}\n\n"
+	case "uint64":
+		return "\treturn uint64(result.R1), nil\n}\n\n"
+	case "uint32":
+		return "\treturn uint32(result.R1), nil\n}\n\n"
+	case "uint16":
+		return "\treturn uint16(result.R1), nil\n}\n\n"
+	case "uint8":
+		return "\treturn uint8(result.R1), nil\n}\n\n"
 	default:
 		return "\treturn int(result.R1), nil\n}\n\n"
 	}
@@ -4274,7 +4306,7 @@ func zeroValue(goType string) string {
 		return `""`
 	case "bool":
 		return "false"
-	case "float64":
+	case "float64", "float32":
 		return "0"
 	default:
 		return "0"

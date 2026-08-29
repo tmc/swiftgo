@@ -58,7 +58,7 @@ func TestInitializerCensus(t *testing.T) {
 			positive: "$s10Foundation3URLV15fileURLWithPathACSSh_tcfC",
 			// Pre-fix: total 6784, refused 6549, population 448, with 90
 			// "scope unread: *" blockers, all invented.
-			total: 6645, accepted: 235, refused: 6410, population: 440,
+			total: 6645, accepted: 231, refused: 6414, population: 440,
 			blockers: map[string]int{
 				"extension has conformance":  110,
 				"extension has where clause": 4,
