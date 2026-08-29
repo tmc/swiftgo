@@ -1563,7 +1563,8 @@ func (g *Generator) receiverRefusalKind(d *swiftinterface.Decl, conformanceAdmit
 		if d.IsStatic {
 			return "static receiver property is unsupported"
 		}
-		unsupportedType := len(d.Results) != 1 || strings.TrimSpace(d.Results[0]) != "Swift.Int"
+		goRes, ok := receiverGoType(d.Results[0])
+		unsupportedType := len(d.Results) != 1 || !ok || (goRes != "int" && goRes != "int64" && goRes != "string" && goRes != "bool" && goRes != "float64")
 		if unsupportedType && !g.measureReceiverPropertyType {
 			return "unsupported property type"
 		}
@@ -3139,7 +3140,7 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 		return PropertyBinding{}, false
 	}
 	goResult, ok := receiverGoType(d.Results[0])
-	if !ok || (goResult != "int" && goResult != "int64" && goResult != "string") {
+	if !ok || (goResult != "int" && goResult != "int64" && goResult != "string" && goResult != "bool" && goResult != "float64") {
 		return PropertyBinding{}, false
 	}
 	if d.Scope == swiftinterface.ScopeExtension {
@@ -3194,7 +3195,7 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 	if g.Probe(getter) != nil && !(isClass && !d.IsFinal && !d.ParentFinal) {
 		return PropertyBinding{}, false
 	}
-	setter := ""
+	var setter string
 	if hasSetter {
 		setter, err = swiftmangle.MangleAccessor(swiftmangle.Property{Module: module, Nominal: d.ParentType, NominalKind: kind, Name: d.Name, Type: d.Results[0], TypeKinds: kinds}, swiftmangle.Set)
 		if err != nil {
@@ -3210,27 +3211,34 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 	// A String getter answers in TWO registers: the count-and-flags word in
 	// x0 and the object word in x1. A plan that declared one would read
 	// x0 alone and hand the reader a nil object.
-	resultWords := 1
+	resultSpec := swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 1}
 	if goResult == "string" {
-		resultWords = 2
+		resultSpec.Count = 2
+	} else if goResult == "float64" {
+		resultSpec.Kind = swiftcall.ResultFloat
 	}
 	pb := PropertyBinding{Identity: declIdentity(d), Name: d.Name, GoName: exportedName(d.Name), Getter: getter, Setter: setter, Type: goResult, HasSetter: hasSetter, IsComputed: len(d.Accessors) > 0,
 		GetterPlan: swiftcall.Plan{
 			Symbol: getter,
 			Self:   swiftcall.SelfPointer,
-			Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: resultWords},
+			Result: resultSpec,
 		},
 	}
-	if goResult == "string" {
+	if goResult == "string" || goResult == "int64" {
 		// A String setter would take the two words at +1 and owe the
 		// old value a release, which is a separate measurement.
+		// Int64 setters on 32-bit platforms or unmeasured widths stay unmeasured.
 		pb.HasSetter, pb.Setter, hasSetter = false, "", false
 	}
 	if hasSetter {
+		setterArg := swiftcall.ArgSpec{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1}
+		if goResult == "float64" {
+			setterArg.Kind = swiftcall.KindFloat
+		}
 		pb.SetterPlan = swiftcall.Plan{
 			Symbol: setter,
 			Self:   swiftcall.SelfPointer,
-			Args:   []swiftcall.ArgSpec{{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1}},
+			Args:   []swiftcall.ArgSpec{setterArg},
 		}
 	}
 	return pb, true
@@ -4665,7 +4673,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 		b.WriteString("\t\"context\"\n")
 	}
 	b.WriteString("\t\"errors\"\n\t\"fmt\"\n")
-	if packageUsesFloat(&Result{Bound: bound}) {
+	if packageUsesFloat(&Result{Bound: bound, Receivers: receivers}) {
 		b.WriteString("\t\"math\"\n")
 	}
 	b.WriteString("\t\"os\"\n\t\"path/filepath\"\n\t\"strings\"\n\t\"testing\"\n")

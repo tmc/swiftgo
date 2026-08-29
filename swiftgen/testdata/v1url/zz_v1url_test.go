@@ -233,7 +233,22 @@ func TestV1URLPathAgainstSwift(t *testing.T) {
 		if err != nil {
 			t.Fatalf("AbsoluteString(): %v", err)
 		}
-		t.Logf("NewURL(%q).Path() = %q, AbsoluteString() = %q", p, got, abs)
+		isFile, err := u.IsFileURL()
+		if err != nil {
+			t.Fatalf("IsFileURL(): %v", err)
+		}
+		if !isFile {
+			t.Errorf("NewURL(%q).IsFileURL() = false, want true", p)
+		}
+		hasDir, err := u.HasDirectoryPath()
+		if err != nil {
+			t.Fatalf("HasDirectoryPath(): %v", err)
+		}
+		// /tmp/swiftgo-v1 does not end in a slash, so hasDirectoryPath is false
+		if p == "/tmp/swiftgo-v1" && hasDir {
+			t.Errorf("NewURL(%q).HasDirectoryPath() = true, want false", p)
+		}
+		t.Logf("NewURL(%q).Path() = %q, AbsoluteString() = %q, IsFileURL() = %v, HasDirectoryPath() = %v", p, got, abs, isFile, hasDir)
 		if got != p {
 			t.Errorf("NewURL(%q).Path() = %q", p, got)
 		}

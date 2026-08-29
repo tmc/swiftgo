@@ -94,7 +94,7 @@ func TestReceiverPropertyTypeSoleCounterfactual(t *testing.T) {
 func TestReceiverPropertyTypeSoleCounterfactualMoves(t *testing.T) {
 	nonInt := swiftinterface.Decl{
 		Kind: swiftinterface.KindVar, ParentKind: swiftinterface.KindStruct,
-		Results: []string{"Swift.String"}, Accessors: []string{"get"},
+		Results: []string{"SwiftUI.Color"}, Accessors: []string{"get"},
 		Verdict: swiftinterface.VerdictDirect,
 	}
 	intProperty := nonInt

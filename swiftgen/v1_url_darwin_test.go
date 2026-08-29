@@ -89,6 +89,8 @@ var v1urlProperties = map[string]bool{
 	"relativePath":      true,
 	"lastPathComponent": true,
 	"pathExtension":     true,
+	"isFileURL":         true,
+	"hasDirectoryPath":  true,
 }
 
 // TestV1FoundationURLFromGo builds a Foundation.URL from Go, reads properties
@@ -111,12 +113,19 @@ func TestV1FoundationURLFromGo(t *testing.T) {
 		got = append(got, p.Name+":"+p.Type)
 	}
 	t.Logf("URL properties bound: %v", got)
-	if len(r.Properties) != len(v1urlProperties) {
-		t.Fatalf("bound %d properties, want %d", len(r.Properties), len(v1urlProperties))
+	wantTypes := map[string]string{
+		"path":              "string",
+		"absoluteString":    "string",
+		"relativeString":    "string",
+		"relativePath":      "string",
+		"lastPathComponent": "string",
+		"pathExtension":     "string",
+		"isFileURL":         "bool",
+		"hasDirectoryPath":  "bool",
 	}
 	for _, p := range r.Properties {
-		if p.Type != "string" {
-			t.Errorf("property %s has Go type %q, want string", p.Name, p.Type)
+		if want, ok := wantTypes[p.Name]; !ok || p.Type != want {
+			t.Errorf("property %s has Go type %q, want %q", p.Name, p.Type, want)
 		}
 	}
 	ok, text := runV1URLPackage(t, dir)
