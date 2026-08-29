@@ -23,7 +23,7 @@ func TestB3FrameworkSoleCounterfactual(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 343)
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 355)
 
 	type familyCount = struct {
 		Population int

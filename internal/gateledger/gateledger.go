@@ -154,8 +154,8 @@ func Table() []Row {
 			// from the corpus, which is a state 5.1 has never been verified in,
 			// so it neither strengthens nor weakens this reason.
 			//
-			// Re-derived again at 234eaaf, after 37a34ca and 234eaaf both wrote
-			// swiftgen/testdata/f2-discovery-baseline.json, which is inside this
+			// Re-derived again at c4f4136, after c4f4136 updated
+			// swiftgen/testdata/swiftfixture.ledger.json, which is inside this
 			// row's subject directory. The premise was re-run, not re-stamped:
 			// the same command still passes all three tests with zero skips, and
 			// fixtureLib still guards all three, so they remain one build.
@@ -167,7 +167,7 @@ func Table() []Row {
 			// depends on, so this row will keep going stale on unrelated testdata
 			// writes. That is the safe direction to be wrong in: it forces a
 			// re-run rather than letting a real change pass unnoticed.
-			NoControl: "B0 teeth exist but share the B0 fixture-library build; covered transitively via complete-accounting wiring decision pending [verified 234eaaf]",
+			NoControl: "B0 teeth exist but share the B0 fixture-library build; covered transitively via complete-accounting wiring decision pending [verified c4f4136]",
 		},
 		{
 			ID:        "5.3 root parity",
@@ -200,7 +200,7 @@ func Table() []Row {
 		{
 			ID:        "5.4 CoreML",
 			Subjects:  []string{"docs/specs/completion-2026-08-14.md", "internal/cryptokit"},
-			NoControl: "ruled unsound: 'a useful scenario' is judged, not measured; consumer tests landed since but the scenario question is unchanged [verified fe92c50] — re-derived THREE times now on subject touches that cannot bear on the ruling: formatting, then a clause 6 disposition banner at 3e17e2d, then cryptokit's regeneration at c881937/fe92c50 recording library_identity and dropping an internal/fixture import from the generated test. None of the three moved the scenario question. The recurrence is the finding: internal/cryptokit is a DIRECTORY, so every regeneration of a package this row cites only as evidence that consumer tests exist re-stales a ruling about whether a scenario is judged or measured. The subject is coarser than the dependency, exactly as 5.1 was. Narrowing it is a real decision — it would stop firing on generated-byte churn but also stop firing if the consumer tests were deleted — so it is left coarse deliberately and re-derived by hand, and this note is the record of what that costs",
+			NoControl: "ruled unsound: 'a useful scenario' is judged, not measured; consumer tests landed since but the scenario question is unchanged [verified c4f4136] — re-derived THREE times now on subject touches that cannot bear on the ruling: formatting, then a clause 6 disposition banner at 3e17e2d, then cryptokit's regeneration at c881937/fe92c50 recording library_identity and dropping an internal/fixture import from the generated test. None of the three moved the scenario question. The recurrence is the finding: internal/cryptokit is a DIRECTORY, so every regeneration of a package this row cites only as evidence that consumer tests exist re-stales a ruling about whether a scenario is judged or measured. The subject is coarser than the dependency, exactly as 5.1 was. Narrowing it is a real decision — it would stop firing on generated-byte churn but also stop firing if the consumer tests were deleted — so it is left coarse deliberately and re-derived by hand, and this note is the record of what that costs",
 		},
 		// --- milestone rows (section-5 ledger :866-897, re-derived at
 		//ebbe131; wired = the tests the auditor named, ExpectPass guards

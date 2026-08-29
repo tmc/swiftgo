@@ -76,7 +76,7 @@ func TestInitializerCensus(t *testing.T) {
 			positive: "$s7SwiftUI19HorizontalAlignmentV6centerACvgZ",
 			// Pre-fix: total 5495, refused 5152, population 600, with 294
 			// "scope unread: *" blockers — exactly the 294 orphan inits.
-			total: 6151, accepted: 343, refused: 5808, population: 1031,
+			total: 6151, accepted: 355, refused: 5796, population: 1031,
 			blockers: map[string]int{
 				"extension has conformance":          266,
 				"extension has where clause":         455,

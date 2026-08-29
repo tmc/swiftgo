@@ -23,7 +23,7 @@ func TestReceiverPropertyTypeSoleCounterfactual(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 343)
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 355)
 
 	target := make(map[int]bool)
 	for _, refusal := range base.Refused {
@@ -31,7 +31,7 @@ func TestReceiverPropertyTypeSoleCounterfactual(t *testing.T) {
 			target[refusal.Index] = true
 		}
 	}
-	if got, want := len(target), 567; got != want {
+	if got, want := len(target), 514; got != want {
 		t.Fatalf("receiver property type population = %d, want %d", got, want)
 	}
 
@@ -47,18 +47,16 @@ func TestReceiverPropertyTypeSoleCounterfactual(t *testing.T) {
 	}
 
 	wantBlockers := map[string]int{
-		"property accessor is unresolved or unsupported":                                          562,
-		"accessor-coroutine: coroutine accessor _modify; the yield-once convention is unmeasured": 5,
+		"property accessor is unresolved or unsupported":                                          511,
+		"accessor-coroutine: coroutine accessor _modify; the yield-once convention is unmeasured": 3,
 	}
 	if got := receiverPropertyExpectedNext(parsed.Decls, target); !reflect.DeepEqual(got, wantBlockers) {
 		t.Fatalf("declaration-derived next blockers = %#v, want %#v", got, wantBlockers)
 	}
 	wantCoroutines := []string{
 		"SwiftUI.DatePickerStyleConfiguration.selection.getter,setter,_modify",
-		"SwiftUI.DisclosureGroupStyleConfiguration.isExpanded.getter,setter,_modify",
 		"SwiftUI.FileDocumentConfiguration.document.getter,setter,_modify",
 		"SwiftUI.ReferenceFileDocumentConfiguration.document.getter,setter,_modify",
-		"SwiftUI.ToggleStyleConfiguration.isOn.getter,setter,_modify",
 	}
 	if got := receiverPropertyCoroutineIdentities(parsed.Decls, target); !reflect.DeepEqual(got, wantCoroutines) {
 		t.Fatalf("coroutine downstream identities = %#v, want %#v", got, wantCoroutines)

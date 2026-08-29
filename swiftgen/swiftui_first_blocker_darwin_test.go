@@ -17,7 +17,7 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	requireAcceptedBaseline(t, len(parsed.Decls), len(res.Accepted), len(res.Refused), 343)
+	requireAcceptedBaseline(t, len(parsed.Decls), len(res.Accepted), len(res.Refused), 355)
 
 	type row struct {
 		reason string
@@ -63,6 +63,7 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 	// headers that opened them; the accepted set did not move.
 	wantFamilies := map[string]int{
 		"Swift callback":                        3,
+		"accessor coroutine":                    2,
 		"actor isolation":                       298,
 		"async call convention":                 5,
 		"deinitializer":                         14,
@@ -91,12 +92,12 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		"parameter type lowering":               1,
 		"protocol witness dispatch":             23,
 		"receiver inheritance":                  3,
-		"receiver initializer selection":        197,
+		"receiver initializer selection":        194,
 		"receiver inout storage":                1,
 		"receiver method selection":             116,
 		"receiver parent kind":                  60,
-		"receiver property accessor selection":  81,
-		"receiver property type lowering":       567,
+		"receiver property accessor selection":  123,
+		"receiver property type lowering":       514,
 		"result type lowering":                  1,
 		"static member metatype":                188,
 		"static receiver property":              64,
@@ -274,6 +275,8 @@ func swiftUIFirstBlockerFamily(reason string) (string, bool) {
 		return "extension initializer mangling", true
 	case strings.HasPrefix(reason, "unsupported-type: "):
 		return "unsupported scalar or vector type", true
+	case strings.HasPrefix(reason, "accessor-coroutine: "):
+		return "accessor coroutine", true
 	case strings.HasPrefix(reason, "subscript: "):
 		return "subscript receiver", true
 	case strings.HasPrefix(reason, "async: "):
