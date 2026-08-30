@@ -83,11 +83,27 @@ func TestK7NestedValueChainCandidatesMoveExactlyTwelveDeclarations(t *testing.T)
 	// unchanged, so every movement this gate measures is unaffected.
 	baseChains := []string{"SHA256", "SHA384", "SHA512", "SHA3_256", "SHA3_384", "SHA3_512", "Insecure.SHA1", "Insecure.MD5", "HPKE.Ciphersuite"}
 	base := generate(baseChains)
-	k5RequireAccepted(t, "baseline", len(base.Accepted), len(base.Refused), 59)
+	k5RequireAccepted(t, "baseline", len(base.Accepted), len(base.Refused), 71)
 	withoutMovementControl := generate(baseChains[:len(baseChains)-1])
-	k5RequireAccepted(t, "movement-control", len(withoutMovementControl.Accepted), len(withoutMovementControl.Refused), 54)
+	k5RequireAccepted(t, "movement-control", len(withoutMovementControl.Accepted), len(withoutMovementControl.Refused), 66)
 	fabricated := generate(append(append([]string(nil), baseChains...), "Fabricated.Nested.Value"))
 	k5RequireAcceptedDelta(t, base.Accepted, fabricated.Accepted, map[string][]string{})
+
+	// The nested-in-extension admission at 9247d78 superseded K7: all twelve
+	// declarations K7 used to gain are now in the baseline without selecting
+	// their nested value chains. Keep the old gain set as an asserted baseline
+	// set so the withdrawal cannot silently turn into deletion.
+	baseByIdentity := make(map[string][]string, len(base.Accepted))
+	for _, accepted := range base.Accepted {
+		baseByIdentity[accepted.Identity] = accepted.Symbols
+	}
+	for _, gains := range k7NestedValueChainGains {
+		for identity, symbols := range gains {
+			if got := baseByIdentity[identity]; !reflect.DeepEqual(got, symbols) {
+				t.Fatalf("withdrawn K7 gain %q baseline symbols = %q, want %q", identity, got, symbols)
+			}
+		}
+	}
 
 	selected := make(map[string]bool, len(baseChains))
 	for _, name := range baseChains {
@@ -109,34 +125,8 @@ func TestK7NestedValueChainCandidatesMoveExactlyTwelveDeclarations(t *testing.T)
 		t.Fatalf("candidate population = %d, want 91", len(candidates))
 	}
 
-	var winners []string
 	for _, candidate := range candidates {
 		after := generate(append(append([]string(nil), baseChains...), candidate))
-		want := k7NestedValueChainGains[candidate]
-		if want == nil {
-			want = map[string][]string{}
-		} else {
-			winners = append(winners, candidate)
-		}
-		k5RequireAcceptedDelta(t, base.Accepted, after.Accepted, want)
+		k5RequireAcceptedDelta(t, base.Accepted, after.Accepted, map[string][]string{})
 	}
-	wantWinners := []string{
-		"P256.KeyAgreement.PrivateKey", "P256.Signing.PrivateKey",
-		"P384.KeyAgreement.PrivateKey", "P384.Signing.PrivateKey",
-		"P521.KeyAgreement.PrivateKey", "P521.Signing.PrivateKey",
-	}
-	if !reflect.DeepEqual(winners, wantWinners) {
-		t.Fatalf("winning candidates = %q, want %q", winners, wantWinners)
-	}
-
-	combinedChains := append(append([]string(nil), baseChains...), winners...)
-	combined := generate(combinedChains)
-	k5RequireAccepted(t, "combined", len(combined.Accepted), len(combined.Refused), 71)
-	combinedGains := make(map[string][]string)
-	for _, gains := range k7NestedValueChainGains {
-		for identity, symbols := range gains {
-			combinedGains[identity] = symbols
-		}
-	}
-	k5RequireAcceptedDelta(t, base.Accepted, combined.Accepted, combinedGains)
 }

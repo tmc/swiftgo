@@ -80,9 +80,9 @@ func TestK5InsecureValueChainsMoveExactlyTwelveDeclarations(t *testing.T) {
 	// unchanged, so every movement this gate measures is unaffected.
 	baseChains := []string{"SHA256", "SHA384", "SHA512", "SHA3_256", "SHA3_384", "SHA3_512"}
 	base := generate(baseChains)
-	k5RequireAccepted(t, "baseline", len(base.Accepted), len(base.Refused), 42)
+	k5RequireAccepted(t, "baseline", len(base.Accepted), len(base.Refused), 54)
 	alt := generate(append(append([]string(nil), baseChains...), "Insecure.SHA1", "Insecure.MD5"))
-	k5RequireAccepted(t, "nested chains", len(alt.Accepted), len(alt.Refused), 54)
+	k5RequireAccepted(t, "nested chains", len(alt.Accepted), len(alt.Refused), 66)
 	k5RequireAcceptedDelta(t, base.Accepted, alt.Accepted, k5InsecureGains)
 }
 

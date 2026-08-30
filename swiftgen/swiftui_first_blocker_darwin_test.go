@@ -58,13 +58,14 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		kinds[family][string(parsed.Decls[refusal.Index].Kind)]++
 		rawReasons[refusal.Reason]++
 	}
-	// Corrected denominators (path-b brace-tracker fix). Pre-fix this census
-	// counted 306 decls invented from inlinable bodies and missed the real
-	// headers that opened them; the accepted set did not move.
+	// The nested-extension admission at 9247d78 moved 150 declarations past
+	// receiver admission to their preserved availability reason. None became
+	// accepted at this 26.0 target, so the refused total is unchanged: the
+	// other families lose 150 rows and macOS unavailable gains exactly 150.
 	wantFamilies := map[string]int{
 		"Swift callback":                        3,
-		"actor isolation":                       298,
-		"async call convention":                 5,
+		"actor isolation":                       289,
+		"async call convention":                 4,
 		"deinitializer":                         14,
 		"emit-into-client linkage":              345,
 		"extension initializer mangling":        3,
@@ -80,10 +81,10 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		"generic receiver parent":               394,
 		"generic runtime layout constraint":     2,
 		"generic runtime substitution map":      1,
-		"generic runtime witness table":         401,
+		"generic runtime witness table":         382,
 		"inlinable symbol resolution":           54,
 		"inout parameter storage":               50,
-		"macOS unavailable":                     63,
+		"macOS unavailable":                     213,
 		"mutating self storage":                 24,
 		"nested extension":                      11,
 		"nested receiver value chain":           68,
@@ -91,22 +92,22 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		"parameter type lowering":               1,
 		"protocol witness dispatch":             23,
 		"receiver inheritance":                  3,
-		"receiver initializer selection":        197,
+		"receiver initializer selection":        162,
 		"receiver inout storage":                1,
-		"receiver method selection":             116,
+		"receiver method selection":             96,
 		"receiver parent kind":                  60,
 		"receiver property accessor selection":  81,
-		"receiver property type lowering":       567,
+		"receiver property type lowering":       549,
 		"result type lowering":                  1,
-		"static member metatype":                188,
-		"static receiver property":              64,
+		"static member metatype":                154,
+		"static receiver property":              54,
 		"subscript receiver":                    9,
 		"throwing non-function":                 5,
 		"throwing receiver":                     3,
 		"top-level kind is not a function":      1868,
-		"unmeasured standard type lowering":     8,
+		"unmeasured standard type lowering":     5,
 		"unnamed declaration":                   1,
-		"unsupported scalar or vector type":     11,
+		"unsupported scalar or vector type":     10,
 	}
 	if !reflect.DeepEqual(families, wantFamilies) {
 		t.Fatalf("first-blocker families = %#v, want %#v", families, wantFamilies)
@@ -216,8 +217,6 @@ func swiftUIFirstBlockerFamily(reason string) (string, bool) {
 		return "receiver property accessor selection", true
 	case "static receiver property is unsupported":
 		return "static receiver property", true
-	case "unavailable: unavailable on macOS":
-		return "macOS unavailable", true
 	case "receiver parent is not a resilient struct":
 		return "receiver parent kind", true
 	case "inlinable: inlinable declaration; no function mangler names its symbol to resolve":
@@ -242,6 +241,8 @@ func swiftUIFirstBlockerFamily(reason string) (string, bool) {
 		return "receiver inout storage", true
 	}
 	switch {
+	case strings.HasPrefix(reason, "unavailable: "):
+		return "macOS unavailable", true
 	case strings.HasPrefix(reason, "generic-runtime: conformance requirement "):
 		return "generic runtime witness table", true
 	case strings.HasPrefix(reason, "generic-runtime: layout requirement "):

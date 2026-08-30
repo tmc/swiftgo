@@ -31,7 +31,7 @@ func TestReceiverPropertyTypeSoleCounterfactual(t *testing.T) {
 			target[refusal.Index] = true
 		}
 	}
-	if got, want := len(target), 567; got != want {
+	if got, want := len(target), 549; got != want {
 		t.Fatalf("receiver property type population = %d, want %d", got, want)
 	}
 
@@ -47,7 +47,7 @@ func TestReceiverPropertyTypeSoleCounterfactual(t *testing.T) {
 	}
 
 	wantBlockers := map[string]int{
-		"property accessor is unresolved or unsupported":                                          562,
+		"property accessor is unresolved or unsupported":                                          544,
 		"accessor-coroutine: coroutine accessor _modify; the yield-once convention is unmeasured": 5,
 	}
 	if got := receiverPropertyExpectedNext(parsed.Decls, target); !reflect.DeepEqual(got, wantBlockers) {
