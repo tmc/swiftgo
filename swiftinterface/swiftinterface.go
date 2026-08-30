@@ -327,7 +327,8 @@ type Decl struct {
 	// NestedInExtension records that this declaration belongs to a nested
 	// nominal which a simple, module-qualified local extension declared.
 	// Its Scope is ScopeType because that is the symbol context; this bit
-	// preserves the distinct admission boundary for generators.
+	// preserves its provenance. No separate ABI mechanism was found that
+	// requires generators to reject an otherwise supported nested nominal.
 	NestedInExtension bool
 	// Extension provenance is retained without changing ScopeExtension.
 	ExtensionRawTarget string
@@ -1043,7 +1044,7 @@ func parse(r io.Reader, module string, knownDecls []Decl) (*File, error) {
 		// A public nominal declared in a chain of public, non-generic
 		// nominals inside a simple local extension is a nested type, not an
 		// extension member. Preserve the complete parent path. Generator
-		// admission remains separately gated by NestedInExtension.
+		// admission retains NestedInExtension as provenance.
 		if (kind == KindStruct || kind == KindEnum) && scope == ScopeExtension &&
 			depth <= len(tr.stack) && keywordIndex(line, "public ") >= 0 {
 			if parent, ok := localNestedScope(tr.stack[:depth], module, decls, knownDecls); ok {
