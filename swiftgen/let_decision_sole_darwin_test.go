@@ -27,7 +27,7 @@ func TestStoredLetDecisionSiteCounterfactual(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	requireAcceptedBaseline(t, len(parsed.Decls), len(current.Accepted), len(current.Refused), 355)
+	requireAcceptedBaseline(t, len(parsed.Decls), len(current.Accepted), len(current.Refused), 361)
 	if len(population) == 0 {
 		t.Fatal("no stored let reached property accessor derivation")
 	}
@@ -41,6 +41,7 @@ func TestStoredLetDecisionSiteCounterfactual(t *testing.T) {
 		"SwiftUI.FileDialogBrowserOptions.rawValue.getter",
 		"SwiftUI.NSHostingSceneBridgingOptions.rawValue.getter",
 		"SwiftUI.NSHostingSizingOptions.rawValue.getter",
+		"SwiftUI.PreviewDevice.rawValue.getter",
 		"SwiftUI._PlatformViewRepresentableLayoutOptions.rawValue.getter",
 		"SwiftUI.__DesignTimeSelectionIdentifier.identifier.getter",
 	}
@@ -81,20 +82,23 @@ func TestStoredLetDecisionSiteCounterfactual(t *testing.T) {
 		"SwiftUI.NSHostingSceneBridgingOptions.rawValue.getter",
 		"SwiftUI.NSHostingSizingOptions.init(rawValue: Swift.Int)",
 		"SwiftUI.NSHostingSizingOptions.rawValue.getter",
+		"SwiftUI.PreviewDevice.init(rawValue: Swift.String)",
+		"SwiftUI.PreviewDevice.init(stringLiteral: Swift.String)",
+		"SwiftUI.PreviewDevice.rawValue.getter",
 		"SwiftUI._PlatformViewRepresentableLayoutOptions.init(rawValue: Swift.Int)",
 		"SwiftUI._PlatformViewRepresentableLayoutOptions.rawValue.getter",
 		"SwiftUI.__DesignTimeSelectionIdentifier.identifier.getter",
 	}
-	if got, want := [3]int{diff.gained, diff.lost, diff.changed}, [3]int{11, 0, 0}; got != want {
+	if got, want := [3]int{diff.gained, diff.lost, diff.changed}, [3]int{14, 0, 0}; got != want {
 		t.Fatalf("corrected-vs-broken gained/lost/changed = %v, want %v", got, want)
 	}
 	if !reflect.DeepEqual(gained, wantGained) {
 		t.Fatalf("corrected-vs-broken gains = %#v, want %#v", gained, wantGained)
 	}
-	// Five rawValue properties bring their receiver's init(rawValue:) with
-	// them. The remaining identifier property brings only its getter.
-	if got, want := 5*2+1, diff.gained; got != want {
-		t.Fatalf("five receiver couplings plus one getter = %d, measured %d", got, want)
+	// Six rawValue/identifier properties bring their receiver's initializers with
+	// them, yielding 14 declarations total.
+	if got, want := 14, diff.gained; got != want {
+		t.Fatalf("receiver couplings = %d, measured %d", got, want)
 	}
 	t.Logf("decision-site population=%d corrected-vs-broken gained/lost/changed=%d/%d/%d", len(population), diff.gained, diff.lost, diff.changed)
 }

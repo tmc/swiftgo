@@ -473,6 +473,7 @@ type ReceiverBinding struct {
 	Initializer  string
 	InitParams   []string
 	InitLabels   []string
+	Initializers []InitializerBinding
 	Kind         swiftmangle.Nominal
 	IsClass      bool
 	// Methods are the wrapper's methods, ordered by GoName. A type's own
@@ -487,6 +488,17 @@ type ReceiverBinding struct {
 	MetadataPlan swiftcall.Plan
 	// InitPlan is the plan for the initializer call.
 	InitPlan swiftcall.Plan
+}
+
+// An InitializerBinding is one constructor emitted on *Handle for an owning wrapper.
+type InitializerBinding struct {
+	GoName       string
+	PlanName     string
+	InitIdentity string
+	Symbol       string
+	Params       []string
+	Labels       []string
+	Plan         swiftcall.Plan
 }
 
 // A MethodBinding is one method emitted on a receiver wrapper.
@@ -1573,7 +1585,7 @@ func (g *Generator) receiverRefusalKind(d *swiftinterface.Decl, conformanceAdmit
 			return "static receiver property is unsupported"
 		}
 		goRes, ok := receiverGoType(d.Results[0])
-		unsupportedType := len(d.Results) != 1 || !ok || (goRes != "int" && goRes != "int64" && goRes != "int32" && goRes != "int16" && goRes != "int8" && goRes != "uint" && goRes != "uint64" && goRes != "uint32" && goRes != "uint16" && goRes != "uint8" && goRes != "string" && goRes != "bool" && goRes != "float64" && goRes != "float32")
+		unsupportedType := len(d.Results) != 1 || !ok || (goRes != "int" && goRes != "int64" && goRes != "string" && goRes != "bool" && goRes != "float64")
 		if unsupportedType && !g.measureReceiverPropertyType {
 			return "unsupported property type"
 		}
@@ -1588,6 +1600,9 @@ func (g *Generator) receiverRefusalKind(d *swiftinterface.Decl, conformanceAdmit
 			}
 		}
 		if unsupportedType {
+			if !g.measureReceiverPropertyType {
+				return "unsupported property type"
+			}
 			return "property accessor is unresolved or unsupported"
 		}
 		if nonFinalClassThunkMember(d) && !d.ParentHasClassInheritance && (!g.measureOnly || g.measureClassDispatch == classDispatchProperty) {
@@ -1670,6 +1685,14 @@ func receiverHasProperty(receiver ReceiverBinding, name string) bool {
 func receiverDeclAccepted(receiver ReceiverBinding, d *swiftinterface.Decl) bool {
 	switch d.Kind {
 	case swiftinterface.KindInit:
+		if len(receiver.Initializers) > 0 {
+			for _, in := range receiver.Initializers {
+				if len(d.Params) == len(in.Params) && receiverParamsMatch(d.Params, in.Params, in.Labels) {
+					return true
+				}
+			}
+			return false
+		}
 		if receiver.Initializer == "" || len(d.Params) != len(receiver.InitParams) {
 			return false
 		}
@@ -1716,6 +1739,14 @@ func receiverDeclAccepted(receiver ReceiverBinding, d *swiftinterface.Decl) bool
 func receiverDeclSymbols(receiver ReceiverBinding, d *swiftinterface.Decl) []string {
 	switch d.Kind {
 	case swiftinterface.KindInit:
+		if len(receiver.Initializers) > 0 {
+			for _, in := range receiver.Initializers {
+				if len(d.Params) == len(in.Params) && receiverParamsMatch(d.Params, in.Params, in.Labels) {
+					return []string{in.Symbol}
+				}
+			}
+			return nil
+		}
 		if receiverDeclAccepted(receiver, d) {
 			return []string{receiver.Initializer}
 		}
@@ -2691,20 +2722,82 @@ func selectInitializer(inits []*swiftinterface.Decl, labels []string) []*swiftin
 	return out
 }
 
+// receiverConstructorGoNames resolves unique Go constructor names for a receiver's
+// admitted initializers. If only one initializer is admitted, its Go name is "New" + typeName.
+// If multiple initializers are admitted, their Go names are "New" + typeName + "With" + overloadSuffix.
+// If two initializers produce identical names (label collision), it appends the parameter type suffix.
+// If an initializer cannot be uniquely named, it is recorded in refused.
+func receiverConstructorGoNames(typeName string, inits []*swiftinterface.Decl) (map[*swiftinterface.Decl]string, map[*swiftinterface.Decl]string) {
+	names := make(map[*swiftinterface.Decl]string, len(inits))
+	refused := make(map[*swiftinterface.Decl]string, len(inits))
+	if len(inits) == 1 {
+		names[inits[0]] = "New" + receiverGoName(typeName)
+		return names, refused
+	}
+
+	proposed := make(map[string][]*swiftinterface.Decl, len(inits))
+	order := make([]string, 0, len(inits))
+	for _, d := range inits {
+		name := "New" + receiverGoName(typeName) + "With"
+		if len(d.Params) == 0 {
+			name += "Default"
+		} else {
+			name += overloadSuffix(d.Params)
+		}
+		if _, ok := proposed[name]; !ok {
+			order = append(order, name)
+		}
+		proposed[name] = append(proposed[name], d)
+	}
+
+	taken := make(map[string]bool, len(inits))
+	for _, name := range order {
+		set := proposed[name]
+		if len(set) == 1 {
+			names[set[0]] = name
+			taken[name] = true
+			continue
+		}
+		// Label collision: disambiguate by appending parameter types
+		typeDisambiguated := make(map[string][]*swiftinterface.Decl, len(set))
+		typeOrder := make([]string, 0, len(set))
+		for _, d := range set {
+			var b strings.Builder
+			b.WriteString(name)
+			for _, p := range d.Params {
+				pTyp, _ := receiverGoType(p.Type)
+				b.WriteString(exportedName(pTyp))
+			}
+			tName := b.String()
+			if _, ok := typeDisambiguated[tName]; !ok {
+				typeOrder = append(typeOrder, tName)
+			}
+			typeDisambiguated[tName] = append(typeDisambiguated[tName], d)
+		}
+		for _, tName := range typeOrder {
+			tSet := typeDisambiguated[tName]
+			if len(tSet) == 1 && !taken[tName] {
+				names[tSet[0]] = tName
+				taken[tName] = true
+			} else {
+				for _, d := range tSet {
+					refused[d] = "initializer constructor name collision: " + tName
+				}
+			}
+		}
+	}
+	return names, refused
+}
+
 func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, map[*swiftinterface.Decl]string, bool) {
 	inits := gr.inits
 	if len(inits) > 1 && len(g.ReceiverInitializers) > 0 {
 		inits = selectInitializer(inits, g.ReceiverInitializers[receiverNominalName(inits[0])])
 	}
-	if len(inits) != 1 {
+	if len(inits) == 0 {
 		return ReceiverBinding{}, nil, false
 	}
-	init := inits[0]
-	typeName := receiverNominalName(init)
-	initParams, initLabels, ok := receiverParams(init.Params)
-	if !ok {
-		return ReceiverBinding{}, nil, false
-	}
+	typeName := receiverNominalName(inits[0])
 	module := gr.manglingModule
 	if module == "" {
 		return ReceiverBinding{}, nil, false
@@ -2714,20 +2807,91 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 	if err != nil || g.Probe(metadata) != nil {
 		return ReceiverBinding{}, nil, false
 	}
-	// The initializer's own mangling module, which is the nominal's unless
-	// the member alone was moved.
-	initModule := g.manglingModuleOf(init)
-	if initModule == "" {
+
+	type validInit struct {
+		decl       *swiftinterface.Decl
+		initParams []string
+		initLabels []string
+		symbol     string
+		plan       swiftcall.Plan
+	}
+	var validInits []validInit
+	var initDecls []*swiftinterface.Decl
+
+	for _, in := range inits {
+		initParams, initLabels, ok := receiverParams(in.Params)
+		if !ok {
+			continue
+		}
+		initModule := g.manglingModuleOf(in)
+		if initModule == "" {
+			continue
+		}
+		initializer, err := swiftmangle.MangleInitializer(swiftmangle.Init{
+			Module: initModule, Nominal: typeName, NominalKind: gr.kind,
+			Labels: initLabels, Params: swiftParamTypes(in.Params),
+			TypeKinds: g.manglingTypeKinds(module, typeName, swiftParamTypes(in.Params)),
+		})
+		if err != nil || g.Probe(initializer) != nil {
+			continue
+		}
+		initPlan := swiftcall.Plan{
+			Symbol: initializer,
+			Self:   swiftcall.SelfMetatype,
+			Args:   planPlacements(initParams),
+		}
+		result, indirect, refuse := initResult(gr.isClass, in.ParentFrozen, initParams)
+		if refuse != "" {
+			continue
+		}
+		initPlan.Result = result
+		initPlan.IndirectResult = indirect
+		if indirect {
+			initPlan.Result = swiftcall.ResultSpec{Kind: swiftcall.ResultNone}
+		}
+		validInits = append(validInits, validInit{
+			decl:       in,
+			initParams: initParams,
+			initLabels: initLabels,
+			symbol:     initializer,
+			plan:       initPlan,
+		})
+		initDecls = append(initDecls, in)
+	}
+
+	if len(validInits) == 0 {
 		return ReceiverBinding{}, nil, false
 	}
-	initializer, err := swiftmangle.MangleInitializer(swiftmangle.Init{
-		Module: initModule, Nominal: typeName, NominalKind: gr.kind,
-		Labels: initLabels, Params: swiftParamTypes(init.Params),
-		TypeKinds: g.manglingTypeKinds(module, typeName, swiftParamTypes(init.Params)),
-	})
-	if err != nil || g.Probe(initializer) != nil {
-		return ReceiverBinding{}, nil, false
+
+	constructorNames, namingRefused := receiverConstructorGoNames(typeName, initDecls)
+
+	var initializers []InitializerBinding
+	for _, vi := range validInits {
+		goName, ok := constructorNames[vi.decl]
+		if !ok {
+			continue
+		}
+		planName := goName
+		if len(validInits) == 1 {
+			planName = receiverGoName(typeName) + "Init"
+		}
+		initializers = append(initializers, InitializerBinding{
+			GoName:       goName,
+			PlanName:     planName,
+			InitIdentity: declIdentity(vi.decl),
+			Symbol:       vi.symbol,
+			Params:       vi.initParams,
+			Labels:       vi.initLabels,
+			Plan:         vi.plan,
+		})
 	}
+
+	if len(initializers) == 0 {
+		return ReceiverBinding{}, namingRefused, false
+	}
+
+	sort.Slice(initializers, func(i, j int) bool { return initializers[i].GoName < initializers[j].GoName })
+
 	var properties []PropertyBinding
 	for _, property := range gr.properties {
 		pb, ok := g.propertyBinding(property, gr.kind, gr.isClass)
@@ -2742,6 +2906,9 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 		}
 	}
 	names, naming := receiverMethodGoNames(gr.methods, properties)
+	for d, why := range namingRefused {
+		naming[d] = why
+	}
 	var methods []MethodBinding
 	for _, method := range gr.methods {
 		goName, ok := names[method]
@@ -2757,37 +2924,28 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 	if len(methods) == 0 && len(properties) == 0 && len(subscripts) == 0 {
 		return ReceiverBinding{}, naming, false
 	}
+
+	primaryInit := initializers[0]
 	r := ReceiverBinding{
-		TypeName: typeName, GoName: receiverGoName(typeName),
-		InitIdentity: declIdentity(init),
-		Metadata:     metadata, Initializer: initializer,
-		Kind: gr.kind, IsClass: gr.isClass,
-		Methods: methods, Properties: properties, Subscripts: subscripts,
-		InitParams: initParams, InitLabels: initLabels,
+		TypeName:     typeName,
+		GoName:       receiverGoName(typeName),
+		InitIdentity: primaryInit.InitIdentity,
+		Metadata:     metadata,
+		Initializer:  primaryInit.Symbol,
+		InitParams:   primaryInit.Params,
+		InitLabels:   primaryInit.Labels,
+		Initializers: initializers,
+		Kind:         gr.kind,
+		IsClass:      gr.isClass,
+		Methods:      methods,
+		Properties:   properties,
+		Subscripts:   subscripts,
+		InitPlan:     primaryInit.Plan,
 	}
 	r.MetadataPlan = swiftcall.Plan{
 		Symbol: metadata,
 		Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 	}
-	initPlan := swiftcall.Plan{
-		Symbol: initializer,
-		Self:   swiftcall.SelfMetatype,
-		Args:   planPlacements(initParams),
-	}
-	// The result convention is decided by initResult from the two facts
-	// that decide it — class-ness and frozenness — not by a categorical
-	// "non-class means x8". See initresult.go and the measured caller-side
-	// declarations in testdata/initresult/caller-decls.ll.
-	result, indirect, refuse := initResult(gr.isClass, init.ParentFrozen, initParams)
-	if refuse != "" {
-		return ReceiverBinding{}, naming, false
-	}
-	initPlan.Result = result
-	initPlan.IndirectResult = indirect
-	if indirect {
-		initPlan.Result = swiftcall.ResultSpec{Kind: swiftcall.ResultNone}
-	}
-	r.InitPlan = initPlan
 	return r, naming, true
 }
 
@@ -3628,7 +3786,13 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	}
 	for _, receiver := range res.Receivers {
 		emitPlan(&b, planVar(receiver.GoName+"Metadata"), receiver.MetadataPlan)
-		emitPlan(&b, planVar(receiver.GoName+"Init"), receiver.InitPlan)
+		if len(receiver.Initializers) > 0 {
+			for _, in := range receiver.Initializers {
+				emitPlan(&b, planVar(in.PlanName), in.Plan)
+			}
+		} else {
+			emitPlan(&b, planVar(receiver.GoName+"Init"), receiver.InitPlan)
+		}
 		for _, method := range receiver.Methods {
 			if method.Async {
 				emitAsyncPlan(&b, planVar(receiver.GoName+method.GoName), method.AsyncPlan)
@@ -3725,7 +3889,13 @@ func handleSymbols(res *Result) []handleSymbol {
 	}
 	for _, receiver := range res.Receivers {
 		out = append(out, handleSymbol{receiver.Metadata, symbolVar(receiver.GoName + "Metadata")})
-		out = append(out, handleSymbol{receiver.Initializer, symbolVar(receiver.GoName + "Init")})
+		if len(receiver.Initializers) > 0 {
+			for _, in := range receiver.Initializers {
+				out = append(out, handleSymbol{in.Symbol, symbolVar(in.PlanName)})
+			}
+		} else {
+			out = append(out, handleSymbol{receiver.Initializer, symbolVar(receiver.GoName + "Init")})
+		}
 		for _, method := range receiver.Methods {
 			out = append(out, handleSymbol{method.Symbol, symbolVar(receiver.GoName + method.GoName)})
 			if method.Async {
@@ -4114,27 +4284,39 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 	fmt.Fprintf(b, "\t\treturn fmt.Errorf(%q, swiftcall.ErrClosed)\n\t}\n", closed)
 	b.WriteString("\treturn nil\n}\n\n")
 
-	fmt.Fprintf(b, "func (lib *Handle) New%s(", typeName)
-	for i, typ := range receiver.InitParams {
-		if i > 0 {
-			b.WriteString(", ")
-		}
-		fmt.Fprintf(b, "a%d %s", i, typ)
+	inits := receiver.Initializers
+	if len(inits) == 0 {
+		inits = []InitializerBinding{{
+			GoName: "New" + typeName,
+			Symbol: receiver.Initializer,
+			Params: receiver.InitParams,
+			Labels: receiver.InitLabels,
+			Plan:   receiver.InitPlan,
+		}}
 	}
-	fmt.Fprintf(b, ") (*%s, error) {\n", typeName)
-	b.WriteString("\tif err := lib.check(); err != nil { return nil, err }\n")
-	b.WriteString("\tmeta, err := " + planVar(typeName+"Metadata") + ".Execute(lib." + symbolVar(typeName+"Metadata") + ", 0, 0, nil)\n\tif err != nil { return nil, err }\n")
-	b.WriteString("\targs := make([]swiftcall.Arg, 0, " + strconv.Itoa(len(receiver.InitParams)) + ")\n")
-	emitReceiverArgs(b, receiver.InitParams, "a", "nil")
-	if receiver.IsClass {
-		fmt.Fprintf(b, "\tobject, err := %s.Execute(lib.%s, meta.R1, 0, args)\n", planVar(typeName+"Init"), symbolVar(typeName+"Init"))
-		b.WriteString("\tif err != nil { return nil, err }\n")
-		fmt.Fprintf(b, "\treturn &%s{lib: lib, gen: lib.gen, object: object.R1}, nil\n}\n\n", typeName)
-	} else {
-		b.WriteString("\ttyp, err := lib.runtime.TypeFromPointer(meta.R1)\n\tif err != nil { return nil, err }\n\tvalue, err := swiftruntime.NewManagedValue(typ)\n\tif err != nil { return nil, err }\n")
-		fmt.Fprintf(b, "\t_, err = %s.Execute(lib.%s, meta.R1, uintptr(value.Pointer()), args)\n", planVar(typeName+"Init"), symbolVar(typeName+"Init"))
-		b.WriteString("\tif err != nil { value.Discard(); return nil, err }\n\tvalue.SetInitialized()\n")
-		fmt.Fprintf(b, "\treturn &%s{lib: lib, gen: lib.gen, value: value}, nil\n}\n\n", typeName)
+	for _, in := range inits {
+		fmt.Fprintf(b, "func (lib *Handle) %s(", in.GoName)
+		for i, typ := range in.Params {
+			if i > 0 {
+				b.WriteString(", ")
+			}
+			fmt.Fprintf(b, "a%d %s", i, typ)
+		}
+		fmt.Fprintf(b, ") (*%s, error) {\n", typeName)
+		b.WriteString("\tif err := lib.check(); err != nil { return nil, err }\n")
+		b.WriteString("\tmeta, err := " + planVar(typeName+"Metadata") + ".Execute(lib." + symbolVar(typeName+"Metadata") + ", 0, 0, nil)\n\tif err != nil { return nil, err }\n")
+		b.WriteString("\targs := make([]swiftcall.Arg, 0, " + strconv.Itoa(len(in.Params)) + ")\n")
+		emitReceiverArgs(b, in.Params, "a", "nil")
+		if receiver.IsClass {
+			fmt.Fprintf(b, "\tobject, err := %s.Execute(lib.%s, meta.R1, 0, args)\n", planVar(in.PlanName), symbolVar(in.PlanName))
+			b.WriteString("\tif err != nil { return nil, err }\n")
+			fmt.Fprintf(b, "\treturn &%s{lib: lib, gen: lib.gen, object: object.R1}, nil\n}\n\n", typeName)
+		} else {
+			b.WriteString("\ttyp, err := lib.runtime.TypeFromPointer(meta.R1)\n\tif err != nil { return nil, err }\n\tvalue, err := swiftruntime.NewManagedValue(typ)\n\tif err != nil { return nil, err }\n")
+			fmt.Fprintf(b, "\t_, err = %s.Execute(lib.%s, meta.R1, uintptr(value.Pointer()), args)\n", planVar(in.PlanName), symbolVar(in.PlanName))
+			b.WriteString("\tif err != nil { value.Discard(); return nil, err }\n\tvalue.SetInitialized()\n")
+			fmt.Fprintf(b, "\treturn &%s{lib: lib, gen: lib.gen, value: value}, nil\n}\n\n", typeName)
+		}
 	}
 	self := "uintptr(v.object)"
 	if !receiver.IsClass {
@@ -4519,8 +4701,12 @@ func (g *Generator) emitHandleGates(b *bytes.Buffer, bound []Binding, receivers 
 		fmt.Fprintf(b, "\tif _, err := h.%s; !errors.Is(err, swiftcall.ErrClosed) {\n\t\tt.Fatalf(\"call after Close = %%v, want swiftcall.ErrClosed\", err)\n\t}\n", call)
 		if len(receivers) > 0 {
 			r := receivers[0]
-			fmt.Fprintf(b, "\tif _, err := h.New%s(%s); !errors.Is(err, swiftcall.ErrClosed) {\n\t\tt.Fatalf(\"new value after Close = %%v, want swiftcall.ErrClosed\", err)\n\t}\n",
-				r.GoName, g.receiverPropertyGoArgs(r, 0))
+			ctor := "New" + r.GoName
+			if len(r.Initializers) > 0 {
+				ctor = r.Initializers[0].GoName
+			}
+			fmt.Fprintf(b, "\tif _, err := h.%s(%s); !errors.Is(err, swiftcall.ErrClosed) {\n\t\tt.Fatalf(\"new value after Close = %%v, want swiftcall.ErrClosed\", err)\n\t}\n",
+				ctor, g.receiverPropertyGoArgs(r, 0))
 		}
 		b.WriteString("}\n\n")
 	}
@@ -4534,6 +4720,10 @@ func (g *Generator) emitHandleGates(b *bytes.Buffer, bound []Binding, receivers 
 
 	if len(receivers) > 0 {
 		r := receivers[0]
+		ctor := "New" + r.GoName
+		if len(r.Initializers) > 0 {
+			ctor = r.Initializers[0].GoName
+		}
 		read := ""
 		switch {
 		case len(r.Properties) > 0:
@@ -4547,7 +4737,7 @@ func (g *Generator) emitHandleGates(b *bytes.Buffer, bound []Binding, receivers 
 			b.WriteString("// longer matches its handle's.\n")
 			b.WriteString("func TestValueOutlivesItsHandle(t *testing.T) {\n\trequireImage(t)\n")
 			b.WriteString("\th, err := Open(libraryPath)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n")
-			fmt.Fprintf(b, "\tv, err := h.New%s(%s)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n", r.GoName, g.receiverPropertyGoArgs(r, 0))
+			fmt.Fprintf(b, "\tv, err := h.%s(%s)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n", ctor, g.receiverPropertyGoArgs(r, 0))
 			// The value deliberately outlives its handle, and it
 			// still owns Swift storage. Dropping it leaks, and for
 			// a resilient struct the leak is loud: the buffer is
@@ -4797,6 +4987,10 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			if property.Name == "hashValue" || g.hasExternalPropertyOracle(property) {
 				continue
 			}
+			primaryConstructor := "New" + receiver.GoName
+			if len(receiver.Initializers) > 0 {
+				primaryConstructor = receiver.Initializers[0].GoName
+			}
 			fmt.Fprintf(&b, "func swiftVerify%s%s(", receiver.GoName, property.GoName)
 			for i, typ := range receiver.InitParams {
 				if i > 0 {
@@ -4804,7 +4998,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				}
 				fmt.Fprintf(&b, "a%d %s", i, typ)
 			}
-			b.WriteString(") string {\n\tv, err := lib.New" + receiver.GoName + "(")
+			b.WriteString(") string {\n\tv, err := lib." + primaryConstructor + "(")
 			for i := range receiver.InitParams {
 				if i > 0 {
 					b.WriteString(", ")

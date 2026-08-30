@@ -17,7 +17,7 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	requireAcceptedBaseline(t, len(parsed.Decls), len(res.Accepted), len(res.Refused), 355)
+	requireAcceptedBaseline(t, len(parsed.Decls), len(res.Accepted), len(res.Refused), 361)
 
 	type row struct {
 		reason string
@@ -92,12 +92,12 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		"parameter type lowering":               1,
 		"protocol witness dispatch":             23,
 		"receiver inheritance":                  3,
-		"receiver initializer selection":        194,
+		"receiver initializer selection":        191,
 		"receiver inout storage":                1,
 		"receiver method selection":             116,
 		"receiver parent kind":                  60,
-		"receiver property accessor selection":  142,
-		"receiver property type lowering":       495,
+		"receiver property accessor selection":  133,
+		"receiver property type lowering":       501,
 		"result type lowering":                  1,
 		"static member metatype":                188,
 		"static receiver property":              64,

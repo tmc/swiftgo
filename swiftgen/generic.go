@@ -513,7 +513,11 @@ func (g *Generator) constructorFor(name string) (Constructor, bool) {
 	receivers, _ := g.receiverBindings()
 	for _, r := range receivers {
 		if r.TypeName == name && !r.IsClass {
-			return Constructor{GoName: r.GoName, Labels: r.InitLabels, Params: r.InitParams}, true
+			cName := "New" + r.GoName
+			if len(r.Initializers) > 0 {
+				cName = r.Initializers[0].GoName
+			}
+			return Constructor{GoName: cName, Labels: r.InitLabels, Params: r.InitParams}, true
 		}
 	}
 	return Constructor{}, false
@@ -732,7 +736,7 @@ func emitSubstitutedVerifyHelper(b *bytes.Buffer, bind Binding) {
 		if c.GoName == "" {
 			continue
 		}
-		fmt.Fprintf(b, "\tv%d, err := lib.New%s(", i, c.GoName)
+		fmt.Fprintf(b, "\tv%d, err := lib.%s(", i, c.GoName)
 		for j := range c.Params {
 			if j > 0 {
 				b.WriteString(", ")

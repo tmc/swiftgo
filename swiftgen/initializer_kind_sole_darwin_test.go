@@ -58,7 +58,7 @@ func TestInitializerCensus(t *testing.T) {
 			positive: "$s10Foundation3URLV15fileURLWithPathACSSh_tcfC",
 			// Pre-fix: total 6784, refused 6549, population 448, with 90
 			// "scope unread: *" blockers, all invented.
-			total: 6645, accepted: 231, refused: 6414, population: 440,
+			total: 6645, accepted: 268, refused: 6377, population: 440,
 			blockers: map[string]int{
 				"extension has conformance":  110,
 				"extension has where clause": 4,
@@ -76,7 +76,7 @@ func TestInitializerCensus(t *testing.T) {
 			positive: "$s7SwiftUI19HorizontalAlignmentV6centerACvgZ",
 			// Pre-fix: total 5495, refused 5152, population 600, with 294
 			// "scope unread: *" blockers — exactly the 294 orphan inits.
-			total: 6151, accepted: 355, refused: 5796, population: 1031,
+			total: 6151, accepted: 361, refused: 5790, population: 1031,
 			blockers: map[string]int{
 				"extension has conformance":          266,
 				"extension has where clause":         455,

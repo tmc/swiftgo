@@ -317,9 +317,9 @@ func TestT1bRefusals(t *testing.T) {
 		},
 		{
 			name: "a resilient struct whose initializer is not bound",
-			// Two initializers, so the receiver machinery declines
+			// An initializer with an unsupported type (e.g. Any), so the receiver machinery declines
 			// the type and nothing can produce its storage.
-			src: "public struct Twice {\n  public var a: Swift.Int\n  public init(a: Swift.Int)\n  public init(b: Swift.Int)\n}\n" +
+			src: "public struct Twice {\n  public var a: Swift.Int\n  public init(a: Any)\n}\n" +
 				"public func layout<A>(_ a: A) -> Swift.Int",
 			decl: "layout", types: []string{"mp.Twice"},
 			want: "which is not bound",

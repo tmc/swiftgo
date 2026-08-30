@@ -1418,6 +1418,13 @@ func packageUsesString(res *Result) bool {
 	// A receiver wrapper moves a String too: an initializer parameter
 	// spelled Swift.String, and a property whose getter answers one.
 	for _, r := range res.Receivers {
+		for _, in := range r.Initializers {
+			for _, t := range in.Params {
+				if t == "string" {
+					return true
+				}
+			}
+		}
 		for _, t := range r.InitParams {
 			if t == "string" {
 				return true

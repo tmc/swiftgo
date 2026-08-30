@@ -23,7 +23,7 @@ func TestB3FrameworkSoleCounterfactual(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 355)
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 361)
 
 	type familyCount = struct {
 		Population int
@@ -39,7 +39,7 @@ func TestB3FrameworkSoleCounterfactual(t *testing.T) {
 		"enum":       {92, 0},
 		"optional":   {562, 0},
 		"set":        {6, 0},
-		"string":     {188, 2},
+		"string":     {188, 5},
 		"variadic":   {11, 0},
 	}
 	// Accepted per family is the B3 claim: framework-sole yield was declined by

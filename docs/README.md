@@ -16,13 +16,13 @@ roadmap, and it is not.
 
 ## Running the tests
 
-**128 test files sit behind build tags** and are silently absent from a bare
+**132 test files sit behind build tags** and are silently absent from a bare
 `go test ./...` — an all-green run that never compiled them is not evidence
 about what they cover:
 
 ```text
 go test -tags swiftuioracle ./...      # 77 test files: SwiftUI differential oracle
-go test -tags swiftgenmutation ./...   # 49 test files: generator mutation teeth
+go test -tags swiftgenmutation ./...   # 53 test files: generator mutation teeth
 go test -tags ownershipprobe ./...     # 1 test file
 go test -tags d2b3probe ./...          # 1 test file
 ```

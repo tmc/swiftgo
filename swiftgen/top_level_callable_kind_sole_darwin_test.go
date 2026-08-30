@@ -21,7 +21,7 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 355)
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 361)
 
 	target := make(map[int]bool)
 	kinds := make(map[swiftinterface.DeclKind]int)
