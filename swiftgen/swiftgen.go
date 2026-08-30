@@ -473,8 +473,12 @@ type ReceiverBinding struct {
 	Initializer  string
 	InitParams   []string
 	InitLabels   []string
-	Kind         swiftmangle.Nominal
-	IsClass      bool
+	// InitCallerDestroys records which initializer arguments remain owned by
+	// the caller after the call. It is derived from the interface's ownership
+	// modifiers, not from the nominal or framework containing the initializer.
+	InitCallerDestroys []bool
+	Kind               swiftmangle.Nominal
+	IsClass            bool
 	// Methods are the wrapper's methods, ordered by GoName. A type's own
 	// body and any extension of it that resolved contribute to one list:
 	// for a receiver of the module's own type the two mangle alike, and
@@ -2752,6 +2756,7 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 		Kind: gr.kind, IsClass: gr.isClass,
 		Methods: methods, Properties: properties, Subscripts: subscripts,
 		InitParams: initParams, InitLabels: initLabels,
+		InitCallerDestroys: initializerCallerDestroys(init.Params),
 	}
 	r.MetadataPlan = swiftcall.Plan{
 		Symbol: metadata,
@@ -3075,7 +3080,7 @@ func (g *Generator) buildReceiver(init declView, props []declView) (ReceiverBind
 		}
 		pbs = append(pbs, pb)
 	}
-	return ReceiverBinding{TypeName: init.decl.ParentType, GoName: receiverGoName(init.decl.ParentType), InitIdentity: declIdentity(&init.decl), Metadata: meta, Initializer: sym, Kind: kind, IsClass: true, Properties: pbs, InitParams: params, InitLabels: labels,
+	return ReceiverBinding{TypeName: init.decl.ParentType, GoName: receiverGoName(init.decl.ParentType), InitIdentity: declIdentity(&init.decl), Metadata: meta, Initializer: sym, Kind: kind, IsClass: true, Properties: pbs, InitParams: params, InitLabels: labels, InitCallerDestroys: initializerCallerDestroys(init.decl.Params),
 		MetadataPlan: swiftcall.Plan{
 			Symbol: meta,
 			Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
@@ -3109,16 +3114,30 @@ func receiverParams(params []swiftinterface.Param) ([]string, []string, bool) {
 	return types, labels, true
 }
 
+// initializerCallerDestroys reports which initializer arguments the caller
+// destroys after the call. Initializer parameters without an ownership
+// modifier are consumed by the callee. The explicit __shared and borrowing
+// modifiers make the argument borrowed, so the caller retains ownership.
+// __owned and consuming parameters are refused by receiverParams.
+func initializerCallerDestroys(params []swiftinterface.Param) []bool {
+	out := make([]bool, len(params))
+	for i, p := range params {
+		out[i] = p.Ownership == "__shared" || p.Ownership == "borrowing"
+	}
+	return out
+}
+
 // receiverGoType is [goType] plus String, which a wrapper's initializer,
 // method or property may carry where a top-level binding always could.
 //
 // The wider set is the receiver path's alone. String is two consecutive
-// integer words at +0 guaranteed — the caller builds the value, the callee
-// neither retains nor releases it, and the caller releases after the call —
-// and a String RESULT arrives at +1, so the reader copies the bytes out and
-// then releases exactly once. Both conventions are the shape-driven path's,
-// measured in B3b; what V1 adds is expressing them on a receiver, which is
-// what a Foundation.URL built from a path and read back through .path needs.
+// integer words. Its parameter ownership comes from the declaration: methods
+// and __shared initializer parameters are guaranteed, while a plain
+// initializer parameter is consumed. A String result arrives at +1, so the
+// reader copies the bytes out and then releases exactly once. These are the
+// shape-driven path's conventions; what V1 adds is expressing them on a
+// receiver, which is what a Foundation.URL built from a path and read back
+// through .path needs.
 func receiverGoType(spelling string) (string, bool) {
 	if t, ok := goType(spelling); ok {
 		return t, true
@@ -4088,7 +4107,7 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 	b.WriteString("\tif err := lib.check(); err != nil { return nil, err }\n")
 	b.WriteString("\tmeta, err := " + planVar(typeName+"Metadata") + ".Execute(lib." + symbolVar(typeName+"Metadata") + ", 0, 0, nil)\n\tif err != nil { return nil, err }\n")
 	b.WriteString("\targs := make([]swiftcall.Arg, 0, " + strconv.Itoa(len(receiver.InitParams)) + ")\n")
-	emitReceiverArgs(b, receiver.InitParams, "a", "nil", false)
+	emitReceiverArgs(b, receiver.InitParams, "a", "nil", receiver.InitCallerDestroys)
 	if receiver.IsClass {
 		fmt.Fprintf(b, "\tobject, err := %s.Execute(lib.%s, meta.R1, 0, args)\n", planVar(typeName+"Init"), symbolVar(typeName+"Init"))
 		b.WriteString("\tif err != nil { return nil, err }\n")
@@ -4133,7 +4152,7 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 		fmt.Fprintf(b, ") (%s, error) {\n", method.Result)
 		fmt.Fprintf(b, "\tif err := v.check(nil); err != nil { return %s, err }\n", zero)
 		b.WriteString("\targs := make([]swiftcall.Arg, 0, " + strconv.Itoa(len(method.Params)) + ")\n")
-		emitReceiverArgs(b, method.Params, "a", zero, true)
+		emitReceiverArgs(b, method.Params, "a", zero, callerDestroysAll(method.Params))
 		fmt.Fprintf(b, "\tresult, err := %s.Execute(v.lib.%s, %s, 0, args)\n\truntime.KeepAlive(v)\n", planVar(typeName+method.GoName), symbolVar(typeName+method.GoName), self)
 		fmt.Fprintf(b, "\tif err != nil { return %s, err }\n", zero)
 		b.WriteString(receiverResultExpr(method.Result))
@@ -4164,7 +4183,7 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 			fmt.Fprintf(b, "a%d %s", i, typ)
 		}
 		fmt.Fprintf(b, ") (int, error) {\n\tif err := v.check(nil); err != nil { return 0, err }\n\targs := make([]swiftcall.Arg, 0, %d)\n", len(subscript.Indices))
-		emitReceiverArgs(b, subscript.Indices, "a", "0", true)
+		emitReceiverArgs(b, subscript.Indices, "a", "0", callerDestroysAll(subscript.Indices))
 		fmt.Fprintf(b, "\tresult, err := %s.Execute(v.lib.%s, %s, 0, args)\n\truntime.KeepAlive(v)\n\tif err != nil { return 0, err }\n\treturn int(result.R1), nil\n}\n\n", planVar(typeName+subscript.GoName+"Getter"), symbolVar(typeName+subscript.GoName+"Getter"), self)
 		if subscript.HasSetter {
 			fmt.Fprintf(b, "func (v *%s) Set%s(", typeName, subscript.GoName)
@@ -4180,7 +4199,7 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 			b.WriteString("x int) error {\n\tif err := v.check(nil); err != nil { return err }\n\targs := make([]swiftcall.Arg, 0, ")
 			fmt.Fprintf(b, "%d)\n", len(subscript.Indices)+1)
 			b.WriteString("args = append(args, swiftcall.Int(uintptr(x)))\n")
-			emitReceiverArgs(b, subscript.Indices, "a", "0", true)
+			emitReceiverArgs(b, subscript.Indices, "a", "0", callerDestroysAll(subscript.Indices))
 			fmt.Fprintf(b, "\t_, err := %s.Execute(v.lib.%s, %s, 0, args)\n\truntime.KeepAlive(v)\n\treturn err\n}\n\n", planVar(typeName+subscript.GoName+"Setter"), symbolVar(typeName+subscript.GoName+"Setter"), self)
 		}
 	}
@@ -4200,19 +4219,26 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 	}
 }
 
-func emitReceiverArgs(b *bytes.Buffer, params []string, prefix, fail string, releaseStrings bool) {
+func callerDestroysAll(params []string) []bool {
+	out := make([]bool, len(params))
+	for i := range out {
+		out[i] = true
+	}
+	return out
+}
+
+func emitReceiverArgs(b *bytes.Buffer, params []string, prefix, fail string, callerDestroys []bool) {
 	for i, typ := range params {
 		name := fmt.Sprintf("%s%d", prefix, i)
 		switch typ {
 		case "string":
-			// Methods and subscripts release the temporary String after
-			// the call. Initializers do not: measured behavior shows that
-			// releasing it here leaves the initialized value with dangling
-			// storage. The ownership-convention explanation for that
-			// asymmetry is inferred, not witnessed in disassembly.
+			// Release only when the caller still owns the temporary after the
+			// call. A plain initializer parameter is consumed by the callee;
+			// __shared and borrowing initializer parameters, methods, and
+			// subscripts leave destruction to the caller.
 			fmt.Fprintf(b, "\t%s, err := swiftstring.FromUTF8(%s)\n", stringVar(i), name)
 			fmt.Fprintf(b, "\tif err != nil { return %s, err }\n", fail)
-			if releaseStrings {
+			if i < len(callerDestroys) && callerDestroys[i] {
 				fmt.Fprintf(b, "\tdefer func() { _ = %s.Release() }()\n", stringVar(i))
 			}
 			fmt.Fprintf(b, "\targs = append(args, swiftcall.Arg{Lo: uintptr(%s.CountAndFlags), Hi: %s.Object, Kind: swiftcall.KindInt})\n",
