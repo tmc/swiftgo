@@ -4090,7 +4090,7 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 	b.WriteString("\tif err := lib.check(); err != nil { return nil, err }\n")
 	b.WriteString("\tmeta, err := " + planVar(typeName+"Metadata") + ".Execute(lib." + symbolVar(typeName+"Metadata") + ", 0, 0, nil)\n\tif err != nil { return nil, err }\n")
 	b.WriteString("\targs := make([]swiftcall.Arg, 0, " + strconv.Itoa(len(receiver.InitParams)) + ")\n")
-	emitReceiverArgs(b, receiver.InitParams, "a", "nil")
+	emitReceiverArgs(b, receiver.InitParams, "a", "nil", false)
 	if receiver.IsClass {
 		fmt.Fprintf(b, "\tobject, err := %s.Execute(lib.%s, meta.R1, 0, args)\n", planVar(typeName+"Init"), symbolVar(typeName+"Init"))
 		b.WriteString("\tif err != nil { return nil, err }\n")
@@ -4135,7 +4135,7 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 		fmt.Fprintf(b, ") (%s, error) {\n", method.Result)
 		fmt.Fprintf(b, "\tif err := v.check(nil); err != nil { return %s, err }\n", zero)
 		b.WriteString("\targs := make([]swiftcall.Arg, 0, " + strconv.Itoa(len(method.Params)) + ")\n")
-		emitReceiverArgs(b, method.Params, "a", zero)
+		emitReceiverArgs(b, method.Params, "a", zero, true)
 		fmt.Fprintf(b, "\tresult, err := %s.Execute(v.lib.%s, %s, 0, args)\n\truntime.KeepAlive(v)\n", planVar(typeName+method.GoName), symbolVar(typeName+method.GoName), self)
 		fmt.Fprintf(b, "\tif err != nil { return %s, err }\n", zero)
 		b.WriteString(receiverResultExpr(method.Result))
@@ -4166,7 +4166,7 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 			fmt.Fprintf(b, "a%d %s", i, typ)
 		}
 		fmt.Fprintf(b, ") (int, error) {\n\tif err := v.check(nil); err != nil { return 0, err }\n\targs := make([]swiftcall.Arg, 0, %d)\n", len(subscript.Indices))
-		emitReceiverArgs(b, subscript.Indices, "a", "0")
+		emitReceiverArgs(b, subscript.Indices, "a", "0", true)
 		fmt.Fprintf(b, "\tresult, err := %s.Execute(v.lib.%s, %s, 0, args)\n\truntime.KeepAlive(v)\n\tif err != nil { return 0, err }\n\treturn int(result.R1), nil\n}\n\n", planVar(typeName+subscript.GoName+"Getter"), symbolVar(typeName+subscript.GoName+"Getter"), self)
 		if subscript.HasSetter {
 			fmt.Fprintf(b, "func (v *%s) Set%s(", typeName, subscript.GoName)
@@ -4182,7 +4182,7 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 			b.WriteString("x int) error {\n\tif err := v.check(nil); err != nil { return err }\n\targs := make([]swiftcall.Arg, 0, ")
 			fmt.Fprintf(b, "%d)\n", len(subscript.Indices)+1)
 			b.WriteString("args = append(args, swiftcall.Int(uintptr(x)))\n")
-			emitReceiverArgs(b, subscript.Indices, "a", "0")
+			emitReceiverArgs(b, subscript.Indices, "a", "0", true)
 			fmt.Fprintf(b, "\t_, err := %s.Execute(v.lib.%s, %s, 0, args)\n\truntime.KeepAlive(v)\n\treturn err\n}\n\n", planVar(typeName+subscript.GoName+"Setter"), symbolVar(typeName+subscript.GoName+"Setter"), self)
 		}
 	}
@@ -4202,19 +4202,21 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 	}
 }
 
-func emitReceiverArgs(b *bytes.Buffer, params []string, prefix, fail string) {
+func emitReceiverArgs(b *bytes.Buffer, params []string, prefix, fail string, releaseStrings bool) {
 	for i, typ := range params {
 		name := fmt.Sprintf("%s%d", prefix, i)
 		switch typ {
 		case "string":
-			// Measured on the shape-driven path and unchanged here:
-			// a String parameter is +0 guaranteed, so the callee
-			// neither retains nor releases it and the storage built
-			// here stays this frame's to release. The two words go
-			// in one Arg, count-and-flags first.
+			// Methods and subscripts release the temporary String after
+			// the call. Initializers do not: measured behavior shows that
+			// releasing it here leaves the initialized value with dangling
+			// storage. The ownership-convention explanation for that
+			// asymmetry is inferred, not witnessed in disassembly.
 			fmt.Fprintf(b, "\t%s, err := swiftstring.FromUTF8(%s)\n", stringVar(i), name)
 			fmt.Fprintf(b, "\tif err != nil { return %s, err }\n", fail)
-			fmt.Fprintf(b, "\tdefer func() { _ = %s.Release() }()\n", stringVar(i))
+			if releaseStrings {
+				fmt.Fprintf(b, "\tdefer func() { _ = %s.Release() }()\n", stringVar(i))
+			}
 			fmt.Fprintf(b, "\targs = append(args, swiftcall.Arg{Lo: uintptr(%s.CountAndFlags), Hi: %s.Object, Kind: swiftcall.KindInt})\n",
 				stringVar(i), stringVar(i))
 		case "int", "int64":
