@@ -34,11 +34,12 @@ func sdkInterfacePath(t *testing.T, module string) string {
 	return ""
 }
 
-// The ownership convention is stated by the interface and witnessed in the
-// compiled framework. Speech's plain initializer parameter is consumed and
-// the callee calls swift_bridgeObjectRelease. Foundation.URL's __shared
-// parameter is borrowed and the callee does not release it. For the consumed
-// initializer, a second release leaves the wrapper's stored String dangling:
+// The interface distinguishes the two cases: Speech's initializer parameter
+// is plain, while Foundation.URL's is __shared. Runtime tests show that Go must
+// not release the former and must release the latter. That the modifiers imply
+// callee-consumed and caller-owned conventions is inferred, not established by
+// the retained disassembly. For the plain initializer, a second release leaves
+// the wrapper's stored String dangling:
 // reading it back returns freed memory or traps inside String.utf8CString.
 //
 // The asymmetry is the whole defect, so this test states both halves. The
