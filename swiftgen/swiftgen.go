@@ -1616,13 +1616,13 @@ func (g *Generator) receiverRefusalKind(d *swiftinterface.Decl, conformanceAdmit
 		return "receiver parent is not a resilient struct"
 	}
 	if d.ParentFrozen {
-		// Frozen is not a weaker form of the resilient case below. A frozen
-		// initializer can return its value directly in x0..x3, while a
-		// resilient initializer returns through x8; initresult.go measures
-		// that distinction. receiverBindings cannot yet select an initializer
-		// whose signature does not establish the frozen value's word count,
-		// and no live receiver differential has admitted one. Keep the
-		// refusal until that experiment supplies both facts.
+		// This group-wide refusal covers initializers and methods. The live
+		// SwiftUICore.EventModifiers probe constructs rawValue 37 in x0, then
+		// reads it back only when that word is supplied in x0; x20 as either
+		// the word or its address reads zero. The current receiver wrappers
+		// instead carry resilient storage through x20, so their plan cannot
+		// call this frozen shape. initresult.go's direct-result measurement is
+		// consistent with this result but does not replace it.
 		return "frozen receiver"
 	}
 	if d.ParentGeneric {
