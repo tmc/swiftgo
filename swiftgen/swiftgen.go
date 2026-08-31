@@ -2695,33 +2695,29 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 	if len(inits) > 1 && len(g.ReceiverInitializers) > 0 {
 		inits = selectInitializer(inits, g.ReceiverInitializers[receiverNominalName(inits[0])])
 	}
-	switch len(inits) {
-	case 0:
-		return ReceiverBinding{}, receiverGroupRefusal(gr, "receiver group has no usable initializer"), false
-	case 1:
-	default:
-		return ReceiverBinding{}, receiverGroupRefusal(gr, "receiver group has multiple usable initializers"), false
+	if len(inits) != 1 {
+		return ReceiverBinding{}, nil, false
 	}
 	init := inits[0]
 	typeName := receiverNominalName(init)
 	initParams, initLabels, ok := receiverParams(init.Params)
 	if !ok {
-		return ReceiverBinding{}, receiverGroupRefusal(gr, "receiver initializer parameters are unsupported"), false
+		return ReceiverBinding{}, nil, false
 	}
 	module := gr.manglingModule
 	if module == "" {
-		return ReceiverBinding{}, receiverGroupRefusal(gr, "receiver parent mangling module is unresolved"), false
+		return ReceiverBinding{}, nil, false
 	}
 	kinds := g.manglingTypeKinds(module, typeName, nil)
 	metadata, err := swiftmangle.MangleMetadataAccessor(module, typeName, gr.kind, kinds)
 	if err != nil || g.Probe(metadata) != nil {
-		return ReceiverBinding{}, receiverGroupRefusal(gr, "receiver metadata symbol is unresolved or unsupported"), false
+		return ReceiverBinding{}, nil, false
 	}
 	// The initializer's own mangling module, which is the nominal's unless
 	// the member alone was moved.
 	initModule := g.manglingModuleOf(init)
 	if initModule == "" {
-		return ReceiverBinding{}, receiverGroupRefusal(gr, "receiver initializer mangling module is unresolved"), false
+		return ReceiverBinding{}, nil, false
 	}
 	initializer, err := swiftmangle.MangleInitializer(swiftmangle.Init{
 		Module: initModule, Nominal: typeName, NominalKind: gr.kind,
@@ -2729,7 +2725,7 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 		TypeKinds: g.manglingTypeKinds(module, typeName, swiftParamTypes(init.Params)),
 	})
 	if err != nil || g.Probe(initializer) != nil {
-		return ReceiverBinding{}, receiverGroupRefusal(gr, "receiver initializer symbol is unresolved or unsupported"), false
+		return ReceiverBinding{}, nil, false
 	}
 	var properties []PropertyBinding
 	for _, property := range gr.properties {
@@ -2758,7 +2754,7 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 	}
 	sort.Slice(methods, func(i, j int) bool { return methods[i].GoName < methods[j].GoName })
 	if len(methods) == 0 && len(properties) == 0 && len(subscripts) == 0 {
-		return ReceiverBinding{}, receiverGroupRefusal(gr, "receiver group has no callable members"), false
+		return ReceiverBinding{}, naming, false
 	}
 	r := ReceiverBinding{
 		TypeName: typeName, GoName: receiverGoName(typeName),
@@ -2793,20 +2789,6 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 	}
 	r.InitPlan = initPlan
 	return r, naming, true
-}
-
-// receiverGroupRefusal records one failed group prerequisite for every member
-// the group considered. A receiver wrapper is all-or-nothing: when it cannot
-// be built, its members must not silently fall through to unrelated per-member
-// fallback strings.
-func receiverGroupRefusal(gr *receiverGroup, why string) map[*swiftinterface.Decl]string {
-	refused := make(map[*swiftinterface.Decl]string, len(gr.inits)+len(gr.methods)+len(gr.properties)+len(gr.subscripts))
-	for _, members := range [][]*swiftinterface.Decl{gr.inits, gr.methods, gr.properties, gr.subscripts} {
-		for _, d := range members {
-			refused[d] = why
-		}
-	}
-	return refused
 }
 
 // methodBinding mangles and resolves one method of a receiver.
