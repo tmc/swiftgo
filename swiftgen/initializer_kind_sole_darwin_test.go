@@ -12,8 +12,6 @@ import (
 	"github.com/tmc/swiftgo/swiftinterface"
 )
 
-const initializerKindReason = "not a function; only functions are bound"
-
 type initializerCensusWant struct {
 	module, framework, version, library, positive string
 	chains                                        []string
@@ -21,13 +19,39 @@ type initializerCensusWant struct {
 	blockers                                      map[string]int
 }
 
-// TestInitializerCensus is measured after nested receiver paths are parsed.
-// K7 moved 28 CryptoKit and 8 Foundation initializers out of this population:
-// they no longer collapse into the extension-level not-a-function reason and
-// instead reach their named downstream blocker. SwiftUI moved none. The sole
-// result remains zero in all three modules; the smaller populations are the
-// element-wise consequence of correcting those 36 identities, not values
-// copied from the failing test.
+// TestInitializerCensus lifts bind's declaration-kind gate for the
+// initializers that gate is the sole blocker of, and measures what refuses
+// them next. The sole result is zero in all three modules: no initializer is
+// waiting only on its kind.
+//
+// The population is selected structurally -- an initializer whose verdict does
+// not itself block -- because selecting it by refusal reason does not survive a
+// relabel. It used to match the blanket string "not a function; only functions
+// are bound", and the Phase 1 gate repair emptied it: that string no longer
+// reaches an initializer. A test that identifies its population by a message
+// breaks whenever the message improves, so the message is no longer what
+// identifies it.
+//
+// Populations and blockers below are read off this test's own run at the
+// repair, not carried forward. Two things changed at once and both are
+// measured, not inferred:
+//
+//   - The population fell (CryptoKit 22 -> 15, Foundation 440 -> 135, SwiftUI
+//     1031 -> 257). The old set was every initializer that fell through to the
+//     top-level gate, including ones a blocking verdict would have refused
+//     anyway. The new set is only those the kind gate alone refuses, which is
+//     what a sole-cause counterfactual asks for.
+//   - The blockers are now the refusal reasons the lifted run actually
+//     produced, rather than the extension-resolution field. Under the new
+//     selector that field is tautological -- every member of the population has
+//     a non-blocking verdict by construction, so it could only report the
+//     verdict back. The reasons below name the receiver path instead, which is
+//     what really refuses them.
+//
+// SwiftUI's 257 is the same number TestTopLevelCallableKindSoleCounterfactual
+// reaches for KindInit through a different generator and a different selector,
+// and its "generic receiver parent": 50 and the three extension-wrapper rows
+// close against that test's families with no residue.
 func TestInitializerCensus(t *testing.T) {
 	sdkOut, err := exec.Command("xcrun", "--show-sdk-path").Output()
 	if err != nil {
@@ -43,46 +67,42 @@ func TestInitializerCensus(t *testing.T) {
 			module: "CryptoKit", framework: "CryptoKit", version: "A",
 			library:  "/System/Library/Frameworks/CryptoKit.framework/CryptoKit",
 			positive: "$s9CryptoKit12SymmetricKeyV8bitCountSivg", chains: cryptokitChains,
-			// Pre-fix: total 522, refused 463, population 7 with one
-			// "scope unread: unsupported-shape" blocker — that decl was
-			// invented from an inlinable init body.
-			total: 617, accepted: 59, refused: 558, population: 22,
+			total: 617, accepted: 59, refused: 558, population: 15,
 			blockers: map[string]int{
-				"extension has conformance": 11,
-				"nested extension":          11,
+				"generic receiver parent": 1,
+				"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 2,
+				"receiver method is ambiguous or unsupported":                                                                  12,
 			},
 		},
 		{
 			module: "Foundation", framework: "Foundation", version: "C",
 			library:  "/System/Library/Frameworks/Foundation.framework/Foundation",
 			positive: "$s10Foundation3URLV15fileURLWithPathACSSh_tcfC",
-			// Pre-fix: total 6784, refused 6549, population 448, with 90
-			// "scope unread: *" blockers, all invented.
-			total: 6645, accepted: 268, refused: 6377, population: 440,
+			total:    6645, accepted: 268, refused: 6377, population: 135,
 			blockers: map[string]int{
-				"extension has conformance":  110,
-				"extension has where clause": 4,
-				"extension target is a protocol; witness and conforming-self dispatch are unmeasured": 1,
-				"extension target is generic":              6,
-				"extension target is foreign module":       91,
-				"extension target is missing or ambiguous": 64,
-				"extension target is not public":           4,
-				"nested extension":                         160,
+				"frozen receiver":         1,
+				"generic receiver parent": 7,
+				"member of extension AttributeContainer; no receiver wrapper is built for that type":                           1,
+				"member of extension AttributedString; no receiver wrapper is built for that type":                             7,
+				"method of extension URL is ambiguous or unsupported":                                                          1,
+				"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 1,
+				"receiver method is ambiguous or unsupported":                                                                  113,
+				"receiver parent has inheritance or conformance":                                                               3,
+				"receiver parent is not a resilient struct":                                                                    1,
 			},
 		},
 		{
 			module: "SwiftUI", framework: "SwiftUI", version: "A",
 			library:  "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
 			positive: "$s7SwiftUI19HorizontalAlignmentV6centerACvgZ",
-			// Pre-fix: total 5495, refused 5152, population 600, with 294
-			// "scope unread: *" blockers — exactly the 294 orphan inits.
-			total: 6151, accepted: 361, refused: 5790, population: 1031,
+			total:    6151, accepted: 361, refused: 5790, population: 257,
 			blockers: map[string]int{
-				"extension has conformance":          266,
-				"extension has where clause":         455,
-				"extension target is foreign module": 43,
-				"extension target is generic":        264,
-				"nested extension":                   3,
+				"frozen receiver":         12,
+				"generic receiver parent": 50,
+				"member of extension AttributedTextSelection; no receiver wrapper is built for that type": 2,
+				"member of extension DropProposal; no receiver wrapper is built for that type":            1,
+				"receiver method is ambiguous or unsupported":                                             191,
+				"receiver parent is not a resilient struct":                                               1,
 			},
 		},
 	}
@@ -176,10 +196,12 @@ func runInitializerCensus(t *testing.T, sdk string, want initializerCensusWant) 
 	}
 	target := make(map[int]bool)
 	for _, refusal := range base.Refused {
-		if parsed.Decls[refusal.Index].Kind == swiftinterface.KindInit && refusal.Reason == initializerKindReason {
+		d := &parsed.Decls[refusal.Index]
+		if d.Kind == swiftinterface.KindInit && !blockingVerdict(d.Verdict) {
 			target[refusal.Index] = true
 		}
 	}
+	t.Logf("MEASURED %s initializer-kind population = %d", want.module, len(target))
 	if len(target) == 0 {
 		t.Fatal("initializer kind counterfactual has an empty population")
 	}
@@ -225,12 +247,7 @@ func runInitializerCensus(t *testing.T, sdk string, want initializerCensusWant) 
 		if !target[refusal.Index] {
 			continue
 		}
-		d := &parsed.Decls[refusal.Index]
-		blocker := d.ExtensionResolutionWhy
-		if d.Scope != swiftinterface.ScopeExtension {
-			blocker = "scope unread: " + string(d.Verdict)
-		}
-		result.blockers[blocker]++
+		result.blockers[refusal.Reason]++
 		accounted++
 	}
 	if accounted != len(target) {
@@ -246,8 +263,9 @@ func TestInitializerKindCounterfactualMoves(t *testing.T) {
 		Name: "positive", Verdict: swiftinterface.VerdictDirect, IsPublic: true,
 		Results: []string{"Swift.Int"},
 	}
-	if _, why := g.bind(&positive); why != initializerKindReason {
-		t.Fatalf("null control reason = %q", why)
+	const initializerReason = "initializer is ambiguous or unsupported"
+	if _, why := g.bind(&positive); why != initializerReason {
+		t.Fatalf("null control reason = %q, want %q", why, initializerReason)
 	}
 	positive.Kind = swiftinterface.KindFunc
 	if binding, why := g.bind(&positive); why != "" || binding.Symbol == "" {

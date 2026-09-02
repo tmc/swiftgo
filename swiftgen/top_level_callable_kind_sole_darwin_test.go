@@ -26,23 +26,28 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 	target := make(map[int]bool)
 	kinds := make(map[swiftinterface.DeclKind]int)
 	for _, refusal := range base.Refused {
-		if refusal.Reason != initializerKindReason {
-			continue
-		}
-		kind := parsed.Decls[refusal.Index].Kind
-		if callableNonFunctionKind(kind) {
+		d := &parsed.Decls[refusal.Index]
+		if callableNonFunctionKind(d.Kind) && !blockingVerdict(d.Verdict) {
 			target[refusal.Index] = true
-			kinds[kind]++
+			kinds[d.Kind]++
 		}
 	}
+	t.Logf("MEASURED callable-kind population = %#v (total %d)", kinds, len(target))
 	if len(target) == 0 {
 		t.Fatal("callable-kind gate has an empty population")
 	}
-	// Pre-fix (before the path-b brace-tracker correction) this read
-	// init 600, var 164: 294 of those inits and 12 of those vars were
-	// invented from inlinable bodies the parser read as declarations.
+	// Derived from the run this test performs, not carried over. The
+	// selector above changed with the Phase 1 gate repair: it used to match
+	// the blanket refusal string, which labelled every non-function member
+	// alike, so it swept in 1031 inits, 152 vars and 5 subscripts whose real
+	// blocker was their own verdict — generic signature, actor isolation,
+	// emit-into-client — and not their kind at all. The structural selector
+	// keeps only declarations bind refuses SOLELY for their kind, which is
+	// what the counterfactual asks about. That is the whole 1188 -> 389 drop.
+	// No subscript survives it: every subscript in this fixture carries a
+	// blocking verdict of its own, so the kind gate is not what refuses it.
 	wantKinds := map[swiftinterface.DeclKind]int{
-		swiftinterface.KindInit: 1031, swiftinterface.KindVar: 152, swiftinterface.KindSubscript: 5,
+		swiftinterface.KindInit: 257, swiftinterface.KindVar: 132,
 	}
 	if !reflect.DeepEqual(kinds, wantKinds) {
 		t.Fatalf("callable-kind population = %#v, want %#v", kinds, wantKinds)
@@ -70,6 +75,8 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 			switch {
 			case strings.HasPrefix(refusal.Reason, "accessor-coroutine: "):
 				family = "accessor coroutine"
+			case strings.HasPrefix(refusal.Reason, "static method of extension "):
+				family = "static member metatype"
 			case refusal.Reason == "unsupported-shape: enclosing scope unread":
 				family = "enclosing scope unread"
 			default:
@@ -82,43 +89,19 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 	if accounted != len(target) {
 		t.Fatalf("counterfactual accounted for %d of %d target declarations", accounted, len(target))
 	}
-	// Corrected denominators (path-b brace-tracker fix). Pre-fix this map
-	// carried "enclosing scope unread": 49 — every one of those was a decl
-	// invented from an inlinable body — and understated the real families
-	// whose headers the parser had swallowed.
+	// Observed from the lifted run. Every one of the 389 is still refused
+	// after the kind gate is lifted, and the receiver path is what refuses
+	// them: 314 fail receiver method selection alone. gained/lost/changed is
+	// 0/0/0 below, so the measured worth of the kind gate is zero accepted
+	// declarations — the kinds it blocks would be blocked by the receiver
+	// path regardless.
 	wantBlockers := map[string]int{
-		"accessor coroutine": 3,
-		// The six families below moved by exactly 466 in total when the
-		// initDeclAt restore made generic initializers visible: the same
-		// 466 that moved this test's "init" population 565 -> 1031, and
-		// the same 466 that moved swiftui_first_blocker's "top-level kind
-		// is not a function" 1402 -> 1868. Counted three ways, closing
-		// each time with no residue, which is why these are derived and
-		// not observed.
-		//
-		//	generic runtime witness table       4 -> 187   +183
-		//	generic runtime substitution map   19 -> 159   +140
-		//	emit-into-client linkage          147 -> 244    +97
-		//	actor isolation                    49 ->  90    +41
-		//	generic parameter metadata        204 -> 207     +3
-		//	inlinable symbol resolution         5 ->   7     +2
-		//	                                               ----
-		//	                                                466
-		"actor isolation":                       90,
-		"async call convention":                 3,
-		"emit-into-client linkage":              244,
-		"extension target in foreign module":    92,
-		"extension target is generic":           53,
-		"extension target is protocol":          1,
-		"extension target missing or ambiguous": 1,
-		"extension with conformance":            66,
-		"extension with where clause":           64,
-		"generic parameter metadata":            207,
-		"generic runtime substitution map":      159,
-		"generic runtime witness table":         187,
-		"inlinable symbol resolution":           7,
-		"nested extension":                      10,
-		"unmeasured standard type lowering":     1,
+		"extension receiver wrapper": 3,
+		"frozen receiver":            20,
+		"generic receiver parent":    50,
+		"receiver method selection":  314,
+		"receiver parent kind":       1,
+		"static member metatype":     1,
 	}
 	if got, want := [3]int{diff.gained, diff.lost, diff.changed}, [3]int{0, 0, 0}; got != want {
 		t.Fatalf("gained/lost/changed = %v, want %v", got, want)
@@ -151,14 +134,20 @@ func callableNonFunctionKind(kind swiftinterface.DeclKind) bool {
 // kind lift; declaration-only kinds and deinit remain outside its population.
 func TestTopLevelCallableKindCounterfactualMoves(t *testing.T) {
 	g := Generator{Module: "Metric", MinimumMacOS: "26.0", Probe: func(string) error { return nil }}
+	expectedReasons := map[swiftinterface.DeclKind]string{
+		swiftinterface.KindInit:      "initializer is ambiguous or unsupported",
+		swiftinterface.KindVar:       "property is not callable as a top-level function",
+		swiftinterface.KindSubscript: "subscript is unsupported",
+	}
 	for _, kind := range []swiftinterface.DeclKind{swiftinterface.KindInit, swiftinterface.KindVar, swiftinterface.KindSubscript} {
 		d := swiftinterface.Decl{
 			Module: "Metric", ManglingModule: "Metric", Kind: kind,
 			Name: "positive", Verdict: swiftinterface.VerdictDirect, IsPublic: true,
 			Results: []string{"Swift.Int"},
 		}
-		if _, why := g.bind(&d); why != initializerKindReason {
-			t.Fatalf("null-control %s reason = %q, want %q", kind, why, initializerKindReason)
+		wantReason := expectedReasons[kind]
+		if _, why := g.bind(&d); why != wantReason {
+			t.Fatalf("null-control %s reason = %q, want %q", kind, why, wantReason)
 		}
 		d.Kind = swiftinterface.KindFunc
 		if binding, why := g.bind(&d); why != "" || binding.Symbol == "" {

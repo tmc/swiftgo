@@ -1824,16 +1824,46 @@ func receiverParamsMatch(params []swiftinterface.Param, types, labels []string) 
 	return true
 }
 
+func nominalKind(k swiftinterface.DeclKind) bool {
+	switch k {
+	case swiftinterface.KindStruct, swiftinterface.KindEnum, swiftinterface.KindClass, swiftinterface.KindProtocol:
+		return true
+	}
+	return false
+}
+
+func blockingVerdict(v swiftinterface.Verdict) bool {
+	switch v {
+	case swiftinterface.VerdictDirect, swiftinterface.VerdictStub:
+		return false
+	}
+	return true
+}
+
 // bind decides whether a declaration can be called, and returns the reason it
 // cannot when it cannot. Every path that is not a full understanding of the
 // declaration returns a refusal: the failure this package is designed against
 // is emitting a plausible call, not omitting a real one.
 func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 	if d.Kind != swiftinterface.KindFunc {
-		if d.Kind == swiftinterface.KindStruct || d.Kind == swiftinterface.KindEnum || d.Kind == swiftinterface.KindClass || d.Kind == swiftinterface.KindProtocol {
+		if nominalKind(d.Kind) {
 			return Binding{}, "not a function; only functions are bound"
 		}
-		return Binding{}, verdictReason(d)
+		if blockingVerdict(d.Verdict) {
+			return Binding{}, verdictReason(d)
+		}
+		switch d.Kind {
+		case swiftinterface.KindInit:
+			return Binding{}, "initializer is ambiguous or unsupported"
+		case swiftinterface.KindVar:
+			return Binding{}, "property is not callable as a top-level function"
+		case swiftinterface.KindSubscript:
+			return Binding{}, "subscript is unsupported"
+		case swiftinterface.KindDeinit:
+			return Binding{}, "deinitializer is not callable from Go"
+		default:
+			return Binding{}, "not a function; only functions are bound"
+		}
 	}
 	// An async declaration reaches a binding only by being named in
 	// AsyncFuncs, and even then only if its shape is one A1 measured.

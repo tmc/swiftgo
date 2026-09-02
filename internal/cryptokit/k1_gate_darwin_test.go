@@ -499,27 +499,45 @@ const (
 // "unsupported property type", six rows from each bucket. Every getter is
 // checked by the committed K7 external oracle because independently generated
 // private keys cannot produce equal PEM bytes in the generic differential.
+//
+// Phase 1 relabelled every non-function member declaration that had been
+// collapsed into the blanket reason. In CryptoKit that moved 42 declarations
+// and admitted none: accepted stays at 71 and refused at 546. Read off the
+// regenerated conformance.json, 4bbeb06 -> 7282d41:
+//
+//	not a function; only functions are bound                       83 -> 41
+//	generic-runtime: D : Foundation.DataProtocol                   41 -> 50
+//	unsupported-shape: extension CryptoKit.AES.GCM                  1 ->  7
+//	generic-runtime: D : Foundation.ContiguousBytes                13 -> 18
+//	unsupported-shape: extension CryptoKit.HPKE                    11 -> 15
+//	fourteen further extension and generic-runtime rows            +17
+//
+// The head below is re-derived from that file, not adjusted to it: it is every
+// reason the conformance carries five or more times, which is the same rule
+// the >= 5 check at the end of the gate enforces. CryptoKit.AES.GCM crossed
+// that threshold in the move and is frozen here for the first time.
 var k1TopRefusals = map[string]int{
-	"not a function; only functions are bound":                                                           83,
-	"generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired": 41,
-	"unsupported-shape: member of extension CryptoKit.HPKE; nested extension":                            11,
-	"generic receiver parent":                                                    15,
-	"generic: generic signature":                                                 15,
-	"property accessor is unresolved or unsupported":                             28,
-	"unsupported property type":                                                  104,
-	"receiver parent is not a resilient struct":                                  71,
-	"initializer is ambiguous or unsupported":                                    6,
-	"metatype-self: static method; self is type metadata, which is not obtained": 6,
-	"throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second":                  5,
-	"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol":      7,
-	"generic-runtime: conformance requirement D : CryptoKit.Digest; no witness table is acquired":                       7,
-	"unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured":  8,
-	"generic-runtime: conformance requirement S : Foundation.DataProtocol; no witness table is acquired":                5,
-	"throws-unmeasured: throwing init; only a throwing function's error register is measured":                           25,
-	"generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired":         30,
-	"generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired":             13,
+	"unsupported property type":                 104,
+	"receiver parent is not a resilient struct": 71,
+	"generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired":        50,
+	"not a function; only functions are bound":                                                                  41,
+	"generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired": 30,
+	"property accessor is unresolved or unsupported":                                                            28,
+	"throws-unmeasured: throwing init; only a throwing function's error register is measured":                   25,
+	"generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired":     18,
+	"generic receiver parent":    15,
+	"generic: generic signature": 15,
+	"unsupported-shape: member of extension CryptoKit.HPKE; nested extension":                                           15,
 	"generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired":       12,
+	"unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured":  8,
+	"generic-runtime: conformance requirement D : CryptoKit.Digest; no witness table is acquired":                       7,
+	"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol":      7,
+	"unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension":                                        7,
 	"generic-runtime: conformance requirement SK : CryptoKit.HPKEDiffieHellmanPrivateKey; no witness table is acquired": 6,
+	"initializer is ambiguous or unsupported":                                                                           6,
+	"metatype-self: static method; self is type metadata, which is not obtained":                                        6,
+	"generic-runtime: conformance requirement S : Foundation.DataProtocol; no witness table is acquired":                5,
+	"throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second":                  5,
 }
 
 // k1AcceptedIdentities is the exact identity list the generator bound, in the order

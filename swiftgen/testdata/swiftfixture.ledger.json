@@ -3061,7 +3061,7 @@
       "index": 555,
       "identity": "swiftfixture..swifterrorxVoidCount.getter",
       "verdict": "refused",
-      "reason": "not a function; only functions are bound"
+      "reason": "unmeasured: property; no accessor symbol is mangled or called"
     },
     {
       "index": 556,
@@ -3503,7 +3503,7 @@
       "index": 633,
       "identity": "swiftfixture..a1xVoidCount.getter",
       "verdict": "refused",
-      "reason": "not a function; only functions are bound"
+      "reason": "unmeasured: property; no accessor symbol is mangled or called"
     },
     {
       "index": 634,
@@ -3571,7 +3571,7 @@
       "index": 645,
       "identity": "swiftfixture..a1xLastBodyThread.getter",
       "verdict": "refused",
-      "reason": "not a function; only functions are bound"
+      "reason": "unmeasured: property; no accessor symbol is mangled or called"
     },
     {
       "index": 646,
@@ -3815,61 +3815,61 @@
       "index": 690,
       "identity": "swiftfixture..a2xInside.getter",
       "verdict": "refused",
-      "reason": "not a function; only functions are bound"
+      "reason": "unmeasured: property; no accessor symbol is mangled or called"
     },
     {
       "index": 691,
       "identity": "swiftfixture..a2xOverlaps.getter",
       "verdict": "refused",
-      "reason": "not a function; only functions are bound"
+      "reason": "unmeasured: property; no accessor symbol is mangled or called"
     },
     {
       "index": 692,
       "identity": "swiftfixture..a2xSuspended.getter",
       "verdict": "refused",
-      "reason": "not a function; only functions are bound"
+      "reason": "unmeasured: property; no accessor symbol is mangled or called"
     },
     {
       "index": 693,
       "identity": "swiftfixture..a2xReenters.getter",
       "verdict": "refused",
-      "reason": "not a function; only functions are bound"
+      "reason": "unmeasured: property; no accessor symbol is mangled or called"
     },
     {
       "index": 694,
       "identity": "swiftfixture..a2xCompleted.getter",
       "verdict": "refused",
-      "reason": "not a function; only functions are bound"
+      "reason": "unmeasured: property; no accessor symbol is mangled or called"
     },
     {
       "index": 695,
       "identity": "swiftfixture..a2xOrderLog.getter",
       "verdict": "refused",
-      "reason": "not a function; only functions are bound"
+      "reason": "unmeasured: property; no accessor symbol is mangled or called"
     },
     {
       "index": 696,
       "identity": "swiftfixture..a2xMainRuns.getter",
       "verdict": "refused",
-      "reason": "not a function; only functions are bound"
+      "reason": "unmeasured: property; no accessor symbol is mangled or called"
     },
     {
       "index": 697,
       "identity": "swiftfixture..a2xOffMainRuns.getter",
       "verdict": "refused",
-      "reason": "not a function; only functions are bound"
+      "reason": "unmeasured: property; no accessor symbol is mangled or called"
     },
     {
       "index": 698,
       "identity": "swiftfixture..a2xMainResumedOnMain.getter",
       "verdict": "refused",
-      "reason": "not a function; only functions are bound"
+      "reason": "unmeasured: property; no accessor symbol is mangled or called"
     },
     {
       "index": 699,
       "identity": "swiftfixture..a2xMainResumedOffMain.getter",
       "verdict": "refused",
-      "reason": "not a function; only functions are bound"
+      "reason": "unmeasured: property; no accessor symbol is mangled or called"
     },
     {
       "index": 700,
@@ -3921,7 +3921,7 @@
       "index": 709,
       "identity": "swiftfixture.A2xActor.init()",
       "verdict": "refused",
-      "reason": "not a function; only functions are bound"
+      "reason": "actor-isolated: member of actor A2xActor"
     },
     {
       "index": 710,
@@ -3945,13 +3945,13 @@
       "index": 713,
       "identity": "swiftfixture.A2xActor.",
       "verdict": "refused",
-      "reason": "not a function; only functions are bound"
+      "reason": "deinitializer: deinitializer; the runtime calls it when the last reference drops"
     },
     {
       "index": 714,
       "identity": "swiftfixture.A2xActor.unownedExecutor.getter",
       "verdict": "refused",
-      "reason": "not a function; only functions are bound"
+      "reason": "actor-isolated: actor-isolated declaration"
     },
     {
       "index": 715,
@@ -4003,19 +4003,19 @@
       "index": 723,
       "identity": "swiftfixture.Impl.init()",
       "verdict": "refused",
-      "reason": "not a function; only functions are bound"
+      "reason": "actor-isolated: member of actor Impl"
     },
     {
       "index": 724,
       "identity": "swiftfixture.Impl.",
       "verdict": "refused",
-      "reason": "not a function; only functions are bound"
+      "reason": "deinitializer: deinitializer; the runtime calls it when the last reference drops"
     },
     {
       "index": 725,
       "identity": "swiftfixture.Impl.unownedExecutor.getter",
       "verdict": "refused",
-      "reason": "not a function; only functions are bound"
+      "reason": "actor-isolated: actor-isolated declaration"
     },
     {
       "index": 726,
@@ -4036,13 +4036,16 @@
   ],
   "reason_histogram": {
     "accessor-coroutine: coroutine accessor _read; the yield-once convention is unmeasured": 2,
-    "actor-isolated: actor-isolated declaration": 2,
+    "actor-isolated: actor-isolated declaration": 4,
+    "actor-isolated: member of actor A2xActor": 1,
+    "actor-isolated: member of actor Impl": 1,
     "async result type \"swiftfixture.F2xPoint?\" is an Optional written into the result buffer; the tag of Optional<T> lives past the payload when the payload has no extra inhabitants and inside it when it does, so the same all-zero bytes read .some for a struct payload and .none for a class one, and neither decode is landed here": 1,
     "async: async signature": 8,
     "callback-c: function-type parameter; the C convention is the tractable tier and is unmeasured": 1,
     "callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists": 2,
     "closure-return: returns a function; Go cannot invoke it and its lifetime is unstated": 1,
     "deinitializer is not callable from Go": 20,
+    "deinitializer: deinitializer; the runtime calls it when the last reference drops": 2,
     "emit-into-client: body is emitted into the client; no ABI symbol exists to call": 1,
     "frozen receiver": 6,
     "generic receiver parent": 6,
@@ -4058,7 +4061,7 @@
     "metatype-self: static method; self is type metadata, which is not obtained": 14,
     "mutating-self: mutating method; self is inout and its storage is unmeasured": 4,
     "non-final class function; metatype dispatch is unmeasured": 2,
-    "not a function; only functions are bound": 99,
+    "not a function; only functions are bound": 80,
     "not a top-level function; an async member is bound by the member path when it is a static member of a struct or an instance member of a final class, and refused there otherwise, because a member reached through the dispatch thunk pair Tj and TjTu declares only the thunk's own frame": 1,
     "objc-entry: @objc declaration; the ObjC entry is a local symbol reached by selector, with self in x0": 1,
     "parameter 0 has type \"[Swift.Double : Swift.Int]\": dictionary key Swift.Double is not a measured key; Int and String are": 1,
@@ -4107,6 +4110,7 @@
     "unmeasured: array of the nominal swiftfixture.AccF2: its element stride is not part of its ABI": 1,
     "unmeasured: array of the nominal swiftfixture.ResilientPoint: its element stride is not part of its ABI": 1,
     "unmeasured: array of the nominal swiftfixture.SwiftarrayxTracker: its element stride is not part of its ABI": 2,
+    "unmeasured: property; no accessor symbol is mangled or called": 13,
     "unmeasured: variadic of Swift.String, which Swift passes as an Array: Array of String parameter": 1,
     "unmeasured: variadic of Swift.UInt8, which Swift passes as an Array: Array of Swift.UInt8 parameter; the measured elements are Int, Int64, Double and Float": 1,
     "unsupported property type": 16,
