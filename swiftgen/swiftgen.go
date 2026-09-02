@@ -1830,7 +1830,10 @@ func receiverParamsMatch(params []swiftinterface.Param, types, labels []string) 
 // is emitting a plausible call, not omitting a real one.
 func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 	if d.Kind != swiftinterface.KindFunc {
-		return Binding{}, "not a function; only functions are bound"
+		if d.Kind == swiftinterface.KindStruct || d.Kind == swiftinterface.KindEnum || d.Kind == swiftinterface.KindClass || d.Kind == swiftinterface.KindProtocol {
+			return Binding{}, "not a function; only functions are bound"
+		}
+		return Binding{}, verdictReason(d)
 	}
 	// An async declaration reaches a binding only by being named in
 	// AsyncFuncs, and even then only if its shape is one A1 measured.

@@ -253,7 +253,7 @@
           "identity": "CoreML.ext:MLMultiArray.init(shape: [Swift.Int], dataType: CoreML.MLMultiArrayDataType, strides: [Swift.Int])",
           "index": 269,
           "status": "refused",
-          "reason": "not a function; only functions are bound"
+          "reason": "unsupported-shape: member of extension CoreML.MLMultiArray; extension target is missing or ambiguous"
         },
         {
           "identity": "CoreML.ext:MLModel.prediction:fromFeatures=any CoreML.MLFeatureProvider#false:options=CoreML.MLPredictionOptions#false-\u003eany CoreML.MLFeatureProvider",
@@ -277,7 +277,7 @@
           "identity": "CoreML.ext:MLMultiArray.init(shape: [Swift.Int], dataType: CoreML.MLMultiArrayDataType, strides: [Swift.Int])",
           "index": 269,
           "status": "refused",
-          "reason": "not a function; only functions are bound"
+          "reason": "unsupported-shape: member of extension CoreML.MLMultiArray; extension target is missing or ambiguous"
         },
         {
           "identity": "CoreML.ext:MLModel.prediction:fromFeatures=any CoreML.MLFeatureProvider#false:options=CoreML.MLPredictionOptions#false-\u003eany CoreML.MLFeatureProvider",

@@ -63,30 +63,30 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 	// headers that opened them; the accepted set did not move.
 	wantFamilies := map[string]int{
 		"Swift callback":                        3,
-		"accessor coroutine":                    2,
-		"actor isolation":                       298,
-		"async call convention":                 5,
-		"deinitializer":                         14,
-		"emit-into-client linkage":              345,
+		"accessor coroutine":                    5,
+		"actor isolation":                       388,
+		"async call convention":                 8,
+		"deinitializer":                         15,
+		"emit-into-client linkage":              589,
 		"extension initializer mangling":        3,
 		"extension receiver wrapper":            9,
-		"extension target in foreign module":    468,
-		"extension target is generic":           8,
-		"extension target is protocol":          122,
-		"extension target missing or ambiguous": 1,
-		"extension with conformance":            41,
-		"extension with where clause":           21,
+		"extension target in foreign module":    560,
+		"extension target is generic":           61,
+		"extension target is protocol":          123,
+		"extension target missing or ambiguous": 2,
+		"extension with conformance":            107,
+		"extension with where clause":           85,
 		"frozen receiver":                       150,
-		"generic parameter metadata":            42,
+		"generic parameter metadata":            249,
 		"generic receiver parent":               394,
 		"generic runtime layout constraint":     2,
-		"generic runtime substitution map":      1,
-		"generic runtime witness table":         401,
-		"inlinable symbol resolution":           54,
+		"generic runtime substitution map":      160,
+		"generic runtime witness table":         588,
+		"inlinable symbol resolution":           61,
 		"inout parameter storage":               50,
 		"macOS unavailable":                     63,
 		"mutating self storage":                 24,
-		"nested extension":                      11,
+		"nested extension":                      21,
 		"nested receiver value chain":           68,
 		"non-final class metatype dispatch":     3,
 		"parameter type lowering":               1,
@@ -104,24 +104,18 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		"subscript receiver":                    9,
 		"throwing non-function":                 5,
 		"throwing receiver":                     3,
-		"top-level kind is not a function":      1868,
-		"unmeasured standard type lowering":     8,
+		"top-level kind is not a function":      679,
+		"unmeasured standard type lowering":     9,
 		"unnamed declaration":                   1,
 		"unsupported scalar or vector type":     11,
 	}
 	if !reflect.DeepEqual(families, wantFamilies) {
 		t.Fatalf("first-blocker families = %#v, want %#v", families, wantFamilies)
 	}
-	// Pre-fix: init 600, var 164. The 294 invented inits and 12 invented
-	// vars the brace tracker produced are gone; nothing else moved.
 	wantNotFunctionKinds := map[string]int{
-		"class":     15,
-		"deinit":    1,
-		"enum":      28,
-		"init":      1031,
-		"struct":    636,
-		"subscript": 5,
-		"var":       152,
+		"class":  15,
+		"enum":   28,
+		"struct": 636,
 	}
 	if got := kinds["top-level kind is not a function"]; !reflect.DeepEqual(got, wantNotFunctionKinds) {
 		t.Fatalf("not-a-function declaration kinds = %#v, want %#v", got, wantNotFunctionKinds)
@@ -229,7 +223,8 @@ func swiftUIFirstBlockerFamily(reason string) (string, bool) {
 		return "mutating self storage", true
 	case "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol":
 		return "protocol witness dispatch", true
-	case "deinitializer is not callable from Go":
+	case "deinitializer is not callable from Go",
+		"deinitializer: deinitializer; the runtime calls it when the last reference drops":
 		return "deinitializer", true
 	case "non-final class function; metatype dispatch is unmeasured":
 		return "non-final class metatype dispatch", true

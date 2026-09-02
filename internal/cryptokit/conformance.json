@@ -541,9 +541,9 @@
       "index": 4,
       "identity": "CryptoKit.ext:HPKE.hashValue.getter",
       "name": "hashValue",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported-shape: member of extension CryptoKit.HPKE; nested extension",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported-shape: member of extension CryptoKit.HPKE; nested extension"
       ]
     },
     {
@@ -729,9 +729,9 @@
       "index": 39,
       "identity": "CryptoKit.ext:HPKE.hashValue.getter",
       "name": "hashValue",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported-shape: member of extension CryptoKit.HPKE; nested extension",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported-shape: member of extension CryptoKit.HPKE; nested extension"
       ]
     },
     {
@@ -952,9 +952,9 @@
       "index": 67,
       "identity": "CryptoKit.ext:KEM.hashValue.getter",
       "name": "hashValue",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported-shape: member of extension CryptoKit.KEM; nested extension",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported-shape: member of extension CryptoKit.KEM; nested extension"
       ]
     },
     {
@@ -1043,9 +1043,9 @@
       "index": 77,
       "identity": "CryptoKit.ext:Digest.description.getter",
       "name": "description",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported-shape: member of extension CryptoKit.Digest; extension target is a protocol; witness and conforming-self dispatch are unmeasured",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported-shape: member of extension CryptoKit.Digest; extension target is a protocol; witness and conforming-self dispatch are unmeasured"
       ]
     },
     {
@@ -1088,9 +1088,9 @@
       "index": 82,
       "identity": "CryptoKit.ext:HPKE.hashValue.getter",
       "name": "hashValue",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported-shape: member of extension CryptoKit.HPKE; nested extension",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported-shape: member of extension CryptoKit.HPKE; nested extension"
       ]
     },
     {
@@ -1620,63 +1620,63 @@
       "index": 158,
       "identity": "CryptoKit.ext:AES.GCM.tag.getter",
       "name": "tag",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension"
       ]
     },
     {
       "index": 159,
       "identity": "CryptoKit.ext:AES.GCM.ciphertext.getter",
       "name": "ciphertext",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension"
       ]
     },
     {
       "index": 160,
       "identity": "CryptoKit.ext:AES.GCM.nonce.getter",
       "name": "nonce",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension"
       ]
     },
     {
       "index": 161,
       "identity": "CryptoKit.ext:AES.GCM.combined.getter",
       "name": "combined",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension"
       ]
     },
     {
       "index": 162,
       "identity": "CryptoKit.ext:AES.GCM.init(combined: Foundation.Data)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension"
       ]
     },
     {
       "index": 163,
       "identity": "CryptoKit.ext:AES.GCM.init(combined: D)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "inlinable: inlinable declaration; no function mangler names its symbol to resolve",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "inlinable: inlinable declaration; no function mangler names its symbol to resolve"
       ]
     },
     {
       "index": 164,
       "identity": "CryptoKit.ext:AES.GCM.init(nonce: CryptoKit.AES.GCM.Nonce, ciphertext: C, tag: T)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "generic-runtime: conformance requirement C : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "generic-runtime: conformance requirement C : Foundation.DataProtocol; no witness table is acquired"
       ]
     },
     {
@@ -1751,9 +1751,9 @@
       "index": 172,
       "identity": "CryptoKit.ext:SharedSecret.hashValue.getter",
       "name": "hashValue",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported-shape: member of extension CryptoKit.SharedSecret; extension has conformance",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported-shape: member of extension CryptoKit.SharedSecret; extension has conformance"
       ]
     },
     {
@@ -1778,9 +1778,9 @@
       "index": 175,
       "identity": "CryptoKit.ext:SharedSecret.description.getter",
       "name": "description",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported-shape: member of extension CryptoKit.SharedSecret; extension has conformance",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported-shape: member of extension CryptoKit.SharedSecret; extension has conformance"
       ]
     },
     {
@@ -1805,9 +1805,9 @@
       "index": 188,
       "identity": "CryptoKit.ext:Curve25519.KeyAgreement.PublicKey.init(_: D, kem: CryptoKit.HPKE.KEM)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired"
       ]
     },
     {
@@ -1860,9 +1860,9 @@
       "index": 194,
       "identity": "CryptoKit.ext:MessageAuthenticationCode.description.getter",
       "name": "description",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported-shape: member of extension CryptoKit.MessageAuthenticationCode; extension target is a protocol; witness and conforming-self dispatch are unmeasured",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported-shape: member of extension CryptoKit.MessageAuthenticationCode; extension target is a protocol; witness and conforming-self dispatch are unmeasured"
       ]
     },
     {
@@ -1896,9 +1896,9 @@
       "index": 198,
       "identity": "CryptoKit.ext:CryptoKitError.hashValue.getter",
       "name": "hashValue",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported-shape: member of extension CryptoKit.CryptoKitError; extension has conformance",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported-shape: member of extension CryptoKit.CryptoKitError; extension has conformance"
       ]
     },
     {
@@ -2240,18 +2240,18 @@
       "index": 233,
       "identity": "CryptoKit.ext:P256.KeyAgreement.PrivateKey.init()",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported-shape: member of extension CryptoKit.P256.KeyAgreement.PrivateKey; extension has conformance",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported-shape: member of extension CryptoKit.P256.KeyAgreement.PrivateKey; extension has conformance"
       ]
     },
     {
       "index": 234,
       "identity": "CryptoKit.ext:P256.KeyAgreement.PublicKey.init(_: D, kem: CryptoKit.HPKE.KEM)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired"
       ]
     },
     {
@@ -2267,18 +2267,18 @@
       "index": 236,
       "identity": "CryptoKit.ext:P384.KeyAgreement.PrivateKey.init()",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported-shape: member of extension CryptoKit.P384.KeyAgreement.PrivateKey; extension has conformance",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported-shape: member of extension CryptoKit.P384.KeyAgreement.PrivateKey; extension has conformance"
       ]
     },
     {
       "index": 237,
       "identity": "CryptoKit.ext:P384.KeyAgreement.PublicKey.init(_: D, kem: CryptoKit.HPKE.KEM)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired"
       ]
     },
     {
@@ -2294,18 +2294,18 @@
       "index": 239,
       "identity": "CryptoKit.ext:P521.KeyAgreement.PrivateKey.init()",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported-shape: member of extension CryptoKit.P521.KeyAgreement.PrivateKey; extension has conformance",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported-shape: member of extension CryptoKit.P521.KeyAgreement.PrivateKey; extension has conformance"
       ]
     },
     {
       "index": 240,
       "identity": "CryptoKit.ext:P521.KeyAgreement.PublicKey.init(_: D, kem: CryptoKit.HPKE.KEM)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired"
       ]
     },
     {
@@ -2348,9 +2348,9 @@
       "index": 245,
       "identity": "CryptoKit.ext:HPKE.hashValue.getter",
       "name": "hashValue",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported-shape: member of extension CryptoKit.HPKE; nested extension",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported-shape: member of extension CryptoKit.HPKE; nested extension"
       ]
     },
     {
@@ -2464,36 +2464,36 @@
       "index": 257,
       "identity": "CryptoKit.ext:XWingMLKEM768X25519.PrivateKey.init()",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported-shape: member of extension CryptoKit.XWingMLKEM768X25519.PrivateKey; extension has conformance",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported-shape: member of extension CryptoKit.XWingMLKEM768X25519.PrivateKey; extension has conformance"
       ]
     },
     {
       "index": 258,
       "identity": "CryptoKit.ext:XWingMLKEM768X25519.PrivateKey.init(seedRepresentation: D, publicKey: CryptoKit.XWingMLKEM768X25519.PublicKey?)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired"
       ]
     },
     {
       "index": 259,
       "identity": "CryptoKit.ext:XWingMLKEM768X25519.PrivateKey.init(integrityCheckedRepresentation: D)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired"
       ]
     },
     {
       "index": 260,
       "identity": "CryptoKit.ext:XWingMLKEM768X25519.PublicKey.init(_: D, kem: CryptoKit.HPKE.KEM)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired"
       ]
     },
     {
@@ -3333,18 +3333,18 @@
       "index": 346,
       "identity": "CryptoKit.ext:AES.GCM.init()",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension"
       ]
     },
     {
       "index": 347,
       "identity": "CryptoKit.ext:AES.GCM.init(data: D)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired"
       ]
     },
     {
@@ -5484,27 +5484,27 @@
       "index": 588,
       "identity": "CryptoKit.ext:P256.Signing.rawRepresentation.getter",
       "name": "rawRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported-shape: member of extension CryptoKit.P256.Signing; nested extension",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported-shape: member of extension CryptoKit.P256.Signing; nested extension"
       ]
     },
     {
       "index": 589,
       "identity": "CryptoKit.ext:P256.Signing.init(rawRepresentation: D)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired"
       ]
     },
     {
       "index": 590,
       "identity": "CryptoKit.ext:P256.Signing.init(derRepresentation: D)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired"
       ]
     },
     {
@@ -5520,9 +5520,9 @@
       "index": 592,
       "identity": "CryptoKit.ext:P256.Signing.derRepresentation.getter",
       "name": "derRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported-shape: member of extension CryptoKit.P256.Signing; nested extension",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported-shape: member of extension CryptoKit.P256.Signing; nested extension"
       ]
     },
     {
@@ -5574,27 +5574,27 @@
       "index": 598,
       "identity": "CryptoKit.ext:P384.Signing.rawRepresentation.getter",
       "name": "rawRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported-shape: member of extension CryptoKit.P384.Signing; nested extension",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported-shape: member of extension CryptoKit.P384.Signing; nested extension"
       ]
     },
     {
       "index": 599,
       "identity": "CryptoKit.ext:P384.Signing.init(rawRepresentation: D)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired"
       ]
     },
     {
       "index": 600,
       "identity": "CryptoKit.ext:P384.Signing.init(derRepresentation: D)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired"
       ]
     },
     {
@@ -5610,9 +5610,9 @@
       "index": 602,
       "identity": "CryptoKit.ext:P384.Signing.derRepresentation.getter",
       "name": "derRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported-shape: member of extension CryptoKit.P384.Signing; nested extension",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported-shape: member of extension CryptoKit.P384.Signing; nested extension"
       ]
     },
     {
@@ -5664,27 +5664,27 @@
       "index": 608,
       "identity": "CryptoKit.ext:P521.Signing.rawRepresentation.getter",
       "name": "rawRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported-shape: member of extension CryptoKit.P521.Signing; nested extension",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported-shape: member of extension CryptoKit.P521.Signing; nested extension"
       ]
     },
     {
       "index": 609,
       "identity": "CryptoKit.ext:P521.Signing.init(rawRepresentation: D)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired"
       ]
     },
     {
       "index": 610,
       "identity": "CryptoKit.ext:P521.Signing.init(derRepresentation: D)",
       "name": "(unnamed init)",
-      "reason": "not a function; only functions are bound",
+      "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired"
       ]
     },
     {
@@ -5700,9 +5700,9 @@
       "index": 612,
       "identity": "CryptoKit.ext:P521.Signing.derRepresentation.getter",
       "name": "derRepresentation",
-      "reason": "not a function; only functions are bound",
+      "reason": "unsupported-shape: member of extension CryptoKit.P521.Signing; nested extension",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "unsupported-shape: member of extension CryptoKit.P521.Signing; nested extension"
       ]
     },
     {

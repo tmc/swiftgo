@@ -3,7 +3,7 @@
 	"module": "CryptoKit",
 	"package": "cryptokit",
 	"minimum_macos": "26.0",
-	"interface": "/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/CryptoKit.framework/Versions/A/Modules/CryptoKit.swiftmodule/arm64e-apple-macos.swiftinterface",
+	"interface": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/CryptoKit.framework/Versions/A/Modules/CryptoKit.swiftmodule/arm64e-apple-macos.swiftinterface",
 	"library": "/System/Library/Frameworks/CryptoKit.framework/CryptoKit",
 	"library_identity": {
 		"macos_product_build": "25G83",
@@ -44,11 +44,11 @@
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "6b3893aff279f1588ab04fd6d5e356fef9f29ba114929821478fd8b9a5e89bd7"
+			"sha256": "deb28d1820db96453e6e522cafc5859111f80acf9df84272463cc449af3c4169"
 		},
 		{
 			"name": "cryptokit.gen.go",
-			"sha256": "5a147216fe06ee24b5fa79aebe71530b0d17bea188d57dfa793f8e262054430c"
+			"sha256": "0a6567e98608327a9b2c9c8319fceb3fe1a952b5f042c64e4ec16e8c024ab85d"
 		},
 		{
 			"name": "cryptokit.gen_test.go",

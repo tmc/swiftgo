@@ -14,12 +14,20 @@ import (
 	"github.com/tmc/swiftgo/swiftinterface"
 )
 
+type FrameworkSummary struct {
+	TotalDecls int            `json:"total_declarations"`
+	Accepted   int            `json:"accepted"`
+	Refused    int            `json:"refused"`
+	Refusals   map[string]int `json:"refusals,omitempty"`
+}
+
 type Summary struct {
-	TotalFrameworks int            `json:"total_frameworks"`
-	TotalDecls      int            `json:"total_declarations"`
-	Accepted        int            `json:"accepted"`
-	Refused         int            `json:"refused"`
-	Refusals        map[string]int `json:"refusals"`
+	TotalFrameworks int                         `json:"total_frameworks"`
+	TotalDecls      int                         `json:"total_declarations"`
+	Accepted        int                         `json:"accepted"`
+	Refused         int                         `json:"refused"`
+	ByFramework     map[string]FrameworkSummary `json:"by_framework"`
+	Refusals        map[string]int              `json:"refusals"`
 }
 
 func main() {
@@ -43,7 +51,10 @@ func main() {
 	lines := strings.Split(strings.TrimSpace(string(findOut)), "\n")
 	sort.Strings(lines)
 
-	summary := Summary{Refusals: make(map[string]int)}
+	summary := Summary{
+		ByFramework: make(map[string]FrameworkSummary),
+		Refusals:    make(map[string]int),
+	}
 
 	for _, iface := range lines {
 		if iface == "" {
@@ -103,11 +114,23 @@ func main() {
 		}
 
 		summary.TotalFrameworks++
-		summary.TotalDecls += len(res.Accepted) + len(res.Refused)
-		summary.Accepted += len(res.Accepted)
-		summary.Refused += len(res.Refused)
+		nAcc := len(res.Accepted)
+		nRef := len(res.Refused)
+		summary.TotalDecls += nAcc + nRef
+		summary.Accepted += nAcc
+		summary.Refused += nRef
+
+		fwRefusals := make(map[string]int)
 		for _, ref := range res.Refused {
 			summary.Refusals[ref.Reason]++
+			fwRefusals[ref.Reason]++
+		}
+
+		summary.ByFramework[mod] = FrameworkSummary{
+			TotalDecls: nAcc + nRef,
+			Accepted:   nAcc,
+			Refused:    nRef,
+			Refusals:   fwRefusals,
 		}
 	}
 

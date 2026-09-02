@@ -4370,6 +4370,7 @@ func (v *SymmetricKeySize) Close() error {
 //	(unnamed init): generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired
 //	(unnamed init): generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired
 //	(unnamed init): generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement C : Foundation.DataProtocol; no witness table is acquired
 //	(unnamed init): generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired
 //	(unnamed init): generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired
 //	(unnamed init): generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired
@@ -4383,6 +4384,20 @@ func (v *SymmetricKeySize) Close() error {
 //	(unnamed init): generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired
 //	(unnamed init): generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired
 //	(unnamed init): generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
 //	(unnamed init): generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
 //	(unnamed init): generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
 //	(unnamed init): generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
@@ -4416,28 +4431,7 @@ func (v *SymmetricKeySize) Close() error {
 //	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
-//	(unnamed init): not a function; only functions are bound
+//	(unnamed init): inlinable: inlinable declaration; no function mangler names its symbol to resolve
 //	(unnamed init): protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
 //	(unnamed init): protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
 //	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
@@ -4465,6 +4459,12 @@ func (v *SymmetricKeySize) Close() error {
 //	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
 //	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
 //	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
+//	(unnamed init): unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension
+//	(unnamed init): unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension
+//	(unnamed init): unsupported-shape: member of extension CryptoKit.P256.KeyAgreement.PrivateKey; extension has conformance
+//	(unnamed init): unsupported-shape: member of extension CryptoKit.P384.KeyAgreement.PrivateKey; extension has conformance
+//	(unnamed init): unsupported-shape: member of extension CryptoKit.P521.KeyAgreement.PrivateKey; extension has conformance
+//	(unnamed init): unsupported-shape: member of extension CryptoKit.XWingMLKEM768X25519.PrivateKey; extension has conformance
 //	==: generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
 //	==: generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
 //	==: generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
@@ -4595,10 +4595,10 @@ func (v *SymmetricKeySize) Close() error {
 //	byteCount: property accessor is unresolved or unsupported
 //	byteCount: property accessor is unresolved or unsupported
 //	byteCount: static receiver property is unsupported
-//	ciphertext: not a function; only functions are bound
 //	ciphertext: unsupported property type
-//	combined: not a function; only functions are bound
+//	ciphertext: unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension
 //	combined: unsupported property type
+//	combined: unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension
 //	compactRepresentation: unsupported property type
 //	compactRepresentation: unsupported property type
 //	compactRepresentation: unsupported property type
@@ -4623,9 +4623,6 @@ func (v *SymmetricKeySize) Close() error {
 //	decapsulate: generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
 //	decapsulate: protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
 //	decapsulate: throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second
-//	derRepresentation: not a function; only functions are bound
-//	derRepresentation: not a function; only functions are bound
-//	derRepresentation: not a function; only functions are bound
 //	derRepresentation: unsupported property type
 //	derRepresentation: unsupported property type
 //	derRepresentation: unsupported property type
@@ -4638,13 +4635,13 @@ func (v *SymmetricKeySize) Close() error {
 //	derRepresentation: unsupported property type
 //	derRepresentation: unsupported property type
 //	derRepresentation: unsupported property type
+//	derRepresentation: unsupported-shape: member of extension CryptoKit.P256.Signing; nested extension
+//	derRepresentation: unsupported-shape: member of extension CryptoKit.P384.Signing; nested extension
+//	derRepresentation: unsupported-shape: member of extension CryptoKit.P521.Signing; nested extension
 //	deriveKey: generic receiver parent
 //	deriveKey: generic receiver parent
 //	deriveKey: generic receiver parent
 //	deriveKey: generic receiver parent
-//	description: not a function; only functions are bound
-//	description: not a function; only functions are bound
-//	description: not a function; only functions are bound
 //	description: property accessor is unresolved or unsupported
 //	description: property accessor is unresolved or unsupported
 //	description: property accessor is unresolved or unsupported
@@ -4654,6 +4651,9 @@ func (v *SymmetricKeySize) Close() error {
 //	description: property accessor is unresolved or unsupported
 //	description: property accessor is unresolved or unsupported
 //	description: property accessor is unresolved or unsupported
+//	description: unsupported-shape: member of extension CryptoKit.Digest; extension target is a protocol; witness and conforming-self dispatch are unmeasured
+//	description: unsupported-shape: member of extension CryptoKit.MessageAuthenticationCode; extension target is a protocol; witness and conforming-self dispatch are unmeasured
+//	description: unsupported-shape: member of extension CryptoKit.SharedSecret; extension has conformance
 //	encapsulate: protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
 //	encapsulate: throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second
 //	encapsulate: throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second
@@ -4691,13 +4691,6 @@ func (v *SymmetricKeySize) Close() error {
 //	hash: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
 //	hash: unsupported-shape: member of extension CryptoKit.KEM; nested extension
 //	hash: unsupported-shape: member of extension CryptoKit.SharedSecret; extension has conformance
-//	hashValue: not a function; only functions are bound
-//	hashValue: not a function; only functions are bound
-//	hashValue: not a function; only functions are bound
-//	hashValue: not a function; only functions are bound
-//	hashValue: not a function; only functions are bound
-//	hashValue: not a function; only functions are bound
-//	hashValue: not a function; only functions are bound
 //	hashValue: property accessor is unresolved or unsupported
 //	hashValue: property accessor is unresolved or unsupported
 //	hashValue: property accessor is unresolved or unsupported
@@ -4708,6 +4701,13 @@ func (v *SymmetricKeySize) Close() error {
 //	hashValue: property accessor is unresolved or unsupported
 //	hashValue: property accessor is unresolved or unsupported
 //	hashValue: property accessor is unresolved or unsupported
+//	hashValue: unsupported-shape: member of extension CryptoKit.CryptoKitError; extension has conformance
+//	hashValue: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
+//	hashValue: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
+//	hashValue: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
+//	hashValue: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
+//	hashValue: unsupported-shape: member of extension CryptoKit.KEM; nested extension
+//	hashValue: unsupported-shape: member of extension CryptoKit.SharedSecret; extension has conformance
 //	hkdfDerivedSymmetricKey: generic-runtime: conformance requirement H : CryptoKit.HashFunction; no witness table is acquired
 //	hpkeRepresentation: protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
 //	hpkeRepresentation: unsupported-shape: member of extension CryptoKit.Curve25519.KeyAgreement.PublicKey; extension has conformance
@@ -4741,8 +4741,8 @@ func (v *SymmetricKeySize) Close() error {
 //	makeIterator: unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension
 //	makeIterator: unsupported-shape: member of extension CryptoKit.Digest; extension target is a protocol; witness and conforming-self dispatch are unmeasured
 //	makeIterator: unsupported-shape: member of extension CryptoKit.MessageAuthenticationCode; extension target is a protocol; witness and conforming-self dispatch are unmeasured
-//	nonce: not a function; only functions are bound
 //	nonce: unsupported property type
+//	nonce: unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension
 //	open: generic-runtime: conformance requirement AuthenticatedData : Foundation.DataProtocol; no witness table is acquired
 //	open: generic-runtime: conformance requirement C : Foundation.DataProtocol; no witness table is acquired
 //	open: generic-runtime: conformance requirement C : Foundation.DataProtocol; no witness table is acquired
@@ -4776,9 +4776,6 @@ func (v *SymmetricKeySize) Close() error {
 //	publicKey: unsupported property type
 //	publicKey: unsupported property type
 //	publicKey: unsupported property type
-//	rawRepresentation: not a function; only functions are bound
-//	rawRepresentation: not a function; only functions are bound
-//	rawRepresentation: not a function; only functions are bound
 //	rawRepresentation: unsupported property type
 //	rawRepresentation: unsupported property type
 //	rawRepresentation: unsupported property type
@@ -4800,6 +4797,9 @@ func (v *SymmetricKeySize) Close() error {
 //	rawRepresentation: unsupported property type
 //	rawRepresentation: unsupported property type
 //	rawRepresentation: unsupported property type
+//	rawRepresentation: unsupported-shape: member of extension CryptoKit.P256.Signing; nested extension
+//	rawRepresentation: unsupported-shape: member of extension CryptoKit.P384.Signing; nested extension
+//	rawRepresentation: unsupported-shape: member of extension CryptoKit.P521.Signing; nested extension
 //	seal: generic-runtime: conformance requirement M : Foundation.DataProtocol; no witness table is acquired
 //	seal: generic-runtime: conformance requirement M : Foundation.DataProtocol; no witness table is acquired
 //	seal: generic-runtime: conformance requirement Plaintext : Foundation.DataProtocol; no witness table is acquired
@@ -4835,8 +4835,8 @@ func (v *SymmetricKeySize) Close() error {
 //	signature: generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
 //	signature: generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
 //	signature: generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
-//	tag: not a function; only functions are bound
 //	tag: unsupported property type
+//	tag: unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension
 //	unwrap: generic-runtime: conformance requirement WrappedKey : Foundation.DataProtocol; no witness table is acquired
 //	update: generic receiver parent
 //	update: inlinable: inlinable declaration; no function mangler names its symbol to resolve
