@@ -548,27 +548,38 @@ const (
 // static open(_:) to "parameter 0 has type CryptoKit.ChaChaPoly.SealedBox".
 // "static receiver property is unsupported" (2) now reads as the
 // classifier's own protocol-static reason, one row each.
+// The symbol-resolution slice (docs/specs/symbol-resolution-2026-09-02.md)
+// lifted the members of CryptoKit's nested-type extensions (AES.GCM, HPKE
+// and their kin) out of the extension scope, so the two "member of extension
+// ...; nested extension" rows (15 and 7) are gone and those declarations
+// carry the refusal their receiver earns: "receiver parent is not a
+// resilient struct" 69 -> 83, "unsupported property type" 96 -> 106,
+// "property accessor is unresolved or unsupported" 28 -> 33, "initializer
+// is ambiguous or unsupported" 4 -> 6, and two reasons cross the threshold,
+// "unmeasured: Array parameter result" (5) and "name is not spellable as a
+// Go identifier" (6). "not a function" 41 -> 36: five nested nominals are
+// now members of their parent and are counted there. Accepted stays at 81.
 var k1TopRefusals = map[string]int{
-	"unsupported property type":                 96,
-	"receiver parent is not a resilient struct": 69,
+	"unsupported property type":                 106,
+	"receiver parent is not a resilient struct": 83,
 	"generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired":        50,
-	"not a function; only functions are bound":                                                                  41,
+	"not a function; only functions are bound":                                                                  36,
 	"generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired": 30,
-	"property accessor is unresolved or unsupported":                                                            28,
+	"property accessor is unresolved or unsupported":                                                            33,
 	"throws-unmeasured: throwing init; only a throwing function's error register is measured":                   25,
 	"generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired":     18,
 	"generic receiver parent":    15,
 	"generic: generic signature": 15,
-	"unsupported-shape: member of extension CryptoKit.HPKE; nested extension":                                           15,
 	"generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired":       12,
 	"unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured":  8,
 	"generic-runtime: conformance requirement D : CryptoKit.Digest; no witness table is acquired":                       7,
 	"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol":      7,
-	"unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension":                                        7,
 	"generic-runtime: conformance requirement SK : CryptoKit.HPKEDiffieHellmanPrivateKey; no witness table is acquired": 6,
-	"initializer is ambiguous or unsupported":                                                                           4,
-	"metatype-self: static method; self is type metadata, which is not obtained":                                        1,
-	"generic-runtime: conformance requirement S : Foundation.DataProtocol; no witness table is acquired":                5,
+	"initializer is ambiguous or unsupported":                                                            6,
+	"unmeasured: Array parameter result":                                                                 5,
+	"name is not spellable as a Go identifier":                                                           6,
+	"metatype-self: static method; self is type metadata, which is not obtained":                         1,
+	"generic-runtime: conformance requirement S : Foundation.DataProtocol; no witness table is acquired": 5,
 	// The five throwing receiver methods (KEM encapsulate/decapsulate and
 	// sharedSecretFromKeyAgreement) were frozen under the B4 reason until
 	// throwing receiver methods were admitted

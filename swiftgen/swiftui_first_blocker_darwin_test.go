@@ -24,7 +24,7 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 	// refused only because that type had no bound member and so no
 	// receiver wrapper. Both are named in requireAcceptedBaseline's doc
 	// comment; nothing was lost.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(res.Accepted), len(res.Refused), 410)
+	requireAcceptedBaseline(t, len(parsed.Decls), len(res.Accepted), len(res.Refused), 412)
 
 	type row struct {
 		reason string
@@ -105,7 +105,7 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		"generic runtime witness table":         588,
 		"inlinable symbol resolution":           91,
 		"inout parameter storage":               50,
-		"macOS unavailable":                     82,
+		"macOS unavailable":                     83,
 		"mutating self storage":                 21,
 		"nested extension":                      21,
 		"nested receiver kind":                  8,
@@ -140,8 +140,8 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		// name clash, and 22 enum operators left receiver parent kind
 		// (60 -> 38) for Go identifier spelling too.
 		"Go identifier spelling":    112,
-		"Go name clash":             1,
-		"function mangling":         5,
+		"Go name clash":             2,
+		"function mangling":         1,
 		"static property accessors": 3,
 		"static property metatype":  8,
 	}

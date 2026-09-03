@@ -1977,18 +1977,25 @@ func (t *scopeTracker) scope() (ScopeKind, string, DeclKind, bool, bool, bool, b
 	return ScopeTopLevel, "", "", false, false, false, false, false
 }
 
-// localNestedTypeScope reports a public, non-generic struct declared in a
-// chain of public, non-generic struct or enum declarations inside a simple
-// extension of a local public nominal. Usually the outer parent header was
-// already consumed; when it follows the extension, Parse's second pass reads
-// it from the first pass. Anything outside that measured shape is left to the
-// conservative extension rule in scope.
+// localNestedTypeScope reports a public, non-generic struct or enum declared
+// in a chain of public, non-generic struct or enum declarations inside a
+// simple extension of a local public nominal. Usually the outer parent header
+// was already consumed; when it follows the extension, Parse's second pass
+// reads it from the first pass. Anything outside that measured shape is left
+// to the conservative extension rule in scope.
+//
+// The enum leaf was admitted after the 147-framework census counted its
+// members: a member of an enum declared inside an extension block was refused
+// as "nested extension" whatever its own shape, and the same member written in
+// the enum's own body was classified on that shape. The compiler mangles the
+// two alike (TestK7NestedEnumInExtension pins the receiver path), so the
+// difference was the parser's and not the declaration's.
 func (t *scopeTracker) localNestedTypeScope(module string, decls, knownDecls []Decl) (scopeFrame, bool) {
 	if t.lost || len(t.stack) < 2 {
 		return scopeFrame{}, false
 	}
 	nested, ok := localNestedScope(t.stack, module, decls, knownDecls)
-	if !ok || nested.declKind != KindStruct {
+	if !ok || (nested.declKind != KindStruct && nested.declKind != KindEnum) {
 		return scopeFrame{}, false
 	}
 	return nested, true
@@ -2021,20 +2028,28 @@ func localNestedScope(stack []scopeFrame, module string, decls, knownDecls []Dec
 	return parent, true
 }
 
+// localExtensionParent resolves the nominal a simple local extension extends
+// to its declaration: a public, non-generic struct, enum or final class of
+// this module. A dotted target names a nested nominal, and each segment after
+// the first is resolved as a public, non-generic struct or enum declared in
+// the body of the one before it -- the same chain localNestedScope walks
+// downward from the extension, walked upward from its header. The whole path
+// is read, never assumed: a segment declared in no body, in more than one, or
+// as a class or a generic refuses the extension.
 func localExtensionParent(ext scopeFrame, module string, decls, knownDecls []Decl) (Decl, bool) {
 	if ext.kind != ScopeExtension || !ext.extQualified || ext.extModule != module ||
-		ext.extNominal == "" || strings.Contains(ext.extNominal, ".") ||
-		ext.extConformance || ext.extWhere || ext.extGeneric {
+		ext.extNominal == "" || ext.extConformance || ext.extWhere || ext.extGeneric {
 		return Decl{}, false
 	}
-	var match Decl
-	found := false
 	if knownDecls != nil {
 		decls = knownDecls
 	}
+	parts := strings.Split(ext.extNominal, ".")
+	var match Decl
+	found := false
 	for i := range decls {
 		d := decls[i]
-		if d.Scope != ScopeTopLevel || d.Name != ext.extNominal {
+		if d.Scope != ScopeTopLevel || d.Name != parts[0] {
 			continue
 		}
 		switch d.Kind {
@@ -2051,7 +2066,35 @@ func localExtensionParent(ext scopeFrame, module string, decls, knownDecls []Dec
 		}
 		match, found = d, true
 	}
-	return match, found
+	if !found {
+		return Decl{}, false
+	}
+	for k := 1; k < len(parts); k++ {
+		if match.Kind == KindClass {
+			return Decl{}, false
+		}
+		parent := strings.Join(parts[:k], ".")
+		var next Decl
+		nextFound := false
+		for i := range decls {
+			d := decls[i]
+			if d.Scope != ScopeType || d.ParentType != parent || d.Name != parts[k] {
+				continue
+			}
+			if d.Kind != KindStruct && d.Kind != KindEnum {
+				continue
+			}
+			if nextFound || !d.IsPublic || len(d.GenericParams) != 0 || d.GenericParamsUnread {
+				return Decl{}, false
+			}
+			next, nextFound = d, true
+		}
+		if !nextFound {
+			return Decl{}, false
+		}
+		match = next
+	}
+	return match, true
 }
 
 // needsOrderIndependentNestedPass reports whether the first pass found the

@@ -32,7 +32,7 @@ func TestB3FrameworkSoleCounterfactual(t *testing.T) {
 	// refused only because that type had no bound member and so no
 	// receiver wrapper. Both are named in requireAcceptedBaseline's doc
 	// comment; nothing was lost.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 410)
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 412)
 
 	type familyCount = struct {
 		Population int

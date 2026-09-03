@@ -3701,3 +3701,59 @@ extension StaticxPoint {
     // like one written in the body.
     public static func origin(_ bias: Int) -> StaticxPoint { StaticxPoint(x: bias, y: bias &* 2) }
 }
+
+// Symbol resolution slice (docs/specs/symbol-resolution-2026-09-02.md).
+//
+// Two nested-extension shapes the parser now lifts to the parent's own
+// scope, and two foreign scalar spellings the mangler now writes.
+//
+// SrxHost.Mode is an enum declared in a same-module extension of a top-level
+// struct; SrxHost.Inner is a struct declared beside it, and SrxHost.Inner.Deep
+// is a struct declared in an extension whose target is itself nested. The
+// compiler mangles every one of them as if written in the parent's body:
+//   $s12swiftfixture7SrxHostV5InnerV4DeepV10quadrupledSivg
+//   $s12swiftfixture7SrxHostV4ModeO7doubledSivg
+// Mode's members stay refused (enum receivers are out of scope); Inner's and
+// Deep's bind through the value chain.
+public struct SrxHost {
+    public var n: Swift.Int
+    public init(n: Swift.Int) { self.n = n }
+}
+
+extension swiftfixture.SrxHost {
+    public enum Mode: Swift.Int {
+        case slow = 3
+        case fast = 7
+        public var doubled: Swift.Int { return rawValue &* 2 }
+        public static var count: Swift.Int { return 2 }
+    }
+    public struct Inner {
+        public var n: Swift.Int
+        public init(n: Swift.Int) { self.n = n }
+        public var tripled: Swift.Int { return n &* 3 }
+    }
+}
+
+extension swiftfixture.SrxHost.Inner {
+    public struct Deep {
+        public var n: Swift.Int
+        public init(n: Swift.Int) { self.n = n }
+        public var quadrupled: Swift.Int { return n &* 4 }
+        public var label: Swift.String { return "deep\(n)" }
+    }
+}
+
+// SrxTimed carries the two spellings the SDK census refused for want of a
+// nominal kind: Foundation.TimeInterval (a typealias of Swift.Double, mangled
+// Sd) and CoreFoundation.CGFloat (a struct of CoreGraphics, mangled
+// 12CoreGraphics7CGFloatV). The interface prints CGFloat as
+// CoreFoundation.CGFloat; the symbol names CoreGraphics:
+//   $s12swiftfixture8SrxTimedV7elapsedSdvg
+//   $s12swiftfixture8SrxTimedV5width12CoreGraphics7CGFloatVvg
+public struct SrxTimed {
+    public var elapsed: Foundation.TimeInterval
+    public var width: CGFloat
+    public init(n: Swift.Int) { self.elapsed = Foundation.TimeInterval(n) / 4; self.width = CGFloat(n) * 1.5 }
+    public var halfElapsed: Foundation.TimeInterval { return elapsed / 2 }
+    public var doubleWidth: CGFloat { return width * 2 }
+}

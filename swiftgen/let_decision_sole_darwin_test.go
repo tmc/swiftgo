@@ -34,7 +34,7 @@ func TestStoredLetDecisionSiteCounterfactual(t *testing.T) {
 	// refused only because that type had no bound member and so no
 	// receiver wrapper. Both are named in requireAcceptedBaseline's doc
 	// comment; nothing was lost.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(current.Accepted), len(current.Refused), 410)
+	requireAcceptedBaseline(t, len(parsed.Decls), len(current.Accepted), len(current.Refused), 412)
 	if len(population) == 0 {
 		t.Fatal("no stored let reached property accessor derivation")
 	}

@@ -5595,6 +5595,8 @@ func (v *SymmetricKeySize) Close() error {
 //	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer is ambiguous or unsupported
+//	(unnamed init): initializer is ambiguous or unsupported
+//	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): inlinable: inlinable declaration; no function mangler names its symbol to resolve
 //	(unnamed init): protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
 //	(unnamed init): protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
@@ -5623,8 +5625,6 @@ func (v *SymmetricKeySize) Close() error {
 //	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
 //	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
 //	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
-//	(unnamed init): unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension
-//	(unnamed init): unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension
 //	(unnamed init): unsupported-shape: member of extension CryptoKit.P256.KeyAgreement.PrivateKey; extension has conformance
 //	(unnamed init): unsupported-shape: member of extension CryptoKit.P384.KeyAgreement.PrivateKey; extension has conformance
 //	(unnamed init): unsupported-shape: member of extension CryptoKit.P521.KeyAgreement.PrivateKey; extension has conformance
@@ -5633,13 +5633,13 @@ func (v *SymmetricKeySize) Close() error {
 //	==: generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
 //	==: generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
 //	==: name is not spellable as a Go identifier
+//	==: name is not spellable as a Go identifier
+//	==: name is not spellable as a Go identifier
+//	==: name is not spellable as a Go identifier
+//	==: name is not spellable as a Go identifier
+//	==: name is not spellable as a Go identifier
 //	==: unsupported-shape: member of extension CryptoKit.CryptoKitError; extension has conformance
 //	==: unsupported-shape: member of extension CryptoKit.Digest; extension target is a protocol; witness and conforming-self dispatch are unmeasured
-//	==: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
-//	==: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
-//	==: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
-//	==: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
-//	==: unsupported-shape: member of extension CryptoKit.KEM; nested extension
 //	==: unsupported-shape: member of extension CryptoKit.MessageAuthenticationCode; extension target is a protocol; witness and conforming-self dispatch are unmeasured
 //	==: unsupported-shape: member of extension CryptoKit.SharedSecret; extension has conformance
 //	==: unsupported-shape: member of extension CryptoKit.SymmetricKey; extension has conformance
@@ -5652,9 +5652,9 @@ func (v *SymmetricKeySize) Close() error {
 //	CryptoKitError: not a function; only functions are bound
 //	Curve25519: not a function; only functions are bound
 //	DHKEM: receiver parent is not a resilient struct
-//	ECDSASignature: not a function; only functions are bound
-//	ECDSASignature: not a function; only functions are bound
-//	ECDSASignature: not a function; only functions are bound
+//	ECDSASignature: receiver parent is not a resilient struct
+//	ECDSASignature: receiver parent is not a resilient struct
+//	ECDSASignature: receiver parent is not a resilient struct
 //	EncapsulationResult: receiver parent is not a resilient struct
 //	Errors: receiver parent is not a resilient struct
 //	Errors: receiver parent is not a resilient struct
@@ -5683,7 +5683,7 @@ func (v *SymmetricKeySize) Close() error {
 //	MLKEM1024: receiver parent is not a resilient struct
 //	MLKEM768: not a function; only functions are bound
 //	MLKEM768: receiver parent is not a resilient struct
-//	Nonce: not a function; only functions are bound
+//	Nonce: receiver parent is not a resilient struct
 //	Nonce: receiver parent is not a resilient struct
 //	P256: not a function; only functions are bound
 //	P256: receiver parent is not a resilient struct
@@ -5736,7 +5736,7 @@ func (v *SymmetricKeySize) Close() error {
 //	SHA3_512Digest: not a function; only functions are bound
 //	SHA512: not a function; only functions are bound
 //	SHA512Digest: not a function; only functions are bound
-//	SealedBox: not a function; only functions are bound
+//	SealedBox: receiver parent is not a resilient struct
 //	SealedBox: receiver parent is not a resilient struct
 //	SecureEnclave: not a function; only functions are bound
 //	Sender: receiver parent is not a resilient struct
@@ -5750,9 +5750,9 @@ func (v *SymmetricKeySize) Close() error {
 //	SymmetricKeySize: not a function; only functions are bound
 //	XWingMLKEM768X25519: not a function; only functions are bound
 //	aead: unsupported property type
-//	allCases: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
-//	allCases: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
-//	allCases: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
+//	allCases: unmeasured: Array parameter result
+//	allCases: unmeasured: Array parameter result
+//	allCases: unmeasured: Array parameter result
 //	authenticationCode: generic receiver parent
 //	bitCount: property accessor is unresolved or unsupported
 //	blockByteCount: metatype-self: static property of protocol HashFunction; the self register is measured for a non-generic struct, a non-generic enum and a non-generic final class, and a protocol is none of them
@@ -5760,9 +5760,9 @@ func (v *SymmetricKeySize) Close() error {
 //	byteCount: property accessor is unresolved or unsupported
 //	byteCount: property accessor is unresolved or unsupported
 //	ciphertext: unsupported property type
-//	ciphertext: unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension
+//	ciphertext: unsupported property type
 //	combined: unsupported property type
-//	combined: unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension
+//	combined: unsupported property type
 //	compactRepresentation: unsupported property type
 //	compactRepresentation: unsupported property type
 //	compactRepresentation: unsupported property type
@@ -5799,9 +5799,9 @@ func (v *SymmetricKeySize) Close() error {
 //	derRepresentation: unsupported property type
 //	derRepresentation: unsupported property type
 //	derRepresentation: unsupported property type
-//	derRepresentation: unsupported-shape: member of extension CryptoKit.P256.Signing; nested extension
-//	derRepresentation: unsupported-shape: member of extension CryptoKit.P384.Signing; nested extension
-//	derRepresentation: unsupported-shape: member of extension CryptoKit.P521.Signing; nested extension
+//	derRepresentation: unsupported property type
+//	derRepresentation: unsupported property type
+//	derRepresentation: unsupported property type
 //	deriveKey: generic receiver parent
 //	deriveKey: generic receiver parent
 //	deriveKey: generic receiver parent
@@ -5840,6 +5840,11 @@ func (v *SymmetricKeySize) Close() error {
 //	hash: inlinable: inlinable declaration; no function mangler names its symbol to resolve
 //	hash: inlinable: inlinable declaration; no function mangler names its symbol to resolve
 //	hash: receiver parent is not a resilient struct
+//	hash: receiver parent is not a resilient struct
+//	hash: receiver parent is not a resilient struct
+//	hash: receiver parent is not a resilient struct
+//	hash: receiver parent is not a resilient struct
+//	hash: receiver parent is not a resilient struct
 //	hash: unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured
 //	hash: unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured
 //	hash: unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured
@@ -5849,11 +5854,6 @@ func (v *SymmetricKeySize) Close() error {
 //	hash: unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured
 //	hash: unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured
 //	hash: unsupported-shape: member of extension CryptoKit.CryptoKitError; extension has conformance
-//	hash: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
-//	hash: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
-//	hash: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
-//	hash: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
-//	hash: unsupported-shape: member of extension CryptoKit.KEM; nested extension
 //	hash: unsupported-shape: member of extension CryptoKit.SharedSecret; extension has conformance
 //	hashValue: property accessor is unresolved or unsupported
 //	hashValue: property accessor is unresolved or unsupported
@@ -5865,12 +5865,12 @@ func (v *SymmetricKeySize) Close() error {
 //	hashValue: property accessor is unresolved or unsupported
 //	hashValue: property accessor is unresolved or unsupported
 //	hashValue: property accessor is unresolved or unsupported
+//	hashValue: property accessor is unresolved or unsupported
+//	hashValue: property accessor is unresolved or unsupported
+//	hashValue: property accessor is unresolved or unsupported
+//	hashValue: property accessor is unresolved or unsupported
+//	hashValue: property accessor is unresolved or unsupported
 //	hashValue: unsupported-shape: member of extension CryptoKit.CryptoKitError; extension has conformance
-//	hashValue: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
-//	hashValue: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
-//	hashValue: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
-//	hashValue: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
-//	hashValue: unsupported-shape: member of extension CryptoKit.KEM; nested extension
 //	hashValue: unsupported-shape: member of extension CryptoKit.SharedSecret; extension has conformance
 //	hkdfDerivedSymmetricKey: generic-runtime: conformance requirement H : CryptoKit.HashFunction; no witness table is acquired
 //	hpkeRepresentation: protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
@@ -5902,17 +5902,17 @@ func (v *SymmetricKeySize) Close() error {
 //	kdf: unsupported property type
 //	kem: unsupported property type
 //	makeIterator: unmeasured: Array parameter result
-//	makeIterator: unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension
+//	makeIterator: unmeasured: Array parameter result
 //	makeIterator: unsupported-shape: member of extension CryptoKit.Digest; extension target is a protocol; witness and conforming-self dispatch are unmeasured
 //	makeIterator: unsupported-shape: member of extension CryptoKit.MessageAuthenticationCode; extension target is a protocol; witness and conforming-self dispatch are unmeasured
 //	nonce: unsupported property type
-//	nonce: unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension
-//	open: generic-runtime: conformance requirement AuthenticatedData : Foundation.DataProtocol; no witness table is acquired
+//	nonce: unsupported property type
 //	open: generic-runtime: conformance requirement C : Foundation.DataProtocol; no witness table is acquired
 //	open: generic-runtime: conformance requirement C : Foundation.DataProtocol; no witness table is acquired
 //	open: parameter 0 has type "CryptoKit.ChaChaPoly.SealedBox": type "CryptoKit.ChaChaPoly.SealedBox" has no measured Go lowering
+//	open: parameter 0 type SealedBox cannot be constructed; its initializer is not bound
 //	open: receiver parent is not a resilient struct
-//	open: unsupported-shape: member of extension CryptoKit.AES; nested extension
+//	open: receiver parent is not a resilient struct
 //	pemRepresentation: property accessor is unresolved or unsupported
 //	pemRepresentation: property accessor is unresolved or unsupported
 //	pemRepresentation: property accessor is unresolved or unsupported
@@ -5953,13 +5953,13 @@ func (v *SymmetricKeySize) Close() error {
 //	rawRepresentation: unsupported property type
 //	rawRepresentation: unsupported property type
 //	rawRepresentation: unsupported property type
-//	rawRepresentation: unsupported-shape: member of extension CryptoKit.P256.Signing; nested extension
-//	rawRepresentation: unsupported-shape: member of extension CryptoKit.P384.Signing; nested extension
-//	rawRepresentation: unsupported-shape: member of extension CryptoKit.P521.Signing; nested extension
+//	rawRepresentation: unsupported property type
+//	rawRepresentation: unsupported property type
+//	rawRepresentation: unsupported property type
 //	seal: generic-runtime: conformance requirement M : Foundation.DataProtocol; no witness table is acquired
 //	seal: generic-runtime: conformance requirement M : Foundation.DataProtocol; no witness table is acquired
-//	seal: generic-runtime: conformance requirement Plaintext : Foundation.DataProtocol; no witness table is acquired
-//	seal: generic-runtime: conformance requirement Plaintext : Foundation.DataProtocol; no witness table is acquired
+//	seal: receiver parent is not a resilient struct
+//	seal: receiver parent is not a resilient struct
 //	seal: receiver parent is not a resilient struct
 //	seal: receiver parent is not a resilient struct
 //	seedRepresentation: unsupported property type
@@ -5992,8 +5992,8 @@ func (v *SymmetricKeySize) Close() error {
 //	signature: generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
 //	signature: generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
 //	tag: unsupported property type
-//	tag: unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension
-//	unwrap: generic-runtime: conformance requirement WrappedKey : Foundation.DataProtocol; no witness table is acquired
+//	tag: unsupported property type
+//	unwrap: receiver parent is not a resilient struct
 //	update: generic receiver parent
 //	update: inlinable: inlinable declaration; no function mangler names its symbol to resolve
 //	update: mutating-self: mutating method; self is inout and its storage is unmeasured
@@ -6013,7 +6013,7 @@ func (v *SymmetricKeySize) Close() error {
 //	withUnsafeBytes: generic: generic signature
 //	withUnsafeBytes: generic: generic signature
 //	withUnsafeBytes: generic: generic signature
-//	wrap: unsupported-shape: member of extension CryptoKit.AES; nested extension
+//	wrap: parameter 0 type SymmetricKey cannot be constructed; its initializer is not bound
 //	x963DerivedSymmetricKey: generic-runtime: conformance requirement H : CryptoKit.HashFunction; no witness table is acquired
 //	x963Representation: unsupported property type
 //	x963Representation: unsupported property type

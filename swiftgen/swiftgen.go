@@ -4710,17 +4710,25 @@ func emitReceiverArgs(b *bytes.Buffer, params []string, prefix, fail string) {
 // setter takes a float32; every other admitted setter takes the Int the
 // setter suite writes.
 func setterParamType(goType string) string {
-	if goType == "float32" {
-		return "float32"
+	switch goType {
+	case "float32", "float64":
+		return goType
 	}
 	return "int"
 }
 
 // setterArgExpr renders the one swiftcall.Arg a property setter passes: the
-// bits of a Float in the low 32 of a v register, or an Int in x0.
+// bits of a Float in the low 32 of a v register, the bits of a Double in d0,
+// or an Int in x0. The setter's plan names the register class, and the
+// wrapper has to agree with it; before the symbol-resolution slice no
+// settable Double property reached the emitter, so the plan said KindFloat
+// while the wrapper took an int, and nothing ran either.
 func setterArgExpr(goType string) string {
-	if goType == "float32" {
+	switch goType {
+	case "float32":
 		return "swiftcall.Float(uint64(math.Float32bits(x)))"
+	case "float64":
+		return "swiftcall.Float(math.Float64bits(x))"
 	}
 	return "swiftcall.Int(uintptr(x))"
 }

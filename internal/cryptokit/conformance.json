@@ -582,38 +582,43 @@
     },
     {
       "index": 1,
-      "identity": "CryptoKit.ext:HPKE.==:a=CryptoKit.HPKE.KDF#false:b=CryptoKit.HPKE.KDF#false-\u003eSwift.Bool",
+      "identity": "CryptoKit.HPKE.KDF.==:a=CryptoKit.HPKE.KDF#false:b=CryptoKit.HPKE.KDF#false-\u003eSwift.Bool",
       "name": "==",
-      "reason": "unsupported-shape: member of extension CryptoKit.HPKE; nested extension",
+      "reason": "name is not spellable as a Go identifier",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.HPKE; nested extension"
+        "name is not spellable as a Go identifier",
+        "receiver parent has inheritance or conformance",
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 2,
-      "identity": "CryptoKit.ext:HPKE.allCases.getter",
+      "identity": "CryptoKit.HPKE.KDF.allCases.getter",
       "name": "allCases",
-      "reason": "unsupported-shape: member of extension CryptoKit.HPKE; nested extension",
+      "reason": "unmeasured: Array parameter result",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.HPKE; nested extension"
+        "unmeasured: Array parameter result",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 3,
-      "identity": "CryptoKit.ext:HPKE.hash:into=Swift.Hasher#true",
+      "identity": "CryptoKit.HPKE.KDF.hash:into=Swift.Hasher#true",
       "name": "hash",
-      "reason": "unsupported-shape: member of extension CryptoKit.HPKE; nested extension",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.HPKE; nested extension"
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 4,
-      "identity": "CryptoKit.ext:HPKE.hashValue.getter",
+      "identity": "CryptoKit.HPKE.KDF.hashValue.getter",
       "name": "hashValue",
-      "reason": "unsupported-shape: member of extension CryptoKit.HPKE; nested extension",
+      "reason": "property accessor is unresolved or unsupported",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.HPKE; nested extension"
+        "property accessor is unresolved or unsupported",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
@@ -770,38 +775,43 @@
     },
     {
       "index": 36,
-      "identity": "CryptoKit.ext:HPKE.allCases.getter",
+      "identity": "CryptoKit.HPKE.KEM.allCases.getter",
       "name": "allCases",
-      "reason": "unsupported-shape: member of extension CryptoKit.HPKE; nested extension",
+      "reason": "unmeasured: Array parameter result",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.HPKE; nested extension"
+        "unmeasured: Array parameter result",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 37,
-      "identity": "CryptoKit.ext:HPKE.==:a=CryptoKit.HPKE.KEM#false:b=CryptoKit.HPKE.KEM#false-\u003eSwift.Bool",
+      "identity": "CryptoKit.HPKE.KEM.==:a=CryptoKit.HPKE.KEM#false:b=CryptoKit.HPKE.KEM#false-\u003eSwift.Bool",
       "name": "==",
-      "reason": "unsupported-shape: member of extension CryptoKit.HPKE; nested extension",
+      "reason": "name is not spellable as a Go identifier",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.HPKE; nested extension"
+        "name is not spellable as a Go identifier",
+        "receiver parent has inheritance or conformance",
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 38,
-      "identity": "CryptoKit.ext:HPKE.hash:into=Swift.Hasher#true",
+      "identity": "CryptoKit.HPKE.KEM.hash:into=Swift.Hasher#true",
       "name": "hash",
-      "reason": "unsupported-shape: member of extension CryptoKit.HPKE; nested extension",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.HPKE; nested extension"
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 39,
-      "identity": "CryptoKit.ext:HPKE.hashValue.getter",
+      "identity": "CryptoKit.HPKE.KEM.hashValue.getter",
       "name": "hashValue",
-      "reason": "unsupported-shape: member of extension CryptoKit.HPKE; nested extension",
+      "reason": "property accessor is unresolved or unsupported",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.HPKE; nested extension"
+        "property accessor is unresolved or unsupported",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
@@ -1002,29 +1012,33 @@
     },
     {
       "index": 65,
-      "identity": "CryptoKit.ext:KEM.==:a=CryptoKit.KEM.Errors#false:b=CryptoKit.KEM.Errors#false-\u003eSwift.Bool",
+      "identity": "CryptoKit.KEM.Errors.==:a=CryptoKit.KEM.Errors#false:b=CryptoKit.KEM.Errors#false-\u003eSwift.Bool",
       "name": "==",
-      "reason": "unsupported-shape: member of extension CryptoKit.KEM; nested extension",
+      "reason": "name is not spellable as a Go identifier",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.KEM; nested extension"
+        "name is not spellable as a Go identifier",
+        "receiver parent has inheritance or conformance",
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 66,
-      "identity": "CryptoKit.ext:KEM.hash:into=Swift.Hasher#true",
+      "identity": "CryptoKit.KEM.Errors.hash:into=Swift.Hasher#true",
       "name": "hash",
-      "reason": "unsupported-shape: member of extension CryptoKit.KEM; nested extension",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.KEM; nested extension"
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 67,
-      "identity": "CryptoKit.ext:KEM.hashValue.getter",
+      "identity": "CryptoKit.KEM.Errors.hashValue.getter",
       "name": "hashValue",
-      "reason": "unsupported-shape: member of extension CryptoKit.KEM; nested extension",
+      "reason": "property accessor is unresolved or unsupported",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.KEM; nested extension"
+        "property accessor is unresolved or unsupported",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
@@ -1129,38 +1143,43 @@
     },
     {
       "index": 79,
-      "identity": "CryptoKit.ext:HPKE.==:a=CryptoKit.HPKE.AEAD#false:b=CryptoKit.HPKE.AEAD#false-\u003eSwift.Bool",
+      "identity": "CryptoKit.HPKE.AEAD.==:a=CryptoKit.HPKE.AEAD#false:b=CryptoKit.HPKE.AEAD#false-\u003eSwift.Bool",
       "name": "==",
-      "reason": "unsupported-shape: member of extension CryptoKit.HPKE; nested extension",
+      "reason": "name is not spellable as a Go identifier",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.HPKE; nested extension"
+        "name is not spellable as a Go identifier",
+        "receiver parent has inheritance or conformance",
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 80,
-      "identity": "CryptoKit.ext:HPKE.allCases.getter",
+      "identity": "CryptoKit.HPKE.AEAD.allCases.getter",
       "name": "allCases",
-      "reason": "unsupported-shape: member of extension CryptoKit.HPKE; nested extension",
+      "reason": "unmeasured: Array parameter result",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.HPKE; nested extension"
+        "unmeasured: Array parameter result",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 81,
-      "identity": "CryptoKit.ext:HPKE.hash:into=Swift.Hasher#true",
+      "identity": "CryptoKit.HPKE.AEAD.hash:into=Swift.Hasher#true",
       "name": "hash",
-      "reason": "unsupported-shape: member of extension CryptoKit.HPKE; nested extension",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.HPKE; nested extension"
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 82,
-      "identity": "CryptoKit.ext:HPKE.hashValue.getter",
+      "identity": "CryptoKit.HPKE.AEAD.hashValue.getter",
       "name": "hashValue",
-      "reason": "unsupported-shape: member of extension CryptoKit.HPKE; nested extension",
+      "reason": "property accessor is unresolved or unsupported",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.HPKE; nested extension"
+        "property accessor is unresolved or unsupported",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
@@ -1355,20 +1374,23 @@
     },
     {
       "index": 118,
-      "identity": "CryptoKit.ext:AES.wrap:=CryptoKit.SymmetricKey#false:using=CryptoKit.SymmetricKey#false-\u003eFoundation.Data",
+      "identity": "CryptoKit.AES.KeyWrap.wrap:=CryptoKit.SymmetricKey#false:using=CryptoKit.SymmetricKey#false-\u003eFoundation.Data",
       "name": "wrap",
-      "reason": "unsupported-shape: member of extension CryptoKit.AES; nested extension",
+      "reason": "parameter 0 type SymmetricKey cannot be constructed; its initializer is not bound",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.AES; nested extension"
+        "parameter 0 type SymmetricKey cannot be constructed; its initializer is not bound",
+        "receiver parent has inheritance or conformance",
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 119,
-      "identity": "CryptoKit.ext:AES.unwrap:=WrappedKey#false:using=CryptoKit.SymmetricKey#false-\u003eCryptoKit.SymmetricKey",
+      "identity": "CryptoKit.AES.KeyWrap.unwrap:=WrappedKey#false:using=CryptoKit.SymmetricKey#false-\u003eCryptoKit.SymmetricKey",
       "name": "unwrap",
-      "reason": "generic-runtime: conformance requirement WrappedKey : Foundation.DataProtocol; no witness table is acquired",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "generic-runtime: conformance requirement WrappedKey : Foundation.DataProtocol; no witness table is acquired"
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
@@ -1644,110 +1666,122 @@
     },
     {
       "index": 153,
-      "identity": "CryptoKit.ext:AES.seal:=Plaintext#false:using=CryptoKit.SymmetricKey#false:nonce=CryptoKit.AES.GCM.Nonce?#false:authenticating=AuthenticatedData#false-\u003eCryptoKit.AES.GCM.SealedBox",
+      "identity": "CryptoKit.AES.GCM.seal:=Plaintext#false:using=CryptoKit.SymmetricKey#false:nonce=CryptoKit.AES.GCM.Nonce?#false:authenticating=AuthenticatedData#false-\u003eCryptoKit.AES.GCM.SealedBox",
       "name": "seal",
-      "reason": "generic-runtime: conformance requirement Plaintext : Foundation.DataProtocol; no witness table is acquired",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "generic-runtime: conformance requirement Plaintext : Foundation.DataProtocol; no witness table is acquired"
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 154,
-      "identity": "CryptoKit.ext:AES.seal:=Plaintext#false:using=CryptoKit.SymmetricKey#false:nonce=CryptoKit.AES.GCM.Nonce?#false-\u003eCryptoKit.AES.GCM.SealedBox",
+      "identity": "CryptoKit.AES.GCM.seal:=Plaintext#false:using=CryptoKit.SymmetricKey#false:nonce=CryptoKit.AES.GCM.Nonce?#false-\u003eCryptoKit.AES.GCM.SealedBox",
       "name": "seal",
-      "reason": "generic-runtime: conformance requirement Plaintext : Foundation.DataProtocol; no witness table is acquired",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "generic-runtime: conformance requirement Plaintext : Foundation.DataProtocol; no witness table is acquired"
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 155,
-      "identity": "CryptoKit.ext:AES.open:=CryptoKit.AES.GCM.SealedBox#false:using=CryptoKit.SymmetricKey#false:authenticating=AuthenticatedData#false-\u003eFoundation.Data",
+      "identity": "CryptoKit.AES.GCM.open:=CryptoKit.AES.GCM.SealedBox#false:using=CryptoKit.SymmetricKey#false:authenticating=AuthenticatedData#false-\u003eFoundation.Data",
       "name": "open",
-      "reason": "generic-runtime: conformance requirement AuthenticatedData : Foundation.DataProtocol; no witness table is acquired",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "generic-runtime: conformance requirement AuthenticatedData : Foundation.DataProtocol; no witness table is acquired"
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 156,
-      "identity": "CryptoKit.ext:AES.open:=CryptoKit.AES.GCM.SealedBox#false:using=CryptoKit.SymmetricKey#false-\u003eFoundation.Data",
+      "identity": "CryptoKit.AES.GCM.open:=CryptoKit.AES.GCM.SealedBox#false:using=CryptoKit.SymmetricKey#false-\u003eFoundation.Data",
       "name": "open",
-      "reason": "unsupported-shape: member of extension CryptoKit.AES; nested extension",
+      "reason": "parameter 0 type SealedBox cannot be constructed; its initializer is not bound",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.AES; nested extension"
+        "parameter 0 type SealedBox cannot be constructed; its initializer is not bound",
+        "receiver parent has inheritance or conformance",
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 157,
-      "identity": "CryptoKit.ext:AES.GCM.SealedBox",
+      "identity": "CryptoKit.AES.GCM.SealedBox",
       "name": "SealedBox",
-      "reason": "not a function; only functions are bound",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 158,
-      "identity": "CryptoKit.ext:AES.GCM.tag.getter",
+      "identity": "CryptoKit.AES.GCM.SealedBox.tag.getter",
       "name": "tag",
-      "reason": "unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 159,
-      "identity": "CryptoKit.ext:AES.GCM.ciphertext.getter",
+      "identity": "CryptoKit.AES.GCM.SealedBox.ciphertext.getter",
       "name": "ciphertext",
-      "reason": "unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 160,
-      "identity": "CryptoKit.ext:AES.GCM.nonce.getter",
+      "identity": "CryptoKit.AES.GCM.SealedBox.nonce.getter",
       "name": "nonce",
-      "reason": "unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 161,
-      "identity": "CryptoKit.ext:AES.GCM.combined.getter",
+      "identity": "CryptoKit.AES.GCM.SealedBox.combined.getter",
       "name": "combined",
-      "reason": "unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 162,
-      "identity": "CryptoKit.ext:AES.GCM.init(combined: Foundation.Data)",
+      "identity": "CryptoKit.AES.GCM.SealedBox.init(combined: Foundation.Data)",
       "name": "(unnamed init)",
-      "reason": "unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension",
+      "reason": "initializer is ambiguous or unsupported",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension"
+        "initializer is ambiguous or unsupported",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 163,
-      "identity": "CryptoKit.ext:AES.GCM.init(combined: D)",
+      "identity": "CryptoKit.AES.GCM.SealedBox.init(combined: D)",
       "name": "(unnamed init)",
       "reason": "inlinable: inlinable declaration; no function mangler names its symbol to resolve",
       "receiver_reasons": [
-        "inlinable: inlinable declaration; no function mangler names its symbol to resolve"
+        "inlinable: inlinable declaration; no function mangler names its symbol to resolve",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 164,
-      "identity": "CryptoKit.ext:AES.GCM.init(nonce: CryptoKit.AES.GCM.Nonce, ciphertext: C, tag: T)",
+      "identity": "CryptoKit.AES.GCM.SealedBox.init(nonce: CryptoKit.AES.GCM.Nonce, ciphertext: C, tag: T)",
       "name": "(unnamed init)",
       "reason": "generic-runtime: conformance requirement C : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "generic-runtime: conformance requirement C : Foundation.DataProtocol; no witness table is acquired"
+        "generic-runtime: conformance requirement C : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
@@ -2380,29 +2414,33 @@
     },
     {
       "index": 243,
-      "identity": "CryptoKit.ext:HPKE.==:a=CryptoKit.HPKE.Errors#false:b=CryptoKit.HPKE.Errors#false-\u003eSwift.Bool",
+      "identity": "CryptoKit.HPKE.Errors.==:a=CryptoKit.HPKE.Errors#false:b=CryptoKit.HPKE.Errors#false-\u003eSwift.Bool",
       "name": "==",
-      "reason": "unsupported-shape: member of extension CryptoKit.HPKE; nested extension",
+      "reason": "name is not spellable as a Go identifier",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.HPKE; nested extension"
+        "name is not spellable as a Go identifier",
+        "receiver parent has inheritance or conformance",
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 244,
-      "identity": "CryptoKit.ext:HPKE.hash:into=Swift.Hasher#true",
+      "identity": "CryptoKit.HPKE.Errors.hash:into=Swift.Hasher#true",
       "name": "hash",
-      "reason": "unsupported-shape: member of extension CryptoKit.HPKE; nested extension",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.HPKE; nested extension"
+        "receiver parent is not a resilient struct",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 245,
-      "identity": "CryptoKit.ext:HPKE.hashValue.getter",
+      "identity": "CryptoKit.HPKE.Errors.hashValue.getter",
       "name": "hashValue",
-      "reason": "unsupported-shape: member of extension CryptoKit.HPKE; nested extension",
+      "reason": "property accessor is unresolved or unsupported",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.HPKE; nested extension"
+        "property accessor is unresolved or unsupported",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
@@ -3357,47 +3395,51 @@
     },
     {
       "index": 345,
-      "identity": "CryptoKit.ext:AES.GCM.Nonce",
+      "identity": "CryptoKit.AES.GCM.Nonce",
       "name": "Nonce",
-      "reason": "not a function; only functions are bound",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 346,
-      "identity": "CryptoKit.ext:AES.GCM.init()",
+      "identity": "CryptoKit.AES.GCM.Nonce.init()",
       "name": "(unnamed init)",
-      "reason": "unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension",
+      "reason": "initializer is ambiguous or unsupported",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension"
+        "initializer is ambiguous or unsupported",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 347,
-      "identity": "CryptoKit.ext:AES.GCM.init(data: D)",
+      "identity": "CryptoKit.AES.GCM.Nonce.init(data: D)",
       "name": "(unnamed init)",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired"
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 348,
-      "identity": "CryptoKit.ext:AES.GCM.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
+      "identity": "CryptoKit.AES.GCM.Nonce.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
       "name": "withUnsafeBytes",
       "reason": "generic: generic signature",
       "receiver_reasons": [
-        "generic: generic signature"
+        "generic: generic signature",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 349,
-      "identity": "CryptoKit.ext:AES.GCM.makeIterator-\u003eSwift.Array\u003cSwift.UInt8\u003e.Iterator",
+      "identity": "CryptoKit.AES.GCM.Nonce.makeIterator-\u003eSwift.Array\u003cSwift.UInt8\u003e.Iterator",
       "name": "makeIterator",
-      "reason": "unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension",
+      "reason": "unmeasured: Array parameter result",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension"
+        "unmeasured: Array parameter result",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
@@ -5450,56 +5492,61 @@
     },
     {
       "index": 587,
-      "identity": "CryptoKit.ext:P256.Signing.ECDSASignature",
+      "identity": "CryptoKit.P256.Signing.ECDSASignature",
       "name": "ECDSASignature",
-      "reason": "not a function; only functions are bound",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 588,
-      "identity": "CryptoKit.ext:P256.Signing.rawRepresentation.getter",
+      "identity": "CryptoKit.P256.Signing.ECDSASignature.rawRepresentation.getter",
       "name": "rawRepresentation",
-      "reason": "unsupported-shape: member of extension CryptoKit.P256.Signing; nested extension",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.P256.Signing; nested extension"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 589,
-      "identity": "CryptoKit.ext:P256.Signing.init(rawRepresentation: D)",
+      "identity": "CryptoKit.P256.Signing.ECDSASignature.init(rawRepresentation: D)",
       "name": "(unnamed init)",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired"
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 590,
-      "identity": "CryptoKit.ext:P256.Signing.init(derRepresentation: D)",
+      "identity": "CryptoKit.P256.Signing.ECDSASignature.init(derRepresentation: D)",
       "name": "(unnamed init)",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired"
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 591,
-      "identity": "CryptoKit.ext:P256.Signing.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
+      "identity": "CryptoKit.P256.Signing.ECDSASignature.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
       "name": "withUnsafeBytes",
       "reason": "generic: generic signature",
       "receiver_reasons": [
-        "generic: generic signature"
+        "generic: generic signature",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 592,
-      "identity": "CryptoKit.ext:P256.Signing.derRepresentation.getter",
+      "identity": "CryptoKit.P256.Signing.ECDSASignature.derRepresentation.getter",
       "name": "derRepresentation",
-      "reason": "unsupported-shape: member of extension CryptoKit.P256.Signing; nested extension",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.P256.Signing; nested extension"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
@@ -5540,56 +5587,61 @@
     },
     {
       "index": 597,
-      "identity": "CryptoKit.ext:P384.Signing.ECDSASignature",
+      "identity": "CryptoKit.P384.Signing.ECDSASignature",
       "name": "ECDSASignature",
-      "reason": "not a function; only functions are bound",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 598,
-      "identity": "CryptoKit.ext:P384.Signing.rawRepresentation.getter",
+      "identity": "CryptoKit.P384.Signing.ECDSASignature.rawRepresentation.getter",
       "name": "rawRepresentation",
-      "reason": "unsupported-shape: member of extension CryptoKit.P384.Signing; nested extension",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.P384.Signing; nested extension"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 599,
-      "identity": "CryptoKit.ext:P384.Signing.init(rawRepresentation: D)",
+      "identity": "CryptoKit.P384.Signing.ECDSASignature.init(rawRepresentation: D)",
       "name": "(unnamed init)",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired"
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 600,
-      "identity": "CryptoKit.ext:P384.Signing.init(derRepresentation: D)",
+      "identity": "CryptoKit.P384.Signing.ECDSASignature.init(derRepresentation: D)",
       "name": "(unnamed init)",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired"
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 601,
-      "identity": "CryptoKit.ext:P384.Signing.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
+      "identity": "CryptoKit.P384.Signing.ECDSASignature.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
       "name": "withUnsafeBytes",
       "reason": "generic: generic signature",
       "receiver_reasons": [
-        "generic: generic signature"
+        "generic: generic signature",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 602,
-      "identity": "CryptoKit.ext:P384.Signing.derRepresentation.getter",
+      "identity": "CryptoKit.P384.Signing.ECDSASignature.derRepresentation.getter",
       "name": "derRepresentation",
-      "reason": "unsupported-shape: member of extension CryptoKit.P384.Signing; nested extension",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.P384.Signing; nested extension"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
@@ -5630,56 +5682,61 @@
     },
     {
       "index": 607,
-      "identity": "CryptoKit.ext:P521.Signing.ECDSASignature",
+      "identity": "CryptoKit.P521.Signing.ECDSASignature",
       "name": "ECDSASignature",
-      "reason": "not a function; only functions are bound",
+      "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
-        "not a function; only functions are bound"
+        "receiver parent is not a resilient struct"
       ]
     },
     {
       "index": 608,
-      "identity": "CryptoKit.ext:P521.Signing.rawRepresentation.getter",
+      "identity": "CryptoKit.P521.Signing.ECDSASignature.rawRepresentation.getter",
       "name": "rawRepresentation",
-      "reason": "unsupported-shape: member of extension CryptoKit.P521.Signing; nested extension",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.P521.Signing; nested extension"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 609,
-      "identity": "CryptoKit.ext:P521.Signing.init(rawRepresentation: D)",
+      "identity": "CryptoKit.P521.Signing.ECDSASignature.init(rawRepresentation: D)",
       "name": "(unnamed init)",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired"
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 610,
-      "identity": "CryptoKit.ext:P521.Signing.init(derRepresentation: D)",
+      "identity": "CryptoKit.P521.Signing.ECDSASignature.init(derRepresentation: D)",
       "name": "(unnamed init)",
       "reason": "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
       "receiver_reasons": [
-        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired"
+        "generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 611,
-      "identity": "CryptoKit.ext:P521.Signing.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
+      "identity": "CryptoKit.P521.Signing.ECDSASignature.withUnsafeBytes:=(Swift.UnsafeRawBufferPointer) throws -\u003e R#false-\u003eR",
       "name": "withUnsafeBytes",
       "reason": "generic: generic signature",
       "receiver_reasons": [
-        "generic: generic signature"
+        "generic: generic signature",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {
       "index": 612,
-      "identity": "CryptoKit.ext:P521.Signing.derRepresentation.getter",
+      "identity": "CryptoKit.P521.Signing.ECDSASignature.derRepresentation.getter",
       "name": "derRepresentation",
-      "reason": "unsupported-shape: member of extension CryptoKit.P521.Signing; nested extension",
+      "reason": "unsupported property type",
       "receiver_reasons": [
-        "unsupported-shape: member of extension CryptoKit.P521.Signing; nested extension"
+        "unsupported property type",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {

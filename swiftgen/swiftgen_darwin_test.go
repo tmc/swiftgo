@@ -1667,8 +1667,10 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// three enum == operators (B3aResilientChoice's and kin) now
 		// read "name is not spellable as a Go identifier", since a
 		// static method of an enum reaches the naming check before
-		// the receiver path.
-		"property accessor is unresolved or unsupported": 27,
+		// the receiver path. 27 -> 29 with the symbol-resolution slice:
+		// SrxHost.Mode's doubled and rawValue getters, members of a
+		// lifted enum, which has no receiver route.
+		"property accessor is unresolved or unsupported": 29,
 		"receiver parent is not a resilient struct":      2,
 		// D1 split the string above. It covered four unrelated
 		// mechanisms; these two name two of them, and the classifier's

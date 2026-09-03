@@ -510,6 +510,27 @@ func nominalType(module, nominal string) (stype, error) {
 	return stype{module: module, nest: parts[:len(parts)-1], name: parts[len(parts)-1]}, nil
 }
 
+// foreignAliases are the typealiases of other modules that an SDK interface
+// spells by their alias name. A typealias has no mangling of its own: the
+// symbol carries the underlying type, and a spelling left unresolved names a
+// nominal that does not exist. Each entry is pinned to a shipped symbol in
+// TestForeignAliasAgainstSDK: Foundation.TimeInterval is Swift.Double
+// ($s8CreateML10MLProgressV11elapsedTimeSdvg) and CoreFoundation.CGFloat is
+// the CoreGraphics struct ($s9PencilKit12InkSmoothingV6radius12CoreGraphics7CGFloatVvg),
+// whatever module the interface qualifies it with.
+var foreignAliases = map[string]string{
+	"Foundation.TimeInterval": "Swift.Double",
+	"CoreFoundation.CGFloat":  "CoreGraphics.CGFloat",
+}
+
+// foreignNominals are the nominal kinds of types outside the standard library
+// and outside the module being mangled that this package knows without being
+// told: each is what a shipped symbol says it is, and a caller's TypeKinds
+// still wins when it names the same type.
+var foreignNominals = map[string]Nominal{
+	"CoreGraphics.CGFloat": Struct,
+}
+
 // simdWidths are the SIMD vector types whose mangling a compiled fixture
 // pins. Each is a struct of the Swift module generic over its scalar, so
 // SIMD4<Float> is s5SIMD4V y Sf G.
@@ -788,6 +809,9 @@ func parseType(spelling string) (stype, error) {
 		return base, nil
 	}
 
+	if underlying, ok := foreignAliases[s]; ok {
+		return parseType(underlying)
+	}
 	parts := strings.Split(s, ".")
 	module, nest, name := "", parts[:len(parts)-1], parts[len(parts)-1]
 	if len(nest) > 0 {
@@ -1036,6 +1060,9 @@ func (s *symbol) appendKnownNominal(t stype, key string) error {
 		return s.appendNominalDecl(t, kind, key)
 	}
 	kind, ok := s.kinds[t.String()]
+	if !ok {
+		kind, ok = foreignNominals[t.String()]
+	}
 	if !ok {
 		return fmt.Errorf("type %q needs a nominal kind", t.String())
 	}
