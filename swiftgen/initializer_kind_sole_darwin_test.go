@@ -73,7 +73,7 @@ func TestInitializerCensus(t *testing.T) {
 			module: "Foundation", framework: "Foundation", version: "C",
 			library:  "/System/Library/Frameworks/Foundation.framework/Foundation",
 			positive: "$s10Foundation3URLV15fileURLWithPathACSSh_tcfC",
-			total:    6645, accepted: 405, refused: 6240, population: 108,
+			total:    6645, accepted: 410, refused: 6235, population: 108,
 			blockers: map[string]int{
 				"frozen receiver":         1,
 				"generic receiver parent": 7,
@@ -90,7 +90,7 @@ func TestInitializerCensus(t *testing.T) {
 			module: "SwiftUI", framework: "SwiftUI", version: "A",
 			library:  "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
 			positive: "$s7SwiftUI19HorizontalAlignmentV6centerACvgZ",
-			total:    6151, accepted: 407, refused: 5744, population: 256,
+			total:    6151, accepted: 408, refused: 5743, population: 256,
 			blockers: map[string]int{
 				"frozen receiver":         12,
 				"generic receiver parent": 50,

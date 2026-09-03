@@ -25,7 +25,7 @@ func TestB3FrameworkSoleCounterfactual(t *testing.T) {
 	}
 	// 361 before the value chain was admitted by shape; the 46 it moved in
 	// SwiftUI are members of conforming resilient structs.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 407)
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 408)
 
 	type familyCount = struct {
 		Population int

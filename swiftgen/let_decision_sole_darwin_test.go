@@ -27,7 +27,7 @@ func TestStoredLetDecisionSiteCounterfactual(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	requireAcceptedBaseline(t, len(parsed.Decls), len(current.Accepted), len(current.Refused), 407)
+	requireAcceptedBaseline(t, len(parsed.Decls), len(current.Accepted), len(current.Refused), 408)
 	if len(population) == 0 {
 		t.Fatal("no stored let reached property accessor derivation")
 	}

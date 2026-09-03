@@ -516,9 +516,20 @@ const (
 // reason the conformance carries five or more times, which is the same rule
 // the >= 5 check at the end of the gate enforces. CryptoKit.AES.GCM crossed
 // that threshold in the move and is frozen here for the first time.
+//
+// The static surface (docs/specs/static-surface-by-metadata-2026-09-02.md)
+// moved two rows without admitting anything here: accepted stays at 71.
+// "metatype-self: static method" 6 -> 1: five static generate() methods of
+// nested key structs now reach the mangler, which refuses them as
+// "cannot be mangled: ... needs a nominal kind" (one row each, below the
+// threshold). "receiver parent is not a resilient struct" 71 -> 69: an
+// enum's == moved to "name is not spellable as a Go identifier" and a
+// static open(_:) to "parameter 0 has type CryptoKit.ChaChaPoly.SealedBox".
+// "static receiver property is unsupported" (2) now reads as the
+// classifier's own protocol-static reason, one row each.
 var k1TopRefusals = map[string]int{
 	"unsupported property type":                 104,
-	"receiver parent is not a resilient struct": 71,
+	"receiver parent is not a resilient struct": 69,
 	"generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired":        50,
 	"not a function; only functions are bound":                                                                  41,
 	"generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired": 30,
@@ -535,7 +546,7 @@ var k1TopRefusals = map[string]int{
 	"unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension":                                        7,
 	"generic-runtime: conformance requirement SK : CryptoKit.HPKEDiffieHellmanPrivateKey; no witness table is acquired": 6,
 	"initializer is ambiguous or unsupported":                                                                           6,
-	"metatype-self: static method; self is type metadata, which is not obtained":                                        6,
+	"metatype-self: static method; self is type metadata, which is not obtained":                                        1,
 	"generic-runtime: conformance requirement S : Foundation.DataProtocol; no witness table is acquired":                5,
 	"throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second":                  5,
 }

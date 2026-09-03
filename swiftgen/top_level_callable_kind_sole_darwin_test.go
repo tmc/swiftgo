@@ -21,7 +21,7 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 407)
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 408)
 
 	target := make(map[int]bool)
 	kinds := make(map[swiftinterface.DeclKind]int)
@@ -107,7 +107,11 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 		"generic receiver parent":    50,
 		"receiver method selection":  271,
 		"receiver parent kind":       1,
-		"static member metatype":     1,
+		// "static member metatype" until the static surface
+		// (docs/specs/static-surface-by-metadata-2026-09-02.md): the one
+		// static member here is a class's, which the static-method
+		// path now refuses by its parent's kind.
+		"static method receiver kind": 1,
 	}
 	if got, want := [3]int{diff.gained, diff.lost, diff.changed}, [3]int{0, 0, 0}; got != want {
 		t.Fatalf("gained/lost/changed = %v, want %v", got, want)

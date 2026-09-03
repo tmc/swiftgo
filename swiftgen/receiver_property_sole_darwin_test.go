@@ -23,7 +23,7 @@ func TestReceiverPropertyTypeSoleCounterfactual(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 407)
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 408)
 
 	target := make(map[int]bool)
 	for _, refusal := range base.Refused {

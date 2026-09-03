@@ -3572,3 +3572,42 @@ public func a2xJobYield(_ x: Int) async -> Int {
     a2xCompleted &+= 1
     return x &+ 1
 }
+
+// Staticx measures the static surface: a static method of a struct or an enum
+// (docs/specs/static-surface-by-metadata-2026-09-02.md). Measured against the
+// compiler's own caller, neither takes a self register -- the metatype is thin
+// -- and a static factory answering the struct itself comes back through the
+// indirect-result register into a buffer the caller sizes from the type's
+// metadata accessor. Every body reads Self, so a compiler that did pass the
+// metatype would have a reason to; every answer weights its arguments, so a
+// swapped or dropped register is a different number rather than the same one.
+public struct StaticxPoint {
+    public var x: Int
+    public var y: Int
+    public init(x: Int, y: Int) { self.x = x; self.y = y }
+    public static var bias: Int { 11 }
+    // A factory: the result is the struct itself, returned indirectly.
+    public static func make(_ x: Int, _ y: Int) -> StaticxPoint {
+        StaticxPoint(x: x &* 3 &+ Self.bias, y: y &* 5 &- Self.bias)
+    }
+    // A scalar result from two arguments.
+    public static func dot(_ a: Int, _ b: Int) -> Int { a &* 7 &+ b &* 1000 &+ Self.bias }
+    // A Bool result, which is the low byte of x0.
+    public static func above(_ a: Int) -> Bool { a > Self.bias }
+    // A Double parameter and result, which travel in the float register file.
+    public static func scale(_ a: Double) -> Double { a * 2.5 + Double(Self.bias) }
+}
+
+public enum StaticxKind {
+    case low
+    case high
+    public static var pivot: Int { 5 }
+    public static func rank(_ a: Int) -> Int { a &* 13 &+ Self.pivot }
+    public static func isHigh(_ a: Int) -> Bool { a > Self.pivot }
+}
+
+extension StaticxPoint {
+    // A static method written in an extension of the same module mangles
+    // like one written in the body.
+    public static func origin(_ bias: Int) -> StaticxPoint { StaticxPoint(x: bias, y: bias &* 2) }
+}

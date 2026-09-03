@@ -1006,9 +1006,9 @@
       "index": 73,
       "identity": "CryptoKit.Digest.byteCount.getter",
       "name": "byteCount",
-      "reason": "static receiver property is unsupported",
+      "reason": "metatype-self: static property of protocol Digest; the self register is measured for a non-generic struct, a non-generic enum and a non-generic final class, and a protocol is none of them",
       "receiver_reasons": [
-        "static receiver property is unsupported",
+        "metatype-self: static property of protocol Digest; the self register is measured for a non-generic struct, a non-generic enum and a non-generic final class, and a protocol is none of them",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -1344,10 +1344,11 @@
       "index": 124,
       "identity": "CryptoKit.ChaChaPoly.open:=CryptoKit.ChaChaPoly.SealedBox#false:using=CryptoKit.SymmetricKey#false-\u003eFoundation.Data",
       "name": "open",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "parameter 0 has type \"CryptoKit.ChaChaPoly.SealedBox\": type \"CryptoKit.ChaChaPoly.SealedBox\" has no measured Go lowering",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct",
-        "receiver parent has inheritance or conformance"
+        "parameter 0 has type \"CryptoKit.ChaChaPoly.SealedBox\": type \"CryptoKit.ChaChaPoly.SealedBox\" has no measured Go lowering",
+        "receiver parent has inheritance or conformance",
+        "receiver parent is not a resilient struct"
       ]
     },
     {
@@ -1499,9 +1500,9 @@
       "index": 145,
       "identity": "CryptoKit.HashFunction.blockByteCount.getter",
       "name": "blockByteCount",
-      "reason": "static receiver property is unsupported",
+      "reason": "metatype-self: static property of protocol HashFunction; the self register is measured for a non-generic struct, a non-generic enum and a non-generic final class, and a protocol is none of them",
       "receiver_reasons": [
-        "static receiver property is unsupported",
+        "metatype-self: static property of protocol HashFunction; the self register is measured for a non-generic struct, a non-generic enum and a non-generic final class, and a protocol is none of them",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -1914,10 +1915,11 @@
       "index": 200,
       "identity": "CryptoKit.CryptoKitASN1Error.==:a=CryptoKit.CryptoKitASN1Error#false:b=CryptoKit.CryptoKitASN1Error#false-\u003eSwift.Bool",
       "name": "==",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "name is not spellable as a Go identifier",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct",
-        "receiver parent has inheritance or conformance"
+        "name is not spellable as a Go identifier",
+        "receiver parent has inheritance or conformance",
+        "receiver parent is not a resilient struct"
       ]
     },
     {
@@ -2434,10 +2436,11 @@
       "index": 254,
       "identity": "CryptoKit.XWingMLKEM768X25519.PrivateKey.generate-\u003eCryptoKit.XWingMLKEM768X25519.PrivateKey",
       "name": "generate",
-      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "reason": "cannot be mangled: mangle func CryptoKit.generate: receiver: type \"CryptoKit.XWingMLKEM768X25519\" needs a nominal kind",
       "receiver_reasons": [
-        "metatype-self: static method; self is type metadata, which is not obtained",
-        "receiver parent has inheritance or conformance"
+        "cannot be mangled: mangle func CryptoKit.generate: receiver: type \"CryptoKit.XWingMLKEM768X25519\" needs a nominal kind",
+        "receiver parent has inheritance or conformance",
+        "metatype-self: static method; self is type metadata, which is not obtained"
       ]
     },
     {
@@ -3107,10 +3110,11 @@
       "index": 323,
       "identity": "CryptoKit.MLKEM768.PrivateKey.generate-\u003eCryptoKit.MLKEM768.PrivateKey",
       "name": "generate",
-      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "reason": "cannot be mangled: mangle func CryptoKit.generate: receiver: type \"CryptoKit.MLKEM768\" needs a nominal kind",
       "receiver_reasons": [
-        "metatype-self: static method; self is type metadata, which is not obtained",
-        "receiver parent has inheritance or conformance"
+        "cannot be mangled: mangle func CryptoKit.generate: receiver: type \"CryptoKit.MLKEM768\" needs a nominal kind",
+        "receiver parent has inheritance or conformance",
+        "metatype-self: static method; self is type metadata, which is not obtained"
       ]
     },
     {
@@ -3244,10 +3248,11 @@
       "index": 337,
       "identity": "CryptoKit.MLKEM1024.PrivateKey.generate-\u003eCryptoKit.MLKEM1024.PrivateKey",
       "name": "generate",
-      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "reason": "cannot be mangled: mangle func CryptoKit.generate: receiver: type \"CryptoKit.MLKEM1024\" needs a nominal kind",
       "receiver_reasons": [
-        "metatype-self: static method; self is type metadata, which is not obtained",
-        "receiver parent has inheritance or conformance"
+        "cannot be mangled: mangle func CryptoKit.generate: receiver: type \"CryptoKit.MLKEM1024\" needs a nominal kind",
+        "receiver parent has inheritance or conformance",
+        "metatype-self: static method; self is type metadata, which is not obtained"
       ]
     },
     {
@@ -3955,10 +3960,11 @@
       "index": 422,
       "identity": "CryptoKit.SecureEnclave.MLKEM768.PrivateKey.generate-\u003eCryptoKit.SecureEnclave.MLKEM768.PrivateKey",
       "name": "generate",
-      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "reason": "cannot be mangled: mangle func CryptoKit.generate: receiver: type \"CryptoKit.SecureEnclave.MLKEM768\" needs a nominal kind",
       "receiver_reasons": [
-        "metatype-self: static method; self is type metadata, which is not obtained",
-        "receiver parent has inheritance or conformance"
+        "cannot be mangled: mangle func CryptoKit.generate: receiver: type \"CryptoKit.SecureEnclave.MLKEM768\" needs a nominal kind",
+        "receiver parent has inheritance or conformance",
+        "metatype-self: static method; self is type metadata, which is not obtained"
       ]
     },
     {
@@ -4034,10 +4040,11 @@
       "index": 430,
       "identity": "CryptoKit.SecureEnclave.MLKEM1024.PrivateKey.generate-\u003eCryptoKit.SecureEnclave.MLKEM1024.PrivateKey",
       "name": "generate",
-      "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+      "reason": "cannot be mangled: mangle func CryptoKit.generate: receiver: type \"CryptoKit.SecureEnclave.MLKEM1024\" needs a nominal kind",
       "receiver_reasons": [
-        "metatype-self: static method; self is type metadata, which is not obtained",
-        "receiver parent has inheritance or conformance"
+        "cannot be mangled: mangle func CryptoKit.generate: receiver: type \"CryptoKit.SecureEnclave.MLKEM1024\" needs a nominal kind",
+        "receiver parent has inheritance or conformance",
+        "metatype-self: static method; self is type metadata, which is not obtained"
       ]
     },
     {
