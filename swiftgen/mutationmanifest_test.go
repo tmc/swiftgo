@@ -781,7 +781,7 @@ var mutationManifest = []manifestEntry{
 	// value through Go's x509 implementation and a fresh Swift program, so
 	// neither half can disappear behind independently random outputs.
 	{name: "P256 Signing initializer is not called", test: "TestK7NestedPrivateKeyMutationTeeth", gate: "TestK7NestedPrivateKeysAgreeWithGoAndSwift", nullControl: "runTreeMutationTeeth",
-		anchor: "planP256SigningPrivateKeyInit.Execute(lib.symP256SigningPrivateKeyInit"},
+		anchor: "planNewP256SigningPrivateKeyWithCompactRepresentable.Execute(lib.symNewP256SigningPrivateKeyWithCompactRepresentable"},
 	{name: "P256 Signing PEM getter is not called", test: "TestK7NestedPrivateKeyMutationTeeth", gate: "TestK7NestedPrivateKeysAgreeWithGoAndSwift", nullControl: "runTreeMutationTeeth",
 		anchor: "planP256SigningPrivateKeyPemRepresentationGetter.Execute(v.lib.symP256SigningPrivateKeyPemRepresentationGetter"},
 

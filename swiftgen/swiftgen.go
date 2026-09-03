@@ -5444,11 +5444,11 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				b.WriteString("\t\tvar thrown *swiftruntime.SwiftError\n")
 				b.WriteString("\t\tif !errors.As(err, &thrown) { panic(err) }\n")
 				b.WriteString("\t\treturn \"threw\"\n\t}\n")
-				fmt.Fprintf(&b, "\tgot, err := v.%s()\n\tif err != nil { panic(err) }\n\tif err := v.Close(); err != nil { panic(err) }\n\treturn \"ok:\" + fmt.Sprint(got)\n}\n\n", property.GoName)
+				fmt.Fprintf(&b, "\tgot, err := v.%s()\n\tif err != nil { panic(err) }\n\tif err := v.Close(); err != nil { panic(err) }\n\treturn \"ok:\" + %s\n}\n\n", property.GoName, verifyRender(property.Type))
 				continue
 			}
 			b.WriteString(")\n\tif err != nil { panic(err) }\n")
-			fmt.Fprintf(&b, "\tgot, err := v.%s()\n\tif err != nil { panic(err) }\n\tif err := v.Close(); err != nil { panic(err) }\n\treturn fmt.Sprint(got)\n}\n\n", property.GoName)
+			fmt.Fprintf(&b, "\tgot, err := v.%s()\n\tif err != nil { panic(err) }\n\tif err := v.Close(); err != nil { panic(err) }\n\treturn %s\n}\n\n", property.GoName, verifyRender(property.Type))
 		}
 	}
 	fmt.Fprintf(&b, "// TestDifferential runs every binding in this package and the same\n")
@@ -5734,12 +5734,12 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				b.WriteString("\t\tif err := v.Close(); err != nil { panic(err) }\n")
 				b.WriteString("\t\treturn \"threw\"\n\t}\n")
 				b.WriteString("\tif err := v.Close(); err != nil { panic(err) }\n")
-				b.WriteString("\treturn \"ok:\" + fmt.Sprint(got)\n}\n")
+				fmt.Fprintf(&b, "\treturn \"ok:\" + %s\n}\n", verifyRender(method.Result))
 				continue
 			}
 			b.WriteString(")\n\tif err != nil { panic(err) }\n")
 			b.WriteString("\tif err := v.Close(); err != nil { panic(err) }\n")
-			b.WriteString("\treturn fmt.Sprint(got)\n}\n")
+			fmt.Fprintf(&b, "\treturn %s\n}\n", verifyRender(method.Result))
 		}
 	}
 	// The lifetime suites below are selected by CAPABILITY, not by fixture
@@ -5886,7 +5886,24 @@ func emitValueResultVerifyHelper(b *bytes.Buffer, bind Binding, property Propert
 	b.WriteString(")\n\tif err != nil { panic(err) }\n")
 	fmt.Fprintf(b, "\tgot, err := v.%s()\n\tif err != nil { panic(err) }\n", property.GoName)
 	b.WriteString("\tif err := v.Close(); err != nil { panic(err) }\n")
-	b.WriteString("\treturn fmt.Sprint(got)\n}\n\n")
+	fmt.Fprintf(b, "\treturn %s\n}\n\n", verifyRender(property.Type))
+}
+
+// verifyRender is the Go expression a verify helper returns for a value
+// of the given Go type, rendered the way Swift's print renders it. A
+// Double prints as 9.0 where fmt.Sprint prints 9, so a float result goes
+// through the package's swiftFloat renderer.
+func verifyRender(goType string) string {
+	switch goType {
+	case "float64":
+		return "swiftFloat(got)"
+	case "float32":
+		// Rendered as the top-level Float differential renders one:
+		// swiftFloat is emitted whenever a receiver property is a
+		// float, swiftFloat32 only when an Array of Float is.
+		return "swiftFloat(float64(got))"
+	}
+	return "fmt.Sprint(got)"
 }
 
 func (g *Generator) receiverSwiftArgs(receiver ReceiverBinding, row int) string {
