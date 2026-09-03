@@ -1283,6 +1283,14 @@ func (g *Generator) emitValueTypes(b *bytes.Buffer, res *Result) {
 	// generated type a top-level binding would, and needs it declared
 	// whether or not any top-level binding moves one.
 	for _, r := range res.Receivers {
+		// An initializer or method parameter names the same generated
+		// type (an Int? parameter is an OptionalInt) and needs it
+		// declared on the same terms.
+		for _, t := range receiverParamTypes(r) {
+			if s, ok := propertyValueShape(g, t); ok {
+				g.emitValueType(b, s, seen)
+			}
+		}
 		for _, p := range r.Properties {
 			if s, ok := propertyValueShape(g, p.Type); ok {
 				g.emitValueType(b, s, seen)

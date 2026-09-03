@@ -3858,3 +3858,62 @@ public struct OvxReport {
 }
 
 public func ovxMakeReport(_ seed: Int) -> OvxReport { OvxReport(seed: seed) }
+
+// MARK: - receiver-member-widen (rmw)
+//
+// The receiver path admitted an initializer or method parameter only when it
+// was an Int, Int64, String, Bool or Double, and a method only when it
+// answered one value. The three shapes below are the ones this slice widens
+// it by, each with a witness only the correct placement produces:
+//
+//   - RmwFloatInit.init(scale: Float, bias: Int): a Float travels in s0 and
+//     the Int in x0. `scaled` reads the Float back through arithmetic, so a
+//     Float delivered as its bits in an x register, or widened to a Double
+//     in d0, is a different number rather than the same one.
+//   - RmwOptionalInit.init(limit: Int?, bias: Int): an Int? is two integer
+//     words, the payload in x0 and a tag in x1 (0 = .some, 1 = .none), and
+//     the Int that follows it is in x2. `limited` folds both cases into one
+//     Int and `resolved` echoes the optional, so a tag word that was
+//     omitted (the Int lands in x1 and reads as a tag) or a payload that was
+//     swapped with the tag is a different answer.
+//   - RmwFloatInit.bump(_:) is a non-mutating Void method with an observable
+//     effect: the count it advances lives in a class box the struct holds,
+//     so the same value reads it back through `count`. A binding whose call
+//     plan never reaches the symbol leaves the count where it was.
+//
+// The weights are distinct so that a self pointer off by a word, or an
+// argument in a neighbouring register, is a wrong number and not a plausible
+// one.
+
+final class RmwCounter {
+    var count: Int = 0
+}
+
+public struct RmwFloatInit {
+    let counter = RmwCounter()
+    public var scale: Float
+    public var bias: Int
+    public init(scale: Float, bias: Int) {
+        self.scale = scale
+        self.bias = bias
+    }
+    // scaled is the Float witness of the initializer.
+    public var scaled: Float { scale * 4 + Float(bias) }
+    // count observes what bump did to the shared box.
+    public var count: Int { counter.count }
+    // bump advances the box: a Void answer, a visible effect.
+    public func bump(_ n: Int) { counter.count &+= n &* 3 &+ bias }
+}
+
+public struct RmwOptionalInit {
+    public var limit: Int?
+    public var bias: Int
+    public init(limit: Int?, bias: Int) {
+        self.limit = limit
+        self.bias = bias
+    }
+    // limited folds .some and .none into one Int the differential prints.
+    public var limited: Int { (limit ?? -1000) &* 7 &+ bias }
+    // resolved echoes the optional through the tag-word result path.
+    public var resolved: Int? { limit.map { $0 &+ bias } }
+}
