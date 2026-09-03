@@ -71,30 +71,58 @@ var hpkeCiphersuiteValueChainGains = map[string][]string{
 	"CryptoKit.HPKE.Ciphersuite.XWingMLKEM768X25519_SHA256_AES_GCM_256.getter": {"$s9CryptoKit4HPKEO11CiphersuiteV38XWingMLKEM768X25519_SHA256_AES_GCM_256AEvgZ"},
 }
 
+// curve25519PrivateKeyValueChainGains is what the owned-value property getter
+// slice added on top of the maps above. The Curve25519 PrivateKey types have
+// no `pemRepresentation` and no compactRepresentable initializer, so before
+// this slice they had no bound member at all and the chain moved nothing for
+// them. `publicKey` is a getter-only property whose type is the same-module
+// resilient PublicKey struct, so it answers through the x8 indirect-result
+// register into caller storage sized from PublicKey's value witness table.
+// init() came with it: the property is what makes the generator build a
+// receiver wrapper for PrivateKey, and the initializer had nowhere to land
+// before that. The six NIST PrivateKey types gained only the getter, added to
+// their maps above, because they already had a wrapper.
+var curve25519PrivateKeyValueChainGains = map[string]map[string][]string{
+	"Curve25519.KeyAgreement.PrivateKey": {
+		"CryptoKit.Curve25519.KeyAgreement.PrivateKey.init()":           {"$s9CryptoKit10Curve25519O12KeyAgreementO07PrivateD0VAGycfC"},
+		"CryptoKit.Curve25519.KeyAgreement.PrivateKey.publicKey.getter": {"$s9CryptoKit10Curve25519O12KeyAgreementO07PrivateD0V06publicD0AE06PublicD0Vvg"},
+	},
+	"Curve25519.Signing.PrivateKey": {
+		"CryptoKit.Curve25519.Signing.PrivateKey.init()":           {"$s9CryptoKit10Curve25519O7SigningO10PrivateKeyVAGycfC"},
+		"CryptoKit.Curve25519.Signing.PrivateKey.publicKey.getter": {"$s9CryptoKit10Curve25519O7SigningO10PrivateKeyV06publicF0AE06PublicF0Vvg"},
+	},
+}
+
 var nistPrivateKeyValueChainGains = map[string]map[string][]string{
 	"P256.KeyAgreement.PrivateKey": {
 		"CryptoKit.P256.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool)": {"$s9CryptoKit4P256O12KeyAgreementO07PrivateD0V20compactRepresentableAGSb_tcfC"},
 		"CryptoKit.P256.KeyAgreement.PrivateKey.pemRepresentation.getter":               {"$s9CryptoKit4P256O12KeyAgreementO07PrivateD0V17pemRepresentationSSvg"},
+		"CryptoKit.P256.KeyAgreement.PrivateKey.publicKey.getter":                       {"$s9CryptoKit4P256O12KeyAgreementO07PrivateD0V06publicD0AE06PublicD0Vvg"},
 	},
 	"P256.Signing.PrivateKey": {
 		"CryptoKit.P256.Signing.PrivateKey.init(compactRepresentable: Swift.Bool)": {"$s9CryptoKit4P256O7SigningO10PrivateKeyV20compactRepresentableAGSb_tcfC"},
 		"CryptoKit.P256.Signing.PrivateKey.pemRepresentation.getter":               {"$s9CryptoKit4P256O7SigningO10PrivateKeyV17pemRepresentationSSvg"},
+		"CryptoKit.P256.Signing.PrivateKey.publicKey.getter":                       {"$s9CryptoKit4P256O7SigningO10PrivateKeyV06publicF0AE06PublicF0Vvg"},
 	},
 	"P384.KeyAgreement.PrivateKey": {
 		"CryptoKit.P384.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool)": {"$s9CryptoKit4P384O12KeyAgreementO07PrivateD0V20compactRepresentableAGSb_tcfC"},
 		"CryptoKit.P384.KeyAgreement.PrivateKey.pemRepresentation.getter":               {"$s9CryptoKit4P384O12KeyAgreementO07PrivateD0V17pemRepresentationSSvg"},
+		"CryptoKit.P384.KeyAgreement.PrivateKey.publicKey.getter":                       {"$s9CryptoKit4P384O12KeyAgreementO07PrivateD0V06publicD0AE06PublicD0Vvg"},
 	},
 	"P384.Signing.PrivateKey": {
 		"CryptoKit.P384.Signing.PrivateKey.init(compactRepresentable: Swift.Bool)": {"$s9CryptoKit4P384O7SigningO10PrivateKeyV20compactRepresentableAGSb_tcfC"},
 		"CryptoKit.P384.Signing.PrivateKey.pemRepresentation.getter":               {"$s9CryptoKit4P384O7SigningO10PrivateKeyV17pemRepresentationSSvg"},
+		"CryptoKit.P384.Signing.PrivateKey.publicKey.getter":                       {"$s9CryptoKit4P384O7SigningO10PrivateKeyV06publicF0AE06PublicF0Vvg"},
 	},
 	"P521.KeyAgreement.PrivateKey": {
 		"CryptoKit.P521.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool)": {"$s9CryptoKit4P521O12KeyAgreementO07PrivateD0V20compactRepresentableAGSb_tcfC"},
 		"CryptoKit.P521.KeyAgreement.PrivateKey.pemRepresentation.getter":               {"$s9CryptoKit4P521O12KeyAgreementO07PrivateD0V17pemRepresentationSSvg"},
+		"CryptoKit.P521.KeyAgreement.PrivateKey.publicKey.getter":                       {"$s9CryptoKit4P521O12KeyAgreementO07PrivateD0V06publicD0AE06PublicD0Vvg"},
 	},
 	"P521.Signing.PrivateKey": {
 		"CryptoKit.P521.Signing.PrivateKey.init(compactRepresentable: Swift.Bool)": {"$s9CryptoKit4P521O7SigningO10PrivateKeyV20compactRepresentableAGSb_tcfC"},
 		"CryptoKit.P521.Signing.PrivateKey.pemRepresentation.getter":               {"$s9CryptoKit4P521O7SigningO10PrivateKeyV17pemRepresentationSSvg"},
+		"CryptoKit.P521.Signing.PrivateKey.publicKey.getter":                       {"$s9CryptoKit4P521O7SigningO10PrivateKeyV06publicF0AE06PublicF0Vvg"},
 	},
 }
 
@@ -144,10 +172,17 @@ func TestCryptoKitValueChainMovesExactlyTheMeasuredDeclarations(t *testing.T) {
 	// K2 measured 19 accepted before the first chain was admitted; the
 	// admissions since — property lowering, static getters, nested stored
 	// receivers — raised what CryptoKit binds without any chain to 24.
+	//
+	// Chain-off is unchanged at 24 by the owned-value property getter
+	// slice, and that is the point: ownedValuePropertyBinding refuses
+	// unless the receiver is a value chain, so every declaration it moved
+	// is inside this gate's delta and none of it leaks into the baseline.
+	// Chain-on went 71 -> 81; the ten are the two Curve25519 PrivateKey
+	// maps and the six `publicKey` getters added to the NIST maps above.
 	off := generate(true)
 	requireAccepted(t, "chain off", len(off.Accepted), len(off.Refused), 24)
 	on := generate(false)
-	requireAccepted(t, "chain by shape", len(on.Accepted), len(on.Refused), 71)
+	requireAccepted(t, "chain by shape", len(on.Accepted), len(on.Refused), 81)
 
 	want := map[string][]string{}
 	merge := func(gains map[string][]string) {
@@ -163,6 +198,9 @@ func TestCryptoKitValueChainMovesExactlyTheMeasuredDeclarations(t *testing.T) {
 	merge(insecureValueChainGains)
 	merge(hpkeCiphersuiteValueChainGains)
 	for _, gains := range nistPrivateKeyValueChainGains {
+		merge(gains)
+	}
+	for _, gains := range curve25519PrivateKeyValueChainGains {
 		merge(gains)
 	}
 	requireAcceptedDelta(t, off.Accepted, on.Accepted, want)

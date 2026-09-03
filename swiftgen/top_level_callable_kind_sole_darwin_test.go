@@ -21,7 +21,14 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 407)
+	// 407 -> 409: the owned-value property getter slice bound
+	// SwiftUI.ProgressiveImmersionStyle.aspectRatio.getter, whose type is
+	// the same-module resilient struct SwiftUI.ProgressiveImmersionAspect,
+	// and with it SwiftUI.ProgressiveImmersionStyle.init(), which was
+	// refused only because that type had no bound member and so no
+	// receiver wrapper. Both are named in requireAcceptedBaseline's doc
+	// comment; nothing was lost.
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 409)
 
 	target := make(map[int]bool)
 	kinds := make(map[swiftinterface.DeclKind]int)
@@ -50,8 +57,17 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 	// this population: members of a nested non-frozen struct that used to be
 	// refused for their kind now reach the receiver route and are accepted
 	// or refused there, so the kind gate no longer sees them.
+	// The owned-value property getter slice took one more init out:
+	// SwiftUI.ProgressiveImmersionStyle.init(), which is accepted now and
+	// so is no longer in base.Refused for this selector to see. The var
+	// count is unchanged at 90, and that is the check on the story: the
+	// property that admitted the initializer,
+	// ProgressiveImmersionStyle.aspectRatio.getter, was never in this
+	// population, because it is a member of a value-chain receiver and was
+	// already refused on the receiver route ("unsupported property type"),
+	// not by the kind gate.
 	wantKinds := map[swiftinterface.DeclKind]int{
-		swiftinterface.KindInit: 256, swiftinterface.KindVar: 90,
+		swiftinterface.KindInit: 255, swiftinterface.KindVar: 90,
 	}
 	if !reflect.DeepEqual(kinds, wantKinds) {
 		t.Fatalf("callable-kind population = %#v, want %#v", kinds, wantKinds)
@@ -101,11 +117,19 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 	// path regardless. The 43 that left this population when the value chain
 	// was admitted by shape were all in the method-selection bucket: 314
 	// became 271, and the other five buckets did not move.
+	//
+	// 271 -> 270 with the owned-value property getter slice: the one
+	// initializer that left the population above,
+	// SwiftUI.ProgressiveImmersionStyle.init(), was in this bucket, so it
+	// leaves the histogram with it. The other five buckets again did not
+	// move, and the counterfactual still admits nothing
+	// (gained/lost/changed 0/0/0): the departure is a binding at baseline,
+	// not a reclassification.
 	wantBlockers := map[string]int{
 		"extension receiver wrapper": 3,
 		"frozen receiver":            20,
 		"generic receiver parent":    50,
-		"receiver method selection":  271,
+		"receiver method selection":  270,
 		"receiver parent kind":       1,
 		"static member metatype":     1,
 	}

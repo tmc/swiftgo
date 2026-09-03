@@ -17,7 +17,14 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	requireAcceptedBaseline(t, len(parsed.Decls), len(res.Accepted), len(res.Refused), 407)
+	// 407 -> 409: the owned-value property getter slice bound
+	// SwiftUI.ProgressiveImmersionStyle.aspectRatio.getter, whose type is
+	// the same-module resilient struct SwiftUI.ProgressiveImmersionAspect,
+	// and with it SwiftUI.ProgressiveImmersionStyle.init(), which was
+	// refused only because that type had no bound member and so no
+	// receiver wrapper. Both are named in requireAcceptedBaseline's doc
+	// comment; nothing was lost.
+	requireAcceptedBaseline(t, len(parsed.Decls), len(res.Accepted), len(res.Refused), 409)
 
 	type row struct {
 		reason string
@@ -61,6 +68,20 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 	// Corrected denominators (path-b brace-tracker fix). Pre-fix this census
 	// counted 306 decls invented from inlinable bodies and missed the real
 	// headers that opened them; the accepted set did not move.
+	//
+	// Two families lost one row each to the owned-value property getter
+	// slice, and refused fell 5744 -> 5742 by exactly those two:
+	//
+	//	receiver property type lowering   501 -> 500
+	//	receiver initializer selection    190 -> 189
+	//
+	// The first is ProgressiveImmersionStyle.aspectRatio.getter, whose
+	// type is the same-module resilient struct
+	// SwiftUI.ProgressiveImmersionAspect. The second is
+	// ProgressiveImmersionStyle.init(), which the property admitted by
+	// causing a receiver wrapper to be built for that type at all. No
+	// other family moved, so nothing was reclassified: both rows left the
+	// refused set by being bound.
 	wantFamilies := map[string]int{
 		"Swift callback":                        3,
 		"accessor coroutine":                    5,
@@ -92,12 +113,12 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		"parameter type lowering":               1,
 		"protocol witness dispatch":             23,
 		"receiver inheritance":                  3,
-		"receiver initializer selection":        190,
+		"receiver initializer selection":        189,
 		"receiver inout storage":                1,
 		"receiver method selection":             116,
 		"receiver parent kind":                  60,
 		"receiver property accessor selection":  133,
-		"receiver property type lowering":       501,
+		"receiver property type lowering":       500,
 		"result type lowering":                  1,
 		"static member metatype":                188,
 		"static receiver property":              64,

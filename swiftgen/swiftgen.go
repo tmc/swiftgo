@@ -621,6 +621,15 @@ type PropertyBinding struct {
 	// is true of the first and false of the second, so anything choosing
 	// between those assertions needs this fact.
 	IsComputed bool
+	// ValueResult and ValueResultGo name the resilient struct this
+	// property answers by value, empty when it answers a scalar or a
+	// String. The getter writes it through the indirect-result register
+	// into storage the generated method allocates, and OwnedValue is how
+	// that storage is sized. Type is then "*" + ValueResultGo, and there
+	// is never a setter: see [Generator.ownedValuePropertyBinding].
+	ValueResult   string
+	ValueResultGo string
+	OwnedValue    OwnedValue
 	// GetterPlan is the plan for the getter call.
 	GetterPlan swiftcall.Plan
 	// SetterPlan is the plan for the setter call; zero when there is none.
@@ -3397,7 +3406,12 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 	}
 	goResult, ok := receiverGoType(d.Results[0])
 	if !ok || (goResult != "int" && goResult != "int64" && goResult != "int32" && goResult != "int16" && goResult != "int8" && goResult != "uint" && goResult != "uint64" && goResult != "uint32" && goResult != "uint16" && goResult != "uint8" && goResult != "string" && goResult != "bool" && goResult != "float64" && goResult != "float32") {
-		return PropertyBinding{}, false
+		// Not a scalar or a String. The one other shape with a
+		// measured lowering is a same-module resilient struct read
+		// from a value-chain receiver, which comes back through the
+		// indirect-result register the way a value-chain method's
+		// result does.
+		return g.ownedValuePropertyBinding(d, kind, isClass)
 	}
 	if d.Scope == swiftinterface.ScopeExtension {
 		// [swiftmangle.Property] carries one module, so it cannot say
@@ -4409,6 +4423,10 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 		b.WriteString(receiverResultExpr(method.Result))
 	}
 	for _, property := range receiver.Properties {
+		if property.ValueResult != "" {
+			g.emitOwnedValueProperty(b, receiver, property, self)
+			continue
+		}
 		typ := property.Type
 		if typ == "" {
 			typ = "int"
@@ -5045,6 +5063,12 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			if property.Name == "hashValue" || g.hasExternalPropertyOracle(property) {
 				continue
 			}
+			if property.ValueResult != "" {
+				for _, witness := range g.ownedPropertyWitnesses(receivers, property) {
+					emitOwnedPropertyVerifyHelper(&b, receiver, property, witness)
+				}
+				continue
+			}
 			primaryConstructor := receiver.primaryConstructor()
 			fmt.Fprintf(&b, "func swiftVerify%s%s(", receiver.GoName, property.GoName)
 			for i, typ := range receiver.InitParams {
@@ -5093,7 +5117,10 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				rows = 1
 			}
 			for _, property := range receiver.Properties {
-				if g.hasExternalPropertyOracle(property) {
+				if g.hasExternalPropertyOracle(property) || property.ValueResult != "" {
+					// An owned-value property of a value result is
+					// two indirect results deep; its witness rows are
+					// emitted for the receiver alone, below.
 					continue
 				}
 				for row := 0; row < rows; row++ {
@@ -5215,6 +5242,18 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			if property.Name == "hashValue" || g.hasExternalPropertyOracle(property) {
 				continue
 			}
+			if property.ValueResult != "" {
+				// One row per scalar witness of the answered value:
+				// Swift's own value.prop.witness against Go's read
+				// of the same through the owned value.
+				for _, witness := range g.ownedPropertyWitnesses(receivers, property) {
+					for row := 0; row < g.receiverSampleRows(receiver); row++ {
+						args := g.receiverPropertyGoArgs(receiver, row)
+						fmt.Fprintf(&b, "\t\t{ Name: %q, Swift: %q, Go: func() string { return %s(%s) } },\n", receiver.TypeName+"."+property.Name+"."+witness.Name, receiver.TypeName+"("+g.receiverSwiftArgs(receiver, row)+")."+property.Name+"."+witness.Name, ownedPropertyVerifyName(receiver, property, witness), args)
+					}
+				}
+				continue
+			}
 			for row := 0; row < g.receiverSampleRows(receiver); row++ {
 				args := g.receiverPropertyGoArgs(receiver, row)
 				fmt.Fprintf(&b, "\t\t{ Name: %q, Swift: %q, Go: func() string { return fmt.Sprint(swiftVerify%s%s(%s)) } },\n", receiver.TypeName+"."+property.Name, receiver.TypeName+"("+g.receiverSwiftArgs(receiver, row)+")."+property.Name, receiver.GoName, property.GoName, args)
@@ -5226,7 +5265,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 		if bind.ValueResult != "" {
 			if receiver, ok := receiverForValueResult(receivers, bind.ValueResult); ok {
 				for _, property := range receiver.Properties {
-					if g.hasExternalPropertyOracle(property) {
+					if g.hasExternalPropertyOracle(property) || property.ValueResult != "" {
 						continue
 					}
 					emitValueResultVerifyHelper(&b, bind, property)

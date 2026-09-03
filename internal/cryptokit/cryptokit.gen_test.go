@@ -558,7 +558,7 @@ func TestCallAfterClose(t *testing.T) {
 	if _, err := h.SHA3_256BlockByteCount(); !errors.Is(err, swiftcall.ErrClosed) {
 		t.Fatalf("call after Close = %v, want swiftcall.ErrClosed", err)
 	}
-	if _, err := h.NewInsecureMD5(); !errors.Is(err, swiftcall.ErrClosed) {
+	if _, err := h.NewCurve25519KeyAgreementPrivateKey(); !errors.Is(err, swiftcall.ErrClosed) {
 		t.Fatalf("new value after Close = %v, want swiftcall.ErrClosed", err)
 	}
 }
@@ -588,7 +588,7 @@ func TestValueOutlivesItsHandle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	v, err := h.NewInsecureMD5()
+	v, err := h.NewCurve25519KeyAgreementPrivateKey()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -600,7 +600,7 @@ func TestValueOutlivesItsHandle(t *testing.T) {
 	if err := h.Close(); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := v.Finalize(); !errors.Is(err, swiftcall.ErrClosed) {
+	if _, err := v.PublicKey(); !errors.Is(err, swiftcall.ErrClosed) {
 		t.Fatalf("value read after its handle closed = %v, want swiftcall.ErrClosed", err)
 	}
 }

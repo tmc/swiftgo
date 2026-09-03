@@ -27,7 +27,14 @@ func TestStoredLetDecisionSiteCounterfactual(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	requireAcceptedBaseline(t, len(parsed.Decls), len(current.Accepted), len(current.Refused), 407)
+	// 407 -> 409: the owned-value property getter slice bound
+	// SwiftUI.ProgressiveImmersionStyle.aspectRatio.getter, whose type is
+	// the same-module resilient struct SwiftUI.ProgressiveImmersionAspect,
+	// and with it SwiftUI.ProgressiveImmersionStyle.init(), which was
+	// refused only because that type had no bound member and so no
+	// receiver wrapper. Both are named in requireAcceptedBaseline's doc
+	// comment; nothing was lost.
+	requireAcceptedBaseline(t, len(parsed.Decls), len(current.Accepted), len(current.Refused), 409)
 	if len(population) == 0 {
 		t.Fatal("no stored let reached property accessor derivation")
 	}
@@ -42,6 +49,21 @@ func TestStoredLetDecisionSiteCounterfactual(t *testing.T) {
 		"SwiftUI.NSHostingSceneBridgingOptions.rawValue.getter",
 		"SwiftUI.NSHostingSizingOptions.rawValue.getter",
 		"SwiftUI.PreviewDevice.rawValue.getter",
+		// A stored let whose type is not a scalar or a String. It
+		// reaches a decision site for the first time with the
+		// owned-value property getter slice, because
+		// ownedValuePropertyBinding calls propertyBindingVisit too --
+		// deliberately, so this census keeps seeing every stored let
+		// the generator decides about rather than only the ones the
+		// scalar path handles. Its type is the same-module resilient
+		// struct SwiftUI.ProgressiveImmersionAspect.
+		//
+		// It is not in wantGained below, and that is the assertion
+		// that matters here: the owned-value path is getter-only by
+		// construction (it refuses any accessor that is not "get" and
+		// any stored var), so measureStoredLetAsSettable cannot move
+		// it. The counterfactual's gains stay at the same 14.
+		"SwiftUI.ProgressiveImmersionStyle.aspectRatio.getter",
 		"SwiftUI._PlatformViewRepresentableLayoutOptions.rawValue.getter",
 		"SwiftUI.__DesignTimeSelectionIdentifier.identifier.getter",
 	}

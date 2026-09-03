@@ -8,7 +8,7 @@
       "module": "CryptoKit",
       "library": "/System/Library/Frameworks/CryptoKit.framework/CryptoKit",
       "module_total": 666,
-      "module_accepted": 63,
+      "module_accepted": 73,
       "closure_indexed_denominator": 18,
       "closure_accepted": 2,
       "rows": [
@@ -126,7 +126,7 @@
       "module": "CryptoKit",
       "library": "/System/Library/Frameworks/CryptoKit.framework/CryptoKit",
       "module_total": 666,
-      "module_accepted": 71,
+      "module_accepted": 81,
       "closure_indexed_denominator": 18,
       "closure_accepted": 3,
       "rows": [

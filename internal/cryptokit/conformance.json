@@ -353,6 +353,34 @@
       ]
     },
     {
+      "index": 208,
+      "identity": "CryptoKit.Curve25519.KeyAgreement.PrivateKey.init()",
+      "symbols": [
+        "$s9CryptoKit10Curve25519O12KeyAgreementO07PrivateD0VAGycfC"
+      ]
+    },
+    {
+      "index": 209,
+      "identity": "CryptoKit.Curve25519.KeyAgreement.PrivateKey.publicKey.getter",
+      "symbols": [
+        "$s9CryptoKit10Curve25519O12KeyAgreementO07PrivateD0V06publicD0AE06PublicD0Vvg"
+      ]
+    },
+    {
+      "index": 264,
+      "identity": "CryptoKit.Curve25519.Signing.PrivateKey.init()",
+      "symbols": [
+        "$s9CryptoKit10Curve25519O7SigningO10PrivateKeyVAGycfC"
+      ]
+    },
+    {
+      "index": 265,
+      "identity": "CryptoKit.Curve25519.Signing.PrivateKey.publicKey.getter",
+      "symbols": [
+        "$s9CryptoKit10Curve25519O7SigningO10PrivateKeyV06publicF0AE06PublicF0Vvg"
+      ]
+    },
+    {
       "index": 356,
       "identity": "CryptoKit.SHA256Digest.byteCount.getter",
       "symbols": [
@@ -423,6 +451,13 @@
       ]
     },
     {
+      "index": 454,
+      "identity": "CryptoKit.P256.Signing.PrivateKey.publicKey.getter",
+      "symbols": [
+        "$s9CryptoKit4P256O7SigningO10PrivateKeyV06publicF0AE06PublicF0Vvg"
+      ]
+    },
+    {
       "index": 458,
       "identity": "CryptoKit.P256.Signing.PrivateKey.pemRepresentation.getter",
       "symbols": [
@@ -434,6 +469,13 @@
       "identity": "CryptoKit.P256.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool)",
       "symbols": [
         "$s9CryptoKit4P256O12KeyAgreementO07PrivateD0V20compactRepresentableAGSb_tcfC"
+      ]
+    },
+    {
+      "index": 479,
+      "identity": "CryptoKit.P256.KeyAgreement.PrivateKey.publicKey.getter",
+      "symbols": [
+        "$s9CryptoKit4P256O12KeyAgreementO07PrivateD0V06publicD0AE06PublicD0Vvg"
       ]
     },
     {
@@ -451,6 +493,13 @@
       ]
     },
     {
+      "index": 504,
+      "identity": "CryptoKit.P384.Signing.PrivateKey.publicKey.getter",
+      "symbols": [
+        "$s9CryptoKit4P384O7SigningO10PrivateKeyV06publicF0AE06PublicF0Vvg"
+      ]
+    },
+    {
       "index": 508,
       "identity": "CryptoKit.P384.Signing.PrivateKey.pemRepresentation.getter",
       "symbols": [
@@ -462,6 +511,13 @@
       "identity": "CryptoKit.P384.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool)",
       "symbols": [
         "$s9CryptoKit4P384O12KeyAgreementO07PrivateD0V20compactRepresentableAGSb_tcfC"
+      ]
+    },
+    {
+      "index": 529,
+      "identity": "CryptoKit.P384.KeyAgreement.PrivateKey.publicKey.getter",
+      "symbols": [
+        "$s9CryptoKit4P384O12KeyAgreementO07PrivateD0V06publicD0AE06PublicD0Vvg"
       ]
     },
     {
@@ -479,6 +535,13 @@
       ]
     },
     {
+      "index": 554,
+      "identity": "CryptoKit.P521.Signing.PrivateKey.publicKey.getter",
+      "symbols": [
+        "$s9CryptoKit4P521O7SigningO10PrivateKeyV06publicF0AE06PublicF0Vvg"
+      ]
+    },
+    {
       "index": 558,
       "identity": "CryptoKit.P521.Signing.PrivateKey.pemRepresentation.getter",
       "symbols": [
@@ -490,6 +553,13 @@
       "identity": "CryptoKit.P521.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool)",
       "symbols": [
         "$s9CryptoKit4P521O12KeyAgreementO07PrivateD0V20compactRepresentableAGSb_tcfC"
+      ]
+    },
+    {
+      "index": 579,
+      "identity": "CryptoKit.P521.KeyAgreement.PrivateKey.publicKey.getter",
+      "symbols": [
+        "$s9CryptoKit4P521O12KeyAgreementO07PrivateD0V06publicD0AE06PublicD0Vvg"
       ]
     },
     {
@@ -1990,26 +2060,6 @@
       ]
     },
     {
-      "index": 208,
-      "identity": "CryptoKit.Curve25519.KeyAgreement.PrivateKey.init()",
-      "name": "(unnamed init)",
-      "reason": "initializer is ambiguous or unsupported",
-      "receiver_reasons": [
-        "initializer is ambiguous or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 209,
-      "identity": "CryptoKit.Curve25519.KeyAgreement.PrivateKey.publicKey.getter",
-      "name": "publicKey",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 210,
       "identity": "CryptoKit.Curve25519.KeyAgreement.PrivateKey.init(rawRepresentation: D)",
       "name": "(unnamed init)",
@@ -2521,26 +2571,6 @@
       "reason": "receiver parent is not a resilient struct",
       "receiver_reasons": [
         "receiver parent is not a resilient struct",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 264,
-      "identity": "CryptoKit.Curve25519.Signing.PrivateKey.init()",
-      "name": "(unnamed init)",
-      "reason": "initializer is ambiguous or unsupported",
-      "receiver_reasons": [
-        "initializer is ambiguous or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 265,
-      "identity": "CryptoKit.Curve25519.Signing.PrivateKey.publicKey.getter",
-      "name": "publicKey",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -4260,16 +4290,6 @@
       ]
     },
     {
-      "index": 454,
-      "identity": "CryptoKit.P256.Signing.PrivateKey.publicKey.getter",
-      "name": "publicKey",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 455,
       "identity": "CryptoKit.P256.Signing.PrivateKey.rawRepresentation.getter",
       "name": "rawRepresentation",
@@ -4485,16 +4505,6 @@
       "reason": "generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired",
       "receiver_reasons": [
         "generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 479,
-      "identity": "CryptoKit.P256.KeyAgreement.PrivateKey.publicKey.getter",
-      "name": "publicKey",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -4718,16 +4728,6 @@
       ]
     },
     {
-      "index": 504,
-      "identity": "CryptoKit.P384.Signing.PrivateKey.publicKey.getter",
-      "name": "publicKey",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 505,
       "identity": "CryptoKit.P384.Signing.PrivateKey.rawRepresentation.getter",
       "name": "rawRepresentation",
@@ -4943,16 +4943,6 @@
       "reason": "generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired",
       "receiver_reasons": [
         "generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 529,
-      "identity": "CryptoKit.P384.KeyAgreement.PrivateKey.publicKey.getter",
-      "name": "publicKey",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -5176,16 +5166,6 @@
       ]
     },
     {
-      "index": 554,
-      "identity": "CryptoKit.P521.Signing.PrivateKey.publicKey.getter",
-      "name": "publicKey",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 555,
       "identity": "CryptoKit.P521.Signing.PrivateKey.rawRepresentation.getter",
       "name": "rawRepresentation",
@@ -5401,16 +5381,6 @@
       "reason": "generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired",
       "receiver_reasons": [
         "generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 579,
-      "identity": "CryptoKit.P521.KeyAgreement.PrivateKey.publicKey.getter",
-      "name": "publicKey",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type",
         "receiver parent has inheritance or conformance"
       ]
     },

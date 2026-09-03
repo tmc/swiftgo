@@ -419,8 +419,21 @@ const (
 	// authority is the generated artifact: internal/cryptokit/swiftgen.json
 	// was regenerated at 34860c5 by the command TestCommittedOutputIsCurrent
 	// prints, and records 617/71/546.
+	//
+	// 71 -> 81 with the owned-value property getter slice. The ten are
+	// named in k1AcceptedIdentities below: eight `publicKey` getters on
+	// the Curve25519, P256, P384 and P521 PrivateKey types, whose type is
+	// the matching same-module resilient PublicKey struct and which now
+	// answer through the indirect-result register, plus
+	// Curve25519.KeyAgreement.PrivateKey.init() and
+	// Curve25519.Signing.PrivateKey.init(). Those two initializers are not
+	// a separate measurement: those two receivers had no bound member
+	// before, so no receiver wrapper was built for them and the
+	// initializer had nowhere to land. Refused follows, 546 -> 536; the
+	// total is unchanged, so nothing was lost. swiftgen.json regenerated
+	// by the same command now records 617/81/536.
 	k1Declarations    = 617
-	k1Accepted        = 71
+	k1Accepted        = 81
 	k1InterfaceSHA256 = "aa317d8eec67bcc2963b89c28e2af4fc8682904be8c86e91c143075bd5ecb447"
 )
 
@@ -516,8 +529,17 @@ const (
 // reason the conformance carries five or more times, which is the same rule
 // the >= 5 check at the end of the gate enforces. CryptoKit.AES.GCM crossed
 // that threshold in the move and is frozen here for the first time.
+//
+// Two rows move with the owned-value property getter slice, and only two:
+//
+//	unsupported property type                 104 -> 96
+//	initializer is ambiguous or unsupported     6 ->  4
+//
+// -8 and -2 is the same ten declarations k1Accepted gained, leaving these
+// buckets by being bound. No other reason moved, so nothing was
+// reclassified: the accounting closes with no residue.
 var k1TopRefusals = map[string]int{
-	"unsupported property type":                 104,
+	"unsupported property type":                 96,
 	"receiver parent is not a resilient struct": 71,
 	"generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired":        50,
 	"not a function; only functions are bound":                                                                  41,
@@ -534,7 +556,7 @@ var k1TopRefusals = map[string]int{
 	"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol":      7,
 	"unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension":                                        7,
 	"generic-runtime: conformance requirement SK : CryptoKit.HPKEDiffieHellmanPrivateKey; no witness table is acquired": 6,
-	"initializer is ambiguous or unsupported":                                                                           6,
+	"initializer is ambiguous or unsupported":                                                                           4,
 	"metatype-self: static method; self is type metadata, which is not obtained":                                        6,
 	"generic-runtime: conformance requirement S : Foundation.DataProtocol; no witness table is acquired":                5,
 	"throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second":                  5,
@@ -566,18 +588,11 @@ var k1AcceptedIdentities = []string{
 	"CryptoKit.HPKE.Ciphersuite.XWingMLKEM768X25519_SHA256_AES_GCM_256.getter",
 	"CryptoKit.SHA256.blockByteCount.getter",
 	"CryptoKit.SHA256.byteCount.getter",
-	// K2, the value chain: constructed, mutated in place, answering a
-	// value. The order is the interface's own, which is why these three
-	// sit between SHA256's static getters and SHA384's.
 	"CryptoKit.SHA256.init()",
 	"CryptoKit.SHA256.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
 	"CryptoKit.SHA256.finalize->CryptoKit.SHA256.Digest",
 	"CryptoKit.SHA384.blockByteCount.getter",
 	"CryptoKit.SHA384.byteCount.getter",
-	// K3, the same three members for two more types. They are the whole
-	// of what K3 adds, and they are here in the interface's own order —
-	// interleaved with the static getters rather than appended — which is
-	// what says the generator walked one interface and not a special case.
 	"CryptoKit.SHA384.init()",
 	"CryptoKit.SHA384.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
 	"CryptoKit.SHA384.finalize->CryptoKit.SHA384.Digest",
@@ -601,6 +616,10 @@ var k1AcceptedIdentities = []string{
 	"CryptoKit.Insecure.MD5.init()",
 	"CryptoKit.Insecure.MD5.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
 	"CryptoKit.Insecure.MD5.finalize->CryptoKit.Insecure.MD5.Digest",
+	"CryptoKit.Curve25519.KeyAgreement.PrivateKey.init()",
+	"CryptoKit.Curve25519.KeyAgreement.PrivateKey.publicKey.getter",
+	"CryptoKit.Curve25519.Signing.PrivateKey.init()",
+	"CryptoKit.Curve25519.Signing.PrivateKey.publicKey.getter",
 	"CryptoKit.SHA256Digest.byteCount.getter",
 	"CryptoKit.SHA384Digest.byteCount.getter",
 	"CryptoKit.SHA512Digest.byteCount.getter",
@@ -611,16 +630,22 @@ var k1AcceptedIdentities = []string{
 	"CryptoKit.SHA3_512Digest.byteCount.getter",
 	"CryptoKit.ext:SecureEnclave.isAvailable.getter",
 	"CryptoKit.P256.Signing.PrivateKey.init(compactRepresentable: Swift.Bool)",
+	"CryptoKit.P256.Signing.PrivateKey.publicKey.getter",
 	"CryptoKit.P256.Signing.PrivateKey.pemRepresentation.getter",
 	"CryptoKit.P256.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool)",
+	"CryptoKit.P256.KeyAgreement.PrivateKey.publicKey.getter",
 	"CryptoKit.P256.KeyAgreement.PrivateKey.pemRepresentation.getter",
 	"CryptoKit.P384.Signing.PrivateKey.init(compactRepresentable: Swift.Bool)",
+	"CryptoKit.P384.Signing.PrivateKey.publicKey.getter",
 	"CryptoKit.P384.Signing.PrivateKey.pemRepresentation.getter",
 	"CryptoKit.P384.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool)",
+	"CryptoKit.P384.KeyAgreement.PrivateKey.publicKey.getter",
 	"CryptoKit.P384.KeyAgreement.PrivateKey.pemRepresentation.getter",
 	"CryptoKit.P521.Signing.PrivateKey.init(compactRepresentable: Swift.Bool)",
+	"CryptoKit.P521.Signing.PrivateKey.publicKey.getter",
 	"CryptoKit.P521.Signing.PrivateKey.pemRepresentation.getter",
 	"CryptoKit.P521.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool)",
+	"CryptoKit.P521.KeyAgreement.PrivateKey.publicKey.getter",
 	"CryptoKit.P521.KeyAgreement.PrivateKey.pemRepresentation.getter",
 }
 

@@ -233,6 +233,22 @@ func f1CompareRecord(got, want f1Record) []string {
 	// made it red for a number that moved. The total remains in the record
 	// and is logged by the caller, so nothing is lost by not asserting it.
 	// Module-wide totals are F0's declared subject, and F0 asserts them.
+	// ModuleAccepted IS compared: it is the count this gate is willing to
+	// go red for, because a change in it means the planner admitted or
+	// declined something. It moved once, for CK-F0-1 only, when the
+	// owned-value property getter slice landed:
+	//
+	//	config=census   63 -> 73
+	//	config=binding  71 -> 81
+	//
+	// +10 in both configs, and the ten are named one by one in the SDK
+	// census join (docs/specs/owned-value-property-getters-2026-09-02.md):
+	// eight `publicKey` getters on the Curve25519/P256/P384/P521 PrivateKey
+	// types, whose type is the matching same-module resilient PublicKey
+	// struct, plus the two Curve25519 PrivateKey.init()s that the new
+	// receiver wrapper admitted. No closure row moved: the per-identity
+	// rows below and the closure accepted/denominator counts are unchanged,
+	// which is what says the movement is outside this gate's subject.
 	if got.ModuleAccepted != want.ModuleAccepted {
 		bad = append(bad, fmt.Sprintf("%s: module accepted %d, frozen %d", got.ScenarioID, got.ModuleAccepted, want.ModuleAccepted))
 	}

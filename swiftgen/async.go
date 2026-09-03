@@ -144,13 +144,19 @@ func (g *Generator) asyncResultOf(results []string) (asyncResult, string) {
 	if !ok {
 		return asyncResult{}, fmt.Sprintf("async result type %q is not a bound receiver; an indirect result is delivered as a value this package owns, and owning one needs the type's metadata accessor and its own destroy witness", result)
 	}
-	if len(receiver.Properties) == 0 {
-		return asyncResult{}, fmt.Sprintf("async result type %q has no bound property; a resilient struct has no layout Go may decode, so a differential row has nothing both sides can name", result)
-	}
 	var witnessGo, witnessSwift []string
 	for _, p := range receiver.Properties {
+		if p.ValueResult != "" {
+			// An owned-value property is itself an indirect
+			// result with no rendering; a scalar it answers is
+			// not read through an async result here.
+			continue
+		}
 		witnessGo = append(witnessGo, p.GoName)
 		witnessSwift = append(witnessSwift, p.Name)
+	}
+	if len(witnessGo) == 0 {
+		return asyncResult{}, fmt.Sprintf("async result type %q has no bound property; a resilient struct has no layout Go may decode, so a differential row has nothing both sides can name", result)
 	}
 	s, reason := g.shapeOf(result)
 	if reason != "" {

@@ -304,6 +304,13 @@ func ownedValues(bound []Binding, receivers []ReceiverBinding) []OwnedValue {
 			seen[m.ValueResultGo] = true
 			out = append(out, m.OwnedValue)
 		}
+		for _, p := range r.Properties {
+			if p.ValueResult == "" || seen[p.ValueResultGo] {
+				continue
+			}
+			seen[p.ValueResultGo] = true
+			out = append(out, p.OwnedValue)
+		}
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].GoName < out[j].GoName })
 	return out
@@ -540,4 +547,157 @@ func valueChainMethodArgCount(params []string) string {
 		n++
 	}
 	return strconv.Itoa(n)
+}
+
+// ownedValuePropertyBinding builds a getter-only property of a value-chain
+// receiver whose type is a same-module resilient struct, or reports that it
+// could not. It is reached from [Generator.propertyBinding] only after
+// [receiverGoType] has answered that the type is neither a scalar nor a
+// String.
+//
+// The getter is the value-chain method shape with no parameters: self is the
+// address of the receiver's own storage in the self register, and the answer
+// comes back through the indirect-result register into storage sized from
+// the answer's own value witness table. That is the convention
+// docs/specs/owned-value-property-getters-2026-09-02.md measured on
+// Foundation.URL.absoluteURL and .standardizedFileURL and on the fixture;
+// what it did not measure is refused here by shape: a class receiver, a
+// property of an extension, a stored var or a computed property with a
+// setter (the setter's parameter convention is a separate measurement), a
+// coroutine accessor, and any type [Generator.ownedValueFor] will not hand
+// back.
+func (g *Generator) ownedValuePropertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nominal, isClass bool) (PropertyBinding, bool) {
+	if isClass || d.Scope != swiftinterface.ScopeType || !g.valueChain(d.ParentType) {
+		return PropertyBinding{}, false
+	}
+	for _, accessor := range d.Accessors {
+		if accessor != "get" {
+			return PropertyBinding{}, false
+		}
+	}
+	// A stored property prints no accessor block. A stored let is
+	// getter-only; a stored var has a setter, and nothing here calls one.
+	if len(d.Accessors) == 0 && !d.IsLet {
+		return PropertyBinding{}, false
+	}
+	spelling := g.resolveAlias(d.Results[0])
+	owned, ok := g.ownedValueFor(spelling)
+	if !ok {
+		return PropertyBinding{}, false
+	}
+	module := g.manglingModuleOf(d)
+	if module == "" {
+		return PropertyBinding{}, false
+	}
+	if g.propertyBindingVisit != nil {
+		g.propertyBindingVisit(d)
+	}
+	kinds := g.manglingTypeKinds(module, d.ParentType, []string{spelling})
+	getter, err := swiftmangle.MangleAccessor(swiftmangle.Property{Module: module, Nominal: d.ParentType, NominalKind: kind, Name: d.Name, Type: spelling, TypeKinds: kinds}, swiftmangle.Get)
+	if err != nil || g.Probe(getter) != nil {
+		return PropertyBinding{}, false
+	}
+	return PropertyBinding{
+		Identity: declIdentity(d), Name: d.Name, GoName: exportedName(d.Name),
+		Getter: getter, Type: "*" + owned.GoName, IsComputed: len(d.Accessors) > 0,
+		ValueResult: owned.TypeName, ValueResultGo: owned.GoName, OwnedValue: owned,
+		GetterPlan: swiftcall.Plan{
+			Symbol:         getter,
+			Self:           swiftcall.SelfPointer,
+			IndirectResult: true,
+		},
+	}, true
+}
+
+// emitOwnedValueProperty writes the getter of an owned-value property. It is
+// [Generator.emitValueChainMethod]'s owned-result tail with no arguments:
+// the answer's storage is sized from the ANSWER's value witness table and
+// marked initialized only after the call returned without error.
+func (g *Generator) emitOwnedValueProperty(b *bytes.Buffer, receiver ReceiverBinding, property PropertyBinding, self string) {
+	typeName := receiver.GoName
+	out := property.ValueResultGo
+	fmt.Fprintf(b, "// %s reads %s.%s.\n", property.GoName, receiver.TypeName, property.Name)
+	fmt.Fprintf(b, "// It answers a %s.%s by value, through the indirect-result register,\n", g.Module, property.ValueResult)
+	fmt.Fprintf(b, "// into storage sized from that type's own value witness table. The\n")
+	fmt.Fprintf(b, "// caller owns the answer and must Close it.\n")
+	fmt.Fprintf(b, "func (v *%s) %s() (*%s, error) {\n", typeName, property.GoName, out)
+	b.WriteString("\tif err := v.check(nil); err != nil { return nil, err }\n")
+	fmt.Fprintf(b, "\tmeta, err := %s.Execute(v.lib.%s, 0, 0, nil)\n", planVar("OwnedMetadata"+out), symbolVar("OwnedMetadata"+out))
+	b.WriteString("\tif err != nil { return nil, err }\n")
+	b.WriteString("\ttyp, err := v.lib.runtime.TypeFromPointer(meta.R1)\n\tif err != nil { return nil, err }\n")
+	b.WriteString("\tresult, err := swiftruntime.NewManagedValue(typ)\n\tif err != nil { return nil, err }\n")
+	fmt.Fprintf(b, "\t_, err = %s.Execute(v.lib.%s, %s, uintptr(result.Pointer()), nil)\n", planVar(typeName+property.GoName+"Getter"), symbolVar(typeName+property.GoName+"Getter"), self)
+	b.WriteString("\truntime.KeepAlive(v)\n")
+	b.WriteString("\tif err != nil { result.Discard(); return nil, err }\n")
+	b.WriteString("\tresult.SetInitialized()\n")
+	fmt.Fprintf(b, "\treturn &%s{lib: v.lib, gen: v.lib.gen, value: result}, nil\n}\n\n", out)
+}
+
+// ownedPropertyWitnesses lists the scalar and String properties of the value
+// an owned-value property answers, which are what its differential rows
+// compare: Swift prints value.prop.witness and Go reads the witness through
+// the owned value. A resilient struct has no layout Go may decode, so the
+// value itself is never compared.
+//
+// An owned-value property whose answer has no such witness gets no row at
+// all, and that is a disclosure rather than a convenience: a row comparing
+// "ok" against "ok" would pass whatever the binding does. The fixture and
+// Foundation.URL both answer types with witnesses, so every owned-value
+// property this generator has bound so far is differentiated.
+func (g *Generator) ownedPropertyWitnesses(receivers []ReceiverBinding, property PropertyBinding) []PropertyBinding {
+	receiver, ok := receiverForValueResult(receivers, property.ValueResult)
+	if !ok {
+		return nil
+	}
+	var out []PropertyBinding
+	for _, w := range receiver.Properties {
+		if w.ValueResult != "" || w.Name == "hashValue" || g.hasExternalPropertyOracle(w) {
+			continue
+		}
+		out = append(out, w)
+	}
+	return out
+}
+
+// ownedPropertyVerifyName is the name of the differential helper for one
+// witness of one owned-value property. The two sites that write it -- the
+// helper's declaration and the row that calls it -- read it from here so
+// they cannot drift.
+//
+// The prefix is not "swiftVerify". A scalar property of the receiver the
+// owned value has is already emitted as
+// swiftVerify<owned receiver><witness>, and Foundation has three pairs that
+// collide under that spelling: Locale.collation and the LocaleCollation
+// receiver's own debugDescription both spell
+// swiftVerifyLocaleCollationDebugDescription, and so do
+// measurementSystem and numberingSystem. The generated package did not
+// compile.
+func ownedPropertyVerifyName(receiver ReceiverBinding, property, witness PropertyBinding) string {
+	return "swiftVerifyOwnedProperty" + receiver.GoName + property.GoName + witness.GoName
+}
+
+// emitOwnedPropertyVerifyHelper writes the Go side of one witness row: build
+// the receiver, read the owned value, read the witness through it, close
+// both, and render the witness the way the scalar helpers do.
+func emitOwnedPropertyVerifyHelper(b *bytes.Buffer, receiver ReceiverBinding, property, witness PropertyBinding) {
+	fmt.Fprintf(b, "func %s(", ownedPropertyVerifyName(receiver, property, witness))
+	for i, typ := range receiver.InitParams {
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		fmt.Fprintf(b, "a%d %s", i, typ)
+	}
+	fmt.Fprintf(b, ") string {\n\tv, err := lib.%s(", receiver.primaryConstructor())
+	for i := range receiver.InitParams {
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		fmt.Fprintf(b, "a%d", i)
+	}
+	b.WriteString(")\n\tif err != nil { panic(err) }\n")
+	fmt.Fprintf(b, "\tp, err := v.%s()\n\tif err != nil { panic(err) }\n", property.GoName)
+	fmt.Fprintf(b, "\tgot, err := p.%s()\n\tif err != nil { panic(err) }\n", witness.GoName)
+	b.WriteString("\tif err := p.Close(); err != nil { panic(err) }\n")
+	b.WriteString("\tif err := v.Close(); err != nil { panic(err) }\n")
+	b.WriteString("\treturn fmt.Sprint(got)\n}\n\n")
 }

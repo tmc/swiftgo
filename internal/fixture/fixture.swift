@@ -617,6 +617,16 @@ public struct AccS2 {
     public var a: Int
     public var b: Int
     public init(a: Int, b: Int) { self.a = a; self.b = b }
+    // point and swapped are getter-only properties whose type is another
+    // resilient struct of this module. Their getters answer through the
+    // indirect-result register into storage the caller sizes from
+    // ResilientPoint's value witness table; the two are siblings so that a
+    // binding driven by the wrong sibling's symbol reads a different x.
+    // Each field of the answer is a distinct weighting of a and b, so a
+    // getter that returned the receiver's own storage, or a read from the
+    // wrong register, is a wrong number rather than a plausible one.
+    public var point: ResilientPoint { ResilientPoint(x: a &* 10 &+ b, y: a &- b) }
+    public var swapped: ResilientPoint { ResilientPoint(x: b &* 10 &+ a, y: b &- a) }
 }
 
 public struct AccS3 {

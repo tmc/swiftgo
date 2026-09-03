@@ -44,8 +44,15 @@ func TestK5InsecureValueChainsAreCommitted(t *testing.T) {
 	// 100 generic initializers visible, none of which is a value chain, so
 	// asserting it here duplicated K1's accounting and failed for a reason
 	// this gate does not measure.
-	if got := len(conformance.Accepted); got != 71 {
-		t.Errorf("accepted = %d, want 71", got)
+	// 71 -> 81 with the owned-value property getter slice: eight
+	// `publicKey` getters on the Curve25519/P256/P384/P521 PrivateKey
+	// types, whose type is the matching same-module resilient PublicKey
+	// struct, plus the two Curve25519 PrivateKey.init()s that came with
+	// the receiver wrapper those getters created. The identities are named
+	// one by one in k1AcceptedIdentities, and none of this gate's own
+	// frozen identities moved.
+	if got := len(conformance.Accepted); got != 81 {
+		t.Errorf("accepted = %d, want 81", got)
 	}
 	t.Logf("refused = %d (recorded, not asserted; K1 owns the module accounting)", len(conformance.Refused))
 	accepted := make(map[string]bool, len(conformance.Accepted))

@@ -62,18 +62,18 @@ func TestInitializerCensus(t *testing.T) {
 			module: "CryptoKit", framework: "CryptoKit", version: "A",
 			library:  "/System/Library/Frameworks/CryptoKit.framework/CryptoKit",
 			positive: "$s9CryptoKit12SymmetricKeyV8bitCountSivg",
-			total:    617, accepted: 71, refused: 546, population: 9,
+			total:    617, accepted: 81, refused: 536, population: 7,
 			blockers: map[string]int{
 				"generic receiver parent": 1,
 				"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 2,
-				"receiver method is ambiguous or unsupported":                                                                  6,
+				"receiver method is ambiguous or unsupported":                                                                  4,
 			},
 		},
 		{
 			module: "Foundation", framework: "Foundation", version: "C",
 			library:  "/System/Library/Frameworks/Foundation.framework/Foundation",
 			positive: "$s10Foundation3URLV15fileURLWithPathACSSh_tcfC",
-			total:    6645, accepted: 405, refused: 6240, population: 108,
+			total:    6645, accepted: 418, refused: 6227, population: 108,
 			blockers: map[string]int{
 				"frozen receiver":         1,
 				"generic receiver parent": 7,
@@ -90,13 +90,13 @@ func TestInitializerCensus(t *testing.T) {
 			module: "SwiftUI", framework: "SwiftUI", version: "A",
 			library:  "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
 			positive: "$s7SwiftUI19HorizontalAlignmentV6centerACvgZ",
-			total:    6151, accepted: 407, refused: 5744, population: 256,
+			total:    6151, accepted: 409, refused: 5742, population: 255,
 			blockers: map[string]int{
 				"frozen receiver":         12,
 				"generic receiver parent": 50,
 				"member of extension AttributedTextSelection; no receiver wrapper is built for that type": 2,
 				"member of extension DropProposal; no receiver wrapper is built for that type":            1,
-				"receiver method is ambiguous or unsupported":                                             190,
+				"receiver method is ambiguous or unsupported":                                             189,
 				"receiver parent is not a resilient struct":                                               1,
 			},
 		},
@@ -124,6 +124,40 @@ func TestInitializerCensus(t *testing.T) {
 	// swiftinterface.go:1565,1578,1704,1718 by commits 5c96e58, 27836c4 and
 	// f10a2a7, all ancestors of the restore. A long-standing reason newly
 	// populated by declarations that previously never reached the scan.
+	//
+	// The owned-value property getter slice moved all three rows again, and
+	// the movement is accounted for declaration by declaration from the SDK
+	// census join (before/after, keyed on framework+identity; 0 lost, 0
+	// regressed):
+	//
+	//	CryptoKit    accepted  71 ->  81   population 9 -> 7
+	//	Foundation   accepted 405 -> 418   population unchanged
+	//	SwiftUI      accepted 407 -> 409   population 256 -> 255
+	//
+	// CryptoKit's +10 is eight `publicKey` getters (Curve25519 KeyAgreement
+	// and Signing, P256/P384/P521 Signing and KeyAgreement) whose type is
+	// the matching same-module resilient PublicKey struct, plus
+	// Curve25519.KeyAgreement.PrivateKey.init() and
+	// Curve25519.Signing.PrivateKey.init(). Those two initializers are also
+	// why the population fell by two and why the next-blocker count for
+	// "receiver method is ambiguous or unsupported" fell 6 -> 4: both
+	// receivers had no bound member before, so no receiver wrapper was built
+	// and the initializer had nowhere to land. The property built the
+	// wrapper, so the initializer is now accepted at baseline and never
+	// enters the counterfactual population. The other six PrivateKey types
+	// already had a bound member, so only their getter moved.
+	//
+	// Foundation's +13 are all property getters -- CharacterSet.inverted,
+	// IndexSet.{rangeView,startIndex,endIndex}, Locale.{calendar,
+	// measurementSystem,numberingSystem,language,collation},
+	// URL.{absoluteURL,standardized,standardizedFileURL} and
+	// LocalizedStringResource.localizedStringResource -- so no initializer
+	// moved and the population is unchanged.
+	//
+	// SwiftUI's +2 is ProgressiveImmersionStyle.aspectRatio.getter and, for
+	// the same wrapper reason as CryptoKit, ProgressiveImmersionStyle.init();
+	// that initializer is the population 256 -> 255 and the blocker
+	// 190 -> 189.
 	population := 0
 	for _, tt := range tests {
 		t.Run(tt.module, func(t *testing.T) {

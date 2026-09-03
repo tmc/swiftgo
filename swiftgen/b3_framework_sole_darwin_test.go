@@ -25,7 +25,14 @@ func TestB3FrameworkSoleCounterfactual(t *testing.T) {
 	}
 	// 361 before the value chain was admitted by shape; the 46 it moved in
 	// SwiftUI are members of conforming resilient structs.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 407)
+	// 407 -> 409: the owned-value property getter slice bound
+	// SwiftUI.ProgressiveImmersionStyle.aspectRatio.getter, whose type is
+	// the same-module resilient struct SwiftUI.ProgressiveImmersionAspect,
+	// and with it SwiftUI.ProgressiveImmersionStyle.init(), which was
+	// refused only because that type had no bound member and so no
+	// receiver wrapper. Both are named in requireAcceptedBaseline's doc
+	// comment; nothing was lost.
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 409)
 
 	type familyCount = struct {
 		Population int
@@ -424,6 +431,22 @@ func b3DeclarationFamilies(d *swiftinterface.Decl, enums map[string]bool) []stri
 // its own subject ran, so their real assertions went unexecuted for as long as
 // the pins were stale. Re-pinning to the new totals would restore the green
 // and leave the subjects unverified, which is worse than the red.
+//
+// Accepted moved for the first time at 407 -> 409, when getter-only
+// properties whose type is a same-module resilient struct became bindable as
+// owned values. The two declarations are:
+//
+//	SwiftUI.ProgressiveImmersionStyle.aspectRatio.getter
+//	SwiftUI.ProgressiveImmersionStyle.init()
+//
+// The first is the property itself: its type ProgressiveImmersionAspect is a
+// public non-frozen non-generic struct of the same module, so it answers
+// through the x8 indirect-result register. The second came with it.
+// ProgressiveImmersionStyle had no bound member before, so the generator
+// built no receiver wrapper for it and its no-argument initializer had
+// nowhere to land; the wrapper the property created is what admitted it. Both
+// were verified against the SDK census join (0 lost, 0 regressed): see
+// docs/specs/owned-value-property-getters-2026-09-02.md.
 func requireAcceptedBaseline(t *testing.T, total, accepted, refused, wantAccepted int) {
 	t.Helper()
 	if accepted != wantAccepted {
