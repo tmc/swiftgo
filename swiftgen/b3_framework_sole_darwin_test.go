@@ -37,7 +37,9 @@ func TestB3FrameworkSoleCounterfactual(t *testing.T) {
 	// init-less struct the generator holds as an owned value. The 27
 	// hashValue getters on SwiftUI's other init-less structs are refused
 	// by name under the owned-value reason, not accepted.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 413)
+	// 413 -> 414: hasher-inout (docs/specs/hasher-inout-2026-09-03.md) bound
+	// SwiftUI.__DesignTimeSelectionIdentifier.hash(into:) as Hash().
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 414)
 
 	type familyCount = struct {
 		Population int

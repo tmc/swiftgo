@@ -584,8 +584,12 @@ var k1TopRefusals = map[string]int{
 	"generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired": 18,
 	"generic receiver parent":    15,
 	"generic: generic signature": 15,
-	"generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired":       12,
-	"unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured":  8,
+	"generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired": 12,
+	// hasher-inout (docs/specs/hasher-inout-2026-09-03.md): swiftinterface no
+	// longer refuses an inout Swift.Hasher parameter, so CryptoKit's eight
+	// hash(into:) rows, all on owned-value digests that have no receiver
+	// wrapper, now carry the receiver path's inout reason instead (8 -> 8).
+	"receiver method with an inout parameter; the receiver wrapper takes values, not caller storage":                    8,
 	"generic-runtime: conformance requirement D : CryptoKit.Digest; no witness table is acquired":                       7,
 	"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol":      8,
 	"generic-runtime: conformance requirement SK : CryptoKit.HPKEDiffieHellmanPrivateKey; no witness table is acquired": 6,

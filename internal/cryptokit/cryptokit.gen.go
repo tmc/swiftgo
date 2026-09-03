@@ -455,7 +455,9 @@ func Open(path string) (*Handle, error) {
 	} {
 		var addr uintptr
 		var err error
-		if strings.HasSuffix(s.name, "Tj") {
+		if strings.HasPrefix(s.name, "$ss") {
+			addr, err = lib.runtime.Symbol(s.name)
+		} else if strings.HasSuffix(s.name, "Tj") {
 			addr, err = lib.runtime.Symbol(s.name)
 			if err != nil {
 				addr, err = image.Symbol(strings.TrimSuffix(s.name, "Tj"))
@@ -7495,20 +7497,20 @@ func (v *SymmetricKeySize) Close() error {
 //	hash: generic receiver parent
 //	hash: inlinable: inlinable declaration; no function mangler names its symbol to resolve
 //	hash: inlinable: inlinable declaration; no function mangler names its symbol to resolve
+//	hash: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
+//	hash: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
+//	hash: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
+//	hash: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
+//	hash: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
+//	hash: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
+//	hash: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
+//	hash: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
 //	hash: receiver parent is not a resilient struct
 //	hash: receiver parent is not a resilient struct
 //	hash: receiver parent is not a resilient struct
 //	hash: receiver parent is not a resilient struct
 //	hash: receiver parent is not a resilient struct
 //	hash: receiver parent is not a resilient struct
-//	hash: unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured
-//	hash: unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured
-//	hash: unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured
-//	hash: unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured
-//	hash: unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured
-//	hash: unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured
-//	hash: unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured
-//	hash: unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured
 //	hash: unsupported-shape: member of extension CryptoKit.CryptoKitError; extension has conformance
 //	hash: unsupported-shape: member of extension CryptoKit.SharedSecret; extension has conformance
 //	hashValue: owned value property: hashValue is seeded per process, so no oracle can witness its value
