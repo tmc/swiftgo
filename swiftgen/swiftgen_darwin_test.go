@@ -755,6 +755,12 @@ func TestGenerateFixture(t *testing.T) {
 		"T3xPairGet",
 		"T3xPairSet",
 		"T3xReadOnlyGet",
+		// Double? and Float? static members: the optional-float argument
+		// builder's round-trip witness (docs/specs/optfloat-prop-2026-09-03.md).
+		"TlxOptFloatStaticEchoDouble",
+		"TlxOptFloatStaticEchoFloat",
+		"TlxOptFloatStaticTagDouble",
+		"TlxOptFloatStaticTagFloat",
 		// B4's resilient-struct inout. The binding takes the handle
 		// itself rather than a pointer to a Go word, because the value
 		// it addresses is Swift's.

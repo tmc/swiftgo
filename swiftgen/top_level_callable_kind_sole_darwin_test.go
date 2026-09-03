@@ -31,7 +31,12 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 	// 412 -> 413: K8 (docs/specs/owned-value-props-2026-09-03.md) bound
 	// SwiftUI.InterfaceOrientation.id.getter, a String getter on an
 	// init-less struct held as an owned value.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 413)
+	// 413 -> 416: the Double? property lowering
+	// (docs/specs/optfloat-prop-2026-09-03.md) bound the three Double?
+	// getters of SwiftUI.ProgressiveImmersionStyle (initialImmersionAmount,
+	// maximumImmersionAmount, minimumImmersionAmount), refused before as
+	// "unsupported property type". Nothing was lost.
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 416)
 
 	target := make(map[int]bool)
 	kinds := make(map[swiftinterface.DeclKind]int)
