@@ -27,7 +27,12 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 	// 412 -> 413: K8 (docs/specs/owned-value-props-2026-09-03.md) bound
 	// SwiftUI.InterfaceOrientation.id.getter, a String getter on an
 	// init-less struct held as an owned value.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(res.Accepted), len(res.Refused), 413)
+	// 413 -> 416: the Double? property lowering
+	// (docs/specs/optfloat-prop-2026-09-03.md) bound the three Double?
+	// getters of SwiftUI.ProgressiveImmersionStyle (initialImmersionAmount,
+	// maximumImmersionAmount, minimumImmersionAmount), refused before as
+	// "unsupported property type". Nothing was lost.
+	requireAcceptedBaseline(t, len(parsed.Decls), len(res.Accepted), len(res.Refused), 416)
 
 	type row struct {
 		reason string
@@ -133,9 +138,16 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		// refused by name under the new "owned value property" family;
 		// the 28th is SwiftUI.InterfaceOrientation.id.getter, accepted
 		// (412 -> 413). Refused 5739 -> 5738 by exactly that one.
-		"owned value property":                 27,
-		"receiver property accessor selection": 104,
-		"receiver property type lowering":      483,
+		"owned value property": 27,
+		// The Double?/Float? property lowering
+		// (docs/specs/optfloat-prop-2026-09-03.md): ten
+		// Optional<floating> properties left "receiver property type
+		// lowering" (483 -> 473); three are accepted (the Double?
+		// getters of ProgressiveImmersionStyle, 413 -> 416) and seven
+		// are now refused by their accessor (104 -> 111). Refused
+		// 5738 -> 5735 by exactly the three.
+		"receiver property accessor selection": 111,
+		"receiver property type lowering":      473,
 		"result type lowering":                 3,
 		"static member metatype":               17,
 		"subscript receiver":                   9,

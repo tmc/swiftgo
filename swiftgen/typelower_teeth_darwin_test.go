@@ -82,6 +82,74 @@ func TestTypeLowerMutationTeeth(t *testing.T) {
 			new:    "if w&0xff == 0 {",
 		},
 		{
+			// TL-10. THE DOUBLE? PAYLOAD IS READ FROM D0.
+			//
+			// The prediction this slice set out with: payload in
+			// d0, tag in x0. The getter writes the bits into x0 and
+			// leaves d0 alone, so a reader of d0 answers whatever
+			// v0 last held (the fixture's a * 1.5 computed there,
+			// or a stale value) and a tag read from x0 sees the
+			// bits of 4.5 (low byte 0) as .some and 0.0's zero word
+			// as .some too, but never's x0 = 0 as .some(0.0) where
+			// Swift answers nil. RED is the refutation of the
+			// prediction; this arm staying GREEN would have been
+			// the falsifier of the measurement.
+			name:   "the Double? payload is read from d0",
+			gate:   "TestTypeLowerProperties",
+			header: "func (v *TlxOptFloat) Never() (OptionalFloat64, error) {",
+			old:    "return OptionalFloat64FromTag(result.R1, result.R2), nil",
+			new:    "return OptionalFloat64FromTag(result.F[0][0], result.R1), nil",
+		},
+		{
+			// TL-11. THE DOUBLE? TAG WORD IS NOT READ.
+			//
+			// Reading x0 alone answers Optional(0.0) for never and
+			// for signed on -3 where Swift answers nil.
+			name:   "the Double? tag word is not read",
+			gate:   "TestTypeLowerProperties",
+			header: "func (v *TlxOptFloat) Signed() (OptionalFloat64, error) {",
+			old:    "return OptionalFloat64FromTag(result.R1, result.R2), nil",
+			new:    "return OptionalFloat64FromTag(result.R1, 0), nil",
+		},
+		{
+			// TL-12. THE DOUBLE? PAYLOAD WORD IS CONVERTED, NOT BIT-CAST.
+			//
+			// float64(lo) turns the bit pattern of 4.5
+			// (0x4012000000000000) into 4.6e18 where Swift answers
+			// 4.5. zero and never still agree, so only a .some row
+			// against a fixed value sees this.
+			name:   "the Double? payload word is converted, not bit-cast",
+			gate:   "TestTypeLowerProperties",
+			header: "func OptionalFloat64FromTag(lo, tag uintptr) OptionalFloat64 {",
+			old:    "Value: math.Float64frombits(uint64(lo))",
+			new:    "Value: float64(lo)",
+		},
+		{
+			// TL-13. THE FLOAT? TAG IS READ FROM X1.
+			//
+			// A Float? is one packed word; x1 carries nothing. A
+			// reader taking the tag from x1 as a tag-word optional
+			// would answer .some for halfNever (x1 is not 1 on this
+			// fixture) where Swift answers nil.
+			name:   "the Float? tag is read from x1",
+			gate:   "TestTypeLowerProperties",
+			header: "func (v *TlxOptFloat) HalfNever() (OptionalFloat32, error) {",
+			old:    "return OptionalFloat32FromWord(result.R1), nil",
+			new:    "return OptionalFloat32{Value: math.Float32frombits(uint32(result.R1)), Some: result.R2&0xff != 1}, nil",
+		},
+		{
+			// TL-14. THE FLOAT? TAG IS READ FROM THE LOW BYTE.
+			//
+			// The tag is byte 4. Reading byte 0 sees the low byte of
+			// the Float's bits: 0 for 1.5 (0x3fc00000), so halfNever's
+			// 1<<32 reads as .some(0.0) where Swift answers nil.
+			name:   "the Float? tag is read from the low byte",
+			gate:   "TestTypeLowerProperties",
+			header: "func OptionalFloat32FromWord(w uintptr) OptionalFloat32 {",
+			old:    "if (w>>32)&0xff == 1 {",
+			new:    "if w&0xff == 1 {",
+		},
+		{
 			// TL-3. THE STRING? NIL TEST READS THE COUNT WORD.
 			//
 			// .none is two zero words, but so is the count-and-flags

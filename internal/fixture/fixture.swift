@@ -3615,6 +3615,30 @@ public struct TlxOptBool {
     public init(a: Int) { self.a = a }
 }
 
+// TlxOptFloat answers Double? and Float?. A Double? is a tag-word optional
+// whose payload word is the Double's BITS: .some answers `fmov x0, d0; mov
+// w1, #0`, .none `mov x0, #0; mov w1, #1`, and d0 carries nothing. A Float?
+// is five bytes packed in one word: the Float's bits in the low four and the
+// tag in byte 4, so .none is x0 = 0x1_0000_0000. `zero` is the row that
+// separates .some(0.0) (x0 = 0, w1 = 0) from .none (x0 = 0, w1 = 1), and
+// `halfZero` the packed equivalent (x0 = 0 against x0 = 1<<32). CGFloat? and
+// TimeInterval? are Double? under other names; `interval` compiles to a
+// branch to `cg`.
+public struct TlxOptFloat {
+    public var a: Int
+    public var always: Double? { Double(a) * 1.5 }
+    public var never: Double? { nil }
+    public var zero: Double? { 0 }
+    public var signed: Double? { a > 0 ? Double(a) * 1.5 : nil }
+    public var halfAlways: Float? { Float(a) * 0.5 }
+    public var halfNever: Float? { nil }
+    public var halfZero: Float? { 0 }
+    public var halfSigned: Float? { a > 0 ? Float(a) * 0.5 : nil }
+    public var interval: TimeInterval? { a > 0 ? TimeInterval(a) : nil }
+    public var cg: CGFloat? { a > 0 ? CGFloat(a) : nil }
+    public init(a: Int) { self.a = a }
+}
+
 /// TlxOptString measures a String? getter: .some answers the String's two
 /// words, .none answers two zero words. `long` is a heap String, so its
 /// object word is a real reference the reader has to release.

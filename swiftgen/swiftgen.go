@@ -1366,7 +1366,7 @@ func packageUsesFloat(res *Result) bool {
 		return true
 	}
 	for _, bind := range res.Bound {
-		if bind.Result == "float64" || bind.Result == "float32" || bind.ResultShape.file == swiftcall.KindFloat || containsFloat(bind.Params) || containsFloatShape(bind.ParamShapes) {
+		if bind.Result == "float64" || bind.Result == "float32" || bind.ResultShape.file == swiftcall.KindFloat || containsFloatShape([]shape{bind.ResultShape}) || containsFloat(bind.Params) || containsFloatShape(bind.ParamShapes) {
 			return true
 		}
 	}
@@ -1380,12 +1380,21 @@ func packageUsesFloat(res *Result) bool {
 			}
 		}
 		for _, property := range receiver.Properties {
-			if property.Type == "float64" || property.Type == "float32" {
+			if property.Type == "float64" || property.Type == "float32" || property.Type == "OptionalFloat64" || property.Type == "OptionalFloat32" {
 				return true
 			}
 		}
 	}
 	return false
+}
+
+// optionalPayloadKind is the kind of an optional shape's payload, or
+// shapeScalar's zero value for a shape that is not an optional.
+func optionalPayloadKind(s shape) shapeKind {
+	if s.kind == shapeOptional {
+		return s.elems[0].kind
+	}
+	return 0
 }
 
 // packageUsesVector reports whether any binding takes or returns a vector, and
@@ -1409,6 +1418,11 @@ func packageUsesVector(res *Result) bool {
 func containsFloatShape(shapes []shape) bool {
 	for _, s := range shapes {
 		if s.file == swiftcall.KindFloat || s.file == swiftcall.KindVector {
+			return true
+		}
+		// A Double? or Float? travels in integer words, but its
+		// decoder and renderer are written in terms of math.
+		if k := optionalPayloadKind(s); k == shapeDouble || k == shapeFloat {
 			return true
 		}
 	}
@@ -1762,7 +1776,7 @@ func (g *Generator) receiverRefusalKind(d *swiftinterface.Decl, conformanceAdmit
 			return verdictReason(d)
 		}
 		goRes, ok := propertyGoType(d.Results[0])
-		unsupportedType := len(d.Results) != 1 || !ok || (goRes != "int" && goRes != "int64" && goRes != "string" && goRes != "bool" && goRes != "float64" && goRes != "float32" && goRes != "OptionalInt" && goRes != "OptionalString" && goRes != "OptionalBool")
+		unsupportedType := len(d.Results) != 1 || !ok || (goRes != "int" && goRes != "int64" && goRes != "string" && goRes != "bool" && goRes != "float64" && goRes != "float32" && goRes != "OptionalInt" && goRes != "OptionalString" && goRes != "OptionalBool" && goRes != "OptionalFloat64" && goRes != "OptionalFloat32")
 		if unsupportedType && !g.measureReceiverPropertyType {
 			return "unsupported property type"
 		}
@@ -3652,6 +3666,16 @@ func receiverGoType(spelling string) (string, bool) {
 //     the payload cannot take (the placement optionalShape records for a
 //     top-level Bool? and b3axOptionalBool measured). The getter answers it
 //     in the low byte of x0 and nothing travels in x1.
+//   - OptionalFloat64 is Swift.Double? (and CGFloat?, TimeInterval?): a
+//     tag-word optional whose payload word is the Double's BITS. The getter
+//     answers `fmov x0, d0; mov w1, #0` for .some and `mov x0, #0; mov w1,
+//     #1` for .none; d0 carries nothing. Measured with swiftc -O
+//     -emit-assembly on TlxOptFloat and in TestTypeLowerProperties; the
+//     prediction it refuted (payload in d0, tag in x0) is the mutation arm
+//     TL-10.
+//   - OptionalFloat32 is Swift.Float?: five bytes packed in ONE word, the
+//     Float's bits in the low four and the tag in byte 4 (.none is
+//     0x1_0000_0000). Same measurement.
 func propertyGoType(spelling string) (string, bool) {
 	if t, ok := receiverGoType(spelling); ok {
 		return t, true
@@ -3663,6 +3687,10 @@ func propertyGoType(spelling string) (string, bool) {
 		return "OptionalString", true
 	case "Swift.Bool?", "Bool?":
 		return "OptionalBool", true
+	case "Swift.Double?", "Double?", "CoreFoundation.CGFloat?", "CoreGraphics.CGFloat?", "CGFloat?", "Foundation.TimeInterval?", "TimeInterval?":
+		return "OptionalFloat64", true
+	case "Swift.Float?", "Float?":
+		return "OptionalFloat32", true
 	}
 	return "", false
 }
@@ -3672,7 +3700,7 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 		return PropertyBinding{}, false
 	}
 	goResult, ok := propertyGoType(d.Results[0])
-	if !ok || (goResult != "int" && goResult != "int64" && goResult != "int32" && goResult != "int16" && goResult != "int8" && goResult != "uint" && goResult != "uint64" && goResult != "uint32" && goResult != "uint16" && goResult != "uint8" && goResult != "string" && goResult != "bool" && goResult != "float64" && goResult != "float32" && goResult != "OptionalInt" && goResult != "OptionalString" && goResult != "OptionalBool") {
+	if !ok || (goResult != "int" && goResult != "int64" && goResult != "int32" && goResult != "int16" && goResult != "int8" && goResult != "uint" && goResult != "uint64" && goResult != "uint32" && goResult != "uint16" && goResult != "uint8" && goResult != "string" && goResult != "bool" && goResult != "float64" && goResult != "float32" && goResult != "OptionalInt" && goResult != "OptionalString" && goResult != "OptionalBool" && goResult != "OptionalFloat64" && goResult != "OptionalFloat32") {
 		// Not a scalar, a String, or a lowered Optional. The one other
 		// shape with a measured lowering is a same-module resilient
 		// struct read from a value-chain receiver, which comes back
@@ -3750,11 +3778,13 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 	// x0 and the object word in x1. A plan that declared one would read
 	// x0 alone and hand the reader a nil object.
 	resultSpec := swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 1}
-	if goResult == "string" || goResult == "OptionalInt" || goResult == "OptionalString" {
+	if goResult == "string" || goResult == "OptionalInt" || goResult == "OptionalString" || goResult == "OptionalFloat64" {
 		// An Int? getter answers in two registers as well: the payload
 		// in x0 and, because an Int has no spare bits to hold it, a
 		// tag in x1 that is 1 for .none. Measured on the fixture in
-		// TestTypeLowerProperties, both directions.
+		// TestTypeLowerProperties, both directions. A Double? is the
+		// same two integer words with the Double's bits in x0; a
+		// Float? is one word and keeps Count 1.
 		resultSpec.Count = 2
 	} else if goResult == "float64" || goResult == "float32" {
 		resultSpec.Kind = swiftcall.ResultFloat
@@ -3766,7 +3796,7 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 			Result: resultSpec,
 		},
 	}
-	if goResult == "string" || goResult == "int64" || goResult == "int32" || goResult == "int16" || goResult == "int8" || goResult == "uint" || goResult == "uint64" || goResult == "uint32" || goResult == "uint16" || goResult == "uint8" || goResult == "OptionalInt" || goResult == "OptionalString" || goResult == "OptionalBool" {
+	if goResult == "string" || goResult == "int64" || goResult == "int32" || goResult == "int16" || goResult == "int8" || goResult == "uint" || goResult == "uint64" || goResult == "uint32" || goResult == "uint16" || goResult == "uint8" || goResult == "OptionalInt" || goResult == "OptionalString" || goResult == "OptionalBool" || goResult == "OptionalFloat64" || goResult == "OptionalFloat32" {
 		// Setters for unmeasured scalar widths stay unmeasured, and so
 		// does a setter taking an optional: what the getter answers
 		// in two result registers the setter takes in x0 and x1, and
@@ -4899,6 +4929,12 @@ func receiverResultExpr(goType string) string {
 	case "OptionalBool":
 		// One word: the low byte is 0, 1 or the .none byte 2.
 		return "\treturn OptionalBoolFromSpare(result.R1), nil\n}\n\n"
+	case "OptionalFloat64":
+		// The Double's bits in x0 and the tag in x1; d0 carries nothing.
+		return "\treturn OptionalFloat64FromTag(result.R1, result.R2), nil\n}\n\n"
+	case "OptionalFloat32":
+		// One packed word: the Float's bits low, the tag in byte 4.
+		return "\treturn OptionalFloat32FromWord(result.R1), nil\n}\n\n"
 	case "OptionalString":
 		// .none is the one two-word value whose object word is zero.
 		return "\tif result.R2 == 0 {\n\t\treturn OptionalString{}, nil\n\t}\n" +
@@ -4947,7 +4983,7 @@ func zeroValue(goType string) string {
 	switch goType {
 	case "string":
 		return `""`
-	case "OptionalInt", "OptionalString", "OptionalBool":
+	case "OptionalInt", "OptionalString", "OptionalBool", "OptionalFloat64", "OptionalFloat32":
 		return goType + "{}"
 	case "bool":
 		return "false"

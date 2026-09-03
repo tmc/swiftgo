@@ -126,7 +126,11 @@ func TestInitializerCensus(t *testing.T) {
 			// members) moved 35 rows out of "ambiguous" into the two
 			// "unavailable" reasons; population and accepted unchanged.
 			// 412 -> 413: K8 bound SwiftUI.InterfaceOrientation.id.getter.
-			total: 6151, accepted: 413, refused: 5738, population: 261,
+			// 413 -> 416: the Double? property lowering
+			// (docs/specs/optfloat-prop-2026-09-03.md) bound the three
+			// Double? getters of ProgressiveImmersionStyle; the
+			// population is unchanged because no initializer moved.
+			total: 6151, accepted: 416, refused: 5735, population: 261,
 			blockers: map[string]int{
 				"frozen receiver":         12,
 				"generic receiver parent": 51,

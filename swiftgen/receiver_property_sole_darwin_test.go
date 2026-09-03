@@ -26,7 +26,12 @@ func TestReceiverPropertyTypeSoleCounterfactual(t *testing.T) {
 	// 412 -> 413: K8 (docs/specs/owned-value-props-2026-09-03.md) bound
 	// SwiftUI.InterfaceOrientation.id.getter, a String getter on an
 	// init-less struct held as an owned value.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 413)
+	// 413 -> 416: the Double? property lowering
+	// (docs/specs/optfloat-prop-2026-09-03.md) bound the three Double?
+	// getters of SwiftUI.ProgressiveImmersionStyle (initialImmersionAmount,
+	// maximumImmersionAmount, minimumImmersionAmount), refused before as
+	// "unsupported property type". Nothing was lost.
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 416)
 
 	target := make(map[int]bool)
 	for _, refusal := range base.Refused {
@@ -37,7 +42,12 @@ func TestReceiverPropertyTypeSoleCounterfactual(t *testing.T) {
 	// 495 until the main-pi-session merge: twelve of the properties
 	// are out of reach at macOS 26.0 and are now named unavailable
 	// before their type is looked at.
-	if got, want := len(target), 483; got != want {
+	// 483 -> 473 with the Double?/Float? property lowering
+	// (docs/specs/optfloat-prop-2026-09-03.md): ten Optional<floating>
+	// properties leave this family, three accepted (the Double? getters of
+	// ProgressiveImmersionStyle) and seven refused one step later, by
+	// their accessor.
+	if got, want := len(target), 473; got != want {
 		t.Fatalf("receiver property type population = %d, want %d", got, want)
 	}
 
@@ -52,8 +62,11 @@ func TestReceiverPropertyTypeSoleCounterfactual(t *testing.T) {
 		t.Fatalf("gained/lost/changed = %v, want %v", got, want)
 	}
 
+	// 480 -> 470 with the Double?/Float? property lowering: the ten
+	// Optional<floating> rows that left the population were all headed
+	// here (docs/specs/optfloat-prop-2026-09-03.md).
 	wantBlockers := map[string]int{
-		"property accessor is unresolved or unsupported":                                          480,
+		"property accessor is unresolved or unsupported":                                          470,
 		"accessor-coroutine: coroutine accessor _modify; the yield-once convention is unmeasured": 3,
 	}
 	if got := receiverPropertyExpectedNext(parsed.Decls, target); !reflect.DeepEqual(got, wantBlockers) {

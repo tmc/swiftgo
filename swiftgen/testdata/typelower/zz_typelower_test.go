@@ -48,6 +48,85 @@ func TestTypeLowerProperties(t *testing.T) {
 			}
 		}
 	})
+	t.Run("Double? bits in x0, tag in x1", func(t *testing.T) {
+		// Two integer words: the Double's bits in x0 and a tag in x1
+		// that is 1 for .none; d0 carries nothing. zero is the row
+		// that separates .some(0.0) (x0 = 0, x1 = 0) from .none
+		// (x0 = 0, x1 = 1). CGFloat? and TimeInterval? are the same
+		// optional under other names.
+		pos, err := lib.NewTlxOptFloat(3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer pos.Close()
+		neg, err := lib.NewTlxOptFloat(-3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer neg.Close()
+		tests := []struct {
+			name string
+			read func() (OptionalFloat64, error)
+			want OptionalFloat64
+		}{
+			{"always.some on 3", pos.Always, OptionalFloat64{Value: 4.5, Some: true}},
+			{"always.some on -3", neg.Always, OptionalFloat64{Value: -4.5, Some: true}},
+			{"never.none on 3", pos.Never, OptionalFloat64{}},
+			{"never.none on -3", neg.Never, OptionalFloat64{}},
+			{"zero.some(0) on 3", pos.Zero, OptionalFloat64{Value: 0, Some: true}},
+			{"signed.some on 3", pos.Signed, OptionalFloat64{Value: 4.5, Some: true}},
+			{"signed.none on -3", neg.Signed, OptionalFloat64{}},
+			{"interval.some on 3", pos.Interval, OptionalFloat64{Value: 3, Some: true}},
+			{"interval.none on -3", neg.Interval, OptionalFloat64{}},
+			{"cg.some on 3", pos.Cg, OptionalFloat64{Value: 3, Some: true}},
+			{"cg.none on -3", neg.Cg, OptionalFloat64{}},
+		}
+		for _, tt := range tests {
+			got, err := tt.read()
+			if err != nil {
+				t.Fatalf("%s: %v", tt.name, err)
+			}
+			if got != tt.want {
+				t.Errorf("%s: got %+v, want %+v", tt.name, got, tt.want)
+			}
+		}
+	})
+	t.Run("Float? packed word", func(t *testing.T) {
+		// One integer word: the Float's bits in the low four bytes and
+		// the tag in byte 4, so .none is 0x1_0000_0000. halfZero
+		// separates .some(0.0) (x0 = 0) from .none (x0 = 1<<32).
+		pos, err := lib.NewTlxOptFloat(3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer pos.Close()
+		neg, err := lib.NewTlxOptFloat(-3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer neg.Close()
+		tests := []struct {
+			name string
+			read func() (OptionalFloat32, error)
+			want OptionalFloat32
+		}{
+			{"halfAlways.some on 3", pos.HalfAlways, OptionalFloat32{Value: 1.5, Some: true}},
+			{"halfAlways.some on -3", neg.HalfAlways, OptionalFloat32{Value: -1.5, Some: true}},
+			{"halfNever.none on 3", pos.HalfNever, OptionalFloat32{}},
+			{"halfZero.some(0) on 3", pos.HalfZero, OptionalFloat32{Value: 0, Some: true}},
+			{"halfSigned.some on 3", pos.HalfSigned, OptionalFloat32{Value: 1.5, Some: true}},
+			{"halfSigned.none on -3", neg.HalfSigned, OptionalFloat32{}},
+		}
+		for _, tt := range tests {
+			got, err := tt.read()
+			if err != nil {
+				t.Fatalf("%s: %v", tt.name, err)
+			}
+			if got != tt.want {
+				t.Errorf("%s: got %+v, want %+v", tt.name, got, tt.want)
+			}
+		}
+	})
 	t.Run("Int? tag word", func(t *testing.T) {
 		pos, err := lib.NewTlxOptInt(3)
 		if err != nil {
