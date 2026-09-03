@@ -118,7 +118,8 @@ func TestRmwReceiverParamsAdmit(t *testing.T) {
 }
 
 // rmwVoidModule is a struct whose Void method has one witness, one whose Void
-// method has none, and one whose Void method throws.
+// method has none, one whose Void method throws, and one whose Void method
+// is mutating.
 const rmwVoidModule = `public struct Witnessed {
   public init()
   public func poke()
@@ -134,6 +135,13 @@ public struct Unwitnessed {
 public struct Thrower {
   public init()
   public func poke() throws
+  public var count: Swift.Int {
+    get
+  }
+}
+public struct Mutator {
+  public init()
+  public mutating func poke()
   public var count: Swift.Int {
     get
   }
@@ -168,7 +176,11 @@ func TestRmwVoidMethodNeedsAWitness(t *testing.T) {
 			}
 			var out []string
 			for _, m := range r.Methods {
-				out = append(out, m.SwiftName+"/"+m.Result)
+				tag := m.SwiftName + "/" + m.Result
+				if m.Mutating {
+					tag += "/mutating"
+				}
+				out = append(out, tag)
 			}
 			return out
 		}
@@ -182,6 +194,14 @@ func TestRmwVoidMethodNeedsAWitness(t *testing.T) {
 	}
 	if got := methods("Thrower"); len(got) != 0 {
 		t.Errorf("Thrower methods = %v, want none: a throwing Void method is unmeasured on this path", got)
+	}
+	// The first census at 7259788 bound eleven SDK mutating Void
+	// methods (Foundation.URL.appendPathComponent, Date.addTimeInterval,
+	// AffineTransform.rotate, ...) as plain methods through the widened
+	// path, with Mutating unrecorded. A mutating method is K2's shape:
+	// only the value-chain route binds it, and it records Mutating.
+	if got := methods("Mutator"); len(got) != 1 || got[0] != "poke//mutating" {
+		t.Errorf("Mutator methods = %v, want [poke//mutating]: a mutating Void method is bound only by the value-chain route, with Mutating recorded", got)
 	}
 	for _, r := range res.Receivers {
 		for _, m := range r.Methods {

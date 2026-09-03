@@ -3262,13 +3262,17 @@ func (g *Generator) methodBinding(d *swiftinterface.Decl, gr *receiverGroup, typ
 		if !ok {
 			return MethodBinding{}, false
 		}
-	} else if d.IsThrows || d.IsAsync {
+	} else if d.IsThrows || d.IsAsync || d.IsMutating {
 		// A Void method answers with what it did to the receiver, and
 		// the row that reads that back is written for the plain
 		// convention: x20 self, no result register. Combining it with
 		// the error box in x21 or with a suspension is unmeasured on
 		// this path, so those stay refused by the arms above rather
 		// than bound on the strength of a non-throwing measurement.
+		// A mutating Void method is K2's shape, admitted only by the
+		// value-chain route above, which records Mutating on the
+		// binding; falling through here would bind it as a plain
+		// method and misdescribe what the callee does with x20.
 		return MethodBinding{}, false
 	}
 	if d.IsAsync {

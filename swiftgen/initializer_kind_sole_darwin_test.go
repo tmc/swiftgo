@@ -102,7 +102,13 @@ func TestInitializerCensus(t *testing.T) {
 			// owned values: IndexSet.Index.description, PredicateError.debugDescription,
 			// TimeZone.identifier and Calendar.RecurrenceRule.End.occurrences
 			// (docs/specs/owned-value-props-2026-09-03.md).
-			total: 6645, accepted: 587, refused: 6058, population: 186,
+			// 587 -> 588 with the receiver-member-widen slice
+			// (docs/specs/receiver-member-widen-2026-09-03.md):
+			// URL.stopAccessingSecurityScopedResource, a Void method
+			// of a receiver with witness properties, is bound. The
+			// population is unchanged: no Foundation initializer takes
+			// a Float or an Int? with otherwise-supported parameters.
+			total: 6645, accepted: 588, refused: 6057, population: 186,
 			blockers: map[string]int{
 				"frozen receiver":         3,
 				"generic receiver parent": 15,
