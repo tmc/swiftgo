@@ -198,10 +198,13 @@ func TestSwiftUIFirstBlockerCensusMoves(t *testing.T) {
 		{Reason: "unsupported property type"},
 		{Reason: "emit-into-client: body is emitted into the client; no ABI symbol exists to call"},
 	}
+	// Three synthetic rows, one per family: the control counts the slice
+	// above, not the census. (A merge once pinned the census totals here,
+	// and the control went red on the integration branch.)
 	wantBase := map[string]int{
-		"top-level kind is not a function": 679,
-		"receiver property type lowering":  495,
-		"emit-into-client linkage":         594,
+		"top-level kind is not a function": 1,
+		"receiver property type lowering":  1,
+		"emit-into-client linkage":         1,
 	}
 	if got := swiftUIFirstBlockerCounts(t, base); !reflect.DeepEqual(got, wantBase) {
 		t.Fatalf("null-control counts = %#v, want %#v", got, wantBase)
@@ -210,8 +213,8 @@ func TestSwiftUIFirstBlockerCensusMoves(t *testing.T) {
 	mutated := append([]Refusal(nil), base...)
 	mutated[0].Reason = "unsupported property type"
 	wantMutated := map[string]int{
-		"receiver property type lowering": 495,
-		"emit-into-client linkage":        594,
+		"receiver property type lowering": 2,
+		"emit-into-client linkage":        1,
 	}
 	if got := swiftUIFirstBlockerCounts(t, mutated); !reflect.DeepEqual(got, wantMutated) {
 		t.Fatalf("mutated counts = %#v, want %#v", got, wantMutated)
