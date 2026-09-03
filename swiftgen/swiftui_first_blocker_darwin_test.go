@@ -139,6 +139,11 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		// function mangling, 2 result lowering, 1 unavailable, 1 a Go
 		// name clash, and 22 enum operators left receiver parent kind
 		// (60 -> 38) for Go identifier spelling too.
+		// Symbol resolution (docs/specs/symbol-resolution-2026-09-02.md),
+		// measured on the integration branch: "function mangling" 5 -> 1,
+		// the four TimeInterval and CGFloat spellings the mangler now
+		// writes, which go on to "macOS unavailable" (82 -> 83), "Go name
+		// clash" (1 -> 2) and accepted (410 -> 412).
 		"Go identifier spelling":    112,
 		"Go name clash":             2,
 		"function mangling":         1,
