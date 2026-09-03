@@ -2,7 +2,7 @@
   "schema_version": 2,
   "provenance": {
     "kind": "verified reproduction",
-    "verified_at_commit": "5d8e1d9",
+    "verified_at_commit": "92890f7",
     "host": "m4max.local",
     "swift_compiler": "swift-driver version: 1.148.6 Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)\nTarget: arm64-apple-macosx26.0",
     "target": "arm64-apple-macosx26.0",
@@ -10,13 +10,13 @@
     "sdk_version": "26.5",
     "sdk_build": "25F70",
     "source_path": "internal/fixture/fixture.swift",
-    "source_sha256": "96f47651d6ae732bc47663609d3f4ebaeae1f37f3084bdc9d465015f5beb3c31",
-    "interface_sha256": "8e346dd097e0ac7311bb4c3fd0122f66aa3499522241fcc6b9ec456585da0e0a",
+    "source_sha256": "eb0fea8350e673e0bae7b197b18e224c5ad170bd775a407c7c07a85e8b578d19",
+    "interface_sha256": "8bea4c103d25f5881953f19e41fe81b66bb79644a9d8c94b921c3d9e3ac88f08",
     "hash_recipe": "sha256(source bytes); sha256(compiler-emitted .swiftinterface bytes)",
-    "recipe": "SWIFTGO_CONFORMANCE_OUT=$HOME/tmp/swiftfixture-conformance.json go test ./swiftgen -run '^TestB0LedgerGate -count=1 -timeout=90m"
+    "recipe": "SWIFTGO_GENERATED_OUT=$PWD/scratch/generated SWIFTGO_CONFORMANCE_OUT=$PWD/scratch/swiftfixture-conformance.json go test ./swiftgen -run '^(TestB0LedgerGate|TestReceiverPropertyTypeSoleCounterfactual|TestReceiverPropertyTypeSoleCounterfactualMoves|TestSwiftUIFirstBlockerCensus|TestInitializerCensus)$' -count=1 -timeout 90m -v"
   },
   "module": "swiftfixture",
-  "total": 815,
+  "total": 822,
   "declarations": [
     {
       "index": 0,
@@ -4066,417 +4066,453 @@
     },
     {
       "index": 737,
-      "identity": "swiftfixture..TlxOptString",
+      "identity": "swiftfixture..TlxOptBool",
       "verdict": "refused",
       "reason": "not a function; only functions are bound"
     },
     {
       "index": 738,
-      "identity": "swiftfixture.TlxOptString.a.getter",
+      "identity": "swiftfixture.TlxOptBool.a.getter",
       "verdict": "accepted"
     },
     {
       "index": 739,
-      "identity": "swiftfixture.TlxOptString.always.getter",
+      "identity": "swiftfixture.TlxOptBool.always.getter",
       "verdict": "accepted"
     },
     {
       "index": 740,
-      "identity": "swiftfixture.TlxOptString.never.getter",
+      "identity": "swiftfixture.TlxOptBool.never.getter",
       "verdict": "accepted"
     },
     {
       "index": 741,
-      "identity": "swiftfixture.TlxOptString.signed.getter",
+      "identity": "swiftfixture.TlxOptBool.falsy.getter",
       "verdict": "accepted"
     },
     {
       "index": 742,
-      "identity": "swiftfixture.TlxOptString.empty.getter",
+      "identity": "swiftfixture.TlxOptBool.signed.getter",
       "verdict": "accepted"
     },
     {
       "index": 743,
-      "identity": "swiftfixture.TlxOptString.long.getter",
+      "identity": "swiftfixture.TlxOptBool.init(a: Swift.Int)",
       "verdict": "accepted"
     },
     {
       "index": 744,
+      "identity": "swiftfixture..TlxOptString",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 745,
+      "identity": "swiftfixture.TlxOptString.a.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 746,
+      "identity": "swiftfixture.TlxOptString.always.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 747,
+      "identity": "swiftfixture.TlxOptString.never.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 748,
+      "identity": "swiftfixture.TlxOptString.signed.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 749,
+      "identity": "swiftfixture.TlxOptString.empty.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 750,
+      "identity": "swiftfixture.TlxOptString.long.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 751,
       "identity": "swiftfixture.TlxOptString.init(a: Swift.Int)",
       "verdict": "accepted"
     },
     {
-      "index": 745,
+      "index": 752,
       "identity": "swiftfixture..TlxFloat",
       "verdict": "refused",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 746,
+      "index": 753,
       "identity": "swiftfixture.TlxFloat.ratio.getter",
       "verdict": "accepted"
     },
     {
-      "index": 747,
+      "index": 754,
       "identity": "swiftfixture.TlxFloat.init(a: Swift.Int)",
       "verdict": "accepted"
     },
     {
-      "index": 748,
+      "index": 755,
       "identity": "swiftfixture.TlxFloat.ratioTimes4-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
-      "index": 749,
+      "index": 756,
       "identity": "swiftfixture..AexError",
       "verdict": "refused",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 750,
+      "index": 757,
       "identity": "swiftfixture..AexThrower",
       "verdict": "refused",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 751,
+      "index": 758,
       "identity": "swiftfixture.AexThrower.base.getter",
       "verdict": "accepted"
     },
     {
-      "index": 752,
+      "index": 759,
       "identity": "swiftfixture.AexThrower.init(base: Swift.Int)",
       "verdict": "accepted"
     },
     {
-      "index": 753,
+      "index": 760,
       "identity": "swiftfixture.AexThrower.fallible:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
-      "index": 754,
+      "index": 761,
       "identity": "swiftfixture..AexThrowerBox",
       "verdict": "refused",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 755,
+      "index": 762,
       "identity": "swiftfixture.AexThrowerBox.base.getter",
       "verdict": "accepted"
     },
     {
-      "index": 756,
+      "index": 763,
       "identity": "swiftfixture.AexThrowerBox.init(base: Swift.Int)",
       "verdict": "accepted"
     },
     {
-      "index": 757,
+      "index": 764,
       "identity": "swiftfixture.AexThrowerBox.fallible:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
-      "index": 758,
+      "index": 765,
       "identity": "swiftfixture.AexThrowerBox.",
       "verdict": "refused",
       "reason": "deinitializer is not callable from Go"
     },
     {
-      "index": 759,
+      "index": 766,
       "identity": "swiftfixture..StaticxPoint",
       "verdict": "refused",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 760,
+      "index": 767,
       "identity": "swiftfixture.StaticxPoint.x.getter",
       "verdict": "accepted"
     },
     {
-      "index": 761,
+      "index": 768,
       "identity": "swiftfixture.StaticxPoint.y.getter",
       "verdict": "accepted"
     },
     {
-      "index": 762,
+      "index": 769,
       "identity": "swiftfixture.StaticxPoint.init(x: Swift.Int, y: Swift.Int)",
       "verdict": "accepted"
     },
     {
-      "index": 763,
+      "index": 770,
       "identity": "swiftfixture.StaticxPoint.bias.getter",
       "verdict": "accepted"
     },
     {
-      "index": 764,
+      "index": 771,
       "identity": "swiftfixture.StaticxPoint.make:=Swift.Int#false:=Swift.Int#false-\u003eswiftfixture.StaticxPoint",
       "verdict": "accepted"
     },
     {
-      "index": 765,
+      "index": 772,
       "identity": "swiftfixture.StaticxPoint.dot:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
-      "index": 766,
+      "index": 773,
       "identity": "swiftfixture.StaticxPoint.above:=Swift.Int#false-\u003eSwift.Bool",
       "verdict": "accepted"
     },
     {
-      "index": 767,
+      "index": 774,
       "identity": "swiftfixture.StaticxPoint.scale:=Swift.Double#false-\u003eSwift.Double",
       "verdict": "accepted"
     },
     {
-      "index": 768,
+      "index": 775,
       "identity": "swiftfixture..StaticxKind",
       "verdict": "refused",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 769,
+      "index": 776,
       "identity": "swiftfixture.StaticxKind.pivot.getter",
       "verdict": "accepted"
     },
     {
-      "index": 770,
+      "index": 777,
       "identity": "swiftfixture.StaticxKind.rank:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
-      "index": 771,
+      "index": 778,
       "identity": "swiftfixture.StaticxKind.isHigh:=Swift.Int#false-\u003eSwift.Bool",
       "verdict": "accepted"
     },
     {
-      "index": 772,
+      "index": 779,
       "identity": "swiftfixture.StaticxKind.==:a=swiftfixture.StaticxKind#false:b=swiftfixture.StaticxKind#false-\u003eSwift.Bool",
       "verdict": "refused",
       "reason": "name is not spellable as a Go identifier"
     },
     {
-      "index": 773,
+      "index": 780,
       "identity": "swiftfixture.StaticxKind.hash:into=Swift.Hasher#true",
       "verdict": "refused",
       "reason": "receiver parent is not a resilient struct"
     },
     {
-      "index": 774,
+      "index": 781,
       "identity": "swiftfixture.StaticxKind.hashValue.getter",
       "verdict": "refused",
       "reason": "property accessor is unresolved or unsupported"
     },
     {
-      "index": 775,
+      "index": 782,
       "identity": "swiftfixture.ext:StaticxPoint.origin:=Swift.Int#false-\u003eswiftfixture.StaticxPoint",
       "verdict": "accepted"
     },
     {
-      "index": 776,
+      "index": 783,
       "identity": "swiftfixture..SrxHost",
       "verdict": "refused",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 777,
+      "index": 784,
       "identity": "swiftfixture.SrxHost.n.getter",
       "verdict": "accepted"
     },
     {
-      "index": 778,
+      "index": 785,
       "identity": "swiftfixture.SrxHost.init(n: Swift.Int)",
       "verdict": "accepted"
     },
     {
-      "index": 779,
+      "index": 786,
       "identity": "swiftfixture.SrxHost.Mode",
       "verdict": "refused",
       "reason": "receiver method is ambiguous or unsupported"
     },
     {
-      "index": 780,
+      "index": 787,
       "identity": "swiftfixture.SrxHost.Mode.doubled.getter",
       "verdict": "refused",
       "reason": "property accessor is unresolved or unsupported"
     },
     {
-      "index": 781,
+      "index": 788,
       "identity": "swiftfixture.SrxHost.Mode.count.getter",
       "verdict": "refused",
       "reason": "nested receiver SrxHost.Mode is not a resilient struct"
     },
     {
-      "index": 782,
+      "index": 789,
       "identity": "swiftfixture.SrxHost.Mode.rawValue.getter",
       "verdict": "refused",
       "reason": "property accessor is unresolved or unsupported"
     },
     {
-      "index": 783,
+      "index": 790,
       "identity": "swiftfixture.SrxHost.Inner",
       "verdict": "refused",
       "reason": "receiver method is ambiguous or unsupported"
     },
     {
-      "index": 784,
+      "index": 791,
       "identity": "swiftfixture.SrxHost.Inner.n.getter",
       "verdict": "accepted"
     },
     {
-      "index": 785,
+      "index": 792,
       "identity": "swiftfixture.SrxHost.Inner.init(n: Swift.Int)",
       "verdict": "accepted"
     },
     {
-      "index": 786,
+      "index": 793,
       "identity": "swiftfixture.SrxHost.Inner.tripled.getter",
       "verdict": "accepted"
     },
     {
-      "index": 787,
+      "index": 794,
       "identity": "swiftfixture.SrxHost.Inner.Deep",
       "verdict": "refused",
       "reason": "receiver method is ambiguous or unsupported"
     },
     {
-      "index": 788,
+      "index": 795,
       "identity": "swiftfixture.SrxHost.Inner.Deep.n.getter",
       "verdict": "accepted"
     },
     {
-      "index": 789,
+      "index": 796,
       "identity": "swiftfixture.SrxHost.Inner.Deep.init(n: Swift.Int)",
       "verdict": "accepted"
     },
     {
-      "index": 790,
+      "index": 797,
       "identity": "swiftfixture.SrxHost.Inner.Deep.quadrupled.getter",
       "verdict": "accepted"
     },
     {
-      "index": 791,
+      "index": 798,
       "identity": "swiftfixture.SrxHost.Inner.Deep.label.getter",
       "verdict": "accepted"
     },
     {
-      "index": 792,
+      "index": 799,
       "identity": "swiftfixture..SrxTimed",
       "verdict": "refused",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 793,
+      "index": 800,
       "identity": "swiftfixture.SrxTimed.elapsed.getter",
       "verdict": "accepted"
     },
     {
-      "index": 794,
+      "index": 801,
       "identity": "swiftfixture.SrxTimed.width.getter",
       "verdict": "accepted"
     },
     {
-      "index": 795,
+      "index": 802,
       "identity": "swiftfixture.SrxTimed.init(n: Swift.Int)",
       "verdict": "accepted"
     },
     {
-      "index": 796,
+      "index": 803,
       "identity": "swiftfixture.SrxTimed.halfElapsed.getter",
       "verdict": "accepted"
     },
     {
-      "index": 797,
+      "index": 804,
       "identity": "swiftfixture.SrxTimed.doubleWidth.getter",
       "verdict": "accepted"
     },
     {
-      "index": 798,
+      "index": 805,
       "identity": "swiftfixture..AexThrowingInit",
       "verdict": "refused",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 799,
+      "index": 806,
       "identity": "swiftfixture.AexThrowingInit.base.getter",
       "verdict": "accepted"
     },
     {
-      "index": 800,
+      "index": 807,
       "identity": "swiftfixture.AexThrowingInit.init(base: Swift.Int)",
       "verdict": "accepted"
     },
     {
-      "index": 801,
+      "index": 808,
       "identity": "swiftfixture.AexThrowingInit.value-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
-      "index": 802,
+      "index": 809,
       "identity": "swiftfixture..AexThrowingInitBox",
       "verdict": "refused",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 803,
+      "index": 810,
       "identity": "swiftfixture.AexThrowingInitBox.base.getter",
       "verdict": "accepted"
     },
     {
-      "index": 804,
+      "index": 811,
       "identity": "swiftfixture.AexThrowingInitBox.init(base: Swift.Int)",
       "verdict": "accepted"
     },
     {
-      "index": 805,
+      "index": 812,
       "identity": "swiftfixture.AexThrowingInitBox.value-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
-      "index": 806,
+      "index": 813,
       "identity": "swiftfixture.AexThrowingInitBox.",
       "verdict": "refused",
       "reason": "deinitializer is not callable from Go"
     },
     {
-      "index": 807,
+      "index": 814,
       "identity": "swiftfixture..AexThrowingInitText",
       "verdict": "refused",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 808,
+      "index": 815,
       "identity": "swiftfixture.AexThrowingInitText.text.getter",
       "verdict": "refused",
       "reason": "property accessor is unresolved or unsupported"
     },
     {
-      "index": 809,
+      "index": 816,
       "identity": "swiftfixture.AexThrowingInitText.init(text: Swift.String)",
       "verdict": "accepted"
     },
     {
-      "index": 810,
+      "index": 817,
       "identity": "swiftfixture.AexThrowingInitText.length.getter",
       "verdict": "accepted"
     },
     {
-      "index": 811,
+      "index": 818,
       "identity": "swiftfixture..AexSharedInitText",
       "verdict": "refused",
       "reason": "not a function; only functions are bound"
     },
     {
-      "index": 812,
+      "index": 819,
       "identity": "swiftfixture.AexSharedInitText.text.getter",
       "verdict": "refused",
       "reason": "property accessor is unresolved or unsupported"
     },
     {
-      "index": 813,
+      "index": 820,
       "identity": "swiftfixture.AexSharedInitText.init(text: Swift.String)",
       "verdict": "accepted"
     },
     {
-      "index": 814,
+      "index": 821,
       "identity": "swiftfixture.AexSharedInitText.length.getter",
       "verdict": "accepted"
     }
@@ -4514,7 +4550,7 @@
     "name is not spellable as a Go identifier": 2,
     "nested receiver SrxHost.Mode is not a resilient struct": 1,
     "non-final class function; metatype dispatch is unmeasured": 2,
-    "not a function; only functions are bound": 94,
+    "not a function; only functions are bound": 95,
     "not a top-level function; an async member is bound by the member path when it is a static member of a struct or an instance member of a final class, and refused there otherwise, because a member reached through the dispatch thunk pair Tj and TjTu declares only the thunk's own frame": 1,
     "objc-entry: @objc declaration; the ObjC entry is a local symbol reached by selector, with self in x0": 1,
     "parameter 0 has type \"[Swift.Double : Swift.Int]\": dictionary key Swift.Double is not a measured key; Int and String are": 1,
