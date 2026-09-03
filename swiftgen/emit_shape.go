@@ -1129,9 +1129,22 @@ func arrayBuilderShapes(res *Result) []shape {
 	return out
 }
 
-// packageUsesFloat32Render reports whether the package renders a Float inside
-// an Array, which is formatted at Float's own precision rather than Double's.
+// packageUsesFloat32Render reports whether the package renders a Float at
+// Float's own precision rather than Double's: inside an Array, or as the
+// answer of a receiver property or method the verify helpers render.
 func packageUsesFloat32Render(res *Result) bool {
+	for _, receiver := range res.Receivers {
+		for _, property := range receiver.Properties {
+			if property.Type == "float32" {
+				return true
+			}
+		}
+		for _, method := range receiver.Methods {
+			if method.Result == "float32" {
+				return true
+			}
+		}
+	}
 	for _, s := range arrayResultShapes(res) {
 		if s.elems[0].kind == shapeFloat {
 			return true

@@ -3765,10 +3765,11 @@ func (lib *Handle) NewCurve25519KeyAgreementPrivateKey() (*Curve25519KeyAgreemen
 	return &Curve25519KeyAgreementPrivateKey{lib: lib, gen: lib.gen, value: value}, nil
 }
 
-// PublicKey reads Curve25519.KeyAgreement.PrivateKey.publicKey.
-// It answers a CryptoKit.Curve25519.KeyAgreement.PublicKey by value, through the indirect-result register,
-// into storage sized from that type's own value witness table. The
-// caller owns the answer and must Close it.
+// PublicKey reads Curve25519.KeyAgreement.PrivateKey.publicKey. It
+// answers a CryptoKit.Curve25519.KeyAgreement.PublicKey by value,
+// through the indirect-result register, into storage sized from that
+// type's own value witness table. The caller owns the answer and must
+// Close it.
 func (v *Curve25519KeyAgreementPrivateKey) PublicKey() (*Curve25519KeyAgreementPublicKey, error) {
 	if err := v.check(nil); err != nil {
 		return nil, err
@@ -3862,10 +3863,10 @@ func (lib *Handle) NewCurve25519SigningPrivateKey() (*Curve25519SigningPrivateKe
 	return &Curve25519SigningPrivateKey{lib: lib, gen: lib.gen, value: value}, nil
 }
 
-// PublicKey reads Curve25519.Signing.PrivateKey.publicKey.
-// It answers a CryptoKit.Curve25519.Signing.PublicKey by value, through the indirect-result register,
-// into storage sized from that type's own value witness table. The
-// caller owns the answer and must Close it.
+// PublicKey reads Curve25519.Signing.PrivateKey.publicKey. It answers a
+// CryptoKit.Curve25519.Signing.PublicKey by value, through the
+// indirect-result register, into storage sized from that type's own
+// value witness table. The caller owns the answer and must Close it.
 func (v *Curve25519SigningPrivateKey) PublicKey() (*Curve25519SigningPublicKey, error) {
 	if err := v.check(nil); err != nil {
 		return nil, err
@@ -4213,10 +4214,10 @@ func (lib *Handle) NewMLDSA65PrivateKey() (*MLDSA65PrivateKey, error) {
 	return &MLDSA65PrivateKey{lib: lib, gen: lib.gen, value: value}, nil
 }
 
-// PublicKey reads MLDSA65.PrivateKey.publicKey.
-// It answers a CryptoKit.MLDSA65.PublicKey by value, through the indirect-result register,
-// into storage sized from that type's own value witness table. The
-// caller owns the answer and must Close it.
+// PublicKey reads MLDSA65.PrivateKey.publicKey. It answers a
+// CryptoKit.MLDSA65.PublicKey by value, through the indirect-result
+// register, into storage sized from that type's own value witness
+// table. The caller owns the answer and must Close it.
 func (v *MLDSA65PrivateKey) PublicKey() (*MLDSA65PublicKey, error) {
 	if err := v.check(nil); err != nil {
 		return nil, err
@@ -4316,10 +4317,10 @@ func (lib *Handle) NewMLDSA87PrivateKey() (*MLDSA87PrivateKey, error) {
 	return &MLDSA87PrivateKey{lib: lib, gen: lib.gen, value: value}, nil
 }
 
-// PublicKey reads MLDSA87.PrivateKey.publicKey.
-// It answers a CryptoKit.MLDSA87.PublicKey by value, through the indirect-result register,
-// into storage sized from that type's own value witness table. The
-// caller owns the answer and must Close it.
+// PublicKey reads MLDSA87.PrivateKey.publicKey. It answers a
+// CryptoKit.MLDSA87.PublicKey by value, through the indirect-result
+// register, into storage sized from that type's own value witness
+// table. The caller owns the answer and must Close it.
 func (v *MLDSA87PrivateKey) PublicKey() (*MLDSA87PublicKey, error) {
 	if err := v.check(nil); err != nil {
 		return nil, err
@@ -4419,10 +4420,10 @@ func (lib *Handle) NewMLKEM1024PrivateKey() (*MLKEM1024PrivateKey, error) {
 	return &MLKEM1024PrivateKey{lib: lib, gen: lib.gen, value: value}, nil
 }
 
-// PublicKey reads MLKEM1024.PrivateKey.publicKey.
-// It answers a CryptoKit.MLKEM1024.PublicKey by value, through the indirect-result register,
-// into storage sized from that type's own value witness table. The
-// caller owns the answer and must Close it.
+// PublicKey reads MLKEM1024.PrivateKey.publicKey. It answers a
+// CryptoKit.MLKEM1024.PublicKey by value, through the indirect-result
+// register, into storage sized from that type's own value witness
+// table. The caller owns the answer and must Close it.
 func (v *MLKEM1024PrivateKey) PublicKey() (*MLKEM1024PublicKey, error) {
 	if err := v.check(nil); err != nil {
 		return nil, err
@@ -4522,10 +4523,10 @@ func (lib *Handle) NewMLKEM768PrivateKey() (*MLKEM768PrivateKey, error) {
 	return &MLKEM768PrivateKey{lib: lib, gen: lib.gen, value: value}, nil
 }
 
-// PublicKey reads MLKEM768.PrivateKey.publicKey.
-// It answers a CryptoKit.MLKEM768.PublicKey by value, through the indirect-result register,
-// into storage sized from that type's own value witness table. The
-// caller owns the answer and must Close it.
+// PublicKey reads MLKEM768.PrivateKey.publicKey. It answers a
+// CryptoKit.MLKEM768.PublicKey by value, through the indirect-result
+// register, into storage sized from that type's own value witness
+// table. The caller owns the answer and must Close it.
 func (v *MLKEM768PrivateKey) PublicKey() (*MLKEM768PublicKey, error) {
 	if err := v.check(nil); err != nil {
 		return nil, err
@@ -4661,10 +4662,10 @@ func (lib *Handle) NewP256KeyAgreementPrivateKeyWithPemRepresentation(a0 string)
 	return &P256KeyAgreementPrivateKey{lib: lib, gen: lib.gen, value: value}, nil
 }
 
-// PublicKey reads P256.KeyAgreement.PrivateKey.publicKey.
-// It answers a CryptoKit.P256.KeyAgreement.PublicKey by value, through the indirect-result register,
-// into storage sized from that type's own value witness table. The
-// caller owns the answer and must Close it.
+// PublicKey reads P256.KeyAgreement.PrivateKey.publicKey. It answers a
+// CryptoKit.P256.KeyAgreement.PublicKey by value, through the
+// indirect-result register, into storage sized from that type's own
+// value witness table. The caller owns the answer and must Close it.
 func (v *P256KeyAgreementPrivateKey) PublicKey() (*P256KeyAgreementPublicKey, error) {
 	if err := v.check(nil); err != nil {
 		return nil, err
@@ -4918,10 +4919,10 @@ func (lib *Handle) NewP256SigningPrivateKeyWithPemRepresentation(a0 string) (*P2
 	return &P256SigningPrivateKey{lib: lib, gen: lib.gen, value: value}, nil
 }
 
-// PublicKey reads P256.Signing.PrivateKey.publicKey.
-// It answers a CryptoKit.P256.Signing.PublicKey by value, through the indirect-result register,
-// into storage sized from that type's own value witness table. The
-// caller owns the answer and must Close it.
+// PublicKey reads P256.Signing.PrivateKey.publicKey. It answers a
+// CryptoKit.P256.Signing.PublicKey by value, through the
+// indirect-result register, into storage sized from that type's own
+// value witness table. The caller owns the answer and must Close it.
 func (v *P256SigningPrivateKey) PublicKey() (*P256SigningPublicKey, error) {
 	if err := v.check(nil); err != nil {
 		return nil, err
@@ -5175,10 +5176,10 @@ func (lib *Handle) NewP384KeyAgreementPrivateKeyWithPemRepresentation(a0 string)
 	return &P384KeyAgreementPrivateKey{lib: lib, gen: lib.gen, value: value}, nil
 }
 
-// PublicKey reads P384.KeyAgreement.PrivateKey.publicKey.
-// It answers a CryptoKit.P384.KeyAgreement.PublicKey by value, through the indirect-result register,
-// into storage sized from that type's own value witness table. The
-// caller owns the answer and must Close it.
+// PublicKey reads P384.KeyAgreement.PrivateKey.publicKey. It answers a
+// CryptoKit.P384.KeyAgreement.PublicKey by value, through the
+// indirect-result register, into storage sized from that type's own
+// value witness table. The caller owns the answer and must Close it.
 func (v *P384KeyAgreementPrivateKey) PublicKey() (*P384KeyAgreementPublicKey, error) {
 	if err := v.check(nil); err != nil {
 		return nil, err
@@ -5432,10 +5433,10 @@ func (lib *Handle) NewP384SigningPrivateKeyWithPemRepresentation(a0 string) (*P3
 	return &P384SigningPrivateKey{lib: lib, gen: lib.gen, value: value}, nil
 }
 
-// PublicKey reads P384.Signing.PrivateKey.publicKey.
-// It answers a CryptoKit.P384.Signing.PublicKey by value, through the indirect-result register,
-// into storage sized from that type's own value witness table. The
-// caller owns the answer and must Close it.
+// PublicKey reads P384.Signing.PrivateKey.publicKey. It answers a
+// CryptoKit.P384.Signing.PublicKey by value, through the
+// indirect-result register, into storage sized from that type's own
+// value witness table. The caller owns the answer and must Close it.
 func (v *P384SigningPrivateKey) PublicKey() (*P384SigningPublicKey, error) {
 	if err := v.check(nil); err != nil {
 		return nil, err
@@ -5689,10 +5690,10 @@ func (lib *Handle) NewP521KeyAgreementPrivateKeyWithPemRepresentation(a0 string)
 	return &P521KeyAgreementPrivateKey{lib: lib, gen: lib.gen, value: value}, nil
 }
 
-// PublicKey reads P521.KeyAgreement.PrivateKey.publicKey.
-// It answers a CryptoKit.P521.KeyAgreement.PublicKey by value, through the indirect-result register,
-// into storage sized from that type's own value witness table. The
-// caller owns the answer and must Close it.
+// PublicKey reads P521.KeyAgreement.PrivateKey.publicKey. It answers a
+// CryptoKit.P521.KeyAgreement.PublicKey by value, through the
+// indirect-result register, into storage sized from that type's own
+// value witness table. The caller owns the answer and must Close it.
 func (v *P521KeyAgreementPrivateKey) PublicKey() (*P521KeyAgreementPublicKey, error) {
 	if err := v.check(nil); err != nil {
 		return nil, err
@@ -5946,10 +5947,10 @@ func (lib *Handle) NewP521SigningPrivateKeyWithPemRepresentation(a0 string) (*P5
 	return &P521SigningPrivateKey{lib: lib, gen: lib.gen, value: value}, nil
 }
 
-// PublicKey reads P521.Signing.PrivateKey.publicKey.
-// It answers a CryptoKit.P521.Signing.PublicKey by value, through the indirect-result register,
-// into storage sized from that type's own value witness table. The
-// caller owns the answer and must Close it.
+// PublicKey reads P521.Signing.PrivateKey.publicKey. It answers a
+// CryptoKit.P521.Signing.PublicKey by value, through the
+// indirect-result register, into storage sized from that type's own
+// value witness table. The caller owns the answer and must Close it.
 func (v *P521SigningPrivateKey) PublicKey() (*P521SigningPublicKey, error) {
 	if err := v.check(nil); err != nil {
 		return nil, err

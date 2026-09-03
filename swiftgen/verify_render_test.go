@@ -12,7 +12,7 @@ func TestVerifyRender(t *testing.T) {
 		want   string
 	}{
 		{"float64", "swiftFloat(got)"},
-		{"float32", "swiftFloat(float64(got))"},
+		{"float32", "swiftFloat32(got)"},
 		{"int", "fmt.Sprint(got)"},
 		{"string", "fmt.Sprint(got)"},
 		{"bool", "fmt.Sprint(got)"},

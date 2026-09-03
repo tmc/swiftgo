@@ -5898,10 +5898,10 @@ func verifyRender(goType string) string {
 	case "float64":
 		return "swiftFloat(got)"
 	case "float32":
-		// Rendered as the top-level Float differential renders one:
-		// swiftFloat is emitted whenever a receiver property is a
-		// float, swiftFloat32 only when an Array of Float is.
-		return "swiftFloat(float64(got))"
+		// At Float's own precision: widening 3.14159 to a Double and
+		// printing that gives 3.141590118408203, which Swift never
+		// prints (TestNarrowIntegerE2EWithPolarityProof).
+		return "swiftFloat32(got)"
 	}
 	return "fmt.Sprint(got)"
 }
