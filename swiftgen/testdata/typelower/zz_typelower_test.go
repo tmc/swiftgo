@@ -1,6 +1,6 @@
 // Copied into the generated fixture package by the swiftgen tests. These are
 // the measurements behind the receiver property lowerings of
-// docs/specs/type-lowering-long-tail-2026-09-02.md: for each admitted type
+// docs/specs/type-lowering-long-tail-2026-09-03.md: for each admitted type
 // the getter is read in both directions against a value the fixture fixes,
 // so the differential's agreement with Swift is known to be agreement about
 // the value and not about two sides reading the same wrong registers.
