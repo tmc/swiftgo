@@ -49,6 +49,32 @@ func TestTypeLowerMutationTeeth(t *testing.T) {
 			old:    "return OptionalIntFromTag(result.R1, result.R2), nil",
 			new:    "return OptionalIntFromTag(result.R2, result.R2), nil",
 		},
+		{
+			// TL-3. THE STRING? NIL TEST READS THE COUNT WORD.
+			//
+			// .none is two zero words, but so is the count-and-flags
+			// word of .some(""): only the object word, which carries
+			// a discriminator even for an empty String, tells them
+			// apart. A reader testing x0 answers nil where Swift
+			// answers Optional("").
+			name:   "the String? nil test reads the count word",
+			gate:   "TestTypeLowerProperties",
+			header: "func (v *TlxOptString) Empty() (OptionalString, error) {",
+			old:    "if result.R2 == 0 {",
+			new:    "if result.R1 == 0 {",
+		},
+		{
+			// TL-4. THE STRING? NONE IS ANSWERED AS SOME.
+			//
+			// The object word is read and found zero, and the reader
+			// still reports a present value: Optional("") where
+			// Swift answers nil.
+			name:   "the String? none is answered as some",
+			gate:   "TestTypeLowerProperties",
+			header: "func (v *TlxOptString) Never() (OptionalString, error) {",
+			old:    "return OptionalString{}, nil\n\t}",
+			new:    "return OptionalString{Some: true}, nil\n\t}",
+		},
 	})
 }
 

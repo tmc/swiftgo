@@ -565,6 +565,10 @@ var mutationManifest = []manifestEntry{
 		anchor: "return OptionalIntFromTag(result.R1, 0), nil"},
 	{name: "the Int? payload is taken from the tag register", test: "TestTypeLowerMutationTeeth", gate: "TestTypeLowerProperties", nullControl: "runTypeLowerTeeth",
 		anchor: "return OptionalIntFromTag(result.R2, result.R2), nil"},
+	{name: "the String? nil test reads the count word", test: "TestTypeLowerMutationTeeth", gate: "TestTypeLowerProperties", nullControl: "runTypeLowerTeeth",
+		anchor: "if result.R1 == 0 {"},
+	{name: "the String? none is answered as some", test: "TestTypeLowerMutationTeeth", gate: "TestTypeLowerProperties", nullControl: "runTypeLowerTeeth",
+		anchor: "return OptionalString{Some: true}, nil\n\t}"},
 
 	// TestV1URLMutationTeeth (v1_teeth_darwin_test.go). The four ways V1's
 	// Foundation.URL binding can be wrong while every symbol still resolves

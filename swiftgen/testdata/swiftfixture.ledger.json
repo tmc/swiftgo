@@ -2,7 +2,7 @@
   "schema_version": 2,
   "provenance": {
     "kind": "verified reproduction",
-    "verified_at_commit": "db9f79b5e215a1086bdf2d0756efdf3e4d518595",
+    "verified_at_commit": "12625f9bbce05a06c2aed41bf97650f939ff4781",
     "host": "m4max.local",
     "swift_compiler": "swift-driver version: 1.148.6 Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)\nTarget: arm64-apple-macosx26.0",
     "target": "arm64-apple-macosx26.0",
@@ -10,13 +10,13 @@
     "sdk_version": "26.5",
     "sdk_build": "25F70",
     "source_path": "internal/fixture/fixture.swift",
-    "source_sha256": "b1788d7519304b994bc3710951deea63f3c14c65fe2d7433882a6e099ce05971",
-    "interface_sha256": "99aadfe0d9cc248051d8eb9f2a62be18d47d894a43c2ed59f2f9567e9e7437ef",
+    "source_sha256": "9dcf23570248fd7994c31ba8fd99d9e7fd8815792a3373ca61209c5d4ad5b8ce",
+    "interface_sha256": "77d37c8b1dcfbd486525f0d612350d1a0a8b96f9254afaa068dffb88375a1036",
     "hash_recipe": "sha256(source bytes); sha256(compiler-emitted .swiftinterface bytes)",
-    "recipe": "SWIFTGO_CONFORMANCE_OUT=$HOME/tmp/swiftfixture-conformance.json go test ./swiftgen -run '^TestB0LedgerGate$' -count=1 -timeout=90m"
+    "recipe": "SWIFTGO_CONFORMANCE_OUT=$HOME/tmp/swiftfixture-conformance.json go test ./swiftgen -run '^TestB0LedgerGate -count=1 -timeout=90m"
   },
   "module": "swiftfixture",
-  "total": 735,
+  "total": 743,
   "declarations": [
     {
       "index": 0,
@@ -522,8 +522,7 @@
     {
       "index": 94,
       "identity": "swiftfixture.SwifterrorxLocalizedError.errorDescription.getter",
-      "verdict": "refused",
-      "reason": "unsupported property type"
+      "verdict": "accepted"
     },
     {
       "index": 95,
@@ -4062,6 +4061,47 @@
       "index": 734,
       "identity": "swiftfixture.TlxOptInt.init(a: Swift.Int)",
       "verdict": "accepted"
+    },
+    {
+      "index": 735,
+      "identity": "swiftfixture..TlxOptString",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 736,
+      "identity": "swiftfixture.TlxOptString.a.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 737,
+      "identity": "swiftfixture.TlxOptString.always.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 738,
+      "identity": "swiftfixture.TlxOptString.never.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 739,
+      "identity": "swiftfixture.TlxOptString.signed.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 740,
+      "identity": "swiftfixture.TlxOptString.empty.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 741,
+      "identity": "swiftfixture.TlxOptString.long.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 742,
+      "identity": "swiftfixture.TlxOptString.init(a: Swift.Int)",
+      "verdict": "accepted"
     }
   ],
   "reason_histogram": {
@@ -4091,7 +4131,7 @@
     "metatype-self: static method; self is type metadata, which is not obtained": 14,
     "mutating-self: mutating method; self is inout and its storage is unmeasured": 3,
     "non-final class function; metatype dispatch is unmeasured": 2,
-    "not a function; only functions are bound": 81,
+    "not a function; only functions are bound": 82,
     "not a top-level function; an async member is bound by the member path when it is a static member of a struct or an instance member of a final class, and refused there otherwise, because a member reached through the dispatch thunk pair Tj and TjTu declares only the thunk's own frame": 1,
     "objc-entry: @objc declaration; the ObjC entry is a local symbol reached by selector, with self in x0": 1,
     "parameter 0 has type \"[Swift.Double : Swift.Int]\": dictionary key Swift.Double is not a measured key; Int and String are": 1,
@@ -4143,7 +4183,7 @@
     "unmeasured: property; no accessor symbol is mangled or called": 13,
     "unmeasured: variadic of Swift.String, which Swift passes as an Array: Array of String parameter": 1,
     "unmeasured: variadic of Swift.UInt8, which Swift passes as an Array: Array of Swift.UInt8 parameter; the measured elements are Int, Int64, Double and Float": 1,
-    "unsupported property type": 16,
+    "unsupported property type": 15,
     "unsupported-shape: member of extension Foundation.UUID; extension target is foreign module": 2,
     "unsupported-shape: member of extension swiftfixture.D1xInputs; extension target is a protocol; witness and conforming-self dispatch are unmeasured": 1,
     "unsupported-shape: member of extension swiftfixture.D1xThunkBase; extension target is not a final class": 4,

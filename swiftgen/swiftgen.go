@@ -1621,7 +1621,7 @@ func (g *Generator) receiverRefusalKind(d *swiftinterface.Decl, conformanceAdmit
 			return "static receiver property is unsupported"
 		}
 		goRes, ok := propertyGoType(d.Results[0])
-		unsupportedType := len(d.Results) != 1 || !ok || (goRes != "int" && goRes != "int64" && goRes != "string" && goRes != "bool" && goRes != "float64" && goRes != "OptionalInt")
+		unsupportedType := len(d.Results) != 1 || !ok || (goRes != "int" && goRes != "int64" && goRes != "string" && goRes != "bool" && goRes != "float64" && goRes != "OptionalInt" && goRes != "OptionalString")
 		if unsupportedType && !g.measureReceiverPropertyType {
 			return "unsupported property type"
 		}
@@ -3403,6 +3403,12 @@ func receiverGoType(spelling string) (string, bool) {
 //   - OptionalInt is Swift.Int?: a tag-word optional. The payload fills x0
 //     and a tag in x1 is 1 for .none, 0 for .some (the same placement the
 //     shape path reads for a top-level Int? result).
+//   - OptionalString is Swift.String?: a spare-bit optional inside the
+//     String's own two words. .some answers count-and-flags in x0 and the
+//     object word in x1, which is never zero for a live String (a small or
+//     empty String carries its discriminator there); .none answers x0 = 0,
+//     x1 = 0. Measured with swiftc -O -emit-assembly, whose test for nil is
+//     cmp x1, #0, and on the fixture in TestTypeLowerProperties.
 func propertyGoType(spelling string) (string, bool) {
 	if t, ok := receiverGoType(spelling); ok {
 		return t, true
@@ -3410,6 +3416,8 @@ func propertyGoType(spelling string) (string, bool) {
 	switch strings.TrimSpace(spelling) {
 	case "Swift.Int?", "Int?":
 		return "OptionalInt", true
+	case "Swift.String?", "String?":
+		return "OptionalString", true
 	}
 	return "", false
 }
@@ -3419,7 +3427,7 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 		return PropertyBinding{}, false
 	}
 	goResult, ok := propertyGoType(d.Results[0])
-	if !ok || (goResult != "int" && goResult != "int64" && goResult != "int32" && goResult != "int16" && goResult != "int8" && goResult != "uint" && goResult != "uint64" && goResult != "uint32" && goResult != "uint16" && goResult != "uint8" && goResult != "string" && goResult != "bool" && goResult != "float64" && goResult != "float32" && goResult != "OptionalInt") {
+	if !ok || (goResult != "int" && goResult != "int64" && goResult != "int32" && goResult != "int16" && goResult != "int8" && goResult != "uint" && goResult != "uint64" && goResult != "uint32" && goResult != "uint16" && goResult != "uint8" && goResult != "string" && goResult != "bool" && goResult != "float64" && goResult != "float32" && goResult != "OptionalInt" && goResult != "OptionalString") {
 		return PropertyBinding{}, false
 	}
 	if d.Scope == swiftinterface.ScopeExtension {
@@ -3491,7 +3499,7 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 	// x0 and the object word in x1. A plan that declared one would read
 	// x0 alone and hand the reader a nil object.
 	resultSpec := swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 1}
-	if goResult == "string" || goResult == "OptionalInt" {
+	if goResult == "string" || goResult == "OptionalInt" || goResult == "OptionalString" {
 		// An Int? getter answers in two registers as well: the payload
 		// in x0 and, because an Int has no spare bits to hold it, a
 		// tag in x1 that is 1 for .none. Measured on the fixture in
@@ -3507,7 +3515,7 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 			Result: resultSpec,
 		},
 	}
-	if goResult == "string" || goResult == "int64" || goResult == "int32" || goResult == "int16" || goResult == "int8" || goResult == "uint" || goResult == "uint64" || goResult == "uint32" || goResult == "uint16" || goResult == "uint8" || goResult == "float32" || goResult == "OptionalInt" {
+	if goResult == "string" || goResult == "int64" || goResult == "int32" || goResult == "int16" || goResult == "int8" || goResult == "uint" || goResult == "uint64" || goResult == "uint32" || goResult == "uint16" || goResult == "uint8" || goResult == "float32" || goResult == "OptionalInt" || goResult == "OptionalString" {
 		// Setters for unmeasured scalar widths stay unmeasured, and so
 		// does a setter taking an optional: what the getter answers
 		// in two result registers the setter takes in x0 and x1, and
@@ -4537,6 +4545,13 @@ func receiverResultExpr(goType string) string {
 	switch goType {
 	case "OptionalInt":
 		return "\treturn OptionalIntFromTag(result.R1, result.R2), nil\n}\n\n"
+	case "OptionalString":
+		// .none is the one two-word value whose object word is zero.
+		return "\tif result.R2 == 0 {\n\t\treturn OptionalString{}, nil\n\t}\n" +
+			"\tret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}\n" +
+			"\ttext, err := ret.GoString()\n\tif err != nil { return OptionalString{}, err }\n" +
+			"\tif err := ret.Release(); err != nil { return OptionalString{}, err }\n" +
+			"\treturn OptionalString{Value: text, Some: true}, nil\n}\n\n"
 	case "string":
 		return "\tret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}\n" +
 			"\ttext, err := ret.GoString()\n\tif err != nil { return \"\", err }\n" +
@@ -4578,7 +4593,7 @@ func zeroValue(goType string) string {
 	switch goType {
 	case "string":
 		return `""`
-	case "OptionalInt":
+	case "OptionalInt", "OptionalString":
 		return goType + "{}"
 	case "bool":
 		return "false"

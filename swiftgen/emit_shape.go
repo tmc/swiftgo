@@ -1268,8 +1268,21 @@ func (g *Generator) emitValueTypes(b *bytes.Buffer, res *Result) {
 			if s, ok := propertyValueShape(g, p.Type); ok {
 				g.emitValueType(b, s, seen)
 			}
+			if p.Type == "OptionalString" && !seen[p.Type] {
+				seen[p.Type] = true
+				emitOptionalStringType(b)
+			}
 		}
 	}
+}
+
+// emitOptionalStringType declares OptionalString, the lowering of a
+// Swift.String? getter. It has no shape of its own: a String is not a value
+// the shape path describes, and the decoder lives in receiverResultExpr.
+func emitOptionalStringType(b *bytes.Buffer) {
+	b.WriteString("// OptionalString is Swift.String?.\n")
+	b.WriteString("type OptionalString struct {\n\tValue string\n\tSome  bool\n}\n\n")
+	b.WriteString("func (v OptionalString) String() string {\n\tif !v.Some {\n\t\treturn \"nil\"\n\t}\n\treturn \"Optional(\" + fmt.Sprintf(\"%q\", v.Value) + \")\"\n}\n\n")
 }
 
 // propertyValueShape is the shape behind a property lowering that names a
@@ -1472,7 +1485,7 @@ func packageUsesString(res *Result) bool {
 			}
 		}
 		for _, p := range r.Properties {
-			if p.Type == "string" {
+			if p.Type == "string" || p.Type == "OptionalString" {
 				return true
 			}
 		}

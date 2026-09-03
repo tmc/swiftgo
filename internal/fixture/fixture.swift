@@ -3591,3 +3591,16 @@ public struct TlxOptInt {
     public var signed: Int? { a > 0 ? a &* 7 : nil }
     public init(a: Int) { self.a = a }
 }
+
+/// TlxOptString measures a String? getter: .some answers the String's two
+/// words, .none answers two zero words. `long` is a heap String, so its
+/// object word is a real reference the reader has to release.
+public struct TlxOptString {
+    public var a: Int
+    public var always: String? { "n\(a)" }
+    public var never: String? { nil }
+    public var signed: String? { a > 0 ? "p\(a)" : nil }
+    public var empty: String? { "" }
+    public var long: String? { String(repeating: "x", count: 20) + "\(a)" }
+    public init(a: Int) { self.a = a }
+}

@@ -42,4 +42,38 @@ func TestTypeLowerProperties(t *testing.T) {
 			}
 		}
 	})
+	t.Run("String? object word", func(t *testing.T) {
+		pos, err := lib.NewTlxOptString(3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer pos.Close()
+		neg, err := lib.NewTlxOptString(-3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer neg.Close()
+		tests := []struct {
+			name string
+			read func() (OptionalString, error)
+			want OptionalString
+		}{
+			{"always.some on 3", pos.Always, OptionalString{Value: "n3", Some: true}},
+			{"always.some on -3", neg.Always, OptionalString{Value: "n-3", Some: true}},
+			{"never.none on 3", pos.Never, OptionalString{}},
+			{"signed.some on 3", pos.Signed, OptionalString{Value: "p3", Some: true}},
+			{"signed.none on -3", neg.Signed, OptionalString{}},
+			{"empty.some is not none", pos.Empty, OptionalString{Value: "", Some: true}},
+			{"long.some heap string", pos.Long, OptionalString{Value: "xxxxxxxxxxxxxxxxxxxx3", Some: true}},
+		}
+		for _, tt := range tests {
+			got, err := tt.read()
+			if err != nil {
+				t.Fatalf("%s: %v", tt.name, err)
+			}
+			if got != tt.want {
+				t.Errorf("%s: got %+v, want %+v", tt.name, got, tt.want)
+			}
+		}
+	})
 }
