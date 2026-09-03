@@ -1213,8 +1213,12 @@ func resultExpr(bind Binding) string {
 	case shapeStruct:
 		var fields []string
 		if s.frozen && s.words <= 4 {
-			for w := 0; w < s.words; w++ {
-				fields = append(fields, fmt.Sprintf("%s: int(result.R%d)", exportName(s.fields[w].name), w+1))
+			for w, f := range s.fields {
+				if f.goType == "float64" {
+					fields = append(fields, fmt.Sprintf("%s: math.Float64frombits(uint64(result.F[%d][0]))", exportName(f.name), w))
+				} else {
+					fields = append(fields, fmt.Sprintf("%s: %s(result.R%d)", exportName(f.name), f.goType, w+1))
+				}
 			}
 		} else {
 			// The value was written through x8 into buf, one word per
@@ -1398,11 +1402,16 @@ func emitStructValueType(b *bytes.Buffer, goName string, s shape) {
 	fmt.Fprintf(b, "\treturn fmt.Sprintf(%q", s.structName+"(")
 	var parts []string
 	for _, f := range s.fields {
-		parts = append(parts, f.name+": %v")
+		parts = append(parts, f.name+": %s")
 	}
 	fmt.Fprintf(b, "+%q", strings.Join(parts, ", ")+")")
 	for _, f := range s.fields {
-		fmt.Fprintf(b, ", v.%s", exportName(f.name))
+		switch f.goType {
+		case "float64":
+			fmt.Fprintf(b, ", swiftFloat(v.%s)", exportName(f.name))
+		default:
+			fmt.Fprintf(b, ", fmt.Sprint(v.%s)", exportName(f.name))
+		}
 	}
 	b.WriteString(")\n}\n\n")
 }

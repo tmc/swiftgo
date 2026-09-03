@@ -109,7 +109,7 @@ func scalarShape(typ string) (shape, bool) {
 		return shape{kind: shapeScalar, width: 8, align: 8, words: 1, file: swiftcall.KindInt, goType: "int", swift: "Int"}, true
 	case "Swift.Bool", "Bool":
 		return shape{kind: shapeScalar, width: 8, align: 8, words: 1, file: swiftcall.KindInt, goType: "bool", swift: "Bool"}, true
-	case "Swift.Double", "Double":
+	case "Swift.Double", "Double", "CoreFoundation.CGFloat", "CoreGraphics.CGFloat", "CGFloat":
 		return shape{kind: shapeDouble, width: 8, align: 8, words: 1, file: swiftcall.KindFloat, goType: "float64", swift: "Double"}, true
 	case "Swift.Float", "Float":
 		return shape{kind: shapeFloat, width: 4, align: 4, words: 1, file: swiftcall.KindFloat, goType: "float32", swift: "Float"}, true
@@ -171,7 +171,16 @@ func (g *Generator) paramShapeOf(p swiftinterface.Param) (shape, string) {
 	if s, ok := closureShape(p.Type); ok {
 		return s, ""
 	}
-	return g.shapeOf(p.Type)
+	s, reason := g.shapeOf(p.Type)
+	if reason == "" && s.kind == shapeStruct && s.file == swiftcall.KindFloat {
+		// The return of one is measured; its passing is not. A struct
+		// of two Doubles presumably takes d0 and d1 the way it is
+		// returned in them, but nothing here has watched a callee read
+		// them, and a guess in the argument path is a call made with
+		// the wrong values in the wrong registers.
+		return shape{}, fmt.Sprintf("frozen struct %s is all floating-point; as a parameter it would travel in the d registers, which is unmeasured (only its return in d0 and d1 is measured)", s.structName)
+	}
+	return s, reason
 }
 
 // isFunctionType reports whether a spelling is a Swift function type. An
@@ -403,8 +412,31 @@ func (g *Generator) shapeOf(typ string) (shape, string) {
 		}
 		last := fields[len(fields)-1]
 		words := (last.offset + last.width + 7) / 8
+		// The register file is the fields' own. Measured on
+		// SwiftUICore.UnitPoint (2026-09-02): a frozen struct of two
+		// Doubles is returned in d0 and d1, one field per register, the
+		// way a struct of two Ints is returned in x0 and x1. A struct
+		// that mixes the two files interleaves them in an order nothing
+		// here measured, and a wider all-Double struct has been watched
+		// at no width but two.
+		file := swiftcall.KindInt
+		floats := 0
+		for _, f := range fields {
+			if f.goType == "float64" {
+				floats++
+			}
+		}
+		switch {
+		case floats == 0:
+		case floats < len(fields):
+			return shape{}, fmt.Sprintf("frozen struct %s mixes integer and floating-point fields, which travel in different register files; how the two interleave is unmeasured", typeBaseName(typ))
+		case words > 2:
+			return shape{}, fmt.Sprintf("frozen struct %s is %d floating-point words; an all-floating-point struct is measured only at two words, returned in d0 and d1", typeBaseName(typ), words)
+		default:
+			file = swiftcall.KindFloat
+		}
 		return shape{kind: shapeStruct, width: 8, align: 8, words: words,
-			file: swiftcall.KindInt, goType: typeBaseName(typ),
+			file: file, goType: typeBaseName(typ),
 			swift: typ, structName: typeBaseName(typ), fields: fields, frozen: true}, ""
 	}
 	return shape{}, fmt.Sprintf("type %q has no measured Go lowering", typ)
@@ -796,6 +828,8 @@ func (g *Generator) optionalShape(typ, inner string) (shape, string) {
 		s.spare, s.words, s.noneTag = true, 1, 2
 	case p.kind == shapeScalar && (p.goType == "int" || p.goType == "int64"):
 		s.spare, s.words, s.noneTag = false, 2, 1
+	case p.kind == shapeStruct && p.file == swiftcall.KindFloat:
+		return shape{}, fmt.Sprintf("optional of %s has a floating-point payload; where the tag travels beside a payload in the d registers is unmeasured", inner)
 	case p.kind == shapeStruct && p.frozen && p.words == 1:
 		s.spare, s.words, s.noneTag = false, 2, 1
 	default:
@@ -948,7 +982,7 @@ func (g *Generator) structLayout(typ string) ([]structField, bool, bool) {
 			return nil, false, false
 		}
 		es, reason := g.shapeOf(v.Results[0])
-		if reason != "" || (es.kind != shapeScalar && es.kind != shapeSubword) {
+		if reason != "" || (es.kind != shapeScalar && es.kind != shapeSubword && es.kind != shapeDouble) {
 			return nil, false, false
 		}
 		offset = alignUp(offset, es.align)
@@ -1123,6 +1157,9 @@ func planResultShape(s shape) swiftcall.ResultSpec {
 	case s.kind == shapeTuple || s.kind == shapeScalar || s.kind == shapeSubword:
 		return swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: s.words}
 	case s.kind == shapeStruct && s.frozen && s.words <= 4:
+		if s.file == swiftcall.KindFloat {
+			return swiftcall.ResultSpec{Kind: swiftcall.ResultFloat, Reg: 0, Count: s.words}
+		}
 		return swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: s.words}
 	default:
 		// A struct value wider than four words, resilient or frozen, is

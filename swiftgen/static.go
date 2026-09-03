@@ -98,14 +98,18 @@ func (g *Generator) bindStaticGetter(d *swiftinterface.Decl) (Binding, string) {
 		return Binding{}, fmt.Sprintf("result type %s of a static property is returned indirectly; the static path allocates no result buffer", result)
 	}
 
+	mangleResult := result
+	if d.ManglingModule != "" && (result == g.Module+"."+nominal || result == nominal) {
+		mangleResult = nominalModule + "." + nominal
+	}
 	sym, err := swiftmangle.MangleAccessor(swiftmangle.Property{
 		Module:        module,
 		Nominal:       nominal,
 		NominalKind:   kind,
 		NominalModule: nominalModule,
 		Name:          d.Name,
-		Type:          result,
-		TypeKinds:     g.manglingTypeKinds(nominalModule, nominal, []string{result}),
+		Type:          mangleResult,
+		TypeKinds:     g.manglingTypeKinds(nominalModule, nominal, []string{mangleResult}),
 		Static:        true,
 	}, swiftmangle.Get)
 	if err != nil {

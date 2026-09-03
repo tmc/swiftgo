@@ -501,6 +501,26 @@ type InitializerBinding struct {
 	Plan         swiftcall.Plan
 }
 
+// initializers returns the constructors the wrapper emits. A binding the
+// generator produced carries them in Initializers. One built by hand from the
+// single-initializer fields is given the one constructor those fields
+// describe, under the plan name the generator gives a type with one
+// initializer, so that the plan, the symbol table and the constructor body
+// name the same variable.
+func (r ReceiverBinding) initializers() []InitializerBinding {
+	if len(r.Initializers) > 0 {
+		return r.Initializers
+	}
+	return []InitializerBinding{{
+		GoName:   "New" + r.GoName,
+		PlanName: r.GoName + "Init",
+		Symbol:   r.Initializer,
+		Params:   r.InitParams,
+		Labels:   r.InitLabels,
+		Plan:     r.InitPlan,
+	}}
+}
+
 // A MethodBinding is one method emitted on a receiver wrapper.
 type MethodBinding struct {
 	// GoName is the Go method name. It is unique within the receiver, which
@@ -1194,7 +1214,7 @@ func packageUsesThrows(res *Result) bool {
 
 func packageUsesFloatTest(bound []Binding) bool {
 	for _, bind := range bound {
-		if bind.Result == "float64" || bind.Result == "float32" || containsFloat(bind.Params) || containsFloatShape(bind.ParamShapes) {
+		if containsFloat(bind.Params) || containsFloatShape(bind.ParamShapes) {
 			return true
 		}
 	}
@@ -1208,7 +1228,7 @@ func packageUsesFloat(res *Result) bool {
 		return true
 	}
 	for _, bind := range res.Bound {
-		if bind.Result == "float64" || bind.Result == "float32" || containsFloat(bind.Params) || containsFloatShape(bind.ParamShapes) {
+		if bind.Result == "float64" || bind.Result == "float32" || bind.ResultShape.file == swiftcall.KindFloat || containsFloat(bind.Params) || containsFloatShape(bind.ParamShapes) {
 			return true
 		}
 	}
@@ -3819,12 +3839,8 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	}
 	for _, receiver := range res.Receivers {
 		emitPlan(&b, planVar(receiver.GoName+"Metadata"), receiver.MetadataPlan)
-		if len(receiver.Initializers) > 0 {
-			for _, in := range receiver.Initializers {
-				emitPlan(&b, planVar(in.PlanName), in.Plan)
-			}
-		} else {
-			emitPlan(&b, planVar(receiver.GoName+"Init"), receiver.InitPlan)
+		for _, in := range receiver.initializers() {
+			emitPlan(&b, planVar(in.PlanName), in.Plan)
 		}
 		for _, method := range receiver.Methods {
 			if method.Async {
@@ -3922,12 +3938,8 @@ func handleSymbols(res *Result) []handleSymbol {
 	}
 	for _, receiver := range res.Receivers {
 		out = append(out, handleSymbol{receiver.Metadata, symbolVar(receiver.GoName + "Metadata")})
-		if len(receiver.Initializers) > 0 {
-			for _, in := range receiver.Initializers {
-				out = append(out, handleSymbol{in.Symbol, symbolVar(in.PlanName)})
-			}
-		} else {
-			out = append(out, handleSymbol{receiver.Initializer, symbolVar(receiver.GoName + "Init")})
+		for _, in := range receiver.initializers() {
+			out = append(out, handleSymbol{in.Symbol, symbolVar(in.PlanName)})
 		}
 		for _, method := range receiver.Methods {
 			out = append(out, handleSymbol{method.Symbol, symbolVar(receiver.GoName + method.GoName)})
@@ -4317,17 +4329,7 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 	fmt.Fprintf(b, "\t\treturn fmt.Errorf(%q, swiftcall.ErrClosed)\n\t}\n", closed)
 	b.WriteString("\treturn nil\n}\n\n")
 
-	inits := receiver.Initializers
-	if len(inits) == 0 {
-		inits = []InitializerBinding{{
-			GoName: "New" + typeName,
-			Symbol: receiver.Initializer,
-			Params: receiver.InitParams,
-			Labels: receiver.InitLabels,
-			Plan:   receiver.InitPlan,
-		}}
-	}
-	for _, in := range inits {
+	for _, in := range receiver.initializers() {
 		fmt.Fprintf(b, "func (lib *Handle) %s(", in.GoName)
 		for i, typ := range in.Params {
 			if i > 0 {
