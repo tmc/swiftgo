@@ -127,6 +127,66 @@ func TestTypeLowerProperties(t *testing.T) {
 			}
 		}
 	})
+	t.Run("Double? and Float? parameters round-trip", func(t *testing.T) {
+		// The argument builder is exercised through the static-member
+		// path (top-level Double?/Float? functions are refused by the
+		// swiftinterface float guard). Each echo hands the optional back
+		// through the measured result layout, and each tag reads the
+		// argument's tag on the Swift side, so a word built with the
+		// tag in the wrong place answers wrong in both directions.
+		dtests := []struct {
+			name string
+			in   OptionalFloat64
+			tag  int
+		}{
+			{"some(1.5)", OptionalFloat64{Value: 1.5, Some: true}, 1},
+			{"some(-2.25)", OptionalFloat64{Value: -2.25, Some: true}, 1},
+			{"some(0)", OptionalFloat64{Value: 0, Some: true}, 1},
+			{"none", OptionalFloat64{}, -1},
+		}
+		for _, tt := range dtests {
+			got, err := lib.TlxOptFloatStaticEchoDouble(tt.in)
+			if err != nil {
+				t.Fatalf("echoDouble %s: %v", tt.name, err)
+			}
+			if got != tt.in {
+				t.Errorf("echoDouble %s: got %+v, want %+v", tt.name, got, tt.in)
+			}
+			tag, err := lib.TlxOptFloatStaticTagDouble(tt.in)
+			if err != nil {
+				t.Fatalf("tagDouble %s: %v", tt.name, err)
+			}
+			if tag != tt.tag {
+				t.Errorf("tagDouble %s: got %d, want %d", tt.name, tag, tt.tag)
+			}
+		}
+		ftests := []struct {
+			name string
+			in   OptionalFloat32
+			tag  int
+		}{
+			{"some(1.5)", OptionalFloat32{Value: 1.5, Some: true}, 1},
+			{"some(-2.25)", OptionalFloat32{Value: -2.25, Some: true}, 1},
+			{"some(0)", OptionalFloat32{Value: 0, Some: true}, 1},
+			{"none", OptionalFloat32{}, -1},
+		}
+		for _, tt := range ftests {
+			got, err := lib.TlxOptFloatStaticEchoFloat(tt.in)
+			if err != nil {
+				t.Fatalf("echoFloat %s: %v", tt.name, err)
+			}
+			if got != tt.in {
+				t.Errorf("echoFloat %s: got %+v, want %+v", tt.name, got, tt.in)
+			}
+			tag, err := lib.TlxOptFloatStaticTagFloat(tt.in)
+			if err != nil {
+				t.Fatalf("tagFloat %s: %v", tt.name, err)
+			}
+			if tag != tt.tag {
+				t.Errorf("tagFloat %s: got %d, want %d", tt.name, tag, tt.tag)
+			}
+		}
+	})
 	t.Run("Int? tag word", func(t *testing.T) {
 		pos, err := lib.NewTlxOptInt(3)
 		if err != nil {

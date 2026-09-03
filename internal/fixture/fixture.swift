@@ -3639,6 +3639,19 @@ public struct TlxOptFloat {
     public init(a: Int) { self.a = a }
 }
 
+// TlxOptFloatStatic takes the same optionals as parameters through the
+// static-member path, where a Double? or Float? argument was measured to
+// travel as its result does: takeOptDouble tests the tag with `and w8, w1,
+// #0xff; cmp w8, #1` and reads the payload with `fmov d0, x0`; takeOptFloat
+// tests `and x8, x0, #0xff00000000; cmp x8, #0x100000000`. Each echo hands
+// the argument back, so a word built in the wrong place reads back wrong.
+public struct TlxOptFloatStatic {
+    public static func echoDouble(_ a: Double?) -> Double? { a }
+    public static func echoFloat(_ a: Float?) -> Float? { a }
+    public static func tagDouble(_ a: Double?) -> Int { a == nil ? -1 : 1 }
+    public static func tagFloat(_ a: Float?) -> Int { a == nil ? -1 : 1 }
+}
+
 /// TlxOptString measures a String? getter: .some answers the String's two
 /// words, .none answers two zero words. `long` is a heap String, so its
 /// object word is a real reference the reader has to release.
