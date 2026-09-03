@@ -2,7 +2,7 @@
   "schema_version": 2,
   "provenance": {
     "kind": "verified reproduction",
-    "verified_at_commit": "4fbc0c931c287662110268fa6426b0e6ab5edea2",
+    "verified_at_commit": "db9f79b5e215a1086bdf2d0756efdf3e4d518595",
     "host": "m4max.local",
     "swift_compiler": "swift-driver version: 1.148.6 Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)\nTarget: arm64-apple-macosx26.0",
     "target": "arm64-apple-macosx26.0",
@@ -10,13 +10,13 @@
     "sdk_version": "26.5",
     "sdk_build": "25F70",
     "source_path": "internal/fixture/fixture.swift",
-    "source_sha256": "65bb4fae2370d760942cccec8d6b5cf6bca975932bf1ba99bdf2674273867d0f",
-    "interface_sha256": "a1db48c97ebb7c6262f3a8504762df42e6080c3265348fe1a0f2ad52da857fea",
+    "source_sha256": "b1788d7519304b994bc3710951deea63f3c14c65fe2d7433882a6e099ce05971",
+    "interface_sha256": "99aadfe0d9cc248051d8eb9f2a62be18d47d894a43c2ed59f2f9567e9e7437ef",
     "hash_recipe": "sha256(source bytes); sha256(compiler-emitted .swiftinterface bytes)",
     "recipe": "SWIFTGO_CONFORMANCE_OUT=$HOME/tmp/swiftfixture-conformance.json go test ./swiftgen -run '^TestB0LedgerGate$' -count=1 -timeout=90m"
   },
   "module": "swiftfixture",
-  "total": 729,
+  "total": 735,
   "declarations": [
     {
       "index": 0,
@@ -4031,6 +4031,37 @@
       "index": 728,
       "identity": "swiftfixture..a2xJobYield:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
+    },
+    {
+      "index": 729,
+      "identity": "swiftfixture..TlxOptInt",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 730,
+      "identity": "swiftfixture.TlxOptInt.a.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 731,
+      "identity": "swiftfixture.TlxOptInt.always.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 732,
+      "identity": "swiftfixture.TlxOptInt.never.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 733,
+      "identity": "swiftfixture.TlxOptInt.signed.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 734,
+      "identity": "swiftfixture.TlxOptInt.init(a: Swift.Int)",
+      "verdict": "accepted"
     }
   ],
   "reason_histogram": {
@@ -4060,7 +4091,7 @@
     "metatype-self: static method; self is type metadata, which is not obtained": 14,
     "mutating-self: mutating method; self is inout and its storage is unmeasured": 3,
     "non-final class function; metatype dispatch is unmeasured": 2,
-    "not a function; only functions are bound": 80,
+    "not a function; only functions are bound": 81,
     "not a top-level function; an async member is bound by the member path when it is a static member of a struct or an instance member of a final class, and refused there otherwise, because a member reached through the dispatch thunk pair Tj and TjTu declares only the thunk's own frame": 1,
     "objc-entry: @objc declaration; the ObjC entry is a local symbol reached by selector, with self in x0": 1,
     "parameter 0 has type \"[Swift.Double : Swift.Int]\": dictionary key Swift.Double is not a measured key; Int and String are": 1,

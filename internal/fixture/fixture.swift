@@ -3572,3 +3572,22 @@ public func a2xJobYield(_ x: Int) async -> Int {
     a2xCompleted &+= 1
     return x &+ 1
 }
+
+// MARK: - TL: type-lowering long tail (receiver property types)
+//
+// Each struct here answers one property type the SDK census refused as
+// "unsupported property type", on a receiver the generator already wraps.
+// The properties are computed from the one Int the initializer takes so the
+// differential rows (a = 3 and a = -3) reach both directions of every
+// optional, and the fixture gate (swiftgen/testdata/typelower) asserts the
+// exact value each direction reads back.
+
+// TlxOptInt answers Int?, a tag-word optional: the payload fills x0 and a tag
+// in x1 is 1 for .none.
+public struct TlxOptInt {
+    public var a: Int
+    public var always: Int? { a &* 7 }
+    public var never: Int? { nil }
+    public var signed: Int? { a > 0 ? a &* 7 : nil }
+    public init(a: Int) { self.a = a }
+}

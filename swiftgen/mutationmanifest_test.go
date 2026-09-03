@@ -558,6 +558,14 @@ var mutationManifest = []manifestEntry{
 	{name: "the defaulted argument omitted from the outgoing arguments", test: "TestF2AsyncMutationTeeth", gate: "TestDifferential", nullControl: "runB4MutationTeeth",
 		anchor: "\targs = append(args, uintptr(a))\n\tcall, err := planF2xDefaults.StartWith(lib.async, fn, 0, 0, args)"},
 
+	// TestTypeLowerMutationTeeth (typelower_teeth_darwin_test.go). The
+	// receiver property lowerings of the type-lowering slice, each a way a
+	// getter could read the wrong result registers.
+	{name: "the Int? tag word is not read", test: "TestTypeLowerMutationTeeth", gate: "TestTypeLowerProperties", nullControl: "runTypeLowerTeeth",
+		anchor: "return OptionalIntFromTag(result.R1, 0), nil"},
+	{name: "the Int? payload is taken from the tag register", test: "TestTypeLowerMutationTeeth", gate: "TestTypeLowerProperties", nullControl: "runTypeLowerTeeth",
+		anchor: "return OptionalIntFromTag(result.R2, result.R2), nil"},
+
 	// TestV1URLMutationTeeth (v1_teeth_darwin_test.go). The four ways V1's
 	// Foundation.URL binding can be wrong while every symbol still resolves
 	// and the package still compiles: the aggregate destroyed twice, its

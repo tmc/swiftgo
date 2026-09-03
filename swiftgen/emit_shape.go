@@ -1260,6 +1260,28 @@ func (g *Generator) emitValueTypes(b *bytes.Buffer, res *Result) {
 		}
 		g.emitValueType(b, bind.ResultShape, seen)
 	}
+	// A receiver property whose getter answers an optional names the same
+	// generated type a top-level binding would, and needs it declared
+	// whether or not any top-level binding moves one.
+	for _, r := range res.Receivers {
+		for _, p := range r.Properties {
+			if s, ok := propertyValueShape(g, p.Type); ok {
+				g.emitValueType(b, s, seen)
+			}
+		}
+	}
+}
+
+// propertyValueShape is the shape behind a property lowering that names a
+// generated value type, so its declaration and decoder can be emitted from
+// the one measured description the shape path already has.
+func propertyValueShape(g *Generator, goType string) (shape, bool) {
+	switch goType {
+	case "OptionalInt":
+		s, reason := g.shapeOf("Swift.Int?")
+		return s, reason == ""
+	}
+	return shape{}, false
 }
 
 func (g *Generator) emitValueType(b *bytes.Buffer, s shape, seen map[string]bool) {

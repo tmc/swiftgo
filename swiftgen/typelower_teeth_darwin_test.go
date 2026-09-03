@@ -1,0 +1,129 @@
+//go:build darwin && arm64 && swiftgenmutation
+
+package swiftgen
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// TestTypeLowerMutationTeeth is the gate over the receiver property lowerings
+// of docs/specs/type-lowering-long-tail-2026-09-02.md. Each case is a way a
+// lowering could read the wrong registers while every symbol still resolves,
+// every plan still validates and the package still compiles, and each is
+// caught by TestTypeLowerProperties, the fixture gate that reads every
+// admitted type in both directions against values the fixture fixes, or by
+// TestDifferential, which compares the same getters against Swift.
+//
+// The runner is [runTypeLowerTeeth]: null control first, then one fresh
+// generation per case, rewritten inside the one function the case names
+// through [mutateGenFunc], re-read from disk, and its child go test required
+// to reach the gate and fail it.
+func TestTypeLowerMutationTeeth(t *testing.T) {
+	runTypeLowerTeeth(t, []typeLowerMutation{
+		{
+			// TL-1. THE INT? TAG WORD IS NOT READ.
+			//
+			// An Int has no spare bits, so .none travels as a tag
+			// of 1 in x1 beside a payload of 0 in x0. A getter that
+			// reads x0 alone answers Optional(0) where Swift answers
+			// nil, which is what the tag-word optional was measured
+			// to distinguish.
+			name:   "the Int? tag word is not read",
+			gate:   "TestTypeLowerProperties",
+			header: "func (v *TlxOptInt) Signed() (OptionalInt, error) {",
+			old:    "return OptionalIntFromTag(result.R1, result.R2), nil",
+			new:    "return OptionalIntFromTag(result.R1, 0), nil",
+		},
+		{
+			// TL-2. THE INT? PAYLOAD IS TAKEN FROM THE TAG REGISTER.
+			//
+			// The .none direction still reads nil, so only a .some
+			// read against a fixed value sees this: the payload
+			// becomes the tag's 0 where Swift answers 21.
+			name:   "the Int? payload is taken from the tag register",
+			gate:   "TestTypeLowerProperties",
+			header: "func (v *TlxOptInt) Always() (OptionalInt, error) {",
+			old:    "return OptionalIntFromTag(result.R1, result.R2), nil",
+			new:    "return OptionalIntFromTag(result.R2, result.R2), nil",
+		},
+	})
+}
+
+// A typeLowerMutation is one way a property lowering could be wrong: old is
+// rewritten to new inside the generated function that begins with header.
+type typeLowerMutation struct {
+	name   string
+	gate   string
+	header string
+	old    string
+	new    string
+}
+
+// runTypeLowerTeeth applies each mutation to a freshly generated copy of the
+// fixture package and requires the named gate to go red.
+func runTypeLowerTeeth(t *testing.T, mutations []typeLowerMutation) {
+	t.Helper()
+	// Null control, first and always: every case below reads a red gate as
+	// evidence, and that reading is valid only if a green one was
+	// reachable from the same generated package.
+	_, control := generate(t)
+	ok, out := runDifferential(t, control)
+	if !ok {
+		t.Fatalf("null control RED: the unmutated generated package does not pass its own tests, so no mutation below proves anything:\n%s", out)
+	}
+	for _, m := range mutations {
+		if !strings.Contains(out, "--- PASS: "+m.gate) {
+			t.Fatalf("null control: %s did not pass in the unmutated package, so a red one after the mutation would prove nothing:\n%s", m.gate, out)
+		}
+	}
+
+	before := liveTreeDigest(t)
+	for _, m := range mutations {
+		t.Run(m.name, func(t *testing.T) {
+			_, dir := generate(t)
+			path := filepath.Join(dir, "swiftfixture.gen.go")
+			src, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			mutated := mutateGenFunc(t, string(src), m.header, m.old, m.new)
+			if err := os.WriteFile(path, []byte(mutated), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			// Read the artifact back before believing a survivor: a
+			// rewrite that never landed makes an untested lowering
+			// look tested.
+			check, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(string(check), m.new) {
+				t.Fatalf("mutation %q is not in the file on disk", m.new)
+			}
+			ok, out := runDifferential(t, dir)
+			if ok {
+				t.Fatalf("the generated package still passed against a mutated lowering, so %s has no teeth:\n%s", m.gate, out)
+			}
+			if differentialNeverRan(out) {
+				t.Fatalf("the mutated package produced no result, so this is a build error rather than a caught mutation:\n%s", out)
+			}
+			if !strings.Contains(out, "=== RUN   "+m.gate) {
+				t.Fatalf("the mutated package failed before %s ran:\n%s", m.gate, out)
+			}
+			if strings.Contains(out, "--- SKIP: "+m.gate) {
+				t.Fatalf("%s skipped in the mutated package, and a skip is not a pass:\n%s", m.gate, out)
+			}
+			if strings.Contains(out, "--- FAIL: "+m.gate) {
+				t.Logf("caught by an assertion in %s", m.gate)
+			} else {
+				t.Logf("caught by a fault during %s, not by an assertion", m.gate)
+			}
+		})
+	}
+	if after := liveTreeDigest(t); after != before {
+		t.Fatalf("the live tree changed while the teeth ran; a mutation escaped its throwaway directory")
+	}
+}
