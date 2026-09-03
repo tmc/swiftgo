@@ -27,7 +27,9 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 	// 412 -> 413: K8 (docs/specs/owned-value-props-2026-09-03.md) bound
 	// SwiftUI.InterfaceOrientation.id.getter, a String getter on an
 	// init-less struct held as an owned value.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(res.Accepted), len(res.Refused), 413)
+	// 413 -> 414: hasher-inout (docs/specs/hasher-inout-2026-09-03.md) bound
+	// SwiftUI.__DesignTimeSelectionIdentifier.hash(into:) as Hash().
+	requireAcceptedBaseline(t, len(parsed.Decls), len(res.Accepted), len(res.Refused), 414)
 
 	type row struct {
 		reason string
@@ -114,7 +116,14 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		"generic runtime substitution map":      160,
 		"generic runtime witness table":         569,
 		"inlinable symbol resolution":           85,
-		"inout parameter storage":               50,
+		// hasher-inout (docs/specs/hasher-inout-2026-09-03.md): 40 rows
+		// left "inout parameter storage" (50 -> 10), every one a
+		// hash(into: inout Swift.Hasher) that swiftinterface no longer
+		// refuses. One, SwiftUI.__DesignTimeSelectionIdentifier, is
+		// accepted (413 -> 414); the other 39 are on receivers no wrapper
+		// is built for and now surface the receiver-inout reason
+		// ("receiver inout storage" 1 -> 40).
+		"inout parameter storage":               10,
 		"macOS unavailable":                     199,
 		"mutating self storage":                 21,
 		"nested extension":                      21,
@@ -124,7 +133,7 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		"protocol witness dispatch":             25,
 		"receiver inheritance":                  3,
 		"receiver initializer selection":        157,
-		"receiver inout storage":                1,
+		"receiver inout storage":                40,
 		"receiver method selection":             99,
 		"receiver parent kind":                  38,
 		// K8 (docs/specs/owned-value-props-2026-09-03.md): 28 rows left

@@ -102,7 +102,12 @@ func TestInitializerCensus(t *testing.T) {
 			// owned values: IndexSet.Index.description, PredicateError.debugDescription,
 			// TimeZone.identifier and Calendar.RecurrenceRule.End.occurrences
 			// (docs/specs/owned-value-props-2026-09-03.md).
-			total: 6645, accepted: 587, refused: 6058, population: 186,
+			// 587 -> 598: hasher-inout (docs/specs/hasher-inout-2026-09-03.md)
+			// bound hash(into:) on eleven bound Foundation receivers:
+			// AffineTransform, CharacterSet, Date, DateInterval, IndexPath,
+			// IndexSet, Locale, PersonNameComponents, URL, URLComponents
+			// and UUID; the population is unchanged.
+			total: 6645, accepted: 598, refused: 6047, population: 186,
 			blockers: map[string]int{
 				"frozen receiver":         3,
 				"generic receiver parent": 15,
@@ -126,7 +131,8 @@ func TestInitializerCensus(t *testing.T) {
 			// members) moved 35 rows out of "ambiguous" into the two
 			// "unavailable" reasons; population and accepted unchanged.
 			// 412 -> 413: K8 bound SwiftUI.InterfaceOrientation.id.getter.
-			total: 6151, accepted: 413, refused: 5738, population: 261,
+			// 413 -> 414: hasher-inout bound SwiftUI.__DesignTimeSelectionIdentifier.hash(into:).
+			total: 6151, accepted: 414, refused: 5737, population: 261,
 			blockers: map[string]int{
 				"frozen receiver":         12,
 				"generic receiver parent": 51,

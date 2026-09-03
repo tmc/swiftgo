@@ -26,7 +26,9 @@ func TestReceiverPropertyTypeSoleCounterfactual(t *testing.T) {
 	// 412 -> 413: K8 (docs/specs/owned-value-props-2026-09-03.md) bound
 	// SwiftUI.InterfaceOrientation.id.getter, a String getter on an
 	// init-less struct held as an owned value.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 413)
+	// 413 -> 414: hasher-inout (docs/specs/hasher-inout-2026-09-03.md) bound
+	// SwiftUI.__DesignTimeSelectionIdentifier.hash(into:) as Hash().
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 414)
 
 	target := make(map[int]bool)
 	for _, refusal := range base.Refused {
