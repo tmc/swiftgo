@@ -813,9 +813,9 @@
       "index": 0,
       "identity": "CryptoKit.HPKE.KDF",
       "name": "KDF",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
@@ -926,9 +926,9 @@
       "index": 27,
       "identity": "CryptoKit.KEM.EncapsulationResult",
       "name": "EncapsulationResult",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct",
+        "not a function; only functions are bound",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -1006,9 +1006,9 @@
       "index": 35,
       "identity": "CryptoKit.HPKE.KEM",
       "name": "KEM",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
@@ -1056,9 +1056,9 @@
       "index": 40,
       "identity": "CryptoKit.HPKE.Ciphersuite",
       "name": "Ciphersuite",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
@@ -1243,9 +1243,9 @@
       "index": 64,
       "identity": "CryptoKit.KEM.Errors",
       "name": "Errors",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
@@ -1374,9 +1374,9 @@
       "index": 78,
       "identity": "CryptoKit.HPKE.AEAD",
       "name": "AEAD",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
@@ -1482,9 +1482,9 @@
       "index": 89,
       "identity": "CryptoKit.HPKE.DHKEM",
       "name": "DHKEM",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
@@ -1605,9 +1605,9 @@
       "index": 117,
       "identity": "CryptoKit.AES.KeyWrap",
       "name": "KeyWrap",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
@@ -1685,9 +1685,9 @@
       "index": 125,
       "identity": "CryptoKit.ChaChaPoly.SealedBox",
       "name": "SealedBox",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
@@ -1897,9 +1897,9 @@
       "index": 152,
       "identity": "CryptoKit.AES.GCM",
       "name": "GCM",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
@@ -1947,9 +1947,9 @@
       "index": 157,
       "identity": "CryptoKit.AES.GCM.SealedBox",
       "name": "SealedBox",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
@@ -2130,18 +2130,18 @@
       "index": 176,
       "identity": "CryptoKit.Insecure.SHA1",
       "name": "SHA1",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
       "index": 182,
       "identity": "CryptoKit.Insecure.MD5",
       "name": "MD5",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
@@ -2288,18 +2288,18 @@
       "index": 203,
       "identity": "CryptoKit.Curve25519.KeyAgreement",
       "name": "KeyAgreement",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
       "index": 204,
       "identity": "CryptoKit.Curve25519.KeyAgreement.PublicKey",
       "name": "PublicKey",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct",
+        "not a function; only functions are bound",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -2327,9 +2327,9 @@
       "index": 207,
       "identity": "CryptoKit.Curve25519.KeyAgreement.PrivateKey",
       "name": "PrivateKey",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct",
+        "not a function; only functions are bound",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -2376,9 +2376,9 @@
       "index": 214,
       "identity": "CryptoKit.HPKE.Sender",
       "name": "Sender",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
@@ -2475,9 +2475,9 @@
       "index": 224,
       "identity": "CryptoKit.HPKE.Recipient",
       "name": "Recipient",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
@@ -2645,9 +2645,9 @@
       "index": 242,
       "identity": "CryptoKit.HPKE.Errors",
       "name": "Errors",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
@@ -2694,9 +2694,9 @@
       "index": 247,
       "identity": "CryptoKit.XWingMLKEM768X25519.PublicKey",
       "name": "PublicKey",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
@@ -2733,9 +2733,9 @@
       "index": 251,
       "identity": "CryptoKit.XWingMLKEM768X25519.PrivateKey",
       "name": "PrivateKey",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
@@ -2838,18 +2838,18 @@
       "index": 262,
       "identity": "CryptoKit.Curve25519.Signing",
       "name": "Signing",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
       "index": 263,
       "identity": "CryptoKit.Curve25519.Signing.PrivateKey",
       "name": "PrivateKey",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct",
+        "not a function; only functions are bound",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -2877,9 +2877,9 @@
       "index": 268,
       "identity": "CryptoKit.Curve25519.Signing.PublicKey",
       "name": "PublicKey",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct",
+        "not a function; only functions are bound",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -2907,18 +2907,18 @@
       "index": 271,
       "identity": "CryptoKit.SecureEnclave.MLDSA65",
       "name": "MLDSA65",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
       "index": 272,
       "identity": "CryptoKit.SecureEnclave.MLDSA65.PrivateKey",
       "name": "PrivateKey",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct",
+        "not a function; only functions are bound",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -2986,18 +2986,18 @@
       "index": 279,
       "identity": "CryptoKit.SecureEnclave.MLDSA87",
       "name": "MLDSA87",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
       "index": 280,
       "identity": "CryptoKit.SecureEnclave.MLDSA87.PrivateKey",
       "name": "PrivateKey",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct",
+        "not a function; only functions are bound",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -3074,9 +3074,9 @@
       "index": 288,
       "identity": "CryptoKit.MLDSA65.PublicKey",
       "name": "PublicKey",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
@@ -3123,9 +3123,9 @@
       "index": 293,
       "identity": "CryptoKit.MLDSA65.PrivateKey",
       "name": "PrivateKey",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
@@ -3201,9 +3201,9 @@
       "index": 303,
       "identity": "CryptoKit.MLDSA87.PublicKey",
       "name": "PublicKey",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
@@ -3250,9 +3250,9 @@
       "index": 308,
       "identity": "CryptoKit.MLDSA87.PrivateKey",
       "name": "PrivateKey",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
@@ -3328,9 +3328,9 @@
       "index": 318,
       "identity": "CryptoKit.MLKEM768.PublicKey",
       "name": "PublicKey",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
@@ -3367,9 +3367,9 @@
       "index": 322,
       "identity": "CryptoKit.MLKEM768.PrivateKey",
       "name": "PrivateKey",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
@@ -3446,9 +3446,9 @@
       "index": 332,
       "identity": "CryptoKit.MLKEM1024.PublicKey",
       "name": "PublicKey",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
@@ -3485,9 +3485,9 @@
       "index": 336,
       "identity": "CryptoKit.MLKEM1024.PrivateKey",
       "name": "PrivateKey",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
@@ -3555,9 +3555,9 @@
       "index": 345,
       "identity": "CryptoKit.AES.GCM.Nonce",
       "name": "Nonce",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
@@ -3604,9 +3604,9 @@
       "index": 350,
       "identity": "CryptoKit.ChaChaPoly.Nonce",
       "name": "Nonce",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
@@ -3761,9 +3761,9 @@
       "index": 373,
       "identity": "CryptoKit.Insecure.SHA1Digest",
       "name": "SHA1Digest",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
@@ -3797,9 +3797,9 @@
       "index": 379,
       "identity": "CryptoKit.Insecure.MD5Digest",
       "name": "MD5Digest",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
@@ -3950,18 +3950,18 @@
       "index": 405,
       "identity": "CryptoKit.SecureEnclave.P256",
       "name": "P256",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
       "index": 406,
       "identity": "CryptoKit.SecureEnclave.P256.Signing",
       "name": "Signing",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct",
+        "not a function; only functions are bound",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -3969,9 +3969,9 @@
       "index": 407,
       "identity": "CryptoKit.SecureEnclave.P256.Signing.PrivateKey",
       "name": "PrivateKey",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct",
+        "not a function; only functions are bound",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -4019,9 +4019,9 @@
       "index": 412,
       "identity": "CryptoKit.SecureEnclave.P256.KeyAgreement",
       "name": "KeyAgreement",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct",
+        "not a function; only functions are bound",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -4029,9 +4029,9 @@
       "index": 413,
       "identity": "CryptoKit.SecureEnclave.P256.KeyAgreement.PrivateKey",
       "name": "PrivateKey",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct",
+        "not a function; only functions are bound",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -4079,18 +4079,18 @@
       "index": 418,
       "identity": "CryptoKit.SecureEnclave.MLKEM768",
       "name": "MLKEM768",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
       "index": 419,
       "identity": "CryptoKit.SecureEnclave.MLKEM768.PrivateKey",
       "name": "PrivateKey",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct",
+        "not a function; only functions are bound",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -4159,18 +4159,18 @@
       "index": 426,
       "identity": "CryptoKit.SecureEnclave.MLKEM1024",
       "name": "MLKEM1024",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
       "index": 427,
       "identity": "CryptoKit.SecureEnclave.MLKEM1024.PrivateKey",
       "name": "PrivateKey",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct",
+        "not a function; only functions are bound",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -4239,18 +4239,18 @@
       "index": 434,
       "identity": "CryptoKit.P256.Signing",
       "name": "Signing",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
       "index": 435,
       "identity": "CryptoKit.P256.Signing.PublicKey",
       "name": "PublicKey",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct",
+        "not a function; only functions are bound",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -4358,9 +4358,9 @@
       "index": 448,
       "identity": "CryptoKit.P256.Signing.PrivateKey",
       "name": "PrivateKey",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct",
+        "not a function; only functions are bound",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -4428,18 +4428,18 @@
       "index": 459,
       "identity": "CryptoKit.P256.KeyAgreement",
       "name": "KeyAgreement",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
       "index": 460,
       "identity": "CryptoKit.P256.KeyAgreement.PublicKey",
       "name": "PublicKey",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct",
+        "not a function; only functions are bound",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -4547,9 +4547,9 @@
       "index": 473,
       "identity": "CryptoKit.P256.KeyAgreement.PrivateKey",
       "name": "PrivateKey",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct",
+        "not a function; only functions are bound",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -4617,18 +4617,18 @@
       "index": 484,
       "identity": "CryptoKit.P384.Signing",
       "name": "Signing",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
       "index": 485,
       "identity": "CryptoKit.P384.Signing.PublicKey",
       "name": "PublicKey",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct",
+        "not a function; only functions are bound",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -4736,9 +4736,9 @@
       "index": 498,
       "identity": "CryptoKit.P384.Signing.PrivateKey",
       "name": "PrivateKey",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct",
+        "not a function; only functions are bound",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -4806,18 +4806,18 @@
       "index": 509,
       "identity": "CryptoKit.P384.KeyAgreement",
       "name": "KeyAgreement",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
       "index": 510,
       "identity": "CryptoKit.P384.KeyAgreement.PublicKey",
       "name": "PublicKey",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct",
+        "not a function; only functions are bound",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -4925,9 +4925,9 @@
       "index": 523,
       "identity": "CryptoKit.P384.KeyAgreement.PrivateKey",
       "name": "PrivateKey",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct",
+        "not a function; only functions are bound",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -4995,18 +4995,18 @@
       "index": 534,
       "identity": "CryptoKit.P521.Signing",
       "name": "Signing",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
       "index": 535,
       "identity": "CryptoKit.P521.Signing.PublicKey",
       "name": "PublicKey",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct",
+        "not a function; only functions are bound",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -5114,9 +5114,9 @@
       "index": 548,
       "identity": "CryptoKit.P521.Signing.PrivateKey",
       "name": "PrivateKey",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct",
+        "not a function; only functions are bound",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -5184,18 +5184,18 @@
       "index": 559,
       "identity": "CryptoKit.P521.KeyAgreement",
       "name": "KeyAgreement",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
       "index": 560,
       "identity": "CryptoKit.P521.KeyAgreement.PublicKey",
       "name": "PublicKey",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct",
+        "not a function; only functions are bound",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -5303,9 +5303,9 @@
       "index": 573,
       "identity": "CryptoKit.P521.KeyAgreement.PrivateKey",
       "name": "PrivateKey",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct",
+        "not a function; only functions are bound",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -5400,9 +5400,9 @@
       "index": 587,
       "identity": "CryptoKit.P256.Signing.ECDSASignature",
       "name": "ECDSASignature",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
@@ -5495,9 +5495,9 @@
       "index": 597,
       "identity": "CryptoKit.P384.Signing.ECDSASignature",
       "name": "ECDSASignature",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {
@@ -5590,9 +5590,9 @@
       "index": 607,
       "identity": "CryptoKit.P521.Signing.ECDSASignature",
       "name": "ECDSASignature",
-      "reason": "receiver parent is not a resilient struct",
+      "reason": "not a function; only functions are bound",
       "receiver_reasons": [
-        "receiver parent is not a resilient struct"
+        "not a function; only functions are bound"
       ]
     },
     {

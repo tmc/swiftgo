@@ -2,7 +2,7 @@
   "schema_version": 2,
   "provenance": {
     "kind": "verified reproduction",
-    "verified_at_commit": "2d1958b",
+    "verified_at_commit": "5be614d",
     "host": "m4max.local",
     "swift_compiler": "swift-driver version: 1.148.6 Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)\nTarget: arm64-apple-macosx26.0",
     "target": "arm64-apple-macosx26.0",
@@ -4326,7 +4326,7 @@
       "index": 786,
       "identity": "swiftfixture.SrxHost.Mode",
       "verdict": "refused",
-      "reason": "receiver method is ambiguous or unsupported"
+      "reason": "not a function; only functions are bound"
     },
     {
       "index": 787,
@@ -4350,7 +4350,7 @@
       "index": 790,
       "identity": "swiftfixture.SrxHost.Inner",
       "verdict": "refused",
-      "reason": "receiver method is ambiguous or unsupported"
+      "reason": "not a function; only functions are bound"
     },
     {
       "index": 791,
@@ -4371,7 +4371,7 @@
       "index": 794,
       "identity": "swiftfixture.SrxHost.Inner.Deep",
       "verdict": "refused",
-      "reason": "receiver method is ambiguous or unsupported"
+      "reason": "not a function; only functions are bound"
     },
     {
       "index": 795,
@@ -4581,7 +4581,7 @@
     "name is not spellable as a Go identifier": 2,
     "nested receiver SrxHost.Mode is not a resilient struct": 1,
     "non-final class function; metatype dispatch is unmeasured": 2,
-    "not a function; only functions are bound": 96,
+    "not a function; only functions are bound": 99,
     "not a top-level function; an async member is bound by the member path when it is a static member of a struct or an instance member of a final class, and refused there otherwise, because a member reached through the dispatch thunk pair Tj and TjTu declares only the thunk's own frame": 1,
     "objc-entry: @objc declaration; the ObjC entry is a local symbol reached by selector, with self in x0": 1,
     "parameter 0 has type \"[Swift.Double : Swift.Int]\": dictionary key Swift.Double is not a measured key; Int and String are": 1,
@@ -4602,7 +4602,7 @@
     "parameter 0 type PackedSubword cannot be constructed; its initializer is not bound": 1,
     "property accessor is unresolved or unsupported": 31,
     "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 27,
-    "receiver method is ambiguous or unsupported": 9,
+    "receiver method is ambiguous or unsupported": 6,
     "receiver parent has inheritance or conformance": 13,
     "receiver parent is not a resilient struct": 2,
     "result element 0 is the opaque type \"some swiftfixture.CustomValueProtocol\"; a tuple of opaque results shares one descriptor and its element placement is unmeasured": 1,
