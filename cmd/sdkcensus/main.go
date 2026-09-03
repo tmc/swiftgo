@@ -21,6 +21,31 @@ type FrameworkSummary struct {
 	Refusals   map[string]int `json:"refusals,omitempty"`
 }
 
+// A Detail is one declaration's verdict, written when -detail is set. It
+// carries what the summary counts throw away: the declaration's identity,
+// its type spelling and the facts about its parent that decide whether a
+// receiver wrapper exists for it.
+type Detail struct {
+	Framework     string   `json:"framework"`
+	Index         int      `json:"index"`
+	Identity      string   `json:"identity"`
+	Name          string   `json:"name"`
+	Kind          string   `json:"kind"`
+	Reason        string   `json:"reason,omitempty"`
+	Type          string   `json:"type,omitempty"`
+	ParentType    string   `json:"parent_type,omitempty"`
+	ParentKind    string   `json:"parent_kind,omitempty"`
+	ParentFrozen  bool     `json:"parent_frozen,omitempty"`
+	ParentGeneric bool     `json:"parent_generic,omitempty"`
+	Scope         string   `json:"scope,omitempty"`
+	Accessors     []string `json:"accessors,omitempty"`
+	IsLet         bool     `json:"is_let,omitempty"`
+	// ReceiverBound reports that the generator built a receiver wrapper for
+	// the declaration's parent type, so a member refused only for its own
+	// type would be admitted by a lowering of that type.
+	ReceiverBound bool `json:"receiver_bound,omitempty"`
+}
+
 type Summary struct {
 	TotalFrameworks int                         `json:"total_frameworks"`
 	TotalDecls      int                         `json:"total_declarations"`
@@ -32,7 +57,19 @@ type Summary struct {
 
 func main() {
 	outPath := flag.String("o", "", "optional JSON summary output path")
+	detailPath := flag.String("detail", "", "optional JSON Lines output path, one Detail per declaration")
 	flag.Parse()
+
+	var detail *os.File
+	if *detailPath != "" {
+		f, err := os.Create(*detailPath)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "error creating detail file: %v\n", err)
+			os.Exit(1)
+		}
+		defer f.Close()
+		detail = f
+	}
 
 	sdkOut, err := exec.Command("xcrun", "--show-sdk-path").Output()
 	if err != nil {
@@ -124,6 +161,32 @@ func main() {
 		for _, ref := range res.Refused {
 			summary.Refusals[ref.Reason]++
 			fwRefusals[ref.Reason]++
+		}
+		if detail != nil {
+			bound := make(map[string]bool, len(res.Receivers))
+			for _, r := range res.Receivers {
+				bound[r.TypeName] = true
+			}
+			enc := json.NewEncoder(detail)
+			write := func(index int, identity, reason string) {
+				d := &parsed.Decls[index]
+				row := Detail{Framework: mod, Index: index, Identity: identity, Name: d.Name, Kind: string(d.Kind), Reason: reason,
+					ParentType: d.ParentType, ParentKind: string(d.ParentKind), ParentFrozen: d.ParentFrozen, ParentGeneric: d.ParentGeneric,
+					Scope: string(d.Scope), Accessors: d.Accessors, IsLet: d.IsLet, ReceiverBound: bound[d.ParentType]}
+				if d.Kind == swiftinterface.KindVar && len(d.Results) == 1 {
+					row.Type = strings.TrimSpace(d.Results[0])
+				}
+				if err := enc.Encode(row); err != nil {
+					fmt.Fprintf(os.Stderr, "error writing detail: %v\n", err)
+					os.Exit(1)
+				}
+			}
+			for _, acc := range res.Accepted {
+				write(acc.Index, acc.Identity, "")
+			}
+			for _, ref := range res.Refused {
+				write(ref.Index, ref.Identity, ref.Reason)
+			}
 		}
 
 		summary.ByFramework[mod] = FrameworkSummary{

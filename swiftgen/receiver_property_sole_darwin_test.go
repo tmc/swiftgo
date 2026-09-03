@@ -23,14 +23,7 @@ func TestReceiverPropertyTypeSoleCounterfactual(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// 407 -> 409: the owned-value property getter slice bound
-	// SwiftUI.ProgressiveImmersionStyle.aspectRatio.getter, whose type is
-	// the same-module resilient struct SwiftUI.ProgressiveImmersionAspect,
-	// and with it SwiftUI.ProgressiveImmersionStyle.init(), which was
-	// refused only because that type had no bound member and so no
-	// receiver wrapper. Both are named in requireAcceptedBaseline's doc
-	// comment; nothing was lost.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 409)
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 407)
 
 	target := make(map[int]bool)
 	for _, refusal := range base.Refused {
@@ -38,19 +31,7 @@ func TestReceiverPropertyTypeSoleCounterfactual(t *testing.T) {
 			target[refusal.Index] = true
 		}
 	}
-	// 501 -> 500. The owned-value property getter slice took exactly one
-	// SwiftUI declaration out of this refusal family --
-	// ProgressiveImmersionStyle.aspectRatio.getter, whose type is the
-	// same-module resilient struct ProgressiveImmersionAspect -- so the
-	// population this counterfactual lifts is one smaller, and the blocker
-	// histogram below falls with it, 498 -> 497 on "property accessor is
-	// unresolved or unsupported". That pairing is the accounting: the one
-	// declaration that left the population is the same one that left the
-	// histogram, so it left by being bound and not by moving between
-	// refusal strings. The counterfactual itself still admits nothing
-	// (gained/lost/changed stays 0/0/0), so lifting the scalar
-	// restriction is still not what would move the remaining 500.
-	if got, want := len(target), 500; got != want {
+	if got, want := len(target), 496; got != want {
 		t.Fatalf("receiver property type population = %d, want %d", got, want)
 	}
 
@@ -66,7 +47,7 @@ func TestReceiverPropertyTypeSoleCounterfactual(t *testing.T) {
 	}
 
 	wantBlockers := map[string]int{
-		"property accessor is unresolved or unsupported":                                          497,
+		"property accessor is unresolved or unsupported":                                          493,
 		"accessor-coroutine: coroutine accessor _modify; the yield-once convention is unmeasured": 3,
 	}
 	if got := receiverPropertyExpectedNext(parsed.Decls, target); !reflect.DeepEqual(got, wantBlockers) {

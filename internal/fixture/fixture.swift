@@ -3582,3 +3582,45 @@ public func a2xJobYield(_ x: Int) async -> Int {
     a2xCompleted &+= 1
     return x &+ 1
 }
+
+// MARK: - TL: type-lowering long tail (receiver property types)
+//
+// Each struct here answers one property type the SDK census refused as
+// "unsupported property type", on a receiver the generator already wraps.
+// The properties are computed from the one Int the initializer takes so the
+// differential rows (a = 3 and a = -3) reach both directions of every
+// optional, and the fixture gate (swiftgen/testdata/typelower) asserts the
+// exact value each direction reads back.
+
+// TlxOptInt answers Int?, a tag-word optional: the payload fills x0 and a tag
+// in x1 is 1 for .none.
+public struct TlxOptInt {
+    public var a: Int
+    public var always: Int? { a &* 7 }
+    public var never: Int? { nil }
+    public var signed: Int? { a > 0 ? a &* 7 : nil }
+    public init(a: Int) { self.a = a }
+}
+
+/// TlxOptString measures a String? getter: .some answers the String's two
+/// words, .none answers two zero words. `long` is a heap String, so its
+/// object word is a real reference the reader has to release.
+public struct TlxOptString {
+    public var a: Int
+    public var always: String? { "n\(a)" }
+    public var never: String? { nil }
+    public var signed: String? { a > 0 ? "p\(a)" : nil }
+    public var empty: String? { "" }
+    public var long: String? { String(repeating: "x", count: 20) + "\(a)" }
+    public init(a: Int) { self.a = a }
+}
+
+/// TlxFloat measures a stored Float property in both directions: the getter
+/// answers in s0 and the setter takes s0. `ratioTimes4` is the Swift-side
+/// witness that a written value landed as a Float and not as its bits in
+/// x0 or as a widened Double.
+public struct TlxFloat {
+    public var ratio: Float
+    public init(a: Int) { ratio = Float(a) / 4 }
+    public func ratioTimes4() -> Int { Int(ratio * 4) }
+}

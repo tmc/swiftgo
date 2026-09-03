@@ -210,6 +210,7 @@ func generate(t *testing.T) (*Result, string) {
 	writeA1AsyncGate(t, outDir)
 	writeF2AsyncGate(t, outDir)
 	writePlan013Gate(t, outDir)
+	writeTypeLowerGate(t, outDir)
 
 	// SWIFTGO_CONFORMANCE_OUT dumps the freshly generated conformance so
 	// the frozen ledger can be regenerated from exactly what this run
@@ -241,6 +242,19 @@ func generate(t *testing.T) (*Result, string) {
 
 //go:embed testdata/plan013/zz_plan013_test.go
 var plan013Gate []byte
+
+// typeLowerGate is the fixture's own measurement of each receiver property
+// lowering the type-lowering slice admitted, read in both directions.
+//
+//go:embed testdata/typelower/zz_typelower_test.go
+var typeLowerGate []byte
+
+func writeTypeLowerGate(t *testing.T, outDir string) {
+	t.Helper()
+	if err := os.WriteFile(filepath.Join(outDir, "zz_typelower_test.go"), typeLowerGate, 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
 
 func writePlan013Gate(t *testing.T, outDir string) {
 	t.Helper()
