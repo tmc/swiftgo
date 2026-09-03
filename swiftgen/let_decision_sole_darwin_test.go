@@ -34,7 +34,10 @@ func TestStoredLetDecisionSiteCounterfactual(t *testing.T) {
 	// refused only because that type had no bound member and so no
 	// receiver wrapper. Both are named in requireAcceptedBaseline's doc
 	// comment; nothing was lost.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(current.Accepted), len(current.Refused), 412)
+	// 412 -> 413: K8 bound SwiftUI.InterfaceOrientation.id.getter, a String
+	// getter on an init-less struct held as an owned value
+	// (docs/specs/owned-value-props-2026-09-03.md).
+	requireAcceptedBaseline(t, len(parsed.Decls), len(current.Accepted), len(current.Refused), 413)
 	if len(population) == 0 {
 		t.Fatal("no stored let reached property accessor derivation")
 	}

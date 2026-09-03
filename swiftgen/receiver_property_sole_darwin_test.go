@@ -23,7 +23,10 @@ func TestReceiverPropertyTypeSoleCounterfactual(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 412)
+	// 412 -> 413: K8 (docs/specs/owned-value-props-2026-09-03.md) bound
+	// SwiftUI.InterfaceOrientation.id.getter, a String getter on an
+	// init-less struct held as an owned value.
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 413)
 
 	target := make(map[int]bool)
 	for _, refusal := range base.Refused {
@@ -65,6 +68,7 @@ func TestReceiverPropertyTypeSoleCounterfactual(t *testing.T) {
 		t.Fatalf("coroutine downstream identities = %#v, want %#v", got, wantCoroutines)
 	}
 	gotBlockers := make(map[string]int)
+	gotOwned := make(map[string]int)
 	baseReasons := make(map[int]string, len(base.Refused))
 	for _, refusal := range base.Refused {
 		baseReasons[refusal.Index] = refusal.Reason
@@ -77,8 +81,26 @@ func TestReceiverPropertyTypeSoleCounterfactual(t *testing.T) {
 			}
 			continue
 		}
-		gotBlockers[refusal.Reason]++
+		reason := refusal.Reason
+		if strings.HasPrefix(reason, "owned value property: ") {
+			// K8 (docs/specs/owned-value-props-2026-09-03.md) refines
+			// the blanket accessor reason for a property whose parent
+			// is an init-less struct held as an owned value: the row
+			// still stops at the accessor, and the owned-value reason
+			// says which way. Counted under the blanket reason here,
+			// and pinned by name below.
+			gotOwned[reason]++
+			reason = "property accessor is unresolved or unsupported"
+		}
+		gotBlockers[reason]++
 		accounted++
+	}
+	wantOwned := map[string]int{
+		"owned value property: a setter on a String or Optional property is unmeasured, and propertyBinding refuses the pair before it could drop the setter": 4,
+		"owned value property: the getter did not bind": 5,
+	}
+	if !reflect.DeepEqual(gotOwned, wantOwned) {
+		t.Fatalf("owned-value refinements of the accessor blocker = %#v, want %#v", gotOwned, wantOwned)
 	}
 	if accounted != len(target) {
 		t.Fatalf("counterfactual accounted for %d of %d target declarations", accounted, len(target))

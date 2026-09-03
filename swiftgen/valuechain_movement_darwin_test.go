@@ -24,6 +24,21 @@ const cryptoKitLibrary = "/System/Library/Frameworks/CryptoKit.framework/CryptoK
 // anything. The lever is now the sole-cause knob, and the delta it measures
 // is every map at once and nothing else.
 var (
+	// ownedDescriptionValueChainGains are K8's eight
+	// (docs/specs/owned-value-props-2026-09-03.md): the description getter
+	// of each init-less Digest struct the chain hands back as an owned
+	// value, bound through a receiver-property getter plan on the value's
+	// own storage.
+	ownedDescriptionValueChainGains = map[string][]string{
+		"CryptoKit.SHA256Digest.description.getter":        {"$s9CryptoKit12SHA256DigestV11descriptionSSvg"},
+		"CryptoKit.SHA384Digest.description.getter":        {"$s9CryptoKit12SHA384DigestV11descriptionSSvg"},
+		"CryptoKit.SHA512Digest.description.getter":        {"$s9CryptoKit12SHA512DigestV11descriptionSSvg"},
+		"CryptoKit.Insecure.SHA1Digest.description.getter": {"$s9CryptoKit8InsecureO10SHA1DigestV11descriptionSSvg"},
+		"CryptoKit.Insecure.MD5Digest.description.getter":  {"$s9CryptoKit8InsecureO9MD5DigestV11descriptionSSvg"},
+		"CryptoKit.SHA3_256Digest.description.getter":      {"$s9CryptoKit14SHA3_256DigestV11descriptionSSvg"},
+		"CryptoKit.SHA3_384Digest.description.getter":      {"$s9CryptoKit14SHA3_384DigestV11descriptionSSvg"},
+		"CryptoKit.SHA3_512Digest.description.getter":      {"$s9CryptoKit14SHA3_512DigestV11descriptionSSvg"},
+	}
 	sha2ValueChainGains = map[string][]string{
 		"CryptoKit.SHA256.init()": {"$s9CryptoKit6SHA256VACycfC"},
 		"CryptoKit.SHA256.update:bufferPointer=Swift.UnsafeRawBufferPointer#false": {"$s9CryptoKit6SHA256V6update13bufferPointerySW_tF"},
@@ -277,8 +292,11 @@ func TestCryptoKitValueChainMovesExactlyTheMeasuredDeclarations(t *testing.T) {
 	// (12 initializers, 6 getters) plus the 8 that only the merged tree
 	// binds: the throwing init(pemRepresentation:) of each NIST key
 	// needs both the throwing-init slice and the value-chain receiver.
+	// 107 -> 115: K8 (docs/specs/owned-value-props-2026-09-03.md) bound
+	// the description getter of each of the eight init-less Digest
+	// structs the chain hands back as owned values.
 	on := generate(false)
-	requireAccepted(t, "chain by shape", len(on.Accepted), len(on.Refused), 107)
+	requireAccepted(t, "chain by shape", len(on.Accepted), len(on.Refused), 115)
 
 	want := map[string][]string{}
 	merge := func(gains map[string][]string) {
@@ -316,6 +334,7 @@ func TestCryptoKitValueChainMovesExactlyTheMeasuredDeclarations(t *testing.T) {
 	}
 	merge(throwingInitValueChainGains)
 	merge(postQuantumThrowingInitValueChainGains)
+	merge(ownedDescriptionValueChainGains)
 	requireAcceptedDelta(t, off.Accepted, on.Accepted, want)
 }
 

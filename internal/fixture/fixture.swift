@@ -3824,3 +3824,24 @@ public struct AexSharedInitText {
     }
     public var length: Int { text.utf8.count }
 }
+
+// OvxReport is an init-less resilient struct: no public initializer, so the
+// only way a caller holds one is the value ovxMakeReport hands back. The
+// generator binds such a type as an OwnedValue, and K8 binds its scalar and
+// String getters through the same getter plan a receiver property uses. Each
+// getter is a distinct function of the seed so that a getter reading the
+// wrong field, driven by a sibling's symbol, or handed a self pointer off by
+// a word, is a wrong answer rather than a plausible one. The differential's
+// Swift side reads the same getters on the same value; no Go-side constant
+// stands in for Swift's answer.
+public struct OvxReport {
+    var seed: Int
+    var pad: Int
+    init(seed: Int) { self.seed = seed; self.pad = seed &* 1000 &+ 7 }
+    public var total: Int { seed &* 10 &+ 3 }
+    public var label: String { "report-\(seed)" }
+    public var odd: Bool { seed & 1 == 1 }
+    public var scaled: Double { Double(seed) * 1.5 }
+}
+
+public func ovxMakeReport(_ seed: Int) -> OvxReport { OvxReport(seed: seed) }

@@ -433,7 +433,7 @@ const (
 	// total is unchanged, so nothing was lost. swiftgen.json regenerated
 	// by the same command now records 617/81/536.
 	k1Declarations    = 617
-	k1Accepted        = 107
+	k1Accepted        = 115
 	k1InterfaceSHA256 = "aa317d8eec67bcc2963b89c28e2af4fc8682904be8c86e91c143075bd5ecb447"
 )
 
@@ -575,8 +575,13 @@ var k1TopRefusals = map[string]int{
 	"generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired":        50,
 	"not a function; only functions are bound":                                                                  36,
 	"generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired": 30,
-	"property accessor is unresolved or unsupported":                                                            27,
-	"generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired":     18,
+	// K8 (docs/specs/owned-value-props-2026-09-03.md) bound the String
+	// getters of the eight init-less Digest structs: 27 -> 11, eight rows
+	// accepted as description getters and eight hashValue getters refused
+	// by name under the owned-value reason frozen below.
+	"property accessor is unresolved or unsupported":                                                        11,
+	"owned value property: hashValue is seeded per process, so no oracle can witness its value":             8,
+	"generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired": 18,
 	"generic receiver parent":    15,
 	"generic: generic signature": 15,
 	"generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired":       12,
@@ -600,7 +605,8 @@ var k1TopRefusals = map[string]int{
 
 // k1AcceptedIdentities is the exact identity list the generator bound, in the order
 // conformance.json records it. Naming them rather than counting them is what
-// turns "107 accepted" into a statement about which hundred and seven.
+// turns "115 accepted" into a statement about which hundred and fifteen.
+// K8 added the eight description getters, one beside each byteCount.
 var k1AcceptedIdentities = []string{
 	"CryptoKit.SHA3_256.blockByteCount.getter",
 	"CryptoKit.SHA3_256.byteCount.getter",
@@ -665,13 +671,21 @@ var k1AcceptedIdentities = []string{
 	"CryptoKit.MLKEM1024.PrivateKey.init()",
 	"CryptoKit.MLKEM1024.PrivateKey.publicKey.getter",
 	"CryptoKit.SHA256Digest.byteCount.getter",
+	"CryptoKit.SHA256Digest.description.getter",
 	"CryptoKit.SHA384Digest.byteCount.getter",
+	"CryptoKit.SHA384Digest.description.getter",
 	"CryptoKit.SHA512Digest.byteCount.getter",
+	"CryptoKit.SHA512Digest.description.getter",
 	"CryptoKit.Insecure.SHA1Digest.byteCount.getter",
+	"CryptoKit.Insecure.SHA1Digest.description.getter",
 	"CryptoKit.Insecure.MD5Digest.byteCount.getter",
+	"CryptoKit.Insecure.MD5Digest.description.getter",
 	"CryptoKit.SHA3_256Digest.byteCount.getter",
+	"CryptoKit.SHA3_256Digest.description.getter",
 	"CryptoKit.SHA3_384Digest.byteCount.getter",
+	"CryptoKit.SHA3_384Digest.description.getter",
 	"CryptoKit.SHA3_512Digest.byteCount.getter",
+	"CryptoKit.SHA3_512Digest.description.getter",
 	"CryptoKit.ext:SecureEnclave.isAvailable.getter",
 	"CryptoKit.P256.Signing.PublicKey.init(pemRepresentation: Swift.String)",
 	"CryptoKit.P256.Signing.PublicKey.pemRepresentation.getter",

@@ -69,7 +69,9 @@ func TestInitializerCensus(t *testing.T) {
 			// symbol-resolution and value-chain slices already sitting
 			// here bind four of the throwing initializers the slice alone
 			// left in this population.
-			total: 617, accepted: 107, refused: 510, population: 18,
+			// 107 -> 115: K8 bound the eight Digest description getters
+			// (docs/specs/owned-value-props-2026-09-03.md).
+			total: 617, accepted: 115, refused: 502, population: 18,
 			blockers: map[string]int{
 				"generic receiver parent": 1,
 				"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 3,
@@ -91,7 +93,10 @@ func TestInitializerCensus(t *testing.T) {
 			// `init(...) throws` declarations were refused for the throw
 			// before their kind was reached and now join this population,
 			// where the receiver route refuses all but one of them.
-			total: 6645, accepted: 531, refused: 6114, population: 186,
+			// 531 -> 535: K8 bound four getters on init-less structs held as
+			// owned values: IndexSet.Index.description, PredicateError.debugDescription,
+			// TimeZone.identifier and Calendar.RecurrenceRule.End.occurrences.
+			total: 6645, accepted: 535, refused: 6110, population: 186,
 			blockers: map[string]int{
 				"frozen receiver":         3,
 				"generic receiver parent": 15,
@@ -114,7 +119,8 @@ func TestInitializerCensus(t *testing.T) {
 			// Merging main-pi-session (naming unavailable receiver
 			// members) moved 35 rows out of "ambiguous" into the two
 			// "unavailable" reasons; population and accepted unchanged.
-			total: 6151, accepted: 412, refused: 5739, population: 261,
+			// 412 -> 413: K8 bound SwiftUI.InterfaceOrientation.id.getter.
+			total: 6151, accepted: 413, refused: 5738, population: 261,
 			blockers: map[string]int{
 				"frozen receiver":         12,
 				"generic receiver parent": 51,

@@ -24,7 +24,10 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 	// refused only because that type had no bound member and so no
 	// receiver wrapper. Both are named in requireAcceptedBaseline's doc
 	// comment; nothing was lost.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(res.Accepted), len(res.Refused), 412)
+	// 412 -> 413: K8 (docs/specs/owned-value-props-2026-09-03.md) bound
+	// SwiftUI.InterfaceOrientation.id.getter, a String getter on an
+	// init-less struct held as an owned value.
+	requireAcceptedBaseline(t, len(parsed.Decls), len(res.Accepted), len(res.Refused), 413)
 
 	type row struct {
 		reason string
@@ -124,11 +127,18 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		"receiver inout storage":                1,
 		"receiver method selection":             99,
 		"receiver parent kind":                  38,
-		"receiver property accessor selection":  132,
-		"receiver property type lowering":       483,
-		"result type lowering":                  3,
-		"static member metatype":                17,
-		"subscript receiver":                    9,
+		// K8 (docs/specs/owned-value-props-2026-09-03.md): 28 rows left
+		// "receiver property accessor selection" (132 -> 104). 27 are
+		// hashValue getters on init-less structs held as owned values,
+		// refused by name under the new "owned value property" family;
+		// the 28th is SwiftUI.InterfaceOrientation.id.getter, accepted
+		// (412 -> 413). Refused 5739 -> 5738 by exactly that one.
+		"owned value property":                 27,
+		"receiver property accessor selection": 104,
+		"receiver property type lowering":      483,
+		"result type lowering":                 3,
+		"static member metatype":               17,
+		"subscript receiver":                   9,
 		// "throwing non-function" 5 -> 0 with the throwing-initializer
 		// slice (docs/specs/abi-edge-throwing-init-2026-09-02.md): 3 moved
 		// to receiver initializer selection (189 -> 192), 2 to protocol
@@ -338,6 +348,8 @@ func swiftUIFirstBlockerFamily(reason string) (string, bool) {
 		return "unsupported scalar or vector type", true
 	case strings.HasPrefix(reason, "accessor-coroutine: "):
 		return "accessor coroutine", true
+	case strings.HasPrefix(reason, "owned value property: "):
+		return "owned value property", true
 	case strings.HasPrefix(reason, "subscript: "):
 		return "subscript receiver", true
 	case strings.HasPrefix(reason, "async: "):

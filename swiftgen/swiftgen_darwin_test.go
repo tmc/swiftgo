@@ -646,6 +646,9 @@ func TestGenerateFixture(t *testing.T) {
 		"MakeThreeTuple",
 		"MakeTwoTuple",
 		"MixIntDoubleFloat",
+		// K8's owned value: ovxMakeReport hands back an init-less
+		// resilient struct whose getters the generator now binds.
+		"OvxMakeReport",
 		"ProcessEnum",
 		"ProcessSIMD",
 		"ReturnDouble",
@@ -808,6 +811,13 @@ func TestGenerateFixture(t *testing.T) {
 		"swiftfixture.ResilientLargeStruct.init(a: Swift.Int, b: Swift.Int, c: Swift.Int, d: Swift.Int, e: Swift.Int)",
 		"swiftfixture.ResilientLargeStruct.total.getter",
 		"swiftfixture.NonTrivialValue.val.getter",
+		// K8: getters on an init-less struct the generator binds as an
+		// OwnedValue, accepted by the owned-value post-pass rather than
+		// by a receiver binding.
+		"swiftfixture.OvxReport.total.getter",
+		"swiftfixture.OvxReport.label.getter",
+		"swiftfixture.OvxReport.odd.getter",
+		"swiftfixture.OvxReport.scaled.getter",
 		"swiftfixture.NonTrivialValue.init(val: Swift.Int)",
 		"swiftfixture.AccS1.a.getter",
 		"swiftfixture.AccS1.init(a: Swift.Int)",

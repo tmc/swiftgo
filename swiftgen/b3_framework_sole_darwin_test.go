@@ -32,7 +32,12 @@ func TestB3FrameworkSoleCounterfactual(t *testing.T) {
 	// refused only because that type had no bound member and so no
 	// receiver wrapper. Both are named in requireAcceptedBaseline's doc
 	// comment; nothing was lost.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 412)
+	// 412 -> 413: K8 (docs/specs/owned-value-props-2026-09-03.md) bound
+	// the String getter SwiftUI.InterfaceOrientation.id.getter on an
+	// init-less struct the generator holds as an owned value. The 27
+	// hashValue getters on SwiftUI's other init-less structs are refused
+	// by name under the owned-value reason, not accepted.
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 413)
 
 	type familyCount = struct {
 		Population int
@@ -48,8 +53,10 @@ func TestB3FrameworkSoleCounterfactual(t *testing.T) {
 		"enum":       {92, 0},
 		"optional":   {562, 0},
 		"set":        {6, 0},
-		"string":     {188, 5},
-		"variadic":   {11, 0},
+		// 5 -> 6: K8 bound SwiftUI.InterfaceOrientation.id.getter, a
+		// String getter on an owned value (see the baseline note above).
+		"string":   {188, 6},
+		"variadic": {11, 0},
 	}
 	// Accepted per family is the B3 claim: framework-sole yield was declined by
 	// measurement, so no binding moved into any family. Population is the

@@ -66,6 +66,15 @@ type OwnedValue struct {
 	// MetadataPlan calls Metadata and reads the metadata pointer out of
 	// the first result register.
 	MetadataPlan swiftcall.Plan
+	// Properties are the scalar and String getters bound on this value,
+	// ordered by Go name. They exist only for a value no receiver wrapper
+	// stands for: a type that declares no direct initializer, whose
+	// members [Generator.receiverBindings] could otherwise only refuse.
+	// The storage this package owns for the value is what the getter's
+	// self register takes, exactly as a receiver property's does, so a
+	// getter here is the same call with the same plan. Every one is
+	// getter-only: see [Generator.ownedValueProperties].
+	Properties []PropertyBinding
 }
 
 // valueChainParamType maps a Swift parameter spelling to the Go type a value
@@ -285,8 +294,32 @@ func (g *Generator) resolveAlias(spelling string) string {
 }
 
 // ownedValues collects the owned value types a result set needs, ordered by Go
-// name so that regenerating an unchanged module produces an unchanged file.
-func ownedValues(bound []Binding, receivers []ReceiverBinding) []OwnedValue {
+// name so that regenerating an unchanged module produces an unchanged file,
+// and attaches to each value that no receiver wrapper stands for the
+// properties [Generator.ownedValueProperties] binds on it.
+func (g *Generator) ownedValues(bound []Binding, receivers []ReceiverBinding) []OwnedValue {
+	out := collectOwnedValues(bound, receivers)
+	for i := range out {
+		if receiverNamed(receivers, out[i].GoName) {
+			continue
+		}
+		out[i].Properties = g.ownedValueProperties(out[i])
+	}
+	return out
+}
+
+// receiverNamed reports whether a receiver wrapper of that Go name exists.
+func receiverNamed(receivers []ReceiverBinding, goName string) bool {
+	for _, r := range receivers {
+		if r.GoName == goName {
+			return true
+		}
+	}
+	return false
+}
+
+// collectOwnedValues is the collection alone, with no properties attached.
+func collectOwnedValues(bound []Binding, receivers []ReceiverBinding) []OwnedValue {
 	seen := make(map[string]bool)
 	var out []OwnedValue
 	for _, b := range bound {
@@ -314,6 +347,124 @@ func ownedValues(bound []Binding, receivers []ReceiverBinding) []OwnedValue {
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].GoName < out[j].GoName })
 	return out
+}
+
+// ownedValueReservedNames are the methods every owned value type declares,
+// which a property getter of the same Go name would redeclare.
+var ownedValueReservedNames = map[string]bool{"Size": true, "StorageBytes": true, "Close": true, "check": true}
+
+// ownedValueProperties binds the scalar and String getters of an owned value
+// whose type declares no direct initializer.
+//
+// The candidates are the type's own body members, filed by
+// [Generator.receiverBindings] under initlessGroups when the group it formed
+// had no initializer to build a receiver from. Each is bound by
+// [Generator.propertyBinding] with the struct kind the group recorded, which
+// is the call a receiver property makes: the address of the storage in the
+// self register, the getter symbol from swiftmangle.MangleAccessor, the
+// answer in x0 (and x1 for a String). What is refused here, by name:
+//
+//   - hashValue: its value is seeded per process, so no oracle can witness
+//     it and a differential row for it compares nothing;
+//   - a property whose type is another resilient struct: that is a
+//     value-chain admission and this is not one;
+//   - a Go name the owned value type already declares.
+//
+// Every binding is getter-only. A setter on storage this package owns is
+// the same call a receiver setter makes, but no differential here writes
+// through one, so HasSetter is cleared rather than trusted.
+func (g *Generator) ownedValueProperties(v OwnedValue) []PropertyBinding {
+	gr := g.initlessGroups[v.TypeName]
+	if gr == nil {
+		return nil
+	}
+	var out []PropertyBinding
+	seen := make(map[string]bool)
+	for _, d := range gr.properties {
+		if g.ownedValuePropertyRefusal(d) != "" {
+			continue
+		}
+		pb, ok := g.propertyBinding(d, gr.kind, gr.isClass)
+		if !ok || pb.ValueResult != "" || seen[pb.GoName] {
+			continue
+		}
+		seen[pb.GoName] = true
+		pb.HasSetter, pb.Setter, pb.SetterPlan = false, "", swiftcall.Plan{}
+		out = append(out, pb)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].GoName < out[j].GoName })
+	return out
+}
+
+// ownedValuePropertyRefusal names why a member of an init-less struct is not
+// bound as an owned-value property before propertyBinding is asked, or
+// answers "" when propertyBinding decides.
+func (g *Generator) ownedValuePropertyRefusal(d *swiftinterface.Decl) string {
+	if d.Name == "hashValue" {
+		return "owned value property: hashValue is seeded per process, so no oracle can witness its value"
+	}
+	if ownedValueReservedNames[exportedName(d.Name)] {
+		return "owned value property: Go name " + exportedName(d.Name) + " is a method every owned value type declares"
+	}
+	return ""
+}
+
+// ownedValueRefusal names why one refused property of an emitted owned
+// value type is still refused after [Generator.ownedValueProperties] ran.
+func (g *Generator) ownedValueRefusal(d *swiftinterface.Decl) string {
+	if why := g.ownedValuePropertyRefusal(d); why != "" {
+		return why
+	}
+	hasSetter := len(d.Accessors) == 0 && !d.IsLet
+	for _, a := range d.Accessors {
+		if a == "set" {
+			hasSetter = true
+		}
+	}
+	if hasSetter {
+		return "owned value property: a setter on a String or Optional property is unmeasured, and propertyBinding refuses the pair before it could drop the setter"
+	}
+	return "owned value property: the getter did not bind"
+}
+
+// acceptOwnedValueProperties is the accounting pass for owned-value
+// properties. It runs after res.OwnedValues is computed, because the refusal
+// loop in Generate names a member of an init-less struct before the owned
+// value that carries its getter exists: a refused KindVar whose parent is an
+// emitted owned value with a getter of the same identity moves to Accepted,
+// and one whose parent is such a value but which stayed unbound gets the
+// reason [Generator.ownedValueRefusal] names instead of the blanket string.
+func (g *Generator) acceptOwnedValueProperties(res *Result) {
+	const blanket = "property accessor is unresolved or unsupported"
+	getters := make(map[string]string)
+	owned := make(map[string]bool)
+	for _, v := range res.OwnedValues {
+		if receiverNamed(res.Receivers, v.GoName) {
+			continue
+		}
+		owned[v.TypeName] = true
+		for _, p := range v.Properties {
+			getters[p.Identity] = p.Getter
+		}
+	}
+	if len(owned) == 0 {
+		return
+	}
+	kept := res.Refused[:0]
+	for _, r := range res.Refused {
+		d := &g.Decls[r.Index]
+		if r.Reason != blanket || d.Kind != swiftinterface.KindVar || d.IsStatic || !owned[receiverMemberOf(d)] {
+			kept = append(kept, r)
+			continue
+		}
+		if sym, ok := getters[declIdentity(d)]; ok {
+			res.Accepted = append(res.Accepted, acceptedDeclaration(r.Index, d, sym))
+			continue
+		}
+		r.Reason = g.ownedValueRefusal(d)
+		kept = append(kept, r)
+	}
+	res.Refused = kept
 }
 
 // emitOwnedValues writes the Go type for each value a chain hands back.
@@ -395,11 +546,49 @@ func (g *Generator) emitOwnedValue(b *bytes.Buffer, pkg string, v OwnedValue) {
 	b.WriteString("\tcopy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))\n")
 	b.WriteString("\truntime.KeepAlive(v)\n\treturn out, nil\n}\n\n")
 
+	for _, property := range v.Properties {
+		g.emitOwnedValueGetter(b, v, property)
+	}
+
 	fmt.Fprintf(b, "// Close ends this value's life, exactly once, through the type's own\n")
 	fmt.Fprintf(b, "// destroy witness. A value that holds nothing reports nothing.\n")
 	fmt.Fprintf(b, "func (v *%s) Close() error {\n", name)
 	b.WriteString("\tif v == nil || v.lib == nil || v.value == nil { return nil }\n")
 	b.WriteString("\terr := v.value.Destroy()\n\tv.value = nil\n\treturn err\n}\n\n")
+}
+
+// emitOwnedValueGetter writes one scalar or String getter of an owned value.
+// It is the body [Generator.emitReceiver] writes for a receiver property:
+// the value's own storage address in the self register, no arguments, and
+// the answer read out of the result registers by receiverResultExpr.
+func (g *Generator) emitOwnedValueGetter(b *bytes.Buffer, v OwnedValue, property PropertyBinding) {
+	name := v.GoName
+	typ := property.Type
+	zero := zeroValue(typ)
+	fmt.Fprintf(b, "// %s reads %s.%s from this value's own storage.\n", property.GoName, v.TypeName, property.Name)
+	fmt.Fprintf(b, "func (v *%s) %s() (%s, error) {\n", name, property.GoName, typ)
+	fmt.Fprintf(b, "\tif err := v.check(nil); err != nil { return %s, err }\n", zero)
+	fmt.Fprintf(b, "\tresult, err := %s.Execute(v.lib.%s, uintptr(v.value.Pointer()), 0, nil)\n\truntime.KeepAlive(v)\n", planVar(name+property.GoName+"Getter"), symbolVar(name+property.GoName+"Getter"))
+	fmt.Fprintf(b, "\tif err != nil { return %s, err }\n", zero)
+	b.WriteString(receiverResultExpr(typ))
+}
+
+// ownedPropertiesUse reports whether any owned value binds a property of
+// one of the given Go types, which decides the imports the getters need.
+func ownedPropertiesUse(res *Result, types ...string) bool {
+	for _, v := range res.OwnedValues {
+		if receiverNamed(res.Receivers, v.GoName) {
+			continue
+		}
+		for _, p := range v.Properties {
+			for _, t := range types {
+				if p.Type == t {
+					return true
+				}
+			}
+		}
+	}
+	return false
 }
 
 // emitValueChainMethod writes one method of an opted-in chain: a mutating
