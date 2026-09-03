@@ -1802,6 +1802,13 @@ func (g *Generator) receiverRefusalKind(d *swiftinterface.Decl, conformanceAdmit
 		return "receiver parent is not a resilient struct"
 	}
 	if d.ParentFrozen {
+		// This group-wide refusal covers initializers and methods. The live
+		// SwiftUICore.EventModifiers probe constructs rawValue 37 in x0, then
+		// reads it back only when that word is supplied in x0; x20 as either
+		// the word or its address reads zero. The current receiver wrappers
+		// instead carry resilient storage through x20, so their plan cannot
+		// call this frozen shape. initresult.go's direct-result measurement is
+		// consistent with this result but does not replace it.
 		return "frozen receiver"
 	}
 	if d.ParentGeneric {
@@ -2682,9 +2689,6 @@ func (g *Generator) receiverBindings() ([]ReceiverBinding, map[*swiftinterface.D
 		if d.Scope != swiftinterface.ScopeType || d.ParentGeneric || d.ParentType == "" || d.ScopeName == "" {
 			continue
 		}
-		if d.NestedInExtension && !g.valueChain(d.ParentType) {
-			continue
-		}
 		if d.ParentKind != swiftinterface.KindStruct && d.ParentKind != swiftinterface.KindClass {
 			continue
 		}
@@ -2709,7 +2713,8 @@ func (g *Generator) receiverBindings() ([]ReceiverBinding, map[*swiftinterface.D
 		// A member out of reach at the target is not a member of a
 		// receiver this package may build, for the same reason a
 		// top-level function out of reach is not bound.
-		if ok, _ := d.MacOSAvailability(g.MinimumMacOS); !ok {
+		if ok, why := d.MacOSAvailability(g.MinimumMacOS); !ok {
+			naming[d] = "unavailable: " + why
 			continue
 		}
 		gr := groups[d.ParentType]

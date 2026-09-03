@@ -111,6 +111,9 @@ func TestInitializerCensus(t *testing.T) {
 			// population 255 -> 261 with the throwing-initializer slice
 			// (docs/specs/abi-edge-throwing-init-2026-09-02.md); accepted
 			// unchanged at 412, none of the six reached accepted.
+			// Merging main-pi-session (naming unavailable receiver
+			// members) moved 35 rows out of "ambiguous" into the two
+			// "unavailable" reasons; population and accepted unchanged.
 			total: 6151, accepted: 412, refused: 5739, population: 261,
 			blockers: map[string]int{
 				"frozen receiver":         12,
@@ -118,8 +121,10 @@ func TestInitializerCensus(t *testing.T) {
 				"member of extension AttributedTextSelection; no receiver wrapper is built for that type":                      2,
 				"member of extension DropProposal; no receiver wrapper is built for that type":                                 1,
 				"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 2,
-				"receiver method is ambiguous or unsupported":                                                                  192,
+				"receiver method is ambiguous or unsupported":                                                                  157,
 				"receiver parent is not a resilient struct":                                                                    1,
+				"unavailable: introduced in macOS 26.1; the target is macOS 26.0":                                              1,
+				"unavailable: unavailable on macOS":                                                                            34,
 			},
 		},
 	}

@@ -74,7 +74,7 @@ func TestB3FrameworkSoleCounterfactual(t *testing.T) {
 			next: map[string]int{
 				"member of extension DropInfo; no receiver wrapper is built for that type": 2,
 				"receiver method is ambiguous or unsupported":                              2,
-				"initializer is ambiguous or unsupported":                                  1,
+				"unavailable: unavailable on macOS":                                        1,
 				"parameter 0 has type \"[[Swift.String : Any]]\": array element [Swift.String : Any]: dictionary value Any: type \"Any\" is not one swifthashed can build":                1,
 				"result type \"[SwiftUI.FrameResizeDirection]\": array of SwiftUI.FrameResizeDirection has no measured element layout; Int, Int64, Double and Float are what is measured": 1,
 				"result type \"[SwiftUI.FrameResizePosition]\": array of SwiftUI.FrameResizePosition has no measured element layout; Int, Int64, Double and Float are what is measured":   1,
@@ -87,7 +87,7 @@ func TestB3FrameworkSoleCounterfactual(t *testing.T) {
 			pick: func(s string) bool {
 				return !strings.Contains(s, "Array") && !strings.Contains(s, "array of") && strings.Contains(s, "String parameter")
 			},
-			next: map[string]int{"initializer is ambiguous or unsupported": 2},
+			next: map[string]int{"unavailable: unavailable on macOS": 2},
 		},
 	}
 	for _, tt := range tests {
