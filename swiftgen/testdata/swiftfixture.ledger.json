@@ -2,7 +2,7 @@
   "schema_version": 2,
   "provenance": {
     "kind": "verified reproduction",
-    "verified_at_commit": "92890f7",
+    "verified_at_commit": "2d1958b",
     "host": "m4max.local",
     "swift_compiler": "swift-driver version: 1.148.6 Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)\nTarget: arm64-apple-macosx26.0",
     "target": "arm64-apple-macosx26.0",
@@ -10,13 +10,13 @@
     "sdk_version": "26.5",
     "sdk_build": "25F70",
     "source_path": "internal/fixture/fixture.swift",
-    "source_sha256": "eb0fea8350e673e0bae7b197b18e224c5ad170bd775a407c7c07a85e8b578d19",
-    "interface_sha256": "8bea4c103d25f5881953f19e41fe81b66bb79644a9d8c94b921c3d9e3ac88f08",
+    "source_sha256": "f77f69d65708732f82e3bf7a7ad7cf1755d499ed046e3ec793b016463d081f04",
+    "interface_sha256": "ada5a69d3e3c824715c1d3b48a31894fec94842e5179b7bd49a648f645ca1437",
     "hash_recipe": "sha256(source bytes); sha256(compiler-emitted .swiftinterface bytes)",
     "recipe": "SWIFTGO_GENERATED_OUT=$PWD/scratch/generated SWIFTGO_CONFORMANCE_OUT=$PWD/scratch/swiftfixture-conformance.json go test ./swiftgen -run '^(TestB0LedgerGate|TestReceiverPropertyTypeSoleCounterfactual|TestReceiverPropertyTypeSoleCounterfactualMoves|TestSwiftUIFirstBlockerCensus|TestInitializerCensus)$' -count=1 -timeout 90m -v"
   },
   "module": "swiftfixture",
-  "total": 822,
+  "total": 828,
   "declarations": [
     {
       "index": 0,
@@ -4515,6 +4515,37 @@
       "index": 821,
       "identity": "swiftfixture.AexSharedInitText.length.getter",
       "verdict": "accepted"
+    },
+    {
+      "index": 822,
+      "identity": "swiftfixture..OvxReport",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 823,
+      "identity": "swiftfixture.OvxReport.total.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 824,
+      "identity": "swiftfixture.OvxReport.label.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 825,
+      "identity": "swiftfixture.OvxReport.odd.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 826,
+      "identity": "swiftfixture.OvxReport.scaled.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 827,
+      "identity": "swiftfixture..ovxMakeReport:=Swift.Int#false-\u003eswiftfixture.OvxReport",
+      "verdict": "accepted"
     }
   ],
   "reason_histogram": {
@@ -4550,7 +4581,7 @@
     "name is not spellable as a Go identifier": 2,
     "nested receiver SrxHost.Mode is not a resilient struct": 1,
     "non-final class function; metatype dispatch is unmeasured": 2,
-    "not a function; only functions are bound": 95,
+    "not a function; only functions are bound": 96,
     "not a top-level function; an async member is bound by the member path when it is a static member of a struct or an instance member of a final class, and refused there otherwise, because a member reached through the dispatch thunk pair Tj and TjTu declares only the thunk's own frame": 1,
     "objc-entry: @objc declaration; the ObjC entry is a local symbol reached by selector, with self in x0": 1,
     "parameter 0 has type \"[Swift.Double : Swift.Int]\": dictionary key Swift.Double is not a measured key; Int and String are": 1,
