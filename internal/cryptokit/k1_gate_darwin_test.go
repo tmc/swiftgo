@@ -433,7 +433,7 @@ const (
 	// total is unchanged, so nothing was lost. swiftgen.json regenerated
 	// by the same command now records 617/81/536.
 	k1Declarations    = 617
-	k1Accepted        = 81
+	k1Accepted        = 107
 	k1InterfaceSHA256 = "aa317d8eec67bcc2963b89c28e2af4fc8682904be8c86e91c143075bd5ecb447"
 )
 
@@ -559,23 +559,32 @@ const (
 // "unmeasured: Array parameter result" (5) and "name is not spellable as a
 // Go identifier" (6). "not a function" 41 -> 36: five nested nominals are
 // now members of their parent and are counted there. Accepted stays at 81.
+// Throwing initializers (docs/specs/abi-edge-throwing-init-2026-09-02.md),
+// measured on the integration branch where the owned-value getters and the
+// nested lift already sit: accepted 81 -> 107. The 25 "throwing init" rows
+// are gone (12 to accepted, the rest to "initializer is ambiguous or
+// unsupported" 6 -> 14 and "protocol requirement" 7 -> 8); "unsupported
+// property type" 106 -> 102 and "property accessor is unresolved or
+// unsupported" 33 -> 27 are the public keys' pemRepresentation getters and
+// the private keys' publicKey getters, bound now that the public keys have
+// wrappers. The slice alone reached 89; the other 18 are the join of the
+// two admissions, which neither branch could bind by itself.
 var k1TopRefusals = map[string]int{
-	"unsupported property type":                 106,
+	"unsupported property type":                 102,
 	"receiver parent is not a resilient struct": 83,
 	"generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired":        50,
 	"not a function; only functions are bound":                                                                  36,
 	"generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired": 30,
-	"property accessor is unresolved or unsupported":                                                            33,
-	"throws-unmeasured: throwing init; only a throwing function's error register is measured":                   25,
+	"property accessor is unresolved or unsupported":                                                            27,
 	"generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired":     18,
 	"generic receiver parent":    15,
 	"generic: generic signature": 15,
 	"generic-runtime: conformance requirement Bytes : Swift.RandomAccessCollection; no witness table is acquired":       12,
 	"unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured":  8,
 	"generic-runtime: conformance requirement D : CryptoKit.Digest; no witness table is acquired":                       7,
-	"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol":      7,
+	"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol":      8,
 	"generic-runtime: conformance requirement SK : CryptoKit.HPKEDiffieHellmanPrivateKey; no witness table is acquired": 6,
-	"initializer is ambiguous or unsupported":                                                            6,
+	"initializer is ambiguous or unsupported":                                                            14,
 	"unmeasured: Array parameter result":                                                                 5,
 	"name is not spellable as a Go identifier":                                                           6,
 	"metatype-self: static method; self is type metadata, which is not obtained":                         1,
@@ -647,6 +656,14 @@ var k1AcceptedIdentities = []string{
 	"CryptoKit.Curve25519.KeyAgreement.PrivateKey.publicKey.getter",
 	"CryptoKit.Curve25519.Signing.PrivateKey.init()",
 	"CryptoKit.Curve25519.Signing.PrivateKey.publicKey.getter",
+	"CryptoKit.MLDSA65.PrivateKey.init()",
+	"CryptoKit.MLDSA65.PrivateKey.publicKey.getter",
+	"CryptoKit.MLDSA87.PrivateKey.init()",
+	"CryptoKit.MLDSA87.PrivateKey.publicKey.getter",
+	"CryptoKit.MLKEM768.PrivateKey.init()",
+	"CryptoKit.MLKEM768.PrivateKey.publicKey.getter",
+	"CryptoKit.MLKEM1024.PrivateKey.init()",
+	"CryptoKit.MLKEM1024.PrivateKey.publicKey.getter",
 	"CryptoKit.SHA256Digest.byteCount.getter",
 	"CryptoKit.SHA384Digest.byteCount.getter",
 	"CryptoKit.SHA512Digest.byteCount.getter",
@@ -656,22 +673,40 @@ var k1AcceptedIdentities = []string{
 	"CryptoKit.SHA3_384Digest.byteCount.getter",
 	"CryptoKit.SHA3_512Digest.byteCount.getter",
 	"CryptoKit.ext:SecureEnclave.isAvailable.getter",
+	"CryptoKit.P256.Signing.PublicKey.init(pemRepresentation: Swift.String)",
+	"CryptoKit.P256.Signing.PublicKey.pemRepresentation.getter",
 	"CryptoKit.P256.Signing.PrivateKey.init(compactRepresentable: Swift.Bool)",
+	"CryptoKit.P256.Signing.PrivateKey.init(pemRepresentation: Swift.String)",
 	"CryptoKit.P256.Signing.PrivateKey.publicKey.getter",
 	"CryptoKit.P256.Signing.PrivateKey.pemRepresentation.getter",
+	"CryptoKit.P256.KeyAgreement.PublicKey.init(pemRepresentation: Swift.String)",
+	"CryptoKit.P256.KeyAgreement.PublicKey.pemRepresentation.getter",
 	"CryptoKit.P256.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool)",
+	"CryptoKit.P256.KeyAgreement.PrivateKey.init(pemRepresentation: Swift.String)",
 	"CryptoKit.P256.KeyAgreement.PrivateKey.publicKey.getter",
 	"CryptoKit.P256.KeyAgreement.PrivateKey.pemRepresentation.getter",
+	"CryptoKit.P384.Signing.PublicKey.init(pemRepresentation: Swift.String)",
+	"CryptoKit.P384.Signing.PublicKey.pemRepresentation.getter",
 	"CryptoKit.P384.Signing.PrivateKey.init(compactRepresentable: Swift.Bool)",
+	"CryptoKit.P384.Signing.PrivateKey.init(pemRepresentation: Swift.String)",
 	"CryptoKit.P384.Signing.PrivateKey.publicKey.getter",
 	"CryptoKit.P384.Signing.PrivateKey.pemRepresentation.getter",
+	"CryptoKit.P384.KeyAgreement.PublicKey.init(pemRepresentation: Swift.String)",
+	"CryptoKit.P384.KeyAgreement.PublicKey.pemRepresentation.getter",
 	"CryptoKit.P384.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool)",
+	"CryptoKit.P384.KeyAgreement.PrivateKey.init(pemRepresentation: Swift.String)",
 	"CryptoKit.P384.KeyAgreement.PrivateKey.publicKey.getter",
 	"CryptoKit.P384.KeyAgreement.PrivateKey.pemRepresentation.getter",
+	"CryptoKit.P521.Signing.PublicKey.init(pemRepresentation: Swift.String)",
+	"CryptoKit.P521.Signing.PublicKey.pemRepresentation.getter",
 	"CryptoKit.P521.Signing.PrivateKey.init(compactRepresentable: Swift.Bool)",
+	"CryptoKit.P521.Signing.PrivateKey.init(pemRepresentation: Swift.String)",
 	"CryptoKit.P521.Signing.PrivateKey.publicKey.getter",
 	"CryptoKit.P521.Signing.PrivateKey.pemRepresentation.getter",
+	"CryptoKit.P521.KeyAgreement.PublicKey.init(pemRepresentation: Swift.String)",
+	"CryptoKit.P521.KeyAgreement.PublicKey.pemRepresentation.getter",
 	"CryptoKit.P521.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool)",
+	"CryptoKit.P521.KeyAgreement.PrivateKey.init(pemRepresentation: Swift.String)",
 	"CryptoKit.P521.KeyAgreement.PrivateKey.publicKey.getter",
 	"CryptoKit.P521.KeyAgreement.PrivateKey.pemRepresentation.getter",
 }

@@ -63,17 +63,24 @@ func TestNominalKindChangesSymbol(t *testing.T) {
 
 func TestMangleInitializer(t *testing.T) {
 	for _, tt := range []struct {
+		module  string
 		nominal string
+		kind    Nominal
 		labels  []string
 		params  []string
+		throws  bool
 		want    string
 	}{
-		{"AccS1", []string{"a"}, []string{"Swift.Int"}, "$s12swiftfixture5AccS1V1aACSi_tcfC"},
-		{"AccS5", []string{"a", "b", "c", "d", "e"},
+		{"swiftfixture", "AccS1", Struct, []string{"a"}, []string{"Swift.Int"}, false, "$s12swiftfixture5AccS1V1aACSi_tcfC"},
+		{"swiftfixture", "AccS5", Struct, []string{"a", "b", "c", "d", "e"},
 			[]string{"Swift.Int", "Swift.Int", "Swift.Int", "Swift.Int", "Swift.Int"},
-			"$s12swiftfixture5AccS5V1a1b1c1d1eACSi_S4itcfC"},
+			false, "$s12swiftfixture5AccS5V1a1b1c1d1eACSi_S4itcfC"},
+		// Throwing initializers, read with nm off a module m built with
+		// -enable-library-evolution; see [Init.Throws].
+		{"m", "S", Struct, []string{"base"}, []string{"Swift.Int"}, true, "$s1m1SV4baseACSi_tKcfC"},
+		{"m", "C", Class, []string{"base"}, []string{"Swift.Int"}, true, "$s1m1CC4baseACSi_tKcfC"},
 	} {
-		got, err := MangleInitializer(Init{Module: "swiftfixture", Nominal: tt.nominal, NominalKind: Struct, Labels: tt.labels, Params: tt.params})
+		got, err := MangleInitializer(Init{Module: tt.module, Nominal: tt.nominal, NominalKind: tt.kind, Labels: tt.labels, Params: tt.params, Throws: tt.throws})
 		if err != nil {
 			t.Fatal(err)
 		}

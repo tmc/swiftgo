@@ -5,9 +5,15 @@
       "identity": "CryptoKit.SymmetricKeySize.init(bitCount: Swift.Int)",
       "source": "CryptoKit.swiftinterface declares SymmetricKeySize.bits128, bits192, and bits256 as canonical values",
       "rows": [
-        [128],
-        [192],
-        [256]
+        [
+          128
+        ],
+        [
+          192
+        ],
+        [
+          256
+        ]
       ]
     }
   ],
@@ -35,6 +41,30 @@
     {
       "identity": "CryptoKit.P521.Signing.PrivateKey.pemRepresentation.getter",
       "source": "TestK7NestedPrivateKeysAgreeWithGoAndSwift parses this randomized Go-returned PEM with crypto/x509 and the matching Swift CryptoKit type"
+    },
+    {
+      "identity": "CryptoKit.P256.KeyAgreement.PrivateKey.publicKey.getter",
+      "source": "TestK7NestedPrivateKeysAgreeWithGoAndSwift derives the public key from the randomized Go-returned private PEM with crypto/x509 and requires the Go-read publicKey.pemRepresentation to parse to the same point; a generated row would compare the public keys of two independent random private keys"
+    },
+    {
+      "identity": "CryptoKit.P256.Signing.PrivateKey.publicKey.getter",
+      "source": "TestK7NestedPrivateKeysAgreeWithGoAndSwift derives the public key from the randomized Go-returned private PEM with crypto/x509 and requires the Go-read publicKey.pemRepresentation to parse to the same point; a generated row would compare the public keys of two independent random private keys"
+    },
+    {
+      "identity": "CryptoKit.P384.KeyAgreement.PrivateKey.publicKey.getter",
+      "source": "TestK7NestedPrivateKeysAgreeWithGoAndSwift derives the public key from the randomized Go-returned private PEM with crypto/x509 and requires the Go-read publicKey.pemRepresentation to parse to the same point; a generated row would compare the public keys of two independent random private keys"
+    },
+    {
+      "identity": "CryptoKit.P384.Signing.PrivateKey.publicKey.getter",
+      "source": "TestK7NestedPrivateKeysAgreeWithGoAndSwift derives the public key from the randomized Go-returned private PEM with crypto/x509 and requires the Go-read publicKey.pemRepresentation to parse to the same point; a generated row would compare the public keys of two independent random private keys"
+    },
+    {
+      "identity": "CryptoKit.P521.KeyAgreement.PrivateKey.publicKey.getter",
+      "source": "TestK7NestedPrivateKeysAgreeWithGoAndSwift derives the public key from the randomized Go-returned private PEM with crypto/x509 and requires the Go-read publicKey.pemRepresentation to parse to the same point; a generated row would compare the public keys of two independent random private keys"
+    },
+    {
+      "identity": "CryptoKit.P521.Signing.PrivateKey.publicKey.getter",
+      "source": "TestK7NestedPrivateKeysAgreeWithGoAndSwift derives the public key from the randomized Go-returned private PEM with crypto/x509 and requires the Go-read publicKey.pemRepresentation to parse to the same point; a generated row would compare the public keys of two independent random private keys"
     }
   ]
 }

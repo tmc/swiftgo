@@ -52,11 +52,18 @@ func TestK6HPKECiphersuitesAreCommitted(t *testing.T) {
 	// `publicKey` getters on the Curve25519/P256/P384/P521 PrivateKey
 	// types, whose type is the matching same-module resilient PublicKey
 	// struct, plus the two Curve25519 PrivateKey.init()s that came with
-	// the receiver wrapper those getters created. The identities are named
-	// one by one in k1AcceptedIdentities, and none of this gate's own
-	// frozen identities moved.
-	if got := len(conformance.Accepted); got != 81 {
-		t.Errorf("accepted = %d, want 81", got)
+	// the receiver wrapper those getters created. Throwing initializers
+	// (docs/specs/abi-edge-throwing-init-2026-09-02.md) then added the
+	// twelve init(pemRepresentation:) and six public-key pemRepresentation
+	// getters, 89 on that branch alone; on the integration branch, where
+	// the two slices meet, the count is 107: the six NIST PrivateKey
+	// publicKey getters and the two Curve25519 wrappers' members are bound
+	// as well, since a public key that now has a wrapper is a lowerable
+	// property type. The second accepted initializer on each private key
+	// renamed the constructor to its labeled form. The identities are
+	// named one by one in k1AcceptedIdentities.
+	if got := len(conformance.Accepted); got != 107 {
+		t.Errorf("accepted = %d, want 107", got)
 	}
 	t.Logf("refused = %d (recorded, not asserted; K1 owns the module accounting)", len(conformance.Refused))
 	want := map[string]string{

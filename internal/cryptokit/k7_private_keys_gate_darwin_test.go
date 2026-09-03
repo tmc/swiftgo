@@ -27,16 +27,57 @@ type k7PEMPrivateKey interface {
 type k7PrivateKeyCase struct {
 	name, swiftType, curve string
 	newKey                 func(*Handle) (k7PEMPrivateKey, error)
+	// publicPEM reads key.publicKey.pemRepresentation through the owned
+	// value the publicKey getter answers. The generated differential
+	// cannot compare that row (its Swift side would derive the public key
+	// of a different random private key), so the getter is an external
+	// property of verify_samples.json and this gate is its witness.
+	publicPEM func(k7PEMPrivateKey) (string, error)
+}
+
+func k7PublicPEM[P interface {
+	PemRepresentation() (string, error)
+	Close() error
+}](public P, err error) (string, error) {
+	if err != nil {
+		return "", err
+	}
+	defer public.Close()
+	return public.PemRepresentation()
 }
 
 func k7PrivateKeys() []k7PrivateKeyCase {
 	return []k7PrivateKeyCase{
-		{"P256.KeyAgreement.PrivateKey", "P256.KeyAgreement.PrivateKey", "P-256", func(h *Handle) (k7PEMPrivateKey, error) { return h.NewP256KeyAgreementPrivateKey(true) }},
-		{"P256.Signing.PrivateKey", "P256.Signing.PrivateKey", "P-256", func(h *Handle) (k7PEMPrivateKey, error) { return h.NewP256SigningPrivateKey(true) }},
-		{"P384.KeyAgreement.PrivateKey", "P384.KeyAgreement.PrivateKey", "P-384", func(h *Handle) (k7PEMPrivateKey, error) { return h.NewP384KeyAgreementPrivateKey(true) }},
-		{"P384.Signing.PrivateKey", "P384.Signing.PrivateKey", "P-384", func(h *Handle) (k7PEMPrivateKey, error) { return h.NewP384SigningPrivateKey(true) }},
-		{"P521.KeyAgreement.PrivateKey", "P521.KeyAgreement.PrivateKey", "P-521", func(h *Handle) (k7PEMPrivateKey, error) { return h.NewP521KeyAgreementPrivateKey(true) }},
-		{"P521.Signing.PrivateKey", "P521.Signing.PrivateKey", "P-521", func(h *Handle) (k7PEMPrivateKey, error) { return h.NewP521SigningPrivateKey(true) }},
+		{"P256.KeyAgreement.PrivateKey", "P256.KeyAgreement.PrivateKey", "P-256", func(h *Handle) (k7PEMPrivateKey, error) {
+			return h.NewP256KeyAgreementPrivateKeyWithCompactRepresentable(true)
+		}, func(key k7PEMPrivateKey) (string, error) {
+			return k7PublicPEM(key.(*P256KeyAgreementPrivateKey).PublicKey())
+		}},
+		{"P256.Signing.PrivateKey", "P256.Signing.PrivateKey", "P-256", func(h *Handle) (k7PEMPrivateKey, error) {
+			return h.NewP256SigningPrivateKeyWithCompactRepresentable(true)
+		}, func(key k7PEMPrivateKey) (string, error) {
+			return k7PublicPEM(key.(*P256SigningPrivateKey).PublicKey())
+		}},
+		{"P384.KeyAgreement.PrivateKey", "P384.KeyAgreement.PrivateKey", "P-384", func(h *Handle) (k7PEMPrivateKey, error) {
+			return h.NewP384KeyAgreementPrivateKeyWithCompactRepresentable(true)
+		}, func(key k7PEMPrivateKey) (string, error) {
+			return k7PublicPEM(key.(*P384KeyAgreementPrivateKey).PublicKey())
+		}},
+		{"P384.Signing.PrivateKey", "P384.Signing.PrivateKey", "P-384", func(h *Handle) (k7PEMPrivateKey, error) {
+			return h.NewP384SigningPrivateKeyWithCompactRepresentable(true)
+		}, func(key k7PEMPrivateKey) (string, error) {
+			return k7PublicPEM(key.(*P384SigningPrivateKey).PublicKey())
+		}},
+		{"P521.KeyAgreement.PrivateKey", "P521.KeyAgreement.PrivateKey", "P-521", func(h *Handle) (k7PEMPrivateKey, error) {
+			return h.NewP521KeyAgreementPrivateKeyWithCompactRepresentable(true)
+		}, func(key k7PEMPrivateKey) (string, error) {
+			return k7PublicPEM(key.(*P521KeyAgreementPrivateKey).PublicKey())
+		}},
+		{"P521.Signing.PrivateKey", "P521.Signing.PrivateKey", "P-521", func(h *Handle) (k7PEMPrivateKey, error) {
+			return h.NewP521SigningPrivateKeyWithCompactRepresentable(true)
+		}, func(key k7PEMPrivateKey) (string, error) {
+			return k7PublicPEM(key.(*P521SigningPrivateKey).PublicKey())
+		}},
 	}
 }
 
@@ -59,11 +100,18 @@ func TestK7NestedPrivateKeysAreCommitted(t *testing.T) {
 	// `publicKey` getters on the Curve25519/P256/P384/P521 PrivateKey
 	// types, whose type is the matching same-module resilient PublicKey
 	// struct, plus the two Curve25519 PrivateKey.init()s that came with
-	// the receiver wrapper those getters created. The identities are named
-	// one by one in k1AcceptedIdentities, and none of this gate's own
-	// frozen identities moved.
-	if got := len(conformance.Accepted); got != 81 {
-		t.Errorf("accepted = %d, want 81", got)
+	// the receiver wrapper those getters created. Throwing initializers
+	// (docs/specs/abi-edge-throwing-init-2026-09-02.md) then added the
+	// twelve init(pemRepresentation:) and six public-key pemRepresentation
+	// getters, 89 on that branch alone; on the integration branch, where
+	// the two slices meet, the count is 107: the six NIST PrivateKey
+	// publicKey getters and the two Curve25519 wrappers' members are bound
+	// as well, since a public key that now has a wrapper is a lowerable
+	// property type. The second accepted initializer on each private key
+	// renamed the constructor to its labeled form. The identities are
+	// named one by one in k1AcceptedIdentities.
+	if got := len(conformance.Accepted); got != 107 {
+		t.Errorf("accepted = %d, want 107", got)
 	}
 	t.Logf("refused = %d (recorded, not asserted; K1 owns the module accounting)", len(conformance.Refused))
 	want := map[string]string{
@@ -102,12 +150,15 @@ func TestK7NestedPrivateKeysAreCommitted(t *testing.T) {
 	if err := json.Unmarshal(samplesData, &samples); err != nil {
 		t.Fatal(err)
 	}
-	if len(samples.ExternalProperties) != len(k7PrivateKeys()) {
-		t.Fatalf("external property oracles = %d, want %d", len(samples.ExternalProperties), len(k7PrivateKeys()))
+	// Two oracles per private key: its own pemRepresentation getter and
+	// its publicKey getter, whose owned-value rows this gate witnesses.
+	if len(samples.ExternalProperties) != 2*len(k7PrivateKeys()) {
+		t.Fatalf("external property oracles = %d, want %d", len(samples.ExternalProperties), 2*len(k7PrivateKeys()))
 	}
-	wantExternal := make(map[string]bool, len(k7PrivateKeys()))
+	wantExternal := make(map[string]bool, 2*len(k7PrivateKeys()))
 	for _, test := range k7PrivateKeys() {
 		wantExternal["CryptoKit."+test.name+".pemRepresentation.getter"] = true
+		wantExternal["CryptoKit."+test.name+".publicKey.getter"] = true
 	}
 	for _, oracle := range samples.ExternalProperties {
 		if !wantExternal[oracle.Identity] {
@@ -164,6 +215,21 @@ func TestK7NestedPrivateKeysAgreeWithGoAndSwift(t *testing.T) {
 			}
 			if got := private.Curve.Params().Name; got != test.curve {
 				t.Errorf("curve = %s, want %s", got, test.curve)
+			}
+			publicText, err := test.publicPEM(key)
+			if err != nil {
+				t.Fatal(err)
+			}
+			publicBlock, rest := pem.Decode([]byte(publicText))
+			if publicBlock == nil || publicBlock.Type != "PUBLIC KEY" || len(rest) != 0 {
+				t.Fatalf("public PEM block = %#v with %d trailing bytes", publicBlock, len(rest))
+			}
+			parsedPublic, err := x509.ParsePKIXPublicKey(publicBlock.Bytes)
+			if err != nil {
+				t.Fatalf("crypto/x509 rejected the Go-returned public PEM: %v", err)
+			}
+			if !private.PublicKey.Equal(parsedPublic) {
+				t.Errorf("publicKey.pemRepresentation is not the public key of the private PEM the same handle returned")
 			}
 			pems[i] = text
 		})

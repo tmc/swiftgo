@@ -126,6 +126,48 @@ var nistPrivateKeyValueChainGains = map[string]map[string][]string{
 	},
 }
 
+// postQuantumThrowingInitValueChainGains are the eight declarations that
+// only the merged tree binds: the throwing init() on each ML-DSA and
+// ML-KEM private key needs the throwing-initializer slice, and its publicKey
+// getter needs the owned-value property slice and the wrapper that init
+// causes to be built. Neither slice showed them alone.
+var postQuantumThrowingInitValueChainGains = map[string][]string{
+	"CryptoKit.MLDSA65.PrivateKey.init()":             {"$s9CryptoKit7MLDSA65O10PrivateKeyVAEyKcfC"},
+	"CryptoKit.MLDSA65.PrivateKey.publicKey.getter":   {"$s9CryptoKit7MLDSA65O10PrivateKeyV06publicE0AC06PublicE0Vvg"},
+	"CryptoKit.MLDSA87.PrivateKey.init()":             {"$s9CryptoKit7MLDSA87O10PrivateKeyVAEyKcfC"},
+	"CryptoKit.MLDSA87.PrivateKey.publicKey.getter":   {"$s9CryptoKit7MLDSA87O10PrivateKeyV06publicE0AC06PublicE0Vvg"},
+	"CryptoKit.MLKEM1024.PrivateKey.init()":           {"$s9CryptoKit9MLKEM1024O10PrivateKeyVAEyKcfC"},
+	"CryptoKit.MLKEM1024.PrivateKey.publicKey.getter": {"$s9CryptoKit9MLKEM1024O10PrivateKeyV06publicE0AC06PublicE0Vvg"},
+	"CryptoKit.MLKEM768.PrivateKey.init()":            {"$s9CryptoKit8MLKEM768O10PrivateKeyVAEyKcfC"},
+	"CryptoKit.MLKEM768.PrivateKey.publicKey.getter":  {"$s9CryptoKit8MLKEM768O10PrivateKeyV06publicE0AC06PublicE0Vvg"},
+}
+
+// throwingInitValueChainGains are the eighteen declarations admitted by the
+// throwing-initializer measurement (docs/specs/abi-edge-throwing-init-
+// 2026-09-02.md): init(pemRepresentation:) on every NIST key and the
+// pemRepresentation getter on every public key (the private keys' getters
+// were frozen above when their wrappers were first built).
+var throwingInitValueChainGains = map[string][]string{
+	"CryptoKit.P256.KeyAgreement.PrivateKey.init(pemRepresentation: Swift.String)": {"$s9CryptoKit4P256O12KeyAgreementO07PrivateD0V17pemRepresentationAGSS_tKcfC"},
+	"CryptoKit.P256.KeyAgreement.PublicKey.init(pemRepresentation: Swift.String)":  {"$s9CryptoKit4P256O12KeyAgreementO06PublicD0V17pemRepresentationAGSS_tKcfC"},
+	"CryptoKit.P256.KeyAgreement.PublicKey.pemRepresentation.getter":               {"$s9CryptoKit4P256O12KeyAgreementO06PublicD0V17pemRepresentationSSvg"},
+	"CryptoKit.P256.Signing.PrivateKey.init(pemRepresentation: Swift.String)":      {"$s9CryptoKit4P256O7SigningO10PrivateKeyV17pemRepresentationAGSS_tKcfC"},
+	"CryptoKit.P256.Signing.PublicKey.init(pemRepresentation: Swift.String)":       {"$s9CryptoKit4P256O7SigningO9PublicKeyV17pemRepresentationAGSS_tKcfC"},
+	"CryptoKit.P256.Signing.PublicKey.pemRepresentation.getter":                    {"$s9CryptoKit4P256O7SigningO9PublicKeyV17pemRepresentationSSvg"},
+	"CryptoKit.P384.KeyAgreement.PrivateKey.init(pemRepresentation: Swift.String)": {"$s9CryptoKit4P384O12KeyAgreementO07PrivateD0V17pemRepresentationAGSS_tKcfC"},
+	"CryptoKit.P384.KeyAgreement.PublicKey.init(pemRepresentation: Swift.String)":  {"$s9CryptoKit4P384O12KeyAgreementO06PublicD0V17pemRepresentationAGSS_tKcfC"},
+	"CryptoKit.P384.KeyAgreement.PublicKey.pemRepresentation.getter":               {"$s9CryptoKit4P384O12KeyAgreementO06PublicD0V17pemRepresentationSSvg"},
+	"CryptoKit.P384.Signing.PrivateKey.init(pemRepresentation: Swift.String)":      {"$s9CryptoKit4P384O7SigningO10PrivateKeyV17pemRepresentationAGSS_tKcfC"},
+	"CryptoKit.P384.Signing.PublicKey.init(pemRepresentation: Swift.String)":       {"$s9CryptoKit4P384O7SigningO9PublicKeyV17pemRepresentationAGSS_tKcfC"},
+	"CryptoKit.P384.Signing.PublicKey.pemRepresentation.getter":                    {"$s9CryptoKit4P384O7SigningO9PublicKeyV17pemRepresentationSSvg"},
+	"CryptoKit.P521.KeyAgreement.PrivateKey.init(pemRepresentation: Swift.String)": {"$s9CryptoKit4P521O12KeyAgreementO07PrivateD0V17pemRepresentationAGSS_tKcfC"},
+	"CryptoKit.P521.KeyAgreement.PublicKey.init(pemRepresentation: Swift.String)":  {"$s9CryptoKit4P521O12KeyAgreementO06PublicD0V17pemRepresentationAGSS_tKcfC"},
+	"CryptoKit.P521.KeyAgreement.PublicKey.pemRepresentation.getter":               {"$s9CryptoKit4P521O12KeyAgreementO06PublicD0V17pemRepresentationSSvg"},
+	"CryptoKit.P521.Signing.PrivateKey.init(pemRepresentation: Swift.String)":      {"$s9CryptoKit4P521O7SigningO10PrivateKeyV17pemRepresentationAGSS_tKcfC"},
+	"CryptoKit.P521.Signing.PublicKey.init(pemRepresentation: Swift.String)":       {"$s9CryptoKit4P521O7SigningO9PublicKeyV17pemRepresentationAGSS_tKcfC"},
+	"CryptoKit.P521.Signing.PublicKey.pemRepresentation.getter":                    {"$s9CryptoKit4P521O7SigningO9PublicKeyV17pemRepresentationSSvg"},
+}
+
 // TestCryptoKitValueChainMovesExactlyTheMeasuredDeclarations turns the chain
 // off with its sole-cause knob and requires the movement to be exactly the
 // frozen maps: every declaration K2 through K7 measured, and no other. The
@@ -181,8 +223,16 @@ func TestCryptoKitValueChainMovesExactlyTheMeasuredDeclarations(t *testing.T) {
 	// maps and the six `publicKey` getters added to the NIST maps above.
 	off := generate(true)
 	requireAccepted(t, "chain off", len(off.Accepted), len(off.Refused), 24)
+	// Throwing initializers (docs/specs/abi-edge-throwing-init-2026-09-02.md)
+	// added 18 on the chain: twelve init(pemRepresentation:) and six
+	// pemRepresentation getters, 71 -> 89 on its own branch. Measured on
+	// the integration branch, where the Curve25519 maps and the six
+	// publicKey getters already sit: 81 -> 107, the same +18 twice over
+	// (12 initializers, 6 getters) plus the 8 that only the merged tree
+	// binds: the throwing init(pemRepresentation:) of each NIST key
+	// needs both the throwing-init slice and the value-chain receiver.
 	on := generate(false)
-	requireAccepted(t, "chain by shape", len(on.Accepted), len(on.Refused), 81)
+	requireAccepted(t, "chain by shape", len(on.Accepted), len(on.Refused), 107)
 
 	want := map[string][]string{}
 	merge := func(gains map[string][]string) {
@@ -203,6 +253,8 @@ func TestCryptoKitValueChainMovesExactlyTheMeasuredDeclarations(t *testing.T) {
 	for _, gains := range curve25519PrivateKeyValueChainGains {
 		merge(gains)
 	}
+	merge(throwingInitValueChainGains)
+	merge(postQuantumThrowingInitValueChainGains)
 	requireAcceptedDelta(t, off.Accepted, on.Accepted, want)
 }
 

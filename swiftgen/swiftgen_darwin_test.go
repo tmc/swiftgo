@@ -1638,7 +1638,8 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// contributes a deinit whether or not one is written.
 		// 20 -> 21: the aex fixture adds AexThrowerBox, a final class,
 		// and every class prints a deinit into the interface.
-		"deinitializer is not callable from Go": 21,
+		// 21 -> 22: AexThrowingInitBox (abi-edge-throwing-init).
+		"deinitializer is not callable from Go": 22,
 		// Six since the initDeclAt restore made generic initializers
 		// visible: swiftfixture.T2bxAnyValue.init(_: T) now reaches the
 		// kind scan instead of being consumed as attribute-run text, and
@@ -1670,7 +1671,9 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// the receiver path. 27 -> 29 with the symbol-resolution slice:
 		// SrxHost.Mode's doubled and rawValue getters, members of a
 		// lifted enum, which has no receiver route.
-		"property accessor is unresolved or unsupported": 29,
+		// 29 -> 31: AexThrowingInitText.text and AexSharedInitText.text
+		// (abi-edge-throwing-init).
+		"property accessor is unresolved or unsupported": 31,
 		"receiver parent is not a resilient struct":      2,
 		// D1 split the string above. It covered four unrelated
 		// mechanisms; these two name two of them, and the classifier's

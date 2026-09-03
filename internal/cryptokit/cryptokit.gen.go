@@ -67,6 +67,10 @@ type Handle struct {
 	symOwnedMetadataHPKECiphersuite                          uintptr
 	symOwnedMetadataInsecureMD5Digest                        uintptr
 	symOwnedMetadataInsecureSHA1Digest                       uintptr
+	symOwnedMetadataMLDSA65PublicKey                         uintptr
+	symOwnedMetadataMLDSA87PublicKey                         uintptr
+	symOwnedMetadataMLKEM1024PublicKey                       uintptr
+	symOwnedMetadataMLKEM768PublicKey                        uintptr
 	symOwnedMetadataP256KeyAgreementPublicKey                uintptr
 	symOwnedMetadataP256SigningPublicKey                     uintptr
 	symOwnedMetadataP384KeyAgreementPublicKey                uintptr
@@ -127,30 +131,66 @@ type Handle struct {
 	symInsecureSHA1Init                                      uintptr
 	symInsecureSHA1Finalize                                  uintptr
 	symInsecureSHA1Update                                    uintptr
+	symMLDSA65PrivateKeyMetadata                             uintptr
+	symMLDSA65PrivateKeyInit                                 uintptr
+	symMLDSA65PrivateKeyPublicKeyGetter                      uintptr
+	symMLDSA87PrivateKeyMetadata                             uintptr
+	symMLDSA87PrivateKeyInit                                 uintptr
+	symMLDSA87PrivateKeyPublicKeyGetter                      uintptr
+	symMLKEM1024PrivateKeyMetadata                           uintptr
+	symMLKEM1024PrivateKeyInit                               uintptr
+	symMLKEM1024PrivateKeyPublicKeyGetter                    uintptr
+	symMLKEM768PrivateKeyMetadata                            uintptr
+	symMLKEM768PrivateKeyInit                                uintptr
+	symMLKEM768PrivateKeyPublicKeyGetter                     uintptr
 	symP256KeyAgreementPrivateKeyMetadata                    uintptr
-	symP256KeyAgreementPrivateKeyInit                        uintptr
+	symNewP256KeyAgreementPrivateKeyWithCompactRepresentable uintptr
+	symNewP256KeyAgreementPrivateKeyWithPemRepresentation    uintptr
 	symP256KeyAgreementPrivateKeyPublicKeyGetter             uintptr
 	symP256KeyAgreementPrivateKeyPemRepresentationGetter     uintptr
+	symP256KeyAgreementPublicKeyMetadata                     uintptr
+	symP256KeyAgreementPublicKeyInit                         uintptr
+	symP256KeyAgreementPublicKeyPemRepresentationGetter      uintptr
 	symP256SigningPrivateKeyMetadata                         uintptr
-	symP256SigningPrivateKeyInit                             uintptr
+	symNewP256SigningPrivateKeyWithCompactRepresentable      uintptr
+	symNewP256SigningPrivateKeyWithPemRepresentation         uintptr
 	symP256SigningPrivateKeyPublicKeyGetter                  uintptr
 	symP256SigningPrivateKeyPemRepresentationGetter          uintptr
+	symP256SigningPublicKeyMetadata                          uintptr
+	symP256SigningPublicKeyInit                              uintptr
+	symP256SigningPublicKeyPemRepresentationGetter           uintptr
 	symP384KeyAgreementPrivateKeyMetadata                    uintptr
-	symP384KeyAgreementPrivateKeyInit                        uintptr
+	symNewP384KeyAgreementPrivateKeyWithCompactRepresentable uintptr
+	symNewP384KeyAgreementPrivateKeyWithPemRepresentation    uintptr
 	symP384KeyAgreementPrivateKeyPublicKeyGetter             uintptr
 	symP384KeyAgreementPrivateKeyPemRepresentationGetter     uintptr
+	symP384KeyAgreementPublicKeyMetadata                     uintptr
+	symP384KeyAgreementPublicKeyInit                         uintptr
+	symP384KeyAgreementPublicKeyPemRepresentationGetter      uintptr
 	symP384SigningPrivateKeyMetadata                         uintptr
-	symP384SigningPrivateKeyInit                             uintptr
+	symNewP384SigningPrivateKeyWithCompactRepresentable      uintptr
+	symNewP384SigningPrivateKeyWithPemRepresentation         uintptr
 	symP384SigningPrivateKeyPublicKeyGetter                  uintptr
 	symP384SigningPrivateKeyPemRepresentationGetter          uintptr
+	symP384SigningPublicKeyMetadata                          uintptr
+	symP384SigningPublicKeyInit                              uintptr
+	symP384SigningPublicKeyPemRepresentationGetter           uintptr
 	symP521KeyAgreementPrivateKeyMetadata                    uintptr
-	symP521KeyAgreementPrivateKeyInit                        uintptr
+	symNewP521KeyAgreementPrivateKeyWithCompactRepresentable uintptr
+	symNewP521KeyAgreementPrivateKeyWithPemRepresentation    uintptr
 	symP521KeyAgreementPrivateKeyPublicKeyGetter             uintptr
 	symP521KeyAgreementPrivateKeyPemRepresentationGetter     uintptr
+	symP521KeyAgreementPublicKeyMetadata                     uintptr
+	symP521KeyAgreementPublicKeyInit                         uintptr
+	symP521KeyAgreementPublicKeyPemRepresentationGetter      uintptr
 	symP521SigningPrivateKeyMetadata                         uintptr
-	symP521SigningPrivateKeyInit                             uintptr
+	symNewP521SigningPrivateKeyWithCompactRepresentable      uintptr
+	symNewP521SigningPrivateKeyWithPemRepresentation         uintptr
 	symP521SigningPrivateKeyPublicKeyGetter                  uintptr
 	symP521SigningPrivateKeyPemRepresentationGetter          uintptr
+	symP521SigningPublicKeyMetadata                          uintptr
+	symP521SigningPublicKeyInit                              uintptr
+	symP521SigningPublicKeyPemRepresentationGetter           uintptr
 	symSHA256Metadata                                        uintptr
 	symSHA256Init                                            uintptr
 	symSHA256Finalize                                        uintptr
@@ -212,6 +252,11 @@ func Open(path string) (*Handle, error) {
 	if err != nil {
 		return nil, fmt.Errorf("cryptokit: open Swift runtime: %w", err)
 	}
+	for _, sym := range lib.runtime.Missing() {
+		if sym == "swift_errorRelease" {
+			return nil, fmt.Errorf("cryptokit: open Swift runtime: swift_errorRelease is not exported, so a thrown error's box could not be released")
+		}
+	}
 	for _, s := range []struct {
 		name string
 		addr *uintptr
@@ -240,6 +285,10 @@ func Open(path string) (*Handle, error) {
 		{"$s9CryptoKit4HPKEO11CiphersuiteVMa", &lib.symOwnedMetadataHPKECiphersuite},
 		{"$s9CryptoKit8InsecureO9MD5DigestVMa", &lib.symOwnedMetadataInsecureMD5Digest},
 		{"$s9CryptoKit8InsecureO10SHA1DigestVMa", &lib.symOwnedMetadataInsecureSHA1Digest},
+		{"$s9CryptoKit7MLDSA65O9PublicKeyVMa", &lib.symOwnedMetadataMLDSA65PublicKey},
+		{"$s9CryptoKit7MLDSA87O9PublicKeyVMa", &lib.symOwnedMetadataMLDSA87PublicKey},
+		{"$s9CryptoKit9MLKEM1024O9PublicKeyVMa", &lib.symOwnedMetadataMLKEM1024PublicKey},
+		{"$s9CryptoKit8MLKEM768O9PublicKeyVMa", &lib.symOwnedMetadataMLKEM768PublicKey},
 		{"$s9CryptoKit4P256O12KeyAgreementO06PublicD0VMa", &lib.symOwnedMetadataP256KeyAgreementPublicKey},
 		{"$s9CryptoKit4P256O7SigningO9PublicKeyVMa", &lib.symOwnedMetadataP256SigningPublicKey},
 		{"$s9CryptoKit4P384O12KeyAgreementO06PublicD0VMa", &lib.symOwnedMetadataP384KeyAgreementPublicKey},
@@ -300,30 +349,66 @@ func Open(path string) (*Handle, error) {
 		{"$s9CryptoKit8InsecureO4SHA1VAEycfC", &lib.symInsecureSHA1Init},
 		{"$s9CryptoKit8InsecureO4SHA1V8finalizeAC0D6DigestVyF", &lib.symInsecureSHA1Finalize},
 		{"$s9CryptoKit8InsecureO4SHA1V6update13bufferPointerySW_tF", &lib.symInsecureSHA1Update},
+		{"$s9CryptoKit7MLDSA65O10PrivateKeyVMa", &lib.symMLDSA65PrivateKeyMetadata},
+		{"$s9CryptoKit7MLDSA65O10PrivateKeyVAEyKcfC", &lib.symMLDSA65PrivateKeyInit},
+		{"$s9CryptoKit7MLDSA65O10PrivateKeyV06publicE0AC06PublicE0Vvg", &lib.symMLDSA65PrivateKeyPublicKeyGetter},
+		{"$s9CryptoKit7MLDSA87O10PrivateKeyVMa", &lib.symMLDSA87PrivateKeyMetadata},
+		{"$s9CryptoKit7MLDSA87O10PrivateKeyVAEyKcfC", &lib.symMLDSA87PrivateKeyInit},
+		{"$s9CryptoKit7MLDSA87O10PrivateKeyV06publicE0AC06PublicE0Vvg", &lib.symMLDSA87PrivateKeyPublicKeyGetter},
+		{"$s9CryptoKit9MLKEM1024O10PrivateKeyVMa", &lib.symMLKEM1024PrivateKeyMetadata},
+		{"$s9CryptoKit9MLKEM1024O10PrivateKeyVAEyKcfC", &lib.symMLKEM1024PrivateKeyInit},
+		{"$s9CryptoKit9MLKEM1024O10PrivateKeyV06publicE0AC06PublicE0Vvg", &lib.symMLKEM1024PrivateKeyPublicKeyGetter},
+		{"$s9CryptoKit8MLKEM768O10PrivateKeyVMa", &lib.symMLKEM768PrivateKeyMetadata},
+		{"$s9CryptoKit8MLKEM768O10PrivateKeyVAEyKcfC", &lib.symMLKEM768PrivateKeyInit},
+		{"$s9CryptoKit8MLKEM768O10PrivateKeyV06publicE0AC06PublicE0Vvg", &lib.symMLKEM768PrivateKeyPublicKeyGetter},
 		{"$s9CryptoKit4P256O12KeyAgreementO07PrivateD0VMa", &lib.symP256KeyAgreementPrivateKeyMetadata},
-		{"$s9CryptoKit4P256O12KeyAgreementO07PrivateD0V20compactRepresentableAGSb_tcfC", &lib.symP256KeyAgreementPrivateKeyInit},
+		{"$s9CryptoKit4P256O12KeyAgreementO07PrivateD0V20compactRepresentableAGSb_tcfC", &lib.symNewP256KeyAgreementPrivateKeyWithCompactRepresentable},
+		{"$s9CryptoKit4P256O12KeyAgreementO07PrivateD0V17pemRepresentationAGSS_tKcfC", &lib.symNewP256KeyAgreementPrivateKeyWithPemRepresentation},
 		{"$s9CryptoKit4P256O12KeyAgreementO07PrivateD0V06publicD0AE06PublicD0Vvg", &lib.symP256KeyAgreementPrivateKeyPublicKeyGetter},
 		{"$s9CryptoKit4P256O12KeyAgreementO07PrivateD0V17pemRepresentationSSvg", &lib.symP256KeyAgreementPrivateKeyPemRepresentationGetter},
+		{"$s9CryptoKit4P256O12KeyAgreementO06PublicD0VMa", &lib.symP256KeyAgreementPublicKeyMetadata},
+		{"$s9CryptoKit4P256O12KeyAgreementO06PublicD0V17pemRepresentationAGSS_tKcfC", &lib.symP256KeyAgreementPublicKeyInit},
+		{"$s9CryptoKit4P256O12KeyAgreementO06PublicD0V17pemRepresentationSSvg", &lib.symP256KeyAgreementPublicKeyPemRepresentationGetter},
 		{"$s9CryptoKit4P256O7SigningO10PrivateKeyVMa", &lib.symP256SigningPrivateKeyMetadata},
-		{"$s9CryptoKit4P256O7SigningO10PrivateKeyV20compactRepresentableAGSb_tcfC", &lib.symP256SigningPrivateKeyInit},
+		{"$s9CryptoKit4P256O7SigningO10PrivateKeyV20compactRepresentableAGSb_tcfC", &lib.symNewP256SigningPrivateKeyWithCompactRepresentable},
+		{"$s9CryptoKit4P256O7SigningO10PrivateKeyV17pemRepresentationAGSS_tKcfC", &lib.symNewP256SigningPrivateKeyWithPemRepresentation},
 		{"$s9CryptoKit4P256O7SigningO10PrivateKeyV06publicF0AE06PublicF0Vvg", &lib.symP256SigningPrivateKeyPublicKeyGetter},
 		{"$s9CryptoKit4P256O7SigningO10PrivateKeyV17pemRepresentationSSvg", &lib.symP256SigningPrivateKeyPemRepresentationGetter},
+		{"$s9CryptoKit4P256O7SigningO9PublicKeyVMa", &lib.symP256SigningPublicKeyMetadata},
+		{"$s9CryptoKit4P256O7SigningO9PublicKeyV17pemRepresentationAGSS_tKcfC", &lib.symP256SigningPublicKeyInit},
+		{"$s9CryptoKit4P256O7SigningO9PublicKeyV17pemRepresentationSSvg", &lib.symP256SigningPublicKeyPemRepresentationGetter},
 		{"$s9CryptoKit4P384O12KeyAgreementO07PrivateD0VMa", &lib.symP384KeyAgreementPrivateKeyMetadata},
-		{"$s9CryptoKit4P384O12KeyAgreementO07PrivateD0V20compactRepresentableAGSb_tcfC", &lib.symP384KeyAgreementPrivateKeyInit},
+		{"$s9CryptoKit4P384O12KeyAgreementO07PrivateD0V20compactRepresentableAGSb_tcfC", &lib.symNewP384KeyAgreementPrivateKeyWithCompactRepresentable},
+		{"$s9CryptoKit4P384O12KeyAgreementO07PrivateD0V17pemRepresentationAGSS_tKcfC", &lib.symNewP384KeyAgreementPrivateKeyWithPemRepresentation},
 		{"$s9CryptoKit4P384O12KeyAgreementO07PrivateD0V06publicD0AE06PublicD0Vvg", &lib.symP384KeyAgreementPrivateKeyPublicKeyGetter},
 		{"$s9CryptoKit4P384O12KeyAgreementO07PrivateD0V17pemRepresentationSSvg", &lib.symP384KeyAgreementPrivateKeyPemRepresentationGetter},
+		{"$s9CryptoKit4P384O12KeyAgreementO06PublicD0VMa", &lib.symP384KeyAgreementPublicKeyMetadata},
+		{"$s9CryptoKit4P384O12KeyAgreementO06PublicD0V17pemRepresentationAGSS_tKcfC", &lib.symP384KeyAgreementPublicKeyInit},
+		{"$s9CryptoKit4P384O12KeyAgreementO06PublicD0V17pemRepresentationSSvg", &lib.symP384KeyAgreementPublicKeyPemRepresentationGetter},
 		{"$s9CryptoKit4P384O7SigningO10PrivateKeyVMa", &lib.symP384SigningPrivateKeyMetadata},
-		{"$s9CryptoKit4P384O7SigningO10PrivateKeyV20compactRepresentableAGSb_tcfC", &lib.symP384SigningPrivateKeyInit},
+		{"$s9CryptoKit4P384O7SigningO10PrivateKeyV20compactRepresentableAGSb_tcfC", &lib.symNewP384SigningPrivateKeyWithCompactRepresentable},
+		{"$s9CryptoKit4P384O7SigningO10PrivateKeyV17pemRepresentationAGSS_tKcfC", &lib.symNewP384SigningPrivateKeyWithPemRepresentation},
 		{"$s9CryptoKit4P384O7SigningO10PrivateKeyV06publicF0AE06PublicF0Vvg", &lib.symP384SigningPrivateKeyPublicKeyGetter},
 		{"$s9CryptoKit4P384O7SigningO10PrivateKeyV17pemRepresentationSSvg", &lib.symP384SigningPrivateKeyPemRepresentationGetter},
+		{"$s9CryptoKit4P384O7SigningO9PublicKeyVMa", &lib.symP384SigningPublicKeyMetadata},
+		{"$s9CryptoKit4P384O7SigningO9PublicKeyV17pemRepresentationAGSS_tKcfC", &lib.symP384SigningPublicKeyInit},
+		{"$s9CryptoKit4P384O7SigningO9PublicKeyV17pemRepresentationSSvg", &lib.symP384SigningPublicKeyPemRepresentationGetter},
 		{"$s9CryptoKit4P521O12KeyAgreementO07PrivateD0VMa", &lib.symP521KeyAgreementPrivateKeyMetadata},
-		{"$s9CryptoKit4P521O12KeyAgreementO07PrivateD0V20compactRepresentableAGSb_tcfC", &lib.symP521KeyAgreementPrivateKeyInit},
+		{"$s9CryptoKit4P521O12KeyAgreementO07PrivateD0V20compactRepresentableAGSb_tcfC", &lib.symNewP521KeyAgreementPrivateKeyWithCompactRepresentable},
+		{"$s9CryptoKit4P521O12KeyAgreementO07PrivateD0V17pemRepresentationAGSS_tKcfC", &lib.symNewP521KeyAgreementPrivateKeyWithPemRepresentation},
 		{"$s9CryptoKit4P521O12KeyAgreementO07PrivateD0V06publicD0AE06PublicD0Vvg", &lib.symP521KeyAgreementPrivateKeyPublicKeyGetter},
 		{"$s9CryptoKit4P521O12KeyAgreementO07PrivateD0V17pemRepresentationSSvg", &lib.symP521KeyAgreementPrivateKeyPemRepresentationGetter},
+		{"$s9CryptoKit4P521O12KeyAgreementO06PublicD0VMa", &lib.symP521KeyAgreementPublicKeyMetadata},
+		{"$s9CryptoKit4P521O12KeyAgreementO06PublicD0V17pemRepresentationAGSS_tKcfC", &lib.symP521KeyAgreementPublicKeyInit},
+		{"$s9CryptoKit4P521O12KeyAgreementO06PublicD0V17pemRepresentationSSvg", &lib.symP521KeyAgreementPublicKeyPemRepresentationGetter},
 		{"$s9CryptoKit4P521O7SigningO10PrivateKeyVMa", &lib.symP521SigningPrivateKeyMetadata},
-		{"$s9CryptoKit4P521O7SigningO10PrivateKeyV20compactRepresentableAGSb_tcfC", &lib.symP521SigningPrivateKeyInit},
+		{"$s9CryptoKit4P521O7SigningO10PrivateKeyV20compactRepresentableAGSb_tcfC", &lib.symNewP521SigningPrivateKeyWithCompactRepresentable},
+		{"$s9CryptoKit4P521O7SigningO10PrivateKeyV17pemRepresentationAGSS_tKcfC", &lib.symNewP521SigningPrivateKeyWithPemRepresentation},
 		{"$s9CryptoKit4P521O7SigningO10PrivateKeyV06publicF0AE06PublicF0Vvg", &lib.symP521SigningPrivateKeyPublicKeyGetter},
 		{"$s9CryptoKit4P521O7SigningO10PrivateKeyV17pemRepresentationSSvg", &lib.symP521SigningPrivateKeyPemRepresentationGetter},
+		{"$s9CryptoKit4P521O7SigningO9PublicKeyVMa", &lib.symP521SigningPublicKeyMetadata},
+		{"$s9CryptoKit4P521O7SigningO9PublicKeyV17pemRepresentationAGSS_tKcfC", &lib.symP521SigningPublicKeyInit},
+		{"$s9CryptoKit4P521O7SigningO9PublicKeyV17pemRepresentationSSvg", &lib.symP521SigningPublicKeyPemRepresentationGetter},
 		{"$s9CryptoKit6SHA256VMa", &lib.symSHA256Metadata},
 		{"$s9CryptoKit6SHA256VACycfC", &lib.symSHA256Init},
 		{"$s9CryptoKit6SHA256V8finalizeAA0C6DigestVyF", &lib.symSHA256Finalize},
@@ -509,6 +594,26 @@ var planOwnedMetadataInsecureMD5Digest = swiftcall.Plan{
 
 var planOwnedMetadataInsecureSHA1Digest = swiftcall.Plan{
 	Symbol: "$s9CryptoKit8InsecureO10SHA1DigestVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planOwnedMetadataMLDSA65PublicKey = swiftcall.Plan{
+	Symbol: "$s9CryptoKit7MLDSA65O9PublicKeyVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planOwnedMetadataMLDSA87PublicKey = swiftcall.Plan{
+	Symbol: "$s9CryptoKit7MLDSA87O9PublicKeyVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planOwnedMetadataMLKEM1024PublicKey = swiftcall.Plan{
+	Symbol: "$s9CryptoKit9MLKEM1024O9PublicKeyVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planOwnedMetadataMLKEM768PublicKey = swiftcall.Plan{
+	Symbol: "$s9CryptoKit8MLKEM768O9PublicKeyVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
@@ -879,12 +984,92 @@ var planInsecureSHA1Update = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
+var planMLDSA65PrivateKeyMetadata = swiftcall.Plan{
+	Symbol: "$s9CryptoKit7MLDSA65O10PrivateKeyVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planMLDSA65PrivateKeyInit = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit7MLDSA65O10PrivateKeyVAEyKcfC",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+	Throws:         true,
+}
+
+var planMLDSA65PrivateKeyPublicKeyGetter = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit7MLDSA65O10PrivateKeyV06publicE0AC06PublicE0Vvg",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planMLDSA87PrivateKeyMetadata = swiftcall.Plan{
+	Symbol: "$s9CryptoKit7MLDSA87O10PrivateKeyVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planMLDSA87PrivateKeyInit = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit7MLDSA87O10PrivateKeyVAEyKcfC",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+	Throws:         true,
+}
+
+var planMLDSA87PrivateKeyPublicKeyGetter = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit7MLDSA87O10PrivateKeyV06publicE0AC06PublicE0Vvg",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planMLKEM1024PrivateKeyMetadata = swiftcall.Plan{
+	Symbol: "$s9CryptoKit9MLKEM1024O10PrivateKeyVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planMLKEM1024PrivateKeyInit = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit9MLKEM1024O10PrivateKeyVAEyKcfC",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+	Throws:         true,
+}
+
+var planMLKEM1024PrivateKeyPublicKeyGetter = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit9MLKEM1024O10PrivateKeyV06publicE0AC06PublicE0Vvg",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planMLKEM768PrivateKeyMetadata = swiftcall.Plan{
+	Symbol: "$s9CryptoKit8MLKEM768O10PrivateKeyVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planMLKEM768PrivateKeyInit = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit8MLKEM768O10PrivateKeyVAEyKcfC",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+	Throws:         true,
+}
+
+var planMLKEM768PrivateKeyPublicKeyGetter = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit8MLKEM768O10PrivateKeyV06publicE0AC06PublicE0Vvg",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
 var planP256KeyAgreementPrivateKeyMetadata = swiftcall.Plan{
 	Symbol: "$s9CryptoKit4P256O12KeyAgreementO07PrivateD0VMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
-var planP256KeyAgreementPrivateKeyInit = swiftcall.Plan{
+var planNewP256KeyAgreementPrivateKeyWithCompactRepresentable = swiftcall.Plan{
 	Symbol:         "$s9CryptoKit4P256O12KeyAgreementO07PrivateD0V20compactRepresentableAGSb_tcfC",
 	Self:           swiftcall.SelfMetatype,
 	IndirectResult: true,
@@ -892,6 +1077,17 @@ var planP256KeyAgreementPrivateKeyInit = swiftcall.Plan{
 		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
 	},
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planNewP256KeyAgreementPrivateKeyWithPemRepresentation = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit4P256O12KeyAgreementO07PrivateD0V17pemRepresentationAGSS_tKcfC",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+	Throws: true,
 }
 
 var planP256KeyAgreementPrivateKeyPublicKeyGetter = swiftcall.Plan{
@@ -907,12 +1103,34 @@ var planP256KeyAgreementPrivateKeyPemRepresentationGetter = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
 }
 
+var planP256KeyAgreementPublicKeyMetadata = swiftcall.Plan{
+	Symbol: "$s9CryptoKit4P256O12KeyAgreementO06PublicD0VMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planP256KeyAgreementPublicKeyInit = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit4P256O12KeyAgreementO06PublicD0V17pemRepresentationAGSS_tKcfC",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+	Throws: true,
+}
+
+var planP256KeyAgreementPublicKeyPemRepresentationGetter = swiftcall.Plan{
+	Symbol: "$s9CryptoKit4P256O12KeyAgreementO06PublicD0V17pemRepresentationSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
 var planP256SigningPrivateKeyMetadata = swiftcall.Plan{
 	Symbol: "$s9CryptoKit4P256O7SigningO10PrivateKeyVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
-var planP256SigningPrivateKeyInit = swiftcall.Plan{
+var planNewP256SigningPrivateKeyWithCompactRepresentable = swiftcall.Plan{
 	Symbol:         "$s9CryptoKit4P256O7SigningO10PrivateKeyV20compactRepresentableAGSb_tcfC",
 	Self:           swiftcall.SelfMetatype,
 	IndirectResult: true,
@@ -920,6 +1138,17 @@ var planP256SigningPrivateKeyInit = swiftcall.Plan{
 		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
 	},
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planNewP256SigningPrivateKeyWithPemRepresentation = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit4P256O7SigningO10PrivateKeyV17pemRepresentationAGSS_tKcfC",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+	Throws: true,
 }
 
 var planP256SigningPrivateKeyPublicKeyGetter = swiftcall.Plan{
@@ -935,12 +1164,34 @@ var planP256SigningPrivateKeyPemRepresentationGetter = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
 }
 
+var planP256SigningPublicKeyMetadata = swiftcall.Plan{
+	Symbol: "$s9CryptoKit4P256O7SigningO9PublicKeyVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planP256SigningPublicKeyInit = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit4P256O7SigningO9PublicKeyV17pemRepresentationAGSS_tKcfC",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+	Throws: true,
+}
+
+var planP256SigningPublicKeyPemRepresentationGetter = swiftcall.Plan{
+	Symbol: "$s9CryptoKit4P256O7SigningO9PublicKeyV17pemRepresentationSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
 var planP384KeyAgreementPrivateKeyMetadata = swiftcall.Plan{
 	Symbol: "$s9CryptoKit4P384O12KeyAgreementO07PrivateD0VMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
-var planP384KeyAgreementPrivateKeyInit = swiftcall.Plan{
+var planNewP384KeyAgreementPrivateKeyWithCompactRepresentable = swiftcall.Plan{
 	Symbol:         "$s9CryptoKit4P384O12KeyAgreementO07PrivateD0V20compactRepresentableAGSb_tcfC",
 	Self:           swiftcall.SelfMetatype,
 	IndirectResult: true,
@@ -948,6 +1199,17 @@ var planP384KeyAgreementPrivateKeyInit = swiftcall.Plan{
 		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
 	},
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planNewP384KeyAgreementPrivateKeyWithPemRepresentation = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit4P384O12KeyAgreementO07PrivateD0V17pemRepresentationAGSS_tKcfC",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+	Throws: true,
 }
 
 var planP384KeyAgreementPrivateKeyPublicKeyGetter = swiftcall.Plan{
@@ -963,12 +1225,34 @@ var planP384KeyAgreementPrivateKeyPemRepresentationGetter = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
 }
 
+var planP384KeyAgreementPublicKeyMetadata = swiftcall.Plan{
+	Symbol: "$s9CryptoKit4P384O12KeyAgreementO06PublicD0VMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planP384KeyAgreementPublicKeyInit = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit4P384O12KeyAgreementO06PublicD0V17pemRepresentationAGSS_tKcfC",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+	Throws: true,
+}
+
+var planP384KeyAgreementPublicKeyPemRepresentationGetter = swiftcall.Plan{
+	Symbol: "$s9CryptoKit4P384O12KeyAgreementO06PublicD0V17pemRepresentationSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
 var planP384SigningPrivateKeyMetadata = swiftcall.Plan{
 	Symbol: "$s9CryptoKit4P384O7SigningO10PrivateKeyVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
-var planP384SigningPrivateKeyInit = swiftcall.Plan{
+var planNewP384SigningPrivateKeyWithCompactRepresentable = swiftcall.Plan{
 	Symbol:         "$s9CryptoKit4P384O7SigningO10PrivateKeyV20compactRepresentableAGSb_tcfC",
 	Self:           swiftcall.SelfMetatype,
 	IndirectResult: true,
@@ -976,6 +1260,17 @@ var planP384SigningPrivateKeyInit = swiftcall.Plan{
 		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
 	},
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planNewP384SigningPrivateKeyWithPemRepresentation = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit4P384O7SigningO10PrivateKeyV17pemRepresentationAGSS_tKcfC",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+	Throws: true,
 }
 
 var planP384SigningPrivateKeyPublicKeyGetter = swiftcall.Plan{
@@ -991,12 +1286,34 @@ var planP384SigningPrivateKeyPemRepresentationGetter = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
 }
 
+var planP384SigningPublicKeyMetadata = swiftcall.Plan{
+	Symbol: "$s9CryptoKit4P384O7SigningO9PublicKeyVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planP384SigningPublicKeyInit = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit4P384O7SigningO9PublicKeyV17pemRepresentationAGSS_tKcfC",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+	Throws: true,
+}
+
+var planP384SigningPublicKeyPemRepresentationGetter = swiftcall.Plan{
+	Symbol: "$s9CryptoKit4P384O7SigningO9PublicKeyV17pemRepresentationSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
 var planP521KeyAgreementPrivateKeyMetadata = swiftcall.Plan{
 	Symbol: "$s9CryptoKit4P521O12KeyAgreementO07PrivateD0VMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
-var planP521KeyAgreementPrivateKeyInit = swiftcall.Plan{
+var planNewP521KeyAgreementPrivateKeyWithCompactRepresentable = swiftcall.Plan{
 	Symbol:         "$s9CryptoKit4P521O12KeyAgreementO07PrivateD0V20compactRepresentableAGSb_tcfC",
 	Self:           swiftcall.SelfMetatype,
 	IndirectResult: true,
@@ -1004,6 +1321,17 @@ var planP521KeyAgreementPrivateKeyInit = swiftcall.Plan{
 		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
 	},
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planNewP521KeyAgreementPrivateKeyWithPemRepresentation = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit4P521O12KeyAgreementO07PrivateD0V17pemRepresentationAGSS_tKcfC",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+	Throws: true,
 }
 
 var planP521KeyAgreementPrivateKeyPublicKeyGetter = swiftcall.Plan{
@@ -1019,12 +1347,34 @@ var planP521KeyAgreementPrivateKeyPemRepresentationGetter = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
 }
 
+var planP521KeyAgreementPublicKeyMetadata = swiftcall.Plan{
+	Symbol: "$s9CryptoKit4P521O12KeyAgreementO06PublicD0VMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planP521KeyAgreementPublicKeyInit = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit4P521O12KeyAgreementO06PublicD0V17pemRepresentationAGSS_tKcfC",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+	Throws: true,
+}
+
+var planP521KeyAgreementPublicKeyPemRepresentationGetter = swiftcall.Plan{
+	Symbol: "$s9CryptoKit4P521O12KeyAgreementO06PublicD0V17pemRepresentationSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
 var planP521SigningPrivateKeyMetadata = swiftcall.Plan{
 	Symbol: "$s9CryptoKit4P521O7SigningO10PrivateKeyVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
-var planP521SigningPrivateKeyInit = swiftcall.Plan{
+var planNewP521SigningPrivateKeyWithCompactRepresentable = swiftcall.Plan{
 	Symbol:         "$s9CryptoKit4P521O7SigningO10PrivateKeyV20compactRepresentableAGSb_tcfC",
 	Self:           swiftcall.SelfMetatype,
 	IndirectResult: true,
@@ -1032,6 +1382,17 @@ var planP521SigningPrivateKeyInit = swiftcall.Plan{
 		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
 	},
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planNewP521SigningPrivateKeyWithPemRepresentation = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit4P521O7SigningO10PrivateKeyV17pemRepresentationAGSS_tKcfC",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+	Throws: true,
 }
 
 var planP521SigningPrivateKeyPublicKeyGetter = swiftcall.Plan{
@@ -1043,6 +1404,28 @@ var planP521SigningPrivateKeyPublicKeyGetter = swiftcall.Plan{
 
 var planP521SigningPrivateKeyPemRepresentationGetter = swiftcall.Plan{
 	Symbol: "$s9CryptoKit4P521O7SigningO10PrivateKeyV17pemRepresentationSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planP521SigningPublicKeyMetadata = swiftcall.Plan{
+	Symbol: "$s9CryptoKit4P521O7SigningO9PublicKeyVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planP521SigningPublicKeyInit = swiftcall.Plan{
+	Symbol:         "$s9CryptoKit4P521O7SigningO9PublicKeyV17pemRepresentationAGSS_tKcfC",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+	Throws: true,
+}
+
+var planP521SigningPublicKeyPemRepresentationGetter = swiftcall.Plan{
+	Symbol: "$s9CryptoKit4P521O7SigningO9PublicKeyV17pemRepresentationSSvg",
 	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
 }
@@ -1637,35 +2020,35 @@ func (v *InsecureSHA1Digest) Close() error {
 	return err
 }
 
-// P256KeyAgreementPublicKey owns one CryptoKit.P256.KeyAgreement.PublicKey a call answered. Its storage is sized and
+// MLDSA65PublicKey owns one CryptoKit.MLDSA65.PublicKey a call answered. Its storage is sized and
 // aligned from the type's own value witness table at run time, and
-// [P256KeyAgreementPublicKey.Close] destroys it through the same table.
+// [MLDSA65PublicKey.Close] destroys it through the same table.
 //
 // The type declares no initializer this package can call, so there is no
 // constructor for it: a value of this type exists only because a call
 // produced one.
-type P256KeyAgreementPublicKey struct {
+type MLDSA65PublicKey struct {
 	lib   *Handle
 	gen   uint64
 	value *swiftruntime.ManagedValue
 }
 
-func (v *P256KeyAgreementPublicKey) check(lib *Handle) error {
+func (v *MLDSA65PublicKey) check(lib *Handle) error {
 	if v == nil || v.lib == nil || v.value == nil {
-		return fmt.Errorf("cryptokit: P256KeyAgreementPublicKey: %w", swiftcall.ErrClosed)
+		return fmt.Errorf("cryptokit: MLDSA65PublicKey: %w", swiftcall.ErrClosed)
 	}
 	if lib != nil && v.lib != lib {
-		return fmt.Errorf("cryptokit: P256KeyAgreementPublicKey: %w", swiftcall.ErrForeignHandle)
+		return fmt.Errorf("cryptokit: MLDSA65PublicKey: %w", swiftcall.ErrForeignHandle)
 	}
 	if v.lib.gen == 0 || v.gen != v.lib.gen {
-		return fmt.Errorf("cryptokit: P256KeyAgreementPublicKey: %w", swiftcall.ErrClosed)
+		return fmt.Errorf("cryptokit: MLDSA65PublicKey: %w", swiftcall.ErrClosed)
 	}
 	return nil
 }
 
 // Size reports the byte count the type's value witness table declares for
 // this value on this host, read at run time and never a constant.
-func (v *P256KeyAgreementPublicKey) Size() (int, error) {
+func (v *MLDSA65PublicKey) Size() (int, error) {
 	if err := v.check(nil); err != nil {
 		return 0, err
 	}
@@ -1675,7 +2058,7 @@ func (v *P256KeyAgreementPublicKey) Size() (int, error) {
 // StorageBytes copies this value's own storage — the Size bytes at its
 // address — and returns the copy.
 //
-// IT IS NOT A LAYOUT GUARANTEE. P256.KeyAgreement.PublicKey is a resilient type in a module built
+// IT IS NOT A LAYOUT GUARANTEE. MLDSA65.PublicKey is a resilient type in a module built
 // with library evolution, so the interface promises nothing about what is
 // at which offset inside those bytes, and a later build of the framework
 // may put something else there. What this method promises is exactly two
@@ -1688,16 +2071,16 @@ func (v *P256KeyAgreementPublicKey) Size() (int, error) {
 // something outside this package. The K2 gate does: it checks them
 // against a published NIST vector and against a Swift program run on the
 // same host.
-func (v *P256KeyAgreementPublicKey) StorageBytes() ([]byte, error) {
+func (v *MLDSA65PublicKey) StorageBytes() ([]byte, error) {
 	if err := v.check(nil); err != nil {
 		return nil, err
 	}
 	layout := v.value.Type().Layout()
 	if !layout.Trivial {
-		return nil, fmt.Errorf("cryptokit: P256KeyAgreementPublicKey: StorageBytes is refused for a non-trivial type: its storage holds a reference, not bytes")
+		return nil, fmt.Errorf("cryptokit: MLDSA65PublicKey: StorageBytes is refused for a non-trivial type: its storage holds a reference, not bytes")
 	}
 	if layout.Size == 0 {
-		return nil, fmt.Errorf("cryptokit: P256KeyAgreementPublicKey: the value witness table reports size 0")
+		return nil, fmt.Errorf("cryptokit: MLDSA65PublicKey: the value witness table reports size 0")
 	}
 	out := make([]byte, layout.Size)
 	copy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))
@@ -1707,7 +2090,7 @@ func (v *P256KeyAgreementPublicKey) StorageBytes() ([]byte, error) {
 
 // Close ends this value's life, exactly once, through the type's own
 // destroy witness. A value that holds nothing reports nothing.
-func (v *P256KeyAgreementPublicKey) Close() error {
+func (v *MLDSA65PublicKey) Close() error {
 	if v == nil || v.lib == nil || v.value == nil {
 		return nil
 	}
@@ -1716,35 +2099,35 @@ func (v *P256KeyAgreementPublicKey) Close() error {
 	return err
 }
 
-// P256SigningPublicKey owns one CryptoKit.P256.Signing.PublicKey a call answered. Its storage is sized and
+// MLDSA87PublicKey owns one CryptoKit.MLDSA87.PublicKey a call answered. Its storage is sized and
 // aligned from the type's own value witness table at run time, and
-// [P256SigningPublicKey.Close] destroys it through the same table.
+// [MLDSA87PublicKey.Close] destroys it through the same table.
 //
 // The type declares no initializer this package can call, so there is no
 // constructor for it: a value of this type exists only because a call
 // produced one.
-type P256SigningPublicKey struct {
+type MLDSA87PublicKey struct {
 	lib   *Handle
 	gen   uint64
 	value *swiftruntime.ManagedValue
 }
 
-func (v *P256SigningPublicKey) check(lib *Handle) error {
+func (v *MLDSA87PublicKey) check(lib *Handle) error {
 	if v == nil || v.lib == nil || v.value == nil {
-		return fmt.Errorf("cryptokit: P256SigningPublicKey: %w", swiftcall.ErrClosed)
+		return fmt.Errorf("cryptokit: MLDSA87PublicKey: %w", swiftcall.ErrClosed)
 	}
 	if lib != nil && v.lib != lib {
-		return fmt.Errorf("cryptokit: P256SigningPublicKey: %w", swiftcall.ErrForeignHandle)
+		return fmt.Errorf("cryptokit: MLDSA87PublicKey: %w", swiftcall.ErrForeignHandle)
 	}
 	if v.lib.gen == 0 || v.gen != v.lib.gen {
-		return fmt.Errorf("cryptokit: P256SigningPublicKey: %w", swiftcall.ErrClosed)
+		return fmt.Errorf("cryptokit: MLDSA87PublicKey: %w", swiftcall.ErrClosed)
 	}
 	return nil
 }
 
 // Size reports the byte count the type's value witness table declares for
 // this value on this host, read at run time and never a constant.
-func (v *P256SigningPublicKey) Size() (int, error) {
+func (v *MLDSA87PublicKey) Size() (int, error) {
 	if err := v.check(nil); err != nil {
 		return 0, err
 	}
@@ -1754,7 +2137,7 @@ func (v *P256SigningPublicKey) Size() (int, error) {
 // StorageBytes copies this value's own storage — the Size bytes at its
 // address — and returns the copy.
 //
-// IT IS NOT A LAYOUT GUARANTEE. P256.Signing.PublicKey is a resilient type in a module built
+// IT IS NOT A LAYOUT GUARANTEE. MLDSA87.PublicKey is a resilient type in a module built
 // with library evolution, so the interface promises nothing about what is
 // at which offset inside those bytes, and a later build of the framework
 // may put something else there. What this method promises is exactly two
@@ -1767,16 +2150,16 @@ func (v *P256SigningPublicKey) Size() (int, error) {
 // something outside this package. The K2 gate does: it checks them
 // against a published NIST vector and against a Swift program run on the
 // same host.
-func (v *P256SigningPublicKey) StorageBytes() ([]byte, error) {
+func (v *MLDSA87PublicKey) StorageBytes() ([]byte, error) {
 	if err := v.check(nil); err != nil {
 		return nil, err
 	}
 	layout := v.value.Type().Layout()
 	if !layout.Trivial {
-		return nil, fmt.Errorf("cryptokit: P256SigningPublicKey: StorageBytes is refused for a non-trivial type: its storage holds a reference, not bytes")
+		return nil, fmt.Errorf("cryptokit: MLDSA87PublicKey: StorageBytes is refused for a non-trivial type: its storage holds a reference, not bytes")
 	}
 	if layout.Size == 0 {
-		return nil, fmt.Errorf("cryptokit: P256SigningPublicKey: the value witness table reports size 0")
+		return nil, fmt.Errorf("cryptokit: MLDSA87PublicKey: the value witness table reports size 0")
 	}
 	out := make([]byte, layout.Size)
 	copy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))
@@ -1786,7 +2169,7 @@ func (v *P256SigningPublicKey) StorageBytes() ([]byte, error) {
 
 // Close ends this value's life, exactly once, through the type's own
 // destroy witness. A value that holds nothing reports nothing.
-func (v *P256SigningPublicKey) Close() error {
+func (v *MLDSA87PublicKey) Close() error {
 	if v == nil || v.lib == nil || v.value == nil {
 		return nil
 	}
@@ -1795,35 +2178,35 @@ func (v *P256SigningPublicKey) Close() error {
 	return err
 }
 
-// P384KeyAgreementPublicKey owns one CryptoKit.P384.KeyAgreement.PublicKey a call answered. Its storage is sized and
+// MLKEM1024PublicKey owns one CryptoKit.MLKEM1024.PublicKey a call answered. Its storage is sized and
 // aligned from the type's own value witness table at run time, and
-// [P384KeyAgreementPublicKey.Close] destroys it through the same table.
+// [MLKEM1024PublicKey.Close] destroys it through the same table.
 //
 // The type declares no initializer this package can call, so there is no
 // constructor for it: a value of this type exists only because a call
 // produced one.
-type P384KeyAgreementPublicKey struct {
+type MLKEM1024PublicKey struct {
 	lib   *Handle
 	gen   uint64
 	value *swiftruntime.ManagedValue
 }
 
-func (v *P384KeyAgreementPublicKey) check(lib *Handle) error {
+func (v *MLKEM1024PublicKey) check(lib *Handle) error {
 	if v == nil || v.lib == nil || v.value == nil {
-		return fmt.Errorf("cryptokit: P384KeyAgreementPublicKey: %w", swiftcall.ErrClosed)
+		return fmt.Errorf("cryptokit: MLKEM1024PublicKey: %w", swiftcall.ErrClosed)
 	}
 	if lib != nil && v.lib != lib {
-		return fmt.Errorf("cryptokit: P384KeyAgreementPublicKey: %w", swiftcall.ErrForeignHandle)
+		return fmt.Errorf("cryptokit: MLKEM1024PublicKey: %w", swiftcall.ErrForeignHandle)
 	}
 	if v.lib.gen == 0 || v.gen != v.lib.gen {
-		return fmt.Errorf("cryptokit: P384KeyAgreementPublicKey: %w", swiftcall.ErrClosed)
+		return fmt.Errorf("cryptokit: MLKEM1024PublicKey: %w", swiftcall.ErrClosed)
 	}
 	return nil
 }
 
 // Size reports the byte count the type's value witness table declares for
 // this value on this host, read at run time and never a constant.
-func (v *P384KeyAgreementPublicKey) Size() (int, error) {
+func (v *MLKEM1024PublicKey) Size() (int, error) {
 	if err := v.check(nil); err != nil {
 		return 0, err
 	}
@@ -1833,7 +2216,7 @@ func (v *P384KeyAgreementPublicKey) Size() (int, error) {
 // StorageBytes copies this value's own storage — the Size bytes at its
 // address — and returns the copy.
 //
-// IT IS NOT A LAYOUT GUARANTEE. P384.KeyAgreement.PublicKey is a resilient type in a module built
+// IT IS NOT A LAYOUT GUARANTEE. MLKEM1024.PublicKey is a resilient type in a module built
 // with library evolution, so the interface promises nothing about what is
 // at which offset inside those bytes, and a later build of the framework
 // may put something else there. What this method promises is exactly two
@@ -1846,16 +2229,16 @@ func (v *P384KeyAgreementPublicKey) Size() (int, error) {
 // something outside this package. The K2 gate does: it checks them
 // against a published NIST vector and against a Swift program run on the
 // same host.
-func (v *P384KeyAgreementPublicKey) StorageBytes() ([]byte, error) {
+func (v *MLKEM1024PublicKey) StorageBytes() ([]byte, error) {
 	if err := v.check(nil); err != nil {
 		return nil, err
 	}
 	layout := v.value.Type().Layout()
 	if !layout.Trivial {
-		return nil, fmt.Errorf("cryptokit: P384KeyAgreementPublicKey: StorageBytes is refused for a non-trivial type: its storage holds a reference, not bytes")
+		return nil, fmt.Errorf("cryptokit: MLKEM1024PublicKey: StorageBytes is refused for a non-trivial type: its storage holds a reference, not bytes")
 	}
 	if layout.Size == 0 {
-		return nil, fmt.Errorf("cryptokit: P384KeyAgreementPublicKey: the value witness table reports size 0")
+		return nil, fmt.Errorf("cryptokit: MLKEM1024PublicKey: the value witness table reports size 0")
 	}
 	out := make([]byte, layout.Size)
 	copy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))
@@ -1865,7 +2248,7 @@ func (v *P384KeyAgreementPublicKey) StorageBytes() ([]byte, error) {
 
 // Close ends this value's life, exactly once, through the type's own
 // destroy witness. A value that holds nothing reports nothing.
-func (v *P384KeyAgreementPublicKey) Close() error {
+func (v *MLKEM1024PublicKey) Close() error {
 	if v == nil || v.lib == nil || v.value == nil {
 		return nil
 	}
@@ -1874,35 +2257,35 @@ func (v *P384KeyAgreementPublicKey) Close() error {
 	return err
 }
 
-// P384SigningPublicKey owns one CryptoKit.P384.Signing.PublicKey a call answered. Its storage is sized and
+// MLKEM768PublicKey owns one CryptoKit.MLKEM768.PublicKey a call answered. Its storage is sized and
 // aligned from the type's own value witness table at run time, and
-// [P384SigningPublicKey.Close] destroys it through the same table.
+// [MLKEM768PublicKey.Close] destroys it through the same table.
 //
 // The type declares no initializer this package can call, so there is no
 // constructor for it: a value of this type exists only because a call
 // produced one.
-type P384SigningPublicKey struct {
+type MLKEM768PublicKey struct {
 	lib   *Handle
 	gen   uint64
 	value *swiftruntime.ManagedValue
 }
 
-func (v *P384SigningPublicKey) check(lib *Handle) error {
+func (v *MLKEM768PublicKey) check(lib *Handle) error {
 	if v == nil || v.lib == nil || v.value == nil {
-		return fmt.Errorf("cryptokit: P384SigningPublicKey: %w", swiftcall.ErrClosed)
+		return fmt.Errorf("cryptokit: MLKEM768PublicKey: %w", swiftcall.ErrClosed)
 	}
 	if lib != nil && v.lib != lib {
-		return fmt.Errorf("cryptokit: P384SigningPublicKey: %w", swiftcall.ErrForeignHandle)
+		return fmt.Errorf("cryptokit: MLKEM768PublicKey: %w", swiftcall.ErrForeignHandle)
 	}
 	if v.lib.gen == 0 || v.gen != v.lib.gen {
-		return fmt.Errorf("cryptokit: P384SigningPublicKey: %w", swiftcall.ErrClosed)
+		return fmt.Errorf("cryptokit: MLKEM768PublicKey: %w", swiftcall.ErrClosed)
 	}
 	return nil
 }
 
 // Size reports the byte count the type's value witness table declares for
 // this value on this host, read at run time and never a constant.
-func (v *P384SigningPublicKey) Size() (int, error) {
+func (v *MLKEM768PublicKey) Size() (int, error) {
 	if err := v.check(nil); err != nil {
 		return 0, err
 	}
@@ -1912,7 +2295,7 @@ func (v *P384SigningPublicKey) Size() (int, error) {
 // StorageBytes copies this value's own storage — the Size bytes at its
 // address — and returns the copy.
 //
-// IT IS NOT A LAYOUT GUARANTEE. P384.Signing.PublicKey is a resilient type in a module built
+// IT IS NOT A LAYOUT GUARANTEE. MLKEM768.PublicKey is a resilient type in a module built
 // with library evolution, so the interface promises nothing about what is
 // at which offset inside those bytes, and a later build of the framework
 // may put something else there. What this method promises is exactly two
@@ -1925,16 +2308,16 @@ func (v *P384SigningPublicKey) Size() (int, error) {
 // something outside this package. The K2 gate does: it checks them
 // against a published NIST vector and against a Swift program run on the
 // same host.
-func (v *P384SigningPublicKey) StorageBytes() ([]byte, error) {
+func (v *MLKEM768PublicKey) StorageBytes() ([]byte, error) {
 	if err := v.check(nil); err != nil {
 		return nil, err
 	}
 	layout := v.value.Type().Layout()
 	if !layout.Trivial {
-		return nil, fmt.Errorf("cryptokit: P384SigningPublicKey: StorageBytes is refused for a non-trivial type: its storage holds a reference, not bytes")
+		return nil, fmt.Errorf("cryptokit: MLKEM768PublicKey: StorageBytes is refused for a non-trivial type: its storage holds a reference, not bytes")
 	}
 	if layout.Size == 0 {
-		return nil, fmt.Errorf("cryptokit: P384SigningPublicKey: the value witness table reports size 0")
+		return nil, fmt.Errorf("cryptokit: MLKEM768PublicKey: the value witness table reports size 0")
 	}
 	out := make([]byte, layout.Size)
 	copy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))
@@ -1944,165 +2327,7 @@ func (v *P384SigningPublicKey) StorageBytes() ([]byte, error) {
 
 // Close ends this value's life, exactly once, through the type's own
 // destroy witness. A value that holds nothing reports nothing.
-func (v *P384SigningPublicKey) Close() error {
-	if v == nil || v.lib == nil || v.value == nil {
-		return nil
-	}
-	err := v.value.Destroy()
-	v.value = nil
-	return err
-}
-
-// P521KeyAgreementPublicKey owns one CryptoKit.P521.KeyAgreement.PublicKey a call answered. Its storage is sized and
-// aligned from the type's own value witness table at run time, and
-// [P521KeyAgreementPublicKey.Close] destroys it through the same table.
-//
-// The type declares no initializer this package can call, so there is no
-// constructor for it: a value of this type exists only because a call
-// produced one.
-type P521KeyAgreementPublicKey struct {
-	lib   *Handle
-	gen   uint64
-	value *swiftruntime.ManagedValue
-}
-
-func (v *P521KeyAgreementPublicKey) check(lib *Handle) error {
-	if v == nil || v.lib == nil || v.value == nil {
-		return fmt.Errorf("cryptokit: P521KeyAgreementPublicKey: %w", swiftcall.ErrClosed)
-	}
-	if lib != nil && v.lib != lib {
-		return fmt.Errorf("cryptokit: P521KeyAgreementPublicKey: %w", swiftcall.ErrForeignHandle)
-	}
-	if v.lib.gen == 0 || v.gen != v.lib.gen {
-		return fmt.Errorf("cryptokit: P521KeyAgreementPublicKey: %w", swiftcall.ErrClosed)
-	}
-	return nil
-}
-
-// Size reports the byte count the type's value witness table declares for
-// this value on this host, read at run time and never a constant.
-func (v *P521KeyAgreementPublicKey) Size() (int, error) {
-	if err := v.check(nil); err != nil {
-		return 0, err
-	}
-	return int(v.value.Type().Layout().Size), nil
-}
-
-// StorageBytes copies this value's own storage — the Size bytes at its
-// address — and returns the copy.
-//
-// IT IS NOT A LAYOUT GUARANTEE. P521.KeyAgreement.PublicKey is a resilient type in a module built
-// with library evolution, so the interface promises nothing about what is
-// at which offset inside those bytes, and a later build of the framework
-// may put something else there. What this method promises is exactly two
-// things: the byte count is the one the value witness table reports on
-// this host at this moment, and copying the storage is sound, which is
-// why it is refused for a non-trivial type — a value holding a reference
-// cannot be copied by reading its bytes.
-//
-// A caller that needs the value's MEANING must check these bytes against
-// something outside this package. The K2 gate does: it checks them
-// against a published NIST vector and against a Swift program run on the
-// same host.
-func (v *P521KeyAgreementPublicKey) StorageBytes() ([]byte, error) {
-	if err := v.check(nil); err != nil {
-		return nil, err
-	}
-	layout := v.value.Type().Layout()
-	if !layout.Trivial {
-		return nil, fmt.Errorf("cryptokit: P521KeyAgreementPublicKey: StorageBytes is refused for a non-trivial type: its storage holds a reference, not bytes")
-	}
-	if layout.Size == 0 {
-		return nil, fmt.Errorf("cryptokit: P521KeyAgreementPublicKey: the value witness table reports size 0")
-	}
-	out := make([]byte, layout.Size)
-	copy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))
-	runtime.KeepAlive(v)
-	return out, nil
-}
-
-// Close ends this value's life, exactly once, through the type's own
-// destroy witness. A value that holds nothing reports nothing.
-func (v *P521KeyAgreementPublicKey) Close() error {
-	if v == nil || v.lib == nil || v.value == nil {
-		return nil
-	}
-	err := v.value.Destroy()
-	v.value = nil
-	return err
-}
-
-// P521SigningPublicKey owns one CryptoKit.P521.Signing.PublicKey a call answered. Its storage is sized and
-// aligned from the type's own value witness table at run time, and
-// [P521SigningPublicKey.Close] destroys it through the same table.
-//
-// The type declares no initializer this package can call, so there is no
-// constructor for it: a value of this type exists only because a call
-// produced one.
-type P521SigningPublicKey struct {
-	lib   *Handle
-	gen   uint64
-	value *swiftruntime.ManagedValue
-}
-
-func (v *P521SigningPublicKey) check(lib *Handle) error {
-	if v == nil || v.lib == nil || v.value == nil {
-		return fmt.Errorf("cryptokit: P521SigningPublicKey: %w", swiftcall.ErrClosed)
-	}
-	if lib != nil && v.lib != lib {
-		return fmt.Errorf("cryptokit: P521SigningPublicKey: %w", swiftcall.ErrForeignHandle)
-	}
-	if v.lib.gen == 0 || v.gen != v.lib.gen {
-		return fmt.Errorf("cryptokit: P521SigningPublicKey: %w", swiftcall.ErrClosed)
-	}
-	return nil
-}
-
-// Size reports the byte count the type's value witness table declares for
-// this value on this host, read at run time and never a constant.
-func (v *P521SigningPublicKey) Size() (int, error) {
-	if err := v.check(nil); err != nil {
-		return 0, err
-	}
-	return int(v.value.Type().Layout().Size), nil
-}
-
-// StorageBytes copies this value's own storage — the Size bytes at its
-// address — and returns the copy.
-//
-// IT IS NOT A LAYOUT GUARANTEE. P521.Signing.PublicKey is a resilient type in a module built
-// with library evolution, so the interface promises nothing about what is
-// at which offset inside those bytes, and a later build of the framework
-// may put something else there. What this method promises is exactly two
-// things: the byte count is the one the value witness table reports on
-// this host at this moment, and copying the storage is sound, which is
-// why it is refused for a non-trivial type — a value holding a reference
-// cannot be copied by reading its bytes.
-//
-// A caller that needs the value's MEANING must check these bytes against
-// something outside this package. The K2 gate does: it checks them
-// against a published NIST vector and against a Swift program run on the
-// same host.
-func (v *P521SigningPublicKey) StorageBytes() ([]byte, error) {
-	if err := v.check(nil); err != nil {
-		return nil, err
-	}
-	layout := v.value.Type().Layout()
-	if !layout.Trivial {
-		return nil, fmt.Errorf("cryptokit: P521SigningPublicKey: StorageBytes is refused for a non-trivial type: its storage holds a reference, not bytes")
-	}
-	if layout.Size == 0 {
-		return nil, fmt.Errorf("cryptokit: P521SigningPublicKey: the value witness table reports size 0")
-	}
-	out := make([]byte, layout.Size)
-	copy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))
-	runtime.KeepAlive(v)
-	return out, nil
-}
-
-// Close ends this value's life, exactly once, through the type's own
-// destroy witness. A value that holds nothing reports nothing.
-func (v *P521SigningPublicKey) Close() error {
+func (v *MLKEM768PublicKey) Close() error {
 	if v == nil || v.lib == nil || v.value == nil {
 		return nil
 	}
@@ -3931,6 +4156,418 @@ func (v *InsecureSHA1) Close() error {
 	return err
 }
 
+// MLDSA65PrivateKey owns one initialized MLDSA65.PrivateKey value. It belongs to the handle that
+// created it, and it is not safe for concurrent use.
+type MLDSA65PrivateKey struct {
+	lib   *Handle
+	gen   uint64
+	value *swiftruntime.ManagedValue
+}
+
+// check is the handle rule applied to this value. A binding handed the
+// value passes its own handle, which is how a value from another handle
+// is refused; a method of the value passes nil, which asks only that the
+// handle that created it still holds the generation it was created in.
+func (v *MLDSA65PrivateKey) check(lib *Handle) error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return fmt.Errorf("cryptokit: MLDSA65PrivateKey: %w", swiftcall.ErrClosed)
+	}
+	if lib != nil && v.lib != lib {
+		return fmt.Errorf("cryptokit: MLDSA65PrivateKey: %w", swiftcall.ErrForeignHandle)
+	}
+	if v.lib.gen == 0 || v.gen != v.lib.gen {
+		return fmt.Errorf("cryptokit: MLDSA65PrivateKey: %w", swiftcall.ErrClosed)
+	}
+	return nil
+}
+
+func (lib *Handle) NewMLDSA65PrivateKey() (*MLDSA65PrivateKey, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planMLDSA65PrivateKeyMetadata.Execute(lib.symMLDSA65PrivateKeyMetadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	result, err := planMLDSA65PrivateKeyInit.Execute(lib.symMLDSA65PrivateKeyInit, meta.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	if result.Err != 0 {
+		value.Discard()
+		thrown := swiftruntime.ExtractError(result.Err)
+		lib.runtime.ErrorRelease(result.Err)
+		return nil, fmt.Errorf("cryptokit: NewMLDSA65PrivateKey: %w", thrown)
+	}
+	value.SetInitialized()
+	return &MLDSA65PrivateKey{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// PublicKey reads MLDSA65.PrivateKey.publicKey.
+// It answers a CryptoKit.MLDSA65.PublicKey by value, through the indirect-result register,
+// into storage sized from that type's own value witness table. The
+// caller owns the answer and must Close it.
+func (v *MLDSA65PrivateKey) PublicKey() (*MLDSA65PublicKey, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataMLDSA65PublicKey.Execute(v.lib.symOwnedMetadataMLDSA65PublicKey, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	result, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planMLDSA65PrivateKeyPublicKeyGetter.Execute(v.lib.symMLDSA65PrivateKeyPublicKeyGetter, uintptr(v.value.Pointer()), uintptr(result.Pointer()), nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		result.Discard()
+		return nil, err
+	}
+	result.SetInitialized()
+	return &MLDSA65PublicKey{lib: v.lib, gen: v.lib.gen, value: result}, nil
+}
+
+// Close ends this value's life, exactly once. Destruction is the one
+// operation exempt from the generation check every other method makes:
+// a value whose handle was closed first still owns a live Swift object,
+// and the image stays mapped for the life of the process, so the entry
+// point that ends it is still callable. Close in either order therefore
+// ends the value; ordinary calls on it stay [swiftcall.ErrClosed].
+// A value that holds nothing — closed once before — reports nothing.
+func (v *MLDSA65PrivateKey) Close() error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return nil
+	}
+	err := v.value.Destroy()
+	v.value = nil
+	return err
+}
+
+// MLDSA87PrivateKey owns one initialized MLDSA87.PrivateKey value. It belongs to the handle that
+// created it, and it is not safe for concurrent use.
+type MLDSA87PrivateKey struct {
+	lib   *Handle
+	gen   uint64
+	value *swiftruntime.ManagedValue
+}
+
+// check is the handle rule applied to this value. A binding handed the
+// value passes its own handle, which is how a value from another handle
+// is refused; a method of the value passes nil, which asks only that the
+// handle that created it still holds the generation it was created in.
+func (v *MLDSA87PrivateKey) check(lib *Handle) error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return fmt.Errorf("cryptokit: MLDSA87PrivateKey: %w", swiftcall.ErrClosed)
+	}
+	if lib != nil && v.lib != lib {
+		return fmt.Errorf("cryptokit: MLDSA87PrivateKey: %w", swiftcall.ErrForeignHandle)
+	}
+	if v.lib.gen == 0 || v.gen != v.lib.gen {
+		return fmt.Errorf("cryptokit: MLDSA87PrivateKey: %w", swiftcall.ErrClosed)
+	}
+	return nil
+}
+
+func (lib *Handle) NewMLDSA87PrivateKey() (*MLDSA87PrivateKey, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planMLDSA87PrivateKeyMetadata.Execute(lib.symMLDSA87PrivateKeyMetadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	result, err := planMLDSA87PrivateKeyInit.Execute(lib.symMLDSA87PrivateKeyInit, meta.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	if result.Err != 0 {
+		value.Discard()
+		thrown := swiftruntime.ExtractError(result.Err)
+		lib.runtime.ErrorRelease(result.Err)
+		return nil, fmt.Errorf("cryptokit: NewMLDSA87PrivateKey: %w", thrown)
+	}
+	value.SetInitialized()
+	return &MLDSA87PrivateKey{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// PublicKey reads MLDSA87.PrivateKey.publicKey.
+// It answers a CryptoKit.MLDSA87.PublicKey by value, through the indirect-result register,
+// into storage sized from that type's own value witness table. The
+// caller owns the answer and must Close it.
+func (v *MLDSA87PrivateKey) PublicKey() (*MLDSA87PublicKey, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataMLDSA87PublicKey.Execute(v.lib.symOwnedMetadataMLDSA87PublicKey, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	result, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planMLDSA87PrivateKeyPublicKeyGetter.Execute(v.lib.symMLDSA87PrivateKeyPublicKeyGetter, uintptr(v.value.Pointer()), uintptr(result.Pointer()), nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		result.Discard()
+		return nil, err
+	}
+	result.SetInitialized()
+	return &MLDSA87PublicKey{lib: v.lib, gen: v.lib.gen, value: result}, nil
+}
+
+// Close ends this value's life, exactly once. Destruction is the one
+// operation exempt from the generation check every other method makes:
+// a value whose handle was closed first still owns a live Swift object,
+// and the image stays mapped for the life of the process, so the entry
+// point that ends it is still callable. Close in either order therefore
+// ends the value; ordinary calls on it stay [swiftcall.ErrClosed].
+// A value that holds nothing — closed once before — reports nothing.
+func (v *MLDSA87PrivateKey) Close() error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return nil
+	}
+	err := v.value.Destroy()
+	v.value = nil
+	return err
+}
+
+// MLKEM1024PrivateKey owns one initialized MLKEM1024.PrivateKey value. It belongs to the handle that
+// created it, and it is not safe for concurrent use.
+type MLKEM1024PrivateKey struct {
+	lib   *Handle
+	gen   uint64
+	value *swiftruntime.ManagedValue
+}
+
+// check is the handle rule applied to this value. A binding handed the
+// value passes its own handle, which is how a value from another handle
+// is refused; a method of the value passes nil, which asks only that the
+// handle that created it still holds the generation it was created in.
+func (v *MLKEM1024PrivateKey) check(lib *Handle) error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return fmt.Errorf("cryptokit: MLKEM1024PrivateKey: %w", swiftcall.ErrClosed)
+	}
+	if lib != nil && v.lib != lib {
+		return fmt.Errorf("cryptokit: MLKEM1024PrivateKey: %w", swiftcall.ErrForeignHandle)
+	}
+	if v.lib.gen == 0 || v.gen != v.lib.gen {
+		return fmt.Errorf("cryptokit: MLKEM1024PrivateKey: %w", swiftcall.ErrClosed)
+	}
+	return nil
+}
+
+func (lib *Handle) NewMLKEM1024PrivateKey() (*MLKEM1024PrivateKey, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planMLKEM1024PrivateKeyMetadata.Execute(lib.symMLKEM1024PrivateKeyMetadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	result, err := planMLKEM1024PrivateKeyInit.Execute(lib.symMLKEM1024PrivateKeyInit, meta.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	if result.Err != 0 {
+		value.Discard()
+		thrown := swiftruntime.ExtractError(result.Err)
+		lib.runtime.ErrorRelease(result.Err)
+		return nil, fmt.Errorf("cryptokit: NewMLKEM1024PrivateKey: %w", thrown)
+	}
+	value.SetInitialized()
+	return &MLKEM1024PrivateKey{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// PublicKey reads MLKEM1024.PrivateKey.publicKey.
+// It answers a CryptoKit.MLKEM1024.PublicKey by value, through the indirect-result register,
+// into storage sized from that type's own value witness table. The
+// caller owns the answer and must Close it.
+func (v *MLKEM1024PrivateKey) PublicKey() (*MLKEM1024PublicKey, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataMLKEM1024PublicKey.Execute(v.lib.symOwnedMetadataMLKEM1024PublicKey, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	result, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planMLKEM1024PrivateKeyPublicKeyGetter.Execute(v.lib.symMLKEM1024PrivateKeyPublicKeyGetter, uintptr(v.value.Pointer()), uintptr(result.Pointer()), nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		result.Discard()
+		return nil, err
+	}
+	result.SetInitialized()
+	return &MLKEM1024PublicKey{lib: v.lib, gen: v.lib.gen, value: result}, nil
+}
+
+// Close ends this value's life, exactly once. Destruction is the one
+// operation exempt from the generation check every other method makes:
+// a value whose handle was closed first still owns a live Swift object,
+// and the image stays mapped for the life of the process, so the entry
+// point that ends it is still callable. Close in either order therefore
+// ends the value; ordinary calls on it stay [swiftcall.ErrClosed].
+// A value that holds nothing — closed once before — reports nothing.
+func (v *MLKEM1024PrivateKey) Close() error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return nil
+	}
+	err := v.value.Destroy()
+	v.value = nil
+	return err
+}
+
+// MLKEM768PrivateKey owns one initialized MLKEM768.PrivateKey value. It belongs to the handle that
+// created it, and it is not safe for concurrent use.
+type MLKEM768PrivateKey struct {
+	lib   *Handle
+	gen   uint64
+	value *swiftruntime.ManagedValue
+}
+
+// check is the handle rule applied to this value. A binding handed the
+// value passes its own handle, which is how a value from another handle
+// is refused; a method of the value passes nil, which asks only that the
+// handle that created it still holds the generation it was created in.
+func (v *MLKEM768PrivateKey) check(lib *Handle) error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return fmt.Errorf("cryptokit: MLKEM768PrivateKey: %w", swiftcall.ErrClosed)
+	}
+	if lib != nil && v.lib != lib {
+		return fmt.Errorf("cryptokit: MLKEM768PrivateKey: %w", swiftcall.ErrForeignHandle)
+	}
+	if v.lib.gen == 0 || v.gen != v.lib.gen {
+		return fmt.Errorf("cryptokit: MLKEM768PrivateKey: %w", swiftcall.ErrClosed)
+	}
+	return nil
+}
+
+func (lib *Handle) NewMLKEM768PrivateKey() (*MLKEM768PrivateKey, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planMLKEM768PrivateKeyMetadata.Execute(lib.symMLKEM768PrivateKeyMetadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	result, err := planMLKEM768PrivateKeyInit.Execute(lib.symMLKEM768PrivateKeyInit, meta.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	if result.Err != 0 {
+		value.Discard()
+		thrown := swiftruntime.ExtractError(result.Err)
+		lib.runtime.ErrorRelease(result.Err)
+		return nil, fmt.Errorf("cryptokit: NewMLKEM768PrivateKey: %w", thrown)
+	}
+	value.SetInitialized()
+	return &MLKEM768PrivateKey{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// PublicKey reads MLKEM768.PrivateKey.publicKey.
+// It answers a CryptoKit.MLKEM768.PublicKey by value, through the indirect-result register,
+// into storage sized from that type's own value witness table. The
+// caller owns the answer and must Close it.
+func (v *MLKEM768PrivateKey) PublicKey() (*MLKEM768PublicKey, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataMLKEM768PublicKey.Execute(v.lib.symOwnedMetadataMLKEM768PublicKey, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	result, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planMLKEM768PrivateKeyPublicKeyGetter.Execute(v.lib.symMLKEM768PrivateKeyPublicKeyGetter, uintptr(v.value.Pointer()), uintptr(result.Pointer()), nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		result.Discard()
+		return nil, err
+	}
+	result.SetInitialized()
+	return &MLKEM768PublicKey{lib: v.lib, gen: v.lib.gen, value: result}, nil
+}
+
+// Close ends this value's life, exactly once. Destruction is the one
+// operation exempt from the generation check every other method makes:
+// a value whose handle was closed first still owns a live Swift object,
+// and the image stays mapped for the life of the process, so the entry
+// point that ends it is still callable. Close in either order therefore
+// ends the value; ordinary calls on it stay [swiftcall.ErrClosed].
+// A value that holds nothing — closed once before — reports nothing.
+func (v *MLKEM768PrivateKey) Close() error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return nil
+	}
+	err := v.value.Destroy()
+	v.value = nil
+	return err
+}
+
 // P256KeyAgreementPrivateKey owns one initialized P256.KeyAgreement.PrivateKey value. It belongs to the handle that
 // created it, and it is not safe for concurrent use.
 type P256KeyAgreementPrivateKey struct {
@@ -3956,7 +4593,7 @@ func (v *P256KeyAgreementPrivateKey) check(lib *Handle) error {
 	return nil
 }
 
-func (lib *Handle) NewP256KeyAgreementPrivateKey(a0 bool) (*P256KeyAgreementPrivateKey, error) {
+func (lib *Handle) NewP256KeyAgreementPrivateKeyWithCompactRepresentable(a0 bool) (*P256KeyAgreementPrivateKey, error) {
 	if err := lib.check(); err != nil {
 		return nil, err
 	}
@@ -3978,10 +4615,47 @@ func (lib *Handle) NewP256KeyAgreementPrivateKey(a0 bool) (*P256KeyAgreementPriv
 	if err != nil {
 		return nil, err
 	}
-	_, err = planP256KeyAgreementPrivateKeyInit.Execute(lib.symP256KeyAgreementPrivateKeyInit, meta.R1, uintptr(value.Pointer()), args)
+	_, err = planNewP256KeyAgreementPrivateKeyWithCompactRepresentable.Execute(lib.symNewP256KeyAgreementPrivateKeyWithCompactRepresentable, meta.R1, uintptr(value.Pointer()), args)
 	if err != nil {
 		value.Discard()
 		return nil, err
+	}
+	value.SetInitialized()
+	return &P256KeyAgreementPrivateKey{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+func (lib *Handle) NewP256KeyAgreementPrivateKeyWithPemRepresentation(a0 string) (*P256KeyAgreementPrivateKey, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planP256KeyAgreementPrivateKeyMetadata.Execute(lib.symP256KeyAgreementPrivateKeyMetadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	s0, err := swiftstring.FromUTF8(a0)
+	if err != nil {
+		return nil, err
+	}
+	args = append(args, swiftcall.Arg{Lo: uintptr(s0.CountAndFlags), Hi: s0.Object, Kind: swiftcall.KindInt})
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	result, err := planNewP256KeyAgreementPrivateKeyWithPemRepresentation.Execute(lib.symNewP256KeyAgreementPrivateKeyWithPemRepresentation, meta.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	if result.Err != 0 {
+		value.Discard()
+		thrown := swiftruntime.ExtractError(result.Err)
+		lib.runtime.ErrorRelease(result.Err)
+		return nil, fmt.Errorf("cryptokit: NewP256KeyAgreementPrivateKeyWithPemRepresentation: %w", thrown)
 	}
 	value.SetInitialized()
 	return &P256KeyAgreementPrivateKey{lib: lib, gen: lib.gen, value: value}, nil
@@ -4053,6 +4727,104 @@ func (v *P256KeyAgreementPrivateKey) Close() error {
 	return err
 }
 
+// P256KeyAgreementPublicKey owns one initialized P256.KeyAgreement.PublicKey value. It belongs to the handle that
+// created it, and it is not safe for concurrent use.
+type P256KeyAgreementPublicKey struct {
+	lib   *Handle
+	gen   uint64
+	value *swiftruntime.ManagedValue
+}
+
+// check is the handle rule applied to this value. A binding handed the
+// value passes its own handle, which is how a value from another handle
+// is refused; a method of the value passes nil, which asks only that the
+// handle that created it still holds the generation it was created in.
+func (v *P256KeyAgreementPublicKey) check(lib *Handle) error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return fmt.Errorf("cryptokit: P256KeyAgreementPublicKey: %w", swiftcall.ErrClosed)
+	}
+	if lib != nil && v.lib != lib {
+		return fmt.Errorf("cryptokit: P256KeyAgreementPublicKey: %w", swiftcall.ErrForeignHandle)
+	}
+	if v.lib.gen == 0 || v.gen != v.lib.gen {
+		return fmt.Errorf("cryptokit: P256KeyAgreementPublicKey: %w", swiftcall.ErrClosed)
+	}
+	return nil
+}
+
+func (lib *Handle) NewP256KeyAgreementPublicKey(a0 string) (*P256KeyAgreementPublicKey, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planP256KeyAgreementPublicKeyMetadata.Execute(lib.symP256KeyAgreementPublicKeyMetadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	s0, err := swiftstring.FromUTF8(a0)
+	if err != nil {
+		return nil, err
+	}
+	args = append(args, swiftcall.Arg{Lo: uintptr(s0.CountAndFlags), Hi: s0.Object, Kind: swiftcall.KindInt})
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	result, err := planP256KeyAgreementPublicKeyInit.Execute(lib.symP256KeyAgreementPublicKeyInit, meta.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	if result.Err != 0 {
+		value.Discard()
+		thrown := swiftruntime.ExtractError(result.Err)
+		lib.runtime.ErrorRelease(result.Err)
+		return nil, fmt.Errorf("cryptokit: NewP256KeyAgreementPublicKey: %w", thrown)
+	}
+	value.SetInitialized()
+	return &P256KeyAgreementPublicKey{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+func (v *P256KeyAgreementPublicKey) PemRepresentation() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planP256KeyAgreementPublicKeyPemRepresentationGetter.Execute(v.lib.symP256KeyAgreementPublicKeyPemRepresentationGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
+// Close ends this value's life, exactly once. Destruction is the one
+// operation exempt from the generation check every other method makes:
+// a value whose handle was closed first still owns a live Swift object,
+// and the image stays mapped for the life of the process, so the entry
+// point that ends it is still callable. Close in either order therefore
+// ends the value; ordinary calls on it stay [swiftcall.ErrClosed].
+// A value that holds nothing — closed once before — reports nothing.
+func (v *P256KeyAgreementPublicKey) Close() error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return nil
+	}
+	err := v.value.Destroy()
+	v.value = nil
+	return err
+}
+
 // P256SigningPrivateKey owns one initialized P256.Signing.PrivateKey value. It belongs to the handle that
 // created it, and it is not safe for concurrent use.
 type P256SigningPrivateKey struct {
@@ -4078,7 +4850,7 @@ func (v *P256SigningPrivateKey) check(lib *Handle) error {
 	return nil
 }
 
-func (lib *Handle) NewP256SigningPrivateKey(a0 bool) (*P256SigningPrivateKey, error) {
+func (lib *Handle) NewP256SigningPrivateKeyWithCompactRepresentable(a0 bool) (*P256SigningPrivateKey, error) {
 	if err := lib.check(); err != nil {
 		return nil, err
 	}
@@ -4100,10 +4872,47 @@ func (lib *Handle) NewP256SigningPrivateKey(a0 bool) (*P256SigningPrivateKey, er
 	if err != nil {
 		return nil, err
 	}
-	_, err = planP256SigningPrivateKeyInit.Execute(lib.symP256SigningPrivateKeyInit, meta.R1, uintptr(value.Pointer()), args)
+	_, err = planNewP256SigningPrivateKeyWithCompactRepresentable.Execute(lib.symNewP256SigningPrivateKeyWithCompactRepresentable, meta.R1, uintptr(value.Pointer()), args)
 	if err != nil {
 		value.Discard()
 		return nil, err
+	}
+	value.SetInitialized()
+	return &P256SigningPrivateKey{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+func (lib *Handle) NewP256SigningPrivateKeyWithPemRepresentation(a0 string) (*P256SigningPrivateKey, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planP256SigningPrivateKeyMetadata.Execute(lib.symP256SigningPrivateKeyMetadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	s0, err := swiftstring.FromUTF8(a0)
+	if err != nil {
+		return nil, err
+	}
+	args = append(args, swiftcall.Arg{Lo: uintptr(s0.CountAndFlags), Hi: s0.Object, Kind: swiftcall.KindInt})
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	result, err := planNewP256SigningPrivateKeyWithPemRepresentation.Execute(lib.symNewP256SigningPrivateKeyWithPemRepresentation, meta.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	if result.Err != 0 {
+		value.Discard()
+		thrown := swiftruntime.ExtractError(result.Err)
+		lib.runtime.ErrorRelease(result.Err)
+		return nil, fmt.Errorf("cryptokit: NewP256SigningPrivateKeyWithPemRepresentation: %w", thrown)
 	}
 	value.SetInitialized()
 	return &P256SigningPrivateKey{lib: lib, gen: lib.gen, value: value}, nil
@@ -4175,6 +4984,104 @@ func (v *P256SigningPrivateKey) Close() error {
 	return err
 }
 
+// P256SigningPublicKey owns one initialized P256.Signing.PublicKey value. It belongs to the handle that
+// created it, and it is not safe for concurrent use.
+type P256SigningPublicKey struct {
+	lib   *Handle
+	gen   uint64
+	value *swiftruntime.ManagedValue
+}
+
+// check is the handle rule applied to this value. A binding handed the
+// value passes its own handle, which is how a value from another handle
+// is refused; a method of the value passes nil, which asks only that the
+// handle that created it still holds the generation it was created in.
+func (v *P256SigningPublicKey) check(lib *Handle) error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return fmt.Errorf("cryptokit: P256SigningPublicKey: %w", swiftcall.ErrClosed)
+	}
+	if lib != nil && v.lib != lib {
+		return fmt.Errorf("cryptokit: P256SigningPublicKey: %w", swiftcall.ErrForeignHandle)
+	}
+	if v.lib.gen == 0 || v.gen != v.lib.gen {
+		return fmt.Errorf("cryptokit: P256SigningPublicKey: %w", swiftcall.ErrClosed)
+	}
+	return nil
+}
+
+func (lib *Handle) NewP256SigningPublicKey(a0 string) (*P256SigningPublicKey, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planP256SigningPublicKeyMetadata.Execute(lib.symP256SigningPublicKeyMetadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	s0, err := swiftstring.FromUTF8(a0)
+	if err != nil {
+		return nil, err
+	}
+	args = append(args, swiftcall.Arg{Lo: uintptr(s0.CountAndFlags), Hi: s0.Object, Kind: swiftcall.KindInt})
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	result, err := planP256SigningPublicKeyInit.Execute(lib.symP256SigningPublicKeyInit, meta.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	if result.Err != 0 {
+		value.Discard()
+		thrown := swiftruntime.ExtractError(result.Err)
+		lib.runtime.ErrorRelease(result.Err)
+		return nil, fmt.Errorf("cryptokit: NewP256SigningPublicKey: %w", thrown)
+	}
+	value.SetInitialized()
+	return &P256SigningPublicKey{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+func (v *P256SigningPublicKey) PemRepresentation() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planP256SigningPublicKeyPemRepresentationGetter.Execute(v.lib.symP256SigningPublicKeyPemRepresentationGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
+// Close ends this value's life, exactly once. Destruction is the one
+// operation exempt from the generation check every other method makes:
+// a value whose handle was closed first still owns a live Swift object,
+// and the image stays mapped for the life of the process, so the entry
+// point that ends it is still callable. Close in either order therefore
+// ends the value; ordinary calls on it stay [swiftcall.ErrClosed].
+// A value that holds nothing — closed once before — reports nothing.
+func (v *P256SigningPublicKey) Close() error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return nil
+	}
+	err := v.value.Destroy()
+	v.value = nil
+	return err
+}
+
 // P384KeyAgreementPrivateKey owns one initialized P384.KeyAgreement.PrivateKey value. It belongs to the handle that
 // created it, and it is not safe for concurrent use.
 type P384KeyAgreementPrivateKey struct {
@@ -4200,7 +5107,7 @@ func (v *P384KeyAgreementPrivateKey) check(lib *Handle) error {
 	return nil
 }
 
-func (lib *Handle) NewP384KeyAgreementPrivateKey(a0 bool) (*P384KeyAgreementPrivateKey, error) {
+func (lib *Handle) NewP384KeyAgreementPrivateKeyWithCompactRepresentable(a0 bool) (*P384KeyAgreementPrivateKey, error) {
 	if err := lib.check(); err != nil {
 		return nil, err
 	}
@@ -4222,10 +5129,47 @@ func (lib *Handle) NewP384KeyAgreementPrivateKey(a0 bool) (*P384KeyAgreementPriv
 	if err != nil {
 		return nil, err
 	}
-	_, err = planP384KeyAgreementPrivateKeyInit.Execute(lib.symP384KeyAgreementPrivateKeyInit, meta.R1, uintptr(value.Pointer()), args)
+	_, err = planNewP384KeyAgreementPrivateKeyWithCompactRepresentable.Execute(lib.symNewP384KeyAgreementPrivateKeyWithCompactRepresentable, meta.R1, uintptr(value.Pointer()), args)
 	if err != nil {
 		value.Discard()
 		return nil, err
+	}
+	value.SetInitialized()
+	return &P384KeyAgreementPrivateKey{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+func (lib *Handle) NewP384KeyAgreementPrivateKeyWithPemRepresentation(a0 string) (*P384KeyAgreementPrivateKey, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planP384KeyAgreementPrivateKeyMetadata.Execute(lib.symP384KeyAgreementPrivateKeyMetadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	s0, err := swiftstring.FromUTF8(a0)
+	if err != nil {
+		return nil, err
+	}
+	args = append(args, swiftcall.Arg{Lo: uintptr(s0.CountAndFlags), Hi: s0.Object, Kind: swiftcall.KindInt})
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	result, err := planNewP384KeyAgreementPrivateKeyWithPemRepresentation.Execute(lib.symNewP384KeyAgreementPrivateKeyWithPemRepresentation, meta.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	if result.Err != 0 {
+		value.Discard()
+		thrown := swiftruntime.ExtractError(result.Err)
+		lib.runtime.ErrorRelease(result.Err)
+		return nil, fmt.Errorf("cryptokit: NewP384KeyAgreementPrivateKeyWithPemRepresentation: %w", thrown)
 	}
 	value.SetInitialized()
 	return &P384KeyAgreementPrivateKey{lib: lib, gen: lib.gen, value: value}, nil
@@ -4297,6 +5241,104 @@ func (v *P384KeyAgreementPrivateKey) Close() error {
 	return err
 }
 
+// P384KeyAgreementPublicKey owns one initialized P384.KeyAgreement.PublicKey value. It belongs to the handle that
+// created it, and it is not safe for concurrent use.
+type P384KeyAgreementPublicKey struct {
+	lib   *Handle
+	gen   uint64
+	value *swiftruntime.ManagedValue
+}
+
+// check is the handle rule applied to this value. A binding handed the
+// value passes its own handle, which is how a value from another handle
+// is refused; a method of the value passes nil, which asks only that the
+// handle that created it still holds the generation it was created in.
+func (v *P384KeyAgreementPublicKey) check(lib *Handle) error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return fmt.Errorf("cryptokit: P384KeyAgreementPublicKey: %w", swiftcall.ErrClosed)
+	}
+	if lib != nil && v.lib != lib {
+		return fmt.Errorf("cryptokit: P384KeyAgreementPublicKey: %w", swiftcall.ErrForeignHandle)
+	}
+	if v.lib.gen == 0 || v.gen != v.lib.gen {
+		return fmt.Errorf("cryptokit: P384KeyAgreementPublicKey: %w", swiftcall.ErrClosed)
+	}
+	return nil
+}
+
+func (lib *Handle) NewP384KeyAgreementPublicKey(a0 string) (*P384KeyAgreementPublicKey, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planP384KeyAgreementPublicKeyMetadata.Execute(lib.symP384KeyAgreementPublicKeyMetadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	s0, err := swiftstring.FromUTF8(a0)
+	if err != nil {
+		return nil, err
+	}
+	args = append(args, swiftcall.Arg{Lo: uintptr(s0.CountAndFlags), Hi: s0.Object, Kind: swiftcall.KindInt})
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	result, err := planP384KeyAgreementPublicKeyInit.Execute(lib.symP384KeyAgreementPublicKeyInit, meta.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	if result.Err != 0 {
+		value.Discard()
+		thrown := swiftruntime.ExtractError(result.Err)
+		lib.runtime.ErrorRelease(result.Err)
+		return nil, fmt.Errorf("cryptokit: NewP384KeyAgreementPublicKey: %w", thrown)
+	}
+	value.SetInitialized()
+	return &P384KeyAgreementPublicKey{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+func (v *P384KeyAgreementPublicKey) PemRepresentation() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planP384KeyAgreementPublicKeyPemRepresentationGetter.Execute(v.lib.symP384KeyAgreementPublicKeyPemRepresentationGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
+// Close ends this value's life, exactly once. Destruction is the one
+// operation exempt from the generation check every other method makes:
+// a value whose handle was closed first still owns a live Swift object,
+// and the image stays mapped for the life of the process, so the entry
+// point that ends it is still callable. Close in either order therefore
+// ends the value; ordinary calls on it stay [swiftcall.ErrClosed].
+// A value that holds nothing — closed once before — reports nothing.
+func (v *P384KeyAgreementPublicKey) Close() error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return nil
+	}
+	err := v.value.Destroy()
+	v.value = nil
+	return err
+}
+
 // P384SigningPrivateKey owns one initialized P384.Signing.PrivateKey value. It belongs to the handle that
 // created it, and it is not safe for concurrent use.
 type P384SigningPrivateKey struct {
@@ -4322,7 +5364,7 @@ func (v *P384SigningPrivateKey) check(lib *Handle) error {
 	return nil
 }
 
-func (lib *Handle) NewP384SigningPrivateKey(a0 bool) (*P384SigningPrivateKey, error) {
+func (lib *Handle) NewP384SigningPrivateKeyWithCompactRepresentable(a0 bool) (*P384SigningPrivateKey, error) {
 	if err := lib.check(); err != nil {
 		return nil, err
 	}
@@ -4344,10 +5386,47 @@ func (lib *Handle) NewP384SigningPrivateKey(a0 bool) (*P384SigningPrivateKey, er
 	if err != nil {
 		return nil, err
 	}
-	_, err = planP384SigningPrivateKeyInit.Execute(lib.symP384SigningPrivateKeyInit, meta.R1, uintptr(value.Pointer()), args)
+	_, err = planNewP384SigningPrivateKeyWithCompactRepresentable.Execute(lib.symNewP384SigningPrivateKeyWithCompactRepresentable, meta.R1, uintptr(value.Pointer()), args)
 	if err != nil {
 		value.Discard()
 		return nil, err
+	}
+	value.SetInitialized()
+	return &P384SigningPrivateKey{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+func (lib *Handle) NewP384SigningPrivateKeyWithPemRepresentation(a0 string) (*P384SigningPrivateKey, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planP384SigningPrivateKeyMetadata.Execute(lib.symP384SigningPrivateKeyMetadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	s0, err := swiftstring.FromUTF8(a0)
+	if err != nil {
+		return nil, err
+	}
+	args = append(args, swiftcall.Arg{Lo: uintptr(s0.CountAndFlags), Hi: s0.Object, Kind: swiftcall.KindInt})
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	result, err := planNewP384SigningPrivateKeyWithPemRepresentation.Execute(lib.symNewP384SigningPrivateKeyWithPemRepresentation, meta.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	if result.Err != 0 {
+		value.Discard()
+		thrown := swiftruntime.ExtractError(result.Err)
+		lib.runtime.ErrorRelease(result.Err)
+		return nil, fmt.Errorf("cryptokit: NewP384SigningPrivateKeyWithPemRepresentation: %w", thrown)
 	}
 	value.SetInitialized()
 	return &P384SigningPrivateKey{lib: lib, gen: lib.gen, value: value}, nil
@@ -4419,6 +5498,104 @@ func (v *P384SigningPrivateKey) Close() error {
 	return err
 }
 
+// P384SigningPublicKey owns one initialized P384.Signing.PublicKey value. It belongs to the handle that
+// created it, and it is not safe for concurrent use.
+type P384SigningPublicKey struct {
+	lib   *Handle
+	gen   uint64
+	value *swiftruntime.ManagedValue
+}
+
+// check is the handle rule applied to this value. A binding handed the
+// value passes its own handle, which is how a value from another handle
+// is refused; a method of the value passes nil, which asks only that the
+// handle that created it still holds the generation it was created in.
+func (v *P384SigningPublicKey) check(lib *Handle) error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return fmt.Errorf("cryptokit: P384SigningPublicKey: %w", swiftcall.ErrClosed)
+	}
+	if lib != nil && v.lib != lib {
+		return fmt.Errorf("cryptokit: P384SigningPublicKey: %w", swiftcall.ErrForeignHandle)
+	}
+	if v.lib.gen == 0 || v.gen != v.lib.gen {
+		return fmt.Errorf("cryptokit: P384SigningPublicKey: %w", swiftcall.ErrClosed)
+	}
+	return nil
+}
+
+func (lib *Handle) NewP384SigningPublicKey(a0 string) (*P384SigningPublicKey, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planP384SigningPublicKeyMetadata.Execute(lib.symP384SigningPublicKeyMetadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	s0, err := swiftstring.FromUTF8(a0)
+	if err != nil {
+		return nil, err
+	}
+	args = append(args, swiftcall.Arg{Lo: uintptr(s0.CountAndFlags), Hi: s0.Object, Kind: swiftcall.KindInt})
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	result, err := planP384SigningPublicKeyInit.Execute(lib.symP384SigningPublicKeyInit, meta.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	if result.Err != 0 {
+		value.Discard()
+		thrown := swiftruntime.ExtractError(result.Err)
+		lib.runtime.ErrorRelease(result.Err)
+		return nil, fmt.Errorf("cryptokit: NewP384SigningPublicKey: %w", thrown)
+	}
+	value.SetInitialized()
+	return &P384SigningPublicKey{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+func (v *P384SigningPublicKey) PemRepresentation() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planP384SigningPublicKeyPemRepresentationGetter.Execute(v.lib.symP384SigningPublicKeyPemRepresentationGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
+// Close ends this value's life, exactly once. Destruction is the one
+// operation exempt from the generation check every other method makes:
+// a value whose handle was closed first still owns a live Swift object,
+// and the image stays mapped for the life of the process, so the entry
+// point that ends it is still callable. Close in either order therefore
+// ends the value; ordinary calls on it stay [swiftcall.ErrClosed].
+// A value that holds nothing — closed once before — reports nothing.
+func (v *P384SigningPublicKey) Close() error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return nil
+	}
+	err := v.value.Destroy()
+	v.value = nil
+	return err
+}
+
 // P521KeyAgreementPrivateKey owns one initialized P521.KeyAgreement.PrivateKey value. It belongs to the handle that
 // created it, and it is not safe for concurrent use.
 type P521KeyAgreementPrivateKey struct {
@@ -4444,7 +5621,7 @@ func (v *P521KeyAgreementPrivateKey) check(lib *Handle) error {
 	return nil
 }
 
-func (lib *Handle) NewP521KeyAgreementPrivateKey(a0 bool) (*P521KeyAgreementPrivateKey, error) {
+func (lib *Handle) NewP521KeyAgreementPrivateKeyWithCompactRepresentable(a0 bool) (*P521KeyAgreementPrivateKey, error) {
 	if err := lib.check(); err != nil {
 		return nil, err
 	}
@@ -4466,10 +5643,47 @@ func (lib *Handle) NewP521KeyAgreementPrivateKey(a0 bool) (*P521KeyAgreementPriv
 	if err != nil {
 		return nil, err
 	}
-	_, err = planP521KeyAgreementPrivateKeyInit.Execute(lib.symP521KeyAgreementPrivateKeyInit, meta.R1, uintptr(value.Pointer()), args)
+	_, err = planNewP521KeyAgreementPrivateKeyWithCompactRepresentable.Execute(lib.symNewP521KeyAgreementPrivateKeyWithCompactRepresentable, meta.R1, uintptr(value.Pointer()), args)
 	if err != nil {
 		value.Discard()
 		return nil, err
+	}
+	value.SetInitialized()
+	return &P521KeyAgreementPrivateKey{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+func (lib *Handle) NewP521KeyAgreementPrivateKeyWithPemRepresentation(a0 string) (*P521KeyAgreementPrivateKey, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planP521KeyAgreementPrivateKeyMetadata.Execute(lib.symP521KeyAgreementPrivateKeyMetadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	s0, err := swiftstring.FromUTF8(a0)
+	if err != nil {
+		return nil, err
+	}
+	args = append(args, swiftcall.Arg{Lo: uintptr(s0.CountAndFlags), Hi: s0.Object, Kind: swiftcall.KindInt})
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	result, err := planNewP521KeyAgreementPrivateKeyWithPemRepresentation.Execute(lib.symNewP521KeyAgreementPrivateKeyWithPemRepresentation, meta.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	if result.Err != 0 {
+		value.Discard()
+		thrown := swiftruntime.ExtractError(result.Err)
+		lib.runtime.ErrorRelease(result.Err)
+		return nil, fmt.Errorf("cryptokit: NewP521KeyAgreementPrivateKeyWithPemRepresentation: %w", thrown)
 	}
 	value.SetInitialized()
 	return &P521KeyAgreementPrivateKey{lib: lib, gen: lib.gen, value: value}, nil
@@ -4541,6 +5755,104 @@ func (v *P521KeyAgreementPrivateKey) Close() error {
 	return err
 }
 
+// P521KeyAgreementPublicKey owns one initialized P521.KeyAgreement.PublicKey value. It belongs to the handle that
+// created it, and it is not safe for concurrent use.
+type P521KeyAgreementPublicKey struct {
+	lib   *Handle
+	gen   uint64
+	value *swiftruntime.ManagedValue
+}
+
+// check is the handle rule applied to this value. A binding handed the
+// value passes its own handle, which is how a value from another handle
+// is refused; a method of the value passes nil, which asks only that the
+// handle that created it still holds the generation it was created in.
+func (v *P521KeyAgreementPublicKey) check(lib *Handle) error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return fmt.Errorf("cryptokit: P521KeyAgreementPublicKey: %w", swiftcall.ErrClosed)
+	}
+	if lib != nil && v.lib != lib {
+		return fmt.Errorf("cryptokit: P521KeyAgreementPublicKey: %w", swiftcall.ErrForeignHandle)
+	}
+	if v.lib.gen == 0 || v.gen != v.lib.gen {
+		return fmt.Errorf("cryptokit: P521KeyAgreementPublicKey: %w", swiftcall.ErrClosed)
+	}
+	return nil
+}
+
+func (lib *Handle) NewP521KeyAgreementPublicKey(a0 string) (*P521KeyAgreementPublicKey, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planP521KeyAgreementPublicKeyMetadata.Execute(lib.symP521KeyAgreementPublicKeyMetadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	s0, err := swiftstring.FromUTF8(a0)
+	if err != nil {
+		return nil, err
+	}
+	args = append(args, swiftcall.Arg{Lo: uintptr(s0.CountAndFlags), Hi: s0.Object, Kind: swiftcall.KindInt})
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	result, err := planP521KeyAgreementPublicKeyInit.Execute(lib.symP521KeyAgreementPublicKeyInit, meta.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	if result.Err != 0 {
+		value.Discard()
+		thrown := swiftruntime.ExtractError(result.Err)
+		lib.runtime.ErrorRelease(result.Err)
+		return nil, fmt.Errorf("cryptokit: NewP521KeyAgreementPublicKey: %w", thrown)
+	}
+	value.SetInitialized()
+	return &P521KeyAgreementPublicKey{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+func (v *P521KeyAgreementPublicKey) PemRepresentation() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planP521KeyAgreementPublicKeyPemRepresentationGetter.Execute(v.lib.symP521KeyAgreementPublicKeyPemRepresentationGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
+// Close ends this value's life, exactly once. Destruction is the one
+// operation exempt from the generation check every other method makes:
+// a value whose handle was closed first still owns a live Swift object,
+// and the image stays mapped for the life of the process, so the entry
+// point that ends it is still callable. Close in either order therefore
+// ends the value; ordinary calls on it stay [swiftcall.ErrClosed].
+// A value that holds nothing — closed once before — reports nothing.
+func (v *P521KeyAgreementPublicKey) Close() error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return nil
+	}
+	err := v.value.Destroy()
+	v.value = nil
+	return err
+}
+
 // P521SigningPrivateKey owns one initialized P521.Signing.PrivateKey value. It belongs to the handle that
 // created it, and it is not safe for concurrent use.
 type P521SigningPrivateKey struct {
@@ -4566,7 +5878,7 @@ func (v *P521SigningPrivateKey) check(lib *Handle) error {
 	return nil
 }
 
-func (lib *Handle) NewP521SigningPrivateKey(a0 bool) (*P521SigningPrivateKey, error) {
+func (lib *Handle) NewP521SigningPrivateKeyWithCompactRepresentable(a0 bool) (*P521SigningPrivateKey, error) {
 	if err := lib.check(); err != nil {
 		return nil, err
 	}
@@ -4588,10 +5900,47 @@ func (lib *Handle) NewP521SigningPrivateKey(a0 bool) (*P521SigningPrivateKey, er
 	if err != nil {
 		return nil, err
 	}
-	_, err = planP521SigningPrivateKeyInit.Execute(lib.symP521SigningPrivateKeyInit, meta.R1, uintptr(value.Pointer()), args)
+	_, err = planNewP521SigningPrivateKeyWithCompactRepresentable.Execute(lib.symNewP521SigningPrivateKeyWithCompactRepresentable, meta.R1, uintptr(value.Pointer()), args)
 	if err != nil {
 		value.Discard()
 		return nil, err
+	}
+	value.SetInitialized()
+	return &P521SigningPrivateKey{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+func (lib *Handle) NewP521SigningPrivateKeyWithPemRepresentation(a0 string) (*P521SigningPrivateKey, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planP521SigningPrivateKeyMetadata.Execute(lib.symP521SigningPrivateKeyMetadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	s0, err := swiftstring.FromUTF8(a0)
+	if err != nil {
+		return nil, err
+	}
+	args = append(args, swiftcall.Arg{Lo: uintptr(s0.CountAndFlags), Hi: s0.Object, Kind: swiftcall.KindInt})
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	result, err := planNewP521SigningPrivateKeyWithPemRepresentation.Execute(lib.symNewP521SigningPrivateKeyWithPemRepresentation, meta.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	if result.Err != 0 {
+		value.Discard()
+		thrown := swiftruntime.ExtractError(result.Err)
+		lib.runtime.ErrorRelease(result.Err)
+		return nil, fmt.Errorf("cryptokit: NewP521SigningPrivateKeyWithPemRepresentation: %w", thrown)
 	}
 	value.SetInitialized()
 	return &P521SigningPrivateKey{lib: lib, gen: lib.gen, value: value}, nil
@@ -4655,6 +6004,104 @@ func (v *P521SigningPrivateKey) PemRepresentation() (string, error) {
 // ends the value; ordinary calls on it stay [swiftcall.ErrClosed].
 // A value that holds nothing — closed once before — reports nothing.
 func (v *P521SigningPrivateKey) Close() error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return nil
+	}
+	err := v.value.Destroy()
+	v.value = nil
+	return err
+}
+
+// P521SigningPublicKey owns one initialized P521.Signing.PublicKey value. It belongs to the handle that
+// created it, and it is not safe for concurrent use.
+type P521SigningPublicKey struct {
+	lib   *Handle
+	gen   uint64
+	value *swiftruntime.ManagedValue
+}
+
+// check is the handle rule applied to this value. A binding handed the
+// value passes its own handle, which is how a value from another handle
+// is refused; a method of the value passes nil, which asks only that the
+// handle that created it still holds the generation it was created in.
+func (v *P521SigningPublicKey) check(lib *Handle) error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return fmt.Errorf("cryptokit: P521SigningPublicKey: %w", swiftcall.ErrClosed)
+	}
+	if lib != nil && v.lib != lib {
+		return fmt.Errorf("cryptokit: P521SigningPublicKey: %w", swiftcall.ErrForeignHandle)
+	}
+	if v.lib.gen == 0 || v.gen != v.lib.gen {
+		return fmt.Errorf("cryptokit: P521SigningPublicKey: %w", swiftcall.ErrClosed)
+	}
+	return nil
+}
+
+func (lib *Handle) NewP521SigningPublicKey(a0 string) (*P521SigningPublicKey, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planP521SigningPublicKeyMetadata.Execute(lib.symP521SigningPublicKeyMetadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	s0, err := swiftstring.FromUTF8(a0)
+	if err != nil {
+		return nil, err
+	}
+	args = append(args, swiftcall.Arg{Lo: uintptr(s0.CountAndFlags), Hi: s0.Object, Kind: swiftcall.KindInt})
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	result, err := planP521SigningPublicKeyInit.Execute(lib.symP521SigningPublicKeyInit, meta.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	if result.Err != 0 {
+		value.Discard()
+		thrown := swiftruntime.ExtractError(result.Err)
+		lib.runtime.ErrorRelease(result.Err)
+		return nil, fmt.Errorf("cryptokit: NewP521SigningPublicKey: %w", thrown)
+	}
+	value.SetInitialized()
+	return &P521SigningPublicKey{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+func (v *P521SigningPublicKey) PemRepresentation() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planP521SigningPublicKeyPemRepresentationGetter.Execute(v.lib.symP521SigningPublicKeyPemRepresentationGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
+// Close ends this value's life, exactly once. Destruction is the one
+// operation exempt from the generation check every other method makes:
+// a value whose handle was closed first still owns a live Swift object,
+// and the image stays mapped for the life of the process, so the entry
+// point that ends it is still callable. Close in either order therefore
+// ends the value; ordinary calls on it stay [swiftcall.ErrClosed].
+// A value that holds nothing — closed once before — reports nothing.
+func (v *P521SigningPublicKey) Close() error {
 	if v == nil || v.lib == nil || v.value == nil {
 		return nil
 	}
@@ -5597,34 +7044,18 @@ func (v *SymmetricKeySize) Close() error {
 //	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer is ambiguous or unsupported
+//	(unnamed init): initializer is ambiguous or unsupported
+//	(unnamed init): initializer is ambiguous or unsupported
+//	(unnamed init): initializer is ambiguous or unsupported
+//	(unnamed init): initializer is ambiguous or unsupported
+//	(unnamed init): initializer is ambiguous or unsupported
+//	(unnamed init): initializer is ambiguous or unsupported
+//	(unnamed init): initializer is ambiguous or unsupported
+//	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): inlinable: inlinable declaration; no function mangler names its symbol to resolve
 //	(unnamed init): protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
 //	(unnamed init): protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
-//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
-//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
-//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
-//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
-//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
-//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
-//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
-//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
-//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
-//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
-//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
-//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
-//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
-//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
-//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
-//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
-//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
-//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
-//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
-//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
-//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
-//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
-//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
-//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
-//	(unnamed init): throws-unmeasured: throwing init; only a throwing function's error register is measured
+//	(unnamed init): protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
 //	(unnamed init): unsupported-shape: member of extension CryptoKit.P256.KeyAgreement.PrivateKey; extension has conformance
 //	(unnamed init): unsupported-shape: member of extension CryptoKit.P384.KeyAgreement.PrivateKey; extension has conformance
 //	(unnamed init): unsupported-shape: member of extension CryptoKit.P521.KeyAgreement.PrivateKey; extension has conformance
@@ -5913,16 +7344,6 @@ func (v *SymmetricKeySize) Close() error {
 //	open: parameter 0 type SealedBox cannot be constructed; its initializer is not bound
 //	open: receiver parent is not a resilient struct
 //	open: receiver parent is not a resilient struct
-//	pemRepresentation: property accessor is unresolved or unsupported
-//	pemRepresentation: property accessor is unresolved or unsupported
-//	pemRepresentation: property accessor is unresolved or unsupported
-//	pemRepresentation: property accessor is unresolved or unsupported
-//	pemRepresentation: property accessor is unresolved or unsupported
-//	pemRepresentation: property accessor is unresolved or unsupported
-//	publicKey: unsupported property type
-//	publicKey: unsupported property type
-//	publicKey: unsupported property type
-//	publicKey: unsupported property type
 //	publicKey: unsupported property type
 //	publicKey: unsupported property type
 //	publicKey: unsupported property type

@@ -15,6 +15,120 @@ import (
 	"github.com/tmc/swiftgo/swiftruntime"
 )
 
+func swiftVerifyP256KeyAgreementPublicKeyPemRepresentation(a0 string) string {
+	v, err := lib.NewP256KeyAgreementPublicKey(a0)
+	if err != nil {
+		var thrown *swiftruntime.SwiftError
+		if !errors.As(err, &thrown) {
+			panic(err)
+		}
+		return "threw"
+	}
+	got, err := v.PemRepresentation()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok:" + fmt.Sprint(got)
+}
+
+func swiftVerifyP256SigningPublicKeyPemRepresentation(a0 string) string {
+	v, err := lib.NewP256SigningPublicKey(a0)
+	if err != nil {
+		var thrown *swiftruntime.SwiftError
+		if !errors.As(err, &thrown) {
+			panic(err)
+		}
+		return "threw"
+	}
+	got, err := v.PemRepresentation()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok:" + fmt.Sprint(got)
+}
+
+func swiftVerifyP384KeyAgreementPublicKeyPemRepresentation(a0 string) string {
+	v, err := lib.NewP384KeyAgreementPublicKey(a0)
+	if err != nil {
+		var thrown *swiftruntime.SwiftError
+		if !errors.As(err, &thrown) {
+			panic(err)
+		}
+		return "threw"
+	}
+	got, err := v.PemRepresentation()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok:" + fmt.Sprint(got)
+}
+
+func swiftVerifyP384SigningPublicKeyPemRepresentation(a0 string) string {
+	v, err := lib.NewP384SigningPublicKey(a0)
+	if err != nil {
+		var thrown *swiftruntime.SwiftError
+		if !errors.As(err, &thrown) {
+			panic(err)
+		}
+		return "threw"
+	}
+	got, err := v.PemRepresentation()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok:" + fmt.Sprint(got)
+}
+
+func swiftVerifyP521KeyAgreementPublicKeyPemRepresentation(a0 string) string {
+	v, err := lib.NewP521KeyAgreementPublicKey(a0)
+	if err != nil {
+		var thrown *swiftruntime.SwiftError
+		if !errors.As(err, &thrown) {
+			panic(err)
+		}
+		return "threw"
+	}
+	got, err := v.PemRepresentation()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok:" + fmt.Sprint(got)
+}
+
+func swiftVerifyP521SigningPublicKeyPemRepresentation(a0 string) string {
+	v, err := lib.NewP521SigningPublicKey(a0)
+	if err != nil {
+		var thrown *swiftruntime.SwiftError
+		if !errors.As(err, &thrown) {
+			panic(err)
+		}
+		return "threw"
+	}
+	got, err := v.PemRepresentation()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok:" + fmt.Sprint(got)
+}
+
 func swiftVerifySymmetricKeySizeBitCount(a0 int) string {
 	v, err := lib.NewSymmetricKeySize(a0)
 	if err != nil {
@@ -168,6 +282,90 @@ func TestDifferential(t *testing.T) {
 			Swift: "CryptoKit.SecureEnclave.isAvailable",
 			Go:    func() string { return swiftVerifySecureEnclaveIsAvailable() },
 		},
+		{Name: "P256.KeyAgreement.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P256.KeyAgreement.PublicKey(pemRepresentation: \"/tmp/swiftgo-v1\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyP256KeyAgreementPublicKeyPemRepresentation("/tmp/swiftgo-v1"))
+		}},
+		{Name: "P256.KeyAgreement.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P256.KeyAgreement.PublicKey(pemRepresentation: \"/usr/local/share/a comfortably long component name/file.txt\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyP256KeyAgreementPublicKeyPemRepresentation("/usr/local/share/a comfortably long component name/file.txt"))
+		}},
+		{Name: "P256.KeyAgreement.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P256.KeyAgreement.PublicKey(pemRepresentation: \"/private/var/tmp\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyP256KeyAgreementPublicKeyPemRepresentation("/private/var/tmp"))
+		}},
+		{Name: "P256.KeyAgreement.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P256.KeyAgreement.PublicKey(pemRepresentation: \"/tmp/3/leaf.dat\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyP256KeyAgreementPublicKeyPemRepresentation("/tmp/3/leaf.dat"))
+		}},
+		{Name: "P256.KeyAgreement.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P256.KeyAgreement.PublicKey(pemRepresentation: \"/tmp/swiftgo-v1\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyP256KeyAgreementPublicKeyPemRepresentation("/tmp/swiftgo-v1"))
+		}},
+		{Name: "P256.KeyAgreement.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P256.KeyAgreement.PublicKey(pemRepresentation: \"/usr/local/share/a comfortably long component name/file.txt\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyP256KeyAgreementPublicKeyPemRepresentation("/usr/local/share/a comfortably long component name/file.txt"))
+		}},
+		{Name: "P256.Signing.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P256.Signing.PublicKey(pemRepresentation: \"/tmp/swiftgo-v1\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string { return fmt.Sprint(swiftVerifyP256SigningPublicKeyPemRepresentation("/tmp/swiftgo-v1")) }},
+		{Name: "P256.Signing.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P256.Signing.PublicKey(pemRepresentation: \"/usr/local/share/a comfortably long component name/file.txt\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyP256SigningPublicKeyPemRepresentation("/usr/local/share/a comfortably long component name/file.txt"))
+		}},
+		{Name: "P256.Signing.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P256.Signing.PublicKey(pemRepresentation: \"/private/var/tmp\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string { return fmt.Sprint(swiftVerifyP256SigningPublicKeyPemRepresentation("/private/var/tmp")) }},
+		{Name: "P256.Signing.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P256.Signing.PublicKey(pemRepresentation: \"/tmp/3/leaf.dat\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string { return fmt.Sprint(swiftVerifyP256SigningPublicKeyPemRepresentation("/tmp/3/leaf.dat")) }},
+		{Name: "P256.Signing.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P256.Signing.PublicKey(pemRepresentation: \"/tmp/swiftgo-v1\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string { return fmt.Sprint(swiftVerifyP256SigningPublicKeyPemRepresentation("/tmp/swiftgo-v1")) }},
+		{Name: "P256.Signing.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P256.Signing.PublicKey(pemRepresentation: \"/usr/local/share/a comfortably long component name/file.txt\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyP256SigningPublicKeyPemRepresentation("/usr/local/share/a comfortably long component name/file.txt"))
+		}},
+		{Name: "P384.KeyAgreement.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P384.KeyAgreement.PublicKey(pemRepresentation: \"/tmp/swiftgo-v1\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyP384KeyAgreementPublicKeyPemRepresentation("/tmp/swiftgo-v1"))
+		}},
+		{Name: "P384.KeyAgreement.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P384.KeyAgreement.PublicKey(pemRepresentation: \"/usr/local/share/a comfortably long component name/file.txt\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyP384KeyAgreementPublicKeyPemRepresentation("/usr/local/share/a comfortably long component name/file.txt"))
+		}},
+		{Name: "P384.KeyAgreement.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P384.KeyAgreement.PublicKey(pemRepresentation: \"/private/var/tmp\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyP384KeyAgreementPublicKeyPemRepresentation("/private/var/tmp"))
+		}},
+		{Name: "P384.KeyAgreement.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P384.KeyAgreement.PublicKey(pemRepresentation: \"/tmp/3/leaf.dat\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyP384KeyAgreementPublicKeyPemRepresentation("/tmp/3/leaf.dat"))
+		}},
+		{Name: "P384.KeyAgreement.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P384.KeyAgreement.PublicKey(pemRepresentation: \"/tmp/swiftgo-v1\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyP384KeyAgreementPublicKeyPemRepresentation("/tmp/swiftgo-v1"))
+		}},
+		{Name: "P384.KeyAgreement.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P384.KeyAgreement.PublicKey(pemRepresentation: \"/usr/local/share/a comfortably long component name/file.txt\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyP384KeyAgreementPublicKeyPemRepresentation("/usr/local/share/a comfortably long component name/file.txt"))
+		}},
+		{Name: "P384.Signing.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P384.Signing.PublicKey(pemRepresentation: \"/tmp/swiftgo-v1\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string { return fmt.Sprint(swiftVerifyP384SigningPublicKeyPemRepresentation("/tmp/swiftgo-v1")) }},
+		{Name: "P384.Signing.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P384.Signing.PublicKey(pemRepresentation: \"/usr/local/share/a comfortably long component name/file.txt\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyP384SigningPublicKeyPemRepresentation("/usr/local/share/a comfortably long component name/file.txt"))
+		}},
+		{Name: "P384.Signing.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P384.Signing.PublicKey(pemRepresentation: \"/private/var/tmp\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string { return fmt.Sprint(swiftVerifyP384SigningPublicKeyPemRepresentation("/private/var/tmp")) }},
+		{Name: "P384.Signing.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P384.Signing.PublicKey(pemRepresentation: \"/tmp/3/leaf.dat\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string { return fmt.Sprint(swiftVerifyP384SigningPublicKeyPemRepresentation("/tmp/3/leaf.dat")) }},
+		{Name: "P384.Signing.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P384.Signing.PublicKey(pemRepresentation: \"/tmp/swiftgo-v1\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string { return fmt.Sprint(swiftVerifyP384SigningPublicKeyPemRepresentation("/tmp/swiftgo-v1")) }},
+		{Name: "P384.Signing.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P384.Signing.PublicKey(pemRepresentation: \"/usr/local/share/a comfortably long component name/file.txt\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyP384SigningPublicKeyPemRepresentation("/usr/local/share/a comfortably long component name/file.txt"))
+		}},
+		{Name: "P521.KeyAgreement.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P521.KeyAgreement.PublicKey(pemRepresentation: \"/tmp/swiftgo-v1\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyP521KeyAgreementPublicKeyPemRepresentation("/tmp/swiftgo-v1"))
+		}},
+		{Name: "P521.KeyAgreement.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P521.KeyAgreement.PublicKey(pemRepresentation: \"/usr/local/share/a comfortably long component name/file.txt\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyP521KeyAgreementPublicKeyPemRepresentation("/usr/local/share/a comfortably long component name/file.txt"))
+		}},
+		{Name: "P521.KeyAgreement.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P521.KeyAgreement.PublicKey(pemRepresentation: \"/private/var/tmp\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyP521KeyAgreementPublicKeyPemRepresentation("/private/var/tmp"))
+		}},
+		{Name: "P521.KeyAgreement.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P521.KeyAgreement.PublicKey(pemRepresentation: \"/tmp/3/leaf.dat\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyP521KeyAgreementPublicKeyPemRepresentation("/tmp/3/leaf.dat"))
+		}},
+		{Name: "P521.KeyAgreement.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P521.KeyAgreement.PublicKey(pemRepresentation: \"/tmp/swiftgo-v1\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyP521KeyAgreementPublicKeyPemRepresentation("/tmp/swiftgo-v1"))
+		}},
+		{Name: "P521.KeyAgreement.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P521.KeyAgreement.PublicKey(pemRepresentation: \"/usr/local/share/a comfortably long component name/file.txt\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyP521KeyAgreementPublicKeyPemRepresentation("/usr/local/share/a comfortably long component name/file.txt"))
+		}},
+		{Name: "P521.Signing.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P521.Signing.PublicKey(pemRepresentation: \"/tmp/swiftgo-v1\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string { return fmt.Sprint(swiftVerifyP521SigningPublicKeyPemRepresentation("/tmp/swiftgo-v1")) }},
+		{Name: "P521.Signing.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P521.Signing.PublicKey(pemRepresentation: \"/usr/local/share/a comfortably long component name/file.txt\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyP521SigningPublicKeyPemRepresentation("/usr/local/share/a comfortably long component name/file.txt"))
+		}},
+		{Name: "P521.Signing.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P521.Signing.PublicKey(pemRepresentation: \"/private/var/tmp\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string { return fmt.Sprint(swiftVerifyP521SigningPublicKeyPemRepresentation("/private/var/tmp")) }},
+		{Name: "P521.Signing.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P521.Signing.PublicKey(pemRepresentation: \"/tmp/3/leaf.dat\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string { return fmt.Sprint(swiftVerifyP521SigningPublicKeyPemRepresentation("/tmp/3/leaf.dat")) }},
+		{Name: "P521.Signing.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P521.Signing.PublicKey(pemRepresentation: \"/tmp/swiftgo-v1\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string { return fmt.Sprint(swiftVerifyP521SigningPublicKeyPemRepresentation("/tmp/swiftgo-v1")) }},
+		{Name: "P521.Signing.PublicKey.pemRepresentation", Swift: "{ () -> String in do { let r = try P521.Signing.PublicKey(pemRepresentation: \"/usr/local/share/a comfortably long component name/file.txt\").pemRepresentation; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyP521SigningPublicKeyPemRepresentation("/usr/local/share/a comfortably long component name/file.txt"))
+		}},
 		{Name: "SymmetricKeySize.bitCount", Swift: "SymmetricKeySize(bitCount: 128).bitCount", Go: func() string { return fmt.Sprint(swiftVerifySymmetricKeySizeBitCount(128)) }},
 		{Name: "SymmetricKeySize.bitCount", Swift: "SymmetricKeySize(bitCount: 192).bitCount", Go: func() string { return fmt.Sprint(swiftVerifySymmetricKeySizeBitCount(192)) }},
 		{Name: "SymmetricKeySize.bitCount", Swift: "SymmetricKeySize(bitCount: 256).bitCount", Go: func() string { return fmt.Sprint(swiftVerifySymmetricKeySizeBitCount(256)) }},

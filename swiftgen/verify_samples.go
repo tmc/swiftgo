@@ -141,5 +141,12 @@ func (g *Generator) receiverSample(receiver ReceiverBinding, row, pos int) (stri
 		v := strconv.Itoa(sample.Rows[row][pos])
 		return v, v
 	}
+	if receiver.InitThrows && (receiver.InitParams[pos] == "int" || receiver.InitParams[pos] == "int64") {
+		// A throwing initializer's integer arguments come from the
+		// throwing schedule, so both branches of its predicate are
+		// rows, as for a throwing method's arguments.
+		v := strconv.Itoa(throwSampleInt(row, pos))
+		return v, v
+	}
 	return receiverSampleSwift(receiver.InitParams[pos], row, pos), receiverSampleGo(receiver.InitParams[pos], row, pos)
 }

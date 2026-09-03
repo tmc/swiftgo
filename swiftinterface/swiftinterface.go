@@ -3014,17 +3014,19 @@ func Classify(d *Decl, handle uintptr) {
 		d.Reason = "typed throws(" + d.ThrowsType + "); x21 is a flag and the thrown value travels in the result registers, which is not the untyped convention"
 		return
 	}
-	if d.IsThrows && d.Kind != KindFunc {
+	if d.IsThrows && d.Kind != KindFunc && d.Kind != KindInit {
 		// The untyped throw is measured for a function: x21 is zeroed
 		// before the call and read after it, the box arrives at +1, and
-		// exactly one swift_errorRelease destroys it. What that
-		// measurement does not cover is the other entities that can
-		// throw. A throwing initializer mangles KcfC and its self
-		// register carries metadata; a throwing accessor carries no K
-		// at all — measured, $s2m21GV1pSivg is shaped like a
-		// non-throwing getter and still uses x21 — so nothing in the
-		// symbol says the caller must check, and nothing here has
-		// called one.
+		// exactly one swift_errorRelease destroys it. It is measured
+		// for an initializer too: the aex fixture's throwing inits
+		// mangle KcfC, carry metadata in x20 and, for a struct, the
+		// result buffer in x8, and the generated differential sees x21
+		// on the same call, so an initializer goes on to the receiver
+		// tier like a non-throwing one. What that does not cover is a
+		// throwing accessor, which carries no K at all — measured,
+		// $s2m21GV1pSivg is shaped like a non-throwing getter and
+		// still uses x21 — so nothing in the symbol says the caller
+		// must check, and nothing here has called one.
 		d.Verdict = VerdictThrowsUnmeasured
 		d.Reason = "throwing " + string(d.Kind) + "; only a throwing function's error register is measured"
 		return

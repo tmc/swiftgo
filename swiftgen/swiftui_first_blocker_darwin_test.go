@@ -111,9 +111,9 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		"nested receiver kind":                  8,
 		"non-final class metatype dispatch":     3,
 		"parameter type lowering":               72,
-		"protocol witness dispatch":             23,
+		"protocol witness dispatch":             25,
 		"receiver inheritance":                  3,
-		"receiver initializer selection":        189,
+		"receiver initializer selection":        192,
 		"receiver inout storage":                1,
 		"receiver method selection":             119,
 		"receiver parent kind":                  38,
@@ -122,11 +122,14 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		"result type lowering":                  3,
 		"static member metatype":                17,
 		"subscript receiver":                    9,
-		"throwing non-function":                 5,
-		"top-level kind is not a function":      679,
-		"unmeasured standard type lowering":     13,
-		"unnamed declaration":                   1,
-		"unsupported scalar or vector type":     11,
+		// "throwing non-function" 5 -> 0 with the throwing-initializer
+		// slice (docs/specs/abi-edge-throwing-init-2026-09-02.md): 3 moved
+		// to receiver initializer selection (189 -> 192), 2 to protocol
+		// witness dispatch (23 -> 25). Refused stays 5739.
+		"top-level kind is not a function":  679,
+		"unmeasured standard type lowering": 13,
+		"unnamed declaration":               1,
+		"unsupported scalar or vector type": 11,
 		// The static surface (docs/specs/static-surface-by-metadata-2026-09-02.md):
 		// 5744 -> 5743 refused (SurroundingsEffect.dim accepted). "static
 		// receiver property" (64) is gone: the receiver path now reports

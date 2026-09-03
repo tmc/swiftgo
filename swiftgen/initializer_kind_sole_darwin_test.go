@@ -62,11 +62,18 @@ func TestInitializerCensus(t *testing.T) {
 			module: "CryptoKit", framework: "CryptoKit", version: "A",
 			library:  "/System/Library/Frameworks/CryptoKit.framework/CryptoKit",
 			positive: "$s9CryptoKit12SymmetricKeyV8bitCountSivg",
-			total:    617, accepted: 81, refused: 536, population: 9,
+			// On its own branch the throwing-initializer slice
+			// (docs/specs/abi-edge-throwing-init-2026-09-02.md) moved
+			// accepted 71 -> 89 and population 9 -> 22. Measured on the
+			// integration branch: 81 -> 107 and 9 -> 18, because the
+			// symbol-resolution and value-chain slices already sitting
+			// here bind four of the throwing initializers the slice alone
+			// left in this population.
+			total: 617, accepted: 107, refused: 510, population: 18,
 			blockers: map[string]int{
 				"generic receiver parent": 1,
-				"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 2,
-				"receiver method is ambiguous or unsupported":                                                                  6,
+				"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 3,
+				"receiver method is ambiguous or unsupported":                                                                  14,
 			},
 		},
 		{
@@ -79,31 +86,40 @@ func TestInitializerCensus(t *testing.T) {
 			// URL.checkPromisedItemIsReachable, both () throws -> Bool.
 			// 467 -> 469 on the integration branch (owned-value getters
 			// and the Int?/String?/Float lowerings land alongside).
-			total: 6645, accepted: 530, refused: 6115, population: 104,
+			// 530 -> 531 and 104 -> 186 with the throwing-initializer
+			// slice (docs/specs/abi-edge-throwing-init-2026-09-02.md): the
+			// `init(...) throws` declarations were refused for the throw
+			// before their kind was reached and now join this population,
+			// where the receiver route refuses all but one of them.
+			total: 6645, accepted: 531, refused: 6114, population: 186,
 			blockers: map[string]int{
-				"frozen receiver":         1,
-				"generic receiver parent": 7,
+				"frozen receiver":         3,
+				"generic receiver parent": 15,
 				"member of extension AttributeContainer; no receiver wrapper is built for that type":                           1,
-				"member of extension AttributedString; no receiver wrapper is built for that type":                             7,
-				"method of extension URL is ambiguous or unsupported":                                                          1,
-				"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 1,
-				"receiver method is ambiguous or unsupported":                                                                  82,
+				"member of extension AttributedString; no receiver wrapper is built for that type":                             10,
+				"method of extension URL is ambiguous or unsupported":                                                          2,
+				"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 2,
+				"receiver method is ambiguous or unsupported":                                                                  139,
 				"receiver parent has inheritance or conformance":                                                               3,
-				"receiver parent is not a resilient struct":                                                                    1,
+				"receiver parent is not a resilient struct":                                                                    11,
 			},
 		},
 		{
 			module: "SwiftUI", framework: "SwiftUI", version: "A",
 			library:  "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
 			positive: "$s7SwiftUI19HorizontalAlignmentV6centerACvgZ",
-			total:    6151, accepted: 412, refused: 5739, population: 255,
+			// population 255 -> 261 with the throwing-initializer slice
+			// (docs/specs/abi-edge-throwing-init-2026-09-02.md); accepted
+			// unchanged at 412, none of the six reached accepted.
+			total: 6151, accepted: 412, refused: 5739, population: 261,
 			blockers: map[string]int{
 				"frozen receiver":         12,
-				"generic receiver parent": 50,
-				"member of extension AttributedTextSelection; no receiver wrapper is built for that type": 2,
-				"member of extension DropProposal; no receiver wrapper is built for that type":            1,
-				"receiver method is ambiguous or unsupported":                                             189,
-				"receiver parent is not a resilient struct":                                               1,
+				"generic receiver parent": 51,
+				"member of extension AttributedTextSelection; no receiver wrapper is built for that type":                      2,
+				"member of extension DropProposal; no receiver wrapper is built for that type":                                 1,
+				"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 2,
+				"receiver method is ambiguous or unsupported":                                                                  192,
+				"receiver parent is not a resilient struct":                                                                    1,
 			},
 		},
 	}

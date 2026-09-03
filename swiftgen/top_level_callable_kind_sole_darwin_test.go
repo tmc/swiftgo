@@ -66,8 +66,14 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 	// population, because it is a member of a value-chain receiver and was
 	// already refused on the receiver route ("unsupported property type"),
 	// not by the kind gate.
+	//
+	// 255 -> 261 with the throwing-initializer slice
+	// (docs/specs/abi-edge-throwing-init-2026-09-02.md): SwiftUI's throwing
+	// initializers were refused for the throw before their kind was
+	// reached; now the kind is the sole refusal. The slice alone showed
+	// 256 -> 262; the integration branch had already bound one of those.
 	wantKinds := map[swiftinterface.DeclKind]int{
-		swiftinterface.KindInit: 255, swiftinterface.KindVar: 90,
+		swiftinterface.KindInit: 261, swiftinterface.KindVar: 90,
 	}
 	if !reflect.DeepEqual(kinds, wantKinds) {
 		t.Fatalf("callable-kind population = %#v, want %#v", kinds, wantKinds)
@@ -125,11 +131,17 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 	// move, and the counterfactual still admits nothing
 	// (gained/lost/changed 0/0/0): the departure is a binding at baseline,
 	// not a reclassification.
+	//
+	// The six throwing initializers that joined the population
+	// (docs/specs/abi-edge-throwing-init-2026-09-02.md) go to method
+	// selection (270 -> 273), generic receiver parent (50 -> 51) and
+	// protocol witness dispatch (0 -> 2); gained/lost/changed stays 0/0/0.
 	wantBlockers := map[string]int{
 		"extension receiver wrapper": 3,
 		"frozen receiver":            20,
-		"generic receiver parent":    50,
-		"receiver method selection":  270,
+		"generic receiver parent":    51,
+		"protocol witness dispatch":  2,
+		"receiver method selection":  273,
 		"receiver parent kind":       1,
 		// "static member metatype" until the static surface
 		// (docs/specs/static-surface-by-metadata-2026-09-02.md): the one
