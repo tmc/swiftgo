@@ -10,6 +10,44 @@ package swiftfixture
 import "testing"
 
 func TestTypeLowerProperties(t *testing.T) {
+	t.Run("Bool? spare bit", func(t *testing.T) {
+		// One word: the low byte is the Bool (0 or 1) for .some and 2,
+		// the first value a Bool cannot take, for .none. falsy is the
+		// row that separates .some(false) (byte 0) from .none (byte 2).
+		pos, err := lib.NewTlxOptBool(3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer pos.Close()
+		neg, err := lib.NewTlxOptBool(-3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer neg.Close()
+		tests := []struct {
+			name string
+			read func() (OptionalBool, error)
+			want OptionalBool
+		}{
+			{"always.some(true) on 3", pos.Always, OptionalBool{Value: true, Some: true}},
+			{"always.some(false) on -3", neg.Always, OptionalBool{Value: false, Some: true}},
+			{"never.none on 3", pos.Never, OptionalBool{}},
+			{"never.none on -3", neg.Never, OptionalBool{}},
+			{"falsy.some(false) on 3", pos.Falsy, OptionalBool{Value: false, Some: true}},
+			{"falsy.some(false) on -3", neg.Falsy, OptionalBool{Value: false, Some: true}},
+			{"signed.some(true) on 3", pos.Signed, OptionalBool{Value: true, Some: true}},
+			{"signed.none on -3", neg.Signed, OptionalBool{}},
+		}
+		for _, tt := range tests {
+			got, err := tt.read()
+			if err != nil {
+				t.Fatalf("%s: %v", tt.name, err)
+			}
+			if got != tt.want {
+				t.Errorf("%s: got %+v, want %+v", tt.name, got, tt.want)
+			}
+		}
+	})
 	t.Run("Int? tag word", func(t *testing.T) {
 		pos, err := lib.NewTlxOptInt(3)
 		if err != nil {

@@ -1750,7 +1750,7 @@ func (g *Generator) receiverRefusalKind(d *swiftinterface.Decl, conformanceAdmit
 			return verdictReason(d)
 		}
 		goRes, ok := propertyGoType(d.Results[0])
-		unsupportedType := len(d.Results) != 1 || !ok || (goRes != "int" && goRes != "int64" && goRes != "string" && goRes != "bool" && goRes != "float64" && goRes != "float32" && goRes != "OptionalInt" && goRes != "OptionalString")
+		unsupportedType := len(d.Results) != 1 || !ok || (goRes != "int" && goRes != "int64" && goRes != "string" && goRes != "bool" && goRes != "float64" && goRes != "float32" && goRes != "OptionalInt" && goRes != "OptionalString" && goRes != "OptionalBool")
 		if unsupportedType && !g.measureReceiverPropertyType {
 			return "unsupported property type"
 		}
@@ -3624,6 +3624,11 @@ func receiverGoType(spelling string) (string, bool) {
 //     empty String carries its discriminator there); .none answers x0 = 0,
 //     x1 = 0. Measured with swiftc -O -emit-assembly, whose test for nil is
 //     cmp x1, #0, and on the fixture in TestTypeLowerProperties.
+//   - OptionalBool is Swift.Bool?: a spare-bit optional in ONE word. A Bool
+//     takes only 0 and 1 in its byte, so .none is the byte 2, the first value
+//     the payload cannot take (the placement optionalShape records for a
+//     top-level Bool? and b3axOptionalBool measured). The getter answers it
+//     in the low byte of x0 and nothing travels in x1.
 func propertyGoType(spelling string) (string, bool) {
 	if t, ok := receiverGoType(spelling); ok {
 		return t, true
@@ -3633,6 +3638,8 @@ func propertyGoType(spelling string) (string, bool) {
 		return "OptionalInt", true
 	case "Swift.String?", "String?":
 		return "OptionalString", true
+	case "Swift.Bool?", "Bool?":
+		return "OptionalBool", true
 	}
 	return "", false
 }
@@ -3642,7 +3649,7 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 		return PropertyBinding{}, false
 	}
 	goResult, ok := propertyGoType(d.Results[0])
-	if !ok || (goResult != "int" && goResult != "int64" && goResult != "int32" && goResult != "int16" && goResult != "int8" && goResult != "uint" && goResult != "uint64" && goResult != "uint32" && goResult != "uint16" && goResult != "uint8" && goResult != "string" && goResult != "bool" && goResult != "float64" && goResult != "float32" && goResult != "OptionalInt" && goResult != "OptionalString") {
+	if !ok || (goResult != "int" && goResult != "int64" && goResult != "int32" && goResult != "int16" && goResult != "int8" && goResult != "uint" && goResult != "uint64" && goResult != "uint32" && goResult != "uint16" && goResult != "uint8" && goResult != "string" && goResult != "bool" && goResult != "float64" && goResult != "float32" && goResult != "OptionalInt" && goResult != "OptionalString" && goResult != "OptionalBool") {
 		// Not a scalar, a String, or a lowered Optional. The one other
 		// shape with a measured lowering is a same-module resilient
 		// struct read from a value-chain receiver, which comes back
@@ -3736,7 +3743,7 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 			Result: resultSpec,
 		},
 	}
-	if goResult == "string" || goResult == "int64" || goResult == "int32" || goResult == "int16" || goResult == "int8" || goResult == "uint" || goResult == "uint64" || goResult == "uint32" || goResult == "uint16" || goResult == "uint8" || goResult == "OptionalInt" || goResult == "OptionalString" {
+	if goResult == "string" || goResult == "int64" || goResult == "int32" || goResult == "int16" || goResult == "int8" || goResult == "uint" || goResult == "uint64" || goResult == "uint32" || goResult == "uint16" || goResult == "uint8" || goResult == "OptionalInt" || goResult == "OptionalString" || goResult == "OptionalBool" {
 		// Setters for unmeasured scalar widths stay unmeasured, and so
 		// does a setter taking an optional: what the getter answers
 		// in two result registers the setter takes in x0 and x1, and
@@ -4849,6 +4856,9 @@ func receiverResultExpr(goType string) string {
 	switch goType {
 	case "OptionalInt":
 		return "\treturn OptionalIntFromTag(result.R1, result.R2), nil\n}\n\n"
+	case "OptionalBool":
+		// One word: the low byte is 0, 1 or the .none byte 2.
+		return "\treturn OptionalBoolFromSpare(result.R1), nil\n}\n\n"
 	case "OptionalString":
 		// .none is the one two-word value whose object word is zero.
 		return "\tif result.R2 == 0 {\n\t\treturn OptionalString{}, nil\n\t}\n" +
@@ -4897,7 +4907,7 @@ func zeroValue(goType string) string {
 	switch goType {
 	case "string":
 		return `""`
-	case "OptionalInt", "OptionalString":
+	case "OptionalInt", "OptionalString", "OptionalBool":
 		return goType + "{}"
 	case "bool":
 		return "false"

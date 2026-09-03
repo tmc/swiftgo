@@ -91,7 +91,12 @@ func TestInitializerCensus(t *testing.T) {
 			// `init(...) throws` declarations were refused for the throw
 			// before their kind was reached and now join this population,
 			// where the receiver route refuses all but one of them.
-			total: 6645, accepted: 531, refused: 6114, population: 186,
+			// 531 -> 583 with the Bool? property lowering
+			// (docs/specs/optbool-prop-2026-09-03.md): the 52
+			// `{ get }` Bool? vars of URLResourceValues, refused as
+			// "unsupported property type", are now bound; the
+			// population is unchanged because no initializer moved.
+			total: 6645, accepted: 583, refused: 6062, population: 186,
 			blockers: map[string]int{
 				"frozen receiver":         3,
 				"generic receiver parent": 15,

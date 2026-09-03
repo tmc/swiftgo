@@ -50,6 +50,38 @@ func TestTypeLowerMutationTeeth(t *testing.T) {
 			new:    "return OptionalIntFromTag(result.R2, result.R2), nil",
 		},
 		{
+			// TL-8. THE BOOL? NONE IS READ FROM A TAG WORD.
+			//
+			// A Bool? is one word: .none is the byte 2 in x0 and x1
+			// carries nothing. A reader treating it as a tag-word
+			// optional takes .none from x1, finds whatever the
+			// callee left there (not 1 on this fixture), and
+			// answers Optional(false) for never and for signed on
+			// -3 where Swift answers nil. Both never rows and the
+			// signed.none row go red; the falsifier of the
+			// spare-bit claim is this arm staying GREEN.
+			name:   "the Bool? none is read from a tag word",
+			gate:   "TestTypeLowerProperties",
+			header: "func (v *TlxOptBool) Never() (OptionalBool, error) {",
+			old:    "return OptionalBoolFromSpare(result.R1), nil",
+			new:    "return OptionalBool{Value: result.R1&1 != 0, Some: result.R2&0xff != 1}, nil",
+		},
+		{
+			// TL-9. THE BOOL? NONE IS ANSWERED AS SOME(FALSE).
+			//
+			// The .none byte is compared against 0 instead of 2, so
+			// never reads nil where Swift answers... nil still
+			// (byte 2 is not 0, so it becomes .some(false)) and
+			// falsy's byte 0 becomes .none. The falsy row is what
+			// separates the two: Swift answers Optional(false) and
+			// the mutated reader answers nil.
+			name:   "the Bool? none is answered as some(false)",
+			gate:   "TestTypeLowerProperties",
+			header: "func OptionalBoolFromSpare(w uintptr) OptionalBool {",
+			old:    "if w&0xff == 2 {",
+			new:    "if w&0xff == 0 {",
+		},
+		{
 			// TL-3. THE STRING? NIL TEST READS THE COUNT WORD.
 			//
 			// .none is two zero words, but so is the count-and-flags

@@ -1312,6 +1312,9 @@ func propertyValueShape(g *Generator, goType string) (shape, bool) {
 	case "OptionalInt":
 		s, reason := g.shapeOf("Swift.Int?")
 		return s, reason == ""
+	case "OptionalBool":
+		s, reason := g.shapeOf("Swift.Bool?")
+		return s, reason == ""
 	}
 	return shape{}, false
 }

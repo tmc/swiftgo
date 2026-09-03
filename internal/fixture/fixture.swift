@@ -3602,6 +3602,19 @@ public struct TlxOptInt {
     public init(a: Int) { self.a = a }
 }
 
+// TlxOptBool answers Bool?, a spare-bit optional: one word whose low byte is
+// 0 or 1 for .some and 2 for .none. `falsy` is the row that separates
+// .some(false) (byte 0) from .none (byte 2); a reader that took .none from a
+// tag word in x1 would answer Optional(false) for `never`.
+public struct TlxOptBool {
+    public var a: Int
+    public var always: Bool? { a > 0 }
+    public var never: Bool? { nil }
+    public var falsy: Bool? { false }
+    public var signed: Bool? { a > 0 ? true : nil }
+    public init(a: Int) { self.a = a }
+}
+
 /// TlxOptString measures a String? getter: .some answers the String's two
 /// words, .none answers two zero words. `long` is a heap String, so its
 /// object word is a real reference the reader has to release.
