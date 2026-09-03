@@ -76,4 +76,31 @@ func TestTypeLowerProperties(t *testing.T) {
 			}
 		}
 	})
+	t.Run("Float s0 both directions", func(t *testing.T) {
+		v, err := lib.NewTlxFloat(3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer v.Close()
+		got, err := v.Ratio()
+		if err != nil || got != 0.75 {
+			t.Fatalf("ratio after init(3) = %v, %v; want 0.75", got, err)
+		}
+		for _, x := range []float32{2.5, -1.25} {
+			if err := v.SetRatio(x); err != nil {
+				t.Fatal(err)
+			}
+			got, err := v.Ratio()
+			if err != nil || got != x {
+				t.Fatalf("ratio after SetRatio(%v) = %v, %v; want %v", x, got, err, x)
+			}
+			// The Swift side reads the stored Float back: a setter
+			// that put the bits in x0 or a Double in d0 leaves it
+			// with something else.
+			w, err := v.RatioTimes4()
+			if err != nil || w != int(x*4) {
+				t.Fatalf("ratioTimes4 after SetRatio(%v) = %d, %v; want %d", x, w, err, int(x*4))
+			}
+		}
+	})
 }

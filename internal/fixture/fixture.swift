@@ -3604,3 +3604,13 @@ public struct TlxOptString {
     public var long: String? { String(repeating: "x", count: 20) + "\(a)" }
     public init(a: Int) { self.a = a }
 }
+
+/// TlxFloat measures a stored Float property in both directions: the getter
+/// answers in s0 and the setter takes s0. `ratioTimes4` is the Swift-side
+/// witness that a written value landed as a Float and not as its bits in
+/// x0 or as a widened Double.
+public struct TlxFloat {
+    public var ratio: Float
+    public init(a: Int) { ratio = Float(a) / 4 }
+    public func ratioTimes4() -> Int { Int(ratio * 4) }
+}

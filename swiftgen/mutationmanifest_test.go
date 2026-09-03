@@ -569,6 +569,12 @@ var mutationManifest = []manifestEntry{
 		anchor: "if result.R1 == 0 {"},
 	{name: "the String? none is answered as some", test: "TestTypeLowerMutationTeeth", gate: "TestTypeLowerProperties", nullControl: "runTypeLowerTeeth",
 		anchor: "return OptionalString{Some: true}, nil\n\t}"},
+	{name: "the Float setter passes the bits in x0", test: "TestTypeLowerMutationTeeth", gate: "TestTypeLowerProperties", nullControl: "runTypeLowerTeeth",
+		anchor: "swiftcall.Int(uintptr(math.Float32bits(x)))"},
+	{name: "the Float setter widens to a Double", test: "TestTypeLowerMutationTeeth", gate: "TestTypeLowerProperties", nullControl: "runTypeLowerTeeth",
+		anchor: "swiftcall.Float(math.Float64bits(float64(x)))"},
+	{name: "the Float getter reads d0 as a Double", test: "TestTypeLowerMutationTeeth", gate: "TestTypeLowerProperties", nullControl: "runTypeLowerTeeth",
+		anchor: "return float32(math.Float64frombits(uint64(result.F[0][0]))), nil"},
 
 	// TestV1URLMutationTeeth (v1_teeth_darwin_test.go). The four ways V1's
 	// Foundation.URL binding can be wrong while every symbol still resolves

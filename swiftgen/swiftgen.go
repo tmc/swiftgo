@@ -1621,7 +1621,7 @@ func (g *Generator) receiverRefusalKind(d *swiftinterface.Decl, conformanceAdmit
 			return "static receiver property is unsupported"
 		}
 		goRes, ok := propertyGoType(d.Results[0])
-		unsupportedType := len(d.Results) != 1 || !ok || (goRes != "int" && goRes != "int64" && goRes != "string" && goRes != "bool" && goRes != "float64" && goRes != "OptionalInt" && goRes != "OptionalString")
+		unsupportedType := len(d.Results) != 1 || !ok || (goRes != "int" && goRes != "int64" && goRes != "string" && goRes != "bool" && goRes != "float64" && goRes != "float32" && goRes != "OptionalInt" && goRes != "OptionalString")
 		if unsupportedType && !g.measureReceiverPropertyType {
 			return "unsupported property type"
 		}
@@ -3464,8 +3464,9 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 	}
 	// This slice measures an Int64 stored let: one constructor argument and
 	// one getter result. A mutable Int64 property would also need its setter
-	// parameter rendered as int64; keep that distinct shape refused.
-	if (goResult != "int" && goResult != "bool" && goResult != "float64") && hasSetter {
+	// parameter rendered as int64; keep that distinct shape refused. A
+	// Float setter is measured (TestTypeLowerProperties) and admitted.
+	if (goResult != "int" && goResult != "bool" && goResult != "float64" && goResult != "float32") && hasSetter {
 		return PropertyBinding{}, false
 	}
 	if !hasGetter {
@@ -3515,7 +3516,7 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 			Result: resultSpec,
 		},
 	}
-	if goResult == "string" || goResult == "int64" || goResult == "int32" || goResult == "int16" || goResult == "int8" || goResult == "uint" || goResult == "uint64" || goResult == "uint32" || goResult == "uint16" || goResult == "uint8" || goResult == "float32" || goResult == "OptionalInt" || goResult == "OptionalString" {
+	if goResult == "string" || goResult == "int64" || goResult == "int32" || goResult == "int16" || goResult == "int8" || goResult == "uint" || goResult == "uint64" || goResult == "uint32" || goResult == "uint16" || goResult == "uint8" || goResult == "OptionalInt" || goResult == "OptionalString" {
 		// Setters for unmeasured scalar widths stay unmeasured, and so
 		// does a setter taking an optional: what the getter answers
 		// in two result registers the setter takes in x0 and x1, and
@@ -3524,8 +3525,17 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 	}
 	if hasSetter {
 		setterArg := swiftcall.ArgSpec{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1}
-		if goResult == "float64" {
+		switch goResult {
+		case "float64":
 			setterArg.Kind = swiftcall.KindFloat
+		case "float32":
+			// A Float travels in s0, the low 32 bits of v0, as the
+			// getter answers it; the setter takes the same
+			// placement. Measured on the fixture in
+			// TestTypeLowerProperties, both directions, against a
+			// widened Double in the same register (reads 0) and an
+			// Int in x0 (reads the stale s0).
+			setterArg.Kind, setterArg.Width, setterArg.Align = swiftcall.KindFloat, 4, 4
 		}
 		pb.SetterPlan = swiftcall.Plan{
 			Symbol: setter,
@@ -4458,9 +4468,9 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 		fmt.Fprintf(b, "\tif err != nil { return %s, err }\n", zero)
 		b.WriteString(receiverResultExpr(typ))
 		if property.HasSetter {
-			fmt.Fprintf(b, "func (v *%s) Set%s(x int) error {\n", typeName, property.GoName)
+			fmt.Fprintf(b, "func (v *%s) Set%s(x %s) error {\n", typeName, property.GoName, setterParamType(typ))
 			b.WriteString("\tif err := v.check(nil); err != nil { return err }\n")
-			fmt.Fprintf(b, "\t_, err := %s.Execute(v.lib.%s, %s, 0, []swiftcall.Arg{swiftcall.Int(uintptr(x))})\n\truntime.KeepAlive(v)\n\treturn err\n}\n\n", planVar(typeName+property.GoName+"Setter"), symbolVar(typeName+property.GoName+"Setter"), self)
+			fmt.Fprintf(b, "\t_, err := %s.Execute(v.lib.%s, %s, 0, []swiftcall.Arg{%s})\n\truntime.KeepAlive(v)\n\treturn err\n}\n\n", planVar(typeName+property.GoName+"Setter"), symbolVar(typeName+property.GoName+"Setter"), self, setterArgExpr(typ))
 		}
 	}
 	for _, subscript := range receiver.Subscripts {
@@ -4531,6 +4541,25 @@ func emitReceiverArgs(b *bytes.Buffer, params []string, prefix, fail string) {
 			fmt.Fprintf(b, "\targs = append(args, swiftcall.Float(math.Float64bits(%s)))\n", name)
 		}
 	}
+}
+
+// setterParamType is the Go parameter type of a property setter. A Float
+// setter takes a float32; every other admitted setter takes the Int the
+// setter suite writes.
+func setterParamType(goType string) string {
+	if goType == "float32" {
+		return "float32"
+	}
+	return "int"
+}
+
+// setterArgExpr renders the one swiftcall.Arg a property setter passes: the
+// bits of a Float in the low 32 of a v register, or an Int in x0.
+func setterArgExpr(goType string) string {
+	if goType == "float32" {
+		return "swiftcall.Float(uint64(math.Float32bits(x)))"
+	}
+	return "swiftcall.Int(uintptr(x))"
 }
 
 // receiverResultExpr renders the tail of a receiver member: how the words the

@@ -75,6 +75,41 @@ func TestTypeLowerMutationTeeth(t *testing.T) {
 			old:    "return OptionalString{}, nil\n\t}",
 			new:    "return OptionalString{Some: true}, nil\n\t}",
 		},
+		{
+			// TL-5. THE FLOAT SETTER PASSES THE BITS IN X0.
+			//
+			// The callee reads s0, which the setter never wrote, so
+			// the stored Float is whatever s0 last held and the
+			// readback disagrees with the value written.
+			name:   "the Float setter passes the bits in x0",
+			gate:   "TestTypeLowerProperties",
+			header: "func (v *TlxFloat) SetRatio(x float32) error {",
+			old:    "swiftcall.Float(uint64(math.Float32bits(x)))",
+			new:    "swiftcall.Int(uintptr(math.Float32bits(x)))",
+		},
+		{
+			// TL-6. THE FLOAT SETTER WIDENS TO A DOUBLE.
+			//
+			// A Double's low 32 bits are what s0 reads, and for 2.5
+			// and -1.25 they are zero: the Swift side stores 0.
+			name:   "the Float setter widens to a Double",
+			gate:   "TestTypeLowerProperties",
+			header: "func (v *TlxFloat) SetRatio(x float32) error {",
+			old:    "swiftcall.Float(uint64(math.Float32bits(x)))",
+			new:    "swiftcall.Float(math.Float64bits(float64(x)))",
+		},
+		{
+			// TL-7. THE FLOAT GETTER READS D0 AS A DOUBLE.
+			//
+			// A Float return writes s0 and zeroes the rest of v0,
+			// so the word read as a Double is a denormal that
+			// narrows to 0 where Swift answers 0.75.
+			name:   "the Float getter reads d0 as a Double",
+			gate:   "TestTypeLowerProperties",
+			header: "func (v *TlxFloat) Ratio() (float32, error) {",
+			old:    "return math.Float32frombits(uint32(result.F[0][0])), nil",
+			new:    "return float32(math.Float64frombits(uint64(result.F[0][0]))), nil",
+		},
 	})
 }
 
