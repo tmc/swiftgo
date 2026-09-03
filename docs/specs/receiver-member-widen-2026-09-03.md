@@ -172,3 +172,11 @@ row this slice moves.
 - scratch/rmw-cryptokit-1.log: ./internal/cryptokit, RUN 70, ok
   (generated output byte-identical).
 - The full ./swiftgen package gate at 2a96db4 is not in this record.
+
+## Census at 2a96db4 (appended after the run finished)
+
+scratch/census-2a96db4.jsonl, numbers-2a96db4.txt: accepted 2951 of
+42841 reachable; left the two refusal families 27, reached accepted 27,
+entered another bucket 0, lost 0; 28 gains from outside the families
+(the property getters above) and none of the 11 mutating Void methods.
+The prediction in the section above held on every count.
