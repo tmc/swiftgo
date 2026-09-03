@@ -1695,7 +1695,8 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// lifted enum, which has no receiver route.
 		// 29 -> 31: AexThrowingInitText.text and AexSharedInitText.text
 		// (abi-edge-throwing-init).
-		"property accessor is unresolved or unsupported": 31,
+		// 31 -> 32: RmwOptionalInit.limit.getter (receiver-member-widen).
+		"property accessor is unresolved or unsupported": 32,
 		"receiver parent is not a resilient struct":      2,
 		// D1 split the string above. It covered four unrelated
 		// mechanisms; these two name two of them, and the classifier's
