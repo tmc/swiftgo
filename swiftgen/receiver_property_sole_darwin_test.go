@@ -31,7 +31,10 @@ func TestReceiverPropertyTypeSoleCounterfactual(t *testing.T) {
 			target[refusal.Index] = true
 		}
 	}
-	if got, want := len(target), 495; got != want {
+	// 495 until the main-pi-session merge: twelve of the properties
+	// are out of reach at macOS 26.0 and are now named unavailable
+	// before their type is looked at.
+	if got, want := len(target), 483; got != want {
 		t.Fatalf("receiver property type population = %d, want %d", got, want)
 	}
 
@@ -47,7 +50,7 @@ func TestReceiverPropertyTypeSoleCounterfactual(t *testing.T) {
 	}
 
 	wantBlockers := map[string]int{
-		"property accessor is unresolved or unsupported":                                          492,
+		"property accessor is unresolved or unsupported":                                          480,
 		"accessor-coroutine: coroutine accessor _modify; the yield-once convention is unmeasured": 3,
 	}
 	if got := receiverPropertyExpectedNext(parsed.Decls, target); !reflect.DeepEqual(got, wantBlockers) {

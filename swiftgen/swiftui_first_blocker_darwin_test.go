@@ -82,13 +82,20 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 	// causing a receiver wrapper to be built for that type at all. No
 	// other family moved, so nothing was reclassified: both rows left the
 	// refused set by being bound.
+	// The main-pi-session merge names a receiver member out of reach at
+	// the target by its own availability clause before any other
+	// predicate runs, so 116 rows moved into "macOS unavailable" (83 ->
+	// 199) out of eleven other families, the largest being receiver
+	// initializer selection (-35), receiver method selection (-20) and
+	// generic runtime witness table (-19). Module total, refused and
+	// accepted (412) are unchanged: a pure re-labeling.
 	wantFamilies := map[string]int{
 		"Swift callback":                        3,
 		"accessor coroutine":                    5,
-		"actor isolation":                       399,
-		"async call convention":                 8,
+		"actor isolation":                       390,
+		"async call convention":                 7,
 		"deinitializer":                         15,
-		"emit-into-client linkage":              594,
+		"emit-into-client linkage":              590,
 		"extension initializer mangling":        3,
 		"extension receiver wrapper":            9,
 		"extension target in foreign module":    560,
@@ -102,10 +109,10 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		"generic receiver parent":               394,
 		"generic runtime layout constraint":     2,
 		"generic runtime substitution map":      160,
-		"generic runtime witness table":         588,
-		"inlinable symbol resolution":           91,
+		"generic runtime witness table":         569,
+		"inlinable symbol resolution":           85,
 		"inout parameter storage":               50,
-		"macOS unavailable":                     83,
+		"macOS unavailable":                     199,
 		"mutating self storage":                 21,
 		"nested extension":                      21,
 		"nested receiver kind":                  8,
@@ -113,12 +120,12 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		"parameter type lowering":               72,
 		"protocol witness dispatch":             25,
 		"receiver inheritance":                  3,
-		"receiver initializer selection":        192,
+		"receiver initializer selection":        157,
 		"receiver inout storage":                1,
-		"receiver method selection":             119,
+		"receiver method selection":             99,
 		"receiver parent kind":                  38,
-		"receiver property accessor selection":  138,
-		"receiver property type lowering":       495,
+		"receiver property accessor selection":  132,
+		"receiver property type lowering":       483,
 		"result type lowering":                  3,
 		"static member metatype":                17,
 		"subscript receiver":                    9,
@@ -127,9 +134,9 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		// to receiver initializer selection (189 -> 192), 2 to protocol
 		// witness dispatch (23 -> 25). Refused stays 5739.
 		"top-level kind is not a function":  679,
-		"unmeasured standard type lowering": 13,
+		"unmeasured standard type lowering": 10,
 		"unnamed declaration":               1,
-		"unsupported scalar or vector type": 11,
+		"unsupported scalar or vector type": 10,
 		// The static surface (docs/specs/static-surface-by-metadata-2026-09-02.md):
 		// 5744 -> 5743 refused (SurroundingsEffect.dim accepted). "static
 		// receiver property" (64) is gone: the receiver path now reports
@@ -235,6 +242,12 @@ func swiftUIFirstBlockerCounts(t *testing.T, refusals []Refusal) map[string]int 
 }
 
 func swiftUIFirstBlockerFamily(reason string) (string, bool) {
+	// Since the main-pi-session merge a receiver member out of reach at
+	// the target is named with its own availability clause ("introduced
+	// in macOS 26.1; ...") instead of the module-wide spelling below.
+	if strings.HasPrefix(reason, "unavailable: ") {
+		return "macOS unavailable", true
+	}
 	switch reason {
 	case "not a function; only functions are bound":
 		return "top-level kind is not a function", true

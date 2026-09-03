@@ -141,8 +141,12 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 		"frozen receiver":            20,
 		"generic receiver parent":    51,
 		"protocol witness dispatch":  2,
-		"receiver method selection":  273,
-		"receiver parent kind":       1,
+		// 273 until the main-pi-session merge named unavailable
+		// receiver members ahead of method selection: 115 of the
+		// 273 are out of reach at macOS 26.0.
+		"macOS unavailable":         115,
+		"receiver method selection": 158,
+		"receiver parent kind":      1,
 		// "static member metatype" until the static surface
 		// (docs/specs/static-surface-by-metadata-2026-09-02.md): the one
 		// static member here is a class's, which the static-method

@@ -175,6 +175,47 @@ var throwingInitValueChainGains = map[string][]string{
 // with admission by shape every resilient struct in the module is admitted
 // at once, so any parent that moved something the search did not find would
 // show up here as an identity no map names.
+// boundWithoutChain names the frozen gains that the main-pi-session merge
+// binds with chains off as well as on. It removed the NestedInExtension skip
+// from receiverBindings, so a NIST key nominal nested in an extension goes
+// through ordinary receiver admission: its compactRepresentable initializer,
+// its throwing init(pemRepresentation:) and its pemRepresentation getter
+// bind as plain receiver members. They stay in the maps above because those
+// record the symbols each slice measured; here they are taken out of the
+// chain delta and asserted present in the chain-off set instead.
+var boundWithoutChain = map[string]bool{
+	"CryptoKit.P256.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool)": true,
+	"CryptoKit.P256.KeyAgreement.PrivateKey.init(pemRepresentation: Swift.String)":  true,
+	"CryptoKit.P256.KeyAgreement.PrivateKey.pemRepresentation.getter":               true,
+	"CryptoKit.P256.KeyAgreement.PublicKey.init(pemRepresentation: Swift.String)":   true,
+	"CryptoKit.P256.KeyAgreement.PublicKey.pemRepresentation.getter":                true,
+	"CryptoKit.P256.Signing.PrivateKey.init(compactRepresentable: Swift.Bool)":      true,
+	"CryptoKit.P256.Signing.PrivateKey.init(pemRepresentation: Swift.String)":       true,
+	"CryptoKit.P256.Signing.PrivateKey.pemRepresentation.getter":                    true,
+	"CryptoKit.P256.Signing.PublicKey.init(pemRepresentation: Swift.String)":        true,
+	"CryptoKit.P256.Signing.PublicKey.pemRepresentation.getter":                     true,
+	"CryptoKit.P384.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool)": true,
+	"CryptoKit.P384.KeyAgreement.PrivateKey.init(pemRepresentation: Swift.String)":  true,
+	"CryptoKit.P384.KeyAgreement.PrivateKey.pemRepresentation.getter":               true,
+	"CryptoKit.P384.KeyAgreement.PublicKey.init(pemRepresentation: Swift.String)":   true,
+	"CryptoKit.P384.KeyAgreement.PublicKey.pemRepresentation.getter":                true,
+	"CryptoKit.P384.Signing.PrivateKey.init(compactRepresentable: Swift.Bool)":      true,
+	"CryptoKit.P384.Signing.PrivateKey.init(pemRepresentation: Swift.String)":       true,
+	"CryptoKit.P384.Signing.PrivateKey.pemRepresentation.getter":                    true,
+	"CryptoKit.P384.Signing.PublicKey.init(pemRepresentation: Swift.String)":        true,
+	"CryptoKit.P384.Signing.PublicKey.pemRepresentation.getter":                     true,
+	"CryptoKit.P521.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool)": true,
+	"CryptoKit.P521.KeyAgreement.PrivateKey.init(pemRepresentation: Swift.String)":  true,
+	"CryptoKit.P521.KeyAgreement.PrivateKey.pemRepresentation.getter":               true,
+	"CryptoKit.P521.KeyAgreement.PublicKey.init(pemRepresentation: Swift.String)":   true,
+	"CryptoKit.P521.KeyAgreement.PublicKey.pemRepresentation.getter":                true,
+	"CryptoKit.P521.Signing.PrivateKey.init(compactRepresentable: Swift.Bool)":      true,
+	"CryptoKit.P521.Signing.PrivateKey.init(pemRepresentation: Swift.String)":       true,
+	"CryptoKit.P521.Signing.PrivateKey.pemRepresentation.getter":                    true,
+	"CryptoKit.P521.Signing.PublicKey.init(pemRepresentation: Swift.String)":        true,
+	"CryptoKit.P521.Signing.PublicKey.pemRepresentation.getter":                     true,
+}
+
 func TestCryptoKitValueChainMovesExactlyTheMeasuredDeclarations(t *testing.T) {
 	sdk, err := exec.Command("xcrun", "--show-sdk-path").Output()
 	if err != nil {
@@ -221,8 +262,13 @@ func TestCryptoKitValueChainMovesExactlyTheMeasuredDeclarations(t *testing.T) {
 	// is inside this gate's delta and none of it leaks into the baseline.
 	// Chain-on went 71 -> 81; the ten are the two Curve25519 PrivateKey
 	// maps and the six `publicKey` getters added to the NIST maps above.
+	//
+	// Chain-off 24 -> 54 with the main-pi-session merge, which removed
+	// the NestedInExtension skip from receiverBindings: a nominal nested
+	// in an extension now goes through ordinary receiver admission, and
+	// thirty CryptoKit members bind without any chain.
 	off := generate(true)
-	requireAccepted(t, "chain off", len(off.Accepted), len(off.Refused), 24)
+	requireAccepted(t, "chain off", len(off.Accepted), len(off.Refused), 54)
 	// Throwing initializers (docs/specs/abi-edge-throwing-init-2026-09-02.md)
 	// added 18 on the chain: twelve init(pemRepresentation:) and six
 	// pemRepresentation getters, 71 -> 89 on its own branch. Measured on
@@ -240,7 +286,22 @@ func TestCryptoKitValueChainMovesExactlyTheMeasuredDeclarations(t *testing.T) {
 			if _, dup := want[identity]; dup {
 				t.Fatalf("identity %q is frozen twice", identity)
 			}
+			if boundWithoutChain[identity] {
+				continue
+			}
 			want[identity] = symbols
+		}
+	}
+	// The thirty identities bound without a chain must be in the
+	// chain-off set: a name here that the merge stopped binding would
+	// otherwise vanish from both sides of the delta unnoticed.
+	offByIdentity := make(map[string]bool, len(off.Accepted))
+	for _, a := range off.Accepted {
+		offByIdentity[a.Identity] = true
+	}
+	for identity := range boundWithoutChain {
+		if !offByIdentity[identity] {
+			t.Errorf("%s is not accepted with chains off; it is frozen as bound by ordinary receiver admission", identity)
 		}
 	}
 	merge(sha2ValueChainGains)
