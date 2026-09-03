@@ -49,6 +49,16 @@ type Config struct {
 	// It is part of the oracle program and so part of what the oracle
 	// binary is cached under.
 	Preamble string
+	// Disagree inverts the comparison: every case must DIFFER from its
+	// Swift expectation. It exists for one negative control. A bound
+	// hash(into:) answers Hasher.finalize(), and Hasher is seeded per
+	// process from random bytes unless SWIFT_DETERMINISTIC_HASHING was set
+	// when libswiftCore loaded; the generated hash differential runs with
+	// Disagree when that variable is absent, so that agreement — which
+	// then means the Go side is not reading a hash at all — is the
+	// failure. A collision between two 128-bit seeds is not a case this
+	// reads as a defect.
+	Disagree bool
 }
 
 // A Case is one differential comparison: a Swift expression and the Go binding
@@ -167,6 +177,12 @@ func swiftgoVerifyFrame<T>(_ value: T) -> String {
 		}
 		got := c.Go()
 		want := string(wantBytes)
+		if cfg.Disagree {
+			if got == want {
+				r.Errorf("%s: Go = %s equals Swift = %s in two processes that were not given one Hasher seed", c.Name, got, want)
+			}
+			continue
+		}
 		if got != want {
 			r.Errorf("%s: Go = %s, Swift = %s", c.Name, got, want)
 		}

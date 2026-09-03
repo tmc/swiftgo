@@ -255,6 +255,12 @@ var mutationManifest = []manifestEntry{
 		anchor: "uintptr(value.Pointer())+8, args)"},
 	{name: "the receiver Int64 lowering is removed", test: "TestPlan013LWCRMutationTeeth", gate: "TestPlan013LWCRRoundTrip", nullControl: "runTreeMutationTeeth",
 		anchor: "return \"int64\", true"},
+	{name: "the hash(into:) finalize call is skipped", test: "TestHasherIntoMutationTeeth", gate: "TestHasherIntoDifferential", nullControl: "runTreeMutationTeeth",
+		anchor: "swiftcall.Result{R1: (*hasher)[0]}, error(nil)"},
+	{name: "the hash(into:) Hasher.init call is skipped", test: "TestHasherIntoMutationTeeth", gate: "TestHasherIntoDifferential", nullControl: "runTreeMutationTeeth",
+		anchor: "Execute(v.lib.%s, 0, hasherAddr, nil)"},
+	{name: "the Hasher storage is smaller than MemoryLayout<Hasher>.size", test: "TestHasherIntoMutationTeeth", gate: "TestHasherStorageMeasured", nullControl: "runTreeMutationTeeth",
+		anchor: "hasherStorageWords = 1"},
 
 	// TestB4cNonTrivialInOutTeeth (b4b_inout_teeth_darwin_test.go).
 	{name: "the resilient parameter classified from its private stored fields", test: "TestB4cNonTrivialInOutTeeth", gate: "TestB4cNonTrivialInOutAdmission", nullControl: "runTreeMutationTeeth",

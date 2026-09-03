@@ -658,6 +658,11 @@ var stdlibNominals = map[string]Nominal{
 	"Int16": Struct,
 	"Int32": Struct,
 	"Int64": Struct,
+	// Hasher is s6HasherV: swiftfixture's HasherxPair.hash(into:) is
+	// $s12swiftfixture11HasherxPairV4hash4intoys6HasherVz_tF, and the
+	// stdlib's own entry points are $ss6HasherVABycfC (init()) and
+	// $ss6HasherV8finalizeSiyF (finalize()).
+	"Hasher": Struct,
 }
 
 // EncodeType encodes a type as it appears in a function signature.
