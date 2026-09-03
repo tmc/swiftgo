@@ -42,7 +42,9 @@ func TestB3FrameworkSoleCounterfactual(t *testing.T) {
 	// getters of SwiftUI.ProgressiveImmersionStyle (initialImmersionAmount,
 	// maximumImmersionAmount, minimumImmersionAmount), refused before as
 	// "unsupported property type". Nothing was lost.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 416)
+	// 416 -> 417: hasher-inout (docs/specs/hasher-inout-2026-09-03.md) bound
+	// SwiftUI.__DesignTimeSelectionIdentifier.hash(into:) as Hash().
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 417)
 
 	type familyCount = struct {
 		Population int

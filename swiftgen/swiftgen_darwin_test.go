@@ -635,6 +635,12 @@ func TestGenerateFixture(t *testing.T) {
 		"G1mxThreeArrays",
 		"G1mxThreeStrings",
 		"GetDestroyCount",
+		// hasher-inout added four fixture functions: three MemoryLayout<Hasher>
+		// measurements and the finalize-equals-hashValue oracle (176 -> 180).
+		"HasherxAlignment",
+		"HasherxFinalizeMatchesHashValue",
+		"HasherxSize",
+		"HasherxStride",
 		// B4: the trivial inout. Its Go signature takes *int, and it is
 		// the first accepted binding whose Swift declaration returns
 		// Void: what it answers with is the writeback.

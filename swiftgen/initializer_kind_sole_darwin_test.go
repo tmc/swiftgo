@@ -102,7 +102,12 @@ func TestInitializerCensus(t *testing.T) {
 			// owned values: IndexSet.Index.description, PredicateError.debugDescription,
 			// TimeZone.identifier and Calendar.RecurrenceRule.End.occurrences
 			// (docs/specs/owned-value-props-2026-09-03.md).
-			total: 6645, accepted: 587, refused: 6058, population: 186,
+			// 587 -> 598: hasher-inout (docs/specs/hasher-inout-2026-09-03.md)
+			// bound hash(into:) on eleven bound Foundation receivers:
+			// AffineTransform, CharacterSet, Date, DateInterval, IndexPath,
+			// IndexSet, Locale, PersonNameComponents, URL, URLComponents
+			// and UUID; the population is unchanged.
+			total: 6645, accepted: 598, refused: 6047, population: 186,
 			blockers: map[string]int{
 				"frozen receiver":         3,
 				"generic receiver parent": 15,
@@ -130,7 +135,8 @@ func TestInitializerCensus(t *testing.T) {
 			// (docs/specs/optfloat-prop-2026-09-03.md) bound the three
 			// Double? getters of ProgressiveImmersionStyle; the
 			// population is unchanged because no initializer moved.
-			total: 6151, accepted: 416, refused: 5735, population: 261,
+			// 416 -> 417: hasher-inout bound SwiftUI.__DesignTimeSelectionIdentifier.hash(into:).
+			total: 6151, accepted: 417, refused: 5734, population: 261,
 			blockers: map[string]int{
 				"frozen receiver":         12,
 				"generic receiver parent": 51,

@@ -255,6 +255,12 @@ var mutationManifest = []manifestEntry{
 		anchor: "uintptr(value.Pointer())+8, args)"},
 	{name: "the receiver Int64 lowering is removed", test: "TestPlan013LWCRMutationTeeth", gate: "TestPlan013LWCRRoundTrip", nullControl: "runTreeMutationTeeth",
 		anchor: "return \"int64\", true"},
+	{name: "the hash(into:) finalize call is skipped", test: "TestHasherIntoMutationTeeth", gate: "TestHasherIntoDifferential", nullControl: "runTreeMutationTeeth",
+		anchor: "swiftcall.Result{R1: (*hasher)[0]}, error(nil)"},
+	{name: "the hash(into:) Hasher.init call is skipped", test: "TestHasherIntoMutationTeeth", gate: "TestHasherIntoDifferential", nullControl: "runTreeMutationTeeth",
+		anchor: "Execute(v.lib.%s, 0, hasherAddr, nil)"},
+	{name: "the Hasher storage is smaller than MemoryLayout<Hasher>.size", test: "TestHasherIntoMutationTeeth", gate: "TestHasherStorageMeasured", nullControl: "runTreeMutationTeeth",
+		anchor: "hasherStorageWords = 1"},
 
 	// TestB4cNonTrivialInOutTeeth (b4b_inout_teeth_darwin_test.go).
 	{name: "the resilient parameter classified from its private stored fields", test: "TestB4cNonTrivialInOutTeeth", gate: "TestB4cNonTrivialInOutAdmission", nullControl: "runTreeMutationTeeth",
@@ -902,6 +908,7 @@ var untaggedTeethAllowlist = map[string]string{
 	"TestGeneratedNonFinalSubscriptCall": "runs one unmutated generated subscript getter/setter call as the default acceptance gate; it applies no mutation. Measured cost on DEV: 0.5s",
 	"TestPlan013CompoundBindingsExecute": "runs the six unmutated plan 013 initializer/getter pairs once as their execution gate; it applies no mutation. Measured cost on DEV: 1.4s",
 	"TestPlan013LWCRRoundTrip":           "generates the four plan 013 LightweightCodeRequirements bindings and runs their unmutated differential once. Measured cost on DEV: under 3s",
+	"TestHasherIntoDifferential":         "runs the unmutated generated TestHashIntoDifferential twice, once with SWIFT_DETERMINISTIC_HASHING set (Go and Swift must agree) and once without it (they must disagree, the negative control); it applies no mutation and iterates no case table. Measured cost on DEV: 2.7s, of which the two child runs are 1.3s and 0.6s (scratch/logs/hasher-second.log)",
 
 	// Both entries below are null controls, and a null control belongs in the
 	// default build: tagging it would mean the ordinary command can no longer

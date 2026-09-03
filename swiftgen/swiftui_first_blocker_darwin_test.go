@@ -32,7 +32,9 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 	// getters of SwiftUI.ProgressiveImmersionStyle (initialImmersionAmount,
 	// maximumImmersionAmount, minimumImmersionAmount), refused before as
 	// "unsupported property type". Nothing was lost.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(res.Accepted), len(res.Refused), 416)
+	// 416 -> 417: hasher-inout (docs/specs/hasher-inout-2026-09-03.md) bound
+	// SwiftUI.__DesignTimeSelectionIdentifier.hash(into:) as Hash().
+	requireAcceptedBaseline(t, len(parsed.Decls), len(res.Accepted), len(res.Refused), 417)
 
 	type row struct {
 		reason string
@@ -100,7 +102,7 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 	wantFamilies := map[string]int{
 		"Swift callback":                        3,
 		"accessor coroutine":                    5,
-		"actor isolation":                       390,
+		"actor isolation":                       358,
 		"async call convention":                 7,
 		"deinitializer":                         15,
 		"emit-into-client linkage":              590,
@@ -112,14 +114,21 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		"extension target missing or ambiguous": 2,
 		"extension with conformance":            107,
 		"extension with where clause":           85,
-		"frozen receiver":                       150,
-		"generic parameter metadata":            252,
-		"generic receiver parent":               394,
+		"frozen receiver":                       146,
+		"generic parameter metadata":            251,
+		"generic receiver parent":               383,
 		"generic runtime layout constraint":     2,
 		"generic runtime substitution map":      160,
-		"generic runtime witness table":         569,
+		"generic runtime witness table":         568,
 		"inlinable symbol resolution":           85,
-		"inout parameter storage":               50,
+		// hasher-inout (docs/specs/hasher-inout-2026-09-03.md): 40 rows
+		// left "inout parameter storage" (50 -> 10), every one a
+		// hash(into: inout Swift.Hasher) that swiftinterface no longer
+		// refuses. One, SwiftUI.__DesignTimeSelectionIdentifier, is
+		// accepted (413 -> 414); the other 39 are on receivers no wrapper
+		// is built for and now surface the receiver-inout reason
+		// ("receiver inout storage" 1 -> 40).
+		"inout parameter storage":               10,
 		"macOS unavailable":                     199,
 		"mutating self storage":                 21,
 		"nested extension":                      21,
@@ -129,9 +138,9 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		"protocol witness dispatch":             25,
 		"receiver inheritance":                  3,
 		"receiver initializer selection":        157,
-		"receiver inout storage":                1,
-		"receiver method selection":             99,
-		"receiver parent kind":                  38,
+		"receiver inout storage":                40,
+		"receiver method selection":             54,
+		"receiver parent kind":                  35,
 		// K8 (docs/specs/owned-value-props-2026-09-03.md): 28 rows left
 		// "receiver property accessor selection" (132 -> 104). 27 are
 		// hashValue getters on init-less structs held as owned values,
@@ -146,8 +155,13 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		// getters of ProgressiveImmersionStyle, 413 -> 416) and seven
 		// are now refused by their accessor (104 -> 111). Refused
 		// 5738 -> 5735 by exactly the three.
+		// Census hygiene (docs/specs/census-hygiene-2026-09-03.md):
+		// a getter typed Swift.Never is named "noreturn result" ahead of
+		// the property-type table, 10 more rows out of receiver property
+		// type lowering (473 -> 463).
 		"receiver property accessor selection": 111,
-		"receiver property type lowering":      473,
+		"receiver property type lowering":      463,
+		"noreturn result":                      10,
 		"result type lowering":                 3,
 		"static member metatype":               17,
 		"subscript receiver":                   9,
@@ -155,7 +169,15 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		// slice (docs/specs/abi-edge-throwing-init-2026-09-02.md): 3 moved
 		// to receiver initializer selection (189 -> 192), 2 to protocol
 		// witness dispatch (23 -> 25). Refused stays 5739.
-		"top-level kind is not a function":  679,
+		// Census hygiene (docs/specs/census-hygiene-2026-09-03.md): a
+		// nested struct, enum or class declaration is refused as "not a
+		// function" by receiverRefusalKind instead of by whichever arm
+		// its parent or verdict reached first. 97 rows moved in: receiver
+		// method selection -45, actor isolation -32, generic receiver
+		// parent -11, frozen receiver -4, receiver parent kind -3,
+		// generic parameter metadata -1, generic runtime witness table
+		// -1. Refused stays 5738 and accepted 413: a pure re-labeling.
+		"top-level kind is not a function":  776,
 		"unmeasured standard type lowering": 10,
 		"unnamed declaration":               1,
 		"unsupported scalar or vector type": 10,
@@ -185,10 +207,12 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 	if !reflect.DeepEqual(families, wantFamilies) {
 		t.Fatalf("first-blocker families = %#v, want %#v", families, wantFamilies)
 	}
+	// Census hygiene: the 97 nested nominals that joined the family are
+	// 82 structs (636 -> 718) and 15 enums (28 -> 43); no class.
 	wantNotFunctionKinds := map[string]int{
 		"class":  15,
-		"enum":   28,
-		"struct": 636,
+		"enum":   43,
+		"struct": 718,
 	}
 	if got := kinds["top-level kind is not a function"]; !reflect.DeepEqual(got, wantNotFunctionKinds) {
 		t.Fatalf("not-a-function declaration kinds = %#v, want %#v", got, wantNotFunctionKinds)
@@ -275,6 +299,8 @@ func swiftUIFirstBlockerFamily(reason string) (string, bool) {
 		return "top-level kind is not a function", true
 	case "unsupported property type":
 		return "receiver property type lowering", true
+	case noreturnResultReason:
+		return "noreturn result", true
 	case "emit-into-client: body is emitted into the client; no ABI symbol exists to call":
 		return "emit-into-client linkage", true
 	case "actor-isolated: actor-isolated declaration":

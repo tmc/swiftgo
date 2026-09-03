@@ -42,7 +42,9 @@ func TestStoredLetDecisionSiteCounterfactual(t *testing.T) {
 	// getters of SwiftUI.ProgressiveImmersionStyle (initialImmersionAmount,
 	// maximumImmersionAmount, minimumImmersionAmount), refused before as
 	// "unsupported property type". Nothing was lost.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(current.Accepted), len(current.Refused), 416)
+	// 416 -> 417: hasher-inout (docs/specs/hasher-inout-2026-09-03.md) bound
+	// SwiftUI.__DesignTimeSelectionIdentifier.hash(into:) as Hash().
+	requireAcceptedBaseline(t, len(parsed.Decls), len(current.Accepted), len(current.Refused), 417)
 	if len(population) == 0 {
 		t.Fatal("no stored let reached property accessor derivation")
 	}

@@ -604,6 +604,14 @@ type MethodBinding struct {
 	// only answer is whether it threw and the receiver path compares
 	// values.
 	Throws bool
+	// HashInto marks a bound hash(into: inout Swift.Hasher). The Go method
+	// takes no parameters and answers the finalized Int: the Hasher is
+	// storage the method allocates, initializes with Hasher.init(), lends
+	// to the callee through the inout address in x0, and consumes with
+	// Hasher.finalize(). See hasher.go. Params and Labels are empty; Plan
+	// is the callee's own call, and the two stdlib calls have package-wide
+	// plans.
+	HashInto bool
 	// ValueResult and ValueResultGo name the resilient struct this method
 	// answers by value, empty when it answers Void or a scalar. The call
 	// writes it through the indirect-result register into storage the
@@ -1896,6 +1904,14 @@ func receiverDeclAccepted(receiver ReceiverBinding, d *swiftinterface.Decl) bool
 		// this method's. Matching on the name alone would credit an
 		// overload the generator refused to the one it bound.
 		for _, method := range receiver.Methods {
+			if method.HashInto {
+				// The bound method has no Go parameters, so the
+				// match is against the declaration's own shape.
+				if isHashInto(d) {
+					return true
+				}
+				continue
+			}
 			if d.Name != method.SwiftName || len(d.Params) != len(method.Params) {
 				continue
 			}
@@ -1944,6 +1960,12 @@ func receiverDeclSymbols(receiver ReceiverBinding, d *swiftinterface.Decl) []str
 		}
 	case swiftinterface.KindFunc:
 		for _, method := range receiver.Methods {
+			if method.HashInto {
+				if isHashInto(d) {
+					return []string{method.Symbol, hasherInitSymbol, hasherFinalizeSymbol}
+				}
+				continue
+			}
 			if d.Name != method.SwiftName || len(d.Params) != len(method.Params) ||
 				!receiverParamsMatch(d.Params, method.Params, method.Labels) {
 				continue
@@ -3253,6 +3275,12 @@ func (g *Generator) methodBinding(d *swiftinterface.Decl, gr *receiverGroup, typ
 			return mb, true
 		}
 	}
+	if isHashInto(d) {
+		// hash(into:) is a Void method with an inout parameter, which
+		// neither the receiver path nor the value chain admits; its
+		// own arm is in hasher.go.
+		return g.hashIntoMethodBinding(d, gr, typeName, goName)
+	}
 	params, labels, ok := receiverParams(d.Params)
 	if !ok || len(d.Results) != 1 {
 		return MethodBinding{}, false
@@ -4192,6 +4220,12 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 		}
 		emitPlan(&b, planVar(bind.GoName), bind.Plan)
 	}
+	if packageUsesHashInto(res) {
+		// The two stdlib calls around every bound hash(into:), emitted
+		// once: the plans are the same for every receiver.
+		emitPlan(&b, planVar(hasherInitPlanName), hasherInitPlan())
+		emitPlan(&b, planVar(hasherFinalizePlanName), hasherFinalizePlan())
+	}
 	for _, receiver := range res.Receivers {
 		emitPlan(&b, planVar(receiver.GoName+"Metadata"), receiver.MetadataPlan)
 		for _, in := range receiver.initializers() {
@@ -4277,6 +4311,11 @@ type handleSymbol struct{ name, field string }
 // apart.
 func handleSymbols(res *Result) []handleSymbol {
 	var out []handleSymbol
+	if packageUsesHashInto(res) {
+		// libswiftCore's, not the image's: Open resolves a $ss symbol
+		// through the runtime.
+		out = append(out, handleSymbol{hasherInitSymbol, symbolVar(hasherInitPlanName)}, handleSymbol{hasherFinalizeSymbol, symbolVar(hasherFinalizePlanName)})
+	}
 	for _, m := range res.Metadata {
 		out = append(out, handleSymbol{m.Symbol, symbolVar("Metadata" + m.GoName)})
 	}
@@ -4499,7 +4538,10 @@ func (g *Generator) emitHandle(b *bytes.Buffer, pkg string, res *Result) {
 		b.WriteString("\t} {\n")
 		b.WriteString("\t\tvar addr uintptr\n\t\tvar err error\n")
 		if packageUsesRuntime(res) {
-			b.WriteString("\t\tif strings.HasSuffix(s.name, \"Tj\") {\n\t\t\taddr, err = lib.runtime.Symbol(s.name)\n\t\t\tif err != nil {\n\t\t\t\taddr, err = image.Symbol(strings.TrimSuffix(s.name, \"Tj\"))\n\t\t\t}\n\t\t} else {\n\t\t\taddr, err = image.Symbol(s.name)\n\t\t}\n")
+			// A $ss symbol is the standard library's (Hasher.init and
+			// Hasher.finalize) and is resolved through the runtime,
+			// which is libswiftCore; the image is not asked for it.
+			b.WriteString("\t\tif strings.HasPrefix(s.name, \"$ss\") {\n\t\t\taddr, err = lib.runtime.Symbol(s.name)\n\t\t} else if strings.HasSuffix(s.name, \"Tj\") {\n\t\t\taddr, err = lib.runtime.Symbol(s.name)\n\t\t\tif err != nil {\n\t\t\t\taddr, err = image.Symbol(strings.TrimSuffix(s.name, \"Tj\"))\n\t\t\t}\n\t\t} else {\n\t\t\taddr, err = image.Symbol(s.name)\n\t\t}\n")
 		} else {
 			b.WriteString("\t\taddr, err = image.Symbol(s.name)\n")
 		}
@@ -4752,6 +4794,10 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 		}
 		if method.Mutating || method.ValueResult != "" {
 			g.emitValueChainMethod(b, pkg, receiver, method, self)
+			continue
+		}
+		if method.HashInto {
+			g.emitHashIntoMethod(b, pkg, receiver, method, self)
 			continue
 		}
 		// The doc comment names the Swift declaration this method calls
@@ -5546,20 +5592,29 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 	fmt.Fprintf(&b, "// declaration compiled by Swift on identical arguments, and requires the\n")
 	fmt.Fprintf(&b, "// two to produce the same value.\n")
 	b.WriteString("func TestDifferential(t *testing.T) {\n\trequireImage(t)\n")
-	b.WriteString("\tswiftgen.Verify(t, swiftgen.Config{\n")
-	fmt.Fprintf(&b, "\t\tModule: %q,\n", g.Module)
+	// The oracle configuration, written once and reused by the hash(into:)
+	// differential below so that the two tests compile the same program
+	// against the same flags.
+	var cfg bytes.Buffer
+	fmt.Fprintf(&cfg, "\t\tModule: %q,\n", g.Module)
 	if len(g.SwiftImports) > 0 {
-		fmt.Fprintf(&b, "\t\tImports: %s,\n", stringSlice(g.SwiftImports))
+		fmt.Fprintf(&cfg, "\t\tImports: %s,\n", stringSlice(g.SwiftImports))
 	}
-	fmt.Fprintf(&b, "\t\tFlags:  %s,\n", stringSlice(g.SwiftFlags))
-	fmt.Fprintf(&b, "\t\tEnv:    %s,\n", stringSlice(g.SwiftEnv))
+	fmt.Fprintf(&cfg, "\t\tFlags:  %s,\n", stringSlice(g.SwiftFlags))
+	fmt.Fprintf(&cfg, "\t\tEnv:    %s,\n", stringSlice(g.SwiftEnv))
 	// A value of @objc protocol type has no Swift literal: the row's Swift
 	// side needs a conforming TYPE, and no expression declares one. The
 	// program declares it ahead of the expectations.
 	if pre := delegateConformers(&Result{Bound: bound}); pre != "" {
-		fmt.Fprintf(&b, "\t\tPreamble: %q,\n", pre)
+		fmt.Fprintf(&cfg, "\t\tPreamble: %q,\n", pre)
 	}
+	b.WriteString("\tswiftgen.Verify(t, swiftgen.Config{\n")
+	b.Write(cfg.Bytes())
 	b.WriteString("\t}, []swiftgen.Case{\n")
+	// hash(into:) rows are collected apart: they agree across the two
+	// processes only under one seed, so they are a separate test with its
+	// own contract (see hasher.go).
+	var hashCases bytes.Buffer
 	owned := g.ownedValues(bound, receivers)
 	for _, bind := range bound {
 		if bind.ValueResult != "" {
@@ -5676,6 +5731,17 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			if valueChainUndifferentiated(method) {
 				continue
 			}
+			if method.HashInto {
+				for row := 0; row < g.receiverSampleRows(receiver); row++ {
+					swiftArgs := g.receiverSwiftArgs(receiver, row)
+					fmt.Fprintf(&hashCases, "\t\t{\n")
+					fmt.Fprintf(&hashCases, "\t\t\tName: %q,\n", fmt.Sprintf("%s.hash(into:)/%d", receiver.TypeName, row))
+					fmt.Fprintf(&hashCases, "\t\t\tSwift: %q,\n", hashIntoSwiftExpr(receiver, swiftArgs))
+					fmt.Fprintf(&hashCases, "\t\t\tGo: func() string { return verify%s%s(%s) },\n", receiver.GoName, method.GoName, g.receiverGoArgs(receiver, method, row))
+					fmt.Fprintf(&hashCases, "\t\t},\n")
+				}
+				continue
+			}
 			for row := 0; row < g.receiverSampleRows(receiver); row++ {
 				swiftArgs := g.receiverSwiftArgs(receiver, row)
 				swiftExpr := receiver.TypeName + "(" + swiftArgs + ")." + method.SwiftName + "(" + receiverMethodSwiftArgs(receiver, method, row) + ")"
@@ -5734,6 +5800,9 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 		}
 	}
 	b.WriteString("\t})\n}\n")
+	if hashCases.Len() > 0 {
+		emitHashIntoDifferential(&b, cfg.String(), hashCases.String())
+	}
 	for _, bind := range bound {
 		if bind.ValueResult != "" {
 			properties := ownedValuePropertiesFor(owned, bind.ValueResult)

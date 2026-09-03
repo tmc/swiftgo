@@ -2380,6 +2380,18 @@ var measuredInOutPointee = map[string]bool{
 	"Swift.UInt64": true,
 }
 
+// HasherInOutPointee is the one non-integer inout pointee the classifier
+// admits: Swift.Hasher, the parameter of every Hashable conformance's
+// hash(into:). It is not in measuredInOutPointee because its storage is not a
+// word the caller reads back. It is a @frozen, BitwiseCopyable stdlib struct
+// (Swift.swiftinterface: `@frozen public struct Hasher { internal var _core:
+// Swift.Hasher._Core }`, _Core = _TailBuffer(1 word) + _State(8 words)) whose
+// storage the caller allocates, initializes with Hasher.init(), lends to the
+// callee through the inout address, and consumes with Hasher.finalize(). The
+// generator measures that storage against MemoryLayout<Hasher> in its own
+// gate; the classifier only names the type.
+const HasherInOutPointee = "Swift.Hasher"
+
 // declThrows reads the throws effect of the declaration line itself, as
 // distinct from the throws effect of a type the line mentions.
 //
@@ -3111,7 +3123,7 @@ func Classify(d *Decl, handle uintptr) {
 		// leaves one initialized value the handle's Close destroys
 		// exactly once.
 		pointee := strings.TrimSpace(p.Type)
-		if p.InOut && !measuredInOutPointee[pointee] && !strings.HasPrefix(pointee, d.Module+".") {
+		if p.InOut && !measuredInOutPointee[pointee] && pointee != HasherInOutPointee && !strings.HasPrefix(pointee, d.Module+".") {
 			d.Verdict = VerdictUnsupportedShape
 			d.Reason = "inout parameter of type " + pointee +
 				"; only a whole-word integer pointee's storage is measured"

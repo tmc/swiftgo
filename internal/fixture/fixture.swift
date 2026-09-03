@@ -3895,3 +3895,49 @@ public struct OvxReport {
 }
 
 public func ovxMakeReport(_ seed: Int) -> OvxReport { OvxReport(seed: seed) }
+
+// MARK: - hasher-inout: hash(into: inout Swift.Hasher) on a bound receiver
+
+// hasherxSize, hasherxAlignment and hasherxStride are the stdlib's own
+// answer for the storage a Hasher needs. The generator carries the same
+// three numbers as constants, and the hasher gate compares the two: the
+// constant is what the generated Go allocates before it calls
+// Hasher.init(), so a constant smaller than this answer is a buffer the
+// callee overruns.
+public func hasherxSize() -> Int { MemoryLayout<Hasher>.size }
+public func hasherxAlignment() -> Int { MemoryLayout<Hasher>.alignment }
+public func hasherxStride() -> Int { MemoryLayout<Hasher>.stride }
+
+// HasherxPair declares hash(into:) explicitly, which is the shape the SDK
+// census counts: a synthesized conformance prints no hash(into:) line in a
+// .swiftinterface, so the 379 census rows are all explicit declarations.
+// The body combines the two fields asymmetrically so that a binding that
+// hashed only the first, or hashed them in the other order, answers a
+// different Int from Swift's own.
+public struct HasherxPair: Hashable {
+    public var a: Int
+    public var b: Int
+
+    public init(a: Int, b: Int) {
+        self.a = a
+        self.b = b
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(a)
+        hasher.combine(b &* 31)
+    }
+}
+
+// hasherxFinalizeMatchesHashValue is the Swift-side statement of what the
+// Go binding reproduces: Hasher.init(), hash(into:), Hasher.finalize() is
+// exactly hashValue. Its answer does not depend on the per-process Hasher
+// seed, so a plain differential against a separate Swift process can read
+// it; the seed-dependent Int itself is compared by the generated
+// TestHashIntoDifferential under SWIFT_DETERMINISTIC_HASHING.
+public func hasherxFinalizeMatchesHashValue(_ a: Int, _ b: Int) -> Bool {
+    var hasher = Hasher()
+    let pair = HasherxPair(a: a, b: b)
+    pair.hash(into: &hasher)
+    return hasher.finalize() == pair.hashValue
+}

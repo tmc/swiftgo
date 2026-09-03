@@ -1598,6 +1598,11 @@ func packageUsesUnsafe(res *Result) bool {
 	if packageUsesArray(res) {
 		return true
 	}
+	// A bound hash(into:) takes the address of the Hasher storage it
+	// allocates.
+	if packageUsesHashInto(res) {
+		return true
+	}
 	// An emitted owned value's StorageBytes reads its buffer. A result
 	// nominal that already has a receiver wrapper emits no owned-value
 	// wrapper and therefore no StorageBytes method.
