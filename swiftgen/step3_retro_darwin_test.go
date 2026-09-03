@@ -102,7 +102,7 @@ func TestStep3ConformanceSoleRetrodictionTooth(t *testing.T) {
 		}
 		return res.ConformanceSoleRefusal
 	}
-	if got, want := chainOff(), 57; got != want {
+	if got, want := chainOff(), 58; got != want {
 		t.Fatalf("conformance sole refusal with the chain off = %d, want %d", got, want)
 	}
 	for i := range fixtureDecls {
@@ -110,7 +110,7 @@ func TestStep3ConformanceSoleRetrodictionTooth(t *testing.T) {
 			old := fixtureDecls[i].ParentHasInheritance
 			fixtureDecls[i].ParentHasInheritance = false
 			defer func() { fixtureDecls[i].ParentHasInheritance = old }()
-			if got, want := chainOff(), 56; got != want {
+			if got, want := chainOff(), 57; got != want {
 				t.Fatalf("mutated conformance sole refusal with the chain off = %d, want %d", got, want)
 			}
 			return

@@ -1644,7 +1644,7 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// modify coroutine this does not call.
 		"static receiver property is unsupported":                                               9,
 		"accessor-coroutine: coroutine accessor _read; the yield-once convention is unmeasured": 2,
-		"unsupported property type":                                                             16,
+		"unsupported property type":                                                             15,
 		// The subscript refusals, one per shape. Each is produced by a
 		// declaration of the fixture and each names a different blocker.
 		"subscript: subscript; its accessors are mangled and called, but no receiver is obtained":                  5,
