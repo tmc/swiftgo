@@ -46,13 +46,71 @@ type Detail struct {
 	ReceiverBound bool `json:"receiver_bound,omitempty"`
 }
 
+// A Reachability is the verdict on one refusal reason: whether a declaration
+// refused for it could be bound at all under the fleet constraints (no cgo,
+// no generated Swift on the binding path, no project-owned dylib, no
+// @_cdecl). Basis names the fact the verdict rests on. A reason is marked
+// unreachable only when the reason itself states a fact that no generator
+// change can alter; every other reason is reachable until proved otherwise,
+// so the reachable denominator errs toward counting.
+type Reachability struct {
+	Reachable bool   `json:"reachable"`
+	Basis     string `json:"basis"`
+	Count     int    `json:"count"`
+}
+
+// unreachableReasons maps a refusal-reason prefix to the basis on which a
+// declaration refused for it is not bindable. Longer prefixes are tried
+// first, so a specific entry wins over a general one.
+var unreachableReasons = map[string]string{
+	"emit-into-client":                      "the body is emitted into the client; no ABI symbol exists, and emitting one needs generated Swift (fleet constraint)",
+	"unavailable":                           "the interface marks the declaration unavailable on macOS; there is nothing to call on this host",
+	"deinitializer":                         "a Swift deinitializer is not an entry point; the runtime calls it on release",
+	"deinitializer is not callable from Go": "a Swift deinitializer is not an entry point; the runtime calls it on release",
+	"no-symbol":                             "the image exports no symbol for the declaration",
+	"not a function; only functions are bound": "a type declaration, not a callable; its members are counted on their own",
+}
+
+func reachabilityFor(reason string) (bool, string) {
+	best, basis := "", ""
+	for prefix, why := range unreachableReasons {
+		if strings.HasPrefix(reason, prefix) && len(prefix) > len(best) {
+			best, basis = prefix, why
+		}
+	}
+	if best != "" {
+		return false, basis
+	}
+	return true, "not proved unreachable"
+}
+
 type Summary struct {
-	TotalFrameworks int                         `json:"total_frameworks"`
-	TotalDecls      int                         `json:"total_declarations"`
-	Accepted        int                         `json:"accepted"`
-	Refused         int                         `json:"refused"`
-	ByFramework     map[string]FrameworkSummary `json:"by_framework"`
-	Refusals        map[string]int              `json:"refusals"`
+	Commit          string `json:"commit,omitempty"`
+	Dirty           int    `json:"dirty_paths,omitempty"`
+	SDK             string `json:"sdk"`
+	SDKVersion      string `json:"sdk_version,omitempty"`
+	TotalFrameworks int    `json:"total_frameworks"`
+	TotalDecls      int    `json:"total_declarations"`
+	Accepted        int    `json:"accepted"`
+	Refused         int    `json:"refused"`
+	// Unreachable counts the refused declarations whose reason is marked
+	// unreachable; ReachableDenominator is TotalDecls minus that, and
+	// ReachablePct is Accepted over it. The naive Accepted/TotalDecls ratio
+	// is deliberately not recorded.
+	Unreachable          int                         `json:"unreachable"`
+	ReachableDenominator int                         `json:"reachable_denominator"`
+	ReachablePct         float64                     `json:"reachable_pct"`
+	ByFramework          map[string]FrameworkSummary `json:"by_framework"`
+	Refusals             map[string]int              `json:"refusals"`
+	Reachability         map[string]Reachability     `json:"reachability"`
+}
+
+func gitOutput(args ...string) string {
+	out, err := exec.Command("git", args...).Output()
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(string(out))
 }
 
 func main() {
@@ -77,6 +135,7 @@ func main() {
 		os.Exit(1)
 	}
 	sdk := strings.TrimSpace(string(sdkOut))
+	sdkVersion, _ := exec.Command("xcrun", "--show-sdk-version").Output()
 
 	findCmd := fmt.Sprintf("find %s/System/Library/Frameworks -name arm64e-apple-macos.swiftinterface", sdk)
 	findOut, err := exec.Command("sh", "-c", findCmd).Output()
@@ -89,8 +148,15 @@ func main() {
 	sort.Strings(lines)
 
 	summary := Summary{
-		ByFramework: make(map[string]FrameworkSummary),
-		Refusals:    make(map[string]int),
+		Commit:       gitOutput("rev-parse", "HEAD"),
+		SDK:          sdk,
+		SDKVersion:   strings.TrimSpace(string(sdkVersion)),
+		ByFramework:  make(map[string]FrameworkSummary),
+		Refusals:     make(map[string]int),
+		Reachability: make(map[string]Reachability),
+	}
+	if dirty := gitOutput("status", "--porcelain"); dirty != "" {
+		summary.Dirty = len(strings.Split(dirty, "\n"))
 	}
 
 	for _, iface := range lines {
@@ -197,6 +263,18 @@ func main() {
 		}
 	}
 
+	for reason, count := range summary.Refusals {
+		reachable, basis := reachabilityFor(reason)
+		summary.Reachability[reason] = Reachability{Reachable: reachable, Basis: basis, Count: count}
+		if !reachable {
+			summary.Unreachable += count
+		}
+	}
+	summary.ReachableDenominator = summary.TotalDecls - summary.Unreachable
+	if summary.ReachableDenominator > 0 {
+		summary.ReachablePct = float64(summary.Accepted) * 100 / float64(summary.ReachableDenominator)
+	}
+
 	type Pair struct {
 		Reason string
 		Count  int
@@ -209,9 +287,10 @@ func main() {
 		return pairs[i].Count > pairs[j].Count
 	})
 
-	fmt.Printf("%d frameworks | %d declarations | %d accepted (%.2f%%) | %d refused\n",
-		summary.TotalFrameworks, summary.TotalDecls, summary.Accepted,
-		float64(summary.Accepted)*100/float64(summary.TotalDecls), summary.Refused)
+	fmt.Printf("%d frameworks | %d declarations | %d accepted | %d refused | %d unreachable\n",
+		summary.TotalFrameworks, summary.TotalDecls, summary.Accepted, summary.Refused, summary.Unreachable)
+	fmt.Printf("reachable: %d accepted of %d reachable declarations (%.2f%%)\n",
+		summary.Accepted, summary.ReachableDenominator, summary.ReachablePct)
 
 	fmt.Println("\nTop Refusals:")
 	for i, p := range pairs {
