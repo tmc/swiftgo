@@ -416,10 +416,31 @@
       ]
     },
     {
+      "index": 440,
+      "identity": "CryptoKit.P256.Signing.PublicKey.init(pemRepresentation: Swift.String)",
+      "symbols": [
+        "$s9CryptoKit4P256O7SigningO9PublicKeyV17pemRepresentationAGSS_tKcfC"
+      ]
+    },
+    {
+      "index": 447,
+      "identity": "CryptoKit.P256.Signing.PublicKey.pemRepresentation.getter",
+      "symbols": [
+        "$s9CryptoKit4P256O7SigningO9PublicKeyV17pemRepresentationSSvg"
+      ]
+    },
+    {
       "index": 449,
       "identity": "CryptoKit.P256.Signing.PrivateKey.init(compactRepresentable: Swift.Bool)",
       "symbols": [
         "$s9CryptoKit4P256O7SigningO10PrivateKeyV20compactRepresentableAGSb_tcfC"
+      ]
+    },
+    {
+      "index": 452,
+      "identity": "CryptoKit.P256.Signing.PrivateKey.init(pemRepresentation: Swift.String)",
+      "symbols": [
+        "$s9CryptoKit4P256O7SigningO10PrivateKeyV17pemRepresentationAGSS_tKcfC"
       ]
     },
     {
@@ -430,10 +451,31 @@
       ]
     },
     {
+      "index": 465,
+      "identity": "CryptoKit.P256.KeyAgreement.PublicKey.init(pemRepresentation: Swift.String)",
+      "symbols": [
+        "$s9CryptoKit4P256O12KeyAgreementO06PublicD0V17pemRepresentationAGSS_tKcfC"
+      ]
+    },
+    {
+      "index": 472,
+      "identity": "CryptoKit.P256.KeyAgreement.PublicKey.pemRepresentation.getter",
+      "symbols": [
+        "$s9CryptoKit4P256O12KeyAgreementO06PublicD0V17pemRepresentationSSvg"
+      ]
+    },
+    {
       "index": 474,
       "identity": "CryptoKit.P256.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool)",
       "symbols": [
         "$s9CryptoKit4P256O12KeyAgreementO07PrivateD0V20compactRepresentableAGSb_tcfC"
+      ]
+    },
+    {
+      "index": 477,
+      "identity": "CryptoKit.P256.KeyAgreement.PrivateKey.init(pemRepresentation: Swift.String)",
+      "symbols": [
+        "$s9CryptoKit4P256O12KeyAgreementO07PrivateD0V17pemRepresentationAGSS_tKcfC"
       ]
     },
     {
@@ -444,10 +486,31 @@
       ]
     },
     {
+      "index": 490,
+      "identity": "CryptoKit.P384.Signing.PublicKey.init(pemRepresentation: Swift.String)",
+      "symbols": [
+        "$s9CryptoKit4P384O7SigningO9PublicKeyV17pemRepresentationAGSS_tKcfC"
+      ]
+    },
+    {
+      "index": 497,
+      "identity": "CryptoKit.P384.Signing.PublicKey.pemRepresentation.getter",
+      "symbols": [
+        "$s9CryptoKit4P384O7SigningO9PublicKeyV17pemRepresentationSSvg"
+      ]
+    },
+    {
       "index": 499,
       "identity": "CryptoKit.P384.Signing.PrivateKey.init(compactRepresentable: Swift.Bool)",
       "symbols": [
         "$s9CryptoKit4P384O7SigningO10PrivateKeyV20compactRepresentableAGSb_tcfC"
+      ]
+    },
+    {
+      "index": 502,
+      "identity": "CryptoKit.P384.Signing.PrivateKey.init(pemRepresentation: Swift.String)",
+      "symbols": [
+        "$s9CryptoKit4P384O7SigningO10PrivateKeyV17pemRepresentationAGSS_tKcfC"
       ]
     },
     {
@@ -458,10 +521,31 @@
       ]
     },
     {
+      "index": 515,
+      "identity": "CryptoKit.P384.KeyAgreement.PublicKey.init(pemRepresentation: Swift.String)",
+      "symbols": [
+        "$s9CryptoKit4P384O12KeyAgreementO06PublicD0V17pemRepresentationAGSS_tKcfC"
+      ]
+    },
+    {
+      "index": 522,
+      "identity": "CryptoKit.P384.KeyAgreement.PublicKey.pemRepresentation.getter",
+      "symbols": [
+        "$s9CryptoKit4P384O12KeyAgreementO06PublicD0V17pemRepresentationSSvg"
+      ]
+    },
+    {
       "index": 524,
       "identity": "CryptoKit.P384.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool)",
       "symbols": [
         "$s9CryptoKit4P384O12KeyAgreementO07PrivateD0V20compactRepresentableAGSb_tcfC"
+      ]
+    },
+    {
+      "index": 527,
+      "identity": "CryptoKit.P384.KeyAgreement.PrivateKey.init(pemRepresentation: Swift.String)",
+      "symbols": [
+        "$s9CryptoKit4P384O12KeyAgreementO07PrivateD0V17pemRepresentationAGSS_tKcfC"
       ]
     },
     {
@@ -472,10 +556,31 @@
       ]
     },
     {
+      "index": 540,
+      "identity": "CryptoKit.P521.Signing.PublicKey.init(pemRepresentation: Swift.String)",
+      "symbols": [
+        "$s9CryptoKit4P521O7SigningO9PublicKeyV17pemRepresentationAGSS_tKcfC"
+      ]
+    },
+    {
+      "index": 547,
+      "identity": "CryptoKit.P521.Signing.PublicKey.pemRepresentation.getter",
+      "symbols": [
+        "$s9CryptoKit4P521O7SigningO9PublicKeyV17pemRepresentationSSvg"
+      ]
+    },
+    {
       "index": 549,
       "identity": "CryptoKit.P521.Signing.PrivateKey.init(compactRepresentable: Swift.Bool)",
       "symbols": [
         "$s9CryptoKit4P521O7SigningO10PrivateKeyV20compactRepresentableAGSb_tcfC"
+      ]
+    },
+    {
+      "index": 552,
+      "identity": "CryptoKit.P521.Signing.PrivateKey.init(pemRepresentation: Swift.String)",
+      "symbols": [
+        "$s9CryptoKit4P521O7SigningO10PrivateKeyV17pemRepresentationAGSS_tKcfC"
       ]
     },
     {
@@ -486,10 +591,31 @@
       ]
     },
     {
+      "index": 565,
+      "identity": "CryptoKit.P521.KeyAgreement.PublicKey.init(pemRepresentation: Swift.String)",
+      "symbols": [
+        "$s9CryptoKit4P521O12KeyAgreementO06PublicD0V17pemRepresentationAGSS_tKcfC"
+      ]
+    },
+    {
+      "index": 572,
+      "identity": "CryptoKit.P521.KeyAgreement.PublicKey.pemRepresentation.getter",
+      "symbols": [
+        "$s9CryptoKit4P521O12KeyAgreementO06PublicD0V17pemRepresentationSSvg"
+      ]
+    },
+    {
       "index": 574,
       "identity": "CryptoKit.P521.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool)",
       "symbols": [
         "$s9CryptoKit4P521O12KeyAgreementO07PrivateD0V20compactRepresentableAGSb_tcfC"
+      ]
+    },
+    {
+      "index": 577,
+      "identity": "CryptoKit.P521.KeyAgreement.PrivateKey.init(pemRepresentation: Swift.String)",
+      "symbols": [
+        "$s9CryptoKit4P521O12KeyAgreementO07PrivateD0V17pemRepresentationAGSS_tKcfC"
       ]
     },
     {
@@ -1145,9 +1271,9 @@
       "index": 88,
       "identity": "CryptoKit.HPKEKEMPrivateKeyGeneration.init()",
       "name": "(unnamed init)",
-      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol",
       "receiver_reasons": [
-        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -2637,9 +2763,9 @@
       "index": 275,
       "identity": "CryptoKit.SecureEnclave.MLDSA65.PrivateKey.init(accessControl: Security.SecAccessControl, authenticationContext: LocalAuthentication.LAContext?)",
       "name": "(unnamed init)",
-      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+      "reason": "initializer is ambiguous or unsupported",
       "receiver_reasons": [
-        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "initializer is ambiguous or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -2716,9 +2842,9 @@
       "index": 283,
       "identity": "CryptoKit.SecureEnclave.MLDSA87.PrivateKey.init(accessControl: Security.SecAccessControl, authenticationContext: LocalAuthentication.LAContext?)",
       "name": "(unnamed init)",
-      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+      "reason": "initializer is ambiguous or unsupported",
       "receiver_reasons": [
-        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "initializer is ambiguous or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -2823,9 +2949,9 @@
       "index": 294,
       "identity": "CryptoKit.MLDSA65.PrivateKey.init()",
       "name": "(unnamed init)",
-      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+      "reason": "initializer is ambiguous or unsupported",
       "receiver_reasons": [
-        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "initializer is ambiguous or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -2970,9 +3096,9 @@
       "index": 309,
       "identity": "CryptoKit.MLDSA87.PrivateKey.init()",
       "name": "(unnamed init)",
-      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+      "reason": "initializer is ambiguous or unsupported",
       "receiver_reasons": [
-        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "initializer is ambiguous or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -3117,9 +3243,9 @@
       "index": 324,
       "identity": "CryptoKit.MLKEM768.PrivateKey.init()",
       "name": "(unnamed init)",
-      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+      "reason": "initializer is ambiguous or unsupported",
       "receiver_reasons": [
-        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "initializer is ambiguous or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -3254,9 +3380,9 @@
       "index": 338,
       "identity": "CryptoKit.MLKEM1024.PrivateKey.init()",
       "name": "(unnamed init)",
-      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+      "reason": "initializer is ambiguous or unsupported",
       "receiver_reasons": [
-        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "initializer is ambiguous or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -3836,9 +3962,9 @@
       "index": 410,
       "identity": "CryptoKit.SecureEnclave.P256.Signing.PrivateKey.init(dataRepresentation: Foundation.Data, authenticationContext: LocalAuthentication.LAContext?)",
       "name": "(unnamed init)",
-      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+      "reason": "initializer is ambiguous or unsupported",
       "receiver_reasons": [
-        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "initializer is ambiguous or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -3846,9 +3972,9 @@
       "index": 411,
       "identity": "CryptoKit.SecureEnclave.P256.Signing.PrivateKey.init(compactRepresentable: Swift.Bool, accessControl: Security.SecAccessControl, authenticationContext: LocalAuthentication.LAContext?)",
       "name": "(unnamed init)",
-      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+      "reason": "initializer is ambiguous or unsupported",
       "receiver_reasons": [
-        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "initializer is ambiguous or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -3896,9 +4022,9 @@
       "index": 416,
       "identity": "CryptoKit.SecureEnclave.P256.KeyAgreement.PrivateKey.init(dataRepresentation: Foundation.Data, authenticationContext: LocalAuthentication.LAContext?)",
       "name": "(unnamed init)",
-      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+      "reason": "initializer is ambiguous or unsupported",
       "receiver_reasons": [
-        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "initializer is ambiguous or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -3906,9 +4032,9 @@
       "index": 417,
       "identity": "CryptoKit.SecureEnclave.P256.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool, accessControl: Security.SecAccessControl, authenticationContext: LocalAuthentication.LAContext?)",
       "name": "(unnamed init)",
-      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+      "reason": "initializer is ambiguous or unsupported",
       "receiver_reasons": [
-        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "initializer is ambiguous or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -3965,9 +4091,9 @@
       "index": 423,
       "identity": "CryptoKit.SecureEnclave.MLKEM768.PrivateKey.init(accessControl: Security.SecAccessControl, authenticationContext: LocalAuthentication.LAContext?)",
       "name": "(unnamed init)",
-      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+      "reason": "initializer is ambiguous or unsupported",
       "receiver_reasons": [
-        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "initializer is ambiguous or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -4044,9 +4170,9 @@
       "index": 431,
       "identity": "CryptoKit.SecureEnclave.MLKEM1024.PrivateKey.init(accessControl: Security.SecAccessControl, authenticationContext: LocalAuthentication.LAContext?)",
       "name": "(unnamed init)",
-      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+      "reason": "initializer is ambiguous or unsupported",
       "receiver_reasons": [
-        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
+        "initializer is ambiguous or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -4130,16 +4256,6 @@
       ]
     },
     {
-      "index": 440,
-      "identity": "CryptoKit.P256.Signing.PublicKey.init(pemRepresentation: Swift.String)",
-      "name": "(unnamed init)",
-      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
-      "receiver_reasons": [
-        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 441,
       "identity": "CryptoKit.P256.Signing.PublicKey.init(derRepresentation: Bytes)",
       "name": "(unnamed init)",
@@ -4200,16 +4316,6 @@
       ]
     },
     {
-      "index": 447,
-      "identity": "CryptoKit.P256.Signing.PublicKey.pemRepresentation.getter",
-      "name": "pemRepresentation",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 448,
       "identity": "CryptoKit.P256.Signing.PrivateKey",
       "name": "PrivateKey",
@@ -4236,16 +4342,6 @@
       "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
       "receiver_reasons": [
         "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 452,
-      "identity": "CryptoKit.P256.Signing.PrivateKey.init(pemRepresentation: Swift.String)",
-      "name": "(unnamed init)",
-      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
-      "receiver_reasons": [
-        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -4359,16 +4455,6 @@
       ]
     },
     {
-      "index": 465,
-      "identity": "CryptoKit.P256.KeyAgreement.PublicKey.init(pemRepresentation: Swift.String)",
-      "name": "(unnamed init)",
-      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
-      "receiver_reasons": [
-        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 466,
       "identity": "CryptoKit.P256.KeyAgreement.PublicKey.init(derRepresentation: Bytes)",
       "name": "(unnamed init)",
@@ -4429,16 +4515,6 @@
       ]
     },
     {
-      "index": 472,
-      "identity": "CryptoKit.P256.KeyAgreement.PublicKey.pemRepresentation.getter",
-      "name": "pemRepresentation",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 473,
       "identity": "CryptoKit.P256.KeyAgreement.PrivateKey",
       "name": "PrivateKey",
@@ -4465,16 +4541,6 @@
       "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
       "receiver_reasons": [
         "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 477,
-      "identity": "CryptoKit.P256.KeyAgreement.PrivateKey.init(pemRepresentation: Swift.String)",
-      "name": "(unnamed init)",
-      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
-      "receiver_reasons": [
-        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -4588,16 +4654,6 @@
       ]
     },
     {
-      "index": 490,
-      "identity": "CryptoKit.P384.Signing.PublicKey.init(pemRepresentation: Swift.String)",
-      "name": "(unnamed init)",
-      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
-      "receiver_reasons": [
-        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 491,
       "identity": "CryptoKit.P384.Signing.PublicKey.init(derRepresentation: Bytes)",
       "name": "(unnamed init)",
@@ -4658,16 +4714,6 @@
       ]
     },
     {
-      "index": 497,
-      "identity": "CryptoKit.P384.Signing.PublicKey.pemRepresentation.getter",
-      "name": "pemRepresentation",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 498,
       "identity": "CryptoKit.P384.Signing.PrivateKey",
       "name": "PrivateKey",
@@ -4694,16 +4740,6 @@
       "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
       "receiver_reasons": [
         "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 502,
-      "identity": "CryptoKit.P384.Signing.PrivateKey.init(pemRepresentation: Swift.String)",
-      "name": "(unnamed init)",
-      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
-      "receiver_reasons": [
-        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -4817,16 +4853,6 @@
       ]
     },
     {
-      "index": 515,
-      "identity": "CryptoKit.P384.KeyAgreement.PublicKey.init(pemRepresentation: Swift.String)",
-      "name": "(unnamed init)",
-      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
-      "receiver_reasons": [
-        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 516,
       "identity": "CryptoKit.P384.KeyAgreement.PublicKey.init(derRepresentation: Bytes)",
       "name": "(unnamed init)",
@@ -4887,16 +4913,6 @@
       ]
     },
     {
-      "index": 522,
-      "identity": "CryptoKit.P384.KeyAgreement.PublicKey.pemRepresentation.getter",
-      "name": "pemRepresentation",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 523,
       "identity": "CryptoKit.P384.KeyAgreement.PrivateKey",
       "name": "PrivateKey",
@@ -4923,16 +4939,6 @@
       "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
       "receiver_reasons": [
         "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 527,
-      "identity": "CryptoKit.P384.KeyAgreement.PrivateKey.init(pemRepresentation: Swift.String)",
-      "name": "(unnamed init)",
-      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
-      "receiver_reasons": [
-        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -5046,16 +5052,6 @@
       ]
     },
     {
-      "index": 540,
-      "identity": "CryptoKit.P521.Signing.PublicKey.init(pemRepresentation: Swift.String)",
-      "name": "(unnamed init)",
-      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
-      "receiver_reasons": [
-        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 541,
       "identity": "CryptoKit.P521.Signing.PublicKey.init(derRepresentation: Bytes)",
       "name": "(unnamed init)",
@@ -5116,16 +5112,6 @@
       ]
     },
     {
-      "index": 547,
-      "identity": "CryptoKit.P521.Signing.PublicKey.pemRepresentation.getter",
-      "name": "pemRepresentation",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 548,
       "identity": "CryptoKit.P521.Signing.PrivateKey",
       "name": "PrivateKey",
@@ -5152,16 +5138,6 @@
       "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
       "receiver_reasons": [
         "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 552,
-      "identity": "CryptoKit.P521.Signing.PrivateKey.init(pemRepresentation: Swift.String)",
-      "name": "(unnamed init)",
-      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
-      "receiver_reasons": [
-        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -5275,16 +5251,6 @@
       ]
     },
     {
-      "index": 565,
-      "identity": "CryptoKit.P521.KeyAgreement.PublicKey.init(pemRepresentation: Swift.String)",
-      "name": "(unnamed init)",
-      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
-      "receiver_reasons": [
-        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 566,
       "identity": "CryptoKit.P521.KeyAgreement.PublicKey.init(derRepresentation: Bytes)",
       "name": "(unnamed init)",
@@ -5345,16 +5311,6 @@
       ]
     },
     {
-      "index": 572,
-      "identity": "CryptoKit.P521.KeyAgreement.PublicKey.pemRepresentation.getter",
-      "name": "pemRepresentation",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 573,
       "identity": "CryptoKit.P521.KeyAgreement.PrivateKey",
       "name": "PrivateKey",
@@ -5381,16 +5337,6 @@
       "reason": "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
       "receiver_reasons": [
         "generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 577,
-      "identity": "CryptoKit.P521.KeyAgreement.PrivateKey.init(pemRepresentation: Swift.String)",
-      "name": "(unnamed init)",
-      "reason": "throws-unmeasured: throwing init; only a throwing function's error register is measured",
-      "receiver_reasons": [
-        "throws-unmeasured: throwing init; only a throwing function's error register is measured",
         "receiver parent has inheritance or conformance"
       ]
     },

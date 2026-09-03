@@ -31,12 +31,24 @@ type k7PrivateKeyCase struct {
 
 func k7PrivateKeys() []k7PrivateKeyCase {
 	return []k7PrivateKeyCase{
-		{"P256.KeyAgreement.PrivateKey", "P256.KeyAgreement.PrivateKey", "P-256", func(h *Handle) (k7PEMPrivateKey, error) { return h.NewP256KeyAgreementPrivateKey(true) }},
-		{"P256.Signing.PrivateKey", "P256.Signing.PrivateKey", "P-256", func(h *Handle) (k7PEMPrivateKey, error) { return h.NewP256SigningPrivateKey(true) }},
-		{"P384.KeyAgreement.PrivateKey", "P384.KeyAgreement.PrivateKey", "P-384", func(h *Handle) (k7PEMPrivateKey, error) { return h.NewP384KeyAgreementPrivateKey(true) }},
-		{"P384.Signing.PrivateKey", "P384.Signing.PrivateKey", "P-384", func(h *Handle) (k7PEMPrivateKey, error) { return h.NewP384SigningPrivateKey(true) }},
-		{"P521.KeyAgreement.PrivateKey", "P521.KeyAgreement.PrivateKey", "P-521", func(h *Handle) (k7PEMPrivateKey, error) { return h.NewP521KeyAgreementPrivateKey(true) }},
-		{"P521.Signing.PrivateKey", "P521.Signing.PrivateKey", "P-521", func(h *Handle) (k7PEMPrivateKey, error) { return h.NewP521SigningPrivateKey(true) }},
+		{"P256.KeyAgreement.PrivateKey", "P256.KeyAgreement.PrivateKey", "P-256", func(h *Handle) (k7PEMPrivateKey, error) {
+			return h.NewP256KeyAgreementPrivateKeyWithCompactRepresentable(true)
+		}},
+		{"P256.Signing.PrivateKey", "P256.Signing.PrivateKey", "P-256", func(h *Handle) (k7PEMPrivateKey, error) {
+			return h.NewP256SigningPrivateKeyWithCompactRepresentable(true)
+		}},
+		{"P384.KeyAgreement.PrivateKey", "P384.KeyAgreement.PrivateKey", "P-384", func(h *Handle) (k7PEMPrivateKey, error) {
+			return h.NewP384KeyAgreementPrivateKeyWithCompactRepresentable(true)
+		}},
+		{"P384.Signing.PrivateKey", "P384.Signing.PrivateKey", "P-384", func(h *Handle) (k7PEMPrivateKey, error) {
+			return h.NewP384SigningPrivateKeyWithCompactRepresentable(true)
+		}},
+		{"P521.KeyAgreement.PrivateKey", "P521.KeyAgreement.PrivateKey", "P-521", func(h *Handle) (k7PEMPrivateKey, error) {
+			return h.NewP521KeyAgreementPrivateKeyWithCompactRepresentable(true)
+		}},
+		{"P521.Signing.PrivateKey", "P521.Signing.PrivateKey", "P-521", func(h *Handle) (k7PEMPrivateKey, error) {
+			return h.NewP521SigningPrivateKeyWithCompactRepresentable(true)
+		}},
 	}
 }
 
@@ -55,8 +67,12 @@ func TestK7NestedPrivateKeysAreCommitted(t *testing.T) {
 	// 100 generic initializers visible, none of which is a value chain, so
 	// asserting it here duplicated K1's accounting and failed for a reason
 	// this gate does not measure.
-	if got := len(conformance.Accepted); got != 71 {
-		t.Errorf("accepted = %d, want 71", got)
+	// Accepted moved 71 -> 89 when throwing initializers were admitted
+	// (docs/specs/abi-edge-throwing-init-2026-09-02.md); the second
+	// accepted initializer on each private key renamed the constructor
+	// to its labeled form.
+	if got := len(conformance.Accepted); got != 89 {
+		t.Errorf("accepted = %d, want 89", got)
 	}
 	t.Logf("refused = %d (recorded, not asserted; K1 owns the module accounting)", len(conformance.Refused))
 	want := map[string]string{

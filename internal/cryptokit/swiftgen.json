@@ -21,21 +21,21 @@
 		"library_evolution": true,
 		"interface_sha256": "aa317d8eec67bcc2963b89c28e2af4fc8682904be8c86e91c143075bd5ecb447",
 		"declarations": 617,
-		"accepted": 71,
-		"refused": 546
+		"accepted": 89,
+		"refused": 528
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "a4f7565ac10599e1e5931e785062b033bc7926ea7bc20246df56ef5a58540a6d"
+			"sha256": "56e11ec8d97564462dc37b1e398b33a4d0c9967afe55a0e14f3af6c8b791d9b6"
 		},
 		{
 			"name": "cryptokit.gen.go",
-			"sha256": "ce2b987eac36c2a31fc0b1cd6fb5c758b11cc916fe124ab39d9d10328552238e"
+			"sha256": "ac606ebcbfab8395efe41012f73dc5c5908380f7f66b3f874f751d1f079eb878"
 		},
 		{
 			"name": "cryptokit.gen_test.go",
-			"sha256": "194671396adf87388462ce91d0597969780df05fb44cddbc8927f12dd122c06c"
+			"sha256": "52052ea57e7b9817f9bf504cd05511d492a675bbf2226debac3f5732038ab5b2"
 		}
 	],
 	"routes": [
@@ -92,24 +92,42 @@
 				"$s9CryptoKit16SymmetricKeySizeV8bitCountSivg",
 				"$s9CryptoKit16SymmetricKeySizeVMa",
 				"$s9CryptoKit4HPKEO11CiphersuiteVMa",
+				"$s9CryptoKit4P256O12KeyAgreementO06PublicD0V17pemRepresentationAGSS_tKcfC",
+				"$s9CryptoKit4P256O12KeyAgreementO06PublicD0V17pemRepresentationSSvg",
+				"$s9CryptoKit4P256O12KeyAgreementO06PublicD0VMa",
 				"$s9CryptoKit4P256O12KeyAgreementO07PrivateD0V17pemRepresentationSSvg",
 				"$s9CryptoKit4P256O12KeyAgreementO07PrivateD0V20compactRepresentableAGSb_tcfC",
 				"$s9CryptoKit4P256O12KeyAgreementO07PrivateD0VMa",
 				"$s9CryptoKit4P256O7SigningO10PrivateKeyV17pemRepresentationSSvg",
 				"$s9CryptoKit4P256O7SigningO10PrivateKeyV20compactRepresentableAGSb_tcfC",
 				"$s9CryptoKit4P256O7SigningO10PrivateKeyVMa",
+				"$s9CryptoKit4P256O7SigningO9PublicKeyV17pemRepresentationAGSS_tKcfC",
+				"$s9CryptoKit4P256O7SigningO9PublicKeyV17pemRepresentationSSvg",
+				"$s9CryptoKit4P256O7SigningO9PublicKeyVMa",
+				"$s9CryptoKit4P384O12KeyAgreementO06PublicD0V17pemRepresentationAGSS_tKcfC",
+				"$s9CryptoKit4P384O12KeyAgreementO06PublicD0V17pemRepresentationSSvg",
+				"$s9CryptoKit4P384O12KeyAgreementO06PublicD0VMa",
 				"$s9CryptoKit4P384O12KeyAgreementO07PrivateD0V17pemRepresentationSSvg",
 				"$s9CryptoKit4P384O12KeyAgreementO07PrivateD0V20compactRepresentableAGSb_tcfC",
 				"$s9CryptoKit4P384O12KeyAgreementO07PrivateD0VMa",
 				"$s9CryptoKit4P384O7SigningO10PrivateKeyV17pemRepresentationSSvg",
 				"$s9CryptoKit4P384O7SigningO10PrivateKeyV20compactRepresentableAGSb_tcfC",
 				"$s9CryptoKit4P384O7SigningO10PrivateKeyVMa",
+				"$s9CryptoKit4P384O7SigningO9PublicKeyV17pemRepresentationAGSS_tKcfC",
+				"$s9CryptoKit4P384O7SigningO9PublicKeyV17pemRepresentationSSvg",
+				"$s9CryptoKit4P384O7SigningO9PublicKeyVMa",
+				"$s9CryptoKit4P521O12KeyAgreementO06PublicD0V17pemRepresentationAGSS_tKcfC",
+				"$s9CryptoKit4P521O12KeyAgreementO06PublicD0V17pemRepresentationSSvg",
+				"$s9CryptoKit4P521O12KeyAgreementO06PublicD0VMa",
 				"$s9CryptoKit4P521O12KeyAgreementO07PrivateD0V17pemRepresentationSSvg",
 				"$s9CryptoKit4P521O12KeyAgreementO07PrivateD0V20compactRepresentableAGSb_tcfC",
 				"$s9CryptoKit4P521O12KeyAgreementO07PrivateD0VMa",
 				"$s9CryptoKit4P521O7SigningO10PrivateKeyV17pemRepresentationSSvg",
 				"$s9CryptoKit4P521O7SigningO10PrivateKeyV20compactRepresentableAGSb_tcfC",
 				"$s9CryptoKit4P521O7SigningO10PrivateKeyVMa",
+				"$s9CryptoKit4P521O7SigningO9PublicKeyV17pemRepresentationAGSS_tKcfC",
+				"$s9CryptoKit4P521O7SigningO9PublicKeyV17pemRepresentationSSvg",
+				"$s9CryptoKit4P521O7SigningO9PublicKeyVMa",
 				"$s9CryptoKit6SHA256V6update13bufferPointerySW_tF",
 				"$s9CryptoKit6SHA256V8finalizeAA0C6DigestVyF",
 				"$s9CryptoKit6SHA256VACycfC",

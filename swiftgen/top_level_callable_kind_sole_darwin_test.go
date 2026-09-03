@@ -50,8 +50,12 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 	// this population: members of a nested non-frozen struct that used to be
 	// refused for their kind now reach the receiver route and are accepted
 	// or refused there, so the kind gate no longer sees them.
+	// Admitting throwing initializers (docs/specs/abi-edge-throwing-init-
+	// 2026-09-02.md) returned 6 inits, 256 -> 262: SwiftUI's throwing
+	// initializers were refused for the throw before their kind was
+	// reached; now the kind is the sole refusal.
 	wantKinds := map[swiftinterface.DeclKind]int{
-		swiftinterface.KindInit: 256, swiftinterface.KindVar: 90,
+		swiftinterface.KindInit: 262, swiftinterface.KindVar: 90,
 	}
 	if !reflect.DeepEqual(kinds, wantKinds) {
 		t.Fatalf("callable-kind population = %#v, want %#v", kinds, wantKinds)
@@ -100,12 +104,16 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 	// declarations — the kinds it blocks would be blocked by the receiver
 	// path regardless. The 43 that left this population when the value chain
 	// was admitted by shape were all in the method-selection bucket: 314
-	// became 271, and the other five buckets did not move.
+	// became 271, and the other five buckets did not move. The six throwing
+	// initializers that joined the population go to method selection (271
+	// -> 274), generic receiver parent (50 -> 51) and protocol witness
+	// dispatch (0 -> 2); gained/lost/changed stays 0/0/0.
 	wantBlockers := map[string]int{
 		"extension receiver wrapper": 3,
 		"frozen receiver":            20,
-		"generic receiver parent":    50,
-		"receiver method selection":  271,
+		"generic receiver parent":    51,
+		"protocol witness dispatch":  2,
+		"receiver method selection":  274,
 		"receiver parent kind":       1,
 		"static member metatype":     1,
 	}

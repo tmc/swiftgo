@@ -2,7 +2,7 @@
   "schema_version": 2,
   "provenance": {
     "kind": "verified reproduction",
-    "verified_at_commit": "76555880167932b5c5f73b1c40b94c02bb8b7f29",
+    "verified_at_commit": "8cd0d7bca633bbc6ffa1fc0103b2ac9154c189de",
     "host": "m4max.local",
     "swift_compiler": "swift-driver version: 1.148.6 Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)\nTarget: arm64-apple-macosx26.0",
     "target": "arm64-apple-macosx26.0",
@@ -10,13 +10,13 @@
     "sdk_version": "26.5",
     "sdk_build": "25F70",
     "source_path": "internal/fixture/fixture.swift",
-    "source_sha256": "414b2518b5d4c3821c7a3247d3af06f8eb7cc20af1f60fd84656920c48af5bef",
-    "interface_sha256": "c7b264fee31a31ca5971b8de6b9bc34c3896c8f536c44c891b595fe140f5fd9e",
+    "source_sha256": "8cd6201e814be116c0ab18e811e22b01aa4364df3a5bb6e2317f99b959d2c051",
+    "interface_sha256": "277bde085dc0bf30347766fcfae28ab86c83c7cd50bd8a5a17e57c2502e36946",
     "hash_recipe": "sha256(source bytes); sha256(compiler-emitted .swiftinterface bytes)",
     "recipe": "SWIFTGO_CONFORMANCE_OUT=$HOME/tmp/swiftfixture-conformance.json go test ./swiftgen -run '^TestB0LedgerGate -count=1 -timeout=90m"
   },
   "module": "swiftfixture",
-  "total": 739,
+  "total": 756,
   "declarations": [
     {
       "index": 0,
@@ -4083,6 +4083,98 @@
       "identity": "swiftfixture.AexThrowerBox.",
       "verdict": "refused",
       "reason": "deinitializer is not callable from Go"
+    },
+    {
+      "index": 739,
+      "identity": "swiftfixture..AexThrowingInit",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 740,
+      "identity": "swiftfixture.AexThrowingInit.base.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 741,
+      "identity": "swiftfixture.AexThrowingInit.init(base: Swift.Int)",
+      "verdict": "accepted"
+    },
+    {
+      "index": 742,
+      "identity": "swiftfixture.AexThrowingInit.value-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 743,
+      "identity": "swiftfixture..AexThrowingInitBox",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 744,
+      "identity": "swiftfixture.AexThrowingInitBox.base.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 745,
+      "identity": "swiftfixture.AexThrowingInitBox.init(base: Swift.Int)",
+      "verdict": "accepted"
+    },
+    {
+      "index": 746,
+      "identity": "swiftfixture.AexThrowingInitBox.value-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 747,
+      "identity": "swiftfixture.AexThrowingInitBox.",
+      "verdict": "refused",
+      "reason": "deinitializer is not callable from Go"
+    },
+    {
+      "index": 748,
+      "identity": "swiftfixture..AexThrowingInitText",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 749,
+      "identity": "swiftfixture.AexThrowingInitText.text.getter",
+      "verdict": "refused",
+      "reason": "property accessor is unresolved or unsupported"
+    },
+    {
+      "index": 750,
+      "identity": "swiftfixture.AexThrowingInitText.init(text: Swift.String)",
+      "verdict": "accepted"
+    },
+    {
+      "index": 751,
+      "identity": "swiftfixture.AexThrowingInitText.length.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 752,
+      "identity": "swiftfixture..AexSharedInitText",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 753,
+      "identity": "swiftfixture.AexSharedInitText.text.getter",
+      "verdict": "refused",
+      "reason": "property accessor is unresolved or unsupported"
+    },
+    {
+      "index": 754,
+      "identity": "swiftfixture.AexSharedInitText.init(text: Swift.String)",
+      "verdict": "accepted"
+    },
+    {
+      "index": 755,
+      "identity": "swiftfixture.AexSharedInitText.length.getter",
+      "verdict": "accepted"
     }
   ],
   "reason_histogram": {
@@ -4095,7 +4187,7 @@
     "callback-c: function-type parameter; the C convention is the tractable tier and is unmeasured": 1,
     "callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists": 2,
     "closure-return: returns a function; Go cannot invoke it and its lifetime is unstated": 1,
-    "deinitializer is not callable from Go": 21,
+    "deinitializer is not callable from Go": 22,
     "deinitializer: deinitializer; the runtime calls it when the last reference drops": 2,
     "emit-into-client: body is emitted into the client; no ABI symbol exists to call": 1,
     "frozen receiver": 6,
@@ -4112,7 +4204,7 @@
     "metatype-self: static method; self is type metadata, which is not obtained": 14,
     "mutating-self: mutating method; self is inout and its storage is unmeasured": 3,
     "non-final class function; metatype dispatch is unmeasured": 2,
-    "not a function; only functions are bound": 83,
+    "not a function; only functions are bound": 87,
     "not a top-level function; an async member is bound by the member path when it is a static member of a struct or an instance member of a final class, and refused there otherwise, because a member reached through the dispatch thunk pair Tj and TjTu declares only the thunk's own frame": 1,
     "objc-entry: @objc declaration; the ObjC entry is a local symbol reached by selector, with self in x0": 1,
     "parameter 0 has type \"[Swift.Double : Swift.Int]\": dictionary key Swift.Double is not a measured key; Int and String are": 1,
@@ -4131,7 +4223,7 @@
     "parameter 0 has type \"swiftfixture.DestroyTracker?\": optional payload swiftfixture.DestroyTracker: type \"swiftfixture.DestroyTracker\" has no measured Go lowering": 1,
     "parameter 0 has type \"swiftfixture.T2bxAnyValue\": T2bxAnyValue is an erasing box: a frozen struct whose one stored property is the class reference swiftfixture.T2bxAnyValueStorage, so the value is returned directly in one register at +1 and nothing here runs the release it owes": 1,
     "parameter 0 type PackedSubword cannot be constructed; its initializer is not bound": 1,
-    "property accessor is unresolved or unsupported": 26,
+    "property accessor is unresolved or unsupported": 28,
     "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 27,
     "receiver method is ambiguous or unsupported": 6,
     "receiver parent has inheritance or conformance": 13,

@@ -44,8 +44,12 @@ func TestK5InsecureValueChainsAreCommitted(t *testing.T) {
 	// 100 generic initializers visible, none of which is a value chain, so
 	// asserting it here duplicated K1's accounting and failed for a reason
 	// this gate does not measure.
-	if got := len(conformance.Accepted); got != 71 {
-		t.Errorf("accepted = %d, want 71", got)
+	// Accepted moved 71 -> 89 when throwing initializers were admitted
+	// (docs/specs/abi-edge-throwing-init-2026-09-02.md); the second
+	// accepted initializer on each private key renamed the constructor
+	// to its labeled form.
+	if got := len(conformance.Accepted); got != 89 {
+		t.Errorf("accepted = %d, want 89", got)
 	}
 	t.Logf("refused = %d (recorded, not asserted; K1 owns the module accounting)", len(conformance.Refused))
 	accepted := make(map[string]bool, len(conformance.Accepted))

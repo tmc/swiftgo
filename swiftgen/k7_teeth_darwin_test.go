@@ -13,7 +13,7 @@ func TestK7NestedPrivateKeyMutationTeeth(t *testing.T) {
 			name: "P256 Signing initializer is not called",
 			file: "internal/cryptokit/cryptokit.gen.go",
 			gate: "TestK7NestedPrivateKeysAgreeWithGoAndSwift",
-			old: `	_, err = planP256SigningPrivateKeyInit.Execute(lib.symP256SigningPrivateKeyInit, meta.R1, uintptr(value.Pointer()), args)
+			old: `	_, err = planNewP256SigningPrivateKeyWithCompactRepresentable.Execute(lib.symNewP256SigningPrivateKeyWithCompactRepresentable, meta.R1, uintptr(value.Pointer()), args)
 	if err != nil {
 		value.Discard()
 		return nil, err

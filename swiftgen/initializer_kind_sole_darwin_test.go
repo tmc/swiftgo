@@ -62,11 +62,16 @@ func TestInitializerCensus(t *testing.T) {
 			module: "CryptoKit", framework: "CryptoKit", version: "A",
 			library:  "/System/Library/Frameworks/CryptoKit.framework/CryptoKit",
 			positive: "$s9CryptoKit12SymmetricKeyV8bitCountSivg",
-			total:    617, accepted: 71, refused: 546, population: 9,
+			// accepted 71 -> 89 and population 9 -> 22 when throwing
+			// initializers were admitted
+			// (docs/specs/abi-edge-throwing-init-2026-09-02.md): the
+			// `init(...) throws` on the P256/P384/P521 keys became
+			// initializer-kind candidates, and their receivers got wrappers.
+			total: 617, accepted: 89, refused: 528, population: 22,
 			blockers: map[string]int{
 				"generic receiver parent": 1,
-				"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 2,
-				"receiver method is ambiguous or unsupported":                                                                  6,
+				"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 3,
+				"receiver method is ambiguous or unsupported":                                                                  18,
 			},
 		},
 		{
@@ -77,31 +82,38 @@ func TestInitializerCensus(t *testing.T) {
 			// admitted (docs/specs/abi-edge-throwing-receiver-2026-09-02.md):
 			// URL.checkResourceIsReachable and
 			// URL.checkPromisedItemIsReachable, both () throws -> Bool.
-			total: 6645, accepted: 407, refused: 6238, population: 108,
+			// accepted 407 -> 408 and population 108 -> 179 when throwing
+			// initializers were admitted
+			// (docs/specs/abi-edge-throwing-init-2026-09-02.md).
+			total: 6645, accepted: 408, refused: 6237, population: 179,
 			blockers: map[string]int{
-				"frozen receiver":         1,
-				"generic receiver parent": 7,
+				"frozen receiver":         3,
+				"generic receiver parent": 15,
 				"member of extension AttributeContainer; no receiver wrapper is built for that type":                           1,
-				"member of extension AttributedString; no receiver wrapper is built for that type":                             7,
-				"method of extension URL is ambiguous or unsupported":                                                          1,
-				"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 1,
-				"receiver method is ambiguous or unsupported":                                                                  86,
+				"member of extension AttributedString; no receiver wrapper is built for that type":                             10,
+				"method of extension URL is ambiguous or unsupported":                                                          2,
+				"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 2,
+				"receiver method is ambiguous or unsupported":                                                                  139,
 				"receiver parent has inheritance or conformance":                                                               3,
-				"receiver parent is not a resilient struct":                                                                    1,
+				"receiver parent is not a resilient struct":                                                                    4,
 			},
 		},
 		{
 			module: "SwiftUI", framework: "SwiftUI", version: "A",
 			library:  "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
 			positive: "$s7SwiftUI19HorizontalAlignmentV6centerACvgZ",
-			total:    6151, accepted: 407, refused: 5744, population: 256,
+			// population 256 -> 262 when throwing initializers were
+			// admitted (docs/specs/abi-edge-throwing-init-2026-09-02.md);
+			// none of the six reached accepted.
+			total: 6151, accepted: 407, refused: 5744, population: 262,
 			blockers: map[string]int{
 				"frozen receiver":         12,
-				"generic receiver parent": 50,
-				"member of extension AttributedTextSelection; no receiver wrapper is built for that type": 2,
-				"member of extension DropProposal; no receiver wrapper is built for that type":            1,
-				"receiver method is ambiguous or unsupported":                                             190,
-				"receiver parent is not a resilient struct":                                               1,
+				"generic receiver parent": 51,
+				"member of extension AttributedTextSelection; no receiver wrapper is built for that type":                      2,
+				"member of extension DropProposal; no receiver wrapper is built for that type":                                 1,
+				"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 2,
+				"receiver method is ambiguous or unsupported":                                                                  193,
+				"receiver parent is not a resilient struct":                                                                    1,
 			},
 		},
 	}

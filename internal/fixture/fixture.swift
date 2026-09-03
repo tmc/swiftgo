@@ -3610,3 +3610,70 @@ public final class AexThrowerBox {
         return base &* 100 &+ a &* 7
     }
 }
+
+// MARK: - ABI edge 2: throwing initializers (aex)
+//
+// The classifier refused a throwing initializer because only a throwing
+// FUNCTION's error register had been measured. An initializer has more live
+// on the call than a function: x20 carries the metatype, a resilient struct's
+// result buffer travels in x8, and x21 is the error register. The two types
+// below make all of that on one call. Each initializer stores its argument
+// when it is non-negative and throws otherwise, so the success rows read a
+// word only the initializer wrote into the buffer (or the object), and the
+// throw rows have no value at all.
+
+// AexThrowingInit is the resilient-struct receiver: the initializer writes
+// its result through x8 into the caller's buffer, and after a throw that
+// buffer holds no value.
+public struct AexThrowingInit {
+    public var base: Int
+    public init(base: Int) throws {
+        if base < 0 { throw AexError.refused(base) }
+        self.base = base
+    }
+    public func value() -> Int { base &* 5 &+ 1 }
+}
+
+// AexThrowingInitBox is the final-class receiver: the allocating initializer
+// returns the object in x0, and after a throw it has already released the
+// instance it allocated.
+public final class AexThrowingInitBox {
+    public var base: Int
+    public init(base: Int) throws {
+        if base < 0 { throw AexError.refused(base) }
+        self.base = base
+    }
+    public func value() -> Int { base &* 9 &+ 2 }
+}
+
+// The String-argument pair below is the ownership half of the same edge.
+// An initializer's argument ownership is per parameter and spelled in the
+// interface: a plain parameter is consumed by the callee, a __shared one is
+// borrowed and stays the caller's to release. The two initializers throw on
+// the same rows (a path ending in .dat), so both the success and the throw
+// path of each convention are rows of the differential, and the balance
+// gate the teeth add reads the heap after a loop of each.
+
+// AexThrowingInitText takes its String plain: the initializer owns the
+// argument, stores it, and releases it itself on the throw path. A
+// constructor that released it too would destroy the value's own storage.
+public struct AexThrowingInitText {
+    public var text: String
+    public init(text: String) throws {
+        if text.hasSuffix(".dat") { throw AexError.refused(text.utf8.count) }
+        self.text = text
+    }
+    public var length: Int { text.utf8.count }
+}
+
+// AexSharedInitText takes its String __shared: the initializer borrows the
+// argument and copies what it keeps, so the storage the constructor built
+// is still the constructor's to release, on the throw path as well.
+public struct AexSharedInitText {
+    public var text: String
+    public init(text: __shared String) throws {
+        if text.hasSuffix(".dat") { throw AexError.refused(text.utf8.count) }
+        self.text = text
+    }
+    public var length: Int { text.utf8.count }
+}

@@ -71,6 +71,32 @@ var hpkeCiphersuiteValueChainGains = map[string][]string{
 	"CryptoKit.HPKE.Ciphersuite.XWingMLKEM768X25519_SHA256_AES_GCM_256.getter": {"$s9CryptoKit4HPKEO11CiphersuiteV38XWingMLKEM768X25519_SHA256_AES_GCM_256AEvgZ"},
 }
 
+// throwingInitValueChainGains are the eighteen declarations admitted by the
+// throwing-initializer measurement (docs/specs/abi-edge-throwing-init-
+// 2026-09-02.md): init(pemRepresentation:) on every NIST key and the
+// pemRepresentation getter on every public key (the private keys' getters
+// were frozen above when their wrappers were first built).
+var throwingInitValueChainGains = map[string][]string{
+	"CryptoKit.P256.KeyAgreement.PrivateKey.init(pemRepresentation: Swift.String)": {"$s9CryptoKit4P256O12KeyAgreementO07PrivateD0V17pemRepresentationAGSS_tKcfC"},
+	"CryptoKit.P256.KeyAgreement.PublicKey.init(pemRepresentation: Swift.String)":  {"$s9CryptoKit4P256O12KeyAgreementO06PublicD0V17pemRepresentationAGSS_tKcfC"},
+	"CryptoKit.P256.KeyAgreement.PublicKey.pemRepresentation.getter":               {"$s9CryptoKit4P256O12KeyAgreementO06PublicD0V17pemRepresentationSSvg"},
+	"CryptoKit.P256.Signing.PrivateKey.init(pemRepresentation: Swift.String)":      {"$s9CryptoKit4P256O7SigningO10PrivateKeyV17pemRepresentationAGSS_tKcfC"},
+	"CryptoKit.P256.Signing.PublicKey.init(pemRepresentation: Swift.String)":       {"$s9CryptoKit4P256O7SigningO9PublicKeyV17pemRepresentationAGSS_tKcfC"},
+	"CryptoKit.P256.Signing.PublicKey.pemRepresentation.getter":                    {"$s9CryptoKit4P256O7SigningO9PublicKeyV17pemRepresentationSSvg"},
+	"CryptoKit.P384.KeyAgreement.PrivateKey.init(pemRepresentation: Swift.String)": {"$s9CryptoKit4P384O12KeyAgreementO07PrivateD0V17pemRepresentationAGSS_tKcfC"},
+	"CryptoKit.P384.KeyAgreement.PublicKey.init(pemRepresentation: Swift.String)":  {"$s9CryptoKit4P384O12KeyAgreementO06PublicD0V17pemRepresentationAGSS_tKcfC"},
+	"CryptoKit.P384.KeyAgreement.PublicKey.pemRepresentation.getter":               {"$s9CryptoKit4P384O12KeyAgreementO06PublicD0V17pemRepresentationSSvg"},
+	"CryptoKit.P384.Signing.PrivateKey.init(pemRepresentation: Swift.String)":      {"$s9CryptoKit4P384O7SigningO10PrivateKeyV17pemRepresentationAGSS_tKcfC"},
+	"CryptoKit.P384.Signing.PublicKey.init(pemRepresentation: Swift.String)":       {"$s9CryptoKit4P384O7SigningO9PublicKeyV17pemRepresentationAGSS_tKcfC"},
+	"CryptoKit.P384.Signing.PublicKey.pemRepresentation.getter":                    {"$s9CryptoKit4P384O7SigningO9PublicKeyV17pemRepresentationSSvg"},
+	"CryptoKit.P521.KeyAgreement.PrivateKey.init(pemRepresentation: Swift.String)": {"$s9CryptoKit4P521O12KeyAgreementO07PrivateD0V17pemRepresentationAGSS_tKcfC"},
+	"CryptoKit.P521.KeyAgreement.PublicKey.init(pemRepresentation: Swift.String)":  {"$s9CryptoKit4P521O12KeyAgreementO06PublicD0V17pemRepresentationAGSS_tKcfC"},
+	"CryptoKit.P521.KeyAgreement.PublicKey.pemRepresentation.getter":               {"$s9CryptoKit4P521O12KeyAgreementO06PublicD0V17pemRepresentationSSvg"},
+	"CryptoKit.P521.Signing.PrivateKey.init(pemRepresentation: Swift.String)":      {"$s9CryptoKit4P521O7SigningO10PrivateKeyV17pemRepresentationAGSS_tKcfC"},
+	"CryptoKit.P521.Signing.PublicKey.init(pemRepresentation: Swift.String)":       {"$s9CryptoKit4P521O7SigningO9PublicKeyV17pemRepresentationAGSS_tKcfC"},
+	"CryptoKit.P521.Signing.PublicKey.pemRepresentation.getter":                    {"$s9CryptoKit4P521O7SigningO9PublicKeyV17pemRepresentationSSvg"},
+}
+
 var nistPrivateKeyValueChainGains = map[string]map[string][]string{
 	"P256.KeyAgreement.PrivateKey": {
 		"CryptoKit.P256.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool)": {"$s9CryptoKit4P256O12KeyAgreementO07PrivateD0V20compactRepresentableAGSb_tcfC"},
@@ -146,8 +172,11 @@ func TestCryptoKitValueChainMovesExactlyTheMeasuredDeclarations(t *testing.T) {
 	// receivers — raised what CryptoKit binds without any chain to 24.
 	off := generate(true)
 	requireAccepted(t, "chain off", len(off.Accepted), len(off.Refused), 24)
+	// Throwing initializers (docs/specs/abi-edge-throwing-init-2026-09-02.md)
+	// added 18 on the chain: twelve init(pemRepresentation:) and six
+	// pemRepresentation getters, 71 -> 89.
 	on := generate(false)
-	requireAccepted(t, "chain by shape", len(on.Accepted), len(on.Refused), 71)
+	requireAccepted(t, "chain by shape", len(on.Accepted), len(on.Refused), 89)
 
 	want := map[string][]string{}
 	merge := func(gains map[string][]string) {
@@ -165,6 +194,7 @@ func TestCryptoKitValueChainMovesExactlyTheMeasuredDeclarations(t *testing.T) {
 	for _, gains := range nistPrivateKeyValueChainGains {
 		merge(gains)
 	}
+	merge(throwingInitValueChainGains)
 	requireAcceptedDelta(t, off.Accepted, on.Accepted, want)
 }
 

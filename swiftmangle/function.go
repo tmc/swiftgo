@@ -556,6 +556,13 @@ type Init struct {
 	// TypeKinds gives the nominal kind of every type of Module's own that
 	// Nominal's enclosing context or Params names; see [Func.TypeKinds].
 	TypeKinds map[string]Nominal
+	// Throws is whether the initializer is declared throws. K closes the
+	// signature ahead of the cfC suffix. Measured, one declaration per row,
+	// on a module m built with -enable-library-evolution:
+	//
+	//	m.S.init(base: Int) throws  (struct) $s1m1SV4baseACSi_tKcfC
+	//	m.C.init(base: Int) throws  (class)  $s1m1CC4baseACSi_tKcfC
+	Throws bool
 }
 
 // MangleInitializer returns the allocating entry point for a resilient
@@ -590,6 +597,9 @@ func MangleInitializer(in Init) (string, error) {
 	}
 	if err := s.appendParams(in.Params, in.Labels); err != nil {
 		return "", fmt.Errorf("mangle initializer %s.%s: %w", in.Module, in.Nominal, err)
+	}
+	if in.Throws {
+		s.raw("K")
 	}
 	s.raw("cfC")
 	return s.build(), nil
