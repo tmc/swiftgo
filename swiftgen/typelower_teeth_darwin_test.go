@@ -10,7 +10,7 @@ import (
 )
 
 // TestTypeLowerMutationTeeth is the gate over the receiver property lowerings
-// of docs/specs/type-lowering-long-tail-2026-09-02.md. Each case is a way a
+// of docs/specs/type-lowering-long-tail-2026-09-03.md. Each case is a way a
 // lowering could read the wrong registers while every symbol still resolves,
 // every plan still validates and the package still compiles, and each is
 // caught by TestTypeLowerProperties, the fixture gate that reads every
