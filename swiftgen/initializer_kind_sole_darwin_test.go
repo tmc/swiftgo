@@ -73,7 +73,7 @@ func TestInitializerCensus(t *testing.T) {
 			module: "Foundation", framework: "Foundation", version: "C",
 			library:  "/System/Library/Frameworks/Foundation.framework/Foundation",
 			positive: "$s10Foundation3URLV15fileURLWithPathACSSh_tcfC",
-			total:    6645, accepted: 405, refused: 6240, population: 108,
+			total:    6645, accepted: 454, refused: 6191, population: 107,
 			blockers: map[string]int{
 				"frozen receiver":         1,
 				"generic receiver parent": 7,
@@ -81,7 +81,7 @@ func TestInitializerCensus(t *testing.T) {
 				"member of extension AttributedString; no receiver wrapper is built for that type":                             7,
 				"method of extension URL is ambiguous or unsupported":                                                          1,
 				"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 1,
-				"receiver method is ambiguous or unsupported":                                                                  86,
+				"receiver method is ambiguous or unsupported":                                                                  85,
 				"receiver parent has inheritance or conformance":                                                               3,
 				"receiver parent is not a resilient struct":                                                                    1,
 			},
