@@ -62,18 +62,18 @@ func TestInitializerCensus(t *testing.T) {
 			module: "CryptoKit", framework: "CryptoKit", version: "A",
 			library:  "/System/Library/Frameworks/CryptoKit.framework/CryptoKit",
 			positive: "$s9CryptoKit12SymmetricKeyV8bitCountSivg",
-			total:    617, accepted: 71, refused: 546, population: 9,
+			total:    617, accepted: 71, refused: 546, population: 11,
 			blockers: map[string]int{
 				"generic receiver parent": 1,
 				"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 2,
-				"receiver method is ambiguous or unsupported":                                                                  6,
+				"receiver method is ambiguous or unsupported":                                                                  8,
 			},
 		},
 		{
 			module: "Foundation", framework: "Foundation", version: "C",
 			library:  "/System/Library/Frameworks/Foundation.framework/Foundation",
 			positive: "$s10Foundation3URLV15fileURLWithPathACSSh_tcfC",
-			total:    6645, accepted: 405, refused: 6240, population: 108,
+			total:    6645, accepted: 461, refused: 6184, population: 105,
 			blockers: map[string]int{
 				"frozen receiver":         1,
 				"generic receiver parent": 7,
@@ -81,7 +81,7 @@ func TestInitializerCensus(t *testing.T) {
 				"member of extension AttributedString; no receiver wrapper is built for that type":                             7,
 				"method of extension URL is ambiguous or unsupported":                                                          1,
 				"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 1,
-				"receiver method is ambiguous or unsupported":                                                                  86,
+				"receiver method is ambiguous or unsupported":                                                                  83,
 				"receiver parent has inheritance or conformance":                                                               3,
 				"receiver parent is not a resilient struct":                                                                    1,
 			},
@@ -102,6 +102,15 @@ func TestInitializerCensus(t *testing.T) {
 		},
 	}
 
+	// The symbol-resolution slice (docs/specs/symbol-resolution-2026-09-02.md)
+	// lifted the members of nested-type extensions out of the extension
+	// scope. Read off this test's own run at that slice: Foundation accepted
+	// 405 -> 461 and its population 108 -> 105 with "receiver method is
+	// ambiguous or unsupported" 86 -> 83, the three being initializers of
+	// lifted nominals that now bind; CryptoKit's population 9 -> 11 with the
+	// same reason 6 -> 8, two initializers of lifted nominals whose parent is
+	// not a value chain. Totals, CryptoKit accepted and SwiftUI are unchanged.
+	//
 	// The three baselines above were re-derived, not observed, after the
 	// initDeclAt restore made generic initializers visible to the parser.
 	// Parsing each interface with the parser at ebbe131 and at HEAD:

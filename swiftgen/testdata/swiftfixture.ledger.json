@@ -2,7 +2,7 @@
   "schema_version": 2,
   "provenance": {
     "kind": "verified reproduction",
-    "verified_at_commit": "4fbc0c931c287662110268fa6426b0e6ab5edea2",
+    "verified_at_commit": "6027363e97cdd2f9e1b0c9ffafc2e8bbaae776e2",
     "host": "m4max.local",
     "swift_compiler": "swift-driver version: 1.148.6 Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)\nTarget: arm64-apple-macosx26.0",
     "target": "arm64-apple-macosx26.0",
@@ -10,13 +10,13 @@
     "sdk_version": "26.5",
     "sdk_build": "25F70",
     "source_path": "internal/fixture/fixture.swift",
-    "source_sha256": "65bb4fae2370d760942cccec8d6b5cf6bca975932bf1ba99bdf2674273867d0f",
-    "interface_sha256": "a1db48c97ebb7c6262f3a8504762df42e6080c3265348fe1a0f2ad52da857fea",
+    "source_sha256": "a11502a4782016facc50a1b3e64f9adf9636af2ed617dc09a0bb959cee6acb2b",
+    "interface_sha256": "fa6cc2c7ccd3804d2758d81acd6cea61b849ecf2a040f5496684705a54c39e3c",
     "hash_recipe": "sha256(source bytes); sha256(compiler-emitted .swiftinterface bytes)",
     "recipe": "SWIFTGO_CONFORMANCE_OUT=$HOME/tmp/swiftfixture-conformance.json go test ./swiftgen -run '^TestB0LedgerGate$' -count=1 -timeout=90m"
   },
   "module": "swiftfixture",
-  "total": 729,
+  "total": 751,
   "declarations": [
     {
       "index": 0,
@@ -4031,6 +4031,124 @@
       "index": 728,
       "identity": "swiftfixture..a2xJobYield:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
+    },
+    {
+      "index": 729,
+      "identity": "swiftfixture..SrxHost",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 730,
+      "identity": "swiftfixture.SrxHost.n.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 731,
+      "identity": "swiftfixture.SrxHost.init(n: Swift.Int)",
+      "verdict": "accepted"
+    },
+    {
+      "index": 732,
+      "identity": "swiftfixture.SrxHost.Mode",
+      "verdict": "refused",
+      "reason": "receiver method is ambiguous or unsupported"
+    },
+    {
+      "index": 733,
+      "identity": "swiftfixture.SrxHost.Mode.doubled.getter",
+      "verdict": "refused",
+      "reason": "property accessor is unresolved or unsupported"
+    },
+    {
+      "index": 734,
+      "identity": "swiftfixture.SrxHost.Mode.count.getter",
+      "verdict": "refused",
+      "reason": "nested receiver SrxHost.Mode is not a resilient struct"
+    },
+    {
+      "index": 735,
+      "identity": "swiftfixture.SrxHost.Mode.rawValue.getter",
+      "verdict": "refused",
+      "reason": "property accessor is unresolved or unsupported"
+    },
+    {
+      "index": 736,
+      "identity": "swiftfixture.SrxHost.Inner",
+      "verdict": "refused",
+      "reason": "receiver method is ambiguous or unsupported"
+    },
+    {
+      "index": 737,
+      "identity": "swiftfixture.SrxHost.Inner.n.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 738,
+      "identity": "swiftfixture.SrxHost.Inner.init(n: Swift.Int)",
+      "verdict": "accepted"
+    },
+    {
+      "index": 739,
+      "identity": "swiftfixture.SrxHost.Inner.tripled.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 740,
+      "identity": "swiftfixture.SrxHost.Inner.Deep",
+      "verdict": "refused",
+      "reason": "receiver method is ambiguous or unsupported"
+    },
+    {
+      "index": 741,
+      "identity": "swiftfixture.SrxHost.Inner.Deep.n.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 742,
+      "identity": "swiftfixture.SrxHost.Inner.Deep.init(n: Swift.Int)",
+      "verdict": "accepted"
+    },
+    {
+      "index": 743,
+      "identity": "swiftfixture.SrxHost.Inner.Deep.quadrupled.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 744,
+      "identity": "swiftfixture.SrxHost.Inner.Deep.label.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 745,
+      "identity": "swiftfixture..SrxTimed",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 746,
+      "identity": "swiftfixture.SrxTimed.elapsed.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 747,
+      "identity": "swiftfixture.SrxTimed.width.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 748,
+      "identity": "swiftfixture.SrxTimed.init(n: Swift.Int)",
+      "verdict": "accepted"
+    },
+    {
+      "index": 749,
+      "identity": "swiftfixture.SrxTimed.halfElapsed.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 750,
+      "identity": "swiftfixture.SrxTimed.doubleWidth.getter",
+      "verdict": "accepted"
     }
   ],
   "reason_histogram": {
@@ -4059,8 +4177,9 @@
     "key-path: reference-writable key path parameter; the class-root setter is unmeasured": 1,
     "metatype-self: static method; self is type metadata, which is not obtained": 14,
     "mutating-self: mutating method; self is inout and its storage is unmeasured": 3,
+    "nested receiver SrxHost.Mode is not a resilient struct": 1,
     "non-final class function; metatype dispatch is unmeasured": 2,
-    "not a function; only functions are bound": 80,
+    "not a function; only functions are bound": 82,
     "not a top-level function; an async member is bound by the member path when it is a static member of a struct or an instance member of a final class, and refused there otherwise, because a member reached through the dispatch thunk pair Tj and TjTu declares only the thunk's own frame": 1,
     "objc-entry: @objc declaration; the ObjC entry is a local symbol reached by selector, with self in x0": 1,
     "parameter 0 has type \"[Swift.Double : Swift.Int]\": dictionary key Swift.Double is not a measured key; Int and String are": 1,
@@ -4079,9 +4198,9 @@
     "parameter 0 has type \"swiftfixture.DestroyTracker?\": optional payload swiftfixture.DestroyTracker: type \"swiftfixture.DestroyTracker\" has no measured Go lowering": 1,
     "parameter 0 has type \"swiftfixture.T2bxAnyValue\": T2bxAnyValue is an erasing box: a frozen struct whose one stored property is the class reference swiftfixture.T2bxAnyValueStorage, so the value is returned directly in one register at +1 and nothing here runs the release it owes": 1,
     "parameter 0 type PackedSubword cannot be constructed; its initializer is not bound": 1,
-    "property accessor is unresolved or unsupported": 26,
+    "property accessor is unresolved or unsupported": 28,
     "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 27,
-    "receiver method is ambiguous or unsupported": 6,
+    "receiver method is ambiguous or unsupported": 9,
     "receiver parent has inheritance or conformance": 13,
     "receiver parent is not a resilient struct": 4,
     "result element 0 is the opaque type \"some swiftfixture.CustomValueProtocol\"; a tuple of opaque results shares one descriptor and its element placement is unmeasured": 1,
