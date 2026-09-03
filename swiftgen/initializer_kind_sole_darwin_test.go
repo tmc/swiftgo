@@ -73,7 +73,11 @@ func TestInitializerCensus(t *testing.T) {
 			module: "Foundation", framework: "Foundation", version: "C",
 			library:  "/System/Library/Frameworks/Foundation.framework/Foundation",
 			positive: "$s10Foundation3URLV15fileURLWithPathACSSh_tcfC",
-			total:    6645, accepted: 405, refused: 6240, population: 108,
+			// accepted 405 -> 407 when throwing struct methods were
+			// admitted (docs/specs/abi-edge-throwing-receiver-2026-09-02.md):
+			// URL.checkResourceIsReachable and
+			// URL.checkPromisedItemIsReachable, both () throws -> Bool.
+			total: 6645, accepted: 407, refused: 6238, population: 108,
 			blockers: map[string]int{
 				"frozen receiver":         1,
 				"generic receiver parent": 7,

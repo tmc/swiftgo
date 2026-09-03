@@ -3572,3 +3572,41 @@ public func a2xJobYield(_ x: Int) async -> Int {
     a2xCompleted &+= 1
     return x &+ 1
 }
+
+// MARK: - ABI edge 1: throwing receiver methods (aex)
+//
+// The refusal this family lifts said that x20 self and x21 error were two
+// separate measurements and only the second had been made. Each method below
+// reads self AND throws conditionally, so one call measures both registers
+// at once: the success branch is a number only the receiver's own storage can
+// produce, and the throw branch is a box in x21 that the caller must release.
+// The weights are distinct powers of ten so that a self pointer off by a word
+// or an argument in the wrong register is a wrong number, not a plausible one.
+
+public enum AexError: Error {
+    case refused(Int)
+}
+
+// AexThrower is the resilient-struct receiver: self is the ADDRESS of the
+// wrapper's own storage in x20.
+public struct AexThrower {
+    public var base: Int
+    public init(base: Int) { self.base = base }
+
+    public func fallible(_ a: Int) throws -> Int {
+        if a < 0 { throw AexError.refused(a) }
+        return base &* 10 &+ a &* 3
+    }
+}
+
+// AexThrowerBox is the final-class receiver: self is the object reference
+// in x20, and the method's direct symbol is exported because the class is
+// final.
+public final class AexThrowerBox {
+    public var base: Int
+    public init(base: Int) { self.base = base }
+    public func fallible(_ a: Int) throws -> Int {
+        if a < 0 { throw AexError.refused(a) }
+        return base &* 100 &+ a &* 7
+    }
+}

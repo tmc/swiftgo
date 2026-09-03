@@ -2,7 +2,7 @@
   "schema_version": 2,
   "provenance": {
     "kind": "verified reproduction",
-    "verified_at_commit": "4fbc0c931c287662110268fa6426b0e6ab5edea2",
+    "verified_at_commit": "76555880167932b5c5f73b1c40b94c02bb8b7f29",
     "host": "m4max.local",
     "swift_compiler": "swift-driver version: 1.148.6 Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)\nTarget: arm64-apple-macosx26.0",
     "target": "arm64-apple-macosx26.0",
@@ -10,13 +10,13 @@
     "sdk_version": "26.5",
     "sdk_build": "25F70",
     "source_path": "internal/fixture/fixture.swift",
-    "source_sha256": "65bb4fae2370d760942cccec8d6b5cf6bca975932bf1ba99bdf2674273867d0f",
-    "interface_sha256": "a1db48c97ebb7c6262f3a8504762df42e6080c3265348fe1a0f2ad52da857fea",
+    "source_sha256": "414b2518b5d4c3821c7a3247d3af06f8eb7cc20af1f60fd84656920c48af5bef",
+    "interface_sha256": "c7b264fee31a31ca5971b8de6b9bc34c3896c8f536c44c891b595fe140f5fd9e",
     "hash_recipe": "sha256(source bytes); sha256(compiler-emitted .swiftinterface bytes)",
-    "recipe": "SWIFTGO_CONFORMANCE_OUT=$HOME/tmp/swiftfixture-conformance.json go test ./swiftgen -run '^TestB0LedgerGate$' -count=1 -timeout=90m"
+    "recipe": "SWIFTGO_CONFORMANCE_OUT=$HOME/tmp/swiftfixture-conformance.json go test ./swiftgen -run '^TestB0LedgerGate -count=1 -timeout=90m"
   },
   "module": "swiftfixture",
-  "total": 729,
+  "total": 739,
   "declarations": [
     {
       "index": 0,
@@ -34,7 +34,7 @@
       "index": 2,
       "identity": "swiftfixture.Counter.bump:=Swift.Int#false:fail=Swift.Bool#false-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second"
+      "reason": "throwing method of a non-final class; whether the dispatch thunk relays x21 is unmeasured"
     },
     {
       "index": 3,
@@ -1201,8 +1201,7 @@
     {
       "index": 217,
       "identity": "swiftfixture.SwiftwitnessyImpl.fallible:=Swift.Int#false-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second"
+      "verdict": "accepted"
     },
     {
       "index": 218,
@@ -3275,8 +3274,7 @@
     {
       "index": 594,
       "identity": "swiftfixture.D1xStructImpl.fallible:=Swift.Int#false-\u003eSwift.Int",
-      "verdict": "refused",
-      "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second"
+      "verdict": "accepted"
     },
     {
       "index": 595,
@@ -4031,6 +4029,60 @@
       "index": 728,
       "identity": "swiftfixture..a2xJobYield:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
+    },
+    {
+      "index": 729,
+      "identity": "swiftfixture..AexError",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 730,
+      "identity": "swiftfixture..AexThrower",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 731,
+      "identity": "swiftfixture.AexThrower.base.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 732,
+      "identity": "swiftfixture.AexThrower.init(base: Swift.Int)",
+      "verdict": "accepted"
+    },
+    {
+      "index": 733,
+      "identity": "swiftfixture.AexThrower.fallible:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 734,
+      "identity": "swiftfixture..AexThrowerBox",
+      "verdict": "refused",
+      "reason": "not a function; only functions are bound"
+    },
+    {
+      "index": 735,
+      "identity": "swiftfixture.AexThrowerBox.base.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 736,
+      "identity": "swiftfixture.AexThrowerBox.init(base: Swift.Int)",
+      "verdict": "accepted"
+    },
+    {
+      "index": 737,
+      "identity": "swiftfixture.AexThrowerBox.fallible:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "accepted"
+    },
+    {
+      "index": 738,
+      "identity": "swiftfixture.AexThrowerBox.",
+      "verdict": "refused",
+      "reason": "deinitializer is not callable from Go"
     }
   ],
   "reason_histogram": {
@@ -4043,7 +4095,7 @@
     "callback-c: function-type parameter; the C convention is the tractable tier and is unmeasured": 1,
     "callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists": 2,
     "closure-return: returns a function; Go cannot invoke it and its lifetime is unstated": 1,
-    "deinitializer is not callable from Go": 20,
+    "deinitializer is not callable from Go": 21,
     "deinitializer: deinitializer; the runtime calls it when the last reference drops": 2,
     "emit-into-client: body is emitted into the client; no ABI symbol exists to call": 1,
     "frozen receiver": 6,
@@ -4060,7 +4112,7 @@
     "metatype-self: static method; self is type metadata, which is not obtained": 14,
     "mutating-self: mutating method; self is inout and its storage is unmeasured": 3,
     "non-final class function; metatype dispatch is unmeasured": 2,
-    "not a function; only functions are bound": 80,
+    "not a function; only functions are bound": 83,
     "not a top-level function; an async member is bound by the member path when it is a static member of a struct or an instance member of a final class, and refused there otherwise, because a member reached through the dispatch thunk pair Tj and TjTu declares only the thunk's own frame": 1,
     "objc-entry: @objc declaration; the ObjC entry is a local symbol reached by selector, with self in x0": 1,
     "parameter 0 has type \"[Swift.Double : Swift.Int]\": dictionary key Swift.Double is not a measured key; Int and String are": 1,
@@ -4102,7 +4154,7 @@
     "subscript: subscript of a generic type; the nominal's metadata is a hidden argument that is not supplied": 1,
     "subscript: subscript; its accessors are mangled and called, but no receiver is obtained": 5,
     "subscript: variadic subscript index; the callee takes one Array, not a word per index": 1,
-    "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second": 3,
+    "throwing method of a non-final class; whether the dispatch thunk relays x21 is unmeasured": 1,
     "unmeasured: Array of Array parameter": 1,
     "unmeasured: Array of String parameter": 1,
     "unmeasured: String parameter": 5,

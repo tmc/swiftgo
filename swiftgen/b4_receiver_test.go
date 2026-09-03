@@ -7,19 +7,25 @@ import (
 	"github.com/tmc/swiftgo/swiftinterface"
 )
 
-// TestB4ThrowingReceiverMethodIsRefusedByName is the gate over the refusal B4
-// had to add rather than the one it lifted.
+// TestB4ThrowingReceiverMethodIsRefusedByName is the gate over the refusals
+// around a throwing receiver method, and records one it used to pin that
+// turned out wrong.
 //
 // Before B4 the classifier refused every throwing declaration, so a throwing
 // method never reached the receiver tier at all. B4 lifted that, and
-// addReceiverMember's filter — which appends nothing and says nothing for a
-// throwing method — became the deciding gate. A member dropped there with no
-// reason of its own is exactly the silent false refusal this project is
-// against, so the reason is composed here and this is what says so.
+// addReceiverMember's filter — which appended nothing and said nothing for a
+// throwing method — became the deciding gate, so B4 composed a reason naming
+// the throw: x20 self and x21 error were two measurements and only the second
+// had been made. This test pinned that reason.
 //
-// The fixture cannot exercise it: its only throwing method is Counter.bump,
-// whose parent is a class and is refused for that first. The declaration below
-// is therefore built by hand, with the parent shape a bound wrapper has.
+// The prediction behind the pin was that the second measurement would need
+// its own work. It did not: the aex fixture (AexThrower.fallible, a resilient
+// struct) makes both on one call and the generated differential is green
+// with four RED arms (TestAexThrowingReceiverTeeth), so a throwing method of
+// a struct is now bound and the refusal no longer exists. The refusal that
+// remains is narrower: a throwing method of a NON-final class is reached
+// through its dispatch thunk, and whether the thunk relays x21 is unmeasured.
+// The three cases below pin the boundary rather than the old prediction.
 func TestB4ThrowingReceiverMethodIsRefusedByName(t *testing.T) {
 	base := swiftinterface.Decl{
 		Kind:       swiftinterface.KindFunc,
@@ -30,10 +36,26 @@ func TestB4ThrowingReceiverMethodIsRefusedByName(t *testing.T) {
 		Results:    []string{"Swift.Int"},
 	}
 
+	// The refuted prediction: a throwing struct method is NOT refused for
+	// throwing. receiverRefusal composes only reasons, so an admitted shape
+	// falls through to the generic fallback, which must not name the throw.
 	throwing := base
 	throwing.IsThrows = true
-	if got := receiverRefusal(&throwing, false); !strings.Contains(got, "throwing receiver method") {
-		t.Errorf("a throwing receiver method is refused as %q, want a reason naming the throw", got)
+	if got := receiverRefusal(&throwing, false); strings.Contains(got, "throwing") {
+		t.Errorf("a throwing struct method is refused as %q; the aex fixture measured x20 and x21 on one call, so no reason may name the throw", got)
+	}
+
+	// What replaced it: the same method on a non-final class goes through
+	// the dispatch thunk, and that relay is the one thing still unmeasured.
+	thunked := throwing
+	thunked.ParentKind = swiftinterface.KindClass
+	if got := receiverRefusal(&thunked, false); !strings.Contains(got, "dispatch thunk") {
+		t.Errorf("a throwing method of a non-final class is refused as %q, want a reason naming the dispatch thunk", got)
+	}
+	finalClass := thunked
+	finalClass.ParentFinal = true
+	if got := receiverRefusal(&finalClass, false); strings.Contains(got, "dispatch thunk") || strings.Contains(got, "throwing") {
+		t.Errorf("a throwing method of a final class is refused as %q, which names a thunk a final class does not have", got)
 	}
 
 	inout := base
@@ -43,7 +65,7 @@ func TestB4ThrowingReceiverMethodIsRefusedByName(t *testing.T) {
 	}
 
 	// The control: without either fact the same declaration falls through
-	// to the generic reason, so the two above are the added rules speaking
+	// to the generic reason, so the rules above are the added rules speaking
 	// and not the fallback.
 	if got := receiverRefusal(&base, false); strings.Contains(got, "throwing") || strings.Contains(got, "inout") {
 		t.Errorf("an ordinary receiver method is refused as %q, which names a fact it does not have", got)
