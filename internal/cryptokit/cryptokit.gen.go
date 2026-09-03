@@ -5632,7 +5632,7 @@ func (v *SymmetricKeySize) Close() error {
 //	==: generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
 //	==: generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
 //	==: generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
-//	==: receiver parent is not a resilient struct
+//	==: name is not spellable as a Go identifier
 //	==: unsupported-shape: member of extension CryptoKit.CryptoKitError; extension has conformance
 //	==: unsupported-shape: member of extension CryptoKit.Digest; extension target is a protocol; witness and conforming-self dispatch are unmeasured
 //	==: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
@@ -5755,10 +5755,10 @@ func (v *SymmetricKeySize) Close() error {
 //	allCases: unsupported-shape: member of extension CryptoKit.HPKE; nested extension
 //	authenticationCode: generic receiver parent
 //	bitCount: property accessor is unresolved or unsupported
-//	blockByteCount: static receiver property is unsupported
+//	blockByteCount: metatype-self: static property of protocol HashFunction; the self register is measured for a non-generic struct, a non-generic enum and a non-generic final class, and a protocol is none of them
+//	byteCount: metatype-self: static property of protocol Digest; the self register is measured for a non-generic struct, a non-generic enum and a non-generic final class, and a protocol is none of them
 //	byteCount: property accessor is unresolved or unsupported
 //	byteCount: property accessor is unresolved or unsupported
-//	byteCount: static receiver property is unsupported
 //	ciphertext: unsupported property type
 //	ciphertext: unsupported-shape: member of extension CryptoKit.AES.GCM; nested extension
 //	combined: unsupported property type
@@ -5830,11 +5830,11 @@ func (v *SymmetricKeySize) Close() error {
 //	extract: generic receiver parent
 //	finalize: generic receiver parent
 //	finalize: protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
-//	generate: metatype-self: static method; self is type metadata, which is not obtained
-//	generate: metatype-self: static method; self is type metadata, which is not obtained
-//	generate: metatype-self: static method; self is type metadata, which is not obtained
-//	generate: metatype-self: static method; self is type metadata, which is not obtained
-//	generate: metatype-self: static method; self is type metadata, which is not obtained
+//	generate: cannot be mangled: mangle func CryptoKit.generate: receiver: type "CryptoKit.MLKEM1024" needs a nominal kind
+//	generate: cannot be mangled: mangle func CryptoKit.generate: receiver: type "CryptoKit.MLKEM768" needs a nominal kind
+//	generate: cannot be mangled: mangle func CryptoKit.generate: receiver: type "CryptoKit.SecureEnclave.MLKEM1024" needs a nominal kind
+//	generate: cannot be mangled: mangle func CryptoKit.generate: receiver: type "CryptoKit.SecureEnclave.MLKEM768" needs a nominal kind
+//	generate: cannot be mangled: mangle func CryptoKit.generate: receiver: type "CryptoKit.XWingMLKEM768X25519" needs a nominal kind
 //	generate: metatype-self: static method; self is type metadata, which is not obtained
 //	hash: generic receiver parent
 //	hash: inlinable: inlinable declaration; no function mangler names its symbol to resolve
@@ -5910,7 +5910,7 @@ func (v *SymmetricKeySize) Close() error {
 //	open: generic-runtime: conformance requirement AuthenticatedData : Foundation.DataProtocol; no witness table is acquired
 //	open: generic-runtime: conformance requirement C : Foundation.DataProtocol; no witness table is acquired
 //	open: generic-runtime: conformance requirement C : Foundation.DataProtocol; no witness table is acquired
-//	open: receiver parent is not a resilient struct
+//	open: parameter 0 has type "CryptoKit.ChaChaPoly.SealedBox": type "CryptoKit.ChaChaPoly.SealedBox" has no measured Go lowering
 //	open: receiver parent is not a resilient struct
 //	open: unsupported-shape: member of extension CryptoKit.AES; nested extension
 //	pemRepresentation: property accessor is unresolved or unsupported

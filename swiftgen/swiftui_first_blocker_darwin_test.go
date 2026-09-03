@@ -24,7 +24,7 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 	// refused only because that type had no bound member and so no
 	// receiver wrapper. Both are named in requireAcceptedBaseline's doc
 	// comment; nothing was lost.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(res.Accepted), len(res.Refused), 409)
+	requireAcceptedBaseline(t, len(parsed.Decls), len(res.Accepted), len(res.Refused), 410)
 
 	type row struct {
 		reason string
@@ -85,10 +85,10 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 	wantFamilies := map[string]int{
 		"Swift callback":                        3,
 		"accessor coroutine":                    5,
-		"actor isolation":                       388,
+		"actor isolation":                       399,
 		"async call convention":                 8,
 		"deinitializer":                         15,
-		"emit-into-client linkage":              589,
+		"emit-into-client linkage":              594,
 		"extension initializer mangling":        3,
 		"extension receiver wrapper":            9,
 		"extension target in foreign module":    560,
@@ -98,36 +98,52 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		"extension with conformance":            107,
 		"extension with where clause":           85,
 		"frozen receiver":                       150,
-		"generic parameter metadata":            249,
+		"generic parameter metadata":            252,
 		"generic receiver parent":               394,
 		"generic runtime layout constraint":     2,
 		"generic runtime substitution map":      160,
 		"generic runtime witness table":         588,
-		"inlinable symbol resolution":           61,
+		"inlinable symbol resolution":           91,
 		"inout parameter storage":               50,
-		"macOS unavailable":                     81,
+		"macOS unavailable":                     82,
 		"mutating self storage":                 21,
 		"nested extension":                      21,
 		"nested receiver kind":                  8,
 		"non-final class metatype dispatch":     3,
-		"parameter type lowering":               1,
+		"parameter type lowering":               72,
 		"protocol witness dispatch":             23,
 		"receiver inheritance":                  3,
 		"receiver initializer selection":        189,
 		"receiver inout storage":                1,
 		"receiver method selection":             119,
-		"receiver parent kind":                  60,
+		"receiver parent kind":                  38,
 		"receiver property accessor selection":  138,
 		"receiver property type lowering":       495,
-		"result type lowering":                  1,
-		"static member metatype":                188,
-		"static receiver property":              64,
+		"result type lowering":                  3,
+		"static member metatype":                17,
 		"subscript receiver":                    9,
 		"throwing non-function":                 5,
 		"top-level kind is not a function":      679,
-		"unmeasured standard type lowering":     9,
+		"unmeasured standard type lowering":     13,
 		"unnamed declaration":                   1,
 		"unsupported scalar or vector type":     11,
+		// The static surface (docs/specs/static-surface-by-metadata-2026-09-02.md):
+		// 5744 -> 5743 refused (SurroundingsEffect.dim accepted). "static
+		// receiver property" (64) is gone: the receiver path now reports
+		// the classifier's reason, so 30 landed in inlinable symbol
+		// resolution, 11 in actor isolation, 5 in emit-into-client, 3 in
+		// generic parameter metadata, 4 in unmeasured standard type
+		// lowering, 3 in static property accessors and 8 in static
+		// property metatype. "static member metatype" 188 -> 17: 112 are
+		// operators (Go identifier spelling), 71 parameter lowering, 5
+		// function mangling, 2 result lowering, 1 unavailable, 1 a Go
+		// name clash, and 22 enum operators left receiver parent kind
+		// (60 -> 38) for Go identifier spelling too.
+		"Go identifier spelling":    112,
+		"Go name clash":             1,
+		"function mangling":         5,
+		"static property accessors": 3,
+		"static property metatype":  8,
 	}
 	if !reflect.DeepEqual(families, wantFamilies) {
 		t.Fatalf("first-blocker families = %#v, want %#v", families, wantFamilies)
@@ -175,9 +191,9 @@ func TestSwiftUIFirstBlockerCensusMoves(t *testing.T) {
 		{Reason: "emit-into-client: body is emitted into the client; no ABI symbol exists to call"},
 	}
 	wantBase := map[string]int{
-		"top-level kind is not a function": 1,
-		"receiver property type lowering":  1,
-		"emit-into-client linkage":         1,
+		"top-level kind is not a function": 679,
+		"receiver property type lowering":  495,
+		"emit-into-client linkage":         594,
 	}
 	if got := swiftUIFirstBlockerCounts(t, base); !reflect.DeepEqual(got, wantBase) {
 		t.Fatalf("null-control counts = %#v, want %#v", got, wantBase)
@@ -186,8 +202,8 @@ func TestSwiftUIFirstBlockerCensusMoves(t *testing.T) {
 	mutated := append([]Refusal(nil), base...)
 	mutated[0].Reason = "unsupported property type"
 	wantMutated := map[string]int{
-		"receiver property type lowering": 2,
-		"emit-into-client linkage":        1,
+		"receiver property type lowering": 495,
+		"emit-into-client linkage":        594,
 	}
 	if got := swiftUIFirstBlockerCounts(t, mutated); !reflect.DeepEqual(got, wantMutated) {
 		t.Fatalf("mutated counts = %#v, want %#v", got, wantMutated)
@@ -306,6 +322,22 @@ func swiftUIFirstBlockerFamily(reason string) (string, bool) {
 		return "throwing non-function", true
 	case strings.HasPrefix(reason, "callback-swift: "):
 		return "Swift callback", true
+	case reason == "name is not spellable as a Go identifier":
+		return "Go identifier spelling", true
+	case strings.HasPrefix(reason, "cannot be mangled: "):
+		return "function mangling", true
+	case strings.HasPrefix(reason, "metadata accessor ") && strings.Contains(reason, " does not resolve"):
+		return "metadata accessor resolution", true
+	case strings.HasPrefix(reason, "Go name ") && strings.Contains(reason, " is already bound"):
+		return "Go name clash", true
+	case reason == "returns Void; there is no result to compare against Swift":
+		return "void result", true
+	case strings.HasPrefix(reason, "unmeasured: static property with accessors "):
+		return "static property accessors", true
+	case strings.HasPrefix(reason, "metatype-self: static property of "):
+		return "static property metatype", true
+	case strings.HasPrefix(reason, "static method of "):
+		return "static method receiver kind", true
 	case strings.HasPrefix(reason, "unmeasured: "):
 		return "unmeasured standard type lowering", true
 	case strings.HasPrefix(reason, "parameter "):

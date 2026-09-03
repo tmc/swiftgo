@@ -175,6 +175,12 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 			b.WriteString("// plan names.\n//\n")
 		}
 		fmt.Fprintf(b, "// Symbol: %s\n", bind.Symbol)
+	} else if bind.StaticMethod {
+		fmt.Fprintf(b, "// %s calls the static method %s.%s.\n//\n", bind.GoName, bind.SwiftReceiver, bind.SwiftName)
+		b.WriteString("// A static method of a struct or an enum takes no receiver value and,\n")
+		b.WriteString("// measured, no self register: its metatype is thin. The type's metadata\n")
+		b.WriteString("// is placed in the register anyway, the way a static property's is.\n//\n")
+		fmt.Fprintf(b, "// Symbol: %s\n", bind.Symbol)
 	} else if bind.SelfMetatype {
 		fmt.Fprintf(b, "// %s reads the static property %s.%s.\n//\n", bind.GoName, bind.SwiftReceiver, bind.SwiftName)
 		b.WriteString("// A static member takes no receiver value. Its self register carries\n")

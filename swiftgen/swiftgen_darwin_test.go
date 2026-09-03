@@ -587,6 +587,16 @@ func TestGenerateFixture(t *testing.T) {
 		// fabricated with its descriptor" is bound. See "## Changed
 		// expectations" in the D2b-2 record.
 		"CallObjCBlock",
+		// Static surface (docs/specs/static-surface-by-metadata-2026-09-02.md).
+		"D1xStructImplOracleChained",
+		// Static surface (docs/specs/static-surface-by-metadata-2026-09-02.md).
+		"D1xStructImplOracleExchange",
+		// Static surface (docs/specs/static-surface-by-metadata-2026-09-02.md).
+		"D1xStructImplOracleFallible",
+		// Static surface (docs/specs/static-surface-by-metadata-2026-09-02.md).
+		"D1xStructImplOracleFromElement",
+		// Static surface (docs/specs/static-surface-by-metadata-2026-09-02.md).
+		"D1xStructImplOrigin",
 		"DictionaryLookup",
 		// e1xMovedFree is a top-level function @_originallyDefinedIn
 		// moves to E1xMoved. It is bound from the module the parser
@@ -641,6 +651,22 @@ func TestGenerateFixture(t *testing.T) {
 		"ReturnDouble",
 		"ReturnFPTuple",
 		"SetContains",
+		// Static surface (docs/specs/static-surface-by-metadata-2026-09-02.md).
+		"StaticxKindIsHigh",
+		// Static surface (docs/specs/static-surface-by-metadata-2026-09-02.md).
+		"StaticxKindPivot",
+		"StaticxKindRank",
+		// Static surface (docs/specs/static-surface-by-metadata-2026-09-02.md).
+		"StaticxPointAbove",
+		// Static surface (docs/specs/static-surface-by-metadata-2026-09-02.md).
+		"StaticxPointBias",
+		"StaticxPointDot",
+		// Static surface (docs/specs/static-surface-by-metadata-2026-09-02.md).
+		"StaticxPointMake",
+		// Static surface (docs/specs/static-surface-by-metadata-2026-09-02.md).
+		"StaticxPointOrigin",
+		// Static surface (docs/specs/static-surface-by-metadata-2026-09-02.md).
+		"StaticxPointScale",
 		"SumEightArgs",
 		"SwiftaccxClassDeinitCount",
 		"SwiftaccxReadComputedBase",
@@ -684,6 +710,8 @@ func TestGenerateFixture(t *testing.T) {
 		// The types are in the name because they are what tells the two
 		// apart, and because nothing in the interface chose them: the
 		// generator was given them in fixtureSubstitutions.
+		// Static surface (docs/specs/static-surface-by-metadata-2026-09-02.md).
+		"SwiftwitnessyImplChainedOnImpl",
 		"T1bxLayoutCodeOfIntT1bxWide",
 		"T1bxLayoutCodeOfT1bxWideInt",
 		"T1cxHeldUnitOfT1cxBoxOfT1cxElem",
@@ -1255,6 +1283,12 @@ func TestGenerateFixture(t *testing.T) {
 				want = d.ManglingModule
 				break
 			}
+			// A static method of a struct or an enum likewise
+			// (docs/specs/static-surface-by-metadata-2026-09-02.md).
+			if b.StaticMethod && d.Kind == swiftinterface.KindFunc && d.IsStatic && d.Name == b.SwiftName {
+				want = d.ManglingModule
+				break
+			}
 		}
 		if want == "" {
 			t.Errorf("%s: no declaration named %q", b.GoName, b.SwiftName)
@@ -1400,7 +1434,9 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// observes through the matching Val accessor; the accepted list
 		// above pins the same identity this refusal used to carry.
 		{"(unnamed deinit)", "deinitializer is not callable from Go"},
-		{"deinitCount", "static receiver property is unsupported"},
+		// The static surface record: the receiver path now reports the
+		// classifier's own reason for a static property it refused.
+		{"deinitCount", "metatype-self: static property of non-final class"},
 		// B0 call-plan class coverage: one refused declaration per class the
 		// catalogue marked missing. The reason each carries is the stable one
 		// its class already used, not a new rule B0 added.
@@ -1626,8 +1662,14 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// Plan 013 models a stored let as getter-only instead of probing a
 		// setter Swift never emitted. Six lets leave this bucket; five are
 		// still refused by downstream receiver gates and one binds directly.
-		"property accessor is unresolved or unsupported": 26,
-		"receiver parent is not a resilient struct":      4,
+		// 26 -> 27 with the static surface: StaticxKind's synthesized
+		// hashValue getter. 4 -> 2: StaticxKind.hash(into:) joins, and
+		// three enum == operators (B3aResilientChoice's and kin) now
+		// read "name is not spellable as a Go identifier", since a
+		// static method of an enum reaches the naming check before
+		// the receiver path.
+		"property accessor is unresolved or unsupported": 27,
+		"receiver parent is not a resilient struct":      2,
 		// D1 split the string above. It covered four unrelated
 		// mechanisms; these two name two of them, and the classifier's
 		// own metatype-self verdict — which the string used to
@@ -1646,9 +1688,19 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// shape the generator emits a call for. The remaining eight are
 		// stored, so they print "{ get set }" and export a setter and a
 		// modify coroutine this does not call.
-		"static receiver property is unsupported":                                               9,
-		"accessor-coroutine: coroutine accessor _read; the yield-once convention is unmeasured": 2,
-		"unsupported property type":                                                             15,
+		// CHANGED, 9 -> 0, by the static surface
+		// (docs/specs/static-surface-by-metadata-2026-09-02.md): the
+		// receiver path now reports the classifier's own reason for a
+		// static property it refused instead of this blanket string. The
+		// nine are the five, three and one below.
+		"static receiver property is unsupported": 0,
+		"unmeasured: static property with accessors no accessor block; only the getter of a get-only static property is called":                                                                                                   5,
+		"metatype-self: static property of non-final class DestroyTracker; the self register is measured for a non-generic struct and for a non-generic final class, and an overridable type's static member is not measured":     1,
+		"metatype-self: static property of non-final class SwiftarrayxTracker; the self register is measured for a non-generic struct and for a non-generic final class, and an overridable type's static member is not measured": 1,
+		"metatype-self: static property of non-final class AccClass; the self register is measured for a non-generic struct and for a non-generic final class, and an overridable type's static member is not measured":           1,
+		"metatype-self: static property of protocol T2bxOrder; the self register is measured for a non-generic struct, a non-generic enum and a non-generic final class, and a protocol is none of them":                          1,
+		"accessor-coroutine: coroutine accessor _read; the yield-once convention is unmeasured":                                                                                                                                   2,
+		"unsupported property type": 15,
 		// The subscript refusals, one per shape. Each is produced by a
 		// declaration of the fixture and each names a different blocker.
 		"subscript: subscript; its accessors are mangled and called, but no receiver is obtained":                  5,
@@ -1660,9 +1712,14 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// is one. chainedOnImpl reaches a different reason entirely:
 		// its extension resolves, so the classifier gets as far as the
 		// static receiver it actually has.
-		"unsupported-shape: member of extension swiftfixture.SwiftwitnessxImpl; extension has conformance":                                                             2,
-		"unsupported-shape: member of extension swiftfixture.SwiftwitnessyBox; extension has conformance":                                                              1,
-		"metatype-self: static method; self is type metadata, which is not obtained":                                                                                   14,
+		"unsupported-shape: member of extension swiftfixture.SwiftwitnessxImpl; extension has conformance": 2,
+		"unsupported-shape: member of extension swiftfixture.SwiftwitnessyBox; extension has conformance":  1,
+		// CHANGED, 14 -> 8, by the static surface: a static method of a
+		// struct or an enum is bound with no self register, so six
+		// left (chainedOnImpl, D1xStructImpl.origin, oracleExchange,
+		// oracleFromElement, oracleChained, oracleFallible). The eight
+		// that stay are on classes, protocols and generic parents.
+		"metatype-self: static method; self is type metadata, which is not obtained":                                                                                   8,
 		"unsupported-shape: member of extension swiftfixture.SwiftwitnessyShapes; extension target is a protocol; witness and conforming-self dispatch are unmeasured": 1,
 		"unsupported-shape: member of extension swiftfixture.T1cxBox; extension has conformance":                                                                       3,
 		"unsupported-shape: member of extension swiftfixture.T1cxElem; extension has conformance":                                                                      1,

@@ -79,7 +79,7 @@ func TestInitializerCensus(t *testing.T) {
 			// URL.checkPromisedItemIsReachable, both () throws -> Bool.
 			// 467 -> 469 on the integration branch (owned-value getters
 			// and the Int?/String?/Float lowerings land alongside).
-			total: 6645, accepted: 469, refused: 6176, population: 107,
+			total: 6645, accepted: 474, refused: 6171, population: 107,
 			blockers: map[string]int{
 				"frozen receiver":         1,
 				"generic receiver parent": 7,
@@ -96,7 +96,7 @@ func TestInitializerCensus(t *testing.T) {
 			module: "SwiftUI", framework: "SwiftUI", version: "A",
 			library:  "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
 			positive: "$s7SwiftUI19HorizontalAlignmentV6centerACvgZ",
-			total:    6151, accepted: 409, refused: 5742, population: 255,
+			total:    6151, accepted: 410, refused: 5741, population: 255,
 			blockers: map[string]int{
 				"frozen receiver":         12,
 				"generic receiver parent": 50,

@@ -332,6 +332,10 @@ type Binding struct {
 	// register, and that Metadata[0] is the acquisition producing it. Only
 	// a static member sets it.
 	SelfMetatype bool
+	// StaticMethod records that the binding is a static method rather than
+	// a static property's getter: it takes arguments, and the generated
+	// test spells it as a call on the type.
+	StaticMethod bool
 	// Symbol is the mangled symbol, which resolved at generation time.
 	Symbol string
 	// Params are the Go parameter types in order.
@@ -881,6 +885,40 @@ func (g *Generator) Generate() (*Result, error) {
 		}
 	} else {
 		receivers, naming = g.receiverBindings()
+	}
+	// memberNames holds the Go names a receiver wrapper's members take in
+	// the generated test's verify helpers, receiver name then member name,
+	// which is the same spelling a static method of that receiver gets.
+	// Foundation.Locale has an identifier property and a static
+	// identifier(fromComponents:) method; both would be verified by one
+	// helper name, and the second is refused as the clash it is.
+	memberNames := make(map[string]bool)
+	for _, receiver := range receivers {
+		for _, m := range receiver.Methods {
+			memberNames[receiver.GoName+m.GoName] = true
+		}
+		for _, p := range receiver.Properties {
+			memberNames[receiver.GoName+p.GoName] = true
+		}
+		for _, s := range receiver.Subscripts {
+			memberNames[receiver.GoName+s.GoName] = true
+		}
+	}
+	// A static getter the classifier admitted claims its name before any
+	// static method of the same type is bound, whatever order the
+	// interface lists them in: a static method must not take a getter's
+	// name and turn an accepted getter into a name clash. Charts's
+	// ScaleType has a symmetricLog method and a symmetricLog property.
+	for i := range g.Decls {
+		d := &g.Decls[i]
+		if !staticGetterOwned(d) {
+			continue
+		}
+		if nominal, _, _, why := g.staticGetterReceiver(d); why == "" {
+			memberNames[receiverGoName(nominal)+exportedName(d.Name)] = true
+		}
+	}
+	if g.Selection == nil {
 		for i := range g.Decls {
 			d := &g.Decls[i]
 			if unsupportedNonFinalClassFunction(d) {
@@ -979,6 +1017,26 @@ func (g *Generator) Generate() (*Result, error) {
 				seen[ob.GoName] = true
 				res.ObjC = append(res.ObjC, ob)
 				res.Accepted = append(res.Accepted, acceptedDeclaration(i, d, ob.ThunkSymbol))
+			}
+			continue
+		}
+		// A static method of a struct or an enum is bound here for the
+		// reason a static property is: it has no receiver value, and
+		// measured, no self register either. See bindStaticMethod.
+		if g.staticMethodOwned(d) {
+			b, why := g.bindStaticMethod(d)
+			switch {
+			case why != "":
+				res.Refused = append(res.Refused, Refusal{Index: i, Identity: declIdentity(d), Name: declName(d), Reason: why})
+			case seen[b.GoName] || memberNames[b.GoName]:
+				res.Refused = append(res.Refused, Refusal{Index: i, Identity: declIdentity(d),
+					Name:   declName(d),
+					Reason: "Go name " + b.GoName + " is already bound; an overload set needs a naming scheme this does not have",
+				})
+			default:
+				seen[b.GoName] = true
+				res.Bound = append(res.Bound, b)
+				res.Accepted = append(res.Accepted, acceptedDeclaration(i, d, b.Symbol))
 			}
 			continue
 		}
@@ -1652,7 +1710,17 @@ func (g *Generator) receiverRefusalKind(d *swiftinterface.Decl, conformanceAdmit
 	}
 	if d.Kind == swiftinterface.KindVar {
 		if d.IsStatic {
-			return "static receiver property is unsupported"
+			// A static property that reached here is one the
+			// classifier refused: staticGetterOwned takes every one
+			// it admitted. The classifier's reason names the
+			// mechanism -- an inlinable body, a generic parent, an
+			// Array result, a setter this does not call -- and a
+			// blanket string here hid 544 of them in the SDK census
+			// behind one sentence about the receiver.
+			if d.Reason == "" {
+				return "static receiver property is unsupported"
+			}
+			return verdictReason(d)
 		}
 		goRes, ok := propertyGoType(d.Results[0])
 		unsupportedType := len(d.Results) != 1 || !ok || (goRes != "int" && goRes != "int64" && goRes != "string" && goRes != "bool" && goRes != "float64" && goRes != "float32" && goRes != "OptionalInt" && goRes != "OptionalString")
@@ -1909,6 +1977,14 @@ func blockingVerdict(v swiftinterface.Verdict) bool {
 // declaration returns a refusal: the failure this package is designed against
 // is emitting a plausible call, not omitting a real one.
 func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
+	return g.bindFunction(d, nil)
+}
+
+// bindFunction binds a top-level function, or, when static is not nil, a
+// static method of the type static names: the same argument and result
+// lowering, with the nominal context added to the symbol and the type's
+// metadata placed in the self register.
+func (g *Generator) bindFunction(d *swiftinterface.Decl, static *staticContext) (Binding, string) {
 	if d.Kind != swiftinterface.KindFunc {
 		if nominalKind(d.Kind) {
 			return Binding{}, "not a function; only functions are bound"
@@ -1938,14 +2014,16 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 		}
 		return g.bindAsync(d)
 	}
-	if d.Verdict != swiftinterface.VerdictDirect && !objcBlockOwned(d) {
+	if static == nil && d.Verdict != swiftinterface.VerdictDirect && !objcBlockOwned(d) {
 		return Binding{}, verdictReason(d)
 	}
 	// A verdict of direct is about the declaration's shape, not about where
 	// it lives. A method still needs its receiver in x20, and nothing here
 	// obtains one, so anything with an enclosing type is refused whatever
-	// its verdict says.
-	if d.ParentType != "" || d.ScopeName != "" {
+	// its verdict says. A static method is the exception, and only when
+	// bindStaticMethod has read its type: it has no receiver value, and
+	// the word its self register carries is the metadata static holds.
+	if static == nil && (d.ParentType != "" || d.ScopeName != "") {
 		return Binding{}, "not a top-level function; self is unmeasured"
 	}
 	if !goIdentifier(d.Name) {
@@ -2161,7 +2239,7 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 	if module == "" {
 		return Binding{}, "@_originallyDefinedIn names more than one module; which one the symbol uses was not read"
 	}
-	sym, err := swiftmangle.MangleFunc(swiftmangle.Func{
+	fn := swiftmangle.Func{
 		Module: module,
 		Name:   d.Name,
 		Params: params,
@@ -2173,7 +2251,18 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 		// without the K resolves to nothing.
 		Throws:    d.IsThrows,
 		TypeKinds: g.typeKinds(append(append([]string{}, params...), d.Results...)),
-	})
+	}
+	if static != nil {
+		// The symbol of a static method carries its type and ends in
+		// Z after the F; see [swiftmangle.Func.Static]. The module is
+		// the one the extension block or the type's body mangles in.
+		fn.Module = static.module
+		fn.Nominal = static.nominal
+		fn.NominalKind = static.kind
+		fn.NominalModule = static.nominalModule
+		fn.Static = true
+	}
+	sym, err := swiftmangle.MangleFunc(fn)
 	if err != nil {
 		return Binding{}, "cannot be mangled: " + err.Error()
 	}
@@ -2190,6 +2279,9 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 	}
 
 	plan := swiftcall.Plan{Symbol: sym}
+	if static != nil {
+		plan.Self = swiftcall.SelfMetatype
+	}
 	alloc := &alloc{}
 	plan.Args = make([]swiftcall.ArgSpec, len(paramShapes))
 	for i, s := range paramShapes {
@@ -2251,6 +2343,13 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 	if resultShape.kind == shapeStruct && !resultShape.frozen {
 		binding.ValueResult = binding.OwnedValue.TypeName
 		binding.ValueResultGo = binding.OwnedValue.GoName
+	}
+	if static != nil {
+		binding.GoName = receiverGoName(static.nominal) + exportedName(d.Name)
+		binding.SwiftReceiver = static.nominalModule + "." + static.nominal
+		binding.SelfMetatype = true
+		binding.StaticMethod = true
+		binding.Metadata = []MetadataBinding{static.metadata}
 	}
 	return binding, ""
 }
@@ -5260,7 +5359,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				continue
 			}
 			rows := sampleRows
-			if bind.SelfMetatype {
+			if bind.SelfMetatype && !bind.StaticMethod {
 				rows = 1
 			}
 			for _, property := range receiver.Properties {
@@ -5274,7 +5373,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 					swiftArgs, goArgs := sampleArgs(bind, row)
 					swiftExpr := bind.SwiftName + "(" + swiftArgs + ")"
 					if bind.SelfMetatype {
-						swiftExpr = bind.SwiftReceiver + "." + bind.SwiftName
+						swiftExpr = staticSwiftExpr(bind, swiftArgs)
 					}
 					fmt.Fprintf(&b, "\t\t{ Name: %q, Swift: %q, Go: func() string { return swiftVerify%s%s(%s) } },\n",
 						bind.SwiftName+"."+property.Name, swiftExpr+"."+property.Name, bind.GoName, property.GoName, goArgs)
@@ -5288,7 +5387,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			// the same comparison. One row is the whole binding.
 			rows = 1
 		}
-		if bind.SelfMetatype {
+		if bind.SelfMetatype && !bind.StaticMethod {
 			// A static property takes no argument either, so the
 			// rows would be six copies of one comparison.
 			rows = 1
@@ -5306,11 +5405,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			swiftArgs, goArgs := sampleArgs(bind, row)
 			swiftExpr := bind.SwiftName + "(" + swiftArgs + ")"
 			if bind.SelfMetatype {
-				// A property is read, not called, and a static
-				// one is written on its type. The type is spelled
-				// module-qualified so that the expectation names
-				// the same declaration the symbol does.
-				swiftExpr = bind.SwiftReceiver + "." + bind.SwiftName
+				swiftExpr = staticSwiftExpr(bind, swiftArgs)
 			}
 			if bindingIsEffect(bind) {
 				swiftExpr = effectSwiftExpr(bind, row)
@@ -5615,6 +5710,18 @@ func TestClassReceiverLifetime(t *testing.T) {
 		return nil, fmt.Errorf("format generated test for %s: %w", pkg, err)
 	}
 	return src, nil
+}
+
+// staticSwiftExpr spells a static member on its type. A property is read, not
+// called, and a method is called with the row's arguments. The type is spelled
+// module-qualified so that the expectation names the same declaration the
+// symbol does.
+func staticSwiftExpr(bind Binding, swiftArgs string) string {
+	expr := bind.SwiftReceiver + "." + bind.SwiftName
+	if bind.StaticMethod {
+		expr += "(" + swiftArgs + ")"
+	}
+	return expr
 }
 
 func receiverForValueResult(receivers []ReceiverBinding, name string) (ReceiverBinding, bool) {

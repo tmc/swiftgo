@@ -28,6 +28,86 @@ func staticGetterOwned(d *swiftinterface.Decl) bool {
 	return d.Verdict == swiftinterface.VerdictDirect || receiverMemberOf(d) == ""
 }
 
+// staticMethodOwned reports whether the static-method path owns d: a static,
+// synchronous method of a non-generic, non-frozen struct or enum, which is
+// the shape docs/specs/static-surface-by-metadata-2026-09-02.md measured.
+//
+// The classifier marks every static method metatype-self and leaves it to the
+// receiver path, which has no receiver value to offer it. A class's static
+// method is left there too: its self register carries the class metatype,
+// which is the one static shape whose register the callee may read, and no
+// generated call to one has been measured. A protocol's is a requirement.
+func (g *Generator) staticMethodOwned(d *swiftinterface.Decl) bool {
+	if d.Kind != swiftinterface.KindFunc || !d.IsStatic || d.IsAsync ||
+		d.Verdict != swiftinterface.VerdictMetatypeSelf || receiverMemberOf(d) == "" {
+		return false
+	}
+	if d.ParentFrozen || d.ParentGeneric {
+		return false
+	}
+	_, _, kind, why := g.staticGetterReceiver(d)
+	return why == "" && (kind == swiftmangle.Struct || kind == swiftmangle.Enum)
+}
+
+// bindStaticMethod binds a static method of a struct or an enum.
+//
+// Measured against the compiler's own caller on a resilient struct and on an
+// enum (docs/specs/static-surface-by-metadata-2026-09-02.md): a static method
+// of either takes no self register at all. Its metatype is thin and has no
+// runtime representation, so the caller writes x20 for nothing; what the caller
+// does do, for a method answering the struct itself, is call the type's
+// metadata accessor to size the buffer whose address goes in x8. A final
+// class's static method is the opposite shape -- its caller calls the accessor
+// and moves the answer into x20 -- and it is not admitted here.
+//
+// The metadata is acquired and placed in x20 anyway, the way the static getter
+// does, so that the two static shapes make one call and a host on which the
+// accessor does not resolve is a refusal rather than a zero word. Nothing rests
+// on the register being dead. The arguments and the result take the top-level
+// function's lowering, which is the same lowering with a nominal context added
+// to the symbol.
+func (g *Generator) bindStaticMethod(d *swiftinterface.Decl) (Binding, string) {
+	nominal, nominalModule, kind, why := g.staticGetterReceiver(d)
+	if why != "" {
+		return Binding{}, why
+	}
+	if kind != swiftmangle.Struct && kind != swiftmangle.Enum {
+		return Binding{}, "static method of " + string(kind) + " " + nominal + "; only a struct's and an enum's take no self register"
+	}
+	if strings.Contains(nominal, ".") && !g.valueChainType(nominal) && kind == swiftmangle.Struct {
+		return Binding{}, "nested receiver " + nominal + " is not a resilient struct"
+	}
+	module := g.manglingModuleOf(d)
+	if d.Scope == swiftinterface.ScopeExtension {
+		module = g.extensionManglingModuleOf(d)
+	}
+	if module == "" {
+		return Binding{}, "@_originallyDefinedIn names more than one module; which one the symbol uses was not read"
+	}
+	meta, why := g.staticGetterMetadata(nominalModule, nominal, kind)
+	if why != "" {
+		return Binding{}, why
+	}
+	return g.bindFunction(d, &staticContext{
+		nominal:       nominal,
+		nominalModule: nominalModule,
+		kind:          kind,
+		module:        module,
+		metadata:      meta,
+	})
+}
+
+// A staticContext is what a static method's binding carries that a top-level
+// function's does not: the type the symbol names, the module the symbol
+// mangles in, and the metadata whose word goes in the self register.
+type staticContext struct {
+	nominal       string
+	nominalModule string
+	kind          swiftmangle.Nominal
+	module        string
+	metadata      MetadataBinding
+}
+
 // bindStaticGetter binds the getter of a static property.
 //
 // It is the one member shape this generator emits a call for without a
