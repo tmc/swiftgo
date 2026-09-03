@@ -4420,9 +4420,21 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 		fmt.Fprintf(b, "\tif err != nil { return %s, err }\n", zero)
 		b.WriteString(receiverResultExpr(typ))
 		if property.HasSetter {
-			fmt.Fprintf(b, "func (v *%s) Set%s(x int) error {\n", typeName, property.GoName)
-			b.WriteString("\tif err := v.check(nil); err != nil { return err }\n")
-			fmt.Fprintf(b, "\t_, err := %s.Execute(v.lib.%s, %s, 0, []swiftcall.Arg{swiftcall.Int(uintptr(x))})\n\truntime.KeepAlive(v)\n\treturn err\n}\n\n", planVar(typeName+property.GoName+"Setter"), symbolVar(typeName+property.GoName+"Setter"), self)
+			// The setter's plan names the argument's register class,
+			// and the wrapper has to agree with it: a Double goes in
+			// d0 as its bit pattern, not in x2 as an integer. Before
+			// the symbol-resolution slice no settable Double property
+			// reached this line, so the plan said KindFloat while the
+			// wrapper took an int, and nothing ran either.
+			if typ == "float64" {
+				fmt.Fprintf(b, "func (v *%s) Set%s(x float64) error {\n", typeName, property.GoName)
+				b.WriteString("\tif err := v.check(nil); err != nil { return err }\n")
+				fmt.Fprintf(b, "\t_, err := %s.Execute(v.lib.%s, %s, 0, []swiftcall.Arg{swiftcall.Float(math.Float64bits(x))})\n\truntime.KeepAlive(v)\n\treturn err\n}\n\n", planVar(typeName+property.GoName+"Setter"), symbolVar(typeName+property.GoName+"Setter"), self)
+			} else {
+				fmt.Fprintf(b, "func (v *%s) Set%s(x int) error {\n", typeName, property.GoName)
+				b.WriteString("\tif err := v.check(nil); err != nil { return err }\n")
+				fmt.Fprintf(b, "\t_, err := %s.Execute(v.lib.%s, %s, 0, []swiftcall.Arg{swiftcall.Int(uintptr(x))})\n\truntime.KeepAlive(v)\n\treturn err\n}\n\n", planVar(typeName+property.GoName+"Setter"), symbolVar(typeName+property.GoName+"Setter"), self)
+			}
 		}
 	}
 	for _, subscript := range receiver.Subscripts {
