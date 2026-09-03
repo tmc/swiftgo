@@ -609,6 +609,33 @@ func (g *Generator) ownedValuePropertyBinding(d *swiftinterface.Decl, kind swift
 	}, true
 }
 
+// commentWidth is the column a generated doc comment wraps at, counting the
+// "// " that starts the line. Hard-coded line breaks in a format string do
+// not know how long the name substituted into them is: the owned-value
+// property comment wrote its own breaks and reached 107 columns in
+// RealityFoundation, whose module and type names are the longest of the
+// frameworks that admit one.
+const commentWidth = 72
+
+// writeWrappedComment writes text as a "// " doc comment filled to
+// [commentWidth]. A single word longer than the budget goes on a line of its
+// own rather than being split, because a Swift type name broken across lines
+// is no longer a name anything can search for.
+func writeWrappedComment(b *bytes.Buffer, text string) {
+	words := strings.Fields(text)
+	line := "//"
+	for _, w := range words {
+		if len(line)+1+len(w) > commentWidth && line != "//" {
+			b.WriteString(line + "\n")
+			line = "//"
+		}
+		line += " " + w
+	}
+	if line != "//" {
+		b.WriteString(line + "\n")
+	}
+}
+
 // emitOwnedValueProperty writes the getter of an owned-value property. It is
 // [Generator.emitValueChainMethod]'s owned-result tail with no arguments:
 // the answer's storage is sized from the ANSWER's value witness table and
@@ -616,10 +643,11 @@ func (g *Generator) ownedValuePropertyBinding(d *swiftinterface.Decl, kind swift
 func (g *Generator) emitOwnedValueProperty(b *bytes.Buffer, receiver ReceiverBinding, property PropertyBinding, self string) {
 	typeName := receiver.GoName
 	out := property.ValueResultGo
-	fmt.Fprintf(b, "// %s reads %s.%s.\n", property.GoName, receiver.TypeName, property.Name)
-	fmt.Fprintf(b, "// It answers a %s.%s by value, through the indirect-result register,\n", g.Module, property.ValueResult)
-	fmt.Fprintf(b, "// into storage sized from that type's own value witness table. The\n")
-	fmt.Fprintf(b, "// caller owns the answer and must Close it.\n")
+	writeWrappedComment(b, fmt.Sprintf(
+		"%s reads %s.%s. It answers a %s.%s by value, through the indirect-result register, "+
+			"into storage sized from that type's own value witness table. The caller owns "+
+			"the answer and must Close it.",
+		property.GoName, receiver.TypeName, property.Name, g.Module, property.ValueResult))
 	fmt.Fprintf(b, "func (v *%s) %s() (*%s, error) {\n", typeName, property.GoName, out)
 	b.WriteString("\tif err := v.check(nil); err != nil { return nil, err }\n")
 	fmt.Fprintf(b, "\tmeta, err := %s.Execute(v.lib.%s, 0, 0, nil)\n", planVar("OwnedMetadata"+out), symbolVar("OwnedMetadata"+out))
@@ -641,9 +669,30 @@ func (g *Generator) emitOwnedValueProperty(b *bytes.Buffer, receiver ReceiverBin
 //
 // An owned-value property whose answer has no such witness gets no row at
 // all, and that is a disclosure rather than a convenience: a row comparing
-// "ok" against "ok" would pass whatever the binding does. The fixture and
-// Foundation.URL both answer types with witnesses, so every owned-value
-// property this generator has bound so far is differentiated.
+// "ok" against "ok" would pass whatever the binding does.
+//
+// CORRECTED 2026-09-03. This comment used to say that the fixture and
+// Foundation.URL both answer types with witnesses, "so every owned-value
+// property this generator has bound so far is differentiated". That was
+// false, and the sentence was the kind nothing could refute: it named no
+// population and no count. Measured instead, on this host's SDK:
+//
+//	framework           admitted  differentiated
+//	Foundation                13               7
+//	Symbols                   68               0
+//	CryptoKit                  8               0   (12 / 6 merged; see
+//	                                                 the disclosure test)
+//	RealityFoundation          4               0
+//	SwiftData                  2               0
+//	SwiftUI                    1               0
+//	total                     96               7
+//
+// So 89 of the 96 owned-value property getters this generator admits from
+// the SDK carry no differential row of their own. They rest on the
+// mechanism measured on the fixture (swiftfixture.AccS2.point/.swapped)
+// and on Foundation.URL, and on nothing else.
+// TestOwnedValuePropertyDifferentiationIsDisclosed pins that pair per
+// framework, which is what makes this paragraph refutable.
 func (g *Generator) ownedPropertyWitnesses(receivers []ReceiverBinding, property PropertyBinding) []PropertyBinding {
 	receiver, ok := receiverForValueResult(receivers, property.ValueResult)
 	if !ok {

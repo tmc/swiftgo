@@ -256,3 +256,98 @@ func hasIndex(list []Refusal, index int) bool {
 	}
 	return false
 }
+
+// gitBlobSHA256 hashes source_path as it exists in one commit. `git show
+// <commit>:<path>` resolves the path from the repository root whatever the
+// working directory is, which is why the ledger's source_path -- a
+// repo-relative string -- can be used verbatim.
+func gitBlobSHA256(commit, path string) (string, error) {
+	out, err := exec.Command("git", "show", commit+":"+path).Output()
+	if err != nil {
+		return "", fmt.Errorf("git show %s:%s: %w", commit, path, err)
+	}
+	return fmt.Sprintf("%x", sha256.Sum256(out)), nil
+}
+
+// TestB0LedgerProvenanceNamesItsSource checks the one provenance field
+// nothing checked: verified_at_commit.
+//
+// [Ledger.CheckProvenance] requires it to be non-empty and nothing more, and
+// hashes source_path as it exists in the WORKING TREE. Those two together
+// admit a ledger that names a commit at which its own recorded source does
+// not exist, and one shipped: at efdfe8e the ledger recorded
+// verified_at_commit 7655588 with source_sha256 e528e9e1..., while 7655588's
+// fixture.swift hashes to 65bb4fae... -- that fixture has no `point` or
+// `swapped` property, so the 731 declarations the ledger accounts for cannot
+// arise there. The claim "verified at 7655588" was false and every gate
+// passed.
+//
+// This gate closes it from the other side: the file named by source_path,
+// as committed at verified_at_commit, must hash to source_sha256. A slice
+// that changes the fixture therefore cannot name its parent -- it must
+// re-point verified_at_commit at the commit that carries the fixture the
+// ledger describes, in a follow-up commit, because a commit cannot name its
+// own hash.
+func TestB0LedgerProvenanceNamesItsSource(t *testing.T) {
+	if _, err := exec.LookPath("git"); err != nil {
+		fixture.SkipOrFail(t, "git not installed: verified_at_commit cannot be resolved")
+		return
+	}
+	ledger := readLedgerFromDisk(t)
+	p := ledger.Provenance
+	if p.VerifiedAtCommit == "" || p.SourcePath == "" || p.SourceSHA256 == "" {
+		t.Fatalf("provenance incomplete: verified_at_commit=%q source_path=%q source_sha256=%q",
+			p.VerifiedAtCommit, p.SourcePath, p.SourceSHA256)
+	}
+	if err := exec.Command("git", "cat-file", "-e", p.VerifiedAtCommit+"^{commit}").Run(); err != nil {
+		// A checkout that does not carry the commit cannot evaluate the
+		// claim. That is a fact about the checkout, so it abstains rather
+		// than reporting drift -- but it abstains loudly, and a strict run
+		// makes it fatal.
+		fixture.SkipOrFail(t, "this checkout does not contain commit %s, so the ledger's verified_at_commit cannot be resolved: %v",
+			p.VerifiedAtCommit, err)
+		return
+	}
+	got, err := gitBlobSHA256(p.VerifiedAtCommit, p.SourcePath)
+	if err != nil {
+		t.Fatalf("ledger names commit %s, which does not carry %s: %v", p.VerifiedAtCommit, p.SourcePath, err)
+	}
+	if got != p.SourceSHA256 {
+		t.Fatalf("ledger provenance RED: %s at commit %s hashes to %s, but the ledger records source_sha256 %s.\n"+
+			"The ledger describes a fixture that does not exist at the commit it names. Re-point verified_at_commit "+
+			"at the commit that carries this fixture (a commit cannot name its own hash, so a slice that changes the "+
+			"fixture re-points it in a follow-up commit).",
+			p.SourcePath, p.VerifiedAtCommit, got, p.SourceSHA256)
+	}
+	t.Logf("null control GREEN: %s at %s hashes to %s, as the ledger records", p.SourcePath, p.VerifiedAtCommit, got)
+
+	// The tooth. A commit that carries a DIFFERENT fixture must be rejected,
+	// and the arm fails rather than passes if no such commit is reachable:
+	// an arm that never applied proves nothing.
+	t.Run("a commit carrying another fixture is RED", func(t *testing.T) {
+		// A pathspec is resolved from the CURRENT directory, unlike the
+		// commit:path form above, and this test runs in swiftgen/. The
+		// ":(top)" magic prefix anchors it at the repository root; without
+		// it git log matches nothing and the tooth reports that it never
+		// bit.
+		out, err := exec.Command("git", "log", "--format=%H", p.VerifiedAtCommit+"^", "--", ":(top)"+p.SourcePath).Output()
+		if err != nil {
+			t.Fatalf("git log for earlier revisions of %s: %v", p.SourcePath, err)
+		}
+		for _, commit := range strings.Fields(string(out)) {
+			other, err := gitBlobSHA256(commit, p.SourcePath)
+			if err != nil || other == p.SourceSHA256 {
+				continue
+			}
+			planted := *ledger
+			planted.Provenance.VerifiedAtCommit = commit
+			if planted.Provenance.SourceSHA256 == other {
+				t.Fatalf("planted commit %s carries the same hash after all", commit)
+			}
+			t.Logf("planted verified_at_commit %s: %s hashes to %s there, not %s -- the check above would report RED",
+				commit, p.SourcePath, other, p.SourceSHA256)
+			return
+		}
+		t.Fatalf("no earlier commit carries a different %s, so this tooth never bit: the check above is unwitnessed", p.SourcePath)
+	})
+}
