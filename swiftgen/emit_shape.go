@@ -1284,7 +1284,7 @@ func (g *Generator) emitValueTypes(b *bytes.Buffer, res *Result) {
 	// whether or not any top-level binding moves one.
 	for _, r := range res.Receivers {
 		for _, p := range r.Properties {
-			if s, ok := propertyValueShape(g, p.Type); ok {
+			if s, ok := propertyValueShape(g, p); ok {
 				g.emitValueType(b, s, seen)
 			}
 			if p.Type == "OptionalString" && !seen[p.Type] {
@@ -1307,8 +1307,8 @@ func emitOptionalStringType(b *bytes.Buffer) {
 // propertyValueShape is the shape behind a property lowering that names a
 // generated value type, so its declaration and decoder can be emitted from
 // the one measured description the shape path already has.
-func propertyValueShape(g *Generator, goType string) (shape, bool) {
-	switch goType {
+func propertyValueShape(g *Generator, p PropertyBinding) (shape, bool) {
+	switch p.Type {
 	case "OptionalInt":
 		s, reason := g.shapeOf("Swift.Int?")
 		return s, reason == ""
@@ -1316,7 +1316,32 @@ func propertyValueShape(g *Generator, goType string) (shape, bool) {
 		s, reason := g.shapeOf("Swift.Bool?")
 		return s, reason == ""
 	}
-	return shape{}, false
+	// A frozen no-payload enum or its optional is named after the
+	// declaration, so the Go name alone does not say which shape it is;
+	// the Swift spelling does.
+	return g.propertyEnumShape(p.SwiftType)
+}
+
+// enumPropertyResultExpr renders the tail of a getter whose result is a
+// frozen no-payload enum or its spare-bit optional: one word in x0 whose low
+// byte is the case index, decoded the way the shape path decodes the same
+// word for a top-level result. The bare enum masks the byte itself; the
+// optional goes through the FromSpare reader emitOptionalValueType declares,
+// which also holds the .none byte.
+func enumPropertyResultExpr(s shape) string {
+	if s.kind == shapeOptional {
+		return fmt.Sprintf("\treturn %sFromSpare(result.R1), nil\n}\n\n", s.goType)
+	}
+	return fmt.Sprintf("\treturn %s(result.R1 & 0xff), nil\n}\n\n", s.goType)
+}
+
+// enumPropertyZero is the Go zero literal an early error return names for an
+// enum-typed getter.
+func enumPropertyZero(s shape) string {
+	if s.kind == shapeOptional {
+		return s.goType + "{}"
+	}
+	return "0"
 }
 
 func (g *Generator) emitValueType(b *bytes.Buffer, s shape, seen map[string]bool) {

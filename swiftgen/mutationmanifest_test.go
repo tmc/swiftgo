@@ -558,6 +558,16 @@ var mutationManifest = []manifestEntry{
 	{name: "the defaulted argument omitted from the outgoing arguments", test: "TestF2AsyncMutationTeeth", gate: "TestDifferential", nullControl: "runB4MutationTeeth",
 		anchor: "\targs = append(args, uintptr(a))\n\tcall, err := planF2xDefaults.StartWith(lib.async, fn, 0, 0, args)"},
 
+	// TestEnumPropMutationTeeth (enumprop_teeth_darwin_test.go). The
+	// enum-typed receiver property lowering of
+	// docs/specs/enum-prop-2026-09-03.md, on the same runner.
+	{name: "the enum cases are numbered in a permuted order", test: "TestEnumPropMutationTeeth", gate: "TestEnumPropProperties", nullControl: "runTypeLowerTeeth",
+		anchor: "SimpleEnumGamma SimpleEnum = iota\n\tSimpleEnumBeta\n\tSimpleEnumAlpha"},
+	{name: "the enum word is taken from the second result register", test: "TestEnumPropMutationTeeth", gate: "TestEnumPropProperties", nullControl: "runTypeLowerTeeth",
+		anchor: "return SimpleEnum(result.R2 & 0xff), nil"},
+	{name: "the enum? none is read from a tag word", test: "TestEnumPropMutationTeeth", gate: "TestEnumPropProperties", nullControl: "runTypeLowerTeeth",
+		anchor: "OptionalSimpleEnum{Value: SimpleEnum(result.R1 & 0xff), Some: result.R2&0xff != 1}, nil"},
+
 	// TestTypeLowerMutationTeeth (typelower_teeth_darwin_test.go). The
 	// receiver property lowerings of the type-lowering slice, each a way a
 	// getter could read the wrong result registers.

@@ -3638,6 +3638,26 @@ public struct TlxFloat {
     public func ratioTimes4() -> Int { Int(ratio * 4) }
 }
 
+// MARK: - EP: frozen no-payload enum receiver properties (epx)
+//
+// A getter whose type is a frozen no-payload enum of this module answers the
+// case's DECLARATION INDEX in the low byte of x0, never its raw value:
+// SimpleEnum's raw values are 10, 20 and 30, so a reader that took the word
+// for the raw value would name no case at all. The optional is the spare-bit
+// layout enumShape/optionalShape record for a top-level SimpleEnum?: one
+// word whose low byte is the case index for .some and 3, the first value
+// the payload cannot take, for .none. Measured with swiftc -O
+// -emit-assembly (mov w0, #2 for .gamma, mov w0, #3 for nil) and read in
+// both directions by TestEnumPropProperties.
+public struct EpxEnum {
+    public var a: Int
+    public var kind: SimpleEnum { a > 0 ? .gamma : .alpha }
+    public var fixed: SimpleEnum { .beta }
+    public var maybe: SimpleEnum? { a > 0 ? .gamma : nil }
+    public var never: SimpleEnum? { nil }
+    public init(a: Int) { self.a = a }
+}
+
 // MARK: - ABI edge 1: throwing receiver methods (aex)
 //
 // The refusal this family lifts said that x20 self and x21 error were two

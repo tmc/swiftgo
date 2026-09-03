@@ -211,6 +211,7 @@ func generate(t *testing.T) (*Result, string) {
 	writeF2AsyncGate(t, outDir)
 	writePlan013Gate(t, outDir)
 	writeTypeLowerGate(t, outDir)
+	writeEnumPropGate(t, outDir)
 
 	// SWIFTGO_CONFORMANCE_OUT dumps the freshly generated conformance so
 	// the frozen ledger can be regenerated from exactly what this run
@@ -252,6 +253,19 @@ var typeLowerGate []byte
 func writeTypeLowerGate(t *testing.T, outDir string) {
 	t.Helper()
 	if err := os.WriteFile(filepath.Join(outDir, "zz_typelower_test.go"), typeLowerGate, 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// enumPropGate is the fixture's own measurement of the enum-typed receiver
+// property lowering, read in both directions.
+//
+//go:embed testdata/enumprop/zz_enumprop_test.go
+var enumPropGate []byte
+
+func writeEnumPropGate(t *testing.T, outDir string) {
+	t.Helper()
+	if err := os.WriteFile(filepath.Join(outDir, "zz_enumprop_test.go"), enumPropGate, 0o644); err != nil {
 		t.Fatal(err)
 	}
 }
