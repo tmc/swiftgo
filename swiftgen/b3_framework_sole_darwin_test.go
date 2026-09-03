@@ -37,7 +37,12 @@ func TestB3FrameworkSoleCounterfactual(t *testing.T) {
 	// init-less struct the generator holds as an owned value. The 27
 	// hashValue getters on SwiftUI's other init-less structs are refused
 	// by name under the owned-value reason, not accepted.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 413)
+	// 413 -> 416: the Double? property lowering
+	// (docs/specs/optfloat-prop-2026-09-03.md) bound the three Double?
+	// getters of SwiftUI.ProgressiveImmersionStyle (initialImmersionAmount,
+	// maximumImmersionAmount, minimumImmersionAmount), refused before as
+	// "unsupported property type". Nothing was lost.
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 416)
 
 	type familyCount = struct {
 		Population int
@@ -51,8 +56,13 @@ func TestB3FrameworkSoleCounterfactual(t *testing.T) {
 		"array":      {138, 0},
 		"dictionary": {1, 0},
 		"enum":       {92, 0},
-		"optional":   {562, 0},
-		"set":        {6, 0},
+		// 0 -> 3: the Double? property lowering
+		// (docs/specs/optfloat-prop-2026-09-03.md) bound the three
+		// Double? getters of SwiftUI.ProgressiveImmersionStyle named in
+		// the baseline note above; each carries a Double? and so counts
+		// in the optional family.
+		"optional": {562, 3},
+		"set":      {6, 0},
 		// 5 -> 6: K8 bound SwiftUI.InterfaceOrientation.id.getter, a
 		// String getter on an owned value (see the baseline note above).
 		"string":   {188, 6},

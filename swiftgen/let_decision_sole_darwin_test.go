@@ -37,7 +37,12 @@ func TestStoredLetDecisionSiteCounterfactual(t *testing.T) {
 	// 412 -> 413: K8 bound SwiftUI.InterfaceOrientation.id.getter, a String
 	// getter on an init-less struct held as an owned value
 	// (docs/specs/owned-value-props-2026-09-03.md).
-	requireAcceptedBaseline(t, len(parsed.Decls), len(current.Accepted), len(current.Refused), 413)
+	// 413 -> 416: the Double? property lowering
+	// (docs/specs/optfloat-prop-2026-09-03.md) bound the three Double?
+	// getters of SwiftUI.ProgressiveImmersionStyle (initialImmersionAmount,
+	// maximumImmersionAmount, minimumImmersionAmount), refused before as
+	// "unsupported property type". Nothing was lost.
+	requireAcceptedBaseline(t, len(parsed.Decls), len(current.Accepted), len(current.Refused), 416)
 	if len(population) == 0 {
 		t.Fatal("no stored let reached property accessor derivation")
 	}
@@ -67,6 +72,19 @@ func TestStoredLetDecisionSiteCounterfactual(t *testing.T) {
 		// any stored var), so measureStoredLetAsSettable cannot move
 		// it. The counterfactual's gains stay at the same 14.
 		"SwiftUI.ProgressiveImmersionStyle.aspectRatio.getter",
+		// Three stored lets of type Double? reach the decision site
+		// once the Double? property lowering
+		// (docs/specs/optfloat-prop-2026-09-03.md) gives them a Go type.
+		// Predicted not to appear in wantGained below because the
+		// lowering is getter-only (the optional-float setter is dropped).
+		// Refuted: measureStoredLetAsSettable is judged first, by the
+		// non-scalar-with-setter refusal in propertyBinding, which runs
+		// before the setter drop, so under the counterfactual the whole
+		// property is refused and the corrected generator gains all three
+		// (14 -> 17).
+		"SwiftUI.ProgressiveImmersionStyle.initialImmersionAmount.getter",
+		"SwiftUI.ProgressiveImmersionStyle.maximumImmersionAmount.getter",
+		"SwiftUI.ProgressiveImmersionStyle.minimumImmersionAmount.getter",
 		"SwiftUI._PlatformViewRepresentableLayoutOptions.rawValue.getter",
 		"SwiftUI.__DesignTimeSelectionIdentifier.identifier.getter",
 	}
@@ -110,19 +128,23 @@ func TestStoredLetDecisionSiteCounterfactual(t *testing.T) {
 		"SwiftUI.PreviewDevice.init(rawValue: Swift.String)",
 		"SwiftUI.PreviewDevice.init(stringLiteral: Swift.String)",
 		"SwiftUI.PreviewDevice.rawValue.getter",
+		// 14 -> 17: see the wantReached note on these three.
+		"SwiftUI.ProgressiveImmersionStyle.initialImmersionAmount.getter",
+		"SwiftUI.ProgressiveImmersionStyle.maximumImmersionAmount.getter",
+		"SwiftUI.ProgressiveImmersionStyle.minimumImmersionAmount.getter",
 		"SwiftUI._PlatformViewRepresentableLayoutOptions.init(rawValue: Swift.Int)",
 		"SwiftUI._PlatformViewRepresentableLayoutOptions.rawValue.getter",
 		"SwiftUI.__DesignTimeSelectionIdentifier.identifier.getter",
 	}
-	if got, want := [3]int{diff.gained, diff.lost, diff.changed}, [3]int{14, 0, 0}; got != want {
+	if got, want := [3]int{diff.gained, diff.lost, diff.changed}, [3]int{17, 0, 0}; got != want {
 		t.Fatalf("corrected-vs-broken gained/lost/changed = %v, want %v", got, want)
 	}
 	if !reflect.DeepEqual(gained, wantGained) {
 		t.Fatalf("corrected-vs-broken gains = %#v, want %#v", gained, wantGained)
 	}
 	// Six rawValue/identifier properties bring their receiver's initializers with
-	// them, yielding 14 declarations total.
-	if got, want := 14, diff.gained; got != want {
+	// them, yielding 14 declarations, plus the three Double? getters (17).
+	if got, want := 17, diff.gained; got != want {
 		t.Fatalf("receiver couplings = %d, measured %d", got, want)
 	}
 	t.Logf("decision-site population=%d corrected-vs-broken gained/lost/changed=%d/%d/%d", len(population), diff.gained, diff.lost, diff.changed)
