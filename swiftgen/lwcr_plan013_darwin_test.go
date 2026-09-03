@@ -56,13 +56,18 @@ func TestPlan013LWCRRoundTrip(t *testing.T) {
 		"LightweightCodeRequirements.ProcessCodeSigningFlags.ValueSet.init(rawValue: Swift.Int64)": true,
 		"LightweightCodeRequirements.OnDiskCodeSigningFlags.ValueSet.rawValue.getter":              true,
 		"LightweightCodeRequirements.OnDiskCodeSigningFlags.ValueSet.init(rawValue: Swift.Int64)":  true,
+		// K8 (docs/specs/owned-value-props-2026-09-03.md): the two Int64
+		// rawValue getters on init-less structs held as owned values.
+		"LightweightCodeRequirements.PlatformType.Value.rawValue.getter":       true,
+		"LightweightCodeRequirements.ValidationCategory.Value.rawValue.getter": true,
 	}
 	// The four rawValue members were exactly what the module bound until the
 	// value chain was admitted by shape; the 41 others are members of the
 	// module's conforming resilient structs, and nothing outside such a
 	// struct may join them.
-	if len(res.Accepted) != 45 {
-		t.Fatalf("accepted = %d, want exactly 45", len(res.Accepted))
+	// 45 -> 47: the two owned-value rawValue getters named above.
+	if len(res.Accepted) != 47 {
+		t.Fatalf("accepted = %d, want exactly 47", len(res.Accepted))
 	}
 	for _, accepted := range res.Accepted {
 		if want[accepted.Identity] {

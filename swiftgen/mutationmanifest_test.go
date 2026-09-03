@@ -789,6 +789,27 @@ var mutationManifest = []manifestEntry{
 	{name: "P256 Signing PEM getter is not called", test: "TestK7NestedPrivateKeyMutationTeeth", gate: "TestK7NestedPrivateKeysAgreeWithGoAndSwift", nullControl: "runTreeMutationTeeth",
 		anchor: "planP256SigningPrivateKeyPemRepresentationGetter.Execute(v.lib.symP256SigningPrivateKeyPemRepresentationGetter"},
 
+	// K8 binds the scalar and String getters of an owned value. Three arms
+	// on the fixture's OvxReport move the self pointer one word into the
+	// storage, one per result register class; two arms rewrite the
+	// generator itself so that it binds no getter, or keeps a setter; two
+	// arms on the committed CryptoKit package resolve SHA256Digest's
+	// description to a sibling's and drop the call.
+	{name: "K8: an owned value's Int getter handed the word after its storage as self", test: "TestK8OwnedValueGetterMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "symOvxReportTotalGetter, uintptr(v.value.Pointer())+8"},
+	{name: "K8: an owned value's String getter handed the word after its storage as self", test: "TestK8OwnedValueGetterMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "symOvxReportLabelGetter, uintptr(v.value.Pointer())+8"},
+	{name: "K8: an owned value's Double getter handed the word after its storage as self", test: "TestK8OwnedValueGetterMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
+		anchor: "symOvxReportScaledGetter, uintptr(v.value.Pointer())+8"},
+	{name: "K8: ownedValues hard-wired to bind no properties", test: "TestK8OwnedValueMechanismMutationTeeth", gate: "TestK8OwnedValueBindsItsGetters", nullControl: "runTreeMutationTeeth",
+		anchor: "out[i].Properties = nil"},
+	{name: "K8: an owned value property keeps a setter it has no route to call", test: "TestK8OwnedValueMechanismMutationTeeth", gate: "TestK8OwnedValueBindsItsGetters", nullControl: "runTreeMutationTeeth",
+		anchor: "pb.HasSetter = true"},
+	{name: "K8: SHA256Digest's description getter resolved to MD5Digest's", test: "TestK8CryptoKitDescriptionMutationTeeth", gate: "TestK8OwnedDescriptionAgreesWithSwiftAndCarriesTheVector", nullControl: "runTreeMutationTeeth",
+		anchor: "{\"$s9CryptoKit8InsecureO9MD5DigestV11descriptionSSvg\", &lib.symSHA256DigestDescriptionGetter}"},
+	{name: "K8: SHA256Digest's description getter never called, so the answer is the empty String", test: "TestK8CryptoKitDescriptionMutationTeeth", gate: "TestK8OwnedDescriptionAgreesWithSwiftAndCarriesTheVector", nullControl: "runTreeMutationTeeth",
+		anchor: "_ = planSHA256DigestDescriptionGetter"},
+
 	// D2a's four are all placement, and none of them is visible in a
 	// returned value alone: the Swift dispatch thunk and the Objective-C
 	// method of the same declaration are two addresses that answer 42 for

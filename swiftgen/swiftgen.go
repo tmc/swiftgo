@@ -194,7 +194,12 @@ type Generator struct {
 	valueChainsOff bool
 	// valueChains is [Generator.valueChain]'s answer for every nominal that
 	// has a member written in its body, computed on first use.
-	valueChains          map[string]bool
+	valueChains map[string]bool
+	// initlessGroups holds, per nominal, the struct receiver group that
+	// formed but built no receiver because the type declares no direct
+	// initializer. receiverBindings fills it; ownedValueProperties reads
+	// it for a type a call hands back as an owned value.
+	initlessGroups       map[string]*receiverGroup
 	measureClassDispatch classDispatchSole
 	measureClassReceiver bool
 	// measureReceiverPropertyType lifts only receiverRefusalKind's
@@ -1179,7 +1184,8 @@ func (g *Generator) Generate() (*Result, error) {
 		r := &res.Refused[i]
 		r.ReceiverReasons = g.receiverRefusalReasons(&g.Decls[r.Index], r.Reason, naming)
 	}
-	res.OwnedValues = ownedValues(res.Bound, res.Receivers)
+	res.OwnedValues = g.ownedValues(res.Bound, res.Receivers)
+	g.acceptOwnedValueProperties(res)
 	// Plans in emission order: top-level bindings first, then each receiver's
 	// metadata, init, method, and property calls. The generated package
 	// declares them in exactly this order, so res.Plans is the deterministic
@@ -1190,6 +1196,12 @@ func (g *Generator) Generate() (*Result, error) {
 	}
 	for _, v := range res.OwnedValues {
 		res.Plans = append(res.Plans, v.MetadataPlan)
+		if receiverNamed(res.Receivers, v.GoName) {
+			continue
+		}
+		for _, p := range v.Properties {
+			res.Plans = append(res.Plans, p.GetterPlan)
+		}
 	}
 	for _, bind := range res.Bound {
 		if bind.Async {
@@ -2753,6 +2765,7 @@ func (g *Generator) receiverBindings() ([]ReceiverBinding, map[*swiftinterface.D
 	}
 
 	var out []ReceiverBinding
+	g.initlessGroups = make(map[string]*receiverGroup)
 	for _, gr := range groups {
 		r, refused, ok := g.buildReceiverBinding(gr)
 		for d, why := range refused {
@@ -2760,6 +2773,16 @@ func (g *Generator) receiverBindings() ([]ReceiverBinding, map[*swiftinterface.D
 		}
 		if ok {
 			out = append(out, r)
+			continue
+		}
+		// A struct group with no direct initializer builds no
+		// receiver, and before this its members could only be refused.
+		// The group is kept: a value of the type that a call hands back
+		// is storage this package owns, and its scalar getters take the
+		// same self-pointer call a receiver property does. See
+		// [Generator.ownedValueProperties].
+		if !gr.isClass && len(gr.inits) == 0 {
+			g.initlessGroups[gr.name] = gr
 		}
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].GoName < out[j].GoName })
@@ -4019,8 +4042,13 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 		b.WriteString("\t\"errors\"\n")
 	}
 	b.WriteString("\t\"fmt\"\n")
-	if packageUsesFloat(res) || packageUsesFloat32Render(res) || len(res.Receivers) > 0 || (packageUsesRuntime(res) && len(handleSymbols(res)) > 0) {
-		if packageUsesFloat(res) || packageUsesFloat32Render(res) {
+	// An owned value's getters need what a receiver property's do: the
+	// float renderer for a Double or Float answer and swiftstring for a
+	// String one. The predicates below read receivers and bindings, so
+	// the owned values are asked beside them.
+	ownedFloat := ownedPropertiesUse(res, "float64", "float32")
+	if packageUsesFloat(res) || packageUsesFloat32Render(res) || ownedFloat || len(res.Receivers) > 0 || (packageUsesRuntime(res) && len(handleSymbols(res)) > 0) {
+		if packageUsesFloat(res) || packageUsesFloat32Render(res) || ownedFloat {
 			b.WriteString("\t\"math\"\n\t\"strconv\"\n")
 		}
 		if len(res.Receivers) > 0 || (packageUsesRuntime(res) && len(handleSymbols(res)) > 0) {
@@ -4056,12 +4084,12 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	if packageUsesHashed(res) {
 		b.WriteString("\t\"github.com/tmc/swiftgo/swifthashed\"\n")
 	}
-	if packageUsesString(res) {
+	if packageUsesString(res) || ownedPropertiesUse(res, "string", "OptionalString") {
 		b.WriteString("\t\"github.com/tmc/swiftgo/swiftstring\"\n")
 	}
 	b.WriteString(")\n\n")
 
-	if packageUsesFloat(res) {
+	if packageUsesFloat(res) || ownedPropertiesUse(res, "float64") {
 		b.WriteString("// swiftFloat renders a Double the way Swift's print does, so the\n")
 		b.WriteString("// differential compares a Go value against a Swift one byte for byte.\n")
 		b.WriteString("func swiftFloat(v float64) string {\n")
@@ -4090,7 +4118,7 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 		b.WriteString("\treturn \"SIMD4<Float>(\" + strings.Join(parts, \", \") + \")\"\n}\n\n")
 	}
 
-	if packageUsesFloat32Render(res) {
+	if packageUsesFloat32Render(res) || ownedPropertiesUse(res, "float32") {
 		b.WriteString("// swiftFloat32 renders a Float the way Swift's print does, at Float's own\n")
 		b.WriteString("// precision: formatting it as a Double prints the error the widening\n")
 		b.WriteString("// introduced.\n")
@@ -4120,6 +4148,12 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	}
 	for _, v := range res.OwnedValues {
 		emitPlan(&b, planVar("OwnedMetadata"+v.GoName), v.MetadataPlan)
+		if receiverNamed(res.Receivers, v.GoName) {
+			continue
+		}
+		for _, property := range v.Properties {
+			emitPlan(&b, planVar(v.GoName+property.GoName+"Getter"), property.GetterPlan)
+		}
 	}
 	for _, bind := range res.Bound {
 		if bind.Async {
@@ -4218,6 +4252,12 @@ func handleSymbols(res *Result) []handleSymbol {
 	}
 	for _, v := range res.OwnedValues {
 		out = append(out, handleSymbol{v.Metadata, symbolVar("OwnedMetadata" + v.GoName)})
+		if receiverNamed(res.Receivers, v.GoName) {
+			continue
+		}
+		for _, property := range v.Properties {
+			out = append(out, handleSymbol{property.Getter, symbolVar(v.GoName + property.GoName + "Getter")})
+		}
 	}
 	for _, bind := range res.Bound {
 		out = append(out, handleSymbol{bind.Symbol, symbolVar(bind.GoName)})
@@ -5484,17 +5524,25 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 		fmt.Fprintf(&b, "\t\tPreamble: %q,\n", pre)
 	}
 	b.WriteString("\t}, []swiftgen.Case{\n")
+	owned := g.ownedValues(bound, receivers)
 	for _, bind := range bound {
 		if bind.ValueResult != "" {
-			receiver, ok := receiverForValueResult(receivers, bind.ValueResult)
-			if !ok {
-				continue
+			// The witnesses of an answered value are the scalar
+			// properties of its receiver wrapper, or, for a type no
+			// wrapper stands for, the getters bound on the owned
+			// value itself: Swift's own call(args).prop against Go's
+			// read of the same through the value a call handed back.
+			var properties []PropertyBinding
+			if receiver, ok := receiverForValueResult(receivers, bind.ValueResult); ok {
+				properties = receiver.Properties
+			} else {
+				properties = ownedValuePropertiesFor(owned, bind.ValueResult)
 			}
 			rows := sampleRows
 			if bind.SelfMetatype && !bind.StaticMethod {
 				rows = 1
 			}
-			for _, property := range receiver.Properties {
+			for _, property := range properties {
 				if g.hasExternalPropertyOracle(property) || property.ValueResult != "" {
 					// An owned-value property of a value result is
 					// two indirect results deep; its witness rows are
@@ -5652,13 +5700,15 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 	b.WriteString("\t})\n}\n")
 	for _, bind := range bound {
 		if bind.ValueResult != "" {
+			properties := ownedValuePropertiesFor(owned, bind.ValueResult)
 			if receiver, ok := receiverForValueResult(receivers, bind.ValueResult); ok {
-				for _, property := range receiver.Properties {
-					if g.hasExternalPropertyOracle(property) || property.ValueResult != "" {
-						continue
-					}
-					emitValueResultVerifyHelper(&b, bind, property)
+				properties = receiver.Properties
+			}
+			for _, property := range properties {
+				if g.hasExternalPropertyOracle(property) || property.ValueResult != "" {
+					continue
 				}
+				emitValueResultVerifyHelper(&b, bind, property)
 			}
 			continue
 		}
@@ -5871,6 +5921,17 @@ func staticSwiftExpr(bind Binding, swiftArgs string) string {
 		expr += "(" + swiftArgs + ")"
 	}
 	return expr
+}
+
+// ownedValuePropertiesFor answers the getters bound on the owned value of
+// that nominal, or nil when no owned value of that name carries any.
+func ownedValuePropertiesFor(owned []OwnedValue, name string) []PropertyBinding {
+	for _, v := range owned {
+		if v.TypeName == name {
+			return v.Properties
+		}
+	}
+	return nil
 }
 
 func receiverForValueResult(receivers []ReceiverBinding, name string) (ReceiverBinding, bool) {

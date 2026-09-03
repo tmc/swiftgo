@@ -28,7 +28,10 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 	// refused only because that type had no bound member and so no
 	// receiver wrapper. Both are named in requireAcceptedBaseline's doc
 	// comment; nothing was lost.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 412)
+	// 412 -> 413: K8 (docs/specs/owned-value-props-2026-09-03.md) bound
+	// SwiftUI.InterfaceOrientation.id.getter, a String getter on an
+	// init-less struct held as an owned value.
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 413)
 
 	target := make(map[int]bool)
 	kinds := make(map[swiftinterface.DeclKind]int)

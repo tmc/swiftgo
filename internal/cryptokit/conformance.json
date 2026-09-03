@@ -444,10 +444,24 @@
       ]
     },
     {
+      "index": 358,
+      "identity": "CryptoKit.SHA256Digest.description.getter",
+      "symbols": [
+        "$s9CryptoKit12SHA256DigestV11descriptionSSvg"
+      ]
+    },
+    {
       "index": 362,
       "identity": "CryptoKit.SHA384Digest.byteCount.getter",
       "symbols": [
         "$s9CryptoKit12SHA384DigestV9byteCountSivgZ"
+      ]
+    },
+    {
+      "index": 364,
+      "identity": "CryptoKit.SHA384Digest.description.getter",
+      "symbols": [
+        "$s9CryptoKit12SHA384DigestV11descriptionSSvg"
       ]
     },
     {
@@ -458,10 +472,24 @@
       ]
     },
     {
+      "index": 370,
+      "identity": "CryptoKit.SHA512Digest.description.getter",
+      "symbols": [
+        "$s9CryptoKit12SHA512DigestV11descriptionSSvg"
+      ]
+    },
+    {
       "index": 374,
       "identity": "CryptoKit.Insecure.SHA1Digest.byteCount.getter",
       "symbols": [
         "$s9CryptoKit8InsecureO10SHA1DigestV9byteCountSivgZ"
+      ]
+    },
+    {
+      "index": 376,
+      "identity": "CryptoKit.Insecure.SHA1Digest.description.getter",
+      "symbols": [
+        "$s9CryptoKit8InsecureO10SHA1DigestV11descriptionSSvg"
       ]
     },
     {
@@ -472,10 +500,24 @@
       ]
     },
     {
+      "index": 382,
+      "identity": "CryptoKit.Insecure.MD5Digest.description.getter",
+      "symbols": [
+        "$s9CryptoKit8InsecureO9MD5DigestV11descriptionSSvg"
+      ]
+    },
+    {
       "index": 386,
       "identity": "CryptoKit.SHA3_256Digest.byteCount.getter",
       "symbols": [
         "$s9CryptoKit14SHA3_256DigestV9byteCountSivgZ"
+      ]
+    },
+    {
+      "index": 388,
+      "identity": "CryptoKit.SHA3_256Digest.description.getter",
+      "symbols": [
+        "$s9CryptoKit14SHA3_256DigestV11descriptionSSvg"
       ]
     },
     {
@@ -486,10 +528,24 @@
       ]
     },
     {
+      "index": 394,
+      "identity": "CryptoKit.SHA3_384Digest.description.getter",
+      "symbols": [
+        "$s9CryptoKit14SHA3_384DigestV11descriptionSSvg"
+      ]
+    },
+    {
       "index": 398,
       "identity": "CryptoKit.SHA3_512Digest.byteCount.getter",
       "symbols": [
         "$s9CryptoKit14SHA3_512DigestV9byteCountSivgZ"
+      ]
+    },
+    {
+      "index": 400,
+      "identity": "CryptoKit.SHA3_512Digest.description.getter",
+      "symbols": [
+        "$s9CryptoKit14SHA3_512DigestV11descriptionSSvg"
       ]
     },
     {
@@ -3612,15 +3668,6 @@
       ]
     },
     {
-      "index": 358,
-      "identity": "CryptoKit.SHA256Digest.description.getter",
-      "name": "description",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported"
-      ]
-    },
-    {
       "index": 359,
       "identity": "CryptoKit.SHA256Digest.hash:into=Swift.Hasher#true",
       "name": "hash",
@@ -3633,7 +3680,7 @@
       "index": 360,
       "identity": "CryptoKit.SHA256Digest.hashValue.getter",
       "name": "hashValue",
-      "reason": "property accessor is unresolved or unsupported",
+      "reason": "owned value property: hashValue is seeded per process, so no oracle can witness its value",
       "receiver_reasons": [
         "property accessor is unresolved or unsupported"
       ]
@@ -3657,15 +3704,6 @@
       ]
     },
     {
-      "index": 364,
-      "identity": "CryptoKit.SHA384Digest.description.getter",
-      "name": "description",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported"
-      ]
-    },
-    {
       "index": 365,
       "identity": "CryptoKit.SHA384Digest.hash:into=Swift.Hasher#true",
       "name": "hash",
@@ -3678,7 +3716,7 @@
       "index": 366,
       "identity": "CryptoKit.SHA384Digest.hashValue.getter",
       "name": "hashValue",
-      "reason": "property accessor is unresolved or unsupported",
+      "reason": "owned value property: hashValue is seeded per process, so no oracle can witness its value",
       "receiver_reasons": [
         "property accessor is unresolved or unsupported"
       ]
@@ -3702,15 +3740,6 @@
       ]
     },
     {
-      "index": 370,
-      "identity": "CryptoKit.SHA512Digest.description.getter",
-      "name": "description",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported"
-      ]
-    },
-    {
       "index": 371,
       "identity": "CryptoKit.SHA512Digest.hash:into=Swift.Hasher#true",
       "name": "hash",
@@ -3723,7 +3752,7 @@
       "index": 372,
       "identity": "CryptoKit.SHA512Digest.hashValue.getter",
       "name": "hashValue",
-      "reason": "property accessor is unresolved or unsupported",
+      "reason": "owned value property: hashValue is seeded per process, so no oracle can witness its value",
       "receiver_reasons": [
         "property accessor is unresolved or unsupported"
       ]
@@ -3747,15 +3776,6 @@
       ]
     },
     {
-      "index": 376,
-      "identity": "CryptoKit.Insecure.SHA1Digest.description.getter",
-      "name": "description",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported"
-      ]
-    },
-    {
       "index": 377,
       "identity": "CryptoKit.Insecure.SHA1Digest.hash:into=Swift.Hasher#true",
       "name": "hash",
@@ -3768,7 +3788,7 @@
       "index": 378,
       "identity": "CryptoKit.Insecure.SHA1Digest.hashValue.getter",
       "name": "hashValue",
-      "reason": "property accessor is unresolved or unsupported",
+      "reason": "owned value property: hashValue is seeded per process, so no oracle can witness its value",
       "receiver_reasons": [
         "property accessor is unresolved or unsupported"
       ]
@@ -3792,15 +3812,6 @@
       ]
     },
     {
-      "index": 382,
-      "identity": "CryptoKit.Insecure.MD5Digest.description.getter",
-      "name": "description",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported"
-      ]
-    },
-    {
       "index": 383,
       "identity": "CryptoKit.Insecure.MD5Digest.hash:into=Swift.Hasher#true",
       "name": "hash",
@@ -3813,7 +3824,7 @@
       "index": 384,
       "identity": "CryptoKit.Insecure.MD5Digest.hashValue.getter",
       "name": "hashValue",
-      "reason": "property accessor is unresolved or unsupported",
+      "reason": "owned value property: hashValue is seeded per process, so no oracle can witness its value",
       "receiver_reasons": [
         "property accessor is unresolved or unsupported"
       ]
@@ -3837,15 +3848,6 @@
       ]
     },
     {
-      "index": 388,
-      "identity": "CryptoKit.SHA3_256Digest.description.getter",
-      "name": "description",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported"
-      ]
-    },
-    {
       "index": 389,
       "identity": "CryptoKit.SHA3_256Digest.hash:into=Swift.Hasher#true",
       "name": "hash",
@@ -3858,7 +3860,7 @@
       "index": 390,
       "identity": "CryptoKit.SHA3_256Digest.hashValue.getter",
       "name": "hashValue",
-      "reason": "property accessor is unresolved or unsupported",
+      "reason": "owned value property: hashValue is seeded per process, so no oracle can witness its value",
       "receiver_reasons": [
         "property accessor is unresolved or unsupported"
       ]
@@ -3882,15 +3884,6 @@
       ]
     },
     {
-      "index": 394,
-      "identity": "CryptoKit.SHA3_384Digest.description.getter",
-      "name": "description",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported"
-      ]
-    },
-    {
       "index": 395,
       "identity": "CryptoKit.SHA3_384Digest.hash:into=Swift.Hasher#true",
       "name": "hash",
@@ -3903,7 +3896,7 @@
       "index": 396,
       "identity": "CryptoKit.SHA3_384Digest.hashValue.getter",
       "name": "hashValue",
-      "reason": "property accessor is unresolved or unsupported",
+      "reason": "owned value property: hashValue is seeded per process, so no oracle can witness its value",
       "receiver_reasons": [
         "property accessor is unresolved or unsupported"
       ]
@@ -3927,15 +3920,6 @@
       ]
     },
     {
-      "index": 400,
-      "identity": "CryptoKit.SHA3_512Digest.description.getter",
-      "name": "description",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported"
-      ]
-    },
-    {
       "index": 401,
       "identity": "CryptoKit.SHA3_512Digest.hash:into=Swift.Hasher#true",
       "name": "hash",
@@ -3948,7 +3932,7 @@
       "index": 402,
       "identity": "CryptoKit.SHA3_512Digest.hashValue.getter",
       "name": "hashValue",
-      "reason": "property accessor is unresolved or unsupported",
+      "reason": "owned value property: hashValue is seeded per process, so no oracle can witness its value",
       "receiver_reasons": [
         "property accessor is unresolved or unsupported"
       ]

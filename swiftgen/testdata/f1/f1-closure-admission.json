@@ -126,7 +126,7 @@
       "module": "CryptoKit",
       "library": "/System/Library/Frameworks/CryptoKit.framework/CryptoKit",
       "module_total": 666,
-      "module_accepted": 107,
+      "module_accepted": 115,
       "closure_indexed_denominator": 18,
       "closure_accepted": 3,
       "rows": [

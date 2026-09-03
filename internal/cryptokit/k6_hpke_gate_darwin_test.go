@@ -62,8 +62,9 @@ func TestK6HPKECiphersuitesAreCommitted(t *testing.T) {
 	// property type. The second accepted initializer on each private key
 	// renamed the constructor to its labeled form. The identities are
 	// named one by one in k1AcceptedIdentities.
-	if got := len(conformance.Accepted); got != 107 {
-		t.Errorf("accepted = %d, want 107", got)
+	// K8 bound the eight Digest description getters: 107 -> 115.
+	if got := len(conformance.Accepted); got != 115 {
+		t.Errorf("accepted = %d, want 115", got)
 	}
 	t.Logf("refused = %d (recorded, not asserted; K1 owns the module accounting)", len(conformance.Refused))
 	want := map[string]string{

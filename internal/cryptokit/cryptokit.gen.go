@@ -66,7 +66,9 @@ type Handle struct {
 	symOwnedMetadataCurve25519SigningPublicKey               uintptr
 	symOwnedMetadataHPKECiphersuite                          uintptr
 	symOwnedMetadataInsecureMD5Digest                        uintptr
+	symInsecureMD5DigestDescriptionGetter                    uintptr
 	symOwnedMetadataInsecureSHA1Digest                       uintptr
+	symInsecureSHA1DigestDescriptionGetter                   uintptr
 	symOwnedMetadataMLDSA65PublicKey                         uintptr
 	symOwnedMetadataMLDSA87PublicKey                         uintptr
 	symOwnedMetadataMLKEM1024PublicKey                       uintptr
@@ -78,11 +80,17 @@ type Handle struct {
 	symOwnedMetadataP521KeyAgreementPublicKey                uintptr
 	symOwnedMetadataP521SigningPublicKey                     uintptr
 	symOwnedMetadataSHA256Digest                             uintptr
+	symSHA256DigestDescriptionGetter                         uintptr
 	symOwnedMetadataSHA384Digest                             uintptr
+	symSHA384DigestDescriptionGetter                         uintptr
 	symOwnedMetadataSHA3_256Digest                           uintptr
+	symSHA3_256DigestDescriptionGetter                       uintptr
 	symOwnedMetadataSHA3_384Digest                           uintptr
+	symSHA3_384DigestDescriptionGetter                       uintptr
 	symOwnedMetadataSHA3_512Digest                           uintptr
+	symSHA3_512DigestDescriptionGetter                       uintptr
 	symOwnedMetadataSHA512Digest                             uintptr
+	symSHA512DigestDescriptionGetter                         uintptr
 	symOwnedMetadataSymmetricKeySize                         uintptr
 	symSHA3_256BlockByteCount                                uintptr
 	symSHA3_256ByteCount                                     uintptr
@@ -284,7 +292,9 @@ func Open(path string) (*Handle, error) {
 		{"$s9CryptoKit10Curve25519O7SigningO9PublicKeyVMa", &lib.symOwnedMetadataCurve25519SigningPublicKey},
 		{"$s9CryptoKit4HPKEO11CiphersuiteVMa", &lib.symOwnedMetadataHPKECiphersuite},
 		{"$s9CryptoKit8InsecureO9MD5DigestVMa", &lib.symOwnedMetadataInsecureMD5Digest},
+		{"$s9CryptoKit8InsecureO9MD5DigestV11descriptionSSvg", &lib.symInsecureMD5DigestDescriptionGetter},
 		{"$s9CryptoKit8InsecureO10SHA1DigestVMa", &lib.symOwnedMetadataInsecureSHA1Digest},
+		{"$s9CryptoKit8InsecureO10SHA1DigestV11descriptionSSvg", &lib.symInsecureSHA1DigestDescriptionGetter},
 		{"$s9CryptoKit7MLDSA65O9PublicKeyVMa", &lib.symOwnedMetadataMLDSA65PublicKey},
 		{"$s9CryptoKit7MLDSA87O9PublicKeyVMa", &lib.symOwnedMetadataMLDSA87PublicKey},
 		{"$s9CryptoKit9MLKEM1024O9PublicKeyVMa", &lib.symOwnedMetadataMLKEM1024PublicKey},
@@ -296,11 +306,17 @@ func Open(path string) (*Handle, error) {
 		{"$s9CryptoKit4P521O12KeyAgreementO06PublicD0VMa", &lib.symOwnedMetadataP521KeyAgreementPublicKey},
 		{"$s9CryptoKit4P521O7SigningO9PublicKeyVMa", &lib.symOwnedMetadataP521SigningPublicKey},
 		{"$s9CryptoKit12SHA256DigestVMa", &lib.symOwnedMetadataSHA256Digest},
+		{"$s9CryptoKit12SHA256DigestV11descriptionSSvg", &lib.symSHA256DigestDescriptionGetter},
 		{"$s9CryptoKit12SHA384DigestVMa", &lib.symOwnedMetadataSHA384Digest},
+		{"$s9CryptoKit12SHA384DigestV11descriptionSSvg", &lib.symSHA384DigestDescriptionGetter},
 		{"$s9CryptoKit14SHA3_256DigestVMa", &lib.symOwnedMetadataSHA3_256Digest},
+		{"$s9CryptoKit14SHA3_256DigestV11descriptionSSvg", &lib.symSHA3_256DigestDescriptionGetter},
 		{"$s9CryptoKit14SHA3_384DigestVMa", &lib.symOwnedMetadataSHA3_384Digest},
+		{"$s9CryptoKit14SHA3_384DigestV11descriptionSSvg", &lib.symSHA3_384DigestDescriptionGetter},
 		{"$s9CryptoKit14SHA3_512DigestVMa", &lib.symOwnedMetadataSHA3_512Digest},
+		{"$s9CryptoKit14SHA3_512DigestV11descriptionSSvg", &lib.symSHA3_512DigestDescriptionGetter},
 		{"$s9CryptoKit12SHA512DigestVMa", &lib.symOwnedMetadataSHA512Digest},
+		{"$s9CryptoKit12SHA512DigestV11descriptionSSvg", &lib.symSHA512DigestDescriptionGetter},
 		{"$s9CryptoKit16SymmetricKeySizeVMa", &lib.symOwnedMetadataSymmetricKeySize},
 		{"$s9CryptoKit8SHA3_256V14blockByteCountSivgZ", &lib.symSHA3_256BlockByteCount},
 		{"$s9CryptoKit8SHA3_256V9byteCountSivgZ", &lib.symSHA3_256ByteCount},
@@ -592,9 +608,21 @@ var planOwnedMetadataInsecureMD5Digest = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planInsecureMD5DigestDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s9CryptoKit8InsecureO9MD5DigestV11descriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
 var planOwnedMetadataInsecureSHA1Digest = swiftcall.Plan{
 	Symbol: "$s9CryptoKit8InsecureO10SHA1DigestVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planInsecureSHA1DigestDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s9CryptoKit8InsecureO10SHA1DigestV11descriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
 }
 
 var planOwnedMetadataMLDSA65PublicKey = swiftcall.Plan{
@@ -652,9 +680,21 @@ var planOwnedMetadataSHA256Digest = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planSHA256DigestDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s9CryptoKit12SHA256DigestV11descriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
 var planOwnedMetadataSHA384Digest = swiftcall.Plan{
 	Symbol: "$s9CryptoKit12SHA384DigestVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planSHA384DigestDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s9CryptoKit12SHA384DigestV11descriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
 }
 
 var planOwnedMetadataSHA3_256Digest = swiftcall.Plan{
@@ -662,9 +702,21 @@ var planOwnedMetadataSHA3_256Digest = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planSHA3_256DigestDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s9CryptoKit14SHA3_256DigestV11descriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
 var planOwnedMetadataSHA3_384Digest = swiftcall.Plan{
 	Symbol: "$s9CryptoKit14SHA3_384DigestVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planSHA3_384DigestDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s9CryptoKit14SHA3_384DigestV11descriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
 }
 
 var planOwnedMetadataSHA3_512Digest = swiftcall.Plan{
@@ -672,9 +724,21 @@ var planOwnedMetadataSHA3_512Digest = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planSHA3_512DigestDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s9CryptoKit14SHA3_512DigestV11descriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
 var planOwnedMetadataSHA512Digest = swiftcall.Plan{
 	Symbol: "$s9CryptoKit12SHA512DigestVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planSHA512DigestDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s9CryptoKit12SHA512DigestV11descriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
 }
 
 var planOwnedMetadataSymmetricKeySize = swiftcall.Plan{
@@ -1930,6 +1994,27 @@ func (v *InsecureMD5Digest) StorageBytes() ([]byte, error) {
 	return out, nil
 }
 
+// Description reads Insecure.MD5Digest.description from this value's own storage.
+func (v *InsecureMD5Digest) Description() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planInsecureMD5DigestDescriptionGetter.Execute(v.lib.symInsecureMD5DigestDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
 // Close ends this value's life, exactly once, through the type's own
 // destroy witness. A value that holds nothing reports nothing.
 func (v *InsecureMD5Digest) Close() error {
@@ -2007,6 +2092,27 @@ func (v *InsecureSHA1Digest) StorageBytes() ([]byte, error) {
 	copy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))
 	runtime.KeepAlive(v)
 	return out, nil
+}
+
+// Description reads Insecure.SHA1Digest.description from this value's own storage.
+func (v *InsecureSHA1Digest) Description() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planInsecureSHA1DigestDescriptionGetter.Execute(v.lib.symInsecureSHA1DigestDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
 }
 
 // Close ends this value's life, exactly once, through the type's own
@@ -2404,6 +2510,27 @@ func (v *SHA256Digest) StorageBytes() ([]byte, error) {
 	return out, nil
 }
 
+// Description reads SHA256Digest.description from this value's own storage.
+func (v *SHA256Digest) Description() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planSHA256DigestDescriptionGetter.Execute(v.lib.symSHA256DigestDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
 // Close ends this value's life, exactly once, through the type's own
 // destroy witness. A value that holds nothing reports nothing.
 func (v *SHA256Digest) Close() error {
@@ -2481,6 +2608,27 @@ func (v *SHA384Digest) StorageBytes() ([]byte, error) {
 	copy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))
 	runtime.KeepAlive(v)
 	return out, nil
+}
+
+// Description reads SHA384Digest.description from this value's own storage.
+func (v *SHA384Digest) Description() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planSHA384DigestDescriptionGetter.Execute(v.lib.symSHA384DigestDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
 }
 
 // Close ends this value's life, exactly once, through the type's own
@@ -2562,6 +2710,27 @@ func (v *SHA3_256Digest) StorageBytes() ([]byte, error) {
 	return out, nil
 }
 
+// Description reads SHA3_256Digest.description from this value's own storage.
+func (v *SHA3_256Digest) Description() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planSHA3_256DigestDescriptionGetter.Execute(v.lib.symSHA3_256DigestDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
 // Close ends this value's life, exactly once, through the type's own
 // destroy witness. A value that holds nothing reports nothing.
 func (v *SHA3_256Digest) Close() error {
@@ -2639,6 +2808,27 @@ func (v *SHA3_384Digest) StorageBytes() ([]byte, error) {
 	copy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))
 	runtime.KeepAlive(v)
 	return out, nil
+}
+
+// Description reads SHA3_384Digest.description from this value's own storage.
+func (v *SHA3_384Digest) Description() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planSHA3_384DigestDescriptionGetter.Execute(v.lib.symSHA3_384DigestDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
 }
 
 // Close ends this value's life, exactly once, through the type's own
@@ -2720,6 +2910,27 @@ func (v *SHA3_512Digest) StorageBytes() ([]byte, error) {
 	return out, nil
 }
 
+// Description reads SHA3_512Digest.description from this value's own storage.
+func (v *SHA3_512Digest) Description() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planSHA3_512DigestDescriptionGetter.Execute(v.lib.symSHA3_512DigestDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
 // Close ends this value's life, exactly once, through the type's own
 // destroy witness. A value that holds nothing reports nothing.
 func (v *SHA3_512Digest) Close() error {
@@ -2797,6 +3008,27 @@ func (v *SHA512Digest) StorageBytes() ([]byte, error) {
 	copy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))
 	runtime.KeepAlive(v)
 	return out, nil
+}
+
+// Description reads SHA512Digest.description from this value's own storage.
+func (v *SHA512Digest) Description() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planSHA512DigestDescriptionGetter.Execute(v.lib.symSHA512DigestDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
 }
 
 // Close ends this value's life, exactly once, through the type's own
@@ -7239,14 +7471,6 @@ func (v *SymmetricKeySize) Close() error {
 //	deriveKey: generic receiver parent
 //	deriveKey: generic receiver parent
 //	description: property accessor is unresolved or unsupported
-//	description: property accessor is unresolved or unsupported
-//	description: property accessor is unresolved or unsupported
-//	description: property accessor is unresolved or unsupported
-//	description: property accessor is unresolved or unsupported
-//	description: property accessor is unresolved or unsupported
-//	description: property accessor is unresolved or unsupported
-//	description: property accessor is unresolved or unsupported
-//	description: property accessor is unresolved or unsupported
 //	description: unsupported-shape: member of extension CryptoKit.Digest; extension target is a protocol; witness and conforming-self dispatch are unmeasured
 //	description: unsupported-shape: member of extension CryptoKit.MessageAuthenticationCode; extension target is a protocol; witness and conforming-self dispatch are unmeasured
 //	description: unsupported-shape: member of extension CryptoKit.SharedSecret; extension has conformance
@@ -7287,14 +7511,14 @@ func (v *SymmetricKeySize) Close() error {
 //	hash: unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured
 //	hash: unsupported-shape: member of extension CryptoKit.CryptoKitError; extension has conformance
 //	hash: unsupported-shape: member of extension CryptoKit.SharedSecret; extension has conformance
-//	hashValue: property accessor is unresolved or unsupported
-//	hashValue: property accessor is unresolved or unsupported
-//	hashValue: property accessor is unresolved or unsupported
-//	hashValue: property accessor is unresolved or unsupported
-//	hashValue: property accessor is unresolved or unsupported
-//	hashValue: property accessor is unresolved or unsupported
-//	hashValue: property accessor is unresolved or unsupported
-//	hashValue: property accessor is unresolved or unsupported
+//	hashValue: owned value property: hashValue is seeded per process, so no oracle can witness its value
+//	hashValue: owned value property: hashValue is seeded per process, so no oracle can witness its value
+//	hashValue: owned value property: hashValue is seeded per process, so no oracle can witness its value
+//	hashValue: owned value property: hashValue is seeded per process, so no oracle can witness its value
+//	hashValue: owned value property: hashValue is seeded per process, so no oracle can witness its value
+//	hashValue: owned value property: hashValue is seeded per process, so no oracle can witness its value
+//	hashValue: owned value property: hashValue is seeded per process, so no oracle can witness its value
+//	hashValue: owned value property: hashValue is seeded per process, so no oracle can witness its value
 //	hashValue: property accessor is unresolved or unsupported
 //	hashValue: property accessor is unresolved or unsupported
 //	hashValue: property accessor is unresolved or unsupported
