@@ -559,7 +559,13 @@ var k1TopRefusals = map[string]int{
 	"initializer is ambiguous or unsupported":                                                                           4,
 	"metatype-self: static method; self is type metadata, which is not obtained":                                        6,
 	"generic-runtime: conformance requirement S : Foundation.DataProtocol; no witness table is acquired":                5,
-	"throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second":                  5,
+	// The five throwing receiver methods (KEM encapsulate/decapsulate and
+	// sharedSecretFromKeyAgreement) were frozen under the B4 reason until
+	// throwing receiver methods were admitted
+	// (docs/specs/abi-edge-throwing-receiver-2026-09-02.md); their
+	// parameter and result types have no Go lowering, so they now stop at
+	// the ordinary method gate, whose reason crosses the freeze threshold.
+	"receiver method is ambiguous or unsupported": 5,
 }
 
 // k1AcceptedIdentities is the exact identity list the generator bound, in the order

@@ -1346,13 +1346,15 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// method is exercised on its own in
 		// TestB4ThrowingReceiverMethodIsRefusedByName.
 		// D1 split the string this pinned. Counter.bump is a non-final
-		// class method and now says so. Note also that this pin is
+		// class method and now says so. The aex fixture then lifted the
+		// struct-parent throwing refusal altogether, and what remains
+		// for Counter.bump is the dispatch thunk's relay of x21. Note also that this pin is
 		// ambiguous by construction: two declarations of the fixture are
 		// named "bump", and the map above keeps the first, which is
 		// Counter's. The protocol requirement of the same name is
 		// pinned by identity in identityRefusals below, because a name
 		// that two declarations share cannot witness either.
-		{"bump", "throwing receiver method"},
+		{"bump", "dispatch thunk"},
 		{"genericIdentity", "generic"},
 		{"genericUnspecialized", "generic"},
 		// callExistential and swiftwitnessxCallThree stood here as
@@ -1516,7 +1518,7 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 	}
 	identityRefusals := []struct{ identity, want string }{
 		{"swiftfixture.Counter.bump:=Swift.Int#false:fail=Swift.Bool#false->Swift.Int",
-			"throwing receiver method"},
+			"dispatch thunk"},
 		// The mutating requirement. Before D1 this said "receiver parent
 		// is not a resilient struct"; the classifier's own mutating-self
 		// verdict, which the blanket string used to overwrite, is what
@@ -1598,7 +1600,9 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 	wantReceiverReasons := map[string]int{
 		// 19 until D2b-1 appended D2bxObjCBox to the fixture; a class
 		// contributes a deinit whether or not one is written.
-		"deinitializer is not callable from Go": 20,
+		// 20 -> 21: the aex fixture adds AexThrowerBox, a final class,
+		// and every class prints a deinit into the interface.
+		"deinitializer is not callable from Go": 21,
 		// Six since the initDeclAt restore made generic initializers
 		// visible: swiftfixture.T2bxAnyValue.init(_: T) now reaches the
 		// kind scan instead of being consumed as attribute-run text, and

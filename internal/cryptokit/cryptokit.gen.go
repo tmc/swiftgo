@@ -5786,7 +5786,7 @@ func (v *SymmetricKeySize) Close() error {
 //	decapsulate: generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
 //	decapsulate: generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
 //	decapsulate: protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
-//	decapsulate: throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second
+//	decapsulate: receiver method is ambiguous or unsupported
 //	derRepresentation: unsupported property type
 //	derRepresentation: unsupported property type
 //	derRepresentation: unsupported property type
@@ -5819,9 +5819,9 @@ func (v *SymmetricKeySize) Close() error {
 //	description: unsupported-shape: member of extension CryptoKit.MessageAuthenticationCode; extension target is a protocol; witness and conforming-self dispatch are unmeasured
 //	description: unsupported-shape: member of extension CryptoKit.SharedSecret; extension has conformance
 //	encapsulate: protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
-//	encapsulate: throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second
-//	encapsulate: throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second
-//	encapsulate: throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second
+//	encapsulate: receiver method is ambiguous or unsupported
+//	encapsulate: receiver method is ambiguous or unsupported
+//	encapsulate: receiver method is ambiguous or unsupported
 //	encapsulated: unsupported property type
 //	encapsulatedKey: unsupported property type
 //	expand: generic receiver parent
@@ -5969,7 +5969,7 @@ func (v *SymmetricKeySize) Close() error {
 //	seedRepresentation: unsupported property type
 //	sharedSecret: unsupported property type
 //	sharedSecretFromKeyAgreement: protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
-//	sharedSecretFromKeyAgreement: throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second
+//	sharedSecretFromKeyAgreement: receiver method is ambiguous or unsupported
 //	sharedSecretFromKeyAgreement: unsupported-shape: member of extension CryptoKit.P256.KeyAgreement.PrivateKey; extension has conformance
 //	sharedSecretFromKeyAgreement: unsupported-shape: member of extension CryptoKit.P384.KeyAgreement.PrivateKey; extension has conformance
 //	sharedSecretFromKeyAgreement: unsupported-shape: member of extension CryptoKit.P521.KeyAgreement.PrivateKey; extension has conformance

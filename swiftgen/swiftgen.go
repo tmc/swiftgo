@@ -564,6 +564,15 @@ type MethodBinding struct {
 	// tell the two apart — a resilient struct's non-mutating method is
 	// called with the same address in the same register.
 	Mutating bool
+	// Throws records that the callee's convention carries an error box in
+	// x21. The self register and the error register are one call: the
+	// aex fixture measured a method that reads self AND throws
+	// conditionally, so a binding that delivers the receiver in x20 while
+	// zeroing and reading x21 is what the plan below describes. Void
+	// throwing methods are not admitted here, because a Void method's
+	// only answer is whether it threw and the receiver path compares
+	// values.
+	Throws bool
 	// ValueResult and ValueResultGo name the resilient struct this method
 	// answers by value, empty when it answers Void or a scalar. The call
 	// writes it through the indirect-result register into storage the
@@ -1234,6 +1243,13 @@ func packageUsesThrows(res *Result) bool {
 			return true
 		}
 	}
+	for _, receiver := range res.Receivers {
+		for _, method := range receiver.Methods {
+			if method.Throws {
+				return true
+			}
+		}
+	}
 	return false
 }
 
@@ -1603,6 +1619,15 @@ func nonFinalClassThunkMember(d *swiftinterface.Decl) bool {
 	}
 }
 
+// nonFinalClassThrowingMethod reports a throwing instance method of a
+// non-final class. Such a method is reached through its dispatch thunk, and
+// the aex fixture measured x20 and x21 together only on a direct symbol: a
+// resilient struct's and a final class's. Whether the thunk relays x21
+// unchanged was not read, so the shape is refused by name.
+func nonFinalClassThrowingMethod(d *swiftinterface.Decl) bool {
+	return d.Kind == swiftinterface.KindFunc && d.IsThrows && d.ParentKind == swiftinterface.KindClass && !d.IsFinal && !d.ParentFinal
+}
+
 func unsupportedNonFinalClassFunction(d *swiftinterface.Decl) bool {
 	return d.Kind == swiftinterface.KindFunc && d.ParentKind == swiftinterface.KindClass && !d.IsFinal && !d.ParentFinal && (d.IsStatic || d.Name == "make")
 }
@@ -1699,14 +1724,8 @@ func (g *Generator) receiverRefusalKind(d *swiftinterface.Decl, conformanceAdmit
 	if d.Kind == swiftinterface.KindInit {
 		return "initializer is ambiguous or unsupported"
 	}
-	if d.Kind == swiftinterface.KindFunc && d.IsThrows {
-		// B4 lifted the classifier's blanket throws refusal, so a
-		// throwing method now reaches VerdictDirect and lands on
-		// addReceiverMember's filter, which appends nothing and says
-		// nothing. Without this line the reason composed here would be
-		// "ambiguous or unsupported", which names neither the fact nor
-		// the missing measurement.
-		return "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second"
+	if nonFinalClassThrowingMethod(d) {
+		return "throwing method of a non-final class; whether the dispatch thunk relays x21 is unmeasured"
 	}
 	if d.Kind == swiftinterface.KindFunc {
 		for _, p := range d.Params {
@@ -2624,8 +2643,15 @@ func (g *Generator) addReceiverMember(gr *receiverGroup, d *swiftinterface.Decl)
 			gr.inits = append(gr.inits, d)
 		}
 	case swiftinterface.KindFunc:
+		// A throwing method is admitted on the same terms as a
+		// non-throwing one. Its receiver travels in x20 and its error
+		// in x21, and the aex fixture measured both on one call: the
+		// success branch reads a number only the receiver's storage
+		// holds, and the throw branch hands back a box the binding
+		// releases. A non-final class's throwing method stays refused
+		// with the rest of nonFinalClassThunkMember's exclusions.
 		if !unsupportedNonFinalClassFunction(d) && (d.Verdict == swiftinterface.VerdictDirect || (nonFinalClassThunkMember(d) && (!g.measureOnly || g.measureClassDispatch == classDispatchMethod))) && !d.IsStatic && !d.IsMutating &&
-			!d.IsThrows && goIdentifier(d.Name) {
+			!nonFinalClassThrowingMethod(d) && goIdentifier(d.Name) {
 			gr.methods = append(gr.methods, d)
 		}
 		// An async method reaches VerdictAsync, never VerdictDirect, and
@@ -3077,6 +3103,10 @@ func (g *Generator) methodBinding(d *swiftinterface.Decl, gr *receiverGroup, typ
 		Params:        swiftParamTypes(d.Params),
 		Labels:        labels,
 		Result:        d.Results[0],
+		// K closes the signature, as it does for a top-level
+		// function: AexThrower.fallible(_: Int) throws -> Int is
+		// $s12swiftfixture10AexThrowerV8fallibleyS2iKF.
+		Throws: d.IsThrows,
 	})
 	if err != nil {
 		return MethodBinding{}, false
@@ -3091,11 +3121,15 @@ func (g *Generator) methodBinding(d *swiftinterface.Decl, gr *receiverGroup, typ
 		GoName: goName, SwiftName: d.Name, Symbol: symbol,
 		Params: params, Labels: labels, Result: result,
 		FromExtension: fromExtension, ManglingModule: module,
+		Throws: d.IsThrows,
 		Plan: swiftcall.Plan{
 			Symbol: symbol,
 			Self:   swiftcall.SelfPointer,
 			Args:   planPlacements(params),
 			Result: planResult(result),
+			// x21 is read only where the callee's convention puts
+			// an error there.
+			Throws: d.IsThrows,
 		},
 	}, true
 }
@@ -4468,6 +4502,18 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 		emitReceiverArgs(b, method.Params, "a", zero)
 		fmt.Fprintf(b, "\tresult, err := %s.Execute(v.lib.%s, %s, 0, args)\n\truntime.KeepAlive(v)\n", planVar(typeName+method.GoName), symbolVar(typeName+method.GoName), self)
 		fmt.Fprintf(b, "\tif err != nil { return %s, err }\n", zero)
+		if method.Throws {
+			// The same contract emitThrowCheck writes for a
+			// top-level function: the box in x21 is the caller's
+			// at +1, exactly one release destroys it, and nothing
+			// is read out of the result registers before the
+			// check, because a thrown call leaves them holding
+			// whatever the callee last spilled.
+			b.WriteString("\tif result.Err != 0 {\n")
+			b.WriteString("\t\tthrown := swiftruntime.ExtractError(result.Err)\n")
+			b.WriteString("\t\tv.lib.runtime.ErrorRelease(result.Err)\n")
+			fmt.Fprintf(b, "\t\treturn %s, fmt.Errorf(%q, thrown)\n\t}\n", zero, pkg+": "+typeName+"."+method.GoName+": %w")
+		}
 		b.WriteString(receiverResultExpr(method.Result))
 	}
 	for _, property := range receiver.Properties {
@@ -5011,12 +5057,35 @@ func closureCallArgs(bind Binding, k int, fn string) string {
 	return strings.Join(out, ", ")
 }
 
+// receiverMethodSampleSwift and receiverMethodSampleGo render the sample
+// value of a method's parameter i in row r, as a Swift and as a Go literal.
+//
+// A throwing method's integer parameters follow throwSampleInt rather than
+// the ordinary schedule, so that both branches of the method's predicate are
+// taken across the rows; a differential that only ever saw the success
+// branch would agree with a binding that never read x21.
+func receiverMethodSampleSwift(receiver ReceiverBinding, method MethodBinding, row, i int) string {
+	typ := method.Params[i]
+	if method.Throws && (typ == "int" || typ == "int64") {
+		return strconv.Itoa(throwSampleInt(row, i))
+	}
+	return receiverSampleSwift(typ, row, i+len(receiver.InitParams))
+}
+
+func receiverMethodSampleGo(receiver ReceiverBinding, method MethodBinding, row, i int) string {
+	typ := method.Params[i]
+	if method.Throws && (typ == "int" || typ == "int64") {
+		return strconv.Itoa(throwSampleInt(row, i))
+	}
+	return receiverSampleGo(typ, row, i+len(receiver.InitParams))
+}
+
 // receiverMethodGoArgs renders the Go arguments of one method of a receiver for
 // one sample row.
 func receiverMethodGoArgs(receiver ReceiverBinding, method MethodBinding, row int) string {
 	var out []string
-	for i, typ := range method.Params {
-		out = append(out, receiverSampleGo(typ, row, i+len(receiver.InitParams)))
+	for i := range method.Params {
+		out = append(out, receiverMethodSampleGo(receiver, method, row, i))
 	}
 	return strings.Join(out, ", ")
 }
@@ -5309,6 +5378,14 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 					// does.
 					swiftExpr = "await { () async -> Int in return await " + swiftExpr + " }()"
 				}
+				if method.Throws {
+					// A throwing member's row is the string
+					// effectSwiftExpr renders for a top-level
+					// one: Swift decides what "ok:<value>" and
+					// "threw" mean, and the Go side arrives at
+					// the same string by its own route.
+					swiftExpr = "{ () -> String in do { let r = try " + swiftExpr + "; return \"ok:\\(r)\" } catch { return \"threw\" } }()"
+				}
 				fmt.Fprintf(&b, "\t\t{\n")
 				fmt.Fprintf(&b, "\t\t\tName: %q,\n", fmt.Sprintf("%s.%s(%s)/%d", receiver.TypeName, method.SwiftName, swiftSelector(method.Labels), row))
 				fmt.Fprintf(&b, "\t\t\tSwift: %q,\n", swiftExpr)
@@ -5415,6 +5492,21 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				}
 				first = false
 				fmt.Fprintf(&b, "method%d", i)
+			}
+			if method.Throws {
+				// A Swift throw is "threw" and nothing else is:
+				// a handle or plan failure is a generator bug
+				// and panics, so a binding that never runs
+				// cannot agree with a Swift expression that
+				// threw. The receiver is closed on both paths.
+				b.WriteString(")\n\tif err != nil {\n")
+				b.WriteString("\t\tvar thrown *swiftruntime.SwiftError\n")
+				b.WriteString("\t\tif !errors.As(err, &thrown) { panic(err) }\n")
+				b.WriteString("\t\tif err := v.Close(); err != nil { panic(err) }\n")
+				b.WriteString("\t\treturn \"threw\"\n\t}\n")
+				b.WriteString("\tif err := v.Close(); err != nil { panic(err) }\n")
+				b.WriteString("\treturn \"ok:\" + fmt.Sprint(got)\n}\n")
+				continue
 			}
 			b.WriteString(")\n\tif err != nil { panic(err) }\n")
 			b.WriteString("\tif err := v.Close(); err != nil { panic(err) }\n")
@@ -5571,7 +5663,7 @@ func (g *Generator) receiverSwiftArgs(receiver ReceiverBinding, row int) string 
 func receiverMethodSwiftArgs(receiver ReceiverBinding, method MethodBinding, row int) string {
 	var out []string
 	for i, label := range method.Labels {
-		lit := receiverSampleSwift(method.Params[i], row, i+len(receiver.InitParams))
+		lit := receiverMethodSampleSwift(receiver, method, row, i)
 		if label != "" {
 			lit = label + ": " + lit
 		}
@@ -5586,8 +5678,8 @@ func (g *Generator) receiverGoArgs(receiver ReceiverBinding, method MethodBindin
 		_, lit := g.receiverSample(receiver, row, i)
 		out = append(out, lit)
 	}
-	for i, typ := range method.Params {
-		out = append(out, receiverSampleGo(typ, row, i+len(receiver.InitParams)))
+	for i := range method.Params {
+		out = append(out, receiverMethodSampleGo(receiver, method, row, i))
 	}
 	return strings.Join(out, ", ")
 }

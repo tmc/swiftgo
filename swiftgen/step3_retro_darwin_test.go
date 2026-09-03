@@ -102,7 +102,11 @@ func TestStep3ConformanceSoleRetrodictionTooth(t *testing.T) {
 		}
 		return res.ConformanceSoleRefusal
 	}
-	if got, want := chainOff(), 57; got != want {
+	// 57 -> 59 when throwing receiver methods were admitted: with the
+	// chain off, SwiftwitnessyImpl.fallible and D1xStructImpl.fallible are
+	// no longer refused for throwing first, so their conformance becomes
+	// the sole cause (docs/specs/abi-edge-throwing-receiver-2026-09-02.md).
+	if got, want := chainOff(), 59; got != want {
 		t.Fatalf("conformance sole refusal with the chain off = %d, want %d", got, want)
 	}
 	for i := range fixtureDecls {
@@ -110,7 +114,7 @@ func TestStep3ConformanceSoleRetrodictionTooth(t *testing.T) {
 			old := fixtureDecls[i].ParentHasInheritance
 			fixtureDecls[i].ParentHasInheritance = false
 			defer func() { fixtureDecls[i].ParentHasInheritance = old }()
-			if got, want := chainOff(), 56; got != want {
+			if got, want := chainOff(), 58; got != want {
 				t.Fatalf("mutated conformance sole refusal with the chain off = %d, want %d", got, want)
 			}
 			return

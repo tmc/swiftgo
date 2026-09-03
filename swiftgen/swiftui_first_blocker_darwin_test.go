@@ -115,7 +115,7 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		"receiver inheritance":                  3,
 		"receiver initializer selection":        189,
 		"receiver inout storage":                1,
-		"receiver method selection":             116,
+		"receiver method selection":             119,
 		"receiver parent kind":                  60,
 		"receiver property accessor selection":  133,
 		"receiver property type lowering":       500,
@@ -124,7 +124,6 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		"static receiver property":              64,
 		"subscript receiver":                    9,
 		"throwing non-function":                 5,
-		"throwing receiver":                     3,
 		"top-level kind is not a function":      679,
 		"unmeasured standard type lowering":     9,
 		"unnamed declaration":                   1,
@@ -251,7 +250,11 @@ func swiftUIFirstBlockerFamily(reason string) (string, bool) {
 		return "non-final class metatype dispatch", true
 	case "receiver parent has inheritance or conformance":
 		return "receiver inheritance", true
-	case "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second":
+	// The struct-parent refusal this case once named was lifted by the aex
+	// fixture (docs/specs/abi-edge-throwing-receiver-2026-09-02.md); SwiftUI's
+	// three moved to "receiver method selection", and this narrower reason
+	// has no SwiftUI member.
+	case "throwing method of a non-final class; whether the dispatch thunk relays x21 is unmeasured":
 		return "throwing receiver", true
 	case "no-symbol: no declaration name":
 		return "unnamed declaration", true

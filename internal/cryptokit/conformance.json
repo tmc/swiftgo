@@ -2073,9 +2073,9 @@
       "index": 211,
       "identity": "CryptoKit.Curve25519.KeyAgreement.PrivateKey.sharedSecretFromKeyAgreement:with=CryptoKit.Curve25519.KeyAgreement.PublicKey#false-\u003eCryptoKit.SharedSecret",
       "name": "sharedSecretFromKeyAgreement",
-      "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+      "reason": "receiver method is ambiguous or unsupported",
       "receiver_reasons": [
-        "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+        "receiver method is ambiguous or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -2445,9 +2445,9 @@
       "index": 250,
       "identity": "CryptoKit.XWingMLKEM768X25519.PublicKey.encapsulate-\u003eCryptoKit.KEM.EncapsulationResult",
       "name": "encapsulate",
-      "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+      "reason": "receiver method is ambiguous or unsupported",
       "receiver_reasons": [
-        "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+        "receiver method is ambiguous or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -2494,9 +2494,9 @@
       "index": 255,
       "identity": "CryptoKit.XWingMLKEM768X25519.PrivateKey.decapsulate:=Foundation.Data#false-\u003eCryptoKit.SymmetricKey",
       "name": "decapsulate",
-      "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+      "reason": "receiver method is ambiguous or unsupported",
       "receiver_reasons": [
-        "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+        "receiver method is ambiguous or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -3118,9 +3118,9 @@
       "index": 321,
       "identity": "CryptoKit.MLKEM768.PublicKey.encapsulate-\u003eCryptoKit.KEM.EncapsulationResult",
       "name": "encapsulate",
-      "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+      "reason": "receiver method is ambiguous or unsupported",
       "receiver_reasons": [
-        "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+        "receiver method is ambiguous or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -3255,9 +3255,9 @@
       "index": 335,
       "identity": "CryptoKit.MLKEM1024.PublicKey.encapsulate-\u003eCryptoKit.KEM.EncapsulationResult",
       "name": "encapsulate",
-      "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+      "reason": "receiver method is ambiguous or unsupported",
       "receiver_reasons": [
-        "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second",
+        "receiver method is ambiguous or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },
