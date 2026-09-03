@@ -69,6 +69,7 @@ var unreachableReasons = map[string]string{
 	"deinitializer is not callable from Go": "a Swift deinitializer is not an entry point; the runtime calls it on release",
 	"no-symbol":                             "the image exports no symbol for the declaration",
 	"not a function; only functions are bound": "a type declaration, not a callable; its members are counted on their own",
+	"noreturn result":                          "a Never-typed getter does not return; no call plan can read a result",
 }
 
 func reachabilityFor(reason string) (bool, string) {
