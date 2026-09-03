@@ -564,7 +564,7 @@ var k1TopRefusals = map[string]int{
 
 // k1AcceptedIdentities is the exact identity list the generator bound, in the order
 // conformance.json records it. Naming them rather than counting them is what
-// turns "71 accepted" into a statement about which seventy-one.
+// turns "81 accepted" into a statement about which eighty-one.
 var k1AcceptedIdentities = []string{
 	"CryptoKit.SHA3_256.blockByteCount.getter",
 	"CryptoKit.SHA3_256.byteCount.getter",

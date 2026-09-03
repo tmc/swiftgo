@@ -365,3 +365,41 @@ above fixed.
 4. The `Foundation.IndexSet.rangeView(of:)` name collision this slice
    created: an overload on a value-chain receiver needs the label-suffixed
    names the initializers already get.
+
+## Corrections 2026-09-03
+
+Recorded after adversarial review of the landed slice at efdfe8e. Earlier
+sections are left as written.
+
+1. "`unsupported property type` still holds 96 SDK declarations after this
+   slice" (Next work, item 1) is wrong. 96 is the number of declarations that
+   LEFT that reason for accepted; the residual is 6236 (6332 before, 6236
+   after, unique keys). The ranking of item 1 rests on the residual, not on
+   the departure count.
+2. `swiftgen/valuechain.go` said every owned-value property the generator had
+   bound was differentiated. Measured on this host's SDK: 96 admitted, 7
+   differentiated (Foundation 13/7, Symbols 68/0, CryptoKit 8/0,
+   RealityFoundation 4/0, SwiftData 2/0, SwiftUI 1/0). The comment is
+   corrected and `TestOwnedValuePropertyDifferentiationIsDisclosed` pins the
+   pair per framework. The 89 undifferentiated getters rest on the fixture
+   (AccS2.point/.swapped) and Foundation.URL measurements only.
+3. The slice's join tool (join.py) keyed on (framework, identity) last-wins
+   and dropped 13 duplicate rows, so the accepted totals it printed (2411 ->
+   2510) are 13 low; the census rows say 2424 -> 2523. The three movement
+   numbers (99 reached accepted, 1 entered another bucket, 0 lost) were
+   re-derived with duplicate-safe joins by three independent reviewers and
+   hold. Totals are to be read from census rows, never from the join.
+4. The ledger recorded verified_at_commit 7655588 while describing the
+   fixture committed at efdfe8e (source_sha256 e528e9e1...; 7655588's fixture
+   hashes to 65bb4fae...). Nothing checked the pair. verified_at_commit now
+   names efdfe8e, and `TestB0LedgerProvenanceNamesItsSource` requires the
+   fixture at the named commit to hash to source_sha256, with a planted arm
+   that must find an earlier commit carrying a different fixture.
+5. The eight CryptoKit `publicKey` getters this slice admitted had no
+   differential row and no caller. That is fixed on the integration branch,
+   not here: the six NIST identities are listed in verify_samples.json
+   external_properties and witnessed by K7 (x509 parse of the derived public
+   PEM, PublicKey.Equal against Go's derivation); the two Curve25519 getters
+   remain undifferentiated and are counted in item 2.
+6. `internal/cryptokit/k1_gate_darwin_test.go` said "71 accepted ... which
+   seventy-one" beside k1Accepted = 81; corrected to 81.
