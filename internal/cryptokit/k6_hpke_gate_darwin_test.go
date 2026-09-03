@@ -72,16 +72,6 @@ func TestK6HPKECiphersuitesAreCommitted(t *testing.T) {
 	if len(want) != 0 {
 		t.Errorf("conformance is missing HPKE Ciphersuite bindings: %v", want)
 	}
-	manifest, err := swiftgen.ReadManifest(".")
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, name := range manifest.ValueChains {
-		if name == "HPKE.Ciphersuite" {
-			return
-		}
-	}
-	t.Error("swiftgen.json does not select HPKE.Ciphersuite")
 }
 
 // TestK6HPKECiphersuitesAgreeWithSwift calls every newly admitted getter and

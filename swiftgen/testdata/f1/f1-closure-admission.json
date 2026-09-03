@@ -8,9 +8,9 @@
       "module": "CryptoKit",
       "library": "/System/Library/Frameworks/CryptoKit.framework/CryptoKit",
       "module_total": 666,
-      "module_accepted": 24,
+      "module_accepted": 63,
       "closure_indexed_denominator": 18,
-      "closure_accepted": 0,
+      "closure_accepted": 2,
       "rows": [
         {
           "identity": "CryptoKit..HMAC\u003cH\u003e",
@@ -63,14 +63,12 @@
         {
           "identity": "CryptoKit.SHA256.init()",
           "index": 115,
-          "status": "refused",
-          "reason": "initializer is ambiguous or unsupported"
+          "status": "accepted"
         },
         {
           "identity": "CryptoKit.SHA256.update:bufferPointer=Swift.UnsafeRawBufferPointer#false",
           "index": 116,
-          "status": "refused",
-          "reason": "mutating-self: mutating method; self is inout and its storage is unmeasured"
+          "status": "accepted"
         },
         {
           "identity": "CryptoKit.SHA256.finalize-\u003eCryptoKit.SHA256.Digest",
@@ -128,7 +126,7 @@
       "module": "CryptoKit",
       "library": "/System/Library/Frameworks/CryptoKit.framework/CryptoKit",
       "module_total": 666,
-      "module_accepted": 27,
+      "module_accepted": 71,
       "closure_indexed_denominator": 18,
       "closure_accepted": 3,
       "rows": [

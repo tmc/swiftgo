@@ -16,10 +16,13 @@ import (
 func TestStep3ConformanceSoleRetrodiction(t *testing.T) {
 	res, _ := generate(t)
 	t.Logf("conformance sole=%d resilient-result sole=%d class-method=%d class-property=%d class-subscript=%d compound-method=%d compound-property=%d compound-subscript=%d", res.ConformanceSoleRefusal, res.ResilientResultSoleRefusal, res.ClassMethodSoleRefusal, res.ClassPropertySoleRefusal, res.ClassSubscriptSoleRefusal, res.ClassMethodReceiverSoleRefusal, res.ClassPropertyReceiverSoleRefusal, res.ClassSubscriptReceiverSoleRefusal)
-	// Plan 013's compound receiver change admits eleven declarations. Three
-	// other declarations now reach the conformance gate as their sole
-	// blocker, moving the frozen counterfactual from 54 to 57.
-	if got, want := res.ConformanceSoleRefusal, 57; got != want {
+	// The value chain is admitted by shape, so a conforming resilient
+	// struct is no longer refused for its conformance and the fixture
+	// leaves the counterfactual nothing to count. The 57 it measured
+	// before that admission (54 before plan 013's compound receivers) is
+	// what the sole-cause knob restores in
+	// TestStep3ConformanceSoleRetrodictionTooth.
+	if got, want := res.ConformanceSoleRefusal, 0; got != want {
 		t.Fatalf("conformance sole refusal = %d, want %d", got, want)
 	}
 	// Before resilient-result admission, 28d9217 measured two fixture
@@ -78,17 +81,37 @@ func TestStep3ClassDispatchSoleFinalityTooth(t *testing.T) {
 	t.Fatal("fixture has no non-final class declaration")
 }
 
+// TestStep3ConformanceSoleRetrodictionTooth turns the value chain off with
+// its sole-cause knob and requires the counterfactual to return to the 57 it
+// measured before admission by shape, and to move by one when the fixture's
+// getValue loses its conformance. The zero the previous test freezes is the
+// admission, not a metric that stopped counting.
 func TestStep3ConformanceSoleRetrodictionTooth(t *testing.T) {
+	generate(t)
+	chainOff := func() int {
+		t.Helper()
+		g := Generator{
+			Module: "swiftfixture", Library: fixtureLib, Header: fixtureHeader,
+			MinimumMacOS: "26.0", Decls: fixtureDecls, Protocols: fixtureProtocols,
+			Probe: fixtureProbe, Substitutions: fixtureSubstitutions,
+			AsyncFuncs: fixtureAsyncFuncs, valueChainsOff: true,
+		}
+		res, err := g.Generate()
+		if err != nil {
+			t.Fatalf("Generate: %v", err)
+		}
+		return res.ConformanceSoleRefusal
+	}
+	if got, want := chainOff(), 57; got != want {
+		t.Fatalf("conformance sole refusal with the chain off = %d, want %d", got, want)
+	}
 	for i := range fixtureDecls {
 		if fixtureDecls[i].ParentType == "ConcreteCustomValue" && fixtureDecls[i].Name == "getValue" {
 			old := fixtureDecls[i].ParentHasInheritance
 			fixtureDecls[i].ParentHasInheritance = false
 			defer func() { fixtureDecls[i].ParentHasInheritance = old }()
-			res, _ := generate(t)
-			// Removing this one conformance leaves one fewer declaration in
-			// the sole set: after plan 013, the measured delta is 57 -> 56.
-			if got, want := res.ConformanceSoleRefusal, 56; got != want {
-				t.Fatalf("mutated conformance sole refusal = %d, want %d", got, want)
+			if got, want := chainOff(), 56; got != want {
+				t.Fatalf("mutated conformance sole refusal with the chain off = %d, want %d", got, want)
 			}
 			return
 		}

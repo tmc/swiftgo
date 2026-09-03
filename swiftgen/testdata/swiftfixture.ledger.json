@@ -2,7 +2,7 @@
   "schema_version": 2,
   "provenance": {
     "kind": "verified reproduction",
-    "verified_at_commit": "5df245bc57160d02592f3c1d5b31e8fd688ced44",
+    "verified_at_commit": "4fbc0c931c287662110268fa6426b0e6ab5edea2",
     "host": "m4max.local",
     "swift_compiler": "swift-driver version: 1.148.6 Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)\nTarget: arm64-apple-macosx26.0",
     "target": "arm64-apple-macosx26.0",
@@ -32,7 +32,7 @@
     },
     {
       "index": 2,
-      "identity": "swiftfixture.Counter.bump:=Swift.Int#false:fail=Swift.Bool#false->Swift.Int",
+      "identity": "swiftfixture.Counter.bump:=Swift.Int#false:fail=Swift.Bool#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second"
     },
@@ -44,7 +44,7 @@
     },
     {
       "index": 4,
-      "identity": "swiftfixture..add:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..add:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
@@ -162,27 +162,27 @@
     },
     {
       "index": 26,
-      "identity": "swiftfixture..makeResilientLargeStruct:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->swiftfixture.ResilientLargeStruct",
+      "identity": "swiftfixture..makeResilientLargeStruct:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false-\u003eswiftfixture.ResilientLargeStruct",
       "verdict": "accepted"
     },
     {
       "index": 27,
-      "identity": "swiftfixture..makeNonTrivialValue:=Swift.Int#false->swiftfixture.NonTrivialValue",
+      "identity": "swiftfixture..makeNonTrivialValue:=Swift.Int#false-\u003eswiftfixture.NonTrivialValue",
       "verdict": "accepted"
     },
     {
       "index": 28,
-      "identity": "swiftfixture..getDestroyCount->Swift.Int",
+      "identity": "swiftfixture..getDestroyCount-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 29,
-      "identity": "swiftfixture..makeTwoTuple:=Swift.Int#false:=Swift.Int#false->Swift.Int->Swift.Int",
+      "identity": "swiftfixture..makeTwoTuple:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 30,
-      "identity": "swiftfixture..makeThreeTuple:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int->Swift.Int->Swift.Int",
+      "identity": "swiftfixture..makeThreeTuple:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int-\u003eSwift.Int-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
@@ -197,12 +197,12 @@
     },
     {
       "index": 33,
-      "identity": "swiftfixture..wrapOptionalInt:=Swift.Int64#false->Swift.Int64?",
+      "identity": "swiftfixture..wrapOptionalInt:=Swift.Int64#false-\u003eSwift.Int64?",
       "verdict": "accepted"
     },
     {
       "index": 34,
-      "identity": "swiftfixture..wrapOptionalClass:=swiftfixture.DestroyTracker?#false->swiftfixture.DestroyTracker?",
+      "identity": "swiftfixture..wrapOptionalClass:=swiftfixture.DestroyTracker?#false-\u003eswiftfixture.DestroyTracker?",
       "verdict": "refused",
       "reason": "parameter 0 has type \"swiftfixture.DestroyTracker?\": optional payload swiftfixture.DestroyTracker: type \"swiftfixture.DestroyTracker\" has no measured Go lowering"
     },
@@ -220,39 +220,39 @@
     },
     {
       "index": 37,
-      "identity": "swiftfixture..processEnum:=swiftfixture.SimpleEnum#false->swiftfixture.SimpleEnum",
+      "identity": "swiftfixture..processEnum:=swiftfixture.SimpleEnum#false-\u003eswiftfixture.SimpleEnum",
       "verdict": "accepted"
     },
     {
       "index": 38,
-      "identity": "swiftfixture..sumEightArgs:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..sumEightArgs:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 39,
-      "identity": "swiftfixture..mixIntDoubleFloat:=Swift.Int#false:=Swift.Double#false:=Swift.Float#false->Swift.Double",
+      "identity": "swiftfixture..mixIntDoubleFloat:=Swift.Int#false:=Swift.Double#false:=Swift.Float#false-\u003eSwift.Double",
       "verdict": "accepted"
     },
     {
       "index": 40,
-      "identity": "swiftfixture..returnDouble:=Swift.Double#false:=Swift.Double#false->Swift.Double",
+      "identity": "swiftfixture..returnDouble:=Swift.Double#false:=Swift.Double#false-\u003eSwift.Double",
       "verdict": "accepted"
     },
     {
       "index": 41,
-      "identity": "swiftfixture..returnFPTuple:=Swift.Double#false:=Swift.Double#false->Swift.Double->Swift.Double",
+      "identity": "swiftfixture..returnFPTuple:=Swift.Double#false:=Swift.Double#false-\u003eSwift.Double-\u003eSwift.Double",
       "verdict": "accepted"
     },
     {
       "index": 42,
-      "identity": "swiftfixture..processSIMD:=Swift.SIMD4<Swift.Float>#false->Swift.SIMD4<Swift.Float>",
+      "identity": "swiftfixture..processSIMD:=Swift.SIMD4\u003cSwift.Float\u003e#false-\u003eSwift.SIMD4\u003cSwift.Float\u003e",
       "verdict": "accepted"
     },
     {
       "index": 43,
-      "identity": "swiftfixture.CustomValueProtocol.getValue->Swift.Int",
+      "identity": "swiftfixture.CustomValueProtocol.getValue-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "protocol requirement; witness dispatch is unmeasured \u2014 the entry point is a witness table slot, not a symbol"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 44,
@@ -272,45 +272,45 @@
     },
     {
       "index": 47,
-      "identity": "swiftfixture.ConcreteCustomValue.getValue->Swift.Int",
+      "identity": "swiftfixture.ConcreteCustomValue.getValue-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 48,
-      "identity": "swiftfixture..callExistential:=any swiftfixture.CustomValueProtocol#false->Swift.Int",
+      "identity": "swiftfixture..callExistential:=any swiftfixture.CustomValueProtocol#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 49,
-      "identity": "swiftfixture..genericIdentity:=T#false->T",
+      "identity": "swiftfixture..genericIdentity:=T#false-\u003eT",
       "verdict": "refused",
       "reason": "generic: generic signature"
     },
     {
       "index": 50,
-      "identity": "swiftfixture..genericUnspecialized:=T#false->T",
+      "identity": "swiftfixture..genericUnspecialized:=T#false-\u003eT",
       "verdict": "refused",
       "reason": "generic: generic signature"
     },
     {
       "index": 51,
-      "identity": "swiftfixture..makeIntArray:=Swift.Int#false->[Swift.Int]",
+      "identity": "swiftfixture..makeIntArray:=Swift.Int#false-\u003e[Swift.Int]",
       "verdict": "accepted"
     },
     {
       "index": 52,
-      "identity": "swiftfixture..makeTracker->swiftfixture.DestroyTracker",
+      "identity": "swiftfixture..makeTracker-\u003eswiftfixture.DestroyTracker",
       "verdict": "refused",
       "reason": "result type \"swiftfixture.DestroyTracker\": type \"swiftfixture.DestroyTracker\" has no measured Go lowering"
     },
     {
       "index": 53,
-      "identity": "swiftfixture..swiftarrayxSumInts:=[Swift.Int]#false->Swift.Int",
+      "identity": "swiftfixture..swiftarrayxSumInts:=[Swift.Int]#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 54,
-      "identity": "swiftfixture..swiftarrayxCountAndFirst:=[Swift.Int]#false->Swift.Int->Swift.Int",
+      "identity": "swiftfixture..swiftarrayxCountAndFirst:=[Swift.Int]#false-\u003eSwift.Int-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
@@ -343,138 +343,138 @@
     },
     {
       "index": 60,
-      "identity": "swiftfixture..swiftarrayxMakeTracker:=Swift.Int#false->swiftfixture.SwiftarrayxTracker",
+      "identity": "swiftfixture..swiftarrayxMakeTracker:=Swift.Int#false-\u003eswiftfixture.SwiftarrayxTracker",
       "verdict": "refused",
       "reason": "result type \"swiftfixture.SwiftarrayxTracker\": type \"swiftfixture.SwiftarrayxTracker\" has no measured Go lowering"
     },
     {
       "index": 61,
-      "identity": "swiftfixture..swiftarrayxLiveTrackers->Swift.Int",
+      "identity": "swiftfixture..swiftarrayxLiveTrackers-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 62,
-      "identity": "swiftfixture..swiftarrayxSumTrackerIDs:=[swiftfixture.SwiftarrayxTracker]#false->Swift.Int",
+      "identity": "swiftfixture..swiftarrayxSumTrackerIDs:=[swiftfixture.SwiftarrayxTracker]#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "unmeasured: array of the nominal swiftfixture.SwiftarrayxTracker: its element stride is not part of its ABI"
     },
     {
       "index": 63,
-      "identity": "swiftfixture..swiftarrayxEchoTrackers:=[swiftfixture.SwiftarrayxTracker]#false->[swiftfixture.SwiftarrayxTracker]",
+      "identity": "swiftfixture..swiftarrayxEchoTrackers:=[swiftfixture.SwiftarrayxTracker]#false-\u003e[swiftfixture.SwiftarrayxTracker]",
       "verdict": "refused",
       "reason": "unmeasured: array of the nominal swiftfixture.SwiftarrayxTracker: its element stride is not part of its ABI"
     },
     {
       "index": 64,
-      "identity": "swiftfixture..b3cxSumDoubles:=[Swift.Double]#false->Swift.Double",
+      "identity": "swiftfixture..b3cxSumDoubles:=[Swift.Double]#false-\u003eSwift.Double",
       "verdict": "accepted"
     },
     {
       "index": 65,
-      "identity": "swiftfixture..b3cxScaleFloats:=[Swift.Float]#false->[Swift.Float]",
+      "identity": "swiftfixture..b3cxScaleFloats:=[Swift.Float]#false-\u003e[Swift.Float]",
       "verdict": "accepted"
     },
     {
       "index": 66,
-      "identity": "swiftfixture..b3cxJoinLengths:=[Swift.String]#false->Swift.Int",
+      "identity": "swiftfixture..b3cxJoinLengths:=[Swift.String]#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "unmeasured: Array of String parameter"
     },
     {
       "index": 67,
-      "identity": "swiftfixture..b3cxSumNested:=[[Swift.Int]]#false->Swift.Int",
+      "identity": "swiftfixture..b3cxSumNested:=[[Swift.Int]]#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "unmeasured: Array of Array parameter"
     },
     {
       "index": 68,
-      "identity": "swiftfixture..b3cxSumResilient:=[swiftfixture.ResilientPoint]#false->Swift.Int",
+      "identity": "swiftfixture..b3cxSumResilient:=[swiftfixture.ResilientPoint]#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "unmeasured: array of the nominal swiftfixture.ResilientPoint: its element stride is not part of its ABI"
     },
     {
       "index": 69,
-      "identity": "swiftfixture..b3cxAppendedCopy:=[Swift.Int]#false:=Swift.Int#false->[Swift.Int]",
+      "identity": "swiftfixture..b3cxAppendedCopy:=[Swift.Int]#false:=Swift.Int#false-\u003e[Swift.Int]",
       "verdict": "accepted"
     },
     {
       "index": 70,
-      "identity": "swiftfixture..b3cxUniqueAppendKeepsBuffer:=Swift.Int#false->Swift.Bool",
+      "identity": "swiftfixture..b3cxUniqueAppendKeepsBuffer:=Swift.Int#false-\u003eSwift.Bool",
       "verdict": "accepted"
     },
     {
       "index": 71,
-      "identity": "swiftfixture..b3cxSharedAppendMovesBuffer:=Swift.Int#false->Swift.Bool",
+      "identity": "swiftfixture..b3cxSharedAppendMovesBuffer:=Swift.Int#false-\u003eSwift.Bool",
       "verdict": "accepted"
     },
     {
       "index": 72,
-      "identity": "swiftfixture..abiSumEightInts:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..abiSumEightInts:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 73,
-      "identity": "swiftfixture..abiSumTwelveInts:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..abiSumTwelveInts:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 74,
-      "identity": "swiftfixture..abiNinthInt:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..abiNinthInt:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 75,
-      "identity": "swiftfixture..abiReturnFloat:=Swift.Float#false:=Swift.Float#false->Swift.Float",
+      "identity": "swiftfixture..abiReturnFloat:=Swift.Float#false:=Swift.Float#false-\u003eSwift.Float",
       "verdict": "accepted"
     },
     {
       "index": 76,
-      "identity": "swiftfixture..abiReturnDouble:=Swift.Double#false:=Swift.Double#false->Swift.Double",
+      "identity": "swiftfixture..abiReturnDouble:=Swift.Double#false:=Swift.Double#false-\u003eSwift.Double",
       "verdict": "accepted"
     },
     {
       "index": 77,
-      "identity": "swiftfixture..abiSumTenDoubles:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false->Swift.Double",
+      "identity": "swiftfixture..abiSumTenDoubles:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false:=Swift.Double#false-\u003eSwift.Double",
       "verdict": "accepted"
     },
     {
       "index": 78,
-      "identity": "swiftfixture..abiMixIntsAndDoubles:=Swift.Int#false:=Swift.Double#false:=Swift.Int#false:=Swift.Float#false:=Swift.Int#false:=Swift.Double#false->Swift.Double",
+      "identity": "swiftfixture..abiMixIntsAndDoubles:=Swift.Int#false:=Swift.Double#false:=Swift.Int#false:=Swift.Float#false:=Swift.Int#false:=Swift.Double#false-\u003eSwift.Double",
       "verdict": "accepted"
     },
     {
       "index": 79,
-      "identity": "swiftfixture..abiSpillIntsWithDoubles:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Double#false:=Swift.Double#false->Swift.Double",
+      "identity": "swiftfixture..abiSpillIntsWithDoubles:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Double#false:=Swift.Double#false-\u003eSwift.Double",
       "verdict": "accepted"
     },
     {
       "index": 80,
-      "identity": "swiftfixture..abiScaleSIMD4:=Swift.SIMD4<Swift.Float>#false->Swift.SIMD4<Swift.Float>",
+      "identity": "swiftfixture..abiScaleSIMD4:=Swift.SIMD4\u003cSwift.Float\u003e#false-\u003eSwift.SIMD4\u003cSwift.Float\u003e",
       "verdict": "accepted"
     },
     {
       "index": 81,
-      "identity": "swiftfixture..abiMakeDoublePair:=Swift.Double#false:=Swift.Double#false->Swift.Double->Swift.Double",
+      "identity": "swiftfixture..abiMakeDoublePair:=Swift.Double#false:=Swift.Double#false-\u003eSwift.Double-\u003eSwift.Double",
       "verdict": "accepted"
     },
     {
       "index": 82,
-      "identity": "swiftfixture..swiftstringxUTF8Count:=Swift.String#false->Swift.Int",
+      "identity": "swiftfixture..swiftstringxUTF8Count:=Swift.String#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 83,
-      "identity": "swiftfixture..swiftstringxChecksum:=Swift.String#false->Swift.Int",
+      "identity": "swiftfixture..swiftstringxChecksum:=Swift.String#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 84,
-      "identity": "swiftfixture..swiftstringxMakeLong:=Swift.Int#false->Swift.String",
+      "identity": "swiftfixture..swiftstringxMakeLong:=Swift.Int#false-\u003eSwift.String",
       "verdict": "accepted"
     },
     {
       "index": 85,
-      "identity": "swiftfixture..swiftstringxMakeBridged->Swift.String",
+      "identity": "swiftfixture..swiftstringxMakeBridged-\u003eSwift.String",
       "verdict": "accepted"
     },
     {
@@ -500,7 +500,7 @@
     },
     {
       "index": 90,
-      "identity": "swiftfixture..swifterrorxNative:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..swifterrorxNative:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
@@ -527,26 +527,26 @@
     },
     {
       "index": 95,
-      "identity": "swiftfixture..swifterrorxLocalized:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..swifterrorxLocalized:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 96,
-      "identity": "swiftfixture.SwiftwitnessxThree.first->Swift.Int",
+      "identity": "swiftfixture.SwiftwitnessxThree.first-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "protocol requirement; witness dispatch is unmeasured \u2014 the entry point is a witness table slot, not a symbol"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 97,
-      "identity": "swiftfixture.SwiftwitnessxThree.second->Swift.Int",
+      "identity": "swiftfixture.SwiftwitnessxThree.second-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "protocol requirement; witness dispatch is unmeasured \u2014 the entry point is a witness table slot, not a symbol"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 98,
-      "identity": "swiftfixture.SwiftwitnessxThree.third->Swift.Int",
+      "identity": "swiftfixture.SwiftwitnessxThree.third-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "protocol requirement; witness dispatch is unmeasured \u2014 the entry point is a witness table slot, not a symbol"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 99,
@@ -566,81 +566,81 @@
     },
     {
       "index": 102,
-      "identity": "swiftfixture.SwiftwitnessxImpl.first->Swift.Int",
+      "identity": "swiftfixture.SwiftwitnessxImpl.first-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 103,
-      "identity": "swiftfixture.SwiftwitnessxImpl.second->Swift.Int",
+      "identity": "swiftfixture.SwiftwitnessxImpl.second-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 104,
-      "identity": "swiftfixture.SwiftwitnessxImpl.third->Swift.Int",
+      "identity": "swiftfixture.SwiftwitnessxImpl.third-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 105,
-      "identity": "swiftfixture.SwiftwitnessxTwo.zeta->Swift.Int",
+      "identity": "swiftfixture.SwiftwitnessxTwo.zeta-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "protocol requirement; witness dispatch is unmeasured \u2014 the entry point is a witness table slot, not a symbol"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 106,
-      "identity": "swiftfixture.SwiftwitnessxTwo.alpha->Swift.Int",
+      "identity": "swiftfixture.SwiftwitnessxTwo.alpha-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "protocol requirement; witness dispatch is unmeasured \u2014 the entry point is a witness table slot, not a symbol"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 107,
-      "identity": "swiftfixture.ext:SwiftwitnessxImpl.zeta->Swift.Int",
+      "identity": "swiftfixture.ext:SwiftwitnessxImpl.zeta-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "unsupported-shape: member of extension swiftfixture.SwiftwitnessxImpl; extension has conformance"
     },
     {
       "index": 108,
-      "identity": "swiftfixture.ext:SwiftwitnessxImpl.alpha->Swift.Int",
+      "identity": "swiftfixture.ext:SwiftwitnessxImpl.alpha-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "unsupported-shape: member of extension swiftfixture.SwiftwitnessxImpl; extension has conformance"
     },
     {
       "index": 109,
-      "identity": "swiftfixture..swiftwitnessxCallThree:=any swiftfixture.SwiftwitnessxThree#false->Swift.Int->Swift.Int->Swift.Int",
+      "identity": "swiftfixture..swiftwitnessxCallThree:=any swiftfixture.SwiftwitnessxThree#false-\u003eSwift.Int-\u003eSwift.Int-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 110,
-      "identity": "swiftfixture..swiftgenxNoArgs->Swift.Int",
+      "identity": "swiftfixture..swiftgenxNoArgs-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 111,
-      "identity": "swiftfixture..swiftgenxAdd:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..swiftgenxAdd:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 112,
-      "identity": "swiftfixture..swiftgenxNegate:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..swiftgenxNegate:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 113,
-      "identity": "swiftfixture..swiftgenxIsPositive:=Swift.Int#false->Swift.Bool",
+      "identity": "swiftfixture..swiftgenxIsPositive:=Swift.Int#false-\u003eSwift.Bool",
       "verdict": "accepted"
     },
     {
       "index": 114,
-      "identity": "swiftfixture..swiftgenxSelect:=Swift.Int#false:flag=Swift.Bool#false->Swift.Int",
+      "identity": "swiftfixture..swiftgenxSelect:=Swift.Int#false:flag=Swift.Bool#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 115,
-      "identity": "swiftfixture..swiftgenxBools:=Swift.Bool#false:=Swift.Bool#false->Swift.Bool",
+      "identity": "swiftfixture..swiftgenxBools:=Swift.Bool#false:=Swift.Bool#false-\u003eSwift.Bool",
       "verdict": "accepted"
     },
     {
       "index": 116,
-      "identity": "swiftfixture..swiftgenxSevenInts:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..swiftgenxSevenInts:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
@@ -667,7 +667,7 @@
     },
     {
       "index": 121,
-      "identity": "swiftfixture.AccS1.weighted:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.AccS1.weighted:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
@@ -786,7 +786,7 @@
     },
     {
       "index": 144,
-      "identity": "swiftfixture.AccS5.weighted:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.AccS5.weighted:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
@@ -941,37 +941,37 @@
     },
     {
       "index": 170,
-      "identity": "swiftfixture..swiftaccxReadS1a:=swiftfixture.AccS1#false->Swift.Int",
+      "identity": "swiftfixture..swiftaccxReadS1a:=swiftfixture.AccS1#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 171,
-      "identity": "swiftfixture..swiftaccxReadS2b:=swiftfixture.AccS2#false->Swift.Int",
+      "identity": "swiftfixture..swiftaccxReadS2b:=swiftfixture.AccS2#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 172,
-      "identity": "swiftfixture..swiftaccxReadS3c:=swiftfixture.AccS3#false->Swift.Int",
+      "identity": "swiftfixture..swiftaccxReadS3c:=swiftfixture.AccS3#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 173,
-      "identity": "swiftfixture..swiftaccxReadS4d:=swiftfixture.AccS4#false->Swift.Int",
+      "identity": "swiftfixture..swiftaccxReadS4d:=swiftfixture.AccS4#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 174,
-      "identity": "swiftfixture..swiftaccxReadS5e:=swiftfixture.AccS5#false->Swift.Int",
+      "identity": "swiftfixture..swiftaccxReadS5e:=swiftfixture.AccS5#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 175,
-      "identity": "swiftfixture..swiftaccxReadF1a:=swiftfixture.AccF1#false->Swift.Int",
+      "identity": "swiftfixture..swiftaccxReadF1a:=swiftfixture.AccF1#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 176,
-      "identity": "swiftfixture..swiftaccxReadF5e:=swiftfixture.AccF5#false->Swift.Int",
+      "identity": "swiftfixture..swiftaccxReadF5e:=swiftfixture.AccF5#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
@@ -997,12 +997,12 @@
     },
     {
       "index": 181,
-      "identity": "swiftfixture..swiftaccxReadComputedV:=swiftfixture.AccComputed#false->Swift.Int",
+      "identity": "swiftfixture..swiftaccxReadComputedV:=swiftfixture.AccComputed#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 182,
-      "identity": "swiftfixture..swiftaccxReadComputedBase:=swiftfixture.AccComputed#false->Swift.Int",
+      "identity": "swiftfixture..swiftaccxReadComputedBase:=swiftfixture.AccComputed#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
@@ -1040,18 +1040,18 @@
     },
     {
       "index": 189,
-      "identity": "swiftfixture..swiftaccxClassDeinitCount->Swift.Int",
+      "identity": "swiftfixture..swiftaccxClassDeinitCount-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 190,
-      "identity": "swiftfixture..swiftaccxReadClassOpen:=swiftfixture.AccClass#false->Swift.Int",
+      "identity": "swiftfixture..swiftaccxReadClassOpen:=swiftfixture.AccClass#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "parameter 0 has type \"swiftfixture.AccClass\": type \"swiftfixture.AccClass\" has no measured Go lowering"
     },
     {
       "index": 191,
-      "identity": "swiftfixture..swiftaccxReadClassSealed:=swiftfixture.AccClass#false->Swift.Int",
+      "identity": "swiftfixture..swiftaccxReadClassSealed:=swiftfixture.AccClass#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "parameter 0 has type \"swiftfixture.AccClass\": type \"swiftfixture.AccClass\" has no measured Go lowering"
     },
@@ -1085,15 +1085,15 @@
     },
     {
       "index": 197,
-      "identity": "swiftfixture.SwiftwitnessyShapes.nullary->Swift.Int",
+      "identity": "swiftfixture.SwiftwitnessyShapes.nullary-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "protocol requirement; witness dispatch is unmeasured \u2014 the entry point is a witness table slot, not a symbol"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 198,
-      "identity": "swiftfixture.SwiftwitnessyShapes.twoArgs:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.SwiftwitnessyShapes.twoArgs:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "protocol requirement; witness dispatch is unmeasured \u2014 the entry point is a witness table slot, not a symbol"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 199,
@@ -1103,67 +1103,67 @@
     },
     {
       "index": 200,
-      "identity": "swiftfixture.SwiftwitnessyShapes.fallible:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.SwiftwitnessyShapes.fallible:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "protocol requirement; witness dispatch is unmeasured \u2014 the entry point is a witness table slot, not a symbol"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 201,
-      "identity": "swiftfixture.SwiftwitnessyShapes.ret1->Swift.Int",
+      "identity": "swiftfixture.SwiftwitnessyShapes.ret1-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "protocol requirement; witness dispatch is unmeasured \u2014 the entry point is a witness table slot, not a symbol"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 202,
-      "identity": "swiftfixture.SwiftwitnessyShapes.ret2->Swift.Int->Swift.Int",
+      "identity": "swiftfixture.SwiftwitnessyShapes.ret2-\u003eSwift.Int-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "protocol requirement; witness dispatch is unmeasured \u2014 the entry point is a witness table slot, not a symbol"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 203,
-      "identity": "swiftfixture.SwiftwitnessyShapes.ret3->Swift.Int->Swift.Int->Swift.Int",
+      "identity": "swiftfixture.SwiftwitnessyShapes.ret3-\u003eSwift.Int-\u003eSwift.Int-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "protocol requirement; witness dispatch is unmeasured \u2014 the entry point is a witness table slot, not a symbol"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 204,
-      "identity": "swiftfixture.SwiftwitnessyShapes.ret4->Swift.Int->Swift.Int->Swift.Int->Swift.Int",
+      "identity": "swiftfixture.SwiftwitnessyShapes.ret4-\u003eSwift.Int-\u003eSwift.Int-\u003eSwift.Int-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "protocol requirement; witness dispatch is unmeasured \u2014 the entry point is a witness table slot, not a symbol"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 205,
-      "identity": "swiftfixture.SwiftwitnessyShapes.ret5->Swift.Int->Swift.Int->Swift.Int->Swift.Int->Swift.Int",
+      "identity": "swiftfixture.SwiftwitnessyShapes.ret5-\u003eSwift.Int-\u003eSwift.Int-\u003eSwift.Int-\u003eSwift.Int-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "protocol requirement; witness dispatch is unmeasured \u2014 the entry point is a witness table slot, not a symbol"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 206,
-      "identity": "swiftfixture.SwiftwitnessyShapes.sevenArgs:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.SwiftwitnessyShapes.sevenArgs:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "protocol requirement; witness dispatch is unmeasured \u2014 the entry point is a witness table slot, not a symbol"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 207,
-      "identity": "swiftfixture.SwiftwitnessyShapes.eightArgs:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.SwiftwitnessyShapes.eightArgs:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "protocol requirement; witness dispatch is unmeasured \u2014 the entry point is a witness table slot, not a symbol"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 208,
-      "identity": "swiftfixture.SwiftwitnessyShapes.chained:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.SwiftwitnessyShapes.chained:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "protocol requirement; witness dispatch is unmeasured \u2014 the entry point is a witness table slot, not a symbol"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 209,
-      "identity": "swiftfixture.ext:SwiftwitnessyShapes.chained:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.ext:SwiftwitnessyShapes.chained:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "unsupported-shape: member of extension swiftfixture.SwiftwitnessyShapes; extension target is a protocol; witness and conforming-self dispatch are unmeasured"
     },
     {
       "index": 210,
-      "identity": "swiftfixture.ext:SwiftwitnessyImpl.chainedOnImpl:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.ext:SwiftwitnessyImpl.chainedOnImpl:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "metatype-self: static method; self is type metadata, which is not obtained"
     },
@@ -1185,68 +1185,67 @@
     },
     {
       "index": 214,
-      "identity": "swiftfixture.SwiftwitnessyImpl.nullary->Swift.Int",
+      "identity": "swiftfixture.SwiftwitnessyImpl.nullary-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 215,
-      "identity": "swiftfixture.SwiftwitnessyImpl.twoArgs:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.SwiftwitnessyImpl.twoArgs:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 216,
       "identity": "swiftfixture.SwiftwitnessyImpl.bump:=Swift.Int#false",
-      "verdict": "refused",
-      "reason": "mutating-self: mutating method; self is inout and its storage is unmeasured"
+      "verdict": "accepted"
     },
     {
       "index": 217,
-      "identity": "swiftfixture.SwiftwitnessyImpl.fallible:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.SwiftwitnessyImpl.fallible:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second"
     },
     {
       "index": 218,
-      "identity": "swiftfixture.SwiftwitnessyImpl.ret1->Swift.Int",
+      "identity": "swiftfixture.SwiftwitnessyImpl.ret1-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 219,
-      "identity": "swiftfixture.SwiftwitnessyImpl.ret2->Swift.Int->Swift.Int",
+      "identity": "swiftfixture.SwiftwitnessyImpl.ret2-\u003eSwift.Int-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "receiver method is ambiguous or unsupported"
     },
     {
       "index": 220,
-      "identity": "swiftfixture.SwiftwitnessyImpl.ret3->Swift.Int->Swift.Int->Swift.Int",
+      "identity": "swiftfixture.SwiftwitnessyImpl.ret3-\u003eSwift.Int-\u003eSwift.Int-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "receiver method is ambiguous or unsupported"
     },
     {
       "index": 221,
-      "identity": "swiftfixture.SwiftwitnessyImpl.ret4->Swift.Int->Swift.Int->Swift.Int->Swift.Int",
+      "identity": "swiftfixture.SwiftwitnessyImpl.ret4-\u003eSwift.Int-\u003eSwift.Int-\u003eSwift.Int-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "receiver method is ambiguous or unsupported"
     },
     {
       "index": 222,
-      "identity": "swiftfixture.SwiftwitnessyImpl.ret5->Swift.Int->Swift.Int->Swift.Int->Swift.Int->Swift.Int",
+      "identity": "swiftfixture.SwiftwitnessyImpl.ret5-\u003eSwift.Int-\u003eSwift.Int-\u003eSwift.Int-\u003eSwift.Int-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "receiver method is ambiguous or unsupported"
     },
     {
       "index": 223,
-      "identity": "swiftfixture.SwiftwitnessyImpl.sevenArgs:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.SwiftwitnessyImpl.sevenArgs:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 224,
-      "identity": "swiftfixture.SwiftwitnessyImpl.eightArgs:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.SwiftwitnessyImpl.eightArgs:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 225,
-      "identity": "swiftfixture..SwiftwitnessyBox<T>",
+      "identity": "swiftfixture..SwiftwitnessyBox\u003cT\u003e",
       "verdict": "refused",
       "reason": "not a function; only functions are bound"
     },
@@ -1270,13 +1269,13 @@
     },
     {
       "index": 229,
-      "identity": "swiftfixture.SwiftwitnessyBox.zeta->Swift.Int",
+      "identity": "swiftfixture.SwiftwitnessyBox.zeta-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "generic receiver parent"
     },
     {
       "index": 230,
-      "identity": "swiftfixture.SwiftwitnessyBox.alpha->Swift.Int",
+      "identity": "swiftfixture.SwiftwitnessyBox.alpha-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "generic receiver parent"
     },
@@ -1298,31 +1297,31 @@
     },
     {
       "index": 234,
-      "identity": "swiftfixture.SwiftwitnessyCarrier.carried->Swift.Int",
+      "identity": "swiftfixture.SwiftwitnessyCarrier.carried-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "protocol requirement; witness dispatch is unmeasured \u2014 the entry point is a witness table slot, not a symbol"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 235,
-      "identity": "swiftfixture.ext:SwiftwitnessyBox.carried->Swift.Int",
+      "identity": "swiftfixture.ext:SwiftwitnessyBox.carried-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "unsupported-shape: member of extension swiftfixture.SwiftwitnessyBox; extension has conformance"
     },
     {
       "index": 236,
-      "identity": "swiftfixture..swiftclosurexCall:=() -> Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..swiftclosurexCall:=() -\u003e Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists"
     },
     {
       "index": 237,
-      "identity": "swiftfixture..swiftclosurexEscapingContext:=Swift.UnsafeRawPointer#false:=@convention(c) (Swift.UnsafeRawPointer) -> Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..swiftclosurexEscapingContext:=Swift.UnsafeRawPointer#false:=@convention(c) (Swift.UnsafeRawPointer) -\u003e Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "callback-c: function-type parameter; the C convention is the tractable tier and is unmeasured"
     },
     {
       "index": 238,
-      "identity": "swiftfixture..swiftclosurexGenericCall:=() -> A#false->A",
+      "identity": "swiftfixture..swiftclosurexGenericCall:=() -\u003e A#false-\u003eA",
       "verdict": "refused",
       "reason": "generic: generic signature"
     },
@@ -1364,23 +1363,23 @@
     },
     {
       "index": 245,
-      "identity": "swiftfixture..packedSubwordSum:=swiftfixture.PackedSubword#false->Swift.Int",
+      "identity": "swiftfixture..packedSubwordSum:=swiftfixture.PackedSubword#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "parameter 0 type PackedSubword cannot be constructed; its initializer is not bound"
     },
     {
       "index": 246,
-      "identity": "swiftfixture..dictionaryLookup:=[Swift.Int : Swift.Int]#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..dictionaryLookup:=[Swift.Int : Swift.Int]#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 247,
-      "identity": "swiftfixture..setContains:=Swift.Set<Swift.Int>#false:=Swift.Int#false->Swift.Bool",
+      "identity": "swiftfixture..setContains:=Swift.Set\u003cSwift.Int\u003e#false:=Swift.Int#false-\u003eSwift.Bool",
       "verdict": "accepted"
     },
     {
       "index": 248,
-      "identity": "swiftfixture..variadicSum:=Swift.Int...#false->Swift.Int",
+      "identity": "swiftfixture..variadicSum:=Swift.Int...#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
@@ -1391,7 +1390,7 @@
     },
     {
       "index": 250,
-      "identity": "swiftfixture.ObjCBox.objcPing:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.ObjCBox.objcPing:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
@@ -1408,166 +1407,166 @@
     },
     {
       "index": 253,
-      "identity": "swiftfixture..callObjCBlock:=@convention(block) (Swift.Int) -> Swift.Int#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..callObjCBlock:=@convention(block) (Swift.Int) -\u003e Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 254,
-      "identity": "swiftfixture..readKeyPath:=Swift.KeyPath<swiftfixture.AccS1, Swift.Int>#false:=swiftfixture.AccS1#false->Swift.Int",
+      "identity": "swiftfixture..readKeyPath:=Swift.KeyPath\u003cswiftfixture.AccS1, Swift.Int\u003e#false:=swiftfixture.AccS1#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "key-path: key path parameter; the value is a runtime-built class instance no binding constructs"
     },
     {
       "index": 255,
-      "identity": "swiftfixture..swiftclosurexEscapingNative:=() -> Swift.Int#false->() -> Swift.Int",
+      "identity": "swiftfixture..swiftclosurexEscapingNative:=() -\u003e Swift.Int#false-\u003e() -\u003e Swift.Int",
       "verdict": "refused",
       "reason": "closure-return: returns a function; Go cannot invoke it and its lifetime is unstated"
     },
     {
       "index": 256,
-      "identity": "swiftfixture..asyncDouble:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..asyncDouble:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "async: async signature"
     },
     {
       "index": 257,
-      "identity": "swiftfixture..mainActorIdentity:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..mainActorIdentity:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "actor-isolated: actor-isolated declaration"
     },
     {
       "index": 258,
-      "identity": "swiftfixture..makeOpaqueValue:=Swift.Int#false->some swiftfixture.CustomValueProtocol",
+      "identity": "swiftfixture..makeOpaqueValue:=Swift.Int#false-\u003esome swiftfixture.CustomValueProtocol",
       "verdict": "accepted"
     },
     {
       "index": 259,
-      "identity": "swiftfixture..b2xPairSum:=swiftfixture.AccF2#false->Swift.Int",
+      "identity": "swiftfixture..b2xPairSum:=swiftfixture.AccF2#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 260,
-      "identity": "swiftfixture..b2xMakeQuad:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->swiftfixture.AccF4",
+      "identity": "swiftfixture..b2xMakeQuad:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false-\u003eswiftfixture.AccF4",
       "verdict": "accepted"
     },
     {
       "index": 261,
-      "identity": "swiftfixture..b2xMakeQuint:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->swiftfixture.AccF5",
+      "identity": "swiftfixture..b2xMakeQuint:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false-\u003eswiftfixture.AccF5",
       "verdict": "accepted"
     },
     {
       "index": 262,
-      "identity": "swiftfixture..b2xSpillNarrow:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int8#false:=Swift.Int16#false->Swift.Int",
+      "identity": "swiftfixture..b2xSpillNarrow:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int8#false:=Swift.Int16#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 263,
-      "identity": "swiftfixture..b2xSumNineFloats:=Swift.Float#false:=Swift.Float#false:=Swift.Float#false:=Swift.Float#false:=Swift.Float#false:=Swift.Float#false:=Swift.Float#false:=Swift.Float#false:=Swift.Float#false->Swift.Float",
+      "identity": "swiftfixture..b2xSumNineFloats:=Swift.Float#false:=Swift.Float#false:=Swift.Float#false:=Swift.Float#false:=Swift.Float#false:=Swift.Float#false:=Swift.Float#false:=Swift.Float#false:=Swift.Float#false-\u003eSwift.Float",
       "verdict": "accepted"
     },
     {
       "index": 264,
-      "identity": "swiftfixture..b2xSumMixedOverflow:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int8#false:=Swift.Int16#false->Swift.Int",
+      "identity": "swiftfixture..b2xSumMixedOverflow:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int8#false:=Swift.Int16#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 265,
-      "identity": "swiftfixture..b2xTakeF2:=swiftfixture.AccF2#false->Swift.Int",
+      "identity": "swiftfixture..b2xTakeF2:=swiftfixture.AccF2#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 266,
-      "identity": "swiftfixture..b2xRetF4:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->swiftfixture.AccF4",
+      "identity": "swiftfixture..b2xRetF4:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false-\u003eswiftfixture.AccF4",
       "verdict": "accepted"
     },
     {
       "index": 267,
-      "identity": "swiftfixture..b2xRetF5:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->swiftfixture.AccF5",
+      "identity": "swiftfixture..b2xRetF5:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false-\u003eswiftfixture.AccF5",
       "verdict": "accepted"
     },
     {
       "index": 268,
-      "identity": "swiftfixture..g1mxSumInts:=[Swift.Int]#false->Swift.Int",
+      "identity": "swiftfixture..g1mxSumInts:=[Swift.Int]#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 269,
-      "identity": "swiftfixture..g1mxEchoInts:=[Swift.Int]#false->[Swift.Int]",
+      "identity": "swiftfixture..g1mxEchoInts:=[Swift.Int]#false-\u003e[Swift.Int]",
       "verdict": "accepted"
     },
     {
       "index": 270,
-      "identity": "swiftfixture..g1mxThreeArrays:=[Swift.Int]#false:=[Swift.Int]#false:=[Swift.Int]#false->Swift.Int",
+      "identity": "swiftfixture..g1mxThreeArrays:=[Swift.Int]#false:=[Swift.Int]#false:=[Swift.Int]#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 271,
-      "identity": "swiftfixture..g1mxOptionalInt:=Swift.Int?#false->Swift.Int?",
+      "identity": "swiftfixture..g1mxOptionalInt:=Swift.Int?#false-\u003eSwift.Int?",
       "verdict": "accepted"
     },
     {
       "index": 272,
-      "identity": "swiftfixture..g1mxOptionalPair:=swiftfixture.AccF2?#false->Swift.Int",
+      "identity": "swiftfixture..g1mxOptionalPair:=swiftfixture.AccF2?#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "parameter 0 has type \"swiftfixture.AccF2?\": optional of swiftfixture.AccF2 has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64 or a one-word frozen struct) are what is measured"
     },
     {
       "index": 273,
-      "identity": "swiftfixture..g1mxCountPairs:=[Swift.String : Swift.Int]#false->Swift.Int",
+      "identity": "swiftfixture..g1mxCountPairs:=[Swift.String : Swift.Int]#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 274,
-      "identity": "swiftfixture..g1mxEchoPairs:=[Swift.String : Swift.Int]#false->[Swift.String : Swift.Int]",
+      "identity": "swiftfixture..g1mxEchoPairs:=[Swift.String : Swift.Int]#false-\u003e[Swift.String : Swift.Int]",
       "verdict": "refused",
       "reason": "result type [Swift.String : Swift.Int] is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed"
     },
     {
       "index": 275,
-      "identity": "swiftfixture..g1mxCountSet:=Swift.Set<Swift.Int>#false->Swift.Int",
+      "identity": "swiftfixture..g1mxCountSet:=Swift.Set\u003cSwift.Int\u003e#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 276,
-      "identity": "swiftfixture..g1mxEchoSet:=Swift.Set<Swift.Int>#false->Swift.Set<Swift.Int>",
+      "identity": "swiftfixture..g1mxEchoSet:=Swift.Set\u003cSwift.Int\u003e#false-\u003eSwift.Set\u003cSwift.Int\u003e",
       "verdict": "refused",
-      "reason": "result type Swift.Set<Swift.Int> is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed"
+      "reason": "result type Swift.Set\u003cSwift.Int\u003e is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed"
     },
     {
       "index": 277,
-      "identity": "swiftfixture..g1mxScaleVector:=Swift.SIMD4<Swift.Float>#false->Swift.SIMD4<Swift.Float>",
+      "identity": "swiftfixture..g1mxScaleVector:=Swift.SIMD4\u003cSwift.Float\u003e#false-\u003eSwift.SIMD4\u003cSwift.Float\u003e",
       "verdict": "accepted"
     },
     {
       "index": 278,
-      "identity": "swiftfixture..g1mxVectorWidths:=Swift.SIMD4<Swift.Float>#false:=Swift.SIMD4<Swift.Double>#false->Swift.Double",
+      "identity": "swiftfixture..g1mxVectorWidths:=Swift.SIMD4\u003cSwift.Float\u003e#false:=Swift.SIMD4\u003cSwift.Double\u003e#false-\u003eSwift.Double",
       "verdict": "refused",
-      "reason": "unsupported-type: vector argument Swift.SIMD4<Swift.Double> has no measured register lowering; only SIMD4<Float> is measured"
+      "reason": "unsupported-type: vector argument Swift.SIMD4\u003cSwift.Double\u003e has no measured register lowering; only SIMD4\u003cFloat\u003e is measured"
     },
     {
       "index": 279,
-      "identity": "swiftfixture..g1mxPairSumPair:=swiftfixture.AccF2#false:=swiftfixture.AccF2#false->Swift.Int",
+      "identity": "swiftfixture..g1mxPairSumPair:=swiftfixture.AccF2#false:=swiftfixture.AccF2#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 280,
-      "identity": "swiftfixture..g1mxEchoPair:=swiftfixture.AccF2#false->swiftfixture.AccF2",
+      "identity": "swiftfixture..g1mxEchoPair:=swiftfixture.AccF2#false-\u003eswiftfixture.AccF2",
       "verdict": "accepted"
     },
     {
       "index": 281,
-      "identity": "swiftfixture..g1mxMixedRun:=swiftfixture.AccF2#false:=swiftfixture.AccF2#false:=swiftfixture.AccF4#false->Swift.Int",
+      "identity": "swiftfixture..g1mxMixedRun:=swiftfixture.AccF2#false:=swiftfixture.AccF2#false:=swiftfixture.AccF4#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 282,
-      "identity": "swiftfixture..g1mxArrayOfPairs:=[swiftfixture.AccF2]#false->Swift.Int",
+      "identity": "swiftfixture..g1mxArrayOfPairs:=[swiftfixture.AccF2]#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "unmeasured: array of the nominal swiftfixture.AccF2: its element stride is not part of its ABI"
     },
     {
       "index": 283,
-      "identity": "swiftfixture..g1mxThreeStrings:=Swift.String#false:=Swift.String#false:=Swift.String#false->Swift.Int",
+      "identity": "swiftfixture..g1mxThreeStrings:=Swift.String#false:=Swift.String#false:=Swift.String#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
@@ -1588,54 +1587,54 @@
     },
     {
       "index": 287,
-      "identity": "swiftfixture.G1mHolder.combine:=swiftfixture.G1mHolder#false->Swift.Int",
+      "identity": "swiftfixture.G1mHolder.combine:=swiftfixture.G1mHolder#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "receiver method is ambiguous or unsupported"
     },
     {
       "index": 288,
-      "identity": "swiftfixture.G1mHolder.scale:=swiftfixture.AccF2#false->Swift.Int",
+      "identity": "swiftfixture.G1mHolder.scale:=swiftfixture.AccF2#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "receiver method is ambiguous or unsupported"
     },
     {
       "index": 289,
-      "identity": "swiftfixture..b2vxMixVector:=Swift.Double#false:=Swift.SIMD4<Swift.Float>#false:=Swift.Double#false->Swift.Double",
+      "identity": "swiftfixture..b2vxMixVector:=Swift.Double#false:=Swift.SIMD4\u003cSwift.Float\u003e#false:=Swift.Double#false-\u003eSwift.Double",
       "verdict": "accepted"
     },
     {
       "index": 290,
-      "identity": "swiftfixture..b2vxScaleWithBias:=Swift.Double#false:=Swift.SIMD4<Swift.Float>#false->Swift.SIMD4<Swift.Float>",
+      "identity": "swiftfixture..b2vxScaleWithBias:=Swift.Double#false:=Swift.SIMD4\u003cSwift.Float\u003e#false-\u003eSwift.SIMD4\u003cSwift.Float\u003e",
       "verdict": "accepted"
     },
     {
       "index": 291,
-      "identity": "swiftfixture..b3axSpareTag:=swiftfixture.SimpleEnum?#false->Swift.Int",
+      "identity": "swiftfixture..b3axSpareTag:=swiftfixture.SimpleEnum?#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 292,
-      "identity": "swiftfixture..b3axMakeSpare:=Swift.Int#false->swiftfixture.SimpleEnum?",
+      "identity": "swiftfixture..b3axMakeSpare:=Swift.Int#false-\u003eswiftfixture.SimpleEnum?",
       "verdict": "accepted"
     },
     {
       "index": 293,
-      "identity": "swiftfixture..b3axOptionalBool:=Swift.Bool?#false->Swift.Bool?",
+      "identity": "swiftfixture..b3axOptionalBool:=Swift.Bool?#false-\u003eSwift.Bool?",
       "verdict": "accepted"
     },
     {
       "index": 294,
-      "identity": "swiftfixture..b3axMixOptional:=Swift.Int#false:=Swift.Int64?#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..b3axMixOptional:=Swift.Int#false:=Swift.Int64?#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 295,
-      "identity": "swiftfixture..b3axBoxOptional:=swiftfixture.AccF1?#false->swiftfixture.AccF1?",
+      "identity": "swiftfixture..b3axBoxOptional:=swiftfixture.AccF1?#false-\u003eswiftfixture.AccF1?",
       "verdict": "accepted"
     },
     {
       "index": 296,
-      "identity": "swiftfixture..b3axEnumRoundTrip:=swiftfixture.SimpleEnum#false->swiftfixture.SimpleEnum",
+      "identity": "swiftfixture..b3axEnumRoundTrip:=swiftfixture.SimpleEnum#false-\u003eswiftfixture.SimpleEnum",
       "verdict": "accepted"
     },
     {
@@ -1646,7 +1645,7 @@
     },
     {
       "index": 298,
-      "identity": "swiftfixture.B3aResilientChoice.==:a=swiftfixture.B3aResilientChoice#false:b=swiftfixture.B3aResilientChoice#false->Swift.Bool",
+      "identity": "swiftfixture.B3aResilientChoice.==:a=swiftfixture.B3aResilientChoice#false:b=swiftfixture.B3aResilientChoice#false-\u003eSwift.Bool",
       "verdict": "refused",
       "reason": "receiver parent is not a resilient struct"
     },
@@ -1664,7 +1663,7 @@
     },
     {
       "index": 301,
-      "identity": "swiftfixture..b3axTakeResilient:=swiftfixture.B3aResilientChoice#false->Swift.Int",
+      "identity": "swiftfixture..b3axTakeResilient:=swiftfixture.B3aResilientChoice#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "parameter 0 has type \"swiftfixture.B3aResilientChoice\": enum B3aResilientChoice is not frozen; its cases are not part of its ABI"
     },
@@ -1676,7 +1675,7 @@
     },
     {
       "index": 303,
-      "identity": "swiftfixture..b3axTakePayload:=swiftfixture.B3aPayload#false->Swift.Int",
+      "identity": "swiftfixture..b3axTakePayload:=swiftfixture.B3aPayload#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "parameter 0 has type \"swiftfixture.B3aPayload\": enum B3aPayload case value(Swift.Int) carries a payload, whose layout is unmeasured"
     },
@@ -1688,229 +1687,229 @@
     },
     {
       "index": 305,
-      "identity": "swiftfixture..b3axTakeEmpty:=swiftfixture.B3aEmpty#false->Swift.Int",
+      "identity": "swiftfixture..b3axTakeEmpty:=swiftfixture.B3aEmpty#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "parameter 0 has type \"swiftfixture.B3aEmpty\": enum B3aEmpty declares no case the interface printed"
     },
     {
       "index": 306,
-      "identity": "swiftfixture..b3bxScalarCount:=Swift.String#false->Swift.Int",
+      "identity": "swiftfixture..b3bxScalarCount:=Swift.String#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 307,
-      "identity": "swiftfixture..b3bxEcho:=Swift.String#false->Swift.String",
+      "identity": "swiftfixture..b3bxEcho:=Swift.String#false-\u003eSwift.String",
       "verdict": "accepted"
     },
     {
       "index": 308,
-      "identity": "swiftfixture..b3bxWrap:=Swift.String#false->Swift.String",
+      "identity": "swiftfixture..b3bxWrap:=Swift.String#false-\u003eSwift.String",
       "verdict": "accepted"
     },
     {
       "index": 309,
-      "identity": "swiftfixture..b3bxMixString:=Swift.Int#false:=Swift.String#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..b3bxMixString:=Swift.Int#false:=Swift.String#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 310,
-      "identity": "swiftfixture..b3bxTakeSubstring:=Swift.Substring#false->Swift.Int",
+      "identity": "swiftfixture..b3bxTakeSubstring:=Swift.Substring#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "unmeasured: String parameter"
     },
     {
       "index": 311,
-      "identity": "swiftfixture..b3bxTakeStaticString:=Swift.StaticString#false->Swift.Int",
+      "identity": "swiftfixture..b3bxTakeStaticString:=Swift.StaticString#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "unmeasured: String parameter"
     },
     {
       "index": 312,
-      "identity": "swiftfixture..b3bxTakeOptionalString:=Swift.String?#false->Swift.Int",
+      "identity": "swiftfixture..b3bxTakeOptionalString:=Swift.String?#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "unmeasured: String parameter"
     },
     {
       "index": 313,
-      "identity": "swiftfixture..b3dxCountPairs:=[Swift.String : Swift.Int]#false->Swift.Int",
+      "identity": "swiftfixture..b3dxCountPairs:=[Swift.String : Swift.Int]#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 314,
-      "identity": "swiftfixture..b3dxCountIntPairs:=[Swift.Int : Swift.Double]#false->Swift.Int",
+      "identity": "swiftfixture..b3dxCountIntPairs:=[Swift.Int : Swift.Double]#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 315,
-      "identity": "swiftfixture..b3dxValueForKey:=[Swift.String : Swift.Int]#false:=Swift.String#false->Swift.Int",
+      "identity": "swiftfixture..b3dxValueForKey:=[Swift.String : Swift.Int]#false:=Swift.String#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 316,
-      "identity": "swiftfixture..b3dxTextForKey:=[Swift.String : Swift.String]#false:=Swift.String#false->Swift.String",
+      "identity": "swiftfixture..b3dxTextForKey:=[Swift.String : Swift.String]#false:=Swift.String#false-\u003eSwift.String",
       "verdict": "accepted"
     },
     {
       "index": 317,
-      "identity": "swiftfixture..b3dxUpsertCount:=[Swift.String : Swift.Int]#false:=Swift.String#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..b3dxUpsertCount:=[Swift.String : Swift.Int]#false:=Swift.String#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 318,
-      "identity": "swiftfixture..b3dxUpsertValue:=[Swift.String : Swift.Int]#false:=Swift.String#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..b3dxUpsertValue:=[Swift.String : Swift.Int]#false:=Swift.String#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 319,
-      "identity": "swiftfixture..b3dxMixPairs:=Swift.Int#false:=[Swift.String : Swift.Int]#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..b3dxMixPairs:=Swift.Int#false:=[Swift.String : Swift.Int]#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 320,
-      "identity": "swiftfixture..b3dxCountSet:=Swift.Set<Swift.Int>#false->Swift.Int",
+      "identity": "swiftfixture..b3dxCountSet:=Swift.Set\u003cSwift.Int\u003e#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 321,
-      "identity": "swiftfixture..b3dxSumSet:=Swift.Set<Swift.Int>#false->Swift.Int",
+      "identity": "swiftfixture..b3dxSumSet:=Swift.Set\u003cSwift.Int\u003e#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 322,
-      "identity": "swiftfixture..b3dxCountTexts:=Swift.Set<Swift.String>#false->Swift.Int",
+      "identity": "swiftfixture..b3dxCountTexts:=Swift.Set\u003cSwift.String\u003e#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 323,
-      "identity": "swiftfixture..b3dxInsertCount:=Swift.Set<Swift.Int>#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..b3dxInsertCount:=Swift.Set\u003cSwift.Int\u003e#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 324,
-      "identity": "swiftfixture..b3dxMixSet:=Swift.Int#false:=Swift.Set<Swift.Int>#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..b3dxMixSet:=Swift.Int#false:=Swift.Set\u003cSwift.Int\u003e#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 325,
-      "identity": "swiftfixture..b3dxTakeDoubleKeys:=[Swift.Double : Swift.Int]#false->Swift.Int",
+      "identity": "swiftfixture..b3dxTakeDoubleKeys:=[Swift.Double : Swift.Int]#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "parameter 0 has type \"[Swift.Double : Swift.Int]\": dictionary key Swift.Double is not a measured key; Int and String are"
     },
     {
       "index": 326,
-      "identity": "swiftfixture..b3dxTakeNestedPairs:=[Swift.String : [Swift.String : Swift.Int]]#false->Swift.Int",
+      "identity": "swiftfixture..b3dxTakeNestedPairs:=[Swift.String : [Swift.String : Swift.Int]]#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "unmeasured: String parameter"
     },
     {
       "index": 327,
-      "identity": "swiftfixture..b3dxTakeOptionalPairs:=[Swift.String : Swift.Int]?#false->Swift.Int",
+      "identity": "swiftfixture..b3dxTakeOptionalPairs:=[Swift.String : Swift.Int]?#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "unmeasured: String parameter"
     },
     {
       "index": 328,
-      "identity": "swiftfixture..b3dxEchoPairs:=[Swift.String : Swift.Int]#false->[Swift.String : Swift.Int]",
+      "identity": "swiftfixture..b3dxEchoPairs:=[Swift.String : Swift.Int]#false-\u003e[Swift.String : Swift.Int]",
       "verdict": "refused",
       "reason": "result type [Swift.String : Swift.Int] is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed"
     },
     {
       "index": 329,
-      "identity": "swiftfixture..b3dxEchoSet:=Swift.Set<Swift.Int>#false->Swift.Set<Swift.Int>",
+      "identity": "swiftfixture..b3dxEchoSet:=Swift.Set\u003cSwift.Int\u003e#false-\u003eSwift.Set\u003cSwift.Int\u003e",
       "verdict": "refused",
-      "reason": "result type Swift.Set<Swift.Int> is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed"
+      "reason": "result type Swift.Set\u003cSwift.Int\u003e is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed"
     },
     {
       "index": 330,
-      "identity": "swiftfixture..b3exFoldVariadic:=Swift.Int...#false->Swift.Int",
+      "identity": "swiftfixture..b3exFoldVariadic:=Swift.Int...#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 331,
-      "identity": "swiftfixture..b3exFoldLabelled:values=Swift.Double...#false->Swift.Double",
+      "identity": "swiftfixture..b3exFoldLabelled:values=Swift.Double...#false-\u003eSwift.Double",
       "verdict": "accepted"
     },
     {
       "index": 332,
-      "identity": "swiftfixture..b3exMixVariadic:=Swift.Int#false:=Swift.Int...#false:tail=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..b3exMixVariadic:=Swift.Int#false:=Swift.Int...#false:tail=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 333,
-      "identity": "swiftfixture..b3exEchoVariadic:=Swift.Int...#false->[Swift.Int]",
+      "identity": "swiftfixture..b3exEchoVariadic:=Swift.Int...#false-\u003e[Swift.Int]",
       "verdict": "accepted"
     },
     {
       "index": 334,
-      "identity": "swiftfixture..b3exCountBytes:=Swift.UInt8...#false->Swift.Int",
+      "identity": "swiftfixture..b3exCountBytes:=Swift.UInt8...#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "unmeasured: variadic of Swift.UInt8, which Swift passes as an Array: Array of Swift.UInt8 parameter; the measured elements are Int, Int64, Double and Float"
     },
     {
       "index": 335,
-      "identity": "swiftfixture..b3exJoinVariadic:=Swift.String...#false->Swift.Int",
+      "identity": "swiftfixture..b3exJoinVariadic:=Swift.String...#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "unmeasured: variadic of Swift.String, which Swift passes as an Array: Array of String parameter"
     },
     {
       "index": 336,
-      "identity": "swiftfixture..c1axApplyInt:=(Swift.Int) -> Swift.Int#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..c1axApplyInt:=(Swift.Int) -\u003e Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 337,
-      "identity": "swiftfixture..c1axMixClosure:=Swift.Int#false:=(Swift.Int) -> Swift.Int#false:tail=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..c1axMixClosure:=Swift.Int#false:=(Swift.Int) -\u003e Swift.Int#false:tail=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 338,
-      "identity": "swiftfixture..c1axApplyTwice:=(Swift.Int) -> Swift.Int#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..c1axApplyTwice:=(Swift.Int) -\u003e Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 339,
-      "identity": "swiftfixture..c1axStoreEscaping:=(Swift.Int) -> Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..c1axStoreEscaping:=(Swift.Int) -\u003e Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 340,
-      "identity": "swiftfixture..c1axApplyString:=(Swift.String) -> Swift.String#false->Swift.Int",
+      "identity": "swiftfixture..c1axApplyString:=(Swift.String) -\u003e Swift.String#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists"
     },
     {
       "index": 341,
-      "identity": "swiftfixture..c2cxInstall:=(Swift.Int) -> Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..c2cxInstall:=(Swift.Int) -\u003e Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 342,
-      "identity": "swiftfixture..c2cxCall:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..c2cxCall:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 343,
-      "identity": "swiftfixture..c2cxClear->Swift.Int",
+      "identity": "swiftfixture..c2cxClear-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 344,
-      "identity": "swiftfixture..c2cxCallOnForeignThread:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..c2cxCallOnForeignThread:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 345,
-      "identity": "swiftfixture..c2cxInstallNullary:=() -> Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..c2cxInstallNullary:=() -\u003e Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 346,
-      "identity": "swiftfixture..c2cxCallNullary->Swift.Int",
+      "identity": "swiftfixture..c2cxCallNullary-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 347,
-      "identity": "swiftfixture..c2cxClearNullary->Swift.Int",
+      "identity": "swiftfixture..c2cxClearNullary-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
@@ -1941,24 +1940,24 @@
     },
     {
       "index": 353,
-      "identity": "swiftfixture..t1bxLayoutCode:=A#false:=B#false->Swift.Int",
+      "identity": "swiftfixture..t1bxLayoutCode:=A#false:=B#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 354,
-      "identity": "swiftfixture.T1cxUnit.unit->Swift.Int",
+      "identity": "swiftfixture.T1cxUnit.unit-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "metatype-self: static method; self is type metadata, which is not obtained"
     },
     {
       "index": 355,
-      "identity": "swiftfixture.T1cxTag.tag->Swift.Int",
+      "identity": "swiftfixture.T1cxTag.tag-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "metatype-self: static method; self is type metadata, which is not obtained"
     },
     {
       "index": 356,
-      "identity": "swiftfixture.T1cxHolder.seed->Swift.Int",
+      "identity": "swiftfixture.T1cxHolder.seed-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "metatype-self: static method; self is type metadata, which is not obtained"
     },
@@ -1990,7 +1989,7 @@
     },
     {
       "index": 362,
-      "identity": "swiftfixture.ext:T1cxElem.unit->Swift.Int",
+      "identity": "swiftfixture.ext:T1cxElem.unit-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "unsupported-shape: member of extension swiftfixture.T1cxElem; extension has conformance"
     },
@@ -2012,7 +2011,7 @@
     },
     {
       "index": 366,
-      "identity": "swiftfixture..T1cxBox<T>",
+      "identity": "swiftfixture..T1cxBox\u003cT\u003e",
       "verdict": "refused",
       "reason": "not a function; only functions are bound"
     },
@@ -2036,25 +2035,25 @@
     },
     {
       "index": 370,
-      "identity": "swiftfixture.ext:T1cxBox.tag->Swift.Int",
+      "identity": "swiftfixture.ext:T1cxBox.tag-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "unsupported-shape: member of extension swiftfixture.T1cxBox; extension has conformance"
     },
     {
       "index": 371,
-      "identity": "swiftfixture.ext:T1cxBox.unit->Swift.Int",
+      "identity": "swiftfixture.ext:T1cxBox.unit-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "unsupported-shape: member of extension swiftfixture.T1cxBox; extension has conformance"
     },
     {
       "index": 372,
-      "identity": "swiftfixture.ext:T1cxBox.seed->Swift.Int",
+      "identity": "swiftfixture.ext:T1cxBox.seed-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "unsupported-shape: member of extension swiftfixture.T1cxBox; extension has conformance"
     },
     {
       "index": 373,
-      "identity": "swiftfixture..T1cxPair<A,",
+      "identity": "swiftfixture..T1cxPair\u003cA,",
       "verdict": "refused",
       "reason": "not a function; only functions are bound"
     },
@@ -2084,24 +2083,24 @@
     },
     {
       "index": 378,
-      "identity": "swiftfixture..t1cxLayoutSize:=T.Type#false->Swift.Int",
+      "identity": "swiftfixture..t1cxLayoutSize:=T.Type#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 379,
-      "identity": "swiftfixture..t1cxUnit:=T.Type#false->Swift.Int",
+      "identity": "swiftfixture..t1cxUnit:=T.Type#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 380,
-      "identity": "swiftfixture..t1cxHeldUnit:=H.Type#false->Swift.Int",
+      "identity": "swiftfixture..t1cxHeldUnit:=H.Type#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 381,
-      "identity": "swiftfixture.T2axValue.t2axCode->Swift.Int",
+      "identity": "swiftfixture.T2axValue.t2axCode-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "protocol requirement; witness dispatch is unmeasured \u2014 the entry point is a witness table slot, not a symbol"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 382,
@@ -2133,12 +2132,12 @@
     },
     {
       "index": 387,
-      "identity": "swiftfixture..t2axGoneCount->Swift.Int",
+      "identity": "swiftfixture..t2axGoneCount-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 388,
-      "identity": "swiftfixture..t2axResetCount->Swift.Int",
+      "identity": "swiftfixture..t2axResetCount-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
@@ -2165,7 +2164,7 @@
     },
     {
       "index": 393,
-      "identity": "swiftfixture.T2axInline.t2axCode->Swift.Int",
+      "identity": "swiftfixture.T2axInline.t2axCode-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
@@ -2207,7 +2206,7 @@
     },
     {
       "index": 401,
-      "identity": "swiftfixture.T2axBoxed.t2axCode->Swift.Int",
+      "identity": "swiftfixture.T2axBoxed.t2axCode-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
@@ -2252,107 +2251,107 @@
     },
     {
       "index": 409,
-      "identity": "swiftfixture.T2axWeak.t2axCode->Swift.Int",
+      "identity": "swiftfixture.T2axWeak.t2axCode-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 410,
-      "identity": "swiftfixture..t2axMakeInline:=Swift.Int#false->any swiftfixture.T2axValue",
+      "identity": "swiftfixture..t2axMakeInline:=Swift.Int#false-\u003eany swiftfixture.T2axValue",
       "verdict": "accepted"
     },
     {
       "index": 411,
-      "identity": "swiftfixture..t2axMakeBoxed:=Swift.Int#false->any swiftfixture.T2axValue",
+      "identity": "swiftfixture..t2axMakeBoxed:=Swift.Int#false-\u003eany swiftfixture.T2axValue",
       "verdict": "accepted"
     },
     {
       "index": 412,
-      "identity": "swiftfixture..t2axMakeWeak:=Swift.Int#false->any swiftfixture.T2axValue",
+      "identity": "swiftfixture..t2axMakeWeak:=Swift.Int#false-\u003eany swiftfixture.T2axValue",
       "verdict": "accepted"
     },
     {
       "index": 413,
-      "identity": "swiftfixture..t2axCall:=any swiftfixture.T2axValue#false->Swift.Int",
+      "identity": "swiftfixture..t2axCall:=any swiftfixture.T2axValue#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 414,
-      "identity": "swiftfixture..t2axMakeCustom:=Swift.Int#false->any swiftfixture.CustomValueProtocol",
+      "identity": "swiftfixture..t2axMakeCustom:=Swift.Int#false-\u003eany swiftfixture.CustomValueProtocol",
       "verdict": "accepted"
     },
     {
       "index": 415,
-      "identity": "swiftfixture..t2axMakeWitnessThree:=Swift.Int#false->any swiftfixture.SwiftwitnessxThree",
+      "identity": "swiftfixture..t2axMakeWitnessThree:=Swift.Int#false-\u003eany swiftfixture.SwiftwitnessxThree",
       "verdict": "accepted"
     },
     {
       "index": 416,
-      "identity": "swiftfixture.T2axClassOnly.t2axClassCode->Swift.Int",
+      "identity": "swiftfixture.T2axClassOnly.t2axClassCode-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "protocol requirement; witness dispatch is unmeasured \u2014 the entry point is a witness table slot, not a symbol"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 417,
-      "identity": "swiftfixture.T2axOther.t2axOtherCode->Swift.Int",
+      "identity": "swiftfixture.T2axOther.t2axOtherCode-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "protocol requirement; witness dispatch is unmeasured \u2014 the entry point is a witness table slot, not a symbol"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 418,
-      "identity": "swiftfixture.T2axAssoc.t2axAssocCode->Swift.Int",
+      "identity": "swiftfixture.T2axAssoc.t2axAssocCode-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "protocol requirement; witness dispatch is unmeasured \u2014 the entry point is a witness table slot, not a symbol"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 419,
-      "identity": "swiftfixture.T2axRefined.t2axRefinedCode->Swift.Int",
+      "identity": "swiftfixture.T2axRefined.t2axRefinedCode-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "protocol requirement; witness dispatch is unmeasured \u2014 the entry point is a witness table slot, not a symbol"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 420,
-      "identity": "swiftfixture.T2axObjC.t2axObjCCode->Swift.Int",
+      "identity": "swiftfixture.T2axObjC.t2axObjCCode-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "objc-entry: @objc declaration; the ObjC entry is a local symbol reached by selector, with self in x0"
     },
     {
       "index": 421,
-      "identity": "swiftfixture..t2axCallClassOnly:=any swiftfixture.T2axClassOnly#false->Swift.Int",
+      "identity": "swiftfixture..t2axCallClassOnly:=any swiftfixture.T2axClassOnly#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "parameter 0 has type \"any swiftfixture.T2axClassOnly\": protocol swiftfixture.T2axClassOnly is class-constrained; its existential is a sixteen-byte class container rather than the forty-byte opaque one"
     },
     {
       "index": 422,
-      "identity": "swiftfixture..t2axCallComposition:=any swiftfixture.T2axOther & swiftfixture.T2axValue#false->Swift.Int",
+      "identity": "swiftfixture..t2axCallComposition:=any swiftfixture.T2axOther \u0026 swiftfixture.T2axValue#false-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "parameter 0 has type \"any swiftfixture.T2axOther & swiftfixture.T2axValue\": existential any swiftfixture.T2axOther & swiftfixture.T2axValue is a composition; it carries one witness table per protocol and the order they take in the container is unmeasured"
+      "reason": "parameter 0 has type \"any swiftfixture.T2axOther \u0026 swiftfixture.T2axValue\": existential any swiftfixture.T2axOther \u0026 swiftfixture.T2axValue is a composition; it carries one witness table per protocol and the order they take in the container is unmeasured"
     },
     {
       "index": 423,
-      "identity": "swiftfixture..t2axCallAssoc:=any swiftfixture.T2axAssoc#false->Swift.Int",
+      "identity": "swiftfixture..t2axCallAssoc:=any swiftfixture.T2axAssoc#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "parameter 0 has type \"any swiftfixture.T2axAssoc\": protocol swiftfixture.T2axAssoc has associated type Element; the container is the same size and nothing here derives the associated type, which needs the associated-type walk"
     },
     {
       "index": 424,
-      "identity": "swiftfixture..t2axCallRefined:=any swiftfixture.T2axRefined#false->Swift.Int",
+      "identity": "swiftfixture..t2axCallRefined:=any swiftfixture.T2axRefined#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "parameter 0 has type \"any swiftfixture.T2axRefined\": protocol swiftfixture.T2axRefined refines swiftfixture.T2axValue; a refined protocol's own constraints are not read here, so neither the container's shape nor how many witness tables it carries is known"
     },
     {
       "index": 425,
-      "identity": "swiftfixture..t2axCallMarker:=any swiftfixture.T2axMarker#false->Swift.Int",
+      "identity": "swiftfixture..t2axCallMarker:=any swiftfixture.T2axMarker#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "parameter 0 has type \"any swiftfixture.T2axMarker\": protocol swiftfixture.T2axMarker emits no descriptor $s12swiftfixture10T2axMarkerMp, so it names no witness table its existential could carry"
     },
     {
       "index": 426,
-      "identity": "swiftfixture..t2axCallObjC:=any swiftfixture.T2axObjC#false->Swift.Int",
+      "identity": "swiftfixture..t2axCallObjC:=any swiftfixture.T2axObjC#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 427,
-      "identity": "swiftfixture..t2axCallForeign:=any Swift.Error#false->Swift.Int",
+      "identity": "swiftfixture..t2axCallForeign:=any Swift.Error#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "parameter 0 has type \"any Swift.Error\": protocol Swift.Error is declared in module Swift, whose protocol declarations this interface does not print"
     },
@@ -2394,7 +2393,7 @@
     },
     {
       "index": 435,
-      "identity": "swiftfixture.T2bxWideValue.getValue->Swift.Int",
+      "identity": "swiftfixture.T2bxWideValue.getValue-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
@@ -2438,27 +2437,27 @@
     },
     {
       "index": 443,
-      "identity": "swiftfixture.T2bxOwnedValue.getValue->Swift.Int",
+      "identity": "swiftfixture.T2bxOwnedValue.getValue-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 444,
-      "identity": "swiftfixture..t2bxOpaqueDirect:=Swift.Int#false->some swiftfixture.CustomValueProtocol",
+      "identity": "swiftfixture..t2bxOpaqueDirect:=Swift.Int#false-\u003esome swiftfixture.CustomValueProtocol",
       "verdict": "accepted"
     },
     {
       "index": 445,
-      "identity": "swiftfixture..t2bxOpaqueIndirect:=Swift.Int#false->some swiftfixture.CustomValueProtocol",
+      "identity": "swiftfixture..t2bxOpaqueIndirect:=Swift.Int#false-\u003esome swiftfixture.CustomValueProtocol",
       "verdict": "accepted"
     },
     {
       "index": 446,
-      "identity": "swiftfixture..t2bxOpaqueOwned:=Swift.Int#false->some swiftfixture.CustomValueProtocol",
+      "identity": "swiftfixture..t2bxOpaqueOwned:=Swift.Int#false-\u003esome swiftfixture.CustomValueProtocol",
       "verdict": "accepted"
     },
     {
       "index": 447,
-      "identity": "swiftfixture..t2bxOpaqueCode:=T#false->Swift.Int",
+      "identity": "swiftfixture..t2bxOpaqueCode:=T#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "generic-runtime: conformance requirement T : swiftfixture.CustomValueProtocol; no witness table is acquired"
     },
@@ -2522,7 +2521,7 @@
     },
     {
       "index": 459,
-      "identity": "swiftfixture..t2bxOrderCode:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->some swiftfixture.CustomValueProtocol",
+      "identity": "swiftfixture..t2bxOrderCode:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false-\u003esome swiftfixture.CustomValueProtocol",
       "verdict": "refused",
       "reason": "generic-runtime: conformance requirement A : swiftfixture.T2bxOrder; no witness table is acquired"
     },
@@ -2568,27 +2567,27 @@
     },
     {
       "index": 467,
-      "identity": "swiftfixture..t2bxEraseDirect:=Swift.Int#false->swiftfixture.T2bxAnyValue",
+      "identity": "swiftfixture..t2bxEraseDirect:=Swift.Int#false-\u003eswiftfixture.T2bxAnyValue",
       "verdict": "refused",
       "reason": "result type \"swiftfixture.T2bxAnyValue\": T2bxAnyValue is an erasing box: a frozen struct whose one stored property is the class reference swiftfixture.T2bxAnyValueStorage, so the value is returned directly in one register at +1 and nothing here runs the release it owes"
     },
     {
       "index": 468,
-      "identity": "swiftfixture..t2bxEraseWide:=Swift.Int#false->swiftfixture.T2bxAnyValue",
+      "identity": "swiftfixture..t2bxEraseWide:=Swift.Int#false-\u003eswiftfixture.T2bxAnyValue",
       "verdict": "refused",
       "reason": "result type \"swiftfixture.T2bxAnyValue\": T2bxAnyValue is an erasing box: a frozen struct whose one stored property is the class reference swiftfixture.T2bxAnyValueStorage, so the value is returned directly in one register at +1 and nothing here runs the release it owes"
     },
     {
       "index": 469,
-      "identity": "swiftfixture..t2bxAnyValueCode:=swiftfixture.T2bxAnyValue#false->Swift.Int",
+      "identity": "swiftfixture..t2bxAnyValueCode:=swiftfixture.T2bxAnyValue#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "parameter 0 has type \"swiftfixture.T2bxAnyValue\": T2bxAnyValue is an erasing box: a frozen struct whose one stored property is the class reference swiftfixture.T2bxAnyValueStorage, so the value is returned directly in one register at +1 and nothing here runs the release it owes"
     },
     {
       "index": 470,
-      "identity": "swiftfixture.T2bxAssoc.t2bxAssocCode->Swift.Int",
+      "identity": "swiftfixture.T2bxAssoc.t2bxAssocCode-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "protocol requirement; witness dispatch is unmeasured \u2014 the entry point is a witness table slot, not a symbol"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 471,
@@ -2608,12 +2607,12 @@
     },
     {
       "index": 474,
-      "identity": "swiftfixture.T2bxAssocImpl.t2bxAssocCode->Swift.Int",
+      "identity": "swiftfixture.T2bxAssocImpl.t2bxAssocCode-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 475,
-      "identity": "swiftfixture..t2bxOpaqueAssoc:=Swift.Int#false->some swiftfixture.T2bxAssoc",
+      "identity": "swiftfixture..t2bxOpaqueAssoc:=Swift.Int#false-\u003esome swiftfixture.T2bxAssoc",
       "verdict": "refused",
       "reason": "result type \"some swiftfixture.T2bxAssoc\": protocol swiftfixture.T2bxAssoc has associated type Element; the underlying type is in the descriptor and its associated type is not, which needs the associated-type walk"
     },
@@ -2635,17 +2634,17 @@
     },
     {
       "index": 479,
-      "identity": "swiftfixture.T2bxRefinedImpl.t2axCode->Swift.Int",
+      "identity": "swiftfixture.T2bxRefinedImpl.t2axCode-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 480,
-      "identity": "swiftfixture.T2bxRefinedImpl.t2axRefinedCode->Swift.Int",
+      "identity": "swiftfixture.T2bxRefinedImpl.t2axRefinedCode-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 481,
-      "identity": "swiftfixture..t2bxOpaqueRefined:=Swift.Int#false->some swiftfixture.T2axRefined",
+      "identity": "swiftfixture..t2bxOpaqueRefined:=Swift.Int#false-\u003esome swiftfixture.T2axRefined",
       "verdict": "refused",
       "reason": "result type \"some swiftfixture.T2axRefined\": protocol swiftfixture.T2axRefined refines swiftfixture.T2axValue; nothing here reads a refined protocol's own requirements, so the conformance the underlying type carries is not known"
     },
@@ -2669,7 +2668,7 @@
     },
     {
       "index": 485,
-      "identity": "swiftfixture.T2bxClassOnlyImpl.t2axClassCode->Swift.Int",
+      "identity": "swiftfixture.T2bxClassOnlyImpl.t2axClassCode-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "receiver parent has inheritance or conformance"
     },
@@ -2681,25 +2680,25 @@
     },
     {
       "index": 487,
-      "identity": "swiftfixture..t2bxOpaqueClassOnly:=Swift.Int#false->some swiftfixture.T2axClassOnly",
+      "identity": "swiftfixture..t2bxOpaqueClassOnly:=Swift.Int#false-\u003esome swiftfixture.T2axClassOnly",
       "verdict": "refused",
       "reason": "result type \"some swiftfixture.T2axClassOnly\": opaque result some swiftfixture.T2axClassOnly is constrained to a class; its underlying type is a reference and the return convention for one is unmeasured"
     },
     {
       "index": 488,
-      "identity": "swiftfixture..t2bxOpaquePair:=Swift.Int#false->some swiftfixture.CustomValueProtocol->some swiftfixture.CustomValueProtocol",
+      "identity": "swiftfixture..t2bxOpaquePair:=Swift.Int#false-\u003esome swiftfixture.CustomValueProtocol-\u003esome swiftfixture.CustomValueProtocol",
       "verdict": "refused",
       "reason": "result element 0 is the opaque type \"some swiftfixture.CustomValueProtocol\"; a tuple of opaque results shares one descriptor and its element placement is unmeasured"
     },
     {
       "index": 489,
-      "identity": "swiftfixture..t2bxOpaqueForeign:=Swift.Int#false->some Swift.Hashable",
+      "identity": "swiftfixture..t2bxOpaqueForeign:=Swift.Int#false-\u003esome Swift.Hashable",
       "verdict": "refused",
       "reason": "result type \"some Swift.Hashable\": opaque result some Swift.Hashable names protocol Swift.Hashable, which this module does not declare"
     },
     {
       "index": 490,
-      "identity": "swiftfixture..t2bxOpaqueInlined:=Swift.Int#false->some swiftfixture.CustomValueProtocol",
+      "identity": "swiftfixture..t2bxOpaqueInlined:=Swift.Int#false-\u003esome swiftfixture.CustomValueProtocol",
       "verdict": "refused",
       "reason": "emit-into-client: body is emitted into the client; no ABI symbol exists to call"
     },
@@ -2721,50 +2720,50 @@
     },
     {
       "index": 494,
-      "identity": "swiftfixture.T3xIndexed.subscript(_: Swift.Int)->Swift.Int.getter,setter",
+      "identity": "swiftfixture.T3xIndexed.subscript(_: Swift.Int)-\u003eSwift.Int.getter,setter",
       "verdict": "refused",
       "reason": "subscript: subscript; its accessors are mangled and called, but no receiver is obtained"
     },
     {
       "index": 495,
-      "identity": "swiftfixture.T3xIndexed.subscript(at: Swift.Int)->Swift.Int.getter,setter",
+      "identity": "swiftfixture.T3xIndexed.subscript(at: Swift.Int)-\u003eSwift.Int.getter,setter",
       "verdict": "refused",
       "reason": "subscript: subscript; its accessors are mangled and called, but no receiver is obtained"
     },
     {
       "index": 496,
-      "identity": "swiftfixture.T3xIndexed.subscript(_: Swift.Int, _: Swift.Int)->Swift.Int.getter,setter",
+      "identity": "swiftfixture.T3xIndexed.subscript(_: Swift.Int, _: Swift.Int)-\u003eSwift.Int.getter,setter",
       "verdict": "refused",
       "reason": "subscript: subscript; its accessors are mangled and called, but no receiver is obtained"
     },
     {
       "index": 497,
-      "identity": "swiftfixture..t3xIndexedGet:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..t3xIndexedGet:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 498,
-      "identity": "swiftfixture..t3xIndexedSet:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..t3xIndexedSet:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 499,
-      "identity": "swiftfixture..t3xKeyedGet:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..t3xKeyedGet:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 500,
-      "identity": "swiftfixture..t3xKeyedSet:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..t3xKeyedSet:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 501,
-      "identity": "swiftfixture..t3xPairGet:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..t3xPairGet:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 502,
-      "identity": "swiftfixture..t3xPairSet:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..t3xPairSet:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
@@ -2785,13 +2784,13 @@
     },
     {
       "index": 506,
-      "identity": "swiftfixture.T3xCoroSub.subscript(_: Swift.Int)->Swift.Int._read,_modify",
+      "identity": "swiftfixture.T3xCoroSub.subscript(_: Swift.Int)-\u003eSwift.Int._read,_modify",
       "verdict": "refused",
       "reason": "accessor-coroutine: coroutine accessor _read; the yield-once convention is unmeasured"
     },
     {
       "index": 507,
-      "identity": "swiftfixture..t3xCoroGet:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..t3xCoroGet:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
@@ -2812,13 +2811,13 @@
     },
     {
       "index": 511,
-      "identity": "swiftfixture.T3xReadOnlySub.subscript(_: Swift.Int)->Swift.Int.getter",
+      "identity": "swiftfixture.T3xReadOnlySub.subscript(_: Swift.Int)-\u003eSwift.Int.getter",
       "verdict": "refused",
       "reason": "subscript: subscript; its accessors are mangled and called, but no receiver is obtained"
     },
     {
       "index": 512,
-      "identity": "swiftfixture..t3xReadOnlyGet:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..t3xReadOnlyGet:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
@@ -2839,7 +2838,7 @@
     },
     {
       "index": 516,
-      "identity": "swiftfixture.T3xOpenSub.subscript(_: Swift.Int)->Swift.Int.getter,setter",
+      "identity": "swiftfixture.T3xOpenSub.subscript(_: Swift.Int)-\u003eSwift.Int.getter,setter",
       "verdict": "accepted"
     },
     {
@@ -2850,7 +2849,7 @@
     },
     {
       "index": 518,
-      "identity": "swiftfixture..T3xGenSub<T>",
+      "identity": "swiftfixture..T3xGenSub\u003cT\u003e",
       "verdict": "refused",
       "reason": "not a function; only functions are bound"
     },
@@ -2868,7 +2867,7 @@
     },
     {
       "index": 521,
-      "identity": "swiftfixture.T3xGenSub.subscript(_: Swift.Int)->T.getter",
+      "identity": "swiftfixture.T3xGenSub.subscript(_: Swift.Int)-\u003eT.getter",
       "verdict": "refused",
       "reason": "subscript: subscript of a generic type; the nominal's metadata is a hidden argument that is not supplied"
     },
@@ -2890,7 +2889,7 @@
     },
     {
       "index": 525,
-      "identity": "swiftfixture.T3xVariadicSub.subscript(_: Swift.Int...)->Swift.Int.getter",
+      "identity": "swiftfixture.T3xVariadicSub.subscript(_: Swift.Int...)-\u003eSwift.Int.getter",
       "verdict": "refused",
       "reason": "subscript: variadic subscript index; the callee takes one Array, not a word per index"
     },
@@ -2912,49 +2911,49 @@
     },
     {
       "index": 529,
-      "identity": "swiftfixture.T3xStringSub.subscript(_: Swift.String)->Swift.Int.getter",
+      "identity": "swiftfixture.T3xStringSub.subscript(_: Swift.String)-\u003eSwift.Int.getter",
       "verdict": "refused",
       "reason": "subscript: subscript; its accessors are mangled and called, but no receiver is obtained"
     },
     {
       "index": 530,
-      "identity": "swiftfixture..t3xKeyPathS1a->Swift.WritableKeyPath<swiftfixture.AccS1, Swift.Int>",
+      "identity": "swiftfixture..t3xKeyPathS1a-\u003eSwift.WritableKeyPath\u003cswiftfixture.AccS1, Swift.Int\u003e",
       "verdict": "refused",
       "reason": "key-path: key path result; the value is a runtime-built class instance no binding constructs"
     },
     {
       "index": 531,
-      "identity": "swiftfixture..t3xKeyPathS5e->Swift.WritableKeyPath<swiftfixture.AccS5, Swift.Int>",
+      "identity": "swiftfixture..t3xKeyPathS5e-\u003eSwift.WritableKeyPath\u003cswiftfixture.AccS5, Swift.Int\u003e",
       "verdict": "refused",
       "reason": "key-path: key path result; the value is a runtime-built class instance no binding constructs"
     },
     {
       "index": 532,
-      "identity": "swiftfixture..t3xKeyPathS1Identity->Swift.WritableKeyPath<swiftfixture.AccS1, swiftfixture.AccS1>",
+      "identity": "swiftfixture..t3xKeyPathS1Identity-\u003eSwift.WritableKeyPath\u003cswiftfixture.AccS1, swiftfixture.AccS1\u003e",
       "verdict": "refused",
       "reason": "key-path: key path result; the value is a runtime-built class instance no binding constructs"
     },
     {
       "index": 533,
-      "identity": "swiftfixture..t3xKeyPathTracker->Swift.WritableKeyPath<swiftfixture.NonTrivialValue, swiftfixture.DestroyTracker>",
+      "identity": "swiftfixture..t3xKeyPathTracker-\u003eSwift.WritableKeyPath\u003cswiftfixture.NonTrivialValue, swiftfixture.DestroyTracker\u003e",
       "verdict": "refused",
       "reason": "key-path: key path result; the value is a runtime-built class instance no binding constructs"
     },
     {
       "index": 534,
-      "identity": "swiftfixture..t3xApplyS1:=Swift.KeyPath<swiftfixture.AccS1, Swift.Int>#false:=swiftfixture.AccS1#false->Swift.Int",
+      "identity": "swiftfixture..t3xApplyS1:=Swift.KeyPath\u003cswiftfixture.AccS1, Swift.Int\u003e#false:=swiftfixture.AccS1#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "key-path: key path parameter; the value is a runtime-built class instance no binding constructs"
     },
     {
       "index": 535,
-      "identity": "swiftfixture..t3xApplyS5:=Swift.KeyPath<swiftfixture.AccS5, Swift.Int>#false:=swiftfixture.AccS5#false->Swift.Int",
+      "identity": "swiftfixture..t3xApplyS5:=Swift.KeyPath\u003cswiftfixture.AccS5, Swift.Int\u003e#false:=swiftfixture.AccS5#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "key-path: key path parameter; the value is a runtime-built class instance no binding constructs"
     },
     {
       "index": 536,
-      "identity": "swiftfixture..t3xWriteS5:=Swift.WritableKeyPath<swiftfixture.AccS5, Swift.Int>#false:=swiftfixture.AccS5#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..t3xWriteS5:=Swift.WritableKeyPath\u003cswiftfixture.AccS5, Swift.Int\u003e#false:=swiftfixture.AccS5#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "key-path: key path parameter; the value is a runtime-built class instance no binding constructs"
     },
@@ -2982,25 +2981,25 @@
     },
     {
       "index": 541,
-      "identity": "swiftfixture..t3xRefWritableKeyPath:=Swift.ReferenceWritableKeyPath<swiftfixture.T3xBox, Swift.Int>#false:=swiftfixture.T3xBox#false->Swift.Int",
+      "identity": "swiftfixture..t3xRefWritableKeyPath:=Swift.ReferenceWritableKeyPath\u003cswiftfixture.T3xBox, Swift.Int\u003e#false:=swiftfixture.T3xBox#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "key-path: reference-writable key path parameter; the class-root setter is unmeasured"
     },
     {
       "index": 542,
-      "identity": "swiftfixture..t3xPartialKeyPath:=Swift.PartialKeyPath<swiftfixture.AccS1>#false:=swiftfixture.AccS1#false->Swift.Int",
+      "identity": "swiftfixture..t3xPartialKeyPath:=Swift.PartialKeyPath\u003cswiftfixture.AccS1\u003e#false:=swiftfixture.AccS1#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "key-path: erased key path parameter; the root and value types are not in the type"
     },
     {
       "index": 543,
-      "identity": "swiftfixture..t3xAnyKeyPath:=Swift.AnyKeyPath#false->Swift.Int",
+      "identity": "swiftfixture..t3xAnyKeyPath:=Swift.AnyKeyPath#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "key-path: erased key path parameter; the root and value types are not in the type"
     },
     {
       "index": 544,
-      "identity": "swiftfixture..t3xDependentKeyPath:=Swift.KeyPath<H, H.Element>#false:=H#false->Swift.Int",
+      "identity": "swiftfixture..t3xDependentKeyPath:=Swift.KeyPath\u003cH, H.Element\u003e#false:=H#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "generic-runtime: conformance requirement H : swiftfixture.T3xRooted; no witness table is acquired"
     },
@@ -3032,13 +3031,13 @@
     },
     {
       "index": 550,
-      "identity": "swiftfixture..t3xKeyPathPackedHi->Swift.WritableKeyPath<swiftfixture.T3xPacked, Swift.Bool>",
+      "identity": "swiftfixture..t3xKeyPathPackedHi-\u003eSwift.WritableKeyPath\u003cswiftfixture.T3xPacked, Swift.Bool\u003e",
       "verdict": "refused",
       "reason": "key-path: key path result; the value is a runtime-built class instance no binding constructs"
     },
     {
       "index": 551,
-      "identity": "swiftfixture..t3xApplyPacked:=Swift.KeyPath<swiftfixture.T3xPacked, Swift.Bool>#false:=swiftfixture.T3xPacked#false->Swift.Bool",
+      "identity": "swiftfixture..t3xApplyPacked:=Swift.KeyPath\u003cswiftfixture.T3xPacked, Swift.Bool\u003e#false:=swiftfixture.T3xPacked#false-\u003eSwift.Bool",
       "verdict": "refused",
       "reason": "key-path: key path parameter; the value is a runtime-built class instance no binding constructs"
     },
@@ -3106,12 +3105,12 @@
     },
     {
       "index": 563,
-      "identity": "swiftfixture..swifterrorxBoxed:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..swifterrorxBoxed:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 564,
-      "identity": "swiftfixture..swifterrorxBoxedDeinits->Swift.Int",
+      "identity": "swiftfixture..swifterrorxBoxedDeinits-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
@@ -3132,43 +3131,43 @@
     },
     {
       "index": 568,
-      "identity": "swiftfixture.ext:E1xHost.e1xSameModule->Swift.Int",
+      "identity": "swiftfixture.ext:E1xHost.e1xSameModule-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 569,
-      "identity": "swiftfixture.ext:E1xHost.e1xQualifiedSubject->Swift.Int",
+      "identity": "swiftfixture.ext:E1xHost.e1xQualifiedSubject-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 570,
-      "identity": "swiftfixture.ext:E1xHost.e1xOverloaded:a=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.ext:E1xHost.e1xOverloaded:a=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 571,
-      "identity": "swiftfixture.ext:E1xHost.e1xOverloaded:a=Swift.Int#false:b=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.ext:E1xHost.e1xOverloaded:a=Swift.Int#false:b=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 572,
-      "identity": "swiftfixture.ext:E1xHost.e1xOverloaded:a=Swift.Int#false:s=Swift.String#false->Swift.Int",
+      "identity": "swiftfixture.ext:E1xHost.e1xOverloaded:a=Swift.Int#false:s=Swift.String#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 573,
-      "identity": "swiftfixture.ext:E1xHost.e1xMovedMember->Swift.Int",
+      "identity": "swiftfixture.ext:E1xHost.e1xMovedMember-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 574,
-      "identity": "swiftfixture.ext:UUID.e1xForeignPlain->Swift.Int",
+      "identity": "swiftfixture.ext:UUID.e1xForeignPlain-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "unsupported-shape: member of extension Foundation.UUID; extension target is foreign module"
     },
     {
       "index": 575,
-      "identity": "swiftfixture.ext:UUID.e1xForeignMoved->Swift.Int",
+      "identity": "swiftfixture.ext:UUID.e1xForeignMoved-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "unsupported-shape: member of extension Foundation.UUID; extension target is foreign module"
     },
@@ -3190,12 +3189,12 @@
     },
     {
       "index": 579,
-      "identity": "swiftfixture.E1xMovedStruct.e1xMovedTwice->Swift.Int",
+      "identity": "swiftfixture.E1xMovedStruct.e1xMovedTwice-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 580,
-      "identity": "swiftfixture..e1xMovedFree:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..e1xMovedFree:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
@@ -3206,37 +3205,37 @@
     },
     {
       "index": 582,
-      "identity": "swiftfixture.D1xInputs.exchange:=Swift.Int#true->Swift.Int",
+      "identity": "swiftfixture.D1xInputs.exchange:=Swift.Int#true-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "mutating-self: mutating method; self is inout and its storage is unmeasured"
     },
     {
       "index": 583,
-      "identity": "swiftfixture.D1xInputs.fromElement:=Self.Element#false->Swift.Int",
+      "identity": "swiftfixture.D1xInputs.fromElement:=Self.Element#false-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "protocol requirement; witness dispatch is unmeasured \u2014 the entry point is a witness table slot, not a symbol"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 584,
-      "identity": "swiftfixture.D1xInputs.origin->Swift.Int",
+      "identity": "swiftfixture.D1xInputs.origin-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "metatype-self: static method; self is type metadata, which is not obtained"
     },
     {
       "index": 585,
-      "identity": "swiftfixture.D1xInputs.fallible:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.D1xInputs.fallible:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "protocol requirement; witness dispatch is unmeasured \u2014 the entry point is a witness table slot, not a symbol"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 586,
-      "identity": "swiftfixture.D1xInputs.chained:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.D1xInputs.chained:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "protocol requirement; witness dispatch is unmeasured \u2014 the entry point is a witness table slot, not a symbol"
+      "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
     },
     {
       "index": 587,
-      "identity": "swiftfixture.ext:D1xInputs.chained:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.ext:D1xInputs.chained:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "unsupported-shape: member of extension swiftfixture.D1xInputs; extension target is a protocol; witness and conforming-self dispatch are unmeasured"
     },
@@ -3258,48 +3257,48 @@
     },
     {
       "index": 591,
-      "identity": "swiftfixture.D1xStructImpl.exchange:=Swift.Int#true->Swift.Int",
+      "identity": "swiftfixture.D1xStructImpl.exchange:=Swift.Int#true-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "mutating-self: mutating method; self is inout and its storage is unmeasured"
     },
     {
       "index": 592,
-      "identity": "swiftfixture.D1xStructImpl.fromElement:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.D1xStructImpl.fromElement:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 593,
-      "identity": "swiftfixture.D1xStructImpl.origin->Swift.Int",
+      "identity": "swiftfixture.D1xStructImpl.origin-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "metatype-self: static method; self is type metadata, which is not obtained"
     },
     {
       "index": 594,
-      "identity": "swiftfixture.D1xStructImpl.fallible:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.D1xStructImpl.fallible:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "throwing receiver method; x20 self and x21 are separate measurements and B4 made only the second"
     },
     {
       "index": 595,
-      "identity": "swiftfixture.ext:D1xStructImpl.oracleExchange:=Swift.Int#false:=Swift.Int#false->Swift.Int->Swift.Int",
+      "identity": "swiftfixture.ext:D1xStructImpl.oracleExchange:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "metatype-self: static method; self is type metadata, which is not obtained"
     },
     {
       "index": 596,
-      "identity": "swiftfixture.ext:D1xStructImpl.oracleFromElement:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.ext:D1xStructImpl.oracleFromElement:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "metatype-self: static method; self is type metadata, which is not obtained"
     },
     {
       "index": 597,
-      "identity": "swiftfixture.ext:D1xStructImpl.oracleChained:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.ext:D1xStructImpl.oracleChained:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "metatype-self: static method; self is type metadata, which is not obtained"
     },
     {
       "index": 598,
-      "identity": "swiftfixture.ext:D1xStructImpl.oracleFallible:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.ext:D1xStructImpl.oracleFallible:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "metatype-self: static method; self is type metadata, which is not obtained"
     },
@@ -3323,25 +3322,25 @@
     },
     {
       "index": 602,
-      "identity": "swiftfixture.D1xClassImpl.exchange:=Swift.Int#true->Swift.Int",
+      "identity": "swiftfixture.D1xClassImpl.exchange:=Swift.Int#true-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "receiver parent has inheritance or conformance"
     },
     {
       "index": 603,
-      "identity": "swiftfixture.D1xClassImpl.fromElement:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.D1xClassImpl.fromElement:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "receiver parent has inheritance or conformance"
     },
     {
       "index": 604,
-      "identity": "swiftfixture.D1xClassImpl.origin->Swift.Int",
+      "identity": "swiftfixture.D1xClassImpl.origin-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "receiver parent has inheritance or conformance"
     },
     {
       "index": 605,
-      "identity": "swiftfixture.D1xClassImpl.fallible:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.D1xClassImpl.fallible:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "receiver parent has inheritance or conformance"
     },
@@ -3353,13 +3352,13 @@
     },
     {
       "index": 607,
-      "identity": "swiftfixture.ext:D1xClassImpl.oracleFromElement:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.ext:D1xClassImpl.oracleFromElement:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "metatype-self: static method; self is type metadata, which is not obtained"
     },
     {
       "index": 608,
-      "identity": "swiftfixture.ext:D1xClassImpl.oracleChained:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.ext:D1xClassImpl.oracleChained:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "metatype-self: static method; self is type metadata, which is not obtained"
     },
@@ -3381,12 +3380,12 @@
     },
     {
       "index": 612,
-      "identity": "swiftfixture.D1xFinalBox.code:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.D1xFinalBox.code:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 613,
-      "identity": "swiftfixture.D1xFinalBox.stamp:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.D1xFinalBox.stamp:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "metatype-self: static method; self is type metadata, which is not obtained"
     },
@@ -3414,12 +3413,12 @@
     },
     {
       "index": 618,
-      "identity": "swiftfixture.D1xThunkBase.code:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.D1xThunkBase.code:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 619,
-      "identity": "swiftfixture.D1xThunkBase.make:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.D1xThunkBase.make:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "non-final class function; metatype dispatch is unmeasured"
     },
@@ -3437,13 +3436,13 @@
     },
     {
       "index": 622,
-      "identity": "swiftfixture.D1xThunkSub.code:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.D1xThunkSub.code:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "receiver parent has inheritance or conformance"
     },
     {
       "index": 623,
-      "identity": "swiftfixture.D1xThunkSub.make:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.D1xThunkSub.make:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "non-final class function; metatype dispatch is unmeasured"
     },
@@ -3461,42 +3460,42 @@
     },
     {
       "index": 626,
-      "identity": "swiftfixture.ext:D1xThunkBase.oracleCode:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.ext:D1xThunkBase.oracleCode:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "unsupported-shape: member of extension swiftfixture.D1xThunkBase; extension target is not a final class"
     },
     {
       "index": 627,
-      "identity": "swiftfixture.ext:D1xThunkBase.oracleSubCode:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.ext:D1xThunkBase.oracleSubCode:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "unsupported-shape: member of extension swiftfixture.D1xThunkBase; extension target is not a final class"
     },
     {
       "index": 628,
-      "identity": "swiftfixture.ext:D1xThunkBase.oracleMake:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.ext:D1xThunkBase.oracleMake:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "unsupported-shape: member of extension swiftfixture.D1xThunkBase; extension target is not a final class"
     },
     {
       "index": 629,
-      "identity": "swiftfixture.ext:D1xThunkBase.oracleSubMake:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.ext:D1xThunkBase.oracleSubMake:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "unsupported-shape: member of extension swiftfixture.D1xThunkBase; extension target is not a final class"
     },
     {
       "index": 630,
-      "identity": "swiftfixture.ext:D1xFinalBox.oracleCode:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.ext:D1xFinalBox.oracleCode:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "metatype-self: static method; self is type metadata, which is not obtained"
     },
     {
       "index": 631,
-      "identity": "swiftfixture..a1xWrap:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..a1xWrap:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 632,
-      "identity": "swiftfixture..a1xYield:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..a1xYield:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
@@ -3513,7 +3512,7 @@
     },
     {
       "index": 635,
-      "identity": "swiftfixture..a1xReadVoidCount->Swift.Int",
+      "identity": "swiftfixture..a1xReadVoidCount-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
@@ -3554,17 +3553,17 @@
     },
     {
       "index": 642,
-      "identity": "swiftfixture..a1xThrows:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..a1xThrows:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 643,
-      "identity": "swiftfixture..a1xBoxedDeinits->Swift.Int",
+      "identity": "swiftfixture..a1xBoxedDeinits-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 644,
-      "identity": "swiftfixture..a1xCancelPoll:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..a1xCancelPoll:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
@@ -3575,18 +3574,18 @@
     },
     {
       "index": 646,
-      "identity": "swiftfixture..a1xYieldThread:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..a1xYieldThread:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "async: async signature"
     },
     {
       "index": 647,
-      "identity": "swiftfixture..a1xReadLastBodyThread->Swift.Int",
+      "identity": "swiftfixture..a1xReadLastBodyThread-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 648,
-      "identity": "swiftfixture..a1xBodyRanOnThisThread->Swift.Bool",
+      "identity": "swiftfixture..a1xBodyRanOnThisThread-\u003eSwift.Bool",
       "verdict": "accepted"
     },
     {
@@ -3617,24 +3616,24 @@
     },
     {
       "index": 654,
-      "identity": "swiftfixture..f2xPoint:=Swift.Int#false:=Swift.Int#false->swiftfixture.F2xPoint",
+      "identity": "swiftfixture..f2xPoint:=Swift.Int#false:=Swift.Int#false-\u003eswiftfixture.F2xPoint",
       "verdict": "accepted"
     },
     {
       "index": 655,
-      "identity": "swiftfixture..f2xPointYield:=Swift.Int#false:=Swift.Int#false->swiftfixture.F2xPoint",
+      "identity": "swiftfixture..f2xPointYield:=Swift.Int#false:=Swift.Int#false-\u003eswiftfixture.F2xPoint",
       "verdict": "accepted"
     },
     {
       "index": 656,
-      "identity": "swiftfixture..f2xPointThrows:=Swift.Int#false:=Swift.Int#false->swiftfixture.F2xPoint",
+      "identity": "swiftfixture..f2xPointThrows:=Swift.Int#false:=Swift.Int#false-\u003eswiftfixture.F2xPoint",
       "verdict": "accepted"
     },
     {
       "index": 657,
-      "identity": "swiftfixture..f2xPointOpt:=Swift.Int#false:=Swift.Int#false->swiftfixture.F2xPoint?",
+      "identity": "swiftfixture..f2xPointOpt:=Swift.Int#false:=Swift.Int#false-\u003eswiftfixture.F2xPoint?",
       "verdict": "refused",
-      "reason": "async result type \"swiftfixture.F2xPoint?\" is an Optional written into the result buffer; the tag of Optional<T> lives past the payload when the payload has no extra inhabitants and inside it when it does, so the same all-zero bytes read .some for a struct payload and .none for a class one, and neither decode is landed here"
+      "reason": "async result type \"swiftfixture.F2xPoint?\" is an Optional written into the result buffer; the tag of Optional\u003cT\u003e lives past the payload when the payload has no extra inhabitants and inside it when it does, so the same all-zero bytes read .some for a struct payload and .none for a class one, and neither decode is landed here"
     },
     {
       "index": 658,
@@ -3659,12 +3658,12 @@
     },
     {
       "index": 662,
-      "identity": "swiftfixture.ext:F2xModel.specialize:seed=Swift.Int#false:scale=Swift.Int#false->swiftfixture.F2xModel",
+      "identity": "swiftfixture.ext:F2xModel.specialize:seed=Swift.Int#false:scale=Swift.Int#false-\u003eswiftfixture.F2xModel",
       "verdict": "accepted"
     },
     {
       "index": 663,
-      "identity": "swiftfixture..f2xDefaults:=Swift.Int#false:b=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..f2xDefaults:=Swift.Int#false:b=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
@@ -3703,7 +3702,7 @@
     },
     {
       "index": 670,
-      "identity": "swiftfixture.F2xBox.step:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.F2xBox.step:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
@@ -3713,32 +3712,32 @@
     },
     {
       "index": 672,
-      "identity": "swiftfixture.F2xBox.stepGated:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.F2xBox.stepGated:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 673,
-      "identity": "swiftfixture..f2xBoxOpenGate->Swift.Int",
+      "identity": "swiftfixture..f2xBoxOpenGate-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 674,
-      "identity": "swiftfixture..f2xBoxCloseGate->Swift.Int",
+      "identity": "swiftfixture..f2xBoxCloseGate-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 675,
-      "identity": "swiftfixture..f2xBoxEntered->Swift.Int",
+      "identity": "swiftfixture..f2xBoxEntered-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 676,
-      "identity": "swiftfixture..f2xBoxResetEntered->Swift.Int",
+      "identity": "swiftfixture..f2xBoxResetEntered-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 677,
-      "identity": "swiftfixture..f2xBoxDeinits->Swift.Int",
+      "identity": "swiftfixture..f2xBoxDeinits-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
@@ -3761,7 +3760,7 @@
     },
     {
       "index": 681,
-      "identity": "swiftfixture..f2xBoxStepBySwift:=Swift.Int#false:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..f2xBoxStepBySwift:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
@@ -3772,7 +3771,7 @@
     },
     {
       "index": 683,
-      "identity": "swiftfixture.D2bxObjCBox.d2bxAdd:to=Swift.Int#false:by=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.D2bxObjCBox.d2bxAdd:to=Swift.Int#false:by=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
@@ -3795,19 +3794,19 @@
     },
     {
       "index": 687,
-      "identity": "swiftfixture..b3fxMakeList:=Swift.Int#false->swiftfixture.B3fList",
+      "identity": "swiftfixture..b3fxMakeList:=Swift.Int#false-\u003eswiftfixture.B3fList",
       "verdict": "refused",
       "reason": "result type \"swiftfixture.B3fList\": enum B3fList is indirect, so case node(Swift.Int, swiftfixture.B3fList) is boxed and the value is one refcounted word; the layout is measured but no owning representation is generated for it"
     },
     {
       "index": 688,
-      "identity": "swiftfixture..b3fxSum:=swiftfixture.B3fList#false->Swift.Int",
+      "identity": "swiftfixture..b3fxSum:=swiftfixture.B3fList#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "parameter 0 has type \"swiftfixture.B3fList\": enum B3fList is indirect, so case node(Swift.Int, swiftfixture.B3fList) is boxed and the value is one refcounted word; the layout is measured but no owning representation is generated for it"
     },
     {
       "index": 689,
-      "identity": "swiftfixture..b3fxDepth:=swiftfixture.B3fList#false->Swift.Int",
+      "identity": "swiftfixture..b3fxDepth:=swiftfixture.B3fList#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "parameter 0 has type \"swiftfixture.B3fList\": enum B3fList is indirect, so case node(Swift.Int, swiftfixture.B3fList) is boxed and the value is one refcounted word; the layout is measured but no owning representation is generated for it"
     },
@@ -3879,42 +3878,42 @@
     },
     {
       "index": 701,
-      "identity": "swiftfixture..a2xReadOverlaps->Swift.Int",
+      "identity": "swiftfixture..a2xReadOverlaps-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 702,
-      "identity": "swiftfixture..a2xReadReenters->Swift.Int",
+      "identity": "swiftfixture..a2xReadReenters-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 703,
-      "identity": "swiftfixture..a2xReadCompleted->Swift.Int",
+      "identity": "swiftfixture..a2xReadCompleted-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 704,
-      "identity": "swiftfixture..a2xReadOrderLog->Swift.Int",
+      "identity": "swiftfixture..a2xReadOrderLog-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 705,
-      "identity": "swiftfixture..a2xReadMainRuns->Swift.Int",
+      "identity": "swiftfixture..a2xReadMainRuns-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 706,
-      "identity": "swiftfixture..a2xReadOffMainRuns->Swift.Int",
+      "identity": "swiftfixture..a2xReadOffMainRuns-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 707,
-      "identity": "swiftfixture..a2xReadMainResumedOnMain->Swift.Int",
+      "identity": "swiftfixture..a2xReadMainResumedOnMain-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 708,
-      "identity": "swiftfixture..a2xReadMainResumedOffMain->Swift.Int",
+      "identity": "swiftfixture..a2xReadMainResumedOffMain-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
@@ -3925,19 +3924,19 @@
     },
     {
       "index": 710,
-      "identity": "swiftfixture.A2xActor.step:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.A2xActor.step:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "not a top-level function; an async member is bound by the member path when it is a static member of a struct or an instance member of a final class, and refused there otherwise, because a member reached through the dispatch thunk pair Tj and TjTu declares only the thunk's own frame"
     },
     {
       "index": 711,
-      "identity": "swiftfixture.A2xActor.stepYield:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.A2xActor.stepYield:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "async: async signature"
     },
     {
       "index": 712,
-      "identity": "swiftfixture.A2xActor.stepCancelPoll:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture.A2xActor.stepCancelPoll:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "async: async signature"
     },
@@ -3955,41 +3954,41 @@
     },
     {
       "index": 715,
-      "identity": "swiftfixture..a2xActorNew->swiftfixture.A2xActor",
+      "identity": "swiftfixture..a2xActorNew-\u003eswiftfixture.A2xActor",
       "verdict": "refused",
       "reason": "result type \"swiftfixture.A2xActor\": type \"swiftfixture.A2xActor\" has no measured Go lowering"
     },
     {
       "index": 716,
-      "identity": "swiftfixture..a2xMainStep:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..a2xMainStep:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 717,
-      "identity": "swiftfixture..a2xMainYield:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..a2xMainYield:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 718,
-      "identity": "swiftfixture..a2xMainCancelPoll:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..a2xMainCancelPoll:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "actor-isolated: actor-isolated declaration"
     },
     {
       "index": 719,
-      "identity": "swiftfixture..a2xVerifyActor:=Swift.Int#false->Swift.String",
+      "identity": "swiftfixture..a2xVerifyActor:=Swift.Int#false-\u003eSwift.String",
       "verdict": "refused",
       "reason": "async: async signature"
     },
     {
       "index": 720,
-      "identity": "swiftfixture..a2xVerifyMain:=Swift.Int#false->Swift.String",
+      "identity": "swiftfixture..a2xVerifyMain:=Swift.Int#false-\u003eSwift.String",
       "verdict": "refused",
       "reason": "async: async signature"
     },
     {
       "index": 721,
-      "identity": "swiftfixture..a2xUnisolatedStep:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..a2xUnisolatedStep:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "refused",
       "reason": "async: async signature"
     },
@@ -4025,12 +4024,12 @@
     },
     {
       "index": 727,
-      "identity": "swiftfixture..a2xJobStep:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..a2xJobStep:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     },
     {
       "index": 728,
-      "identity": "swiftfixture..a2xJobYield:=Swift.Int#false->Swift.Int",
+      "identity": "swiftfixture..a2xJobYield:=Swift.Int#false-\u003eSwift.Int",
       "verdict": "accepted"
     }
   ],
@@ -4039,7 +4038,7 @@
     "actor-isolated: actor-isolated declaration": 4,
     "actor-isolated: member of actor A2xActor": 1,
     "actor-isolated: member of actor Impl": 1,
-    "async result type \"swiftfixture.F2xPoint?\" is an Optional written into the result buffer; the tag of Optional<T> lives past the payload when the payload has no extra inhabitants and inside it when it does, so the same all-zero bytes read .some for a struct payload and .none for a class one, and neither decode is landed here": 1,
+    "async result type \"swiftfixture.F2xPoint?\" is an Optional written into the result buffer; the tag of Optional\u003cT\u003e lives past the payload when the payload has no extra inhabitants and inside it when it does, so the same all-zero bytes read .some for a struct payload and .none for a class one, and neither decode is landed here": 1,
     "async: async signature": 8,
     "callback-c: function-type parameter; the C convention is the tractable tier and is unmeasured": 1,
     "callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists": 2,
@@ -4059,7 +4058,7 @@
     "key-path: key path result; the value is a runtime-built class instance no binding constructs": 5,
     "key-path: reference-writable key path parameter; the class-root setter is unmeasured": 1,
     "metatype-self: static method; self is type metadata, which is not obtained": 14,
-    "mutating-self: mutating method; self is inout and its storage is unmeasured": 4,
+    "mutating-self: mutating method; self is inout and its storage is unmeasured": 3,
     "non-final class function; metatype dispatch is unmeasured": 2,
     "not a function; only functions are bound": 80,
     "not a top-level function; an async member is bound by the member path when it is a static member of a struct or an instance member of a final class, and refused there otherwise, because a member reached through the dispatch thunk pair Tj and TjTu declares only the thunk's own frame": 1,
@@ -4069,7 +4068,7 @@
     "parameter 0 has type \"any swiftfixture.T2axAssoc\": protocol swiftfixture.T2axAssoc has associated type Element; the container is the same size and nothing here derives the associated type, which needs the associated-type walk": 1,
     "parameter 0 has type \"any swiftfixture.T2axClassOnly\": protocol swiftfixture.T2axClassOnly is class-constrained; its existential is a sixteen-byte class container rather than the forty-byte opaque one": 1,
     "parameter 0 has type \"any swiftfixture.T2axMarker\": protocol swiftfixture.T2axMarker emits no descriptor $s12swiftfixture10T2axMarkerMp, so it names no witness table its existential could carry": 1,
-    "parameter 0 has type \"any swiftfixture.T2axOther & swiftfixture.T2axValue\": existential any swiftfixture.T2axOther & swiftfixture.T2axValue is a composition; it carries one witness table per protocol and the order they take in the container is unmeasured": 1,
+    "parameter 0 has type \"any swiftfixture.T2axOther \u0026 swiftfixture.T2axValue\": existential any swiftfixture.T2axOther \u0026 swiftfixture.T2axValue is a composition; it carries one witness table per protocol and the order they take in the container is unmeasured": 1,
     "parameter 0 has type \"any swiftfixture.T2axRefined\": protocol swiftfixture.T2axRefined refines swiftfixture.T2axValue; a refined protocol's own constraints are not read here, so neither the container's shape nor how many witness tables it carries is known": 1,
     "parameter 0 has type \"swiftfixture.AccClass\": type \"swiftfixture.AccClass\" has no measured Go lowering": 2,
     "parameter 0 has type \"swiftfixture.AccF2?\": optional of swiftfixture.AccF2 has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64 or a one-word frozen struct) are what is measured": 1,
@@ -4081,7 +4080,7 @@
     "parameter 0 has type \"swiftfixture.T2bxAnyValue\": T2bxAnyValue is an erasing box: a frozen struct whose one stored property is the class reference swiftfixture.T2bxAnyValueStorage, so the value is returned directly in one register at +1 and nothing here runs the release it owes": 1,
     "parameter 0 type PackedSubword cannot be constructed; its initializer is not bound": 1,
     "property accessor is unresolved or unsupported": 26,
-    "protocol requirement; witness dispatch is unmeasured \u2014 the entry point is a witness table slot, not a symbol": 27,
+    "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 27,
     "receiver method is ambiguous or unsupported": 6,
     "receiver parent has inheritance or conformance": 13,
     "receiver parent is not a resilient struct": 4,
@@ -4096,7 +4095,7 @@
     "result type \"swiftfixture.DestroyTracker\": type \"swiftfixture.DestroyTracker\" has no measured Go lowering": 1,
     "result type \"swiftfixture.SwiftarrayxTracker\": type \"swiftfixture.SwiftarrayxTracker\" has no measured Go lowering": 1,
     "result type \"swiftfixture.T2bxAnyValue\": T2bxAnyValue is an erasing box: a frozen struct whose one stored property is the class reference swiftfixture.T2bxAnyValueStorage, so the value is returned directly in one register at +1 and nothing here runs the release it owes": 2,
-    "result type Swift.Set<Swift.Int> is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed": 2,
+    "result type Swift.Set\u003cSwift.Int\u003e is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed": 2,
     "result type [Swift.String : Swift.Int] is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed": 2,
     "returns Void; there is no result to compare against Swift": 2,
     "static receiver property is unsupported": 9,
@@ -4122,6 +4121,6 @@
     "unsupported-shape: member of extension swiftfixture.SwiftwitnessyShapes; extension target is a protocol; witness and conforming-self dispatch are unmeasured": 1,
     "unsupported-shape: member of extension swiftfixture.T1cxBox; extension has conformance": 3,
     "unsupported-shape: member of extension swiftfixture.T1cxElem; extension has conformance": 1,
-    "unsupported-type: vector argument Swift.SIMD4<Swift.Double> has no measured register lowering; only SIMD4<Float> is measured": 1
+    "unsupported-type: vector argument Swift.SIMD4\u003cSwift.Double\u003e has no measured register lowering; only SIMD4\u003cFloat\u003e is measured": 1
   }
 }

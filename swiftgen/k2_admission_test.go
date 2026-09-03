@@ -15,7 +15,7 @@ import (
 // The probe accepts every symbol, because what is under test here is the
 // ADMISSION and not the resolution. Resolution is what the K1 and K2 gates in
 // internal/cryptokit exercise, against the shipped framework.
-func k2Chain(chains ...string) (*Generator, []swiftinterface.Decl) {
+func k2Chain() (*Generator, []swiftinterface.Decl) {
 	member := func(d swiftinterface.Decl) swiftinterface.Decl {
 		d.Module = "m"
 		d.Scope = swiftinterface.ScopeType
@@ -45,23 +45,23 @@ func k2Chain(chains ...string) (*Generator, []swiftinterface.Decl) {
 		Module: "m", MinimumMacOS: "26.0",
 		Probe:       func(string) error { return nil },
 		Typealiases: map[string]string{"m.Hasher.Digest": "m.Answer"},
-		ValueChains: chains,
 		Decls:       decls,
 	}
 	return g, decls
 }
 
-// TestK2ValueChainAdmissionIsOptIn requires the opt-in to be the admission
-// rather than a filter over one.
-//
-// The property admission wraps the conforming struct without requiring a
-// value chain; the individual members still retain their downstream shape
-// refusals until the value-chain path is admitted.
-func TestK2ValueChainAdmissionIsOptIn(t *testing.T) {
+// TestK2ValueChainAdmissionIsByShape requires the shape to be the admission:
+// a resilient struct with members written in its own body is a value chain
+// without anyone naming it. The sole-cause knob that turns the chain off is
+// what the tests measuring the chain's movement use for their baseline, and
+// with it set every member keeps the refusal it had before K2 — the
+// classifier's verdict, which admission does not move.
+func TestK2ValueChainAdmissionIsByShape(t *testing.T) {
 	silent, decls := k2Chain()
+	silent.valueChainsOff = true
 	receivers, _ := silent.receiverBindings()
 	if len(receivers) != 0 {
-		t.Fatalf("a conforming struct without a usable nominal probe was wrapped: %d receivers", len(receivers))
+		t.Fatalf("with the chain off, a conforming struct was wrapped: %d receivers", len(receivers))
 	}
 	for i := range decls {
 		d := &decls[i]
@@ -78,10 +78,10 @@ func TestK2ValueChainAdmissionIsOptIn(t *testing.T) {
 		}
 	}
 
-	told, _ := k2Chain("Hasher")
-	receivers, _ = told.receiverBindings()
+	byShape, _ := k2Chain()
+	receivers, _ = byShape.receiverBindings()
 	if len(receivers) != 1 {
-		t.Fatalf("the admitted chain produced %d receivers, want 1", len(receivers))
+		t.Fatalf("the chain produced %d receivers, want 1", len(receivers))
 	}
 	r := receivers[0]
 	if len(r.Methods) != 2 {
@@ -180,7 +180,7 @@ func TestK2ValueChainRefusesEveryShapeItDidNotMeasure(t *testing.T) {
 			}},
 	} {
 		t.Run(row.name, func(t *testing.T) {
-			g, _ := k2Chain("Hasher")
+			g, _ := k2Chain()
 			d := base()
 			row.with(&d)
 			gr := &receiverGroup{name: "Hasher", kind: swiftmangle.Struct, manglingModule: "m"}
@@ -191,10 +191,10 @@ func TestK2ValueChainRefusesEveryShapeItDidNotMeasure(t *testing.T) {
 	}
 }
 
-// TestK2AnOptedInTypeStillNeedsToBeAResilientStruct requires the conformance
-// lift to be exactly that and nothing more: naming a type does not make a
-// frozen struct, a generic one, a class or an enum into a value chain.
-func TestK2AnOptedInTypeStillNeedsToBeAResilientStruct(t *testing.T) {
+// TestK2AValueChainIsOnlyAResilientStruct requires the conformance lift to
+// be exactly that and nothing more: a frozen struct, a generic one, a class
+// and an enum are not value chains, whatever members they carry.
+func TestK2AValueChainIsOnlyAResilientStruct(t *testing.T) {
 	for _, row := range []struct {
 		name string
 		with func(*swiftinterface.Decl)
@@ -205,17 +205,16 @@ func TestK2AnOptedInTypeStillNeedsToBeAResilientStruct(t *testing.T) {
 		{"an enum", func(d *swiftinterface.Decl) { d.ParentKind = swiftinterface.KindEnum }},
 	} {
 		t.Run(row.name, func(t *testing.T) {
-			g, decls := k2Chain("Hasher")
+			g, _ := k2Chain()
 			for i := range g.Decls {
 				if g.Decls[i].ParentType == "Hasher" {
 					row.with(&g.Decls[i])
 				}
 			}
-			_ = decls
 			receivers, _ := g.receiverBindings()
 			for _, r := range receivers {
 				if r.TypeName == "Hasher" {
-					t.Errorf("a %s parent named in ValueChains was still wrapped", row.name)
+					t.Errorf("a %s parent was still wrapped as a value chain", row.name)
 				}
 			}
 		})

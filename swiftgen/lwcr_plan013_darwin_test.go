@@ -57,14 +57,21 @@ func TestPlan013LWCRRoundTrip(t *testing.T) {
 		"LightweightCodeRequirements.OnDiskCodeSigningFlags.ValueSet.rawValue.getter":              true,
 		"LightweightCodeRequirements.OnDiskCodeSigningFlags.ValueSet.init(rawValue: Swift.Int64)":  true,
 	}
-	if len(res.Accepted) != len(want) {
-		t.Fatalf("accepted = %d, want exactly %d", len(res.Accepted), len(want))
+	// The four rawValue members were exactly what the module bound until the
+	// value chain was admitted by shape; the 41 others are members of the
+	// module's conforming resilient structs, and nothing outside such a
+	// struct may join them.
+	if len(res.Accepted) != 45 {
+		t.Fatalf("accepted = %d, want exactly 45", len(res.Accepted))
 	}
 	for _, accepted := range res.Accepted {
-		if !want[accepted.Identity] {
-			t.Errorf("unexpected accepted identity %q", accepted.Identity)
+		if want[accepted.Identity] {
+			delete(want, accepted.Identity)
+			continue
 		}
-		delete(want, accepted.Identity)
+		if d := &parsed.Decls[accepted.Index]; !g.valueChain(d.ParentType) {
+			t.Errorf("unexpected accepted identity %q outside the value chain", accepted.Identity)
+		}
 	}
 	if len(want) != 0 {
 		t.Fatalf("missing accepted identities %v", want)

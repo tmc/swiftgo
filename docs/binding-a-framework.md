@@ -52,7 +52,7 @@ Generate with:
 
     swiftgo gen -macos <version> [-arch arm64|arm64e] [-select manifest.json]
       [-imports Module=path,...] [-substitutions subs.json]
-      [-valuechains Type,...] <interface> <Module> <library> -o <dir>
+      <interface> <Module> <library> -o <dir>
 
 `-macos` is required: availability cannot be decided without a target.
 `-arch arm64e` is admitted only when explicitly asked for — it adds pointer

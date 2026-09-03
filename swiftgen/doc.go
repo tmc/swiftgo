@@ -27,17 +27,18 @@
 // docs/specs/a1-async-completion-2026-08-17.md and
 // docs/specs/f2-coreai-async-route-2026-08-17.md.
 //
-// A VALUE CHAIN is bound only for a type named in [Generator.ValueChains],
-// and it is the shape K2 measured on CryptoKit's incremental SHA-256: a
-// resilient struct constructed into storage this package sizes from the type's
-// own value witness table, mutated IN PLACE by a call whose self register
-// carries the address of that storage, and answering a second resilient struct
-// through the indirect-result register. Naming a type lifts exactly one
-// generator policy — that a conforming parent is refused — and admits exactly
-// three shapes: a mutating method returning Void, an UnsafeRawBufferPointer
-// parameter, and a struct-valued result. Everything else inside a named type
-// keeps its refusal, and the classifier's verdict does not move, so nothing in
-// the SDK-wide accounting changes.
+// A VALUE CHAIN is bound for every resilient struct — a non-frozen,
+// non-generic struct with members written in its own body — and it is the
+// shape K2 measured on CryptoKit's incremental SHA-256 and
+// docs/specs/value-chain-by-shape-2026-09-02.md re-measured on Foundation.URL:
+// a struct constructed into storage this package sizes from the type's own
+// value witness table, mutated IN PLACE by a call whose self register carries
+// the address of that storage, and answering a second resilient struct through
+// the indirect-result register. The chain lifts exactly one generator policy —
+// that a conforming parent is refused — and admits exactly three shapes: a
+// mutating method returning Void, an UnsafeRawBufferPointer parameter, and a
+// struct-valued result. Everything else inside such a type keeps its refusal,
+// and the classifier's verdict does not move.
 //
 // Two facts about that route are not in any declaration and are the whole
 // reason it is an opt-in. An UnsafeRawBufferPointer travels as (start, END

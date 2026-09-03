@@ -9,23 +9,6 @@
 		"macos_product_build": "25G83",
 		"sdk_product_build": "25F70"
 	},
-	"valuechains": [
-		"SHA256",
-		"SHA384",
-		"SHA512",
-		"SHA3_256",
-		"SHA3_384",
-		"SHA3_512",
-		"Insecure.SHA1",
-		"Insecure.MD5",
-		"HPKE.Ciphersuite",
-		"P256.KeyAgreement.PrivateKey",
-		"P256.Signing.PrivateKey",
-		"P384.KeyAgreement.PrivateKey",
-		"P384.Signing.PrivateKey",
-		"P521.KeyAgreement.PrivateKey",
-		"P521.Signing.PrivateKey"
-	],
 	"verify_samples": {
 		"path": "internal/cryptokit/verify_samples.json",
 		"sha256": "b2fdfb82d86b2ae72dc580c0e311464dbc2afa5956b71d58cac2143206fa9621"
@@ -44,7 +27,7 @@
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "deb28d1820db96453e6e522cafc5859111f80acf9df84272463cc449af3c4169"
+			"sha256": "2fa7030db4c0e873c8eb74ee270891d8839ac1aba8c073f623aaa708979768a0"
 		},
 		{
 			"name": "cryptokit.gen.go",

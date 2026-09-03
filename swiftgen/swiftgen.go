@@ -185,38 +185,16 @@ type Generator struct {
 	// one that builds a URL from a path.
 	ReceiverInitializers map[string][]string
 
-	// ValueChains names the resilient struct types whose VALUE CHAIN this
-	// generator may bind: storage this package allocates from the type's
-	// own value witness table, mutated in place through the self register,
-	// and answering another such value.
-	//
-	// It is empty by default and an empty ValueChains admits no chain at
-	// all, for the reason [Generator.AsyncFuncs] is empty by default: the
-	// classifier still gives a mutating method
-	// [swiftinterface.VerdictMutatingSelf], so nothing in any SDK-wide
-	// accounting moves and no framework starts binding one because a slice
-	// landed. A name listed here is still refused, by name, unless its
-	// shape is one K2 measured — see [Generator.valueChain].
-	//
-	// What the opt-in admits, and nothing else:
-	//
-	//   - the receiver's own conformance stops being a refusal, for a
-	//     non-frozen, non-generic STRUCT only. Measured: the direct symbol
-	//     of a member written in such a type's body exists and is what a
-	//     direct call reaches; a member with no direct symbol is still
-	//     refused by the probe.
-	//   - a MUTATING method whose result is Void. Its self register holds
-	//     the ADDRESS of the caller's storage, which for a wrapper is the
-	//     buffer the wrapper owns, so the callee mutates that buffer in
-	//     place and there is nothing to copy back.
-	//   - an UnsafeRawBufferPointer parameter, emitted as (start, END) and
-	//     never as (base, count).
-	//   - a result naming a non-frozen, non-generic struct of the same
-	//     module, answered through the indirect-result register into
-	//     storage sized from that type's value witness table.
-	ValueChains          []string
-	skipSoleMetrics      bool
-	measureOnly          bool
+	skipSoleMetrics bool
+	measureOnly     bool
+	// valueChainsOff is the sole-cause counterfactual for the value chain:
+	// with it set the generator admits no chain at all, which is what it did
+	// before admission was by shape. It exists for the tests that measure
+	// what the chain moves and for nothing else.
+	valueChainsOff bool
+	// valueChains is [Generator.valueChain]'s answer for every nominal that
+	// has a member written in its body, computed on first use.
+	valueChains          map[string]bool
 	measureClassDispatch classDispatchSole
 	measureClassReceiver bool
 	// measureReceiverPropertyType lifts only receiverRefusalKind's
@@ -255,23 +233,51 @@ func (g *Generator) conformingReceiverAdmitted(name string) bool {
 	return false
 }
 
-// valueChain reports whether typeName is a type whose value chain the caller
-// admitted. The comparison is on the bare nominal name, which is what the
-// interface prints on a member's parent.
+// valueChain reports whether typeName names a resilient struct of this
+// module: a non-frozen, non-generic struct with a member written in its own
+// body. That shape is the value chain, and admission is by shape alone. The
+// comparison is on the bare nominal name, which is what the interface prints
+// on a member's parent, so a nested type is its dotted name.
+//
+// Admission was an opt-in name list from K2 until the same three facts were
+// measured on a second framework. K2 measured them on CryptoKit's hashers;
+// docs/specs/value-chain-by-shape-2026-09-02.md measures them on
+// Foundation.URL, which shares nothing with a hasher but the shape: the self
+// register carries the address of the caller's storage, a same-module
+// resilient struct comes back through the indirect-result register into
+// storage sized from its own value witness table, and a member written in a
+// conforming struct's body keeps its direct symbol. None of the three is a
+// fact about a particular type, so a list of names recorded where the author
+// had looked rather than what the convention is. What the chain refuses is
+// unchanged, and still by shape: see [Generator.valueChainMethodBinding].
+//
+// The answer is computed once from Decls, so Decls must not change between
+// calls on one Generator; [Generator.Generate] starts afresh.
 func (g *Generator) valueChain(typeName string) bool {
-	for _, name := range g.ValueChains {
-		if name == typeName {
-			return true
+	if g.valueChainsOff || typeName == "" {
+		return false
+	}
+	if g.valueChains == nil {
+		g.valueChains = map[string]bool{}
+		for i := range g.Decls {
+			d := &g.Decls[i]
+			if d.Scope != swiftinterface.ScopeType || d.ScopeName != d.ParentType {
+				continue
+			}
+			if _, seen := g.valueChains[d.ParentType]; seen {
+				continue
+			}
+			g.valueChains[d.ParentType] = d.ParentKind == swiftinterface.KindStruct && !d.ParentFrozen && !d.ParentGeneric
 		}
 	}
-	return false
+	return g.valueChains[typeName]
 }
 
-// valueChainType reports whether typeName is a selected value-chain receiver
-// or an owned result one of those receivers returns. The latter is part of the
-// same explicit admission: a finalize call cannot be emitted without the
-// result's metadata and static shape facts, but parsing an unrelated nested
-// nominal is not permission to build a receiver for it.
+// valueChainType reports whether typeName is a value-chain receiver or an
+// owned result one of those receivers returns. The latter is part of the same
+// admission: a finalize call cannot be emitted without the result's metadata
+// and static shape facts, but parsing an unrelated nested nominal is not
+// permission to build a receiver for it.
 func (g *Generator) valueChainType(typeName string) bool {
 	if g.valueChain(typeName) {
 		return true
@@ -519,6 +525,15 @@ func (r ReceiverBinding) initializers() []InitializerBinding {
 		Labels:   r.InitLabels,
 		Plan:     r.InitPlan,
 	}}
+}
+
+// primaryConstructor is the Go name of the constructor the generated tests
+// build a receiver with: the first of its initializers, which is the one
+// InitParams and InitLabels describe. A type with several initializers
+// names each after its labels, so there is no New followed by the type
+// name to fall back on; a test that spelled that anyway did not compile.
+func (r ReceiverBinding) primaryConstructor() string {
+	return r.initializers()[0].GoName
 }
 
 // A MethodBinding is one method emitted on a receiver wrapper.
@@ -780,6 +795,7 @@ func RequirementsFor(module, arch string) (swiftinterface.Requirements, error) {
 
 // Generate produces the binding package and its differential test.
 func (g *Generator) Generate() (*Result, error) {
+	g.valueChains = nil
 	if g.Module == "" {
 		return nil, fmt.Errorf("generate: no module")
 	}
@@ -4838,7 +4854,14 @@ func (g *Generator) emitHandleGates(b *bytes.Buffer, bound []Binding, receivers 
 		b.WriteString("// separates them.\n")
 		b.WriteString("func TestCrossHandleValue(t *testing.T) {\n\trequireImage(t)\n")
 		b.WriteString("\tother, err := Open(libraryPath)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n")
-		fmt.Fprintf(b, "\tv, err := other.New%s(%s)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n", typeName, ctorArgs)
+		ctor := "New" + typeName
+		for _, r := range receivers {
+			if r.GoName == typeName {
+				ctor = r.primaryConstructor()
+				break
+			}
+		}
+		fmt.Fprintf(b, "\tv, err := other.%s(%s)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n", ctor, ctorArgs)
 		fmt.Fprintf(b, "\tif _, err := lib.%s(v); !errors.Is(err, swiftcall.ErrForeignHandle) {\n\t\tt.Fatalf(\"another handle's value = %%v, want swiftcall.ErrForeignHandle\", err)\n\t}\n", ob.GoName)
 		fmt.Fprintf(b, "\tif _, err := other.%s(v); err != nil {\n\t\tt.Fatalf(\"its own handle's value = %%v, want no error\", err)\n\t}\n", ob.GoName)
 		b.WriteString("\tif err := v.Close(); err != nil {\n\t\tt.Fatal(err)\n\t}\n")
@@ -5022,10 +5045,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			if property.Name == "hashValue" || g.hasExternalPropertyOracle(property) {
 				continue
 			}
-			primaryConstructor := "New" + receiver.GoName
-			if len(receiver.Initializers) > 0 {
-				primaryConstructor = receiver.Initializers[0].GoName
-			}
+			primaryConstructor := receiver.primaryConstructor()
 			fmt.Fprintf(&b, "func swiftVerify%s%s(", receiver.GoName, property.GoName)
 			for i, typ := range receiver.InitParams {
 				if i > 0 {
@@ -5258,7 +5278,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				fmt.Fprintf(&b, "method%d %s", i, typ)
 			}
 			b.WriteString(") string {\n")
-			fmt.Fprintf(&b, "\tv, err := lib.New%s(", receiver.GoName)
+			fmt.Fprintf(&b, "\tv, err := lib.%s(", receiver.primaryConstructor())
 			for i := range receiver.InitParams {
 				if i > 0 {
 					b.WriteString(", ")
@@ -5301,7 +5321,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 		fmt.Fprintf(&b, `
 func TestReceiverLifetime(t *testing.T) {
 	requireImage(t)
-	v, err := lib.New%s(%d)
+	v, err := lib.%s(%d)
 	if err != nil { t.Fatal(err) }
 	if _, err := v.%s(%d); err != nil { t.Fatal(err) }
 	if err := v.Close(); err != nil { t.Fatal(err) }
@@ -5309,7 +5329,7 @@ func TestReceiverLifetime(t *testing.T) {
 	if err := v.Close(); err != nil { t.Fatal(err) }
 }
 
-`, lifetimeRecv.GoName, lifetimeSampleInt(0),
+`, lifetimeRecv.primaryConstructor(), lifetimeSampleInt(0),
 			lifetimeMethod.GoName, lifetimeSampleInt(1),
 			lifetimeMethod.GoName, lifetimeSampleInt(1))
 	}
@@ -5330,24 +5350,24 @@ func TestReceiverLifetime(t *testing.T) {
 		fmt.Fprintf(&b, `
 func TestReceiverPropertySetters(t *testing.T) {
 	requireImage(t)
-	v, err := lib.New%s(%d)
+	v, err := lib.%s(%d)
 	if err != nil { t.Fatal(err) }
 	if err := v.Set%s(%d); err != nil { t.Fatal(err) }
 	got, err := v.%s()
 	if err != nil || got != %d { t.Fatalf("%s.%s after Set%s = %%d, %%v; want %d", got, err) }
 	if err := v.Close(); err != nil { t.Fatal(err) }
-	a, err := lib.New%s(%d)
+	a, err := lib.%s(%d)
 	if err != nil { t.Fatal(err) }
 	if err := a.Set%s(%d); err != nil { t.Fatal(err) }
 	got, err = a.%s()
 	if err != nil || got != %d { t.Fatalf("%s.%s after Set%s = %%d, %%v; want %d", got, err) }
 	if err := a.Close(); err != nil { t.Fatal(err) }
 }
-`, setters.Computed.GoName, setterInitArg,
+`, setters.Computed.primaryConstructor(), setterInitArg,
 			setters.ComputedProp.GoName, setterComputedSet,
 			setters.ComputedProp.GoName, setterComputedWant,
 			setters.Computed.TypeName, setters.ComputedProp.Name, setters.ComputedProp.GoName, setterComputedWant,
-			setters.Stored.GoName, setterInitArg,
+			setters.Stored.primaryConstructor(), setterInitArg,
 			setters.StoredProp.GoName, setterStoredSet,
 			setters.StoredProp.GoName, setterStoredSet,
 			setters.Stored.TypeName, setters.StoredProp.Name, setters.StoredProp.GoName, setterStoredSet)
@@ -5359,7 +5379,7 @@ func TestClassReceiverLifetime(t *testing.T) {
 	requireImage(t)
 	before, err := lib.%s()
 	if err != nil { t.Fatal(err) }
-	v, err := lib.New%s(%s)
+	v, err := lib.%s(%s)
 	if err != nil { t.Fatal(err) }
 	if err := v.Close(); err != nil { t.Fatal(err) }
 	after, err := lib.%s()
@@ -5370,7 +5390,7 @@ func TestClassReceiverLifetime(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	if afterClose != after { t.Fatalf("%s deinit count after second Close = %%d, want %%d", afterClose, after) }
 }
-`, deinitCounter.GoName, classRecv.GoName, lifetimeSampleArgs(len(classRecv.InitParams)),
+`, deinitCounter.GoName, classRecv.primaryConstructor(), lifetimeSampleArgs(len(classRecv.InitParams)),
 			deinitCounter.GoName, classRecv.TypeName,
 			deinitCounter.GoName, classRecv.TypeName)
 	}

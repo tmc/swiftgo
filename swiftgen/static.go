@@ -61,7 +61,7 @@ func (g *Generator) bindStaticGetter(d *swiftinterface.Decl) (Binding, string) {
 		return Binding{}, why
 	}
 	if strings.Contains(nominal, ".") && !g.valueChainType(nominal) {
-		return Binding{}, "nested receiver " + nominal + " is not part of an admitted value chain"
+		return Binding{}, "nested receiver " + nominal + " is not a resilient struct"
 	}
 	// The module the symbol names. For a member written in an extension it
 	// is the extension block's, which is what the extension-context

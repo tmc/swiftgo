@@ -17,7 +17,7 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	requireAcceptedBaseline(t, len(parsed.Decls), len(res.Accepted), len(res.Refused), 361)
+	requireAcceptedBaseline(t, len(parsed.Decls), len(res.Accepted), len(res.Refused), 407)
 
 	type row struct {
 		reason string
@@ -84,15 +84,15 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		"generic runtime witness table":         588,
 		"inlinable symbol resolution":           61,
 		"inout parameter storage":               50,
-		"macOS unavailable":                     63,
-		"mutating self storage":                 24,
+		"macOS unavailable":                     81,
+		"mutating self storage":                 21,
 		"nested extension":                      21,
-		"nested receiver value chain":           68,
+		"nested receiver kind":                  8,
 		"non-final class metatype dispatch":     3,
 		"parameter type lowering":               1,
 		"protocol witness dispatch":             23,
 		"receiver inheritance":                  3,
-		"receiver initializer selection":        191,
+		"receiver initializer selection":        190,
 		"receiver inout storage":                1,
 		"receiver method selection":             116,
 		"receiver parent kind":                  60,
@@ -264,6 +264,8 @@ func swiftUIFirstBlockerFamily(reason string) (string, bool) {
 		return "inout parameter storage", true
 	case strings.HasPrefix(reason, "nested receiver ") && strings.HasSuffix(reason, " is not part of an admitted value chain"):
 		return "nested receiver value chain", true
+	case strings.HasPrefix(reason, "nested receiver ") && strings.HasSuffix(reason, " is not a resilient struct"):
+		return "nested receiver kind", true
 	case strings.HasPrefix(reason, "member of extension ") && strings.HasSuffix(reason, "; no receiver wrapper is built for that type"):
 		return "extension receiver wrapper", true
 	case strings.HasPrefix(reason, "initializer of extension "):

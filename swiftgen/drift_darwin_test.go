@@ -641,13 +641,6 @@ func genArgs(man Manifest, iface, out string) []string {
 	if len(man.SwiftEnv) > 0 {
 		args = append(args, "-swiftenv", strings.Join(man.SwiftEnv, ","))
 	}
-	// The value-chain admission is an argument to the generation, so a
-	// regeneration that dropped it would emit a smaller package and report
-	// the committed one as stale — which reads as drift in the interface
-	// rather than as a flag this gate forgot to pass.
-	if len(man.ValueChains) > 0 {
-		args = append(args, "-valuechains", strings.Join(man.ValueChains, ","))
-	}
 	// The remaining four are the inputs schema 2 added. Before it, a
 	// regeneration ran without them and the byte comparison failed, which
 	// this gate reported as the committed output being stale -- so its own

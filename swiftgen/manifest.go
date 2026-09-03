@@ -109,12 +109,6 @@ type Manifest struct {
 	LibraryIdentity *LibraryIdentity `json:"library_identity,omitempty"`
 	SwiftFlags      []string         `json:"swiftflags,omitempty"`
 	SwiftEnv        []string         `json:"swiftenv,omitempty"`
-	// ValueChains is [Generator.ValueChains], recorded because it is an
-	// argument to the generation and a regeneration without it emits a
-	// different package. An admission that a package was built with and
-	// that its manifest does not name is an admission nobody can point at
-	// afterwards.
-	ValueChains []string `json:"valuechains,omitempty"`
 
 	// Imports is the -imports list: the interfaces read for their public
 	// nominal kinds, so that an extension of a type from another module
@@ -369,7 +363,6 @@ func (g *Generator) Manifest(res *Result) (Manifest, error) {
 		Library:      g.Library,
 		SwiftFlags:   g.SwiftFlags,
 		SwiftEnv:     g.SwiftEnv,
-		ValueChains:  g.ValueChains,
 		SwiftImports: g.SwiftImports,
 		Compatibility: Compatibility{
 			Generator:        "swiftgen",

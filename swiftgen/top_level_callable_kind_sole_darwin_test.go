@@ -21,7 +21,7 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 361)
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 407)
 
 	target := make(map[int]bool)
 	kinds := make(map[swiftinterface.DeclKind]int)
@@ -46,8 +46,12 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 	// what the counterfactual asks about. That is the whole 1188 -> 389 drop.
 	// No subscript survives it: every subscript in this fixture carries a
 	// blocking verdict of its own, so the kind gate is not what refuses it.
+	// The value chain admitted by shape then took 1 init and 42 vars out of
+	// this population: members of a nested non-frozen struct that used to be
+	// refused for their kind now reach the receiver route and are accepted
+	// or refused there, so the kind gate no longer sees them.
 	wantKinds := map[swiftinterface.DeclKind]int{
-		swiftinterface.KindInit: 257, swiftinterface.KindVar: 132,
+		swiftinterface.KindInit: 256, swiftinterface.KindVar: 90,
 	}
 	if !reflect.DeepEqual(kinds, wantKinds) {
 		t.Fatalf("callable-kind population = %#v, want %#v", kinds, wantKinds)
@@ -89,17 +93,19 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 	if accounted != len(target) {
 		t.Fatalf("counterfactual accounted for %d of %d target declarations", accounted, len(target))
 	}
-	// Observed from the lifted run. Every one of the 389 is still refused
+	// Observed from the lifted run. Every one of the 346 is still refused
 	// after the kind gate is lifted, and the receiver path is what refuses
-	// them: 314 fail receiver method selection alone. gained/lost/changed is
+	// them: 271 fail receiver method selection alone. gained/lost/changed is
 	// 0/0/0 below, so the measured worth of the kind gate is zero accepted
 	// declarations — the kinds it blocks would be blocked by the receiver
-	// path regardless.
+	// path regardless. The 43 that left this population when the value chain
+	// was admitted by shape were all in the method-selection bucket: 314
+	// became 271, and the other five buckets did not move.
 	wantBlockers := map[string]int{
 		"extension receiver wrapper": 3,
 		"frozen receiver":            20,
 		"generic receiver parent":    50,
-		"receiver method selection":  314,
+		"receiver method selection":  271,
 		"receiver parent kind":       1,
 		"static member metatype":     1,
 	}

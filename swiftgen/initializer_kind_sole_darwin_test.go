@@ -14,7 +14,6 @@ import (
 
 type initializerCensusWant struct {
 	module, framework, version, library, positive string
-	chains                                        []string
 	total, accepted, refused, population          int
 	blockers                                      map[string]int
 }
@@ -58,27 +57,23 @@ func TestInitializerCensus(t *testing.T) {
 		t.Fatalf("xcrun --show-sdk-path: %v", err)
 	}
 	sdk := strings.TrimSpace(string(sdkOut))
-	cryptokitChains := []string{
-		"SHA256", "SHA384", "SHA512", "SHA3_256", "SHA3_384", "SHA3_512",
-		"Insecure.SHA1", "Insecure.MD5", "HPKE.Ciphersuite",
-	}
 	tests := []initializerCensusWant{
 		{
 			module: "CryptoKit", framework: "CryptoKit", version: "A",
 			library:  "/System/Library/Frameworks/CryptoKit.framework/CryptoKit",
-			positive: "$s9CryptoKit12SymmetricKeyV8bitCountSivg", chains: cryptokitChains,
-			total: 617, accepted: 59, refused: 558, population: 15,
+			positive: "$s9CryptoKit12SymmetricKeyV8bitCountSivg",
+			total:    617, accepted: 71, refused: 546, population: 9,
 			blockers: map[string]int{
 				"generic receiver parent": 1,
 				"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 2,
-				"receiver method is ambiguous or unsupported":                                                                  12,
+				"receiver method is ambiguous or unsupported":                                                                  6,
 			},
 		},
 		{
 			module: "Foundation", framework: "Foundation", version: "C",
 			library:  "/System/Library/Frameworks/Foundation.framework/Foundation",
 			positive: "$s10Foundation3URLV15fileURLWithPathACSSh_tcfC",
-			total:    6645, accepted: 268, refused: 6377, population: 135,
+			total:    6645, accepted: 405, refused: 6240, population: 108,
 			blockers: map[string]int{
 				"frozen receiver":         1,
 				"generic receiver parent": 7,
@@ -86,7 +81,7 @@ func TestInitializerCensus(t *testing.T) {
 				"member of extension AttributedString; no receiver wrapper is built for that type":                             7,
 				"method of extension URL is ambiguous or unsupported":                                                          1,
 				"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 1,
-				"receiver method is ambiguous or unsupported":                                                                  113,
+				"receiver method is ambiguous or unsupported":                                                                  86,
 				"receiver parent has inheritance or conformance":                                                               3,
 				"receiver parent is not a resilient struct":                                                                    1,
 			},
@@ -95,13 +90,13 @@ func TestInitializerCensus(t *testing.T) {
 			module: "SwiftUI", framework: "SwiftUI", version: "A",
 			library:  "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
 			positive: "$s7SwiftUI19HorizontalAlignmentV6centerACvgZ",
-			total:    6151, accepted: 361, refused: 5790, population: 257,
+			total:    6151, accepted: 407, refused: 5744, population: 256,
 			blockers: map[string]int{
 				"frozen receiver":         12,
 				"generic receiver parent": 50,
 				"member of extension AttributedTextSelection; no receiver wrapper is built for that type": 2,
 				"member of extension DropProposal; no receiver wrapper is built for that type":            1,
-				"receiver method is ambiguous or unsupported":                                             191,
+				"receiver method is ambiguous or unsupported":                                             190,
 				"receiver parent is not a resilient struct":                                               1,
 			},
 		},
@@ -188,7 +183,7 @@ func runInitializerCensus(t *testing.T, sdk string, want initializerCensusWant) 
 		Module: want.module, Library: want.library, Interface: iface,
 		Header: parsed.Header, Require: &require, MinimumMacOS: "26.0",
 		Decls: parsed.Decls, Protocols: parsed.Protocols, Typealiases: parsed.Typealiases,
-		Probe: probe, ValueChains: want.chains, skipSoleMetrics: true,
+		Probe: probe, skipSoleMetrics: true,
 	}
 	base, err := g.Generate()
 	if err != nil {

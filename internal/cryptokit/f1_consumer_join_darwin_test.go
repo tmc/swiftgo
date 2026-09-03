@@ -221,28 +221,6 @@ func f1SDKBuild(root string) (string, error) {
 	return strings.TrimSpace(rest[:close]), nil
 }
 
-// f1ValueChains derives the value-chain admission list from the frozen closure
-// by rule, exactly as the swiftgen F1 gate's f1ClosureValueChains does: every
-// closure identity of the form "Module..Name" is a nominal the closure itself
-// named. Nothing is added by hand, because a hand-picked chain list is a
-// self-defined population.
-func f1ValueChains(module string, closure []f1Decl) []string {
-	prefix := module + ".."
-	var out []string
-	for _, d := range closure {
-		if !strings.HasPrefix(d.Identity, prefix) {
-			continue
-		}
-		name := strings.TrimPrefix(d.Identity, prefix)
-		if strings.ContainsAny(name, ".<>") {
-			continue
-		}
-		out = append(out, name)
-	}
-	sort.Strings(out)
-	return out
-}
-
 // f1ConsumerArgs is everything the join reads. Every field a tooth mutates is
 // here, so a tooth substitutes one scratch input and leaves the rest frozen;
 // nothing in the tracked tree is written or reverted.
@@ -305,7 +283,6 @@ func f1Admit(args f1ConsumerArgs) (accepted, all []string, symbolOf map[string][
 		Decls: f.Decls, Probe: probe,
 		Protocols:   f.Protocols,
 		Typealiases: f.Typealiases,
-		ValueChains: f1ValueChains(s.Module, s.Closure),
 	}
 	res, err := g.Generate()
 	if err != nil {
@@ -846,9 +823,6 @@ func TestF1ConsumerMutationTeeth(t *testing.T) {
 		for _, d := range live.scenario.Closure {
 			args.scenario.Closure = append(args.scenario.Closure,
 				f1Decl{Index: d.Index, Identity: strings.ReplaceAll(d.Identity, from, to)})
-		}
-		if f1ValueChains(args.scenario.Module, args.scenario.Closure)[0] == f1ValueChains(live.scenario.Module, live.scenario.Closure)[0] {
-			t.Fatal("the swap did not change the derived value chains; this tooth never applied")
 		}
 		bad := f1ConsumerCheck(h, args)
 		if len(bad) == 0 {

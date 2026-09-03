@@ -26,7 +26,7 @@ for a future generator repository are recorded in
 swiftgo inspect <interface> <Module>
 swiftgo gen -macos <version> [-arch arm64|arm64e] [-imports list] [-select path]
     [-substitutions path] [-swiftflags list] [-swiftenv list] [-swiftimports list]
-    [-valuechains list] <interface> <Module> <library> -o <dir>
+    <interface> <Module> <library> -o <dir>
 swiftgo census -config path -o report.json
 swiftgo ledger write -conformance path -o ledger.json
 swiftgo ledger check -conformance path -ledger ledger.json

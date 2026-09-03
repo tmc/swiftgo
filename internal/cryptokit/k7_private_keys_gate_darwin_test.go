@@ -87,20 +87,6 @@ func TestK7NestedPrivateKeysAreCommitted(t *testing.T) {
 		t.Errorf("conformance is missing nested private-key bindings: %v", want)
 	}
 
-	manifest, err := swiftgen.ReadManifest(".")
-	if err != nil {
-		t.Fatal(err)
-	}
-	selected := make(map[string]bool)
-	for _, name := range manifest.ValueChains {
-		selected[name] = true
-	}
-	for _, test := range k7PrivateKeys() {
-		if !selected[test.name] {
-			t.Errorf("swiftgen.json does not select %s", test.name)
-		}
-	}
-
 	samplesData, err := os.ReadFile("verify_samples.json")
 	if err != nil {
 		t.Fatal(err)

@@ -513,11 +513,7 @@ func (g *Generator) constructorFor(name string) (Constructor, bool) {
 	receivers, _ := g.receiverBindings()
 	for _, r := range receivers {
 		if r.TypeName == name && !r.IsClass {
-			cName := "New" + r.GoName
-			if len(r.Initializers) > 0 {
-				cName = r.Initializers[0].GoName
-			}
-			return Constructor{GoName: cName, Labels: r.InitLabels, Params: r.InitParams}, true
+			return Constructor{GoName: r.primaryConstructor(), Labels: r.InitLabels, Params: r.InitParams}, true
 		}
 	}
 	return Constructor{}, false

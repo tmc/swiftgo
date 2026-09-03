@@ -113,29 +113,6 @@ func f1Library(module string) string {
 // single declaration is considered, the interface's own header, and a real
 // symbol probe against the framework image. Anything else would measure a
 // different planner than the one that publishes the census.
-// f1ClosureValueChains derives the value-chain admission list from a frozen
-// closure by rule: every closure identity of the form "Module..Name" is a
-// nominal the closure itself named, and Name enters the list. Nothing is added
-// by hand.
-func f1ClosureValueChains(module string, closure []f0Decl) []string {
-	prefix := module + ".."
-	var out []string
-	for _, d := range closure {
-		if !strings.HasPrefix(d.Identity, prefix) {
-			continue
-		}
-		name := strings.TrimPrefix(d.Identity, prefix)
-		if strings.ContainsAny(name, ".<>") {
-			// A generic spelling or a nested path is not a value-chain
-			// name; the field takes a plain nominal.
-			continue
-		}
-		out = append(out, name)
-	}
-	sort.Strings(out)
-	return out
-}
-
 func f1Measure(root string, s *f0Scenario, config string) (f1Record, []swiftinterface.Decl, error) {
 	path := filepath.Join(root, s.InterfaceRelative)
 	f, err := swiftinterface.ParseModuleFile(path, s.Module)
@@ -173,7 +150,6 @@ func f1Measure(root string, s *f0Scenario, config string) (f1Record, []swiftinte
 	case "binding":
 		g.Protocols = f.Protocols
 		g.Typealiases = f.Typealiases
-		g.ValueChains = f1ClosureValueChains(s.Module, s.Closure)
 	default:
 		return f1Record{}, nil, fmt.Errorf("unknown planner config %q", config)
 	}
