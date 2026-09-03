@@ -107,7 +107,13 @@ func TestInitializerCensus(t *testing.T) {
 			// AffineTransform, CharacterSet, Date, DateInterval, IndexPath,
 			// IndexSet, Locale, PersonNameComponents, URL, URLComponents
 			// and UUID; the population is unchanged.
-			total: 6645, accepted: 598, refused: 6047, population: 186,
+			// 598 -> 599 with the receiver-member-widen slice
+			// (docs/specs/receiver-member-widen-2026-09-03.md):
+			// URL.stopAccessingSecurityScopedResource, a Void method
+			// of a receiver with witness properties, is bound. The
+			// population is unchanged: no Foundation initializer takes
+			// a Float or an Int? with otherwise-supported parameters.
+			total: 6645, accepted: 599, refused: 6046, population: 186,
 			blockers: map[string]int{
 				"frozen receiver":         3,
 				"generic receiver parent": 15,
