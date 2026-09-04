@@ -94,12 +94,35 @@ func TestCoreVideoCVImageSizeSDKRoundTripWithPolarityProof(t *testing.T) {
 	}
 
 	origStr := string(originalContent)
-	targetAppend := "args = append(args, swiftcall.Int(uintptr(a0)))\n\targs = append(args, swiftcall.Int(uintptr(a1)))"
-	swappedAppend := "args = append(args, swiftcall.Int(uintptr(a1)))\n\targs = append(args, swiftcall.Int(uintptr(a0)))"
+	targetAppend := `func (lib *Handle) NewCVImageSize(a0 int, a1 int) (*CVImageSize, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planCVImageSizeMetadata.Execute(lib.symCVImageSizeMetadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 2)
+	args = append(args, swiftcall.Int(uintptr(a0)))
+	args = append(args, swiftcall.Int(uintptr(a1)))`
+	swappedAppend := `func (lib *Handle) NewCVImageSize(a0 int, a1 int) (*CVImageSize, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planCVImageSizeMetadata.Execute(lib.symCVImageSizeMetadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 2)
+	args = append(args, swiftcall.Int(uintptr(a1)))
+	args = append(args, swiftcall.Int(uintptr(a0)))`
 
 	mutatedContent := strings.Replace(origStr, targetAppend, swappedAppend, 1)
 	if mutatedContent == origStr {
-		t.Fatalf("failed to apply argument swap mutation (no-op replacement)")
+		t.Fatalf("failed to apply argument swap mutation: anchor not found in NewCVImageSize")
+	}
+	if !strings.Contains(mutatedContent, swappedAppend) {
+		t.Fatalf("swapped arguments not found in mutated NewCVImageSize")
 	}
 	if err := os.WriteFile(genGoPath, []byte(mutatedContent), 0644); err != nil {
 		t.Fatal(err)
@@ -120,11 +143,34 @@ func TestCoreVideoCVImageSizeSDKRoundTripWithPolarityProof(t *testing.T) {
 	}
 
 	// 3. Run RED arm 2 (Polarity Proof - Getter Result Mutation):
-	mutatedGetterContent := strings.Replace(origStr,
-		"return int(result.R1), nil",
-		"return int(result.R1) ^ 0xFF, nil", 1)
+	targetGetter := `func (v *CVImageSize) Width() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planCVImageSizeWidthGetter.Execute(v.lib.symCVImageSizeWidthGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
+}`
+	mutatedGetter := `func (v *CVImageSize) Width() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planCVImageSizeWidthGetter.Execute(v.lib.symCVImageSizeWidthGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1) ^ 0xFF, nil
+}`
+	mutatedGetterContent := strings.Replace(origStr, targetGetter, mutatedGetter, 1)
 	if mutatedGetterContent == origStr {
-		t.Fatalf("failed to apply getter result mutation (no-op replacement)")
+		t.Fatalf("failed to apply getter result mutation: anchor not found in CVImageSize.Width")
+	}
+	if !strings.Contains(mutatedGetterContent, "return int(result.R1) ^ 0xFF, nil") {
+		t.Fatalf("getter result mutation not found in mutated CVImageSize.Width")
 	}
 	if err := os.WriteFile(genGoPath, []byte(mutatedGetterContent), 0644); err != nil {
 		t.Fatal(err)
@@ -145,11 +191,44 @@ func TestCoreVideoCVImageSizeSDKRoundTripWithPolarityProof(t *testing.T) {
 	}
 
 	// 4. Run RED arm 3 (Polarity Proof - Buffer Under-allocation Mutation):
-	mutatedAllocContent := strings.Replace(origStr,
-		"value, err := swiftruntime.NewManagedValue(typ)",
-		"value, err := swiftruntime.NewManagedValue(typ); value.Discard()", 1)
+	targetAlloc := `func (lib *Handle) NewCVImageSize(a0 int, a1 int) (*CVImageSize, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planCVImageSizeMetadata.Execute(lib.symCVImageSizeMetadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 2)
+	args = append(args, swiftcall.Int(uintptr(a0)))
+	args = append(args, swiftcall.Int(uintptr(a1)))
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)`
+	mutatedAlloc := `func (lib *Handle) NewCVImageSize(a0 int, a1 int) (*CVImageSize, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planCVImageSizeMetadata.Execute(lib.symCVImageSizeMetadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 2)
+	args = append(args, swiftcall.Int(uintptr(a0)))
+	args = append(args, swiftcall.Int(uintptr(a1)))
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ); value.Discard()`
+	mutatedAllocContent := strings.Replace(origStr, targetAlloc, mutatedAlloc, 1)
 	if mutatedAllocContent == origStr {
-		t.Fatalf("failed to apply allocation mutation (no-op replacement)")
+		t.Fatalf("failed to apply allocation mutation: anchor not found in NewCVImageSize")
+	}
+	if !strings.Contains(mutatedAllocContent, "value.Discard()") {
+		t.Fatalf("allocation mutation not found in mutated NewCVImageSize")
 	}
 	if err := os.WriteFile(genGoPath, []byte(mutatedAllocContent), 0644); err != nil {
 		t.Fatal(err)
