@@ -6,7 +6,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"testing"
 )
@@ -138,17 +137,8 @@ func runTreeMutationTeeth(t *testing.T, pkg string, mutations []treeMutation) {
 	if err := controlGatesAreGreen(t, control, pkg, mutations); err != nil {
 		t.Fatalf("null control RED: %v", err)
 	}
-	workers := runtime.NumCPU() - 2
-	if workers < 2 {
-		workers = 2
-	}
-	sem := make(chan struct{}, workers)
 	for _, m := range mutations {
 		t.Run(m.name, func(t *testing.T) {
-			t.Parallel()
-			sem <- struct{}{}
-			defer func() { <-sem }()
-
 			dir := copyRepoTree(t, root)
 			path := filepath.Join(dir, filepath.FromSlash(m.file))
 			src, err := os.ReadFile(path)
