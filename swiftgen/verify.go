@@ -250,10 +250,10 @@ func sampleString(r, i int) string {
 }
 
 // swiftStringLiteral renders a Go string as a Swift string literal. Swift
-// source is UTF-8, so every scalar is written out as itself; only the two
-// characters that would end the literal are escaped.
+// source is UTF-8, so every printable scalar is written out as itself; control
+// characters and the characters that would end the literal are escaped.
 func swiftStringLiteral(s string) string {
-	r := strings.NewReplacer(`\`, `\\`, `"`, `\"`)
+	r := strings.NewReplacer(`\`, `\\`, `"`, `\"`, "\n", `\n`, "\r", `\r`, "\t", `\t`)
 	return `"` + r.Replace(s) + `"`
 }
 
