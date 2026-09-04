@@ -3671,9 +3671,9 @@
       "index": 359,
       "identity": "CryptoKit.SHA256Digest.hash:into=Swift.Hasher#true",
       "name": "hash",
-      "reason": "unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured",
+      "reason": "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
       "receiver_reasons": [
-        "unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured"
+        "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage"
       ]
     },
     {
@@ -3707,9 +3707,9 @@
       "index": 365,
       "identity": "CryptoKit.SHA384Digest.hash:into=Swift.Hasher#true",
       "name": "hash",
-      "reason": "unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured",
+      "reason": "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
       "receiver_reasons": [
-        "unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured"
+        "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage"
       ]
     },
     {
@@ -3743,9 +3743,9 @@
       "index": 371,
       "identity": "CryptoKit.SHA512Digest.hash:into=Swift.Hasher#true",
       "name": "hash",
-      "reason": "unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured",
+      "reason": "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
       "receiver_reasons": [
-        "unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured"
+        "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage"
       ]
     },
     {
@@ -3779,9 +3779,9 @@
       "index": 377,
       "identity": "CryptoKit.Insecure.SHA1Digest.hash:into=Swift.Hasher#true",
       "name": "hash",
-      "reason": "unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured",
+      "reason": "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
       "receiver_reasons": [
-        "unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured"
+        "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage"
       ]
     },
     {
@@ -3815,9 +3815,9 @@
       "index": 383,
       "identity": "CryptoKit.Insecure.MD5Digest.hash:into=Swift.Hasher#true",
       "name": "hash",
-      "reason": "unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured",
+      "reason": "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
       "receiver_reasons": [
-        "unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured"
+        "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage"
       ]
     },
     {
@@ -3851,9 +3851,9 @@
       "index": 389,
       "identity": "CryptoKit.SHA3_256Digest.hash:into=Swift.Hasher#true",
       "name": "hash",
-      "reason": "unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured",
+      "reason": "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
       "receiver_reasons": [
-        "unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured"
+        "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage"
       ]
     },
     {
@@ -3887,9 +3887,9 @@
       "index": 395,
       "identity": "CryptoKit.SHA3_384Digest.hash:into=Swift.Hasher#true",
       "name": "hash",
-      "reason": "unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured",
+      "reason": "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
       "receiver_reasons": [
-        "unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured"
+        "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage"
       ]
     },
     {
@@ -3923,9 +3923,9 @@
       "index": 401,
       "identity": "CryptoKit.SHA3_512Digest.hash:into=Swift.Hasher#true",
       "name": "hash",
-      "reason": "unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured",
+      "reason": "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
       "receiver_reasons": [
-        "unsupported-shape: inout parameter of type Swift.Hasher; only a whole-word integer pointee's storage is measured"
+        "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage"
       ]
     },
     {

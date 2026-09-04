@@ -604,6 +604,14 @@ type MethodBinding struct {
 	// only answer is whether it threw and the receiver path compares
 	// values.
 	Throws bool
+	// HashInto marks a bound hash(into: inout Swift.Hasher). The Go method
+	// takes no parameters and answers the finalized Int: the Hasher is
+	// storage the method allocates, initializes with Hasher.init(), lends
+	// to the callee through the inout address in x0, and consumes with
+	// Hasher.finalize(). See hasher.go. Params and Labels are empty; Plan
+	// is the callee's own call, and the two stdlib calls have package-wide
+	// plans.
+	HashInto bool
 	// ValueResult and ValueResultGo name the resilient struct this method
 	// answers by value, empty when it answers Void or a scalar. The call
 	// writes it through the indirect-result register into storage the
@@ -1366,7 +1374,7 @@ func packageUsesFloat(res *Result) bool {
 		return true
 	}
 	for _, bind := range res.Bound {
-		if bind.Result == "float64" || bind.Result == "float32" || bind.ResultShape.file == swiftcall.KindFloat || containsFloat(bind.Params) || containsFloatShape(bind.ParamShapes) {
+		if bind.Result == "float64" || bind.Result == "float32" || bind.ResultShape.file == swiftcall.KindFloat || containsFloatShape([]shape{bind.ResultShape}) || containsFloat(bind.Params) || containsFloatShape(bind.ParamShapes) {
 			return true
 		}
 	}
@@ -1380,12 +1388,21 @@ func packageUsesFloat(res *Result) bool {
 			}
 		}
 		for _, property := range receiver.Properties {
-			if property.Type == "float64" || property.Type == "float32" {
+			if property.Type == "float64" || property.Type == "float32" || property.Type == "OptionalFloat64" || property.Type == "OptionalFloat32" {
 				return true
 			}
 		}
 	}
 	return false
+}
+
+// optionalPayloadKind is the kind of an optional shape's payload, or
+// shapeScalar's zero value for a shape that is not an optional.
+func optionalPayloadKind(s shape) shapeKind {
+	if s.kind == shapeOptional {
+		return s.elems[0].kind
+	}
+	return 0
 }
 
 // packageUsesVector reports whether any binding takes or returns a vector, and
@@ -1411,13 +1428,18 @@ func containsFloatShape(shapes []shape) bool {
 		if s.file == swiftcall.KindFloat || s.file == swiftcall.KindVector {
 			return true
 		}
+		// A Double? or Float? travels in integer words, but its
+		// decoder and renderer are written in terms of math.
+		if k := optionalPayloadKind(s); k == shapeDouble || k == shapeFloat {
+			return true
+		}
 	}
 	return false
 }
 
 func containsFloat(types []string) bool {
 	for _, typ := range types {
-		if typ == "float64" {
+		if typ == "float64" || typ == "float32" {
 			return true
 		}
 	}
@@ -1762,7 +1784,7 @@ func (g *Generator) receiverRefusalKind(d *swiftinterface.Decl, conformanceAdmit
 			return verdictReason(d)
 		}
 		goRes, ok := propertyGoType(d.Results[0])
-		unsupportedType := len(d.Results) != 1 || !ok || (goRes != "int" && goRes != "int64" && goRes != "string" && goRes != "bool" && goRes != "float64" && goRes != "float32" && goRes != "OptionalInt" && goRes != "OptionalString" && goRes != "OptionalBool")
+		unsupportedType := len(d.Results) != 1 || !ok || (goRes != "int" && goRes != "int64" && goRes != "string" && goRes != "bool" && goRes != "float64" && goRes != "float32" && goRes != "OptionalInt" && goRes != "OptionalString" && goRes != "OptionalBool" && goRes != "OptionalFloat64" && goRes != "OptionalFloat32")
 		if unsupportedType && !g.measureReceiverPropertyType {
 			return "unsupported property type"
 		}
@@ -1882,6 +1904,14 @@ func receiverDeclAccepted(receiver ReceiverBinding, d *swiftinterface.Decl) bool
 		// this method's. Matching on the name alone would credit an
 		// overload the generator refused to the one it bound.
 		for _, method := range receiver.Methods {
+			if method.HashInto {
+				// The bound method has no Go parameters, so the
+				// match is against the declaration's own shape.
+				if isHashInto(d) {
+					return true
+				}
+				continue
+			}
 			if d.Name != method.SwiftName || len(d.Params) != len(method.Params) {
 				continue
 			}
@@ -1930,6 +1960,12 @@ func receiverDeclSymbols(receiver ReceiverBinding, d *swiftinterface.Decl) []str
 		}
 	case swiftinterface.KindFunc:
 		for _, method := range receiver.Methods {
+			if method.HashInto {
+				if isHashInto(d) {
+					return []string{method.Symbol, hasherInitSymbol, hasherFinalizeSymbol}
+				}
+				continue
+			}
 			if d.Name != method.SwiftName || len(d.Params) != len(method.Params) ||
 				!receiverParamsMatch(d.Params, method.Params, method.Labels) {
 				continue
@@ -1985,15 +2021,17 @@ func receiverParamsMatch(params []swiftinterface.Param, types, labels []string) 
 		// The union of what both bound paths admit, deliberately.
 		// This decides whether a declaration is the one a bound member
 		// came from, so it has to admit exactly what the emitters
-		// admit — receiverGoType for the receiver path (which reaches
-		// Swift.String), and the raw-buffer spelling for the value
-		// chain. The two drifting apart is how a declaration gets
-		// emitted into the package and reported refused at the same
-		// time, the accounting defect
-		// TestE1RefusedOverloadIsNotCreditedToItsSiblings exists for.
+		// admit — receiverParamType for the receiver path (which
+		// reaches Swift.String and Swift.Int?), and the raw-buffer
+		// spelling for the value chain. The two drifting apart is how
+		// a declaration gets emitted into the package and reported
+		// refused at the same time, the accounting defect
+		// TestE1RefusedOverloadIsNotCreditedToItsSiblings exists for;
+		// it recurred here when Int? was admitted through
+		// receiverParams while this still asked receiverGoType.
 		t, ok := valueChainParamType(p.Type)
 		if !ok {
-			t, ok = receiverGoType(p.Type)
+			t, ok = receiverParamType(p.Type)
 		}
 		if !ok || p.InOut || t != types[i] || p.Label != labels[i] {
 			return false
@@ -3181,9 +3219,16 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 			continue
 		}
 		mb, ok := g.methodBinding(method, gr, typeName, goName)
-		if ok {
-			methods = append(methods, mb)
+		if !ok {
+			continue
 		}
+		if voidMethod(mb) && len(g.voidWitnesses(properties)) == 0 {
+			// A Void method with nothing to read back after the
+			// call would be bound on the evidence that it did not
+			// crash; see [voidMethod].
+			continue
+		}
+		methods = append(methods, mb)
 	}
 	sort.Slice(methods, func(i, j int) bool { return methods[i].GoName < methods[j].GoName })
 	if len(methods) == 0 && len(properties) == 0 && len(subscripts) == 0 {
@@ -3239,12 +3284,37 @@ func (g *Generator) methodBinding(d *swiftinterface.Decl, gr *receiverGroup, typ
 			return mb, true
 		}
 	}
+	if isHashInto(d) {
+		// hash(into:) is a Void method with an inout parameter, which
+		// neither the receiver path nor the value chain admits; its
+		// own arm is in hasher.go.
+		return g.hashIntoMethodBinding(d, gr, typeName, goName)
+	}
 	params, labels, ok := receiverParams(d.Params)
-	if !ok || len(d.Results) != 1 {
+	if !ok || len(d.Results) > 1 {
 		return MethodBinding{}, false
 	}
-	result, ok := goType(d.Results[0])
-	if !ok {
+	// A Void result is the empty spelling, which the mangler writes as
+	// the bare y before the argument tuple (valueChainMethodBinding
+	// measured it on CryptoKit's update(bufferPointer:)).
+	var result, swiftResult string
+	if len(d.Results) == 1 {
+		swiftResult = d.Results[0]
+		result, ok = goType(swiftResult)
+		if !ok {
+			return MethodBinding{}, false
+		}
+	} else if d.IsThrows || d.IsAsync || d.IsMutating {
+		// A Void method answers with what it did to the receiver, and
+		// the row that reads that back is written for the plain
+		// convention: x20 self, no result register. Combining it with
+		// the error box in x21 or with a suspension is unmeasured on
+		// this path, so those stay refused by the arms above rather
+		// than bound on the strength of a non-throwing measurement.
+		// A mutating Void method is K2's shape, admitted only by the
+		// value-chain route above, which records Mutating on the
+		// binding; falling through here would bind it as a plain
+		// method and misdescribe what the callee does with x20.
 		return MethodBinding{}, false
 	}
 	if d.IsAsync {
@@ -3266,7 +3336,7 @@ func (g *Generator) methodBinding(d *swiftinterface.Decl, gr *receiverGroup, typ
 		NominalKind:   gr.kind,
 		Params:        swiftParamTypes(d.Params),
 		Labels:        labels,
-		Result:        d.Results[0],
+		Result:        swiftResult,
 		// K closes the signature, as it does for a top-level
 		// function: AexThrower.fallible(_: Int) throws -> Int is
 		// $s12swiftfixture10AexThrowerV8fallibleyS2iKF.
@@ -3290,12 +3360,68 @@ func (g *Generator) methodBinding(d *swiftinterface.Decl, gr *receiverGroup, typ
 			Symbol: symbol,
 			Self:   swiftcall.SelfPointer,
 			Args:   planPlacements(params),
-			Result: planResult(result),
+			Result: methodPlanResult(result),
 			// x21 is read only where the callee's convention puts
 			// an error there.
 			Throws: d.IsThrows,
 		},
 	}, true
+}
+
+// methodPlanResult is the result convention of a receiver method: the one
+// [planResult] gives a Go result type, or no result at all for a Void
+// method, whose plan reads nothing back and whose effect is read through the
+// receiver's own properties afterwards.
+func methodPlanResult(goResult string) swiftcall.ResultSpec {
+	if goResult == "" {
+		return swiftcall.ResultSpec{Kind: swiftcall.ResultNone}
+	}
+	return planResult(goResult)
+}
+
+// voidMethod reports whether a bound method answers Void on the ordinary
+// receiver path: not the value chain's mutating call, whose Void answer is
+// what it wrote through x20, and not an async one.
+//
+// Such a method is admitted only where its receiver exposes a property the
+// differential can read after the call ([Generator.voidWitnesses]): the
+// package binds nothing it cannot verify, and "it did not crash" is not a
+// verification (the same rule [Generator.bind] applies to a top-level Void
+// function). The witness is the receiver's state, which is what a
+// non-mutating Void method of a struct that holds a reference, or of a
+// class, changes.
+func voidMethod(m MethodBinding) bool {
+	return m.Result == "" && !m.Mutating && !m.Async && m.ValueResult == ""
+}
+
+// voidWitnesses are the properties of a receiver that a Void method's
+// differential row reads after the call: every scalar or String getter the
+// property rows already compare on their own, in the order the wrapper
+// declares them. An owned-value property is a second indirect result and an
+// externally-oracled one has no Swift expression, so neither is a witness.
+func (g *Generator) voidWitnesses(properties []PropertyBinding) []PropertyBinding {
+	var out []PropertyBinding
+	for _, p := range properties {
+		if p.Name == "hashValue" || p.ValueResult != "" || g.hasExternalPropertyOracle(p) {
+			continue
+		}
+		out = append(out, p)
+	}
+	return out
+}
+
+// receiverParamTypes lists every Go parameter type a receiver's initializers
+// and methods take, so the generated value types they name (OptionalInt) are
+// declared whether or not any property or top-level binding names them.
+func receiverParamTypes(r ReceiverBinding) []string {
+	var out []string
+	for _, in := range r.initializers() {
+		out = append(out, in.Params...)
+	}
+	for _, m := range r.Methods {
+		out = append(out, m.Params...)
+	}
+	return out
 }
 
 // accessorIdentity renders the accessors a property or subscript declares, in
@@ -3570,8 +3696,8 @@ func receiverParams(params []swiftinterface.Param) ([]string, []string, bool) {
 	types := make([]string, len(params))
 	labels := make([]string, len(params))
 	for i, p := range params {
-		t, ok := receiverGoType(p.Type)
-		if !ok || p.InOut || (t != "int" && t != "int64" && t != "string" && t != "bool" && t != "float64") {
+		t, ok := receiverParamType(p.Type)
+		if !ok || p.InOut || (t != "int" && t != "int64" && t != "string" && t != "bool" && t != "float64" && t != "float32" && t != "OptionalInt") {
 			return nil, nil, false
 		}
 		if paramOwnershipReason(i, p) != "" {
@@ -3584,6 +3710,29 @@ func receiverParams(params []swiftinterface.Param) ([]string, []string, bool) {
 		types[i], labels[i] = t, p.Label
 	}
 	return types, labels, true
+}
+
+// receiverParamType is the Go type of one initializer or method parameter
+// of a receiver: [receiverGoType] plus Swift.Int?, which lowers to the
+// generated OptionalInt.
+//
+// The two additions this slice made are placed exactly as the top-level
+// shape path places them, and by the same measurements: a Float is the low
+// 32 bits of the next s register (mixIntDoubleFloat, abiReturnFloat), and
+// an Int? is two consecutive integer words, the payload first and a tag
+// second that is 0 for .some and 1 for .none (g1mxOptionalInt, optionalShape
+// in shape.go). What this path adds is expressing them on a receiver, whose
+// initializer additionally carries the metatype in x20 and, for a resilient
+// struct, the result buffer in x8; neither moves an argument register.
+func receiverParamType(spelling string) (string, bool) {
+	if t, ok := receiverGoType(spelling); ok {
+		return t, true
+	}
+	switch strings.TrimSpace(spelling) {
+	case "Swift.Int?", "Int?":
+		return "OptionalInt", true
+	}
+	return "", false
 }
 
 // receiverGoType is [goType] plus String, which a wrapper's initializer,
@@ -3652,6 +3801,16 @@ func receiverGoType(spelling string) (string, bool) {
 //     the payload cannot take (the placement optionalShape records for a
 //     top-level Bool? and b3axOptionalBool measured). The getter answers it
 //     in the low byte of x0 and nothing travels in x1.
+//   - OptionalFloat64 is Swift.Double? (and CGFloat?, TimeInterval?): a
+//     tag-word optional whose payload word is the Double's BITS. The getter
+//     answers `fmov x0, d0; mov w1, #0` for .some and `mov x0, #0; mov w1,
+//     #1` for .none; d0 carries nothing. Measured with swiftc -O
+//     -emit-assembly on TlxOptFloat and in TestTypeLowerProperties; the
+//     prediction it refuted (payload in d0, tag in x0) is the mutation arm
+//     TL-10.
+//   - OptionalFloat32 is Swift.Float?: five bytes packed in ONE word, the
+//     Float's bits in the low four and the tag in byte 4 (.none is
+//     0x1_0000_0000). Same measurement.
 func propertyGoType(spelling string) (string, bool) {
 	if t, ok := receiverGoType(spelling); ok {
 		return t, true
@@ -3663,6 +3822,10 @@ func propertyGoType(spelling string) (string, bool) {
 		return "OptionalString", true
 	case "Swift.Bool?", "Bool?":
 		return "OptionalBool", true
+	case "Swift.Double?", "Double?", "CoreFoundation.CGFloat?", "CoreGraphics.CGFloat?", "CGFloat?", "Foundation.TimeInterval?", "TimeInterval?":
+		return "OptionalFloat64", true
+	case "Swift.Float?", "Float?":
+		return "OptionalFloat32", true
 	}
 	return "", false
 }
@@ -3672,7 +3835,7 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 		return PropertyBinding{}, false
 	}
 	goResult, ok := propertyGoType(d.Results[0])
-	if !ok || (goResult != "int" && goResult != "int64" && goResult != "int32" && goResult != "int16" && goResult != "int8" && goResult != "uint" && goResult != "uint64" && goResult != "uint32" && goResult != "uint16" && goResult != "uint8" && goResult != "string" && goResult != "bool" && goResult != "float64" && goResult != "float32" && goResult != "OptionalInt" && goResult != "OptionalString" && goResult != "OptionalBool") {
+	if !ok || (goResult != "int" && goResult != "int64" && goResult != "int32" && goResult != "int16" && goResult != "int8" && goResult != "uint" && goResult != "uint64" && goResult != "uint32" && goResult != "uint16" && goResult != "uint8" && goResult != "string" && goResult != "bool" && goResult != "float64" && goResult != "float32" && goResult != "OptionalInt" && goResult != "OptionalString" && goResult != "OptionalBool" && goResult != "OptionalFloat64" && goResult != "OptionalFloat32") {
 		// Not a scalar, a String, or a lowered Optional. The one other
 		// shape with a measured lowering is a same-module resilient
 		// struct read from a value-chain receiver, which comes back
@@ -3750,11 +3913,13 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 	// x0 and the object word in x1. A plan that declared one would read
 	// x0 alone and hand the reader a nil object.
 	resultSpec := swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 1}
-	if goResult == "string" || goResult == "OptionalInt" || goResult == "OptionalString" {
+	if goResult == "string" || goResult == "OptionalInt" || goResult == "OptionalString" || goResult == "OptionalFloat64" {
 		// An Int? getter answers in two registers as well: the payload
 		// in x0 and, because an Int has no spare bits to hold it, a
 		// tag in x1 that is 1 for .none. Measured on the fixture in
-		// TestTypeLowerProperties, both directions.
+		// TestTypeLowerProperties, both directions. A Double? is the
+		// same two integer words with the Double's bits in x0; a
+		// Float? is one word and keeps Count 1.
 		resultSpec.Count = 2
 	} else if goResult == "float64" || goResult == "float32" {
 		resultSpec.Kind = swiftcall.ResultFloat
@@ -3766,7 +3931,7 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 			Result: resultSpec,
 		},
 	}
-	if goResult == "string" || goResult == "int64" || goResult == "int32" || goResult == "int16" || goResult == "int8" || goResult == "uint" || goResult == "uint64" || goResult == "uint32" || goResult == "uint16" || goResult == "uint8" || goResult == "OptionalInt" || goResult == "OptionalString" || goResult == "OptionalBool" {
+	if goResult == "string" || goResult == "int64" || goResult == "int32" || goResult == "int16" || goResult == "int8" || goResult == "uint" || goResult == "uint64" || goResult == "uint32" || goResult == "uint16" || goResult == "uint8" || goResult == "OptionalInt" || goResult == "OptionalString" || goResult == "OptionalBool" || goResult == "OptionalFloat64" || goResult == "OptionalFloat32" {
 		// Setters for unmeasured scalar widths stay unmeasured, and so
 		// does a setter taking an optional: what the getter answers
 		// in two result registers the setter takes in x0 and x1, and
@@ -3919,7 +4084,17 @@ func planResult(goResult string) swiftcall.ResultSpec {
 // planPlacements assigns one ArgSpec per Go parameter type, in source order,
 // using the carrier's exact placement rule.
 func planPlacements(params []string) []swiftcall.ArgSpec {
+	// The stack area is packed to the natural alignment of each value,
+	// as [alloc.place] packs it: for the word-wide types every slot
+	// begins at a word, and a Float that spills takes the next four
+	// aligned bytes rather than a whole word.
 	var ints, floats, stack int
+	spill := func(spec *swiftcall.ArgSpec, words int) {
+		offset := alignUp(stack, spec.Align)
+		spec.Stack = offset / 8
+		spec.StackByte = offset % 8
+		stack = offset + spec.Width*words
+	}
 	out := make([]swiftcall.ArgSpec, len(params))
 	for i, t := range params {
 		spec := swiftcall.ArgSpec{Width: 8, Align: 8, Reg: -1, Stack: -1}
@@ -3930,8 +4105,34 @@ func planPlacements(params []string) []swiftcall.ArgSpec {
 				spec.Reg = floats
 				floats++
 			} else {
-				spec.Stack = stack
-				stack++
+				spill(&spec, 1)
+			}
+		case "float32":
+			// A Float is the low 32 bits of one s register, consuming
+			// one index of the float file the way a Double does:
+			// mixIntDoubleFloat(Int, Double, Float) is x0, d0, s1.
+			// It is the placement the shape path gives a top-level
+			// Float (shape.go: width 4, align 4, KindFloat).
+			spec.Kind = swiftcall.KindFloat
+			spec.Width, spec.Align = 4, 4
+			if floats < 8 {
+				spec.Reg = floats
+				floats++
+			} else {
+				spill(&spec, 1)
+			}
+		case "OptionalInt":
+			// An Int? is two consecutive integer words, the payload
+			// first and the tag second (0 = .some, 1 = .none), the
+			// same two words the shape path places for a top-level
+			// Int? parameter (optionalShape: words 2, noneTag 1).
+			spec.Kind = swiftcall.KindInt
+			spec.Count = 2
+			if ints+2 <= 8 {
+				spec.Reg = ints
+				ints += 2
+			} else {
+				spill(&spec, 2)
 			}
 		case "string":
 			// A String is two consecutive integer words, the
@@ -3944,8 +4145,7 @@ func planPlacements(params []string) []swiftcall.ArgSpec {
 				spec.Reg = ints
 				ints += 2
 			} else {
-				spec.Stack = stack
-				stack += 2
+				spill(&spec, 2)
 			}
 		default: // int, bool
 			spec.Kind = swiftcall.KindInt
@@ -3953,8 +4153,7 @@ func planPlacements(params []string) []swiftcall.ArgSpec {
 				spec.Reg = ints
 				ints++
 			} else {
-				spec.Stack = stack
-				stack++
+				spill(&spec, 1)
 			}
 		}
 		out[i] = spec
@@ -4162,6 +4361,12 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 		}
 		emitPlan(&b, planVar(bind.GoName), bind.Plan)
 	}
+	if packageUsesHashInto(res) {
+		// The two stdlib calls around every bound hash(into:), emitted
+		// once: the plans are the same for every receiver.
+		emitPlan(&b, planVar(hasherInitPlanName), hasherInitPlan())
+		emitPlan(&b, planVar(hasherFinalizePlanName), hasherFinalizePlan())
+	}
 	for _, receiver := range res.Receivers {
 		emitPlan(&b, planVar(receiver.GoName+"Metadata"), receiver.MetadataPlan)
 		for _, in := range receiver.initializers() {
@@ -4247,6 +4452,11 @@ type handleSymbol struct{ name, field string }
 // apart.
 func handleSymbols(res *Result) []handleSymbol {
 	var out []handleSymbol
+	if packageUsesHashInto(res) {
+		// libswiftCore's, not the image's: Open resolves a $ss symbol
+		// through the runtime.
+		out = append(out, handleSymbol{hasherInitSymbol, symbolVar(hasherInitPlanName)}, handleSymbol{hasherFinalizeSymbol, symbolVar(hasherFinalizePlanName)})
+	}
 	for _, m := range res.Metadata {
 		out = append(out, handleSymbol{m.Symbol, symbolVar("Metadata" + m.GoName)})
 	}
@@ -4469,7 +4679,10 @@ func (g *Generator) emitHandle(b *bytes.Buffer, pkg string, res *Result) {
 		b.WriteString("\t} {\n")
 		b.WriteString("\t\tvar addr uintptr\n\t\tvar err error\n")
 		if packageUsesRuntime(res) {
-			b.WriteString("\t\tif strings.HasSuffix(s.name, \"Tj\") {\n\t\t\taddr, err = lib.runtime.Symbol(s.name)\n\t\t\tif err != nil {\n\t\t\t\taddr, err = image.Symbol(strings.TrimSuffix(s.name, \"Tj\"))\n\t\t\t}\n\t\t} else {\n\t\t\taddr, err = image.Symbol(s.name)\n\t\t}\n")
+			// A $ss symbol is the standard library's (Hasher.init and
+			// Hasher.finalize) and is resolved through the runtime,
+			// which is libswiftCore; the image is not asked for it.
+			b.WriteString("\t\tif strings.HasPrefix(s.name, \"$ss\") {\n\t\t\taddr, err = lib.runtime.Symbol(s.name)\n\t\t} else if strings.HasSuffix(s.name, \"Tj\") {\n\t\t\taddr, err = lib.runtime.Symbol(s.name)\n\t\t\tif err != nil {\n\t\t\t\taddr, err = image.Symbol(strings.TrimSuffix(s.name, \"Tj\"))\n\t\t\t}\n\t\t} else {\n\t\t\taddr, err = image.Symbol(s.name)\n\t\t}\n")
 		} else {
 			b.WriteString("\t\taddr, err = image.Symbol(s.name)\n")
 		}
@@ -4724,6 +4937,14 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 			g.emitValueChainMethod(b, pkg, receiver, method, self)
 			continue
 		}
+		if method.HashInto {
+			g.emitHashIntoMethod(b, pkg, receiver, method, self)
+			continue
+		}
+		if voidMethod(method) {
+			emitVoidMethod(b, receiver, method, self)
+			continue
+		}
 		// The doc comment names the Swift declaration this method calls
 		// and the module its symbol is mangled in. An overload set is
 		// several methods of one Swift name, so the Go name alone does
@@ -4828,20 +5049,51 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 	}
 }
 
+// emitVoidMethod writes one Void method of a receiver: the same call an
+// ordinary method makes, with no result register read. What the call did is
+// read back through the receiver's properties, which is how the differential
+// compares it (see [voidMethod]).
+func emitVoidMethod(b *bytes.Buffer, receiver ReceiverBinding, method MethodBinding, self string) {
+	typeName := receiver.GoName
+	fmt.Fprintf(b, "// %s calls %s.%s(%s), which answers Void; its effect is read back\n", method.GoName, receiver.TypeName, method.SwiftName, swiftSelector(method.Labels))
+	fmt.Fprintf(b, "// through the value's properties.\n")
+	if method.FromExtension {
+		fmt.Fprintf(b, "// It is declared in an extension of %s.\n", receiver.TypeName)
+	}
+	fmt.Fprintf(b, "// Its symbol is mangled in module %s.\n", method.ManglingModule)
+	fmt.Fprintf(b, "func (v *%s) %s(", typeName, method.GoName)
+	for i, typ := range method.Params {
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		fmt.Fprintf(b, "a%d %s", i, typ)
+	}
+	b.WriteString(") error {\n")
+	b.WriteString("\tif err := v.check(nil); err != nil { return err }\n")
+	b.WriteString("\targs := make([]swiftcall.Arg, 0, " + strconv.Itoa(len(method.Params)) + ")\n")
+	emitReceiverArgs(b, method.Params, "a", "", callerDestroysAll(method.Params))
+	fmt.Fprintf(b, "\t_, err := %s.Execute(v.lib.%s, %s, 0, args)\n\truntime.KeepAlive(v)\n\treturn err\n}\n\n", planVar(typeName+method.GoName), symbolVar(typeName+method.GoName), self)
+}
+
 // emitReceiverArgs builds the argument words. callerDestroys says, per
 // parameter, whether a String temporary is released after the call: a
 // method or subscript argument always is (+0 guaranteed), an initializer
 // argument only when the interface spells it __shared or borrowing; a
 // plain initializer parameter is consumed by the callee and releasing it
 // here destroys storage the value now owns. The two String words go in one
-// Arg, count-and-flags first.
+// Arg, count-and-flags first. An empty fail is a method that answers only an
+// error.
 func emitReceiverArgs(b *bytes.Buffer, params []string, prefix, fail string, callerDestroys []bool) {
+	ret := "return " + fail + ", err"
+	if fail == "" {
+		ret = "return err"
+	}
 	for i, typ := range params {
 		name := fmt.Sprintf("%s%d", prefix, i)
 		switch typ {
 		case "string":
 			fmt.Fprintf(b, "\t%s, err := swiftstring.FromUTF8(%s)\n", stringVar(i), name)
-			fmt.Fprintf(b, "\tif err != nil { return %s, err }\n", fail)
+			fmt.Fprintf(b, "\tif err != nil { %s }\n", ret)
 			if i < len(callerDestroys) && callerDestroys[i] {
 				fmt.Fprintf(b, "\tdefer func() { _ = %s.Release() }()\n", stringVar(i))
 			}
@@ -4853,6 +5105,17 @@ func emitReceiverArgs(b *bytes.Buffer, params []string, prefix, fail string, cal
 			fmt.Fprintf(b, "\tif %s { args = append(args, swiftcall.Int(1)) } else { args = append(args, swiftcall.Int(0)) }\n", name)
 		case "float64":
 			fmt.Fprintf(b, "\targs = append(args, swiftcall.Float(math.Float64bits(%s)))\n", name)
+		case "float32":
+			// The bits of the Float in the low 32 of its s register,
+			// as emitArg writes a top-level one.
+			fmt.Fprintf(b, "\targs = append(args, swiftcall.Float(uint64(math.Float32bits(%s))))\n", name)
+		case "OptionalInt":
+			// Two words: the payload, then a tag word that is 0 for
+			// .some and 1 for .none, as emitArg writes a top-level
+			// Int? (the shape path's optional of a one-word payload).
+			fmt.Fprintf(b, "\tpay%d, tag%d := uintptr(0), uintptr(1)\n", i, i)
+			fmt.Fprintf(b, "\tif %s.Some {\n\t\tpay%d, tag%d = uintptr(%s.Value), 0\n\t}\n", name, i, i, name)
+			fmt.Fprintf(b, "\targs = append(args, swiftcall.Arg{Lo: pay%d, Hi: tag%d, Kind: swiftcall.KindInt})\n", i, i)
 		}
 	}
 }
@@ -4899,6 +5162,12 @@ func receiverResultExpr(goType string) string {
 	case "OptionalBool":
 		// One word: the low byte is 0, 1 or the .none byte 2.
 		return "\treturn OptionalBoolFromSpare(result.R1), nil\n}\n\n"
+	case "OptionalFloat64":
+		// The Double's bits in x0 and the tag in x1; d0 carries nothing.
+		return "\treturn OptionalFloat64FromTag(result.R1, result.R2), nil\n}\n\n"
+	case "OptionalFloat32":
+		// One packed word: the Float's bits low, the tag in byte 4.
+		return "\treturn OptionalFloat32FromWord(result.R1), nil\n}\n\n"
 	case "OptionalString":
 		// .none is the one two-word value whose object word is zero.
 		return "\tif result.R2 == 0 {\n\t\treturn OptionalString{}, nil\n\t}\n" +
@@ -4947,7 +5216,7 @@ func zeroValue(goType string) string {
 	switch goType {
 	case "string":
 		return `""`
-	case "OptionalInt", "OptionalString", "OptionalBool":
+	case "OptionalInt", "OptionalString", "OptionalBool", "OptionalFloat64", "OptionalFloat32":
 		return goType + "{}"
 	case "bool":
 		return "false"
@@ -5510,20 +5779,29 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 	fmt.Fprintf(&b, "// declaration compiled by Swift on identical arguments, and requires the\n")
 	fmt.Fprintf(&b, "// two to produce the same value.\n")
 	b.WriteString("func TestDifferential(t *testing.T) {\n\trequireImage(t)\n")
-	b.WriteString("\tswiftgen.Verify(t, swiftgen.Config{\n")
-	fmt.Fprintf(&b, "\t\tModule: %q,\n", g.Module)
+	// The oracle configuration, written once and reused by the hash(into:)
+	// differential below so that the two tests compile the same program
+	// against the same flags.
+	var cfg bytes.Buffer
+	fmt.Fprintf(&cfg, "\t\tModule: %q,\n", g.Module)
 	if len(g.SwiftImports) > 0 {
-		fmt.Fprintf(&b, "\t\tImports: %s,\n", stringSlice(g.SwiftImports))
+		fmt.Fprintf(&cfg, "\t\tImports: %s,\n", stringSlice(g.SwiftImports))
 	}
-	fmt.Fprintf(&b, "\t\tFlags:  %s,\n", stringSlice(g.SwiftFlags))
-	fmt.Fprintf(&b, "\t\tEnv:    %s,\n", stringSlice(g.SwiftEnv))
+	fmt.Fprintf(&cfg, "\t\tFlags:  %s,\n", stringSlice(g.SwiftFlags))
+	fmt.Fprintf(&cfg, "\t\tEnv:    %s,\n", stringSlice(g.SwiftEnv))
 	// A value of @objc protocol type has no Swift literal: the row's Swift
 	// side needs a conforming TYPE, and no expression declares one. The
 	// program declares it ahead of the expectations.
 	if pre := delegateConformers(&Result{Bound: bound}); pre != "" {
-		fmt.Fprintf(&b, "\t\tPreamble: %q,\n", pre)
+		fmt.Fprintf(&cfg, "\t\tPreamble: %q,\n", pre)
 	}
+	b.WriteString("\tswiftgen.Verify(t, swiftgen.Config{\n")
+	b.Write(cfg.Bytes())
 	b.WriteString("\t}, []swiftgen.Case{\n")
+	// hash(into:) rows are collected apart: they agree across the two
+	// processes only under one seed, so they are a separate test with its
+	// own contract (see hasher.go).
+	var hashCases bytes.Buffer
 	owned := g.ownedValues(bound, receivers)
 	for _, bind := range bound {
 		if bind.ValueResult != "" {
@@ -5640,9 +5918,45 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			if valueChainUndifferentiated(method) {
 				continue
 			}
+			if method.HashInto {
+				for row := 0; row < g.receiverSampleRows(receiver); row++ {
+					swiftArgs := g.receiverSwiftArgs(receiver, row)
+					fmt.Fprintf(&hashCases, "\t\t{\n")
+					fmt.Fprintf(&hashCases, "\t\t\tName: %q,\n", fmt.Sprintf("%s.hash(into:)/%d", receiver.TypeName, row))
+					fmt.Fprintf(&hashCases, "\t\t\tSwift: %q,\n", hashIntoSwiftExpr(receiver, swiftArgs))
+					fmt.Fprintf(&hashCases, "\t\t\tGo: func() string { return verify%s%s(%s) },\n", receiver.GoName, method.GoName, g.receiverGoArgs(receiver, method, row))
+					fmt.Fprintf(&hashCases, "\t\t},\n")
+				}
+				continue
+			}
 			for row := 0; row < g.receiverSampleRows(receiver); row++ {
 				swiftArgs := g.receiverSwiftArgs(receiver, row)
 				swiftExpr := receiver.TypeName + "(" + swiftArgs + ")." + method.SwiftName + "(" + receiverMethodSwiftArgs(receiver, method, row) + ")"
+				if voidMethod(method) {
+					// A Void method's row is the receiver's
+					// state after the call: Swift constructs
+					// the value, calls the method, and renders
+					// every witness property joined by "|";
+					// the Go side arrives at the same string
+					// through the binding and the getters.
+					var reads []string
+					for _, w := range g.voidWitnesses(receiver.Properties) {
+						reads = append(reads, "\\(v."+w.Name+")")
+					}
+					state := "\"" + strings.Join(reads, "|") + "\""
+					call := "v." + method.SwiftName + "(" + receiverMethodSwiftArgs(receiver, method, row) + ")"
+					if receiver.InitThrows {
+						swiftExpr = "{ () -> String in do { let v = try " + receiver.TypeName + "(" + swiftArgs + "); " + call + "; return \"ok:\" + " + state + " } catch { return \"threw\" } }()"
+					} else {
+						swiftExpr = "{ () -> String in let v = " + receiver.TypeName + "(" + swiftArgs + "); " + call + "; return " + state + " }()"
+					}
+					fmt.Fprintf(&b, "\t\t{\n")
+					fmt.Fprintf(&b, "\t\t\tName: %q,\n", fmt.Sprintf("%s.%s(%s)/%d", receiver.TypeName, method.SwiftName, swiftSelector(method.Labels), row))
+					fmt.Fprintf(&b, "\t\t\tSwift: %q,\n", swiftExpr)
+					fmt.Fprintf(&b, "\t\t\tGo: func() string { return verify%s%s(%s) },\n", receiver.GoName, method.GoName, g.receiverGoArgs(receiver, method, row))
+					fmt.Fprintf(&b, "\t\t},\n")
+					continue
+				}
 				if method.Async {
 					// An async member is awaited, and Swift's
 					// own awaited answer is still the
@@ -5698,6 +6012,9 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 		}
 	}
 	b.WriteString("\t})\n}\n")
+	if hashCases.Len() > 0 {
+		emitHashIntoDifferential(&b, cfg.String(), hashCases.String())
+	}
 	for _, bind := range bound {
 		if bind.ValueResult != "" {
 			properties := ownedValuePropertiesFor(owned, bind.ValueResult)
@@ -5773,6 +6090,10 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				b.WriteString("\t\treturn \"threw\"\n\t}\n")
 			} else {
 				b.WriteString(")\n\tif err != nil { panic(err) }\n")
+			}
+			if voidMethod(method) {
+				emitVoidVerifyTail(&b, g.voidWitnesses(receiver.Properties), method, receiver.InitThrows)
+				continue
 			}
 			fmt.Fprintf(&b, "\tgot, err := v.%s(", method.GoName)
 			first = true
@@ -5965,21 +6286,53 @@ func emitValueResultVerifyHelper(b *bytes.Buffer, bind Binding, property Propert
 	fmt.Fprintf(b, "\treturn %s\n}\n\n", verifyRender(property.Type))
 }
 
+// emitVoidVerifyTail finishes the verify helper of a Void method: the call,
+// one read per witness property, and the "|"-joined rendering the Swift side
+// of the row builds by interpolation. The receiver has been constructed and
+// bound to v by the caller.
+func emitVoidVerifyTail(b *bytes.Buffer, witnesses []PropertyBinding, method MethodBinding, initThrows bool) {
+	fmt.Fprintf(b, "\tif err := v.%s(", method.GoName)
+	for i := range method.Params {
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		fmt.Fprintf(b, "method%d", i)
+	}
+	b.WriteString("); err != nil { panic(err) }\n")
+	var parts []string
+	for i, w := range witnesses {
+		name := fmt.Sprintf("w%d", i)
+		fmt.Fprintf(b, "\t%s, err := v.%s()\n\tif err != nil { panic(err) }\n", name, w.GoName)
+		parts = append(parts, renderValue(w.Type, name))
+	}
+	b.WriteString("\tif err := v.Close(); err != nil { panic(err) }\n")
+	state := strings.Join(parts, " + \"|\" + ")
+	if initThrows {
+		state = "\"ok:\" + " + state
+	}
+	fmt.Fprintf(b, "\treturn %s\n}\n", state)
+}
+
 // verifyRender is the Go expression a verify helper returns for a value
 // of the given Go type, rendered the way Swift's print renders it. A
 // Double prints as 9.0 where fmt.Sprint prints 9, so a float result goes
 // through the package's swiftFloat renderer.
 func verifyRender(goType string) string {
+	return renderValue(goType, "got")
+}
+
+// renderValue is [verifyRender] for a named Go expression.
+func renderValue(goType, expr string) string {
 	switch goType {
 	case "float64":
-		return "swiftFloat(got)"
+		return "swiftFloat(" + expr + ")"
 	case "float32":
 		// At Float's own precision: widening 3.14159 to a Double and
 		// printing that gives 3.141590118408203, which Swift never
 		// prints (TestNarrowIntegerE2EWithPolarityProof).
-		return "swiftFloat32(got)"
+		return "swiftFloat32(" + expr + ")"
 	}
-	return "fmt.Sprint(got)"
+	return "fmt.Sprint(" + expr + ")"
 }
 
 func (g *Generator) receiverSwiftArgs(receiver ReceiverBinding, row int) string {
@@ -6040,6 +6393,12 @@ func receiverSampleSwift(typ string, row, i int) string {
 		return strconv.FormatBool(sampleBool(row, i))
 	case "float64":
 		return sampleFloat(row, i)
+	case "float32":
+		// The Double schedule narrowed to a Float on both sides, as
+		// sampleShape spells a top-level Float.
+		return "Float(" + sampleFloat(row, i) + ")"
+	case "OptionalInt":
+		return receiverSampleOptionalInt(row, i, true)
 	case "string":
 		// Swift source is UTF-8, so the same bytes appear on both
 		// sides: this writes the sample out as a Swift literal and
@@ -6048,6 +6407,24 @@ func receiverSampleSwift(typ string, row, i int) string {
 	default:
 		return "0"
 	}
+}
+
+// receiverSampleOptionalInt is the Int? sample at position i of row row,
+// spelled for Swift or for Go. Three of every four rows are .some and one is
+// .none, the schedule sampleShape uses for a top-level optional, so a binding
+// that confuses the two is wrong on some row whichever way it confuses them.
+func receiverSampleOptionalInt(row, i int, swift bool) string {
+	if (row+i)%4 == 3 {
+		if swift {
+			return "nil"
+		}
+		return "OptionalInt{}"
+	}
+	v := strconv.Itoa(sampleInt(row, i))
+	if swift {
+		return v
+	}
+	return "OptionalInt{Value: " + v + ", Some: true}"
 }
 
 // receiverSampleText is the sample String at position i of row row.
@@ -6078,6 +6455,10 @@ func receiverSampleGo(typ string, row, i int) string {
 		return strconv.FormatBool(sampleBool(row, i))
 	case "float64":
 		return sampleGoFloat(row, i)
+	case "float32":
+		return "float32(" + sampleGoFloat(row, i) + ")"
+	case "OptionalInt":
+		return receiverSampleOptionalInt(row, i, false)
 	case "string":
 		return strconv.Quote(receiverSampleText(row, i))
 	default:

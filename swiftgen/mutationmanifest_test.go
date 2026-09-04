@@ -255,6 +255,12 @@ var mutationManifest = []manifestEntry{
 		anchor: "uintptr(value.Pointer())+8, args)"},
 	{name: "the receiver Int64 lowering is removed", test: "TestPlan013LWCRMutationTeeth", gate: "TestPlan013LWCRRoundTrip", nullControl: "runTreeMutationTeeth",
 		anchor: "return \"int64\", true"},
+	{name: "the hash(into:) finalize call is skipped", test: "TestHasherIntoMutationTeeth", gate: "TestHasherIntoDifferential", nullControl: "runTreeMutationTeeth",
+		anchor: "swiftcall.Result{R1: (*hasher)[0]}, error(nil)"},
+	{name: "the hash(into:) Hasher.init call is skipped", test: "TestHasherIntoMutationTeeth", gate: "TestHasherIntoDifferential", nullControl: "runTreeMutationTeeth",
+		anchor: "Execute(v.lib.%s, 0, hasherAddr, nil)"},
+	{name: "the Hasher storage is smaller than MemoryLayout<Hasher>.size", test: "TestHasherIntoMutationTeeth", gate: "TestHasherStorageMeasured", nullControl: "runTreeMutationTeeth",
+		anchor: "hasherStorageWords = 1"},
 
 	// TestB4cNonTrivialInOutTeeth (b4b_inout_teeth_darwin_test.go).
 	{name: "the resilient parameter classified from its private stored fields", test: "TestB4cNonTrivialInOutTeeth", gate: "TestB4cNonTrivialInOutAdmission", nullControl: "runTreeMutationTeeth",
@@ -569,6 +575,16 @@ var mutationManifest = []manifestEntry{
 		anchor: "return OptionalBool{Value: result.R1&1 != 0, Some: result.R2&0xff != 1}, nil"},
 	{name: "the Bool? none is answered as some(false)", test: "TestTypeLowerMutationTeeth", gate: "TestTypeLowerProperties", nullControl: "runTypeLowerTeeth",
 		anchor: "if w&0xff == 0 {"},
+	{name: "the Double? payload is read from d0", test: "TestTypeLowerMutationTeeth", gate: "TestTypeLowerProperties", nullControl: "runTypeLowerTeeth",
+		anchor: "return OptionalFloat64FromTag(result.F[0][0], result.R1), nil"},
+	{name: "the Double? tag word is not read", test: "TestTypeLowerMutationTeeth", gate: "TestTypeLowerProperties", nullControl: "runTypeLowerTeeth",
+		anchor: "return OptionalFloat64FromTag(result.R1, 0), nil"},
+	{name: "the Double? payload word is converted, not bit-cast", test: "TestTypeLowerMutationTeeth", gate: "TestTypeLowerProperties", nullControl: "runTypeLowerTeeth",
+		anchor: "Value: float64(lo)"},
+	{name: "the Float? tag is read from x1", test: "TestTypeLowerMutationTeeth", gate: "TestTypeLowerProperties", nullControl: "runTypeLowerTeeth",
+		anchor: "return OptionalFloat32{Value: math.Float32frombits(uint32(result.R1)), Some: result.R2&0xff != 1}, nil"},
+	{name: "the Float? tag is read from the low byte", test: "TestTypeLowerMutationTeeth", gate: "TestTypeLowerProperties", nullControl: "runTypeLowerTeeth",
+		anchor: "if w&0xff == 1 {"},
 	{name: "the String? nil test reads the count word", test: "TestTypeLowerMutationTeeth", gate: "TestTypeLowerProperties", nullControl: "runTypeLowerTeeth",
 		anchor: "if result.R1 == 0 {"},
 	{name: "the String? none is answered as some", test: "TestTypeLowerMutationTeeth", gate: "TestTypeLowerProperties", nullControl: "runTypeLowerTeeth",
@@ -892,6 +908,7 @@ var untaggedTeethAllowlist = map[string]string{
 	"TestGeneratedNonFinalSubscriptCall": "runs one unmutated generated subscript getter/setter call as the default acceptance gate; it applies no mutation. Measured cost on DEV: 0.5s",
 	"TestPlan013CompoundBindingsExecute": "runs the six unmutated plan 013 initializer/getter pairs once as their execution gate; it applies no mutation. Measured cost on DEV: 1.4s",
 	"TestPlan013LWCRRoundTrip":           "generates the four plan 013 LightweightCodeRequirements bindings and runs their unmutated differential once. Measured cost on DEV: under 3s",
+	"TestHasherIntoDifferential":         "runs the unmutated generated TestHashIntoDifferential twice, once with SWIFT_DETERMINISTIC_HASHING set (Go and Swift must agree) and once without it (they must disagree, the negative control); it applies no mutation and iterates no case table. Measured cost on DEV: 2.7s, of which the two child runs are 1.3s and 0.6s (scratch/logs/hasher-second.log)",
 
 	// Both entries below are null controls, and a null control belongs in the
 	// default build: tagging it would mean the ordinary command can no longer

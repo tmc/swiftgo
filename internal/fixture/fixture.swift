@@ -3615,6 +3615,43 @@ public struct TlxOptBool {
     public init(a: Int) { self.a = a }
 }
 
+// TlxOptFloat answers Double? and Float?. A Double? is a tag-word optional
+// whose payload word is the Double's BITS: .some answers `fmov x0, d0; mov
+// w1, #0`, .none `mov x0, #0; mov w1, #1`, and d0 carries nothing. A Float?
+// is five bytes packed in one word: the Float's bits in the low four and the
+// tag in byte 4, so .none is x0 = 0x1_0000_0000. `zero` is the row that
+// separates .some(0.0) (x0 = 0, w1 = 0) from .none (x0 = 0, w1 = 1), and
+// `halfZero` the packed equivalent (x0 = 0 against x0 = 1<<32). CGFloat? and
+// TimeInterval? are Double? under other names; `interval` compiles to a
+// branch to `cg`.
+public struct TlxOptFloat {
+    public var a: Int
+    public var always: Double? { Double(a) * 1.5 }
+    public var never: Double? { nil }
+    public var zero: Double? { 0 }
+    public var signed: Double? { a > 0 ? Double(a) * 1.5 : nil }
+    public var halfAlways: Float? { Float(a) * 0.5 }
+    public var halfNever: Float? { nil }
+    public var halfZero: Float? { 0 }
+    public var halfSigned: Float? { a > 0 ? Float(a) * 0.5 : nil }
+    public var interval: TimeInterval? { a > 0 ? TimeInterval(a) : nil }
+    public var cg: CGFloat? { a > 0 ? CGFloat(a) : nil }
+    public init(a: Int) { self.a = a }
+}
+
+// TlxOptFloatStatic takes the same optionals as parameters through the
+// static-member path, where a Double? or Float? argument was measured to
+// travel as its result does: takeOptDouble tests the tag with `and w8, w1,
+// #0xff; cmp w8, #1` and reads the payload with `fmov d0, x0`; takeOptFloat
+// tests `and x8, x0, #0xff00000000; cmp x8, #0x100000000`. Each echo hands
+// the argument back, so a word built in the wrong place reads back wrong.
+public struct TlxOptFloatStatic {
+    public static func echoDouble(_ a: Double?) -> Double? { a }
+    public static func echoFloat(_ a: Float?) -> Float? { a }
+    public static func tagDouble(_ a: Double?) -> Int { a == nil ? -1 : 1 }
+    public static func tagFloat(_ a: Float?) -> Int { a == nil ? -1 : 1 }
+}
+
 /// TlxOptString measures a String? getter: .some answers the String's two
 /// words, .none answers two zero words. `long` is a heap String, so its
 /// object word is a real reference the reader has to release.
@@ -3858,3 +3895,108 @@ public struct OvxReport {
 }
 
 public func ovxMakeReport(_ seed: Int) -> OvxReport { OvxReport(seed: seed) }
+
+// MARK: - hasher-inout: hash(into: inout Swift.Hasher) on a bound receiver
+
+// hasherxSize, hasherxAlignment and hasherxStride are the stdlib's own
+// answer for the storage a Hasher needs. The generator carries the same
+// three numbers as constants, and the hasher gate compares the two: the
+// constant is what the generated Go allocates before it calls
+// Hasher.init(), so a constant smaller than this answer is a buffer the
+// callee overruns.
+public func hasherxSize() -> Int { MemoryLayout<Hasher>.size }
+public func hasherxAlignment() -> Int { MemoryLayout<Hasher>.alignment }
+public func hasherxStride() -> Int { MemoryLayout<Hasher>.stride }
+
+// HasherxPair declares hash(into:) explicitly, which is the shape the SDK
+// census counts: a synthesized conformance prints no hash(into:) line in a
+// .swiftinterface, so the 379 census rows are all explicit declarations.
+// The body combines the two fields asymmetrically so that a binding that
+// hashed only the first, or hashed them in the other order, answers a
+// different Int from Swift's own.
+public struct HasherxPair: Hashable {
+    public var a: Int
+    public var b: Int
+
+    public init(a: Int, b: Int) {
+        self.a = a
+        self.b = b
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(a)
+        hasher.combine(b &* 31)
+    }
+}
+
+// hasherxFinalizeMatchesHashValue is the Swift-side statement of what the
+// Go binding reproduces: Hasher.init(), hash(into:), Hasher.finalize() is
+// exactly hashValue. Its answer does not depend on the per-process Hasher
+// seed, so a plain differential against a separate Swift process can read
+// it; the seed-dependent Int itself is compared by the generated
+// TestHashIntoDifferential under SWIFT_DETERMINISTIC_HASHING.
+public func hasherxFinalizeMatchesHashValue(_ a: Int, _ b: Int) -> Bool {
+    var hasher = Hasher()
+    let pair = HasherxPair(a: a, b: b)
+    pair.hash(into: &hasher)
+    return hasher.finalize() == pair.hashValue
+}
+
+// MARK: - receiver-member-widen (rmw)
+//
+// The receiver path admitted an initializer or method parameter only when it
+// was an Int, Int64, String, Bool or Double, and a method only when it
+// answered one value. The three shapes below are the ones this slice widens
+// it by, each with a witness only the correct placement produces:
+//
+//   - RmwFloatInit.init(scale: Float, bias: Int): a Float travels in s0 and
+//     the Int in x0. `scaled` reads the Float back through arithmetic, so a
+//     Float delivered as its bits in an x register, or widened to a Double
+//     in d0, is a different number rather than the same one.
+//   - RmwOptionalInit.init(limit: Int?, bias: Int): an Int? is two integer
+//     words, the payload in x0 and a tag in x1 (0 = .some, 1 = .none), and
+//     the Int that follows it is in x2. `limited` folds both cases into one
+//     Int and `resolved` echoes the optional, so a tag word that was
+//     omitted (the Int lands in x1 and reads as a tag) or a payload that was
+//     swapped with the tag is a different answer.
+//   - RmwFloatInit.bump(_:) is a non-mutating Void method with an observable
+//     effect: the count it advances lives in a class box the struct holds,
+//     so the same value reads it back through `count`. A binding whose call
+//     plan never reaches the symbol leaves the count where it was.
+//
+// The weights are distinct so that a self pointer off by a word, or an
+// argument in a neighbouring register, is a wrong number and not a plausible
+// one.
+
+final class RmwCounter {
+    var count: Int = 0
+}
+
+public struct RmwFloatInit {
+    let counter = RmwCounter()
+    public var scale: Float
+    public var bias: Int
+    public init(scale: Float, bias: Int) {
+        self.scale = scale
+        self.bias = bias
+    }
+    // scaled is the Float witness of the initializer.
+    public var scaled: Float { scale * 4 + Float(bias) }
+    // count observes what bump did to the shared box.
+    public var count: Int { counter.count }
+    // bump advances the box: a Void answer, a visible effect.
+    public func bump(_ n: Int) { counter.count &+= n &* 3 &+ bias }
+}
+
+public struct RmwOptionalInit {
+    public var limit: Int?
+    public var bias: Int
+    public init(limit: Int?, bias: Int) {
+        self.limit = limit
+        self.bias = bias
+    }
+    // limited folds .some and .none into one Int the differential prints.
+    public var limited: Int { (limit ?? -1000) &* 7 &+ bias }
+    // resolved echoes the optional through the tag-word result path.
+    public var resolved: Int? { limit.map { $0 &+ bias } }
+}

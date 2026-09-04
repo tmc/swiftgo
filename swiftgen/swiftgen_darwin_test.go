@@ -635,6 +635,12 @@ func TestGenerateFixture(t *testing.T) {
 		"G1mxThreeArrays",
 		"G1mxThreeStrings",
 		"GetDestroyCount",
+		// hasher-inout added four fixture functions: three MemoryLayout<Hasher>
+		// measurements and the finalize-equals-hashValue oracle (176 -> 180).
+		"HasherxAlignment",
+		"HasherxFinalizeMatchesHashValue",
+		"HasherxSize",
+		"HasherxStride",
 		// B4: the trivial inout. Its Go signature takes *int, and it is
 		// the first accepted binding whose Swift declaration returns
 		// Void: what it answers with is the writeback.
@@ -755,6 +761,12 @@ func TestGenerateFixture(t *testing.T) {
 		"T3xPairGet",
 		"T3xPairSet",
 		"T3xReadOnlyGet",
+		// Double? and Float? static members: the optional-float argument
+		// builder's round-trip witness (docs/specs/optfloat-prop-2026-09-03.md).
+		"TlxOptFloatStaticEchoDouble",
+		"TlxOptFloatStaticEchoFloat",
+		"TlxOptFloatStaticTagDouble",
+		"TlxOptFloatStaticTagFloat",
 		// B4's resilient-struct inout. The binding takes the handle
 		// itself rather than a pointer to a Go word, because the value
 		// it addresses is Swift's.
@@ -1683,7 +1695,8 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// lifted enum, which has no receiver route.
 		// 29 -> 31: AexThrowingInitText.text and AexSharedInitText.text
 		// (abi-edge-throwing-init).
-		"property accessor is unresolved or unsupported": 31,
+		// 31 -> 32: RmwOptionalInit.limit.getter (receiver-member-widen).
+		"property accessor is unresolved or unsupported": 32,
 		"receiver parent is not a resilient struct":      2,
 		// D1 split the string above. It covered four unrelated
 		// mechanisms; these two name two of them, and the classifier's

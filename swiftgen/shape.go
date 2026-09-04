@@ -78,6 +78,11 @@ type shape struct {
 	// tag-word one is the payload word followed by a tag word.
 	noneTag int
 	spare   bool
+	// tagByte is set for a packed optional: one integer word carrying a
+	// payload narrower than the word in its low bytes and the tag in the
+	// byte at this index (Float? carries the Float's bits in the low four
+	// bytes and the tag in byte 4). Zero means the optional is not packed.
+	tagByte int
 	// array: elems[0] is the element shape and elemMangled is the runtime
 	// mangled name of the element type, which the generated package hands
 	// to swiftarray to resolve the element and Array metadata.
@@ -828,6 +833,25 @@ func (g *Generator) optionalShape(typ, inner string) (shape, string) {
 		s.spare, s.words, s.noneTag = true, 1, 2
 	case p.kind == shapeScalar && (p.goType == "int" || p.goType == "int64"):
 		s.spare, s.words, s.noneTag = false, 2, 1
+	case p.kind == shapeDouble:
+		// A Double fills its word and has no spare bits, so Double? is
+		// a tag-word optional like Int?: the payload's BITS travel in
+		// x0 and the tag in x1, and nothing travels in d0. Measured
+		// with swiftc -O -emit-assembly on the fixture's TlxOptFloat
+		// getters (`fmov x0, d0; mov w1, #0` for .some, `mov x0, #0;
+		// mov w1, #1` for .none) and on takeOptDouble, whose nil test
+		// is `and w8, w1, #0xff; cmp w8, #1` and whose payload read is
+		// `fmov d0, x0`. The prediction this refuted was payload in
+		// d0 with the tag in x0; see docs/specs/optfloat-prop-2026-09-03.md.
+		s.spare, s.words, s.noneTag = false, 2, 1
+	case p.kind == shapeFloat:
+		// A Float is four bytes, so Float? is five: the Float's bits
+		// in the low four and the tag byte at index 4, and the whole
+		// five bytes travel packed in ONE integer word. Measured the
+		// same way: halfNever answers `mov x0, #0x100000000`,
+		// halfAlways `fmov w0, s0`, and takeOptFloat's nil test is
+		// `and x8, x0, #0xff00000000; cmp x8, #0x100000000`.
+		s.spare, s.words, s.noneTag, s.tagByte = false, 1, 1, 4
 	case p.kind == shapeStruct && p.file == swiftcall.KindFloat:
 		return shape{}, fmt.Sprintf("optional of %s has a floating-point payload; where the tag travels beside a payload in the d registers is unmeasured", inner)
 	case p.kind == shapeStruct && p.frozen && p.words == 1:

@@ -863,6 +863,14 @@ func emitArg(b *bytes.Buffer, name string, pos int, s shape) {
 			fmt.Fprintf(b, "\targs = append(args, swiftcall.Int(w%d))\n", pos)
 			return
 		}
+		if s.tagByte > 0 {
+			// One word: the payload's bits in the low bytes and the
+			// tag in byte tagByte, 0 for .some and 1 for .none.
+			fmt.Fprintf(b, "\tw%d := uintptr(%d) << %d\n", pos, s.noneTag, 8*s.tagByte)
+			fmt.Fprintf(b, "\tif %s.Some {\n\t\tw%d = %s\n\t}\n", name, pos, optionalPayloadWord(s.elems[0], name+".Value"))
+			fmt.Fprintf(b, "\targs = append(args, swiftcall.Int(w%d))\n", pos)
+			return
+		}
 		// Two words: the payload, then a tag word that is 0 for .some
 		// and 1 for .none.
 		fmt.Fprintf(b, "\tpay%d, tag%d := uintptr(0), uintptr(%d)\n", pos, pos, s.noneTag)
@@ -948,6 +956,12 @@ func optionalPayloadWord(p shape, value string) string {
 		return "boolWord(" + value + ")"
 	case p.kind == shapeStruct:
 		return fmt.Sprintf("uintptr(%s.%s)", value, exportName(p.fields[0].name))
+	case p.kind == shapeDouble:
+		// The payload word is the Double's bits, not a d register.
+		return "uintptr(math.Float64bits(" + value + "))"
+	case p.kind == shapeFloat:
+		// The low four bytes of the packed word.
+		return "uintptr(math.Float32bits(" + value + "))"
 	default:
 		return "uintptr(" + value + ")"
 	}
@@ -1133,9 +1147,19 @@ func arrayBuilderShapes(res *Result) []shape {
 // Float's own precision rather than Double's: inside an Array, or as the
 // answer of a receiver property or method the verify helpers render.
 func packageUsesFloat32Render(res *Result) bool {
+	for _, bind := range res.Bound {
+		if optionalPayloadKind(bind.ResultShape) == shapeFloat {
+			return true
+		}
+		for _, s := range bind.ParamShapes {
+			if optionalPayloadKind(s) == shapeFloat {
+				return true
+			}
+		}
+	}
 	for _, receiver := range res.Receivers {
 		for _, property := range receiver.Properties {
-			if property.Type == "float32" {
+			if property.Type == "float32" || property.Type == "OptionalFloat32" {
 				return true
 			}
 		}
@@ -1222,6 +1246,9 @@ func resultExpr(bind Binding) string {
 		if s.spare {
 			return fmt.Sprintf("%sFromSpare(result.R1)", s.goType)
 		}
+		if s.tagByte > 0 {
+			return fmt.Sprintf("%sFromWord(result.R1)", s.goType)
+		}
 		return fmt.Sprintf("%sFromTag(result.R1, result.R2)", s.goType)
 	case shapeTuple:
 		var fields []string
@@ -1283,6 +1310,14 @@ func (g *Generator) emitValueTypes(b *bytes.Buffer, res *Result) {
 	// generated type a top-level binding would, and needs it declared
 	// whether or not any top-level binding moves one.
 	for _, r := range res.Receivers {
+		// An initializer or method parameter names the same generated
+		// type (an Int? parameter is an OptionalInt) and needs it
+		// declared on the same terms.
+		for _, t := range receiverParamTypes(r) {
+			if s, ok := propertyValueShape(g, t); ok {
+				g.emitValueType(b, s, seen)
+			}
+		}
 		for _, p := range r.Properties {
 			if s, ok := propertyValueShape(g, p.Type); ok {
 				g.emitValueType(b, s, seen)
@@ -1314,6 +1349,12 @@ func propertyValueShape(g *Generator, goType string) (shape, bool) {
 		return s, reason == ""
 	case "OptionalBool":
 		s, reason := g.shapeOf("Swift.Bool?")
+		return s, reason == ""
+	case "OptionalFloat64":
+		s, reason := g.shapeOf("Swift.Double?")
+		return s, reason == ""
+	case "OptionalFloat32":
+		s, reason := g.shapeOf("Swift.Float?")
 		return s, reason == ""
 	}
 	return shape{}, false
@@ -1399,6 +1440,11 @@ func (g *Generator) emitOptionalValueType(b *bytes.Buffer, s shape) {
 
 	inner := "fmt.Sprint(v.Value)"
 	switch p.kind {
+	case shapeDouble:
+		// Swift prints Optional(3.0) where fmt.Sprint prints 3.
+		inner = "swiftFloat(v.Value)"
+	case shapeFloat:
+		inner = "swiftFloat32(v.Value)"
 	case shapeEnum:
 		inner = fmt.Sprintf("%q + fmt.Sprint(v.Value)", g.Module+"."+p.enumName+".")
 	case shapeStruct:
@@ -1412,6 +1458,13 @@ func (g *Generator) emitOptionalValueType(b *bytes.Buffer, s shape) {
 		b.WriteString("// take — standing for .none.\n")
 		fmt.Fprintf(b, "func %sFromSpare(w uintptr) %s {\n\tif w&0xff == %d {\n\t\treturn %s{}\n\t}\n\treturn %s{Value: %s, Some: true}\n}\n\n",
 			s.goType, s.goType, s.noneTag, s.goType, s.goType, spareValueExpr(p))
+		return
+	}
+	if s.tagByte > 0 {
+		fmt.Fprintf(b, "// %sFromWord reads a packed optional: the payload's bits fill the low\n", s.goType)
+		fmt.Fprintf(b, "// bytes of one word and the tag is byte %d, %d for .none.\n", s.tagByte, s.noneTag)
+		fmt.Fprintf(b, "func %sFromWord(w uintptr) %s {\n\tif (w>>%d)&0xff == %d {\n\t\treturn %s{}\n\t}\n\treturn %s{Value: %s, Some: true}\n}\n\n",
+			s.goType, s.goType, 8*s.tagByte, s.noneTag, s.goType, s.goType, packedValueExpr(p))
 		return
 	}
 	fmt.Fprintf(b, "// %sFromTag reads a tag-word optional: the payload fills its word, so\n", s.goType)
@@ -1433,7 +1486,18 @@ func tagValueExpr(p shape) string {
 	if p.kind == shapeStruct {
 		return fmt.Sprintf("%s{%s: %s(lo)}", p.goType, exportName(p.fields[0].name), p.fields[0].goType)
 	}
+	if p.kind == shapeDouble {
+		// The word is the Double's bits; a conversion would turn the
+		// bit pattern into a huge integer and then into a wrong Double.
+		return "math.Float64frombits(uint64(lo))"
+	}
 	return fmt.Sprintf("%s(lo)", p.goType)
+}
+
+// packedValueExpr reads a packed optional's payload out of the low bytes of
+// its word.
+func packedValueExpr(p shape) string {
+	return "math.Float32frombits(uint32(w))"
 }
 
 // packageUsesBoolWord reports whether any binding passes an optional Bool,
@@ -1540,6 +1604,11 @@ func packageUsesKeepAlive(res *Result) bool {
 // address as an argument or result pointer.
 func packageUsesUnsafe(res *Result) bool {
 	if packageUsesArray(res) {
+		return true
+	}
+	// A bound hash(into:) takes the address of the Hasher storage it
+	// allocates.
+	if packageUsesHashInto(res) {
 		return true
 	}
 	// An emitted owned value's StorageBytes reads its buffer. A result
