@@ -144,26 +144,52 @@ func driftCoverage(packages map[string][]string, skips []driftAbstention) (measu
 func TestCommittedOutputIsCurrent(t *testing.T) {
 	root := ".."
 	packages := findGeneratedPackages(t, root)
-	failures, skips := generatedDriftFailures(t, root, packages)
-	measured, normalized, skipped, _, err := driftCoverage(packages, skips)
-	t.Logf("generated package coverage: %d discovered, %d measured, %d measured-modulo-identity, %d unmeasured", len(packages), measured, normalized, skipped)
+	if len(packages) == 0 {
+		t.Fatal(noGeneratedPackages)
+	}
+
+	dirs := make([]string, 0, len(packages))
+	for dir := range packages {
+		dirs = append(dirs, dir)
+	}
+	sort.Strings(dirs)
+
+	tool := buildSwiftgo(t)
+
+	var allSkips []driftAbstention
 	var unmeasuredReasons []string
-	for _, s := range skips {
-		if s.IdentityNormalized {
-			t.Logf("MEASURED MODULO IDENTITY: %s", s.Reason)
-		} else {
-			t.Logf("FOREIGN host partition: %s", s.Reason)
-			unmeasuredReasons = append(unmeasuredReasons, s.Reason)
-		}
+	var failures []string
+
+	for _, dir := range dirs {
+		files := packages[dir]
+		rel := filepath.ToSlash(strings.TrimPrefix(filepath.Clean(dir), "../"))
+		t.Run(rel, func(t *testing.T) {
+			pkgFailures, pkgSkips := generatedDriftFailuresOnePackage(t, root, tool, dir, files)
+			allSkips = append(allSkips, pkgSkips...)
+			for _, f := range pkgFailures {
+				failures = append(failures, f)
+				t.Error(f)
+			}
+			for _, s := range pkgSkips {
+				if s.IdentityNormalized {
+					t.Logf("MEASURED MODULO IDENTITY: %s", s.Reason)
+				} else {
+					t.Logf("FOREIGN host partition: %s", s.Reason)
+					unmeasuredReasons = append(unmeasuredReasons, s.Reason)
+					fixture.Foreign(t, "%s", s.Reason)
+				}
+			}
+		})
 	}
-	for _, f := range failures {
-		t.Error(f)
-	}
+
+	measured, normalized, skipped, _, err := driftCoverage(packages, allSkips)
+	t.Logf("generated package coverage: %d discovered, %d measured, %d measured-modulo-identity, %d unmeasured", len(packages), measured, normalized, skipped)
 	if err != nil {
 		t.Error(err)
 	}
-	if len(failures) == 0 && err == nil && skipped > 0 {
-		fixture.Foreign(t, "%d of %d generated packages are assigned to the other host: %s", skipped, len(packages), strings.Join(unmeasuredReasons, "; "))
+	// The host must measure at least one package (e.g. internal/cryptokit on m4max).
+	if measured == 0 && normalized == 0 {
+		fixture.Foreign(t, "all %d generated packages are assigned to the other host: %s", len(packages), strings.Join(unmeasuredReasons, "; "))
 	}
 }
 
@@ -233,188 +259,195 @@ func generatedDriftFailures(t *testing.T, root string, packages map[string][]str
 	sort.Strings(dirs)
 
 	for _, dir := range dirs {
-		files := packages[dir]
-		man, err := ReadManifest(dir)
-		if os.IsNotExist(err) {
-			failures = append(failures, fmt.Sprintf(
-				"%s is swiftgen output but %s has no %s, so nothing can regenerate or check it; "+
-					"add the manifest naming the interface, library and -macos it came from, or delete the package",
-				filepath.Join(dir, files[0]), dir, manifestName))
-			continue
-		}
+		pkgFailures, pkgSkips := generatedDriftFailuresOnePackage(t, root, tool, dir, packages[dir])
+		failures = append(failures, pkgFailures...)
+		skips = append(skips, pkgSkips...)
+	}
+	return failures, skips
+}
+
+func generatedDriftFailuresOnePackage(t *testing.T, root, tool, dir string, files []string) (failures []string, skips []driftAbstention) {
+	t.Helper()
+	man, err := ReadManifest(dir)
+	if os.IsNotExist(err) {
+		failures = append(failures, fmt.Sprintf(
+			"%s is swiftgen output but %s has no %s, so nothing can regenerate or check it; "+
+				"add the manifest naming the interface, library and -macos it came from, or delete the package",
+			filepath.Join(dir, files[0]), dir, manifestName))
+		return failures, skips
+	}
+	if err != nil {
+		failures = append(failures, fmt.Sprintf("%s: %v", filepath.Join(dir, manifestName), err))
+		return failures, skips
+	}
+	name := filepath.ToSlash(strings.TrimPrefix(filepath.Clean(dir), "../"))
+	iface := man.InterfacePath(dir)
+	partition, partitioned := foreignDriftPackages[name]
+	hostBuild := ""
+	foreignHost := false
+	if partitioned {
+		hostBuild, err = macOSBuildVersion()
 		if err != nil {
-			failures = append(failures, fmt.Sprintf("%s: %v", filepath.Join(dir, manifestName), err))
-			continue
+			failures = append(failures, fmt.Sprintf("%s cannot identify the macOS build whose live library was probed: %v", dir, err))
+			return failures, skips
 		}
-		name := filepath.ToSlash(strings.TrimPrefix(filepath.Clean(dir), "../"))
-		iface := man.InterfacePath(dir)
-		partition, partitioned := foreignDriftPackages[name]
-		hostBuild := ""
-		foreignHost := false
-		if partitioned {
-			hostBuild, err = macOSBuildVersion()
+		foreignHost = hostBuild != partition.HostBuild
+	}
+	// The readback is what a consumer without the SDK can run: owned
+	// files hash to what the manifest recorded, every declared route
+	// still has its runtime dependency and its symbols, and the
+	// interface on disk is still the one the output came from.
+	readback := man
+	if foreignHost && man.LibraryIdentity != nil {
+		if _, err := os.Stat(iface); err == nil {
+			current, err := deriveLibraryIdentity(iface)
 			if err != nil {
-				failures = append(failures, fmt.Sprintf("%s cannot identify the macOS build whose live library was probed: %v", dir, err))
-				continue
+				failures = append(failures, fmt.Sprintf("%s cannot identify its foreign live library: %v", dir, err))
+				return failures, skips
 			}
-			foreignHost = hostBuild != partition.HostBuild
+			readback.LibraryIdentity = &current
 		}
-		// The readback is what a consumer without the SDK can run: owned
-		// files hash to what the manifest recorded, every declared route
-		// still has its runtime dependency and its symbols, and the
-		// interface on disk is still the one the output came from.
-		readback := man
-		if foreignHost && man.LibraryIdentity != nil {
-			if _, err := os.Stat(iface); err == nil {
-				current, err := deriveLibraryIdentity(iface)
-				if err != nil {
-					failures = append(failures, fmt.Sprintf("%s cannot identify its foreign live library: %v", dir, err))
-					continue
-				}
-				readback.LibraryIdentity = &current
-			}
+	}
+	if err := readback.Verify(dir); err != nil {
+		failures = append(failures, fmt.Sprintf("%s does not read back against its %s:\n%v", dir, manifestName, err))
+	}
+	// These are unconditional generator invariants, not consequences of
+	// which declarations the live library admits. Check the committed
+	// output before the library-identity partition below: a FOREIGN
+	// verdict may excuse acceptance and route movement, but must not hide
+	// an Open that loads the image before enforcing its recorded target.
+	if invariantFailures, err := g2CheckOne(dir, name); err != nil {
+		failures = append(failures, fmt.Sprintf("%s cannot check generator-owned Open invariants: %v", dir, err))
+		return failures, skips
+	} else if len(invariantFailures) > 0 {
+		for _, err := range invariantFailures {
+			failures = append(failures, err.Error())
 		}
-		if err := readback.Verify(dir); err != nil {
-			failures = append(failures, fmt.Sprintf("%s does not read back against its %s:\n%v", dir, manifestName, err))
+		return failures, skips
+	}
+	// Before regenerating: can this manifest be replayed at all? A
+	// manifest that cannot is not evidence about the output, and
+	// running the comparison anyway would attribute the difference
+	// to the wrong thing.
+	if rt, rtSkips := roundTripFailures(man, dir); len(rt) > 0 || len(rtSkips) > 0 {
+		failures = append(failures, rt...)
+		for _, reason := range rtSkips {
+			skips = append(skips, driftAbstention{Package: dir, Missing: recordedMissingPath(man, reason), Reason: reason})
 		}
-		// These are unconditional generator invariants, not consequences of
-		// which declarations the live library admits. Check the committed
-		// output before the library-identity partition below: a FOREIGN
-		// verdict may excuse acceptance and route movement, but must not hide
-		// an Open that loads the image before enforcing its recorded target.
-		if invariantFailures, err := g2CheckOne(dir, name); err != nil {
-			failures = append(failures, fmt.Sprintf("%s cannot check generator-owned Open invariants: %v", dir, err))
-			continue
-		} else if len(invariantFailures) > 0 {
-			for _, err := range invariantFailures {
-				failures = append(failures, err.Error())
-			}
-			continue
-		}
-		// Before regenerating: can this manifest be replayed at all? A
-		// manifest that cannot is not evidence about the output, and
-		// running the comparison anyway would attribute the difference
-		// to the wrong thing.
-		if rt, rtSkips := roundTripFailures(man, dir); len(rt) > 0 || len(rtSkips) > 0 {
-			failures = append(failures, rt...)
-			for _, reason := range rtSkips {
-				skips = append(skips, driftAbstention{Package: dir, Missing: recordedMissingPath(man, reason), Reason: reason})
-			}
-			continue
-		}
-		missing := firstMissing(iface)
-		if missing == "" {
-			missing = libraryMissing(man.Library)
-		}
-		if missing != "" {
+		return failures, skips
+	}
+	missing := firstMissing(iface)
+	if missing == "" {
+		missing = libraryMissing(man.Library)
+	}
+	if missing != "" {
+		skips = append(skips, driftAbstention{
+			Package: dir,
+			Missing: missing,
+			Reason:  fmt.Sprintf("%s not regenerated: %s is absent on this host, so this package was not checked for drift", dir, missing),
+		})
+		return failures, skips
+	}
+
+	out := t.TempDir()
+	args := genArgs(man, iface, out)
+	cmd := exec.Command(tool, args...)
+	cmd.Dir = root
+	if combined, err := cmd.CombinedOutput(); err != nil {
+		failures = append(failures, fmt.Sprintf(
+			"%s cannot be regenerated by the current generator: %v\n%s\ncommand: %s",
+			dir, err, combined, refreshCommand(man, iface, dir)))
+		return failures, skips
+	}
+	fresh, err := ReadManifest(out)
+	if err != nil {
+		failures = append(failures, fmt.Sprintf("%s regenerated an unreadable %s: %v", dir, manifestName, err))
+		return failures, skips
+	}
+	if partitioned && foreignHost && libraryProbeMoved(man, fresh) {
+		if foreignLibraryMovement(name, hostBuild, man, fresh) {
 			skips = append(skips, driftAbstention{
-				Package: dir,
-				Missing: missing,
-				Reason:  fmt.Sprintf("%s not regenerated: %s is absent on this host, so this package was not checked for drift", dir, missing),
+				Package:   dir,
+				HostBuild: partition.HostBuild,
+				Reason: fmt.Sprintf("%s not compared: live-library accounting/routes moved on macOS build %s; the committed probe identity was measured on %s, so this host is FOREIGN and no available host measures the frozen library identity unless %s is present",
+					dir, hostBuild, partition.HostBuild, partition.HostBuild),
 			})
-			continue
+			return failures, skips
 		}
+	}
+	var identityAbstention *driftAbstention
+	var normalizedManifest []byte
+	if partitioned && foreignHost && !libraryIdentitiesEqual(man.LibraryIdentity, fresh.LibraryIdentity) {
+		normalizedManifest, err = normalizeLibraryIdentity(man, fresh)
+		if err != nil {
+			failures = append(failures, fmt.Sprintf("%s cannot normalize its foreign library identity: %v", dir, err))
+			return failures, skips
+		}
+		identityAbstention = &driftAbstention{
+			Package:            dir,
+			HostBuild:          partition.HostBuild,
+			IdentityNormalized: true,
+			Reason: fmt.Sprintf("%s generated bytes match after excluding only live-library identity: host build %s is FOREIGN to recorded producer %s",
+				dir, hostBuild, partition.HostBuild),
+		}
+	}
 
-		out := t.TempDir()
-		args := genArgs(man, iface, out)
-		cmd := exec.Command(tool, args...)
-		cmd.Dir = root
-		if combined, err := cmd.CombinedOutput(); err != nil {
+	emitted, err := filepath.Glob(filepath.Join(out, "*"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	emittedNames := make(map[string]bool, len(emitted))
+	for _, p := range emitted {
+		emittedNames[filepath.Base(p)] = true
+	}
+	// The manifest describes itself as well as the output: it is
+	// regenerated with the package, so a manifest that stopped
+	// matching its own inputs is drift like any other file.
+	compared := append(man.FileNames(), manifestName)
+	listed := make(map[string]bool, len(compared))
+	for _, name := range compared {
+		listed[name] = true
+	}
+	for _, name := range files {
+		if !listed[name] {
 			failures = append(failures, fmt.Sprintf(
-				"%s cannot be regenerated by the current generator: %v\n%s\ncommand: %s",
-				dir, err, combined, refreshCommand(man, iface, dir)))
+				"%s is swiftgen output that %s does not list, so it is never compared; "+
+					"add it to \"files\" or delete it",
+				filepath.Join(dir, name), filepath.Join(dir, manifestName)))
+		}
+	}
+	for name := range emittedNames {
+		if !listed[name] {
+			failures = append(failures, fmt.Sprintf(
+				"the generator now emits %s, which %s does not list; refresh with:\n\t%s",
+				name, filepath.Join(dir, manifestName), refreshCommand(man, iface, dir)))
+		}
+	}
+	packageFailures := len(failures)
+	for _, name := range compared {
+		want, err := os.ReadFile(filepath.Join(out, name))
+		if err != nil {
+			failures = append(failures, fmt.Sprintf(
+				"the generator no longer emits %s, which %s lists; refresh with:\n\t%s",
+				name, filepath.Join(dir, manifestName), refreshCommand(man, iface, dir)))
 			continue
 		}
-		fresh, err := ReadManifest(out)
+		if name == manifestName && normalizedManifest != nil {
+			want = normalizedManifest
+		}
+		got, err := os.ReadFile(filepath.Join(dir, name))
 		if err != nil {
-			failures = append(failures, fmt.Sprintf("%s regenerated an unreadable %s: %v", dir, manifestName, err))
+			failures = append(failures, fmt.Sprintf("%s: %v", filepath.Join(dir, name), err))
 			continue
 		}
-		if partitioned && foreignHost && libraryProbeMoved(man, fresh) {
-			if foreignLibraryMovement(name, hostBuild, man, fresh) {
-				skips = append(skips, driftAbstention{
-					Package:   dir,
-					HostBuild: partition.HostBuild,
-					Reason: fmt.Sprintf("%s not compared: live-library accounting/routes moved on macOS build %s; the committed probe identity was measured on %s, so this host is FOREIGN and no available host measures the frozen library identity unless %s is present",
-						dir, hostBuild, partition.HostBuild, partition.HostBuild),
-				})
-				continue
-			}
+		if !bytes.Equal(got, want) {
+			failures = append(failures, fmt.Sprintf(
+				"%s is stale: it differs from what the generator emits now (%d bytes committed, %d generated). Refresh it with:\n\t%s",
+				filepath.Join(dir, name), len(got), len(want), refreshCommand(man, iface, dir)))
 		}
-		var identityAbstention *driftAbstention
-		var normalizedManifest []byte
-		if partitioned && foreignHost && !libraryIdentitiesEqual(man.LibraryIdentity, fresh.LibraryIdentity) {
-			normalizedManifest, err = normalizeLibraryIdentity(man, fresh)
-			if err != nil {
-				failures = append(failures, fmt.Sprintf("%s cannot normalize its foreign library identity: %v", dir, err))
-				continue
-			}
-			identityAbstention = &driftAbstention{
-				Package:            dir,
-				HostBuild:          partition.HostBuild,
-				IdentityNormalized: true,
-				Reason: fmt.Sprintf("%s generated bytes match after excluding only live-library identity: host build %s is FOREIGN to recorded producer %s",
-					dir, hostBuild, partition.HostBuild),
-			}
-		}
-
-		emitted, err := filepath.Glob(filepath.Join(out, "*"))
-		if err != nil {
-			t.Fatal(err)
-		}
-		emittedNames := make(map[string]bool, len(emitted))
-		for _, p := range emitted {
-			emittedNames[filepath.Base(p)] = true
-		}
-		// The manifest describes itself as well as the output: it is
-		// regenerated with the package, so a manifest that stopped
-		// matching its own inputs is drift like any other file.
-		compared := append(man.FileNames(), manifestName)
-		listed := make(map[string]bool, len(compared))
-		for _, name := range compared {
-			listed[name] = true
-		}
-		for _, name := range files {
-			if !listed[name] {
-				failures = append(failures, fmt.Sprintf(
-					"%s is swiftgen output that %s does not list, so it is never compared; "+
-						"add it to \"files\" or delete it",
-					filepath.Join(dir, name), filepath.Join(dir, manifestName)))
-			}
-		}
-		for name := range emittedNames {
-			if !listed[name] {
-				failures = append(failures, fmt.Sprintf(
-					"the generator now emits %s, which %s does not list; refresh with:\n\t%s",
-					name, filepath.Join(dir, manifestName), refreshCommand(man, iface, dir)))
-			}
-		}
-		packageFailures := len(failures)
-		for _, name := range compared {
-			want, err := os.ReadFile(filepath.Join(out, name))
-			if err != nil {
-				failures = append(failures, fmt.Sprintf(
-					"the generator no longer emits %s, which %s lists; refresh with:\n\t%s",
-					name, filepath.Join(dir, manifestName), refreshCommand(man, iface, dir)))
-				continue
-			}
-			if name == manifestName && normalizedManifest != nil {
-				want = normalizedManifest
-			}
-			got, err := os.ReadFile(filepath.Join(dir, name))
-			if err != nil {
-				failures = append(failures, fmt.Sprintf("%s: %v", filepath.Join(dir, name), err))
-				continue
-			}
-			if !bytes.Equal(got, want) {
-				failures = append(failures, fmt.Sprintf(
-					"%s is stale: it differs from what the generator emits now (%d bytes committed, %d generated). Refresh it with:\n\t%s",
-					filepath.Join(dir, name), len(got), len(want), refreshCommand(man, iface, dir)))
-			}
-		}
-		if identityAbstention != nil && len(failures) == packageFailures {
-			skips = append(skips, *identityAbstention)
-		}
+	}
+	if identityAbstention != nil && len(failures) == packageFailures {
+		skips = append(skips, *identityAbstention)
 	}
 	return failures, skips
 }
@@ -586,6 +619,107 @@ func TestRoundTripRefusalIsNotDrift(t *testing.T) {
 	if f, s := roundTripFailures(Manifest{}, dir); len(f) != 0 || len(s) != 0 {
 		t.Errorf("roundTripFailures on a manifest with no file inputs = %v %v, want none", f, s)
 	}
+}
+
+// TestCommittedOutputPartitionTeeth proves that the partitioned drift gate
+// measures local packages, fails on drift in a scratch copy, and requires
+// at least one local package to be measured.
+func TestCommittedOutputPartitionTeeth(t *testing.T) {
+	root := ".."
+	packages := findGeneratedPackages(t, root)
+	if len(packages) == 0 {
+		t.Fatal("no generated packages found in repository")
+	}
+	tool := buildSwiftgo(t)
+
+	// 1. Tooth: Assert measured count on this host.
+	// On this host (m4max / macOS 26), internal/cryptokit must be measured.
+	var initialSkips []driftAbstention
+	for dir, files := range packages {
+		_, pkgSkips := generatedDriftFailuresOnePackage(t, root, tool, dir, files)
+		initialSkips = append(initialSkips, pkgSkips...)
+	}
+	measured, _, _, _, err := driftCoverage(packages, initialSkips)
+	if err != nil {
+		t.Fatalf("driftCoverage: %v", err)
+	}
+	if measured < 1 {
+		t.Fatalf("driftCoverage measured %d packages, want at least 1 locally checkable package (internal/cryptokit)", measured)
+	}
+
+	// 2. Mutation arm: prove the gate goes RED when a local generated file is modified.
+	// We run this over a scratch copy so we never mutate or dirty the repository.
+	scratchDir := t.TempDir()
+	relPkg := "internal/cryptokit"
+	srcPkg := filepath.Join(root, relPkg)
+	dstPkg := filepath.Join(scratchDir, relPkg)
+	if err := os.MkdirAll(dstPkg, 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	// Copy the files of internal/cryptokit into scratchDir.
+	ckFiles, ok := packages[srcPkg]
+	if !ok {
+		// Try clean relative path matching
+		for p, f := range packages {
+			if strings.HasSuffix(filepath.Clean(p), filepath.Clean(srcPkg)) {
+				ckFiles = f
+				srcPkg = p
+				break
+			}
+		}
+	}
+	if len(ckFiles) == 0 {
+		t.Fatalf("no files found for %s in packages: %v", srcPkg, packages)
+	}
+
+	man, err := ReadManifest(srcPkg)
+	if err != nil {
+		t.Fatalf("ReadManifest(%s): %v", srcPkg, err)
+	}
+	for _, fname := range append(man.FileNames(), manifestName) {
+		data, err := os.ReadFile(filepath.Join(srcPkg, fname))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dstPkg, fname), data, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	// Unmutated control on scratch copy passes.
+	controlFailures, controlSkips := generatedDriftFailuresOnePackage(t, root, tool, dstPkg, ckFiles)
+	if len(controlFailures) != 0 || len(controlSkips) != 0 {
+		t.Fatalf("scratch null control RED: failures=%v, skips=%v", controlFailures, controlSkips)
+	}
+
+	// Mutate cryptokit.gen.go in scratch copy.
+	targetFile := filepath.Join(dstPkg, "cryptokit.gen.go")
+	origContent, err := os.ReadFile(targetFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mutatedContent := append(origContent, []byte("\n// PLANTED DRIFT MUTATION\n")...)
+	if err := os.WriteFile(targetFile, mutatedContent, 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	// Now verify the gate goes RED.
+	mutFailures, mutSkips := generatedDriftFailuresOnePackage(t, root, tool, dstPkg, ckFiles)
+	if len(mutFailures) == 0 {
+		t.Fatalf("gate stayed GREEN after modifying %s; want drift failure (skips: %v)", targetFile, mutSkips)
+	}
+	foundStale := false
+	for _, f := range mutFailures {
+		if strings.Contains(f, "is stale") || strings.Contains(f, "differs from what the generator emits") {
+			foundStale = true
+			break
+		}
+	}
+	if !foundStale {
+		t.Fatalf("gate failed but did not report stale generator drift: %v", mutFailures)
+	}
+	t.Logf("PLANTED RED mutation detected: %s", mutFailures[0])
 }
 
 // TestGenArgsReplaysEveryRecordedInput pins the other half. genArgs having a
