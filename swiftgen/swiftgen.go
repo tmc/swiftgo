@@ -1358,10 +1358,20 @@ func packageUsesThrows(res *Result) bool {
 	return false
 }
 
-func packageUsesFloatTest(bound []Binding) bool {
+func packageUsesFloatTest(bound []Binding, receivers []ReceiverBinding) bool {
 	for _, bind := range bound {
 		if containsFloat(bind.Params) || containsFloatShape(bind.ParamShapes) {
 			return true
+		}
+	}
+	for _, receiver := range receivers {
+		if containsFloat(receiver.InitParams) {
+			return true
+		}
+		for _, method := range receiver.Methods {
+			if containsFloat(method.Params) {
+				return true
+			}
 		}
 	}
 	return false
@@ -5657,7 +5667,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 		b.WriteString("\t\"context\"\n")
 	}
 	b.WriteString("\t\"errors\"\n\t\"fmt\"\n")
-	if packageUsesFloatTest(bound) {
+	if packageUsesFloatTest(bound, receivers) {
 		b.WriteString("\t\"math\"\n")
 	}
 	b.WriteString("\t\"os\"\n\t\"path/filepath\"\n\t\"strings\"\n\t\"testing\"\n")
