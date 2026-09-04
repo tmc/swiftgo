@@ -1,6 +1,12 @@
 package main
 
-import "testing"
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
 
 func TestReachabilityFor(t *testing.T) {
 	tests := []struct {
@@ -27,3 +33,57 @@ func TestReachabilityFor(t *testing.T) {
 		}
 	}
 }
+
+// TestDifferentiallyExecutedCountReportsWithoutDrift verifies that committed
+// packages with differential test execution report their verified accepted declarations
+// and that this count does not silently drift downward.
+func TestDifferentiallyExecutedCountReportsWithoutDrift(t *testing.T) {
+	committedDirs := []string{
+		"../../internal/cryptokit",
+		"../../internal/coreaidelegates",
+	}
+
+	totalCommittedExecuted := 0
+	for _, dir := range committedDirs {
+		confPath := filepath.Join(dir, "conformance.json")
+		data, err := os.ReadFile(confPath)
+		if err != nil {
+			t.Fatalf("read %s: %v", confPath, err)
+		}
+		var conf struct {
+			Module   string `json:"module"`
+			Accepted []struct {
+				Identity string `json:"identity"`
+			} `json:"accepted"`
+		}
+		if err := json.Unmarshal(data, &conf); err != nil {
+			t.Fatalf("parse %s: %v", confPath, err)
+		}
+		if len(conf.Accepted) == 0 {
+			t.Errorf("%s has 0 accepted declarations", confPath)
+		}
+		totalCommittedExecuted += len(conf.Accepted)
+	}
+
+	// CryptoKit has 115 accepted and CoreAIDelegates has 4 accepted (119 total).
+	const wantFloor = 119
+	if totalCommittedExecuted < wantFloor {
+		t.Errorf("total committed executed declarations = %d, want at least %d", totalCommittedExecuted, wantFloor)
+	}
+	t.Logf("committed conformance packages report %d differentially verified declarations", totalCommittedExecuted)
+
+	// Verify Detail field serialization
+	d := Detail{
+		Framework:              "CryptoKit",
+		Identity:               "CryptoKit.SHA256.byteCount.getter",
+		DifferentiallyExecuted: true,
+	}
+	data, err := json.Marshal(d)
+	if err != nil {
+		t.Fatalf("marshal Detail: %v", err)
+	}
+	if !strings.Contains(string(data), `"differentially_executed":true`) {
+		t.Errorf("serialized Detail missing differentially_executed: %s", string(data))
+	}
+}
+
