@@ -303,7 +303,14 @@ func sampleGoFloat(row, i int) string {
 	case 4:
 		return "math.Inf(1)"
 	default:
-		return "math.NaN()"
+		// Swift's Double.nan is the quiet NaN 0x7ff8000000000000, while
+		// Go's math.NaN() is 0x7ff8000000000001. Both print as NaN and
+		// both compare unequal to themselves, so every equality row
+		// agreed and the difference stayed invisible -- until a row
+		// hashed the value. Double.hash(into:) hashes the bit pattern,
+		// so the two spellings must disagree. Name the same NaN Swift
+		// names.
+		return "math.Float64frombits(0x7ff8000000000000)"
 	}
 }
 
