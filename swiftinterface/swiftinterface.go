@@ -265,6 +265,7 @@ type Decl struct {
 	ParentFrozen              bool
 	ParentFinal               bool
 	ParentGeneric             bool
+	ParentPublic              bool
 	ParentHasInheritance      bool
 	ParentHasClassInheritance bool
 	IsPublic                  bool
@@ -754,7 +755,7 @@ func parse(r io.Reader, module string, knownDecls []Decl) (*File, error) {
 		// The scope is read before the line is consumed, because a
 		// declaration belongs to the scope it opens inside of, not to the
 		// one its own trailing brace opens.
-		scope, scopeName, parentKind, parentFrozen, parentFinal, parentGeneric, parentHasInheritance, parentHasClassInheritance := tr.scope()
+		scope, scopeName, parentKind, parentFrozen, parentFinal, parentPublic, parentGeneric, parentHasInheritance, parentHasClassInheritance := tr.scope()
 		nestedInExtension := false
 		if nested, ok := tr.localNestedTypeScope(module, decls, knownDecls); ok {
 			nestedInExtension = true
@@ -763,6 +764,7 @@ func parse(r io.Reader, module string, knownDecls []Decl) (*File, error) {
 			parentKind = nested.declKind
 			parentFrozen = nested.frozen
 			parentFinal = nested.final
+			parentPublic = nested.public
 			parentGeneric = nested.generic
 			parentHasInheritance = nested.inheritance
 			parentHasClassInheritance = nested.classInheritance
@@ -817,7 +819,7 @@ func parse(r io.Reader, module string, knownDecls []Decl) (*File, error) {
 		// A line that made the tracker give up is a line the tracker did
 		// not read, so what it declares is not knowably at any scope.
 		if tr.lost {
-			scope, scopeName, parentKind, parentFrozen, parentFinal, parentGeneric, parentHasInheritance, parentHasClassInheritance = ScopeUnknown, "", "", false, false, false, false, false
+			scope, scopeName, parentKind, parentFrozen, parentFinal, parentPublic, parentGeneric, parentHasInheritance, parentHasClassInheritance = ScopeUnknown, "", "", false, false, false, false, false, false
 			inherited, ownDepth, contextUnread = nil, 0, true
 		}
 		if !skip && header.readHeaderLine(line) {
@@ -1080,6 +1082,7 @@ func parse(r io.Reader, module string, knownDecls []Decl) (*File, error) {
 			ParentFrozen:              parentFrozen,
 			ParentFinal:               parentFinal,
 			ParentGeneric:             parentGeneric,
+			ParentPublic:              parentPublic,
 			ParentHasInheritance:      parentHasInheritance,
 			ParentHasClassInheritance: parentHasClassInheritance,
 			NestedInExtension:         nestedInExtension,
@@ -1924,9 +1927,9 @@ func (t *scopeTracker) extensionFacts() scopeFrame {
 }
 
 // scope reports the scope enclosing a declaration read at the current position.
-func (t *scopeTracker) scope() (ScopeKind, string, DeclKind, bool, bool, bool, bool, bool) {
+func (t *scopeTracker) scope() (ScopeKind, string, DeclKind, bool, bool, bool, bool, bool, bool) {
 	if t.lost {
-		return ScopeUnknown, "", "", false, false, false, false, false
+		return ScopeUnknown, "", "", false, false, false, false, false, false
 	}
 	// The innermost frame does not decide this on its own. An enclosing
 	// frame still shapes the symbol, so the chain is ranked: an unread
@@ -1944,7 +1947,7 @@ func (t *scopeTracker) scope() (ScopeKind, string, DeclKind, bool, bool, bool, b
 		f := &t.stack[i]
 		switch f.kind {
 		case ScopeUnknown:
-			return ScopeUnknown, "", "", false, false, false, false, false
+			return ScopeUnknown, "", "", false, false, false, false, false, false
 		case ScopeActor:
 			if actor == nil {
 				actor = f
@@ -1957,25 +1960,29 @@ func (t *scopeTracker) scope() (ScopeKind, string, DeclKind, bool, bool, bool, b
 	}
 	switch {
 	case actor != nil:
-		return ScopeActor, actor.name, "", false, false, false, false, false
+		return ScopeActor, actor.name, "", false, false, false, false, false, false
 	case ext != nil:
-		return ScopeExtension, ext.name, "", false, false, false, false, false
+		return ScopeExtension, ext.name, "", false, false, false, false, false, false
 	}
 	if n := len(t.stack); n > 0 {
 		f := t.stack[n-1]
 		name := f.name
+		parentPublic := true
 		if f.kind == ScopeType {
 			var parts []string
 			for _, outer := range t.stack[:n] {
 				if outer.kind == ScopeType && outer.name != "" {
 					parts = append(parts, outer.name)
+					if !outer.public {
+						parentPublic = false
+					}
 				}
 			}
 			name = strings.Join(parts, ".")
 		}
-		return f.kind, name, f.declKind, f.frozen, f.final, f.generic, f.inheritance, f.classInheritance
+		return f.kind, name, f.declKind, f.frozen, f.final, parentPublic, f.generic, f.inheritance, f.classInheritance
 	}
-	return ScopeTopLevel, "", "", false, false, false, false, false
+	return ScopeTopLevel, "", "", false, false, false, false, false, false
 }
 
 // localNestedTypeScope reports a public, non-generic struct or enum declared
@@ -2522,6 +2529,18 @@ func isIdentByte(c byte) bool {
 	return c == '_' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9'
 }
 
+func isClientVisible(name string) bool {
+	if name == "" {
+		return false
+	}
+	for _, part := range strings.Split(name, ".") {
+		if part == "" || strings.HasPrefix(part, "_") {
+			return false
+		}
+	}
+	return true
+}
+
 // scopeLabel names a scope in a reason string. A scope whose name did not
 // parse is reported as unnamed rather than left as an empty quotation.
 func scopeLabel(name string) string {
@@ -2665,6 +2684,9 @@ func staticGetterRefusal(d *Decl) (Verdict, string) {
 	switch d.Scope {
 	case ScopeType:
 		kind, label, final = d.ParentKind, scopeLabel(d.ScopeName), d.ParentFinal
+		if !d.ParentPublic || !isClientVisible(d.ParentType) {
+			return VerdictUnsupportedShape, "parent type " + label + " is not client-visible"
+		}
 		if d.ParentGeneric {
 			return VerdictMetatypeSelf, "static property of generic type " + label +
 				"; a generic type's metadata is a hidden argument rather than the self register, and it is not supplied"

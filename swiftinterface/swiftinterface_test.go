@@ -526,3 +526,55 @@ public struct Indirection {
 		}
 	}
 }
+
+func TestNonClientVisibleParentRefusal(t *testing.T) {
+	const src = `
+final internal class __DataStorage : @unchecked Swift.Sendable {
+  public static var maxSize: Swift.Int { get }
+}
+public final class VisibleClass {
+  public static var count: Swift.Int { get }
+}
+internal struct InternalStruct {
+  public static var v: Swift.Int { get }
+}
+`
+	parsed, err := Parse(strings.NewReader(src), "Foundation")
+	if err != nil {
+		t.Fatalf("Parse: %v", err)
+	}
+	for _, d := range parsed.Decls {
+		if d.Kind != KindVar || !d.IsStatic {
+			continue
+		}
+		Classify(&d, 0)
+		switch d.ParentType {
+		case "__DataStorage":
+			if d.ParentPublic {
+				t.Errorf("__DataStorage ParentPublic = true, want false")
+			}
+			if d.Verdict != VerdictUnsupportedShape {
+				t.Errorf("__DataStorage.maxSize Verdict = %v, want %v", d.Verdict, VerdictUnsupportedShape)
+			}
+			wantReason := "parent type __DataStorage is not client-visible"
+			if d.Reason != wantReason {
+				t.Errorf("__DataStorage.maxSize Reason = %q, want %q", d.Reason, wantReason)
+			}
+		case "InternalStruct":
+			if d.ParentPublic {
+				t.Errorf("InternalStruct ParentPublic = true, want false")
+			}
+			if d.Verdict != VerdictUnsupportedShape {
+				t.Errorf("InternalStruct.v Verdict = %v, want %v", d.Verdict, VerdictUnsupportedShape)
+			}
+		case "VisibleClass":
+			if !d.ParentPublic {
+				t.Errorf("VisibleClass ParentPublic = false, want true")
+			}
+			if d.Verdict != VerdictDirect {
+				t.Errorf("VisibleClass.count Verdict = %v, want %v (reason: %s)", d.Verdict, VerdictDirect, d.Reason)
+			}
+		}
+	}
+}
+

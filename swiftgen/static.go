@@ -260,6 +260,9 @@ func (g *Generator) bindStaticGetter(d *swiftinterface.Decl) (Binding, string) {
 func (g *Generator) staticGetterReceiver(d *swiftinterface.Decl) (nominal, module string, kind swiftmangle.Nominal, why string) {
 	switch d.Scope {
 	case swiftinterface.ScopeType:
+		if !d.ParentPublic || !isClientVisible(d.ParentType) {
+			return "", "", "", "parent type " + d.ParentType + " is not client-visible"
+		}
 		k, ok := g.nominalKind(d.ParentType)
 		if !ok {
 			return "", "", "", "no top-level declaration of this module names " + d.ParentType + ", so its nominal kind was not read"
@@ -321,4 +324,16 @@ func (g *Generator) staticGetterMetadata(module, nominal string, kind swiftmangl
 	}
 	typ := module + "." + nominal
 	return MetadataBinding{Type: typ, GoName: metadataGoName(typ), Symbol: sym, Plan: plan}, ""
+}
+
+func isClientVisible(name string) bool {
+	if name == "" {
+		return false
+	}
+	for _, part := range strings.Split(name, ".") {
+		if part == "" || strings.HasPrefix(part, "_") {
+			return false
+		}
+	}
+	return true
 }
