@@ -364,8 +364,6 @@ var ownedValueReservedNames = map[string]bool{"Size": true, "StorageBytes": true
 // self register, the getter symbol from swiftmangle.MangleAccessor, the
 // answer in x0 (and x1 for a String). What is refused here, by name:
 //
-//   - hashValue: its value is seeded per process, so no oracle can witness
-//     it and a differential row for it compares nothing;
 //   - a property whose type is another resilient struct: that is a
 //     value-chain admission and this is not one;
 //   - a Go name the owned value type already declares.
@@ -400,9 +398,6 @@ func (g *Generator) ownedValueProperties(v OwnedValue) []PropertyBinding {
 // bound as an owned-value property before propertyBinding is asked, or
 // answers "" when propertyBinding decides.
 func (g *Generator) ownedValuePropertyRefusal(d *swiftinterface.Decl) string {
-	if d.Name == "hashValue" {
-		return "owned value property: hashValue is seeded per process, so no oracle can witness its value"
-	}
 	if ownedValueReservedNames[exportedName(d.Name)] {
 		return "owned value property: Go name " + exportedName(d.Name) + " is a method every owned value type declares"
 	}

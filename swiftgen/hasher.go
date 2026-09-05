@@ -221,3 +221,16 @@ func emitHashIntoDifferential(b *bytes.Buffer, cfg, cases, nondetCases string) {
 	}
 	b.WriteString("}\n")
 }
+
+// receiverHashIsProcessLocal reports whether a receiver of this type is built
+// from the clock or from process randomness. Two processes then construct
+// different values, so a hash of one must differ across them however the
+// Hasher was seeded, and its rows belong in the nondeterministic set rather
+// than the set that must agree under SWIFT_DETERMINISTIC_HASHING.
+func receiverHashIsProcessLocal(typeName string) bool {
+	switch typeName {
+	case "Date", "DateInterval", "UUID":
+		return true
+	}
+	return false
+}

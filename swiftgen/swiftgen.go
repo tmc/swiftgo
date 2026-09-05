@@ -5754,7 +5754,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 
 	for _, receiver := range receivers {
 		for _, property := range receiver.Properties {
-			if property.Name == "hashValue" || g.hasExternalPropertyOracle(property) {
+			if g.hasExternalPropertyOracle(property) {
 				continue
 			}
 			if property.ValueResult != "" {
@@ -5946,8 +5946,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			}
 			if method.HashInto {
 				target := &hashCases
-				switch receiver.TypeName {
-				case "Date", "DateInterval", "UUID":
+				if receiverHashIsProcessLocal(receiver.TypeName) {
 					target = &nondetHashCases
 				}
 				for row := 0; row < g.receiverSampleRows(receiver); row++ {
@@ -6017,7 +6016,33 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			}
 		}
 		for _, property := range receiver.Properties {
-			if property.Name == "hashValue" || g.hasExternalPropertyOracle(property) {
+			if g.hasExternalPropertyOracle(property) {
+				continue
+			}
+			if property.Name == "hashValue" {
+				// A hashValue is seeded per process, so it cannot go in
+				// TestDifferential, where Swift's answer is expected to
+				// equal Go's. It goes to TestHashIntoDifferential, which
+				// asserts agreement only when both processes were started
+				// with SWIFT_DETERMINISTIC_HASHING and asserts
+				// disagreement otherwise. A throwing initializer renders
+				// "ok:" and "threw" on the Swift side alone here, which
+				// no hash row matches, so those stay out rather than
+				// compare two encodings.
+				if receiver.InitThrows {
+					continue
+				}
+				// A receiver built from the clock or from process
+				// randomness is a different value in each process, so
+				// its hash must differ however the Hasher was seeded.
+				target := &hashCases
+				if receiverHashIsProcessLocal(receiver.TypeName) {
+					target = &nondetHashCases
+				}
+				for row := 0; row < g.receiverSampleRows(receiver); row++ {
+					args := g.receiverPropertyGoArgs(receiver, row)
+					fmt.Fprintf(target, "\t\t{ Name: %q, Swift: %q, Go: func() string { return fmt.Sprint(swiftVerify%s%s(%s)) } },\n", fmt.Sprintf("%s.%s/%d", receiver.TypeName, property.Name, row), receiver.TypeName+"("+g.receiverSwiftArgs(receiver, row)+")."+property.Name, receiver.GoName, property.GoName, args)
+				}
 				continue
 			}
 			if property.ValueResult != "" {
