@@ -172,6 +172,9 @@ func (g *Generator) emitHashIntoMethod(b *bytes.Buffer, pkg string, receiver Rec
 // Hasher, fed by the same declaration on the same value, finalized in the
 // oracle process.
 func hashIntoSwiftExpr(receiver ReceiverBinding, swiftArgs string) string {
+	if receiver.InitThrows {
+		return "{ () -> Int in do { var hasher = Hasher(); let v = try " + receiver.TypeName + "(" + swiftArgs + "); v.hash(into: &hasher); return hasher.finalize() } catch { return 0 } }()"
+	}
 	return "{ () -> Int in var hasher = Hasher(); " + receiver.TypeName + "(" + swiftArgs + ").hash(into: &hasher); return hasher.finalize() }()"
 }
 

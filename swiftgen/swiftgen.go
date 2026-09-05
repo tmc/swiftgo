@@ -5837,13 +5837,17 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 					// emitted for the receiver alone, below.
 					continue
 				}
+				target := &b
+				if property.Name == "hashValue" {
+					target = &hashCases
+				}
 				for row := 0; row < rows; row++ {
 					swiftArgs, goArgs := sampleArgs(bind, row)
 					swiftExpr := bind.SwiftName + "(" + swiftArgs + ")"
 					if bind.SelfMetatype {
 						swiftExpr = staticSwiftExpr(bind, swiftArgs)
 					}
-					fmt.Fprintf(&b, "\t\t{ Name: %q, Swift: %q, Go: func() string { return swiftVerify%s%s(%s) } },\n",
+					fmt.Fprintf(target, "\t\t{ Name: %q, Swift: %q, Go: func() string { return swiftVerify%s%s(%s) } },\n",
 						bind.SwiftName+"."+property.Name, swiftExpr+"."+property.Name, bind.GoName, property.GoName, goArgs)
 				}
 			}
