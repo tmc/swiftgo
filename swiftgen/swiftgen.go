@@ -6453,7 +6453,7 @@ func receiverSampleText(row, i int) string {
 	case 0:
 		return "/tmp/swiftgo-v1"
 	case 1:
-		return "/usr/local/share/a comfortably long component name/file.txt"
+		return "/usr/share/a long component name/file.txt"
 	case 2:
 		return "/private/var/tmp"
 	default:
