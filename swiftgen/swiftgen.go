@@ -5662,6 +5662,13 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 	// file carries; math is used only by the float rows, and a package with
 	// no float binding would not compile with it. Measured on
 	// CoreAIDelegates, whose one binding takes no arguments at all.
+	//
+	// packageUsesFloatTest predicts the need from the bindings, but the rows
+	// that spell math. are emitted later and any of them can be skipped: on
+	// Symbols every float consumer was routed away and the package failed to
+	// build with "math" imported and not used, so its hash differential had
+	// never once executed. A prediction cannot see that. The import is
+	// speculative here and settled against the rendered body below.
 	b.WriteString("import (\n")
 	if packageUsesAsync(&Result{Bound: bound, Receivers: receivers}) {
 		b.WriteString("\t\"context\"\n")
@@ -6249,7 +6256,16 @@ func TestClassReceiverLifetime(t *testing.T) {
 	// build error rather than as a caught mutation.
 	g.emitHandleGates(&b, bound, receivers)
 
-	src, err := format.Source(b.Bytes())
+	// Settle the speculative math import against what was actually
+	// rendered. The import line spells "math"; every use spells math., so
+	// the absence of that substring is exactly the unused-import build
+	// failure, caught here instead of by the compiler.
+	out := b.Bytes()
+	if !bytes.Contains(out, []byte("math.")) {
+		out = bytes.Replace(out, []byte("\t\"math\"\n"), nil, 1)
+	}
+
+	src, err := format.Source(out)
 	if err != nil {
 		return nil, fmt.Errorf("format generated test for %s: %w", pkg, err)
 	}
