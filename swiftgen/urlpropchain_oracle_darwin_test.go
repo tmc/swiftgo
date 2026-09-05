@@ -135,8 +135,8 @@ func TestFoundationURLOwnedPropertySDKRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 	oracle := urlPropChainOracle(t, tmpdir, genDir, base)
-	if len(oracle) != 5 {
-		t.Fatalf("swift oracle printed %d lines, want 5:\n%s", len(oracle), strings.Join(oracle, "\n"))
+	if len(oracle) != 6 {
+		t.Fatalf("swift oracle printed %d lines, want 6:\n%s", len(oracle), strings.Join(oracle, "\n"))
 	}
 	for i, line := range oracle {
 		if line == "" {
@@ -173,7 +173,7 @@ func TestFoundationURLOwnedPropertySDKRoundTrip(t *testing.T) {
 	if out, err := run(); err != nil {
 		t.Fatalf("GREEN arm failed: %v\n%s", err, out)
 	}
-	t.Logf("GREEN arm passed: five URL-typed property values agree with the swift oracle:\n%s", strings.Join(oracle, "\n"))
+	t.Logf("GREEN arm passed: six URL-typed property values agree with the swift oracle:\n%s", strings.Join(oracle, "\n"))
 
 	genGoPath := filepath.Join(genDir, "foundation.gen.go")
 	original, err := os.ReadFile(genGoPath)
@@ -285,6 +285,8 @@ print(u.standardizedFileURL.absoluteString)
 let relU = URL(fileURLWithPath: "../up.txt")
 print(relU.absoluteURL.absoluteString)
 print(relU.absoluteURL.path)
+let trailU = URL(fileURLWithPath: "foo/bar/")
+print(trailU.relativePath)
 `
 	srcPath := filepath.Join(dir, "urlpropchain_oracle.swift")
 	if err := os.WriteFile(srcPath, []byte(src), 0o644); err != nil {
@@ -330,8 +332,8 @@ func TestURLOwnedProperties(t *testing.T) {
 	if err := json.Unmarshal(data, &w); err != nil {
 		t.Fatal(err)
 	}
-	if len(w.Want) != 5 {
-		t.Fatalf("oracle printed %d lines, want 5", len(w.Want))
+	if len(w.Want) != 6 {
+		t.Fatalf("oracle printed %d lines, want 6", len(w.Want))
 	}
 	must := func(err error) {
 		t.Helper()
@@ -392,7 +394,27 @@ func TestURLOwnedProperties(t *testing.T) {
 		t.Fatalf("relU.absoluteURL.path echoed receiver relativePath %q", relUPath)
 	}
 
-	for _, v := range []interface{ Close() error }{u, a, d, f, relU, relAbs} {
+	// Non-echo relative URL witness for URL.relativePath:
+	// "foo/bar/" strips trailing slashes on relativePath ("foo/bar"), so the observed
+	// value is neither the constructor argument verbatim (no echo) nor the absolute path.
+	trailIn := "foo/bar/"
+	trailU, err := lib.NewURLWithFileURLWithPath(trailIn)
+	must(err)
+	trailRelPath, err := trailU.RelativePath()
+	must(err)
+	check(5, "trailU.relativePath", trailRelPath)
+
+	// Teeth: fail if relativePath echoed the input verbatim
+	if trailRelPath == trailIn {
+		t.Fatalf("trailU.relativePath echoed input %q verbatim", trailIn)
+	}
+	trailPath, err := trailU.Path()
+	must(err)
+	if trailRelPath == trailPath {
+		t.Fatalf("trailU.relativePath echoed absolute path %q", trailPath)
+	}
+
+	for _, v := range []interface{ Close() error }{u, a, d, f, relU, relAbs, trailU} {
 		if err := v.Close(); err != nil {
 			t.Error(err)
 		}

@@ -259,41 +259,4 @@ func TestV1URLPathAgainstSwift(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-
-	// Non-echo witness for Foundation.URL.relativePath:
-	// For relative receivers ("sub/file.txt", "../up.txt", "./here.txt"),
-	// relativePath differs from path on the same receiver, and the three distinct
-	// inputs produce three distinct relativePaths.
-	for _, rel := range []string{
-		"sub/file.txt",
-		"../up.txt",
-		"./here.txt",
-	} {
-		u, err := lib.NewURL(rel)
-		if err != nil {
-			t.Fatalf("NewURL(%q): %v", rel, err)
-		}
-		path, err := u.Path()
-		if err != nil {
-			t.Fatalf("Path(): %v", err)
-		}
-		relPath, err := u.RelativePath()
-		if err != nil {
-			t.Fatalf("RelativePath(): %v", err)
-		}
-
-		// Teeth: fail if relativePath echoed the absolute path
-		if relPath == path {
-			t.Fatalf("NewURL(%q).RelativePath() echoed path %q verbatim", rel, relPath)
-		}
-		// Confirm path and relativePath are non-empty and differ
-		if relPath == "" {
-			t.Fatalf("NewURL(%q).RelativePath() is empty", rel)
-		}
-		t.Logf("NewURL(%q): path=%q, relativePath=%q (differ=true)", rel, path, relPath)
-
-		if err := u.Close(); err != nil {
-			t.Fatal(err)
-		}
-	}
 }
