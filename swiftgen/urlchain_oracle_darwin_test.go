@@ -31,9 +31,9 @@ import (
 //  4. path after standardize() on a path with . and .. segments, mutating;
 //  5. resolvingSymlinksInPath().path on a real symlink, an indirect result
 //     whose value comes from the filesystem and not from string surgery;
-//  6. Locale.LanguageCode("en").debugDescription, an initializer of a
-//     nested resilient struct, the shape static.go refused before this
-//     slice as a "nested receiver".
+//  6. Locale.LanguageCode debugDescription on non-echo inputs ("EN",
+//     "zh-Hans", "En-us"), an initializer of a nested resilient struct
+//     whose debugDescription case-folds while identifier preserves input.
 //
 // Four RED arms then rewrite the generated file and require the same
 // child test to fail, so the GREEN arm is known to be reading the values
@@ -116,8 +116,8 @@ func TestFoundationURLValueChainSDKRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := urlChainOracle(t, tmpdir, base, link)
-	if len(want) != 6 {
-		t.Fatalf("swift oracle printed %d lines, want 6:\n%s", len(want), strings.Join(want, "\n"))
+	if len(want) != 8 {
+		t.Fatalf("swift oracle printed %d lines, want 8:\n%s", len(want), strings.Join(want, "\n"))
 	}
 	for i, line := range want {
 		if line == "" {
@@ -148,7 +148,7 @@ func TestFoundationURLValueChainSDKRoundTrip(t *testing.T) {
 	if out, err := run(); err != nil {
 		t.Fatalf("GREEN arm failed: %v\n%s", err, out)
 	}
-	t.Logf("GREEN arm passed: six URL and Locale.LanguageCode values agree with the swift oracle:\n%s", strings.Join(want, "\n"))
+	t.Logf("GREEN arm passed: eight URL and Locale.LanguageCode values agree with the swift oracle:\n%s", strings.Join(want, "\n"))
 
 	genGoPath := filepath.Join(genDir, "foundation.gen.go")
 	original, err := os.ReadFile(genGoPath)
@@ -220,7 +220,9 @@ var s = URL(fileURLWithPath: base + "/a/../a/./b")
 s.standardize()
 print(s.path)
 print(URL(fileURLWithPath: link).resolvingSymlinksInPath().path)
-print(Locale.LanguageCode("en").debugDescription)
+print(Locale.LanguageCode("EN").debugDescription)
+print(Locale.LanguageCode("zh-Hans").debugDescription)
+print(Locale.LanguageCode("En-us").debugDescription)
 `
 	srcPath := filepath.Join(dir, "urlchain_oracle.swift")
 	if err := os.WriteFile(srcPath, []byte(src), 0o644); err != nil {
@@ -286,8 +288,8 @@ func TestURLValueChain(t *testing.T) {
 	if err := json.Unmarshal(data, &w); err != nil {
 		t.Fatal(err)
 	}
-	if len(w.Want) != 6 {
-		t.Fatalf("oracle printed %d lines, want 6", len(w.Want))
+	if len(w.Want) != 8 {
+		t.Fatalf("oracle printed %d lines, want 8", len(w.Want))
 	}
 	check := func(i int, name, got string) {
 		t.Helper()
@@ -337,13 +339,28 @@ func TestURLValueChain(t *testing.T) {
 	must(err)
 	check(4, "resolvingSymlinksInPath().path", p)
 
-	c, err := lib.NewLocaleLanguageCodeWithArg0("en")
-	must(err)
-	dd, err := c.DebugDescription()
-	must(err)
-	check(5, "Locale.LanguageCode(\"en\").debugDescription", dd)
+	langCases := []struct {
+		input string
+		idx   int
+	}{
+		{"EN", 5},
+		{"zh-Hans", 6},
+		{"En-us", 7},
+	}
+	var langHandles []interface{ Close() error }
+	for _, tc := range langCases {
+		c, err := lib.NewLocaleLanguageCodeWithArg0(tc.input)
+		must(err)
+		langHandles = append(langHandles, c)
+		dd, err := c.DebugDescription()
+		must(err)
+		if dd == tc.input {
+			t.Fatalf("Locale.LanguageCode(%q).debugDescription echoed input %q verbatim", tc.input, dd)
+		}
+		check(tc.idx, "Locale.LanguageCode("+tc.input+").debugDescription", dd)
+	}
 
-	for _, v := range []interface{ Close() error }{u, d, e, s, l, r, c} {
+	for _, v := range append([]interface{ Close() error }{u, d, e, s, l, r}, langHandles...) {
 		if err := v.Close(); err != nil {
 			t.Error(err)
 		}

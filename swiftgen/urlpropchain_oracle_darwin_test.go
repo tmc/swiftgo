@@ -134,9 +134,9 @@ func TestFoundationURLOwnedPropertySDKRoundTrip(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(base, "a", "b"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	oracle := urlPropChainOracle(t, tmpdir, base)
-	if len(oracle) != 3 {
-		t.Fatalf("swift oracle printed %d lines, want 3:\n%s", len(oracle), strings.Join(oracle, "\n"))
+	oracle := urlPropChainOracle(t, tmpdir, genDir, base)
+	if len(oracle) != 5 {
+		t.Fatalf("swift oracle printed %d lines, want 5:\n%s", len(oracle), strings.Join(oracle, "\n"))
 	}
 	for i, line := range oracle {
 		if line == "" {
@@ -173,7 +173,7 @@ func TestFoundationURLOwnedPropertySDKRoundTrip(t *testing.T) {
 	if out, err := run(); err != nil {
 		t.Fatalf("GREEN arm failed: %v\n%s", err, out)
 	}
-	t.Logf("GREEN arm passed: three URL-typed property values agree with the swift oracle:\n%s", strings.Join(oracle, "\n"))
+	t.Logf("GREEN arm passed: five URL-typed property values agree with the swift oracle:\n%s", strings.Join(oracle, "\n"))
 
 	genGoPath := filepath.Join(genDir, "foundation.gen.go")
 	original, err := os.ReadFile(genGoPath)
@@ -273,7 +273,7 @@ func mutateGenSpan(t *testing.T, src, old, new string) string {
 // against the system Foundation and returns the lines it printed. The
 // program is optimized so that nothing here can be attributed to a debug
 // build standardizing a path differently from the image the Go side calls.
-func urlPropChainOracle(t *testing.T, dir, base string) []string {
+func urlPropChainOracle(t *testing.T, dir, genDir, base string) []string {
 	t.Helper()
 	const src = `import Foundation
 
@@ -282,6 +282,9 @@ let u = URL(fileURLWithPath: base + "/a/../a/./b/c.txt")
 print(u.absoluteURL.absoluteString)
 print(u.standardized.absoluteString)
 print(u.standardizedFileURL.absoluteString)
+let relU = URL(fileURLWithPath: "../up.txt")
+print(relU.absoluteURL.absoluteString)
+print(relU.absoluteURL.path)
 `
 	srcPath := filepath.Join(dir, "urlpropchain_oracle.swift")
 	if err := os.WriteFile(srcPath, []byte(src), 0o644); err != nil {
@@ -292,7 +295,9 @@ print(u.standardizedFileURL.absoluteString)
 	if out, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("swiftc oracle: %v\n%s", err, out)
 	}
-	out, err := exec.Command(bin, base).CombinedOutput()
+	cmd := exec.Command(bin, base)
+	cmd.Dir = genDir
+	out, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("oracle: %v\n%s", err, out)
 	}
@@ -325,8 +330,8 @@ func TestURLOwnedProperties(t *testing.T) {
 	if err := json.Unmarshal(data, &w); err != nil {
 		t.Fatal(err)
 	}
-	if len(w.Want) != 3 {
-		t.Fatalf("oracle printed %d lines, want 3", len(w.Want))
+	if len(w.Want) != 5 {
+		t.Fatalf("oracle printed %d lines, want 5", len(w.Want))
 	}
 	must := func(err error) {
 		t.Helper()
@@ -362,7 +367,32 @@ func TestURLOwnedProperties(t *testing.T) {
 	must(err)
 	check(2, "standardizedFileURL.absoluteString", s)
 
-	for _, v := range []interface{ Close() error }{u, a, d, f} {
+	// Non-echo relative URL witness for URL.absoluteURL:
+	// "../up.txt" relative receiver collapses the ".." against the working directory,
+	// so absoluteURL differs from receiver and resolves away "..".
+	relPath := "../up.txt"
+	relU, err := lib.NewURLWithFileURLWithPath(relPath)
+	must(err)
+	relAbs, err := relU.AbsoluteURL()
+	must(err)
+	relAbsStr, err := relAbs.AbsoluteString()
+	must(err)
+	check(3, "relU.absoluteURL.absoluteString", relAbsStr)
+	relAbsPath, err := relAbs.Path()
+	must(err)
+	check(4, "relU.absoluteURL.path", relAbsPath)
+
+	// Teeth: fail if observed value equals the supplied input (echoed input)
+	if relAbsPath == relPath {
+		t.Fatalf("relU.absoluteURL.path echoed input %q verbatim", relPath)
+	}
+	relUPath, err := relU.RelativePath()
+	must(err)
+	if relAbsPath == relUPath {
+		t.Fatalf("relU.absoluteURL.path echoed receiver relativePath %q", relUPath)
+	}
+
+	for _, v := range []interface{ Close() error }{u, a, d, f, relU, relAbs} {
 		if err := v.Close(); err != nil {
 			t.Error(err)
 		}
