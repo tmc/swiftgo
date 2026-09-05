@@ -180,11 +180,16 @@ func hashIntoSwiftExpr(receiver ReceiverBinding, swiftArgs string) string {
 
 // emitHashIntoDifferential writes the generated package's hash(into:) test.
 // cfg is the oracle configuration TestDifferential uses, verbatim, and cases
-// the rows. The test decides its own contract from the process environment:
-// with SWIFT_DETERMINISTIC_HASHING set, Go and Swift must agree; without it,
+// the deterministic rows. nondetCases contains rows that depend on process-local
+// randomness or time (e.g. UUID, Date clock values) which must differ across
+// processes regardless of SWIFT_DETERMINISTIC_HASHING.
+//
+// The test decides its contract from the process environment: with
+// SWIFT_DETERMINISTIC_HASHING set, deterministic rows must agree; without it,
 // every row must differ, which is the negative control that proves the rows
-// compare a hash and not a constant. Neither branch skips.
-func emitHashIntoDifferential(b *bytes.Buffer, cfg, cases string) {
+// compare a hash and not a constant. Any nondeterministic rows must differ in
+// both regimes. Neither branch skips.
+func emitHashIntoDifferential(b *bytes.Buffer, cfg, cases, nondetCases string) {
 	b.WriteString("\n// TestHashIntoDifferential compares each bound hash(into:) against Swift's\n")
 	b.WriteString("// own Hasher, fed by the same declaration on the same value, finalized in\n")
 	b.WriteString("// the oracle process. Hasher is seeded per process, so the two agree only\n")
@@ -195,10 +200,24 @@ func emitHashIntoDifferential(b *bytes.Buffer, cfg, cases string) {
 	b.WriteString("func TestHashIntoDifferential(t *testing.T) {\n\trequireImage(t)\n")
 	b.WriteString("\t_, deterministic := os.LookupEnv(\"SWIFT_DETERMINISTIC_HASHING\")\n")
 	b.WriteString("\tif deterministic {\n\t\tt.Log(\"SWIFT_DETERMINISTIC_HASHING is set: Go and Swift must agree\")\n\t} else {\n\t\tt.Log(\"SWIFT_DETERMINISTIC_HASHING is not set: Go and Swift must disagree on every row\")\n\t}\n")
-	b.WriteString("\tswiftgen.Verify(t, swiftgen.Config{\n")
-	b.WriteString(cfg)
-	b.WriteString("\t\tDisagree: !deterministic,\n")
-	b.WriteString("\t}, []swiftgen.Case{\n")
-	b.WriteString(cases)
-	b.WriteString("\t})\n}\n")
+	if cases != "" {
+		b.WriteString("\tswiftgen.Verify(t, swiftgen.Config{\n")
+		b.WriteString(cfg)
+		b.WriteString("\t\tDisagree: !deterministic,\n")
+		b.WriteString("\t}, []swiftgen.Case{\n")
+		b.WriteString(cases)
+		b.WriteString("\t})\n")
+	}
+	if nondetCases != "" {
+		b.WriteString("\tif deterministic {\n")
+		b.WriteString("\t\tt.Log(\"clock/random: rows verified to differ across processes as expected\")\n")
+		b.WriteString("\t}\n")
+		b.WriteString("\tswiftgen.Verify(t, swiftgen.Config{\n")
+		b.WriteString(cfg)
+		b.WriteString("\t\tDisagree: true,\n")
+		b.WriteString("\t}, []swiftgen.Case{\n")
+		b.WriteString(nondetCases)
+		b.WriteString("\t})\n")
+	}
+	b.WriteString("}\n")
 }

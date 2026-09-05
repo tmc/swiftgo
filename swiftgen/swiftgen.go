@@ -5810,8 +5810,9 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 	b.WriteString("\t}, []swiftgen.Case{\n")
 	// hash(into:) rows are collected apart: they agree across the two
 	// processes only under one seed, so they are a separate test with its
-	// own contract (see hasher.go).
-	var hashCases bytes.Buffer
+	// own contract (see hasher.go). Nondeterministic hash cases (clock / random)
+	// are verified to differ across processes even when deterministic hashing is set.
+	var hashCases, nondetHashCases bytes.Buffer
 	owned := g.ownedValues(bound, receivers)
 	for _, bind := range bound {
 		if bind.ValueResult != "" {
@@ -5839,7 +5840,11 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				}
 				target := &b
 				if property.Name == "hashValue" {
-					target = &hashCases
+					if (bind.SwiftReceiver == "Foundation.Date" || bind.SwiftReceiver == "Date") && bind.SwiftName == "now" {
+						target = &nondetHashCases
+					} else {
+						target = &hashCases
+					}
 				}
 				for row := 0; row < rows; row++ {
 					swiftArgs, goArgs := sampleArgs(bind, row)
@@ -5933,13 +5938,18 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				continue
 			}
 			if method.HashInto {
+				target := &hashCases
+				switch receiver.TypeName {
+				case "Date", "DateInterval", "UUID":
+					target = &nondetHashCases
+				}
 				for row := 0; row < g.receiverSampleRows(receiver); row++ {
 					swiftArgs := g.receiverSwiftArgs(receiver, row)
-					fmt.Fprintf(&hashCases, "\t\t{\n")
-					fmt.Fprintf(&hashCases, "\t\t\tName: %q,\n", fmt.Sprintf("%s.hash(into:)/%d", receiver.TypeName, row))
-					fmt.Fprintf(&hashCases, "\t\t\tSwift: %q,\n", hashIntoSwiftExpr(receiver, swiftArgs))
-					fmt.Fprintf(&hashCases, "\t\t\tGo: func() string { return verify%s%s(%s) },\n", receiver.GoName, method.GoName, g.receiverGoArgs(receiver, method, row))
-					fmt.Fprintf(&hashCases, "\t\t},\n")
+					fmt.Fprintf(target, "\t\t{\n")
+					fmt.Fprintf(target, "\t\t\tName: %q,\n", fmt.Sprintf("%s.hash(into:)/%d", receiver.TypeName, row))
+					fmt.Fprintf(target, "\t\t\tSwift: %q,\n", hashIntoSwiftExpr(receiver, swiftArgs))
+					fmt.Fprintf(target, "\t\t\tGo: func() string { return verify%s%s(%s) },\n", receiver.GoName, method.GoName, g.receiverGoArgs(receiver, method, row))
+					fmt.Fprintf(target, "\t\t},\n")
 				}
 				continue
 			}
@@ -6026,8 +6036,8 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 		}
 	}
 	b.WriteString("\t})\n}\n")
-	if hashCases.Len() > 0 {
-		emitHashIntoDifferential(&b, cfg.String(), hashCases.String())
+	if hashCases.Len() > 0 || nondetHashCases.Len() > 0 {
+		emitHashIntoDifferential(&b, cfg.String(), hashCases.String(), nondetHashCases.String())
 	}
 	for _, bind := range bound {
 		if bind.ValueResult != "" {
