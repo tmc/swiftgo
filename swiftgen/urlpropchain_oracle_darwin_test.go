@@ -135,8 +135,8 @@ func TestFoundationURLOwnedPropertySDKRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 	oracle := urlPropChainOracle(t, tmpdir, genDir, base)
-	if len(oracle) != 6 {
-		t.Fatalf("swift oracle printed %d lines, want 6:\n%s", len(oracle), strings.Join(oracle, "\n"))
+	if len(oracle) != 7 {
+		t.Fatalf("swift oracle printed %d lines, want 7:\n%s", len(oracle), strings.Join(oracle, "\n"))
 	}
 	for i, line := range oracle {
 		if line == "" {
@@ -173,7 +173,7 @@ func TestFoundationURLOwnedPropertySDKRoundTrip(t *testing.T) {
 	if out, err := run(); err != nil {
 		t.Fatalf("GREEN arm failed: %v\n%s", err, out)
 	}
-	t.Logf("GREEN arm passed: six URL-typed property values agree with the swift oracle:\n%s", strings.Join(oracle, "\n"))
+	t.Logf("GREEN arm passed: seven URL-typed property values agree with the swift oracle:\n%s", strings.Join(oracle, "\n"))
 
 	genGoPath := filepath.Join(genDir, "foundation.gen.go")
 	original, err := os.ReadFile(genGoPath)
@@ -287,6 +287,7 @@ print(relU.absoluteURL.absoluteString)
 print(relU.absoluteURL.path)
 let trailU = URL(fileURLWithPath: "foo/bar/")
 print(trailU.relativePath)
+print(trailU.relativeString)
 `
 	srcPath := filepath.Join(dir, "urlpropchain_oracle.swift")
 	if err := os.WriteFile(srcPath, []byte(src), 0o644); err != nil {
@@ -332,8 +333,8 @@ func TestURLOwnedProperties(t *testing.T) {
 	if err := json.Unmarshal(data, &w); err != nil {
 		t.Fatal(err)
 	}
-	if len(w.Want) != 6 {
-		t.Fatalf("oracle printed %d lines, want 6", len(w.Want))
+	if len(w.Want) != 7 {
+		t.Fatalf("oracle printed %d lines, want 7", len(w.Want))
 	}
 	must := func(err error) {
 		t.Helper()
@@ -353,27 +354,27 @@ func TestURLOwnedProperties(t *testing.T) {
 
 	a, err := u.AbsoluteURL()
 	must(err)
-	s, err := a.AbsoluteString()
+	aStr, err := a.AbsoluteString()
 	must(err)
-	check(0, "absoluteURL.absoluteString", s)
+	check(0, "absoluteURL.absoluteString", aStr)
 
 	d, err := u.Standardized()
 	must(err)
-	s, err = d.AbsoluteString()
+	dStr, err := d.AbsoluteString()
 	must(err)
-	check(1, "standardized.absoluteString", s)
+	check(1, "standardized.absoluteString", dStr)
 
 	f, err := u.StandardizedFileURL()
 	must(err)
-	s, err = f.AbsoluteString()
+	fStr, err := f.AbsoluteString()
 	must(err)
-	check(2, "standardizedFileURL.absoluteString", s)
+	check(2, "standardizedFileURL.absoluteString", fStr)
 
-	// Non-echo relative URL witness for URL.absoluteURL:
-	// "../up.txt" relative receiver collapses the ".." against the working directory,
-	// so absoluteURL differs from receiver and resolves away "..".
-	relPath := "../up.txt"
-	relU, err := lib.NewURLWithFileURLWithPath(relPath)
+	// Non-trivial base URL witness for URL.absoluteURL:
+	// "../up.txt" relative to the temporary base directory resolves outside
+	// the fixture root, changing both the path and the scheme representation.
+	relIn := "../up.txt"
+	relU, err := lib.NewURLWithFileURLWithPath(relIn)
 	must(err)
 	relAbs, err := relU.AbsoluteURL()
 	must(err)
@@ -385,8 +386,8 @@ func TestURLOwnedProperties(t *testing.T) {
 	check(4, "relU.absoluteURL.path", relAbsPath)
 
 	// Teeth: fail if observed value equals the supplied input (echoed input)
-	if relAbsPath == relPath {
-		t.Fatalf("relU.absoluteURL.path echoed input %q verbatim", relPath)
+	if relAbsPath == relIn {
+		t.Fatalf("relU.absoluteURL.path echoed input %q verbatim", relIn)
 	}
 	relUPath, err := relU.RelativePath()
 	must(err)
@@ -394,15 +395,27 @@ func TestURLOwnedProperties(t *testing.T) {
 		t.Fatalf("relU.absoluteURL.path echoed receiver relativePath %q", relUPath)
 	}
 
-	// Non-echo relative URL witness for URL.relativePath:
+	// Non-echo relative URL witness for URL.relativePath and URL.relativeString:
 	// "foo/bar/" strips trailing slashes on relativePath ("foo/bar"), so the observed
 	// value is neither the constructor argument verbatim (no echo) nor the absolute path.
+	// Furthermore, relativeString retains "foo/bar/" which differs completely from
+	// absoluteString ("file://.../foo/bar/"), separating them without currentDirectory collision.
 	trailIn := "foo/bar/"
 	trailU, err := lib.NewURLWithFileURLWithPath(trailIn)
 	must(err)
 	trailRelPath, err := trailU.RelativePath()
 	must(err)
 	check(5, "trailU.relativePath", trailRelPath)
+
+	trailRelStr, err := trailU.RelativeString()
+	must(err)
+	check(6, "trailU.relativeString", trailRelStr)
+
+	trailAbsStr, err := trailU.AbsoluteString()
+	must(err)
+	if trailRelStr == trailAbsStr {
+		t.Fatalf("trailU.relativeString collided with absoluteString %q", trailAbsStr)
+	}
 
 	// Teeth: fail if relativePath echoed the input verbatim
 	if trailRelPath == trailIn {
