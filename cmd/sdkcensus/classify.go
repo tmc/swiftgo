@@ -75,13 +75,15 @@ var mechanisms = []Mechanism{
 	},
 	{
 		Name:  "not-on-this-platform",
-		Class: Impossible,
-		Basis: "The interface carries @available(..., unavailable). " +
-			"swiftinterface/availability.go emits this string for that attribute " +
-			"alone, and no deployment target admits the declaration: there is no " +
-			"version of macOS on which this SDK vends a symbol for it. Unlike " +
-			"introduced-later, which the -target knob clears, this refusal is " +
-			"invariant in the target.",
+		Class: Addressable,
+		Basis: "UNMEASURED: SDK symbol presence and safe Go callability are not established. " +
+			"The interface carries an unavailable attribute, which no deployment " +
+			"target clears. Swift can retain unavailable declarations for ABI " +
+			"compatibility; stripping and runtime trap stubs depend on compiler " +
+			"mode. The attribute alone therefore does not prove symbol absence " +
+			"or that no project change can bind the row. ADDRESSABLE follows " +
+			"this partition's evidence default, not a proof of safe binding. See " +
+			"docs/specs/unavailable-tractability-correction-2026-09-07.md.",
 	},
 	{
 		Name:  "obsoleted",
@@ -534,6 +536,9 @@ func (p Partition) Report() string {
 		fmt.Fprintf(&b, "    %6d  %-24s %s\n", m.count, m.name, mechanismsByName[m.name].Class)
 	}
 
+	if n := p.ByMechanism["not-on-this-platform"]; n > 0 {
+		fmt.Fprintf(&b, "\n  UNMEASURED: SDK symbols and safe Go binding for %d unavailable rows; ADDRESSABLE is an evidence default\n", n)
+	}
 	if n := p.ByMechanism["deinitializer"]; n > 0 {
 		fmt.Fprintf(&b, "\n  UNMEASURED: ownership-aware Go binding for %d deinitializer rows; ADDRESSABLE is an evidence default\n", n)
 	}
