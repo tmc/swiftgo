@@ -16,6 +16,7 @@ import (
 	"testing"
 
 	"github.com/ebitengine/purego"
+	"github.com/tmc/swiftgo/internal/corecoverage"
 	"github.com/tmc/swiftgo/internal/dl"
 	fixturebuild "github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftcall"
@@ -25,6 +26,15 @@ import (
 var libPath string
 
 func TestMain(m *testing.M) {
+	if path := os.Getenv("SWIFTGO_CORE_FIXTURE"); path != "" {
+		if os.Getenv("SWIFTGO_CORE_LIBRARY") == "" {
+			fmt.Fprintln(os.Stderr, "SWIFTGO_CORE_FIXTURE requires SWIFTGO_CORE_LIBRARY")
+			os.Exit(1)
+		}
+		libPath = path
+		os.Exit(corecoverage.Run(m, libPath))
+	}
+
 	// Cached by the fixture's content and the compiler's version.
 	// See internal/fixture: the mutation runner's children would
 	// otherwise each rebuild an unchanged 3195-line file.
@@ -34,7 +44,7 @@ func TestMain(m *testing.M) {
 		os.Exit(1)
 	}
 	libPath = filepath.Join(dir, "libswiftfixture.dylib")
-	os.Exit(m.Run())
+	os.Exit(corecoverage.Run(m, libPath))
 }
 
 // Fixture symbols. Each takes or returns a String under the ordinary
