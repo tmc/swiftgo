@@ -933,6 +933,7 @@ func parse(r io.Reader, module string, knownDecls []Decl) (*File, error) {
 			!strings.Contains(line, "class ") && !strings.Contains(line, "enum ") &&
 			!strings.Contains(line, "var ") && keywordIndex(line, "let") == -1 &&
 			keywordIndex(line, "deinit") == -1 &&
+			keywordIndex(line, "subscript") == -1 &&
 			keywordIndex(line, "init") == -1 {
 			for _, w := range strings.Fields(line) {
 				if strings.HasPrefix(w, "@") {

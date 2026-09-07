@@ -35,17 +35,9 @@ import (
 //     "zh-Hans", "En-us"), an initializer of a nested resilient struct
 //     whose debugDescription case-folds while identifier preserves input.
 //
-// Four RED arms then rewrite the generated file and require the same
-// child test to fail, so the GREEN arm is known to be reading the values
-// it claims to read:
-//
-//	A. the mutating call is skipped: the receiver keeps its old path;
-//	B. the value result is the receiver's own storage: the derived URL
-//	   reports the receiver's path;
-//	C. the indirect-result register is not given the result's storage:
-//	   the callee's answer never reaches the wrapper;
-//	D. the nested initializer receives a string the caller did not pass:
-//	   the language code reads back changed.
+// Valid operand and omitted-call controls must fail ordinary comparisons after
+// all work and cleanup. Invalid result placement and storage aliasing remain
+// unscreened diagnostics. A full unchanged null arm must pass.
 func TestFoundationURLValueChainSDKRoundTrip(t *testing.T) {
 	sdkOut, err := exec.Command("xcrun", "--show-sdk-path").Output()
 	if err != nil {
@@ -83,6 +75,13 @@ func TestFoundationURLValueChainSDKRoundTrip(t *testing.T) {
 	}
 
 	tmpdir := t.TempDir()
+	if dir := os.Getenv("SWIFTGO_URL_EVIDENCE_DIR"); dir != "" {
+		tmpdir, err = os.MkdirTemp(dir, "url-methods-")
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("retained evidence: %s", tmpdir)
+	}
 	genDir := filepath.Join(tmpdir, "foundationgen")
 	if err := os.MkdirAll(genDir, 0o755); err != nil {
 		t.Fatal(err)
@@ -98,11 +97,6 @@ func TestFoundationURLValueChainSDKRoundTrip(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(genDir, "go.mod"), []byte(goMod), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if sum, err := os.ReadFile(filepath.Join(root, "go.sum")); err == nil {
-		if err := os.WriteFile(filepath.Join(genDir, "go.sum"), sum, 0o644); err != nil {
-			t.Fatal(err)
-		}
-	}
 
 	// The paths both sides compute from. base does not exist below
 	// "real", so fileURLWithPath sees the same filesystem from Swift and
@@ -116,8 +110,8 @@ func TestFoundationURLValueChainSDKRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := urlChainOracle(t, tmpdir, base, link)
-	if len(want) != 8 {
-		t.Fatalf("swift oracle printed %d lines, want 8:\n%s", len(want), strings.Join(want, "\n"))
+	if len(want) != 10 {
+		t.Fatalf("swift oracle printed %d lines, want 10:\n%s", len(want), strings.Join(want, "\n"))
 	}
 	for i, line := range want {
 		if line == "" {
@@ -135,20 +129,50 @@ func TestFoundationURLValueChainSDKRoundTrip(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(genDir, "urlchain.json"), wantJSON, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(genDir, "urlchain_test.go"), []byte(urlChainChildTest), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(genDir, "urlchain_test.go"), []byte(urlChainChildTest+urlMethodOwnershipChild), 0o644); err != nil {
 		t.Fatal(err)
 	}
 
-	run := func() ([]byte, error) {
-		cmd := exec.Command("go", "test", "-count=1", "-v", "-run", "^TestURLValueChain$", ".")
-		cmd.Dir = genDir
-		cmd.Env = append(os.Environ(), "GOWORK=off")
-		return cmd.CombinedOutput()
+	runIndex := 0
+	run := func(test string) ([]byte, error) {
+		runIndex++
+		caller, err := os.ReadFile(filepath.Join(genDir, "foundation.gen.go"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(tmpdir, fmt.Sprintf("child-%02d.go", runIndex)), caller, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		child, err := os.ReadFile(filepath.Join(genDir, "urlchain_test.go"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(tmpdir, fmt.Sprintf("child-%02d.source.txt", runIndex)), child, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		bin := filepath.Join(tmpdir, fmt.Sprintf("child-%02d.test", runIndex))
+		build := exec.Command("go", "test", "-mod=mod", "-c", "-o", bin, ".")
+		build.Dir = genDir
+		build.Env = append(os.Environ(), "GOWORK=off", "CGO_ENABLED=0")
+		out, runErr := build.CombinedOutput()
+		if runErr == nil {
+			cmd := exec.Command("go", "tool", "test2json", "-t", "-p", "foundationgen", bin,
+				"-test.v=test2json", "-test.count=1", "-test.timeout=2m", "-test.run=^"+test+"$")
+			cmd.Dir = genDir
+			out, runErr = cmd.CombinedOutput()
+		}
+		for suffix, data := range map[string][]byte{"jsonl": out, "exit": []byte(fmt.Sprintln(runErr))} {
+			if err := os.WriteFile(filepath.Join(tmpdir, fmt.Sprintf("child-%02d.%s", runIndex, suffix)), data, 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return out, runErr
 	}
-	if out, err := run(); err != nil {
-		t.Fatalf("GREEN arm failed: %v\n%s", err, out)
+	const work = "URL method work: comparisons=8 cleanup=9"
+	if out, err := run("TestURLValueChain"); mutationChildOutcome(out, err, "TestURLValueChain", work) != "PASS" {
+		t.Fatalf("fixed arm failed: %v\n%s", err, out)
 	}
-	t.Logf("GREEN arm passed: eight URL and Locale.LanguageCode values agree with the swift oracle:\n%s", strings.Join(want, "\n"))
+	t.Logf("GREEN arm passed: URL and Locale.LanguageCode values agree with the swift oracle (including two lifetime expectations):\n%s", strings.Join(want, "\n"))
 
 	genGoPath := filepath.Join(genDir, "foundation.gen.go")
 	original, err := os.ReadFile(genGoPath)
@@ -158,46 +182,55 @@ func TestFoundationURLValueChainSDKRoundTrip(t *testing.T) {
 	orig := string(original)
 	arms := []struct {
 		name    string
+		want    string
 		mutated string
 	}{
 		{
-			"A: the mutating call is skipped",
+			"A: the mutating call is skipped", "SEMANTIC-FAIL",
 			mutateGenFunc(t, orig, "func (v *URL) DeleteLastPathComponent() error {",
 				"\t_, err := planURLDeleteLastPathComponent.Execute(v.lib.symURLDeleteLastPathComponent, uintptr(v.value.Pointer()), 0, args)\n",
 				"\tvar err error\n\t_ = args\n"),
 		},
 		{
-			"B: the value result is the receiver's own storage",
+			"B: the value result is the receiver's own storage", "UNSCREENED",
 			mutateGenFunc(t, orig, "func (v *URL) DeletingLastPathComponent() (*URL, error) {",
 				"return &URL{lib: v.lib, gen: v.lib.gen, value: result}, nil",
 				"return &URL{lib: v.lib, gen: v.lib.gen, value: v.value}, nil"),
 		},
 		{
-			"C: the indirect-result register is not given the result's storage",
+			"C: the indirect-result register is not given the result's storage", "UNSCREENED",
 			mutateGenFunc(t, orig, "func (v *URL) DeletingLastPathComponent() (*URL, error) {",
 				"uintptr(v.value.Pointer()), uintptr(result.Pointer()), args)",
 				"uintptr(v.value.Pointer()), 0, args)"),
 		},
 		{
-			"D: the nested initializer receives a string the caller did not pass",
+			"D: the nested initializer receives a string the caller did not pass", "SEMANTIC-FAIL",
 			mutateGenFunc(t, orig, "func (lib *Handle) NewLocaleLanguageCodeWithArg0(a0 string) (*LocaleLanguageCode, error) {",
 				"swiftstring.FromUTF8(a0)",
 				"swiftstring.FromUTF8(a0 + \"x\")"),
 		},
+		{"Standardize call omitted", "SEMANTIC-FAIL", mutateGenFunc(t, orig, "func (v *URL) Standardize() error {",
+			"\t_, err := planURLStandardize.Execute(v.lib.symURLStandardize, uintptr(v.value.Pointer()), 0, args)\n",
+			"\tvar err error\n\t_ = args\n")},
+		{"build failure", "UNSCREENED", orig + "\ninvalid Go syntax\n"},
+		{"init panic", "UNSCREENED", orig + "\nfunc init() { panic(\"method control\") }\n"},
+		{"null", "PASS", orig},
 	}
 	for _, arm := range arms {
 		if err := os.WriteFile(genGoPath, []byte(arm.mutated), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		out, err := run()
-		if err == nil {
-			t.Fatalf("RED arm %s: the child test passed under the mutation\n%s", arm.name, out)
+		out, err := run("TestURLValueChain")
+		got := mutationChildOutcome(out, err, "TestURLValueChain", work)
+		if got != arm.want {
+			t.Fatalf("arm %s: got %s, want %s: %v\n%s", arm.name, got, arm.want, err, out)
 		}
-		t.Logf("RED arm %s: detected: %v", arm.name, err)
+		t.Logf("arm %s: %s", arm.name, got)
 	}
 	if err := os.WriteFile(genGoPath, original, 0o644); err != nil {
 		t.Fatal(err)
 	}
+	testURLMethodOwnership(t, orig, genGoPath, genDir, run)
 }
 
 // urlChainOracle compiles and runs the Swift side of the differential
@@ -223,6 +256,8 @@ print(URL(fileURLWithPath: link).resolvingSymlinksInPath().path)
 print(Locale.LanguageCode("EN").debugDescription)
 print(Locale.LanguageCode("zh-Hans").debugDescription)
 print(Locale.LanguageCode("En-us").debugDescription)
+print(URL(fileURLWithPath: base + "/a/b/c.txt").path)
+print(URL(fileURLWithPath: link).path)
 `
 	srcPath := filepath.Join(dir, "urlchain_oracle.swift")
 	if err := os.WriteFile(srcPath, []byte(src), 0o644); err != nil {
@@ -263,15 +298,16 @@ func mutateGenFunc(t *testing.T, src, header, old, new string) string {
 
 // urlChainChildTest is the Go side of the differential. It runs inside the
 // generated package so it can use the handle that package's TestMain opens,
-// and it stops at the first disagreement before closing anything, so an arm
-// that aliases two wrappers to one value fails on the comparison and not on
-// a double destroy.
+// and completes comparisons and cleanup for valid semantic controls. The
+// alias diagnostic stops before reading or destroying shared storage.
 const urlChainChildTest = `package foundation
 
 import (
 	"encoding/json"
 	"os"
 	"testing"
+
+	"github.com/tmc/swiftgo/swiftgen"
 )
 
 func TestURLValueChain(t *testing.T) {
@@ -288,13 +324,15 @@ func TestURLValueChain(t *testing.T) {
 	if err := json.Unmarshal(data, &w); err != nil {
 		t.Fatal(err)
 	}
-	if len(w.Want) != 8 {
-		t.Fatalf("oracle printed %d lines, want 8", len(w.Want))
+	if len(w.Want) != 10 {
+		t.Fatalf("oracle printed %d lines, want 10", len(w.Want))
 	}
+	comparisons, cleanup := 0, 0
 	check := func(i int, name, got string) {
+		comparisons++
 		t.Helper()
 		if got != w.Want[i] {
-			t.Fatalf("%s = %q, swift oracle printed %q", name, got, w.Want[i])
+			t.Errorf("semantic mismatch: %s = %q, swift oracle printed %q", name, got, w.Want[i])
 		}
 	}
 	must := func(err error) {
@@ -308,6 +346,9 @@ func TestURLValueChain(t *testing.T) {
 	must(err)
 	d, err := u.DeletingLastPathComponent()
 	must(err)
+	if d.value == u.value {
+		t.Fatal("ownership diagnostic: derived result aliases receiver")
+	}
 	p, err := d.Path()
 	must(err)
 	check(0, "deletingLastPathComponent().path", p)
@@ -355,7 +396,7 @@ func TestURLValueChain(t *testing.T) {
 		dd, err := c.DebugDescription()
 		must(err)
 		if dd == tc.input {
-			t.Fatalf("Locale.LanguageCode(%q).debugDescription echoed input %q verbatim", tc.input, dd)
+			t.Errorf("semantic mismatch: Locale.LanguageCode(%q).debugDescription echoed input %q verbatim", tc.input, dd)
 		}
 		check(tc.idx, "Locale.LanguageCode("+tc.input+").debugDescription", dd)
 	}
@@ -363,7 +404,10 @@ func TestURLValueChain(t *testing.T) {
 	for _, v := range append([]interface{ Close() error }{u, d, e, s, l, r}, langHandles...) {
 		if err := v.Close(); err != nil {
 			t.Error(err)
+		} else {
+			cleanup++
 		}
 	}
+	t.Logf("URL method work: comparisons=%d cleanup=%d", comparisons, cleanup)
 }
 `

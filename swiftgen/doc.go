@@ -27,6 +27,15 @@
 // docs/specs/a1-async-completion-2026-08-17.md and
 // docs/specs/f2-coreai-async-route-2026-08-17.md.
 //
+// Foundation.Data has a separate macOS arm64 recipe: count and repeating-byte
+// construction, Count, At, Append and Close. Its constructors return two words;
+// Count and At take direct value words, while Append takes inout self. Generated
+// wrappers check negative counts and byte bounds, copy the borrowed append
+// operand with its value witness, and support self-append. The generated Data
+// differential covers inline and heap-backed contents and both close orders;
+// its allocation test pairs balanced work with held-result and release controls.
+// This recipe does not admit other frozen structs or Data overloads.
+//
 // A VALUE CHAIN is bound for every resilient struct — a non-frozen,
 // non-generic struct with members written in its own body — and it is the
 // shape K2 measured on CryptoKit's incremental SHA-256 and
