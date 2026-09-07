@@ -118,11 +118,6 @@ func TestFoundationURLOwnedPropertySDKRoundTrip(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(genDir, "go.mod"), []byte(goMod), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if sum, err := os.ReadFile(filepath.Join(root, "go.sum")); err == nil {
-		if err := os.WriteFile(filepath.Join(genDir, "go.sum"), sum, 0o644); err != nil {
-			t.Fatal(err)
-		}
-	}
 
 	base := filepath.Join(tmpdir, "fs")
 	if err := os.MkdirAll(filepath.Join(base, "a", "b"), 0o755); err != nil {
@@ -161,10 +156,19 @@ func TestFoundationURLOwnedPropertySDKRoundTrip(t *testing.T) {
 	runIndex := 0
 	run := func(test string) ([]byte, error) {
 		runIndex++
+		for name, suffix := range map[string]string{"foundation.gen.go": "go", "urlpropchain_test.go": "source.txt"} {
+			data, err := os.ReadFile(filepath.Join(genDir, name))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(tmpdir, fmt.Sprintf("child-%02d.%s", runIndex, suffix)), data, 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
 		bin := filepath.Join(tmpdir, fmt.Sprintf("child-%02d.test", runIndex))
-		build := exec.Command("go", "test", "-c", "-o", bin, ".")
+		build := exec.Command("go", "test", "-mod=mod", "-c", "-o", bin, ".")
 		build.Dir = genDir
-		build.Env = append(os.Environ(), "GOWORK=off")
+		build.Env = append(os.Environ(), "GOWORK=off", "CGO_ENABLED=0")
 		out, runErr := build.CombinedOutput()
 		if runErr == nil {
 			cmd := exec.Command("go", "tool", "test2json", "-t", "-p", "foundationgen", bin,
@@ -304,6 +308,62 @@ func TestFoundationURLOwnedPropertySDKRoundTrip(t *testing.T) {
 	if err := os.WriteFile(childPath, []byte(urlPropChainChildTest), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	// Qualify each remaining property's semantic discriminator independently.
+	// The current compiler, not equal register counts alone, establishes the
+	// guaranteed receiver and owned indirect result convention for these swaps.
+	caller := `import Foundation
+@inline(never) public func absolute(_ u: URL) -> URL { u.absoluteURL }
+@inline(never) public func standard(_ u: URL) -> URL { u.standardized }
+@inline(never) public func file(_ u: URL) -> URL { u.standardizedFileURL }
+`
+	probePath, irPath := filepath.Join(tmpdir, "property-caller.swift"), filepath.Join(tmpdir, "property-caller.ll")
+	if err := os.WriteFile(probePath, []byte(caller), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if out, err := exec.Command("swiftc", "-Onone", "-emit-ir", probePath, "-o", irPath).CombinedOutput(); err != nil {
+		t.Fatalf("property ABI probe: %v\n%s", err, out)
+	}
+	ir, err := os.ReadFile(irPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, symbol := range []string{"$s10Foundation3URLV08absoluteB0ACvg", "$s10Foundation3URLV12standardizedACvg", "$s10Foundation3URLV016standardizedFileB0ACvg"} {
+		decl := "declare swiftcc void @\"" + symbol + "\"(ptr noalias sret(%swift.opaque), ptr noalias swiftself)"
+		if !strings.Contains(string(ir), decl) {
+			t.Fatalf("unqualified property convention: missing %s", decl)
+		}
+	}
+	for _, property := range []struct {
+		name, symbol string
+		observation  int
+	}{
+		{"Standardized", "$s10Foundation3URLV12standardizedACvg", 1},
+		{"StandardizedFileURL", "$s10Foundation3URLV016standardizedFileB0ACvg", 2},
+	} {
+		if oracle[property.observation] == oracle[0] {
+			t.Fatalf("%s oracle does not discriminate absoluteURL", property.name)
+		}
+		mutant := mutateGenSpan(t, orig,
+			"{\""+property.symbol+"\", &lib.symURL"+property.name+"Getter},",
+			"{\"$s10Foundation3URLV08absoluteB0ACvg\", &lib.symURL"+property.name+"Getter},")
+		if err := os.WriteFile(genGoPath, []byte(mutant), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		for _, check := range []struct{ name, work string }{
+			{"TestURLOwnedProperties", work},
+			{"TestURLReturnedValueLifetime", "URL lifetime work: orders=6 survivor_reads=6 cleanup=12"},
+		} {
+			out, err := run(check.name)
+			if got := mutationChildOutcome(out, err, check.name, check.work); got != "SEMANTIC-FAIL" {
+				t.Fatalf("%s sibling %s: %s: %v\n%s", property.name, check.name, got, err, out)
+			}
+		}
+		t.Logf("%s sibling: SEMANTIC-FAIL with full value and lifetime work", property.name)
+	}
+	if err := os.WriteFile(genGoPath, original, 0o644); err != nil {
+		t.Fatal(err)
+	}
+
 }
 
 // mutateGenSpan rewrites one occurrence of old anywhere in the generated
