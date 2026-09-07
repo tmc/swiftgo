@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "original_manifest_sha256": "aa020ee58b276b252c1667a5c2a91b2a3ffb0331e8dada22bdd61b49772bea0a",
+  "original_rule": 64,
+  "retired_predicate": {
+    "All": [
+      "nothing to compare against"
+    ],
+    "Not": [
+      "objc selector:"
+    ],
+    "Mechanism": "oracle-witness"
+  },
+  "retained_corpus": {
+    "raw": 50694,
+    "refused": 47824,
+    "distinct_reasons": 3626,
+    "excluded_foreign": 1696,
+    "nonforeign_rows": 46128,
+    "nonforeign_reasons": 3439,
+    "lexical_phrase_rows": 4,
+    "lexical_phrase_reasons": {
+      "objc selector: a void message has nothing to compare against Swift": 4
+    },
+    "attributable_rows": 0
+  },
+  "source_search": {
+    "pin": "b15446aee1cbb5189415fa8a572a0bf616fdeffc",
+    "files": 35,
+    "directories": [
+      "swiftgen",
+      "swiftinterface"
+    ],
+    "scope": "all non-test Go files at original control-preparation snapshot; rule64 emitter-relevant files unchanged at repair pin",
+    "finding": "No emitting production found for the non-objc phrase; async.go comment uses related prose but actual Void emitter uses originalrule65."
+  },
+  "action": "Remove unsupported matching predicate; keep original lineage as retired and test original semantic-only positive and original negative as unclassified. Originalrule65 remains tested.",
+  "limitations": "Bounded NOT-FOUND, not a universal absence proof; no claim that legal future emitters cannot use these words. Removal requires complete retained3439reason coverage unchanged and independent review.",
+  "new_inventory": {
+    "original_nonforeign_lineages": 88,
+    "original_deinit_split": 2,
+    "retired_lineages": 1,
+    "current_nonforeign_predicates": 88,
+    "current_total_rules_including_foreign": 89
+  },
+  "execution": "NOT RUN",
+  "review": "PENDING"
+}

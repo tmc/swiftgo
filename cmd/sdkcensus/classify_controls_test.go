@@ -1,0 +1,268 @@
+package main
+
+import (
+	"bufio"
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"strings"
+	"testing"
+)
+
+type refusalControl struct {
+	ID        string `json:"id"`
+	Original  int    `json:"original_rule_id"`
+	Mechanism string `json:"mechanism"`
+	Positive  string `json:"positive"`
+	Negative  string `json:"negative"`
+}
+
+func controlFixture(t *testing.T, name, hash string, value any) {
+	t.Helper()
+	data, err := os.ReadFile("testdata/" + name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sum := sha256.Sum256(data)
+	if hex.EncodeToString(sum[:]) != hash {
+		t.Fatalf("%s: control hash mismatch", name)
+	}
+	if err := json.Unmarshal(data, value); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func refusalControls(t *testing.T) []refusalControl {
+	t.Helper()
+	var manifest struct {
+		Controls []refusalControl `json:"controls"`
+	}
+	controlFixture(t, "classifier-controls-v1.json", "aa020ee58b276b252c1667a5c2a91b2a3ffb0331e8dada22bdd61b49772bea0a", &manifest)
+	if len(manifest.Controls) != 89 {
+		t.Fatalf("controls=%d, want89", len(manifest.Controls))
+	}
+	ids := map[string]bool{}
+	lineages := map[int]bool{}
+	for _, c := range manifest.Controls {
+		if ids[c.ID] {
+			t.Fatalf("duplicate control %s", c.ID)
+		}
+		ids[c.ID] = true
+		lineages[c.Original] = true
+	}
+	if len(lineages) != 88 || lineages[9] {
+		t.Fatalf("lineage coverage=%d, foreign=%v", len(lineages), lineages[9])
+	}
+	var replacement struct {
+		Positive string `json:"replacement_positive"`
+		Negative string `json:"negative"`
+	}
+	controlFixture(t, "classifier-control46-v2.json", "4ccd297569a33d54b80ef751dba9f172695b4c0dd91ba6fe6dcc6f2b31c4f32f", &replacement)
+	for i := range manifest.Controls {
+		if manifest.Controls[i].ID == "46" {
+			if manifest.Controls[i].Negative != replacement.Negative {
+				t.Fatal("replacement changed negative")
+			}
+			manifest.Controls[i].Positive = replacement.Positive
+		}
+	}
+	var retirement struct {
+		Original int `json:"original_rule"`
+	}
+	controlFixture(t, "classifier-retirement64-v2.json", "4ed7c5ad1becc6526c9afe998a7af04a3dedd322fd7bf1579475cbcb067b87e7", &retirement)
+	if retirement.Original != 64 {
+		t.Fatal("retired lineage mismatch")
+	}
+	return manifest.Controls
+}
+
+func refusalControlRule(c refusalControl) int {
+	if c.Original == 64 {
+		return -1
+	}
+	if c.Original > 64 {
+		return c.Original - 1
+	}
+	if c.ID == "4b" {
+		return 4
+	}
+	if c.Original > 4 {
+		return c.Original
+	}
+	return c.Original - 1
+}
+
+func TestRefusalRuleControls(t *testing.T) {
+	if rulePatternError != nil {
+		t.Fatal(rulePatternError)
+	}
+	if len(rules) != 89 {
+		t.Fatalf("rules=%d, want89 including opaque foreign rule", len(rules))
+	}
+	reached := map[int]bool{}
+	positives, negatives, retired := 0, 0, 0
+	for _, c := range refusalControls(t) {
+		t.Run(c.ID, func(t *testing.T) {
+			index := refusalControlRule(c)
+			if index < 0 {
+				retired++
+				if got, ok := Classify(c.Positive); ok {
+					t.Errorf("retired positive accepted as %s", got.Name)
+				}
+			} else {
+				positives++
+				reached[index] = true
+				if rules[index].Mechanism != c.Mechanism {
+					t.Fatalf("control maps to rule%d mechanism%s", index+1, rules[index].Mechanism)
+				}
+				if !rules[index].matches(c.Positive) {
+					t.Errorf("intended rule%d did not match positive", index+1)
+				}
+				if got, ok := Classify(c.Positive); !ok || got.Name != c.Mechanism {
+					t.Errorf("positive classified as %s,%v; want%s,true", got.Name, ok, c.Mechanism)
+				}
+				if rules[index].matches(c.Negative) {
+					t.Errorf("intended rule%d accepted negative", index+1)
+				}
+			}
+			negatives++
+			if got, ok := Classify(c.Negative); ok {
+				t.Errorf("negative accepted as %s: %q", got.Name, c.Negative)
+			}
+		})
+	}
+	if positives != 88 || negatives != 89 || retired != 1 || len(reached) != 88 {
+		t.Fatalf("coverage: positives%d negatives%d retired%d predicates%d", positives, negatives, retired, len(reached))
+	}
+	t.Logf("88 active predicates,88 positive controls,89 negatives,1 retired positive,88 original lineages")
+}
+
+func TestRefusalSupplementalControls(t *testing.T) {
+	var deinit []struct{ ID, Positive, Negative string }
+	controlFixture(t, "classifier-deinit-anchors-v1.json", "8fe66b89dbf24a18df563d887a694b904cd3d78fbd7cf16c95adabf05f52ce2f", &deinit)
+	if len(deinit) != 2 {
+		t.Fatal("deinitializer supplement count")
+	}
+	for _, c := range deinit {
+		if got, ok := Classify(c.Positive); !ok || got.Name != "deinitializer" {
+			t.Errorf("deinit positive%s failed", c.ID)
+		}
+		if got, ok := Classify(c.Negative); ok {
+			t.Errorf("deinit negative%s accepted as%s", c.ID, got.Name)
+		}
+	}
+	var wrappers struct {
+		Negatives []string `json:"negative_controls"`
+	}
+	controlFixture(t, "classifier-wrappers-v1.json", "b270078c876d8789131a3620072b927378b7f2c6a349664ac6abb2bb0acdcff7", &wrappers)
+	if len(wrappers.Negatives) != 6 {
+		t.Fatal("wrapper supplement count")
+	}
+	for _, reason := range wrappers.Negatives {
+		if got, ok := Classify(reason); ok {
+			t.Errorf("wrapper negative accepted as%s: %q", got.Name, reason)
+		}
+	}
+	if got, ok := Classify("initializer constructor name collision: NewWidget"); ok {
+		t.Errorf("invalid original46 positive accepted as%s", got.Name)
+	}
+}
+
+func TestRefusalRulePatterns(t *testing.T) {
+	if rulePatternError != nil {
+		t.Fatal(rulePatternError)
+	}
+	for i, r := range rules {
+		if r.Mechanism == "foreign-module-extension" {
+			continue
+		}
+		if !strings.HasPrefix(r.Pattern, "^") || !strings.HasSuffix(r.Pattern, "$") || r.pattern == nil {
+			t.Errorf("rule%d lacks compiled whole-reason grammar", i+1)
+		}
+	}
+}
+
+func TestRefusalContextTypes(t *testing.T) {
+	cases := []struct {
+		text string
+		want bool
+	}{
+		{"Swift.Int", true}, {"[Swift.String : [Control.Widget]]", true}, {"(name: Swift.Int, any Control.P)", true}, {"@Sendable (Swift.Int) async throws -> Swift.Void", true}, {"Swift.Array<(Swift.Int) -> Swift.Int>", true}, {"(any Control.P & Control.Q)?", true},
+		{"Swift.Int: future ownership rule is unread", false}, {"Swift.Int future ownership rule", false}, {"[Swift.String: Control.Widget", false}, {"", false}, {"Swift.Int async", false}, {"@convention(c) (Swift.Int) -> Swift.Int", true},
+	}
+	for _, c := range cases {
+		if got := validReasonType(c.text); got != c.want {
+			t.Errorf("validReasonType(%q)=%v, want%v", c.text, got, c.want)
+		}
+	}
+}
+
+// This test reads only the retained corpus. It never walks the SDK.
+func TestRefusalRetainedCorpus(t *testing.T) {
+	path := os.Getenv("SWIFTGO_RULE_CORPUS")
+	if path == "" {
+		t.Skip("set SWIFTGO_RULE_CORPUS to the retained accd4ef detail JSONL")
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows, refused, foreign, kept, unknown := 0, 0, 0, 0, 0
+	reasons := map[string]bool{}
+	keptReasons := map[string]bool{}
+	hits := make([]int, len(rules))
+	scanner := bufio.NewScanner(bytes.NewReader(data))
+	for scanner.Scan() {
+		var row struct {
+			Reason string `json:"reason"`
+		}
+		if err := json.Unmarshal(scanner.Bytes(), &row); err != nil {
+			t.Fatal(err)
+		}
+		rows++
+		if row.Reason == "" {
+			continue
+		}
+		refused++
+		reasons[row.Reason] = true
+		if strings.Contains(row.Reason, "extension target is foreign module") {
+			foreign++
+			continue
+		}
+		kept++
+		keptReasons[row.Reason] = true
+		for i, r := range rules {
+			if r.matches(row.Reason) {
+				hits[i]++
+			}
+		}
+		if _, ok := Classify(row.Reason); !ok {
+			unknown++
+			t.Errorf("unclassified: %s", row.Reason)
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("raw%d refused%d reasons%d foreign%d retained%d reasons%d unknown%d per-rule%v", rows, refused, len(reasons), foreign, kept, len(keptReasons), unknown, hits)
+	sum := sha256.Sum256(data)
+	if hex.EncodeToString(sum[:]) != "70e6cc4112e4553afe81735b22b9674b49f6d0fa0a903b0eb57e78242dcbc15c" {
+		t.Fatal("retained corpus hash mismatch")
+	}
+	if rows != 50694 || refused != 47824 || len(reasons) != 3626 || foreign != 1696 || kept != 46128 || len(keptReasons) != 3439 || unknown != 0 {
+		t.Fatal("retained corpus guard failed")
+	}
+}
+
+func TestRefusalObsoletedPopulation(t *testing.T) {
+	var c struct{ Positive, Negative string }
+	controlFixture(t, "classifier-obsoleted-v1.json", "4be89c3eb2581eefeb86a67955f4ac959c6cf069fb5e00119bf98dd29c11ffec", &c)
+	if got, ok := Classify(c.Positive); !ok || got.Name != "obsoleted" {
+		t.Errorf("retained obsoleted positive failed")
+	}
+	if got, ok := Classify(c.Negative); ok {
+		t.Errorf("FALSE_ACCEPTANCE unmeasured obsoleted population as %s", got.Name)
+	}
+}

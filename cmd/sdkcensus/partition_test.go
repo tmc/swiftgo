@@ -32,9 +32,9 @@ var novelRefusals = []string{
 // the failure they cause is demonstrated here rather than described. Each is
 // keyed on a bare leading word instead of a whole explanatory clause.
 var looseRules = []partitionRule{
-	{"type-lowering", []string{"unmeasured:"}, []string{"property", "static property", "throws"}},
-	{"type-lowering", []string{"result type "}, []string{"is resilient but its metadata accessor"}},
-	{"type-lowering", []string{"parameter "}, nil},
+	{Mechanism: "type-lowering", All: []string{"unmeasured:"}, Not: []string{"property", "static property", "throws"}},
+	{Mechanism: "type-lowering", All: []string{"result type "}, Not: []string{"is resilient but its metadata accessor"}},
+	{Mechanism: "type-lowering", All: []string{"parameter "}, Not: nil},
 }
 
 // TestNovelReasonsAreNotAbsorbed is the probe the partition exists to pass.

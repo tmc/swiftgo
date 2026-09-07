@@ -1,0 +1,2701 @@
+{
+  "schema": 1,
+  "preparer": "/root/rule_controls",
+  "independent_of_prior_authors_and_certifiers": true,
+  "source_pin": "2dde02b1f696074a9bd94f44160770e89a679652",
+  "corpus_path": "/Users/tmc/tmp/claude-p0/census-detail-accd4ef.jsonl",
+  "corpus_sha256": "70e6cc4112e4553afe81735b22b9674b49f6d0fa0a903b0eb57e78242dcbc15c",
+  "population": {
+    "raw": 50694,
+    "refused": 47824,
+    "reasons": 3626,
+    "foreign_excluded": 1696,
+    "remaining_rows": 46128,
+    "remaining_reasons": 3439
+  },
+  "original_rules_total": 89,
+  "opaque_foreign_rule": 9,
+  "original_nonforeign_lineages": 88,
+  "pairs": 89,
+  "proposed_repair_nonforeign_rules": 89,
+  "repair_mapping": {
+    "original 4": [
+      "control 4: callable-from-Go clause",
+      "control 4b: runtime-last-reference clause"
+    ]
+  },
+  "scope": "Text-boundary controls only. No mechanism certification and no general no-default proof.",
+  "queries": {
+    "Classify": 0,
+    "rule_predicates": 0,
+    "tests": 0,
+    "SDK_walks": 0
+  },
+  "rule64_gap": {
+    "original_rule": 64,
+    "bounded_source_files": 35,
+    "source_paths": [
+      "swiftgen/async.go",
+      "swiftgen/balance_darwin.go",
+      "swiftgen/balance_other.go",
+      "swiftgen/conformance.go",
+      "swiftgen/defaultargument.go",
+      "swiftgen/doc.go",
+      "swiftgen/emit_classref.go",
+      "swiftgen/emit_existential.go",
+      "swiftgen/emit_lifetime.go",
+      "swiftgen/emit_opaque.go",
+      "swiftgen/emit_shape.go",
+      "swiftgen/f2member.go",
+      "swiftgen/generic.go",
+      "swiftgen/hasher.go",
+      "swiftgen/initresult.go",
+      "swiftgen/ledger.go",
+      "swiftgen/manifest.go",
+      "swiftgen/objcblock.go",
+      "swiftgen/objcdelegate.go",
+      "swiftgen/objcselector.go",
+      "swiftgen/ownership.go",
+      "swiftgen/shape.go",
+      "swiftgen/static.go",
+      "swiftgen/swiftgen.go",
+      "swiftgen/swiftui.go",
+      "swiftgen/valuechain.go",
+      "swiftgen/verify.go",
+      "swiftgen/verify_samples.go",
+      "swiftinterface/availability.go",
+      "swiftinterface/doc.go",
+      "swiftinterface/generic.go",
+      "swiftinterface/grammar.go",
+      "swiftinterface/header.go",
+      "swiftinterface/originallydefinedin.go",
+      "swiftinterface/swiftinterface.go"
+    ],
+    "corpus_rows_inspected": 50694,
+    "refused_rows_inspected": 47824,
+    "phrase_rows": 4,
+    "phrase_reasons": {
+      "objc selector: a void message has nothing to compare against Swift": 4
+    },
+    "conclusion": "NOT-FOUND within these sources: a production emitting the non-objc oracle phrase. Positive is a semantically valid paraphrase of async.go comment and rule65 emitter, not an established production."
+  },
+  "controls": [
+    {
+      "id": "1",
+      "original_rule_id": 1,
+      "mechanism": "emit-into-client",
+      "original_declaration": "{\"emit-into-client\", []string{\"emit-into-client:\"}, nil},",
+      "positive": "emit-into-client: body is emitted into the client; no ABI symbol exists to call",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 1925,
+      "positive_corpus_example": {
+        "line": 2,
+        "row": {
+          "framework": "AVFAudio",
+          "index": 1,
+          "identity": "AVFAudio.ext:AVAudioSession.Location.orientationTop.getter",
+          "name": "orientationTop",
+          "kind": "var",
+          "reason": "emit-into-client: body is emitted into the client; no ABI symbol exists to call",
+          "type": "AVFAudio.AVAudioSession.Location",
+          "parent_type": "AVFAudio.AVAudioSession.Location",
+          "scope": "extension",
+          "accessors": [
+            "get"
+          ]
+        }
+      },
+      "negative": "emit-into-client: diagnostic provenance was lost; linkage has not been examined",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "The tag alone does not establish client emission or absent ABI symbols.",
+      "source": [
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "2814-2833",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "2",
+      "original_rule_id": 2,
+      "mechanism": "not-on-this-platform",
+      "original_declaration": "{\"not-on-this-platform\", []string{\"unavailable: unavailable on \"}, nil},",
+      "positive": "unavailable: unavailable on macOS",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 1495,
+      "positive_corpus_example": {
+        "line": 174,
+        "row": {
+          "framework": "ActivityKit",
+          "index": 66,
+          "identity": "ActivityKit.AlertConfiguration.title.getter",
+          "name": "title",
+          "kind": "var",
+          "reason": "unavailable: unavailable on macOS",
+          "type": "Foundation.LocalizedStringResource",
+          "parent_type": "AlertConfiguration",
+          "parent_kind": "struct",
+          "scope": "type"
+        }
+      },
+      "negative": "unavailable: unavailable on the measurement host because its symbol cache is corrupt",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "Host failure is not an SDK platform exclusion.",
+      "source": [
+        {
+          "path": "swiftinterface/availability.go",
+          "inspected_window": "157-182",
+          "sha256": "81b893e8c0264e3d37cd37db3e96af81b1104fc752777fbc2eb5e431c52e33ae"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "3",
+      "original_rule_id": 3,
+      "mechanism": "obsoleted",
+      "original_declaration": "{\"obsoleted\", []string{\"unavailable: obsoleted in macOS \"}, nil},",
+      "positive": "unavailable: obsoleted in macOS 15.0; the target is macOS 26.0",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 6,
+      "positive_corpus_example": {
+        "line": 4725,
+        "row": {
+          "framework": "Charts",
+          "index": 140,
+          "identity": "Charts.AxisContentBuilder.buildPartialBlock:first=T#false->T",
+          "name": "buildPartialBlock",
+          "kind": "func",
+          "reason": "unavailable: obsoleted in macOS 15.0; the target is macOS 26.0",
+          "parent_type": "AxisContentBuilder",
+          "parent_kind": "struct",
+          "scope": "type"
+        }
+      },
+      "negative": "unavailable: obsoleted in macOS 27.0; the target is macOS 28.0; this new declaration has an exported compatibility entry",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "The measured six Charts declarations do not establish impossibility for future obsoleted declarations.",
+      "source": [
+        {
+          "path": "swiftinterface/availability.go",
+          "inspected_window": "169-186",
+          "sha256": "81b893e8c0264e3d37cd37db3e96af81b1104fc752777fbc2eb5e431c52e33ae"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "4",
+      "original_rule_id": 4,
+      "mechanism": "deinitializer",
+      "original_declaration": "{\"deinitializer\", []string{\"deinitializer\"}, nil},",
+      "positive": "deinitializer is not callable from Go",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 404,
+      "positive_corpus_example": {
+        "line": 140,
+        "row": {
+          "framework": "ActivityKit",
+          "index": 32,
+          "identity": "ActivityKit.Activity.",
+          "name": "",
+          "kind": "deinit",
+          "reason": "deinitializer is not callable from Go",
+          "parent_type": "Activity",
+          "parent_kind": "class",
+          "parent_generic": true,
+          "scope": "type"
+        }
+      },
+      "negative": "deinitializer ownership has been established; refusal is due to an unread annotation",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "Mentioning destruction is not the documented ownership refusal.",
+      "source": [
+        {
+          "path": "swiftgen/swiftgen.go",
+          "inspected_window": "1758-1774",
+          "sha256": "a13e50c1eba8879ff0ab1393a284c8941a9c51a8b8bd7e9209f348757b851e55"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "4b",
+      "original_rule_id": 4,
+      "mechanism": "deinitializer",
+      "original_declaration": "{\"deinitializer\", []string{\"deinitializer\"}, nil},",
+      "positive": "deinitializer: deinitializer; the runtime calls it when the last reference drops",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 41,
+      "positive_corpus_example": {
+        "line": 4325,
+        "row": {
+          "framework": "BackgroundAssets",
+          "index": 36,
+          "identity": "BackgroundAssets.AssetPackManager.",
+          "name": "",
+          "kind": "deinit",
+          "reason": "deinitializer: deinitializer; the runtime calls it when the last reference drops",
+          "parent_type": "AssetPackManager",
+          "scope": "actor"
+        }
+      },
+      "negative": "deinitializer: deinitializer; diagnostic text was truncated before the ownership check",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "The new explanatory clause is unknown even though its old category word remains.",
+      "source": [
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "2770-2787",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        },
+        {
+          "path": "swiftgen/generic.go",
+          "inspected_window": "259-293",
+          "sha256": "088dc250b160ab99ce3d09c9420b85e14deadf7cc2e0a3ec23e1c81f343fb06c"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "5",
+      "original_rule_id": 5,
+      "mechanism": "no-symbol",
+      "original_declaration": "{\"no-symbol\", []string{\"no-symbol: no declaration name\"}, nil},",
+      "positive": "no-symbol: no declaration name",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 53,
+      "positive_corpus_example": {
+        "line": 4223,
+        "row": {
+          "framework": "AppKit",
+          "index": 682,
+          "identity": "AppKit.ext:_AppKitKitNumericRawRepresentable.:lhs=Self#false:rhs=Self#false->Swift.Bool",
+          "name": "",
+          "kind": "func",
+          "reason": "no-symbol: no declaration name",
+          "parent_type": "AppKit._AppKitKitNumericRawRepresentable",
+          "scope": "extension"
+        }
+      },
+      "negative": "no-symbol: no declaration name cache entry was loaded; the parser did record a valid name",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "A missing cache entry does not imply a nameless declaration.",
+      "source": [
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "2743-2762",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "6",
+      "original_rule_id": 6,
+      "mechanism": "not-a-callable",
+      "original_declaration": "{\"not-a-callable\", []string{\"not a function; only functions are bound\"}, nil},",
+      "positive": "not a function; only functions are bound",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 3777,
+      "positive_corpus_example": {
+        "line": 16,
+        "row": {
+          "framework": "Accessibility",
+          "index": 5,
+          "identity": "Accessibility.ext:AXDataPoint.Value",
+          "name": "Value",
+          "kind": "enum",
+          "reason": "not a function; only functions are bound",
+          "parent_type": "Accessibility.AXDataPoint",
+          "scope": "extension"
+        }
+      },
+      "negative": "note says \"not a function; only functions are bound\", but the current row is a callable and its diagnostic encoding failed",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "Quoted earlier diagnostics are not current type-declaration evidence.",
+      "source": [
+        {
+          "path": "swiftgen/swiftgen.go",
+          "inspected_window": "2076-2092",
+          "sha256": "a13e50c1eba8879ff0ab1393a284c8941a9c51a8b8bd7e9209f348757b851e55"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "7",
+      "original_rule_id": 7,
+      "mechanism": "async",
+      "original_declaration": "{\"async\", []string{\"async:\"}, nil},",
+      "positive": "async: async signature",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 514,
+      "positive_corpus_example": {
+        "line": 102,
+        "row": {
+          "framework": "Accessibility",
+          "index": 91,
+          "identity": "Accessibility.ext:AccessibilitySettings.openSettings:for=Accessibility.AccessibilitySettings.Feature#false",
+          "name": "openSettings",
+          "kind": "func",
+          "reason": "async: async signature",
+          "parent_type": "Accessibility.AccessibilitySettings",
+          "scope": "extension"
+        }
+      },
+      "negative": "async: parser recovered conflicting effect annotations; whether the function is async is unknown",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "An effect-category tag is not proof of an async signature.",
+      "source": [
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "2838-2857",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "8",
+      "original_rule_id": 8,
+      "mechanism": "actor-isolated",
+      "original_declaration": "{\"actor-isolated\", []string{\"actor-isolated:\"}, nil},",
+      "positive": "actor-isolated: actor-isolated declaration",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 1603,
+      "positive_corpus_example": {
+        "line": 717,
+        "row": {
+          "framework": "AppIntents",
+          "index": 436,
+          "identity": "AppIntents.ext:ForegroundContinuableIntent.requestToContinueInForeground:=AppIntents.IntentDialog?#false:continuation=@_Concurrency.MainActor () async throws -> ResultValue#false->ResultValue",
+          "name": "requestToContinueInForeground",
+          "kind": "func",
+          "reason": "actor-isolated: actor-isolated declaration",
+          "parent_type": "AppIntents.ForegroundContinuableIntent",
+          "scope": "extension"
+        }
+      },
+      "negative": "actor-isolated: executor annotation cannot be decoded; isolation is unknown",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "An undecoded annotation does not establish actor isolation.",
+      "source": [
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "2844-2863",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "10",
+      "original_rule_id": 10,
+      "mechanism": "deployment-target",
+      "original_declaration": "{\"deployment-target\", []string{\"unavailable: introduced in macOS \"}, nil},",
+      "positive": "unavailable: introduced in macOS 26.5; the target is macOS 26.0",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 1,
+      "positive_corpus_example": {
+        "line": 49898,
+        "row": {
+          "framework": "_PermissionKit_SwiftUI",
+          "index": 1,
+          "identity": "_PermissionKit_SwiftUI.AskPermissionAction.callAsFunction:=PermissionKit.PermissionQuestion<Topic>#false",
+          "name": "callAsFunction",
+          "kind": "func",
+          "reason": "unavailable: introduced in macOS 26.5; the target is macOS 26.0",
+          "parent_type": "AskPermissionAction",
+          "parent_kind": "struct",
+          "scope": "type"
+        }
+      },
+      "negative": "unavailable: introduced in macOS metadata is unreadable; no version comparison was possible",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "Unreadable version metadata does not establish a target-knob remedy.",
+      "source": [
+        {
+          "path": "swiftinterface/availability.go",
+          "inspected_window": "167-184",
+          "sha256": "81b893e8c0264e3d37cd37db3e96af81b1104fc752777fbc2eb5e431c52e33ae"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "11",
+      "original_rule_id": 11,
+      "mechanism": "inlinable",
+      "original_declaration": "{\"inlinable\", []string{\"inlinable:\"}, nil},",
+      "positive": "inlinable: inlinable declaration; no function mangler names its symbol to resolve",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 624,
+      "positive_corpus_example": {
+        "line": 4737,
+        "row": {
+          "framework": "Charts",
+          "index": 152,
+          "identity": "Charts.ext:BuilderPair.init(_: T0, _: T1)",
+          "name": "",
+          "kind": "init",
+          "reason": "inlinable: inlinable declaration; no function mangler names its symbol to resolve",
+          "parent_type": "Charts.BuilderPair",
+          "scope": "extension"
+        }
+      },
+      "negative": "inlinable: interface checksum mismatch; the declaration body and linkage are unverified",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "The category alone does not establish the known missing function mangler.",
+      "source": [
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "2830-2851",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "12",
+      "original_rule_id": 12,
+      "mechanism": "generic-witness-table",
+      "original_declaration": "{\"generic-witness-table\", []string{\"generic-runtime:\"}, nil},",
+      "positive": "generic-runtime: same-type requirement T == Swift.Int; no substitution map is formed",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "generic-runtime: requirement bytecode revision is unknown; the requirement kind was not read",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "Unknown requirement encoding is not the known same-type/layout/conformance grammar.",
+      "source": [
+        {
+          "path": "swiftinterface/generic.go",
+          "inspected_window": "487-505",
+          "sha256": "0dc6c002bd264728d7206ac8d5278127c8afb35e8c0d5b0d57764c443b6296ab"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "13",
+      "original_rule_id": 13,
+      "mechanism": "generic-witness-table",
+      "original_declaration": "{\"generic-witness-table\", []string{\"generic: generic signature\"}, nil},",
+      "positive": "generic: generic signature",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 1612,
+      "positive_corpus_example": {
+        "line": 12,
+        "row": {
+          "framework": "Accessibility",
+          "index": 1,
+          "identity": "Accessibility.ext:AXNumericDataAxisDescriptor.range.getter,setter",
+          "name": "range",
+          "kind": "var",
+          "reason": "generic: generic signature",
+          "type": "Swift.ClosedRange<Swift.Double>",
+          "parent_type": "Accessibility.AXNumericDataAxisDescriptor",
+          "scope": "extension",
+          "accessors": [
+            "get",
+            "set"
+          ]
+        }
+      },
+      "negative": "generic: generic signature checksum failed before parameter metadata was read",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "A corrupt signature is not the emitted unconstrained-signature refusal.",
+      "source": [
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "2860-2882",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "14",
+      "original_rule_id": 14,
+      "mechanism": "generic-witness-table",
+      "original_declaration": "{\"generic-witness-table\", []string{\"protocol requirement; witness dispatch\"}, nil},",
+      "positive": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 208,
+      "positive_corpus_example": {
+        "line": 93,
+        "row": {
+          "framework": "Accessibility",
+          "index": 82,
+          "identity": "Accessibility._AccessibilityNotifications.post",
+          "name": "post",
+          "kind": "func",
+          "reason": "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol",
+          "parent_type": "_AccessibilityNotifications",
+          "parent_kind": "protocol",
+          "scope": "type"
+        }
+      },
+      "negative": "protocol requirement; witness dispatch is measured, but an unknown source annotation blocks emission",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "The positive explicitly lacks a witness-dispatch measurement; the negative states the opposite.",
+      "source": [
+        {
+          "path": "swiftgen/swiftgen.go",
+          "inspected_window": "1832-1848",
+          "sha256": "a13e50c1eba8879ff0ab1393a284c8941a9c51a8b8bd7e9209f348757b851e55"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "15",
+      "original_rule_id": 15,
+      "mechanism": "extension-shape",
+      "original_declaration": "{\"extension-shape\", []string{\"unsupported-shape: member of extension\"}, []string{\"extension target is foreign module\"}},",
+      "positive": "unsupported-shape: member of extension Control.Widget; extension provenance unresolved",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "unsupported-shape: member of extension Control.Widget; diagnostic record is from an unknown schema revision",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "Extension membership alone cannot recognize every future explanation.",
+      "source": [
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "2949-2972",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "16",
+      "original_rule_id": 16,
+      "mechanism": "extension-shape",
+      "original_declaration": "{\"extension-shape\", []string{\"unsupported-shape: parent type\"}, nil},",
+      "positive": "unsupported-shape: parent type Control.Widget is not client-visible",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "unsupported-shape: parent type Control.Widget has an unread build-condition expression",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "An unread build condition differs from the emitted client-visibility gate.",
+      "source": [
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "2682-2701",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "17",
+      "original_rule_id": 17,
+      "mechanism": "extension-shape",
+      "original_declaration": "{\"extension-shape\", []string{\"unsupported-shape: enclosing scope unread\"}, nil},",
+      "positive": "unsupported-shape: enclosing scope unread",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 28,
+      "positive_corpus_example": {
+        "line": 15964,
+        "row": {
+          "framework": "Foundation",
+          "index": 1398,
+          "identity": "Foundation..difference.getter",
+          "name": "difference",
+          "kind": "var",
+          "reason": "unsupported-shape: enclosing scope unread",
+          "scope": "unknown",
+          "is_let": true
+        }
+      },
+      "negative": "unsupported-shape: enclosing scope unread in cached notes, but parsed successfully; the current failure has no diagnostic",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "A stale observation is not the active scope refusal.",
+      "source": [
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "2966-2984",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "18",
+      "original_rule_id": 18,
+      "mechanism": "extension-mangling",
+      "original_declaration": "{\"extension-mangling\", []string{\"the initializer mangler carries one module\"}, nil},",
+      "positive": "initializer of extension Control.Widget; the initializer mangler carries one module and an extension member needs the extended type's as well",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "initializer of extension Control.Widget; the initializer mangler carries one module because both declarations are local; a new ownership annotation is unread",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "The missing second-module explanation is absent in the negative.",
+      "source": [
+        {
+          "path": "swiftgen/swiftgen.go",
+          "inspected_window": "1694-1710",
+          "sha256": "a13e50c1eba8879ff0ab1393a284c8941a9c51a8b8bd7e9209f348757b851e55"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "19",
+      "original_rule_id": 19,
+      "mechanism": "extension-mangling",
+      "original_declaration": "{\"extension-mangling\", []string{\"the accessor mangler carries one module\"}, nil},",
+      "positive": "property of extension Control.Widget; the accessor mangler carries one module and an extension member needs the extended type's as well",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "property of extension Control.Widget; the accessor mangler carries one module correctly; a new accessor effect is unread",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "Single-module operation alone need not be a mangling limitation.",
+      "source": [
+        {
+          "path": "swiftgen/swiftgen.go",
+          "inspected_window": "1692-1708",
+          "sha256": "a13e50c1eba8879ff0ab1393a284c8941a9c51a8b8bd7e9209f348757b851e55"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "20",
+      "original_rule_id": 20,
+      "mechanism": "property-accessor",
+      "original_declaration": "{\"property-accessor\", []string{\"unsupported property type\"}, nil},",
+      "positive": "unsupported property type",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 5078,
+      "positive_corpus_example": {
+        "line": 121,
+        "row": {
+          "framework": "ActivityKit",
+          "index": 13,
+          "identity": "ActivityKit.Activity.activityState.getter",
+          "name": "activityState",
+          "kind": "var",
+          "reason": "unsupported property type",
+          "type": "ActivityKit.ActivityState",
+          "parent_type": "Activity",
+          "parent_kind": "class",
+          "parent_generic": true,
+          "scope": "type",
+          "accessors": [
+            "get"
+          ]
+        }
+      },
+      "negative": "unsupported property type database revision; the property's type itself was read and lowered",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "A property-type database problem is a distinct novel explanation.",
+      "source": [
+        {
+          "path": "swiftgen/swiftgen.go",
+          "inspected_window": "1791-1807",
+          "sha256": "a13e50c1eba8879ff0ab1393a284c8941a9c51a8b8bd7e9209f348757b851e55"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "21",
+      "original_rule_id": 21,
+      "mechanism": "property-accessor",
+      "original_declaration": "{\"property-accessor\", []string{\"property accessor is unresolved\"}, nil},",
+      "positive": "property accessor is unresolved or unsupported",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 2936,
+      "positive_corpus_example": {
+        "line": 116,
+        "row": {
+          "framework": "ActivityKit",
+          "index": 3,
+          "identity": "ActivityKit.ActivityStyle.hashValue.getter",
+          "name": "hashValue",
+          "kind": "var",
+          "reason": "property accessor is unresolved or unsupported",
+          "type": "Swift.Int",
+          "parent_type": "ActivityStyle",
+          "parent_kind": "enum",
+          "scope": "type",
+          "accessors": [
+            "get"
+          ]
+        }
+      },
+      "negative": "property accessor is unresolved in the audit log only; its symbol resolves and an unknown annotation blocks emission",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "A log discrepancy is not unresolved accessor implementation.",
+      "source": [
+        {
+          "path": "swiftgen/swiftgen.go",
+          "inspected_window": "1807-1823",
+          "sha256": "a13e50c1eba8879ff0ab1393a284c8941a9c51a8b8bd7e9209f348757b851e55"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "22",
+      "original_rule_id": 22,
+      "mechanism": "property-accessor",
+      "original_declaration": "{\"property-accessor\", []string{\"unmeasured: property;\"}, nil},",
+      "positive": "unmeasured: property; no accessor symbol is mangled or called",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 280,
+      "positive_corpus_example": {
+        "line": 333,
+        "row": {
+          "framework": "AppIntents",
+          "index": 48,
+          "identity": "AppIntents.ext:IntentFile.availableContentTypes.getter",
+          "name": "availableContentTypes",
+          "kind": "var",
+          "reason": "unmeasured: property; no accessor symbol is mangled or called",
+          "type": "[UniformTypeIdentifiers.UTType]",
+          "parent_type": "AppIntents.IntentFile",
+          "scope": "extension",
+          "accessors": [
+            "get"
+          ]
+        }
+      },
+      "negative": "unmeasured: property; accessor invocation is measured but the diagnostic schema is unknown",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "The semicolon prefix does not cover arbitrary new property failures.",
+      "source": [
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "2985-3001",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "23",
+      "original_rule_id": 23,
+      "mechanism": "property-accessor",
+      "original_declaration": "{\"property-accessor\", []string{\"owned value property:\"}, nil},",
+      "positive": "owned value property: the getter did not bind",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 19,
+      "positive_corpus_example": {
+        "line": 3438,
+        "row": {
+          "framework": "AppIntents",
+          "index": 3221,
+          "identity": "AppIntents.FileEntityIdentifier.draftIdentifier.getter",
+          "name": "draftIdentifier",
+          "kind": "var",
+          "reason": "owned value property: the getter did not bind",
+          "type": "Swift.String?",
+          "parent_type": "FileEntityIdentifier",
+          "parent_kind": "struct",
+          "scope": "type",
+          "accessors": [
+            "get"
+          ]
+        }
+      },
+      "negative": "owned value property: the source archive failed integrity verification before getter analysis",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "An integrity failure is outside the documented getter/property reasons.",
+      "source": [
+        {
+          "path": "swiftgen/valuechain.go",
+          "inspected_window": "419-435",
+          "sha256": "b618a475475072105d0c971a585fc1d16ecb8d08c4dcd78a46c2f3c3ee909fdc"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "24",
+      "original_rule_id": 24,
+      "mechanism": "property-accessor",
+      "original_declaration": "{\"property-accessor\", []string{\"unmeasured: static property with accessors\"}, nil},",
+      "positive": "unmeasured: static property with accessors get set; only the getter of a get-only static property is called",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 5,
+      "positive_corpus_example": {
+        "line": 15589,
+        "row": {
+          "framework": "Foundation",
+          "index": 979,
+          "identity": "Foundation.AttributeScopes.FoundationAttributes.LinkAttribute.name.getter,setter",
+          "name": "name",
+          "kind": "var",
+          "reason": "unmeasured: static property with accessors get set; only the getter of a get-only static property is called",
+          "type": "Swift.String",
+          "parent_type": "AttributeScopes.FoundationAttributes.LinkAttribute",
+          "parent_kind": "enum",
+          "parent_frozen": true,
+          "scope": "type",
+          "accessors": [
+            "get",
+            "set"
+          ]
+        }
+      },
+      "negative": "unmeasured: static property with accessors get; the interface record has an unknown provenance version",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "The known refusal restricts accessor sets; the new failure concerns provenance.",
+      "source": [
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "2715-2744",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "25",
+      "original_rule_id": 25,
+      "mechanism": "property-accessor",
+      "original_declaration": "{\"property-accessor\", []string{\"accessor-coroutine:\"}, nil},",
+      "positive": "accessor-coroutine: coroutine accessor _modify; the yield-once convention is unmeasured",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 32,
+      "positive_corpus_example": {
+        "line": 15220,
+        "row": {
+          "framework": "Foundation",
+          "index": 609,
+          "identity": "Foundation.ext:AttributeContainer.subscript(dynamicMember: Swift.KeyPath<Foundation.AttributeScopes, S.Type>)->Foundation.ScopedAttributeContainer<S>.getter,_modify",
+          "name": "",
+          "kind": "subscript",
+          "reason": "accessor-coroutine: coroutine accessor _modify; the yield-once convention is unmeasured",
+          "parent_type": "Foundation.AttributeContainer",
+          "scope": "extension",
+          "accessors": [
+            "get",
+            "_modify"
+          ]
+        }
+      },
+      "negative": "accessor-coroutine: the coroutine convention is measured; an unknown diagnostic version blocks interpretation",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "The tag does not establish the yield-once measurement gap.",
+      "source": [
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "2785-2811",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "26",
+      "original_rule_id": 26,
+      "mechanism": "property-accessor",
+      "original_declaration": "{\"property-accessor\", []string{\"throws-unmeasured:\"}, nil},",
+      "positive": "throws-unmeasured: throwing var; only a throwing function's error register is measured",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 3,
+      "positive_corpus_example": {
+        "line": 23076,
+        "row": {
+          "framework": "MusicKit",
+          "index": 27,
+          "identity": "MusicKit.MusicDataRequest.currentCountryCode.getter",
+          "name": "currentCountryCode",
+          "kind": "var",
+          "reason": "throws-unmeasured: throwing var; only a throwing function's error register is measured",
+          "type": "Swift.String",
+          "parent_type": "MusicDataRequest",
+          "parent_kind": "struct",
+          "scope": "type",
+          "accessors": [
+            "get"
+          ]
+        }
+      },
+      "negative": "throws-unmeasured: the declaration's effect bytes are corrupt and no throwing convention has been identified",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "Corruption is not the known accessor error-register gap.",
+      "source": [
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "3057-3074",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "27",
+      "original_rule_id": 27,
+      "mechanism": "property-accessor",
+      "original_declaration": "{\"property-accessor\", []string{\"subscript:\"}, nil},",
+      "positive": "subscript: subscript; its accessors are mangled and called, but no receiver is obtained",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 74,
+      "positive_corpus_example": {
+        "line": 8986,
+        "row": {
+          "framework": "CoreVideo",
+          "index": 21,
+          "identity": "CoreVideo.CVPixelFormatDescription.Registry.subscript(_: Module___CoreVideo.CVPixelFormatType)->Module___CoreVideo.CVPixelFormatDescription?.getter",
+          "name": "",
+          "kind": "subscript",
+          "reason": "subscript: subscript; its accessors are mangled and called, but no receiver is obtained",
+          "parent_type": "CVPixelFormatDescription.Registry",
+          "parent_kind": "class",
+          "scope": "type",
+          "accessors": [
+            "get"
+          ]
+        }
+      },
+      "negative": "subscript: the receiver and accessors work; an unknown policy token prevents emission",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "A subscript tag alone cannot assign a novel policy failure.",
+      "source": [
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "3019-3035",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "28",
+      "original_rule_id": 28,
+      "mechanism": "property-accessor",
+      "original_declaration": "{\"property-accessor\", []string{\"property is not callable as a top-level function\"}, nil},",
+      "positive": "property is not callable as a top-level function",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "property is not callable as a top-level function in the obsolete diagnostic; current refusal text is unavailable",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "Historical quoted diagnostics do not explain the current refusal.",
+      "source": [
+        {
+          "path": "swiftgen/swiftgen.go",
+          "inspected_window": "2085-2101",
+          "sha256": "a13e50c1eba8879ff0ab1393a284c8941a9c51a8b8bd7e9209f348757b851e55"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "29",
+      "original_rule_id": 29,
+      "mechanism": "property-accessor",
+      "original_declaration": "{\"property-accessor\", []string{\"subscript is unsupported\"}, nil},",
+      "positive": "subscript is unsupported",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "subscript is unsupported by the report viewer; the generator accepted it but receipt validation failed",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "Viewer limitations do not imply missing generator subscript support.",
+      "source": [
+        {
+          "path": "swiftgen/swiftgen.go",
+          "inspected_window": "2087-2103",
+          "sha256": "a13e50c1eba8879ff0ab1393a284c8941a9c51a8b8bd7e9209f348757b851e55"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "30",
+      "original_rule_id": 30,
+      "mechanism": "receiver-shape",
+      "original_declaration": "{\"receiver-shape\", []string{\"generic receiver parent\"}, nil},",
+      "positive": "generic receiver parent",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 1888,
+      "positive_corpus_example": {
+        "line": 132,
+        "row": {
+          "framework": "ActivityKit",
+          "index": 24,
+          "identity": "ActivityKit.Activity.update:using=ActivityKit.Activity<Attributes>.ContentState#false",
+          "name": "update",
+          "kind": "func",
+          "reason": "generic receiver parent",
+          "parent_type": "Activity",
+          "parent_kind": "class",
+          "parent_generic": true,
+          "scope": "type"
+        }
+      },
+      "negative": "generic receiver parent metadata was read successfully; refusal concerns an unknown source checksum algorithm",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "Generic parent words do not establish a current receiver construction gap.",
+      "source": [
+        {
+          "path": "swiftgen/swiftgen.go",
+          "inspected_window": "1851-1867",
+          "sha256": "a13e50c1eba8879ff0ab1393a284c8941a9c51a8b8bd7e9209f348757b851e55"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "31",
+      "original_rule_id": 31,
+      "mechanism": "receiver-shape",
+      "original_declaration": "{\"receiver-shape\", []string{\"receiver method is ambiguous\"}, nil},",
+      "positive": "receiver method is ambiguous or unsupported",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 1609,
+      "positive_corpus_example": {
+        "line": 304,
+        "row": {
+          "framework": "AppIntents",
+          "index": 19,
+          "identity": "AppIntents.AssistantSchema.EnumSchema",
+          "name": "EnumSchema",
+          "kind": "struct",
+          "reason": "receiver method is ambiguous or unsupported",
+          "parent_type": "AssistantSchema",
+          "parent_kind": "struct",
+          "scope": "type"
+        }
+      },
+      "negative": "receiver method is ambiguous in stale notes only; current method selection succeeded and receipt validation failed",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "Ambiguity in notes is not an ambiguous generator selection.",
+      "source": [
+        {
+          "path": "swiftgen/swiftgen.go",
+          "inspected_window": "1875-1891",
+          "sha256": "a13e50c1eba8879ff0ab1393a284c8941a9c51a8b8bd7e9209f348757b851e55"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "32",
+      "original_rule_id": 32,
+      "mechanism": "receiver-shape",
+      "original_declaration": "{\"receiver-shape\", []string{\"is not a resilient struct\"}, nil},",
+      "positive": "receiver parent is not a resilient struct",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 1366,
+      "positive_corpus_example": {
+        "line": 81,
+        "row": {
+          "framework": "Accessibility",
+          "index": 70,
+          "identity": "Accessibility.AccessibilityNotification.Announcement",
+          "name": "Announcement",
+          "kind": "struct",
+          "reason": "receiver parent is not a resilient struct",
+          "parent_type": "AccessibilityNotification",
+          "parent_kind": "enum",
+          "scope": "type"
+        }
+      },
+      "negative": "oracle fixture is not a resilient struct; the receiver is valid but fixture metadata is corrupt",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "The clause applied to an oracle fixture does not establish receiver provenance.",
+      "source": [
+        {
+          "path": "swiftgen/swiftgen.go",
+          "inspected_window": "1838-1854",
+          "sha256": "a13e50c1eba8879ff0ab1393a284c8941a9c51a8b8bd7e9209f348757b851e55"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "33",
+      "original_rule_id": 33,
+      "mechanism": "receiver-shape",
+      "original_declaration": "{\"receiver-shape\", []string{\"frozen receiver\"}, nil},",
+      "positive": "frozen receiver",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 1074,
+      "positive_corpus_example": {
+        "line": 974,
+        "row": {
+          "framework": "AppIntents",
+          "index": 696,
+          "identity": "AppIntents.LimitedAvailabilityAppShortcuts.init(_: [AppIntents.AppShortcut])",
+          "name": "",
+          "kind": "init",
+          "reason": "frozen receiver",
+          "parent_type": "LimitedAvailabilityAppShortcuts",
+          "parent_kind": "struct",
+          "parent_frozen": true,
+          "scope": "type"
+        }
+      },
+      "negative": "frozen receiver diagnostic has no source revision; the receiver itself is constructible",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "A diagnostic-provenance failure is not the frozen receiver gate.",
+      "source": [
+        {
+          "path": "swiftgen/swiftgen.go",
+          "inspected_window": "1848-1864",
+          "sha256": "a13e50c1eba8879ff0ab1393a284c8941a9c51a8b8bd7e9209f348757b851e55"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "34",
+      "original_rule_id": 34,
+      "mechanism": "receiver-shape",
+      "original_declaration": "{\"receiver-shape\", []string{\"receiver parent has inheritance\"}, nil},",
+      "positive": "receiver parent has inheritance or conformance",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 985,
+      "positive_corpus_example": {
+        "line": 4365,
+        "row": {
+          "framework": "BrowserEngineKit",
+          "index": 5,
+          "identity": "BrowserEngineKit.BEDownloadMonitor.Location",
+          "name": "Location",
+          "kind": "class",
+          "reason": "receiver parent has inheritance or conformance",
+          "parent_type": "BEDownloadMonitor",
+          "parent_kind": "class",
+          "scope": "type"
+        }
+      },
+      "negative": "receiver parent has inheritance recorded in a stale cache, but current source contradicts it; refusing unknown provenance",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "Conflicting provenance is not established inheritance/conformance.",
+      "source": [
+        {
+          "path": "swiftgen/swiftgen.go",
+          "inspected_window": "1854-1870",
+          "sha256": "a13e50c1eba8879ff0ab1393a284c8941a9c51a8b8bd7e9209f348757b851e55"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "35",
+      "original_rule_id": 35,
+      "mechanism": "receiver-shape",
+      "original_declaration": "{\"receiver-shape\", []string{\"receiver parent has no usable initializer\"}, nil},",
+      "positive": "receiver parent has no usable initializer",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 59,
+      "positive_corpus_example": {
+        "line": 5524,
+        "row": {
+          "framework": "Cinematic",
+          "index": 6,
+          "identity": "Cinematic.CNDetectionTrack.detection:atOrBefore=CoreMedia.CMTime#false->Cinematic.CNDetection?",
+          "name": "detection",
+          "kind": "func",
+          "reason": "receiver parent has no usable initializer",
+          "parent_type": "CNDetectionTrack",
+          "parent_kind": "class",
+          "scope": "type"
+        }
+      },
+      "negative": "receiver parent has no usable initializer in the outdated census; current evidence is unreadable",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "An outdated statement is not evidence about the current receiver.",
+      "source": [
+        {
+          "path": "swiftgen/swiftgen.go",
+          "inspected_window": "1673-1689",
+          "sha256": "a13e50c1eba8879ff0ab1393a284c8941a9c51a8b8bd7e9209f348757b851e55"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "36",
+      "original_rule_id": 36,
+      "mechanism": "receiver-shape",
+      "original_declaration": "{\"receiver-shape\", []string{\"initializer is ambiguous or unsupported\"}, nil},",
+      "positive": "initializer is ambiguous or unsupported",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 1084,
+      "positive_corpus_example": {
+        "line": 82,
+        "row": {
+          "framework": "Accessibility",
+          "index": 71,
+          "identity": "Accessibility.AccessibilityNotification.Announcement.init(_: Foundation.AttributedString)",
+          "name": "",
+          "kind": "init",
+          "reason": "initializer is ambiguous or unsupported",
+          "parent_type": "AccessibilityNotification.Announcement",
+          "parent_kind": "struct",
+          "scope": "type"
+        }
+      },
+      "negative": "oracle initializer is ambiguous or unsupported; receiver construction is already measured",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "An oracle fixture's initializer is not the bound receiver initializer.",
+      "source": [
+        {
+          "path": "swiftgen/swiftgen.go",
+          "inspected_window": "1863-1879",
+          "sha256": "a13e50c1eba8879ff0ab1393a284c8941a9c51a8b8bd7e9209f348757b851e55"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "37",
+      "original_rule_id": 37,
+      "mechanism": "receiver-shape",
+      "original_declaration": "{\"receiver-shape\", []string{\"receiver method with an inout parameter\"}, nil},",
+      "positive": "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 352,
+      "positive_corpus_example": {
+        "line": 619,
+        "row": {
+          "framework": "AppIntents",
+          "index": 334,
+          "identity": "AppIntents.IntResolver.hash:into=Swift.Hasher#true",
+          "name": "hash",
+          "kind": "func",
+          "reason": "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
+          "parent_type": "IntResolver",
+          "parent_kind": "struct",
+          "scope": "type"
+        }
+      },
+      "negative": "receiver method with an inout parameter is measured; refusal is due to an unknown source annotation",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "Parameter presence alone is not the stated caller-storage limitation.",
+      "source": [
+        {
+          "path": "swiftgen/swiftgen.go",
+          "inspected_window": "1871-1887",
+          "sha256": "a13e50c1eba8879ff0ab1393a284c8941a9c51a8b8bd7e9209f348757b851e55"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "38",
+      "original_rule_id": 38,
+      "mechanism": "receiver-shape",
+      "original_declaration": "{\"receiver-shape\", []string{\"mutating-self:\"}, nil},",
+      "positive": "mutating-self: mutating method; self is inout and its storage is unmeasured",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 256,
+      "positive_corpus_example": {
+        "line": 419,
+        "row": {
+          "framework": "AppIntents",
+          "index": 134,
+          "identity": "AppIntents.AppShortcutParameterPresentationTitleString.StringInterpolation.appendLiteral:=Swift.String#false",
+          "name": "appendLiteral",
+          "kind": "func",
+          "reason": "mutating-self: mutating method; self is inout and its storage is unmeasured",
+          "parent_type": "AppShortcutParameterPresentationTitleString.StringInterpolation",
+          "parent_kind": "struct",
+          "scope": "type"
+        }
+      },
+      "negative": "mutating-self: mutation annotation could not be decoded; the method's effects are unknown",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "Unknown effects are not the emitted storage measurement gap.",
+      "source": [
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "3067-3084",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "39",
+      "original_rule_id": 39,
+      "mechanism": "receiver-shape",
+      "original_declaration": "{\"receiver-shape\", []string{\"metatype-self:\"}, nil},",
+      "positive": "metatype-self: static method; self is type metadata, which is not obtained",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 147,
+      "positive_corpus_example": {
+        "line": 3415,
+        "row": {
+          "framework": "AppIntents",
+          "index": 3196,
+          "identity": "AppIntents.EntityIdentifierConvertible.entityIdentifier:for=Swift.String#false->Self?",
+          "name": "entityIdentifier",
+          "kind": "func",
+          "reason": "metatype-self: static method; self is type metadata, which is not obtained",
+          "parent_type": "EntityIdentifierConvertible",
+          "parent_kind": "protocol",
+          "scope": "type"
+        }
+      },
+      "negative": "metatype-self: effect metadata is corrupt; the required self convention is unknown",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "Unknown metadata is not the documented failure to obtain type metadata.",
+      "source": [
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "3089-3106",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "40",
+      "original_rule_id": 40,
+      "mechanism": "receiver-shape",
+      "original_declaration": "{\"receiver-shape\", []string{\"no receiver wrapper is built for that type\"}, nil},",
+      "positive": "member of extension Control.Widget; no receiver wrapper is built for that type",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "oracle fixture Control.Widget: no receiver wrapper is built for that type because the oracle uses a free function; refusal is unknown",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "The oracle's intentional design does not show a missing binding receiver.",
+      "source": [
+        {
+          "path": "swiftgen/swiftgen.go",
+          "inspected_window": "1710-1726",
+          "sha256": "a13e50c1eba8879ff0ab1393a284c8941a9c51a8b8bd7e9209f348757b851e55"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "41",
+      "original_rule_id": 41,
+      "mechanism": "receiver-shape",
+      "original_declaration": "{\"receiver-shape\", []string{\"is ambiguous or unsupported\"}, []string{\"receiver method is ambiguous\", \"initializer is ambiguous or unsupported\"}},",
+      "positive": "method of extension Control.Widget is ambiguous or unsupported",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "oracle comparator is ambiguous or unsupported; receiver and method are already bound",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "Generic ambiguity language cannot identify receiver shape without its subject.",
+      "source": [
+        {
+          "path": "swiftgen/swiftgen.go",
+          "inspected_window": "1712-1728",
+          "sha256": "a13e50c1eba8879ff0ab1393a284c8941a9c51a8b8bd7e9209f348757b851e55"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "42",
+      "original_rule_id": 42,
+      "mechanism": "receiver-shape",
+      "original_declaration": "{\"receiver-shape\", []string{\"metatype dispatch is unmeasured\"}, nil},",
+      "positive": "non-final class function; metatype dispatch is unmeasured",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 83,
+      "positive_corpus_example": {
+        "line": 108,
+        "row": {
+          "framework": "ActivityKit",
+          "index": 5,
+          "identity": "ActivityKit.Activity.request:attributes=Attributes#false:contentState=ActivityKit.Activity<Attributes>.ContentState#false:pushType=ActivityKit.PushType?#false->ActivityKit.Activity<Attributes>",
+          "name": "request",
+          "kind": "func",
+          "reason": "non-final class function; metatype dispatch is unmeasured",
+          "parent_type": "Activity",
+          "parent_kind": "class",
+          "parent_generic": true,
+          "scope": "type"
+        }
+      },
+      "negative": "oracle metatype dispatch is unmeasured; the bound declaration uses direct dispatch and an unknown annotation",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "Oracle behavior does not imply receiver metatype dispatch.",
+      "source": [
+        {
+          "path": "swiftgen/swiftgen.go",
+          "inspected_window": "1761-1777",
+          "sha256": "a13e50c1eba8879ff0ab1393a284c8941a9c51a8b8bd7e9209f348757b851e55"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "43",
+      "original_rule_id": 43,
+      "mechanism": "receiver-shape",
+      "original_declaration": "{\"receiver-shape\", []string{\"dispatch thunk relays x21\"}, nil},",
+      "positive": "throwing method of a non-final class; whether the dispatch thunk relays x21 is unmeasured",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 10,
+      "positive_corpus_example": {
+        "line": 4458,
+        "row": {
+          "framework": "CarKey",
+          "index": 2,
+          "identity": "CarKey.CarKeyRemoteControl.registerForLaunchOnCarKeyEvent",
+          "name": "registerForLaunchOnCarKeyEvent",
+          "kind": "func",
+          "reason": "throwing method of a non-final class; whether the dispatch thunk relays x21 is unmeasured",
+          "parent_type": "CarKeyRemoteControl",
+          "parent_kind": "class",
+          "scope": "type"
+        }
+      },
+      "negative": "throwing method of a non-final class; the dispatch thunk relays x21 correctly; refusal concerns unread effect metadata",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "The negative affirms the exact property the positive says is unmeasured.",
+      "source": [
+        {
+          "path": "swiftgen/swiftgen.go",
+          "inspected_window": "1866-1882",
+          "sha256": "a13e50c1eba8879ff0ab1393a284c8941a9c51a8b8bd7e9209f348757b851e55"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "44",
+      "original_rule_id": 44,
+      "mechanism": "receiver-shape",
+      "original_declaration": "{\"receiver-shape\", []string{\"class-dispatch:\"}, nil},",
+      "positive": "class-dispatch: class var Control.Widget; an overridable type member exports a dispatch thunk that selects its override out of the self register, and no concrete getter",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "class-dispatch: dispatch is measured but the source record has an unknown integrity format",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "The category does not explain arbitrary future dispatch-tagged failures.",
+      "source": [
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "2674-2691",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "45",
+      "original_rule_id": 45,
+      "mechanism": "receiver-shape",
+      "original_declaration": "{\"receiver-shape\", []string{\"selected receiver symbol unavailable\"}, nil},",
+      "positive": "selected receiver symbol unavailable",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "selected receiver symbol unavailable in stale receipt; current resolution succeeds but verification metadata is unread",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "A stale availability observation is not current symbol failure.",
+      "source": [
+        {
+          "path": "swiftgen/swiftgen.go",
+          "inspected_window": "903-919",
+          "sha256": "a13e50c1eba8879ff0ab1393a284c8941a9c51a8b8bd7e9209f348757b851e55"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "46",
+      "original_rule_id": 46,
+      "mechanism": "receiver-shape",
+      "original_declaration": "{\"receiver-shape\", []string{\"initializer constructor name collision:\"}, nil},",
+      "positive": "initializer constructor name collision: NewWidget",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "initializer constructor name collision: historical note only; current name is unique and the source record is corrupt",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "Historical collision text does not establish an active naming gate.",
+      "source": [
+        {
+          "path": "swiftgen/swiftgen.go",
+          "inspected_window": "3082-3098",
+          "sha256": "a13e50c1eba8879ff0ab1393a284c8941a9c51a8b8bd7e9209f348757b851e55"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "47",
+      "original_rule_id": 47,
+      "mechanism": "argument-provenance",
+      "original_declaration": "{\"argument-provenance\", []string{\"cannot be constructed; its initializer is not bound\"}, nil},",
+      "positive": "cannot be constructed; its initializer is not bound",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "oracle fixture cannot be constructed; its initializer is not bound because the oracle source archive is missing",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "The positive is emitted for a parameter's receiver lookup; the negative is unavailable oracle source.",
+      "source": [
+        {
+          "path": "swiftgen/swiftgen.go",
+          "inspected_window": "2443-2475",
+          "sha256": "a13e50c1eba8879ff0ab1393a284c8941a9c51a8b8bd7e9209f348757b851e55"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "48",
+      "original_rule_id": 48,
+      "mechanism": "argument-provenance",
+      "original_declaration": "{\"argument-provenance\", []string{\"has no matching readable integer property\"}, nil},",
+      "positive": "initializer parameter \"count\" has no matching readable integer property",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "oracle configuration has no matching readable integer property; parameter construction is measured",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "A configuration schema issue does not establish parameter provenance.",
+      "source": [
+        {
+          "path": "swiftgen/swiftgen.go",
+          "inspected_window": "2471-2487",
+          "sha256": "a13e50c1eba8879ff0ab1393a284c8941a9c51a8b8bd7e9209f348757b851e55"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "49",
+      "original_rule_id": 49,
+      "mechanism": "argument-provenance",
+      "original_declaration": "{\"argument-provenance\", []string{\"and this module declares nothing that returns one\"}, nil},",
+      "positive": "parameter 0 has type \"any Control.P\" and this module declares nothing that returns one; a container is a value only Swift can build",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "oracle expects a receipt and this module declares nothing that returns one; parameter values are constructible",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "The absent producer must concern an existential argument, not any absent object.",
+      "source": [
+        {
+          "path": "swiftgen/swiftgen.go",
+          "inspected_window": "2226-2243",
+          "sha256": "a13e50c1eba8879ff0ab1393a284c8941a9c51a8b8bd7e9209f348757b851e55"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "50",
+      "original_rule_id": 50,
+      "mechanism": "go-naming",
+      "original_declaration": "{\"go-naming\", []string{\"name is not spellable as a Go identifier\"}, nil},",
+      "positive": "name is not spellable as a Go identifier",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 1231,
+      "positive_corpus_example": {
+        "line": 114,
+        "row": {
+          "framework": "ActivityKit",
+          "index": 1,
+          "identity": "ActivityKit.ActivityStyle.==:a=ActivityKit.ActivityStyle#false:b=ActivityKit.ActivityStyle#false->Swift.Bool",
+          "name": "==",
+          "kind": "func",
+          "reason": "name is not spellable as a Go identifier",
+          "parent_type": "ActivityStyle",
+          "parent_kind": "enum",
+          "scope": "type"
+        }
+      },
+      "negative": "report column name is not spellable as a Go identifier; declaration naming succeeded",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "A reporting field is not a declaration's Go API name.",
+      "source": [
+        {
+          "path": "swiftgen/swiftgen.go",
+          "inspected_window": "2116-2132",
+          "sha256": "a13e50c1eba8879ff0ab1393a284c8941a9c51a8b8bd7e9209f348757b851e55"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "51",
+      "original_rule_id": 51,
+      "mechanism": "go-naming",
+      "original_declaration": "{\"go-naming\", []string{\"does not distinguish the\"}, nil},",
+      "positive": "Go name Read does not distinguish the 2 declarations of read on receiver Widget; they differ in parameter types, which the label-suffix scheme does not spell",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "oracle comparator does not distinguish the two test outcomes; Go names are unique",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "Distinguishing outcomes is unrelated to API name collision.",
+      "source": [
+        {
+          "path": "swiftgen/swiftgen.go",
+          "inspected_window": "2969-2989",
+          "sha256": "a13e50c1eba8879ff0ab1393a284c8941a9c51a8b8bd7e9209f348757b851e55"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "52",
+      "original_rule_id": 52,
+      "mechanism": "go-naming",
+      "original_declaration": "{\"go-naming\", []string{\"is already bound\"}, nil},",
+      "positive": "Go name Read is already bound; an overload set needs a naming scheme this does not have",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "oracle socket is already bound; declaration names are unique",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "An occupied socket is not an overload collision.",
+      "source": [
+        {
+          "path": "swiftgen/swiftgen.go",
+          "inspected_window": "997-1013",
+          "sha256": "a13e50c1eba8879ff0ab1393a284c8941a9c51a8b8bd7e9209f348757b851e55"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "53",
+      "original_rule_id": 53,
+      "mechanism": "go-naming",
+      "original_declaration": "{\"go-naming\", []string{\"is already declared on receiver\"}, nil},",
+      "positive": "Go name Read is already declared on receiver Widget; the method cannot be named without shadowing it",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "annotation is already declared on receiver Widget; unknown duplicate annotation semantics prevent emission",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "An annotation duplication is not a Go method-name clash.",
+      "source": [
+        {
+          "path": "swiftgen/swiftgen.go",
+          "inspected_window": "2964-2981",
+          "sha256": "a13e50c1eba8879ff0ab1393a284c8941a9c51a8b8bd7e9209f348757b851e55"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "54",
+      "original_rule_id": 54,
+      "mechanism": "closure-callback",
+      "original_declaration": "{\"closure-callback\", []string{\"callback-swift:\"}, nil},",
+      "positive": "callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 33,
+      "positive_corpus_example": {
+        "line": 8713,
+        "row": {
+          "framework": "CoreML",
+          "index": 412,
+          "identity": "CoreML.ext:MLTensor.init(unsafeUninitializedShape: [Swift.Int], scalarType: any CoreML.MLTensorScalar.Type, initializingWith: (Swift.UnsafeMutableRawBufferPointer) throws -> Swift.Void)",
+          "name": "",
+          "kind": "init",
+          "reason": "callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists",
+          "parent_type": "CoreML.MLTensor",
+          "scope": "extension"
+        }
+      },
+      "negative": "callback-swift: the callback type record is corrupt and its convention cannot be read",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "Corrupt type metadata is not the documented reverse-trampoline gap.",
+      "source": [
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "3204-3222",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        },
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "3487-3510",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "55",
+      "original_rule_id": 55,
+      "mechanism": "closure-callback",
+      "original_declaration": "{\"closure-callback\", []string{\"closure-return:\"}, nil},",
+      "positive": "closure-return: returns a function; Go cannot invoke it and its lifetime is unstated",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 23,
+      "positive_corpus_example": {
+        "line": 27489,
+        "row": {
+          "framework": "RealityFoundation",
+          "index": 1226,
+          "identity": "RealityFoundation.CustomMaterial.BaseColor.__defaultTexture.getter",
+          "name": "__defaultTexture",
+          "kind": "var",
+          "reason": "closure-return: returns a function; Go cannot invoke it and its lifetime is unstated",
+          "type": "(any RealityFoundation.__REAssetService) -> RealityFoundation.TextureResource",
+          "parent_type": "CustomMaterial.BaseColor",
+          "parent_kind": "struct",
+          "scope": "type",
+          "accessors": [
+            "get"
+          ]
+        }
+      },
+      "negative": "closure-return: result convention was measured; refusal concerns an unknown ownership annotation syntax",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "A new ownership syntax does not assert the known invocation/lifetime refusal.",
+      "source": [
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "3217-3234",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "56",
+      "original_rule_id": 56,
+      "mechanism": "closure-callback",
+      "original_declaration": "{\"closure-callback\", []string{\"escaping closure of an unmeasured shape\"}, nil},",
+      "positive": "escaping closure of an unmeasured shape; C2c measures () -> Int and (Int) -> Int",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "audit log mentions an escaping closure of an unmeasured shape; the current declaration has no callback and no diagnostic",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "A log mention does not establish a current closure parameter.",
+      "source": [
+        {
+          "path": "swiftgen/shape.go",
+          "inspected_window": "165-181",
+          "sha256": "82fc1e9201b507a273fbf5983450b6383529d68632848a0b095e04d9e25092e7"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "57",
+      "original_rule_id": 57,
+      "mechanism": "objc-entry",
+      "original_declaration": "{\"objc-entry\", []string{\"objc selector:\"}, nil},",
+      "positive": "objc selector: generic class receiver is unmeasured",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "objc selector: report serialization failed before message analysis",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "The selector category cannot explain a new reporting failure.",
+      "source": [
+        {
+          "path": "swiftgen/objcselector.go",
+          "inspected_window": "77-93",
+          "sha256": "3dbfa208c5c87b0350f3606988e41c21f89902d609d9f9f501d8f5dad9c93724"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "58",
+      "original_rule_id": 58,
+      "mechanism": "objc-entry",
+      "original_declaration": "{\"objc-entry\", []string{\"objc-entry:\"}, nil},",
+      "positive": "objc-entry: @objc declaration; the ObjC entry is a local symbol reached by selector, with self in x0",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 19,
+      "positive_corpus_example": {
+        "line": 1081,
+        "row": {
+          "framework": "AppIntents",
+          "index": 805,
+          "identity": "AppIntents._ViewBridgeLoader.loadBridge",
+          "name": "loadBridge",
+          "kind": "func",
+          "reason": "objc-entry: @objc declaration; the ObjC entry is a local symbol reached by selector, with self in x0",
+          "parent_type": "_ViewBridgeLoader",
+          "parent_kind": "protocol",
+          "scope": "type"
+        }
+      },
+      "negative": "objc-entry: annotation bytes are corrupt; no entry convention has been identified",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "An undecoded annotation does not establish selector dispatch.",
+      "source": [
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "2905-2922",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "59",
+      "original_rule_id": 59,
+      "mechanism": "inout-storage",
+      "original_declaration": "{\"inout-storage\", []string{\"unsupported-shape: inout parameter\"}, nil},",
+      "positive": "unsupported-shape: inout parameter of type Swift.Int8; only a whole-word integer pointee's storage is measured",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "unsupported-shape: inout parameter annotation is corrupt; whether caller storage is required is unknown",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "A corrupt annotation differs from a known unmeasured pointee.",
+      "source": [
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "3145-3163",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "60",
+      "original_rule_id": 60,
+      "mechanism": "symbol-resolution",
+      "original_declaration": "{\"symbol-resolution\", []string{\"does not resolve: resolve\"}, nil},",
+      "positive": "metadata accessor $s11SwiftUICore10_ViewDebugOMa does not resolve: resolve $s11SwiftUICore10_ViewDebugOMa: dlsym $s11SwiftUICore10_ViewDebugOMa: dlsym(0x35cb037e0, $s11SwiftUICore10_ViewDebugOMa): symbol not found",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 1,
+      "positive_corpus_example": {
+        "line": 43188,
+        "row": {
+          "framework": "SwiftUICore",
+          "index": 3430,
+          "identity": "SwiftUICore.ext:_ViewDebug.serializedData:=[SwiftUICore._ViewDebug.Data]#false->Foundation.Data?",
+          "name": "serializedData",
+          "kind": "func",
+          "reason": "metadata accessor $s11SwiftUICore10_ViewDebugOMa does not resolve: resolve $s11SwiftUICore10_ViewDebugOMa: dlsym $s11SwiftUICore10_ViewDebugOMa: dlsym(0x35cb037e0, $s11SwiftUICore10_ViewDebugOMa): symbol not found",
+          "parent_type": "SwiftUICore._ViewDebug",
+          "scope": "extension"
+        }
+      },
+      "negative": "oracle hostname does not resolve: resolve service unavailable",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "Network resolution is not a Swift symbol lookup failure.",
+      "source": [
+        {
+          "path": "swiftgen/conformance.go",
+          "inspected_window": "134-150",
+          "sha256": "32fd8d1c56b8d8bc8d296dff1bf6af0ddc8c9a0af185b782cdc768cdf9c38746"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "61",
+      "original_rule_id": 61,
+      "mechanism": "symbol-resolution",
+      "original_declaration": "{\"symbol-resolution\", []string{\"metadata accessor is unavailable\"}, nil},",
+      "positive": "result type Widget is resilient but its metadata accessor is unavailable",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "oracle metadata accessor is unavailable; bound result metadata resolves and source verification failed",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "Oracle infrastructure is not the result type's metadata accessor.",
+      "source": [
+        {
+          "path": "swiftgen/swiftgen.go",
+          "inspected_window": "2285-2301",
+          "sha256": "a13e50c1eba8879ff0ab1393a284c8941a9c51a8b8bd7e9209f348757b851e55"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "62",
+      "original_rule_id": 62,
+      "mechanism": "mangling",
+      "original_declaration": "{\"mangling\", []string{\"cannot be mangled:\"}, nil},",
+      "positive": "cannot be mangled: mangle accessor CoreVideo.alpha: type: type \"Module___CoreVideo.CVPixelFormatDescription.Components\" needs a nominal kind",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 1,
+      "positive_corpus_example": {
+        "line": 8995,
+        "row": {
+          "framework": "CoreVideo",
+          "index": 36,
+          "identity": "CoreVideo.CVPixelFormatDescription.Components.alpha.getter",
+          "name": "alpha",
+          "kind": "var",
+          "reason": "cannot be mangled: mangle accessor CoreVideo.alpha: type: type \"Module___CoreVideo.CVPixelFormatDescription.Components\" needs a nominal kind",
+          "type": "Module___CoreVideo.CVPixelFormatDescription.Components",
+          "parent_type": "CVPixelFormatDescription.Components",
+          "parent_kind": "struct",
+          "scope": "type",
+          "is_let": true,
+          "receiver_bound": true
+        }
+      },
+      "negative": "cannot be mangled: refusal receipt has an unknown text encoding",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "Text-receipt encoding failure is outside the symbol mangler's explanatory grammar.",
+      "source": [
+        {
+          "path": "swiftgen/swiftgen.go",
+          "inspected_window": "2353-2369",
+          "sha256": "a13e50c1eba8879ff0ab1393a284c8941a9c51a8b8bd7e9209f348757b851e55"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "63",
+      "original_rule_id": 63,
+      "mechanism": "oracle-witness",
+      "original_declaration": "{\"oracle-witness\", []string{\"for a differential\"}, nil},",
+      "positive": "bound initializer has no values for a differential",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "new ABI annotation has no specification for a differential decoder; its meaning is unknown",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "The prepositional phrase alone does not establish an oracle-value limitation.",
+      "source": [
+        {
+          "path": "swiftgen/swiftgen.go",
+          "inspected_window": "2476-2492",
+          "sha256": "a13e50c1eba8879ff0ab1393a284c8941a9c51a8b8bd7e9209f348757b851e55"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "64",
+      "original_rule_id": 64,
+      "mechanism": "oracle-witness",
+      "original_declaration": "{\"oracle-witness\", []string{\"nothing to compare against\"}, []string{\"objc selector:\"}},",
+      "positive": "returns Void; there is nothing to compare against Swift",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SEMANTIC-SYNTHETIC; no emitting production found in bounded search",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "new ABI annotation has nothing to compare against its previous version; meaning is unknown",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "Missing annotation semantics are distinct from an absent differential return value.",
+      "source": [
+        {
+          "path": "swiftgen/async.go",
+          "inspected_window": "70-88",
+          "sha256": "746d3fefc7d6662503d528b2085ce21d126932d7876afeef628d8478b0aa07d3"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "65",
+      "original_rule_id": 65,
+      "mechanism": "oracle-witness",
+      "original_declaration": "{\"oracle-witness\", []string{\"there is no result to compare against\"}, nil},",
+      "positive": "returns Void; there is no result to compare against Swift",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 5,
+      "positive_corpus_example": {
+        "line": 10624,
+        "row": {
+          "framework": "CreateML",
+          "index": 1448,
+          "identity": "CreateML.ext:MLImageClassifier.train",
+          "name": "train",
+          "kind": "func",
+          "reason": "returns Void; there is no result to compare against Swift",
+          "parent_type": "CreateML.MLImageClassifier",
+          "scope": "extension"
+        }
+      },
+      "negative": "report generation failed; there is no result to compare against the checksum",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "A failed report is not a Void binding lacking an oracle result.",
+      "source": [
+        {
+          "path": "swiftgen/swiftgen.go",
+          "inspected_window": "2255-2271",
+          "sha256": "a13e50c1eba8879ff0ab1393a284c8941a9c51a8b8bd7e9209f348757b851e55"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "66",
+      "original_rule_id": 66,
+      "mechanism": "type-lowering",
+      "original_declaration": "{\"type-lowering\", []string{\"unsupported-type:\"}, nil},",
+      "positive": "unsupported-type: vector argument Swift.SIMD8<Swift.Float> has no measured register lowering; only SIMD4<Float> is measured",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "unsupported-type: type record checksum failed before lowering analysis",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "A broad type tag must not recognize arbitrary provenance failures.",
+      "source": [
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "3317-3339",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "67",
+      "original_rule_id": 67,
+      "mechanism": "type-lowering",
+      "original_declaration": "{\"type-lowering\", []string{\"has no measured Go lowering\"}, nil},",
+      "positive": "type \"Control.Widget\" has no measured Go lowering",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "oracle receipt schema has no measured Go lowering; all binding types are lowered",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "A tooling receipt schema is not a Swift parameter or result.",
+      "source": [
+        {
+          "path": "swiftgen/shape.go",
+          "inspected_window": "439-455",
+          "sha256": "82fc1e9201b507a273fbf5983450b6383529d68632848a0b095e04d9e25092e7"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "68",
+      "original_rule_id": 68,
+      "mechanism": "type-lowering",
+      "original_declaration": "{\"type-lowering\", []string{\"is an erasing box\"}, nil},",
+      "positive": "Widget is an erasing box: a frozen struct whose one stored property is the class reference Storage, so the value is returned directly in one register at +1 and nothing here runs the release it owes",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "the diagnostic formatter is an erasing box for error details; the binding ABI is measured",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "Metaphorical or tooling use of erasing box is not ABI evidence.",
+      "source": [
+        {
+          "path": "swiftgen/shape.go",
+          "inspected_window": "385-401",
+          "sha256": "82fc1e9201b507a273fbf5983450b6383529d68632848a0b095e04d9e25092e7"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "69",
+      "original_rule_id": 69,
+      "mechanism": "type-lowering",
+      "original_declaration": "{\"type-lowering\", []string{\"has no measured element layout\"}, nil},",
+      "positive": "array of Control.Widget has no measured element layout; Int, Int64, Double and Float are what is measured",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "oracle report array has no measured element layout in its binary format; binding array layout is known",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "A report format is not a Swift value array.",
+      "source": [
+        {
+          "path": "swiftgen/shape.go",
+          "inspected_window": "913-929",
+          "sha256": "82fc1e9201b507a273fbf5983450b6383529d68632848a0b095e04d9e25092e7"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "70",
+      "original_rule_id": 70,
+      "mechanism": "type-lowering",
+      "original_declaration": "{\"type-lowering\", []string{\"has no measured tag placement\"}, nil},",
+      "positive": "optional of Control.Widget has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64 or a one-word frozen struct) are what is measured",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "trace record has no measured tag placement; all binding optionals have known layouts",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "Trace serialization is not Optional ABI lowering.",
+      "source": [
+        {
+          "path": "swiftgen/shape.go",
+          "inspected_window": "852-868",
+          "sha256": "82fc1e9201b507a273fbf5983450b6383529d68632848a0b095e04d9e25092e7"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "71",
+      "original_rule_id": 71,
+      "mechanism": "type-lowering",
+      "original_declaration": "{\"type-lowering\", []string{\"its element stride is not part of its ABI\"}, nil},",
+      "positive": "unmeasured: array of the nominal Control.Widget: its element stride is not part of its ABI",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "oracle trace buffer: its element stride is not part of its ABI contract; binding values are measured",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "The clause must describe a Swift nominal array rather than a trace format.",
+      "source": [
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "3772-3788",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        },
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "3224-3244",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "72",
+      "original_rule_id": 72,
+      "mechanism": "type-lowering",
+      "original_declaration": "{\"type-lowering\", []string{\"is not one swifthashed can build\"}, nil},",
+      "positive": "type \"Swift.Set<Control.Widget>\" is not one swifthashed can build",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "oracle fixture is not one swifthashed can build because its source file is missing",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "Missing fixture source is not an unsupported hashed value spelling.",
+      "source": [
+        {
+          "path": "swiftgen/shape.go",
+          "inspected_window": "663-688",
+          "sha256": "82fc1e9201b507a273fbf5983450b6383529d68632848a0b095e04d9e25092e7"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "73",
+      "original_rule_id": 73,
+      "mechanism": "type-lowering",
+      "original_declaration": "{\"type-lowering\", []string{\"is a hashed collection\"}, nil},",
+      "positive": "result type Swift.Set<Swift.Int> is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "oracle index is a hashed collection; binding result is scalar and receipt schema is unknown",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "A hashed tooling index does not imply native result storage lowering.",
+      "source": [
+        {
+          "path": "swiftgen/swiftgen.go",
+          "inspected_window": "2279-2295",
+          "sha256": "a13e50c1eba8879ff0ab1393a284c8941a9c51a8b8bd7e9209f348757b851e55"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "74",
+      "original_rule_id": 74,
+      "mechanism": "type-lowering",
+      "original_declaration": "{\"type-lowering\", []string{\"is not frozen; its cases are not part of its ABI\"}, nil},",
+      "positive": "enum Widget is not frozen; its cases are not part of its ABI",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "diagnostic schema enum is not frozen; its cases are not part of its ABI; the bound enum is frozen",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "A diagnostic schema is outside the binding enum layout grammar.",
+      "source": [
+        {
+          "path": "swiftgen/shape.go",
+          "inspected_window": "765-781",
+          "sha256": "82fc1e9201b507a273fbf5983450b6383529d68632848a0b095e04d9e25092e7"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "75",
+      "original_rule_id": 75,
+      "mechanism": "type-lowering",
+      "original_declaration": "{\"type-lowering\", []string{\"a refined protocol's own constraints are\"}, nil},",
+      "positive": "protocol Control.P refines Control.Q; a refined protocol's own constraints are not read here, so neither the container's shape nor how many witness tables it carries is known",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "protocol Control.P refines Control.Q; a refined protocol's own constraints are fully read, but its source hash algorithm is unknown",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "The negative explicitly lacks the constraint-reading failure.",
+      "source": [
+        {
+          "path": "swiftgen/shape.go",
+          "inspected_window": "480-496",
+          "sha256": "82fc1e9201b507a273fbf5983450b6383529d68632848a0b095e04d9e25092e7"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "76",
+      "original_rule_id": 76,
+      "mechanism": "type-lowering",
+      "original_declaration": "{\"type-lowering\", []string{\"nothing here reads a refined protocol\"}, nil},",
+      "positive": "protocol Control.P refines Control.Q; nothing here reads a refined protocol's own requirements, so the conformance the underlying type carries is not known",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "documentation viewer: nothing here reads a refined protocol; the binding analyzer already resolved conformance",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "A documentation viewer's limitations are not binder conformance gaps.",
+      "source": [
+        {
+          "path": "swiftgen/shape.go",
+          "inspected_window": "579-595",
+          "sha256": "82fc1e9201b507a273fbf5983450b6383529d68632848a0b095e04d9e25092e7"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "77",
+      "original_rule_id": 77,
+      "mechanism": "type-lowering",
+      "original_declaration": "{\"type-lowering\", []string{\"has associated type\"}, nil},",
+      "positive": "protocol Control.P has associated type Element; the container is the same size and nothing here derives the associated type, which needs the associated-type walk",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "protocol Control.P has associated type Element, fully resolved; refusal concerns an unknown source annotation",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "Associated type existence alone does not show an unread associated-type walk.",
+      "source": [
+        {
+          "path": "swiftgen/shape.go",
+          "inspected_window": "486-502",
+          "sha256": "82fc1e9201b507a273fbf5983450b6383529d68632848a0b095e04d9e25092e7"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "78",
+      "original_rule_id": 78,
+      "mechanism": "type-lowering",
+      "original_declaration": "{\"type-lowering\", []string{\"whose protocol declarations this interface does not print\"}, nil},",
+      "positive": "protocol Other.P is declared in module Other, whose protocol declarations this interface does not print",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "documentation example uses Other, whose protocol declarations this interface does not print; actual binding protocols are local",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "An example's import is not a missing binding protocol declaration.",
+      "source": [
+        {
+          "path": "swiftgen/shape.go",
+          "inspected_window": "466-482",
+          "sha256": "82fc1e9201b507a273fbf5983450b6383529d68632848a0b095e04d9e25092e7"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "79",
+      "original_rule_id": 79,
+      "mechanism": "type-lowering",
+      "original_declaration": "{\"type-lowering\", []string{\"does not name a module-qualified protocol\"}, nil},",
+      "positive": "existential any P does not name a module-qualified protocol",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "diagnostic label does not name a module-qualified protocol; the existential type is qualified",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "A diagnostic label is not the existential type spelling.",
+      "source": [
+        {
+          "path": "swiftgen/shape.go",
+          "inspected_window": "462-478",
+          "sha256": "82fc1e9201b507a273fbf5983450b6383529d68632848a0b095e04d9e25092e7"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "80",
+      "original_rule_id": 80,
+      "mechanism": "type-lowering",
+      "original_declaration": "{\"type-lowering\", []string{\"which Swift passes as an Array\"}, nil},",
+      "positive": "unmeasured: variadic of Control.Widget, which Swift passes as an Array: array of the nominal Control.Widget: its element stride is not part of its ABI",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "oracle input is a variadic, which Swift passes as an Array; binding arguments are scalar and annotation meaning is unknown",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "Oracle input description does not establish a binding variadic lowering failure.",
+      "source": [
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "3802-3818",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        },
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "3772-3788",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "81",
+      "original_rule_id": 81,
+      "mechanism": "type-lowering",
+      "original_declaration": "{\"type-lowering\", []string{\"unmeasured: String parameter\"}, nil},",
+      "positive": "unmeasured: String parameter",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 101,
+      "positive_corpus_example": {
+        "line": 321,
+        "row": {
+          "framework": "AppIntents",
+          "index": 36,
+          "identity": "AppIntents.IntentFile.init(fileURL: Foundation.URL, filename: Swift.String?, type: UniformTypeIdentifiers.UTType?)",
+          "name": "",
+          "kind": "init",
+          "reason": "unmeasured: String parameter",
+          "parent_type": "IntentFile",
+          "parent_kind": "struct",
+          "scope": "type"
+        }
+      },
+      "negative": "unmeasured: String parameter provenance record is corrupt; String construction itself is measured",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "A String category alone does not identify the known construction gap.",
+      "source": [
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "3599-3615",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        },
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "3224-3244",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "82",
+      "original_rule_id": 82,
+      "mechanism": "type-lowering",
+      "original_declaration": "{\"type-lowering\", []string{\"unmeasured: Array parameter\"}, nil},",
+      "positive": "unmeasured: Array parameter",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 55,
+      "positive_corpus_example": {
+        "line": 2989,
+        "row": {
+          "framework": "AppIntents",
+          "index": 2770,
+          "identity": "AppIntents.IntentPerson.init(identifier: AppIntents.IntentPerson.Identifier, name: AppIntents.IntentPerson.Name, handle: AppIntents.IntentPerson.Handle?, aliases: [AppIntents.IntentPerson.Handle], isMe: Swift.Bool, image: AppIntents.DisplayRepresentation.Image?)",
+          "name": "",
+          "kind": "init",
+          "reason": "unmeasured: Array parameter",
+          "parent_type": "IntentPerson",
+          "parent_kind": "struct",
+          "scope": "type"
+        }
+      },
+      "negative": "unmeasured: Array parameter provenance record is corrupt; Array construction itself is measured",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "A new provenance failure is not the old Array construction refusal.",
+      "source": [
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "3601-3621",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        },
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "3224-3244",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "83",
+      "original_rule_id": 83,
+      "mechanism": "type-lowering",
+      "original_declaration": "{\"type-lowering\", []string{\"unmeasured: Array of String parameter\"}, nil},",
+      "positive": "unmeasured: Array of String parameter",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 28,
+      "positive_corpus_example": {
+        "line": 8358,
+        "row": {
+          "framework": "CoreML",
+          "index": 53,
+          "identity": "CoreML.MLSendableFeatureValue.init(_: [Swift.String])",
+          "name": "",
+          "kind": "init",
+          "reason": "unmeasured: Array of String parameter",
+          "parent_type": "MLSendableFeatureValue",
+          "parent_kind": "struct",
+          "scope": "type",
+          "receiver_bound": true
+        }
+      },
+      "negative": "unmeasured: Array of String parameter diagnostic has unknown encoding; all element ownership is measured",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "A new encoding failure is not the documented element ownership limitation.",
+      "source": [
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "3746-3762",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        },
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "3224-3244",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "84",
+      "original_rule_id": 84,
+      "mechanism": "type-lowering",
+      "original_declaration": "{\"type-lowering\", []string{\"each element carries its own storage and ownership\"}, nil},",
+      "positive": "array of String: each element carries its own storage and ownership, which is unmeasured inside a buffer",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "oracle object list: each element carries its own storage and ownership, all measured; failure concerns unknown source metadata",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "The clause alone does not imply the binding buffer's ownership is unmeasured.",
+      "source": [
+        {
+          "path": "swiftgen/shape.go",
+          "inspected_window": "909-925",
+          "sha256": "82fc1e9201b507a273fbf5983450b6383529d68632848a0b095e04d9e25092e7"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "85",
+      "original_rule_id": 85,
+      "mechanism": "type-lowering",
+      "original_declaration": "{\"type-lowering\", []string{\"is all floating-point\"}, nil},",
+      "positive": "frozen struct Widget is all floating-point; as a parameter it would travel in the d registers, which is unmeasured (only its return in d0 and d1 is measured)",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "oracle sample is all floating-point; binding parameter is integer and annotation meaning is unknown",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "Floating-point oracle data is not a binding aggregate register problem.",
+      "source": [
+        {
+          "path": "swiftgen/shape.go",
+          "inspected_window": "178-194",
+          "sha256": "82fc1e9201b507a273fbf5983450b6383529d68632848a0b095e04d9e25092e7"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "86",
+      "original_rule_id": 86,
+      "mechanism": "type-lowering",
+      "original_declaration": "{\"type-lowering\", []string{\"an all-floating-point struct is measured only at two words\"}, nil},",
+      "positive": "frozen struct Widget is 3 floating-point words; an all-floating-point struct is measured only at two words, returned in d0 and d1",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "outdated note says an all-floating-point struct is measured only at two words; current lowering is measured and provenance is unknown",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "Outdated quoted evidence cannot establish the current lowering boundary.",
+      "source": [
+        {
+          "path": "swiftgen/shape.go",
+          "inspected_window": "431-447",
+          "sha256": "82fc1e9201b507a273fbf5983450b6383529d68632848a0b095e04d9e25092e7"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "87",
+      "original_rule_id": 87,
+      "mechanism": "type-lowering",
+      "original_declaration": "{\"type-lowering\", []string{\"packs field rawValue into part of a word\"}, nil},",
+      "positive": "frozen struct Widget packs field rawValue into part of a word, which is unmeasured",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "trace encoder packs field rawValue into part of a word; binding struct uses full words and receipt encoding is unknown",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "A trace encoder's packing is not the bound Swift struct layout.",
+      "source": [
+        {
+          "path": "swiftgen/shape.go",
+          "inspected_window": "407-423",
+          "sha256": "82fc1e9201b507a273fbf5983450b6383529d68632848a0b095e04d9e25092e7"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "88",
+      "original_rule_id": 88,
+      "mechanism": "type-lowering",
+      "original_declaration": "{\"type-lowering\", []string{\"unsupported-shape: unreadable parameter type\"}, nil},",
+      "positive": "unsupported-shape: unreadable parameter type",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "EXACT-RETAINED-CORPUS; source corroborated",
+      "exact_positive_corpus_rows": 10,
+      "positive_corpus_example": {
+        "line": 7616,
+        "row": {
+          "framework": "CoreGraphics",
+          "index": 38,
+          "identity": "CoreGraphics..init(dictionaryRepresentation: )",
+          "name": "",
+          "kind": "init",
+          "reason": "unsupported-shape: unreadable parameter type"
+        }
+      },
+      "negative": "unsupported-shape: unreadable parameter type diagnostic; the type was read but refusal text was damaged",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "An unreadable diagnostic differs from an unreadable parameter type.",
+      "source": [
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "3109-3126",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        }
+      ],
+      "execution": "NOT RUN"
+    },
+    {
+      "id": "89",
+      "original_rule_id": 89,
+      "mechanism": "type-lowering",
+      "original_declaration": "{\"type-lowering\", []string{\"key-path:\"}, nil},",
+      "positive": "key-path: key path parameter; the value is a runtime-built class instance no binding constructs",
+      "positive_expected": "named rule predicate true; named mechanism selected",
+      "positive_provenance_grade": "SOURCE-GRAMMAR-INSTANTIATION; emitter not executed",
+      "exact_positive_corpus_rows": 0,
+      "positive_corpus_example": null,
+      "negative": "key-path: the type record is corrupt; whether it describes a key path is unknown",
+      "negative_expected": "named rule predicate false; Classify rejects unknown reason",
+      "rationale": "The category alone does not establish the runtime object construction gap.",
+      "source": [
+        {
+          "path": "swiftinterface/swiftinterface.go",
+          "inspected_window": "3543-3559",
+          "sha256": "3c35ac5d2b7dca3fa96ee3167d1621b42d4445a687c706b8aa66b4b7bb06b047"
+        }
+      ],
+      "execution": "NOT RUN"
+    }
+  ]
+}

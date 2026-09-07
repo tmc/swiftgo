@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"regexp"
 	"sort"
 	"strings"
 )
@@ -48,9 +49,12 @@ type Mechanism struct {
 // text nobody has read, which is how a partition acquires a silent default
 // bucket without declaring one. TestNovelReasonsAreNotAbsorbed holds this.
 type partitionRule struct {
-	Mechanism string
-	All       []string
-	Not       []string
+	Mechanism    string
+	All          []string
+	Not          []string
+	Pattern      string // If set, the whole explanatory grammar must match.
+	pattern      *regexp.Regexp
+	ShapeContext bool
 }
 
 // mechanisms is the complete set of facts this partition rests on. Every
@@ -320,120 +324,137 @@ var mechanisms = []Mechanism{
 // rules that disagree is unclassified rather than resolved by precedence.
 // Disagreement is a bug in this table, not a tie to break.
 var rules = []partitionRule{
-	{"emit-into-client", []string{"emit-into-client:"}, nil},
+	{Mechanism: "emit-into-client", All: []string{"emit-into-client:"}, Pattern: `^emit-into-client: body is emitted into the client; no ABI symbol exists to call$`},
 
-	{"not-on-this-platform", []string{"unavailable: unavailable on "}, nil},
+	{Mechanism: "not-on-this-platform", All: []string{"unavailable: unavailable on "}, Not: nil, Pattern: `^unavailable: unavailable on (macOS|every platform)$`},
 
-	{"obsoleted", []string{"unavailable: obsoleted in macOS "}, nil},
+	{Mechanism: "obsoleted", All: []string{"unavailable: obsoleted in macOS "}, Not: nil, Pattern: `^unavailable: obsoleted in macOS 15\.0; the target is macOS 26\.0$`},
 
-	{"deinitializer", []string{"deinitializer is not callable from Go"}, nil},
-	{"deinitializer", []string{"deinitializer; the runtime calls it when the last reference drops"}, nil},
+	{Mechanism: "deinitializer", All: []string{"deinitializer is not callable from Go"}, Pattern: `^deinitializer is not callable from Go$`},
+	{Mechanism: "deinitializer", All: []string{"deinitializer; the runtime calls it when the last reference drops"}, Pattern: `^deinitializer: deinitializer; the runtime calls it when the last reference drops$`},
 
-	{"no-symbol", []string{"no-symbol: no declaration name"}, nil},
+	{Mechanism: "no-symbol", All: []string{"no-symbol: no declaration name"}, Not: nil, Pattern: `^no-symbol: no declaration name$`},
 
-	{"not-a-callable", []string{"not a function; only functions are bound"}, nil},
+	{Mechanism: "not-a-callable", All: []string{"not a function; only functions are bound"}, Not: nil, Pattern: `^not a function; only functions are bound$`},
 
-	{"async", []string{"async:"}, nil},
+	{Mechanism: "async", All: []string{"async:"}, Not: nil, Pattern: `^async: async signature$`},
 
-	{"actor-isolated", []string{"actor-isolated:"}, nil},
+	{Mechanism: "actor-isolated", All: []string{"actor-isolated:"}, Not: nil, Pattern: `^actor-isolated: (actor-isolated declaration|member of actor [A-Za-z_][A-Za-z_0-9.]*)$`},
 
-	{"foreign-module-extension", []string{"extension target is foreign module"}, nil},
+	{Mechanism: "foreign-module-extension", All: []string{"extension target is foreign module"}, Not: nil},
 
-	{"deployment-target", []string{"unavailable: introduced in macOS "}, nil},
+	{Mechanism: "deployment-target", All: []string{"unavailable: introduced in macOS "}, Not: nil, Pattern: `^unavailable: introduced in macOS [0-9]+(\.[0-9]+)*; the target is macOS [0-9]+(\.[0-9]+)*$`},
 
-	{"inlinable", []string{"inlinable:"}, nil},
+	{Mechanism: "inlinable", All: []string{"inlinable:"}, Not: nil, Pattern: `^inlinable: inlinable declaration; no function mangler names its symbol to resolve$`},
 
-	{"generic-witness-table", []string{"generic-runtime:"}, nil},
-	{"generic-witness-table", []string{"generic: generic signature"}, nil},
-	{"generic-witness-table", []string{"protocol requirement; witness dispatch"}, nil},
+	{Mechanism: "generic-witness-table", All: []string{"generic-runtime:"}, Not: nil, Pattern: `^generic-runtime: (same-type requirement [^;\n]+; no substitution map is formed|layout requirement [^;\n]+; no layout constraint is read|superclass requirement [^;\n]+; no class metadata is resolved|conformance requirement [^;\n]+; no witness table is acquired)$`},
+	{Mechanism: "generic-witness-table", All: []string{"generic: generic signature"}, Not: nil, Pattern: `^generic: generic signature$`},
+	{Mechanism: "generic-witness-table", All: []string{"protocol requirement; witness dispatch"}, Not: nil, Pattern: `^protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol$`},
 
-	{"extension-shape", []string{"unsupported-shape: member of extension"}, []string{"extension target is foreign module"}},
-	{"extension-shape", []string{"unsupported-shape: parent type"}, nil},
-	{"extension-shape", []string{"unsupported-shape: enclosing scope unread"}, nil},
+	{Mechanism: "extension-shape", All: []string{"unsupported-shape: member of extension"}, Not: []string{"extension target is foreign module"}, Pattern: `^unsupported-shape: member of extension [^;\n]+; (extension provenance unresolved|extension target unresolved|nested extension|extension target is not module-qualified|extension has conformance|extension has where clause|extension target is generic|extension target is missing or ambiguous|extension target is not public|extension target is a protocol; witness and conforming-self dispatch are unmeasured|extension target is not a final class|extension target [A-Za-z_][A-Za-z_0-9.]* is a foreign type whose own module's interface was not read|extension target is a [a-z]+; only a struct's and a final class's extension context is measured)$`},
+	{Mechanism: "extension-shape", All: []string{"unsupported-shape: parent type"}, Not: nil, Pattern: `^unsupported-shape: parent type [^;\n]+ is not client-visible$`},
+	{Mechanism: "extension-shape", All: []string{"unsupported-shape: enclosing scope unread"}, Not: nil, Pattern: `^unsupported-shape: enclosing scope unread$`},
 
-	{"extension-mangling", []string{"the initializer mangler carries one module"}, nil},
-	{"extension-mangling", []string{"the accessor mangler carries one module"}, nil},
+	{Mechanism: "extension-mangling", All: []string{"the initializer mangler carries one module"}, Not: nil, Pattern: `^initializer of extension [^;\n]+; the initializer mangler carries one module and an extension member needs the extended type's as well$`},
+	{Mechanism: "extension-mangling", All: []string{"the accessor mangler carries one module"}, Not: nil, Pattern: `^property of extension [^;\n]+; the accessor mangler carries one module and an extension member needs the extended type's as well$`},
 
-	{"property-accessor", []string{"unsupported property type"}, nil},
-	{"property-accessor", []string{"property accessor is unresolved"}, nil},
-	{"property-accessor", []string{"unmeasured: property;"}, nil},
-	{"property-accessor", []string{"owned value property:"}, nil},
-	{"property-accessor", []string{"unmeasured: static property with accessors"}, nil},
-	{"property-accessor", []string{"accessor-coroutine:"}, nil},
-	{"property-accessor", []string{"throws-unmeasured:"}, nil},
-	{"property-accessor", []string{"subscript:"}, nil},
-	{"property-accessor", []string{"property is not callable as a top-level function"}, nil},
-	{"property-accessor", []string{"subscript is unsupported"}, nil},
+	{Mechanism: "property-accessor", All: []string{"unsupported property type"}, Not: nil, Pattern: `^unsupported property type$`},
+	{Mechanism: "property-accessor", All: []string{"property accessor is unresolved"}, Not: nil, Pattern: `^property accessor is unresolved or unsupported$`},
+	{Mechanism: "property-accessor", All: []string{"unmeasured: property;"}, Not: nil, Pattern: `^unmeasured: property; no accessor symbol is mangled or called$`},
+	{Mechanism: "property-accessor", All: []string{"owned value property:"}, Not: nil, Pattern: `^owned value property: (hashValue is seeded per process, so no oracle can witness its value|Go name [A-Za-z_][A-Za-z_0-9]* is a method every owned value type declares|a setter on a String or Optional property is unmeasured, and propertyBinding refuses the pair before it could drop the setter|the getter did not bind)$`},
+	{Mechanism: "property-accessor", All: []string{"unmeasured: static property with accessors"}, Not: nil, Pattern: `^unmeasured: static property with accessors (no accessor block|(get|set|_read|_modify|unsafeAddress|unsafeMutableAddress)( (get|set|_read|_modify|unsafeAddress|unsafeMutableAddress))*); only the getter of a get-only static property is called$`},
+	{Mechanism: "property-accessor", All: []string{"accessor-coroutine:"}, Not: nil, Pattern: `^accessor-coroutine: coroutine accessor (_read|_modify); the yield-once convention is unmeasured$`},
+	{Mechanism: "property-accessor", All: []string{"throws-unmeasured:"}, Not: nil, Pattern: `^throws-unmeasured: throwing [a-z-]+; only a throwing function's error register is measured$`},
+	{Mechanism: "property-accessor", All: []string{"subscript:"}, Not: nil, Pattern: `^subscript: (subscript of a generic type; the nominal's metadata is a hidden argument that is not supplied|non-final class subscript; only the dispatch thunk is exported|variadic subscript index; the callee takes one Array, not a word per index|subscript; its accessors are mangled and called, but no receiver is obtained)$`},
+	{Mechanism: "property-accessor", All: []string{"property is not callable as a top-level function"}, Not: nil, Pattern: `^property is not callable as a top-level function$`},
+	{Mechanism: "property-accessor", All: []string{"subscript is unsupported"}, Not: nil, Pattern: `^subscript is unsupported$`},
 
-	{"receiver-shape", []string{"generic receiver parent"}, nil},
-	{"receiver-shape", []string{"receiver method is ambiguous"}, nil},
-	{"receiver-shape", []string{"is not a resilient struct"}, nil},
-	{"receiver-shape", []string{"frozen receiver"}, nil},
-	{"receiver-shape", []string{"receiver parent has inheritance"}, nil},
-	{"receiver-shape", []string{"receiver parent has no usable initializer"}, nil},
-	{"receiver-shape", []string{"initializer is ambiguous or unsupported"}, nil},
-	{"receiver-shape", []string{"receiver method with an inout parameter"}, nil},
-	{"receiver-shape", []string{"mutating-self:"}, nil},
-	{"receiver-shape", []string{"metatype-self:"}, nil},
-	{"receiver-shape", []string{"no receiver wrapper is built for that type"}, nil},
-	{"receiver-shape", []string{"is ambiguous or unsupported"}, []string{"receiver method is ambiguous", "initializer is ambiguous or unsupported"}},
-	{"receiver-shape", []string{"metatype dispatch is unmeasured"}, nil},
-	{"receiver-shape", []string{"dispatch thunk relays x21"}, nil},
-	{"receiver-shape", []string{"class-dispatch:"}, nil},
-	{"receiver-shape", []string{"selected receiver symbol unavailable"}, nil},
-	{"receiver-shape", []string{"initializer constructor name collision:"}, nil},
+	{Mechanism: "receiver-shape", All: []string{"generic receiver parent"}, Not: nil, Pattern: `^generic receiver parent$`},
+	{Mechanism: "receiver-shape", All: []string{"receiver method is ambiguous"}, Not: nil, Pattern: `^receiver method is ambiguous or unsupported$`},
+	{Mechanism: "receiver-shape", All: []string{"is not a resilient struct"}, Not: nil, Pattern: `^((receiver parent|nested receiver [^;\n]+) is not a resilient struct|async result type "[^"\n]+" is not a resilient struct; only the indirect result of one is measured)$`},
+	{Mechanism: "receiver-shape", All: []string{"frozen receiver"}, Not: nil, Pattern: `^frozen receiver$`},
+	{Mechanism: "receiver-shape", All: []string{"receiver parent has inheritance"}, Not: nil, Pattern: `^receiver parent has inheritance or conformance$`},
+	{Mechanism: "receiver-shape", All: []string{"receiver parent has no usable initializer"}, Not: nil, Pattern: `^receiver parent has no usable initializer$`},
+	{Mechanism: "receiver-shape", All: []string{"initializer is ambiguous or unsupported"}, Not: nil, Pattern: `^initializer is ambiguous or unsupported$`},
+	{Mechanism: "receiver-shape", All: []string{"receiver method with an inout parameter"}, Not: nil, Pattern: `^receiver method with an inout parameter; the receiver wrapper takes values, not caller storage$`},
+	{Mechanism: "receiver-shape", All: []string{"mutating-self:"}, Not: nil, Pattern: `^mutating\-self: mutating method; self is inout and its storage is unmeasured$`},
+	{Mechanism: "receiver-shape", All: []string{"metatype-self:"}, Not: nil, Pattern: `^metatype-self: (static method; self is type metadata, which is not obtained|class var of final class [^;\n]+; it cannot be overridden, so it exports a concrete getter and no thunk, but whether its self register is read was not measured and only static is|static property of generic type [^;\n]+; a generic type's metadata is a hidden argument rather than the self register, and it is not supplied|static property of non-final class [^;\n]+; the self register is measured for a non-generic struct and for a non-generic final class, and an overridable type's static member is not measured|static property of actor [^;\n]+; the self register is measured for a non-generic struct, a non-generic enum and a non-generic final class, and a actor is none of them|static property of protocol [^;\n]+; the self register is measured for a non-generic struct, a non-generic enum and a non-generic final class, and a protocol is none of them|static property of type of unread kind [^;\n]+; the self register is measured for a non-generic struct, a non-generic enum and a non-generic final class, and a type of unread kind is none of them)$`},
+	{Mechanism: "receiver-shape", All: []string{"no receiver wrapper is built for that type"}, Not: nil, Pattern: `^member of extension [^;\n]+; no receiver wrapper is built for that type$`},
+	{Mechanism: "receiver-shape", All: []string{"is ambiguous or unsupported"}, Not: []string{"receiver method is ambiguous", "initializer is ambiguous or unsupported"}, Pattern: `^method of extension [^;\n]+ is ambiguous or unsupported$`},
+	{Mechanism: "receiver-shape", All: []string{"metatype dispatch is unmeasured"}, Not: nil, Pattern: `^non\-final class function; metatype dispatch is unmeasured$`},
+	{Mechanism: "receiver-shape", All: []string{"dispatch thunk relays x21"}, Not: nil, Pattern: `^throwing method of a non\-final class; whether the dispatch thunk relays x21 is unmeasured$`},
+	{Mechanism: "receiver-shape", All: []string{"class-dispatch:"}, Not: nil, Pattern: `^class-dispatch: class var [^;\n]+; an overridable type member exports a dispatch thunk that selects its override out of the self register, and no concrete getter$`},
+	{Mechanism: "receiver-shape", All: []string{"selected receiver symbol unavailable"}, Not: nil, Pattern: `^selected receiver symbol unavailable$`},
+	{Mechanism: "receiver-shape", All: []string{"initializer constructor name collision:"}, Not: nil, Pattern: `^initializer constructor name collision: New[\pL_][\pL\pN_]*With[\pL\pN_]+$`},
 
-	{"argument-provenance", []string{"cannot be constructed; its initializer is not bound"}, nil},
-	{"argument-provenance", []string{"has no matching readable integer property"}, nil},
-	{"argument-provenance", []string{"and this module declares nothing that returns one"}, nil},
+	{Mechanism: "argument-provenance", All: []string{"cannot be constructed; its initializer is not bound"}, Not: nil, Pattern: `^(parameter [0-9]+ type [^;\n]+ )?cannot be constructed; its initializer is not bound$`},
+	{Mechanism: "argument-provenance", All: []string{"has no matching readable integer property"}, Not: nil, Pattern: `^(parameter [0-9]+ type [^;\n]+: )?initializer parameter "[^"\n]*" has no matching readable integer property$`},
+	{Mechanism: "argument-provenance", All: []string{"and this module declares nothing that returns one"}, Not: nil, Pattern: `^parameter [0-9]+ has type "[^"\n]+" and this module declares nothing that returns one; a container is a value only Swift can build$`},
 
-	{"go-naming", []string{"name is not spellable as a Go identifier"}, nil},
-	{"go-naming", []string{"does not distinguish the"}, nil},
-	{"go-naming", []string{"is already bound"}, nil},
-	{"go-naming", []string{"is already declared on receiver"}, nil},
+	{Mechanism: "go-naming", All: []string{"name is not spellable as a Go identifier"}, Not: nil, Pattern: `^name is not spellable as a Go identifier$`},
+	{Mechanism: "go-naming", All: []string{"does not distinguish the"}, Not: nil, Pattern: `^Go name [\pL_][\pL\pN_]* does not distinguish the [0-9]+ declarations of [^;\n]+ on receiver [^;\n]+; they differ in parameter types, which the label-suffix scheme does not spell$`},
+	{Mechanism: "go-naming", All: []string{"is already bound"}, Not: nil, Pattern: `^Go name [\pL_][\pL\pN_]* is already bound; an overload set needs a naming scheme this does not have$`},
+	{Mechanism: "go-naming", All: []string{"is already declared on receiver"}, Not: nil, Pattern: `^Go name [\pL_][\pL\pN_]* is already declared on receiver [^;\n]+; the method cannot be named without shadowing it$`},
 
-	{"closure-callback", []string{"callback-swift:"}, nil},
-	{"closure-callback", []string{"closure-return:"}, nil},
-	{"closure-callback", []string{"escaping closure of an unmeasured shape"}, nil},
+	{Mechanism: "closure-callback", All: []string{"callback-swift:"}, Not: nil, Pattern: `^callback-swift: (function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists|escaping function-type parameter; the callee retains the context, which must be a reference-counted heap box)$`},
+	{Mechanism: "closure-callback", All: []string{"closure-return:"}, Not: nil, Pattern: `^closure\-return: returns a function; Go cannot invoke it and its lifetime is unstated$`},
+	{Mechanism: "closure-callback", All: []string{"escaping closure of an unmeasured shape"}, Not: nil, Pattern: `^(parameter [0-9]+ has type "[^"\n]+": )?escaping closure of an unmeasured shape; C2c measures \(\) -> Int and \(Int\) -> Int$`},
 
-	{"objc-entry", []string{"objc selector:"}, nil},
-	{"objc-entry", []string{"objc-entry:"}, nil},
+	{Mechanism: "objc-entry", All: []string{"objc selector:"}, Not: nil, Pattern: `^(objc selector: generic class receiver is unmeasured|objc selector: a throwing or async message is unmeasured — an NSError out\-parameter and a completion block are both unbuilt|objc selector: inout parameter is unmeasured|objc selector: only Swift\.Int arguments are measured; a float, a struct and an object argument are each a different register class|objc selector: only a Swift\.Int result is measured; an indirect return uses objc_msgSend_stret|objc selector: tuple result is unmeasured|objc selector: a void message has nothing to compare against Swift|objc selector: the enclosing class name was not read|objc selector: the declaration's mangling module was not read|objc selector: [0-9]+ arguments; the receiver and the selector take two registers and a stack argument is unmeasured|objc selector: objc selector: empty base name|objc selector: objc selector [^;\n]+: an unlabeled parameter after the first is unmeasured)$`},
+	{Mechanism: "objc-entry", All: []string{"objc-entry:"}, Not: nil, Pattern: `^objc\-entry: @objc declaration; the ObjC entry is a local symbol reached by selector, with self in x0$`},
 
-	{"inout-storage", []string{"unsupported-shape: inout parameter"}, nil},
+	{Mechanism: "inout-storage", All: []string{"unsupported-shape: inout parameter"}, Not: nil, Pattern: `^unsupported-shape: inout parameter of type [^;\n]+; only a whole-word integer pointee's storage is measured$`},
 
-	{"symbol-resolution", []string{"does not resolve: resolve"}, nil},
-	{"symbol-resolution", []string{"metadata accessor is unavailable"}, nil},
+	{Mechanism: "symbol-resolution", All: []string{"does not resolve: resolve"}, Not: nil, Pattern: `^(symbol|metadata accessor|protocol descriptor|async function pointer) \$[^ \n]+ does not resolve: resolve \$[^ :\n]+: dlsym \$[^ :\n]+: dlsym\(0x[0-9a-fA-F]+, \$[^ )\n]+\): symbol not found$`},
+	{Mechanism: "symbol-resolution", All: []string{"metadata accessor is unavailable"}, Not: nil, Pattern: `^result type [^;\n]+ is resilient but its metadata accessor is unavailable$`},
 
-	{"mangling", []string{"cannot be mangled:"}, nil},
+	{Mechanism: "mangling", All: []string{"cannot be mangled:"}, Not: nil, Pattern: `^cannot be mangled: (mangle accessor [^:\n]+: type|mangle func [^:\n]+: (receiver|result)): type "[^"\n]+" needs a nominal kind$`},
 
-	{"oracle-witness", []string{"for a differential"}, nil},
-	{"oracle-witness", []string{"nothing to compare against"}, []string{"objc selector:"}},
-	{"oracle-witness", []string{"there is no result to compare against"}, nil},
+	{Mechanism: "oracle-witness", All: []string{"for a differential"}, Not: nil, Pattern: `^(parameter [0-9]+ type [^;\n]+: )?bound initializer has no values for a differential$`},
+	{Mechanism: "oracle-witness", All: []string{"there is no result to compare against"}, Not: nil, Pattern: `^(async call )?returns Void; there is no result to compare against Swift$`},
 
-	{"type-lowering", []string{"unsupported-type:"}, nil},
-	{"type-lowering", []string{"has no measured Go lowering"}, nil},
-	{"type-lowering", []string{"is an erasing box"}, nil},
-	{"type-lowering", []string{"has no measured element layout"}, nil},
-	{"type-lowering", []string{"has no measured tag placement"}, nil},
-	{"type-lowering", []string{"its element stride is not part of its ABI"}, nil},
-	{"type-lowering", []string{"is not one swifthashed can build"}, nil},
-	{"type-lowering", []string{"is a hashed collection"}, nil},
-	{"type-lowering", []string{"is not frozen; its cases are not part of its ABI"}, nil},
-	{"type-lowering", []string{"a refined protocol's own constraints are"}, nil},
-	{"type-lowering", []string{"nothing here reads a refined protocol"}, nil},
-	{"type-lowering", []string{"has associated type"}, nil},
-	{"type-lowering", []string{"whose protocol declarations this interface does not print"}, nil},
-	{"type-lowering", []string{"does not name a module-qualified protocol"}, nil},
-	{"type-lowering", []string{"which Swift passes as an Array"}, nil},
-	{"type-lowering", []string{"unmeasured: String parameter"}, nil},
-	{"type-lowering", []string{"unmeasured: Array parameter"}, nil},
-	{"type-lowering", []string{"unmeasured: Array of String parameter"}, nil},
-	{"type-lowering", []string{"each element carries its own storage and ownership"}, nil},
-	{"type-lowering", []string{"is all floating-point"}, nil},
-	{"type-lowering", []string{"an all-floating-point struct is measured only at two words"}, nil},
-	{"type-lowering", []string{"packs field rawValue into part of a word"}, nil},
-	{"type-lowering", []string{"unsupported-shape: unreadable parameter type"}, nil},
-	{"type-lowering", []string{"key-path:"}, nil},
+	{Mechanism: "type-lowering", All: []string{"unsupported-type:"}, Not: nil, Pattern: `^unsupported-type: (vector (argument|result) [^;\n]+ has no measured register lowering; only SIMD4<Float> is measured|float or vector (argument|result) beyond scalar Double and Float is unmeasured)$`},
+	{Mechanism: "type-lowering", All: []string{"has no measured Go lowering"}, Not: nil, Pattern: `^((parameter [0-9]+ has type|result type) "[^"\n]+": )?(type "[^"\n]+"|tuple of [0-9]+ elements) has no measured Go lowering$`, ShapeContext: true},
+	{Mechanism: "type-lowering", All: []string{"is an erasing box"}, Not: nil, Pattern: `^((parameter [0-9]+ has type|result type) "[^"\n]+": )?[^;\n]+ is an erasing box: a frozen struct whose one stored property is the class reference [^;\n]+, so the value is returned directly in one register at \+1 and nothing here runs the release it owes$`, ShapeContext: true},
+	{Mechanism: "type-lowering", All: []string{"has no measured element layout"}, Not: nil, Pattern: `^((parameter [0-9]+ has type|result type) "[^"\n]+": )?array of [^;\n]+ has no measured element layout; Int, Int64, Double and Float are what is measured$`, ShapeContext: true},
+	{Mechanism: "type-lowering", All: []string{"has no measured tag placement"}, Not: nil, Pattern: `^((parameter [0-9]+ has type|result type) "[^"\n]+": )?optional of [^;\n]+ has no measured tag placement; a spare-bit payload \(Bool or a no-payload enum\) and a one-word payload \(Int, Int64 or a one-word frozen struct\) are what is measured$`, ShapeContext: true},
+	{Mechanism: "type-lowering", All: []string{"its element stride is not part of its ABI"}, Not: nil, Pattern: `^unmeasured: (variadic of [^;\n]+, which Swift passes as an Array: )?array of the nominal [\pL_][\pL\pN_]*\.[\pL_][\pL\pN_]*: its element stride is not part of its ABI( result)?$`},
+	{Mechanism: "type-lowering", All: []string{"is not one swifthashed can build"}, Not: nil, Pattern: `^((parameter [0-9]+ has type|result type) "[^"\n]+": )?type "[^"\n]+" is not one swifthashed can build$`, ShapeContext: true},
+	{Mechanism: "type-lowering", All: []string{"is a hashed collection"}, Not: nil, Pattern: `^result type [^;\n]+ is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed$`},
+	{Mechanism: "type-lowering", All: []string{"is not frozen; its cases are not part of its ABI"}, Not: nil, Pattern: `^((parameter [0-9]+ has type|result type) "[^"\n]+": )?enum [^;\n]+ is not frozen; its cases are not part of its ABI$`, ShapeContext: true},
+	{Mechanism: "type-lowering", All: []string{"a refined protocol's own constraints are"}, Not: nil, Pattern: `^((parameter [0-9]+ has type|result type) "[^"\n]+": )?protocol [^;\n]+ refines [^;\n]+; a refined protocol's own constraints are not read here, so neither the container's shape nor how many witness tables it carries is known$`, ShapeContext: true},
+	{Mechanism: "type-lowering", All: []string{"nothing here reads a refined protocol"}, Not: nil, Pattern: `^((parameter [0-9]+ has type|result type) "[^"\n]+": )?protocol [^;\n]+ refines [^;\n]+; nothing here reads a refined protocol's own requirements, so the conformance the underlying type carries is not known$`, ShapeContext: true},
+	{Mechanism: "type-lowering", All: []string{"has associated type"}, Not: nil, Pattern: `^((parameter [0-9]+ has type|result type) "[^"\n]+": )?protocol [^;\n]+ has associated type [^;\n]+; (the container is the same size and nothing here derives the associated type, which needs the associated-type walk|the underlying type is in the descriptor and its associated type is not, which needs the associated-type walk)$`, ShapeContext: true},
+	{Mechanism: "type-lowering", All: []string{"whose protocol declarations this interface does not print"}, Not: nil, Pattern: `^((parameter [0-9]+ has type|result type) "[^"\n]+": )?protocol [^;\n]+ is declared in module [^;\n]+, whose protocol declarations this interface does not print$`, ShapeContext: true},
+	{Mechanism: "type-lowering", All: []string{"does not name a module-qualified protocol"}, Not: nil, Pattern: `^((parameter [0-9]+ has type|result type) "[^"\n]+": )?existential [^;\n]+ does not name a module-qualified protocol$`, ShapeContext: true},
+	{Mechanism: "type-lowering", All: []string{"which Swift passes as an Array"}, Not: nil, Pattern: `^unmeasured: variadic of [^;\n]+, which Swift passes as an Array: (Array of String parameter|Array of Array parameter|Array parameter|Array of (Swift\.)?(UInt|Int8|UInt8|Int16|UInt16|Int32|UInt32|UInt64|Bool) parameter; the measured elements are Int, Int64, Double and Float|array of the nominal [\pL_][\pL\pN_]*\.[\pL_][\pL\pN_]*: its element stride is not part of its ABI)( result)?$`},
+	{Mechanism: "type-lowering", All: []string{"unmeasured: String parameter"}, Not: nil, Pattern: `^unmeasured: String parameter( result)?$`},
+	{Mechanism: "type-lowering", All: []string{"unmeasured: Array parameter"}, Not: nil, Pattern: `^unmeasured: Array parameter( result)?$`},
+	{Mechanism: "type-lowering", All: []string{"unmeasured: Array of String parameter"}, Not: nil, Pattern: `^unmeasured: Array of String parameter( result)?$`},
+	{Mechanism: "type-lowering", All: []string{"each element carries its own storage and ownership"}, Not: nil, Pattern: `^((parameter [0-9]+ has type|result type) "[^"\n]+": )?array of String: each element carries its own storage and ownership, which is unmeasured inside a buffer$`, ShapeContext: true},
+	{Mechanism: "type-lowering", All: []string{"is all floating-point"}, Not: nil, Pattern: `^((parameter [0-9]+ has type|result type) "[^"\n]+": )?frozen struct [^;\n]+ is all floating-point; as a parameter it would travel in the d registers, which is unmeasured \(only its return in d0 and d1 is measured\)$`, ShapeContext: true},
+	{Mechanism: "type-lowering", All: []string{"an all-floating-point struct is measured only at two words"}, Not: nil, Pattern: `^((parameter [0-9]+ has type|result type) "[^"\n]+": )?frozen struct [^;\n]+ is [0-9]+ floating-point words; an all-floating-point struct is measured only at two words, returned in d0 and d1$`, ShapeContext: true},
+	{Mechanism: "type-lowering", All: []string{"packs field rawValue into part of a word"}, Not: nil, Pattern: `^((parameter [0-9]+ has type|result type) "[^"\n]+": )?frozen struct [^;\n]+ packs field rawValue into part of a word, which is unmeasured$`, ShapeContext: true},
+	{Mechanism: "type-lowering", All: []string{"unsupported-shape: unreadable parameter type"}, Not: nil, Pattern: `^unsupported-shape: unreadable parameter type$`},
+	{Mechanism: "type-lowering", All: []string{"key-path:"}, Not: nil, Pattern: `^key-path: (erased key path (parameter|result); the root and value types are not in the type|reference-writable key path (parameter|result); the class-root setter is unmeasured|key path (parameter|result); the value is a runtime-built class instance no binding constructs)$`},
+}
+
+// Rule patterns compile once. An invalid grammar disables classification and
+// is reported by the rule validation test; it never becomes a wildcard.
+var rulePatternError = compileRulePatterns()
+
+func compileRulePatterns() error {
+	for i := range rules {
+		if rules[i].Pattern == "" {
+			continue
+		}
+		pattern, err := regexp.Compile(rules[i].Pattern)
+		if err != nil {
+			return fmt.Errorf("rule %d pattern: %w", i+1, err)
+		}
+		rules[i].pattern = pattern
+	}
+	return nil
 }
 
 // mechanismsByName indexes mechanisms; a rule naming a key absent from it is
@@ -447,6 +468,16 @@ var mechanismsByName = func() map[string]Mechanism {
 }()
 
 func (r partitionRule) matches(reason string) bool {
+	if r.ShapeContext {
+		var ok bool
+		reason, ok = unwrapShapeContext(reason)
+		if !ok {
+			return false
+		}
+	}
+	if r.Pattern != "" && (r.pattern == nil || !r.pattern.MatchString(reason)) {
+		return false
+	}
 	for _, s := range r.All {
 		if !strings.Contains(reason, s) {
 			return false
@@ -467,6 +498,9 @@ func (r partitionRule) matches(reason string) bool {
 // the whole point: a partition with a default bucket silently absorbs every
 // refusal string written after it, and reports full coverage while doing so.
 func Classify(reason string) (Mechanism, bool) {
+	if rulePatternError != nil {
+		return Mechanism{}, false
+	}
 	name := ""
 	for _, rule := range rules {
 		if !rule.matches(reason) {

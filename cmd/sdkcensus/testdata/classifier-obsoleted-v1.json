@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "original_rule": 3,
+  "negative": "unavailable: obsoleted in macOS 27.0; the target is macOS 28.0",
+  "expected": "unclassified",
+  "rationale": "The source formatter can emit future version pairs, but the IMPOSSIBLE mechanism at9130053 is supported only by six retained Charts declarations conserving into AEIC. Syntax alone supplies no such evidence for a new pair.",
+  "positive": "unavailable: obsoleted in macOS 15.0; the target is macOS 26.0",
+  "source": "swiftinterface/availability.go:177-178;913005381811f7305fa5b03a993149bf13220b49 cmd/sdkcensus/classify.go obsoleted Basis",
+  "limit": "Reason-only API cannot distinguish a future declaration sharing the identical retained reason; no declaration-identity guarantee is claimed.",
+  "execution": "NOT RUN"
+}
