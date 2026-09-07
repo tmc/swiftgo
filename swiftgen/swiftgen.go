@@ -1220,7 +1220,9 @@ func (g *Generator) Generate() (*Result, error) {
 	}
 	for _, receiver := range res.Receivers {
 		res.Plans = append(res.Plans, receiver.MetadataPlan)
-		res.Plans = append(res.Plans, receiver.InitPlan)
+		for _, in := range receiver.initializers() {
+			res.Plans = append(res.Plans, in.Plan)
+		}
 		for _, method := range receiver.Methods {
 			if method.Async {
 				res.AsyncPlans = append(res.AsyncPlans, method.AsyncPlan)
