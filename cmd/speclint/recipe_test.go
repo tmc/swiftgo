@@ -165,14 +165,19 @@ func runnableFilter(pattern string) bool {
 	return regexp.MustCompile(`[A-Za-z0-9_]`).MatchString(pattern)
 }
 
-// declaredTests maps each declared test name to the build tags its file needs.
-func declaredTests(t *testing.T) map[string]map[string]bool {
+// declaredTests maps each declared test name to the build tags each declaring
+// file needs, one entry per file. A name can be declared in several packages
+// under different constraints — TestDifferential is generated untagged into
+// internal/cryptokit and internal/coreaidelegates and written by hand behind
+// swiftgenmutation in swiftgen — so collapsing them to one entry would report
+// whichever file sorted last as though it were the only declaration.
+func declaredTests(t *testing.T) map[string][]map[string]bool {
 	t.Helper()
 	out, err := exec.Command("git", "-C", repoRoot, "ls-files", "*_test.go").Output()
 	if err != nil {
 		t.Skipf("git unavailable: %v", err)
 	}
-	decls := map[string]map[string]bool{}
+	decls := map[string][]map[string]bool{}
 	for _, file := range strings.Split(strings.TrimSpace(string(out)), "\n") {
 		if file == "" {
 			continue
@@ -189,7 +194,7 @@ func declaredTests(t *testing.T) map[string]map[string]bool {
 			}
 		}
 		for _, m := range regexp.MustCompile(`(?m)^func (Test[A-Za-z0-9_]*)\(`).FindAllStringSubmatch(body, -1) {
-			decls[m[1]] = tags
+			decls[m[1]] = append(decls[m[1]], tags)
 		}
 	}
 	return decls
@@ -197,30 +202,33 @@ func declaredTests(t *testing.T) map[string]map[string]bool {
 
 // matchTests returns the declared tests a -run pattern selects, and the build
 // tags every one of them requires.
-func matchTests(decls map[string]map[string]bool, pattern string) (matched []string, need map[string]bool) {
+func matchTests(decls map[string][]map[string]bool, pattern string) (matched []string, need map[string]bool) {
 	re, err := regexp.Compile(pattern)
 	if err != nil {
 		return nil, nil // an uncompilable filter matches nothing, which the caller reports
 	}
 	need = map[string]bool{}
 	first := true
-	for name, tags := range decls {
+	for name, sets := range decls {
 		if !re.MatchString(name) {
 			continue
 		}
 		matched = append(matched, name)
-		if first {
-			for tag := range tags {
-				need[tag] = true
+		// A tag is required only if EVERY matched declaration needs it; one
+		// untagged declaration means the recipe runs something. Each file
+		// declaring the name counts separately.
+		for _, tags := range sets {
+			if first {
+				for tag := range tags {
+					need[tag] = true
+				}
+				first = false
+				continue
 			}
-			first = false
-			continue
-		}
-		// A tag is required only if EVERY matched test needs it; one
-		// untagged match means the recipe runs something.
-		for tag := range need {
-			if !tags[tag] {
-				delete(need, tag)
+			for tag := range need {
+				if !tags[tag] {
+					delete(need, tag)
+				}
 			}
 		}
 	}
