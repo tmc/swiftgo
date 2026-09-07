@@ -165,14 +165,32 @@ matrix. This is a local pattern, not a new universal calling abstraction. Runtim
 symbol indexing by demangled name remains a possible separate feature requiring
 per-image provenance, exact signatures and duplicate-match rejection.
 
-## Remaining feature work
+## Representative coverage and limits
 
-Selected existing stock-runtime tests for async result/error/cancellation delivery,
-protocol witnesses, inline/boxed existentials and closure context lifetime have
-passed in the expanded campaign. They do not yet qualify every representative
-operation or instrument the concurrency runtime.
+The combined stock-runtime replay passed 49 top-level tests across `swiftstring`,
+`swiftarray`, `swiftruntime`, `swiftcall`, `swiftexistential` and `swiftclosure`,
+with no skips on Darwin/arm64 under both cgo and no-cgo configurations. The final
+replay used Go 1.25.0 and Apple Swift 6.3.3. The no-cgo run exposed a test helper
+that searched for a Swift symbol before loading Swift; the conformance tests now
+load their fixture explicitly. These are finite representative cases, not universal
+Swift language qualification.
 
-Shared nontrivial collection mutation is qualified above. Generated
-associated-type returns remain refused. That refusal does not establish that a
-handwritten runtime ABI probe is impossible. No Foundation, URL or SwiftUI reach
-is included in this campaign.
+| Family | Tested boundary | Remaining limit |
+| --- | --- | --- |
+| Async | AsyncPlan result, thrown error, cancellation, indirect result ownership and the actor handshake above | Native concurrency coverage is unmeasured; no generated direct actor-member claim |
+| Protocols and existentials | Distinct witness tables, mutating/throwing calls, inline/boxed payloads and copy/destroy ledgers | The whole existential suite has no separately measured native delta |
+| Generics and associated types | Concrete generic conformance selection and associated Element metadata for optional Int and reference iterators | Generated associated-type returns remain refused |
+| Iterators | Direct next witnesses, empty/nonempty sequences, nil elements, exhaustion and yielded-reference lifetimes | Caller-specialized iterator code is outside the core denominator |
+| Errors and optionals | Success/error paths and nested optional copy/take/tag/lifetime checks | No nested-optional by-value register ABI claim |
+| Closures | Nonescaping/escaping capture, revocation, copy/destruction and pthread delivery | libSystem and native scheduler behavior are not instrumented |
+| Value semantics | String boundaries, nontrivial Array elements, ownership transfer and shared append | These checks do not prove absence of all String-storage leaks |
+
+A separate consumer experiment used fuzztape to replay 24 fixed Array<String>
+ownership histories twice. Build, copy and release operations checked the contents
+of every remaining owner after each step; both replays produced identical operation
+records. This is deterministic operation replay, not native scheduler control.
+The scratch consumer and its local dependency replacements are not prerequisites
+for the committed tests.
+
+All coverage observations refer to the exact custom core build. Stock Apple test
+results remain separate. No Foundation, URL or SwiftUI reach is included.
