@@ -84,11 +84,18 @@ func reachabilityFor(reason string) (bool, string) {
 	return true, "not proved unreachable"
 }
 
+// defaultTarget is the macOS deployment target the census classifies
+// against. It is the generator's own default and not the host's version: a
+// declaration introduced after it is refused as unavailable even where the
+// host and SDK both have it, which is why -target exists.
+const defaultTarget = "26.0"
+
 type Summary struct {
 	Commit          string `json:"commit,omitempty"`
 	Dirty           int    `json:"dirty_paths,omitempty"`
 	SDK             string `json:"sdk"`
 	SDKVersion      string `json:"sdk_version,omitempty"`
+	Target          string `json:"target"`
 	TotalFrameworks int    `json:"total_frameworks"`
 	TotalDecls      int    `json:"total_declarations"`
 	Accepted        int    `json:"accepted"`
@@ -113,12 +120,23 @@ func gitOutput(args ...string) string {
 	return strings.TrimSpace(string(out))
 }
 
+// A censusRun is one walk of the SDK. Target is the macOS deployment target
+// the generator classifies against; Detail, when non-nil, receives one
+// [Detail] per declaration; Only, when non-empty, restricts the walk to the
+// framework of that name, which is what makes a test of one framework cheap.
+type censusRun struct {
+	Target string
+	Detail *os.File
+	Only   string
+}
+
 func main() {
 	outPath := flag.String("o", "", "optional JSON summary output path")
 	detailPath := flag.String("detail", "", "optional JSON Lines output path, one Detail per declaration")
+	target := flag.String("target", defaultTarget, "macOS deployment target the census classifies against")
 	flag.Parse()
 
-	var detail *os.File
+	run := censusRun{Target: *target}
 	if *detailPath != "" {
 		f, err := os.Create(*detailPath)
 		if err != nil {
@@ -126,153 +144,13 @@ func main() {
 			os.Exit(1)
 		}
 		defer f.Close()
-		detail = f
+		run.Detail = f
 	}
 
-	sdkOut, err := exec.Command("xcrun", "--show-sdk-path").Output()
+	summary, err := run.census()
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "error getting sdk path: %v\n", err)
+		fmt.Fprintf(os.Stderr, "census: %v\n", err)
 		os.Exit(1)
-	}
-	sdk := strings.TrimSpace(string(sdkOut))
-	sdkVersion, _ := exec.Command("xcrun", "--show-sdk-version").Output()
-
-	findCmd := fmt.Sprintf("find %s/System/Library/Frameworks -name arm64e-apple-macos.swiftinterface", sdk)
-	findOut, err := exec.Command("sh", "-c", findCmd).Output()
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "error finding swiftinterfaces: %v\n", err)
-		os.Exit(1)
-	}
-
-	lines := strings.Split(strings.TrimSpace(string(findOut)), "\n")
-	sort.Strings(lines)
-
-	summary := Summary{
-		Commit:       gitOutput("rev-parse", "HEAD"),
-		SDK:          sdk,
-		SDKVersion:   strings.TrimSpace(string(sdkVersion)),
-		ByFramework:  make(map[string]FrameworkSummary),
-		Refusals:     make(map[string]int),
-		Reachability: make(map[string]Reachability),
-	}
-	if dirty := gitOutput("status", "--porcelain"); dirty != "" {
-		summary.Dirty = len(strings.Split(dirty, "\n"))
-	}
-
-	for _, iface := range lines {
-		if iface == "" {
-			continue
-		}
-		parts := strings.Split(iface, "/")
-		var mod string
-		for _, p := range parts {
-			if strings.HasSuffix(p, ".framework") {
-				mod = strings.TrimSuffix(p, ".framework")
-				break
-			}
-		}
-		if mod == "" {
-			continue
-		}
-
-		parsed, err := swiftinterface.ParseModuleFile(iface, mod)
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "parse error on %s: %v\n", mod, err)
-			continue
-		}
-		for i := range parsed.Decls {
-			parsed.Decls[i].Module = mod
-			swiftinterface.Classify(&parsed.Decls[i], 0)
-		}
-
-		dylib := "/System/Library/Frameworks/" + mod + ".framework/" + mod
-		probe, err := swiftgen.ProbeImage(dylib)
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "probe error on %s: %v\n", mod, err)
-			continue
-		}
-
-		req, err := swiftgen.RequirementsFor(mod, "arm64e")
-		if err != nil {
-			req = swiftgen.Requirements(mod)
-		}
-
-		g := swiftgen.Generator{
-			Module:       mod,
-			Library:      dylib,
-			Interface:    iface,
-			Header:       parsed.Header,
-			MinimumMacOS: "26.0",
-			Decls:        parsed.Decls,
-			Protocols:    parsed.Protocols,
-			Typealiases:  parsed.Typealiases,
-			Probe:        probe,
-			Require:      &req,
-		}
-
-		res, err := g.Generate()
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "generate error on %s: %v\n", mod, err)
-			continue
-		}
-
-		summary.TotalFrameworks++
-		nAcc := len(res.Accepted)
-		nRef := len(res.Refused)
-		summary.TotalDecls += nAcc + nRef
-		summary.Accepted += nAcc
-		summary.Refused += nRef
-
-		fwRefusals := make(map[string]int)
-		for _, ref := range res.Refused {
-			summary.Refusals[ref.Reason]++
-			fwRefusals[ref.Reason]++
-		}
-		if detail != nil {
-			bound := make(map[string]bool, len(res.Receivers))
-			for _, r := range res.Receivers {
-				bound[r.TypeName] = true
-			}
-			enc := json.NewEncoder(detail)
-			write := func(index int, identity, reason string) {
-				d := &parsed.Decls[index]
-				row := Detail{Framework: mod, Index: index, Identity: identity, Name: d.Name, Kind: string(d.Kind), Reason: reason,
-					ParentType: d.ParentType, ParentKind: string(d.ParentKind), ParentFrozen: d.ParentFrozen, ParentGeneric: d.ParentGeneric,
-					Scope: string(d.Scope), Accessors: d.Accessors, IsLet: d.IsLet, ReceiverBound: bound[d.ParentType]}
-				if d.Kind == swiftinterface.KindVar && len(d.Results) == 1 {
-					row.Type = strings.TrimSpace(d.Results[0])
-				}
-				if err := enc.Encode(row); err != nil {
-					fmt.Fprintf(os.Stderr, "error writing detail: %v\n", err)
-					os.Exit(1)
-				}
-			}
-			for _, acc := range res.Accepted {
-				write(acc.Index, acc.Identity, "")
-			}
-			for _, ref := range res.Refused {
-				write(ref.Index, ref.Identity, ref.Reason)
-			}
-		}
-
-		summary.ByFramework[mod] = FrameworkSummary{
-			TotalDecls: nAcc + nRef,
-			Accepted:   nAcc,
-			Refused:    nRef,
-			Refusals:   fwRefusals,
-		}
-	}
-
-	for reason, count := range summary.Refusals {
-		reachable, basis := reachabilityFor(reason)
-		summary.Reachability[reason] = Reachability{Reachable: reachable, Basis: basis, Count: count}
-		if !reachable {
-			summary.Unreachable += count
-		}
-	}
-	summary.ReachableDenominator = summary.TotalDecls - summary.Unreachable
-	if summary.ReachableDenominator > 0 {
-		summary.ReachablePct = float64(summary.Accepted) * 100 / float64(summary.ReachableDenominator)
 	}
 
 	type Pair struct {
@@ -308,4 +186,159 @@ func main() {
 			}
 		}
 	}
+}
+
+// census parses every arm64e swiftinterface in the active SDK, runs the
+// generator over each, and returns the accepted and refused accounting. A
+// framework whose interface does not parse, whose image does not probe or
+// whose generation fails is reported on stderr and skipped, as it was when
+// this walk was written inline in main.
+func (r censusRun) census() (Summary, error) {
+	var summary Summary
+	sdkOut, err := exec.Command("xcrun", "--show-sdk-path").Output()
+	if err != nil {
+		return summary, fmt.Errorf("getting sdk path: %w", err)
+	}
+	sdk := strings.TrimSpace(string(sdkOut))
+	sdkVersion, _ := exec.Command("xcrun", "--show-sdk-version").Output()
+
+	findCmd := fmt.Sprintf("find %s/System/Library/Frameworks -name arm64e-apple-macos.swiftinterface", sdk)
+	findOut, err := exec.Command("sh", "-c", findCmd).Output()
+	if err != nil {
+		return summary, fmt.Errorf("finding swiftinterfaces: %w", err)
+	}
+
+	lines := strings.Split(strings.TrimSpace(string(findOut)), "\n")
+	sort.Strings(lines)
+
+	summary = Summary{
+		Commit:       gitOutput("rev-parse", "HEAD"),
+		Target:       r.Target,
+		SDK:          sdk,
+		SDKVersion:   strings.TrimSpace(string(sdkVersion)),
+		ByFramework:  make(map[string]FrameworkSummary),
+		Refusals:     make(map[string]int),
+		Reachability: make(map[string]Reachability),
+	}
+	if dirty := gitOutput("status", "--porcelain"); dirty != "" {
+		summary.Dirty = len(strings.Split(dirty, "\n"))
+	}
+
+	for _, iface := range lines {
+		if iface == "" {
+			continue
+		}
+		parts := strings.Split(iface, "/")
+		var mod string
+		for _, p := range parts {
+			if strings.HasSuffix(p, ".framework") {
+				mod = strings.TrimSuffix(p, ".framework")
+				break
+			}
+		}
+		if mod == "" || r.Only != "" && mod != r.Only {
+			continue
+		}
+
+		parsed, err := swiftinterface.ParseModuleFile(iface, mod)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "parse error on %s: %v\n", mod, err)
+			continue
+		}
+		for i := range parsed.Decls {
+			parsed.Decls[i].Module = mod
+			swiftinterface.Classify(&parsed.Decls[i], 0)
+		}
+
+		dylib := "/System/Library/Frameworks/" + mod + ".framework/" + mod
+		probe, err := swiftgen.ProbeImage(dylib)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "probe error on %s: %v\n", mod, err)
+			continue
+		}
+
+		req, err := swiftgen.RequirementsFor(mod, "arm64e")
+		if err != nil {
+			req = swiftgen.Requirements(mod)
+		}
+
+		g := swiftgen.Generator{
+			Module:       mod,
+			Library:      dylib,
+			Interface:    iface,
+			Header:       parsed.Header,
+			MinimumMacOS: r.Target,
+			Decls:        parsed.Decls,
+			Protocols:    parsed.Protocols,
+			Typealiases:  parsed.Typealiases,
+			Probe:        probe,
+			Require:      &req,
+		}
+
+		res, err := g.Generate()
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "generate error on %s: %v\n", mod, err)
+			continue
+		}
+
+		summary.TotalFrameworks++
+		nAcc := len(res.Accepted)
+		nRef := len(res.Refused)
+		summary.TotalDecls += nAcc + nRef
+		summary.Accepted += nAcc
+		summary.Refused += nRef
+
+		fwRefusals := make(map[string]int)
+		for _, ref := range res.Refused {
+			summary.Refusals[ref.Reason]++
+			fwRefusals[ref.Reason]++
+		}
+		if r.Detail != nil {
+			bound := make(map[string]bool, len(res.Receivers))
+			for _, rb := range res.Receivers {
+				bound[rb.TypeName] = true
+			}
+			enc := json.NewEncoder(r.Detail)
+			write := func(index int, identity, reason string) error {
+				d := &parsed.Decls[index]
+				row := Detail{Framework: mod, Index: index, Identity: identity, Name: d.Name, Kind: string(d.Kind), Reason: reason,
+					ParentType: d.ParentType, ParentKind: string(d.ParentKind), ParentFrozen: d.ParentFrozen, ParentGeneric: d.ParentGeneric,
+					Scope: string(d.Scope), Accessors: d.Accessors, IsLet: d.IsLet, ReceiverBound: bound[d.ParentType]}
+				if d.Kind == swiftinterface.KindVar && len(d.Results) == 1 {
+					row.Type = strings.TrimSpace(d.Results[0])
+				}
+				return enc.Encode(row)
+			}
+			for _, acc := range res.Accepted {
+				if err := write(acc.Index, acc.Identity, ""); err != nil {
+					return summary, fmt.Errorf("writing detail: %w", err)
+				}
+			}
+			for _, ref := range res.Refused {
+				if err := write(ref.Index, ref.Identity, ref.Reason); err != nil {
+					return summary, fmt.Errorf("writing detail: %w", err)
+				}
+			}
+		}
+
+		summary.ByFramework[mod] = FrameworkSummary{
+			TotalDecls: nAcc + nRef,
+			Accepted:   nAcc,
+			Refused:    nRef,
+			Refusals:   fwRefusals,
+		}
+	}
+
+	for reason, count := range summary.Refusals {
+		reachable, basis := reachabilityFor(reason)
+		summary.Reachability[reason] = Reachability{Reachable: reachable, Basis: basis, Count: count}
+		if !reachable {
+			summary.Unreachable += count
+		}
+	}
+	summary.ReachableDenominator = summary.TotalDecls - summary.Unreachable
+	if summary.ReachableDenominator > 0 {
+		summary.ReachablePct = float64(summary.Accepted) * 100 / float64(summary.ReachableDenominator)
+	}
+	return summary, nil
 }
