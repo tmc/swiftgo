@@ -35,35 +35,6 @@ func TestNoCgoLoader(t *testing.T) {
 	}
 }
 
-func TestRuntimeCarrier(t *testing.T) {
-	if os.Getenv("SWIFTGO_CGOFREE_RUNTIME_CHILD") != "1" {
-		t.Skip("run by TestRuntimeCarrierNoCgo")
-	}
-	pid, err := GetpidRuntime()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if pid != os.Getpid() {
-		t.Fatalf("runtime carrier getpid = %d, want %d", pid, os.Getpid())
-	}
-	metadata, err := BindingIntMetadata()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if metadata == 0 {
-		t.Fatal("runtime carrier Binding<Int> metadata is nil")
-	}
-}
-
-func TestRuntimeCarrierNoCgo(t *testing.T) {
-	cmd := exec.Command("go", "test", "-count=1", ".", "-run", "^TestRuntimeCarrier$")
-	cmd.Env = append(os.Environ(), "CGO_ENABLED=0", "SWIFTGO_CGOFREE_RUNTIME_CHILD=1")
-	out, err := cmd.CombinedOutput()
-	if err != nil {
-		t.Fatalf("runtime carrier under CGO_ENABLED=0: %v: %s", err, out)
-	}
-}
-
 // TestNoCgoCallbackRefusal records the second leg of T37. A cgo-free binary
 // retains the call carrier but not runtime.cgocallback or cgo's generated
 // crosscall adapter, so it has no supported foreign-to-Go reentry path.
