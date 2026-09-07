@@ -1,0 +1,70 @@
+# Core language feature tests
+
+Language semantics and native implementation coverage are separate results.
+A fixture that runs a language feature internally does not establish that Go
+can express that feature across the Swift call boundary.
+
+## Nested Optional values
+
+`swiftruntime.TestNestedOptionalStates` constructs `Int??` and `Tracker??` with
+`NewOptionalNone`, `NewOptionalSome` and `NewOptionalSomeTake`. A flat table covers
+outer none, present inner none and present payload, under copy and take.
+Swift observers read the pinned value storage through `UnsafePointer` and report
+its state and scalar payload. This qualifies construction and value witnesses;
+it does not qualify passing nested Optional values by value in registers.
+
+The reference cases require no destruction before observation and exactly one
+destruction after the final owner is released. Nil cases destroy no Tracker.
+Taken source storage must be empty. Cleanup remains registered on failure paths,
+while the releases that establish the lifetime assertions remain explicit.
+
+```sh
+go test ./swiftruntime -run '^TestNestedOptionalStates$' -count=1 -v
+```
+
+The test requires Darwin/arm64 and a Swift compiler. Fixture compilation uses the
+repository's normal cache and strict failure/skip policy. A separate small Swift
+fixture avoids changing the generated API admission corpus.
+
+During development, a full-work null passed. A valid semantic negative changed
+only the observation of inner none to outer none after the native call; it failed
+ordinary assertions. Neither a crash nor a changed expected value earned credit.
+
+Experimental collection against the core image identified in [core coverage](core-coverage.md)
+used a matching custom-compiled fixture, an observation-only TestMain overlay,
+zero-hit startup control and repeated fresh processes. It added 233 runtime/header
+and 56 demangling code-region identities beyond the union of earlier String/Array
+runs and a metadata baseline. It added no Swift-source regions. Those profiles
+qualify that build only; the ordinary command above is a semantic replay and
+collects no internal native coverage. The experimental overlay and raw profiles
+are retained outside the repository.
+
+## Test readability
+
+Use readable Swift operation names for table rows and diagnostics, with exact
+mangled identities declared together for lookup. Full demangled signatures are
+useful comments; simplified names cannot distinguish overloads. Keep direct entry
+points, witness thunks and async function-pointer descriptors distinct.
+
+Small helpers may resolve symbols, check errors and register fallback cleanup.
+Tests should still show the call shape and the copy/take/release operations whose
+ordering they assert. A cleanup helper must also dispose of uninitialized pinned
+storage; checking only `Initialized()` leaks the pin on a setup failure.
+
+The Optional test uses `testing.TB` in its native-call helper and a flat case
+matrix. This is a local pattern, not a new universal calling abstraction. Runtime
+symbol indexing by demangled name remains a possible separate feature requiring
+per-image provenance, exact signatures and duplicate-match rejection.
+
+## Remaining feature work
+
+Selected existing stock-runtime tests for async result/error/cancellation delivery,
+protocol witnesses, inline/boxed existentials and closure context lifetime have
+passed in the expanded campaign. They do not yet qualify every representative
+operation or instrument the concurrency runtime.
+
+Next work must retain explicit evidence for suspension/resumption, associated-type
+selection and iterator dispatch, and nontrivial collection mutation. Generated
+associated-type returns remain refused. That refusal does not establish that a
+handwritten runtime ABI probe is impossible. No Foundation, URL or SwiftUI reach
+is included in this campaign.
