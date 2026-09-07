@@ -39,6 +39,40 @@ qualify that build only; the ordinary command above is a semantic replay and
 collects no internal native coverage. The experimental overlay and raw profiles
 are retained outside the repository.
 
+## Associated types and iterator witnesses
+
+`swiftruntime.TestIteratorAssociatedTypeAndNext` exercises `IndexingIterator`
+with optional Int and tracked-reference elements, both empty and nonempty.
+Go obtains each `IteratorProtocol` conformance, calls
+`swift_getAssociatedTypeWitness`, verifies the returned Element metadata, and
+calls the next witness with an indirect result and trailing metadata/table.
+The Swift fixture initializes iterator storage and observes results; it does not
+provide a next wrapper. The stock compiler's generic-call IR established the
+calling convention before execution.
+
+The expected sequence distinguishes an embedded nil from exhaustion and calls
+next twice after exhaustion. Retained yielded references must remain readable
+after iterator destruction, then trigger exactly two deinits when released.
+These are representative handwritten runtime calls; generated associated-type
+return admission remains unchanged.
+
+```sh
+go test ./swiftruntime -run '^TestIteratorAssociatedTypeAndNext$' -count=1 -v
+```
+
+The test exposed and now depends on the fix to `Runtime.Symbol`: images loaded
+with `Runtime.Load` are local and must be searched by handle. The regression
+`TestSymbolInLocalImage` checks that its symbol is absent from global lookup,
+then resolves and executes it through the runtime.
+
+The iterator full-work null passed; collapsing a yielded nil to exhaustion after
+the witness call failed ordinary assertions. Repeated custom-core collection
+added 112 runtime/header and 12 demangling regions beyond prior String/Array and
+nested-Optional runs plus metadata baselines. It added no Swift-source regions:
+caller-specialized iterator code is outside the measured core-image population.
+The custom fixture, startup controls and TestMain overlay use the same collection
+qualification as the Optional experiment.
+
 ## Test readability
 
 Use readable Swift operation names for table rows and diagnostics, with exact
@@ -63,8 +97,8 @@ protocol witnesses, inline/boxed existentials and closure context lifetime have
 passed in the expanded campaign. They do not yet qualify every representative
 operation or instrument the concurrency runtime.
 
-Next work must retain explicit evidence for suspension/resumption, associated-type
-selection and iterator dispatch, and nontrivial collection mutation. Generated
+Next work must retain explicit evidence for suspension/resumption and
+nontrivial collection mutation. Generated
 associated-type returns remain refused. That refusal does not establish that a
 handwritten runtime ABI probe is impossible. No Foundation, URL or SwiftUI reach
 is included in this campaign.
