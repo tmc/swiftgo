@@ -96,10 +96,15 @@ var mechanisms = []Mechanism{
 	},
 	{
 		Name:  "deinitializer",
-		Class: Impossible,
-		Basis: "A Swift deinit is not an entry point. The runtime runs it during " +
-			"release, off the value witness table; no client may name or call it, " +
-			"so there is no binding for a generator to emit.",
+		Class: Addressable,
+		Basis: "UNMEASURED: correct ownership-aware Go callability is not established. " +
+			"Swift has destroying and deallocating destructor entities, and native " +
+			"release dispatches destruction through heap metadata. The generator " +
+			"refuses deinitializers because it has no ownership-aware call site; " +
+			"that implementation limit does not prove that no project change can " +
+			"bind them. ADDRESSABLE follows this partition's evidence default, " +
+			"not a proof of safe binding for any row. See " +
+			"docs/specs/deinitializer-tractability-correction-2026-09-07.md.",
 	},
 	{
 		Name:  "no-symbol",
@@ -310,7 +315,8 @@ var rules = []partitionRule{
 
 	{"obsoleted", []string{"unavailable: obsoleted in macOS "}, nil},
 
-	{"deinitializer", []string{"deinitializer"}, nil},
+	{"deinitializer", []string{"deinitializer is not callable from Go"}, nil},
+	{"deinitializer", []string{"deinitializer; the runtime calls it when the last reference drops"}, nil},
 
 	{"no-symbol", []string{"no-symbol: no declaration name"}, nil},
 
@@ -526,6 +532,10 @@ func (p Partition) Report() string {
 	b.WriteString("\n  by mechanism:\n")
 	for _, m := range ms {
 		fmt.Fprintf(&b, "    %6d  %-24s %s\n", m.count, m.name, mechanismsByName[m.name].Class)
+	}
+
+	if n := p.ByMechanism["deinitializer"]; n > 0 {
+		fmt.Fprintf(&b, "\n  UNMEASURED: ownership-aware Go binding for %d deinitializer rows; ADDRESSABLE is an evidence default\n", n)
 	}
 
 	if n := p.ByMechanism["foreign-module-extension"]; n > 0 {
