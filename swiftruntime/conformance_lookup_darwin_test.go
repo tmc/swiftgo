@@ -29,7 +29,12 @@ const (
 // conformsToProtocol2 returns libswiftCore's swift_conformsToProtocol2.
 func conformsToProtocol2(t *testing.T) uintptr {
 	t.Helper()
-	fn, err := dl.Dlsym(dl.RTLD_DEFAULT, "swift_conformsToProtocol2")
+	// A no-cgo test binary need not have loaded Swift before this test.
+	handle, err := dl.Dlopen(fixtureLib, dl.RTLD_NOW|dl.RTLD_GLOBAL)
+	if err != nil {
+		t.Fatalf("load conformance fixture: %v", err)
+	}
+	fn, err := dl.Dlsym(handle, "swift_conformsToProtocol2")
 	if err != nil {
 		t.Skipf("swift_conformsToProtocol2 not exported: %v", err)
 	}
