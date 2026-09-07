@@ -3,6 +3,7 @@
 package swiftclosure
 
 import (
+	"debug/macho"
 	"errors"
 	"os"
 	"os/exec"
@@ -12,6 +13,7 @@ import (
 	"testing"
 
 	"github.com/tmc/swiftgo/internal/dl"
+	"github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftcall"
 )
 
@@ -48,7 +50,7 @@ func foreignProbe(t *testing.T) string {
 		fgLib = lib
 	})
 	if fgBuildErr != nil {
-		t.Skipf("foreign-thread probe unavailable: %v", fgBuildErr)
+		fixture.SkipOrFail(t, "foreign-thread probe unavailable: %v", fgBuildErr)
 	}
 	return fgLib
 }
@@ -62,6 +64,7 @@ const (
 	fgCallSym       = "$s10c2cforeign22c2cCallOnForeignThreadSiyF"
 	fgClearFgSym    = "$s10c2cforeign23c2cClearOnForeignThreadyyF"
 	fgCallArgSym    = "$s10c2cforeign25c2cCallArgOnForeignThreadyS2iF"
+	fgErrorSym      = "$s10c2cforeign14c2cThreadErrorSiyF"
 	fgClearSym      = "$s10c2cforeign8c2cClearyyF"
 )
 
@@ -98,7 +101,7 @@ func TestForeignSymbolsAreTheMangledOnes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{fgInstallSym, fgInstallArgSym, fgSelfSym, fgCallSym, fgClearFgSym, fgCallArgSym, fgClearSym} {
+	for _, want := range []string{fgInstallSym, fgInstallArgSym, fgSelfSym, fgCallSym, fgClearFgSym, fgCallArgSym, fgClearSym, fgErrorSym} {
 		if !strings.Contains(string(out), "_"+want) {
 			t.Errorf("nm -gU does not report _%s:\n%s", want, out)
 		}
@@ -136,6 +139,7 @@ func TestEscapingDeliversOnAForeignThread(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	checkThreadError(t)
 	if ran != 1 {
 		t.Fatalf("the lent func ran %d times, want 1", ran)
 	}
@@ -177,6 +181,7 @@ func TestEscapingForeignThreadAfterCloseIsRevoked(t *testing.T) {
 	if _, err := swiftcall.Invoke(foreignSym(t, fgClearSym), 0, 0, nil); err != nil {
 		t.Fatal(err)
 	}
+	checkThreadError(t)
 	if ran != 0 {
 		t.Fatalf("the revoked func ran %d times on the foreign thread, want 0", ran)
 	}
@@ -210,6 +215,7 @@ func TestEscapingDestroyHookFiresOnAForeignThread(t *testing.T) {
 	if _, err := swiftcall.Invoke(foreignSym(t, fgClearFgSym), 0, 0, nil); err != nil {
 		t.Fatal(err)
 	}
+	checkThreadError(t)
 	if got := EscapingDestroyed() - before; got != 1 {
 		t.Fatalf("EscapingDestroyed rose by %d, want 1: the destroy hook did not run on the foreign thread", got)
 	}
@@ -218,5 +224,33 @@ func TestEscapingDestroyHookFiresOnAForeignThread(t *testing.T) {
 	}
 	if e.Context() != 0 {
 		t.Fatal("Context answers a destroyed address")
+	}
+}
+
+func checkThreadError(t *testing.T) {
+	t.Helper()
+	r, err := swiftcall.Invoke(foreignSym(t, fgErrorSym), 0, 0, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.R1 != 0 {
+		t.Fatalf("pthread fixture error = %d", r.R1)
+	}
+}
+
+func TestForeignThreadFixtureHasNoFoundation(t *testing.T) {
+	image, err := macho.Open(foreignProbe(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer image.Close()
+	libraries, err := image.ImportedLibraries()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, library := range libraries {
+		if strings.Contains(library, "Foundation") {
+			t.Errorf("thread fixture imports %s", library)
+		}
 	}
 }
