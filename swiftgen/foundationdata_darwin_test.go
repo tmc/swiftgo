@@ -147,7 +147,7 @@ func TestFoundationDataSDKRoundTrip(t *testing.T) {
 	}
 	orig := string(res.Files["foundationdata.gen.go"])
 	originalTest := string(res.Files["foundationdata.gen_test.go"])
-	for _, arm := range []struct{ name, want string }{{"fixed", "PASS"}, {"zero-byte", "SEMANTIC-FAIL"}, {"first-byte", "SEMANTIC-FAIL"}, {"omit-append", "SEMANTIC-FAIL"}, {"leak-close", "PASS"}, {"skip-balance-work", "PASS"}, {"null", "PASS"}} {
+	for _, arm := range []struct{ name, want string }{{"fixed", "PASS"}, {"zero-byte", "SEMANTIC-FAIL"}, {"zero-count", "SEMANTIC-FAIL"}, {"zero-read-count", "SEMANTIC-FAIL"}, {"first-byte", "SEMANTIC-FAIL"}, {"omit-append", "SEMANTIC-FAIL"}, {"leak-close", "PASS"}, {"skip-balance-work", "PASS"}, {"null", "PASS"}} {
 		source := orig
 		testSource := originalTest
 		if arm.name == "skip-balance-work" {
@@ -166,6 +166,26 @@ func TestFoundationDataSDKRoundTrip(t *testing.T) {
 			source = source[:at] + strings.Replace(source[at:], "swiftcall.Int(uintptr(a0))", "swiftcall.Int(0)", 1)
 			if source == orig {
 				t.Fatal("no mutant edit")
+			}
+		}
+		if arm.name == "zero-count" {
+			at := strings.Index(source, "func (lib *Handle) NewDataWithCount(")
+			if at < 0 {
+				t.Fatal("no count constructor")
+			}
+			source = source[:at] + strings.Replace(source[at:], "swiftcall.Int(uintptr(a0))", "swiftcall.Int(0)", 1)
+			if source == orig {
+				t.Fatal("no count argument mutation")
+			}
+		}
+		if arm.name == "zero-read-count" {
+			at := strings.Index(source, "func (v *Data) Count()")
+			if at < 0 {
+				t.Fatal("no Count getter")
+			}
+			source = source[:at] + strings.Replace(source[at:], "return int(result.R1), nil", "_ = result; return 0, nil", 1)
+			if source == orig {
+				t.Fatal("no count result mutation")
 			}
 		}
 		if arm.name == "first-byte" {
