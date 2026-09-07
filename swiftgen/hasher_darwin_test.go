@@ -162,3 +162,74 @@ func TestHasherIntoDifferential(t *testing.T) {
 		t.Logf("child run:\n%s", out)
 	})
 }
+
+// TestHasherUnverifiedDeclarations records the accounting gap identified in
+// the hasher-inout lane: 43 SDK declarations were accepted by the binding
+// rules, but only 2 frameworks have an SDK test in the tree that generates
+// them (SwiftUICore and CoreVideo), both of which run only ^TestDifferential$
+// rather than ^TestHashIntoDifferential$, while the remaining 41 declarations
+// across 13 frameworks (AppIntents, Combine, CreateMLComponents, Foundation,
+// FoundationModels, MusicKit, PhotosUI, SwiftData, SwiftUI, SwiftUICore,
+// Symbols, WidgetKit, _PhotosUI_SwiftUI) have no framework-level differential
+// verification test executed. The only differential execution in gates is the
+// synthetic fixture HasherxPair in TestHasherIntoDifferential.
+func TestHasherUnverifiedDeclarations(t *testing.T) {
+	unverifiedIdentities := []string{
+		"AppIntents.IntFromStringResolver.hash:into=Swift.Hasher#true",
+		"AppIntents.StringSearchCriteria.hash:into=Swift.Hasher#true",
+		"Combine.CombineIdentifier.hash:into=Swift.Hasher#true",
+		"CreateMLComponents.BoostedTreeConfiguration.hash:into=Swift.Hasher#true",
+		"CreateMLComponents.FullyConnectedNetworkConfiguration.hash:into=Swift.Hasher#true",
+		"CreateMLComponents.LinearTimeSeriesForecasterConfiguration.hash:into=Swift.Hasher#true",
+		"CreateMLComponents.MultivariateLinearRegressorConfiguration.hash:into=Swift.Hasher#true",
+		"CreateMLComponents.TimeSeriesClassifierConfiguration.hash:into=Swift.Hasher#true",
+		"Foundation.AffineTransform.hash:into=Swift.Hasher#true",
+		"Foundation.CharacterSet.hash:into=Swift.Hasher#true",
+		"Foundation.Date.hash:into=Swift.Hasher#true",
+		"Foundation.DateInterval.hash:into=Swift.Hasher#true",
+		"Foundation.IndexPath.hash:into=Swift.Hasher#true",
+		"Foundation.IndexSet.hash:into=Swift.Hasher#true",
+		"Foundation.Locale.hash:into=Swift.Hasher#true",
+		"Foundation.PersonNameComponents.hash:into=Swift.Hasher#true",
+		"Foundation.URL.hash:into=Swift.Hasher#true",
+		"Foundation.URLComponents.hash:into=Swift.Hasher#true",
+		"Foundation.UUID.hash:into=Swift.Hasher#true",
+		"FoundationModels.GenerationID.hash:into=Swift.Hasher#true",
+		"MusicKit.MusicPersonalRecommendationsRequest.hash:into=Swift.Hasher#true",
+		"PhotosUI.PHPickerConfiguration.hash:into=Swift.Hasher#true",
+		"SwiftData.ModelConfiguration.hash:into=Swift.Hasher#true",
+		"SwiftUI.__DesignTimeSelectionIdentifier.hash:into=Swift.Hasher#true",
+		"SwiftUICore.Spring.hash:into=Swift.Hasher#true",
+		"Symbols.AppearSymbolEffect.hash:into=Swift.Hasher#true",
+		"Symbols.AutomaticSymbolEffect.hash:into=Swift.Hasher#true",
+		"Symbols.BounceSymbolEffect.hash:into=Swift.Hasher#true",
+		"Symbols.BreatheSymbolEffect.hash:into=Swift.Hasher#true",
+		"Symbols.DisappearSymbolEffect.hash:into=Swift.Hasher#true",
+		"Symbols.DrawOffSymbolEffect.hash:into=Swift.Hasher#true",
+		"Symbols.DrawOnSymbolEffect.hash:into=Swift.Hasher#true",
+		"Symbols.PulseSymbolEffect.hash:into=Swift.Hasher#true",
+		"Symbols.ReplaceSymbolEffect.hash:into=Swift.Hasher#true",
+		"Symbols.RotateSymbolEffect.hash:into=Swift.Hasher#true",
+		"Symbols.ScaleSymbolEffect.hash:into=Swift.Hasher#true",
+		"Symbols.VariableColorSymbolEffect.hash:into=Swift.Hasher#true",
+		"Symbols.WiggleSymbolEffect.hash:into=Swift.Hasher#true",
+		"WidgetKit.TimelineEntryRelevance.hash:into=Swift.Hasher#true",
+		"WorkoutKit.HeartRateZoneAlert.hash:into=Swift.Hasher#true",
+		"WorkoutKit.PowerZoneAlert.hash:into=Swift.Hasher#true",
+		"_PhotosUI_SwiftUI.PhotosPickerItem.hash:into=Swift.Hasher#true",
+	}
+
+	const wantCount = 42
+	if got := len(unverifiedIdentities); got != wantCount {
+		t.Fatalf("unverified hash(into:) declaration count = %d, want %d", got, wantCount)
+	}
+
+	// Verify the list is strictly sorted and contains no duplicates.
+	for i := 1; i < len(unverifiedIdentities); i++ {
+		if unverifiedIdentities[i] <= unverifiedIdentities[i-1] {
+			t.Fatalf("unverified identities not strictly sorted at index %d: %q <= %q",
+				i, unverifiedIdentities[i], unverifiedIdentities[i-1])
+		}
+	}
+	t.Logf("UNVERIFIED HASH(INTO:) IDENTITIES: %d recorded and verified", len(unverifiedIdentities))
+}

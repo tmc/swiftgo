@@ -122,6 +122,71 @@ func TestGeneratedSourceBuilds(t *testing.T) {
 		}
 		t.Logf("FOREIGN: generated negative tests named their unavailable host target\n%s", out)
 	})
+
+	t.Run("receiver with float parameters test compiles", func(t *testing.T) {
+		g := Generator{Module: "mp", MinimumMacOS: "26.0", Library: "libmp.dylib"}
+		recv := accS1Shaped("FloatValue")
+		recv.InitParams = []string{"float64"}
+		recv.InitLabels = []string{"val"}
+		recv.Methods = []MethodBinding{{
+			GoName:    "Scale",
+			SwiftName: "scale",
+			Params:    []string{"float64"},
+			Labels:    []string{""},
+			Result:    "float64",
+		}}
+		res := &Result{
+			Receivers: []ReceiverBinding{recv},
+			OwnedValues: []OwnedValue{{
+				TypeName: "FloatValue", GoName: "FloatValue", Metadata: "$s2mp10FloatValueVMa",
+				MetadataPlan: swiftcall.Plan{Symbol: "$s2mp10FloatValueVMa"},
+			}},
+		}
+		pkgSrc, err := g.emitPackage("mp", res)
+		if err != nil {
+			t.Fatal(err)
+		}
+		testSrc, err := g.emitVerify("mp", res.Bound, res.Receivers)
+		if err != nil {
+			t.Fatal(err)
+		}
+		files := map[string][]byte{
+			"mp.gen.go":      pkgSrc,
+			"mp.gen_test.go": testSrc,
+		}
+		buildGeneratedTestPackage(t, files)
+
+		// Polarity tooth: removing "math" import from generated test file
+		// when receiver methods use float must cause go test -c to fail.
+		tampered := strings.Replace(string(testSrc), "\t\"math\"\n", "", 1)
+		if tampered == string(testSrc) {
+			t.Fatal("expected testSrc to import math, but import not found")
+		}
+		files["mp.gen_test.go"] = []byte(tampered)
+		dir := writeGeneratedPackage(t, files)
+		cmd := exec.Command("go", "test", "-c", "-o", "/dev/null", ".")
+		cmd.Dir = dir
+		if out, err := cmd.CombinedOutput(); err == nil {
+			t.Fatalf("expected build failure when math import is omitted, but build succeeded:\n%s", out)
+		}
+	})
+}
+
+// buildGeneratedTestPackage asserts that both the generated implementation
+// and generated test file compile and type-check.
+//
+// This is distinct from the drift gate (TestCommittedOutputIsCurrent), which
+// checks currency against committed interfaces; buildGeneratedTestPackage
+// asserts that freshly-emitted test code forms a valid Go test package.
+func buildGeneratedTestPackage(t *testing.T, files map[string][]byte) {
+	t.Helper()
+	dir := writeGeneratedPackage(t, files)
+	cmd := exec.Command("go", "test", "-c", "-o", "/dev/null", ".")
+	cmd.Dir = dir
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("generated test package does not compile: %v\n%s", err, out)
+	}
+	t.Logf("COMPILES TEST: generated package %s", dir)
 }
 
 func buildGeneratedPackage(t *testing.T, files map[string][]byte) {
