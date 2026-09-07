@@ -129,6 +129,25 @@ campaign and non-threaded closure baseline. Its new evidence concerns a native
 thread boundary and removal of a framework dependency. libSystem thread code is
 outside the instrumented core denominator.
 
+## Shared String-array mutation
+
+`swiftarray.TestStringArraySharedAppend` passes owned `[String]` storage as inout
+through the Swift calling convention. A native append must separate shared array
+storage, preserve the original alias, and retain the appended heap String after
+the caller releases it. Empty and nonempty cases compare exact contents, including
+embedded NUL and multibyte text. The original remains readable after destruction
+of the result; copied Go text remains valid after both arrays are released.
+
+```sh
+go test ./swiftarray -run '^TestStringArraySharedAppend$' -count=2 -v
+```
+
+The full-append null passed. Appending altered String contents failed an ordinary
+assertion. Repeated matching custom-core runs added 20 `Array.cpp` code-region
+identities beyond the union of the prior campaign and local scalar-array baseline;
+the startup control remained zero. These are runtime element-copy paths, not
+caller-specialized Swift source coverage or a proof of leak freedom.
+
 ## Test readability
 
 Use readable Swift operation names for table rows and diagnostics, with exact
@@ -153,7 +172,7 @@ protocol witnesses, inline/boxed existentials and closure context lifetime have
 passed in the expanded campaign. They do not yet qualify every representative
 operation or instrument the concurrency runtime.
 
-Next work must retain explicit evidence for nontrivial collection mutation. Generated
+Shared nontrivial collection mutation is qualified above. Generated
 associated-type returns remain refused. That refusal does not establish that a
 handwritten runtime ABI probe is impossible. No Foundation, URL or SwiftUI reach
 is included in this campaign.
