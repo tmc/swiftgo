@@ -16,15 +16,17 @@ roadmap, and it is not.
 
 ## Running the tests
 
-**132 test files sit behind build tags** and are silently absent from a bare
+**148 test files sit behind build tags** and are silently absent from a bare
 `go test ./...` — an all-green run that never compiled them is not evidence
 about what they cover:
 
 ```text
 go test -tags swiftuioracle ./...      # 77 test files: SwiftUI differential oracle
-go test -tags swiftgenmutation ./...   # 53 test files: generator mutation teeth
+go test -tags swiftgenmutation ./...   # 68 test files: generator mutation teeth
 go test -tags ownershipprobe ./...     # 1 test file
 go test -tags d2b3probe ./...          # 1 test file
+go test -tags swiftgoasmcgocall ./...  # 1 test file: parked runtime.asmcgocall
+                                       #   carrier; does not link on go1.27
 ```
 
 Use `-count=1` (results are not cacheable across SDK changes) and a long
