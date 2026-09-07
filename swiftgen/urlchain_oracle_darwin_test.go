@@ -110,8 +110,8 @@ func TestFoundationURLValueChainSDKRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := urlChainOracle(t, tmpdir, base, link)
-	if len(want) != 8 {
-		t.Fatalf("swift oracle printed %d lines, want 8:\n%s", len(want), strings.Join(want, "\n"))
+	if len(want) != 10 {
+		t.Fatalf("swift oracle printed %d lines, want 10:\n%s", len(want), strings.Join(want, "\n"))
 	}
 	for i, line := range want {
 		if line == "" {
@@ -129,18 +129,25 @@ func TestFoundationURLValueChainSDKRoundTrip(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(genDir, "urlchain.json"), wantJSON, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(genDir, "urlchain_test.go"), []byte(urlChainChildTest), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(genDir, "urlchain_test.go"), []byte(urlChainChildTest+urlMethodOwnershipChild), 0o644); err != nil {
 		t.Fatal(err)
 	}
 
 	runIndex := 0
-	run := func() ([]byte, error) {
+	run := func(test string) ([]byte, error) {
 		runIndex++
 		caller, err := os.ReadFile(filepath.Join(genDir, "foundation.gen.go"))
 		if err != nil {
 			t.Fatal(err)
 		}
 		if err := os.WriteFile(filepath.Join(tmpdir, fmt.Sprintf("child-%02d.go", runIndex)), caller, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		child, err := os.ReadFile(filepath.Join(genDir, "urlchain_test.go"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(tmpdir, fmt.Sprintf("child-%02d.source.txt", runIndex)), child, 0o644); err != nil {
 			t.Fatal(err)
 		}
 		bin := filepath.Join(tmpdir, fmt.Sprintf("child-%02d.test", runIndex))
@@ -150,7 +157,7 @@ func TestFoundationURLValueChainSDKRoundTrip(t *testing.T) {
 		out, runErr := build.CombinedOutput()
 		if runErr == nil {
 			cmd := exec.Command("go", "tool", "test2json", "-t", "-p", "foundationgen", bin,
-				"-test.v=test2json", "-test.count=1", "-test.timeout=2m", "-test.run=^TestURLValueChain$")
+				"-test.v=test2json", "-test.count=1", "-test.timeout=2m", "-test.run=^"+test+"$")
 			cmd.Dir = genDir
 			out, runErr = cmd.CombinedOutput()
 		}
@@ -162,10 +169,10 @@ func TestFoundationURLValueChainSDKRoundTrip(t *testing.T) {
 		return out, runErr
 	}
 	const work = "URL method work: comparisons=8 cleanup=9"
-	if out, err := run(); mutationChildOutcome(out, err, "TestURLValueChain", work) != "PASS" {
+	if out, err := run("TestURLValueChain"); mutationChildOutcome(out, err, "TestURLValueChain", work) != "PASS" {
 		t.Fatalf("fixed arm failed: %v\n%s", err, out)
 	}
-	t.Logf("GREEN arm passed: eight URL and Locale.LanguageCode values agree with the swift oracle:\n%s", strings.Join(want, "\n"))
+	t.Logf("GREEN arm passed: URL and Locale.LanguageCode values agree with the swift oracle (including two lifetime expectations):\n%s", strings.Join(want, "\n"))
 
 	genGoPath := filepath.Join(genDir, "foundation.gen.go")
 	original, err := os.ReadFile(genGoPath)
@@ -202,6 +209,9 @@ func TestFoundationURLValueChainSDKRoundTrip(t *testing.T) {
 				"swiftstring.FromUTF8(a0)",
 				"swiftstring.FromUTF8(a0 + \"x\")"),
 		},
+		{"Standardize call omitted", "SEMANTIC-FAIL", mutateGenFunc(t, orig, "func (v *URL) Standardize() error {",
+			"\t_, err := planURLStandardize.Execute(v.lib.symURLStandardize, uintptr(v.value.Pointer()), 0, args)\n",
+			"\tvar err error\n\t_ = args\n")},
 		{"build failure", "UNSCREENED", orig + "\ninvalid Go syntax\n"},
 		{"init panic", "UNSCREENED", orig + "\nfunc init() { panic(\"method control\") }\n"},
 		{"null", "PASS", orig},
@@ -210,7 +220,7 @@ func TestFoundationURLValueChainSDKRoundTrip(t *testing.T) {
 		if err := os.WriteFile(genGoPath, []byte(arm.mutated), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		out, err := run()
+		out, err := run("TestURLValueChain")
 		got := mutationChildOutcome(out, err, "TestURLValueChain", work)
 		if got != arm.want {
 			t.Fatalf("arm %s: got %s, want %s: %v\n%s", arm.name, got, arm.want, err, out)
@@ -220,6 +230,7 @@ func TestFoundationURLValueChainSDKRoundTrip(t *testing.T) {
 	if err := os.WriteFile(genGoPath, original, 0o644); err != nil {
 		t.Fatal(err)
 	}
+	testURLMethodOwnership(t, orig, genGoPath, genDir, run)
 }
 
 // urlChainOracle compiles and runs the Swift side of the differential
@@ -245,6 +256,8 @@ print(URL(fileURLWithPath: link).resolvingSymlinksInPath().path)
 print(Locale.LanguageCode("EN").debugDescription)
 print(Locale.LanguageCode("zh-Hans").debugDescription)
 print(Locale.LanguageCode("En-us").debugDescription)
+print(URL(fileURLWithPath: base + "/a/b/c.txt").path)
+print(URL(fileURLWithPath: link).path)
 `
 	srcPath := filepath.Join(dir, "urlchain_oracle.swift")
 	if err := os.WriteFile(srcPath, []byte(src), 0o644); err != nil {
@@ -293,6 +306,8 @@ import (
 	"encoding/json"
 	"os"
 	"testing"
+
+	"github.com/tmc/swiftgo/swiftgen"
 )
 
 func TestURLValueChain(t *testing.T) {
@@ -309,8 +324,8 @@ func TestURLValueChain(t *testing.T) {
 	if err := json.Unmarshal(data, &w); err != nil {
 		t.Fatal(err)
 	}
-	if len(w.Want) != 8 {
-		t.Fatalf("oracle printed %d lines, want 8", len(w.Want))
+	if len(w.Want) != 10 {
+		t.Fatalf("oracle printed %d lines, want 10", len(w.Want))
 	}
 	comparisons, cleanup := 0, 0
 	check := func(i int, name, got string) {
