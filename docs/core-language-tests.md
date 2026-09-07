@@ -73,6 +73,35 @@ caller-specialized iterator code is outside the measured core-image population.
 The custom fixture, startup controls and TestMain overlay use the same collection
 qualification as the Optional experiment.
 
+## Async suspension and resumption
+
+`swiftcall.TestAsyncActorHandshake` starts a free Swift async function through
+`AsyncPlan`. A private actor stores its checked continuation. A separate async
+ready call on that actor must report registration while the first call's Done
+channel remains open. Executing ready on the same actor establishes that the
+waiting actor operation yielded; observing a flag written before suspension
+would not establish that ordering.
+
+Go then makes an async resume call, checks the input-dependent result and requires
+that a second resume consumes nothing. Two inputs exercise reuse; registry counts
+return to their baseline with no new duplicate or orphan completions. Deadlines
+bound failures; elapsed time is not the evidence of suspension.
+
+```sh
+go test ./swiftcall -run '^TestAsyncActorHandshake$' -count=2 -timeout=60s -v
+```
+
+A full-handshake null passed. A Swift mutant that discarded the input while
+resuming the same continuation failed ordinary result assertions. No actual
+checked continuation was resumed twice as a mutation control.
+
+These runs use the stock core and concurrency runtime together. Native concurrency
+coverage remains unmeasured: the custom core build alone does not instrument or
+qualify a matching concurrency runtime. The test qualifies free async entry
+bridging and actor-mediated coordination, not generated direct actor-member APIs.
+Existing result/error/cancellation and indirect-result tests provide separate
+representative coverage of those call shapes.
+
 ## Test readability
 
 Use readable Swift operation names for table rows and diagnostics, with exact
@@ -97,8 +126,7 @@ protocol witnesses, inline/boxed existentials and closure context lifetime have
 passed in the expanded campaign. They do not yet qualify every representative
 operation or instrument the concurrency runtime.
 
-Next work must retain explicit evidence for suspension/resumption and
-nontrivial collection mutation. Generated
+Next work must retain explicit evidence for nontrivial collection mutation. Generated
 associated-type returns remain refused. That refusal does not establish that a
 handwritten runtime ABI probe is impossible. No Foundation, URL or SwiftUI reach
 is included in this campaign.
