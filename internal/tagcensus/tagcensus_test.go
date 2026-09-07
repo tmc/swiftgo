@@ -29,6 +29,14 @@ var declared = map[string]string{
 	"ownershipprobe": "CoreAI attribute ownership probes; host-dependent, " +
 		"24 of 29 skip without the framework",
 	"d2b3probe": "ObjC delegate/block probes for D2b3; runs clean on this host",
+	"swiftgoasmcgocall": "the parked runtime.asmcgocall carrier in " +
+		"attic/packages/cgofreeprobe. Nobody runs it: go1.27's " +
+		"cmd/link/internal/loader.checkLinkname rejects a //go:linkname to a " +
+		"std symbol defined in assembly, so the tagged build does not link on " +
+		"this toolchain. 8934228 dropped the same reference from swiftcall, " +
+		"where it was already dead; here it is the thing under probe, so the " +
+		"source is parked verbatim rather than rewritten into a probe that no " +
+		"longer probes",
 }
 
 func TestEveryBuildTagIsDeclared(t *testing.T) {
