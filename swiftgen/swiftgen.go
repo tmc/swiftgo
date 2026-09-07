@@ -477,17 +477,22 @@ type ExistentialProducer struct {
 	GoName string
 }
 
-// ReceiverBinding describes one owning wrapper for a resilient struct. The
+// ReceiverBinding describes one owning wrapper for a Swift class or struct. The
 // wrapper owns Swift-initialized storage; callers never receive a borrowed
 // pointer whose alignment or destruction they would have to guess.
 type ReceiverBinding struct {
-	TypeName     string
-	GoName       string
-	InitIdentity string
-	Metadata     string
-	Initializer  string
-	InitParams   []string
-	InitLabels   []string
+	// directSelfWords is a compiler-qualified nonmutating self convention.
+	// Zero retains the ordinary pointer receiver convention.
+	directSelfWords  int
+	qualifiedMembers map[string][]string
+	foundationData   bool
+	TypeName         string
+	GoName           string
+	InitIdentity     string
+	Metadata         string
+	Initializer      string
+	InitParams       []string
+	InitLabels       []string
 	// InitCallerDestroys is the primary initializer's CallerDestroys.
 	InitCallerDestroys []bool
 	Initializers       []InitializerBinding
@@ -514,6 +519,8 @@ type ReceiverBinding struct {
 
 // An InitializerBinding is one constructor emitted on *Handle for an owning wrapper.
 type InitializerBinding struct {
+	// nonnegative names count parameters whose Swift domain excludes negatives.
+	nonnegative  []int
 	GoName       string
 	PlanName     string
 	InitIdentity string
@@ -686,14 +693,16 @@ type PropertyBinding struct {
 
 // SubscriptBinding is one ordinary getter/setter subscript on a receiver.
 type SubscriptBinding struct {
-	GoName     string
-	Indices    []string
-	Getter     string
-	Setter     string
-	Type       string
-	HasSetter  bool
-	GetterPlan swiftcall.Plan
-	SetterPlan swiftcall.Plan
+	// boundsCount names the count getter for a zero-based integer subscript.
+	boundsCount string
+	GoName      string
+	Indices     []string
+	Getter      string
+	Setter      string
+	Type        string
+	HasSetter   bool
+	GetterPlan  swiftcall.Plan
+	SetterPlan  swiftcall.Plan
 }
 
 // A Refusal is one declaration the generator emitted nothing for.
@@ -716,7 +725,7 @@ type Result struct {
 	Files map[string][]byte
 	// Bound lists the emitted bindings, in emission order.
 	Bound []Binding
-	// Receivers lists generated owning resilient-struct wrappers.
+	// Receivers lists generated owning class and struct wrappers.
 	Receivers []ReceiverBinding
 	// OwnedValues lists the resilient struct types a call hands back by
 	// value, ordered by Go name.
@@ -1895,6 +1904,9 @@ func receiverHasProperty(receiver ReceiverBinding, name string) bool {
 }
 
 func receiverDeclAccepted(receiver ReceiverBinding, d *swiftinterface.Decl) bool {
+	if receiver.qualifiedMembers != nil {
+		return len(receiver.qualifiedMembers[declIdentity(d)]) > 0
+	}
 	switch d.Kind {
 	case swiftinterface.KindInit:
 		if len(receiver.Initializers) > 0 {
@@ -1957,6 +1969,9 @@ func receiverDeclAccepted(receiver ReceiverBinding, d *swiftinterface.Decl) bool
 }
 
 func receiverDeclSymbols(receiver ReceiverBinding, d *swiftinterface.Decl) []string {
+	if receiver.qualifiedMembers != nil {
+		return receiver.qualifiedMembers[declIdentity(d)]
+	}
 	switch d.Kind {
 	case swiftinterface.KindInit:
 		if len(receiver.Initializers) > 0 {
@@ -2834,6 +2849,9 @@ func (g *Generator) receiverBindings() ([]ReceiverBinding, map[*swiftinterface.D
 		if !gr.isClass && len(gr.inits) == 0 {
 			g.initlessGroups[gr.name] = gr
 		}
+	}
+	if data, ok := g.foundationDataBinding(); ok {
+		out = append(out, data)
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].GoName < out[j].GoName })
 	return out, naming
@@ -4903,6 +4921,9 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 		}
 		fmt.Fprintf(b, ") (*%s, error) {\n", typeName)
 		b.WriteString("\tif err := lib.check(); err != nil { return nil, err }\n")
+		for _, i := range in.nonnegative {
+			fmt.Fprintf(b, "\tif a%d < 0 { return nil, fmt.Errorf(%q) }\n", i, pkg+": "+in.GoName+": negative count")
+		}
 		b.WriteString("\tmeta, err := " + planVar(typeName+"Metadata") + ".Execute(lib." + symbolVar(typeName+"Metadata") + ", 0, 0, nil)\n\tif err != nil { return nil, err }\n")
 		b.WriteString("\targs := make([]swiftcall.Arg, 0, " + strconv.Itoa(len(in.Params)) + ")\n")
 		emitReceiverArgs(b, in.Params, "a", "nil", in.CallerDestroys)
@@ -4966,6 +4987,10 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 		self = "uintptr(v.value.Pointer())"
 	}
 	for _, method := range receiver.Methods {
+		if receiver.foundationData && method.GoName == "Append" {
+			emitDataAppend(b)
+			continue
+		}
 		if method.Async {
 			g.emitAsyncMethod(b, pkg, typeName, method)
 			continue
@@ -5032,7 +5057,13 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 		zero := zeroValue(typ)
 		fmt.Fprintf(b, "func (v *%s) %s() (%s, error) {\n", typeName, property.GoName, typ)
 		fmt.Fprintf(b, "\tif err := v.check(nil); err != nil { return %s, err }\n", zero)
-		fmt.Fprintf(b, "\tresult, err := %s.Execute(v.lib.%s, %s, 0, nil)\n\truntime.KeepAlive(v)\n", planVar(typeName+property.GoName+"Getter"), symbolVar(typeName+property.GoName+"Getter"), self)
+		propertySelf, args := self, "nil"
+		if receiver.directSelfWords > 0 {
+			fmt.Fprintf(b, "\targs := make([]swiftcall.Arg, 0, %d)\n", receiver.directSelfWords)
+			emitDirectSelf(b, receiver.directSelfWords)
+			propertySelf, args = "0", "args"
+		}
+		fmt.Fprintf(b, "\tresult, err := %s.Execute(v.lib.%s, %s, 0, %s)\n\truntime.KeepAlive(v)\n", planVar(typeName+property.GoName+"Getter"), symbolVar(typeName+property.GoName+"Getter"), propertySelf, args)
 		fmt.Fprintf(b, "\tif err != nil { return %s, err }\n", zero)
 		b.WriteString(receiverResultExpr(typ))
 		if property.HasSetter {
@@ -5049,9 +5080,23 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 			}
 			fmt.Fprintf(b, "a%d %s", i, typ)
 		}
-		fmt.Fprintf(b, ") (int, error) {\n\tif err := v.check(nil); err != nil { return 0, err }\n\targs := make([]swiftcall.Arg, 0, %d)\n", len(subscript.Indices))
+		resultType := subscript.Type
+		if resultType == "" {
+			resultType = "int"
+		}
+		fmt.Fprintf(b, ") (%s, error) {\n\tif err := v.check(nil); err != nil { return 0, err }\n", resultType)
+		if subscript.boundsCount != "" {
+			fmt.Fprintf(b, "\tcount, err := v.%s()\n\tif err != nil { return 0, err }\n\tif a0 < 0 || a0 >= count { return 0, fmt.Errorf(%q, a0, count) }\n", subscript.boundsCount, pkg+": "+typeName+"."+subscript.GoName+": index %d outside [0,%d)")
+		}
+		fmt.Fprintf(b, "\targs := make([]swiftcall.Arg, 0, %d)\n", len(subscript.Indices)+receiver.directSelfWords)
 		emitReceiverArgs(b, subscript.Indices, "a", "0", callerDestroysAll(subscript.Indices))
-		fmt.Fprintf(b, "\tresult, err := %s.Execute(v.lib.%s, %s, 0, args)\n\truntime.KeepAlive(v)\n\tif err != nil { return 0, err }\n\treturn int(result.R1), nil\n}\n\n", planVar(typeName+subscript.GoName+"Getter"), symbolVar(typeName+subscript.GoName+"Getter"), self)
+		subscriptSelf := self
+		if receiver.directSelfWords > 0 {
+			emitDirectSelf(b, receiver.directSelfWords)
+			subscriptSelf = "0"
+		}
+		fmt.Fprintf(b, "\tresult, err := %s.Execute(v.lib.%s, %s, 0, args)\n\truntime.KeepAlive(v)\n\tif err != nil { return 0, err }\n", planVar(typeName+subscript.GoName+"Getter"), symbolVar(typeName+subscript.GoName+"Getter"), subscriptSelf)
+		b.WriteString(receiverResultExpr(resultType))
 		if subscript.HasSetter {
 			fmt.Fprintf(b, "func (v *%s) Set%s(", typeName, subscript.GoName)
 			for i, typ := range subscript.Indices {
@@ -5780,6 +5825,10 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 	}
 
 	for _, receiver := range receivers {
+		if receiver.foundationData {
+			emitDataVerifyHelper(&b)
+			continue
+		}
 		for _, property := range receiver.Properties {
 			if property.Name == "hashValue" || g.hasExternalPropertyOracle(property) {
 				continue
@@ -5963,6 +6012,10 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 		}
 	}
 	for _, receiver := range receivers {
+		if receiver.foundationData {
+			emitDataVerifyCases(&b)
+			continue
+		}
 		// One case per method per row. A receiver with an overload set
 		// has several methods of one Swift name, and each is a separate
 		// symbol and a separate comparison: a differential that ran only
@@ -6110,6 +6163,9 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 	emitHashedBalance(&b, bound)
 	emitArrayBalance(&b, bound)
 	for _, receiver := range receivers {
+		if receiver.foundationData {
+			continue
+		}
 		for _, method := range receiver.Methods {
 			if valueChainUndifferentiated(method) {
 				continue
