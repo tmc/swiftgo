@@ -64,14 +64,16 @@ type partitionRule struct {
 var mechanisms = []Mechanism{
 	{
 		Name:  "emit-into-client",
-		Class: Impossible,
-		Basis: "@_alwaysEmitIntoClient makes the compiler give the function " +
-			"SILLinkage PublicNonABI, which is emitted WeakODR or hidden into " +
-			"every client image and never exported. Measured on the shipping " +
-			"stdlib: 39 of 700 base-name matches were non-AEIC overload " +
-			"collisions, not AEIC exports. Binding one means compiling its body, " +
-			"which is generated Swift on the binding path and a fleet constraint. " +
-			"Read from the compiler source in docs/specs/inlinable-linkage-2026-08-07.md.",
+		Class: Addressable,
+		Basis: "UNMEASURED: this refusal merges @_alwaysEmitIntoClient and " +
+			"@backDeployed without retaining the attribute in the detail rows. " +
+			"Ordinary AEIC function definitions have non-ABI linkage, but " +
+			"back deployment also retains an original function entry point; " +
+			"only its thunk and fallback use client-emitted linkage. The mixed " +
+			"population's attribute split, SDK symbols, target requirements, " +
+			"and safe Go callability are unmeasured. ADDRESSABLE follows the " +
+			"evidence default, not a proof that every row can be bound. See " +
+			"docs/specs/emit-into-client-tractability-correction-2026-09-07.md.",
 	},
 	{
 		Name:  "not-on-this-platform",
@@ -536,6 +538,9 @@ func (p Partition) Report() string {
 		fmt.Fprintf(&b, "    %6d  %-24s %s\n", m.count, m.name, mechanismsByName[m.name].Class)
 	}
 
+	if n := p.ByMechanism["emit-into-client"]; n > 0 {
+		fmt.Fprintf(&b, "\n  UNMEASURED: attribute split, SDK symbols, targets and safe Go binding for %d combined emit-into-client rows; ADDRESSABLE is an evidence default\n", n)
+	}
 	if n := p.ByMechanism["not-on-this-platform"]; n > 0 {
 		fmt.Fprintf(&b, "\n  UNMEASURED: SDK symbols and safe Go binding for %d unavailable rows; ADDRESSABLE is an evidence default\n", n)
 	}

@@ -121,11 +121,12 @@ func TestPartitionCoversTheCensus(t *testing.T) {
 }
 
 // TestImpossibleAgreesWithTheCensusVerdict compares the partition against
-// reachabilityFor, which this change leaves unchanged. There are four explicit
+// reachabilityFor, which this change leaves unchanged. There are five explicit
 // differences: introduced-later rows can move with -target, and nameless
 // declarations are refused before symbol lookup. Deinitializer refusal records
 // an unmeasured ownership-aware call site. Unavailable attributes do not
-// establish SDK symbol absence or safe callability. None proves impossibility.
+// establish SDK symbol absence or safe callability. The emit-into-client
+// refusal merges AEIC with back deployment. None proves impossibility.
 // Every other disagreement is reported reason by reason.
 func TestImpossibleAgreesWithTheCensusVerdict(t *testing.T) {
 	summary, err := partitionCensus()
@@ -136,7 +137,7 @@ func TestImpossibleAgreesWithTheCensusVerdict(t *testing.T) {
 		t.Fatalf("census produced %d distinct refusal reasons, want at least 1000", len(summary.Refusals))
 	}
 
-	var impossible, unreachable, deployment, nameless, deinitializers, unavailable, compared int
+	var impossible, unreachable, deployment, nameless, deinitializers, unavailable, emitted, compared int
 	for reason, count := range summary.Refusals {
 		m, ok := Classify(reason)
 		if !ok {
@@ -149,6 +150,7 @@ func TestImpossibleAgreesWithTheCensusVerdict(t *testing.T) {
 		isNotFound := m.Name == "no-symbol"
 		isDeinitializer := m.Name == "deinitializer"
 		isUnavailable := m.Name == "not-on-this-platform"
+		isEmitted := m.Name == "emit-into-client"
 		if isImpossible {
 			impossible += count
 		}
@@ -167,7 +169,10 @@ func TestImpossibleAgreesWithTheCensusVerdict(t *testing.T) {
 		if isUnavailable {
 			unavailable += count
 		}
-		if want := !reachable && !isDeployment && !isNotFound && !isDeinitializer && !isUnavailable; isImpossible != want {
+		if isEmitted {
+			emitted += count
+		}
+		if want := !reachable && !isDeployment && !isNotFound && !isDeinitializer && !isUnavailable && !isEmitted; isImpossible != want {
 			t.Errorf("reason %q: partition says IMPOSSIBLE=%v, census says unreachable=%v, deployment-target=%v (%d declarations)",
 				reason, isImpossible, !reachable, isDeployment, count)
 		}
@@ -184,10 +189,13 @@ func TestImpossibleAgreesWithTheCensusVerdict(t *testing.T) {
 	if unavailable == 0 {
 		t.Fatal("unavailable comparison touched 0 rows")
 	}
-	t.Logf("compared %d reasons: IMPOSSIBLE %d + deployment-target %d + nameless %d + deinitializers %d + unavailable %d = %d, census unreachable %d",
-		compared, impossible, deployment, nameless, deinitializers, unavailable, impossible+deployment+nameless+deinitializers+unavailable, unreachable)
-	if impossible+deployment+nameless+deinitializers+unavailable != unreachable {
-		t.Errorf("partition corrections total %d, census unreachable %d", impossible+deployment+nameless+deinitializers+unavailable, unreachable)
+	if emitted == 0 {
+		t.Fatal("emit-into-client comparison touched 0 rows")
+	}
+	t.Logf("compared %d reasons: IMPOSSIBLE %d + deployment-target %d + nameless %d + deinitializers %d + unavailable %d + emit-into-client %d = %d, census unreachable %d",
+		compared, impossible, deployment, nameless, deinitializers, unavailable, emitted, impossible+deployment+nameless+deinitializers+unavailable+emitted, unreachable)
+	if impossible+deployment+nameless+deinitializers+unavailable+emitted != unreachable {
+		t.Errorf("partition corrections total %d, census unreachable %d", impossible+deployment+nameless+deinitializers+unavailable+emitted, unreachable)
 	}
 }
 
