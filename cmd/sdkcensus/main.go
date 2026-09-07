@@ -178,6 +178,14 @@ func main() {
 		fmt.Printf("  %6d  %s\n", p.Count, p.Reason)
 	}
 
+	partition := PartitionRefusals(summary.Refusals)
+	fmt.Println("\nTractability partition:")
+	fmt.Print(partition.Report())
+	if len(partition.Unclassified) != 0 {
+		fmt.Fprintln(os.Stderr, "census: unclassified refusal reasons")
+		os.Exit(1)
+	}
+
 	if *outPath != "" {
 		data, err := json.MarshalIndent(summary, "", "  ")
 		if err == nil {

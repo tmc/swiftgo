@@ -1,0 +1,255 @@
+package main
+
+import (
+	"os/exec"
+	"strings"
+	"sync"
+	"testing"
+)
+
+// Both integration gates inspect the same live census within a test process.
+// A new go test invocation runs the SDK walk again.
+var partitionCensus = sync.OnceValues(func() (Summary, error) {
+	return censusRun{Target: defaultTarget}.census()
+})
+
+// novelRefusals are refusal strings that do not exist. They are written the
+// way a future refusal would be written, and the partition must decline to
+// classify every one of them. A partition that classifies text nobody has
+// read has a default bucket whether or not it declares one.
+var novelRefusals = []string{
+	"parameter 0 type Duration: a shape no rule in this table has been written for",
+	"result type Regex<Output> is a future refusal string nobody has read",
+	"unmeasured: a refusal written after this partition was authored",
+	"parameter 1 is borrowing; the borrow scope is unmodeled",
+	"result type is a noncopyable struct returned by consuming convention",
+	"unmeasured: a borrowing self parameter is not part of the measured convention",
+	"parameter pack expansion: variadic generics have no measured lowering here",
+}
+
+// looseRules is not this program's rule table. It is the three rules that an
+// earlier, unlanded version of this classifier used, reproduced verbatim so
+// the failure they cause is demonstrated here rather than described. Each is
+// keyed on a bare leading word instead of a whole explanatory clause.
+var looseRules = []partitionRule{
+	{"type-lowering", []string{"unmeasured:"}, []string{"property", "static property", "throws"}},
+	{"type-lowering", []string{"result type "}, []string{"is resilient but its metadata accessor"}},
+	{"type-lowering", []string{"parameter "}, nil},
+}
+
+// TestNovelReasonsAreNotAbsorbed is the probe the partition exists to pass.
+// It first shows the loose rules absorbing all seven invented strings as
+// ADDRESSABLE, which is the bug, and then shows this program's rules refusing
+// all seven. The first half is what makes the second half mean something:
+// without it the test would pass against a table that classifies nothing.
+func TestNovelReasonsAreNotAbsorbed(t *testing.T) {
+	absorbed := 0
+	for _, reason := range novelRefusals {
+		for _, rule := range looseRules {
+			if rule.matches(reason) {
+				absorbed++
+				t.Logf("loose rules absorb %q as %s", reason, mechanismsByName[rule.Mechanism].Class)
+				break
+			}
+		}
+	}
+	if absorbed != len(novelRefusals) {
+		t.Fatalf("the loose rules absorbed %d of %d invented strings; this probe is calibrated against a table that absorbs all %d, so it is no longer measuring what it was written to measure",
+			absorbed, len(novelRefusals), len(novelRefusals))
+	}
+
+	for _, reason := range novelRefusals {
+		if m, ok := Classify(reason); ok {
+			t.Errorf("Classify(%q) = %s/%s, want unclassified: this text was invented for this test, so any rule matching it matches text nobody has read",
+				reason, m.Class, m.Name)
+		}
+	}
+}
+
+// TestPartitionCoversTheCensus runs the real census and requires the
+// partition to cover every refusal in it. A reason left unclassified fails
+// the test and is printed, because the alternative -- counting it into a
+// class -- is how a partition reports full coverage of a surface it has not
+// read.
+func TestPartitionCoversTheCensus(t *testing.T) {
+	summary, err := partitionCensus()
+	if err != nil {
+		t.Fatalf("census: %v", err)
+	}
+
+	// Vacuity guards. A run that parsed no frameworks reports zero refusals,
+	// and a partition over zero refusals is complete for free.
+	if summary.TotalFrameworks < 100 {
+		t.Fatalf("census walked %d frameworks, want at least 100: this run is not the SDK", summary.TotalFrameworks)
+	}
+	if summary.Refused < 40000 {
+		t.Fatalf("census refused %d declarations, want at least 40000: this run is not the SDK", summary.Refused)
+	}
+	if len(summary.Refusals) < 1000 {
+		t.Fatalf("census produced %d distinct refusal reasons, want at least 1000: too few to exercise the table", len(summary.Refusals))
+	}
+
+	p := PartitionRefusals(summary.Refusals)
+	t.Logf("partition of %d refused declarations across %d distinct reasons:\n%s",
+		summary.Refused, len(summary.Refusals), p.Report())
+
+	if len(p.Unclassified) > 0 {
+		t.Errorf("%d reasons covering %d declarations are unclassified; add a rule keyed on the whole clause, do not widen an existing one",
+			len(p.Unclassified), p.UnclassifiedRow)
+	}
+	if p.Total != summary.Refused {
+		t.Errorf("partition total = %d, census refused %d: the two disagree, so one of them is counting something the other is not", p.Total, summary.Refused)
+	}
+	for _, c := range []Class{Impossible, OutOfScope, Addressable} {
+		if p.ByClass[c] == 0 {
+			t.Errorf("class %s is empty; a three-way partition with an empty class is a two-way partition", c)
+		}
+	}
+
+	// The two corrections this table was authored to carry. Both are counted
+	// so that reverting either one reddens here and not only in a report.
+	if n := p.ByMechanism["inlinable"]; n == 0 {
+		t.Errorf("inlinable mechanism holds 0 rows; it should hold the @inlinable population, which is ADDRESSABLE and not IMPOSSIBLE")
+	} else if got := mechanismsByName["inlinable"].Class; got != Addressable {
+		t.Errorf("inlinable is %s over %d rows, want %s: see docs/specs/inlinable-linkage-2026-08-07.md", got, n, Addressable)
+	}
+	if n := p.ByMechanism["deployment-target"]; n == 0 {
+		t.Errorf("deployment-target mechanism holds 0 rows; introduced-later refusals should be separated from genuinely-unavailable ones")
+	} else if got := mechanismsByName["deployment-target"].Class; got != Addressable {
+		t.Errorf("deployment-target is %s over %d rows, want %s: TestDeploymentTargetAdmitsIntroducedLater shows the knob clearing them", got, n, Addressable)
+	}
+}
+
+// TestImpossibleAgreesWithTheCensusVerdict compares the partition against
+// reachabilityFor, which this change leaves unchanged. There are two explicit
+// differences: introduced-later rows can move with -target, and nameless
+// declarations are refused before symbol lookup. Neither proves impossibility.
+// Every other disagreement is reported reason by reason.
+func TestImpossibleAgreesWithTheCensusVerdict(t *testing.T) {
+	summary, err := partitionCensus()
+	if err != nil {
+		t.Fatalf("census: %v", err)
+	}
+	if len(summary.Refusals) < 1000 {
+		t.Fatalf("census produced %d distinct refusal reasons, want at least 1000", len(summary.Refusals))
+	}
+
+	var impossible, unreachable, deployment, nameless, compared int
+	for reason, count := range summary.Refusals {
+		m, ok := Classify(reason)
+		if !ok {
+			continue // TestPartitionCoversTheCensus owns this failure
+		}
+		compared++
+		reachable, _ := reachabilityFor(reason)
+		isImpossible := m.Class == Impossible
+		isDeployment := m.Name == "deployment-target"
+		isNotFound := m.Name == "no-symbol"
+		if isImpossible {
+			impossible += count
+		}
+		if !reachable {
+			unreachable += count
+		}
+		if isDeployment {
+			deployment += count
+		}
+		if isNotFound {
+			nameless += count
+		}
+		if want := !reachable && !isDeployment && !isNotFound; isImpossible != want {
+			t.Errorf("reason %q: partition says IMPOSSIBLE=%v, census says unreachable=%v, deployment-target=%v (%d declarations)",
+				reason, isImpossible, !reachable, isDeployment, count)
+		}
+	}
+	if compared == 0 {
+		t.Fatal("compared 0 reasons: nothing was checked and this test would pass on an empty table")
+	}
+	if nameless == 0 {
+		t.Fatal("no-symbol comparison touched 0 rows")
+	}
+	t.Logf("compared %d reasons: IMPOSSIBLE %d + deployment-target %d + nameless %d = %d, census unreachable %d",
+		compared, impossible, deployment, nameless, impossible+deployment+nameless, unreachable)
+	if impossible+deployment+nameless != unreachable {
+		t.Errorf("partition corrections total %d, census unreachable %d", impossible+deployment+nameless, unreachable)
+	}
+}
+
+// TestEveryRuleNamesAMechanism holds the two tables to each other. A rule
+// naming an absent mechanism would classify rows with an empty basis, and a
+// mechanism no rule reaches is a verdict recorded about nothing.
+func TestEveryRuleNamesAMechanism(t *testing.T) {
+	reached := make(map[string]bool)
+	for _, r := range rules {
+		if _, ok := mechanismsByName[r.Mechanism]; !ok {
+			t.Errorf("rule %v names mechanism %q, which is not declared", r.All, r.Mechanism)
+			continue
+		}
+		reached[r.Mechanism] = true
+		if len(r.All) == 0 {
+			t.Errorf("rule for %q has no All strings and matches every reason", r.Mechanism)
+		}
+	}
+	for _, m := range mechanisms {
+		if !reached[m.Name] {
+			t.Errorf("mechanism %q is reached by no rule", m.Name)
+		}
+		if len(strings.Fields(m.Basis)) < 20 {
+			t.Errorf("mechanism %q has a %d-word basis; a class verdict states the fact it rests on, and for IMPOSSIBLE that means exhibiting a mechanism rather than reporting a failed search",
+				m.Name, len(strings.Fields(m.Basis)))
+		}
+	}
+}
+
+// TestOutOfScopeCitesATrackedDecision holds the rule that a class is
+// OUT-OF-SCOPE only with a cited decision. The citation must be a tracked
+// file -- an untracked worktree file is not program state, which is the
+// failure that produced the previous version of this classifier -- and the
+// quote must still be in it, so that editing the decision out of the record
+// reddens here.
+func TestOutOfScopeCitesATrackedDecision(t *testing.T) {
+	root, err := exec.Command("git", "rev-parse", "--show-toplevel").Output()
+	if err != nil {
+		t.Fatalf("locating the repository root: %v", err)
+	}
+	repo := strings.TrimSpace(string(root))
+
+	checked := 0
+	for _, m := range mechanisms {
+		if m.Class != OutOfScope {
+			if m.Decision != "" || m.Quote != "" {
+				t.Errorf("mechanism %q is %s but cites %q; only OUT-OF-SCOPE rests on a decision", m.Name, m.Class, m.Decision)
+			}
+			continue
+		}
+		if m.Decision == "" || m.Quote == "" {
+			t.Errorf("mechanism %q is OUT-OF-SCOPE with decision=%q quote=%q; without a cited decision these rows are ADDRESSABLE with an unrecorded reason", m.Name, m.Decision, m.Quote)
+			continue
+		}
+		out, err := exec.Command("git", "-C", repo, "ls-files", "--error-unmatch", "--", m.Decision).Output()
+		if err != nil || strings.TrimSpace(string(out)) != m.Decision {
+			t.Errorf("mechanism %q cites %q, which git does not track: a file in a worktree is not a recorded decision", m.Name, m.Decision)
+			continue
+		}
+		body, err := exec.Command("git", "-C", repo, "show", "HEAD:"+m.Decision).Output()
+		if err != nil {
+			t.Errorf("reading %q at HEAD: %v", m.Decision, err)
+			continue
+		}
+		if !strings.Contains(string(body), m.Quote) {
+			t.Errorf("mechanism %q quotes %q, which is not in %s at HEAD", m.Name, m.Quote, m.Decision)
+			continue
+		}
+		checked++
+	}
+	if checked != 3 {
+		t.Errorf("verified %d OUT-OF-SCOPE citations, want 3 (async, actor-isolated, foreign-module-extension); a citation check that verifies nothing passes silently", checked)
+	}
+}
+
+func TestNoSymbolIsNotProofOfImpossibility(t *testing.T) {
+	m, ok := Classify("no-symbol: no declaration name")
+	if !ok || m.Name != "no-symbol" || m.Class != Addressable {
+		t.Fatalf("no-symbol = %+v, classified=%t; an unread name is not proof that no symbol exists", m, ok)
+	}
+}
