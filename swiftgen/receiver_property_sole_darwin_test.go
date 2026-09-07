@@ -33,7 +33,13 @@ func TestReceiverPropertyTypeSoleCounterfactual(t *testing.T) {
 	// "unsupported property type". Nothing was lost.
 	// 416 -> 417: hasher-inout (docs/specs/hasher-inout-2026-09-03.md) bound
 	// SwiftUI.__DesignTimeSelectionIdentifier.hash(into:) as Hash().
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 417)
+	// 417 -> 403: b3c9e6e refuses declarations whose parent is not
+	// client-visible. Sixteen SwiftUI declarations refuse on that reason
+	// (_EventDirections x7, _SystemShapeStyle x4, _ScrollViewConfig x2,
+	// IsSelectionEnabledTraitKey, _IdentifiedViewsKey and
+	// _PreviewProviderLocator); two already refused for another reason, so
+	// the net is -14. All sixteen are SPI. Nothing client-visible was lost.
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 403)
 
 	target := make(map[int]bool)
 	for _, refusal := range base.Refused {
@@ -112,7 +118,9 @@ func TestReceiverPropertyTypeSoleCounterfactual(t *testing.T) {
 	}
 	wantOwned := map[string]int{
 		"owned value property: a setter on a String or Optional property is unmeasured, and propertyBinding refuses the pair before it could drop the setter": 4,
-		"owned value property: the getter did not bind": 5,
+		// 5 -> 4: b3c9e6e refuses one of these getters earlier, as a
+		// member of a parent that is not client-visible.
+		"owned value property: the getter did not bind": 4,
 	}
 	if !reflect.DeepEqual(gotOwned, wantOwned) {
 		t.Fatalf("owned-value refinements of the accessor blocker = %#v, want %#v", gotOwned, wantOwned)

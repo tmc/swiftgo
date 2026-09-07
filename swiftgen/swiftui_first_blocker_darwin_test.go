@@ -34,7 +34,13 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 	// "unsupported property type". Nothing was lost.
 	// 416 -> 417: hasher-inout (docs/specs/hasher-inout-2026-09-03.md) bound
 	// SwiftUI.__DesignTimeSelectionIdentifier.hash(into:) as Hash().
-	requireAcceptedBaseline(t, len(parsed.Decls), len(res.Accepted), len(res.Refused), 417)
+	// 417 -> 403: b3c9e6e refuses declarations whose parent is not
+	// client-visible. Sixteen SwiftUI declarations refuse on that reason
+	// (_EventDirections x7, _SystemShapeStyle x4, _ScrollViewConfig x2,
+	// IsSelectionEnabledTraitKey, _IdentifiedViewsKey and
+	// _PreviewProviderLocator); two already refused for another reason, so
+	// the net is -14. All sixteen are SPI. Nothing client-visible was lost.
+	requireAcceptedBaseline(t, len(parsed.Decls), len(res.Accepted), len(res.Refused), 403)
 
 	type row struct {
 		reason string
@@ -102,7 +108,7 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 	wantFamilies := map[string]int{
 		"Swift callback":                        3,
 		"accessor coroutine":                    5,
-		"actor isolation":                       390,
+		"actor isolation":                       392,
 		"async call convention":                 7,
 		"deinitializer":                         15,
 		"emit-into-client linkage":              590,
@@ -128,19 +134,19 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		// accepted (413 -> 414); the other 39 are on receivers no wrapper
 		// is built for and now surface the receiver-inout reason
 		// ("receiver inout storage" 1 -> 40).
-		"inout parameter storage":               10,
-		"macOS unavailable":                     199,
-		"mutating self storage":                 21,
-		"nested extension":                      21,
-		"nested receiver kind":                  8,
-		"non-final class metatype dispatch":     3,
-		"parameter type lowering":               72,
-		"protocol witness dispatch":             25,
-		"receiver inheritance":                  3,
-		"receiver initializer selection":        157,
-		"receiver inout storage":                40,
-		"receiver method selection":             99,
-		"receiver parent kind":                  38,
+		"inout parameter storage":           10,
+		"macOS unavailable":                 203,
+		"mutating self storage":             21,
+		"nested extension":                  21,
+		"nested receiver kind":              8,
+		"non-final class metatype dispatch": 3,
+		"parameter type lowering":           60,
+		"protocol witness dispatch":         25,
+		"receiver inheritance":              3,
+		"receiver initializer selection":    157,
+		"receiver inout storage":            40,
+		"receiver method selection":         99,
+		"receiver parent kind":              41,
 		// K8 (docs/specs/owned-value-props-2026-09-03.md): 28 rows left
 		// "receiver property accessor selection" (132 -> 104). 27 are
 		// hashValue getters on init-less structs held as owned values,
@@ -157,9 +163,9 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		// 5738 -> 5735 by exactly the three.
 		"receiver property accessor selection": 111,
 		"receiver property type lowering":      473,
-		"result type lowering":                 3,
-		"static member metatype":               17,
-		"subscript receiver":                   9,
+		"result type lowering":                 2,
+		"static member metatype":               29,
+		"subscript receiver":                   18,
 		// "throwing non-function" 5 -> 0 with the throwing-initializer
 		// slice (docs/specs/abi-edge-throwing-init-2026-09-02.md): 3 moved
 		// to receiver initializer selection (189 -> 192), 2 to protocol
@@ -185,11 +191,22 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		// the four TimeInterval and CGFloat spellings the mangler now
 		// writes, which go on to "macOS unavailable" (82 -> 83), "Go name
 		// clash" (1 -> 2) and accepted (410 -> 412).
-		"Go identifier spelling":    112,
+		// b3c9e6e refuses declarations whose parent is not client-visible.
+		// Sixteen SwiftUI declarations report it as their first blocker, so
+		// they leave the families that previously named them: parameter type
+		// lowering (72 -> 60), Go identifier spelling (112 -> 105), result
+		// type lowering (3 -> 2) and static property metatype (8 -> 7).
+		// afcb37f then parses attributed subscripts, adding 11 refusals that
+		// land in subscript receiver (9 -> 18), static member metatype
+		// (17 -> 29), macOS unavailable (199 -> 203), receiver parent kind
+		// (38 -> 41) and actor isolation (390 -> 392). The families sum to
+		// +25, which is the refused delta 5734 -> 5759 with no residue.
+		"parent not client-visible": 16,
+		"Go identifier spelling":    105,
 		"Go name clash":             2,
 		"function mangling":         1,
 		"static property accessors": 3,
-		"static property metatype":  8,
+		"static property metatype":  7,
 	}
 	if !reflect.DeepEqual(families, wantFamilies) {
 		t.Fatalf("first-blocker families = %#v, want %#v", families, wantFamilies)
@@ -278,6 +295,12 @@ func swiftUIFirstBlockerFamily(reason string) (string, bool) {
 	// in macOS 26.1; ...") instead of the module-wide spelling below.
 	if strings.HasPrefix(reason, "unavailable: ") {
 		return "macOS unavailable", true
+	}
+	// b3c9e6e names the offending parent inside the reason, so this family
+	// cannot be matched by the exact-string switch below.
+	if strings.HasPrefix(reason, "unsupported-shape: parent type ") &&
+		strings.HasSuffix(reason, " is not client-visible") {
+		return "parent not client-visible", true
 	}
 	switch reason {
 	case "not a function; only functions are bound":

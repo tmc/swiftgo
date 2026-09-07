@@ -44,7 +44,13 @@ func TestB3FrameworkSoleCounterfactual(t *testing.T) {
 	// "unsupported property type". Nothing was lost.
 	// 416 -> 417: hasher-inout (docs/specs/hasher-inout-2026-09-03.md) bound
 	// SwiftUI.__DesignTimeSelectionIdentifier.hash(into:) as Hash().
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 417)
+	// 417 -> 403: b3c9e6e refuses declarations whose parent is not
+	// client-visible. Sixteen SwiftUI declarations refuse on that reason
+	// (_EventDirections x7, _SystemShapeStyle x4, _ScrollViewConfig x2,
+	// IsSelectionEnabledTraitKey, _IdentifiedViewsKey and
+	// _PreviewProviderLocator); two already refused for another reason, so
+	// the net is -14. All sixteen are SPI. Nothing client-visible was lost.
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 403)
 
 	type familyCount = struct {
 		Population int
@@ -134,20 +140,27 @@ func TestB3FrameworkSoleCounterfactual(t *testing.T) {
 		}
 	}
 
+	// 1 -> 0. SwiftUI._IdentifiedViewsKey.defaultValue was the only SwiftUI
+	// declaration reaching this gate, and b3c9e6e refuses it one blocker
+	// earlier as "parent type _IdentifiedViewsKey is not client-visible".
+	// No refusal now carries the frozen-enum reason, so like the three
+	// direct gates above this family is UNMEASURED, not zero-valued.
+	//
+	// While it had a site it measured that lifting @frozen on
+	// SwiftUI._IdentifiedViewTree left exactly one blocker behind:
+	//
+	//	result type "SwiftUI._IdentifiedViewTree": enum _IdentifiedViewTree
+	//	case proxy(SwiftUICore._IdentifiedViewProxy) carries a payload,
+	//	whose layout is unmeasured
+	//
+	// Restoring measurement needs a client-visible declaration returning a
+	// non-frozen enum, or this gate lifting client-visibility as well as
+	// @frozen. Repinning it to 1 by weakening b3c9e6e would be wrong: the
+	// declaration is SPI and the refusal is correct.
 	t.Run("resilient enum", func(t *testing.T) {
-		target, after := b3LiftEnumFrozenGate(t, g, base)
-		if len(target) != 1 {
-			t.Fatalf("population = %d, want 1", len(target))
-		}
-		got := b3FrameworkDiff(t, target, base, after)
-		wantNext := map[string]int{
-			"result type \"SwiftUI._IdentifiedViewTree\": enum _IdentifiedViewTree case proxy(SwiftUICore._IdentifiedViewProxy) carries a payload, whose layout is unmeasured": 1,
-		}
-		if got.Sole != 0 || got.Lost != 0 || got.Changed != 0 {
-			t.Fatalf("sole/lost/changed = %d/%d/%d, want 0/0/0", got.Sole, got.Lost, got.Changed)
-		}
-		if !reflect.DeepEqual(got.Next, wantNext) {
-			t.Fatalf("next blockers = %#v, want %#v", got.Next, wantNext)
+		target, _ := b3LiftEnumFrozenGate(t, g, base)
+		if len(target) != 0 {
+			t.Fatalf("population = %d, want 0 (UNMEASURED)", len(target))
 		}
 	})
 }

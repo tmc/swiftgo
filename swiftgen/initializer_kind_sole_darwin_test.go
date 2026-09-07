@@ -113,7 +113,13 @@ func TestInitializerCensus(t *testing.T) {
 			// of a receiver with witness properties, is bound. The
 			// population is unchanged: no Foundation initializer takes
 			// a Float or an Int? with otherwise-supported parameters.
-			total: 6645, accepted: 599, refused: 6046, population: 186,
+			// 6645/599/6046 -> 6690/604/6086. Two causes, neither repinned by
+			// its author. b3c9e6e (refuse declarations of non-client-visible
+			// parents) drops accepted by 5. afcb37f (parse attributed
+			// subscripts) widens the scan by 45 declarations, 10 of which are
+			// accepted and 35 refused. Net accepted +5. The population and the
+			// blocker map are unchanged: no initializer moved.
+			total: 6690, accepted: 604, refused: 6086, population: 186,
 			blockers: map[string]int{
 				"frozen receiver":         3,
 				"generic receiver parent": 15,
@@ -142,7 +148,14 @@ func TestInitializerCensus(t *testing.T) {
 			// Double? getters of ProgressiveImmersionStyle; the
 			// population is unchanged because no initializer moved.
 			// 416 -> 417: hasher-inout bound SwiftUI.__DesignTimeSelectionIdentifier.hash(into:).
-			total: 6151, accepted: 417, refused: 5734, population: 261,
+			// 6151/417/5734 -> 6162/403/5759. Two causes, neither repinned by
+			// its author. b3c9e6e refuses sixteen declarations whose parent is
+			// not client-visible, two of which already refused otherwise, so
+			// accepted falls by 14; all sixteen are SPI. afcb37f widens the
+			// scan by 11 attributed subscripts, all of which refuse. The
+			// population and the blocker map are unchanged: no initializer
+			// moved, and nothing client-visible was lost.
+			total: 6162, accepted: 403, refused: 5759, population: 261,
 			blockers: map[string]int{
 				"frozen receiver":         12,
 				"generic receiver parent": 51,

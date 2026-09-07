@@ -38,7 +38,13 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 	// "unsupported property type". Nothing was lost.
 	// 416 -> 417: hasher-inout (docs/specs/hasher-inout-2026-09-03.md) bound
 	// SwiftUI.__DesignTimeSelectionIdentifier.hash(into:) as Hash().
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 417)
+	// 417 -> 403: b3c9e6e refuses declarations whose parent is not
+	// client-visible. Sixteen SwiftUI declarations refuse on that reason
+	// (_EventDirections x7, _SystemShapeStyle x4, _ScrollViewConfig x2,
+	// IsSelectionEnabledTraitKey, _IdentifiedViewsKey and
+	// _PreviewProviderLocator); two already refused for another reason, so
+	// the net is -14. All sixteen are SPI. Nothing client-visible was lost.
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 403)
 
 	target := make(map[int]bool)
 	kinds := make(map[swiftinterface.DeclKind]int)
@@ -82,8 +88,12 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 	// initializers were refused for the throw before their kind was
 	// reached; now the kind is the sole refusal. The slice alone showed
 	// 256 -> 262; the integration branch had already bound one of those.
+	// var 90 -> 88: b3c9e6e refuses the two client-invisible defaultValue
+	// getters (_IdentifiedViewsKey and IsSelectionEnabledTraitKey) one
+	// blocker before their kind is reached, so they leave this population.
+	// init is unchanged at 261: none of the sixteen is an initializer.
 	wantKinds := map[swiftinterface.DeclKind]int{
-		swiftinterface.KindInit: 261, swiftinterface.KindVar: 90,
+		swiftinterface.KindInit: 261, swiftinterface.KindVar: 88,
 	}
 	if !reflect.DeepEqual(kinds, wantKinds) {
 		t.Fatalf("callable-kind population = %#v, want %#v", kinds, wantKinds)
@@ -147,6 +157,9 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 	// selection (270 -> 273), generic receiver parent (50 -> 51) and
 	// protocol witness dispatch (0 -> 2); gained/lost/changed stays 0/0/0.
 	wantBlockers := map[string]int{
+		// macOS unavailable 115 -> 114 and receiver method selection
+		// 158 -> 157: the two defaultValue getters b3c9e6e refuses are
+		// gone from this population, so their next blockers go with them.
 		"extension receiver wrapper": 3,
 		"frozen receiver":            20,
 		"generic receiver parent":    51,
@@ -154,8 +167,8 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 		// 273 until the main-pi-session merge named unavailable
 		// receiver members ahead of method selection: 115 of the
 		// 273 are out of reach at macOS 26.0.
-		"macOS unavailable":         115,
-		"receiver method selection": 158,
+		"macOS unavailable":         114,
+		"receiver method selection": 157,
 		"receiver parent kind":      1,
 		// "static member metatype" until the static surface
 		// (docs/specs/static-surface-by-metadata-2026-09-02.md): the one

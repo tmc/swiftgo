@@ -44,7 +44,13 @@ func TestStoredLetDecisionSiteCounterfactual(t *testing.T) {
 	// "unsupported property type". Nothing was lost.
 	// 416 -> 417: hasher-inout (docs/specs/hasher-inout-2026-09-03.md) bound
 	// SwiftUI.__DesignTimeSelectionIdentifier.hash(into:) as Hash().
-	requireAcceptedBaseline(t, len(parsed.Decls), len(current.Accepted), len(current.Refused), 417)
+	// 417 -> 403: b3c9e6e refuses declarations whose parent is not
+	// client-visible. Sixteen SwiftUI declarations refuse on that reason
+	// (_EventDirections x7, _SystemShapeStyle x4, _ScrollViewConfig x2,
+	// IsSelectionEnabledTraitKey, _IdentifiedViewsKey and
+	// _PreviewProviderLocator); two already refused for another reason, so
+	// the net is -14. All sixteen are SPI. Nothing client-visible was lost.
+	requireAcceptedBaseline(t, len(parsed.Decls), len(current.Accepted), len(current.Refused), 403)
 	if len(population) == 0 {
 		t.Fatal("no stored let reached property accessor derivation")
 	}
