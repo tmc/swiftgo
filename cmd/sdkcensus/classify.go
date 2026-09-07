@@ -90,13 +90,15 @@ var mechanisms = []Mechanism{
 	{
 		Name:  "obsoleted",
 		Class: Impossible,
-		Basis: "The declaration was removed from the platform at macOS 15.0, " +
-			"below the project's target. The target knob does reach these rows: " +
-			"a census at -target 14.0 clears all 6 of 6 from this refusal. They " +
-			"are impossible anyway, because all 6 conserve into emit-into-client, " +
-			"which exports no symbol at any target. Complete enumeration: the " +
-			"whole population is 6 Charts buildPartialBlock rows. This verdict is " +
-			"measured end to end and not inferred from the word obsoleted.",
+		Basis: "The retained population is six Charts buildPartialBlock functions. " +
+			"All six join the target-14.0 run with identical identities. Current " +
+			"source at the recorded SDK path explicitly marks all six " +
+			"@_alwaysEmitIntoClient; that attribute, not their combined downstream " +
+			"refusal label, supplies the non-ABI linkage premise. The historical " +
+			"interface hash was not recorded, so this is current same-path " +
+			"source matched to retained identities. The conclusion is limited " +
+			"to these callable declaration rows under the fleet constraints. See " +
+			"docs/specs/final-tractability-mechanisms-2026-09-07.md.",
 	},
 	{
 		Name:  "deinitializer",
@@ -123,9 +125,14 @@ var mechanisms = []Mechanism{
 	{
 		Name:  "not-a-callable",
 		Class: Impossible,
-		Basis: "The row is a type, not a function. There is nothing to call. Its " +
-			"members are separate census rows and are counted on their own, so " +
-			"classing the type as addressable would count the same work twice.",
+		Basis: "In the census's callable-declaration unit, the selected rows " +
+			"are nominal declarations rather than functions to call: the complete " +
+			"retained population is 2892 structs, 510 enums and 375 classes, " +
+			"with all 3777 identities and kinds preserved in the target-14.0 " +
+			"join. This does not assert impossibility of type support, metadata " +
+			"accessors, constructors or member APIs. Future kinds are not " +
+			"certified by this finite enumeration. See " +
+			"docs/specs/final-tractability-mechanisms-2026-09-07.md.",
 	},
 
 	{
