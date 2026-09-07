@@ -32,25 +32,11 @@ import (
 // standardizing properties remove the segments. That is what makes the
 // sibling-symbol arm below a disagreement rather than a coincidence.
 //
-// Three RED arms then rewrite the generated file and require the same
-// child test to fail:
-//
-//	A. the property's plan no longer declares an indirect result, so the
-//	   callee is called with no x8 and writes its answer nowhere the
-//	   wrapper can read;
-//	B. absoluteURL's symbol is resolved from standardizedFileURL's
-//	   mangled name, so the binding reads the sibling property;
-//	C. standardizedFileURL's wrapper is handed the RECEIVER's storage
-//	   instead of the storage the call filled, so a derived value reports
-//	   the receiver's own string.
-//
-// A fourth arm is a measurement rather than a tooth and must still PASS.
-// Arm C was first written against absoluteURL and the child test passed
-// under it. That is not a hole in the gate; it is a fact about the value:
-// URL(fileURLWithPath:) is already absolute, so absoluteURL answers a copy
-// of the receiver and aliasing the two is invisible to any comparison of
-// strings. The prediction is kept here, refuted, rather than deleted,
-// because a later reader would otherwise plant it again.
+// The sibling-symbol arm must fail by a semantic assertion after all seven
+// comparisons and cleanup. Invalid result placement and storage aliasing are
+// diagnostics, not ABI-faithful semantic controls. A crash is unscreened.
+// An unchanged full-work null arm must pass. Build and panic controls must
+// remain unscreened even though go test exits nonzero.
 func TestFoundationURLOwnedPropertySDKRoundTrip(t *testing.T) {
 	sdkOut, err := exec.Command("xcrun", "--show-sdk-path").Output()
 	if err != nil {
@@ -109,6 +95,14 @@ func TestFoundationURLOwnedPropertySDKRoundTrip(t *testing.T) {
 	}
 
 	tmpdir := t.TempDir()
+	// Retain generated callers, the oracle and full child logs when requested.
+	if dir := os.Getenv("SWIFTGO_URL_EVIDENCE_DIR"); dir != "" {
+		tmpdir, err = os.MkdirTemp(dir, "url-properties-")
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("retained evidence: %s", tmpdir)
+	}
 	genDir := filepath.Join(tmpdir, "foundationgen")
 	if err := os.MkdirAll(genDir, 0o755); err != nil {
 		t.Fatal(err)
@@ -164,14 +158,31 @@ func TestFoundationURLOwnedPropertySDKRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	run := func() ([]byte, error) {
-		cmd := exec.Command("go", "test", "-count=1", "-v", "-run", "^TestURLOwnedProperties$", ".")
-		cmd.Dir = genDir
-		cmd.Env = append(os.Environ(), "GOWORK=off")
-		return cmd.CombinedOutput()
+	runIndex := 0
+	run := func(test string) ([]byte, error) {
+		runIndex++
+		bin := filepath.Join(tmpdir, fmt.Sprintf("child-%02d.test", runIndex))
+		build := exec.Command("go", "test", "-c", "-o", bin, ".")
+		build.Dir = genDir
+		build.Env = append(os.Environ(), "GOWORK=off")
+		out, runErr := build.CombinedOutput()
+		if runErr == nil {
+			cmd := exec.Command("go", "tool", "test2json", "-t", "-p", "foundationgen", bin,
+				"-test.v=test2json", "-test.count=1", "-test.timeout=2m", "-test.run=^"+test+"$")
+			cmd.Dir = genDir
+			out, runErr = cmd.CombinedOutput()
+		}
+		if err := os.WriteFile(filepath.Join(tmpdir, fmt.Sprintf("child-%02d.jsonl", runIndex)), out, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(tmpdir, fmt.Sprintf("child-%02d.exit", runIndex)), []byte(fmt.Sprintln(runErr)), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return out, runErr
 	}
-	if out, err := run(); err != nil {
-		t.Fatalf("GREEN arm failed: %v\n%s", err, out)
+	const work = "URL work: comparisons=7 cleanup=7"
+	if out, err := run("TestURLOwnedProperties"); mutationChildOutcome(out, err, "TestURLOwnedProperties", work) != "PASS" {
+		t.Fatalf("fixed arm did not complete its work: %v\n%s", err, out)
 	}
 	t.Logf("GREEN arm passed: seven URL-typed property values agree with the swift oracle:\n%s", strings.Join(oracle, "\n"))
 
@@ -183,77 +194,116 @@ func TestFoundationURLOwnedPropertySDKRoundTrip(t *testing.T) {
 	orig := string(original)
 	arms := []struct {
 		name    string
-		red     bool
+		want    string
 		mutated string
 	}{
 		{
-			"A: the property's plan declares no indirect result", true,
+			"A: the property's plan declares no indirect result", "UNSCREENED",
 			mutateGenSpan(t, orig,
 				"var planURLAbsoluteURLGetter = swiftcall.Plan{\n\tSymbol:         \"$s10Foundation3URLV08absoluteB0ACvg\",\n\tSelf:           swiftcall.SelfPointer,\n\tIndirectResult: true,",
 				"var planURLAbsoluteURLGetter = swiftcall.Plan{\n\tSymbol:         \"$s10Foundation3URLV08absoluteB0ACvg\",\n\tSelf:           swiftcall.SelfPointer,\n\tIndirectResult: false,"),
 		},
 		{
-			"B: the accessor symbol is the sibling property's", true,
+			"B: the accessor symbol is the sibling property's", "SEMANTIC-FAIL",
 			mutateGenSpan(t, orig,
 				"{\"$s10Foundation3URLV08absoluteB0ACvg\", &lib.symURLAbsoluteURLGetter},",
 				"{\"$s10Foundation3URLV016standardizedFileB0ACvg\", &lib.symURLAbsoluteURLGetter},"),
 		},
 		{
-			"C: the answer's wrapper is given the receiver's storage", true,
+			"C: receiver storage alias (ownership-invalid diagnostic)", "SEMANTIC-FAIL",
 			mutateGenFunc(t, orig, "func (v *URL) StandardizedFileURL() (*URL, error) {",
 				"return &URL{lib: v.lib, gen: v.lib.gen, value: result}, nil",
 				"return &URL{lib: v.lib, gen: v.lib.gen, value: v.value}, nil"),
 		},
 		{
-			"D (measurement, must PASS): the same aliasing on absoluteURL, whose answer equals the receiver", false,
+			"D (measurement, must PASS): the same aliasing on absoluteURL, whose answer equals the receiver", "PASS",
 			mutateGenFunc(t, orig, "func (v *URL) AbsoluteURL() (*URL, error) {",
 				"return &URL{lib: v.lib, gen: v.lib.gen, value: result}, nil",
 				"return &URL{lib: v.lib, gen: v.lib.gen, value: v.value}, nil"),
 		},
 	}
+	// A file URL's absoluteURL has the receiver's value, so arm D's alias
+	// remains invisible to string comparisons. ManagedValue.Destroy is
+	// idempotent; this does not prove independent ownership or absence of leaks.
+	// The null control changes no call or observation. Unlike the alias arm,
+	// it cannot alter ownership while accidentally preserving string values.
+	arms = append(arms,
+		struct{ name, want, mutated string }{"null: unchanged full work", "PASS", orig},
+		struct{ name, want, mutated string }{"control: build failure", "UNSCREENED", orig + "\nthis is invalid Go\n"},
+		struct{ name, want, mutated string }{"control: panic", "UNSCREENED", orig + "\nfunc init() { panic(\"harness failure control\") }\n"},
+	)
 	for _, arm := range arms {
 		if err := os.WriteFile(genGoPath, []byte(arm.mutated), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		out, err := run()
-		if arm.red {
-			if err == nil {
-				t.Fatalf("RED arm %s: the child test passed under the mutation\n%s", arm.name, out)
-			}
-			t.Logf("RED arm %s: detected: %v\n%s", arm.name, err, urlPropChainEvidence(string(out)))
-			continue
+		out, err := run("TestURLOwnedProperties")
+		got := mutationChildOutcome(out, err, "TestURLOwnedProperties", work)
+		if got != arm.want {
+			t.Fatalf("%s: outcome %s, want %s: %v\n%s", arm.name, got, arm.want, err, out)
 		}
-		if err != nil {
-			t.Fatalf("arm %s was measured GREEN and is now red, so the reason recorded for it no longer "+
-				"holds: %v\n%s", arm.name, err, urlPropChainEvidence(string(out)))
+		t.Logf("%s: %s", arm.name, got)
+	}
+	lifetimeArms := []struct {
+		name, want, work, source string
+	}{
+		{"lifetime fixed", "PASS", "URL lifetime work: orders=6 survivor_reads=6 cleanup=12", orig},
+		{"lifetime null", "PASS", "URL lifetime work: orders=6 survivor_reads=6 cleanup=12", orig},
+		{"lifetime sibling", "SEMANTIC-FAIL", "URL lifetime work: orders=6 survivor_reads=6 cleanup=12", arms[1].mutated},
+		{"lifetime alias (ownership-invalid diagnostic)", "SEMANTIC-FAIL", "URL lifetime work: orders=6 survivor_reads=4 cleanup=12",
+			mutateGenFunc(t, orig, "func (v *URL) AbsoluteURL() (*URL, error) {",
+				"return &URL{lib: v.lib, gen: v.lib.gen, value: result}, nil",
+				"if err := result.Destroy(); err != nil { return nil, err }; return &URL{lib: v.lib, gen: v.lib.gen, value: v.value}, nil")},
+	}
+	for _, arm := range lifetimeArms {
+		if err := os.WriteFile(genGoPath, []byte(arm.source), 0o644); err != nil {
+			t.Fatal(err)
 		}
-		t.Logf("arm %s stayed GREEN, as measured: an absolute file URL's absoluteURL is its own value, "+
-			"so no comparison of strings can see the alias", arm.name)
+		out, err := run("TestURLReturnedValueLifetime")
+		got := mutationChildOutcome(out, err, "TestURLReturnedValueLifetime", arm.work)
+		if got != arm.want {
+			t.Fatalf("%s: outcome %s, want %s: %v\n%s", arm.name, got, arm.want, err, out)
+		}
+		t.Logf("%s: %s; %s", arm.name, got, arm.work)
+	}
+	releaseMutation := mutateGenFunc(t, orig, "func (v *URL) Close() error {",
+		"err := v.value.Destroy()", "retainedURLValues = append(retainedURLValues, v.value); var err error") +
+		"\nvar retainedURLValues []*swiftruntime.ManagedValue\n"
+	for _, arm := range []struct{ name, want, source string }{
+		{"release fixed", "PASS", orig},
+		{"release null", "PASS", orig},
+		{"release omitted destroy", "SEMANTIC-FAIL", releaseMutation},
+	} {
+		if err := os.WriteFile(genGoPath, []byte(arm.source), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		out, err := run("TestURLReturnedValueReleaseBalance")
+		const work = "URL release work: balanced_pairs=768 held_results=768 closed_results=768"
+		got := mutationChildOutcome(out, err, "TestURLReturnedValueReleaseBalance", work)
+		if got != arm.want {
+			t.Fatalf("%s: outcome %s, want %s: %v\n%s", arm.name, got, arm.want, err, out)
+		}
+		t.Logf("%s: %s", arm.name, got)
 	}
 	if err := os.WriteFile(genGoPath, original, 0o644); err != nil {
 		t.Fatal(err)
 	}
-}
-
-// urlPropChainEvidence is the part of a failing child run that says what
-// went wrong: the assertion line, or the first line of a fault. The whole
-// output of a faulted run is thousands of lines of goroutine dump.
-func urlPropChainEvidence(out string) string {
-	var keep []string
-	for _, line := range strings.Split(out, "\n") {
-		switch {
-		case strings.Contains(line, "urlpropchain_test.go:"),
-			strings.HasPrefix(line, "SIGSEGV"),
-			strings.HasPrefix(line, "--- FAIL"),
-			strings.Contains(line, "signal arrived during cgo execution"),
-			strings.HasPrefix(line, "fatal error:"):
-			keep = append(keep, line)
-		}
-		if len(keep) >= 6 {
-			break
-		}
+	// A passing child that skipped the balanced workload must not qualify.
+	zeroWork := mutateGenSpan(t, urlPropChainChildTest,
+		"before := blocks()\n\t\tfor i := 0; i < n; i++ {",
+		"before := blocks()\n\t\tfor i := 0; i < 0; i++ {")
+	childPath := filepath.Join(genDir, "urlpropchain_test.go")
+	if err := os.WriteFile(childPath, []byte(zeroWork), 0o644); err != nil {
+		t.Fatal(err)
 	}
-	return strings.Join(keep, "\n")
+	out, err := run("TestURLReturnedValueReleaseBalance")
+	if got := mutationChildOutcome(out, err, "TestURLReturnedValueReleaseBalance",
+		"URL release work: balanced_pairs=768 held_results=768 closed_results=768"); got != "UNSCREENED" {
+		t.Fatalf("omitted balanced work: outcome %s, want UNSCREENED: %v\n%s", got, err, out)
+	}
+	t.Log("release omitted balanced work: UNSCREENED")
+	if err := os.WriteFile(childPath, []byte(urlPropChainChildTest), 0o644); err != nil {
+		t.Fatal(err)
+	}
 }
 
 // mutateGenSpan rewrites one occurrence of old anywhere in the generated
@@ -307,17 +357,17 @@ print(trailU.relativeString)
 	return strings.Split(strings.TrimRight(string(out), "\n"), "\n")
 }
 
-// urlPropChainChildTest is the Go side of the differential. It runs inside
-// the generated package so it can use the handle that package's TestMain
-// opens, and it stops at the first disagreement before closing anything, so
-// an arm that aliases the answer to the receiver fails on the comparison and
-// not on a double destroy.
+// urlPropChainChildTest completes all comparisons and closes all wrappers
+// before a semantic failure receives credit. A later ownership crash cannot
+// be hidden by an earlier value mismatch.
 const urlPropChainChildTest = `package foundation
 
 import (
 	"encoding/json"
 	"os"
 	"testing"
+
+	"github.com/tmc/swiftgo/swiftgen"
 )
 
 func TestURLOwnedProperties(t *testing.T) {
@@ -327,8 +377,8 @@ func TestURLOwnedProperties(t *testing.T) {
 		t.Fatal(err)
 	}
 	var w struct {
-		Base string   ` + "`json:\"base\"`" + `
-		Want []string ` + "`json:\"want\"`" + `
+		Base string   ` + "`" + `json:"base"` + "`" + `
+		Want []string ` + "`" + `json:"want"` + "`" + `
 	}
 	if err := json.Unmarshal(data, &w); err != nil {
 		t.Fatal(err)
@@ -342,10 +392,12 @@ func TestURLOwnedProperties(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	comparisons := 0
 	check := func(i int, name, got string) {
 		t.Helper()
+		comparisons++
 		if got != w.Want[i] {
-			t.Fatalf("%s = %q, swift oracle printed %q", name, got, w.Want[i])
+			t.Errorf("semantic mismatch: %s = %q, swift oracle printed %q", name, got, w.Want[i])
 		}
 	}
 
@@ -427,10 +479,183 @@ func TestURLOwnedProperties(t *testing.T) {
 		t.Fatalf("trailU.relativePath echoed absolute path %q", trailPath)
 	}
 
+	closed := 0
 	for _, v := range []interface{ Close() error }{u, a, d, f, relU, relAbs, trailU} {
 		if err := v.Close(); err != nil {
-			t.Error(err)
+			t.Fatal(err)
+		}
+		closed++
+	}
+	t.Logf("URL work: comparisons=%d cleanup=%d", comparisons, closed)
+}
+
+var urlOwnedProperties = []struct {
+	name string
+	get  func(*URL) (*URL, error)
+	want int
+}{
+	{"absoluteURL", (*URL).AbsoluteURL, 0},
+	{"standardized", (*URL).Standardized, 1},
+	{"standardizedFileURL", (*URL).StandardizedFileURL, 2},
+}
+
+// TestURLReturnedValueLifetime reads the survivor after closing each side of
+// a receiver/result pair. An invalid ownership control is diagnosed before
+// it can pass destroyed storage to Swift.
+func TestURLReturnedValueLifetime(t *testing.T) {
+	requireImage(t)
+	data, err := os.ReadFile("urlpropchain.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var w struct {
+		Base string
+		Want []string
+	}
+	if err := json.Unmarshal(data, &w); err != nil {
+		t.Fatal(err)
+	}
+	if len(w.Want) != 7 {
+		t.Fatalf("oracle observations = %d, want 7", len(w.Want))
+	}
+	orders, reads, closed := 0, 0, 0
+	for _, operation := range urlOwnedProperties {
+		for _, receiverFirst := range []bool{true, false} {
+			u, err := lib.NewURLWithFileURLWithPath(w.Base + "/a/../a/./b/c.txt")
+			if err != nil {
+				t.Fatal(err)
+			}
+			a, err := operation.get(u)
+			if err != nil {
+				t.Fatal(err)
+			}
+			// Save pointers while both wrappers are live. Close clears value.
+			up, ap := u.value.Pointer(), a.value.Pointer()
+			if up == nil || ap == nil {
+				t.Fatal("construction returned empty storage")
+			}
+			if up == ap {
+				t.Errorf("ownership mismatch: receiver and result alias")
+			}
+			first, survivor := u, a
+			if !receiverFirst {
+				first, survivor = a, u
+			}
+			if err := first.Close(); err != nil {
+				t.Fatal(err)
+			}
+			closed++
+			orders++
+			if survivor.value == nil || survivor.value.Pointer() == nil {
+				t.Errorf("semantic mismatch: receiverFirst=%v closing one wrapper invalidated its survivor", receiverFirst)
+			} else {
+				got, err := survivor.AbsoluteString()
+				if err != nil {
+					t.Fatal(err)
+				}
+				reads++
+				want := w.Want[0]
+				if receiverFirst {
+					want = w.Want[operation.want]
+				}
+				if got != want {
+					t.Errorf("semantic mismatch: receiverFirst=%v survivor = %q, swift oracle printed %q", receiverFirst, got, want)
+				}
+			}
+			if err := survivor.Close(); err != nil {
+				t.Fatal(err)
+			}
+			closed++
 		}
 	}
+	t.Logf("URL lifetime work: orders=%d survivor_reads=%d cleanup=%d", orders, reads, closed)
+}
+
+// TestURLReturnedValueReleaseBalance measures the native malloc-zone signal
+// from holding returned URLs after receiver Close, then releasing them.
+func TestURLReturnedValueReleaseBalance(t *testing.T) {
+	requireImage(t)
+	data, err := os.ReadFile("urlpropchain.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var w struct {
+		Base string
+		Want []string
+	}
+	if err := json.Unmarshal(data, &w); err != nil {
+		t.Fatal(err)
+	}
+	if len(w.Want) != 7 {
+		t.Fatal("missing oracle observations")
+	}
+	must := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	blocks := func() int { t.Helper(); n, err := swiftgen.LiveBlocks(); must(err); return n }
+	balancedPairs, heldResults, closedResults := 0, 0, 0
+	for _, operation := range urlOwnedProperties {
+		pair := func() (*URL, *URL) {
+			t.Helper()
+			u, err := lib.NewURLWithFileURLWithPath(w.Base + "/a/../a/./b/c.txt")
+			must(err)
+			a, err := operation.get(u)
+			must(err)
+			return u, a
+		}
+		read := func(a *URL) {
+			t.Helper()
+			got, err := a.AbsoluteString()
+			must(err)
+			if got != w.Want[operation.want] {
+				t.Errorf("semantic mismatch: survivor = %q, want %q", got, w.Want[operation.want])
+			}
+		}
+		for i := 0; i < 32; i++ {
+			u, a := pair()
+			must(u.Close())
+			read(a)
+			must(a.Close())
+		}
+		const n = 256
+		before := blocks()
+		for i := 0; i < n; i++ {
+			u, a := pair()
+			must(u.Close())
+			read(a)
+			must(a.Close())
+			balancedPairs++
+		}
+		balanced := blocks()
+		if balanced-before > n/4 {
+			t.Errorf("semantic mismatch: %d balanced URL pairs left %d native blocks, tolerance %d", n, balanced-before, n/4)
+		}
+		held := make([]*URL, 0, n)
+		leakBefore := blocks()
+		for i := 0; i < n; i++ {
+			u, a := pair()
+			must(u.Close())
+			read(a)
+			held = append(held, a)
+			heldResults++
+		}
+		leaked := blocks()
+		if leaked-leakBefore < n {
+			t.Errorf("semantic mismatch: holding %d results moved native blocks by only %d; observer lacks required reach", n, leaked-leakBefore)
+		}
+		for _, a := range held {
+			must(a.Close())
+			closedResults++
+		}
+		recovered := blocks()
+		if recovered-leakBefore > n/4 {
+			t.Errorf("semantic mismatch: closing held results left %d native blocks, tolerance %d", recovered-leakBefore, n/4)
+		}
+		t.Logf("%s native blocks: balanced=%d held=%d recovered=%d tolerance=%d", operation.name, balanced-before, leaked-leakBefore, recovered-leakBefore, n/4)
+	}
+	t.Logf("URL release work: balanced_pairs=%d held_results=%d closed_results=%d", balancedPairs, heldResults, closedResults)
 }
 `
