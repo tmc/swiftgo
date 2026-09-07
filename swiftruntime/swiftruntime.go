@@ -286,28 +286,26 @@ func (rt *Runtime) lookupSymbol(symbol string) (*byte, error) {
 	if rt.api.lib == 0 {
 		return nil, errors.New("runtime is closed")
 	}
-	if ptr := func() *byte {
-		b := append([]byte(symbol), 0)
-		var pinner runtime.Pinner
-		pinner.Pin(&b[0])
-		defer pinner.Unpin()
-		args := [7]uintptr{rt.api.lib, uintptr(unsafe.Pointer(&b[0]))}
+	b := append([]byte(symbol), 0)
+	var pinner runtime.Pinner
+	pinner.Pin(&b[0])
+	defer pinner.Unpin()
+	lookup := func(handle uintptr) *byte {
+		args := [7]uintptr{handle, uintptr(unsafe.Pointer(&b[0]))}
 		r1, _, _, _, _ := swiftcall.Call(rt.api.dlsym, 0, &args, 2)
 		runtime.KeepAlive(b)
 		return toBytePtr(r1)
-	}(); ptr != nil {
+	}
+	if ptr := lookup(rt.api.lib); ptr != nil {
 		return ptr, nil
 	}
-	if ptr := func() *byte {
-		b := append([]byte(symbol), 0)
-		var pinner runtime.Pinner
-		pinner.Pin(&b[0])
-		defer pinner.Unpin()
-		args := [7]uintptr{dl.RTLD_DEFAULT, uintptr(unsafe.Pointer(&b[0]))}
-		r1, _, _, _, _ := swiftcall.Call(rt.api.dlsym, 0, &args, 2)
-		runtime.KeepAlive(b)
-		return toBytePtr(r1)
-	}(); ptr != nil {
+	// Load uses RTLD_LOCAL, so its images are absent from RTLD_DEFAULT.
+	for _, handle := range rt.loaded {
+		if ptr := lookup(handle); ptr != nil {
+			return ptr, nil
+		}
+	}
+	if ptr := lookup(dl.RTLD_DEFAULT); ptr != nil {
 		return ptr, nil
 	}
 	return nil, fmt.Errorf("symbol %q: %w", symbol, ErrNotFound)
