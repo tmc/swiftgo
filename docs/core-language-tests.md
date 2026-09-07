@@ -102,6 +102,33 @@ bridging and actor-mediated coordination, not generated direct actor-member APIs
 Existing result/error/cancellation and indirect-result tests provide separate
 representative coverage of those call shapes.
 
+## Closure calls from native threads
+
+The foreign-thread fixture now uses Darwin `pthread_create` and `pthread_join`
+with a 512 KiB stack. It no longer uses Foundation Thread or DispatchSemaphore.
+The worker consumes its retained work context; creation failure releases that
+retain on the caller. The caller reads the result only after successful join.
+A separate observer exposes the pthread error code to the tests.
+
+Existing tests verify callback thread identity, revocation on a foreign thread
+and destruction after the foreign thread drops the last reference. The fixture's
+Mach-O dependency check rejects a direct Foundation dependency. Its build follows
+the repository's strict failure/skip policy.
+
+```sh
+go test ./swiftclosure -run '^Test(Foreign.*|Escaping(DeliversOnAForeignThread|ForeignThreadAfterCloseIsRevoked|DestroyHookFiresOnAForeignThread))$' -count=2
+```
+
+The full-work null passed. Shifting the result after the callback failed an
+ordinary assertion; an injected pthread-create failure reported EAGAIN separately.
+Neither a crashed thread nor a skipped callback earned semantic credit.
+
+Matching custom fixtures also passed core-profile collection with a zero-hit
+startup control. This slice added no stable region identities beyond the previous
+campaign and non-threaded closure baseline. Its new evidence concerns a native
+thread boundary and removal of a framework dependency. libSystem thread code is
+outside the instrumented core denominator.
+
 ## Test readability
 
 Use readable Swift operation names for table rows and diagnostics, with exact

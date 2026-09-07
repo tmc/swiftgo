@@ -12,7 +12,7 @@
 //
 // Built the way a resilient framework is built, like escaping.swift, so the
 // calls go through the public convention.
-import Foundation
+import Darwin
 
 private var slot: (() -> Int)?
 private var argSlot: ((Int) -> Int)?
@@ -40,50 +40,59 @@ public func c2cSelfThread() -> Int {
     return Int(bitPattern: UInt(bitPattern: pthread_self()))
 }
 
-// c2cCallOnForeignThread invokes the installed closure on a thread this
-// module spawns and joins. The join is what makes the answer a measurement of
-// the callback and not of the scheduler.
+// Work is retained for the pthread entry independently of its caller. The
+// worker consumes that retain; a failed create gives it back on the caller.
+private final class Work {
+    let body: () -> Int
+    var result = 0
+    init(_ body: @escaping () -> Int) { self.body = body }
+}
+private var threadError: Int32 = 0
+public func c2cThreadError() -> Int { Int(threadError) }
+
+private func joined(_ body: @escaping () -> Int) -> Int {
+    threadError = 0
+    var attributes = pthread_attr_t()
+    threadError = pthread_attr_init(&attributes)
+    guard threadError == 0 else { return Int.min }
+    defer { pthread_attr_destroy(&attributes) }
+    threadError = pthread_attr_setstacksize(&attributes, 512 * 1024)
+    guard threadError == 0 else { return Int.min }
+
+    let work = Work(body)
+    let context = Unmanaged.passRetained(work).toOpaque()
+    var thread: pthread_t?
+    threadError = pthread_create(&thread, &attributes, { raw in
+        let work = Unmanaged<Work>.fromOpaque(raw).takeRetainedValue()
+        work.result = work.body()
+        return nil
+    }, context)
+    guard threadError == 0 else {
+        Unmanaged<Work>.fromOpaque(context).release()
+        return Int.min
+    }
+    threadError = pthread_join(thread!, nil)
+    // On join failure the worker still owns its reference. Do not read its
+    // result or release that reference from the caller.
+    guard threadError == 0 else { return Int.min }
+    return work.result
+}
+
 @inline(never)
 public func c2cCallOnForeignThread() -> Int {
-    var result = -1
-    let sem = DispatchSemaphore(value: 0)
-    let t = Thread {
-        result = slot?() ?? -1
-        sem.signal()
-    }
-    t.stackSize = 512 * 1024
-    t.start()
-    sem.wait()
-    return result
+    joined { slot?() ?? -1 }
 }
 
-// c2cCallArgOnForeignThread is the same for a closure that takes a value.
 @inline(never)
 public func c2cCallArgOnForeignThread(_ v: Int) -> Int {
-    var result = -1
-    let sem = DispatchSemaphore(value: 0)
-    let t = Thread {
-        result = argSlot?(v) ?? -1
-        sem.signal()
-    }
-    t.stackSize = 512 * 1024
-    t.start()
-    sem.wait()
-    return result
+    joined { argSlot?(v) ?? -1 }
 }
 
-// c2cClearOnForeignThread drops both slots from a foreign thread, so the last
-// release -- and therefore the context's destroy hook, which is also Go code
-// -- runs on a thread Go did not create.
 @inline(never)
 public func c2cClearOnForeignThread() {
-    let sem = DispatchSemaphore(value: 0)
-    let t = Thread {
+    _ = joined {
         slot = nil
         argSlot = nil
-        sem.signal()
+        return 0
     }
-    t.stackSize = 512 * 1024
-    t.start()
-    sem.wait()
 }
