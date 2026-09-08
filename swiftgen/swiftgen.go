@@ -3621,6 +3621,14 @@ func (g *Generator) selectedReceiverPlans() ([]receiverPlan, error) {
 			return nil, fmt.Errorf("receiver %s: duplicate selection", sel.Name)
 		}
 		seenNames[sel.Name] = true
+		if sel.Kind == swiftinterface.KindStruct {
+			plan, err := g.selectedStructReceiverPlan(sel)
+			if err != nil {
+				return nil, err
+			}
+			plans = append(plans, plan)
+			continue
+		}
 		if sel.Kind != swiftinterface.KindClass {
 			return nil, fmt.Errorf("receiver %s: only final classes are supported", sel.Name)
 		}
@@ -3711,6 +3719,87 @@ func (g *Generator) selectedReceiverPlans() ([]receiverPlan, error) {
 		}
 	}
 	return plans, nil
+}
+
+// selectedStructReceiverPlan routes one explicitly selected nonfrozen struct
+// through the ordinary receiver builder. That builder owns opaque storage for
+// a resilient result; the selected-class builder below instead owns an object
+// reference and must remain separate.
+func (g *Generator) selectedStructReceiverPlan(sel ReceiverSelection) (receiverPlan, error) {
+	if len(sel.Initializers) != 1 {
+		return receiverPlan{}, fmt.Errorf("receiver %s: want exactly one initializer signature", sel.Name)
+	}
+	var init *swiftinterface.Decl
+	initIndex := -1
+	for i := range g.Decls {
+		d := &g.Decls[i]
+		if d.Scope != swiftinterface.ScopeType || d.ParentType != sel.Name || d.ParentKind != swiftinterface.KindStruct || d.Kind != swiftinterface.KindInit {
+			continue
+		}
+		for _, sig := range sel.Initializers {
+			if len(sig.Params) != len(d.Params) || len(sig.Labels) != len(d.Params) {
+				continue
+			}
+			matched := true
+			for j, p := range d.Params {
+				if p.Label != sig.Labels[j] || p.Type != sig.Params[j] {
+					matched = false
+				}
+			}
+			if matched {
+				if init != nil {
+					return receiverPlan{}, fmt.Errorf("receiver %s: initializer selection matched more than one declaration", sel.Name)
+				}
+				init, initIndex = d, i
+			}
+		}
+	}
+	if init == nil {
+		return receiverPlan{}, fmt.Errorf("receiver %s: initializer selection matched 0 declarations", sel.Name)
+	}
+	if init.ParentFrozen || init.ParentGeneric {
+		return receiverPlan{}, fmt.Errorf("receiver %s: only nonfrozen nongeneric structs are supported", sel.Name)
+	}
+
+	group := &receiverGroup{name: sel.Name, kind: swiftmangle.Struct, manglingModule: g.manglingModuleOf(init)}
+	group.inits = []*swiftinterface.Decl{init}
+	indexes := []int{initIndex}
+	seenMembers := make(map[string]bool)
+	for _, member := range sel.Members {
+		if member.Kind != swiftinterface.KindVar {
+			return receiverPlan{}, fmt.Errorf("receiver %s member %s: only properties are supported", sel.Name, member.Name)
+		}
+		key := string(member.Kind) + ":" + member.Name
+		if seenMembers[key] {
+			return receiverPlan{}, fmt.Errorf("receiver %s member %s: duplicate selection", sel.Name, member.Name)
+		}
+		seenMembers[key] = true
+		var property *swiftinterface.Decl
+		propertyIndex := -1
+		for i := range g.Decls {
+			d := &g.Decls[i]
+			if d.Scope == swiftinterface.ScopeType && d.ParentType == sel.Name && d.ParentKind == swiftinterface.KindStruct && d.Kind == member.Kind && d.Name == member.Name {
+				if property != nil {
+					return receiverPlan{}, fmt.Errorf("receiver %s member %s matched more than one declaration", sel.Name, member.Name)
+				}
+				property, propertyIndex = d, i
+			}
+		}
+		if property == nil {
+			return receiverPlan{}, fmt.Errorf("receiver %s member %s matched 0 declarations", sel.Name, member.Name)
+		}
+		if property.ParentFrozen || property.ParentGeneric {
+			return receiverPlan{}, fmt.Errorf("receiver %s: only nonfrozen nongeneric structs are supported", sel.Name)
+		}
+		group.properties = append(group.properties, property)
+		indexes = append(indexes, propertyIndex)
+	}
+
+	binding, _, ok := g.buildReceiverBinding(group)
+	if !ok {
+		return receiverPlan{failed: indexes}, nil
+	}
+	return receiverPlan{binding: binding, accepted: indexes}, nil
 }
 
 func (g *Generator) selectedNominal(name string) bool {
