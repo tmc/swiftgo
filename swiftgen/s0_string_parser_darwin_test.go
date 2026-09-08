@@ -39,7 +39,7 @@ func TestS0StringFixtureInterfaceNames(t *testing.T) {
 		}
 		swiftinterface.Classify(&parsed.Decls[i], 0)
 	}
-	g := Generator{Module: "stringprep", Header: parsed.Header, MinimumMacOS: "26.0", Library: lib, Decls: parsed.Decls, Probe: resolveAll, AllowVoid: true}
+	g := Generator{Module: "stringprep", Header: parsed.Header, MinimumMacOS: "26.0", Library: lib, Decls: parsed.Decls, Probe: resolveAll, VoidFuncs: []string{"installA", "installB", "clearA", "clearB"}}
 	res, err := g.Generate()
 	if err != nil {
 		t.Fatal(err)

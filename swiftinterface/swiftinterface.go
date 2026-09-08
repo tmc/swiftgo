@@ -3455,8 +3455,9 @@ func isObjC(attr string) bool {
 // an integer token, while an escaping one retains it past the call and needs
 // a reference-counted heap object with a destroy hook. C1a measured the
 // first, for (Int) -> Int; C2c measured the second, for (Int) -> Int and
-// () -> Int. S0 additionally measures an escaping () -> String result through
-// the typed result frame. A nonescaping () -> Int is still refused: nothing
+// () -> Int. S0's private ABI preparation measures an escaping () -> String
+// result through the typed result frame; generated-consumer qualification is
+// a separate obligation. A nonescaping () -> Int is still refused: nothing
 // measured the token form of it.
 //
 // @autoclosure needs no exclusion here: an autoclosure takes no parameters,

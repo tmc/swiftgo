@@ -155,10 +155,10 @@ type Generator struct {
 	// simply binds nothing, the same way a receiver selection that matches
 	// nothing does.
 	AsyncFuncs []string
-	// AllowVoid admits non-throwing top-level Void calls for a caller that
-	// supplies an explicit lifecycle witness. It is off by default because a
-	// bare successful call is not semantic evidence.
-	AllowVoid bool
+	// VoidFuncs names non-throwing top-level Void declarations whose caller
+	// supplies an explicit lifecycle witness. It is empty by default, so a
+	// bare successful call remains insufficient evidence for admission.
+	VoidFuncs []string
 
 	// ConformingReceivers names the resilient structs whose conformance
 	// list this generator may look past when building a receiver wrapper.
@@ -2161,6 +2161,15 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 	return g.bindFunction(d, nil)
 }
 
+func (g *Generator) voidAdmitted(d *swiftinterface.Decl) bool {
+	for _, name := range g.VoidFuncs {
+		if name == d.Name {
+			return true
+		}
+	}
+	return false
+}
+
 // bindFunction binds a top-level function, or, when static is not nil, a
 // static method of the type static names: the same argument and result
 // lowering, with the nominal context added to the symbol and the type's
@@ -2349,7 +2358,7 @@ func (g *Generator) bindFunction(d *swiftinterface.Decl, static *staticContext) 
 		// through the address. Either one is a value Swift can be asked
 		// for and Go can be checked against; neither is "it did not
 		// crash".
-		if !d.IsThrows && !anyInOut && !g.AllowVoid {
+		if !d.IsThrows && !anyInOut && !g.voidAdmitted(d) {
 			return Binding{}, "returns Void; there is no result to compare against Swift"
 		}
 	case 1:
