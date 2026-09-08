@@ -16,7 +16,7 @@ roadmap, and it is not.
 
 ## Running the tests
 
-**155 test files sit behind build tags** and are silently absent from a bare
+**158 test files sit behind build tags** and are silently absent from a bare
 `go test ./...` — an all-green run that never compiled them is not evidence
 about what they cover:
 
@@ -27,6 +27,10 @@ go test -tags ownershipprobe ./...     # 1 test file
 go test -tags d2b3probe ./...          # 1 test file
 go test -tags swiftgoasmcgocall ./...  # 1 test file: parked runtime.asmcgocall
                                        #   carrier; does not link on go1.27
+go test -tags swiftstringprobe ./...   # 2 test files: escaping String closure
+                                       #   probe; externally driven, see below
+go test -tags swiftsetterprobe ./...   # 1 test file: escaping String setter
+                                       #   input probe; externally driven
 ```
 
 Use `-count=1` (results are not cacheable across SDK changes) and a long
@@ -66,6 +70,25 @@ SWIFTGO_COREAI_MODEL   absolute path to a loadable CoreAI .aimodel; required by
 SWIFTUI_SIBLING_REPO   the swiftui checkout TestM0CensusGate reads; without it
                        the census gate skips
 ```
+
+The two String probes are the opposite case. `swiftstringprobe` and
+`swiftsetterprobe` are driven entirely from outside the test binary, and each
+one fails rather than skips when its environment is absent -- deliberately, so
+that a bare `go test -tags swiftsetterprobe ./...` cannot read green without
+having run anything. Measured on this host, a bare tagged run of either reports
+`missing matched SWIFTGO_STRING_LIBRARY` and exits 1.
+
+```text
+SWIFTGO_STRING_LIBRARY  the built stringprep fixture dylib, and
+SWIFTGO_STRING_MODE     the arm to run; procedure in
+                        swiftclosure/testdata/stringprep.md
+SWIFTGO_SETTER_LIBRARY  the built setterprep fixture dylib, and
+SWIFTGO_SETTER_MODE     the arm to run; procedure in
+                        swiftclosure/testdata/setterprep.md
+```
+
+Neither probe adds production support: each is a bounded experiment whose
+contract is stated in the .md beside its fixture.
 
 ### No single host can evaluate every claim
 
