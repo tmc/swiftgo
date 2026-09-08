@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"os/exec"
 	"regexp"
 	"strings"
@@ -44,6 +45,61 @@ var recipeExempt = map[string]string{
 	"docs/specs/section5-gate-ledger-2026-08-25.md:3196":  "^TestS1GeneratedCallPlanTeeth$ is behind -tags swiftgenmutation, omitted here. IMMUTABLE",
 	"docs/specs/section5-gate-ledger-2026-08-25.md:3255":  "^TestSwiftgenMutationSuite$ is behind -tags swiftgenmutation, omitted here. IMMUTABLE",
 	"docs/specs/swiftui-t20-portability-2026-08-08.md:55": "names ^TestCgoRequired; the gate is TestCgoFreeSwiftCall. IMMUTABLE record",
+}
+
+// recipeRetired records a recipe that WAS runnable when its record was
+// written and stopped being so because this project later deleted the test it
+// names.
+//
+// That is a different defect from the one recipeExempt freezes, and the
+// difference is why it gets its own register rather than a fourteenth key
+// there. recipeExempt holds recipes that never ran on any day; its policy is
+// that the set cannot grow, because a recipe written against a test that does
+// not exist fails on the day it is written. A recipe invalidated by a later
+// deletion has no such day. Neither mechanical repair is available to it
+// either: docs/specs is immutable, so the record cannot be edited to name
+// today's test, and the named test cannot be restored, because the mechanism
+// it measured was removed with it.
+//
+// An entry is not a waiver. Each names the commit that removed the test, and
+// the check re-derives that claim rather than reading it: the commit must
+// resolve, must be an ancestor of HEAD, and its diff must actually delete a
+// declaration of that exact name. An entry whose recipe starts running again,
+// or whose deletion cannot be shown, fails the run — so a key here costs the
+// same as a key in recipeExempt and buys no silence.
+var recipeRetired = map[string]struct{ Test, Commit, Why string }{
+	"docs/specs/hpke-ciphersuite-order-independent-2026-08-22.md:114": {
+		Test:   "TestK6HPKECiphersuiteMovesExactlyFiveDeclarations",
+		Commit: "7655588",
+		Why: "7655588 admitted the value chain by shape and deleted the opt-in list of CryptoKit " +
+			"names this test measured, along with swiftgen/k6_hpke_darwin_test.go that held it. " +
+			"Restoring the test would restore a measurement of a mechanism the tree no longer has.",
+	},
+}
+
+// retiredWithTheTest reports whether commit's diff deletes a declaration of
+// test, and returns why it could not be shown otherwise.
+func retiredWithTheTest(t *testing.T, commit, test string) error {
+	t.Helper()
+	full, err := exec.Command("git", "-C", repoRoot, "rev-parse", "--verify", commit+"^{commit}").Output()
+	if err != nil {
+		return fmt.Errorf("commit %s does not resolve: %v", commit, err)
+	}
+	sha := strings.TrimSpace(string(full))
+	if err := exec.Command("git", "-C", repoRoot, "merge-base", "--is-ancestor", sha, "HEAD").Run(); err != nil {
+		return fmt.Errorf("commit %s is not an ancestor of HEAD", commit)
+	}
+	out, err := exec.Command("git", "-C", repoRoot, "show", "--format=", "-U0", sha).Output()
+	if err != nil {
+		return fmt.Errorf("git show %s: %v", commit, err)
+	}
+	want := "-func " + test + "("
+	for _, line := range strings.Split(string(out), "\n") {
+		if strings.HasPrefix(line, want) {
+			return nil
+		}
+	}
+	return fmt.Errorf("commit %s deletes no declaration of %s", commit, test)
 }
 
 // TestRecipesNameRunnableTests fails when a record tells a reader to run a
@@ -116,10 +172,26 @@ func TestRecipesNameRunnableTests(t *testing.T) {
 				if reason, frozen := recipeExempt[site]; frozen {
 					t.Errorf("%s: frozen as broken (%q) but now runs something; remove the key", site, reason)
 				}
+				if r, retired := recipeRetired[site]; retired {
+					t.Errorf("%s: retired with %s (%q) but now runs something; remove the key", site, r.Test, r.Why)
+				}
 				continue
 			}
 			seen[site] = true
 			if _, frozen := recipeExempt[site]; frozen {
+				continue
+			}
+			if r, retired := recipeRetired[site]; retired {
+				switch {
+				case why != "matches no declared test":
+					t.Errorf("%s: retired as deleted, but the recipe is broken for another reason: %s", site, why)
+				case top != r.Test:
+					t.Errorf("%s: retired against %s, but the recipe names %s", site, r.Test, top)
+				default:
+					if err := retiredWithTheTest(t, r.Commit, r.Test); err != nil {
+						t.Errorf("%s: retirement unproven: %v", site, err)
+					}
+				}
 				continue
 			}
 			t.Errorf("%s: `-run %s` %s.\n"+
@@ -135,8 +207,13 @@ func TestRecipesNameRunnableTests(t *testing.T) {
 			t.Errorf("recipeExempt has %s, which no longer matches a broken recipe; remove the key", site)
 		}
 	}
-	t.Logf("skipped %d non-literal filter(s); checked %d `go test -run` recipe(s) across %d record(s) against %d declared tests; %d frozen",
-		placeholders, recipes, len(files), len(decls), len(recipeExempt))
+	for site := range recipeRetired {
+		if !seen[site] {
+			t.Errorf("recipeRetired has %s, which no longer matches a broken recipe; remove the key", site)
+		}
+	}
+	t.Logf("skipped %d non-literal filter(s); checked %d `go test -run` recipe(s) across %d record(s) against %d declared tests; %d frozen, %d retired",
+		placeholders, recipes, len(files), len(decls), len(recipeExempt), len(recipeRetired))
 }
 
 // runnableFilter reports whether a filter is a literal command a reader could
