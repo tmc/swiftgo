@@ -3,6 +3,7 @@
 package swiftgen
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -30,24 +31,24 @@ func TestS0StringFixtureInterfaceNames(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(parsed.Decls) != 6 {
-		t.Fatalf("decls=%d, want 6", len(parsed.Decls))
+	if len(parsed.Decls) != 7 {
+		t.Fatalf("decls=%d, want 7", len(parsed.Decls))
 	}
-	for i, want := range []string{"installA", "installB", "readA", "readB", "clearA", "clearB"} {
+	for i, want := range []string{"installA", "installB", "installNull", "readA", "readB", "clearA", "clearB"} {
 		if got := parsed.Decls[i].Name; got != want {
 			t.Errorf("decl %d name=%q, want %q; decl=%+v", i, got, want, parsed.Decls[i])
 		}
 		swiftinterface.Classify(&parsed.Decls[i], 0)
 	}
-	g := Generator{Module: "stringprep", Header: parsed.Header, MinimumMacOS: "26.0", Library: lib, Decls: parsed.Decls, Probe: resolveAll, VoidFuncs: []string{"installA", "installB", "clearA", "clearB"}}
+	g := Generator{Module: "stringprep", Header: parsed.Header, MinimumMacOS: "26.0", Library: lib, Decls: parsed.Decls, Probe: resolveAll, VoidFuncs: []string{"installA", "installB", "installNull", "clearA", "clearB"}}
 	res, err := g.Generate()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(res.Bound) != 6 || len(res.Refused) != 0 {
+	if len(res.Bound) != 7 || len(res.Refused) != 0 {
 		t.Fatalf("bound=%+v refused=%+v", res.Bound, res.Refused)
 	}
-	for i, want := range []string{"InstallA", "InstallB", "ReadA", "ReadB", "ClearA", "ClearB"} {
+	for i, want := range []string{"InstallA", "InstallB", "InstallNull", "ReadA", "ReadB", "ClearA", "ClearB"} {
 		if got := res.Bound[i].GoName; got != want {
 			t.Errorf("binding %d GoName=%q, want %q", i, got, want)
 		}
@@ -55,6 +56,76 @@ func TestS0StringFixtureInterfaceNames(t *testing.T) {
 			t.Errorf("binding %s has empty symbol", want)
 		}
 	}
+	res.Files["s0_generated_consumer_test.go"] = []byte(fmt.Sprintf(`package stringprep
+
+import (
+	"errors"
+	"fmt"
+	"testing"
+)
+
+func TestS0GeneratedStringConsumer(t *testing.T) {
+	h, err := Open(%q)
+	if err != nil { t.Fatal(err) }
+	defer h.Close()
+	a := "initial A"
+	b := "initial B"
+	ca, err := h.NewCallbackString(func() string { return a })
+	if err != nil { t.Fatal(err) }
+	cb, err := h.NewCallbackString(func() string { return b })
+	if err != nil { t.Fatal(err) }
+	if err := h.InstallA(ca); err != nil { t.Fatal(err) }
+	if err := h.InstallB(cb); err != nil { t.Fatal(err) }
+	for _, v := range []string{"", "ascii", "héllø世界", "a\x00b", "a heap-backed String value that is long enough", "changed after install"} {
+		a, b = v, "B:"+v
+			gotA, err := h.ReadA(); if err != nil || gotA != a { t.Fatalf("A=%%q, %%v, want %%q", gotA, err, a) }
+		gotB, err := h.ReadB(); if err != nil || gotB != b { t.Fatalf("B=%%q, %%v, want %%q", gotB, err, b) }
+	}
+	panicCallback, err := h.NewCallbackString(func() string { panic("S0 contained panic") })
+	if err != nil { t.Fatal(err) }
+	if err := h.InstallA(panicCallback); err != nil { t.Fatal(err) }
+	got, err := h.ReadA(); if err != nil || got != "" { t.Fatalf("panic A=%%q, %%v", got, err) }
+	if panicCallback.Err() == nil { t.Fatal("contained panic was not recorded") }
+	if err := h.InstallA(ca); err != nil { t.Fatal(err) }
+	if err := panicCallback.Close(); err != nil { t.Fatal(err) }
+	if err := ca.Close(); err != nil { t.Fatal(err) }
+	got, err = h.ReadA(); if err != nil || got != "" { t.Fatalf("revoked A=%%q, %%v", got, err) }
+	if !errors.Is(ca.Err(), ErrCallbackRevoked) { t.Fatalf("revoked error=%%v", ca.Err()) }
+	got, err = h.ReadB(); if err != nil || got != b { t.Fatalf("B after A close=%%q, %%v", got, err) }
+	if err := h.ClearA(); err != nil { t.Fatal(err) }
+	if err := h.ClearB(); err != nil { t.Fatal(err) }
+	if err := cb.Close(); err != nil { t.Fatal(err) }
+	fmt.Println("{\"arm\":\"generated-string-full\",\"status\":\"PASS\",\"fixed\":\"PASS\",\"contexts\":\"PASS\",\"panic\":\"PASS\",\"revocation\":\"PASS\",\"foreign-clear\":\"PASS\"}")
+}
+
+func TestS0GeneratedStringConsumerNull(t *testing.T) {
+	h, err := Open(%q)
+	if err != nil { t.Fatal(err) }
+	defer h.Close()
+	if err := h.InstallNull(); err != nil { t.Fatal(err) }
+	gotA, err := h.ReadA(); if err != nil || gotA != "" { t.Fatalf("null A=%%q, %%v", gotA, err) }
+	gotB, err := h.ReadB(); if err != nil || gotB != "" { t.Fatalf("null B=%%q, %%v", gotB, err) }
+	if err := h.ClearA(); err != nil { t.Fatal(err) }
+	if err := h.ClearB(); err != nil { t.Fatal(err) }
+	fmt.Println("{\"arm\":\"generated-string-null\",\"status\":\"PASS\",\"go-callbacks\":0}")
+}
+
+func TestS0GeneratedStringConsumerSemanticAlternate(t *testing.T) {
+	h, err := Open(%q)
+	if err != nil { t.Fatal(err) }
+	defer h.Close()
+	a, b := "A", "B"
+	ca, err := h.NewCallbackString(func() string { return a }); if err != nil { t.Fatal(err) }
+	cb, err := h.NewCallbackString(func() string { return b }); if err != nil { t.Fatal(err) }
+	defer ca.Close(); defer cb.Close()
+	if err := h.InstallA(cb); err != nil { t.Fatal(err) }
+	if err := h.InstallB(ca); err != nil { t.Fatal(err) }
+	got, err := h.ReadA(); if err != nil { t.Fatal(err) }
+	fmt.Println("{\"arm\":\"generated-string-semantic-alternate\",\"status\":\"SEMANTIC-FAIL\"}")
+	if got != a { t.Fatalf("semantic mismatch: ReadA=%%q, want %%q", got, a) }
+	t.Fatal("semantic alternate did not fail")
+}
+`, lib, lib, lib))
 	outDir := s0WriteGeneratedPackage(t, res.Files)
 	cmd = exec.Command("go", "test", "-run", "^$", ".")
 	cmd.Dir = outDir
@@ -62,6 +133,34 @@ func TestS0StringFixtureInterfaceNames(t *testing.T) {
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("generated package does not compile cgo-free: %v\n%s", err, out)
 	}
+	cmd = exec.Command("go", "test", "-count=1", "-v", "-run", "^TestS0GeneratedStringConsumer$", "-timeout=45s", ".")
+	cmd.Dir = outDir
+	cmd.Env = append(os.Environ(), "GOWORK=off", "CGO_ENABLED=0")
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("generated consumer: %v\n%s", err, out)
+	} else if !strings.Contains(string(out), `"arm":"generated-string-full","status":"PASS"`) {
+		t.Fatalf("generated consumer omitted JSON receipt:\n%s", out)
+	} else {
+		t.Logf("generated full child:\n%s", out)
+	}
+	cmd = exec.Command("go", "test", "-count=1", "-v", "-run", "^TestS0GeneratedStringConsumerNull$", "-timeout=45s", ".")
+	cmd.Dir = outDir
+	cmd.Env = append(os.Environ(), "GOWORK=off", "CGO_ENABLED=0")
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("generated null consumer: %v\n%s", err, out)
+	} else if !strings.Contains(string(out), `"arm":"generated-string-null","status":"PASS","go-callbacks":0`) {
+		t.Fatalf("generated null consumer omitted JSON receipt:\n%s", out)
+	} else {
+		t.Logf("generated null child:\n%s", out)
+	}
+	cmd = exec.Command("go", "test", "-count=1", "-v", "-run", "^TestS0GeneratedStringConsumerSemanticAlternate$", "-timeout=45s", ".")
+	cmd.Dir = outDir
+	cmd.Env = append(os.Environ(), "GOWORK=off", "CGO_ENABLED=0")
+	out, err := cmd.CombinedOutput()
+	if err == nil || !strings.Contains(string(out), `"arm":"generated-string-semantic-alternate","status":"SEMANTIC-FAIL"`) || !strings.Contains(string(out), "semantic mismatch:") {
+		t.Fatalf("generated semantic alternate did not fail semantically: %v\n%s", err, out)
+	}
+	t.Logf("generated semantic alternate child:\n%s", out)
 }
 
 func s0WriteGeneratedPackage(t *testing.T, files map[string][]byte) string {
