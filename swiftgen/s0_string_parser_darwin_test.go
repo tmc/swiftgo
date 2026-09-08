@@ -31,10 +31,10 @@ func TestS0StringFixtureInterfaceNames(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(parsed.Decls) != 7 {
-		t.Fatalf("decls=%d, want 7", len(parsed.Decls))
+	if len(parsed.Decls) != 11 {
+		t.Fatalf("decls=%d, want 11", len(parsed.Decls))
 	}
-	for i, want := range []string{"installA", "installB", "installNull", "readA", "readB", "clearA", "clearB"} {
+	for i, want := range []string{"installA", "installB", "installNull", "readA", "readB", "ownerAObserved", "ownerAAlive", "ownerBObserved", "ownerBAlive", "clearA", "clearB"} {
 		if got := parsed.Decls[i].Name; got != want {
 			t.Errorf("decl %d name=%q, want %q; decl=%+v", i, got, want, parsed.Decls[i])
 		}
@@ -45,10 +45,10 @@ func TestS0StringFixtureInterfaceNames(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(res.Bound) != 7 || len(res.Refused) != 0 {
+	if len(res.Bound) != 11 || len(res.Refused) != 0 {
 		t.Fatalf("bound=%+v refused=%+v", res.Bound, res.Refused)
 	}
-	for i, want := range []string{"InstallA", "InstallB", "InstallNull", "ReadA", "ReadB", "ClearA", "ClearB"} {
+	for i, want := range []string{"InstallA", "InstallB", "InstallNull", "ReadA", "ReadB", "OwnerAObserved", "OwnerAAlive", "OwnerBObserved", "OwnerBAlive", "ClearA", "ClearB"} {
 		if got := res.Bound[i].GoName; got != want {
 			t.Errorf("binding %d GoName=%q, want %q", i, got, want)
 		}
@@ -81,7 +81,15 @@ func TestS0GeneratedStringConsumer(t *testing.T) {
 			gotA, err := h.ReadA(); if err != nil || gotA != a { t.Fatalf("A=%%q, %%v, want %%q", gotA, err, a) }
 		gotB, err := h.ReadB(); if err != nil || gotB != b { t.Fatalf("B=%%q, %%v, want %%q", gotB, err, b) }
 	}
-	panicCallback, err := h.NewCallbackString(func() string { panic("S0 contained panic") })
+		a = "native owner observation must use heap-backed storage"
+		gotA, err := h.ReadA(); if err != nil || gotA != a { t.Fatalf("owner A=%%q, %%v, want %%q", gotA, err, a) }
+		observed, err := h.OwnerAObserved(); if err != nil || !observed { t.Fatalf("owner observation=%%v, %%v", observed, err) }
+		alive, err := h.OwnerAAlive(); if err != nil || alive { t.Fatalf("owner after generated release=%%v, %%v", alive, err) }
+		b = "native owner observation must use distinct heap-backed storage"
+		gotB, err := h.ReadB(); if err != nil || gotB != b { t.Fatalf("owner B=%%q, %%v, want %%q", gotB, err, b) }
+		observed, err = h.OwnerBObserved(); if err != nil || !observed { t.Fatalf("owner B observation=%%v, %%v", observed, err) }
+		alive, err = h.OwnerBAlive(); if err != nil || alive { t.Fatalf("owner B after generated release=%%v, %%v", alive, err) }
+		panicCallback, err := h.NewCallbackString(func() string { panic("S0 contained panic") })
 	if err != nil { t.Fatal(err) }
 	if err := h.InstallA(panicCallback); err != nil { t.Fatal(err) }
 	got, err := h.ReadA(); if err != nil || got != "" { t.Fatalf("panic A=%%q, %%v", got, err) }
@@ -116,6 +124,28 @@ func TestS0GeneratedStringConsumerNull(t *testing.T) {
 	fmt.Println("{\"arm\":\"generated-string-null\",\"status\":\"PASS\",\"go-callbacks\":0}")
 }
 
+func TestS0GeneratedStringConsumerReleaseOmitted(t *testing.T) {
+	h, err := Open(%q)
+	if err != nil { t.Fatal(err) }
+	defer h.Close()
+	a := "native owner omission must use heap-backed storage"
+	b := "native owner omission must use distinct heap-backed storage"
+	ca, err := h.NewCallbackString(func() string { return a }); if err != nil { t.Fatal(err) }
+	cb, err := h.NewCallbackString(func() string { return b }); if err != nil { t.Fatal(err) }
+	defer ca.Close()
+	defer cb.Close()
+	if err := h.InstallA(ca); err != nil { t.Fatal(err) }
+	if err := h.InstallB(cb); err != nil { t.Fatal(err) }
+	got, err := h.ReadA(); if err != nil || got != a { t.Fatalf("omitted A=%%q, %%v", got, err) }
+	observed, err := h.OwnerAObserved(); if err != nil || !observed { t.Fatalf("omitted observation=%%v, %%v", observed, err) }
+	alive, err := h.OwnerAAlive(); if err != nil || !alive { t.Fatalf("omitted owner alive=%%v, %%v", alive, err) }
+	got, err = h.ReadB(); if err != nil || got != b { t.Fatalf("omitted B=%%q, %%v", got, err) }
+	observed, err = h.OwnerBObserved(); if err != nil || !observed { t.Fatalf("omitted B observation=%%v, %%v", observed, err) }
+	alive, err = h.OwnerBAlive(); if err != nil || !alive { t.Fatalf("omitted B owner alive=%%v, %%v", alive, err) }
+	fmt.Println("{\"arm\":\"generated-string-release-omitted\",\"status\":\"OWNERSHIP-FAIL\"}")
+	t.Fatal("ownership mismatch: omitted generated String result release retained native owner")
+}
+
 func TestS0GeneratedStringConsumerSemanticAlternate(t *testing.T) {
 	h, err := Open(%q)
 	if err != nil { t.Fatal(err) }
@@ -131,7 +161,7 @@ func TestS0GeneratedStringConsumerSemanticAlternate(t *testing.T) {
 	if got != a { t.Fatalf("semantic mismatch: ReadA=%%q, want %%q", got, a) }
 	t.Fatal("semantic alternate did not fail")
 }
-`, lib, lib, lib))
+`, lib, lib, lib, lib))
 	outDir := s0WriteGeneratedPackage(t, res.Files)
 	cmd = exec.Command("go", "test", "-run", "^$", ".")
 	cmd.Dir = outDir
@@ -159,14 +189,43 @@ func TestS0GeneratedStringConsumerSemanticAlternate(t *testing.T) {
 	} else {
 		t.Logf("generated null child:\n%s", out)
 	}
+	mutated := s0OmitGeneratedStringRelease(t, res.Files)
+	mutationDir := s0WriteGeneratedPackage(t, mutated)
+	cmd = exec.Command("go", "test", "-count=1", "-v", "-run", "^TestS0GeneratedStringConsumerReleaseOmitted$", "-timeout=45s", ".")
+	cmd.Dir = mutationDir
+	cmd.Env = append(os.Environ(), "GOWORK=off", "CGO_ENABLED=0")
+	out, err := cmd.CombinedOutput()
+	if err == nil || !strings.Contains(string(out), `"arm":"generated-string-release-omitted","status":"OWNERSHIP-FAIL"`) || !strings.Contains(string(out), "ownership mismatch: omitted generated String result release retained native owner") {
+		t.Fatalf("generated result-release mutation did not fail by ownership: %v\n%s", err, out)
+	}
+	t.Logf("generated release-omitted child:\n%s", out)
 	cmd = exec.Command("go", "test", "-count=1", "-v", "-run", "^TestS0GeneratedStringConsumerSemanticAlternate$", "-timeout=45s", ".")
 	cmd.Dir = outDir
 	cmd.Env = append(os.Environ(), "GOWORK=off", "CGO_ENABLED=0")
-	out, err := cmd.CombinedOutput()
+	out, err = cmd.CombinedOutput()
 	if err == nil || !strings.Contains(string(out), `"arm":"generated-string-semantic-alternate","status":"SEMANTIC-FAIL"`) || !strings.Contains(string(out), "semantic mismatch:") {
 		t.Fatalf("generated semantic alternate did not fail semantically: %v\n%s", err, out)
 	}
 	t.Logf("generated semantic alternate child:\n%s", out)
+}
+
+func s0OmitGeneratedStringRelease(t *testing.T, files map[string][]byte) map[string][]byte {
+	t.Helper()
+	const release = "if err := ret.Release(); err != nil {"
+	mutated := make(map[string][]byte, len(files))
+	changed := 0
+	for name, data := range files {
+		copy := append([]byte(nil), data...)
+		if n := strings.Count(string(copy), release); n != 0 {
+			copy = []byte(strings.ReplaceAll(string(copy), release, "if false { // S0 mutation: omit generated String result release"))
+			changed += n
+		}
+		mutated[name] = copy
+	}
+	if changed != 2 {
+		t.Fatalf("result-release mutation changed %d generated methods, want 2", changed)
+	}
+	return mutated
 }
 
 func s0WriteGeneratedPackage(t *testing.T, files map[string][]byte) string {
