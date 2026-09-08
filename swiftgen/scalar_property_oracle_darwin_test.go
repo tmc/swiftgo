@@ -206,7 +206,7 @@ public struct NarrowScalarFixture {
 		Module: modname, Library: dylib, Interface: iface,
 		Header: parsed.Header, MinimumMacOS: "13.0",
 		Decls: parsed.Decls, Protocols: parsed.Protocols, Typealiases: parsed.Typealiases,
-		Probe: probe,
+		Probe:      probe,
 		SwiftFlags: []string{"-I", tmpdir, "-L", tmpdir, "-lnarrow"},
 	}
 	res, err := g.Generate()

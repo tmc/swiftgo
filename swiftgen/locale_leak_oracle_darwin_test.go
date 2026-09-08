@@ -14,9 +14,9 @@ import (
 
 // TestLocaleReceiverWithLeakAndRoundTrip tests a resilient struct with a String property
 // (LocaleFixture.init(identifier: String)) proving:
-// 1. GREEN arm: Differential round-trip assertion (Identifier() == "en_US").
-// 2. Ownership / Leak Balance: String parameter (+0 guaranteed) and String result (+1 ARC)
-//    execute without memory leakage across repeated cycles.
+//  1. GREEN arm: Differential round-trip assertion (Identifier() == "en_US").
+//  2. Ownership / Leak Balance: String parameter (+0 guaranteed) and String result (+1 ARC)
+//     execute without memory leakage across repeated cycles.
 func TestLocaleReceiverWithLeakAndRoundTrip(t *testing.T) {
 	swiftSrc := `
 import Foundation
@@ -64,7 +64,7 @@ public struct LocaleFixture {
 		Module: modname, Library: dylib, Interface: iface,
 		Header: parsed.Header, MinimumMacOS: "13.0",
 		Decls: parsed.Decls, Protocols: parsed.Protocols, Typealiases: parsed.Typealiases,
-		Probe: probe,
+		Probe:      probe,
 		SwiftFlags: []string{"-I", tmpdir, "-L", tmpdir, "-llocalefixture"},
 	}
 	res, err := g.Generate()

@@ -15,13 +15,13 @@ import (
 
 // TestMultiInitializerDifferentialAndPolarityOracle tests multi-initializer support
 // on resilient structs, ensuring that:
-// 1. Overloaded initializers (init(left: Int), init(right: Int)) emit distinct constructors
-//    (NewOverloadFixtureWithLeft, NewOverloadFixtureWithRight) and evaluate to asymmetric values.
-// 2. Collision initializers (init(value: Int), init(value: String)) disambiguate to
-//    NewCollisionFixtureWithValueInt and NewCollisionFixtureWithValueString with asymmetric values.
-// 3. GREEN arm: Differential testing against compiled Swift library passes.
-// 4. RED arm 1 (Cross-wiring overload): Swapping left/right constructor plans fails differential testing.
-// 5. RED arm 2 (Cross-wiring collision): Swapping Int/String constructor plans fails differential testing.
+//  1. Overloaded initializers (init(left: Int), init(right: Int)) emit distinct constructors
+//     (NewOverloadFixtureWithLeft, NewOverloadFixtureWithRight) and evaluate to asymmetric values.
+//  2. Collision initializers (init(value: Int), init(value: String)) disambiguate to
+//     NewCollisionFixtureWithValueInt and NewCollisionFixtureWithValueString with asymmetric values.
+//  3. GREEN arm: Differential testing against compiled Swift library passes.
+//  4. RED arm 1 (Cross-wiring overload): Swapping left/right constructor plans fails differential testing.
+//  5. RED arm 2 (Cross-wiring collision): Swapping Int/String constructor plans fails differential testing.
 func TestMultiInitializerDifferentialAndPolarityOracle(t *testing.T) {
 	swiftSrc := `
 import Foundation

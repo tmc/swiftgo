@@ -577,4 +577,3 @@ internal struct InternalStruct {
 		}
 	}
 }
-
