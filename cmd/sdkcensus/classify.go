@@ -138,6 +138,23 @@ var mechanisms = []Mechanism{
 			"certified by this finite enumeration. See " +
 			"docs/specs/final-tractability-mechanisms-2026-09-07.md.",
 	},
+	{
+		Name:  "noreturn-result",
+		Class: Impossible,
+		Basis: "The retained population is 18 rows, and every one is a get-only " +
+			"var whose declared result type is Swift.Never: seventeen named " +
+			"body and one named tableColumnBody, across SwiftUI, SwiftUICore, " +
+			"Charts, ExtensionKit and _StoreKit_SwiftUI. Never is an " +
+			"uninhabited enum, so the getter has no value to hand back and " +
+			"traps instead of returning; the refusal names the declared result " +
+			"type, not a lowering this project has not measured. Measured in " +
+			"/Volumes/tmc/go/src/github.com/tmc/swiftgo, host m4max.local, " +
+			"macOS 26.6.2, SDK MacOSX 26.5, target macOS 26.0, on the census " +
+			"run that landed the census-hygiene relabel. The conclusion is " +
+			"limited to these callable declaration rows: a Never-typed " +
+			"declaration of some other kind is not certified by this " +
+			"enumeration.",
+	},
 
 	{
 		Name:  "async",
@@ -437,6 +454,13 @@ var rules = []partitionRule{
 	{Mechanism: "type-lowering", All: []string{"packs field rawValue into part of a word"}, Not: nil, Pattern: `^((parameter [0-9]+ has type|result type) "[^"\n]+": )?frozen struct [^;\n]+ packs field rawValue into part of a word, which is unmeasured$`, ShapeContext: true},
 	{Mechanism: "type-lowering", All: []string{"unsupported-shape: unreadable parameter type"}, Not: nil, Pattern: `^unsupported-shape: unreadable parameter type$`},
 	{Mechanism: "type-lowering", All: []string{"key-path:"}, Not: nil, Pattern: `^key-path: (erased key path (parameter|result); the root and value types are not in the type|reference-writable key path (parameter|result); the class-root setter is unmeasured|key path (parameter|result); the value is a runtime-built class instance no binding constructs)$`},
+
+	// The two clauses the census-hygiene relabel introduced. They are
+	// appended rather than filed beside their kin because every rule above
+	// is addressed by index from classifier-controls-v1.json; their own
+	// controls are in classifier-census-hygiene-v1.json.
+	{Mechanism: "noreturn-result", All: []string{"noreturn result:"}, Not: nil, Pattern: `^noreturn result: a Never-typed getter does not return; no call plan can read a result$`},
+	{Mechanism: "property-accessor", All: []string{"the receiver path refused"}, Not: nil, Pattern: `^owned value property: the parent declares [0-9]+ initializer\(s\) the receiver path refused, and only an init-less struct's getters are read on an owned value$`},
 }
 
 // Rule patterns compile once. An invalid grammar disables classification and

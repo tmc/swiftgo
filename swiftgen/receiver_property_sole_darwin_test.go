@@ -59,12 +59,16 @@ func TestReceiverPropertyTypeSoleCounterfactual(t *testing.T) {
 	// 495 until the main-pi-session merge: twelve of the properties
 	// are out of reach at macOS 26.0 and are now named unavailable
 	// before their type is looked at.
-	// 483 -> 473 with the Double?/Float? property lowering
-	// (docs/specs/optfloat-prop-2026-09-03.md): ten Optional<floating>
-	// properties leave this family, three accepted (the Double? getters of
-	// ProgressiveImmersionStyle) and seven refused one step later, by
-	// their accessor.
-	if got, want := len(target), 473; got != want {
+	// Two independent tens leave this family, and they are disjoint.
+	// The Double?/Float? property lowering
+	// (docs/specs/optfloat-prop-2026-09-03.md) takes ten
+	// Optional<floating> properties out, three accepted (the Double?
+	// getters of ProgressiveImmersionStyle) and seven refused one step
+	// later by their accessor. Census hygiene
+	// (docs/specs/census-hygiene-2026-09-03.md) takes ten Never-typed
+	// getters out, named "noreturn result" before the type table is
+	// consulted. 483 -> 473 on either alone, 463 together.
+	if got, want := len(target), 463; got != want {
 		t.Fatalf("receiver property type population = %d, want %d", got, want)
 	}
 
@@ -81,9 +85,12 @@ func TestReceiverPropertyTypeSoleCounterfactual(t *testing.T) {
 
 	// 480 -> 470 with the Double?/Float? property lowering: the ten
 	// Optional<floating> rows that left the population were all headed
-	// here (docs/specs/optfloat-prop-2026-09-03.md).
+	// here (docs/specs/optfloat-prop-2026-09-03.md). 470 -> 460 with
+	// census hygiene, whose ten Never-typed getters were headed here too
+	// (docs/specs/census-hygiene-2026-09-03.md); the two sets are
+	// disjoint, so the population's 483 -> 463 arrives here entire.
 	wantBlockers := map[string]int{
-		"property accessor is unresolved or unsupported":                                          470,
+		"property accessor is unresolved or unsupported":                                          460,
 		"accessor-coroutine: coroutine accessor _modify; the yield-once convention is unmeasured": 3,
 	}
 	if got := receiverPropertyExpectedNext(parsed.Decls, target); !reflect.DeepEqual(got, wantBlockers) {
@@ -127,9 +134,14 @@ func TestReceiverPropertyTypeSoleCounterfactual(t *testing.T) {
 	}
 	wantOwned := map[string]int{
 		"owned value property: a setter on a String or Optional property is unmeasured, and propertyBinding refuses the pair before it could drop the setter": 4,
-		// 5 -> 4: b3c9e6e refuses one of these getters earlier, as a
-		// member of a parent that is not client-visible.
-		"owned value property: the getter did not bind": 4,
+		// Census hygiene (docs/specs/census-hygiene-2026-09-03.md)
+		// renames this family: the rows that read "the getter did not
+		// bind" are rawValue getters of OptionSet structs
+		// (SubmitTriggers, DatePickerComponents, ...) whose
+		// init(rawValue:) the receiver path refused, and the reason now
+		// says so. b3c9e6e had already taken one of the five out, as a
+		// member of a parent that is not client-visible: 5 -> 4.
+		"owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value": 4,
 	}
 	if !reflect.DeepEqual(gotOwned, wantOwned) {
 		t.Fatalf("owned-value refinements of the accessor blocker = %#v, want %#v", gotOwned, wantOwned)

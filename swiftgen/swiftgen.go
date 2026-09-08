@@ -207,7 +207,11 @@ type Generator struct {
 	// formed but built no receiver because the type declares no direct
 	// initializer. receiverBindings fills it; ownedValueProperties reads
 	// it for a type a call hands back as an owned value.
-	initlessGroups       map[string]*receiverGroup
+	initlessGroups map[string]*receiverGroup
+	// unwrappedGroups holds every group that formed and built no
+	// receiver, init-less or not, so a refusal on a member of an owned
+	// value can say which of the two it is.
+	unwrappedGroups      map[string]*receiverGroup
 	measureClassDispatch classDispatchSole
 	measureClassReceiver bool
 	// measureReceiverPropertyType lifts only receiverRefusalKind's
@@ -1795,6 +1799,17 @@ func unsupportedNonFinalClassFunction(d *swiftinterface.Decl) bool {
 }
 
 func (g *Generator) receiverRefusalKind(d *swiftinterface.Decl, conformanceAdmitted bool) string {
+	if nominalKind(d.Kind) {
+		// A nested type declaration is a member of its parent the way a
+		// method is, so it reaches this switch; but it is not a callable,
+		// and every arm below is about how a call would be made. The
+		// reason is the one bindFunction gives a top-level nominal, so
+		// the census reads both under one unreachable prefix instead of
+		// counting 1,379 struct, enum, and class declarations behind
+		// "receiver method is ambiguous or unsupported" and "receiver
+		// parent is not a resilient struct".
+		return "not a function; only functions are bound"
+	}
 	if d.Kind == swiftinterface.KindDeinit {
 		return "deinitializer is not callable from Go"
 	}
@@ -1825,6 +1840,14 @@ func (g *Generator) receiverRefusalKind(d *swiftinterface.Decl, conformanceAdmit
 				return "static receiver property is unsupported"
 			}
 			return verdictReason(d)
+		}
+		if len(d.Results) == 1 && strings.TrimSpace(d.Results[0]) == "Swift.Never" {
+			// A getter typed Never does not return: the callee traps
+			// after whatever it does, and the result registers hold
+			// nothing a plan could read. That is a fact about the
+			// declaration, not about a lowering this lacks, so it is
+			// named apart from "unsupported property type".
+			return noreturnResultReason
 		}
 		goRes, ok := propertyGoType(d.Results[0])
 		_, isEnum := g.propertyEnumShape(d.Results[0])
@@ -2859,6 +2882,7 @@ func (g *Generator) receiverBindings() ([]ReceiverBinding, map[*swiftinterface.D
 
 	var out []ReceiverBinding
 	g.initlessGroups = make(map[string]*receiverGroup)
+	g.unwrappedGroups = make(map[string]*receiverGroup)
 	for _, gr := range groups {
 		r, refused, ok := g.buildReceiverBinding(gr)
 		for d, why := range refused {
@@ -2868,6 +2892,7 @@ func (g *Generator) receiverBindings() ([]ReceiverBinding, map[*swiftinterface.D
 			out = append(out, r)
 			continue
 		}
+		g.unwrappedGroups[gr.name] = gr
 		// A struct group with no direct initializer builds no
 		// receiver, and before this its members could only be refused.
 		// The group is kept: a value of the type that a call hands back
@@ -3938,9 +3963,22 @@ func propertyGoTypeSupported(goResult string) bool {
 	}
 }
 
+// noreturnResultReason is the refusal for a getter whose result type is
+// Swift.Never. cmd/sdkcensus marks the prefix unreachable.
+const noreturnResultReason = "noreturn result: a Never-typed getter does not return; no call plan can read a result"
+
 func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nominal, isClass bool) (PropertyBinding, bool) {
+	pb, why := g.propertyBindingRefusal(d, kind, isClass)
+	return pb, why == ""
+}
+
+// propertyBindingRefusal is [Generator.propertyBinding] with the reason it
+// did not bind: "" when it did. The owned-value accounting reports the
+// reason, because "the getter did not bind" named nothing a reader could
+// act on.
+func (g *Generator) propertyBindingRefusal(d *swiftinterface.Decl, kind swiftmangle.Nominal, isClass bool) (PropertyBinding, string) {
 	if d.Name == "" || d.IsStatic || len(d.Results) != 1 {
-		return PropertyBinding{}, false
+		return PropertyBinding{}, "not an instance property with one result"
 	}
 	goResult, ok := propertyGoType(d.Results[0])
 	enumResult, isEnum := g.propertyEnumShape(d.Results[0])
@@ -3963,15 +4001,15 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 		// same module would mangle correctly and one of a foreign or
 		// retargeted extension would not, and nothing here can tell the
 		// caller which it got, so both are refused.
-		return PropertyBinding{}, false
+		return PropertyBinding{}, "property of an extension; the accessor mangler carries one module"
 	}
 	module := g.manglingModuleOf(d)
 	if module == "" {
-		return PropertyBinding{}, false
+		return PropertyBinding{}, "no mangling module for the parent type"
 	}
 	for _, accessor := range d.Accessors {
 		if accessor == "_read" || accessor == "_modify" || accessor == "unsafeAddress" || accessor == "unsafeMutableAddress" {
-			return PropertyBinding{}, false
+			return PropertyBinding{}, "coroutine or addressor accessor " + accessor
 		}
 	}
 	if g.propertyBindingVisit != nil {
@@ -3992,33 +4030,33 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 	// parameter rendered as int64; keep that distinct shape refused. A
 	// Float setter is measured (TestTypeLowerProperties) and admitted.
 	if (goResult != "int" && goResult != "bool" && goResult != "float64" && goResult != "float32") && hasSetter {
-		return PropertyBinding{}, false
+		return PropertyBinding{}, "a setter on a " + goResult + " property is unmeasured"
 	}
 	if !hasGetter {
-		return PropertyBinding{}, false
+		return PropertyBinding{}, "no getter accessor"
 	}
 	kinds := g.manglingTypeKinds(module, d.ParentType, d.Results)
 	getter, err := swiftmangle.MangleAccessor(swiftmangle.Property{Module: module, Nominal: d.ParentType, NominalKind: kind, Name: d.Name, Type: d.Results[0], TypeKinds: kinds}, swiftmangle.Get)
 	if err != nil {
-		return PropertyBinding{}, false
+		return PropertyBinding{}, "getter mangler: " + err.Error()
 	}
 	if isClass && !d.IsFinal && !d.ParentFinal {
 		getter = swiftdispatch.ThunkSymbol(getter)
 	}
-	if g.Probe(getter) != nil && !(isClass && !d.IsFinal && !d.ParentFinal) {
-		return PropertyBinding{}, false
+	if err := g.Probe(getter); err != nil && !(isClass && !d.IsFinal && !d.ParentFinal) {
+		return PropertyBinding{}, "getter symbol " + getter + " did not probe: " + err.Error()
 	}
 	var setter string
 	if hasSetter {
 		setter, err = swiftmangle.MangleAccessor(swiftmangle.Property{Module: module, Nominal: d.ParentType, NominalKind: kind, Name: d.Name, Type: d.Results[0], TypeKinds: kinds}, swiftmangle.Set)
 		if err != nil {
-			return PropertyBinding{}, false
+			return PropertyBinding{}, "setter mangler: " + err.Error()
 		}
 		if isClass && !d.IsFinal && !d.ParentFinal {
 			setter = swiftdispatch.ThunkSymbol(setter)
 		}
-		if g.Probe(setter) != nil && !(isClass && !d.IsFinal && !d.ParentFinal) {
-			return PropertyBinding{}, false
+		if err := g.Probe(setter); err != nil && !(isClass && !d.IsFinal && !d.ParentFinal) {
+			return PropertyBinding{}, "setter symbol " + setter + " did not probe: " + err.Error()
 		}
 	}
 	// A String getter answers in TWO registers: the count-and-flags word in
@@ -4071,7 +4109,7 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 			Args:   []swiftcall.ArgSpec{setterArg},
 		}
 	}
-	return pb, true
+	return pb, ""
 }
 
 func (g *Generator) subscriptBinding(d *swiftinterface.Decl, kind swiftmangle.Nominal, isClass bool) (SubscriptBinding, bool) {

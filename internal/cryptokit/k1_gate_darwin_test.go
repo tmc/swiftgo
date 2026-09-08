@@ -585,11 +585,18 @@ const (
 // the private keys' publicKey getters, bound now that the public keys have
 // wrappers. The slice alone reached 89; the other 18 are the join of the
 // two admissions, which neither branch could bind by itself.
+// Census hygiene (docs/specs/census-hygiene-2026-09-03.md): a nested struct,
+// enum or class declaration is refused as "not a function" by
+// receiverRefusalKind, instead of by whichever arm its parent reached first.
+// 70 rows move here from the parent arm -- "receiver parent is not a
+// resilient struct" 83 -> 13, "not a function; only functions are bound"
+// 36 -> 106 -- and no other reason moves. Accepted stays 123 and refused
+// 494: a pure re-labeling, so K5, K6 and K7 are untouched.
 var k1TopRefusals = map[string]int{
 	"unsupported property type":                 102,
-	"receiver parent is not a resilient struct": 83,
+	"receiver parent is not a resilient struct": 13,
 	"generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired":        50,
-	"not a function; only functions are bound":                                                                  36,
+	"not a function; only functions are bound":                                                                  106,
 	"generic-runtime: conformance requirement Bytes : Foundation.ContiguousBytes; no witness table is acquired": 30,
 	// K8 (docs/specs/owned-value-props-2026-09-03.md) bound the String
 	// getters of the eight init-less Digest structs: 27 -> 11, eight rows

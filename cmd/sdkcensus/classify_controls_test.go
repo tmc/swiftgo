@@ -98,8 +98,12 @@ func TestRefusalRuleControls(t *testing.T) {
 	if rulePatternError != nil {
 		t.Fatal(rulePatternError)
 	}
-	if len(rules) != 89 {
-		t.Fatalf("rules=%d, want89 including opaque foreign rule", len(rules))
+	// 89 predicates carry the v1 lineage; the two the census-hygiene
+	// relabel needed are held by TestRefusalSupplementalControls, the way
+	// the deinitializer anchors are, so the v1 manifest and its hash stay
+	// as they were frozen.
+	if len(rules) != 91 {
+		t.Fatalf("rules=%d, want91 including opaque foreign rule and the two census-hygiene rules controlled in TestRefusalSupplementalControls", len(rules))
 	}
 	reached := map[int]bool{}
 	positives, negatives, retired := 0, 0, 0
@@ -167,6 +171,30 @@ func TestRefusalSupplementalControls(t *testing.T) {
 	}
 	if got, ok := Classify("initializer constructor name collision: NewWidget"); ok {
 		t.Errorf("invalid original46 positive accepted as%s", got.Name)
+	}
+
+	// The census-hygiene relabel emitted two refusal clauses no rule in the
+	// v1 lineage was written for: a Never-typed getter, and an owned-value
+	// property whose parent declares initializers the receiver path refused.
+	// Each got its own whole-clause rule rather than a widened alternation,
+	// so each needs its own control.
+	var hygiene []struct {
+		ID                string `json:"id"`
+		Positive          string `json:"positive"`
+		Negative          string `json:"negative"`
+		ExpectedMechanism string `json:"expected_mechanism"`
+	}
+	controlFixture(t, "classifier-census-hygiene-v1.json", "a18409046b720b8e652230267c19b5f74ab2819bb362448f31b787b37d661237", &hygiene)
+	if len(hygiene) != 2 {
+		t.Fatal("census-hygiene supplement count")
+	}
+	for _, c := range hygiene {
+		if got, ok := Classify(c.Positive); !ok || got.Name != c.ExpectedMechanism {
+			t.Errorf("census-hygiene positive %s classified as %s,%v; want %s,true", c.ID, got.Name, ok, c.ExpectedMechanism)
+		}
+		if got, ok := Classify(c.Negative); ok {
+			t.Errorf("census-hygiene negative %s accepted as %s", c.ID, got.Name)
+		}
 	}
 }
 

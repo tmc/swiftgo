@@ -1,0 +1,20 @@
+[
+  {
+    "id": "noreturn-result",
+    "positive": "noreturn result: a Never-typed getter does not return; no call plan can read a result",
+    "negative": "noreturn result: a Never-typed method does not return; no call plan can read a result",
+    "expected_mechanism": "noreturn-result",
+    "expected_negative": "unclassified",
+    "rationale": "The refusal is emitted only for a var whose single result spells Swift.Never. A method with the same result type is refused elsewhere and has never been written this way, so the anchored grammar must reject the invented spelling rather than absorb the family.",
+    "source": "swiftgen/swiftgen.go:3968;swiftgen/swiftgen.go:1845-1851;cmd/sdkcensus/main.go:72"
+  },
+  {
+    "id": "owned-value-parent-initializers",
+    "positive": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
+    "negative": "owned value property: the parent declares some initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
+    "expected_mechanism": "property-accessor",
+    "expected_negative": "unclassified",
+    "rationale": "The count is formatted from len(u.inits) and is always a decimal number; a spelled-out quantity is text nobody has emitted, so the whole-clause grammar must reject it.",
+    "source": "swiftgen/valuechain.go:425-428"
+  }
+]

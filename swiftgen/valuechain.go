@@ -419,7 +419,26 @@ func (g *Generator) ownedValueRefusal(d *swiftinterface.Decl) string {
 	if hasSetter {
 		return "owned value property: a setter on a String or Optional property is unmeasured, and propertyBinding refuses the pair before it could drop the setter"
 	}
-	return "owned value property: the getter did not bind"
+	// Before this the census read "the getter did not bind" for 19 rows,
+	// a sentence that named no cause. Two causes are told apart here: a
+	// parent that declares an initializer (so ownedValueProperties never
+	// read its group, which is kept only for an init-less struct), and a
+	// getter propertyBinding itself refused, for the reason it gives.
+	gr := g.initlessGroups[receiverMemberOf(d)]
+	if gr == nil {
+		if u := g.unwrappedGroups[receiverMemberOf(d)]; u != nil && len(u.inits) > 0 {
+			return fmt.Sprintf("owned value property: the parent declares %d initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value", len(u.inits))
+		}
+		return "owned value property: the getter did not bind"
+	}
+	pb, why := g.propertyBindingRefusal(d, gr.kind, gr.isClass)
+	switch {
+	case why != "":
+		return "owned value property: " + why
+	case pb.ValueResult != "":
+		return "owned value property: result " + pb.ValueResult + " is a resilient struct; an owned value carries no value-chain property"
+	}
+	return "owned value property: Go name " + pb.GoName + " is already bound by another property"
 }
 
 // acceptOwnedValueProperties is the accounting pass for owned-value
@@ -787,36 +806,44 @@ func valueChainMethodArgCount(params []string) string {
 // setter (the setter's parameter convention is a separate measurement), a
 // coroutine accessor, and any type [Generator.ownedValueFor] will not hand
 // back.
-func (g *Generator) ownedValuePropertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nominal, isClass bool) (PropertyBinding, bool) {
-	if isClass || d.Scope != swiftinterface.ScopeType || !g.valueChain(d.ParentType) {
-		return PropertyBinding{}, false
+//
+// The second result is the reason it did not bind, "" when it did.
+func (g *Generator) ownedValuePropertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nominal, isClass bool) (PropertyBinding, string) {
+	if isClass {
+		return PropertyBinding{}, "unsupported property type " + strings.TrimSpace(d.Results[0]) + " on a class receiver"
+	}
+	if d.Scope != swiftinterface.ScopeType || !g.valueChain(d.ParentType) {
+		return PropertyBinding{}, "unsupported property type " + strings.TrimSpace(d.Results[0])
 	}
 	for _, accessor := range d.Accessors {
 		if accessor != "get" {
-			return PropertyBinding{}, false
+			return PropertyBinding{}, "resilient struct property with accessor " + accessor + "; only a getter is measured"
 		}
 	}
 	// A stored property prints no accessor block. A stored let is
 	// getter-only; a stored var has a setter, and nothing here calls one.
 	if len(d.Accessors) == 0 && !d.IsLet {
-		return PropertyBinding{}, false
+		return PropertyBinding{}, "resilient struct stored var; its setter is unmeasured"
 	}
 	spelling := g.resolveAlias(d.Results[0])
 	owned, ok := g.ownedValueFor(spelling)
 	if !ok {
-		return PropertyBinding{}, false
+		return PropertyBinding{}, "unsupported property type " + spelling + "; no owned value is emitted for it"
 	}
 	module := g.manglingModuleOf(d)
 	if module == "" {
-		return PropertyBinding{}, false
+		return PropertyBinding{}, "no mangling module for the parent type"
 	}
 	if g.propertyBindingVisit != nil {
 		g.propertyBindingVisit(d)
 	}
 	kinds := g.manglingTypeKinds(module, d.ParentType, []string{spelling})
 	getter, err := swiftmangle.MangleAccessor(swiftmangle.Property{Module: module, Nominal: d.ParentType, NominalKind: kind, Name: d.Name, Type: spelling, TypeKinds: kinds}, swiftmangle.Get)
-	if err != nil || g.Probe(getter) != nil {
-		return PropertyBinding{}, false
+	if err != nil {
+		return PropertyBinding{}, "getter mangler: " + err.Error()
+	}
+	if err := g.Probe(getter); err != nil {
+		return PropertyBinding{}, "getter symbol " + getter + " did not probe: " + err.Error()
 	}
 	return PropertyBinding{
 		Identity: declIdentity(d), Name: d.Name, GoName: exportedName(d.Name),
@@ -827,7 +854,7 @@ func (g *Generator) ownedValuePropertyBinding(d *swiftinterface.Decl, kind swift
 			Self:           swiftcall.SelfPointer,
 			IndirectResult: true,
 		},
-	}, true
+	}, ""
 }
 
 // commentWidth is the column a generated doc comment wraps at, counting the
