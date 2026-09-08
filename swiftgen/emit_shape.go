@@ -604,6 +604,12 @@ func (g *Generator) emitCallbackTypes(b *bytes.Buffer, pkg string, res *Result) 
 
 	for _, s := range shapes {
 		name := callbackTypeName(s)
+		escapingType := "*swiftclosure.Escaping"
+		zero := "0"
+		if s.callbackFunc == "func() string" {
+			escapingType = "*swiftclosure.EscapingString"
+			zero = `""`
+		}
 		fmt.Fprintf(b, "// A %s is a Go %s lent to Swift as an escaping\n", name, s.callbackFunc)
 		fmt.Fprintf(b, "// %s closure. It outlives the call that installs it, which is what\n", s.swift)
 		b.WriteString("// escaping means, so it is a value with a lifetime rather than a func\n")
@@ -612,7 +618,7 @@ func (g *Generator) emitCallbackTypes(b *bytes.Buffer, pkg string, res *Result) 
 		b.WriteString("//\n")
 		b.WriteString("// The zero value is not usable; call [Handle.New" + name + "].\n")
 		fmt.Fprintf(b, "type %s struct {\n", name)
-		b.WriteString("\tesc    *swiftclosure.Escaping\n\tlib    *Handle\n\tgen    uint64\n\tclosed bool\n}\n\n")
+		fmt.Fprintf(b, "\tesc    %s\n\tlib    *Handle\n\tgen    uint64\n\tclosed bool\n}\n\n", escapingType)
 
 		fmt.Fprintf(b, "// New%s lends fn to Swift as an escaping %s closure. The\n", name, s.swift)
 		b.WriteString("// caller owns the result and owes it a Close; until then Swift may hold\n")
@@ -627,7 +633,7 @@ func (g *Generator) emitCallbackTypes(b *bytes.Buffer, pkg string, res *Result) 
 		// The lent func checks the generation itself: Swift may invoke the
 		// closure at any time, including after the handle closed.
 		fmt.Fprintf(b, "\tesc, err := swiftclosure.%s(%s {\n", s.callbackLender(), s.callbackLiteral())
-		b.WriteString("\t\tif lib.gen == 0 || lib.gen != gen {\n\t\t\treturn 0\n\t\t}\n")
+		fmt.Fprintf(b, "\t\tif lib.gen == 0 || lib.gen != gen {\n\t\t\treturn %s\n\t\t}\n", zero)
 		fmt.Fprintf(b, "\t\treturn fn(%s)\n\t})\n", s.callbackForward())
 		b.WriteString("\tif err != nil {\n")
 		fmt.Fprintf(b, "\t\treturn nil, fmt.Errorf(%q, err)\n", pkg+": New"+name+": %w")
@@ -676,6 +682,9 @@ func (g *Generator) emitCallbackTypes(b *bytes.Buffer, pkg string, res *Result) 
 // callbackLender is the swiftclosure constructor for this callback's Swift
 // function type.
 func (s shape) callbackLender() string {
+	if s.callbackFunc == "func() string" {
+		return "LendEscapingStringFunc"
+	}
 	if s.callbackFunc == "func(int) int" {
 		return "LendEscapingIntArgFunc"
 	}
@@ -685,6 +694,9 @@ func (s shape) callbackLender() string {
 // callbackLiteral is the func literal header the lent wrapper is written
 // with, which unlike the type needs its parameter named.
 func (s shape) callbackLiteral() string {
+	if s.callbackFunc == "func() string" {
+		return "func() string"
+	}
 	if s.callbackFunc == "func(int) int" {
 		return "func(v int) int"
 	}
@@ -693,6 +705,9 @@ func (s shape) callbackLiteral() string {
 
 // callbackForward is the argument list the lent wrapper forwards.
 func (s shape) callbackForward() string {
+	if s.callbackFunc == "func() string" {
+		return ""
+	}
 	if s.callbackFunc == "func(int) int" {
 		return "v"
 	}

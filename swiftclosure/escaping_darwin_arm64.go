@@ -11,6 +11,7 @@ import (
 	"github.com/ebitengine/purego"
 	"github.com/tmc/swiftgo/internal/dl"
 	"github.com/tmc/swiftgo/swiftcall"
+	"github.com/tmc/swiftgo/swiftstring"
 )
 
 // ErrRevoked is reported by an escaping closure that was invoked after it was
@@ -52,8 +53,34 @@ type Escaping struct {
 
 	mu        sync.Mutex
 	err       error
+	stringFn  func() string
 	closed    bool
 	destroyed bool
+}
+
+// EscapingString is an escaping () -> String callback. It shares the
+// registry and context lifetime of Escaping while using the measured direct
+// x0/x1 String result path.
+type EscapingString struct{ *Escaping }
+
+func (e *EscapingString) Function() uintptr { return e.Escaping.tramp }
+func (e *EscapingString) Context() uintptr  { return e.Escaping.Context() }
+func (e *EscapingString) Close()            { e.Escaping.Close() }
+func (e *EscapingString) Err() error        { return e.Escaping.Err() }
+func (e *EscapingString) Destroyed() bool   { return e.Escaping.Destroyed() }
+
+// LendEscapingStringFunc lends fn to Swift as an escaping () -> String.
+func LendEscapingStringFunc(fn func() string) (*EscapingString, error) {
+	if fn == nil {
+		return nil, fmt.Errorf("nil String callback")
+	}
+	e, err := lendEscapingFunc(func(int) int { return 0 }, false)
+	if err != nil {
+		return nil, err
+	}
+	e.stringFn = fn
+	e.tramp = escapingStringTrampolineAddr
+	return &EscapingString{Escaping: e}, nil
 }
 
 // An escSlot is one registry slot. Slots are reused, so the generation is
@@ -322,6 +349,51 @@ func dispatchEscaping(box uintptr, arg int64) int64 {
 	return int64(runEscaping(owner, fn, int(arg)))
 }
 
+func invokeEscapingString(box, frame uintptr) { dispatchEscapingString(box, frame) }
+
+func dispatchEscapingString(box, frame uintptr) {
+	token := *(*uintptr)(unsafe.Pointer(box + boxPayload))
+	idx, gen := uint32(token>>32), uint32(token)
+	escapings.Lock()
+	var owner, retired *Escaping
+	if int(idx) < len(escapings.slots) {
+		s := escapings.slots[idx]
+		retired = s.retired
+		if s.gen == gen {
+			owner = s.current
+		}
+	}
+	escapings.Unlock()
+	if owner == nil || owner.stringFn == nil {
+		escapingRevoked.Add(1)
+		if retired != nil && retired.token == token {
+			retired.fail(ErrRevoked)
+		}
+		writeEmptyString(frame)
+		return
+	}
+	value := ""
+	func() {
+		defer func() {
+			if v := recover(); v != nil {
+				owner.fail(fmt.Errorf("panic in an escaping closure: %v", v))
+			}
+		}()
+		value = owner.stringFn()
+	}()
+	out, err := swiftstring.FromUTF8(value)
+	if err != nil {
+		owner.fail(err)
+		out, _ = swiftstring.FromUTF8("")
+	}
+	*(*swiftstring.String)(unsafe.Pointer(frame)) = out
+}
+
+func writeEmptyString(frame uintptr) {
+	out, _ := swiftstring.FromUTF8("")
+	*(*swiftstring.String)(unsafe.Pointer(frame)) = out
+}
+
 // runEscaping invokes the lent func, containing a panic for the reason
 // loanBody.run does: above this frame is a Swift frame, which carries no Go
 // unwind information.
@@ -350,13 +422,17 @@ func escapingTrampoline()
 // escaping (Int) -> Int closure. See the assembly.
 func escapingArgTrampoline()
 
+func escapingStringTrampoline()
+
 var (
-	escapingOnce              sync.Once
-	escapingInitErr           error
-	escapingCallback          uintptr
-	escapingTrampolineAddr    uintptr
-	escapingArgCallback       uintptr
-	escapingArgTrampolineAddr uintptr
+	escapingOnce                 sync.Once
+	escapingInitErr              error
+	escapingCallback             uintptr
+	escapingTrampolineAddr       uintptr
+	escapingArgCallback          uintptr
+	escapingArgTrampolineAddr    uintptr
+	escapingStringCallback       uintptr
+	escapingStringTrampolineAddr uintptr
 
 	swiftAllocBoxAddr      uintptr
 	swiftAllocObjectAddr   uintptr
@@ -420,6 +496,9 @@ func initEscaping() error {
 		escapingArgCallback = purego.NewCallback(invokeEscapingArg)
 		argFn := escapingArgTrampoline
 		escapingArgTrampolineAddr = **(**uintptr)(unsafe.Pointer(&argFn))
+		escapingStringCallback = purego.NewCallback(invokeEscapingString)
+		stringFn := escapingStringTrampoline
+		escapingStringTrampolineAddr = **(**uintptr)(unsafe.Pointer(&stringFn))
 
 		// One real Box<Int>, allocated and released, is where both the
 		// payload offset and the metadata come from. Neither is assumed.
