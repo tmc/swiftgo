@@ -1856,7 +1856,11 @@ func emitEffectVerifyHelper(b *bytes.Buffer, bind Binding) {
 			closers = append(closers, v)
 			continue
 		}
-		name := param(strings.TrimPrefix(bind.Params[i], "*"))
+		goType := strings.TrimPrefix(bind.Params[i], "*")
+		if s.kind == shapeEscaping {
+			goType = bind.Params[i]
+		}
+		name := param(goType)
 		if bindingInOut(bind, i) {
 			args = append(args, "&"+name)
 			continue

@@ -3230,6 +3230,9 @@ func Classify(d *Decl, handle uintptr) {
 	}
 
 	for _, p := range d.Params {
+		if measuredClosureParam(p) {
+			continue
+		}
 		if why := unmeasuredStdlibType(p.Type); why != "" {
 			d.Verdict = VerdictUnmeasured
 			d.Reason = "unmeasured: " + why
@@ -3452,8 +3455,9 @@ func isObjC(attr string) bool {
 // an integer token, while an escaping one retains it past the call and needs
 // a reference-counted heap object with a destroy hook. C1a measured the
 // first, for (Int) -> Int; C2c measured the second, for (Int) -> Int and
-// () -> Int. A nonescaping () -> Int is still refused: nothing measured the
-// token form of it.
+// () -> Int. S0 additionally measures an escaping () -> String result through
+// the typed result frame. A nonescaping () -> Int is still refused: nothing
+// measured the token form of it.
 //
 // @autoclosure needs no exclusion here: an autoclosure takes no parameters,
 // so it is never spelled (Int) -> Int, and an autoclosured () -> Int is
@@ -3467,6 +3471,8 @@ func measuredClosureParam(p Param) bool {
 	case "(Swift.Int) -> Swift.Int", "(Int) -> Int":
 		return true
 	case "() -> Swift.Int", "() -> Int":
+		return p.Escaping
+	case "() -> Swift.String", "() -> String":
 		return p.Escaping
 	}
 	return false

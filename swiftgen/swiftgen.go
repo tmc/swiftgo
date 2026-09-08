@@ -155,6 +155,10 @@ type Generator struct {
 	// simply binds nothing, the same way a receiver selection that matches
 	// nothing does.
 	AsyncFuncs []string
+	// AllowVoid admits non-throwing top-level Void calls for a caller that
+	// supplies an explicit lifecycle witness. It is off by default because a
+	// bare successful call is not semantic evidence.
+	AllowVoid bool
 
 	// ConformingReceivers names the resilient structs whose conformance
 	// list this generator may look past when building a receiver wrapper.
@@ -1185,6 +1189,21 @@ func (g *Generator) Generate() (*Result, error) {
 				g.Module, s.Name)
 		}
 	}
+	for _, b := range res.Bound {
+		if b.GoName == "" || b.Symbol == "" {
+			return nil, fmt.Errorf("generate %s: admitted declaration is missing Go name or symbol", g.Module)
+		}
+	}
+	for _, a := range res.Accepted {
+		if len(a.Symbols) == 0 {
+			return nil, fmt.Errorf("generate %s: admitted declaration %q has no symbol", g.Module, a.Identity)
+		}
+		for _, sym := range a.Symbols {
+			if sym == "" {
+				return nil, fmt.Errorf("generate %s: admitted declaration %q has an empty symbol", g.Module, a.Identity)
+			}
+		}
+	}
 	res.Metadata = metadataBindings(res.Bound)
 	res.Witnesses = witnessBindings(res.Bound)
 	for _, receiver := range receivers {
@@ -2147,6 +2166,9 @@ func (g *Generator) bind(d *swiftinterface.Decl) (Binding, string) {
 // lowering, with the nominal context added to the symbol and the type's
 // metadata placed in the self register.
 func (g *Generator) bindFunction(d *swiftinterface.Decl, static *staticContext) (Binding, string) {
+	if d.Verdict == "" {
+		return Binding{}, "declaration has no classification"
+	}
 	if d.Kind != swiftinterface.KindFunc {
 		if nominalKind(d.Kind) {
 			return Binding{}, "not a function; only functions are bound"
@@ -2327,7 +2349,7 @@ func (g *Generator) bindFunction(d *swiftinterface.Decl, static *staticContext) 
 		// through the address. Either one is a value Swift can be asked
 		// for and Go can be checked against; neither is "it did not
 		// crash".
-		if !d.IsThrows && !anyInOut {
+		if !d.IsThrows && !anyInOut && !g.AllowVoid {
 			return Binding{}, "returns Void; there is no result to compare against Swift"
 		}
 	case 1:
@@ -5454,7 +5476,7 @@ func paramNames(n int) []string {
 // It returns the binding and the Go argument list for sample row 0.
 func plainBinding(bound []Binding) (Binding, string, bool) {
 	for _, bind := range bound {
-		if bindingHasResilientParam(bind) {
+		if bind.Result == "" || bindingHasResilientParam(bind) {
 			continue
 		}
 		_, goArgs := sampleArgs(bind, 0)
@@ -6980,6 +7002,11 @@ func sampleShape(s shape, row, i int) (swift, goLit string) {
 		if s.callbackFunc == "func() int" {
 			return fmt.Sprintf("{ %d }", m*1000+a),
 				fmt.Sprintf("sample%s(func() int { return %d })", callbackTypeName(s), m*1000+a)
+		}
+		if s.callbackFunc == "func() string" {
+			v := sampleString(row, i)
+			return "{ " + swiftStringLiteral(v) + " }",
+				fmt.Sprintf("sample%s(func() string { return %s })", callbackTypeName(s), strconv.Quote(v))
 		}
 		return fmt.Sprintf("{ x in x &* %d &+ %d }", m, a),
 			fmt.Sprintf("sample%s(func(x int) int { return x*%d + %d })", callbackTypeName(s), m, a)
