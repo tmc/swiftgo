@@ -1028,6 +1028,10 @@ func (s *symbol) appendFunctionType(t stype) error {
 
 func (s *symbol) appendNominalType(t stype, key string) error {
 	if t.module == "Swift" && len(t.nest) == 0 {
+		if t.name == "Void" {
+			s.raw("y")
+			return nil
+		}
 		if t.name == "AnyObject" {
 			// AnyObject is a layout constraint, not a nominal
 			// declaration: it takes no entity index and a second

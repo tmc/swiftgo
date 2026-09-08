@@ -3475,6 +3475,8 @@ func measuredClosureParam(p Param) bool {
 		return p.Escaping
 	case "() -> Swift.String", "() -> String":
 		return p.Escaping
+	case "(Swift.String) -> Swift.Void", "(String) -> Swift.Void":
+		return p.Escaping
 	}
 	return false
 }

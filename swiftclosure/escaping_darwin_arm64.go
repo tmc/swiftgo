@@ -21,8 +21,8 @@ import (
 // finds one.
 var ErrRevoked = fmt.Errorf("escaping closure revoked: %w", swiftcall.ErrClosed)
 
-// An Escaping is a Go func lent to Swift as an escaping closure of Swift type
-// () -> Int.
+// An Escaping holds shared state for a Go func lent to Swift as one of the
+// measured escaping closure types.
 //
 // It is the case [Loan] refuses. An escaping callee retains the context past
 // the call it was given the closure in, so the context cannot be an integer
@@ -51,11 +51,12 @@ type Escaping struct {
 	// each has its own trampoline and they share everything else.
 	tramp uintptr
 
-	mu        sync.Mutex
-	err       error
-	stringFn  func() string
-	closed    bool
-	destroyed bool
+	mu          sync.Mutex
+	err         error
+	stringFn    func() string
+	stringArgFn func(string)
+	closed      bool
+	destroyed   bool
 }
 
 // EscapingString is an escaping () -> String callback. It shares the
@@ -81,6 +82,29 @@ func LendEscapingStringFunc(fn func() string) (*EscapingString, error) {
 	e.stringFn = fn
 	e.tramp = escapingStringTrampolineAddr
 	return &EscapingString{Escaping: e}, nil
+}
+
+// EscapingStringArg is an escaping (String) -> Void callback.
+type EscapingStringArg struct{ *Escaping }
+
+func (e *EscapingStringArg) Function() uintptr { return e.Escaping.tramp }
+func (e *EscapingStringArg) Context() uintptr  { return e.Escaping.Context() }
+func (e *EscapingStringArg) Close()            { e.Escaping.Close() }
+func (e *EscapingStringArg) Err() error        { return e.Escaping.Err() }
+func (e *EscapingStringArg) Destroyed() bool   { return e.Escaping.Destroyed() }
+
+// LendEscapingStringArgFunc lends fn to Swift as an escaping (String) -> Void.
+func LendEscapingStringArgFunc(fn func(string)) (*EscapingStringArg, error) {
+	if fn == nil {
+		return nil, fmt.Errorf("nil String callback")
+	}
+	e, err := lendEscapingFunc(func(int) int { return 0 }, false)
+	if err != nil {
+		return nil, err
+	}
+	e.stringArgFn = fn
+	e.tramp = escapingStringArgTrampolineAddr
+	return &EscapingStringArg{Escaping: e}, nil
 }
 
 // An escSlot is one registry slot. Slots are reused, so the generation is
@@ -389,6 +413,43 @@ func dispatchEscapingString(box, frame uintptr) {
 	*(*swiftstring.String)(unsafe.Pointer(frame)) = out
 }
 
+func invokeEscapingStringArg(box, frame uintptr) { dispatchEscapingStringArg(box, frame) }
+
+func dispatchEscapingStringArg(box, frame uintptr) {
+	token := *(*uintptr)(unsafe.Pointer(box + boxPayload))
+	idx, gen := uint32(token>>32), uint32(token)
+	escapings.Lock()
+	var owner, retired *Escaping
+	if int(idx) < len(escapings.slots) {
+		s := escapings.slots[idx]
+		retired = s.retired
+		if s.gen == gen {
+			owner = s.current
+		}
+	}
+	escapings.Unlock()
+	if owner == nil || owner.stringArgFn == nil {
+		escapingRevoked.Add(1)
+		if retired != nil && retired.token == token {
+			retired.fail(ErrRevoked)
+		}
+		return
+	}
+	func() {
+		defer func() {
+			if v := recover(); v != nil {
+				owner.fail(fmt.Errorf("panic in an escaping closure: %v", v))
+			}
+		}()
+		value, err := (*swiftstring.String)(unsafe.Pointer(frame)).GoString()
+		if err != nil {
+			owner.fail(err)
+			return
+		}
+		owner.stringArgFn(value)
+	}()
+}
+
 func writeEmptyString(frame uintptr) {
 	out, _ := swiftstring.FromUTF8("")
 	*(*swiftstring.String)(unsafe.Pointer(frame)) = out
@@ -423,16 +484,19 @@ func escapingTrampoline()
 func escapingArgTrampoline()
 
 func escapingStringTrampoline()
+func escapingStringArgTrampoline()
 
 var (
-	escapingOnce                 sync.Once
-	escapingInitErr              error
-	escapingCallback             uintptr
-	escapingTrampolineAddr       uintptr
-	escapingArgCallback          uintptr
-	escapingArgTrampolineAddr    uintptr
-	escapingStringCallback       uintptr
-	escapingStringTrampolineAddr uintptr
+	escapingOnce                    sync.Once
+	escapingInitErr                 error
+	escapingCallback                uintptr
+	escapingTrampolineAddr          uintptr
+	escapingArgCallback             uintptr
+	escapingArgTrampolineAddr       uintptr
+	escapingStringCallback          uintptr
+	escapingStringTrampolineAddr    uintptr
+	escapingStringArgCallback       uintptr
+	escapingStringArgTrampolineAddr uintptr
 
 	swiftAllocBoxAddr      uintptr
 	swiftAllocObjectAddr   uintptr
@@ -499,6 +563,9 @@ func initEscaping() error {
 		escapingStringCallback = purego.NewCallback(invokeEscapingString)
 		stringFn := escapingStringTrampoline
 		escapingStringTrampolineAddr = **(**uintptr)(unsafe.Pointer(&stringFn))
+		escapingStringArgCallback = purego.NewCallback(invokeEscapingStringArg)
+		stringArgFn := escapingStringArgTrampoline
+		escapingStringArgTrampolineAddr = **(**uintptr)(unsafe.Pointer(&stringArgFn))
 
 		// One real Box<Int>, allocated and released, is where both the
 		// payload offset and the metadata come from. Neither is assumed.

@@ -236,6 +236,8 @@ func escapingClosureShape(typ string) (shape, bool) {
 		goType, swift, fn = "*CallbackInt", "() -> Int", "func() int"
 	case "() -> Swift.String", "() -> String":
 		goType, swift, fn = "*CallbackString", "() -> String", "func() string"
+	case "(Swift.String) -> Swift.Void", "(String) -> Swift.Void":
+		goType, swift, fn = "*CallbackStringVoid", "(String) -> Void", "func(string)"
 	default:
 		return shape{}, false
 	}

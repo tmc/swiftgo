@@ -396,7 +396,11 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 		// in registers, so the result registers hold nothing to read.
 		fmt.Fprintf(b, "\tvar buf [%d]uintptr\n", bind.ResultShape.words)
 		b.WriteString("\tpinner.Pin(&buf)\n")
-		fmt.Fprintf(b, "\t_, err := %s.Execute(lib.%s, %s, uintptr(unsafe.Pointer(&buf)), args)\n", planVar(bind.GoName), symbolVar(bind.GoName), selfExpr(bind))
+		assign := ":="
+		if bindingHasCallErr(bind) {
+			assign = "="
+		}
+		fmt.Fprintf(b, "\t_, err %s %s.Execute(lib.%s, %s, uintptr(unsafe.Pointer(&buf)), args)\n", assign, planVar(bind.GoName), symbolVar(bind.GoName), selfExpr(bind))
 	} else {
 		hidden := ""
 		if len(bind.Hidden) > 0 {
@@ -408,7 +412,11 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 		if bind.Result == "" && !bind.Throws {
 			lhs = "_"
 		}
-		fmt.Fprintf(b, "\t%s, err := %s.Execute(lib.%s, %s, 0, args%s)\n", lhs, planVar(bind.GoName), symbolVar(bind.GoName), selfExpr(bind), hidden)
+		assign := ":="
+		if lhs == "_" && bindingHasCallErr(bind) {
+			assign = "="
+		}
+		fmt.Fprintf(b, "\t%s, err %s %s.Execute(lib.%s, %s, 0, args%s)\n", lhs, assign, planVar(bind.GoName), symbolVar(bind.GoName), selfExpr(bind), hidden)
 	}
 	b.WriteString("\tif err != nil {\n")
 	// swiftcall.Execute rejects a nil target and an out-of-range argument
@@ -530,6 +538,19 @@ func emitClosureLend(b *bytes.Buffer, pkg string, bind Binding, name string, i i
 	fmt.Fprintf(b, "\tdefer %s.Return()\n", closureVar(i))
 }
 
+// bindingHasCallErr reports whether argument setup already declares err in the
+// method body. A call with no result must assign that err: blank identifiers
+// do not make := introduce a new variable.
+func bindingHasCallErr(bind Binding) bool {
+	for _, s := range bind.ParamShapes {
+		switch s.kind {
+		case shapeString, shapeDictionary, shapeSet, shapeArray:
+			return true
+		}
+	}
+	return len(bind.Metadata) != 0 || len(bind.Witnesses) != 0
+}
+
 // packageUsesClosure reports whether any binding lends a closure, and so
 // needs the swiftclosure import.
 func packageUsesClosure(res *Result) bool {
@@ -587,7 +608,8 @@ func (g *Generator) emitCallbackTypes(b *bytes.Buffer, pkg string, res *Result) 
 		b.WriteString("// ErrCallbackRevoked is what an escaping callback reports after it was\n")
 		b.WriteString("// revoked: by its own Close, or by the Close of the handle that issued\n")
 		b.WriteString("// it. A revoked callback is refused, not undefined -- an invocation that\n")
-		b.WriteString("// arrives from Swift afterwards runs no Go func and answers zero.\n")
+		b.WriteString("// arrives from Swift afterwards runs no Go func. A callback with a\n")
+		b.WriteString("// result answers zero.\n")
 		fmt.Fprintf(b, "var ErrCallbackRevoked = fmt.Errorf(%q, swiftclosure.ErrRevoked)\n\n",
 			pkg+": callback invoked after it was revoked: %w")
 	}
@@ -609,6 +631,9 @@ func (g *Generator) emitCallbackTypes(b *bytes.Buffer, pkg string, res *Result) 
 		if s.callbackFunc == "func() string" {
 			escapingType = "*swiftclosure.EscapingString"
 			zero = `""`
+		}
+		if s.callbackFunc == "func(string)" {
+			escapingType = "*swiftclosure.EscapingStringArg"
 		}
 		fmt.Fprintf(b, "// A %s is a Go %s lent to Swift as an escaping\n", name, s.callbackFunc)
 		fmt.Fprintf(b, "// %s closure. It outlives the call that installs it, which is what\n", s.swift)
@@ -633,8 +658,13 @@ func (g *Generator) emitCallbackTypes(b *bytes.Buffer, pkg string, res *Result) 
 		// The lent func checks the generation itself: Swift may invoke the
 		// closure at any time, including after the handle closed.
 		fmt.Fprintf(b, "\tesc, err := swiftclosure.%s(%s {\n", s.callbackLender(), s.callbackLiteral())
-		fmt.Fprintf(b, "\t\tif lib.gen == 0 || lib.gen != gen {\n\t\t\treturn %s\n\t\t}\n", zero)
-		fmt.Fprintf(b, "\t\treturn fn(%s)\n\t})\n", s.callbackForward())
+		if s.callbackFunc == "func(string)" {
+			b.WriteString("\t\tif lib.gen == 0 || lib.gen != gen {\n\t\t\treturn\n\t\t}\n")
+			fmt.Fprintf(b, "\t\tfn(%s)\n\t})\n", s.callbackForward())
+		} else {
+			fmt.Fprintf(b, "\t\tif lib.gen == 0 || lib.gen != gen {\n\t\t\treturn %s\n\t\t}\n", zero)
+			fmt.Fprintf(b, "\t\treturn fn(%s)\n\t})\n", s.callbackForward())
+		}
 		b.WriteString("\tif err != nil {\n")
 		fmt.Fprintf(b, "\t\treturn nil, fmt.Errorf(%q, err)\n", pkg+": New"+name+": %w")
 		b.WriteString("\t}\n")
@@ -656,13 +686,13 @@ func (g *Generator) emitCallbackTypes(b *bytes.Buffer, pkg string, res *Result) 
 
 		b.WriteString("// Err reports the first failure this callback contained: a panic in the\n")
 		b.WriteString("// lent func, or [ErrCallbackRevoked] from an invocation that arrived\n")
-		b.WriteString("// after it was revoked. Swift is told nothing of either -- an\n")
-		b.WriteString("// invocation answers zero -- so this is where the caller finds out.\n")
+		b.WriteString("// after it was revoked. Swift is told nothing of either; a callback\n")
+		b.WriteString("// with a result answers zero. This is where the caller finds out.\n")
 		b.WriteString("//\n")
 		b.WriteString("// The revoked report is one generation deep. A registry slot remembers\n")
 		b.WriteString("// the callback most recently revoked on it, so a later revocation on\n")
 		b.WriteString("// the same slot displaces this one: a late invocation through a\n")
-		b.WriteString("// displaced callback is still refused and still answers zero, and\n")
+		b.WriteString("// displaced callback is still refused; one with a result answers zero, and\n")
 		b.WriteString("// swiftclosure.EscapingRevoked still counts it, but there is no owner\n")
 		b.WriteString("// left to tell and Err stays nil. The refusal is unconditional; only\n")
 		b.WriteString("// the report is not.\n")
@@ -690,6 +720,9 @@ func (s shape) callbackLender() string {
 	if s.callbackFunc == "func() string" {
 		return "LendEscapingStringFunc"
 	}
+	if s.callbackFunc == "func(string)" {
+		return "LendEscapingStringArgFunc"
+	}
 	if s.callbackFunc == "func(int) int" {
 		return "LendEscapingIntArgFunc"
 	}
@@ -702,6 +735,9 @@ func (s shape) callbackLiteral() string {
 	if s.callbackFunc == "func() string" {
 		return "func() string"
 	}
+	if s.callbackFunc == "func(string)" {
+		return "func(v string)"
+	}
 	if s.callbackFunc == "func(int) int" {
 		return "func(v int) int"
 	}
@@ -713,6 +749,9 @@ func (s shape) callbackForward() string {
 	if s.callbackFunc == "func() string" {
 		return ""
 	}
+	if s.callbackFunc == "func(string)" {
+		return "v"
+	}
 	if s.callbackFunc == "func(int) int" {
 		return "v"
 	}
@@ -721,7 +760,11 @@ func (s shape) callbackForward() string {
 
 // stringVar names the swiftstring.String built for parameter i.
 func stringVar(i int) string {
-	return "s" + strconv.Itoa(i)
+	// Keep these names outside the short names used by generated differential
+	// rows. A method can have more than one String argument and its generated
+	// test may also declare an s0, so the conversion temporary needs its own
+	// namespace.
+	return "swiftString" + strconv.Itoa(i)
 }
 
 // hashedVar names the swifthashed.Value built for parameter i.

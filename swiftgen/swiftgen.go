@@ -5480,6 +5480,23 @@ func paramNames(n int) []string {
 	return out
 }
 
+// generatedTestUsesErrors reports whether emitVerify writes errors.Is or
+// errors.As for this package. Keeping the import tied to those gates lets a
+// Void-only package compile its generated differential test.
+func generatedTestUsesErrors(bound []Binding, receivers []ReceiverBinding) bool {
+	if packageUsesThrows(&Result{Bound: bound, Receivers: receivers}) || len(receivers) != 0 {
+		return true
+	}
+	if _, _, ok := plainBinding(bound); ok {
+		return true
+	}
+	if len(closureBindings(bound)) != 0 {
+		return true
+	}
+	_, _, _, ok := ownedBinding(bound)
+	return ok
+}
+
 // plainBinding is a binding whose Go call takes no owned value, used by the
 // handle gates as a call that either succeeds or reports the handle rule.
 // It returns the binding and the Go argument list for sample row 0.
@@ -5901,7 +5918,10 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 	if packageUsesAsync(&Result{Bound: bound, Receivers: receivers}) {
 		b.WriteString("\t\"context\"\n")
 	}
-	b.WriteString("\t\"errors\"\n\t\"fmt\"\n")
+	if generatedTestUsesErrors(bound, receivers) {
+		b.WriteString("\t\"errors\"\n")
+	}
+	b.WriteString("\t\"fmt\"\n")
 	if packageUsesFloatTest(bound, receivers) {
 		b.WriteString("\t\"math\"\n")
 	}
@@ -7016,6 +7036,10 @@ func sampleShape(s shape, row, i int) (swift, goLit string) {
 			v := sampleString(row, i)
 			return "{ " + swiftStringLiteral(v) + " }",
 				fmt.Sprintf("sample%s(func() string { return %s })", callbackTypeName(s), strconv.Quote(v))
+		}
+		if s.callbackFunc == "func(string)" {
+			return "{ _ in }",
+				fmt.Sprintf("sample%s(func(string) {})", callbackTypeName(s))
 		}
 		return fmt.Sprintf("{ x in x &* %d &+ %d }", m, a),
 			fmt.Sprintf("sample%s(func(x int) int { return x*%d + %d })", callbackTypeName(s), m, a)
