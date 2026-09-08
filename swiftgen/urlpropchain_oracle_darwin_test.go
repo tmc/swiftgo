@@ -64,28 +64,68 @@ func TestFoundationURLOwnedPropertySDKRoundTrip(t *testing.T) {
 		Header: parsed.Header, MinimumMacOS: "26.0",
 		Decls: parsed.Decls, Protocols: parsed.Protocols, Typealiases: parsed.Typealiases,
 		Probe: probe, Require: &req,
-	}
-	if !g.valueChain("URL") {
-		t.Fatal("Foundation.URL is not a value chain; the shape rule this test measures is not in force")
+		Selection: &Selection{Module: "Foundation", Receivers: []ReceiverSelection{{
+			Kind: swiftinterface.KindStruct, Name: "URL",
+			Initializers: []Signature{{Labels: []string{"fileURLWithPath"}, Params: []string{"Swift.String"}}},
+			Members: []MemberSelection{
+				{Kind: swiftinterface.KindVar, Name: "absoluteString"},
+				{Kind: swiftinterface.KindVar, Name: "absoluteURL"},
+				{Kind: swiftinterface.KindVar, Name: "path"},
+				{Kind: swiftinterface.KindVar, Name: "relativePath"},
+				{Kind: swiftinterface.KindVar, Name: "relativeString"},
+				{Kind: swiftinterface.KindVar, Name: "standardized"},
+				{Kind: swiftinterface.KindVar, Name: "standardizedFileURL"},
+			},
+		}}},
 	}
 	res, err := g.Generate()
 	if err != nil {
 		t.Fatalf("generator failed: %v", err)
 	}
 
-	// The three properties must be bound as owned values before anything
+	// The selected properties must be bound before anything below is read as
+	// a measurement: if the slice regressed to refusing one, the child test
+	// would not compile and that would look like a build error rather than a
+	// lost binding.
+	wantTypes := map[string]string{
+		"absoluteString":      "string",
+		"absoluteURL":         "*URL",
+		"path":                "string",
+		"relativePath":        "string",
+		"relativeString":      "string",
+		"standardized":        "*URL",
+		"standardizedFileURL": "*URL",
+	}
+	typeName, initializers, properties := "", 0, 0
+	if len(res.Receivers) == 1 {
+		typeName = res.Receivers[0].TypeName
+		initializers = len(res.Receivers[0].Initializers)
+		properties = len(res.Receivers[0].Properties)
+	}
+	if len(res.Receivers) != 1 || typeName != "URL" || initializers != 1 || properties != len(wantTypes) {
+		t.Fatalf("selected URL route: receivers=%d type=%q initializers=%d properties=%d, want one URL receiver with one initializer and %d selected properties",
+			len(res.Receivers), typeName, initializers, properties, len(wantTypes))
+	}
+	// The three URL-valued properties must be bound as owned values before anything
 	// below is read as a measurement: if the slice regressed to refusing
 	// them, the child test would not compile and that would look like a
 	// build error rather than a lost binding.
 	want := map[string]bool{"absoluteURL": false, "standardized": false, "standardizedFileURL": false}
+	seenTypes := make(map[string]string)
 	for _, r := range res.Receivers {
 		if r.TypeName != "URL" {
 			continue
 		}
 		for _, p := range r.Properties {
+			seenTypes[p.Name] = p.Type
 			if _, ok := want[p.Name]; ok && p.ValueResult == "URL" && p.Type == "*URL" {
 				want[p.Name] = true
 			}
+		}
+	}
+	for name, wantType := range wantTypes {
+		if got := seenTypes[name]; got != wantType {
+			t.Fatalf("Foundation.URL.%s Go type=%q, want %q", name, got, wantType)
 		}
 	}
 	for name, ok := range want {
@@ -461,7 +501,7 @@ func TestURLOwnedProperties(t *testing.T) {
 		}
 	}
 
-	u, err := lib.NewURLWithFileURLWithPath(w.Base + "/a/../a/./b/c.txt")
+	u, err := lib.NewURL(w.Base + "/a/../a/./b/c.txt")
 	must(err)
 
 	a, err := u.AbsoluteURL()
@@ -486,7 +526,7 @@ func TestURLOwnedProperties(t *testing.T) {
 	// "../up.txt" relative to the temporary base directory resolves outside
 	// the fixture root, changing both the path and the scheme representation.
 	relIn := "../up.txt"
-	relU, err := lib.NewURLWithFileURLWithPath(relIn)
+	relU, err := lib.NewURL(relIn)
 	must(err)
 	relAbs, err := relU.AbsoluteURL()
 	must(err)
@@ -513,7 +553,7 @@ func TestURLOwnedProperties(t *testing.T) {
 	// Furthermore, relativeString retains "foo/bar/" which differs completely from
 	// absoluteString ("file://.../foo/bar/"), separating them without currentDirectory collision.
 	trailIn := "foo/bar/"
-	trailU, err := lib.NewURLWithFileURLWithPath(trailIn)
+	trailU, err := lib.NewURL(trailIn)
 	must(err)
 	trailRelPath, err := trailU.RelativePath()
 	must(err)
@@ -581,7 +621,7 @@ func TestURLReturnedValueLifetime(t *testing.T) {
 	orders, reads, closed := 0, 0, 0
 	for _, operation := range urlOwnedProperties {
 		for _, receiverFirst := range []bool{true, false} {
-			u, err := lib.NewURLWithFileURLWithPath(w.Base + "/a/../a/./b/c.txt")
+			u, err := lib.NewURL(w.Base + "/a/../a/./b/c.txt")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -660,7 +700,7 @@ func TestURLReturnedValueReleaseBalance(t *testing.T) {
 	for _, operation := range urlOwnedProperties {
 		pair := func() (*URL, *URL) {
 			t.Helper()
-			u, err := lib.NewURLWithFileURLWithPath(w.Base + "/a/../a/./b/c.txt")
+			u, err := lib.NewURL(w.Base + "/a/../a/./b/c.txt")
 			must(err)
 			a, err := operation.get(u)
 			must(err)
