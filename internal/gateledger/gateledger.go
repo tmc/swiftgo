@@ -167,7 +167,31 @@ func Table() []Row {
 			// depends on, so this row will keep going stale on unrelated testdata
 			// writes. That is the safe direction to be wrong in: it forces a
 			// re-run rather than letting a real change pass unnoticed.
-			NoControl: "B0 teeth exist but share the B0 fixture-library build; covered transitively via complete-accounting wiring decision pending [verified 234eaaf]",
+			// Re-derived again at b40919d, after e427972 deleted
+			// swiftgen/testdata/v1url/zz_v1url_test.go, which is inside this
+			// row's subject directory. The premise was re-run, not re-stamped:
+			// SWIFTGO_STRICT=1 go test ./swiftgen -run TestB0Ledger passes with
+			// zero skips. The count is now FOUR tests, not three: 7655588's
+			// TestB0LedgerProvenanceNamesItsSource landed since the last
+			// derivation and this row had never counted it.
+			//
+			// That fourth test changes a clause of the reason and does not
+			// change the ruling. It is the one B0 test that does NOT gate on
+			// fixtureLib -- it gates on git, and compares a committed blob's
+			// hash to the ledger's recorded source_sha256 -- so "all still gate
+			// on fixtureLib, so they remain one build" is now false as written.
+			// The transitive-coverage claim survives it anyway, and for a
+			// stronger reason than sharing a build: a hash equality between a
+			// ledger field and a git blob observes no lowering at all. Three
+			// tests share one build and the fourth measures provenance; none of
+			// the four measures typed lowering.
+			//
+			// The touch is orthogonal for the reason recorded above: only
+			// f2_sdkwide_accounting_darwin_test.go embeds anything else under
+			// testdata, and the deleted file was a generated v1url suite that
+			// ledger_gate_test.go never read. testdata/swiftfixture.ledger.json
+			// is still the sole path this row's tests open.
+			NoControl: "B0 teeth exist but share the B0 fixture-library build, except the provenance-naming gate, which shares no build and measures a blob hash; covered transitively via complete-accounting wiring decision pending [verified b40919d]",
 		},
 		{
 			ID:        "5.3 root parity",
@@ -200,7 +224,7 @@ func Table() []Row {
 		{
 			ID:        "5.4 CoreML",
 			Subjects:  []string{"docs/specs/completion-2026-08-14.md", "internal/cryptokit"},
-			NoControl: "ruled unsound: 'a useful scenario' is judged, not measured; consumer tests landed since but the scenario question is unchanged [verified fe92c50] — re-derived THREE times now on subject touches that cannot bear on the ruling: formatting, then a clause 6 disposition banner at 3e17e2d, then cryptokit's regeneration at c881937/fe92c50 recording library_identity and dropping an internal/fixture import from the generated test. None of the three moved the scenario question. The recurrence is the finding: internal/cryptokit is a DIRECTORY, so every regeneration of a package this row cites only as evidence that consumer tests exist re-stales a ruling about whether a scenario is judged or measured. The subject is coarser than the dependency, exactly as 5.1 was. Narrowing it is a real decision — it would stop firing on generated-byte churn but also stop firing if the consumer tests were deleted — so it is left coarse deliberately and re-derived by hand, and this note is the record of what that costs",
+			NoControl: "ruled unsound: 'a useful scenario' is judged, not measured; consumer tests landed since but the scenario question is unchanged [verified b40919d] (first verified fe92c50) — re-derived THREE times now on subject touches that cannot bear on the ruling: formatting, then a clause 6 disposition banner at 3e17e2d, then cryptokit's regeneration at c881937/fe92c50 recording library_identity and dropping an internal/fixture import from the generated test. None of the three moved the scenario question. The recurrence is the finding: internal/cryptokit is a DIRECTORY, so every regeneration of a package this row cites only as evidence that consumer tests exist re-stales a ruling about whether a scenario is judged or measured. The subject is coarser than the dependency, exactly as 5.1 was. Narrowing it is a real decision — it would stop firing on generated-byte churn but also stop firing if the consumer tests were deleted — so it is left coarse deliberately and re-derived by hand, and this note is the record of what that costs. Re-derived a FOURTH time at b40919d on 1f6a674, cryptokit regenerated again against updated receiver sample text -- the same churn class, predicted verbatim by the paragraph above. The premise was re-run, not re-stamped: go test ./internal/cryptokit passes, so consumer tests still exist and still run. The scenario question is untouched, because a regeneration cannot make a judged criterion measured. Having now fired four times for the same reason, the finding is no longer that the subject is coarse; it is that this row will re-stale on every cryptokit regeneration until either the ruling is retired or someone accepts the narrowing tradeoff already written down here. Left coarse again, deliberately, and this sentence is the fourth receipt",
 		},
 		// --- milestone rows (section-5 ledger :866-897, re-derived at
 		//ebbe131; wired = the tests the auditor named, ExpectPass guards
@@ -240,7 +264,7 @@ func Table() []Row {
 		{ID: "F2", Note: "TestF2SDKWideAccounting + TestF2Teeth (~31s)",
 			Cmd: goTest("./swiftgen", "TestF2SDKWideAccounting|TestF2Teeth"), ExpectPass: true},
 		// --- NOT-DERIVABLE rows, each with its reason ---
-		{ID: "B3", Subjects: []string{"swiftgen/b3_framework_sole_darwin_test.go", "docs/specs/b3-framework-sole-2026-08-22.md"}, NoControl: "PARTIAL is a scope limit: framework-sole yield declined by measurement; plans/refusals/teeth all pass but the row's grade is judged [verified e8526a4] reason re-checked after gate-repair work touched the subject"},
+		{ID: "B3", Subjects: []string{"swiftgen/b3_framework_sole_darwin_test.go", "docs/specs/b3-framework-sole-2026-08-22.md"}, NoControl: "PARTIAL is a scope limit: framework-sole yield declined by measurement; plans/refusals/teeth all pass but the row's grade is judged [verified b40919d] reason re-checked after gate-repair work touched the subject, then re-derived at b40919d after a1e2a1a repinned the counterfactual baseline from 417 accepted to 403. Unlike the three re-derivations this table records against directory churn, that touch moved the row's own measurement, so the premise was re-run rather than re-read: go test ./swiftgen -run TestB3 passes all 19 tests, TestB3FrameworkSoleCounterfactual included. The repin is not a yield change. b3c9e6e taught the pipeline to reject a construct it had been accepting, so 14 declarations left the accepted side of the baseline; the framework-sole DELTA the row grades is measured against that baseline on both sides and is unmoved. The grade stays judged for the original reason, which no count can settle"},
 		{ID: "D2", Note: "TAGGED D2bObjCSelectorDerivationTeeth (repair 907e67d) + untagged D2b derived-selector gates",
 			Cmds: []*exec.Cmd{
 				goTestTagged("./swiftgen", "TestD2bObjCSelectorDerivationTeeth"),
@@ -248,7 +272,7 @@ func Table() []Row {
 			}, ExpectPass: true},
 		{ID: "A2", Note: "swiftmainloop actor/main-actor suite (actor calls, reentry, teeth)",
 			Cmd: goTest("./swiftmainloop", "Test"), ExpectPass: true},
-		{ID: "G1", Subjects: []string{"swiftgen/g1g2_consolidation_darwin_test.go", "swiftinterface"}, NoControl: "consolidation gate green but 'complete interface/symbol model' is a judged criterion [verified eea280c] — re-derived because eea280c edited the subject file, and unlike 5.4 this staleness fired precisely rather than on directory churn: the row cites the consolidation gate and the consolidation gate changed. Re-read, and the ruling stands. The edit inverted TestG2RuntimeCompatExemptionSurvivesConsolidation from pinning that coreaidelegates was EXEMPT to pinning that it is COVERED, after its exemption's own staleness tooth expired at 0ab3816. That is about enforcing a recorded deployment target before an image loads, which is orthogonal to whether the interface/symbol model is complete. The row is unsound for the original reason, unchanged: completeness here is judged, not measured"},
+		{ID: "G1", Subjects: []string{"swiftgen/g1g2_consolidation_darwin_test.go", "swiftinterface"}, NoControl: "consolidation gate green but 'complete interface/symbol model' is a judged criterion [verified b40919d] (first verified eea280c) — re-derived because eea280c edited the subject file, and unlike 5.4 this staleness fired precisely rather than on directory churn: the row cites the consolidation gate and the consolidation gate changed. Re-read, and the ruling stands. The edit inverted TestG2RuntimeCompatExemptionSurvivesConsolidation from pinning that coreaidelegates was EXEMPT to pinning that it is COVERED, after its exemption's own staleness tooth expired at 0ab3816. That is about enforcing a recorded deployment target before an image loads, which is orthogonal to whether the interface/symbol model is complete. The row is unsound for the original reason, unchanged: completeness here is judged, not measured. Re-derived again at b40919d after afcb37f added attributed-subscript parsing to swiftinterface -- and this time the staleness fired on directory churn after all, the way 5.4 does: the touch is in the subject DIRECTORY, not in the consolidation gate the row actually cites, so the precision noted above was a property of that one touch and not of this row. The premise was re-run: go test ./swiftgen -run TestG1 passes all four consolidation tests, and TestG2ContractIsConsolidated with them. Parsing one more declaration form makes the fact model LARGER, which is exactly the direction a judged completeness criterion cannot be settled by -- a model that grows on each parser fix is one whose completeness nobody is measuring. The ruling stands, strengthened rather than weakened by its own subject"},
 		// Re-derived at f89bd54, which changed what this row is waiting on.
 		// The old reason named the physical observations as the blocker. They
 		// are real and still missing, but they were never the binding
