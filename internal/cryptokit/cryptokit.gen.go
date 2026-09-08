@@ -5036,11 +5036,11 @@ func (lib *Handle) NewP256KeyAgreementPrivateKeyWithPemRepresentation(a0 string)
 		return nil, err
 	}
 	args := make([]swiftcall.Arg, 0, 1)
-	s0, err := swiftstring.FromUTF8(a0)
+	swiftString0, err := swiftstring.FromUTF8(a0)
 	if err != nil {
 		return nil, err
 	}
-	args = append(args, swiftcall.Arg{Lo: uintptr(s0.CountAndFlags), Hi: s0.Object, Kind: swiftcall.KindInt})
+	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
 		return nil, err
@@ -5164,11 +5164,11 @@ func (lib *Handle) NewP256KeyAgreementPublicKey(a0 string) (*P256KeyAgreementPub
 		return nil, err
 	}
 	args := make([]swiftcall.Arg, 0, 1)
-	s0, err := swiftstring.FromUTF8(a0)
+	swiftString0, err := swiftstring.FromUTF8(a0)
 	if err != nil {
 		return nil, err
 	}
-	args = append(args, swiftcall.Arg{Lo: uintptr(s0.CountAndFlags), Hi: s0.Object, Kind: swiftcall.KindInt})
+	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
 		return nil, err
@@ -5293,11 +5293,11 @@ func (lib *Handle) NewP256SigningPrivateKeyWithPemRepresentation(a0 string) (*P2
 		return nil, err
 	}
 	args := make([]swiftcall.Arg, 0, 1)
-	s0, err := swiftstring.FromUTF8(a0)
+	swiftString0, err := swiftstring.FromUTF8(a0)
 	if err != nil {
 		return nil, err
 	}
-	args = append(args, swiftcall.Arg{Lo: uintptr(s0.CountAndFlags), Hi: s0.Object, Kind: swiftcall.KindInt})
+	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
 		return nil, err
@@ -5421,11 +5421,11 @@ func (lib *Handle) NewP256SigningPublicKey(a0 string) (*P256SigningPublicKey, er
 		return nil, err
 	}
 	args := make([]swiftcall.Arg, 0, 1)
-	s0, err := swiftstring.FromUTF8(a0)
+	swiftString0, err := swiftstring.FromUTF8(a0)
 	if err != nil {
 		return nil, err
 	}
-	args = append(args, swiftcall.Arg{Lo: uintptr(s0.CountAndFlags), Hi: s0.Object, Kind: swiftcall.KindInt})
+	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
 		return nil, err
@@ -5550,11 +5550,11 @@ func (lib *Handle) NewP384KeyAgreementPrivateKeyWithPemRepresentation(a0 string)
 		return nil, err
 	}
 	args := make([]swiftcall.Arg, 0, 1)
-	s0, err := swiftstring.FromUTF8(a0)
+	swiftString0, err := swiftstring.FromUTF8(a0)
 	if err != nil {
 		return nil, err
 	}
-	args = append(args, swiftcall.Arg{Lo: uintptr(s0.CountAndFlags), Hi: s0.Object, Kind: swiftcall.KindInt})
+	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
 		return nil, err
@@ -5678,11 +5678,11 @@ func (lib *Handle) NewP384KeyAgreementPublicKey(a0 string) (*P384KeyAgreementPub
 		return nil, err
 	}
 	args := make([]swiftcall.Arg, 0, 1)
-	s0, err := swiftstring.FromUTF8(a0)
+	swiftString0, err := swiftstring.FromUTF8(a0)
 	if err != nil {
 		return nil, err
 	}
-	args = append(args, swiftcall.Arg{Lo: uintptr(s0.CountAndFlags), Hi: s0.Object, Kind: swiftcall.KindInt})
+	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
 		return nil, err
@@ -5807,11 +5807,11 @@ func (lib *Handle) NewP384SigningPrivateKeyWithPemRepresentation(a0 string) (*P3
 		return nil, err
 	}
 	args := make([]swiftcall.Arg, 0, 1)
-	s0, err := swiftstring.FromUTF8(a0)
+	swiftString0, err := swiftstring.FromUTF8(a0)
 	if err != nil {
 		return nil, err
 	}
-	args = append(args, swiftcall.Arg{Lo: uintptr(s0.CountAndFlags), Hi: s0.Object, Kind: swiftcall.KindInt})
+	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
 		return nil, err
@@ -5935,11 +5935,11 @@ func (lib *Handle) NewP384SigningPublicKey(a0 string) (*P384SigningPublicKey, er
 		return nil, err
 	}
 	args := make([]swiftcall.Arg, 0, 1)
-	s0, err := swiftstring.FromUTF8(a0)
+	swiftString0, err := swiftstring.FromUTF8(a0)
 	if err != nil {
 		return nil, err
 	}
-	args = append(args, swiftcall.Arg{Lo: uintptr(s0.CountAndFlags), Hi: s0.Object, Kind: swiftcall.KindInt})
+	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
 		return nil, err
@@ -6064,11 +6064,11 @@ func (lib *Handle) NewP521KeyAgreementPrivateKeyWithPemRepresentation(a0 string)
 		return nil, err
 	}
 	args := make([]swiftcall.Arg, 0, 1)
-	s0, err := swiftstring.FromUTF8(a0)
+	swiftString0, err := swiftstring.FromUTF8(a0)
 	if err != nil {
 		return nil, err
 	}
-	args = append(args, swiftcall.Arg{Lo: uintptr(s0.CountAndFlags), Hi: s0.Object, Kind: swiftcall.KindInt})
+	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
 		return nil, err
@@ -6192,11 +6192,11 @@ func (lib *Handle) NewP521KeyAgreementPublicKey(a0 string) (*P521KeyAgreementPub
 		return nil, err
 	}
 	args := make([]swiftcall.Arg, 0, 1)
-	s0, err := swiftstring.FromUTF8(a0)
+	swiftString0, err := swiftstring.FromUTF8(a0)
 	if err != nil {
 		return nil, err
 	}
-	args = append(args, swiftcall.Arg{Lo: uintptr(s0.CountAndFlags), Hi: s0.Object, Kind: swiftcall.KindInt})
+	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
 		return nil, err
@@ -6321,11 +6321,11 @@ func (lib *Handle) NewP521SigningPrivateKeyWithPemRepresentation(a0 string) (*P5
 		return nil, err
 	}
 	args := make([]swiftcall.Arg, 0, 1)
-	s0, err := swiftstring.FromUTF8(a0)
+	swiftString0, err := swiftstring.FromUTF8(a0)
 	if err != nil {
 		return nil, err
 	}
-	args = append(args, swiftcall.Arg{Lo: uintptr(s0.CountAndFlags), Hi: s0.Object, Kind: swiftcall.KindInt})
+	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
 		return nil, err
@@ -6449,11 +6449,11 @@ func (lib *Handle) NewP521SigningPublicKey(a0 string) (*P521SigningPublicKey, er
 		return nil, err
 	}
 	args := make([]swiftcall.Arg, 0, 1)
-	s0, err := swiftstring.FromUTF8(a0)
+	swiftString0, err := swiftstring.FromUTF8(a0)
 	if err != nil {
 		return nil, err
 	}
-	args = append(args, swiftcall.Arg{Lo: uintptr(s0.CountAndFlags), Hi: s0.Object, Kind: swiftcall.KindInt})
+	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
 		return nil, err

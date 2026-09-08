@@ -31,7 +31,7 @@
 		},
 		{
 			"name": "cryptokit.gen.go",
-			"sha256": "23ce49585a3b32b94d5ae5963c47d115552d66011a459a7f27b318695299f320"
+			"sha256": "e052d7384e11c7ff7df45745e17911ef14c2b286ef45d8d47e462c58374ac0d7"
 		},
 		{
 			"name": "cryptokit.gen_test.go",
