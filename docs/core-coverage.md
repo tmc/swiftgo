@@ -139,6 +139,28 @@ python3 scripts/collect-core-coverage.py \
 The runner retains exact commands, identities, output, raw/merged profiles and
 LLVM JSON. Explicit coverage requests fail for unavailable or mismatched images,
 missing collectors, absent profiles, skipped tests or empty test selections.
+`receipt.json` records each child, merge, export and validation stage. Its existing
+`exit_status` and `elapsed_seconds` fields describe only the Go child. Collection
+succeeds only when `overall_status` is `complete` and `overall_exit_status` is zero;
+the latter matches the collector CLI exit status. A successful child alone does
+not establish collection success. The runner requires nonempty raw and merged
+profiles and a full LLVM JSON export with file records, function regions and
+valid totals. This structural check does not establish semantic test coverage.
+Zero executed regions are allowed for startup controls. `--timeout` bounds each
+child, merge and export process separately.
+
+Receipts are replaced atomically as stages finish. Handled failures record
+`overall_status: failed`, an error and the completed/failed/not-run stages; an
+interrupted run may retain `running`, which is not completion. These fields apply
+to new runs; historical receipts are not rewritten. Argument errors or failure
+to create a fresh output directory occur before a receipt can be created.
+
+The collector's fake-tool tests require only Python:
+
+```sh
+python3 scripts/collect-core-coverage_test.py -v
+```
+
 Without coverage environment variables, ordinary semantic tests run normally.
 The minimal experiment fixture selected unchanged String/Array declarations from
 `internal/fixture/fixture.swift`; it cannot run arbitrary other fixture tests.
