@@ -102,6 +102,40 @@ bridging and actor-mediated coordination, not generated direct actor-member APIs
 Existing result/error/cancellation and indirect-result tests provide separate
 representative coverage of those call shapes.
 
+## Generated async composition
+
+The tagged `swiftgen.TestGeneratedAsyncComposition` reuses the private-actor
+fixture above, parses its compiler-emitted interface and generates bindings for
+all three free async functions. A fresh consumer calls only the generated
+`Suspended`, `Ready` and `Resume` methods. It verifies the same actor-yield ordering,
+two input-dependent results, single continuation consumption and balanced registry.
+Failure cleanup resumes and joins the worker before closing the generated handle;
+cancelling a context alone cannot resume a checked continuation.
+
+```sh
+go test -tags=swiftgenmutation ./swiftgen -run '^TestGeneratedAsyncComposition$' -count=1 -timeout=5m -v
+```
+
+The driver runs sequential children with cgo disabled and enabled. Each child
+repeats the two-case consumer twice. Positive and full-work `input + 0` variants
+must pass; an `input + 1` mutation of temporary generated argument forwarding must
+fail only the unchanged result assertions. A separate injected failure before
+resume requires cleanup to join the worker and restore the registry. The driver
+rejects missing cases, skips, build failures, crashes, timeouts and unexpected
+diagnostics. Expected negative children fail; the containing test passes only
+when their failures match those requirements.
+
+This isolated module exposed a missing `swiftruntime` import: even nonthrowing
+scalar async bindings emit `OpenConcurrency`. The generator now includes that
+import, with a separate generated-package compile regression. No admission rule
+changed, and generated output is never repaired by hand. The generated scalar
+differential is omitted from this consumer because one isolated call cannot drive
+the three-call handshake; the explicit gate supplies its assertions.
+
+These tests use the stock paired core/concurrency runtimes and existing fixture
+compiler prerequisites. They qualify generated free-async composition, not direct
+actor-member APIs or native concurrency coverage. No runtime rebuild is needed.
+
 ## Closure calls from native threads
 
 The foreign-thread fixture now uses Darwin `pthread_create` and `pthread_join`
