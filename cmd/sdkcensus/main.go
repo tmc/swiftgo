@@ -27,20 +27,31 @@ type FrameworkSummary struct {
 // its type spelling and the facts about its parent that decide whether a
 // receiver wrapper exists for it.
 type Detail struct {
-	Framework     string   `json:"framework"`
-	Index         int      `json:"index"`
-	Identity      string   `json:"identity"`
-	Name          string   `json:"name"`
-	Kind          string   `json:"kind"`
-	Reason        string   `json:"reason,omitempty"`
-	Type          string   `json:"type,omitempty"`
-	ParentType    string   `json:"parent_type,omitempty"`
-	ParentKind    string   `json:"parent_kind,omitempty"`
-	ParentFrozen  bool     `json:"parent_frozen,omitempty"`
-	ParentGeneric bool     `json:"parent_generic,omitempty"`
-	Scope         string   `json:"scope,omitempty"`
-	Accessors     []string `json:"accessors,omitempty"`
-	IsLet         bool     `json:"is_let,omitempty"`
+	Framework string `json:"framework"`
+	Index     int    `json:"index"`
+	Identity  string `json:"identity"`
+	Name      string `json:"name"`
+	Kind      string `json:"kind"`
+	Reason    string `json:"reason,omitempty"`
+	Type      string `json:"type,omitempty"`
+	// SignatureKnown says that Params and Results were copied from the parsed
+	// declaration. It lets offline consumers refuse older detail streams rather
+	// than mistaking an omitted signature for an empty one.
+	SignatureKnown bool          `json:"signature_known,omitempty"`
+	Public         bool          `json:"public,omitempty"`
+	Params         []DetailParam `json:"params,omitempty"`
+	Results        []string      `json:"results,omitempty"`
+	Static         bool          `json:"static,omitempty"`
+	Async          bool          `json:"async,omitempty"`
+	Throws         bool          `json:"throws,omitempty"`
+	Generic        bool          `json:"generic,omitempty"`
+	ParentType     string        `json:"parent_type,omitempty"`
+	ParentKind     string        `json:"parent_kind,omitempty"`
+	ParentFrozen   bool          `json:"parent_frozen,omitempty"`
+	ParentGeneric  bool          `json:"parent_generic,omitempty"`
+	Scope          string        `json:"scope,omitempty"`
+	Accessors      []string      `json:"accessors,omitempty"`
+	IsLet          bool          `json:"is_let,omitempty"`
 	// ReceiverBound reports that the generator built a receiver wrapper for
 	// the declaration's parent type, so a member refused only for its own
 	// type would be admitted by a lowering of that type.
@@ -48,6 +59,28 @@ type Detail struct {
 	// DifferentiallyExecuted reports whether an accepted declaration was
 	// differentially executed and passing on this host.
 	DifferentiallyExecuted bool `json:"differentially_executed,omitempty"`
+}
+
+// DetailParam is the part of a parsed parameter needed by an offline selector.
+// It deliberately preserves the spelling rather than interpreting it.
+type DetailParam struct {
+	Type  string `json:"type"`
+	InOut bool   `json:"inout,omitempty"`
+}
+
+func addDetailFacts(row *Detail, d *swiftinterface.Decl) {
+	params := make([]DetailParam, len(d.Params))
+	for i, p := range d.Params {
+		params[i] = DetailParam{Type: strings.TrimSpace(p.Type), InOut: p.InOut}
+	}
+	row.SignatureKnown = true
+	row.Public = d.IsPublic
+	row.Params = params
+	row.Results = append([]string(nil), d.Results...)
+	row.Static = d.IsStatic
+	row.Async = d.IsAsync
+	row.Throws = d.IsThrows
+	row.Generic = len(d.GenericParams) != 0 || d.GenericParamsUnread || d.GenericContextUnread
 }
 
 // A Reachability is the verdict on one refusal reason: whether a declaration
@@ -353,6 +386,7 @@ func (r censusRun) census() (Summary, error) {
 					ParentType: d.ParentType, ParentKind: string(d.ParentKind), ParentFrozen: d.ParentFrozen, ParentGeneric: d.ParentGeneric,
 					Scope: string(d.Scope), Accessors: d.Accessors, IsLet: d.IsLet, ReceiverBound: bound[d.ParentType],
 					DifferentiallyExecuted: executed}
+				addDetailFacts(&row, d)
 				if d.Kind == swiftinterface.KindVar && len(d.Results) == 1 {
 					row.Type = strings.TrimSpace(d.Results[0])
 				}

@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/tmc/swiftgo/swiftinterface"
 )
 
 func TestReachabilityFor(t *testing.T) {
@@ -32,6 +34,35 @@ func TestReachabilityFor(t *testing.T) {
 		}
 		if basis == "" {
 			t.Errorf("reachabilityFor(%q): empty basis", tt.reason)
+		}
+	}
+}
+
+func TestDetailSignatureSerialization(t *testing.T) {
+	d := swiftinterface.Decl{
+		IsPublic:      true,
+		Params:        []swiftinterface.Param{{Type: "Swift.Int"}, {Type: "Swift.String", InOut: true}},
+		Results:       []string{"Widget"},
+		IsStatic:      true,
+		IsAsync:       true,
+		IsThrows:      true,
+		GenericParams: []swiftinterface.GenericParam{{Name: "T"}},
+	}
+	row := Detail{}
+	addDetailFacts(&row, &d)
+
+	data, err := json.Marshal(row)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		`"signature_known":true`, `"public":true`,
+		`"params":[{"type":"Swift.Int"},{"type":"Swift.String","inout":true}]`,
+		`"results":["Widget"]`, `"static":true`, `"async":true`,
+		`"throws":true`, `"generic":true`,
+	} {
+		if !strings.Contains(string(data), want) {
+			t.Errorf("serialized Detail missing %s: %s", want, data)
 		}
 	}
 }
