@@ -15,6 +15,9 @@ func receiverInitWords(isClass bool, plan swiftcall.Plan) (int, error) {
 		return 0, nil
 	}
 	r := plan.Result
+	if r.Kind == swiftcall.ResultNone {
+		return 0, nil
+	}
 	if r.Kind != swiftcall.ResultInt || r.Reg != 0 || r.Count < 0 || r.Count > initResultRegisterLimit {
 		return 0, fmt.Errorf("unsupported direct receiver result: %+v", r)
 	}
