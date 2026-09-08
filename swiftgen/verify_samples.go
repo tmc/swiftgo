@@ -14,13 +14,14 @@ type VerifySamples struct {
 	ExternalProperties []ExternalPropertyOracle `json:"external_properties,omitempty"`
 }
 
-// A BindingSample gives valid integer argument rows for one declaration.
+// A BindingSample gives valid argument rows for one declaration.
 // Source names where the valid domain came from; it is required so a value
 // chosen merely because it made the test pass cannot become an oracle.
 type BindingSample struct {
-	Identity string  `json:"identity"`
-	Source   string  `json:"source"`
-	Rows     [][]int `json:"rows"`
+	Identity   string     `json:"identity"`
+	Source     string     `json:"source"`
+	Rows       [][]int    `json:"rows,omitempty"`
+	StringRows [][]string `json:"string_rows,omitempty"`
 }
 
 // An ExternalPropertyOracle names an accepted receiver property whose result
@@ -72,22 +73,45 @@ func (g *Generator) validateVerifySamples(receivers []ReceiverBinding) error {
 		if !ok {
 			return fmt.Errorf("verify samples for %q match no accepted receiver initializer", sample.Identity)
 		}
-		if len(sample.Rows) == 0 {
+		if len(sample.Rows) == 0 && len(sample.StringRows) == 0 {
 			return fmt.Errorf("verify samples for %q have no rows", sample.Identity)
 		}
-		rows := make(map[string]bool, len(sample.Rows))
-		for i, row := range sample.Rows {
-			if len(row) != len(receiver.InitParams) {
-				return fmt.Errorf("verify samples for %q row %d have %d arguments, want %d", sample.Identity, i, len(row), len(receiver.InitParams))
+		if len(sample.Rows) > 0 && len(sample.StringRows) > 0 {
+			return fmt.Errorf("verify samples for %q specify both rows and string_rows", sample.Identity)
+		}
+		if len(sample.Rows) > 0 {
+			rows := make(map[string]bool, len(sample.Rows))
+			for i, row := range sample.Rows {
+				if len(row) != len(receiver.InitParams) {
+					return fmt.Errorf("verify samples for %q row %d have %d arguments, want %d", sample.Identity, i, len(row), len(receiver.InitParams))
+				}
+				key := fmt.Sprint(row)
+				if rows[key] {
+					return fmt.Errorf("verify samples for %q repeat row %s", sample.Identity, key)
+				}
+				rows[key] = true
+				for j, typ := range receiver.InitParams {
+					if typ != "int" {
+						return fmt.Errorf("verify samples for %q argument %d have Go type %s, want int", sample.Identity, j, typ)
+					}
+				}
 			}
-			key := fmt.Sprint(row)
-			if rows[key] {
-				return fmt.Errorf("verify samples for %q repeat row %s", sample.Identity, key)
-			}
-			rows[key] = true
-			for j, typ := range receiver.InitParams {
-				if typ != "int" {
-					return fmt.Errorf("verify samples for %q argument %d have Go type %s, want int", sample.Identity, j, typ)
+		}
+		if len(sample.StringRows) > 0 {
+			rows := make(map[string]bool, len(sample.StringRows))
+			for i, row := range sample.StringRows {
+				if len(row) != len(receiver.InitParams) {
+					return fmt.Errorf("verify samples for %q row %d have %d arguments, want %d", sample.Identity, i, len(row), len(receiver.InitParams))
+				}
+				key := fmt.Sprint(row)
+				if rows[key] {
+					return fmt.Errorf("verify samples for %q repeat row %s", sample.Identity, key)
+				}
+				rows[key] = true
+				for j, typ := range receiver.InitParams {
+					if typ != "string" {
+						return fmt.Errorf("verify samples for %q argument %d have Go type %s, want string", sample.Identity, j, typ)
+					}
 				}
 			}
 		}
@@ -131,6 +155,9 @@ func (g *Generator) hasExternalPropertyOracle(property PropertyBinding) bool {
 
 func (g *Generator) receiverSampleRows(receiver ReceiverBinding) int {
 	if sample, ok := g.verifySample(receiver); ok {
+		if len(sample.StringRows) > 0 {
+			return len(sample.StringRows)
+		}
 		return len(sample.Rows)
 	}
 	return sampleRows
@@ -138,6 +165,10 @@ func (g *Generator) receiverSampleRows(receiver ReceiverBinding) int {
 
 func (g *Generator) receiverSample(receiver ReceiverBinding, row, pos int) (string, string) {
 	if sample, ok := g.verifySample(receiver); ok {
+		if len(sample.StringRows) > 0 {
+			s := sample.StringRows[row][pos]
+			return swiftStringLiteral(s), strconv.Quote(s)
+		}
 		v := strconv.Itoa(sample.Rows[row][pos])
 		return v, v
 	}

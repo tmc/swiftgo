@@ -450,7 +450,11 @@ func runDifferential(t *testing.T, dir string) (bool, string) {
 	cmd := exec.Command("go", "test", "-count=1", "-v", ".")
 	cmd.Dir = dir
 	out, err := cmd.CombinedOutput()
-	return err == nil, string(out)
+	text := string(out)
+	if strings.Contains(text, "no tests to run") || strings.Contains(text, "[no test files]") {
+		return false, text
+	}
+	return err == nil, text
 }
 
 // differentialNeverRan reports whether a failing go test run never got as far

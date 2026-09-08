@@ -216,6 +216,10 @@ type Generator struct {
 	// called, so this switch can expose the next named blocker but cannot by
 	// itself make a binding.
 	measureReceiverPropertyType bool
+	// measureReceiverlessScalarProperty is the Slice D sole counterfactual:
+	// it admits a scalar property when the getter symbol resolves and the parent
+	// is value-chain reachable, even though no constructible receiver was built.
+	measureReceiverlessScalarProperty bool
 	// measureStoredLetAsSettable restores the former, incorrect inference that
 	// an empty accessor block gives every stored property a setter. It exists
 	// only to measure the decision-site effect of the IsLet distinction.
@@ -1220,6 +1224,7 @@ func (g *Generator) Generate() (*Result, error) {
 	}
 	res.OwnedValues = g.ownedValues(res.Bound, res.Receivers)
 	g.acceptOwnedValueProperties(res)
+	g.relabelReceiverlessScalarProperties(res)
 	// Plans in emission order: top-level bindings first, then each receiver's
 	// metadata, init, method, and property calls. The generated package
 	// declares them in exactly this order, so res.Plans is the deterministic
@@ -1846,6 +1851,11 @@ func (g *Generator) receiverRefusalKind(d *swiftinterface.Decl, conformanceAdmit
 		if nonFinalClassThunkMember(d) && !d.ParentHasClassInheritance && (!g.measureOnly || g.measureClassDispatch == classDispatchProperty) {
 			return ""
 		}
+		// The Slice D arm does not fire here. Naming the row from this
+		// function replaces the blanket string
+		// [Generator.acceptOwnedValueProperties] keys on, and that pass
+		// runs later; see
+		// [Generator.relabelReceiverlessScalarProperties].
 		return "property accessor is unresolved or unsupported"
 	}
 	// Before D1 every one of these landed on one string, "receiver parent is
@@ -3912,6 +3922,22 @@ func (g *Generator) propertyEnumShape(spelling string) (shape, bool) {
 	return shape{}, false
 }
 
+// propertyGoTypeSupported reports whether the Go type returned by
+// [propertyGoType] is in the supported scalar, string, or optional result set
+// for property bindings and receiver properties.
+func propertyGoTypeSupported(goResult string) bool {
+	switch goResult {
+	case "int", "int64", "int32", "int16", "int8",
+		"uint", "uint64", "uint32", "uint16", "uint8",
+		"string", "bool", "float64", "float32",
+		"OptionalInt", "OptionalString", "OptionalBool",
+		"OptionalFloat64", "OptionalFloat32":
+		return true
+	default:
+		return false
+	}
+}
+
 func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nominal, isClass bool) (PropertyBinding, bool) {
 	if d.Name == "" || d.IsStatic || len(d.Results) != 1 {
 		return PropertyBinding{}, false
@@ -3921,7 +3947,7 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 	if isEnum {
 		goResult, ok = enumResult.goType, true
 	}
-	if !ok || (!isEnum && goResult != "int" && goResult != "int64" && goResult != "int32" && goResult != "int16" && goResult != "int8" && goResult != "uint" && goResult != "uint64" && goResult != "uint32" && goResult != "uint16" && goResult != "uint8" && goResult != "string" && goResult != "bool" && goResult != "float64" && goResult != "float32" && goResult != "OptionalInt" && goResult != "OptionalString" && goResult != "OptionalBool" && goResult != "OptionalFloat64" && goResult != "OptionalFloat32") {
+	if !ok || (!isEnum && !propertyGoTypeSupported(goResult)) {
 		// Not a scalar, a String, or a lowered Optional. The one other
 		// shape with a measured lowering is a same-module resilient
 		// struct read from a value-chain receiver, which comes back

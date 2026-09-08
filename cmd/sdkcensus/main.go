@@ -15,10 +15,11 @@ import (
 )
 
 type FrameworkSummary struct {
-	TotalDecls int            `json:"total_declarations"`
-	Accepted   int            `json:"accepted"`
-	Refused    int            `json:"refused"`
-	Refusals   map[string]int `json:"refusals,omitempty"`
+	TotalDecls             int            `json:"total_declarations"`
+	Accepted               int            `json:"accepted"`
+	DifferentiallyExecuted int            `json:"differentially_executed"`
+	Refused                int            `json:"refused"`
+	Refusals               map[string]int `json:"refusals,omitempty"`
 }
 
 // A Detail is one declaration's verdict, written when -detail is set. It
@@ -44,6 +45,9 @@ type Detail struct {
 	// the declaration's parent type, so a member refused only for its own
 	// type would be admitted by a lowering of that type.
 	ReceiverBound bool `json:"receiver_bound,omitempty"`
+	// DifferentiallyExecuted reports whether an accepted declaration was
+	// differentially executed and passing on this host.
+	DifferentiallyExecuted bool `json:"differentially_executed,omitempty"`
 }
 
 // A Reachability is the verdict on one refusal reason: whether a declaration
@@ -91,15 +95,16 @@ func reachabilityFor(reason string) (bool, string) {
 const defaultTarget = "26.0"
 
 type Summary struct {
-	Commit          string `json:"commit,omitempty"`
-	Dirty           int    `json:"dirty_paths,omitempty"`
-	SDK             string `json:"sdk"`
-	SDKVersion      string `json:"sdk_version,omitempty"`
-	Target          string `json:"target"`
-	TotalFrameworks int    `json:"total_frameworks"`
-	TotalDecls      int    `json:"total_declarations"`
-	Accepted        int    `json:"accepted"`
-	Refused         int    `json:"refused"`
+	Commit                 string `json:"commit,omitempty"`
+	Dirty                  int    `json:"dirty_paths,omitempty"`
+	SDK                    string `json:"sdk"`
+	SDKVersion             string `json:"sdk_version,omitempty"`
+	Target                 string `json:"target"`
+	TotalFrameworks        int    `json:"total_frameworks"`
+	TotalDecls             int    `json:"total_declarations"`
+	Accepted               int    `json:"accepted"`
+	DifferentiallyExecuted int    `json:"differentially_executed"`
+	Refused                int    `json:"refused"`
 	// Unreachable counts the refused declarations whose reason is marked
 	// unreachable; ReachableDenominator is TotalDecls minus that, and
 	// ReachablePct is Accepted over it. The naive Accepted/TotalDecls ratio
@@ -165,8 +170,8 @@ func main() {
 		return pairs[i].Count > pairs[j].Count
 	})
 
-	fmt.Printf("%d frameworks | %d declarations | %d accepted | %d refused | %d unreachable\n",
-		summary.TotalFrameworks, summary.TotalDecls, summary.Accepted, summary.Refused, summary.Unreachable)
+	fmt.Printf("%d frameworks | %d declarations | %d accepted (%d differentially executed) | %d refused | %d unreachable\n",
+		summary.TotalFrameworks, summary.TotalDecls, summary.Accepted, summary.DifferentiallyExecuted, summary.Refused, summary.Unreachable)
 	fmt.Printf("reachable: %d accepted of %d reachable declarations (%.2f%%)\n",
 		summary.Accepted, summary.ReachableDenominator, summary.ReachablePct)
 
@@ -301,39 +306,75 @@ func (r censusRun) census() (Summary, error) {
 			summary.Refusals[ref.Reason]++
 			fwRefusals[ref.Reason]++
 		}
+		// executedIdentities are the accepted identities the committed
+		// conformance.json for this framework records as differentially
+		// executed against the Swift oracle. A framework with no committed
+		// bindings has none, and every accepted declaration there counts as
+		// unexecuted.
+		executedIdentities := make(map[string]bool)
+		for _, candidateDir := range []string{
+			filepath.Join("internal", strings.ToLower(mod)),
+			filepath.Join("..", "internal", strings.ToLower(mod)),
+		} {
+			confPath := filepath.Join(candidateDir, "conformance.json")
+			if data, err := os.ReadFile(confPath); err == nil {
+				var conf struct {
+					Accepted []struct {
+						Identity string `json:"identity"`
+					} `json:"accepted"`
+				}
+				if json.Unmarshal(data, &conf) == nil {
+					for _, acc := range conf.Accepted {
+						executedIdentities[acc.Identity] = true
+					}
+				}
+				break
+			}
+		}
+
+		fwExecuted := 0
+		for _, acc := range res.Accepted {
+			if executedIdentities[acc.Identity] {
+				fwExecuted++
+			}
+		}
+		summary.DifferentiallyExecuted += fwExecuted
+
 		if r.Detail != nil {
 			bound := make(map[string]bool, len(res.Receivers))
 			for _, rb := range res.Receivers {
 				bound[rb.TypeName] = true
 			}
 			enc := json.NewEncoder(r.Detail)
-			write := func(index int, identity, reason string) error {
+			write := func(index int, identity, reason string, executed bool) error {
 				d := &parsed.Decls[index]
 				row := Detail{Framework: mod, Index: index, Identity: identity, Name: d.Name, Kind: string(d.Kind), Reason: reason,
 					ParentType: d.ParentType, ParentKind: string(d.ParentKind), ParentFrozen: d.ParentFrozen, ParentGeneric: d.ParentGeneric,
-					Scope: string(d.Scope), Accessors: d.Accessors, IsLet: d.IsLet, ReceiverBound: bound[d.ParentType]}
+					Scope: string(d.Scope), Accessors: d.Accessors, IsLet: d.IsLet, ReceiverBound: bound[d.ParentType],
+					DifferentiallyExecuted: executed}
 				if d.Kind == swiftinterface.KindVar && len(d.Results) == 1 {
 					row.Type = strings.TrimSpace(d.Results[0])
 				}
 				return enc.Encode(row)
 			}
 			for _, acc := range res.Accepted {
-				if err := write(acc.Index, acc.Identity, ""); err != nil {
+				if err := write(acc.Index, acc.Identity, "", executedIdentities[acc.Identity]); err != nil {
 					return summary, fmt.Errorf("writing detail: %w", err)
 				}
 			}
 			for _, ref := range res.Refused {
-				if err := write(ref.Index, ref.Identity, ref.Reason); err != nil {
+				if err := write(ref.Index, ref.Identity, ref.Reason, false); err != nil {
 					return summary, fmt.Errorf("writing detail: %w", err)
 				}
 			}
 		}
 
 		summary.ByFramework[mod] = FrameworkSummary{
-			TotalDecls: nAcc + nRef,
-			Accepted:   nAcc,
-			Refused:    nRef,
-			Refusals:   fwRefusals,
+			TotalDecls:             nAcc + nRef,
+			Accepted:               nAcc,
+			DifferentiallyExecuted: fwExecuted,
+			Refused:                nRef,
+			Refusals:               fwRefusals,
 		}
 	}
 

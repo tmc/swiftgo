@@ -30,11 +30,43 @@ func TestVerifySamplesValidation(t *testing.T) {
 		{name: "no rows", samples: &VerifySamples{Module: "M", Bindings: []BindingSample{{Identity: receiver.InitIdentity, Source: "x"}}}, wantErr: "no rows"},
 		{name: "wrong arity", samples: &VerifySamples{Module: "M", Bindings: []BindingSample{{Identity: receiver.InitIdentity, Source: "x", Rows: [][]int{{1, 2}}}}}, wantErr: "2 arguments, want 1"},
 		{name: "duplicate row", samples: &VerifySamples{Module: "M", Bindings: []BindingSample{{Identity: receiver.InitIdentity, Source: "x", Rows: [][]int{{128}, {128}}}}}, wantErr: "repeat row"},
+		{name: "both rows and string rows", samples: &VerifySamples{Module: "M", Bindings: []BindingSample{{Identity: receiver.InitIdentity, Source: "x", Rows: [][]int{{128}}, StringRows: [][]string{{"a"}}}}}, wantErr: "specify both rows and string_rows"},
+		{name: "string rows wrong type", samples: &VerifySamples{Module: "M", Bindings: []BindingSample{{Identity: receiver.InitIdentity, Source: "x", StringRows: [][]string{{"a"}}}}}, wantErr: "have Go type int, want string"},
+		{
+			name: "string rows valid",
+			samples: &VerifySamples{Module: "M", Bindings: []BindingSample{{
+				Identity:   "M.Key.init(pem: Swift.String)",
+				Source:     "valid PEM",
+				StringRows: [][]string{{"row1"}, {"row2"}},
+			}}},
+		},
+		{
+			name: "string rows duplicate row",
+			samples: &VerifySamples{Module: "M", Bindings: []BindingSample{{
+				Identity:   "M.Key.init(pem: Swift.String)",
+				Source:     "valid PEM",
+				StringRows: [][]string{{"dup"}, {"dup"}},
+			}}},
+			wantErr: "repeat row",
+		},
+		{
+			name: "string rows wrong arity",
+			samples: &VerifySamples{Module: "M", Bindings: []BindingSample{{
+				Identity:   "M.Key.init(pem: Swift.String)",
+				Source:     "valid PEM",
+				StringRows: [][]string{{"a", "b"}},
+			}}},
+			wantErr: "2 arguments, want 1",
+		},
+	}
+	stringReceiver := ReceiverBinding{
+		InitIdentity: "M.Key.init(pem: Swift.String)",
+		InitParams:   []string{"string"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			g := Generator{Module: "M", VerifySamples: tt.samples}
-			err := g.validateVerifySamples([]ReceiverBinding{receiver})
+			err := g.validateVerifySamples([]ReceiverBinding{receiver, stringReceiver})
 			if tt.wantErr == "" {
 				if err != nil {
 					t.Fatal(err)
@@ -66,6 +98,29 @@ func TestVerifySamplesReplaceGenericReceiverRows(t *testing.T) {
 		if swift != want || goLit != want {
 			t.Errorf("row %d = %q, %q, want %q twice", row, swift, goLit, want)
 		}
+	}
+}
+
+func TestVerifySamplesReplaceGenericReceiverStringRows(t *testing.T) {
+	receiver := ReceiverBinding{
+		InitIdentity: "M.Key.init(pem: Swift.String)",
+		InitParams:   []string{"string"},
+	}
+	g := Generator{VerifySamples: &VerifySamples{Bindings: []BindingSample{{
+		Identity:   receiver.InitIdentity,
+		Source:     "sample pems",
+		StringRows: [][]string{{"line1\nline2"}, {"invalid"}},
+	}}}}
+	if got := g.receiverSampleRows(receiver); got != 2 {
+		t.Fatalf("rows = %d, want 2", got)
+	}
+	swift0, go0 := g.receiverSample(receiver, 0, 0)
+	if swift0 != `"line1\nline2"` || go0 != `"line1\nline2"` {
+		t.Errorf("row 0 = %q, %q", swift0, go0)
+	}
+	swift1, go1 := g.receiverSample(receiver, 1, 0)
+	if swift1 != "\"invalid\"" || go1 != "\"invalid\"" {
+		t.Errorf("row 1 = %q, %q", swift1, go1)
 	}
 }
 

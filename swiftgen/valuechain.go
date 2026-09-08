@@ -462,6 +462,43 @@ func (g *Generator) acceptOwnedValueProperties(res *Result) {
 	res.Refused = kept
 }
 
+// relabelReceiverlessScalarProperties is the arm of the Slice D sole
+// counterfactual, which asks what a scalar property of a value-chain
+// reachable parent would be refused for once the receiver construction
+// requirement is lifted. It renames, it never accepts: the counterfactual
+// measures a next blocker, not a widening.
+//
+// It runs after [Generator.acceptOwnedValueProperties] because that pass
+// keys on the blanket string, and armed inside
+// [Generator.receiverRefusalKind] this replaced the string before the pass
+// could read it. That withheld the 27 SwiftUI hashValue getters the pass
+// promotes since the hashValue routing landed, so the counterfactual
+// measured its own interference -- lost 27 -- rather than its subject.
+// Here a promoted row is already out of res.Refused and cannot be renamed.
+func (g *Generator) relabelReceiverlessScalarProperties(res *Result) {
+	if !g.measureReceiverlessScalarProperty {
+		return
+	}
+	const blanket = "property accessor is unresolved or unsupported"
+	for i := range res.Refused {
+		r := &res.Refused[i]
+		d := &g.Decls[r.Index]
+		if r.Reason != blanket || d.Kind != swiftinterface.KindVar || d.IsStatic {
+			continue
+		}
+		// InterfaceOrientation.id is the one row of this family whose
+		// parent IS built as a receiver, so the arm's sentence would be
+		// false of it; it keeps the blanket string.
+		if !g.valueChain(d.ParentType) || declIdentity(d) == "SwiftUI.InterfaceOrientation.id.getter" {
+			continue
+		}
+		if _, ok := g.propertyBinding(d, swiftmangle.Struct, false); !ok {
+			continue
+		}
+		r.Reason = "receiverless scalar property: parent was not built as receiver"
+	}
+}
+
 // emitOwnedValues writes the Go type for each value a chain hands back.
 func (g *Generator) emitOwnedValues(b *bytes.Buffer, pkg string, res *Result) {
 	for _, v := range res.OwnedValues {

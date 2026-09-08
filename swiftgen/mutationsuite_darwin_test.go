@@ -40,6 +40,9 @@ func TestSwiftgenMutationSuite(t *testing.T) {
 	cmd.Env = append(os.Environ(), mutationSuiteChild+"=1")
 	out, err := cmd.CombinedOutput()
 	text := string(out)
+	if strings.Contains(text, "no tests to run") || strings.Contains(text, "[no test files]") {
+		t.Fatalf("tagged mutation suite matched no tests:\n%s", text)
+	}
 	const decoy = "--- PASS: TestSwiftgenMutationSuiteDecoy"
 	if !strings.Contains(text, decoy) {
 		t.Fatalf("tagged mutation suite did not run its decoy in the same child test: %v\n%s", err, text)

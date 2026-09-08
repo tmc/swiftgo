@@ -11,7 +11,7 @@
 	},
 	"verify_samples": {
 		"path": "internal/cryptokit/verify_samples.json",
-		"sha256": "f72e9b2c73c41aa4c223804ffbf9925093768198dba625cbfca82a4ba6f3471a"
+		"sha256": "3c1cb7b67d2d6f00b59c879deec641028b6656ab00eddbd19f6f490509dae497"
 	},
 	"compatibility": {
 		"generator": "swiftgen",
@@ -35,7 +35,7 @@
 		},
 		{
 			"name": "cryptokit.gen_test.go",
-			"sha256": "aaf5aba5924efb0848d0ab08482a619d81f7e26001fccab71f35e05dc853763e"
+			"sha256": "b2e5be940c6537f30236acde025d261d1cce3928fd62660dc015cf590288a367"
 		}
 	],
 	"routes": [
