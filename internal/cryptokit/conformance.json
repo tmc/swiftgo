@@ -451,6 +451,13 @@
       ]
     },
     {
+      "index": 360,
+      "identity": "CryptoKit.SHA256Digest.hashValue.getter",
+      "symbols": [
+        "$s9CryptoKit12SHA256DigestV9hashValueSivg"
+      ]
+    },
+    {
       "index": 362,
       "identity": "CryptoKit.SHA384Digest.byteCount.getter",
       "symbols": [
@@ -462,6 +469,13 @@
       "identity": "CryptoKit.SHA384Digest.description.getter",
       "symbols": [
         "$s9CryptoKit12SHA384DigestV11descriptionSSvg"
+      ]
+    },
+    {
+      "index": 366,
+      "identity": "CryptoKit.SHA384Digest.hashValue.getter",
+      "symbols": [
+        "$s9CryptoKit12SHA384DigestV9hashValueSivg"
       ]
     },
     {
@@ -479,6 +493,13 @@
       ]
     },
     {
+      "index": 372,
+      "identity": "CryptoKit.SHA512Digest.hashValue.getter",
+      "symbols": [
+        "$s9CryptoKit12SHA512DigestV9hashValueSivg"
+      ]
+    },
+    {
       "index": 374,
       "identity": "CryptoKit.Insecure.SHA1Digest.byteCount.getter",
       "symbols": [
@@ -490,6 +511,13 @@
       "identity": "CryptoKit.Insecure.SHA1Digest.description.getter",
       "symbols": [
         "$s9CryptoKit8InsecureO10SHA1DigestV11descriptionSSvg"
+      ]
+    },
+    {
+      "index": 378,
+      "identity": "CryptoKit.Insecure.SHA1Digest.hashValue.getter",
+      "symbols": [
+        "$s9CryptoKit8InsecureO10SHA1DigestV9hashValueSivg"
       ]
     },
     {
@@ -507,6 +535,13 @@
       ]
     },
     {
+      "index": 384,
+      "identity": "CryptoKit.Insecure.MD5Digest.hashValue.getter",
+      "symbols": [
+        "$s9CryptoKit8InsecureO9MD5DigestV9hashValueSivg"
+      ]
+    },
+    {
       "index": 386,
       "identity": "CryptoKit.SHA3_256Digest.byteCount.getter",
       "symbols": [
@@ -518,6 +553,13 @@
       "identity": "CryptoKit.SHA3_256Digest.description.getter",
       "symbols": [
         "$s9CryptoKit14SHA3_256DigestV11descriptionSSvg"
+      ]
+    },
+    {
+      "index": 390,
+      "identity": "CryptoKit.SHA3_256Digest.hashValue.getter",
+      "symbols": [
+        "$s9CryptoKit14SHA3_256DigestV9hashValueSivg"
       ]
     },
     {
@@ -535,6 +577,13 @@
       ]
     },
     {
+      "index": 396,
+      "identity": "CryptoKit.SHA3_384Digest.hashValue.getter",
+      "symbols": [
+        "$s9CryptoKit14SHA3_384DigestV9hashValueSivg"
+      ]
+    },
+    {
       "index": 398,
       "identity": "CryptoKit.SHA3_512Digest.byteCount.getter",
       "symbols": [
@@ -546,6 +595,13 @@
       "identity": "CryptoKit.SHA3_512Digest.description.getter",
       "symbols": [
         "$s9CryptoKit14SHA3_512DigestV11descriptionSSvg"
+      ]
+    },
+    {
+      "index": 402,
+      "identity": "CryptoKit.SHA3_512Digest.hashValue.getter",
+      "symbols": [
+        "$s9CryptoKit14SHA3_512DigestV9hashValueSivg"
       ]
     },
     {
@@ -3677,15 +3733,6 @@
       ]
     },
     {
-      "index": 360,
-      "identity": "CryptoKit.SHA256Digest.hashValue.getter",
-      "name": "hashValue",
-      "reason": "owned value property: hashValue is seeded per process, so no oracle can witness its value",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported"
-      ]
-    },
-    {
       "index": 361,
       "identity": "CryptoKit..SHA384Digest",
       "name": "SHA384Digest",
@@ -3710,15 +3757,6 @@
       "reason": "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
       "receiver_reasons": [
         "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage"
-      ]
-    },
-    {
-      "index": 366,
-      "identity": "CryptoKit.SHA384Digest.hashValue.getter",
-      "name": "hashValue",
-      "reason": "owned value property: hashValue is seeded per process, so no oracle can witness its value",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported"
       ]
     },
     {
@@ -3749,15 +3787,6 @@
       ]
     },
     {
-      "index": 372,
-      "identity": "CryptoKit.SHA512Digest.hashValue.getter",
-      "name": "hashValue",
-      "reason": "owned value property: hashValue is seeded per process, so no oracle can witness its value",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported"
-      ]
-    },
-    {
       "index": 373,
       "identity": "CryptoKit.Insecure.SHA1Digest",
       "name": "SHA1Digest",
@@ -3782,15 +3811,6 @@
       "reason": "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
       "receiver_reasons": [
         "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage"
-      ]
-    },
-    {
-      "index": 378,
-      "identity": "CryptoKit.Insecure.SHA1Digest.hashValue.getter",
-      "name": "hashValue",
-      "reason": "owned value property: hashValue is seeded per process, so no oracle can witness its value",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported"
       ]
     },
     {
@@ -3821,15 +3841,6 @@
       ]
     },
     {
-      "index": 384,
-      "identity": "CryptoKit.Insecure.MD5Digest.hashValue.getter",
-      "name": "hashValue",
-      "reason": "owned value property: hashValue is seeded per process, so no oracle can witness its value",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported"
-      ]
-    },
-    {
       "index": 385,
       "identity": "CryptoKit..SHA3_256Digest",
       "name": "SHA3_256Digest",
@@ -3854,15 +3865,6 @@
       "reason": "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
       "receiver_reasons": [
         "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage"
-      ]
-    },
-    {
-      "index": 390,
-      "identity": "CryptoKit.SHA3_256Digest.hashValue.getter",
-      "name": "hashValue",
-      "reason": "owned value property: hashValue is seeded per process, so no oracle can witness its value",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported"
       ]
     },
     {
@@ -3893,15 +3895,6 @@
       ]
     },
     {
-      "index": 396,
-      "identity": "CryptoKit.SHA3_384Digest.hashValue.getter",
-      "name": "hashValue",
-      "reason": "owned value property: hashValue is seeded per process, so no oracle can witness its value",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported"
-      ]
-    },
-    {
       "index": 397,
       "identity": "CryptoKit..SHA3_512Digest",
       "name": "SHA3_512Digest",
@@ -3926,15 +3919,6 @@
       "reason": "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
       "receiver_reasons": [
         "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage"
-      ]
-    },
-    {
-      "index": 402,
-      "identity": "CryptoKit.SHA3_512Digest.hashValue.getter",
-      "name": "hashValue",
-      "reason": "owned value property: hashValue is seeded per process, so no oracle can witness its value",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported"
       ]
     },
     {

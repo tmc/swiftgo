@@ -21,17 +21,17 @@
 		"library_evolution": true,
 		"interface_sha256": "aa317d8eec67bcc2963b89c28e2af4fc8682904be8c86e91c143075bd5ecb447",
 		"declarations": 617,
-		"accepted": 115,
-		"refused": 502
+		"accepted": 123,
+		"refused": 494
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "c29d4d309d62a403cd1dcc73b9db61ac1b0557bbe99aa7f41112061c48c6c582"
+			"sha256": "9d214753327a147e3ea8831cff2404f83a633b6e7b5f6e92c0b98c2761a430c7"
 		},
 		{
 			"name": "cryptokit.gen.go",
-			"sha256": "540ac23bea141581b1baf3c9eb55a0b4c30c8f7af2bb021d7872f07c270c85a4"
+			"sha256": "58aa4edd57ed9d186b16d7b1f175744080419aa637e866b281365ac200c020a1"
 		},
 		{
 			"name": "cryptokit.gen_test.go",

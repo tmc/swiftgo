@@ -67,8 +67,10 @@ type Handle struct {
 	symOwnedMetadataHPKECiphersuite                          uintptr
 	symOwnedMetadataInsecureMD5Digest                        uintptr
 	symInsecureMD5DigestDescriptionGetter                    uintptr
+	symInsecureMD5DigestHashValueGetter                      uintptr
 	symOwnedMetadataInsecureSHA1Digest                       uintptr
 	symInsecureSHA1DigestDescriptionGetter                   uintptr
+	symInsecureSHA1DigestHashValueGetter                     uintptr
 	symOwnedMetadataMLDSA65PublicKey                         uintptr
 	symOwnedMetadataMLDSA87PublicKey                         uintptr
 	symOwnedMetadataMLKEM1024PublicKey                       uintptr
@@ -81,16 +83,22 @@ type Handle struct {
 	symOwnedMetadataP521SigningPublicKey                     uintptr
 	symOwnedMetadataSHA256Digest                             uintptr
 	symSHA256DigestDescriptionGetter                         uintptr
+	symSHA256DigestHashValueGetter                           uintptr
 	symOwnedMetadataSHA384Digest                             uintptr
 	symSHA384DigestDescriptionGetter                         uintptr
+	symSHA384DigestHashValueGetter                           uintptr
 	symOwnedMetadataSHA3_256Digest                           uintptr
 	symSHA3_256DigestDescriptionGetter                       uintptr
+	symSHA3_256DigestHashValueGetter                         uintptr
 	symOwnedMetadataSHA3_384Digest                           uintptr
 	symSHA3_384DigestDescriptionGetter                       uintptr
+	symSHA3_384DigestHashValueGetter                         uintptr
 	symOwnedMetadataSHA3_512Digest                           uintptr
 	symSHA3_512DigestDescriptionGetter                       uintptr
+	symSHA3_512DigestHashValueGetter                         uintptr
 	symOwnedMetadataSHA512Digest                             uintptr
 	symSHA512DigestDescriptionGetter                         uintptr
+	symSHA512DigestHashValueGetter                           uintptr
 	symOwnedMetadataSymmetricKeySize                         uintptr
 	symSHA3_256BlockByteCount                                uintptr
 	symSHA3_256ByteCount                                     uintptr
@@ -293,8 +301,10 @@ func Open(path string) (*Handle, error) {
 		{"$s9CryptoKit4HPKEO11CiphersuiteVMa", &lib.symOwnedMetadataHPKECiphersuite},
 		{"$s9CryptoKit8InsecureO9MD5DigestVMa", &lib.symOwnedMetadataInsecureMD5Digest},
 		{"$s9CryptoKit8InsecureO9MD5DigestV11descriptionSSvg", &lib.symInsecureMD5DigestDescriptionGetter},
+		{"$s9CryptoKit8InsecureO9MD5DigestV9hashValueSivg", &lib.symInsecureMD5DigestHashValueGetter},
 		{"$s9CryptoKit8InsecureO10SHA1DigestVMa", &lib.symOwnedMetadataInsecureSHA1Digest},
 		{"$s9CryptoKit8InsecureO10SHA1DigestV11descriptionSSvg", &lib.symInsecureSHA1DigestDescriptionGetter},
+		{"$s9CryptoKit8InsecureO10SHA1DigestV9hashValueSivg", &lib.symInsecureSHA1DigestHashValueGetter},
 		{"$s9CryptoKit7MLDSA65O9PublicKeyVMa", &lib.symOwnedMetadataMLDSA65PublicKey},
 		{"$s9CryptoKit7MLDSA87O9PublicKeyVMa", &lib.symOwnedMetadataMLDSA87PublicKey},
 		{"$s9CryptoKit9MLKEM1024O9PublicKeyVMa", &lib.symOwnedMetadataMLKEM1024PublicKey},
@@ -307,16 +317,22 @@ func Open(path string) (*Handle, error) {
 		{"$s9CryptoKit4P521O7SigningO9PublicKeyVMa", &lib.symOwnedMetadataP521SigningPublicKey},
 		{"$s9CryptoKit12SHA256DigestVMa", &lib.symOwnedMetadataSHA256Digest},
 		{"$s9CryptoKit12SHA256DigestV11descriptionSSvg", &lib.symSHA256DigestDescriptionGetter},
+		{"$s9CryptoKit12SHA256DigestV9hashValueSivg", &lib.symSHA256DigestHashValueGetter},
 		{"$s9CryptoKit12SHA384DigestVMa", &lib.symOwnedMetadataSHA384Digest},
 		{"$s9CryptoKit12SHA384DigestV11descriptionSSvg", &lib.symSHA384DigestDescriptionGetter},
+		{"$s9CryptoKit12SHA384DigestV9hashValueSivg", &lib.symSHA384DigestHashValueGetter},
 		{"$s9CryptoKit14SHA3_256DigestVMa", &lib.symOwnedMetadataSHA3_256Digest},
 		{"$s9CryptoKit14SHA3_256DigestV11descriptionSSvg", &lib.symSHA3_256DigestDescriptionGetter},
+		{"$s9CryptoKit14SHA3_256DigestV9hashValueSivg", &lib.symSHA3_256DigestHashValueGetter},
 		{"$s9CryptoKit14SHA3_384DigestVMa", &lib.symOwnedMetadataSHA3_384Digest},
 		{"$s9CryptoKit14SHA3_384DigestV11descriptionSSvg", &lib.symSHA3_384DigestDescriptionGetter},
+		{"$s9CryptoKit14SHA3_384DigestV9hashValueSivg", &lib.symSHA3_384DigestHashValueGetter},
 		{"$s9CryptoKit14SHA3_512DigestVMa", &lib.symOwnedMetadataSHA3_512Digest},
 		{"$s9CryptoKit14SHA3_512DigestV11descriptionSSvg", &lib.symSHA3_512DigestDescriptionGetter},
+		{"$s9CryptoKit14SHA3_512DigestV9hashValueSivg", &lib.symSHA3_512DigestHashValueGetter},
 		{"$s9CryptoKit12SHA512DigestVMa", &lib.symOwnedMetadataSHA512Digest},
 		{"$s9CryptoKit12SHA512DigestV11descriptionSSvg", &lib.symSHA512DigestDescriptionGetter},
+		{"$s9CryptoKit12SHA512DigestV9hashValueSivg", &lib.symSHA512DigestHashValueGetter},
 		{"$s9CryptoKit16SymmetricKeySizeVMa", &lib.symOwnedMetadataSymmetricKeySize},
 		{"$s9CryptoKit8SHA3_256V14blockByteCountSivgZ", &lib.symSHA3_256BlockByteCount},
 		{"$s9CryptoKit8SHA3_256V9byteCountSivgZ", &lib.symSHA3_256ByteCount},
@@ -616,6 +632,12 @@ var planInsecureMD5DigestDescriptionGetter = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
 }
 
+var planInsecureMD5DigestHashValueGetter = swiftcall.Plan{
+	Symbol: "$s9CryptoKit8InsecureO9MD5DigestV9hashValueSivg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
 var planOwnedMetadataInsecureSHA1Digest = swiftcall.Plan{
 	Symbol: "$s9CryptoKit8InsecureO10SHA1DigestVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
@@ -625,6 +647,12 @@ var planInsecureSHA1DigestDescriptionGetter = swiftcall.Plan{
 	Symbol: "$s9CryptoKit8InsecureO10SHA1DigestV11descriptionSSvg",
 	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planInsecureSHA1DigestHashValueGetter = swiftcall.Plan{
+	Symbol: "$s9CryptoKit8InsecureO10SHA1DigestV9hashValueSivg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
 var planOwnedMetadataMLDSA65PublicKey = swiftcall.Plan{
@@ -688,6 +716,12 @@ var planSHA256DigestDescriptionGetter = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
 }
 
+var planSHA256DigestHashValueGetter = swiftcall.Plan{
+	Symbol: "$s9CryptoKit12SHA256DigestV9hashValueSivg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
 var planOwnedMetadataSHA384Digest = swiftcall.Plan{
 	Symbol: "$s9CryptoKit12SHA384DigestVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
@@ -697,6 +731,12 @@ var planSHA384DigestDescriptionGetter = swiftcall.Plan{
 	Symbol: "$s9CryptoKit12SHA384DigestV11descriptionSSvg",
 	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planSHA384DigestHashValueGetter = swiftcall.Plan{
+	Symbol: "$s9CryptoKit12SHA384DigestV9hashValueSivg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
 var planOwnedMetadataSHA3_256Digest = swiftcall.Plan{
@@ -710,6 +750,12 @@ var planSHA3_256DigestDescriptionGetter = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
 }
 
+var planSHA3_256DigestHashValueGetter = swiftcall.Plan{
+	Symbol: "$s9CryptoKit14SHA3_256DigestV9hashValueSivg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
 var planOwnedMetadataSHA3_384Digest = swiftcall.Plan{
 	Symbol: "$s9CryptoKit14SHA3_384DigestVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
@@ -719,6 +765,12 @@ var planSHA3_384DigestDescriptionGetter = swiftcall.Plan{
 	Symbol: "$s9CryptoKit14SHA3_384DigestV11descriptionSSvg",
 	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planSHA3_384DigestHashValueGetter = swiftcall.Plan{
+	Symbol: "$s9CryptoKit14SHA3_384DigestV9hashValueSivg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
 var planOwnedMetadataSHA3_512Digest = swiftcall.Plan{
@@ -732,6 +784,12 @@ var planSHA3_512DigestDescriptionGetter = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
 }
 
+var planSHA3_512DigestHashValueGetter = swiftcall.Plan{
+	Symbol: "$s9CryptoKit14SHA3_512DigestV9hashValueSivg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
 var planOwnedMetadataSHA512Digest = swiftcall.Plan{
 	Symbol: "$s9CryptoKit12SHA512DigestVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
@@ -741,6 +799,12 @@ var planSHA512DigestDescriptionGetter = swiftcall.Plan{
 	Symbol: "$s9CryptoKit12SHA512DigestV11descriptionSSvg",
 	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planSHA512DigestHashValueGetter = swiftcall.Plan{
+	Symbol: "$s9CryptoKit12SHA512DigestV9hashValueSivg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
 var planOwnedMetadataSymmetricKeySize = swiftcall.Plan{
@@ -2017,6 +2081,19 @@ func (v *InsecureMD5Digest) Description() (string, error) {
 	return text, nil
 }
 
+// HashValue reads Insecure.MD5Digest.hashValue from this value's own storage.
+func (v *InsecureMD5Digest) HashValue() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planInsecureMD5DigestHashValueGetter.Execute(v.lib.symInsecureMD5DigestHashValueGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
+}
+
 // Close ends this value's life, exactly once, through the type's own
 // destroy witness. A value that holds nothing reports nothing.
 func (v *InsecureMD5Digest) Close() error {
@@ -2115,6 +2192,19 @@ func (v *InsecureSHA1Digest) Description() (string, error) {
 		return "", err
 	}
 	return text, nil
+}
+
+// HashValue reads Insecure.SHA1Digest.hashValue from this value's own storage.
+func (v *InsecureSHA1Digest) HashValue() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planInsecureSHA1DigestHashValueGetter.Execute(v.lib.symInsecureSHA1DigestHashValueGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
 }
 
 // Close ends this value's life, exactly once, through the type's own
@@ -2533,6 +2623,19 @@ func (v *SHA256Digest) Description() (string, error) {
 	return text, nil
 }
 
+// HashValue reads SHA256Digest.hashValue from this value's own storage.
+func (v *SHA256Digest) HashValue() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planSHA256DigestHashValueGetter.Execute(v.lib.symSHA256DigestHashValueGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
+}
+
 // Close ends this value's life, exactly once, through the type's own
 // destroy witness. A value that holds nothing reports nothing.
 func (v *SHA256Digest) Close() error {
@@ -2631,6 +2734,19 @@ func (v *SHA384Digest) Description() (string, error) {
 		return "", err
 	}
 	return text, nil
+}
+
+// HashValue reads SHA384Digest.hashValue from this value's own storage.
+func (v *SHA384Digest) HashValue() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planSHA384DigestHashValueGetter.Execute(v.lib.symSHA384DigestHashValueGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
 }
 
 // Close ends this value's life, exactly once, through the type's own
@@ -2733,6 +2849,19 @@ func (v *SHA3_256Digest) Description() (string, error) {
 	return text, nil
 }
 
+// HashValue reads SHA3_256Digest.hashValue from this value's own storage.
+func (v *SHA3_256Digest) HashValue() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planSHA3_256DigestHashValueGetter.Execute(v.lib.symSHA3_256DigestHashValueGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
+}
+
 // Close ends this value's life, exactly once, through the type's own
 // destroy witness. A value that holds nothing reports nothing.
 func (v *SHA3_256Digest) Close() error {
@@ -2831,6 +2960,19 @@ func (v *SHA3_384Digest) Description() (string, error) {
 		return "", err
 	}
 	return text, nil
+}
+
+// HashValue reads SHA3_384Digest.hashValue from this value's own storage.
+func (v *SHA3_384Digest) HashValue() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planSHA3_384DigestHashValueGetter.Execute(v.lib.symSHA3_384DigestHashValueGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
 }
 
 // Close ends this value's life, exactly once, through the type's own
@@ -2933,6 +3075,19 @@ func (v *SHA3_512Digest) Description() (string, error) {
 	return text, nil
 }
 
+// HashValue reads SHA3_512Digest.hashValue from this value's own storage.
+func (v *SHA3_512Digest) HashValue() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planSHA3_512DigestHashValueGetter.Execute(v.lib.symSHA3_512DigestHashValueGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
+}
+
 // Close ends this value's life, exactly once, through the type's own
 // destroy witness. A value that holds nothing reports nothing.
 func (v *SHA3_512Digest) Close() error {
@@ -3031,6 +3186,19 @@ func (v *SHA512Digest) Description() (string, error) {
 		return "", err
 	}
 	return text, nil
+}
+
+// HashValue reads SHA512Digest.hashValue from this value's own storage.
+func (v *SHA512Digest) HashValue() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planSHA512DigestHashValueGetter.Execute(v.lib.symSHA512DigestHashValueGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
 }
 
 // Close ends this value's life, exactly once, through the type's own
@@ -7513,14 +7681,6 @@ func (v *SymmetricKeySize) Close() error {
 //	hash: receiver parent is not a resilient struct
 //	hash: unsupported-shape: member of extension CryptoKit.CryptoKitError; extension has conformance
 //	hash: unsupported-shape: member of extension CryptoKit.SharedSecret; extension has conformance
-//	hashValue: owned value property: hashValue is seeded per process, so no oracle can witness its value
-//	hashValue: owned value property: hashValue is seeded per process, so no oracle can witness its value
-//	hashValue: owned value property: hashValue is seeded per process, so no oracle can witness its value
-//	hashValue: owned value property: hashValue is seeded per process, so no oracle can witness its value
-//	hashValue: owned value property: hashValue is seeded per process, so no oracle can witness its value
-//	hashValue: owned value property: hashValue is seeded per process, so no oracle can witness its value
-//	hashValue: owned value property: hashValue is seeded per process, so no oracle can witness its value
-//	hashValue: owned value property: hashValue is seeded per process, so no oracle can witness its value
 //	hashValue: property accessor is unresolved or unsupported
 //	hashValue: property accessor is unresolved or unsupported
 //	hashValue: property accessor is unresolved or unsupported
