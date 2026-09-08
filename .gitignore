@@ -3,6 +3,10 @@
 # executable into a tree whose rules forbid committing binaries.
 /corpusaudit
 /gateledger
+/r1runner
+/runtimematrixobserve
+/runtimematrixrun
+/sdkcensus
 /speclint
 /swiftcensus
 /swiftgo
