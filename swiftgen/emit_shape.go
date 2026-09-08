@@ -649,6 +649,11 @@ func (g *Generator) emitCallbackTypes(b *bytes.Buffer, pkg string, res *Result) 
 		b.WriteString("\tif c == nil || c.closed {\n\t\treturn nil\n\t}\n")
 		b.WriteString("\tc.closed = true\n\tc.esc.Close()\n\treturn nil\n}\n\n")
 
+		b.WriteString("// Destroyed reports whether Swift has released the callback context.\n")
+		b.WriteString("// A false result after Close means Swift still holds the context.\n")
+		fmt.Fprintf(b, "func (c *%s) Destroyed() bool {\n", name)
+		b.WriteString("\treturn c != nil && c.esc != nil && c.esc.Destroyed()\n}\n\n")
+
 		b.WriteString("// Err reports the first failure this callback contained: a panic in the\n")
 		b.WriteString("// lent func, or [ErrCallbackRevoked] from an invocation that arrived\n")
 		b.WriteString("// after it was revoked. Swift is told nothing of either -- an\n")

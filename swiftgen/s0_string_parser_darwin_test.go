@@ -89,12 +89,16 @@ func TestS0GeneratedStringConsumer(t *testing.T) {
 	if err := h.InstallA(ca); err != nil { t.Fatal(err) }
 	if err := panicCallback.Close(); err != nil { t.Fatal(err) }
 	if err := ca.Close(); err != nil { t.Fatal(err) }
+	if ca.Destroyed() { t.Fatal("Close destroyed an A context still held by Swift") }
 	got, err = h.ReadA(); if err != nil || got != "" { t.Fatalf("revoked A=%%q, %%v", got, err) }
 	if !errors.Is(ca.Err(), ErrCallbackRevoked) { t.Fatalf("revoked error=%%v", ca.Err()) }
 	got, err = h.ReadB(); if err != nil || got != b { t.Fatalf("B after A close=%%q, %%v", got, err) }
 	if err := h.ClearA(); err != nil { t.Fatal(err) }
-	if err := h.ClearB(); err != nil { t.Fatal(err) }
+	if !ca.Destroyed() || cb.Destroyed() { t.Fatalf("after ClearA: A destroyed=%%v B destroyed=%%v", ca.Destroyed(), cb.Destroyed()) }
 	if err := cb.Close(); err != nil { t.Fatal(err) }
+	if cb.Destroyed() { t.Fatal("Close destroyed a B context still held by Swift") }
+	if err := h.ClearB(); err != nil { t.Fatal(err) }
+	if !cb.Destroyed() { t.Fatal("ClearB did not destroy B context") }
 	fmt.Println("{\"arm\":\"generated-string-full\",\"status\":\"PASS\",\"fixed\":\"PASS\",\"contexts\":\"PASS\",\"panic\":\"PASS\",\"revocation\":\"PASS\",\"foreign-clear\":\"PASS\"}")
 }
 
@@ -103,8 +107,10 @@ func TestS0GeneratedStringConsumerNull(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	defer h.Close()
 	if err := h.InstallNull(); err != nil { t.Fatal(err) }
-	gotA, err := h.ReadA(); if err != nil || gotA != "" { t.Fatalf("null A=%%q, %%v", gotA, err) }
-	gotB, err := h.ReadB(); if err != nil || gotB != "" { t.Fatalf("null B=%%q, %%v", gotB, err) }
+	for _, v := range []string{"", "ascii", "héllø世界", "a\\x00b", "a heap-backed String value that is long enough", "changed after install"} {
+		gotA, err := h.ReadA(); if err != nil || gotA != "" { t.Fatalf("null A for %%q = %%q, %%v", v, gotA, err) }
+		gotB, err := h.ReadB(); if err != nil || gotB != "" { t.Fatalf("null B for %%q = %%q, %%v", v, gotB, err) }
+	}
 	if err := h.ClearA(); err != nil { t.Fatal(err) }
 	if err := h.ClearB(); err != nil { t.Fatal(err) }
 	fmt.Println("{\"arm\":\"generated-string-null\",\"status\":\"PASS\",\"go-callbacks\":0}")
