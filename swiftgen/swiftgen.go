@@ -664,12 +664,18 @@ type PropertyBinding struct {
 	// Identity is the declaration identity recorded in conformance output.
 	// It lets an explicit verification policy name one property without
 	// applying to every property of the same receiver.
-	Identity  string
-	Name      string
-	GoName    string
-	Getter    string
-	Setter    string
-	Type      string
+	Identity string
+	Name     string
+	GoName   string
+	Getter   string
+	Setter   string
+	Type     string
+	// SwiftType is the property's type as the interface spelled it. Type
+	// is the Go lowering; where that lowering is a generated value type
+	// named after a declaration of the module (a frozen no-payload enum
+	// or its optional), the emitter reads the shape back from this
+	// spelling rather than from a fixed table of Go names.
+	SwiftType string
 	HasSetter bool
 	// IsComputed records that the declaration printed an accessor block,
 	// which is how a .swiftinterface spells a property whose value is
@@ -1816,7 +1822,8 @@ func (g *Generator) receiverRefusalKind(d *swiftinterface.Decl, conformanceAdmit
 			return verdictReason(d)
 		}
 		goRes, ok := propertyGoType(d.Results[0])
-		unsupportedType := len(d.Results) != 1 || !ok || (goRes != "int" && goRes != "int64" && goRes != "string" && goRes != "bool" && goRes != "float64" && goRes != "float32" && goRes != "OptionalInt" && goRes != "OptionalString" && goRes != "OptionalBool" && goRes != "OptionalFloat64" && goRes != "OptionalFloat32")
+		_, isEnum := g.propertyEnumShape(d.Results[0])
+		unsupportedType := len(d.Results) != 1 || !(isEnum || (ok && (goRes == "int" || goRes == "int64" || goRes == "string" || goRes == "bool" || goRes == "float64" || goRes == "float32" || goRes == "OptionalInt" || goRes == "OptionalString" || goRes == "OptionalBool" || goRes == "OptionalFloat64" || goRes == "OptionalFloat32")))
 		if unsupportedType && !g.measureReceiverPropertyType {
 			return "unsupported property type"
 		}
@@ -3871,12 +3878,50 @@ func propertyGoType(spelling string) (string, bool) {
 	return "", false
 }
 
+// propertyEnumShape is the one property lowering propertyGoType cannot name
+// from the spelling alone: a frozen no-payload enum declared at the top level
+// of the bound module, or its optional. The shape is the one enumShape and
+// optionalShape already measured for a top-level result — one word whose low
+// byte is the case's declaration index, with the first index the enum does
+// not use standing for .none — and the getter answers it in x0 with nothing
+// in x1. Measured on the fixture (swiftc -O: `mov w0, #1` for EpxEnum.fixed
+// = .beta, `mov w0, #3` for EpxEnum.never = nil) and read in both directions
+// by TestEnumPropProperties.
+//
+// The spelling must be the module's own: enumShape matches by base name, and
+// a property of SwiftUI typed SwiftUICore.Axis names a declaration this
+// generator has not parsed, whose case order it therefore cannot know.
+func (g *Generator) propertyEnumShape(spelling string) (shape, bool) {
+	typ := strings.TrimSpace(spelling)
+	base := strings.TrimSuffix(typ, "?")
+	if i := strings.LastIndex(base, "."); i >= 0 {
+		if base[:i] != g.Module {
+			return shape{}, false
+		}
+	}
+	s, reason := g.shapeOf(typ)
+	if reason != "" {
+		return shape{}, false
+	}
+	switch {
+	case s.kind == shapeEnum:
+		return s, true
+	case s.kind == shapeOptional && s.spare && s.elems[0].kind == shapeEnum:
+		return s, true
+	}
+	return shape{}, false
+}
+
 func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nominal, isClass bool) (PropertyBinding, bool) {
 	if d.Name == "" || d.IsStatic || len(d.Results) != 1 {
 		return PropertyBinding{}, false
 	}
 	goResult, ok := propertyGoType(d.Results[0])
-	if !ok || (goResult != "int" && goResult != "int64" && goResult != "int32" && goResult != "int16" && goResult != "int8" && goResult != "uint" && goResult != "uint64" && goResult != "uint32" && goResult != "uint16" && goResult != "uint8" && goResult != "string" && goResult != "bool" && goResult != "float64" && goResult != "float32" && goResult != "OptionalInt" && goResult != "OptionalString" && goResult != "OptionalBool" && goResult != "OptionalFloat64" && goResult != "OptionalFloat32") {
+	enumResult, isEnum := g.propertyEnumShape(d.Results[0])
+	if isEnum {
+		goResult, ok = enumResult.goType, true
+	}
+	if !ok || (!isEnum && goResult != "int" && goResult != "int64" && goResult != "int32" && goResult != "int16" && goResult != "int8" && goResult != "uint" && goResult != "uint64" && goResult != "uint32" && goResult != "uint16" && goResult != "uint8" && goResult != "string" && goResult != "bool" && goResult != "float64" && goResult != "float32" && goResult != "OptionalInt" && goResult != "OptionalString" && goResult != "OptionalBool" && goResult != "OptionalFloat64" && goResult != "OptionalFloat32") {
 		// Not a scalar, a String, or a lowered Optional. The one other
 		// shape with a measured lowering is a same-module resilient
 		// struct read from a value-chain receiver, which comes back
@@ -3965,18 +4010,19 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 	} else if goResult == "float64" || goResult == "float32" {
 		resultSpec.Kind = swiftcall.ResultFloat
 	}
-	pb := PropertyBinding{Identity: declIdentity(d), Name: d.Name, GoName: exportedName(d.Name), Getter: getter, Setter: setter, Type: goResult, HasSetter: hasSetter, IsComputed: len(d.Accessors) > 0,
+	pb := PropertyBinding{Identity: declIdentity(d), Name: d.Name, GoName: exportedName(d.Name), Getter: getter, Setter: setter, Type: goResult, SwiftType: strings.TrimSpace(d.Results[0]), HasSetter: hasSetter, IsComputed: len(d.Accessors) > 0,
 		GetterPlan: swiftcall.Plan{
 			Symbol: getter,
 			Self:   swiftcall.SelfPointer,
 			Result: resultSpec,
 		},
 	}
-	if goResult == "string" || goResult == "int64" || goResult == "int32" || goResult == "int16" || goResult == "int8" || goResult == "uint" || goResult == "uint64" || goResult == "uint32" || goResult == "uint16" || goResult == "uint8" || goResult == "OptionalInt" || goResult == "OptionalString" || goResult == "OptionalBool" || goResult == "OptionalFloat64" || goResult == "OptionalFloat32" {
+	if isEnum || goResult == "string" || goResult == "int64" || goResult == "int32" || goResult == "int16" || goResult == "int8" || goResult == "uint" || goResult == "uint64" || goResult == "uint32" || goResult == "uint16" || goResult == "uint8" || goResult == "OptionalInt" || goResult == "OptionalString" || goResult == "OptionalBool" || goResult == "OptionalFloat64" || goResult == "OptionalFloat32" {
 		// Setters for unmeasured scalar widths stay unmeasured, and so
 		// does a setter taking an optional: what the getter answers
 		// in two result registers the setter takes in x0 and x1, and
-		// that half has not been measured.
+		// that half has not been measured. An enum setter takes the
+		// case index in x0, which is not measured either.
 		pb.HasSetter, pb.Setter, hasSetter = false, "", false
 	}
 	if hasSetter {
@@ -5065,7 +5111,10 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 		if typ == "" {
 			typ = "int"
 		}
-		zero := zeroValue(typ)
+		zero, resultExpr := zeroValue(typ), receiverResultExpr(typ)
+		if s, ok := g.propertyEnumShape(property.SwiftType); ok {
+			zero, resultExpr = enumPropertyZero(s), enumPropertyResultExpr(s)
+		}
 		fmt.Fprintf(b, "func (v *%s) %s() (%s, error) {\n", typeName, property.GoName, typ)
 		fmt.Fprintf(b, "\tif err := v.check(nil); err != nil { return %s, err }\n", zero)
 		propertySelf, args := self, "nil"
@@ -5076,7 +5125,7 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 		}
 		fmt.Fprintf(b, "\tresult, err := %s.Execute(v.lib.%s, %s, 0, %s)\n\truntime.KeepAlive(v)\n", planVar(typeName+property.GoName+"Getter"), symbolVar(typeName+property.GoName+"Getter"), propertySelf, args)
 		fmt.Fprintf(b, "\tif err != nil { return %s, err }\n", zero)
-		b.WriteString(receiverResultExpr(typ))
+		b.WriteString(resultExpr)
 		if property.HasSetter {
 			fmt.Fprintf(b, "func (v *%s) Set%s(x %s) error {\n", typeName, property.GoName, setterParamType(typ))
 			b.WriteString("\tif err := v.check(nil); err != nil { return err }\n")

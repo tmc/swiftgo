@@ -1314,12 +1314,12 @@ func (g *Generator) emitValueTypes(b *bytes.Buffer, res *Result) {
 		// type (an Int? parameter is an OptionalInt) and needs it
 		// declared on the same terms.
 		for _, t := range receiverParamTypes(r) {
-			if s, ok := propertyValueShape(g, t); ok {
+			if s, ok := propertyValueShape(g, t, ""); ok {
 				g.emitValueType(b, s, seen)
 			}
 		}
 		for _, p := range r.Properties {
-			if s, ok := propertyValueShape(g, p.Type); ok {
+			if s, ok := propertyValueShape(g, p.Type, p.SwiftType); ok {
 				g.emitValueType(b, s, seen)
 			}
 			if p.Type == "OptionalString" && !seen[p.Type] {
@@ -1342,7 +1342,16 @@ func emitOptionalStringType(b *bytes.Buffer) {
 // propertyValueShape is the shape behind a property lowering that names a
 // generated value type, so its declaration and decoder can be emitted from
 // the one measured description the shape path already has.
-func propertyValueShape(g *Generator, goType string) (shape, bool) {
+//
+// goType is the Go lowering and swiftType the interface's own spelling of the
+// same type. Callers that hold only the lowering pass "" for the spelling.
+// The optionals are named by their lowering alone, but a frozen no-payload
+// enum and its optional are named after the declaration, so the Go name does
+// not say which shape it is and the spelling has to answer. A receiver
+// parameter has no recorded spelling, and therefore never reaches the enum
+// case -- which costs nothing today, because a Go parameter type is only ever
+// one of the names below.
+func propertyValueShape(g *Generator, goType, swiftType string) (shape, bool) {
 	switch goType {
 	case "OptionalInt":
 		s, reason := g.shapeOf("Swift.Int?")
@@ -1357,7 +1366,35 @@ func propertyValueShape(g *Generator, goType string) (shape, bool) {
 		s, reason := g.shapeOf("Swift.Float?")
 		return s, reason == ""
 	}
-	return shape{}, false
+	if swiftType == "" {
+		return shape{}, false
+	}
+	// A frozen no-payload enum or its optional is named after the
+	// declaration, so the Go name alone does not say which shape it is;
+	// the Swift spelling does.
+	return g.propertyEnumShape(swiftType)
+}
+
+// enumPropertyResultExpr renders the tail of a getter whose result is a
+// frozen no-payload enum or its spare-bit optional: one word in x0 whose low
+// byte is the case index, decoded the way the shape path decodes the same
+// word for a top-level result. The bare enum masks the byte itself; the
+// optional goes through the FromSpare reader emitOptionalValueType declares,
+// which also holds the .none byte.
+func enumPropertyResultExpr(s shape) string {
+	if s.kind == shapeOptional {
+		return fmt.Sprintf("\treturn %sFromSpare(result.R1), nil\n}\n\n", s.goType)
+	}
+	return fmt.Sprintf("\treturn %s(result.R1 & 0xff), nil\n}\n\n", s.goType)
+}
+
+// enumPropertyZero is the Go zero literal an early error return names for an
+// enum-typed getter.
+func enumPropertyZero(s shape) string {
+	if s.kind == shapeOptional {
+		return s.goType + "{}"
+	}
+	return "0"
 }
 
 func (g *Generator) emitValueType(b *bytes.Buffer, s shape, seen map[string]bool) {
