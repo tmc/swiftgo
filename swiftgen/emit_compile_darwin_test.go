@@ -19,6 +19,24 @@ import (
 // the emitter references but did not declare; building the generated package
 // catches both.
 func TestGeneratedSourceBuilds(t *testing.T) {
+	t.Run("nonthrowing scalar async", func(t *testing.T) {
+		decl := directFunc("value", nil, "Swift.Int")
+		decl.IsAsync = true
+		g := Generator{
+			Module: "mp", Header: testHeader("mp"), MinimumMacOS: "26.0",
+			Library: "libmp.dylib", Decls: []swiftinterface.Decl{decl},
+			Probe: resolveAll, AsyncFuncs: []string{"value"},
+		}
+		res, err := g.Generate()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(res.Bound) != 1 || len(res.Refused) != 0 {
+			t.Fatalf("bound=%d refused=%v", len(res.Bound), res.Refused)
+		}
+		buildGeneratedPackage(t, res.Files)
+	})
+
 	t.Run("direct symbols without runtime", func(t *testing.T) {
 		g := Generator{
 			Module:       "mp",

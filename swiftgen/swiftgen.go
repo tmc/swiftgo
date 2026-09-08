@@ -4426,7 +4426,8 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	if packageUsesObjC(res) || packageUsesBlock(res) || packageUsesDelegate(res) {
 		b.WriteString("\t\"github.com/tmc/swiftgo/swiftobjc\"\n")
 	}
-	if packageUsesRuntime(res) {
+	// Even a nonthrowing scalar async binding opens the concurrency runtime.
+	if packageUsesRuntime(res) || packageUsesAsync(res) {
 		b.WriteString("\t\"github.com/tmc/swiftgo/swiftruntime\"\n")
 	}
 	if packageUsesArray(res) {
