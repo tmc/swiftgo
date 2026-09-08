@@ -62,9 +62,13 @@ func TestK6HPKECiphersuitesAreCommitted(t *testing.T) {
 	// property type. The second accepted initializer on each private key
 	// renamed the constructor to its labeled form. The identities are
 	// named one by one in k1AcceptedIdentities.
-	// K8 bound the eight Digest description getters: 107 -> 115.
-	if got := len(conformance.Accepted); got != 115 {
-		t.Errorf("accepted = %d, want 115", got)
+	// K8 bound the eight Digest description getters: 107 -> 115. The eight
+	// hashValue getters beside them followed at 115 -> 123, once 469989c
+	// stopped refusing an owned-value hashValue outright. They are bound
+	// and emitted, but no bound call here hands back a Digest by value, so
+	// no hash row compares them to Swift; K1 owns that measurement.
+	if got := len(conformance.Accepted); got != 123 {
+		t.Errorf("accepted = %d, want 123", got)
 	}
 	t.Logf("refused = %d (recorded, not asserted; K1 owns the module accounting)", len(conformance.Refused))
 	want := map[string]string{

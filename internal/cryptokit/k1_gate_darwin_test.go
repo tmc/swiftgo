@@ -432,8 +432,24 @@ const (
 	// initializer had nowhere to land. Refused follows, 546 -> 536; the
 	// total is unchanged, so nothing was lost. swiftgen.json regenerated
 	// by the same command now records 617/81/536.
+	// 115 -> 123: 469989c stopped refusing an owned-value hashValue getter
+	// as "owned value property: hashValue is seeded per process, so no
+	// oracle can witness its value", routing it to TestHashIntoDifferential,
+	// which asserts agreement only under SWIFT_DETERMINISTIC_HASHING;
+	// baa48a5 landed it on main and ab18a54 regenerated this package
+	// against it. The eight are the hashValue getters of the eight
+	// init-less Digest structs, each refused on exactly that reason at
+	// 950eef2, measured by diffing the accepted identities of
+	// 950eef2:conformance.json against ab18a54:conformance.json. Refused
+	// follows, 502 -> 494; nothing is lost.
+	//
+	// Bound, not witnessed. No bound call in this package hands back a
+	// Digest by value, so the generator emits no hash row for any of the
+	// eight and cryptokit.gen_test.go names hashValue nowhere; 469989c
+	// says so of CryptoKit in its own last paragraph. These identities
+	// pin what the generator accepted, not what an oracle compared.
 	k1Declarations    = 617
-	k1Accepted        = 115
+	k1Accepted        = 123
 	k1InterfaceSHA256 = "aa317d8eec67bcc2963b89c28e2af4fc8682904be8c86e91c143075bd5ecb447"
 )
 
@@ -578,9 +594,13 @@ var k1TopRefusals = map[string]int{
 	// K8 (docs/specs/owned-value-props-2026-09-03.md) bound the String
 	// getters of the eight init-less Digest structs: 27 -> 11, eight rows
 	// accepted as description getters and eight hashValue getters refused
-	// by name under the owned-value reason frozen below.
+	// by name under the owned-value reason. That reason is no longer
+	// frozen here: 469989c routes those eight into
+	// TestHashIntoDifferential rather than refusing them, so the family
+	// is empty and the eight sit in k1AcceptedIdentities instead. The key
+	// is dropped rather than pinned at 0 because this map is the frozen
+	// head of the reasons that fire, not a list of reasons that once did.
 	"property accessor is unresolved or unsupported":                                                        11,
-	"owned value property: hashValue is seeded per process, so no oracle can witness its value":             8,
 	"generic-runtime: conformance requirement D : Foundation.ContiguousBytes; no witness table is acquired": 18,
 	"generic receiver parent":    15,
 	"generic: generic signature": 15,
@@ -610,7 +630,9 @@ var k1TopRefusals = map[string]int{
 // k1AcceptedIdentities is the exact identity list the generator bound, in the order
 // conformance.json records it. Naming them rather than counting them is what
 // turns "115 accepted" into a statement about which hundred and fifteen.
-// K8 added the eight description getters, one beside each byteCount.
+// K8 added the eight description getters, one beside each byteCount; the
+// hashValue getter beside each of those is the 115 -> 123 move above, bound
+// but with no hash row to witness it.
 var k1AcceptedIdentities = []string{
 	"CryptoKit.SHA3_256.blockByteCount.getter",
 	"CryptoKit.SHA3_256.byteCount.getter",
@@ -676,20 +698,28 @@ var k1AcceptedIdentities = []string{
 	"CryptoKit.MLKEM1024.PrivateKey.publicKey.getter",
 	"CryptoKit.SHA256Digest.byteCount.getter",
 	"CryptoKit.SHA256Digest.description.getter",
+	"CryptoKit.SHA256Digest.hashValue.getter",
 	"CryptoKit.SHA384Digest.byteCount.getter",
 	"CryptoKit.SHA384Digest.description.getter",
+	"CryptoKit.SHA384Digest.hashValue.getter",
 	"CryptoKit.SHA512Digest.byteCount.getter",
 	"CryptoKit.SHA512Digest.description.getter",
+	"CryptoKit.SHA512Digest.hashValue.getter",
 	"CryptoKit.Insecure.SHA1Digest.byteCount.getter",
 	"CryptoKit.Insecure.SHA1Digest.description.getter",
+	"CryptoKit.Insecure.SHA1Digest.hashValue.getter",
 	"CryptoKit.Insecure.MD5Digest.byteCount.getter",
 	"CryptoKit.Insecure.MD5Digest.description.getter",
+	"CryptoKit.Insecure.MD5Digest.hashValue.getter",
 	"CryptoKit.SHA3_256Digest.byteCount.getter",
 	"CryptoKit.SHA3_256Digest.description.getter",
+	"CryptoKit.SHA3_256Digest.hashValue.getter",
 	"CryptoKit.SHA3_384Digest.byteCount.getter",
 	"CryptoKit.SHA3_384Digest.description.getter",
+	"CryptoKit.SHA3_384Digest.hashValue.getter",
 	"CryptoKit.SHA3_512Digest.byteCount.getter",
 	"CryptoKit.SHA3_512Digest.description.getter",
+	"CryptoKit.SHA3_512Digest.hashValue.getter",
 	"CryptoKit.ext:SecureEnclave.isAvailable.getter",
 	"CryptoKit.P256.Signing.PublicKey.init(pemRepresentation: Swift.String)",
 	"CryptoKit.P256.Signing.PublicKey.pemRepresentation.getter",
