@@ -29,6 +29,22 @@ var declared = map[string]string{
 	"ownershipprobe": "CoreAI attribute ownership probes; host-dependent, " +
 		"24 of 29 skip without the framework",
 	"d2b3probe": "ObjC delegate/block probes for D2b3; runs clean on this host",
+	"swiftstringprobe": "escaping String preparation and ownership probes in " +
+		"swiftclosure. Externally driven: each arm needs a matched fixture " +
+		"dylib named by SWIFTGO_STRING_LIBRARY and an arm named by " +
+		"SWIFTGO_STRING_MODE, per swiftclosure/testdata/stringprep.md. There " +
+		"is no untagged launcher — nobody runs this on a schedule; it is run " +
+		"by hand when the String path changes. Missing prerequisites fail " +
+		"rather than skip, so a bare `go test -tags swiftstringprobe` cannot " +
+		"read green without actually probing anything",
+	"swiftsetterprobe": "the bounded escaping String setter input-copy " +
+		"experiment in swiftclosure, landed from E01B at 0063dab. Same " +
+		"external drive as swiftstringprobe: SWIFTGO_SETTER_LIBRARY names the " +
+		"matched dylib and SWIFTGO_SETTER_MODE selects fixed, null or " +
+		"wrong-state, per swiftclosure/testdata/setterprep.md. No launcher. " +
+		"By its recorded contract fixed and null pass and wrong-state MUST " +
+		"fail on state assertions after complete work — verified on this host " +
+		"at integration. It is a probe, not production setter support",
 	"swiftgoasmcgocall": "the parked runtime.asmcgocall carrier in " +
 		"attic/packages/cgofreeprobe. Nobody runs it: go1.27's " +
 		"cmd/link/internal/loader.checkLinkname rejects a //go:linkname to a " +
