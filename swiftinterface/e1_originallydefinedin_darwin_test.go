@@ -37,9 +37,18 @@ func e1Build(t *testing.T) (lib, iface string) {
 	if i == -1 {
 		t.Fatalf("%q is not in internal/fixture/fixture.swift", e1Marker)
 	}
+	// The block ends where the next MARK opens. Compiling the whole tail
+	// instead drags in every later block, and a later block that names a
+	// declaration from above the E1x marker does not compile on its own:
+	// EpxEnum's properties are typed SimpleEnum, which is declared near
+	// the top of the fixture.
+	block := string(all)[i:]
+	if j := strings.Index(block[len(e1Marker):], "\n// MARK: - "); j != -1 {
+		block = block[:len(e1Marker)+j]
+	}
 	dir := t.TempDir()
 	src := filepath.Join(dir, "e1x.swift")
-	if err := os.WriteFile(src, []byte("import Foundation\n"+string(all)[i:]), 0o644); err != nil {
+	if err := os.WriteFile(src, []byte("import Foundation\n"+block), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	lib = filepath.Join(dir, "libe1x.dylib")
