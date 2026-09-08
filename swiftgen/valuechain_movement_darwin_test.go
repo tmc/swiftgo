@@ -39,6 +39,21 @@ var (
 		"CryptoKit.SHA3_384Digest.description.getter":      {"$s9CryptoKit14SHA3_384DigestV11descriptionSSvg"},
 		"CryptoKit.SHA3_512Digest.description.getter":      {"$s9CryptoKit14SHA3_512DigestV11descriptionSSvg"},
 	}
+	// ownedHashValueValueChainGains are the hashValue getter of each of the
+	// same eight init-less Digest structs, bound once hashValue stopped
+	// being refused as an owned value property. They are emitted and their
+	// getters resolve, but no bound call constructs a digest value, so
+	// nothing compares them to Swift yet: bound, not witnessed.
+	ownedHashValueValueChainGains = map[string][]string{
+		"CryptoKit.SHA256Digest.hashValue.getter":        {"$s9CryptoKit12SHA256DigestV9hashValueSivg"},
+		"CryptoKit.SHA384Digest.hashValue.getter":        {"$s9CryptoKit12SHA384DigestV9hashValueSivg"},
+		"CryptoKit.SHA512Digest.hashValue.getter":        {"$s9CryptoKit12SHA512DigestV9hashValueSivg"},
+		"CryptoKit.Insecure.SHA1Digest.hashValue.getter": {"$s9CryptoKit8InsecureO10SHA1DigestV9hashValueSivg"},
+		"CryptoKit.Insecure.MD5Digest.hashValue.getter":  {"$s9CryptoKit8InsecureO9MD5DigestV9hashValueSivg"},
+		"CryptoKit.SHA3_256Digest.hashValue.getter":      {"$s9CryptoKit14SHA3_256DigestV9hashValueSivg"},
+		"CryptoKit.SHA3_384Digest.hashValue.getter":      {"$s9CryptoKit14SHA3_384DigestV9hashValueSivg"},
+		"CryptoKit.SHA3_512Digest.hashValue.getter":      {"$s9CryptoKit14SHA3_512DigestV9hashValueSivg"},
+	}
 	sha2ValueChainGains = map[string][]string{
 		"CryptoKit.SHA256.init()": {"$s9CryptoKit6SHA256VACycfC"},
 		"CryptoKit.SHA256.update:bufferPointer=Swift.UnsafeRawBufferPointer#false": {"$s9CryptoKit6SHA256V6update13bufferPointerySW_tF"},
@@ -295,8 +310,13 @@ func TestCryptoKitValueChainMovesExactlyTheMeasuredDeclarations(t *testing.T) {
 	// 107 -> 115: K8 (docs/specs/owned-value-props-2026-09-03.md) bound
 	// the description getter of each of the eight init-less Digest
 	// structs the chain hands back as owned values.
+	// 115 -> 123: lifting the hashValue owned-value refusal bound the
+	// hashValue getter of those same eight structs. They are bound and
+	// their getters resolve, but no bound call constructs a digest value,
+	// so no differential row compares them: counted here as emitted, not
+	// as witnessed.
 	on := generate(false)
-	requireAccepted(t, "chain by shape", len(on.Accepted), len(on.Refused), 115)
+	requireAccepted(t, "chain by shape", len(on.Accepted), len(on.Refused), 123)
 
 	want := map[string][]string{}
 	merge := func(gains map[string][]string) {
@@ -335,6 +355,7 @@ func TestCryptoKitValueChainMovesExactlyTheMeasuredDeclarations(t *testing.T) {
 	merge(throwingInitValueChainGains)
 	merge(postQuantumThrowingInitValueChainGains)
 	merge(ownedDescriptionValueChainGains)
+	merge(ownedHashValueValueChainGains)
 	requireAcceptedDelta(t, off.Accepted, on.Accepted, want)
 }
 

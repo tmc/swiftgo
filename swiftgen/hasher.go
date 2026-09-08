@@ -172,10 +172,14 @@ func (g *Generator) emitHashIntoMethod(b *bytes.Buffer, pkg string, receiver Rec
 // Hasher, fed by the same declaration on the same value, finalized in the
 // oracle process.
 func hashIntoSwiftExpr(receiver ReceiverBinding, swiftArgs string) string {
+	return hashIntoSwiftValueExpr(receiver, receiver.TypeName+"("+swiftArgs+")")
+}
+
+func hashIntoSwiftValueExpr(receiver ReceiverBinding, value string) string {
 	if receiver.InitThrows {
-		return "{ () -> String in do { var hasher = Hasher(); let v = try " + receiver.TypeName + "(" + swiftArgs + "); v.hash(into: &hasher); return \"ok:\\(hasher.finalize())\" } catch { return \"threw\" } }()"
+		return "{ () -> String in do { var hasher = Hasher(); let v = try " + value + "; v.hash(into: &hasher); return \"ok:\\(hasher.finalize())\" } catch { return \"threw\" } }()"
 	}
-	return "{ () -> Int in var hasher = Hasher(); " + receiver.TypeName + "(" + swiftArgs + ").hash(into: &hasher); return hasher.finalize() }()"
+	return "{ () -> Int in var hasher = Hasher(); " + value + ".hash(into: &hasher); return hasher.finalize() }()"
 }
 
 // emitHashIntoDifferential writes the generated package's hash(into:) test.
@@ -220,4 +224,17 @@ func emitHashIntoDifferential(b *bytes.Buffer, cfg, cases, nondetCases string) {
 		b.WriteString("\t})\n")
 	}
 	b.WriteString("}\n")
+}
+
+// receiverHashIsProcessLocal reports whether a receiver of this type is built
+// from the clock or from process randomness. Two processes then construct
+// different values, so a hash of one must differ across them however the
+// Hasher was seeded, and its rows belong in the nondeterministic set rather
+// than the set that must agree under SWIFT_DETERMINISTIC_HASHING.
+func receiverHashIsProcessLocal(typeName string) bool {
+	switch typeName {
+	case "Date", "DateInterval", "UUID":
+		return true
+	}
+	return false
 }

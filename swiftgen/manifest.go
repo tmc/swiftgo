@@ -126,7 +126,8 @@ type Manifest struct {
 	// SwiftImports is [Generator.SwiftImports], the -swiftimports list.
 	// These are module names rather than paths, so the values are the
 	// input and there is nothing further to digest.
-	SwiftImports []string `json:"swiftimports,omitempty"`
+	SwiftImports           []string          `json:"swiftimports,omitempty"`
+	SwiftReceiverFactories map[string]string `json:"swift_receiver_factories,omitempty"`
 
 	// Selection, Substitutions and VerifySamples are file inputs. They are
 	// recorded by content as well as by location because each changes the
@@ -355,15 +356,16 @@ func (g *Generator) Manifest(res *Result) (Manifest, error) {
 		pkg = strings.ToLower(g.Module)
 	}
 	man := Manifest{
-		Schema:       manifestSchema,
-		Module:       g.Module,
-		Package:      pkg,
-		MinimumMacOS: g.MinimumMacOS,
-		Interface:    g.Interface,
-		Library:      g.Library,
-		SwiftFlags:   g.SwiftFlags,
-		SwiftEnv:     g.SwiftEnv,
-		SwiftImports: g.SwiftImports,
+		Schema:                 manifestSchema,
+		Module:                 g.Module,
+		Package:                pkg,
+		MinimumMacOS:           g.MinimumMacOS,
+		Interface:              g.Interface,
+		Library:                g.Library,
+		SwiftFlags:             g.SwiftFlags,
+		SwiftEnv:               g.SwiftEnv,
+		SwiftImports:           g.SwiftImports,
+		SwiftReceiverFactories: g.SwiftReceiverFactories,
 		Compatibility: Compatibility{
 			Generator:        "swiftgen",
 			Target:           g.Header.Target,

@@ -97,6 +97,14 @@ type Generator struct {
 	// be imported by name; see [Config.Imports].
 	SwiftImports []string
 
+	// SwiftReceiverFactories maps a receiver type to a Swift expression used
+	// only to construct its differential oracle value. It supports bound,
+	// non-throwing, zero-argument receivers whose initializer a Swift client
+	// cannot name. The expression must produce the same state as that
+	// initializer. Native binding calls are unchanged; a passing comparison
+	// does not independently witness the initializer or the factory.
+	SwiftReceiverFactories map[string]string
+
 	// Imports are the interfaces read for their public nominal kinds, so
 	// that an extension of a type another module owns can bind. They are
 	// consumed before a Generator exists -- classify reads them to build
@@ -929,6 +937,9 @@ func (g *Generator) Generate() (*Result, error) {
 		}
 	} else {
 		receivers, naming = g.receiverBindings()
+	}
+	if err := g.validateSwiftReceiverFactories(receivers); err != nil {
+		return nil, err
 	}
 	// memberNames holds the Go names a receiver wrapper's members take in
 	// the generated test's verify helpers, receiver name then member name,
@@ -5830,7 +5841,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			continue
 		}
 		for _, property := range receiver.Properties {
-			if property.Name == "hashValue" || g.hasExternalPropertyOracle(property) {
+			if g.hasExternalPropertyOracle(property) {
 				continue
 			}
 			if property.ValueResult != "" {
@@ -6026,15 +6037,14 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			}
 			if method.HashInto {
 				target := &hashCases
-				switch receiver.TypeName {
-				case "Date", "DateInterval", "UUID":
+				if receiverHashIsProcessLocal(receiver.TypeName) {
 					target = &nondetHashCases
 				}
 				for row := 0; row < g.receiverSampleRows(receiver); row++ {
 					swiftArgs := g.receiverSwiftArgs(receiver, row)
 					fmt.Fprintf(target, "\t\t{\n")
 					fmt.Fprintf(target, "\t\t\tName: %q,\n", fmt.Sprintf("%s.hash(into:)/%d", receiver.TypeName, row))
-					fmt.Fprintf(target, "\t\t\tSwift: %q,\n", hashIntoSwiftExpr(receiver, swiftArgs))
+					fmt.Fprintf(target, "\t\t\tSwift: %q,\n", hashIntoSwiftValueExpr(receiver, g.receiverSwiftExpr(receiver, swiftArgs)))
 					fmt.Fprintf(target, "\t\t\tGo: func() string { return verify%s%s(%s) },\n", receiver.GoName, method.GoName, g.receiverGoArgs(receiver, method, row))
 					fmt.Fprintf(target, "\t\t},\n")
 				}
@@ -6042,7 +6052,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			}
 			for row := 0; row < g.receiverSampleRows(receiver); row++ {
 				swiftArgs := g.receiverSwiftArgs(receiver, row)
-				swiftExpr := receiver.TypeName + "(" + swiftArgs + ")." + method.SwiftName + "(" + receiverMethodSwiftArgs(receiver, method, row) + ")"
+				swiftExpr := g.receiverSwiftExpr(receiver, swiftArgs) + "." + method.SwiftName + "(" + receiverMethodSwiftArgs(receiver, method, row) + ")"
 				if voidMethod(method) {
 					// A Void method's row is the receiver's
 					// state after the call: Swift constructs
@@ -6057,9 +6067,9 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 					state := "\"" + strings.Join(reads, "|") + "\""
 					call := "v." + method.SwiftName + "(" + receiverMethodSwiftArgs(receiver, method, row) + ")"
 					if receiver.InitThrows {
-						swiftExpr = "{ () -> String in do { let v = try " + receiver.TypeName + "(" + swiftArgs + "); " + call + "; return \"ok:\" + " + state + " } catch { return \"threw\" } }()"
+						swiftExpr = "{ () -> String in do { let v = try " + g.receiverSwiftExpr(receiver, swiftArgs) + "; " + call + "; return \"ok:\" + " + state + " } catch { return \"threw\" } }()"
 					} else {
-						swiftExpr = "{ () -> String in let v = " + receiver.TypeName + "(" + swiftArgs + "); " + call + "; return " + state + " }()"
+						swiftExpr = "{ () -> String in let v = " + g.receiverSwiftExpr(receiver, swiftArgs) + "; " + call + "; return " + state + " }()"
 					}
 					fmt.Fprintf(&b, "\t\t{\n")
 					fmt.Fprintf(&b, "\t\t\tName: %q,\n", fmt.Sprintf("%s.%s(%s)/%d", receiver.TypeName, method.SwiftName, swiftSelector(method.Labels), row))
@@ -6097,7 +6107,33 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			}
 		}
 		for _, property := range receiver.Properties {
-			if property.Name == "hashValue" || g.hasExternalPropertyOracle(property) {
+			if g.hasExternalPropertyOracle(property) {
+				continue
+			}
+			if property.Name == "hashValue" {
+				// A hashValue is seeded per process, so it cannot go in
+				// TestDifferential, where Swift's answer is expected to
+				// equal Go's. It goes to TestHashIntoDifferential, which
+				// asserts agreement only when both processes were started
+				// with SWIFT_DETERMINISTIC_HASHING and asserts
+				// disagreement otherwise. A throwing initializer renders
+				// "ok:" and "threw" on the Swift side alone here, which
+				// no hash row matches, so those stay out rather than
+				// compare two encodings.
+				if receiver.InitThrows {
+					continue
+				}
+				// A receiver built from the clock or from process
+				// randomness is a different value in each process, so
+				// its hash must differ however the Hasher was seeded.
+				target := &hashCases
+				if receiverHashIsProcessLocal(receiver.TypeName) {
+					target = &nondetHashCases
+				}
+				for row := 0; row < g.receiverSampleRows(receiver); row++ {
+					args := g.receiverPropertyGoArgs(receiver, row)
+					fmt.Fprintf(target, "\t\t{ Name: %q, Swift: %q, Go: func() string { return fmt.Sprint(swiftVerify%s%s(%s)) } },\n", fmt.Sprintf("%s.%s/%d", receiver.TypeName, property.Name, row), g.receiverSwiftExpr(receiver, g.receiverSwiftArgs(receiver, row))+"."+property.Name, receiver.GoName, property.GoName, args)
+				}
 				continue
 			}
 			if property.ValueResult != "" {
@@ -6107,14 +6143,14 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				for _, witness := range g.ownedPropertyWitnesses(receivers, property) {
 					for row := 0; row < g.receiverSampleRows(receiver); row++ {
 						args := g.receiverPropertyGoArgs(receiver, row)
-						fmt.Fprintf(&b, "\t\t{ Name: %q, Swift: %q, Go: func() string { return %s(%s) } },\n", receiver.TypeName+"."+property.Name+"."+witness.Name, receiver.TypeName+"("+g.receiverSwiftArgs(receiver, row)+")."+property.Name+"."+witness.Name, ownedPropertyVerifyName(receiver, property, witness), args)
+						fmt.Fprintf(&b, "\t\t{ Name: %q, Swift: %q, Go: func() string { return %s(%s) } },\n", receiver.TypeName+"."+property.Name+"."+witness.Name, g.receiverSwiftExpr(receiver, g.receiverSwiftArgs(receiver, row))+"."+property.Name+"."+witness.Name, ownedPropertyVerifyName(receiver, property, witness), args)
 					}
 				}
 				continue
 			}
 			for row := 0; row < g.receiverSampleRows(receiver); row++ {
 				args := g.receiverPropertyGoArgs(receiver, row)
-				swiftExpr := receiver.TypeName + "(" + g.receiverSwiftArgs(receiver, row) + ")." + property.Name
+				swiftExpr := g.receiverSwiftExpr(receiver, g.receiverSwiftArgs(receiver, row)) + "." + property.Name
 				if receiver.InitThrows {
 					swiftExpr = "{ () -> String in do { let r = try " + swiftExpr + "; return \"ok:\\(r)\" } catch { return \"threw\" } }()"
 				}

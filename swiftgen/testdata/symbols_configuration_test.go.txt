@@ -1,0 +1,149 @@
+package symbols
+
+import (
+	"fmt"
+	"github.com/tmc/swiftgo/swiftgen"
+	"os"
+	"testing"
+)
+
+type configuredEffect interface {
+	Configuration() (*SymbolEffectConfiguration, error)
+	Close() error
+}
+
+func configurationHash[T configuredEffect](t *testing.T, construct func() (T, error)) string {
+	t.Helper()
+	effect, err := construct()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		if err := effect.Close(); err != nil {
+			t.Error(err)
+		}
+	}()
+	configuration, err := effect.Configuration()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		if err := configuration.Close(); err != nil {
+			t.Error(err)
+		}
+	}()
+	value, err := configuration.HashValue()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if os.Getenv("SWIFTGO_ZERO_RESULT") != "" {
+		value = 0
+	}
+	return fmt.Sprint(value)
+}
+func TestConfigurationHashWitnesses(t *testing.T) {
+	requireImage(t)
+	if os.Getenv("SWIFTGO_SWAP_INIT") != "" {
+		old := lib.symBounceSymbolEffectInit
+		lib.symBounceSymbolEffectInit = lib.symScaleSymbolEffectInit
+		defer func() { lib.symBounceSymbolEffectInit = old }()
+	}
+	if os.Getenv("SWIFTGO_SWAP_SIBLING") != "" {
+		old := lib.symBounceSymbolEffectConfigurationGetter
+		lib.symBounceSymbolEffectConfigurationGetter = lib.symScaleSymbolEffectConfigurationGetter
+		defer func() { lib.symBounceSymbolEffectConfigurationGetter = old }()
+	}
+	_, deterministic := os.LookupEnv("SWIFT_DETERMINISTIC_HASHING")
+	swiftgen.Verify(t, swiftgen.Config{Module: "Symbols", Disagree: !deterministic}, []swiftgen.Case{
+		{Name: "PulseSymbolEffect.configuration.hashValue", Swift: "PulseSymbolEffect.pulse.configuration.hashValue", Go: func() string {
+			value := configurationHash(t, lib.NewPulseSymbolEffect)
+			t.Logf("PulseSymbolEffect.configuration.hashValue Go=%s", value)
+			return value
+		}},
+		{Name: "BounceSymbolEffect.configuration.hashValue", Swift: "BounceSymbolEffect.bounce.configuration.hashValue", Go: func() string {
+			value := configurationHash(t, lib.NewBounceSymbolEffect)
+			t.Logf("BounceSymbolEffect.configuration.hashValue Go=%s", value)
+			return value
+		}},
+		{Name: "VariableColorSymbolEffect.configuration.hashValue", Swift: "VariableColorSymbolEffect.variableColor.configuration.hashValue", Go: func() string {
+			value := configurationHash(t, lib.NewVariableColorSymbolEffect)
+			t.Logf("VariableColorSymbolEffect.configuration.hashValue Go=%s", value)
+			return value
+		}},
+		{Name: "ScaleSymbolEffect.configuration.hashValue", Swift: "ScaleSymbolEffect.scale.configuration.hashValue", Go: func() string {
+			value := configurationHash(t, lib.NewScaleSymbolEffect)
+			t.Logf("ScaleSymbolEffect.configuration.hashValue Go=%s", value)
+			return value
+		}},
+		{Name: "AppearSymbolEffect.configuration.hashValue", Swift: "AppearSymbolEffect.appear.configuration.hashValue", Go: func() string {
+			value := configurationHash(t, lib.NewAppearSymbolEffect)
+			t.Logf("AppearSymbolEffect.configuration.hashValue Go=%s", value)
+			return value
+		}},
+		{Name: "DisappearSymbolEffect.configuration.hashValue", Swift: "DisappearSymbolEffect.disappear.configuration.hashValue", Go: func() string {
+			value := configurationHash(t, lib.NewDisappearSymbolEffect)
+			t.Logf("DisappearSymbolEffect.configuration.hashValue Go=%s", value)
+			return value
+		}},
+		{Name: "ReplaceSymbolEffect.configuration.hashValue", Swift: "ReplaceSymbolEffect.replace.configuration.hashValue", Go: func() string {
+			value := configurationHash(t, lib.NewReplaceSymbolEffect)
+			t.Logf("ReplaceSymbolEffect.configuration.hashValue Go=%s", value)
+			return value
+		}},
+		{Name: "AutomaticSymbolEffect.configuration.hashValue", Swift: "AutomaticSymbolEffect.automatic.configuration.hashValue", Go: func() string {
+			value := configurationHash(t, lib.NewAutomaticSymbolEffect)
+			t.Logf("AutomaticSymbolEffect.configuration.hashValue Go=%s", value)
+			return value
+		}},
+		{Name: "WiggleSymbolEffect.configuration.hashValue", Swift: "WiggleSymbolEffect.wiggle.configuration.hashValue", Go: func() string {
+			value := configurationHash(t, lib.NewWiggleSymbolEffect)
+			t.Logf("WiggleSymbolEffect.configuration.hashValue Go=%s", value)
+			return value
+		}},
+		{Name: "RotateSymbolEffect.configuration.hashValue", Swift: "RotateSymbolEffect.rotate.configuration.hashValue", Go: func() string {
+			value := configurationHash(t, lib.NewRotateSymbolEffect)
+			t.Logf("RotateSymbolEffect.configuration.hashValue Go=%s", value)
+			return value
+		}},
+		{Name: "BreatheSymbolEffect.configuration.hashValue", Swift: "BreatheSymbolEffect.breathe.configuration.hashValue", Go: func() string {
+			value := configurationHash(t, lib.NewBreatheSymbolEffect)
+			t.Logf("BreatheSymbolEffect.configuration.hashValue Go=%s", value)
+			return value
+		}},
+		{Name: "DrawOnSymbolEffect.configuration.hashValue", Swift: "DrawOnSymbolEffect.drawOn.configuration.hashValue", Go: func() string {
+			value := configurationHash(t, lib.NewDrawOnSymbolEffect)
+			t.Logf("DrawOnSymbolEffect.configuration.hashValue Go=%s", value)
+			return value
+		}},
+		{Name: "DrawOffSymbolEffect.configuration.hashValue", Swift: "DrawOffSymbolEffect.drawOff.configuration.hashValue", Go: func() string {
+			value := configurationHash(t, lib.NewDrawOffSymbolEffect)
+			t.Logf("DrawOffSymbolEffect.configuration.hashValue Go=%s", value)
+			return value
+		}},
+	})
+}
+
+func TestEffectHashSiblingSwap(t *testing.T) {
+	requireImage(t)
+	old := lib.symBounceSymbolEffectHashValueGetter
+	lib.symBounceSymbolEffectHashValueGetter = lib.symScaleSymbolEffectHashValueGetter
+	defer func() { lib.symBounceSymbolEffectHashValueGetter = old }()
+	swiftgen.Verify(t, swiftgen.Config{Module: "Symbols"}, []swiftgen.Case{{
+		Name: "Bounce.effectHash.withScaleGetter", Swift: "BounceSymbolEffect.bounce.hashValue", Go: func() string {
+			effect, err := lib.NewBounceSymbolEffect()
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer func() {
+				if err := effect.Close(); err != nil {
+					t.Error(err)
+				}
+			}()
+			value, err := effect.HashValue()
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Logf("swapped effect hash Go=%d", value)
+			return fmt.Sprint(value)
+		}}})
+}
