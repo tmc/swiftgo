@@ -173,9 +173,10 @@ func main() {
 	outPath := flag.String("o", "", "optional JSON summary output path")
 	detailPath := flag.String("detail", "", "optional JSON Lines output path, one Detail per declaration")
 	target := flag.String("target", defaultTarget, "macOS deployment target the census classifies against")
+	only := flag.String("only", "", "restrict the census to one framework name")
 	flag.Parse()
 
-	run := censusRun{Target: *target}
+	run := censusRun{Target: *target, Only: *only}
 	if *detailPath != "" {
 		f, err := os.Create(*detailPath)
 		if err != nil {
@@ -275,15 +276,8 @@ func (r censusRun) census() (Summary, error) {
 		if iface == "" {
 			continue
 		}
-		parts := strings.Split(iface, "/")
-		var mod string
-		for _, p := range parts {
-			if strings.HasSuffix(p, ".framework") {
-				mod = strings.TrimSuffix(p, ".framework")
-				break
-			}
-		}
-		if mod == "" || r.Only != "" && mod != r.Only {
+		mod := frameworkName(iface)
+		if !includeFramework(mod, r.Only) {
 			continue
 		}
 
@@ -425,4 +419,17 @@ func (r censusRun) census() (Summary, error) {
 		summary.ReachablePct = float64(summary.Accepted) * 100 / float64(summary.ReachableDenominator)
 	}
 	return summary, nil
+}
+
+func frameworkName(path string) string {
+	for _, part := range strings.Split(path, "/") {
+		if strings.HasSuffix(part, ".framework") {
+			return strings.TrimSuffix(part, ".framework")
+		}
+	}
+	return ""
+}
+
+func includeFramework(name, only string) bool {
+	return name != "" && (only == "" || name == only)
 }
