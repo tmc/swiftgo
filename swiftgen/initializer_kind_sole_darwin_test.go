@@ -71,7 +71,13 @@ func TestInitializerCensus(t *testing.T) {
 			// left in this population.
 			// 107 -> 115: K8 bound the eight Digest description getters
 			// (docs/specs/owned-value-props-2026-09-03.md).
-			total: 617, accepted: 115, refused: 502, population: 18,
+			// 115 -> 123: 469989c routes owned-value hashValue getters into
+			// TestHashIntoDifferential instead of refusing them; baa48a5
+			// landed it on main. The eight are the hashValue getter of each
+			// of the same eight init-less Digest structs whose description
+			// getter K8 bound, named in c265c39. The population and the
+			// blocker map are unchanged: no initializer moved.
+			total: 617, accepted: 123, refused: 494, population: 18,
 			blockers: map[string]int{
 				"generic receiver parent": 1,
 				"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 3,
@@ -119,7 +125,14 @@ func TestInitializerCensus(t *testing.T) {
 			// subscripts) widens the scan by 45 declarations, 10 of which are
 			// accepted and 35 refused. Net accepted +5. The population and the
 			// blocker map are unchanged: no initializer moved.
-			total: 6690, accepted: 604, refused: 6086, population: 186,
+			// 604 -> 608: the same hashValue routing (469989c, landed by
+			// baa48a5) admits four Foundation getters --
+			// AttributedString.AttributeInvalidationCondition.hashValue,
+			// PredicateError.hashValue, TermOfAddress.hashValue and
+			// TimeZone.hashValue -- each refused at 370eaf5 as an owned value
+			// property whose hash is seeded per process. None is lost. The
+			// population and the blocker map are unchanged.
+			total: 6690, accepted: 608, refused: 6082, population: 186,
 			blockers: map[string]int{
 				"frozen receiver":         3,
 				"generic receiver parent": 15,
@@ -155,7 +168,15 @@ func TestInitializerCensus(t *testing.T) {
 			// scan by 11 attributed subscripts, all of which refuse. The
 			// population and the blocker map are unchanged: no initializer
 			// moved, and nothing client-visible was lost.
-			total: 6162, accepted: 403, refused: 5759, population: 261,
+			// 403 -> 430: the same hashValue routing (469989c, landed by
+			// baa48a5) admits twenty-seven SwiftUI hashValue getters, every
+			// one of them refused at 370eaf5 on that reason and none lost.
+			// Its author measured Foundation and SwiftUICore and named the
+			// CryptoKit eight in c265c39; SwiftUI went unmeasured until this
+			// repin, which generated SwiftUI at both commits and diffed the
+			// accepted identities. The population and the blocker map are
+			// unchanged: no initializer moved.
+			total: 6162, accepted: 430, refused: 5732, population: 261,
 			blockers: map[string]int{
 				"frozen receiver":         12,
 				"generic receiver parent": 51,

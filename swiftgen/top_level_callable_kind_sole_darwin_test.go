@@ -44,7 +44,16 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 	// IsSelectionEnabledTraitKey, _IdentifiedViewsKey and
 	// _PreviewProviderLocator); two already refused for another reason, so
 	// the net is -14. All sixteen are SPI. Nothing client-visible was lost.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 403)
+	// 403 -> 430: 469989c routes owned-value hashValue getters into
+	// TestHashIntoDifferential instead of refusing them as "owned value
+	// property: hashValue is seeded per process, so no oracle can witness its
+	// value"; baa48a5 landed it on main. Twenty-seven SwiftUI declarations are
+	// admitted and none is lost. All twenty-seven are a hashValue getter that
+	// refused on exactly that reason at 370eaf5, measured by generating
+	// SwiftUI at 370eaf5 and at baa48a5 and diffing the accepted identities.
+	// Its author measured Foundation and SwiftUICore and named the CryptoKit
+	// eight in c265c39; SwiftUI went unmeasured until this repin.
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 430)
 
 	target := make(map[int]bool)
 	kinds := make(map[swiftinterface.DeclKind]int)

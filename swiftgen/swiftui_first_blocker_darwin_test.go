@@ -40,7 +40,16 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 	// IsSelectionEnabledTraitKey, _IdentifiedViewsKey and
 	// _PreviewProviderLocator); two already refused for another reason, so
 	// the net is -14. All sixteen are SPI. Nothing client-visible was lost.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(res.Accepted), len(res.Refused), 403)
+	// 403 -> 430: 469989c routes owned-value hashValue getters into
+	// TestHashIntoDifferential instead of refusing them as "owned value
+	// property: hashValue is seeded per process, so no oracle can witness its
+	// value"; baa48a5 landed it on main. Twenty-seven SwiftUI declarations are
+	// admitted and none is lost. All twenty-seven are a hashValue getter that
+	// refused on exactly that reason at 370eaf5, measured by generating
+	// SwiftUI at 370eaf5 and at baa48a5 and diffing the accepted identities.
+	// Its author measured Foundation and SwiftUICore and named the CryptoKit
+	// eight in c265c39; SwiftUI went unmeasured until this repin.
+	requireAcceptedBaseline(t, len(parsed.Decls), len(res.Accepted), len(res.Refused), 430)
 
 	type row struct {
 		reason string
@@ -153,7 +162,12 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		// refused by name under the new "owned value property" family;
 		// the 28th is SwiftUI.InterfaceOrientation.id.getter, accepted
 		// (412 -> 413). Refused 5739 -> 5738 by exactly that one.
-		"owned value property": 27,
+		// The family is empty from 469989c (landed on main by baa48a5),
+		// which routes those getters into TestHashIntoDifferential rather
+		// than refusing them. The key is dropped rather than pinned at 0
+		// because the map records the families that fire. All 27 became
+		// accepted -- the same 27 the 403 -> 430 repin above names -- so
+		// this map and requireAcceptedBaseline measure the one move twice.
 		// The Double?/Float? property lowering
 		// (docs/specs/optfloat-prop-2026-09-03.md): ten
 		// Optional<floating> properties left "receiver property type
