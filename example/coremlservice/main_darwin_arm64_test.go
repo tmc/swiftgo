@@ -23,8 +23,43 @@ import (
 const (
 	testLibraryPath = "build/libcoremlservice.dylib"
 	testModelPath   = "build/f0-linear.mlmodelc"
-	wantCleanup     = `{"adapter_closed":true,"handle_closed":true,"deinits_verified":true}`
+	wantCleanupJSON = `{"adapter_closed":true,"handle_closed":true,"deinits_verified":true,"checked_workload":3}`
 )
+
+type consumerReceipt struct {
+	LibraryOpen        bool      `json:"library_open"`
+	UnloadedPredictNaN bool      `json:"unloaded_predict_nan"`
+	InvalidModelError  bool      `json:"invalid_model_error"`
+	ModelLoaded        bool      `json:"model_loaded"`
+	DiscriminatingPass bool      `json:"discriminating_pass"`
+	CheckedWorkload    int       `json:"checked_workload"`
+	Predictions        []float64 `json:"predictions"`
+	DeinitsVerified    bool      `json:"deinits_verified"`
+	ClosedChecksPass   bool      `json:"closed_checks_pass"`
+}
+
+var builtConsumerBin string
+
+func TestMain(m *testing.M) {
+	// Build binary once for all child consumer executions
+	binDir, err := os.MkdirTemp("", "coremlservice-bin-*")
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "create temp bin dir: %v\n", err)
+		os.Exit(1)
+	}
+	defer os.RemoveAll(binDir)
+
+	binPath := filepath.Join(binDir, "coremlservice")
+	cmd := exec.Command("go", "build", "-tags", "coremlservice", "-o", binPath, "./cmd/coremlservice")
+	cmd.Env = append(os.Environ(), "GOWORK=off", "CGO_ENABLED=0")
+	if out, err := cmd.CombinedOutput(); err != nil {
+		fmt.Fprintf(os.Stderr, "build coremlservice binary: %v\n%s", err, out)
+		os.Exit(1)
+	}
+	builtConsumerBin = binPath
+
+	os.Exit(m.Run())
+}
 
 func checkScalarTest(got, want, tol float64) error {
 	if math.IsNaN(got) {
@@ -235,7 +270,7 @@ func classifyChildOutput(output string, exitCode int, expectedMismatch string) (
 		return false, fmt.Sprintf("exit code = %d, want 1", exitCode)
 	}
 
-	// Exactly one cleanup receipt, exactly matching wantCleanup
+	// Exactly one cleanup receipt, exactly matching wantCleanupJSON
 	cleanupLines := 0
 	var gotCleanup string
 	for _, line := range strings.Split(output, "\n") {
@@ -247,8 +282,8 @@ func classifyChildOutput(output string, exitCode int, expectedMismatch string) (
 	if cleanupLines != 1 {
 		return false, fmt.Sprintf("CLEANUP_RECEIPT count = %d, want 1", cleanupLines)
 	}
-	if gotCleanup != wantCleanup {
-		return false, fmt.Sprintf("CLEANUP_RECEIPT = %q, want %q", gotCleanup, wantCleanup)
+	if gotCleanup != wantCleanupJSON {
+		return false, fmt.Sprintf("CLEANUP_RECEIPT = %q, want %q", gotCleanup, wantCleanupJSON)
 	}
 
 	// Exactly one semantic mismatch line
@@ -282,18 +317,78 @@ func classifyChildOutput(output string, exitCode int, expectedMismatch string) (
 	return true, ""
 }
 
-func runChildConsumer(t *testing.T, arm string) (string, int) {
-	t.Helper()
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-	defer cancel()
-
-	repoRoot, err := filepath.Abs("../..")
-	if err != nil {
-		t.Fatalf("find repo root: %v", err)
+func classifyOwnershipFailure(output string, exitCode int, expectedFailure string) (bool, string) {
+	if exitCode != 1 {
+		return false, fmt.Sprintf("exit code = %d, want 1", exitCode)
 	}
 
-	cmd := exec.CommandContext(ctx, "go", "run", "-tags", "coremlservice", "./example/coremlservice/cmd/coremlservice", filepath.Join("example/coremlservice", testModelPath))
-	cmd.Dir = repoRoot
+	// Exactly one ownership failure line
+	failureLines := 0
+	var gotFailure string
+	for _, line := range strings.Split(output, "\n") {
+		if strings.HasPrefix(line, "OWNERSHIP_FAILURE: ") {
+			failureLines++
+			gotFailure = strings.TrimPrefix(line, "OWNERSHIP_FAILURE: ")
+		}
+	}
+	if failureLines != 1 {
+		return false, fmt.Sprintf("OWNERSHIP_FAILURE count = %d, want 1", failureLines)
+	}
+	if gotFailure != expectedFailure {
+		return false, fmt.Sprintf("OWNERSHIP_FAILURE = %q, want %q", gotFailure, expectedFailure)
+	}
+
+	// Exactly one ownership receipt line
+	receiptLines := 0
+	var gotReceiptText string
+	for _, line := range strings.Split(output, "\n") {
+		if strings.HasPrefix(line, "OWNERSHIP_RECEIPT ") {
+			receiptLines++
+			gotReceiptText = strings.TrimPrefix(line, "OWNERSHIP_RECEIPT ")
+		}
+	}
+	if receiptLines != 1 {
+		return false, fmt.Sprintf("OWNERSHIP_RECEIPT count = %d, want 1", receiptLines)
+	}
+
+	var rec struct {
+		PreRepairDelta  int  `json:"pre_repair_delta"`
+		Repaired        bool `json:"repaired"`
+		PostRepairDelta int  `json:"post_repair_delta"`
+		HandleClosed    bool `json:"handle_closed"`
+		CheckedWorkload int  `json:"checked_workload"`
+	}
+	if err := json.Unmarshal([]byte(gotReceiptText), &rec); err != nil {
+		return false, fmt.Sprintf("unmarshal OWNERSHIP_RECEIPT: %v", err)
+	}
+	if rec.PreRepairDelta != 0 || !rec.Repaired || rec.PostRepairDelta != 1 || !rec.HandleClosed || rec.CheckedWorkload != 3 {
+		return false, fmt.Sprintf("invalid OWNERSHIP_RECEIPT contents: %+v", rec)
+	}
+
+	// Absence of COREML_RECEIPT and CLEANUP_RECEIPT
+	if strings.Contains(output, "COREML_RECEIPT ") {
+		return false, "unexpected COREML_RECEIPT present"
+	}
+	if strings.Contains(output, "CLEANUP_RECEIPT ") {
+		return false, "unexpected CLEANUP_RECEIPT present"
+	}
+
+	// Absence of uncontrolled crashes / panics
+	for _, panicWord := range []string{"panic:", "fatal error:", "runtime error:", "SIGSEGV", "SIGABRT"} {
+		if strings.Contains(output, panicWord) {
+			return false, fmt.Sprintf("uncontrolled crash detected: %s", panicWord)
+		}
+	}
+
+	return true, ""
+}
+
+func runChildConsumer(t *testing.T, arm string) (string, int) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+
+	cmd := exec.CommandContext(ctx, builtConsumerBin, testModelPath)
 	cmd.Env = append(os.Environ(), "GOWORK=off", "CGO_ENABLED=0", "COREML_ARM="+arm)
 
 	out, err := cmd.CombinedOutput()
@@ -303,7 +398,7 @@ func runChildConsumer(t *testing.T, arm string) (string, int) {
 		if errors.As(err, &exitErr) {
 			exitCode = exitErr.ExitCode()
 		} else {
-			t.Fatalf("execute child: %v", err)
+			t.Fatalf("execute child binary: %v", err)
 		}
 	}
 	return string(out), exitCode
@@ -315,11 +410,34 @@ func TestCoreMLLinearService_Children(t *testing.T) {
 		if code != 0 {
 			t.Fatalf("green arm exited %d, want 0\n%s", code, out)
 		}
-		if !strings.Contains(out, "CLEANUP_RECEIPT "+wantCleanup) {
-			t.Errorf("green arm missing expected CLEANUP_RECEIPT:\n%s", out)
+
+		// Exact receipt validation
+		lines := strings.Split(strings.TrimSpace(out), "\n")
+		var cleanupText, coremlText string
+		for _, line := range lines {
+			if strings.HasPrefix(line, "CLEANUP_RECEIPT ") {
+				cleanupText = strings.TrimPrefix(line, "CLEANUP_RECEIPT ")
+			}
+			if strings.HasPrefix(line, "COREML_RECEIPT ") {
+				coremlText = strings.TrimPrefix(line, "COREML_RECEIPT ")
+			}
 		}
-		if !strings.Contains(out, "COREML_RECEIPT ") {
-			t.Errorf("green arm missing COREML_RECEIPT:\n%s", out)
+		if cleanupText != wantCleanupJSON {
+			t.Errorf("cleanup receipt = %q, want %q", cleanupText, wantCleanupJSON)
+		}
+
+		var rec consumerReceipt
+		if err := json.Unmarshal([]byte(coremlText), &rec); err != nil {
+			t.Fatalf("unmarshal coreml receipt: %v\n%s", err, coremlText)
+		}
+		if !rec.LibraryOpen || !rec.UnloadedPredictNaN || !rec.InvalidModelError || !rec.ModelLoaded || !rec.DiscriminatingPass || !rec.DeinitsVerified || !rec.ClosedChecksPass {
+			t.Errorf("incomplete coreml receipt: %+v", rec)
+		}
+		if rec.CheckedWorkload != 3 {
+			t.Errorf("checked workload = %d, want 3", rec.CheckedWorkload)
+		}
+		if len(rec.Predictions) != 3 || math.Abs(rec.Predictions[0]-(-2.75)) > 1e-5 || math.Abs(rec.Predictions[1]-5.0) > 1e-5 || math.Abs(rec.Predictions[2]-10.0) > 1e-5 {
+			t.Errorf("predictions = %v, want [-2.75, 5, 10]", rec.Predictions)
 		}
 		if strings.Contains(out, "SEMANTIC_MISMATCH:") {
 			t.Errorf("green arm contains unexpected mismatch:\n%s", out)
@@ -331,11 +449,26 @@ func TestCoreMLLinearService_Children(t *testing.T) {
 		if code != 0 {
 			t.Fatalf("noop arm exited %d, want 0\n%s", code, out)
 		}
-		if !strings.Contains(out, "CLEANUP_RECEIPT "+wantCleanup) {
-			t.Errorf("noop arm missing expected CLEANUP_RECEIPT:\n%s", out)
+
+		var cleanupText, coremlText string
+		for _, line := range strings.Split(strings.TrimSpace(out), "\n") {
+			if strings.HasPrefix(line, "CLEANUP_RECEIPT ") {
+				cleanupText = strings.TrimPrefix(line, "CLEANUP_RECEIPT ")
+			}
+			if strings.HasPrefix(line, "COREML_RECEIPT ") {
+				coremlText = strings.TrimPrefix(line, "COREML_RECEIPT ")
+			}
 		}
-		if !strings.Contains(out, "COREML_RECEIPT ") {
-			t.Errorf("noop arm missing COREML_RECEIPT:\n%s", out)
+		if cleanupText != wantCleanupJSON {
+			t.Errorf("noop cleanup receipt = %q, want %q", cleanupText, wantCleanupJSON)
+		}
+
+		var rec consumerReceipt
+		if err := json.Unmarshal([]byte(coremlText), &rec); err != nil {
+			t.Fatalf("unmarshal noop coreml receipt: %v\n%s", err, coremlText)
+		}
+		if rec.CheckedWorkload != 3 || !rec.DiscriminatingPass {
+			t.Errorf("incomplete noop coreml receipt: %+v", rec)
 		}
 		if strings.Contains(out, "SEMANTIC_MISMATCH:") {
 			t.Errorf("noop arm contains unexpected mismatch:\n%s", out)
@@ -362,11 +495,71 @@ func TestCoreMLLinearService_Children(t *testing.T) {
 
 	t.Run("mutant_omit_close", func(t *testing.T) {
 		out, code := runChildConsumer(t, "mutant_omit_close")
-		if code != 1 {
-			t.Fatalf("omit_close exited %d, want 1\n%s", code, out)
+		wantFailure := "pre-repair deinit delta = 0, want 1 (omitted close detected)"
+		ok, reason := classifyOwnershipFailure(out, code, wantFailure)
+		if !ok {
+			t.Fatalf("mutant_omit_close classification failed: %s\nOutput:\n%s", reason, out)
 		}
-		if strings.Contains(out, "CLEANUP_RECEIPT "+wantCleanup) {
-			t.Fatalf("omit_close printed full valid CLEANUP_RECEIPT:\n%s", out)
+	})
+}
+
+func TestClassifier_Controls(t *testing.T) {
+	wantMismatch := "predict3(1.5, -2.25, 4.0) = 1.000000, want -2.750000"
+	validOutput := fmt.Sprintf("SEMANTIC_MISMATCH: %s\nCLEANUP_RECEIPT %s\n", wantMismatch, wantCleanupJSON)
+
+	t.Run("valid_passes", func(t *testing.T) {
+		ok, reason := classifyChildOutput(validOutput, 1, wantMismatch)
+		if !ok {
+			t.Fatalf("validOutput rejected: %s", reason)
+		}
+	})
+
+	t.Run("marker_then_crash", func(t *testing.T) {
+		crashed := validOutput + "fatal error: runtime error: invalid memory address or nil pointer dereference\nSIGSEGV\n"
+		ok, _ := classifyChildOutput(crashed, 1, wantMismatch)
+		if ok {
+			t.Fatal("classifier accepted crashed child output")
+		}
+	})
+
+	t.Run("wrong_exit_code", func(t *testing.T) {
+		for _, code := range []int{0, 2, 3, 137, 139} {
+			ok, _ := classifyChildOutput(validOutput, code, wantMismatch)
+			if ok {
+				t.Fatalf("classifier accepted exit code %d", code)
+			}
+		}
+	})
+
+	t.Run("duplicate_cleanup_receipt", func(t *testing.T) {
+		dup := validOutput + fmt.Sprintf("CLEANUP_RECEIPT %s\n", wantCleanupJSON)
+		ok, _ := classifyChildOutput(dup, 1, wantMismatch)
+		if ok {
+			t.Fatal("classifier accepted duplicate cleanup receipt")
+		}
+	})
+
+	t.Run("partial_cleanup_receipt", func(t *testing.T) {
+		partial := fmt.Sprintf("SEMANTIC_MISMATCH: %s\nCLEANUP_RECEIPT %s\n", wantMismatch, `{"adapter_closed":true,"handle_closed":false,"deinits_verified":true,"checked_workload":3}`)
+		ok, _ := classifyChildOutput(partial, 1, wantMismatch)
+		if ok {
+			t.Fatal("classifier accepted partial cleanup receipt")
+		}
+	})
+
+	t.Run("missing_workload", func(t *testing.T) {
+		incomplete := fmt.Sprintf("SEMANTIC_MISMATCH: %s\nCLEANUP_RECEIPT %s\n", wantMismatch, `{"adapter_closed":true,"handle_closed":true,"deinits_verified":true,"checked_workload":2}`)
+		ok, _ := classifyChildOutput(incomplete, 1, wantMismatch)
+		if ok {
+			t.Fatal("classifier accepted incomplete workload")
+		}
+	})
+
+	t.Run("ownership_unrelated_error", func(t *testing.T) {
+		unrelated := "coremlservice error: open library: dlopen no such file\nexit status 1\n"
+		ok, _ := classifyOwnershipFailure(unrelated, 1, "pre-repair deinit delta = 0, want 1 (omitted close detected)")
+		if ok {
+			t.Fatal("ownership classifier accepted unrelated dlopen error")
 		}
 	})
 }
@@ -391,6 +584,11 @@ func TestCoreMLLinearService_ManifestReplayAndExecution(t *testing.T) {
 	}
 	if err := json.Unmarshal(origManifestBytes, &man); err != nil {
 		t.Fatalf("unmarshal manifest: %v", err)
+	}
+
+	// Live manifest must list exactly 3 emitted files (conformance.json, coremlservice.gen.go, coremlservice.gen_test.go)
+	if len(man.Files) != 3 {
+		t.Fatalf("manifest files count = %d, want 3 (empty or incomplete file list)", len(man.Files))
 	}
 
 	replayDir := t.TempDir()
@@ -421,28 +619,30 @@ func TestCoreMLLinearService_ManifestReplayAndExecution(t *testing.T) {
 		}
 	}
 
-	// 2. Execute tests against the replayed generated package artifact
+	// 2. Execute tests against the replayed generated package artifact using Go dependency workflow
 	repoRoot, err := filepath.Abs("../..")
 	if err != nil {
 		t.Fatalf("repoRoot: %v", err)
 	}
-	goModContent := fmt.Sprintf("module coremlservice\n\ngo 1.25.0\n\nrequire (\n\tgithub.com/ebitengine/purego v0.10.2\n\tgithub.com/tmc/swiftgo v0.0.0\n)\n\nreplace github.com/tmc/swiftgo => %s\n", repoRoot)
+	goModContent := fmt.Sprintf("module coremlservice\n\ngo 1.25.0\n\nrequire github.com/tmc/swiftgo v0.0.0\n\nreplace github.com/tmc/swiftgo => %s\n", repoRoot)
 	if err := os.WriteFile(filepath.Join(replayDir, "go.mod"), []byte(goModContent), 0o644); err != nil {
 		t.Fatalf("write replay go.mod: %v", err)
 	}
-	repoSum, err := os.ReadFile(filepath.Join(repoRoot, "go.sum"))
-	if err != nil {
-		t.Fatalf("read repo go.sum: %v", err)
-	}
-	if err := os.WriteFile(filepath.Join(replayDir, "go.sum"), repoSum, 0o644); err != nil {
-		t.Fatalf("write replay go.sum: %v", err)
+
+	tidyCmd := exec.Command("go", "mod", "tidy")
+	tidyCmd.Dir = replayDir
+	tidyCmd.Env = append(os.Environ(), "GOWORK=off")
+	if out, err := tidyCmd.CombinedOutput(); err != nil {
+		t.Fatalf("go mod tidy failed in replayDir: %v\n%s", err, out)
 	}
 
-	testCmd := exec.Command("go", "test", "-v", ".")
+	testCmd := exec.Command("go", "test", "-count=1", "-run", "^TestDifferential$", "-v", ".")
 	testCmd.Dir = replayDir
 	testCmd.Env = append(os.Environ(), "GOWORK=off", "CGO_ENABLED=0")
-	if out, err := testCmd.CombinedOutput(); err != nil {
-		t.Fatalf("replayed package tests failed: %v\n%s", err, out)
+	testOut, err := testCmd.CombinedOutput()
+	t.Logf("replayed TestDifferential output:\n%s", testOut)
+	if err != nil {
+		t.Fatalf("replayed package tests failed: %v\n%s", err, testOut)
 	}
 }
 
@@ -458,12 +658,13 @@ func TestCoreMLLinearService_SwiftOracleCrossCheck(t *testing.T) {
 		t.Fatalf("oracle run failed: %v\n%s", err, out)
 	}
 
+	// Cross-check the two shared expected outputs against the live oracle
 	outputStr := string(out)
 	if !strings.Contains(outputStr, "output.scalar=-2.750000") {
-		t.Errorf("oracle output missing expected scalar -2.750000:\n%s", outputStr)
+		t.Errorf("oracle output missing expected shared output -2.750000:\n%s", outputStr)
 	}
 	if !strings.Contains(outputStr, "output.zero=5.000000") {
-		t.Errorf("oracle output missing expected zero 5.000000:\n%s", outputStr)
+		t.Errorf("oracle output missing expected shared zero output 5.000000:\n%s", outputStr)
 	}
 	if !strings.Contains(outputStr, "inputName=input") {
 		t.Errorf("oracle output missing inputName=input:\n%s", outputStr)

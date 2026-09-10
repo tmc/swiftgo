@@ -20,13 +20,24 @@ import (
 const (
 	defaultLibraryPath = "example/coremlservice/build/libcoremlservice.dylib"
 	defaultModelPath   = "example/coremlservice/build/f0-linear.mlmodelc"
+	expectedWorkload   = 3
 )
 
-// CleanupReceipt records deterministic resource reclamation status.
+// CleanupReceipt records deterministic resource reclamation and workload execution facts.
 type CleanupReceipt struct {
 	AdapterClosed   bool `json:"adapter_closed"`
 	HandleClosed    bool `json:"handle_closed"`
 	DeinitsVerified bool `json:"deinits_verified"`
+	CheckedWorkload int  `json:"checked_workload"`
+}
+
+// OwnershipReceipt records pre-repair failure observation and post-repair verified reclamation.
+type OwnershipReceipt struct {
+	PreRepairDelta  int  `json:"pre_repair_delta"`
+	Repaired        bool `json:"repaired"`
+	PostRepairDelta int  `json:"post_repair_delta"`
+	HandleClosed    bool `json:"handle_closed"`
+	CheckedWorkload int  `json:"checked_workload"`
 }
 
 // ConsumerReceipt records machine-verifiable facts about the CoreML prediction run.
@@ -36,6 +47,7 @@ type ConsumerReceipt struct {
 	InvalidModelError  bool      `json:"invalid_model_error"`
 	ModelLoaded        bool      `json:"model_loaded"`
 	DiscriminatingPass bool      `json:"discriminating_pass"`
+	CheckedWorkload    int       `json:"checked_workload"`
 	Predictions        []float64 `json:"predictions"`
 	DeinitsVerified    bool      `json:"deinits_verified"`
 	ClosedChecksPass   bool      `json:"closed_checks_pass"`
@@ -43,10 +55,10 @@ type ConsumerReceipt struct {
 
 func checkScalar(got, want, tol float64) error {
 	if math.IsNaN(got) {
-		return errors.New("value is NaN, want finite value")
+		return errors.New("value is NaN, want finite scalar")
 	}
 	if math.IsInf(got, 0) {
-		return errors.New("value is Inf, want finite value")
+		return errors.New("value is Inf, want finite scalar")
 	}
 	if math.Abs(got-want) > tol {
 		return fmt.Errorf("got %f, want %f", got, want)
@@ -122,191 +134,236 @@ func execute(libPath, modelPath, arm string) error {
 	}
 
 	receipt := ConsumerReceipt{LibraryOpen: true}
-	var semanticErr error
+	var semanticErrors []string
 
-	// 1. Initial unloaded checks: IsLoaded should be false, Predict3 should return NaN
+	// 1. Initial unloaded checks
 	loaded, err := service.IsLoaded()
 	if err != nil {
-		semanticErr = fmt.Errorf("initial is_loaded check: %w", err)
+		semanticErrors = append(semanticErrors, fmt.Sprintf("initial is_loaded check: %v", err))
 	} else if loaded {
-		semanticErr = errors.New("service initially reported loaded before model load")
+		semanticErrors = append(semanticErrors, "service initially reported loaded before model load")
 	}
 
-	if semanticErr == nil {
-		unloadedPred, err := service.Predict3(1.0, 2.0, 3.0)
+	unloadedPred, err := service.Predict3(1.0, 2.0, 3.0)
+	if err != nil {
+		semanticErrors = append(semanticErrors, fmt.Sprintf("predict before load: %v", err))
+	} else if !math.IsNaN(unloadedPred) {
+		semanticErrors = append(semanticErrors, fmt.Sprintf("predict before load = %f, want NaN", unloadedPred))
+	} else {
+		receipt.UnloadedPredictNaN = true
+	}
+
+	// 2. Invalid model load
+	invRes, err := service.LoadModel("/nonexistent/file/path/model.mlmodelc")
+	if err != nil {
+		semanticErrors = append(semanticErrors, fmt.Sprintf("invalid load model call: %v", err))
+	} else if invRes != -1 {
+		semanticErrors = append(semanticErrors, fmt.Sprintf("invalid load result = %d, want -1", invRes))
+	} else {
+		loadedAfterInv, err := service.IsLoaded()
 		if err != nil {
-			semanticErr = fmt.Errorf("predict before load: %w", err)
-		} else if !math.IsNaN(unloadedPred) {
-			semanticErr = fmt.Errorf("predict before load = %f, want NaN", unloadedPred)
+			semanticErrors = append(semanticErrors, fmt.Sprintf("check is_loaded after invalid load: %v", err))
+		} else if loadedAfterInv {
+			semanticErrors = append(semanticErrors, "service reported loaded after invalid load")
 		} else {
-			receipt.UnloadedPredictNaN = true
+			receipt.InvalidModelError = true
 		}
 	}
 
-	// 2. Invalid model load: should return -1 and remain unloaded
-	if semanticErr == nil {
-		invRes, err := service.LoadModel("/nonexistent/file/path/model.mlmodelc")
-		if err != nil {
-			semanticErr = fmt.Errorf("invalid load model: %w", err)
-		} else if invRes != -1 {
-			semanticErr = fmt.Errorf("invalid load result = %d, want -1", invRes)
-		} else {
-			loadedAfterInv, err := service.IsLoaded()
-			if err != nil {
-				semanticErr = fmt.Errorf("check is_loaded after invalid load: %w", err)
-			} else if loadedAfterInv {
-				semanticErr = errors.New("service reported loaded after invalid load")
-			} else {
-				receipt.InvalidModelError = true
-			}
-		}
+	// 3. Valid model load
+	loadRes, err := service.LoadModel(absModel)
+	if err != nil {
+		_ = service.Close()
+		_ = lib.Close()
+		return fmt.Errorf("valid load model operational failure: %w", err)
 	}
-
-	// 3. Valid model load: should return 0 and set IsLoaded to true
-	if semanticErr == nil {
-		loadRes, err := service.LoadModel(absModel)
-		if err != nil {
-			semanticErr = fmt.Errorf("valid load model: %w", err)
-		} else if loadRes != 0 {
-			semanticErr = fmt.Errorf("valid load result = %d, want 0", loadRes)
-		} else {
-			loadedValid, err := service.IsLoaded()
-			if err != nil {
-				semanticErr = fmt.Errorf("check is_loaded after valid load: %w", err)
-			} else if !loadedValid {
-				semanticErr = errors.New("service reported not loaded after valid model load")
-			} else {
-				receipt.ModelLoaded = true
-			}
-		}
+	if loadRes != 0 {
+		_ = service.Close()
+		_ = lib.Close()
+		return fmt.Errorf("valid load model result = %d, want 0", loadRes)
 	}
+	loadedValid, err := service.IsLoaded()
+	if err != nil {
+		_ = service.Close()
+		_ = lib.Close()
+		return fmt.Errorf("check is_loaded operational failure: %w", err)
+	}
+	if !loadedValid {
+		_ = service.Close()
+		_ = lib.Close()
+		return errors.New("service reported not loaded after valid model load")
+	}
+	receipt.ModelLoaded = true
 
-	// 4. Predictions on discriminating inputs
+	// 4. Numerical Workload Execution
 	// Model formula: y = 2*x0 + 3*x1 - x2 + 5
-	// Discriminating cases:
-	// A: [1.5, -2.25, 4.0] -> -2.75
-	// B: [0.0, 0.0, 0.0] -> 5.0
-	// C: [1.0, 2.0, 3.0] -> 10.0
-	var predA, predB, predC float64
-	if semanticErr == nil {
-		x0A, x1A, x2A := 1.5, -2.25, 4.0
-		if arm == "noop" {
-			// Full-work null/no-op arm: identity transformation (+0.0)
-			x0A += 0.0
-			x1A += 0.0
-			x2A += 0.0
-		} else if arm == "mutant_swap" {
-			// Planted mutation: swap x0 and x1
-			// Expected prediction becomes: 2(-2.25) + 3(1.5) - 4.0 + 5.0 = 1.000000 != -2.750000
-			x0A, x1A = x1A, x0A
-		}
+	// Always execute all three predictions A, B, C regardless of earlier mismatches.
+	checkedWorkload := 0
 
-		predA, err = service.Predict3(x0A, x1A, x2A)
-		if err != nil {
-			semanticErr = fmt.Errorf("predict A call: %w", err)
-		} else if arm == "mutant_nan" {
-			// Planted mutation: simulate NaN return on inference
-			predA = math.NaN()
-		}
+	// Prediction A: [1.5, -2.25, 4.0] -> expected -2.75
+	x0A, x1A, x2A := 1.5, -2.25, 4.0
+	if arm == "noop" {
+		// Full-work no-op arm: identity transform (+0.0)
+		x0A += 0.0
+		x1A += 0.0
+		x2A += 0.0
+	} else if arm == "mutant_swap" {
+		// Planted mutation: swap x0 and x1
+		// Model evaluates: 2(-2.25) + 3(1.5) - 4.0 + 5.0 = 1.000000 != -2.750000
+		x0A, x1A = x1A, x0A
+	}
 
-		if semanticErr == nil {
-			if err := checkScalar(predA, -2.75, 1e-5); err != nil {
-				if math.IsNaN(predA) {
-					semanticErr = errors.New("predict3 returned NaN, want finite value -2.750000")
-				} else {
-					semanticErr = fmt.Errorf("predict3(1.5, -2.25, 4.0) = %f, want -2.750000", predA)
-				}
+	predA, err := service.Predict3(x0A, x1A, x2A)
+	if err != nil {
+		semanticErrors = append(semanticErrors, fmt.Sprintf("predict A call: %v", err))
+	} else if arm == "mutant_nan" {
+		// Planted mutation: simulate NaN return on inference
+		predA = math.NaN()
+	}
+	checkedWorkload++
+	if err == nil {
+		if checkErr := checkScalar(predA, -2.75, 1e-5); checkErr != nil {
+			if math.IsNaN(predA) {
+				semanticErrors = append(semanticErrors, "predict3 returned NaN, want finite value -2.750000")
+			} else {
+				semanticErrors = append(semanticErrors, fmt.Sprintf("predict3(1.5, -2.25, 4.0) = %f, want -2.750000", predA))
 			}
 		}
 	}
 
-	if semanticErr == nil {
-		predB, err = service.Predict3(0.0, 0.0, 0.0)
-		if err != nil {
-			semanticErr = fmt.Errorf("predict B call: %w", err)
-		} else if err := checkScalar(predB, 5.0, 1e-5); err != nil {
-			semanticErr = fmt.Errorf("predict3(0.0, 0.0, 0.0) = %f, want 5.000000", predB)
-		}
+	// Prediction B: [0.0, 0.0, 0.0] -> expected 5.0
+	predB, err := service.Predict3(0.0, 0.0, 0.0)
+	checkedWorkload++
+	if err != nil {
+		semanticErrors = append(semanticErrors, fmt.Sprintf("predict B call: %v", err))
+	} else if checkErr := checkScalar(predB, 5.0, 1e-5); checkErr != nil {
+		semanticErrors = append(semanticErrors, fmt.Sprintf("predict3(0.0, 0.0, 0.0) = %f, want 5.000000", predB))
 	}
 
-	if semanticErr == nil {
-		predC, err = service.Predict3(1.0, 2.0, 3.0)
-		if err != nil {
-			semanticErr = fmt.Errorf("predict C call: %w", err)
-		} else if err := checkScalar(predC, 10.0, 1e-5); err != nil {
-			semanticErr = fmt.Errorf("predict3(1.0, 2.0, 3.0) = %f, want 10.000000", predC)
-		}
+	// Prediction C: [1.0, 2.0, 3.0] -> expected 10.0
+	predC, err := service.Predict3(1.0, 2.0, 3.0)
+	checkedWorkload++
+	if err != nil {
+		semanticErrors = append(semanticErrors, fmt.Sprintf("predict C call: %v", err))
+	} else if checkErr := checkScalar(predC, 10.0, 1e-5); checkErr != nil {
+		semanticErrors = append(semanticErrors, fmt.Sprintf("predict3(1.0, 2.0, 3.0) = %f, want 10.000000", predC))
 	}
 
-	if semanticErr == nil {
+	receipt.CheckedWorkload = checkedWorkload
+	if len(semanticErrors) == 0 {
 		receipt.DiscriminatingPass = true
 		receipt.Predictions = []float64{predA, predB, predC}
 	}
 
-	// 5. Cleanup & Teardown
-	cleanup := CleanupReceipt{}
-	var cleanupErr error
-
+	// 5. Teardown and Ownership Verification
 	if arm == "mutant_omit_close" {
-		// Omit service.Close() to simulate leak
-		cleanup.AdapterClosed = false
-	} else {
-		if err := service.Close(); err != nil {
-			cleanupErr = fmt.Errorf("close service: %w", err)
-		} else {
-			cleanup.AdapterClosed = true
+		// Omitted-close control:
+		// Step A: Observe adapter still live (pre-repair delta must be 0)
+		midDeinits, midErr := lib.CoremlServiceDeinitCount()
+		if midErr != nil {
+			_ = service.Close()
+			_ = lib.Close()
+			return fmt.Errorf("observe pre-repair deinits: %w", midErr)
 		}
+		preRepairDelta := midDeinits - beforeDeinits
+		if preRepairDelta != 0 {
+			_ = service.Close()
+			_ = lib.Close()
+			return fmt.Errorf("pre-repair deinit delta = %d, want 0", preRepairDelta)
+		}
+
+		// Step B: Record ownership failure
+		fmt.Printf("OWNERSHIP_FAILURE: pre-repair deinit delta = 0, want 1 (omitted close detected)\n")
+
+		// Step C: Perform exact service.Close repair
+		if err := service.Close(); err != nil {
+			_ = lib.Close()
+			return fmt.Errorf("exact service close repair: %w", err)
+		}
+
+		// Step D: Observe post-repair deinit delta is now 1
+		postDeinits, postErr := lib.CoremlServiceDeinitCount()
+		if postErr != nil {
+			_ = lib.Close()
+			return fmt.Errorf("observe post-repair deinits: %w", postErr)
+		}
+		postRepairDelta := postDeinits - beforeDeinits
+		if postRepairDelta != 1 {
+			_ = lib.Close()
+			return fmt.Errorf("post-repair deinit delta = %d, want 1", postRepairDelta)
+		}
+
+		// Step E: Close library handle explicitly
+		if err := lib.Close(); err != nil {
+			return fmt.Errorf("close handle after repair: %w", err)
+		}
+
+		// Step F: Emit OWNERSHIP_RECEIPT and exit 1
+		ownReceipt := OwnershipReceipt{
+			PreRepairDelta:  preRepairDelta,
+			Repaired:        true,
+			PostRepairDelta: postRepairDelta,
+			HandleClosed:    true,
+			CheckedWorkload: checkedWorkload,
+		}
+		ob, _ := json.Marshal(ownReceipt)
+		fmt.Printf("OWNERSHIP_RECEIPT %s\n", ob)
+		os.Exit(1)
+	}
+
+	// Standard teardown path (green, noop, mutant_swap, mutant_nan)
+	cleanup := CleanupReceipt{CheckedWorkload: checkedWorkload}
+	var cleanupFailures []string
+
+	if err := service.Close(); err != nil {
+		cleanupFailures = append(cleanupFailures, fmt.Sprintf("service.Close(): %v", err))
+	} else {
+		cleanup.AdapterClosed = true
 	}
 
 	afterDeinits, err := lib.CoremlServiceDeinitCount()
 	if err != nil {
-		if cleanupErr == nil {
-			cleanupErr = fmt.Errorf("get post-close deinits: %w", err)
-		}
+		cleanupFailures = append(cleanupFailures, fmt.Sprintf("CoremlServiceDeinitCount(): %v", err))
+	} else if afterDeinits != beforeDeinits+1 {
+		cleanupFailures = append(cleanupFailures, fmt.Sprintf("deinit delta = %d, want 1", afterDeinits-beforeDeinits))
 	} else {
-		if afterDeinits == beforeDeinits+1 {
-			cleanup.DeinitsVerified = true
-			receipt.DeinitsVerified = true
-		} else {
-			if arm == "mutant_omit_close" {
-				semanticErr = fmt.Errorf("omitted close deinit delta = %d, want 1", afterDeinits-beforeDeinits)
-			} else if cleanupErr == nil {
-				cleanupErr = fmt.Errorf("deinits = %d, want %d", afterDeinits, beforeDeinits+1)
-			}
-		}
+		cleanup.DeinitsVerified = true
+		receipt.DeinitsVerified = true
 	}
 
 	// Verify post-close rejected if adapter closed
 	if cleanup.AdapterClosed {
 		if _, err := service.Predict3(0, 0, 0); errors.Is(err, swiftcall.ErrClosed) {
 			receipt.ClosedChecksPass = true
-		} else if cleanupErr == nil {
-			cleanupErr = fmt.Errorf("call on closed service = %v, want ErrClosed", err)
+		} else {
+			cleanupFailures = append(cleanupFailures, fmt.Sprintf("call on closed service = %v, want ErrClosed", err))
 		}
 	}
 
-	// Close handle explicitly
+	// Explicit handle close
 	if err := lib.Close(); err != nil {
-		if cleanupErr == nil {
-			cleanupErr = fmt.Errorf("close handle: %w", err)
-		}
+		cleanupFailures = append(cleanupFailures, fmt.Sprintf("lib.Close(): %v", err))
 	} else {
 		cleanup.HandleClosed = true
 	}
 
-	// 6. Report outcomes
-	if semanticErr != nil {
-		// Output mismatch line exactly once
-		fmt.Printf("SEMANTIC_MISMATCH: %v\n", semanticErr)
-		if cleanup.AdapterClosed && cleanup.HandleClosed && cleanup.DeinitsVerified {
+	fullCleanupValid := cleanup.AdapterClosed && cleanup.HandleClosed && cleanup.DeinitsVerified && receipt.ClosedChecksPass && len(cleanupFailures) == 0
+
+	// Report outcomes
+	if len(semanticErrors) > 0 {
+		// Output the first semantic mismatch line
+		fmt.Printf("SEMANTIC_MISMATCH: %s\n", semanticErrors[0])
+		if fullCleanupValid {
 			cb, _ := json.Marshal(cleanup)
 			fmt.Printf("CLEANUP_RECEIPT %s\n", cb)
+		} else {
+			fmt.Printf("CLEANUP_FAILURE: %v\n", cleanupFailures)
 		}
 		os.Exit(1)
 	}
 
-	if cleanupErr != nil {
-		fmt.Fprintf(os.Stderr, "cleanup error: %v\n", cleanupErr)
+	if !fullCleanupValid {
+		fmt.Printf("CLEANUP_FAILURE: %v\n", cleanupFailures)
 		os.Exit(1)
 	}
 
