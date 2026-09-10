@@ -239,26 +239,28 @@ func (g *Generator) genericSignature(d *swiftinterface.Decl) (genericShape, stri
 	}
 	for _, p := range d.GenericParams {
 		if strings.TrimSpace(d.Results[0]) == p.Name {
-			if len(d.GenericParams) != 1 || metatypes > 0 || len(d.GenericRequirements) != 0 {
-				return genericShape{}, "generic result has more than one type parameter, a metatype argument, or a conformance requirement; only one unconstrained value type parameter is measured"
+			if len(d.GenericParams) != 1 || metatypes > 0 {
+				return genericShape{}, "generic result has more than one type parameter or a metatype argument; only one value type parameter is measured"
 			}
 			sig.resultIndex = p.Index
-			return sig, ""
+			break
 		}
 		if strings.Contains(d.Results[0], p.Name) {
 			return genericShape{}, "result type " + d.Results[0] +
 				" embeds a type parameter; only a direct type-parameter result is measured"
 		}
 	}
-	s, reason := g.shapeOf(d.Results[0])
-	if reason != "" {
-		return genericShape{}, fmt.Sprintf("result type %q: %s", d.Results[0], reason)
+	if sig.resultIndex < 0 {
+		s, reason := g.shapeOf(d.Results[0])
+		if reason != "" {
+			return genericShape{}, fmt.Sprintf("result type %q: %s", d.Results[0], reason)
+		}
+		if planResultShape(s).Kind == swiftcall.ResultNone {
+			return genericShape{}, "result type " + d.Results[0] +
+				" is returned indirectly; an indirect result beside hidden arguments is unmeasured"
+		}
+		sig.result = s
 	}
-	if planResultShape(s).Kind == swiftcall.ResultNone {
-		return genericShape{}, "result type " + d.Results[0] +
-			" is returned indirectly; an indirect result beside hidden arguments is unmeasured"
-	}
-	sig.result = s
 	for _, r := range d.GenericRequirements {
 		subject := strings.TrimSpace(r.Subject)
 		base, member, isMember := strings.Cut(subject, ".")

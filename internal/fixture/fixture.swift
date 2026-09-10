@@ -4085,3 +4085,32 @@ public func g3xRender<T>(_ value: T) -> String { String(describing: value) }
 public func g3xTrackedCode<T>(_ value: T) -> Int {
     (value as? T2axInline)?.code ?? -1
 }
+
+// G4: constrained generic results. Both conformances supply a real selection
+// operation, so the generic function must use the witness it receives.
+public protocol G4xSelectable {
+    static func g4xLesser(_ a: Self, _ b: Self) -> Self
+}
+
+extension Int: G4xSelectable {
+    public static func g4xLesser(_ a: Int, _ b: Int) -> Int {
+        a < b ? a : b
+    }
+}
+
+extension T2axInline: G4xSelectable {
+    public static func g4xLesser(_ a: T2axInline, _ b: T2axInline) -> T2axInline {
+        a.code < b.code ? a : b
+    }
+}
+
+public func g4xLesser<T>(_ a: T, _ b: T) -> T where T: G4xSelectable {
+    T.g4xLesser(a, b)
+}
+
+
+// g4xFirst has the same constrained generic ABI but deliberately does not
+// select. It is used only as the semantic-control alternate.
+public func g4xFirst<T>(_ a: T, _ b: T) -> T where T: G4xSelectable {
+    a
+}

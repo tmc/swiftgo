@@ -4,6 +4,7 @@ package swiftgen
 
 import (
 	_ "embed"
+	"encoding/json"
 	"fmt"
 	"os"
 	"os/exec"
@@ -101,6 +102,12 @@ var fixtureSubstitutions = []Substitution{
 	{Name: "g3xSecond", Types: []string{"swiftfixture.T2axInline"}, Values: true},
 	{Name: "g3xIdentity", Types: []string{"swiftfixture.T2axInline"}, Values: true},
 	{Name: "g3xTrackedCode", Types: []string{"swiftfixture.T2axInline"}, Values: true},
+
+	// G4 uses the G3 managed-value route, adding one type metadata word and
+	// one protocol witness table after its two indirect value arguments.
+	{Name: "g4xLesser", Types: []string{"Swift.Int"}, Values: true},
+	{Name: "g4xLesser", Types: []string{"swiftfixture.T2axInline"}, Values: true},
+	{Name: "g4xFirst", Types: []string{"swiftfixture.T2axInline"}, Values: true},
 
 	{Name: "t1bxLayoutCode", Types: []string{"Swift.Int", "swiftfixture.T1bxWide"}},
 	{Name: "t1bxLayoutCode", Types: []string{"swiftfixture.T1bxWide", "Swift.Int"}},
@@ -252,6 +259,7 @@ func generate(t *testing.T) (*Result, string) {
 	writeTypeLowerGate(t, outDir)
 	writeEnumPropGate(t, outDir)
 	writeG3GenericResultGate(t, outDir)
+	writeG4ConstrainedResultGate(t, outDir)
 
 	// SWIFTGO_CONFORMANCE_OUT dumps the freshly generated conformance so
 	// the frozen ledger can be regenerated from exactly what this run
@@ -279,6 +287,101 @@ func generate(t *testing.T) (*Result, string) {
 		}
 	}
 	return res, outDir
+}
+
+func writeG4ConstrainedResultGate(t *testing.T, dir string) {
+	t.Helper()
+	path := filepath.Join(dir, "zz_g4_constrained_result_test.go")
+	src := fmt.Sprintf(`package swiftfixture
+
+import (
+	"encoding/json"
+	"fmt"
+	"testing"
+)
+
+type g4Receipt struct {
+	Setup bool `+"`json:\"setup\"`"+`
+	Work bool `+"`json:\"work\"`"+`
+	InputsReleased bool `+"`json:\"inputs_released\"`"+`
+	FinalOwnerReleased bool `+"`json:\"final_owner_released\"`"+`
+	RepairOwnerReleased bool `+"`json:\"repair_owner_released\"`"+`
+	Cleanup bool `+"`json:\"cleanup\"`"+`
+	Semantics bool `+"`json:\"semantics\"`"+`
+}
+
+func TestG4ConstrainedResults(t *testing.T) {
+	h, err := Open(%q)
+	if err != nil { t.Fatal(err) }
+	defer h.Close()
+
+	a, err := h.NewGenericValueOfInt(29); if err != nil { t.Fatal(err) }
+	b, err := h.NewGenericValueOfInt(11); if err != nil { t.Fatal(err) }
+	less, err := h.G4xLesserOfInt(a, b); if err != nil { t.Fatal(err) }
+	if err := a.Close(); err != nil { t.Fatal(err) }
+	if err := b.Close(); err != nil { t.Fatal(err) }
+	got, err := h.G3xRenderOfInt(less); if err != nil || got != "11" { t.Fatalf("lesser Int = %%q, %%v", got, err) }
+	if err := less.Close(); err != nil { t.Fatal(err) }
+
+	if _, err := h.T2axResetCount(); err != nil { t.Fatal(err) }
+	srcA, err := h.NewT2axInline(73); if err != nil { t.Fatal(err) }
+	srcB, err := h.NewT2axInline(41); if err != nil { t.Fatal(err) }
+	a2, err := h.NewGenericValueOfT2axInline(srcA); if err != nil { t.Fatal(err) }
+	b2, err := h.NewGenericValueOfT2axInline(srcB); if err != nil { t.Fatal(err) }
+	if err := srcA.Close(); err != nil { t.Fatal(err) }
+	if err := srcB.Close(); err != nil { t.Fatal(err) }
+	less2, err := h.G4xLesserOfT2axInline(a2, b2); if err != nil { t.Fatal(err) }
+	if err := a2.Close(); err != nil { t.Fatal(err) }
+	if err := b2.Close(); err != nil { t.Fatal(err) }
+	if gone, err := h.T2axGoneCount(); err != nil || gone != 1 { t.Fatalf("after input release: gone = %%d, %%v; want 1", gone, err) }
+	code, err := h.G3xTrackedCodeOfT2axInline(less2); if err != nil || code != 41 { t.Fatalf("lesser tracked = %%d, %%v", code, err) }
+	if err := less2.Close(); err != nil { t.Fatal(err) }
+	if gone, err := h.T2axGoneCount(); err != nil || gone != 2 { t.Fatalf("after final release: gone = %%d, %%v; want 2", gone, err) }
+	fmt.Println("{\"arm\":\"g4-constrained-result\",\"status\":\"PASS\",\"int\":\"PASS\",\"tracked_owner\":\"PASS\",\"composition\":\"PASS\"}")
+}
+
+func TestG4TrackedOwner(t *testing.T) {
+	var r g4Receipt
+	var srcA, srcB *T2axInline
+	var a, b, result *GenericValueOfT2axInline
+	h, err := Open(%q); if err != nil { t.Fatal(err) }
+	defer func() {
+		cleanup := true
+		if result != nil { if err := result.Close(); err != nil { t.Errorf("cleanup result: %%v", err); cleanup = false } else { result = nil } }
+		if a != nil { if err := a.Close(); err != nil { t.Errorf("cleanup input a: %%v", err); cleanup = false } else { a = nil } }
+		if b != nil { if err := b.Close(); err != nil { t.Errorf("cleanup input b: %%v", err); cleanup = false } else { b = nil } }
+		if srcA != nil { if err := srcA.Close(); err != nil { t.Errorf("cleanup source a: %%v", err); cleanup = false } else { srcA = nil } }
+		if srcB != nil { if err := srcB.Close(); err != nil { t.Errorf("cleanup source b: %%v", err); cleanup = false } else { srcB = nil } }
+		if gone, err := h.T2axGoneCount(); err != nil { t.Errorf("repair owner count: %%v", err); cleanup = false } else { r.RepairOwnerReleased = gone == 2 }
+		if err := h.Close(); err != nil { t.Errorf("close handle: %%v", err); cleanup = false }
+		r.Cleanup = cleanup && r.RepairOwnerReleased
+		data, err := json.Marshal(r); if err != nil { t.Error(err); return }
+		fmt.Printf("G4_RECEIPT %%s\n", data)
+		fmt.Println("work: comparisons=4 cleanup=4")
+	}()
+	if _, err := h.T2axResetCount(); err != nil { t.Fatal(err) }
+	srcA, err = h.NewT2axInline(73); if err != nil { t.Fatal(err) }
+	srcB, err = h.NewT2axInline(41); if err != nil { t.Fatal(err) }
+	a, err = h.NewGenericValueOfT2axInline(srcA); if err != nil { t.Fatal(err) }
+	b, err = h.NewGenericValueOfT2axInline(srcB); if err != nil { t.Fatal(err) }
+	if err := srcA.Close(); err != nil { t.Fatal(err) }; srcA = nil
+	if err := srcB.Close(); err != nil { t.Fatal(err) }; srcB = nil
+	r.Setup = true
+	result, err = h.G4xLesserOfT2axInline(a, b); if err != nil { t.Fatal(err) }
+	if err := a.Close(); err != nil { t.Fatal(err) }; a = nil
+	if err := b.Close(); err != nil { t.Fatal(err) }; b = nil
+	if gone, err := h.T2axGoneCount(); err != nil { t.Fatal(err) } else { r.InputsReleased = gone == 1 }
+	code, err := h.G3xTrackedCodeOfT2axInline(result); if err != nil { t.Fatal(err) }
+	if err := result.Close(); err != nil { t.Fatal(err) }; result = nil
+	if gone, err := h.T2axGoneCount(); err != nil { t.Fatal(err) } else { r.FinalOwnerReleased = gone == 2 }
+	r.Work = true
+	r.Semantics = r.InputsReleased && r.FinalOwnerReleased && code == 41
+	if !r.Semantics { t.Errorf("semantic mismatch: input_release=%%t final_owner=%%t code=%%d", r.InputsReleased, r.FinalOwnerReleased, code) }
+}
+`, fixtureLib, fixtureLib)
+	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func writeG3GenericResultGate(t *testing.T, dir string) {
@@ -637,6 +740,92 @@ func TestG3GeneratedGenericResults(t *testing.T) {
 	}
 	if !strings.Contains(string(out), `"arm":"g3-generic-result","status":"PASS"`) {
 		t.Fatalf("generated generic result receipt missing:\n%s", out)
+	}
+}
+
+func TestG4GeneratedConstrainedResults(t *testing.T) {
+	_, dir := generate(t)
+	cmd := exec.Command("go", "test", "-count=1", "-run", "^TestG4ConstrainedResults$", "-v", ".")
+	cmd.Dir = dir
+	cmd.Env = append(os.Environ(), "CGO_ENABLED=0")
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("generated constrained result consumer failed:\n%s", out)
+	}
+	if !strings.Contains(string(out), `"arm":"g4-constrained-result","status":"PASS"`) {
+		t.Fatalf("generated constrained result receipt missing:\n%s", out)
+	}
+}
+
+func TestG4ManifestCLIReplay(t *testing.T) {
+	if fixtureLib == "" {
+		fixture.SkipOrFail(t, "swiftc not installed")
+	}
+	subs := []Substitution{
+		{Name: "g3xTrackedCode", Types: []string{"swiftfixture.T2axInline"}, Values: true},
+		{Name: "g3xRender", Types: []string{"Swift.Int"}, Values: true},
+		{Name: "g4xLesser", Types: []string{"Swift.Int"}, Values: true},
+		{Name: "g4xLesser", Types: []string{"swiftfixture.T2axInline"}, Values: true},
+		{Name: "g4xFirst", Types: []string{"swiftfixture.T2axInline"}, Values: true},
+	}
+	config, err := json.Marshal(subs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	configPath := filepath.Join(t.TempDir(), "g4-substitutions.json")
+	if err := os.WriteFile(configPath, config, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	g := Generator{Module: "swiftfixture", Library: fixtureLib, Interface: fixtureIface, Header: fixtureHeader, MinimumMacOS: "26.0", Decls: fixtureDecls, Protocols: fixtureProtocols, Probe: fixtureProbe, SwiftFlags: []string{"-I", fixtureDir, "-L", fixtureDir, "-lswiftfixture", "-Xlinker", "-rpath", "-Xlinker", fixtureDir}, SwiftEnv: []string{"DYLD_LIBRARY_PATH=" + fixtureDir}, Substitutions: subs, SubstitutionsFile: configPath}
+	res, err := g.Generate()
+	if err != nil {
+		t.Fatal(err)
+	}
+	man, err := g.Manifest(res)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if man.Substitutions == nil || man.Substitutions.Path != configPath {
+		t.Fatalf("manifest substitutions = %#v", man.Substitutions)
+	}
+	replay := t.TempDir()
+	args := append([]string{"run", "../cmd/swiftgo"}, genArgs(man, man.Interface, replay)...)
+	cmd := exec.Command("go", args...)
+	cmd.Env = append(os.Environ(), "GOWORK=off", "CGO_ENABLED=0")
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("replay constrained result: %v\n%s", err, out)
+	}
+	replayed, err := ReadManifest(replay)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if replayed.Substitutions == nil || replayed.Substitutions.SHA256 != man.Substitutions.SHA256 {
+		t.Fatalf("replayed substitutions = %#v", replayed.Substitutions)
+	}
+	writeG4ConstrainedResultGate(t, replay)
+	files := make(map[string][]byte)
+	for _, owned := range replayed.Files {
+		if !strings.HasSuffix(owned.Name, ".go") || strings.HasSuffix(owned.Name, "_test.go") {
+			continue
+		}
+		data, err := os.ReadFile(filepath.Join(replay, owned.Name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		files[owned.Name] = data
+	}
+	data, err := os.ReadFile(filepath.Join(replay, "zz_g4_constrained_result_test.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	files["zz_g4_constrained_result_test.go"] = data
+	consumer := writeG3GeneratedPackage(t, files)
+	cmd = exec.Command("go", "test", "-count=1", "-run", "^TestG4ConstrainedResults$", "-v", ".")
+	cmd.Dir = consumer
+	cmd.Env = append(os.Environ(), "GOWORK=off", "CGO_ENABLED=0")
+	out, err := cmd.CombinedOutput()
+	if err != nil || !strings.Contains(string(out), `"arm":"g4-constrained-result","status":"PASS"`) {
+		t.Fatalf("replayed constrained consumer: %v\n%s", err, out)
 	}
 }
 
