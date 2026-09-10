@@ -369,15 +369,20 @@ func TestQ2ROracle(t *testing.T) {
 // or silent child into one aborting default branch, which is the shape that
 // lets a trap be read as a result. z4 and poison build keypath objects no
 // compiler emits and have trapped here before; they are reported as diagnostic
-// probes and cannot pay for a prediction in either direction. Only clone and
-// suppress, the two baselines, are required to have screened anything at all.
+// probes and cannot pay for a prediction in either direction.
+//
+// Only clone and suppress are required to have screened anything at all, and
+// that is a statement about this run's interpretability, not a qualification:
+// clone is an experimental keypath construction whose own contract is still
+// open, and suppress is the harness edge. Nothing here qualifies the Q2R
+// family; that needs its native obligations executed.
 func TestQ2RLocalization(t *testing.T) {
 	tb := newQ2RTable(q2rLocalizationVariants)
 	for _, v := range q2rLocalizationVariants {
 		out, err := runChild(t, "TestQ2RegistrarRouteControl",
 			[]string{"SWIFTUI_Q2R_CHILD=1", "SWIFTUI_Q2R_VARIANT=" + v},
 			"-test.run=^TestQ2RegistrarRouteControl$")
-		tb.add(v, out, err)
+		tb.add(v, out, q2rStatusOf(err))
 	}
 	if err := tb.audit(); err != nil {
 		t.Fatalf("localization table does not account for its variants: %v", err)

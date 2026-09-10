@@ -2,7 +2,9 @@ package swiftuiprobe
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
+	"os/exec"
 	"sort"
 	"strings"
 )
@@ -13,18 +15,24 @@ import (
 // report a marker on stderr. The parent has to turn a pile of child output into
 // a table, and the table is the whole result: the preregistered predictions are
 // evaluated against it in the record rather than enforced by the run. That puts
-// two obligations on this code that a green test cannot supply by itself.
+// three obligations on this code that a green test cannot supply by itself.
 //
-// First, every declared variant has to appear exactly once. The previous
-// version of the table hard-coded its own row count, and the count disagreed
-// with the declared list, so a complete run reported itself incomplete and an
-// incomplete run could not be distinguished from a complete one.
+// First, every declared variant has to appear exactly once, and the declaration
+// itself has to be a set. The previous version of the table hard-coded its own
+// row count, and the count disagreed with the declared list, so a complete run
+// reported itself incomplete and an incomplete run could not be distinguished
+// from a complete one.
 //
-// Second, a child that crashed, failed to build, timed out or exited without
-// saying anything has screened nothing. It is not a negative result and it
-// cannot pay for a prediction in either direction. It is recorded as
-// q2rUnscreened, with the raw child output kept, and it is never folded into a
-// semantic bucket.
+// Second, failure evidence dominates. A child that crashed, failed to build,
+// timed out, was killed by a signal or exited with a status nobody predicted
+// has screened nothing, whatever it printed on its way out: a marker followed
+// by a panic is a panic. Such a run is recorded as q2rUnscreened, with the raw
+// child output kept, and is never folded into a semantic bucket.
+//
+// Third, the observation has to be exact. The marker is a whole line, scoped to
+// the requested variant, and it has to be the only marker in the buffer; a
+// buffer carrying both "active" and "red", or "active-ish", has not made one
+// observation and is not read as though it had.
 
 // q2rOutcome is what a single child run established.
 type q2rOutcome int
@@ -53,54 +61,157 @@ func (o q2rOutcome) String() string {
 // screened reports whether the outcome says anything about the experiment.
 func (o q2rOutcome) screened() bool { return o != q2rUnscreened }
 
-// q2rSemanticControls are the variants whose outcome carries semantic weight:
-// each mutates the keypath object into a shape the runtime itself produces, or
-// leaves it alone, so a definite outcome is a statement about the route.
+// q2rSemanticBaselines are the variants that call willSet/didSet the way the
+// compiler emits the call: orig passes the compiled keypath and the compiled
+// conformance witness, and suppress makes no call at all. Their outcome is a
+// statement about the route.
 //
-// Everything else is a diagnostic invalid-layout probe. Zeroing a word or
-// shifting the encoded offset builds an object no compiler emits; such a probe
-// can trap in Swift teardown, and whether it renders is evidence about the
-// layout, never a kill or a qualification. z4 and poison have both trapped
-// historically, which is exactly why they are on this side of the line.
-var q2rSemanticControls = map[string]bool{
-	"orig":        true,
-	"zerowitness": true,
-	"clone":       true,
-	"assembled":   true,
-	"suppress":    true,
+// Nothing else on this list is that. zerowitness passes 0 into the required
+// conformance slot, which is not a call the runtime produces however untouched
+// the keypath is, so it sits with the diagnostic probes.
+var q2rSemanticBaselines = map[string]bool{
+	"orig":     true,
+	"suppress": true,
 }
 
-// classifyQ2RChild reads one child's combined output and exit error.
-//
-// The marker is variant-scoped so a stray marker from another variant in the
-// same buffer cannot be read as this variant's answer. Build failure, timeout,
-// crash and silence all land on q2rUnscreened with the reason kept; only the
-// child's own two markers, its moved-anyway report, and the one assertion it
-// makes about the render produce a screened outcome.
-func classifyQ2RChild(variant string, out []byte, err error) (q2rOutcome, string) {
-	has := func(s string) bool { return bytes.Contains(out, []byte(s)) }
-	marker := func(word string) bool { return has("swiftgo Q2R " + variant + " " + word) }
+// q2rExperimentalConstructions copy or hand-build the keypath object. Whether
+// such an object is one the runtime would accept is the question the experiment
+// asks; it is not an assumption this table gets to make. Their outcomes are
+// reported on their own line and stay experimental until the contract has
+// evidence of its own.
+var q2rExperimentalConstructions = map[string]bool{
+	"clone":     true,
+	"assembled": true,
+}
 
+// Everything else -- zerowitness, zN, ptronly, lowonly, metaswap, poison,
+// poisondisc, empty -- is a diagnostic invalid-layout probe. Zeroing a word,
+// shifting the encoded offset or blanking the witness builds a call no compiler
+// emits; such a probe can trap in Swift teardown, and whether it renders is
+// evidence about the layout, never a kill or a qualification. z4 and poison
+// have both trapped historically, which is exactly why they are on that side of
+// the line.
+
+// q2rStatus is how a child process terminated, as far as the parent can tell.
+// A non-nil error from exec is not by itself an ordinary exit 1: a signal, a
+// deadline kill and a binary that never started all arrive the same way.
+type q2rStatus struct {
+	exited bool   // the process ran and exited with a code
+	code   int    // that code, meaningful only when exited
+	detail string // why there is no code, when there is none
+}
+
+// q2rStatusOf normalizes the error an exec'd child returns.
+func q2rStatusOf(err error) q2rStatus {
 	if err == nil {
-		switch {
-		case marker("active"):
-			return q2rUpdated, "child reported active"
-		case marker("red"):
-			return q2rStayed, "child reported red"
+		return q2rStatus{exited: true}
+	}
+	var ee *exec.ExitError
+	if errors.As(err, &ee) {
+		if code := ee.ExitCode(); code >= 0 {
+			return q2rStatus{exited: true, code: code}
 		}
+		return q2rStatus{detail: "child was killed by a signal (" + ee.String() + ")"}
+	}
+	return q2rStatus{detail: "child did not run to completion: " + err.Error()}
+}
+
+// q2rMarkerWords are the only three things a child says about itself.
+var q2rMarkerWords = []string{"active", "red", "moved-anyway"}
+
+// q2rMarker returns the single marker word the buffer states for variant.
+// Lines are matched whole, so "active-ish" is not "active", and the marker must
+// name this variant. A buffer stating more than one distinct word has not made
+// one observation and returns a reason instead.
+func q2rMarker(out []byte, variant string) (word, conflict string) {
+	seen := map[string]bool{}
+	for _, line := range bytes.Split(out, []byte("\n")) {
+		s := strings.TrimRight(string(line), "\r")
+		for _, w := range q2rMarkerWords {
+			if s == "swiftgo Q2R "+variant+" "+w {
+				seen[w] = true
+			}
+		}
+	}
+	switch len(seen) {
+	case 0:
+		return "", ""
+	case 1:
+		for w := range seen {
+			return w, ""
+		}
+	}
+	var words []string
+	for w := range seen {
+		words = append(words, w)
+	}
+	sort.Strings(words)
+	return "", "child stated conflicting markers: " + strings.Join(words, "+")
+}
+
+// q2rFailureEvidence reports why the run screened nothing, or "" if the output
+// carries no such evidence. It is consulted before any marker.
+func q2rFailureEvidence(out []byte) string {
+	has := func(s string) bool { return bytes.Contains(out, []byte(s)) }
+	switch {
+	case has("[build failed]") || has("build failed"):
+		return "child did not build"
+	case has("test timed out") || has("exceeded the outer deadline"):
+		return "child timed out"
+	case has("signal SIGSEGV") || has("signal SIGBUS") || has("signal SIGABRT") ||
+		has("signal SIGILL") || has("fatal error:") || has("panic:"):
+		return "child crashed"
+	}
+	return ""
+}
+
+// q2rAssertedNoRerender reports whether the child's own assertion says this
+// variant's render did not move. The message is scoped to the requested variant
+// and to the test that makes it, so another variant's failure text, or the same
+// sentence from some other test, is not read as this row's answer.
+func q2rAssertedNoRerender(out []byte, variant string) bool {
+	return bytes.Contains(out, []byte("--- FAIL: TestQ2RegistrarRouteControl")) &&
+		bytes.Contains(out, []byte("variant "+variant+" did not rerender the persistent host"))
+}
+
+// classifyQ2RChild reads one child's combined output and normalized status.
+func classifyQ2RChild(variant string, out []byte, st q2rStatus) (q2rOutcome, string) {
+	// Failure evidence dominates the markers. A child that printed "active"
+	// and then panicked has screened nothing.
+	if reason := q2rFailureEvidence(out); reason != "" {
+		return q2rUnscreened, reason
+	}
+	if !st.exited {
+		return q2rUnscreened, st.detail
+	}
+	if st.code != 0 && st.code != 1 {
+		return q2rUnscreened, fmt.Sprintf("child exited with unpredicted status %d", st.code)
+	}
+	word, conflict := q2rMarker(out, variant)
+	if conflict != "" {
+		return q2rUnscreened, conflict
+	}
+	// A marker means what it means only at the exit status the child pairs it
+	// with: active and red exit 0, moved-anyway exits 1.
+	switch word {
+	case "active", "red":
+		if st.code != 0 {
+			return q2rUnscreened, fmt.Sprintf("%s marker at exit status %d", word, st.code)
+		}
+		if word == "active" {
+			return q2rUpdated, "child reported active"
+		}
+		return q2rStayed, "child reported red"
+	case "moved-anyway":
+		if st.code != 1 {
+			return q2rUnscreened, fmt.Sprintf("moved-anyway marker at exit status %d", st.code)
+		}
+		return q2rMoved, "no-update tooth rendered anyway"
+	}
+	if st.code == 0 {
 		return q2rUnscreened, "child exited 0 without a " + variant + " marker"
 	}
-	switch {
-	case marker("moved-anyway"):
-		return q2rMoved, "no-update tooth rendered anyway"
-	case has("[build failed]") || has("build failed"):
-		return q2rUnscreened, "child did not build"
-	case has("test timed out") || has("exceeded the outer deadline"):
-		return q2rUnscreened, "child timed out"
-	case has("signal SIGSEGV") || has("signal SIGBUS") || has("signal SIGABRT") ||
-		has("fatal error:") || has("panic:"):
-		return q2rUnscreened, "child crashed"
-	case has("did not rerender the persistent host"):
+	if q2rAssertedNoRerender(out, variant) {
 		return q2rStayed, "child asserted the render did not move"
 	}
 	return q2rUnscreened, "child failed before reporting a marker"
@@ -125,24 +236,39 @@ func newQ2RTable(declared []string) *q2rTable {
 }
 
 // add classifies one child run and records it.
-func (tb *q2rTable) add(variant string, out []byte, err error) {
-	o, reason := classifyQ2RChild(variant, out, err)
+func (tb *q2rTable) add(variant string, out []byte, st q2rStatus) {
+	o, reason := classifyQ2RChild(variant, out, st)
 	tb.rows = append(tb.rows, q2rRow{variant: variant, outcome: o, reason: reason, evidence: out})
 }
 
-// audit reports whether the table accounts for the declared list exactly: one
-// row per declared variant, no duplicates, nothing undeclared. The expected set
-// is the declared list itself, so adding a variant to the run cannot leave a
-// count behind.
+// audit reports whether the table accounts for the declared list exactly: the
+// declaration is a set, there is one row per declared variant, and nothing
+// undeclared was run. The expected rows are the declared list itself, so adding
+// a variant to the run cannot leave a count behind.
+//
+// A repeated declaration is a distinct fault from a repeated run: two visits to
+// the same declared name each find one row and each are satisfied, which is how
+// a nine-variant experiment can declare ten names and audit clean.
 func (tb *q2rTable) audit() error {
+	declaredCount := map[string]int{}
+	for _, v := range tb.declared {
+		declaredCount[v]++
+	}
 	seen := map[string]int{}
 	for _, r := range tb.rows {
 		seen[r.variant]++
 	}
-	var missing, dup, extra []string
-	want := map[string]bool{}
-	for _, v := range tb.declared {
-		want[v] = true
+	var names []string
+	for v := range declaredCount {
+		names = append(names, v)
+	}
+	sort.Strings(names)
+	var redeclared, missing, dup, extra []string
+	for _, v := range names {
+		if n := declaredCount[v]; n > 1 {
+			redeclared = append(redeclared, fmt.Sprintf("%s×%d", v, n))
+			continue
+		}
 		switch seen[v] {
 		case 0:
 			missing = append(missing, v)
@@ -152,12 +278,15 @@ func (tb *q2rTable) audit() error {
 		}
 	}
 	for v := range seen {
-		if !want[v] {
+		if _, ok := declaredCount[v]; !ok {
 			extra = append(extra, v)
 		}
 	}
 	sort.Strings(extra)
 	var problems []string
+	if len(redeclared) > 0 {
+		problems = append(problems, "redeclared "+strings.Join(redeclared, ","))
+	}
 	if len(missing) > 0 {
 		problems = append(problems, "missing "+strings.Join(missing, ","))
 	}
@@ -203,19 +332,23 @@ func (tb *q2rTable) unscreened() []q2rRow {
 	return out
 }
 
-// report renders the table as log lines, with the semantic controls and the
-// diagnostic invalid-layout probes on separate lines so a probe's outcome is
-// never read as a result about the route.
+// report renders the table as log lines, with the semantic baselines, the
+// experimental keypath constructions and the diagnostic invalid-layout probes
+// each on their own line, so a probe's outcome is never read as a result about
+// the route and a construction's outcome is never read as a settled one.
 func (tb *q2rTable) report() []string {
-	var controls, probes []string
+	var baselines, constructions, probes []string
 	for _, r := range tb.rows {
 		cell := r.variant + "=" + r.outcome.String()
 		if !r.outcome.screened() {
 			cell += "(" + r.reason + ")"
 		}
-		if q2rSemanticControls[r.variant] {
-			controls = append(controls, cell)
-		} else {
+		switch {
+		case q2rSemanticBaselines[r.variant]:
+			baselines = append(baselines, cell)
+		case q2rExperimentalConstructions[r.variant]:
+			constructions = append(constructions, cell)
+		default:
 			probes = append(probes, cell)
 		}
 	}
@@ -223,8 +356,12 @@ func (tb *q2rTable) report() []string {
 		fmt.Sprintf("q2r accounting: %d declared, %d rows, %d unscreened",
 			len(tb.declared), len(tb.rows), len(tb.unscreened())),
 	}
-	if len(controls) > 0 {
-		lines = append(lines, "q2r semantic controls: "+strings.Join(controls, " "))
+	if len(baselines) > 0 {
+		lines = append(lines, "q2r semantic baselines: "+strings.Join(baselines, " "))
+	}
+	if len(constructions) > 0 {
+		lines = append(lines, "q2r experimental keypath constructions (unqualified): "+
+			strings.Join(constructions, " "))
 	}
 	if len(probes) > 0 {
 		lines = append(lines, "q2r diagnostic invalid-layout probes (no semantic credit): "+
