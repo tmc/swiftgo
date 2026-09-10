@@ -3,6 +3,8 @@
 package swiftui
 
 import (
+	"os"
+
 	"github.com/ebitengine/purego"
 )
 
@@ -20,7 +22,6 @@ var (
 	cfRelease                     func(cf uintptr)
 	cfArrayGetCount               func(array uintptr) int
 	cfArrayGetValueAtIndex        func(array uintptr, idx int) uintptr
-	getpidFn                      func() int32
 
 	attrTitle       uintptr
 	attrValue       uintptr
@@ -53,8 +54,6 @@ func initAccessibility() {
 	purego.RegisterLibFunc(&cfArrayGetCount, libCoreFoundation, "CFArrayGetCount")
 	purego.RegisterLibFunc(&cfArrayGetValueAtIndex, libCoreFoundation, "CFArrayGetValueAtIndex")
 
-	purego.RegisterLibFunc(&getpidFn, libSystem, "getpid")
-
 	attrTitle = makeCFString("AXTitle")
 	attrValue = makeCFString("AXValue")
 	attrDescription = makeCFString("AXDescription")
@@ -74,7 +73,7 @@ func forEachWindowHasText(window uintptr, text string) bool {
 	if axUIElementCreateApplication == nil {
 		return false
 	}
-	app := axUIElementCreateApplication(getpidFn())
+	app := axUIElementCreateApplication(int32(os.Getpid()))
 	if app == 0 {
 		return false
 	}

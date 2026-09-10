@@ -25,3 +25,21 @@ func TestForeachHasTextDepthBound(t *testing.T) {
 		t.Fatalf("foreachHasTextDepth past the budget = true, want false")
 	}
 }
+
+// TestAccessibilityInitSucceedsWithNullLibSystem verifies that initAccessibility
+// does not depend on libSystem being open or non-zero. Previously, initAccessibility
+// called purego.RegisterLibFunc(&getpidFn, libSystem, "getpid") with an uninitialized
+// libSystem (0x0), panicking with "dlsym(0x0, getpid): invalid handle" whenever
+// called before another subsystem opened libSystem.
+func TestAccessibilityInitSucceedsWithNullLibSystem(t *testing.T) {
+	savedLibSystem := libSystem
+	libSystem = 0
+	defer func() {
+		libSystem = savedLibSystem
+	}()
+
+	initAccessibility()
+	if axUIElementCreateApplication == nil {
+		t.Fatal("initAccessibility failed to bind AXUIElementCreateApplication")
+	}
+}
