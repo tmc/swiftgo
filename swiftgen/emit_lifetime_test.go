@@ -461,3 +461,86 @@ func TestSetterExpectationsAreTheMeasuredOnes(t *testing.T) {
 			setterInitArg, setterComputedSet, setterComputedWant, setterStoredSet)
 	}
 }
+
+// TestCompetingDeinitCountersRefuseSelection is the case the fixture grew into
+// and the selection did not defend.
+//
+// a97b2e9 added counterDeinitCount and counterErrorDeinitCount to the fixture,
+// declared ahead of the older swiftaccxClassDeinitCount. All three are
+// zero-argument Int functions ending in the contract suffix, so all three are
+// eligible; the class receiver is chosen separately and independently. Taking
+// the first eligible counter therefore paired AccClass with Counter's count,
+// and the emitted body asserted "AccClass deinit count" while reading a number
+// AccClass never moves.
+//
+// The pairing is not recoverable from anything recorded: a counter's signature
+// does not name the type it observes. Refusing is the honest answer, and the
+// per-case table below fixes which inputs are and are not ambiguous, so a later
+// association mechanism has to state its rule rather than restore first-wins.
+func TestCompetingDeinitCountersRefuseSelection(t *testing.T) {
+	class := accClassShaped("AccClass")
+	own := deinitCounterBinding("SwiftaccxClassDeinitCount")
+	foreign := deinitCounterBinding("CounterDeinitCount")
+	other := deinitCounterBinding("CounterErrorDeinitCount")
+
+	tests := []struct {
+		name        string
+		bound       []Binding
+		wantCounter string
+		wantOK      bool
+	}{{
+		name:        "sole counter is unambiguous",
+		bound:       []Binding{own},
+		wantCounter: "SwiftaccxClassDeinitCount",
+		wantOK:      true,
+	}, {
+		// Before the repair this returned CounterDeinitCount purely
+		// because it is declared first, which is the defect.
+		name:   "foreign counter declared first is refused, not preferred",
+		bound:  []Binding{foreign, own},
+		wantOK: false,
+	}, {
+		// Declaration order is not the fix: the other order is equally
+		// ambiguous and must be refused just the same.
+		name:   "order does not decide it",
+		bound:  []Binding{own, foreign},
+		wantOK: false,
+	}, {
+		name:   "the fixture's current three-counter shape",
+		bound:  []Binding{foreign, other, own},
+		wantOK: false,
+	}}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			r, c, ok := classLifetimeReceiver([]ReceiverBinding{class}, tt.bound)
+			if ok != tt.wantOK {
+				t.Fatalf("selected=%v, want %v (counter %q)", ok, tt.wantOK, c.GoName)
+			}
+			if !ok {
+				return
+			}
+			if r.TypeName != "AccClass" {
+				t.Errorf("receiver = %q, want AccClass", r.TypeName)
+			}
+			if c.GoName != tt.wantCounter {
+				t.Errorf("counter = %q, want %q", c.GoName, tt.wantCounter)
+			}
+		})
+	}
+}
+
+// TestAmbiguousCounterIsVisibleInTheSelectionSummary pins that the refusal is
+// reported rather than silent: a package that stops emitting the class suite
+// says so where a human diagnosing missing coverage will read it.
+func TestAmbiguousCounterIsVisibleInTheSelectionSummary(t *testing.T) {
+	receivers := []ReceiverBinding{accS1Shaped("AccS1"), accClassShaped("AccClass")}
+	bound := []Binding{deinitCounterBinding("CounterDeinitCount"), deinitCounterBinding("SwiftaccxClassDeinitCount")}
+	got := describeLifetimeSelection(receivers, bound)
+	if !strings.Contains(got, "class=none") {
+		t.Errorf("selection summary = %q; want it to report class=none for an ambiguous counter", got)
+	}
+	if strings.Contains(got, "counter=") {
+		t.Errorf("selection summary = %q; want no counter named when none was identified", got)
+	}
+}

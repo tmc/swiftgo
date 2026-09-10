@@ -129,8 +129,26 @@ func classLifetimeReceiver(receivers []ReceiverBinding, bound []Binding) (Receiv
 	return ReceiverBinding{}, Binding{}, false
 }
 
-// deinitCounter returns the module's deinit-counting function, if it binds one.
+// deinitCounter returns the module's deinit-counting function, if it binds
+// exactly one.
+//
+// The suffix identifies a counter but not what that counter observes: nothing
+// recorded about a zero-argument Int function says which type's deinit it
+// counts, and the generator never sees the Swift body that would say so. With
+// one counter in the module that ambiguity is harmless, because the only
+// counter is necessarily the selected class's. With two it is not: taking the
+// first pairs the chosen class with whichever counter happens to be declared
+// earliest, and the emitted body then asserts one type's lifetime against an
+// unrelated type's count. That test still passes and fails -- for the wrong
+// reason -- which is worse than not emitting it.
+//
+// So more than one candidate is refused. This mirrors the no-counter case
+// above it: without an observer this suite cannot be emitted honestly, and
+// without an *identifiable* observer neither can it. The refusal is visible in
+// describeLifetimeSelection as "class=none".
 func deinitCounter(bound []Binding) (Binding, bool) {
+	var found Binding
+	n := 0
 	for _, b := range bound {
 		if b.SwiftReceiver != "" || len(b.Params) != 0 {
 			continue
@@ -139,10 +157,16 @@ func deinitCounter(bound []Binding) (Binding, bool) {
 			continue
 		}
 		if strings.HasSuffix(b.GoName, deinitCounterSuffix) {
-			return b, true
+			if n == 0 {
+				found = b
+			}
+			n++
 		}
 	}
-	return Binding{}, false
+	if n != 1 {
+		return Binding{}, false
+	}
+	return found, true
 }
 
 // The property-setter suite's sample values and the value the fixture's
