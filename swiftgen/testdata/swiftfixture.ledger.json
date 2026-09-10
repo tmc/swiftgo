@@ -2,7 +2,7 @@
   "schema_version": 2,
   "provenance": {
     "kind": "verified reproduction",
-    "verified_at_commit": "51cced5971994deefa64c5b7deb6679a5213c79f",
+    "verified_at_commit": "51bae30d0ea8ab0a943936beddf1fe3fe8253f7e",
     "host": "m4max.local",
     "swift_compiler": "swift-driver version: 1.148.6 Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)\nTarget: arm64-apple-macosx26.0",
     "target": "arm64-apple-macosx26.0",
@@ -10,13 +10,13 @@
     "sdk_version": "26.5",
     "sdk_build": "25F70",
     "source_path": "internal/fixture/fixture.swift",
-    "source_sha256": "5c7e856a0efecc0e68327dfd80d2ea6436b3232102f50646a77862ddad7bf513",
-    "interface_sha256": "382c16086ceed971133981acbe38ce7283f0e6eed0f6c315814dbd1bbfdc6002",
+    "source_sha256": "349c0c5e64a9877b116bbca1877b0ad010b2e743501f7df5fe045ff76b4d8685",
+    "interface_sha256": "1328fa31ad278f13c292ec138a92cfffc7fc220de8db4c72070f5bdf7726e2f9",
     "hash_recipe": "sha256(source bytes); sha256(compiler-emitted .swiftinterface bytes)",
     "recipe": "SWIFTGO_GENERATED_OUT=$PWD/scratch/generated SWIFTGO_CONFORMANCE_OUT=$PWD/scratch/swiftfixture-conformance.json go test ./swiftgen -run '^(TestB0LedgerGate|TestReceiverPropertyTypeSoleCounterfactual|TestReceiverPropertyTypeSoleCounterfactualMoves|TestSwiftUIFirstBlockerCensus|TestInitializerCensus)$' -count=1 -timeout 90m -v"
   },
   "module": "swiftfixture",
-  "total": 886,
+  "total": 891,
   "declarations": [
     {
       "index": 0,
@@ -4847,6 +4847,31 @@
     {
       "index": 885,
       "identity": "swiftfixture.RmwOptionalInit.resolved.getter",
+      "verdict": "accepted"
+    },
+    {
+      "index": 886,
+      "identity": "swiftfixture..g3xFirst:=T#false:=T#false-\u003eT",
+      "verdict": "accepted"
+    },
+    {
+      "index": 887,
+      "identity": "swiftfixture..g3xSecond:=T#false:=T#false-\u003eT",
+      "verdict": "accepted"
+    },
+    {
+      "index": 888,
+      "identity": "swiftfixture..g3xIdentity:=T#false-\u003eT",
+      "verdict": "accepted"
+    },
+    {
+      "index": 889,
+      "identity": "swiftfixture..g3xRender:=T#false-\u003eSwift.String",
+      "verdict": "accepted"
+    },
+    {
+      "index": 890,
+      "identity": "swiftfixture..g3xTrackedCode:=T#false-\u003eSwift.Int",
       "verdict": "accepted"
     }
   ],
