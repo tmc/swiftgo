@@ -25,6 +25,8 @@ swiftc \
 
 go run ./cmd/swiftgo gen \
 	-macos 26.0 \
+	-swiftflags "-I,$root/$build,-L,$root/$build,-llocaltextservice" \
+	-swiftenv "DYLD_LIBRARY_PATH=$root/$build" \
 	-async serviceBegin,serviceReady,serviceResume \
 	-nonfinal-throws 'localtextservice.LocalTextService.configure:=Swift.Int#false->Swift.Int' \
 	"$build/localtextservice.swiftinterface" localtextservice "$build/liblocaltextservice.dylib" \

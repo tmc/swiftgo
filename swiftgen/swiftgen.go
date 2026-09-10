@@ -6252,7 +6252,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 	}
 	b.WriteString(")\n\n")
 
-	for _, s := range escapingShapes(&Result{Bound: bound}) {
+	for _, s := range escapingShapes(&Result{Bound: bound, Receivers: receivers}) {
 		name := callbackTypeName(s)
 		fmt.Fprintf(&b, "// sample%s issues a callback on the package handle for one\n", name)
 		b.WriteString("// differential row. It is not closed here: the handle revokes every\n")
@@ -7032,8 +7032,10 @@ func receiverSampleSwift(typ string, row, i int) string {
 		// sides: this writes the sample out as a Swift literal and
 		// receiverSampleGo writes the identical bytes as a Go one.
 		return swiftStringLiteral(receiverSampleText(row, i))
+	case "*CallbackStringVoid":
+		return "{ _ in }"
 	default:
-		return "0"
+		panic(fmt.Sprintf("unhandled receiver sample type for Swift: %s", typ))
 	}
 }
 
@@ -7089,8 +7091,10 @@ func receiverSampleGo(typ string, row, i int) string {
 		return receiverSampleOptionalInt(row, i, false)
 	case "string":
 		return strconv.Quote(receiverSampleText(row, i))
+	case "*CallbackStringVoid":
+		return "sampleCallbackStringVoid(func(string) {})"
 	default:
-		return "0"
+		panic(fmt.Sprintf("unhandled receiver sample type for Go: %s", typ))
 	}
 }
 

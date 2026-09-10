@@ -24,6 +24,8 @@ go run "$root/cmd/swiftgo" gen -macos 26.0 \
   -o "$generated/textserviceui"
 
 go run "$root/cmd/swiftgo" gen -macos 26.0 \
+  -swiftflags "-I,$build,-L,$build,-llocaltextservice" \
+  -swiftenv "DYLD_LIBRARY_PATH=$build" \
   -async serviceBegin,serviceReady,serviceResume \
   -nonfinal-throws 'localtextservice.LocalTextService.configure:=Swift.Int#false->Swift.Int' \
   "$build/localtextservice.swiftinterface" localtextservice "$build/liblocaltextservice.dylib" \

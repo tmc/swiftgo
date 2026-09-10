@@ -260,3 +260,19 @@ func TestDeinitObserverValidation(t *testing.T) {
 		t.Fatalf("duplicate error = %v", err)
 	}
 }
+
+func TestReceiverSampleCallback(t *testing.T) {
+	if got := receiverSampleSwift("*CallbackStringVoid", 0, 0); got != "{ _ in }" {
+		t.Fatalf("receiverSampleSwift = %q, want \"{ _ in }\"", got)
+	}
+	if got := receiverSampleGo("*CallbackStringVoid", 0, 0); got != "sampleCallbackStringVoid(func(string) {})" {
+		t.Fatalf("receiverSampleGo = %q, want \"sampleCallbackStringVoid(func(string) {})\"", got)
+	}
+	defer func() {
+		if r := recover(); r == nil {
+			t.Fatal("expected panic on unhandled receiver sample type, got nil")
+		}
+	}()
+	receiverSampleGo("UnsupportedType", 0, 0)
+}
+
