@@ -3,8 +3,14 @@
 package main
 
 import (
+	"bytes"
+	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"os"
+	"os/exec"
+	"strings"
 	"testing"
 	"time"
 
@@ -359,3 +365,89 @@ func TestTextServiceAppSemanticChild(t *testing.T) {
 	fmt.Printf("TEXT_SERVICE_APP_RECEIPT {\"arm\":\"semantic\",\"cleanup\":\"PASS\",\"actual\":%q}\n", actual)
 	t.Fatal("semantic mismatch: alternate process action changed the service result")
 }
+
+type textServiceAppReceipt struct {
+	Arm     string `json:"arm"`
+	Cleanup string `json:"cleanup"`
+	Actual  string `json:"actual"`
+}
+
+// TestTextServiceAppSemanticControl runs the ABI-valid alternate action in a
+// fresh child process and requires strict JSON classification: the child must
+// complete its window and callback cleanup, write a valid receipt, and fail an
+// ordinary assertion. Crashes, build errors, skips, and timeouts are unscreened.
+func TestTextServiceAppSemanticControl(t *testing.T) {
+	if os.Getenv("TEXTSERVICEAPP_ARM") != "" {
+		t.Skip("parent control only")
+	}
+	cmd := exec.Command("go", "test", "-tags=textserviceapp", "-json", "-count=1", "-run", "^TestTextServiceAppSemanticChild$", "-timeout=30s", ".")
+	cmd.Env = append(os.Environ(), "GOWORK=off", "CGO_ENABLED=0", "TEXTSERVICEAPP_ARM=semantic")
+	out, err := cmd.CombinedOutput()
+	outcome, receipt := textServiceAppChildOutcome(out, err, "TestTextServiceAppSemanticChild")
+	if outcome != "SEMANTIC-FAIL" {
+		t.Fatalf("semantic child outcome = %s, want SEMANTIC-FAIL; err=%v, out:\n%s", outcome, err, out)
+	}
+	if receipt.Arm != "semantic" || receipt.Cleanup != "PASS" {
+		t.Fatalf("semantic child receipt invalid: %+v", receipt)
+	}
+}
+
+func textServiceAppChildOutcome(out []byte, err error, test string) (string, textServiceAppReceipt) {
+	dec := json.NewDecoder(bytes.NewReader(out))
+	runs, finishes := 0, 0
+	result, packageResult := "", ""
+	mismatch := false
+	var receipt textServiceAppReceipt
+	foundReceipt := false
+
+	for {
+		var event struct {
+			Action, Test, Output string
+		}
+		if err := dec.Decode(&event); err != nil {
+			if err != io.EOF {
+				return "UNSCREENED", textServiceAppReceipt{}
+			}
+			break
+		}
+		for _, marker := range []string{"panic:", "fatal error:", "SIGSEGV", "SIGBUS", "SIGABRT", "test timed out", "[build failed]", "[setup failed]"} {
+			if strings.Contains(event.Output, marker) {
+				return "UNSCREENED", textServiceAppReceipt{}
+			}
+		}
+		if event.Test == "" && (event.Action == "pass" || event.Action == "fail") {
+			packageResult = event.Action
+		}
+		if event.Test != test {
+			continue
+		}
+		switch event.Action {
+		case "run":
+			runs++
+		case "pass", "fail", "skip":
+			finishes++
+			result = event.Action
+		case "output":
+			if strings.Contains(event.Output, "semantic mismatch:") {
+				mismatch = true
+			}
+			if at := strings.Index(event.Output, "TEXT_SERVICE_APP_RECEIPT "); at >= 0 {
+				text := event.Output[at+len("TEXT_SERVICE_APP_RECEIPT "):]
+				text, _, _ = strings.Cut(text, "\n")
+				text, _, _ = strings.Cut(text, `\n`)
+				if json.Unmarshal([]byte(text), &receipt) == nil {
+					foundReceipt = true
+				}
+			}
+		}
+	}
+	if runs != 1 || finishes != 1 || !foundReceipt {
+		return "UNSCREENED", textServiceAppReceipt{}
+	}
+	var exit *exec.ExitError
+	if errors.As(err, &exit) && exit.ExitCode() == 1 && result == "fail" && packageResult == "fail" && mismatch && receipt.Cleanup == "PASS" {
+		return "SEMANTIC-FAIL", receipt
+	}
+	return "UNSCREENED", receipt
+}
+
