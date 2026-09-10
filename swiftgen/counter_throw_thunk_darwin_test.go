@@ -43,8 +43,14 @@ func TestGeneratedCounterThrowThunk(t *testing.T) {
 		t.Fatal("generated Counter.Bump plan does not contain exactly one exported thunk symbol")
 	}
 
-	// The null control completes all outcomes and cleanup before its receipt.
+	// The positive arm and the no-op rewrite both complete all outcomes and
+	// cleanup before their receipts. The no-op takes the same symbol-map rewrite
+	// path as the semantic alternate.
 	runCounterConsumer(t, generated, counterGreen)
+	noOp := cloneCounterFiles(generated)
+	noOp["swiftfixture.gen.go"] = []byte(mutateOnce(t, string(noOp["swiftfixture.gen.go"]),
+		"{\""+thunk+"\", &lib.symCounterBump},", "{\""+thunk+"\", &lib.symCounterBump},"))
+	runCounterConsumer(t, noOp, counterNoOp)
 
 	semantic := cloneCounterFiles(generated)
 	semantic["swiftfixture.gen.go"] = []byte(mutateOnce(t, string(semantic["swiftfixture.gen.go"]),
@@ -97,6 +103,7 @@ type counterExpectation string
 
 const (
 	counterGreen             counterExpectation = "green"
+	counterNoOp              counterExpectation = "no-op"
 	counterSemanticAlternate counterExpectation = "semantic alternate"
 	counterOmitErrorRelease  counterExpectation = "omitted error release"
 )
@@ -160,7 +167,7 @@ func runCounterConsumer(t *testing.T, files map[string][]byte, want counterExpec
 		t.Fatalf("generated consumer did not complete its work and cleanup: %#v\n%s", receipt, out)
 	}
 	switch want {
-	case counterGreen:
+	case counterGreen, counterNoOp:
 		if err != nil || passed != 1 || failed != 0 || !receipt.ErrorReleased || !receipt.Semantics {
 			t.Fatalf("green consumer did not pass: err=%v passed=%d failed=%d receipt=%#v\n%s", err, passed, failed, receipt, out)
 		}

@@ -1,10 +1,12 @@
 package swiftgen
 
 import (
+	"errors"
 	"strings"
 	"testing"
 
 	"github.com/tmc/swiftgo/swiftinterface"
+	"github.com/tmc/swiftgo/swiftmangle"
 )
 
 // TestB4ThrowingReceiverMethodIsRefusedByName is the gate over the refusals
@@ -80,6 +82,23 @@ func TestB4ThrowingReceiverMethodIsRefusedByName(t *testing.T) {
 				t.Error("an excluded thunk shape was admitted")
 			}
 		})
+	}
+	group := &receiverGroup{name: "Holder", kind: swiftmangle.Class, isClass: true, manglingModule: "m"}
+	missingThunk := Generator{
+		Module:                  "m",
+		Header:                  testHeader("m"),
+		NonFinalThrowingMethods: []string{declIdentity(&thunked)},
+		Probe: func(string) error {
+			return errors.New("missing dispatch thunk")
+		},
+	}
+	if _, ok := missingThunk.methodBinding(&thunked, group, "Holder", "Fallible"); ok {
+		t.Error("an admitted throwing method bound without its dispatch thunk")
+	}
+	nonThrowing := thunked
+	nonThrowing.IsThrows = false
+	if _, ok := missingThunk.methodBinding(&nonThrowing, group, "Holder", "Fallible"); !ok {
+		t.Error("an ordinary non-final class method changed its established unresolved-thunk behavior")
 	}
 	finalClass := thunked
 	finalClass.ParentFinal = true

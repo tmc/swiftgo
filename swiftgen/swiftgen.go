@@ -3495,7 +3495,12 @@ func (g *Generator) methodBinding(d *swiftinterface.Decl, gr *receiverGroup, typ
 	if d.ParentKind == swiftinterface.KindClass && !d.IsFinal && !d.ParentFinal {
 		symbol = swiftdispatch.ThunkSymbol(symbol)
 	}
-	if g.Probe(symbol) != nil {
+	admittedThrowingThunk := g.nonFinalThrowingMethodAdmitted(d)
+	if admittedThrowingThunk && g.Probe(symbol) != nil {
+		return MethodBinding{}, false
+	}
+	if !admittedThrowingThunk && g.Probe(symbol) != nil &&
+		!(d.ParentKind == swiftinterface.KindClass && !d.IsFinal && !d.ParentFinal) {
 		return MethodBinding{}, false
 	}
 	return MethodBinding{
