@@ -558,21 +558,65 @@ func TestCoreMLLinearService_Children(t *testing.T) {
 	t.Run("mutant_swap_and_b_fail_rejected", func(t *testing.T) {
 		out, code := runChildConsumer(t, "mutant_swap_and_b_fail")
 		t.Logf("mutant_swap_and_b_fail raw output:\n%s", out)
+		if code != 1 {
+			t.Fatalf("composed swap+B exited %d, want 1\n%s", code, out)
+		}
+		// Verify exact failure scenario lines and clean cleanup evidence were emitted
+		wantA := "SEMANTIC_MISMATCH: predict3(1.5, -2.25, 4.0) = 1.000000, want -2.750000"
+		wantB := "SEMANTIC_MISMATCH: predict3(0.0, 0.0, 0.0) = 205.000000, want 5.000000"
+		if !strings.Contains(out, wantA) {
+			t.Errorf("missing expected prediction A mismatch in output:\n%s", out)
+		}
+		if !strings.Contains(out, wantB) {
+			t.Errorf("missing expected prediction B mismatch in output:\n%s", out)
+		}
+		if !strings.Contains(out, "CLEANUP_RECEIPT "+wantCleanupJSON) {
+			t.Errorf("missing expected cleanup receipt in output:\n%s", out)
+		}
+		for _, bad := range []string{"panic:", "fatal error:", "runtime error:", "SIGSEGV", "SIGABRT", "test timed out"} {
+			if strings.Contains(out, bad) {
+				t.Fatalf("unexpected crash marker in output: %s", bad)
+			}
+		}
+		// Ordinary qualification classifier must reject multi-failure scenario
 		wantMismatch := "predict3(1.5, -2.25, 4.0) = 1.000000, want -2.750000"
-		ok, _ := classifyChildOutput(out, code, wantMismatch)
+		ok, reason := classifyChildOutput(out, code, wantMismatch)
 		if ok {
 			t.Fatalf("classifier accepted composed swap+B failure output:\n%s", out)
 		}
+		t.Logf("composed swap+B correctly rejected by classifier: %s", reason)
 	})
 
 	t.Run("mutant_omit_close_with_pred_fail_rejected", func(t *testing.T) {
 		out, code := runChildConsumer(t, "mutant_omit_close_with_pred_fail")
 		t.Logf("mutant_omit_close_with_pred_fail raw output:\n%s", out)
+		if code != 1 {
+			t.Fatalf("composed omit_close+pred fail exited %d, want 1\n%s", code, out)
+		}
+		// Verify prediction failure and withheld ownership lines were emitted without crash
+		wantPred := "SEMANTIC_MISMATCH: predict3(0.0, 0.0, 0.0) = 205.000000, want 5.000000"
+		wantWithheld := "OWNERSHIP_FAILURE: prediction/setup assertions failed before ownership verification"
+		if !strings.Contains(out, wantPred) {
+			t.Errorf("missing expected prediction failure in output:\n%s", out)
+		}
+		if !strings.Contains(out, wantWithheld) {
+			t.Errorf("missing expected withheld-ownership failure line in output:\n%s", out)
+		}
+		if strings.Contains(out, "OWNERSHIP_RECEIPT ") {
+			t.Errorf("unexpected OWNERSHIP_RECEIPT present when prediction assertions failed:\n%s", out)
+		}
+		for _, bad := range []string{"panic:", "fatal error:", "runtime error:", "SIGSEGV", "SIGABRT", "test timed out"} {
+			if strings.Contains(out, bad) {
+				t.Fatalf("unexpected crash marker in output: %s", bad)
+			}
+		}
+		// Ordinary ownership classifier must reject run with withheld receipt
 		wantFailure := "pre-repair deinit delta = 0, want 1 (omitted close detected)"
-		ok, _ := classifyOwnershipFailure(out, code, wantFailure)
+		ok, reason := classifyOwnershipFailure(out, code, wantFailure)
 		if ok {
 			t.Fatalf("ownership classifier accepted failure with broken prediction:\n%s", out)
 		}
+		t.Logf("composed omit_close+pred fail correctly rejected by classifier: %s", reason)
 	})
 }
 
@@ -702,19 +746,48 @@ func TestCoreMLLinearService_ManifestReplayAndExecution(t *testing.T) {
 		t.Fatalf("unmarshal manifest: %v", err)
 	}
 
-	// Live manifest must list exactly 3 emitted files (conformance.json, coremlservice.gen.go, coremlservice.gen_test.go)
+	// Live manifest must list exactly 3 unique emitted files
 	if len(man.Files) != 3 {
 		t.Fatalf("manifest files count = %d, want 3 (empty or incomplete file list)", len(man.Files))
 	}
-	wantFiles := map[string]bool{
+	remaining := map[string]bool{
 		"conformance.json":          true,
 		"coremlservice.gen.go":      true,
 		"coremlservice.gen_test.go": true,
 	}
 	for _, f := range man.Files {
-		if !wantFiles[f.Name] {
-			t.Errorf("manifest contains unexpected or unverified file: %q", f.Name)
+		if !remaining[f.Name] {
+			t.Fatalf("unexpected or duplicate manifest file: %q", f.Name)
 		}
+		delete(remaining, f.Name)
+	}
+	if len(remaining) != 0 {
+		t.Fatalf("unexhausted expected manifest files: %v", remaining)
+	}
+
+	// Duplicate-name control: verify three copies of a valid name are rejected
+	testSeen := func(files []string) error {
+		rem := map[string]bool{
+			"conformance.json":          true,
+			"coremlservice.gen.go":      true,
+			"coremlservice.gen_test.go": true,
+		}
+		if len(files) != 3 {
+			return fmt.Errorf("count = %d, want 3", len(files))
+		}
+		for _, name := range files {
+			if !rem[name] {
+				return fmt.Errorf("unexpected or duplicate file: %q", name)
+			}
+			delete(rem, name)
+		}
+		if len(rem) != 0 {
+			return fmt.Errorf("unexhausted: %v", rem)
+		}
+		return nil
+	}
+	if err := testSeen([]string{"coremlservice.gen.go", "coremlservice.gen.go", "coremlservice.gen.go"}); err == nil {
+		t.Fatal("manifest check accepted duplicate file entries")
 	}
 
 	replayDir := t.TempDir()
