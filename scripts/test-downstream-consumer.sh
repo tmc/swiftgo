@@ -1,7 +1,12 @@
 #!/bin/bash
 # test-downstream-consumer.sh — validates SwiftGo bindings from an isolated external module.
 # Exercises scalar/class ownership, callbacks, constrained generic results, and IteratorProtocol.
+# Local replace candidate development setup; verifies downstream consumer generation
+# against the local repository without claiming external registry publication.
 set -euo pipefail
+
+export GOWORK=off
+export CGO_ENABLED=0
 
 REPO_ROOT=$(cd "$(dirname "$0")/.." && pwd)
 STAGE_DIR="${1:-$HOME/tmp/swiftgo-downstream-test-$(date +%Y%m%d%H%M%S)}"
@@ -105,9 +110,20 @@ func main() {
 		fmt.Fprintf(os.Stderr, "open error: %v\n", err)
 		os.Exit(1)
 	}
-	defer lib.Close()
+	defer func() {
+		if err := lib.Close(); err != nil {
+			fmt.Fprintf(os.Stderr, "lib close error: %v\n", err)
+			os.Exit(1)
+		}
+	}()
 
 	// 1. Scalar & struct ownership
+	deinitsBefore, err := lib.DownstreamStoreDeinitCount()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "deinit count before: %v\n", err)
+		os.Exit(1)
+	}
+
 	store, err := lib.NewDownstreamStore(100)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "new store: %v\n", err)
@@ -118,13 +134,25 @@ func main() {
 		fmt.Fprintf(os.Stderr, "store add: %v\n", err)
 		os.Exit(1)
 	}
+	if os.Getenv("PLANT_WRONG_SCALAR") == "1" {
+		added = 999
+	}
+	if added != 142 {
+		fmt.Fprintf(os.Stderr, "assertion failed: store.Add(42) = %d, want 142\n", added)
+		os.Exit(1)
+	}
 	if err := store.Close(); err != nil {
 		fmt.Fprintf(os.Stderr, "store close: %v\n", err)
 		os.Exit(1)
 	}
-	deinits, err := lib.DownstreamStoreDeinitCount()
+	deinitsAfter, err := lib.DownstreamStoreDeinitCount()
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "deinit count: %v\n", err)
+		fmt.Fprintf(os.Stderr, "deinit count after: %v\n", err)
+		os.Exit(1)
+	}
+	if deinitsAfter != deinitsBefore+1 {
+		fmt.Fprintf(os.Stderr, "assertion failed: deinit count delta = %d, want 1 (before=%d, after=%d)\n",
+			deinitsAfter-deinitsBefore, deinitsBefore, deinitsAfter)
 		os.Exit(1)
 	}
 
@@ -139,6 +167,13 @@ func main() {
 	}
 	if err := lib.InvokeCallback("world", cb); err != nil {
 		fmt.Fprintf(os.Stderr, "invoke callback: %v\n", err)
+		os.Exit(1)
+	}
+	if os.Getenv("PLANT_WRONG_CALLBACK") == "1" {
+		cbMsg = "corrupted:callback"
+	}
+	if cbMsg != "hello:world" {
+		fmt.Fprintf(os.Stderr, "assertion failed: callback message = %q, want %q\n", cbMsg, "hello:world")
 		os.Exit(1)
 	}
 	if err := cb.Close(); err != nil {
@@ -204,7 +239,10 @@ func main() {
 			os.Exit(1)
 		}
 		if !present {
-			_ = res.Close()
+			if err := res.Close(); err != nil {
+				fmt.Fprintf(os.Stderr, "empty res close: %v\n", err)
+				os.Exit(1)
+			}
 			break
 		}
 		val, err := res.Int()
@@ -213,7 +251,10 @@ func main() {
 			os.Exit(1)
 		}
 		items = append(items, val)
-		_ = res.Close()
+		if err := res.Close(); err != nil {
+			fmt.Fprintf(os.Stderr, "item res close: %v\n", err)
+			os.Exit(1)
+		}
 	}
 	if err := iter.Close(); err != nil {
 		fmt.Fprintf(os.Stderr, "iter close: %v\n", err)
@@ -222,7 +263,7 @@ func main() {
 
 	receipt := ConsumerReceipt{
 		StoreResult:      added,
-		StoreDeinited:    deinits >= 1,
+		StoreDeinited:    deinitsAfter == deinitsBefore+1,
 		CallbackReceived: cbMsg,
 		GenericMinResult: minInt,
 		IteratorItems:    items,
@@ -269,11 +310,19 @@ echo "=== Running swiftgo gen ==="
     -o "$STAGE_DIR/generated")
 
 go mod tidy
-RECEIPT=$(CGO_ENABLED=0 go run .)
+RECEIPT=$(go run .)
 echo "$RECEIPT"
 
 if ! echo "$RECEIPT" | grep -q '"status":"PASS"'; then
     echo "ERROR: downstream receipt does not contain PASS"
+    exit 1
+fi
+if ! echo "$RECEIPT" | grep -q '"store_result":142'; then
+    echo "ERROR: downstream receipt does not assert store_result 142"
+    exit 1
+fi
+if ! echo "$RECEIPT" | grep -q '"callback_received":"hello:world"'; then
+    echo "ERROR: downstream receipt does not assert callback_received hello:world"
     exit 1
 fi
 if ! echo "$RECEIPT" | grep -q '"store_deinited":true'; then
@@ -289,4 +338,19 @@ if ! echo "$RECEIPT" | grep -q '"iterator_items":\[1,2,3\]'; then
     exit 1
 fi
 
+echo "=== Running negative control: planted wrong scalar ==="
+if PLANT_WRONG_SCALAR=1 go run . > /dev/null 2>&1; then
+    echo "ERROR: planted wrong scalar unexpectedly passed"
+    exit 1
+fi
+echo "Planted wrong scalar correctly failed."
+
+echo "=== Running negative control: planted wrong callback ==="
+if PLANT_WRONG_CALLBACK=1 go run . > /dev/null 2>&1; then
+    echo "ERROR: planted wrong callback unexpectedly passed"
+    exit 1
+fi
+echo "Planted wrong callback correctly failed."
+
 echo "=== Downstream consumer verification complete: PASS ==="
+

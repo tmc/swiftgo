@@ -2,6 +2,9 @@
 
 This document describes how an external Go module consumes Swift libraries using generated SwiftGo bindings.
 
+> [!NOTE]
+> **Release Candidate Development Setup**: Prior to official package publication or external registry tagging, downstream consumers configure a local Go module `replace` directive pointing to the SwiftGo repository root (e.g. `replace github.com/tmc/swiftgo => ../swiftgo`). This verifies end-to-end binding generation and consumer integration locally without assuming or asserting external package publication.
+
 ## Generation Workflow
 
 Given a Swift module compiled with `-enable-library-evolution` that emits a `.swiftinterface` and dynamic library:
@@ -77,6 +80,7 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
+	fmt.Printf("Added: %d\n", added)
 	_ = store.Close() // Releases Swift strong reference
 
 	// 3. Escaping callback
@@ -132,6 +136,7 @@ func main() {
 
 - **Handles**: `lib.Close()` invalidates all symbols and revokes any active callbacks.
 - **Reference Types**: Classes and structs with non-trivial storage return pointer wrappers (e.g. `*DownstreamStore`). Call `Close()` when done to decrement the Swift reference count or free the storage.
-- **Callbacks**: Lent Go closures are revoked when `cb.Close()` is called or when the parent `Handle` closes. Subsequent calls from Swift are safely refused and return zero values.
+- **Callbacks & Fallback Behavior**: Lent Go closures are registered in a concurrent-safe witness registry. Currently supported closure shapes include escaping `(String) -> Void` and parameterless completions. When `cb.Close()` or `lib.Close()` is called, the closure reference is revoked. Subsequent or re-entrant invocations from Swift are safely refused and immediately return zero values / no-ops rather than faulting or dereferencing dangling pointers.
 - **Generic Values**: `*GenericValueOf<T>` allocates a buffer sized to the substituted type's value witness table and must be released with `Close()`.
 - **Iterators**: `Iterator.Next()` yields an item container that owns temporary result storage; each item must be closed before or after advancing.
+
