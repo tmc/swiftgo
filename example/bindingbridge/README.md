@@ -35,6 +35,9 @@ The app bundle resolves the helper dylib from `Contents/Resources` relative to
 its executable. Its bundle identifier is `org.swiftgo.bindingbridge`.
 
 The generated callback and bridge-box lifecycle is qualified by the focused
-consumer controls. A retained real-window lifecycle probe found callback owners
-still live after window close and `ClearA`; window teardown, reopen behavior,
-and manual TextField editing remain unmeasured.
+consumer controls. `ClearA` explicitly retires the Go callback holder even if
+SwiftUI retains a closed window's Binding closure; a retained-binding read
+returns an empty value and a write is ignored after retirement. The remaining
+SwiftUI graph lifetime is separate from that cross-language ownership result.
+Manual TextField editing, focus, and selection remain unmeasured while
+accessibility permissions are unavailable.

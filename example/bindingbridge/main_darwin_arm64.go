@@ -75,6 +75,9 @@ func run() error {
 		return err
 	}
 	defer h.ClearA()
+	if err := h.ShowTextField(); err != nil {
+		return err
+	}
 
 	// runTextField returns after the user closes the window. Text typed into
 	// the native TextField has already crossed the generated setter callback.

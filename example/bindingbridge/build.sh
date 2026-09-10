@@ -13,6 +13,6 @@ swiftc -emit-library -emit-module -emit-module-interface-path "$build/bindingbri
   -o "$build/libbindingbridge.dylib" "$example/BindingBridge.swift"
 
 GOWORK=off CGO_ENABLED=0 go run "$root/cmd/swiftgo" gen -macos 26.0 \
-  -voidfuncs installA,installB,installNull,writeA,writeB,clearA,clearB,runTextField \
+  -voidfuncs installA,installB,installNull,writeA,writeB,clearA,clearB,showTextField,runTextField,closeTextField,scheduleA,scheduleCloseTextField,writeRetiredTextField,dropRetiredTextField \
   "$build/bindingbridge.swiftinterface" bindingbridge "$build/libbindingbridge.dylib" \
   -o "$example/bindingbridge"
