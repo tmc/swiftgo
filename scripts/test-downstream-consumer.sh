@@ -396,7 +396,9 @@ fi
 
 echo "Normal consumer passed with verified exact receipt and full cleanup."
 
-# Classification function for failure controls
+# Classification function for failure controls:
+# Enforces exact identity, exact cardinality, all-true cleanup receipt,
+# and exact single-line semantic mismatch (fixed string matching).
 classify_mutant_failure() {
     local logfile="$1"
     local expected_mismatch="$2"
@@ -405,15 +407,42 @@ classify_mutant_failure() {
     if [ "$exit_code" -ne 1 ]; then
         return 1
     fi
-    if ! grep -q "SEMANTIC_MISMATCH: .*$expected_mismatch" "$logfile"; then
+
+    # Exactly one cleanup receipt, exactly matching WANT_CLEANUP
+    local cleanup_count
+    cleanup_count=$(grep -c '^CLEANUP_RECEIPT ' "$logfile" || true)
+    if [ "$cleanup_count" -ne 1 ]; then
         return 1
     fi
-    if ! grep -q '"lib_closed":true' "$logfile"; then
+    local got_cleanup
+    got_cleanup=$(grep '^CLEANUP_RECEIPT ' "$logfile")
+    if [ "$got_cleanup" != "$WANT_CLEANUP" ]; then
         return 1
     fi
+
+    # Exactly one semantic mismatch line, exactly matching expected mismatch
+    local mismatch_count
+    mismatch_count=$(grep -c '^SEMANTIC_MISMATCH: ' "$logfile" || true)
+    if [ "$mismatch_count" -ne 1 ]; then
+        return 1
+    fi
+    local got_mismatch
+    got_mismatch=$(grep '^SEMANTIC_MISMATCH: ' "$logfile")
+    local want_mismatch="SEMANTIC_MISMATCH: $expected_mismatch"
+    if [ "$got_mismatch" != "$want_mismatch" ]; then
+        return 1
+    fi
+
+    # DOWNSTREAM_RECEIPT must be absent
     if grep -q '^DOWNSTREAM_RECEIPT ' "$logfile"; then
         return 1
     fi
+
+    # Uncontrolled crashes, panics, or signals must be absent
+    if grep -i -E '(panic:|fatal error:|runtime error:|SIGSEGV|SIGABRT)' "$logfile" > /dev/null 2>&1; then
+        return 1
+    fi
+
     return 0
 }
 
@@ -443,17 +472,51 @@ if ! classify_mutant_failure "$STAGE_DIR/logs/mutant_callback.log" 'callback mes
 fi
 echo "Planted wrong callback correctly classified with full workload cleanup."
 
+echo "=== Running classifier rejection check: incomplete/partial cleanup ==="
+cat << 'EOF' > "$STAGE_DIR/logs/control_incomplete_cleanup.log"
+CLEANUP_RECEIPT {"store_closed":false,"cb_closed":false,"generic_closed":false,"iter_closed":false,"lib_closed":true}
+SEMANTIC_MISMATCH: store.Add(42) = 999, want 142
+EOF
+if classify_mutant_failure "$STAGE_DIR/logs/control_incomplete_cleanup.log" "store.Add(42) = 999, want 142" 1; then
+    echo "ERROR: classifier accepted incomplete cleanup receipt!" >&2
+    exit 1
+fi
+echo "Classifier correctly rejected incomplete cleanup receipt."
+
+echo "=== Running classifier rejection check: duplicate cleanup receipt ==="
+cat << 'EOF' > "$STAGE_DIR/logs/control_duplicate_cleanup.log"
+CLEANUP_RECEIPT {"store_closed":true,"cb_closed":true,"generic_closed":true,"iter_closed":true,"lib_closed":true}
+CLEANUP_RECEIPT {"store_closed":true,"cb_closed":true,"generic_closed":true,"iter_closed":true,"lib_closed":true}
+SEMANTIC_MISMATCH: store.Add(42) = 999, want 142
+EOF
+if classify_mutant_failure "$STAGE_DIR/logs/control_duplicate_cleanup.log" "store.Add(42) = 999, want 142" 1; then
+    echo "ERROR: classifier accepted duplicate cleanup receipts!" >&2
+    exit 1
+fi
+echo "Classifier correctly rejected duplicate cleanup receipts."
+
+echo "=== Running classifier rejection check: unexpected mismatch message ==="
+cat << 'EOF' > "$STAGE_DIR/logs/control_wrong_mismatch.log"
+CLEANUP_RECEIPT {"store_closed":true,"cb_closed":true,"generic_closed":true,"iter_closed":true,"lib_closed":true}
+SEMANTIC_MISMATCH: unexpected error description
+EOF
+if classify_mutant_failure "$STAGE_DIR/logs/control_wrong_mismatch.log" "store.Add(42) = 999, want 142" 1; then
+    echo "ERROR: classifier accepted wrong semantic mismatch message!" >&2
+    exit 1
+fi
+echo "Classifier correctly rejected wrong semantic mismatch message."
+
 echo "=== Running classifier rejection check: planted unhandled crash ==="
 set +e
 PLANT_CRASH=1 "$STAGE_DIR/downstream_consumer" > "$STAGE_DIR/logs/planted_crash.log" 2>&1
 CRASH_EXIT=$?
 set -e
 
-if classify_mutant_failure "$STAGE_DIR/logs/planted_crash.log" "store.Add" "$CRASH_EXIT"; then
-    echo "ERROR: classifier accepted an uncontrolled crash as a valid semantic failure!"
+if classify_mutant_failure "$STAGE_DIR/logs/planted_crash.log" "store.Add(42) = 999, want 142" "$CRASH_EXIT"; then
+    echo "ERROR: classifier accepted an uncontrolled crash as a valid semantic failure!" >&2
     exit 1
 fi
-echo "Classifier correctly rejected uncontrolled crash (crash was not misclassified as green)."
+echo "Classifier correctly rejected uncontrolled crash."
 
 echo "=== Downstream consumer verification complete: PASS ==="
 
