@@ -169,6 +169,8 @@ func TestIteratorAdmissionRequiresExactNextShape(t *testing.T) {
 		{"async", func(d *swiftinterface.Decl) { d.IsAsync = true }},
 		{"throws", func(d *swiftinterface.Decl) { d.IsThrows = true }},
 		{"generic parent", func(d *swiftinterface.Decl) { d.ParentGeneric = true }},
+		{"generic method", func(d *swiftinterface.Decl) { d.GenericParams = []swiftinterface.GenericParam{{Name: "T"}} }},
+		{"unread generic method", func(d *swiftinterface.Decl) { d.GenericParamsUnread = true }},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			bad := g
@@ -275,6 +277,12 @@ func parseIteratorOutcome(output []byte) (iteratorOutcome, error) {
 			}
 		}
 		if text, ok := strings.CutPrefix(strings.TrimSpace(event.Output), "ITERATOR_RECEIPT "); ok {
+			if event.Test != "TestGeneratedIterator" {
+				return iteratorOutcome{}, fmt.Errorf("receipt came from %q", event.Test)
+			}
+			if outcome.haveReceipt {
+				return iteratorOutcome{}, fmt.Errorf("duplicate receipt")
+			}
 			if err := json.Unmarshal([]byte(text), &outcome.receipt); err != nil {
 				return iteratorOutcome{}, fmt.Errorf("decode receipt: %w", err)
 			}
@@ -320,9 +328,20 @@ func runIteratorConsumer(t *testing.T, files map[string][]byte, arm string, want
 }
 
 func TestIteratorOutcomeRejectsPanic(t *testing.T) {
-	output := []byte("{\"Action\":\"run\",\"Test\":\"TestGeneratedIterator\"}\n{\"Action\":\"output\",\"Test\":\"TestGeneratedIterator\",\"Output\":\"panic: bad call\\n\"}\n")
-	if _, err := parseIteratorOutcome(output); err == nil || !strings.Contains(err.Error(), "UNSCREENED") {
-		t.Fatalf("parseIteratorOutcome error = %v", err)
+	for _, tt := range []struct {
+		name   string
+		output string
+		want   string
+	}{
+		{"panic", "{\"Action\":\"run\",\"Test\":\"TestGeneratedIterator\"}\n{\"Action\":\"output\",\"Test\":\"TestGeneratedIterator\",\"Output\":\"panic: bad call\\n\"}\n", "UNSCREENED"},
+		{"duplicate receipt", "{\"Action\":\"output\",\"Test\":\"TestGeneratedIterator\",\"Output\":\"ITERATOR_RECEIPT {}\\n\"}\n{\"Action\":\"output\",\"Test\":\"TestGeneratedIterator\",\"Output\":\"ITERATOR_RECEIPT {}\\n\"}\n", "duplicate"},
+		{"wrong test receipt", "{\"Action\":\"output\",\"Test\":\"TestOther\",\"Output\":\"ITERATOR_RECEIPT {}\\n\"}\n", "TestOther"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			if _, err := parseIteratorOutcome([]byte(tt.output)); err == nil || !strings.Contains(err.Error(), tt.want) {
+				t.Fatalf("parseIteratorOutcome error = %v", err)
+			}
+		})
 	}
 }
 
