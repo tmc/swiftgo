@@ -35,7 +35,6 @@ var recipeExempt = map[string]string{
 	"plans/007-generated-package-drift-gate.md:168":       "names TestGeneratedDrift, which no test declares; the gate that landed is TestCommittedOutputIsCurrent",
 	"plans/007-generated-package-drift-gate.md:221":       "same TestGeneratedDrift as :168",
 	"plans/012-swiftui-callplan-migration.md:292":         "names RawInvoke, which is not a test identifier at all",
-	"plans/010-observable-state-probe.md:68":              "TestQ2 matches real tests, but they are behind -tags swiftuioracle and the recipe omits it: population zero",
 	"plans/009-evidence-reconciliation.md:83":             "the alternation is escaped as T33\\|T34\\|T35, which matches nothing even conceptually",
 	"plans/009-evidence-reconciliation.md:189":            "T33|T34|T35 names real tests behind -tags swiftuioracle; the recipe omits the tag",
 	"docs/specs/b1-typed-call-plan-2026-08-14.md:175":     "^TestB1PlanMutationTeeth$ is real but behind -tags swiftgenmutation, omitted here. IMMUTABLE",
