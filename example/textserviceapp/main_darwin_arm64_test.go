@@ -304,3 +304,58 @@ func TestTextServiceAppHolderRepair(t *testing.T) {
 		}
 	})
 }
+
+// TestTextServiceAppSemanticChild is invoked only by the child classifier.
+// The alternate action is ABI-valid but submits a different request, so this
+// ordinary assertion must fail after the window and callback cleanup run.
+func TestTextServiceAppSemanticChild(t *testing.T) {
+	if os.Getenv("TEXTSERVICEAPP_ARM") != "semantic" {
+		t.Skip("child arm only")
+	}
+	var actual string
+	serviceOnMain(t, func() {
+		ui, err := textserviceui.Open("build/libtextserviceui.dylib")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer ui.Close()
+		service, err := localtextservice.Open("build/liblocaltextservice.dylib")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer service.Close()
+		a, err := newApp(ui, service)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer a.close()
+		if err := a.install(); err != nil {
+			t.Fatal(err)
+		}
+		a.activate()
+		if err := ui.ShowServiceApp(); err != nil {
+			t.Fatal(err)
+		}
+		if err := ui.WriteInput("hé"); err != nil {
+			t.Fatal(err)
+		}
+		if err := ui.WriteMode("utf8"); err != nil {
+			t.Fatal(err)
+		}
+		if err := ui.TriggerServiceAppAlternate(); err != nil {
+			t.Fatal(err)
+		}
+		if err := ui.ScheduleCloseServiceApp(100); err != nil {
+			t.Fatal(err)
+		}
+		if err := ui.RunServiceApp(); err != nil {
+			t.Fatal(err)
+		}
+		actual = a.getResult()
+	})
+	if actual == "utf8: 3 units, service score 1506" {
+		t.Fatal("alternate action did not change the result")
+	}
+	fmt.Printf("TEXT_SERVICE_APP_RECEIPT {\"arm\":\"semantic\",\"cleanup\":\"PASS\",\"actual\":%q}\n", actual)
+	t.Fatal("semantic mismatch: alternate process action changed the service result")
+}
