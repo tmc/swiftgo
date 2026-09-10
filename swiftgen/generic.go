@@ -561,7 +561,10 @@ func (g *Generator) genericValueShape(typ string) (shape, string) {
 	if s.kind == shapeString {
 		return s, ""
 	}
-	return shape{}, "managed generic values support only a whole-word integer or Swift.String"
+	if s.kind == shapeStruct && !s.frozen {
+		return s, ""
+	}
+	return shape{}, "managed generic values support only a whole-word integer, Swift.String, or an owning resilient struct wrapper"
 }
 
 func genericValueGoName(typ string) string { return "GenericValueOf" + typeNameFragment(typ) }

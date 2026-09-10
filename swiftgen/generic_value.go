@@ -5,6 +5,19 @@ import (
 	"fmt"
 )
 
+// validateGenericValueSources refuses a managed struct value unless the same
+// package generated the owning wrapper whose initialized storage it copies.
+// That wrapper is the source of the value witness operation; accepting a bare
+// struct spelling would invite callers to fabricate its layout in Go.
+func validateGenericValueSources(res *Result) error {
+	for _, value := range (&Generator{}).genericValues(res) {
+		if value.Shape.kind == shapeStruct && value.Source == "" {
+			return fmt.Errorf("managed generic struct %s has no generated owning wrapper", value.Type)
+		}
+	}
+	return nil
+}
+
 // genericValueBinding is one concrete substituted type carried in a
 // metadata-sized buffer. It is shared by every opted-in declaration using the
 // same substitution, so a result of first<T> is directly usable by identity<T>.
@@ -13,6 +26,7 @@ type genericValueBinding struct {
 	Type     string
 	Metadata MetadataBinding
 	Shape    shape
+	Source   string
 }
 
 func (g *Generator) genericValues(res *Result) []genericValueBinding {
@@ -30,10 +44,19 @@ func (g *Generator) genericValues(res *Result) []genericValueBinding {
 			continue
 		}
 		seen[bind.GenericValue] = true
-		out = append(out, genericValueBinding{
+		value := genericValueBinding{
 			GoName: bind.GenericValue, Type: bind.GenericValueType,
 			Metadata: bind.Metadata[bind.GenericValueMetadata], Shape: s,
-		})
+		}
+		if s.kind == shapeStruct {
+			for _, receiver := range res.Receivers {
+				if !receiver.IsClass && receiver.TypeName == s.structName {
+					value.Source = receiver.GoName
+					break
+				}
+			}
+		}
+		out = append(out, value)
 	}
 	return out
 }
@@ -58,11 +81,13 @@ func (g *Generator) emitGenericValue(b *bytes.Buffer, pkg string, value genericV
 	fmt.Fprintf(b, "%s: %s: %%w\", swiftcall.ErrClosed) }\n", pkg, name)
 	b.WriteString("\treturn nil\n}\n\n")
 
-	// The public constructor is deliberately emitted only for the two source
-	// forms whose ownership is already represented in this repository.
+	// The public constructor is deliberately emitted only for source forms
+	// whose ownership is already represented in this package.
 	param := "n int"
 	if value.Shape.kind == shapeString {
 		param = "text string"
+	} else if value.Shape.kind == shapeStruct {
+		param = "src *" + value.Source
 	}
 	fmt.Fprintf(b, "// New%s constructs one %s value owned by the returned handle.\n", name, value.Type)
 	fmt.Fprintf(b, "func (lib *Handle) New%s(%s) (*%s, error) {\n", name, param, name)
@@ -77,6 +102,10 @@ func (g *Generator) emitGenericValue(b *bytes.Buffer, pkg string, value genericV
 		b.WriteString("\terr = v.InitializeCopy(unsafe.Pointer(&raw))\n\tpinner.Unpin()\n\truntime.KeepAlive(raw)\n")
 		b.WriteString("\tif err != nil { _ = raw.Release(); v.Discard(); return nil, err }\n")
 		b.WriteString("\tif err := raw.Release(); err != nil { _ = v.Destroy(); return nil, err }\n")
+	} else if value.Shape.kind == shapeStruct {
+		fmt.Fprintf(b, "\tif err := src.check(lib); err != nil { v.Discard(); return nil, err }\n")
+		b.WriteString("\terr = v.InitializeCopy(src.value.Pointer())\n")
+		b.WriteString("\truntime.KeepAlive(src)\n\tif err != nil { v.Discard(); return nil, err }\n")
 	} else {
 		b.WriteString("\t*(*uintptr)(v.Pointer()) = uintptr(n)\n")
 		b.WriteString("\tv.SetInitialized()\n")

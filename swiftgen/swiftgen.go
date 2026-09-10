@@ -1232,6 +1232,9 @@ func (g *Generator) Generate() (*Result, error) {
 	for _, receiver := range receivers {
 		res.Receivers = append(res.Receivers, receiver)
 	}
+	if err := validateGenericValueSources(res); err != nil {
+		return nil, err
+	}
 	res.ConformanceSoleRefusal = g.conformanceSoleRefusal()
 	if !g.skipSoleMetrics {
 		var err error

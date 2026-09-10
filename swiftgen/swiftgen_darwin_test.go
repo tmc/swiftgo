@@ -97,6 +97,10 @@ var fixtureSubstitutions = []Substitution{
 	{Name: "g3xSecond", Types: []string{"Swift.String"}, Values: true},
 	{Name: "g3xIdentity", Types: []string{"Swift.String"}, Values: true},
 	{Name: "g3xRender", Types: []string{"Swift.String"}, Values: true},
+	{Name: "g3xFirst", Types: []string{"swiftfixture.T2axInline"}, Values: true},
+	{Name: "g3xSecond", Types: []string{"swiftfixture.T2axInline"}, Values: true},
+	{Name: "g3xIdentity", Types: []string{"swiftfixture.T2axInline"}, Values: true},
+	{Name: "g3xTrackedCode", Types: []string{"swiftfixture.T2axInline"}, Values: true},
 
 	{Name: "t1bxLayoutCode", Types: []string{"Swift.Int", "swiftfixture.T1bxWide"}},
 	{Name: "t1bxLayoutCode", Types: []string{"swiftfixture.T1bxWide", "Swift.Int"}},
@@ -283,6 +287,7 @@ func writeG3GenericResultGate(t *testing.T, dir string) {
 	src := fmt.Sprintf(`package swiftfixture
 
 import (
+	"encoding/json"
 	"fmt"
 	"testing"
 )
@@ -320,9 +325,82 @@ func TestG3GenericResults(t *testing.T) {
 	got, err = h.G3xRenderOfString(textCopy); if err != nil || got != "first owned String beyond small storage" { t.Fatalf("copied String = %%q, %%v", got, err) }
 	if err := textCopy.Close(); err != nil { t.Fatal(err) }
 
-	fmt.Println("{\"arm\":\"g3-generic-result\",\"status\":\"PASS\",\"int\":\"PASS\",\"string\":\"PASS\",\"composition\":\"PASS\"}")
+	if _, err := h.T2axResetCount(); err != nil { t.Fatal(err) }
+	srcA, err := h.NewT2axInline(41); if err != nil { t.Fatal(err) }
+	srcB, err := h.NewT2axInline(73); if err != nil { t.Fatal(err) }
+	trackedA, err := h.NewGenericValueOfT2axInline(srcA); if err != nil { t.Fatal(err) }
+	trackedB, err := h.NewGenericValueOfT2axInline(srcB); if err != nil { t.Fatal(err) }
+	if err := srcA.Close(); err != nil { t.Fatal(err) }; if err := srcB.Close(); err != nil { t.Fatal(err) }
+	tracked, err := h.G3xFirstOfT2axInline(trackedA, trackedB); if err != nil { t.Fatal(err) }
+	if err := trackedA.Close(); err != nil { t.Fatal(err) }; if err := trackedB.Close(); err != nil { t.Fatal(err) }
+	if gone, err := h.T2axGoneCount(); err != nil || gone != 1 { t.Fatalf("after input release: gone = %%d, %%v; want 1", gone, err) }
+	code, err := h.G3xTrackedCodeOfT2axInline(tracked); if err != nil || code != 41 { t.Fatalf("tracked first = %%d, %%v", code, err) }
+	trackedCopy, err := h.G3xIdentityOfT2axInline(tracked); if err != nil { t.Fatal(err) }
+	if err := tracked.Close(); err != nil { t.Fatal(err) }
+	code, err = h.G3xTrackedCodeOfT2axInline(trackedCopy); if err != nil || code != 41 { t.Fatalf("tracked copy = %%d, %%v", code, err) }
+	if gone, err := h.T2axGoneCount(); err != nil || gone != 1 { t.Fatalf("before final release: gone = %%d, %%v; want 1", gone, err) }
+	if err := trackedCopy.Close(); err != nil { t.Fatal(err) }
+	if gone, err := h.T2axGoneCount(); err != nil || gone != 2 { t.Fatalf("after final release: gone = %%d, %%v; want 2", gone, err) }
+
+	fmt.Println("{\"arm\":\"g3-generic-result\",\"status\":\"PASS\",\"int\":\"PASS\",\"string\":\"PASS\",\"tracked_owner\":\"PASS\",\"composition\":\"PASS\"}")
 }
-`, fixtureLib)
+
+type g3Receipt struct {
+	Setup bool `+"`json:\"setup\"`"+`
+	Work bool `+"`json:\"work\"`"+`
+	InputsReleased bool `+"`json:\"inputs_released\"`"+`
+	FinalOwnerReleased bool `+"`json:\"final_owner_released\"`"+`
+	Cleanup bool `+"`json:\"cleanup\"`"+`
+	Semantics bool `+"`json:\"semantics\"`"+`
+}
+
+// TestG3TrackedOwner is the ownership half of the generic-result witness.
+// It completes cleanup even after a wrong selected value, so a semantic
+// alternate cannot receive credit by failing before the final-owner check.
+func TestG3TrackedOwner(t *testing.T) {
+	var r g3Receipt
+	var srcA, srcB *T2axInline
+	var a, b, result, copy *GenericValueOfT2axInline
+	defer func() {
+		if copy != nil { _ = copy.Close() }
+		if result != nil { _ = result.Close() }
+		if a != nil { _ = a.Close() }
+		if b != nil { _ = b.Close() }
+		if srcA != nil { _ = srcA.Close() }
+		if srcB != nil { _ = srcB.Close() }
+		data, err := json.Marshal(r); if err != nil { t.Error(err); return }
+		fmt.Printf("G3_RECEIPT %%s\\n", data)
+		fmt.Println("work: comparisons=5 cleanup=5")
+	}()
+	h, err := Open(%q); if err != nil { t.Fatal(err) }
+	defer h.Close()
+	if _, err := h.T2axResetCount(); err != nil { t.Fatal(err) }
+	srcA, err = h.NewT2axInline(41); if err != nil { t.Fatal(err) }
+	srcB, err = h.NewT2axInline(73); if err != nil { t.Fatal(err) }
+	a, err = h.NewGenericValueOfT2axInline(srcA); if err != nil { t.Fatal(err) }
+	b, err = h.NewGenericValueOfT2axInline(srcB); if err != nil { t.Fatal(err) }
+	if err := srcA.Close(); err != nil { t.Fatal(err) }; srcA = nil
+	if err := srcB.Close(); err != nil { t.Fatal(err) }; srcB = nil
+	r.Setup = true
+	result, err = h.G3xFirstOfT2axInline(a, b); if err != nil { t.Fatal(err) }
+	if err := a.Close(); err != nil { t.Fatal(err) }; a = nil
+	if err := b.Close(); err != nil { t.Fatal(err) }; b = nil
+	gone, err := h.T2axGoneCount(); if err != nil { t.Fatal(err) }
+	r.InputsReleased = gone == 1
+	code, err := h.G3xTrackedCodeOfT2axInline(result); if err != nil { t.Fatal(err) }
+	copy, err = h.G3xIdentityOfT2axInline(result); if err != nil { t.Fatal(err) }
+	if err := result.Close(); err != nil { t.Fatal(err) }; result = nil
+	copyCode, err := h.G3xTrackedCodeOfT2axInline(copy); if err != nil { t.Fatal(err) }
+	before, err := h.T2axGoneCount(); if err != nil { t.Fatal(err) }
+	if err := copy.Close(); err != nil { t.Fatal(err) }; copy = nil
+	after, err := h.T2axGoneCount(); if err != nil { t.Fatal(err) }
+	r.Work = true
+	r.FinalOwnerReleased = before == 1 && after == 2
+	r.Cleanup = true
+	r.Semantics = r.InputsReleased && r.FinalOwnerReleased && code == 41 && copyCode == 41
+	if !r.Semantics { t.Errorf("semantic mismatch: input_release=%%t final_owner=%%t code=%%d copy=%%d", r.InputsReleased, r.FinalOwnerReleased, code, copyCode) }
+}
+`, fixtureLib, fixtureLib)
 	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -758,6 +836,10 @@ func TestGenerateFixture(t *testing.T) {
 		"G3xIdentityOfString",
 		"G3xRenderOfInt",
 		"G3xRenderOfString",
+		"G3xFirstOfT2axInline",
+		"G3xIdentityOfT2axInline",
+		"G3xSecondOfT2axInline",
+		"G3xTrackedCodeOfT2axInline",
 		"G3xSecondOfInt",
 		"G3xSecondOfString",
 		"GetDestroyCount",

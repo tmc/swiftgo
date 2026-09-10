@@ -4077,3 +4077,11 @@ public func g3xIdentity<T>(_ value: T) -> T { value }
 // value after a returned value was fed into another generic-result call.
 @inline(never)
 public func g3xRender<T>(_ value: T) -> String { String(describing: value) }
+
+// g3xTrackedCode makes the selected tracked value observable without exposing
+// its storage to Go. The generic call still receives T indirectly; only this
+// fixture-side projection knows the concrete test type.
+@inline(never)
+public func g3xTrackedCode<T>(_ value: T) -> Int {
+    (value as? T2axInline)?.code ?? -1
+}
