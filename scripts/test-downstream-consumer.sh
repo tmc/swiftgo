@@ -9,9 +9,22 @@ export GOWORK=off
 export CGO_ENABLED=0
 
 REPO_ROOT=$(cd "$(dirname "$0")/.." && pwd)
-STAGE_DIR="${1:-$HOME/tmp/swiftgo-downstream-test-$(date +%Y%m%d%H%M%S)}"
-mkdir -p "$STAGE_DIR"
+
+if [ -z "${1:-}" ]; then
+    STAGE_DIR="$HOME/tmp/swiftgo-downstream-test-$(date +%Y%m%d%H%M%S)"
+    mkdir -p "$STAGE_DIR"
+    STAGE_DIR=$(cd "$STAGE_DIR" && pwd)
+else
+    mkdir -p "$1"
+    STAGE_DIR=$(cd "$1" && pwd)
+    if [ "$(ls -A "$STAGE_DIR" 2>/dev/null)" ] && [ -z "${SWIFTGO_ALLOW_EXISTING_DIR:-}" ]; then
+        echo "ERROR: target stage directory $STAGE_DIR is not empty. Set SWIFTGO_ALLOW_EXISTING_DIR=1 to reuse." >&2
+        exit 1
+    fi
+fi
+
 cd "$STAGE_DIR"
+mkdir -p "$STAGE_DIR/logs"
 
 echo "=== Staging downstream consumer in $STAGE_DIR ==="
 
@@ -91,6 +104,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"strings"
 
 	"downstreamtest/generated"
 )
@@ -104,56 +118,66 @@ type ConsumerReceipt struct {
 	Status           string `json:"status"`
 }
 
+type CleanupReceipt struct {
+	StoreClosed   bool `json:"store_closed"`
+	CbClosed      bool `json:"cb_closed"`
+	GenericClosed bool `json:"generic_closed"`
+	IterClosed    bool `json:"iter_closed"`
+	LibClosed     bool `json:"lib_closed"`
+}
+
 func main() {
+	if os.Getenv("PLANT_CRASH") == "1" {
+		panic("planted uncontrolled crash for classifier negative control")
+	}
+
 	lib, err := downstreamservice.Open("libDownstreamService.dylib")
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "open error: %v\n", err)
-		os.Exit(1)
+		os.Exit(2)
 	}
-	defer func() {
-		if err := lib.Close(); err != nil {
-			fmt.Fprintf(os.Stderr, "lib close error: %v\n", err)
-			os.Exit(1)
-		}
-	}()
+
+	var mismatches []string
+	var cleanup CleanupReceipt
 
 	// 1. Scalar & struct ownership
 	deinitsBefore, err := lib.DownstreamStoreDeinitCount()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "deinit count before: %v\n", err)
-		os.Exit(1)
+		os.Exit(2)
 	}
 
 	store, err := lib.NewDownstreamStore(100)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "new store: %v\n", err)
-		os.Exit(1)
+		os.Exit(2)
 	}
 	added, err := store.Add(42)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "store add: %v\n", err)
-		os.Exit(1)
+		os.Exit(2)
 	}
+	scalarVal := added
 	if os.Getenv("PLANT_WRONG_SCALAR") == "1" {
-		added = 999
+		scalarVal = 999
 	}
-	if added != 142 {
-		fmt.Fprintf(os.Stderr, "assertion failed: store.Add(42) = %d, want 142\n", added)
-		os.Exit(1)
+	if scalarVal != 142 {
+		mismatches = append(mismatches, fmt.Sprintf("store.Add(42) = %d, want 142", scalarVal))
 	}
 	if err := store.Close(); err != nil {
 		fmt.Fprintf(os.Stderr, "store close: %v\n", err)
-		os.Exit(1)
+		os.Exit(2)
 	}
+	cleanup.StoreClosed = true
+
 	deinitsAfter, err := lib.DownstreamStoreDeinitCount()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "deinit count after: %v\n", err)
-		os.Exit(1)
+		os.Exit(2)
 	}
 	if deinitsAfter != deinitsBefore+1 {
-		fmt.Fprintf(os.Stderr, "assertion failed: deinit count delta = %d, want 1 (before=%d, after=%d)\n",
-			deinitsAfter-deinitsBefore, deinitsBefore, deinitsAfter)
-		os.Exit(1)
+		mismatches = append(mismatches, fmt.Sprintf("deinit count delta = %d, want 1 (before=%d, after=%d)",
+			deinitsAfter-deinitsBefore, deinitsBefore, deinitsAfter))
 	}
 
 	// 2. Callback
@@ -163,101 +187,119 @@ func main() {
 	})
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "new callback: %v\n", err)
-		os.Exit(1)
+		os.Exit(2)
 	}
 	if err := lib.InvokeCallback("world", cb); err != nil {
 		fmt.Fprintf(os.Stderr, "invoke callback: %v\n", err)
-		os.Exit(1)
+		os.Exit(2)
 	}
+	cbReceived := cbMsg
 	if os.Getenv("PLANT_WRONG_CALLBACK") == "1" {
-		cbMsg = "corrupted:callback"
+		cbReceived = "corrupted:callback"
 	}
-	if cbMsg != "hello:world" {
-		fmt.Fprintf(os.Stderr, "assertion failed: callback message = %q, want %q\n", cbMsg, "hello:world")
-		os.Exit(1)
+	if cbReceived != "hello:world" {
+		mismatches = append(mismatches, fmt.Sprintf("callback message = %q, want %q", cbReceived, "hello:world"))
 	}
 	if err := cb.Close(); err != nil {
 		fmt.Fprintf(os.Stderr, "callback close: %v\n", err)
-		os.Exit(1)
+		os.Exit(2)
 	}
+	cleanup.CbClosed = true
 
 	// 3. Constrained Generic Result
 	valA, err := lib.NewGenericValueOfInt(55)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "generic val a: %v\n", err)
-		os.Exit(1)
+		os.Exit(2)
 	}
 	valB, err := lib.NewGenericValueOfInt(18)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "generic val b: %v\n", err)
-		os.Exit(1)
+		os.Exit(2)
 	}
 	minVal, err := lib.SelectMinOfInt(valA, valB)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "select min: %v\n", err)
-		os.Exit(1)
+		os.Exit(2)
 	}
 	if err := valA.Close(); err != nil {
 		fmt.Fprintf(os.Stderr, "val a close: %v\n", err)
-		os.Exit(1)
+		os.Exit(2)
 	}
 	if err := valB.Close(); err != nil {
 		fmt.Fprintf(os.Stderr, "val b close: %v\n", err)
-		os.Exit(1)
+		os.Exit(2)
 	}
 	minInt, err := lib.ExtractIntOfInt(minVal)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "extract int: %v\n", err)
-		os.Exit(1)
+		os.Exit(2)
 	}
 	if err := minVal.Close(); err != nil {
 		fmt.Fprintf(os.Stderr, "min val close: %v\n", err)
-		os.Exit(1)
+		os.Exit(2)
 	}
+	cleanup.GenericClosed = true
 
 	// 4. Configured IteratorProtocol
 	iter, err := lib.NewStepIterator(3)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "new iterator: %v\n", err)
-		os.Exit(1)
+		os.Exit(2)
 	}
 	cursor, err := iter.Iterator()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "cursor: %v\n", err)
-		os.Exit(1)
+		os.Exit(2)
 	}
 	var items []int
 	for {
 		res, err := cursor.Next()
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "next: %v\n", err)
-			os.Exit(1)
+			os.Exit(2)
 		}
 		present, err := res.Present()
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "present: %v\n", err)
-			os.Exit(1)
+			os.Exit(2)
 		}
 		if !present {
 			if err := res.Close(); err != nil {
 				fmt.Fprintf(os.Stderr, "empty res close: %v\n", err)
-				os.Exit(1)
+				os.Exit(2)
 			}
 			break
 		}
 		val, err := res.Int()
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "int: %v\n", err)
-			os.Exit(1)
+			os.Exit(2)
 		}
 		items = append(items, val)
 		if err := res.Close(); err != nil {
 			fmt.Fprintf(os.Stderr, "item res close: %v\n", err)
-			os.Exit(1)
+			os.Exit(2)
 		}
 	}
 	if err := iter.Close(); err != nil {
 		fmt.Fprintf(os.Stderr, "iter close: %v\n", err)
+		os.Exit(2)
+	}
+	cleanup.IterClosed = true
+
+	// Explicitly close library Handle before emitting receipts
+	if err := lib.Close(); err != nil {
+		fmt.Fprintf(os.Stderr, "lib close: %v\n", err)
+		os.Exit(2)
+	}
+	cleanup.LibClosed = true
+
+	cBytes, _ := json.Marshal(cleanup)
+	fmt.Printf("CLEANUP_RECEIPT %s\n", cBytes)
+
+	if len(mismatches) > 0 {
+		fmt.Fprintf(os.Stderr, "SEMANTIC_MISMATCH: %s\n", strings.Join(mismatches, "; "))
 		os.Exit(1)
 	}
 
@@ -289,7 +331,7 @@ swiftc \
     -o "libDownstreamService.dylib" \
     DownstreamService.swift
 
-echo "=== Building and running downstream Go consumer ==="
+echo "=== Building downstream Go consumer module ==="
 cat << EOF > go.mod
 module downstreamtest
 
@@ -310,47 +352,109 @@ echo "=== Running swiftgo gen ==="
     -o "$STAGE_DIR/generated")
 
 go mod tidy
-RECEIPT=$(go run .)
-echo "$RECEIPT"
 
-if ! echo "$RECEIPT" | grep -q '"status":"PASS"'; then
-    echo "ERROR: downstream receipt does not contain PASS"
+echo "=== Building single consumer binary ==="
+go build -o "$STAGE_DIR/downstream_consumer" .
+
+echo "=== Running production consumer ==="
+set +e
+"$STAGE_DIR/downstream_consumer" > "$STAGE_DIR/logs/normal.log" 2>&1
+NORMAL_EXIT=$?
+set -e
+
+if [ "$NORMAL_EXIT" -ne 0 ]; then
+    echo "ERROR: normal consumer run failed (exit $NORMAL_EXIT). Log:"
+    cat "$STAGE_DIR/logs/normal.log"
     exit 1
 fi
-if ! echo "$RECEIPT" | grep -q '"store_result":142'; then
-    echo "ERROR: downstream receipt does not assert store_result 142"
+
+# Cardinality and identity assertions
+RECEIPT_COUNT=$(grep -c '^DOWNSTREAM_RECEIPT ' "$STAGE_DIR/logs/normal.log" || true)
+if [ "$RECEIPT_COUNT" -ne 1 ]; then
+    echo "ERROR: expected exactly 1 DOWNSTREAM_RECEIPT line, got $RECEIPT_COUNT"
     exit 1
 fi
-if ! echo "$RECEIPT" | grep -q '"callback_received":"hello:world"'; then
-    echo "ERROR: downstream receipt does not assert callback_received hello:world"
+CLEANUP_COUNT=$(grep -c '^CLEANUP_RECEIPT ' "$STAGE_DIR/logs/normal.log" || true)
+if [ "$CLEANUP_COUNT" -ne 1 ]; then
+    echo "ERROR: expected exactly 1 CLEANUP_RECEIPT line, got $CLEANUP_COUNT"
     exit 1
 fi
-if ! echo "$RECEIPT" | grep -q '"store_deinited":true'; then
-    echo "ERROR: downstream store was not properly deinited"
+
+WANT_RECEIPT='DOWNSTREAM_RECEIPT {"store_result":142,"store_deinited":true,"callback_received":"hello:world","generic_min_result":18,"iterator_items":[1,2,3],"status":"PASS"}'
+GOT_RECEIPT=$(grep '^DOWNSTREAM_RECEIPT ' "$STAGE_DIR/logs/normal.log")
+if [ "$GOT_RECEIPT" != "$WANT_RECEIPT" ]; then
+    echo "ERROR: receipt mismatch: got $GOT_RECEIPT, want $WANT_RECEIPT"
     exit 1
 fi
-if ! echo "$RECEIPT" | grep -q '"generic_min_result":18'; then
-    echo "ERROR: downstream constrained generic result was not 18"
+
+WANT_CLEANUP='CLEANUP_RECEIPT {"store_closed":true,"cb_closed":true,"generic_closed":true,"iter_closed":true,"lib_closed":true}'
+GOT_CLEANUP=$(grep '^CLEANUP_RECEIPT ' "$STAGE_DIR/logs/normal.log")
+if [ "$GOT_CLEANUP" != "$WANT_CLEANUP" ]; then
+    echo "ERROR: cleanup receipt mismatch: got $GOT_CLEANUP, want $WANT_CLEANUP"
     exit 1
 fi
-if ! echo "$RECEIPT" | grep -q '"iterator_items":\[1,2,3\]'; then
-    echo "ERROR: downstream iterator items were not [1,2,3]"
-    exit 1
-fi
+
+echo "Normal consumer passed with verified exact receipt and full cleanup."
+
+# Classification function for failure controls
+classify_mutant_failure() {
+    local logfile="$1"
+    local expected_mismatch="$2"
+    local exit_code="$3"
+
+    if [ "$exit_code" -ne 1 ]; then
+        return 1
+    fi
+    if ! grep -q "SEMANTIC_MISMATCH: .*$expected_mismatch" "$logfile"; then
+        return 1
+    fi
+    if ! grep -q '"lib_closed":true' "$logfile"; then
+        return 1
+    fi
+    if grep -q '^DOWNSTREAM_RECEIPT ' "$logfile"; then
+        return 1
+    fi
+    return 0
+}
 
 echo "=== Running negative control: planted wrong scalar ==="
-if PLANT_WRONG_SCALAR=1 go run . > /dev/null 2>&1; then
-    echo "ERROR: planted wrong scalar unexpectedly passed"
+set +e
+PLANT_WRONG_SCALAR=1 "$STAGE_DIR/downstream_consumer" > "$STAGE_DIR/logs/mutant_scalar.log" 2>&1
+SCALAR_EXIT=$?
+set -e
+
+if ! classify_mutant_failure "$STAGE_DIR/logs/mutant_scalar.log" "store.Add(42) = 999, want 142" "$SCALAR_EXIT"; then
+    echo "ERROR: planted wrong scalar was not correctly classified (exit $SCALAR_EXIT). Log:"
+    cat "$STAGE_DIR/logs/mutant_scalar.log"
     exit 1
 fi
-echo "Planted wrong scalar correctly failed."
+echo "Planted wrong scalar correctly classified with full workload cleanup."
 
 echo "=== Running negative control: planted wrong callback ==="
-if PLANT_WRONG_CALLBACK=1 go run . > /dev/null 2>&1; then
-    echo "ERROR: planted wrong callback unexpectedly passed"
+set +e
+PLANT_WRONG_CALLBACK=1 "$STAGE_DIR/downstream_consumer" > "$STAGE_DIR/logs/mutant_callback.log" 2>&1
+CB_EXIT=$?
+set -e
+
+if ! classify_mutant_failure "$STAGE_DIR/logs/mutant_callback.log" 'callback message = "corrupted:callback", want "hello:world"' "$CB_EXIT"; then
+    echo "ERROR: planted wrong callback was not correctly classified (exit $CB_EXIT). Log:"
+    cat "$STAGE_DIR/logs/mutant_callback.log"
     exit 1
 fi
-echo "Planted wrong callback correctly failed."
+echo "Planted wrong callback correctly classified with full workload cleanup."
+
+echo "=== Running classifier rejection check: planted unhandled crash ==="
+set +e
+PLANT_CRASH=1 "$STAGE_DIR/downstream_consumer" > "$STAGE_DIR/logs/planted_crash.log" 2>&1
+CRASH_EXIT=$?
+set -e
+
+if classify_mutant_failure "$STAGE_DIR/logs/planted_crash.log" "store.Add" "$CRASH_EXIT"; then
+    echo "ERROR: classifier accepted an uncontrolled crash as a valid semantic failure!"
+    exit 1
+fi
+echo "Classifier correctly rejected uncontrolled crash (crash was not misclassified as green)."
 
 echo "=== Downstream consumer verification complete: PASS ==="
+
 

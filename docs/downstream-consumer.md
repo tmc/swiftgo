@@ -135,8 +135,7 @@ func main() {
 ## Lifetime and Memory Rules
 
 - **Handles**: `lib.Close()` invalidates all symbols and revokes any active callbacks.
-- **Reference Types**: Classes and structs with non-trivial storage return pointer wrappers (e.g. `*DownstreamStore`). Call `Close()` when done to decrement the Swift reference count or free the storage.
-- **Callbacks & Fallback Behavior**: Lent Go closures are registered in a concurrent-safe witness registry. Currently supported closure shapes include escaping `(String) -> Void` and parameterless completions. When `cb.Close()` or `lib.Close()` is called, the closure reference is revoked. Subsequent or re-entrant invocations from Swift are safely refused and immediately return zero values / no-ops rather than faulting or dereferencing dangling pointers.
+- **Callbacks & Fallback Behavior**: Lent Go closures for supported signatures (in this example, escaping `(Swift.String) -> Void` via `NewCallbackStringVoid`) are tracked in an internal runtime callback table. When `cb.Close()` or `lib.Close()` is called, the registered closure reference is revoked. Subsequent invocations from Swift safely no-op without invoking the revoked Go closure or faulting.
 - **Generic Values**: `*GenericValueOf<T>` allocates a buffer sized to the substituted type's value witness table and must be released with `Close()`.
 - **Iterators**: `Iterator.Next()` yields an item container that owns temporary result storage; each item must be closed before or after advancing.
 
