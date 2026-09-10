@@ -233,7 +233,20 @@ func Table() []Row {
 			// the ledger records about the fixture, and the ruling is about
 			// whether anything here measures typed lowering. Nothing does,
 			// before or after. Left coarse.
-			NoControl: "B0 teeth exist but share the B0 fixture-library build, except the provenance-naming gate, which shares no build and measures a blob hash; covered transitively via complete-accounting wiring decision pending [verified 827be34]",
+			//
+			// Re-derived again at d9fabf3 after 1d2e1bc added requireImage(t)
+			// to swiftgen/testdata/t1cconformance/zz_t1cconformance_test.go.
+			// That is the neighbouring-file class recorded above, not the
+			// refreeze class, and it was checked rather than assumed: the t1c
+			// fragment is embedded by swiftgen_darwin_test.go and written into
+			// a scratch package, and ledger_gate_test.go still opens
+			// testdata/swiftfixture.ledger.json and nothing else. The premise
+			// was re-run, not re-stamped: SWIFTGO_STRICT=1 go test ./swiftgen
+			// -run TestB0Ledger passes all four tests with zero skips.
+			// Guarding a conformance test on whether its image opened observes
+			// no typed lowering, so it cannot settle this ruling in either
+			// direction.
+			NoControl: "B0 teeth exist but share the B0 fixture-library build, except the provenance-naming gate, which shares no build and measures a blob hash; covered transitively via complete-accounting wiring decision pending [verified d9fabf3]",
 		},
 		{
 			ID:        "5.3 root parity",
