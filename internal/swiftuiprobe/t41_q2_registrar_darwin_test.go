@@ -355,41 +355,50 @@ func TestQ2ROracle(t *testing.T) {
 	}
 }
 
-// TestQ2RLocalization runs every matched-field variant once, requires each
-// child to complete cleanly with a marker, and logs the UPDATED/stayed table.
-// The preregistered predictions (P-A, P-B, P-C in
+// TestQ2RLocalization runs every matched-field variant once and reports the
+// table. The preregistered predictions (P-A, P-B, P-C in
 // docs/specs/keypath-matched-fields-2026-08-23.md) are evaluated against this
 // table in the record, not enforced here: a refuted prediction must reach the
 // record, not abort the run.
+//
+// The accounting lives in q2r_accounting.go, outside the swiftuioracle tag,
+// with planted controls, because the previous version of this loop could not be
+// exercised without a Mac, a display and the tag -- and it was wrong. It
+// declared ten variants, logged nine, and required exactly nine rows, so a
+// complete run reported itself incomplete. It also collapsed a crashed, unbuilt
+// or silent child into one aborting default branch, which is the shape that
+// lets a trap be read as a result. z4 and poison build keypath objects no
+// compiler emits and have trapped here before; they are reported as diagnostic
+// probes and cannot pay for a prediction in either direction. Only clone and
+// suppress, the two baselines, are required to have screened anything at all.
 func TestQ2RLocalization(t *testing.T) {
-	order := []string{"clone", "z4", "z5", "z6", "z7", "ptronly", "lowonly", "metaswap", "suppress", "poison"}
-	results := map[string]string{}
-	for _, v := range order {
+	tb := newQ2RTable(q2rLocalizationVariants)
+	for _, v := range q2rLocalizationVariants {
 		out, err := runChild(t, "TestQ2RegistrarRouteControl",
 			[]string{"SWIFTUI_Q2R_CHILD=1", "SWIFTUI_Q2R_VARIANT=" + v},
 			"-test.run=^TestQ2RegistrarRouteControl$")
-		switch {
-		case err == nil && bytes.Contains(out, []byte("swiftgo Q2R "+v+" active")):
-			results[v] = "UPDATED"
-		case err == nil && bytes.Contains(out, []byte("swiftgo Q2R "+v+" red")):
-			results[v] = "stayed"
-		default:
-			t.Fatalf("variant %s did not complete cleanly: %v: %s", v, err, out)
+		tb.add(v, out, err)
+	}
+	if err := tb.audit(); err != nil {
+		t.Fatalf("localization table does not account for its variants: %v", err)
+	}
+	for _, line := range tb.report() {
+		t.Log(line)
+	}
+	for _, r := range tb.unscreened() {
+		t.Logf("UNSCREENED %s (%s); raw child output follows:\n%s", r.variant, r.reason, r.evidence)
+	}
+	for _, v := range []string{"clone", "suppress"} {
+		r, _ := tb.row(v)
+		if !r.outcome.screened() {
+			t.Fatalf("baseline %s screened nothing (%s): %s", v, r.reason, r.evidence)
 		}
 	}
-	t.Logf("matched-field table: clone=%s z4=%s z5=%s z6=%s z7=%s ptronly=%s lowonly=%s metaswap=%s suppress=%s",
-		results["clone"], results["z4"], results["z5"], results["z6"], results["z7"],
-		results["ptronly"], results["lowonly"], results["metaswap"], results["suppress"])
-	// Completeness guard: a missing row reads like a variant that was never
-	// predicted. Every variant must have reported before the table is trusted.
-	if len(results) != 9 {
-		t.Fatalf("localization table incomplete: %d of 9 variants reported: %v", len(results), results)
+	if got := tb.outcome("clone"); got != q2rUpdated {
+		t.Fatalf("clone baseline regressed: %s", got)
 	}
-	if results["clone"] != "UPDATED" {
-		t.Fatalf("clone baseline regressed: %s", results["clone"])
-	}
-	if results["suppress"] != "stayed" {
-		t.Fatalf("suppression control broke: %s", results["suppress"])
+	if got := tb.outcome("suppress"); got != q2rStayed {
+		t.Fatalf("suppression control broke: %s", got)
 	}
 }
 
