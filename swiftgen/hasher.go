@@ -188,12 +188,14 @@ func hashIntoSwiftValueExpr(receiver ReceiverBinding, value string) string {
 // randomness or time (e.g. UUID, Date clock values) which must differ across
 // processes regardless of SWIFT_DETERMINISTIC_HASHING.
 //
-// The test decides its contract from the process environment: with
-// SWIFT_DETERMINISTIC_HASHING set, deterministic rows must agree; without it,
-// every row must differ, which is the negative control that proves the rows
-// compare a hash and not a constant. Any nondeterministic rows must differ in
-// both regimes. Neither branch skips.
-func emitHashIntoDifferential(b *bytes.Buffer, cfg, cases, nondetCases string) {
+// The test decides its contract from hashSeedFromEnv, which TestMain reads
+// before it sets SWIFT_DETERMINISTIC_HASHING for this process: when the run
+// asked for a deterministic seed, deterministic rows must agree; when it did
+// not, the oracle is given a per-process seed and every row must differ, which
+// is the negative control that proves the rows compare a hash and not a
+// constant. Any nondeterministic rows must differ in both regimes. Neither
+// branch skips.
+func emitHashIntoDifferential(b *bytes.Buffer, cfg, baseEnv, cases, nondetCases string) {
 	b.WriteString("\n// TestHashIntoDifferential compares each bound hash(into:) against Swift's\n")
 	b.WriteString("// own Hasher, fed by the same declaration on the same value, finalized in\n")
 	b.WriteString("// the oracle process. Hasher is seeded per process, so the two agree only\n")
@@ -202,8 +204,19 @@ func emitHashIntoDifferential(b *bytes.Buffer, cfg, cases, nondetCases string) {
 	b.WriteString("// rows must DISAGREE: that is the negative control, run by default, and it\n")
 	b.WriteString("// is an assertion rather than a skip.\n")
 	b.WriteString("func TestHashIntoDifferential(t *testing.T) {\n\trequireImage(t)\n")
-	b.WriteString("\t_, deterministic := os.LookupEnv(\"SWIFT_DETERMINISTIC_HASHING\")\n")
+	b.WriteString("\tdeterministic := hashSeedFromEnv\n")
 	b.WriteString("\tif deterministic {\n\t\tt.Log(\"SWIFT_DETERMINISTIC_HASHING is set: Go and Swift must agree\")\n\t} else {\n\t\tt.Log(\"SWIFT_DETERMINISTIC_HASHING is not set: Go and Swift must disagree on every row\")\n\t}\n")
+	// TestMain fixed this process's seed so that a Set's iteration order
+	// is the same here as in the oracle. The negative control needs the
+	// two seeds to differ, so when the run did not ask for determinism the
+	// oracle is given a per-process seed instead. The value is "0" and not
+	// the empty string: libswiftCore parses the value, and an unparseable
+	// one prints a warning on the oracle's stdout, which would land among
+	// the expectations.
+	fmt.Fprintf(b, "\tvar hashOracleEnv []string = %s\n", baseEnv)
+	b.WriteString("\tif !deterministic {\n")
+	b.WriteString("\t\thashOracleEnv = append(append([]string(nil), hashOracleEnv...), \"SWIFT_DETERMINISTIC_HASHING=0\")\n")
+	b.WriteString("\t}\n")
 	if cases != "" {
 		b.WriteString("\tswiftgen.Verify(t, swiftgen.Config{\n")
 		b.WriteString(cfg)

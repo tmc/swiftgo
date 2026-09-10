@@ -5853,6 +5853,9 @@ func (g *Generator) emitHandleGates(b *bytes.Buffer, bound []Binding, receivers 
 	b.WriteString("// TestMain rather than at import, which is the whole of the contract\n")
 	b.WriteString("// TestImportOpensNothing measures.\n")
 	b.WriteString("var (\n\tlib *Handle\n\timageErr error\n\timportImageOpens int64\n")
+	b.WriteString("\t// hashSeedFromEnv records whether the RUN asked for a\n")
+	b.WriteString("\t// deterministic Hasher seed, read before TestMain sets the\n")
+	b.WriteString("\t// variable for this process.\n\thashSeedFromEnv bool\n")
 	if len(receivers) > 0 {
 		b.WriteString("\timportRuntimeOpens int64\n")
 	}
@@ -5871,6 +5874,19 @@ func (g *Generator) emitHandleGates(b *bytes.Buffer, bound []Binding, receivers 
 		b.WriteString("\tvar loopErr error\n\tmainLoop, loopErr = swiftmainloop.New()\n")
 		b.WriteString("\tif loopErr != nil {\n\t\tfmt.Fprintln(os.Stderr, loopErr)\n\t\tos.Exit(1)\n\t}\n")
 	}
+	// Swift's Hasher reads SWIFT_DETERMINISTIC_HASHING once, when
+	// libswiftCore loads, and without it seeds the process from random
+	// bytes. Anything the stdlib prints in a Set's or Dictionary's
+	// iteration order then renders differently here and in the oracle
+	// process, which is a fact about two seeds rather than about the
+	// binding. Setting it here, before Open brings libswiftCore in, fixes
+	// this process's seed; the oracle inherits the variable through the
+	// environment Verify gives its subprocess, so both sides iterate in
+	// one order. The hash differential is the one test that wants the
+	// seeds to differ by default, and it reads hashSeedFromEnv rather
+	// than the environment this line has just written.
+	b.WriteString("\t_, hashSeedFromEnv = os.LookupEnv(\"SWIFT_DETERMINISTIC_HASHING\")\n")
+	b.WriteString("\tos.Setenv(\"SWIFT_DETERMINISTIC_HASHING\", \"1\")\n")
 	b.WriteString("\t// Read before opening anything: TestMain runs after every package\n")
 	b.WriteString("\t// init, so a non-zero count here is init-time loading.\n")
 	b.WriteString("\timportImageOpens = swiftcall.OpenCount()\n")
@@ -6360,19 +6376,31 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 	// The oracle configuration, written once and reused by the hash(into:)
 	// differential below so that the two tests compile the same program
 	// against the same flags.
-	var cfg bytes.Buffer
-	fmt.Fprintf(&cfg, "\t\tModule: %q,\n", g.Module)
+	var cfgHead bytes.Buffer
+	fmt.Fprintf(&cfgHead, "\t\tModule: %q,\n", g.Module)
 	if len(g.SwiftImports) > 0 {
-		fmt.Fprintf(&cfg, "\t\tImports: %s,\n", stringSlice(g.SwiftImports))
+		fmt.Fprintf(&cfgHead, "\t\tImports: %s,\n", stringSlice(g.SwiftImports))
 	}
-	fmt.Fprintf(&cfg, "\t\tFlags:  %s,\n", stringSlice(g.SwiftFlags))
-	fmt.Fprintf(&cfg, "\t\tEnv:    %s,\n", stringSlice(g.SwiftEnv))
+	fmt.Fprintf(&cfgHead, "\t\tFlags:  %s,\n", stringSlice(g.SwiftFlags))
 	// A value of @objc protocol type has no Swift literal: the row's Swift
 	// side needs a conforming TYPE, and no expression declares one. The
 	// program declares it ahead of the expectations.
+	var cfgTail bytes.Buffer
 	if pre := delegateConformers(&Result{Bound: bound}); pre != "" {
-		fmt.Fprintf(&cfg, "\t\tPreamble: %q,\n", pre)
+		fmt.Fprintf(&cfgTail, "\t\tPreamble: %q,\n", pre)
 	}
+	baseEnv := stringSlice(g.SwiftEnv)
+	var cfg bytes.Buffer
+	cfg.Write(cfgHead.Bytes())
+	fmt.Fprintf(&cfg, "\t\tEnv:    %s,\n", baseEnv)
+	cfg.Write(cfgTail.Bytes())
+	// The hash(into:) differential below compiles the same program against
+	// the same flags, but chooses the oracle's Hasher seed at run time, so
+	// its Env is a variable rather than a literal.
+	var hashCfg bytes.Buffer
+	hashCfg.Write(cfgHead.Bytes())
+	hashCfg.WriteString("\t\tEnv:    hashOracleEnv,\n")
+	hashCfg.Write(cfgTail.Bytes())
 	b.WriteString("\tswiftgen.Verify(t, swiftgen.Config{\n")
 	b.Write(cfg.Bytes())
 	b.WriteString("\t}, []swiftgen.Case{\n")
@@ -6640,7 +6668,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 	}
 	b.WriteString("\t})\n}\n")
 	if hashCases.Len() > 0 || nondetHashCases.Len() > 0 {
-		emitHashIntoDifferential(&b, cfg.String(), hashCases.String(), nondetHashCases.String())
+		emitHashIntoDifferential(&b, hashCfg.String(), baseEnv, hashCases.String(), nondetHashCases.String())
 	}
 	for _, bind := range bound {
 		if bind.GenericValue != "" {
