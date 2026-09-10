@@ -157,10 +157,14 @@ func TestManifestRecordsTheInputsItWasGiven(t *testing.T) {
 	verifySamples := write("verify-samples.json", `{"module":"Fixture","bindings":[]}`)
 
 	g := &Generator{
-		Module:            "Fixture",
-		Library:           "libfixture.dylib",
-		MinimumMacOS:      "26.0",
-		SwiftImports:      []string{"CoreAI"},
+		Module:       "Fixture",
+		Library:      "libfixture.dylib",
+		MinimumMacOS: "26.0",
+		SwiftImports: []string{"CoreAI"},
+		AsyncFuncs:   []string{"ready", "resume"},
+		NonFinalThrowingMethods: []string{
+			"Fixture.Service.configure:=Swift.Int#false->Swift.Int",
+		},
 		Imports:           []Import{{Module: "Other", Path: iface}},
 		SelectionFile:     selection,
 		SubstitutionsFile: substitutions,
@@ -176,6 +180,12 @@ func TestManifestRecordsTheInputsItWasGiven(t *testing.T) {
 	}
 	if got := man.SwiftImports; len(got) != 1 || got[0] != "CoreAI" {
 		t.Errorf("SwiftImports = %v, want [CoreAI]; a -swiftimports the manifest does not name is a generation nobody can replay", got)
+	}
+	if got := man.AsyncFuncs; len(got) != 2 || got[0] != "ready" || got[1] != "resume" {
+		t.Errorf("AsyncFuncs = %v, want [ready resume]", got)
+	}
+	if got := man.NonFinalThrowingMethods; len(got) != 1 || got[0] != "Fixture.Service.configure:=Swift.Int#false->Swift.Int" {
+		t.Errorf("NonFinalThrowingMethods = %v, want configured method", got)
 	}
 	if len(man.Imports) != 1 {
 		t.Fatalf("Imports = %v, want one entry", man.Imports)
@@ -218,7 +228,7 @@ func TestManifestRecordsTheInputsItWasGiven(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(empty.Imports) != 0 || len(empty.SwiftImports) != 0 || empty.Selection != nil || empty.Substitutions != nil || empty.VerifySamples != nil {
+	if len(empty.Imports) != 0 || len(empty.SwiftImports) != 0 || len(empty.AsyncFuncs) != 0 || len(empty.NonFinalThrowingMethods) != 0 || empty.Selection != nil || empty.Substitutions != nil || empty.VerifySamples != nil {
 		t.Errorf("a generation given no inputs recorded some: %+v", empty)
 	}
 }

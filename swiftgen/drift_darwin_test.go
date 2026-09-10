@@ -732,8 +732,12 @@ func TestGenArgsReplaysEveryRecordedInput(t *testing.T) {
 		Library:      "libx.dylib",
 		MinimumMacOS: "27.0",
 		SwiftImports: []string{"CoreAI"},
-		Imports:      []Import{{Module: "CoreAIRuntime", Path: "/tmp/CoreAIRuntime.swiftinterface", SHA256: "aa"}},
-		Selection:    &FileRef{Path: "/tmp/select.json", SHA256: "bb"},
+		AsyncFuncs:   []string{"ready", "resume"},
+		NonFinalThrowingMethods: []string{
+			"CoreAIDelegates.Service.configure:=Swift.Int#false->Swift.Int",
+		},
+		Imports:   []Import{{Module: "CoreAIRuntime", Path: "/tmp/CoreAIRuntime.swiftinterface", SHA256: "aa"}},
+		Selection: &FileRef{Path: "/tmp/select.json", SHA256: "bb"},
 		Substitutions: &FileRef{
 			Path:   "/tmp/subs.json",
 			SHA256: "cc",
@@ -744,6 +748,8 @@ func TestGenArgsReplaysEveryRecordedInput(t *testing.T) {
 	for _, want := range []string{
 		"-imports CoreAIRuntime=/tmp/CoreAIRuntime.swiftinterface",
 		"-swiftimports CoreAI",
+		"-async ready,resume",
+		"-nonfinal-throws CoreAIDelegates.Service.configure:=Swift.Int#false->Swift.Int",
 		"-select /tmp/select.json",
 		"-substitutions /tmp/subs.json",
 		"-verify-samples /tmp/verify-samples.json",
@@ -766,6 +772,12 @@ func TestGenArgsReplaysEveryRecordedInput(t *testing.T) {
 // arm64 only`.
 func genArgs(man Manifest, iface, out string) []string {
 	args := []string{"gen", "-macos", man.MinimumMacOS}
+	if len(man.AsyncFuncs) > 0 {
+		args = append(args, "-async", strings.Join(man.AsyncFuncs, ","))
+	}
+	if len(man.NonFinalThrowingMethods) > 0 {
+		args = append(args, "-nonfinal-throws", strings.Join(man.NonFinalThrowingMethods, ","))
+	}
 	if arch, _, ok := strings.Cut(man.Compatibility.Target, "-"); ok && arch != "" && arch != "arm64" {
 		args = append(args, "-arch", arch)
 	}

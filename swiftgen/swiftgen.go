@@ -2154,7 +2154,7 @@ func receiverParamsMatch(params []swiftinterface.Param, types, labels []string) 
 	for i, p := range params {
 		if p.Escaping {
 			s, why := (&Generator{}).paramShapeOf(p)
-			if why != "" || s.kind != shapeEscaping || p.InOut || s.goType != types[i] || p.Label != labels[i] {
+			if why != "" || s.kind != shapeEscaping || s.callbackFunc != "func(string)" || p.InOut || s.goType != types[i] || p.Label != labels[i] {
 				return false
 			}
 			continue
@@ -3448,8 +3448,11 @@ func (g *Generator) methodBinding(d *swiftinterface.Decl, gr *receiverGroup, typ
 		// own arm is in hasher.go.
 		return g.hashIntoMethodBinding(d, gr, typeName, goName)
 	}
-	params, labels, paramShapes, ok := g.receiverParamShapes(d.Params)
+	params, labels, paramShapes, ok := g.receiverMethodParamShapes(d.Params)
 	if !ok || len(d.Results) > 1 {
+		return MethodBinding{}, false
+	}
+	if !receiverCallbackMethodAllowed(d) {
 		return MethodBinding{}, false
 	}
 	// A Void result is the empty spelling, which the mangler writes as
@@ -3949,18 +3952,55 @@ func receiverParams(params []swiftinterface.Param) ([]string, []string, bool) {
 	return types, labels, ok
 }
 
-func (g *Generator) receiverParamShapes(params []swiftinterface.Param) ([]string, []string, []shape, bool) {
+func receiverHasEscaping(params []swiftinterface.Param) bool {
+	for _, p := range params {
+		if p.Escaping {
+			return true
+		}
+	}
+	return false
+}
+
+func receiverCallbackMethodAllowed(d *swiftinterface.Decl) bool {
+	if !receiverHasEscaping(d.Params) {
+		return true
+	}
+	return !d.IsThrows && !d.IsAsync && len(d.Results) == 1 && strings.TrimSpace(d.Results[0]) == "Swift.Int"
+}
+
+// receiverMethodParamShapes is the receiver-method subset that has an
+// emitted callback lifetime and call plan. Constructors use receiverParamShapes
+// and therefore refuse escaping closures: no constructor callback lifecycle is
+// qualified here.
+func (g *Generator) receiverMethodParamShapes(params []swiftinterface.Param) ([]string, []string, []shape, bool) {
 	types := make([]string, len(params))
 	labels := make([]string, len(params))
 	shapes := make([]shape, len(params))
 	for i, p := range params {
 		if p.Escaping {
 			s, why := g.paramShapeOf(p)
-			if why != "" || s.kind != shapeEscaping || p.InOut || paramOwnershipReason(i, p) != "" {
+			if why != "" || s.kind != shapeEscaping || s.callbackFunc != "func(string)" || p.InOut || paramOwnershipReason(i, p) != "" {
 				return nil, nil, nil, false
 			}
 			types[i], labels[i], shapes[i] = s.goType, p.Label, s
 			continue
+		}
+		types1, labels1, shapes1, ok := g.receiverParamShapes([]swiftinterface.Param{p})
+		if !ok {
+			return nil, nil, nil, false
+		}
+		types[i], labels[i], shapes[i] = types1[0], labels1[0], shapes1[0]
+	}
+	return types, labels, shapes, true
+}
+
+func (g *Generator) receiverParamShapes(params []swiftinterface.Param) ([]string, []string, []shape, bool) {
+	types := make([]string, len(params))
+	labels := make([]string, len(params))
+	shapes := make([]shape, len(params))
+	for i, p := range params {
+		if p.Escaping {
+			return nil, nil, nil, false
 		}
 		t, ok := receiverParamType(p.Type)
 		if !ok || p.InOut || (t != "int" && t != "int64" && t != "string" && t != "bool" && t != "float64" && t != "float32" && t != "OptionalInt") {

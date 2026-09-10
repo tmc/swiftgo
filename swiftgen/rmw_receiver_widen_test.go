@@ -98,7 +98,7 @@ func TestRmwReceiverParamsAdmit(t *testing.T) {
 		{"Swift.Float?", false, "", false},
 		{"Swift.String?", false, "", false},
 		{"Swift.Double?", false, "", false},
-		{"(Swift.String) -> Swift.Void", true, "*CallbackStringVoid", true},
+		{"(Swift.String) -> Swift.Void", true, "", false},
 	}
 	for _, c := range cases {
 		params := []swiftinterface.Param{{Label: "a", Type: c.swift, Escaping: c.escaping}}
@@ -116,6 +116,55 @@ func TestRmwReceiverParamsAdmit(t *testing.T) {
 		if !receiverParamsMatch(params, types, labels) {
 			t.Errorf("receiverParamsMatch does not match what receiverParams admitted for %s: the declaration would be bound and reported refused", c.swift)
 		}
+	}
+}
+
+func TestReceiverMethodStringCallbackParams(t *testing.T) {
+	g := Generator{}
+	for _, tc := range []struct {
+		name string
+		typ  string
+		want bool
+	}{
+		{"string argument", "(Swift.String) -> Swift.Void", true},
+		{"integer argument", "(Swift.Int) -> Swift.Int", false},
+		{"string result", "() -> Swift.String", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			params := []swiftinterface.Param{{Label: "callback", Type: tc.typ, Escaping: true}}
+			types, _, shapes, ok := g.receiverMethodParamShapes(params)
+			if ok != tc.want {
+				t.Fatalf("receiverMethodParamShapes(%q) ok = %t, want %t", tc.typ, ok, tc.want)
+			}
+			if ok && (len(types) != 1 || types[0] != "*CallbackStringVoid" || len(shapes) != 1 || shapes[0].callbackFunc != "func(string)") {
+				t.Fatalf("receiverMethodParamShapes(%q) = %v %#v", tc.typ, types, shapes)
+			}
+		})
+	}
+}
+
+func TestReceiverCallbackMethodScope(t *testing.T) {
+	base := swiftinterface.Decl{
+		Params:  []swiftinterface.Param{{Type: "(Swift.String) -> Swift.Void", Escaping: true}},
+		Results: []string{"Swift.Int"},
+	}
+	for _, tc := range []struct {
+		name string
+		edit func(*swiftinterface.Decl)
+		want bool
+	}{
+		{"value result", func(*swiftinterface.Decl) {}, true},
+		{"void result", func(d *swiftinterface.Decl) { d.Results = nil }, false},
+		{"throwing", func(d *swiftinterface.Decl) { d.IsThrows = true }, false},
+		{"async", func(d *swiftinterface.Decl) { d.IsAsync = true }, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			d := base
+			tc.edit(&d)
+			if got := receiverCallbackMethodAllowed(&d); got != tc.want {
+				t.Errorf("receiverCallbackMethodAllowed(%#v) = %t, want %t", d, got, tc.want)
+			}
+		})
 	}
 }
 

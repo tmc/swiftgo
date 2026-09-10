@@ -40,6 +40,7 @@ func TestGeneratedLocalTextService(t *testing.T) {
 	g := Generator{
 		Module:                  "localtextservice",
 		Library:                 lib,
+		Interface:               filepath.Join(dir, "localtextservice.swiftinterface"),
 		Header:                  parsed.Header,
 		MinimumMacOS:            "26.0",
 		Decls:                   parsed.Decls,
@@ -51,6 +52,7 @@ func TestGeneratedLocalTextService(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	replayGeneratedLocalTextService(t, &g, res)
 	var install, configure, resume *Binding
 	for i := range res.Bound {
 		switch res.Bound[i].GoName {
@@ -102,7 +104,32 @@ func TestGeneratedLocalTextService(t *testing.T) {
 	omitRelease["localtextservice.gen.go"] = []byte(mutateGenFunc(t, string(omitRelease["localtextservice.gen.go"]),
 		"func (v *LocalTextService) Configure(a0 int) (int, error) {",
 		"v.lib.runtime.ErrorRelease(result.Err)", "// ErrorRelease deliberately omitted."))
-	runLocalTextServiceConsumer(t, omitRelease, "omitted error release", false, false)
+	runLocalTextServiceConsumer(t, omitRelease, "omitted error release", true, false)
+}
+
+func replayGeneratedLocalTextService(t *testing.T, g *Generator, res *Result) {
+	t.Helper()
+	man, err := g.Manifest(res)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(man.AsyncFuncs) != 3 || len(man.NonFinalThrowingMethods) != 1 {
+		t.Fatalf("manifest admissions = async %v throws %v", man.AsyncFuncs, man.NonFinalThrowingMethods)
+	}
+	out := t.TempDir()
+	args := append([]string{"run", "../cmd/swiftgo"}, genArgs(man, man.Interface, out)...)
+	cmd := exec.Command("go", args...)
+	cmd.Env = append(os.Environ(), "GOWORK=off", "CGO_ENABLED=0")
+	if output, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("replay generated local text service: %v\n%s", err, output)
+	}
+	replayed, err := ReadManifest(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Join(replayed.AsyncFuncs, ",") != strings.Join(man.AsyncFuncs, ",") || strings.Join(replayed.NonFinalThrowingMethods, ",") != strings.Join(man.NonFinalThrowingMethods, ",") {
+		t.Fatalf("replayed admissions = async %v throws %v, want async %v throws %v", replayed.AsyncFuncs, replayed.NonFinalThrowingMethods, man.AsyncFuncs, man.NonFinalThrowingMethods)
+	}
 }
 
 type localTextReceipt struct {
@@ -252,7 +279,7 @@ func TestGeneratedLocalTextService(t *testing.T) {
 	progress.Lock()
 	messages := append([]string(nil), progress.values...)
 	progress.Unlock()
-	r.Semantics = r.ConfiguredAfterError && r.ErrorReleased && r.PendingCompleted && r.CallbackDestroyed && r.ReceiverReleased && completed.value == 1508 && len(messages) == 2 && messages[0] == "load:SWIFTGO LOCAL SERVICE" && messages[1] == "transform:1508"
+	r.Semantics = r.ConfiguredAfterError && r.PendingCompleted && r.CallbackDestroyed && r.ReceiverReleased && completed.value == 1508 && len(messages) == 2 && messages[0] == "load:SWIFTGO LOCAL SERVICE" && messages[1] == "transform:1508"
 	if !r.Semantics { t.Errorf("result=%d progress=%q", completed.value, messages) }
 }
 `

@@ -106,9 +106,11 @@ type Manifest struct {
 	// Library is a system image. A path into /System/Library is not an
 	// identity: its bytes live in the dyld shared cache and may change under
 	// the same path after an OS update.
-	LibraryIdentity *LibraryIdentity `json:"library_identity,omitempty"`
-	SwiftFlags      []string         `json:"swiftflags,omitempty"`
-	SwiftEnv        []string         `json:"swiftenv,omitempty"`
+	LibraryIdentity         *LibraryIdentity `json:"library_identity,omitempty"`
+	SwiftFlags              []string         `json:"swiftflags,omitempty"`
+	SwiftEnv                []string         `json:"swiftenv,omitempty"`
+	AsyncFuncs              []string         `json:"asyncfuncs,omitempty"`
+	NonFinalThrowingMethods []string         `json:"nonfinalthrows,omitempty"`
 
 	// Imports is the -imports list: the interfaces read for their public
 	// nominal kinds, so that an extension of a type from another module
@@ -356,16 +358,18 @@ func (g *Generator) Manifest(res *Result) (Manifest, error) {
 		pkg = strings.ToLower(g.Module)
 	}
 	man := Manifest{
-		Schema:                 manifestSchema,
-		Module:                 g.Module,
-		Package:                pkg,
-		MinimumMacOS:           g.MinimumMacOS,
-		Interface:              g.Interface,
-		Library:                g.Library,
-		SwiftFlags:             g.SwiftFlags,
-		SwiftEnv:               g.SwiftEnv,
-		SwiftImports:           g.SwiftImports,
-		SwiftReceiverFactories: g.SwiftReceiverFactories,
+		Schema:                  manifestSchema,
+		Module:                  g.Module,
+		Package:                 pkg,
+		MinimumMacOS:            g.MinimumMacOS,
+		Interface:               g.Interface,
+		Library:                 g.Library,
+		SwiftFlags:              g.SwiftFlags,
+		SwiftEnv:                g.SwiftEnv,
+		AsyncFuncs:              g.AsyncFuncs,
+		NonFinalThrowingMethods: g.NonFinalThrowingMethods,
+		SwiftImports:            g.SwiftImports,
+		SwiftReceiverFactories:  g.SwiftReceiverFactories,
 		Compatibility: Compatibility{
 			Generator:        "swiftgen",
 			Target:           g.Header.Target,

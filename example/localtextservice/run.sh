@@ -3,6 +3,7 @@ set -eu
 
 root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 cd "$root"
+export GOWORK=off CGO_ENABLED=0
 
 build=example/localtextservice/.build
 generated=example/localtextservice/generated
@@ -14,6 +15,7 @@ swiftc \
 	-emit-module \
 	-enable-library-evolution \
 	-language-mode 5 \
+	-target arm64-apple-macosx26.0 \
 	-module-name localtextservice \
 	-emit-module-path "$build/localtextservice.swiftmodule" \
 	-emit-module-interface \
@@ -28,4 +30,4 @@ go run ./cmd/swiftgo gen \
 	"$build/localtextservice.swiftinterface" localtextservice "$build/liblocaltextservice.dylib" \
 	-o "$generated"
 
-GOWORK=off CGO_ENABLED=0 go run -tags servicegenerated ./example/localtextservice/cmd/localtextservice
+go run -tags servicegenerated ./example/localtextservice/cmd/localtextservice
