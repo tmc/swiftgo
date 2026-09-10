@@ -82,6 +82,49 @@ func Census(root string) ([]Tag, error) {
 	return out, nil
 }
 
+// NegatedCensus walks root and returns every negated custom build tag (e.g. !tag),
+// sorted by tag name. Files are module-relative and sorted.
+func NegatedCensus(root string) ([]Tag, error) {
+	byTag := map[string][]string{}
+	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.IsDir() {
+			switch d.Name() {
+			case "testdata", ".git", ".claude", "node_modules":
+				return fs.SkipDir
+			}
+			return nil
+		}
+		if !strings.HasSuffix(path, ".go") {
+			return nil
+		}
+		neg, err := negatedConstraintNames(path)
+		if err != nil {
+			return err
+		}
+		rel, err := filepath.Rel(root, path)
+		if err != nil {
+			rel = path
+		}
+		for _, n := range neg {
+			byTag[n] = append(byTag[n], rel)
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	out := make([]Tag, 0, len(byTag))
+	for name, files := range byTag {
+		sort.Strings(files)
+		out = append(out, Tag{Name: name, Files: files})
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
+	return out, nil
+}
+
 // constraintNames returns the custom identifiers in a file's build-constraint
 // prologue. Only the prologue is read: a constraint comment is valid only
 // before the package clause, so scanning stops there. That also keeps the
@@ -130,6 +173,51 @@ func constraintNames(path string) ([]string, error) {
 				continue
 			}
 			names = append(names, tok)
+		}
+	}
+	return names, s.Err()
+}
+
+// negatedConstraintNames returns custom identifiers that are negated in a file's
+// build-constraint prologue (e.g. !swiftgenmutation, !swiftuioracle).
+func negatedConstraintNames(path string) ([]string, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+
+	var names []string
+	s := bufio.NewScanner(f)
+	s.Buffer(make([]byte, 0, 64*1024), 1024*1024)
+	for s.Scan() {
+		line := strings.TrimSpace(s.Text())
+		if strings.HasPrefix(line, "package ") {
+			break
+		}
+		var expr string
+		switch {
+		case strings.HasPrefix(line, "//go:build"):
+			expr = strings.TrimPrefix(line, "//go:build")
+		case strings.HasPrefix(line, "// +build"):
+			expr = strings.TrimPrefix(line, "// +build")
+		case strings.HasPrefix(line, "//+build"):
+			expr = strings.TrimPrefix(line, "//+build")
+		default:
+			continue
+		}
+		// In both //go:build and // +build, negation is represented with '!'.
+		// We match '!' followed immediately by the identifier token.
+		for _, tok := range strings.FieldsFunc(expr, func(r rune) bool {
+			return r == ' ' || r == '(' || r == ')' || r == ',' || r == '\t'
+		}) {
+			if strings.HasPrefix(tok, "!") {
+				ident := strings.TrimLeft(tok, "!")
+				if ident == "" || wellKnown[ident] {
+					continue
+				}
+				names = append(names, ident)
+			}
 		}
 	}
 	return names, s.Err()

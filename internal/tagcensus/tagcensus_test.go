@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 	"testing"
 )
 
@@ -79,12 +80,32 @@ func TestEveryBuildTagIsDeclared(t *testing.T) {
 		t.Fatal("census found NO custom build tags in a module known to have them — enumerator vacuous, refusing to evaluate")
 	}
 
-	var undeclared, stale []string
+	negatedTags, err := NegatedCensus(root)
+	if err != nil {
+		t.Fatalf("negated census: %v", err)
+	}
+	negatedMap := map[string][]string{}
+	for _, nt := range negatedTags {
+		negatedMap[nt.Name] = nt.Files
+	}
+
+	var undeclared, stale, unverifiedLaunchers []string
 	seen := map[string]bool{}
 	for _, tag := range tags {
 		seen[tag.Name] = true
-		if _, ok := declared[tag.Name]; !ok {
+		disp, ok := declared[tag.Name]
+		if !ok {
 			undeclared = append(undeclared, tag.Name+" ("+tag.Files[0]+", "+itoa(len(tag.Files))+" files)")
+			continue
+		}
+		// When a disposition asserts that the tag is executed by an untagged launcher,
+		// the module MUST contain an untagged runner file carrying a !<tag> constraint
+		// so it is excluded when the tagged suite runs, preventing runaway recursion.
+		if strings.Contains(disp, "launcher") && !strings.Contains(disp, "no untagged launcher") && !strings.Contains(disp, "No launcher") {
+			files := negatedMap[tag.Name]
+			if len(files) == 0 {
+				unverifiedLaunchers = append(unverifiedLaunchers, tag.Name)
+			}
 		}
 	}
 	for name := range declared {
@@ -94,12 +115,16 @@ func TestEveryBuildTagIsDeclared(t *testing.T) {
 	}
 	sort.Strings(undeclared)
 	sort.Strings(stale)
+	sort.Strings(unverifiedLaunchers)
 
 	if len(undeclared) > 0 {
 		t.Errorf("UNDECLARED BUILD TAGS — a tagged population nobody has decided about is invisible to `go test ./...`:\n  %v\nAdd each to `declared` with a disposition naming who runs it.", undeclared)
 	}
 	if len(stale) > 0 {
 		t.Errorf("DECLARED BUT ABSENT — these tags no longer exist in the tree, so their rows are stale claims:\n  %v", stale)
+	}
+	if len(unverifiedLaunchers) > 0 {
+		t.Errorf("CLAIMED LAUNCHER MISSING NEGATED CONSTRAINT — these tags claim an untagged launcher but have no file with !<tag>:\n  %v\nA launcher must be excluded from tagged runs by a !<tag> build constraint.", unverifiedLaunchers)
 	}
 	for _, tag := range tags {
 		t.Logf("tag %-18s %d files", tag.Name, len(tag.Files))
@@ -209,6 +234,120 @@ func TestCensusReadsLegacyPlusBuild(t *testing.T) {
 	}
 	if !legacy {
 		t.Fatalf("LEGACY // +build TAG NOT FOUND: census returned %v — a suite hidden behind the old syntax would be invisible to this gate, which is the failure it exists to prevent", tags)
+	}
+}
+
+// TestNegatedCensusFindsPlantedTag proves the negated tag enumerator finds !tag
+// across both //go:build and // +build constraint lines.
+func TestNegatedCensusFindsPlantedTag(t *testing.T) {
+	dir := t.TempDir()
+	sub := filepath.Join(dir, "pkg")
+	if err := os.MkdirAll(sub, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	srcModern := "//go:build darwin && arm64 && !zzplantednegatedmodern\n\npackage pkg\n"
+	if err := os.WriteFile(filepath.Join(sub, "modern.go"), []byte(srcModern), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	srcLegacy := "// +build darwin,!zzplantednegatedlegacy\n\npackage pkg\n"
+	if err := os.WriteFile(filepath.Join(sub, "legacy.go"), []byte(srcLegacy), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	tags, err := NegatedCensus(dir)
+	if err != nil {
+		t.Fatalf("negated census: %v", err)
+	}
+	var foundModern, foundLegacy bool
+	for _, tag := range tags {
+		if tag.Name == "zzplantednegatedmodern" {
+			foundModern = true
+		}
+		if tag.Name == "zzplantednegatedlegacy" {
+			foundLegacy = true
+		}
+		if tag.Name == "darwin" || tag.Name == "arm64" {
+			t.Errorf("well-known constraint %q reported as a custom negated tag", tag.Name)
+		}
+	}
+	if !foundModern {
+		t.Errorf("modern negated tag not found: %v", tags)
+	}
+	if !foundLegacy {
+		t.Errorf("legacy negated tag not found: %v", tags)
+	}
+}
+
+// TestLauncherRequiresNegatedConstraint verifies that claiming an untagged launcher
+// without a corresponding !<tag> constraint in the tree fails the launcher gate.
+func TestLauncherRequiresNegatedConstraint(t *testing.T) {
+	dir := t.TempDir()
+	sub := filepath.Join(dir, "pkg")
+	if err := os.MkdirAll(sub, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	// Write a file with a custom tag but no launcher file carrying !zzfaketag
+	src := "//go:build zzfaketag\n\npackage pkg\n"
+	if err := os.WriteFile(filepath.Join(sub, "tagged.go"), []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	tags, err := Census(dir)
+	if err != nil {
+		t.Fatalf("census: %v", err)
+	}
+	negatedTags, err := NegatedCensus(dir)
+	if err != nil {
+		t.Fatalf("negated census: %v", err)
+	}
+	negatedMap := map[string][]string{}
+	for _, nt := range negatedTags {
+		negatedMap[nt.Name] = nt.Files
+	}
+
+	// Pretend zzfaketag claims a launcher in declared
+	fakeDeclared := map[string]string{
+		"zzfaketag": "fake tag run by untagged launcher",
+	}
+
+	var unverified []string
+	for _, tag := range tags {
+		disp := fakeDeclared[tag.Name]
+		if strings.Contains(disp, "launcher") && !strings.Contains(disp, "no untagged launcher") && !strings.Contains(disp, "No launcher") {
+			if len(negatedMap[tag.Name]) == 0 {
+				unverified = append(unverified, tag.Name)
+			}
+		}
+	}
+	if len(unverified) != 1 || unverified[0] != "zzfaketag" {
+		t.Fatalf("expected zzfaketag to fail launcher validation, got: %v", unverified)
+	}
+
+	// Now add a launcher file with !zzfaketag and verify it passes
+	srcLauncher := "//go:build !zzfaketag\n\npackage pkg\n"
+	if err := os.WriteFile(filepath.Join(sub, "launcher_test.go"), []byte(srcLauncher), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	negatedTags2, err := NegatedCensus(dir)
+	if err != nil {
+		t.Fatalf("negated census 2: %v", err)
+	}
+	negatedMap2 := map[string][]string{}
+	for _, nt := range negatedTags2 {
+		negatedMap2[nt.Name] = nt.Files
+	}
+	var unverified2 []string
+	for _, tag := range tags {
+		disp := fakeDeclared[tag.Name]
+		if strings.Contains(disp, "launcher") && !strings.Contains(disp, "no untagged launcher") && !strings.Contains(disp, "No launcher") {
+			if len(negatedMap2[tag.Name]) == 0 {
+				unverified2 = append(unverified2, tag.Name)
+			}
+		}
+	}
+	if len(unverified2) != 0 {
+		t.Fatalf("expected launcher to be verified after adding !zzfaketag file, got: %v", unverified2)
 	}
 }
 
