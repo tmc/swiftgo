@@ -88,6 +88,10 @@ public struct StepIterator: IteratorProtocol {
 public func extractInt<T>(_ a: T) -> Swift.Int {
     (a as? Swift.Int) ?? -1
 }
+
+public func asyncAdd(_ a: Swift.Int, _ b: Swift.Int) async -> Swift.Int {
+    a + b
+}
 EOF
 
 cat << 'EOF' > substitutions.json
@@ -101,6 +105,7 @@ cat << 'EOF' > main.go
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -115,6 +120,7 @@ type ConsumerReceipt struct {
 	CallbackReceived string `json:"callback_received"`
 	GenericMinResult int    `json:"generic_min_result"`
 	IteratorItems    []int  `json:"iterator_items"`
+	AsyncResult      int    `json:"async_result"`
 	Status           string `json:"status"`
 }
 
@@ -288,6 +294,20 @@ func main() {
 	}
 	cleanup.IterClosed = true
 
+	// 5. Asynchronous completion
+	ctx := context.Background()
+	asyncVal, err := lib.AsyncAdd(ctx, 40, 2)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "async add: %v\n", err)
+		os.Exit(2)
+	}
+	if os.Getenv("PLANT_WRONG_ASYNC") == "1" {
+		asyncVal = 999
+	}
+	if asyncVal != 42 {
+		mismatches = append(mismatches, fmt.Sprintf("asyncAdd(40, 2) = %d, want 42", asyncVal))
+	}
+
 	// Explicitly close library Handle before emitting receipts
 	if err := lib.Close(); err != nil {
 		fmt.Fprintf(os.Stderr, "lib close: %v\n", err)
@@ -309,6 +329,7 @@ func main() {
 		CallbackReceived: cbMsg,
 		GenericMinResult: minInt,
 		IteratorItems:    items,
+		AsyncResult:      asyncVal,
 		Status:           "PASS",
 	}
 
@@ -347,6 +368,7 @@ echo "=== Running swiftgo gen ==="
     -macos 26.0 \
     -voidfuncs invokeCallback \
     -iterators StepIterator \
+    -async asyncAdd \
     -substitutions "$STAGE_DIR/substitutions.json" \
     "$STAGE_DIR/DownstreamService.swiftinterface" DownstreamService "$STAGE_DIR/libDownstreamService.dylib" \
     -o "$STAGE_DIR/generated")
@@ -380,7 +402,7 @@ if [ "$CLEANUP_COUNT" -ne 1 ]; then
     exit 1
 fi
 
-WANT_RECEIPT='DOWNSTREAM_RECEIPT {"store_result":142,"store_deinited":true,"callback_received":"hello:world","generic_min_result":18,"iterator_items":[1,2,3],"status":"PASS"}'
+WANT_RECEIPT='DOWNSTREAM_RECEIPT {"store_result":142,"store_deinited":true,"callback_received":"hello:world","generic_min_result":18,"iterator_items":[1,2,3],"async_result":42,"status":"PASS"}'
 GOT_RECEIPT=$(grep '^DOWNSTREAM_RECEIPT ' "$STAGE_DIR/logs/normal.log")
 if [ "$GOT_RECEIPT" != "$WANT_RECEIPT" ]; then
     echo "ERROR: receipt mismatch: got $GOT_RECEIPT, want $WANT_RECEIPT"
@@ -471,6 +493,19 @@ if ! classify_mutant_failure "$STAGE_DIR/logs/mutant_callback.log" 'callback mes
     exit 1
 fi
 echo "Planted wrong callback correctly classified with full workload cleanup."
+
+echo "=== Running negative control: planted wrong async ==="
+set +e
+PLANT_WRONG_ASYNC=1 "$STAGE_DIR/downstream_consumer" > "$STAGE_DIR/logs/mutant_async.log" 2>&1
+ASYNC_EXIT=$?
+set -e
+
+if ! classify_mutant_failure "$STAGE_DIR/logs/mutant_async.log" "asyncAdd(40, 2) = 999, want 42" "$ASYNC_EXIT"; then
+    echo "ERROR: planted wrong async was not correctly classified (exit $ASYNC_EXIT). Log:"
+    cat "$STAGE_DIR/logs/mutant_async.log"
+    exit 1
+fi
+echo "Planted wrong async correctly classified with full workload cleanup."
 
 echo "=== Running classifier rejection check: incomplete/partial cleanup ==="
 cat << 'EOF' > "$STAGE_DIR/logs/control_incomplete_cleanup.log"

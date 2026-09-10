@@ -31,6 +31,7 @@ swiftgo gen \
     -macos 26.0 \
     -voidfuncs invokeCallback \
     -iterators StepIterator \
+    -async asyncAdd \
     -substitutions substitutions.json \
     DownstreamService.swiftinterface DownstreamService libDownstreamService.dylib \
     -o ./generated
@@ -41,6 +42,7 @@ swiftgo gen \
 - `-macos <version>`: Minimum targeted macOS deployment version (required).
 - `-voidfuncs <list>`: Comma-separated top-level Void functions to bind with explicit lifecycle witnesses.
 - `-iterators <list>`: Comma-separated concrete types conforming to `IteratorProtocol` to bind with sequence cursor adapters.
+- `-async <list>`: Comma-separated top-level async functions qualified for generation.
 - `-substitutions <path>`: JSON file specifying concrete type substitutions for generic functions:
   ```json
   [
@@ -56,6 +58,7 @@ The external Go consumer imports the generated package and interacts through sta
 package main
 
 import (
+	"context"
 	"fmt"
 	"os"
 
@@ -129,6 +132,12 @@ func main() {
 		fmt.Printf("Item: %d\n", val)
 		_ = item.Close()
 	}
+
+	// 6. Asynchronous completion
+	ctx := context.Background()
+	asyncVal, err := lib.AsyncAdd(ctx, 40, 2)
+	if err != nil { panic(err) }
+	fmt.Printf("Async result: %d\n", asyncVal)
 }
 ```
 
@@ -138,4 +147,4 @@ func main() {
 - **Callbacks & Fallback Behavior**: Lent Go closures for supported signatures (in this example, escaping `(Swift.String) -> Void` via `NewCallbackStringVoid`) are tracked in an internal runtime callback table. When `cb.Close()` or `lib.Close()` is called, the registered closure reference is revoked. Subsequent invocations from Swift safely no-op without invoking the revoked Go closure or faulting.
 - **Generic Values**: `*GenericValueOf<T>` allocates a buffer sized to the substituted type's value witness table and must be released with `Close()`.
 - **Iterators**: `Iterator.Next()` yields an item container that owns temporary result storage; each item must be closed before or after advancing.
-
+- **Asynchronous Calls**: Asynchronous functions accept a `context.Context` and park the calling goroutine (without blocking an OS thread) until Swift task execution completes. Cancelling the context cooperatively notifies the underlying Swift task before enqueue.
