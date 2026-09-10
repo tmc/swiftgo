@@ -53,10 +53,14 @@ var declared = map[string]string{
 		"where it was already dead; here it is the thing under probe, so the " +
 		"source is parked verbatim rather than rewritten into a probe that no " +
 		"longer probes",
-	"bindingbridgeexample": "example SwiftUI binding bridge demonstration binary in example/bindingbridge",
-	"coremlservice":        "CoreML linear model workload harness and classifier suite in example/coremlservice",
-	"servicegenerated":     "local text service demonstration binary in example/localtextservice",
-	"textserviceapp":       "interactive SwiftUI text service application runner and tests in example/textserviceapp",
+	"bindingbridgeexample": "demonstration binary for SwiftUI binding bridge in example/bindingbridge; " +
+		"there is no untagged launcher — run manually or via package-app.sh for UI validation",
+	"coremlservice": "CoreML linear model workload harness and classifier suite in example/coremlservice; " +
+		"executed by parent runner TestCoreMLLinearService_Children and downstream workload tests",
+	"servicegenerated": "demonstration binary for local text service in example/localtextservice; " +
+		"there is no untagged launcher — executed by run.sh during demonstration runs",
+	"textserviceapp": "interactive SwiftUI text service application runner and tests in example/textserviceapp; " +
+		"executed by test-controls.sh and parent Go runner TestTextServiceAppSemanticControl",
 }
 
 func TestEveryBuildTagIsDeclared(t *testing.T) {
