@@ -87,3 +87,76 @@ func TestClassReceiverDeduplication(t *testing.T) {
 		t.Errorf("expected 1 'func (v *Worker) RetainCount()', got %d", n)
 	}
 }
+
+func TestClassResultOnlyControl(t *testing.T) {
+	// A generator where a class shape is returned by a bound function with NO
+	// receiver must emit the wrapper struct, check, Close, and inspection methods once.
+	g := &Generator{Module: "TestMod"}
+	res := &Result{
+		Bound: []Binding{
+			{
+				ResultShape: shape{
+					kind:       shapeClassRef,
+					structName: "Worker",
+					goType:     "*Worker",
+					swift:      "TestMod.Worker",
+				},
+			},
+		},
+	}
+
+	var b bytes.Buffer
+	g.emitOwnedClasses(&b, "testmod", res)
+	for _, r := range res.Receivers {
+		g.emitReceiver(&b, "testmod", r)
+	}
+	out := b.String()
+
+	if n := strings.Count(out, "type Worker struct"); n != 1 {
+		t.Errorf("expected 1 'type Worker struct', got %d\nOutput:\n%s", n, out)
+	}
+	if n := strings.Count(out, "func (v *Worker) check("); n != 1 {
+		t.Errorf("expected 1 'func (v *Worker) check(', got %d", n)
+	}
+	if n := strings.Count(out, "func (v *Worker) Close()"); n != 1 {
+		t.Errorf("expected 1 'func (v *Worker) Close()', got %d", n)
+	}
+	if n := strings.Count(out, "func (v *Worker) TypeName()"); n != 1 {
+		t.Errorf("expected 1 'func (v *Worker) TypeName()', got %d", n)
+	}
+}
+
+func TestClassReceiverOnlyControl(t *testing.T) {
+	// A generator where a class is declared as a receiver with NO returning
+	// bound function must emit the wrapper struct, check, Close, and inspection methods once.
+	g := &Generator{Module: "TestMod"}
+	res := &Result{
+		Receivers: []ReceiverBinding{
+			{
+				GoName:   "Worker",
+				TypeName: "Worker",
+				IsClass:  true,
+			},
+		},
+	}
+
+	var b bytes.Buffer
+	g.emitOwnedClasses(&b, "testmod", res)
+	for _, r := range res.Receivers {
+		g.emitReceiver(&b, "testmod", r)
+	}
+	out := b.String()
+
+	if n := strings.Count(out, "type Worker struct"); n != 1 {
+		t.Errorf("expected 1 'type Worker struct', got %d\nOutput:\n%s", n, out)
+	}
+	if n := strings.Count(out, "func (v *Worker) check("); n != 1 {
+		t.Errorf("expected 1 'func (v *Worker) check(', got %d", n)
+	}
+	if n := strings.Count(out, "func (v *Worker) Close()"); n != 1 {
+		t.Errorf("expected 1 'func (v *Worker) Close()', got %d", n)
+	}
+	if n := strings.Count(out, "func (v *Worker) TypeName()"); n != 1 {
+		t.Errorf("expected 1 'func (v *Worker) TypeName()', got %d", n)
+	}
+}
