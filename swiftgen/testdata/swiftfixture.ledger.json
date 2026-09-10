@@ -2,7 +2,7 @@
   "schema_version": 2,
   "provenance": {
     "kind": "verified reproduction",
-    "verified_at_commit": "51bae30d0ea8ab0a943936beddf1fe3fe8253f7e",
+    "verified_at_commit": "2983f8f80d7477df228e1b5b522db016e46e91d7",
     "host": "m4max.local",
     "swift_compiler": "swift-driver version: 1.148.6 Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)\nTarget: arm64-apple-macosx26.0",
     "target": "arm64-apple-macosx26.0",
@@ -10,13 +10,13 @@
     "sdk_version": "26.5",
     "sdk_build": "25F70",
     "source_path": "internal/fixture/fixture.swift",
-    "source_sha256": "349c0c5e64a9877b116bbca1877b0ad010b2e743501f7df5fe045ff76b4d8685",
-    "interface_sha256": "1328fa31ad278f13c292ec138a92cfffc7fc220de8db4c72070f5bdf7726e2f9",
+    "source_sha256": "0b7c4ed4c33d11b39a256fa43b55a7761e05ca21f8b8e2017243e840234bf03c",
+    "interface_sha256": "c733c855563de57fdeb2a438cfeed10b7f4953fd077a9da43f09f04502450344",
     "hash_recipe": "sha256(source bytes); sha256(compiler-emitted .swiftinterface bytes)",
     "recipe": "SWIFTGO_GENERATED_OUT=$PWD/scratch/generated SWIFTGO_CONFORMANCE_OUT=$PWD/scratch/swiftfixture-conformance.json go test ./swiftgen -run '^(TestB0LedgerGate|TestReceiverPropertyTypeSoleCounterfactual|TestReceiverPropertyTypeSoleCounterfactualMoves|TestSwiftUIFirstBlockerCensus|TestInitializerCensus)$' -count=1 -timeout 90m -v"
   },
   "module": "swiftfixture",
-  "total": 891,
+  "total": 896,
   "declarations": [
     {
       "index": 0,
@@ -4873,6 +4873,34 @@
       "index": 890,
       "identity": "swiftfixture..g3xTrackedCode:=T#false-\u003eSwift.Int",
       "verdict": "accepted"
+    },
+    {
+      "index": 891,
+      "identity": "swiftfixture.G4xSelectable.g4xLesser:=Self#false:=Self#false-\u003eSelf",
+      "verdict": "refused",
+      "reason": "metatype-self: static method; self is type metadata, which is not obtained"
+    },
+    {
+      "index": 892,
+      "identity": "swiftfixture.ext:Int.g4xLesser:=Swift.Int#false:=Swift.Int#false-\u003eSwift.Int",
+      "verdict": "refused",
+      "reason": "unsupported-shape: member of extension Swift.Int; extension target is foreign module"
+    },
+    {
+      "index": 893,
+      "identity": "swiftfixture.ext:T2axInline.g4xLesser:=swiftfixture.T2axInline#false:=swiftfixture.T2axInline#false-\u003eswiftfixture.T2axInline",
+      "verdict": "refused",
+      "reason": "unsupported-shape: member of extension swiftfixture.T2axInline; extension has conformance"
+    },
+    {
+      "index": 894,
+      "identity": "swiftfixture..g4xLesser:=T#false:=T#false-\u003eT",
+      "verdict": "accepted"
+    },
+    {
+      "index": 895,
+      "identity": "swiftfixture..g4xFirst:=T#false:=T#false-\u003eT",
+      "verdict": "accepted"
     }
   ],
   "reason_histogram": {
@@ -4899,7 +4927,7 @@
     "key-path: key path parameter; the value is a runtime-built class instance no binding constructs": 5,
     "key-path: key path result; the value is a runtime-built class instance no binding constructs": 5,
     "key-path: reference-writable key path parameter; the class-root setter is unmeasured": 1,
-    "metatype-self: static method; self is type metadata, which is not obtained": 8,
+    "metatype-self: static method; self is type metadata, which is not obtained": 9,
     "metatype-self: static property of non-final class AccClass; the self register is measured for a non-generic struct and for a non-generic final class, and an overridable type's static member is not measured": 1,
     "metatype-self: static property of non-final class DestroyTracker; the self register is measured for a non-generic struct and for a non-generic final class, and an overridable type's static member is not measured": 1,
     "metatype-self: static property of non-final class SwiftarrayxTracker; the self register is measured for a non-generic struct and for a non-generic final class, and an overridable type's static member is not measured": 1,
@@ -4962,6 +4990,7 @@
     "unmeasured: variadic of Swift.UInt8, which Swift passes as an Array: Array of Swift.UInt8 parameter; the measured elements are Int, Int64, Double and Float": 1,
     "unsupported property type": 15,
     "unsupported-shape: member of extension Foundation.UUID; extension target is foreign module": 2,
+    "unsupported-shape: member of extension Swift.Int; extension target is foreign module": 1,
     "unsupported-shape: member of extension swiftfixture.D1xInputs; extension target is a protocol; witness and conforming-self dispatch are unmeasured": 1,
     "unsupported-shape: member of extension swiftfixture.D1xThunkBase; extension target is not a final class": 4,
     "unsupported-shape: member of extension swiftfixture.SwiftwitnessxImpl; extension has conformance": 2,
@@ -4969,6 +4998,7 @@
     "unsupported-shape: member of extension swiftfixture.SwiftwitnessyShapes; extension target is a protocol; witness and conforming-self dispatch are unmeasured": 1,
     "unsupported-shape: member of extension swiftfixture.T1cxBox; extension has conformance": 3,
     "unsupported-shape: member of extension swiftfixture.T1cxElem; extension has conformance": 1,
+    "unsupported-shape: member of extension swiftfixture.T2axInline; extension has conformance": 1,
     "unsupported-type: vector argument Swift.SIMD4\u003cSwift.Double\u003e has no measured register lowering; only SIMD4\u003cFloat\u003e is measured": 1
   }
 }
