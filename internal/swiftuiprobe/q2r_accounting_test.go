@@ -2,7 +2,8 @@ package swiftuiprobe
 
 import (
 	"bytes"
-	"context"
+	"fmt"
+	"os"
 	"os/exec"
 	"strings"
 	"testing"
@@ -265,19 +266,71 @@ func TestQ2RTableKeepsUnscreenedEvidence(t *testing.T) {
 	}
 }
 
-// TestQ2ROuterTimeoutAccounting executes a real bounded child process that times
-// out against its deadline, proving that an outer timeout path preserves raw
-// output, sets normalized deadline detail, and enters the table as an
-// UNSCREENED row without aborting early.
-func TestQ2ROuterTimeoutAccounting(t *testing.T) {
-	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, "/bin/sh", "-c", "printf 'swiftgo probe start\\n'; sleep 2; printf 'swiftgo probe finish\\n'")
-	out, err := cmd.CombinedOutput()
-	if ctx.Err() == nil {
-		t.Fatal("outer context did not time out")
+// TestQ2ROuterTimeoutChild is run as a bounded child process by TestQ2ROuterTimeoutAccounting.
+func TestQ2ROuterTimeoutChild(t *testing.T) {
+	if os.Getenv("SWIFTGO_Q2R_TIMEOUT_CHILD") != "1" {
+		t.Skip("skipping outer timeout child; set SWIFTGO_Q2R_TIMEOUT_CHILD=1 to run")
 	}
-	out = append(out, []byte("\nchild z4 exceeded the outer deadline 50ms after 50ms\n")...)
+	fmt.Println("swiftgo probe start")
+	time.Sleep(5 * time.Second)
+	fmt.Println("swiftgo probe finish")
+}
+
+type safeRecorderT struct {
+	*testing.T
+	fatalCalled bool
+	fatalMsg    string
+}
+
+func (r *safeRecorderT) Fatalf(format string, args ...any) {
+	r.fatalCalled = true
+	r.fatalMsg = fmt.Sprintf(format, args...)
+}
+
+func (r *safeRecorderT) Fatal(args ...any) {
+	r.fatalCalled = true
+	r.fatalMsg = fmt.Sprint(args...)
+}
+
+// TestQ2ROuterTimeoutAccounting executes the production runChildWithDeadline
+// path against a real bounded child process that times out, proving:
+//  1. The legacy fatal runner path WOULD call Fatalf before return (planted control).
+//  2. The accounting runner path (fatalOnDeadline=false) returns cleanly without Fatalf.
+//  3. Raw start output is preserved and the deadline reason is classified as UNSCREENED.
+//  4. A subsequent row in the table still executes and the table audits clean.
+func TestQ2ROuterTimeoutAccounting(t *testing.T) {
+	// 1. Planted control: verify that fatalOnDeadline=true calls Fatalf on outer timeout.
+	recFatal := &safeRecorderT{T: t}
+	_, fatalErr := runChildWithDeadline(recFatal, "TestQ2ROuterTimeoutChild", 80*time.Millisecond, true,
+		[]string{"SWIFTGO_Q2R_TIMEOUT_CHILD=1"}, "-test.run=^TestQ2ROuterTimeoutChild$")
+	if fatalErr == nil {
+		t.Fatal("child did not encounter deadline timeout")
+	}
+	if !recFatal.fatalCalled {
+		t.Fatal("planted fatal runner did not call Fatalf on outer deadline timeout")
+	}
+	if !strings.Contains(recFatal.fatalMsg, "exceeded the outer deadline") {
+		t.Fatalf("fatalMsg = %q, want 'exceeded the outer deadline'", recFatal.fatalMsg)
+	}
+
+	// 2. Production accounting path: fatalOnDeadline=false returns out and err without Fatalf.
+	recSafe := &safeRecorderT{T: t}
+	out, err := runChildWithDeadline(recSafe, "TestQ2ROuterTimeoutChild", 80*time.Millisecond, false,
+		[]string{"SWIFTGO_Q2R_TIMEOUT_CHILD=1"}, "-test.run=^TestQ2ROuterTimeoutChild$")
+	if err == nil {
+		t.Fatal("accounting runner did not return timeout error")
+	}
+	if recSafe.fatalCalled {
+		t.Fatalf("accounting runner called Fatalf unexpectedly: %s", recSafe.fatalMsg)
+	}
+	if !bytes.Contains(out, []byte("swiftgo probe start")) {
+		t.Fatalf("raw evidence missing starting child output: %q", out)
+	}
+	if !bytes.Contains(out, []byte("exceeded the outer deadline")) {
+		t.Fatalf("raw evidence missing deadline notice: %q", out)
+	}
+
+	// 3. Normalization and classification into q2rStatus.
 	st := q2rStatusOf(err)
 	if st.exited {
 		t.Fatalf("timed out child reported as exited: %+v", st)
@@ -293,14 +346,18 @@ func TestQ2ROuterTimeoutAccounting(t *testing.T) {
 		t.Fatalf("reason = %q, want 'child timed out'", reason)
 	}
 
-	tb := newQ2RTable([]string{"clone", "z4"})
-	tb.add("clone", []byte("swiftgo Q2R clone active\n"), exit0)
+	// 4. Insert row into table and prove a subsequent row still executes and records cleanly.
+	tb := newQ2RTable([]string{"z4", "clone"})
 	tb.add("z4", out, st)
+	tb.add("clone", []byte("swiftgo Q2R clone active\n"), exit0)
 	if err := tb.audit(); err != nil {
 		t.Fatalf("table audit failed after outer timeout: %v", err)
 	}
 	if got := tb.outcome("z4"); got != q2rUnscreened {
 		t.Fatalf("z4 outcome = %v, want UNSCREENED", got)
+	}
+	if got := tb.outcome("clone"); got != q2rUpdated {
+		t.Fatalf("clone outcome = %v, want UPDATED", got)
 	}
 	unscreened := tb.unscreened()
 	if len(unscreened) != 1 || unscreened[0].variant != "z4" {
@@ -311,9 +368,6 @@ func TestQ2ROuterTimeoutAccounting(t *testing.T) {
 	}
 	if !bytes.Contains(unscreened[0].evidence, []byte("swiftgo probe start")) {
 		t.Fatalf("raw evidence missing starting output: %q", unscreened[0].evidence)
-	}
-	if !bytes.Contains(unscreened[0].evidence, []byte("exceeded the outer deadline")) {
-		t.Fatalf("raw evidence missing deadline notice: %q", unscreened[0].evidence)
 	}
 }
 
