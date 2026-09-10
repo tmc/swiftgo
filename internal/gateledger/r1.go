@@ -173,7 +173,7 @@ func ReadR1Report(path string) (R1Report, error) {
 type R1Probe struct {
 	RuntimeRecords []*runtimematrix.Record
 	Section5       State
-	RootParity     State
+	S6RFreeze      State
 	F1             State
 	F1Detail       string
 	F2             State
@@ -215,7 +215,11 @@ func DeriveR1(commit, tree, host, goVersion, sdk string, p R1Probe) R1Report {
 	}
 	clauses := []R1Clause{
 		{Number: 1, Name: "Section 5 is green", Pass: section5, Detail: section5Detail},
-		{Number: 2, Name: "M0 root parity is 100%", Pass: p.RootParity == Pass, Detail: string(p.RootParity)},
+		// The roadmap amendment withdrew "M0 root parity is 100%" and replaced it
+		// with the S6-R freeze. Naming the withdrawn claim here would report a
+		// parity this project does not measure. See
+		// docs/specs/generic-interop-roadmap-2026-08-14.md:476.
+		{Number: 2, Name: "S6-R freeze is green", Pass: p.S6RFreeze == Pass, Detail: string(p.S6RFreeze)},
 		{Number: 3, Name: "F1 is green", Pass: p.F1 == Pass, Detail: p.F1Detail},
 		{
 			Number: 4,

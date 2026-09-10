@@ -17,7 +17,7 @@ func TestDeriveR1PlantedControls(t *testing.T) {
 	null := R1Probe{
 		RuntimeRecords: []*runtimematrix.Record{good, second},
 		Section5:       Pass,
-		RootParity:     Pass,
+		S6RFreeze:      Pass,
 		F1:             Pass,
 		F1Detail:       "all selected consumers passed",
 		F2:             Pass,
@@ -369,5 +369,34 @@ func completeRuntimeRecord(product, build, hardware string) *runtimematrix.Recor
 			Add: "pass", Reset: "pass", AddAfterReset: "pass", Quit: "pass",
 			FinalTeardown: "pass", ObservedBy: "test observer",
 		},
+	}
+}
+
+// TestR1Clause2NamesTheReplacementContract pins clause 2's report name. The
+// clause is derived by running TestS6RFreeze (cmd/gateledger/r1.go), but it
+// used to print "M0 root parity is 100%". That name asserts the very claim the
+// roadmap amendment withdrew: the 390 generic census rows are not adjudicated,
+// so no root-parity figure exists to be 100%. A green clause 2 means the S6-R
+// freeze holds, and the report has to say so.
+func TestR1Clause2NamesTheReplacementContract(t *testing.T) {
+	probe := R1Probe{
+		RuntimeRecords: []*runtimematrix.Record{
+			completeRuntimeRecord("26.6.1", "25G90", "Mac15,3"),
+			completeRuntimeRecord("27.0", "26A100", "Mac17,2"),
+		},
+		Section5:  Pass,
+		S6RFreeze: Pass,
+		F1:        Pass,
+		F2:        Pass,
+		Generated: GeneratedCitationAccounting{Asserted: 1, Recipes: 1, Mentions: 1},
+	}
+	name := DeriveR1("deadbeef", "clean", "decoy/darwin/arm64", "go1.test", "SDK.test", probe).Clauses[1].Name
+	if name != "S6-R freeze is green" {
+		t.Errorf("clause 2 name = %q; want the S6-R replacement contract", name)
+	}
+	if strings.Contains(name, "root parity") {
+		t.Errorf("clause 2 name %q reports a root parity the project does not measure; "+
+			"the amendment replaced it with the S6-R freeze "+
+			"(docs/specs/generic-interop-roadmap-2026-08-14.md:476)", name)
 	}
 }

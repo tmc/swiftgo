@@ -30,7 +30,7 @@ func r1Run(out string) error {
 		{"./swiftgen", "TestB0LedgerGate$"},
 		{"./internal/census", "TestM0CensusGate"},
 	})
-	rootParity, rootParityErr := deriveCommands("R1 clause 2 replacement contract", []testCommand{
+	s6rFreeze, s6rFreezeErr := deriveCommands("R1 clause 2 replacement contract", []testCommand{
 		{"./internal/census", "TestS6RFreeze"},
 	})
 	f1, f1Err := deriveCommands("R1 clause 3", []testCommand{
@@ -71,7 +71,7 @@ func r1Run(out string) error {
 	report := gateledger.DeriveR1(commit, tree, gateledger.HostIdentity(), runtime.Version(), gateledger.SDKIdentity(), gateledger.R1Probe{
 		RuntimeRecords: records,
 		Section5:       section5,
-		RootParity:     rootParity,
+		S6RFreeze:      s6rFreeze,
 		F1:             f1,
 		F1Detail:       stateDetail(f1, f1Err),
 		F2:             f2,
@@ -89,7 +89,7 @@ func r1Run(out string) error {
 		err  error
 	}{
 		{"clause 1 local controls", section5Err},
-		{"clause 2 replacement contract", rootParityErr},
+		{"clause 2 replacement contract", s6rFreezeErr},
 		{"clause 4", f2Err},
 	} {
 		if item.err != nil {
