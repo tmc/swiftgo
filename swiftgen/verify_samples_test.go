@@ -268,10 +268,14 @@ func TestReceiverSampleCallback(t *testing.T) {
 	if got := receiverSampleGo("*CallbackStringVoid", 0, 0); got != "sampleCallbackStringVoid(func(string) {})" {
 		t.Fatalf("receiverSampleGo = %q, want \"sampleCallbackStringVoid(func(string) {})\"", got)
 	}
-	defer func() {
-		if r := recover(); r == nil {
-			t.Fatal("expected panic on unhandled receiver sample type, got nil")
-		}
-	}()
-	receiverSampleGo("UnsupportedType", 0, 0)
+	assertPanic := func(name string, fn func()) {
+		defer func() {
+			if r := recover(); r == nil {
+				t.Fatalf("expected panic on unhandled %s receiver sample type, got nil", name)
+			}
+		}()
+		fn()
+	}
+	assertPanic("Go", func() { receiverSampleGo("UnsupportedType", 0, 0) })
+	assertPanic("Swift", func() { receiverSampleSwift("UnsupportedType", 0, 0) })
 }

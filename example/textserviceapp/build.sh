@@ -19,6 +19,8 @@ swiftc -emit-library -emit-module -emit-module-interface-path "$build/localtexts
   -o "$build/liblocaltextservice.dylib" "$root/example/localtextservice/service.swift"
 
 go run "$root/cmd/swiftgo" gen -macos 26.0 \
+  -swiftflags "-I,$build,-L,$build,-ltextserviceui" \
+  -swiftenv "DYLD_LIBRARY_PATH=$build" \
   -voidfuncs installInput,installMode,installResult,installRequest,installClose,installNull,clearInput,clearMode,clearResult,clearRequest,clearClose,writeInput,writeMode,showServiceApp,runServiceApp,closeServiceApp,triggerServiceApp,triggerServiceAppAlternate,scheduleServiceAppRefresh,scheduleCloseServiceApp,setCallbackRetirementEnabled,repairRetiredServiceCallbacks,dropRetiredServiceApp \
   "$build/textserviceui.swiftinterface" textserviceui "$build/libtextserviceui.dylib" \
   -o "$generated/textserviceui"
