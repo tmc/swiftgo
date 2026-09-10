@@ -9,6 +9,10 @@ private var textFieldWindowDelegate: TextFieldWindowDelegate?
 private var textFieldModel: TextFieldModel?
 private var retiredTextFieldModel: TextFieldModel?
 private var lastTextFieldUpdateCount = 0
+private var staleTextFieldActionCount = 0
+private var callbackRetirementEnabled = true
+private var heldTextFieldActionCount = 0
+private var heldTextFieldActions: [() -> Void] = []
 
 // CallbackHolder is the cross-language ownership boundary. SwiftUI may retain
 // a Binding closure after window close, but retiring the holder releases the
@@ -23,6 +27,7 @@ private final class CallbackHolder {
     }
 
     func retire() {
+        guard callbackRetirementEnabled else { return }
         get = nil
         set = nil
     }
@@ -30,7 +35,7 @@ private final class CallbackHolder {
 
 public final class BindingBox {
     fileprivate let binding: Binding<String>
-    private let callbacks: CallbackHolder
+    fileprivate let callbacks: CallbackHolder
 
     fileprivate init(get: @escaping () -> String, set: @escaping (String) -> Void) {
         let callbacks = CallbackHolder(get: get, set: set)
@@ -63,17 +68,23 @@ private final class TextFieldWindowDelegate: NSObject, NSWindowDelegate {
 
 private final class TextFieldModel: ObservableObject {
     let binding: Binding<String>
+    private let callbacks: CallbackHolder
     @Published var revision = 0
     private(set) var updates = 0
 
-    init(binding: Binding<String>) {
+    init(binding: Binding<String>, callbacks: CallbackHolder) {
         self.binding = binding
+        self.callbacks = callbacks
     }
 
     func apply(_ value: String) {
         binding.wrappedValue = value
         updates += 1
         revision += 1
+    }
+
+    func retireCallbacks() {
+        callbacks.retire()
     }
 }
 
@@ -148,7 +159,7 @@ public func showTextField() {
     let app = NSApplication.shared
     app.setActivationPolicy(.regular)
 
-    let model = TextFieldModel(binding: bindingA.binding)
+    let model = TextFieldModel(binding: bindingA.binding, callbacks: bindingA.callbacks)
     let view = NSHostingView(rootView: BridgeTextField(model: model))
     let window = NSWindow(
         contentRect: NSRect(x: 0, y: 0, width: 420, height: 150),
@@ -197,15 +208,65 @@ public func textFieldUpdateCount() -> Int {
 }
 
 public func scheduleA(_ value: String, afterMilliseconds: Int) {
-    DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(afterMilliseconds)) {
-        textFieldModel?.apply(value)
+    weak let model = textFieldModel
+    let action = {
+        guard let model, textFieldModel === model else {
+            staleTextFieldActionCount += 1
+            return
+        }
+        model.apply(value)
     }
+    scheduleTextFieldAction(action, afterMilliseconds: afterMilliseconds)
 }
 
 public func scheduleCloseTextField(afterMilliseconds: Int) {
-    DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(afterMilliseconds)) {
-        textFieldWindow?.close()
+    weak let window = textFieldWindow
+    let action = {
+        guard let window, textFieldWindow === window else {
+            staleTextFieldActionCount += 1
+            return
+        }
+        window.close()
     }
+    scheduleTextFieldAction(action, afterMilliseconds: afterMilliseconds)
+}
+
+private func scheduleTextFieldAction(_ action: @escaping () -> Void, afterMilliseconds: Int) {
+    if heldTextFieldActionCount > 0 {
+        heldTextFieldActionCount -= 1
+        heldTextFieldActions.append(action)
+        return
+    }
+    DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(afterMilliseconds), execute: action)
+}
+
+public func textFieldStaleActionCount() -> Int {
+    staleTextFieldActionCount
+}
+
+// holdNextTextFieldActions and releaseHeldTextFieldActions are generated
+// controls for firing delayed actions after a window has been reopened.
+public func holdNextTextFieldActions(_ count: Int) {
+    heldTextFieldActionCount = count
+}
+
+public func releaseHeldTextFieldActions() {
+    let actions = heldTextFieldActions
+    heldTextFieldActions.removeAll()
+    actions.forEach { $0() }
+}
+
+// setCallbackRetirementEnabled is a generated-control hook. Production keeps
+// retirement enabled; tests disable only this holder release to prove that the
+// retained SwiftUI Binding otherwise keeps Go callback owners live.
+public func setCallbackRetirementEnabled(_ enabled: Bool) {
+    callbackRetirementEnabled = enabled
+}
+
+// repairRetiredTextFieldCallbacks is a generated-control hook that reaches
+// the holder retained by the closed window's cached Binding.
+public func repairRetiredTextFieldCallbacks() {
+    retiredTextFieldModel?.retireCallbacks()
 }
 
 public func readRetiredTextField() -> String {

@@ -67,7 +67,7 @@ func TestBindingBridgeGeneratedConsumer(t *testing.T) {
 	g := Generator{
 		Module: "bindingbridge", Header: parsed.Header, MinimumMacOS: "26.0", Library: lib,
 		Decls: parsed.Decls, Probe: resolveAll,
-		VoidFuncs: []string{"installA", "installB", "installNull", "writeA", "writeB", "clearA", "clearB", "showTextField", "runTextField", "closeTextField", "scheduleA", "scheduleCloseTextField", "writeRetiredTextField", "dropRetiredTextField"},
+		VoidFuncs: []string{"installA", "installB", "installNull", "writeA", "writeB", "clearA", "clearB", "showTextField", "runTextField", "closeTextField", "scheduleA", "scheduleCloseTextField", "holdNextTextFieldActions", "releaseHeldTextFieldActions", "writeRetiredTextField", "dropRetiredTextField", "setCallbackRetirementEnabled", "repairRetiredTextFieldCallbacks"},
 	}
 	res, err := g.Generate()
 	if err != nil {
@@ -79,7 +79,7 @@ func TestBindingBridgeGeneratedConsumer(t *testing.T) {
 		}
 	}
 	src := string(res.Files["bindingbridge.gen.go"])
-	for _, want := range []string{"type CallbackString struct", "type CallbackStringVoid struct", "LendEscapingStringFunc", "LendEscapingStringArgFunc", "func (lib *Handle) ShowTextField() error", "func (lib *Handle) ReadRetiredTextField() (string, error)", "func (lib *Handle) IsMainThread() (bool, error)"} {
+	for _, want := range []string{"type CallbackString struct", "type CallbackStringVoid struct", "LendEscapingStringFunc", "LendEscapingStringArgFunc", "func (lib *Handle) ShowTextField() error", "func (lib *Handle) ReadRetiredTextField() (string, error)", "func (lib *Handle) TextFieldStaleActionCount() (int, error)", "func (lib *Handle) HoldNextTextFieldActions(a int) error", "func (lib *Handle) ReleaseHeldTextFieldActions() error", "func (lib *Handle) SetCallbackRetirementEnabled(a bool) error", "func (lib *Handle) RepairRetiredTextFieldCallbacks() error", "func (lib *Handle) IsMainThread() (bool, error)"} {
 		if !strings.Contains(src, want) {
 			t.Fatalf("generated Binding bridge is missing %q", want)
 		}
@@ -96,16 +96,19 @@ import (
 var bindingCases = []string{"", "ascii", "héllø世界", "a\x00b", "a heap-backed String value that is long enough", "changed after install"}
 
 func TestBindingBridge(t *testing.T) {
-	h, err := Open(%q)
+	library := os.Getenv("BINDING_LIBRARY")
+	if library == "" { library = %q }
+	h, err := Open(library)
 	if err != nil { t.Fatal(err) }
 	defer h.Close()
 	switch os.Getenv("BINDING_ARM") {
 	case "null": bindingNull(t, h)
 	case "semantic": bindingSemantic(t, h)
 	case "retention": bindingRetention(t, h)
-	case "ui": bindingUICycle(t, h, false)
+	case "ui": bindingUICycle(t, h, false, false)
 	case "ui-null": bindingUINull(t, h)
-	case "ui-retention": bindingUICycle(t, h, true)
+	case "ui-retention": bindingUICycle(t, h, true, false)
+	case "ui-holder-mutant": bindingUICycle(t, h, false, true)
 	default: bindingFull(t, h)
 	}
 }
@@ -191,9 +194,10 @@ func bindingRetention(t *testing.T, h *Handle) {
 	t.Fatal("semantic mismatch: binding cleanup retention mutation active")
 }
 
-func bindingUICycle(t *testing.T, h *Handle, omitRetire bool) {
+func bindingUICycle(t *testing.T, h *Handle, omitClear, holderMutation bool) {
 	main, err := h.IsMainThread(); if err != nil || !main { t.Fatalf("native main thread = %%v, %%v", main, err) }
 	for _, round := range []int{1, 2} {
+		if holderMutation { if err := h.SetCallbackRetirementEnabled(false); err != nil { t.Fatal(err) } }
 		value := fmt.Sprintf("round %%d initial", round)
 		getCalls, setCalls := 0, 0
 		get, err := h.NewCallbackString(func() string { getCalls++; return value }); if err != nil { t.Fatal(err) }
@@ -203,20 +207,45 @@ func bindingUICycle(t *testing.T, h *Handle, omitRetire bool) {
 		visible, err := h.TextFieldVisible(); if err != nil || !visible { t.Fatalf("round %%d visible=%%v err=%%v", round, visible, err) }
 		want := fmt.Sprintf("round %%d Go update", round)
 		if err := h.ScheduleA(want, 1); err != nil { t.Fatal(err) }
+		if round == 1 && !omitClear && !holderMutation {
+			if err := h.HoldNextTextFieldActions(2); err != nil { t.Fatal(err) }
+			if err := h.ScheduleA("stale update", 1); err != nil { t.Fatal(err) }
+			if err := h.ScheduleCloseTextField(1); err != nil { t.Fatal(err) }
+		}
+		if round == 2 && !omitClear && !holderMutation {
+			if err := h.ReleaseHeldTextFieldActions(); err != nil { t.Fatal(err) }
+		}
 		if err := h.ScheduleCloseTextField(10); err != nil { t.Fatal(err) }
 		if err := h.RunTextField(); err != nil { t.Fatal(err) }
 		updates, err := h.TextFieldUpdateCount(); if err != nil || updates != 1 { t.Fatalf("round %%d updates=%%d err=%%v", round, updates, err) }
 		if value != want { t.Fatalf("round %%d Go update value=%%q, want %%q", round, value, want) }
-		if err := get.Close(); err != nil { t.Fatal(err) }; if err := set.Close(); err != nil { t.Fatal(err) }
-		if omitRetire {
-			if get.Destroyed() || set.Destroyed() { t.Fatal("omitted retirement destroyed callbacks") }
-			if n, err := h.BindingBoxLiveCount(); err != nil || n != 1 { t.Fatalf("omitted retirement boxes=%%d err=%%v", n, err) }
+		if !holderMutation {
+			if err := get.Close(); err != nil { t.Fatal(err) }
+			if err := set.Close(); err != nil { t.Fatal(err) }
+		}
+		if omitClear {
+			if get.Destroyed() || set.Destroyed() { t.Fatal("omitted Clear destroyed callbacks") }
+			if n, err := h.BindingBoxLiveCount(); err != nil || n != 1 { t.Fatalf("omitted Clear boxes=%%d err=%%v", n, err) }
 			if err := h.ClearA(); err != nil { t.Fatal(err) }
 			if !get.Destroyed() || !set.Destroyed() { t.Fatal("repair did not destroy callbacks") }
-			fmt.Println("work: cases=1 contexts=1 cleanup=REPAIRED")
-			t.Fatal("semantic mismatch: omitted callback retirement retained owners")
+			if err := h.DropRetiredTextField(); err != nil { t.Fatal(err) }
+			continue
 		}
 		if err := h.ClearA(); err != nil { t.Fatal(err) }
+		if holderMutation {
+			if get.Destroyed() || set.Destroyed() { t.Fatal("holder-retirement mutation destroyed callbacks") }
+			if n, err := h.BindingBoxLiveCount(); err != nil || n != 0 { t.Fatalf("holder-retirement boxes=%%d err=%%v", n, err) }
+			got, err := h.ReadRetiredTextField(); if err != nil || got != value { t.Fatalf("holder-retirement cached Binding read=%%q err=%%v, want %%q", got, err, value) }
+			if err := h.WriteRetiredTextField("holder mutation write"); err != nil { t.Fatal(err) }
+			if value != "holder mutation write" { t.Fatal("holder-retirement cached Binding did not reach setter") }
+			if err := get.Close(); err != nil { t.Fatal(err) }
+			if err := set.Close(); err != nil { t.Fatal(err) }
+			if err := h.SetCallbackRetirementEnabled(true); err != nil { t.Fatal(err) }
+			if err := h.RepairRetiredTextFieldCallbacks(); err != nil { t.Fatal(err) }
+			if !get.Destroyed() || !set.Destroyed() { t.Fatal("holder-retirement repair did not destroy callbacks") }
+			if err := h.DropRetiredTextField(); err != nil { t.Fatal(err) }
+			continue
+		}
 		if !get.Destroyed() || !set.Destroyed() { t.Fatalf("round %%d callbacks survived explicit retirement", round) }
 		beforeGet, beforeSet := getCalls, setCalls
 		got, err := h.ReadRetiredTextField(); if err != nil || got != "" { t.Fatalf("round %%d retired read=%%q err=%%v", round, got, err) }
@@ -225,27 +254,41 @@ func bindingUICycle(t *testing.T, h *Handle, omitRetire bool) {
 		if n, err := h.BindingBoxLiveCount(); err != nil || n != 0 { t.Fatalf("round %%d boxes=%%d err=%%v", round, n, err) }
 		if err := h.DropRetiredTextField(); err != nil { t.Fatal(err) }
 	}
+	if omitClear {
+		fmt.Println("work: cases=2 contexts=2 cleanup=REPAIRED")
+		t.Fatal("semantic mismatch: omitted Clear retained callback owners")
+	}
+	if holderMutation {
+		fmt.Println("work: cases=2 contexts=2 cleanup=REPAIRED")
+		t.Fatal("semantic mismatch: omitted CallbackHolder.retire retained callback owners")
+	}
+	stale, err := h.TextFieldStaleActionCount(); if err != nil || stale != 2 { t.Fatalf("stale old-window actions = %%d, %%v; want 2 deliberate rejections", stale, err) }
 	fmt.Println("{\"arm\":\"binding-ui\",\"status\":\"PASS\",\"windows\":2,\"go-update\":\"PASS\",\"retirement\":\"PASS\",\"retained-binding\":\"SAFE\",\"ui-input\":\"UNMEASURED\"}")
 	fmt.Println("work: cases=2 contexts=2 cleanup=PASS")
 }
 
 func bindingUINull(t *testing.T, h *Handle) {
 	main, err := h.IsMainThread(); if err != nil || !main { t.Fatalf("native main thread = %%v, %%v", main, err) }
-	if err := h.InstallNull(); err != nil { t.Fatal(err) }
-	if err := h.ShowTextField(); err != nil { t.Fatal(err) }
-	for _, value := range bindingCases {
-		if got, err := h.ReadA(); err != nil || got != "" { t.Fatalf("null window read A=%%q err=%%v", got, err) }
-		if got, err := h.ReadB(); err != nil || got != "" { t.Fatalf("null window read B=%%q err=%%v", got, err) }
-		if err := h.WriteA(value); err != nil { t.Fatal(err) }; if err := h.WriteB(value); err != nil { t.Fatal(err) }
+	for _, round := range []int{1, 2} {
+		if err := h.InstallNull(); err != nil { t.Fatal(err) }
+		if err := h.ShowTextField(); err != nil { t.Fatal(err) }
+		for _, value := range bindingCases {
+			if got, err := h.ReadA(); err != nil || got != "" { t.Fatalf("null round %%d read A=%%q err=%%v", round, got, err) }
+			if got, err := h.ReadB(); err != nil || got != "" { t.Fatalf("null round %%d read B=%%q err=%%v", round, got, err) }
+			if err := h.WriteA(value); err != nil { t.Fatal(err) }; if err := h.WriteB(value); err != nil { t.Fatal(err) }
+		}
+		if err := h.ScheduleA(fmt.Sprintf("native null %%d", round), 1); err != nil { t.Fatal(err) }
+		if err := h.ScheduleCloseTextField(10); err != nil { t.Fatal(err) }
+		if err := h.RunTextField(); err != nil { t.Fatal(err) }
+		if updates, err := h.TextFieldUpdateCount(); err != nil || updates != 1 { t.Fatalf("native null round %%d updates=%%d err=%%v", round, updates, err) }
+		if err := h.ClearA(); err != nil { t.Fatal(err) }; if err := h.ClearB(); err != nil { t.Fatal(err) }
+		if n, err := h.BindingBoxLiveCount(); err != nil || n != 0 { t.Fatalf("native null round %%d boxes=%%d err=%%v", round, n, err) }
+		if got, err := h.ReadRetiredTextField(); err != nil || got != "" { t.Fatalf("native null round %%d retired read=%%q err=%%v", round, got, err) }
+		if err := h.WriteRetiredTextField("ignored"); err != nil { t.Fatal(err) }
+		if err := h.DropRetiredTextField(); err != nil { t.Fatal(err) }
 	}
-	if err := h.ScheduleCloseTextField(10); err != nil { t.Fatal(err) }
-	if err := h.RunTextField(); err != nil { t.Fatal(err) }
-	if updates, err := h.TextFieldUpdateCount(); err != nil || updates != 0 { t.Fatalf("native null updates=%%d err=%%v", updates, err) }
-	if err := h.ClearA(); err != nil { t.Fatal(err) }; if err := h.ClearB(); err != nil { t.Fatal(err) }
-	if n, err := h.BindingBoxLiveCount(); err != nil || n != 0 { t.Fatalf("native null boxes=%%d err=%%v", n, err) }
-	if err := h.DropRetiredTextField(); err != nil { t.Fatal(err) }
-	fmt.Println("{\"arm\":\"binding-ui-null\",\"status\":\"PASS\",\"go-callback-entries\":0,\"state-changes\":0,\"window\":\"PASS\"}")
-	fmt.Println("work: cases=6 contexts=2 cleanup=PASS")
+	fmt.Println("{\"arm\":\"binding-ui-null\",\"status\":\"PASS\",\"windows\":2,\"go-callback-entries\":0,\"state-changes\":0,\"native-update\":\"PASS\"}")
+	fmt.Println("work: cases=12 contexts=4 cleanup=PASS")
 }
 `, lib))
 	outDir := s0WriteGeneratedPackage(t, res.Files)
@@ -261,12 +304,13 @@ func bindingUINull(t *testing.T, h *Handle) {
 		{"semantic", `"arm":"binding-semantic","status":"SEMANTIC-FAIL"`, "work: cases=6 contexts=2 cleanup=PASS", "SEMANTIC-FAIL"},
 		{"retention", `"arm":"binding-retention","status":"RETENTION-FAIL","live-boxes":2,"callbacks":"LIVE"`, "work: cases=6 contexts=2 cleanup=OMITTED", "SEMANTIC-FAIL"},
 		{"ui", `"arm":"binding-ui","status":"PASS","windows":2,"go-update":"PASS","retirement":"PASS","retained-binding":"SAFE","ui-input":"UNMEASURED"`, "work: cases=2 contexts=2 cleanup=PASS", "PASS"},
-		{"ui-null", `"arm":"binding-ui-null","status":"PASS","go-callback-entries":0,"state-changes":0,"window":"PASS"`, "work: cases=6 contexts=2 cleanup=PASS", "PASS"},
-		{"ui-retention", "semantic mismatch: omitted callback retirement retained owners", "work: cases=1 contexts=1 cleanup=REPAIRED", "SEMANTIC-FAIL"},
+		{"ui-null", `"arm":"binding-ui-null","status":"PASS","windows":2,"go-callback-entries":0,"state-changes":0,"native-update":"PASS"`, "work: cases=12 contexts=4 cleanup=PASS", "PASS"},
+		{"ui-retention", "semantic mismatch: omitted Clear retained callback owners", "work: cases=2 contexts=2 cleanup=REPAIRED", "SEMANTIC-FAIL"},
+		{"ui-holder-mutant", "semantic mismatch: omitted CallbackHolder.retire retained callback owners", "work: cases=2 contexts=2 cleanup=REPAIRED", "SEMANTIC-FAIL"},
 	} {
 		cmd = exec.Command("go", "test", "-json", "-count=1", "-run", "^TestBindingBridge$", "-timeout=45s", ".")
 		cmd.Dir = outDir
-		cmd.Env = append(os.Environ(), "GOWORK=off", "CGO_ENABLED=0", "BINDING_ARM="+arm.name)
+		cmd.Env = append(os.Environ(), "GOWORK=off", "CGO_ENABLED=0", "BINDING_ARM="+arm.name, "BINDING_LIBRARY="+lib)
 		out, err := cmd.CombinedOutput()
 		if got := mutationChildOutcome(out, err, "TestBindingBridge", arm.work); got != arm.want {
 			t.Fatalf("%s outcome = %s, want %s: %v\n%s", arm.name, got, arm.want, err, out)
