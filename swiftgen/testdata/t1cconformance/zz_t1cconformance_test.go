@@ -85,6 +85,7 @@ func t1cMetadataOfBoxOfElem(t *testing.T) uintptr {
 // requires that it is not, and that the accessor's answer depends on the
 // generic argument and repeats for the same one.
 func TestT1cInstantiatedMetadataIsNotASymbol(t *testing.T) {
+	requireImage(t)
 	if addr, err := lib.image.Symbol(t1cStaticMetadata); err == nil {
 		t.Fatalf("the image exports %s at %#x; a generic nominal with a static metadata symbol makes the accessor call indistinguishable from a dlsym, so nothing below is evidence of instantiation",
 			t1cStaticMetadata, addr)
@@ -111,6 +112,7 @@ func TestT1cInstantiatedMetadataIsNotASymbol(t *testing.T) {
 // that nil on would hand the callee whatever it found in x2 — the
 // specification's section 3.2, a plausible integer and no fault.
 func TestT1cConditionalConformanceBothSides(t *testing.T) {
+	requireImage(t)
 	t.Run("the condition holds", func(t *testing.T) {
 		md := t1cMetadataOfBoxOfElem(t)
 		wt, err := lib.witness(md, lib.protoSwiftfixtureT1cxUnit,
@@ -158,6 +160,7 @@ func TestT1cConditionalConformanceBothSides(t *testing.T) {
 // crash, it is another function of the right shape, and the only thing that
 // separates the right answer from the two wrong ones is the integer.
 func TestT1cWrongWitnessIsObservable(t *testing.T) {
+	requireImage(t)
 	box := t1cMetadataOfBoxOfElem(t)
 	elem := t1cMetadataOfElem(t)
 
