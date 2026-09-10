@@ -432,6 +432,10 @@ func textServiceAppChildOutcome(out []byte, err error, test string) (string, tex
 				mismatch = true
 			}
 			if at := strings.Index(event.Output, "TEXT_SERVICE_APP_RECEIPT "); at >= 0 {
+				if foundReceipt {
+					// Duplicate receipt detected: reject semantic qualification
+					return "UNSCREENED", textServiceAppReceipt{}
+				}
 				text := event.Output[at+len("TEXT_SERVICE_APP_RECEIPT "):]
 				text, _, _ = strings.Cut(text, "\n")
 				text, _, _ = strings.Cut(text, `\n`)
@@ -449,5 +453,53 @@ func textServiceAppChildOutcome(out []byte, err error, test string) (string, tex
 		return "SEMANTIC-FAIL", receipt
 	}
 	return "UNSCREENED", receipt
+}
+
+func TestTextServiceAppOutcome_DuplicateReceiptRejected(t *testing.T) {
+	type event struct {
+		Action string `json:"Action,omitempty"`
+		Test   string `json:"Test,omitempty"`
+		Output string `json:"Output,omitempty"`
+	}
+	enc := func(events []event) []byte {
+		var buf bytes.Buffer
+		for _, e := range events {
+			b, _ := json.Marshal(e)
+			buf.Write(b)
+			buf.WriteByte('\n')
+		}
+		return buf.Bytes()
+	}
+
+	validReceipt := `{"arm":"semantic","cleanup":"PASS","actual":"modified"}`
+	cmd := exec.Command("sh", "-c", "exit 1")
+	exitErr := cmd.Run()
+
+	// 1. Verify duplicate receipt is rejected as UNSCREENED
+	dupEvents := []event{
+		{Action: "run", Test: "TestTextServiceAppSemanticChild"},
+		{Action: "output", Test: "TestTextServiceAppSemanticChild", Output: "semantic mismatch: changed\n"},
+		{Action: "output", Test: "TestTextServiceAppSemanticChild", Output: "TEXT_SERVICE_APP_RECEIPT " + validReceipt + "\n"},
+		{Action: "output", Test: "TestTextServiceAppSemanticChild", Output: "TEXT_SERVICE_APP_RECEIPT " + validReceipt + "\n"},
+		{Action: "fail", Test: "TestTextServiceAppSemanticChild"},
+		{Action: "fail"},
+	}
+	outcomeDup, _ := textServiceAppChildOutcome(enc(dupEvents), exitErr, "TestTextServiceAppSemanticChild")
+	if outcomeDup != "UNSCREENED" {
+		t.Fatalf("outcome with duplicate receipt = %s, want UNSCREENED", outcomeDup)
+	}
+
+	// 2. Verify single valid receipt qualifies as SEMANTIC-FAIL
+	singleEvents := []event{
+		{Action: "run", Test: "TestTextServiceAppSemanticChild"},
+		{Action: "output", Test: "TestTextServiceAppSemanticChild", Output: "semantic mismatch: changed\n"},
+		{Action: "output", Test: "TestTextServiceAppSemanticChild", Output: "TEXT_SERVICE_APP_RECEIPT " + validReceipt + "\n"},
+		{Action: "fail", Test: "TestTextServiceAppSemanticChild"},
+		{Action: "fail"},
+	}
+	outcomeSingle, rec := textServiceAppChildOutcome(enc(singleEvents), exitErr, "TestTextServiceAppSemanticChild")
+	if outcomeSingle != "SEMANTIC-FAIL" || rec.Cleanup != "PASS" {
+		t.Fatalf("outcome with single valid receipt = %s, want SEMANTIC-FAIL; rec=%+v", outcomeSingle, rec)
+	}
 }
 
