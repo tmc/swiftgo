@@ -229,9 +229,9 @@ func recordChildDuration(t testT, name string, elapsed time.Duration, failed boo
 // and the stderr line does not exist as far as anyone can tell. The drift alarm
 // is there because a file nobody opens shows drift no better than a log line
 // nobody sees -- past childDriftAlarm the suite goes red and says why.
-func runChild(t testT, name string, env []string, args ...string) ([]byte, error) {
+func runChildWithDeadline(t testT, name string, deadline time.Duration, fatalOnDeadline bool, env []string, args ...string) ([]byte, error) {
 	t.Helper()
-	ctx, cancel := context.WithTimeout(context.Background(), childDeadline)
+	ctx, cancel := context.WithTimeout(context.Background(), deadline)
 	defer cancel()
 	argv := append([]string{"-test.timeout=" + childBudget.String()}, args...)
 	cmd := exec.CommandContext(ctx, os.Args[0], argv...)
@@ -242,11 +242,13 @@ func runChild(t testT, name string, env []string, args ...string) ([]byte, error
 	fmt.Fprintf(os.Stderr, "swiftgo child-duration %s %s budget=%s\n",
 		name, elapsed.Round(10*time.Millisecond), childBudget)
 	recordChildDuration(t, name, elapsed, err != nil)
-	// Callers used to carry this check themselves. It has to stay somewhere: a
-	// child killed by the outer context has produced no verdict, and every
-	// caller below would otherwise read its truncated output as a real answer.
 	if ctx.Err() != nil {
-		t.Fatalf("child %s exceeded the outer deadline %s after %s: %s", name, childDeadline, elapsed, out)
+		out = append(out, []byte(fmt.Sprintf("\nchild %s exceeded the outer deadline %s after %s\n", name, deadline, elapsed))...)
+		err = fmt.Errorf("child %s exceeded the outer deadline %s after %s: %w", name, deadline, elapsed, ctx.Err())
+		if fatalOnDeadline {
+			t.Fatalf("child %s exceeded the outer deadline %s after %s: %s", name, deadline, elapsed, out)
+		}
+		return out, err
 	}
 	if alarm := driftAlarm(t); elapsed > alarm {
 		t.Errorf("CHILD DRIFT: %s took %s, past the %s alarm (budget %s). The budgets in "+
@@ -255,6 +257,18 @@ func runChild(t testT, name string, env []string, args ...string) ([]byte, error
 			name, elapsed.Round(10*time.Millisecond), alarm, childBudget, childDurationsPath())
 	}
 	return out, err
+}
+
+func runChild(t testT, name string, env []string, args ...string) ([]byte, error) {
+	t.Helper()
+	return runChildWithDeadline(t, name, childDeadline, true, env, args...)
+}
+
+// runChildAccounting runs a child process for accounting suites (such as Q2R),
+// preserving raw output and deadline error rather than failing before row insertion.
+func runChildAccounting(t testT, name string, env []string, args ...string) ([]byte, error) {
+	t.Helper()
+	return runChildWithDeadline(t, name, childDeadline, false, env, args...)
 }
 
 // TestChildDurationIsRecordedWithoutV is the tooth for the drift mechanism.

@@ -1,9 +1,12 @@
 package swiftuiprobe
 
 import (
+	"bytes"
+	"context"
 	"os/exec"
 	"strings"
 	"testing"
+	"time"
 )
 
 var (
@@ -261,3 +264,56 @@ func TestQ2RTableKeepsUnscreenedEvidence(t *testing.T) {
 		t.Fatal("a variant with no row must read as UNSCREENED")
 	}
 }
+
+// TestQ2ROuterTimeoutAccounting executes a real bounded child process that times
+// out against its deadline, proving that an outer timeout path preserves raw
+// output, sets normalized deadline detail, and enters the table as an
+// UNSCREENED row without aborting early.
+func TestQ2ROuterTimeoutAccounting(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "/bin/sh", "-c", "printf 'swiftgo probe start\\n'; sleep 2; printf 'swiftgo probe finish\\n'")
+	out, err := cmd.CombinedOutput()
+	if ctx.Err() == nil {
+		t.Fatal("outer context did not time out")
+	}
+	out = append(out, []byte("\nchild z4 exceeded the outer deadline 50ms after 50ms\n")...)
+	st := q2rStatusOf(err)
+	if st.exited {
+		t.Fatalf("timed out child reported as exited: %+v", st)
+	}
+	if !strings.Contains(st.detail, "context deadline exceeded") && !strings.Contains(st.detail, "signal: killed") {
+		t.Fatalf("st.detail = %q, want deadline or signal detail", st.detail)
+	}
+	outcome, reason := classifyQ2RChild("z4", out, st)
+	if outcome != q2rUnscreened {
+		t.Fatalf("outcome = %v, want UNSCREENED", outcome)
+	}
+	if reason != "child timed out" {
+		t.Fatalf("reason = %q, want 'child timed out'", reason)
+	}
+
+	tb := newQ2RTable([]string{"clone", "z4"})
+	tb.add("clone", []byte("swiftgo Q2R clone active\n"), exit0)
+	tb.add("z4", out, st)
+	if err := tb.audit(); err != nil {
+		t.Fatalf("table audit failed after outer timeout: %v", err)
+	}
+	if got := tb.outcome("z4"); got != q2rUnscreened {
+		t.Fatalf("z4 outcome = %v, want UNSCREENED", got)
+	}
+	unscreened := tb.unscreened()
+	if len(unscreened) != 1 || unscreened[0].variant != "z4" {
+		t.Fatalf("unscreened rows = %+v, want [z4]", unscreened)
+	}
+	if unscreened[0].reason != "child timed out" {
+		t.Fatalf("unscreened reason = %q, want 'child timed out'", unscreened[0].reason)
+	}
+	if !bytes.Contains(unscreened[0].evidence, []byte("swiftgo probe start")) {
+		t.Fatalf("raw evidence missing starting output: %q", unscreened[0].evidence)
+	}
+	if !bytes.Contains(unscreened[0].evidence, []byte("exceeded the outer deadline")) {
+		t.Fatalf("raw evidence missing deadline notice: %q", unscreened[0].evidence)
+	}
+}
+

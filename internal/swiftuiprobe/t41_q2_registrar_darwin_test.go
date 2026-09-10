@@ -379,7 +379,7 @@ func TestQ2ROracle(t *testing.T) {
 func TestQ2RLocalization(t *testing.T) {
 	tb := newQ2RTable(q2rLocalizationVariants)
 	for _, v := range q2rLocalizationVariants {
-		out, err := runChild(t, "TestQ2RegistrarRouteControl",
+		out, err := runChildAccounting(t, "TestQ2RegistrarRouteControl",
 			[]string{"SWIFTUI_Q2R_CHILD=1", "SWIFTUI_Q2R_VARIANT=" + v},
 			"-test.run=^TestQ2RegistrarRouteControl$")
 		tb.add(v, out, q2rStatusOf(err))
