@@ -5867,6 +5867,19 @@ func (g *Generator) emitHandleGates(b *bytes.Buffer, bound []Binding, receivers 
 		b.WriteString("// thread before anything can move it off.\n")
 		b.WriteString("var mainLoop *swiftmainloop.Loop\n\n")
 		b.WriteString("func init() { runtime.LockOSThread() }\n\n")
+	} else if packageReadsAmbientThreadState(&Result{Bound: bound}) {
+		// A binding that reads ambient thread state is compared against
+		// an oracle that is on its own process's main thread. Pinning
+		// the main goroutine here takes the main thread out of the
+		// scheduler's pool, so no test goroutine can land on it and the
+		// comparison stops depending on which thread the scheduler
+		// happened to pick. See emitAmbientThreadDifferential.
+		b.WriteString("// init locks the main goroutine to the main OS thread, which takes\n")
+		b.WriteString("// that thread out of the pool the scheduler draws test goroutines\n")
+		b.WriteString("// from. TestAmbientThreadStateDifferential rests on that: it is what\n")
+		b.WriteString("// makes this process's answer about the main thread a constant\n")
+		b.WriteString("// rather than a race with the scheduler.\n")
+		b.WriteString("func init() { runtime.LockOSThread() }\n\n")
 	}
 	b.WriteString("func TestMain(m *testing.M) {\n")
 	if packageUsesMainActor(&Result{Bound: bound}) {
@@ -6257,6 +6270,11 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 	if packageUsesMainActor(&Result{Bound: bound}) {
 		b.WriteString("\t\"runtime\"\n")
 		b.WriteString("\t\"time\"\n")
+	} else if packageReadsAmbientThreadState(&Result{Bound: bound}) {
+		// The ambient-thread differential's contract holds only while
+		// the main goroutine is pinned, which init does; see
+		// emitAmbientThreadDifferential.
+		b.WriteString("\t\"runtime\"\n")
 	}
 	b.WriteString("\n\t\"github.com/tmc/swiftgo/swiftcall\"\n")
 	if g.Module == "CoreAIDelegates" {
@@ -6266,7 +6284,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 		b.WriteString("\t\"github.com/tmc/swiftgo/swiftclosure\"\n")
 	}
 	b.WriteString("\t\"github.com/tmc/swiftgo/swiftgen\"\n")
-	if packageUsesMainActor(&Result{Bound: bound}) {
+	if packageUsesMainActor(&Result{Bound: bound}) || packageReadsAmbientThreadState(&Result{Bound: bound}) {
 		b.WriteString("\t\"github.com/tmc/swiftgo/swiftmainloop\"\n")
 	}
 	if packageUsesHashed(&Result{Bound: bound}) {
@@ -6409,6 +6427,11 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 	// own contract (see hasher.go). Nondeterministic hash cases (clock / random)
 	// are verified to differ across processes even when deterministic hashing is set.
 	var hashCases, nondetHashCases bytes.Buffer
+	// A binding that reads ambient thread state answers about the process
+	// it runs in, so it cannot equal an oracle running in another one. Its
+	// rows are a separate test with the contract that is true of them; see
+	// ambientthread.go.
+	var ambientCases bytes.Buffer
 	owned := g.ownedValues(bound, receivers)
 	for _, bind := range bound {
 		// Managed generic values need construction and destruction around the
@@ -6523,11 +6546,15 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				// of it and the type Swift's own reflection reports.
 				swiftExpr = "String(reflecting: type(of: " + swiftExpr + "))"
 			}
-			fmt.Fprintf(&b, "\t\t{\n")
-			fmt.Fprintf(&b, "\t\t\tName:  %q,\n", fmt.Sprintf("%s/%d", bind.SwiftName, row))
-			fmt.Fprintf(&b, "\t\t\tSwift: %q,\n", swiftExpr)
-			fmt.Fprintf(&b, "\t\t\tGo:    func() string { return %s },\n", goClosure(bind, goArgs))
-			fmt.Fprintf(&b, "\t\t},\n")
+			target := &b
+			if bindingReadsAmbientThreadState(bind) {
+				target = &ambientCases
+			}
+			fmt.Fprintf(target, "\t\t{\n")
+			fmt.Fprintf(target, "\t\t\tName:  %q,\n", fmt.Sprintf("%s/%d", bind.SwiftName, row))
+			fmt.Fprintf(target, "\t\t\tSwift: %q,\n", swiftExpr)
+			fmt.Fprintf(target, "\t\t\tGo:    func() string { return %s },\n", goClosure(bind, goArgs))
+			fmt.Fprintf(target, "\t\t},\n")
 		}
 	}
 	for _, receiver := range receivers {
@@ -6669,6 +6696,9 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 	b.WriteString("\t})\n}\n")
 	if hashCases.Len() > 0 || nondetHashCases.Len() > 0 {
 		emitHashIntoDifferential(&b, hashCfg.String(), baseEnv, hashCases.String(), nondetHashCases.String())
+	}
+	if ambientCases.Len() > 0 {
+		emitAmbientThreadDifferential(&b, cfg.String(), ambientCases.String())
 	}
 	for _, bind := range bound {
 		if bind.GenericValue != "" {

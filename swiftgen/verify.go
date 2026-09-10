@@ -59,6 +59,12 @@ type Config struct {
 	// failure. A collision between two 128-bit seeds is not a case this
 	// reads as a defect.
 	Disagree bool
+	// DisagreeReason names, in a failure message, why the two sides were
+	// required to differ. Disagreement was the hash contract before it was
+	// anything else, so an empty value keeps that wording rather than
+	// making every generated hash differential carry a literal saying what
+	// it already said.
+	DisagreeReason string
 }
 
 // A Case is one differential comparison: a Swift expression and the Go binding
@@ -179,7 +185,11 @@ func swiftgoVerifyFrame<T>(_ value: T) -> String {
 		want := string(wantBytes)
 		if cfg.Disagree {
 			if got == want {
-				r.Errorf("%s: Go = %s equals Swift = %s in two processes that were not given one Hasher seed", c.Name, got, want)
+				reason := cfg.DisagreeReason
+				if reason == "" {
+					reason = "two processes that were not given one Hasher seed"
+				}
+				r.Errorf("%s: Go = %s equals Swift = %s in %s", c.Name, got, want, reason)
 			}
 			continue
 		}
