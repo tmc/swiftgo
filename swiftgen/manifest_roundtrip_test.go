@@ -153,7 +153,10 @@ func TestManifestRecordsTheInputsItWasGiven(t *testing.T) {
 	}
 	iface := write("Other.swiftinterface", "// swift-interface-format-version: 1.0\n")
 	selection := write("select.json", `{"receivers":[]}`)
-	substitutions := write("subs.json", `[]`)
+	// Keep a managed-value substitution in the replay input. Its Values bit is
+	// what changes the generated public call from scalar arguments to owned
+	// metadata-sized buffers, so losing it would replay a different API.
+	substitutions := write("subs.json", `[{"name":"g3xFirst","types":["Swift.Int"],"values":true}]`)
 	verifySamples := write("verify-samples.json", `{"module":"Fixture","bindings":[]}`)
 
 	g := &Generator{
