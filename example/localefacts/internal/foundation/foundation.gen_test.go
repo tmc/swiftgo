@@ -6914,16 +6914,20 @@ func TestDifferential(t *testing.T) {
 // is an assertion rather than a skip.
 func TestHashIntoDifferential(t *testing.T) {
 	requireImage(t)
-	_, deterministic := os.LookupEnv("SWIFT_DETERMINISTIC_HASHING")
+	deterministic := hashSeedFromEnv
 	if deterministic {
 		t.Log("SWIFT_DETERMINISTIC_HASHING is set: Go and Swift must agree")
 	} else {
 		t.Log("SWIFT_DETERMINISTIC_HASHING is not set: Go and Swift must disagree on every row")
 	}
+	var hashOracleEnv []string = nil
+	if !deterministic {
+		hashOracleEnv = append(append([]string(nil), hashOracleEnv...), "SWIFT_DETERMINISTIC_HASHING=0")
+	}
 	swiftgen.Verify(t, swiftgen.Config{
 		Module:   "Foundation",
 		Flags:    nil,
-		Env:      nil,
+		Env:      hashOracleEnv,
 		Disagree: !deterministic,
 	}, []swiftgen.Case{
 		{Name: "neutral.hashValue", Swift: "Foundation.TermOfAddress.neutral.hashValue", Go: func() string { return swiftVerifyTermOfAddressNeutralHashValue() }},
@@ -7435,7 +7439,7 @@ func TestHashIntoDifferential(t *testing.T) {
 	swiftgen.Verify(t, swiftgen.Config{
 		Module:   "Foundation",
 		Flags:    nil,
-		Env:      nil,
+		Env:      hashOracleEnv,
 		Disagree: true,
 	}, []swiftgen.Case{
 		{Name: "now.hashValue", Swift: "Foundation.Date.now.hashValue", Go: func() string { return swiftVerifyDateNowHashValue() }},
@@ -15920,13 +15924,19 @@ func verifyUUIDHash() string {
 // TestMain rather than at import, which is the whole of the contract
 // TestImportOpensNothing measures.
 var (
-	lib                *Handle
-	imageErr           error
-	importImageOpens   int64
+	lib              *Handle
+	imageErr         error
+	importImageOpens int64
+	// hashSeedFromEnv records whether the RUN asked for a
+	// deterministic Hasher seed, read before TestMain sets the
+	// variable for this process.
+	hashSeedFromEnv    bool
 	importRuntimeOpens int64
 )
 
 func TestMain(m *testing.M) {
+	_, hashSeedFromEnv = os.LookupEnv("SWIFT_DETERMINISTIC_HASHING")
+	os.Setenv("SWIFT_DETERMINISTIC_HASHING", "1")
 	// Read before opening anything: TestMain runs after every package
 	// init, so a non-zero count here is init-time loading.
 	importImageOpens = swiftcall.OpenCount()

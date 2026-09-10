@@ -27,11 +27,11 @@
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "437eaa0bc9e48c3f5442b1a17e9849cf497de0f2423a2e45f1c2ac43e7245fb3"
+			"sha256": "9d10876e7bb01177af12de7271617c26e00c3781c58797a25da885f5c6388775"
 		},
 		{
 			"name": "foundation.gen_test.go",
-			"sha256": "7fa741700e52766aefcf7863657efd4698a321b89e2bc4c93d1bba1ef693e61c"
+			"sha256": "1199b63a50d5af83d59f204bbd8cb058981f4b3f9964e386dbd45edc4a46ebcd"
 		}
 	],
 	"routes": [
