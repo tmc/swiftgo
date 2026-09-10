@@ -15,12 +15,13 @@ import (
 )
 
 type g3Receipt struct {
-	Setup              bool `json:"setup"`
-	Work               bool `json:"work"`
-	InputsReleased     bool `json:"inputs_released"`
-	FinalOwnerReleased bool `json:"final_owner_released"`
-	Cleanup            bool `json:"cleanup"`
-	Semantics          bool `json:"semantics"`
+	Setup               bool `json:"setup"`
+	Work                bool `json:"work"`
+	InputsReleased      bool `json:"inputs_released"`
+	FinalOwnerReleased  bool `json:"final_owner_released"`
+	RepairOwnerReleased bool `json:"repair_owner_released"`
+	Cleanup             bool `json:"cleanup"`
+	Semantics           bool `json:"semantics"`
 }
 
 // TestG3GenericResultControls gives the managed generic result its three
@@ -31,23 +32,23 @@ func TestG3GenericResultControls(t *testing.T) {
 	_, dir := generate(t)
 	files := g3ControlFiles(t, dir)
 
-	runG3Control(t, "positive", files, "PASS", g3Receipt{})
+	runG3Control(t, "positive", files, "PASS", true, g3Receipt{})
 
 	noOp := cloneG3Files(files)
 	noOp["zz_g3_generic_result_test.go"] = append(noOp["zz_g3_generic_result_test.go"], "\n// full-work no-op control\n"...)
-	runG3Control(t, "full-work no-op", noOp, "PASS", g3Receipt{})
+	runG3Control(t, "full-work no-op", noOp, "PASS", true, g3Receipt{})
 
 	semantic := cloneG3Files(files)
 	semantic["swiftfixture.gen.go"] = []byte(mutateG3Once(t, string(semantic["swiftfixture.gen.go"]),
 		`{"$s12swiftfixture8g3xFirstyxx_xtlF", &lib.symG3xFirstOfT2axInline},`,
 		`{"$s12swiftfixture9g3xSecondyxx_xtlF", &lib.symG3xFirstOfT2axInline},`))
-	runG3Control(t, "semantic alternate", semantic, "SEMANTIC-FAIL", g3Receipt{Work: true, InputsReleased: true, FinalOwnerReleased: true, Cleanup: true})
+	runG3Control(t, "semantic alternate", semantic, "SEMANTIC-FAIL", true, g3Receipt{Work: true, InputsReleased: true, FinalOwnerReleased: true, RepairOwnerReleased: true, Cleanup: true})
 
 	omitDestroy := cloneG3Files(files)
 	omitDestroy["zz_g3_generic_result_test.go"] = []byte(mutateG3Once(t, string(omitDestroy["zz_g3_generic_result_test.go"]),
 		`if err := copy.Close(); err != nil { t.Fatal(err) }; copy = nil`,
 		`// final result destroy deliberately omitted`))
-	runG3Control(t, "omitted result destroy", omitDestroy, "SEMANTIC-FAIL", g3Receipt{Work: true, InputsReleased: true, Cleanup: true})
+	runG3Control(t, "omitted result destroy", omitDestroy, "SEMANTIC-FAIL", false, g3Receipt{Work: true, InputsReleased: true, RepairOwnerReleased: true, Cleanup: true})
 }
 
 func g3ControlFiles(t *testing.T, dir string) map[string][]byte {
@@ -79,7 +80,7 @@ func mutateG3Once(t *testing.T, src, old, new string) string {
 	return strings.Replace(src, old, new, 1)
 }
 
-func runG3Control(t *testing.T, name string, files map[string][]byte, want string, require g3Receipt) {
+func runG3Control(t *testing.T, name string, files map[string][]byte, want string, wantPreRepairRelease bool, require g3Receipt) {
 	t.Helper()
 	dir := writeG3GeneratedPackage(t, files)
 	cmd := exec.Command("go", "test", "-json", "-count=1", "-run", "^TestG3TrackedOwner$", "-timeout=30s", ".")
@@ -93,12 +94,15 @@ func runG3Control(t *testing.T, name string, files map[string][]byte, want strin
 	if !ok {
 		t.Fatalf("%s did not write a receipt: %v\n%s", name, err, out)
 	}
-	if !r.Setup || !r.Work || !r.Cleanup || (require.InputsReleased && !r.InputsReleased) || (require.FinalOwnerReleased && !r.FinalOwnerReleased) {
+	if !r.Setup || !r.Work || !r.Cleanup || (require.InputsReleased && !r.InputsReleased) || (require.FinalOwnerReleased && !r.FinalOwnerReleased) || (require.RepairOwnerReleased && !r.RepairOwnerReleased) {
 		t.Fatalf("%s receipt = %#v, require %#v\n%s", name, r, require, out)
+	}
+	if r.FinalOwnerReleased != wantPreRepairRelease {
+		t.Fatalf("%s pre-repair owner release = %t, want %t; receipt=%#v\n%s", name, r.FinalOwnerReleased, wantPreRepairRelease, r, out)
 	}
 	switch want {
 	case "PASS":
-		if !r.InputsReleased || !r.FinalOwnerReleased || !r.Semantics {
+		if !r.InputsReleased || !r.FinalOwnerReleased || !r.RepairOwnerReleased || !r.Semantics {
 			t.Fatalf("%s passed without all observations: %#v", name, r)
 		}
 	case "SEMANTIC-FAIL":

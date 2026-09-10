@@ -350,6 +350,7 @@ type g3Receipt struct {
 	Work bool `+"`json:\"work\"`"+`
 	InputsReleased bool `+"`json:\"inputs_released\"`"+`
 	FinalOwnerReleased bool `+"`json:\"final_owner_released\"`"+`
+	RepairOwnerReleased bool `+"`json:\"repair_owner_released\"`"+`
 	Cleanup bool `+"`json:\"cleanup\"`"+`
 	Semantics bool `+"`json:\"semantics\"`"+`
 }
@@ -361,19 +362,24 @@ func TestG3TrackedOwner(t *testing.T) {
 	var r g3Receipt
 	var srcA, srcB *T2axInline
 	var a, b, result, copy *GenericValueOfT2axInline
+	h, err := Open(%q); if err != nil { t.Fatal(err) }
+	defer h.Close()
 	defer func() {
-		if copy != nil { _ = copy.Close() }
-		if result != nil { _ = result.Close() }
-		if a != nil { _ = a.Close() }
-		if b != nil { _ = b.Close() }
-		if srcA != nil { _ = srcA.Close() }
-		if srcB != nil { _ = srcB.Close() }
+		cleanup := true
+		if copy != nil { if err := copy.Close(); err != nil { t.Errorf("repair copy: %%v", err); cleanup = false } else { copy = nil } }
+		if result != nil { if err := result.Close(); err != nil { t.Errorf("cleanup result: %%v", err); cleanup = false } else { result = nil } }
+		if a != nil { if err := a.Close(); err != nil { t.Errorf("cleanup input a: %%v", err); cleanup = false } else { a = nil } }
+		if b != nil { if err := b.Close(); err != nil { t.Errorf("cleanup input b: %%v", err); cleanup = false } else { b = nil } }
+		if srcA != nil { if err := srcA.Close(); err != nil { t.Errorf("cleanup source a: %%v", err); cleanup = false } else { srcA = nil } }
+		if srcB != nil { if err := srcB.Close(); err != nil { t.Errorf("cleanup source b: %%v", err); cleanup = false } else { srcB = nil } }
+		gone, err := h.T2axGoneCount()
+		if err != nil { t.Errorf("repair owner count: %%v", err); cleanup = false }
+		r.RepairOwnerReleased = err == nil && gone == 2
+		r.Cleanup = cleanup && r.RepairOwnerReleased
 		data, err := json.Marshal(r); if err != nil { t.Error(err); return }
 		fmt.Printf("G3_RECEIPT %%s\\n", data)
 		fmt.Println("work: comparisons=5 cleanup=5")
 	}()
-	h, err := Open(%q); if err != nil { t.Fatal(err) }
-	defer h.Close()
 	if _, err := h.T2axResetCount(); err != nil { t.Fatal(err) }
 	srcA, err = h.NewT2axInline(41); if err != nil { t.Fatal(err) }
 	srcB, err = h.NewT2axInline(73); if err != nil { t.Fatal(err) }
@@ -396,7 +402,6 @@ func TestG3TrackedOwner(t *testing.T) {
 	after, err := h.T2axGoneCount(); if err != nil { t.Fatal(err) }
 	r.Work = true
 	r.FinalOwnerReleased = before == 1 && after == 2
-	r.Cleanup = true
 	r.Semantics = r.InputsReleased && r.FinalOwnerReleased && code == 41 && copyCode == 41
 	if !r.Semantics { t.Errorf("semantic mismatch: input_release=%%t final_owner=%%t code=%%d copy=%%d", r.InputsReleased, r.FinalOwnerReleased, code, copyCode) }
 }
