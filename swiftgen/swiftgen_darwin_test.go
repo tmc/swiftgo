@@ -86,6 +86,18 @@ func buildFixture() error {
 // the generator — is what decides that swiftfixture binds one generic function,
 // at two substitutions whose layouts differ three words to one.
 var fixtureSubstitutions = []Substitution{
+	// G3: managed generic values are a separate input form. The two concrete
+	// substitutions exercise the same indirect-result lowering for a trivial
+	// word and an owned String value.
+	{Name: "g3xFirst", Types: []string{"Swift.Int"}, Values: true},
+	{Name: "g3xSecond", Types: []string{"Swift.Int"}, Values: true},
+	{Name: "g3xIdentity", Types: []string{"Swift.Int"}, Values: true},
+	{Name: "g3xRender", Types: []string{"Swift.Int"}, Values: true},
+	{Name: "g3xFirst", Types: []string{"Swift.String"}, Values: true},
+	{Name: "g3xSecond", Types: []string{"Swift.String"}, Values: true},
+	{Name: "g3xIdentity", Types: []string{"Swift.String"}, Values: true},
+	{Name: "g3xRender", Types: []string{"Swift.String"}, Values: true},
+
 	{Name: "t1bxLayoutCode", Types: []string{"Swift.Int", "swiftfixture.T1bxWide"}},
 	{Name: "t1bxLayoutCode", Types: []string{"swiftfixture.T1bxWide", "Swift.Int"}},
 
@@ -235,6 +247,7 @@ func generate(t *testing.T) (*Result, string) {
 	writePlan013Gate(t, outDir)
 	writeTypeLowerGate(t, outDir)
 	writeEnumPropGate(t, outDir)
+	writeG3GenericResultGate(t, outDir)
 
 	// SWIFTGO_CONFORMANCE_OUT dumps the freshly generated conformance so
 	// the frozen ledger can be regenerated from exactly what this run
@@ -262,6 +275,57 @@ func generate(t *testing.T) (*Result, string) {
 		}
 	}
 	return res, outDir
+}
+
+func writeG3GenericResultGate(t *testing.T, dir string) {
+	t.Helper()
+	path := filepath.Join(dir, "zz_g3_generic_result_test.go")
+	src := fmt.Sprintf(`package swiftfixture
+
+import (
+	"fmt"
+	"testing"
+)
+
+func TestG3GenericResults(t *testing.T) {
+	h, err := Open(%q)
+	if err != nil { t.Fatal(err) }
+	defer h.Close()
+
+	a, err := h.NewGenericValueOfInt(11); if err != nil { t.Fatal(err) }
+	b, err := h.NewGenericValueOfInt(29); if err != nil { t.Fatal(err) }
+	first, err := h.G3xFirstOfInt(a, b); if err != nil { t.Fatal(err) }
+	if err := a.Close(); err != nil { t.Fatal(err) }
+	if err := b.Close(); err != nil { t.Fatal(err) }
+	got, err := h.G3xRenderOfInt(first); if err != nil || got != "11" { t.Fatalf("first Int = %%q, %%v", got, err) }
+	copy, err := h.G3xIdentityOfInt(first); if err != nil { t.Fatal(err) }
+	if err := first.Close(); err != nil { t.Fatal(err) }
+	got, err = h.G3xRenderOfInt(copy); if err != nil || got != "11" { t.Fatalf("copied Int = %%q, %%v", got, err) }
+	if err := copy.Close(); err != nil { t.Fatal(err) }
+
+	c, err := h.NewGenericValueOfInt(11); if err != nil { t.Fatal(err) }
+	d, err := h.NewGenericValueOfInt(29); if err != nil { t.Fatal(err) }
+	second, err := h.G3xSecondOfInt(c, d); if err != nil { t.Fatal(err) }
+	if err := c.Close(); err != nil { t.Fatal(err) }; if err := d.Close(); err != nil { t.Fatal(err) }
+	got, err = h.G3xRenderOfInt(second); if err != nil || got != "29" { t.Fatalf("second Int = %%q, %%v", got, err) }
+	if err := second.Close(); err != nil { t.Fatal(err) }
+
+	x, err := h.NewGenericValueOfString("first owned String beyond small storage"); if err != nil { t.Fatal(err) }
+	y, err := h.NewGenericValueOfString("second owned String beyond small storage"); if err != nil { t.Fatal(err) }
+	text, err := h.G3xFirstOfString(x, y); if err != nil { t.Fatal(err) }
+	if err := x.Close(); err != nil { t.Fatal(err) }; if err := y.Close(); err != nil { t.Fatal(err) }
+	got, err = h.G3xRenderOfString(text); if err != nil || got != "first owned String beyond small storage" { t.Fatalf("first String = %%q, %%v", got, err) }
+	textCopy, err := h.G3xIdentityOfString(text); if err != nil { t.Fatal(err) }
+	if err := text.Close(); err != nil { t.Fatal(err) }
+	got, err = h.G3xRenderOfString(textCopy); if err != nil || got != "first owned String beyond small storage" { t.Fatalf("copied String = %%q, %%v", got, err) }
+	if err := textCopy.Close(); err != nil { t.Fatal(err) }
+
+	fmt.Println("{\"arm\":\"g3-generic-result\",\"status\":\"PASS\",\"int\":\"PASS\",\"string\":\"PASS\",\"composition\":\"PASS\"}")
+}
+`, fixtureLib)
+	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
 }
 
 //go:embed testdata/plan013/zz_plan013_test.go
@@ -480,6 +544,19 @@ func runDifferential(t *testing.T, dir string) (bool, string) {
 	return err == nil, text
 }
 
+func TestG3GeneratedGenericResults(t *testing.T) {
+	_, dir := generate(t)
+	cmd := exec.Command("go", "test", "-count=1", "-run", "^TestG3GenericResults$", "-v", ".")
+	cmd.Dir = dir
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("generated generic result consumer failed:\n%s", out)
+	}
+	if !strings.Contains(string(out), `"arm":"g3-generic-result","status":"PASS"`) {
+		t.Fatalf("generated generic result receipt missing:\n%s", out)
+	}
+}
+
 // differentialNeverRan reports whether a failing go test run never got as far
 // as executing the differential: a build error, a vet failure, or a package
 // that produced no test at all. `go test` exits non-zero for each of those, so
@@ -675,6 +752,14 @@ func TestGenerateFixture(t *testing.T) {
 		"G1mxSumInts",
 		"G1mxThreeArrays",
 		"G1mxThreeStrings",
+		"G3xFirstOfInt",
+		"G3xFirstOfString",
+		"G3xIdentityOfInt",
+		"G3xIdentityOfString",
+		"G3xRenderOfInt",
+		"G3xRenderOfString",
+		"G3xSecondOfInt",
+		"G3xSecondOfString",
 		"GetDestroyCount",
 		// hasher-inout added four fixture functions: three MemoryLayout<Hasher>
 		// measurements and the finalize-equals-hashValue oracle (176 -> 180).

@@ -96,6 +96,28 @@ func (mv *ManagedValue) SetInitialized() {
 	mv.initialized = true
 }
 
+// InitializeCopy initializes mv with a copy of the Swift value at src.
+//
+// src must point at one initialized value of mv's type and remain pinned for
+// the call. On success mv owns the copied value and [ManagedValue.Destroy]
+// will destroy it. It is an error to initialize one ManagedValue twice.
+func (mv *ManagedValue) InitializeCopy(src unsafe.Pointer) error {
+	if mv == nil || mv.ptr == nil {
+		return errors.New("managed value is closed")
+	}
+	if mv.initialized {
+		return errors.New("managed value is already initialized")
+	}
+	if src == nil {
+		return errors.New("nil source value")
+	}
+	if err := mv.typ.Copy(mv.ptr, src); err != nil {
+		return err
+	}
+	mv.initialized = true
+	return nil
+}
+
 // Initialized reports whether the buffer is known to hold a live value.
 func (mv *ManagedValue) Initialized() bool {
 	return mv.initialized

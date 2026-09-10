@@ -58,6 +58,12 @@ type Substitution struct {
 	// entry naming the wrong type is a witness table for the wrong type and
 	// a wrong integer, not a silently accepted claim.
 	Members map[string]string `json:"members,omitempty"`
+	// Values asks for the managed-value form of this substitution. It is
+	// required when a generic result is returned, because its storage is sized
+	// by the substituted type's value witness table and remains owned by Go.
+	// A neighboring generic declaration can set it too to accept that managed
+	// value as an argument.
+	Values bool `json:"values,omitempty"`
 }
 
 // substitutionsFor returns the substitutions requested for d, in the order they
@@ -115,6 +121,9 @@ type genericShape struct {
 	metatypes bool
 	// result is the shape of the concrete result.
 	result shape
+	// resultIndex is the type parameter returned directly by the declaration,
+	// or -1 for an ordinary concrete result.
+	resultIndex int
 	// reqs are the conformance requirements, in the order the interface
 	// prints them, which is the order their witness tables travel in.
 	reqs []conformanceRequirement
@@ -198,7 +207,7 @@ func (g *Generator) genericSignature(d *swiftinterface.Decl) (genericShape, stri
 		declared[p.Name] = p.Index
 	}
 	used := make([]bool, len(d.GenericParams))
-	sig := genericShape{paramIndex: make([]int, len(d.Params))}
+	sig := genericShape{paramIndex: make([]int, len(d.Params)), resultIndex: -1}
 	values, metatypes := 0, 0
 	for i, p := range d.Params {
 		spelling := strings.TrimSpace(p.Type)
@@ -229,9 +238,16 @@ func (g *Generator) genericSignature(d *swiftinterface.Decl) (genericShape, stri
 		return genericShape{}, "returns Void or a tuple; a substituted call is compared against Swift by its single result"
 	}
 	for _, p := range d.GenericParams {
+		if strings.TrimSpace(d.Results[0]) == p.Name {
+			if len(d.GenericParams) != 1 || metatypes > 0 || len(d.GenericRequirements) != 0 {
+				return genericShape{}, "generic result has more than one type parameter, a metatype argument, or a conformance requirement; only one unconstrained value type parameter is measured"
+			}
+			sig.resultIndex = p.Index
+			return sig, ""
+		}
 		if strings.Contains(d.Results[0], p.Name) {
 			return genericShape{}, "result type " + d.Results[0] +
-				" names a type parameter; a generic result is written into a buffer whose size comes from the value witness table, which nothing here reads"
+				" embeds a type parameter; only a direct type-parameter result is measured"
 		}
 	}
 	s, reason := g.shapeOf(d.Results[0])
@@ -312,6 +328,12 @@ func (g *Generator) bindSubstitution(d *swiftinterface.Decl, sig genericShape, s
 		return Binding{}, fmt.Sprintf("substitution names %d types for %d type parameters",
 			len(sub.Types), len(d.GenericParams))
 	}
+	if sig.resultIndex >= 0 && !sub.Values {
+		return Binding{}, "generic result requires a managed-value substitution"
+	}
+	if sub.Values && sig.metatypes {
+		return Binding{}, "managed generic values cannot supply a metatype parameter"
+	}
 	// Every value travels in an integer register: the formal arguments as
 	// addresses or metatypes, the metadata as words and each witness table
 	// as a word. A hidden word that spilled to the stack is unmeasured, so
@@ -339,7 +361,7 @@ func (g *Generator) bindSubstitution(d *swiftinterface.Decl, sig genericShape, s
 	// values needs a lowering for what it passes.
 	var shapes []shape
 	var ctors []Constructor
-	if !sig.metatypes {
+	if !sig.metatypes && !sub.Values {
 		shapes = make([]shape, len(sub.Types))
 		ctors = make([]Constructor, len(sub.Types))
 		for i, typ := range sub.Types {
@@ -348,6 +370,14 @@ func (g *Generator) bindSubstitution(d *swiftinterface.Decl, sig genericShape, s
 				return Binding{}, fmt.Sprintf("substituted type %q: %s", typ, why)
 			}
 			shapes[i], ctors[i] = s, c
+		}
+	}
+	if sub.Values {
+		if len(sub.Types) != 1 {
+			return Binding{}, "managed generic values require one substituted type"
+		}
+		if _, why := g.genericValueShape(sub.Types[0]); why != "" {
+			return Binding{}, fmt.Sprintf("substituted type %q: %s", sub.Types[0], why)
 		}
 	}
 
@@ -461,6 +491,10 @@ func (g *Generator) bindSubstitution(d *swiftinterface.Decl, sig genericShape, s
 		hidden = append(hidden, HiddenWord{Kind: HiddenWitness, Index: i})
 	}
 	plan.Result = planResultShape(sig.result)
+	if sig.resultIndex >= 0 {
+		plan.Result = swiftcall.ResultSpec{Kind: swiftcall.ResultNone}
+		plan.IndirectResult = true
+	}
 	if err := plan.Validate(); err != nil {
 		return Binding{}, "no executable call plan: " + err.Error()
 	}
@@ -478,11 +512,29 @@ func (g *Generator) bindSubstitution(d *swiftinterface.Decl, sig genericShape, s
 		Witnesses:    witnesses,
 		Hidden:       hidden,
 	}
+	if sub.Values {
+		bind.GenericValue = genericValueGoName(sub.Types[0])
+		bind.GenericValueType = sub.Types[0]
+		bind.GenericValueMetadata = mdIndex[0]
+		bind.Params = make([]string, len(sig.paramIndex))
+		bind.ParamShapes = make([]shape, len(sig.paramIndex))
+		for i := range bind.Params {
+			bind.Params[i] = "*" + bind.GenericValue
+			bind.ParamShapes[i] = indirectWord()
+		}
+	}
+	if sig.resultIndex >= 0 {
+		bind.Result = "*" + bind.GenericValue
+		bind.GenericResult = true
+	}
 	if sig.metatypes {
 		bind.Metatypes = make([]string, len(sig.paramIndex))
 		for i, index := range sig.paramIndex {
 			bind.Metatypes[i] = sub.Types[index]
 		}
+		return bind, ""
+	}
+	if sub.Values {
 		return bind, ""
 	}
 	bind.Params = make([]string, len(sig.paramIndex))
@@ -495,6 +547,24 @@ func (g *Generator) bindSubstitution(d *swiftinterface.Decl, sig genericShape, s
 	}
 	return bind, ""
 }
+
+// genericValueShape is the deliberately small set of types a generated
+// managed generic value can construct without guessing layout or ownership.
+func (g *Generator) genericValueShape(typ string) (shape, string) {
+	s, why := g.shapeOf(typ)
+	if why != "" {
+		return shape{}, why
+	}
+	if s.kind == shapeScalar && s.width == 8 && s.words == 1 && s.goType != "bool" {
+		return s, ""
+	}
+	if s.kind == shapeString {
+		return s, ""
+	}
+	return shape{}, "managed generic values support only a whole-word integer or Swift.String"
+}
+
+func genericValueGoName(typ string) string { return "GenericValueOf" + typeNameFragment(typ) }
 
 // A Constructor is how the differential builds one substituted argument that is
 // a resilient struct: the wrapper's Go name, whose constructor is New followed

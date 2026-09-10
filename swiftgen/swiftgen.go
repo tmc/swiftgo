@@ -436,6 +436,14 @@ type Binding struct {
 	// one is a resilient struct, which exists only as storage its wrapper's
 	// constructor produces. It is empty for a non-generic binding.
 	Constructors []Constructor
+	// GenericValue is the generated managed-value wrapper for an opted-in
+	// generic substitution. Its pointer is the indirect argument a generic
+	// callee reads, and GenericValueMetadata identifies its runtime type.
+	GenericValue         string
+	GenericValueType     string
+	GenericValueMetadata int
+	// GenericResult says the callee initializes a GenericValue through x8.
+	GenericResult bool
 	// Producers is how a value of protocol type is obtained, parallel to
 	// ParamShapes: for an existential parameter, every declaration of this
 	// module that returns a container of that protocol. It is nil for every
@@ -1378,7 +1386,16 @@ func packageUsesRuntime(res *Result) bool {
 	// A throwing binding needs one too: the error box arrives at +1 and
 	// swift_errorRelease is the runtime's, not the module's.
 	return packageUsesThrows(res) || len(res.Receivers) > 0 || len(res.OwnedValues) > 0 || len(res.Witnesses) > 0 || packageUsesExistential(res) ||
-		packageUsesOpaque(res) || packageUsesOwnedClass(res) || packageUsesAsyncIndirect(res)
+		packageUsesOpaque(res) || packageUsesOwnedClass(res) || packageUsesAsyncIndirect(res) || packageUsesGenericValues(res)
+}
+
+func packageUsesGenericValues(res *Result) bool {
+	for _, bind := range res.Bound {
+		if bind.GenericValue != "" {
+			return true
+		}
+	}
+	return false
 }
 
 // packageUsesAsyncIndirect reports whether any async binding returns a value
@@ -4779,6 +4796,7 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 
 	g.emitValueTypes(&b, res)
 	g.emitOwnedValues(&b, pkg, res)
+	g.emitGenericValues(&b, pkg, res)
 	g.emitOwnedClasses(&b, pkg, res)
 	g.emitArrayHelpers(&b, res)
 	g.emitExistentialTypes(&b, pkg, res)
@@ -6276,6 +6294,12 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 	var hashCases, nondetHashCases bytes.Buffer
 	owned := g.ownedValues(bound, receivers)
 	for _, bind := range bound {
+		// Managed generic values need construction and destruction around the
+		// call, which the ordinary literal-based differential cannot express.
+		// Their generated-consumer gate supplies that complete lifecycle.
+		if bind.GenericValue != "" {
+			continue
+		}
 		if bind.ValueResult != "" {
 			// The witnesses of an answered value are the scalar
 			// properties of its receiver wrapper, or, for a type no
@@ -6530,6 +6554,9 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 		emitHashIntoDifferential(&b, cfg.String(), hashCases.String(), nondetHashCases.String())
 	}
 	for _, bind := range bound {
+		if bind.GenericValue != "" {
+			continue
+		}
 		if bind.ValueResult != "" {
 			properties := ownedValuePropertiesFor(owned, bind.ValueResult)
 			if receiver, ok := receiverForValueResult(receivers, bind.ValueResult); ok {

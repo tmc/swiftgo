@@ -1925,6 +1925,7 @@ public func t1cxHeldUnit<H>(_ h: H.Type) -> Int where H: T1cxHolder, H.Element: 
     H.seed() &* 100000 &+ H.Element.unit()
 }
 
+
 // MARK: - T2ax: existential containers, inline and boxed residency (swiftgen T2a)
 //
 // A value of protocol type travels in an opaque existential container: three
@@ -4058,3 +4059,21 @@ public struct RmwOptionalInit {
     // resolved echoes the optional through the tag-word result path.
     public var resolved: Int? { limit.map { $0 &+ bias } }
 }
+
+// G3: a generic value result. The result travels through the opaque indirect
+// result register, while its parameters remain indirect and its metadata trails
+// them. first and second are semantic alternates; identity composes one
+// returned managed value into a second generic-result call.
+@inline(never)
+public func g3xFirst<T>(_ a: T, _ b: T) -> T { a }
+
+@inline(never)
+public func g3xSecond<T>(_ a: T, _ b: T) -> T { b }
+
+@inline(never)
+public func g3xIdentity<T>(_ value: T) -> T { value }
+
+// g3xRender is deliberately concrete-result: it observes a managed generic
+// value after a returned value was fed into another generic-result call.
+@inline(never)
+public func g3xRender<T>(_ value: T) -> String { String(describing: value) }

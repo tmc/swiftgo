@@ -338,29 +338,54 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 	}
 
 	b.WriteString("\targs := make([]swiftcall.Arg, 0, " + strconv.Itoa(len(bind.Params)) + ")\n")
-	arg := emitArg
-	if len(bind.Substitution) > 0 {
-		// Every parameter of a substituted call travels as an address,
-		// whatever the substituted type's own lowering would be.
-		arg = emitSubstitutedArg
-	}
-	for i, s := range bind.ParamShapes {
-		if bindingInOutCopied(bind, i) {
-			// The word is the address of the storage laid out
-			// above, not the value. Measured under controlled
-			// variation: inoutInt(inout Int) dereferences x0 while
-			// byValInt(Int) reads it, so a value here is a wild
-			// pointer the callee writes through.
-			//
-			// A resilient struct inout does not come through here.
-			// Its argument is the handle's own storage address,
-			// which is what emitArg already emits for the value
-			// case -- the same word, differing only in what the
-			// callee is permitted to do to what it addresses.
-			fmt.Fprintf(b, "\targs = append(args, swiftcall.Int(uintptr(unsafe.Pointer(&%s))))\n", inOutVar(i))
-			continue
+	if bind.GenericValue != "" {
+		for i, name := range names {
+			fmt.Fprintf(b, "\tif err := %s.check(lib); err != nil { ", name)
+			emitBindingFail(b, "", bind, "err")
+			b.WriteString("\t}\n")
+			fmt.Fprintf(b, "\targs = append(args, swiftcall.Int(uintptr(%s.value.Pointer())))\n", name)
+			_ = i
 		}
-		arg(b, names[i], i, s)
+	} else {
+		arg := emitArg
+		if len(bind.Substitution) > 0 {
+			// Every parameter of a substituted call travels as an address,
+			// whatever the substituted type's own lowering would be.
+			arg = emitSubstitutedArg
+		}
+		for i, s := range bind.ParamShapes {
+			if bindingInOutCopied(bind, i) {
+				// The word is the address of the storage laid out
+				// above, not the value. Measured under controlled
+				// variation: inoutInt(inout Int) dereferences x0 while
+				// byValInt(Int) reads it, so a value here is a wild
+				// pointer the callee writes through.
+				//
+				// A resilient struct inout does not come through here.
+				// Its argument is the handle's own storage address,
+				// which is what emitArg already emits for the value
+				// case -- the same word, differing only in what the
+				// callee is permitted to do to what it addresses.
+				fmt.Fprintf(b, "\targs = append(args, swiftcall.Int(uintptr(unsafe.Pointer(&%s))))\n", inOutVar(i))
+				continue
+			}
+			arg(b, names[i], i, s)
+		}
+	}
+
+	if bind.GenericResult {
+		fmt.Fprintf(b, "\ttyp, err := lib.runtime.TypeFromPointer(m%d.R1)\n", bind.GenericValueMetadata)
+		b.WriteString("\tif err != nil { return nil, err }\n")
+		b.WriteString("\tout, err := swiftruntime.NewManagedValue(typ)\n\tif err != nil { return nil, err }\n")
+		fmt.Fprintf(b, "\t_, err = %s.Execute(lib.%s, 0, uintptr(out.Pointer()), args, hidden...)\n", planVar(bind.GoName), symbolVar(bind.GoName))
+		b.WriteString("\tif err != nil { out.Discard(); return nil, err }\n")
+		b.WriteString("\tout.SetInitialized()\n")
+		for _, name := range names {
+			fmt.Fprintf(b, "\truntime.KeepAlive(%s)\n", name)
+		}
+		fmt.Fprintf(b, "\treturn &%s{lib: lib, gen: lib.gen, value: out}, nil\n", bind.GenericValue)
+		b.WriteString("}\n\n")
+		return
 	}
 
 	if bind.ResultShape.kind == shapeOpaque {
@@ -459,6 +484,11 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 			// The wrapper owns the storage the callee read through; it
 			// must outlive the call even if the caller drops it.
 			fmt.Fprintf(b, "\truntime.KeepAlive(%s)\n", names[i])
+		}
+	}
+	if bind.GenericValue != "" {
+		for _, name := range names {
+			fmt.Fprintf(b, "\truntime.KeepAlive(%s)\n", name)
 		}
 	}
 	emitReturn(b, pkg, bind)
@@ -1750,6 +1780,9 @@ func packageUsesUnsafe(res *Result) bool {
 		if substitutedBoxes(bind) {
 			return true
 		}
+		if bind.GenericValue != "" {
+			return true
+		}
 		for _, s := range bind.ParamShapes {
 			if s.kind == shapeStruct && s.frozen && s.words > 4 {
 				return true
@@ -1791,6 +1824,9 @@ func packageUsesHashed(res *Result) bool {
 
 // bindingUsesString reports whether a String travels in either direction.
 func bindingUsesString(bind Binding) bool {
+	if bind.GenericValueType == "Swift.String" {
+		return true
+	}
 	if bind.ResultShape.kind == shapeString {
 		return true
 	}
@@ -2073,6 +2109,9 @@ func emitArrayBalance(b *bytes.Buffer, bound []Binding) {
 func emitStringBalance(b *bytes.Buffer, bound []Binding) {
 	var uses []Binding
 	for _, bind := range bound {
+		if bind.GenericValue != "" {
+			continue
+		}
 		if bindingUsesString(bind) {
 			uses = append(uses, bind)
 		}
