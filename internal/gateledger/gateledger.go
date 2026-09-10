@@ -222,7 +222,18 @@ func Table() []Row {
 			// -run TestB0Ledger passes all four tests with zero skips. A
 			// generated async handshake observes no typed lowering, so it
 			// cannot settle this ruling in either direction.
-			NoControl: "B0 teeth exist but share the B0 fixture-library build, except the provenance-naming gate, which shares no build and measures a blob hash; covered transitively via complete-accounting wiring decision pending [verified 842ad64]",
+			//
+			// Re-derived again at 827be34 after f5c706c refroze
+			// testdata/swiftfixture.ledger.json for G4 constrained-generic
+			// results. That is the refreeze class recorded above: the
+			// change updates the fixture ledger and ledger_gate_test.go opens
+			// testdata/swiftfixture.ledger.json. The premise was re-run, not
+			// re-stamped: SWIFTGO_STRICT=1 go test ./swiftgen -run TestB0Ledger
+			// passes all four tests with zero skips. A refreeze changes what
+			// the ledger records about the fixture, and the ruling is about
+			// whether anything here measures typed lowering. Nothing does,
+			// before or after. Left coarse.
+			NoControl: "B0 teeth exist but share the B0 fixture-library build, except the provenance-naming gate, which shares no build and measures a blob hash; covered transitively via complete-accounting wiring decision pending [verified 827be34]",
 		},
 		{
 			ID:        "5.3 root parity",
