@@ -5350,6 +5350,10 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 	fmt.Fprintf(b, "\t\treturn fmt.Errorf(%q, swiftcall.ErrClosed)\n\t}\n", closed)
 	b.WriteString("\treturn nil\n}\n\n")
 
+	if receiver.IsClass {
+		emitClassInspectionMethods(b, pkg, typeName)
+	}
+
 	for _, in := range receiver.initializers() {
 		words, _ := receiverInitWords(receiver.IsClass, in.Plan)
 		fmt.Fprintf(b, "func (lib *Handle) %s(", in.GoName)

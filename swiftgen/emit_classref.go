@@ -102,8 +102,23 @@ func ownedClassName(s shape) string { return exportedName(s.structName) }
 // reference to.
 func (g *Generator) emitOwnedClasses(b *bytes.Buffer, pkg string, res *Result) {
 	for _, s := range ownedClassShapes(res) {
+		if ownedClassUsesReceiver(res, s) {
+			continue
+		}
 		g.emitOwnedClass(b, pkg, s)
 	}
+}
+
+// ownedClassUsesReceiver reports whether s uses an existing class-receiver
+// wrapper instead of emitting a second wrapper for the same Swift class.
+func ownedClassUsesReceiver(res *Result, s shape) bool {
+	name := ownedClassName(s)
+	for _, r := range res.Receivers {
+		if r.IsClass && r.GoName == name {
+			return true
+		}
+	}
+	return false
 }
 
 func (g *Generator) emitOwnedClass(b *bytes.Buffer, pkg string, s shape) {
@@ -132,6 +147,22 @@ func (g *Generator) emitOwnedClass(b *bytes.Buffer, pkg string, s shape) {
 	fmt.Fprintf(b, "\t\treturn fmt.Errorf(%q, swiftcall.ErrClosed)\n\t}\n", closed)
 	b.WriteString("\treturn nil\n}\n\n")
 
+	emitClassInspectionMethods(b, pkg, name)
+
+	fmt.Fprintf(b, "// Close releases the one reference this value owns, exactly once.\n")
+	fmt.Fprintf(b, "// Destruction is exempt from the generation check every other method\n")
+	fmt.Fprintf(b, "// makes: a value whose handle was closed first still owns a live Swift\n")
+	fmt.Fprintf(b, "// object, and the image stays mapped for the life of the process, so\n")
+	fmt.Fprintf(b, "// swift_release is still callable. A value that holds nothing reports\n")
+	fmt.Fprintf(b, "// nothing.\n")
+	fmt.Fprintf(b, "func (v *%s) Close() error {\n", name)
+	b.WriteString("\tif v == nil || v.lib == nil || v.object == 0 { return nil }\n")
+	b.WriteString("\tv.lib.runtime.Release(v.object)\n\tv.object = 0\n\treturn nil\n}\n\n")
+}
+
+// emitClassInspectionMethods writes Pointer, TypeName, and RetainCount for a
+// class wrapper value.
+func emitClassInspectionMethods(b *bytes.Buffer, pkg, name string) {
 	fmt.Fprintf(b, "// Pointer is the instance address. It is the identity of the object and\n")
 	fmt.Fprintf(b, "// nothing else: the storage behind it is the runtime's, and this package\n")
 	fmt.Fprintf(b, "// lays out no field of it.\n")
@@ -157,16 +188,6 @@ func (g *Generator) emitOwnedClass(b *bytes.Buffer, pkg string, s shape) {
 	b.WriteString("\tn, err := v.lib.runtime.RetainCount(v.object)\n")
 	fmt.Fprintf(b, "\tif err != nil { return 0, fmt.Errorf(%q, err) }\n", pkg+": "+name+": retain count: %w")
 	b.WriteString("\treturn n, nil\n}\n\n")
-
-	fmt.Fprintf(b, "// Close releases the one reference this value owns, exactly once.\n")
-	fmt.Fprintf(b, "// Destruction is exempt from the generation check every other method\n")
-	fmt.Fprintf(b, "// makes: a value whose handle was closed first still owns a live Swift\n")
-	fmt.Fprintf(b, "// object, and the image stays mapped for the life of the process, so\n")
-	fmt.Fprintf(b, "// swift_release is still callable. A value that holds nothing reports\n")
-	fmt.Fprintf(b, "// nothing.\n")
-	fmt.Fprintf(b, "func (v *%s) Close() error {\n", name)
-	b.WriteString("\tif v == nil || v.lib == nil || v.object == 0 { return nil }\n")
-	b.WriteString("\tv.lib.runtime.Release(v.object)\n\tv.object = 0\n\treturn nil\n}\n\n")
 }
 
 // emitClassRefVerifyHelper writes the differential helper for a binding whose
