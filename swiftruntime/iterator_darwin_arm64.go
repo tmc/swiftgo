@@ -1,0 +1,113 @@
+//go:build darwin && arm64
+
+package swiftruntime
+
+import (
+	"fmt"
+	"unsafe"
+
+	"github.com/tmc/swiftgo/swiftcall"
+)
+
+// IteratorWitness is the measured IteratorProtocol conformance for one
+// concrete iterator type. It owns no values. Values returned by [Next] belong
+// to the caller and must be destroyed.
+type IteratorWitness struct {
+	Element  Type
+	Optional Type
+	next     uintptr
+	typ      Type
+	table    uintptr
+}
+
+// IteratorProtocolWitness returns the associated Element metadata and next
+// witness for typ. It supports the standard IteratorProtocol only.
+func (rt *Runtime) IteratorProtocolWitness(typ Type) (IteratorWitness, error) {
+	if !typ.Valid() || typ.rt != rt {
+		return IteratorWitness{}, fmt.Errorf("iterator type belongs to another runtime")
+	}
+	protocol, err := rt.ProtocolBySymbol("$sStMp")
+	if err != nil {
+		return IteratorWitness{}, fmt.Errorf("IteratorProtocol descriptor: %w", err)
+	}
+	table, ok := typ.Conformance(protocol)
+	if !ok {
+		return IteratorWitness{}, fmt.Errorf("%s does not conform to IteratorProtocol", typ.Name())
+	}
+	base, err := rt.Symbol("$sStTL")
+	if err != nil {
+		return IteratorWitness{}, fmt.Errorf("IteratorProtocol requirements: %w", err)
+	}
+	elementDescriptor, err := rt.Symbol("$s7ElementStTl")
+	if err != nil {
+		return IteratorWitness{}, fmt.Errorf("IteratorProtocol Element descriptor: %w", err)
+	}
+	nextDescriptor, err := rt.Symbol("$sSt4next7ElementQzSgyFTq")
+	if err != nil {
+		return IteratorWitness{}, fmt.Errorf("IteratorProtocol next descriptor: %w", err)
+	}
+	if nextDescriptor < base || (nextDescriptor-base)%8 != 0 {
+		return IteratorWitness{}, fmt.Errorf("IteratorProtocol next descriptor offset is invalid")
+	}
+	nextIndex := (nextDescriptor - base) / 8
+	if nextIndex < 1 || nextIndex > 16 {
+		return IteratorWitness{}, fmt.Errorf("IteratorProtocol next witness index %d is outside measured bounds", nextIndex)
+	}
+	associated, err := rt.Symbol("swift_getAssociatedTypeWitness")
+	if err != nil {
+		return IteratorWitness{}, fmt.Errorf("IteratorProtocol Element metadata: %w", err)
+	}
+	args := []swiftcall.Arg{swiftcall.Int(0), swiftcall.Int(table), swiftcall.Int(typ.Pointer()), swiftcall.Int(base), swiftcall.Int(elementDescriptor)}
+	metadata, err := swiftcall.Invoke(associated, 0, 0, args)
+	if err != nil {
+		return IteratorWitness{}, fmt.Errorf("IteratorProtocol Element metadata: %w", err)
+	}
+	if metadata.R1 == 0 || metadata.R2 != 0 {
+		return IteratorWitness{}, fmt.Errorf("IteratorProtocol Element metadata response = (%#x, %d)", metadata.R1, metadata.R2)
+	}
+	element, err := rt.TypeFromPointer(metadata.R1)
+	if err != nil {
+		return IteratorWitness{}, fmt.Errorf("IteratorProtocol Element type: %w", err)
+	}
+	optional, err := rt.optionalType(element)
+	if err != nil {
+		return IteratorWitness{}, fmt.Errorf("IteratorProtocol Element optional type: %w", err)
+	}
+	next := *(*uintptr)(unsafe.Add(nil, table+nextIndex*unsafe.Sizeof(uintptr(0))))
+	if next == 0 {
+		return IteratorWitness{}, fmt.Errorf("IteratorProtocol next witness is nil")
+	}
+	return IteratorWitness{Element: element, Optional: optional, next: next, typ: typ, table: table}, nil
+}
+
+// Next calls the IteratorProtocol next witness. The returned Optional<Element>
+// is initialized storage owned by the caller.
+func (w IteratorWitness) Next(iterator *ManagedValue) (*ManagedValue, error) {
+	if iterator == nil || !iterator.initialized || iterator.typ != w.typ {
+		return nil, fmt.Errorf("iterator value does not match witness")
+	}
+	result, err := NewManagedValue(w.Optional)
+	if err != nil {
+		return nil, err
+	}
+	args := []swiftcall.Arg{swiftcall.Int(w.typ.Pointer()), swiftcall.Int(w.table)}
+	if _, err := swiftcall.Invoke(w.next, uintptr(iterator.Pointer()), uintptr(result.Pointer()), args); err != nil {
+		result.Discard()
+		return nil, fmt.Errorf("IteratorProtocol next: %w", err)
+	}
+	result.SetInitialized()
+	return result, nil
+}
+
+// Present reports whether result is Optional.some. The result must be the
+// initialized Optional<Element> returned by [Next].
+func (w IteratorWitness) Present(result *ManagedValue) (bool, error) {
+	if result == nil || !result.initialized || result.typ != w.Optional {
+		return false, fmt.Errorf("iterator result does not match witness")
+	}
+	tag, err := w.Element.SinglePayloadTag(result.Pointer(), 1)
+	if err != nil {
+		return false, fmt.Errorf("IteratorProtocol result tag: %w", err)
+	}
+	return tag == 0, nil
+}

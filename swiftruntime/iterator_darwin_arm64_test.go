@@ -124,6 +124,13 @@ func TestIteratorAssociatedTypeAndNext(t *testing.T) {
 			if metadata.R1 != element.Pointer() || metadata.R2 != 0 {
 				t.Fatalf("Element metadata = (%#x, %d), want (%#x, complete)", metadata.R1, metadata.R2, element.Pointer())
 			}
+			qualified, err := rt.IteratorProtocolWitness(iteratorType)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := qualified.Element.Pointer(); got != element.Pointer() {
+				t.Fatalf("qualified Element metadata = %#x, want %#x", got, element.Pointer())
+			}
 			next := witnessWord(witness, nextIndex)
 			if next == 0 {
 				t.Fatal("nil next witness")
@@ -136,7 +143,6 @@ func TestIteratorAssociatedTypeAndNext(t *testing.T) {
 			}
 			invoke(t, symbol(t, tt.iterator.initialize), 0, 0, uintptr(iterator.Pointer()), empty)
 			iterator.SetInitialized()
-			resultType := getType(tt.iterator.element + "Sg")
 			results := make([]*swiftruntime.ManagedValue, 0, len(tt.want))
 			read := symbol(t, tt.iterator.read)
 			observe := func(v *swiftruntime.ManagedValue) observation {
@@ -145,11 +151,20 @@ func TestIteratorAssociatedTypeAndNext(t *testing.T) {
 				return observation{int(got.R1), int(got.R2)}
 			}
 			for i, want := range tt.want {
-				result := owned(resultType)
-				// Generic next returns Element? indirectly in x8, uses the
-				// iterator as swiftself, and takes trailing Self metadata/table.
-				invoke(t, next, uintptr(iterator.Pointer()), uintptr(result.Pointer()), iteratorType.Pointer(), witness)
-				result.SetInitialized()
+				// The qualified helper invokes the same generic witness: its
+				// Optional<Element> result is indirect in x8 and the trailing
+				// arguments are Self metadata and Self's witness table.
+				result, err := qualified.Next(iterator)
+				if err != nil {
+					t.Fatal(err)
+				}
+				present, err := qualified.Present(result)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if wantPresent := want.state != 0; present != wantPresent {
+					t.Errorf("next %d present = %t, want %t", i, present, wantPresent)
+				}
 				runtime.KeepAlive(iterator)
 				if got := observe(result); got != want {
 					t.Errorf("next %d = %+v, want %+v", i, got, want)
