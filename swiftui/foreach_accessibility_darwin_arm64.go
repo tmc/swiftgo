@@ -98,7 +98,22 @@ func forEachWindowHasText(window uintptr, text string) bool {
 	return false
 }
 
+// foreachMaxDepth bounds the accessibility walk below the application element.
+// The application element lists itself among its own children, so an unguarded
+// walk revisits it forever. Pointer identity cannot break the cycle: every
+// visit hands back a freshly allocated AXUIElement, so only a depth budget
+// terminates it. axFindRole in internal/swiftuiprobe records the same
+// measurement on this host and uses the same bound.
+const foreachMaxDepth = 24
+
 func foreachHasText(element, want uintptr) bool {
+	return foreachHasTextDepth(element, want, 0)
+}
+
+func foreachHasTextDepth(element, want uintptr, depth int) bool {
+	if depth >= foreachMaxDepth {
+		return false
+	}
 	attrs := []uintptr{attrTitle, attrValue, attrDescription}
 	stringTypeID := cfStringGetTypeID()
 	for _, attr := range attrs {
@@ -128,7 +143,7 @@ func foreachHasText(element, want uintptr) bool {
 	count := cfArrayGetCount(children)
 	for i := 0; i < count; i++ {
 		child := cfArrayGetValueAtIndex(children, i)
-		if child != 0 && foreachHasText(child, want) {
+		if child != 0 && foreachHasTextDepth(child, want, depth+1) {
 			return true
 		}
 	}
