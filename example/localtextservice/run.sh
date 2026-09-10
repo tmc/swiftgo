@@ -1,0 +1,31 @@
+#!/bin/sh
+set -eu
+
+root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+cd "$root"
+
+build=example/localtextservice/.build
+generated=example/localtextservice/generated
+rm -rf "$build" "$generated"
+mkdir -p "$build"
+
+swiftc \
+	-emit-library \
+	-emit-module \
+	-enable-library-evolution \
+	-language-mode 5 \
+	-module-name localtextservice \
+	-emit-module-path "$build/localtextservice.swiftmodule" \
+	-emit-module-interface \
+	-emit-module-interface-path "$build/localtextservice.swiftinterface" \
+	-o "$build/liblocaltextservice.dylib" \
+	example/localtextservice/service.swift
+
+go run ./cmd/swiftgo gen \
+	-macos 26.0 \
+	-async serviceBegin,serviceReady,serviceResume \
+	-nonfinal-throws 'localtextservice.LocalTextService.configure:=Swift.Int#false->Swift.Int' \
+	"$build/localtextservice.swiftinterface" localtextservice "$build/liblocaltextservice.dylib" \
+	-o "$generated"
+
+GOWORK=off CGO_ENABLED=0 go run -tags servicegenerated ./example/localtextservice/cmd/localtextservice
