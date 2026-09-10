@@ -927,6 +927,14 @@ var untaggedTeethAllowlist = map[string]string{
 	// composed exec.Command("go", args...), so neither had ever been reviewed.
 	"TestNamedGoTestRefusesTypo":             "the null control for namedGoTestCommand: builds a decoy module in a temp dir and requires a misspelled -run filter to be refused rather than exit 0 with `no tests to run`. Measured cost on DEV: 1.0s",
 	"TestNullControlRefusesWhatItMustRefuse": "the null control for the tree-mutation runner: proves the gate it drives goes red on a planted violation, so a green tooth is evidence and not an empty population. Measured cost on DEV: 5.7s",
+
+	// G3, G4, and iterator acceptance gates and control suites.
+	"TestG3GeneratedGenericResults":     "runs the unmutated generated G3 generic result consumer once as its acceptance gate; it applies no mutation. Measured cost on DEV: 2.5s",
+	"TestG3GenericResultControls":       "runs the unmutated G3 generic result controls (positive, semantic alternate, omitted destroy) as its acceptance gate. Measured cost on DEV: 2.5s",
+	"TestG4GeneratedConstrainedResults": "runs the unmutated generated G4 constrained generic result consumer once as its acceptance gate; it applies no mutation. Measured cost on DEV: 2.6s",
+	"TestG4ManifestCLIReplay":           "replays the G4 manifest through the CLI and runs the resulting consumer once as its acceptance gate. Measured cost on DEV: 2.8s",
+	"TestG4ConstrainedResultControls":   "runs the unmutated G4 constrained result controls (positive, full-work no-op, semantic alternate, omitted destroy) as its acceptance gate. Measured cost on DEV: 3.8s",
+	"TestGeneratedIteratorAdmission":    "runs the unmutated generated iterator consumer and controls as its admission acceptance gate. Measured cost on DEV: 3.5s",
 }
 
 // TestTeethDetectorSeesComposedArgs is the regression arm for the detector

@@ -977,6 +977,9 @@ func TestGenerateFixture(t *testing.T) {
 		// fabricated with its descriptor" is bound. See "## Changed
 		// expectations" in the D2b-2 record.
 		"CallObjCBlock",
+		"CounterBumpCallCount",
+		"CounterDeinitCount",
+		"CounterErrorDeinitCount",
 		// Static surface (docs/specs/static-surface-by-metadata-2026-09-02.md).
 		"D1xStructImplOracleChained",
 		// Static surface (docs/specs/static-surface-by-metadata-2026-09-02.md).
@@ -1026,16 +1029,19 @@ func TestGenerateFixture(t *testing.T) {
 		"G1mxThreeStrings",
 		"G3xFirstOfInt",
 		"G3xFirstOfString",
+		"G3xFirstOfT2axInline",
 		"G3xIdentityOfInt",
 		"G3xIdentityOfString",
+		"G3xIdentityOfT2axInline",
 		"G3xRenderOfInt",
 		"G3xRenderOfString",
-		"G3xFirstOfT2axInline",
-		"G3xIdentityOfT2axInline",
-		"G3xSecondOfT2axInline",
-		"G3xTrackedCodeOfT2axInline",
 		"G3xSecondOfInt",
 		"G3xSecondOfString",
+		"G3xSecondOfT2axInline",
+		"G3xTrackedCodeOfT2axInline",
+		"G4xFirstOfT2axInline",
+		"G4xLesserOfInt",
+		"G4xLesserOfT2axInline",
 		"GetDestroyCount",
 		// hasher-inout added four fixture functions: three MemoryLayout<Hasher>
 		// measurements and the finalize-equals-hashValue oracle (176 -> 180).
@@ -2136,8 +2142,10 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// struct or an enum is bound with no self register, so six
 		// left (chainedOnImpl, D1xStructImpl.origin, oracleExchange,
 		// oracleFromElement, oracleChained, oracleFallible). The eight
-		// that stay are on classes, protocols and generic parents.
-		"metatype-self: static method; self is type metadata, which is not obtained":                                                                                   8,
+		// that stayed were on classes, protocols and generic parents.
+		// CHANGED, 8 -> 9, by G4: G4xSelectable.g4xLesser is a static
+		// protocol method.
+		"metatype-self: static method; self is type metadata, which is not obtained":                                                                                   9,
 		"unsupported-shape: member of extension swiftfixture.SwiftwitnessyShapes; extension target is a protocol; witness and conforming-self dispatch are unmeasured": 1,
 		"unsupported-shape: member of extension swiftfixture.T1cxBox; extension has conformance":                                                                       3,
 		"unsupported-shape: member of extension swiftfixture.T1cxElem; extension has conformance":                                                                      1,

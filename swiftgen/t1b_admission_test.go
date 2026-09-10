@@ -244,7 +244,7 @@ func TestT1bRefusals(t *testing.T) {
 			name: "a generic result",
 			src:  "public func layout<A>(_ a: A) -> A",
 			decl: "layout", types: []string{"Swift.Int"},
-			want: "result type A names a type parameter",
+			want: "generic result requires a managed-value substitution",
 		},
 		{
 			name: "a result returned indirectly",

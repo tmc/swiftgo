@@ -913,7 +913,7 @@ func substitutedVar(pos int) string { return "g" + strconv.Itoa(pos) + "box" }
 // substitutedBoxes reports whether a binding copies any substituted value into
 // a buffer of its own, which is what makes it need a pinner and unsafe.
 func substitutedBoxes(bind Binding) bool {
-	if len(bind.Substitution) == 0 {
+	if len(bind.Substitution) == 0 || bind.GenericValue != "" {
 		return false
 	}
 	for _, s := range bind.ParamShapes {
@@ -1773,14 +1773,14 @@ func packageUsesUnsafe(res *Result) bool {
 				return true
 			}
 		}
-		if bind.ValueResult == "" && bind.Plan.IndirectResult && bind.ResultShape.kind != shapeExistential &&
+		if bind.ValueResult == "" && bind.Plan.IndirectResult && !bind.GenericResult && bind.ResultShape.kind != shapeExistential &&
 			bind.ResultShape.kind != shapeOpaque {
 			return true
 		}
 		if substitutedBoxes(bind) {
 			return true
 		}
-		if bind.GenericValue != "" {
+		if bind.GenericValue != "" && bind.GenericValueType == "Swift.String" {
 			return true
 		}
 		for _, s := range bind.ParamShapes {
