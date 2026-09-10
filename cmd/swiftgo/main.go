@@ -3,7 +3,7 @@
 // Usage:
 //
 //	swiftgo inspect <interface> <Module>
-//	swiftgo gen -macos <version> [-arch arm64|arm64e] [-async list] [-nonfinal-throws list] [-imports list] [-select path] [-substitutions path] [-swiftflags list] [-swiftenv list] [-swiftimports list] <interface> <Module> <library> -o <dir>
+//	swiftgo gen -macos <version> [-arch arm64|arm64e] [-async list] [-nonfinal-throws list] [-voidfuncs list] [-imports list] [-select path] [-substitutions path] [-swiftflags list] [-swiftenv list] [-swiftimports list] <interface> <Module> <library> -o <dir>
 //	swiftgo census -config path -o report.json
 //	swiftgo ledger write -conformance path -o ledger.json
 //	swiftgo ledger check -conformance path -ledger ledger.json
@@ -149,6 +149,7 @@ func gen(args []string) error {
 	verifySamplesPath := fs.String("verify-samples", "", "JSON declaration-specific differential samples with provenance")
 	asyncFuncs := fs.String("async", "", "comma-separated async declarations qualified for generation")
 	nonFinalThrows := fs.String("nonfinal-throws", "", "comma-separated qualified non-final throwing method identities")
+	voidFuncs := fs.String("voidfuncs", "", "comma-separated non-throwing top-level Void functions with explicit lifecycle witnesses")
 	minimumMacOS := fs.String("macos", "", "minimum macOS version the generated package targets, as in 26.0")
 	arch := fs.String("arch", "arm64", "architecture the interface must name: arm64, or arm64e for a module that ships no arm64 slice")
 	importList := fs.String("imports", "", "comma-separated Module=path interfaces read for their public nominal kinds, for extensions of foreign types")
@@ -158,7 +159,7 @@ func gen(args []string) error {
 	}
 	rest := fs.Args()
 	if len(rest) != 5 || rest[3] != "-o" {
-		return fmt.Errorf("usage: swiftgo gen -macos <version> [-arch arm64|arm64e] [-async list] [-nonfinal-throws list] [-imports list] [-select path] [-substitutions path] [-verify-samples path] [-swiftflags list] [-swiftenv list] [-swiftimports list] <interface> <Module> <library> -o <dir>")
+		return fmt.Errorf("usage: swiftgo gen -macos <version> [-arch arm64|arm64e] [-async list] [-nonfinal-throws list] [-voidfuncs list] [-imports list] [-select path] [-substitutions path] [-verify-samples path] [-swiftflags list] [-swiftenv list] [-swiftimports list] <interface> <Module> <library> -o <dir>")
 	}
 	iface, module, library, outdir := rest[0], rest[1], rest[2], rest[4]
 	if *minimumMacOS == "" {
@@ -213,6 +214,7 @@ func gen(args []string) error {
 		SelectionFile:     *selectionPath,
 		SubstitutionsFile: *substitutionPath,
 		VerifySamplesFile: *verifySamplesPath,
+		VoidFuncs:         splitList(*voidFuncs),
 		Typealiases:       f.Typealiases,
 		Require:           &require,
 	}

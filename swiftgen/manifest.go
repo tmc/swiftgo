@@ -111,6 +111,7 @@ type Manifest struct {
 	SwiftEnv                []string         `json:"swiftenv,omitempty"`
 	AsyncFuncs              []string         `json:"asyncfuncs,omitempty"`
 	NonFinalThrowingMethods []string         `json:"nonfinalthrows,omitempty"`
+	VoidFuncs               []string         `json:"voidfuncs,omitempty"`
 
 	// Imports is the -imports list: the interfaces read for their public
 	// nominal kinds, so that an extension of a type from another module
@@ -368,6 +369,7 @@ func (g *Generator) Manifest(res *Result) (Manifest, error) {
 		SwiftEnv:                g.SwiftEnv,
 		AsyncFuncs:              g.AsyncFuncs,
 		NonFinalThrowingMethods: g.NonFinalThrowingMethods,
+		VoidFuncs:               g.VoidFuncs,
 		SwiftImports:            g.SwiftImports,
 		SwiftReceiverFactories:  g.SwiftReceiverFactories,
 		Compatibility: Compatibility{

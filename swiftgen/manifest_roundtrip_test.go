@@ -335,6 +335,27 @@ func TestSystemLibraryManifestRequiresIdentity(t *testing.T) {
 	}
 }
 
+func TestManifestRecordsVoidFuncs(t *testing.T) {
+	iface := filepath.Join(t.TempDir(), "Fixture.swiftinterface")
+	if err := os.WriteFile(iface, []byte("// fixture\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	g := Generator{
+		Module:       "Fixture",
+		Interface:    iface,
+		Library:      "/Users/example/libFixture.dylib",
+		MinimumMacOS: "27.0",
+		VoidFuncs:    []string{"install", "clear"},
+	}
+	man, err := g.Manifest(&Result{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, want := strings.Join(man.VoidFuncs, ","), "install,clear"; got != want {
+		t.Fatalf("manifest voidfuncs = %q, want %q", got, want)
+	}
+}
+
 func TestManifestDerivesSystemLibraryIdentity(t *testing.T) {
 	sdk := filepath.Join(t.TempDir(), "MacOSX.sdk")
 	iface := filepath.Join(sdk, "System", "Library", "Frameworks", "Fixture.framework", "Modules", "Fixture.swiftmodule", "arm64-apple-macos.swiftinterface")
