@@ -275,4 +275,3 @@ func TestReceiverSampleCallback(t *testing.T) {
 	}()
 	receiverSampleGo("UnsupportedType", 0, 0)
 }
-
