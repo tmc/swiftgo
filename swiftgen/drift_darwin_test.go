@@ -743,6 +743,7 @@ func TestGenArgsReplaysEveryRecordedInput(t *testing.T) {
 			SHA256: "cc",
 		},
 		VerifySamples: &FileRef{Path: "/tmp/verify-samples.json", SHA256: "dd"},
+		VoidFuncs:     []string{"install", "clear"},
 	}
 	got := strings.Join(genArgs(man, "/tmp/iface.swiftinterface", "/tmp/out"), " ")
 	for _, want := range []string{
@@ -753,6 +754,7 @@ func TestGenArgsReplaysEveryRecordedInput(t *testing.T) {
 		"-select /tmp/select.json",
 		"-substitutions /tmp/subs.json",
 		"-verify-samples /tmp/verify-samples.json",
+		"-voidfuncs install,clear",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("genArgs = %s\nwant it to pass %q; an input the manifest records and the replay omits is what made a missing flag look like drift", got, want)
@@ -786,6 +788,9 @@ func genArgs(man Manifest, iface, out string) []string {
 	}
 	if len(man.SwiftEnv) > 0 {
 		args = append(args, "-swiftenv", strings.Join(man.SwiftEnv, ","))
+	}
+	if len(man.VoidFuncs) > 0 {
+		args = append(args, "-voidfuncs", strings.Join(man.VoidFuncs, ","))
 	}
 	// The remaining four are the inputs schema 2 added. Before it, a
 	// regeneration ran without them and the byte comparison failed, which

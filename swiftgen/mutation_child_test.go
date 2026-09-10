@@ -32,7 +32,7 @@ func mutationChildOutcome(out []byte, err error, test, work string) string {
 			}
 			break
 		}
-		for _, marker := range []string{"panic:", "fatal error:", "SIGSEGV", "SIGBUS", "SIGABRT", "[build failed]", "[setup failed]"} {
+		for _, marker := range []string{"panic:", "fatal error:", "SIGSEGV", "SIGBUS", "SIGABRT", "test timed out", "[build failed]", "[setup failed]"} {
 			if strings.Contains(event.Output, marker) {
 				return "UNSCREENED"
 			}
@@ -107,6 +107,7 @@ func TestMutationChildOutcome(t *testing.T) {
 		{"build failure", "# example\nundefined: broken\nFAIL example [build failed]\n", exit, "UNSCREENED"},
 		{"crash after mismatch", run + mismatch + complete + event("output", test, "SIGSEGV: segmentation violation\n") + fail, exit, "UNSCREENED"},
 		{"panic after work", run + complete + event("output", test, "panic: broken\n") + fail, exit, "UNSCREENED"},
+		{"timeout after work", run + complete + event("output", test, "panic: test timed out after 45s\n") + fail, exit, "UNSCREENED"},
 		{"incomplete cleanup", run + mismatch + fail, exit, "UNSCREENED"},
 		{"wrong work count", run + mismatch + event("output", test, "work: comparisons=7 cleanup=6\n") + fail, exit, "UNSCREENED"},
 		{"unrelated failure", run + complete + fail, exit, "UNSCREENED"},

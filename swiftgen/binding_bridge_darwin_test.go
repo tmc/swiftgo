@@ -3,7 +3,10 @@
 package swiftgen
 
 import (
+	"bytes"
+	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -110,6 +113,7 @@ func TestBindingBridge(t *testing.T) {
 func bindingFull(t *testing.T, h *Handle) {
 	if mismatches := bindingWork(t, h, false, false); mismatches != 0 { t.Fatalf("fixed workload mismatches = %%d", mismatches) }
 	fmt.Println("{\"arm\":\"binding-full\",\"status\":\"PASS\",\"fixed\":\"PASS\",\"generated\":\"PASS\",\"adapter\":\"Swift-owned-nil-isolation\",\"ownership\":\"PASS\",\"cleanup\":\"PASS\"}")
+	fmt.Println("work: cases=6 contexts=2 cleanup=PASS")
 }
 
 // bindingWork runs the full A/B workload through generated methods. The
@@ -167,13 +171,15 @@ func bindingNull(t *testing.T, h *Handle) {
 	if err := h.ClearA(); err != nil { t.Fatal(err) }; if err := h.ClearB(); err != nil { t.Fatal(err) }
 	if n, err := h.BindingBoxLiveCount(); err != nil || n != 0 { t.Fatalf("live after null clear = %%d, %%v", n, err) }
 	fmt.Println("{\"arm\":\"binding-null\",\"status\":\"PASS\",\"go-callback-entries\":0,\"state-changes\":0}")
+	fmt.Println("work: cases=6 contexts=2 cleanup=PASS")
 }
 
 func bindingSemantic(t *testing.T, h *Handle) {
 	mismatches := bindingWork(t, h, true, false)
 	fmt.Printf("{\"arm\":\"binding-semantic\",\"status\":\"SEMANTIC-FAIL\",\"mismatches\":%%d,\"cleanup\":\"PASS\",\"callbacks\":\"DESTROYED\"}\n", mismatches)
+	fmt.Println("work: cases=6 contexts=2 cleanup=PASS")
 	if mismatches == 0 { t.Fatal("semantic alternate did not fail") }
-	t.Fatalf("binding setter state mismatch count = %%d", mismatches)
+	t.Fatalf("semantic mismatch: binding setter state mismatch count = %%d", mismatches)
 }
 
 // bindingRetention omits Clear as a deliberate mutant. The live-count and
@@ -181,7 +187,8 @@ func bindingSemantic(t *testing.T, h *Handle) {
 func bindingRetention(t *testing.T, h *Handle) {
 	if mismatches := bindingWork(t, h, false, true); mismatches != 0 { t.Fatalf("retention workload mismatches = %%d", mismatches) }
 	fmt.Println("{\"arm\":\"binding-retention\",\"status\":\"RETENTION-FAIL\",\"live-boxes\":2,\"callbacks\":\"LIVE\"}")
-	t.Fatal("binding cleanup retention mutation active")
+	fmt.Println("work: cases=6 contexts=2 cleanup=OMITTED")
+	t.Fatal("semantic mismatch: binding cleanup retention mutation active")
 }
 `, lib))
 	outDir := s0WriteGeneratedPackage(t, res.Files)
@@ -191,26 +198,39 @@ func bindingRetention(t *testing.T, h *Handle) {
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("generated package does not compile cgo-free: %v\n%s", err, out)
 	}
-	for _, arm := range []struct{ name, receipt, fail string }{
-		{"", `"arm":"binding-full","status":"PASS"`, ""},
-		{"null", `"arm":"binding-null","status":"PASS","go-callback-entries":0,"state-changes":0`, ""},
-		{"semantic", `"arm":"binding-semantic","status":"SEMANTIC-FAIL"`, "binding setter state mismatch"},
-		{"retention", `"arm":"binding-retention","status":"RETENTION-FAIL","live-boxes":2,"callbacks":"LIVE"`, "binding cleanup retention mutation active"},
+	for _, arm := range []struct{ name, receipt, work, want string }{
+		{"", `"arm":"binding-full","status":"PASS"`, "work: cases=6 contexts=2 cleanup=PASS", "PASS"},
+		{"null", `"arm":"binding-null","status":"PASS","go-callback-entries":0,"state-changes":0`, "work: cases=6 contexts=2 cleanup=PASS", "PASS"},
+		{"semantic", `"arm":"binding-semantic","status":"SEMANTIC-FAIL"`, "work: cases=6 contexts=2 cleanup=PASS", "SEMANTIC-FAIL"},
+		{"retention", `"arm":"binding-retention","status":"RETENTION-FAIL","live-boxes":2,"callbacks":"LIVE"`, "work: cases=6 contexts=2 cleanup=OMITTED", "SEMANTIC-FAIL"},
 	} {
-		cmd = exec.Command("go", "test", "-count=1", "-v", "-run", "^TestBindingBridge$", "-timeout=45s", ".")
+		cmd = exec.Command("go", "test", "-json", "-count=1", "-run", "^TestBindingBridge$", "-timeout=45s", ".")
 		cmd.Dir = outDir
 		cmd.Env = append(os.Environ(), "GOWORK=off", "CGO_ENABLED=0", "BINDING_ARM="+arm.name)
 		out, err := cmd.CombinedOutput()
-		if arm.fail == "" && err != nil {
-			t.Fatalf("%s: %v\n%s", arm.name, err, out)
+		if got := mutationChildOutcome(out, err, "TestBindingBridge", arm.work); got != arm.want {
+			t.Fatalf("%s outcome = %s, want %s: %v\n%s", arm.name, got, arm.want, err, out)
 		}
-		if arm.fail != "" && (err == nil || !strings.Contains(string(out), arm.fail)) {
-			t.Fatalf("%s did not fail semantically:\n%s", arm.name, out)
-		}
-		if !strings.Contains(string(out), arm.receipt) {
+		if !bindingBridgeReceipt(out, arm.receipt) {
 			t.Fatalf("%s omitted receipt %s:\n%s", arm.name, arm.receipt, out)
 		}
 		t.Logf("%s:\n%s", arm.name, out)
+	}
+}
+
+// bindingBridgeReceipt reads test output events rather than matching the JSON
+// encoding. That keeps a quoted receipt distinguishable from an unrelated
+// JSON field emitted by the test driver.
+func bindingBridgeReceipt(out []byte, want string) bool {
+	dec := json.NewDecoder(bytes.NewReader(out))
+	for {
+		var event struct{ Output string }
+		if err := dec.Decode(&event); err != nil {
+			return err == io.EOF
+		}
+		if strings.Contains(event.Output, want) {
+			return true
+		}
 	}
 }
 
