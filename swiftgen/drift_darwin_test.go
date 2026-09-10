@@ -792,6 +792,9 @@ func genArgs(man Manifest, iface, out string) []string {
 	if len(man.VoidFuncs) > 0 {
 		args = append(args, "-voidfuncs", strings.Join(man.VoidFuncs, ","))
 	}
+	if len(man.IteratorTypes) > 0 {
+		args = append(args, "-iterators", strings.Join(man.IteratorTypes, ","))
+	}
 	// The remaining four are the inputs schema 2 added. Before it, a
 	// regeneration ran without them and the byte comparison failed, which
 	// this gate reported as the committed output being stale -- so its own

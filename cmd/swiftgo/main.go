@@ -150,6 +150,7 @@ func gen(args []string) error {
 	asyncFuncs := fs.String("async", "", "comma-separated async declarations qualified for generation")
 	nonFinalThrows := fs.String("nonfinal-throws", "", "comma-separated qualified non-final throwing method identities")
 	voidFuncs := fs.String("voidfuncs", "", "comma-separated non-throwing top-level Void functions with explicit lifecycle witnesses")
+	iterators := fs.String("iterators", "", "comma-separated concrete IteratorProtocol types qualified for witness generation")
 	minimumMacOS := fs.String("macos", "", "minimum macOS version the generated package targets, as in 26.0")
 	arch := fs.String("arch", "arm64", "architecture the interface must name: arm64, or arm64e for a module that ships no arm64 slice")
 	importList := fs.String("imports", "", "comma-separated Module=path interfaces read for their public nominal kinds, for extensions of foreign types")
@@ -215,6 +216,7 @@ func gen(args []string) error {
 		SubstitutionsFile: *substitutionPath,
 		VerifySamplesFile: *verifySamplesPath,
 		VoidFuncs:         splitList(*voidFuncs),
+		IteratorTypes:     splitList(*iterators),
 		Typealiases:       f.Typealiases,
 		Require:           &require,
 	}

@@ -123,6 +123,28 @@ func (mv *ManagedValue) Initialized() bool {
 	return mv.initialized
 }
 
+// TakeClassReference transfers an owned class reference out of mv. mv must
+// hold an initialized Swift class value. The returned reference remains +1;
+// mv no longer owns a Swift value or pinned storage.
+func (mv *ManagedValue) TakeClassReference() (uintptr, error) {
+	if mv == nil || mv.ptr == nil || !mv.initialized {
+		return 0, errors.New("managed value is closed")
+	}
+	if mv.typ.Kind() != KindClass {
+		return 0, fmt.Errorf("managed value has type %s, not class", mv.typ.Name())
+	}
+	layout := mv.typ.Layout()
+	if layout.Size != unsafe.Sizeof(uintptr(0)) || layout.Alignment > unsafe.Alignof(uintptr(0)) {
+		return 0, fmt.Errorf("class value layout size=%d alignment=%d", layout.Size, layout.Alignment)
+	}
+	object := *(*uintptr)(mv.ptr)
+	if object == 0 {
+		return 0, errors.New("nil class reference")
+	}
+	mv.Discard()
+	return object, nil
+}
+
 // Destroy runs the destroy witness over the value and releases the buffer. It
 // is safe to call more than once, and does nothing for a buffer that was never
 // initialized.

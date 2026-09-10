@@ -121,3 +121,25 @@ func (w IteratorWitness) Present(result *ManagedValue) (bool, error) {
 	}
 	return tag == 0, nil
 }
+
+// CopyElement returns an owned copy of result's Element. result must be a
+// present Optional<Element> returned by [Next].
+func (w IteratorWitness) CopyElement(result *ManagedValue) (*ManagedValue, error) {
+	present, err := w.Present(result)
+	if err != nil {
+		return nil, err
+	}
+	if !present {
+		return nil, fmt.Errorf("IteratorProtocol result is empty")
+	}
+	element, err := NewManagedValue(w.element)
+	if err != nil {
+		return nil, err
+	}
+	if err := element.InitializeCopy(result.Pointer()); err != nil {
+		element.Discard()
+		return nil, fmt.Errorf("IteratorProtocol Element copy: %w", err)
+	}
+	runtime.KeepAlive(result)
+	return element, nil
+}

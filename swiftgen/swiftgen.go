@@ -171,6 +171,11 @@ type Generator struct {
 	// bare successful call remains insufficient evidence for admission.
 	VoidFuncs []string
 
+	// IteratorTypes names concrete IteratorProtocol structs whose next witness
+	// has been qualified. It is empty by default: conforming, mutating structs
+	// remain refused unless this exact witness route is requested.
+	IteratorTypes []string
+
 	// ConformingReceivers names the resilient structs whose conformance
 	// list this generator may look past when building a receiver wrapper.
 	// It is empty by default, and an empty ConformingReceivers admits none,
@@ -267,6 +272,54 @@ func (g *Generator) conformingReceiverAdmitted(name string) bool {
 		}
 	}
 	return false
+}
+
+func (g *Generator) iteratorAdmitted(name string) bool {
+	for _, n := range g.IteratorTypes {
+		if n == name {
+			return true
+		}
+	}
+	return false
+}
+
+func (g *Generator) iteratorBindings(receivers []ReceiverBinding) ([]IteratorBinding, error) {
+	if len(g.IteratorTypes) == 0 {
+		return nil, nil
+	}
+	byName := make(map[string]ReceiverBinding, len(receivers))
+	for _, receiver := range receivers {
+		byName[receiver.TypeName] = receiver
+	}
+	seen := make(map[string]bool, len(g.IteratorTypes))
+	out := make([]IteratorBinding, 0, len(g.IteratorTypes))
+	for _, name := range g.IteratorTypes {
+		if seen[name] {
+			return nil, fmt.Errorf("iterator %s: duplicate admission", name)
+		}
+		seen[name] = true
+		receiver, ok := byName[name]
+		if !ok || receiver.IsClass || !receiver.iterator {
+			return nil, fmt.Errorf("iterator %s: constructible receiver is unavailable", name)
+		}
+		element, ok := g.Typealiases[g.Module+"."+name+".Element"]
+		if !ok || element == "" {
+			return nil, fmt.Errorf("iterator %s: Element typealias is unavailable", name)
+		}
+		wantResult := element + "?"
+		found := 0
+		for i := range g.Decls {
+			d := &g.Decls[i]
+			if d.Scope == swiftinterface.ScopeType && d.ParentType == name && d.ParentKind == swiftinterface.KindStruct && d.Kind == swiftinterface.KindFunc && d.Name == "next" && d.IsMutating && len(d.Results) == 1 && d.Results[0] == wantResult {
+				found++
+			}
+		}
+		if found != 1 {
+			return nil, fmt.Errorf("iterator %s: want one mutating next() -> %s, found %d", name, wantResult, found)
+		}
+		out = append(out, IteratorBinding{Receiver: name, Element: element})
+	}
+	return out, nil
 }
 
 // valueChain reports whether typeName names a resilient struct of this
@@ -525,6 +578,7 @@ type ReceiverBinding struct {
 	directSelfWords  int
 	qualifiedMembers map[string][]string
 	foundationData   bool
+	iterator         bool
 	TypeName         string
 	GoName           string
 	InitIdentity     string
@@ -776,6 +830,9 @@ type Result struct {
 	Bound []Binding
 	// Receivers lists generated owning class and struct wrappers.
 	Receivers []ReceiverBinding
+	// Iterators are the concrete IteratorProtocol witness routes emitted for
+	// selected receiver wrappers.
+	Iterators []IteratorBinding
 	// OwnedValues lists the resilient struct types a call hands back by
 	// value, ordered by Go name.
 	OwnedValues []OwnedValue
@@ -820,6 +877,11 @@ type Result struct {
 	// call site would miss it. Both lists together are the package's call
 	// surface.
 	AsyncPlans []swiftcall.AsyncPlan
+}
+
+type IteratorBinding struct {
+	Receiver string
+	Element  string
 }
 
 type AcceptedDeclaration struct {
@@ -1232,6 +1294,11 @@ func (g *Generator) Generate() (*Result, error) {
 	for _, receiver := range receivers {
 		res.Receivers = append(res.Receivers, receiver)
 	}
+	iterators, err := g.iteratorBindings(res.Receivers)
+	if err != nil {
+		return nil, err
+	}
+	res.Iterators = iterators
 	if err := validateGenericValueSources(res); err != nil {
 		return nil, err
 	}
@@ -1388,7 +1455,7 @@ func generatedFileBase(pkg string) string {
 func packageUsesRuntime(res *Result) bool {
 	// A throwing binding needs one too: the error box arrives at +1 and
 	// swift_errorRelease is the runtime's, not the module's.
-	return packageUsesThrows(res) || len(res.Receivers) > 0 || len(res.OwnedValues) > 0 || len(res.Witnesses) > 0 || packageUsesExistential(res) ||
+	return packageUsesThrows(res) || len(res.Receivers) > 0 || len(res.Iterators) > 0 || len(res.OwnedValues) > 0 || len(res.Witnesses) > 0 || packageUsesExistential(res) ||
 		packageUsesOpaque(res) || packageUsesOwnedClass(res) || packageUsesAsyncIndirect(res) || packageUsesGenericValues(res)
 }
 
@@ -2827,6 +2894,7 @@ type receiverGroup struct {
 	subscripts []*swiftinterface.Decl
 	kind       swiftmangle.Nominal
 	isClass    bool
+	iterator   bool
 	// manglingModule is the module the nominal itself mangles in, read off
 	// the type's own declaration rather than assumed to be the parsed
 	// file's. A whole type may be moved by @_originallyDefinedIn — of the
@@ -2926,6 +2994,7 @@ func (g *Generator) receiverBindings() ([]ReceiverBinding, map[*swiftinterface.D
 		// admissions by name and neither widens the other.
 		if (d.ParentHasClassInheritance || d.ParentHasInheritance && d.ParentKind != swiftinterface.KindStruct) &&
 			!g.conformingReceiverAdmitted(d.ParentType) &&
+			!g.iteratorAdmitted(d.ParentType) &&
 			!(d.ParentKind == swiftinterface.KindStruct && g.valueChain(d.ParentType)) &&
 			!((!g.measureOnly || g.measureClassReceiver || g.nonFinalThrowingMethodAdmitted(d)) && g.nonFinalClassReceiverThunk(d) && g.isClassNominal(d.ParentType) && !d.ParentHasClassInheritance) {
 			continue
@@ -2948,6 +3017,7 @@ func (g *Generator) receiverBindings() ([]ReceiverBinding, map[*swiftinterface.D
 			}
 			gr.manglingModule = nominalModules[d.ParentType]
 			gr.name = d.ParentType
+			gr.iterator = g.iteratorAdmitted(d.ParentType)
 			groups[d.ParentType] = gr
 		}
 		g.addReceiverMember(gr, d)
@@ -3409,12 +3479,13 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 		methods = append(methods, mb)
 	}
 	sort.Slice(methods, func(i, j int) bool { return methods[i].GoName < methods[j].GoName })
-	if len(methods) == 0 && len(properties) == 0 && len(subscripts) == 0 {
+	if len(methods) == 0 && len(properties) == 0 && len(subscripts) == 0 && !gr.iterator {
 		return ReceiverBinding{}, naming, false
 	}
 
 	primaryInit := initializers[0]
 	r := ReceiverBinding{
+		iterator:     gr.iterator,
 		TypeName:     typeName,
 		GoName:       receiverGoName(typeName),
 		InitIdentity: primaryInit.InitIdentity,
@@ -4815,6 +4886,7 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	for _, receiver := range res.Receivers {
 		g.emitReceiver(&b, pkg, receiver)
 	}
+	g.emitIterators(&b, pkg, res)
 	for _, ob := range res.ObjC {
 		g.emitObjCFunc(&b, pkg, ob)
 	}
