@@ -84,20 +84,91 @@ func TestBindingBridgeGeneratedConsumer(t *testing.T) {
 			t.Fatalf("generated Binding bridge is missing %q", want)
 		}
 	}
+	gates := string(res.Files["bindingbridge.gen_test.go"])
+	if strings.Count(gates, "\tcode := m.Run()\n") != 1 {
+		t.Fatal("generated Binding bridge TestMain changed; cannot install main-thread harness")
+	}
+	gates = strings.Replace(gates, "\tcode := m.Run()\n", "\tcode := bindingRunOnMain(m)\n", 1)
+	res.Files["bindingbridge.gen_test.go"] = []byte(gates)
 	res.Files["binding_bridge_consumer_test.go"] = []byte(fmt.Sprintf(`package bindingbridge
 
 import (
 	"errors"
 	"fmt"
 	"os"
+	"runtime"
 	"testing"
 )
 
 var bindingCases = []string{"", "ascii", "héllø世界", "a\x00b", "a heap-backed String value that is long enough", "changed after install"}
 
+// The initial goroutine is the process main thread. Keep it pinned and use it
+// as a pump while Go's test runner uses a worker goroutine.
+func init() { runtime.LockOSThread() }
+
+var bindingMain = make(chan func())
+
+type bindingT interface {
+	Fatal(...any)
+	Fatalf(string, ...any)
+}
+
+type bindingAbort struct{ text string }
+
+type bindingMainT struct{}
+
+func (bindingMainT) Fatal(args ...any) { panic(bindingAbort{text: fmt.Sprint(args...)}) }
+func (bindingMainT) Fatalf(format string, args ...any) { panic(bindingAbort{text: fmt.Sprintf(format, args...)}) }
+
+func bindingRunOnMain(m *testing.M) int {
+	result := make(chan int, 1)
+	go func() { result <- m.Run() }()
+	for {
+		select {
+		case f := <-bindingMain:
+			f()
+		case code := <-result:
+			return code
+		}
+	}
+}
+
+func bindingOnMain(t *testing.T, f func(bindingT)) {
+	t.Helper()
+	done := make(chan string, 1)
+	bindingMain <- func() {
+		defer func() {
+			if r := recover(); r != nil {
+				abort, ok := r.(bindingAbort)
+				if !ok { panic(r) }
+				done <- abort.text
+				return
+			}
+			done <- ""
+		}()
+		f(bindingMainT{})
+	}
+	if failure := <-done; failure != "" { t.Fatal(failure) }
+}
+
 func TestBindingBridge(t *testing.T) {
 	library := os.Getenv("BINDING_LIBRARY")
 	if library == "" { library = %q }
+	switch os.Getenv("BINDING_ARM") {
+	case "ui", "ui-null", "ui-retention", "ui-holder-mutant":
+		bindingOnMain(t, func(t bindingT) {
+			h, err := Open(library)
+			if err != nil { t.Fatal(err) }
+			defer func() { if err := h.Close(); err != nil { t.Fatal(err) } }()
+			switch os.Getenv("BINDING_ARM") {
+			case "ui": bindingUICycle(t, h, false, false)
+			case "ui-null": bindingUINull(t, h)
+			case "ui-retention": bindingUICycle(t, h, true, false)
+			case "ui-holder-mutant": bindingUICycle(t, h, false, true)
+			}
+		})
+		return
+	}
 	h, err := Open(library)
 	if err != nil { t.Fatal(err) }
 	defer h.Close()
@@ -109,8 +180,9 @@ func TestBindingBridge(t *testing.T) {
 	case "ui-null": bindingUINull(t, h)
 	case "ui-retention": bindingUICycle(t, h, true, false)
 	case "ui-holder-mutant": bindingUICycle(t, h, false, true)
+	case "ui-wrong-thread": bindingWrongThread(t, h)
 	default: bindingFull(t, h)
-	}
+}
 }
 
 func bindingFull(t *testing.T, h *Handle) {
@@ -194,8 +266,23 @@ func bindingRetention(t *testing.T, h *Handle) {
 	t.Fatal("semantic mismatch: binding cleanup retention mutation active")
 }
 
-func bindingUICycle(t *testing.T, h *Handle, omitClear, holderMutation bool) {
-	main, err := h.IsMainThread(); if err != nil || !main { t.Fatalf("native main thread = %%v, %%v", main, err) }
+func bindingRequireMain(t bindingT, h *Handle, point string) {
+	main, err := h.IsMainThread()
+	if err != nil || !main { t.Fatalf("%%s native main thread = %%v, %%v", point, main, err) }
+}
+
+func bindingWrongThread(t *testing.T, h *Handle) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	main, err := h.IsMainThread()
+	if err != nil { t.Fatal(err) }
+	if main { t.Fatal("wrong-thread control ran on the process main thread") }
+	fmt.Println("work: thread=worker cleanup=PASS")
+	t.Fatal("semantic mismatch: UI call was not routed to the process main thread")
+}
+
+func bindingUICycle(t bindingT, h *Handle, omitClear, holderMutation bool) {
+	bindingRequireMain(t, h, "UI startup")
 	for _, round := range []int{1, 2} {
 		if holderMutation { if err := h.SetCallbackRetirementEnabled(false); err != nil { t.Fatal(err) } }
 		value := fmt.Sprintf("round %%d initial", round)
@@ -217,6 +304,7 @@ func bindingUICycle(t *testing.T, h *Handle, omitClear, holderMutation bool) {
 		}
 		if err := h.ScheduleCloseTextField(10); err != nil { t.Fatal(err) }
 		if err := h.RunTextField(); err != nil { t.Fatal(err) }
+		bindingRequireMain(t, h, fmt.Sprintf("UI round %%d after run", round))
 		updates, err := h.TextFieldUpdateCount(); if err != nil || updates != 1 { t.Fatalf("round %%d updates=%%d err=%%v", round, updates, err) }
 		if value != want { t.Fatalf("round %%d Go update value=%%q, want %%q", round, value, want) }
 		if !holderMutation {
@@ -267,8 +355,8 @@ func bindingUICycle(t *testing.T, h *Handle, omitClear, holderMutation bool) {
 	fmt.Println("work: cases=2 contexts=2 cleanup=PASS")
 }
 
-func bindingUINull(t *testing.T, h *Handle) {
-	main, err := h.IsMainThread(); if err != nil || !main { t.Fatalf("native main thread = %%v, %%v", main, err) }
+func bindingUINull(t bindingT, h *Handle) {
+	bindingRequireMain(t, h, "native-null UI startup")
 	for _, round := range []int{1, 2} {
 		if err := h.InstallNull(); err != nil { t.Fatal(err) }
 		if err := h.ShowTextField(); err != nil { t.Fatal(err) }
@@ -280,6 +368,7 @@ func bindingUINull(t *testing.T, h *Handle) {
 		if err := h.ScheduleA(fmt.Sprintf("native null %%d", round), 1); err != nil { t.Fatal(err) }
 		if err := h.ScheduleCloseTextField(10); err != nil { t.Fatal(err) }
 		if err := h.RunTextField(); err != nil { t.Fatal(err) }
+		bindingRequireMain(t, h, fmt.Sprintf("native-null UI round %%d after run", round))
 		if updates, err := h.TextFieldUpdateCount(); err != nil || updates != 1 { t.Fatalf("native null round %%d updates=%%d err=%%v", round, updates, err) }
 		if err := h.ClearA(); err != nil { t.Fatal(err) }; if err := h.ClearB(); err != nil { t.Fatal(err) }
 		if n, err := h.BindingBoxLiveCount(); err != nil || n != 0 { t.Fatalf("native null round %%d boxes=%%d err=%%v", round, n, err) }
@@ -307,6 +396,7 @@ func bindingUINull(t *testing.T, h *Handle) {
 		{"ui-null", `"arm":"binding-ui-null","status":"PASS","windows":2,"go-callback-entries":0,"state-changes":0,"native-update":"PASS"`, "work: cases=12 contexts=4 cleanup=PASS", "PASS"},
 		{"ui-retention", "semantic mismatch: omitted Clear retained callback owners", "work: cases=2 contexts=2 cleanup=REPAIRED", "SEMANTIC-FAIL"},
 		{"ui-holder-mutant", "semantic mismatch: omitted CallbackHolder.retire retained callback owners", "work: cases=2 contexts=2 cleanup=REPAIRED", "SEMANTIC-FAIL"},
+		{"ui-wrong-thread", "semantic mismatch: UI call was not routed to the process main thread", "work: thread=worker cleanup=PASS", "SEMANTIC-FAIL"},
 	} {
 		cmd = exec.Command("go", "test", "-json", "-count=1", "-run", "^TestBindingBridge$", "-timeout=45s", ".")
 		cmd.Dir = outDir
