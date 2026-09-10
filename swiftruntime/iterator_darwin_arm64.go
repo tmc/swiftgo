@@ -4,6 +4,7 @@ package swiftruntime
 
 import (
 	"fmt"
+	"runtime"
 	"unsafe"
 
 	"github.com/tmc/swiftgo/swiftcall"
@@ -13,12 +14,18 @@ import (
 // concrete iterator type. It owns no values. Values returned by [Next] belong
 // to the caller and must be destroyed.
 type IteratorWitness struct {
-	Element  Type
-	Optional Type
+	element  Type
+	optional Type
 	next     uintptr
 	typ      Type
 	table    uintptr
 }
+
+// Element returns the concrete associated Element type.
+func (w IteratorWitness) Element() Type { return w.element }
+
+// Optional returns the Optional<Element> type returned by next.
+func (w IteratorWitness) Optional() Type { return w.optional }
 
 // IteratorProtocolWitness returns the associated Element metadata and next
 // witness for typ. It supports the standard IteratorProtocol only.
@@ -77,7 +84,7 @@ func (rt *Runtime) IteratorProtocolWitness(typ Type) (IteratorWitness, error) {
 	if next == 0 {
 		return IteratorWitness{}, fmt.Errorf("IteratorProtocol next witness is nil")
 	}
-	return IteratorWitness{Element: element, Optional: optional, next: next, typ: typ, table: table}, nil
+	return IteratorWitness{element: element, optional: optional, next: next, typ: typ, table: table}, nil
 }
 
 // Next calls the IteratorProtocol next witness. The returned Optional<Element>
@@ -86,15 +93,17 @@ func (w IteratorWitness) Next(iterator *ManagedValue) (*ManagedValue, error) {
 	if iterator == nil || !iterator.initialized || iterator.typ != w.typ {
 		return nil, fmt.Errorf("iterator value does not match witness")
 	}
-	result, err := NewManagedValue(w.Optional)
+	result, err := NewManagedValue(w.optional)
 	if err != nil {
 		return nil, err
 	}
 	args := []swiftcall.Arg{swiftcall.Int(w.typ.Pointer()), swiftcall.Int(w.table)}
 	if _, err := swiftcall.Invoke(w.next, uintptr(iterator.Pointer()), uintptr(result.Pointer()), args); err != nil {
+		runtime.KeepAlive(iterator)
 		result.Discard()
 		return nil, fmt.Errorf("IteratorProtocol next: %w", err)
 	}
+	runtime.KeepAlive(iterator)
 	result.SetInitialized()
 	return result, nil
 }
@@ -102,10 +111,11 @@ func (w IteratorWitness) Next(iterator *ManagedValue) (*ManagedValue, error) {
 // Present reports whether result is Optional.some. The result must be the
 // initialized Optional<Element> returned by [Next].
 func (w IteratorWitness) Present(result *ManagedValue) (bool, error) {
-	if result == nil || !result.initialized || result.typ != w.Optional {
+	if result == nil || !result.initialized || result.typ != w.optional {
 		return false, fmt.Errorf("iterator result does not match witness")
 	}
-	tag, err := w.Element.SinglePayloadTag(result.Pointer(), 1)
+	tag, err := w.element.SinglePayloadTag(result.Pointer(), 1)
+	runtime.KeepAlive(result)
 	if err != nil {
 		return false, fmt.Errorf("IteratorProtocol result tag: %w", err)
 	}

@@ -128,7 +128,7 @@ func TestIteratorAssociatedTypeAndNext(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if got := qualified.Element.Pointer(); got != element.Pointer() {
+			if got := qualified.Element().Pointer(); got != element.Pointer() {
 				t.Fatalf("qualified Element metadata = %#x, want %#x", got, element.Pointer())
 			}
 			next := witnessWord(witness, nextIndex)
