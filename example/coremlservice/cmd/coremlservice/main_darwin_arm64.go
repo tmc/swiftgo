@@ -207,7 +207,7 @@ func execute(libPath, modelPath, arm string) error {
 		x0A += 0.0
 		x1A += 0.0
 		x2A += 0.0
-	} else if arm == "mutant_swap" {
+	} else if arm == "mutant_swap" || arm == "mutant_swap_and_b_fail" {
 		// Planted mutation: swap x0 and x1
 		// Model evaluates: 2(-2.25) + 3(1.5) - 4.0 + 5.0 = 1.000000 != -2.750000
 		x0A, x1A = x1A, x0A
@@ -232,7 +232,11 @@ func execute(libPath, modelPath, arm string) error {
 	}
 
 	// Prediction B: [0.0, 0.0, 0.0] -> expected 5.0
-	predB, err := service.Predict3(0.0, 0.0, 0.0)
+	xB0, xB1, xB2 := 0.0, 0.0, 0.0
+	if arm == "mutant_swap_and_b_fail" || arm == "mutant_omit_close_with_pred_fail" {
+		xB0 = 100.0 // Planted failure in prediction B: 2(100) + 5 = 205 != 5
+	}
+	predB, err := service.Predict3(xB0, xB1, xB2)
 	checkedWorkload++
 	if err != nil {
 		semanticErrors = append(semanticErrors, fmt.Sprintf("predict B call: %v", err))
@@ -256,7 +260,18 @@ func execute(libPath, modelPath, arm string) error {
 	}
 
 	// 5. Teardown and Ownership Verification
-	if arm == "mutant_omit_close" {
+	if arm == "mutant_omit_close" || arm == "mutant_omit_close_with_pred_fail" {
+		if len(semanticErrors) > 0 {
+			// Fail ownership credit if any prediction or setup errors occurred
+			for _, semErr := range semanticErrors {
+				fmt.Printf("SEMANTIC_MISMATCH: %s\n", semErr)
+			}
+			fmt.Printf("OWNERSHIP_FAILURE: prediction/setup assertions failed before ownership verification\n")
+			// Still repair resources so they are not leaked
+			_ = service.Close()
+			_ = lib.Close()
+			os.Exit(1)
+		}
 		// Omitted-close control:
 		// Step A: Observe adapter still live (pre-repair delta must be 0)
 		midDeinits, midErr := lib.CoremlServiceDeinitCount()
@@ -351,8 +366,10 @@ func execute(libPath, modelPath, arm string) error {
 
 	// Report outcomes
 	if len(semanticErrors) > 0 {
-		// Output the first semantic mismatch line
-		fmt.Printf("SEMANTIC_MISMATCH: %s\n", semanticErrors[0])
+		// Output every semantic mismatch line
+		for _, semErr := range semanticErrors {
+			fmt.Printf("SEMANTIC_MISMATCH: %s\n", semErr)
+		}
 		if fullCleanupValid {
 			cb, _ := json.Marshal(cleanup)
 			fmt.Printf("CLEANUP_RECEIPT %s\n", cb)
