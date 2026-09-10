@@ -36,22 +36,27 @@ type ExternalPropertyOracle struct {
 }
 
 // A DeinitObserver pairs a class receiver with the module function that counts
-// its deinits. Source names where that pairing was established; it is required
-// so a counter chosen because it made the numbers line up cannot become an
-// oracle.
+// its deinits.
 //
 // The generator cannot derive this pairing. A deinit counter is a zero-argument
 // Int function, and nothing in that signature says which type it observes; the
-// body that would say so is Swift the generator never reads. While a module
-// binds one counter the question does not arise, because the only counter is
-// necessarily the selected class's. This input is what a module that binds more
-// than one says instead, where taking either would assert one type's lifetime
-// against another type's count. A module may state the pairing anyway; a stated
-// one is always what selection uses.
+// body that would say so is Swift the generator never reads. Stating it here is
+// the only way the association becomes something the generator knows rather
+// than assumes -- including for a module binding a single counter, where
+// selection otherwise falls back on a convention rather than on evidence. See
+// classLifetimeReceiver.
+//
+// Source records where the pairing was established and is required, so a
+// counter cannot be entered silently. What it supplies is provenance, not
+// validation: nothing here reads the cited file, so a Source that names the
+// wrong place is caught by a human reading it, not by this package. What IS
+// checked is that the pairing is well formed -- the class is an accepted class
+// receiver and the observer is an accepted counter -- which rules out a pairing
+// that could not be true, not one that merely is not.
 //
 // Class is the receiver's InitIdentity, the same identity BindingSample uses.
-// Observer is the counter's Swift base name, which is unambiguous because a
-// counter is by construction a top-level function of the module.
+// Observer is the counter's Swift base name, which names one declaration
+// because a counter is by construction a top-level function of the module.
 type DeinitObserver struct {
 	Class    string `json:"class"`
 	Observer string `json:"observer"`

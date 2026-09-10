@@ -109,12 +109,24 @@ const deinitCounterSuffix = "DeinitCount"
 //
 // Pairing the two is the part the generator cannot derive. A counter's
 // signature says it counts something, not what; the Swift body that would say
-// so is never read. While a module binds one counter that is not a question,
-// because the only counter is necessarily the selected class's. A module that
-// binds several answers it in its verify samples, and observers carries those
-// answers. Without either -- several counters and no recorded pairing -- this
-// refuses, because taking one would assert a class's lifetime against another
-// type's count.
+// so is never read. A module answers the question in its verify samples, and
+// observers carries those answers. A stated pairing is the only association
+// this function can call derived, and it is what the qualified case rests on.
+//
+// The single-counter route below is NOT derived. Cardinality proves nothing
+// about what a counter observes: a module's one exported counter may well
+// count deinits of a class this generator never bound, or of no bound class at
+// all, and selecting it would be exactly the false witness the stated pairing
+// exists to prevent. It is kept because it is the convention every
+// single-counter module in this project already relies on, including the
+// rename controls, and withdrawing it would drop their coverage on an
+// assumption no evidence has yet contradicted. Treat it as a legacy assumption
+// carried forward, not as proof; a module that wants the association asserted
+// rather than assumed states it.
+//
+// With several counters and no stated pairing there is not even a convention
+// to fall back on, so this refuses: taking one would assert a class's lifetime
+// against another type's count.
 func classLifetimeReceiver(receivers []ReceiverBinding, bound []Binding, observers []DeinitObserver) (ReceiverBinding, Binding, bool) {
 	counters := deinitCounters(bound)
 	if len(counters) == 0 {

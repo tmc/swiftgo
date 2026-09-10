@@ -495,7 +495,10 @@ func TestCompetingDeinitCountersRefuseSelection(t *testing.T) {
 		wantCounter string
 		wantOK      bool
 	}{{
-		name:        "sole counter is unambiguous",
+		// Not "unambiguous": a sole counter is selected by convention, not
+		// because cardinality proves it observes this class. This row pins
+		// that legacy route, not a derivation.
+		name:        "sole counter is taken by convention",
 		bound:       []Binding{own},
 		wantCounter: "SwiftaccxClassDeinitCount",
 		wantOK:      true,
