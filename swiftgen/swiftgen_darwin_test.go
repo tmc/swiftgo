@@ -157,6 +157,25 @@ var fixtureAsyncFuncs = []string{
 	"a2xJobStep", "a2xJobYield", "a2xMainStep", "a2xMainYield",
 }
 
+// fixtureVerifySamples carries the one thing about the fixture the generator
+// cannot read out of it: which of its three deinit counters observes which
+// class.
+//
+// The fixture binds counterDeinitCount, counterErrorDeinitCount and
+// swiftaccxClassDeinitCount. All three are zero-argument Int functions, so
+// nothing in the interface distinguishes them, and pairing AccClass with the
+// first one declared would emit a lifetime test that closes an AccClass and
+// asserts Counter's count moved. Source cites the Swift bodies, which are the
+// only place the pairing is written down.
+var fixtureVerifySamples = &VerifySamples{
+	Module: "swiftfixture",
+	DeinitObservers: []DeinitObserver{{
+		Class:    "swiftfixture.AccClass.init(open: Swift.Int, sealed: Swift.Int)",
+		Observer: "swiftaccxClassDeinitCount",
+		Source:   "internal/fixture/fixture.swift:766,769 -- AccClass.deinit increments AccClass.deinitCount, which swiftaccxClassDeinitCount returns",
+	}},
+}
+
 // generate runs the generator over the fixture and writes the result to a
 // package directory under testdata, which go test ./... does not walk into and
 // which is nonetheless inside this module, as the generated import of swiftcall
@@ -181,6 +200,7 @@ func generate(t *testing.T) (*Result, string) {
 		SwiftEnv:      []string{"DYLD_LIBRARY_PATH=" + fixtureDir},
 		Substitutions: fixtureSubstitutions,
 		AsyncFuncs:    fixtureAsyncFuncs,
+		VerifySamples: fixtureVerifySamples,
 		NonFinalThrowingMethods: []string{
 			"swiftfixture.Counter.bump:=Swift.Int#false:fail=Swift.Bool#false->Swift.Int",
 		},

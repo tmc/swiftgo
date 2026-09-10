@@ -66,7 +66,7 @@ func TestVerifySamplesValidation(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			g := Generator{Module: "M", VerifySamples: tt.samples}
-			err := g.validateVerifySamples([]ReceiverBinding{receiver, stringReceiver})
+			err := g.validateVerifySamples([]ReceiverBinding{receiver, stringReceiver}, nil)
 			if tt.wantErr == "" {
 				if err != nil {
 					t.Fatal(err)
@@ -142,7 +142,7 @@ func TestExternalPropertyOracleValidation(t *testing.T) {
 			g := Generator{Module: "M", VerifySamples: &VerifySamples{
 				Module: "M", ExternalProperties: []ExternalPropertyOracle{tt.oracle},
 			}}
-			err := g.validateVerifySamples([]ReceiverBinding{receiver})
+			err := g.validateVerifySamples([]ReceiverBinding{receiver}, nil)
 			if tt.wantErr == "" {
 				if err != nil {
 					t.Fatal(err)
@@ -162,7 +162,7 @@ func TestExternalPropertyOracleValidation(t *testing.T) {
 			{Identity: identity, Source: "test"},
 		},
 	}}
-	if err := g.validateVerifySamples([]ReceiverBinding{receiver}); err == nil || !strings.Contains(err.Error(), "duplicate external property") {
+	if err := g.validateVerifySamples([]ReceiverBinding{receiver}, nil); err == nil || !strings.Contains(err.Error(), "duplicate external property") {
 		t.Fatalf("duplicate error = %v", err)
 	}
 }
@@ -190,5 +190,73 @@ func TestExternalPropertyOracleRemovesOnlyItsGenericDifferential(t *testing.T) {
 	}
 	if strings.Contains(string(after), `Name: "Random.value"`) || strings.Contains(string(after), "swiftVerifyRandomValue") {
 		t.Fatal("external property still appears in the generic differential")
+	}
+}
+
+// TestDeinitObserverValidation pins that a stated class/observer pairing has to
+// name things the module actually accepted. The pairing is the one input that
+// cannot be checked against the emitted test -- a wrong pairing produces a
+// green suite asserting the wrong type's count -- so it is checked here,
+// before generation, against the accepted receivers and bindings.
+func TestDeinitObserverValidation(t *testing.T) {
+	class := ReceiverBinding{
+		TypeName:     "AccClass",
+		InitIdentity: "M.AccClass.init(open: Swift.Int, sealed: Swift.Int)",
+		InitParams:   []string{"int", "int"},
+		IsClass:      true,
+	}
+	value := ReceiverBinding{
+		TypeName:     "AccS1",
+		InitIdentity: "M.AccS1.init(a: Swift.Int)",
+		InitParams:   []string{"int"},
+	}
+	bound := []Binding{
+		{GoName: "SwiftaccxClassDeinitCount", SwiftName: "swiftaccxClassDeinitCount", Result: "int"},
+		{GoName: "Unrelated", SwiftName: "unrelated", Result: "int"},
+	}
+
+	tests := []struct {
+		name     string
+		observer DeinitObserver
+		wantErr  string
+	}{
+		{"valid", DeinitObserver{Class: class.InitIdentity, Observer: "swiftaccxClassDeinitCount", Source: "fixture.swift"}, ""},
+		{"empty class", DeinitObserver{Observer: "swiftaccxClassDeinitCount", Source: "x"}, "empty class"},
+		{"no source", DeinitObserver{Class: class.InitIdentity, Observer: "swiftaccxClassDeinitCount"}, "no source"},
+		{"unaccepted class", DeinitObserver{Class: "M.Gone.init()", Observer: "swiftaccxClassDeinitCount", Source: "x"}, "match no accepted"},
+		// A struct has no deinit, so no counter can be observing it.
+		{"not a class", DeinitObserver{Class: value.InitIdentity, Observer: "swiftaccxClassDeinitCount", Source: "x"}, "not a class"},
+		{"no observer", DeinitObserver{Class: class.InitIdentity, Source: "x"}, "no observer"},
+		// The bad pair: a real function that is not a deinit counter.
+		{"observer is not a counter", DeinitObserver{Class: class.InitIdentity, Observer: "unrelated", Source: "x"}, "not an accepted"},
+		{"observer is absent", DeinitObserver{Class: class.InitIdentity, Observer: "absentDeinitCount", Source: "x"}, "not an accepted"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			g := Generator{Module: "M", VerifySamples: &VerifySamples{
+				Module: "M", DeinitObservers: []DeinitObserver{tt.observer},
+			}}
+			err := g.validateVerifySamples([]ReceiverBinding{class, value}, bound)
+			if tt.wantErr == "" {
+				if err != nil {
+					t.Fatal(err)
+				}
+				return
+			}
+			if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
+				t.Fatalf("error = %v, want containing %q", err, tt.wantErr)
+			}
+		})
+	}
+
+	g := Generator{Module: "M", VerifySamples: &VerifySamples{
+		Module: "M",
+		DeinitObservers: []DeinitObserver{
+			{Class: class.InitIdentity, Observer: "swiftaccxClassDeinitCount", Source: "x"},
+			{Class: class.InitIdentity, Observer: "unrelated", Source: "x"},
+		},
+	}}
+	if err := g.validateVerifySamples([]ReceiverBinding{class, value}, bound); err == nil || !strings.Contains(err.Error(), "duplicate deinit observer") {
+		t.Fatalf("duplicate error = %v", err)
 	}
 }

@@ -99,18 +99,57 @@ func lifetimeReceiver(receivers []ReceiverBinding) (ReceiverBinding, MethodBindi
 // nothing to assert.
 const deinitCounterSuffix = "DeinitCount"
 
-// classLifetimeReceiver returns the class receiver and the module's deinit
-// counter that TestClassReceiverLifetime is emitted against.
+// classLifetimeReceiver returns the class receiver and the deinit counter that
+// TestClassReceiverLifetime is emitted against.
 //
 // What the body uses: a class receiver with an initializer taking only Ints,
 // and a zero-argument module function returning an Int that counts deinits.
 // The body closes the handle twice and asserts the counter rises exactly once,
 // so the counter must be callable with no arguments and comparable with +1.
-func classLifetimeReceiver(receivers []ReceiverBinding, bound []Binding) (ReceiverBinding, Binding, bool) {
-	counter, ok := deinitCounter(bound)
-	if !ok {
+//
+// Pairing the two is the part the generator cannot derive. A counter's
+// signature says it counts something, not what; the Swift body that would say
+// so is never read. While a module binds one counter that is not a question,
+// because the only counter is necessarily the selected class's. A module that
+// binds several answers it in its verify samples, and observers carries those
+// answers. Without either -- several counters and no recorded pairing -- this
+// refuses, because taking one would assert a class's lifetime against another
+// type's count.
+func classLifetimeReceiver(receivers []ReceiverBinding, bound []Binding, observers []DeinitObserver) (ReceiverBinding, Binding, bool) {
+	counters := deinitCounters(bound)
+	if len(counters) == 0 {
 		return ReceiverBinding{}, Binding{}, false
 	}
+	classes := classLifetimeCandidates(receivers)
+	if len(classes) == 0 {
+		return ReceiverBinding{}, Binding{}, false
+	}
+	// A recorded pairing wins wherever the module states one, including when
+	// the module binds a single counter: the statement is what the emitted
+	// test asserts against, not the order the two happened to be declared in.
+	for _, o := range observers {
+		for _, r := range classes {
+			if r.InitIdentity != o.Class {
+				continue
+			}
+			for _, c := range counters {
+				if c.SwiftName == o.Observer {
+					return r, c, true
+				}
+			}
+		}
+	}
+	if len(counters) == 1 {
+		return classes[0], counters[0], true
+	}
+	return ReceiverBinding{}, Binding{}, false
+}
+
+// classLifetimeCandidates returns the class receivers the suite can be emitted
+// against: the body constructs one from Int literals, so an initializer taking
+// anything else cannot be called.
+func classLifetimeCandidates(receivers []ReceiverBinding) []ReceiverBinding {
+	var out []ReceiverBinding
 	for _, r := range receivers {
 		if !r.IsClass || r.Initializer == "" || len(r.InitParams) == 0 {
 			continue
@@ -123,32 +162,17 @@ func classLifetimeReceiver(receivers []ReceiverBinding, bound []Binding) (Receiv
 			}
 		}
 		if allInt {
-			return r, counter, true
+			out = append(out, r)
 		}
 	}
-	return ReceiverBinding{}, Binding{}, false
+	return out
 }
 
-// deinitCounter returns the module's deinit-counting function, if it binds
-// exactly one.
-//
-// The suffix identifies a counter but not what that counter observes: nothing
-// recorded about a zero-argument Int function says which type's deinit it
-// counts, and the generator never sees the Swift body that would say so. With
-// one counter in the module that ambiguity is harmless, because the only
-// counter is necessarily the selected class's. With two it is not: taking the
-// first pairs the chosen class with whichever counter happens to be declared
-// earliest, and the emitted body then asserts one type's lifetime against an
-// unrelated type's count. That test still passes and fails -- for the wrong
-// reason -- which is worse than not emitting it.
-//
-// So more than one candidate is refused. This mirrors the no-counter case
-// above it: without an observer this suite cannot be emitted honestly, and
-// without an *identifiable* observer neither can it. The refusal is visible in
-// describeLifetimeSelection as "class=none".
-func deinitCounter(bound []Binding) (Binding, bool) {
-	var found Binding
-	n := 0
+// deinitCounters returns every module function that could be a deinit counter:
+// zero arguments, an Int result, and the suffix. Which of them observes which
+// class is not decidable here; see classLifetimeReceiver.
+func deinitCounters(bound []Binding) []Binding {
+	var out []Binding
 	for _, b := range bound {
 		if b.SwiftReceiver != "" || len(b.Params) != 0 {
 			continue
@@ -157,16 +181,10 @@ func deinitCounter(bound []Binding) (Binding, bool) {
 			continue
 		}
 		if strings.HasSuffix(b.GoName, deinitCounterSuffix) {
-			if n == 0 {
-				found = b
-			}
-			n++
+			out = append(out, b)
 		}
 	}
-	if n != 1 {
-		return Binding{}, false
-	}
-	return found, true
+	return out
 }
 
 // The property-setter suite's sample values and the value the fixture's
@@ -296,14 +314,14 @@ func settersReceivers(receivers []ReceiverBinding) (settersSelection, bool) {
 // describeLifetimeSelection reports which receivers the predicates selected.
 // It exists for tests and for diagnosing a package that emits fewer lifetime
 // suites than expected.
-func describeLifetimeSelection(receivers []ReceiverBinding, bound []Binding) string {
+func describeLifetimeSelection(receivers []ReceiverBinding, bound []Binding, observers []DeinitObserver) string {
 	var out []string
 	if r, m, ok := lifetimeReceiver(receivers); ok {
 		out = append(out, fmt.Sprintf("lifetime=%s.%s", r.TypeName, m.GoName))
 	} else {
 		out = append(out, "lifetime=none")
 	}
-	if r, c, ok := classLifetimeReceiver(receivers, bound); ok {
+	if r, c, ok := classLifetimeReceiver(receivers, bound, observers); ok {
 		out = append(out, fmt.Sprintf("class=%s counter=%s", r.TypeName, c.GoName))
 	} else {
 		out = append(out, "class=none")

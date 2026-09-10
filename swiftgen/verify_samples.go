@@ -12,6 +12,7 @@ type VerifySamples struct {
 	Module             string                   `json:"module"`
 	Bindings           []BindingSample          `json:"bindings"`
 	ExternalProperties []ExternalPropertyOracle `json:"external_properties,omitempty"`
+	DeinitObservers    []DeinitObserver         `json:"deinit_observers,omitempty"`
 }
 
 // A BindingSample gives valid argument rows for one declaration.
@@ -34,6 +35,29 @@ type ExternalPropertyOracle struct {
 	Source   string `json:"source"`
 }
 
+// A DeinitObserver pairs a class receiver with the module function that counts
+// its deinits. Source names where that pairing was established; it is required
+// so a counter chosen because it made the numbers line up cannot become an
+// oracle.
+//
+// The generator cannot derive this pairing. A deinit counter is a zero-argument
+// Int function, and nothing in that signature says which type it observes; the
+// body that would say so is Swift the generator never reads. While a module
+// binds one counter the question does not arise, because the only counter is
+// necessarily the selected class's. This input is what a module that binds more
+// than one says instead, where taking either would assert one type's lifetime
+// against another type's count. A module may state the pairing anyway; a stated
+// one is always what selection uses.
+//
+// Class is the receiver's InitIdentity, the same identity BindingSample uses.
+// Observer is the counter's Swift base name, which is unambiguous because a
+// counter is by construction a top-level function of the module.
+type DeinitObserver struct {
+	Class    string `json:"class"`
+	Observer string `json:"observer"`
+	Source   string `json:"source"`
+}
+
 func (g *Generator) verifySample(receiver ReceiverBinding) (BindingSample, bool) {
 	if g.VerifySamples == nil {
 		return BindingSample{}, false
@@ -46,7 +70,7 @@ func (g *Generator) verifySample(receiver ReceiverBinding) (BindingSample, bool)
 	return BindingSample{}, false
 }
 
-func (g *Generator) validateVerifySamples(receivers []ReceiverBinding) error {
+func (g *Generator) validateVerifySamples(receivers []ReceiverBinding, bound []Binding) error {
 	if g.VerifySamples == nil {
 		return nil
 	}
@@ -138,7 +162,45 @@ func (g *Generator) validateVerifySamples(receivers []ReceiverBinding) error {
 			return fmt.Errorf("verify samples for external property %q match no accepted receiver property", oracle.Identity)
 		}
 	}
+	counters := make(map[string]bool)
+	for _, counter := range deinitCounters(bound) {
+		counters[counter.SwiftName] = true
+	}
+	seenObservers := make(map[string]bool, len(g.VerifySamples.DeinitObservers))
+	for _, observer := range g.VerifySamples.DeinitObservers {
+		if observer.Class == "" {
+			return fmt.Errorf("verify samples: deinit observer has empty class")
+		}
+		if seenObservers[observer.Class] {
+			return fmt.Errorf("verify samples: duplicate deinit observer for %q", observer.Class)
+		}
+		seenObservers[observer.Class] = true
+		if observer.Source == "" {
+			return fmt.Errorf("verify samples for deinit observer %q have no source", observer.Class)
+		}
+		receiver, ok := receiverByInit[observer.Class]
+		if !ok {
+			return fmt.Errorf("verify samples for deinit observer %q match no accepted receiver initializer", observer.Class)
+		}
+		if !receiver.IsClass {
+			return fmt.Errorf("verify samples for deinit observer %q name %s, which is not a class and has no deinit", observer.Class, receiver.TypeName)
+		}
+		if observer.Observer == "" {
+			return fmt.Errorf("verify samples for deinit observer %q have no observer", observer.Class)
+		}
+		if !counters[observer.Observer] {
+			return fmt.Errorf("verify samples for deinit observer %q name observer %q, which is not an accepted zero-argument Int %s function", observer.Class, observer.Observer, deinitCounterSuffix)
+		}
+	}
 	return nil
+}
+
+// deinitObservers returns the recorded class-to-counter pairings, if any.
+func (g *Generator) deinitObservers() []DeinitObserver {
+	if g == nil || g.VerifySamples == nil {
+		return nil
+	}
+	return g.VerifySamples.DeinitObservers
 }
 
 func (g *Generator) hasExternalPropertyOracle(property PropertyBinding) bool {

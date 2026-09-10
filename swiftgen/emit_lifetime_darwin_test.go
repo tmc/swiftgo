@@ -40,6 +40,7 @@ func fixtureVerifySource(t *testing.T) string {
 		MinimumMacOS: "26.0", Decls: fixtureDecls, Protocols: fixtureProtocols,
 		Probe: fixtureProbe, SwiftFlags: []string{"-I", fixtureDir, "-L", fixtureDir, "-lswiftfixture", "-Xlinker", "-rpath", "-Xlinker", fixtureDir},
 		SwiftEnv: []string{"DYLD_LIBRARY_PATH=" + fixtureDir}, AsyncFuncs: fixtureAsyncFuncs,
+		VerifySamples: fixtureVerifySamples,
 	}
 	res, err := g.Generate()
 	if err != nil {
@@ -79,7 +80,7 @@ func TestLifetimeSuitesAreEmittedForTheFixture(t *testing.T) {
 		name:  "class lifetime suite",
 		want:  "func TestClassReceiverLifetime(",
 		lost:  "that closing a class handle runs deinit exactly once",
-		cause: "classLifetimeReceiver matched nothing: no class receiver with an all-Int init, or the module bound no *DeinitCount function",
+		cause: "classLifetimeReceiver matched nothing: no class receiver with an all-Int init, no *DeinitCount function, or several of them and no recorded deinit observer pairing one with the class",
 	}, {
 		// Presence alone is not enough for the setter suite: the point of
 		// PropertyBinding.IsComputed is that the computed half binds a
@@ -123,13 +124,14 @@ func TestFixtureSelectionIsTheExpectedOne(t *testing.T) {
 		MinimumMacOS: "26.0", Decls: fixtureDecls, Protocols: fixtureProtocols,
 		Probe: fixtureProbe, SwiftFlags: []string{"-I", fixtureDir, "-L", fixtureDir, "-lswiftfixture", "-Xlinker", "-rpath", "-Xlinker", fixtureDir},
 		SwiftEnv: []string{"DYLD_LIBRARY_PATH=" + fixtureDir}, AsyncFuncs: fixtureAsyncFuncs,
+		VerifySamples: fixtureVerifySamples,
 	}
 	res, err := g.Generate()
 	if err != nil {
 		t.Fatalf("generate fixture package: %v", err)
 	}
 
-	if got, want := describeLifetimeSelection(res.Receivers, res.Bound), "lifetime=AccS1.Weighted class=AccClass counter=SwiftaccxClassDeinitCount"; got != want {
+	if got, want := describeLifetimeSelection(res.Receivers, res.Bound, g.deinitObservers()), "lifetime=AccS1.Weighted class=AccClass counter=SwiftaccxClassDeinitCount"; got != want {
 		t.Errorf("lifetime selection = %q, want %q", got, want)
 	}
 

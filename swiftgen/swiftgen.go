@@ -1315,7 +1315,7 @@ func (g *Generator) Generate() (*Result, error) {
 	if g.measureOnly {
 		return res, nil
 	}
-	if err := g.validateVerifySamples(res.Receivers); err != nil {
+	if err := g.validateVerifySamples(res.Receivers, res.Bound); err != nil {
 		return nil, err
 	}
 	if err := validateAccounting(len(g.Decls), res); err != nil {
@@ -6713,7 +6713,7 @@ func TestReceiverPropertySetters(t *testing.T) {
 			setters.StoredProp.GoName, setterStoredSet,
 			setters.Stored.TypeName, setters.StoredProp.Name, setters.StoredProp.GoName, setterStoredSet)
 	}
-	classRecv, deinitCounter, hasClassLifetime := classLifetimeReceiver(receivers, bound)
+	classRecv, deinitCounter, hasClassLifetime := classLifetimeReceiver(receivers, bound, g.deinitObservers())
 	if hasClassLifetime {
 		fmt.Fprintf(&b, `
 func TestClassReceiverLifetime(t *testing.T) {

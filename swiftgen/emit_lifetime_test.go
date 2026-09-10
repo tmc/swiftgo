@@ -37,12 +37,13 @@ func accS1Shaped(name string) ReceiverBinding {
 // all-Int init.
 func accClassShaped(name string) ReceiverBinding {
 	return ReceiverBinding{
-		TypeName:    name,
-		GoName:      name,
-		IsClass:     true,
-		Initializer: "init(open:sealed:)",
-		InitParams:  []string{"int", "int"},
-		InitLabels:  []string{"open", "sealed"},
+		TypeName:     name,
+		GoName:       name,
+		InitIdentity: "m." + name + ".init(open: Swift.Int, sealed: Swift.Int)",
+		IsClass:      true,
+		Initializer:  "init(open:sealed:)",
+		InitParams:   []string{"int", "int"},
+		InitLabels:   []string{"open", "sealed"},
 	}
 }
 
@@ -242,7 +243,7 @@ func TestClassLifetimeReceiverSelectsByCapabilityNotName(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			r, c, ok := classLifetimeReceiver(tt.receivers, tt.bound)
+			r, c, ok := classLifetimeReceiver(tt.receivers, tt.bound, nil)
 			if ok != tt.wantOK {
 				t.Fatalf("classLifetimeReceiver ok = %v, want %v", ok, tt.wantOK)
 			}
@@ -279,15 +280,15 @@ func TestLifetimeSelectionIsNameIndependent(t *testing.T) {
 			if _, _, ok := lifetimeReceiver(tt.receivers); !ok {
 				t.Error("value-lifetime suite would not be emitted")
 			}
-			if _, _, ok := classLifetimeReceiver(tt.receivers, bound); !ok {
+			if _, _, ok := classLifetimeReceiver(tt.receivers, bound, nil); !ok {
 				t.Error("class-lifetime suite would not be emitted")
 			}
 		})
 	}
 
 	// And the selections differ only in the names, not in what was chosen.
-	gotFixture := describeLifetimeSelection(fixtureNames, bound)
-	gotRenamed := describeLifetimeSelection(renamed, bound)
+	gotFixture := describeLifetimeSelection(fixtureNames, bound, nil)
+	gotRenamed := describeLifetimeSelection(renamed, bound, nil)
 	wantFixture := "lifetime=AccS1.Weighted class=AccClass counter=SwiftaccxClassDeinitCount"
 	wantRenamed := "lifetime=ZzS1.Weighted class=ZzClass counter=SwiftaccxClassDeinitCount"
 	if gotFixture != wantFixture {
@@ -473,19 +474,24 @@ func TestSetterExpectationsAreTheMeasuredOnes(t *testing.T) {
 // and the emitted body asserted "AccClass deinit count" while reading a number
 // AccClass never moves.
 //
-// The pairing is not recoverable from anything recorded: a counter's signature
-// does not name the type it observes. Refusing is the honest answer, and the
-// per-case table below fixes which inputs are and are not ambiguous, so a later
-// association mechanism has to state its rule rather than restore first-wins.
+// The pairing is not recoverable from anything the interface records: a
+// counter's signature does not name the type it observes. So the module states
+// it, in the verify samples, and the table below fixes both halves of the rule
+// -- what a stated pairing selects, and that an unstated one is refused rather
+// than guessed at by declaration order.
 func TestCompetingDeinitCountersRefuseSelection(t *testing.T) {
 	class := accClassShaped("AccClass")
 	own := deinitCounterBinding("SwiftaccxClassDeinitCount")
 	foreign := deinitCounterBinding("CounterDeinitCount")
 	other := deinitCounterBinding("CounterErrorDeinitCount")
+	pairs := func(observer string) []DeinitObserver {
+		return []DeinitObserver{{Class: class.InitIdentity, Observer: observer, Source: "test"}}
+	}
 
 	tests := []struct {
 		name        string
 		bound       []Binding
+		observers   []DeinitObserver
 		wantCounter string
 		wantOK      bool
 	}{{
@@ -509,11 +515,43 @@ func TestCompetingDeinitCountersRefuseSelection(t *testing.T) {
 		name:   "the fixture's current three-counter shape",
 		bound:  []Binding{foreign, other, own},
 		wantOK: false,
+	}, {
+		// The fixture's shape, with the pairing the fixture states.
+		name:        "a stated pairing resolves the three-counter shape",
+		bound:       []Binding{foreign, other, own},
+		observers:   pairs("SwiftaccxClassDeinitCount"),
+		wantCounter: "SwiftaccxClassDeinitCount",
+		wantOK:      true,
+	}, {
+		// The statement is what decides, not declaration order: naming the
+		// first-declared counter selects it too. This is the row that would
+		// pass by accident under first-wins, so it is kept beside the one
+		// above, which would not.
+		name:        "the statement decides, not declaration order",
+		bound:       []Binding{foreign, other, own},
+		observers:   pairs("CounterDeinitCount"),
+		wantCounter: "CounterDeinitCount",
+		wantOK:      true,
+	}, {
+		// A pairing naming a counter this module does not bind selects
+		// nothing. Validation rejects such a pairing before generation, so
+		// this is the belt to that suspenders: selection never falls back
+		// to a counter the caller did not name.
+		name:      "a pairing naming an absent counter selects nothing",
+		bound:     []Binding{foreign, other, own},
+		observers: pairs("AbsentDeinitCount"),
+		wantOK:    false,
+	}, {
+		// A pairing for a different class leaves this one ambiguous.
+		name:      "a pairing for another class does not decide this one",
+		bound:     []Binding{foreign, other, own},
+		observers: []DeinitObserver{{Class: "m.Other.init(open: Swift.Int, sealed: Swift.Int)", Observer: "CounterDeinitCount", Source: "test"}},
+		wantOK:    false,
 	}}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			r, c, ok := classLifetimeReceiver([]ReceiverBinding{class}, tt.bound)
+			r, c, ok := classLifetimeReceiver([]ReceiverBinding{class}, tt.bound, tt.observers)
 			if ok != tt.wantOK {
 				t.Fatalf("selected=%v, want %v (counter %q)", ok, tt.wantOK, c.GoName)
 			}
@@ -536,11 +574,19 @@ func TestCompetingDeinitCountersRefuseSelection(t *testing.T) {
 func TestAmbiguousCounterIsVisibleInTheSelectionSummary(t *testing.T) {
 	receivers := []ReceiverBinding{accS1Shaped("AccS1"), accClassShaped("AccClass")}
 	bound := []Binding{deinitCounterBinding("CounterDeinitCount"), deinitCounterBinding("SwiftaccxClassDeinitCount")}
-	got := describeLifetimeSelection(receivers, bound)
+	got := describeLifetimeSelection(receivers, bound, nil)
 	if !strings.Contains(got, "class=none") {
 		t.Errorf("selection summary = %q; want it to report class=none for an ambiguous counter", got)
 	}
 	if strings.Contains(got, "counter=") {
 		t.Errorf("selection summary = %q; want no counter named when none was identified", got)
+	}
+
+	// The same inputs plus the pairing: the summary names the counter, which
+	// is what makes a retargeted tooth a diff rather than a silent change.
+	class := accClassShaped("AccClass")
+	observers := []DeinitObserver{{Class: class.InitIdentity, Observer: "SwiftaccxClassDeinitCount", Source: "test"}}
+	if got, want := describeLifetimeSelection(receivers, bound, observers), "class=AccClass counter=SwiftaccxClassDeinitCount"; !strings.Contains(got, want) {
+		t.Errorf("selection summary = %q, want it to contain %q", got, want)
 	}
 }
