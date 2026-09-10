@@ -63,14 +63,16 @@ private final class ServiceModel: ObservableObject {
     let result: Binding<String>
     let request: Binding<String>
     let close: Binding<String>
+    let holders: [CallbackHolder]
     @Published var revision = 0
 
-    init(input: Binding<String>, mode: Binding<String>, result: Binding<String>, request: Binding<String>, close: Binding<String>) {
+    init(input: Binding<String>, mode: Binding<String>, result: Binding<String>, request: Binding<String>, close: Binding<String>, holders: [CallbackHolder]) {
         self.input = input
         self.mode = mode
         self.result = result
         self.request = request
         self.close = close
+        self.holders = holders
     }
 
     func process() {
@@ -87,11 +89,7 @@ private final class ServiceModel: ObservableObject {
     }
 
     func retireCallbacks() {
-        inputBox?.retire()
-        modeBox?.retire()
-        resultBox?.retire()
-        requestBox?.retire()
-        closeBox?.retire()
+        holders.forEach { $0.retire() }
     }
 }
 
@@ -152,7 +150,7 @@ public func showServiceApp() {
     guard let inputBox, let modeBox, let resultBox, let requestBox, let closeBox else { return }
     let app = NSApplication.shared
     app.setActivationPolicy(.regular)
-    let model = ServiceModel(input: inputBox.binding, mode: modeBox.binding, result: resultBox.binding, request: requestBox.binding, close: closeBox.binding)
+    let model = ServiceModel(input: inputBox.binding, mode: modeBox.binding, result: resultBox.binding, request: requestBox.binding, close: closeBox.binding, holders: [inputBox.callbacks, modeBox.callbacks, resultBox.callbacks, requestBox.callbacks, closeBox.callbacks])
     let view = NSHostingView(rootView: ServiceView(model: model))
     let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 460, height: 260), styleMask: [.titled, .closable], backing: .buffered, defer: false)
     let delegate = ServiceWindowDelegate { model.close.wrappedValue = "closed" }

@@ -224,3 +224,83 @@ func TestTextServiceAppNativeNull(t *testing.T) {
 		}
 	})
 }
+
+func TestTextServiceAppHolderRepair(t *testing.T) {
+	serviceOnMain(t, func() {
+		ui, err := textserviceui.Open("build/libtextserviceui.dylib")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer ui.Close()
+		service, err := localtextservice.Open("build/liblocaltextservice.dylib")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer service.Close()
+		a, err := newApp(ui, service)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer a.close()
+		if err := a.install(); err != nil {
+			t.Fatal(err)
+		}
+		if err := ui.SetCallbackRetirementEnabled(false); err != nil {
+			t.Fatal(err)
+		}
+		a.activate()
+		if err := ui.ShowServiceApp(); err != nil {
+			t.Fatal(err)
+		}
+		if err := ui.ScheduleCloseServiceApp(25); err != nil {
+			t.Fatal(err)
+		}
+		if err := ui.RunServiceApp(); err != nil {
+			t.Fatal(err)
+		}
+		for _, c := range a.callbacks {
+			if err := c.Close(); err != nil {
+				t.Fatal(err)
+			}
+		}
+		for _, c := range a.setters {
+			if err := c.Close(); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := ui.ClearInput(); err != nil {
+			t.Fatal(err)
+		}
+		if err := ui.ClearMode(); err != nil {
+			t.Fatal(err)
+		}
+		if err := ui.ClearResult(); err != nil {
+			t.Fatal(err)
+		}
+		if err := ui.ClearRequest(); err != nil {
+			t.Fatal(err)
+		}
+		if err := ui.ClearClose(); err != nil {
+			t.Fatal(err)
+		}
+		if a.callbacks[0].Destroyed() || a.setters[0].Destroyed() {
+			t.Fatal("holder mutation did not retain callbacks")
+		}
+		if err := ui.SetCallbackRetirementEnabled(true); err != nil {
+			t.Fatal(err)
+		}
+		if err := ui.RepairRetiredServiceCallbacks(); err != nil {
+			t.Fatal(err)
+		}
+		for _, c := range a.callbacks {
+			if !c.Destroyed() {
+				t.Fatal("repair did not release getter")
+			}
+		}
+		for _, c := range a.setters {
+			if !c.Destroyed() {
+				t.Fatal("repair did not release setter")
+			}
+		}
+	})
+}
