@@ -310,7 +310,7 @@ func (g *Generator) iteratorBindings(receivers []ReceiverBinding) ([]IteratorBin
 		found := 0
 		for i := range g.Decls {
 			d := &g.Decls[i]
-			if d.Scope == swiftinterface.ScopeType && d.ParentType == name && d.ParentKind == swiftinterface.KindStruct && d.Kind == swiftinterface.KindFunc && d.Name == "next" && d.IsMutating && len(d.Results) == 1 && d.Results[0] == wantResult {
+			if d.Scope == swiftinterface.ScopeType && d.ParentType == name && d.ParentKind == swiftinterface.KindStruct && d.Kind == swiftinterface.KindFunc && d.Name == "next" && !d.IsStatic && !d.IsAsync && !d.IsThrows && !d.ParentGeneric && len(d.Params) == 0 && d.IsMutating && len(d.Results) == 1 && d.Results[0] == wantResult {
 				found++
 			}
 		}
