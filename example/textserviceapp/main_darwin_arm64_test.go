@@ -1,0 +1,226 @@
+//go:build darwin && arm64 && textserviceapp
+
+package main
+
+import (
+	"fmt"
+	"os"
+	"testing"
+	"time"
+
+	"github.com/tmc/swiftgo/example/textserviceapp/generated/localtextservice"
+	"github.com/tmc/swiftgo/example/textserviceapp/generated/textserviceui"
+)
+
+var serviceMain = make(chan func())
+
+func TestMain(m *testing.M) {
+	result := make(chan int, 1)
+	go func() { result <- m.Run() }()
+	for {
+		select {
+		case f := <-serviceMain:
+			f()
+		case code := <-result:
+			os.Exit(code)
+		}
+	}
+}
+
+func serviceOnMain(t *testing.T, f func()) {
+	t.Helper()
+	done := make(chan struct{})
+	serviceMain <- func() { defer close(done); f() }
+	<-done
+}
+
+func TestTextServiceApp(t *testing.T) {
+	serviceOnMain(t, func() {
+		ui, err := textserviceui.Open("build/libtextserviceui.dylib")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer ui.Close()
+		service, err := localtextservice.Open("build/liblocaltextservice.dylib")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer service.Close()
+		a, err := newApp(ui, service)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer a.close()
+		if err := a.install(); err != nil {
+			t.Fatal(err)
+		}
+		a.activate()
+		if err := ui.ShowServiceApp(); err != nil {
+			t.Fatal(err)
+		}
+		if err := ui.WriteInput("hé"); err != nil {
+			t.Fatal(err)
+		}
+		if err := ui.WriteMode("utf8"); err != nil {
+			t.Fatal(err)
+		}
+		if err := ui.TriggerServiceApp(); err != nil {
+			t.Fatal(err)
+		}
+		if err := ui.ScheduleCloseServiceApp(100); err != nil {
+			t.Fatal(err)
+		}
+		if err := ui.RunServiceApp(); err != nil {
+			t.Fatal(err)
+		}
+		if got := a.getResult(); got != "utf8: 3 units, service score 1506" {
+			t.Fatalf("result = %q", got)
+		}
+		if got, err := ui.ServiceAppRefreshCount(); err != nil || got == 0 {
+			t.Fatalf("refresh count = %d, %v", got, err)
+		}
+		fmt.Println(`TEXT_SERVICE_APP_RECEIPT {"status":"PASS","controls":["textfield","picker","button","result"],"service":"PASS","reopen":"UNMEASURED","ui_input":"UNMEASURED"}`)
+	})
+}
+
+func TestTextServiceAppPendingClose(t *testing.T) {
+	serviceOnMain(t, func() {
+		ui, err := textserviceui.Open("build/libtextserviceui.dylib")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer ui.Close()
+		service, err := localtextservice.Open("build/liblocaltextservice.dylib")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer service.Close()
+		a, err := newApp(ui, service)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer a.close()
+		if err := a.install(); err != nil {
+			t.Fatal(err)
+		}
+		a.mu.Lock()
+		a.hold = true
+		a.mu.Unlock()
+		a.activate()
+		if err := ui.ShowServiceApp(); err != nil {
+			t.Fatal(err)
+		}
+		if err := ui.WriteInput("old"); err != nil {
+			t.Fatal(err)
+		}
+		if err := ui.TriggerServiceApp(); err != nil {
+			t.Fatal(err)
+		}
+		if err := ui.ScheduleCloseServiceApp(25); err != nil {
+			t.Fatal(err)
+		}
+		if err := ui.RunServiceApp(); err != nil {
+			t.Fatal(err)
+		}
+		a.mu.Lock()
+		ready, resume, done := a.ready, a.resume, a.done
+		a.mu.Unlock()
+		select {
+		case <-ready:
+		case <-time.After(time.Second):
+			t.Fatal("old request did not become ready")
+		}
+		resume <- struct{}{}
+		select {
+		case <-done:
+		case <-time.After(time.Second):
+			t.Fatal("old request did not complete")
+		}
+		closedResult := a.getResult()
+		if closedResult == "scalars: 3 units, service score 1506" {
+			t.Fatalf("old request completed before close: %q", closedResult)
+		}
+		if got := a.getResult(); got != closedResult {
+			t.Fatalf("old completion updated closed window: %q, want %q", got, closedResult)
+		}
+		a.mu.Lock()
+		a.hold = false
+		a.mu.Unlock()
+		a.activate()
+		if err := ui.ShowServiceApp(); err != nil {
+			t.Fatal(err)
+		}
+		if err := ui.WriteInput("new"); err != nil {
+			t.Fatal(err)
+		}
+		if err := ui.TriggerServiceApp(); err != nil {
+			t.Fatal(err)
+		}
+		if err := ui.ScheduleCloseServiceApp(100); err != nil {
+			t.Fatal(err)
+		}
+		if err := ui.RunServiceApp(); err != nil {
+			t.Fatal(err)
+		}
+		if got := a.getResult(); got != "scalars: 3 units, service score 1506" {
+			t.Fatalf("reopened result = %q", got)
+		}
+	})
+}
+
+func TestTextServiceAppNativeNull(t *testing.T) {
+	serviceOnMain(t, func() {
+		ui, err := textserviceui.Open("build/libtextserviceui.dylib")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer ui.Close()
+		service, err := localtextservice.Open("build/liblocaltextservice.dylib")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer service.Close()
+		a, err := newApp(ui, service)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer a.close()
+		if err := a.install(); err != nil {
+			t.Fatal(err)
+		}
+		if err := ui.InstallNull(); err != nil {
+			t.Fatal(err)
+		}
+		a.mu.Lock()
+		a.entries = 0
+		a.mu.Unlock()
+		a.activate()
+		if err := ui.ShowServiceApp(); err != nil {
+			t.Fatal(err)
+		}
+		if err := ui.WriteInput("ignored"); err != nil {
+			t.Fatal(err)
+		}
+		if err := ui.WriteMode("utf8"); err != nil {
+			t.Fatal(err)
+		}
+		if err := ui.TriggerServiceApp(); err != nil {
+			t.Fatal(err)
+		}
+		if err := ui.ScheduleCloseServiceApp(25); err != nil {
+			t.Fatal(err)
+		}
+		if err := ui.RunServiceApp(); err != nil {
+			t.Fatal(err)
+		}
+		a.mu.Lock()
+		entries, pending := a.entries, a.pending
+		a.mu.Unlock()
+		if entries != 0 || pending {
+			t.Fatalf("native null entries=%d pending=%v", entries, pending)
+		}
+		if got := a.getResult(); got != "Ready" {
+			t.Fatalf("native null changed result to %q", got)
+		}
+	})
+}
