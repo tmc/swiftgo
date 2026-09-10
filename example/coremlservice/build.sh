@@ -10,7 +10,7 @@ export GOWORK=off CGO_ENABLED=0
 rm -rf "$build" "$generated"
 mkdir -p "$build" "$generated"
 
-echo "==> Compiling CoreMLLinearService Swift library..."
+echo "==> 1. Compiling CoreMLLinearService Swift library..."
 swiftc \
 	-emit-library \
 	-emit-module \
@@ -24,10 +24,13 @@ swiftc \
 	-o "$build/libcoremlservice.dylib" \
 	"$example/service.swift"
 
-echo "==> Compiling CoreML linear model asset..."
+echo "==> 2. Compiling CoreML linear model asset..."
 xcrun coremlcompiler compile "$root/swiftgen/testdata/f0/f0-linear.mlmodel" "$build"
 
-echo "==> Generating Go bindings with swiftgo gen..."
+echo "==> 3. Running independent Swift development oracle..."
+swift "$root/internal/fixture/f0_coremml_oracle.swift" "$build/f0-linear.mlmodelc"
+
+echo "==> 4. Generating Go bindings with swiftgo gen..."
 go run "$root/cmd/swiftgo" gen \
 	-macos 26.0 \
 	-swiftflags "-I,$build,-L,$build,-lcoremlservice" \
@@ -36,10 +39,13 @@ go run "$root/cmd/swiftgo" gen \
 	"$build/libcoremlservice.dylib" \
 	-o "$generated/coremlservice"
 
-echo "==> Running tests..."
+echo "==> 5. Running Go test suite..."
 go test -v -tags coremlservice "$example/..."
 
-echo "==> Running CLI consumer..."
+echo "==> 6. Running CLI consumer (green arm)..."
 go run -tags coremlservice "$example/cmd/coremlservice" "$build/f0-linear.mlmodelc"
 
-echo "==> Done."
+echo "==> 7. Running CLI consumer (full-work no-op arm)..."
+COREML_ARM=noop go run -tags coremlservice "$example/cmd/coremlservice" "$build/f0-linear.mlmodelc"
+
+echo "==> All builds, verifications, and tests completed successfully."
