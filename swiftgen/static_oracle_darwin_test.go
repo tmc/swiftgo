@@ -19,7 +19,7 @@ import (
 // oracle module: a static method of a struct or an enum, bound with no
 // self register because the compiler's own caller passes none. The test
 // generates Foundation from the SDK interface, links the generated
-// package against the system image, and compares four values against a
+// package against the system image, and compares five values against a
 // Swift oracle compiled with swiftc -O:
 //
 //  1. Locale.canonicalIdentifier(from: "en_us"), a String result of a
@@ -30,14 +30,21 @@ import (
 //     enum's static method;
 //  4. URL.currentDirectory().path, a static factory answering the struct
 //     itself through the indirect-result register.
+//  5. Locale.windowsLocaleCode(fromIdentifier: "en_US"), an Optional<Int>
+//     result of a struct's static method: a tag-word optional, whose
+//     payload and .some/.none tag travel in two registers the way
+//     Optional<Int> already does as a parameter and a property result,
+//     but that this vehicle had not exercised as a *static method's*
+//     result before.
 //
-// Four RED arms rewrite the generated file and require the same child
+// Five RED arms rewrite the generated file and require the same child
 // test to fail:
 //
 //	A. the indirect-result register is not given the factory's storage;
 //	B. the static method receives a string the caller did not pass;
 //	C. the Bool result is read inverted;
-//	D. the wrapper calls the sibling symbol.
+//	D. the wrapper calls the sibling symbol;
+//	E. the Optional<Int> result's payload and tag registers are swapped.
 //
 // One CONTROL arm then replaces the metadata word the wrapper passes in
 // x20 with zero and requires the child test to keep passing. The prompt
@@ -85,6 +92,7 @@ func TestFoundationStaticSDKRoundTrip(t *testing.T) {
 		"$s10Foundation6LocaleV27canonicalLanguageIdentifier4fromS2S_tFZ",
 		"$s10Foundation14InflectionRuleO10canInflect8languageSbSS_tFZ",
 		"$s10Foundation3URLV16currentDirectoryACyFZ",
+		"$s10Foundation6LocaleV07windowsB4Code14fromIdentifierSiSgSS_tFZ",
 	} {
 		found := false
 		for _, a := range res.Accepted {
@@ -128,13 +136,16 @@ func TestFoundationStaticSDKRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := staticOracle(t, tmpdir, workDir)
-	if len(want) != 4 {
-		t.Fatalf("swift oracle printed %d lines, want 4:\n%s", len(want), strings.Join(want, "\n"))
+	if len(want) != 5 {
+		t.Fatalf("swift oracle printed %d lines, want 5:\n%s", len(want), strings.Join(want, "\n"))
 	}
 	for i, line := range want {
 		if line == "" {
 			t.Fatalf("swift oracle printed an empty line %d", i)
 		}
+	}
+	if want[4] == "nil" {
+		t.Fatalf("Locale.windowsLocaleCode(fromIdentifier: \"en_US\") = nil; arm E needs a .some result, whose payload and tag registers it swaps, to have anything to detect")
 	}
 	if want[0] == want[1] {
 		t.Fatalf("the two Locale identifiers agree (%q); arm D would have nothing to detect", want[0])
@@ -161,7 +172,7 @@ func TestFoundationStaticSDKRoundTrip(t *testing.T) {
 	if out, err := run(); err != nil {
 		t.Fatalf("GREEN arm failed: %v\n%s", err, out)
 	}
-	t.Logf("GREEN arm passed: four static values agree with the swift oracle:\n%s", strings.Join(want, "\n"))
+	t.Logf("GREEN arm passed: five static values agree with the swift oracle:\n%s", strings.Join(want, "\n"))
 
 	genGoPath := filepath.Join(genDir, "foundation.gen.go")
 	original, err := os.ReadFile(genGoPath)
@@ -197,6 +208,12 @@ func TestFoundationStaticSDKRoundTrip(t *testing.T) {
 				"planLocaleCanonicalIdentifier.Execute(lib.symLocaleCanonicalIdentifier,",
 				"planLocaleCanonicalLanguageIdentifier.Execute(lib.symLocaleCanonicalLanguageIdentifier,"),
 		},
+		{
+			"E: the Optional<Int> result's payload and tag registers are swapped",
+			mutateGenFunc(t, orig, "func (lib *Handle) LocaleWindowsLocaleCode(a string) (OptionalInt, error) {",
+				"return OptionalIntFromTag(result.R1, result.R2), nil",
+				"return OptionalIntFromTag(result.R2, result.R1), nil"),
+		},
 	}
 	for _, arm := range arms {
 		if err := os.WriteFile(genGoPath, []byte(arm.mutated), 0o644); err != nil {
@@ -210,13 +227,14 @@ func TestFoundationStaticSDKRoundTrip(t *testing.T) {
 	}
 
 	// CONTROL: x20 carries zero instead of the metatype for every one of
-	// the four calls. The measured ABI says the callee never reads it.
+	// the five calls. The measured ABI says the callee never reads it.
 	control := orig
 	for _, header := range []string{
 		"func (lib *Handle) LocaleCanonicalIdentifier(a string) (string, error) {",
 		"func (lib *Handle) LocaleCanonicalLanguageIdentifier(a string) (string, error) {",
 		"func (lib *Handle) InflectionRuleCanInflect(a string) (bool, error) {",
 		"func (lib *Handle) URLCurrentDirectory() (*URL, error) {",
+		"func (lib *Handle) LocaleWindowsLocaleCode(a string) (OptionalInt, error) {",
 	} {
 		control = mutateGenFunc(t, control, header, ", m0.R1, ", ", 0*m0.R1, ")
 	}
@@ -242,6 +260,7 @@ print(Locale.canonicalIdentifier(from: "en_us"))
 print(Locale.canonicalLanguageIdentifier(from: "en_us"))
 print(InflectionRule.canInflect(language: "en"))
 print(URL.currentDirectory().path)
+print(Locale.windowsLocaleCode(fromIdentifier: "en_US") as Any)
 `
 	srcPath := filepath.Join(dir, "static_oracle.swift")
 	if err := os.WriteFile(srcPath, []byte(src), 0o644); err != nil {
@@ -285,8 +304,8 @@ func TestStaticSurface(t *testing.T) {
 	if err := json.Unmarshal(data, &w); err != nil {
 		t.Fatal(err)
 	}
-	if len(w.Want) != 4 {
-		t.Fatalf("oracle printed %d lines, want 4", len(w.Want))
+	if len(w.Want) != 5 {
+		t.Fatalf("oracle printed %d lines, want 5", len(w.Want))
 	}
 	check := func(i int, name, got string) {
 		t.Helper()
@@ -325,5 +344,9 @@ func TestStaticSurface(t *testing.T) {
 	if err := u.Close(); err != nil {
 		t.Error(err)
 	}
+
+	oi, err := lib.LocaleWindowsLocaleCode("en_US")
+	must(err)
+	check(4, "Locale.windowsLocaleCode(fromIdentifier:)", oi.String())
 }
 `
