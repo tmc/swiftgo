@@ -45,12 +45,41 @@ func TestB4ThrowingReceiverMethodIsRefusedByName(t *testing.T) {
 		t.Errorf("a throwing struct method is refused as %q; the aex fixture measured x20 and x21 on one call, so no reason may name the throw", got)
 	}
 
-	// What replaced it: the same method on a non-final class goes through
-	// the dispatch thunk, and that relay is the one thing still unmeasured.
+	// The default remains a refusal: the same method on a non-final class goes
+	// through a dispatch thunk. An explicit identity admission is required.
 	thunked := throwing
 	thunked.ParentKind = swiftinterface.KindClass
 	if got := receiverRefusal(&thunked, false); !strings.Contains(got, "dispatch thunk") {
 		t.Errorf("a throwing method of a non-final class is refused as %q, want a reason naming the dispatch thunk", got)
+	}
+	thunked.Module = "m"
+	t.Logf("synthetic thunk fields: Kind=%v IsThrows=%t ParentKind=%v IsFinal=%t ParentFinal=%t IsAsync=%t IsStatic=%t IsMutating=%t", thunked.Kind, thunked.IsThrows, thunked.ParentKind, thunked.IsFinal, thunked.ParentFinal, thunked.IsAsync, thunked.IsStatic, thunked.IsMutating)
+	g := Generator{NonFinalThrowingMethods: []string{declIdentity(&thunked)}}
+	if !g.nonFinalThrowingMethodAdmitted(&thunked) {
+		t.Error("the explicit thunk identity was not admitted")
+	}
+	wrongIdentity := thunked
+	wrongIdentity.Name = "other"
+	if g.nonFinalThrowingMethodAdmitted(&wrongIdentity) {
+		t.Error("a different declaration identity was admitted")
+	}
+	for _, tc := range []struct {
+		name string
+		edit func(*swiftinterface.Decl)
+	}{
+		{"final", func(d *swiftinterface.Decl) { d.IsFinal = true }},
+		{"parent final", func(d *swiftinterface.Decl) { d.ParentFinal = true }},
+		{"async", func(d *swiftinterface.Decl) { d.IsAsync = true }},
+		{"static", func(d *swiftinterface.Decl) { d.IsStatic = true }},
+		{"mutating", func(d *swiftinterface.Decl) { d.IsMutating = true }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			d := thunked
+			tc.edit(&d)
+			if g.nonFinalThrowingMethodAdmitted(&d) {
+				t.Error("an excluded thunk shape was admitted")
+			}
+		})
 	}
 	finalClass := thunked
 	finalClass.ParentFinal = true

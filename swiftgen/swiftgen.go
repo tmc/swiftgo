@@ -155,6 +155,17 @@ type Generator struct {
 	// simply binds nothing, the same way a receiver selection that matches
 	// nothing does.
 	AsyncFuncs []string
+
+	// NonFinalThrowingMethods names the declaration identities of synchronous
+	// non-final class methods whose dispatch thunks have been qualified. It is
+	// empty by default. A class method is not admitted merely because it is
+	// throwing: the exported thunk is a separate call boundary from its body.
+	//
+	// Each identity still passes the ordinary receiver checks and its thunk
+	// symbol must resolve. This is deliberately an identity list rather than a
+	// class or method-name switch: an overload, a final class, an async member,
+	// or another module's similarly named member has no admission here.
+	NonFinalThrowingMethods []string
 	// VoidFuncs names non-throwing top-level Void declarations whose caller
 	// supplies an explicit lifecycle witness. It is empty by default, so a
 	// bare successful call remains insufficient evidence for admission.
@@ -1813,6 +1824,27 @@ func nonFinalClassThrowingMethod(d *swiftinterface.Decl) bool {
 	return d.Kind == swiftinterface.KindFunc && d.IsThrows && d.ParentKind == swiftinterface.KindClass && !d.IsFinal && !d.ParentFinal
 }
 
+func (g *Generator) nonFinalThrowingMethodAdmitted(d *swiftinterface.Decl) bool {
+	if !nonFinalClassThrowingMethod(d) || d.IsAsync || d.IsStatic || d.IsMutating {
+		return false
+	}
+	identity := declIdentity(d)
+	for _, admitted := range g.NonFinalThrowingMethods {
+		if admitted == identity {
+			return true
+		}
+	}
+	return false
+}
+
+// nonFinalClassReceiverThunk reports a non-final class method that may use a
+// dispatch thunk in a receiver wrapper. Throwing methods require an exact
+// declaration admission; the ordinary shape remains governed by the existing
+// classifier.
+func (g *Generator) nonFinalClassReceiverThunk(d *swiftinterface.Decl) bool {
+	return nonFinalClassThunkMember(d) || g.nonFinalThrowingMethodAdmitted(d)
+}
+
 func unsupportedNonFinalClassFunction(d *swiftinterface.Decl) bool {
 	return d.Kind == swiftinterface.KindFunc && d.ParentKind == swiftinterface.KindClass && !d.IsFinal && !d.ParentFinal && (d.IsStatic || d.Name == "make")
 }
@@ -1920,7 +1952,8 @@ func (g *Generator) receiverRefusalKind(d *swiftinterface.Decl, conformanceAdmit
 		// word read out of a witness table at an index the symbols give.
 		return "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol"
 	}
-	if nonFinalClassThunkMember(d) && !d.ParentHasClassInheritance && (!g.measureOnly || g.measureClassDispatch == classDispatchMethod) {
+	if g.nonFinalClassReceiverThunk(d) && !d.ParentHasClassInheritance &&
+		((!g.measureOnly || g.measureClassDispatch == classDispatchMethod) || g.nonFinalThrowingMethodAdmitted(d)) {
 		return ""
 	}
 	if d.ParentKind != swiftinterface.KindStruct && d.ParentKind != swiftinterface.KindClass {
@@ -1951,7 +1984,7 @@ func (g *Generator) receiverRefusalKind(d *swiftinterface.Decl, conformanceAdmit
 	if d.Kind == swiftinterface.KindInit {
 		return "initializer is ambiguous or unsupported"
 	}
-	if nonFinalClassThrowingMethod(d) {
+	if nonFinalClassThrowingMethod(d) && !g.nonFinalThrowingMethodAdmitted(d) {
 		return "throwing method of a non-final class; whether the dispatch thunk relays x21 is unmeasured"
 	}
 	if d.Kind == swiftinterface.KindFunc {
@@ -2863,7 +2896,7 @@ func (g *Generator) receiverBindings() ([]ReceiverBinding, map[*swiftinterface.D
 		if (d.ParentHasClassInheritance || d.ParentHasInheritance && d.ParentKind != swiftinterface.KindStruct) &&
 			!g.conformingReceiverAdmitted(d.ParentType) &&
 			!(d.ParentKind == swiftinterface.KindStruct && g.valueChain(d.ParentType)) &&
-			!((!g.measureOnly || g.measureClassReceiver) && nonFinalClassThunkMember(d) && g.isClassNominal(d.ParentType) && !d.ParentHasClassInheritance) {
+			!((!g.measureOnly || g.measureClassReceiver || g.nonFinalThrowingMethodAdmitted(d)) && g.nonFinalClassReceiverThunk(d) && g.isClassNominal(d.ParentType) && !d.ParentHasClassInheritance) {
 			continue
 		}
 		if d.ParentKind == swiftinterface.KindStruct && d.ParentFrozen {
@@ -2956,8 +2989,8 @@ func (g *Generator) addReceiverMember(gr *receiverGroup, d *swiftinterface.Decl)
 		// holds, and the throw branch hands back a box the binding
 		// releases. A non-final class's throwing method stays refused
 		// with the rest of nonFinalClassThunkMember's exclusions.
-		if !unsupportedNonFinalClassFunction(d) && (d.Verdict == swiftinterface.VerdictDirect || (nonFinalClassThunkMember(d) && (!g.measureOnly || g.measureClassDispatch == classDispatchMethod))) && !d.IsStatic && !d.IsMutating &&
-			!nonFinalClassThrowingMethod(d) && goIdentifier(d.Name) {
+		if !unsupportedNonFinalClassFunction(d) && (d.Verdict == swiftinterface.VerdictDirect || (g.nonFinalClassReceiverThunk(d) && ((!g.measureOnly || g.measureClassDispatch == classDispatchMethod) || g.nonFinalThrowingMethodAdmitted(d)))) && !d.IsStatic && !d.IsMutating &&
+			(!nonFinalClassThrowingMethod(d) || g.nonFinalThrowingMethodAdmitted(d)) && goIdentifier(d.Name) {
 			gr.methods = append(gr.methods, d)
 		}
 		// An async method reaches VerdictAsync, never VerdictDirect, and
@@ -3462,7 +3495,7 @@ func (g *Generator) methodBinding(d *swiftinterface.Decl, gr *receiverGroup, typ
 	if d.ParentKind == swiftinterface.KindClass && !d.IsFinal && !d.ParentFinal {
 		symbol = swiftdispatch.ThunkSymbol(symbol)
 	}
-	if g.Probe(symbol) != nil && !(d.ParentKind == swiftinterface.KindClass && !d.IsFinal && !d.ParentFinal) {
+	if g.Probe(symbol) != nil {
 		return MethodBinding{}, false
 	}
 	return MethodBinding{

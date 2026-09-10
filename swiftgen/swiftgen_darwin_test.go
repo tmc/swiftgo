@@ -181,6 +181,9 @@ func generate(t *testing.T) (*Result, string) {
 		SwiftEnv:      []string{"DYLD_LIBRARY_PATH=" + fixtureDir},
 		Substitutions: fixtureSubstitutions,
 		AsyncFuncs:    fixtureAsyncFuncs,
+		NonFinalThrowingMethods: []string{
+			"swiftfixture.Counter.bump:=Swift.Int#false:fail=Swift.Bool#false->Swift.Int",
+		},
 	}
 	res, err := g.Generate()
 	if err != nil {
@@ -1413,22 +1416,10 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// is a different ABI. Counter.bump is the throwing method,
 		// refused for its receiver. See "## Changed expectations" in
 		// the B4 record.
-		// Counter.bump is the fixture's throwing method. It is refused
-		// for its receiver, which is a class, before the throws rule is
-		// reached: the two facts are separate and the parent's shape is
-		// the one that answers first. The throws rule for a receiver
-		// method is exercised on its own in
-		// TestB4ThrowingReceiverMethodIsRefusedByName.
-		// D1 split the string this pinned. Counter.bump is a non-final
-		// class method and now says so. The aex fixture then lifted the
-		// struct-parent throwing refusal altogether, and what remains
-		// for Counter.bump is the dispatch thunk's relay of x21. Note also that this pin is
-		// ambiguous by construction: two declarations of the fixture are
-		// named "bump", and the map above keeps the first, which is
-		// Counter's. The protocol requirement of the same name is
-		// pinned by identity in identityRefusals below, because a name
-		// that two declarations share cannot witness either.
-		{"bump", "dispatch thunk"},
+		// Counter.bump is admitted by the explicit non-final throwing
+		// thunk allowlist in generate. alternateBump remains refused: the
+		// Counter thunk test uses it only as a same-shape semantic alternate.
+		{"alternateBump", "dispatch thunk"},
 		{"genericIdentity", "generic"},
 		{"genericUnspecialized", "generic"},
 		// callExistential and swiftwitnessxCallThree stood here as
@@ -1593,7 +1584,7 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		byIdentity[r.Identity] = r.Reason
 	}
 	identityRefusals := []struct{ identity, want string }{
-		{"swiftfixture.Counter.bump:=Swift.Int#false:fail=Swift.Bool#false->Swift.Int",
+		{"swiftfixture.Counter.alternateBump:=Swift.Int#false:fail=Swift.Bool#false->Swift.Int",
 			"dispatch thunk"},
 		// The mutating requirement. Before D1 this said "receiver parent
 		// is not a resilient struct"; the classifier's own mutating-self
@@ -1679,7 +1670,7 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// 20 -> 21: the aex fixture adds AexThrowerBox, a final class,
 		// and every class prints a deinit into the interface.
 		// 21 -> 22: AexThrowingInitBox (abi-edge-throwing-init).
-		"deinitializer is not callable from Go": 22,
+		"deinitializer is not callable from Go": 23,
 		// Six since the initDeclAt restore made generic initializers
 		// visible: swiftfixture.T2bxAnyValue.init(_: T) now reaches the
 		// kind scan instead of being consumed as attribute-run text, and

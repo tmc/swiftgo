@@ -1,17 +1,55 @@
 import Foundation
+public final class CounterNSError: NSError {
+    fileprivate static var deinits = 0
+
+    public init(code: Int) {
+        super.init(domain: "CounterError", code: code, userInfo: nil)
+    }
+
+    public required init?(coder: NSCoder) {
+        super.init(coder: coder)
+    }
+
+    deinit { CounterNSError.deinits += 1 }
+}
+
 public class Counter {
     private var count: Int = 0
+    private static var bumpCalls: Int = 0
+    private static var deinits: Int = 0
 
     public init() {}
 
+    deinit { Counter.deinits += 1 }
+
     public func bump(_ amount: Int, fail: Bool) throws -> Int {
+        Counter.bumpCalls += 1
         if fail {
-            throw NSError(domain: "CounterError", code: 1, userInfo: nil)
+            throw CounterNSError(code: 1)
         }
         count += amount
         return count
     }
+
+    // This has the same synchronous throwing thunk shape as bump(_:fail:),
+    // but a different state transition. It remains unadmitted and exists only
+    // as the ABI-faithful alternate for the generated Counter thunk test.
+    public func alternateBump(_ amount: Int, fail: Bool) throws -> Int {
+        Counter.bumpCalls += 1
+        if fail {
+            throw CounterNSError(code: 2)
+        }
+        count += amount * 10
+        return count
+    }
+
+    public static func bumpCallCount() -> Int { bumpCalls }
+    public static func destroyedCount() -> Int { deinits }
 }
+
+public func counterBumpCallCount() -> Int { Counter.bumpCallCount() }
+public func counterDeinitCount() -> Int { Counter.destroyedCount() }
+public func counterErrorDeinitCount() -> Int { CounterNSError.deinits }
 
 public func add(_ a: Int, _ b: Int) -> Int {
     return a + b
