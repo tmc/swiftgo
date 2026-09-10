@@ -3,7 +3,7 @@
 // Usage:
 //
 //	swiftgo inspect <interface> <Module>
-//	swiftgo gen -macos <version> [-arch arm64|arm64e] [-imports list] [-select path] [-substitutions path] [-swiftflags list] [-swiftenv list] [-swiftimports list] <interface> <Module> <library> -o <dir>
+//	swiftgo gen -macos <version> [-arch arm64|arm64e] [-async list] [-nonfinal-throws list] [-imports list] [-select path] [-substitutions path] [-swiftflags list] [-swiftenv list] [-swiftimports list] <interface> <Module> <library> -o <dir>
 //	swiftgo census -config path -o report.json
 //	swiftgo ledger write -conformance path -o ledger.json
 //	swiftgo ledger check -conformance path -ledger ledger.json
@@ -147,6 +147,8 @@ func gen(args []string) error {
 	selectionPath := fs.String("select", "", "JSON receiver selection manifest")
 	substitutionPath := fs.String("substitutions", "", "JSON list of generic substitutions to bind")
 	verifySamplesPath := fs.String("verify-samples", "", "JSON declaration-specific differential samples with provenance")
+	asyncFuncs := fs.String("async", "", "comma-separated async declarations qualified for generation")
+	nonFinalThrows := fs.String("nonfinal-throws", "", "comma-separated qualified non-final throwing method identities")
 	minimumMacOS := fs.String("macos", "", "minimum macOS version the generated package targets, as in 26.0")
 	arch := fs.String("arch", "arm64", "architecture the interface must name: arm64, or arm64e for a module that ships no arm64 slice")
 	importList := fs.String("imports", "", "comma-separated Module=path interfaces read for their public nominal kinds, for extensions of foreign types")
@@ -156,7 +158,7 @@ func gen(args []string) error {
 	}
 	rest := fs.Args()
 	if len(rest) != 5 || rest[3] != "-o" {
-		return fmt.Errorf("usage: swiftgo gen -macos <version> [-arch arm64|arm64e] [-imports list] [-select path] [-substitutions path] [-verify-samples path] [-swiftflags list] [-swiftenv list] [-swiftimports list] <interface> <Module> <library> -o <dir>")
+		return fmt.Errorf("usage: swiftgo gen -macos <version> [-arch arm64|arm64e] [-async list] [-nonfinal-throws list] [-imports list] [-select path] [-substitutions path] [-verify-samples path] [-swiftflags list] [-swiftenv list] [-swiftimports list] <interface> <Module> <library> -o <dir>")
 	}
 	iface, module, library, outdir := rest[0], rest[1], rest[2], rest[4]
 	if *minimumMacOS == "" {
@@ -193,17 +195,19 @@ func gen(args []string) error {
 		return err
 	}
 	g := swiftgen.Generator{
-		Module:       module,
-		Library:      library,
-		Interface:    iface,
-		MinimumMacOS: *minimumMacOS,
-		Header:       f.Header,
-		Decls:        f.Decls,
-		Protocols:    f.Protocols,
-		Probe:        probe,
-		SwiftFlags:   splitList(*swiftFlags),
-		SwiftEnv:     splitList(*swiftEnv),
-		SwiftImports: splitList(*swiftImports),
+		Module:                  module,
+		Library:                 library,
+		Interface:               iface,
+		MinimumMacOS:            *minimumMacOS,
+		Header:                  f.Header,
+		Decls:                   f.Decls,
+		Protocols:               f.Protocols,
+		Probe:                   probe,
+		SwiftFlags:              splitList(*swiftFlags),
+		SwiftEnv:                splitList(*swiftEnv),
+		SwiftImports:            splitList(*swiftImports),
+		AsyncFuncs:              splitList(*asyncFuncs),
+		NonFinalThrowingMethods: splitList(*nonFinalThrows),
 		// Recorded, not used: classify above has already consumed these.
 		Imports:           imports,
 		SelectionFile:     *selectionPath,

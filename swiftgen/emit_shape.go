@@ -577,6 +577,16 @@ func escapingShapes(res *Result) []shape {
 			}
 		}
 	}
+	for _, receiver := range res.Receivers {
+		for _, method := range receiver.Methods {
+			for _, s := range method.ParamShapes {
+				if s.kind == shapeEscaping && !seen[s.goType] {
+					seen[s.goType] = true
+					out = append(out, s)
+				}
+			}
+		}
+	}
 	sort.Slice(out, func(i, j int) bool { return out[i].goType < out[j].goType })
 	return out
 }

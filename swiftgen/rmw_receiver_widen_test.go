@@ -82,24 +82,26 @@ func TestRmwReceiverParamPlacement(t *testing.T) {
 // slice was written).
 func TestRmwReceiverParamsAdmit(t *testing.T) {
 	cases := []struct {
-		swift string
-		want  string
-		ok    bool
+		swift    string
+		escaping bool
+		want     string
+		ok       bool
 	}{
-		{"Swift.Int", "int", true},
-		{"Swift.Int64", "int64", true},
-		{"Swift.String", "string", true},
-		{"Swift.Bool", "bool", true},
-		{"Swift.Double", "float64", true},
-		{"Swift.Float", "float32", true},
-		{"Swift.Int?", "OptionalInt", true},
-		{"Swift.Int32", "", false},
-		{"Swift.Float?", "", false},
-		{"Swift.String?", "", false},
-		{"Swift.Double?", "", false},
+		{"Swift.Int", false, "int", true},
+		{"Swift.Int64", false, "int64", true},
+		{"Swift.String", false, "string", true},
+		{"Swift.Bool", false, "bool", true},
+		{"Swift.Double", false, "float64", true},
+		{"Swift.Float", false, "float32", true},
+		{"Swift.Int?", false, "OptionalInt", true},
+		{"Swift.Int32", false, "", false},
+		{"Swift.Float?", false, "", false},
+		{"Swift.String?", false, "", false},
+		{"Swift.Double?", false, "", false},
+		{"(Swift.String) -> Swift.Void", true, "*CallbackStringVoid", true},
 	}
 	for _, c := range cases {
-		params := []swiftinterface.Param{{Label: "a", Type: c.swift}}
+		params := []swiftinterface.Param{{Label: "a", Type: c.swift, Escaping: c.escaping}}
 		types, labels, ok := receiverParams(params)
 		if ok != c.ok {
 			t.Errorf("receiverParams(%s) ok = %t, want %t", c.swift, ok, c.ok)

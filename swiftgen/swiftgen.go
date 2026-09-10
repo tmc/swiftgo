@@ -623,6 +623,10 @@ type MethodBinding struct {
 	// write.
 	Params []string
 	Labels []string
+	// ParamShapes records the ABI shape of each parameter. Receiver methods
+	// use it for parameters whose Go spelling alone does not describe their
+	// calling convention, such as an escaping callback.
+	ParamShapes []shape
 	// Result is the Go result type. It is empty for a mutating method,
 	// whose declaration answers Void and whose whole effect is what it
 	// wrote through the self register.
@@ -2148,6 +2152,13 @@ func receiverParamsMatch(params []swiftinterface.Param, types, labels []string) 
 		return false
 	}
 	for i, p := range params {
+		if p.Escaping {
+			s, why := (&Generator{}).paramShapeOf(p)
+			if why != "" || s.kind != shapeEscaping || p.InOut || s.goType != types[i] || p.Label != labels[i] {
+				return false
+			}
+			continue
+		}
 		// The union of what both bound paths admit, deliberately.
 		// This decides whether a declaration is the one a bound member
 		// came from, so it has to admit exactly what the emitters
@@ -3262,7 +3273,7 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 	var initDecls []*swiftinterface.Decl
 
 	for _, in := range inits {
-		initParams, initLabels, ok := receiverParams(in.Params)
+		initParams, initLabels, _, ok := g.receiverParamShapes(in.Params)
 		if !ok {
 			continue
 		}
@@ -3437,7 +3448,7 @@ func (g *Generator) methodBinding(d *swiftinterface.Decl, gr *receiverGroup, typ
 		// own arm is in hasher.go.
 		return g.hashIntoMethodBinding(d, gr, typeName, goName)
 	}
-	params, labels, ok := receiverParams(d.Params)
+	params, labels, paramShapes, ok := g.receiverParamShapes(d.Params)
 	if !ok || len(d.Results) > 1 {
 		return MethodBinding{}, false
 	}
@@ -3505,7 +3516,7 @@ func (g *Generator) methodBinding(d *swiftinterface.Decl, gr *receiverGroup, typ
 	}
 	return MethodBinding{
 		GoName: goName, SwiftName: d.Name, Symbol: symbol,
-		Params: params, Labels: labels, Result: result,
+		Params: params, Labels: labels, ParamShapes: paramShapes, Result: result,
 		FromExtension: fromExtension, ManglingModule: module,
 		Throws: d.IsThrows,
 		Plan: swiftcall.Plan{
@@ -3850,7 +3861,7 @@ func (g *Generator) selectedNominal(name string) bool {
 }
 
 func (g *Generator) buildReceiver(init declView, props []declView) (ReceiverBinding, bool) {
-	params, labels, ok := receiverParams(init.decl.Params)
+	params, labels, _, ok := g.receiverParamShapes(init.decl.Params)
 	if !ok {
 		return ReceiverBinding{}, false
 	}
@@ -3934,23 +3945,37 @@ func callerDestroysAll(params []string) []bool {
 }
 
 func receiverParams(params []swiftinterface.Param) ([]string, []string, bool) {
+	types, labels, _, ok := (&Generator{}).receiverParamShapes(params)
+	return types, labels, ok
+}
+
+func (g *Generator) receiverParamShapes(params []swiftinterface.Param) ([]string, []string, []shape, bool) {
 	types := make([]string, len(params))
 	labels := make([]string, len(params))
+	shapes := make([]shape, len(params))
 	for i, p := range params {
+		if p.Escaping {
+			s, why := g.paramShapeOf(p)
+			if why != "" || s.kind != shapeEscaping || p.InOut || paramOwnershipReason(i, p) != "" {
+				return nil, nil, nil, false
+			}
+			types[i], labels[i], shapes[i] = s.goType, p.Label, s
+			continue
+		}
 		t, ok := receiverParamType(p.Type)
 		if !ok || p.InOut || (t != "int" && t != "int64" && t != "string" && t != "bool" && t != "float64" && t != "float32" && t != "OptionalInt") {
-			return nil, nil, false
+			return nil, nil, nil, false
 		}
 		if paramOwnershipReason(i, p) != "" {
 			// An @in parameter is destroyed by the callee. The
 			// receiver path has no way to say so, so the whole
 			// wrapper is declined rather than one member bound with
 			// the wrong ownership; see ownership.go.
-			return nil, nil, false
+			return nil, nil, nil, false
 		}
 		types[i], labels[i] = t, p.Label
 	}
-	return types, labels, true
+	return types, labels, shapes, true
 }
 
 // receiverParamType is the Go type of one initializer or method parameter
@@ -4342,6 +4367,9 @@ func swiftParamTypes(params []swiftinterface.Param) []string {
 	out := make([]string, len(params))
 	for i, p := range params {
 		out[i] = p.Type
+		if p.Escaping {
+			out[i] = "@escaping " + out[i]
+		}
 		switch p.Ownership {
 		case "__shared", "__owned", "consuming":
 			out[i] = p.Ownership + " " + p.Type
@@ -4443,11 +4471,10 @@ func planPlacements(params []string) []swiftcall.ArgSpec {
 			} else {
 				spill(&spec, 2)
 			}
-		case "string":
-			// A String is two consecutive integer words, the
-			// count-and-flags word first and the object word
-			// second. It is the same placement the shape-driven
-			// path gives it; this path expresses it with Count.
+		case "string", "*CallbackStringVoid":
+			// A String and an escaping String callback each occupy two
+			// consecutive integer words. The callback carries its function
+			// pointer first and its reference-counted context second.
 			spec.Kind = swiftcall.KindInt
 			spec.Count = 2
 			if ints+2 <= 8 {
@@ -5307,6 +5334,12 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 		zero := zeroValue(method.Result)
 		fmt.Fprintf(b, ") (%s, error) {\n", method.Result)
 		fmt.Fprintf(b, "\tif err := v.check(nil); err != nil { return %s, err }\n", zero)
+		for i, shape := range method.ParamShapes {
+			if shape.kind != shapeEscaping {
+				continue
+			}
+			fmt.Fprintf(b, "\tif err := a%d.use(v.lib); err != nil { return %s, fmt.Errorf(%q, err) }\n", i, zero, pkg+": "+typeName+"."+method.GoName+": parameter "+strconv.Itoa(i)+": %w")
+		}
 		b.WriteString("\targs := make([]swiftcall.Arg, 0, " + strconv.Itoa(len(method.Params)) + ")\n")
 		emitReceiverArgs(b, method.Params, "a", zero, callerDestroysAll(method.Params))
 		fmt.Fprintf(b, "\tresult, err := %s.Execute(v.lib.%s, %s, 0, args)\n\truntime.KeepAlive(v)\n", planVar(typeName+method.GoName), symbolVar(typeName+method.GoName), self)
@@ -5481,6 +5514,8 @@ func emitReceiverArgs(b *bytes.Buffer, params []string, prefix, fail string, cal
 			fmt.Fprintf(b, "\tpay%d, tag%d := uintptr(0), uintptr(1)\n", i, i)
 			fmt.Fprintf(b, "\tif %s.Some {\n\t\tpay%d, tag%d = uintptr(%s.Value), 0\n\t}\n", name, i, i, name)
 			fmt.Fprintf(b, "\targs = append(args, swiftcall.Arg{Lo: pay%d, Hi: tag%d, Kind: swiftcall.KindInt})\n", i, i)
+		case "*CallbackStringVoid":
+			fmt.Fprintf(b, "\targs = append(args, swiftcall.Arg{Lo: %s.esc.Function(), Hi: %s.esc.Context(), Kind: swiftcall.KindInt})\n", name, name)
 		}
 	}
 }
