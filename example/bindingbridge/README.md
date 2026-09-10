@@ -7,8 +7,8 @@ Run it on macOS arm64 with the current Swift toolchain:
 
 ```sh
 cd example/bindingbridge
-CGO_ENABLED=0 ./build.sh
-CGO_ENABLED=0 go run -tags=bindingbridgeexample .
+GOWORK=off CGO_ENABLED=0 ./build.sh
+GOWORK=off CGO_ENABLED=0 go run -tags=bindingbridgeexample .
 ```
 
 Type in the field, then close its window. The program prints the value received
@@ -23,3 +23,18 @@ claim dynamic actor isolation.
 The build script regenerates the Go package from the helper's emitted interface
 and does not use a temporary absolute path. It intentionally leaves `build/`
 and `bindingbridge/` untracked so each run is fresh.
+
+For LaunchServices discovery, package and launch the example with:
+
+```sh
+GOWORK=off CGO_ENABLED=0 ./package-app.sh
+open build/BindingBridge.app
+```
+
+The app bundle resolves the helper dylib from `Contents/Resources` relative to
+its executable. Its bundle identifier is `org.swiftgo.bindingbridge`.
+
+The generated callback and bridge-box lifecycle is qualified by the focused
+consumer controls. A retained real-window lifecycle probe found callback owners
+still live after window close and `ClearA`; window teardown, reopen behavior,
+and manual TextField editing remain unmeasured.

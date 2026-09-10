@@ -9,12 +9,32 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 
+	"github.com/ebitengine/purego"
 	"github.com/tmc/swiftgo/example/bindingbridge/bindingbridge"
 )
+
+var (
+	pthreadMainNp func() int32
+	startupErr    error
+)
+
+func init() {
+	// SwiftUI must begin on the process's initial thread. Pin it before any
+	// SwiftUI call, then check the native thread identity in run.
+	runtime.LockOSThread()
+	lib, err := purego.Dlopen("/usr/lib/libSystem.B.dylib", purego.RTLD_NOW|purego.RTLD_GLOBAL)
+	if err != nil {
+		startupErr = fmt.Errorf("open libSystem: %w", err)
+		return
+	}
+	purego.RegisterLibFunc(&pthreadMainNp, lib, "pthread_main_np")
+}
 
 func main() {
 	if err := run(); err != nil {
@@ -24,7 +44,16 @@ func main() {
 }
 
 func run() error {
-	lib := filepath.Join("build", "libbindingbridge.dylib")
+	if startupErr != nil {
+		return startupErr
+	}
+	if pthreadMainNp == nil || pthreadMainNp() == 0 {
+		return errors.New("must start on the process main thread")
+	}
+	lib, err := libraryPath()
+	if err != nil {
+		return err
+	}
 	h, err := bindingbridge.Open(lib)
 	if err != nil {
 		return err
@@ -58,4 +87,16 @@ func run() error {
 	}
 	fmt.Printf("Go state after native TextField close: %q\n", got)
 	return nil
+}
+
+func libraryPath() (string, error) {
+	exe, err := os.Executable()
+	if err != nil {
+		return "", fmt.Errorf("executable path: %w", err)
+	}
+	contents := filepath.Dir(filepath.Dir(exe))
+	if filepath.Base(filepath.Dir(exe)) == "MacOS" && filepath.Base(contents) == "Contents" {
+		return filepath.Join(contents, "Resources", "libbindingbridge.dylib"), nil
+	}
+	return filepath.Join("build", "libbindingbridge.dylib"), nil
 }

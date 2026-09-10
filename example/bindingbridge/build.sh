@@ -9,10 +9,10 @@ rm -rf "$build" "$example/bindingbridge"
 mkdir -p "$build"
 
 swiftc -emit-library -emit-module -emit-module-interface-path "$build/bindingbridge.swiftinterface" \
-  -enable-library-evolution -module-name bindingbridge -swift-version 5 -Onone \
+  -target arm64-apple-macos26.0 -enable-library-evolution -module-name bindingbridge -swift-version 5 -Onone \
   -o "$build/libbindingbridge.dylib" "$example/BindingBridge.swift"
 
-go run "$root/cmd/swiftgo" gen -macos 26.0 \
+GOWORK=off CGO_ENABLED=0 go run "$root/cmd/swiftgo" gen -macos 26.0 \
   -voidfuncs installA,installB,installNull,writeA,writeB,clearA,clearB,runTextField \
   "$build/bindingbridge.swiftinterface" bindingbridge "$build/libbindingbridge.dylib" \
   -o "$example/bindingbridge"
