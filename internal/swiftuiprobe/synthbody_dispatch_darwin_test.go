@@ -37,21 +37,21 @@ import (
 //	            recorded as benign-or-trap, never asserted in advance
 
 const (
-	t42ViewProtoSwiftUI    = "$s7SwiftUI4ViewMp"
-	t42ViewProtoCore       = "$s11SwiftUICore4ViewMp"
-	t42ModelValueGetter    = "$s13SwiftUIBridge19SUIObservationModel33_109A96E6EE80DAD179FDCD7EEADCC9E8LLC5valueSivg"
-	t42ConformsToProtocol  = "swift_conformsToProtocol"
-	t42GetTypeContextDescr = "swift_getTypeContextDescriptor"
+	synthViewProtoSwiftUI    = "$s7SwiftUI4ViewMp"
+	synthViewProtoCore       = "$s11SwiftUICore4ViewMp"
+	synthModelValueGetter    = "$s13SwiftUIBridge19SUIObservationModel33_109A96E6EE80DAD179FDCD7EEADCC9E8LLC5valueSivg"
+	synthConformsToProtocol  = "swift_conformsToProtocol"
+	synthGetTypeContextDescr = "swift_getTypeContextDescriptor"
 )
 
-func t42Setup(t testT, rt *swiftruntime.Runtime) (model uintptr, keyPathOrig uintptr) {
+func synthSetup(t testT, rt *swiftruntime.Runtime) (model uintptr, keyPathOrig uintptr) {
 	t.Helper()
 	b, _ := openBridge(t), struct{}{}
 	meta, err := swiftcall.Invoke(b.observationMetadata, 0, 0, nil)
 	if err != nil || meta.R1 == 0 {
 		t.Fatalf("SUIObservationMetadata: %#x, %v", meta.R1, err)
 	}
-	t42ModelMeta = meta.R1
+	synthModelMeta = meta.R1
 
 	registrarSize, err := swiftcall.Invoke(b.observationRegistrarSize, 0, 0, nil)
 	if err != nil || registrarSize.R1 == 0 {
@@ -111,18 +111,18 @@ func t42Setup(t testT, rt *swiftruntime.Runtime) (model uintptr, keyPathOrig uin
 	// The accessor is a LOCAL symbol (module SwiftUIBridge; private member
 	// with build discriminator) — dlsym cannot see it; walk the symtab of the
 	// loaded image, located by name via dyld's public APIs.
-	header, slide, textFoff := t42ImageFor(t, "libSwiftUIBridge.dylib")
-	t42GetterAddr = t42LocalSymbol(t, header, slide, textFoff, t42ModelValueGetter)
-	if t42GetterAddr == 0 {
-		t.Fatalf("local symbol %s not found in bridge symtab (HARNESS-FAIL bucket)", t42ModelValueGetter)
+	header, slide, textFoff := machoImageFor(t, "libSwiftUIBridge.dylib")
+	synthGetterAddr = machoLocalSymbol(t, header, slide, textFoff, synthModelValueGetter)
+	if synthGetterAddr == 0 {
+		t.Fatalf("local symbol %s not found in bridge symtab (HARNESS-FAIL bucket)", synthModelValueGetter)
 	}
-	t42RegistrarPtr = registrar.R1
+	synthRegistrarPtr = registrar.R1
 	return model, keyPathOrig
 }
 
-var t42BoolMeta uintptr
+var synthBoolMeta uintptr
 
-func t42RegisterViewConformance(t testT, rt *swiftruntime.Runtime, witnessIndirect bool) (table, meta uintptr) {
+func synthRegisterViewConformance(t testT, rt *swiftruntime.Runtime, witnessIndirect bool) (table, meta uintptr) {
 	t.Helper()
 
 	boolMeta, err := rt.Symbol("$sSbN")
@@ -130,9 +130,9 @@ func t42RegisterViewConformance(t testT, rt *swiftruntime.Runtime, witnessIndire
 		t.Fatalf("Bool metadata: %v", err)
 	}
 
-	viewProto, err := rt.ProtocolBySymbol(t42ViewProtoCore)
+	viewProto, err := rt.ProtocolBySymbol(synthViewProtoCore)
 	if err != nil {
-		viewProto, err = rt.ProtocolBySymbol(t42ViewProtoSwiftUI)
+		viewProto, err = rt.ProtocolBySymbol(synthViewProtoSwiftUI)
 	}
 	if err != nil {
 		t.Fatalf("View protocol descriptor: %v", err)
@@ -140,7 +140,7 @@ func t42RegisterViewConformance(t testT, rt *swiftruntime.Runtime, witnessIndire
 	nreq := confNumRequirements(viewProto.Pointer())
 	t.Logf("t42 View requirements=%d proto=%#x", nreq, viewProto.Pointer())
 
-	witnesses := []uintptr{t42WitnessAddr(witnessIndirect)}
+	witnesses := []uintptr{synthWitnessAddr(witnessIndirect)}
 
 	// Record placed within int32 of the PROTOCOL descriptor (the only
 	// remaining relative constraint once TypeRef is an identifier). The
@@ -229,9 +229,9 @@ func t42RegisterViewConformance(t testT, rt *swiftruntime.Runtime, witnessIndire
 		return 0, boolMeta
 	}
 
-	conforms, err := rt.Symbol(t42ConformsToProtocol)
+	conforms, err := rt.Symbol(synthConformsToProtocol)
 	if err != nil {
-		t.Fatalf("resolve %s: %v", t42ConformsToProtocol, err)
+		t.Fatalf("resolve %s: %v", synthConformsToProtocol, err)
 	}
 	got, err := swiftcall.Invoke(conforms, 0, 0, []swiftcall.Arg{
 		swiftcall.Int(boolMeta), swiftcall.Int(viewProto.Pointer()),
@@ -243,7 +243,7 @@ func t42RegisterViewConformance(t testT, rt *swiftruntime.Runtime, witnessIndire
 	return got.R1, boolMeta
 }
 
-func t42Child(t *testing.T, variant string) {
+func synthBodyChild(t *testing.T, variant string) {
 	onMain(t, func(t testT) {
 		rt := openSwiftUI(t)
 		if err := rt.Load("/System/Library/Frameworks/SwiftUICore.framework/SwiftUICore"); err != nil {
@@ -251,8 +251,8 @@ func t42Child(t *testing.T, variant string) {
 		}
 		b, _ := openBridge(t), struct{}{}
 
-		model, keyPathOrig := t42Setup(t, rt)
-		table, boolMetaAddr := t42RegisterViewConformance(t, rt, false)
+		model, keyPathOrig := synthSetup(t, rt)
+		table, boolMetaAddr := synthRegisterViewConformance(t, rt, false)
 
 		// Prepare the body value from Go: a Text inside AnyView, boxed by the
 		// bridge. The content reflects the CURRENT cell value.
@@ -263,7 +263,7 @@ func t42Child(t *testing.T, variant string) {
 		buildBody := func() {
 			v := *(*int64)(unsafe.Pointer(vr.R1))
 			box := b.textView(t, fmt.Sprintf("synthetic-%d", v))
-			t42SetBodyValue(box)
+			synthSetBodyValue(box)
 		}
 		buildBody()
 
@@ -276,12 +276,12 @@ func t42Child(t *testing.T, variant string) {
 			// Invoke the body requirement directly through our witness and
 			// verify it returns the prepared box pointer (Direct witness:
 			// the Box<AnyView> pointer travels in x0).
-			r, err := swiftcall.Invoke(t42WitnessAddr(false), model, 0, nil)
+			r, err := swiftcall.Invoke(synthWitnessAddr(false), model, 0, nil)
 			if err != nil {
 				t.Fatalf("direct witness invocation: %v", err)
 			}
-			if r.R1 != t42BodyValue {
-				t.Fatalf("witness returned %#x, want prepared box %#x", r.R1, t42BodyValue)
+			if r.R1 != synthBodyValue {
+				t.Fatalf("witness returned %#x, want prepared box %#x", r.R1, synthBodyValue)
 			}
 			fmt.Fprintln(os.Stderr, "swiftgo Q2R42 dispatch active")
 			return
@@ -349,11 +349,11 @@ func t42Child(t *testing.T, variant string) {
 					swiftcall.Int(keyPathOrig),
 					swiftcall.Int(0),
 				}
-				if _, err := swiftcall.Invoke(willSet, t42RegistrarPtr, 0, args); err != nil {
+				if _, err := swiftcall.Invoke(willSet, synthRegistrarPtr, 0, args); err != nil {
 					pinner.Unpin()
 					return err
 				}
-				if _, err := swiftcall.Invoke(didSet, t42RegistrarPtr, 0, args); err != nil {
+				if _, err := swiftcall.Invoke(didSet, synthRegistrarPtr, 0, args); err != nil {
 					pinner.Unpin()
 					return err
 				}
@@ -460,20 +460,20 @@ func t42Child(t *testing.T, variant string) {
 // TestQ2R42Dispatch proves S1: registration, discovery and direct witness
 // dispatch — no window.
 func TestQ2R42Dispatch(t *testing.T) {
-	t42Child(t, "dispatch")
+	synthBodyChild(t, "dispatch")
 }
 
 // TestQ2R42Host proves S2: the synthetic view hosts and renders.
 func TestQ2R42Host(t *testing.T) {
-	t42Child(t, "host")
+	synthBodyChild(t, "host")
 }
 
 // TestQ2R42Invalidate proves S3: the invalidation cycle survives end to end.
 func TestQ2R42Invalidate(t *testing.T) {
-	t42Child(t, "invalidate")
+	synthBodyChild(t, "invalidate")
 }
 
 // TestQ2R42Suppress is the tooth: store without notification must stay put.
 func TestQ2R42Suppress(t *testing.T) {
-	t42Child(t, "suppress")
+	synthBodyChild(t, "suppress")
 }

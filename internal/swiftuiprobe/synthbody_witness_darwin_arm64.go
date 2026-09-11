@@ -8,11 +8,11 @@ import (
 	"github.com/ebitengine/purego"
 )
 
-// State for the t42 synthetic observing body
+// State for the synthetic observing body
 // (docs/specs/synthetic-body-2026-08-23.md).
 //
 // The body witness (assembly, same file stem) reads these globals on every
-// evaluation: it calls ObservationRegistrar.access through t42AccessAddr with
+// evaluation: it calls ObservationRegistrar.access through synthAccessAddr with
 // the pinned model reference and the FULL-PAYLOAD CLONE keypath (never a
 // poison-style rewrite — carry-in constraint), then returns the prepared
 // body value: a pointer to the retained Box<AnyView> the Go host built from
@@ -21,65 +21,65 @@ import (
 // whose value is one word.
 
 var (
-	t42RegistrarPtr uintptr // registrar embedded in the model instance (+24)
-	t42GetterAddr   uintptr // model's compiler-generated value getter (inlined access)
-	t42BodyValue    uintptr // prepared body: retained *Box<AnyView>
+	synthRegistrarPtr uintptr // registrar embedded in the model instance (+24)
+	synthGetterAddr   uintptr // model's compiler-generated value getter (inlined access)
+	synthBodyValue    uintptr // prepared body: retained *Box<AnyView>
 
-	t42WitnessIndirectAddr uintptr
-	t42WitnessDirectAddr   uintptr
+	synthWitnessIndirectAddr uintptr
+	synthWitnessDirectAddr   uintptr
 
-	// t42ModelMeta / t42Table record what registration produced, for logs.
-	t42ModelMeta uintptr
-	t42Table     uintptr
+	// synthModelMeta / synthTable record what registration produced, for logs.
+	synthModelMeta uintptr
+	synthTable     uintptr
 )
 
-func t42BodyWitnessIndirect()
-func t42BodyWitnessDirect()
+func synthBodyWitnessIndirect()
+func synthBodyWitnessDirect()
 
-func initT42Witnesses() {
-	if t42WitnessDirectAddr != 0 {
+func initSynthWitnesses() {
+	if synthWitnessDirectAddr != 0 {
 		return
 	}
-	fnI := t42BodyWitnessIndirect
-	t42WitnessIndirectAddr = **(**uintptr)(unsafe.Pointer(&fnI))
-	fnD := t42BodyWitnessDirect
-	t42WitnessDirectAddr = **(**uintptr)(unsafe.Pointer(&fnD))
+	fnI := synthBodyWitnessIndirect
+	synthWitnessIndirectAddr = **(**uintptr)(unsafe.Pointer(&fnI))
+	fnD := synthBodyWitnessDirect
+	synthWitnessDirectAddr = **(**uintptr)(unsafe.Pointer(&fnD))
 }
 
-func t42WitnessAddr(indirect bool) uintptr {
-	initT42Witnesses()
+func synthWitnessAddr(indirect bool) uintptr {
+	initSynthWitnesses()
 	if indirect {
-		return t42WitnessIndirectAddr
+		return synthWitnessIndirectAddr
 	}
-	return t42WitnessDirectAddr
+	return synthWitnessDirectAddr
 }
 
-func t42SetBodyValue(boxPtr uintptr) { t42BodyValue = boxPtr }
+func synthSetBodyValue(boxPtr uintptr) { synthBodyValue = boxPtr }
 
-// t42NearAllocBetween reserves n zeroed bytes within int32 relative range of
+// synthNearAllocBetween reserves n zeroed bytes within int32 relative range of
 // BOTH a and b simultaneously — the two-target constraint that killed the
 // naive Model-as-View placement (see synthetic-body record pivot). Walks
 // pages downward from the higher target, then upward from the lower, until
 // every distance constraint holds.
-// t42EnsureMmap makes the mmap function pointer available; safe to call
+// synthEnsureMmap makes the mmap function pointer available; safe to call
 // repeatedly. Uses RegisterLibFunc — a raw Dlsym address cast to a Go func
 // value is the crash class documented in the t41 record.
-func t42EnsureMmap(t testT) {
-	if m42Mmap == nil {
+func synthEnsureMmap(t testT) {
+	if synthMmap == nil {
 		lib, err := purego.Dlopen("/usr/lib/libSystem.B.dylib", purego.RTLD_NOW|purego.RTLD_GLOBAL)
 		if err != nil {
 			t.Fatalf("dlopen libSystem: %v", err)
 		}
-		purego.RegisterLibFunc(&m42Mmap, lib, "mmap")
+		purego.RegisterLibFunc(&synthMmap, lib, "mmap")
 	}
 }
 
-// t42NearAllocBetween reserves n zeroed bytes within int32 relative range of
+// synthNearAllocBetween reserves n zeroed bytes within int32 relative range of
 // BOTH a and b simultaneously — the two-target constraint that killed the
 // naive Model-as-View placement (see synthetic-body record pivot).
-func t42NearAllocBetween(t testT, a, b, n uintptr) uintptr {
+func synthNearAllocBetween(t testT, a, b, n uintptr) uintptr {
 	t.Helper()
-	t42EnsureMmap(t)
+	synthEnsureMmap(t)
 	const (
 		protRead    = 0x1
 		protWrite   = 0x2
@@ -94,7 +94,7 @@ func t42NearAllocBetween(t testT, a, b, n uintptr) uintptr {
 		hi, lo = lo, hi
 	}
 	try := func(want uintptr) uintptr {
-		got := m42Mmap(want, n, protRead|protWrite, mapPrivate|mapAnon, -1, 0)
+		got := synthMmap(want, n, protRead|protWrite, mapPrivate|mapAnon, -1, 0)
 		if got == failedAddr || got == 0 {
 			return 0
 		}
@@ -122,4 +122,4 @@ func t42NearAllocBetween(t testT, a, b, n uintptr) uintptr {
 	return 0
 }
 
-var m42Mmap func(addr, length uintptr, prot, flags, fd int32, offset int64) uintptr
+var synthMmap func(addr, length uintptr, prot, flags, fd int32, offset int64) uintptr

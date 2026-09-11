@@ -1,6 +1,8 @@
+//go:build darwin && arm64 && swiftuioracle
+
 #include "textflag.h"
 
-// t42BodyWitnessIndirect / t42BodyWitnessDirect are the View.body witness for
+// synthBodyWitnessIndirect / synthBodyWitnessDirect are the View.body witness for
 // the retroactively registered conformance (docs/specs/synthetic-body-
 // 2026-08-23.md).
 //
@@ -20,19 +22,19 @@
 // Returns the prepared body value: a retained *Box<AnyView> pointer in x0
 // (body type AnyView; one word). Indirect variant also stores it at (x8).
 
-TEXT ·t42BodyWitnessIndirect(SB), NOSPLIT, $16
+TEXT ·synthBodyWitnessIndirect(SB), NOSPLIT, $16
 	MOVD R30, 8(RSP)
-	MOVD ·t42GetterAddr(SB), R27
+	MOVD ·synthGetterAddr(SB), R27
 	BL (R27)
 	MOVD 8(RSP), R30
-	MOVD ·t42BodyValue(SB), R0
+	MOVD ·synthBodyValue(SB), R0
 	MOVD R0, (R8)
 	RET
 
-TEXT ·t42BodyWitnessDirect(SB), NOSPLIT, $16
+TEXT ·synthBodyWitnessDirect(SB), NOSPLIT, $16
 	MOVD R30, 8(RSP)
-	MOVD ·t42GetterAddr(SB), R27
+	MOVD ·synthGetterAddr(SB), R27
 	BL (R27)
 	MOVD 8(RSP), R30
-	MOVD ·t42BodyValue(SB), R0
+	MOVD ·synthBodyValue(SB), R0
 	RET

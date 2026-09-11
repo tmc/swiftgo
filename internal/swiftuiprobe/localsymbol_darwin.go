@@ -12,7 +12,7 @@ import (
 	"github.com/tmc/swiftgo/swiftcall"
 )
 
-// t42LocalSymbol resolves a NON-EXPORTED (local) symbol from an already-loaded
+// machoLocalSymbol resolves a NON-EXPORTED (local) symbol from an already-loaded
 // dylib by walking its Mach-O symbol table. dlsym only sees global symbols,
 // and the fixture model's macro-generated accessors are local — so this is
 // the honest instrument, not a guess.
@@ -24,13 +24,13 @@ import (
 // silent wrong answer).
 
 const (
-	t42MhMagic64     = 0xfeedfacf
-	t42LCSegment64   = 0x19
-	t42LCSymtab      = 0x2
-	t42Nlist64Size   = 16
-	t42SymNameMax    = 512
-	t42TextSegName   = "__TEXT"
-	t42NTypeMaskPext = 0xe0 // N_PEXT: symbols stripped from export tables
+	machoMagic64       = 0xfeedfacf
+	machoLCSegment64   = 0x19
+	machoLCSymtab      = 0x2
+	machoNlist64Size   = 16
+	machoSymNameMax    = 512
+	machoTextSegName   = "__TEXT"
+	machoNTypeMaskPext = 0xe0 // N_PEXT: symbols stripped from export tables
 )
 
 func u32(p uintptr) uint32 { return binary.LittleEndian.Uint32(unsafeBytes(p, 4)) }
@@ -39,9 +39,9 @@ func unsafeBytes(p uintptr, n int) []byte {
 	return (*(*[1 << 30]byte)(unsafe.Pointer(p)))[:n:n]
 }
 
-// t42ImageSlide returns load address minus preferred vmaddr of __TEXT.
-func t42ImageSlide(header uintptr) (slide, textFoff uintptr, err error) {
-	if u32(header) != t42MhMagic64 {
+// machoImageSlide returns load address minus preferred vmaddr of __TEXT.
+func machoImageSlide(header uintptr) (slide, textFoff uintptr, err error) {
+	if u32(header) != machoMagic64 {
 		return 0, 0, fmt.Errorf("not a 64-bit Mach-O header at %#x", header)
 	}
 	ncmds := u32(header + 16)
@@ -50,11 +50,11 @@ func t42ImageSlide(header uintptr) (slide, textFoff uintptr, err error) {
 	for i := uintptr(0); i < uintptr(ncmds); i++ {
 		cmd := u32(cmds)
 		cmdsize := uintptr(u32(cmds + 4))
-		if cmd == t42LCSegment64 {
+		if cmd == machoLCSegment64 {
 			segname := unsafeBytes(cmds+8, 16)
 			vmaddr := uintptr(binary.LittleEndian.Uint64(unsafeBytes(cmds+24, 8)))
 			fileoff := uintptr(binary.LittleEndian.Uint64(unsafeBytes(cmds+32, 8)))
-			if bytes.Equal(segname[:len(t42TextSegName)], []byte(t42TextSegName)) {
+			if bytes.Equal(segname[:len(machoTextSegName)], []byte(machoTextSegName)) {
 				textVmaddr, textFileOffset = vmaddr, fileoff
 			}
 		}
@@ -64,10 +64,10 @@ func t42ImageSlide(header uintptr) (slide, textFoff uintptr, err error) {
 	return slide, textFileOffset, nil
 }
 
-// t42ImageFor locates the loaded bridge image by NAME suffix via dyld's
+// machoImageFor locates the loaded bridge image by NAME suffix via dyld's
 // public APIs, reporting the true Mach-O header address and slide — unlike a
 // dlopen handle, whose value this probe does not assume.
-func t42ImageFor(t testT, dylibSuffix string) (header, slide, textFoff uintptr) {
+func machoImageFor(t testT, dylibSuffix string) (header, slide, textFoff uintptr) {
 	t.Helper()
 	lib, err := dl.Dlopen("/usr/lib/libSystem.B.dylib", dl.RTLD_NOW|dl.RTLD_GLOBAL)
 	if err != nil {
@@ -105,7 +105,7 @@ func t42ImageFor(t testT, dylibSuffix string) (header, slide, textFoff uintptr) 
 		for i := uintptr(0); i < uintptr(nc); i++ {
 			cmd := u32(c)
 			cmdsize := uintptr(u32(c + 4))
-			if cmd == t42LCSegment64 {
+			if cmd == machoLCSegment64 {
 				sn := unsafeBytes(c+8, 16)
 				vm := binary.LittleEndian.Uint64(unsafeBytes(c+24, 8))
 				fo := binary.LittleEndian.Uint64(unsafeBytes(c+40, 8))
@@ -147,9 +147,9 @@ func t42ImageFor(t testT, dylibSuffix string) (header, slide, textFoff uintptr) 
 	return 0, 0, 0
 }
 
-func t42LocalSymbol(t testT, header, slide, textFoff uintptr, mangled string) uintptr {
+func machoLocalSymbol(t testT, header, slide, textFoff uintptr, mangled string) uintptr {
 	t.Helper()
-	if u32(header) != t42MhMagic64 {
+	if u32(header) != machoMagic64 {
 		t.Fatalf("not a 64-bit Mach-O header at %#x", header)
 	}
 	ncmds := u32(header + 16)
@@ -170,13 +170,13 @@ func t42LocalSymbol(t testT, header, slide, textFoff uintptr, mangled string) ui
 		cmd := u32(cmds)
 		cmdsize := uintptr(u32(cmds + 4))
 		switch cmd {
-		case t42LCSegment64:
+		case machoLCSegment64:
 			segs = append(segs, seg{
 				vmaddr:  uintptr(binary.LittleEndian.Uint64(unsafeBytes(cmds+24, 8))),
 				fileoff: uintptr(binary.LittleEndian.Uint64(unsafeBytes(cmds+40, 8))),
 				size:    uintptr(binary.LittleEndian.Uint64(unsafeBytes(cmds+48, 8))),
 			})
-		case t42LCSymtab:
+		case machoLCSymtab:
 			symtabs++
 			nsyms := int(binary.LittleEndian.Uint32(unsafeBytes(cmds+12, 4)))
 			symoff := int(binary.LittleEndian.Uint32(unsafeBytes(cmds+8, 4)))
@@ -197,7 +197,7 @@ func t42LocalSymbol(t testT, header, slide, textFoff uintptr, mangled string) ui
 				t.Fatalf("symtab mapping: %v / %v", e1, e2)
 			}
 			for j := 0; j < nsyms; j++ {
-				n := syms + uintptr(j*t42Nlist64Size)
+				n := syms + uintptr(j*machoNlist64Size)
 				nstrx := int(binary.LittleEndian.Uint32(unsafeBytes(n, 4)))
 				nvalue := binary.LittleEndian.Uint64(unsafeBytes(n+8, 8))
 				if nstrx <= 0 || nstrx >= strsize {

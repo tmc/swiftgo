@@ -16,7 +16,7 @@ import (
 
 // t43: T-DYLIB stage-0 — docs/specs/tdylib-stage0-2026-08-24.md.
 //
-// Builds the hand-authored __swift5_protocols dylib (testdata/t43dylib),
+// Builds the hand-authored __swift5_protocols dylib (testdata/probedylib),
 // dlopens it alongside SwiftUI, and runs the preregistered bucket checks:
 //
 //	P-ABSENCE   lookup(T43SynthMeta, View)==0 before dlopen
@@ -27,15 +27,15 @@ import (
 // DISCOVERED / MISSED / KEY-COLLISION / TRAP each require different evidence.
 
 const (
-	t43ViewProto         = "$s7SwiftUI4ViewMp"
-	t43CustomStringProto = "$sSlMp"
+	probeViewProto         = "$s7SwiftUI4ViewMp"
+	probeCustomStringProto = "$sSlMp"
 )
 
-func t43BuildDylib(t *testing.T) string {
+func buildProbeDylib(t *testing.T) string {
 	t.Helper()
 	dir := t.TempDir()
-	src := filepath.Join(dir, "t43synth.swift")
-	asmSrc := filepath.Join("testdata", "t43dylib", "t43synth.swift")
+	src := filepath.Join(dir, "synth.swift")
+	asmSrc := filepath.Join("testdata", "probedylib", "synth.swift")
 	b, err := os.ReadFile(asmSrc)
 	if err != nil {
 		t.Fatal(err)
@@ -43,28 +43,28 @@ func t43BuildDylib(t *testing.T) string {
 	if err := os.WriteFile(src, b, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	asmIn := filepath.Join("testdata", "t43dylib", "t43record.s")
+	asmIn := filepath.Join("testdata", "probedylib", "record.s")
 	a, err := os.ReadFile(asmIn)
 	if err != nil {
 		t.Fatal(err)
 	}
-	asmOut := filepath.Join(dir, "t43record.s")
+	asmOut := filepath.Join(dir, "record.s")
 	if err := os.WriteFile(asmOut, a, 0o644); err != nil {
 		t.Fatal(err)
 	}
 	out := filepath.Join(dir, "libt43synth.dylib")
 	// swiftc rejects raw .s inputs; assemble the record file with clang first,
 	// then link the object into the library.
-	asmObj := filepath.Join(dir, "t43record.o")
+	asmObj := filepath.Join(dir, "record.o")
 	cc := exec.Command("clang", "-arch", "arm64", "-c", asmOut, "-o", asmObj)
 	if o, err := cc.CombinedOutput(); err != nil {
-		t.Fatalf("assemble t43record.s: %v: %s", err, o)
+		t.Fatalf("assemble record.s: %v: %s", err, o)
 	}
 	cmd := exec.Command("swiftc",
 		"-emit-library", "-o", out,
 		src, asmObj,
 		"-module-name", "t42synth", // module name must match the mangled
-		// descriptor symbol referenced from t43record.s ($s9t42synth…)
+		// descriptor symbol referenced from record.s ($s9t42synth…)
 	)
 	if o, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("build t43 dylib: %v: %s", err, o)
@@ -73,7 +73,7 @@ func t43BuildDylib(t *testing.T) string {
 }
 
 func TestQ2R43Stage0(t *testing.T) {
-	dylib := t43BuildDylib(t)
+	dylib := buildProbeDylib(t)
 
 	onMain(t, func(t testT) {
 		rt := openSwiftUI(t)
@@ -81,19 +81,19 @@ func TestQ2R43Stage0(t *testing.T) {
 			t.Fatalf("load SwiftUICore: %v", err)
 		}
 
-		viewProto, err := rt.ProtocolBySymbol(t42ViewProtoCore)
+		viewProto, err := rt.ProtocolBySymbol(synthViewProtoCore)
 		if err != nil {
-			viewProto, err = rt.ProtocolBySymbol(t42ViewProtoSwiftUI)
+			viewProto, err = rt.ProtocolBySymbol(synthViewProtoSwiftUI)
 		}
 		if err != nil {
 			t.Fatalf("View protocol: %v", err)
 		}
-		csProto, err := rt.ProtocolBySymbol(t43CustomStringProto)
+		csProto, err := rt.ProtocolBySymbol(probeCustomStringProto)
 		if err != nil {
 			t.Fatalf("CustomStringConvertible protocol: %v", err)
 		}
 
-		conforms, err := rt.Symbol(t42ConformsToProtocol)
+		conforms, err := rt.Symbol(synthConformsToProtocol)
 		if err != nil {
 			t.Fatal(err)
 		}
