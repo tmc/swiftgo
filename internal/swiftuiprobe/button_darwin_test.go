@@ -75,7 +75,7 @@ func TestT10ButtonConstruction(t *testing.T) {
 		}
 		if _, err := swiftcall.Invoke(init, 0, uintptr(button.Pointer()), []swiftcall.Arg{
 			swiftcall.Int(key.R1), swiftcall.Int(key.R2), swiftcall.Int(key.R3), swiftcall.Int(key.R4),
-			swiftcall.Int(t10ButtonCallbackAddress()), swiftcall.Int(context.R1),
+			swiftcall.Int(buttonCallbackAddress()), swiftcall.Int(context.R1),
 		}); err != nil {
 			t.Fatalf("Button.init(_:action:): %v", err)
 		}

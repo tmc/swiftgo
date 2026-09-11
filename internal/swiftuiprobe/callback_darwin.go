@@ -20,13 +20,13 @@ var (
 	t1ThreeCb    uintptr
 	t1TenCb      uintptr
 	t7CondCb     uintptr
-	t10BtnCb     uintptr
-	t10BadBtnCb  uintptr
+	buttonCb     uintptr
+	badButtonCb  uintptr
 	t17FirstCb   uintptr
 	t17SecondCb  uintptr
 	t17CrossCb   uintptr
 
-	t10SentinelVal       uintptr
+	buttonSentinelVal    uintptr
 	t17FirstSentinelVal  uintptr
 	t17SecondSentinelVal uintptr
 )
@@ -70,11 +70,11 @@ func initCallbacks() {
 	t7CondCb = purego.NewCallback(func(dst, context uintptr) {
 		*(*[2]uintptr)(unsafe.Pointer(dst)) = *(*[2]uintptr)(unsafe.Pointer(context))
 	})
-	t10BtnCb = purego.NewCallback(func() {
-		t10SentinelVal = 1
+	buttonCb = purego.NewCallback(func() {
+		buttonSentinelVal = 1
 	})
-	t10BadBtnCb = purego.NewCallback(func() {
-		t10SentinelVal = 2
+	badButtonCb = purego.NewCallback(func() {
+		buttonSentinelVal = 2
 	})
 	t17FirstCb = purego.NewCallback(func() {
 		t17FirstSentinelVal = 1
@@ -139,10 +139,10 @@ func t1SwappedTupleViewCallbackAddress() uintptr { initCallbacks(); return t1Swa
 func t1ThreeTupleViewCallbackAddress() uintptr   { initCallbacks(); return t1ThreeTrampolineAddr }
 func t1TenTupleViewCallbackAddress() uintptr     { initCallbacks(); return t1TenTrampolineAddr }
 func t7ConditionalCallbackAddress() uintptr      { initCallbacks(); return t7CondTrampolineAddr }
-func t10ButtonCallbackAddress() uintptr          { initCallbacks(); return t10BtnCb }
-func t10BadButtonCallbackAddress() uintptr       { initCallbacks(); return t10BadBtnCb }
-func t10ResetSentinel()                          { t10SentinelVal = 0 }
-func t10Sentinel() uintptr                       { return t10SentinelVal }
+func buttonCallbackAddress() uintptr             { initCallbacks(); return buttonCb }
+func badButtonCallbackAddress() uintptr          { initCallbacks(); return badButtonCb }
+func resetButtonSentinel()                       { buttonSentinelVal = 0 }
+func buttonSentinel() uintptr                    { return buttonSentinelVal }
 func t17FirstCallbackAddress() uintptr           { initCallbacks(); return t17FirstCb }
 func t17SecondCallbackAddress() uintptr          { initCallbacks(); return t17SecondCb }
 func t17SecondCrossCallbackAddress() uintptr     { initCallbacks(); return t17CrossCb }

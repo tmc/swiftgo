@@ -313,12 +313,12 @@ func t42Child(t *testing.T, variant string) {
 			any.SetInitialized()
 
 			window, host := t38HostWindow(t, rt, any)
-			defer t10WindowOrderOut(window)
+			defer windowOrderOut(window)
 			dir := t.TempDir()
 
 			render := func(name string) ([]byte, error) {
 				path := filepath.Join(dir, name+".png")
-				if result := t10RenderView(host, path); result != 1 {
+				if result := renderViewToFile(host, path); result != 1 {
 					return nil, fmt.Errorf("%s: render: %d", name, result)
 				}
 				return os.ReadFile(path)
@@ -421,11 +421,11 @@ func t42Child(t *testing.T, variant string) {
 			*(*uintptr)(any.Pointer()) = r.R1
 			any.SetInitialized()
 			window, host := t38HostWindow(t, rt, any)
-			defer t10WindowOrderOut(window)
+			defer windowOrderOut(window)
 			dir := t.TempDir()
 			render := func(name string) []byte {
 				path := filepath.Join(dir, name+".png")
-				if result := t10RenderView(host, path); result != 1 {
+				if result := renderViewToFile(host, path); result != 1 {
 					t.Fatalf("%s: render: %d", name, result)
 				}
 				data, err := os.ReadFile(path)

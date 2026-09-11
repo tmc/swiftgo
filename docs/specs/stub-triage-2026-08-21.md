@@ -1,7 +1,7 @@
 # Triage: five probe helpers that return 0
 
 What currently rests on the five stubbed observation helpers in
-`internal/swiftuiprobe/t10_appkit_darwin.go:43-60`. Executed 2026-08-21 on
+`internal/swiftuiprobe/appkit_press_darwin.go:43-60`. Executed 2026-08-21 on
 branch `main-pi-session`, HEAD `70bc4df`. Follow-on to
 `docs/specs/msgsend-register-file-2026-08-21.md`.
 
@@ -145,7 +145,7 @@ line-count-preserving banners, no existing record was edited here. Banding
 ## Reproduction
 
 ```sh
-grep -n -A2 -E '^func (t10AccessibilityPress|t10ApplicationAccessibilityPress|t10CGEventPress|t16CGEventAccess|t16CGEventRunLoop)' internal/swiftuiprobe/t10_appkit_darwin.go
+grep -n -A2 -E '^func (accessibilityPress|applicationAccessibilityPress|cgEventPress|cgEventAccess|cgEventPressRunLoop)' internal/swiftuiprobe/accessibility_press_darwin.go internal/swiftuiprobe/cgevent_darwin.go
 git show 45839e3:internal/swiftuiprobe/t10_appkit_darwin.go
 go test -count=1 -timeout 90m -tags=swiftuioracle -run '^TestT13VisibleButtonOracle$' -v ./internal/swiftuiprobe/
 ```

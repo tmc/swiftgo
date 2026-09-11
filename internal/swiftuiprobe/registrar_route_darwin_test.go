@@ -176,8 +176,8 @@ func TestQ2RegistrarRouteControl(t *testing.T) {
 			t.Fatalf("SUIObservationViewForExisting: %v", err)
 		}
 		view.SetInitialized()
-		window := t10HostWindow(t, rt, view)
-		host := t10WindowHostView(window)
+		window := hostWindowForView(t, rt, view)
+		host := windowHostView(window)
 		if host == 0 {
 			t.Fatal("registrar host content view is nil")
 		}
@@ -307,7 +307,7 @@ func TestQ2RegistrarRouteControl(t *testing.T) {
 
 		foreachPump(0.1)
 		after := t14Render(t, host, "t41-after-"+variant)
-		t10WindowOrderOut(window)
+		windowOrderOut(window)
 		updated := !equalBytes(before, after)
 
 		switch variant {

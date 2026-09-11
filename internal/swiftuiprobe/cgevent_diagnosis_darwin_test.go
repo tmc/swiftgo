@@ -13,7 +13,7 @@ import (
 // input-monitoring state before attempting a WindowServer-delivered event.
 func TestT16CGEventPreflight(t *testing.T) {
 	onMain(t, func(t testT) {
-		access := t16CGEventAccess()
+		access := cgEventAccess()
 		fmt.Fprintf(os.Stderr, "swiftgo T16 cgevent preflight post=%t listen=%t\n", access&1 != 0, access&2 != 0)
 	})
 }
@@ -27,41 +27,41 @@ func TestT16CGEventPostDiagnosis(t *testing.T) {
 	}
 	onMain(t, func(t testT) {
 		rt := openSwiftUI(t)
-		callback := t10ButtonCallbackAddress()
+		callback := buttonCallbackAddress()
 		if os.Getenv("SWIFTUI_T16_BAD_SENTINEL") == "1" {
-			callback = t10BadButtonCallbackAddress()
+			callback = badButtonCallbackAddress()
 		}
 		root, context := directT10ButtonAnyView(t, rt, callback)
 		defer rt.Release(context)
-		window := t10HostWindow(t, rt, root)
+		window := hostWindowForView(t, rt, root)
 		if window == 0 {
 			t.Fatal("CGEvent diagnostic window is nil")
 		}
 		fmt.Fprintln(os.Stderr, "swiftgo T16 cgevent child ready")
 		runLoop := os.Getenv("SWIFTUI_T16_RUN_LOOP") == "1"
 		if runLoop {
-			t16NSEventControl(t, window)
-			t10ResetSentinel()
-			if result := t16CGEventRunLoop(window); result != 1 {
-				if result == t10Unimplemented {
-					t10ReportUnimplemented(t, "CGEvent run loop")
+			nsEventControl(t, window)
+			resetButtonSentinel()
+			if result := cgEventPressRunLoop(window); result != 1 {
+				if result == pressUnimplemented {
+					reportUnimplementedRoute(t, "CGEvent run loop")
 				}
 				t.Fatalf("CGEvent run loop = %d, want 1", result)
 			}
 		} else {
-			t10ResetSentinel()
-			if result := t10CGEventPress(window); result != 1 {
-				if result == t10Unimplemented {
-					t10ReportUnimplemented(t, "CGEvent")
+			resetButtonSentinel()
+			if result := cgEventPress(window); result != 1 {
+				if result == pressUnimplemented {
+					reportUnimplementedRoute(t, "CGEvent")
 				}
 				t.Fatalf("CGEvent press = %d, want 1", result)
 			}
 		}
-		if got := t10Sentinel(); got != 0 {
+		if got := buttonSentinel(); got != 0 {
 			t.Fatalf("CGEvent Button sentinel = %d, want no dispatched action", got)
 		}
 		if !runLoop {
-			t16NSEventControl(t, window)
+			nsEventControl(t, window)
 		}
 		fmt.Fprintln(os.Stderr, "swiftgo T16 cgevent positive control active")
 		fmt.Fprintln(os.Stderr, "swiftgo T16 cgevent no-dispatch oracle active")
@@ -69,13 +69,13 @@ func TestT16CGEventPostDiagnosis(t *testing.T) {
 	})
 }
 
-func t16NSEventControl(t testT, window uintptr) {
+func nsEventControl(t testT, window uintptr) {
 	t.Helper()
-	t10ResetSentinel()
-	if result := t10NSEventPress(window); result != 1 {
+	resetButtonSentinel()
+	if result := nsEventPress(window); result != 1 {
 		t.Fatalf("NSEvent control press = %d, want 1", result)
 	}
-	if got := t10Sentinel(); got != 1 {
+	if got := buttonSentinel(); got != 1 {
 		if os.Getenv("SWIFTUI_T16_BAD_SENTINEL") == "1" {
 			fmt.Fprintf(os.Stderr, "swiftgo T16 cgevent control mutation active: got %d, want 1\n", got)
 			os.Exit(1)
@@ -85,14 +85,14 @@ func t16NSEventControl(t testT, window uintptr) {
 }
 
 func TestT16CGEventPostDiagnosisOracle(t *testing.T) {
-	t16CGEventPostDiagnosisChild(t, false)
+	cgEventPostDiagnosisChild(t, false)
 }
 
 func TestT16CGEventRunLoopOracle(t *testing.T) {
-	t16CGEventPostDiagnosisChild(t, true)
+	cgEventPostDiagnosisChild(t, true)
 }
 
-func t16CGEventPostDiagnosisChild(t testT, runLoop bool) {
+func cgEventPostDiagnosisChild(t testT, runLoop bool) {
 	t.Helper()
 	env := []string{"SWIFTUI_T16_CGEVENT_CHILD=1"}
 	if runLoop {
@@ -151,12 +151,12 @@ func TestT16CGEventPostDiagnosisMutation(t *testing.T) {
 // did not measure.
 func TestT16CGEventPostReaches(t *testing.T) {
 	onMain(t, func(t testT) {
-		access := t16CGEventAccess()
+		access := cgEventAccess()
 		if access&1 == 0 {
 			t.Fatalf("this host cannot post events: CGPreflightPostEventAccess is false (access=%d); "+
 				"the T16 no-dispatch findings are unmeasured until it is granted", access)
 		}
-		if !t16PostReaches() {
+		if !cgPostReaches() {
 			t.Fatal("posted mouse move did not reach the WindowServer: the T16 no-dispatch " +
 				"assertions cannot distinguish a click that was delivered and ignored from one never posted")
 		}

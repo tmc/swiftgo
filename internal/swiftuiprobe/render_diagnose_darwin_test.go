@@ -20,7 +20,7 @@ import (
 // H1 (calling convention): probeMsgSend appends every argument to one integer
 // register sequence and hands the lot to purego.SyscallN, converting a float64
 // to its bit pattern in an INTEGER slot
-// (internal/swiftuiprobe/t21_appkit_darwin.go:66-67). The arm64 ObjC ABI
+// (internal/swiftuiprobe/msgsend_abi_darwin.go:66-67). The arm64 ObjC ABI
 // passes an NSRect's four doubles in v0-v3, so cacheDisplayInRect:
 // toBitmapImageRep: receives a garbage rect and finds the rep two registers
 // past where it looks. Under H1 the rect is nonsense and nothing is drawn.
@@ -35,9 +35,9 @@ func TestT37RenderDiagnose(t *testing.T) {
 	onMain(t, func(t testT) {
 		rt := openSwiftUI(t)
 		view := directTextAnyView(t, rt, "diagnose")
-		window := t10HostWindow(t, rt, view)
-		defer t10WindowOrderOut(window)
-		host := t10WindowHostView(window)
+		window := hostWindowForView(t, rt, view)
+		defer windowOrderOut(window)
+		host := windowHostView(window)
 		if host == 0 {
 			t.Fatal("NSHostingView content view is nil")
 		}
@@ -69,7 +69,7 @@ func TestT37RenderDiagnose(t *testing.T) {
 // t37RenderViewIntegerABI reproduces the defect deliberately: it passes the
 // NSRect's doubles as bit patterns in the INTEGER register sequence, which is
 // what probeMsgSend does for every float64 argument
-// (internal/swiftuiprobe/t21_appkit_darwin.go:66-67). It exists so the
+// (internal/swiftuiprobe/msgsend_abi_darwin.go:66-67). It exists so the
 // discriminator above keeps a broken control of its own and does not silently
 // become a comparison of the repaired path against itself. It must draw
 // nothing; if it ever draws, the test says so.

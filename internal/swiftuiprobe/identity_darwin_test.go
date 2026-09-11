@@ -27,8 +27,8 @@ func TestT14AnyViewIdentity(t *testing.T) {
 		b := openBridge(t)
 		rt := openSwiftUI(t)
 		first := t14IdentityView(t, rt, b.identityNew, t14IdentityNew)
-		window := t10HostWindow(t, rt, first)
-		host := t10WindowHostView(window)
+		window := hostWindowForView(t, rt, first)
+		host := windowHostView(window)
 		if host == 0 {
 			t.Fatal("identity host content view is nil")
 		}
@@ -43,8 +43,8 @@ func TestT14AnyViewIdentity(t *testing.T) {
 		t14SetRoot(t, rt, host, t14IdentityView(t, rt, replacement, replacementName))
 		after := t14Render(t, host, "after")
 
-		fresh := t10HostWindow(t, rt, t14IdentityView(t, rt, b.identityNew, t14IdentityNew))
-		freshImage := t14Render(t, t10WindowHostView(fresh), "fresh")
+		fresh := hostWindowForView(t, rt, t14IdentityView(t, rt, b.identityNew, t14IdentityNew))
+		freshImage := t14Render(t, windowHostView(fresh), "fresh")
 		if bytes.Equal(before, freshImage) {
 			t.Fatalf("identity discriminator is blind: persistent and fresh host both rendered %d bytes", len(before))
 		}
@@ -82,7 +82,7 @@ func t14IdentityView(t testT, rt *swiftruntime.Runtime, init uintptr, name strin
 
 func t14SetRoot(t testT, rt *swiftruntime.Runtime, host uintptr, root *swiftruntime.ManagedValue) {
 	t.Helper()
-	setRoot, err := rt.Symbol(t10HostingViewSetRoot)
+	setRoot, err := rt.Symbol(hostingViewSetRootSymbol)
 	if err != nil {
 		t.Fatal(err)
 	}

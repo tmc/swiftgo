@@ -19,12 +19,12 @@ func TestT17CallbackRouting(t *testing.T) {
 	}
 	onMain(t, func(t testT) {
 		b := openBridge(t)
-		b.setButtonCallback(t, t10ButtonCallbackAddress())
+		b.setButtonCallback(t, buttonCallbackAddress())
 		control := b.buttonView(t, "bridge control", 1)
-		controlWindow := t10WindowForHost(b.hostingView(t, control))
-		t10ResetSentinel()
-		if got := t10NSEventPress(controlWindow); got != 1 || t10Sentinel() != 1 {
-			t.Fatalf("bridge NSEvent control = %d, sentinel = %d, want 1", got, t10Sentinel())
+		controlWindow := windowForHostingView(b.hostingView(t, control))
+		resetButtonSentinel()
+		if got := nsEventPress(controlWindow); got != 1 || buttonSentinel() != 1 {
+			t.Fatalf("bridge NSEvent control = %d, sentinel = %d, want 1", got, buttonSentinel())
 		}
 
 		rt := openSwiftUI(t)
@@ -39,14 +39,14 @@ func TestT17CallbackRouting(t *testing.T) {
 		second, secondContext := directT10ButtonAnyView(t, rt, secondCallback)
 		defer rt.Release(firstContext)
 		defer rt.Release(secondContext)
-		firstWindow := t10HostWindow(t, rt, first)
-		secondWindow := t10HostWindow(t, rt, second)
+		firstWindow := hostWindowForView(t, rt, first)
+		secondWindow := hostWindowForView(t, rt, second)
 		if firstWindow == 0 || secondWindow == 0 {
 			t.Fatal("two-Button host window is nil")
 		}
 		runtime.GC()
 		t17ResetSentinels()
-		if got := t10NSEventPress(firstWindow); got != 1 {
+		if got := nsEventPress(firstWindow); got != 1 {
 			t.Fatalf("first Button NSEvent press = %d, want 1", got)
 		}
 		if got := t17FirstSentinel(); got != 1 {
@@ -55,7 +55,7 @@ func TestT17CallbackRouting(t *testing.T) {
 		if got := t17SecondSentinel(); got != 0 {
 			t17RoutingFailure(t, "first cross-route", got, 0)
 		}
-		if got := t10NSEventPress(secondWindow); got != 1 {
+		if got := nsEventPress(secondWindow); got != 1 {
 			t.Fatalf("second Button NSEvent press = %d, want 1", got)
 		}
 		if got := t17SecondSentinel(); got != 2 {
@@ -101,14 +101,14 @@ func TestT17CallbackRetirement(t *testing.T) {
 		rt := openSwiftUI(t)
 		root, callbackContext := directT10ButtonAnyView(t, rt, t17FirstCallbackAddress())
 		defer rt.Release(callbackContext)
-		window := t10HostWindow(t, rt, root)
-		host := t10WindowHostView(window)
+		window := hostWindowForView(t, rt, root)
+		host := windowHostView(window)
 		if host == 0 {
 			t.Fatal("Button host content view is nil")
 		}
 		before := t14Render(t, host, "live")
 		t17ResetSentinels()
-		if got := t10NSEventPress(window); got != 1 || t17FirstSentinel() != 1 {
+		if got := nsEventPress(window); got != 1 || t17FirstSentinel() != 1 {
 			t.Fatalf("live Button control = %d, sentinel = %d, want 1", got, t17FirstSentinel())
 		}
 		t17ResetSentinels()
@@ -124,7 +124,7 @@ func TestT17CallbackRetirement(t *testing.T) {
 			}
 		}
 		runtime.GC()
-		got := t10NSEventPress(window)
+		got := nsEventPress(window)
 		if got != 1 {
 			t.Fatalf("retirement NSEvent press = %d, want 1", got)
 		}

@@ -43,8 +43,8 @@ func TestT31CompiledObservationControl(t *testing.T) {
 		value.SetInitialized()
 		model := r.R1
 		defer rt.Release(model)
-		window := t10HostWindow(t, rt, value)
-		host := t10WindowHostView(window)
+		window := hostWindowForView(t, rt, value)
+		host := windowHostView(window)
 		if host == 0 {
 			t.Fatal("Observation host content view is nil")
 		}
@@ -54,7 +54,7 @@ func TestT31CompiledObservationControl(t *testing.T) {
 		}
 		foreachPump(0.1)
 		after := t14Render(t, host, "t31-after")
-		t10WindowOrderOut(window)
+		windowOrderOut(window)
 		if bytes.Equal(before, after) {
 			if os.Getenv("SWIFTUI_T31_BREAK_ATTACHMENT") == "1" {
 				fmt.Fprintln(os.Stderr, "swiftgo T31 attachment-break mutation active")
@@ -149,8 +149,8 @@ func TestT31DirectRegistrarControl(t *testing.T) {
 			t.Fatalf("SUIObservationViewForExisting: %v", err)
 		}
 		view.SetInitialized()
-		window := t10HostWindow(t, rt, view)
-		host := t10WindowHostView(window)
+		window := hostWindowForView(t, rt, view)
+		host := windowHostView(window)
 		if host == 0 {
 			t.Fatal("direct Observation host content view is nil")
 		}
@@ -185,7 +185,7 @@ func TestT31DirectRegistrarControl(t *testing.T) {
 		runtime.KeepAlive(modelSlot)
 		foreachPump(0.1)
 		after := t14Render(t, host, "t31-direct-after")
-		t10WindowOrderOut(window)
+		windowOrderOut(window)
 		if bytes.Equal(before, after) {
 			if os.Getenv("SWIFTUI_T31_DIRECT_SKIP_NOTIFICATION") == "1" {
 				fmt.Fprintln(os.Stderr, "swiftgo T31 direct notification mutation active")

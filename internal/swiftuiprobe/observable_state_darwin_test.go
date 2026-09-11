@@ -68,12 +68,12 @@ func TestQ2ObservableState(t *testing.T) {
 		defer binding.Destroy()
 		editor := t38TextEditorAnyView(t, rt, binding)
 		window, host := t38HostWindow(t, rt, editor)
-		defer t10WindowOrderOut(window)
+		defer windowOrderOut(window)
 		dir := t.TempDir()
 
 		ink := func(name string) int {
 			path := filepath.Join(dir, name+".png")
-			if result := t10RenderView(host, path); result != 1 {
+			if result := renderViewToFile(host, path); result != 1 {
 				t.Fatalf("%s: render: %d", name, result)
 			}
 			data, err := os.ReadFile(path)
@@ -289,7 +289,7 @@ func t38TextEditorAnyView(t testT, rt *swiftruntime.Runtime, binding *swiftrunti
 // t38HostWindow hosts root in a window and returns the window and the hosting
 // view.
 //
-// It does not reuse t10HostWindow. That helper sizes the hosting view by
+// It does not reuse hostWindowForView. That helper sizes the hosting view by
 // reading -[NSView bounds] through probeMsgSend and passing the result to
 // -setFrame:, and both halves are wrong: an NSRect is RETURNED in v0-v3 (so
 // probeMsgSend's x0 is garbage) and PASSED in v0-v3 (so a single integer
@@ -299,7 +299,7 @@ func t38TextEditorAnyView(t testT, rt *swiftruntime.Runtime, binding *swiftrunti
 // probeMsgSendABI, so no NSRect ever crosses in the wrong register file.
 func t38HostWindow(t testT, rt *swiftruntime.Runtime, root *swiftruntime.ManagedValue) (window, host uintptr) {
 	t.Helper()
-	typeMetadata, err := rt.TypeByMangledName(t10HostingViewMangled)
+	typeMetadata, err := rt.TypeByMangledName(hostingViewMangledName)
 	if err != nil {
 		t.Fatalf("NSHostingView<AnyView> metadata: %v", err)
 	}
@@ -311,7 +311,7 @@ func t38HostWindow(t testT, rt *swiftruntime.Runtime, root *swiftruntime.Managed
 	if err != nil || obj == 0 {
 		t.Fatalf("objc_allocWithZone(NSHostingView): %#x, %v", obj, err)
 	}
-	init, err := rt.Symbol(t10HostingViewInit)
+	init, err := rt.Symbol(hostingViewInitSymbol)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -355,7 +355,7 @@ func t38Invalidate(host uintptr) {
 
 func t38SetRoot(t testT, rt *swiftruntime.Runtime, host uintptr, root *swiftruntime.ManagedValue) {
 	t.Helper()
-	setRoot, err := rt.Symbol(t10HostingViewSetRoot)
+	setRoot, err := rt.Symbol(hostingViewSetRootSymbol)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -434,9 +434,9 @@ func TestQ2TextEditorRendersItsBinding(t *testing.T) {
 			defer b.Destroy()
 			view := t38TextEditorAnyView(t, rt, b)
 			window, host := t38HostWindow(t, rt, view)
-			defer t10WindowOrderOut(window)
+			defer windowOrderOut(window)
 			path := filepath.Join(dir, name+".png")
-			if result := t10RenderView(host, path); result != 1 {
+			if result := renderViewToFile(host, path); result != 1 {
 				t.Fatalf("%s: render: %d", name, result)
 			}
 			data, err := os.ReadFile(path)

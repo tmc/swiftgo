@@ -107,7 +107,7 @@ existing app-activation knob, produces the identical result. [PROVED]
 The window is not the problem: `t10WindowForHost` sets the activation policy,
 calls `finishLaunching`, `makeKeyAndOrderFront:`, `layoutSubtreeIfNeeded`,
 `displayIfNeeded`, and pumps the main run loop for 0.3s before returning.
-[READ: `internal/swiftuiprobe/t10_appkit_darwin.go:24-49`]
+[READ: `internal/swiftuiprobe/appkit_press_darwin.go:24-49`]
 
 This test is left RED on purpose. It is the tripwire: when this host regains
 sight, it goes green and Q2 becomes measurable again. It is tagged
@@ -138,7 +138,7 @@ go test -count=1 -timeout 20m -tags=swiftuioracle \
 - **`TestStateHostRender`**: fails identically 3 runs out of 3, always at 1055
   bytes — the same blank render Measurement 1 isolates. [PROVED]
 - **`TestT22BindingRoundTripOracle`**: SIGSEGV at `addr=0x23` inside the get
-  callback (`t22_binding_darwin.go:53`, `cell := *(*uintptr)(context + 32)`),
+  callback (`binding_trampoline_darwin.go:53`, `cell := *(*uintptr)(context + 32)`),
   reached from the `Binding.init(get:set:)` call at
   `->:74`. The closure context is dereferenced with a
   context value of 3, i.e. the hand-built `@isolated(any)` context layout no
@@ -190,7 +190,7 @@ Listed as candidates, not as things known to work.
    compositing through the hosting view's `CALayer` with
    `renderInContext:` (the corpus's `t10RenderLayer` currently just calls
    `t10RenderView`, so the layer route is named but not actually implemented —
-   [READ: `internal/swiftuiprobe/t10_appkit_darwin.go:147-148`]); or a
+   [READ: `internal/swiftuiprobe/appkit_press_darwin.go:147-148`]); or a
    screen-capture route, which brings a TCC permission dependency. UNEVIDENCED.
 2. **Re-measure the `@isolated(any)` closure context layout** on Swift 6.3.3
    and repair T22. This is a prerequisite for the `Binding` half of Q2 and is

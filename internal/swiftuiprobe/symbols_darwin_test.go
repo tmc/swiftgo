@@ -48,7 +48,7 @@ func TestT38HostDiscriminator(t *testing.T) {
 	onMain(t, func(t testT) {
 		rt := openSwiftUI(t)
 		window, host := t38HostWindow(t, rt, directTextAnyView(t, rt, "t38-host"))
-		defer t10WindowOrderOut(window)
+		defer windowOrderOut(window)
 		t.Logf("t38HostWindow with a Text root: host=%#x, window=%#x", host, window)
 	})
 }

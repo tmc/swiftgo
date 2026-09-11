@@ -23,16 +23,16 @@ func TestT10PuregoButtonInteraction(t *testing.T) {
 		root, callbackContext := directT10ButtonAnyView(t, rt, cb)
 		defer rt.Release(callbackContext)
 
-		window := t10HostWindow(t, rt, root)
+		window := hostWindowForView(t, rt, root)
 		if window == 0 {
 			t.Fatal("NSHostingView window is nil")
 		}
 		runtime.GC()
 
 		puregoCounter = 0
-		result := t10NSEventPress(window)
+		result := nsEventPress(window)
 		if result <= 0 {
-			t.Fatalf("t10NSEventPress returned %d, want > 0", result)
+			t.Fatalf("nsEventPress returned %d, want > 0", result)
 		}
 
 		if puregoCounter != 1 {

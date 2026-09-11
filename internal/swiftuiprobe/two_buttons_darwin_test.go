@@ -27,18 +27,18 @@ func TestT21TwoButtonsOneTree(t *testing.T) {
 
 		// Positive control: the press-at-point instrument on a known-good
 		// Button, pressed at the content-view center like T10/T13.
-		control, controlContext := directT10ButtonAnyView(t, rt, t10ButtonCallbackAddress())
+		control, controlContext := directT10ButtonAnyView(t, rt, buttonCallbackAddress())
 		defer rt.Release(controlContext)
-		controlWindow := t10HostWindow(t, rt, control)
-		cw, ch, _, ok := t21ContentSize(controlWindow)
+		controlWindow := hostWindowForView(t, rt, control)
+		cw, ch, _, ok := windowContentSize(controlWindow)
 		if !ok || cw <= 0 || ch <= 0 {
 			t.Fatalf("control content size = %v %v %v", cw, ch, ok)
 		}
-		t10ResetSentinel()
-		if got := t21PressAt(controlWindow, cw/2, ch/2); got != 1 || t10Sentinel() != 1 {
-			t.Fatalf("press-at-point control = %d, sentinel = %d, want 1", got, t10Sentinel())
+		resetButtonSentinel()
+		if got := pressAt(controlWindow, cw/2, ch/2); got != 1 || buttonSentinel() != 1 {
+			t.Fatalf("press-at-point control = %d, sentinel = %d, want 1", got, buttonSentinel())
 		}
-		t10WindowOrderOut(controlWindow)
+		windowOrderOut(controlWindow)
 
 		firstCallback, secondCallback := t17FirstCallbackAddress(), t17SecondCallbackAddress()
 		if os.Getenv("SWIFTUI_T21_CROSS_WRITE") == "1" {
@@ -52,11 +52,11 @@ func TestT21TwoButtonsOneTree(t *testing.T) {
 		defer rt.Release(firstContext)
 		defer rt.Release(secondContext)
 		tree := t18Stack(t, rt, first, second)
-		window := t10HostWindow(t, rt, tree)
+		window := hostWindowForView(t, rt, tree)
 		if window == 0 {
 			t.Fatal("two-Button tree host window is nil")
 		}
-		w, h, flipped, ok := t21ContentSize(window)
+		w, h, flipped, ok := windowContentSize(window)
 		if !ok || w <= 0 || h <= 0 {
 			t.Fatalf("tree content size = %v %v %v", w, h, ok)
 		}
@@ -69,33 +69,33 @@ func TestT21TwoButtonsOneTree(t *testing.T) {
 		// when flipped and high y otherwise. Sweep each half toward the
 		// midline until a sentinel fires; hitting the wrong destination is
 		// caught immediately.
-		if !t21Sweep(t, window, w, h, flipped, true) {
+		if !msgsendSweep(t, window, w, h, flipped, true) {
 			t.Fatal("top-half sweep fired no Button")
 		}
 		if got := t17FirstSentinel(); got != 1 {
-			t21Failure(t, "top", got, 1)
+			msgsendFailure(t, "top", got, 1)
 		}
 		if got := t17SecondSentinel(); got != 0 {
-			t21Failure(t, "top cross-route", got, 0)
+			msgsendFailure(t, "top cross-route", got, 0)
 		}
-		if !t21Sweep(t, window, w, h, flipped, false) {
+		if !msgsendSweep(t, window, w, h, flipped, false) {
 			t.Fatal("bottom-half sweep fired no Button")
 		}
 		if got := t17SecondSentinel(); got != 2 {
-			t21Failure(t, "bottom", got, 2)
+			msgsendFailure(t, "bottom", got, 2)
 		}
 		if got := t17FirstSentinel(); got != 1 {
-			t21Failure(t, "bottom cross-route", got, 1)
+			msgsendFailure(t, "bottom cross-route", got, 1)
 		}
 		fmt.Fprintln(os.Stderr, "swiftgo T21 two-buttons-one-tree oracle active")
 		os.Exit(0)
 	})
 }
 
-// t21Sweep presses along the vertical centerline of one half of the content
+// msgsendSweep presses along the vertical centerline of one half of the content
 // view, starting at the outer edge and moving toward the midline. It stops at
 // the first press after which either sentinel is nonzero.
-func t21Sweep(t testT, window uintptr, w, h float64, flipped, top bool) bool {
+func msgsendSweep(t testT, window uintptr, w, h float64, flipped, top bool) bool {
 	t.Helper()
 	firstBefore, secondBefore := t17FirstSentinel(), t17SecondSentinel()
 	const step = 6.0
@@ -104,7 +104,7 @@ func t21Sweep(t testT, window uintptr, w, h float64, flipped, top bool) bool {
 		if top != flipped {
 			y = h - off
 		}
-		if got := t21PressAt(window, w/2, y); got != 1 {
+		if got := pressAt(window, w/2, y); got != 1 {
 			t.Fatalf("press at (%v, %v) = %d, want 1", w/2, y, got)
 		}
 		if t17FirstSentinel() != firstBefore || t17SecondSentinel() != secondBefore {
@@ -114,7 +114,7 @@ func t21Sweep(t testT, window uintptr, w, h float64, flipped, top bool) bool {
 	return false
 }
 
-func t21Failure(t testT, press string, got, want uintptr) {
+func msgsendFailure(t testT, press string, got, want uintptr) {
 	if os.Getenv("SWIFTUI_T21_SWAP") == "1" {
 		fmt.Fprintf(os.Stderr, "swiftgo T21 swapped-tree mutation active: %s got %d, want %d\n", press, got, want)
 		os.Exit(1)
@@ -127,23 +127,23 @@ func t21Failure(t testT, press string, got, want uintptr) {
 }
 
 func TestT21TwoButtonsOneTreeOracle(t *testing.T) {
-	t21Child(t, nil, "swiftgo T21 two-buttons-one-tree oracle active", false)
+	msgsendChild(t, nil, "swiftgo T21 two-buttons-one-tree oracle active", false)
 }
 
 // TestT21SwappedTreeMutation swaps the two callbacks inside the fold. The
 // top-half press then reaches the second destination, and the oracle must go
 // RED at its own top assertion rather than anywhere earlier.
 func TestT21SwappedTreeMutation(t *testing.T) {
-	t21Child(t, []string{"SWIFTUI_T21_SWAP=1"}, "swiftgo T21 swapped-tree mutation active: top", true)
+	msgsendChild(t, []string{"SWIFTUI_T21_SWAP=1"}, "swiftgo T21 swapped-tree mutation active: top", true)
 }
 
 // TestT21CrossRouteMutation makes the bottom Button also write the first
 // sentinel. The bottom cross-route assertion must catch it.
 func TestT21CrossRouteMutation(t *testing.T) {
-	t21Child(t, []string{"SWIFTUI_T21_CROSS_WRITE=1"}, "swiftgo T21 cross-route mutation active: bottom cross-route got 99, want 1", true)
+	msgsendChild(t, []string{"SWIFTUI_T21_CROSS_WRITE=1"}, "swiftgo T21 cross-route mutation active: bottom cross-route got 99, want 1", true)
 }
 
-func t21Child(t *testing.T, extra []string, marker string, wantFailure bool) {
+func msgsendChild(t *testing.T, extra []string, marker string, wantFailure bool) {
 	t.Helper()
 	out, err := runChild(t, "TestT21TwoButtonsOneTree", append([]string{"SWIFTUI_T21_CHILD=1"}, extra...),
 		"-test.run=^TestT21TwoButtonsOneTree$")

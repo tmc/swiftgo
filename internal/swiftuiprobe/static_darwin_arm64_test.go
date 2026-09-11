@@ -168,7 +168,7 @@ func t36ImageSlide(t *testing.T) int64 {
 // TestT36StaticSymbolsAreObjectLocal links two copies of the actual assembly.
 // The local static-image symbols must coexist and have distinct addresses.
 func TestT36StaticSymbolsAreObjectLocal(t *testing.T) {
-	src, err := os.ReadFile("t36_static_darwin_arm64.s")
+	src, err := os.ReadFile("static_image_darwin_arm64.s")
 	if err != nil {
 		t.Fatal(err)
 	}

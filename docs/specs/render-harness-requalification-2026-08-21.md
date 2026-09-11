@@ -14,7 +14,7 @@ decision (plans 009 Step 1).
 **SIGHTED.** The harness now sees. The cause was a calling-convention defect,
 not a platform, permission, or window-visibility problem. [PROVED]
 
-`internal/swiftuiprobe/t21_appkit_darwin.go`'s `probeMsgSend` appends every
+`internal/swiftuiprobe/msgsend_abi_darwin.go`'s `probeMsgSend` appends every
 argument to a single integer register sequence and hands it to
 `purego.SyscallN`, converting a `float64` to its bit pattern in an **integer**
 slot. The arm64 procedure call standard passes floating-point arguments in
@@ -57,7 +57,7 @@ Two details of the corrected call, both necessary:
 - The rep now comes from `-bitmapImageRepForCachingDisplayInRect:`, so its
   size, scale factor and colour space are AppKit's choices for that view rather
   than this package's guesses. [READ:
-  `internal/swiftuiprobe/t10_appkit_darwin.go`]
+  `internal/swiftuiprobe/appkit_press_darwin.go`]
 
 `TestT37RenderDiagnose` keeps its own deliberately-broken control
 (`t37RenderViewIntegerABI`) rather than calling the repaired `t10RenderView`.
@@ -94,7 +94,7 @@ unconditional, so the tooth fired whether or not root replacement did anything.
 
 The repair adds a precondition that both branches now pass through: the render
 must have drawn ink before "equal" is allowed to mean anything.
-`internal/swiftuiprobe/t10_appkit_darwin.go` gained
+`internal/swiftuiprobe/appkit_press_darwin.go` gained
 `SWIFTUI_RENDER_INTEGER_ABI=1`, which restores the original defect on demand so
 this can be demonstrated rather than argued.
 
@@ -227,7 +227,7 @@ func t10RenderLayer(view uintptr, path string) int {
 }
 ```
 
-[PROVED: `internal/swiftuiprobe/t10_appkit_darwin.go:151`] There is no
+[PROVED: `internal/swiftuiprobe/appkit_press_darwin.go:151`] There is no
 `CALayer`/`renderInContext:` path in this package. The knob offers a choice
 between one implementation and itself, so a run with `layer` set is not a
 second, independent readback and must not be cited as corroboration of the
@@ -252,7 +252,7 @@ render harness. [PROVED: enumerated by grep]
 
 The last one is a returning-value instance rather than an argument one:
 `probeMsgSend` returns x0, and the caller reinterprets those bits as a
-`float64` (`t21_appkit_darwin.go`, `t21PressAt`). Doubles return in v0.
+`float64` (`msgsend_abi_darwin.go`, `t21PressAt`). Doubles return in v0.
 
 This bears directly on the corpus's interaction probes (t10/t21 button
 presses). Whether those probes currently prove what they claim is an open
@@ -260,11 +260,11 @@ question this record does not answer. It should be the next one asked.
 
 ## Files changed
 
-- `internal/swiftuiprobe/t21_appkit_darwin.go` — new `probeMsgSendABI`, which
+- `internal/swiftuiprobe/msgsend_abi_darwin.go` — new `probeMsgSendABI`, which
   routes integer and floating-point arguments to their own register files
   through `swiftcall.Invoke`. `probeMsgSend` is left in place and documented as
   integer-only.
-- `internal/swiftuiprobe/t10_appkit_darwin.go` — `t10RenderView` uses the
+- `internal/swiftuiprobe/appkit_press_darwin.go` — `t10RenderView` uses the
   corrected dispatcher and an AppKit-chosen rep; adds
   `SWIFTUI_RENDER_INTEGER_ABI`; removes the now-unused manual colour-space
   setup.

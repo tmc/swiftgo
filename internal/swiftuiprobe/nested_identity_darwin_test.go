@@ -20,8 +20,8 @@ func TestT18NestedIdentity(t *testing.T) {
 	onMain(t, func(t testT) {
 		b, rt := openBridge(t), openSwiftUI(t)
 		first := t18IdentityTree(t, rt, b, false)
-		window := t10HostWindow(t, rt, first)
-		host := t10WindowHostView(window)
+		window := hostWindowForView(t, rt, first)
+		host := windowHostView(window)
 		if host == 0 {
 			t.Fatal("nested identity host content view is nil")
 		}
@@ -30,8 +30,8 @@ func TestT18NestedIdentity(t *testing.T) {
 		breakIdentity := os.Getenv("SWIFTUI_T18_BREAK_IDENTITY") == "1"
 		t14SetRoot(t, rt, host, t18IdentityTree(t, rt, b, breakIdentity))
 		after := t14Render(t, host, "after")
-		fresh := t10HostWindow(t, rt, t18IdentityTree(t, rt, b, false))
-		freshImage := t14Render(t, t10WindowHostView(fresh), "fresh")
+		fresh := hostWindowForView(t, rt, t18IdentityTree(t, rt, b, false))
+		freshImage := t14Render(t, windowHostView(fresh), "fresh")
 		if bytes.Equal(before, freshImage) {
 			t.Fatalf("nested identity discriminator is blind: persistent and fresh both %d bytes", len(before))
 		}

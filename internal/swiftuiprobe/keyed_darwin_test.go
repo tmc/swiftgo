@@ -136,8 +136,8 @@ func TestT29CompiledKeyPath(t *testing.T) {
 		keyedSetTable(1, 1, *(*uintptr)(beta2.Pointer()))
 		reordered := keyedAnyView(t, rt, alloc, init, feType, feWitness, intType, arrayType, anyType, arrayWitness, intWitness, anyWitness, keyPath, 1, 1, 0)
 
-		window := t10HostWindow(t, rt, out)
-		host := t10WindowHostView(window)
+		window := hostWindowForView(t, rt, out)
+		host := windowHostView(window)
 		if host == 0 {
 			t.Fatal("keyed ForEach host content view is nil")
 		}
@@ -145,7 +145,7 @@ func TestT29CompiledKeyPath(t *testing.T) {
 		t14SetRoot(t, rt, host, reordered)
 		foreachPump(0.1)
 		reorderedImage := t14Render(t, host, "t29-reordered")
-		t10WindowOrderOut(window)
+		windowOrderOut(window)
 
 		// A new host with freshly constructed leaves must be different from the
 		// persistent initial tree. Without this discriminator an image equality
@@ -156,9 +156,9 @@ func TestT29CompiledKeyPath(t *testing.T) {
 		defer foreachDestroy(t, freshBeta)
 		keyedSetTable(2, 0, *(*uintptr)(freshAlpha.Pointer()))
 		keyedSetTable(2, 1, *(*uintptr)(freshBeta.Pointer()))
-		freshWindow := t10HostWindow(t, rt, keyedAnyView(t, rt, alloc, init, feType, feWitness, intType, arrayType, anyType, arrayWitness, intWitness, anyWitness, keyPath, 2, 0, 1))
-		freshImage := t14Render(t, t10WindowHostView(freshWindow), "t29-fresh")
-		t10WindowOrderOut(freshWindow)
+		freshWindow := hostWindowForView(t, rt, keyedAnyView(t, rt, alloc, init, feType, feWitness, intType, arrayType, anyType, arrayWitness, intWitness, anyWitness, keyPath, 2, 0, 1))
+		freshImage := t14Render(t, windowHostView(freshWindow), "t29-fresh")
+		windowOrderOut(freshWindow)
 		if bytes.Equal(image, freshImage) {
 			t.Fatalf("keyed ForEach identity discriminator is blind: persistent and fresh both %d bytes", len(image))
 		}
@@ -173,9 +173,9 @@ func TestT29CompiledKeyPath(t *testing.T) {
 		defer foreachDestroy(t, expectedBeta)
 		keyedSetTable(3, 0, *(*uintptr)(expectedAlpha.Pointer()))
 		keyedSetTable(3, 1, *(*uintptr)(expectedBeta.Pointer()))
-		expectedWindow := t10HostWindow(t, rt, keyedAnyView(t, rt, alloc, init, feType, feWitness, intType, arrayType, anyType, arrayWitness, intWitness, anyWitness, keyPath, 3, 1, 0))
-		expectedImage := t14Render(t, t10WindowHostView(expectedWindow), "t29-expected")
-		t10WindowOrderOut(expectedWindow)
+		expectedWindow := hostWindowForView(t, rt, keyedAnyView(t, rt, alloc, init, feType, feWitness, intType, arrayType, anyType, arrayWitness, intWitness, anyWitness, keyPath, 3, 1, 0))
+		expectedImage := t14Render(t, windowHostView(expectedWindow), "t29-expected")
+		windowOrderOut(expectedWindow)
 		if len(image) < 64 || !bytes.Equal(image[:8], []byte{'\x89', 'P', 'N', 'G', '\r', '\n', '\x1a', '\n'}) {
 			t.Fatal("keyed ForEach render is not a PNG")
 		}

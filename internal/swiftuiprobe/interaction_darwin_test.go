@@ -15,18 +15,18 @@ import (
 )
 
 const (
-	t10HostingViewMangled = "7SwiftUI13NSHostingViewCyAA03AnyD0VG"
-	t10HostingViewInit    = "$s7SwiftUI13NSHostingViewC04rootD0ACyxGx_tcfc"
+	hostingViewMangledName = "7SwiftUI13NSHostingViewCyAA03AnyD0VG"
+	hostingViewInitSymbol  = "$s7SwiftUI13NSHostingViewC04rootD0ACyxGx_tcfc"
 )
 
-// t10ReportUnimplemented fails with a marker naming an unbuilt route.
+// reportUnimplementedRoute fails with a marker naming an unbuilt route.
 //
 // The failure is deliberate and the test stays red: the capability is still
 // owed. The marker distinguishes it from a defect so that a red count can be
 // read for what it is. Grep the suite for UNIMPLEMENTED to list them.
-func t10ReportUnimplemented(t testT, route string) {
+func reportUnimplementedRoute(t testT, route string) {
 	t.Helper()
-	t.Fatalf("UNIMPLEMENTED CAPABILITY: the %s press route is a stub in t10_appkit_darwin.go; "+
+	t.Fatalf("UNIMPLEMENTED CAPABILITY: the %s press route is a stub in appkit_press_darwin.go; "+
 		"this is unbuilt work, not a defect", route)
 }
 
@@ -46,7 +46,7 @@ func t10ReportUnimplemented(t testT, route string) {
 // permanent red destroys.
 const envLimitedMarker = "ENVIRONMENT-LIMITED"
 
-func t10ReportEnvironmentLimited(t testT, route, why string) {
+func reportEnvironmentLimitedRoute(t testT, route, why string) {
 	t.Helper()
 	t.Fatalf("%s: the %s press route is built and correct as far as it can be exercised here, "+
 		"but %s", envLimitedMarker, route, why)
@@ -113,43 +113,43 @@ func TestT10ButtonInteraction(t *testing.T) {
 	}
 	onMain(t, func(t testT) {
 		rt := openSwiftUI(t)
-		callback := t10ButtonCallbackAddress()
+		callback := buttonCallbackAddress()
 		if os.Getenv("SWIFTUI_T10_BAD_SENTINEL") == "1" {
-			callback = t10BadButtonCallbackAddress()
+			callback = badButtonCallbackAddress()
 		}
 		root, _ := directT10ButtonAnyView(t, rt, callback)
-		window := t10HostWindow(t, rt, root)
+		window := hostWindowForView(t, rt, root)
 		if window == 0 {
 			t.Fatal("NSHostingView window is nil")
 		}
 		runtime.GC()
-		t10ResetSentinel()
+		resetButtonSentinel()
 		method := os.Getenv("SWIFTUI_T10_INTERACTION")
 		var result int
 		switch method {
 		case "cgevent":
-			result = t10CGEventPress(window)
+			result = cgEventPress(window)
 		case "nsevent":
-			result = t10NSEventPress(window)
+			result = nsEventPress(window)
 		case "appaccessibility":
-			result = t10ApplicationAccessibilityPress()
+			result = applicationAccessibilityPress()
 		default:
-			result = t10AccessibilityPress(window)
+			result = accessibilityPress(window)
 			method = "accessibility"
 		}
-		if result == t10Unimplemented {
-			t10ReportUnimplemented(t, method)
+		if result == pressUnimplemented {
+			reportUnimplementedRoute(t, method)
 		}
-		if result == t10AXNoWindow {
-			t10ReportEnvironmentLimited(t, method,
+		if result == pressAXNoWindow {
+			reportEnvironmentLimitedRoute(t, method,
 				"the accessibility server publishes no AXWindow for this process -- AXWindows "+
 					"holds one entry whose role is AXApplication and AXChildren is the application "+
 					"element plus the menu bar. A property of an unbundled go test binary; "+
 					"bundling was considered and declined, since it would change how all of the "+
 					"suite runs to satisfy two tests. See TestT10AccessibilityWindowNotPublished")
 		}
-		if result == t10AXUntrusted {
-			t10ReportEnvironmentLimited(t, method,
+		if result == pressAXUntrusted {
+			reportEnvironmentLimitedRoute(t, method,
 				"this process is not trusted for accessibility (AXIsProcessTrusted is false); "+
 					"grant the test binary Accessibility access to run it")
 		}
@@ -159,7 +159,7 @@ func TestT10ButtonInteraction(t *testing.T) {
 		if result < 0 {
 			t.Fatalf("Button %s path did not perform press", method)
 		}
-		if got := t10Sentinel(); got != 1 {
+		if got := buttonSentinel(); got != 1 {
 			if os.Getenv("SWIFTUI_T10_BAD_SENTINEL") == "1" {
 				fmt.Fprintf(os.Stderr, "swiftgo T10 wrong-sentinel mutation active: got %d, want 1\n", got)
 				os.Exit(1)
@@ -173,17 +173,17 @@ func TestT10ButtonInteraction(t *testing.T) {
 	})
 }
 
-// t10AXRoutes are the two accessibility press routes. Both are covered:
+// axPressRoutes are the two accessibility press routes. Both are covered:
 // "appaccessibility" searches from the application element, which is what an
 // assistive client has when it knows only a process, and "accessibility"
 // searches from the specific window's element. They can fail independently --
 // the application walk has to seed itself from AXWindows because an
 // application element's windows are not among its AXChildren -- so a pass on
 // one is not evidence about the other.
-var t10AXRoutes = []string{"appaccessibility", "accessibility"}
+var axPressRoutes = []string{"appaccessibility", "accessibility"}
 
 func TestT10ButtonInteractionOracle(t *testing.T) {
-	for _, route := range t10AXRoutes {
+	for _, route := range axPressRoutes {
 		t.Run(route, func(t *testing.T) {
 			out, err := runChild(t, "T10ButtonInteraction/oracle/"+route, []string{
 				"SWIFTUI_T10_INTERACTION_CHILD=1",
@@ -202,7 +202,7 @@ func TestT10ButtonInteractionOracle(t *testing.T) {
 }
 
 func TestT10ButtonInteractionMutation(t *testing.T) {
-	for _, route := range t10AXRoutes {
+	for _, route := range axPressRoutes {
 		t.Run(route, func(t *testing.T) {
 			out, err := runChild(t, "T10ButtonInteraction/mutation/"+route, []string{
 				"SWIFTUI_T10_INTERACTION_CHILD=1",
@@ -238,7 +238,7 @@ func TestT10ButtonInteractionMutation(t *testing.T) {
 // It could not run before: the accessibility routes were blocked on the host
 // publishing no AXWindow. That lifted, so the control is now live.
 func TestT10BridgeButtonInteractionOracle(t *testing.T) {
-	for _, route := range t10AXRoutes {
+	for _, route := range axPressRoutes {
 		t.Run(route, func(t *testing.T) {
 			out, err := runChild(t, "T10BridgeButtonInteraction/"+route, []string{
 				"SWIFTUI_T10_BRIDGE_INTERACTION_CHILD=1",
@@ -287,26 +287,26 @@ func TestT10BridgeButtonInteraction(t *testing.T) {
 	}
 	onMain(t, func(t testT) {
 		b := openBridge(t)
-		callback := t10ButtonCallbackAddress()
+		callback := buttonCallbackAddress()
 		if os.Getenv("SWIFTUI_T10_BAD_SENTINEL") == "1" {
-			callback = t10BadButtonCallbackAddress()
+			callback = badButtonCallbackAddress()
 		}
 		b.setButtonCallback(t, callback)
 		view := b.buttonView(t, "bridge control", 1)
-		window := t10WindowForHost(b.hostingView(t, view))
+		window := windowForHostingView(b.hostingView(t, view))
 		if window == 0 {
 			t.Fatal("bridge Button NSHostingView window is nil")
 		}
-		t10ResetSentinel()
+		resetButtonSentinel()
 		method := os.Getenv("SWIFTUI_T10_INTERACTION")
 		var result int
 		switch method {
 		case "cgevent":
-			result = t10CGEventPress(window)
+			result = cgEventPress(window)
 		case "appaccessibility":
-			result = t10ApplicationAccessibilityPress()
+			result = applicationAccessibilityPress()
 		default:
-			result = t10AccessibilityPress(window)
+			result = accessibilityPress(window)
 			method = "accessibility"
 		}
 		if result == 0 {
@@ -315,15 +315,15 @@ func TestT10BridgeButtonInteraction(t *testing.T) {
 		if result < 0 {
 			t.Fatalf("bridge Button %s path did not perform press", method)
 		}
-		if got := t10Sentinel(); got != 1 {
+		if got := buttonSentinel(); got != 1 {
 			t.Fatalf("bridge Button %s sentinel = %d, want 1", method, got)
 		}
 	})
 }
 
-func t10HostWindow(t testT, rt *swiftruntime.Runtime, root *swiftruntime.ManagedValue) uintptr {
+func hostWindowForView(t testT, rt *swiftruntime.Runtime, root *swiftruntime.ManagedValue) uintptr {
 	t.Helper()
-	typeMetadata, err := rt.TypeByMangledName(t10HostingViewMangled)
+	typeMetadata, err := rt.TypeByMangledName(hostingViewMangledName)
 	if err != nil {
 		t.Fatalf("NSHostingView<AnyView> metadata: %v", err)
 	}
@@ -335,7 +335,7 @@ func t10HostWindow(t testT, rt *swiftruntime.Runtime, root *swiftruntime.Managed
 	if err != nil || host == 0 {
 		t.Fatalf("objc_allocWithZone(NSHostingView): %#x, %v", host, err)
 	}
-	init, err := rt.Symbol(t10HostingViewInit)
+	init, err := rt.Symbol(hostingViewInitSymbol)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -344,7 +344,7 @@ func t10HostWindow(t testT, rt *swiftruntime.Runtime, root *swiftruntime.Managed
 		t.Fatalf("NSHostingView.init(rootView:): %#x, %v", result.R1, err)
 	}
 	root.Discard()
-	return t10WindowForHost(result.R1)
+	return windowForHostingView(result.R1)
 }
 
 // TestT10AccessibilityWindowPublished asserts the capability the accessibility
@@ -378,24 +378,24 @@ func t10HostWindow(t testT, rt *swiftruntime.Runtime, root *swiftruntime.Managed
 // with the reason, instead of the press routes failing further along with
 // "found no actionable accessibility element" -- which reads as SwiftUI
 // publishing no AXButton when the truth is that nothing is published at all.
-// The t10AXNoWindow guard and its ENVIRONMENT-LIMITED reporting stay in place
+// The pressAXNoWindow guard and its ENVIRONMENT-LIMITED reporting stay in place
 // for exactly that regression.
 func TestT10AccessibilityWindowPublished(t *testing.T) {
 	onMain(t, func(t testT) {
-		if !t10AXTrusted() {
+		if !axTrusted() {
 			t.Fatal("this process is not trusted for accessibility (AXIsProcessTrusted is false); " +
 				"the accessibility press routes cannot be exercised at all")
 		}
 		rt := openSwiftUI(t)
-		root, _ := directT10ButtonAnyView(t, rt, t10ButtonCallbackAddress())
-		window := t10HostWindow(t, rt, root)
-		defer t10WindowOrderOut(window)
-		app := t10AXApplicationElement()
+		root, _ := directT10ButtonAnyView(t, rt, buttonCallbackAddress())
+		window := hostWindowForView(t, rt, root)
+		defer windowOrderOut(window)
+		app := axApplicationElement()
 		if app == 0 {
 			t.Fatal("no application accessibility element")
 		}
-		if !t10AXPublishesWindow(app) {
-			t10ReportEnvironmentLimited(t, "accessibility",
+		if !axPublishesWindow(app) {
+			reportEnvironmentLimitedRoute(t, "accessibility",
 				"the accessibility server has stopped publishing an AXWindow for this process. "+
 					"It did publish one on 2026-08-22 for an unbundled go test binary, so this is a "+
 					"regression in host state rather than a known limitation")

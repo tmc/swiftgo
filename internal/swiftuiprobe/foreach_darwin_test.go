@@ -90,8 +90,8 @@ func TestT23ForEach(t *testing.T) {
 		leafA := t14IdentityView(t, rt, b.identityNew, t14IdentityNew)
 		defer foreachDestroy(t, leafA)
 		foreachSetTable(0, *(*uintptr)(leafA.Pointer()))
-		window := t10HostWindow(t, rt, foreachAnyView(t, rt, 1))
-		host := t10WindowHostView(window)
+		window := hostWindowForView(t, rt, foreachAnyView(t, rt, 1))
+		host := windowHostView(window)
 		if host == 0 {
 			t.Fatal("ForEach identity host content view is nil")
 		}
@@ -128,8 +128,8 @@ func TestT23ForEach(t *testing.T) {
 		fresh := t14IdentityView(t, rt, b.identityNew, t14IdentityNew)
 		defer foreachDestroy(t, fresh)
 		foreachSetTable(0, *(*uintptr)(fresh.Pointer()))
-		freshWindow := t10HostWindow(t, rt, foreachAnyView(t, rt, 1))
-		freshImage := t14Render(t, t10WindowHostView(freshWindow), "fresh")
+		freshWindow := hostWindowForView(t, rt, foreachAnyView(t, rt, 1))
+		freshImage := t14Render(t, windowHostView(freshWindow), "fresh")
 		if bytes.Equal(before, freshImage) {
 			t.Fatalf("ForEach identity discriminator is blind: persistent and fresh both %d bytes", len(before))
 		}
@@ -192,14 +192,14 @@ func foreachNativeIdentity(t testT, rt *swiftruntime.Runtime, init uintptr, coun
 
 func foreachRenderNativeIdentity(t testT, rt *swiftruntime.Runtime, init uintptr, count int64, name string) []byte {
 	t.Helper()
-	window := t10HostWindow(t, rt, foreachNativeIdentity(t, rt, init, count))
-	host := t10WindowHostView(window)
+	window := hostWindowForView(t, rt, foreachNativeIdentity(t, rt, init, count))
+	host := windowHostView(window)
 	if host == 0 {
 		t.Fatalf("compiled Swift ForEach %s host content view is nil", name)
 	}
 	foreachPump(0.1)
 	image := t14Render(t, host, name)
-	t10WindowOrderOut(window)
+	windowOrderOut(window)
 	return image
 }
 
@@ -302,13 +302,13 @@ func foreachAnyView(t testT, rt *swiftruntime.Runtime, count int64) *swiftruntim
 // foreachRender hosts ForEach(0..<count) in a window and renders it.
 func foreachRender(t testT, rt *swiftruntime.Runtime, count int64, name string) []byte {
 	t.Helper()
-	window := t10HostWindow(t, rt, foreachAnyView(t, rt, count))
-	host := t10WindowHostView(window)
+	window := hostWindowForView(t, rt, foreachAnyView(t, rt, count))
+	host := windowHostView(window)
 	if host == 0 {
 		t.Fatalf("ForEach %s host content view is nil", name)
 	}
 	image := t14Render(t, host, name)
-	t10WindowOrderOut(window)
+	windowOrderOut(window)
 	return image
 }
 

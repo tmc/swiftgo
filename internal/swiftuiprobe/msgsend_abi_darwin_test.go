@@ -26,7 +26,7 @@ import (
 
 // TestT39DoubleReturn controls the return-value instance:
 // -[NSDate timeIntervalSinceReferenceDate] returns a Double in v0, and
-// t21PressAt reinterprets probeMsgSend's x0 as a float64.
+// pressAt reinterprets probeMsgSend's x0 as a float64.
 //
 // The independent expectation is Go's own clock. Swift's reference date is
 // 2001-01-01 UTC, so the two must agree to within a second.
@@ -56,7 +56,7 @@ func TestT39DoubleReturn(t *testing.T) {
 
 // TestT39DoubleArgument controls the argument instance:
 // -[NSDate dateWithTimeIntervalSinceNow:] takes a Double in v0. The interval
-// is what t10WindowForHost uses to bound its run-loop pump, so a garbage value
+// is what windowForHostingView uses to bound its run-loop pump, so a garbage value
 // there means the pump's duration is unknown rather than 0.3s.
 //
 // The independent expectation is the requested offset, read back through the
@@ -111,7 +111,7 @@ func TestT39RectArgument(t *testing.T) {
 		if correct == 0 {
 			t.Fatal("NSWindow.initWithContentRect: returned nil through the corrected path")
 		}
-		defer t10WindowOrderOut(correct)
+		defer windowOrderOut(correct)
 		_, _, cw, ch := probeMsgSendRect(correct, frame)
 
 		legacy := probeMsgSend(probeMsgSend(probeGetClass("NSWindow"), probeSel("alloc")),
@@ -119,7 +119,7 @@ func TestT39RectArgument(t *testing.T) {
 			uintptr(1), uintptr(2), uintptr(0))
 		lw, lh := math.NaN(), math.NaN()
 		if legacy != 0 {
-			defer t10WindowOrderOut(legacy)
+			defer windowOrderOut(legacy)
 			_, _, lw, lh = probeMsgSendRect(legacy, frame)
 		}
 
@@ -141,7 +141,7 @@ func TestT39RectArgument(t *testing.T) {
 
 // TestT39PointArgument controls the synthetic-click instance:
 // +[NSEvent mouseEventWithType:location:...] takes an NSPoint in v0-v1 plus a
-// Double timestamp and a Double pressure. t21PressAt passes all of them as
+// Double timestamp and a Double pressure. pressAt passes all of them as
 // integers, so the click coordinates are garbage.
 //
 // The independent expectation is the location that was requested, read back

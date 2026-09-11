@@ -61,11 +61,11 @@ func initAX() {
 	cfArrayGetValueAtIndexFn, _ = purego.Dlsym(cf, "CFArrayGetValueAtIndex")
 }
 
-// t10AXTrusted reports whether this process may use the accessibility API.
+// axTrusted reports whether this process may use the accessibility API.
 //
 // AXIsProcessTrusted is the non-prompting form. AXIsProcessTrustedWithOptions
 // can raise a system dialog, which a headless run cannot answer.
-func t10AXTrusted() bool {
+func axTrusted() bool {
 	initAX()
 	r, err := swiftcall.Invoke(axIsProcessTrustedFn, 0, 0, nil)
 	return err == nil && r.R1&1 != 0
@@ -195,10 +195,10 @@ func axFindRole(root uintptr, role string) uintptr {
 	return 0
 }
 
-// t10AXPressIn finds the first AXButton under root and presses it. It returns
+// axPressIn finds the first AXButton under root and presses it. It returns
 // 1 on a performed press, 0 when no button element exists, and -1 when the
 // press itself failed.
-func t10AXPressIn(root uintptr) int {
+func axPressIn(root uintptr) int {
 	if root == 0 {
 		return 0
 	}
@@ -216,8 +216,8 @@ func t10AXPressIn(root uintptr) int {
 	return 1
 }
 
-// t10AXApplicationElement returns this process's own application element.
-func t10AXApplicationElement() uintptr {
+// axApplicationElement returns this process's own application element.
+func axApplicationElement() uintptr {
 	initAX()
 	r, err := swiftcall.Invoke(axUIElementCreateAppFn, 0, 0, []swiftcall.Arg{
 		swiftcall.Int(uintptr(os.Getpid())),
@@ -228,21 +228,21 @@ func t10AXApplicationElement() uintptr {
 	return r.R1
 }
 
-// t10ApplicationAccessibilityPress presses the Button through the application
+// applicationAccessibilityPress presses the Button through the application
 // element, which is the route an assistive client takes when it has only a
 // process to work from.
-func t10ApplicationAccessibilityPress() int {
-	if !t10AXTrusted() {
-		return t10AXUntrusted
+func applicationAccessibilityPress() int {
+	if !axTrusted() {
+		return pressAXUntrusted
 	}
-	app := t10AXApplicationElement()
-	if !t10AXPublishesWindow(app) {
-		return t10AXNoWindow
+	app := axApplicationElement()
+	if !axPublishesWindow(app) {
+		return pressAXNoWindow
 	}
-	return t10AXPressIn(app)
+	return axPressIn(app)
 }
 
-// t10AXPublishesWindow reports whether the accessibility server lists a real
+// axPublishesWindow reports whether the accessibility server lists a real
 // window for this process.
 //
 // Measured on this host it does not: AXWindows comes back with one entry whose
@@ -250,7 +250,7 @@ func t10ApplicationAccessibilityPress() int {
 // bar. Without this check the routes below return "no actionable element",
 // which reads as SwiftUI publishing no AXButton when the truth is that nothing
 // of this process below the menu bar is published at all.
-func t10AXPublishesWindow(app uintptr) bool {
+func axPublishesWindow(app uintptr) bool {
 	for _, w := range axArray(app, "AXWindows") {
 		if axGoString(axCopyAttribute(w, "AXRole")) == "AXWindow" {
 			return true
@@ -259,30 +259,30 @@ func t10AXPublishesWindow(app uintptr) bool {
 	return false
 }
 
-// t10AccessibilityPress presses the Button through the element for one
+// accessibilityPress presses the Button through the element for one
 // specific window, rather than searching the whole application.
-func t10AccessibilityPress(window uintptr) int {
-	if !t10AXTrusted() {
-		return t10AXUntrusted
+func accessibilityPress(window uintptr) int {
+	if !axTrusted() {
+		return pressAXUntrusted
 	}
-	app := t10AXApplicationElement()
+	app := axApplicationElement()
 	if app == 0 {
 		return 0
 	}
-	if !t10AXPublishesWindow(app) {
-		return t10AXNoWindow
+	if !axPublishesWindow(app) {
+		return pressAXNoWindow
 	}
 	for _, w := range axArray(app, "AXWindows") {
 		if axGoString(axCopyAttribute(w, "AXRole")) == "AXWindow" {
-			return t10AXPressIn(w)
+			return axPressIn(w)
 		}
 	}
 	return 0
 }
 
-// t10AXDump prints the accessibility tree under root, for diagnosing which
+// axDump prints the accessibility tree under root, for diagnosing which
 // roles a hosting view actually publishes.
-func t10AXDump(w io.Writer, root uintptr, depth int) {
+func axDump(w io.Writer, root uintptr, depth int) {
 	if root == 0 || depth > 6 {
 		return
 	}
@@ -291,6 +291,6 @@ func t10AXDump(w io.Writer, root uintptr, depth int) {
 	desc := axGoString(axCopyAttribute(root, "AXDescription"))
 	fmt.Fprintf(w, "%*sAXRole=%q AXTitle=%q AXDescription=%q\n", depth*2, "", role, title, desc)
 	for _, c := range axChildren(root) {
-		t10AXDump(w, c, depth+1)
+		axDump(w, c, depth+1)
 	}
 }

@@ -8,10 +8,10 @@ import (
 	"testing"
 )
 
-// SWIFTUI_RENDER_INTEGER_ABI restores the defect t10RenderView was repaired
+// SWIFTUI_RENDER_INTEGER_ABI restores the defect renderViewToFile was repaired
 // for: the NSRect arguments go in integer registers, AppKit draws nothing, and
 // the readback comes back blank. Every test that reads a render back through
-// t10RenderView is then comparing two blank images, and comparisons of blank
+// renderViewToFile is then comparing two blank images, and comparisons of blank
 // images succeed.
 //
 // The knob existed to prove those tests measure the view rather than each
@@ -19,11 +19,11 @@ import (
 // blindness knob is indistinguishable from one that has stopped blinding, and
 // while it stayed unexercised it silently licensed every assertion below.
 //
-// These are the five tests that reach t10RenderView, directly or through
+// These are the five tests that reach renderViewToFile, directly or through
 // renderStateHost. Each must fail when the harness goes blind, and each must
 // fail by naming the blindness rather than by any other route -- a test that
 // merely errored under the knob would otherwise count as proof it was
-// watching. Grep for t10RenderView when adding a render assertion: a new
+// watching. Grep for renderViewToFile when adding a render assertion: a new
 // consumer belongs in this table, and one that is missing is unproven, not
 // exempt.
 var renderBlindnessConsumers = []struct {

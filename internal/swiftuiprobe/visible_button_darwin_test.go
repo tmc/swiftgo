@@ -16,20 +16,20 @@ func TestT13VisibleButton(t *testing.T) {
 	}
 	onMain(t, func(t testT) {
 		rt := openSwiftUI(t)
-		callback := t10ButtonCallbackAddress()
+		callback := buttonCallbackAddress()
 		if os.Getenv("SWIFTUI_T13_BAD_SENTINEL") == "1" {
-			callback = t10BadButtonCallbackAddress()
+			callback = badButtonCallbackAddress()
 		}
 		root, context := directT10ButtonAnyView(t, rt, callback)
 		defer rt.Release(context)
-		window := t10HostWindow(t, rt, root)
+		window := hostWindowForView(t, rt, root)
 		if window == 0 {
 			t.Fatal("visible Button window is nil")
 		}
 		if os.Getenv("SWIFTUI_T13_ORDER_OUT") == "1" {
-			t10WindowOrderOut(window)
+			windowOrderOut(window)
 		}
-		if visible := t10WindowOnScreen(window); visible != 1 {
+		if visible := windowOnScreen(window); visible != 1 {
 			if os.Getenv("SWIFTUI_T13_ORDER_OUT") == "1" {
 				fmt.Fprintln(os.Stderr, "swiftgo T13 visible-window mutation active")
 				os.Exit(1)
@@ -38,11 +38,11 @@ func TestT13VisibleButton(t *testing.T) {
 			os.Exit(1)
 		}
 		runtime.GC()
-		t10ResetSentinel()
-		if result := t10NSEventPress(window); result != 1 {
+		resetButtonSentinel()
+		if result := nsEventPress(window); result != 1 {
 			t.Fatalf("NSEvent Button press = %d, want 1", result)
 		}
-		if got := t10Sentinel(); got != 1 {
+		if got := buttonSentinel(); got != 1 {
 			if os.Getenv("SWIFTUI_T13_BAD_SENTINEL") == "1" {
 				fmt.Fprintf(os.Stderr, "swiftgo T13 wrong-sentinel mutation active: got %d, want 1\n", got)
 				os.Exit(1)
@@ -86,14 +86,14 @@ func t13VisibleButtonChild(t testT, extra []string, marker string, wantFailure b
 func TestT13HostFillsWindow(t *testing.T) {
 	onMain(t, func(t testT) {
 		rt := openSwiftUI(t)
-		root, _ := directT10ButtonAnyView(t, rt, t10ButtonCallbackAddress())
-		window := t10HostWindow(t, rt, root)
-		defer t10WindowOrderOut(window)
-		cx, cy, cw, ch := t10WindowContentRect(window)
+		root, _ := directT10ButtonAnyView(t, rt, buttonCallbackAddress())
+		window := hostWindowForView(t, rt, root)
+		defer windowOrderOut(window)
+		cx, cy, cw, ch := windowContentRect(window)
 		if cw <= 0 || ch <= 0 {
 			t.Fatalf("window content rect is empty: [%g %g %g %g]", cx, cy, cw, ch)
 		}
-		host := t10WindowHostView(window)
+		host := windowHostView(window)
 		if host == 0 {
 			t.Fatal("no hosting view recorded for window")
 		}
@@ -102,7 +102,7 @@ func TestT13HostFillsWindow(t *testing.T) {
 			t.Fatalf("hosting view does not cover the content area: host=[%g %g %g %g] content=[%g %g %g %g]",
 				hx, hy, hw, hh, cx, cy, cw, ch)
 		}
-		if hit := t10HitTest(window, cx+cw/2, cy+ch/2); hit == 0 {
+		if hit := windowHitTest(window, cx+cw/2, cy+ch/2); hit == 0 {
 			t.Fatalf("content centre (%g,%g) hits no view", cx+cw/2, cy+ch/2)
 		}
 	})

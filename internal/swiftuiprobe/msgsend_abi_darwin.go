@@ -110,7 +110,7 @@ func probeMsgSendABI(target, selector uintptr, ints []uintptr, floats []float64)
 	return r.R1
 }
 
-func t21PressAt(window uintptr, x, y float64) int {
+func pressAt(window uintptr, x, y float64) int {
 	if window == 0 || probeMsgSend(window, probeSel("isVisible")) == 0 {
 		return 0
 	}
@@ -138,7 +138,7 @@ func t21PressAt(window uintptr, x, y float64) int {
 	if down == 0 || up == 0 {
 		return -1
 	}
-	if code := t10RequireHit(window, x, y); code != 1 {
+	if code := requireHit(window, x, y); code != 1 {
 		return code
 	}
 	probeMsgSend(window, probeSel("sendEvent:"), down)
@@ -173,7 +173,7 @@ func t21PressAt(window uintptr, x, y float64) int {
 //
 // T16 is the honest entry -- "did not reach the WindowServer" is pump-shaped --
 // but it is a poor thing to build on by itself, because that witness has a
-// known intermittency against the physical cursor (see t16PostReachesAttempts).
+// known intermittency against the physical cursor (see cgPostReachesAttempts).
 //
 // Deleting costs no coverage either way. These same three tests are what a real
 // regression of this pump would redden, so the protection is the suite's
@@ -189,7 +189,7 @@ func probeRunLoop(seconds float64) {
 	probeMsgSend(loop, probeSel("runUntilDate:"), date)
 }
 
-func t21ContentSize(window uintptr) (w, h float64, flipped, ok bool) {
+func windowContentSize(window uintptr) (w, h float64, flipped, ok bool) {
 	if window == 0 {
 		return 0, 0, false, false
 	}

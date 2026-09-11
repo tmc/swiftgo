@@ -32,14 +32,14 @@ func TestQ2RenderReadbackControl(t *testing.T) {
 
 		render := func(text, name string) []byte {
 			view := directTextAnyView(t, rt, text)
-			window := t10HostWindow(t, rt, view)
-			defer t10WindowOrderOut(window)
-			host := t10WindowHostView(window)
+			window := hostWindowForView(t, rt, view)
+			defer windowOrderOut(window)
+			host := windowHostView(window)
 			if host == 0 {
 				t.Fatalf("%s: NSHostingView content view is nil", name)
 			}
 			path := filepath.Join(dir, name+".png")
-			if result := t10RenderView(host, path); result != 1 {
+			if result := renderViewToFile(host, path); result != 1 {
 				t.Fatalf("%s: NSView bitmap cache render: %d", name, result)
 			}
 			data, err := os.ReadFile(path)

@@ -12,7 +12,7 @@ import (
 	"github.com/tmc/swiftgo/swiftcall"
 )
 
-const t10HostingViewSetRoot = "$s7SwiftUI13NSHostingViewC04rootD0xvsTj"
+const hostingViewSetRootSymbol = "$s7SwiftUI13NSHostingViewC04rootD0xvsTj"
 
 // TestStateHostRender proves that public AppKit can observe two distinct
 // renders from one persistent direct NSHostingView. It proves immediate-mode
@@ -22,15 +22,15 @@ func TestStateHostRender(t *testing.T) {
 		rt := openSwiftUI(t)
 		before := directTextAnyView(t, rt, "state-before")
 		after := directTextAnyView(t, rt, "state-after")
-		window := t10HostWindow(t, rt, before)
-		host := t10WindowHostView(window)
+		window := hostWindowForView(t, rt, before)
+		host := windowHostView(window)
 		if host == 0 {
 			t.Fatal("NSHostingView content view is nil")
 		}
 		dir := t.TempDir()
 		firstPath := filepath.Join(dir, "before.png")
 		renderStateHost(t, host, firstPath)
-		setRoot, err := rt.Symbol(t10HostingViewSetRoot)
+		setRoot, err := rt.Symbol(hostingViewSetRootSymbol)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -79,7 +79,7 @@ func TestStateHostRender(t *testing.T) {
 // renderStateHost reads a hosted view back as a PNG.
 //
 // This used to select between two renderers on SWIFTUI_STATE_RENDERER, but the
-// "layer" arm called t10RenderLayer, which was `return t10RenderView(...)` --
+// "layer" arm called t10RenderLayer, which was `return renderViewToFile(...)` --
 // a choice between one implementation and itself. Nothing set the variable, so
 // the alternative was never taken, and the naming invited a run with it set to
 // be cited as an independent second readback confirming the first. There is no
@@ -89,7 +89,7 @@ func TestStateHostRender(t *testing.T) {
 // way TestRenderBlindnessIsCaught exercises the blindness knob.
 func renderStateHost(t testT, host uintptr, path string) {
 	t.Helper()
-	if result := t10RenderView(host, path); result != 1 {
+	if result := renderViewToFile(host, path); result != 1 {
 		t.Fatalf("NSView bitmap cache render: %d", result)
 	}
 }

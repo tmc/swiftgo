@@ -97,7 +97,7 @@ citation to the control that justifies it.
   is returned in v0-v3 and passed in v0-v3, and `probeMsgSend` got each half
   wrong independently.
 
-Two new readers live beside `probeMsgSendABI` in `t21_appkit_darwin.go`:
+Two new readers live beside `probeMsgSendABI` in `msgsend_abi_darwin.go`:
 `probeMsgSendDouble` (reads v0) and `probeMsgSendRect` (reads v0-v3, an NSRect
 being a homogeneous floating-point aggregate). `probeMsgSend` is unchanged and
 still integer-only; call sites move to the correct dispatcher one control at a
@@ -119,7 +119,7 @@ the interaction corpus.
 ## What is actually breaking them — two causes, one confirmed
 
 **Cause A, confirmed: five helpers are stubs that return 0.** [PROVED:
-`internal/swiftuiprobe/t10_appkit_darwin.go`]
+`internal/swiftuiprobe/appkit_press_darwin.go`]
 
 ```go
 func t10AccessibilityPress(window uintptr) int            { return 0 }
@@ -204,8 +204,8 @@ decides how much any of the counts above can be leaned on.
 
 ## Files
 
-New: `->`. Modified: `t21_appkit_darwin.go` (two
-new readers, `probeRunLoop`, `t21PressAt`), `t10_appkit_darwin.go`
+New: `msgsend_abi_darwin_test.go`. Modified: `msgsend_abi_darwin.go` (two
+new readers, `probeRunLoop`, `t21PressAt`), `appkit_press_darwin.go`
 (`t10WindowForHost`, `t10NSEventPress`).
 
 No `swiftui/` production file was modified — that package is another agent's.
