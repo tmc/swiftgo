@@ -68,7 +68,6 @@ var orphan = map[string]string{
 	"attic/packages/nlmaudit/nlmaudit.sh": "attic'd; the prose that names it still uses the pre-move internal/nlmaudit/ path, so nothing cites where it now lives. Kept as a record, not revived.",
 	"cmd/construct":                       "no tracked file contains the string \"cmd/construct\"; its several hundred basename matches are the English word. Run by hand.",
 	"cmd/corpusaudit":                     "no tracked file names the command; the basename matches are internal/corpusaudit, the library it imports. Run by hand.",
-	"cmd/r1runner":                        "the RC release gate. This module has no CI of any kind, so the gate runs by hand at release time and nothing but .gitignore names it. Recorded as the gap it is.",
 	"example/localefacts":                 "example binary; no README, doc or test points at it. Its generated internal/foundation package is covered by the drift gate, the program itself by nothing.",
 	"scripts/pintax.py":                   "one of two implementations of the same pin classification, landed together in d04d655. They disagree on the same input, so neither is wired up pending reconciliation.",
 	"scripts/pintax.sh":                   "the other implementation from d04d655; see scripts/pintax.py. Unreferenced by design until one of the two wins.",
