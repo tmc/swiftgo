@@ -13,3 +13,8 @@
 # an artifact of a run, not a record of one; the record is the commit the run
 # was made at.
 swiftui/swiftuioracle-suite-failure.log
+
+# CPython's bytecode cache for scripts/. Untracked and regenerated on every
+# run, so `git add -A` would stage it; every commit here has had to exclude it
+# by hand, which is a rule that works until someone forgets.
+scripts/__pycache__/
