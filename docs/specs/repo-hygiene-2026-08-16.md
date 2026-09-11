@@ -52,7 +52,7 @@ command that overrode the exclude list — `git add -A` or `git add -f` over a
 wide path. **This was not intended by the commit's subject.** It is recorded
 here as a scope defect, not retroactively justified.
 
-The `.claude/workflows/*.js` and `internal/nlmaudit/**` files remain tracked.
+The `.claude/workflows/*.js` and nlmaudit files remain tracked, but nlmaudit is no longer at the path the table above records: it moved to `attic/packages/nlmaudit/**` at `cd064d2`+`287efa6`, so the `internal/nlmaudit/` line in `.git/info/exclude` now excludes nothing. [CORRECTED 2026-09-10: the table is a record of `08389c2` and is still exact there; only this present-tense sentence had rotted.]
 They are left in place deliberately: removing them is a separate decision about
 whether agent tooling belongs in the product tree, they carry no absolute
 home paths of the kind `.mcp.json` did, and untracking them now would touch
