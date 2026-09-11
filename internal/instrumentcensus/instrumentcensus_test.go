@@ -12,6 +12,9 @@ import (
 const repoRoot = "../.."
 
 // caller names, for each instrument, one tracked file that reaches for it.
+// A census does not qualify: instrumentcensus, tagcensus and corpusaudit
+// enumerate instruments, and a row citing one of them records only that this
+// gate can see itself. Five rows did exactly that until 2026-09-11.
 //
 // The value is evidence, not decoration: TestNamedCallersStillCite opens each
 // file and requires it to still name the instrument. A caller that is deleted,
@@ -30,19 +33,18 @@ var caller = map[string]string{
 	"cmd/swiftgo":                             "cmd/speclint/ephemeral_test.go",
 	"docs/specs/evidence-2026-08-25/testdata": "cmd/speclint/main.go",
 	"docs/specs/residual-initializer-execution-2026-09-07.py":         "docs/specs/residual-initializer-execution-2026-09-07.md",
-	"example/bindingbridge":                                           "internal/tagcensus/tagcensus_test.go",
+	"example/bindingbridge":                                           "example/bindingbridge/README.md",
 	"example/bindingbridge/build.sh":                                  "example/bindingbridge/package-app.sh",
 	"example/bindingbridge/package-app.sh":                            "example/bindingbridge/README.md",
-	"example/coremlservice":                                           "internal/tagcensus/tagcensus_test.go",
+	"example/coremlservice":                                           "example/coremlservice/README.md",
 	"example/coremlservice/build.sh":                                  "example/coremlservice/README.md",
 	"example/coremlservice/cmd/coremlservice":                         "example/coremlservice/main_darwin_arm64_test.go",
 	"example/localtextservice/cmd/localtextservice":                   "example/localtextservice/run.sh",
 	"example/localtextservice/run.sh":                                 "example/localtextservice/README.md",
 	"example/swiftuicounter":                                          "README.md",
-	"example/textserviceapp":                                          "internal/tagcensus/tagcensus_test.go",
+	"example/textserviceapp":                                          "example/textserviceapp/README.md",
 	"example/textserviceapp/build.sh":                                 "example/textserviceapp/package-app.sh",
 	"example/textserviceapp/package-app.sh":                           "example/textserviceapp/README.md",
-	"example/textserviceapp/test-controls.sh":                         "internal/tagcensus/tagcensus_test.go",
 	"internal/swiftuiprobe/s1gen":                                     "docs/specs/s1-generated-leaves-2026-08-19.md",
 	"internal/swiftuiprobe/testdata/census/census_rows.py":            "internal/swiftuiprobe/testdata/census/README.md",
 	"internal/swiftuiprobe/testdata/census/swiftui-nested-buckets.py": "internal/swiftuiprobe/testdata/census/README.md",
@@ -51,7 +53,6 @@ var caller = map[string]string{
 	"scripts/collect-core-coverage.py":                                "docs/core-coverage.md",
 	"scripts/collect-core-coverage_test.py":                           "docs/core-coverage.md",
 	"scripts/count-ledgers.sh":                                        "docs/specs/direct-resolution-ledger-2026-08-24.md",
-	"scripts/test-downstream-consumer.sh":                             "internal/tagcensus/tagcensus_test.go",
 	"scripts/verify-final-tractability.py":                            "docs/specs/final-tractability-mechanisms-2026-09-07.md",
 }
 
@@ -63,12 +64,14 @@ var caller = map[string]string{
 // so their built binary stays untracked, which says nothing about whether
 // anyone runs them.
 var orphan = map[string]string{
-	"cmd/construct":              "no tracked file contains the string \"cmd/construct\"; its several hundred basename matches are the English word. Run by hand.",
-	"cmd/corpusaudit":            "no tracked file names the command; the basename matches are internal/corpusaudit, the library it imports. Run by hand.",
-	"example/localefacts":        "example binary; no README, doc or test points at it. Its generated internal/foundation package is covered by the drift gate, the program itself by nothing.",
-	"scripts/pintax.py":          "one of two implementations of the same pin classification, landed together in d04d655. They disagree on the same input, so neither is wired up pending reconciliation.",
-	"scripts/pintax.sh":          "the other implementation from d04d655; see scripts/pintax.py. Unreferenced by design until one of the two wins.",
-	"scripts/pintax_selftest.py": "imports the pintax module; blocked on the same reconciliation.",
+	"cmd/construct":                           "no tracked file contains the string \"cmd/construct\"; its several hundred basename matches are the English word. Run by hand.",
+	"cmd/corpusaudit":                         "no tracked file names the command; the basename matches are internal/corpusaudit, the library it imports. Run by hand.",
+	"example/localefacts":                     "example binary; no README, doc or test points at it. Its generated internal/foundation package is covered by the drift gate, the program itself by nothing.",
+	"example/textserviceapp/test-controls.sh": "the hand launcher for the textserviceapp tag. Nothing runs it, and the only tracked file that named it was the tag census, describing the tag rather than running the script: a census is not a caller.",
+	"scripts/test-downstream-consumer.sh":     "the hand launcher for the coremlservice tag; see example/textserviceapp/test-controls.sh.",
+	"scripts/pintax.py":                       "one of two implementations of the same pin classification, landed together in d04d655. They disagree on the same input, so neither is wired up pending reconciliation.",
+	"scripts/pintax.sh":                       "the other implementation from d04d655; see scripts/pintax.py. Unreferenced by design until one of the two wins.",
+	"scripts/pintax_selftest.py":              "imports the pintax module; blocked on the same reconciliation.",
 }
 
 func census(t *testing.T) []Instrument {
