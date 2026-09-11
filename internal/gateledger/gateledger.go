@@ -461,11 +461,17 @@ func Derive(r Row) (State, error) {
 func deriveOne(id RowID, c *exec.Cmd, expectPass bool) (State, error) {
 	out, err := c.CombinedOutput()
 	output := string(out)
-	if strings.Contains(output, "--- SKIP") {
-		return Skipped, fmt.Errorf("control skipped; output tail: %s", skipTail(output))
-	}
+	// A non-zero exit outranks a skip line. A child that skips one test
+	// and fails another prints both, and reading the skip first reported
+	// the row as SKIPPED with the failure nowhere in the message. The
+	// clause comparison is against Pass, so the gate still went red, but
+	// the operator was handed the wrong reason for it. A genuine
+	// precondition skip exits zero and is unaffected.
 	if err != nil {
 		return Fail, fmt.Errorf("%v: %s", err, strings.TrimSpace(output))
+	}
+	if strings.Contains(output, "--- SKIP") {
+		return Skipped, fmt.Errorf("control skipped; output tail: %s", skipTail(output))
 	}
 	if !strings.Contains(output, "--- PASS") && expectPass {
 		return Fail, fmt.Errorf("exit 0 with no --- PASS in output (pass-by-finding-nothing): %s", strings.TrimSpace(output))

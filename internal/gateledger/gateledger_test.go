@@ -210,3 +210,35 @@ func TestNullControlStillPasses(t *testing.T) {
 		}
 	}
 }
+
+// TestFailingChildIsNotReportedAsSkipped plants a child that skips one test
+// and fails another, which is what a control looks like when its precondition
+// holds for one arm and its assertion loses in the next. deriveOne used to
+// read the skip line first and report SKIPPED, dropping the failure from the
+// message entirely. The row was still not PASS, so no gate went green on it,
+// but the ledger named the wrong reason and a reader chasing a missing
+// precondition would never find the assertion that actually lost.
+func TestFailingChildIsNotReportedAsSkipped(t *testing.T) {
+	c := exec.Command("sh", "-c", "echo '--- SKIP: TestA (0.00s)'; echo '--- FAIL: TestB (0.00s)'; exit 1")
+	state, err := deriveOne("decoy-skip-and-fail", c, true)
+	if state != Fail {
+		t.Errorf("state = %v; want %v: a child that exited non-zero lost, whatever else it printed", state, Fail)
+	}
+	if err == nil || !strings.Contains(err.Error(), "--- FAIL: TestB") {
+		t.Errorf("error = %v; want the failing test named", err)
+	}
+}
+
+// TestSkipStillScoresSkipped is the null control for the test above: a child
+// that only skips exits zero, and reordering the checks must not turn that
+// into a failure.
+func TestSkipStillScoresSkipped(t *testing.T) {
+	c := exec.Command("sh", "-c", "echo '--- SKIP: TestA (0.00s)'; exit 0")
+	state, err := deriveOne("decoy-skip-only", c, true)
+	if state != Skipped {
+		t.Errorf("state = %v; want %v", state, Skipped)
+	}
+	if err == nil || !strings.Contains(err.Error(), "--- SKIP") {
+		t.Errorf("error = %v; want the skip line quoted", err)
+	}
+}
