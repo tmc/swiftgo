@@ -6482,12 +6482,17 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 					continue
 				}
 				target := &b
-				if property.Name == "hashValue" {
-					if (bind.SwiftReceiver == "Foundation.Date" || bind.SwiftReceiver == "Date") && bind.SwiftName == "now" {
+				switch {
+				case property.Name == "hashValue":
+					target = &hashCases
+					if processLocalValueName(bind.SwiftReceiver, bind.SwiftName) {
 						target = &nondetHashCases
-					} else {
-						target = &hashCases
 					}
+				case staticPropertyIsUndifferentiated(bind.SwiftReceiver, bind.SwiftName, property.Name):
+					// The oracle process and this one read two different
+					// values here, so equality is not a property of the
+					// binding. See nondeterministic.go.
+					continue
 				}
 				for row := 0; row < rows; row++ {
 					swiftArgs, goArgs := sampleArgs(bind, row)
@@ -6687,6 +6692,13 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 					args := g.receiverPropertyGoArgs(receiver, row)
 					fmt.Fprintf(target, "\t\t{ Name: %q, Swift: %q, Go: func() string { return fmt.Sprint(swiftVerify%s%s(%s)) } },\n", fmt.Sprintf("%s.%s/%d", receiver.TypeName, property.Name, row), g.receiverSwiftExpr(receiver, g.receiverSwiftArgs(receiver, row))+"."+property.Name, receiver.GoName, property.GoName, args)
 				}
+				continue
+			}
+			if receiverPropertyIsUndifferentiated(receiver.TypeName, property.Name) {
+				// A receiver built from the clock or from process
+				// randomness, or a property read relative to the moment
+				// of the call: the two processes hold different inputs.
+				// See nondeterministic.go.
 				continue
 			}
 			if property.ValueResult != "" {

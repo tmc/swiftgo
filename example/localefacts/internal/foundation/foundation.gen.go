@@ -26,11 +26,12 @@ import (
 // differential compares a Go value against a Swift one byte for byte.
 //
 // Swift's Double.description leaves fixed notation for exponent
-// notation at the two ends of the band, so the same switch is made
-// here: at or above 1e16, and below 1e-4 without being zero. Go's
-// 'g' cannot stand in for the upper end, because it holds fixed
-// notation until 1e21 and would render the decade between the two
-// differently from the Swift it is compared against.
+// notation at the two ends of a band, so the same switch is made
+// here: above 2^53, and below 1e-4 without being zero. The upper
+// end is a power of two rather than of ten because it is where a
+// Double's ulp passes 1, past which fixed notation would claim
+// digits the value does not carry. Go's 'g' cannot stand in for
+// it, holding fixed notation until 1e21.
 func swiftFloat(v float64) string {
 	if math.IsNaN(v) {
 		return "nan"
@@ -41,7 +42,7 @@ func swiftFloat(v float64) string {
 	if math.IsInf(v, -1) {
 		return "-inf"
 	}
-	if a := math.Abs(v); v != 0 && (a >= 1e16 || a < 1e-4) {
+	if a := math.Abs(v); v != 0 && (a > 1<<53 || a < 1e-4) {
 		return strconv.FormatFloat(v, 'e', -1, 64)
 	}
 	s := strconv.FormatFloat(v, 'f', -1, 64)
