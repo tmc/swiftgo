@@ -1030,7 +1030,7 @@ func (v *View) modify(name string, spec s1CallSpec, extraHidden map[string]uintp
 	for name, value := range extraHidden {
 		hidden[name] = value
 	}
-	ordered, err := s1Hidden(spec, hidden)
+	ordered, err := hiddenArgs(spec, hidden)
 	if err != nil {
 		return nil, err
 	}

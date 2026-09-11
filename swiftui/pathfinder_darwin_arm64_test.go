@@ -20,7 +20,7 @@ func TestS1PathfinderCallTooth(t *testing.T) {
 
 			mutant := s1DividerInit
 			mutant.Plan.Symbol = "$s7SwiftUI24FabricatedPathfinderLeafVACycfC"
-			_, err = a.s1Leaf(s1TypeDivider, "Divider", mutant)
+			_, err = a.leafView(s1TypeDivider, "Divider", mutant)
 			if err == nil {
 				t.Fatal("fabricated Divider constructor resolved")
 			}

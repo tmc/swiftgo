@@ -35,18 +35,18 @@ import (
 	"github.com/tmc/swiftgo/swiftinterface"
 )
 
-// f0ManifestPath is the checked-in frozen F0 selection. The gate reads it
+// selectionManifestPath is the checked-in frozen F0 selection. The gate reads it
 // back from disk rather than from an in-memory result, so a stale or missing
 // file is a failure, not a skipped check.
-const f0ManifestPath = "testdata/f0/f0-selection.json"
+const selectionManifestPath = "testdata/f0/f0-selection.json"
 
-type f0Manifest struct {
-	SchemaVersion int          `json:"schema_version"`
-	SDK           f0SDK        `json:"sdk"`
-	Scenarios     []f0Scenario `json:"scenarios"`
+type selectionManifest struct {
+	SchemaVersion int                 `json:"schema_version"`
+	SDK           selectionSDK        `json:"sdk"`
+	Scenarios     []selectionScenario `json:"scenarios"`
 }
 
-// f0SDK names the SDK the manifest was frozen against.
+// selectionSDK names the SDK the manifest was frozen against.
 //
 // Build is the identity. Version is a release train and Path is a location:
 // two SDKs on two hosts both reported version 27.0 at this same path while
@@ -61,41 +61,41 @@ type f0Manifest struct {
 // the candidate set and nothing more: the frozen content hashes still decide.
 // Path is a hint used only to break ties among SDKs that already answered to
 // Build; it selects nothing on its own.
-type f0SDK struct {
+type selectionSDK struct {
 	Path    string `json:"path"`
 	Version string `json:"version"`
 	Build   string `json:"build"`
 }
 
-type f0Scenario struct {
-	ID                 string       `json:"id"`
-	Module             string       `json:"module"`
-	Name               string       `json:"name"`
-	ModuleTotal        int          `json:"module_total"`
-	InterfaceRelative  string       `json:"interface_relative"`
-	InterfaceSHA256    string       `json:"interface_sha256"`
-	ClosureDenominator int          `json:"closure_denominator"`
-	Closure            []f0Decl     `json:"closure"`
-	Anchors            []f0Anchor   `json:"anchors"`
-	ObjCSelectors      []f0Selector `json:"objc_selectors"`
-	Headers            []f0Header   `json:"headers"`
-	Model              *f0Model     `json:"model"`
-	Oracle             f0Oracle     `json:"oracle"`
+type selectionScenario struct {
+	ID                 string             `json:"id"`
+	Module             string             `json:"module"`
+	Name               string             `json:"name"`
+	ModuleTotal        int                `json:"module_total"`
+	InterfaceRelative  string             `json:"interface_relative"`
+	InterfaceSHA256    string             `json:"interface_sha256"`
+	ClosureDenominator int                `json:"closure_denominator"`
+	Closure            []scenarioDecl     `json:"closure"`
+	Anchors            []scenarioAnchor   `json:"anchors"`
+	ObjCSelectors      []scenarioSelector `json:"objc_selectors"`
+	Headers            []scenarioHeader   `json:"headers"`
+	Model              *scenarioModel     `json:"model"`
+	Oracle             scenarioOracle     `json:"oracle"`
 }
 
-type f0Decl struct {
+type scenarioDecl struct {
 	Index    int    `json:"index"`
 	Identity string `json:"identity"`
 }
 
-type f0Anchor struct {
+type scenarioAnchor struct {
 	InterfaceLine int    `json:"interface_line"`
 	Needle        string `json:"needle"`
 	Kind          string `json:"kind"`
 	Note          string `json:"note"`
 }
 
-type f0Selector struct {
+type scenarioSelector struct {
 	Class    string `json:"class"`
 	Selector string `json:"selector"`
 	Header   string `json:"header"`
@@ -103,17 +103,17 @@ type f0Selector struct {
 	Needle   string `json:"needle"`
 }
 
-type f0Header struct {
+type scenarioHeader struct {
 	RelativePath string `json:"relative_path"`
 	SHA256       string `json:"sha256"`
 }
 
-type f0Model struct {
+type scenarioModel struct {
 	Relative string `json:"relative"`
 	SHA256   string `json:"sha256"`
 }
 
-type f0Oracle struct {
+type scenarioOracle struct {
 	Program          string `json:"program"`
 	ProgramSHA256    string `json:"program_sha256"`
 	Output           string `json:"output"`
@@ -121,12 +121,12 @@ type f0Oracle struct {
 	ExpectedIdentity string `json:"expected_identity"`
 }
 
-// f0CheckArgs carries the inputs a readback run checks. Empty overrides fall
+// selectionCheckArgs carries the inputs a readback run checks. Empty overrides fall
 // back to the manifest's frozen paths resolved against the discovered SDK,
 // so a tooth can substitute one scratch copy while everything else stays
 // frozen.
-type f0CheckArgs struct {
-	man         f0Manifest
+type selectionCheckArgs struct {
+	man         selectionManifest
 	sdkRoot     string
 	ifacePaths  map[string]string // module -> interface file
 	headerPaths map[string]string // header relative path -> file
@@ -145,14 +145,14 @@ type f0CheckArgs struct {
 }
 
 // noteIndexMove reports a moved closure index if anyone is listening.
-func (a f0CheckArgs) noteIndexMove(scenario, identity string, was, now int) {
+func (a selectionCheckArgs) noteIndexMove(scenario, identity string, was, now int) {
 	if a.indexMoved != nil {
 		a.indexMoved(scenario, identity, was, now)
 	}
 }
 
 // readFile is the only way the content half reads a file.
-func (args f0CheckArgs) readFile(path string) ([]byte, error) {
+func (args selectionCheckArgs) readFile(path string) ([]byte, error) {
 	if args.reads != nil {
 		*args.reads++
 	}
@@ -160,21 +160,21 @@ func (args f0CheckArgs) readFile(path string) ([]byte, error) {
 }
 
 // readF0Manifest loads the frozen selection from disk.
-func readF0Manifest(t *testing.T) f0Manifest {
+func readF0Manifest(t *testing.T) selectionManifest {
 	t.Helper()
-	return readF0ManifestFile(t, f0ManifestPath)
+	return readF0ManifestFile(t, selectionManifestPath)
 }
 
 // readF0ManifestFile loads a selection manifest from path. The teeth point it
 // at a mutated scratch copy so the mutation is read back from disk rather than
 // applied to an in-memory value.
-func readF0ManifestFile(t *testing.T, path string) f0Manifest {
+func readF0ManifestFile(t *testing.T, path string) selectionManifest {
 	t.Helper()
 	data, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatalf("read F0 selection manifest: %v", err)
 	}
-	var man f0Manifest
+	var man selectionManifest
 	if err := json.Unmarshal(data, &man); err != nil {
 		t.Fatalf("parse F0 selection manifest: %v", err)
 	}
@@ -272,19 +272,19 @@ func sdkProductBuildVersion(root string) (string, error) {
 	return build, nil
 }
 
-// f0Candidate is one SDK the host carries, named by everything the SDK says
+// sdkCandidate is one SDK the host carries, named by everything the SDK says
 // about itself.
-type f0Candidate struct {
+type sdkCandidate struct {
 	root    string
 	version string
 	build   string
 }
 
-func (c f0Candidate) String() string {
+func (c sdkCandidate) String() string {
 	return fmt.Sprintf("%s (version %s, build %s)", c.root, c.version, c.build)
 }
 
-// f0SearchSDKs enumerates the SDKs installed on this host. Symlinked
+// searchSDKs enumerates the SDKs installed on this host. Symlinked
 // duplicates collapse to one entry, because MacOSX.sdk is usually
 // MacOSX27.0.sdk under another name and counting it twice would make a search
 // look wider than it is. An SDK that cannot name itself is skipped: it can
@@ -297,11 +297,11 @@ func (c f0Candidate) String() string {
 // build like the rest. Without this the pinned name loses the dedupe to
 // whichever alias sorts first, and the pin's own path never appears among the
 // candidates it is compared against.
-func f0SearchSDKs(hint string) []f0Candidate {
-	var found []f0Candidate
+func searchSDKs(hint string) []sdkCandidate {
+	var found []sdkCandidate
 	seen := make(map[string]bool)
 	globbed := [][]string{{hint}}
-	for _, glob := range f0SDKSearchGlobs {
+	for _, glob := range sdkSearchGlobs {
 		matches, _ := filepath.Glob(glob)
 		sort.Strings(matches)
 		globbed = append(globbed, matches)
@@ -324,7 +324,7 @@ func f0SearchSDKs(hint string) []f0Candidate {
 			if err != nil {
 				continue
 			}
-			found = append(found, f0Candidate{root: cand, version: version, build: build})
+			found = append(found, sdkCandidate{root: cand, version: version, build: build})
 		}
 	}
 	return found
@@ -344,12 +344,12 @@ func f0SearchSDKs(hint string) []f0Candidate {
 // a summary of its bytes. Matching it means only that the right SDK is the one
 // being read. checkF0Selection still compares every frozen hash, and a build
 // match with a disagreeing digest is a failure and not a pass.
-func resolveF0SDK(man f0Manifest) (string, error) {
+func resolveF0SDK(man selectionManifest) (string, error) {
 	if man.SDK.Build == "" {
 		return "", fmt.Errorf("manifest pins no sdk.build; the frozen SDK has no identity to search for")
 	}
-	found := f0SearchSDKs(man.SDK.Path)
-	var matches []f0Candidate
+	found := searchSDKs(man.SDK.Path)
+	var matches []sdkCandidate
 	for _, c := range found {
 		if c.build != man.SDK.Build {
 			continue
@@ -384,10 +384,10 @@ func resolveF0SDK(man f0Manifest) (string, error) {
 	return matches[0].root, nil
 }
 
-// f0SDKRoot resolves the pinned SDK or skips with a named refusal. A host
+// selectionSDKRoot resolves the pinned SDK or skips with a named refusal. A host
 // without the frozen SDK cannot verify the freeze; that is a missing
 // toolchain, not a regression, so it must neither pass silently nor fail.
-func f0SDKRoot(t *testing.T, man f0Manifest) string {
+func selectionSDKRoot(t *testing.T, man selectionManifest) string {
 	t.Helper()
 	root, err := resolveF0SDK(man)
 	if err != nil {
@@ -396,14 +396,14 @@ func f0SDKRoot(t *testing.T, man f0Manifest) string {
 	return root
 }
 
-// f0SDKSearchGlobs are the places a macOS SDK is installed. They are globs
+// sdkSearchGlobs are the places a macOS SDK is installed. They are globs
 // rather than one path because a host carries as many as it has Xcodes.
-var f0SDKSearchGlobs = []string{
+var sdkSearchGlobs = []string{
 	"/Applications/Xcode*.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/*.sdk",
 	"/Library/Developer/CommandLineTools/SDKs/*.sdk",
 }
 
-// f0SecondSDK finds an SDK on this host whose BUILD differs from the one the
+// secondSDK finds an SDK on this host whose BUILD differs from the one the
 // manifest froze, for the teeth that need a different SDK to point at.
 //
 // It keys on build rather than version because build is what the pin now
@@ -421,10 +421,10 @@ var f0SDKSearchGlobs = []string{
 // A candidate carrying the scenario interfaces is preferred, so the readback
 // tooth fails on hashes that disagree rather than on a file that is absent.
 // Both are RED, but only the first is the failure that tooth is about.
-func f0SecondSDK(man f0Manifest) (f0Candidate, error) {
+func secondSDK(man selectionManifest) (sdkCandidate, error) {
 	var searched []string
-	var best f0Candidate
-	for _, c := range f0SearchSDKs(man.SDK.Path) {
+	var best sdkCandidate
+	for _, c := range searchSDKs(man.SDK.Path) {
 		searched = append(searched, c.String())
 		if c.build == man.SDK.Build {
 			continue
@@ -439,7 +439,7 @@ func f0SecondSDK(man f0Manifest) (f0Candidate, error) {
 	if best.root != "" {
 		return best, nil
 	}
-	return f0Candidate{}, fmt.Errorf("no SDK on this host carries a build other than the frozen %s; searched %s",
+	return sdkCandidate{}, fmt.Errorf("no SDK on this host carries a build other than the frozen %s; searched %s",
 		man.SDK.Build, strings.Join(searched, ", "))
 }
 
@@ -460,7 +460,7 @@ func sameSDK(t *testing.T, a, b string) bool {
 	return ra == rb
 }
 
-func f0ScenarioByID(t *testing.T, man f0Manifest, id string) *f0Scenario {
+func scenarioByID(t *testing.T, man selectionManifest, id string) *selectionScenario {
 	t.Helper()
 	for i := range man.Scenarios {
 		if man.Scenarios[i].ID == id {
@@ -475,13 +475,13 @@ func f0ScenarioByID(t *testing.T, man f0Manifest, id string) *f0Scenario {
 // an isolated copy. The manifest's scenarios share one backing array; without
 // a clone, one tooth's mutation would leak into the next and the readback
 // would fail for the wrong reason.
-func cloneManifest(t *testing.T, man f0Manifest) f0Manifest {
+func cloneManifest(t *testing.T, man selectionManifest) selectionManifest {
 	t.Helper()
 	data, err := json.Marshal(man)
 	if err != nil {
 		t.Fatalf("clone manifest: %v", err)
 	}
-	var out f0Manifest
+	var out selectionManifest
 	if err := json.Unmarshal(data, &out); err != nil {
 		t.Fatalf("clone manifest: %v", err)
 	}
@@ -499,7 +499,7 @@ func sha256Hex(data []byte) string {
 	return hex.EncodeToString(sum[:])
 }
 
-func (args f0CheckArgs) checkFileSHA256(path, want, label string) error {
+func (args selectionCheckArgs) checkFileSHA256(path, want, label string) error {
 	data, err := args.readFile(path)
 	if err != nil {
 		return fmt.Errorf("%s: read: %w", label, err)
@@ -537,7 +537,7 @@ func parseInterface(path, module string) ([]swiftinterface.Decl, error) {
 // hash or selector change, a model or oracle asset hash change, or a missing
 // expected identity. It runs before generation; in F0 no generation of these
 // modules exists because the interface header is refused.
-func checkF0Selection(args f0CheckArgs) error {
+func checkF0Selection(args selectionCheckArgs) error {
 	for i := range args.man.Scenarios {
 		s := &args.man.Scenarios[i]
 		iface := args.ifacePaths[s.Module]
@@ -666,7 +666,7 @@ func writeScratch(t *testing.T, name, content string) string {
 	return path
 }
 
-// f0Verify runs the gate's two halves in the one order they may run in, and
+// verifySelection runs the gate's two halves in the one order they may run in, and
 // reports how many files the second half opened.
 //
 // Identity first: the host is searched for the SDK carrying the frozen build,
@@ -678,19 +678,19 @@ func writeScratch(t *testing.T, name, content string) string {
 //
 // It exists as one function so the order can be asserted. reads is 0 for a
 // refusal exactly when the refusal came first.
-func f0Verify(man f0Manifest) (root string, reads int, err error) {
+func verifySelection(man selectionManifest) (root string, reads int, err error) {
 	root, err = resolveF0SDK(man)
 	if err != nil {
 		return "", reads, err
 	}
-	return root, reads, checkF0Selection(f0CheckArgs{man: man, sdkRoot: root, reads: &reads})
+	return root, reads, checkF0Selection(selectionCheckArgs{man: man, sdkRoot: root, reads: &reads})
 }
 
 // TestF0SelectionGate is the F0 gate: the frozen manifest and the live SDK
 // both read back from disk must agree on every frozen fact.
 func TestF0SelectionGate(t *testing.T) {
 	man := readF0Manifest(t)
-	args := f0CheckArgs{man: man, sdkRoot: f0SDKRoot(t, man)}
+	args := selectionCheckArgs{man: man, sdkRoot: selectionSDKRoot(t, man)}
 	if err := checkF0Selection(args); err != nil {
 		t.Fatalf("F0 selection readback RED: %v", err)
 	}
@@ -704,7 +704,7 @@ func TestF0SelectionGate(t *testing.T) {
 // fail the readback after mutation.
 func TestF0SelectionMutationTeeth(t *testing.T) {
 	man := readF0Manifest(t)
-	live := f0CheckArgs{man: man, sdkRoot: f0SDKRoot(t, man)}
+	live := selectionCheckArgs{man: man, sdkRoot: selectionSDKRoot(t, man)}
 	if err := checkF0Selection(live); err != nil {
 		t.Fatalf("live selection RED before teeth: %v", err)
 	}
@@ -712,7 +712,7 @@ func TestF0SelectionMutationTeeth(t *testing.T) {
 	t.Run("change input declaration (CryptoKit swiftinterface)", func(t *testing.T) {
 		args := live
 		args.man = cloneManifest(t, man)
-		ck := f0ScenarioByID(t, args.man, "CK-F0-1")
+		ck := scenarioByID(t, args.man, "CK-F0-1")
 		src := filepath.Join(live.sdkRoot, ck.InterfaceRelative)
 		data, err := os.ReadFile(src)
 		if err != nil {
@@ -764,7 +764,7 @@ func TestF0SelectionMutationTeeth(t *testing.T) {
 	t.Run("SDK interface hash (CryptoKit)", func(t *testing.T) {
 		args := live
 		args.man = cloneManifest(t, man)
-		ck := f0ScenarioByID(t, args.man, "CK-F0-1")
+		ck := scenarioByID(t, args.man, "CK-F0-1")
 		if ck.InterfaceSHA256 == "" {
 			t.Fatal("CryptoKit interface hash is empty; this tooth never applied")
 		}
@@ -777,7 +777,7 @@ func TestF0SelectionMutationTeeth(t *testing.T) {
 	t.Run("SDK interface hash (CoreML)", func(t *testing.T) {
 		args := live
 		args.man = cloneManifest(t, man)
-		ml := f0ScenarioByID(t, args.man, "ML-F0-1")
+		ml := scenarioByID(t, args.man, "ML-F0-1")
 		if ml.InterfaceSHA256 == "" {
 			t.Fatal("CoreML interface hash is empty; this tooth never applied")
 		}
@@ -788,7 +788,7 @@ func TestF0SelectionMutationTeeth(t *testing.T) {
 	})
 
 	t.Run("model hash (CoreML asset)", func(t *testing.T) {
-		ml := f0ScenarioByID(t, man, "ML-F0-1")
+		ml := scenarioByID(t, man, "ML-F0-1")
 		data, err := os.ReadFile(repoPath(ml.Model.Relative))
 		if err != nil {
 			t.Fatalf("read CoreML model: %v", err)
@@ -807,7 +807,7 @@ func TestF0SelectionMutationTeeth(t *testing.T) {
 	t.Run("oracle output hash vector (CryptoKit)", func(t *testing.T) {
 		args := live
 		args.man = cloneManifest(t, man)
-		ck := f0ScenarioByID(t, args.man, "CK-F0-1")
+		ck := scenarioByID(t, args.man, "CK-F0-1")
 		data, err := os.ReadFile(repoPath(ck.Oracle.Output))
 		if err != nil {
 			t.Fatalf("read CryptoKit oracle output: %v", err)
@@ -824,7 +824,7 @@ func TestF0SelectionMutationTeeth(t *testing.T) {
 	t.Run("expected identity (CryptoKit)", func(t *testing.T) {
 		args := live
 		args.man = cloneManifest(t, man)
-		ck := f0ScenarioByID(t, args.man, "CK-F0-1")
+		ck := scenarioByID(t, args.man, "CK-F0-1")
 		if ck.Oracle.ExpectedIdentity == "" {
 			t.Fatal("CryptoKit expected identity is empty; this tooth never applied")
 		}
@@ -837,7 +837,7 @@ func TestF0SelectionMutationTeeth(t *testing.T) {
 	t.Run("expected identity (CoreML)", func(t *testing.T) {
 		args := live
 		args.man = cloneManifest(t, man)
-		ml := f0ScenarioByID(t, args.man, "ML-F0-1")
+		ml := scenarioByID(t, args.man, "ML-F0-1")
 		if ml.Oracle.ExpectedIdentity == "" {
 			t.Fatal("CoreML expected identity is empty; this tooth never applied")
 		}
@@ -850,7 +850,7 @@ func TestF0SelectionMutationTeeth(t *testing.T) {
 
 // writeMutatedManifest writes man to a scratch file and returns the path, so
 // a tooth's mutation is read back from disk like any other frozen input.
-func writeMutatedManifest(t *testing.T, man f0Manifest) string {
+func writeMutatedManifest(t *testing.T, man selectionManifest) string {
 	t.Helper()
 	data, err := json.MarshalIndent(man, "", "  ")
 	if err != nil {
@@ -877,7 +877,7 @@ func TestF0SDKPinMutationTeeth(t *testing.T) {
 	// first came back green.
 	var frozen string
 	var host []string
-	for _, c := range f0SearchSDKs(man.SDK.Path) {
+	for _, c := range searchSDKs(man.SDK.Path) {
 		host = append(host, c.String())
 		if c.build == man.SDK.Build && frozen == "" {
 			frozen = c.root
@@ -958,7 +958,7 @@ func TestF0SDKPinMutationTeeth(t *testing.T) {
 		mut := cloneManifest(t, man)
 		mut.SDK.Build = absentBuild
 		got := readF0ManifestFile(t, writeMutatedManifest(t, mut))
-		_, reads, err := f0Verify(got)
+		_, reads, err := verifySelection(got)
 		if err == nil {
 			t.Fatal("the absent build did not refuse; this tooth never applied")
 		}
@@ -969,7 +969,7 @@ func TestF0SDKPinMutationTeeth(t *testing.T) {
 		}
 		// And the control: the same call on the unmutated manifest must read
 		// something, or a count of zero above would mean nothing.
-		if _, reads, err := f0Verify(man); err != nil || reads == 0 {
+		if _, reads, err := verifySelection(man); err != nil || reads == 0 {
 			t.Fatalf("unmutated verify read %d files (err=%v); the read counter is not wired to the content half", reads, err)
 		}
 	})
@@ -979,10 +979,10 @@ func TestF0SDKPinMutationTeeth(t *testing.T) {
 		// the gate has been reduced to trusting metadata, which is exactly
 		// the reading this shape must not permit.
 		mut := cloneManifest(t, man)
-		ck := f0ScenarioByID(t, mut, "CK-F0-1")
+		ck := scenarioByID(t, mut, "CK-F0-1")
 		ck.InterfaceSHA256 = strings.Repeat("0", 64)
 		got := readF0ManifestFile(t, writeMutatedManifest(t, mut))
-		root, reads, err := f0Verify(got)
+		root, reads, err := verifySelection(got)
 		if root != frozen {
 			t.Fatalf("resolved to %s, want %s; this tooth needs the build to MATCH", root, frozen)
 		}
@@ -994,7 +994,7 @@ func TestF0SDKPinMutationTeeth(t *testing.T) {
 		}
 	})
 
-	second, secondErr := f0SecondSDK(man)
+	second, secondErr := secondSDK(man)
 
 	t.Run("an SDK with a different build is refused, whatever it is pinned at", func(t *testing.T) {
 		if secondErr != nil {
@@ -1005,7 +1005,7 @@ func TestF0SDKPinMutationTeeth(t *testing.T) {
 		mut.SDK.Version = second.version
 		mut.SDK.Build = second.build
 		got := readF0ManifestFile(t, writeMutatedManifest(t, mut))
-		root, reads, err := f0Verify(got)
+		root, reads, err := verifySelection(got)
 		if err == nil {
 			t.Fatalf("verifying against %s left the gate green; the frozen hashes belong to %s", second, frozen)
 		}

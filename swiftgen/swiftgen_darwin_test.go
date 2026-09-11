@@ -254,7 +254,7 @@ func generate(t *testing.T) (*Result, string) {
 	writeT2aExistentialGate(t, outDir)
 	writeB4Gate(t, outDir)
 	writeA1AsyncGate(t, outDir)
-	writeF2AsyncGate(t, outDir)
+	writeAsyncGateFixture(t, outDir)
 	writePlan013Gate(t, outDir)
 	writeTypeLowerGate(t, outDir)
 	writeEnumPropGate(t, outDir)
@@ -665,18 +665,18 @@ func writeA1AsyncGate(t *testing.T, dir string) {
 	}
 }
 
-// f2AsyncGate is the fixture's own gate over the generated async bindings of
+// asyncGateFixture is the fixture's own gate over the generated async bindings of
 // the shapes F2 lifted, carried beside the generated files for the reason the
 // close-order gate is: it reads the fixture's F2xBox deinit counter and drives
 // its handshake, and the differential is blind to both -- a call that read a
 // freed receiver answers a number too, and a leaked +1 answers correctly.
 //
 //go:embed testdata/f2async/zz_f2async_test.go
-var f2AsyncGate []byte
+var asyncGateFixture []byte
 
-func writeF2AsyncGate(t *testing.T, dir string) {
+func writeAsyncGateFixture(t *testing.T, dir string) {
 	t.Helper()
-	if err := os.WriteFile(filepath.Join(dir, "zz_f2async_test.go"), f2AsyncGate, 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "zz_f2async_test.go"), asyncGateFixture, 0o644); err != nil {
 		t.Fatal(err)
 	}
 }

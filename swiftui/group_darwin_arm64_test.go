@@ -33,9 +33,9 @@ func TestGroupPassthrough(t *testing.T) {
 		err := Run(func(a *App) error {
 			// Bridge fixture inputs: bridge-produced children, array pinned
 			// for the bridge call (see U1 double-boxing finding).
-			b1 := s1OracleString(t, o.text, "G00", o)
+			b1 := oracleString(t, o.text, "G00", o)
 			defer o.releaseView(t, b1)
-			b2 := s1OracleString(t, o.text, "G01", o)
+			b2 := oracleString(t, o.text, "G01", o)
 			defer o.releaseView(t, b2)
 			kids := []uintptr{b1, b2}
 			var kidsPin runtime.Pinner

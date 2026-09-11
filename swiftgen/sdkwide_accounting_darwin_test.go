@@ -22,7 +22,7 @@ import (
 )
 
 //go:embed testdata/f2-discovery-baseline.json
-var f2BaselineFS embed.FS
+var accountingBaselineFS embed.FS
 
 // F2 SDK-wide accounting (roadmap :205): discover every public
 // .swiftinterface in the selected SDK, parse, classify, emit per-module and
@@ -30,7 +30,7 @@ var f2BaselineFS embed.FS
 // reason histogram, and deterministic replay. Accounting only — no
 // Generate() runs here (clause 1). Parser failure is a LOUD module failure.
 
-type f2ModuleReport struct {
+type moduleReport struct {
 	Path                 string         `json:"path"`
 	SHA256               string         `json:"sha256"`
 	Module               string         `json:"module,omitempty"`
@@ -45,7 +45,7 @@ type f2ModuleReport struct {
 	// the report-visible witness that the indices really were 0..N-1 once
 	// each: any duplicated, missing or reordered index changes it.
 	IndexDigest string `json:"index_digest,omitempty"`
-	// indices is the raw sequence f2ValidateIndexSeq checks. Not
+	// indices is the raw sequence validateIndexSeq checks. Not
 	// serialized (284k entries SDK-wide); the digest is what travels.
 	indices []int
 
@@ -55,19 +55,19 @@ type f2ModuleReport struct {
 	DuplicateOf string `json:"duplicate_of,omitempty"`
 }
 
-type f2Report struct {
-	SDK        string           `json:"sdk"`
-	Modules    []f2ModuleReport `json:"modules"`
-	TotalDecls int              `json:"total_decls"`
-	TotalOK    int              `json:"total_parsed_ok"`
-	TotalFail  int              `json:"total_parse_failures"`
+type accountingReport struct {
+	SDK        string         `json:"sdk"`
+	Modules    []moduleReport `json:"modules"`
+	TotalDecls int            `json:"total_decls"`
+	TotalOK    int            `json:"total_parsed_ok"`
+	TotalFail  int            `json:"total_parse_failures"`
 }
 
-// f2CheckBaseline compares the REAL walk against the committed discovery
+// checkBaseline compares the REAL walk against the committed discovery
 // baseline (swiftgen/testdata/f2-discovery-baseline.json, SDK-relative
 // paths). Missing = the walk narrowed; extra = baseline stale. Either way
 // the gate goes RED — this is the tooth aimed at discovery itself.
-var f2DupTwins map[string]string
+var dupTwins map[string]string
 
 // errF2ForeignSDK reports that no discovery corpus names the measured SDK.
 // It is a fact about the evidence set: the caller abstains rather than using
@@ -84,18 +84,18 @@ var errF2ForeignSDK = errors.New("F2 discovery baseline: no corpus for measured 
 // and remain a provenance gap; they did not author this discovery population.
 // In particular, m4max's SDK 27.0/26A5406c and Swift 1.168.6 are a different
 // measured identity, not a substitute with the same marketing version.
-type f2BaselineSet struct {
-	SchemaVersion int                `json:"schema_version"`
-	Corpora       []f2BaselineCorpus `json:"corpora"`
+type baselineSet struct {
+	SchemaVersion int              `json:"schema_version"`
+	Corpora       []baselineCorpus `json:"corpora"`
 }
 
-type f2BaselineCorpus struct {
-	Provenance        f2BaselineProvenance `json:"provenance"`
-	Interfaces        []string             `json:"interfaces"`
-	CryptexDuplicates []map[string]string  `json:"cryptex_duplicates"`
+type baselineCorpus struct {
+	Provenance        baselineProvenance  `json:"provenance"`
+	Interfaces        []string            `json:"interfaces"`
+	CryptexDuplicates []map[string]string `json:"cryptex_duplicates"`
 }
 
-type f2BaselineProvenance struct {
+type baselineProvenance struct {
 	Kind       string `json:"kind"`
 	Host       string `json:"host"`
 	SDKRoot    string `json:"sdk_root"`
@@ -103,36 +103,36 @@ type f2BaselineProvenance struct {
 	SDKBuild   string `json:"sdk_build"`
 }
 
-func readF2BaselineSet(raw []byte) (f2BaselineSet, error) {
-	var set f2BaselineSet
+func readF2BaselineSet(raw []byte) (baselineSet, error) {
+	var set baselineSet
 	if err := json.Unmarshal(raw, &set); err != nil {
-		return f2BaselineSet{}, fmt.Errorf("parse F2 discovery baselines: %w", err)
+		return baselineSet{}, fmt.Errorf("parse F2 discovery baselines: %w", err)
 	}
 	if set.SchemaVersion != 2 {
-		return f2BaselineSet{}, fmt.Errorf("F2 discovery baseline schema version %d, want 2", set.SchemaVersion)
+		return baselineSet{}, fmt.Errorf("F2 discovery baseline schema version %d, want 2", set.SchemaVersion)
 	}
 	if len(set.Corpora) == 0 {
-		return f2BaselineSet{}, fmt.Errorf("F2 discovery baseline has no corpora: instrument broken, not a pass")
+		return baselineSet{}, fmt.Errorf("F2 discovery baseline has no corpora: instrument broken, not a pass")
 	}
 	seen := make(map[string]bool)
 	for i, corpus := range set.Corpora {
 		p := corpus.Provenance
 		if p.Kind == "" || p.Host == "" || p.SDKRoot == "" || p.SDKVersion == "" || p.SDKBuild == "" {
-			return f2BaselineSet{}, fmt.Errorf("F2 discovery corpus %d has incomplete provenance", i)
+			return baselineSet{}, fmt.Errorf("F2 discovery corpus %d has incomplete provenance", i)
 		}
 		if len(corpus.Interfaces) == 0 {
-			return f2BaselineSet{}, fmt.Errorf("F2 discovery corpus %s/%s has zero interfaces: instrument broken, not a pass", p.SDKVersion, p.SDKBuild)
+			return baselineSet{}, fmt.Errorf("F2 discovery corpus %s/%s has zero interfaces: instrument broken, not a pass", p.SDKVersion, p.SDKBuild)
 		}
 		key := p.SDKVersion + "/" + p.SDKBuild
 		if seen[key] {
-			return f2BaselineSet{}, fmt.Errorf("F2 discovery baseline has duplicate corpus identity %s", key)
+			return baselineSet{}, fmt.Errorf("F2 discovery baseline has duplicate corpus identity %s", key)
 		}
 		seen[key] = true
 	}
 	return set, nil
 }
 
-func selectF2Baseline(set f2BaselineSet, version, build string) (f2BaselineCorpus, error) {
+func selectF2Baseline(set baselineSet, version, build string) (baselineCorpus, error) {
 	var available []string
 	for _, corpus := range set.Corpora {
 		p := corpus.Provenance
@@ -143,11 +143,11 @@ func selectF2Baseline(set f2BaselineSet, version, build string) (f2BaselineCorpu
 		}
 	}
 	sort.Strings(available)
-	return f2BaselineCorpus{}, fmt.Errorf("%w: measured SDK %s/%s; available corpora: %s; no default is permitted",
+	return baselineCorpus{}, fmt.Errorf("%w: measured SDK %s/%s; available corpora: %s; no default is permitted",
 		errF2ForeignSDK, version, build, strings.Join(available, ", "))
 }
 
-func f2SDKValue(arg string) (string, error) {
+func sdkArgValue(arg string) (string, error) {
 	out, err := exec.Command("xcrun", "--sdk", "macosx", arg).Output()
 	if err != nil {
 		return "", fmt.Errorf("xcrun %s: %w", arg, err)
@@ -155,23 +155,23 @@ func f2SDKValue(arg string) (string, error) {
 	return strings.TrimSpace(string(out)), nil
 }
 
-func f2CheckBaseline(discovered []string, sdk string) error {
-	raw, err := f2BaselineFS.ReadFile("testdata/f2-discovery-baseline.json")
+func checkBaseline(discovered []string, sdk string) error {
+	raw, err := accountingBaselineFS.ReadFile("testdata/f2-discovery-baseline.json")
 	if err != nil {
 		return fmt.Errorf("read discovery baseline: %w", err)
 	}
-	liveVersion, err := f2SDKValue("--show-sdk-version")
+	liveVersion, err := sdkArgValue("--show-sdk-version")
 	if err != nil {
 		return err
 	}
-	liveBuild, err := f2SDKValue("--show-sdk-build-version")
+	liveBuild, err := sdkArgValue("--show-sdk-build-version")
 	if err != nil {
 		return err
 	}
-	return f2CheckBaselineData(discovered, sdk, raw, liveVersion, liveBuild)
+	return checkBaselineData(discovered, sdk, raw, liveVersion, liveBuild)
 }
 
-func f2CheckBaselineData(discovered []string, sdk string, raw []byte, version, build string) error {
+func checkBaselineData(discovered []string, sdk string, raw []byte, version, build string) error {
 	set, err := readF2BaselineSet(raw)
 	if err != nil {
 		return err
@@ -212,7 +212,7 @@ func f2CheckBaselineData(discovered []string, sdk string, raw []byte, version, b
 			}
 		}
 	}
-	f2DupTwins = twins
+	dupTwins = twins
 	sort.Strings(missing)
 	sort.Strings(extra)
 	if len(missing) > 0 || len(extra) > 0 {
@@ -237,10 +237,10 @@ func sdkRoot(t *testing.T) string {
 	return strings.TrimSpace(string(out))
 }
 
-// f2WalkRoot is THE enumerator. Both the real SDK discovery and the
+// walkSDKRoot is THE enumerator. Both the real SDK discovery and the
 // planted-decoy check call it, so a decoy the enumerator cannot see is a
 // decoy the SDK walk cannot see either.
-func f2WalkRoot(root string) ([]string, error) {
+func walkSDKRoot(root string) ([]string, error) {
 	var found []string
 	err := filepath.Walk(root, func(p string, info os.FileInfo, err error) error {
 		if err == nil && strings.HasSuffix(p, ".swiftinterface") {
@@ -255,7 +255,7 @@ func f2WalkRoot(root string) ([]string, error) {
 	return found, nil
 }
 
-func f2Discover(t *testing.T) []string {
+func discoverModules(t *testing.T) []string {
 	t.Helper()
 	sdkOut, err := exec.Command("xcrun", "--show-sdk-path").Output()
 	if err != nil {
@@ -263,7 +263,7 @@ func f2Discover(t *testing.T) []string {
 	}
 	sdk := strings.TrimSpace(string(sdkOut))
 	root := sdk
-	found, err := f2WalkRoot(root)
+	found, err := walkSDKRoot(root)
 	if err != nil {
 		t.Fatalf("walk %s: %v", root, err)
 	}
@@ -274,10 +274,10 @@ func f2Discover(t *testing.T) []string {
 	return found
 }
 
-func f2Render(mods []f2ModuleReport) ([]byte, error) {
-	sorted := append([]f2ModuleReport(nil), mods...)
+func renderAccountingReport(mods []moduleReport) ([]byte, error) {
+	sorted := append([]moduleReport(nil), mods...)
 	sort.Slice(sorted, func(i, j int) bool { return sorted[i].Path < sorted[j].Path })
-	rep := f2Report{Modules: sorted}
+	rep := accountingReport{Modules: sorted}
 	for _, m := range mods {
 		if m.ParseError == "" {
 			rep.TotalOK++
@@ -298,14 +298,14 @@ func f2Render(mods []f2ModuleReport) ([]byte, error) {
 	return b, nil
 }
 
-// f2ValidateIndexSeq is the exact-accounting validator: a module's
+// validateIndexSeq is the exact-accounting validator: a module's
 // declaration indices must be exactly 0..len-1, each appearing once. A
 // duplicated index, a gap, or an out-of-range index is an accounting
 // failure, not a rounding error. This is the REAL validator — the
 // duplicate-index tooth feeds it a REAL module's index sequence with one
 // entry duplicated, so the tooth exercises this function and not a
 // closure written beside its own assertion.
-func f2ValidateIndexSeq(indices []int) error {
+func validateIndexSeq(indices []int) error {
 	seen := make([]bool, len(indices))
 	for _, i := range indices {
 		if i < 0 || i >= len(indices) {
@@ -324,7 +324,7 @@ func f2ValidateIndexSeq(indices []int) error {
 	return nil
 }
 
-func f2IndexDigest(indices []int) string {
+func indexDigest(indices []int) string {
 	h := sha256.New()
 	for _, i := range indices {
 		fmt.Fprintf(h, "%d\n", i)
@@ -332,9 +332,9 @@ func f2IndexDigest(indices []int) string {
 	return hex.EncodeToString(h.Sum(nil))
 }
 
-func f2AccountOne(path string) f2ModuleReport {
+func accountOneModule(path string) moduleReport {
 	raw, err := os.ReadFile(path)
-	m := f2ModuleReport{Path: path}
+	m := moduleReport{Path: path}
 	if err != nil {
 		m.ParseError = err.Error()
 		return m
@@ -405,7 +405,7 @@ func f2AccountOne(path string) f2ModuleReport {
 		m.OriginallyDefinedInN += strings.Count(line, "@_originallyDefinedIn")
 	}
 	sort.Strings(m.ExportedImports)
-	m.IndexDigest = f2IndexDigest(m.indices)
+	m.IndexDigest = indexDigest(m.indices)
 	return m
 }
 
@@ -413,22 +413,22 @@ func f2AccountOne(path string) f2ModuleReport {
 // render. Determinism tooth: rendering from a REVERSED copy of the discovery
 // order must produce byte-identical output.
 func TestF2SDKWideAccounting(t *testing.T) {
-	files := f2Discover(t)
-	if err := f2CheckBaseline(files, sdkRoot(t)); err != nil {
+	files := discoverModules(t)
+	if err := checkBaseline(files, sdkRoot(t)); err != nil {
 		if errors.Is(err, errF2ForeignSDK) {
 			fixture.Foreign(t, "%v; re-derive the baseline on this host to record a second SDK", err)
 			return
 		}
 		t.Fatal(err)
 	}
-	var mods []f2ModuleReport
+	var mods []moduleReport
 	failures := 0
 	indexValidated, indexedDecls := 0, 0
 	for _, p := range files {
-		m := f2AccountOne(p)
-		if root := sdkRoot(t); f2DupTwins != nil {
+		m := accountOneModule(p)
+		if root := sdkRoot(t); dupTwins != nil {
 			if rel, err := filepath.Rel(root, p); err == nil {
-				if twin, ok := f2DupTwins[rel]; ok {
+				if twin, ok := dupTwins[rel]; ok {
 					m.DuplicateOf = twin
 					m.DeclCount = 0 // counted once via its Frameworks twin
 					m.Kinds = nil
@@ -440,7 +440,7 @@ func TestF2SDKWideAccounting(t *testing.T) {
 			failures++
 			t.Logf("MODULE FAILURE: %s: %s", m.Path, m.ParseError)
 		} else {
-			if err := f2ValidateIndexSeq(m.indices); err != nil {
+			if err := validateIndexSeq(m.indices); err != nil {
 				t.Errorf("F2 exact accounting: %s: %v", m.Path, err)
 			}
 			indexValidated++
@@ -457,15 +457,15 @@ func TestF2SDKWideAccounting(t *testing.T) {
 	if failures > 0 {
 		t.Errorf("F2: %d of %d modules failed to parse — parser failure is module failure, never zero declarations", failures, len(files))
 	}
-	fwd, err := f2Render(append([]f2ModuleReport(nil), mods...))
+	fwd, err := renderAccountingReport(append([]moduleReport(nil), mods...))
 	if err != nil {
 		t.Fatal(err)
 	}
-	rev := append([]f2ModuleReport(nil), mods...)
+	rev := append([]moduleReport(nil), mods...)
 	for i, j := 0, len(rev)-1; i < j; i, j = i+1, j-1 {
 		rev[i], rev[j] = rev[j], rev[i]
 	}
-	back, err := f2Render(rev)
+	back, err := renderAccountingReport(rev)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -475,10 +475,10 @@ func TestF2SDKWideAccounting(t *testing.T) {
 	// The prereg says SHUFFLE, and a reversal is one specific permutation.
 	// Three seeded shuffles, each of which must preserve output bytes.
 	for seed := int64(1); seed <= 3; seed++ {
-		shuf := append([]f2ModuleReport(nil), mods...)
+		shuf := append([]moduleReport(nil), mods...)
 		r := rand.New(rand.NewSource(seed))
 		r.Shuffle(len(shuf), func(i, j int) { shuf[i], shuf[j] = shuf[j], shuf[i] })
-		got, err := f2Render(shuf)
+		got, err := renderAccountingReport(shuf)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -494,9 +494,9 @@ func TestF2SDKWideAccounting(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Logf("F2 report written: %s (%d bytes)", out, len(fwd))
-	f2PlantedPositives(t, files, mods)
+	plantedPositives(t, files, mods)
 
-	var rep f2Report
+	var rep accountingReport
 	if err := json.Unmarshal(fwd, &rep); err != nil {
 		t.Fatal(err)
 	}
@@ -507,7 +507,7 @@ func TestF2SDKWideAccounting(t *testing.T) {
 // these run against synthetic fixtures so they stay fast and hermetic.
 // TestF2BaselineSDKVerdict plants the boundary the abstention introduced.
 //
-// f2CheckBaseline used to answer "this host has a different SDK" and "discovery
+// checkBaseline used to answer "this host has a different SDK" and "discovery
 // narrowed on this host" with the same RED, so the gate could not be green on a
 // second machine and `go test ./...` could not exit 0 there. It now abstains for
 // the first. The risk that creates is the opposite one: an abstention wide
@@ -516,12 +516,12 @@ func TestF2SDKWideAccounting(t *testing.T) {
 // Both directions are asserted here against the live SDK, so a change to either
 // branch fails immediately rather than at the next host.
 func TestF2BaselineSDKVerdict(t *testing.T) {
-	files := f2Discover(t)
+	files := discoverModules(t)
 	root := sdkRoot(t)
 
 	// Null control: this host's own SDK must NOT abstain, or the gate above
 	// would be skipped rather than performed everywhere.
-	if err := f2CheckBaseline(files, root); err != nil {
+	if err := checkBaseline(files, root); err != nil {
 		if errors.Is(err, errF2ForeignSDK) {
 			t.Fatalf("the recording host abstained from its own baseline: %v", err)
 		}
@@ -535,7 +535,7 @@ func TestF2BaselineSDKVerdict(t *testing.T) {
 		t.Fatalf("discovery found %d interfaces: too few to narrow, instrument broken", len(files))
 	}
 	narrowed := files[1:]
-	err := f2CheckBaseline(narrowed, root)
+	err := checkBaseline(narrowed, root)
 	switch {
 	case err == nil:
 		t.Fatalf("dropping %q from discovery left the baseline gate green; abstaining for a foreign SDK "+
@@ -545,15 +545,15 @@ func TestF2BaselineSDKVerdict(t *testing.T) {
 	}
 	t.Logf("planted narrowed walk stayed RED: %v", err)
 
-	// Restore the real twin map: f2CheckBaseline sets package state, and the
+	// Restore the real twin map: checkBaseline sets package state, and the
 	// narrowed call above recomputed it from a short population.
-	if err := f2CheckBaseline(files, root); err != nil {
+	if err := checkBaseline(files, root); err != nil {
 		t.Fatalf("restoring baseline state failed: %v", err)
 	}
 }
 
 func TestF2BaselineSelectorControls(t *testing.T) {
-	raw, err := f2BaselineFS.ReadFile("testdata/f2-discovery-baseline.json")
+	raw, err := accountingBaselineFS.ReadFile("testdata/f2-discovery-baseline.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -608,11 +608,11 @@ func TestF2BaselineSelectorControls(t *testing.T) {
 			for i, rel := range corpus.Interfaces {
 				discovered[i] = filepath.Join(root, rel)
 			}
-			if err := f2CheckBaselineData(discovered, root, raw, p.SDKVersion, p.SDKBuild); err != nil {
+			if err := checkBaselineData(discovered, root, raw, p.SDKVersion, p.SDKBuild); err != nil {
 				t.Fatalf("SDK %s/%s planted null control red: %v", p.SDKVersion, p.SDKBuild, err)
 			}
 			missing := corpus.Interfaces[0]
-			err := f2CheckBaselineData(discovered[1:], root, raw, p.SDKVersion, p.SDKBuild)
+			err := checkBaselineData(discovered[1:], root, raw, p.SDKVersion, p.SDKBuild)
 			if err == nil || errors.Is(err, errF2ForeignSDK) || !strings.Contains(err.Error(), missing) {
 				t.Fatalf("SDK %s/%s selected content mismatch = %v; want RED naming %q, never foreign-SDK abstention",
 					p.SDKVersion, p.SDKBuild, err, missing)
@@ -652,7 +652,7 @@ public struct F2Fixture {
 	if err := os.WriteFile(good, []byte(iface), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if m := f2AccountOne(good); m.ParseError != "" || m.DeclCount == 0 {
+	if m := accountOneModule(good); m.ParseError != "" || m.DeclCount == 0 {
 		t.Fatalf("fixture control failed: %+v", m)
 	}
 
@@ -661,7 +661,7 @@ public struct F2Fixture {
 		if err := os.WriteFile(trunc, []byte(iface[:len(iface)/2]), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		if m := f2AccountOne(trunc); m.ParseError == "" {
+		if m := accountOneModule(trunc); m.ParseError == "" {
 			t.Fatal("truncated interface parsed clean — parser failure was silent")
 		}
 	})
@@ -672,7 +672,7 @@ public struct F2Fixture {
 		if err := os.WriteFile(nohdr, []byte(strings.Join(lines[1:], "")), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		if m := f2AccountOne(nohdr); m.ParseError == "" {
+		if m := accountOneModule(nohdr); m.ParseError == "" {
 			t.Fatal("header-less interface parsed clean — provenance unanchored")
 		}
 	})
@@ -682,21 +682,21 @@ public struct F2Fixture {
 		// REAL index sequence of the fixture above. The earlier version of
 		// this subtest defined its own map-based checker beside its own
 		// assertion and so could never fail.
-		m := f2AccountOne(good)
+		m := accountOneModule(good)
 		if m.ParseError != "" || len(m.indices) == 0 {
 			t.Fatalf("control: fixture did not yield an index sequence: %+v", m)
 		}
-		if err := f2ValidateIndexSeq(m.indices); err != nil {
+		if err := validateIndexSeq(m.indices); err != nil {
 			t.Fatalf("control red: clean index sequence rejected: %v", err)
 		}
 		dup := append([]int(nil), m.indices...)
 		dup[len(dup)-1] = dup[0]
-		if err := f2ValidateIndexSeq(dup); err == nil {
+		if err := validateIndexSeq(dup); err == nil {
 			t.Fatal("duplicate declaration index not rejected by exact-accounting validator")
 		}
 		gap := append([]int(nil), m.indices...)
 		gap[0] = len(gap) // out of range, leaving index 0 missing
-		if err := f2ValidateIndexSeq(gap); err == nil {
+		if err := validateIndexSeq(gap); err == nil {
 			t.Fatal("out-of-range declaration index not rejected by exact-accounting validator")
 		}
 	})
@@ -767,7 +767,7 @@ public struct F2Fixture {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if cerr := f2CheckBaseline(narrow, sdk); cerr == nil {
+		if cerr := checkBaseline(narrow, sdk); cerr == nil {
 			t.Fatal("narrowed real walk did NOT go red — discovery gate cannot see its own boundary")
 		} else {
 			t.Logf("narrowed walk correctly went red: %v", cerr)
@@ -776,16 +776,16 @@ public struct F2Fixture {
 	fmt.Fprintln(os.Stderr, "swiftgo F2 teeth green")
 }
 
-// f2PlantedPositives runs INSIDE TestF2SDKWideAccounting so the gate cannot
+// plantedPositives runs INSIDE TestF2SDKWideAccounting so the gate cannot
 // report PASS without, in the same run, (a) its enumerator finding a planted
 // decoy and (b) its checkers firing RED on planted violations. Every plant is
 // built from a REAL discovered interface and fed to the REAL functions the
 // gate uses; none of them is a closure written next to its own assertion.
-func f2PlantedPositives(t *testing.T, files []string, mods []f2ModuleReport) {
+func plantedPositives(t *testing.T, files []string, mods []moduleReport) {
 	t.Helper()
 	// Pick a real, substantial, successfully-parsed interface.
 	var src string
-	var srcMod f2ModuleReport
+	var srcMod moduleReport
 	for _, m := range mods {
 		if m.ParseError == "" && m.DuplicateOf == "" && m.DeclCount > 100 {
 			src, srcMod = m.Path, m
@@ -802,8 +802,8 @@ func f2PlantedPositives(t *testing.T, files []string, mods []f2ModuleReport) {
 	t.Logf("planted-positive source: %s (%d decls)", src, srcMod.DeclCount)
 
 	// PLANT 1 (decoy) — the enumerator must FIND it. A copy of a real
-	// interface placed under a fresh root: f2WalkRoot must return it, and
-	// f2AccountOne must parse it clean with the same declaration count and
+	// interface placed under a fresh root: walkSDKRoot must return it, and
+	// accountOneModule must parse it clean with the same declaration count and
 	// the same index digest as the original.
 	root := t.TempDir()
 	deep := filepath.Join(root, "System", "Library", "Frameworks", "Decoy.framework", "Modules", "Decoy.swiftmodule")
@@ -814,14 +814,14 @@ func f2PlantedPositives(t *testing.T, files []string, mods []f2ModuleReport) {
 	if err := os.WriteFile(decoy, raw, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	seen, err := f2WalkRoot(root)
+	seen, err := walkSDKRoot(root)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(seen) != 1 || seen[0] != decoy {
 		t.Fatalf("PLANTED DECOY NOT FOUND: enumerator returned %v, want [%s]", seen, decoy)
 	}
-	dm := f2AccountOne(decoy)
+	dm := accountOneModule(decoy)
 	if dm.ParseError != "" {
 		t.Fatalf("PLANTED DECOY NOT PARSED: %s", dm.ParseError)
 	}
@@ -838,7 +838,7 @@ func f2PlantedPositives(t *testing.T, files []string, mods []f2ModuleReport) {
 	if err := os.WriteFile(bad, raw[:len(raw)*2/3], 0o644); err != nil {
 		t.Fatal(err)
 	}
-	bm := f2AccountOne(bad)
+	bm := accountOneModule(bad)
 	if bm.ParseError == "" {
 		t.Fatal("PLANTED VIOLATION NOT CAUGHT: truncated real interface parsed clean")
 	}
@@ -846,11 +846,11 @@ func f2PlantedPositives(t *testing.T, files []string, mods []f2ModuleReport) {
 		t.Fatalf("PLANTED VIOLATION MISREPORTED: failed module carries DeclCount=%d", bm.DeclCount)
 	}
 	// ...and the renderer must count it as a failure, not as a silent zero.
-	probe, err := f2Render([]f2ModuleReport{bm})
+	probe, err := renderAccountingReport([]moduleReport{bm})
 	if err != nil {
 		t.Fatal(err)
 	}
-	var pr f2Report
+	var pr accountingReport
 	if err := json.Unmarshal(probe, &pr); err != nil {
 		t.Fatal(err)
 	}
@@ -862,17 +862,17 @@ func f2PlantedPositives(t *testing.T, files []string, mods []f2ModuleReport) {
 	// PLANT 3 (violation) — a duplicated declaration index in a REAL
 	// module's REAL index sequence must be rejected by the REAL validator,
 	// and the unmodified sequence must validate clean (control).
-	if err := f2ValidateIndexSeq(srcMod.indices); err != nil {
+	if err := validateIndexSeq(srcMod.indices); err != nil {
 		t.Fatalf("control red: real index sequence rejected: %v", err)
 	}
 	dup := append([]int(nil), srcMod.indices...)
 	dup[len(dup)-1] = dup[0]
-	if err := f2ValidateIndexSeq(dup); err == nil {
+	if err := validateIndexSeq(dup); err == nil {
 		t.Fatal("PLANTED VIOLATION NOT CAUGHT: duplicated declaration index accepted by exact-accounting validator")
 	} else {
 		t.Logf("planted duplicate index RED: %v", err)
 	}
-	if f2IndexDigest(dup) == srcMod.IndexDigest {
+	if indexDigest(dup) == srcMod.IndexDigest {
 		t.Fatal("PLANTED VIOLATION INVISIBLE: duplicated index left the report digest unchanged")
 	}
 }

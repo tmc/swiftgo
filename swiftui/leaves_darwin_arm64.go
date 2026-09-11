@@ -16,7 +16,7 @@ func (a *App) Image(systemName string) (*View, error) {
 	if a == nil || a.rt == nil {
 		return nil, errors.New("swiftui: nil app")
 	}
-	typ, witness, err := a.s1ViewType(s1TypeImage, "Image")
+	typ, witness, err := a.viewType(s1TypeImage, "Image")
 	if err != nil {
 		return nil, err
 	}
@@ -45,29 +45,29 @@ func (a *App) Image(systemName string) (*View, error) {
 
 // Rectangle returns a rectangle filled with the current foreground style.
 func (a *App) Rectangle() (*View, error) {
-	return a.s1Leaf(s1TypeRectangle, "Rectangle", s1RectangleInit)
+	return a.leafView(s1TypeRectangle, "Rectangle", s1RectangleInit)
 }
 
 // Circle returns a circle filled with the current foreground style.
 func (a *App) Circle() (*View, error) {
-	return a.s1Leaf(s1TypeCircle, "Circle", s1CircleInit)
+	return a.leafView(s1TypeCircle, "Circle", s1CircleInit)
 }
 
 // Divider returns a visual separator.
 func (a *App) Divider() (*View, error) {
-	return a.s1Leaf(s1TypeDivider, "Divider", s1DividerInit)
+	return a.leafView(s1TypeDivider, "Divider", s1DividerInit)
 }
 
 // EmptyView returns a view with no content.
 func (a *App) EmptyView() (*View, error) {
-	return a.s1Leaf(s1TypeEmptyView, "EmptyView", s1EmptyViewInit)
+	return a.leafView(s1TypeEmptyView, "EmptyView", s1EmptyViewInit)
 }
 
-func (a *App) s1Leaf(mangled, name string, spec s1CallSpec) (*View, error) {
+func (a *App) leafView(mangled, name string, spec s1CallSpec) (*View, error) {
 	if a == nil || a.rt == nil {
 		return nil, errors.New("swiftui: nil app")
 	}
-	typ, witness, err := a.s1ViewType(mangled, name)
+	typ, witness, err := a.viewType(mangled, name)
 	if err != nil {
 		return nil, err
 	}
@@ -96,7 +96,7 @@ func (a *App) s1Leaf(mangled, name string, spec s1CallSpec) (*View, error) {
 	return a.erase(value, typ, witness)
 }
 
-func (a *App) s1ViewType(mangled, name string) (swiftruntime.Type, uintptr, error) {
+func (a *App) viewType(mangled, name string) (swiftruntime.Type, uintptr, error) {
 	typ, err := a.rt.TypeByMangledName(mangled)
 	if err != nil {
 		return swiftruntime.Type{}, 0, err

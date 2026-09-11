@@ -9,8 +9,8 @@ import (
 
 // The F1 gates every case below runs.
 const (
-	f1Gate          = "TestF1CoreAIClassStatic"
-	f1OwnershipGate = "TestF1ClassStaticOwnershipIsObservable"
+	classStaticGate          = "TestF1CoreAIClassStatic"
+	classStaticOwnershipGate = "TestF1ClassStaticOwnershipIsObservable"
 )
 
 // TestF1CoreAIMutationTeeth is F1's mutation gate over the class-static call.
@@ -35,7 +35,7 @@ func TestF1CoreAIMutationTeeth(t *testing.T) {
 		t.Skipf("SKIPPED, which is not evidence: set %s=user@host to a macOS 27 host with CoreAI "+
 			"on it, and re-run. Nothing below can be established on a host that has no CoreAI.", coreAIHostEnv)
 	}
-	runRemoteTreeMutationTeeth(t, host, f1Gate,
+	runRemoteTreeMutationTeeth(t, host, classStaticGate,
 		[]treeMutation{
 			{
 				// The nominal letter. C is class and V is
@@ -150,7 +150,7 @@ func TestF1CoreAIOwnershipMutationTeeth(t *testing.T) {
 		t.Skipf("SKIPPED, which is not evidence: set %s=user@host to a macOS 27 host with CoreAI "+
 			"on it, and re-run. Nothing below can be established on a host that has no CoreAI.", coreAIHostEnv)
 	}
-	runRemoteTreeMutationTeeth(t, host, f1OwnershipGate,
+	runRemoteTreeMutationTeeth(t, host, classStaticOwnershipGate,
 		[]treeMutation{
 			{
 				// The release the wrapper owes, dropped. The

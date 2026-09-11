@@ -27,7 +27,7 @@ func (a *App) executeS1(spec s1CallSpec, self, result uintptr, args []swiftcall.
 	if err != nil {
 		return swiftcall.Result{}, fmt.Errorf("%s: %w", spec.Identity, err)
 	}
-	hidden, err := s1Hidden(spec, values)
+	hidden, err := hiddenArgs(spec, values)
 	if err != nil {
 		return swiftcall.Result{}, err
 	}
@@ -38,7 +38,7 @@ func (a *App) executeS1(spec s1CallSpec, self, result uintptr, args []swiftcall.
 	return r, nil
 }
 
-func s1Hidden(spec s1CallSpec, values map[string]uintptr) ([]uintptr, error) {
+func hiddenArgs(spec s1CallSpec, values map[string]uintptr) ([]uintptr, error) {
 	hidden := make([]uintptr, len(spec.Hidden))
 	for i, name := range spec.Hidden {
 		value, ok := values[name]

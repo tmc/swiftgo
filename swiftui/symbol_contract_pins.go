@@ -18,7 +18,7 @@ package swiftui
 // manifest yet measures size 0 - syntax predicates miss it, measurement does
 // not. See docs/specs/family-a-symbol-contract-prereg-2026-08-25.md
 // (prereg 4540cef, addendum 6361ca4); divider membership evidence: e75b4be.
-var s1SymbolContractPins = map[string]string{
+var symbolContractPins = map[string]string{
 	"SwiftUI.Circle.init()":    "$s7SwiftUI6CircleVACycfC",
 	"SwiftUI.Rectangle.init()": "$s7SwiftUI9RectangleVACycfC",
 	"SwiftUI.EmptyView.init()": "$s7SwiftUI9EmptyViewVACycfC",

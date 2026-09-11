@@ -46,9 +46,9 @@ func TestS1NamedRootAccessibilityTree(t *testing.T) {
 				return err
 			}
 
-			bridgeText := s1OracleString(t, o.text, "S1 root", o)
+			bridgeText := oracleString(t, o.text, "S1 root", o)
 			defer o.releaseView(t, bridgeText)
-			bridgeImage := s1OracleString(t, o.image, "star.fill", o)
+			bridgeImage := oracleString(t, o.image, "star.fill", o)
 			defer o.releaseView(t, bridgeImage)
 			bridgeRectangle := o.call(t, o.rectangle)
 			defer o.releaseView(t, bridgeRectangle)
@@ -66,8 +66,8 @@ func TestS1NamedRootAccessibilityTree(t *testing.T) {
 			setFrameFn(bridgeHost, sel("setFrame:"), nsRect{W: 320, H: 160})
 			msgSend(bridgeHost, sel("layoutSubtreeIfNeeded"))
 
-			got := s1AccessibilityTree(direct.host)
-			want := s1AccessibilityTree(bridgeHost)
+			got := accessibilityTree(direct.host)
+			want := accessibilityTree(bridgeHost)
 			if len(got) == 0 || len(want) == 0 {
 				return fmt.Errorf("accessibility trees are empty: direct=%q bridge=%q", got, want)
 			}
@@ -81,7 +81,7 @@ func TestS1NamedRootAccessibilityTree(t *testing.T) {
 	})
 }
 
-func s1OracleString(t testT, fn uintptr, s string, o textOracle) uintptr {
+func oracleString(t testT, fn uintptr, s string, o textOracle) uintptr {
 	t.Helper()
 	input := append([]byte(s), 0)
 	var p runtime.Pinner
@@ -92,15 +92,15 @@ func s1OracleString(t testT, fn uintptr, s string, o textOracle) uintptr {
 	return view
 }
 
-func s1AccessibilityTree(root uintptr) string {
+func accessibilityTree(root uintptr) string {
 	var b bytes.Buffer
 	var walk func(uintptr, int)
 	walk = func(element uintptr, depth int) {
 		if element == 0 || depth > 32 {
 			return
 		}
-		role := s1NSString(msgSend(element, sel("accessibilityRole")))
-		label := s1NSString(msgSend(element, sel("accessibilityLabel")))
+		role := nsString(msgSend(element, sel("accessibilityRole")))
+		label := nsString(msgSend(element, sel("accessibilityLabel")))
 		if role != "" || label != "" {
 			fmt.Fprintf(&b, "%d:%s:%s\n", depth, role, label)
 		}
@@ -117,7 +117,7 @@ func s1AccessibilityTree(root uintptr) string {
 	return b.String()
 }
 
-func s1NSString(value uintptr) string {
+func nsString(value uintptr) string {
 	if value == 0 {
 		return ""
 	}
@@ -204,8 +204,8 @@ func TestImage(t *testing.T) {
 	})
 }
 
-func TestImageOracle(t *testing.T)   { s1LeafChild(t, "IMAGE", false, "Image") }
-func TestImageMutation(t *testing.T) { s1LeafChild(t, "IMAGE", true, "Image") }
+func TestImageOracle(t *testing.T)   { leafChild(t, "IMAGE", false, "Image") }
+func TestImageMutation(t *testing.T) { leafChild(t, "IMAGE", true, "Image") }
 
 func TestRectangle(t *testing.T) {
 	if os.Getenv("SWIFTUI_S1_RECTANGLE_CHILD") != "1" {
@@ -251,8 +251,8 @@ func TestRectangle(t *testing.T) {
 	})
 }
 
-func TestRectangleOracle(t *testing.T)   { s1LeafChild(t, "RECTANGLE", false, "Rectangle") }
-func TestRectangleMutation(t *testing.T) { s1LeafChild(t, "RECTANGLE", true, "Rectangle") }
+func TestRectangleOracle(t *testing.T)   { leafChild(t, "RECTANGLE", false, "Rectangle") }
+func TestRectangleMutation(t *testing.T) { leafChild(t, "RECTANGLE", true, "Rectangle") }
 
 func TestPathfinderLeaf(t *testing.T) {
 	leaf := os.Getenv("SWIFTUI_S1_PATHFINDER_CHILD")
@@ -350,7 +350,7 @@ func pathfinderLeafChild(t *testing.T, leaf string, wrong bool) {
 	}
 }
 
-func s1LeafChild(t *testing.T, leaf string, wrong bool, name string) {
+func leafChild(t *testing.T, leaf string, wrong bool, name string) {
 	oracleBridge(t)
 	t.Helper()
 	cmd, ctx, cancel := oracleChildCommand(t, "^Test"+name+"$")

@@ -91,8 +91,8 @@ func g1Identity(fact string) string {
 // something moved, never what. The gate names the first index that disagrees
 // and prints both readings.
 func TestG1SelectedSDKInputsParseDeterministically(t *testing.T) {
-	man := readF0ManifestFile(t, f0ManifestPath)
-	root := f0SDKRoot(t, man)
+	man := readF0ManifestFile(t, selectionManifestPath)
+	root := selectionSDKRoot(t, man)
 
 	// More than one file. TestP4GateSDK's `count == 1` was half of its
 	// vacuity: one file cannot distinguish "this parser is deterministic"

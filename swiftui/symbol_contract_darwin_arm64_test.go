@@ -73,7 +73,7 @@ func runSymbolContractGate(a *App) error {
 	}
 
 	pinnedTypes := make(map[string]string)
-	for pinID, want := range s1SymbolContractPins {
+	for pinID, want := range symbolContractPins {
 		sym, ok := callSym[pinID]
 		if !ok {
 			return fmt.Errorf("swiftui: contract gate: pin %q names no manifest call", pinID)

@@ -14,17 +14,17 @@ import (
 )
 
 func init() {
-	s1ConservationCheck = checkS1SupportedConservation
+	conservationCheck = checkS1SupportedConservation
 }
 
 func checkS1SupportedConservation(t *testing.T, operations []supportedOperation) {
 	t.Helper()
-	for _, err := range s1SupportedConservationErrors(operations) {
+	for _, err := range supportedConservationErrors(operations) {
 		t.Error(err)
 	}
 }
 
-func s1SupportedConservationErrors(operations []supportedOperation) []string {
+func supportedConservationErrors(operations []supportedOperation) []string {
 	var errors []string
 	all := make(map[string]bool)
 	for _, identity := range s1AcceptedIdentities {
@@ -80,11 +80,11 @@ func s1SupportedConservationErrors(operations []supportedOperation) []string {
 		if len(used[identity]) != 0 {
 			continue
 		}
-		if reason := s1IdentityExemptions[identity]; reason == "" {
+		if reason := identityExemptions[identity]; reason == "" {
 			errors = append(errors, fmt.Sprintf("S1 identity %q has neither a Supported operation nor an exemption", identity))
 		}
 	}
-	for identity, reason := range s1IdentityExemptions {
+	for identity, reason := range identityExemptions {
 		if reason == "" {
 			errors = append(errors, fmt.Sprintf("S1 identity exemption %q has no reason", identity))
 		}
@@ -144,26 +144,26 @@ func TestS1SupportedSharingIsExact(t *testing.T) {
 	if err := json.Unmarshal(b, &baseline); err != nil {
 		t.Fatal(err)
 	}
-	if errors := s1SupportedConservationErrors(baseline); len(errors) != 0 {
+	if errors := supportedConservationErrors(baseline); len(errors) != 0 {
 		t.Fatalf("null control: %v", errors)
 	}
 
 	identity := "static SwiftUI.HorizontalAlignment.leading.getter"
 	unrelated := append([]supportedOperation(nil), baseline...)
 	unrelated[0].S1Identities = append(unrelated[0].S1Identities, identity)
-	if errors := s1SupportedConservationErrors(unrelated); !containsError(errors, "declared sharing") {
+	if errors := supportedConservationErrors(unrelated); !containsError(errors, "declared sharing") {
 		t.Fatalf("arbitrary sharing errors = %v, want declared-sharing failure", errors)
 	}
 
 	absent := append([]supportedOperation(nil), baseline...)
 	absent[0].S1Identities = []string{"SwiftUI.Fabricated.identity"}
-	if errors := s1SupportedConservationErrors(absent); !containsError(errors, "names absent S1 identity") {
+	if errors := supportedConservationErrors(absent); !containsError(errors, "names absent S1 identity") {
 		t.Fatalf("absent identity errors = %v, want absent-identity failure", errors)
 	}
 
 	unbacked := append([]supportedOperation(nil), baseline...)
 	unbacked[0].S1Identities = nil
-	if errors := s1SupportedConservationErrors(unbacked); !containsError(errors, "S1 identity \"SwiftUI.Text.init(verbatim: Swift.String)\" has neither a Supported operation nor an exemption") {
+	if errors := supportedConservationErrors(unbacked); !containsError(errors, "S1 identity \"SwiftUI.Text.init(verbatim: Swift.String)\" has neither a Supported operation nor an exemption") {
 		t.Fatalf("unbacked identity errors = %v, want unbacked-identity failure", errors)
 	}
 }
@@ -190,7 +190,7 @@ var nonS1SupportedExemptions = map[string]string{
 	"VStack":           "stack-fold implementation predates S1",
 }
 
-var s1IdentityExemptions = map[string]string{
+var identityExemptions = map[string]string{
 	"SwiftUI.AnyView.init<A where A: SwiftUI.View>(A)": "shared erasure helper",
 	"SwiftUI.AnyView": "shared erasure metadata",
 	"SwiftUI.Color.init(_: SwiftUI.Color.RGBColorSpace, red: Swift.Double, green: Swift.Double, blue: Swift.Double, opacity: Swift.Double)": "shared modifier value construction",

@@ -248,7 +248,7 @@ func glassShapePackRequired(t *testing.T) {
 		"receiver-metadata": 1,
 		"receiver-witness":  2,
 	}
-	if _, err := s1Hidden(s1ModifierGlassEffect, receiverOnly); err == nil {
+	if _, err := hiddenArgs(s1ModifierGlassEffect, receiverOnly); err == nil {
 		t.Fatal("glassEffect built a hidden pack without shape-metadata or shape-witness")
 	} else if !strings.Contains(err.Error(), "shape-metadata") {
 		t.Fatalf("hidden pack rejected for the wrong reason: %v", err)
@@ -259,7 +259,7 @@ func glassShapePackRequired(t *testing.T) {
 		"receiver-witness":  3,
 		"shape-witness":     4,
 	}
-	pack, err := s1Hidden(s1ModifierGlassEffect, full)
+	pack, err := hiddenArgs(s1ModifierGlassEffect, full)
 	if err != nil {
 		t.Fatalf("null control: %v", err)
 	}

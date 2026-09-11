@@ -44,8 +44,8 @@ func TestGeneratedSupported(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Logf("supported operation population: %d", len(operations))
-	if s1ConservationCheck != nil {
-		s1ConservationCheck(t, operations)
+	if conservationCheck != nil {
+		conservationCheck(t, operations)
 	}
 	testPaths, err := filepath.Glob("*_test.go")
 	if err != nil {
@@ -86,11 +86,11 @@ func TestGeneratedSupported(t *testing.T) {
 	}
 }
 
-// s1ConservationCheck, when non-nil, additionally validates the Supported
+// conservationCheck, when non-nil, additionally validates the Supported
 // manifest against the target's S1 identity ledgers. It is set by the
 // darwin/arm64 test build, which has the generated identity lists; other
 // targets link without those teeth rather than skip them.
-var s1ConservationCheck func(t *testing.T, operations []supportedOperation)
+var conservationCheck func(t *testing.T, operations []supportedOperation)
 
 type supportedOperation struct {
 	Name         string   `json:"name"`

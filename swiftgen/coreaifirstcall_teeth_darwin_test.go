@@ -17,8 +17,8 @@ import (
 // handed to them.
 const coreAIHostEnv = "SWIFTGO_COREAI_HOST"
 
-// f0Gate is the gate every case below runs.
-const f0Gate = "TestF0CoreAIFirstCall"
+// firstCallGate is the gate every case below runs.
+const firstCallGate = "TestF0CoreAIFirstCall"
 
 // TestF0CoreAIMutationTeeth is F0's mutation gate over the first CoreAI call.
 //
@@ -45,7 +45,7 @@ func TestF0CoreAIMutationTeeth(t *testing.T) {
 		t.Skipf("SKIPPED, which is not evidence: set %s=user@host to a macOS 27 host with CoreAI "+
 			"on it, and re-run. Nothing below can be established on a host that has no CoreAI.", coreAIHostEnv)
 	}
-	runRemoteTreeMutationTeeth(t, host, f0Gate,
+	runRemoteTreeMutationTeeth(t, host, firstCallGate,
 		[]treeMutation{
 			{
 				// The extension-context component dropped. The

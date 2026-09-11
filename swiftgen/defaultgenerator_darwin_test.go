@@ -15,10 +15,10 @@ import (
 	"github.com/tmc/swiftgo/swiftmangle"
 )
 
-// v1defSource is a resilient module carrying one defaulted parameter of every
+// defaultArgSource is a resilient module carrying one defaulted parameter of every
 // expression kind, plus the three positional cases that decide how the
 // generator symbol is numbered.
-const v1defSource = `
+const defaultArgSource = `
 public struct D2Opts {
     public var level: Swift.Int
     public init(level: Swift.Int) { self.level = level }
@@ -43,19 +43,19 @@ public func d2Kinds(lit: Swift.Int = 42,
 }
 `
 
-// v1defBuild compiles v1defSource as a resilient module and returns the
+// buildDefaultArgModule compiles defaultArgSource as a resilient module and returns the
 // library path, the set of exported symbols and the set of local ones.
-func v1defBuild(t *testing.T) (lib string, exported, local map[string]bool) {
+func buildDefaultArgModule(t *testing.T) (lib string, exported, local map[string]bool) {
 	t.Helper()
 	if _, err := exec.LookPath("swiftc"); err != nil {
 		fixture.SkipOrFail(t, "swiftc not installed")
 	}
 	dir := t.TempDir()
-	src := filepath.Join(dir, "v1def.swift")
-	if err := os.WriteFile(src, []byte(v1defSource), 0o644); err != nil {
+	src := filepath.Join(dir, "defaultargs.swift")
+	if err := os.WriteFile(src, []byte(defaultArgSource), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	lib = filepath.Join(dir, "libv1def.dylib")
+	lib = filepath.Join(dir, "libdefaultargs.dylib")
 	cmd := exec.Command("swiftc", "-emit-library", "-enable-library-evolution",
 		"-module-name", "D2", "-swift-version", "5", "-O",
 		"-emit-module", "-emit-module-path", filepath.Join(dir, "D2.swiftmodule"),
@@ -99,7 +99,7 @@ func v1defBuild(t *testing.T) (lib string, exported, local map[string]bool) {
 // and it is checked twice — once against nm, and once by resolving against the
 // real image.
 func TestV1DefaultGeneratorIsLocal(t *testing.T) {
-	lib, exported, local := v1defBuild(t)
+	lib, exported, local := buildDefaultArgModule(t)
 
 	// Each row is the declaration's own symbol, the defaulted parameter's
 	// position, and the generator symbol swiftc emitted for it.

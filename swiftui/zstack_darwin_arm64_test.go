@@ -38,9 +38,9 @@ func TestZStackComposition(t *testing.T) {
 			// Bridge fixture inputs: bridge-produced children (the proven
 			// leaves-test pattern), array pinned for the duration of the
 			// bridge call.
-			b1 := s1OracleString(t, o.text, "Z00", o)
+			b1 := oracleString(t, o.text, "Z00", o)
 			defer o.releaseView(t, b1)
-			b2 := s1OracleString(t, o.text, "Z01", o)
+			b2 := oracleString(t, o.text, "Z01", o)
 			defer o.releaseView(t, b2)
 			kids := []uintptr{b1, b2}
 			var kidsPin runtime.Pinner

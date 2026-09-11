@@ -50,11 +50,11 @@ import (
 	"github.com/tmc/swiftgo/swiftinterface"
 )
 
-// f1AdmissionPath is the frozen admission record, read back from disk.
-const f1AdmissionPath = "testdata/f1/f1-closure-admission.json"
+// closureAdmissionPath is the frozen admission record, read back from disk.
+const closureAdmissionPath = "testdata/f1/f1-closure-admission.json"
 
-// f1Record is the frozen admission of one F0 closure.
-type f1Record struct {
+// closureRecord is the frozen admission of one F0 closure.
+type closureRecord struct {
 	ScenarioID string `json:"scenario_id"`
 	// Config names the planner configuration the row was measured under.
 	// "census" is exactly what cmd/swiftgo census runs: declarations only,
@@ -74,38 +74,38 @@ type f1Record struct {
 	// ModuleAccepted is the planner's accepted count for the whole module,
 	// recorded so the closure numerator is readable against the module it
 	// was cut from.
-	ModuleAccepted int           `json:"module_accepted"`
-	Denominator    int           `json:"closure_indexed_denominator"`
-	Accepted       int           `json:"closure_accepted"`
-	Rows           []f1Admission `json:"rows"`
+	ModuleAccepted int                `json:"module_accepted"`
+	Denominator    int                `json:"closure_indexed_denominator"`
+	Accepted       int                `json:"closure_accepted"`
+	Rows           []closureAdmission `json:"rows"`
 }
 
-// f1Admission is one closure declaration's status under the live planner.
+// closureAdmission is one closure declaration's status under the live planner.
 //
 // Status is "accepted", "refused", or "absent". "absent" means the frozen
 // identity was not produced by a fresh parse at all, which is a selection
 // failure and not an admission result; F0's own gate bites first on that, and
 // this gate records it rather than dropping the row.
-type f1Admission struct {
+type closureAdmission struct {
 	Identity string `json:"identity"`
 	Index    int    `json:"index"`
 	Status   string `json:"status"`
 	Reason   string `json:"reason,omitempty"`
 }
 
-type f1AdmissionFile struct {
-	SchemaVersion int        `json:"schema_version"`
-	SDKBuild      string     `json:"sdk_build"`
-	Records       []f1Record `json:"records"`
+type closureAdmissionFile struct {
+	SchemaVersion int             `json:"schema_version"`
+	SDKBuild      string          `json:"sdk_build"`
+	Records       []closureRecord `json:"records"`
 }
 
-// f1Library is the image the planner probes for a module's symbols. It is the
+// closureLibrary is the image the planner probes for a module's symbols. It is the
 // framework binary, the same path the census uses.
-func f1Library(module string) string {
+func closureLibrary(module string) string {
 	return "/System/Library/Frameworks/" + module + ".framework/" + module
 }
 
-// f1Measure runs the planner over the scenario's live interface and returns
+// measureClosure runs the planner over the scenario's live interface and returns
 // the closure admission joined by identity.
 //
 // The Generator is built exactly as cmd/swiftgo census builds it -- counting
@@ -113,11 +113,11 @@ func f1Library(module string) string {
 // single declaration is considered, the interface's own header, and a real
 // symbol probe against the framework image. Anything else would measure a
 // different planner than the one that publishes the census.
-func f1Measure(root string, s *f0Scenario, config string) (f1Record, []swiftinterface.Decl, error) {
+func measureClosure(root string, s *selectionScenario, config string) (closureRecord, []swiftinterface.Decl, error) {
 	path := filepath.Join(root, s.InterfaceRelative)
 	f, err := swiftinterface.ParseModuleFile(path, s.Module)
 	if err != nil {
-		return f1Record{}, nil, fmt.Errorf("parse %s: %w", path, err)
+		return closureRecord{}, nil, fmt.Errorf("parse %s: %w", path, err)
 	}
 	// Classify, exactly as cmd/swiftgo does before building a Generator.
 	// Parsing alone leaves every Verdict empty, and an empty Verdict is not
@@ -131,12 +131,12 @@ func f1Measure(root string, s *f0Scenario, config string) (f1Record, []swiftinte
 	}
 	minimum := f.Header.MinimumOS
 	if minimum == "" {
-		return f1Record{}, nil, fmt.Errorf("%s: interface header names no minimum OS", s.Module)
+		return closureRecord{}, nil, fmt.Errorf("%s: interface header names no minimum OS", s.Module)
 	}
-	lib := f1Library(s.Module)
+	lib := closureLibrary(s.Module)
 	probe, err := ProbeImage(lib)
 	if err != nil {
-		return f1Record{}, nil, fmt.Errorf("probe %s: %w", lib, err)
+		return closureRecord{}, nil, fmt.Errorf("probe %s: %w", lib, err)
 	}
 	counting := swiftinterface.Requirements{Module: s.Module}
 	g := Generator{
@@ -151,33 +151,33 @@ func f1Measure(root string, s *f0Scenario, config string) (f1Record, []swiftinte
 		g.Protocols = f.Protocols
 		g.Typealiases = f.Typealiases
 	default:
-		return f1Record{}, nil, fmt.Errorf("unknown planner config %q", config)
+		return closureRecord{}, nil, fmt.Errorf("unknown planner config %q", config)
 	}
 	res, err := g.Generate()
 	if err != nil {
-		return f1Record{}, nil, fmt.Errorf("generate %s: %w", s.Module, err)
+		return closureRecord{}, nil, fmt.Errorf("generate %s: %w", s.Module, err)
 	}
-	rec := f1Record{
+	rec := closureRecord{
 		ScenarioID: s.ID, Config: config, Module: s.Module, Library: lib,
 		ModuleTotal: len(f.Decls), ModuleAccepted: len(res.Accepted),
 		Denominator: len(s.Closure),
 	}
-	rows, accepted, err := f1Join(s.Closure, res)
+	rows, accepted, err := joinClosure(s.Closure, res)
 	if err != nil {
-		return f1Record{}, nil, err
+		return closureRecord{}, nil, err
 	}
 	rec.Rows = rows
 	rec.Accepted = accepted
 	return rec, f.Decls, nil
 }
 
-// f1Join joins a frozen closure to a planner result by identity.
+// joinClosure joins a frozen closure to a planner result by identity.
 //
 // It returns an error when the closure is empty: a join over nothing produces
 // a green report with no rows, which is the failure shape this project keeps
 // killing. The caller's denominator assertion is a second guard on the same
 // hole.
-func f1Join(closure []f0Decl, res *Result) ([]f1Admission, int, error) {
+func joinClosure(closure []scenarioDecl, res *Result) ([]closureAdmission, int, error) {
 	if len(closure) == 0 {
 		return nil, 0, fmt.Errorf("closure is empty; an admission join over zero declarations cannot fail")
 	}
@@ -189,10 +189,10 @@ func f1Join(closure []f0Decl, res *Result) ([]f1Admission, int, error) {
 	for _, r := range res.Refused {
 		refusedBy[r.Identity] = r
 	}
-	var rows []f1Admission
+	var rows []closureAdmission
 	accepted := 0
 	for _, d := range closure {
-		row := f1Admission{Identity: d.Identity, Index: d.Index}
+		row := closureAdmission{Identity: d.Identity, Index: d.Index}
 		switch {
 		case func() bool { _, ok := acceptedBy[d.Identity]; return ok }():
 			row.Status = "accepted"
@@ -215,10 +215,10 @@ func f1Join(closure []f0Decl, res *Result) ([]f1Admission, int, error) {
 	return rows, accepted, nil
 }
 
-// f1CompareRecord compares a live measurement to the frozen record and returns
+// compareClosureRecord compares a live measurement to the frozen record and returns
 // every divergence, not just the first: a reader fixing a planner change wants
 // the whole delta.
-func f1CompareRecord(got, want f1Record) []string {
+func compareClosureRecord(got, want closureRecord) []string {
 	var bad []string
 	if got.Config != want.Config {
 		bad = append(bad, fmt.Sprintf("%s: config %q, frozen %q", got.ScenarioID, got.Config, want.Config))
@@ -258,7 +258,7 @@ func f1CompareRecord(got, want f1Record) []string {
 	if got.Accepted != want.Accepted {
 		bad = append(bad, fmt.Sprintf("%s: closure accepted %d, frozen %d", got.ScenarioID, got.Accepted, want.Accepted))
 	}
-	byIdentity := map[string]f1Admission{}
+	byIdentity := map[string]closureAdmission{}
 	for _, r := range want.Rows {
 		byIdentity[r.Identity] = r
 	}
@@ -286,13 +286,13 @@ func f1CompareRecord(got, want f1Record) []string {
 	return bad
 }
 
-func readF1Admission(t *testing.T) f1AdmissionFile {
+func readF1Admission(t *testing.T) closureAdmissionFile {
 	t.Helper()
-	data, err := os.ReadFile(f1AdmissionPath)
+	data, err := os.ReadFile(closureAdmissionPath)
 	if err != nil {
 		t.Fatalf("read frozen admission: %v", err)
 	}
-	var f f1AdmissionFile
+	var f closureAdmissionFile
 	if err := json.Unmarshal(data, &f); err != nil {
 		t.Fatalf("parse frozen admission: %v", err)
 	}
@@ -302,34 +302,34 @@ func readF1Admission(t *testing.T) f1AdmissionFile {
 	return f
 }
 
-func validateF1Admission(man f0Manifest, frozen f1AdmissionFile) error {
+func validateF1Admission(man selectionManifest, frozen closureAdmissionFile) error {
 	if frozen.SchemaVersion != 1 {
-		return fmt.Errorf("%s schema version %d, want 1: instrument broken, not a pass", f1AdmissionPath, frozen.SchemaVersion)
+		return fmt.Errorf("%s schema version %d, want 1: instrument broken, not a pass", closureAdmissionPath, frozen.SchemaVersion)
 	}
 	if frozen.SDKBuild == "" {
-		return fmt.Errorf("%s records no SDK build: provenance missing, not a pass", f1AdmissionPath)
+		return fmt.Errorf("%s records no SDK build: provenance missing, not a pass", closureAdmissionPath)
 	}
 	if frozen.SDKBuild != man.SDK.Build {
 		return fmt.Errorf("%s records SDK build %s, but %s selects %s: corpus identity mismatch, not a pass",
-			f1AdmissionPath, frozen.SDKBuild, f0ManifestPath, man.SDK.Build)
+			closureAdmissionPath, frozen.SDKBuild, selectionManifestPath, man.SDK.Build)
 	}
 	if len(frozen.Records) == 0 {
-		return fmt.Errorf("%s has no records: instrument broken, not a pass", f1AdmissionPath)
+		return fmt.Errorf("%s has no records: instrument broken, not a pass", closureAdmissionPath)
 	}
 	return nil
 }
 
-// f1MeasureAll measures every frozen scenario against the resolved SDK.
-func f1MeasureAll(t *testing.T) (f0Manifest, string, []f1Record, map[string][]swiftinterface.Decl) {
+// measureAllClosures measures every frozen scenario against the resolved SDK.
+func measureAllClosures(t *testing.T) (selectionManifest, string, []closureRecord, map[string][]swiftinterface.Decl) {
 	t.Helper()
 	man := readF0Manifest(t)
-	root := f0SDKRoot(t, man)
-	var recs []f1Record
+	root := selectionSDKRoot(t, man)
+	var recs []closureRecord
 	decls := map[string][]swiftinterface.Decl{}
 	for i := range man.Scenarios {
 		s := &man.Scenarios[i]
 		for _, config := range []string{"census", "binding"} {
-			rec, d, err := f1Measure(root, s, config)
+			rec, d, err := measureClosure(root, s, config)
 			if err != nil {
 				t.Fatalf("measure %s (%s): %v", s.ID, config, err)
 			}
@@ -348,24 +348,24 @@ func f1MeasureAll(t *testing.T) (f0Manifest, string, []f1Record, map[string][]sw
 // it is never set in a gate run, and the test still compares afterwards, so a
 // write run that produces an inconsistent file still fails.
 func TestF1ClosureAdmission(t *testing.T) {
-	_, _, recs, _ := f1MeasureAll(t)
+	_, _, recs, _ := measureAllClosures(t)
 	if os.Getenv("SWIFTGO_F1_ADMISSION_WRITE") == "1" {
 		man := readF0Manifest(t)
-		out := f1AdmissionFile{SchemaVersion: 1, SDKBuild: man.SDK.Build, Records: recs}
+		out := closureAdmissionFile{SchemaVersion: 1, SDKBuild: man.SDK.Build, Records: recs}
 		data, err := json.MarshalIndent(out, "", "  ")
 		if err != nil {
 			t.Fatalf("marshal: %v", err)
 		}
-		if err := os.MkdirAll(filepath.Dir(f1AdmissionPath), 0o755); err != nil {
+		if err := os.MkdirAll(filepath.Dir(closureAdmissionPath), 0o755); err != nil {
 			t.Fatalf("mkdir: %v", err)
 		}
-		if err := os.WriteFile(f1AdmissionPath, append(data, '\n'), 0o644); err != nil {
+		if err := os.WriteFile(closureAdmissionPath, append(data, '\n'), 0o644); err != nil {
 			t.Fatalf("write: %v", err)
 		}
-		t.Logf("wrote %s", f1AdmissionPath)
+		t.Logf("wrote %s", closureAdmissionPath)
 	}
 	frozen := readF1Admission(t)
-	byID := map[string]f1Record{}
+	byID := map[string]closureRecord{}
 	for _, r := range frozen.Records {
 		byID[r.ScenarioID+"/"+r.Config] = r
 	}
@@ -380,7 +380,7 @@ func TestF1ClosureAdmission(t *testing.T) {
 		if len(got.Rows) == 0 {
 			t.Fatalf("scenario %s produced no admission rows", got.ScenarioID)
 		}
-		for _, bad := range f1CompareRecord(got, want) {
+		for _, bad := range compareClosureRecord(got, want) {
 			t.Error(bad)
 		}
 		t.Logf("%s (%s, config=%s): closure %d/%d accepted; module %d/%d accepted",
@@ -398,18 +398,18 @@ func TestF1ClosureAdmission(t *testing.T) {
 // silently dropped unknown identities, or matched nothing at all, the plant
 // goes undetected and this test fails.
 //
-// Plant 2 (checker): one frozen row's status is flipped. f1CompareRecord must
+// Plant 2 (checker): one frozen row's status is flipped. compareClosureRecord must
 // report it. A checker that reports nothing on a flipped status is a checker
 // that reports nothing.
 func TestF1ClosureAdmissionPlantedPositives(t *testing.T) {
-	man, root, recs, decls := f1MeasureAll(t)
+	man, root, recs, decls := measureAllClosures(t)
 	frozen := readF1Admission(t)
 	if err := validateF1Admission(man, frozen); err != nil {
 		t.Fatalf("null control RED: %v", err)
 	}
 	wrongBuild := frozen
 	wrongBuild.SDKBuild += "-PLANTED-WRONG"
-	if err := validateF1Admission(man, wrongBuild); err == nil || !strings.Contains(err.Error(), f1AdmissionPath) ||
+	if err := validateF1Admission(man, wrongBuild); err == nil || !strings.Contains(err.Error(), closureAdmissionPath) ||
 		!strings.Contains(err.Error(), wrongBuild.SDKBuild) || !strings.Contains(err.Error(), man.SDK.Build) {
 		t.Fatalf("planted SDK-build mismatch was accepted or not diagnosed: %v", err)
 	} else {
@@ -440,10 +440,10 @@ func TestF1ClosureAdmissionPlantedPositives(t *testing.T) {
 		if decoy == "" {
 			t.Fatalf("%s: no decoy identity available outside the closure", s.ID)
 		}
-		planted := append(append([]f0Decl(nil), s.Closure...), f0Decl{Identity: decoy, Index: decoyIndex})
+		planted := append(append([]scenarioDecl(nil), s.Closure...), scenarioDecl{Identity: decoy, Index: decoyIndex})
 		mutated := *s
 		mutated.Closure = planted
-		rec, _, err := f1Measure(root, &mutated, "census")
+		rec, _, err := measureClosure(root, &mutated, "census")
 		if err != nil {
 			t.Fatalf("%s: measure with decoy: %v", s.ID, err)
 		}
@@ -460,7 +460,7 @@ func TestF1ClosureAdmissionPlantedPositives(t *testing.T) {
 		t.Logf("%s: decoy %q found with status %q", s.ID, decoy, found.Status)
 
 		// Plant 2: flip one status in the expected record and require RED.
-		var base f1Record
+		var base closureRecord
 		for _, r := range recs {
 			if r.ScenarioID == s.ID && r.Config == "census" {
 				base = r
@@ -470,7 +470,7 @@ func TestF1ClosureAdmissionPlantedPositives(t *testing.T) {
 			t.Fatalf("%s: no measured rows to violate", s.ID)
 		}
 		violated := base
-		violated.Rows = append([]f1Admission(nil), base.Rows...)
+		violated.Rows = append([]closureAdmission(nil), base.Rows...)
 		if violated.Rows[0].Status == "accepted" {
 			violated.Rows[0].Status = "refused"
 			violated.Rows[0].Reason = "planted violation"
@@ -480,7 +480,7 @@ func TestF1ClosureAdmissionPlantedPositives(t *testing.T) {
 			violated.Rows[0].Reason = ""
 			violated.Accepted++
 		}
-		bad := f1CompareRecord(base, violated)
+		bad := compareClosureRecord(base, violated)
 		if len(bad) == 0 {
 			t.Fatalf("%s: planted status violation did not make the checker go red", s.ID)
 		}

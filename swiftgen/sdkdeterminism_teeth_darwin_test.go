@@ -24,7 +24,7 @@ func TestG1SDKDeterminismMutationTeeth(t *testing.T) {
 	// would report as "still passed, so it has no teeth" -- a true
 	// statement about a gate that never ran. Resolve the SDK here first so
 	// the failure names the real reason.
-	man := readF0ManifestFile(t, f0ManifestPath)
+	man := readF0ManifestFile(t, selectionManifestPath)
 	if _, err := resolveF0SDK(man); err != nil {
 		t.Fatalf("the pinned SDK is unavailable (%v), so the gate below would skip and a skip is not evidence", err)
 	}
