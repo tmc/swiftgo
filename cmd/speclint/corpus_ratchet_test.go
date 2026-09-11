@@ -29,6 +29,37 @@ const (
 // catches a walk that is merely truncated.
 const minCorpusCitations = 2000
 
+// maxByClass partitions maxProblems. An aggregate budget is gameable: repair
+// two citations, break two unrelated ones, and the total is unchanged while
+// the corpus is no better. The class vector prices each kind of defect
+// separately, so a trade has to be made within a class to go unnoticed.
+//
+// These sum to maxProblems, and the test asserts that, so a class speclint
+// stops reporting cannot silently free up budget for another.
+var maxByClass = map[string]int{
+	"ambiguous":    81,
+	"bare-name":    155,
+	"external":     62,
+	"line-range":   16,
+	"missing-file": 30,
+}
+
+// The raw budgets score the corpus with catalogue exclusion switched off.
+// The default run excludes six catalogue records as QUOTATION, which is
+// correct -- a catalogue of known-bad citations is not itself a claim -- but
+// it means 186 problems are invisible to the numbers above. Drift added
+// inside a catalogue record would not move them at all. These do.
+const (
+	maxRawUnresolved = 520
+	maxRawProblems   = 530
+)
+
+// classRE matches speclint's per-class tally lines, which are a class name
+// and a count alone on the line:
+//
+//	# missing-file  30
+var classRE = regexp.MustCompile(`(?m)^# ([a-z][a-z-]*) +(\d+)$`)
+
 // summaryRE matches speclint's own summary line:
 //
 //	# 2172 citations = 1835 resolved + 337 unresolved; 344 problems on 344 citations
@@ -40,11 +71,20 @@ var summaryRE = regexp.MustCompile(`# (\d+) citations = (\d+) resolved \+ (\d+) 
 // MANIFEST, and it scores a different population (2468 citations, not 2172).
 // Ratcheting on a population the tool itself excludes would pin the wrong
 // number.
-func TestSpecCorpusDoesNotDriftFurther(t *testing.T) {
-	// speclint exits 1 while the corpus is red, so err is expected; the
-	// summary line on stdout is the result.
-	out, _ := exec.Command("go", "run", ".", "-root", repoRoot, "-specs", "docs/specs").CombinedOutput()
-	m := summaryRE.FindStringSubmatch(string(out))
+// runSpeclint runs the real binary over the real corpus and returns its
+// output. speclint exits 1 while the corpus is red, so the error is expected;
+// the summary line on stdout is the result.
+func runSpeclint(t *testing.T, extra ...string) string {
+	t.Helper()
+	args := append([]string{"run", ".", "-root", repoRoot, "-specs", "docs/specs"}, extra...)
+	out, _ := exec.Command("go", args...).CombinedOutput()
+	return string(out)
+}
+
+// summary parses speclint's summary line into its four counts.
+func summary(t *testing.T, out string) (total, resolved, unresolved, problems int) {
+	t.Helper()
+	m := summaryRE.FindStringSubmatch(out)
 	if m == nil {
 		t.Fatalf("speclint printed no summary line, so there is nothing to check:\n%s", out)
 	}
@@ -55,7 +95,12 @@ func TestSpecCorpusDoesNotDriftFurther(t *testing.T) {
 		}
 		return n
 	}
-	total, resolved, unresolved, problems := num(1), num(2), num(3), num(4)
+	return num(1), num(2), num(3), num(4)
+}
+
+func TestSpecCorpusDoesNotDriftFurther(t *testing.T) {
+	out := runSpeclint(t)
+	total, resolved, unresolved, problems := summary(t, out)
 
 	if total < minCorpusCitations {
 		t.Fatalf("linted only %d citations, want >= %d: the walk is broken, so the counts below prove nothing",
@@ -64,6 +109,7 @@ func TestSpecCorpusDoesNotDriftFurther(t *testing.T) {
 	if resolved+unresolved != total {
 		t.Fatalf("summary does not partition: %d resolved + %d unresolved != %d", resolved, unresolved, total)
 	}
+	checkClasses(t, out, problems)
 	t.Logf("corpus: %d citations, %d resolved, %d unresolved, %d problems", total, resolved, unresolved, problems)
 
 	if unresolved > maxUnresolvedCitations {
@@ -79,6 +125,77 @@ func TestSpecCorpusDoesNotDriftFurther(t *testing.T) {
 	// failure: it is the instruction to lower the constants in that commit.
 	if unresolved < maxUnresolvedCitations || problems < maxProblems {
 		t.Logf("corpus improved: lower maxUnresolvedCitations to %d and maxProblems to %d in this commit",
+			unresolved, problems)
+	}
+}
+
+// checkClasses enforces the per-class vector and the partition that makes it
+// mean something: the classes must still add up to the aggregate, or a budget
+// freed by a vanished class could pay for a defect in another.
+func checkClasses(t *testing.T, out string, problems int) {
+	t.Helper()
+	got := map[string]int{}
+	sum := 0
+	for _, m := range classRE.FindAllStringSubmatch(out, -1) {
+		n, err := strconv.Atoi(m[2])
+		if err != nil {
+			t.Fatalf("class %s: %v", m[1], err)
+		}
+		got[m[1]] = n
+		sum += n
+	}
+	if len(got) == 0 {
+		t.Fatal("speclint reported no per-class tallies, so the class budgets prove nothing")
+	}
+	if sum != problems {
+		t.Errorf("classes sum to %d but the summary reports %d problems: the vector no longer partitions the total", sum, problems)
+	}
+	for class, n := range got {
+		budget, ok := maxByClass[class]
+		if !ok {
+			t.Errorf("speclint reports an unbudgeted class %q (%d): give it a ceiling in maxByClass", class, n)
+			continue
+		}
+		if n > budget {
+			t.Errorf("%s = %d, budget %d: %d new problem(s) of this class. Fix them, do not raise the budget.",
+				class, n, budget, n-budget)
+		}
+	}
+	for class, budget := range maxByClass {
+		if _, ok := got[class]; !ok {
+			t.Logf("class %s no longer reported; drop its budget of %d in this commit", class, budget)
+		}
+	}
+}
+
+// TestRawSpecCorpusDoesNotDriftFurther scores the corpus with the catalogue
+// exclusion switched off. Without it the six catalogue records are a blind
+// spot: a citation broken inside one of them changes none of the default
+// numbers, because those records are skipped wholesale as QUOTATION.
+func TestRawSpecCorpusDoesNotDriftFurther(t *testing.T) {
+	out := runSpeclint(t, "-catalogue=")
+	total, resolved, unresolved, problems := summary(t, out)
+
+	if total < minCorpusCitations {
+		t.Fatalf("linted only %d citations, want >= %d: the walk is broken, so the counts below prove nothing",
+			total, minCorpusCitations)
+	}
+	if resolved+unresolved != total {
+		t.Fatalf("summary does not partition: %d resolved + %d unresolved != %d", resolved, unresolved, total)
+	}
+	t.Logf("raw corpus: %d citations, %d resolved, %d unresolved, %d problems", total, resolved, unresolved, problems)
+
+	if unresolved > maxRawUnresolved {
+		t.Errorf("raw unresolved citations = %d, budget %d: %d new citation(s) do not resolve, and the "+
+			"default run does not see them. Fix the citation, do not raise the budget.",
+			unresolved, maxRawUnresolved, unresolved-maxRawUnresolved)
+	}
+	if problems > maxRawProblems {
+		t.Errorf("raw problems = %d, budget %d: %d new problem(s) hidden from the default population. "+
+			"Fix them, do not raise the budget.", problems, maxRawProblems, problems-maxRawProblems)
+	}
+	if unresolved < maxRawUnresolved || problems < maxRawProblems {
+		t.Logf("raw corpus improved: lower maxRawUnresolved to %d and maxRawProblems to %d in this commit",
 			unresolved, problems)
 	}
 }
