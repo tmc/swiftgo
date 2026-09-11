@@ -136,3 +136,24 @@ go test -count=1 -tags swiftuioracle ./example/swiftuicounter
 The commented lines are evidence references, not unimplemented command
 placeholders. No release is claimed while S5 remains externally blocked.
 [INFERRED: release rule]
+
+<!-- AMENDMENT 2026-09-11: the reporting rule below is still in force. This
+file's counts are not.
+
+The rule that no single combined percentage may be reported, and that a
+declaration is counted in the denominator whether or not it is selected, is
+unchanged and is restated in the superseding roadmap at
+generic-interop-roadmap-2026-08-14.md:134,139: selection never removes a
+declaration from the denominator, and a denominator change requires a reviewed
+parser or input change, not an adjusted expected number.
+
+The figures in this file are the 2026-08-13 snapshot and were NOT re-measured
+for this amendment. The fixture census of 58/227 in particular is a recorded
+observation of that day, not a current one; re-measuring it needs
+`swiftgo census -config <path> -o report.json` naming a compiled fixture
+interface and library.
+
+The sharpest current measurement is the SwiftUI-wide first-blocker histogram in
+swiftgen/swiftui_first_blocker_darwin_test.go, which reports its own baseline
+totals rather than a percentage. Per-surface envelopes are corrected in place in
+the layer table of the superseding roadmap, rows dated 2026-09-11. -->
