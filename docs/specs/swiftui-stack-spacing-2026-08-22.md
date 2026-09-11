@@ -33,7 +33,7 @@ prediction was not changed to fit the result.
 | Supported operations | 34 | 36 | 2 | 0 | 0 |
 
 The two operations share the same four real S1 identities as their unspaced
-aligned forms. No exemption was added; `nonS1SupportedExemptions` remains at
+aligned forms. No exemption was added; `nonPlannedSupportedExemptions` remains at
 9. The conservation gate now permits sharing only through four exact declared
 relations. `TestS1SupportedSharingIsExact` proves:
 
@@ -42,7 +42,7 @@ relations. `TestS1SupportedSharingIsExact` proves:
 - an unrelated operation cannot borrow an identity from a declared pair.
 
 The last assertion is enforced by the `declared sharing` error from
-`s1SupportedConservationErrors`; sharing is not globally permissive.
+`supportedConservationErrors`; sharing is not globally permissive.
 Each control was also observed red after disabling only its owning check, with
 the final null control green. The three failures respectively reported
 `want absent-identity failure`, `want declared-sharing failure`, and `want

@@ -1709,7 +1709,7 @@ HEAD, printed above.
 
 Retracted on inspection. `TestF2SDKWideAccounting/RealWalkNarrowedMustGoRed`
 (`:520-541`) compares the **real committed baseline** against a **real narrower
-walk** (the Frameworks subtree) through **`f2CheckBaseline`, the real function the
+walk** (the Frameworks subtree) through **`checkBaseline`, the real function the
 gate uses** — not a closure written beside its own assertion. The file says so at
 `:545-549` and the code matches. It passed with the narrowed walk going red, so the
 tooth fired in the same run.
@@ -2196,7 +2196,7 @@ coreaiclosure_admission_darwin_test.go:368: CK-F0-1: module total 666, frozen 56
 coreaiclosure_admission_darwin_test.go:368: ML-F0-1: module total 457, frozen 432
 ```
 
-`f1CompareRecord` (`:245-280`) checks six things. Five pass:
+`compareClosureRecord` (`:245-280`) checks six things. Five pass:
 
 | check | measured | frozen | |
 |---|---|---|---|
@@ -3068,7 +3068,7 @@ parser produces exactly N declarations from a named SDK interface. Accepted. Tha
 invariants, while recording that the artifact is **hand-maintained with no generator**,
 which remains a finding either way.
 
-F1 is unaffected by that ruling and stays **category 1**: `f1CompareRecord` asserts
+F1 is unaffected by that ruling and stays **category 1**: `compareClosureRecord` asserts
 `ModuleTotal` while every closure identity and every closure-relevant count is stable, and
 the gate's own comment says it joins by identity "rather than silently moving a number."
 

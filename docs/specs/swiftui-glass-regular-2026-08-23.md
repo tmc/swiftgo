@@ -142,7 +142,7 @@ lookup, not a reuse.
 No. Measured, not assumed:
 
 - `s1CallSpec.hidden` is an ordered array; four entries are expressible.
-- `modify` already takes `extraHidden` and merges it before `s1Hidden`.
+- `modify` already takes `extraHidden` and merges it before `hiddenArgs`.
 - `Runtime.OpaqueType(desc, arguments []uintptr, index)` takes a
   variable-length pack; four is not special.
 - The call's hidden order (x3..x6) and the opaque pack order are the SAME

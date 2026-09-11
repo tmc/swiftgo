@@ -66,7 +66,7 @@ entry and its own semantic oracle.
 
 The gate does **not** derive sharing from call shape, prove that two wrappers
 have equivalent semantics, or freeze the exemption-map count. It only accepts
-the exact identity-to-operation sets in `sharedS1IdentityOperations`, verifies
+the exact identity-to-operation sets in `sharedIdentityOperations`, verifies
 that every named identity exists, and conserves every S1 identity. The running
 exemption count therefore belongs in every tranche record even when unchanged.
 

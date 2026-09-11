@@ -165,7 +165,7 @@ empty `Verdict` is not `VerdictDirect` (`swiftinterface/swiftinterface.go:45`,
 a Generator (`cmd/swiftgo/main.go:115-118`); the measurement did not. The
 prediction "the planner cannot census the F0-pinned SDK" is recorded here
 beside its refutation, and the classify loop carries the note in
-`f1Measure`.
+`measureClosure`.
 
 ## 4. What F1 still does NOT have
 

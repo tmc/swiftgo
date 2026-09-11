@@ -47,7 +47,7 @@ scored prediction rather than a retrofit.
 ## Exemptions: predicted NONE for either leaf
 
 Both are real S1 identities with measured consumers, which is why they are
-queue item 1. `nonS1SupportedExemptions` stays at nine. If authoring appears to
+queue item 1. `nonPlannedSupportedExemptions` stays at nine. If authoring appears to
 require an exemption, that is a signal to STOP AND REPORT, not to add one —
 every addition to that map is a new hole.
 
@@ -133,7 +133,7 @@ needs only its type metadata, no protocol witness lookup beyond it. Recorded
 explicitly so the alternative is not later read as the prediction.
 
 Exemptions: NONE added, as predicted. Neither leaf is in
-`nonS1SupportedExemptions` nor `sharedS1IdentityOperations`; each of the six
+`nonPlannedSupportedExemptions` nor `sharedIdentityOperations`; each of the six
 new identities is backed by exactly one Supported operation.
 
 The two hardcoded totals in `swiftui/generate_test.go` moved 36 -> 40 and

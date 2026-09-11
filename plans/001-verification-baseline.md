@@ -69,7 +69,7 @@ in the README. Every later refactoring plan depends on this being real.
 
   ```go
   // swiftgen/selection_gate_test.go:387-391
-  var f0SDKSearchGlobs = []string{
+  var sdkSearchGlobs = []string{
       "/Applications/Xcode*.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/*.sdk",
       "/Library/Developer/CommandLineTools/SDKs/*.sdk",
   }

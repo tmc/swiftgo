@@ -28,7 +28,7 @@ caller-IR declarations retained by the preceding alignment record.
 
 This is the preregistered interval-1 correction. Both alignment operations now
 name their exact getter and initializer identities. Their two non-S1
-exemptions were removed, reducing `nonS1SupportedExemptions` from 11 entries to
+exemptions were removed, reducing `nonPlannedSupportedExemptions` from 11 entries to
 9. The original unaligned `VStack` and `HStack` exemptions remain known holes:
 their stack-fold implementation still predates S1. This migration does not
 silently claim those two operations.

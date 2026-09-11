@@ -57,19 +57,19 @@ The build is NOT a digest of the SDK's content. It names the OS release the SDK
 ships for. So the fix claims something weaker and true: the build is strictly
 finer than the version, it separates these SDKs, and **the content digest still
 decides**. Metadata narrows the candidate set; the hash verifies. That division
-is written into `f0Verify` and into the type comment on `f0SDK`, because the
+is written into `verifySelection` and into the type comment on `selectionSDK`, because the
 failure mode being guarded against is the next reader taking a matching build as
 proof and dropping the hash.
 
 What makes this different from "resolve to some 27.0 and then trust a digest" is
-not the extra field. It is that the resolver **searches** `f0SDKSearchGlobs` for
+not the extra field. It is that the resolver **searches** `sdkSearchGlobs` for
 the SDK carrying the frozen build instead of trusting an absolute path. The path
 survives as a hint that only breaks ties among SDKs which already answered to
 the build, and it selects nothing on its own.
 
-`swiftgen/selection_gate_test.go` — `f0SDK.Build`, `sdkProductBuildVersion`,
-`plistStringValue`, `f0SearchSDKs`, `resolveF0SDK`, `f0Verify`,
-`f0CheckArgs.reads`.
+`swiftgen/selection_gate_test.go` — `selectionSDK.Build`, `sdkProductBuildVersion`,
+`plistStringValue`, `searchSDKs`, `resolveSelectionSDK`, `verifySelection`,
+`selectionCheckArgs.reads`.
 
 ## What the search found, and it is the strongest result here
 
@@ -128,14 +128,14 @@ mutation: `TestF0SDKPinMutationTeeth` decided whether to skip by calling the
 same resolver the teeth mutate, so a resolver that refuses everything made the
 whole test SKIP. A mutation had made its own gate vanish.
 
-The skip decision now scans `f0SearchSDKs` for the frozen build directly, which
+The skip decision now scans `searchSDKs` for the frozen build directly, which
 no resolver mutation can influence. That also de-tautologized the control: the
 `unmutated pin resolves to the frozen SDK` case previously compared the
 resolver's answer against the resolver's answer.
 
 `[PROVED]` One further hole found the same way: `MacOSX27.0.sdk` symlink-dedupes
 behind `MacOSX.sdk`, so the pinned path was never among the candidates and the
-tie-break could not fire. `f0SearchSDKs` now searches the hint first, ordering
+tie-break could not fire. `searchSDKs` now searches the hint first, ordering
 only. And `sameSDK` compares roots through `EvalSymlinks`, because a test
 comparing the strings would be asserting which of one SDK's several names the
 search reached first.
@@ -163,7 +163,7 @@ unchanged. Refusing on an absent path would be preserving the old defect as a
 test, because the path no longer decides anything; what the mutation now proves
 is the property the fix rests on.
 
-`swiftgen/selection_gate_test.go` — `resolveF0SDK` no longer refuses on a
+`swiftgen/selection_gate_test.go` — `resolveSelectionSDK` no longer refuses on a
 version disagreement at the pinned path, because it no longer resolves by path.
 The version check survives inside the search: an SDK carrying the pinned build
 while reporting a different version is a refusal that names both versions.
@@ -176,9 +176,9 @@ content. Measured on three SDK directories across two hosts.
 `[LIMIT]` `sdk.path` is now a hint. It breaks ties and names the SDK in a
 message; it decides nothing. A field that no longer decides anything should be
 documented as a hint or removed rather than left looking authoritative — it is
-documented as one here and in the `f0SDK` type comment, and removing it is a
+documented as one here and in the `selectionSDK` type comment, and removing it is a
 later call than this slice.
 
-`[LIMIT]` `f0CheckArgs.reads` is not safe under `t.Parallel`. Nothing in this
+`[LIMIT]` `selectionCheckArgs.reads` is not safe under `t.Parallel`. Nothing in this
 package runs these cases in parallel, and the counter exists only so the order
 tooth has something to read.

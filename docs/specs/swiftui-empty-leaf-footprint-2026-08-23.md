@@ -58,7 +58,7 @@ retroactively close it by prose.
 ## Closure
 
 Commit `93de85f` (this slice) adds the plan-driven guard to
-`s1Leaf`: any plan with `IndirectResult == false` and `Result.Kind ==
+`leafView`: any plan with `IndirectResult == false` and `Result.Kind ==
 ResultNone` now refuses construction when the resolved type's layout size is
 nonzero, converting the previously silent mis-lowering case into a clean
 refusal. The predicate is plan-driven, so future empty-struct leaves inherit
@@ -105,5 +105,5 @@ Re-derive items 1–2 from the retained probe files; re-run
 `go test -count=1 -tags swiftuioracle ./swiftui
 -run '^(TestCircleOracle|TestEmptyViewOracle)$'`. If the interface gains a
 stored property to either struct while the plan stays self:none/result:none,
-the new s1Leaf guard must go red with "size = N, want 0"; if it does not,
+the new leafView guard must go red with "size = N, want 0"; if it does not,
 this record and the assertion are both wrong.

@@ -145,7 +145,7 @@ no gate code and had no failure mode. Worse, the report carried no per-
 declaration index at all, so "exact indexed accounting" was unwitnessed.
 
 Rebuilt:
-- `f2ValidateIndexSeq` is the real validator: a module's declaration indices
+- `validateIndexSeq` is the real validator: a module's declaration indices
   must be exactly 0..N-1, each once. It runs on EVERY successfully-parsed
   module in the real run (884 modules, 288,074 declarations this run — the
   gap to the published 284,644 is the 3,430 declarations of the 20 Cryptex
@@ -162,15 +162,15 @@ Rebuilt:
 
 The real accounting run previously reported PASS with zero evidence that its
 failure path could fire on real data — the teeth all ran on a synthetic
-fixture in a different test. `f2PlantedPositives` now runs INSIDE
+fixture in a different test. `plantedPositives` now runs INSIDE
 TestF2SDKWideAccounting, so the gate cannot report PASS unless in the SAME run:
 
 - DECOY FOUND: a copy of a real discovered interface planted under a fresh
-  root is returned by the REAL enumerator (`f2WalkRoot`, now shared by the SDK
+  root is returned by the REAL enumerator (`walkSDKRoot`, now shared by the SDK
   discovery and the plant) and accounted with an identical DeclCount and
   IndexDigest.
 - VIOLATION RED (silent zero): the SAME real interface truncated to 2/3 is
-  reported as a MODULE FAILURE with DeclCount 0, and `f2Render` counts it as
+  reported as a MODULE FAILURE with DeclCount 0, and `renderAccountingReport` counts it as
   TotalFail=1 / TotalOK=0 — proving a broken module is never reported as a
   module with zero declarations.
 - VIOLATION RED (accounting): a duplicated index in the real sequence is
@@ -179,7 +179,7 @@ TestF2SDKWideAccounting, so the gate cannot report PASS unless in the SAME run:
 Mutation-checked in both directions, run 2026-08-25:
 neutering the imbalance check (`if false && bal != 0`) →
 "PLANTED VIOLATION NOT CAUGHT: truncated real interface parsed clean";
-neutering `f2ValidateIndexSeq` (early `return nil`) →
+neutering `validateIndexSeq` (early `return nil`) →
 "duplicate declaration index not rejected by exact-accounting validator".
 Both mutations restored from a saved copy, not by git checkout.
 

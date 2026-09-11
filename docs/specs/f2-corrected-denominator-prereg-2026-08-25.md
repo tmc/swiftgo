@@ -168,7 +168,7 @@ F2_REPORT_OUT hook and diffed offline):
 counter-examples.** The prediction allowed the total only to fall; 220 of 884
 modules' totals ROSE. Path-b reached this refutation first on 6 modules; this
 is an independent reproduction on the full population through a different code
-path (the F2 walk + f2AccountOne, not their probe).
+path (the F2 walk + accountOneModule, not their probe).
 
 The two modules the prereg named agree exactly with path-b's numbers:
 
