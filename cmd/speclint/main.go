@@ -1080,6 +1080,17 @@ func (l *linter) report(w io.Writer) {
 }
 
 // baseCite strips a trailing :line or :lo-hi span from a citation.
+//
+// Exemptions are looked up through this, so an errata record that names any
+// one span of a file pardons EVERY span of that file. That is deliberate -- an
+// errata exists because a file's cited line numbers became historical all at
+// once -- but it means a record cannot both pardon a path and make a live
+// line-range claim about it: the claim pardons itself. A record that mentions
+// a file whose spans should still be graded must name it without a code span,
+// so this lookup never sees it.
+//
+// Caught by planting swiftgen/refuse.go:99999 in a record that backticked the
+// eleven files of the 2026-09-11 split and watching it not be reported.
 func baseCite(cite string) string {
 	if i := strings.LastIndex(cite, ":"); i > 0 {
 		return cite[:i]
