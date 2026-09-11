@@ -16,11 +16,11 @@ import (
 )
 
 const (
-	t38BindingInit      = "$s7SwiftUI7BindingV3get3setACyxGxyc_yxctcfC"
-	t38BindingDescr     = "$s7SwiftUI7BindingVMn"
-	t38WrappedValueGet  = "$s7SwiftUI7BindingV12wrappedValuexvg"
-	t38TextEditorInit   = "$s7SwiftUI10TextEditorV4textAcA7BindingVySSG_tcfC"
-	t38TextEditorMangle = "7SwiftUI10TextEditorV"
+	stringBindingInitSymbol       = "$s7SwiftUI7BindingV3get3setACyxGxyc_yxctcfC"
+	stringBindingDescriptorSymbol = "$s7SwiftUI7BindingVMn"
+	stringWrappedValueGetSymbol   = "$s7SwiftUI7BindingV12wrappedValuexvg"
+	textEditorInitSymbol          = "$s7SwiftUI10TextEditorV4textAcA7BindingVySSG_tcfC"
+	textEditorMangledName         = "7SwiftUI10TextEditorV"
 )
 
 // TestQ2ObservableState is the Q2 experiment
@@ -57,17 +57,17 @@ func TestQ2ObservableState(t *testing.T) {
 			t.Fatalf("load SwiftUICore: %v", err)
 		}
 
-		if err := t38StoreCell("q2-before"); err != nil {
+		if err := stringBindingStoreCell("q2-before"); err != nil {
 			t.Fatal(err)
 		}
-		if got := t38LoadCell(); got != "q2-before" {
+		if got := stringBindingLoadCell(); got != "q2-before" {
 			t.Fatalf("cell control: Go read back %q, want %q", got, "q2-before")
 		}
 
-		binding := t38NewStringBinding(t, rt)
+		binding := newStringBinding(t, rt)
 		defer binding.Destroy()
-		editor := t38TextEditorAnyView(t, rt, binding)
-		window, host := t38HostWindow(t, rt, editor)
+		editor := textEditorAnyView(t, rt, binding)
+		window, host := stringBindingHostWindow(t, rt, editor)
 		defer windowOrderOut(window)
 		dir := t.TempDir()
 
@@ -92,18 +92,18 @@ func TestQ2ObservableState(t *testing.T) {
 		// M2. Go writes a visibly different value. No invalidation of any
 		// kind. A change here would mean SwiftUI re-read Go memory on its
 		// own schedule.
-		if err := t38StoreCell("wwwwwwwwwwwww"); err != nil {
+		if err := stringBindingStoreCell("wwwwwwwwwwwww"); err != nil {
 			t.Fatal(err)
 		}
 		m2 := ink("m2-stored")
 
 		// M3. The public AppKit invalidation routes on the hosting view,
 		// plus a run-loop turn. Still no root replacement.
-		t38Invalidate(host)
+		stringBindingInvalidate(host)
 		m3 := ink("m3-invalidated")
 
 		t.Logf("Q2 ink: M1 initial=%d, M2 stored-no-invalidation=%d, M3 invalidated=%d", m1, m2, m3)
-		t.Logf("Q2 cell after the store: %q", t38LoadCell())
+		t.Logf("Q2 cell after the store: %q", stringBindingLoadCell())
 
 		// M4. Positive control, and the load-bearing one: read the same
 		// Binding's wrappedValue through SwiftUI's own exported accessor.
@@ -112,7 +112,7 @@ func TestQ2ObservableState(t *testing.T) {
 		// about observation rather than about a broken binding. Those are
 		// opposite answers to Q2, so this control decides which one the
 		// numbers above mean.
-		m4 := t38ReadWrappedValue(t, rt, binding)
+		m4 := readStringWrappedValue(t, rt, binding)
 		t.Logf("Q2 control: Binding.wrappedValue reads %q through SwiftUI's own accessor", m4)
 		if m4 != "wwwwwwwwwwwww" {
 			t.Fatalf("Q2 POSITIVE CONTROL FAILED: Go stored %q but SwiftUI's Binding.wrappedValue returns %q. "+
@@ -134,18 +134,18 @@ func TestQ2ObservableState(t *testing.T) {
 	})
 }
 
-// t38NewStringBinding builds SwiftUICore.Binding<String> over the Go-owned
+// newStringBinding builds SwiftUICore.Binding<String> over the Go-owned
 // cell through the public init(get:set:), with the two closures implemented as
 // assembly trampolines.
-func t38NewStringBinding(t testT, rt *swiftruntime.Runtime) *swiftruntime.ManagedValue {
+func newStringBinding(t testT, rt *swiftruntime.Runtime) *swiftruntime.ManagedValue {
 	t.Helper()
-	initT38()
+	initStringBinding()
 	stringMeta, err := rt.Symbol("$sSSN")
 	if err != nil {
 		t.Fatalf("String metadata: %v", err)
 	}
-	bindingType := t38BindingMetadata(t, rt, stringMeta)
-	init, err := rt.Symbol(t38BindingInit)
+	bindingType := stringBindingMetadata(t, rt, stringMeta)
+	init, err := rt.Symbol(stringBindingInitSymbol)
 	if err != nil {
 		t.Fatalf("resolve Binding.init(get:set:): %v", err)
 	}
@@ -153,11 +153,11 @@ func t38NewStringBinding(t testT, rt *swiftruntime.Runtime) *swiftruntime.Manage
 	if err != nil {
 		t.Fatal(err)
 	}
-	getCtx := t38Context(t, rt)
-	setCtx := t38Context(t, rt)
+	getCtx := stringBindingContext(t, rt)
+	setCtx := stringBindingContext(t, rt)
 	if _, err := swiftcall.Invoke(init, 0, uintptr(binding.Pointer()), []swiftcall.Arg{
-		swiftcall.Int(t38GetTrampolineAddr), swiftcall.Int(getCtx),
-		swiftcall.Int(t38SetTrampolineAddr), swiftcall.Int(setCtx),
+		swiftcall.Int(stringBindingGetTrampolineAddr), swiftcall.Int(getCtx),
+		swiftcall.Int(stringBindingSetTrampolineAddr), swiftcall.Int(setCtx),
 		swiftcall.Int(stringMeta),
 	}); err != nil {
 		t.Fatalf("Binding.init(get:set:): %v", err)
@@ -166,13 +166,13 @@ func t38NewStringBinding(t testT, rt *swiftruntime.Runtime) *swiftruntime.Manage
 	return binding
 }
 
-func t38BindingMetadata(t testT, rt *swiftruntime.Runtime, arg uintptr) swiftruntime.Type {
+func stringBindingMetadata(t testT, rt *swiftruntime.Runtime, arg uintptr) swiftruntime.Type {
 	t.Helper()
 	fn, err := rt.Symbol("swift_getGenericMetadata")
 	if err != nil {
 		t.Fatal(err)
 	}
-	desc, err := rt.Symbol(t38BindingDescr)
+	desc, err := rt.Symbol(stringBindingDescriptorSymbol)
 	if err != nil {
 		t.Fatalf("Binding descriptor: %v", err)
 	}
@@ -196,35 +196,35 @@ func t38BindingMetadata(t testT, rt *swiftruntime.Runtime, arg uintptr) swiftrun
 	return typ
 }
 
-// t38Context allocates one closure context: a 48-byte Swift heap object whose
+// stringBindingContext allocates one closure context: a 48-byte Swift heap object whose
 // single capture, at +32, is the cell address.
-func t38Context(t testT, rt *swiftruntime.Runtime) uintptr {
+func stringBindingContext(t testT, rt *swiftruntime.Runtime) uintptr {
 	t.Helper()
 	alloc, err := rt.Symbol("swift_allocObject")
 	if err != nil {
 		t.Fatal(err)
 	}
 	r, err := swiftcall.Invoke(alloc, 0, 0, []swiftcall.Arg{
-		swiftcall.Int(t38ContextISA()), swiftcall.Int(48), swiftcall.Int(7),
+		swiftcall.Int(stringBindingContextISA()), swiftcall.Int(48), swiftcall.Int(7),
 	})
 	if err != nil || r.R1 == 0 {
 		t.Fatalf("swift_allocObject(context): %#x, %v", r.R1, err)
 	}
-	t38ContextFill(r.R1, t38CellAddress())
+	stringBindingContextFill(r.R1, stringBindingCellAddress())
 	return r.R1
 }
 
-// t38TextEditorAnyView builds SwiftUI.TextEditor(text:) around binding and
+// textEditorAnyView builds SwiftUI.TextEditor(text:) around binding and
 // erases it to AnyView. TextEditor is the cheapest public view that re-reads a
 // Binding<String> on every body evaluation, and is the selection-bearing text
 // editor family Q2 names.
-func t38TextEditorAnyView(t testT, rt *swiftruntime.Runtime, binding *swiftruntime.ManagedValue) *swiftruntime.ManagedValue {
+func textEditorAnyView(t testT, rt *swiftruntime.Runtime, binding *swiftruntime.ManagedValue) *swiftruntime.ManagedValue {
 	t.Helper()
-	editorType, err := rt.TypeByMangledName(t38TextEditorMangle)
+	editorType, err := rt.TypeByMangledName(textEditorMangledName)
 	if err != nil {
 		t.Fatalf("TextEditor metadata: %v", err)
 	}
-	init, err := rt.Symbol(t38TextEditorInit)
+	init, err := rt.Symbol(textEditorInitSymbol)
 	if err != nil {
 		t.Fatalf("resolve TextEditor.init(text:): %v", err)
 	}
@@ -286,7 +286,7 @@ func t38TextEditorAnyView(t testT, rt *swiftruntime.Runtime, binding *swiftrunti
 	return any
 }
 
-// t38HostWindow hosts root in a window and returns the window and the hosting
+// stringBindingHostWindow hosts root in a window and returns the window and the hosting
 // view.
 //
 // It does not reuse hostWindowForView. That helper sizes the hosting view by
@@ -297,7 +297,7 @@ func t38TextEditorAnyView(t testT, rt *swiftruntime.Runtime, binding *swiftrunti
 // with a TextEditor it segfaults inside AppKit. Measured on this host before
 // this helper was written. The frame here is a literal passed through
 // probeMsgSendABI, so no NSRect ever crosses in the wrong register file.
-func t38HostWindow(t testT, rt *swiftruntime.Runtime, root *swiftruntime.ManagedValue) (window, host uintptr) {
+func stringBindingHostWindow(t testT, rt *swiftruntime.Runtime, root *swiftruntime.ManagedValue) (window, host uintptr) {
 	t.Helper()
 	typeMetadata, err := rt.TypeByMangledName(hostingViewMangledName)
 	if err != nil {
@@ -335,14 +335,14 @@ func t38HostWindow(t testT, rt *swiftruntime.Runtime, root *swiftruntime.Managed
 	probeMsgSendABI(host, probeSel("setFrame:"), nil, []float64{0, 0, 320, 160})
 	probeMsgSend(win, probeSel("setContentView:"), host)
 	probeMsgSend(win, probeSel("makeKeyAndOrderFront:"), uintptr(0))
-	t38Invalidate(host)
+	stringBindingInvalidate(host)
 	return win, host
 }
 
-// t38Invalidate applies the public AppKit routes that ask a view to redraw,
+// stringBindingInvalidate applies the public AppKit routes that ask a view to redraw,
 // and turns the run loop so anything scheduled can run. None of these replaces
 // the root view.
-func t38Invalidate(host uintptr) {
+func stringBindingInvalidate(host uintptr) {
 	probeMsgSend(host, probeSel("setNeedsDisplay:"), uintptr(1))
 	probeMsgSend(host, probeSel("setNeedsLayout:"), uintptr(1))
 	probeMsgSend(host, probeSel("layoutSubtreeIfNeeded"))
@@ -353,7 +353,7 @@ func t38Invalidate(host uintptr) {
 	probeMsgSend(loop, probeSel("runUntilDate:"), date)
 }
 
-func t38SetRoot(t testT, rt *swiftruntime.Runtime, host uintptr, root *swiftruntime.ManagedValue) {
+func stringBindingSetRoot(t testT, rt *swiftruntime.Runtime, host uintptr, root *swiftruntime.ManagedValue) {
 	t.Helper()
 	setRoot, err := rt.Symbol(hostingViewSetRootSymbol)
 	if err != nil {
@@ -365,13 +365,13 @@ func t38SetRoot(t testT, rt *swiftruntime.Runtime, host uintptr, root *swiftrunt
 		t.Fatalf("NSHostingView.rootView: %v", err)
 	}
 	root.Discard()
-	t38Invalidate(host)
+	stringBindingInvalidate(host)
 }
 
-// t38ReadWrappedValue reads binding.wrappedValue through SwiftUI's exported
+// readStringWrappedValue reads binding.wrappedValue through SwiftUI's exported
 // accessor and returns it as a Go string. This crosses into Swift and back, so
 // it reports what SwiftUI sees rather than what Go wrote.
-func t38ReadWrappedValue(t testT, rt *swiftruntime.Runtime, binding *swiftruntime.ManagedValue) string {
+func readStringWrappedValue(t testT, rt *swiftruntime.Runtime, binding *swiftruntime.ManagedValue) string {
 	t.Helper()
 	stringMeta, err := rt.Symbol("$sSSN")
 	if err != nil {
@@ -381,11 +381,11 @@ func t38ReadWrappedValue(t testT, rt *swiftruntime.Runtime, binding *swiftruntim
 	if err != nil {
 		t.Fatal(err)
 	}
-	getter, err := rt.Symbol(t38WrappedValueGet)
+	getter, err := rt.Symbol(stringWrappedValueGetSymbol)
 	if err != nil {
 		t.Fatalf("resolve Binding.wrappedValue getter: %v", err)
 	}
-	bindingType := t38BindingMetadata(t, rt, stringMeta)
+	bindingType := stringBindingMetadata(t, rt, stringMeta)
 	out, err := swiftruntime.NewManagedValue(stringType)
 	if err != nil {
 		t.Fatal(err)
@@ -427,13 +427,13 @@ func TestQ2TextEditorRendersItsBinding(t *testing.T) {
 		dir := t.TempDir()
 
 		render := func(value, name string) int {
-			if err := t38StoreCell(value); err != nil {
+			if err := stringBindingStoreCell(value); err != nil {
 				t.Fatal(err)
 			}
-			b := t38NewStringBinding(t, rt)
+			b := newStringBinding(t, rt)
 			defer b.Destroy()
-			view := t38TextEditorAnyView(t, rt, b)
-			window, host := t38HostWindow(t, rt, view)
+			view := textEditorAnyView(t, rt, b)
+			window, host := stringBindingHostWindow(t, rt, view)
 			defer windowOrderOut(window)
 			path := filepath.Join(dir, name+".png")
 			if result := renderViewToFile(host, path); result != 1 {

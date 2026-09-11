@@ -41,15 +41,15 @@ func TestT38SymbolProbe(t *testing.T) {
 	})
 }
 
-// TestT38HostDiscriminator separates "t38HostWindow is wrong" from "hosting a
+// TestT38HostDiscriminator separates "stringBindingHostWindow is wrong" from "hosting a
 // TextEditor is what crashes": the same window construction is given a Text
 // root, which the corpus hosts routinely.
 func TestT38HostDiscriminator(t *testing.T) {
 	onMain(t, func(t testT) {
 		rt := openSwiftUI(t)
-		window, host := t38HostWindow(t, rt, directTextAnyView(t, rt, "t38-host"))
+		window, host := stringBindingHostWindow(t, rt, directTextAnyView(t, rt, "t38-host"))
 		defer windowOrderOut(window)
-		t.Logf("t38HostWindow with a Text root: host=%#x, window=%#x", host, window)
+		t.Logf("stringBindingHostWindow with a Text root: host=%#x, window=%#x", host, window)
 	})
 }
 
@@ -64,10 +64,10 @@ func TestT38BindingLayout(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		bt := t38BindingMetadata(t, rt, stringMeta)
+		bt := stringBindingMetadata(t, rt, stringMeta)
 		l := bt.Layout()
 		t.Logf("Binding<String>: size=%d stride=%d align=%d (=%d words)", l.Size, l.Stride, l.Alignment, l.Size/8)
-		et, err := rt.TypeByMangledName(t38TextEditorMangle)
+		et, err := rt.TypeByMangledName(textEditorMangledName)
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -21,21 +21,21 @@ import (
 	"github.com/tmc/swiftgo/swiftruntime"
 )
 
-const t36StaticSymbol = "t36StaticImage"
+const staticSymbol = "staticImage"
 
-func t36Int32(at uintptr) int32 {
+func staticInt32(at uintptr) int32 {
 	return *(*int32)(unsafe.Pointer(at))
 }
 
-func t36Uintptr(at uintptr) uintptr {
+func staticUintptr(at uintptr) uintptr {
 	return *(*uintptr)(unsafe.Pointer(at))
 }
 
-func t36Relative(at uintptr) uintptr {
-	return uintptr(int64(at) + int64(t36Int32(at)))
+func staticRelative(at uintptr) uintptr {
+	return uintptr(int64(at) + int64(staticInt32(at)))
 }
 
-func t36CString(at uintptr) string {
+func staticCString(at uintptr) string {
 	var b []byte
 	for i := uintptr(0); i < 256; i++ {
 		c := *(*byte)(unsafe.Pointer(at + i))
@@ -51,7 +51,7 @@ func t36CString(at uintptr) string {
 // The relative fields must resolve within the blob, while the absolute words
 // must equal their on-disk virtual addresses plus the executable's ASLR slide.
 func TestT36StaticRelocations(t *testing.T) {
-	base := t36StaticRecordAddr()
+	base := staticRecordAddr()
 	if base == 0 {
 		t.Fatal("static record address is nil")
 	}
@@ -61,36 +61,36 @@ func TestT36StaticRelocations(t *testing.T) {
 		field  uintptr
 		target uintptr
 	}{
-		{"record", base + t36RecordOff, base + t36ConfOff},
-		{"protocol", base + t36ConfOff + t33OffProtocol, base + t36ProtocolOff},
-		{"type", base + t36ConfOff + t33OffTypeRef, base + t36TypeOff},
-		{"witness table", base + t36ConfOff + t33OffWitness, base + t36TableOff},
-		{"module name", base + t36ModuleOff + t34ModuleName, base + 132},
-		{"type parent", base + t36TypeOff + t34CtxParent, base + t36ModuleOff},
-		{"type name", base + t36TypeOff + t34TypeName, base + 141},
-		{"protocol name", base + t36ProtocolOff + t35ProtoName, base + 153},
+		{"record", base + staticRecordOff, base + staticConfOff},
+		{"protocol", base + staticConfOff + confOffProtocol, base + staticProtocolOff},
+		{"type", base + staticConfOff + confOffTypeRef, base + staticTypeOff},
+		{"witness table", base + staticConfOff + confOffWitness, base + staticTableOff},
+		{"module name", base + staticModuleOff + metaModuleName, base + 132},
+		{"type parent", base + staticTypeOff + metaCtxParent, base + staticModuleOff},
+		{"type name", base + staticTypeOff + metaTypeName, base + 141},
+		{"protocol name", base + staticProtocolOff + protoName, base + 153},
 	} {
-		if got := t36Relative(p.field); got != p.target {
+		if got := staticRelative(p.field); got != p.target {
 			t.Errorf("%s relative pointer = %#x, want %#x", p.name, got, p.target)
 		}
 	}
-	if raw := t36Int32(base + t36ConfOff + t33OffProtocol); raw&1 != 0 {
+	if raw := staticInt32(base + staticConfOff + confOffProtocol); raw&1 != 0 {
 		t.Errorf("protocol relative pointer %#x has the indirect bit set", raw)
 	}
-	if got := t36CString(base + 132); got != "GoStatic" {
+	if got := staticCString(base + 132); got != "GoStatic" {
 		t.Errorf("module name = %q, want GoStatic", got)
 	}
-	if got := t36CString(base + 141); got != "StaticValue" {
+	if got := staticCString(base + 141); got != "StaticValue" {
 		t.Errorf("type name = %q, want StaticValue", got)
 	}
-	if got := t36CString(base + 153); got != "StaticProtocol" {
+	if got := staticCString(base + 153); got != "StaticProtocol" {
 		t.Errorf("protocol name = %q, want StaticProtocol", got)
 	}
-	if got := *(*uint32)(unsafe.Pointer(base + t36ProtocolOff + t35ProtoNumReqs)); got != 2 {
+	if got := *(*uint32)(unsafe.Pointer(base + staticProtocolOff + protoNumReqs)); got != 2 {
 		t.Errorf("protocol requirement count = %d, want 2", got)
 	}
 
-	f, section, slide, blob := t36MachOBlob(t)
+	f, section, slide, blob := staticMachOBlob(t)
 	defer f.Close()
 	if section.Seg != "__DATA_CONST" || section.Name != "__rodata" {
 		t.Fatalf("static image is in %s,%s, want __DATA_CONST,__rodata", section.Seg, section.Name)
@@ -103,29 +103,29 @@ func TestT36StaticRelocations(t *testing.T) {
 		name string
 		off  int
 	}{
-		{"table descriptor", t36TableOff},
-		{"table witness", t36TableOff + 8},
-		{"table adjacent witness", t36TableOff + 16},
-		{"value witness", t36VWTOff},
-		{"metadata value-witness table", t36MetadataOff - 8},
-		{"metadata descriptor", t36MetadataOff + 8},
+		{"table descriptor", staticTableOff},
+		{"table witness", staticTableOff + 8},
+		{"table adjacent witness", staticTableOff + 16},
+		{"value witness", staticVWTOff},
+		{"metadata value-witness table", staticMetadataOff - 8},
+		{"metadata descriptor", staticMetadataOff + 8},
 	} {
 		fileValue := binary.LittleEndian.Uint64(blob[p.off : p.off+8])
-		loadedValue := uint64(t36Uintptr(base + uintptr(p.off)))
+		loadedValue := uint64(staticUintptr(base + uintptr(p.off)))
 		if got := uint64(int64(fileValue) + slide); loadedValue != got {
 			t.Errorf("%s loaded as %#x, on-disk %#x + slide %#x = %#x", p.name, loadedValue, fileValue, slide, got)
 		}
 	}
 
-	for _, off := range []int{t36RecordOff, t36ConfOff, t36ConfOff + 4, t36ConfOff + 8} {
+	for _, off := range []int{staticRecordOff, staticConfOff, staticConfOff + 4, staticConfOff + 8} {
 		fileValue := int32(binary.LittleEndian.Uint32(blob[off : off+4]))
-		if loadedValue := t36Int32(base + uintptr(off)); loadedValue != fileValue {
+		if loadedValue := staticInt32(base + uintptr(off)); loadedValue != fileValue {
 			t.Errorf("relative word at +%d changed from on-disk %#x to loaded %#x", off, fileValue, loadedValue)
 		}
 	}
 }
 
-func t36MachOBlob(t *testing.T) (*macho.File, *macho.Section, int64, []byte) {
+func staticMachOBlob(t *testing.T) (*macho.File, *macho.Section, int64, []byte) {
 	t.Helper()
 	exe, err := os.Executable()
 	if err != nil {
@@ -135,10 +135,10 @@ func t36MachOBlob(t *testing.T) (*macho.File, *macho.Section, int64, []byte) {
 	if err != nil {
 		t.Fatalf("open test Mach-O: %v", err)
 	}
-	slide := t36ImageSlide(t)
-	fileAddr := uint64(int64(t36StaticRecordAddr()) - slide)
+	slide := staticImageSlide(t)
+	fileAddr := uint64(int64(staticRecordAddr()) - slide)
 	for _, section := range f.Sections {
-		if fileAddr < section.Addr || fileAddr+uint64(t36StaticSize) > section.Addr+section.Size {
+		if fileAddr < section.Addr || fileAddr+uint64(staticSize) > section.Addr+section.Size {
 			continue
 		}
 		data, err := section.Data()
@@ -147,14 +147,14 @@ func t36MachOBlob(t *testing.T) (*macho.File, *macho.Section, int64, []byte) {
 			t.Fatalf("read %s,%s: %v", section.Seg, section.Name, err)
 		}
 		off := fileAddr - section.Addr
-		return f, section, slide, data[off : off+uint64(t36StaticSize)]
+		return f, section, slide, data[off : off+uint64(staticSize)]
 	}
 	f.Close()
-	t.Fatalf("static image at loaded %#x, file %#x is not contained in one Mach-O section", t36StaticRecordAddr(), fileAddr)
+	t.Fatalf("static image at loaded %#x, file %#x is not contained in one Mach-O section", staticRecordAddr(), fileAddr)
 	return nil, nil, 0, nil
 }
 
-func t36ImageSlide(t *testing.T) int64 {
+func staticImageSlide(t *testing.T) int64 {
 	t.Helper()
 	addr, err := dl.Dlsym(dl.RTLD_DEFAULT, "_dyld_get_image_vmaddr_slide")
 	if err != nil {
@@ -172,7 +172,7 @@ func TestT36StaticSymbolsAreObjectLocal(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	dir := t36PersistentTemp(t, "swiftgo-t36-scope-")
+	dir := staticPersistentTemp(t, "swiftgo-t36-scope-")
 	for _, pkg := range []string{"a", "b"} {
 		pkgDir := filepath.Join(dir, pkg)
 		if err := os.MkdirAll(pkgDir, 0o755); err != nil {
@@ -181,19 +181,19 @@ func TestT36StaticSymbolsAreObjectLocal(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(pkgDir, "static_darwin_arm64.s"), src, 0o644); err != nil {
 			t.Fatal(err)
 		}
-		goSrc := fmt.Sprintf("package %s\n\nfunc t36StaticRecordAddr() uintptr\n\nfunc Record() uintptr { return t36StaticRecordAddr() }\n", pkg)
+		goSrc := fmt.Sprintf("package %s\n\nfunc staticRecordAddr() uintptr\n\nfunc Record() uintptr { return staticRecordAddr() }\n", pkg)
 		if err := os.WriteFile(filepath.Join(pkgDir, "static_darwin_arm64.go"), []byte(goSrc), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
 	files := map[string]string{
-		"go.mod": "module example.com/t36scope\n\ngo 1.25\n",
+		"go.mod": "module example.com/staticscope\n\ngo 1.25\n",
 		"main.go": `package main
 
 import (
 	"fmt"
-	"example.com/t36scope/a"
-	"example.com/t36scope/b"
+	"example.com/staticscope/a"
+	"example.com/staticscope/b"
 )
 
 func main() {
@@ -232,7 +232,7 @@ func main() {
 	}
 	var found int
 	for _, sym := range f.Symtab.Syms {
-		if !strings.HasSuffix(sym.Name, t36StaticSymbol) {
+		if !strings.HasSuffix(sym.Name, staticSymbol) {
 			continue
 		}
 		found++
@@ -245,7 +245,7 @@ func main() {
 	}
 }
 
-func t36PersistentTemp(t *testing.T, pattern string) string {
+func staticPersistentTemp(t *testing.T, pattern string) string {
 	t.Helper()
 	home, err := os.UserHomeDir()
 	if err != nil {
@@ -264,31 +264,31 @@ func t36PersistentTemp(t *testing.T, pattern string) string {
 }
 
 const (
-	t36DispatchChild  = "SWIFTGO_T36_STATIC_DISPATCH"
-	t36DispatchMarker = "swiftgo T36 static record dispatched"
+	staticDispatchChild  = "SWIFTGO_T36_STATIC_DISPATCH"
+	staticDispatchMarker = "swiftgo T36 static record dispatched"
 )
 
 // TestT36StaticConformanceDispatch registers the four-byte record directly
 // out of the executable's read-only section. The runtime returns the emitted
 // WitnessTablePattern, and requirement zero computes from the x20 receiver.
 func TestT36StaticConformanceDispatch(t *testing.T) {
-	if os.Getenv(t36DispatchChild) != "" {
-		t36StaticConformanceDispatch(t)
-		fmt.Fprintln(os.Stderr, t36DispatchMarker)
+	if os.Getenv(staticDispatchChild) != "" {
+		staticConformanceDispatch(t)
+		fmt.Fprintln(os.Stderr, staticDispatchMarker)
 		return
 	}
-	out, err := runChild(t, "TestT36StaticConformanceDispatch", []string{t36DispatchChild + "=1"},
+	out, err := runChild(t, "TestT36StaticConformanceDispatch", []string{staticDispatchChild + "=1"},
 		"-test.run=^TestT36StaticConformanceDispatch$")
-	if err != nil || !bytes.Contains(out, []byte(t36DispatchMarker)) {
+	if err != nil || !bytes.Contains(out, []byte(staticDispatchMarker)) {
 		t.Fatalf("static dispatch child: %v\n%s", err, out)
 	}
 }
 
-func t36StaticConformanceDispatch(t *testing.T) {
-	base := t36StaticRecordAddr()
-	metadata := base + t36MetadataOff
-	protocol := base + t36ProtocolOff
-	table := base + t36TableOff
+func staticConformanceDispatch(t *testing.T) {
+	base := staticRecordAddr()
+	metadata := base + staticMetadataOff
+	protocol := base + staticProtocolOff
+	table := base + staticTableOff
 
 	rt, err := swiftruntime.Open()
 	if err != nil {
@@ -319,8 +319,8 @@ func t36StaticConformanceDispatch(t *testing.T) {
 	if after := lookup(); after != table {
 		t.Fatalf("post-registration witness table = %#x, want emitted table %#x", after, table)
 	}
-	if got := t36Uintptr(table); got != base+t36ConfOff {
-		t.Fatalf("witness table descriptor = %#x, want %#x", got, base+t36ConfOff)
+	if got := staticUintptr(table); got != base+staticConfOff {
+		t.Fatalf("witness table descriptor = %#x, want %#x", got, base+staticConfOff)
 	}
 
 	call := func(fn uintptr, value int64) int64 {
@@ -336,11 +336,11 @@ func t36StaticConformanceDispatch(t *testing.T) {
 		return int64(res.R1)
 	}
 	for _, value := range []int64{7, 41} {
-		if got, want := call(t36Uintptr(table+8), value), value+36; got != want {
+		if got, want := call(staticUintptr(table+8), value), value+36; got != want {
 			t.Errorf("requirement zero on %d = %d, want %d", value, got, want)
 		}
 	}
-	if got := call(t36Uintptr(table+16), 7); got != 0x36363636 {
+	if got := call(staticUintptr(table+16), 7); got != 0x36363636 {
 		t.Errorf("adjacent requirement = %#x, want 0x36363636", got)
 	}
 }

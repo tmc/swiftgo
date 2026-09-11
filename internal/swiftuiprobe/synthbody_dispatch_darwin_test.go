@@ -312,7 +312,7 @@ func t42Child(t *testing.T, variant string) {
 			*(*uintptr)(any.Pointer()) = r.R1
 			any.SetInitialized()
 
-			window, host := t38HostWindow(t, rt, any)
+			window, host := stringBindingHostWindow(t, rt, any)
 			defer windowOrderOut(window)
 			dir := t.TempDir()
 
@@ -420,7 +420,7 @@ func t42Child(t *testing.T, variant string) {
 			}
 			*(*uintptr)(any.Pointer()) = r.R1
 			any.SetInitialized()
-			window, host := t38HostWindow(t, rt, any)
+			window, host := stringBindingHostWindow(t, rt, any)
 			defer windowOrderOut(window)
 			dir := t.TempDir()
 			render := func(name string) []byte {

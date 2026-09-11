@@ -32,7 +32,7 @@ and reddens the placement gate. [PROVED: `TestT36StaticRelocations`;
 No generated Swift binding source, project-owned dynamic library, `_cdecl`
 bridge, or cgo participates in the path. The focused gate is run with
 `CGO_ENABLED=0`. [PROVED: command below; READ:
-`internal/swiftuiprobe/t36_static_darwin_arm64.s`]
+`internal/swiftuiprobe/static_image_darwin_arm64.s`]
 
 ## Relocation
 

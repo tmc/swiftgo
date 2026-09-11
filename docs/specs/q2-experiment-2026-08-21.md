@@ -35,7 +35,7 @@ SDK 26.5. Identical to the two preceding records.
 
 `Binding<String>` over one Go-owned 16-byte cell, through SwiftUI's public
 `Binding.init(get:set:)`, with the get/set closures as **assembly
-trampolines** — `internal/swiftuiprobe/t38_q2_binding_darwin_arm64.s`.
+trampolines** — `internal/swiftuiprobe/stringbinding_darwin_arm64.s`.
 
 This is where T22 goes wrong and why its crash is a probe defect rather than a
 platform fact. A Swift closure receives its context in **x20** and returns an
@@ -153,8 +153,8 @@ Not claims that any of these work.
 
 ## Files
 
-New: `t38_q2_binding_darwin_arm64.s`, `t38_q2_binding_darwin_arm64.go`,
-`->`, `->` (symbol/layout
+New: `stringbinding_darwin_arm64.s`, `stringbinding_darwin_arm64.go`,
+`observable_state_darwin_test.go`, `symbols_darwin_test.go` (symbol/layout
 diagnostics kept as living documentation of the two ABI facts above).
 
 `t38HostWindow` deliberately does not reuse `t10HostWindow`: that helper reads
