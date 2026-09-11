@@ -143,11 +143,12 @@ func TestSpecCorpusDoesNotDriftFurther(t *testing.T) {
 
 	if unresolved > maxUnresolvedCitations {
 		t.Errorf("unresolved citations = %d, budget %d: %d new citation(s) do not resolve against the tree. "+
-			"Fix the citation, do not raise the budget.", unresolved, maxUnresolvedCitations, unresolved-maxUnresolvedCitations)
+			"Fix the citation, do not raise the budget.%s",
+			unresolved, maxUnresolvedCitations, unresolved-maxUnresolvedCitations, linkedWorktreeCaveat(t))
 	}
 	if problems > maxProblems {
-		t.Errorf("problems = %d, budget %d: %d new problem(s). Fix them, do not raise the budget.",
-			problems, maxProblems, problems-maxProblems)
+		t.Errorf("problems = %d, budget %d: %d new problem(s). Fix them, do not raise the budget.%s",
+			problems, maxProblems, problems-maxProblems, linkedWorktreeCaveat(t))
 	}
 
 	// The ratchet only ratchets if a repair is noticed. This is not a
@@ -186,8 +187,8 @@ func checkClasses(t *testing.T, out string, problems int) {
 			continue
 		}
 		if n > budget {
-			t.Errorf("%s = %d, budget %d: %d new problem(s) of this class. Fix them, do not raise the budget.",
-				class, n, budget, n-budget)
+			t.Errorf("%s = %d, budget %d: %d new problem(s) of this class. Fix them, do not raise the budget.%s",
+				class, n, budget, n-budget, linkedWorktreeCaveat(t))
 		}
 	}
 	for class, budget := range maxByClass {
@@ -216,8 +217,8 @@ func TestRawSpecCorpusDoesNotDriftFurther(t *testing.T) {
 
 	if unresolved > maxRawUnresolved {
 		t.Errorf("raw unresolved citations = %d, budget %d: %d new citation(s) do not resolve, and the "+
-			"default run does not see them. Fix the citation, do not raise the budget.",
-			unresolved, maxRawUnresolved, unresolved-maxRawUnresolved)
+			"default run does not see them. Fix the citation, do not raise the budget.%s",
+			unresolved, maxRawUnresolved, unresolved-maxRawUnresolved, linkedWorktreeCaveat(t))
 	}
 	if problems > maxRawProblems {
 		t.Errorf("raw problems = %d, budget %d: %d new problem(s) hidden from the default population. "+
@@ -240,6 +241,40 @@ func TestRawSpecCorpusDoesNotDriftFurther(t *testing.T) {
 // It is asserted on the output rather than the exit status because speclint
 // exits 1 whenever any citation fails, which is its normal state, so the
 // status cannot tell a refusal from a Tuesday.
+// linkedWorktreeCaveat names the one way this measurement can be wrong about
+// the tree rather than about the corpus.
+//
+// Some citations resolve outside the repository: ../swiftui, ../appledocs and
+// their kin sit beside the main checkout. A linked worktree does not have those
+// siblings, so seventeen citations that resolve on main are unresolved there,
+// and every aggregate above reads over budget on code that is clean. An agent
+// measuring its branch inside a worktree got the same number on both sides and
+// drew the right conclusion about its own change, then reported the absolute
+// figure as "main is already red", which nearly cost a good branch.
+//
+// The comparison is still sound when both sides carry the same artifact. It is
+// the absolute number that is not portable, and nothing in speclint's output
+// said so. This says so.
+func linkedWorktreeCaveat(t *testing.T) string {
+	t.Helper()
+	dir, err := exec.Command("git", "rev-parse", "--absolute-git-dir").Output()
+	if err != nil {
+		return ""
+	}
+	common, err := exec.Command("git", "rev-parse", "--path-format=absolute", "--git-common-dir").Output()
+	if err != nil {
+		return ""
+	}
+	if strings.TrimSpace(string(dir)) == strings.TrimSpace(string(common)) {
+		return ""
+	}
+	return "\n\nThis ran in a LINKED WORKTREE, so some of that count may be the tree " +
+		"rather than the corpus: citations resolving to sibling checkouts (../swiftui, " +
+		"../appledocs) have no siblings here and count as unresolved. Measure the same " +
+		"figure on the main checkout before believing it, or compare two branches inside " +
+		"this worktree, where both sides carry the artifact equally."
+}
+
 func requireNoBlindExemption(t *testing.T, out string) {
 	t.Helper()
 	for _, line := range strings.Split(out, "\n") {
