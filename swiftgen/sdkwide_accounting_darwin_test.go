@@ -69,11 +69,11 @@ type accountingReport struct {
 // the gate goes RED — this is the tooth aimed at discovery itself.
 var dupTwins map[string]string
 
-// errF2ForeignSDK reports that no discovery corpus names the measured SDK.
+// errForeignSDK reports that no discovery corpus names the measured SDK.
 // It is a fact about the evidence set: the caller abstains rather than using
 // some other SDK's corpus as a default and reporting a discovery regression
 // that did not happen.
-var errF2ForeignSDK = errors.New("F2 discovery baseline: no corpus for measured SDK")
+var errForeignSDK = errors.New("F2 discovery baseline: no corpus for measured SDK")
 
 // The SDK 27.0/26A5368f corpus was recovered from tm4sm's retained interface
 // archive and verified byte-for-byte on both hosts before it was committed.
@@ -103,7 +103,7 @@ type baselineProvenance struct {
 	SDKBuild   string `json:"sdk_build"`
 }
 
-func readF2BaselineSet(raw []byte) (baselineSet, error) {
+func readBaselineSet(raw []byte) (baselineSet, error) {
 	var set baselineSet
 	if err := json.Unmarshal(raw, &set); err != nil {
 		return baselineSet{}, fmt.Errorf("parse F2 discovery baselines: %w", err)
@@ -144,7 +144,7 @@ func selectF2Baseline(set baselineSet, version, build string) (baselineCorpus, e
 	}
 	sort.Strings(available)
 	return baselineCorpus{}, fmt.Errorf("%w: measured SDK %s/%s; available corpora: %s; no default is permitted",
-		errF2ForeignSDK, version, build, strings.Join(available, ", "))
+		errForeignSDK, version, build, strings.Join(available, ", "))
 }
 
 func sdkArgValue(arg string) (string, error) {
@@ -172,7 +172,7 @@ func checkBaseline(discovered []string, sdk string) error {
 }
 
 func checkBaselineData(discovered []string, sdk string, raw []byte, version, build string) error {
-	set, err := readF2BaselineSet(raw)
+	set, err := readBaselineSet(raw)
 	if err != nil {
 		return err
 	}
@@ -415,7 +415,7 @@ func accountOneModule(path string) moduleReport {
 func TestF2SDKWideAccounting(t *testing.T) {
 	files := discoverModules(t)
 	if err := checkBaseline(files, sdkRoot(t)); err != nil {
-		if errors.Is(err, errF2ForeignSDK) {
+		if errors.Is(err, errForeignSDK) {
 			fixture.Foreign(t, "%v; re-derive the baseline on this host to record a second SDK", err)
 			return
 		}
@@ -522,7 +522,7 @@ func TestF2BaselineSDKVerdict(t *testing.T) {
 	// Null control: this host's own SDK must NOT abstain, or the gate above
 	// would be skipped rather than performed everywhere.
 	if err := checkBaseline(files, root); err != nil {
-		if errors.Is(err, errF2ForeignSDK) {
+		if errors.Is(err, errForeignSDK) {
 			t.Fatalf("the recording host abstained from its own baseline: %v", err)
 		}
 		fixture.SkipOrFail(t, "baseline not evaluable here: %v", err)
@@ -540,7 +540,7 @@ func TestF2BaselineSDKVerdict(t *testing.T) {
 	case err == nil:
 		t.Fatalf("dropping %q from discovery left the baseline gate green; abstaining for a foreign SDK "+
 			"has swallowed the narrowing this gate exists to catch", files[0])
-	case errors.Is(err, errF2ForeignSDK):
+	case errors.Is(err, errForeignSDK):
 		t.Fatalf("a narrowed walk was reported as a foreign SDK: %v", err)
 	}
 	t.Logf("planted narrowed walk stayed RED: %v", err)
@@ -557,7 +557,7 @@ func TestF2BaselineSelectorControls(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	set, err := readF2BaselineSet(raw)
+	set, err := readBaselineSet(raw)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -589,8 +589,8 @@ func TestF2BaselineSelectorControls(t *testing.T) {
 	t.Run("same version different build has no default", func(t *testing.T) {
 		const plantedBuild = "PLANTED-DIFFERENT-BUILD"
 		_, err := selectF2Baseline(set, p.SDKVersion, plantedBuild)
-		if !errors.Is(err, errF2ForeignSDK) {
-			t.Fatalf("missing exact build error = %v, want %v", err, errF2ForeignSDK)
+		if !errors.Is(err, errForeignSDK) {
+			t.Fatalf("missing exact build error = %v, want %v", err, errForeignSDK)
 		}
 		for _, want := range []string{p.SDKVersion + "/" + plantedBuild, p.SDKVersion + "/" + p.SDKBuild, "no default is permitted"} {
 			if !strings.Contains(err.Error(), want) {
@@ -613,7 +613,7 @@ func TestF2BaselineSelectorControls(t *testing.T) {
 			}
 			missing := corpus.Interfaces[0]
 			err := checkBaselineData(discovered[1:], root, raw, p.SDKVersion, p.SDKBuild)
-			if err == nil || errors.Is(err, errF2ForeignSDK) || !strings.Contains(err.Error(), missing) {
+			if err == nil || errors.Is(err, errForeignSDK) || !strings.Contains(err.Error(), missing) {
 				t.Fatalf("SDK %s/%s selected content mismatch = %v; want RED naming %q, never foreign-SDK abstention",
 					p.SDKVersion, p.SDKBuild, err, missing)
 			}
@@ -628,7 +628,7 @@ func TestF2BaselineSelectorControls(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, err := readF2BaselineSet(data); err == nil || !strings.Contains(err.Error(), "duplicate corpus identity") {
+		if _, err := readBaselineSet(data); err == nil || !strings.Contains(err.Error(), "duplicate corpus identity") {
 			t.Fatalf("duplicate exact identity accepted: %v", err)
 		} else {
 			t.Logf("planted duplicate identity RED: %v", err)

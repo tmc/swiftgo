@@ -621,13 +621,13 @@ var mutationManifest = []manifestEntry{
 	// measurement rather than a shortcoming: an over-release cannot be seen
 	// as a count, because the object is already gone before any counter
 	// could be read.
-	{name: "the aggregate argument destroyed twice", test: "TestV1URLMutationTeeth", gate: "TestDifferential", nullControl: "runV1URLMutationTeeth",
+	{name: "the aggregate argument destroyed twice", test: "TestV1URLMutationTeeth", gate: "TestDifferential", nullControl: "runFoundationURLMutationTeeth",
 		anchor: "\t_ = v.value.Type().Destroy(v.value.Pointer())"},
-	{name: "a foreign type's metadata taken from the wrong module", test: "TestV1URLMutationTeeth", gate: "TestDifferential", nullControl: "runV1URLMutationTeeth",
+	{name: "a foreign type's metadata taken from the wrong module", test: "TestV1URLMutationTeeth", gate: "TestDifferential", nullControl: "runFoundationURLMutationTeeth",
 		anchor: "{\"$sSSMa\", &lib.symURLMetadata},"},
-	{name: "the resilient aggregate never destroyed", test: "TestV1URLMutationTeeth", gate: "TestV1URLOwnershipBalances", nullControl: "runV1URLMutationTeeth",
+	{name: "the resilient aggregate never destroyed", test: "TestV1URLMutationTeeth", gate: "TestV1URLOwnershipBalances", nullControl: "runFoundationURLMutationTeeth",
 		anchor: "\tv.value = nil\n\treturn nil"},
-	{name: "the String result's one release skipped in a receiver getter", test: "TestV1URLMutationTeeth", gate: "TestV1URLOwnershipBalances", nullControl: "runV1URLMutationTeeth",
+	{name: "the String result's one release skipped in a receiver getter", test: "TestV1URLMutationTeeth", gate: "TestV1URLOwnershipBalances", nullControl: "runFoundationURLMutationTeeth",
 		anchor: "\ttext, err := ret.GoString()\n\tif err != nil {\n\t\treturn \"\", err\n\t}\n\treturn text, nil"},
 
 	// TestD1DispatchMutationTeeth (dispatch_teeth_darwin_test.go). The four ways a

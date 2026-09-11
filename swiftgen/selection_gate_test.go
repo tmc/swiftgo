@@ -140,7 +140,7 @@ type selectionCheckArgs struct {
 
 	// indexMoved records a closure declaration whose recorded index no
 	// longer matches where it parses. Movement is reported, never asserted:
-	// see the identity join in checkF0Selection. nil is the ordinary case.
+	// see the identity join in checkSelection. nil is the ordinary case.
 	indexMoved func(scenario, identity string, was, now int)
 }
 
@@ -159,16 +159,16 @@ func (args selectionCheckArgs) readFile(path string) ([]byte, error) {
 	return os.ReadFile(path)
 }
 
-// readF0Manifest loads the frozen selection from disk.
-func readF0Manifest(t *testing.T) selectionManifest {
+// readSelectionManifest loads the frozen selection from disk.
+func readSelectionManifest(t *testing.T) selectionManifest {
 	t.Helper()
-	return readF0ManifestFile(t, selectionManifestPath)
+	return readSelectionManifestFile(t, selectionManifestPath)
 }
 
-// readF0ManifestFile loads a selection manifest from path. The teeth point it
+// readSelectionManifestFile loads a selection manifest from path. The teeth point it
 // at a mutated scratch copy so the mutation is read back from disk rather than
 // applied to an in-memory value.
-func readF0ManifestFile(t *testing.T, path string) selectionManifest {
+func readSelectionManifestFile(t *testing.T, path string) selectionManifest {
 	t.Helper()
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -330,7 +330,7 @@ func searchSDKs(hint string) []sdkCandidate {
 	return found
 }
 
-// resolveF0SDK returns the SDK root the manifest was frozen against, found by
+// resolveSelectionSDK returns the SDK root the manifest was frozen against, found by
 // searching this host for the SDK carrying the frozen build.
 //
 // It searches rather than trusting man.SDK.Path, and that is the difference
@@ -342,9 +342,9 @@ func searchSDKs(hint string) []sdkCandidate {
 //
 // What this does not claim: the build is the OS release the SDK ships for, not
 // a summary of its bytes. Matching it means only that the right SDK is the one
-// being read. checkF0Selection still compares every frozen hash, and a build
+// being read. checkSelection still compares every frozen hash, and a build
 // match with a disagreeing digest is a failure and not a pass.
-func resolveF0SDK(man selectionManifest) (string, error) {
+func resolveSelectionSDK(man selectionManifest) (string, error) {
 	if man.SDK.Build == "" {
 		return "", fmt.Errorf("manifest pins no sdk.build; the frozen SDK has no identity to search for")
 	}
@@ -389,7 +389,7 @@ func resolveF0SDK(man selectionManifest) (string, error) {
 // toolchain, not a regression, so it must neither pass silently nor fail.
 func selectionSDKRoot(t *testing.T, man selectionManifest) string {
 	t.Helper()
-	root, err := resolveF0SDK(man)
+	root, err := resolveSelectionSDK(man)
 	if err != nil {
 		t.Skipf("F0 pinned SDK unavailable: %v", err)
 	}
@@ -531,13 +531,13 @@ func parseInterface(path, module string) ([]swiftinterface.Decl, error) {
 	return f.Decls, nil
 }
 
-// checkF0Selection is the selection readback. It fails on the first
+// checkSelection is the selection readback. It fails on the first
 // divergence: a changed module total, a closure declaration at the wrong
 // index or with the wrong identity, a missing interface anchor, a header
 // hash or selector change, a model or oracle asset hash change, or a missing
 // expected identity. It runs before generation; in F0 no generation of these
 // modules exists because the interface header is refused.
-func checkF0Selection(args selectionCheckArgs) error {
+func checkSelection(args selectionCheckArgs) error {
 	for i := range args.man.Scenarios {
 		s := &args.man.Scenarios[i]
 		iface := args.ifacePaths[s.Module]
@@ -679,19 +679,19 @@ func writeScratch(t *testing.T, name, content string) string {
 // It exists as one function so the order can be asserted. reads is 0 for a
 // refusal exactly when the refusal came first.
 func verifySelection(man selectionManifest) (root string, reads int, err error) {
-	root, err = resolveF0SDK(man)
+	root, err = resolveSelectionSDK(man)
 	if err != nil {
 		return "", reads, err
 	}
-	return root, reads, checkF0Selection(selectionCheckArgs{man: man, sdkRoot: root, reads: &reads})
+	return root, reads, checkSelection(selectionCheckArgs{man: man, sdkRoot: root, reads: &reads})
 }
 
 // TestF0SelectionGate is the F0 gate: the frozen manifest and the live SDK
 // both read back from disk must agree on every frozen fact.
 func TestF0SelectionGate(t *testing.T) {
-	man := readF0Manifest(t)
+	man := readSelectionManifest(t)
 	args := selectionCheckArgs{man: man, sdkRoot: selectionSDKRoot(t, man)}
-	if err := checkF0Selection(args); err != nil {
+	if err := checkSelection(args); err != nil {
 		t.Fatalf("F0 selection readback RED: %v", err)
 	}
 }
@@ -703,9 +703,9 @@ func TestF0SelectionGate(t *testing.T) {
 // target is absent (a mutation that never applied proves nothing) and must
 // fail the readback after mutation.
 func TestF0SelectionMutationTeeth(t *testing.T) {
-	man := readF0Manifest(t)
+	man := readSelectionManifest(t)
 	live := selectionCheckArgs{man: man, sdkRoot: selectionSDKRoot(t, man)}
-	if err := checkF0Selection(live); err != nil {
+	if err := checkSelection(live); err != nil {
 		t.Fatalf("live selection RED before teeth: %v", err)
 	}
 
@@ -727,7 +727,7 @@ func TestF0SelectionMutationTeeth(t *testing.T) {
 		// Match the frozen hash to the mutated file so the only thing that
 		// can fail is the declaration closure readback, not the hash.
 		ck.InterfaceSHA256 = sha256Hex([]byte(mut))
-		if err := checkF0Selection(args); err == nil {
+		if err := checkSelection(args); err == nil {
 			t.Fatal("changing the authenticationCode declaration label left the readback green")
 		}
 	})
@@ -756,7 +756,7 @@ func TestF0SelectionMutationTeeth(t *testing.T) {
 				}
 			}
 		}
-		if err := checkF0Selection(args); err == nil {
+		if err := checkSelection(args); err == nil {
 			t.Fatal("renaming predictionFromFeatures in the header left the readback green")
 		}
 	})
@@ -769,7 +769,7 @@ func TestF0SelectionMutationTeeth(t *testing.T) {
 			t.Fatal("CryptoKit interface hash is empty; this tooth never applied")
 		}
 		ck.InterfaceSHA256 = strings.Repeat("0", 64)
-		if err := checkF0Selection(args); err == nil {
+		if err := checkSelection(args); err == nil {
 			t.Fatal("changing the frozen CryptoKit interface hash left the readback green")
 		}
 	})
@@ -782,7 +782,7 @@ func TestF0SelectionMutationTeeth(t *testing.T) {
 			t.Fatal("CoreML interface hash is empty; this tooth never applied")
 		}
 		ml.InterfaceSHA256 = strings.Repeat("0", 64)
-		if err := checkF0Selection(args); err == nil {
+		if err := checkSelection(args); err == nil {
 			t.Fatal("changing the frozen CoreML interface hash left the readback green")
 		}
 	})
@@ -799,7 +799,7 @@ func TestF0SelectionMutationTeeth(t *testing.T) {
 		data[0] ^= 0xff
 		args := live
 		args.modelPath = writeScratch(t, "f0-linear-mutated.mlmodel", string(data))
-		if err := checkF0Selection(args); err == nil {
+		if err := checkSelection(args); err == nil {
 			t.Fatal("corrupting the model asset left the readback green")
 		}
 	})
@@ -816,7 +816,7 @@ func TestF0SelectionMutationTeeth(t *testing.T) {
 			t.Fatal("frozen CryptoKit oracle output lacks its expected identity; this tooth never applied")
 		}
 		ck.Oracle.Output = writeScratch(t, "f0-cryptokit-oracle-mutated.out", string(data)+"\n")
-		if err := checkF0Selection(args); err == nil {
+		if err := checkSelection(args); err == nil {
 			t.Fatal("changing the oracle output bytes left the readback green")
 		}
 	})
@@ -829,7 +829,7 @@ func TestF0SelectionMutationTeeth(t *testing.T) {
 			t.Fatal("CryptoKit expected identity is empty; this tooth never applied")
 		}
 		ck.Oracle.ExpectedIdentity = "deadbeefdeadbeef"
-		if err := checkF0Selection(args); err == nil {
+		if err := checkSelection(args); err == nil {
 			t.Fatal("changing the expected identity left the readback green")
 		}
 	})
@@ -842,7 +842,7 @@ func TestF0SelectionMutationTeeth(t *testing.T) {
 			t.Fatal("CoreML expected identity is empty; this tooth never applied")
 		}
 		ml.Oracle.ExpectedIdentity = "x"
-		if err := checkF0Selection(args); err == nil {
+		if err := checkSelection(args); err == nil {
 			t.Fatal("changing the expected identity left the readback green")
 		}
 	})
@@ -867,10 +867,10 @@ func writeMutatedManifest(t *testing.T, man selectionManifest) string {
 // xcrun root, and the third asserts a coherent but wrong pin fails loudly
 // instead of being tolerated.
 func TestF0SDKPinMutationTeeth(t *testing.T) {
-	man := readF0Manifest(t)
+	man := readSelectionManifest(t)
 
 	// Whether this host can run these teeth is decided by scanning for the
-	// frozen build directly, NOT by asking resolveF0SDK. The teeth mutate the
+	// frozen build directly, NOT by asking resolveSelectionSDK. The teeth mutate the
 	// resolver, and a resolver that refuses everything would otherwise make
 	// the whole test SKIP -- which is a mutation surviving by making its own
 	// gate disappear. That is not hypothetical: it is how the search tooth
@@ -889,8 +889,8 @@ func TestF0SDKPinMutationTeeth(t *testing.T) {
 	}
 
 	t.Run("unmutated pin resolves to the frozen SDK", func(t *testing.T) {
-		got := readF0ManifestFile(t, writeMutatedManifest(t, man))
-		root, err := resolveF0SDK(got)
+		got := readSelectionManifestFile(t, writeMutatedManifest(t, man))
+		root, err := resolveSelectionSDK(got)
 		if err != nil {
 			t.Fatalf("unmutated pin refused: %v; this tooth's control never applied", err)
 		}
@@ -912,8 +912,8 @@ func TestF0SDKPinMutationTeeth(t *testing.T) {
 			t.Fatal("manifest pins no SDK path; this tooth never applied")
 		}
 		mut.SDK.Path = filepath.Join(t.TempDir(), "MacOSX-absent.sdk")
-		got := readF0ManifestFile(t, writeMutatedManifest(t, mut))
-		root, err := resolveF0SDK(got)
+		got := readSelectionManifestFile(t, writeMutatedManifest(t, mut))
+		root, err := resolveSelectionSDK(got)
 		if err != nil {
 			t.Fatalf("the search refused when only the path hint was wrong: %v", err)
 		}
@@ -938,8 +938,8 @@ func TestF0SDKPinMutationTeeth(t *testing.T) {
 	t.Run("a host carrying a different build is refused BY NAME", func(t *testing.T) {
 		mut := cloneManifest(t, man)
 		mut.SDK.Build = absentBuild
-		got := readF0ManifestFile(t, writeMutatedManifest(t, mut))
-		root, err := resolveF0SDK(got)
+		got := readSelectionManifestFile(t, writeMutatedManifest(t, mut))
+		root, err := resolveSelectionSDK(got)
 		if err == nil {
 			t.Fatalf("pinning the absent build %s resolved to %s instead of refusing", absentBuild, root)
 		}
@@ -957,7 +957,7 @@ func TestF0SDKPinMutationTeeth(t *testing.T) {
 	t.Run("the refusal happens BEFORE any content is read", func(t *testing.T) {
 		mut := cloneManifest(t, man)
 		mut.SDK.Build = absentBuild
-		got := readF0ManifestFile(t, writeMutatedManifest(t, mut))
+		got := readSelectionManifestFile(t, writeMutatedManifest(t, mut))
 		_, reads, err := verifySelection(got)
 		if err == nil {
 			t.Fatal("the absent build did not refuse; this tooth never applied")
@@ -981,7 +981,7 @@ func TestF0SDKPinMutationTeeth(t *testing.T) {
 		mut := cloneManifest(t, man)
 		ck := scenarioByID(t, mut, "CK-F0-1")
 		ck.InterfaceSHA256 = strings.Repeat("0", 64)
-		got := readF0ManifestFile(t, writeMutatedManifest(t, mut))
+		got := readSelectionManifestFile(t, writeMutatedManifest(t, mut))
 		root, reads, err := verifySelection(got)
 		if root != frozen {
 			t.Fatalf("resolved to %s, want %s; this tooth needs the build to MATCH", root, frozen)
@@ -1004,7 +1004,7 @@ func TestF0SDKPinMutationTeeth(t *testing.T) {
 		mut.SDK.Path = second.root
 		mut.SDK.Version = second.version
 		mut.SDK.Build = second.build
-		got := readF0ManifestFile(t, writeMutatedManifest(t, mut))
+		got := readSelectionManifestFile(t, writeMutatedManifest(t, mut))
 		root, reads, err := verifySelection(got)
 		if err == nil {
 			t.Fatalf("verifying against %s left the gate green; the frozen hashes belong to %s", second, frozen)

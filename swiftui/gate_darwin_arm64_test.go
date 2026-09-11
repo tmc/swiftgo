@@ -14,10 +14,10 @@ import (
 )
 
 func init() {
-	conservationCheck = checkS1SupportedConservation
+	conservationCheck = checkSupportedConservation
 }
 
-func checkS1SupportedConservation(t *testing.T, operations []supportedOperation) {
+func checkSupportedConservation(t *testing.T, operations []supportedOperation) {
 	t.Helper()
 	for _, err := range supportedConservationErrors(operations) {
 		t.Error(err)
@@ -38,12 +38,12 @@ func supportedConservationErrors(operations []supportedOperation) []string {
 	for _, op := range operations {
 		seenOperations[op.Name] = true
 		if len(op.S1Identities) == 0 {
-			if nonS1SupportedExemptions[op.Name] == "" {
+			if nonPlannedSupportedExemptions[op.Name] == "" {
 				errors = append(errors, fmt.Sprintf("Supported operation %q has neither an S1 identity nor an exemption", op.Name))
 			}
 			continue
 		}
-		if reason := nonS1SupportedExemptions[op.Name]; reason != "" {
+		if reason := nonPlannedSupportedExemptions[op.Name]; reason != "" {
 			errors = append(errors, fmt.Sprintf("Supported operation %q has S1 identities and a non-S1 exemption %q", op.Name, reason))
 		}
 		for _, identity := range op.S1Identities {
@@ -58,17 +58,17 @@ func supportedConservationErrors(operations []supportedOperation) []string {
 		if len(names) < 2 {
 			continue
 		}
-		want := sharedS1IdentityOperations[identity]
+		want := sharedIdentityOperations[identity]
 		if !sameStrings(names, want) {
 			errors = append(errors, fmt.Sprintf("S1 identity %q backs operations %q; declared sharing is %q", identity, names, want))
 		}
 	}
-	for identity, names := range sharedS1IdentityOperations {
+	for identity, names := range sharedIdentityOperations {
 		if !sameStrings(used[identity], names) {
 			errors = append(errors, fmt.Sprintf("shared S1 identity %q backs operations %q, want %q", identity, used[identity], names))
 		}
 	}
-	for name, reason := range nonS1SupportedExemptions {
+	for name, reason := range nonPlannedSupportedExemptions {
 		if reason == "" {
 			errors = append(errors, fmt.Sprintf("non-S1 Supported exemption %q has no reason", name))
 		}
@@ -117,7 +117,7 @@ func sameStrings(x, y []string) bool {
 	return true
 }
 
-var sharedS1IdentityOperations = map[string][]string{
+var sharedIdentityOperations = map[string][]string{
 	"static SwiftUI.HorizontalAlignment.leading.getter": {
 		"VStackAligned", "VStackAlignedSpaced",
 	},
@@ -177,7 +177,7 @@ func containsError(errors []string, text string) bool {
 	return false
 }
 
-var nonS1SupportedExemptions = map[string]string{
+var nonPlannedSupportedExemptions = map[string]string{
 	"Binding":          "runtime binding primitive, not an S1 generated leaf",
 	"BoolBinding":      "runtime binding primitive, not an S1 generated leaf",
 	"ForEach":          "generic collection composition predates S1",

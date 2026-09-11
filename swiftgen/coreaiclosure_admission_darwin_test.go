@@ -286,7 +286,7 @@ func compareClosureRecord(got, want closureRecord) []string {
 	return bad
 }
 
-func readF1Admission(t *testing.T) closureAdmissionFile {
+func readClosureAdmission(t *testing.T) closureAdmissionFile {
 	t.Helper()
 	data, err := os.ReadFile(closureAdmissionPath)
 	if err != nil {
@@ -296,7 +296,7 @@ func readF1Admission(t *testing.T) closureAdmissionFile {
 	if err := json.Unmarshal(data, &f); err != nil {
 		t.Fatalf("parse frozen admission: %v", err)
 	}
-	if err := validateF1Admission(readF0Manifest(t), f); err != nil {
+	if err := validateF1Admission(readSelectionManifest(t), f); err != nil {
 		t.Fatal(err)
 	}
 	return f
@@ -322,7 +322,7 @@ func validateF1Admission(man selectionManifest, frozen closureAdmissionFile) err
 // measureAllClosures measures every frozen scenario against the resolved SDK.
 func measureAllClosures(t *testing.T) (selectionManifest, string, []closureRecord, map[string][]swiftinterface.Decl) {
 	t.Helper()
-	man := readF0Manifest(t)
+	man := readSelectionManifest(t)
 	root := selectionSDKRoot(t, man)
 	var recs []closureRecord
 	decls := map[string][]swiftinterface.Decl{}
@@ -350,7 +350,7 @@ func measureAllClosures(t *testing.T) (selectionManifest, string, []closureRecor
 func TestF1ClosureAdmission(t *testing.T) {
 	_, _, recs, _ := measureAllClosures(t)
 	if os.Getenv("SWIFTGO_F1_ADMISSION_WRITE") == "1" {
-		man := readF0Manifest(t)
+		man := readSelectionManifest(t)
 		out := closureAdmissionFile{SchemaVersion: 1, SDKBuild: man.SDK.Build, Records: recs}
 		data, err := json.MarshalIndent(out, "", "  ")
 		if err != nil {
@@ -364,7 +364,7 @@ func TestF1ClosureAdmission(t *testing.T) {
 		}
 		t.Logf("wrote %s", closureAdmissionPath)
 	}
-	frozen := readF1Admission(t)
+	frozen := readClosureAdmission(t)
 	byID := map[string]closureRecord{}
 	for _, r := range frozen.Records {
 		byID[r.ScenarioID+"/"+r.Config] = r
@@ -403,7 +403,7 @@ func TestF1ClosureAdmission(t *testing.T) {
 // that reports nothing.
 func TestF1ClosureAdmissionPlantedPositives(t *testing.T) {
 	man, root, recs, decls := measureAllClosures(t)
-	frozen := readF1Admission(t)
+	frozen := readClosureAdmission(t)
 	if err := validateF1Admission(man, frozen); err != nil {
 		t.Fatalf("null control RED: %v", err)
 	}

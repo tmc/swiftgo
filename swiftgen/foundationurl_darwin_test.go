@@ -50,12 +50,12 @@ import (
 //  3. URL declares seven initializers, and a type with more than one was
 //     refused as ambiguous. See Generator.ReceiverInitializers.
 
-// v1urlGate is carried beside the generated package rather than emitted with
+// foundationURLGate is carried beside the generated package rather than emitted with
 // it, for the reason the close-order gate is: what it measures is a property
 // of this receiver, and swiftgen cannot know it for an arbitrary module.
 //
 //go:embed testdata/v1url/zz_v1url_test.go
-var v1urlGate []byte
+var foundationURLGate []byte
 
 // foundationInterfacePath is the SDK's own Foundation interface. It is read
 // rather than copied into the repository: what the test is about is the
@@ -73,7 +73,7 @@ func foundationInterfacePath(t *testing.T) string {
 	return filepath.Join(sdk, "System/Library/Frameworks/Foundation.framework/Modules/Foundation.swiftmodule/arm64e-apple-macos.swiftinterface")
 }
 
-// v1urlProperties are the members this gate binds, by name.
+// foundationURLProperties are the members this gate binds, by name.
 //
 // hashValue is deliberately NOT among them, and the reason is measured rather
 // than assumed. It binds, and it answers: run with SWIFT_DETERMINISTIC_HASHING=1
@@ -82,7 +82,7 @@ func foundationInterfacePath(t *testing.T) string {
 // seeded per process and the two sides are two processes. So the disagreement
 // is a property of Hashable and not of the binding, and a differential row for
 // it would be red for a reason that has nothing to do with the ABI.
-var v1urlProperties = map[string]bool{
+var foundationURLProperties = map[string]bool{
 	"path":              true,
 	"absoluteString":    true,
 	"relativeString":    true,
@@ -97,7 +97,7 @@ var v1urlProperties = map[string]bool{
 // back, compares them against Swift's own answer for the same paths in the
 // same run, destroys it, and requires the ownership to balance both ways.
 func TestV1FoundationURLFromGo(t *testing.T) {
-	res, dir := generateV1URLPackage(t)
+	res, dir := generateFoundationURLPackage(t)
 	r := res.Receivers[0]
 	t.Logf("URL metadata accessor %s", r.Metadata)
 	t.Logf("URL initializer       %s", r.Initializer)
@@ -128,12 +128,12 @@ func TestV1FoundationURLFromGo(t *testing.T) {
 			t.Errorf("property %s has Go type %q, want %q", p.Name, p.Type, want)
 		}
 	}
-	ok, text := runV1URLPackage(t, dir)
+	ok, text := runFoundationURLPackage(t, dir)
 	t.Logf("%s", text)
-	if why := v1urlRunNotAResult(text); why != "" {
+	if why := foundationURLRunNotAResult(text); why != "" {
 		t.Fatalf("the generated package did not run its tests: %s", why)
 	}
-	for _, gate := range v1urlGates {
+	for _, gate := range foundationURLGates {
 		if !strings.Contains(text, "=== RUN   "+gate) {
 			t.Errorf("%s never ran", gate)
 		}
@@ -146,8 +146,8 @@ func TestV1FoundationURLFromGo(t *testing.T) {
 	}
 }
 
-// v1urlGates are the tests the generated URL package must be seen to RUN.
-var v1urlGates = []string{
+// foundationURLGates are the tests the generated URL package must be seen to RUN.
+var foundationURLGates = []string{
 	"TestDifferential",
 	"TestV1URLIsNotPOD",
 	"TestV1URLOwnershipBalances",
@@ -155,10 +155,10 @@ var v1urlGates = []string{
 	"TestV1URLPathAgainstSwift",
 }
 
-// v1urlRunNotAResult reports why a child run produced no result at all, or ""
+// foundationURLRunNotAResult reports why a child run produced no result at all, or ""
 // when it ran. A build failure is not a caught mutation and a skip is not a
 // pass.
-func v1urlRunNotAResult(out string) string {
+func foundationURLRunNotAResult(out string) string {
 	for _, marker := range []string{"[build failed]", "[setup failed]", "typecheck", "build constraints exclude"} {
 		if strings.Contains(out, marker) {
 			return marker
@@ -170,8 +170,8 @@ func v1urlRunNotAResult(out string) string {
 	return ""
 }
 
-// runV1URLPackage runs the generated package's own tests.
-func runV1URLPackage(t *testing.T, dir string) (bool, string) {
+// runFoundationURLPackage runs the generated package's own tests.
+func runFoundationURLPackage(t *testing.T, dir string) (bool, string) {
 	t.Helper()
 	cmd := exec.Command("go", "test", "-count=1", "-v", ".")
 	cmd.Dir = dir
@@ -179,10 +179,10 @@ func runV1URLPackage(t *testing.T, dir string) (bool, string) {
 	return err == nil, string(out)
 }
 
-// generateV1URLPackage parses the SDK's Foundation interface, generates the
+// generateFoundationURLPackage parses the SDK's Foundation interface, generates the
 // URL receiver package with swiftgo's own generator, writes it beside the
 // V1 gate into a throwaway directory, and returns both.
-func generateV1URLPackage(t *testing.T) (*Result, string) {
+func generateFoundationURLPackage(t *testing.T) (*Result, string) {
 	t.Helper()
 	path := foundationInterfacePath(t)
 	data, err := os.ReadFile(path)
@@ -226,7 +226,7 @@ func generateV1URLPackage(t *testing.T) (*Result, string) {
 			}
 			sawInit = true
 			decls = append(decls, *d)
-		case d.Kind == swiftinterface.KindVar && v1urlProperties[d.Name]:
+		case d.Kind == swiftinterface.KindVar && foundationURLProperties[d.Name]:
 			decls = append(decls, *d)
 		}
 	}
@@ -268,7 +268,7 @@ func generateV1URLPackage(t *testing.T) (*Result, string) {
 			t.Fatal(err)
 		}
 	}
-	if err := os.WriteFile(filepath.Join(dir, "zz_v1url_test.go"), v1urlGate, 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "zz_v1url_test.go"), foundationURLGate, 0o644); err != nil {
 		t.Fatal(err)
 	}
 	return res, dir

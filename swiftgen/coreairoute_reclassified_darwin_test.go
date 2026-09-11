@@ -83,7 +83,7 @@ func TestV1CoreAIRoutesReclassified(t *testing.T) {
 			// route's own symbol, which swiftgo can now spell —
 			// including the extension-context component that says
 			// the subject type is another module's.
-			sym, err := v1CoreAIRouteSymbol(d)
+			sym, err := coreAIRouteSymbol(d)
 			if err != nil {
 				t.Fatalf("mangling this route: %v", err)
 			}
@@ -167,12 +167,12 @@ func TestV1CoreAIRoutesReclassified(t *testing.T) {
 	}
 }
 
-// v1CoreAIRouteSymbol mangles one of the two routes with swiftgo's own
+// coreAIRouteSymbol mangles one of the two routes with swiftgo's own
 // mangler. It is the fact that the foreign-module blocker is a classifier
 // limitation rather than a mangler one: the subject type is CoreAIRuntime's
 // and the declaration is written in CoreAIDelegates, and the symbol carries
 // both.
-func v1CoreAIRouteSymbol(d *swiftinterface.Decl) (string, error) {
+func coreAIRouteSymbol(d *swiftinterface.Decl) (string, error) {
 	kinds := map[string]swiftmangle.Nominal{
 		"CoreAIRuntime.AIModel":                 swiftmangle.Struct,
 		"Foundation.URL":                        swiftmangle.Struct,

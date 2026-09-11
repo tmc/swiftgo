@@ -17,7 +17,7 @@ import (
 // Each case is a way V1 could be wrong while every symbol still resolves,
 // every plan still validates, and the package still compiles.
 //
-// The runner is [runV1URLMutationTeeth]: null control first, generation into a
+// The runner is [runFoundationURLMutationTeeth]: null control first, generation into a
 // fresh throwaway directory, the artifact re-read off disk, [build failed] and
 // --- SKIP rejected, "=== RUN <gate>" required, and the live tree digested
 // before and after.
@@ -27,7 +27,7 @@ import (
 // number moves, because the fourth kind of mistake this slice is about, an
 // over-release, is measured to present as a crash and never as a count.
 func TestV1URLMutationTeeth(t *testing.T) {
-	runV1URLMutationTeeth(t, []v1Mutation{
+	runFoundationURLMutationTeeth(t, []foundationURLMutation{
 		{
 			// V1-1. THE AGGREGATE ARGUMENT DESTROYED TWICE.
 			//
@@ -187,23 +187,23 @@ func (v *URL) RelativePath() (string, error) {`,
 	})
 }
 
-// A v1Mutation is one way the URL binding could be wrong.
-type v1Mutation struct {
+// A foundationURLMutation is one way the URL binding could be wrong.
+type foundationURLMutation struct {
 	name string
 	gate string
 	old  string
 	new  string
 }
 
-// runV1URLMutationTeeth applies each mutation to a freshly generated copy of
+// runFoundationURLMutationTeeth applies each mutation to a freshly generated copy of
 // the URL package and requires the named gate to go red.
-func runV1URLMutationTeeth(t *testing.T, mutations []v1Mutation) {
+func runFoundationURLMutationTeeth(t *testing.T, mutations []foundationURLMutation) {
 	t.Helper()
 	// Null control, first and always: every case below reads a red gate as
 	// evidence, and that reading is valid only if a green one was
 	// reachable from the same generated package.
-	_, control := generateV1URLPackage(t)
-	ok, out := runV1URLPackage(t, control)
+	_, control := generateFoundationURLPackage(t)
+	ok, out := runFoundationURLPackage(t, control)
 	if !ok {
 		t.Fatalf("null control RED: the unmutated generated package does not pass its own tests, so no mutation below proves anything:\n%s", out)
 	}
@@ -216,7 +216,7 @@ func runV1URLMutationTeeth(t *testing.T, mutations []v1Mutation) {
 	before := liveTreeDigest(t)
 	for _, m := range mutations {
 		t.Run(m.name, func(t *testing.T) {
-			_, dir := generateV1URLPackage(t)
+			_, dir := generateFoundationURLPackage(t)
 			path := filepath.Join(dir, "foundation.gen.go")
 			src, err := os.ReadFile(path)
 			if err != nil {
@@ -239,11 +239,11 @@ func runV1URLMutationTeeth(t *testing.T, mutations []v1Mutation) {
 			if !strings.Contains(string(check), m.new) {
 				t.Fatalf("mutation %q is not in the file on disk", m.new)
 			}
-			ok, out := runV1URLPackage(t, dir)
+			ok, out := runFoundationURLPackage(t, dir)
 			if ok {
 				t.Fatalf("the generated package still passed against a mutated binding, so %s has no teeth:\n%s", m.gate, out)
 			}
-			if why := v1urlRunNotAResult(out); why != "" {
+			if why := foundationURLRunNotAResult(out); why != "" {
 				t.Fatalf("the mutated package produced no result (%s), so this is a build error or a skip rather than a caught mutation:\n%s", why, out)
 			}
 			if !strings.Contains(out, "=== RUN   "+m.gate) {

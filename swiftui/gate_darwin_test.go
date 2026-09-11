@@ -10,18 +10,18 @@ import (
 )
 
 func TestS1ModifierSymbolsGate(t *testing.T) {
-	runS1TaggedGate(t, "^(TestBoldOracle|TestItalicOracle)$")
+	runTaggedGate(t, "^(TestBoldOracle|TestItalicOracle)$")
 }
 
 func TestS1GenericOrderGate(t *testing.T) {
-	runS1TaggedGate(t, "^TestForegroundOracle$")
+	runTaggedGate(t, "^TestForegroundOracle$")
 }
 
 func TestS1DestroyGate(t *testing.T) {
-	runS1TaggedGate(t, "^TestS1DestroyOracle$")
+	runTaggedGate(t, "^TestS1DestroyOracle$")
 }
 
-func runS1TaggedGate(t *testing.T, pattern string) {
+func runTaggedGate(t *testing.T, pattern string) {
 	t.Helper()
 	// The nested run needs the render oracle, which lives in a separate
 	// repository. Decide that here: without the checkout this gate skips,
