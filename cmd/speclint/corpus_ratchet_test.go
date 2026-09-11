@@ -94,9 +94,16 @@ var summaryRE = regexp.MustCompile(`# (\d+) citations = (\d+) resolved \+ (\d+) 
 // runSpeclint runs the real binary over the real corpus and returns its
 // output. speclint exits 1 while the corpus is red, so the error is expected;
 // the summary line on stdout is the result.
+//
+// The errata record names the 49 citations that the 2026-09-11 split of
+// swiftgen.go left pointing past the end of the file that kept the name. They
+// are exempted by name rather than by raising a budget, so the class counts
+// below still mean what they meant before the split, and speclint reports a
+// stale-exemption for any entry that stops suppressing something.
 func runSpeclint(t *testing.T, extra ...string) string {
 	t.Helper()
-	args := append([]string{"run", ".", "-root", repoRoot, "-specs", "docs/specs"}, extra...)
+	args := append([]string{"run", ".", "-root", repoRoot, "-specs", "docs/specs",
+		"-errata", "docs/specs/swiftgen-split-errata-2026-09-11.md"}, extra...)
 	out, _ := exec.Command("go", args...).CombinedOutput()
 	return string(out)
 }

@@ -45,3 +45,11 @@ All implementation work must use the live citations above. The additional
 selected-class metadata call is included in the kind-map plumbing because
 leaving an adjacent live path without the same required input would create a
 path-dependent mangler contract.
+
+## Errata — 2026-09-11, swiftgen.go split
+
+[CORRECTED] Citations above name line positions in `swiftgen/swiftgen.go`
+that the 2026-09-11 split of that file moved into other files of the same
+package. See `docs/specs/swiftgen-split-errata-2026-09-11.md` for the complete mapping
+and the status of each cited line range. The original record is preserved
+above.

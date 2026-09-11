@@ -534,3 +534,11 @@ each must yield.
    `swiftgenmutation` tag, so the untagged gate verifies the join while the
    measurement happens in the tagged run. G2's join is still weaker than G1's,
    in exactly this respect.
+
+## Errata — 2026-09-11, swiftgen.go split
+
+[CORRECTED] Citations above name line positions in `swiftgen/swiftgen.go`
+that the 2026-09-11 split of that file moved into other files of the same
+package. See `docs/specs/swiftgen-split-errata-2026-09-11.md` for the complete mapping
+and the status of each cited line range. The original record is preserved
+above.

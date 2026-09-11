@@ -128,3 +128,11 @@ files were never mutated; rerunning the original inputs produced
 production changes to validate here. No Classify or rule-control audit, new
 Swift build, runtime probe, SDK scan, generated fixture change or shared edit
 was performed by the reviewer.
+
+## Errata — 2026-09-11, swiftgen.go split
+
+[CORRECTED] Citations above name line positions in `swiftgen/swiftgen.go`
+that the 2026-09-11 split of that file moved into other files of the same
+package. See `docs/specs/swiftgen-split-errata-2026-09-11.md` for the complete mapping
+and the status of each cited line range. The original record is preserved
+above.

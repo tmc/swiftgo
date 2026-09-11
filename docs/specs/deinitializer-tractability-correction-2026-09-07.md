@@ -126,3 +126,11 @@ Artifacts are retained in
 source evidence, backups, patch, receipt, and hashes. No shared checkout
 edits, commits, SDK walks, generated Swift binding path, runtime probes,
 consumer dylibs, cgo, or assembly were used.
+
+## Errata — 2026-09-11, swiftgen.go split
+
+[CORRECTED] Citations above name line positions in `swiftgen/swiftgen.go`
+that the 2026-09-11 split of that file moved into other files of the same
+package. See `docs/specs/swiftgen-split-errata-2026-09-11.md` for the complete mapping
+and the status of each cited line range. The original record is preserved
+above.

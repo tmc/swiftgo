@@ -240,3 +240,11 @@ tree that no longer exists and cannot be re-derived into one that does. The
 citing commit 6c9fc874 carries a note reading model=claude-opus-5[1m]: it is
 agent-authored, so no author can be asked what it meant. Retracted rather than
 corrected, because correcting it would be writing a new claim under an old date. -->
+
+## Errata — 2026-09-11, swiftgen.go split
+
+[CORRECTED] Citations above name line positions in `swiftgen/swiftgen.go`
+that the 2026-09-11 split of that file moved into other files of the same
+package. See `docs/specs/swiftgen-split-errata-2026-09-11.md` for the complete mapping
+and the status of each cited line range. The original record is preserved
+above.

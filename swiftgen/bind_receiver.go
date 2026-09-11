@@ -1,0 +1,1237 @@
+package swiftgen
+
+import (
+	"fmt"
+	"sort"
+	"strconv"
+	"strings"
+
+	"github.com/tmc/swiftgo/swiftcall"
+	"github.com/tmc/swiftgo/swiftdispatch"
+	"github.com/tmc/swiftgo/swiftinterface"
+	"github.com/tmc/swiftgo/swiftmangle"
+)
+
+// receiverGroup collects the declarations of one nominal type that a receiver
+// wrapper could be built from.
+type receiverGroup struct {
+	inits      []*swiftinterface.Decl
+	methods    []*swiftinterface.Decl
+	properties []*swiftinterface.Decl
+	subscripts []*swiftinterface.Decl
+	kind       swiftmangle.Nominal
+	isClass    bool
+	iterator   bool
+	// manglingModule is the module the nominal itself mangles in, read off
+	// the type's own declaration rather than assumed to be the parsed
+	// file's. A whole type may be moved by @_originallyDefinedIn — of the
+	// 2,160 blocks carrying it in MacOSX27.0.sdk only 1,216 are extensions
+	// — and its metadata accessor, its initializer and its accessors then
+	// all name the module the attribute gives.
+	manglingModule string
+	// name is the nominal's own name, which decides whether the caller
+	// admitted this type's value chain. Before K2 the group had no need to
+	// know what it was called.
+	name string
+}
+
+// nominalManglingModules maps each nominal of this module to the module its
+// own symbols name. Nested nominals use their qualified spelling.
+func (g *Generator) nominalManglingModules() map[string]string {
+	out := make(map[string]string)
+	for i := range g.Decls {
+		d := &g.Decls[i]
+		switch d.Kind {
+		case swiftinterface.KindStruct, swiftinterface.KindClass, swiftinterface.KindEnum:
+			if m := g.manglingModuleOf(d); m != "" {
+				name := d.Name
+				if d.Scope == swiftinterface.ScopeType && d.ParentType != "" {
+					name = d.ParentType + "." + name
+				}
+				out[name] = m
+			}
+		}
+	}
+	return out
+}
+
+// manglingModuleOf is the module a declaration's own symbol names.
+//
+// It is the parser's answer and not the generator's: taking it from the
+// interface file that was parsed is exactly the rule that emits
+// _$s19CoreAIDelegates7AIModelV12loadFunction... for a declaration whose
+// symbol names 13CoreAIRuntime, and dlsym answers that with a null address and
+// no error. A declaration whose clauses named more than one module is refused
+// rather than guessed at, which is the difference between "no override" and
+// "the override was not read".
+func (g *Generator) manglingModuleOf(d *swiftinterface.Decl) string {
+	if d.ManglingModuleUnread {
+		return ""
+	}
+	if d.ManglingModule != "" {
+		return d.ManglingModule
+	}
+	return g.Module
+}
+
+// extensionManglingModuleOf is the module an extension member's own symbol
+// names, which is the module of the extension block holding it. It differs
+// from the extended type's module exactly when the member carries an
+// extension-context component.
+func (g *Generator) extensionManglingModuleOf(d *swiftinterface.Decl) string {
+	if d.ManglingModuleUnread {
+		return ""
+	}
+	if d.ExtensionManglingModule != "" {
+		return d.ExtensionManglingModule
+	}
+	return g.Module
+}
+
+// receiverBindings builds every receiver wrapper this module supports, and
+// reports which member declarations no Go name could be found for. The two
+// come out of one pass because they are one decision: a member the naming
+// scheme could not separate from another is a member the wrapper does not
+// carry, and the refusal has to say so by name.
+func (g *Generator) receiverBindings() ([]ReceiverBinding, map[*swiftinterface.Decl]string) {
+	groups := make(map[string]*receiverGroup)
+	naming := make(map[*swiftinterface.Decl]string)
+	nominalModules := g.nominalManglingModules()
+
+	// Pass one: the members written in the type's own body. These carry the
+	// facts about the enclosing nominal — its kind, whether it is frozen,
+	// generic or inherits — so a group exists only when a body member said
+	// the type is one this package may wrap.
+	for i := range g.Decls {
+		d := &g.Decls[i]
+		if d.Scope != swiftinterface.ScopeType || d.ParentGeneric || d.ParentType == "" || d.ScopeName == "" {
+			continue
+		}
+		if d.ParentKind != swiftinterface.KindStruct && d.ParentKind != swiftinterface.KindClass {
+			continue
+		}
+		// A conforming parent is a group only when the caller admitted
+		// this type's value chain, and then only for a struct. What the
+		// refusal was protecting against is that a conforming type's
+		// member may be reached through a witness table rather than a
+		// symbol; the probe below still decides that, because a member
+		// with no direct entry point does not resolve and is refused.
+		// Either opt-in admits a conforming parent: V1's receiver
+		// wrapper, or K2's value chain (struct only). Both are
+		// admissions by name and neither widens the other.
+		if (d.ParentHasClassInheritance || d.ParentHasInheritance && d.ParentKind != swiftinterface.KindStruct) &&
+			!g.conformingReceiverAdmitted(d.ParentType) &&
+			!g.iteratorAdmitted(d.ParentType) &&
+			!(d.ParentKind == swiftinterface.KindStruct && g.valueChain(d.ParentType)) &&
+			!((!g.measureOnly || g.measureClassReceiver || g.nonFinalThrowingMethodAdmitted(d)) && g.nonFinalClassReceiverThunk(d) && g.isClassNominal(d.ParentType) && !d.ParentHasClassInheritance) {
+			continue
+		}
+		if d.ParentKind == swiftinterface.KindStruct && d.ParentFrozen {
+			continue
+		}
+		// A member out of reach at the target is not a member of a
+		// receiver this package may build, for the same reason a
+		// top-level function out of reach is not bound.
+		if ok, why := d.MacOSAvailability(g.MinimumMacOS); !ok {
+			naming[d] = "unavailable: " + why
+			continue
+		}
+		gr := groups[d.ParentType]
+		if gr == nil {
+			gr = &receiverGroup{kind: swiftmangle.Struct, isClass: d.ParentKind == swiftinterface.KindClass}
+			if gr.isClass {
+				gr.kind = swiftmangle.Class
+			}
+			gr.manglingModule = nominalModules[d.ParentType]
+			gr.name = d.ParentType
+			gr.iterator = g.iteratorAdmitted(d.ParentType)
+			groups[d.ParentType] = gr
+		}
+		g.addReceiverMember(gr, d)
+	}
+
+	// Pass two: the members written in an extension of one of those types.
+	//
+	// An extension member joins an existing group and never creates one. A
+	// receiver wrapper is storage this package owns, and owning it needs
+	// the type's initializer and the facts a body member carries about the
+	// nominal; an extension header says neither. So a type reachable only
+	// through extensions stays unwrapped, and its members are refused with
+	// the reason the group could not be formed rather than bound against a
+	// receiver that was assumed.
+	for i := range g.Decls {
+		d := &g.Decls[i]
+		if d.Scope != swiftinterface.ScopeExtension || !d.ExtensionResolved || d.ExtensionNominal == "" {
+			continue
+		}
+		if ok, _ := d.MacOSAvailability(g.MinimumMacOS); !ok {
+			continue
+		}
+		if gr := groups[d.ExtensionNominal]; gr != nil {
+			g.addReceiverMember(gr, d)
+		}
+	}
+
+	var out []ReceiverBinding
+	g.initlessGroups = make(map[string]*receiverGroup)
+	g.unwrappedGroups = make(map[string]*receiverGroup)
+	for _, gr := range groups {
+		r, refused, ok := g.buildReceiverBinding(gr)
+		for d, why := range refused {
+			naming[d] = why
+		}
+		if ok {
+			out = append(out, r)
+			continue
+		}
+		g.unwrappedGroups[gr.name] = gr
+		// A struct group with no direct initializer builds no
+		// receiver, and before this its members could only be refused.
+		// The group is kept: a value of the type that a call hands back
+		// is storage this package owns, and its scalar getters take the
+		// same self-pointer call a receiver property does. See
+		// [Generator.ownedValueProperties].
+		if !gr.isClass && len(gr.inits) == 0 {
+			g.initlessGroups[gr.name] = gr
+		}
+	}
+	if data, ok := g.foundationDataBinding(); ok {
+		out = append(out, data)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].GoName < out[j].GoName })
+	return out, naming
+}
+
+// addReceiverMember files one declaration under the shape it contributes.
+func (g *Generator) addReceiverMember(gr *receiverGroup, d *swiftinterface.Decl) {
+	switch d.Kind {
+	case swiftinterface.KindInit:
+		if d.Verdict == swiftinterface.VerdictDirect {
+			gr.inits = append(gr.inits, d)
+		}
+	case swiftinterface.KindFunc:
+		// A throwing method is admitted on the same terms as a
+		// non-throwing one. Its receiver travels in x20 and its error
+		// in x21, and the aex fixture measured both on one call: the
+		// success branch reads a number only the receiver's storage
+		// holds, and the throw branch hands back a box the binding
+		// releases. A non-final class's throwing method stays refused
+		// with the rest of nonFinalClassThunkMember's exclusions.
+		if !unsupportedNonFinalClassFunction(d) && (d.Verdict == swiftinterface.VerdictDirect || (g.nonFinalClassReceiverThunk(d) && ((!g.measureOnly || g.measureClassDispatch == classDispatchMethod) || g.nonFinalThrowingMethodAdmitted(d)))) && !d.IsStatic && !d.IsMutating &&
+			(!nonFinalClassThrowingMethod(d) || g.nonFinalThrowingMethodAdmitted(d)) && goIdentifier(d.Name) {
+			gr.methods = append(gr.methods, d)
+		}
+		// An async method reaches VerdictAsync, never VerdictDirect, and
+		// is admitted only by name. Its receiver travels in x20 at
+		// entry, which the synchronous path also uses — but the async
+		// call is not the synchronous one with a suspension added, and
+		// a method admitted here is refused below unless its enclosing
+		// class is final: a non-final class's async member is reached
+		// through the dispatch thunk pair Tj and TjTu, whose declared
+		// frame is the thunk's own and not the callee's.
+		if d.Verdict == swiftinterface.VerdictAsync && d.IsAsync && !d.IsStatic && !d.IsMutating &&
+			goIdentifier(d.Name) && g.asyncAdmitted(d) {
+			gr.methods = append(gr.methods, d)
+		}
+		// A mutating method reaches VerdictMutatingSelf, never
+		// VerdictDirect, and is admitted only by name and only in the
+		// shape K2 measured: a Void result, so the whole answer of the
+		// call is what it wrote through the self register.
+		//
+		// Measured on the shipped framework: the caller of
+		// CryptoKit.SHA256.update(bufferPointer:) is `mov x20, x0` with
+		// the inout address in x0, which is the same placement a
+		// non-mutating method of a resilient struct uses. What differs
+		// is that the callee STORES through it, so the wrapper's own
+		// buffer must be the storage — which it is, because the wrapper
+		// passes the address of the value it owns and never a copy.
+		if d.Verdict == swiftinterface.VerdictMutatingSelf && d.IsMutating && !d.IsStatic &&
+			!d.IsThrows && !d.IsAsync && len(d.Results) == 0 &&
+			goIdentifier(d.Name) && g.valueChain(gr.name) {
+			gr.methods = append(gr.methods, d)
+		}
+	case swiftinterface.KindVar:
+		if d.ParentKind != swiftinterface.KindClass || d.Verdict == swiftinterface.VerdictDirect || d.IsFinal || d.ParentFinal || (nonFinalClassThunkMember(d) && (!g.measureOnly || g.measureClassDispatch == classDispatchProperty)) {
+			gr.properties = append(gr.properties, d)
+		}
+	case swiftinterface.KindSubscript:
+		if d.Verdict == swiftinterface.VerdictDirect || (d.ParentKind == swiftinterface.KindClass && !d.IsFinal && !d.ParentFinal && (!g.measureOnly || g.measureClassDispatch == classDispatchSubscript)) {
+			gr.subscripts = append(gr.subscripts, d)
+		}
+	}
+}
+
+// receiverNominalName is the type name a member names its receiver by.
+func receiverNominalName(d *swiftinterface.Decl) string {
+	if d.Scope == swiftinterface.ScopeExtension {
+		return d.ExtensionNominal
+	}
+	return d.ParentType
+}
+
+// reservedReceiverMethodNames are the Go names the wrapper itself declares on
+// the value. A method that wanted one of them would shadow the wrapper's own
+// contract, and the plan and symbol variables the package declares are keyed
+// by the same string, so the collision would be silent at two levels.
+var reservedReceiverMethodNames = map[string]bool{
+	"Close": true, "Init": true, "Metadata": true,
+}
+
+// receiverMethodGoNames assigns each method of one receiver its Go name, and
+// reports which methods must be refused because no name distinguishes them.
+//
+// Go has no overloading, and Swift's overload sets are not a corner case:
+// CoreAIDelegates' loadFunction has five exported symbols, and
+// BinaryGenerator.compile has three that differ only in later parameters. A
+// resolver keyed on the base name alone picks an arbitrary one of those, which
+// is the wrong-answer failure rather than the loud one.
+//
+// The scheme: a base name that occurs once in the receiver keeps its plain
+// exported spelling, so the ordinary case reads as it always did. A base name
+// that occurs more than once takes a suffix built from the argument labels,
+// which is what Swift itself distinguishes an overload set by —
+// e1xOverloaded(a:) becomes E1xOverloadedA and e1xOverloaded(a:b:) becomes
+// E1xOverloadedAB. A wildcard label has nothing to contribute, so it writes
+// its position instead.
+//
+// Two overloads differing only in parameter *types* produce the same suffix.
+// That is not disambiguated by inventing a type spelling; both are refused, by
+// name, so a set this scheme cannot separate is a stated refusal rather than
+// one binding that quietly won.
+func receiverMethodGoNames(methods []*swiftinterface.Decl, properties []PropertyBinding) (names map[*swiftinterface.Decl]string, refused map[*swiftinterface.Decl]string) {
+	names = make(map[*swiftinterface.Decl]string, len(methods))
+	refused = make(map[*swiftinterface.Decl]string, len(methods))
+	byBaseName := make(map[string]int, len(methods))
+	for _, d := range methods {
+		byBaseName[d.Name]++
+	}
+	// taken is every Go name already spoken for on the wrapper: its own
+	// contract, and one accessor pair per property.
+	taken := make(map[string]bool, len(properties)*2+len(reservedReceiverMethodNames))
+	for name := range reservedReceiverMethodNames {
+		taken[name] = true
+	}
+	for _, p := range properties {
+		taken[p.GoName] = true
+		if p.HasSetter {
+			taken["Set"+p.GoName] = true
+		}
+	}
+	proposed := make(map[string][]*swiftinterface.Decl, len(methods))
+	order := make([]string, 0, len(methods))
+	for _, d := range methods {
+		name := exportedName(d.Name)
+		if byBaseName[d.Name] > 1 {
+			name += overloadSuffix(d.Params)
+		}
+		if _, ok := proposed[name]; !ok {
+			order = append(order, name)
+		}
+		proposed[name] = append(proposed[name], d)
+	}
+	for _, name := range order {
+		set := proposed[name]
+		switch {
+		case taken[name]:
+			for _, d := range set {
+				refused[d] = "Go name " + name + " is already declared on receiver " +
+					receiverNominalName(d) + "; the method cannot be named without shadowing it"
+			}
+		case len(set) > 1:
+			for _, d := range set {
+				refused[d] = "Go name " + name + " does not distinguish the " +
+					strconv.Itoa(len(set)) + " declarations of " + d.Name +
+					" on receiver " + receiverNominalName(d) +
+					"; they differ in parameter types, which the label-suffix scheme does not spell"
+			}
+		default:
+			names[set[0]] = name
+			taken[name] = true
+		}
+	}
+	return names, refused
+}
+
+// overloadSuffix renders an argument label list as a Go name suffix.
+func overloadSuffix(params []swiftinterface.Param) string {
+	var b strings.Builder
+	for i, p := range params {
+		if p.Label == "" {
+			// A wildcard label names nothing, so the position does.
+			fmt.Fprintf(&b, "Arg%d", i)
+			continue
+		}
+		b.WriteString(exportedName(p.Label))
+	}
+	return b.String()
+}
+
+// buildReceiverBinding turns one group into a wrapper, or reports that no
+// wrapper could be built from it.
+// selectInitializer keeps the initializers whose argument labels are exactly
+// labels. A nil labels selects nothing, so a type not named in
+// [Generator.ReceiverInitializers] keeps the ambiguity it had.
+func selectInitializer(inits []*swiftinterface.Decl, labels []string) []*swiftinterface.Decl {
+	if labels == nil {
+		return inits
+	}
+	var out []*swiftinterface.Decl
+	for _, d := range inits {
+		if len(d.Params) != len(labels) {
+			continue
+		}
+		match := true
+		for i, p := range d.Params {
+			if p.Label != labels[i] {
+				match = false
+			}
+		}
+		if match {
+			out = append(out, d)
+		}
+	}
+	return out
+}
+
+// receiverConstructorGoNames resolves unique Go constructor names for a receiver's
+// admitted initializers. If only one initializer is admitted, its Go name is "New" + typeName.
+// If multiple initializers are admitted, their Go names are "New" + typeName + "With" + overloadSuffix.
+// If two initializers produce identical names (label collision), it appends the parameter type suffix.
+// If an initializer cannot be uniquely named, it is recorded in refused.
+func receiverConstructorGoNames(typeName string, inits []*swiftinterface.Decl) (map[*swiftinterface.Decl]string, map[*swiftinterface.Decl]string) {
+	names := make(map[*swiftinterface.Decl]string, len(inits))
+	refused := make(map[*swiftinterface.Decl]string, len(inits))
+	if len(inits) == 1 {
+		names[inits[0]] = "New" + receiverGoName(typeName)
+		return names, refused
+	}
+
+	proposed := make(map[string][]*swiftinterface.Decl, len(inits))
+	order := make([]string, 0, len(inits))
+	for _, d := range inits {
+		name := "New" + receiverGoName(typeName) + "With"
+		if len(d.Params) == 0 {
+			name += "Default"
+		} else {
+			name += overloadSuffix(d.Params)
+		}
+		if _, ok := proposed[name]; !ok {
+			order = append(order, name)
+		}
+		proposed[name] = append(proposed[name], d)
+	}
+
+	taken := make(map[string]bool, len(inits))
+	for _, name := range order {
+		set := proposed[name]
+		if len(set) == 1 {
+			names[set[0]] = name
+			taken[name] = true
+			continue
+		}
+		// Label collision: disambiguate by appending parameter types
+		typeDisambiguated := make(map[string][]*swiftinterface.Decl, len(set))
+		typeOrder := make([]string, 0, len(set))
+		for _, d := range set {
+			var b strings.Builder
+			b.WriteString(name)
+			for _, p := range d.Params {
+				pTyp, _ := receiverGoType(p.Type)
+				b.WriteString(exportedName(pTyp))
+			}
+			tName := b.String()
+			if _, ok := typeDisambiguated[tName]; !ok {
+				typeOrder = append(typeOrder, tName)
+			}
+			typeDisambiguated[tName] = append(typeDisambiguated[tName], d)
+		}
+		for _, tName := range typeOrder {
+			tSet := typeDisambiguated[tName]
+			if len(tSet) == 1 && !taken[tName] {
+				names[tSet[0]] = tName
+				taken[tName] = true
+			} else {
+				for _, d := range tSet {
+					refused[d] = "initializer constructor name collision: " + tName
+				}
+			}
+		}
+	}
+	return names, refused
+}
+
+func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, map[*swiftinterface.Decl]string, bool) {
+	inits := gr.inits
+	if len(inits) > 1 && len(g.ReceiverInitializers) > 0 {
+		inits = selectInitializer(inits, g.ReceiverInitializers[receiverNominalName(inits[0])])
+	}
+	if len(inits) == 0 {
+		return ReceiverBinding{}, nil, false
+	}
+	typeName := receiverNominalName(inits[0])
+	module := gr.manglingModule
+	if module == "" {
+		return ReceiverBinding{}, nil, false
+	}
+	kinds := g.manglingTypeKinds(module, typeName, nil)
+	metadata, err := swiftmangle.MangleMetadataAccessor(module, typeName, gr.kind, kinds)
+	if err != nil || g.Probe(metadata) != nil {
+		return ReceiverBinding{}, nil, false
+	}
+
+	type validInit struct {
+		decl       *swiftinterface.Decl
+		initParams []string
+		initLabels []string
+		symbol     string
+		plan       swiftcall.Plan
+	}
+	var validInits []validInit
+	var initDecls []*swiftinterface.Decl
+
+	for _, in := range inits {
+		initParams, initLabels, _, ok := g.receiverParamShapes(in.Params)
+		if !ok {
+			continue
+		}
+		initModule := g.manglingModuleOf(in)
+		if initModule == "" {
+			continue
+		}
+		initializer, err := swiftmangle.MangleInitializer(swiftmangle.Init{
+			Module: initModule, Nominal: typeName, NominalKind: gr.kind,
+			Labels: initLabels, Params: swiftParamTypes(in.Params),
+			TypeKinds: g.manglingTypeKinds(module, typeName, swiftParamTypes(in.Params)),
+			Throws:    in.IsThrows,
+		})
+		if err != nil || g.Probe(initializer) != nil {
+			continue
+		}
+		initPlan := swiftcall.Plan{
+			Symbol: initializer,
+			Self:   swiftcall.SelfMetatype,
+			Args:   planPlacements(initParams),
+			// x21 is read only where the initializer's convention
+			// puts an error there.
+			Throws: in.IsThrows,
+		}
+		result, indirect, refuse := initResult(gr.isClass, in.ParentFrozen, initParams)
+		if refuse != "" {
+			continue
+		}
+		initPlan.Result = result
+		initPlan.IndirectResult = indirect
+		if indirect {
+			initPlan.Result = swiftcall.ResultSpec{Kind: swiftcall.ResultNone}
+		}
+		validInits = append(validInits, validInit{
+			decl:       in,
+			initParams: initParams,
+			initLabels: initLabels,
+			symbol:     initializer,
+			plan:       initPlan,
+		})
+		initDecls = append(initDecls, in)
+	}
+
+	if len(validInits) == 0 {
+		return ReceiverBinding{}, nil, false
+	}
+
+	constructorNames, namingRefused := receiverConstructorGoNames(typeName, initDecls)
+
+	var initializers []InitializerBinding
+	for _, vi := range validInits {
+		goName, ok := constructorNames[vi.decl]
+		if !ok {
+			continue
+		}
+		planName := goName
+		if len(validInits) == 1 {
+			planName = receiverGoName(typeName) + "Init"
+		}
+		initializers = append(initializers, InitializerBinding{
+			GoName:       goName,
+			PlanName:     planName,
+			InitIdentity: declIdentity(vi.decl),
+			Symbol:       vi.symbol,
+			Params:       vi.initParams,
+			Labels:       vi.initLabels,
+			Plan:         vi.plan,
+			Throws:       vi.decl.IsThrows,
+
+			CallerDestroys: initializerCallerDestroys(vi.decl.Params),
+		})
+	}
+
+	if len(initializers) == 0 {
+		return ReceiverBinding{}, namingRefused, false
+	}
+
+	sort.Slice(initializers, func(i, j int) bool { return initializers[i].GoName < initializers[j].GoName })
+
+	var properties []PropertyBinding
+	for _, property := range gr.properties {
+		pb, ok := g.propertyBinding(property, gr.kind, gr.isClass)
+		if ok {
+			properties = append(properties, pb)
+		}
+	}
+	var subscripts []SubscriptBinding
+	for _, subscript := range gr.subscripts {
+		if sb, ok := g.subscriptBinding(subscript, gr.kind, gr.isClass); ok {
+			subscripts = append(subscripts, sb)
+		}
+	}
+	names, naming := receiverMethodGoNames(gr.methods, properties)
+	for d, why := range namingRefused {
+		naming[d] = why
+	}
+	var methods []MethodBinding
+	for _, method := range gr.methods {
+		goName, ok := names[method]
+		if !ok {
+			continue
+		}
+		mb, ok := g.methodBinding(method, gr, typeName, goName)
+		if !ok {
+			continue
+		}
+		if voidMethod(mb) && len(g.voidWitnesses(properties)) == 0 {
+			// A Void method with nothing to read back after the
+			// call would be bound on the evidence that it did not
+			// crash; see [voidMethod].
+			continue
+		}
+		methods = append(methods, mb)
+	}
+	sort.Slice(methods, func(i, j int) bool { return methods[i].GoName < methods[j].GoName })
+	if len(methods) == 0 && len(properties) == 0 && len(subscripts) == 0 && !gr.iterator {
+		return ReceiverBinding{}, naming, false
+	}
+
+	primaryInit := initializers[0]
+	r := ReceiverBinding{
+		iterator:     gr.iterator,
+		TypeName:     typeName,
+		GoName:       receiverGoName(typeName),
+		InitIdentity: primaryInit.InitIdentity,
+		Metadata:     metadata,
+		Initializer:  primaryInit.Symbol,
+		InitParams:   primaryInit.Params,
+		InitLabels:   primaryInit.Labels,
+		Initializers: initializers,
+		InitThrows:   primaryInit.Throws,
+
+		InitCallerDestroys: primaryInit.CallerDestroys,
+		Kind:               gr.kind,
+		IsClass:            gr.isClass,
+		Methods:            methods,
+		Properties:         properties,
+		Subscripts:         subscripts,
+		InitPlan:           primaryInit.Plan,
+	}
+	r.MetadataPlan = swiftcall.Plan{
+		Symbol: metadata,
+		Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+	}
+	return r, naming, true
+}
+
+// methodBinding mangles and resolves one method of a receiver.
+//
+// The two module facts are separate inputs and neither is inferred from the
+// other. Module is the module the declaration mangles in — the extension
+// block's for an extension member, the declaration's own otherwise — and
+// NominalModule is the module the extended type is declared in. Their
+// difference is what decides whether the symbol carries an extension-context
+// component, and it is measured in both directions: swiftfixture.E1xHost moved
+// to E1xMoved keeps the component and Foundation.UUID moved to Foundation
+// loses it, so neither "always emit it" nor "never emit it" names a symbol
+// that exists.
+func (g *Generator) methodBinding(d *swiftinterface.Decl, gr *receiverGroup, typeName, goName string) (MethodBinding, bool) {
+	// A type the caller admitted takes the value-chain path, which is the
+	// only path that admits a Void result, an UnsafeRawBufferPointer
+	// parameter or a resilient struct answer. It is tried first and falls
+	// through: a member of an admitted type that is none of those three is
+	// still an ordinary method and must be bound as one.
+	if g.valueChain(gr.name) {
+		if mb, ok := g.valueChainMethodBinding(d, gr, typeName, goName); ok {
+			return mb, true
+		}
+	}
+	if isHashInto(d) {
+		// hash(into:) is a Void method with an inout parameter, which
+		// neither the receiver path nor the value chain admits; its
+		// own arm is in hasher.go.
+		return g.hashIntoMethodBinding(d, gr, typeName, goName)
+	}
+	params, labels, paramShapes, ok := g.receiverMethodParamShapes(d.Params)
+	if !ok || len(d.Results) > 1 {
+		return MethodBinding{}, false
+	}
+	if !receiverCallbackMethodAllowed(d) {
+		return MethodBinding{}, false
+	}
+	// A Void result is the empty spelling, which the mangler writes as
+	// the bare y before the argument tuple (valueChainMethodBinding
+	// measured it on CryptoKit's update(bufferPointer:)).
+	var result, swiftResult string
+	if len(d.Results) == 1 {
+		swiftResult = d.Results[0]
+		result, ok = goType(swiftResult)
+		if !ok {
+			return MethodBinding{}, false
+		}
+	} else if d.IsThrows || d.IsAsync || d.IsMutating {
+		// A Void method answers with what it did to the receiver, and
+		// the row that reads that back is written for the plain
+		// convention: x20 self, no result register. Combining it with
+		// the error box in x21 or with a suspension is unmeasured on
+		// this path, so those stay refused by the arms above rather
+		// than bound on the strength of a non-throwing measurement.
+		// A mutating Void method is K2's shape, admitted only by the
+		// value-chain route above, which records Mutating on the
+		// binding; falling through here would bind it as a plain
+		// method and misdescribe what the callee does with x20.
+		return MethodBinding{}, false
+	}
+	if d.IsAsync {
+		return g.asyncMethodBinding(d, gr, typeName, goName, params, labels, result)
+	}
+	fromExtension := d.Scope == swiftinterface.ScopeExtension
+	module := g.manglingModuleOf(d)
+	if fromExtension {
+		module = g.extensionManglingModuleOf(d)
+	}
+	if module == "" {
+		return MethodBinding{}, false
+	}
+	symbol, err := swiftmangle.MangleFunc(swiftmangle.Func{
+		Module:        module,
+		NominalModule: gr.manglingModule,
+		Name:          d.Name,
+		Nominal:       typeName,
+		NominalKind:   gr.kind,
+		Params:        swiftParamTypes(d.Params),
+		Labels:        labels,
+		Result:        swiftResult,
+		// K closes the signature, as it does for a top-level
+		// function: AexThrower.fallible(_: Int) throws -> Int is
+		// $s12swiftfixture10AexThrowerV8fallibleyS2iKF.
+		Throws: d.IsThrows,
+	})
+	if err != nil {
+		return MethodBinding{}, false
+	}
+	if d.ParentKind == swiftinterface.KindClass && !d.IsFinal && !d.ParentFinal {
+		symbol = swiftdispatch.ThunkSymbol(symbol)
+	}
+	admittedThrowingThunk := g.nonFinalThrowingMethodAdmitted(d)
+	if admittedThrowingThunk && g.Probe(symbol) != nil {
+		return MethodBinding{}, false
+	}
+	if !admittedThrowingThunk && g.Probe(symbol) != nil &&
+		!(d.ParentKind == swiftinterface.KindClass && !d.IsFinal && !d.ParentFinal) {
+		return MethodBinding{}, false
+	}
+	return MethodBinding{
+		GoName: goName, SwiftName: d.Name, Symbol: symbol,
+		Params: params, Labels: labels, ParamShapes: paramShapes, Result: result,
+		FromExtension: fromExtension, ManglingModule: module,
+		Throws: d.IsThrows,
+		Plan: swiftcall.Plan{
+			Symbol: symbol,
+			Self:   swiftcall.SelfPointer,
+			Args:   planPlacements(params),
+			Result: methodPlanResult(result),
+			// x21 is read only where the callee's convention puts
+			// an error there.
+			Throws: d.IsThrows,
+		},
+	}, true
+}
+
+// methodPlanResult is the result convention of a receiver method: the one
+// [planResult] gives a Go result type, or no result at all for a Void
+// method, whose plan reads nothing back and whose effect is read through the
+// receiver's own properties afterwards.
+func methodPlanResult(goResult string) swiftcall.ResultSpec {
+	if goResult == "" {
+		return swiftcall.ResultSpec{Kind: swiftcall.ResultNone}
+	}
+	return planResult(goResult)
+}
+
+// voidMethod reports whether a bound method answers Void on the ordinary
+// receiver path: not the value chain's mutating call, whose Void answer is
+// what it wrote through x20, and not an async one.
+//
+// Such a method is admitted only where its receiver exposes a property the
+// differential can read after the call ([Generator.voidWitnesses]): the
+// package binds nothing it cannot verify, and "it did not crash" is not a
+// verification (the same rule [Generator.bind] applies to a top-level Void
+// function). The witness is the receiver's state, which is what a
+// non-mutating Void method of a struct that holds a reference, or of a
+// class, changes.
+func voidMethod(m MethodBinding) bool {
+	return m.Result == "" && !m.Mutating && !m.Async && m.ValueResult == ""
+}
+
+// voidWitnesses are the properties of a receiver that a Void method's
+// differential row reads after the call: every scalar or String getter the
+// property rows already compare on their own, in the order the wrapper
+// declares them. An owned-value property is a second indirect result and an
+// externally-oracled one has no Swift expression, so neither is a witness.
+func (g *Generator) voidWitnesses(properties []PropertyBinding) []PropertyBinding {
+	var out []PropertyBinding
+	for _, p := range properties {
+		if p.Name == "hashValue" || p.ValueResult != "" || g.hasExternalPropertyOracle(p) {
+			continue
+		}
+		out = append(out, p)
+	}
+	return out
+}
+
+// receiverParamTypes lists every Go parameter type a receiver's initializers
+// and methods take, so the generated value types they name (OptionalInt) are
+// declared whether or not any property or top-level binding names them.
+func receiverParamTypes(r ReceiverBinding) []string {
+	var out []string
+	for _, in := range r.initializers() {
+		out = append(out, in.Params...)
+	}
+	for _, m := range r.Methods {
+		out = append(out, m.Params...)
+	}
+	return out
+}
+
+// accessorIdentity renders the accessors a property or subscript declares, in
+// the order the interface printed them. A declaration with no accessor block is
+// a stored one, which exports a getter.
+func accessorIdentity(d *swiftinterface.Decl) string {
+	if len(d.Accessors) == 0 {
+		return "getter"
+	}
+	parts := make([]string, len(d.Accessors))
+	for i, a := range d.Accessors {
+		switch a {
+		case "get":
+			parts[i] = "getter"
+		case "set":
+			parts[i] = "setter"
+		default:
+			parts[i] = a
+		}
+	}
+	return strings.Join(parts, ",")
+}
+
+func declIdentity(d *swiftinterface.Decl) string {
+	prefix := d.Module + "." + d.ParentType + "."
+	if d.Scope == swiftinterface.ScopeExtension {
+		// An extension's nominal is retained module-qualified, so the
+		// identity qualifies it once rather than twice. The scope is part
+		// of the identity: a protocol requirement and the extension that
+		// provides its default implementation are two declarations with
+		// one name, and the ledger must count them separately.
+		prefix = d.Module + ".ext:" + strings.TrimPrefix(d.ExtensionNominal, d.Module+".") + "."
+	}
+	switch d.Kind {
+	case swiftinterface.KindInit:
+		parts := make([]string, len(d.Params))
+		for i, p := range d.Params {
+			label := p.Label
+			if label == "" {
+				label = "_"
+			}
+			parts[i] = label + ": " + p.Type
+		}
+		return prefix + "init(" + strings.Join(parts, ", ") + ")"
+	case swiftinterface.KindVar:
+		return prefix + d.Name + "." + accessorIdentity(d)
+	case swiftinterface.KindSubscript:
+		// A subscript has no name, so its identity is everything that
+		// distinguishes one from another in the same type: the argument
+		// labels, the index types and the value type. Two subscripts of
+		// one type differing only in a label are two declarations and
+		// two symbols, and the ledger must count them separately.
+		parts := make([]string, len(d.Params))
+		for i, p := range d.Params {
+			label := p.Label
+			if label == "" {
+				label = "_"
+			}
+			parts[i] = label + ": " + p.Type
+		}
+		value := ""
+		if len(d.Results) > 0 {
+			value = d.Results[0]
+		}
+		return prefix + "subscript(" + strings.Join(parts, ", ") + ")->" + value + "." + accessorIdentity(d)
+	}
+	var b strings.Builder
+	fmt.Fprintf(&b, "%s%s", prefix, d.Name)
+	for _, p := range d.Params {
+		fmt.Fprintf(&b, ":%s=%s#%t", p.Label, p.Type, p.InOut)
+	}
+	for _, r := range d.Results {
+		fmt.Fprintf(&b, "->%s", r)
+	}
+	return b.String()
+}
+
+func (g *Generator) selectedReceiverPlans() ([]receiverPlan, error) {
+	var plans []receiverPlan
+	seenNames := map[string]bool{}
+	for _, sel := range g.Selection.Receivers {
+		if seenNames[sel.Name] {
+			return nil, fmt.Errorf("receiver %s: duplicate selection", sel.Name)
+		}
+		seenNames[sel.Name] = true
+		if sel.Kind == swiftinterface.KindStruct {
+			plan, err := g.selectedStructReceiverPlan(sel)
+			if err != nil {
+				return nil, err
+			}
+			plans = append(plans, plan)
+			continue
+		}
+		if sel.Kind != swiftinterface.KindClass {
+			return nil, fmt.Errorf("receiver %s: only final classes are supported", sel.Name)
+		}
+		if len(sel.Initializers) != 1 {
+			return nil, fmt.Errorf("receiver %s: want exactly one initializer signature", sel.Name)
+		}
+		for _, m := range sel.Members {
+			if m.Kind != swiftinterface.KindVar {
+				return nil, fmt.Errorf("receiver %s member %s: only properties are supported", sel.Name, m.Name)
+			}
+		}
+		var initView declView
+		var matchedView declView
+		matchedDirect := false
+		initMatches := 0
+		for i := range g.Decls {
+			d := &g.Decls[i]
+			if d.Kind != swiftinterface.KindInit || d.Scope != swiftinterface.ScopeExtension || !d.ExtensionResolved || d.ExtensionModule != g.Module || d.ExtensionNominal != sel.Name {
+				continue
+			}
+			for _, sig := range sel.Initializers {
+				if len(sig.Params) == len(d.Params) && len(sig.Labels) == len(d.Params) {
+					ok := true
+					for j, p := range d.Params {
+						if p.Label != sig.Labels[j] || p.Type != sig.Params[j] {
+							ok = false
+						}
+					}
+					if ok {
+						initMatches++
+						v := *d
+						v.Scope = swiftinterface.ScopeType
+						v.ScopeName = sel.Name
+						v.ParentType = sel.Name
+						v.ParentKind = swiftinterface.KindClass
+						v.ParentFinal = true
+						swiftinterface.Classify(&v, 0)
+						matchedView = declView{i, v}
+						if v.Verdict == swiftinterface.VerdictDirect {
+							initView, matchedDirect = declView{i, v}, true
+						}
+					}
+				}
+			}
+		}
+		if initMatches != 1 {
+			return nil, fmt.Errorf("receiver %s: initializer selection matched %d declarations", sel.Name, initMatches)
+		}
+		var props []declView
+		seenMembers := make(map[string]bool)
+		for _, m := range sel.Members {
+			memberKey := string(m.Kind) + ":" + m.Name
+			if seenMembers[memberKey] {
+				return nil, fmt.Errorf("receiver %s member %s: duplicate selection", sel.Name, m.Name)
+			}
+			seenMembers[memberKey] = true
+			matches := 0
+			var view declView
+			for i := range g.Decls {
+				d := &g.Decls[i]
+				if d.Scope == swiftinterface.ScopeType && d.ParentType == sel.Name && d.Kind == m.Kind && d.Name == m.Name {
+					matches++
+					view = declView{i, *d}
+				}
+			}
+			if matches != 1 {
+				return nil, fmt.Errorf("receiver %s member %s matched %d declarations", sel.Name, m.Name, matches)
+			}
+			props = append(props, view)
+		}
+		if !matchedDirect {
+			indexes := []int{matchedView.index}
+			for _, p := range props {
+				indexes = append(indexes, p.index)
+			}
+			plans = append(plans, receiverPlan{failed: indexes})
+			continue
+		}
+		binding, ok := g.buildReceiver(initView, props)
+		indexes := []int{initView.index}
+		for _, p := range props {
+			indexes = append(indexes, p.index)
+		}
+		if ok {
+			plans = append(plans, receiverPlan{binding: binding, accepted: indexes})
+		} else {
+			plans = append(plans, receiverPlan{failed: indexes})
+		}
+	}
+	return plans, nil
+}
+
+// selectedStructReceiverPlan routes one explicitly selected nonfrozen struct
+// through the ordinary receiver builder. That builder owns opaque storage for
+// a resilient result; the selected-class builder below instead owns an object
+// reference and must remain separate.
+func (g *Generator) selectedStructReceiverPlan(sel ReceiverSelection) (receiverPlan, error) {
+	if len(sel.Initializers) != 1 {
+		return receiverPlan{}, fmt.Errorf("receiver %s: want exactly one initializer signature", sel.Name)
+	}
+	var init *swiftinterface.Decl
+	initIndex := -1
+	for i := range g.Decls {
+		d := &g.Decls[i]
+		if d.Scope != swiftinterface.ScopeType || d.ParentType != sel.Name || d.ParentKind != swiftinterface.KindStruct || d.Kind != swiftinterface.KindInit {
+			continue
+		}
+		for _, sig := range sel.Initializers {
+			if len(sig.Params) != len(d.Params) || len(sig.Labels) != len(d.Params) {
+				continue
+			}
+			matched := true
+			for j, p := range d.Params {
+				if p.Label != sig.Labels[j] || p.Type != sig.Params[j] {
+					matched = false
+				}
+			}
+			if matched {
+				if init != nil {
+					return receiverPlan{}, fmt.Errorf("receiver %s: initializer selection matched more than one declaration", sel.Name)
+				}
+				init, initIndex = d, i
+			}
+		}
+	}
+	if init == nil {
+		return receiverPlan{}, fmt.Errorf("receiver %s: initializer selection matched 0 declarations", sel.Name)
+	}
+	if init.ParentFrozen || init.ParentGeneric {
+		return receiverPlan{}, fmt.Errorf("receiver %s: only nonfrozen nongeneric structs are supported", sel.Name)
+	}
+
+	group := &receiverGroup{name: sel.Name, kind: swiftmangle.Struct, manglingModule: g.manglingModuleOf(init)}
+	group.inits = []*swiftinterface.Decl{init}
+	indexes := []int{initIndex}
+	seenMembers := make(map[string]bool)
+	for _, member := range sel.Members {
+		if member.Kind != swiftinterface.KindVar {
+			return receiverPlan{}, fmt.Errorf("receiver %s member %s: only properties are supported", sel.Name, member.Name)
+		}
+		key := string(member.Kind) + ":" + member.Name
+		if seenMembers[key] {
+			return receiverPlan{}, fmt.Errorf("receiver %s member %s: duplicate selection", sel.Name, member.Name)
+		}
+		seenMembers[key] = true
+		var property *swiftinterface.Decl
+		propertyIndex := -1
+		for i := range g.Decls {
+			d := &g.Decls[i]
+			if d.Scope == swiftinterface.ScopeType && d.ParentType == sel.Name && d.ParentKind == swiftinterface.KindStruct && d.Kind == member.Kind && d.Name == member.Name {
+				if property != nil {
+					return receiverPlan{}, fmt.Errorf("receiver %s member %s matched more than one declaration", sel.Name, member.Name)
+				}
+				property, propertyIndex = d, i
+			}
+		}
+		if property == nil {
+			return receiverPlan{}, fmt.Errorf("receiver %s member %s matched 0 declarations", sel.Name, member.Name)
+		}
+		if property.ParentFrozen || property.ParentGeneric {
+			return receiverPlan{}, fmt.Errorf("receiver %s: only nonfrozen nongeneric structs are supported", sel.Name)
+		}
+		group.properties = append(group.properties, property)
+		indexes = append(indexes, propertyIndex)
+	}
+
+	binding, _, ok := g.buildReceiverBinding(group)
+	if !ok {
+		return receiverPlan{failed: indexes}, nil
+	}
+	return receiverPlan{binding: binding, accepted: indexes}, nil
+}
+
+func (g *Generator) selectedNominal(name string) bool {
+	for _, r := range g.Selection.Receivers {
+		if r.Name == name {
+			return true
+		}
+	}
+	return false
+}
+
+func (g *Generator) buildReceiver(init declView, props []declView) (ReceiverBinding, bool) {
+	params, labels, _, ok := g.receiverParamShapes(init.decl.Params)
+	if !ok {
+		return ReceiverBinding{}, false
+	}
+	kind := swiftmangle.Class
+	// The type's own mangling module and the initializer's are separate
+	// facts and both are read rather than taken from the parsed file. They
+	// coincide for every measured selection; where they would not, the
+	// probe below is what says so.
+	nominalModule := g.Module
+	if m, ok := g.nominalManglingModules()[init.decl.ParentType]; ok {
+		nominalModule = m
+	}
+	initModule := g.manglingModuleOf(&init.decl)
+	if initModule == "" {
+		return ReceiverBinding{}, false
+	}
+	kinds := g.manglingTypeKinds(nominalModule, init.decl.ParentType, nil)
+	meta, e := swiftmangle.MangleMetadataAccessor(nominalModule, init.decl.ParentType, kind, kinds)
+	if e != nil || g.Probe(meta) != nil {
+		return ReceiverBinding{}, false
+	}
+	sym, e := swiftmangle.MangleInitializer(swiftmangle.Init{
+		Module: initModule, Nominal: init.decl.ParentType, NominalKind: kind,
+		Labels: labels, Params: swiftParamTypes(init.decl.Params),
+		TypeKinds: g.manglingTypeKinds(nominalModule, init.decl.ParentType, swiftParamTypes(init.decl.Params)),
+	})
+	if e != nil || g.Probe(sym) != nil {
+		return ReceiverBinding{}, false
+	}
+	var pbs []PropertyBinding
+	for _, p := range props {
+		pb, ok := g.propertyBinding(&p.decl, kind, true)
+		if !ok {
+			return ReceiverBinding{}, false
+		}
+		pbs = append(pbs, pb)
+	}
+	return ReceiverBinding{TypeName: init.decl.ParentType, GoName: receiverGoName(init.decl.ParentType), InitIdentity: declIdentity(&init.decl), Metadata: meta, Initializer: sym, Kind: kind, IsClass: true, Properties: pbs, InitParams: params, InitLabels: labels, InitCallerDestroys: initializerCallerDestroys(init.decl.Params),
+		MetadataPlan: swiftcall.Plan{
+			Symbol: meta,
+			Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+		},
+		InitPlan: swiftcall.Plan{
+			Symbol: sym,
+			Self:   swiftcall.SelfMetatype,
+			Args:   planPlacements(params),
+			Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+		},
+	}, true
+}
+
+// initializerCallerDestroys reports, per initializer parameter, whether the
+// caller destroys the argument after the call. A parameter without an
+// ownership modifier is consumed by the callee; __shared and borrowing make
+// it borrowed, so the caller keeps ownership. __owned and consuming never
+// reach here: receiverParams refuses them through paramOwnershipReason.
+//
+// Measured in both directions on this branch: a plain `init(pemRepresentation:
+// Swift.String) throws` on CryptoKit.P256.KeyAgreement.PublicKey faulted in
+// swiftstring.String.Release after the call when the constructor released
+// its argument (Type.Destroy on freed storage, see
+// docs/specs/abi-edge-throwing-init-2026-09-02.md), and Foundation.URL's
+// `init(fileURLWithPath: __shared Swift.String)` leaks one block per
+// construction when it does not.
+func initializerCallerDestroys(params []swiftinterface.Param) []bool {
+	out := make([]bool, len(params))
+	for i, p := range params {
+		out[i] = p.Ownership == "__shared" || p.Ownership == "borrowing"
+	}
+	return out
+}
+
+// callerDestroysAll is the method and subscript convention: every argument
+// is passed at +0 guaranteed and stays the caller's to release.
+func callerDestroysAll(params []string) []bool {
+	out := make([]bool, len(params))
+	for i := range out {
+		out[i] = true
+	}
+	return out
+}
+
+func receiverParams(params []swiftinterface.Param) ([]string, []string, bool) {
+	types, labels, _, ok := (&Generator{}).receiverParamShapes(params)
+	return types, labels, ok
+}
+
+func receiverHasEscaping(params []swiftinterface.Param) bool {
+	for _, p := range params {
+		if p.Escaping {
+			return true
+		}
+	}
+	return false
+}
+
+func receiverCallbackMethodAllowed(d *swiftinterface.Decl) bool {
+	if !receiverHasEscaping(d.Params) {
+		return true
+	}
+	return !d.IsThrows && !d.IsAsync && len(d.Results) == 1 && strings.TrimSpace(d.Results[0]) == "Swift.Int"
+}
+
+// receiverMethodParamShapes is the receiver-method subset that has an
+// emitted callback lifetime and call plan. Constructors use receiverParamShapes
+// and therefore refuse escaping closures: no constructor callback lifecycle is
+// qualified here.
+func (g *Generator) receiverMethodParamShapes(params []swiftinterface.Param) ([]string, []string, []shape, bool) {
+	types := make([]string, len(params))
+	labels := make([]string, len(params))
+	shapes := make([]shape, len(params))
+	for i, p := range params {
+		if p.Escaping {
+			s, why := g.paramShapeOf(p)
+			if why != "" || s.kind != shapeEscaping || s.callbackFunc != "func(string)" || p.InOut || paramOwnershipReason(i, p) != "" {
+				return nil, nil, nil, false
+			}
+			types[i], labels[i], shapes[i] = s.goType, p.Label, s
+			continue
+		}
+		types1, labels1, shapes1, ok := g.receiverParamShapes([]swiftinterface.Param{p})
+		if !ok {
+			return nil, nil, nil, false
+		}
+		types[i], labels[i], shapes[i] = types1[0], labels1[0], shapes1[0]
+	}
+	return types, labels, shapes, true
+}
+
+func (g *Generator) receiverParamShapes(params []swiftinterface.Param) ([]string, []string, []shape, bool) {
+	types := make([]string, len(params))
+	labels := make([]string, len(params))
+	shapes := make([]shape, len(params))
+	for i, p := range params {
+		if p.Escaping {
+			return nil, nil, nil, false
+		}
+		t, ok := receiverParamType(p.Type)
+		if !ok || p.InOut || (t != "int" && t != "int64" && t != "string" && t != "bool" && t != "float64" && t != "float32" && t != "OptionalInt") {
+			return nil, nil, nil, false
+		}
+		if paramOwnershipReason(i, p) != "" {
+			// An @in parameter is destroyed by the callee. The
+			// receiver path has no way to say so, so the whole
+			// wrapper is declined rather than one member bound with
+			// the wrong ownership; see ownership.go.
+			return nil, nil, nil, false
+		}
+		types[i], labels[i] = t, p.Label
+	}
+	return types, labels, shapes, true
+}

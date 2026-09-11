@@ -259,3 +259,11 @@ The corrected ranking has 45 source-tied families and still conserves exactly:
 The original ranking and its 43-family vocabulary remain above as the dated
 pre-correction result. The executable census freezes this corrected map; its
 movement control still proves a reason can move without changing accounting.
+
+## Errata — 2026-09-11, swiftgen.go split
+
+[CORRECTED] Citations above name line positions in `swiftgen/swiftgen.go`
+that the 2026-09-11 split of that file moved into other files of the same
+package. See `docs/specs/swiftgen-split-errata-2026-09-11.md` for the complete mapping
+and the status of each cited line range. The original record is preserved
+above.
