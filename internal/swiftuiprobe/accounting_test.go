@@ -11,16 +11,16 @@ import (
 )
 
 var (
-	exit0  = q2rStatus{exited: true}
-	exit1  = q2rStatus{exited: true, code: 1}
-	exit2  = q2rStatus{exited: true, code: 2}
-	killed = q2rStatus{detail: "child was killed by a signal (signal: segmentation fault)"}
+	exit0  = matchedStatus{exited: true}
+	exit1  = matchedStatus{exited: true, code: 1}
+	exit2  = matchedStatus{exited: true, code: 2}
+	killed = matchedStatus{detail: "child was killed by a signal (signal: segmentation fault)"}
 )
 
-// q2rLocalizationVariants is the list the tagged localization run declares. It
+// matchedLocalizationVariants is the list the tagged localization run declares. It
 // lives here as well so the accounting is exercised at its real width on every
 // ordinary go test, not only under the swiftuioracle tag.
-var q2rLocalizationVariants = []string{
+var matchedLocalizationVariants = []string{
 	"clone", "z4", "z5", "z6", "z7", "ptronly", "lowonly", "metaswap", "suppress", "poison",
 }
 
@@ -29,22 +29,22 @@ var q2rLocalizationVariants = []string{
 // versus killed without one -- is exactly the distinction a hand-made error
 // cannot carry. A non-nil error is not by itself an ordinary exit 1.
 func TestQ2RStatusOf(t *testing.T) {
-	if st := q2rStatusOf(nil); !st.exited || st.code != 0 {
+	if st := matchedStatusOf(nil); !st.exited || st.code != 0 {
 		t.Fatalf("nil error = %+v, want exited code 0", st)
 	}
 	err := exec.Command("/bin/sh", "-c", "exit 3").Run()
-	if st := q2rStatusOf(err); !st.exited || st.code != 3 {
+	if st := matchedStatusOf(err); !st.exited || st.code != 3 {
 		t.Fatalf("exit 3 = %+v, want exited code 3", st)
 	}
 	err = exec.Command("/bin/sh", "-c", "kill -SEGV $$").Run()
-	st := q2rStatusOf(err)
+	st := matchedStatusOf(err)
 	if st.exited {
 		t.Fatalf("a signalled child reported as exited: %+v", st)
 	}
 	if !strings.Contains(st.detail, "killed by a signal") {
 		t.Fatalf("signal detail = %q", st.detail)
 	}
-	if st := q2rStatusOf(exec.ErrNotFound); st.exited || !strings.Contains(st.detail, "did not run") {
+	if st := matchedStatusOf(exec.ErrNotFound); st.exited || !strings.Contains(st.detail, "did not run") {
 		t.Fatalf("non-exit error = %+v, want a did-not-run detail", st)
 	}
 }
@@ -62,66 +62,66 @@ func TestClassifyQ2RChild(t *testing.T) {
 		name    string
 		variant string
 		out     string
-		st      q2rStatus
-		want    q2rOutcome
+		st      matchedStatus
+		want    matchedOutcome
 		reason  string
 	}{
 		// Ordinary answers.
-		{"clean success", "clone", "swiftgo Q2R clone active\n", exit0, q2rUpdated, "reported active"},
-		{"clean red", "suppress", "swiftgo Q2R suppress red\n", exit0, q2rStayed, "reported red"},
-		{"tooth moved anyway", "poison", "swiftgo Q2R poison moved-anyway\n", exit1, q2rMoved, "rendered anyway"},
+		{"clean success", "clone", "swiftgo Q2R clone active\n", exit0, matchedUpdated, "reported active"},
+		{"clean red", "suppress", "swiftgo Q2R suppress red\n", exit0, matchedStayed, "reported red"},
+		{"tooth moved anyway", "poison", "swiftgo Q2R poison moved-anyway\n", exit1, matchedMoved, "rendered anyway"},
 		{
 			"ordinary assertion failure", "z5",
 			"--- FAIL: TestQ2RegistrarRouteControl\n    variant z5 did not rerender the persistent host (before=8 after=8 bytes)\nFAIL\n",
-			exit1, q2rStayed, "asserted the render did not move",
+			exit1, matchedStayed, "asserted the render did not move",
 		},
 
 		// Failure evidence dominates a marker that arrived before it.
-		{"marker then crash", "clone", "swiftgo Q2R clone active\n" + crash, exit1, q2rUnscreened, "crashed"},
-		{"marker then timeout", "z4", "swiftgo Q2R z4 red\n" + timeout, exit1, q2rUnscreened, "timed out"},
-		{"marker then build failure", "z6", "swiftgo Q2R z6 active\n" + build, exit1, q2rUnscreened, "did not build"},
-		{"marker but signalled", "z7", "swiftgo Q2R z7 active\n", killed, q2rUnscreened, "killed by a signal"},
-		{"crash alone", "z7", crash, exit1, q2rUnscreened, "crashed"},
-		{"timeout alone", "z6", timeout, exit1, q2rUnscreened, "timed out"},
-		{"build failure alone", "z4", build, exit1, q2rUnscreened, "did not build"},
+		{"marker then crash", "clone", "swiftgo Q2R clone active\n" + crash, exit1, matchedUnscreened, "crashed"},
+		{"marker then timeout", "z4", "swiftgo Q2R z4 red\n" + timeout, exit1, matchedUnscreened, "timed out"},
+		{"marker then build failure", "z6", "swiftgo Q2R z6 active\n" + build, exit1, matchedUnscreened, "did not build"},
+		{"marker but signalled", "z7", "swiftgo Q2R z7 active\n", killed, matchedUnscreened, "killed by a signal"},
+		{"crash alone", "z7", crash, exit1, matchedUnscreened, "crashed"},
+		{"timeout alone", "z6", timeout, exit1, matchedUnscreened, "timed out"},
+		{"build failure alone", "z4", build, exit1, matchedUnscreened, "did not build"},
 
 		// The observation has to be exactly one marker line for this variant.
-		{"conflicting markers", "clone", "swiftgo Q2R clone active\nswiftgo Q2R clone red\n", exit0, q2rUnscreened, "conflicting markers: active+red"},
-		{"suffixed marker", "clone", "swiftgo Q2R clone active-ish\n", exit0, q2rUnscreened, "without a clone marker"},
-		{"marker with trailing garbage", "clone", "swiftgo Q2R clone active now\n", exit0, q2rUnscreened, "without a clone marker"},
-		{"repeated identical marker", "clone", "swiftgo Q2R clone active\nswiftgo Q2R clone active\n", exit0, q2rUpdated, "reported active"},
-		{"another variant's marker", "z4", "swiftgo Q2R clone active\n", exit0, q2rUnscreened, "without a z4 marker"},
+		{"conflicting markers", "clone", "swiftgo Q2R clone active\nswiftgo Q2R clone red\n", exit0, matchedUnscreened, "conflicting markers: active+red"},
+		{"suffixed marker", "clone", "swiftgo Q2R clone active-ish\n", exit0, matchedUnscreened, "without a clone marker"},
+		{"marker with trailing garbage", "clone", "swiftgo Q2R clone active now\n", exit0, matchedUnscreened, "without a clone marker"},
+		{"repeated identical marker", "clone", "swiftgo Q2R clone active\nswiftgo Q2R clone active\n", exit0, matchedUpdated, "reported active"},
+		{"another variant's marker", "z4", "swiftgo Q2R clone active\n", exit0, matchedUnscreened, "without a z4 marker"},
 		{
 			"another variant's assertion", "z5",
 			"--- FAIL: TestQ2RegistrarRouteControl\n    variant z6 did not rerender the persistent host (before=8 after=8 bytes)\n",
-			exit1, q2rUnscreened, "before reporting",
+			exit1, matchedUnscreened, "before reporting",
 		},
 		{
 			"assertion from some other test", "z5",
 			"--- FAIL: TestSomethingElse\n    variant z5 did not rerender the persistent host\n",
-			exit1, q2rUnscreened, "before reporting",
+			exit1, matchedUnscreened, "before reporting",
 		},
 
 		// A marker means what it means only at the status it is paired with.
-		{"active at exit 1", "clone", "swiftgo Q2R clone active\n", exit1, q2rUnscreened, "active marker at exit status 1"},
-		{"red at exit 1", "suppress", "swiftgo Q2R suppress red\n", exit1, q2rUnscreened, "red marker at exit status 1"},
-		{"moved-anyway at exit 0", "poison", "swiftgo Q2R poison moved-anyway\n", exit0, q2rUnscreened, "moved-anyway marker at exit status 0"},
-		{"unpredicted exit status", "clone", "swiftgo Q2R clone active\n", exit2, q2rUnscreened, "unpredicted status 2"},
+		{"active at exit 1", "clone", "swiftgo Q2R clone active\n", exit1, matchedUnscreened, "active marker at exit status 1"},
+		{"red at exit 1", "suppress", "swiftgo Q2R suppress red\n", exit1, matchedUnscreened, "red marker at exit status 1"},
+		{"moved-anyway at exit 0", "poison", "swiftgo Q2R poison moved-anyway\n", exit0, matchedUnscreened, "moved-anyway marker at exit status 0"},
+		{"unpredicted exit status", "clone", "swiftgo Q2R clone active\n", exit2, matchedUnscreened, "unpredicted status 2"},
 
 		// Nothing at all.
-		{"silent exit", "metaswap", "", exit0, q2rUnscreened, "without a metaswap marker"},
-		{"failed before reporting", "lowonly", "--- FAIL: TestQ2RegistrarRouteControl\n    dlopen libSystem: no\n", exit1, q2rUnscreened, "before reporting"},
+		{"silent exit", "metaswap", "", exit0, matchedUnscreened, "without a metaswap marker"},
+		{"failed before reporting", "lowonly", "--- FAIL: TestQ2RegistrarRouteControl\n    dlopen libSystem: no\n", exit1, matchedUnscreened, "before reporting"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, reason := classifyQ2RChild(tt.variant, []byte(tt.out), tt.st)
+			got, reason := classifyMatchedChild(tt.variant, []byte(tt.out), tt.st)
 			if got != tt.want {
 				t.Fatalf("outcome = %v, want %v (reason %q)", got, tt.want, reason)
 			}
 			if !strings.Contains(reason, tt.reason) {
 				t.Fatalf("reason = %q, want it to mention %q", reason, tt.reason)
 			}
-			if got.screened() != (tt.want != q2rUnscreened) {
+			if got.screened() != (tt.want != matchedUnscreened) {
 				t.Fatalf("screened() = %v for %v", got.screened(), got)
 			}
 		})
@@ -131,9 +131,9 @@ func TestClassifyQ2RChild(t *testing.T) {
 // planted builds a table over the declared list, giving each variant a clean
 // child output for the outcome named in outcomes; a variant absent from the map
 // gets a clean "active".
-func planted(t *testing.T, declared []string, outcomes map[string]string) *q2rTable {
+func planted(t *testing.T, declared []string, outcomes map[string]string) *matchedTable {
 	t.Helper()
-	tb := newQ2RTable(declared)
+	tb := newMatchedTable(declared)
 	for _, v := range declared {
 		word := outcomes[v]
 		if word == "" {
@@ -155,29 +155,29 @@ func planted(t *testing.T, declared []string, outcomes map[string]string) *q2rTa
 // repeated name finds one row and is satisfied, so counting rows alone cannot
 // see it.
 func TestQ2RTableAccountsForEveryDeclaredVariant(t *testing.T) {
-	if len(q2rLocalizationVariants) != 10 {
-		t.Fatalf("declared list is %d variants; the planted controls below assume ten", len(q2rLocalizationVariants))
+	if len(matchedLocalizationVariants) != 10 {
+		t.Fatalf("declared list is %d variants; the planted controls below assume ten", len(matchedLocalizationVariants))
 	}
-	tb := planted(t, q2rLocalizationVariants, nil)
+	tb := planted(t, matchedLocalizationVariants, nil)
 	if err := tb.audit(); err != nil {
 		t.Fatalf("complete ten-row table failed its audit: %v", err)
 	}
 
-	short := newQ2RTable(q2rLocalizationVariants)
-	for _, v := range q2rLocalizationVariants[:9] {
+	short := newMatchedTable(matchedLocalizationVariants)
+	for _, v := range matchedLocalizationVariants[:9] {
 		short.add(v, []byte("swiftgo Q2R "+v+" active\n"), exit0)
 	}
 	if err := short.audit(); err == nil || !strings.Contains(err.Error(), "missing poison") {
 		t.Fatalf("nine-row table audited as %v, want a missing-poison failure", err)
 	}
 
-	dup := planted(t, q2rLocalizationVariants, nil)
+	dup := planted(t, matchedLocalizationVariants, nil)
 	dup.add("clone", []byte("swiftgo Q2R clone active\n"), exit0)
 	if err := dup.audit(); err == nil || !strings.Contains(err.Error(), "duplicate clone×2") {
 		t.Fatalf("duplicated row audited as %v, want a duplicate failure", err)
 	}
 
-	extra := planted(t, q2rLocalizationVariants, nil)
+	extra := planted(t, matchedLocalizationVariants, nil)
 	extra.add("empty", []byte("swiftgo Q2R empty active\n"), exit0)
 	if err := extra.audit(); err == nil || !strings.Contains(err.Error(), "undeclared empty") {
 		t.Fatalf("undeclared row audited as %v, want an undeclared failure", err)
@@ -185,7 +185,7 @@ func TestQ2RTableAccountsForEveryDeclaredVariant(t *testing.T) {
 
 	// Ten declared names, nine distinct: one row per name, every visit
 	// satisfied, and the experiment is a variant short of what it claims.
-	redeclared := newQ2RTable([]string{"clone", "clone", "z4", "z5", "z6", "z7", "ptronly", "lowonly", "metaswap", "suppress"})
+	redeclared := newMatchedTable([]string{"clone", "clone", "z4", "z5", "z6", "z7", "ptronly", "lowonly", "metaswap", "suppress"})
 	for _, v := range []string{"clone", "z4", "z5", "z6", "z7", "ptronly", "lowonly", "metaswap", "suppress"} {
 		redeclared.add(v, []byte("swiftgo Q2R "+v+" active\n"), exit0)
 	}
@@ -200,7 +200,7 @@ func TestQ2RTableAccountsForEveryDeclaredVariant(t *testing.T) {
 // passes 0 into willSet/didSet's required conformance slot, which is not a call
 // the runtime produces however untouched the keypath is.
 func TestQ2RTableSeparatesEligibilityTiers(t *testing.T) {
-	declared := append([]string{"orig", "zerowitness", "assembled"}, q2rLocalizationVariants...)
+	declared := append([]string{"orig", "zerowitness", "assembled"}, matchedLocalizationVariants...)
 	tb := planted(t, declared, map[string]string{"suppress": "red", "poison": "red"})
 
 	var baselines, constructions, probes string
@@ -239,7 +239,7 @@ func TestQ2RTableSeparatesEligibilityTiers(t *testing.T) {
 // unscreened in the count, in the rendered cell and in the retained output. A
 // crashed child that gets folded into STAYED is the failure this prevents.
 func TestQ2RTableKeepsUnscreenedEvidence(t *testing.T) {
-	tb := newQ2RTable([]string{"clone", "z4"})
+	tb := newMatchedTable([]string{"clone", "z4"})
 	tb.add("clone", []byte("swiftgo Q2R clone active\n"), exit0)
 	crash := "SIGSEGV: segmentation violation\n[signal SIGSEGV: segmentation violation code=0x1 addr=0x0]\n"
 	tb.add("z4", []byte(crash), exit1)
@@ -247,7 +247,7 @@ func TestQ2RTableKeepsUnscreenedEvidence(t *testing.T) {
 	if err := tb.audit(); err != nil {
 		t.Fatalf("two-row table failed its audit: %v", err)
 	}
-	if got := tb.outcome("z4"); got != q2rUnscreened {
+	if got := tb.outcome("z4"); got != matchedUnscreened {
 		t.Fatalf("crashed child classified %v, want UNSCREENED", got)
 	}
 	bad := tb.unscreened()
@@ -261,7 +261,7 @@ func TestQ2RTableKeepsUnscreenedEvidence(t *testing.T) {
 	if !strings.Contains(lines, "1 unscreened") || !strings.Contains(lines, "z4=UNSCREENED(child crashed)") {
 		t.Fatalf("report hid the unscreened row:\n%s", lines)
 	}
-	if tb.outcome("nosuchvariant") != q2rUnscreened {
+	if tb.outcome("nosuchvariant") != matchedUnscreened {
 		t.Fatal("a variant with no row must read as UNSCREENED")
 	}
 }
@@ -330,16 +330,16 @@ func TestQ2ROuterTimeoutAccounting(t *testing.T) {
 		t.Fatalf("raw evidence missing deadline notice: %q", out)
 	}
 
-	// 3. Normalization and classification into q2rStatus.
-	st := q2rStatusOf(err)
+	// 3. Normalization and classification into matchedStatus.
+	st := matchedStatusOf(err)
 	if st.exited {
 		t.Fatalf("timed out child reported as exited: %+v", st)
 	}
 	if !strings.Contains(st.detail, "context deadline exceeded") && !strings.Contains(st.detail, "signal: killed") {
 		t.Fatalf("st.detail = %q, want deadline or signal detail", st.detail)
 	}
-	outcome, reason := classifyQ2RChild("z4", out, st)
-	if outcome != q2rUnscreened {
+	outcome, reason := classifyMatchedChild("z4", out, st)
+	if outcome != matchedUnscreened {
 		t.Fatalf("outcome = %v, want UNSCREENED", outcome)
 	}
 	if reason != "child timed out" {
@@ -347,16 +347,16 @@ func TestQ2ROuterTimeoutAccounting(t *testing.T) {
 	}
 
 	// 4. Insert row into table and prove a subsequent row still executes and records cleanly.
-	tb := newQ2RTable([]string{"z4", "clone"})
+	tb := newMatchedTable([]string{"z4", "clone"})
 	tb.add("z4", out, st)
 	tb.add("clone", []byte("swiftgo Q2R clone active\n"), exit0)
 	if err := tb.audit(); err != nil {
 		t.Fatalf("table audit failed after outer timeout: %v", err)
 	}
-	if got := tb.outcome("z4"); got != q2rUnscreened {
+	if got := tb.outcome("z4"); got != matchedUnscreened {
 		t.Fatalf("z4 outcome = %v, want UNSCREENED", got)
 	}
-	if got := tb.outcome("clone"); got != q2rUpdated {
+	if got := tb.outcome("clone"); got != matchedUpdated {
 		t.Fatalf("clone outcome = %v, want UPDATED", got)
 	}
 	unscreened := tb.unscreened()
@@ -370,4 +370,3 @@ func TestQ2ROuterTimeoutAccounting(t *testing.T) {
 		t.Fatalf("raw evidence missing starting output: %q", unscreened[0].evidence)
 	}
 }
-

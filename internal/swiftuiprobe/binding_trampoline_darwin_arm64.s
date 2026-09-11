@@ -1,6 +1,6 @@
 #include "textflag.h"
 
-// t22GetTrampoline is the entry point Swift calls for the Binding<Int> get
+// bindingGetTrampoline is the entry point Swift calls for the Binding<Int> get
 // closure.
 //
 // Measured rather than inherited from T23's or T29's shape, and it is NOT the
@@ -23,18 +23,18 @@
 // R27 is saved and restored rather than tail jumped through: the Go assembler
 // materialises a Go global's address with ADRP into R27, which AAPCS64 makes
 // callee-saved. Same shape as swiftui/swiftui_trampolines_darwin_arm64.s.
-TEXT ·t22GetTrampoline(SB), NOSPLIT|NOFRAME, $0
+TEXT ·bindingGetTrampoline(SB), NOSPLIT|NOFRAME, $0
 	MOVD   R8, R0
 	MOVD   R20, R1
 	MOVD.W R30, -32(RSP)
 	MOVD   R27, 16(RSP)
-	MOVD   ·t22GetCb(SB), R9
+	MOVD   ·bindingGetCb(SB), R9
 	BL     (R9)
 	MOVD   16(RSP), R27
 	MOVD.P 32(RSP), R30
 	RET
 
-// t22SetTrampoline is the entry point Swift calls for the Binding<Int> set
+// bindingSetTrampoline is the entry point Swift calls for the Binding<Int> set
 // closure.
 //
 // Measured, with the get closure already repaired so the setter is reachable:
@@ -48,11 +48,11 @@ TEXT ·t22GetTrampoline(SB), NOSPLIT|NOFRAME, $0
 // 0x20. Whether x0 is genuinely the value pointer is not asserted by this
 // shuffle -- it is asserted by the round-trip check in TestT22BindingRoundTrip,
 // which compares the cell against the value that was set.
-TEXT ·t22SetTrampoline(SB), NOSPLIT|NOFRAME, $0
+TEXT ·bindingSetTrampoline(SB), NOSPLIT|NOFRAME, $0
 	MOVD   R20, R1
 	MOVD.W R30, -32(RSP)
 	MOVD   R27, 16(RSP)
-	MOVD   ·t22SetCb(SB), R9
+	MOVD   ·bindingSetCb(SB), R9
 	BL     (R9)
 	MOVD   16(RSP), R27
 	MOVD.P 32(RSP), R30

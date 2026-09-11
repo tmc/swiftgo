@@ -17,9 +17,9 @@ const (
 	// Both the Range<Int> and generic collection-with-id initializers are
 	// exported from SwiftUICore on this SDK. The latter still needs a measured
 	// KeyPath<Int, Int> construction path and indirect content closure.
-	t23ForEachInit    = "$s7SwiftUI7ForEachVAASnySiGRszSiRs_AA4ViewR0_rlE_7contentACyADSiq0_GAD_q0_SictcfC"
-	t23ForEachMangled = "7SwiftUI7ForEachVySnySiGSiAA7AnyViewVG"
-	t23KeyedInit      = "$s7SwiftUI7ForEachVA2A4ViewR0_rlE_2id7contentACyxq_q0_Gx_s7KeyPathCy7ElementQzq_Gq0_AKctcfC"
+	foreachInitSymbol      = "$s7SwiftUI7ForEachVAASnySiGRszSiRs_AA4ViewR0_rlE_7contentACyADSiq0_GAD_q0_SictcfC"
+	foreachMangledName     = "7SwiftUI7ForEachVySnySiGSiAA7AnyViewVG"
+	foreachKeyedInitSymbol = "$s7SwiftUI7ForEachVA2A4ViewR0_rlE_2id7contentACyxq_q0_Gx_s7KeyPathCy7ElementQzq_Gq0_AKctcfC"
 )
 
 // TestT23ForEach constructs ForEach<Range<Int>, Int, AnyView> from a
@@ -42,31 +42,31 @@ func TestT23ForEach(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		t23SetRetain(retain)
+		foreachSetRetain(retain)
 		dealloc, err := rt.Symbol("swift_deallocObject")
 		if err != nil {
 			t.Fatal(err)
 		}
-		t23SetDealloc(dealloc)
+		foreachSetDealloc(dealloc)
 
 		// Phase A: construction and count/content differentials with
 		// plain Text leaves.
 		alpha := directTextAnyView(t, rt, "fe-alpha")
-		defer t23Destroy(t, alpha)
+		defer foreachDestroy(t, alpha)
 		beta := directTextAnyView(t, rt, "fe-beta")
-		defer t23Destroy(t, beta)
-		t23SetTable(0, *(*uintptr)(alpha.Pointer()))
-		t23SetTable(1, *(*uintptr)(beta.Pointer()))
-		two := t23Render(t, rt, 2, "two")
-		one := t23Render(t, rt, 1, "one")
+		defer foreachDestroy(t, beta)
+		foreachSetTable(0, *(*uintptr)(alpha.Pointer()))
+		foreachSetTable(1, *(*uintptr)(beta.Pointer()))
+		two := foreachRender(t, rt, 2, "two")
+		one := foreachRender(t, rt, 1, "one")
 		if bytes.Equal(two, one) {
 			t.Fatalf("ForEach count differential is blind: 0..<2 and 0..<1 both %d bytes", len(two))
 		}
 		if os.Getenv("SWIFTUI_T23_SWAP") == "1" {
-			t23SetTable(0, *(*uintptr)(beta.Pointer()))
-			t23SetTable(1, *(*uintptr)(alpha.Pointer()))
+			foreachSetTable(0, *(*uintptr)(beta.Pointer()))
+			foreachSetTable(1, *(*uintptr)(alpha.Pointer()))
 		}
-		again := t23Render(t, rt, 2, "again")
+		again := foreachRender(t, rt, 2, "again")
 		if !bytes.Equal(two, again) {
 			if os.Getenv("SWIFTUI_T23_SWAP") == "1" {
 				fmt.Fprintf(os.Stderr, "swiftgo T23 swapped-content mutation active: %d and %d bytes\n", len(two), len(again))
@@ -79,8 +79,8 @@ func TestT23ForEach(t *testing.T) {
 		// leaf as Phase B, but no hand-built content closure. It establishes
 		// that the AppKit image path can see this exact stateful composition
 		// before a blank direct construction is attributed to our ABI work.
-		nativeOne := t23RenderNativeIdentity(t, rt, b.identityForEachNew, 1, "native-one")
-		nativeTwo := t23RenderNativeIdentity(t, rt, b.identityForEachNew, 2, "native-two")
+		nativeOne := foreachRenderNativeIdentity(t, rt, b.identityForEachNew, 1, "native-one")
+		nativeTwo := foreachRenderNativeIdentity(t, rt, b.identityForEachNew, 2, "native-two")
 		if bytes.Equal(nativeOne, nativeTwo) {
 			t.Fatalf("compiled Swift ForEach identity control is blind: 0..<1 and 0..<2 both %d bytes", len(nativeOne))
 		}
@@ -88,9 +88,9 @@ func TestT23ForEach(t *testing.T) {
 		// bridge leaf renders its @State serial, so a preserved child
 		// keeps its first render and a re-created child cannot.
 		leafA := t14IdentityView(t, rt, b.identityNew, t14IdentityNew)
-		defer t23Destroy(t, leafA)
-		t23SetTable(0, *(*uintptr)(leafA.Pointer()))
-		window := t10HostWindow(t, rt, t23ForEachAnyView(t, rt, 1))
+		defer foreachDestroy(t, leafA)
+		foreachSetTable(0, *(*uintptr)(leafA.Pointer()))
+		window := t10HostWindow(t, rt, foreachAnyView(t, rt, 1))
 		host := t10WindowHostView(window)
 		if host == 0 {
 			t.Fatal("ForEach identity host content view is nil")
@@ -98,17 +98,17 @@ func TestT23ForEach(t *testing.T) {
 		// A stateful leaf beneath ForEach may attach its property graph on a
 		// deferred layout pass. Give the initial host the same chance to settle
 		// as each replacement below before deciding that it rendered blank.
-		t23Pump(0.1)
+		foreachPump(0.1)
 		before := t14Render(t, host, "before")
 
 		leafGrow := t14IdentityView(t, rt, b.identityNew, t14IdentityNew)
-		defer t23Destroy(t, leafGrow)
+		defer foreachDestroy(t, leafGrow)
 		leafB := t14IdentityView(t, rt, b.identityNew, t14IdentityNew)
-		defer t23Destroy(t, leafB)
-		t23SetTable(0, *(*uintptr)(leafGrow.Pointer()))
-		t23SetTable(1, *(*uintptr)(leafB.Pointer()))
-		t14SetRoot(t, rt, host, t23ForEachAnyView(t, rt, 2))
-		t23Pump(0.1)
+		defer foreachDestroy(t, leafB)
+		foreachSetTable(0, *(*uintptr)(leafGrow.Pointer()))
+		foreachSetTable(1, *(*uintptr)(leafB.Pointer()))
+		t14SetRoot(t, rt, host, foreachAnyView(t, rt, 2))
+		foreachPump(0.1)
 		grown := t14Render(t, host, "grown")
 		if bytes.Equal(grown, before) {
 			t.Fatal("ForEach count growth did not change the render")
@@ -119,16 +119,16 @@ func TestT23ForEach(t *testing.T) {
 			shrinkInit, shrinkName = b.identityBreakNew, t14IdentityBreakNew
 		}
 		leafShrink := t14IdentityView(t, rt, shrinkInit, shrinkName)
-		defer t23Destroy(t, leafShrink)
-		t23SetTable(0, *(*uintptr)(leafShrink.Pointer()))
-		t14SetRoot(t, rt, host, t23ForEachAnyView(t, rt, 1))
-		t23Pump(0.1)
+		defer foreachDestroy(t, leafShrink)
+		foreachSetTable(0, *(*uintptr)(leafShrink.Pointer()))
+		t14SetRoot(t, rt, host, foreachAnyView(t, rt, 1))
+		foreachPump(0.1)
 		after := t14Render(t, host, "after")
 
 		fresh := t14IdentityView(t, rt, b.identityNew, t14IdentityNew)
-		defer t23Destroy(t, fresh)
-		t23SetTable(0, *(*uintptr)(fresh.Pointer()))
-		freshWindow := t10HostWindow(t, rt, t23ForEachAnyView(t, rt, 1))
+		defer foreachDestroy(t, fresh)
+		foreachSetTable(0, *(*uintptr)(fresh.Pointer()))
+		freshWindow := t10HostWindow(t, rt, foreachAnyView(t, rt, 1))
 		freshImage := t14Render(t, t10WindowHostView(freshWindow), "fresh")
 		if bytes.Equal(before, freshImage) {
 			t.Fatalf("ForEach identity discriminator is blind: persistent and fresh both %d bytes", len(before))
@@ -144,7 +144,7 @@ func TestT23ForEach(t *testing.T) {
 		// The generic collection-with-id initializer must remain reachable. An
 		// earlier version of this test checked a chimera mangled name and treated
 		// its absence as evidence that this initializer was unavailable.
-		keyedInit := t23KeyedInit
+		keyedInit := foreachKeyedInitSymbol
 		if os.Getenv("SWIFTUI_T23_KEYED_SYMBOL_MUTATION") == "1" {
 			keyedInit += "NOPE"
 		}
@@ -161,16 +161,16 @@ func TestT23ForEach(t *testing.T) {
 	})
 }
 
-func t23Destroy(t testT, value *swiftruntime.ManagedValue) {
+func foreachDestroy(t testT, value *swiftruntime.ManagedValue) {
 	t.Helper()
 	if err := value.Destroy(); err != nil {
 		t.Errorf("destroy ForEach value: %v", err)
 	}
 }
 
-// t23NativeIdentityForEach builds the compiled-Swift control used to separate
+// foreachNativeIdentity builds the compiled-Swift control used to separate
 // a host-rendering limitation from the direct content-closure path.
-func t23NativeIdentityForEach(t testT, rt *swiftruntime.Runtime, init uintptr, count int64) *swiftruntime.ManagedValue {
+func foreachNativeIdentity(t testT, rt *swiftruntime.Runtime, init uintptr, count int64) *swiftruntime.ManagedValue {
 	t.Helper()
 	typ, err := rt.TypeByMangledName("7SwiftUI7AnyViewV")
 	if err != nil {
@@ -190,14 +190,14 @@ func t23NativeIdentityForEach(t testT, rt *swiftruntime.Runtime, init uintptr, c
 	return value
 }
 
-func t23RenderNativeIdentity(t testT, rt *swiftruntime.Runtime, init uintptr, count int64, name string) []byte {
+func foreachRenderNativeIdentity(t testT, rt *swiftruntime.Runtime, init uintptr, count int64, name string) []byte {
 	t.Helper()
-	window := t10HostWindow(t, rt, t23NativeIdentityForEach(t, rt, init, count))
+	window := t10HostWindow(t, rt, foreachNativeIdentity(t, rt, init, count))
 	host := t10WindowHostView(window)
 	if host == 0 {
 		t.Fatalf("compiled Swift ForEach %s host content view is nil", name)
 	}
-	t23Pump(0.1)
+	foreachPump(0.1)
 	image := t14Render(t, host, name)
 	t10WindowOrderOut(window)
 	return image
@@ -214,18 +214,18 @@ func t23Context(t testT, rt *swiftruntime.Runtime, table uintptr) uintptr {
 		t.Fatal(err)
 	}
 	r, err := swiftcall.Invoke(alloc, 0, 0, []swiftcall.Arg{
-		swiftcall.Int(t23ContextIsa()), swiftcall.Int(24), swiftcall.Int(7),
+		swiftcall.Int(foreachContextIsa()), swiftcall.Int(24), swiftcall.Int(7),
 	})
 	if err != nil || r.R1 == 0 {
 		t.Fatalf("swift_allocObject(ForEach context): %#x, %v", r.R1, err)
 	}
-	t23ContextFill(r.R1, table)
+	foreachContextFill(r.R1, table)
 	return r.R1
 }
 
-// t23ForEachAnyView builds ForEach(0..<count) over the C view table with a
+// foreachAnyView builds ForEach(0..<count) over the C view table with a
 // hand-built content closure and erases it to AnyView.
-func t23ForEachAnyView(t testT, rt *swiftruntime.Runtime, count int64) *swiftruntime.ManagedValue {
+func foreachAnyView(t testT, rt *swiftruntime.Runtime, count int64) *swiftruntime.ManagedValue {
 	t.Helper()
 	view, err := rt.ProtocolBySymbol("$s7SwiftUI4ViewMp")
 	if err != nil {
@@ -239,7 +239,7 @@ func t23ForEachAnyView(t testT, rt *swiftruntime.Runtime, count int64) *swiftrun
 	if !ok {
 		t.Fatal("AnyView does not conform to View")
 	}
-	feType, err := rt.TypeByMangledName(t23ForEachMangled)
+	feType, err := rt.TypeByMangledName(foreachMangledName)
 	if err != nil {
 		t.Fatalf("ForEach<Range<Int>, Int, AnyView> metadata: %v", err)
 	}
@@ -247,18 +247,18 @@ func t23ForEachAnyView(t testT, rt *swiftruntime.Runtime, count int64) *swiftrun
 	if !ok {
 		t.Fatal("ForEach<Range<Int>, Int, AnyView> does not conform to View")
 	}
-	init, err := rt.Symbol(t23ForEachInit)
+	init, err := rt.Symbol(foreachInitSymbol)
 	if err != nil {
 		t.Fatalf("ForEach(_:content:) symbol: %v", err)
 	}
-	ctx := t23Context(t, rt, t23TableAddress())
+	ctx := t23Context(t, rt, foreachTableAddress())
 	fe, err := swiftruntime.NewManagedValue(feType)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if _, err := swiftcall.Invoke(init, 0, uintptr(fe.Pointer()), []swiftcall.Arg{
 		swiftcall.Int(0), swiftcall.Int(uintptr(count)),
-		swiftcall.Int(t23ContentAddress()), swiftcall.Int(ctx),
+		swiftcall.Int(foreachContentAddress()), swiftcall.Int(ctx),
 		swiftcall.Int(anyType.Pointer()), swiftcall.Int(anyWitness),
 	}); err != nil {
 		t.Fatalf("ForEach.init(_:content:): %v", err)
@@ -294,15 +294,15 @@ func t23ForEachAnyView(t testT, rt *swiftruntime.Runtime, count int64) *swiftrun
 	if !ok {
 		t.Fatal("VStack<AnyView> does not conform to View")
 	}
-	stack := makeT1Stack(t, rt, stackType, anyType, anyView, content, e5AnyViewCallbackAddress())
+	stack := makeT1Stack(t, rt, stackType, anyType, anyView, content, anyViewCallbackAddress())
 	content.Discard()
 	return eraseT1Stack(t, rt, stack, stackType, stackWitness)
 }
 
-// t23Render hosts ForEach(0..<count) in a window and renders it.
-func t23Render(t testT, rt *swiftruntime.Runtime, count int64, name string) []byte {
+// foreachRender hosts ForEach(0..<count) in a window and renders it.
+func foreachRender(t testT, rt *swiftruntime.Runtime, count int64, name string) []byte {
 	t.Helper()
-	window := t10HostWindow(t, rt, t23ForEachAnyView(t, rt, count))
+	window := t10HostWindow(t, rt, foreachAnyView(t, rt, count))
 	host := t10WindowHostView(window)
 	if host == 0 {
 		t.Fatalf("ForEach %s host content view is nil", name)
@@ -313,31 +313,31 @@ func t23Render(t testT, rt *swiftruntime.Runtime, count int64, name string) []by
 }
 
 func TestT23ForEachOracle(t *testing.T) {
-	t23Child(t, nil, "swiftgo T23 ForEach oracle active", false)
+	foreachChild(t, nil, "swiftgo T23 ForEach oracle active", false)
 }
 
 // TestT23SwappedContentMutation swaps the two table entries behind the same
 // closure. The rebuilt render must differ, going RED at the equality
 // assertion that certifies the content mapping.
 func TestT23SwappedContentMutation(t *testing.T) {
-	t23Child(t, []string{"SWIFTUI_T23_SWAP=1"}, "swiftgo T23 swapped-content mutation active", true)
+	foreachChild(t, []string{"SWIFTUI_T23_SWAP=1"}, "swiftgo T23 swapped-content mutation active", true)
 }
 
 // TestT23IdentityBreakMutation swaps the shrink leaf for a different leaf
 // type, breaking structural identity at child zero. The 1->2->1 round trip
 // must then fail its own equality assertion.
 func TestT23IdentityBreakMutation(t *testing.T) {
-	t23Child(t, []string{"SWIFTUI_T23_BREAK=1"}, "swiftgo T23 identity-break mutation active", true)
+	foreachChild(t, []string{"SWIFTUI_T23_BREAK=1"}, "swiftgo T23 identity-break mutation active", true)
 }
 
 // TestT23KeyedInitializerMutation corrupts the exported generic initializer
 // name. It must fail at the symbol assertion that replaced T23's vacuous
 // negative witness.
 func TestT23KeyedInitializerMutation(t *testing.T) {
-	t23Child(t, []string{"SWIFTUI_T23_KEYED_SYMBOL_MUTATION=1"}, "swiftgo T23 keyed-init symbol mutation active", true)
+	foreachChild(t, []string{"SWIFTUI_T23_KEYED_SYMBOL_MUTATION=1"}, "swiftgo T23 keyed-init symbol mutation active", true)
 }
 
-func t23Child(t *testing.T, extra []string, marker string, wantFailure bool) {
+func foreachChild(t *testing.T, extra []string, marker string, wantFailure bool) {
 	t.Helper()
 	out, err := runChild(t, "TestT23ForEach", append([]string{"SWIFTUI_T23_CHILD=1"}, extra...),
 		"-test.run=^TestT23ForEach$")
@@ -353,5 +353,5 @@ func t23Child(t *testing.T, extra []string, marker string, wantFailure bool) {
 // after.
 func TestT23RawContentMutation(t *testing.T) {
 	t.Setenv("SWIFTUI_T23_CHILD", "1")
-	rawCallbackMutation(t, "^TestT23ForEach$", "SWIFTUI_T23_RAW_CONTENT", "t23_foreach_darwin.go")
+	rawCallbackMutation(t, "^TestT23ForEach$", "SWIFTUI_T23_RAW_CONTENT", "foreach_trampoline_darwin.go")
 }

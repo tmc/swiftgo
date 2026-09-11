@@ -18,7 +18,7 @@ import (
 	"github.com/tmc/swiftgo/swiftruntime"
 )
 
-var e5Fixture struct {
+var closureFixture struct {
 	sync.Once
 	lib string
 	err error
@@ -34,7 +34,7 @@ func TestE5NonescapingClosure(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	result, err := swiftcall.Invoke(fn, 0, 0, []swiftcall.Arg{swiftcall.Int(e5CallbackAddress()), swiftcall.Int(0)})
+	result, err := swiftcall.Invoke(fn, 0, 0, []swiftcall.Arg{swiftcall.Int(nullaryCallbackAddress()), swiftcall.Int(0)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -59,7 +59,7 @@ func TestE5EscapingContextClosure(t *testing.T) {
 	}
 	result, err := swiftcall.Invoke(fn, 0, 0, []swiftcall.Arg{
 		swiftcall.Int(context),
-		swiftcall.Int(e5ContextCallbackAddress()),
+		swiftcall.Int(contextCallbackAddress()),
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -101,9 +101,9 @@ func TestE5GenericClosure(t *testing.T) {
 	var output int
 	var pinner runtime.Pinner
 	pinner.Pin(&output)
-	callback := e5GenericCallbackAddress()
+	callback := genericCallbackAddress()
 	if os.Getenv("SWIFTUI_E5_BAD_GENERIC_CALLBACK") == "1" {
-		callback = e5BadGenericCallbackAddress()
+		callback = badGenericCallbackAddress()
 	}
 	result, err := swiftcall.Invoke(fn, 0, uintptr(unsafe.Pointer(&output)), []swiftcall.Arg{
 		swiftcall.Int(callback),
@@ -182,9 +182,9 @@ func TestE5VStackBuilder(t *testing.T) {
 			}
 		}()
 		var pinner runtime.Pinner
-		callback := e5AnyViewCallbackAddress()
+		callback := anyViewCallbackAddress()
 		if os.Getenv("SWIFTUI_E5_BAD_VSTACK_CALLBACK") == "1" {
-			callback = e5BadAnyViewCallbackAddress()
+			callback = badAnyViewCallbackAddress()
 		}
 		pinner.Pin(content.Pointer())
 		_, err = swiftcall.Invoke(init, 0, uintptr(stack.Pointer()), []swiftcall.Arg{
@@ -262,13 +262,13 @@ func TestE5VStackBuilderMutation(t *testing.T) {
 
 func buildE5Fixture(t testT) string {
 	t.Helper()
-	e5Fixture.Do(func() {
-		e5Fixture.lib, e5Fixture.err = buildE5FixtureOnce()
+	closureFixture.Do(func() {
+		closureFixture.lib, closureFixture.err = buildE5FixtureOnce()
 	})
-	if e5Fixture.err != nil {
-		t.Fatal(e5Fixture.err)
+	if closureFixture.err != nil {
+		t.Fatal(closureFixture.err)
 	}
-	return e5Fixture.lib
+	return closureFixture.lib
 }
 
 func buildE5FixtureOnce() (string, error) {

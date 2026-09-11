@@ -372,7 +372,7 @@ func t42Child(t *testing.T, variant string) {
 			if err := notify(); err != nil {
 				t.Fatalf("willSet/didSet(1): %v", err)
 			}
-			t23Pump(0.1)
+			foreachPump(0.1)
 			m2, err := render("t42-m2")
 			if err != nil {
 				t.Fatal(err)
@@ -382,7 +382,7 @@ func t42Child(t *testing.T, variant string) {
 			if err := notify(); err != nil {
 				t.Fatalf("willSet/didSet(0): %v", err)
 			}
-			t23Pump(0.1)
+			foreachPump(0.1)
 			m3, err := render("t42-m3")
 			if err != nil {
 				t.Fatal(err)
@@ -442,7 +442,7 @@ func t42Child(t *testing.T, variant string) {
 			}
 			*(*int64)(unsafe.Pointer(vr.R1)) = 1
 			buildBody()
-			t23Pump(0.1)
+			foreachPump(0.1)
 			after := render("t42-s-after")
 			if !bytes.Equal(before, after) {
 				fmt.Fprintln(os.Stderr, "swiftgo Q2R42 suppress moved-anyway")

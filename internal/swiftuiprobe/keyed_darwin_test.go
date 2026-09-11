@@ -13,13 +13,13 @@ import (
 	"github.com/tmc/swiftgo/swiftruntime"
 )
 
-const t29ForEachMangled = "7SwiftUI7ForEachVySaySiGSiAA7AnyViewVG"
+const keyedForEachMangledName = "7SwiftUI7ForEachVySaySiGSiAA7AnyViewVG"
 
 func TestT29CompiledKeyedIdentityControl(t *testing.T) {
 	onMain(t, func(t testT) {
 		b, rt := openBridge(t), openSwiftUI(t)
-		forward := t23RenderNativeIdentity(t, rt, b.identityKeyedForEachNew, 0, "t29-control-forward")
-		reverse := t23RenderNativeIdentity(t, rt, b.identityKeyedForEachNew, 1, "t29-control-reverse")
+		forward := foreachRenderNativeIdentity(t, rt, b.identityKeyedForEachNew, 0, "t29-control-forward")
+		reverse := foreachRenderNativeIdentity(t, rt, b.identityKeyedForEachNew, 1, "t29-control-reverse")
 		if bytes.Equal(forward, reverse) {
 			t.Fatalf("compiled keyed identity control is blind: both %d bytes", len(forward))
 		}
@@ -53,7 +53,7 @@ func TestT29CompiledKeyPath(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		feType, err := rt.TypeByMangledName(t29ForEachMangled)
+		feType, err := rt.TypeByMangledName(keyedForEachMangledName)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -78,19 +78,19 @@ func TestT29CompiledKeyPath(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		t29ResetIdentityCounter(t, b, 0)
+		keyedResetIdentityCounter(t, b, 0)
 		alpha := t14IdentityView(t, rt, b.identityNew, t14IdentityNew)
-		defer t23Destroy(t, alpha)
+		defer foreachDestroy(t, alpha)
 		beta := t14IdentityView(t, rt, b.identityNew, t14IdentityNew)
-		defer t23Destroy(t, beta)
-		t29SetTable(0, 0, *(*uintptr)(alpha.Pointer()))
-		t29SetTable(0, 1, *(*uintptr)(beta.Pointer()))
+		defer foreachDestroy(t, beta)
+		keyedSetTable(0, 0, *(*uintptr)(alpha.Pointer()))
+		keyedSetTable(0, 1, *(*uintptr)(beta.Pointer()))
 		retain, err := rt.Symbol("swift_retain")
 		if err != nil {
 			t.Fatal(err)
 		}
-		t29SetRetain(retain)
-		t29ResetContentCalls()
+		keyedSetRetain(retain)
+		keyedResetContentCalls()
 		release, err := rt.Symbol("swift_release")
 		if err != nil {
 			t.Fatal(err)
@@ -99,14 +99,14 @@ func TestT29CompiledKeyPath(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		t23SetDealloc(dealloc)
+		foreachSetDealloc(dealloc)
 		keyPath := uintptr(0)
 		if os.Getenv("SWIFTUI_T29_HAND_BUILT_KEYPATH") == "1" {
 			get, err := rt.Symbol("swift_getKeyPath")
 			if err != nil {
 				t.Fatal(err)
 			}
-			result, err := swiftcall.Invoke(get, 0, 0, []swiftcall.Arg{swiftcall.Int(t29SelfKeyPathPattern()), swiftcall.Int(0)})
+			result, err := swiftcall.Invoke(get, 0, 0, []swiftcall.Arg{swiftcall.Int(keyedSelfKeyPathPattern()), swiftcall.Int(0)})
 			if err != nil || result.R1 == 0 {
 				t.Fatalf("swift_getKeyPath(\\.self): %#x, %v", result.R1, err)
 			}
@@ -119,22 +119,22 @@ func TestT29CompiledKeyPath(t *testing.T) {
 			keyPath = result.R1
 		}
 		defer func() { _, _ = swiftcall.Invoke(release, 0, 0, []swiftcall.Arg{swiftcall.Int(keyPath)}) }()
-		init, err := rt.Symbol(t23KeyedInit)
+		init, err := rt.Symbol(foreachKeyedInitSymbol)
 		if err != nil {
 			t.Fatal(err)
 		}
-		out := t29KeyedAnyView(t, rt, alloc, init, feType, feWitness, intType, arrayType, anyType, arrayWitness, intWitness, anyWitness, keyPath, 0, 0, 1)
+		out := keyedAnyView(t, rt, alloc, init, feType, feWitness, intType, arrayType, anyType, arrayWitness, intWitness, anyWitness, keyPath, 0, 0, 1)
 		replacementInit, replacementName := b.identityNew, t14IdentityNew
 		if os.Getenv("SWIFTUI_T29_BREAK_IDENTITY") == "1" {
 			replacementInit, replacementName = b.identityBreakNew, t14IdentityBreakNew
 		}
 		alpha2 := t14IdentityView(t, rt, replacementInit, replacementName)
-		defer t23Destroy(t, alpha2)
+		defer foreachDestroy(t, alpha2)
 		beta2 := t14IdentityView(t, rt, replacementInit, replacementName)
-		defer t23Destroy(t, beta2)
-		t29SetTable(1, 0, *(*uintptr)(alpha2.Pointer()))
-		t29SetTable(1, 1, *(*uintptr)(beta2.Pointer()))
-		reordered := t29KeyedAnyView(t, rt, alloc, init, feType, feWitness, intType, arrayType, anyType, arrayWitness, intWitness, anyWitness, keyPath, 1, 1, 0)
+		defer foreachDestroy(t, beta2)
+		keyedSetTable(1, 0, *(*uintptr)(alpha2.Pointer()))
+		keyedSetTable(1, 1, *(*uintptr)(beta2.Pointer()))
+		reordered := keyedAnyView(t, rt, alloc, init, feType, feWitness, intType, arrayType, anyType, arrayWitness, intWitness, anyWitness, keyPath, 1, 1, 0)
 
 		window := t10HostWindow(t, rt, out)
 		host := t10WindowHostView(window)
@@ -143,7 +143,7 @@ func TestT29CompiledKeyPath(t *testing.T) {
 		}
 		image := t14Render(t, host, "t29-keyed")
 		t14SetRoot(t, rt, host, reordered)
-		t23Pump(0.1)
+		foreachPump(0.1)
 		reorderedImage := t14Render(t, host, "t29-reordered")
 		t10WindowOrderOut(window)
 
@@ -151,12 +151,12 @@ func TestT29CompiledKeyPath(t *testing.T) {
 		// persistent initial tree. Without this discriminator an image equality
 		// below could be a blind oracle rather than preserved State.
 		freshAlpha := t14IdentityView(t, rt, b.identityNew, t14IdentityNew)
-		defer t23Destroy(t, freshAlpha)
+		defer foreachDestroy(t, freshAlpha)
 		freshBeta := t14IdentityView(t, rt, b.identityNew, t14IdentityNew)
-		defer t23Destroy(t, freshBeta)
-		t29SetTable(2, 0, *(*uintptr)(freshAlpha.Pointer()))
-		t29SetTable(2, 1, *(*uintptr)(freshBeta.Pointer()))
-		freshWindow := t10HostWindow(t, rt, t29KeyedAnyView(t, rt, alloc, init, feType, feWitness, intType, arrayType, anyType, arrayWitness, intWitness, anyWitness, keyPath, 2, 0, 1))
+		defer foreachDestroy(t, freshBeta)
+		keyedSetTable(2, 0, *(*uintptr)(freshAlpha.Pointer()))
+		keyedSetTable(2, 1, *(*uintptr)(freshBeta.Pointer()))
+		freshWindow := t10HostWindow(t, rt, keyedAnyView(t, rt, alloc, init, feType, feWitness, intType, arrayType, anyType, arrayWitness, intWitness, anyWitness, keyPath, 2, 0, 1))
 		freshImage := t14Render(t, t10WindowHostView(freshWindow), "t29-fresh")
 		t10WindowOrderOut(freshWindow)
 		if bytes.Equal(image, freshImage) {
@@ -166,14 +166,14 @@ func TestT29CompiledKeyPath(t *testing.T) {
 		// The expected tree starts from the original serials but in the reversed
 		// order. Matching it proves that State followed each Int key rather than
 		// being reset from the newly constructed replacement leaves.
-		t29ResetIdentityCounter(t, b, 0)
+		keyedResetIdentityCounter(t, b, 0)
 		expectedAlpha := t14IdentityView(t, rt, b.identityNew, t14IdentityNew)
-		defer t23Destroy(t, expectedAlpha)
+		defer foreachDestroy(t, expectedAlpha)
 		expectedBeta := t14IdentityView(t, rt, b.identityNew, t14IdentityNew)
-		defer t23Destroy(t, expectedBeta)
-		t29SetTable(3, 0, *(*uintptr)(expectedAlpha.Pointer()))
-		t29SetTable(3, 1, *(*uintptr)(expectedBeta.Pointer()))
-		expectedWindow := t10HostWindow(t, rt, t29KeyedAnyView(t, rt, alloc, init, feType, feWitness, intType, arrayType, anyType, arrayWitness, intWitness, anyWitness, keyPath, 3, 1, 0))
+		defer foreachDestroy(t, expectedBeta)
+		keyedSetTable(3, 0, *(*uintptr)(expectedAlpha.Pointer()))
+		keyedSetTable(3, 1, *(*uintptr)(expectedBeta.Pointer()))
+		expectedWindow := t10HostWindow(t, rt, keyedAnyView(t, rt, alloc, init, feType, feWitness, intType, arrayType, anyType, arrayWitness, intWitness, anyWitness, keyPath, 3, 1, 0))
 		expectedImage := t14Render(t, t10WindowHostView(expectedWindow), "t29-expected")
 		t10WindowOrderOut(expectedWindow)
 		if len(image) < 64 || !bytes.Equal(image[:8], []byte{'\x89', 'P', 'N', 'G', '\r', '\n', '\x1a', '\n'}) {
@@ -196,7 +196,7 @@ func TestT29CompiledKeyPath(t *testing.T) {
 		if os.Getenv("SWIFTUI_T29_BAD_CONTENT_COUNT") == "1" {
 			wantCalls = 15
 		}
-		if got := t29ContentCalls(); got != wantCalls {
+		if got := keyedContentCalls(); got != wantCalls {
 			if os.Getenv("SWIFTUI_T29_BAD_CONTENT_COUNT") == "1" {
 				fmt.Fprintf(os.Stderr, "swiftgo T29 content-count mutation active: got %d, want %d\n", got, wantCalls)
 				os.Exit(1)
@@ -206,14 +206,14 @@ func TestT29CompiledKeyPath(t *testing.T) {
 	})
 }
 
-func t29ResetIdentityCounter(t testT, b bridge, value int64) {
+func keyedResetIdentityCounter(t testT, b bridge, value int64) {
 	t.Helper()
 	if _, err := swiftcall.Invoke(b.identityResetCounter, 0, 0, []swiftcall.Arg{swiftcall.Int(uintptr(value))}); err != nil {
 		t.Fatalf("SUIIdentityResetCounter: %v", err)
 	}
 }
 
-func t29KeyedAnyView(t testT, rt *swiftruntime.Runtime, alloc *swiftarray.Allocator, init uintptr, feType swiftruntime.Type, feWitness uintptr, intType, arrayType, anyType swiftruntime.Type, arrayWitness, intWitness, anyWitness, keyPath uintptr, table int, values ...int64) *swiftruntime.ManagedValue {
+func keyedAnyView(t testT, rt *swiftruntime.Runtime, alloc *swiftarray.Allocator, init uintptr, feType swiftruntime.Type, feWitness uintptr, intType, arrayType, anyType swiftruntime.Type, arrayWitness, intWitness, anyWitness, keyPath uintptr, table int, values ...int64) *swiftruntime.ManagedValue {
 	t.Helper()
 	array, slots, err := alloc.Allocate(intType, len(values))
 	if err != nil {
@@ -228,14 +228,14 @@ func t29KeyedAnyView(t testT, rt *swiftruntime.Runtime, alloc *swiftarray.Alloca
 	}
 	*(*uintptr)(arrayValue.Pointer()) = array
 	arrayValue.SetInitialized()
-	ctx := t23Context(t, rt, t29TableAddress(table))
+	ctx := t23Context(t, rt, keyedTableAddress(table))
 	result, err := swiftruntime.NewManagedValue(feType)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if _, err := swiftcall.Invoke(init, 0, uintptr(result.Pointer()), []swiftcall.Arg{
 		swiftcall.Int(uintptr(arrayValue.Pointer())), swiftcall.Int(keyPath),
-		swiftcall.Int(t29ContentAddress()), swiftcall.Int(ctx),
+		swiftcall.Int(keyedContentAddress()), swiftcall.Int(ctx),
 		swiftcall.Int(arrayType.Pointer()), swiftcall.Int(anyType.Pointer()),
 		swiftcall.Int(arrayWitness), swiftcall.Int(intWitness), swiftcall.Int(anyWitness),
 	}); err != nil {
@@ -267,7 +267,7 @@ func t29KeyedAnyView(t testT, rt *swiftruntime.Runtime, alloc *swiftarray.Alloca
 // execution, which is not a Go panic onMain can carry back: it kills the test
 // binary where it stands and every test after this one goes unreported. That
 // is what made the tagged suite unmeasurable even once T29 itself landed —
-// measured 10 of 10 standalone runs when t29SelfKeyPathPattern still built its
+// measured 10 of 10 standalone runs when keyedSelfKeyPathPattern still built its
 // pattern in a heap buffer with no live Go reference. Out of process the same
 // fault would be an ordinary RED result carrying the child's trace. The
 // expectation is unchanged: this test requires the hand-built pattern to work.
@@ -304,7 +304,7 @@ func TestT29RawCallbackMutation(t *testing.T) {
 	if err == nil {
 		t.Fatalf("T29 raw-callback mutation unexpectedly passed: %s", out)
 	}
-	if !bytes.Contains(out, []byte("t29_keyed_darwin.go")) {
+	if !bytes.Contains(out, []byte("foreach_keyed_trampoline_darwin.go")) {
 		t.Fatalf("T29 raw-callback mutation failed away from the content closure: %s", out)
 	}
 }

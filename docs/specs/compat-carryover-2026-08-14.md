@@ -170,10 +170,10 @@ no dead exported API, no stray binary tracked. [READ:
 
 Five pre-existing formatting findings, all whitespace-only, were corrected
 with `gofmt -w`: `internal/objcblock/synth_darwin.go`,
-`internal/swiftuiprobe/e5_callback_darwin.go`,
-`internal/swiftuiprobe/t22_binding_darwin.go`,
-`internal/swiftuiprobe/->`, and
-`internal/swiftuiprobe/t29_keyed_darwin.go`. [PROVED: `git diff --stat` shows
+`internal/swiftuiprobe/callback_darwin.go`,
+`internal/swiftuiprobe/binding_trampoline_darwin.go`,
+`internal/swiftuiprobe/binding_darwin_test.go`, and
+`internal/swiftuiprobe/foreach_keyed_trampoline_darwin.go`. [PROVED: `git diff --stat` shows
 only alignment changes]
 
 Two dead exported API symbols were removed:

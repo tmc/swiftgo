@@ -166,12 +166,12 @@ count is 2 (index 251 and the new index 335).
 
 [PROVED] `go vet` baseline, cold cache. `go clean -cache -testcache; go vet
 ./...` prints 22 lines, all `possible misuse of unsafe.Pointer`, across three
-files: 15 in `internal/swiftuiprobe/e5_callback_darwin.go`, 6 in
+files: 15 in `internal/swiftuiprobe/callback_darwin.go`, 6 in
 `internal/objcblock/synth_darwin.go`, 1 in
 `internal/objcblock/helper_darwin.go`. All 22 are pre-existing: the diff over
 `internal/objcblock` and `internal/swiftuiprobe` is empty, and none of the 22
 is in a package this slice touched. An earlier report said "five … in
-`internal/swiftuiprobe/e5_callback_darwin.go`", which no run produces; the
+`internal/swiftuiprobe/callback_darwin.go`", which no run produces; the
 numbers above are what the quoted command prints.
 
 ## Rule 3 ledger: every gate, its failure mode, and the mutation that reddens it

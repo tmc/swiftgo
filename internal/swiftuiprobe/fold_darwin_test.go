@@ -78,7 +78,7 @@ func t9Fold(t *testing.T, n int) {
 		if !ok {
 			t.Fatal("VStack<AnyView> does not conform to View")
 		}
-		stack := makeT1Stack(t, rt, stackType, anyType, anyWitness, root, e5AnyViewCallbackAddress())
+		stack := makeT1Stack(t, rt, stackType, anyType, anyWitness, root, anyViewCallbackAddress())
 		root.Discard()
 		defer stack.Destroy()
 		any := eraseT1Stack(t, rt, stack, stackType, stackWitness)

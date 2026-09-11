@@ -15,7 +15,7 @@ import (
 
 // The x27 probe.
 //
-// e5_trampolines_darwin_arm64.s materialises a Go global's address with
+// callback_trampolines_darwin_arm64.s materialises a Go global's address with
 // ADRP into R27 and then tail-jumps to the callback, never saving R27. Under
 // AAPCS64 x27 is callee-saved, so a caller holding a live value there gets it
 // destroyed.
@@ -38,12 +38,12 @@ type x27TrampolineUnderTest struct {
 }
 
 func x27Trampolines() []x27TrampolineUnderTest {
-	initE5Callbacks()
+	initCallbacks()
 	return []x27TrampolineUnderTest{
-		{"e5GenTrampoline", func() uintptr { return e5GenTrampolineAddr }, &e5GenCb},
-		{"e5BadGenTrampoline", func() uintptr { return e5BadGenTrampolineAddr }, &e5BadGenCb},
-		{"e5AnyTrampoline", func() uintptr { return e5AnyTrampolineAddr }, &e5AnyCb},
-		{"e5BadAnyTrampoline", func() uintptr { return e5BadAnyTrampolineAddr }, &e5BadAnyCb},
+		{"genericTrampoline", func() uintptr { return genericTrampolineAddr }, &genericCb},
+		{"badGenericTrampoline", func() uintptr { return badGenericTrampolineAddr }, &badGenericCb},
+		{"anyViewTrampoline", func() uintptr { return anyViewTrampolineAddr }, &anyViewCb},
+		{"badAnyViewTrampoline", func() uintptr { return badAnyViewTrampolineAddr }, &badAnyViewCb},
 		{"t1TupleTrampoline", func() uintptr { return t1TupleTrampolineAddr }, &t1TupleCb},
 		{"t1SwapTrampoline", func() uintptr { return t1SwapTrampolineAddr }, &t1SwapCb},
 		{"t1ThreeTrampoline", func() uintptr { return t1ThreeTrampolineAddr }, &t1ThreeCb},
@@ -155,7 +155,7 @@ func TestE5TrampolinesPreserveX27(t *testing.T) {
 	for _, tt := range x27Trampolines() {
 		t.Run(tt.name, func(t *testing.T) {
 			if tt.addr() == 0 {
-				t.Fatalf("%s address is zero; initE5Callbacks did not run", tt.name)
+				t.Fatalf("%s address is zero; initCallbacks did not run", tt.name)
 			}
 			saved := *tt.cb
 			*tt.cb = stub

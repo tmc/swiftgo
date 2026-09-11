@@ -17,45 +17,45 @@
 // so Go-generated code never keeps a live value in x27 across a call.
 
 
-TEXT ·e5GenTrampoline(SB), NOSPLIT|NOFRAME, $0
+TEXT ·genericTrampoline(SB), NOSPLIT|NOFRAME, $0
 	MOVD   R8, R0
 	MOVD   R20, R1
 	MOVD.W R30, -32(RSP)
 	MOVD   R27, 16(RSP)
-	MOVD   ·e5GenCb(SB), R9
+	MOVD   ·genericCb(SB), R9
 	BL     (R9)
 	MOVD   16(RSP), R27
 	MOVD.P 32(RSP), R30
 	RET
 
-TEXT ·e5BadGenTrampoline(SB), NOSPLIT|NOFRAME, $0
+TEXT ·badGenericTrampoline(SB), NOSPLIT|NOFRAME, $0
 	MOVD   R8, R0
 	MOVD   R20, R1
 	MOVD.W R30, -32(RSP)
 	MOVD   R27, 16(RSP)
-	MOVD   ·e5BadGenCb(SB), R9
+	MOVD   ·badGenericCb(SB), R9
 	BL     (R9)
 	MOVD   16(RSP), R27
 	MOVD.P 32(RSP), R30
 	RET
 
-TEXT ·e5AnyTrampoline(SB), NOSPLIT|NOFRAME, $0
+TEXT ·anyViewTrampoline(SB), NOSPLIT|NOFRAME, $0
 	MOVD   R8, R0
 	MOVD   R20, R1
 	MOVD.W R30, -32(RSP)
 	MOVD   R27, 16(RSP)
-	MOVD   ·e5AnyCb(SB), R9
+	MOVD   ·anyViewCb(SB), R9
 	BL     (R9)
 	MOVD   16(RSP), R27
 	MOVD.P 32(RSP), R30
 	RET
 
-TEXT ·e5BadAnyTrampoline(SB), NOSPLIT|NOFRAME, $0
+TEXT ·badAnyViewTrampoline(SB), NOSPLIT|NOFRAME, $0
 	MOVD   R8, R0
 	MOVD   R20, R1
 	MOVD.W R30, -32(RSP)
 	MOVD   R27, 16(RSP)
-	MOVD   ·e5BadAnyCb(SB), R9
+	MOVD   ·badAnyViewCb(SB), R9
 	BL     (R9)
 	MOVD   16(RSP), R27
 	MOVD.P 32(RSP), R30

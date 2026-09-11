@@ -305,7 +305,7 @@ func TestQ2RegistrarRouteControl(t *testing.T) {
 			*(*int64)(unsafe.Pointer(value.R1)) = 1
 		}
 
-		t23Pump(0.1)
+		foreachPump(0.1)
 		after := t14Render(t, host, "t41-after-"+variant)
 		t10WindowOrderOut(window)
 		updated := !equalBytes(before, after)
@@ -361,15 +361,15 @@ func TestQ2ROracle(t *testing.T) {
 // table in the record, not enforced here: a refuted prediction must reach the
 // record, not abort the run.
 //
-// The accounting lives in q2r_accounting.go, outside the swiftuioracle tag,
-// with planted controls, because the previous version of this loop could not be
-// exercised without a Mac, a display and the tag -- and it was wrong. It
-// declared ten variants, logged nine, and required exactly nine rows, so a
-// complete run reported itself incomplete. It also collapsed a crashed, unbuilt
-// or silent child into one aborting default branch, which is the shape that
-// lets a trap be read as a result. z4 and poison build keypath objects no
-// compiler emits and have trapped here before; they are reported as diagnostic
-// probes and cannot pay for a prediction in either direction.
+// The accounting lives in matchedfield_accounting.go, outside the
+// swiftuioracle tag, with planted controls, because the previous version of
+// this loop could not be exercised without a Mac, a display and the tag -- and
+// it was wrong. It declared ten variants, logged nine, and required exactly
+// nine rows, so a complete run reported itself incomplete. It also collapsed a
+// crashed, unbuilt or silent child into one aborting default branch, which is
+// the shape that lets a trap be read as a result. z4 and poison build keypath
+// objects no compiler emits and have trapped here before; they are reported as
+// diagnostic probes and cannot pay for a prediction in either direction.
 //
 // Only clone and suppress are required to have screened anything at all, and
 // that is a statement about this run's interpretability, not a qualification:
@@ -377,12 +377,12 @@ func TestQ2ROracle(t *testing.T) {
 // open, and suppress is the harness edge. Nothing here qualifies the Q2R
 // family; that needs its native obligations executed.
 func TestQ2RLocalization(t *testing.T) {
-	tb := newQ2RTable(q2rLocalizationVariants)
-	for _, v := range q2rLocalizationVariants {
+	tb := newMatchedTable(matchedLocalizationVariants)
+	for _, v := range matchedLocalizationVariants {
 		out, err := runChildAccounting(t, "TestQ2RegistrarRouteControl",
 			[]string{"SWIFTUI_Q2R_CHILD=1", "SWIFTUI_Q2R_VARIANT=" + v},
 			"-test.run=^TestQ2RegistrarRouteControl$")
-		tb.add(v, out, q2rStatusOf(err))
+		tb.add(v, out, matchedStatusOf(err))
 	}
 	if err := tb.audit(); err != nil {
 		t.Fatalf("localization table does not account for its variants: %v", err)
@@ -399,10 +399,10 @@ func TestQ2RLocalization(t *testing.T) {
 			t.Fatalf("baseline %s screened nothing (%s): %s", v, r.reason, r.evidence)
 		}
 	}
-	if got := tb.outcome("clone"); got != q2rUpdated {
+	if got := tb.outcome("clone"); got != matchedUpdated {
 		t.Fatalf("clone baseline regressed: %s", got)
 	}
-	if got := tb.outcome("suppress"); got != q2rStayed {
+	if got := tb.outcome("suppress"); got != matchedStayed {
 		t.Fatalf("suppression control broke: %s", got)
 	}
 }

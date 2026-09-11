@@ -52,7 +52,7 @@ func TestT31CompiledObservationControl(t *testing.T) {
 		if _, err := swiftcall.Invoke(b.observationSet, 0, 0, []swiftcall.Arg{swiftcall.Int(model), swiftcall.Int(1)}); err != nil {
 			t.Fatalf("SUIObservationSet: %v", err)
 		}
-		t23Pump(0.1)
+		foreachPump(0.1)
 		after := t14Render(t, host, "t31-after")
 		t10WindowOrderOut(window)
 		if bytes.Equal(before, after) {
@@ -183,7 +183,7 @@ func TestT31DirectRegistrarControl(t *testing.T) {
 		}
 		pinner.Unpin()
 		runtime.KeepAlive(modelSlot)
-		t23Pump(0.1)
+		foreachPump(0.1)
 		after := t14Render(t, host, "t31-direct-after")
 		t10WindowOrderOut(window)
 		if bytes.Equal(before, after) {

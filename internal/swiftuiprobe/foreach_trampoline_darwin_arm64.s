@@ -1,6 +1,6 @@
 #include "textflag.h"
 
-// t23ContentTrampoline is the entry point SwiftUI calls for the ForEach
+// foreachContentTrampoline is the entry point SwiftUI calls for the ForEach
 // content closure over a Range<Int>.
 //
 // Measured rather than inherited from T29's shape. With the callback entered
@@ -17,12 +17,12 @@
 // R27 is saved and restored rather than tail jumped through: the Go assembler
 // materialises a Go global's address with ADRP into R27, which AAPCS64 makes
 // callee-saved. Same shape as swiftui/swiftui_trampolines_darwin_arm64.s.
-TEXT ·t23ContentTrampoline(SB), NOSPLIT|NOFRAME, $0
+TEXT ·foreachContentTrampoline(SB), NOSPLIT|NOFRAME, $0
 	MOVD   R8, R1
 	MOVD   R20, R2
 	MOVD.W R30, -32(RSP)
 	MOVD   R27, 16(RSP)
-	MOVD   ·t23ContentCb(SB), R9
+	MOVD   ·foreachContentCb(SB), R9
 	BL     (R9)
 	MOVD   16(RSP), R27
 	MOVD.P 32(RSP), R30

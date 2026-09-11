@@ -15,10 +15,10 @@ import (
 )
 
 const (
-	t22BindingInit       = "$s7SwiftUI7BindingV3get3setACyxGxyc_yxctcfC"
-	t22WrappedValueGet   = "$s7SwiftUI7BindingV12wrappedValuexvg"
-	t22WrappedValueSet   = "$s7SwiftUI7BindingV12wrappedValuexvs"
-	t22BindingDescriptor = "$s7SwiftUI7BindingVMn"
+	bindingInitSymbol            = "$s7SwiftUI7BindingV3get3setACyxGxyc_yxctcfC"
+	bindingWrappedValueGetSymbol = "$s7SwiftUI7BindingV12wrappedValuexvg"
+	bindingWrappedValueSetSymbol = "$s7SwiftUI7BindingV12wrappedValuexvs"
+	bindingDescriptorSymbol      = "$s7SwiftUI7BindingVMn"
 )
 
 // TestT22BindingRoundTrip constructs Binding<Int> from hand-built
@@ -37,7 +37,7 @@ func TestT22BindingRoundTrip(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		t22SetDealloc(dealloc)
+		bindingSetDealloc(dealloc)
 		intMeta, err := rt.Symbol("$sSiN")
 		if err != nil {
 			t.Fatal(err)
@@ -46,20 +46,20 @@ func TestT22BindingRoundTrip(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		bindingType := t22BindingMetadata(t, rt, intMeta)
+		bindingType := bindingMetadataFor(t, rt, intMeta)
 
-		getFn := t22GetAddress()
+		getFn := bindingGetAddress()
 		if os.Getenv("SWIFTUI_T22_DIRECT_GET") == "1" {
-			getFn = t22DirectGetAddress()
+			getFn = bindingDirectGetAddress()
 		}
-		setCell := t22CellAddress()
+		setCell := bindingCellAddress()
 		if os.Getenv("SWIFTUI_T22_WRONG_CELL") == "1" {
-			setCell = t22WrongCellAddress()
+			setCell = bindingWrongCellAddress()
 		}
-		getCtx := t22Context(t, rt, t22CellAddress())
-		setCtx := t22Context(t, rt, setCell)
+		getCtx := bindingClosureContext(t, rt, bindingCellAddress())
+		setCtx := bindingClosureContext(t, rt, setCell)
 
-		init, err := rt.Symbol(t22BindingInit)
+		init, err := rt.Symbol(bindingInitSymbol)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -70,7 +70,7 @@ func TestT22BindingRoundTrip(t *testing.T) {
 		defer binding.Destroy()
 		if _, err := swiftcall.Invoke(init, 0, uintptr(binding.Pointer()), []swiftcall.Arg{
 			swiftcall.Int(getFn), swiftcall.Int(getCtx),
-			swiftcall.Int(t22SetAddress()), swiftcall.Int(setCtx),
+			swiftcall.Int(bindingSetAddress()), swiftcall.Int(setCtx),
 			swiftcall.Int(intMeta),
 		}); err != nil {
 			t.Fatalf("Binding.init(get:set:): %v", err)
@@ -80,12 +80,12 @@ func TestT22BindingRoundTrip(t *testing.T) {
 
 		// Positive control: the C cell reports a direct store before any
 		// Binding traffic is trusted.
-		t22StoreCell(4242)
-		if got := t22Cell(); got != 4242 {
+		bindingStoreCell(4242)
+		if got := bindingCell(); got != 4242 {
 			t.Fatalf("cell control = %d, want 4242", got)
 		}
 
-		getter, err := rt.Symbol(t22WrappedValueGet)
+		getter, err := rt.Symbol(bindingWrappedValueGetSymbol)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -101,10 +101,10 @@ func TestT22BindingRoundTrip(t *testing.T) {
 		}
 		out.SetInitialized()
 		if got := *(*int64)(out.Pointer()); got != 4242 {
-			t22Failure(t, "wrappedValue get", got, 4242)
+			bindingFailure(t, "wrappedValue get", got, 4242)
 		}
 
-		setter, err := rt.Symbol(t22WrappedValueSet)
+		setter, err := rt.Symbol(bindingWrappedValueSetSymbol)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -120,8 +120,8 @@ func TestT22BindingRoundTrip(t *testing.T) {
 		}); err != nil {
 			t.Fatalf("Binding.wrappedValue set: %v", err)
 		}
-		if got := t22Cell(); got != 777 {
-			t22Failure(t, "wrappedValue set cell", got, 777)
+		if got := bindingCell(); got != 777 {
+			bindingFailure(t, "wrappedValue set cell", got, 777)
 		}
 		if _, err := swiftcall.Invoke(getter, uintptr(binding.Pointer()), uintptr(out.Pointer()), []swiftcall.Arg{
 			swiftcall.Int(bindingType.Pointer()),
@@ -129,7 +129,7 @@ func TestT22BindingRoundTrip(t *testing.T) {
 			t.Fatalf("Binding.wrappedValue reread: %v", err)
 		}
 		if got := *(*int64)(out.Pointer()); got != 777 {
-			t22Failure(t, "wrappedValue reread", got, 777)
+			bindingFailure(t, "wrappedValue reread", got, 777)
 		}
 		if err := binding.Destroy(); err != nil {
 			t.Fatalf("Binding destroy: %v", err)
@@ -140,15 +140,15 @@ func TestT22BindingRoundTrip(t *testing.T) {
 	})
 }
 
-// t22BindingMetadata instantiates Binding<Int> metadata from the exported
+// bindingMetadataFor instantiates Binding<Int> metadata from the exported
 // descriptor, following the T1 VStack pattern.
-func t22BindingMetadata(t testT, rt *swiftruntime.Runtime, intMeta uintptr) swiftruntime.Type {
+func bindingMetadataFor(t testT, rt *swiftruntime.Runtime, intMeta uintptr) swiftruntime.Type {
 	t.Helper()
 	fn, err := rt.Symbol("swift_getGenericMetadata")
 	if err != nil {
 		t.Fatal(err)
 	}
-	desc, err := rt.Symbol(t22BindingDescriptor)
+	desc, err := rt.Symbol(bindingDescriptorSymbol)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -172,26 +172,26 @@ func t22BindingMetadata(t testT, rt *swiftruntime.Runtime, intMeta uintptr) swif
 	return typ
 }
 
-// t22Context allocates one @isolated(any) closure context: a 48-byte Swift
+// bindingClosureContext allocates one @isolated(any) closure context: a 48-byte Swift
 // heap object with a nil isolation at +16 and the cell address as its only
 // capture at +32.
-func t22Context(t testT, rt *swiftruntime.Runtime, payload uintptr) uintptr {
+func bindingClosureContext(t testT, rt *swiftruntime.Runtime, payload uintptr) uintptr {
 	t.Helper()
 	alloc, err := rt.Symbol("swift_allocObject")
 	if err != nil {
 		t.Fatal(err)
 	}
 	r, err := swiftcall.Invoke(alloc, 0, 0, []swiftcall.Arg{
-		swiftcall.Int(t22ContextIsa()), swiftcall.Int(48), swiftcall.Int(7),
+		swiftcall.Int(bindingContextIsa()), swiftcall.Int(48), swiftcall.Int(7),
 	})
 	if err != nil || r.R1 == 0 {
 		t.Fatalf("swift_allocObject(context): %#x, %v", r.R1, err)
 	}
-	t22ContextFill(r.R1, payload)
+	bindingContextFill(r.R1, payload)
 	return r.R1
 }
 
-func t22Failure(t testT, step string, got, want int64) {
+func bindingFailure(t testT, step string, got, want int64) {
 	if os.Getenv("SWIFTUI_T22_DIRECT_GET") == "1" {
 		fmt.Fprintf(os.Stderr, "swiftgo T22 direct-convention mutation active: %s got %d, want %d\n", step, got, want)
 		os.Exit(1)
@@ -204,7 +204,7 @@ func t22Failure(t testT, step string, got, want int64) {
 }
 
 func TestT22BindingRoundTripOracle(t *testing.T) {
-	t22Child(t, nil, "swiftgo T22 binding round-trip oracle active", false)
+	bindingChild(t, nil, "swiftgo T22 binding round-trip oracle active", false)
 }
 
 // TestT22DirectConventionMutation is the test that would have caught the T8
@@ -212,17 +212,17 @@ func TestT22BindingRoundTripOracle(t *testing.T) {
 // in x0 — the non-substituted convention — must fail the first wrappedValue
 // assertion, proving the oracle actually measures the indirect convention.
 func TestT22DirectConventionMutation(t *testing.T) {
-	t22Child(t, []string{"SWIFTUI_T22_DIRECT_GET=1"}, "swiftgo T22 direct-convention mutation active: wrappedValue get", true)
+	bindingChild(t, []string{"SWIFTUI_T22_DIRECT_GET=1"}, "swiftgo T22 direct-convention mutation active: wrappedValue get", true)
 }
 
 // TestT22WrongCellMutation reroutes the set closure to a different cell. The
 // set assertion must go RED at its own check, proving the setter path is
 // measured and not inferred from the getter.
 func TestT22WrongCellMutation(t *testing.T) {
-	t22Child(t, []string{"SWIFTUI_T22_WRONG_CELL=1"}, "swiftgo T22 wrong-cell mutation active: wrappedValue set cell", true)
+	bindingChild(t, []string{"SWIFTUI_T22_WRONG_CELL=1"}, "swiftgo T22 wrong-cell mutation active: wrappedValue set cell", true)
 }
 
-func t22Child(t *testing.T, extra []string, marker string, wantFailure bool) {
+func bindingChild(t *testing.T, extra []string, marker string, wantFailure bool) {
 	t.Helper()
 	out, err := runChild(t, "TestT22BindingRoundTrip", append([]string{"SWIFTUI_T22_CHILD=1"}, extra...),
 		"-test.run=^TestT22BindingRoundTrip$")
@@ -252,7 +252,7 @@ func rawCallbackMutation(t *testing.T, run, knob, wantFile string) {
 // closure faulted 10 of 10 child runs before the trampoline and 0 of 10 after.
 func TestT22RawGetMutation(t *testing.T) {
 	t.Setenv("SWIFTUI_T22_CHILD", "1")
-	rawCallbackMutation(t, "^TestT22BindingRoundTrip$", "SWIFTUI_T22_RAW_GET", "t22_binding_darwin.go")
+	rawCallbackMutation(t, "^TestT22BindingRoundTrip$", "SWIFTUI_T22_RAW_GET", "binding_trampoline_darwin.go")
 }
 
 // TestT22RawSetMutation removes the set trampoline. Only the context moves for
@@ -261,5 +261,5 @@ func TestT22RawGetMutation(t *testing.T) {
 // same shape, and one tooth covering both could pass while one was unprotected.
 func TestT22RawSetMutation(t *testing.T) {
 	t.Setenv("SWIFTUI_T22_CHILD", "1")
-	rawCallbackMutation(t, "^TestT22BindingRoundTrip$", "SWIFTUI_T22_RAW_SET", "t22_binding_darwin.go")
+	rawCallbackMutation(t, "^TestT22BindingRoundTrip$", "SWIFTUI_T22_RAW_SET", "binding_trampoline_darwin.go")
 }
