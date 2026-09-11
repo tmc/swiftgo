@@ -139,18 +139,14 @@ func main() {
 	env := Envelope{Generated: time.Now().UTC().Format(time.RFC3339), Goos: runtime.GOOS, Arch: runtime.GOARCH, Commit: commit}
 
 	start := time.Now()
-	testOut := runDir(root, "go", "test", "-count=1", "-timeout", "90m", "./...")
+	testOut := runEnv(root, defaultSuiteEnv, append([]string{"go"}, defaultSuiteArgs()...)...)
 	env.TotalTests = countTests(testOut)
 	s := GateStatus{Name: "default-suite (all untagged gates)", Section: "-", Packages: "./..."}
-	switch {
-	case env.TotalTests == 0:
-		s.Status = "ABSENT"
+	switch s.Status = classify(env.TotalTests, testOut); s.Status {
+	case "ABSENT":
 		s.Detail = "no tests compiled"
-	case strings.Contains(testOut, "FAIL"):
-		s.Status = "RED"
+	case "RED":
 		s.Detail = firstFailure(testOut)
-	default:
-		s.Status = "GREEN"
 	}
 	s.Seconds = time.Since(start).Seconds()
 	env.Gates = append(env.Gates, s)
@@ -164,19 +160,15 @@ func main() {
 	for i := range tagged {
 		g := tagged[i]
 		start = time.Now()
-		args := append([]string{"test", "-count=1", "-timeout", "90m", "-tags", g.Tags}, strings.Fields(g.Packages)...)
+		args := taggedGateArgs(g.Tags, g.Packages)
 		outp := runDir(root, append([]string{"go"}, args...)...)
 		g.Seconds = time.Since(start).Seconds()
 		g.Tests = countTests(outp)
-		switch {
-		case g.Tests == 0:
-			g.Status = "ABSENT"
+		switch g.Status = classify(g.Tests, outp); g.Status {
+		case "ABSENT":
 			g.Detail = "no tests compiled under tags " + g.Tags
-		case strings.Contains(outp, "FAIL"):
-			g.Status = "RED"
+		case "RED":
 			g.Detail = firstFailure(outp)
-		default:
-			g.Status = "GREEN"
 		}
 		env.Gates = append(env.Gates, g)
 	}
@@ -272,6 +264,37 @@ func checkLedgerDuplicates(root string) {
 	}
 }
 
+// defaultSuiteEnv arms the untagged mutation launcher. Without it
+// TestSwiftgenMutationSuite skips (swiftgen/mutationsuite_darwin_test.go:25),
+// and internal/tagcensus records that the launcher exists precisely so the
+// default path cannot read green while the tagged teeth are red.
+var defaultSuiteEnv = []string{"SWIFTGO_MUTATION=1"}
+
+// defaultSuiteArgs and taggedGateArgs are the runner's two go test
+// invocations. They are functions so the tests can assert on what main
+// actually runs; -v is load-bearing, not cosmetic — see classify.
+func defaultSuiteArgs() []string {
+	return []string{"test", "-count=1", "-timeout", "90m", "-v", "./..."}
+}
+
+func taggedGateArgs(tags, packages string) []string {
+	return append([]string{"test", "-count=1", "-timeout", "90m", "-v", "-tags", tags}, strings.Fields(packages)...)
+}
+
+// classify turns a gate's test count and output into a status. A zero count
+// means nothing ran: go test prints per-test lines only under -v, so every
+// caller must pass it or a healthy gate reports ABSENT. See
+// TestCountTestsNeedsDashV.
+func classify(tests int, out string) string {
+	switch {
+	case tests == 0:
+		return "ABSENT"
+	case strings.Contains(out, "FAIL"):
+		return "RED"
+	}
+	return "GREEN"
+}
+
 func countTests(out string) int {
 	n := 0
 	for _, line := range strings.Split(out, "\n") {
@@ -292,9 +315,14 @@ func firstFailure(out string) string {
 }
 
 func runDir(dir string, args ...string) string {
+	return runEnv(dir, nil, args...)
+}
+
+// runEnv runs args in dir with extra appended to the environment.
+func runEnv(dir string, extra []string, args ...string) string {
 	cmd := exec.Command(args[0], args[1:]...)
 	cmd.Dir = dir
-	cmd.Env = append(os.Environ(), "GOWORK=off")
+	cmd.Env = append(append(os.Environ(), "GOWORK=off"), extra...)
 	b, err := cmd.CombinedOutput()
 	out := string(b)
 	if err != nil && !strings.Contains(err.Error(), "exit status 1") {
