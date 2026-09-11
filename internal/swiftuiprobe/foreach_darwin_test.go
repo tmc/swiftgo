@@ -203,11 +203,11 @@ func foreachRenderNativeIdentity(t testT, rt *swiftruntime.Runtime, init uintptr
 	return image
 }
 
-// t23Context allocates the ordinary closure context measured from the
+// foreachClosureContext allocates the ordinary closure context measured from the
 // compiled ForEach fixture: one capture at +16 and a 24-byte Swift heap
 // object. Binding's @isolated(any) context is 48 bytes with its capture at
 // +32; reusing it here made plain Text work but left stateful leaves blank.
-func t23Context(t testT, rt *swiftruntime.Runtime, table uintptr) uintptr {
+func foreachClosureContext(t testT, rt *swiftruntime.Runtime, table uintptr) uintptr {
 	t.Helper()
 	alloc, err := rt.Symbol("swift_allocObject")
 	if err != nil {
@@ -251,7 +251,7 @@ func foreachAnyView(t testT, rt *swiftruntime.Runtime, count int64) *swiftruntim
 	if err != nil {
 		t.Fatalf("ForEach(_:content:) symbol: %v", err)
 	}
-	ctx := t23Context(t, rt, foreachTableAddress())
+	ctx := foreachClosureContext(t, rt, foreachTableAddress())
 	fe, err := swiftruntime.NewManagedValue(feType)
 	if err != nil {
 		t.Fatal(err)

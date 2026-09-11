@@ -228,7 +228,7 @@ func keyedAnyView(t testT, rt *swiftruntime.Runtime, alloc *swiftarray.Allocator
 	}
 	*(*uintptr)(arrayValue.Pointer()) = array
 	arrayValue.SetInitialized()
-	ctx := t23Context(t, rt, keyedTableAddress(table))
+	ctx := foreachClosureContext(t, rt, keyedTableAddress(table))
 	result, err := swiftruntime.NewManagedValue(feType)
 	if err != nil {
 		t.Fatal(err)
