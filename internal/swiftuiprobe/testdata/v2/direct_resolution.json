@@ -90,7 +90,7 @@
       "identities": [],
       "mechanics": []
     },
-    "swiftui/s1_call_darwin_arm64.go": {
+    "swiftui/call_darwin_arm64.go": {
       "total_rt_sites": 1,
       "class": "PLANNER-EXECUTION",
       "operation": "(executeS1 itself — the planner arm's single execution site)",
