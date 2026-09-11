@@ -137,7 +137,7 @@ func t42RegisterViewConformance(t testT, rt *swiftruntime.Runtime, witnessIndire
 	if err != nil {
 		t.Fatalf("View protocol descriptor: %v", err)
 	}
-	nreq := t33NumRequirements(viewProto.Pointer())
+	nreq := confNumRequirements(viewProto.Pointer())
 	t.Logf("t42 View requirements=%d proto=%#x", nreq, viewProto.Pointer())
 
 	witnesses := []uintptr{t42WitnessAddr(witnessIndirect)}

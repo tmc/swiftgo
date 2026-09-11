@@ -17,19 +17,19 @@ import (
 // well-formed heap-resident conformance record, so that a "not discoverable"
 // answer names which field caused it. The wants are derived from the ABI, not
 // from a measurement.
-var t33Mutations = []struct {
+var confMutations = []struct {
 	name string
 	// want is the outcome the ABI predicts, decided before running.
 	want string
 	why  string
 	// apply rewrites the already well-formed descriptor at desc.
-	apply func(f t33Fixture, mem, desc uintptr)
+	apply func(f confFixture, mem, desc uintptr)
 }{
 	{
 		name:  "well-formed",
 		want:  "discovered",
 		why:   "every field relativized against its own address; nothing is wrong with it",
-		apply: func(t33Fixture, uintptr, uintptr) {},
+		apply: func(confFixture, uintptr, uintptr) {},
 	},
 	{
 		name: "stale-protocol-offset",
@@ -37,7 +37,7 @@ var t33Mutations = []struct {
 		// Metadata.h:2881 Protocol is a relative pointer, so copying the
 		// image's raw int32 to a different address retargets it.
 		why: "Protocol at +0 keeps the image's delta, so it resolves to unrelated memory",
-		apply: func(f t33Fixture, mem, desc uintptr) {
+		apply: func(f confFixture, mem, desc uintptr) {
 			*(*int32)(unsafe.Pointer(desc + 0)) = *(*int32)(unsafe.Pointer(f.conformance + 0))
 		},
 	},
@@ -47,7 +47,7 @@ var t33Mutations = []struct {
 		// MetadataValues.h:761-762 puts TypeReferenceKind in Flags bits 3-5;
 		// MetadataRef.h:357-358 then reads TypeRef as a pointer to a pointer.
 		why: "Flags says IndirectTypeDescriptor while TypeRef holds a direct reference",
-		apply: func(f t33Fixture, mem, desc uintptr) {
+		apply: func(f confFixture, mem, desc uintptr) {
 			flags := *(*uint32)(unsafe.Pointer(desc + 12))
 			*(*uint32)(unsafe.Pointer(desc + 12)) = (flags &^ (0x7 << 3)) | (1 << 3)
 		},
@@ -83,7 +83,7 @@ var t33Mutations = []struct {
 		// corruption produced, and every other bit left alone. If the two rows
 		// disagree, the trap is not the kind.
 		why: "TypeReferenceKind set to 5, past Last_Kind = 3, with all other flag bits the compiler's",
-		apply: func(f t33Fixture, mem, desc uintptr) {
+		apply: func(f confFixture, mem, desc uintptr) {
 			flags := *(*uint32)(unsafe.Pointer(desc + 12))
 			*(*uint32)(unsafe.Pointer(desc + 12)) = (flags &^ (0x7 << 3)) | (5 << 3)
 		},
@@ -97,7 +97,7 @@ var t33Mutations = []struct {
 		// bounds at 3, and a three-digit conditional-requirement count that
 		// sends the runtime walking trailing objects past the record.
 		//
-		// The delta depends on where t33NearAlloc lands relative to the image,
+		// The delta depends on where confNearAlloc lands relative to the image,
 		// so "trapped" is a measured outcome rather than one the ABI forces:
 		// observed on 10 of 10 fresh processes, every one writing Flags
 		// 0xfffba168. If placement ever changes this must fail loudly and print
@@ -109,7 +109,7 @@ var t33Mutations = []struct {
 		// the deleted experiment's record traps; that row varies one named flag
 		// field and nothing else.
 		why: "Flags at +12 overwritten with a relative delta, corrupting every flag bit",
-		apply: func(f t33Fixture, mem, desc uintptr) {
+		apply: func(f confFixture, mem, desc uintptr) {
 			old := int64(int32(*(*uint32)(unsafe.Pointer(f.conformance + 12))))
 			target := uintptr(int64(f.conformance+12) + old)
 			*(*int32)(unsafe.Pointer(desc + 12)) = int32(int64(target) - int64(desc+12))
@@ -122,7 +122,7 @@ var t33Mutations = []struct {
 // Flags word makes the runtime read trailing objects past the record, so the
 // child is an isolation requirement rather than a convenience.
 func TestT33RecordMutations(t *testing.T) {
-	for _, m := range t33Mutations {
+	for _, m := range confMutations {
 		t.Run(m.name, func(t *testing.T) {
 			// -test.v is load-bearing, not noise. The child dumps the mutated
 			// descriptor with t.Logf, and a child that reaches its own verdict
@@ -133,7 +133,7 @@ func TestT33RecordMutations(t *testing.T) {
 			cmd := exec.Command(os.Args[0], "-test.run=^TestT33MutationChild$", "-test.timeout=300s", "-test.v")
 			cmd.Env = append(os.Environ(), "SWIFTUI_T33_MUTATION="+m.name)
 			out, err := cmd.CombinedOutput()
-			got := t33Verdict(out)
+			got := confVerdict(out)
 			if got == "" {
 				t.Fatalf("mutation %q (%s) produced no verdict: %v\n%s", m.name, m.why, err, out)
 			}
@@ -144,17 +144,17 @@ func TestT33RecordMutations(t *testing.T) {
 	}
 }
 
-const t33MarkerPrefix = "swiftgo T33 mutation verdict: "
+const confMarkerPrefix = "swiftgo T33 mutation verdict: "
 
-// t33Verdict reduces a child's output to exactly one outcome. A child that
+// confVerdict reduces a child's output to exactly one outcome. A child that
 // reaches its own conclusion prints it; a child the Swift runtime kills cannot,
 // so a fatal signal is its own named verdict rather than being folded into
 // "not-discovered". A record that traps the runtime and a record the runtime
 // declines to match are different findings.
-func t33Verdict(out []byte) string {
+func confVerdict(out []byte) string {
 	for _, line := range bytes.Split(out, []byte("\n")) {
-		if bytes.HasPrefix(line, []byte(t33MarkerPrefix)) {
-			return string(bytes.TrimPrefix(line, []byte(t33MarkerPrefix)))
+		if bytes.HasPrefix(line, []byte(confMarkerPrefix)) {
+			return string(bytes.TrimPrefix(line, []byte(confMarkerPrefix)))
 		}
 	}
 	if bytes.Contains(out, []byte("SIGTRAP")) || bytes.Contains(out, []byte("SIGSEGV")) || bytes.Contains(out, []byte("SIGBUS")) {
@@ -171,8 +171,8 @@ func TestT33MutationChild(t *testing.T) {
 	if name == "" {
 		t.Skip("driven by TestT33RecordMutations")
 	}
-	var apply func(t33Fixture, uintptr, uintptr)
-	for _, m := range t33Mutations {
+	var apply func(confFixture, uintptr, uintptr)
+	for _, m := range confMutations {
 		if m.name == name {
 			apply = m.apply
 		}
@@ -181,29 +181,29 @@ func TestT33MutationChild(t *testing.T) {
 		t.Fatalf("unknown T33 mutation %q", name)
 	}
 
-	f := t33Load(t)
+	f := confLoad(t)
 	before, err := swiftcall.Invoke(f.conformsFn, 0, 0, []swiftcall.Arg{swiftcall.Int(f.nonconfMeta), swiftcall.Int(f.protocol)})
 	if err != nil || before.R1 != 0 {
 		t.Fatalf("pre-registration conformance = %#x, %v; want nil", before.R1, err)
 	}
 
-	mem := t33NearAlloc(t, f.conformance, 0x1000)
+	mem := confNearAlloc(t, f.conformance, 0x1000)
 	desc := mem + 8
 	rel := func(field, target uintptr) {
 		d := int64(target) - int64(field)
-		if !t33Fits(d) {
+		if !confFits(d) {
 			t.Fatalf("relative pointer %#x -> %#x is outside int32 range", field, target)
 		}
 		*(*int32)(unsafe.Pointer(field)) = int32(d)
 	}
 	rel(desc+0, f.protocol)
 	rel(desc+4, f.nonconfDesc)
-	rel(desc+8, t33Rel(f.conformance+8))
+	rel(desc+8, confRel(f.conformance+8))
 	*(*uint32)(unsafe.Pointer(desc + 12)) = *(*uint32)(unsafe.Pointer(f.conformance + 12))
 	rel(mem, desc)
 
 	apply(f, mem, desc)
-	t33DumpDescriptor(t, "mutated descriptor "+name, desc)
+	confDumpDescriptor(t, "mutated descriptor "+name, desc)
 	// A row whose verdict is "trapped" needs to say what trapped. This anchor
 	// is a libswiftCore symbol, so the fault pc the Go runtime prints can be
 	// placed inside that image or outside it; without it, a crash anywhere in
@@ -220,11 +220,11 @@ func TestT33MutationChild(t *testing.T) {
 	verdict := "not-discovered"
 	if after.R1 != 0 {
 		verdict = "discovered"
-		if want := t33Rel(f.conformance + 8); after.R1 != want {
+		if want := confRel(f.conformance + 8); after.R1 != want {
 			t.Fatalf("witness table %#x is not the registered record's %#x", after.R1, want)
 		}
 	}
-	fmt.Fprintln(os.Stderr, t33MarkerPrefix+verdict)
+	fmt.Fprintln(os.Stderr, confMarkerPrefix+verdict)
 }
 
 // REFUTED 2026-08-26 at d1ccaf6, on m4max.local/darwin/arm64.
@@ -238,7 +238,7 @@ func TestT33MutationChild(t *testing.T) {
 //	observed   Flags +12 = 0xfffb39c0   typeRefKind = 0   valid
 //
 // The row writes an address delta into a flag word, so what the kind field
-// ends up holding is a function of where t33NearAlloc lands relative to the
+// ends up holding is a function of where confNearAlloc lands relative to the
 // image. Placement moved, the delta changed, and the kind it happens to
 // write is now in range -- so the record is no longer malformed and the
 // runtime has nothing to reject. The mutation stopped being a mutation.

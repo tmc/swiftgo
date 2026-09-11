@@ -1,3 +1,5 @@
+//go:build darwin && arm64
+
 #include "textflag.h"
 
 // The witness_method convention delivers self in the self register, x20, and
@@ -12,21 +14,21 @@
 // R27 would hand its Swift caller a corrupted callee-saved register. The
 // disassembly is asserted, not assumed: see TestT33TrampolineRegisterUse.
 
-// t33NullaryWitnessTramp is the witness for a nullary requirement returning
+// confNullaryWitnessTramp is the witness for a nullary requirement returning
 // Int. It arrives with x0 = Self metadata, x1 = Self witness table and
-// x20 = self, and calls t33GoNullaryCb(self, metadata, table).
-TEXT ·t33NullaryWitnessTramp(SB), NOSPLIT|NOFRAME, $0
+// x20 = self, and calls confGoNullaryCb(self, metadata, table).
+TEXT ·confNullaryWitnessTramp(SB), NOSPLIT|NOFRAME, $0
 	MOVD	R1, R2
 	MOVD	R0, R1
 	MOVD	R20, R0
-	MOVD	$·t33GoNullaryCb(SB), R16
+	MOVD	$·confGoNullaryCb(SB), R16
 	MOVD	(R16), R16
 	JMP	(R16)
 
-// t33PoisonWitnessTramp fills every slot no test means to have called. It
+// confPoisonWitnessTramp fills every slot no test means to have called. It
 // reads no argument, because a requirement of any shape may land here and the
 // point is only that it was reached.
-TEXT ·t33PoisonWitnessTramp(SB), NOSPLIT|NOFRAME, $0
-	MOVD	$·t33GoPoisonCb(SB), R16
+TEXT ·confPoisonWitnessTramp(SB), NOSPLIT|NOFRAME, $0
+	MOVD	$·confGoPoisonCb(SB), R16
 	MOVD	(R16), R16
 	JMP	(R16)

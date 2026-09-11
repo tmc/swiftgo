@@ -15,7 +15,7 @@ import (
 // compiler produced and which was handed in as Self metadata on every call.
 //
 // This probe hands the runtime a conformance whose conforming type is the
-// struct built by t34BuildType instead, and asks whether the runtime finds it.
+// struct built by metaBuildType instead, and asks whether the runtime finds it.
 // Nothing here is a new capability: it is the T33 record and the T34 type,
 // pointed at each other.
 //
@@ -33,9 +33,9 @@ import (
 // The pre-registration check is what makes a hit mean something: the same
 // question is asked before the record exists and has to come back nil.
 func TestT34GoTypeConformance(t *testing.T) {
-	f := t33Load(t)
-	spec := t34DefaultSpec(t, "GoConformer", t34Sizes[0], t34StridePoison)
-	ty := t34Build(t, f, spec)
+	f := confLoad(t)
+	spec := metaDefaultSpec(t, "GoConformer", metaSizes[0], metaStridePoison)
+	ty := metaBuild(t, f, spec)
 
 	before, err := swiftcall.Invoke(f.conformsFn, 0, 0,
 		[]swiftcall.Arg{swiftcall.Int(ty.metadata), swiftcall.Int(f.protocol)})
@@ -43,16 +43,16 @@ func TestT34GoTypeConformance(t *testing.T) {
 		t.Fatalf("pre-registration conformance for the scratch type = %#x, %v; want nil", before.R1, err)
 	}
 
-	idx := t33NullarySlot(t, f)
-	witnesses := t33ScratchWitnesses(t, f)
-	witnesses[idx-1] = t33GoNullaryWitness()
+	idx := confNullarySlot(t, f)
+	witnesses := confScratchWitnesses(t, f)
+	witnesses[idx-1] = confGoNullaryWitness()
 
-	mem := t33NearAlloc(t, f.conformance, t33ScratchSize)
-	l, err := t33BuildScratch(mem, t33ScratchSize, f.protocol, ty.desc, witnesses)
+	mem := confNearAlloc(t, f.conformance, confScratchSize)
+	l, err := confBuildScratch(mem, confScratchSize, f.protocol, ty.desc, witnesses)
 	if err != nil {
 		t.Fatalf("build scratch conformance: %v", err)
 	}
-	if got := t33Rel(l.desc + t33OffTypeRef); got != ty.desc {
+	if got := confRel(l.desc + confOffTypeRef); got != ty.desc {
 		t.Fatalf("TypeRef resolves to %#x, want the scratch type descriptor at %#x", got, ty.desc)
 	}
 
@@ -74,7 +74,7 @@ func TestT34GoTypeConformance(t *testing.T) {
 	// The lookup found the table; dispatch through it, with the scratch type's
 	// metadata as Self. Nothing in this call is compiler-produced except the
 	// extension body doing the dispatching.
-	t33ResetWitnessRecord()
+	confResetWitnessRecord()
 	var pin runtime.Pinner
 	defer pin.Unpin()
 	self := new(int64)
@@ -82,22 +82,22 @@ func TestT34GoTypeConformance(t *testing.T) {
 	const base, arg = 7, 9
 	*self = base
 
-	got := t33CallWitness(t, f.sym(t33ExtChained), self, ty.metadata, after.R1, arg)
+	got := confCallWitness(t, f.sym(confExtChained), self, ty.metadata, after.R1, arg)
 
-	if t33NullaryCalls != 1 {
-		t.Fatalf("the Go witness ran %d times, want exactly 1", t33NullaryCalls)
+	if confNullaryCalls != 1 {
+		t.Fatalf("the Go witness ran %d times, want exactly 1", confNullaryCalls)
 	}
-	if t33PoisonCalls != 0 {
-		t.Fatalf("a poisoned witness ran %d times", t33PoisonCalls)
+	if confPoisonCalls != 0 {
+		t.Fatalf("a poisoned witness ran %d times", confPoisonCalls)
 	}
-	if t33NullaryMetadata != ty.metadata {
-		t.Fatalf("the Go witness saw Self metadata %#x, want the scratch metadata %#x", t33NullaryMetadata, ty.metadata)
+	if confNullaryMetadata != ty.metadata {
+		t.Fatalf("the Go witness saw Self metadata %#x, want the scratch metadata %#x", confNullaryMetadata, ty.metadata)
 	}
-	if t33NullaryTable != after.R1 {
-		t.Fatalf("the Go witness saw Self witness table %#x, want %#x", t33NullaryTable, after.R1)
+	if confNullaryTable != after.R1 {
+		t.Fatalf("the Go witness saw Self witness table %#x, want %#x", confNullaryTable, after.R1)
 	}
-	delta := t33SwiftChainedDelta(t, f, base, arg)
-	if want := t33GoNullaryValue(base) + delta; got != want {
+	delta := confSwiftChainedDelta(t, f, base, arg)
+	if want := confGoNullaryValue(base) + delta; got != want {
 		t.Fatalf("chained(%d) on base %d = %d, want %d", arg, base, got, want)
 	}
 	t.Logf("chained(%d) on base %d through a scratch type and a scratch table = %d", arg, base, got)

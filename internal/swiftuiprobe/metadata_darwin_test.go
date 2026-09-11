@@ -16,98 +16,98 @@ import (
 // T34 hands Swift type metadata for a struct that no compiler produced, and
 // asks Swift for something only that metadata can answer.
 //
-// t34LayoutSize is swiftfixture.t1cxLayoutSize<T>(_: T.Type) -> Int, an
+// metaLayoutSize is swiftfixture.t1cxLayoutSize<T>(_: T.Type) -> Int, an
 // unspecialized generic whose whole body is a load of T's value witness table
 // and a load of the size out of it. It is compiler-emitted on purpose: the
 // reader has to be Swift, or the result is Go reading its own memory.
-const t34LayoutSize = "$s12swiftfixture14t1cxLayoutSizeySixmlF"
+const metaLayoutSize = "$s12swiftfixture14t1cxLayoutSizeySixmlF"
 
-// t34ScratchSize is the block each probe lays its type out in. The layout is a
+// metaScratchSize is the block each probe lays its type out in. The layout is a
 // value witness table, two context descriptors, two name strings and the
 // metadata; the block is far larger, so a mistake in the layout is a
-// t34BuildType error rather than a silent overrun.
-const t34ScratchSize = 0x1000
+// metaBuildType error rather than a silent overrun.
+const metaScratchSize = 0x1000
 
-// t34StridePoison goes in the stride slot whenever the size slot holds the
+// metaStridePoison goes in the stride slot whenever the size slot holds the
 // value under test, and in the size slot when the control moves the value to
 // stride. It is not a plausible size for anything, so an answer carrying it
 // names the field it was read from.
-const t34StridePoison = 0x5A5A5A5A
+const metaStridePoison = 0x5A5A5A5A
 
-// t34Sizes are the two sizes the probe writes into the size value witness.
+// metaSizes are the two sizes the probe writes into the size value witness.
 // Neither is the size of any type in the fixture or in the Swift runtime, so
 // an answer equal to one of them was read out of the table below and not found
 // somewhere in the image.
-var t34Sizes = []uintptr{0x1D33, 0x2A17}
+var metaSizes = []uintptr{0x1D33, 0x2A17}
 
-// t34Spec fills in the parts every probe here wants the same way: a
+// metaSpec fills in the parts every probe here wants the same way: a
 // non-reflectable, POD, eight-byte-aligned struct whose function value
 // witnesses all point at a Go function that records having been called.
-func t34DefaultSpec(t *testing.T, name string, size, stride uintptr) t34Spec {
+func metaDefaultSpec(t *testing.T, name string, size, stride uintptr) metaSpec {
 	t.Helper()
-	return t34Spec{
+	return metaSpec{
 		Module:      fmt.Sprintf("GoScratch%d", os.Getpid()),
 		Name:        name,
 		Size:        size,
 		Stride:      stride,
 		AlignMask:   7,
 		NumFields:   1,
-		FuncWitness: t34GoFuncWitness(),
+		FuncWitness: metaGoFuncWitness(),
 	}
 }
 
-// t34Build lays a type out and reads every field back before returning it. A
+// metaBuild lays a type out and reads every field back before returning it. A
 // probe whose answer depends on a field is entitled to fail here rather than
 // in the measurement, and a field this does not check is a field the probe is
 // not allowed to claim it wrote.
-func t34Build(t *testing.T, f t33Fixture, spec t34Spec) t34Type {
+func metaBuild(t *testing.T, f confFixture, spec metaSpec) metaType {
 	t.Helper()
-	mem := t33NearAlloc(t, f.protocol, t34ScratchSize)
-	l, err := t34BuildType(mem, t34ScratchSize, spec)
+	mem := confNearAlloc(t, f.protocol, metaScratchSize)
+	l, err := metaBuildType(mem, metaScratchSize, spec)
 	if err != nil {
 		t.Fatalf("build scratch type: %v", err)
 	}
 
-	if got := *(*uintptr)(unsafe.Pointer(l.metadata - t34MetaVWTBack)); got != l.vwt {
+	if got := *(*uintptr)(unsafe.Pointer(l.metadata - metaVWTBack)); got != l.vwt {
 		t.Fatalf("value witness pointer at metadata-8 = %#x, want %#x", got, l.vwt)
 	}
-	if got := *(*uintptr)(unsafe.Pointer(l.metadata + t34MetaKind)); got != t34KindStruct {
-		t.Fatalf("metadata kind = %#x, want %#x (MetadataKind::Struct)", got, t34KindStruct)
+	if got := *(*uintptr)(unsafe.Pointer(l.metadata + metaKind)); got != metaKindStruct {
+		t.Fatalf("metadata kind = %#x, want %#x (MetadataKind::Struct)", got, metaKindStruct)
 	}
-	if got := *(*uintptr)(unsafe.Pointer(l.metadata + t34MetaDesc)); got != l.desc {
+	if got := *(*uintptr)(unsafe.Pointer(l.metadata + metaDesc)); got != l.desc {
 		t.Fatalf("metadata description = %#x, want %#x", got, l.desc)
 	}
-	if got := *(*uintptr)(unsafe.Pointer(l.vwt + t34VWSize)); got != spec.Size {
+	if got := *(*uintptr)(unsafe.Pointer(l.vwt + metaVWSize)); got != spec.Size {
 		t.Fatalf("value witness size = %#x, want %#x", got, spec.Size)
 	}
-	if got := *(*uintptr)(unsafe.Pointer(l.vwt + t34VWStride)); got != spec.Stride {
+	if got := *(*uintptr)(unsafe.Pointer(l.vwt + metaVWStride)); got != spec.Stride {
 		t.Fatalf("value witness stride = %#x, want %#x", got, spec.Stride)
 	}
 
-	descFlags := *(*uint32)(unsafe.Pointer(l.desc + t34CtxFlags))
-	if kind := descFlags & 0x1f; kind != t34KindStructDesc {
-		t.Fatalf("type descriptor kind = %d, want %d (ContextDescriptorKind::Struct)", kind, t34KindStructDesc)
+	descFlags := *(*uint32)(unsafe.Pointer(l.desc + metaCtxFlags))
+	if kind := descFlags & 0x1f; kind != metaKindStructDesc {
+		t.Fatalf("type descriptor kind = %d, want %d (ContextDescriptorKind::Struct)", kind, metaKindStructDesc)
 	}
 	if descFlags&0x80 != 0 {
 		t.Fatalf("type descriptor flags %#x claim a generic context that is not laid out", descFlags)
 	}
-	if parent := t33Rel(l.desc + t34CtxParent); parent != l.module {
+	if parent := confRel(l.desc + metaCtxParent); parent != l.module {
 		t.Fatalf("type descriptor parent = %#x, want the module descriptor at %#x", parent, l.module)
 	}
-	if kind := *(*uint32)(unsafe.Pointer(l.module + t34CtxFlags)) & 0x1f; kind != t34KindModule {
-		t.Fatalf("module descriptor kind = %d, want %d (ContextDescriptorKind::Module)", kind, t34KindModule)
+	if kind := *(*uint32)(unsafe.Pointer(l.module + metaCtxFlags)) & 0x1f; kind != metaKindModule {
+		t.Fatalf("module descriptor kind = %d, want %d (ContextDescriptorKind::Module)", kind, metaKindModule)
 	}
-	if got := t34CString(t33Rel(l.desc + t34TypeName)); got != spec.Name {
+	if got := metaCString(confRel(l.desc + metaTypeName)); got != spec.Name {
 		t.Fatalf("type descriptor name = %q, want %q", got, spec.Name)
 	}
-	if got := t34CString(t33Rel(l.module + t34ModuleName)); got != spec.Module {
+	if got := metaCString(confRel(l.module + metaModuleName)); got != spec.Module {
 		t.Fatalf("module descriptor name = %q, want %q", got, spec.Module)
 	}
 	return l
 }
 
-// t34CString reads a NUL-terminated string out of the layout.
-func t34CString(at uintptr) string {
+// metaCString reads a NUL-terminated string out of the layout.
+func metaCString(at uintptr) string {
 	if at == 0 {
 		return ""
 	}
@@ -122,13 +122,13 @@ func t34CString(at uintptr) string {
 	return string(b)
 }
 
-// t34CallLayoutSize calls t1cxLayoutSize with meta as both the metatype
+// metaCallLayoutSize calls t1cxLayoutSize with meta as both the metatype
 // argument and the generic argument for T, which is how a caller spells
 // t1cxLayoutSize(SomeType.self): a thin metatype value is the metadata
 // pointer, and the generic argument follows the formal arguments.
-func t34CallLayoutSize(t *testing.T, f t33Fixture, meta uintptr) uintptr {
+func metaCallLayoutSize(t *testing.T, f confFixture, meta uintptr) uintptr {
 	t.Helper()
-	res, err := swiftcall.Invoke(f.sym(t34LayoutSize), 0, 0,
+	res, err := swiftcall.Invoke(f.sym(metaLayoutSize), 0, 0,
 		[]swiftcall.Arg{swiftcall.Int(meta), swiftcall.Int(meta)})
 	if err != nil {
 		t.Fatalf("t1cxLayoutSize: %v", err)
@@ -143,11 +143,11 @@ func t34CallLayoutSize(t *testing.T, f t33Fixture, meta uintptr) uintptr {
 // executes.
 //
 // A compiler that changed how MemoryLayout<T>.size is emitted — or an offset
-// wrong in t34VWSize — fails here, where the cause is named, instead of
+// wrong in metaVWSize — fails here, where the cause is named, instead of
 // turning the probes below into a measurement of some other field.
 func TestT34LayoutSizeReadsValueWitnessSize(t *testing.T) {
-	f := t33Load(t)
-	metaReg, off, _, err := t34DecodeLayoutSizeRead(f.sym(t34LayoutSize))
+	f := confLoad(t)
+	metaReg, off, _, err := metaDecodeLayoutSizeRead(f.sym(metaLayoutSize))
 	if err != nil {
 		t.Fatalf("decode t1cxLayoutSize: %v", err)
 	}
@@ -155,14 +155,14 @@ func TestT34LayoutSizeReadsValueWitnessSize(t *testing.T) {
 		t.Fatalf("t1cxLayoutSize loads the value witness table from x%d, "+
 			"but this probe passes T's metadata in x1", metaReg)
 	}
-	if off != t34VWSize {
-		t.Fatalf("t1cxLayoutSize returns the word at value witness table +%d, want +%d (size)", off, t34VWSize)
+	if off != metaVWSize {
+		t.Fatalf("t1cxLayoutSize returns the word at value witness table +%d, want +%d (size)", off, metaVWSize)
 	}
 	t.Logf("t1cxLayoutSize returns [[x%d - %d] + %d], which is the size value witness",
-		metaReg, t34MetaVWTBack, off)
+		metaReg, metaVWTBack, off)
 }
 
-// t34DecodeLayoutSizeRead finds the two loads that make up t1cxLayoutSize's
+// metaDecodeLayoutSizeRead finds the two loads that make up t1cxLayoutSize's
 // answer: an LDUR of the value witness table from one word before the
 // metadata, and an LDR of the returned word out of that table. It returns the
 // register the metadata arrived in and the offset the answer was read from.
@@ -171,7 +171,7 @@ func TestT34LayoutSizeReadsValueWitnessSize(t *testing.T) {
 // because the body also spills its arguments and this is not trying to be a
 // disassembler. What it must not do is find nothing and report success, so
 // both loads are required and the second has to read through the first.
-func t34DecodeLayoutSizeRead(addr uintptr) (metaReg uint32, off uintptr, at uintptr, err error) {
+func metaDecodeLayoutSizeRead(addr uintptr) (metaReg uint32, off uintptr, at uintptr, err error) {
 	const (
 		ldurMask = 0xFFE00C00 // LDUR Xt, [Xn, #simm9]
 		ldurBits = 0xF8400000
@@ -188,7 +188,7 @@ func t34DecodeLayoutSizeRead(addr uintptr) (metaReg uint32, off uintptr, at uint
 			return 0, 0, 0, fmt.Errorf("returned after %d instructions without both loads", i)
 		case w&ldurMask == ldurBits:
 			imm := int32(w<<11) >> 23 // sign-extend imm9
-			if imm != -t34MetaVWTBack {
+			if imm != -metaVWTBack {
 				continue
 			}
 			metaReg, vwtReg, haveVWT = rn, rt, true
@@ -210,22 +210,22 @@ func t34DecodeLayoutSizeRead(addr uintptr) (metaReg uint32, off uintptr, at uint
 // own, and the two run in one process against two separate layouts, so neither
 // can be the other's cached answer.
 func TestT34ScratchMetadataSize(t *testing.T) {
-	f := t33Load(t)
-	for _, size := range t34Sizes {
+	f := confLoad(t)
+	for _, size := range metaSizes {
 		t.Run(fmt.Sprintf("size_%#x", size), func(t *testing.T) {
-			t34ResetFuncWitnessRecord()
-			spec := t34DefaultSpec(t, fmt.Sprintf("GoStruct%#x", size), size, t34StridePoison)
-			l := t34Build(t, f, spec)
+			metaResetFuncWitnessRecord()
+			spec := metaDefaultSpec(t, fmt.Sprintf("GoStruct%#x", size), size, metaStridePoison)
+			l := metaBuild(t, f, spec)
 
-			got := t34CallLayoutSize(t, f, l.metadata)
+			got := metaCallLayoutSize(t, f, l.metadata)
 			if got != size {
 				t.Fatalf("MemoryLayout<T>.size through scratch metadata = %#x, want %#x", got, size)
 			}
-			if got == t34StridePoison {
+			if got == metaStridePoison {
 				t.Fatalf("answer is the stride poison, so the read was not of the size witness")
 			}
-			if t34FuncWitnessCalls != 0 {
-				t.Fatalf("function value witnesses ran %d times; this probe reads a data witness only", t34FuncWitnessCalls)
+			if metaFuncWitnessCalls != 0 {
+				t.Fatalf("function value witnesses ran %d times; this probe reads a data witness only", metaFuncWitnessCalls)
 			}
 			t.Logf("scratch metadata %#x: Swift returned size %#x", l.metadata, got)
 		})
@@ -242,15 +242,15 @@ func TestT34ScratchMetadataSize(t *testing.T) {
 // exist in any image before this process started and cannot have been found in
 // one.
 func TestT34ScratchMetadataName(t *testing.T) {
-	f := t33Load(t)
+	f := confLoad(t)
 	rt := openSwiftUI(t)
 	getTypeName, err := rt.Symbol("swift_getTypeName")
 	if err != nil {
 		t.Fatalf("swift_getTypeName: %v", err)
 	}
 
-	spec := t34DefaultSpec(t, fmt.Sprintf("GoStruct%d", os.Getpid()), t34Sizes[0], t34StridePoison)
-	l := t34Build(t, f, spec)
+	spec := metaDefaultSpec(t, fmt.Sprintf("GoStruct%d", os.Getpid()), metaSizes[0], metaStridePoison)
+	l := metaBuild(t, f, spec)
 
 	// TypeNamePair is a pointer and a length, so the two returns are x0 and x1.
 	res, err := swiftcall.Invoke(getTypeName, 0, 0,
@@ -276,30 +276,30 @@ func TestT34ScratchMetadataName(t *testing.T) {
 // stride, or of the table generally, rather than of the field this probe
 // names.
 func TestT34ScratchMetadataAdjacentField(t *testing.T) {
-	f := t33Load(t)
-	t34ResetFuncWitnessRecord()
-	size := t34Sizes[0]
-	spec := t34DefaultSpec(t, "GoStructAdjacent", t34StridePoison, size)
-	l := t34Build(t, f, spec)
+	f := confLoad(t)
+	metaResetFuncWitnessRecord()
+	size := metaSizes[0]
+	spec := metaDefaultSpec(t, "GoStructAdjacent", metaStridePoison, size)
+	l := metaBuild(t, f, spec)
 
-	got := t34CallLayoutSize(t, f, l.metadata)
+	got := metaCallLayoutSize(t, f, l.metadata)
 	if got == size {
 		t.Fatalf("moving %#x to stride still produced %#x, so the answer does not come from the size witness", size, got)
 	}
-	if got != t34StridePoison {
-		t.Fatalf("size witness holds %#x but Swift returned %#x", uintptr(t34StridePoison), got)
+	if got != metaStridePoison {
+		t.Fatalf("size witness holds %#x but Swift returned %#x", uintptr(metaStridePoison), got)
 	}
-	if t34FuncWitnessCalls != 0 {
-		t.Fatalf("function value witnesses ran %d times", t34FuncWitnessCalls)
+	if metaFuncWitnessCalls != 0 {
+		t.Fatalf("function value witnesses ran %d times", metaFuncWitnessCalls)
 	}
-	t.Logf("with size = %#x and stride = %#x, Swift returned %#x", uintptr(t34StridePoison), size, got)
+	t.Logf("with size = %#x and stride = %#x, Swift returned %#x", uintptr(metaStridePoison), size, got)
 }
 
-// t34NilVWTReached is printed by the child only once it holds metadata whose
+// metaNilVWTReached is printed by the child only once it holds metadata whose
 // value witness pointer really is zero, and it carries the address of the
 // instruction that is going to read through it. Without the line, a child that
 // died for any other reason would be credited as the control.
-const t34NilVWTReached = "T34 scratch metadata: value witness pointer is 0x0, size load at "
+const metaNilVWTReached = "T34 scratch metadata: value witness pointer is 0x0, size load at "
 
 // TestT34ScratchMetadataNilWitnessTable is the other control, and it has to
 // fail differently from the adjacent-field one: that returns a defined wrong
@@ -309,7 +309,7 @@ const t34NilVWTReached = "T34 scratch metadata: value witness pointer is 0x0, si
 // "It crashed" is not the verdict. The child names the instruction before
 // running it, and this requires the crash to be at that instruction and to
 // have faulted on the size offset itself — a null value witness table plus
-// t34VWSize is exactly the address 0x40. A fatal signal is its own verdict
+// metaVWSize is exactly the address 0x40. A fatal signal is its own verdict
 // here as everywhere in this package, and it is never folded into "Swift did
 // not read the metadata".
 func TestT34ScratchMetadataNilWitnessTable(t *testing.T) {
@@ -317,44 +317,44 @@ func TestT34ScratchMetadataNilWitnessTable(t *testing.T) {
 	cmd.Env = append(os.Environ(), "SWIFTGO_T34_NIL_VWT=1")
 	out, err := cmd.CombinedOutput()
 
-	i := bytes.Index(out, []byte(t34NilVWTReached))
+	i := bytes.Index(out, []byte(metaNilVWTReached))
 	if i < 0 {
 		t.Fatalf("child never held metadata with a null value witness pointer: %v\n%s", err, out)
 	}
-	line := out[i+len(t34NilVWTReached):]
+	line := out[i+len(metaNilVWTReached):]
 	loadPC := string(bytes.SplitN(line, []byte("\n"), 2)[0])
 
-	if got := t33Verdict(out); got != "trapped" {
+	if got := confVerdict(out); got != "trapped" {
 		t.Fatalf("null value witness table = %q, want trapped\n%s", got, out)
 	}
 	if want := []byte("PC=" + loadPC + " "); !bytes.Contains(out, want) {
 		t.Fatalf("child trapped somewhere other than the size load at %s\n%s", loadPC, out)
 	}
-	if want := fmt.Sprintf("addr=%#x", uintptr(t34VWSize)); !bytes.Contains(out, []byte(want)) {
+	if want := fmt.Sprintf("addr=%#x", uintptr(metaVWSize)); !bytes.Contains(out, []byte(want)) {
 		t.Fatalf("child did not fault on the size offset (%s)\n%s", want, out)
 	}
-	t.Logf("null value witness table: trapped at the size load %s, faulting on %#x", loadPC, uintptr(t34VWSize))
+	t.Logf("null value witness table: trapped at the size load %s, faulting on %#x", loadPC, uintptr(metaVWSize))
 }
 
 func TestT34ScratchMetadataNilWitnessTableChild(t *testing.T) {
 	if os.Getenv("SWIFTGO_T34_NIL_VWT") == "" {
 		t.Skip("driven by TestT34ScratchMetadataNilWitnessTable")
 	}
-	f := t33Load(t)
-	spec := t34DefaultSpec(t, "GoStructNilVWT", t34Sizes[0], t34StridePoison)
-	l := t34Build(t, f, spec)
+	f := confLoad(t)
+	spec := metaDefaultSpec(t, "GoStructNilVWT", metaSizes[0], metaStridePoison)
+	l := metaBuild(t, f, spec)
 
-	_, _, loadPC, err := t34DecodeLayoutSizeRead(f.sym(t34LayoutSize))
+	_, _, loadPC, err := metaDecodeLayoutSizeRead(f.sym(metaLayoutSize))
 	if err != nil {
 		t.Fatalf("decode t1cxLayoutSize: %v", err)
 	}
 
-	*(*uintptr)(unsafe.Pointer(l.metadata - t34MetaVWTBack)) = 0
-	if got := *(*uintptr)(unsafe.Pointer(l.metadata - t34MetaVWTBack)); got != 0 {
+	*(*uintptr)(unsafe.Pointer(l.metadata - metaVWTBack)) = 0
+	if got := *(*uintptr)(unsafe.Pointer(l.metadata - metaVWTBack)); got != 0 {
 		t.Fatalf("value witness pointer is %#x, want 0", got)
 	}
-	fmt.Fprintf(os.Stderr, "%s%#x\n", t34NilVWTReached, loadPC)
+	fmt.Fprintf(os.Stderr, "%s%#x\n", metaNilVWTReached, loadPC)
 
-	got := t34CallLayoutSize(t, f, l.metadata)
-	fmt.Fprintf(os.Stderr, "%sreturned %#x\n", t33MarkerPrefix, got)
+	got := metaCallLayoutSize(t, f, l.metadata)
+	fmt.Fprintf(os.Stderr, "%sreturned %#x\n", confMarkerPrefix, got)
 }

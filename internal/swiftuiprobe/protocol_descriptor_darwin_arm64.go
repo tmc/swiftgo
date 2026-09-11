@@ -33,16 +33,16 @@ import (
 // them at :3354-3357 and counts them at :3372-3380:
 // GenericRequirementDescriptor[NumRequirementsInSignature] and then
 // ProtocolRequirement[NumRequirements]. Everything built here leaves the
-// requirement signature empty, so t35ProtoBytes is both the size of the fixed
+// requirement signature empty, so protoBytes is both the size of the fixed
 // part and the offset of the requirement array.
 const (
-	t35ProtoFlags      = 0
-	t35ProtoParent     = 4
-	t35ProtoName       = 8
-	t35ProtoNumSigReqs = 12
-	t35ProtoNumReqs    = 16
-	t35ProtoAssocNames = 20
-	t35ProtoBytes      = 24
+	protoFlags      = 0
+	protoParent     = 4
+	protoName       = 8
+	protoNumSigReqs = 12
+	protoNumReqs    = 16
+	protoAssocNames = 20
+	protoBytes      = 24
 )
 
 // TargetProtocolRequirement (swift/include/swift/ABI/Metadata.h:1850) is a
@@ -55,14 +55,14 @@ const (
 // SWIFT_COMPACT_ABSOLUTE_FUNCTION_POINTER (swift/include/swift/ABI/
 // TargetLayout.h:105-111), which is a wasm build, so one writer serves both.
 const (
-	t35ReqFlags = 0
-	t35ReqImpl  = 4
-	t35ReqSize  = 8
+	protoReqFlags = 0
+	protoReqImpl  = 4
+	protoReqSize  = 8
 )
 
 // ContextDescriptorKind::Protocol is 3
 // (swift/include/swift/ABI/MetadataValues.h:1850).
-const t35KindProtocol = 3
+const protoKindProtocol = 3
 
 // ProtocolRequirementFlags (swift/include/swift/ABI/MetadataValues.h:625): the
 // kind is the low four bits (KindMask, :642), IsInstanceMask is 0x10 (:643) and
@@ -72,21 +72,21 @@ const t35KindProtocol = 3
 // these rows exercise the DefaultFuncImplementation arm of the union rather
 // than the plain relative-pointer arm.
 const (
-	t35ReqKindMethod = 1
-	t35ReqIsInstance = 0x10
+	protoReqKindMethod = 1
+	protoReqIsInstance = 0x10
 )
 
-// t35ReqFlagsWord builds a requirement's flags word rather than copying one.
+// protoReqFlagsWord builds a requirement's flags word rather than copying one.
 // The kind decides which arm of the union getDefaultImplementation() reads and,
 // under ptrauth, which key initProtocolWitness signs the slot with
 // (Metadata.cpp:6500-6512). IsAsync is left clear, which is what keeps the
 // requirement on the function-pointer arm; the extra discriminator
 // (ExtraDiscriminatorShift, MetadataValues.h:645) is left zero because this
 // host is arm64 and nothing signs.
-func t35ReqFlagsWord(kind uint32, isInstance bool) uint32 {
+func protoReqFlagsWord(kind uint32, isInstance bool) uint32 {
 	f := kind & 0x0f
 	if isInstance {
-		f |= t35ReqIsInstance
+		f |= protoReqIsInstance
 	}
 	return f
 }
@@ -96,8 +96,8 @@ func t35ReqFlagsWord(kind uint32, isInstance bool) uint32 {
 // witness table into the descriptor's layout
 // (swift/include/swift/ABI/Metadata.h:3053-3061, :3065-3067).
 const (
-	t35ConfHasResilientWitnesses  = 1 << 16
-	t35ConfHasGenericWitnessTable = 1 << 17
+	protoConfHasResilientWitnesses  = 1 << 16
+	protoConfHasGenericWitnessTable = 1 << 17
 )
 
 // TargetGenericWitnessTable (swift/include/swift/ABI/Metadata.h:2703):
@@ -106,11 +106,11 @@ const (
 // words (:2716, :2733-2739), then a nullable compact function pointer
 // Instantiator (:2719-2726) and a nullable relative PrivateData (:2731).
 const (
-	t35GWTSize         = 0
-	t35GWTPrivateFlags = 2
-	t35GWTInstantiator = 4
-	t35GWTPrivateData  = 8
-	t35GWTBytes        = 12
+	protoGWTSize         = 0
+	protoGWTPrivateFlags = 2
+	protoGWTInstantiator = 4
+	protoGWTPrivateData  = 8
+	protoGWTBytes        = 12
 )
 
 // TargetResilientWitness (swift/include/swift/ABI/Metadata.h:2641) is a
@@ -120,67 +120,67 @@ const (
 // The header that precedes the array is TargetResilientWitnessesHeader
 // (:2810), a single uint32 count.
 const (
-	t35ResReq   = 0
-	t35ResImpl  = 4
-	t35ResBytes = 8
+	protoResReq   = 0
+	protoResImpl  = 4
+	protoResBytes = 8
 )
 
-// t35PoisonValue is what a Go implementation returns when no probe means it to
+// protoPoisonValue is what a Go implementation returns when no probe means it to
 // be reached. It is far outside the range any other implementation here
 // produces, so a slot that holds it names itself.
-const t35PoisonValue int64 = 0x7353735373537353
+const protoPoisonValue int64 = 0x7353735373537353
 
-// t35DefaultValue is what the implementation installed for requirement i
+// protoDefaultValue is what the implementation installed for requirement i
 // returns. The index is in the answer, so two slots holding two different
 // implementations produce two different numbers rather than two copies of one.
-func t35DefaultValue(i int) int64 { return int64(i)*1000 + 35 }
+func protoDefaultValue(i int) int64 { return int64(i)*1000 + 35 }
 
 var (
-	t35DefaultCbs   []uintptr
-	t35DefaultCalls []int
-	t35PoisonCb     uintptr
-	t35PoisonCalls  int
+	protoDefaultCbs   []uintptr
+	protoDefaultCalls []int
+	protoPoisonCb     uintptr
+	protoPoisonCalls  int
 )
 
-// t35DefaultImpl returns the address written into requirement i's
+// protoDefaultImpl returns the address written into requirement i's
 // DefaultImplementation. The implementations are distinct functions, not one
 // function called with an index: a runtime that installed the same address in
 // every slot has to fail the element-wise comparison, and it could not if the
 // probe wrote one address everywhere.
-func t35DefaultImpl(i int) uintptr {
-	for len(t35DefaultCbs) <= i {
-		n := len(t35DefaultCbs)
-		t35DefaultCbs = append(t35DefaultCbs, 0)
-		t35DefaultCalls = append(t35DefaultCalls, 0)
-		t35DefaultCbs[n] = purego.NewCallback(func() int64 {
-			t35DefaultCalls[n]++
-			return t35DefaultValue(n)
+func protoDefaultImpl(i int) uintptr {
+	for len(protoDefaultCbs) <= i {
+		n := len(protoDefaultCbs)
+		protoDefaultCbs = append(protoDefaultCbs, 0)
+		protoDefaultCalls = append(protoDefaultCalls, 0)
+		protoDefaultCbs[n] = purego.NewCallback(func() int64 {
+			protoDefaultCalls[n]++
+			return protoDefaultValue(n)
 		})
 	}
-	return t35DefaultCbs[i]
+	return protoDefaultCbs[i]
 }
 
-// t35PoisonImpl is the address a resilient witness offers when the probe
+// protoPoisonImpl is the address a resilient witness offers when the probe
 // expects the runtime to ignore it.
-func t35PoisonImpl() uintptr {
-	if t35PoisonCb == 0 {
-		t35PoisonCb = purego.NewCallback(func() int64 {
-			t35PoisonCalls++
-			return t35PoisonValue
+func protoPoisonImpl() uintptr {
+	if protoPoisonCb == 0 {
+		protoPoisonCb = purego.NewCallback(func() int64 {
+			protoPoisonCalls++
+			return protoPoisonValue
 		})
 	}
-	return t35PoisonCb
+	return protoPoisonCb
 }
 
-func t35ResetCallRecord() {
-	for i := range t35DefaultCalls {
-		t35DefaultCalls[i] = 0
+func protoResetCallRecord() {
+	for i := range protoDefaultCalls {
+		protoDefaultCalls[i] = 0
 	}
-	t35PoisonCalls = 0
+	protoPoisonCalls = 0
 }
 
-// t35Rel writes a four-byte relative direct pointer at field.
-func t35Rel(field, target uintptr) error {
+// protoRel writes a four-byte relative direct pointer at field.
+func protoRel(field, target uintptr) error {
 	if target == 0 {
 		*(*int32)(unsafe.Pointer(field)) = 0
 		return nil
@@ -193,8 +193,8 @@ func t35Rel(field, target uintptr) error {
 	return nil
 }
 
-// t35ProtoSpec describes the protocol to build.
-type t35ProtoSpec struct {
+// protoSpec describes the protocol to build.
+type protoSpec struct {
 	Name   string
 	Parent uintptr // a module context descriptor, or 0 for a top-level context
 
@@ -210,8 +210,8 @@ type t35ProtoSpec struct {
 	DeclaredCount int
 }
 
-// t35Protocol is where t35BuildProtocol put each piece.
-type t35Protocol struct {
+// scratchProtocol is where buildScratchProtocol put each piece.
+type scratchProtocol struct {
 	desc  uintptr // the protocol descriptor
 	reqs  uintptr // the first requirement row
 	rows  int     // rows actually laid out
@@ -225,15 +225,15 @@ type t35Protocol struct {
 // address the runtime will reject, and it has to be a real address in this
 // layout rather than a wild one, or the control would be testing something
 // else.
-func (p t35Protocol) req(i int) uintptr { return p.reqs + uintptr(i)*t35ReqSize }
+func (p scratchProtocol) req(i int) uintptr { return p.reqs + uintptr(i)*protoReqSize }
 
-// t35BuildProtocol writes a protocol descriptor, its requirement rows and its
+// buildScratchProtocol writes a protocol descriptor, its requirement rows and its
 // name into mem.
 //
 // The requirement signature is left empty, so the ProtocolRequirement array
-// begins at t35ProtoBytes: with NumRequirementsInSignature zero there are no
+// begins at protoBytes: with NumRequirementsInSignature zero there are no
 // GenericRequirementDescriptors between the fixed fields and the rows.
-func t35BuildProtocol(mem, size uintptr, spec t35ProtoSpec) (t35Protocol, error) {
+func buildScratchProtocol(mem, size uintptr, spec protoSpec) (scratchProtocol, error) {
 	rows := len(spec.Defaults)
 	count := spec.DeclaredCount
 	if count == 0 {
@@ -241,14 +241,14 @@ func t35BuildProtocol(mem, size uintptr, spec t35ProtoSpec) (t35Protocol, error)
 	}
 	name := []byte(spec.Name + "\x00")
 
-	reqsOff := uintptr(t35ProtoBytes)
-	nameOff := reqsOff + uintptr(rows)*t35ReqSize
+	reqsOff := uintptr(protoBytes)
+	nameOff := reqsOff + uintptr(rows)*protoReqSize
 	end := nameOff + uintptr(len(name))
 	if end > size {
-		return t35Protocol{}, fmt.Errorf("scratch protocol needs %d bytes, have %d", end, size)
+		return scratchProtocol{}, fmt.Errorf("scratch protocol needs %d bytes, have %d", end, size)
 	}
 
-	p := t35Protocol{
+	p := scratchProtocol{
 		desc:  mem,
 		reqs:  mem + reqsOff,
 		rows:  rows,
@@ -269,39 +269,39 @@ func t35BuildProtocol(mem, size uintptr, spec t35ProtoSpec) (t35Protocol, error)
 	// class-bound, IsResilient (:2140) clear says it is not, and
 	// SpecialProtocolKind (:2143) zero says it is not Error or any other
 	// special protocol.
-	put32(p.desc+t35ProtoFlags, t34CtxFlagsWord(t35KindProtocol))
-	if err := t35Rel(p.desc+t35ProtoParent, spec.Parent); err != nil {
-		return t35Protocol{}, fmt.Errorf("Parent: %w", err)
+	put32(p.desc+protoFlags, metaCtxFlagsWord(protoKindProtocol))
+	if err := protoRel(p.desc+protoParent, spec.Parent); err != nil {
+		return scratchProtocol{}, fmt.Errorf("Parent: %w", err)
 	}
-	if err := t35Rel(p.desc+t35ProtoName, p.name); err != nil {
-		return t35Protocol{}, fmt.Errorf("Name: %w", err)
+	if err := protoRel(p.desc+protoName, p.name); err != nil {
+		return scratchProtocol{}, fmt.Errorf("Name: %w", err)
 	}
-	put32(p.desc+t35ProtoNumSigReqs, 0)
-	put32(p.desc+t35ProtoNumReqs, uint32(count))
+	put32(p.desc+protoNumSigReqs, 0)
+	put32(p.desc+protoNumReqs, uint32(count))
 	// AssociatedTypeNames is nullable (Metadata.h:3398) and left null: no row
 	// here is an associated type requirement.
-	put32(p.desc+t35ProtoAssocNames, 0)
+	put32(p.desc+protoAssocNames, 0)
 
 	for i, impl := range spec.Defaults {
 		row := p.req(i)
-		put32(row+t35ReqFlags, t35ReqFlagsWord(t35ReqKindMethod, true))
-		if err := t35Rel(row+t35ReqImpl, impl); err != nil {
-			return t35Protocol{}, fmt.Errorf("requirement %d DefaultImplementation: %w", i, err)
+		put32(row+protoReqFlags, protoReqFlagsWord(protoReqKindMethod, true))
+		if err := protoRel(row+protoReqImpl, impl); err != nil {
+			return scratchProtocol{}, fmt.Errorf("requirement %d DefaultImplementation: %w", i, err)
 		}
 	}
 	return p, nil
 }
 
-// t35ResilientWitness is one entry of the conformance's resilient witness
+// protoResilientWitness is one entry of the conformance's resilient witness
 // array. Requirement is the absolute address of a requirement row, or zero to
 // write a null pointer — the case Metadata.cpp:6598 skips.
-type t35ResilientWitness struct {
+type protoResilientWitness struct {
 	Requirement uintptr
 	Impl        uintptr
 }
 
-// t35ConfSpec describes the conformance to build.
-type t35ConfSpec struct {
+// scratchConfSpec describes the conformance to build.
+type scratchConfSpec struct {
 	Protocol uintptr
 	TypeDesc uintptr
 
@@ -314,7 +314,7 @@ type t35ConfSpec struct {
 	// which is what lets the defaults loop fill it.
 	Pattern []uintptr
 
-	Resilient []t35ResilientWitness
+	Resilient []protoResilientWitness
 
 	// RequiresInstantiation sets the low bit of the generic witness table's
 	// private-size word (Metadata.h:2733-2739). It is the only one of the five
@@ -325,8 +325,8 @@ type t35ConfSpec struct {
 	RequiresInstantiation bool
 }
 
-// t35Conformance is where t35BuildConformance put each piece.
-type t35Conformance struct {
+// scratchConformance is where buildScratchConformance put each piece.
+type scratchConformance struct {
 	record  uintptr
 	desc    uintptr
 	gwt     uintptr
@@ -335,7 +335,7 @@ type t35Conformance struct {
 	end     uintptr
 }
 
-// t35BuildConformance writes a conformance record, its descriptor, the
+// buildScratchConformance writes a conformance record, its descriptor, the
 // resilient witness array and header, the generic witness table and the witness
 // table pattern into mem.
 //
@@ -346,39 +346,39 @@ type t35Conformance struct {
 // forgotten — then ResilientWitnessesHeader, then ResilientWitness[N], then
 // GenericWitnessTable. Every one of those counts is a function of the flags
 // word (:3046-3070), so the flags below and the bytes below have to agree.
-func t35BuildConformance(mem, size uintptr, spec t35ConfSpec) (t35Conformance, error) {
+func buildScratchConformance(mem, size uintptr, spec scratchConfSpec) (scratchConformance, error) {
 	const (
 		recordOff = 0
 		descOff   = 8
 	)
-	flags := uint32(t35ConfHasGenericWitnessTable)
+	flags := uint32(protoConfHasGenericWitnessTable)
 	// TypeReferenceKind = DirectTypeDescriptor (MetadataValues.h:494), because
 	// TypeRef points straight at the conforming type's context descriptor.
 	// IsRetroactive, IsSynthesizedNonUnique, the two conditional counts,
 	// IsConformanceOfProtocol and HasGlobalActorIsolation are all clear, and
 	// each of those keeps a trailing object out of the layout.
-	off := uintptr(descOff + t33DescSize)
+	off := uintptr(descOff + confDescSize)
 	if len(spec.Resilient) > 0 {
-		flags |= t35ConfHasResilientWitnesses
+		flags |= protoConfHasResilientWitnesses
 	}
 	var headerOff, resOff uintptr
 	if len(spec.Resilient) > 0 {
 		headerOff = off
 		off += 4
 		resOff = off
-		off += uintptr(len(spec.Resilient)) * t35ResBytes
+		off += uintptr(len(spec.Resilient)) * protoResBytes
 	}
 	gwtOff := off
-	off += t35GWTBytes
+	off += protoGWTBytes
 
 	patternOff := (off + 7) &^ 7
 	words := len(spec.Pattern) + 1
 	end := patternOff + uintptr(words)*8
 	if end > size {
-		return t35Conformance{}, fmt.Errorf("scratch conformance needs %d bytes, have %d", end, size)
+		return scratchConformance{}, fmt.Errorf("scratch conformance needs %d bytes, have %d", end, size)
 	}
 
-	l := t35Conformance{
+	l := scratchConformance{
 		record:  mem + recordOff,
 		desc:    mem + descOff,
 		gwt:     mem + gwtOff,
@@ -391,40 +391,40 @@ func t35BuildConformance(mem, size uintptr, spec t35ConfSpec) (t35Conformance, e
 	put16 := func(at uintptr, v uint16) { *(*uint16)(unsafe.Pointer(at)) = v }
 	putPtr := func(at uintptr, v uintptr) { *(*uintptr)(unsafe.Pointer(at)) = v }
 
-	if err := t35Rel(l.desc+t33OffProtocol, spec.Protocol); err != nil {
-		return t35Conformance{}, fmt.Errorf("Protocol: %w", err)
+	if err := protoRel(l.desc+confOffProtocol, spec.Protocol); err != nil {
+		return scratchConformance{}, fmt.Errorf("Protocol: %w", err)
 	}
 	// Protocol is a relative INDIRECTABLE pointer (Metadata.h:2881, and
 	// RelativePointer.h:242-243), so an odd delta would be read as the address
 	// of a pointer to load rather than as the descriptor itself.
-	if raw := *(*int32)(unsafe.Pointer(l.desc + t33OffProtocol)); raw&1 != 0 {
-		return t35Conformance{}, fmt.Errorf("Protocol delta %#x has the indirect bit set", raw)
+	if raw := *(*int32)(unsafe.Pointer(l.desc + confOffProtocol)); raw&1 != 0 {
+		return scratchConformance{}, fmt.Errorf("Protocol delta %#x has the indirect bit set", raw)
 	}
-	if err := t35Rel(l.desc+t33OffTypeRef, spec.TypeDesc); err != nil {
-		return t35Conformance{}, fmt.Errorf("TypeRef: %w", err)
+	if err := protoRel(l.desc+confOffTypeRef, spec.TypeDesc); err != nil {
+		return scratchConformance{}, fmt.Errorf("TypeRef: %w", err)
 	}
-	if err := t35Rel(l.desc+t33OffWitness, l.pattern); err != nil {
-		return t35Conformance{}, fmt.Errorf("WitnessTablePattern: %w", err)
+	if err := protoRel(l.desc+confOffWitness, l.pattern); err != nil {
+		return scratchConformance{}, fmt.Errorf("WitnessTablePattern: %w", err)
 	}
-	put32(l.desc+t33OffFlags, flags)
+	put32(l.desc+confOffFlags, flags)
 
 	if len(spec.Resilient) > 0 {
 		put32(mem+headerOff, uint32(len(spec.Resilient)))
 		for i, w := range spec.Resilient {
-			row := mem + resOff + uintptr(i)*t35ResBytes
-			if err := t35Rel(row+t35ResReq, w.Requirement); err != nil {
-				return t35Conformance{}, fmt.Errorf("resilient witness %d Requirement: %w", i, err)
+			row := mem + resOff + uintptr(i)*protoResBytes
+			if err := protoRel(row+protoResReq, w.Requirement); err != nil {
+				return scratchConformance{}, fmt.Errorf("resilient witness %d Requirement: %w", i, err)
 			}
-			if raw := *(*int32)(unsafe.Pointer(row + t35ResReq)); raw&1 != 0 {
-				return t35Conformance{}, fmt.Errorf("resilient witness %d Requirement delta %#x has the indirect bit set", i, raw)
+			if raw := *(*int32)(unsafe.Pointer(row + protoResReq)); raw&1 != 0 {
+				return scratchConformance{}, fmt.Errorf("resilient witness %d Requirement delta %#x has the indirect bit set", i, raw)
 			}
-			if err := t35Rel(row+t35ResImpl, w.Impl); err != nil {
-				return t35Conformance{}, fmt.Errorf("resilient witness %d Impl: %w", i, err)
+			if err := protoRel(row+protoResImpl, w.Impl); err != nil {
+				return scratchConformance{}, fmt.Errorf("resilient witness %d Impl: %w", i, err)
 			}
 		}
 	}
 
-	put16(l.gwt+t35GWTSize, uint16(words))
+	put16(l.gwt+protoGWTSize, uint16(words))
 	var priv uint16
 	if spec.RequiresInstantiation {
 		priv |= 1
@@ -432,14 +432,14 @@ func t35BuildConformance(mem, size uintptr, spec t35ConfSpec) (t35Conformance, e
 	// The private size is zero, so nothing is allocated before the address
 	// point and no conditional requirement has anywhere to be stored — which is
 	// consistent with the flags word declaring no conditional requirements.
-	put16(l.gwt+t35GWTPrivateFlags, priv)
+	put16(l.gwt+protoGWTPrivateFlags, priv)
 	// Instantiator is nullable and null: nothing runs after the copy.
-	put32(l.gwt+t35GWTInstantiator, 0)
+	put32(l.gwt+protoGWTInstantiator, 0)
 	// PrivateData null sends getCache to the global cache keyed on this
 	// generic witness table (Metadata.cpp:6418-6430) instead of to the
 	// preallocated per-conformance one, and keeps getNondependentWitnessTable
 	// (:6836-6838) out of the path.
-	put32(l.gwt+t35GWTPrivateData, 0)
+	put32(l.gwt+protoGWTPrivateData, 0)
 
 	// Word zero of the pattern is the conformance descriptor
 	// (TargetWitnessTable's only member, Metadata.h:1885-1895), which
@@ -450,8 +450,8 @@ func t35BuildConformance(mem, size uintptr, spec t35ConfSpec) (t35Conformance, e
 		putPtr(l.pattern+uintptr(i+1)*8, w)
 	}
 
-	if err := t35Rel(l.record, l.desc); err != nil {
-		return t35Conformance{}, fmt.Errorf("record: %w", err)
+	if err := protoRel(l.record, l.desc); err != nil {
+		return scratchConformance{}, fmt.Errorf("record: %w", err)
 	}
 	return l, nil
 }

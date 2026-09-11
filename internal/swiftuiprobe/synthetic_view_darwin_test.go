@@ -59,14 +59,14 @@ func TestT33SwiftRegistrationSections(t *testing.T) {
 // that happens to hold: an mmap placed near the image is always in range, and
 // the unhinted allocation is only reported.
 func TestT33GoHeapRelativeRange(t *testing.T) {
-	f := t33Load(t)
+	f := confLoad(t)
 	inRange, out := 0, 0
 	for i := 0; i < 16; i++ {
-		mem := t33Malloc(32)
+		mem := confMalloc(32)
 		if mem == 0 {
 			t.Fatal("T33 calloc")
 		}
-		if t33Fits(int64(f.conformance) - int64(mem)) {
+		if confFits(int64(f.conformance) - int64(mem)) {
 			inRange++
 		} else {
 			out++
@@ -74,8 +74,8 @@ func TestT33GoHeapRelativeRange(t *testing.T) {
 	}
 	t.Logf("unhinted calloc within int32 of the image: %d in range, %d out of range", inRange, out)
 
-	near := t33NearAlloc(t, f.conformance, 0x1000)
-	if d := int64(f.conformance) - int64(near); !t33Fits(d) {
+	near := confNearAlloc(t, f.conformance, 0x1000)
+	if d := int64(f.conformance) - int64(near); !confFits(d) {
 		t.Fatalf("hinted mapping %#x is %d bytes from the image, outside int32 range", near, d)
 	}
 }

@@ -20,7 +20,7 @@ import (
 // path: a conclusion drawn here transfers to a constructed record only for the
 // fields this test actually rewrites.
 func TestT33ControlWellFormedHeapRecord(t *testing.T) {
-	f := t33Load(t)
+	f := confLoad(t)
 
 	// Pre-registration: the nonconformer must genuinely not conform, so that a
 	// later positive answer can only have come from the registered record.
@@ -29,14 +29,14 @@ func TestT33ControlWellFormedHeapRecord(t *testing.T) {
 		t.Fatalf("pre-registration conformance = %#x, %v; want nil", before.R1, err)
 	}
 
-	mem := t33NearAlloc(t, f.conformance, 0x1000)
+	mem := confNearAlloc(t, f.conformance, 0x1000)
 	desc := mem + 8
 	t.Logf("record = %#x descriptor = %#x image conformance = %#x", mem, desc, f.conformance)
 
 	rel := func(field, target uintptr) {
 		t.Helper()
 		d := int64(target) - int64(field)
-		if !t33Fits(d) {
+		if !confFits(d) {
 			t.Fatalf("relative pointer %#x -> %#x is outside int32 range", field, target)
 		}
 		*(*int32)(unsafe.Pointer(field)) = int32(d)
@@ -50,18 +50,18 @@ func TestT33ControlWellFormedHeapRecord(t *testing.T) {
 		t.Fatalf("Protocol relative offset %#x has the indirect bit set", raw)
 	}
 	rel(desc+4, f.nonconfDesc)
-	rel(desc+8, t33Rel(f.conformance+8))
+	rel(desc+8, confRel(f.conformance+8))
 	*(*uint32)(unsafe.Pointer(desc + 12)) = *(*uint32)(unsafe.Pointer(f.conformance + 12))
 	rel(mem, desc)
 
-	t33DumpDescriptor(t, "well-formed heap descriptor", desc)
-	if got, _ := t33RelIndirectable(desc + 0); got != f.protocol {
+	confDumpDescriptor(t, "well-formed heap descriptor", desc)
+	if got, _ := confRelIndirectable(desc + 0); got != f.protocol {
 		t.Fatalf("Protocol resolves to %#x, want %#x", got, f.protocol)
 	}
-	if got := t33Rel(desc + 4); got != f.nonconfDesc {
+	if got := confRel(desc + 4); got != f.nonconfDesc {
 		t.Fatalf("TypeRef resolves to %#x, want %#x", got, f.nonconfDesc)
 	}
-	if got := t33Rel(mem); got != desc {
+	if got := confRel(mem); got != desc {
 		t.Fatalf("record entry resolves to %#x, want %#x", got, desc)
 	}
 
@@ -76,7 +76,7 @@ func TestT33ControlWellFormedHeapRecord(t *testing.T) {
 		t.Fatalf("well-formed heap record was not discoverable")
 	}
 	t.Logf("post-registration witness table = %#x", after.R1)
-	if want := t33Rel(f.conformance + 8); after.R1 != want {
+	if want := confRel(f.conformance + 8); after.R1 != want {
 		t.Logf("note: witness table %#x differs from the cloned conformance's %#x", after.R1, want)
 	}
 }

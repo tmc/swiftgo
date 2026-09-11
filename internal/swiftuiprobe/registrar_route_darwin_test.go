@@ -41,7 +41,7 @@ var t41MmapFn func(addr, length uintptr, prot, flags, fd int32, offset int64) ui
 var t41LibSystem uintptr
 
 // t41NearAlloc reserves zeroed bytes within int32 range of hint, same
-// discipline as t33NearAlloc but taking a testT.
+// discipline as confNearAlloc but taking a testT.
 func t41NearAlloc(t testT, hint, n uintptr) uintptr {
 	t.Helper()
 	if t41MmapFn == nil {

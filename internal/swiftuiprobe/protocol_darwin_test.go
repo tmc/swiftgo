@@ -51,7 +51,7 @@ import (
 // mutates process-global runtime state stays uncommitted for review — this file
 // is not committable.
 
-// t35Register registers the scene's conformance and returns the witness table
+// protoRegister registers the scene's conformance and returns the witness table
 // the runtime hands back for the scene's type.
 //
 // The pre-registration question is what makes the answer mean anything: the
@@ -59,7 +59,7 @@ import (
 // this record and not a coincidence. The compiler's protocol is asked about too,
 // before and after, and has to stay nil — a scratch type must not acquire a
 // conformance to SwiftwitnessyShapes because this file registered something.
-func t35Register(t *testing.T, f t33Fixture, sc t35Scene) uintptr {
+func protoRegister(t *testing.T, f confFixture, sc scratchScene) uintptr {
 	t.Helper()
 	ask := func(protocol uintptr) uintptr {
 		r, err := swiftcall.Invoke(f.conformsFn, 0, 0,
@@ -112,17 +112,17 @@ func t35Register(t *testing.T, f t33Fixture, sc t35Scene) uintptr {
 //     in the protocol's requirement rows, as relative offsets, and nowhere
 //     else.
 func TestT35DefaultsInstalledFromGoProtocol(t *testing.T) {
-	f := t33Load(t)
+	f := confLoad(t)
 	const n = 3
 	defaults := make([]uintptr, n)
 	for i := range defaults {
-		defaults[i] = t35DefaultImpl(i)
+		defaults[i] = protoDefaultImpl(i)
 	}
 
-	sc := t35BuildScene(t, "GoDefaultsConformer",
-		t35ProtoSpec{Name: t35ScratchProtoName(), Defaults: defaults},
-		func(p t35Protocol, ty t34Type) t35ConfSpec {
-			return t35ConfSpec{
+	sc := buildScratchScene(t, "GoDefaultsConformer",
+		protoSpec{Name: protoScratchName(), Defaults: defaults},
+		func(p scratchProtocol, ty metaType) scratchConfSpec {
+			return scratchConfSpec{
 				Protocol:              p.desc,
 				TypeDesc:              ty.desc,
 				RequiresInstantiation: true,
@@ -132,23 +132,23 @@ func TestT35DefaultsInstalledFromGoProtocol(t *testing.T) {
 		t.Fatalf("pattern is %d words, want 1; every requirement slot must start null", sc.conf.words)
 	}
 	for i, d := range defaults {
-		if t35BlockHolds(sc.conf.record, sc.conf.end, d) {
+		if protoBlockHolds(sc.conf.record, sc.conf.end, d) {
 			t.Fatalf("implementation %d (%#x) appears in the conformance's bytes; an installed word equal to it would not name the protocol", i, d)
 		}
 	}
-	t.Logf("scratch protocol %q at %#x: %d requirements, rows at %#x", t35ScratchProtoName(), sc.prot.desc, sc.prot.count, sc.prot.reqs)
+	t.Logf("scratch protocol %q at %#x: %d requirements, rows at %#x", protoScratchName(), sc.prot.desc, sc.prot.count, sc.prot.reqs)
 
-	table := t35Register(t, f, sc)
+	table := protoRegister(t, f, sc)
 
 	if table == sc.conf.pattern {
 		t.Fatalf("the runtime returned the pattern at %#x; nothing was instantiated and nothing read the protocol", table)
 	}
-	if got := t33WitnessWord(table, 0); got != sc.conf.desc {
+	if got := confWitnessWord(table, 0); got != sc.conf.desc {
 		t.Fatalf("instantiated table word 0 = %#x, want the conformance descriptor at %#x", got, sc.conf.desc)
 	}
 	got := make([]uintptr, n)
 	for i := range got {
-		got[i] = t33WitnessWord(table, i+1)
+		got[i] = confWitnessWord(table, i+1)
 	}
 	for i := range got {
 		if got[i] != defaults[i] {
@@ -162,17 +162,17 @@ func TestT35DefaultsInstalledFromGoProtocol(t *testing.T) {
 	// calling Go and is NOT evidence of a Swift consumer — the consumer at this
 	// rung is the instantiator above. It is here because "the slot holds the
 	// right address" and "the slot holds something callable" are two claims.
-	t35ResetCallRecord()
+	protoResetCallRecord()
 	for i := range got {
 		r, err := swiftcall.Invoke(got[i], 0, 0, nil)
 		if err != nil {
 			t.Fatalf("call the witness installed in slot %d: %v", i+1, err)
 		}
-		if want := t35DefaultValue(i); int64(r.R1) != want {
+		if want := protoDefaultValue(i); int64(r.R1) != want {
 			t.Fatalf("the witness installed in slot %d returned %d, want %d", i+1, int64(r.R1), want)
 		}
-		if t35DefaultCalls[i] != 1 {
-			t.Fatalf("implementation %d ran %d times, want exactly 1", i, t35DefaultCalls[i])
+		if protoDefaultCalls[i] != 1 {
+			t.Fatalf("implementation %d ran %d times, want exactly 1", i, protoDefaultCalls[i])
 		}
 	}
 }
@@ -197,22 +197,22 @@ func TestT35DefaultsInstalledFromGoProtocol(t *testing.T) {
 // A single configuration would prove nothing here. The claim lives on the
 // difference.
 func TestT35RequirementCountChangesPath(t *testing.T) {
-	f := t33Load(t)
+	f := confLoad(t)
 	const rows = 4
 	defaults := make([]uintptr, rows)
 	for i := range defaults {
-		defaults[i] = t35DefaultImpl(i)
+		defaults[i] = protoDefaultImpl(i)
 	}
 	// Pattern witnesses are distinct from every default, so a slot's contents
 	// name where they came from.
-	pattern := []uintptr{t35DefaultImpl(10), t35DefaultImpl(11), t35DefaultImpl(12)}
+	pattern := []uintptr{protoDefaultImpl(10), protoDefaultImpl(11), protoDefaultImpl(12)}
 
-	build := func(t *testing.T, declared int) t35Scene {
+	build := func(t *testing.T, declared int) scratchScene {
 		t.Helper()
-		return t35BuildScene(t, fmt.Sprintf("GoCountConformer%d", declared),
-			t35ProtoSpec{Name: t35ScratchProtoName(), Defaults: defaults, DeclaredCount: declared},
-			func(p t35Protocol, ty t34Type) t35ConfSpec {
-				return t35ConfSpec{
+		return buildScratchScene(t, fmt.Sprintf("GoCountConformer%d", declared),
+			protoSpec{Name: protoScratchName(), Defaults: defaults, DeclaredCount: declared},
+			func(p scratchProtocol, ty metaType) scratchConfSpec {
+				return scratchConfSpec{
 					Protocol:              p.desc,
 					TypeDesc:              ty.desc,
 					Pattern:               pattern,
@@ -221,14 +221,14 @@ func TestT35RequirementCountChangesPath(t *testing.T) {
 			})
 	}
 
-	var shapes [2]t35Shape
+	var shapes [2]protoShape
 	var tables [2]uintptr
-	var scenes [2]t35Scene
+	var scenes [2]scratchScene
 
 	t.Run("NumRequirements matches the pattern", func(t *testing.T) {
 		sc := build(t, 3)
-		scenes[0], shapes[0] = sc, t35ShapeOf(sc)
-		table := t35Register(t, f, sc)
+		scenes[0], shapes[0] = sc, protoShapeOf(sc)
+		table := protoRegister(t, f, sc)
 		tables[0] = table
 		if table != sc.conf.pattern {
 			t.Fatalf("runtime returned %#x, want the pattern at %#x: with WitnessTableSizeInWords == NumRequirements+1 and nothing else set, doesNotRequireInstantiation must hold", table, sc.conf.pattern)
@@ -238,18 +238,18 @@ func TestT35RequirementCountChangesPath(t *testing.T) {
 
 	t.Run("NumRequirements one past the pattern", func(t *testing.T) {
 		sc := build(t, 4)
-		scenes[1], shapes[1] = sc, t35ShapeOf(sc)
-		table := t35Register(t, f, sc)
+		scenes[1], shapes[1] = sc, protoShapeOf(sc)
+		table := protoRegister(t, f, sc)
 		tables[1] = table
 		if table == sc.conf.pattern {
 			t.Fatalf("runtime returned the pattern at %#x; incrementing NumRequirements did not change the path", table)
 		}
 		for i, want := range pattern {
-			if got := t33WitnessWord(table, i+1); got != want {
+			if got := confWitnessWord(table, i+1); got != want {
 				t.Fatalf("instantiated slot %d = %#x, want the pattern's witness %#x", i+1, got, want)
 			}
 		}
-		if got, want := t33WitnessWord(table, 4), defaults[3]; got != want {
+		if got, want := confWitnessWord(table, 4), defaults[3]; got != want {
 			t.Fatalf("instantiated slot 4 = %#x, want the fourth row's DefaultImplementation %#x; the pattern never mentioned this slot", got, want)
 		}
 		t.Logf("NumRequirements = 4, pattern = 4 words: the runtime instantiated a table at %#x and filled slot 4 from the protocol", table)
@@ -261,8 +261,8 @@ func TestT35RequirementCountChangesPath(t *testing.T) {
 	if fmt.Sprint(shapes[0]) != fmt.Sprint(shapes[1]) {
 		t.Fatalf("the two configurations differ in more than NumRequirements:\n A = %+v\n B = %+v", shapes[0], shapes[1])
 	}
-	a := *(*uint32)(unsafe.Pointer(scenes[0].prot.desc + t35ProtoNumReqs))
-	b := *(*uint32)(unsafe.Pointer(scenes[1].prot.desc + t35ProtoNumReqs))
+	a := *(*uint32)(unsafe.Pointer(scenes[0].prot.desc + protoNumReqs))
+	b := *(*uint32)(unsafe.Pointer(scenes[1].prot.desc + protoNumReqs))
 	if a != 3 || b != 4 {
 		t.Fatalf("NumRequirements = %d and %d, want 3 and 4", a, b)
 	}
@@ -287,47 +287,47 @@ func TestT35RequirementCountChangesPath(t *testing.T) {
 // because a runtime that ignored resilient witnesses entirely would also reject
 // it; the in-bounds case is what shows the witness would have been installed.
 func TestT35NullRequirementIsSkipped(t *testing.T) {
-	f := t33Load(t)
+	f := confLoad(t)
 	const n = 3
 	defaults := make([]uintptr, n)
 	for i := range defaults {
-		defaults[i] = t35DefaultImpl(i)
+		defaults[i] = protoDefaultImpl(i)
 	}
-	poison := t35PoisonImpl()
+	poison := protoPoisonImpl()
 
 	// Slot 2 of the table is requirement row 1; that is the slot the in-bounds
 	// case aims at and the one the null case must see filled by the default.
 	const aimed = 1
 
-	run := func(t *testing.T, name string, pick func(t35Protocol) uintptr) []uintptr {
+	run := func(t *testing.T, name string, pick func(scratchProtocol) uintptr) []uintptr {
 		t.Helper()
-		sc := t35BuildScene(t, name,
-			t35ProtoSpec{Name: t35ScratchProtoName(), Defaults: defaults},
-			func(p t35Protocol, ty t34Type) t35ConfSpec {
-				return t35ConfSpec{
+		sc := buildScratchScene(t, name,
+			protoSpec{Name: protoScratchName(), Defaults: defaults},
+			func(p scratchProtocol, ty metaType) scratchConfSpec {
+				return scratchConfSpec{
 					Protocol:              p.desc,
 					TypeDesc:              ty.desc,
 					RequiresInstantiation: true,
-					Resilient: []t35ResilientWitness{{
+					Resilient: []protoResilientWitness{{
 						Requirement: pick(p),
 						Impl:        poison,
 					}},
 				}
 			})
-		table := t35Register(t, f, sc)
+		table := protoRegister(t, f, sc)
 		if table == sc.conf.pattern {
 			t.Fatalf("runtime returned the pattern at %#x; a resilient witness must force instantiation (Metadata.cpp:6444-6446)", table)
 		}
 		got := make([]uintptr, n)
 		for i := range got {
-			got[i] = t33WitnessWord(table, i+1)
+			got[i] = confWitnessWord(table, i+1)
 		}
 		return got
 	}
 
 	var skipped, installed []uintptr
 	t.Run("null requirement descriptor", func(t *testing.T) {
-		skipped = run(t, "GoNullReqConformer", func(t35Protocol) uintptr { return 0 })
+		skipped = run(t, "GoNullReqConformer", func(scratchProtocol) uintptr { return 0 })
 		for i := range skipped {
 			if skipped[i] != defaults[i] {
 				t.Fatalf("with a null requirement descriptor the table holds %#x, want the protocol's defaults %#x", skipped, defaults)
@@ -337,7 +337,7 @@ func TestT35NullRequirementIsSkipped(t *testing.T) {
 	})
 
 	t.Run("requirement descriptor in bounds", func(t *testing.T) {
-		installed = run(t, "GoInBoundsReqConformer", func(p t35Protocol) uintptr { return p.req(aimed) })
+		installed = run(t, "GoInBoundsReqConformer", func(p scratchProtocol) uintptr { return p.req(aimed) })
 		for i := range installed {
 			want := defaults[i]
 			if i == aimed {
@@ -360,14 +360,14 @@ func TestT35NullRequirementIsSkipped(t *testing.T) {
 		aimed, aimed+1, skipped[aimed], installed[aimed])
 }
 
-// t35OOBReached is the child's progress line. It carries the two pointers the
+// protoOOBReached is the child's progress line. It carries the two pointers the
 // runtime is about to print back, so the parent asserts identity rather than
 // "something aborted".
-const t35OOBReached = "T35 out-of-bounds: genericTable="
+const protoOOBReached = "T35 out-of-bounds: genericTable="
 
-// t35OOBSurvived is what the child prints if the lookup returns. A run that
+// protoOOBSurvived is what the child prints if the lookup returns. A run that
 // reaches this line has refuted the control rather than passing it.
-const t35OOBSurvived = "T35 out-of-bounds: lookup returned "
+const protoOOBSurvived = "T35 out-of-bounds: lookup returned "
 
 // TestT35OutOfBoundsRequirementAborts is the second control, and it is a
 // different branch from the first with a different behaviour. Two branches, two
@@ -401,15 +401,15 @@ func TestT35OutOfBoundsRequirementAborts(t *testing.T) {
 		cmd := exec.Command(os.Args[0], "-test.run=^TestT35OutOfBoundsRequirementAbortsChild$", "-test.timeout=300s")
 		cmd.Env = append(os.Environ(), "SWIFTGO_T35_OOB=1", fmt.Sprintf("SWIFTGO_T35_OOB_ROW=%d", row))
 		out, _ := cmd.CombinedOutput()
-		if !bytes.Contains(out, []byte(t35OOBReached)) {
+		if !bytes.Contains(out, []byte(protoOOBReached)) {
 			t.Fatalf("child never reached a registered conformance naming requirement row %d:\n%s", row, out)
 		}
 		return out
 	}
 	pointers := func(t *testing.T, out []byte) (gwt, row string) {
 		t.Helper()
-		i := bytes.Index(out, []byte(t35OOBReached))
-		line := string(bytes.SplitN(out[i+len(t35OOBReached):], []byte("\n"), 2)[0])
+		i := bytes.Index(out, []byte(protoOOBReached))
+		line := string(bytes.SplitN(out[i+len(protoOOBReached):], []byte("\n"), 2)[0])
 		if _, err := fmt.Sscanf(line, "%s row=%s", &gwt, &row); err != nil {
 			t.Fatalf("child progress line %q: %v", line, err)
 		}
@@ -419,7 +419,7 @@ func TestT35OutOfBoundsRequirementAborts(t *testing.T) {
 	t.Run("one past the declared count", func(t *testing.T) {
 		out := child(t, 3)
 		gwt, row := pointers(t, out)
-		if bytes.Contains(out, []byte(t35OOBSurvived)) {
+		if bytes.Contains(out, []byte(protoOOBSurvived)) {
 			t.Fatalf("the lookup returned instead of aborting; the runtime accepted a requirement descriptor past NumRequirements\n%s", out)
 		}
 		// The runtime's own diagnostic, with both pointers the child chose.
@@ -436,7 +436,7 @@ func TestT35OutOfBoundsRequirementAborts(t *testing.T) {
 		if bytes.Contains(out, []byte("out-of-bounds requirement descriptor")) {
 			t.Fatalf("the runtime rejected a requirement descriptor inside the declared count\n%s", out)
 		}
-		if !bytes.Contains(out, []byte(t35OOBSurvived)) {
+		if !bytes.Contains(out, []byte(protoOOBSurvived)) {
 			t.Fatalf("child neither aborted nor completed the lookup\n%s", out)
 		}
 		t.Logf("the same layout with the descriptor eight bytes back, at %s, completed the lookup", row)
@@ -453,22 +453,22 @@ func TestT35OutOfBoundsRequirementAbortsChild(t *testing.T) {
 			t.Fatalf("SWIFTGO_T35_OOB_ROW=%q: %v", v, err)
 		}
 	}
-	f := t33Load(t)
+	f := confLoad(t)
 	const rows = 4
 	defaults := make([]uintptr, rows)
 	for i := range defaults {
-		defaults[i] = t35DefaultImpl(i)
+		defaults[i] = protoDefaultImpl(i)
 	}
-	sc := t35BuildScene(t, "GoOutOfBoundsConformer",
-		t35ProtoSpec{Name: t35ScratchProtoName(), Defaults: defaults, DeclaredCount: 3},
-		func(p t35Protocol, ty t34Type) t35ConfSpec {
-			return t35ConfSpec{
+	sc := buildScratchScene(t, "GoOutOfBoundsConformer",
+		protoSpec{Name: protoScratchName(), Defaults: defaults, DeclaredCount: 3},
+		func(p scratchProtocol, ty metaType) scratchConfSpec {
+			return scratchConfSpec{
 				Protocol:              p.desc,
 				TypeDesc:              ty.desc,
 				RequiresInstantiation: true,
-				Resilient: []t35ResilientWitness{{
+				Resilient: []protoResilientWitness{{
 					Requirement: p.req(row),
-					Impl:        t35PoisonImpl(),
+					Impl:        protoPoisonImpl(),
 				}},
 			}
 		})
@@ -478,9 +478,9 @@ func TestT35OutOfBoundsRequirementAbortsChild(t *testing.T) {
 
 	// Print before the call, so a child that died for any other reason fails the
 	// parent instead of passing as the control.
-	fmt.Fprintf(os.Stderr, "%s%#x row=%#x\n", t35OOBReached, sc.conf.gwt, sc.prot.req(row))
+	fmt.Fprintf(os.Stderr, "%s%#x row=%#x\n", protoOOBReached, sc.conf.gwt, sc.prot.req(row))
 	os.Stderr.Sync()
 
-	table := t35Register(t, f, sc)
-	fmt.Fprintf(os.Stderr, "%s%#x\n", t35OOBSurvived, table)
+	table := protoRegister(t, f, sc)
+	fmt.Fprintf(os.Stderr, "%s%#x\n", protoOOBSurvived, table)
 }

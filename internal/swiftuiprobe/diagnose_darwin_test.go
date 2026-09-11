@@ -13,11 +13,11 @@ import (
 	"github.com/tmc/swiftgo/swiftcall"
 )
 
-// t33Fixture is the set of addresses every T33 probe needs from a freshly
+// confFixture is the set of addresses every T33 probe needs from a freshly
 // built and loaded copy of the Swift fixture. Building the dylib into
 // t.TempDir per test keeps each probe's image at a fresh address, which is the
 // same condition the registration experiment runs under.
-type t33Fixture struct {
+type confFixture struct {
 	conformance uintptr // $s12swiftfixture17SwiftwitnessyImplVAA0B6ShapesAAMc
 	protocol    uintptr // $s12swiftfixture19SwiftwitnessyShapesMp
 	implMeta    uintptr // SwiftwitnessyImpl metadata
@@ -33,7 +33,7 @@ type t33Fixture struct {
 	sym func(name string) uintptr
 }
 
-func t33Load(t *testing.T) t33Fixture {
+func confLoad(t *testing.T) confFixture {
 	t.Helper()
 	dir := t.TempDir()
 	lib := filepath.Join(dir, "libswiftfixture.dylib")
@@ -67,7 +67,7 @@ func t33Load(t *testing.T) t33Fixture {
 		}
 		return p
 	}
-	f := t33Fixture{
+	f := confFixture{
 		conformance: sym("$s12swiftfixture17SwiftwitnessyImplVAA0B6ShapesAAMc"),
 		protocol:    sym("$s12swiftfixture19SwiftwitnessyShapesMp"),
 		implMeta:    meta("$s12swiftfixture17SwiftwitnessyImplVMa"),
@@ -83,9 +83,9 @@ func t33Load(t *testing.T) t33Fixture {
 	return f
 }
 
-// t33Rel reads the int32 relative offset stored at field and resolves it as a
+// confRel reads the int32 relative offset stored at field and resolves it as a
 // RelativeDirectPointer: field + *field, with 0 meaning null.
-func t33Rel(field uintptr) uintptr {
+func confRel(field uintptr) uintptr {
 	d := int64(*(*int32)(unsafe.Pointer(field)))
 	if d == 0 {
 		return 0
@@ -93,10 +93,10 @@ func t33Rel(field uintptr) uintptr {
 	return uintptr(int64(field) + d)
 }
 
-// t33RelIndirectable resolves a RelativeIndirectablePointer. Per
+// confRelIndirectable resolves a RelativeIndirectablePointer. Per
 // swift/include/swift/Basic/RelativePointer.h:242-243, a clear low bit is a
 // direct reference and a set low bit means the target is a pointer to load.
-func t33RelIndirectable(field uintptr) (target uintptr, indirect bool) {
+func confRelIndirectable(field uintptr) (target uintptr, indirect bool) {
 	raw := int64(*(*int32)(unsafe.Pointer(field)))
 	if raw == 0 {
 		return 0, false
@@ -109,21 +109,21 @@ func t33RelIndirectable(field uintptr) (target uintptr, indirect bool) {
 	return p, false
 }
 
-// t33TypeKind extracts TypeReferenceKind from ConformanceFlags. See
+// confTypeKind extracts TypeReferenceKind from ConformanceFlags. See
 // swift/include/swift/ABI/MetadataValues.h:761-762.
-func t33TypeKind(flags uint32) uint32 { return (flags >> 3) & 0x7 }
+func confTypeKind(flags uint32) uint32 { return (flags >> 3) & 0x7 }
 
-func t33DumpDescriptor(t *testing.T, label string, desc uintptr) {
+func confDumpDescriptor(t *testing.T, label string, desc uintptr) {
 	t.Helper()
 	words := unsafe.Slice((*uint32)(unsafe.Pointer(desc)), 4)
-	proto, indirect := t33RelIndirectable(desc + 0)
+	proto, indirect := confRelIndirectable(desc + 0)
 	flags := words[3]
 	t.Logf("%s @ %#x", label, desc)
 	t.Logf("  raw            = %08x %08x %08x %08x", words[0], words[1], words[2], words[3])
 	t.Logf("  Protocol   +0  = %#x (indirect=%v)", proto, indirect)
-	t.Logf("  TypeRef    +4  = %#x", t33Rel(desc+4))
-	t.Logf("  WitnessTbl +8  = %#x", t33Rel(desc+8))
-	t.Logf("  Flags      +12 = %#08x typeRefKind=%d", flags, t33TypeKind(flags))
+	t.Logf("  TypeRef    +4  = %#x", confRel(desc+4))
+	t.Logf("  WitnessTbl +8  = %#x", confRel(desc+8))
+	t.Logf("  Flags      +12 = %#08x typeRefKind=%d", flags, confTypeKind(flags))
 }
 
 // TestT33DiagnoseCompilerRecord reports what the compiler actually emitted for
@@ -131,21 +131,21 @@ func t33DumpDescriptor(t *testing.T, label string, desc uintptr) {
 // against a known-good one field by field. This reads a compiler-produced
 // descriptor; it is a diagnostic, not a production path.
 func TestT33DiagnoseCompilerRecord(t *testing.T) {
-	f := t33Load(t)
+	f := confLoad(t)
 	t.Logf("protocol descriptor = %#x", f.protocol)
 	t.Logf("impl metadata = %#x desc = %#x", f.implMeta, f.implDesc)
 	t.Logf("nonconformer metadata = %#x desc = %#x", f.nonconfMeta, f.nonconfDesc)
-	t33DumpDescriptor(t, "compiler conformance descriptor", f.conformance)
+	confDumpDescriptor(t, "compiler conformance descriptor", f.conformance)
 
-	proto, _ := t33RelIndirectable(f.conformance + 0)
+	proto, _ := confRelIndirectable(f.conformance + 0)
 	if proto != f.protocol {
 		t.Errorf("Protocol field resolves to %#x, want protocol descriptor %#x", proto, f.protocol)
 	}
-	if got := t33Rel(f.conformance + 4); got != f.implDesc {
+	if got := confRel(f.conformance + 4); got != f.implDesc {
 		t.Errorf("TypeRef resolves to %#x, want SwiftwitnessyImpl descriptor %#x", got, f.implDesc)
 	}
 	flags := *(*uint32)(unsafe.Pointer(f.conformance + 12))
-	if k := t33TypeKind(flags); k != 0 {
+	if k := confTypeKind(flags); k != 0 {
 		t.Errorf("TypeReferenceKind = %d, want 0 (DirectTypeDescriptor)", k)
 	}
 }
@@ -159,13 +159,13 @@ func TestT33DiagnoseCompilerRecord(t *testing.T) {
 // here is not a regression, it is the news that the sequence changed, and the
 // right response is to delete this test rather than to make it green again.
 func TestT33DiagnoseClonedRecord(t *testing.T) {
-	f := t33Load(t)
+	f := confLoad(t)
 	// The block is placed near the image on purpose. Whether a Go-heap
 	// allocation happens to land within int32 of the image is a separate
 	// question, measured by TestT33GoHeapRelativeRange; letting it decide
 	// whether these fixups run at all is what made the original experiment's
 	// verdict depend on the day's address-space layout.
-	mem := t33NearAlloc(t, f.conformance, 0x1000)
+	mem := confNearAlloc(t, f.conformance, 0x1000)
 	buf := unsafe.Slice((*byte)(unsafe.Pointer(mem)), 32)
 	desc := mem + 8
 	copy(buf[8:24], unsafe.Slice((*byte)(unsafe.Pointer(f.conformance)), 16))
@@ -174,7 +174,7 @@ func TestT33DiagnoseClonedRecord(t *testing.T) {
 
 	set := func(field, target uintptr) {
 		d := int64(target) - int64(field)
-		if !t33Fits(d) {
+		if !confFits(d) {
 			t.Fatalf("relative pointer %#x -> %#x is outside int32 range", field, target)
 		}
 		*(*int32)(unsafe.Pointer(field)) = int32(d)
@@ -188,13 +188,13 @@ func TestT33DiagnoseClonedRecord(t *testing.T) {
 	}
 	set(mem, desc)
 
-	t33DumpDescriptor(t, "cloned conformance descriptor", desc)
+	confDumpDescriptor(t, "cloned conformance descriptor", desc)
 
 	// Every field the runtime reads is checked separately, because a single
 	// "not discoverable" verdict cannot say which one is wrong. Two of the five
 	// are wrong, and this test records which two: it is a witness for the
 	// defect, so it asserts the damage rather than its absence.
-	proto, indirect := t33RelIndirectable(desc + 0)
+	proto, indirect := confRelIndirectable(desc + 0)
 	if indirect {
 		t.Errorf("cloned Protocol has the indirect bit set")
 	}
@@ -204,13 +204,13 @@ func TestT33DiagnoseClonedRecord(t *testing.T) {
 
 	// The three fields the fixup sequence handles as relative pointers do
 	// survive, which is why the defect is not visible from the outcome alone.
-	if got := t33Rel(desc + 4); got != f.nonconfDesc {
+	if got := confRel(desc + 4); got != f.nonconfDesc {
 		t.Errorf("cloned TypeRef resolves to %#x, want %#x", got, f.nonconfDesc)
 	}
-	if got, want := t33Rel(desc+8), t33Rel(f.conformance+8); got != want {
+	if got, want := confRel(desc+8), confRel(f.conformance+8); got != want {
 		t.Errorf("cloned WitnessTablePattern resolves to %#x, want %#x", got, want)
 	}
-	if got := t33Rel(mem); got != desc {
+	if got := confRel(mem); got != desc {
 		t.Errorf("cloned record entry resolves to %#x, want %#x", got, desc)
 	}
 
@@ -219,27 +219,27 @@ func TestT33DiagnoseClonedRecord(t *testing.T) {
 	if gotFlags == origFlags {
 		t.Errorf("cloned Flags = %#08x, matching the compiler's; the fixup sequence treats offset 12 as a relative pointer, so it should not", gotFlags)
 	}
-	if k := t33TypeKind(gotFlags); k <= 3 {
+	if k := confTypeKind(gotFlags); k <= 3 {
 		t.Logf("note: corrupted Flags happened to land on a valid TypeReferenceKind %d", k)
 	}
 }
 
-func t33Fits(d int64) bool { return int64(int32(d)) == d }
+func confFits(d int64) bool { return int64(int32(d)) == d }
 
-var t33MmapFn func(addr, length uintptr, prot, flags, fd int32, offset int64) uintptr
+var confMmapFn func(addr, length uintptr, prot, flags, fd int32, offset int64) uintptr
 
-// t33NearAlloc reserves n zeroed bytes and asks the kernel to place them near
+// confNearAlloc reserves n zeroed bytes and asks the kernel to place them near
 // hint, so that every relative pointer between the block and hint's image fits
 // in the int32 a Swift relative pointer stores. Without the hint the Go heap
 // lands more than 2GiB from a freshly dlopened image often enough that the
 // distance, not the record's contents, decides the experiment.
-func t33NearAlloc(t *testing.T, hint, n uintptr) uintptr {
+func confNearAlloc(t *testing.T, hint, n uintptr) uintptr {
 	t.Helper()
-	if t33MmapFn == nil {
-		if t33LibSystem == 0 {
-			t33Malloc(1)
+	if confMmapFn == nil {
+		if confLibSystem == 0 {
+			confMalloc(1)
 		}
-		purego.RegisterLibFunc(&t33MmapFn, t33LibSystem, "mmap")
+		purego.RegisterLibFunc(&confMmapFn, confLibSystem, "mmap")
 	}
 	const (
 		protRead    = 0x1
@@ -255,11 +255,11 @@ func t33NearAlloc(t *testing.T, hint, n uintptr) uintptr {
 	// address rather than an error; the range check below is what decides.
 	for i := uintptr(0); i < searchLimit; i++ {
 		want := (hint & pageMask) - (i+1)*0x1000
-		got := t33MmapFn(want, n, protRead|protWrite, mapPrivate|mapAnon, -1, 0)
+		got := confMmapFn(want, n, protRead|protWrite, mapPrivate|mapAnon, -1, 0)
 		if got == failedAddr || got == 0 {
 			continue
 		}
-		if t33Fits(int64(hint) - int64(got)) {
+		if confFits(int64(hint) - int64(got)) {
 			return got
 		}
 	}

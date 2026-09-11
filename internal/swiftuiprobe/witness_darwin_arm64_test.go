@@ -30,13 +30,13 @@ func TestT33TrampolineRegisterUse(t *testing.T) {
 		name string
 		addr uintptr
 	}{
-		{"t33NullaryWitnessTramp", t33GoNullaryWitness()},
-		{"t33PoisonWitnessTramp", t33GoPoisonWitness()},
+		{"confNullaryWitnessTramp", confGoNullaryWitness()},
+		{"confPoisonWitnessTramp", confGoPoisonWitness()},
 	} {
 		if tc.addr == 0 {
 			t.Fatalf("%s has no address", tc.name)
 		}
-		decoded, err := t33DecodeTrampoline(tc.addr)
+		decoded, err := confDecodeTrampoline(tc.addr)
 		if err != nil {
 			t.Fatalf("%s at %#x: %v", tc.name, tc.addr, err)
 		}
@@ -46,12 +46,12 @@ func TestT33TrampolineRegisterUse(t *testing.T) {
 	}
 }
 
-// t33DecodeTrampoline walks the instructions at addr until the indirect
+// confDecodeTrampoline walks the instructions at addr until the indirect
 // branch that leaves the trampoline, checking that none of them writes a
 // register AAPCS makes callee-saved. It follows one direct branch first,
 // because the address of a Go func declared in assembly is its ABIInternal
 // wrapper, whose whole body is a jump to the ABI0 stanza.
-func t33DecodeTrampoline(addr uintptr) ([]string, error) {
+func confDecodeTrampoline(addr uintptr) ([]string, error) {
 	// x19 through x28 are callee-saved. x20 is in the list on purpose: it is
 	// the self register the nullary trampoline reads, and writing it would
 	// destroy the receiver on the way in.
