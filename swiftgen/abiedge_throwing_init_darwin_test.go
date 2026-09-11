@@ -71,8 +71,8 @@ func TestAexThrowingInitTeeth(t *testing.T) {
 	}
 	const plainCtor = "func (lib *Handle) NewAexThrowingInitText(a0 string) (*AexThrowingInitText, error) {"
 	const sharedCtor = "func (lib *Handle) NewAexSharedInitText(a0 string) (*AexSharedInitText, error) {"
-	const fromUTF8 = "\ts0, err := swiftstring.FromUTF8(a0)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n"
-	const release = "\tdefer func() { _ = s0.Release() }()\n"
+	const fromUTF8 = "\tswiftString0, err := swiftstring.FromUTF8(a0)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n"
+	const release = "\tdefer func() { _ = swiftString0.Release() }()\n"
 	if !strings.Contains(orig, plainCtor) || !strings.Contains(orig, sharedCtor) {
 		t.Fatal("the generated package binds neither aex String initializer; the ownership arms have nothing to measure")
 	}
