@@ -225,8 +225,8 @@ shifted, and reaching one entry through the other's plan is a wrong answer:
 ```
 $ go test -count=1 -run TestT3SubscriptSetterCalledAsAGetter -v ./swiftgen/
 === RUN   TestT3SubscriptSetterCalledAsAGetter
-    t3_subscript_darwin_test.go:314: the setter entry called as a getter returned 7 where 170 was correct, and wrote 7 into a receiver holding 100
-    t3_subscript_darwin_test.go:329: the getter entry called as a setter returned 5100 and left the receiver at 100, where a correct set leaves 430
+    subscript_darwin_test.go:314: the setter entry called as a getter returned 7 where 170 was correct, and wrote 7 into a receiver holding 100
+    subscript_darwin_test.go:329: the getter entry called as a setter returned 5100 and left the receiver at 100, where a correct set leaves 430
 --- PASS: TestT3SubscriptSetterCalledAsAGetter (0.00s)
 ```
 
@@ -496,7 +496,7 @@ control.
 **`swiftmangle/symbol.go`.** The doc comment cited
 `TestMangleSignaturesAgainstCompiler`, which greps to nothing anywhere in the
 repository. It now cites `TestG1mSignaturesAgainstCompiler`, which exists at
-`swiftmangle/g1m_darwin_test.go:160`.
+`swiftmangle/->:160`.
 
 ## Disclosed limits
 

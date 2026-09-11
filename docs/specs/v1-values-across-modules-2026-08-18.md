@@ -272,7 +272,7 @@ requires swiftmangle's answer to be the symbol `nm -gU` shows —
 
 ## 5. The two CoreAI routes, re-classified
 
-`swiftgen/v1_coreai_route_darwin_test.go` **extends**
+`swiftgen/coreairoute_reclassified_darwin_test.go` **extends**
 `TestF2CoreAIRoutesClassified`; that test still runs, unchanged, and still
 walks the refusal chain.
 
@@ -414,7 +414,7 @@ CoreAI package test was run there.** Naming the host: `tmc2@10.0.76.103`.
 
 Nothing was deleted. Every value below was changed and is disclosed here.
 
-* `swiftgen/e1_extension_darwin_test.go`, `TestE1OverloadSetBindsBothSignatures`:
+* `swiftgen/extension_darwin_test.go`, `TestE1OverloadSetBindsBothSignatures`:
   the assertion that the **third** `e1xOverloaded` signature — the one whose
   second argument is a `Swift.String` — is **absent** is replaced by the
   assertion that it is **present**, with its own Go name `E1xOverloadedAS` and
@@ -423,7 +423,7 @@ Nothing was deleted. Every value below was changed and is disclosed here.
   six rows. The property the test is about — an overload set reaches the package
   as several methods rather than one arbitrary winner — is unchanged and now
   covers all three.
-* `swiftgen/e1_extension_darwin_test.go`,
+* `swiftgen/extension_darwin_test.go`,
   `TestE1RefusedOverloadIsNotCreditedToItsSiblings`: the same identity moves
   from the refused side to the accepted side, and the sibling count from **2 to
   3**. The invariant the test exists for — a signature is credited as accepted
@@ -457,13 +457,13 @@ Nothing was deleted. Every value below was changed and is disclosed here.
   entries added for `TestV1URLMutationTeeth`. `TestV1FoundationURLFromGo` is
   added to `untaggedTeethAllowlist` with its reason and its measured cost —
   0.9s, of which the child run is 0.4s.
-* `swiftgen/f2_coreai_route_darwin_test.go`, `TestF2CoreAIRoutesNeed`: the
+* `swiftgen/coreairoute_darwin_test.go`, `TestF2CoreAIRoutesNeed`: the
   defaults line said *"nothing in swiftgo parses a default expression out of an
   interface"*. That is no longer true, so the sentence is updated to what is
   true now: the expression is recorded, the refusal names the generator, and
   what is left is that `.default` does not say **which** exported symbol to
   call. `TestF2CoreAIRoutesClassified` is untouched and still passes.
-* `swiftgen/b4_receiver_test.go`: three calls to `receiverRefusal` gain a second
+* `swiftgen/throwingreceiver_test.go`: three calls to `receiverRefusal` gain a second
   argument. Behaviour unchanged; the function needed to be told whether the
   conformance admission applies.
 * `swiftgen`: `Generator` gains `ConformingReceivers` and

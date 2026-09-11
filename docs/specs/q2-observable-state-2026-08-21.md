@@ -59,7 +59,7 @@ Two adjacent results were explicitly ruled *not* answers to Q2 before starting:
   drives a `Binding<Int>` over Go-owned storage through the public
   `Binding.init(get:set:)` in both directions. That measures plumbing, not
   whether SwiftUI *re-evaluates* when the storage changes. [READ:
-  `internal/swiftuiprobe/t22_binding_darwin_test.go:27-32`]
+  `internal/swiftuiprobe/->:27-32`]
 - **Root replacement is not observation.** `TestStateHostRender` replaces the
   root view on a persistent host; its own doc comment says it "does not claim
   State invalidation". [READ:
@@ -76,7 +76,7 @@ and the first thing that had to be qualified.
 
 ## Measurement 1 — the harness control (the finding)
 
-New file `internal/swiftuiprobe/t37_q2_harness_darwin_test.go`. The control
+New file `internal/swiftuiprobe/->`. The control
 shares no mechanism with the thing under test: no `Binding`, no observation, no
 persistent host, no root replacement. It hosts `Text(verbatim:)` twice, in two
 separate `NSHostingView`s, with strings differing in both glyphs and width, and
@@ -89,7 +89,7 @@ go test -count=1 -timeout 10m -tags=swiftuioracle \
 
 ```text
     main_test.go:58: Q2 harness control renders: short=1055 bytes, long=1055 bytes
-    t37_q2_harness_darwin_test.go:29: Q2 render readback is blind: two different
+    ->:29: Q2 render readback is blind: two different
       Text roots produced identical 1055-byte PNGs; no observation result
       measured through this harness is interpretable
 --- FAIL: TestQ2RenderReadbackControl (0.31s)
@@ -140,7 +140,7 @@ go test -count=1 -timeout 20m -tags=swiftuioracle \
 - **`TestT22BindingRoundTripOracle`**: SIGSEGV at `addr=0x23` inside the get
   callback (`t22_binding_darwin.go:53`, `cell := *(*uintptr)(context + 32)`),
   reached from the `Binding.init(get:set:)` call at
-  `t22_binding_darwin_test.go:74`. The closure context is dereferenced with a
+  `->:74`. The closure context is dereferenced with a
   context value of 3, i.e. the hand-built `@isolated(any)` context layout no
   longer matches what SwiftUI passes on this toolchain. [PROVED]
 

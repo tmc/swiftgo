@@ -217,7 +217,7 @@ against the previous ledger before it was replaced.
 
 ## 7. The two CoreAI routes, classified on DEV
 
-`swiftgen/f2_coreai_route_darwin_test.go` runs the parser, the classifier and
+`swiftgen/coreairoute_darwin_test.go` runs the parser, the classifier and
 the generator over the real interface, at
 `~/tmp/coreai-interfaces/CoreAIDelegates.arm64e-apple-macos.swiftinterface`,
 sha256 `1ed23997e8f172e154c86babffda66446e07060c3af21c4ab4ebc5336ccfd9ca`. That
@@ -373,7 +373,7 @@ Nothing was deleted. Every value below was changed and is disclosed here.
 * `swiftmangle.Func` gains `Static`. A static function mangled without it
   produced the instance spelling silently; it is now an error for a top-level
   function and a trailing `Z` for a member.
-* `swiftgen/a1_teeth_darwin_test.go`: A1's second tooth mutates a span of the
+* `swiftgen/async_teeth_darwin_test.go`: A1's second tooth mutates a span of the
   generated call, and that span now spells `StartWith(lib.async, fn, 0, 0,
   args)` where it spelled `Start(lib.async, fn, args)`. The case is unchanged —
   it still calls the async entry through the synchronous convention and still

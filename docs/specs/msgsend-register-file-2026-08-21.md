@@ -30,7 +30,7 @@ macOS SDK 26.5.
 
 ## The four controls
 
-`internal/swiftuiprobe/t39_msgsend_abi_darwin_test.go`. Each selector gets its
+`internal/swiftuiprobe/->`. Each selector gets its
 own control; none was repaired on the strength of the shared cause. Every
 control checks the corrected path against an independent expectation first, so
 that "the two paths disagree" cannot be mistaken for "the corrected path is
@@ -204,7 +204,7 @@ decides how much any of the counts above can be leaned on.
 
 ## Files
 
-New: `t39_msgsend_abi_darwin_test.go`. Modified: `t21_appkit_darwin.go` (two
+New: `->`. Modified: `t21_appkit_darwin.go` (two
 new readers, `probeRunLoop`, `t21PressAt`), `t10_appkit_darwin.go`
 (`t10WindowForHost`, `t10NSEventPress`).
 

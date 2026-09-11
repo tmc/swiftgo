@@ -220,11 +220,11 @@ case is gone.
 
 ## Gates and their discrimination
 
-The gates are in `swiftgen/g2m_manifest_test.go`, untagged: they are properties
+The gates are in `swiftgen/manifest_test.go`, untagged: they are properties
 of writing a directory, not of the Swift toolchain, and they must not skip on a
 host without swiftc.
 
-Their discrimination is itself a gate. `swiftgen/g2m_teeth_darwin_test.go`
+Their discrimination is itself a gate. `swiftgen/manifest_teeth_darwin_test.go`
 (`//go:build darwin && swiftgenmutation`) copies this package into a scratch
 directory beside it, applies each mutation to the copy's `manifest.go`, and
 requires the named gate to fail there — after a null control proving that same
@@ -248,7 +248,7 @@ The journal case is the refutation's own mutation. Reproduced by hand on a
 `tar`-copied scratch tree (never `git checkout --`), the RED is:
 
     === RUN   TestG2mCommitInterruptionIsRefusedNotInherited
-        g2m_manifest_test.go:557: THE INTERRUPTED COMMIT LEFT NO
+        manifest_test.go:557: THE INTERRUPTED COMMIT LEFT NO
         .swiftgen-commit.json, so the mixed directory it left behind is
         undetectable and the refusal below is gating a document nothing
         produces: open …/pkg/.swiftgen-commit.json: no such file or directory
@@ -304,7 +304,7 @@ never exercised. The gate refuses both:
 Observed on the shipped tree [PROVED: `go test -count=1 -run
 TestG2mInterrupted -v ./swiftgen/`]:
 
-    g2m_manifest_test.go:426: interrupted with [swiftfixture.go] already written
+    manifest_test.go:426: interrupted with [swiftfixture.go] already written
         and 2 of this generation's files still to write
     --- PASS: TestG2mInterruptedGenerationLeavesThePreviousOutput
 
@@ -362,7 +362,7 @@ is gone from `TestG2mCommitInterruptionIsRefusedNotInherited`, but that gate is
 new in this slice and was never committed: it exists at `HEAD` in no form, and
 its refusal assertion — the only thing it ever measured — is still there,
 now reached after a real interruption. Verifiable with
-`git show HEAD:swiftgen/g2m_manifest_test.go`, which does not exist.
+`git show HEAD:swiftgen/manifest_test.go`, which does not exist.
 
 ## Runs
 

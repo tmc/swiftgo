@@ -4,7 +4,7 @@ Lane: PATH-C. Do NOT touch swiftgen/. Planted-positive mandatory.
 
 ## What the gate is
 
-`swiftui/s3_state_controls_gate_test.go` (untagged, fs.FS-pure):
+`swiftui/->` (untagged, fs.FS-pure):
 
 1. ENUMERATOR (pure function of fs.FS over swiftui package sources,
    `_test.go` excluded): discovers S3 capability units —

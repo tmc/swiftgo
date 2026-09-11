@@ -23,15 +23,15 @@ H27, `./coreai.test -test.v -test.run TestF0`:
 
 ```
 === RUN   TestF0CoreAIFirstCall
-    f0_gate_darwin_test.go:104: Go    coreaidelegates.Handle.AIModelDeviceArchitectureName() = "h16s"
-    f0_gate_darwin_test.go:105: Swift print(CoreAIRuntime.AIModel.deviceArchitectureName) = "h16s"
+    ->:104: Go    coreaidelegates.Handle.AIModelDeviceArchitectureName() = "h16s"
+    ->:105: Swift print(CoreAIRuntime.AIModel.deviceArchitectureName) = "h16s"
 --- PASS: TestF0CoreAIFirstCall (0.43s)
 === RUN   TestF0ResultStorageFormIsRecorded
-    f0_gate_darwin_test.go:185: metadata = 0x2ee56b920, result registers = 0x73363168 0xe400000000000000, text = "h16s" (4 bytes)
-    f0_gate_darwin_test.go:192: the result is a small-form String, so its release is a no-op and no ownership mistake on this call is observable here
+    ->:185: metadata = 0x2ee56b920, result registers = 0x73363168 0xe400000000000000, text = "h16s" (4 bytes)
+    ->:192: the result is a small-form String, so its release is a no-op and no ownership mistake on this call is observable here
 --- PASS: TestF0ResultStorageFormIsRecorded (0.00s)
 === RUN   TestF0SkipIsGatedByTheFrameworkItNames
-    f0_gate_darwin_test.go:208: /System/Library/SubFrameworks/CoreAIDelegates.framework/CoreAIDelegates is present on this host, so nothing skipped
+    ->:208: /System/Library/SubFrameworks/CoreAIDelegates.framework/CoreAIDelegates is present on this host, so nothing skipped
 --- PASS: TestF0SkipIsGatedByTheFrameworkItNames (0.00s)
 PASS
 ```
@@ -247,13 +247,13 @@ may import, so the oracle imports the umbrella that re-exports it.
 
 ```
 === RUN   TestF0CoreAIFirstCall
-    f0_gate_darwin_test.go:74: SKIP, which is not a pass: /System/Library/SubFrameworks/CoreAIDelegates.framework/CoreAIDelegates is not on this host, so no CoreAI function can be called here: open image: dlopen /System/Library/SubFrameworks/CoreAIDelegates.framework/CoreAIDelegates: dlopen(..., 0x000A): tried: ... (no such file, not in dyld cache)
+    ->:74: SKIP, which is not a pass: /System/Library/SubFrameworks/CoreAIDelegates.framework/CoreAIDelegates is not on this host, so no CoreAI function can be called here: open image: dlopen /System/Library/SubFrameworks/CoreAIDelegates.framework/CoreAIDelegates: dlopen(..., 0x000A): tried: ... (no such file, not in dyld cache)
 --- SKIP: TestF0CoreAIFirstCall (0.00s)
 === RUN   TestF0ResultStorageFormIsRecorded
-    f0_gate_darwin_test.go:160: SKIP, which is not a pass: /System/Library/SubFrameworks/CoreAIDelegates.framework/CoreAIDelegates is not on this host: ...
+    ->:160: SKIP, which is not a pass: /System/Library/SubFrameworks/CoreAIDelegates.framework/CoreAIDelegates is not on this host: ...
 --- SKIP: TestF0ResultStorageFormIsRecorded (0.00s)
 === RUN   TestF0SkipIsGatedByTheFrameworkItNames
-    f0_gate_darwin_test.go:248: the gate skipped, naming /System/Library/SubFrameworks/CoreAIDelegates.framework/CoreAIDelegates
+    ->:248: the gate skipped, naming /System/Library/SubFrameworks/CoreAIDelegates.framework/CoreAIDelegates
 --- PASS: TestF0SkipIsGatedByTheFrameworkItNames (0.28s)
 ```
 
@@ -291,7 +291,7 @@ contains `[build failed]` or `--- SKIP`, is rejected as a transport or build
 failure rather than credited as a caught mutation. The null control runs first:
 
 ```
-    f0_teeth_darwin_test.go:48: null control GREEN on tmc2@10.0.76.103
+    coreaifirstcall_teeth_darwin_test.go:48: null control GREEN on tmc2@10.0.76.103
     --- PASS: .../tooth/the_extension-context_component_dropped_from_the_mangled_name (2.33s)
     --- PASS: .../tooth/the_static_Z_dropped_from_the_mangled_name (2.30s)
     --- PASS: .../tooth/the_module_written_whole_instead_of_word-substituted (2.42s)
@@ -306,7 +306,7 @@ extension-context tooth, verbatim from H27:
 
 ```
 === RUN   TestF0CoreAIFirstCall
-    f0_gate_darwin_test.go:81: /System/Library/SubFrameworks/CoreAIDelegates.framework/CoreAIDelegates is present on this host and the generated package did not open against it: coreaidelegates: resolve $s13CoreAIRuntime7AIModelV22deviceArchitectureNameSSvgZ: dlsym ...: symbol not found
+    ->:81: /System/Library/SubFrameworks/CoreAIDelegates.framework/CoreAIDelegates is present on this host and the generated package did not open against it: coreaidelegates: resolve $s13CoreAIRuntime7AIModelV22deviceArchitectureNameSSvgZ: dlsym ...: symbol not found
 --- FAIL: TestF0CoreAIFirstCall (0.00s)
 ```
 

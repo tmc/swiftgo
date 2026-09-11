@@ -44,7 +44,7 @@ Those eight subtests are exactly the four mutation classes F0's tooth names —
 input declaration, SDK interface hash, model hash, expected identity — each
 required to make selection readback fail before generation. The frozen
 selection is `swiftgen/testdata/f0/f0-selection.json`; the gate is
-`swiftgen/f0_selection_gate_test.go`; the record is
+`swiftgen/selection_gate_test.go`; the record is
 `docs/specs/f0-apple-selection-2026-08-14.md`.
 
 The ledger row is superseded. The correction banner naming lines 311-312 is
@@ -61,7 +61,7 @@ declaration (`f0-apple-selection-2026-08-14.md` section 2).
 The roadmap's F1 requirement is that the accepted count FOR THE SELECTED
 SCENARIO stop being zero. That is a number, and nobody had produced it.
 
-`swiftgen/f1_closure_admission_darwin_test.go` produces it. For each frozen
+`swiftgen/coreaiclosure_admission_darwin_test.go` produces it. For each frozen
 closure it runs the planner over the live pinned SDK interface and joins the
 planner's Accepted/Refused sets to the closure **by identity, not by index**.
 Index is a position in a parse; identity is the declaration. A join on index
@@ -176,7 +176,7 @@ Stated flatly, because a partial reported as complete is worse than no work:
    refused (`generic receiver parent`), and `SymmetricKey.init<D>(data:)` is a
    parser gap F0 already named. The three accepted declarations cover the
    scenario's SHA256 sub-path only. A differential over that sub-path exists
-   independently in `internal/cryptokit/k2_gate_darwin_test.go` (Go vs Swift
+   independently in `internal/cryptokit/->` (Go vs Swift
    vs NIST vs `crypto/sha256`) but it is not framed against, or joined to, the
    F0 closure — connecting them is unfinished work, not a claim made here.
 2. **No CoreML consumer at all.** 0/2 accepted, and the sync prediction entry
@@ -282,7 +282,7 @@ still no running consumer for either scenario"). [Line numbers re-derived with
 Nothing else in this document is superseded. Section 4 items 2 and 4 stand as
 written, and F1 is NOT upgraded: it remains PARTIAL.
 
-WHAT CHANGED. `internal/cryptokit/f1_consumer_join_darwin_test.go` joins the
+WHAT CHANGED. `internal/cryptokit/->` joins the
 three accepted CK-F0-1 declarations to the three CryptoKit entry points this
 project already calls, **on the mangled symbol** — the one artefact the planner
 and the running chain produce independently. The chain then runs and its digest

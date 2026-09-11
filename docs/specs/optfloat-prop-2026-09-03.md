@@ -107,7 +107,7 @@ SwiftUI.ProgressiveImmersionStyle.{initial,maximum,minimum}ImmersionAmount
   ("receiver property type lowering" 483 -> 473, "receiver property
   accessor selection" 104 -> 111).
 - swiftgen/initializer_kind_sole_darwin_test.go:133 (SwiftUI 416/5735).
-- swiftgen/b3_framework_sole_darwin_test.go:45 (416), :64 (optional family
+- swiftgen/framework_sole_darwin_test.go:45 (416), :64 (optional family
   accepted 0 -> 3).
 - swiftgen/let_decision_sole_darwin_test.go:45 (416); the three getters
   reach the decision site, and the settable counterfactual gains 14 -> 17

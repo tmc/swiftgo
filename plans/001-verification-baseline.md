@@ -68,7 +68,7 @@ in the README. Every later refactoring plan depends on this being real.
 - The robust form already exists in the repo — glob-based discovery:
 
   ```go
-  // swiftgen/f0_selection_gate_test.go:387-391
+  // swiftgen/selection_gate_test.go:387-391
   var f0SDKSearchGlobs = []string{
       "/Applications/Xcode*.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/*.sdk",
       "/Library/Developer/CommandLineTools/SDKs/*.sdk",
@@ -105,7 +105,7 @@ in the README. Every later refactoring plan depends on this being real.
 - `README.md`
 
 **Out of scope** (do NOT touch):
-- `swiftgen/f0_selection_gate_test.go` — its glob resolver has extra
+- `swiftgen/selection_gate_test.go` — its glob resolver has extra
   build-pinning semantics this plan must not disturb; copy the glob idea, do
   not refactor that file.
 - Any `.github/` CI config — not this plan.
@@ -192,7 +192,7 @@ not, so call it in a helper that returns immediately after.)
 ### Step 2: Unify SDK discovery in dlsym_darwin_test.go
 
 Add to `internal/fixture/sdk.go` a resolver modeled on the globs at
-`swiftgen/f0_selection_gate_test.go:387-391`:
+`swiftgen/selection_gate_test.go:387-391`:
 
 ```go
 // FindInterface returns the path of module's macOS .swiftinterface inside

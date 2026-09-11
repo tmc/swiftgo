@@ -37,7 +37,7 @@ func openFixture(t *testing.T) uintptr {
 // It cannot fail as stated: an ordinary objc_msgSend never consults the
 // encoding, and a class built with "v@:" for a method returning Int returns the
 // right Int anyway. That was measured, not assumed -- see
-// TestD2b3WrongEncodingIsDetectable in d2b3probe_darwin_test.go.
+// TestD2b3WrongEncodingIsDetectable in ->.
 //
 // So the encoding is gated where it IS observable, against an oracle this
 // package did not produce: the string the SWIFT COMPILER registered for its own

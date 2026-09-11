@@ -566,7 +566,7 @@ func checkF0Selection(args f0CheckArgs) error {
 		// it can fail on the right one.
 		//
 		// The sibling gate already learned this and says so at
-		// swiftgen/f1_closure_admission_darwin_test.go:14-34: "A join on index
+		// swiftgen/coreaiclosure_admission_darwin_test.go:14-34: "A join on index
 		// would report a status for whatever moved into the slot." F0 was
 		// still joining by index. What F0 asserts is SELECTION -- that these
 		// declarations are the ones the module presents -- and presence is

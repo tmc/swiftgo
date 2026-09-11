@@ -83,7 +83,7 @@ their wrong-routing/state twins must fail. [PROVED: `TestButtonOracle`,
 `TestS1GeneratedCallPlanTeeth` first runs each named gate in an unmodified tree,
 then applies each mutation to a fresh on-disk copy. A PASS means all three null
 controls stayed green and each mutated gate ran and went RED. [READ:
-`swiftgen/s1_teeth_darwin_test.go`; PROVED: command below]
+`swiftgen/generatedcallplan_teeth_darwin_test.go`; PROVED: command below]
 
 | Tooth | Changed fact | Gate |
 | --- | --- | --- |

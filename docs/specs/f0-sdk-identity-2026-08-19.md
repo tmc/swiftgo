@@ -67,7 +67,7 @@ the SDK carrying the frozen build instead of trusting an absolute path. The path
 survives as a hint that only breaks ties among SDKs which already answered to
 the build, and it selects nothing on its own.
 
-`swiftgen/f0_selection_gate_test.go` — `f0SDK.Build`, `sdkProductBuildVersion`,
+`swiftgen/selection_gate_test.go` — `f0SDK.Build`, `sdkProductBuildVersion`,
 `plistStringValue`, `f0SearchSDKs`, `resolveF0SDK`, `f0Verify`,
 `f0CheckArgs.reads`.
 
@@ -96,7 +96,7 @@ code does not depend on it being true — the digest is compared either way.
 
 ## Teeth
 
-`swiftgen/f0_selection_gate_test.go`, `TestF0SDKPinMutationTeeth`.
+`swiftgen/selection_gate_test.go`, `TestF0SDKPinMutationTeeth`.
 
 - `a host carrying a different build is refused BY NAME` — the refusal must
   contain BOTH builds. Naming only the pinned one leaves a host reading a hex
@@ -155,7 +155,7 @@ search reached first.
 `swiftgen/testdata/f0/f0-selection.json` — `sdk` gains `build: 26A5406c`. No
 frozen digest changed and no hash was re-frozen; one identity field was added.
 
-`swiftgen/f0_selection_gate_test.go` — the tooth `absent pinned SDK path`
+`swiftgen/selection_gate_test.go` — the tooth `absent pinned SDK path`
 becomes `absent pinned SDK path, matching build found by search`, and its
 expectation inverts: the same mutation that previously required a REFUSAL now
 requires the search to SUCCEED. The case is not deleted and the mutation is
@@ -163,7 +163,7 @@ unchanged. Refusing on an absent path would be preserving the old defect as a
 test, because the path no longer decides anything; what the mutation now proves
 is the property the fix rests on.
 
-`swiftgen/f0_selection_gate_test.go` — `resolveF0SDK` no longer refuses on a
+`swiftgen/selection_gate_test.go` — `resolveF0SDK` no longer refuses on a
 version disagreement at the pinned path, because it no longer resolves by path.
 The version check survives inside the search: an SDK carrying the pinned build
 while reporting a different version is a refusal that names both versions.

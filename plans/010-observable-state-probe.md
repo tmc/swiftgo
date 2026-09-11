@@ -41,7 +41,7 @@ suffices here. This probe is the cheapest decisive next step toward Cut B.
   build-time Swift oracles compiled as test fixtures (development oracles are
   allowed; they must not ship), markers, and mutation teeth. Read
   `internal/swiftuiprobe/doc.go` and one recent probe (e.g.
-  `t36_static_darwin_arm64_test.go` area) before writing anything.
+  `->` area) before writing anything.
 - The package needs `-timeout 90m`; tests there are expensive by design.
 - Existing state machinery to build on:
   - The direct swiftui package already creates `Binding` values through

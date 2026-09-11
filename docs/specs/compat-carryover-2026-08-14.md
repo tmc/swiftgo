@@ -172,7 +172,7 @@ Five pre-existing formatting findings, all whitespace-only, were corrected
 with `gofmt -w`: `internal/objcblock/synth_darwin.go`,
 `internal/swiftuiprobe/e5_callback_darwin.go`,
 `internal/swiftuiprobe/t22_binding_darwin.go`,
-`internal/swiftuiprobe/t22_binding_darwin_test.go`, and
+`internal/swiftuiprobe/->`, and
 `internal/swiftuiprobe/t29_keyed_darwin.go`. [PROVED: `git diff --stat` shows
 only alignment changes]
 
@@ -207,7 +207,7 @@ go test -count=1 ./...    exit 0, every package ok
 ## 4. Notes and handoff facts
 
 - The untracked F0 session files (`cmd/swiftcensus/`, `internal/census/`,
-  `internal/fixture/f0_*`, `swiftgen/f0_selection_gate_test.go`,
+  `internal/fixture/f0_*`, `swiftgen/selection_gate_test.go`,
   `swiftgen/testdata/f0/`) were left untouched; they are not part of this
   slice. [PROVED: `git status --short`]
 - A stray untracked `swiftcensus` ELF binary exists at the repo root, created

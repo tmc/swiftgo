@@ -84,7 +84,7 @@ order, slices in source order, and no map iteration — deterministic bytes for
 a deterministic plan. The generated package embeds the same plan as a Go
 literal `var planX = swiftcall.Plan{...}`; `TestB1PlanSerializationDeterministic`
 serializes the plans of two fresh generations and requires byte-identity.
-[READ: `swiftcall/plan.go:MarshalJSON`; `swiftgen/b1_plan_darwin_test.go`]
+[READ: `swiftcall/plan.go:MarshalJSON`; `swiftgen/typedcall_plan_darwin_test.go`]
 
 ### The executor's rejection rule
 
@@ -149,7 +149,7 @@ $ go test -count=1 ./...                all packages ok
 scratch copy of the generated package and requires the differential to go
 RED. Each tooth fails if its `old` string is absent, reads the mutated file
 back from disk, and fails if the differential passed after the mutation.
-[READ: `swiftgen/b1_plan_darwin_test.go`]
+[READ: `swiftgen/typedcall_plan_darwin_test.go`]
 
 | Tooth | Mutation | Observed RED |
 | --- | --- | --- |
@@ -194,7 +194,7 @@ shape and all still bite. [PROVED: `TestDifferentialCatchesAWrongBinding`,
   removed the dead `emitReceiverLegacy`, `receiverResult` and `zeroValue`.
 - `swiftgen/swiftgen_darwin_test.go` — re-anchored the differential teeth to
   plan-driven calls.
-- `swiftgen/b1_plan_darwin_test.go` — the four B1 teeth, plan validation, and
+- `swiftgen/typedcall_plan_darwin_test.go` — the four B1 teeth, plan validation, and
   serialization determinism tests.
 
 ## For the next milestone

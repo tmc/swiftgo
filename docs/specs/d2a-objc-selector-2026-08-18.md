@@ -55,7 +55,7 @@ an assertion on the VALUE and not by an error.
 
 ## Gates
 
-`swiftobjc/d2a_gate_darwin_test.go`:
+`swiftobjc/->`:
 
 - `TestD2aSelectorCallAgreesWithSwift` — seven inputs sent through the plan and
   computed again by a Swift program compiled against the fixture module, not by
@@ -75,7 +75,7 @@ an assertion on the VALUE and not by an error.
 
 ## Teeth
 
-`swiftgen/d2a_teeth_darwin_test.go`, four cases against `./swiftobjc/`, all
+`swiftgen/msgsend_teeth_darwin_test.go`, four cases against `./swiftobjc/`, all
 four caught, 82s:
 
 | mutation | gate | caught by |

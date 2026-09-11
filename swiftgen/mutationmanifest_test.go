@@ -50,7 +50,7 @@ type manifestEntry struct {
 // mutationManifest is the recorded topology of the tagged mutation suite.
 var mutationManifest = []manifestEntry{
 
-	// TestB1PlanMutationTeeth (b1_teeth_darwin_test.go)
+	// TestB1PlanMutationTeeth (typedcall_teeth_darwin_test.go)
 	// The anchor names the plan as well as the field. F1 added two more
 	// cases that write "Self:   swiftcall.SelfNone," into a plan, and an
 	// anchor shared by three cases identifies none of them.
@@ -61,7 +61,7 @@ var mutationManifest = []manifestEntry{
 	{name: "shift one stack slot", test: "TestB1PlanMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
 		anchor: "{Kind: swiftcall.KindFloat, Width: 8, Align: 8, Reg: -1, Stack: 1},"},
 
-	// TestB3aEnumMutationTeeth (b3a_teeth_darwin_test.go)
+	// TestB3aEnumMutationTeeth (enum_teeth_darwin_test.go)
 	{name: "spare-bit tag read from the second result register", test: "TestB3aEnumMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
 		anchor: "return OptionalSimpleEnumFromSpare(result.R1), nil"},
 	{name: "spare-bit none encoded as a zero payload", test: "TestB3aEnumMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
@@ -77,7 +77,7 @@ var mutationManifest = []manifestEntry{
 	{name: "bare enum tag offset by one", test: "TestB3aEnumMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
 		anchor: "return SimpleEnum(result.R1), nil"},
 
-	// TestB3bStringMutationTeeth (b3b_teeth_darwin_test.go)
+	// TestB3bStringMutationTeeth (string_teeth_darwin_test.go)
 	{name: "release of the parameter's storage dropped", test: "TestB3bStringMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
 		anchor: "defer func() { _ = s0.Release() }()"},
 	{name: "release of the +1 result dropped", test: "TestB3bStringMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
@@ -99,7 +99,7 @@ var mutationManifest = []manifestEntry{
 	{name: "the two String words swapped on the way in", test: "TestB3bStringMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
 		anchor: "result, err := planB3bxScalarCount.Execute"},
 
-	// TestB3cArrayMutationTeeth (b3c_teeth_darwin_test.go)
+	// TestB3cArrayMutationTeeth (array_teeth_darwin_test.go)
 	{name: "release of the Array parameter's buffer dropped", test: "TestB3cArrayMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
 		anchor: "result, err := planG1mxSumInts.Execute"},
 	{name: "release of the +1 Array result dropped", test: "TestB3cArrayMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
@@ -113,7 +113,7 @@ var mutationManifest = []manifestEntry{
 	{name: "the elements passed instead of the buffer", test: "TestB3cArrayMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
 		anchor: "result, err := planB3cxSumDoubles.Execute"},
 
-	// TestB3dHashedMutationTeeth (b3d_teeth_darwin_test.go)
+	// TestB3dHashedMutationTeeth (hashed_teeth_darwin_test.go)
 	{name: "Dictionary takes two words like a String", test: "TestB3dHashedMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
 		anchor: "args = append(args, swiftcall.Int(h1.Word()))"},
 	{name: "Set argument reads the wrong register", test: "TestB3dHashedMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
@@ -125,7 +125,7 @@ var mutationManifest = []manifestEntry{
 	{name: "owned Set parameter is never closed", test: "TestB3dHashedMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
 		anchor: "result, err := planB3dxCountSet.Execute"},
 
-	// TestB3eVariadicMutationTeeth (b3e_teeth_darwin_test.go)
+	// TestB3eVariadicMutationTeeth (variadic_teeth_darwin_test.go)
 	{name: "the variadic's elements built in reverse order", test: "TestB3eVariadicMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
 		anchor: "\t})\n\tif err != nil {"},
 	{name: "the variadic's elements passed instead of its buffer", test: "TestB3eVariadicMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
@@ -135,7 +135,7 @@ var mutationManifest = []manifestEntry{
 	{name: "release of the variadic's buffer dropped", test: "TestB3eVariadicMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
 		anchor: "\targs := make([]swiftcall.Arg, 0, 1)\n\targs = append(args, swiftcall.Int(a0arr.Word()))\n\tresult, err := planB3exFoldVariadic.Execute"},
 
-	// TestC1aClosureMutationTeeth (c1a_teeth_darwin_test.go)
+	// TestC1aClosureMutationTeeth (closure_teeth_darwin_test.go)
 	{name: "function and context words swapped", test: "TestC1aClosureMutationTeeth", gate: "TestDifferential", nullControl: "runGateTeeth",
 		anchor: "args = append(args, swiftcall.Arg{Lo: c0fn.Context(), Hi: c0fn.Function(), Kind: swiftcall.KindInt})"},
 	{name: "context dropped", test: "TestC1aClosureMutationTeeth", gate: "TestDifferential", nullControl: "runGateTeeth",
@@ -162,7 +162,7 @@ var mutationManifest = []manifestEntry{
 	{name: "manifest names an interface the generator refuses", test: "TestCommittedOutputDriftTeeth", gate: "runDriftGate", nullControl: "TestCommittedOutputDriftTeeth",
 		anchor: "cannot be regenerated"},
 
-	// TestG2mManifestMutationTeeth (g2m_teeth_darwin_test.go). The
+	// TestG2mManifestMutationTeeth (manifest_teeth_darwin_test.go). The
 	// properties are properties of writing a directory, so these mutate a
 	// scratch copy of this package rather than generated output.
 	{name: "the commit journal is never written", test: "TestG2mManifestMutationTeeth", gate: "TestG2mCommitInterruptionIsRefusedNotInherited", nullControl: "TestG2mManifestMutationTeeth",
@@ -184,7 +184,7 @@ var mutationManifest = []manifestEntry{
 	{name: "the manifest records the directory's previous contents", test: "TestG2mManifestMutationTeeth", gate: "TestG2mRepeatedGenerationIsByteIdentical", nullControl: "TestG2mManifestMutationTeeth",
 		anchor: "man.Files = append(man.Files, previous.Files[0])"},
 
-	// TestC2cCallbackMutationTeeth (c2c_teeth_darwin_test.go)
+	// TestC2cCallbackMutationTeeth (callback_teeth_darwin_test.go)
 	{name: "escaping callback revoked when the installing call returns", test: "TestC2cCallbackMutationTeeth", gate: "TestC2cCallbackSurvivesTheInstallingCall", nullControl: "runGateTeeth",
 		anchor: "\tdefer a.Close()\n\tif err := lib.check(); err != nil {"},
 	{name: "closed callback admitted by a binding", test: "TestC2cCallbackMutationTeeth", gate: "TestC2cCallbackAfterCloseIsANamedError", nullControl: "runGateTeeth",
@@ -200,7 +200,7 @@ var mutationManifest = []manifestEntry{
 	{name: "lent func does not check the handle generation", test: "TestC2cCallbackMutationTeeth", gate: "TestC2cForeignThreadAfterCloseIsRevoked", nullControl: "runGateTeeth",
 		anchor: "\t\tif lib.gen == 0 || lib.gen != gen {\n\t\t\treturn 0\n\t\t}\n\t\treturn fn(v)"},
 
-	// TestC2cGenerationMutationTeeth (c2c_teeth_darwin_test.go). One case,
+	// TestC2cGenerationMutationTeeth (callback_teeth_darwin_test.go). One case,
 	// written inline rather than as a gateMutation: it mutates a scratch
 	// copy of the swiftclosure package, not the generated one, because the
 	// generation that tells a live registration from the revoked
@@ -213,7 +213,7 @@ var mutationManifest = []manifestEntry{
 	{name: "a refusal records the declaration's name where the acceptance records its identity", test: "TestAvailabilityIdentityMutationTeeth", gate: "TestDeletingAnAvailabilityClauseGoesRed", nullControl: "runTreeMutationTeeth",
 		anchor: "Identity: declName(d), Name: declName(d), Reason: why})"},
 
-	// TestC1PanicEscapeMutationTeeth (c1_panic_teeth_darwin_test.go). C1's
+	// TestC1PanicEscapeMutationTeeth (panicescape_teeth_darwin_test.go). C1's
 	// named mutation, which had no instance until the Cut A audit found the
 	// row closed on a count.
 	{name: "a panic escapes a lent value closure", test: "TestC1PanicEscapeMutationTeeth", gate: "TestPanicIsContained", nullControl: "runTreeMutationTeeth",
@@ -221,7 +221,7 @@ var mutationManifest = []manifestEntry{
 	{name: "a panic escapes an escaping closure", test: "TestC1PanicEscapeMutationTeeth", gate: "TestEscapingPanicIsContained", nullControl: "runTreeMutationTeeth",
 		anchor: "\t\tif v := interface{}(nil); v != nil {\n\t\t\tif err, ok := v.(error); ok {"},
 
-	// TestB3OverReleaseMutationTeeth (b3_overrelease_teeth_darwin_test.go).
+	// TestB3OverReleaseMutationTeeth (overrelease_teeth_darwin_test.go).
 	// B3's "double-destroy a copy", landed on the lowering rather than on
 	// the gate's own child. Three cases for four shapes: Dictionary and Set
 	// share swifthashed's destroy site.
@@ -232,7 +232,7 @@ var mutationManifest = []manifestEntry{
 	{name: "a hashed collection's destroy witness runs twice", test: "TestB3OverReleaseMutationTeeth", gate: "TestB3OverReleaseFaults", nullControl: "runTreeMutationTeeth",
 		anchor: "\tt.typ.Destroy(unsafe.Pointer(word))\n\treturn t.typ.Destroy(unsafe.Pointer(word))\n}"},
 
-	// TestD2ForeignThreadMutationTeeth (d2_foreignthread_teeth_darwin_test.go).
+	// TestD2ForeignThreadMutationTeeth (foreignthread_teeth_darwin_test.go).
 	// D2's foreign-thread half. Both are ROUTING teeth and both redden the
 	// gate's same-thread control: no mutation isolates the thread axis,
 	// because no line of swiftgo implements foreign-thread entry.
@@ -241,7 +241,7 @@ var mutationManifest = []manifestEntry{
 	{name: "delegate calls are serialized onto a pinned worker", test: "TestD2ForeignThreadMutationTeeth", gate: "TestDelegateOnAForeignThread", nullControl: "runTreeMutationTeeth",
 		anchor: "\t\tgo func() { runtime.LockOSThread(); done <- impls[idx](args) }()"},
 
-	// TestB4bResilientInOutTeeth (b4b_inout_teeth_darwin_test.go). B4's
+	// TestB4bResilientInOutTeeth (resilientinout_teeth_darwin_test.go). B4's
 	// second pointee, and ONE tooth on purpose. The mutation specific to
 	// the lowering -- copy-in/copy-out restored for the new shape -- was
 	// run and refused by the runner as a build error rather than a caught
@@ -262,16 +262,16 @@ var mutationManifest = []manifestEntry{
 	{name: "the Hasher storage is smaller than MemoryLayout<Hasher>.size", test: "TestHasherIntoMutationTeeth", gate: "TestHasherStorageMeasured", nullControl: "runTreeMutationTeeth",
 		anchor: "hasherStorageWords = 1"},
 
-	// TestB4cNonTrivialInOutTeeth (b4b_inout_teeth_darwin_test.go).
+	// TestB4cNonTrivialInOutTeeth (resilientinout_teeth_darwin_test.go).
 	{name: "the resilient parameter classified from its private stored fields", test: "TestB4cNonTrivialInOutTeeth", gate: "TestB4cNonTrivialInOutAdmission", nullControl: "runTreeMutationTeeth",
 		anchor: "if !frozen && false {"},
 
-	// TestG1SDKDeterminismMutationTeeth (g1_sdk_teeth_darwin_test.go). The
+	// TestG1SDKDeterminismMutationTeeth (sdkdeterminism_teeth_darwin_test.go). The
 	// SDK half of :193, which replaced a gate that parsed one file once.
 	{name: "the parser returns its declarations in map iteration order", test: "TestG1SDKDeterminismMutationTeeth", gate: "TestG1SelectedSDKInputsParseDeterministically", nullControl: "runTreeMutationTeeth",
 		anchor: "\treordered := make([]Decl, 0, len(byIndex))"},
 
-	// TestG2VersionMutationTeeth (g2v_teeth_darwin_test.go). The version half
+	// TestG2VersionMutationTeeth (version_teeth_darwin_test.go). The version half
 	// of :135, which had no mechanism at all before this slice.
 	{name: "the host is read and never compared with the recorded target", test: "TestG2VersionMutationTeeth", gate: "TestRequireMacOSComparesBothDirections", nullControl: "runTreeMutationTeeth",
 		anchor: "\tif false && compareMacOSVersion(got, want) < 0 {"},
@@ -280,7 +280,7 @@ var mutationManifest = []manifestEntry{
 	{name: "the generated Open checks the host after it has loaded the image", test: "TestG2VersionMutationTeeth", gate: "TestGeneratedOpenChecksTheHostBeforeLoading", nullControl: "runTreeMutationTeeth",
 		anchor: "\timage, err := swiftcall.Open(path)\n\tif err := swiftcall.RequireMacOS(minimumMacOS); err != nil {\n"},
 
-	// TestG2SymbolScopeMutationTeeth (g2s_teeth_darwin_test.go). The symbols
+	// TestG2SymbolScopeMutationTeeth (symbolscope_teeth_darwin_test.go). The symbols
 	// half of :194, which needed two images exporting one name before it
 	// could have teeth at all.
 	{name: "a handle's symbol resolved through the global namespace", test: "TestG2SymbolScopeMutationTeeth", gate: "TestG2TwoImagesResolveIndependently", nullControl: "runTreeMutationTeeth",
@@ -288,7 +288,7 @@ var mutationManifest = []manifestEntry{
 	{name: "the image opened without publishing its symbols globally", test: "TestG2SymbolScopeMutationTeeth", gate: "TestG2GlobalResolutionIsFirstLoaded", nullControl: "runTreeMutationTeeth",
 		anchor: "\th, err := dl.Dlopen(path, dl.RTLD_NOW|dl.RTLD_GLOBAL)"},
 
-	// TestG2hHandleMutationTeeth (g2h_teeth_darwin_test.go)
+	// TestG2hHandleMutationTeeth (handle_teeth_darwin_test.go)
 	{name: "init-time image loading restored", test: "TestG2hHandleMutationTeeth", gate: "TestImportOpensNothing", nullControl: "runGateTeeth",
 		anchor: "func init() { _, _ = swiftcall.Open(libraryPath) }"},
 	{name: "handle state shared between opens", test: "TestG2hHandleMutationTeeth", gate: "TestHandlesAreIndependent", nullControl: "runGateTeeth",
@@ -360,7 +360,7 @@ var mutationManifest = []manifestEntry{
 	{name: "vector result read from the low half only", test: "TestB2vVectorMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
 		anchor: "panic(fmt.Sprintf(\"swiftfixture: G1mxScaleVector: %v\", err))"},
 
-	// TestT1aGenericMutationTeeth (t1a_teeth_darwin_test.go). T1a is a parse
+	// TestT1aGenericMutationTeeth (generic_teeth_darwin_test.go). T1a is a parse
 	// and a classification, so these mutate a scratch copy of the
 	// swiftinterface package rather than generated output.
 	{name: "requirement refusal falls back to the generic message", test: "TestT1aGenericMutationTeeth", gate: "TestT1aEveryRequirementKindHasItsOwnRefusal", nullControl: "TestT1aGenericMutationTeeth",
@@ -374,7 +374,7 @@ var mutationManifest = []manifestEntry{
 	{name: "metatype spelling recorded as a dependent member", test: "TestT1aGenericMutationTeeth", gate: "TestT1aGenericSignatureParse", nullControl: "TestT1aGenericMutationTeeth",
 		anchor: "parts[n-1] == \"Metatype\""},
 
-	// TestT1bMetadataOrderSwapGate (t1b_teeth_darwin_test.go). T1b's gate of
+	// TestT1bMetadataOrderSwapGate (substitution_teeth_darwin_test.go). T1b's gate of
 	// record: the two metadata words exchanged, once per substitution. The
 	// anchor is the exact disagreement each swap must produce, because the
 	// plan variable each rewrites is also named by a case of
@@ -385,7 +385,7 @@ var mutationManifest = []manifestEntry{
 	{name: "metadata order swapped for <T1bxWide, Swift.Int>", test: "TestT1bMetadataOrderSwapGate", gate: "TestDifferential", nullControl: "TestT1bMetadataOrderSwapGate",
 		anchor: "Go = 8024003010, Swift = 24008003010"},
 
-	// TestT1bGenerationMutationTeeth (t1b_teeth_darwin_test.go).
+	// TestT1bGenerationMutationTeeth (substitution_teeth_darwin_test.go).
 	{name: "hidden words placed before the formal arguments", test: "TestT1bGenerationMutationTeeth", gate: "TestDifferential", nullControl: "TestT1bGenerationMutationTeeth",
 		anchor: "Hidden: []swiftcall.ArgSpec{\n\t\t{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},"},
 	{name: "substituted Int passed by value", test: "TestT1bGenerationMutationTeeth", gate: "TestDifferential", nullControl: "TestT1bGenerationMutationTeeth",
@@ -393,7 +393,7 @@ var mutationManifest = []manifestEntry{
 	{name: "one type's metadata passed twice", test: "TestT1bGenerationMutationTeeth", gate: "TestDifferential", nullControl: "TestT1bGenerationMutationTeeth",
 		anchor: "hidden := []uintptr{m0.R1, m0.R1}"},
 
-	// TestT1bHiddenValidationTeeth (t1b_teeth_darwin_test.go). These mutate
+	// TestT1bHiddenValidationTeeth (substitution_teeth_darwin_test.go). These mutate
 	// a scratch copy of the swiftcall package, because the refusals they
 	// model live there rather than in generated output.
 	{name: "hidden and explicit arguments may claim one register", test: "TestT1bHiddenValidationTeeth", gate: "TestPlanValidateRejectsHiddenPlacements", nullControl: "TestT1bHiddenValidationTeeth",
@@ -403,7 +403,7 @@ var mutationManifest = []manifestEntry{
 	{name: "Execute accepts a hidden value count the plan does not place", test: "TestT1bHiddenValidationTeeth", gate: "TestExecuteRefusesAMismatchedHiddenCount", nullControl: "TestT1bHiddenValidationTeeth",
 		anchor: "if len(hidden) > len(p.Hidden) {"},
 
-	// TestT1cMetadataAndWitnessTeeth (t1c_teeth_darwin_test.go). T1c's gate
+	// TestT1cMetadataAndWitnessTeeth (conformance_teeth_darwin_test.go). T1c's gate
 	// of record: the metadata a bound generic's accessor is handed, the
 	// order it is handed two of them in, and which type's conformance is
 	// queried. Each anchor is the exact disagreement the mutation produces,
@@ -420,14 +420,14 @@ var mutationManifest = []manifestEntry{
 	{name: "the two witness tables exchanged", test: "TestT1cMetadataAndWitnessTeeth", gate: "TestDifferential", nullControl: "TestT1cMetadataAndWitnessTeeth",
 		anchor: "hidden := []uintptr{m1.R1, m1.R1, w1, w0}"},
 
-	// TestT1cAbsenceGateTeeth (t1c_teeth_darwin_test.go). The absence half
+	// TestT1cAbsenceGateTeeth (conformance_teeth_darwin_test.go). The absence half
 	// of the presence-and-absence pair, gated by deleting the refusal it
 	// asserts and requiring the absence subtest to go red while the
 	// presence subtest stays green.
 	{name: "an absent conformance answered with a nil table", test: "TestT1cAbsenceGateTeeth", gate: "TestT1cConditionalConformanceBothSides/the_condition_does_not_hold", nullControl: "TestT1cAbsenceGateTeeth",
 		anchor: "\twt, ok := ty.Conformance(p)\n\t_ = ok\n\tif false {\n"},
 
-	// TestT2aExistentialMutationTeeth (t2a_teeth_darwin_test.go). Two
+	// TestT2aExistentialMutationTeeth (existential_teeth_darwin_test.go). Two
 	// ownership mistakes the generated package's count gate is the only
 	// witness to, and one wrong container address.
 	{name: "the container's destroy dropped", test: "TestT2aExistentialMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
@@ -437,7 +437,7 @@ var mutationManifest = []manifestEntry{
 	{name: "the container's argument address displaced by one word", test: "TestT2aExistentialMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
 		anchor: "swiftcall.Int(a.pointer()+8)"},
 
-	// TestT2aResidencyMutationTeeth (t2a_teeth_darwin_test.go). The
+	// TestT2aResidencyMutationTeeth (existential_teeth_darwin_test.go). The
 	// residency decision and the two ownership operations live in
 	// swiftexistential and swiftruntime rather than in generated output, so
 	// these mutate a tar copy of the whole tree and run that copy's own
@@ -449,7 +449,7 @@ var mutationManifest = []manifestEntry{
 	{name: "a take that leaves the source owning the value", test: "TestT2aResidencyMutationTeeth", gate: "TestT2aOwnershipLedger", nullControl: "runTreeMutationTeeth",
 		anchor: "\tv.mv.Discard()\n\tv.mv = nil\n\treturn dst, nil"},
 
-	// TestT2bOpaqueMutationTeeth (t2b_teeth_darwin_test.go). Nine tree
+	// TestT2bOpaqueMutationTeeth (opaque_teeth_darwin_test.go). Nine tree
 	// mutations of swiftopaque, each run against a tar copy of the whole
 	// repository: the descriptor read, the descriptor index and its bound,
 	// the QOMQ suffix, four transpositions of the call's argument order,
@@ -473,12 +473,12 @@ var mutationManifest = []manifestEntry{
 	{name: "the opaque value's destroy skipped", test: "TestT2bOpaqueMutationTeeth", gate: "TestT2bOwnershipLedger", nullControl: "runTreeMutationTeeth",
 		anchor: "the opaque destroy witness never runs"},
 
-	// TestT2bGeneratedOpaqueMutationTeeth (t2b_teeth_darwin_test.go).
+	// TestT2bGeneratedOpaqueMutationTeeth (opaque_teeth_darwin_test.go).
 	{name: "the underlying type answered by a constant", test: "TestT2bGeneratedOpaqueMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
 		anchor: "return \"swiftfixture.ConcreteCustomValue\", nil"},
 	{name: "the opaque result's indirect-result register dropped", test: "TestT2bGeneratedOpaqueMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
 		anchor: "planT2bxOpaqueIndirect.Execute(lib.symT2bxOpaqueIndirect, 0, 0, args)"},
-	// TestT3KeyPathMutationTeeth (t3_teeth_darwin_test.go). Seven tree
+	// TestT3KeyPathMutationTeeth (keypath_teeth_darwin_test.go). Seven tree
 	// mutations, each planting in swiftkeypath the exact defect one T3 gate
 	// claims to catch, with runTreeMutationTeeth's own null control first.
 	{name: "the root and value mangled names transposed in the pattern", test: "TestT3KeyPathMutationTeeth", gate: "TestT3PairsExecuteAgainstTheCompiler", nullControl: "runTreeMutationTeeth",
@@ -496,14 +496,14 @@ var mutationManifest = []manifestEntry{
 	{name: "the struct-root check dropped, admitting a class root", test: "TestT3KeyPathMutationTeeth", gate: "TestT3Refusals", nullControl: "runTreeMutationTeeth",
 		anchor: "false && kind != swiftruntime.KindStruct"},
 
-	// TestT3SubscriptMutationTeeth (t3_teeth_darwin_test.go). The two ways
+	// TestT3SubscriptMutationTeeth (keypath_teeth_darwin_test.go). The two ways
 	// a subscript call is reached through the wrong entry point.
 	{name: "the getter and setter accessor letters exchanged", test: "TestT3SubscriptMutationTeeth", gate: "TestT3SubscriptGetAndSetMatchSwift", nullControl: "runTreeMutationTeeth",
 		anchor: "Get Accessor = \"s\""},
 	{name: "the subscript's index labels read with the function rule", test: "TestT3SubscriptMutationTeeth", gate: "TestT3SubscriptSymbolsComeFromTheInterface", nullControl: "runTreeMutationTeeth",
 		anchor: "d.Params = parseParams(line[start+1 : end])"},
 
-	// TestT3InterfaceMutationTeeth (t3_teeth_darwin_test.go). The coroutine
+	// TestT3InterfaceMutationTeeth (keypath_teeth_darwin_test.go). The coroutine
 	// refusal, the subscript parse and the three separate key path reasons.
 	{name: "the coroutine accessors no longer refused", test: "TestT3InterfaceMutationTeeth", gate: "TestT3SubscriptsAreClassified", nullControl: "runTreeMutationTeeth",
 		anchor: "_readNeverPrinted"},
@@ -512,7 +512,7 @@ var mutationManifest = []manifestEntry{
 	{name: "the three key path refusals collapsed into one", test: "TestT3InterfaceMutationTeeth", gate: "TestT3KeyPathReasonsAreSeparate", nullControl: "runTreeMutationTeeth",
 		anchor: "AnyKeyPathNeverSpelled"},
 
-	// TestB4InOutAndThrowsMutationTeeth (b4_teeth_darwin_test.go). The four
+	// TestB4InOutAndThrowsMutationTeeth (inoutthrows_teeth_darwin_test.go). The four
 	// ways B4 could be wrong while every symbol resolves and every plan
 	// validates: the address, the discriminator, the writeback, and the
 	// release count.
@@ -527,7 +527,7 @@ var mutationManifest = []manifestEntry{
 	{name: "the thrown error released twice", test: "TestB4InOutAndThrowsMutationTeeth", gate: "TestDifferential", nullControl: "runB4MutationTeeth",
 		anchor: "lib.runtime.ErrorRelease(result.Err)\n\t\tlib.runtime.ErrorRelease(result.Err)"},
 
-	// TestA1AsyncMutationTeeth (a1_teeth_darwin_test.go). The roadmap's four
+	// TestA1AsyncMutationTeeth (async_teeth_darwin_test.go). The roadmap's four
 	// plus one the measurements added. Three are caught by a fault -- two by
 	// a segmentation fault in the callee and one by the Swift task
 	// allocator's own "freed pointer was not the last allocation" -- and two
@@ -545,7 +545,7 @@ var mutationManifest = []manifestEntry{
 	{name: "the cancelled call's registry entry never released", test: "TestA1AsyncMutationTeeth", gate: "TestA1AsyncShutdownLeavesNoEntry", nullControl: "runB4MutationTeeth",
 		anchor: "\t\treturn 0, fmt.Errorf(\"swiftfixture: A1xCancelPoll: %w\", err)\n\t}\n\tdefer call.Release()"},
 
-	// TestF2AsyncMutationTeeth (f2_teeth_darwin_test.go). The four ways the
+	// TestF2AsyncMutationTeeth (coreaiasync_teeth_darwin_test.go). The four ways the
 	// shapes F2 lifted can be wrong while every symbol still resolves and
 	// the package still compiles: the ordering of the indirect result
 	// against the error register, the source of the callee's frame size,
@@ -606,7 +606,7 @@ var mutationManifest = []manifestEntry{
 	{name: "the Float getter reads d0 as a Double", test: "TestTypeLowerMutationTeeth", gate: "TestTypeLowerProperties", nullControl: "runTypeLowerTeeth",
 		anchor: "return float32(math.Float64frombits(uint64(result.F[0][0]))), nil"},
 
-	// TestV1URLMutationTeeth (v1_teeth_darwin_test.go). The four ways V1's
+	// TestV1URLMutationTeeth (foundationurl_teeth_darwin_test.go). The four ways V1's
 	// Foundation.URL binding can be wrong while every symbol still resolves
 	// and the package still compiles: the aggregate destroyed twice, its
 	// metadata taken from the wrong module, the destroy skipped entirely,
@@ -630,7 +630,7 @@ var mutationManifest = []manifestEntry{
 	{name: "the String result's one release skipped in a receiver getter", test: "TestV1URLMutationTeeth", gate: "TestV1URLOwnershipBalances", nullControl: "runV1URLMutationTeeth",
 		anchor: "\ttext, err := ret.GoString()\n\tif err != nil {\n\t\treturn \"\", err\n\t}\n\treturn text, nil"},
 
-	// TestD1DispatchMutationTeeth (d1_teeth_darwin_test.go). The four ways a
+	// TestD1DispatchMutationTeeth (dispatch_teeth_darwin_test.go). The four ways a
 	// dispatch can be wrong while every symbol resolves and every call
 	// returns: the slot, the two trailing witness_method words, and the self
 	// register of a static call. Only the first is caught by an assertion on
@@ -645,7 +645,7 @@ var mutationManifest = []manifestEntry{
 	{name: "a static member called with a zero self register", test: "TestD1DispatchMutationTeeth", gate: "TestD1StaticMetatypeCallSelectsTheOverride", nullControl: "runTreeMutationTeeth",
 		anchor: "if false { // the zero self register refusal is removed"},
 
-	// TestF0CoreAIMutationTeeth (f0_teeth_darwin_test.go). The only cases
+	// TestF0CoreAIMutationTeeth (coreaifirstcall_teeth_darwin_test.go). The only cases
 	// in this suite whose gate does not run on this host: they build a
 	// mutated copy into a test binary here and run it on a macOS 27 host
 	// over ssh, because CoreAI exists nowhere else.
@@ -675,7 +675,7 @@ var mutationManifest = []manifestEntry{
 	{name: "the String release dropped", test: "TestF0CoreAIMutationTeeth", gate: "runRemoteTreeMutationTeeth", nullControl: "runRemoteTreeMutationTeeth",
 		anchor: "coreaidelegates: AIModelDeviceArchitectureName: release result: %w"},
 
-	// TestF1CoreAIMutationTeeth (f1_teeth_darwin_test.go). The same
+	// TestF1CoreAIMutationTeeth (coreaiownership_teeth_darwin_test.go). The same
 	// arrangement as F0's and against the same host, over the second CoreAI
 	// call: the getter of a static let of a final class.
 	//
@@ -701,7 +701,7 @@ var mutationManifest = []manifestEntry{
 	{name: "another type's metatype in the class's self register", test: "TestF1CoreAIMutationTeeth", gate: "runRemoteTreeMutationTeeth", nullControl: "runRemoteTreeMutationTeeth",
 		anchor: "SpecializationOptionsVMa\", &lib.symMetadataCoreAIDelegatesAIModelCache"},
 
-	// TestF1CoreAIOwnershipMutationTeeth (f1_teeth_darwin_test.go). Three
+	// TestF1CoreAIOwnershipMutationTeeth (coreaiownership_teeth_darwin_test.go). Three
 	// teeth over one gate, and the first ownership teeth in this suite that
 	// bite on a real CoreAI call: the result is a class reference at +1 and
 	// swift_retainCount reports it, where F0's was a small-form String
@@ -713,7 +713,7 @@ var mutationManifest = []manifestEntry{
 	{name: "Close left repeatable, so a second one releases again", test: "TestF1CoreAIOwnershipMutationTeeth", gate: "runRemoteTreeMutationTeeth", nullControl: "runRemoteTreeMutationTeeth",
 		anchor: "// and no zeroing, so Close is repeatable"},
 
-	// TestK1CryptoKitMutationTeeth (k1_teeth_darwin_test.go). The first
+	// TestK1CryptoKitMutationTeeth (cryptokit_teeth_darwin_test.go). The first
 	// framework teeth in this suite that run on THIS host: CryptoKit ships
 	// with macOS, so unlike F0's and F1's these need no second machine and
 	// no ssh. Five ways the answer could be wrong while the package still
@@ -740,7 +740,7 @@ var mutationManifest = []manifestEntry{
 	{name: "the enum metadata accessor's nominal letter written as a struct's", test: "TestK1CryptoKitMutationTeeth", gate: "TestK1CryptoKitFamilyAgreesWithSwift", nullControl: "runTreeMutationTeeth",
 		anchor: "$s9CryptoKit13SecureEnclaveVMa"},
 
-	// TestK1AntiSkipMutationTeeth (k1_teeth_darwin_test.go). K1's anti-skip
+	// TestK1AntiSkipMutationTeeth (cryptokit_teeth_darwin_test.go). K1's anti-skip
 	// assertion is itself load-bearing -- it is what makes this the one
 	// framework gate that may not report success for having done nothing --
 	// so it gets teeth of its own. The first plants the defect; the second
@@ -751,7 +751,7 @@ var mutationManifest = []manifestEntry{
 	{name: "the oracle's toolchain reported absent", test: "TestK1AntiSkipMutationTeeth", gate: "TestK1NothingMaySkipOnAHostThatHasCryptoKit", nullControl: "runTreeMutationTeeth",
 		anchor: "swiftc-that-is-not-installed"},
 
-	// TestK2CryptoKitChainMutationTeeth (k2_teeth_darwin_test.go). K1's
+	// TestK2CryptoKitChainMutationTeeth (valuechain_teeth_darwin_test.go). K1's
 	// cases are about resolving the right symbol; these are about the
 	// answer being wrong while every symbol resolves and the digest that
 	// comes back is still thirty-two well-formed bytes.
@@ -886,7 +886,7 @@ var mutationManifest = []manifestEntry{
 	{name: "the objc block route not taken for a callback-block declaration", test: "TestD2b2BlockLoweringTeeth", gate: "TestGenerateFixture", nullControl: "runTreeMutationTeeth",
 		anchor: "if _, ok := blockShape(p.Type); ok && false {"},
 
-	// TestT36StaticEmissionTeeth (t36_static_teeth_darwin_test.go)
+	// TestT36StaticEmissionTeeth (staticemission_teeth_darwin_test.go)
 	{name: "the static record emitted into writable data", test: "TestT36StaticEmissionTeeth", gate: "TestT36StaticRelocations", nullControl: "runTreeMutationTeeth",
 		anchor: "GLOBL T36_STATIC_IMAGE(SB), NOPTR, $280"},
 	{name: "the conformance record points four bytes past its descriptor", test: "TestT36StaticEmissionTeeth", gate: "TestT36StaticRelocations", nullControl: "runTreeMutationTeeth",
@@ -896,7 +896,7 @@ var mutationManifest = []manifestEntry{
 	{name: "the static witness computes the adjacent answer", test: "TestT36StaticEmissionTeeth", gate: "TestT36StaticConformanceDispatch", nullControl: "runTreeMutationTeeth",
 		anchor: "ADD $37, R0"},
 
-	// TestS1GeneratedCallPlanTeeth (s1_teeth_darwin_test.go)
+	// TestS1GeneratedCallPlanTeeth (generatedcallplan_teeth_darwin_test.go)
 	{name: "the bold and italic modifier symbols are swapped", test: "TestS1GeneratedCallPlanTeeth", gate: "TestS1ModifierSymbolsGate", nullControl: "runTreeMutationTeeth",
 		anchor: "const s1SymbolModifierBold = \"$s7SwiftUI4ViewPAAE6italicyQrSbF\""},
 	{name: "foreground generic metadata precedes the receiver witness", test: "TestS1GeneratedCallPlanTeeth", gate: "TestS1GenericOrderGate", nullControl: "runTreeMutationTeeth",

@@ -172,7 +172,7 @@ with no test files, no `FAIL` line.
 
 Command 2, `go test -count=1 -tags swiftgenmutation -timeout 60m ./swiftgen/`.
 
-`TestK2CryptoKitChainMutationTeeth` (`swiftgen/k2_teeth_darwin_test.go`) runs
+`TestK2CryptoKitChainMutationTeeth` (`swiftgen/valuechain_teeth_darwin_test.go`) runs
 through the existing `runTreeMutationTeeth`: a tar copy of the working tree
 without `.git` — never a `git checkout` — the null control first, each mutation
 read back off disk before anything is believed, and a run that never reached
@@ -191,15 +191,15 @@ Runner output:
 
 ```
 === RUN   TestK2CryptoKitChainMutationTeeth/the_receiver_copied_by_value_between_calls,_so_the_second_update_is_lost
-    t2a_teeth_darwin_test.go:189: caught by an assertion
+    existential_teeth_darwin_test.go:189: caught by an assertion
 === RUN   TestK2CryptoKitChainMutationTeeth/the_digest_read_one_byte_short_of_the_value's_own_size
-    t2a_teeth_darwin_test.go:189: caught by an assertion
+    existential_teeth_darwin_test.go:189: caught by an assertion
 === RUN   TestK2CryptoKitChainMutationTeeth/the_buffer's_second_word_passed_as_the_length_rather_than_the_end_pointer
-    t2a_teeth_darwin_test.go:191: caught by a fault during the gate, not by an assertion
+    existential_teeth_darwin_test.go:191: caught by a fault during the gate, not by an assertion
 === RUN   TestK2CryptoKitChainMutationTeeth/the_buffer's_end_pointer_one_byte_short_of_the_slice
-    t2a_teeth_darwin_test.go:189: caught by an assertion
+    existential_teeth_darwin_test.go:189: caught by an assertion
 === RUN   TestK2CryptoKitChainMutationTeeth/the_update_never_made,_so_finalize_answers_the_state_before_any_update
-    t2a_teeth_darwin_test.go:189: caught by an assertion
+    existential_teeth_darwin_test.go:189: caught by an assertion
 --- PASS: TestK2CryptoKitChainMutationTeeth (20.32s)
 ```
 
@@ -281,7 +281,7 @@ was a real risk and not a formality. No span drifted: the run reports
 `ok  github.com/tmc/swiftgo/swiftgen  1770.766s`, exit 0, with every registered
 case applied and no `does not contain` failure. (An earlier run of the same
 suite, before two comment-only edits to `swiftgen/doc.go` and
-`swiftgen/k2_teeth_darwin_test.go`, reported the same verdict at 2083.286s. The
+`swiftgen/valuechain_teeth_darwin_test.go`, reported the same verdict at 2083.286s. The
 elapsed times are host-dependent and are quoted as a range, not a property.)
 
 ## The bug this slice found in already-landed code
@@ -307,7 +307,7 @@ mutation was credited until it was fixed. The generator now emits a deferred
 
 Nothing was deleted. Every entry below changed value.
 
-**`internal/cryptokit/k1_gate_darwin_test.go`**
+**`internal/cryptokit/->`**
 
 * `k1Accepted` `19` → `22`. The three new declarations are named below; the
   refused count moves with it, `503` → `500`, and both are asserted against the

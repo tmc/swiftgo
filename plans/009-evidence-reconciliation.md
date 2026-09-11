@@ -25,8 +25,8 @@ places a clean checkout cannot see:
 
 1. The roadmap's biggest scope amendment — authorization to construct Swift
    nominal types/conformances — cites probe files that are **untracked**
-   (`internal/swiftuiprobe/t33_*.go`, `t34_conformance_darwin_test.go`,
-   `t35_protocol_darwin_test.go`), and simultaneously claims "static emission
+   (`internal/swiftuiprobe/t33_*.go`, `->`,
+   `->`), and simultaneously claims "static emission
    into an object file remains UNEVIDENCED" when the committed record
    `docs/specs/static-conformance-emission-2026-08-19.md` + commit `7418cf7`
    prove it (with explicit registration; only automatic `__swift5_proto`
@@ -54,9 +54,9 @@ committed specs cite it by line number
   `docs/specs/block-lifetime-2026-08-07.md`, `docs/specs/callbacks.md`,
   `docs/specs/generic-interop-roadmap-2026-08-14.md`;
   untracked: `docs/binding-a-framework.md`,
-  `internal/swiftuiprobe/t33_control_darwin_test.go`,
-  `t33_dispatch_darwin_test.go`, `t33_scratch_darwin_test.go`,
-  `t34_conformance_darwin_test.go`, `t35_protocol_darwin_test.go`.
+  `internal/swiftuiprobe/->`,
+  `->`, `->`,
+  `->`, `->`.
 - The amendment text (uncommitted, roadmap §9 "new user-defined Swift nominal
   type" row, ~line 251): "…Static emission into an object file remains
   UNEVIDENCED — every result to date is runtime construction into anonymous
@@ -120,9 +120,9 @@ your report. Everything below assumes at least (b).
 
 ### Step 2: Track the probes and the guide
 
-`git add internal/swiftuiprobe/t33_control_darwin_test.go
-t33_dispatch_darwin_test.go t33_scratch_darwin_test.go
-t34_conformance_darwin_test.go t35_protocol_darwin_test.go
+`git add internal/swiftuiprobe/->
+-> ->
+-> ->
 docs/binding-a-framework.md`
 
 Before adding `docs/binding-a-framework.md`, verify the two committed

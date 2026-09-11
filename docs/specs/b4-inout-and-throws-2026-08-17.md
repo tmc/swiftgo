@@ -25,7 +25,7 @@ Baseline: 0b3840f, tree clean. Toolchain: `swiftc --version` reports
 * **`swiftmangle`** emits the inout marker. `z` follows the parameter's own
   type and precedes the tuple separator, inside the parameter list, where `K`
   closes the whole function type and stands outside it. Gated in
-  `swiftmangle/b4_inout_test.go` against seven symbols read out of
+  `swiftmangle/->` against seven symbols read out of
   `nm -gU libswiftfixture.dylib`.
 * **`swiftinterface`** stops reading the throws effect with a keyword scan.
   `declThrows` reads it at bracket depth zero and before the top-level arrow,
@@ -157,7 +157,7 @@ tests all `ok`, 2 with no test files, no `FAIL` line.
 
 Command 2, `go test -count=1 -tags swiftgenmutation -timeout 60m ./swiftgen/`.
 
-`TestB4InOutAndThrowsMutationTeeth` (`swiftgen/b4_teeth_darwin_test.go`).
+`TestB4InOutAndThrowsMutationTeeth` (`swiftgen/inoutthrows_teeth_darwin_test.go`).
 Each case generates the package fresh, rewrites exactly one span (refusing to
 run if the span is not unique), reads the file back off disk before believing
 anything, and requires a **named** gate to have run and gone red. A build

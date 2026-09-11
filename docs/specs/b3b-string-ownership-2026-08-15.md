@@ -219,7 +219,7 @@ the named gate re-run. All thirteen are RED.
 | L | `Balance`'s leak calibration | — (a guard, not a lowering) | `swiftgen.TestBalanceRequiresACalibration` |
 
 Steps 2 and 3 for each: the plan readback is pinned in
-`swiftgen/b3b_plan_darwin_test.go`, and all nine newly accepted declarations are
+`swiftgen/string_plan_darwin_test.go`, and all nine newly accepted declarations are
 executed against Swift as **value round trips** by the generated
 `TestDifferential` — 54 rows, six per binding, the expectation being what the
 Swift program prints. Step 4 is the teeth section.

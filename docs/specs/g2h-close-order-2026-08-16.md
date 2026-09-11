@@ -82,7 +82,7 @@ than silently [PROVED: observed exactly this failure — `getDestroyCount/0: Go 
 ## Teeth
 
 Two cases added to `TestG2hHandleMutationTeeth`
-(swiftgen/g2h_teeth_darwin_test.go), both restoring the early-return guard this
+(swiftgen/handle_teeth_darwin_test.go), both restoring the early-return guard this
 change removed, and both recorded in `mutationManifest`:
 
 - "class Close refused after its handle closed"

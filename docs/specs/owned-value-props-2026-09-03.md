@@ -64,7 +64,7 @@ no project dylib, no @_cdecl. The Swift oracles below are test-only.
    ok. swiftgen/owned_value_props_darwin_test.go:17
    `TestK8OwnedValueBindsItsGetters` pins the four properties, no setter,
    and the four identities in the accepted set.
-2. CryptoKit (internal/cryptokit/k8_owned_description_gate_darwin_test.go:
+2. CryptoKit (internal/cryptokit/->:
    47, 185, 213, 258): `Description()` of the SHA-256, SHA-384, SHA-512,
    Insecure.SHA-1 and Insecure.MD5 digests of "abc", read by the generated
    getter (internal/cryptokit/cryptokit.gen.go:2514 for SHA256Digest),
@@ -76,7 +76,7 @@ no project dylib, no @_cdecl. The Swift oracles below are test-only.
 
 ## Mutation teeth (registered swiftgen/mutationmanifest_test.go:794-806)
 
-swiftgen/k8_teeth_darwin_test.go:13, 39, 64. scratch/k8-teeth.log, 10 RUN,
+swiftgen/ownedvalue_teeth_darwin_test.go:13, 39, 64. scratch/k8-teeth.log, 10 RUN,
 0 FAIL, every arm caught:
 
 - three fixture arms: self pointer +8 on the Int, String and Double
@@ -142,13 +142,13 @@ slice did not carry through; a follow-up should surface that reason.
 
 ## Pins moved (each with a comment at the site)
 
-- internal/cryptokit/k1_gate_darwin_test.go:436 k1Accepted 107 -> 115;
+- internal/cryptokit/->:436 k1Accepted 107 -> 115;
   :583 hashValue reason frozen at 8, accessor reason 27 -> 11; eight
   description getters added to k1AcceptedIdentities; k5/k6/k7 107 -> 115.
 - swiftgen/swiftgen_darwin_test.go:651, 817 OvxMakeReport and the four
   OvxReport getters.
 - SwiftUI 412 -> 413 (InterfaceOrientation.id.getter):
-  b3_framework_sole_darwin_test.go:40 and the "string" family 5 -> 6;
+  framework_sole_darwin_test.go:40 and the "string" family 5 -> 6;
   let_decision_sole_darwin_test.go:40; receiver_property_sole_darwin_test.go:29;
   swiftui_first_blocker_darwin_test.go:30, :136 ("owned value property"
   27, accessor selection 132 -> 104); top_level_callable_kind_sole_darwin_test.go:34;

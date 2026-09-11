@@ -80,7 +80,7 @@ re-run; the last column is what went RED.
 | J | `vectorRefusal` naming | `swiftfixture..g1mxVectorWidths` (refused) | `swiftgen.TestGenerateFixtureRefusals/g1mxVectorWidths` |
 
 Steps 2 and 3 for each: the plan readback is pinned in
-`swiftgen/b2v_plan_darwin_test.go`, and every one of the five accepted vector
+`swiftgen/vector_plan_darwin_test.go`, and every one of the five accepted vector
 declarations is executed against Swift as a **value round trip** by the
 generated `TestDifferential`, on six argument rows each, including negative
 zero, infinity and NaN lanes. The expectation is what the Swift program prints,

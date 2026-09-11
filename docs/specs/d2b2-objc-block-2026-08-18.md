@@ -19,7 +19,7 @@ The parent is `63f36a5`, not `a50b692`: one commit sits on top of D2b-1's.
 
 **The baseline was run twice and only the second run counts.** The first was
 started against the live working tree and then edited underneath. The tagged
-teeth tar-copy the working tree — `copyRepoTree`, `t2a_teeth_darwin_test.go` —
+teeth tar-copy the working tree — `copyRepoTree`, `existential_teeth_darwin_test.go` —
 so the children compiled files that were half written and reported
 `undefined: pthreadSelfAddr` and `undefined: blockShape`. Those are build
 errors in code that did not exist at `63f36a5`, not a baseline failure, and

@@ -185,7 +185,7 @@ Two checked-in expectations changed value. Neither was deleted; both are named
 here and both still run.
 
 1. **`TestT1bRefusals/a requirement keeps T1a's answer`**
-   (`swiftgen/t1b_admission_test.go`).
+   (`swiftgen/substitution_admission_test.go`).
    Was: `generic-runtime: conformance requirement A : Swift.Equatable; no
    witness table is acquired`.
    Now: `requirement A : Swift.Equatable: protocol Swift.Equatable is declared
@@ -337,20 +337,20 @@ is another module's protocol.
 | `TestMangleFuncRequirements` | `swiftmangle/requirement_test.go` | six constrained or metatype-carrying symbols, byte for byte against symbols read out of compiled dylibs with `nm`, including the associated-type `Rp` form and requirements at parameter indices 0, 1 and 2 | untagged |
 | `TestMangleFuncRequirementRefusals` | same | six shapes the mangler must refuse rather than spell plausibly | untagged |
 | `TestMangleFuncSwiftEquatableRequirement` | same | a standard protocol in requirement position is `SQ`, not `s9Equatable` | untagged |
-| `TestT1cInstantiatesAndAcquires` | `swiftgen/t1c_admission_test.go` | the dependency order of two metadata acquisitions, the accessor's generic argument in x1, the protocol descriptor symbol, the conformance recorded as conditional, and the three trailing words in x0, x1, x2 | untagged |
+| `TestT1cInstantiatesAndAcquires` | `swiftgen/conformance_admission_test.go` | the dependency order of two metadata acquisitions, the accessor's generic argument in x1, the protocol descriptor symbol, the conformance recorded as conditional, and the three trailing words in x0, x1, x2 | untagged |
 | `TestT1cAnUnconditionalConformanceIsNotConditional` | same | the control on the conditional flag | untagged |
 | `TestT1cADependentMemberIsAcquiredForTheMemberNotTheParent` | same | with two conformances that both answer, the second witness is queried for the member's metadata and not the parent's, and the four trailing words are in order | untagged |
 | `TestT1cADependentMemberBoundToANonConformerIsRefused` | same | the generation-time absence side of a dependent-member requirement | untagged |
 | `TestT1cRefusals` | same | seventeen refusals, each produced by the machinery that produces it | untagged |
 | `TestT1cDuplicateSubstitutionIsRefused` | same | two substitutions that would share one method name | untagged |
 | `TestT1cGenericEntryPointDoesNotResolve` | same | the constrained entry point is probed, requirement text and all | untagged |
-| `TestT1bRefusals` | `swiftgen/t1b_admission_test.go` | twenty-one refusals, two of them at their new values (see Changed expectations) | untagged |
+| `TestT1bRefusals` | `swiftgen/substitution_admission_test.go` | twenty-one refusals, two of them at their new values (see Changed expectations) | untagged |
 | `TestT1cInstantiatedMetadataIsNotASymbol` | `swiftgen/testdata/t1cconformance/`, copied into the generated package | the image exports no `$s12swiftfixture7T1cxBoxVN`; two instantiations differ; the same one repeats | untagged, via `TestGenerateFixture` |
 | **`TestT1cConditionalConformanceBothSides`** | same | **the gate of record**: the holds side acquires a table and the call returns 41007; the absent side runs the same query for `T1cxBox<Swift.Int>` and is refused by name. Both subtests execute; neither skips | untagged, via `TestGenerateFixture` |
 | `TestT1cWrongWitnessIsObservable` | same | one entry point, one metadata pointer, three witness tables, three different integers — 41007, 41, 555 — and no fault | untagged, via `TestGenerateFixture` |
 | `TestDifferential` (generated) | `swiftgen/testdata/gen*/swiftfixture_verify_test.go` | ten T1c rows against the values Swift itself computes, through instantiated nominal metadata | untagged, via `TestGenerateFixture` |
 | `TestB0LedgerGate` | `swiftgen/ledger_gate_test.go` | the regenerated conformance matches the frozen ledger exactly | untagged |
-| **`TestT1cMetadataAndWitnessTeeth`** | `swiftgen/t1c_teeth_darwin_test.go` | five mutations, each rewriting the generated package on disk and read back: the conformance queried for the wrong type, the two generic arguments exchanged, a nested instantiation's dependency rewired, the dependent member's witness taken from the parent, and the two witness tables exchanged | `swiftgenmutation` |
+| **`TestT1cMetadataAndWitnessTeeth`** | `swiftgen/conformance_teeth_darwin_test.go` | five mutations, each rewriting the generated package on disk and read back: the conformance queried for the wrong type, the two generic arguments exchanged, a nested instantiation's dependency rewired, the dependent member's witness taken from the parent, and the two witness tables exchanged | `swiftgenmutation` |
 | **`TestT1cAbsenceGateTeeth`** | same | deleting the refusal the absence side asserts makes the absence subtest red while the presence subtest stays green | `swiftgenmutation` |
 | `TestMutationManifestIsTheTaggedSuite` | `swiftgen/mutationmanifest_test.go` | the six new tagged cases are recorded with their gate, null control and a unique anchor | untagged |
 | `TestChildTestingTeethAreTagged` | same | no untagged test reaches the child `go test` runner | untagged |
@@ -666,13 +666,13 @@ Product:
 Tests and data:
 
 - `swiftmangle/requirement_test.go` — new.
-- `swiftgen/t1c_admission_test.go` — new.
-- `swiftgen/t1c_teeth_darwin_test.go` — new, `swiftgenmutation`.
+- `swiftgen/conformance_admission_test.go` — new.
+- `swiftgen/conformance_teeth_darwin_test.go` — new, `swiftgenmutation`.
 - `swiftgen/testdata/t1cconformance/zz_t1cconformance_test.go` — new, copied
   into the generated package.
 - `swiftgen/swiftgen_darwin_test.go` — the T1c substitutions, the gate file, the
   golden lists.
-- `swiftgen/t1b_admission_test.go` — the two changed expectations.
+- `swiftgen/substitution_admission_test.go` — the two changed expectations.
 - `swiftgen/mutationmanifest_test.go` — the six new tagged cases.
 - `swiftgen/testdata/swiftfixture.ledger.json` — regenerated.
 - `docs/specs/generics.md` — §7 Q3 restated with the two-witness measurement.

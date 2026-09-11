@@ -82,9 +82,9 @@ one `go test -count=1 -v -run ...` on host C (`--- PASS` line of the test):
 
 | test | what it does | cost |
 | ---- | ------------ | ---- |
-| `TestB3dOrderFreeGateHasTeeth` (`b3d_orderfree_darwin_test.go`) | asserts the order-free and repeated-element predicates reject what they exist to reject; nothing on disk to rewrite | 0.00s |
-| `TestF0SelectionMutationTeeth` (`f0_selection_gate_test.go`) | rewrites scratch copies of SDK interfaces, headers, hashes and identities and requires the frozen-manifest readback to go RED; pure hash and text predicates | 0.03s |
-| `TestF0SDKPinMutationTeeth` (`f0_selection_gate_test.go`) | mutates the pinned SDK on a scratch manifest and requires the resolver to refuse or the readback to go RED | 0.01s |
+| `TestB3dOrderFreeGateHasTeeth` (`hashed_orderfree_darwin_test.go`) | asserts the order-free and repeated-element predicates reject what they exist to reject; nothing on disk to rewrite | 0.00s |
+| `TestF0SelectionMutationTeeth` (`selection_gate_test.go`) | rewrites scratch copies of SDK interfaces, headers, hashes and identities and requires the frozen-manifest readback to go RED; pure hash and text predicates | 0.03s |
+| `TestF0SDKPinMutationTeeth` (`selection_gate_test.go`) | mutates the pinned SDK on a scratch manifest and requires the resolver to refuse or the readback to go RED | 0.01s |
 | `TestB0LedgerMutationTeeth` (`ledger_gate_test.go`) | one `generate`, then deletes a declaration and duplicates an index in memory and requires `Ledger.Check` to go RED | 0.04s |
 | `TestC6ReplayMutationTeeth` (`replay_darwin_test.go`) | one `generate`, then alters a recorded input and a recorded expectation on scratch copies and requires the replay check to go RED | 0.06s |
 
@@ -101,8 +101,8 @@ in `untaggedTeethAllowlist`, by name and with that reason.
 `TestB1PlanMutationTeeth` did NOT belong untagged and is the defect this slice
 repairs: it regenerated the package and ran the child `go test` for every case,
 and an adversarial verifier measured it at 21.49s in the ordinary command (20.52s
-on host C, under the tag). It moved from `b1_plan_darwin_test.go` to the tagged
-`b1_teeth_darwin_test.go`, was rewritten to hand its cases to `runMutationTeeth`
+on host C, under the tag). It moved from `typedcall_plan_darwin_test.go` to the tagged
+`typedcall_teeth_darwin_test.go`, was rewritten to hand its cases to `runMutationTeeth`
 so it gets that runner's null control and build-error discrimination, and its
 cases are recorded in `mutationManifest`. Three of its four cases moved. The
 fourth, "swap F[0][0] with R1", was byte-identical in both `old` and `new` to
@@ -110,7 +110,7 @@ the already-tagged, already-recorded case "Double result read from integer
 register" in `TestDifferentialCatchesAWrongBinding`; two copies of one rewrite
 are one tooth, and the manifest's anchor-uniqueness check cannot tell them
 apart. It is not carried twice, the duplication is recorded in the doc comment
-of `b1_teeth_darwin_test.go`, and no coverage is lost — the surviving copy
+of `typedcall_teeth_darwin_test.go`, and no coverage is lost — the surviving copy
 still runs, under the tag.
 
 ## Measured
@@ -234,7 +234,7 @@ not a gate).
 Both mutations were made on the working tree and reverted; `git diff --stat` for
 `mutationteeth_darwin_test.go` is empty afterwards and the scratch file was
 deleted. Stripping the tag from a teeth file that does NOT define its own runner
-(for example `b3a_teeth_darwin_test.go`) produces a build failure rather than a
+(for example `enum_teeth_darwin_test.go`) produces a build failure rather than a
 gate failure — `undefined: runMutationTeeth` — which is why the proof above uses
 the self-contained file and the scratch file instead.
 
@@ -267,13 +267,13 @@ No checked-in expectation was deleted and no test was removed or weakened.
   deleted; they run under the second command.
 - Build tag of the nine teeth files listed above: `darwin` -> `darwin &&
   swiftgenmutation`.
-- `TestB1PlanMutationTeeth` moved from `b1_plan_darwin_test.go` to the new
-  tagged `b1_teeth_darwin_test.go` and now runs through `runMutationTeeth`. Its
+- `TestB1PlanMutationTeeth` moved from `typedcall_plan_darwin_test.go` to the new
+  tagged `typedcall_teeth_darwin_test.go` and now runs through `runMutationTeeth`. Its
   three surviving cases keep their names, `old` and `new` strings unchanged and
   are recorded in `mutationManifest`; its fourth case, "swap F[0][0] with R1",
   is not carried, because it is byte-identical to the tagged case "Double result
   read from integer register" that continues to run. Nothing else in
-  `b1_plan_darwin_test.go` changed.
+  `typedcall_plan_darwin_test.go` changed.
 - `swiftgen` under the ordinary command on host C: 19.821s, exit 0 (`go test
   -count=1 ./...`, whole run `real 99.44`), with `TestB1PlanMutationTeeth`'s
   ~21s moved to the tagged command. Host-dependent, one reading.

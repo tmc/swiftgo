@@ -166,7 +166,7 @@ copy, so the failures above are assertions, not build errors [PROVED].
 
 ## 4. Teeth
 
-`swiftgen/b3e_teeth_darwin_test.go`, through the hardened `runMutationTeeth`:
+`swiftgen/variadic_teeth_darwin_test.go`, through the hardened `runMutationTeeth`:
 null control first, mutation applied to a scratch copy, read back off disk, and
 a failure before the differential starts rejected as a build error.
 

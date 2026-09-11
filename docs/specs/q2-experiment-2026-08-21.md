@@ -74,7 +74,7 @@ Both cost a segfault each and are worth recording.
 
 ## The experiment
 
-`internal/swiftuiprobe/t38_q2_observe_darwin_test.go`, `TestQ2ObservableState`.
+`internal/swiftuiprobe/->`, `TestQ2ObservableState`.
 The tree is hosted ONCE and never rebuilt.
 
 ```text
@@ -154,7 +154,7 @@ Not claims that any of these work.
 ## Files
 
 New: `t38_q2_binding_darwin_arm64.s`, `t38_q2_binding_darwin_arm64.go`,
-`t38_q2_observe_darwin_test.go`, `t38_symbols_darwin_test.go` (symbol/layout
+`->`, `->` (symbol/layout
 diagnostics kept as living documentation of the two ABI facts above).
 
 `t38HostWindow` deliberately does not reuse `t10HostWindow`: that helper reads

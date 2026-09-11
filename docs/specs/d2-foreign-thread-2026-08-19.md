@@ -98,7 +98,7 @@ third id (it ran on a thread neither end named).
 
 ## The teeth, and the one that does not exist
 
-`swiftgen/d2_foreignthread_teeth_darwin_test.go`,
+`swiftgen/foreignthread_teeth_darwin_test.go`,
 `TestD2ForeignThreadMutationTeeth`, two cases, both in the manifest, both
 `[PROVED]` caught by an assertion with a green null control. Neither file had a
 tooth before: nothing in the manifest mutated `swiftobjc/delegate_darwin.go`.

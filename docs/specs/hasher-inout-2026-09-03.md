@@ -152,7 +152,7 @@ TestMutationNullControlsExist pass in scratch/logs/hasher-second.log.
   storage" 1 -> 40: 40 SwiftUI hash(into:) rows left the swiftinterface
   refusal; 1 accepted, 39 on receivers with no wrapper now show the
   receiver-inout reason.
-- swiftgen/b3_framework_sole_darwin_test.go:42 and
+- swiftgen/framework_sole_darwin_test.go:42 and
   swiftgen/let_decision_sole_darwin_test.go:42: the same SwiftUI
   413 -> 414 (found by the full package gate,
   scratch/logs/hasher-gate-swiftgen.log, first run).
@@ -166,7 +166,7 @@ TestMutationNullControlsExist pass in scratch/logs/hasher-second.log.
   gains the "$ss" branch (internal/cryptokit/cryptokit.gen.go:458), and
   CryptoKit's eight hash(into:) rows, all on owned-value digests with no
   receiver wrapper, move from the swiftinterface refusal to the receiver
-  path's inout reason. internal/cryptokit/k1_gate_darwin_test.go:592
+  path's inout reason. internal/cryptokit/->:592
   refreezes that entry (8 -> 8 under the new reason). Package gate:
   scratch/logs/hasher-gate-cryptokit2.log, RUN=70, no FAIL, EXIT=0.
 - swiftgen/testdata/swiftfixture.ledger.json refrozen at 12cab03

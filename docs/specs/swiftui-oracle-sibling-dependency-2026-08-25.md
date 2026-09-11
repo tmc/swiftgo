@@ -29,9 +29,9 @@ the resolution site; the resolution site was `:283-315`.
 | # | Site at ebbe131 | Mechanism | Read $SWIFTUI_SIBLING_REPO? |
 |---|---|---|---|
 | 1 | `swiftui/swiftui_darwin_arm64_test.go:287` `oraclePath` | `<module>/../swiftui/internal/swift`, `swift build`, `cmd.Dir` | yes, at `:288` |
-| 2 | `swiftui/s1_gate_darwin_test.go:25` `runS1TaggedGate` | nests `go test -tags=swiftuioracle`, reaching #1 | inherited only |
+| 2 | `swiftui/->:25` `runS1TaggedGate` | nests `go test -tags=swiftuioracle`, reaching #1 | inherited only |
 | 3 | `swiftui/generate_test.go:135` `TestGeneratedSupportedExecution` | nests `go test -json -tags swiftuioracle` | inherited only |
-| 4 | `internal/swiftuiprobe/e1_oracle_darwin_test.go:420` `buildOracleBridge` | `<pkg>/../../../swiftui/internal/swift`, same build | **NO — no env var at all** |
+| 4 | `internal/swiftuiprobe/->:420` `buildOracleBridge` | `<pkg>/../../../swiftui/internal/swift`, same build | **NO — no env var at all** |
 | 5 | `internal/census/census_gate_test.go:19` `siblingRepo` | `census.SiblingRepo()` | yes; **already skipped correctly**, left unchanged |
 
 Checked and excluded: `swiftui/artifact_darwin_arm64_test.go:34` and
@@ -84,7 +84,7 @@ fails. Everything else keeps its old disposition.
 | nested tagged run under gate #2 or #3 | cannot skip: the parent passes `SWIFTUI_ORACLE_REQUIRED=1` in |
 
 Site #4 needed a second variable to make the same distinction:
-`oracleBridgeAbsent` at `internal/swiftuiprobe/e1_oracle_darwin_test.go:416`
+`oracleBridgeAbsent` at `internal/swiftuiprobe/->:416`
 is set only on absence and is consulted at `:399` before the existing
 `oracleBridgeErr` Fatal at `:402`. A checkout that is present and does not
 build still fails there.
@@ -93,7 +93,7 @@ build still fails there.
 
 `SWIFTUI_ORACLE_REQUIRED=1` turns absence into a failure. A skip guard with no
 way to demand execution is indistinguishable from a suite that has quietly
-stopped testing anything. `swiftui/s1_gate_darwin_test.go:32` and
+stopped testing anything. `swiftui/->:32` and
 `swiftui/generate_test.go:141` set it on their nested runs, so a nested exit 0
 now means the tests actually ran. `runS1TaggedGate` additionally rejects a
 nested run whose output contains `no tests to run`.
@@ -140,7 +140,7 @@ exit 0, `--- FAIL` count 0. The demand path in the same tree:
     $ env -u SWIFTUI_SIBLING_REPO SWIFTUI_ORACLE_REQUIRED=1 GOWORK=off \
         go test -count=1 -timeout 90m -run '^TestS1ModifierSymbolsGate$' ./swiftui/
     --- FAIL: TestS1ModifierSymbolsGate (0.00s)
-        s1_gate_darwin_test.go:13: SWIFTUI_ORACLE_REQUIRED=1: swiftui render
+        ->:13: SWIFTUI_ORACLE_REQUIRED=1: swiftui render
         oracle unavailable: no Package.swift under
         /Users/tmc/tmp/env-verify/swiftui/internal/swift ...
     FAIL	github.com/tmc/swiftgo/swiftui	0.424s
@@ -369,9 +369,9 @@ Line numbers derived with `grep -n` at `cee06c5`.
 |---|---|
 | `swiftui/oracle_sibling_darwin_arm64_test.go:77` `requireOracleSource` | YES — Fatal |
 | `swiftui/oracle_sibling_darwin_arm64_test.go:147` `TestOracleSourceGate` | YES — Fatal |
-| `internal/swiftuiprobe/e1_oracle_darwin_test.go:399` `bridgePath` | YES — Fatal |
+| `internal/swiftuiprobe/->:399` `bridgePath` | YES — Fatal |
 | `internal/census/census_gate_test.go:49` `skipUnlessRequired` | YES — **as of `cee06c5`, was the hole** |
-| `swiftui/s1_gate_darwin_test.go:32` `runS1TaggedGate` | YES — propagates into the nested run |
+| `swiftui/->:32` `runS1TaggedGate` | YES — propagates into the nested run |
 | `swiftui/generate_test.go:141` `TestGeneratedSupportedExecution` | YES — propagates into the nested run |
 | `swiftgen/treemutation_darwin_test.go:98` `treeGateNeverRan` | N/A — skip-hostile by a stronger mechanism, see below |
 | `swiftgen/swiftui_darwin_test.go:19` `TestSwiftUICensusResolves` | **NO — open hole, recorded not fixed** |

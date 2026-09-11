@@ -245,7 +245,7 @@ it — it is a real constraint on any generator.
 ## T2 — Close the E6 ownership claim
 
 The completion summary claims E6 included "a failing no-retain negative
-control." **It does not exist.** `e6_lifetime_darwin_test.go` contains exactly
+control." **It does not exist.** `->` contains exactly
 two functions, no environment mutation, no subprocess RED. Both tests destroy
 the Go handle, render, and assert only that nothing crashed — which freed
 memory does correctly far too often to be evidence.
@@ -255,7 +255,7 @@ stalls.
 
 1. Add an env-gated no-retain path to the bridge box helper, and a
    `TestE6...Mutation` that re-execs and requires nonzero exit — the pattern
-   already used four times in `e5_closure_darwin_test.go`.
+   already used four times in `->`.
 2. Assert the child failed for the **right reason**, not merely nonzero exit.
    Check its output for the expected message. A subprocess that dies from a
    build error currently passes that harness.

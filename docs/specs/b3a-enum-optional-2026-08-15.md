@@ -206,7 +206,7 @@ it is RED. The two arms are not separately deletable without leaving the switch
 without a body.
 
 Steps 2 and 3 for each: the plan readback is pinned in
-`swiftgen/b3a_plan_darwin_test.go`, and every one of the nine newly accepted
+`swiftgen/enum_plan_darwin_test.go`, and every one of the nine newly accepted
 declarations is executed against Swift as a **value round trip** by the
 generated `TestDifferential`, on six argument rows each, with `.none` on one row
 in four and every enum case reached across the rows. The expectation is what the

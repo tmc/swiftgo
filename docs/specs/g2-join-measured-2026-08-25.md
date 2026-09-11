@@ -2,7 +2,7 @@
 
 ## 0. What this record is about
 
-G1 and G2 were consolidated in `swiftgen/g1g2_consolidation_darwin_test.go`
+G1 and G2 were consolidated in `swiftgen/consolidation_darwin_test.go`
 (landed at `da15282`). G1 graded PROVED. G2 graded PARTIAL, and its author
 disclosed the reason:
 

@@ -291,8 +291,8 @@ file that **exists at HEAD**, giving a reader something checkable without the mi
 |---|---|
 | `async-probe-2026-08-07` | `swiftcall/doc.go` |
 | `swiftui-empty-leaf-footprint-2026-08-23` | `swiftui/hstack_darwin_arm64.go`, `swiftui/leaves_darwin_arm64.go`, `example/swiftuicounter/…` |
-| `f1-coreai-receiver-chain-2026-08-17` | `internal/coreaidelegates/coreaidelegates.go`, `swiftgen/emit_classref.go`, `swiftgen/b3b_plan_darwin_test.go` |
-| `g2m-manifests-2026-08-16` | `swiftgen/g2m_manifest_test.go`, `swiftgen/g2m_teeth_darwin_test.go`, `swiftgen/drift_darwin_test.go` |
+| `f1-coreai-receiver-chain-2026-08-17` | `internal/coreaidelegates/coreaidelegates.go`, `swiftgen/emit_classref.go`, `swiftgen/string_plan_darwin_test.go` |
+| `g2m-manifests-2026-08-16` | `swiftgen/manifest_test.go`, `swiftgen/manifest_teeth_darwin_test.go`, `swiftgen/drift_darwin_test.go` |
 | `g5-mlx-u1a-2026-08-13` | `swiftgen/testdata/mlx-u1a-selection.json`, `swiftgen/swiftgen_test.go` |
 | `direct-resolution-ledger-2026-08-24` | `swiftui/direct_resolution_ledger_darwin_arm64_test.go`, `internal/swiftuiprobe/testdata/v2/direct_resolution.json` |
 | `release-gate-topology-2026-08-16` | `swiftgen/mutationmanifest_test.go`, `swiftgen/doc.go` |
@@ -510,7 +510,7 @@ restore from git history — was wrong, and following it would have created a du
 | DELETED-AT-COMMIT | 11 | `internal/objcblock/{synth,helper}_darwin.go` (c1a:170-171, compat-carryover:172, d2b2:61) and `internal/nlmaudit/questions/*.txt` ×3 (repo-hygiene:43-45), all removed at `cd064d2` "internal: remove three unimported packages"; `example/{coreml,cryptokit}/*.go` (generated-drift-gate:7) removed at `570aed4` |
 | PRESCRIBED-DELETION | 1 | `swiftui/group_darwin_arm64.go` (u5a:34). The record's own step 5 reads **"DELETE `swiftui/group_darwin_arm64.go` in the same commit"**. It was deleted, at `f23dd93`. The linter is flagging the plan having worked. |
 | QUOTATION | 6 | `generated-file-rename-errata:14-17,54` — the "Old path" column of a rename mapping table, plus prose that says the old path "now maps to a real file but not to the same lines". Naming a dead path is the record's entire function. Also `swiftgen-red-triage:39`, which cites `evidence-2026-08-25/swiftgen.json` *in order to report that it does not exist*. |
-| RETRACTED-CLAUSE | 1 | `s4-gate-prereg:7` cites `swiftui/s4_gate_darwin_arm64_test.go`, then retracts it in the same sentence — "wait, no build tag needed" — and names the real file, `swiftui/s4_gate_test.go`, one line later. The gate exists and runs. |
+| RETRACTED-CLAUSE | 1 | `s4-gate-prereg:7` cites `swiftui/s4_gate_darwin_arm64_test.go`, then retracts it in the same sentence — "wait, no build tag needed" — and names the real file, `swiftui/->`, one line later. The gate exists and runs. |
 | PLANNED-NOT-BUILT | 2 | `effort-model:468` proposes `swiftgen/frontier_test.go` + `swiftgen/testdata/frontier.json` in future tense ("Run the shape machine over a fixed seed budget"). A proposal is not evidence and its absence is not rot. |
 | NEVER-COMMITTED | 4 | `internal/coreaidelegates/minimumos_darwin_test.go` (coreaidelegates-runtime-gate:99 — the record itself says session 3D0D wrote it "against the wrong brief"); `swiftgen/testdata/gen173263601/swiftfixture.go` (c2a:32) and `gen1253487484/swiftfixture.go` (c2b:278); `swiftgen/swiftgen_darwin_arm64_test.go` (g5-mlx-u1a:42). `git log --all --diff-filter=D` finds no deletion for any of the four: **they were never in the repository.** |
 | MIS-CITED | 1 | `q2-registrar-route:4` cites `docs/specs/q2-observable-state-2026-08-23.md`. The record exists as **`q2-observable-state-2026-08-21.md`** — a wrong date in a spec-to-spec cross-reference. This is the one genuine defect in the class, and it is a two-digit typo, not lost evidence. |

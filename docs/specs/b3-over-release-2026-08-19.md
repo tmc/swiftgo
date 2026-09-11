@@ -121,7 +121,7 @@ over-release regression.
 
 ## The teeth
 
-`swiftgen/b3_overrelease_teeth_darwin_test.go`,
+`swiftgen/overrelease_teeth_darwin_test.go`,
 `TestB3OverReleaseMutationTeeth`, three cases, all in the manifest, all
 `[PROVED]` caught by an assertion with a green null control.
 

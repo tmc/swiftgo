@@ -18,7 +18,7 @@ The selected scenarios:
 | ML-F0-1 | CoreML | linear model load, typed input, predict, typed output | 2 swiftinterface anchors + 13 ObjC selector entries + 7 header hashes | `-2.750000` |
 
 The frozen facts live in `swiftgen/testdata/f0/f0-selection.json` and are
-read back by `swiftgen/f0_selection_gate_test.go` from disk, never from an
+read back by `swiftgen/selection_gate_test.go` from disk, never from an
 in-memory result. [PROVED: `go test -count=1 -run '^TestF0Selection' ./swiftgen`]
 
 ## 1. Environment and inputs
@@ -365,7 +365,7 @@ accepted) are re-pinned and read back from disk by the same gate.
 
 `TestF0SelectionGate` reads the manifest and the live SDK and requires them to
 agree; `TestF0SelectionMutationTeeth` applies the four mutation kinds to
-scratch copies. [READ: `swiftgen/f0_selection_gate_test.go`]
+scratch copies. [READ: `swiftgen/selection_gate_test.go`]
 
 Observed gate output:
 
@@ -471,7 +471,7 @@ F0 files created:
 | path | purpose |
 | --- | --- |
 | `docs/specs/f0-apple-selection-2026-08-14.md` | this document |
-| `swiftgen/f0_selection_gate_test.go` | selection readback gate + 8 mutation teeth |
+| `swiftgen/selection_gate_test.go` | selection readback gate + 8 mutation teeth |
 | `swiftgen/testdata/f0/f0-selection.json` | frozen selection manifest |
 | `swiftgen/testdata/f0/f0-linear.mlmodel` | CoreML model source asset |
 | `swiftgen/testdata/f0/f0-cryptokit-oracle.out` | frozen CryptoKit oracle output |

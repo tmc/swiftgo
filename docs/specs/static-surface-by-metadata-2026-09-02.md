@@ -209,7 +209,7 @@ Per framework, the 23 acceptances:
   (`~/tmp/claude-tmp/wf-static/logs/b0c6.log`).
 - `internal/cryptokit` regenerated; accepted stays 71; `metatype-self:
   static method` 6 -> 1 and `receiver parent is not a resilient struct`
-  71 -> 69 in `k1_gate_darwin_test.go`. Zero drift: a second generation
+  71 -> 69 in `->`. Zero drift: a second generation
   into a scratch directory is byte-identical for `conformance.json`,
   `cryptokit.gen.go` and `swiftgen.json` (`cmp`), which is stated here
   because `TestCommittedOutputIsCurrent` SKIPs on this host over the

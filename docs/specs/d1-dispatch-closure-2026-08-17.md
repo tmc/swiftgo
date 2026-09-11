@@ -149,7 +149,7 @@ fixture declaration that did not.
 
 ### 5. Gates
 
-`swiftdispatch/d1_dispatch_darwin_arm64_test.go`, all green on this host:
+`swiftdispatch/->`, all green on this host:
 
 | gate | what it compares |
 | --- | --- |
@@ -169,7 +169,7 @@ metatypes disagree), so a case cannot pass by both sides doing nothing.
 
 ### 6. Teeth
 
-`swiftgen/d1_teeth_darwin_test.go`, run by `runTreeMutationTeeth` over a tar copy
+`swiftgen/dispatch_teeth_darwin_test.go`, run by `runTreeMutationTeeth` over a tar copy
 of the tree (never a checkout), null control first, artifact re-read off disk
 after the rewrite, and a run that never reached the gate rejected as a build
 error rather than credited:
@@ -185,7 +185,7 @@ Tooth 1, reproduced by hand in a scratch copy:
 
 ```
 === RUN   TestD1NullaryWitnessAgreesWithSwift
-    d1_dispatch_darwin_arm64_test.go:232: witness nullary = 5612731360281, Swift's own entry = 42
+    ->:232: witness nullary = 5612731360281, Swift's own entry = 42
 --- FAIL: TestD1NullaryWitnessAgreesWithSwift (0.23s)
 ```
 
@@ -313,11 +313,11 @@ the original B0 freeze and the live ledger is the current number.
   unmeasured"` moved 2 → 3, but only because the fixture gained
   `D1xThunkBase.seed`. No property became bindable, and no non-final dispatch was
   admitted.
-- `swiftgen/b4_receiver_test.go:35` (`TestB4ThrowingReceiverMethodIsRefusedByName`)
+- `swiftgen/throwingreceiver_test.go:35` (`TestB4ThrowingReceiverMethodIsRefusedByName`)
   still passes, and it is not vacuous: the checks D1 inserted are all before the
   `ParentKind != KindStruct` line and none of them matches a struct receiver, so
   the throwing-receiver line is reached exactly as before.
-- `swiftgen/t1a_ledger_test.go:38` — the `generic-runtime` reason string is
+- `swiftgen/genericrefusal_ledger_test.go:38` — the `generic-runtime` reason string is
   unchanged; D1 touched no witness-acquisition wording.
 - `swiftruntime/witness_call_darwin_test.go` and
   `witness_index_darwin_test.go` — unchanged and still green. They pin no number

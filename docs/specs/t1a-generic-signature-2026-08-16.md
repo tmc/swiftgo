@@ -259,8 +259,8 @@ and `VerdictGeneric`'s are new; neither constant's value moved.
 | `TestT1aGenericSignatureParse` | `swiftinterface/generic_test.go` | 20 rows, positive and negative, each asserting every parsed field and the verdict and reason | mutation E |
 | `TestT1aEveryRequirementKindHasItsOwnRefusal` | `swiftinterface/generic_test.go` | every declared requirement kind reaches Classify with its own whole string, the four are distinct, none is the unconstrained message | mutations A, B, D |
 | `TestT1aAttributeWhereIsNotARequirement` | `swiftinterface/generic_test.go` | `@_specialize`'s parenthesised where clause is not a requirement, in both spellings | mutation C |
-| `TestT1aRequirementRefusalReachesTheLedger` | `swiftgen/t1a_ledger_test.go` | the verdict-prefixed string a ledger bucket carries, per kind, through `Generate` and `Generator.bind` | mutation F |
-| `TestT1aGenericMutationTeeth` | `swiftgen/t1a_teeth_darwin_test.go` | the five mutations above, run against a scratch copy with a null control first | it is the tooth |
+| `TestT1aRequirementRefusalReachesTheLedger` | `swiftgen/genericrefusal_ledger_test.go` | the verdict-prefixed string a ledger bucket carries, per kind, through `Generate` and `Generator.bind` | mutation F |
+| `TestT1aGenericMutationTeeth` | `swiftgen/generic_teeth_darwin_test.go` | the five mutations above, run against a scratch copy with a null control first | it is the tooth |
 | `TestMutationManifestIsTheTaggedSuite`, `TestChildTestingTeethAreTagged`, `TestMutationNullControlsExist` | `swiftgen/mutationmanifest_test.go` | the five new teeth are tagged, recorded, uniquely anchored and null-controlled | pre-existing, proved in G2m |
 | `TestB0LedgerGate` | `swiftgen/ledger_gate_test.go` | the frozen 344-entry ledger against a freshly generated conformance | pre-existing, proved in B0 |
 
@@ -353,8 +353,8 @@ ok  	github.com/tmc/swiftgo/swiftgen	5.674s
 ```
 
 ```
-    t1a_ledger_test.go:93: ledger reason = "conformance requirement T : Swift.Error; no witness table is acquired", want "generic-runtime: conformance requirement T : Swift.Error; no witness table is acquired"
-    t1a_ledger_test.go:93: ledger reason = "generic signature", want "generic: generic signature"
+    genericrefusal_ledger_test.go:93: ledger reason = "conformance requirement T : Swift.Error; no witness table is acquired", want "generic-runtime: conformance requirement T : Swift.Error; no witness table is acquired"
+    genericrefusal_ledger_test.go:93: ledger reason = "generic signature", want "generic: generic signature"
 --- FAIL: TestT1aRequirementRefusalReachesTheLedger (0.00s)
     --- FAIL: TestT1aRequirementRefusalReachesTheLedger/conformance (0.00s)
     --- FAIL: TestT1aRequirementRefusalReachesTheLedger/sameType (0.00s)
@@ -448,8 +448,8 @@ package line.
   `Parse`, `scopeTracker.genericContext`, the requirement branch in `Classify`.
 - `swiftinterface/generic_test.go` — new; the parse table, the per-kind refusal
   gate, the attribute-where gate.
-- `swiftgen/t1a_ledger_test.go` — new; the ledger-string gate.
-- `swiftgen/t1a_teeth_darwin_test.go` — new, tagged `darwin && swiftgenmutation`;
+- `swiftgen/genericrefusal_ledger_test.go` — new; the ledger-string gate.
+- `swiftgen/generic_teeth_darwin_test.go` — new, tagged `darwin && swiftgenmutation`;
   five teeth.
 - `swiftgen/mutationmanifest_test.go` — five entries appended.
 

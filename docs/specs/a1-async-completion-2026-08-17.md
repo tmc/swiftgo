@@ -229,7 +229,7 @@ Mid-flight cancellation therefore does not land. It needs the lifetime of an
 
 ## 4. Teeth
 
-`swiftgen/a1_teeth_darwin_test.go`, tagged `swiftgenmutation`, registered in
+`swiftgen/async_teeth_darwin_test.go`, tagged `swiftgenmutation`, registered in
 `swiftgen/mutationmanifest_test.go`. The runner is B4's: it takes a null
 control first, requires the named gate to have passed unmutated, generates into
 a fresh throwaway directory under `testdata` (never a `git checkout --`, and
@@ -345,7 +345,7 @@ Nothing was deleted. Each entry is a value that changed and why.
    and a `description` property, and each adds one refusal of the kind its
    shape already produced. No rule changed and no declaration changed verdict.
 
-4. **`swiftarray/b3c_darwin_arm64_test.go`, `TestB3cFloatStride`**: the stride
+4. **`swiftarray/->`, `TestB3cFloatStride`**: the stride
    assertion changed from `t.Errorf` to `t.Fatalf`. Everything after it writes
    elements at that stride and hands the buffer to Swift, so a wrong stride is
    a corrupt Array and whether the corruption produces a wrong number or a

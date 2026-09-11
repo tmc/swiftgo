@@ -381,8 +381,8 @@ All four compile `internal/fixture/fixture.swift` and all four pass:
     ok  github.com/tmc/swiftgo/swiftgen        (swiftgen_darwin_test.go:60)
     ok  github.com/tmc/swiftgo/swiftcall       (swiftcall_darwin_arm64_test.go:30)
     ok  github.com/tmc/swiftgo/internal/swiftuiprobe
-                                               (e5_closure_darwin_test.go:284,
-                                                t33_synthetic_view_darwin_test.go:47)
+                                               (->:284,
+                                                ->:47)
 
 `swiftgen` is `ok` for every test except the two F0 ones above.
 

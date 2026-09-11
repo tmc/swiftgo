@@ -85,7 +85,7 @@ runner; this is the same gap reached from a different direction. [READ]
 
 `/System/Library/SubFrameworks/CoreAIDelegates.framework` is absent from this
 host. [PROVED: `ls`] Every existing gate skips before reaching `Open`:
-[READ: `f0_gate_darwin_test.go:74`, `f1_gate_darwin_test.go:57`,
+[READ: `->:74`, `->:57`,
 `coreaidelegates_verify_test.go:130`]
 
 `Open` therefore returns an error on this host with or without the version

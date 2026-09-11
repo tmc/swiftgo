@@ -236,7 +236,7 @@ public func normalFunc()
 // "selected SDK inputs parse deterministically" while measuring neither
 // selection nor determinism.
 //
-// It is replaced, not deleted: swiftgen/g1_sdk_determinism_darwin_test.go
+// It is replaced, not deleted: swiftgen/sdkdeterminism_darwin_test.go
 // parses each interface the checked-in selection manifest names, twice, and
 // compares the two runs fact by fact with the parse error as a verdict. It
 // lives in swiftgen because that is where the selection manifest and the

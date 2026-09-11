@@ -239,7 +239,7 @@ rather than written for a case no input reaches: `T2axClassOnly: AnyObject`,
   The third and the last two exercise the word-substitution form, which the
   compiler uses because the protocol's name shares words with the function's.
   A composition and a standard-library protocol are still refused with the
-  existing `unsupported type` message, which `swiftmangle/g1m_darwin_test.go`
+  existing `unsupported type` message, which `swiftmangle/->`
   already pins for `any Swift.Error`.
 
 ## Changed expectations
@@ -313,7 +313,7 @@ machinery already refuses for stated reasons:
 - `wantIdentities` and the bound-name list: the ten additions above.
 
 **`swiftmangle`** — no golden changed. `any Swift.Error` still errors with
-`unsupported type`, which `g1m_darwin_test.go:261` pins.
+`unsupported type`, which `->:261` pins.
 
 ## Ledger
 
@@ -359,7 +359,7 @@ declaration in the fixture. The reason each carries is quoted verbatim from
 Three more refusals exist that **no fixture declaration reaches**, because the
 fixture's interface qualifies every type, always declares a producer, and is
 never the standard library. They are gated at the unit level instead, in
-`swiftgen/t2a_admission_test.go`, so that no shipped refusal string is one
+`swiftgen/existential_admission_test.go`, so that no shipped refusal string is one
 nothing can produce — the defect that shipped once in this project already:
 
 | Shape | Gate | Refusal |
@@ -438,7 +438,7 @@ call, per the rule C1a and C1b both used.
 
 | Gate | Where | What it proves | Tag |
 | --- | --- | --- | --- |
-| `TestT2aContainerShape` | `swiftexistential/t2a_darwin_arm64_test.go` | the container is `existential`, forty bytes, named `swiftfixture.T2axValue`; `any T2axClassOnly` is sixteen; the builder refuses it with the measured number in the message | untagged |
+| `TestT2aContainerShape` | `swiftexistential/->` | the container is `existential`, forty bytes, named `swiftfixture.T2axValue`; `any T2axClassOnly` is sixteen; the builder refuses it with the measured number in the message | untagged |
 | **`TestT2aBothResidencies`** | same | **both residencies execute**: three payloads, each classified by the value witness flag, all non-trivial, landing on two different sides, and the inline candidate exactly as wide as the boxed-at-the-same-size one | untagged |
 | `TestT2aPayloadIndirection` | same | the payload address for each residency reads the sentinel; the container's first word is *not* the value for a boxed payload; `t2axCall` returns `code*7+3` for all three | untagged |
 | **`TestT2aOwnershipLedger`** | same | **the lifetime count**: five checkpoints per residency, inline and boxed, through `Copy`, `Take` and `Destroy` | untagged |
@@ -446,7 +446,7 @@ call, per the rule C1a and C1b both used.
 | `TestT2aWitnessTableIsTheProtocolsOwn` | same | three containers carry three different, non-nil witness tables | untagged |
 | `TestT2aBuilderRefusesAMismatch` | same | a non-existential mangled name, an empty one and a nil runtime are refused; a second protocol is accepted | untagged |
 | `TestT2aTheLedgerMoversCarryTrivialInlinePayloads` | same | the two moved rows' payloads are trivial and inline, so their green is not ownership coverage | untagged |
-| `TestT2aAdmitsTheOpaqueContainer` | `swiftgen/t2a_admission_test.go` | the positive control: the one admitted shape binds, with its mangled name, its one-word lowering and its producer | untagged |
+| `TestT2aAdmitsTheOpaqueContainer` | `swiftgen/existential_admission_test.go` | the positive control: the one admitted shape binds, with its mangled name, its one-word lowering and its producer | untagged |
 | `TestT2aRefusals` | same | eight refused shapes at the unit level, including the two no fixture declaration can reach — an unqualified spelling, and an `any P` with no producer | untagged |
 | `TestT2aWithoutProtocolHeadersNothingIsAdmitted` | same | a generator given no protocol headers admits no existential, with the same source binding when they are supplied | untagged |
 | `TestT2aAProtocolOfTheStandardLibraryHasNoMeasuredExistential` | same | the mangling refusal, reachable only when the module generated is the standard library itself | untagged |
@@ -457,7 +457,7 @@ call, per the rule C1a and C1b both used.
 | `TestDifferential` (generated) | `swiftgen/testdata/gen*/swiftfixture_verify_test.go` | `t2axCall` against Swift over all three producers, `callExistential` and `swiftwitnessxCallThree` against Swift, and each producer's container compared by the dynamic type it carries | untagged, via `TestGenerateFixture` |
 | `TestGenerateFixtureRefusals` | `swiftgen/swiftgen_darwin_test.go` | the seven refused existential shapes, each by the exact string, and the seven changed receiver-reason counts | untagged |
 | `TestB0LedgerGate` | `swiftgen/ledger_gate_test.go` | the regenerated conformance matches the frozen ledger exactly, in both directions | untagged |
-| **`TestT2aExistentialMutationTeeth`** | `swiftgen/t2a_teeth_darwin_test.go` | three mutations of the generated package on disk, read back: the container's destroy dropped, a copy that is a take, and the container's argument address displaced by one word | `swiftgenmutation` |
+| **`TestT2aExistentialMutationTeeth`** | `swiftgen/existential_teeth_darwin_test.go` | three mutations of the generated package on disk, read back: the container's destroy dropped, a copy that is a take, and the container's argument address displaced by one word | `swiftgenmutation` |
 | **`TestT2aResidencyMutationTeeth`** | same | three mutations of a **tar copy of the whole tree**, null control first: residency decided by size, the existential destroy skipped, and a take that leaves the source owning the value | `swiftgenmutation` |
 | `TestMutationManifestIsTheTaggedSuite` | `swiftgen/mutationmanifest_test.go` | the six new tagged cases are recorded with their gate, null control and a unique anchor | untagged |
 | `TestChildTestingTeethAreTagged` | same | no untagged test reaches the child `go test` runner | untagged |
@@ -522,11 +522,11 @@ tree, and each caught by an **assertion** rather than by a crash.
         --- PASS: TestT2aExistentialMutationTeeth/the_container's_argument_address_displaced_by_one_word (5.13s)
     === RUN   TestT2aResidencyMutationTeeth
     === RUN   TestT2aResidencyMutationTeeth/residency_decided_by_size_instead_of_the_value_witness_flag
-        t2a_teeth_darwin_test.go:189: caught by an assertion
+        existential_teeth_darwin_test.go:189: caught by an assertion
     === RUN   TestT2aResidencyMutationTeeth/the_existential_destroy_skipped
-        t2a_teeth_darwin_test.go:189: caught by an assertion
+        existential_teeth_darwin_test.go:189: caught by an assertion
     === RUN   TestT2aResidencyMutationTeeth/a_take_that_leaves_the_source_owning_the_value
-        t2a_teeth_darwin_test.go:189: caught by an assertion
+        existential_teeth_darwin_test.go:189: caught by an assertion
     --- PASS: TestT2aResidencyMutationTeeth (26.45s)
         --- PASS: TestT2aResidencyMutationTeeth/residency_decided_by_size_instead_of_the_value_witness_flag (7.49s)
         --- PASS: TestT2aResidencyMutationTeeth/the_existential_destroy_skipped (6.10s)

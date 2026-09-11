@@ -6,7 +6,7 @@ Lane: PATH-A. Do NOT touch swiftgen/ (codex owns it exclusively). Planted-positi
 
 `swiftui/s4_gate_darwin_arm64_test.go` — wait, no build tag needed: it is fs.FS-pure (untagged, runs everywhere):
 
-File: `swiftui/s4_gate_test.go` (untagged).
+File: `swiftui/->` (untagged).
 
 1. ENUMERATOR (pure function of fs.FS over swiftui package sources,
    `_test.go` excluded) + census manifest rows: discovers S4 capability

@@ -157,7 +157,7 @@ the fourth is the ledger's derived count.
 | Expectation | Before | After | Disclosed at |
 | --- | --- | --- | --- |
 | `TestCallbackTiers` / `swiftClosureParam` — the verdict for a nonescaping `(Swift.Int) -> Swift.Int` parameter | `VerdictCallbackSwift` | `VerdictDirect` | `swiftinterface/corpus_test.go:820`, comment "Was callback-swift before C1a, which measured this one function type" |
-| `TestG1mRefusesUnmeasuredGrammar` / `function type` — a refusal becomes an encoding | refusal mentioning `"function type"` | mangles to `$s1m1fyyS2iXEF` | `swiftmangle/g1m_darwin_test.go:252`, comment "Was a refusal before C1a. Measured: swiftc emits `$s1m1fyyS2iXEF` …" |
+| `TestG1mRefusesUnmeasuredGrammar` / `function type` — a refusal becomes an encoding | refusal mentioning `"function type"` | mangles to `$s1m1fyyS2iXEF` | `swiftmangle/->:252`, comment "Was a refusal before C1a. Measured: swiftc emits `$s1m1fyyS2iXEF` …" |
 | Ledger index 251, `swiftfixture..swiftclosurexEscapingNative` — a pre-existing refused declaration this slice did not introduce; verdict stays `refused`, only the reason is narrowed | `callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists` | `callback-swift: escaping function-type parameter; the callee retains the context, which must be a reference-counted heap box` | this row, and `swiftinterface/swiftinterface.go` where the escaping reason is written; `TestCallbackTiers`/`escapingSwiftClosureParam` (`swiftinterface/corpus_test.go`) pins the surviving refusal |
 | Ledger `total` | `332` | `337` | the five C1a declarations at indices 332–336 in `swiftgen/testdata/swiftfixture.ledger.json` |
 

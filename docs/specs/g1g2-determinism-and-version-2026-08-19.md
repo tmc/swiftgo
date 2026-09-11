@@ -47,7 +47,7 @@ except by the walk erroring, and it never parsed anything twice.
 
 ### What replaces it
 
-`swiftgen/g1_sdk_determinism_darwin_test.go`,
+`swiftgen/sdkdeterminism_darwin_test.go`,
 `TestG1SelectedSDKInputsParseDeterministically`. Every requirement the owner
 named:
 
@@ -87,7 +87,7 @@ WHICH aliases it retained is still caught.
 
 ### The tooth
 
-`swiftgen/g1_sdk_teeth_darwin_test.go`, one case, in the manifest: the parser
+`swiftgen/sdkdeterminism_teeth_darwin_test.go`, one case, in the manifest: the parser
 returns its declarations in map iteration order. It builds, loses no
 declaration and changes no fact — a count, a set comparison, and a
 "every expected name is present" check all stay green under it. Only the
@@ -134,7 +134,7 @@ command; the drift gate is green.
   host so both sides of the boundary can be measured without a second machine,
   plus both directions against the REAL host, so the gate cannot pass on a
   table while `RequireMacOS` reads something else.
-- `swiftgen/g2v_version_darwin_test.go`
+- `swiftgen/version_darwin_test.go`
   `TestGeneratedOpenChecksTheHostBeforeLoading`: every committed generated
   package is read back from disk and its `Open` must check the target BEFORE it
   loads. The ORDER is the assertion — a check after the load enforces nothing
@@ -185,7 +185,7 @@ instance anywhere. The containment gates existed and the two recovers they rest
 on were one deletion away from being untested, so a row read closed by counting
 mutations would have counted these.
 
-`swiftgen/c1_panic_teeth_darwin_test.go`, two cases, both in the manifest and
+`swiftgen/panicescape_teeth_darwin_test.go`, two cases, both in the manifest and
 both `[PROVED]` caught with a green null control: a panic escapes a lent value
 closure (`swiftclosure/value_darwin_arm64.go`, gate `TestPanicIsContained`) and
 a panic escapes an escaping closure (`swiftclosure/escaping_darwin_arm64.go`,

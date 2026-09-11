@@ -18,7 +18,7 @@
 // goroutine's receive blocked. Measured with the drain below replaced by a
 // sleep: no failure at the 60 s bound and a hang to `go test -timeout`. The
 // deadline now reports with Errorf and returns, and the same mutation goes red
-// in 60.03 s. See waitCall in a2_main_darwin_arm64_test.go.
+// in 60.03 s. See waitCall in ->.
 //
 // The loop is a CFRunLoop and not a call to dispatch_main. dispatch_main never
 // returns, so a process that called it could not shut down, and the roadmap

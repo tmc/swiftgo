@@ -14,14 +14,14 @@ had no way to exclude.
 
 `[PROVED]` Every module-root reader in this repository prunes `testdata` by base
 name: `swiftgen/drift_darwin_test.go:68`, `swiftgen/manifest_roundtrip_test.go:256`,
-`internal/census/scan.go:76`, `swiftgen/b4_teeth_darwin_test.go:259`.
+`internal/census/scan.go:76`, `swiftgen/inoutthrows_teeth_darwin_test.go:259`.
 
 `[PROVED]` The only two that did not are the only two that shelled out to
 `cp -R`, a tool with no exclusion vocabulary and no tolerance for an entry that
 disappears between readdir and open:
 
-    swiftarray/b3c_teeth_darwin_arm64_test.go:222   cp -R <module root>/. <tmp>, t.Fatalf on error
-    swiftmangle/g1m_teeth_darwin_test.go:108        the same
+    swiftarray/->:222   cp -R <module root>/. <tmp>, t.Fatalf on error
+    swiftmangle/->:108        the same
 
 `[PROVED]` Both are live in the untagged gate of record: b3c is
 `//go:build darwin && arm64`, g1m is `//go:build darwin`. Between them they made
@@ -67,7 +67,7 @@ writer's location is load-bearing and documented; the reader's breadth was not.
 
 ## The false green found on the way, which mattered more
 
-`[PROVED]` `swiftmangle/g1m_teeth_darwin_test.go` had no null control, and its
+`[PROVED]` `swiftmangle/->` had no null control, and its
 entire verdict was `if err == nil { t.Fatalf("the gate passed") }`. Any non-zero
 child exit read as a caught mutation: a copy that would not build, a missing
 fixture dylib, an unrelated panic. Removing the race would have removed a red
@@ -97,7 +97,7 @@ SKIPS in the unmutated copy as a skip of the case rather than a pass.
 - `TestCopySurfacesRealErrors` — the control without which "swallow every error"
   passes the two above.
 
-`swiftarray/b3c_teeth_darwin_arm64_test.go` — `TestCopyWorkTreePrunesVolatileDirs`,
+`swiftarray/->` — `TestCopyWorkTreePrunesVolatileDirs`,
 a top-level test rather than a case inside `TestB3cMutationTeeth`, which skips
 without `swiftc` and under `-short`.
 
@@ -143,13 +143,13 @@ PASS, none skipped, 21.3s.
 
 ## Changed expectations
 
-`swiftarray/b3c_teeth_darwin_arm64_test.go` — the null control's condition
+`swiftarray/->` — the null control's condition
 changes from "the child exited zero" to "the child exited zero AND a named gate
 reported `--- PASS`". No case was deleted and no mutation changed. The old
 condition was strictly weaker and was satisfiable by a run that measured
 nothing.
 
-`swiftmangle/g1m_teeth_darwin_test.go` — the verdict changes from "the child
+`swiftmangle/->` — the verdict changes from "the child
 exited non-zero" to "the child exited non-zero, did not fail to build, and a
 named gate reported `--- FAIL`", and gains a null control it never had. Both
 mutations and all four cases are unchanged and all four still pass.
@@ -172,7 +172,7 @@ every other host see them bare.
 on H27.
 
 `[LIMIT]` A third reader was left alone deliberately. `copySwiftgen` at
-`swiftgen/g2m_teeth_darwin_test.go:155` creates its scratch at the MODULE ROOT
+`swiftgen/manifest_teeth_darwin_test.go:155` creates its scratch at the MODULE ROOT
 and walks `.` skipping only directories whose base name contains `copy`, so it
 descends into `swiftgen/testdata` and copies the stale `gen*` dirs into every
 scratch copy. It is not a race participant: no test in this repository calls

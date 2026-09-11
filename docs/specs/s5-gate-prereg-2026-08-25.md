@@ -38,7 +38,7 @@ under unmeasured clauses and may NOT be turned green by any future edit.
 
 ## Deliverable
 
-`swiftui/s5_gate_test.go` (untagged, fs.FS-pure):
+`swiftui/->` (untagged, fs.FS-pure):
 1. ENUMERATOR: census manifest rows for the five groups above; count pinned
    at 52 fataling either direction with recorded-reason demand.
 2. CLASSIFIER: token-boundary declaration match over swiftui/ non-test

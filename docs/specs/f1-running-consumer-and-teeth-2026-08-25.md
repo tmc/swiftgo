@@ -5,7 +5,7 @@ of `docs/specs/f1-closure-admission-2026-08-25.md` names, and says plainly
 which two it does not.
 
 Branch `fin/f1-teeth`, worktree `/Users/tmc/tmp/swiftgo-fin-f1`, from `ebbe131`.
-New gate: `internal/cryptokit/f1_consumer_join_darwin_test.go`. Nothing else
+New gate: `internal/cryptokit/->`. Nothing else
 changed; no frozen record was rewritten and no `want` was moved.
 
 ## 1. What was missing

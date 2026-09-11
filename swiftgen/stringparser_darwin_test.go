@@ -56,7 +56,7 @@ func TestS0StringFixtureInterfaceNames(t *testing.T) {
 			t.Errorf("binding %s has empty symbol", want)
 		}
 	}
-	res.Files["s0_generated_consumer_test.go"] = []byte(fmt.Sprintf(`package stringprep
+	res.Files["generated_consumer_test.go"] = []byte(fmt.Sprintf(`package stringprep
 
 import (
 	"errors"

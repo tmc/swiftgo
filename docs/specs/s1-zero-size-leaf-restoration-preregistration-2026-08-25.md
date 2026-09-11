@@ -20,7 +20,7 @@ this now-unmeasured premise.
 
 One tagged test `TestS1ZeroSizeLeaf` (original name restored;
 darwin && arm64 && swiftuioracle), file
-swiftui/s1_zero_size_leaf_darwin_arm64_test.go:
+swiftui/->:
 - Resolve identities via rt.TypeByMangledName using repo-canonical callplans
   lookup consts (adversary handoff item 1 — no re-typed literals):
   members s1TypeCircle, s1TypeRectangle, s1TypeEmptyView → assert

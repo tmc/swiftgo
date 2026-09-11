@@ -18,7 +18,7 @@ import (
 // Nothing in this file calls into the Swift runtime. It builds bytes and checks
 // them, which is what makes it committable: it registers nothing and mutates no
 // process-global state. The probes that hand a scene to libswiftCore live in
-// t35_protocol_darwin_test.go.
+// ->.
 
 // t35ScratchSize is the block a scene is laid out in: a type in the first page,
 // a protocol in the second, a conformance in the third. It is far larger than

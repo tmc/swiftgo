@@ -435,14 +435,14 @@ test compiles unchanged.
 | `TestMangleFuncAgainstCompiler` | `swiftmangle/function_darwin_test.go` | six generic signatures byte-for-byte against `nm` | untagged |
 | `TestMangleGenericRefusals` | `swiftmangle/generic_test.go` | five signatures that must be an error rather than a plausible symbol | untagged |
 | `TestGenericSignatureSuffix` | same | `l` / `r0_l` / `r1_l` and `x` / `q_` / `q0_` as rules, not only as strings | untagged |
-| `TestT1bAdmitsNothingWithoutASubstitution` | `swiftgen/t1b_admission_test.go` | an empty `Substitutions` binds nothing and keeps T1a's string; with one, the plan places the metadata trailing in x2 and x3 | untagged |
+| `TestT1bAdmitsNothingWithoutASubstitution` | `swiftgen/substitution_admission_test.go` | an empty `Substitutions` binds nothing and keeps T1a's string; with one, the plan places the metadata trailing in x2 and x3 | untagged |
 | `TestT1bTwoSubstitutionsShareOneDeclaration` | same | two methods, one accepted declaration, one accessor per type | untagged |
 | `TestT1bUnmatchedSubstitutionIsAnError` | same | a substitution that binds nothing stops generation | untagged |
 | `TestT1bRefusals` | same | twenty-one refusals, each produced by the machinery that produces it | untagged |
 | `TestT1bOperatorNameIsRefused` | same | a declaration whose name is not a Go identifier | untagged |
 | `TestDifferential` (generated) | `swiftgen/testdata/gen*/swiftfixture_verify_test.go` | twelve rows, both substitutions, against the values Swift itself computes | untagged, via `TestGenerateFixture` |
 | `TestB0LedgerGate` | `swiftgen/ledger_gate_test.go` | the regenerated conformance matches the frozen ledger exactly | untagged |
-| **`TestT1bMetadataOrderSwapGate`** | `swiftgen/t1b_teeth_darwin_test.go` | **the gate of record**: exchanging the two metadata words makes the differential disagree by the exact wrong integer, for each substitution separately | `swiftgenmutation` |
+| **`TestT1bMetadataOrderSwapGate`** | `swiftgen/substitution_teeth_darwin_test.go` | **the gate of record**: exchanging the two metadata words makes the differential disagree by the exact wrong integer, for each substitution separately | `swiftgenmutation` |
 | `TestT1bGenerationMutationTeeth` | same | hidden words placed before the formal arguments; a substituted value passed by value; one type's metadata passed twice | `swiftgenmutation` |
 | `TestT1bHiddenValidationTeeth` | same | the two `Validate` refusals and the `Execute` count check each go red when removed | `swiftgenmutation` |
 | `TestMutationManifestIsTheTaggedSuite` | `swiftgen/mutationmanifest_test.go` | the eight new tagged cases are recorded with their gate, null control and a unique anchor | untagged |
@@ -694,8 +694,8 @@ are reported at `407fade`; none is in a file this slice touched.
 New:
 
 - `swiftgen/generic.go`
-- `swiftgen/t1b_admission_test.go`
-- `swiftgen/t1b_teeth_darwin_test.go` (tagged `swiftgenmutation`)
+- `swiftgen/substitution_admission_test.go`
+- `swiftgen/substitution_teeth_darwin_test.go` (tagged `swiftgenmutation`)
 - `swiftcall/plan_hidden_darwin_arm64_test.go`
 - `swiftmangle/generic_test.go`
 - `docs/specs/t1b-generic-execution-2026-08-16.md`

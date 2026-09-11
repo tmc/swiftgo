@@ -36,7 +36,7 @@ population these gates actually measure) stayed stable.
 
 | # | Test | Root cause |
 |---|---|---|
-| 15 | TestGeneratedOpenChecksTheHostBeforeLoading | `docs/specs/evidence-2026-08-25/swiftgen.json` does not exist. g2v_version_darwin_test.go:63 cannot open it. The evidence landing (8bf7c9c) committed generated .go files without a swiftgen.json manifest naming their interface/library/-macos origin. NOT a count cascade. |
+| 15 | TestGeneratedOpenChecksTheHostBeforeLoading | `docs/specs/evidence-2026-08-25/swiftgen.json` does not exist. version_darwin_test.go:63 cannot open it. The evidence landing (8bf7c9c) committed generated .go files without a swiftgen.json manifest naming their interface/library/-macos origin. NOT a count cascade. |
 | 16 | TestCommittedOutputIsCurrent | Same evidence-dir root cause: drift_darwin_test.go:52 reports `_tmp__yield-chain__ck__cryptokit.go` as swiftgen output that nothing can regenerate or check because there is no manifest. The `_` prefix rename at bfb1a84 cleared the build break but left the drift break. |
 
 Remedy for both: add `swiftgen.json` to docs/specs/evidence-2026-08-25/

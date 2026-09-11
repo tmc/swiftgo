@@ -70,7 +70,7 @@ in a detached worktree at `bf4f9e7`, the tooth **PASSES** (28.75s, all three
 mutations caught) with the unmangled name present at `:18`.
 
 `[PROVED]` The real cause is from the same day: `copyTree` copies `_test.go`
-files, and `swiftcall/g2_twoimage_darwin_arm64_test.go` -- `package
+files, and `swiftcall/->` -- `package
 swiftcall_test`, importing `swiftcall` by module path -- arrived in `5cbfe73` on
 2026-08-19. That file makes the copy's test binary link the copied package AND
 the real one. The tooth broke this morning, not five days ago.
@@ -184,7 +184,7 @@ scalars.
 
 ## The tooth, and the one that is not admissible
 
-`swiftgen/b4b_inout_teeth_darwin_test.go`, `TestB4bResilientInOutTeeth`, in the
+`swiftgen/resilientinout_teeth_darwin_test.go`, `TestB4bResilientInOutTeeth`, in the
 manifest, `[PROVED]` green with a green null control.
 
 **One tooth, and the count is a finding.**

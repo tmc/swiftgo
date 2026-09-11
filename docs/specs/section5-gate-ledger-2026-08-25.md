@@ -208,7 +208,7 @@ mostly BUILT as mutation tests, not prose.
 | 5.1 selectors/blocks | EVIDENCE | d2a teeth test + D2b derived-selector gates + Rule-3 ledger w/ per-gate failure modes (c2a record :323) | CONTROL STATED |
 | 5.1 closures | EVIDENCE | c2a :199 child faults on mutation; Rule 3 table | CONTROL STATED |
 | 5.1 errors | PARTIAL | B4/B4b/B4c teeth (manifest :235,:250,:500) — writeback/release assertions | CONTROL STATED |
-| 5.1 concurrency | EVIDENCE | a1 teeth (`a1_teeth_darwin_test.go`, manifest :232), null-control runner from B4 | CONTROL STATED |
+| 5.1 concurrency | EVIDENCE | a1 teeth (`async_teeth_darwin_test.go`, manifest :232), null-control runner from B4 | CONTROL STATED |
 | 5.1 artifact | EVIDENCE | TestConsumerArtifactMutation: 4 stages each must produce "contains forbidden" or the TEST fails (:31-42) — absence gate WITH real teeth | CONTROL STATED (notable: absence-shaped yet toothed) |
 | 5.2 complete accounting | EVIDENCE | frozen denominator byte-compare + delete/duplicate teeth; population narrowing caught by freeze | CONTROL STATED (freeze IS the control) |
 | 5.2 no module exceptions | NO EVIDENCE | rename counterfactual built into row; nothing runs it | RUNNABLE, UNRUN |
@@ -242,7 +242,7 @@ executable teeth.
 
 ## Amendment 5 (2026-08-25, coordinator request relayed by path-b 1F1E9BDF; gate verified by records before regrading): runtime-compatibility UNMET → PARTIAL WITH NAMED EXEMPTION
 
-`17def5b` landed `swiftgen/g2_runtimecompat_gate_test.go`: go-list-derived
+`17def5b` landed `swiftgen/runtimecompat_gate_test.go`: go-list-derived
 population of generated packages with Open members, each asserted to call
 `swiftcall.RequireMacOS` before the first swiftcall.Open — plus a compiling-
 mutation tooth (removing the call turns red). Records re-ran both: PASS.
@@ -410,7 +410,7 @@ Representative verbatim output:
     initializer_kind_sole_darwin_test.go:96: baseline total/accepted/refused =
       [6457 343 6114], want [5495 343 5152]
     ledger_gate_test.go:73: B0 ledger gate RED: total: conformance 690, ledger 687
-    f0_selection_gate_test.go:659: F0 selection readback RED: CK-F0-1:
+    selection_gate_test.go:659: F0 selection readback RED: CK-F0-1:
       module total: got 672, want 570
 
 CAUSE, measured not inferred. The same `go test ./swiftgen/` in a detached
@@ -528,7 +528,7 @@ worktree:
     cd /Users/tmc/tmp/swiftgo-integ-base31
     GOWORK=off go test -count=1 -timeout 90m -run TestS1PlannedSymbolsAreGenerated ./swiftui/
     --- FAIL: TestS1PlannedSymbolsAreGenerated (0.00s)
-        s1_call_darwin_arm64_test.go:117: $s7SwiftUI9RectangleVACycfC is hand-written outside s1_callplans.gen.go
+        ->:117: $s7SwiftUI9RectangleVACycfC is hand-written outside s1_callplans.gen.go
         ... (Circle, EmptyView, Divider identical)
 
 S1 was ALREADY RED at 31c867d, byte-identical failure. So the correct reading is
@@ -601,7 +601,7 @@ four named mutation classes: input declaration, SDK interface hash, model
 hash, expected identity), and `TestF0SDKPinMutationTeeth` all PASS via
 `GOWORK=off go test -count=1 -timeout 90m -run 'F0' ./swiftgen/`. Artifacts:
 `swiftgen/testdata/f0/f0-selection.json`,
-`swiftgen/f0_selection_gate_test.go`, `docs/specs/f0-apple-selection-2026-08-14.md`.
+`swiftgen/selection_gate_test.go`, `docs/specs/f0-apple-selection-2026-08-14.md`.
 The ledger row was written without running them.
 
 **F1 — PARTIAL, not NO EVIDENCE.** The F1 measurement the roadmap asks for
@@ -609,7 +609,7 @@ The ledger row was written without running them.
 taken and frozen: CK-F0-1 is **3/18** indexed closure declarations accepted
 under the closure-derived binding configuration (0/18 under the published
 census configuration), CoreML ML-F0-1 is **0/2**. Gate:
-`swiftgen/f1_closure_admission_darwin_test.go`; record:
+`swiftgen/coreaiclosure_admission_darwin_test.go`; record:
 `swiftgen/testdata/f1/f1-closure-admission.json`; a decoy plant and a planted
 violation both fire in the same run.
 
@@ -846,7 +846,7 @@ take the commit message's word for it. Planting `$s7SwiftUI6CircleVACycfC` into
 `swiftui/binding_darwin_arm64.go` and running the gate:
 
     --- FAIL: TestS1PlannedSymbolsAreGenerated
-        s1_call_darwin_arm64_test.go:125: $s7SwiftUI6CircleVACycfC is hand-written outside s1_callplans.gen.go
+        ->:125: $s7SwiftUI6CircleVACycfC is hand-written outside s1_callplans.gen.go
 
 The tooth still bites on every other non-generated file. Exclusion is by exact
 filename, not pattern. File restored from a saved copy; tree clean.
@@ -1136,7 +1136,7 @@ gate-existence claims. Analyzer grading (recorded below) moves all three OFF
 
 ### S3 — COVERED-STATIC
 
-Gate: `TestS3StateControlsGate` in swiftui/s3_state_controls_gate_test.go
+Gate: `TestS3StateControlsGate` in swiftui/->
 (path-c 39514EB2, landed 6627d1e). Planted-positive both polarities.
 Verdict vocabulary: COVERED-STATIC;RUNTIME-UNMEASURED.
 STILL NOT MEASURED — eight named runtime clauses: programmatic set round-trip,
@@ -1145,7 +1145,7 @@ selection, focus, close, post-close rejection.
 
 ### S4 — GATE EXISTS, PREMISE SUSPENDED, ABSENT-DOMINANT
 
-Gate: `TestS4Gate` in swiftui/s4_gate_test.go (path-a 7A91760B, cf48ed0).
+Gate: `TestS4Gate` in swiftui/-> (path-a 7A91760B, cf48ed0).
 Population pinned at 56 fataling either direction including zero; planted
 decoy and planted violation both fatal-if-not-fired; token-boundary
 declaration matching. Verdict vocabulary:
@@ -1158,7 +1158,7 @@ premise holding.
 
 ### S2 — PAIRED-STATIC with named remainder
 
-Gate: `TestS2CompositionGate` in swiftui/s2_composition_gate_test.go
+Gate: `TestS2CompositionGate` in swiftui/->
 (path-a, 92daf2c). Population pinned at 48 fataling either direction;
 per-operation oracle+mutation pairing checked by token-boundary declaration
 match over package test sources; planted decoy (synthetic paired op must
@@ -1416,7 +1416,7 @@ disagreements are real.
       testing: warning: no tests to run
 
 The row runs `goTest("./swiftgen", "TestD1DispatchMutationTeeth|TestD1Dispatch")`.
-`swiftgen/d1_teeth_darwin_test.go:1` is `//go:build darwin && swiftgenmutation`,
+`swiftgen/dispatch_teeth_darwin_test.go:1` is `//go:build darwin && swiftgenmutation`,
 so the UNTAGGED runner builds nothing. Reproduced:
 
     untagged:  ok  swiftgen  0.475s  [no tests to run]
@@ -1434,7 +1434,7 @@ could.
 ### F0 — a pinned denominator that moved and was not re-derived
 
     DISAGREE  F0  DERIVED-FAIL: exit status 1
-    f0_selection_gate_test.go:659:
+    selection_gate_test.go:659:
       F0 selection readback RED: CK-F0-1: module total: got 666, want 565
 
 This is `initDeclAt`'s restoration (`3e7bd55`) **working as intended**: the parser
@@ -1688,9 +1688,9 @@ discharged, and by me:
 Re-derived, and verified at HEAD rather than taken from the prereg:
 
 ```
-f2_sdkwide_accounting_darwin_test.go:317
+sdkwide_accounting_darwin_test.go:317
   F2 discovery (SDK-wide): 884 public interfaces under …/MacOSX.sdk
-f2_sdkwide_accounting_darwin_test.go:400
+sdkwide_accounting_darwin_test.go:400
   F2 totals: modules=884 ok=884 failures=0
 ```
 
@@ -1892,7 +1892,7 @@ landed. The row declines on a description of a world that no longer exists.
 
 > "no running consumer; four milestone teeth unrun; CoreML arm skipped off-host"
 
-False. `internal/cryptokit/f1_consumer_join_darwin_test.go` exists — `//go:build
+False. `internal/cryptokit/->` exists — `//go:build
 darwin`, untagged, therefore in the default path — and was run:
 
 ```
@@ -2192,8 +2192,8 @@ is measured on a second gate, and this one is currently RED because of it.
 Its only failures:
 
 ```
-f1_closure_admission_darwin_test.go:368: CK-F0-1: module total 666, frozen 565
-f1_closure_admission_darwin_test.go:368: ML-F0-1: module total 457, frozen 432
+coreaiclosure_admission_darwin_test.go:368: CK-F0-1: module total 666, frozen 565
+coreaiclosure_admission_darwin_test.go:368: ML-F0-1: module total 457, frozen 432
 ```
 
 `f1CompareRecord` (`:245-280`) checks six things. Five pass:
@@ -2240,9 +2240,9 @@ swiftgen/testdata/f0/f0-selection.json
   :194  "module_total": 432   (CoreML)
 ```
 
-Readers found: `swiftgen/f0_selection_gate_test.go:41` (the F0 gate and its two teeth),
-`swiftgen/f1_closure_admission_darwin_test.go`, `swiftgen/g1_sdk_determinism_darwin_test.go:14`,
-`internal/cryptokit/f1_consumer_join_darwin_test.go:62`.
+Readers found: `swiftgen/selection_gate_test.go:41` (the F0 gate and its two teeth),
+`swiftgen/coreaiclosure_admission_darwin_test.go`, `swiftgen/sdkdeterminism_darwin_test.go:14`,
+`internal/cryptokit/->:62`.
 
 So `TestF0SelectionGate`, `TestF0SelectionMutationTeeth`, `TestF0SDKPinMutationTeeth` and
 `TestF1ClosureAdmission` — **four of the seventeen** — are one root cause, not four.
@@ -2323,7 +2323,7 @@ merely clearing a red.
 ### TWO REDS ARE INDEPENDENT, and one root cause explains both
 
 ```
-g2v_version_darwin_test.go:63:
+version_darwin_test.go:63:
   read docs/specs/evidence-2026-08-25/swiftgen.json: no such file or directory
 
 drift_darwin_test.go:52:
@@ -3023,7 +3023,7 @@ docs/specs/swiftgen-red-triage-2026-08-26.md   the formal triage (path-a)
 ```
 docs/specs/section5-gate-ledger-2026-08-25.md   -1439 lines: every addendum in this session
 internal/cryptokit/*                            -1848 lines: undoes the regeneration
-swiftgen/b3_framework_sole_darwin_test.go       undoes c444787
+swiftgen/framework_sole_darwin_test.go       undoes c444787
 docs/specs/evidence-2026-08-25/…                renames back to _tmp__, re-breaking both
                                                 the drift check and the landed twin
 ```
@@ -3172,7 +3172,7 @@ Its only failing child was `TestS1GeneratedCallPlanTeeth`, and the reason is rec
 the test itself:
 
 ```
-s1_teeth_darwin_test.go:16: null control RED: TestS1ModifierSymbolsGate never ran in an
+generatedcallplan_teeth_darwin_test.go:16: null control RED: TestS1ModifierSymbolsGate never ran in an
 unmutated copy of ./swiftui/ … swiftui render oracle unavailable: no Package.swift under
 /Users/tmc/tmp/claude-tmp/swiftui/internal/swift (from $SWIFTUI_SIBLING_REPO)
 ```
@@ -3378,7 +3378,7 @@ The tagged teeth, under their tag:
 -tags swiftgenmutation  RUN=2
 --- SKIP: TestF1CoreAIMutationTeeth
 --- SKIP: TestF1CoreAIOwnershipMutationTeeth
-  f1_teeth_darwin_test.go:35,150: "SKIPPED, which is not evidence: set
+  coreaiownership_teeth_darwin_test.go:35,150: "SKIPPED, which is not evidence: set
   SWIFTGO_COREAI_HOST=user@host to a macOS 27 host with CoreAI on it, and re-run.
   Nothing below can be established on a host that has no CoreAI."
 ```
@@ -3511,7 +3511,7 @@ It hides **50 problems** and stops verifying **140 resolved citations**.
 This ledger is not a catalogue. It is the project's primary record. It *contains* an errata
 section that quotes known-bad citations — that part is genuinely QUOTATION — but the rest of
 it makes **live claims with real citations**: `swiftgen_darwin_test.go:1131`,
-`gateledger.go:226`, `f1_closure_admission_darwin_test.go:14-34`,
+`gateledger.go:226`, `coreaiclosure_admission_darwin_test.go:14-34`,
 `swiftinterface.go:1565,1578,1704,1718`, `plans/013-lwcr-property-plumbing.md:218`.
 
 Those are precisely the citations that should go red when they drift. **None of them is
@@ -4276,7 +4276,7 @@ the fact that would let a second machine reproduce it.
 
 ### F2 refused, which is the counterexample that matters
 
-    f2_sdkwide_accounting_darwin_test.go:317:
+    sdkwide_accounting_darwin_test.go:317:
       discovery found only 0 interfaces; instrument broken, not a pass
 
 mac2's SDK layout differs, so F2's walk found nothing — and F2 **refused to report a clean

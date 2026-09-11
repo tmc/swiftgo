@@ -58,7 +58,7 @@ func TestS1StringSetterGeneratedConsumer(t *testing.T) {
 	if strings.Contains(generated, "func(v int) int") {
 		t.Fatal("generated String setter path emitted an Int callback")
 	}
-	res.Files["s1_generated_consumer_test.go"] = []byte(fmt.Sprintf(`package setterprep
+	res.Files["generated_consumer_test.go"] = []byte(fmt.Sprintf(`package setterprep
 
 import (
 	"errors"

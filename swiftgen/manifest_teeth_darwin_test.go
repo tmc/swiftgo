@@ -15,7 +15,7 @@ import (
 // directory, so the code that holds them is manifest.go in this package rather
 // than generated output. Each case therefore mutates a scratch copy of the
 // swiftgen package and requires the named gate — an untagged test in
-// g2m_manifest_test.go — to fail in the copy.
+// manifest_test.go — to fail in the copy.
 //
 // The copy is inside this module, so its imports resolve exactly as the
 // original's do. It is a copy: nothing outside the temporary directory is

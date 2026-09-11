@@ -35,7 +35,7 @@ Xcode 26.6 (17F113), Swift 6.3.3, macOS SDK 26.5.
 
 ## The discriminator
 
-`internal/swiftuiprobe/t37_render_diagnose_darwin_test.go`,
+`internal/swiftuiprobe/->`,
 `TestT37RenderDiagnose`. It renders the same hosted view twice — once through
 the integer-register convention, once with the `NSRect` in v0-v3 — and counts
 ink rather than bytes.
@@ -188,7 +188,7 @@ on. The exact totals should be re-derived, not inherited. [INFERRED]
 
 Any image-diffing conclusion recorded while the harness was blind is
 unevidenced until re-derived. The affected call sites are
-`state_host_render_darwin_test.go`, `t14_identity_darwin_test.go:104`, and the
+`state_host_render_darwin_test.go`, `->:104`, and the
 bridge `renderPNG`/`renderPNGSize` family used by `e2`, `e3` and `e6`.
 [PROVED: `grep -rn 't10RenderView\|renderStateHost\|renderPNG'`]
 
@@ -212,7 +212,7 @@ Re-derived on the sighted harness, it holds:
 measurements stand. The two SKIPs were not investigated and are not claimed
 either way here.
 
-`t14_identity_darwin_test.go` and `t18_nested_identity_darwin_test.go` were
+`->` and `->` were
 FAILING under the blind harness and now pass (see the A/B above), so their
 conclusions are newly evidenced rather than newly doubted.
 
@@ -270,9 +270,9 @@ question this record does not answer. It should be the next one asked.
   setup.
 - `internal/swiftuiprobe/state_host_render_darwin_test.go` — ink precondition
   ahead of both branches; renders reported in ink as well as bytes.
-- `internal/swiftuiprobe/t37_q2_harness_darwin_test.go` — control now asserts
+- `internal/swiftuiprobe/->` — control now asserts
   ink and ink ordering rather than byte inequality.
-- `internal/swiftuiprobe/t37_render_diagnose_darwin_test.go` — new; the
+- `internal/swiftuiprobe/->` — new; the
   discriminator and its self-contained broken control.
 
 No `swiftui/` production file was modified. No existing `docs/specs` record was
