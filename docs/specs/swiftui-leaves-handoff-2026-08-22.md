@@ -28,7 +28,7 @@ jq '{calls:(.calls|length), lookups:(.lookups|length)}' \
   internal/swiftuiprobe/testdata/s1/callplans.json
 jq 'length' internal/swiftuiprobe/testdata/v2/operations.json
 go generate ./swiftui
-git diff --exit-code -- swiftui/s1_callplans.gen.go swiftui/supported.gen.go
+git diff --exit-code -- swiftui/callplans.gen.go swiftui/supported.gen.go
 set -o pipefail
 log="$HOME/tmp/swiftgo-handoff-gates.$$.log"
 go test -count=1 -timeout 90m ./swiftui \
@@ -203,7 +203,7 @@ Optional arm that closes that cross-shape question.
 ## Operational traps
 
 - Never hand-edit `swiftui/supported.gen.go` or
-  `swiftui/s1_callplans.gen.go`. Edit the owning JSON and run
+  `swiftui/callplans.gen.go`. Edit the owning JSON and run
   `go generate ./swiftui`.
 - Freeze BEFORE conservation before implementation. Preserve a refuted
   prediction beside the measured result; never edit a want to match output.
@@ -233,7 +233,7 @@ Optional arm that closes that cross-shape question.
 - The retained interval artifacts are under
   `/Users/tmc/tmp/swiftgo-align-probe-F7E7/`. They are supporting evidence, not
   a substitute for the committed executable gates.
-- Generated filenames are `supported.gen.go` and `s1_callplans.gen.go`; old
+- Generated filenames are `supported.gen.go` and `callplans.gen.go`; old
   underscore names are stale citations covered by the dated rename errata.
 - The product wrapper vocabulary need not match an SDK member spelling. The
   compiling bridge is the referent; SDK-name grep alone is not a phantom-row

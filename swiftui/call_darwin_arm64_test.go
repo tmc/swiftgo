@@ -110,7 +110,7 @@ func TestS1PlannedSymbolsAreGenerated(t *testing.T) {
 		// value, so the symbols it pins are expected to appear there. This
 		// exclusion is by exact filename: a plan symbol hand-written into
 		// any other non-generated file still fails below.
-		if path == "s1_callplans.gen.go" || path == "s1_symbol_contract_pins.go" || strings.HasSuffix(path, "_test.go") {
+		if path == "callplans.gen.go" || path == "s1_symbol_contract_pins.go" || strings.HasSuffix(path, "_test.go") {
 			continue
 		}
 		b, err := os.ReadFile(path)
@@ -122,7 +122,7 @@ func TestS1PlannedSymbolsAreGenerated(t *testing.T) {
 	for _, spec := range s1CallPlans {
 		for _, symbol := range []string{spec.Plan.Symbol, spec.Descriptor} {
 			if symbol != "" && bytes.Contains(source, []byte(symbol)) {
-				t.Errorf("%s is hand-written outside s1_callplans.gen.go", symbol)
+				t.Errorf("%s is hand-written outside callplans.gen.go", symbol)
 			}
 		}
 	}

@@ -15,7 +15,7 @@ subject IS stale citations (tracked for the next tool change).
 ## Class A/B — generation-file renames (~17 rows): REAL, mechanical
 
 `supported_gen.go` → `supported.gen.go`; `s1_callplans_gen.go` →
-`s1_callplans.gen.go`; `internal/cryptokit/cryptokit.gen.go` → split into
+`callplans.gen.go`; `internal/cryptokit/cryptokit.gen.go` → split into
 `cryptokit.gen.go` (+ gen_test). Every citing spec's claim transfers to
 the renamed file unless line numbers are cited; line-cited rows
 (:14-39, :5-39, :102-116) need re-derivation against the renamed file
@@ -66,7 +66,7 @@ appear in the citing specs:
 `swiftui/supported.gen.go:14-39`
 `swiftui/supported.gen.go:5-39`
 `swiftui/supported.gen.go`
-`swiftui/s1_callplans.gen.go`
+`swiftui/callplans.gen.go`
 `internal/cryptokit/cryptokit.gen.go:102-116`
 `internal/cryptokit/cryptokit.gen.go`
 `internal/cryptokit/cryptokit.gen_test.go`

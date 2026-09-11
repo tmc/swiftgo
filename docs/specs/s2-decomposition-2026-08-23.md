@@ -24,7 +24,7 @@ Already exists (each claim carries its derivation):
   container name/descriptor as parameters — i.e. the machinery is already
   container-generic.
 - **AnyView erasure**: `App.erase` (`swiftui_darwin_arm64.go:474`) via
-  `s1AnyViewInit` (`swiftui/s1_callplans.gen.go:122`).
+  `s1AnyViewInit` (`swiftui/callplans.gen.go:128`).
 - **Conditionals**: deliberately NOT `_ConditionalContent`. T7 proved Go-side
   branching passing the selected `AnyView`
   (`docs/NEXT-swiftui-v2.md:70-72`: "v2 therefore never constructs a
@@ -41,7 +41,7 @@ Already exists (each claim carries its derivation):
   — S1 territory, listed only to bound S2.
 
 Does not exist (absence claims checked against
-`swiftui/s1_callplans.gen.go:952-1005` accepted identities,
+`swiftui/callplans.gen.go:1043-1101` accepted identities,
 `internal/swiftuiprobe/testdata/v2/operations.json`, and
 `grep -rn 'Group|ZStack|Lazy|ScrollView|Grid|_ConditionalContent' swiftui/*.go`):
 
@@ -57,7 +57,7 @@ Does not exist (absence claims checked against
   `foreach_residual_darwin_arm64_test.go` covers shrink only).
 - Generator-emitted composition wrappers: all composition surfaces are
   hand-written; the generator emits call plans
-  (`swiftui/s1_callplans.gen.go`), not composition code.
+  (`swiftui/callplans.gen.go`), not composition code.
 
 ## Tree-vs-roadmap disagreements (findings)
 

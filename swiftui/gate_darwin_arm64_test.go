@@ -204,12 +204,12 @@ var s1IdentityExemptions = map[string]string{
 
 func TestGeneratedS1CallPlans(t *testing.T) {
 	tmp := t.TempDir()
-	out := filepath.Join(tmp, "s1_callplans.gen.go")
+	out := filepath.Join(tmp, "callplans.gen.go")
 	cmd := exec.Command("go", "run", "../internal/swiftuiprobe/s1gen", "-manifest", "../internal/swiftuiprobe/testdata/s1/callplans.json", "-out", out, "-wrappers-out", filepath.Join(tmp, "wrappers.gen.go"))
 	if b, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("generate S1 call plans: %v: %s", err, b)
 	}
-	want, err := os.ReadFile("s1_callplans.gen.go")
+	want, err := os.ReadFile("callplans.gen.go")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -218,7 +218,7 @@ func TestGeneratedS1CallPlans(t *testing.T) {
 		t.Fatal(err)
 	}
 	if !bytes.Equal(got, want) {
-		t.Fatal("s1_callplans.gen.go is stale; run go generate ./swiftui")
+		t.Fatal("callplans.gen.go is stale; run go generate ./swiftui")
 	}
 	// Drift gate for the generated composition wrappers: the committed file
 	// must equal fresh generator output byte-for-byte. The generated file is

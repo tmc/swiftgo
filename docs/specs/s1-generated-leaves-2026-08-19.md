@@ -27,7 +27,7 @@ The S1 generator emits data: target symbol, minimum macOS version, argument and
 hidden-argument placements, result convention, opaque descriptor, and hidden
 metadata/witness order. `swiftcall.Plan.Validate` and `Plan.Execute` remain
 framework-neutral; neither names SwiftUI nor contains a SwiftUI branch.
-[READ: `internal/swiftuiprobe/s1gen/main.go`; `swiftui/s1_callplans.gen.go`;
+[READ: `internal/swiftuiprobe/s1gen/main.go`; `swiftui/callplans.gen.go`;
 `swiftcall/plan.go`; `swiftcall/plan_execute_darwin_arm64.go`]
 
 Every generated call checks `RequireMacOS` before resolving or invoking its

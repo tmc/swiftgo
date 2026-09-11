@@ -63,7 +63,7 @@ output.
 
 - **No overlap**: the classes partition by source line — a resolution site is
   exactly one line and carries exactly one class. Planner-execution sites'
-  mangled names originate in `s1_callplans.gen.go` (generator-pinned);
+  mangled names originate in `callplans.gen.go` (generator-pinned);
   direct-execution sites' names are hand-authored literals in planner-free
   files.
 - **No gap**: all 65 sites are accounted (31 planner-support + 34 second-ledger;

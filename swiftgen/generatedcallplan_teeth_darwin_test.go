@@ -26,7 +26,7 @@ func TestS1GeneratedCallPlanTeeth(t *testing.T) {
 	runTreeMutationTeeth(t, "./swiftui/", []treeMutation{
 		{
 			name: "the bold and italic modifier symbols are swapped",
-			file: "swiftui/s1_callplans.gen.go",
+			file: "swiftui/callplans.gen.go",
 			gate: "TestS1ModifierSymbolsGate",
 			old: "const s1SymbolModifierBold = \"$s7SwiftUI4ViewPAAE4boldyQrSbF\"\n" +
 				"const s1DescriptorModifierBold = \"$s7SwiftUI4ViewPAAE4boldyQrSbFQOMQ\"\n" +
@@ -37,7 +37,7 @@ func TestS1GeneratedCallPlanTeeth(t *testing.T) {
 		},
 		{
 			name: "foreground generic metadata precedes the receiver witness",
-			file: "swiftui/s1_callplans.gen.go",
+			file: "swiftui/callplans.gen.go",
 			gate: "TestS1GenericOrderGate",
 			old:  `Hidden:       []string{"receiver-metadata", "style-metadata", "receiver-witness", "style-witness"}`,
 			new:  `Hidden:       []string{"receiver-metadata", "receiver-witness", "style-metadata", "style-witness"}`,

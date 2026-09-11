@@ -12,7 +12,7 @@ The complete old-to-new mapping for files renamed by that commit is:
 | Old path | Current path |
 | --- | --- |
 | `swiftui/supported_gen.go` | `swiftui/supported.gen.go` |
-| `swiftui/s1_callplans_gen.go` | `swiftui/s1_callplans.gen.go` |
+| `swiftui/s1_callplans_gen.go` | `swiftui/callplans.gen.go` |
 | `internal/cryptokit/cryptokit.go` | `internal/cryptokit/cryptokit.gen.go` |
 | `internal/cryptokit/cryptokit_verify_test.go` | `internal/cryptokit/cryptokit.gen_test.go` |
 
@@ -33,7 +33,7 @@ source lines, and 16 stale path citations.
 | `completion-2026-08-14.md` | lines 122, 173 | `swiftui/supported.gen.go` |
 | `generic-interop-roadmap-2026-08-14.md` | line 81; line 136 | `swiftui/supported.gen.go`; `internal/cryptokit/cryptokit.gen.go` |
 | `m0-swiftui-census-2026-08-14.md` | lines 77, 85 | `swiftui/supported.gen.go` |
-| `s1-generated-leaves-2026-08-19.md` | lines 22, 30, 65 | `swiftui/supported.gen.go`; `swiftui/s1_callplans.gen.go`; `swiftui/supported.gen.go` |
+| `s1-generated-leaves-2026-08-19.md` | lines 22, 30, 65 | `swiftui/supported.gen.go`; `swiftui/callplans.gen.go`; `swiftui/supported.gen.go` |
 | `k2-cryptokit-incremental-2026-08-18.md` | line 279; line 344 (two paths) | `internal/cryptokit/cryptokit.gen.go`; `internal/cryptokit/cryptokit.gen.go` and `internal/cryptokit/cryptokit.gen_test.go` |
 | `g1g2-determinism-and-version-2026-08-19.md` | line 107 | `internal/cryptokit/cryptokit.gen.go` |
 
@@ -47,7 +47,7 @@ replacement filename does not make every historical line range current.
   `:5-39` still resolve to source lines, but they no longer prove the records'
   historical 23-operation count. Read those counts as dated claims at the
   original record revision, not as a current-tree inventory.
-- `swiftui/s1_callplans.gen.go` exists and contains the generated S1 plan data;
+- `swiftui/callplans.gen.go` exists and contains the generated S1 plan data;
   the affected citation named no line range.
 - `internal/cryptokit/cryptokit.gen.go:178-195` is the current start of `Open`,
   and its `RequireMacOS` check is at line 183. The old roadmap citation
