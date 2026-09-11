@@ -29,9 +29,12 @@ import (
 // and took the only execution Date.timeIntervalSinceNow, DateInterval.duration
 // and UUID.uuidString had.
 //
-// It walks example/ too. The drift gate skips that directory because it holds
-// uncommitted build products, but the committed generated packages under it
-// are the ones with the most properties, and were where this happened.
+// It walks example/ too, where the committed generated package with the most
+// properties lives, and where this happened. That is no longer a special case:
+// the drift gate skipped example/ on the false premise that it was gitignored
+// -- it is not, and two tracked generated files are under it -- so this gate
+// was written around that bug rather than over the same tree. The premise and
+// the skip are both gone now.
 func TestGeneratedVerifyHelpersAreCalled(t *testing.T) {
 	root, err := filepath.Abs("..")
 	if err != nil {

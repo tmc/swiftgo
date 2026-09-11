@@ -63,6 +63,12 @@ func TestFindGeneratedPackagesSkipsVolatileDirs(t *testing.T) {
 		write(p, true)
 	}
 
+	// example/ is deliberately NOT planted above. It stood in the skip list
+	// for build products this walk cannot match, and excluded a tracked
+	// generated package. The tooth for a deleted entry is a package it would
+	// have hidden.
+	write("example/localefacts/internal/foundation/foundation.gen.go", true)
+
 	found := findGeneratedPackages(t, root)
 
 	// Control, asserted first: a walker that found nothing at all would
@@ -73,8 +79,15 @@ func TestFindGeneratedPackagesSkipsVolatileDirs(t *testing.T) {
 			"package (%v), so this test cannot say anything about skipping", found)
 	}
 
-	if len(found) != 1 {
-		t.Errorf("findGeneratedPackages found %d packages, want 1; it descended "+
+	exampleDir := filepath.Join(root, "example", "localefacts", "internal", "foundation")
+	if got := found[exampleDir]; len(got) != 1 {
+		t.Errorf("findGeneratedPackages did not find the tracked generated package "+
+			"under example/ (%v); the skip list excluded it once already and an "+
+			"unwalked package is indistinguishable from a clean one", found)
+	}
+
+	if len(found) != 2 {
+		t.Errorf("findGeneratedPackages found %d packages, want 2; it descended "+
 			"into a region whose contents are not committed output: %v",
 			len(found), found)
 	}

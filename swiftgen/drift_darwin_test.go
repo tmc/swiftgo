@@ -207,15 +207,14 @@ func findGeneratedPackages(t *testing.T, root string) map[string][]string {
 			switch d.Name() {
 			case ".git", "testdata", "node_modules":
 				return fs.SkipDir
-			case ".claude", "scratch", "example":
-				// .claude and scratch are in .git/info/exclude, and example
-				// holds uncommitted run-script build products in .gitignore,
-				// so nothing under them is committed output and this gate is
-				// about committed output. .claude/worktrees holds a
-				// worktree per concurrent workflow, each with its
-				// own half-finished copy of every generated package;
-				// walking into them made the gate report another
-				// agent's work in progress as this tree's drift.
+			case ".claude", "scratch":
+				// Both are in .git/info/exclude, so nothing under them
+				// is committed output and this gate is about committed
+				// output. .claude/worktrees holds a worktree per
+				// concurrent workflow, each with its own half-finished
+				// copy of every generated package; walking into them
+				// made the gate report another agent's work in progress
+				// as this tree's drift.
 				return fs.SkipDir
 			}
 			return nil
@@ -237,6 +236,7 @@ func findGeneratedPackages(t *testing.T, root string) map[string][]string {
 	if err != nil {
 		t.Fatalf("walk %s: %v", root, err)
 	}
+	dropIgnored(t, root, found)
 	for dir := range found {
 		sort.Strings(found[dir])
 	}
@@ -246,6 +246,70 @@ func findGeneratedPackages(t *testing.T, root string) map[string][]string {
 // generatedDriftFailures regenerates each package and reports what disagrees.
 // It returns failures rather than calling t.Error so that the teeth below can
 // run it over a scratch tree and read the verdict.
+// dropIgnored removes from found every package git says is not committed.
+//
+// example/ was in the skip list above, and the reason recorded there was that
+// it holds uncommitted build products. Half true, and the half that was false
+// cost a package: example/ itself is not ignored and the generated files at
+// example/localefacts/internal/foundation are tracked, so this gate had never
+// once looked at the generated package with the most properties in the tree.
+// What IS ignored is the generated/ directory inside each example, by that
+// example's own .gitignore. A directory name cannot tell the two apart.
+//
+// So ask the thing that knows. git check-ignore takes the directories the walk
+// found and names the ones no commit will ever contain, which is exactly the
+// question this gate is asking. Outside a repository -- the teeth generate
+// into a temporary directory -- git refuses and nothing is dropped: there, the
+// whole tree is a fixture and every package in it is the one under test.
+func dropIgnored(t *testing.T, root string, found map[string][]string) {
+	t.Helper()
+	if len(found) == 0 {
+		return
+	}
+	// Ask in git's own terms. The walk yields paths as it was given them --
+	// "../example/x" when root is ".." -- and git resolves an argument against
+	// its -C directory, where "../example/x" is outside the repository and
+	// matches nothing at all. It answered "nothing is ignored" for the whole
+	// tree, silently, which is the same failure this function exists to fix.
+	byRel := make(map[string]string, len(found))
+	dirs := make([]string, 0, len(found))
+	for dir := range found {
+		rel, err := filepath.Rel(root, dir)
+		if err != nil {
+			t.Fatalf("relativize %s against %s: %v", dir, root, err)
+		}
+		rel = filepath.ToSlash(rel)
+		byRel[rel] = dir
+		dirs = append(dirs, rel)
+	}
+	sort.Strings(dirs)
+	cmd := exec.Command("git", append([]string{"-C", root, "check-ignore"}, dirs...)...)
+	out, err := cmd.Output()
+	if err != nil {
+		// Exit 1 means nothing matched, which is a clean answer. Anything
+		// else means git could not answer -- no repository, most often --
+		// and a gate must not silently narrow its population because a
+		// tool was unavailable.
+		if ee, ok := err.(*exec.ExitError); !ok || ee.ExitCode() != 1 {
+			t.Logf("git check-ignore did not answer for %s (%v), so every package "+
+				"the walk found is kept", root, err)
+			return
+		}
+	}
+	for _, line := range strings.Split(string(out), "\n") {
+		if line == "" {
+			continue
+		}
+		dir, ok := byRel[line]
+		if !ok {
+			t.Fatalf("git check-ignore named %q, which is not one of the %d paths "+
+				"it was given: the filter is not matching what the walk found",
+				line, len(dirs))
+		}
+		delete(found, dir)
+	}
+}
+
 func generatedDriftFailures(t *testing.T, root string, packages map[string][]string) (failures []string, skips []driftAbstention) {
 	t.Helper()
 	if len(packages) == 0 {
