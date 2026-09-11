@@ -4,6 +4,7 @@ import (
 	"os/exec"
 	"regexp"
 	"strconv"
+	"strings"
 	"testing"
 )
 
@@ -127,6 +128,7 @@ func summary(t *testing.T, out string) (total, resolved, unresolved, problems in
 
 func TestSpecCorpusDoesNotDriftFurther(t *testing.T) {
 	out := runSpeclint(t)
+	requireNoBlindExemption(t, out)
 	total, resolved, unresolved, problems := summary(t, out)
 
 	if total < minCorpusCitations {
@@ -224,5 +226,26 @@ func TestRawSpecCorpusDoesNotDriftFurther(t *testing.T) {
 	if unresolved < maxRawUnresolved || problems < maxRawProblems {
 		t.Logf("raw corpus improved: lower maxRawUnresolved to %d and maxRawProblems to %d in this commit",
 			unresolved, problems)
+	}
+}
+
+// requireNoBlindExemption fails when the errata pardons a path whose line
+// numbers are still live.
+//
+// Exemptions resolve through baseCite, which strips the span, so naming a path
+// without a line span in an errata pardons every span of that file. That is
+// the point when the file's cited lines became historical; it is a silent hole
+// when they did not, and the hole is in every count this test then checks.
+//
+// It is asserted on the output rather than the exit status because speclint
+// exits 1 whenever any citation fails, which is its normal state, so the
+// status cannot tell a refusal from a Tuesday.
+func requireNoBlindExemption(t *testing.T, out string) {
+	t.Helper()
+	for _, line := range strings.Split(out, "\n") {
+		if strings.HasPrefix(line, "blind-exemption:") {
+			t.Errorf("%s\nThe counts below were computed with this path ungraded, so "+
+				"they prove less than they claim. Fix the errata, do not budget it.", line)
+		}
 	}
 }

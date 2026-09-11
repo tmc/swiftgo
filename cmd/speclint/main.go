@@ -146,6 +146,40 @@ func run(args []string) error {
 	// check they would sit in the freeze list forever, inflating the residue
 	// every reader counts. Same disease as the clause it serves.
 	if len(files) > 1 {
+		// A path-wide errata exemption that suppresses nothing is worse
+		// than stale: it is a blind spot. Exemptions resolve through
+		// baseCite, so an errata naming a path with no line span pardons
+		// EVERY span of that file -- which is what an errata is for when
+		// the file's cited lines became historical, and a silent hole
+		// when they did not. Requiring the pardon to have suppressed
+		// something separates the two without asking anyone to keep a
+		// line number in a config file.
+		//
+		// A SPANNED key is not held to this. An errata's job is to
+		// enumerate the stale spans of the path it pardons, so most of
+		// those keys are documentation and pardon nothing on their own.
+		// Only the path-wide form opens a hole.
+		//
+		// This is refused rather than counted. A self-pardoning errata is
+		// malformed input, not a defect in the corpus: every number below
+		// it was computed with a hole in it, so reporting them as a
+		// problem class would invite someone to budget the hole. The
+		// exit status is the answer.
+		//
+		// Backticking the eleven source files of the 2026-09-11 split
+		// exempted all eleven from line-range checks, and backticking
+		// the fifteen records it pointed at exempted those too. Planting
+		// a line number that does not exist was the only thing that
+		// revealed either; this reports them without the plant.
+		var blind []string
+		for k := range l.exempt {
+			if strings.Contains(k, ":") || l.errataFired[k] {
+				continue
+			}
+			blind = append(blind, k)
+		}
+		sort.Strings(blind)
+		l.blindExemptions = blind
 		var stale []string
 		for k := range ephemeralExempt {
 			if !l.exemptFired[k] {
@@ -186,6 +220,18 @@ func run(args []string) error {
 		return fmt.Errorf("no citations found in %d specification records: empty population", len(files))
 	}
 	l.report(os.Stdout)
+	// Refused after the report so the counts are visible for diagnosis, and
+	// refused rather than counted so nobody can budget the hole.
+	if len(l.blindExemptions) > 0 {
+		for _, k := range l.blindExemptions {
+			fmt.Fprintf(os.Stdout, "blind-exemption: %s: an errata pardons every line "+
+				"span of this path and suppresses nothing, so its citations are "+
+				"ungraded; drop the code span around the path\n", k)
+		}
+		return fmt.Errorf("%d blind exemption(s): the errata pardons a path whose line "+
+			"numbers are still live, so every count above was computed with a hole in it",
+			len(l.blindExemptions))
+	}
 	if len(l.problems) > 0 || len(l.missingTwin) > 0 {
 		if len(l.missingTwin) > 0 {
 			fmt.Fprintf(os.Stderr, "speclint: %d landed-twin evidence file(s) MISSING\n", len(l.missingTwin))
@@ -212,15 +258,17 @@ type problem struct {
 }
 
 type linter struct {
-	exempt      map[string]bool
-	landed      map[string]bool
-	landedTwins []string
-	missingTwin []string
-	multiHit    []multiHit
-	root        string
-	strict      bool
-	window      int
-	problems    []problem
+	exempt          map[string]bool
+	errataFired     map[string]bool
+	blindExemptions []string
+	landed          map[string]bool
+	landedTwins     []string
+	missingTwin     []string
+	multiHit        []multiHit
+	root            string
+	strict          bool
+	window          int
+	problems        []problem
 
 	total             int
 	checked           int // citations whose path resolved
@@ -742,6 +790,17 @@ func (l *linter) checkCitation(spec string, specLine int, text, path, spans stri
 		lo, hi := parseSpan(span)
 		if hi > n {
 			if l.exempt[cite] || l.exempt[baseCite(cite)] {
+				if l.errataFired == nil {
+					l.errataFired = map[string]bool{}
+				}
+				// Record both spellings: the pardon may have come
+				// from the exact citation or from the path.
+				if l.exempt[cite] {
+					l.errataFired[cite] = true
+				}
+				if l.exempt[baseCite(cite)] {
+					l.errataFired[baseCite(cite)] = true
+				}
 				continue
 			}
 			l.problems = append(l.problems, problem{spec, specLine, ord, "line-range", cite,
