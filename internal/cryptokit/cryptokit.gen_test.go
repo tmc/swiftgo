@@ -572,13 +572,19 @@ func swiftVerifySecureEnclaveIsAvailable() string {
 // TestMain rather than at import, which is the whole of the contract
 // TestImportOpensNothing measures.
 var (
-	lib                *Handle
-	imageErr           error
-	importImageOpens   int64
+	lib              *Handle
+	imageErr         error
+	importImageOpens int64
+	// hashSeedFromEnv records whether the RUN asked for a
+	// deterministic Hasher seed, read before TestMain sets the
+	// variable for this process.
+	hashSeedFromEnv    bool
 	importRuntimeOpens int64
 )
 
 func TestMain(m *testing.M) {
+	_, hashSeedFromEnv = os.LookupEnv("SWIFT_DETERMINISTIC_HASHING")
+	os.Setenv("SWIFT_DETERMINISTIC_HASHING", "1")
 	// Read before opening anything: TestMain runs after every package
 	// init, so a non-zero count here is init-time loading.
 	importImageOpens = swiftcall.OpenCount()
