@@ -142,7 +142,7 @@ func TestK1AntiSkipMutationTeeth(t *testing.T) {
 			// the only way to reach the state on a host that has a
 			// compiler.
 			name: "the oracle's toolchain reported absent",
-			file: "internal/cryptokit/->",
+			file: "internal/cryptokit/family_gate_darwin_test.go",
 			gate: "TestK1NothingMaySkipOnAHostThatHasCryptoKit",
 			old:  "\tif _, err := exec.LookPath(\"swiftc\"); err != nil {",
 			new:  "\tif _, err := exec.LookPath(\"swiftc-that-is-not-installed\"); err != nil {",
