@@ -4,6 +4,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -27,6 +28,12 @@ import (
 // docs/specs/**/*.json is excluded because internal/corpusaudit already owns
 // it, with both a sha256 pin per file and a cardinality assertion over the
 // whole set — a stronger contract than citation.
+// censusFile is this file. It names every payload it declares, so once it is
+// tracked it would satisfy its own citation check for exactly the files it
+// exists to report as uncited. A declaration is not a citation, and a census
+// that counts itself is measuring the observer.
+const censusFile = "cmd/speclint/payload_census_test.go"
+
 var uncited = map[string]string{
 	"docs/specs/swiftui-optional-capability-evidence-2026-08-22.txt": "primary evidence: swiftui-optional-capability-2026-08-22.md:25 asserts a baseline whose numbers exist only here. The record never cites it.",
 	"docs/specs/swiftui-pointer-style-link-evidence-2026-08-22.txt":  "primary evidence: swiftui-pointer-style-link-2026-08-22.md:12 cites a run whose timestamps and PASS lines exist only here. The record never cites it.",
@@ -76,6 +83,9 @@ func payloads(tracked []string) []string {
 func TestEveryPayloadIsCitedOrDeclared(t *testing.T) {
 	const root = "../.."
 	tracked := trackedPaths(t, root)
+	if !slices.Contains(tracked, censusFile) {
+		t.Fatalf("censusFile is %q, which is not tracked: this file was renamed and the self-citation skip no longer applies", censusFile)
+	}
 	want := payloads(tracked)
 	if len(want) == 0 {
 		t.Fatal("no payloads found; the measurement failed rather than the tree being empty")
@@ -86,6 +96,9 @@ func TestEveryPayloadIsCitedOrDeclared(t *testing.T) {
 	// is the form speclint's citeRE matches and the form records use.
 	cited := map[string]string{}
 	for _, rel := range tracked {
+		if rel == censusFile {
+			continue
+		}
 		b, err := os.ReadFile(filepath.Join(root, rel))
 		if err != nil {
 			continue // in the index but not the working tree
