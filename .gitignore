@@ -2,7 +2,6 @@
 # and there was no .gitignore here, so `git add -A` would stage a Mach-O
 # executable into a tree whose rules forbid committing binaries.
 /corpusaudit
-/gateledger
 /runtimematrixobserve
 /runtimematrixrun
 /sdkcensus

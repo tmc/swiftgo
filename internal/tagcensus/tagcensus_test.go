@@ -46,14 +46,6 @@ var declared = map[string]string{
 		"By its recorded contract fixed and null pass and wrong-state MUST " +
 		"fail on state assertions after complete work — verified on this host " +
 		"at integration. It is a probe, not production setter support",
-	"swiftgoasmcgocall": "the parked runtime.asmcgocall carrier in " +
-		"attic/packages/cgofreeprobe. Nobody runs it: go1.27's " +
-		"cmd/link/internal/loader.checkLinkname rejects a //go:linkname to a " +
-		"std symbol defined in assembly, so the tagged build does not link on " +
-		"this toolchain. 8934228 dropped the same reference from swiftcall, " +
-		"where it was already dead; here it is the thing under probe, so the " +
-		"source is parked verbatim rather than rewritten into a probe that no " +
-		"longer probes",
 	"bindingbridgeexample": "demonstration binary for SwiftUI binding bridge in example/bindingbridge; " +
 		"there is no untagged launcher — run by hand or via package-app.sh for UI validation",
 	"coremlservice": "CoreML linear model workload harness and classifier suite in example/coremlservice; " +

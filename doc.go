@@ -1,21 +1,21 @@
-// Package swiftgo provides Swift to Go source code translation.
+// Package swiftgo is the root of a Go implementation of a narrow, measured
+// subset of the Swift ABI on macOS arm64. It declares no API of its own.
 //
-// This package provides a rule-based translation engine for converting Swift code
-// to Go. It is designed to be extensible, allowing users to add custom rules
-// for domain-specific translations.
+// Calls run from Go to exported Swift symbols through purego and hand-written
+// Go assembly. No compiled Swift shim is permitted on the call path.
 //
-// Basic usage:
+// The stack lives in the subdirectories:
 //
-//	t := swiftgo.NewTranslator()
-//	goCode := t.TranslateBody(swiftCode)
+//	swiftcall       register, stack, self, indirect-result, and error-register calls
+//	swiftruntime    metadata, value witnesses, conformances, and owned values
+//	swiftinterface  .swiftinterface parsing and refusal classification
+//	swiftmangle     symbol mangling and demangling
+//	swiftgen        generation plus Swift differential tests
+//	swiftui         the separately gated direct-call SwiftUI product
 //
-// With custom rules:
+// Command swiftgo drives them; see cmd/swiftgo.
 //
-//	t := swiftgo.NewTranslator()
-//	t.AddRule(&swiftgo.Rule{
-//	    Name: "Custom rule",
-//	    Match: func(line string) bool { ... },
-//	    Translate: func(line string) string { ... },
-//	})
-//	goCode := t.TranslateBody(swiftCode)
+// TestRelease, in this directory, is the release gate. It asserts what the rest
+// of the suite cannot assert about itself: that the named clause tests still
+// exist, that the runtime matrix validates, and that no binary is staged.
 package swiftgo

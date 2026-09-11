@@ -106,10 +106,10 @@ alongside any claim derived from a run.
 ## The tools that check this repository's own claims
 
 ```text
-go run ./cmd/speclint      # citation linter: do the specs' [READ:]/[PROVED:] paths resolve
-go run ./cmd/gateledger    # gate status table
-go run ./cmd/swiftcensus   # declaration census
-go run ./cmd/swiftgo       # the generator and its subcommands
+go run ./cmd/speclint       # citation linter: do the specs' [READ:]/[PROVED:] paths resolve
+go run ./cmd/swiftcensus    # declaration census
+go run ./cmd/swiftgo        # the generator and its subcommands
+go test -run TestRelease .  # the R1 release gate
 ```
 
 ## The other files

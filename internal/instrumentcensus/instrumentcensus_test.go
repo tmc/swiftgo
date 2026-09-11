@@ -22,12 +22,10 @@ const repoRoot = "../.."
 // reaches for the instrument, not how many things do, and a count would be a
 // number to maintain for no gain.
 var caller = map[string]string{
-	"archive/2026-08-25/speclint-superseded-a83e3f2": "docs/specs/speclint-landing-2026-08-25.md",
-	"cmd/gateledger":                          "docs/README.md",
-	"cmd/runtimematrixobserve":                "internal/gateledger/gateledger.go",
+	"cmd/runtimematrixobserve":                "internal/runtimematrix/runtimematrix.go",
 	"cmd/runtimematrixrun":                    "cmd/runtimematrixobserve/main.go",
 	"cmd/sdkcensus":                           "docs/specs/classifier-rule-audit-20260907.md",
-	"cmd/speclint":                            "archive/2026-08-25/speclint-superseded-a83e3f2/main.go",
+	"cmd/speclint":                            "docs/README.md",
 	"cmd/swiftcensus":                         "docs/README.md",
 	"cmd/swiftgo":                             "cmd/speclint/ephemeral_test.go",
 	"docs/specs/evidence-2026-08-25/testdata": "cmd/speclint/main.go",
@@ -65,13 +63,12 @@ var caller = map[string]string{
 // so their built binary stays untracked, which says nothing about whether
 // anyone runs them.
 var orphan = map[string]string{
-	"attic/packages/nlmaudit/nlmaudit.sh": "attic'd; the prose that names it still uses the pre-move internal/nlmaudit/ path, so nothing cites where it now lives. Kept as a record, not revived.",
-	"cmd/construct":                       "no tracked file contains the string \"cmd/construct\"; its several hundred basename matches are the English word. Run by hand.",
-	"cmd/corpusaudit":                     "no tracked file names the command; the basename matches are internal/corpusaudit, the library it imports. Run by hand.",
-	"example/localefacts":                 "example binary; no README, doc or test points at it. Its generated internal/foundation package is covered by the drift gate, the program itself by nothing.",
-	"scripts/pintax.py":                   "one of two implementations of the same pin classification, landed together in d04d655. They disagree on the same input, so neither is wired up pending reconciliation.",
-	"scripts/pintax.sh":                   "the other implementation from d04d655; see scripts/pintax.py. Unreferenced by design until one of the two wins.",
-	"scripts/pintax_selftest.py":          "imports the pintax module; blocked on the same reconciliation.",
+	"cmd/construct":              "no tracked file contains the string \"cmd/construct\"; its several hundred basename matches are the English word. Run by hand.",
+	"cmd/corpusaudit":            "no tracked file names the command; the basename matches are internal/corpusaudit, the library it imports. Run by hand.",
+	"example/localefacts":        "example binary; no README, doc or test points at it. Its generated internal/foundation package is covered by the drift gate, the program itself by nothing.",
+	"scripts/pintax.py":          "one of two implementations of the same pin classification, landed together in d04d655. They disagree on the same input, so neither is wired up pending reconciliation.",
+	"scripts/pintax.sh":          "the other implementation from d04d655; see scripts/pintax.py. Unreferenced by design until one of the two wins.",
+	"scripts/pintax_selftest.py": "imports the pintax module; blocked on the same reconciliation.",
 }
 
 func census(t *testing.T) []Instrument {

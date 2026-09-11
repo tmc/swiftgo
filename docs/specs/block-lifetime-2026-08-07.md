@@ -145,3 +145,14 @@ red, then restoring from a copy under `~/tmp/claude-tmp/`.
     foreign-thread work run inline on the caller          RED (foreign)
     descriptor.size 40 -> 32                              RED (layout, copy)
     blockNeedsFree 1<<24 -> 1<<23                         RED (copy, heap row)
+
+<!-- AMENDMENT 2026-09-11: the measurement code named in the header moved out of
+the module. It was parked under attic/packages/objcblock some time after this
+record was written -- the header still gives the pre-park path -- and on
+2026-09-11 the attic left main entirely, along with the Swift-translator tree it
+sat beside. It is preserved whole on branch parked, at c4dd7a5, and nowhere else.
+
+The three names in the header therefore no longer resolve against this tree, and
+speclint scores them as bare names. That is the correct reading: the files are
+not here. The record is not corrected, because it was true when written and its
+line count is load-bearing for citations into it. Read it against branch parked. -->

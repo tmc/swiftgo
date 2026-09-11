@@ -18,8 +18,8 @@ import (
 // one after repairing citations is the point; raising one to make a red build
 // green is the defect this file exists to prevent.
 const (
-	maxUnresolvedCitations = 337
-	maxProblems            = 344
+	maxUnresolvedCitations = 348
+	maxProblems            = 356
 )
 
 // minCorpusCitations guards the denominator. A ratchet that passes because the
@@ -36,12 +36,32 @@ const minCorpusCitations = 2000
 //
 // These sum to maxProblems, and the test asserts that, so a class speclint
 // stops reporting cannot silently free up budget for another.
+// Raised twice on 2026-09-11, both times for a deliberate removal, both times
+// by a delta measured one removal at a time rather than estimated. A raise is
+// otherwise the defect this file exists to prevent, so each one is priced here.
+//
+// Seven, for deleting cmd/gateledger and internal/gateledger: six bare names
+// and cmd/gateledger/merge.go:51, all in
+// docs/specs/section5-gate-ledger-2026-08-25.md.
+//
+// Five more, for retiring the Swift-translator tree to the parked branch:
+// three bare names in docs/specs/block-lifetime-2026-08-07.md that resolved
+// into attic/packages/objcblock; two in the gate ledger at 3566 and 3609 that
+// read "main.go" and had been resolving uniquely through the archived speclint
+// copy, and are ambiguous across ten cmd/*/main.go without it; and header.go
+// at 2066, which stops being ambiguous once codegen/header.go is gone and
+// becomes the line-range error it always was. Deleting ast, the largest piece
+// at 34,894 lines, cost nothing: no record cites it.
+//
+// None of the twelve is repairable. The records are immutable and preserve
+// their line counts, and the files they name were removed, not moved -- an
+// updated path would be a different claim than the one the record made.
 var maxByClass = map[string]int{
-	"ambiguous":    81,
-	"bare-name":    155,
+	"ambiguous":    82,
+	"bare-name":    164,
 	"external":     62,
-	"line-range":   16,
-	"missing-file": 30,
+	"line-range":   17,
+	"missing-file": 31,
 }
 
 // The raw budgets score the corpus with catalogue exclusion switched off.
@@ -50,8 +70,8 @@ var maxByClass = map[string]int{
 // it means 186 problems are invisible to the numbers above. Drift added
 // inside a catalogue record would not move them at all. These do.
 const (
-	maxRawUnresolved = 520
-	maxRawProblems   = 530
+	maxRawUnresolved = 534
+	maxRawProblems   = 546
 )
 
 // classRE matches speclint's per-class tally lines, which are a class name

@@ -4418,3 +4418,62 @@ git note at all, so not even the authoring agent is identified, let alone a huma
 who could restate the method. Retracted. The surrounding finding — that the
 records citing these artifacts name no candidate directory — stands on its own
 and is not withdrawn; only the counted concentration is. -->
+
+<!-- AMENDMENT 2026-09-11: three rows discharged; both gate programs deleted.
+
+Discharged by execution at c4dd7a5:
+
+- S6-R freeze. The row at :892 and the roadmap at :406 both state that no
+  S6-R freeze commit exists. One does. Freeze S6-R-1 pins 48 operations,
+  57 s1_calls and 25 s1_lookups; TestS6RFreezeIntegrity and
+  TestS6RFreezeShrinkTooth pass. R1 clause 2 is MET.
+- 5.2 runtime compatibility. The rows at :36 and :217 grade this UNMET on a
+  self-declared limit: RequireMacOS called by cryptokit.Open but not by
+  coreaidelegates.Open. internal/coreaidelegates/coreaidelegates.gen.go:76
+  calls it. The stated limit no longer holds.
+- R1 clause 1. Its three derived controls -- TestG2RuntimeCompatibilityGate,
+  TestB0LedgerGate, TestM0CensusGate -- all pass. The clause remains NOT MET
+  for one reason only: the runtime matrix is K=1 of 2, and no change in this
+  repository can close it. It needs a second physical arm64 macOS host.
+
+Both gate programs are deleted, and this record's citations into them now
+dangle. That is deliberate and the citations are not repaired: this file is
+immutable and preserves its line count, and the targets were removed rather
+than moved. cmd/speclint/corpus_ratchet_test.go records the seven-citation
+increase with the same reason.
+
+- cmd/r1runner could not start from 2026-08-25 to 2026-09-11. A preflight
+  asserted that this ledger carried no supersession marker, reasoning that
+  markers would make the runner mis-grade superseded rows. The runner read no
+  grade from this file -- it grepped it once and derived every status by
+  running tests -- so the check guarded nothing while refusing to run. With no
+  CI and no caller, nothing reported it. It also derived none of the six R1
+  clauses and wrote an envelope no file read.
+- cmd/gateledger and internal/gateledger derived a machine column beside this
+  table. Five of the six clauses were named tests that `go test ./...` already
+  runs; the sixth was a git check. A program that runs tests and reports which
+  tests it ran is `go test` with extra steps.
+
+The gate is now `go test -run TestRelease .` (release_test.go): it pins that
+the clause tests still exist, reports the runtime matrix K, and refuses a
+staged binary. Everything else is the suite. -->
+
+<!-- AMENDMENT 2026-09-11 (second): the Swift-translator tree left main.
+
+The module root used to declare package swiftgo as "a rule-based translation
+engine for converting Swift code to Go" -- a line-oriented translator, the
+project this repository was before it was an ABI stack. It, the ast package it
+parsed with, the codegen package, the attic and the archive were one closed
+component: 38,911 lines that nothing outside themselves imported, that no
+document or script named, and that no gate enumerated. They compiled, which is
+why nothing caught them. All of it is on branch parked at c4dd7a5.
+
+Five citations in the corpus paid for it, each measured by removing one piece at
+a time: three bare names in block-lifetime-2026-08-07.md, which had been
+resolving into the attic; the two bare "main.go" citations at 3566 and 3609 in
+this record, which had been resolving through the archived linter; and header.go
+at 2066, which was ambiguous between two files and is now unambiguously the
+line-range error this record already called never-valid at 2064.
+
+ast was the largest piece by an order of magnitude and cost nothing. The
+cheapest thing to delete was the biggest. -->

@@ -686,3 +686,14 @@ And the sentence every conclusion from this instrument sits inside: `Loop.Run`
 was caught because it fell in the adjudicated 5%. **Had it fallen in the other
 95%, the rot would have landed silently and nobody would know.** That is why
 the coverage line, and not the problem count, is this tool's important output.
+
+<!-- AMENDMENT 2026-09-11: the superseded linter this record is about no longer
+sits in the tree. It was kept under archive/2026-08-25 as the before-picture;
+on 2026-09-11 it moved to branch parked at c4dd7a5, which holds it whole.
+
+Removing it was not free, and the cost is worth recording because it was not
+predicted. Two citations in section5-gate-ledger-2026-08-25.md read "main.go"
+with no directory and had been resolving uniquely -- through this archived copy.
+Without it they are ambiguous across ten candidates. An archived program is not
+inert: while it is in the tree it is a resolution target like any other, and
+citations can come to depend on it without anyone choosing that. -->

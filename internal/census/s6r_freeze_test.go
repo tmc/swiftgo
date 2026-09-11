@@ -73,7 +73,7 @@ func TestS6RFreezeIntegrity(t *testing.T) {
 		}
 		// Growth is not a failure but must be visible without -v.
 		if strings.Contains(note, "grew") {
-			fmt.Fprintf(os.Stderr, "gateledger notice: S6-R freeze %s: %s\n", freeze.FreezeID, note)
+			fmt.Fprintf(os.Stderr, "S6-R freeze %s: %s\n", freeze.FreezeID, note)
 		}
 		t.Logf("S6-R freeze %s: %s", freeze.FreezeID, note)
 	}
