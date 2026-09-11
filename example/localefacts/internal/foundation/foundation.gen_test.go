@@ -1580,25 +1580,6 @@ func swiftVerifyMorphologyCustomPronounHashValue() string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyPersonNameComponentsHashValue(a0 string) string {
-	v, err := lib.NewPersonNameComponentsWithArg0(a0)
-	if err != nil {
-		var thrown *swiftruntime.SwiftError
-		if !errors.As(err, &thrown) {
-			panic(err)
-		}
-		return "threw"
-	}
-	got, err := v.HashValue()
-	if err != nil {
-		panic(err)
-	}
-	if err := v.Close(); err != nil {
-		panic(err)
-	}
-	return "ok:" + fmt.Sprint(got)
-}
-
 func swiftVerifyPersonNameComponentsParseStrategyHashValue() string {
 	v, err := lib.NewPersonNameComponentsParseStrategy()
 	if err != nil {
@@ -6856,6 +6837,38 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLResourceValues.isAliasFile", Swift: "URLResourceValues().isAliasFile", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsAliasFile()) }},
 		{Name: "URLResourceValues.isAliasFile", Swift: "URLResourceValues().isAliasFile", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsAliasFile()) }},
 	})
+}
+
+// TestUndifferentiatedLiveness executes the bindings whose differential
+// rows are dropped because the oracle process and this one read two
+// different values. It starts no oracle and compares nothing: it asserts
+// only that the call plan runs and renders a value, which is all one
+// process can promise about a clock read or a fresh UUID.
+func TestUndifferentiatedLiveness(t *testing.T) {
+	requireImage(t)
+	for _, c := range []struct {
+		Name string
+		Go   func() string
+	}{
+		{Name: "distantFuture.timeIntervalSinceNow", Go: func() string { return swiftVerifyDateDistantFutureTimeIntervalSinceNow() }},
+		{Name: "distantPast.timeIntervalSinceNow", Go: func() string { return swiftVerifyDateDistantPastTimeIntervalSinceNow() }},
+		{Name: "now.timeIntervalSinceReferenceDate", Go: func() string { return swiftVerifyDateNowTimeIntervalSinceReferenceDate() }},
+		{Name: "now.timeIntervalSinceNow", Go: func() string { return swiftVerifyDateNowTimeIntervalSinceNow() }},
+		{Name: "now.timeIntervalSince1970", Go: func() string { return swiftVerifyDateNowTimeIntervalSince1970() }},
+		{Name: "Date.timeIntervalSinceReferenceDate", Go: func() string { return fmt.Sprint(swiftVerifyDateTimeIntervalSinceReferenceDate()) }},
+		{Name: "Date.timeIntervalSinceNow", Go: func() string { return fmt.Sprint(swiftVerifyDateTimeIntervalSinceNow()) }},
+		{Name: "Date.timeIntervalSince1970", Go: func() string { return fmt.Sprint(swiftVerifyDateTimeIntervalSince1970()) }},
+		{Name: "DateInterval.duration", Go: func() string { return fmt.Sprint(swiftVerifyDateIntervalDuration()) }},
+		{Name: "UUID.uuidString", Go: func() string { return fmt.Sprint(swiftVerifyUUIDUuidString()) }},
+		{Name: "UUID.description", Go: func() string { return fmt.Sprint(swiftVerifyUUIDDescription()) }},
+		{Name: "UUID.debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyUUIDDebugDescription()) }},
+	} {
+		got := c.Go()
+		switch got {
+		case "", "nan", "inf", "-inf":
+			t.Errorf("%s: rendered %q, so the value did not come back", c.Name, got)
+		}
+	}
 }
 
 // TestHashIntoDifferential compares each bound hash(into:) against Swift's

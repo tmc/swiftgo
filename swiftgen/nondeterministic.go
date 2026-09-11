@@ -81,3 +81,46 @@ func staticPropertyIsUndifferentiated(receiver, name, property string) bool {
 func receiverPropertyIsUndifferentiated(typeName, property string) bool {
 	return receiverValueIsProcessLocal(typeName) || clockRelativeProperty(property)
 }
+
+// receiverPropertyIsEmitted reports whether the verify file emits a
+// swiftVerify helper for this property of this receiver.
+//
+// The verify file is built by two separate walks over receiver.Properties: one
+// emits the helper that reads the property through the Go binding, the other
+// emits the rows that call it. A helper no row calls is dead generated code,
+// and an unused package-level func is exactly what go vet does not report, so
+// nothing fails and the file still looks like the coverage is there. Both
+// walks ask this question instead of each repeating the conditions.
+//
+// Being undifferentiated does not answer no: those rows move to the liveness
+// test, which calls the same helper. See emitUndifferentiatedLiveness.
+func (g *Generator) receiverPropertyIsEmitted(receiver ReceiverBinding, property PropertyBinding) bool {
+	if g.hasExternalPropertyOracle(property) {
+		return false
+	}
+	if property.Name == "hashValue" {
+		// A throwing initializer renders "ok:" and "threw" on the
+		// Swift side alone, which no hash row matches, so the hash
+		// rows stay out and nothing calls the helper.
+		return !receiver.InitThrows
+	}
+	if property.ValueResult != "" {
+		// An owned-value property is read through a witness helper per
+		// scalar, and the liveness test does not reach two indirect
+		// results deep, so an undifferentiated one emits nothing.
+		return !receiverPropertyIsUndifferentiated(receiver.TypeName, property.Name)
+	}
+	return true
+}
+
+// staticValuePropertyIsEmitted answers for the static-member walk what
+// receiverPropertyIsEmitted answers for the receiver walk, and for the same
+// reason: the helper and the rows come from two separate walks.
+func (g *Generator) staticValuePropertyIsEmitted(bind Binding, property PropertyBinding) bool {
+	if g.hasExternalPropertyOracle(property) || property.ValueResult != "" {
+		// An owned-value property of a value result is two indirect
+		// results deep; its witness rows are emitted for the receiver.
+		return false
+	}
+	return true
+}

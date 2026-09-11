@@ -126,7 +126,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			continue
 		}
 		for _, property := range receiver.Properties {
-			if g.hasExternalPropertyOracle(property) {
+			if !g.receiverPropertyIsEmitted(receiver, property) {
 				continue
 			}
 			if property.ValueResult != "" {
@@ -203,7 +203,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 	// processes only under one seed, so they are a separate test with its
 	// own contract (see hasher.go). Nondeterministic hash cases (clock / random)
 	// are verified to differ across processes even when deterministic hashing is set.
-	var hashCases, nondetHashCases bytes.Buffer
+	var hashCases, nondetHashCases, livenessCases bytes.Buffer
 	// A binding that reads ambient thread state answers about the process
 	// it runs in, so it cannot equal an oracle running in another one. Its
 	// rows are a separate test with the contract that is true of them; see
@@ -234,23 +234,42 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				rows = 1
 			}
 			for _, property := range properties {
-				if g.hasExternalPropertyOracle(property) || property.ValueResult != "" {
-					// An owned-value property of a value result is
-					// two indirect results deep; its witness rows are
-					// emitted for the receiver alone, below.
+				if !g.staticValuePropertyIsEmitted(bind, property) {
 					continue
 				}
 				target := &b
 				switch {
 				case property.Name == "hashValue":
+					// A hash row goes to the hash differential
+					// whatever the value is made of; being
+					// undifferentiated only decides which side of
+					// that test it lands on.
 					target = &hashCases
 					if processLocalValueName(bind.SwiftReceiver, bind.SwiftName) {
 						target = &nondetHashCases
 					}
 				case staticPropertyIsUndifferentiated(bind.SwiftReceiver, bind.SwiftName, property.Name):
-					// The oracle process and this one read two different
-					// values here, so equality is not a property of the
-					// binding. See nondeterministic.go.
+					// The oracle process and this one read two
+					// different values here, so equality is not a
+					// property of the binding. The declaration still
+					// has a call plan of its own, so the call moves to
+					// the liveness test, which carries no Swift
+					// expectation. See nondeterministic.go.
+					seen := make(map[string]bool)
+					for row := 0; row < rows; row++ {
+						_, goArgs := sampleArgs(bind, row)
+						if seen[goArgs] {
+							// Same arguments, same call. The
+							// differential samples the row six
+							// times to vary the Swift expression;
+							// with nothing to compare against,
+							// repeating one call is noise.
+							continue
+						}
+						seen[goArgs] = true
+						fmt.Fprintf(&livenessCases, "\t\t{ Name: %q, Go: func() string { return swiftVerify%s%s(%s) } },\n",
+							bind.SwiftName+"."+property.Name, bind.GoName, property.GoName, goArgs)
+					}
 					continue
 				}
 				for row := 0; row < rows; row++ {
@@ -456,8 +475,31 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			if receiverPropertyIsUndifferentiated(receiver.TypeName, property.Name) {
 				// A receiver built from the clock or from process
 				// randomness, or a property read relative to the moment
-				// of the call: the two processes hold different inputs.
-				// See nondeterministic.go.
+				// of the call: the two processes hold different inputs,
+				// so equality is not a property of the binding. The
+				// declaration still has a call plan of its own, and for
+				// some of these the differential was the only thing that
+				// called it, so the row moves to the liveness test,
+				// which carries no Swift expectation. See
+				// nondeterministic.go.
+				if property.ValueResult == "" {
+					seen := make(map[string]bool)
+					for row := 0; row < g.receiverSampleRows(receiver); row++ {
+						args := g.receiverPropertyGoArgs(receiver, row)
+						if seen[args] {
+							// Same arguments, same call: see the
+							// static walk above.
+							continue
+						}
+						seen[args] = true
+						name := receiver.TypeName + "." + property.Name
+						if args != "" {
+							name = fmt.Sprintf("%s/%d", name, row)
+						}
+						fmt.Fprintf(&livenessCases, "\t\t{ Name: %q, Go: func() string { return fmt.Sprint(swiftVerify%s%s(%s)) } },\n",
+							name, receiver.GoName, property.GoName, args)
+					}
+				}
 				continue
 			}
 			if property.ValueResult != "" {
@@ -483,6 +525,9 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 		}
 	}
 	b.WriteString("\t})\n}\n")
+	if livenessCases.Len() > 0 {
+		emitUndifferentiatedLiveness(&b, livenessCases.String())
+	}
 	if hashCases.Len() > 0 || nondetHashCases.Len() > 0 {
 		emitHashIntoDifferential(&b, hashCfg.String(), baseEnv, hashCases.String(), nondetHashCases.String())
 	}
@@ -499,7 +544,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				properties = receiver.Properties
 			}
 			for _, property := range properties {
-				if g.hasExternalPropertyOracle(property) || property.ValueResult != "" {
+				if !g.staticValuePropertyIsEmitted(bind, property) {
 					continue
 				}
 				emitValueResultVerifyHelper(&b, bind, property)
@@ -822,4 +867,35 @@ func renderValue(goType, expr string) string {
 		return "swiftFloat32(" + expr + ")"
 	}
 	return "fmt.Sprint(" + expr + ")"
+}
+
+// emitUndifferentiatedLiveness writes the test that executes the bindings
+// whose differential rows were dropped.
+//
+// It is not a differential and must not read like one: it starts no oracle and
+// asserts nothing about Swift's answer, so its cases carry a Name and a Go
+// func and no Swift expectation. What it asserts is the most one process can
+// promise about a clock read or a fresh UUID, which is that the call plan runs
+// and renders a value: the helper panics on a failed call, and a rendering of
+// "", "nan", "inf" or "-inf" means the Double came back from the wrong place.
+//
+// Without it, dropping a row silently removed the only execution some
+// declarations had. Date.timeIntervalSinceNow, DateInterval.duration and
+// UUID.uuidString each had no other caller in the repository.
+func emitUndifferentiatedLiveness(b *bytes.Buffer, cases string) {
+	b.WriteString("\n// TestUndifferentiatedLiveness executes the bindings whose differential\n")
+	b.WriteString("// rows are dropped because the oracle process and this one read two\n")
+	b.WriteString("// different values. It starts no oracle and compares nothing: it asserts\n")
+	b.WriteString("// only that the call plan runs and renders a value, which is all one\n")
+	b.WriteString("// process can promise about a clock read or a fresh UUID.\n")
+	b.WriteString("func TestUndifferentiatedLiveness(t *testing.T) {\n\trequireImage(t)\n")
+	b.WriteString("\tfor _, c := range []struct {\n\t\tName string\n\t\tGo   func() string\n\t}{\n")
+	b.WriteString(cases)
+	b.WriteString("\t} {\n")
+	b.WriteString("\t\tgot := c.Go()\n")
+	b.WriteString("\t\tswitch got {\n")
+	b.WriteString("\t\tcase \"\", \"nan\", \"inf\", \"-inf\":\n")
+	b.WriteString("\t\t\tt.Errorf(\"%s: rendered %q, so the value did not come back\", c.Name, got)\n")
+	b.WriteString("\t\t}\n")
+	b.WriteString("\t}\n}\n")
 }
