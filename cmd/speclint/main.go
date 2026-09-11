@@ -1064,19 +1064,43 @@ func (l *linter) report(w io.Writer) {
 	}
 	fmt.Fprintf(w, "# %d citations = %d resolved + %d unresolved; %d problems on %d citations\n",
 		l.total, l.checked, l.total-l.checked, len(l.problems), len(seen))
+	// Coverage, not just failures, and reported in both modes rather than
+	// under -strict alone.
+	//
+	// "Resolved" means a citation names a path that exists. It says nothing
+	// about whether the cited lines hold what the record claims: that is
+	// adjudication, it happens only in checkQuote, and checkQuote runs only
+	// under -strict and only on a span with a fragment to check against.
+	// Reporting the problem count by itself presented a check of the
+	// adjudicated minority -- outside -strict, of nothing whatsoever -- as a
+	// clean bill for the whole population, and the number was read that way.
+	//
+	// Keep the colon. The ratchet reads per-class tallies with a regexp that
+	// matches "# <name> <count>" to end of line, so a summary of that shape
+	// would be counted as a problem class and break the partition it checks.
+	adjudicated := 0
 	if l.strict {
-		// Coverage, not just failures. checkQuote can only adjudicate a span
-		// that has a fragment to check against; the rest are skipped in
-		// silence. Reporting only the failures would present a check of the
-		// adjudicated minority as a clean bill for the whole population.
-		fmt.Fprintf(w, "# quote coverage: %d of %d resolved citations carry a line span; "+
-			"of their spans %d ADJUDICATED, %d skipped for want of a resolvable fragment, "+
-			"%d cite a non-Go file this instrument cannot parse, %d cite a Go file that "+
-			"yielded no declarations\n",
-			l.spanned, l.checked, l.quoted, l.unquoted-l.nonGo, l.nonGo, l.unparseable)
-		fmt.Fprintf(w, "# quote agreement: %d spans where the declaration verdict and the "+
-			"superseded proximity verdict DIFFER\n", l.disagree)
+		adjudicated = l.quoted
 	}
+	share := ""
+	if l.total > 0 {
+		share = fmt.Sprintf(" (%.1f%%)", 100*float64(adjudicated)/float64(l.total))
+	}
+	fmt.Fprintf(w, "# quote coverage: %d of %d citations ADJUDICATED against the content "+
+		"they claim%s; %d of the %d resolved carry a line span that could be\n",
+		adjudicated, l.total, share, l.spanned, l.checked)
+	if !l.strict {
+		fmt.Fprintf(w, "# quote coverage: -strict is not set, so no line span was read at "+
+			"all: every count above is about whether a path exists, not about what is "+
+			"written at the line cited\n")
+		return
+	}
+	fmt.Fprintf(w, "# quote coverage: of the spans, %d skipped for want of a resolvable "+
+		"fragment, %d cite a non-Go file this instrument cannot parse, %d cite a Go file "+
+		"that yielded no declarations\n",
+		l.unquoted-l.nonGo, l.nonGo, l.unparseable)
+	fmt.Fprintf(w, "# quote agreement: %d spans where the declaration verdict and the "+
+		"superseded proximity verdict DIFFER\n", l.disagree)
 }
 
 // baseCite strips a trailing :line or :lo-hi span from a citation.
