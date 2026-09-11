@@ -12,7 +12,7 @@ Every `a.rt.Symbol/TypeByMangledName/ProtocolBySymbol` site in non-test
 
 | class | definition | sites | ledger |
 |---|---|---|---|
-| planner-execution | the call goes through `executeS1` with a pinned plan (`s1_call_darwin_arm64.go:26` is the single execution arm; `swiftui_darwin_arm64.go`, `group`, `zstack`, `hstack`, `leaves`, `button`, `toggle` resolve types/conformances whose mangled names COME FROM pinned specs — the plan-support arm) | 31 | PLANNER (pinned by `callplans.json`) |
+| planner-execution | the call goes through `executeS1` with a pinned plan (`call_darwin_arm64.go:26` is the single execution arm; `swiftui_darwin_arm64.go`, `group`, `zstack`, `hstack`, `leaves`, `button`, `toggle` resolve types/conformances whose mangled names COME FROM pinned specs — the plan-support arm) | 31 | PLANNER (pinned by `callplans.json`) |
 | direct-execution | identity resolved and invoked WITHOUT executeS1 | 34 | SECOND LEDGER (`direct_resolution.json`) |
 | mechanics | runtime infrastructure, not SwiftUI identities (`swift_retain/release/allocObject/deallocObject/getGenericMetadata/getKeyPath`, metatypes `$sSiN/$sSbN`, descriptor lookups) | enumerated per-file in the manifest's `mechanics` arrays | neither — explicitly classified so no gap |
 

@@ -32,7 +32,7 @@ the four scratch probes are deliberate uncommitted apparatus, out of scope.
    its output drifted, nothing would fail. That needs no numeric witness.
 
 (b) DELIBERATELY OUTSIDE AN AUTOMATED CHAIN (design, not defect):
-- swiftui/s1_symbol_contract_pins.go (adversary, prereg 4540cef):
+- swiftui/symbol_contract_pins.go (adversary, prereg 4540cef):
   expected-incoming at sweep time; hand-owned pin table whose value IS
   independence from the generation chain. Must never be "fixed" by
   generating it.

@@ -12,7 +12,7 @@ stands on an unlanded measurement repeats the premise-drift S1-A created.
 
 ## What lands (two files)
 
-1. `swiftui/s1_symbol_contract_pins.go` — HAND-OWNED, never generated
+1. `swiftui/symbol_contract_pins.go` — HAND-OWNED, never generated
    (header says so explicitly). Contents: map[identity]exact-mangled-symbol
    covering the inert class members (initially Circle, Rectangle, EmptyView).
    OWNER: adversary (B7E6CA9B). Pin edits happen ONLY via deliberate commits
@@ -76,7 +76,7 @@ becomes build-truth. Scoped for a future slice; not part of this landing.
 
 ### Pin-file header strengthened (collision defense, instruments coordination)
 
-When landed, s1_symbol_contract_pins.go opens with a header stating:
+When landed, symbol_contract_pins.go opens with a header stating:
 deliberately hand-owned; owner adversary B7E6CA9B; generation mechanically
 forbidden because independence from the generation chain is the table's
 entire value; sweeps must read intent from this header, not infer orphan/

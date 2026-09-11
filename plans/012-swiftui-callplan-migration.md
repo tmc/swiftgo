@@ -57,7 +57,7 @@ adds a tripwire against regression.
 
 ## Current state
 
-- The plan path — `swiftui/s1_call_darwin_arm64.go:14-40`:
+- The plan path — `swiftui/call_darwin_arm64.go:14-40`:
 
   ```go
   type s1CallSpec struct {
@@ -257,7 +257,7 @@ also run the oracle suite and the counter example.
 > **DEFECT 2026-08-21: the tripwire as specified goes red on a legitimate call.**
 >
 > The rule below ("fails if `swiftcall.Invoke` appears outside
-> `s1_call_darwin_arm64.go`") is already violated by a correct site:
+> `call_darwin_arm64.go`") is already violated by a correct site:
 > `swiftui/button_export_darwin_arm64.go:54`, inside `recordThread`, calls
 > `swiftcall.Invoke(pthreadSelfAddr, 0, 0, nil)` to read the calling thread's
 > identity for plan 004's thread witness.
@@ -287,7 +287,7 @@ also run the oracle suite and the counter example.
 
 Add `swiftui/no_raw_invoke_test.go`: reads the package's non-test sources
 (`os.ReadDir` + filter) and fails if `swiftcall.Invoke` appears outside
-`s1_call_darwin_arm64.go`. This is the regression tooth.
+`call_darwin_arm64.go`. This is the regression tooth.
 
 **Verify**: `go test -count=1 -run 'RawInvoke' ./swiftui/` → pass; then
 temporarily add a dummy `swiftcall.Invoke` reference in a scratch file to see

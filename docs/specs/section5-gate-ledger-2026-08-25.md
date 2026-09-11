@@ -840,7 +840,7 @@ a fresh candidate machine — which is precisely what R1 clause 6 is about.
 
 ### Finding 3 — the S1 sweep exclusion at `ebbe131`, re-derived
 
-`ebbe131` excludes `s1_symbol_contract_pins.go` from `TestS1PlannedSymbolsAreGenerated`,
+`ebbe131` excludes `symbol_contract_pins.go` from `TestS1PlannedSymbolsAreGenerated`,
 turning a pre-existing red green. That is a population reduction, so I did not
 take the commit message's word for it. Planting `$s7SwiftUI6CircleVACycfC` into
 `swiftui/binding_darwin_arm64.go` and running the gate:

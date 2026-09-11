@@ -1,6 +1,6 @@
 package swiftui
 
-// s1_symbol_contract_pins.go - DELIBERATELY HAND-OWNED. NEVER GENERATED.
+// symbol_contract_pins.go - DELIBERATELY HAND-OWNED. NEVER GENERATED.
 //
 // Owner: adversary session B7E6CA9B (Family-A symbol-contract slice).
 // Pin edits happen ONLY via deliberate commits citing SDK-drift evidence or

@@ -33,7 +33,7 @@ framework-neutral; neither names SwiftUI nor contains a SwiftUI branch.
 Every generated call checks `RequireMacOS` before resolving or invoking its
 symbol. Runtime metadata and witnesses are supplied by name in the generated
 order; their pointer values are acquired from the loaded runtime rather than
-baked into the plan. [READ: `swiftui/s1_call_darwin_arm64.go`]
+baked into the plan. [READ: `swiftui/call_darwin_arm64.go`]
 
 No cgo, generated Swift binding source, project-owned dynamic library, or
 `_cdecl` bridge is in the production path. The frozen sibling bridge is built
