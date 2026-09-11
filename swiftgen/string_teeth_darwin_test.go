@@ -22,12 +22,12 @@ func TestB3bStringMutationTeeth(t *testing.T) {
 			// built it owes the release. Dropping it returns the
 			// right text and leaks one heap String per call.
 			name: "release of the parameter's storage dropped",
-			old: `	defer func() { _ = s0.Release() }()
+			old: `	defer func() { _ = swiftString0.Release() }()
 	args := make([]swiftcall.Arg, 0, 1)
-	args = append(args, swiftcall.Arg{Lo: uintptr(s0.CountAndFlags), Hi: s0.Object, Kind: swiftcall.KindInt})
+	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	result, err := planB3bxWrap.Execute`,
 			new: `	args := make([]swiftcall.Arg, 0, 1)
-	args = append(args, swiftcall.Arg{Lo: uintptr(s0.CountAndFlags), Hi: s0.Object, Kind: swiftcall.KindInt})
+	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	result, err := planB3bxWrap.Execute`,
 		},
 		{
@@ -96,9 +96,9 @@ func TestB3bStringMutationTeeth(t *testing.T) {
 			// word second. Swapping them hands Swift a String whose
 			// discriminator is a count.
 			name: "the two String words swapped on the way in",
-			old: `	args = append(args, swiftcall.Arg{Lo: uintptr(s0.CountAndFlags), Hi: s0.Object, Kind: swiftcall.KindInt})
+			old: `	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	result, err := planB3bxScalarCount.Execute`,
-			new: `	args = append(args, swiftcall.Arg{Lo: s0.Object, Hi: uintptr(s0.CountAndFlags), Kind: swiftcall.KindInt})
+			new: `	args = append(args, swiftcall.Arg{Lo: swiftString0.Object, Hi: uintptr(swiftString0.CountAndFlags), Kind: swiftcall.KindInt})
 	result, err := planB3bxScalarCount.Execute`,
 		},
 	})
