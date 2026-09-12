@@ -79,7 +79,7 @@ var mutationManifest = []manifestEntry{
 
 	// TestB3bStringMutationTeeth (string_teeth_darwin_test.go)
 	{name: "release of the parameter's storage dropped", test: "TestB3bStringMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
-		anchor: "defer func() { _ = s0.Release() }()"},
+		anchor: "defer func() { _ = swiftString0.Release() }()"},
 	{name: "release of the +1 result dropped", test: "TestB3bStringMutationTeeth", gate: "runMutationTeeth", nullControl: "runMutationTeeth",
 		anchor: "return \"\", fmt.Errorf(\"swiftfixture: B3bxWrap: release result: %w\", err)"},
 	// The two anchors below were TIGHTENED in V1. They were
