@@ -21,11 +21,11 @@ import (
 )
 
 const (
-	testLibraryPath        = "build/libcoremlservice.dylib"
-	testModelPath          = "build/f0-linear.mlmodelc"
-	wantCleanupJSON        = `{"adapter_closed":true,"handle_closed":true,"deinits_verified":true,"checked_workload":3}`
-	wantCoreMLReceiptJSON  = `{"library_open":true,"unloaded_predict_nan":true,"invalid_model_error":true,"model_loaded":true,"discriminating_pass":true,"checked_workload":3,"predictions":[-2.75,5,10],"deinits_verified":true,"closed_checks_pass":true}`
-	wantOwnershipJSON      = `{"pre_repair_delta":0,"repaired":true,"post_repair_delta":1,"handle_closed":true,"checked_workload":3}`
+	testLibraryPath       = "build/libcoremlservice.dylib"
+	testModelPath         = "build/f0-linear.mlmodelc"
+	wantCleanupJSON       = `{"adapter_closed":true,"handle_closed":true,"deinits_verified":true,"checked_workload":3}`
+	wantCoreMLReceiptJSON = `{"library_open":true,"unloaded_predict_nan":true,"invalid_model_error":true,"model_loaded":true,"discriminating_pass":true,"checked_workload":3,"predictions":[-2.75,5,10],"deinits_verified":true,"closed_checks_pass":true}`
+	wantOwnershipJSON     = `{"pre_repair_delta":0,"repaired":true,"post_repair_delta":1,"handle_closed":true,"checked_workload":3}`
 )
 
 type consumerReceipt struct {
@@ -732,10 +732,10 @@ func TestCoreMLLinearService_ManifestReplayAndExecution(t *testing.T) {
 	}
 
 	var man struct {
-		MinimumMacOS string `json:"minimum_macos"`
-		Interface    string `json:"interface"`
-		Library      string `json:"library"`
-		Module       string `json:"module"`
+		MinimumMacOS string   `json:"minimum_macos"`
+		Interface    string   `json:"interface"`
+		Library      string   `json:"library"`
+		Module       string   `json:"module"`
 		SwiftFlags   []string `json:"swiftflags"`
 		Files        []struct {
 			Name   string `json:"name"`

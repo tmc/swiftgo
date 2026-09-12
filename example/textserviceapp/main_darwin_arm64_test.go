@@ -502,4 +502,3 @@ func TestTextServiceAppOutcome_DuplicateReceiptRejected(t *testing.T) {
 		t.Fatalf("outcome with single valid receipt = %s, want SEMANTIC-FAIL; rec=%+v", outcomeSingle, rec)
 	}
 }
-
