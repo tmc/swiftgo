@@ -1387,3 +1387,195 @@ func TestMutationNullControlsExist(t *testing.T) {
 		t.Fatal("the manifest names no null control at all")
 	}
 }
+
+// blindTest records a tagged Test function that contributes no case to the
+// manifest, with the number of case-table arms it carries and why they are
+// invisible.
+type blindTest struct {
+	arms int
+	why  string
+}
+
+// blindTests is the complement of mutationManifest: the tagged Test functions
+// the manifest cannot see.
+//
+// discoverMutationCases reads a KEYED name field. A positional element --
+// {"A: the struct constructor does not read x21", mutateGenFunc(...)} -- has
+// no keys at all, so the only place the field name exists is the struct type,
+// and the case is invisible to every check above. 265 cases are recorded and
+// 95 more are not, and nothing said so, because a manifest that gates what it
+// can see satisfies its own completeness check. Both of the mutation tests
+// that went red on 2026-09-11 are on this list.
+//
+// Teaching discovery to read a positional element is three lines, and it is
+// the wrong move by itself: the 95 would then surface as unrecorded cases and
+// the repair would be 95 manifest entries, each naming a gate, a null control
+// and an anchor that a machine can only guess at. Those entries are worth
+// having and are not worth generating. So this list sizes the debt instead --
+// adding a blind arm is red, removing one is red, and a new blind test is red
+// -- and each entry is a worklist item that says what shape has to be read.
+var blindTests = map[string]blindTest{
+	"TestAexThrowingInitTeeth":                         {7, "positional []struct{name, mutated}: seven rewrites of the throwing-initializer thunk, struct and class"},
+	"TestAexThrowingReceiverTeeth":                     {4, "positional []struct{name, mutated}: four rewrites of the throwing-receiver error path"},
+	"TestBindingBridgeGeneratedConsumer":               {9, "positional []struct{name, receipt, work, want}: nine consumer arms, each a receipt the generated binding must produce"},
+	"TestDirectReceiverInitializer":                    {3, "positional []struct{name, source, want}: three initializer sources and the binding each must yield"},
+	"TestFoundationDataSDKRoundTrip":                   {18, "positional []struct{name, work, want}: eighteen Data round trips, the largest blind table in the suite"},
+	"TestFoundationStaticSDKRoundTrip":                 {5, "positional []struct{name, mutated}: five rewrites of the static-member call path"},
+	"TestFoundationURLOwnedPropertySDKRoundTrip":       {15, "positional []struct{name, work}: fifteen owned-property reads on URL"},
+	"TestFoundationURLValueChainSDKRoundTrip":          {8, "positional []struct{name, want, mutated}: eight value-chain arms; the test went red on 2026-09-11"},
+	"TestGeneratedAsyncComposition":                    {4, "positional []struct{name, replacement, failure}: four async composition rewrites and the failure each must cause"},
+	"TestRmwReceiverWidenTeeth":                        {3, "positional []struct{name, mutated}: three read-modify-write widening rewrites"},
+	"TestS1StringSetterGeneratedConsumer":              {3, "positional []struct{name, receipt, wantOK}: three String setter arms, one of them a negative"},
+	"TestS2GeneratedStringStress":                      {4, "positional []struct{name, receipt, fail}: four String stress arms"},
+	"TestSelectedNonfrozenStructGeneratedSourceBuilds": {2, "positional []struct{name, old, new}: two source rewrites of a selected nonfrozen struct"},
+	"TestSymbolResolutionRoundTrip":                    {3, "positional []struct{name, mutated}: three symbol-resolution rewrites"},
+	"TestSymbolsFactoryOracle":                         {7, "positional []struct{name, test, env, mismatches}: seven oracle arms, each an environment and the mismatches it must report"},
+
+	// Not a case table. It is named Teeth and carries none, which the rule
+	// below treats as suspicious by default, so it is recorded here rather
+	// than excepted by a naming rule that would also excuse a real one.
+	"TestSwiftgenMutationSuiteOptInTeeth": {0, "the opt-in gate: it runs TestSwiftgenMutationSuite in a child process and requires it to SKIP without SWIFTGO_MUTATION, so it has no arms to record"},
+}
+
+// taggedTest is one tagged Test function, counted two ways.
+type taggedTest struct {
+	name string
+	file string
+	// discovered is the number of cases discoverMutationCases finds in it.
+	discovered int
+	// arms is the number of case-table elements it finds that discovery
+	// cannot read: an element of a slice of structs whose type declares a
+	// name field, written without keys. The difference between the two is
+	// exactly what the manifest is blind to.
+	arms int
+}
+
+// taggedTests counts both populations for every tagged Test function.
+func taggedTests(t *testing.T, dir string) []taggedTest {
+	t.Helper()
+	discovered := map[string]int{}
+	for _, c := range discoverMutationCases(t, dir) {
+		discovered[c.test]++
+	}
+	fset := token.NewFileSet()
+	var out []taggedTest
+	for _, path := range taggedMutationFiles(t, dir) {
+		src, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		file, err := parser.ParseFile(fset, path, src, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, decl := range file.Decls {
+			fn, ok := decl.(*ast.FuncDecl)
+			if !ok || fn.Body == nil || !strings.HasPrefix(fn.Name.Name, "Test") {
+				continue
+			}
+			out = append(out, taggedTest{
+				name:       fn.Name.Name,
+				file:       filepath.Base(path),
+				discovered: discovered[fn.Name.Name],
+				arms:       blindArms(fn),
+			})
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].name < out[j].name })
+	return out
+}
+
+// blindArms counts the case-table elements in fn that discovery cannot read.
+//
+// A table qualifies only when its element type declares a field called name:
+// that is what makes it a case table rather than an input table, and it is
+// the difference between TestFoundationDataSDKRoundTrip, whose eighteen arms
+// are mutation cases, and TestScalarReceiverPropertyAdmissions, whose
+// []struct{swiftType, goType, wantOK} is eighteen admission inputs and not a
+// case at all. Counting by shape alone reports the second as debt.
+func blindArms(fn *ast.FuncDecl) int {
+	n := 0
+	ast.Inspect(fn.Body, func(node ast.Node) bool {
+		lit, ok := node.(*ast.CompositeLit)
+		if !ok {
+			return true
+		}
+		at, ok := lit.Type.(*ast.ArrayType)
+		if !ok {
+			return true
+		}
+		st, ok := at.Elt.(*ast.StructType)
+		if !ok {
+			return true
+		}
+		named := false
+		for _, f := range st.Fields.List {
+			for _, id := range f.Names {
+				if id.Name == "name" {
+					named = true
+				}
+			}
+		}
+		if !named {
+			return true
+		}
+		for _, elt := range lit.Elts {
+			el, ok := elt.(*ast.CompositeLit)
+			if !ok {
+				continue
+			}
+			if _, keyed := fieldString(el, "name"); !keyed {
+				n++
+			}
+		}
+		return true
+	})
+	return n
+}
+
+// TestManifestSeesEveryTaggedTest is the complement gate. Every check above
+// starts from the cases discovery found, so all of them are satisfied by a
+// manifest that records exactly what the manifest can see. This one starts
+// from the tagged Test functions instead, and requires each to contribute a
+// case to the manifest or to be named in blindTests with its size.
+func TestManifestSeesEveryTaggedTest(t *testing.T) {
+	tests := taggedTests(t, ".")
+	if len(tests) == 0 {
+		t.Fatal("no tagged Test functions were found, so this gate is asserting nothing: the tagged files are missing or no longer carry the swiftgenmutation tag")
+	}
+	seen := map[string]bool{}
+	for _, tc := range tests {
+		seen[tc.name] = true
+		b, listed := blindTests[tc.name]
+		if tc.discovered > 0 {
+			if listed {
+				t.Errorf("%s contributes %d case(s) to the manifest but is still recorded blind: drop the blindTests entry", tc.name, tc.discovered)
+			}
+			continue
+		}
+		// Nothing in the manifest comes from this test. That is a
+		// finding unless it carries no case table at all, and a test
+		// named Teeth is expected to carry one.
+		if tc.arms == 0 && !strings.HasSuffix(tc.name, "Teeth") {
+			if listed {
+				t.Errorf("%s carries no case table and is not named Teeth, so it needs no blindTests entry: drop it", tc.name)
+			}
+			continue
+		}
+		if !listed {
+			t.Errorf("%s (%s) contributes no case to the manifest and carries %d case-table arms the manifest cannot see.\n"+
+				"\tRecord each arm in mutationManifest, or name the test in blindTests with its arm count and why discovery misses it.",
+				tc.name, tc.file, tc.arms)
+			continue
+		}
+		if b.arms != tc.arms {
+			t.Errorf("%s carries %d blind arms, blindTests records %d: an arm was added or removed where the manifest cannot see it.\n\t%s",
+				tc.name, tc.arms, b.arms, b.why)
+		}
+	}
+	for name, b := range blindTests {
+		if !seen[name] {
+			t.Errorf("blindTests records %s, but no such tagged Test function exists: it was deleted or renamed, and the entry now records nothing.\n\t%s", name, b.why)
+		}
+	}
+}
