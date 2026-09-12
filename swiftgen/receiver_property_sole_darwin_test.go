@@ -48,7 +48,9 @@ func TestReceiverPropertyTypeSoleCounterfactual(t *testing.T) {
 	// SwiftUI at 370eaf5 and at baa48a5 and diffing the accepted identities.
 	// Its author measured Foundation and SwiftUICore and named the CryptoKit
 	// eight in c265c39; SwiftUI went unmeasured until this repin.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 430)
+	// 430 -> 431: TabViewCustomization.resetSectionOrder(for:), which the
+	// value chain now binds. See docs/specs/value-chain-string-parameters-2026-09-12.md.
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 431)
 
 	target := make(map[int]bool)
 	for _, refusal := range base.Refused {

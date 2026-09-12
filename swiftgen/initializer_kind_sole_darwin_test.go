@@ -135,7 +135,14 @@ func TestInitializerCensus(t *testing.T) {
 			// 6690/608/6082 -> 6799/608/6191: failable initializer visibility
 			// makes 109 Foundation init? declarations visible, all of which
 			// refuse. Accepted unchanged at 608; population unchanged at 186.
-			total: 6799, accepted: 608, refused: 6191, population: 186,
+			// 608/6191 -> 614/6185: the value chain admits a String
+			// parameter, measured on URL.appendingPathComponent(_:),
+			// which binds the six path-composition members of
+			// Foundation.URL -- appendPathComponent(_:),
+			// appendPathComponent(_:isDirectory:), appendPathExtension(_:)
+			// and the three appending* answers. Population unchanged at
+			// 186: none of the six is an initializer.
+			total: 6799, accepted: 614, refused: 6185, population: 186,
 			blockers: map[string]int{
 				"frozen receiver":         3,
 				"generic receiver parent": 15,
@@ -182,7 +189,10 @@ func TestInitializerCensus(t *testing.T) {
 			// 6162/430/5732 -> 6170/430/5740: failable initializer visibility
 			// makes 8 SwiftUI init? declarations visible, all of which
 			// refuse. Accepted unchanged at 430; population unchanged at 261.
-			total: 6170, accepted: 430, refused: 5740, population: 261,
+			// 430/5740 -> 431/5739: the same String-parameter admission
+			// binds SwiftUI.TabViewCustomization.resetSectionOrder(for:).
+			// Population unchanged at 261: it is not an initializer.
+			total: 6170, accepted: 431, refused: 5739, population: 261,
 			blockers: map[string]int{
 				"frozen receiver":         12,
 				"generic receiver parent": 51,

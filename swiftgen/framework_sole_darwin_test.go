@@ -59,7 +59,9 @@ func TestB3FrameworkSoleCounterfactual(t *testing.T) {
 	// SwiftUI at 370eaf5 and at baa48a5 and diffing the accepted identities.
 	// Its author measured Foundation and SwiftUICore and named the CryptoKit
 	// eight in c265c39; SwiftUI went unmeasured until this repin.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 430)
+	// 430 -> 431: TabViewCustomization.resetSectionOrder(for:), which the
+	// value chain now binds. See docs/specs/value-chain-string-parameters-2026-09-12.md.
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 431)
 
 	type familyCount = struct {
 		Population int
@@ -82,7 +84,11 @@ func TestB3FrameworkSoleCounterfactual(t *testing.T) {
 		"set":      {6, 0},
 		// 5 -> 6: K8 bound SwiftUI.InterfaceOrientation.id.getter, a
 		// String getter on an owned value (see the baseline note above).
-		"string":   {188, 6},
+		// 6 -> 7: the value chain admits a String parameter, which binds
+		// SwiftUI.TabViewCustomization.resetSectionOrder(for:). It is a
+		// String in an argument register rather than a String answer, and
+		// it counts in this family the same way.
+		"string":   {188, 7},
 		"variadic": {11, 0},
 	}
 	// Accepted per family is the B3 claim: framework-sole yield was declined by

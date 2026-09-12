@@ -17,17 +17,17 @@
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
 		"declarations": 6799,
-		"accepted": 608,
-		"refused": 6191
+		"accepted": 614,
+		"refused": 6185
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "11694662d7265736a450ba5fc8f79b62a33f2695ca0c157ab563b05230812de3"
+			"sha256": "688ad2415699cc627eca98b4801cb4a83bcb64d38653b8b1b95186b5f2377ac9"
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "ae94c080de2f5c6c41264999d3c8f1b8ca90fb1ee948237c6d565a9d6dbd32ad"
+			"sha256": "2a05c053f1cbe92139f6c616a8bb37b571e19805489274c9a8fa4edee9ce22c5"
 		},
 		{
 			"name": "foundation.gen_test.go",
@@ -548,9 +548,15 @@
 				"$s10Foundation3URLV15fileURLWithPathACSSh_tcfC",
 				"$s10Foundation3URLV16hasDirectoryPathSbvg",
 				"$s10Foundation3URLV17lastPathComponentSSvg",
+				"$s10Foundation3URLV19appendPathComponent_11isDirectoryySS_SbtF",
+				"$s10Foundation3URLV19appendPathComponentyySSF",
+				"$s10Foundation3URLV19appendPathExtensionyySSF",
 				"$s10Foundation3URLV19deletePathExtensionyyF",
 				"$s10Foundation3URLV21deletingPathExtensionACyF",
 				"$s10Foundation3URLV21resolveSymlinksInPathyyF",
+				"$s10Foundation3URLV22appendingPathComponent_11isDirectoryACSS_SbtF",
+				"$s10Foundation3URLV22appendingPathComponentyACSSF",
+				"$s10Foundation3URLV22appendingPathExtensionyACSSF",
 				"$s10Foundation3URLV23deleteLastPathComponentyyF",
 				"$s10Foundation3URLV23resolvingSymlinksInPathACyF",
 				"$s10Foundation3URLV24checkResourceIsReachableSbyKF",

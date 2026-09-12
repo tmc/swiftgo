@@ -2778,6 +2778,20 @@
       ]
     },
     {
+      "index": 5043,
+      "identity": "Foundation.URL.appendingPathComponent:=Swift.String#false:isDirectory=Swift.Bool#false-\u003eFoundation.URL",
+      "symbols": [
+        "$s10Foundation3URLV22appendingPathComponent_11isDirectoryACSS_SbtF"
+      ]
+    },
+    {
+      "index": 5044,
+      "identity": "Foundation.URL.appendingPathComponent:=Swift.String#false-\u003eFoundation.URL",
+      "symbols": [
+        "$s10Foundation3URLV22appendingPathComponentyACSSF"
+      ]
+    },
+    {
       "index": 5045,
       "identity": "Foundation.URL.deletingLastPathComponent-\u003eFoundation.URL",
       "symbols": [
@@ -2785,10 +2799,38 @@
       ]
     },
     {
+      "index": 5046,
+      "identity": "Foundation.URL.appendingPathExtension:=Swift.String#false-\u003eFoundation.URL",
+      "symbols": [
+        "$s10Foundation3URLV22appendingPathExtensionyACSSF"
+      ]
+    },
+    {
       "index": 5047,
       "identity": "Foundation.URL.deletingPathExtension-\u003eFoundation.URL",
       "symbols": [
         "$s10Foundation3URLV21deletingPathExtensionACyF"
+      ]
+    },
+    {
+      "index": 5048,
+      "identity": "Foundation.URL.appendPathComponent:=Swift.String#false:isDirectory=Swift.Bool#false",
+      "symbols": [
+        "$s10Foundation3URLV19appendPathComponent_11isDirectoryySS_SbtF"
+      ]
+    },
+    {
+      "index": 5049,
+      "identity": "Foundation.URL.appendPathComponent:=Swift.String#false",
+      "symbols": [
+        "$s10Foundation3URLV19appendPathComponentyySSF"
+      ]
+    },
+    {
+      "index": 5050,
+      "identity": "Foundation.URL.appendPathExtension:=Swift.String#false",
+      "symbols": [
+        "$s10Foundation3URLV19appendPathExtensionyySSF"
       ]
     },
     {
@@ -47596,66 +47638,6 @@
       "reason": "unsupported property type",
       "receiver_reasons": [
         "unsupported property type",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5043,
-      "identity": "Foundation.URL.appendingPathComponent:=Swift.String#false:isDirectory=Swift.Bool#false-\u003eFoundation.URL",
-      "name": "appendingPathComponent",
-      "reason": "receiver method is ambiguous or unsupported",
-      "receiver_reasons": [
-        "receiver method is ambiguous or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5044,
-      "identity": "Foundation.URL.appendingPathComponent:=Swift.String#false-\u003eFoundation.URL",
-      "name": "appendingPathComponent",
-      "reason": "receiver method is ambiguous or unsupported",
-      "receiver_reasons": [
-        "receiver method is ambiguous or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5046,
-      "identity": "Foundation.URL.appendingPathExtension:=Swift.String#false-\u003eFoundation.URL",
-      "name": "appendingPathExtension",
-      "reason": "receiver method is ambiguous or unsupported",
-      "receiver_reasons": [
-        "receiver method is ambiguous or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5048,
-      "identity": "Foundation.URL.appendPathComponent:=Swift.String#false:isDirectory=Swift.Bool#false",
-      "name": "appendPathComponent",
-      "reason": "mutating-self: mutating method; self is inout and its storage is unmeasured",
-      "receiver_reasons": [
-        "mutating-self: mutating method; self is inout and its storage is unmeasured",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5049,
-      "identity": "Foundation.URL.appendPathComponent:=Swift.String#false",
-      "name": "appendPathComponent",
-      "reason": "mutating-self: mutating method; self is inout and its storage is unmeasured",
-      "receiver_reasons": [
-        "mutating-self: mutating method; self is inout and its storage is unmeasured",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5050,
-      "identity": "Foundation.URL.appendPathExtension:=Swift.String#false",
-      "name": "appendPathExtension",
-      "reason": "mutating-self: mutating method; self is inout and its storage is unmeasured",
-      "receiver_reasons": [
-        "mutating-self: mutating method; self is inout and its storage is unmeasured",
         "receiver parent has inheritance or conformance"
       ]
     },

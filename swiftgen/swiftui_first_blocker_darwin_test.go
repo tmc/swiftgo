@@ -49,7 +49,9 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 	// SwiftUI at 370eaf5 and at baa48a5 and diffing the accepted identities.
 	// Its author measured Foundation and SwiftUICore and named the CryptoKit
 	// eight in c265c39; SwiftUI went unmeasured until this repin.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(res.Accepted), len(res.Refused), 430)
+	// 430 -> 431: TabViewCustomization.resetSectionOrder(for:), which the
+	// value chain now binds. See docs/specs/value-chain-string-parameters-2026-09-12.md.
+	requireAcceptedBaseline(t, len(parsed.Decls), len(res.Accepted), len(res.Refused), 431)
 
 	type row struct {
 		reason string
@@ -145,9 +147,12 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		// accepted (413 -> 414); the other 39 are on receivers no wrapper
 		// is built for and now surface the receiver-inout reason
 		// ("receiver inout storage" 1 -> 40).
-		"inout parameter storage":           10,
-		"macOS unavailable":                 203,
-		"mutating self storage":             21,
+		"inout parameter storage": 10,
+		"macOS unavailable":       203,
+		// 21 -> 20: the value chain admits a String parameter, so
+		// SwiftUI.TabViewCustomization.resetSectionOrder(for:) is no
+		// longer blocked on its mutating self storage; it binds.
+		"mutating self storage":             20,
 		"nested extension":                  21,
 		"nested receiver kind":              8,
 		"non-final class metatype dispatch": 3,

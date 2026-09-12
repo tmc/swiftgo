@@ -708,6 +708,12 @@ type Handle struct {
 	symURLMetadata                                                                                                                  uintptr
 	symNewURLWithFileURLWithPath                                                                                                    uintptr
 	symNewURLWithFileURLWithPathIsDirectory                                                                                         uintptr
+	symURLAppendPathComponentArg0                                                                                                   uintptr
+	symURLAppendPathComponentArg0IsDirectory                                                                                        uintptr
+	symURLAppendPathExtension                                                                                                       uintptr
+	symURLAppendingPathComponentArg0                                                                                                uintptr
+	symURLAppendingPathComponentArg0IsDirectory                                                                                     uintptr
+	symURLAppendingPathExtension                                                                                                    uintptr
 	symURLCheckPromisedItemIsReachable                                                                                              uintptr
 	symURLCheckResourceIsReachable                                                                                                  uintptr
 	symURLDeleteLastPathComponent                                                                                                   uintptr
@@ -1513,6 +1519,12 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation3URLVMa", &lib.symURLMetadata},
 		{"$s10Foundation3URLV15fileURLWithPathACSSh_tcfC", &lib.symNewURLWithFileURLWithPath},
 		{"$s10Foundation3URLV15fileURLWithPath11isDirectoryACSSh_SbtcfC", &lib.symNewURLWithFileURLWithPathIsDirectory},
+		{"$s10Foundation3URLV19appendPathComponentyySSF", &lib.symURLAppendPathComponentArg0},
+		{"$s10Foundation3URLV19appendPathComponent_11isDirectoryySS_SbtF", &lib.symURLAppendPathComponentArg0IsDirectory},
+		{"$s10Foundation3URLV19appendPathExtensionyySSF", &lib.symURLAppendPathExtension},
+		{"$s10Foundation3URLV22appendingPathComponentyACSSF", &lib.symURLAppendingPathComponentArg0},
+		{"$s10Foundation3URLV22appendingPathComponent_11isDirectoryACSS_SbtF", &lib.symURLAppendingPathComponentArg0IsDirectory},
+		{"$s10Foundation3URLV22appendingPathExtensionyACSSF", &lib.symURLAppendingPathExtension},
 		{"$s10Foundation3URLV28checkPromisedItemIsReachableSbyKF", &lib.symURLCheckPromisedItemIsReachable},
 		{"$s10Foundation3URLV24checkResourceIsReachableSbyKF", &lib.symURLCheckResourceIsReachable},
 		{"$s10Foundation3URLV23deleteLastPathComponentyyF", &lib.symURLDeleteLastPathComponent},
@@ -5839,6 +5851,65 @@ var planNewURLWithFileURLWithPathIsDirectory = swiftcall.Plan{
 	Args: []swiftcall.ArgSpec{
 		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
 		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 2, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLAppendPathComponentArg0 = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV19appendPathComponentyySSF",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLAppendPathComponentArg0IsDirectory = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV19appendPathComponent_11isDirectoryySS_SbtF",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 2, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLAppendPathExtension = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV19appendPathExtensionyySSF",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLAppendingPathComponentArg0 = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV22appendingPathComponentyACSSF",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLAppendingPathComponentArg0IsDirectory = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV22appendingPathComponent_11isDirectoryACSS_SbtF",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 2, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLAppendingPathExtension = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV22appendingPathExtensionyACSSF",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
 	},
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
@@ -25883,6 +25954,196 @@ func (lib *Handle) NewURLWithFileURLWithPathIsDirectory(a0 string, a1 bool) (*UR
 	return &URL{lib: lib, gen: lib.gen, value: value}, nil
 }
 
+// AppendPathComponentArg0 calls URL.appendPathComponent(_:).
+// It is a MUTATING method: the self register carries the address of
+// this value's own storage and the callee writes through it, so the
+// effect of the call is on this value and there is nothing to read
+// back. Two calls accumulate; the second sees the first.
+// Its symbol is mangled in module Foundation.
+func (v *URL) AppendPathComponentArg0(a0 string) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	swiftString0, err := swiftstring.FromUTF8(a0)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = swiftString0.Release() }()
+	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
+	_, err = planURLAppendPathComponentArg0.Execute(v.lib.symURLAppendPathComponentArg0, uintptr(v.value.Pointer()), 0, args)
+	runtime.KeepAlive(v)
+	return err
+}
+
+// AppendPathComponentArg0IsDirectory calls URL.appendPathComponent(_:isDirectory:).
+// It is a MUTATING method: the self register carries the address of
+// this value's own storage and the callee writes through it, so the
+// effect of the call is on this value and there is nothing to read
+// back. Two calls accumulate; the second sees the first.
+// Its symbol is mangled in module Foundation.
+func (v *URL) AppendPathComponentArg0IsDirectory(a0 string, a1 bool) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	args := make([]swiftcall.Arg, 0, 2)
+	swiftString0, err := swiftstring.FromUTF8(a0)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = swiftString0.Release() }()
+	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
+	if a1 {
+		args = append(args, swiftcall.Int(1))
+	} else {
+		args = append(args, swiftcall.Int(0))
+	}
+	_, err = planURLAppendPathComponentArg0IsDirectory.Execute(v.lib.symURLAppendPathComponentArg0IsDirectory, uintptr(v.value.Pointer()), 0, args)
+	runtime.KeepAlive(v)
+	return err
+}
+
+// AppendPathExtension calls URL.appendPathExtension(_:).
+// It is a MUTATING method: the self register carries the address of
+// this value's own storage and the callee writes through it, so the
+// effect of the call is on this value and there is nothing to read
+// back. Two calls accumulate; the second sees the first.
+// Its symbol is mangled in module Foundation.
+func (v *URL) AppendPathExtension(a0 string) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	swiftString0, err := swiftstring.FromUTF8(a0)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = swiftString0.Release() }()
+	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
+	_, err = planURLAppendPathExtension.Execute(v.lib.symURLAppendPathExtension, uintptr(v.value.Pointer()), 0, args)
+	runtime.KeepAlive(v)
+	return err
+}
+
+// AppendingPathComponentArg0 calls URL.appendingPathComponent(_:).
+// It answers a Foundation.URL by value, through the indirect-result register,
+// into storage sized from that type's own value witness table. The
+// caller owns the answer and must Close it.
+// Its symbol is mangled in module Foundation.
+func (v *URL) AppendingPathComponentArg0(a0 string) (*URL, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	swiftString0, err := swiftstring.FromUTF8(a0)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = swiftString0.Release() }()
+	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
+	meta, err := planOwnedMetadataURL.Execute(v.lib.symOwnedMetadataURL, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	result, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLAppendingPathComponentArg0.Execute(v.lib.symURLAppendingPathComponentArg0, uintptr(v.value.Pointer()), uintptr(result.Pointer()), args)
+	runtime.KeepAlive(v)
+	if err != nil {
+		result.Discard()
+		return nil, err
+	}
+	result.SetInitialized()
+	return &URL{lib: v.lib, gen: v.lib.gen, value: result}, nil
+}
+
+// AppendingPathComponentArg0IsDirectory calls URL.appendingPathComponent(_:isDirectory:).
+// It answers a Foundation.URL by value, through the indirect-result register,
+// into storage sized from that type's own value witness table. The
+// caller owns the answer and must Close it.
+// Its symbol is mangled in module Foundation.
+func (v *URL) AppendingPathComponentArg0IsDirectory(a0 string, a1 bool) (*URL, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 2)
+	swiftString0, err := swiftstring.FromUTF8(a0)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = swiftString0.Release() }()
+	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
+	if a1 {
+		args = append(args, swiftcall.Int(1))
+	} else {
+		args = append(args, swiftcall.Int(0))
+	}
+	meta, err := planOwnedMetadataURL.Execute(v.lib.symOwnedMetadataURL, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	result, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLAppendingPathComponentArg0IsDirectory.Execute(v.lib.symURLAppendingPathComponentArg0IsDirectory, uintptr(v.value.Pointer()), uintptr(result.Pointer()), args)
+	runtime.KeepAlive(v)
+	if err != nil {
+		result.Discard()
+		return nil, err
+	}
+	result.SetInitialized()
+	return &URL{lib: v.lib, gen: v.lib.gen, value: result}, nil
+}
+
+// AppendingPathExtension calls URL.appendingPathExtension(_:).
+// It answers a Foundation.URL by value, through the indirect-result register,
+// into storage sized from that type's own value witness table. The
+// caller owns the answer and must Close it.
+// Its symbol is mangled in module Foundation.
+func (v *URL) AppendingPathExtension(a0 string) (*URL, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	swiftString0, err := swiftstring.FromUTF8(a0)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = swiftString0.Release() }()
+	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
+	meta, err := planOwnedMetadataURL.Execute(v.lib.symOwnedMetadataURL, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	result, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLAppendingPathExtension.Execute(v.lib.symURLAppendingPathExtension, uintptr(v.value.Pointer()), uintptr(result.Pointer()), args)
+	runtime.KeepAlive(v)
+	if err != nil {
+		result.Discard()
+		return nil, err
+	}
+	result.SetInitialized()
+	return &URL{lib: v.lib, gen: v.lib.gen, value: result}, nil
+}
+
 // CheckPromisedItemIsReachable calls URL.checkPromisedItemIsReachable().
 // Its symbol is mangled in module Foundation.
 func (v *URL) CheckPromisedItemIsReachable() (bool, error) {
@@ -30564,9 +30825,6 @@ func (v *UUID) Close() error {
 //	appendInterpolation: unsupported-shape: member of extension Swift.String; nested extension
 //	appendLiteral: unsupported-shape: member of extension Foundation.Date.FormatString; nested extension
 //	appendLiteral: unsupported-shape: member of extension Swift.String; nested extension
-//	appendPathComponent: mutating-self: mutating method; self is inout and its storage is unmeasured
-//	appendPathComponent: mutating-self: mutating method; self is inout and its storage is unmeasured
-//	appendPathExtension: mutating-self: mutating method; self is inout and its storage is unmeasured
 //	appending: Go name AppendingArg0 does not distinguish the 2 declarations of appending on receiver IndexPath; they differ in parameter types, which the label-suffix scheme does not spell
 //	appending: Go name AppendingArg0 does not distinguish the 2 declarations of appending on receiver IndexPath; they differ in parameter types, which the label-suffix scheme does not spell
 //	appending: generic-runtime: conformance requirement S : Swift.StringProtocol; no witness table is acquired
@@ -30577,9 +30835,6 @@ func (v *UUID) Close() error {
 //	appending: unmeasured: array of the nominal Foundation.URLQueryItem: its element stride is not part of its ABI
 //	appendingFormat: generic-runtime: conformance requirement T : Swift.StringProtocol; no witness table is acquired
 //	appendingFormat: unsupported-shape: member of extension Foundation.NSString; extension target is missing or ambiguous
-//	appendingPathComponent: receiver method is ambiguous or unsupported
-//	appendingPathComponent: receiver method is ambiguous or unsupported
-//	appendingPathExtension: receiver method is ambiguous or unsupported
 //	appliesSourcePositionAttributes: property accessor is unresolved or unsupported
 //	apply: unsupported-shape: enclosing scope unread
 //	apply: unsupported-shape: enclosing scope unread

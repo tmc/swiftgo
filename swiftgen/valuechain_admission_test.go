@@ -164,9 +164,13 @@ func TestK2ValueChainRefusesEveryShapeItDidNotMeasure(t *testing.T) {
 			func(d *swiftinterface.Decl) { d.IsStatic = true }},
 		{"a non-mutating Void method: its only evidence would be that it did not crash",
 			func(d *swiftinterface.Decl) { d.IsMutating = false; d.Verdict = swiftinterface.VerdictDirect }},
-		{"a parameter that is neither a whole integer word nor an UnsafeRawBufferPointer",
+		{"a Double parameter: it travels in the float file and valueChainPlacements spends integer registers only",
 			func(d *swiftinterface.Decl) {
-				d.Params = []swiftinterface.Param{{Type: "Swift.String"}}
+				d.Params = []swiftinterface.Param{{Type: "Swift.Double"}}
+			}},
+		{"a parameter that is neither an integer word, a String nor an UnsafeRawBufferPointer",
+			func(d *swiftinterface.Decl) {
+				d.Params = []swiftinterface.Param{{Type: "Foundation.Data"}}
 			}},
 		{"an inout parameter beside the inout self",
 			func(d *swiftinterface.Decl) {
@@ -188,6 +192,48 @@ func TestK2ValueChainRefusesEveryShapeItDidNotMeasure(t *testing.T) {
 				t.Errorf("the value chain bound %+v; this shape was not measured", mb)
 			}
 		})
+	}
+}
+
+// TestK2ValueChainAdmitsAStringParameter is the other side of the table
+// above: a String parameter IS measured, so refusing it would be a hole
+// rather than a disclosure.
+//
+// The convention is the initializer's -- the two String words in x0/x1 beside
+// an indirect result -- with the receiver's own storage in the self register
+// instead of a metatype. It was measured on
+// Foundation.URL.appendingPathComponent(_:) and is gated, outside any
+// generated differential, by
+// TestURLPathCompositionAgreesWithSwiftAndWithFilepath in
+// example/localefacts/internal/foundation.
+func TestK2ValueChainAdmitsAStringParameter(t *testing.T) {
+	for _, params := range [][]swiftinterface.Param{
+		{{Type: "Swift.String"}},
+		{{Type: "Swift.String"}, {Type: "Swift.Bool"}},
+	} {
+		g, _ := k2Chain()
+		// A mutating Void method, which is the shape the value chain
+		// admits with nothing else varying.
+		d := swiftinterface.Decl{
+			Module: "m", Kind: swiftinterface.KindFunc, Name: "f",
+			Scope: swiftinterface.ScopeType, ScopeName: "Hasher", ParentType: "Hasher",
+			ParentKind: swiftinterface.KindStruct, ParentHasInheritance: true, IsPublic: true,
+			IsMutating: true, Verdict: swiftinterface.VerdictMutatingSelf,
+			Params: params,
+		}
+		gr := &receiverGroup{name: "Hasher", kind: swiftmangle.Struct, manglingModule: "m"}
+		mb, ok := g.valueChainMethodBinding(&d, gr, "Hasher", "F")
+		if !ok {
+			t.Fatalf("%v: the value chain refused a String parameter, which is measured", params)
+		}
+		if got := mb.Plan.Args[0]; got.Count != 2 || got.Kind != swiftcall.KindInt || got.Reg != 0 {
+			t.Errorf("%v: the String landed as %+v, want two integer words at register 0", params, got)
+		}
+		if len(params) == 2 {
+			if got := mb.Plan.Args[1]; got.Reg != 2 {
+				t.Errorf("%v: the argument after the String landed at register %d, want 2: the String consumed x0 and x1", params, got.Reg)
+			}
+		}
 	}
 }
 

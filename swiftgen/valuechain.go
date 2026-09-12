@@ -80,15 +80,30 @@ type OwnedValue struct {
 // valueChainParamType maps a Swift parameter spelling to the Go type a value
 // chain binding uses for it.
 //
-// It is goType plus exactly one entry. UnsafeRawBufferPointer is NOT added to
-// goType, because goType answers for every binding in the generator and this
-// parameter has been measured in one place: the second argument register of a
-// mutating method of an opted-in type.
+// It is goType plus exactly two entries, each measured on this path alone and
+// so not added to goType, which answers for every binding in the generator.
+// UnsafeRawBufferPointer has been measured in one place: the second argument
+// register of a mutating method of an opted-in type. A String is two
+// consecutive integer words beside an indirect result, which is the shape
+// docs/specs/value-chain-string-parameters-2026-09-12.md measured on
+// Foundation.URL.appendingPathComponent(_:).
 func valueChainParamType(spelling string) (string, bool) {
-	if strings.TrimSpace(spelling) == swiftRawBufferPointer {
+	switch strings.TrimSpace(spelling) {
+	case swiftRawBufferPointer:
 		return "[]byte", true
+	case "Swift.String", "String":
+		return "string", true
+	case "Swift.Int", "Int":
+		return "int", true
+	case "Swift.Bool", "Bool":
+		return "bool", true
 	}
-	return goType(spelling)
+	// Not goType, which also answers for Swift.Double. A Double travels in
+	// the float file and [valueChainPlacements] spends integer registers
+	// only, so admitting one here would place it in x0 and call that a
+	// measurement. Every type this function answers for is one whose words
+	// are integer words.
+	return "", false
 }
 
 // valueChainParams renders a member's parameter list as Go types and labels.
@@ -109,27 +124,41 @@ func valueChainParams(params []swiftinterface.Param) ([]string, []string, bool) 
 //
 // It differs from [planPlacements] in one way, and the difference is the whole
 // of the buffer measurement: a []byte occupies TWO integer words, the start
-// pointer and the end pointer, and it consumes two registers.
+// pointer and the end pointer, and it consumes two registers. It spends them
+// as two specs rather than one of Count 2 because the emitter hands those two
+// words over as two Args; a String spends the same two registers as a single
+// spec of Count 2, because its two words travel in one Arg. That is the
+// distinction, and it is about how the words are supplied, not where they land.
 func valueChainPlacements(params []string) []swiftcall.ArgSpec {
 	var ints, stack int
 	var out []swiftcall.ArgSpec
-	word := func() swiftcall.ArgSpec {
+	// words takes the registers for one spec covering n consecutive integer
+	// words: a value spills whole, never half into the register file, so
+	// the pair either fits or goes to the stack together.
+	words := func(n int) swiftcall.ArgSpec {
 		spec := swiftcall.ArgSpec{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: -1, Stack: -1}
-		if ints < 8 {
+		if n > 1 {
+			spec.Count = n
+		}
+		if ints+n <= 8 {
 			spec.Reg = ints
-			ints++
+			ints += n
 		} else {
 			spec.Stack = stack
-			stack++
+			stack += n
 		}
 		return spec
 	}
 	for _, t := range params {
 		switch t {
 		case "[]byte":
-			out = append(out, word(), word())
+			out = append(out, words(1), words(1))
+		case "string":
+			// The two words planPlacements gives a String on the
+			// ordinary receiver path, count-and-flags then object.
+			out = append(out, words(2))
 		default:
-			out = append(out, word())
+			out = append(out, words(1))
 		}
 	}
 	return out
@@ -699,6 +728,17 @@ func (g *Generator) emitValueChainMethod(b *bytes.Buffer, pkg string, receiver R
 		switch typ {
 		case "[]byte":
 			emitRawBufferArg(b, name)
+		case "string":
+			// The two String words in one Arg, count-and-flags
+			// first, and the temporary released after the call: a
+			// method argument is +0 guaranteed, so the callee does
+			// not consume it. This is what emitReceiverArgs writes
+			// for a String on the ordinary receiver path.
+			fmt.Fprintf(b, "\t%s, err := swiftstring.FromUTF8(%s)\n", stringVar(i), name)
+			fmt.Fprintf(b, "\tif err != nil { %serr }\n", fail)
+			fmt.Fprintf(b, "\tdefer func() { _ = %s.Release() }()\n", stringVar(i))
+			fmt.Fprintf(b, "\targs = append(args, swiftcall.Arg{Lo: uintptr(%s.CountAndFlags), Hi: %s.Object, Kind: swiftcall.KindInt})\n",
+				stringVar(i), stringVar(i))
 		case "int":
 			fmt.Fprintf(b, "\targs = append(args, swiftcall.Int(uintptr(%s)))\n", name)
 		case "bool":
@@ -708,7 +748,16 @@ func (g *Generator) emitValueChainMethod(b *bytes.Buffer, pkg string, receiver R
 	plan := planVar(typeName + method.GoName)
 	sym := symbolVar(typeName + method.GoName)
 	if method.ValueResult == "" {
-		fmt.Fprintf(b, "\t_, err := %s.Execute(v.lib.%s, %s, 0, args)\n", plan, sym, self)
+		// A String parameter has already declared err, and ":=" with
+		// only a blank on its left declares nothing.
+		assign := ":="
+		for _, t := range method.Params {
+			if t == "string" {
+				assign = "="
+				break
+			}
+		}
+		fmt.Fprintf(b, "\t_, err %s %s.Execute(v.lib.%s, %s, 0, args)\n", assign, plan, sym, self)
 		b.WriteString("\truntime.KeepAlive(v)\n\treturn err\n}\n\n")
 		return
 	}
