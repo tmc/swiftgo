@@ -630,6 +630,19 @@ var mutationManifest = []manifestEntry{
 	{name: "the String result's one release skipped in a receiver getter", test: "TestV1URLMutationTeeth", gate: "TestV1URLOwnershipBalances", nullControl: "runFoundationURLMutationTeeth",
 		anchor: "\ttext, err := ret.GoString()\n\tif err != nil {\n\t\treturn \"\", err\n\t}\n\treturn text, nil"},
 
+	// Optional URL arguments: two value mismatches, two diagnostic faults,
+	// and one unresolved-symbol control.
+	{name: "tag_inversion", test: "TestV1FoundationURLRelativeTo", gate: "runRelativeToDifferential", nullControl: "TestV1FoundationURLRelativeTo",
+		anchor: "// the base is dropped, non-failable"},
+	{name: "payload_for_address", test: "TestV1FoundationURLRelativeTo", gate: "runRelativeToDifferential", nullControl: "TestV1FoundationURLRelativeTo",
+		anchor: "args = append(args, swiftcall.Int(*(*uintptr)(optArg1.Pointer())))"},
+	{name: "argument_displacement", test: "TestV1FoundationURLRelativeTo", gate: "runRelativeToDifferential", nullControl: "TestV1FoundationURLRelativeTo",
+		anchor: "// the base moved to x1"},
+	{name: "stale_failable_symbol_spelling", test: "TestV1FoundationURLFailableRelativeTo", gate: "runRelativeToDifferential", nullControl: "TestV1FoundationURLFailableRelativeTo",
+		anchor: "$s10Foundation3URLV6string10relativeToACSgSSh_ACSghtcfC"},
+	{name: "failable_tag_inversion", test: "TestV1FoundationURLFailableRelativeTo", gate: "runRelativeToDifferential", nullControl: "TestV1FoundationURLFailableRelativeTo",
+		anchor: "// the base is dropped, failable"},
+
 	// TestD1DispatchMutationTeeth (dispatch_teeth_darwin_test.go). The four ways a
 	// dispatch can be wrong while every symbol resolves and every call
 	// returns: the slot, the two trailing witness_method words, and the self
@@ -1439,6 +1452,7 @@ type blindTest struct {
 // adding a blind arm is red, removing one is red, and a new blind test is red
 // -- and each entry is a worklist item that says what shape has to be read.
 var blindTests = map[string]blindTest{
+	"TestV1FoundationURLDirectoryRelativeTo":           {2, "positional table: invert isDirectory or omit the base; both must cause a value mismatch after 12 comparisons and three guards"},
 	"TestFoundationURLSetResourceValues":               {10, "positional arms mutate the generated resource-values caller: six semantic controls, three unscreened controls, and one null control"},
 	"TestAexThrowingInitTeeth":                         {7, "positional []struct{name, mutated}: seven rewrites of the throwing-initializer thunk, struct and class"},
 	"TestAexThrowingReceiverTeeth":                     {4, "positional []struct{name, mutated}: four rewrites of the throwing-receiver error path"},

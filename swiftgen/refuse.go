@@ -490,7 +490,7 @@ func receiverDeclAccepted(receiver ReceiverBinding, d *swiftinterface.Decl) bool
 		}
 		if len(receiver.Initializers) > 0 {
 			for _, in := range receiver.Initializers {
-				if len(d.Params) == len(in.Params) && receiverParamsMatch(d.Params, in.Params, in.Labels) {
+				if len(d.Params) == len(in.Params) && receiverParamsMatch(d.Params, in.Params, in.Labels, receiver.TypeName, d.Module) {
 					if in.Failable == isFailable {
 						return true
 					}
@@ -501,7 +501,7 @@ func receiverDeclAccepted(receiver ReceiverBinding, d *swiftinterface.Decl) bool
 		if receiver.Initializer == "" || len(d.Params) != len(receiver.InitParams) || isFailable {
 			return false
 		}
-		return receiverParamsMatch(d.Params, receiver.InitParams, receiver.InitLabels)
+		return receiverParamsMatch(d.Params, receiver.InitParams, receiver.InitLabels, receiver.TypeName, d.Module)
 	case swiftinterface.KindFunc:
 		// One base name may name several methods of the receiver, so the
 		// match is against a signature and not against a name: the
@@ -520,7 +520,7 @@ func receiverDeclAccepted(receiver ReceiverBinding, d *swiftinterface.Decl) bool
 			if d.Name != method.SwiftName || len(d.Params) != len(method.Params) {
 				continue
 			}
-			if receiverParamsMatch(d.Params, method.Params, method.Labels) {
+			if receiverParamsMatch(d.Params, method.Params, method.Labels, "", d.Module) {
 				return true
 			}
 		}
@@ -561,7 +561,7 @@ func receiverDeclSymbols(receiver ReceiverBinding, d *swiftinterface.Decl) []str
 		}
 		if len(receiver.Initializers) > 0 {
 			for _, in := range receiver.Initializers {
-				if len(d.Params) == len(in.Params) && receiverParamsMatch(d.Params, in.Params, in.Labels) {
+				if len(d.Params) == len(in.Params) && receiverParamsMatch(d.Params, in.Params, in.Labels, receiver.TypeName, d.Module) {
 					if in.Failable == isFailable {
 						return []string{in.Symbol}
 					}
@@ -581,7 +581,7 @@ func receiverDeclSymbols(receiver ReceiverBinding, d *swiftinterface.Decl) []str
 				continue
 			}
 			if d.Name != method.SwiftName || len(d.Params) != len(method.Params) ||
-				!receiverParamsMatch(d.Params, method.Params, method.Labels) {
+				!receiverParamsMatch(d.Params, method.Params, method.Labels, "", d.Module) {
 				continue
 			}
 			symbols := []string{method.Symbol}
@@ -638,7 +638,11 @@ func structParamGoName(spelling string) string {
 	return "*" + receiverGoName(name)
 }
 
-func receiverParamsMatch(params []swiftinterface.Param, types, labels []string) bool {
+// receiverParamsMatch reports whether a declaration's parameter list is the
+// one a bound member was built from. selfOptional is the receiver's Swift type
+// name where an Optional of it is an admitted parameter -- the initializer
+// path -- and empty for a method, which does not admit one.
+func receiverParamsMatch(params []swiftinterface.Param, types, labels []string, selfOptional, module string) bool {
 	if len(params) != len(types) || len(params) != len(labels) {
 		return false
 	}
@@ -664,6 +668,9 @@ func receiverParamsMatch(params []swiftinterface.Param, types, labels []string) 
 		t, ok := valueChainParamType(p.Type)
 		if !ok {
 			t, ok = receiverParamType(p.Type)
+		}
+		if !ok {
+			t, ok = receiverSelfOptionalParamType(module, selfOptional, p.Type)
 		}
 		if !ok && strings.HasPrefix(types[i], "*") {
 			// A resilient struct of this module passed by address,

@@ -239,6 +239,13 @@ func (g *Generator) receiverSample(receiver ReceiverBinding, row, pos int) (stri
 		v := strconv.Itoa(sample.Rows[row][pos])
 		return v, v
 	}
+	if _, ok := receiverSelfOptionalIndex(receiver.InitParams, receiver.GoName); ok {
+		// The initializer takes a base value of its own type, and the
+		// whole row is that schedule's: the base alternates .some and
+		// .none, and the String rows are relative paths so that the
+		// base is read at all. See receiverBaseSample.
+		return g.receiverBaseSample(receiver, row, pos)
+	}
 	if receiver.InitThrows && (receiver.InitParams[pos] == "int" || receiver.InitParams[pos] == "int64") {
 		// A throwing initializer's integer arguments come from the
 		// throwing schedule, so both branches of its predicate are

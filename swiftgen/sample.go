@@ -705,3 +705,130 @@ func emitAsyncVerifyHelper(b *bytes.Buffer, bind Binding) {
 	}
 	b.WriteString("\treturn \"ok:\" + fmt.Sprint(got)\n}\n\n")
 }
+
+// receiverSelfOptionalIndex is the position of an initializer parameter
+// carrying an Optional of the receiver's own type, and whether there is one.
+func receiverSelfOptionalIndex(params []string, goName string) (int, bool) {
+	for i, t := range params {
+		if t == "*"+goName {
+			return i, true
+		}
+	}
+	return 0, false
+}
+
+// receiverBaseValueText is the base value the .some rows carry. It is a
+// DIRECTORY and it is distinct from every path row, because relativeString and
+// relativePath differ from absoluteString only when the base is a different
+// string from the path; a base equal to a path row would make those two
+// comparisons stop depending on the base.
+const receiverBaseValueText = "/base/"
+
+// receiverSampleRelativeText is the sample String at position i of row row for
+// an initializer that also takes a base value.
+//
+// The paths are RELATIVE, and that is load-bearing rather than cosmetic.
+// Measured with swiftc: Foundation's URL(fileURLWithPath:relativeTo:) IGNORES
+// the base when the path is absolute. Every one of the eight bound properties
+// of
+//
+//	URL(fileURLWithPath: "/tmp/swiftgo-v1", relativeTo: URL(fileURLWithPath: "/base/"))
+//
+// equals the same property with relativeTo: nil. A schedule of absolute paths
+// would therefore agree with Swift whatever the base argument did, including
+// not arriving at all, so it would measure nothing about this parameter.
+//
+// A relative path with no base resolves against the process's current
+// directory, and both sides resolve it in the same directory: the oracle
+// binary is run with the test's working directory, which is the generated
+// package's own.
+//
+// The rows differ in depth, in extension and in whether the last component is
+// empty, as the absolute schedule's do.
+func receiverSampleRelativeText(row, i int) string {
+	switch row % 4 {
+	case 0:
+		return "swiftgo-v1"
+	case 1:
+		return "share/a long component name/file.txt"
+	case 2:
+		return "private/var/tmp/"
+	default:
+		return strconv.Itoa(1000*i+row) + "/leaf.dat"
+	}
+}
+
+// receiverBaseSample is the sample schedule for an initializer that takes an
+// Optional of the receiver's own type: one value of that type for the call to
+// resolve against, or .none.
+//
+// Three rows in four are .some and one is .none, the schedule
+// receiverSampleOptionalInt uses, so a binding that confuses the two is wrong
+// on some row whichever way it confuses them. The .some value is built through
+// the SAME initializer under measurement with a .none base, on both sides, so
+// the row compares one value against itself rather than two spellings of a
+// base.
+func (g *Generator) receiverBaseSample(receiver ReceiverBinding, row, pos int) (string, string) {
+	typ := receiver.InitParams[pos]
+	switch typ {
+	case "*" + receiver.GoName:
+		if (row+pos)%4 == 3 {
+			return "nil", "nil"
+		}
+		return g.receiverBaseSwiftExpr(receiver), receiverBaseGoName(receiver) + "()"
+	case "string":
+		s := receiverSampleRelativeText(row, pos)
+		return swiftStringLiteral(s), strconv.Quote(s)
+	}
+	return receiverSampleSwift(typ, row, pos), receiverSampleGo(typ, row, pos)
+}
+
+// receiverBaseSwiftExpr is the Swift spelling of the base value: the
+// receiver's own initializer over the base path and a .none base.
+func (g *Generator) receiverBaseSwiftExpr(receiver ReceiverBinding) string {
+	var out []string
+	for i, label := range receiver.InitLabels {
+		var lit string
+		switch typ := receiver.InitParams[i]; typ {
+		case "*" + receiver.GoName:
+			lit = "nil"
+		case "string":
+			lit = swiftStringLiteral(receiverBaseValueText)
+		default:
+			lit = receiverSampleSwift(typ, 0, i)
+		}
+		if label != "" {
+			lit = label + ": " + lit
+		}
+		out = append(out, lit)
+	}
+	return g.receiverSwiftExpr(receiver, strings.Join(out, ", "))
+}
+
+// receiverBaseGoName is the generated helper that builds the base value in Go.
+func receiverBaseGoName(receiver ReceiverBinding) string {
+	return "sampleBase" + receiver.GoName
+}
+
+// emitReceiverBaseSample writes the Go helper the .some rows call. It builds
+// the base through the receiver's own constructor with a .none base, which is
+// the same expression receiverBaseSwiftExpr writes for Swift.
+func (g *Generator) emitReceiverBaseSample(b *bytes.Buffer, receiver ReceiverBinding) {
+	fmt.Fprintf(b, "// %s builds the base value the differential's .some rows carry.\n", receiverBaseGoName(receiver))
+	fmt.Fprintf(b, "func %s() *%s {\n", receiverBaseGoName(receiver), receiver.GoName)
+	fmt.Fprintf(b, "\tv, err := lib.%s(", receiver.primaryConstructor())
+	for i, typ := range receiver.InitParams {
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		switch typ {
+		case "*" + receiver.GoName:
+			b.WriteString("nil")
+		case "string":
+			b.WriteString(strconv.Quote(receiverBaseValueText))
+		default:
+			b.WriteString(receiverSampleGo(typ, 0, i))
+		}
+	}
+	b.WriteString(")\n\tif err != nil { panic(err) }\n\treturn v\n}\n\n")
+}

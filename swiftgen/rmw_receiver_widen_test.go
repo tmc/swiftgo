@@ -113,7 +113,7 @@ func TestRmwReceiverParamsAdmit(t *testing.T) {
 		if types[0] != c.want || labels[0] != "a" {
 			t.Errorf("receiverParams(%s) = %v %v, want [%s] [a]", c.swift, types, labels, c.want)
 		}
-		if !receiverParamsMatch(params, types, labels) {
+		if !receiverParamsMatch(params, types, labels, "", "") {
 			t.Errorf("receiverParamsMatch does not match what receiverParams admitted for %s: the declaration would be bound and reported refused", c.swift)
 		}
 	}

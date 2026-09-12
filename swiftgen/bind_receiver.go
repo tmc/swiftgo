@@ -350,23 +350,35 @@ func (g *Generator) failableInitializerAdmitted(d *swiftinterface.Decl) bool {
 	if len(d.Params) == 0 {
 		return false
 	}
+	typeName := receiverNominalName(d)
 	for _, p := range d.Params {
 		if p.InOut || p.Escaping {
 			return false
 		}
 		t, ok := valueChainParamType(p.Type)
 		if !ok {
-			return false
+			// An Optional of the receiver's own type is the one
+			// nominal-typed parameter that stays inside the set:
+			// it is passed indirectly, so its one word is the
+			// ADDRESS of a caller-owned buffer and it is spent in
+			// an integer register exactly as an Int is. A Double
+			// still does not qualify, and neither does a plain
+			// nominal, for the reasons above.
+			if t, ok = receiverSelfOptionalParamType(g.Module, typeName, p.Type); !ok {
+				return false
+			}
 		}
 		want := ""
-		if t == "string" {
+		if t == "string" || strings.HasPrefix(t, "*") {
+			// A parameter carrying a reference is printed __shared:
+			// the callee borrows it and the caller releases, or for
+			// the indirect Optional destroys, after the call.
 			want = "__shared"
 		}
 		if p.Ownership != want {
 			return false
 		}
 	}
-	typeName := receiverNominalName(d)
 	if labels, ok := g.ReceiverInitializers[typeName]; ok {
 		if len(labels) != len(d.Params) {
 			return false
@@ -609,7 +621,7 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 	var initDecls []*swiftinterface.Decl
 
 	for _, in := range inits {
-		initParams, initLabels, _, ok := g.receiverParamShapes(in.Params)
+		initParams, initLabels, _, ok := g.receiverParamShapesOf(typeName, in.Params)
 		if !ok {
 			continue
 		}
@@ -1344,6 +1356,18 @@ func (g *Generator) receiverMethodParamShapes(params []swiftinterface.Param) ([]
 }
 
 func (g *Generator) receiverParamShapes(params []swiftinterface.Param) ([]string, []string, []shape, bool) {
+	return g.receiverParamShapesOf("", params)
+}
+
+// receiverParamShapesOf is receiverParamShapes for a member of a named
+// nominal. nominal is the receiver's Swift type name where an Optional of that
+// type is an admitted parameter, and empty everywhere else.
+//
+// It is passed only on the initializer path. A .none needs the payload's
+// metadata and there is no value to read it from, so the emitted code reads
+// the receiver's own metadata plan -- which an initializer has already
+// executed for its result buffer and a method has not.
+func (g *Generator) receiverParamShapesOf(nominal string, params []swiftinterface.Param) ([]string, []string, []shape, bool) {
 	types := make([]string, len(params))
 	labels := make([]string, len(params))
 	shapes := make([]shape, len(params))
@@ -1352,7 +1376,23 @@ func (g *Generator) receiverParamShapes(params []swiftinterface.Param) ([]string
 			return nil, nil, nil, false
 		}
 		t, ok := receiverParamType(p.Type)
-		if !ok || p.InOut || (t != "int" && t != "int64" && t != "string" && t != "bool" && t != "float64" && t != "float32" && t != "OptionalInt") {
+		if !ok {
+			// An Optional of the receiver's own type: one integer
+			// word holding the address of a caller-owned buffer,
+			// borrowed for the call. The interface has to spell the
+			// borrow, because the emitted code destroys the buffer
+			// after the call and a consumed argument would be
+			// destroyed twice.
+			if t, ok = receiverSelfOptionalParamType(g.Module, nominal, p.Type); !ok || !g.valueChain(nominal) || p.Ownership != "__shared" {
+				return nil, nil, nil, false
+			}
+			if p.InOut || paramOwnershipReason(i, p) != "" {
+				return nil, nil, nil, false
+			}
+			types[i], labels[i] = t, p.Label
+			continue
+		}
+		if p.InOut || (t != "int" && t != "int64" && t != "string" && t != "bool" && t != "float64" && t != "float32" && t != "OptionalInt") {
 			return nil, nil, nil, false
 		}
 		if paramOwnershipReason(i, p) != "" {

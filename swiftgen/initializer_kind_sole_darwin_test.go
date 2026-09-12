@@ -193,9 +193,9 @@ func TestInitializerCensus(t *testing.T) {
 			// which is the measurement that says the widened mangling
 			// admits nothing else by accident.
 			//
-			// Population still 166: a var is not an initializer.
+			// Optional base arguments remove two initializer-only refusals.
 			// Six Bool? properties and URL.setResourceValues add seven rows.
-			total: 6736, accepted: 644, refused: 6092, population: 166,
+			total: 6736, accepted: 646, refused: 6090, population: 164,
 			blockers: map[string]int{
 				"frozen receiver":         3,
 				"generic receiver parent": 15,
@@ -203,7 +203,7 @@ func TestInitializerCensus(t *testing.T) {
 				"member of extension AttributedString; no receiver wrapper is built for that type":                             10,
 				"method of extension URL is ambiguous or unsupported":                                                          2,
 				"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 2,
-				"receiver method is ambiguous or unsupported":                                                                  119,
+				"receiver method is ambiguous or unsupported":                                                                  117,
 				"receiver parent has inheritance or conformance":                                                               3,
 				"receiver parent is not a resilient struct":                                                                    11,
 			},

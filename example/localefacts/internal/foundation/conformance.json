@@ -2833,6 +2833,20 @@
       ]
     },
     {
+      "index": 4972,
+      "identity": "Foundation.URL.init(fileURLWithPath: Swift.String, isDirectory: Swift.Bool, relativeTo: Foundation.URL?)",
+      "symbols": [
+        "$s10Foundation3URLV15fileURLWithPath11isDirectory10relativeToACSSh_SbACSghtcfC"
+      ]
+    },
+    {
+      "index": 4973,
+      "identity": "Foundation.URL.init(fileURLWithPath: Swift.String, relativeTo: Foundation.URL?)",
+      "symbols": [
+        "$s10Foundation3URLV15fileURLWithPath10relativeToACSSh_ACSghtcfC"
+      ]
+    },
+    {
       "index": 4974,
       "identity": "Foundation.URL.init(fileURLWithPath: Swift.String, isDirectory: Swift.Bool)",
       "symbols": [
@@ -47106,26 +47120,6 @@
       "reason": "failable-initializer: failable initializer; return representation is unmeasured",
       "receiver_reasons": [
         "failable-initializer: failable initializer; return representation is unmeasured",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 4972,
-      "identity": "Foundation.URL.init(fileURLWithPath: Swift.String, isDirectory: Swift.Bool, relativeTo: Foundation.URL?)",
-      "name": "(unnamed init)",
-      "reason": "initializer is ambiguous or unsupported",
-      "receiver_reasons": [
-        "initializer is ambiguous or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 4973,
-      "identity": "Foundation.URL.init(fileURLWithPath: Swift.String, relativeTo: Foundation.URL?)",
-      "name": "(unnamed init)",
-      "reason": "initializer is ambiguous or unsupported",
-      "receiver_reasons": [
-        "initializer is ambiguous or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },

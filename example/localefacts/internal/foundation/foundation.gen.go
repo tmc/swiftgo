@@ -772,6 +772,8 @@ type Handle struct {
 	symURLMetadata                                                                                                                  uintptr
 	symNewURLWithFileURLWithPath                                                                                                    uintptr
 	symNewURLWithFileURLWithPathIsDirectory                                                                                         uintptr
+	symNewURLWithFileURLWithPathIsDirectoryRelativeTo                                                                               uintptr
+	symNewURLWithFileURLWithPathRelativeTo                                                                                          uintptr
 	symURLAppendPathComponentArg0                                                                                                   uintptr
 	symURLAppendPathComponentArg0IsDirectory                                                                                        uintptr
 	symURLAppendPathExtension                                                                                                       uintptr
@@ -1628,6 +1630,8 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation3URLVMa", &lib.symURLMetadata},
 		{"$s10Foundation3URLV15fileURLWithPathACSSh_tcfC", &lib.symNewURLWithFileURLWithPath},
 		{"$s10Foundation3URLV15fileURLWithPath11isDirectoryACSSh_SbtcfC", &lib.symNewURLWithFileURLWithPathIsDirectory},
+		{"$s10Foundation3URLV15fileURLWithPath11isDirectory10relativeToACSSh_SbACSghtcfC", &lib.symNewURLWithFileURLWithPathIsDirectoryRelativeTo},
+		{"$s10Foundation3URLV15fileURLWithPath10relativeToACSSh_ACSghtcfC", &lib.symNewURLWithFileURLWithPathRelativeTo},
 		{"$s10Foundation3URLV19appendPathComponentyySSF", &lib.symURLAppendPathComponentArg0},
 		{"$s10Foundation3URLV19appendPathComponent_11isDirectoryySS_SbtF", &lib.symURLAppendPathComponentArg0IsDirectory},
 		{"$s10Foundation3URLV19appendPathExtensionyySSF", &lib.symURLAppendPathExtension},
@@ -6052,6 +6056,29 @@ var planNewURLWithFileURLWithPath = swiftcall.Plan{
 
 var planNewURLWithFileURLWithPathIsDirectory = swiftcall.Plan{
 	Symbol:         "$s10Foundation3URLV15fileURLWithPath11isDirectoryACSSh_SbtcfC",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 2, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planNewURLWithFileURLWithPathIsDirectoryRelativeTo = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV15fileURLWithPath11isDirectory10relativeToACSSh_SbACSghtcfC",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 2, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 3, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planNewURLWithFileURLWithPathRelativeTo = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV15fileURLWithPath10relativeToACSSh_ACSghtcfC",
 	Self:           swiftcall.SelfMetatype,
 	IndirectResult: true,
 	Args: []swiftcall.ArgSpec{
@@ -26931,6 +26958,113 @@ func (lib *Handle) NewURLWithFileURLWithPathIsDirectory(a0 string, a1 bool) (*UR
 	return &URL{lib: lib, gen: lib.gen, value: value}, nil
 }
 
+func (lib *Handle) NewURLWithFileURLWithPathIsDirectoryRelativeTo(a0 string, a1 bool, a2 *URL) (*URL, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planURLMetadata.Execute(lib.symURLMetadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 3)
+	swiftString0, err := swiftstring.FromUTF8(a0)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = swiftString0.Release() }()
+	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
+	if a1 {
+		args = append(args, swiftcall.Int(1))
+	} else {
+		args = append(args, swiftcall.Int(0))
+	}
+	optType2, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	var optArg2 *swiftruntime.ManagedValue
+	if a2 == nil {
+		optArg2, err = lib.runtime.NewOptionalNone(optType2)
+	} else {
+		if err := a2.check(lib); err != nil {
+			return nil, err
+		}
+		optArg2, err = lib.runtime.NewOptionalSome(a2.value)
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = optArg2.Destroy() }()
+	defer runtime.KeepAlive(a2)
+	args = append(args, swiftcall.Int(uintptr(optArg2.Pointer())))
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planNewURLWithFileURLWithPathIsDirectoryRelativeTo.Execute(lib.symNewURLWithFileURLWithPathIsDirectoryRelativeTo, meta.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &URL{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+func (lib *Handle) NewURLWithFileURLWithPathRelativeTo(a0 string, a1 *URL) (*URL, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planURLMetadata.Execute(lib.symURLMetadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 2)
+	swiftString0, err := swiftstring.FromUTF8(a0)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = swiftString0.Release() }()
+	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
+	optType1, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	var optArg1 *swiftruntime.ManagedValue
+	if a1 == nil {
+		optArg1, err = lib.runtime.NewOptionalNone(optType1)
+	} else {
+		if err := a1.check(lib); err != nil {
+			return nil, err
+		}
+		optArg1, err = lib.runtime.NewOptionalSome(a1.value)
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = optArg1.Destroy() }()
+	defer runtime.KeepAlive(a1)
+	args = append(args, swiftcall.Int(uintptr(optArg1.Pointer())))
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planNewURLWithFileURLWithPathRelativeTo.Execute(lib.symNewURLWithFileURLWithPathRelativeTo, meta.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &URL{lib: lib, gen: lib.gen, value: value}, nil
+}
+
 // AppendPathComponentArg0 calls URL.appendPathComponent(_:).
 // It is a MUTATING method: the self register carries the address of
 // this value's own storage and the callee writes through it, so the
@@ -30793,8 +30927,6 @@ func (v *UUID) Close() error {
 //	(unnamed init): generic: generic signature
 //	(unnamed init): generic: generic signature
 //	(unnamed init): generic: generic signature
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer is ambiguous or unsupported

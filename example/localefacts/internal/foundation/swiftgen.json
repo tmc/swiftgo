@@ -17,17 +17,17 @@
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
 		"declarations": 6736,
-		"accepted": 644,
-		"refused": 6092
+		"accepted": 646,
+		"refused": 6090
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "508fc0518bb027342865508033355339d5896c54bf5d82f664a72d19127bc818"
+			"sha256": "bd0271f03c73d3c6f153d260234250586b63b03eb81b5f3682423259aeeab551"
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "447fee0979d79d1b04477209baa7edec046dd8c856339f1dc10c67b6a613edfd"
+			"sha256": "87f7837104d70a2f25a5643930e905cd35441e73183fc02edac42e69e53adea0"
 		},
 		{
 			"name": "foundation.gen_test.go",

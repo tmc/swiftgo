@@ -594,12 +594,26 @@ func MangleInitializer(in Init) (string, error) {
 		return "", fmt.Errorf("mangle initializer %s.%s: %w", in.Module, in.Nominal, err)
 	}
 	// The initializer's result is the nominal itself, which the receiver
-	// context already gave an entity index, so it is a back-reference.
-	if err := s.appendType(t); err != nil {
-		return "", fmt.Errorf("mangle initializer %s.%s: result: %w", in.Module, in.Nominal, err)
-	}
+	// context already gave an entity index, so it is a back-reference. A
+	// failable initializer returns an Optional of it, and that Optional is
+	// written as a type rather than as the nominal followed by a raw Sg:
+	// Optional<Nominal> takes an entity index of its own, so a parameter of
+	// the same type later in the signature is a back-reference to it.
+	// Measured against the compiler, both rows Foundation.URL:
+	//
+	//	init?(string:relativeTo: URL?)  ...6string10relativeToACSgSSh_AFhtcfC
+	//	init?(string:)                  ...6stringACSgSSh_tcfC
+	//
+	// The second row is what the raw atom also produced, so the two already
+	// bound failable initializers do not move; the first is the one the raw
+	// atom spelled ACSgh instead of AFh, and that spelling resolves to
+	// nothing in the Foundation image.
+	result := t
 	if in.Failable {
-		s.raw("Sg")
+		result = stype{module: "Swift", name: "Optional", args: []stype{t}}
+	}
+	if err := s.appendType(result); err != nil {
+		return "", fmt.Errorf("mangle initializer %s.%s: result: %w", in.Module, in.Nominal, err)
 	}
 	if err := s.appendParams(in.Params, in.Labels); err != nil {
 		return "", fmt.Errorf("mangle initializer %s.%s: %w", in.Module, in.Nominal, err)

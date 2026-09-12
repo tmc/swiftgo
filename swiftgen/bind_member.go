@@ -499,3 +499,49 @@ func goType(spelling string) (string, bool) {
 	}
 	return "", false
 }
+
+// receiverSelfOptionalParamType is the Go type of an initializer parameter
+// carrying an Optional of the receiver's OWN type: the one nominal-typed
+// parameter the receiver path admits, and a bound value handed back to a
+// binding rather than a scalar.
+//
+// Measured with swiftc on Foundation.URL, in SIL and in assembly. The SIL:
+//
+//	URL.init(fileURLWithPath:relativeTo:)
+//	  (@guaranteed String, @in_guaranteed Optional<URL>, @thin URL.Type) -> @out URL
+//
+// @in_guaranteed is ONE integer register holding the ADDRESS of a buffer the
+// caller allocates, and the assembly for a Swift caller says what goes in it:
+// the payload copied with URL's own initializeWithCopy, then a tag written by
+// URL's own storeEnumTagSinglePayload with whichCase 0 for .some and 1 for
+// .none and emptyCases 1 -- the sequence swiftruntime's NewOptionalSome and
+// NewOptionalNone already perform. The caller destroys that buffer after the
+// call, so the argument is +0 guaranteed. @thin URL.Type costs no register.
+//
+// So the argument is one integer word placed exactly as an Int is, and the Go
+// type is a pointer to the generated wrapper: a nil pointer is .none.
+//
+// The admission is the receiver's own type and no wider. .none carries no
+// value to read a payload type from, and the only payload metadata in scope is
+// the receiver's own metadata plan, which exists precisely because the
+// parameter's type is the type being generated. An Optional of some OTHER
+// nominal has no metadata to reach here and stays refused.
+//
+// Only the Optional is admitted. A plain URL parameter is @in_guaranteed too
+// and is the same one address word, but Go spells both *URL, so admitting both
+// would need the optionality carried beside the type string; no Foundation.URL
+// member binds on the plain shape alone, so it is not admitted here.
+func receiverSelfOptionalParamType(module, nominal, spelling string) (string, bool) {
+	if module == "" || nominal == "" {
+		return "", false
+	}
+	base, ok := strings.CutSuffix(strings.TrimSpace(spelling), "?")
+	if !ok {
+		return "", false
+	}
+	// A foreign nominal can have the same basename and different metadata.
+	if base != nominal && base != module+"."+nominal {
+		return "", false
+	}
+	return "*" + receiverGoName(nominal), true
+}

@@ -59,7 +59,7 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 		}
 		b.WriteString("\tmeta, err := " + planVar(typeName+"Metadata") + ".Execute(lib." + symbolVar(typeName+"Metadata") + ", 0, 0, nil)\n\tif err != nil { return nil, err }\n")
 		b.WriteString("\targs := make([]swiftcall.Arg, 0, " + strconv.Itoa(len(in.Params)) + ")\n")
-		emitReceiverArgs(b, in.Params, "a", "nil", in.CallerDestroys)
+		emitReceiverArgs(b, in.Params, "a", "nil", in.CallerDestroys, typeName)
 		thrownErr := fmt.Sprintf("%q", pkg+": "+in.GoName+": %w")
 		if receiver.IsClass {
 			fmt.Fprintf(b, "\tobject, err := %s.Execute(lib.%s, meta.R1, 0, args)\n", planVar(in.PlanName), symbolVar(in.PlanName))
@@ -179,7 +179,7 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 			fmt.Fprintf(b, "\tif err := a%d.use(v.lib); err != nil { return %s, fmt.Errorf(%q, err) }\n", i, zero, pkg+": "+typeName+"."+method.GoName+": parameter "+strconv.Itoa(i)+": %w")
 		}
 		b.WriteString("\targs := make([]swiftcall.Arg, 0, " + strconv.Itoa(len(method.Params)) + ")\n")
-		emitReceiverArgs(b, method.Params, "a", zero, callerDestroysAll(method.Params))
+		emitReceiverArgs(b, method.Params, "a", zero, callerDestroysAll(method.Params), "")
 		fmt.Fprintf(b, "\tresult, err := %s.Execute(v.lib.%s, %s, 0, args)\n\truntime.KeepAlive(v)\n", planVar(typeName+method.GoName), symbolVar(typeName+method.GoName), self)
 		fmt.Fprintf(b, "\tif err != nil { return %s, err }\n", zero)
 		if method.Throws {
@@ -251,7 +251,7 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 			fmt.Fprintf(b, "\tcount, err := v.%s()\n\tif err != nil { return 0, err }\n\tif a0 < 0 || a0 >= count { return 0, fmt.Errorf(%q, a0, count) }\n", subscript.boundsCount, pkg+": "+typeName+"."+subscript.GoName+": index %d outside [0,%d)")
 		}
 		fmt.Fprintf(b, "\targs := make([]swiftcall.Arg, 0, %d)\n", len(subscript.Indices)+receiver.directSelfWords)
-		emitReceiverArgs(b, subscript.Indices, "a", "0", callerDestroysAll(subscript.Indices))
+		emitReceiverArgs(b, subscript.Indices, "a", "0", callerDestroysAll(subscript.Indices), "")
 		subscriptSelf := self
 		if receiver.directSelfWords > 0 {
 			emitDirectSelf(b, receiver.directSelfWords)
@@ -273,7 +273,7 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 			b.WriteString("x int) error {\n\tif err := v.check(nil); err != nil { return err }\n\targs := make([]swiftcall.Arg, 0, ")
 			fmt.Fprintf(b, "%d)\n", len(subscript.Indices)+1)
 			b.WriteString("args = append(args, swiftcall.Int(uintptr(x)))\n")
-			emitReceiverArgs(b, subscript.Indices, "a", "0", callerDestroysAll(subscript.Indices))
+			emitReceiverArgs(b, subscript.Indices, "a", "0", callerDestroysAll(subscript.Indices), "")
 			fmt.Fprintf(b, "\t_, err := %s.Execute(v.lib.%s, %s, 0, args)\n\truntime.KeepAlive(v)\n\treturn err\n}\n\n", planVar(typeName+subscript.GoName+"Setter"), symbolVar(typeName+subscript.GoName+"Setter"), self)
 		}
 	}
@@ -315,7 +315,7 @@ func emitVoidMethod(b *bytes.Buffer, receiver ReceiverBinding, method MethodBind
 	b.WriteString(") error {\n")
 	b.WriteString("\tif err := v.check(nil); err != nil { return err }\n")
 	b.WriteString("\targs := make([]swiftcall.Arg, 0, " + strconv.Itoa(len(method.Params)) + ")\n")
-	emitReceiverArgs(b, method.Params, "a", "", callerDestroysAll(method.Params))
+	emitReceiverArgs(b, method.Params, "a", "", callerDestroysAll(method.Params), "")
 	fmt.Fprintf(b, "\t_, err := %s.Execute(v.lib.%s, %s, 0, args)\n\truntime.KeepAlive(v)\n\treturn err\n}\n\n", planVar(typeName+method.GoName), symbolVar(typeName+method.GoName), self)
 }
 
@@ -327,13 +327,38 @@ func emitVoidMethod(b *bytes.Buffer, receiver ReceiverBinding, method MethodBind
 // here destroys storage the value now owns. The two String words go in one
 // Arg, count-and-flags first. An empty fail is a method that answers only an
 // error.
-func emitReceiverArgs(b *bytes.Buffer, params []string, prefix, fail string, callerDestroys []bool) {
+//
+// selfOptional is the Go type name whose pointer parameters carry an Optional
+// of the receiver's own type, empty for a member that takes none. Only an
+// initializer passes it: the .none arm reads the payload's metadata from meta,
+// which the initializer has already executed and a method has not.
+func emitReceiverArgs(b *bytes.Buffer, params []string, prefix, fail string, callerDestroys []bool, selfOptional string) {
 	ret := "return " + fail + ", err"
 	if fail == "" {
 		ret = "return err"
 	}
 	for i, typ := range params {
 		name := fmt.Sprintf("%s%d", prefix, i)
+		if selfOptional != "" && typ == "*"+selfOptional {
+			// One integer word: the address of an Optional<Self>
+			// buffer this call owns. .some copies the payload in
+			// and writes the payload witness's tag 0; .none writes
+			// tag 1 into a buffer that is never otherwise
+			// initialized. The destroy after the call is the
+			// outlined destroy of Optional<Self> a Swift caller
+			// runs: the callee borrowed the buffer and did not
+			// consume it.
+			fmt.Fprintf(b, "\toptType%d, err := lib.runtime.TypeFromPointer(meta.R1)\n\tif err != nil { %s }\n", i, ret)
+			fmt.Fprintf(b, "\tvar optArg%d *swiftruntime.ManagedValue\n", i)
+			fmt.Fprintf(b, "\tif %s == nil {\n\t\toptArg%d, err = lib.runtime.NewOptionalNone(optType%d)\n\t} else {\n", name, i, i)
+			fmt.Fprintf(b, "\t\tif err := %s.check(lib); err != nil { %s }\n", name, ret)
+			fmt.Fprintf(b, "\t\toptArg%d, err = lib.runtime.NewOptionalSome(%s.value)\n\t}\n", i, name)
+			fmt.Fprintf(b, "\tif err != nil { %s }\n", ret)
+			fmt.Fprintf(b, "\tdefer func() { _ = optArg%d.Destroy() }()\n", i)
+			fmt.Fprintf(b, "\tdefer runtime.KeepAlive(%s)\n", name)
+			fmt.Fprintf(b, "\targs = append(args, swiftcall.Int(uintptr(optArg%d.Pointer())))\n", i)
+			continue
+		}
 		switch typ {
 		case "string":
 			fmt.Fprintf(b, "\t%s, err := swiftstring.FromUTF8(%s)\n", stringVar(i), name)

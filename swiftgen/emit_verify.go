@@ -125,6 +125,9 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			emitDataVerifyHelper(&b)
 			continue
 		}
+		if _, ok := receiverSelfOptionalIndex(receiver.InitParams, receiver.GoName); ok {
+			g.emitReceiverBaseSample(&b, receiver)
+		}
 		for _, property := range receiver.Properties {
 			if !g.receiverPropertyIsEmitted(receiver, property) {
 				continue
@@ -157,10 +160,12 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				b.WriteString("\t\tvar thrown *swiftruntime.SwiftError\n")
 				b.WriteString("\t\tif !errors.As(err, &thrown) { panic(err) }\n")
 				b.WriteString("\t\treturn \"threw\"\n\t}\n")
+				emitCloseValueArgs(&b, receiver, receiver.InitParams, "a")
 				fmt.Fprintf(&b, "\tgot, err := v.%s()\n\tif err != nil { panic(err) }\n\tif err := v.Close(); err != nil { panic(err) }\n\treturn \"ok:\" + %s\n}\n\n", property.GoName, verifyRender(property.Type))
 				continue
 			}
 			b.WriteString(")\n\tif err != nil { panic(err) }\n")
+			emitCloseValueArgs(&b, receiver, receiver.InitParams, "a")
 			if len(receiver.initializers()) > 0 && receiver.initializers()[0].Failable {
 				b.WriteString("\tif v == nil { return \"nil\" }\n")
 			}
@@ -623,6 +628,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			} else {
 				b.WriteString(")\n\tif err != nil { panic(err) }\n")
 			}
+			emitCloseValueArgs(&b, receiver, receiver.InitParams, "init")
 			if voidMethod(method) {
 				emitVoidVerifyTail(&b, g.voidWitnesses(receiver.Properties), method, receiver.InitThrows)
 				continue
@@ -941,4 +947,18 @@ func ownedPropertySwiftExpr(receiver ReceiverBinding, property, witness Property
 		return "{ () -> String in if let p = " + recvExpr + "." + property.Name + " { " + body + " } else { return \"nil\" } }()"
 	}
 	return read
+}
+
+// emitCloseValueArgs closes the bound values a verify helper was handed. An
+// argument of the receiver's own type is storage the helper's caller built and
+// nothing else will release; the initializer borrowed it, so it is dead as
+// soon as the receiver exists, and closing it here is what keeps the
+// differential's ownership balanced over its rows.
+func emitCloseValueArgs(b *bytes.Buffer, receiver ReceiverBinding, params []string, prefix string) {
+	for i, typ := range params {
+		if typ != "*"+receiver.GoName {
+			continue
+		}
+		fmt.Fprintf(b, "\tif %s%d != nil { if err := %s%d.Close(); err != nil { panic(err) } }\n", prefix, i, prefix, i)
+	}
 }
