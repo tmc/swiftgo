@@ -310,22 +310,63 @@ func (g *Generator) failableInitializerAdmitted(d *swiftinterface.Decl) bool {
 	if !admitted {
 		return false
 	}
-	// Measured contract: exactly 1 non-inout, non-escaping, __shared String param.
-	if len(d.Params) != 1 {
+	// Measured contract: at least one parameter, and every parameter
+	// non-inout, non-escaping, of a type [valueChainParamType] answers for,
+	// and annotated as that type's words require.
+	//
+	// The predicate is the value chain's rather than the wider
+	// [receiverParamType] because the set that matters here is the same one:
+	// types whose words are integer words, spent in integer registers.
+	// receiverParamType also answers for Swift.Double, which travels in the
+	// float file, and admitting one here would place it in x0 and call that
+	// a measurement.
+	//
+	// Ownership is annotation-checked, not assumed. A parameter carrying a
+	// reference is printed __shared, which is +0 guaranteed: the callee does
+	// not consume it and the caller releases after the call. A trivial
+	// parameter is printed bare, because it has no reference to transfer.
+	// __owned on either would mean the callee consumes the argument, which
+	// is not the contract the emitted call keeps.
+	//
+	// The parameter list is not restricted to one. Foundation prints
+	//
+	//	public init?(string: __shared Swift.String, encodingInvalidCharacters: Swift.Bool)
+	//	public init(fileURLWithPath path: __shared Swift.String, isDirectory: Swift.Bool)
+	//
+	// which are the same parameter shape down to the ownership annotations,
+	// and the second has been bound and differentially verified since V1. The
+	// placement of (String, Bool) is therefore already measured; what the
+	// failable initializer adds is the Optional return, which
+	// init?(string:) measured on its own. The V1 oracle exercises the
+	// intersection directly rather than leaving it to that argument.
+	if len(d.Params) == 0 {
 		return false
 	}
-	p := d.Params[0]
-	if p.InOut || p.Escaping || p.Ownership != "__shared" {
-		return false
-	}
-	t, ok := receiverParamType(p.Type)
-	if !ok || t != "string" {
-		return false
+	for _, p := range d.Params {
+		if p.InOut || p.Escaping {
+			return false
+		}
+		t, ok := valueChainParamType(p.Type)
+		if !ok {
+			return false
+		}
+		want := ""
+		if t == "string" {
+			want = "__shared"
+		}
+		if p.Ownership != want {
+			return false
+		}
 	}
 	typeName := receiverNominalName(d)
 	if labels, ok := g.ReceiverInitializers[typeName]; ok {
-		if len(labels) != 1 || labels[0] != p.Label {
+		if len(labels) != len(d.Params) {
 			return false
+		}
+		for i, p := range d.Params {
+			if labels[i] != p.Label {
+				return false
+			}
 		}
 	}
 	return true
