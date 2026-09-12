@@ -67,7 +67,7 @@ func TestD2bObjCSelectorDerivationTeeth(t *testing.T) {
 			// element-wise accepted-identity comparison, which is
 			// the check a count would have let through.
 			name: "the objc selector route not taken before the receiver route",
-			file: "swiftgen/swiftgen.go",
+			file: "swiftgen/generate.go",
 			gate: "TestGenerateFixture",
 			old:  "\t\tif objcSelectorOwned(d) {",
 			new:  "\t\tif false && objcSelectorOwned(d) {",

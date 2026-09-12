@@ -31,7 +31,7 @@ func TestAvailabilityIdentityMutationTeeth(t *testing.T) {
 	runTreeMutationTeeth(t, "./swiftgen/", []treeMutation{
 		{
 			name: "a refusal records the declaration's name where the acceptance records its identity",
-			file: "swiftgen/swiftgen.go",
+			file: "swiftgen/generate.go",
 			gate: "TestDeletingAnAvailabilityClauseGoesRed",
 			old:  "\t\t\tres.Refused = append(res.Refused, Refusal{Index: i, Identity: declIdentity(d), Name: declName(d), Reason: why})\n\t\t\tcontinue\n\t\t}\n\t\tif seen[b.GoName] {",
 			new:  "\t\t\tres.Refused = append(res.Refused, Refusal{Index: i, Identity: declName(d), Name: declName(d), Reason: why})\n\t\t\tcontinue\n\t\t}\n\t\tif seen[b.GoName] {",

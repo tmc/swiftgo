@@ -57,7 +57,7 @@ func TestF0CoreAIMutationTeeth(t *testing.T) {
 				// keyed the component on "is an extension" or
 				// spelled the module out in full would make.
 				name: "the extension-context component dropped from the mangled name",
-				file: "internal/coreaidelegates/coreaidelegates.go",
+				file: "internal/coreaidelegates/coreaidelegates.gen.go",
 				old:  `{"$s13CoreAIRuntime7AIModelV0A11AIDelegatesE22deviceArchitectureNameSSvgZ", &lib.symAIModelDeviceArchitectureName},`,
 				new:  `{"$s13CoreAIRuntime7AIModelV22deviceArchitectureNameSSvgZ", &lib.symAIModelDeviceArchitectureName},`,
 			},
@@ -68,7 +68,7 @@ func TestF0CoreAIMutationTeeth(t *testing.T) {
 				// property, on the same type, in the same
 				// extension.
 				name: "the static Z dropped from the mangled name",
-				file: "internal/coreaidelegates/coreaidelegates.go",
+				file: "internal/coreaidelegates/coreaidelegates.gen.go",
 				old:  `{"$s13CoreAIRuntime7AIModelV0A11AIDelegatesE22deviceArchitectureNameSSvgZ", &lib.symAIModelDeviceArchitectureName},`,
 				new:  `{"$s13CoreAIRuntime7AIModelV0A11AIDelegatesE22deviceArchitectureNameSSvg", &lib.symAIModelDeviceArchitectureName},`,
 			},
@@ -79,7 +79,7 @@ func TestF0CoreAIMutationTeeth(t *testing.T) {
 				// module written whole, and it resolves to
 				// nothing.
 				name: "the module written whole instead of word-substituted",
-				file: "internal/coreaidelegates/coreaidelegates.go",
+				file: "internal/coreaidelegates/coreaidelegates.gen.go",
 				old:  `{"$s13CoreAIRuntime7AIModelV0A11AIDelegatesE22deviceArchitectureNameSSvgZ", &lib.symAIModelDeviceArchitectureName},`,
 				new:  `{"$s13CoreAIRuntime7AIModelV15CoreAIDelegatesE22deviceArchitectureNameSSvgZ", &lib.symAIModelDeviceArchitectureName},`,
 			},
@@ -91,7 +91,7 @@ func TestF0CoreAIMutationTeeth(t *testing.T) {
 				// below say -- and it is here so that the plan
 				// cannot quietly stop describing a static call.
 				name: "the call declared to write no self register",
-				file: "internal/coreaidelegates/coreaidelegates.go",
+				file: "internal/coreaidelegates/coreaidelegates.gen.go",
 				// Anchored on the plan's own Symbol line rather
 				// than on the Self line alone: F1 added a second
 				// static call to this package, so "Self:
@@ -116,7 +116,7 @@ func TestF0CoreAIMutationTeeth(t *testing.T) {
 				// case runs to say so on the real target rather
 				// than to infer it from a fixture.
 				name: "a zero metatype in the self register",
-				file: "internal/coreaidelegates/coreaidelegates.go",
+				file: "internal/coreaidelegates/coreaidelegates.gen.go",
 				// Written m0.R1*0 rather than 0 so that the
 				// acquisition above it stays used and the copy
 				// still compiles: a mutation that does not build
@@ -134,7 +134,7 @@ func TestF0CoreAIMutationTeeth(t *testing.T) {
 				// live this would answer with something else or
 				// fault.
 				name: "another type's metatype in the self register",
-				file: "internal/coreaidelegates/coreaidelegates.go",
+				file: "internal/coreaidelegates/coreaidelegates.gen.go",
 				old:  `{"$s13CoreAIRuntime7AIModelVMa", &lib.symMetadataCoreAIRuntimeAIModel},`,
 				new:  `{"$s15CoreAIDelegates21SpecializationOptionsVMa", &lib.symMetadataCoreAIRuntimeAIModel},`,
 			},
@@ -145,7 +145,7 @@ func TestF0CoreAIMutationTeeth(t *testing.T) {
 				// release is a no-op. B3b holds this axis
 				// against a heap-allocated fixture String.
 				name: "the String release dropped",
-				file: "internal/coreaidelegates/coreaidelegates.go",
+				file: "internal/coreaidelegates/coreaidelegates.gen.go",
 				old: `	if err := ret.Release(); err != nil {
 		return "", fmt.Errorf("coreaidelegates: AIModelDeviceArchitectureName: release result: %w", err)
 	}
